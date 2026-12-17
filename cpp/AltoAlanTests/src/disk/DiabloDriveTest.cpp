@@ -160,3 +160,22 @@ TEST_CASE("DiabloDrive commits the written sector when the arm steps or another 
   drive.stepTowards(1);
   CHECK(pack.read(0, 1, 0, DiskRecord::HEADER, 0) == word);
 }
+
+TEST_CASE("DiabloDrive loading another pack brings the arm home: cylinder 0, head 0, sector 0 of the new pack under the heads (ContrAlto 2's LoadPack resets the drive)") {
+  const int          headerSync = 44;
+  const int          cylinder   = 2;
+  const int          head       = 1;
+  const int          sector     = 5;
+  const int          home       = 0;
+  DiskPackFake       pack;
+  DiskPackFake       otherPack;
+  DiabloDrive        drive;
+  drive.loadPack(&pack);
+  drive.stepTowards(cylinder);
+  drive.stepTowards(cylinder);
+  drive.selectHead(head);
+  drive.selectSector(sector);
+  drive.loadPack(&otherPack);
+  CHECK(drive.cylinder() == home);
+  CHECK(drive.read(headerSync + 2) == DiskPackFake::word(0, 0, 0, DiskRecord::HEADER, 0));
+}

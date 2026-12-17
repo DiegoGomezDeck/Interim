@@ -18,7 +18,10 @@ DiabloDrive::DiabloDrive() :
 }
 
 void DiabloDrive::loadPack(DiskPack* pack) {
-  _pack = pack;
+  _pack     = pack;
+  _cylinder = 0;
+  _head     = 0;
+  _sector   = 0;
   loadSector();
 }
 
