@@ -6,6 +6,9 @@ HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/AltoAlanBabel/src"
 BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
 EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
+PLAYWRIGHT_VERSION="1.56.1"
+PLAYWRIGHT_IMAGE="mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble"
+PLAYWRIGHT_VOLUME="playwright-core-${PLAYWRIGHT_VERSION}"
 
 runToolsTests() {
    local test
@@ -74,6 +77,29 @@ buildWasmInContainer() {
       -w /src/Emscripten \
       "${EMSDK_IMAGE}" \
       make FILE_PREFIX_MAP="/src=${ROOT}" "$@"
+}
+
+testWasm() {
+   local mode="${1:-release}"
+   buildWasm MODE="${mode}" unit-test tests
+   if [ -n "${CONTAINER_RUNTIME:-}" ]; then
+      runBrowserTestsInContainer "${mode}"
+   else
+      node "${ROOT}/Emscripten/test/run-tests.js" "${ROOT}/build/AltoAlanEmscripten/${mode}"
+   fi
+}
+
+runBrowserTestsInContainer() {
+   "${CONTAINER_RUNTIME}" run --rm \
+      -v "${ROOT}":/src:ro \
+      -v "${PLAYWRIGHT_VOLUME}":/dependencies \
+      -w /src/Emscripten \
+      "${PLAYWRIGHT_IMAGE}" \
+      bash -c "set -e; $(installPlaywrightCore); NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/AltoAlanEmscripten/$1"
+}
+
+installPlaywrightCore() {
+   echo "if [ ! -d /dependencies/node_modules/playwright-core ]; then npm install --prefix /dependencies --no-save --cache /dependencies/.npm playwright-core@${PLAYWRIGHT_VERSION}; fi"
 }
 
 clean() {
