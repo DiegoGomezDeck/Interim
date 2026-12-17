@@ -23,7 +23,7 @@ const ANSWER_MILLIS = 2000;
 
 const SPEED_TIMEOUT_MILLIS = 3000;
 
-const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time$/;
+const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$/;
 
 const RESOURCES = process.env.ALTOALAN_RESOURCES || path.join(__dirname, '..', '..', 'resources');
 const PROMS_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM', 'AltoII');
@@ -184,7 +184,7 @@ async function testAppBootsXMSMALL(browser, origin) {
   check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
   const speed = await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).then(() => true, () => false);
   const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
-  check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time"', speed, JSON.stringify(speedText));
+  check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
   const cursorTip = await pointAt(page, 0, 0);
   const middle = await pointAt(page, 303, 404);
   check('app: shows the cursor arrow at 0,0', cursorTip === BLACK, cursorTip);
@@ -192,6 +192,7 @@ async function testAppBootsXMSMALL(browser, origin) {
   const banner = await blackPoints(page, BANNER);
   check('app: shows the Executive\'s banner', banner > 0, banner);
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-screen.png') });
+  await page.screenshot({ path: path.join(buildDir, 'xmsmall-page.png'), fullPage: true });
   const before = await blackPoints(page, ABOVE_PROMPT);
   await typeShifted(page, 'Slash');
   await page.waitForTimeout(ANSWER_MILLIS);

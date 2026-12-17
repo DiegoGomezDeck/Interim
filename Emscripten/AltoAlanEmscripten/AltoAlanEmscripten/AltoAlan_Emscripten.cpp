@@ -69,6 +69,6 @@ void AltoAlan_Emscripten::measureSpeed(double startMillis) {
 void AltoAlan_Emscripten::reportSpeed() const {
   val onSpeed = val::module_property("onAltoSpeed");
   if (!onSpeed.isUndefined()) {
-    onSpeed(SpeedText::of(_speedMeter.speed()));
+    onSpeed(SpeedText::withFrameTime(_speedMeter.speed()));
   }
 }
