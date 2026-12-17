@@ -37,7 +37,7 @@ Processor& AltoII::processor() {
   return _processor;
 }
 
-const MainMemory& AltoII::mainMemory() const {
+MainMemory& AltoII::mainMemory() {
   return _mainMemory;
 }
 

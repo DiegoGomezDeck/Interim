@@ -48,7 +48,7 @@ public:
 
   Processor& processor();
 
-  const MainMemory& mainMemory() const;
+  MainMemory& mainMemory();
 
   const FrameBuffer& frameBuffer() const;
 
