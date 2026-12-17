@@ -7,19 +7,31 @@
 #include "input/MouseButton.hpp"
 
 
-static const int            UTILIN         = 0177030;
-static const int            KBDAD          = 0177034;
-static const int            KEYBOARD_WORDS = 4;
-static const unsigned short IDLE_KEYS      = 0177777;
-static const unsigned short UNMAPPED       = 0;
-static const int            X_PLUS         = 6;
-static const int            NO_MOTION      = 0;
+static const int            UTILIN               = 0177030;
+static const int            KBDAD                = 0177034;
+static const int            KEYBOARD_WORDS       = 4;
+static const int            ORGAN_KEYBOARD       = 0177140;
+static const int            ORGAN_KEYBOARD_WORDS = 16;
+static const unsigned short IDLE_KEYS            = 0177777;
+static const unsigned short IDLE_ORGAN_KEYS      = 0176000;
+static const unsigned short UNMAPPED             = 0;
+static const int            X_PLUS               = 6;
+static const int            NO_MOTION            = 0;
 
 TEST_CASE("InputDevices reads idle: all ones in UTILIN (177030B-177033B) and in the keyboard words at KBDAD (177034B-177037B), as ContrAlto 2") {
   const InputDevices devices;
   for (int address = UTILIN; address < KBDAD + KEYBOARD_WORDS; address++) {
     CHECK(devices.read(address) == IDLE_KEYS);
   }
+}
+
+TEST_CASE("InputDevices reads the idle organ keyboard, 176000B, at its sixteen addresses, 177140B-177157B, as ContrAlto 2, where BlackJack reads 177140B") {
+  const InputDevices devices;
+  for (int address = ORGAN_KEYBOARD; address < ORGAN_KEYBOARD + ORGAN_KEYBOARD_WORDS; address++) {
+    CHECK(devices.read(address) == IDLE_ORGAN_KEYS);
+  }
+  CHECK(devices.read(ORGAN_KEYBOARD - 1) == UNMAPPED);
+  CHECK(devices.read(ORGAN_KEYBOARD + ORGAN_KEYBOARD_WORDS) == UNMAPPED);
 }
 
 TEST_CASE("InputDevices reads 0 at the rest of the I/O area, where no device is emulated yet") {
@@ -32,13 +44,15 @@ TEST_CASE("InputDevices reads 0 at the rest of the I/O area, where no device is 
   CHECK(devices.read(lastAddress) == UNMAPPED);
 }
 
-TEST_CASE("InputDevices ignores writes: the keyboard and UTILIN are inputs") {
+TEST_CASE("InputDevices ignores writes: the keyboard, UTILIN and the organ keyboard are inputs, and ContrAlto 2 ignores organ keyboard writes too") {
   const unsigned short zero = 0;
   InputDevices         devices;
   devices.write(UTILIN, zero);
   devices.write(KBDAD, zero);
+  devices.write(ORGAN_KEYBOARD, zero);
   CHECK(devices.read(UTILIN) == IDLE_KEYS);
   CHECK(devices.read(KBDAD) == IDLE_KEYS);
+  CHECK(devices.read(ORGAN_KEYBOARD) == IDLE_ORGAN_KEYS);
 }
 
 TEST_CASE("InputDevices passes a host's key down and up to the keyboard words: A is word 1, bit 5 (manual figure 6)") {

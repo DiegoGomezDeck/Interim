@@ -4,6 +4,7 @@
 InputDevices::InputDevices() :
   _keyboard(),
   _utilin(),
+  _organKeyboard(),
   _mouseMotion()
 {
 }
@@ -14,6 +15,9 @@ unsigned short InputDevices::read(int address) const {
   }
   if (UTILIN::isUTILIN(address)) {
     return _utilin.read();
+  }
+  if (OrganKeyboard::isOrganKeyboard(address)) {
+    return _organKeyboard.read();
   }
   return UNMAPPED;
 }

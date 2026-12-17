@@ -7,6 +7,7 @@
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
 #include "input/MouseMotion.hpp"
+#include "input/OrganKeyboard.hpp"
 #include "input/UTILIN.hpp"
 #include "memory/IOArea.hpp"
 
@@ -15,9 +16,10 @@ class InputDevices : public IOArea {
 private:
   static const unsigned short UNMAPPED = 0;
 
-  Keyboard    _keyboard;
-  UTILIN      _utilin;
-  MouseMotion _mouseMotion;
+  Keyboard      _keyboard;
+  UTILIN        _utilin;
+  OrganKeyboard _organKeyboard;
+  MouseMotion   _mouseMotion;
 
 public:
   InputDevices();
