@@ -17,6 +17,12 @@ This folder is a sibling of `cpp/AltoAlan`, so Babel never sees it.
 ## Layout
 
 - `src/<folder>/<Class>Test.cpp`: the tests, mirroring the folders of `cpp/AltoAlan`.
+- `src/fakes/`: test doubles shared by several tests. `src/platform/`: platform code the core only sees through its
+  interfaces (`PROMImageFiles` reads the PROM images that `PROMImages` gives to the core), kept out of `cpp/AltoAlan` so
+  Babel never converts it.
+- `src/acceptance/`: tests on the real Alto II PROM images. They look for them in `resources/` at the repository root
+  (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `ALTOALAN_RESOURCES` environment variable) and are
+  skipped, with a message, when the images are absent.
 - `main.cpp`: command line runner. `xcode/adapter/`: the XCTest runner (`AltoAlanTestsAdapter.mm`) and
   `XCTestListener`, which reports doctest failures to Xcode.
 

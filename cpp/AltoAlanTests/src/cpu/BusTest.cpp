@@ -1,0 +1,33 @@
+#include "doctest.h"
+
+#include "cpu/Bus.hpp"
+#include "cpu/BusSource.hpp"
+
+#include <stdexcept>
+
+
+TEST_CASE("Bus BS READ_R drives the BUS with the R that RSEL selects") {
+  const unsigned short r = 0x1234;
+  CHECK(Bus().drive(BusSource::READ_R, r) == r);
+}
+
+TEST_CASE("Bus BS LOAD_R forces the BUS to 0, so the ALU can compute 0 or T while R is loaded") {
+  const unsigned short r    = 0x1234;
+  const unsigned short zero = 0;
+  CHECK(Bus().drive(BusSource::LOAD_R, r) == zero);
+}
+
+TEST_CASE("Bus BS NONE drives nothing, leaving the BUS all ones (177777 octal), as the bus ANDs its sources") {
+  const unsigned short r       = 0x1234;
+  const unsigned short allOnes = 0177777;
+  CHECK(Bus().drive(BusSource::NONE, r) == allOnes);
+}
+
+TEST_CASE("Bus refuses BS 3 to 7 until the task-specific sources, MD, MOUSE and DISP are emulated") {
+  const BusSource      unemulated[] = { BusSource::TASK_SPECIFIC_3, BusSource::TASK_SPECIFIC_4, BusSource::READ_MD,
+                                        BusSource::READ_MOUSE, BusSource::READ_DISP };
+  const unsigned short r            = 0x1234;
+  for (const BusSource bs : unemulated) {
+    CHECK_THROWS_AS(Bus().drive(bs, r), std::logic_error);
+  }
+}

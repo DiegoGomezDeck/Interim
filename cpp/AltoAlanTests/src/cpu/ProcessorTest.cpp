@@ -1,0 +1,981 @@
+#include "doctest.h"
+
+#include "cpu/ALUFunction.hpp"
+#include "cpu/AddressModifier.hpp"
+#include "cpu/BusSource.hpp"
+#include "cpu/ConstantMemory.hpp"
+#include "cpu/EmulatorFunctions.hpp"
+#include "cpu/MicroInstructionMemory.hpp"
+#include "cpu/Processor.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
+#include "cpu/Task.hpp"
+#include "fakes/IOAreaFake.hpp"
+#include "memory/MainMemory.hpp"
+
+#include <map>
+#include <stdexcept>
+
+
+static const int          RSEL_OFFSET    = 27;
+static const int          ALUF_OFFSET    = 23;
+static const int          BS_OFFSET      = 20;
+static const int          F1_OFFSET      = 16;
+static const int          F2_OFFSET      = 12;
+static const int          LOAD_T_OFFSET  = 11;
+static const int          LOAD_L_OFFSET  = 10;
+static const int          EMULATOR_START = 0;
+static const int          TASK_COUNT     = 16;
+static const int          KSEC_START     = 4;
+static const int          R0             = 0;
+static const unsigned int NO_OPERATION   = 0;
+static const bool         LOAD           = true;
+static const bool         KEEP           = false;
+
+static unsigned int fieldBits(int value, int offset) {
+  return (unsigned int) value << offset;
+}
+
+static unsigned int flagBit(bool flag, int offset) {
+  return flag ? 1u << offset : 0u;
+}
+
+static unsigned int microInstructionWord(int rsel, ALUFunction aluf, BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2, bool loadT, bool loadL) {
+  return fieldBits(rsel, RSEL_OFFSET) | fieldBits((int) aluf, ALUF_OFFSET) | fieldBits((int) bs, BS_OFFSET) |
+         fieldBits((int) f1, F1_OFFSET) | fieldBits((int) f2, F2_OFFSET) |
+         flagBit(loadT, LOAD_T_OFFSET) | flagBit(loadL, LOAD_L_OFFSET);
+}
+
+static unsigned int withNext(unsigned int word, int next) {
+  return word | (unsigned int) next;
+}
+
+static const unsigned int TASK_SWITCH = microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::TASK, SpecialFunction2::NONE, KEEP, KEEP);
+
+class MicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  const MicroInstruction                _noOperation;
+  std::map<int, const MicroInstruction> _instructions;
+  mutable int                           _lastRead;
+
+public:
+  MicroInstructionMemoryFake() :
+  _noOperation(NO_OPERATION),
+  _instructions(),
+  _lastRead(-1)
+  {
+  }
+
+  int lastRead() const {
+    return _lastRead;
+  }
+
+  void store(int address, unsigned int word) {
+    _instructions.erase(address);
+    _instructions.emplace(address, MicroInstruction(word));
+  }
+
+  const MicroInstruction& read(int address) const override {
+    _lastRead = address;
+    const std::map<int, const MicroInstruction>::const_iterator found = _instructions.find(address);
+    return found == _instructions.end() ? _noOperation : found->second;
+  }
+};
+
+class ConstantMemoryFake : public ConstantMemory {
+private:
+  static const unsigned short ALL_ONES = 0177777;
+
+  std::map<int, unsigned short> _constants;
+
+public:
+  ConstantMemoryFake() :
+  _constants()
+  {
+  }
+
+  void store(int address, unsigned short constant) {
+    _constants[address] = constant;
+  }
+
+  unsigned short read(int address) const override {
+    const std::map<int, unsigned short>::const_iterator found = _constants.find(address);
+    return found == _constants.end() ? ALL_ONES : found->second;
+  }
+};
+
+static const ConstantMemoryFake NO_CONSTANTS;
+static IOAreaFake               NO_DEVICES;
+
+static const int MI_100B = 0100;
+static const int MI_101B = 0101;
+static const int MI_102B = 0102;
+static const int MI_103B = 0103;
+
+static void storeManualBranchingExample(MicroInstructionMemoryFake& memory, SpecialFunction2 f2) {
+  memory.store(EMULATOR_START, withNext(NO_OPERATION, MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, f2, KEEP, KEEP), MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  memory.store(MI_102B, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(MI_103B, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+}
+
+TEST_CASE("Processor L<-R5 reads R5 onto the BUS and loads L with it through ALUF BUS") {
+  const int                  r5   = 5;
+  const unsigned short       word = 0x1234;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, word);
+  processor.cycle();
+  CHECK(processor.registers().l() == word);
+}
+
+TEST_CASE("Processor L<-BUS with BS NONE loads L with the idle BUS, all ones") {
+  const int                  r5      = 5;
+  const unsigned short       word    = 0x1234;
+  const unsigned short       allOnes = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, word);
+  processor.cycle();
+  CHECK(processor.registers().l() == allOnes);
+}
+
+TEST_CASE("Processor L<-R5+T loads L with the ALU sum of the BUS and T") {
+  const int                  r5    = 5;
+  const unsigned short       r     = 0x1234;
+  const unsigned short       t     = 0x5678;
+  const unsigned short       total = 0x68AC;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_T, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.registers().loadT(t);
+  processor.cycle();
+  CHECK(processor.registers().l() == total);
+}
+
+TEST_CASE("Processor keeps L when LoadL is clear") {
+  const int                  r5 = 5;
+  const unsigned short       r  = 0x1234;
+  const unsigned short       l  = 0x4321;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.registers().loadL(l);
+  processor.cycle();
+  CHECK(processor.registers().l() == l);
+}
+
+TEST_CASE("Processor T<-R5+1 loads T from the ALU, because ALUF BUS+1 loads T from the ALU") {
+  const int                  r5       = 5;
+  const unsigned short       r           = 0x1234;
+  const unsigned short       incremented = 0x1235;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_1, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.cycle();
+  CHECK(processor.registers().t() == incremented);
+}
+
+TEST_CASE("Processor T<-R5 with ALUF BUS+T loads T from the BUS, while L gets the sum computed with the old T") {
+  const int                  r5    = 5;
+  const unsigned short       r     = 0x1234;
+  const unsigned short       t     = 0x5678;
+  const unsigned short       total = 0x68AC;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_T, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.registers().loadT(t);
+  processor.cycle();
+  CHECK(processor.registers().t() == r);
+  CHECK(processor.registers().l() == total);
+}
+
+TEST_CASE("Processor R5<-L with BS LOAD_R loads R5 with L through the shifter") {
+  const int                  r5 = 5;
+  const unsigned short       l  = 0x4321;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadL(l);
+  processor.cycle();
+  CHECK(processor.registers().r(r5) == l);
+}
+
+TEST_CASE("Processor R5<-L LSH 1 loads R5 with L shifted left by the F1 shift") {
+  const int                  r5      = 5;
+  const unsigned short       l       = 0x8421;
+  const unsigned short       shifted = 0x0842;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::L_LSH_1, SpecialFunction2::NONE, KEEP, KEEP));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadL(l);
+  processor.cycle();
+  CHECK(processor.registers().r(r5) == shifted);
+}
+
+TEST_CASE("Processor shifts the L the instruction begins with, even when the same instruction loads L") {
+  const int                  r5      = 5;
+  const unsigned short       l       = 0x8421;
+  const unsigned short       shifted = 0x0842;
+  const unsigned short       t       = 0x5678;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::T, BusSource::LOAD_R, SpecialFunction1::L_LSH_1, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadL(l);
+  processor.registers().loadT(t);
+  processor.cycle();
+  CHECK(processor.registers().r(r5) == shifted);
+  CHECK(processor.registers().l() == t);
+}
+
+TEST_CASE("Processor F1 CONSTANT puts on the BUS the constant ROM word addressed by RSELECT.BS (manual 2.1, 2.2)") {
+  const int                  r5       = 5;
+  const int                  r5None   = 052;
+  const unsigned short       constant = 0x1234;
+  const unsigned short       r        = 0x4321;
+  MicroInstructionMemoryFake memory;
+  ConstantMemoryFake         constants;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::CONSTANT, SpecialFunction2::NONE, KEEP, LOAD));
+  constants.store(r5None, constant);
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &constants, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.cycle();
+  CHECK(processor.registers().l() == constant);
+}
+
+TEST_CASE("Processor F2 CONSTANT puts on the BUS the constant ROM word addressed by RSELECT.BS, as F1 CONSTANT does (manual 2.1)") {
+  const int                  r5       = 5;
+  const int                  r5ReadR  = 050;
+  const unsigned short       constant = 0x1234;
+  const unsigned short       r        = 0x4321;
+  MicroInstructionMemoryFake memory;
+  ConstantMemoryFake         constants;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::CONSTANT, KEEP, LOAD));
+  constants.store(r5ReadR, constant);
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &constants, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.cycle();
+  CHECK(processor.registers().l() == constant);
+}
+
+TEST_CASE("Processor F1 CONSTANT with BS RName_ loads no R: bus source decoding is not performed with F1=7 or F2=7 (manual 2.1)") {
+  const int                  r5 = 5;
+  const unsigned short       r  = 0x4321;
+  const unsigned short       l  = 0x1234;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::CONSTANT, SpecialFunction2::NONE, KEEP, KEEP));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.registers().loadL(l);
+  processor.cycle();
+  CHECK(processor.registers().r(r5) == r);
+}
+
+TEST_CASE("Processor F1 CONSTANT uses BS 3 to 7 only as part of the constant ROM address, not as bus sources (manual 2.1)") {
+  const int firstUnemulatedSource = 3;
+  const int sources               = 8;
+  const int r5                    = 5;
+  for (int bs = firstUnemulatedSource; bs < sources; bs++) {
+    const unsigned short       constant = (unsigned short) (0x1230 + bs);
+    MicroInstructionMemoryFake memory;
+    ConstantMemoryFake         constants;
+    memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, (BusSource) bs, SpecialFunction1::CONSTANT, SpecialFunction2::NONE, KEEP, LOAD));
+    constants.store((r5 << 3) | bs, constant);
+    MainMemory mainMemory(&NO_DEVICES);
+    Processor  processor(&memory, &constants, &mainMemory);
+    processor.cycle();
+    CHECK(processor.registers().l() == constant);
+  }
+}
+
+TEST_CASE("Processor MAR_ loads MAR from the ALU output, starting a main memory reference (manual 2.1, 2.3)") {
+  const int                  r5          = 5;
+  const unsigned short       r           = 01233;
+  const unsigned short       incremented = 01234;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_1, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.cycle();
+  CHECK(processor.memoryInterface().mar() == incremented);
+}
+
+TEST_CASE("Processor _MD in cycle 5 of a reference puts the fetched word on the BUS (manual 2.3 rule g, Alto II)") {
+  const int                  r5      = 5;
+  const unsigned short       address = 01234;
+  const unsigned short       word    = 0123456;
+  const int                  fetch   = 5;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
+  memory.store(MI_103B, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  mainMemory.write(address, word);
+  processor.registers().loadR(r5, address);
+  for (int cycle = 0; cycle < fetch; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.registers().l() == word);
+}
+
+TEST_CASE("Processor suspends _MD in cycles 3 and 4 of a reference, repeating it until cycle 5: the Alto II simple fetch MAR_, REQUIRED, SUSPEND, SUSPEND, _MD (manual 2.3)") {
+  const int                  r5        = 5;
+  const unsigned short       address   = 01234;
+  const unsigned short       word      = 0123456;
+  const unsigned short       zero      = 0;
+  const int                  suspended = 4;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  mainMemory.write(address, word);
+  processor.registers().loadR(r5, address);
+  for (int cycle = 0; cycle < suspended; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.registers().l() == zero);
+  CHECK(processor.mpc(Task::EMULATOR) == MI_102B);
+  processor.cycle();
+  CHECK(processor.registers().l() == word);
+  CHECK(processor.mpc(Task::EMULATOR) == MI_103B);
+}
+
+TEST_CASE("Processor MD_ in cycle 4 of a reference stores the BUS into the word addressed by MAR: the Alto II simple store MAR_, REQUIRED, OPTIONAL, MD_ (manual 2.3)") {
+  const int                  r5      = 5;
+  const int                  r6      = 6;
+  const unsigned short       address = 01234;
+  const unsigned short       word    = 0123456;
+  const int                  store   = 4;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  memory.store(MI_102B, microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, address);
+  processor.registers().loadR(r6, word);
+  for (int cycle = 0; cycle < store; cycle++) {
+    processor.cycle();
+  }
+  CHECK(mainMemory.read(address) == word);
+}
+
+TEST_CASE("Processor suspends MD_ in cycle 2 of a reference and stores in cycle 3, as ContrAlto runs the boot microcode's MAR_ at 0 and MD_ at 522B (manual 2.3 rules a, b and f)") {
+  const int                  r5       = 5;
+  const int                  r6       = 6;
+  const unsigned short       address  = 01234;
+  const unsigned short       word     = 0123456;
+  const unsigned short       zero     = 0;
+  const int                  suspends = 2;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, address);
+  processor.registers().loadR(r6, word);
+  for (int cycle = 0; cycle < suspends; cycle++) {
+    processor.cycle();
+  }
+  CHECK(mainMemory.read(address) == zero);
+  processor.cycle();
+  CHECK(mainMemory.read(address) == word);
+}
+
+TEST_CASE("Processor suspends MAR_ until cycle 6 of the reference before: the Alto II store MAR_, REQUIRED, MD_, SUSPEND, SUSPEND, MAR_ (manual 2.3)") {
+  const int                  r5        = 5;
+  const int                  r7        = 7;
+  const unsigned short       first     = 01234;
+  const unsigned short       second    = 04321;
+  const int                  suspended = 5;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, KEEP), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(r7, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_103B));
+  memory.store(MI_103B, withNext(NO_OPERATION, MI_103B));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, first);
+  processor.registers().loadR(r7, second);
+  for (int cycle = 0; cycle < suspended; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.memoryInterface().mar() == first);
+  processor.cycle();
+  CHECK(processor.memoryInterface().mar() == second);
+}
+
+TEST_CASE("Processor XMAR_, MAR_ with MD_, starts an extended memory reference and stores nothing (manual 2.3 EXTENDED MEMORY), in bank 0 as booting clears the bank registers") {
+  const int                  r5      = 5;
+  const unsigned short       address = 01234;
+  const unsigned short       zero    = 0;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::LOAD_MD, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, address);
+  processor.cycle();
+  CHECK(processor.memoryInterface().mar() == address);
+  CHECK(mainMemory.read(address) == zero);
+}
+
+TEST_CASE("Processor _MD ANDs onto the BUS the constant ROM word addressed by RSELECT.BS, a mask (manual 2.1 BUS SOURCES, 2.2)") {
+  const int                  r5       = 5;
+  const int                  r5ReadMD = 055;
+  const unsigned short       address  = 01234;
+  const unsigned short       word     = 0123456;
+  const unsigned short       mask     = 0177400;
+  const unsigned short       masked   = 0123400;
+  const int                  fetch    = 5;
+  MicroInstructionMemoryFake memory;
+  ConstantMemoryFake         constants;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  constants.store(r5ReadMD, mask);
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &constants, &mainMemory);
+  mainMemory.write(address, word);
+  processor.registers().loadR(r5, address);
+  for (int cycle = 0; cycle < fetch; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.registers().l() == masked);
+}
+
+TEST_CASE("Processor refuses the task-specific F1s, 10B to 17B, until the tasks' hardware is emulated (manual 2.1, appendix A)") {
+  const int firstTaskSpecific = 010;
+  const int functions         = 020;
+  for (int f1 = firstTaskSpecific; f1 < functions; f1++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, (SpecialFunction1) f1, SpecialFunction2::NONE, KEEP, KEEP));
+    MainMemory mainMemory(&NO_DEVICES);
+    Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+  }
+}
+
+TEST_CASE("Processor refuses the emulator's F2s MAGIC, DNS_, ACDEST and 17B, and the other emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
+  const SpecialFunction2 magic          = SpecialFunction2::TASK_SPECIFIC_11;
+  const SpecialFunction2 dns            = SpecialFunction2::TASK_SPECIFIC_12;
+  const SpecialFunction2 acdest         = SpecialFunction2::TASK_SPECIFIC_13;
+  const SpecialFunction2 unemulated[4]  = {magic, dns, acdest, SpecialFunction2::TASK_SPECIFIC_17};
+  const SpecialFunction2 emulatorF2s[4] = {EmulatorFunctions::BUSODD, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
+  for (const SpecialFunction2 f2 : unemulated) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
+    MainMemory mainMemory(&NO_DEVICES);
+    Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+  }
+  for (const SpecialFunction2 f2 : emulatorF2s) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+    memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
+    MainMemory mainMemory(&NO_DEVICES);
+    Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.assertWakeup(Task::KSEC);
+    processor.cycle();
+    processor.cycle();
+    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+  }
+}
+
+TEST_CASE("Processor IR_ loads the emulator's IR from the BUS (manual 3.4)") {
+  const int                  r5   = 5;
+  const unsigned short       word = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_IR, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, word);
+  processor.cycle();
+  CHECK(processor.registers().ir() == word);
+}
+
+TEST_CASE("Processor BUSODD merges BUS[15] into NEXT[9] of the on-deck microinstruction (manual 3.4)") {
+  const int                  r5          = 5;
+  const int                  rows        = 2;
+  const unsigned short       buses[rows] = {0000001, 0177776};
+  const int                  mpcs[rows]  = {MI_101B, MI_100B};
+  for (int row = 0; row < rows; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::BUSODD, KEEP, KEEP), MI_102B));
+    memory.store(MI_102B, withNext(NO_OPERATION, MI_100B));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadR(r5, buses[row]);
+    processor.cycle();
+    CHECK(processor.mpc(Task::EMULATOR) == mpcs[row]);
+  }
+}
+
+TEST_CASE("Processor IDISP ORs onto NEXT of the on-deck microinstruction the 16-way dispatch of IR tabulated in manual 3.4") {
+  const int            rows             = 11;
+  const unsigned short irs[rows]        = {0100200, 0100000, 0014000, 0020000, 0040000, 0060000, 0060400, 0070400, 0063000, 0067000, 0062400};
+  const int            dispatches[rows] = {1, 3, 3, 4, 5, 1, 0, 0, 016, 6, 5};
+  for (int row = 0; row < rows; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, EmulatorFunctions::IDISP, KEEP, KEEP), MI_102B));
+    memory.store(MI_102B, withNext(NO_OPERATION, MI_100B));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadIR(irs[row]);
+    processor.cycle();
+    CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
+  }
+}
+
+TEST_CASE("Processor ACSOURCE ORs onto NEXT of the on-deck microinstruction the dispatch of IR tabulated in manual 3.4") {
+  const int            rows             = 15;
+  const unsigned short irs[rows]        = {0100100, 0002000, 0040000, 0060000, 0060400, 0061000, 0061400, 0062000, 0064400, 0065000, 0067000, 0077400, 0062400, 0066000, 0076000};
+  const int            dispatches[rows] = {2, 1, 0, 2, 5, 3, 6, 7, 4, 4, 1, 017, 016, 016, 016};
+  for (int row = 0; row < rows; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, KEEP), MI_102B));
+    memory.store(MI_102B, withNext(NO_OPERATION, MI_100B));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadIR(irs[row]);
+    processor.cycle();
+    CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
+  }
+}
+
+TEST_CASE("Processor ACSOURCE replaces the two low-order bits of RSELECT with IR[1-2] XOR 3, addressing the accumulator SrcAC in R0-R3, to read and to load R (manual 3.4)") {
+  const int                  r5          = 5;
+  const int                  r6          = 6;
+  const unsigned short       ir          = 0020000;
+  const unsigned short       accumulator = 0123456;
+  const unsigned short       l           = 0154321;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, LOAD), MI_100B));
+  memory.store(MI_100B, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadIR(ir);
+  processor.registers().loadR(r6, accumulator);
+  processor.cycle();
+  CHECK(processor.registers().l() == accumulator);
+  processor.registers().loadL(l);
+  processor.cycle();
+  CHECK(processor.registers().r(r6) == l);
+}
+
+TEST_CASE("Processor IR_ clears the emulator's SKIP flip flop (manual 3.4)") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_IR, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadSKIP(true);
+  processor.cycle();
+  CHECK_FALSE(processor.registers().skip());
+}
+
+TEST_CASE("Processor IR_ merges BUS[0] and BUS[5-7] into NEXT[6-9] of the on-deck microinstruction, a first level instruction dispatch (manual 3.4)") {
+  const int                  r5          = 5;
+  const int                  rows        = 3;
+  const unsigned short       buses[rows] = {0102400, 0003400, 0074377};
+  const int                  mpcs[rows]  = {0115, 0107, 0100};
+  for (int row = 0; row < rows; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_IR, KEEP, KEEP), MI_101B));
+    memory.store(MI_101B, withNext(NO_OPERATION, MI_100B));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadR(r5, buses[row]);
+    processor.cycle();
+    CHECK(processor.mpc(Task::EMULATOR) == mpcs[row]);
+  }
+}
+
+TEST_CASE("Processor _DISP puts IR[8-15] on BUS[8-15] and zeros BUS[0-7] when IR[6-7]=0, a page 0 address (manual 3.4)") {
+  const unsigned short       ir       = 0020377;
+  const unsigned short       pageZero = 0000377;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_DISP, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadIR(ir);
+  processor.cycle();
+  CHECK(processor.registers().l() == pageZero);
+}
+
+TEST_CASE("Processor _DISP sign-extends IR[8-15] onto the BUS when IR[6-7] is not 0, a relative address (manual 3.4)") {
+  const int                  rows                = 4;
+  const unsigned short       irs[rows]           = {0000600, 0001200, 0001777, 0000577};
+  const unsigned short       displacements[rows] = {0177600, 0177600, 0177777, 0000177};
+  for (int row = 0; row < rows; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_DISP, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadIR(irs[row]);
+    processor.cycle();
+    CHECK(processor.registers().l() == displacements[row]);
+  }
+}
+
+TEST_CASE("Processor executes first the emulator task's microinstruction at MPC 0, the emulator's task number") {
+  const unsigned short       allOnes = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.cycle();
+  CHECK(processor.registers().l() == allOnes);
+}
+
+TEST_CASE("Processor executes next the microinstruction at the NEXT of the one before") {
+  const int                  next    = 0100;
+  const unsigned short       zero    = 0;
+  const unsigned short       allOnes = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(NO_OPERATION, next));
+  memory.store(next, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.cycle();
+  CHECK(processor.registers().l() == zero);
+  processor.cycle();
+  CHECK(processor.registers().l() == allOnes);
+}
+
+TEST_CASE("Processor shows the task and address of the on-deck microinstruction, the next one it executes (manual BRANCHING)") {
+  const int                  onDeck = 0100;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(NO_OPERATION, onDeck));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  CHECK(processor.onDeckTask() == Task::EMULATOR);
+  CHECK(processor.onDeckAddress() == EMULATOR_START);
+  processor.cycle();
+  CHECK(processor.onDeckTask() == Task::EMULATOR);
+  CHECK(processor.onDeckAddress() == onDeck);
+}
+
+TEST_CASE("Processor stores in the MPC, at the end of the cycle, the NEXT of the on-deck microinstruction it fetched") {
+  const int                  onDeck     = 0100;
+  const int                  afterwards = 0200;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(NO_OPERATION, onDeck));
+  memory.store(onDeck, withNext(NO_OPERATION, afterwards));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.cycle();
+  CHECK(processor.mpc(Task::EMULATOR) == afterwards);
+}
+
+TEST_CASE("Processor starts every task other than the emulator at the location which is its task number (manual INITIALIZATION)") {
+  MicroInstructionMemoryFake memory;
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  for (int task = (int) Task::EMULATOR + 1; task < TASK_COUNT; task++) {
+    CHECK(processor.mpc((Task) task) == task);
+  }
+}
+
+TEST_CASE("Processor SH<0 modifies the NEXT of the on-deck microinstruction: 100B, 101B, 103B when L<0 (manual BRANCHING)") {
+  const unsigned short       negative = 0100000;
+  const unsigned short       allOnes  = 0177777;
+  MicroInstructionMemoryFake memory;
+  storeManualBranchingExample(memory, SpecialFunction2::SH_LESS_THAN_ZERO);
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadL(negative);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.mpc(Task::EMULATOR) == MI_103B);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.registers().l() == allOnes);
+}
+
+TEST_CASE("Processor SH<0 leaves the NEXT of the on-deck microinstruction: 100B, 101B, 102B when L>0 (manual BRANCHING)") {
+  const unsigned short       positive = 0077777;
+  const unsigned short       zero     = 0;
+  MicroInstructionMemoryFake memory;
+  storeManualBranchingExample(memory, SpecialFunction2::SH_LESS_THAN_ZERO);
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadL(positive);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.mpc(Task::EMULATOR) == MI_102B);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.registers().l() == zero);
+}
+
+TEST_CASE("Processor ALUCY ORs ALUC0, the carry of the most recent microinstruction that loaded L, onto the on-deck NEXT") {
+  MicroInstructionMemoryFake memory;
+  storeManualBranchingExample(memory, SpecialFunction2::ALUCY);
+  memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.mpc(Task::EMULATOR) == MI_103B);
+}
+
+TEST_CASE("Processor ALUCY ORs the ALUC0 the microinstruction begins with, not the carry it produces itself while loading L") {
+  MicroInstructionMemoryFake memory;
+  storeManualBranchingExample(memory, SpecialFunction2::ALUCY);
+  memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::ALUCY, KEEP, LOAD), MI_101B));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.mpc(Task::EMULATOR) == MI_102B);
+}
+
+TEST_CASE("Processor keeps ALUC0 through a microinstruction that does not load L") {
+  const int                  between = 050;
+  MicroInstructionMemoryFake memory;
+  storeManualBranchingExample(memory, SpecialFunction2::ALUCY);
+  memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), between));
+  memory.store(between, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.mpc(Task::EMULATOR) == MI_103B);
+}
+
+TEST_CASE("Processor BUS ORs BUS[6-15] of the microinstruction's BUS onto the on-deck NEXT") {
+  const int                  r5         = 5;
+  const unsigned short       bus        = 0100003;
+  const int                  onDeck     = 0100;
+  const int                  onDeckNext = 0200;
+  const int                  modified   = 0203;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::BUS, KEEP, KEEP), onDeck));
+  memory.store(onDeck, withNext(NO_OPERATION, onDeckNext));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, bus);
+  processor.cycle();
+  CHECK(processor.mpc(Task::EMULATOR) == modified);
+}
+
+TEST_CASE("Processor TASK loads the current task register, at the end of the microinstruction, with the task requesting a wakeup") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, TASK_SWITCH);
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  CHECK(processor.currentTask() == Task::EMULATOR);
+  processor.cycle();
+  CHECK(processor.currentTask() == Task::KSEC);
+}
+
+TEST_CASE("Processor TASK switches to the highest-priority task requesting a wakeup, the one with the highest number") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, TASK_SWITCH);
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  processor.assertWakeup(Task::DWT);
+  processor.assertWakeup(Task::MRT);
+  processor.cycle();
+  CHECK(processor.currentTask() == Task::DWT);
+}
+
+TEST_CASE("Processor TASK keeps the emulator when no other task requests a wakeup, as the emulator always does") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, TASK_SWITCH);
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.cycle();
+  CHECK(processor.currentTask() == Task::EMULATOR);
+}
+
+TEST_CASE("Processor keeps the current task without TASK, even when a higher-priority task requests a wakeup") {
+  MicroInstructionMemoryFake memory;
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  CHECK(processor.currentTask() == Task::EMULATOR);
+}
+
+TEST_CASE("Processor TASK goes to a lower-priority task once the higher one removes its wakeup") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, TASK_SWITCH);
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  processor.assertWakeup(Task::DWT);
+  processor.removeWakeup(Task::DWT);
+  processor.cycle();
+  CHECK(processor.currentTask() == Task::KSEC);
+}
+
+TEST_CASE("Processor refuses to remove the emulator's wakeup: the emulator is always requesting wakeup") {
+  MicroInstructionMemoryFake memory;
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  CHECK_THROWS_AS(processor.removeWakeup(Task::EMULATOR), std::logic_error);
+}
+
+TEST_CASE("Processor runs one more microinstruction of the old task after TASK, as the manual's A-F and J-M table shows") {
+  const int                  a               = EMULATOR_START;
+  const int                  b               = 010;
+  const int                  c               = 011;
+  const int                  d               = 012;
+  const int                  e               = 013;
+  const int                  f               = 014;
+  const int                  g               = 015;
+  const int                  j               = KSEC_START;
+  const int                  k               = 020;
+  const int                  l               = 021;
+  const int                  m               = 022;
+  const int                  rows            = 8;
+  const int                  executing[rows] = {a, b, c, d, j, k, l, e};
+  const int                  fetching[rows]  = {b, c, d, j, k, l, e, f};
+  const Task                 mpcTask[rows]   = {Task::EMULATOR, Task::EMULATOR, Task::EMULATOR, Task::KSEC, Task::KSEC, Task::KSEC, Task::EMULATOR, Task::EMULATOR};
+  const int                  mpc[rows]       = {c, d, e, k, l, m, f, g};
+  const int                  jRow            = 4;
+  MicroInstructionMemoryFake memory;
+  memory.store(a, withNext(NO_OPERATION, b));
+  memory.store(b, withNext(NO_OPERATION, c));
+  memory.store(c, withNext(TASK_SWITCH, d));
+  memory.store(d, withNext(NO_OPERATION, e));
+  memory.store(e, withNext(NO_OPERATION, f));
+  memory.store(f, withNext(NO_OPERATION, g));
+  memory.store(j, withNext(NO_OPERATION, k));
+  memory.store(k, withNext(TASK_SWITCH, l));
+  memory.store(l, withNext(NO_OPERATION, m));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  for (int row = 0; row < rows; row++) {
+    CHECK(memory.lastRead() == executing[row]);
+    processor.cycle();
+    CHECK(memory.lastRead() == fetching[row]);
+    CHECK(processor.mpc(mpcTask[row]) == mpc[row]);
+    if (row == jRow) {
+      processor.removeWakeup(Task::KSEC);
+    }
+  }
+}
+
+TEST_CASE("Processor lets a NEXT modification in the microinstruction after TASK affect the new task, as the manual warns") {
+  const int                  c        = EMULATOR_START;
+  const int                  d        = 010;
+  const int                  e        = 012;
+  const int                  j        = KSEC_START;
+  const int                  k        = 020;
+  const int                  modified = 021;
+  MicroInstructionMemoryFake memory;
+  memory.store(c, withNext(TASK_SWITCH, d));
+  memory.store(d, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::BUS_EQUALS_ZERO, KEEP, KEEP), e));
+  memory.store(j, withNext(NO_OPERATION, k));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.mpc(Task::KSEC) == modified);
+  CHECK(processor.mpc(Task::EMULATOR) == e);
+}
+
+TEST_CASE("Processor loads M with L in the emulator task, the only RAM-related task of the standard Alto (manual 8.1, 8.7)") {
+  const unsigned short       allOnes = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.cycle();
+  CHECK(processor.registers().m() == allOnes);
+}
+
+TEST_CASE("Processor keeps M when a task that is not RAM-related loads L") {
+  const int                  d       = 010;
+  const unsigned short       zero    = 0;
+  const unsigned short       allOnes = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, d));
+  memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.registers().l() == allOnes);
+  CHECK(processor.registers().m() == zero);
+}
+
+TEST_CASE("Processor runs the microinstruction after TASK as the old task: it loads M as the emulator") {
+  const int                  d       = 010;
+  const unsigned short       allOnes = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, d));
+  memory.store(d, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.currentTask() == Task::KSEC);
+  CHECK(processor.registers().m() == allOnes);
+}
+
+TEST_CASE("Processor BUS+SKIP adds the emulator's SKIP flip flop to the BUS (manual 3.4)") {
+  const int                  r5       = 5;
+  const unsigned short       r           = 0x1234;
+  const unsigned short       incremented = 0x1235;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_SKIP, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, r);
+  processor.registers().loadSKIP(true);
+  processor.cycle();
+  CHECK(processor.registers().l() == incremented);
+}
+
+TEST_CASE("Processor ignores TASK in the first microinstruction of a task after a switch, as ContrAlto observed on the hardware") {
+  const int                  d = 010;
+  const int                  k = 020;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, d));
+  memory.store(KSEC_START, withNext(TASK_SWITCH, k));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  processor.assertWakeup(Task::DWT);
+  processor.cycle();
+  CHECK(processor.currentTask() == Task::KSEC);
+}

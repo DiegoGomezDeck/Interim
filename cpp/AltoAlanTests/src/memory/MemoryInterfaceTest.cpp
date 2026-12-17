@@ -1,0 +1,212 @@
+#include "doctest.h"
+
+#include "fakes/IOAreaFake.hpp"
+#include "memory/MainMemory.hpp"
+#include "memory/MemoryInterface.hpp"
+
+
+static IOAreaFake NO_DEVICES;
+
+static void advance(MemoryInterface& memoryInterface, int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    memoryInterface.cycle();
+  }
+}
+
+static void cycleTo(MemoryInterface& memoryInterface, int memoryCycle) {
+  const int marCycle = 1;
+  advance(memoryInterface, memoryCycle - marCycle);
+}
+
+TEST_CASE("MemoryInterface _MD in cycle 5 of a reference delivers the word addressed by MAR, loaded in cycle 1 (manual 2.3 rule g, Alto II)") {
+  const unsigned short address = 01234;
+  const unsigned short word    = 0123456;
+  const int            fetch   = 5;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memory.write(address, word);
+  memoryInterface.loadMAR(address);
+  cycleTo(memoryInterface, fetch);
+  CHECK(memoryInterface.readMD() == word);
+}
+
+TEST_CASE("MemoryInterface _MD in cycle 6 delivers the other word of the double word, at MAR XOR 1 (manual 2.3 rule g, Alto II)") {
+  const unsigned short address = 01235;
+  const unsigned short other   = 01234;
+  const unsigned short first   = 0111111;
+  const unsigned short second  = 0122222;
+  const int            fetch   = 5;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memory.write(address, first);
+  memory.write(other, second);
+  memoryInterface.loadMAR(address);
+  cycleTo(memoryInterface, fetch);
+  CHECK(memoryInterface.readMD() == first);
+  memoryInterface.cycle();
+  CHECK(memoryInterface.readMD() == second);
+}
+
+TEST_CASE("MemoryInterface MD_ in cycle 4 of a reference stores the word into the location addressed by MAR (manual 2.3 rule f, Alto II)") {
+  const unsigned short address = 01234;
+  const unsigned short word    = 0123456;
+  const int            store   = 4;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memoryInterface.loadMAR(address);
+  cycleTo(memoryInterface, store);
+  memoryInterface.loadMD(word);
+  CHECK(memory.read(address) == word);
+}
+
+TEST_CASE("MemoryInterface MD_ in cycles 3 and 4 is a double-word store, into MAR and MAR XOR 1 (manual 2.3 rule f, Alto II)") {
+  const unsigned short address    = 01235;
+  const unsigned short other      = 01234;
+  const unsigned short first      = 0111111;
+  const unsigned short second     = 0122222;
+  const int            firstStore = 3;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memoryInterface.loadMAR(address);
+  cycleTo(memoryInterface, firstStore);
+  memoryInterface.loadMD(first);
+  memoryInterface.cycle();
+  memoryInterface.loadMD(second);
+  CHECK(memory.read(address) == first);
+  CHECK(memory.read(other) == second);
+}
+
+TEST_CASE("MemoryInterface double-word exchange: MD_ in cycles 3 and 4 stores the new words, _MD in cycles 5 and 6 delivers the old ones (manual 2.3 EXAMPLES, Alto II)") {
+  const unsigned short address    = 01234;
+  const unsigned short other      = 01235;
+  const unsigned short oldFirst   = 0111111;
+  const unsigned short oldSecond  = 0122222;
+  const unsigned short newFirst   = 0133333;
+  const unsigned short newSecond  = 0144444;
+  const int            firstStore = 3;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memory.write(address, oldFirst);
+  memory.write(other, oldSecond);
+  memoryInterface.loadMAR(address);
+  cycleTo(memoryInterface, firstStore);
+  memoryInterface.loadMD(newFirst);
+  memoryInterface.cycle();
+  memoryInterface.loadMD(newSecond);
+  memoryInterface.cycle();
+  CHECK(memoryInterface.readMD() == oldFirst);
+  memoryInterface.cycle();
+  CHECK(memoryInterface.readMD() == oldSecond);
+  CHECK(memory.read(address) == newFirst);
+  CHECK(memory.read(other) == newSecond);
+}
+
+TEST_CASE("MemoryInterface fetches nothing until MAR_ starts a reference: _MD delivers the zero ContrAlto latches on reset") {
+  const unsigned short address = 0;
+  const unsigned short word    = 0123456;
+  const unsigned short zero    = 0;
+  const int            cycles  = 10;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memory.write(address, word);
+  advance(memoryInterface, cycles);
+  CHECK(memoryInterface.readMD() == zero);
+}
+
+TEST_CASE("MemoryInterface is not ready for MAR_ until cycle 6 of the reference before, as ContrAlto ends a reference (manual 2.3 rule b, store example)") {
+  const unsigned short address = 01234;
+  const int            ready   = 6;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  CHECK(memoryInterface.isReadyForMAR());
+  memoryInterface.loadMAR(address);
+  for (int cycle = 2; cycle < ready; cycle++) {
+    memoryInterface.cycle();
+    CHECK_FALSE(memoryInterface.isReadyForMAR());
+  }
+  memoryInterface.cycle();
+  CHECK(memoryInterface.isReadyForMAR());
+}
+
+TEST_CASE("MemoryInterface is not ready for _MD in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rules b and g)") {
+  const unsigned short address = 01234;
+  const int            fetch   = 5;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  CHECK(memoryInterface.isReadyForReadMD());
+  memoryInterface.loadMAR(address);
+  CHECK_FALSE(memoryInterface.isReadyForReadMD());
+  for (int cycle = 2; cycle < fetch; cycle++) {
+    memoryInterface.cycle();
+    CHECK_FALSE(memoryInterface.isReadyForReadMD());
+  }
+  memoryInterface.cycle();
+  CHECK(memoryInterface.isReadyForReadMD());
+}
+
+TEST_CASE("MemoryInterface is not ready for MD_ in cycles 1 and 2 of a reference: the processor suspends until cycle 3 (manual 2.3 rules b and f, Alto II)") {
+  const unsigned short address    = 01234;
+  const int            firstStore = 3;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  CHECK(memoryInterface.isReadyForLoadMD());
+  memoryInterface.loadMAR(address);
+  CHECK_FALSE(memoryInterface.isReadyForLoadMD());
+  for (int cycle = 2; cycle < firstStore; cycle++) {
+    memoryInterface.cycle();
+    CHECK_FALSE(memoryInterface.isReadyForLoadMD());
+  }
+  memoryInterface.cycle();
+  CHECK(memoryInterface.isReadyForLoadMD());
+}
+
+TEST_CASE("MemoryInterface MD_ later than cycle 4 stores nothing (manual 2.3 rule f, Alto II), as ContrAlto ignores it in cycle 5 and after the reference") {
+  const unsigned short address = 01234;
+  const unsigned short other   = 01235;
+  const unsigned short word    = 0123456;
+  const unsigned short zero    = 0;
+  const int            late    = 5;
+  const int            ended   = 6;
+  for (int store = late; store <= ended; store++) {
+    MainMemory      memory(&NO_DEVICES);
+    MemoryInterface memoryInterface(&memory);
+    memoryInterface.loadMAR(address);
+    cycleTo(memoryInterface, store);
+    memoryInterface.loadMD(word);
+    CHECK(memory.read(address) == zero);
+    CHECK(memory.read(other) == zero);
+  }
+}
+
+TEST_CASE("MemoryInterface latches the fetched words: _MD any time after cycle 5 delivers them (manual 2.3 rule h, Alto II)") {
+  const unsigned short address = 01234;
+  const unsigned short other   = 01235;
+  const unsigned short first   = 0111111;
+  const unsigned short second  = 0122222;
+  const int            late    = 9;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memory.write(address, first);
+  memory.write(other, second);
+  memoryInterface.loadMAR(address);
+  cycleTo(memoryInterface, late);
+  CHECK(memoryInterface.readMD() == first);
+  CHECK(memoryInterface.readMD() == second);
+}
+
+TEST_CASE("MemoryInterface _MD in cycle 5 after one MD_ in cycle 3 delivers the other word of the double word, as ContrAlto does for the Alto II Ethernet microcode") {
+  const unsigned short address    = 01234;
+  const unsigned short other      = 01235;
+  const unsigned short second     = 0122222;
+  const unsigned short word       = 0133333;
+  const int            firstStore = 3;
+  const int            fetch      = 5;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memory.write(other, second);
+  memoryInterface.loadMAR(address);
+  cycleTo(memoryInterface, firstStore);
+  memoryInterface.loadMD(word);
+  advance(memoryInterface, fetch - firstStore);
+  CHECK(memoryInterface.readMD() == second);
+}

@@ -50,3 +50,26 @@ TEST_CASE("Word16 built from an unsigned int keeps its low 16 bits, also with bi
   CHECK(Word16::fromUnsignedInt(0xFFFFFFFFu) == 0xFFFF);
   CHECK(Word16::fromUnsignedInt(0x80000000u) == 0x0000);
 }
+
+TEST_CASE("Word16 add with a carry in adds one more, as the 74181 does with its carry input set") {
+  CHECK(Word16::addWithCarry(0x1234, 0x0101, true) == 0x1336);
+  CHECK(Word16::addWithCarry(0x1234, 0x0101, false) == 0x1335);
+  CHECK(Word16::addWithCarry(0xFFFF, 0x0000, true) == 0x0000);
+}
+
+TEST_CASE("Word16 add with a carry in carries out when the carry in pushes the sum past 0xFFFF") {
+  CHECK(Word16::carryOfAddWithCarry(0xFFFF, 0x0000, true));
+  CHECK_FALSE(Word16::carryOfAddWithCarry(0xFFFF, 0x0000, false));
+  CHECK_FALSE(Word16::carryOfAddWithCarry(0xFFFE, 0x0000, true));
+}
+
+TEST_CASE("Word16 complement inverts every one of the 16 bits") {
+  CHECK(Word16::complement(0x0000) == 0xFFFF);
+  CHECK(Word16::complement(0x1234) == 0xEDCB);
+}
+
+TEST_CASE("Word16 cycle left brings the bits pushed past bit 15 back in at bit 0") {
+  CHECK(Word16::cycleLeft(0x8001, 1) == 0x0003);
+  CHECK(Word16::cycleLeft(0x1234, 8) == 0x3412);
+  CHECK(Word16::cycleLeft(0x1234, 4) == 0x2341);
+}

@@ -1,54 +1,96 @@
 package com.consultar.altoalan.cpu;
 
-import com.consultar.altoalan.words.BitField;
-
 public class MicroInstruction {
 
-   private static final BitField RSEL   = new BitField(27, 5);
-   private static final BitField ALUF   = new BitField(23, 4);
-   private static final BitField BS     = new BitField(20, 3);
-   private static final BitField F1     = new BitField(16, 4);
-   private static final BitField F2     = new BitField(12, 4);
-   private static final BitField LOAD_T = new BitField(11, 1);
-   private static final BitField LOAD_L = new BitField(10, 1);
-   private static final BitField NEXT   = new BitField(0, 10);
+   private static final int                   BS_WIDTH               = 3;
+   private static final SpecialFunction1      FIRST_TASK_SPECIFIC_F1 = SpecialFunction1.TASK_SPECIFIC_10;
+   private static final SpecialFunction2      FIRST_TASK_SPECIFIC_F2 = SpecialFunction2.TASK_SPECIFIC_10;
+   private static final MicroInstructionField RSEL                   = new MicroInstructionField(27, 5);
+   private static final MicroInstructionField ALUF                   = new MicroInstructionField(23, 4);
+   private static final MicroInstructionField BS                     = new MicroInstructionField(20, MicroInstruction.BS_WIDTH);
+   private static final MicroInstructionField F1                     = new MicroInstructionField(16, 4);
+   private static final MicroInstructionField F2                     = new MicroInstructionField(12, 4);
+   private static final MicroInstructionField LOAD_T                 = new MicroInstructionField(11, 1);
+   private static final MicroInstructionField LOAD_L                 = new MicroInstructionField(10, 1);
+   private static final MicroInstructionField NEXT                   = new MicroInstructionField(0, 10);
 
-   private final int _word;
+   private final int              _rsel;
+   private final ALUFunction      _aluf;
+   private final BusSource        _bs;
+   private final SpecialFunction1 _f1;
+   private final SpecialFunction2 _f2;
+   private final boolean          _loadT;
+   private final boolean          _loadL;
+   private final int              _next;
 
    public MicroInstruction(int word) {
-      _word = word;
+      _rsel  = MicroInstruction.RSEL.extractFrom(word);
+      _aluf  = ALUFunction.forValue(MicroInstruction.ALUF.extractFrom(word));
+      _bs    = BusSource.forValue(MicroInstruction.BS.extractFrom(word));
+      _f1    = SpecialFunction1.forValue(MicroInstruction.F1.extractFrom(word));
+      _f2    = SpecialFunction2.forValue(MicroInstruction.F2.extractFrom(word));
+      _loadT = MicroInstruction.LOAD_T.isSetIn(word);
+      _loadL = MicroInstruction.LOAD_L.isSetIn(word);
+      _next  = MicroInstruction.NEXT.extractFrom(word);
    }
 
    public final int rsel() {
-      return MicroInstruction.RSEL.extractFrom(_word);
+      return _rsel;
    }
 
-   public final int aluFunction() {
-      return MicroInstruction.ALUF.extractFrom(_word);
+   public final ALUFunction aluf() {
+      return _aluf;
    }
 
-   public final int busSource() {
-      return MicroInstruction.BS.extractFrom(_word);
+   public final BusSource bs() {
+      return _bs;
    }
 
-   public final int f1() {
-      return MicroInstruction.F1.extractFrom(_word);
+   public final SpecialFunction1 f1() {
+      return _f1;
    }
 
-   public final int f2() {
-      return MicroInstruction.F2.extractFrom(_word);
+   public final SpecialFunction2 f2() {
+      return _f2;
    }
 
-   public final boolean loadsT() {
-      return MicroInstruction.LOAD_T.isSetIn(_word);
+   public final boolean loadT() {
+      return _loadT;
    }
 
-   public final boolean loadsL() {
-      return MicroInstruction.LOAD_L.isSetIn(_word);
+   public final boolean loadL() {
+      return _loadL;
    }
 
    public final int next() {
-      return MicroInstruction.NEXT.extractFrom(_word);
+      return _next;
+   }
+
+   public final boolean hasTaskSpecificF1() {
+      return _f1.getValue() >= MicroInstruction.FIRST_TASK_SPECIFIC_F1.getValue();
+   }
+
+   public final boolean hasTaskSpecificF2() {
+      return _f2.getValue() >= MicroInstruction.FIRST_TASK_SPECIFIC_F2.getValue();
+   }
+
+   public final boolean loadTFromALU() {
+      switch (aluf()) {
+      case BUS:
+      case BUS_OR_T:
+      case BUS_PLUS_1:
+      case BUS_MINUS_1:
+      case BUS_PLUS_T_PLUS_1:
+      case BUS_PLUS_SKIP:
+      case BUS_DOT_T:
+         return true;
+      default:
+         return false;
+      }
+   }
+
+   public final int constantAddress() {
+      return (rsel() << MicroInstruction.BS_WIDTH) | bs().getValue();
    }
 
    public void dispose() {

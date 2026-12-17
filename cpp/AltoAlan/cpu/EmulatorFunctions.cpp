@@ -1,0 +1,126 @@
+#include "EmulatorFunctions.hpp"
+
+#include "words/Word16.hpp"
+
+
+const Word16Field EmulatorFunctions::BUS_0      = Word16Field(15, 1);
+const Word16Field EmulatorFunctions::BUS_5_TO_7 = Word16Field( 8, 3);
+const Word16Field EmulatorFunctions::BUS_15     = Word16Field( 0, 1);
+const Word16Field EmulatorFunctions::IR_0       = Word16Field(15, 1);
+const Word16Field EmulatorFunctions::IR_1_TO_2  = Word16Field(13, 2);
+const Word16Field EmulatorFunctions::IR_3_TO_4  = Word16Field(11, 2);
+const Word16Field EmulatorFunctions::IR_3_TO_7  = Word16Field( 8, 5);
+const Word16Field EmulatorFunctions::IR_4_TO_7  = Word16Field( 8, 4);
+const Word16Field EmulatorFunctions::IR_5       = Word16Field(10, 1);
+const Word16Field EmulatorFunctions::IR_6_TO_7  = Word16Field( 8, 2);
+const Word16Field EmulatorFunctions::IR_8       = Word16Field( 7, 1);
+const Word16Field EmulatorFunctions::IR_8_TO_9  = Word16Field( 6, 2);
+const Word16Field EmulatorFunctions::IR_8_TO_15 = Word16Field( 0, 8);
+
+bool EmulatorFunctions::isEmulated(SpecialFunction2 f2) const {
+  return f2 == BUSODD || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
+}
+
+unsigned short EmulatorFunctions::disp(unsigned short ir) const {
+  const int displacement = IR_8_TO_15.extractFrom(ir);
+  if (IR_6_TO_7.extractFrom(ir) == 0 || !IR_8.isSetIn(ir)) {
+    return Word16::fromInt(displacement);
+  }
+  return Word16::fromInt(BUS_0_TO_7 | displacement);
+}
+
+int EmulatorFunctions::modify(SpecialFunction2 f2, unsigned short bus, unsigned short ir) const {
+  if (f2 == BUSODD) {
+    return BUS_15.extractFrom(bus);
+  }
+  if (f2 == LOAD_IR) {
+    return firstLevelDispatch(bus);
+  }
+  if (f2 == IDISP) {
+    return idisp(ir);
+  }
+  if (f2 == ACSOURCE) {
+    return acsource(ir);
+  }
+  return NONE;
+}
+
+int EmulatorFunctions::rsel(SpecialFunction2 f2, int rsel, unsigned short ir) const {
+  if (f2 == ACSOURCE) {
+    return (rsel & ~ACCUMULATOR_BITS) | (IR_1_TO_2.extractFrom(ir) ^ ACCUMULATOR_BITS);
+  }
+  return rsel;
+}
+
+int EmulatorFunctions::firstLevelDispatch(unsigned short bus) const {
+  return (BUS_0.isSetIn(bus) ? NEXT_6 : NONE) | BUS_5_TO_7.extractFrom(bus);
+}
+
+int EmulatorFunctions::idisp(unsigned short ir) const {
+  if (IR_0.isSetIn(ir)) {
+    return shComplement(ir);
+  }
+  switch (IR_1_TO_2.extractFrom(ir)) {
+    case JUMP_GROUP:
+      return IR_3_TO_4.extractFrom(ir);
+    case LDA:
+      return LDA_DISPATCH;
+    case STA:
+      return STA_DISPATCH;
+    default:
+      return idispOfIR4To7(IR_4_TO_7.extractFrom(ir));
+  }
+}
+
+int EmulatorFunctions::idispOfIR4To7(int ir4To7) const {
+  switch (ir4To7) {
+    case 0:
+      return 1;
+    case 1:
+      return 0;
+    case CONVERT_IR_4_TO_7:
+      return CONVERT_DISPATCH;
+    case CONVERT_DISPATCH:
+      return CONVERT_IR_4_TO_7;
+    default:
+      return ir4To7;
+  }
+}
+
+int EmulatorFunctions::shComplement(unsigned short ir) const {
+  return SH_COMPLEMENT - IR_8_TO_9.extractFrom(ir);
+}
+
+int EmulatorFunctions::acsource(unsigned short ir) const {
+  if (IR_0.isSetIn(ir)) {
+    return shComplement(ir);
+  }
+  if (IR_1_TO_2.extractFrom(ir) != AUGMENTED) {
+    return IR_5.extractFrom(ir);
+  }
+  return acsourceOfIR3To7(IR_3_TO_7.extractFrom(ir));
+}
+
+int EmulatorFunctions::acsourceOfIR3To7(int ir3To7) const {
+  switch (ir3To7) {
+    case CYCLE:
+      return 2;
+    case 1:
+      return 5;
+    case NOPAR:
+      return 3;
+    case 3:
+      return 6;
+    case 4:
+      return 7;
+    case JSRII:
+    case JSRIS:
+      return 4;
+    case CONVERT_IR_3_TO_7:
+      return 1;
+    case SWAT:
+      return SWAT_DISPATCH;
+    default:
+      return TRAP_DISPATCH;
+  }
+}

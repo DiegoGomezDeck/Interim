@@ -1,20 +1,20 @@
 package com.consultar.altoalan.words;
 
-public class BitField {
+public class Word16Field {
 
    private final int _offset;
    private final int _mask;
 
-   public BitField(int offset, int width) {
+   public Word16Field(int offset, int width) {
       _offset = offset;
       _mask   = (1 << width) - 1;
    }
 
-   public final int extractFrom(int word) {
-      return Word16.fromUnsignedInt(word >>> _offset) & 0xFFFF & _mask;
+   public final int extractFrom(short word) {
+      return ((word & 0xFFFF) >> _offset) & _mask;
    }
 
-   public final boolean isSetIn(int word) {
+   public final boolean isSetIn(short word) {
       return extractFrom(word) != 0;
    }
 

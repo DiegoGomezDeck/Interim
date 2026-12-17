@@ -1,0 +1,112 @@
+#ifndef Processor_hpp
+#define Processor_hpp
+
+#include "cpu/ALU.hpp"
+#include "cpu/ALUOutput.hpp"
+#include "cpu/AddressModifier.hpp"
+#include "cpu/Bus.hpp"
+#include "cpu/BusSource.hpp"
+#include "cpu/ConstantMemory.hpp"
+#include "cpu/EmulatorFunctions.hpp"
+#include "cpu/MicroInstruction.hpp"
+#include "cpu/MicroInstructionMemory.hpp"
+#include "cpu/PriorityEncoder.hpp"
+#include "cpu/Registers.hpp"
+#include "cpu/Shifter.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
+#include "cpu/Task.hpp"
+#include "memory/MainMemory.hpp"
+#include "memory/MemoryInterface.hpp"
+
+
+class Processor {
+private:
+  static const BusSource LAST_UNMASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
+
+  const MicroInstructionMemory* const _microInstructionMemory;
+  const ConstantMemory* const         _constantMemory;
+  const Bus                           _bus;
+  const ALU                           _alu;
+  const Shifter                       _shifter;
+  const AddressModifier               _addressModifier;
+  const EmulatorFunctions             _emulatorFunctions;
+  MemoryInterface                     _memoryInterface;
+  Registers                           _registers;
+  const MicroInstruction*             _onDeck;
+  int                                 _mpc[PriorityEncoder::TASK_COUNT];
+  PriorityEncoder                     _priorityEncoder;
+  Task                                _currentTask;
+  Task                                _onDeckTask;
+  int                                 _onDeckAddress;
+  Task                                _lastExecutedTask;
+
+  void refuseUnemulated(const MicroInstruction& instruction, Task task) const;
+
+  bool isEmulated(const MicroInstruction& instruction, Task task) const;
+
+  bool isSuspended(const MicroInstruction& instruction) const;
+
+  bool readsMD(const MicroInstruction& instruction) const;
+
+  bool loadsMD(const MicroInstruction& instruction) const;
+
+  void fetch();
+
+  bool switchesTask(const MicroInstruction& instruction, Task task) const;
+
+  bool isRAMRelated(Task task) const;
+
+  unsigned short bus(const MicroInstruction& instruction);
+
+  unsigned short busSource(const MicroInstruction& instruction);
+
+  unsigned short constant(const MicroInstruction& instruction) const;
+
+  int rsel(const MicroInstruction& instruction) const;
+
+  bool readsConstant(const MicroInstruction& instruction) const;
+
+  ALUOutput alu(const MicroInstruction& instruction, unsigned short busWord) const;
+
+  void loadR(const MicroInstruction& instruction, unsigned short shifterOutput);
+
+  void loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord);
+
+  void loadL(const MicroInstruction& instruction, const ALUOutput& aluOutput, Task task);
+
+  void startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord);
+
+  void store(const MicroInstruction& instruction, unsigned short busWord);
+
+  void executeTaskSpecific(const MicroInstruction& instruction, unsigned short busWord);
+
+  int nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput) const;
+
+  int execute(const MicroInstruction& instruction, Task task);
+
+public:
+  Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory);
+
+  Registers& registers();
+
+  const MemoryInterface& memoryInterface() const;
+
+  int mpc(Task task) const;
+
+  Task currentTask() const;
+
+  Task onDeckTask() const;
+
+  int onDeckAddress() const;
+
+  void assertWakeup(Task task);
+
+  void removeWakeup(Task task);
+
+  void cycle();
+
+};
+
+
+#endif

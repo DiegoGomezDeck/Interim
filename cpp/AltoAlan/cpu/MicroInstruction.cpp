@@ -1,48 +1,82 @@
 #include "MicroInstruction.hpp"
 
 
-const BitField MicroInstruction::RSEL   = BitField(27,  5);
-const BitField MicroInstruction::ALUF   = BitField(23,  4);
-const BitField MicroInstruction::BS     = BitField(20,  3);
-const BitField MicroInstruction::F1     = BitField(16,  4);
-const BitField MicroInstruction::F2     = BitField(12,  4);
-const BitField MicroInstruction::LOAD_T = BitField(11,  1);
-const BitField MicroInstruction::LOAD_L = BitField(10,  1);
-const BitField MicroInstruction::NEXT   = BitField( 0, 10);
+const MicroInstructionField MicroInstruction::RSEL   = MicroInstructionField(27,  5);
+const MicroInstructionField MicroInstruction::ALUF   = MicroInstructionField(23,  4);
+const MicroInstructionField MicroInstruction::BS     = MicroInstructionField(20,  BS_WIDTH);
+const MicroInstructionField MicroInstruction::F1     = MicroInstructionField(16,  4);
+const MicroInstructionField MicroInstruction::F2     = MicroInstructionField(12,  4);
+const MicroInstructionField MicroInstruction::LOAD_T = MicroInstructionField(11,  1);
+const MicroInstructionField MicroInstruction::LOAD_L = MicroInstructionField(10,  1);
+const MicroInstructionField MicroInstruction::NEXT   = MicroInstructionField( 0, 10);
 
 MicroInstruction::MicroInstruction(unsigned int word) :
-  _word(word)
+  _rsel(RSEL.extractFrom(word)),
+  _aluf((ALUFunction) ALUF.extractFrom(word)),
+  _bs((BusSource) BS.extractFrom(word)),
+  _f1((SpecialFunction1) F1.extractFrom(word)),
+  _f2((SpecialFunction2) F2.extractFrom(word)),
+  _loadT(LOAD_T.isSetIn(word)),
+  _loadL(LOAD_L.isSetIn(word)),
+  _next(NEXT.extractFrom(word))
 {
 }
 
 int MicroInstruction::rsel() const {
-  return RSEL.extractFrom(_word);
+  return _rsel;
 }
 
-int MicroInstruction::aluFunction() const {
-  return ALUF.extractFrom(_word);
+ALUFunction MicroInstruction::aluf() const {
+  return _aluf;
 }
 
-int MicroInstruction::busSource() const {
-  return BS.extractFrom(_word);
+BusSource MicroInstruction::bs() const {
+  return _bs;
 }
 
-int MicroInstruction::f1() const {
-  return F1.extractFrom(_word);
+SpecialFunction1 MicroInstruction::f1() const {
+  return _f1;
 }
 
-int MicroInstruction::f2() const {
-  return F2.extractFrom(_word);
+SpecialFunction2 MicroInstruction::f2() const {
+  return _f2;
 }
 
-bool MicroInstruction::loadsT() const {
-  return LOAD_T.isSetIn(_word);
+bool MicroInstruction::loadT() const {
+  return _loadT;
 }
 
-bool MicroInstruction::loadsL() const {
-  return LOAD_L.isSetIn(_word);
+bool MicroInstruction::loadL() const {
+  return _loadL;
 }
 
 int MicroInstruction::next() const {
-  return NEXT.extractFrom(_word);
+  return _next;
+}
+
+bool MicroInstruction::hasTaskSpecificF1() const {
+  return (int) _f1 >= (int) FIRST_TASK_SPECIFIC_F1;
+}
+
+bool MicroInstruction::hasTaskSpecificF2() const {
+  return (int) _f2 >= (int) FIRST_TASK_SPECIFIC_F2;
+}
+
+bool MicroInstruction::loadTFromALU() const {
+  switch (aluf()) {
+    case ALUFunction::BUS:
+    case ALUFunction::BUS_OR_T:
+    case ALUFunction::BUS_PLUS_1:
+    case ALUFunction::BUS_MINUS_1:
+    case ALUFunction::BUS_PLUS_T_PLUS_1:
+    case ALUFunction::BUS_PLUS_SKIP:
+    case ALUFunction::BUS_DOT_T:
+      return true;
+    default:
+      return false;
+  }
+}
+
+int MicroInstruction::constantAddress() const {
+  return (rsel() << BS_WIDTH) | (int) bs();
 }
