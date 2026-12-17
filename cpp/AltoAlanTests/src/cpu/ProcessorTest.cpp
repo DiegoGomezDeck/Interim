@@ -1526,3 +1526,53 @@ TEST_CASE("Processor SWMODE moves the emulator to RAM0 after the following micro
   processor.cycle();
   CHECK(processor.registers().l() == word);
 }
+
+TEST_CASE("Processor leaves F1s 10B to 12B to the task-specific functions of tasks that are not RAM-related: there they are not SWMODE, WRTRAM and RDRAM (manual 8.1)") {
+  const SpecialFunction1 ramRelated[3] = {RAMRelatedFunctions::SWMODE, RAMRelatedFunctions::WRTRAM, RAMRelatedFunctions::RDRAM};
+  const int              cycles        = 3;
+  for (const SpecialFunction1 f1 : ramRelated) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+    memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, f1, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
+    MainMemory               mainMemory(&NO_DEVICES);
+    Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+    TaskSpecificFunctionsSpy functions(0);
+    processor.connect(Task::KSEC, &functions);
+    processor.assertWakeup(Task::KSEC);
+    for (int cycle = 0; cycle < cycles; cycle++) {
+      processor.cycle();
+    }
+    CHECK(functions.f1() == f1);
+    CHECK(processor.bank(Task::KSEC) == MicroInstructionBank::ROM0);
+  }
+}
+
+TEST_CASE("Processor keeps the emulator's RDRAM for the emulator's following microinstruction across the microinstructions of a task that is not RAM-related, as ContrAlto 2 keeps it per task") {
+  const int                  ac1             = 2;
+  const int                  highHalfAddress = 02000;
+  const unsigned short       emptyHigh       = 010;
+  const unsigned short       allOnes         = 0177777;
+  const int                  kStart          = 020;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), kStart));
+  memory.store(kStart, withNext(TASK_SWITCH, kStart + 1));
+  MainMemory               mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.registers().loadR(ac1, highHalfAddress);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.registers().l() == allOnes);
+  processor.removeWakeup(Task::KSEC);
+  while (processor.onDeckTask() != Task::EMULATOR) {
+    processor.cycle();
+  }
+  processor.cycle();
+  CHECK(processor.registers().l() == emptyHigh);
+}
