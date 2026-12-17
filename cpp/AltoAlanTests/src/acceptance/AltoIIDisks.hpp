@@ -1,0 +1,18 @@
+#ifndef AltoIIDisks_hpp
+#define AltoIIDisks_hpp
+
+#include <string>
+
+
+class AltoIIDisks {
+public:
+  static std::string folder();
+
+  static std::string path(const std::string& disk);
+
+  static bool present(const std::string& disk);
+
+};
+
+
+#endif

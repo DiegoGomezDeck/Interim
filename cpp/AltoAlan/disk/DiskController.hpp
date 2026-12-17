@@ -1,0 +1,160 @@
+#ifndef DiskController_hpp
+#define DiskController_hpp
+
+#include "cpu/PriorityEncoder.hpp"
+#include "disk/DiabloDrive.hpp"
+#include "disk/DiskPack.hpp"
+#include "disk/DiskSeclate.hpp"
+#include "disk/DiskSectorPulse.hpp"
+#include "disk/DiskSeekStep.hpp"
+#include "disk/DiskWordTime.hpp"
+#include "timing/Scheduler.hpp"
+#include "words/Word16Field.hpp"
+
+
+class DiskController {
+private:
+  static const long long      SECTOR_NANOSECONDS  = 3333333;
+  static const long long      WORD_NANOSECONDS    = SECTOR_NANOSECONDS / DiabloDrive::WORD_TIMES;
+  static const long long      SECLATE_NANOSECONDS = 86000;
+  static const long long      SEEK_NANOSECONDS    = 1000000;
+  static const int            SECTORS             = 12;
+  static const int            SECTOR_SHIFT        = 12;
+  static const unsigned short SECTOR_BITS         = 0170000;
+  static const unsigned short S_4_TO_7            = 07400;
+  static const unsigned short SEEKFAIL            = 0200;
+  static const unsigned short SEEK                = 0100;
+  static const unsigned short NOTRDY              = 040;
+  static const unsigned short DATALATE            = 020;
+  static const unsigned short CHSM                = 04;
+  static const unsigned short S_12_14_15          = 013;
+  static const unsigned short FATAL_ERRORS        = SEEKFAIL | NOTRDY | DATALATE;
+  static const unsigned short ERROR_LATCHES       = SEEKFAIL | NOTRDY | DATALATE | CHSM;
+  static const unsigned short SYNC_WORD           = 1;
+  static const unsigned short BUS_8_TO_14         = 0376;
+  static const int            READ_ACTION         = 0;
+  static const int            CHECK_ACTION        = 1;
+  static const int            RWC_READ            = 0;
+  static const int            RWC_CHECK           = 2;
+  static const int            RWC_WRITE           = 3;
+  static const int            RECORD_SHIFT        = 2;
+  static const int            LAST_RECORD         = 3;
+
+  static const Word16Field A_4_TO_12;
+  static const Word16Field A_13;
+  static const Word16Field A_14;
+  static const Word16Field A_15;
+  static const Word16Field C_8_TO_9;
+  static const Word16Field C_14;
+  static const Word16Field XFEROFF;
+  static const Word16Field WDINHIB;
+  static const Word16Field BCLKSRC;
+  static const Word16Field WFFO;
+  static const Word16Field SENDADR;
+
+  Scheduler* const       _scheduler;
+  PriorityEncoder* const _wakeups;
+  DiskSectorPulse        _sectorPulse;
+  DiskWordTime           _wordTime;
+  DiskSeclate            _seclateTime;
+  DiskSeekStep           _seekStep;
+  DiabloDrive            _drive0;
+  DiabloDrive            _drive1;
+  DiabloDrive*           _selectedDrive;
+  int                    _sector;
+  int                    _sectorWordTime;
+  unsigned short         _kstat;
+  bool                   _seclate;
+  bool                   _seclateEnabled;
+  bool                   _xferoff;
+  bool                   _wdinhib;
+  bool                   _bclksrc;
+  bool                   _wffo;
+  bool                   _sendadr;
+  bool                   _bitCounterEnabled;
+  bool                   _wdinit;
+  unsigned short         _inputData;
+  unsigned short         _kdata;
+  unsigned short         _kadr;
+  int                    _record;
+  bool                   _dataTransfer;
+  bool                   _seeking;
+  bool                   _restore;
+  int                    _destinationCylinder;
+  long long              _seekStepNanoseconds;
+
+  void setKSTAT(unsigned short bits);
+
+  void clearKSTAT(unsigned short bits);
+
+  void nextSector();
+
+  void spinDisk();
+
+  bool isWrite() const;
+
+  void seek(int cylinder);
+
+  bool canSeek(int cylinder) const;
+
+  DiabloDrive* drive(int number);
+
+  bool isReady() const;
+
+public:
+  DiskController(Scheduler* scheduler, PriorityEncoder* wakeups);
+
+  void loadPack(int drive, const DiskPack* pack);
+
+  void reset();
+
+  unsigned short kstat() const;
+
+  unsigned short kdata() const;
+
+  void loadKDATA(unsigned short bus);
+
+  void loadKADR(unsigned short bus);
+
+  void loadKCOMM(unsigned short bus);
+
+  void clrstat();
+
+  void loadKSTAT(unsigned short bus);
+
+  bool wdinit() const;
+
+  void blockKSEC();
+
+  void blockKWD();
+
+  bool xfrdat() const;
+
+  int rwc() const;
+
+  int recno() const;
+
+  void increcno();
+
+  bool swrnrdy() const;
+
+  bool nfer() const;
+
+  void strobe();
+
+  bool strobon() const;
+
+  void disableSeclate();
+
+  void sectorPulse(long long skew);
+
+  void wordTime(long long skew);
+
+  void seclate();
+
+  void seekStep(long long skew);
+
+};
+
+
+#endif

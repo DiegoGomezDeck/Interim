@@ -1,0 +1,56 @@
+#include "Scheduler.hpp"
+
+#include <stddef.h>
+#include <stdexcept>
+
+
+Scheduler::Scheduler() :
+  _now(0),
+  _first(NULL)
+{
+}
+
+void Scheduler::schedule(ScheduledEvent* event, long long delay) {
+  if (isWaiting(event)) {
+    throw std::logic_error("event already scheduled");
+  }
+  event->setTime(_now + delay);
+  insert(event);
+}
+
+bool Scheduler::isWaiting(const ScheduledEvent* event) const {
+  for (const ScheduledEvent* waiting = _first; waiting != NULL; waiting = waiting->next()) {
+    if (waiting == event) {
+      return true;
+    }
+  }
+  return false;
+}
+
+void Scheduler::insert(ScheduledEvent* event) {
+  if (_first == NULL || _first->time() >= event->time()) {
+    event->setNext(_first);
+    _first = event;
+    return;
+  }
+  ScheduledEvent* previous = _first;
+  while (previous->next() != NULL && previous->next()->time() < event->time()) {
+    previous = previous->next();
+  }
+  event->setNext(previous->next());
+  previous->setNext(event);
+}
+
+void Scheduler::cycle() {
+  _now += CYCLE_NANOSECONDS;
+  while (isDue(_first)) {
+    ScheduledEvent* const due = _first;
+    _first = due->next();
+    due->setNext(NULL);
+    due->fire(_now - due->time());
+  }
+}
+
+bool Scheduler::isDue(const ScheduledEvent* event) const {
+  return event != NULL && _now >= event->time();
+}

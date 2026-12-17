@@ -1,0 +1,110 @@
+#include "doctest.h"
+
+#include "disk/DiabloDrive.hpp"
+#include "disk/DiskRecord.hpp"
+#include "fakes/DiskPackFake.hpp"
+
+
+static const int WORD_TIMES = 347;
+
+TEST_CASE("DiabloDrive without a pack is not loaded and reads 0 in every word time of a sector (ContrAlto's 347 word times)") {
+  const unsigned short zero = 0;
+  const DiabloDrive    drive;
+  CHECK_FALSE(drive.isLoaded());
+  for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
+    CHECK(drive.read(wordTime) == zero);
+  }
+}
+
+TEST_CASE("DiabloDrive with a pack presents the header of cylinder 0, head 0, sector 0 after its gap: the sync word 1, the 2 words last first, and their checksum, 521B XOR the words (ContrAlto's sector layout)") {
+  const int            sync     = 44;
+  const unsigned short syncWord = 1;
+  const unsigned short zero     = 0;
+  const unsigned short word0    = DiskPackFake::word(0, 0, 0, DiskRecord::HEADER, 0);
+  const unsigned short word1    = DiskPackFake::word(0, 0, 0, DiskRecord::HEADER, 1);
+  const unsigned short checksum = (unsigned short) (0521 ^ word0 ^ word1);
+  const DiskPackFake   pack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  CHECK(drive.isLoaded());
+  for (int wordTime = 0; wordTime < sync; wordTime++) {
+    CHECK(drive.read(wordTime) == zero);
+  }
+  CHECK(drive.read(sync)     == syncWord);
+  CHECK(drive.read(sync + 1) == word1);
+  CHECK(drive.read(sync + 2) == word0);
+  CHECK(drive.read(sync + 3) == checksum);
+}
+
+static void checkRecord(const DiabloDrive& drive, DiskRecord record, int sync, int words) {
+  const unsigned short syncWord = 1;
+  int                  checksum = 0521;
+  CHECK(drive.read(sync) == syncWord);
+  for (int index = 0; index < words; index++) {
+    const unsigned short word = DiskPackFake::word(0, 0, 0, record, words - 1 - index);
+    CHECK(drive.read(sync + 1 + index) == word);
+    checksum ^= word;
+  }
+  CHECK(drive.read(sync + 1 + words) == checksum);
+}
+
+TEST_CASE("DiabloDrive presents the label (8 words) and the data (256 words) as the header, each after its gap and sync word, last word first, with its checksum, and a gap to the end of the sector") {
+  const int            labelSync  = 58;
+  const int            labelWords = 8;
+  const int            dataSync   = 78;
+  const int            dataWords  = 256;
+  const int            lastGap    = dataSync + dataWords + 2;
+  const unsigned short zero       = 0;
+  const DiskPackFake   pack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  checkRecord(drive, DiskRecord::LABEL, labelSync, labelWords);
+  checkRecord(drive, DiskRecord::DATA, dataSync, dataWords);
+  for (int wordTime = lastGap; wordTime < WORD_TIMES; wordTime++) {
+    CHECK(drive.read(wordTime) == zero);
+  }
+  CHECK(drive.read(labelSync - 1) == zero);
+  CHECK(drive.read(dataSync - 1)  == zero);
+}
+
+TEST_CASE("DiabloDrive presents the sector under the selected head") {
+  const int          headerSync = 44;
+  const int          head       = 1;
+  const int          sector     = 5;
+  const DiskPackFake pack;
+  DiabloDrive        drive;
+  drive.loadPack(&pack);
+  drive.selectHead(head);
+  drive.selectSector(sector);
+  CHECK(drive.read(headerSync + 2) == DiskPackFake::word(0, head, sector, DiskRecord::HEADER, 0));
+}
+
+TEST_CASE("DiabloDrive without a pack keeps reading 0 after a sector is selected") {
+  const int            sector = 5;
+  const unsigned short zero   = 0;
+  DiabloDrive          drive;
+  drive.selectSector(sector);
+  CHECK(drive.read(44) == zero);
+}
+
+TEST_CASE("DiabloDrive moves its arm one cylinder per step towards the destination, and presents the sector of the new cylinder") {
+  const int          headerSync  = 44;
+  const int          destination = 2;
+  const int          home        = 0;
+  const DiskPackFake pack;
+  DiabloDrive        drive;
+  drive.loadPack(&pack);
+  drive.stepTowards(destination);
+  CHECK(drive.cylinder() == 1);
+  CHECK(drive.read(headerSync + 2) == DiskPackFake::word(1, 0, 0, DiskRecord::HEADER, 0));
+  drive.stepTowards(home);
+  CHECK(drive.cylinder() == home);
+}
+
+TEST_CASE("DiabloDrive has as many cylinders as its pack: 203 for a Diablo 31 pack (manual figure 7)") {
+  const int          diablo31Cylinders = 203;
+  const DiskPackFake pack;
+  DiabloDrive        drive;
+  drive.loadPack(&pack);
+  CHECK(drive.cylinders() == diablo31Cylinders);
+}

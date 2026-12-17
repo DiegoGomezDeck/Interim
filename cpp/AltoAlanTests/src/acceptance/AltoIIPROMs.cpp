@@ -1,19 +1,12 @@
 #include "AltoIIPROMs.hpp"
 
-#include <cstdlib>
+#include "acceptance/AltoAlanResources.hpp"
+
 #include <filesystem>
 
 
-static std::string resourcesFolder() {
-  const char* overridden = std::getenv("ALTOALAN_RESOURCES");
-  if (overridden != nullptr) {
-    return overridden;
-  }
-  return (std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "resources").string();
-}
-
 std::string AltoIIPROMs::folder() {
-  return resourcesFolder() + "/restricted/contralto2/ROM/AltoII";
+  return AltoAlanResources::folder() + "/restricted/contralto2/ROM/AltoII";
 }
 
 bool AltoIIPROMs::present() {

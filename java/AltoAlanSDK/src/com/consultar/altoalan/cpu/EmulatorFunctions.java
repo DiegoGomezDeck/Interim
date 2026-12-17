@@ -3,7 +3,7 @@ package com.consultar.altoalan.cpu;
 import com.consultar.altoalan.words.Word16;
 import com.consultar.altoalan.words.Word16Field;
 
-public class EmulatorFunctions {
+public class EmulatorFunctions implements TaskSpecificFunctions {
 
    private static final int         BUS_0_TO_7        = 0177400;
    private static final int         ACCUMULATOR_BITS  = 3;
@@ -39,6 +39,26 @@ public class EmulatorFunctions {
    private static final Word16Field IR_8              = new Word16Field(7, 1);
    private static final Word16Field IR_8_TO_9         = new Word16Field(6, 2);
    private static final Word16Field IR_8_TO_15        = new Word16Field(0, 8);
+
+   private boolean isEmulated(SpecialFunction2 f2) {
+      return f2 == EmulatorFunctions.BUSODD || f2 == EmulatorFunctions.LOAD_IR || f2 == EmulatorFunctions.IDISP || f2 == EmulatorFunctions.ACSOURCE;
+   }
+
+   private int modify(SpecialFunction2 f2, short bus, short ir) {
+      if (f2 == EmulatorFunctions.BUSODD) {
+         return EmulatorFunctions.BUS_15.extractFrom(bus);
+      }
+      if (f2 == EmulatorFunctions.LOAD_IR) {
+         return firstLevelDispatch(bus);
+      }
+      if (f2 == EmulatorFunctions.IDISP) {
+         return idisp(ir);
+      }
+      if (f2 == EmulatorFunctions.ACSOURCE) {
+         return acsource(ir);
+      }
+      return EmulatorFunctions.NONE;
+   }
 
    private int firstLevelDispatch(short bus) {
       return (EmulatorFunctions.BUS_0.isSetIn(bus) ? EmulatorFunctions.NEXT_6 : EmulatorFunctions.NONE)
@@ -119,8 +139,48 @@ public class EmulatorFunctions {
    public static final SpecialFunction2 IDISP    = SpecialFunction2.TASK_SPECIFIC_15;
    public static final SpecialFunction2 ACSOURCE = SpecialFunction2.TASK_SPECIFIC_16;
 
-   public final boolean isEmulated(SpecialFunction2 f2) {
-      return f2 == EmulatorFunctions.BUSODD || f2 == EmulatorFunctions.LOAD_IR || f2 == EmulatorFunctions.IDISP || f2 == EmulatorFunctions.ACSOURCE;
+   @Override
+   public boolean isEmulated(final MicroInstruction instruction) {
+      return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1.BLOCK
+            && (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
+   }
+
+   @Override
+   public int rsel(final MicroInstruction instruction, final Registers registers) {
+      if (instruction.f2() == EmulatorFunctions.ACSOURCE) {
+         return (instruction.rsel() & ~EmulatorFunctions.ACCUMULATOR_BITS)
+               | (EmulatorFunctions.IR_1_TO_2.extractFrom(registers.ir()) ^ EmulatorFunctions.ACCUMULATOR_BITS);
+      }
+      return instruction.rsel();
+   }
+
+   @Override
+   public short busSource(BusSource bs) {
+      throw new RuntimeException("_SLOCATION and SLOCATION_ not emulated yet");
+   }
+
+   @Override
+   public void executeF1(SpecialFunction1 f1, short bus) {
+      throw new RuntimeException("the emulator's task-specific F1s not emulated yet");
+   }
+
+   @Override
+   public int executeF2(SpecialFunction2 f2, short bus, Registers registers) {
+      final int modifier = modify(f2, bus, registers.ir());
+      if (f2 == EmulatorFunctions.LOAD_IR) {
+         registers.loadIR(bus);
+         registers.loadSKIP(false);
+      }
+      return modifier;
+   }
+
+   @Override
+   public void block() {
+      throw new RuntimeException("the emulator task cannot be blocked");
+   }
+
+   @Override
+   public void switchedTo() {
    }
 
    public final short disp(short ir) {
@@ -129,29 +189,6 @@ public class EmulatorFunctions {
          return Word16.fromInt(displacement);
       }
       return Word16.fromInt(EmulatorFunctions.BUS_0_TO_7 | displacement);
-   }
-
-   public final int modify(SpecialFunction2 f2, short bus, short ir) {
-      if (f2 == EmulatorFunctions.BUSODD) {
-         return EmulatorFunctions.BUS_15.extractFrom(bus);
-      }
-      if (f2 == EmulatorFunctions.LOAD_IR) {
-         return firstLevelDispatch(bus);
-      }
-      if (f2 == EmulatorFunctions.IDISP) {
-         return idisp(ir);
-      }
-      if (f2 == EmulatorFunctions.ACSOURCE) {
-         return acsource(ir);
-      }
-      return EmulatorFunctions.NONE;
-   }
-
-   public final int rsel(SpecialFunction2 f2, int rsel, short ir) {
-      if (f2 == EmulatorFunctions.ACSOURCE) {
-         return (rsel & ~EmulatorFunctions.ACCUMULATOR_BITS) | (EmulatorFunctions.IR_1_TO_2.extractFrom(ir) ^ EmulatorFunctions.ACCUMULATOR_BITS);
-      }
-      return rsel;
    }
 
    public void dispose() {

@@ -16,13 +16,15 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
+#include "cpu/TaskSpecificFunctions.hpp"
+#include "cpu/UnemulatedFunctions.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 
 
 class Processor {
 private:
-  static const BusSource LAST_UNMASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
+  static const BusSource FIRST_MASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
 
   const MicroInstructionMemory* const _microInstructionMemory;
   const ConstantMemory* const         _constantMemory;
@@ -30,7 +32,9 @@ private:
   const ALU                           _alu;
   const Shifter                       _shifter;
   const AddressModifier               _addressModifier;
-  const EmulatorFunctions             _emulatorFunctions;
+  EmulatorFunctions                   _emulatorFunctions;
+  UnemulatedFunctions                 _unemulatedFunctions;
+  TaskSpecificFunctions*              _taskSpecificFunctions[PriorityEncoder::TASK_COUNT];
   MemoryInterface                     _memoryInterface;
   Registers                           _registers;
   const MicroInstruction*             _onDeck;
@@ -43,7 +47,7 @@ private:
 
   void refuseUnemulated(const MicroInstruction& instruction, Task task) const;
 
-  bool isEmulated(const MicroInstruction& instruction, Task task) const;
+  TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 
   bool isSuspended(const MicroInstruction& instruction) const;
 
@@ -57,19 +61,18 @@ private:
 
   bool isRAMRelated(Task task) const;
 
-  unsigned short bus(const MicroInstruction& instruction);
+  unsigned short bus(const MicroInstruction& instruction, Task task);
 
-  unsigned short busSource(const MicroInstruction& instruction);
+  unsigned short busSource(const MicroInstruction& instruction, Task task);
 
   unsigned short constant(const MicroInstruction& instruction) const;
 
-  int rsel(const MicroInstruction& instruction) const;
+  int rsel(const MicroInstruction& instruction, Task task) const;
 
-  bool readsConstant(const MicroInstruction& instruction) const;
 
   ALUOutput alu(const MicroInstruction& instruction, unsigned short busWord) const;
 
-  void loadR(const MicroInstruction& instruction, unsigned short shifterOutput);
+  void loadR(const MicroInstruction& instruction, unsigned short shifterOutput, Task task);
 
   void loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord);
 
@@ -79,9 +82,11 @@ private:
 
   void store(const MicroInstruction& instruction, unsigned short busWord);
 
-  void executeTaskSpecific(const MicroInstruction& instruction, unsigned short busWord);
+  void block(const MicroInstruction& instruction, Task task);
 
-  int nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput) const;
+  void executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task);
+
+  int nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput, Task task);
 
   int execute(const MicroInstruction& instruction, Task task);
 
@@ -99,6 +104,10 @@ public:
   Task onDeckTask() const;
 
   int onDeckAddress() const;
+
+  void connect(Task task, TaskSpecificFunctions* functions);
+
+  PriorityEncoder* priorityEncoder();
 
   void assertWakeup(Task task);
 

@@ -74,6 +74,14 @@ public class MicroInstruction {
       return _f2.getValue() >= MicroInstruction.FIRST_TASK_SPECIFIC_F2.getValue();
    }
 
+   public final boolean readsConstant() {
+      return _f1 == SpecialFunction1.CONSTANT || _f2 == SpecialFunction2.CONSTANT;
+   }
+
+   public final boolean hasTaskSpecificBS() {
+      return !readsConstant() && (_bs == BusSource.TASK_SPECIFIC_3 || _bs == BusSource.TASK_SPECIFIC_4);
+   }
+
    public final boolean loadTFromALU() {
       switch (aluf()) {
       case BUS:

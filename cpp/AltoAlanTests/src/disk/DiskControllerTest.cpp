@@ -1,0 +1,498 @@
+#include "doctest.h"
+
+#include "cpu/PriorityEncoder.hpp"
+#include "cpu/Task.hpp"
+#include "disk/DiskController.hpp"
+#include "fakes/DiskPackFake.hpp"
+#include "timing/Scheduler.hpp"
+
+#include <stdexcept>
+
+
+TEST_CASE("DiskController's first sector pulse comes at the end of the first cycle: it wakes KSEC, and KSTAT shows sector 1, S[4-7] all ones and, with no pack, not ready (ContrAlto 2: KSTAT 17440B after 1 cycle)") {
+  const unsigned short sector1NotReady = 017440;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  scheduler.cycle();
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
+  CHECK(controller.kstat() == sector1NotReady);
+}
+
+TEST_CASE("DiskController's sector pulse shows the drive ready when a pack is loaded in drive 0 (ContrAlto 2: KSTAT 17400B after 1 cycle)") {
+  const unsigned short sector1 = 017400;
+  const int            drive0  = 0;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  CHECK(controller.kstat() == sector1);
+}
+
+static int sectorOf(const DiskController& controller) {
+  const int sectorShift = 12;
+  return controller.kstat() >> sectorShift;
+}
+
+static void run(Scheduler& scheduler, int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    scheduler.cycle();
+  }
+}
+
+TEST_CASE("DiskController's next sector pulse comes after the 347 word times of the sector, 9606 ns each, as ContrAlto 2 times it: sector 2 at the end of cycle 19610, sector 3 at the end of cycle 39219") {
+  const int            sector2Cycle = 19610;
+  const int            sector3Cycle = 39219;
+  const int            sector1      = 1;
+  const int            sector2      = 2;
+  const int            sector3      = 3;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  run(scheduler, sector2Cycle - 1);
+  CHECK(sectorOf(controller) == sector1);
+  scheduler.cycle();
+  CHECK(sectorOf(controller) == sector2);
+  run(scheduler, sector3Cycle - sector2Cycle - 1);
+  CHECK(sectorOf(controller) == sector2);
+  scheduler.cycle();
+  CHECK(sectorOf(controller) == sector3);
+}
+
+TEST_CASE("DiskController sets KSTAT's DATALATE (S[11]) 86 us after a sector pulse when KSEC has not run: SECLATE, ContrAlto 2's 74123 delay (KSTAT 17460B after cycle 507)") {
+  const int            seclateCycle = 507;
+  const unsigned short dataLate     = 020;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  run(scheduler, seclateCycle - 1);
+  CHECK((controller.kstat() & dataLate) == 0);
+  scheduler.cycle();
+  CHECK((controller.kstat() & dataLate) == dataLate);
+}
+
+TEST_CASE("DiskController keeps DATALATE clear when KSEC runs within 86 us of the sector pulse") {
+  const int            seclateCycle = 507;
+  const unsigned short dataLate     = 020;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  run(scheduler, seclateCycle);
+  CHECK((controller.kstat() & dataLate) == 0);
+}
+
+TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB with the crystal clock (BCLKSRC 0): the first word time ends cycle 58") {
+  const int            firstWordCycle = 58;
+  const unsigned short allClear       = 0;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  scheduler.cycle();
+  controller.loadKCOMM(allClear);
+  run(scheduler, firstWordCycle - 2);
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
+  scheduler.cycle();
+  CHECK(wakeups.highestPriorityTask() == Task::KWD);
+}
+
+TEST_CASE("DiskController does not wake KWD after reset: WDINHIB is set") {
+  const int       firstWordCycle = 58;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  controller.reset();
+  run(scheduler, firstWordCycle);
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
+}
+
+static unsigned short firstWordRead(Scheduler& scheduler, DiskController& controller) {
+  const unsigned short readAfterSync = 0;
+  const int            sectorCycles  = 19609;
+  controller.disableSeclate();
+  controller.loadKCOMM(readAfterSync);
+  for (int cycle = 0; cycle < sectorCycles && controller.kdata() == 0; cycle++) {
+    scheduler.cycle();
+  }
+  return controller.kdata();
+}
+
+TEST_CASE("DiskController with WFFO 0 holds the bit counter until the sync word: the first word KDATA gets is the one after the header's sync word, its last word, of the sector under the heads") {
+  const int          drive0   = 0;
+  const int          sector1  = 1;
+  const int          lastWord = 1;
+  const DiskPackFake pack;
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  DiskController     controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  CHECK(firstWordRead(scheduler, controller) == DiskPackFake::word(0, 0, sector1, DiskRecord::HEADER, lastWord));
+}
+
+TEST_CASE("DiskController KADR_ selects the head that KDATA[13] holds, as the manual's KADR_ says") {
+  const int            drive0   = 0;
+  const int            head1    = 1;
+  const int            sector1  = 1;
+  const int            lastWord = 1;
+  const unsigned short a13      = 04;
+  const unsigned short readAll  = 0;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.loadKDATA(a13);
+  controller.loadKADR(readAll);
+  CHECK(firstWordRead(scheduler, controller) == DiskPackFake::word(0, head1, sector1, DiskRecord::HEADER, lastWord));
+}
+
+TEST_CASE("DiskController XFRDAT tells whether the command in KADR wants data transfer: C[14] 1 terminates after the seek (manual 6.0, 6.1)") {
+  const unsigned short transfer   = 0;
+  const unsigned short noTransfer = 02;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadKADR(transfer);
+  CHECK(controller.xfrdat());
+  controller.loadKADR(noTransfer);
+  CHECK_FALSE(controller.xfrdat());
+}
+
+TEST_CASE("DiskController RWC tells the current record's action of KADR, C[8-9] for the header: 3 to write, 2 to check, 0 to read (manual 6.1)") {
+  const unsigned short readHeader  = 0;
+  const unsigned short checkHeader = 0100;
+  const unsigned short writeHeader = 0200;
+  const unsigned short writeToo    = 0300;
+  const int            read        = 0;
+  const int            check       = 2;
+  const int            write       = 3;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadKADR(readHeader);
+  CHECK(controller.rwc() == read);
+  controller.loadKADR(checkHeader);
+  CHECK(controller.rwc() == check);
+  controller.loadKADR(writeHeader);
+  CHECK(controller.rwc() == write);
+  controller.loadKADR(writeToo);
+  CHECK(controller.rwc() == write);
+}
+
+TEST_CASE("DiskController INCRECNO presents the next record: RECNO maps record numbers 0, 1, 2 to 0, 2, 3 and RWC tells the label's action, then the data's (manual 6.1)") {
+  const unsigned short readHeaderCheckLabelWriteData = 0030;
+  const int            header                        = 0;
+  const int            label                         = 2;
+  const int            data                          = 3;
+  const int            read                          = 0;
+  const int            check                         = 2;
+  const int            write                         = 3;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadKADR(readHeaderCheckLabelWriteData);
+  CHECK(controller.recno() == header);
+  CHECK(controller.rwc()   == read);
+  controller.increcno();
+  CHECK(controller.recno() == label);
+  CHECK(controller.rwc()   == check);
+  controller.increcno();
+  CHECK(controller.recno() == data);
+  CHECK(controller.rwc()   == write);
+}
+
+TEST_CASE("DiskController XFRDAT keeps the C[14] that KADR_ loaded while INCRECNO shifts KADR") {
+  const unsigned short noTransferWithDataBits = 0006;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadKADR(noTransferWithDataBits);
+  controller.increcno();
+  controller.increcno();
+  CHECK_FALSE(controller.xfrdat());
+}
+
+TEST_CASE("DiskController refuses INCRECNO past the data record, as ContrAlto 2 does") {
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  controller.loadKADR(0);
+  controller.increcno();
+  controller.increcno();
+  controller.increcno();
+  CHECK_THROWS_AS(controller.increcno(), std::logic_error);
+}
+
+TEST_CASE("DiskController SWRNRDY tells the selected drive is not ready to accept a command: no pack in it; KADR_ selects the drive KDATA[14] holds") {
+  const int            drive0 = 0;
+  const unsigned short a14    = 02;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  CHECK(controller.swrnrdy());
+  controller.loadPack(drive0, &pack);
+  CHECK_FALSE(controller.swrnrdy());
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  CHECK(controller.swrnrdy());
+}
+
+TEST_CASE("DiskController refuses STROBE unless KCOMM_ set SENDADR, as the manual requires and ContrAlto 2 checks") {
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  CHECK_THROWS_AS(controller.strobe(), std::logic_error);
+}
+
+TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12]: STROBON and SWRNRDY until the arm arrives, one step per 1 ms / (cylinders to go + 1), ContrAlto 2's fast seek (2 steps of 333333 ns end in cycle 3922)") {
+  const int            drive0       = 0;
+  const unsigned short cylinder2    = 2 << 3;
+  const unsigned short sendadr      = 02000;
+  const int            arrivalCycle = 3922;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  controller.loadKDATA(cylinder2);
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  CHECK(controller.strobon());
+  CHECK(controller.swrnrdy());
+  run(scheduler, arrivalCycle - 1);
+  CHECK(controller.strobon());
+  scheduler.cycle();
+  CHECK_FALSE(controller.strobon());
+  CHECK_FALSE(controller.swrnrdy());
+}
+
+TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the seek: KSTAT's SEEKFAIL (S[8]), no STROBON; a later seek to where the arm is clears SEEKFAIL") {
+  const int            drive0        = 0;
+  const unsigned short cylinder203   = 203 << 3;
+  const unsigned short cylinder0     = 0;
+  const unsigned short sendadr       = 02000;
+  const unsigned short seekFail      = 0200;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(cylinder203);
+  controller.strobe();
+  CHECK((controller.kstat() & seekFail) == seekFail);
+  CHECK_FALSE(controller.strobon());
+  controller.loadKDATA(cylinder0);
+  controller.strobe();
+  CHECK((controller.kstat() & seekFail) == 0);
+  CHECK_FALSE(controller.strobon());
+}
+
+TEST_CASE("DiskController STROBE fails the seek when the selected drive has no pack") {
+  const unsigned short sendadr  = 02000;
+  const unsigned short seekFail = 0200;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  CHECK((controller.kstat() & seekFail) == seekFail);
+}
+
+TEST_CASE("DiskController KADR_ with KDATA[15] asks for a restore: STROBE then seeks cylinder 0 whatever KDATA[4-12] holds, so with the arm at cylinder 0 nothing moves") {
+  const int            drive0           = 0;
+  const unsigned short cylinder5Restore = (5 << 3) | 1;
+  const unsigned short sendadr          = 02000;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  controller.loadKDATA(cylinder5Restore);
+  controller.loadKADR(0);
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  CHECK_FALSE(controller.strobon());
+}
+
+TEST_CASE("DiskController forgets the restore once a seek arrives") {
+  const int            drive0          = 0;
+  const unsigned short cylinder2       = 2 << 3;
+  const unsigned short restore         = 1;
+  const unsigned short cylinder5       = 5 << 3;
+  const unsigned short sendadr         = 02000;
+  const int            twoStepsCycles  = 3922;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(cylinder2);
+  controller.strobe();
+  run(scheduler, twoStepsCycles);
+  controller.loadKDATA(restore);
+  controller.loadKADR(0);
+  controller.strobe();
+  run(scheduler, twoStepsCycles);
+  CHECK_FALSE(controller.strobon());
+  controller.loadKDATA(cylinder5);
+  controller.strobe();
+  CHECK(controller.strobon());
+}
+
+TEST_CASE("DiskController counts the sector pulse that comes while the arm moves but does not wake KSEC (ContrAlto 2)") {
+  const int            drive0      = 0;
+  const unsigned short cylinder200 = 200 << 3;
+  const unsigned short sendadr     = 022000;
+  const int            strobeCycle = 19000;
+  const int            sector2     = 19610;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  run(scheduler, strobeCycle);
+  wakeups.removeWakeup(Task::KSEC);
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(cylinder200);
+  controller.strobe();
+  run(scheduler, sector2 - strobeCycle);
+  CHECK(sectorOf(controller) == 2);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("DiskController KCOMM_ with SENDADR while KDATA[14] is set makes the drive ready again during a seek, as ContrAlto 2 does") {
+  const int            drive0    = 0;
+  const unsigned short cylinder2 = 2 << 3;
+  const unsigned short a14       = 02;
+  const unsigned short sendadr   = 022000;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(cylinder2);
+  controller.strobe();
+  CHECK(controller.swrnrdy());
+  controller.loadKDATA(a14);
+  controller.loadKCOMM(sendadr);
+  CHECK_FALSE(controller.swrnrdy());
+  CHECK(controller.strobon());
+}
+
+TEST_CASE("DiskController sets WDINIT when KCOMM_ sets WDINHIB, and KWD's BLOCK resets it and removes KWD's wakeup (ContrAlto 2, from the schematics)") {
+  const unsigned short wdinhib = 020000;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  CHECK_FALSE(controller.wdinit());
+  controller.loadKCOMM(wdinhib);
+  CHECK(controller.wdinit());
+  wakeups.assertWakeup(Task::KWD);
+  controller.blockKWD();
+  CHECK_FALSE(controller.wdinit());
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("DiskController KSEC's BLOCK removes KSEC's wakeup") {
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  controller.reset();
+  scheduler.cycle();
+  controller.blockKSEC();
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("DiskController CLRSTAT resets the error latches: SEEKFAIL, NOTRDY, DATALATE and CHSM (S[13]); the sector number and S[4-7] stay") {
+  const int            seclateCycle = 507;
+  const unsigned short sendadr      = 022000;
+  const unsigned short sector1Clear = 017400;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  run(scheduler, seclateCycle);
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  CHECK(controller.kstat() == 017660);
+  controller.clrstat();
+  CHECK(controller.kstat() == sector1Clear);
+}
+
+TEST_CASE("DiskController KSTAT_ loads KSTAT[12-15] from BUS[12-15], but ORs BUS[13] into KSTAT[13] inverted, as ContrAlto 2 reads the schematics (the manual says ORed, not inverted)") {
+  const unsigned short allOnes     = 017;
+  const unsigned short allZeros    = 0;
+  const unsigned short lowBits     = 017;
+  const unsigned short idleError   = 013;
+  const unsigned short chsm        = 04;
+  const unsigned short chsmAndRest = 017;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadKSTAT(allOnes);
+  CHECK((controller.kstat() & lowBits) == idleError);
+  controller.loadKSTAT(allZeros);
+  CHECK((controller.kstat() & lowBits) == chsm);
+  controller.loadKSTAT(allOnes);
+  CHECK((controller.kstat() & lowBits) == chsmAndRest);
+}
+
+TEST_CASE("DiskController NFER tells there is no fatal error in the latches: none of SEEKFAIL, NOTRDY, DATALATE, and the drive ready (ContrAlto 2's simplification)") {
+  const int            drive0       = 0;
+  const int            seclateCycle = 507;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  CHECK_FALSE(controller.nfer());
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  CHECK(controller.nfer());
+  run(scheduler, seclateCycle);
+  CHECK_FALSE(controller.nfer());
+  controller.clrstat();
+  CHECK(controller.nfer());
+}
+
+TEST_CASE("DiskController refuses to write a record until writing is emulated") {
+  const int            drive0         = 0;
+  const unsigned short writeHeader    = 0200;
+  const unsigned short transferNow    = 04000;
+  const int            firstWordCycle = 58;
+  const DiskPackFake   pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKADR(writeHeader);
+  controller.loadKCOMM(transferNow);
+  CHECK_THROWS_AS(run(scheduler, firstWordCycle), std::logic_error);
+}

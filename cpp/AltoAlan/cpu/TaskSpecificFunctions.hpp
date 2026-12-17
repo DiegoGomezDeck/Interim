@@ -1,0 +1,33 @@
+#ifndef TaskSpecificFunctions_hpp
+#define TaskSpecificFunctions_hpp
+
+#include "cpu/BusSource.hpp"
+#include "cpu/MicroInstruction.hpp"
+#include "cpu/Registers.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
+
+
+class TaskSpecificFunctions {
+public:
+  virtual ~TaskSpecificFunctions() {
+  }
+
+  virtual bool isEmulated(const MicroInstruction& instruction) const = 0;
+
+  virtual int rsel(const MicroInstruction& instruction, const Registers& registers) const = 0;
+
+  virtual unsigned short busSource(BusSource bs) = 0;
+
+  virtual void executeF1(SpecialFunction1 f1, unsigned short bus) = 0;
+
+  virtual int executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) = 0;
+
+  virtual void block() = 0;
+
+  virtual void switchedTo() = 0;
+
+};
+
+
+#endif

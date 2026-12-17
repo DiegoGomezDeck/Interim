@@ -13,6 +13,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _shifter(),
   _addressModifier(),
   _emulatorFunctions(),
+  _unemulatedFunctions(),
   _memoryInterface(mainMemory),
   _registers(),
   _onDeck(NULL),
@@ -23,8 +24,10 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _lastExecutedTask(Task::EMULATOR)
 {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    _mpc[task] = task;
+    _mpc[task]                   = task;
+    _taskSpecificFunctions[task] = &_unemulatedFunctions;
   }
+  _taskSpecificFunctions[(int) Task::EMULATOR] = &_emulatorFunctions;
   fetch();
 }
 
@@ -52,6 +55,14 @@ int Processor::onDeckAddress() const {
   return _onDeckAddress;
 }
 
+void Processor::connect(Task task, TaskSpecificFunctions* functions) {
+  _taskSpecificFunctions[(int) task] = functions;
+}
+
+PriorityEncoder* Processor::priorityEncoder() {
+  return &_priorityEncoder;
+}
+
 void Processor::assertWakeup(Task task) {
   _priorityEncoder.assertWakeup(task);
 }
@@ -71,6 +82,9 @@ void Processor::cycle() {
   }
   fetch();
   _mpc[(int) fetchingTask] |= execute(instruction, executingTask);
+  if (_onDeckTask != executingTask) {
+    taskSpecificFunctions(_onDeckTask)->switchedTo();
+  }
   if (switchesTask(instruction, executingTask)) {
     _currentTask = _priorityEncoder.highestPriorityTask();
   }
@@ -78,16 +92,13 @@ void Processor::cycle() {
 }
 
 void Processor::refuseUnemulated(const MicroInstruction& instruction, Task task) const {
-  if (instruction.hasTaskSpecificF1()) {
-    throw std::logic_error("task-specific F1 not emulated yet");
-  }
-  if (!isEmulated(instruction, task)) {
-    throw std::logic_error("task-specific F2 not emulated yet");
+  if (!taskSpecificFunctions(task)->isEmulated(instruction)) {
+    throw std::logic_error("task-specific function not emulated yet");
   }
 }
 
-bool Processor::isEmulated(const MicroInstruction& instruction, Task task) const {
-  return !instruction.hasTaskSpecificF2() || (task == Task::EMULATOR && _emulatorFunctions.isEmulated(instruction.f2()));
+TaskSpecificFunctions* Processor::taskSpecificFunctions(Task task) const {
+  return _taskSpecificFunctions[(int) task];
 }
 
 bool Processor::isSuspended(const MicroInstruction& instruction) const {
@@ -104,7 +115,7 @@ bool Processor::isSuspended(const MicroInstruction& instruction) const {
 }
 
 bool Processor::readsMD(const MicroInstruction& instruction) const {
-  return instruction.bs() == BusSource::READ_MD && !readsConstant(instruction);
+  return instruction.bs() == BusSource::READ_MD && !instruction.readsConstant();
 }
 
 bool Processor::loadsMD(const MicroInstruction& instruction) const {
@@ -127,66 +138,72 @@ bool Processor::isRAMRelated(Task task) const {
 }
 
 int Processor::execute(const MicroInstruction& instruction, Task task) {
-  const unsigned short busWord       = bus(instruction);
+  const unsigned short busWord       = bus(instruction, task);
   const ALUOutput      aluOutput     = alu(instruction, busWord);
   const unsigned short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
-  const int            modifier      = nextModifier(instruction, busWord, shifterOutput);
-  loadR(instruction, shifterOutput);
+  executeTaskSpecificF1(instruction, busWord, task);
+  const int modifier = nextModifier(instruction, busWord, shifterOutput, task);
+  loadR(instruction, shifterOutput, task);
   loadT(instruction, busWord, aluOutput.word());
   loadL(instruction, aluOutput, task);
   startMemoryReference(instruction, aluOutput.word());
   store(instruction, busWord);
-  executeTaskSpecific(instruction, busWord);
+  block(instruction, task);
   return modifier;
 }
 
-int Processor::nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput) const {
+void Processor::executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
+  if (instruction.hasTaskSpecificF1()) {
+    taskSpecificFunctions(task)->executeF1(instruction.f1(), busWord);
+  }
+}
+
+int Processor::nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput, Task task) {
   if (!instruction.hasTaskSpecificF2()) {
     return _addressModifier.modify(instruction.f2(), busWord, shifterOutput, _registers.aluc0());
   }
-  return _emulatorFunctions.modify(instruction.f2(), busWord, _registers.ir());
+  return taskSpecificFunctions(task)->executeF2(instruction.f2(), busWord, &_registers);
 }
 
-unsigned short Processor::bus(const MicroInstruction& instruction) {
-  if (readsConstant(instruction)) {
+unsigned short Processor::bus(const MicroInstruction& instruction, Task task) {
+  if (instruction.readsConstant()) {
     return constant(instruction);
   }
-  const unsigned short source = busSource(instruction);
-  if ((int) instruction.bs() > (int) LAST_UNMASKED_SOURCE) {
+  const unsigned short source = busSource(instruction, task);
+  if ((int) instruction.bs() >= (int) FIRST_MASKED_SOURCE) {
     return Word16::fromInt(source & constant(instruction));
   }
   return source;
 }
 
-int Processor::rsel(const MicroInstruction& instruction) const {
-  return _emulatorFunctions.rsel(instruction.f2(), instruction.rsel(), _registers.ir());
+int Processor::rsel(const MicroInstruction& instruction, Task task) const {
+  return taskSpecificFunctions(task)->rsel(instruction, _registers);
 }
 
 unsigned short Processor::constant(const MicroInstruction& instruction) const {
   return _constantMemory->read(instruction.constantAddress());
 }
 
-unsigned short Processor::busSource(const MicroInstruction& instruction) {
+unsigned short Processor::busSource(const MicroInstruction& instruction, Task task) {
   if (readsMD(instruction)) {
     return _memoryInterface.readMD();
+  }
+  if (instruction.hasTaskSpecificBS()) {
+    return taskSpecificFunctions(task)->busSource(instruction.bs());
   }
   if (instruction.bs() == BusSource::READ_DISP) {
     return _emulatorFunctions.disp(_registers.ir());
   }
-  return _bus.drive(instruction.bs(), _registers.r(rsel(instruction)));
-}
-
-bool Processor::readsConstant(const MicroInstruction& instruction) const {
-  return instruction.f1() == SpecialFunction1::CONSTANT || instruction.f2() == SpecialFunction2::CONSTANT;
+  return _bus.drive(instruction.bs(), _registers.r(rsel(instruction, task)));
 }
 
 ALUOutput Processor::alu(const MicroInstruction& instruction, unsigned short busWord) const {
   return _alu.execute(instruction.aluf(), busWord, _registers.t(), _registers.skip());
 }
 
-void Processor::loadR(const MicroInstruction& instruction, unsigned short shifterOutput) {
-  if (instruction.bs() == BusSource::LOAD_R && !readsConstant(instruction)) {
-    _registers.loadR(rsel(instruction), shifterOutput);
+void Processor::loadR(const MicroInstruction& instruction, unsigned short shifterOutput, Task task) {
+  if (instruction.bs() == BusSource::LOAD_R && !instruction.readsConstant()) {
+    _registers.loadR(rsel(instruction, task), shifterOutput);
   }
 }
 
@@ -218,9 +235,8 @@ void Processor::store(const MicroInstruction& instruction, unsigned short busWor
   }
 }
 
-void Processor::executeTaskSpecific(const MicroInstruction& instruction, unsigned short busWord) {
-  if (instruction.f2() == EmulatorFunctions::LOAD_IR) {
-    _registers.loadIR(busWord);
-    _registers.loadSKIP(false);
+void Processor::block(const MicroInstruction& instruction, Task task) {
+  if (instruction.f1() == SpecialFunction1::BLOCK) {
+    taskSpecificFunctions(task)->block();
   }
 }

@@ -33,7 +33,7 @@ public class AltoAlanBabel {
       final BabelRules         rules          = StdRules.RULES;
       final JavaConventions    conventions    = new JavaConventions("dispose", ToString.from("description"),
             new SameNameSourceConvention("GlobalMembers"));
-      final BabelOptimizations optimizations  = new BabelOptimizations();
+      final BabelOptimizations optimizations  = new BabelOptimizations().omitsSuperfluousDispose();
       final Path               words          = CORE.resolve("words");
       final List<Path>         castExemptions = List.of(words.resolve("Word16.hpp"), words.resolve("Word16.cpp"));
       return new TranslationOptions(rules, conventions, optimizations, castExemptions);

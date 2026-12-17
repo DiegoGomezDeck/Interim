@@ -1,0 +1,31 @@
+#include "UnemulatedFunctions.hpp"
+
+#include <stdexcept>
+
+
+bool UnemulatedFunctions::isEmulated(const MicroInstruction& instruction) const {
+  return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1::BLOCK && !instruction.hasTaskSpecificF2();
+}
+
+int UnemulatedFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
+  return instruction.rsel();
+}
+
+unsigned short UnemulatedFunctions::busSource(BusSource bs) {
+  throw std::logic_error("task-specific bus source not emulated yet");
+}
+
+void UnemulatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+  throw std::logic_error("task-specific F1 not emulated yet");
+}
+
+int UnemulatedFunctions::executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) {
+  throw std::logic_error("task-specific F2 not emulated yet");
+}
+
+void UnemulatedFunctions::block() {
+  throw std::logic_error("BLOCK not emulated yet");
+}
+
+void UnemulatedFunctions::switchedTo() {
+}

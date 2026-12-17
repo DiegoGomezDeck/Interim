@@ -1,0 +1,74 @@
+#ifndef TaskSpecificFunctionsSpy_hpp
+#define TaskSpecificFunctionsSpy_hpp
+
+#include "cpu/BusSource.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/TaskSpecificFunctions.hpp"
+
+
+class TaskSpecificFunctionsSpy : public TaskSpecificFunctions {
+private:
+  unsigned short   _busSource;
+  SpecialFunction1 _f1;
+  unsigned short   _f1Bus;
+  int              _blocks;
+  int              _switches;
+
+public:
+  explicit TaskSpecificFunctionsSpy(unsigned short busSource) :
+  _busSource(busSource),
+  _f1(SpecialFunction1::NONE),
+  _f1Bus(0),
+  _blocks(0),
+  _switches(0)
+  {
+  }
+
+  int switches() const {
+    return _switches;
+  }
+
+  void switchedTo() override {
+    _switches++;
+  }
+
+  int blocks() const {
+    return _blocks;
+  }
+
+  void block() override {
+    _blocks++;
+  }
+
+  SpecialFunction1 f1() const {
+    return _f1;
+  }
+
+  unsigned short f1Bus() const {
+    return _f1Bus;
+  }
+
+  void executeF1(SpecialFunction1 f1, unsigned short bus) override {
+    _f1    = f1;
+    _f1Bus = bus;
+  }
+
+  bool isEmulated(const MicroInstruction& instruction) const override {
+    return true;
+  }
+
+  int rsel(const MicroInstruction& instruction, const Registers& registers) const override {
+    return instruction.rsel();
+  }
+
+  unsigned short busSource(BusSource bs) override {
+    return _busSource;
+  }
+
+  int executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) override {
+    return 0;
+  }
+};
+
+
+#endif

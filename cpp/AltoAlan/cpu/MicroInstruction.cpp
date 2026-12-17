@@ -62,6 +62,14 @@ bool MicroInstruction::hasTaskSpecificF2() const {
   return (int) _f2 >= (int) FIRST_TASK_SPECIFIC_F2;
 }
 
+bool MicroInstruction::readsConstant() const {
+  return _f1 == SpecialFunction1::CONSTANT || _f2 == SpecialFunction2::CONSTANT;
+}
+
+bool MicroInstruction::hasTaskSpecificBS() const {
+  return !readsConstant() && (_bs == BusSource::TASK_SPECIFIC_3 || _bs == BusSource::TASK_SPECIFIC_4);
+}
+
 bool MicroInstruction::loadTFromALU() const {
   switch (aluf()) {
     case ALUFunction::BUS:

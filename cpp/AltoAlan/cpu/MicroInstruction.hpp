@@ -54,6 +54,10 @@ public:
 
   bool hasTaskSpecificF2() const;
 
+  bool readsConstant() const;
+
+  bool hasTaskSpecificBS() const;
+
   bool loadTFromALU() const;
 
   int constantAddress() const;

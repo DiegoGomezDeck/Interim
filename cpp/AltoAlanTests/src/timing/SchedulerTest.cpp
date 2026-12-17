@@ -1,0 +1,149 @@
+#include "doctest.h"
+
+#include "timing/ScheduledEvent.hpp"
+#include "timing/Scheduler.hpp"
+
+#include <stdexcept>
+
+
+class ScheduledEventFake : public ScheduledEvent {
+private:
+  int       _fired;
+  long long _skew;
+  int*      _firings;
+  int       _firing;
+
+public:
+  ScheduledEventFake() :
+  _fired(0),
+  _skew(-1),
+  _firings(NULL),
+  _firing(-1)
+  {
+  }
+
+  explicit ScheduledEventFake(int* firings) :
+  _fired(0),
+  _skew(-1),
+  _firings(firings),
+  _firing(-1)
+  {
+  }
+
+  int firing() const {
+    return _firing;
+  }
+
+  int fired() const {
+    return _fired;
+  }
+
+  long long skew() const {
+    return _skew;
+  }
+
+  void fire(long long skew) override {
+    _fired++;
+    _skew = skew;
+    if (_firings != NULL) {
+      _firing = (*_firings)++;
+    }
+  }
+};
+
+class ChainedEventFake : public ScheduledEvent {
+private:
+  Scheduler* const      _scheduler;
+  ScheduledEvent* const _chained;
+  const long long       _delay;
+
+public:
+  ChainedEventFake(Scheduler* scheduler, ScheduledEvent* chained, long long delay) :
+  _scheduler(scheduler),
+  _chained(chained),
+  _delay(delay)
+  {
+  }
+
+  void fire(long long skew) override {
+    _scheduler->schedule(_chained, _delay);
+  }
+};
+
+TEST_CASE("Scheduler fires an event due now at the end of the next cycle, 170 ns later, with that skew (ContrAlto's 170 ns time step)") {
+  const long long    now       = 0;
+  const long long    cycleTime = 170;
+  Scheduler          scheduler;
+  ScheduledEventFake event;
+  scheduler.schedule(&event, now);
+  CHECK(event.fired() == 0);
+  scheduler.cycle();
+  CHECK(event.fired() == 1);
+  CHECK(event.skew() == cycleTime);
+}
+
+TEST_CASE("Scheduler fires an event in the first cycle that reaches its time, with the time elapsed since then as skew") {
+  const long long    wordTime    = 9606;
+  const int          cyclesEarly = 56;
+  const long long    skew        = 57 * 170 - wordTime;
+  Scheduler          scheduler;
+  ScheduledEventFake event;
+  scheduler.schedule(&event, wordTime);
+  for (int cycle = 0; cycle < cyclesEarly; cycle++) {
+    scheduler.cycle();
+  }
+  CHECK(event.fired() == 0);
+  scheduler.cycle();
+  CHECK(event.fired() == 1);
+  CHECK(event.skew() == skew);
+}
+
+TEST_CASE("Scheduler keeps several events, and fires each in its time") {
+  const long long    early = 170;
+  const long long    late  = 340;
+  Scheduler          scheduler;
+  ScheduledEventFake earlyEvent;
+  ScheduledEventFake lateEvent;
+  scheduler.schedule(&lateEvent, late);
+  scheduler.schedule(&earlyEvent, early);
+  scheduler.cycle();
+  CHECK(earlyEvent.fired() == 1);
+  CHECK(lateEvent.fired() == 0);
+  scheduler.cycle();
+  CHECK(earlyEvent.fired() == 1);
+  CHECK(lateEvent.fired() == 1);
+}
+
+TEST_CASE("Scheduler fires events due at the same time newest first, as ContrAlto's queue puts a new event before the first one not earlier") {
+  const long long    time    = 170;
+  int                firings = 0;
+  Scheduler          scheduler;
+  ScheduledEventFake older(&firings);
+  ScheduledEventFake newer(&firings);
+  ScheduledEventFake earliest(&firings);
+  scheduler.schedule(&earliest, 0);
+  scheduler.schedule(&older, time);
+  scheduler.schedule(&newer, time);
+  scheduler.cycle();
+  CHECK(earliest.firing() == 0);
+  CHECK(newer.firing()    == 1);
+  CHECK(older.firing()    == 2);
+}
+
+TEST_CASE("Scheduler fires in the same cycle an event that a firing event schedules already due, as ContrAlto's word time starts the next sector pulse") {
+  const long long    now = 0;
+  Scheduler          scheduler;
+  ScheduledEventFake chained;
+  ChainedEventFake   event(&scheduler, &chained, now);
+  scheduler.schedule(&event, now);
+  scheduler.cycle();
+  CHECK(chained.fired() == 1);
+}
+
+TEST_CASE("Scheduler refuses to schedule an event already waiting to fire") {
+  const long long    later = 340;
+  Scheduler          scheduler;
+  ScheduledEventFake event;
+  scheduler.schedule(&event, later);
+  CHECK_THROWS_AS(scheduler.schedule(&event, later), std::logic_error);
+}

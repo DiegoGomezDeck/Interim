@@ -1,11 +1,14 @@
 #ifndef EmulatorFunctions_hpp
 #define EmulatorFunctions_hpp
 
+#include "cpu/MicroInstruction.hpp"
+#include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "cpu/TaskSpecificFunctions.hpp"
 #include "words/Word16Field.hpp"
 
 
-class EmulatorFunctions {
+class EmulatorFunctions : public TaskSpecificFunctions {
 private:
   static const int         BUS_0_TO_7        = 0177400;
   static const int         ACCUMULATOR_BITS  = 3;
@@ -42,6 +45,10 @@ private:
   static const Word16Field IR_8_TO_9;
   static const Word16Field IR_8_TO_15;
 
+  bool isEmulated(SpecialFunction2 f2) const;
+
+  int modify(SpecialFunction2 f2, unsigned short bus, unsigned short ir) const;
+
   int firstLevelDispatch(unsigned short bus) const;
 
   int idisp(unsigned short ir) const;
@@ -60,13 +67,21 @@ public:
   static const SpecialFunction2 IDISP    = SpecialFunction2::TASK_SPECIFIC_15;
   static const SpecialFunction2 ACSOURCE = SpecialFunction2::TASK_SPECIFIC_16;
 
-  bool isEmulated(SpecialFunction2 f2) const;
+  bool isEmulated(const MicroInstruction& instruction) const;
+
+  int rsel(const MicroInstruction& instruction, const Registers& registers) const;
+
+  unsigned short busSource(BusSource bs);
+
+  void executeF1(SpecialFunction1 f1, unsigned short bus);
+
+  int executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers);
+
+  void block();
+
+  void switchedTo();
 
   unsigned short disp(unsigned short ir) const;
-
-  int modify(SpecialFunction2 f2, unsigned short bus, unsigned short ir) const;
-
-  int rsel(SpecialFunction2 f2, int rsel, unsigned short ir) const;
 
 };
 

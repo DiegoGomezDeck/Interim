@@ -2,6 +2,8 @@
 
 #include "words/Word16.hpp"
 
+#include <stdexcept>
+
 
 const Word16Field EmulatorFunctions::BUS_0      = Word16Field(15, 1);
 const Word16Field EmulatorFunctions::BUS_5_TO_7 = Word16Field( 8, 3);
@@ -16,6 +18,42 @@ const Word16Field EmulatorFunctions::IR_6_TO_7  = Word16Field( 8, 2);
 const Word16Field EmulatorFunctions::IR_8       = Word16Field( 7, 1);
 const Word16Field EmulatorFunctions::IR_8_TO_9  = Word16Field( 6, 2);
 const Word16Field EmulatorFunctions::IR_8_TO_15 = Word16Field( 0, 8);
+
+bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
+  return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1::BLOCK &&
+         (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
+}
+
+int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
+  if (instruction.f2() == ACSOURCE) {
+    return (instruction.rsel() & ~ACCUMULATOR_BITS) | (IR_1_TO_2.extractFrom(registers.ir()) ^ ACCUMULATOR_BITS);
+  }
+  return instruction.rsel();
+}
+
+unsigned short EmulatorFunctions::busSource(BusSource bs) {
+  throw std::logic_error("_SLOCATION and SLOCATION_ not emulated yet");
+}
+
+void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+  throw std::logic_error("the emulator's task-specific F1s not emulated yet");
+}
+
+int EmulatorFunctions::executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) {
+  const int modifier = modify(f2, bus, registers->ir());
+  if (f2 == LOAD_IR) {
+    registers->loadIR(bus);
+    registers->loadSKIP(false);
+  }
+  return modifier;
+}
+
+void EmulatorFunctions::block() {
+  throw std::logic_error("the emulator task cannot be blocked");
+}
+
+void EmulatorFunctions::switchedTo() {
+}
 
 bool EmulatorFunctions::isEmulated(SpecialFunction2 f2) const {
   return f2 == BUSODD || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
@@ -43,13 +81,6 @@ int EmulatorFunctions::modify(SpecialFunction2 f2, unsigned short bus, unsigned 
     return acsource(ir);
   }
   return NONE;
-}
-
-int EmulatorFunctions::rsel(SpecialFunction2 f2, int rsel, unsigned short ir) const {
-  if (f2 == ACSOURCE) {
-    return (rsel & ~ACCUMULATOR_BITS) | (IR_1_TO_2.extractFrom(ir) ^ ACCUMULATOR_BITS);
-  }
-  return rsel;
 }
 
 int EmulatorFunctions::firstLevelDispatch(unsigned short bus) const {

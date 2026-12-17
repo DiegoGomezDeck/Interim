@@ -11,6 +11,7 @@
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "memory/MainMemory.hpp"
 
 #include <map>
@@ -978,4 +979,115 @@ TEST_CASE("Processor ignores TASK in the first microinstruction of a task after 
   processor.assertWakeup(Task::DWT);
   processor.cycle();
   CHECK(processor.currentTask() == Task::KSEC);
+}
+
+static void runFirstKSECInstruction(Processor& processor) {
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+}
+
+TEST_CASE("Processor puts on the BUS the task-specific BS 3 of the running task's functions (manual 2.1, appendix A)") {
+  const unsigned short       kstat = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory               mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy functions(kstat);
+  processor.connect(Task::KSEC, &functions);
+  runFirstKSECInstruction(processor);
+  CHECK(processor.registers().l() == kstat);
+}
+
+TEST_CASE("Processor ANDs the constant ROM word addressed by RSELECT.BS onto a task-specific BS 4 too: ContrAlto 2 gates constants for BS>=4, as the manual's 'four bus sources >4' counts (BS 4 to 7)") {
+  const int                  r1      = 1;
+  const int                  r1BS4   = 014;
+  const unsigned short       kdata   = 0123456;
+  const unsigned short       mask    = 07;
+  const unsigned short       masked  = 06;
+  MicroInstructionMemoryFake memory;
+  ConstantMemoryFake         constants;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(KSEC_START, microInstructionWord(r1, ALUFunction::BUS, BusSource::TASK_SPECIFIC_4, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  constants.store(r1BS4, mask);
+  MainMemory               mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &constants, &mainMemory);
+  TaskSpecificFunctionsSpy functions(kdata);
+  processor.connect(Task::KSEC, &functions);
+  runFirstKSECInstruction(processor);
+  CHECK(processor.registers().l() == masked);
+}
+
+TEST_CASE("Processor gives a task-specific F1 and the BUS to the running task's functions (manual 2.1, appendix A)") {
+  const int                  r5    = 5;
+  const unsigned short       word  = 0123456;
+  const SpecialFunction1     kdata = SpecialFunction1::TASK_SPECIFIC_17;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(KSEC_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, kdata, SpecialFunction2::NONE, KEEP, KEEP));
+  MainMemory               mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.registers().loadR(r5, word);
+  runFirstKSECInstruction(processor);
+  CHECK(functions.f1()    == kdata);
+  CHECK(functions.f1Bus() == word);
+}
+
+TEST_CASE("Processor signals BLOCK to the running task's functions: its device removes the wakeup (manual 2.4)") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, KEEP));
+  MainMemory               mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  runFirstKSECInstruction(processor);
+  CHECK(functions.blocks() == 1);
+}
+
+TEST_CASE("Processor refuses BLOCK in the emulator task, which is always requesting wakeup, and in tasks whose devices are not emulated, before the microinstruction changes anything") {
+  const unsigned short       zero = 0;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  emulator(&memory, &NO_CONSTANTS, &mainMemory);
+  CHECK_THROWS_AS(emulator.cycle(), std::logic_error);
+  CHECK(emulator.registers().l() == zero);
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  Processor  ksec(&memory, &NO_CONSTANTS, &mainMemory);
+  CHECK_THROWS_AS(runFirstKSECInstruction(ksec), std::logic_error);
+  CHECK(ksec.registers().l() == zero);
+}
+
+TEST_CASE("Processor refuses the emulator's task-specific bus sources, _SLOCATION and SLOCATION_, and those of tasks whose devices are not emulated, before fetching on") {
+  const BusSource unemulated[2] = {BusSource::TASK_SPECIFIC_3, BusSource::TASK_SPECIFIC_4};
+  for (const BusSource bs : unemulated) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, bs, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+    MainMemory mainMemory(&NO_DEVICES);
+    Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+    CHECK(processor.mpc(Task::EMULATOR) == MI_100B);
+  }
+}
+
+TEST_CASE("Processor tells a task's functions when the processor switches to the task, in the cycle that fetches its first microinstruction, as ContrAlto 2's OnTaskSwitch (SECLATE needs it)") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  MainMemory               mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  CHECK(functions.switches() == 0);
+  processor.cycle();
+  CHECK(functions.switches() == 1);
+  processor.cycle();
+  CHECK(functions.switches() == 1);
 }

@@ -1,0 +1,26 @@
+#ifndef UnemulatedFunctions_hpp
+#define UnemulatedFunctions_hpp
+
+#include "cpu/TaskSpecificFunctions.hpp"
+
+
+class UnemulatedFunctions : public TaskSpecificFunctions {
+public:
+  bool isEmulated(const MicroInstruction& instruction) const;
+
+  int rsel(const MicroInstruction& instruction, const Registers& registers) const;
+
+  unsigned short busSource(BusSource bs);
+
+  void executeF1(SpecialFunction1 f1, unsigned short bus);
+
+  int executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers);
+
+  void block();
+
+  void switchedTo();
+
+};
+
+
+#endif
