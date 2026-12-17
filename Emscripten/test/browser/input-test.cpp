@@ -63,7 +63,7 @@ static std::string keyboardWords(const InputDevices& devices) {
 static std::string mouseCodes(InputDevices& devices) {
   std::string codes;
   for (int read = 0; read < MOVES; read++) {
-    codes += std::to_string(devices.mouse()->readMOUSE()) + " ";
+    codes += std::to_string(devices.mouse()->readMouse()) + " ";
   }
   return codes;
 }
