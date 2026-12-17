@@ -525,3 +525,69 @@ TEST_CASE("DiskController _KDATA gives back, while writing, the word KDATA_ load
   nextWordTime(scheduler, wakeups, controller);
   CHECK(controller.kdata() == word);
 }
+
+TEST_CASE("DiskController's sector pulse shows whether the drive KADR_ selected is ready: DP1 with no pack is not ready while DP0 has one (ContrAlto 2's NOTREADY of the selected drive)") {
+  const unsigned short a14      = 02;
+  const unsigned short notReady = 040;
+  const int            sector2  = 19610;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  CHECK((controller.kstat() & notReady) == 0);
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  run(scheduler, sector2 - 1);
+  CHECK((controller.kstat() & notReady) == notReady);
+}
+
+TEST_CASE("DiskController reads the pack in DP1 once KADR_ selects it with KDATA[14]") {
+  const unsigned short a14          = 02;
+  const int            sector2      = 2;
+  const int            sector2Cycle = 19610;
+  const int            lastWord     = 1;
+  const unsigned short dp1Word      = 0123456;
+  DiskPackFake         pack0;
+  DiskPackFake         pack1;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  pack1.write(0, 0, sector2, DiskRecord::HEADER, lastWord, dp1Word);
+  controller.loadPack(DiskUnit::DP0, &pack0);
+  controller.loadPack(DiskUnit::DP1, &pack1);
+  controller.reset();
+  scheduler.cycle();
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  run(scheduler, sector2Cycle - 1);
+  CHECK(firstWordRead(scheduler, controller) == dp1Word);
+}
+
+TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 seeks cylinder 2, DP0's arm is still at cylinder 0") {
+  const unsigned short dp1Cylinder2   = (2 << 3) | 02;
+  const unsigned short dp0Cylinder0   = 0;
+  const unsigned short sendadr        = 02000;
+  const int            twoStepsCycles = 3922;
+  DiskPackFake         pack0;
+  DiskPackFake         pack1;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack0);
+  controller.loadPack(DiskUnit::DP1, &pack1);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(dp1Cylinder2);
+  controller.loadKADR(0);
+  controller.strobe();
+  CHECK(controller.strobon());
+  run(scheduler, twoStepsCycles);
+  CHECK_FALSE(controller.strobon());
+  controller.loadKDATA(dp0Cylinder0);
+  controller.loadKADR(0);
+  controller.strobe();
+  CHECK_FALSE(controller.strobon());
+}
