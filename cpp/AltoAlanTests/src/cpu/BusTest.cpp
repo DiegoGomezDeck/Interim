@@ -23,9 +23,15 @@ TEST_CASE("Bus BS NONE drives nothing, leaving the BUS all ones (177777 octal), 
   CHECK(Bus().drive(BusSource::NONE, r) == allOnes);
 }
 
-TEST_CASE("Bus refuses BS 3 to 7 until the task-specific sources, MD, MOUSE and DISP are emulated") {
+TEST_CASE("Bus BS READ_MOUSE drives BUS[12-15] with the mouse's motion and BUS[0-11] with ones: a mouse that never moves gives 177760 octal (ContrAlto 2's idle mouse)") {
+  const unsigned short r         = 0x1234;
+  const unsigned short idleMouse = 0177760;
+  CHECK(Bus().drive(BusSource::READ_MOUSE, r) == idleMouse);
+}
+
+TEST_CASE("Bus refuses BS 3, 4, 5 and 7 until the task-specific sources, MD and DISP are emulated") {
   const BusSource      unemulated[] = { BusSource::TASK_SPECIFIC_3, BusSource::TASK_SPECIFIC_4, BusSource::READ_MD,
-                                        BusSource::READ_MOUSE, BusSource::READ_DISP };
+                                        BusSource::READ_DISP };
   const unsigned short r            = 0x1234;
   for (const BusSource bs : unemulated) {
     CHECK_THROWS_AS(Bus().drive(bs, r), std::logic_error);

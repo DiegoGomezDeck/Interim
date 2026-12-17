@@ -11,6 +11,8 @@ unsigned short Bus::drive(BusSource bs, unsigned short r) const {
       return ZERO;
     case BusSource::NONE:
       return ALL_ONES;
+    case BusSource::READ_MOUSE:
+      return IDLE_MOUSE;
     default:
       throw std::logic_error("bus source not emulated yet");
   }
