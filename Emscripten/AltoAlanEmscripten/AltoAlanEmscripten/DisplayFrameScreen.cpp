@@ -1,5 +1,7 @@
 #include "DisplayFrameScreen.hpp"
 
+#include "words/Word16.hpp"
+
 
 DisplayFrameScreen::DisplayFrameScreen(const DisplayFrame* frame) :
   _frame(frame)
@@ -19,5 +21,5 @@ int DisplayFrameScreen::scanlineWords() const {
 }
 
 unsigned short DisplayFrameScreen::word(int scanline, int word) const {
-  return _frame->word(scanline, word);
+  return Word16::complement(_frame->word(scanline, word));
 }
