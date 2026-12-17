@@ -3,11 +3,15 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/Task.hpp"
 #include "ethernet/EthernetController.hpp"
+#include "fakes/PacketEncapsulationSpy.hpp"
 #include "timing/Scheduler.hpp"
 
+#include <vector>
 
-static const int HOST_ADDRESS        = 042;
-static const int TRANSMISSION_CYCLES = 513;
+
+static const int HOST_ADDRESS         = 042;
+static const int TRANSMISSION_CYCLES  = 513;
+static const int FIFO_FULL_FOR_OUTPUT = 15;
 
 static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -170,4 +174,50 @@ TEST_CASE("EthernetController's countdown wakeup, set by EWFCT, is cleared with 
   controller.startf(1);
   controller.etherRunning();
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController sends the words of a packet, once its last FIFO is transmitted, through the attached host interface, as ContrAlto 2's EthernetController") {
+  const std::vector<unsigned short> words = {0001042, 0000602, 0123456};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.attachHostInterface(&hostInterface);
+  controller.startOutput();
+  for (unsigned short word : words) {
+    controller.writeOutputFIFO(word);
+  }
+  controller.endTransmission();
+  run(scheduler, TRANSMISSION_CYCLES - 1);
+  CHECK(hostInterface.sent().empty());
+  scheduler.cycle();
+  REQUIRE(hostInterface.sent().size() == 1);
+  CHECK(hostInterface.sent()[0] == words);
+}
+
+TEST_CASE("EthernetController sends a packet longer than the FIFO whole, its FIFOs one after another (ContrAlto 2)") {
+  const int                   lastFIFOWords = 5;
+  Scheduler                   scheduler;
+  PriorityEncoder             wakeups;
+  EthernetController          controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy      hostInterface;
+  std::vector<unsigned short> words;
+  controller.reset();
+  controller.attachHostInterface(&hostInterface);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT + lastFIFOWords; word++) {
+    words.push_back((unsigned short) (0100 + word));
+  }
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO(words[(size_t) word]);
+  }
+  run(scheduler, TRANSMISSION_CYCLES);
+  for (int word = FIFO_FULL_FOR_OUTPUT; word < FIFO_FULL_FOR_OUTPUT + lastFIFOWords; word++) {
+    controller.writeOutputFIFO(words[(size_t) word]);
+  }
+  controller.endTransmission();
+  run(scheduler, TRANSMISSION_CYCLES);
+  REQUIRE(hostInterface.sent().size() == 1);
+  CHECK(hostInterface.sent()[0] == words);
 }

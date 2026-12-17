@@ -9,6 +9,9 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _wakeups(wakeups),
   _hostAddress(hostAddress),
   _transmission(),
+  _noHostInterface(),
+  _hostInterface(&_noHostInterface),
+  _outgoingPacket(),
   _iocmd(0),
   _status(0),
   _outputBusy(false),
@@ -26,7 +29,12 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
 void EthernetController::reset() {
   _transmission.connect(this);
   _countdownWakeup = false;
+  _outgoingPacket.clear();
   resetInterface();
+}
+
+void EthernetController::attachHostInterface(PacketEncapsulation* hostInterface) {
+  _hostInterface = hostInterface;
 }
 
 unsigned short EthernetController::rsnf() const {
@@ -122,11 +130,24 @@ void EthernetController::fifoTransmitted() {
   if (!_outputBusy) {
     return;
   }
+  appendFIFOToOutgoingPacket();
   clearFIFO();
   if (_endOfTransmission) {
     _outputBusy = false;
+    sendOutgoingPacket();
   }
   wakeEther();
+}
+
+void EthernetController::appendFIFOToOutgoingPacket() {
+  for (int word = 0; word < _fifoCount; word++) {
+    _outgoingPacket.append(_fifo[(_fifoFirst + word) % FIFO_WORDS]);
+  }
+}
+
+void EthernetController::sendOutgoingPacket() {
+  _hostInterface->send(_outgoingPacket);
+  _outgoingPacket.clear();
 }
 
 void EthernetController::startInput() {

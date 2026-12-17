@@ -4,6 +4,9 @@
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "ethernet/EthernetFIFOTransmission.hpp"
+#include "ethernet/EthernetPacket.hpp"
+#include "ethernet/NoPacketEncapsulation.hpp"
+#include "ethernet/PacketEncapsulation.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -26,6 +29,9 @@ private:
   PriorityEncoder* const   _wakeups;
   const int                _hostAddress;
   EthernetFIFOTransmission _transmission;
+  NoPacketEncapsulation    _noHostInterface;
+  PacketEncapsulation*     _hostInterface;
+  EthernetPacket           _outgoingPacket;
   int                      _iocmd;
   unsigned short           _status;
   bool                     _outputBusy;
@@ -38,6 +44,10 @@ private:
 
   void transmitFIFO(bool end);
 
+  void appendFIFOToOutgoingPacket();
+
+  void sendOutgoingPacket();
+
   void clearFIFO();
 
   void wakeEther();
@@ -46,6 +56,8 @@ public:
   EthernetController(Scheduler* scheduler, PriorityEncoder* wakeups, int hostAddress);
 
   void reset();
+
+  void attachHostInterface(PacketEncapsulation* hostInterface);
 
   unsigned short rsnf() const;
 
