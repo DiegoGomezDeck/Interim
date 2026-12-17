@@ -1,0 +1,74 @@
+#include "doctest.h"
+
+#include "cpu/Mouse.hpp"
+#include "input/AltoKey.hpp"
+#include "input/InputDevices.hpp"
+#include "input/KeysetKey.hpp"
+#include "input/MouseButton.hpp"
+
+
+static const int            UTILIN         = 0177030;
+static const int            KBDAD          = 0177034;
+static const int            KEYBOARD_WORDS = 4;
+static const unsigned short IDLE_KEYS      = 0177777;
+static const unsigned short UNMAPPED       = 0;
+static const int            X_PLUS         = 6;
+static const int            NO_MOTION      = 0;
+
+TEST_CASE("InputDevices reads idle: all ones in UTILIN (177030B-177033B) and in the keyboard words at KBDAD (177034B-177037B), as ContrAlto 2") {
+  const InputDevices devices;
+  for (int address = UTILIN; address < KBDAD + KEYBOARD_WORDS; address++) {
+    CHECK(devices.read(address) == IDLE_KEYS);
+  }
+}
+
+TEST_CASE("InputDevices reads 0 at the rest of the I/O area, where no device is emulated yet") {
+  const int          firstIOAddress = 0177000;
+  const int          lastAddress    = 0177777;
+  const InputDevices devices;
+  CHECK(devices.read(firstIOAddress) == UNMAPPED);
+  CHECK(devices.read(UTILIN - 1) == UNMAPPED);
+  CHECK(devices.read(KBDAD + KEYBOARD_WORDS) == UNMAPPED);
+  CHECK(devices.read(lastAddress) == UNMAPPED);
+}
+
+TEST_CASE("InputDevices ignores writes: the keyboard and UTILIN are inputs") {
+  const unsigned short zero = 0;
+  InputDevices         devices;
+  devices.write(UTILIN, zero);
+  devices.write(KBDAD, zero);
+  CHECK(devices.read(UTILIN) == IDLE_KEYS);
+  CHECK(devices.read(KBDAD) == IDLE_KEYS);
+}
+
+TEST_CASE("InputDevices passes a host's key down and up to the keyboard words: A is word 1, bit 5 (manual figure 6)") {
+  const int            word1 = KBDAD + 1;
+  const unsigned short aDown = 0175777;
+  InputDevices         devices;
+  devices.keyDown(AltoKey::A);
+  CHECK(devices.read(word1) == aDown);
+  devices.keyUp(AltoKey::A);
+  CHECK(devices.read(word1) == IDLE_KEYS);
+}
+
+TEST_CASE("InputDevices passes a host's mouse buttons and keyset keys to UTILIN, which its four addresses read alike, and never to the keyboard: RED is bit 13, KEY_0 bit 8") {
+  const unsigned short redAndKey0Down = 0177573;
+  InputDevices         devices;
+  devices.mouseButtonDown(MouseButton::RED);
+  devices.keysetKeyDown(KeysetKey::KEY_0);
+  for (int address = UTILIN; address < KBDAD; address++) {
+    CHECK(devices.read(address) == redAndKey0Down);
+  }
+  CHECK(devices.read(KBDAD) == IDLE_KEYS);
+  devices.mouseButtonUp(MouseButton::RED);
+  devices.keysetKeyUp(KeysetKey::KEY_0);
+  CHECK(devices.read(UTILIN) == IDLE_KEYS);
+}
+
+TEST_CASE("InputDevices passes a host's mouse motion to its Mouse, the one the processor's BS READ_MOUSE reads") {
+  const int    oneRight = 1;
+  InputDevices devices;
+  devices.mouseMoved(oneRight, 0);
+  CHECK(devices.mouse()->readMouse() == X_PLUS);
+  CHECK(devices.mouse()->readMouse() == NO_MOTION);
+}

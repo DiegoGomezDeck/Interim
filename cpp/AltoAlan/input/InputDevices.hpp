@@ -1,0 +1,48 @@
+#ifndef InputDevices_hpp
+#define InputDevices_hpp
+
+#include "cpu/Mouse.hpp"
+#include "input/AltoKey.hpp"
+#include "input/Keyboard.hpp"
+#include "input/KeysetKey.hpp"
+#include "input/MouseButton.hpp"
+#include "input/MouseMotion.hpp"
+#include "input/UTILIN.hpp"
+#include "memory/IOArea.hpp"
+
+
+class InputDevices : public IOArea {
+private:
+  static const unsigned short UNMAPPED = 0;
+
+  Keyboard    _keyboard;
+  UTILIN      _utilin;
+  MouseMotion _mouseMotion;
+
+public:
+  InputDevices();
+
+  unsigned short read(int address) const;
+
+  void write(int address, unsigned short word);
+
+  Mouse* mouse();
+
+  void keyDown(AltoKey key);
+
+  void keyUp(AltoKey key);
+
+  void mouseButtonDown(MouseButton button);
+
+  void mouseButtonUp(MouseButton button);
+
+  void keysetKeyDown(KeysetKey key);
+
+  void keysetKeyUp(KeysetKey key);
+
+  void mouseMoved(int dx, int dy);
+
+};
+
+
+#endif
