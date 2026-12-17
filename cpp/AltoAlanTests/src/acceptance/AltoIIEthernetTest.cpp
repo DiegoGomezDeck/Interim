@@ -1,0 +1,205 @@
+#include "doctest.h"
+
+#include "acceptance/AltoIIPROMs.hpp"
+#include "cpu/ConstantROM.hpp"
+#include "cpu/MicroInstructionROM.hpp"
+#include "ethernet/EthernetHub.hpp"
+#include "ethernet/EthernetHubPort.hpp"
+#include "ethernet/EthernetPacket.hpp"
+#include "fakes/PacketReceiverSpy.hpp"
+#include "files/PROMImageFiles.hpp"
+#include "input/AltoKey.hpp"
+#include "input/InputDevices.hpp"
+#include "memory/MainMemory.hpp"
+#include "system/AltoII.hpp"
+
+#include <vector>
+
+
+static const bool           WITHOUT_PROMS           = !AltoIIPROMs::present();
+static const int            BOOT_CYCLES             = 200000;
+static const unsigned short BREATH_OF_LIFE          = 0602;
+static const unsigned short TO_BOOT_FROM_HOST_1     = 0177401;
+static const unsigned short TO_BOOT_FROM_HOST_2     = 0177402;
+static const int            EBLOC                   = 0601;
+static const int            EPLOC                   = 0600;
+static const int            ELLOC                   = 0603;
+static const int            EICLOC                  = 0604;
+static const int            EOCLOC                  = 0606;
+static const int            EOPLOC                  = 0607;
+static const unsigned short INPUT_DONE_GOOD_STATUS  = 0000377;
+static const unsigned short OUTPUT_DONE_GOOD_STATUS = 0000777;
+static const unsigned short START_TRANSMITTER       = 1;
+static const unsigned short LDA_0                   = 020000;
+static const unsigned short STA_0                   = 040000;
+static const unsigned short INDIRECT                = 002000;
+static const unsigned short SIO                     = 061004;
+static const unsigned short JMP_TO_ITSELF           = 000400;
+static const int            CONSTANTS               = 040;
+static const int            PACKET_TO_SEND          = 0100;
+
+class AltoIIOnEthernet {
+private:
+  InputDevices    _devices;
+  AltoII          _alto;
+  EthernetHubPort _port;
+
+public:
+  AltoIIOnEthernet(const MicroInstructionROM* rom, const ConstantROM* constants, EthernetHub* hub) :
+  _devices(),
+  _alto(rom, constants, &_devices),
+  _port(hub)
+  {
+    _alto.connectMouse(_devices.mouse());
+    _alto.attachHostInterface(&_port);
+    _devices.keyDown(AltoKey::BS);
+  }
+
+  EthernetHubPort* port() {
+    return &_port;
+  }
+
+  MainMemory& memory() {
+    return _alto.mainMemory();
+  }
+
+  void cycle() {
+    _alto.cycle();
+  }
+};
+
+class BreathOfLifeProgram {
+private:
+  std::vector<unsigned short> _words;
+
+  void at(int address, unsigned short word) {
+    if (_words.size() <= (size_t) address) {
+      _words.resize((size_t) address + 1, 0);
+    }
+    _words[(size_t) address] = word;
+  }
+
+public:
+  explicit BreathOfLifeProgram(unsigned short destinationAndSource) :
+  _words()
+  {
+    at(1, destinationAndSource);
+    at(2, BREATH_OF_LIFE);
+  }
+
+  void code(const std::vector<unsigned short>& instructions) {
+    const int start = 3;
+    for (size_t index = 0; index < instructions.size(); index++) {
+      at(start + (int) index, instructions[index]);
+    }
+  }
+
+  void data(int address, const std::vector<unsigned short>& words) {
+    for (size_t index = 0; index < words.size(); index++) {
+      at(address + (int) index, words[index]);
+    }
+  }
+
+  EthernetPacket packet() const {
+    EthernetPacket packet;
+    for (size_t address = 1; address < _words.size(); address++) {
+      packet.append(_words[address]);
+    }
+    return packet;
+  }
+
+  std::vector<unsigned short> words() const {
+    return std::vector<unsigned short>(_words.begin() + 1, _words.end());
+  }
+};
+
+static std::vector<unsigned short> readMemory(MainMemory& memory, int first, size_t count) {
+  std::vector<unsigned short> words;
+  for (size_t index = 0; index < count; index++) {
+    words.push_back(memory.read(first + (int) index));
+  }
+  return words;
+}
+
+static BreathOfLifeProgram looping(unsigned short destinationAndSource, unsigned short mark) {
+  BreathOfLifeProgram program(destinationAndSource);
+  program.code({JMP_TO_ITSELF, mark});
+  return program;
+}
+
+static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend) {
+  const int           zero             = CONSTANTS;
+  const int           startTransmitter = CONSTANTS + 1;
+  const int           elloc            = CONSTANTS + 2;
+  const int           eicloc           = CONSTANTS + 3;
+  const int           ebloc            = CONSTANTS + 4;
+  const int           eocloc           = CONSTANTS + 5;
+  const int           eoploc           = CONSTANTS + 6;
+  const int           packetLength     = CONSTANTS + 7;
+  const int           packetAddress    = CONSTANTS + 8;
+  BreathOfLifeProgram program(TO_BOOT_FROM_HOST_1);
+  program.code({
+    (unsigned short) (LDA_0 | zero),
+    (unsigned short) (STA_0 | INDIRECT | elloc),
+    (unsigned short) (STA_0 | INDIRECT | eicloc),
+    (unsigned short) (STA_0 | INDIRECT | ebloc),
+    (unsigned short) (LDA_0 | packetLength),
+    (unsigned short) (STA_0 | INDIRECT | eocloc),
+    (unsigned short) (LDA_0 | packetAddress),
+    (unsigned short) (STA_0 | INDIRECT | eoploc),
+    (unsigned short) (LDA_0 | startTransmitter),
+    SIO,
+    JMP_TO_ITSELF
+  });
+  program.data(CONSTANTS, {0, START_TRANSMITTER, ELLOC, EICLOC, EBLOC, EOCLOC, EOPLOC,
+                           (unsigned short) packetToSend.size(), PACKET_TO_SEND});
+  program.data(PACKET_TO_SEND, packetToSend);
+  return program;
+}
+
+TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath-of-Life packet a host interface delivers, destination 377B and 602B in its second word, into locations 1 on, and posts input done with good status in EPLOC (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
+  const unsigned short      mark = 0135246;
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  EthernetHub               hub;
+  EthernetHubPort           bootServer(&hub);
+  AltoIIOnEthernet          alto(&rom, &constants, &hub);
+  BreathOfLifeProgram       program = looping(TO_BOOT_FROM_HOST_1, mark);
+  hub.plug(&bootServer);
+  hub.plug(alto.port());
+  bootServer.send(program.packet());
+  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
+    alto.cycle();
+  }
+  CHECK(readMemory(alto.memory(), 1, program.words().size()) == program.words());
+  CHECK(alto.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
+}
+
+TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boots starts its transmitter with SIO, and the Ethernet microcode sends the Breath-of-Life packet it points EOPLOC at, which the second one Ethernet-boots from (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
+  const unsigned short      mark = 0135246;
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  EthernetHub               hub;
+  EthernetHubPort           bootServer(&hub);
+  PacketReceiverSpy         bootServerReceiver;
+  AltoIIOnEthernet          sender(&rom, &constants, &hub);
+  AltoIIOnEthernet          receiver(&rom, &constants, &hub);
+  BreathOfLifeProgram       packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
+  BreathOfLifeProgram       program      = sending(packetToSend.words());
+  bootServer.registerReceiver(&bootServerReceiver);
+  hub.plug(&bootServer);
+  hub.plug(sender.port());
+  bootServer.send(program.packet());
+  hub.plug(receiver.port());
+  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
+    sender.cycle();
+    receiver.cycle();
+  }
+  CHECK(sender.memory().read(EPLOC) == OUTPUT_DONE_GOOD_STATUS);
+  REQUIRE(bootServerReceiver.received().size() == 1);
+  CHECK(bootServerReceiver.received()[0] == packetToSend.words());
+  CHECK(readMemory(receiver.memory(), 1, packetToSend.words().size()) == packetToSend.words());
+  CHECK(receiver.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
+}
