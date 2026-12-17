@@ -89,12 +89,12 @@ static void checkBootUntilUnemulated(const char* disk, int cycles, int unemulate
   CHECK(stateHash(alto.processor()) == contrAltoFinal);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 9199288 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers included, until the emulator's first MAGIC (F2 11B at 174B, L MRSH 1 in the CYCLE instruction), which is not emulated yet, stops the run (ContrAlto run with every task but the emulator and the disk tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
-  checkBootUntilUnemulated("xmsmall.dsk", 9199288, 0174, 0x6FA463B4u, 0xBABD1536u, 0x0FA12857u, 0x170CA49Au);
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 16828990 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers included, until the emulator's first STARTF (F1 17B at 104B, the SIO instruction), which is not emulated yet, stops the run (ContrAlto run with every task but the emulator and the disk tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
+  checkBootUntilUnemulated("xmsmall.dsk", 16828990, 0104, 0x62C18879u, 0xC5B46AA4u, 0x4459CDD4u, 0xC4560C2Au);
 }
 
-TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 9199299 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers included, until the emulator's first MAGIC stops the run" * doctest::skip(WITHOUT_DIAG)) {
-  checkBootUntilUnemulated("diag.dsk", 9199299, 0174, 0xE4C1D520u, 0xE6492B34u, 0xE3373EACu, 0x170CA49Au);
+TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 16829001 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers included, until the emulator's first STARTF stops the run" * doctest::skip(WITHOUT_DIAG)) {
+  checkBootUntilUnemulated("diag.dsk", 16829001, 0104, 0x585BBE54u, 0xE0AA91C9u, 0xBFC2A92Eu, 0xC4560C2Au);
 }
 
 TEST_CASE("Alto II with no pack in its drives: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {

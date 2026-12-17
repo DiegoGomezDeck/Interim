@@ -479,7 +479,6 @@ TEST_CASE("Processor MAR_ in a task other than the emulator starts a reference i
   const unsigned short       address  = 01234;
   const int                  ksecBank = 0177744;
   const unsigned short       banks    = 000004;
-  const unsigned short       word     = 0123456;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   memory.store(KSEC_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_101B));
@@ -534,10 +533,9 @@ TEST_CASE("Processor refuses the task-specific F1s, 10B to 17B, until the tasks'
   }
 }
 
-TEST_CASE("Processor refuses the emulator's F2s MAGIC and 17B, and the other emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
-  const SpecialFunction2 magic          = SpecialFunction2::TASK_SPECIFIC_11;
-  const SpecialFunction2 unemulated[2]  = {magic, SpecialFunction2::TASK_SPECIFIC_17};
-  const SpecialFunction2 emulatorF2s[6] = {EmulatorFunctions::BUSODD, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
+TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
+  const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
+  const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
   for (const SpecialFunction2 f2 : unemulated) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
@@ -662,6 +660,36 @@ TEST_CASE("Processor ACDEST replaces the two low-order bits of RSELECT with IR[3
 
 static unsigned short arithmeticInstruction(int destAC, int aFunc, int carry, bool noLoad, int skip) {
   return Word16::fromInt(0100000 | destAC << 11 | aFunc << 8 | carry << 4 | Word16::bitOf(noLoad) << 3 | skip);
+}
+
+TEST_CASE("Processor MAGIC loads R with L shifted by the F1 and filled from the T the microinstruction begins with: R MRSH 1 brings T[15] into bit 0, while T is loaded (manual 3.4)") {
+  const int                  r5      = 5;
+  const unsigned short       l       = 0000002;
+  const unsigned short       t       = 0000001;
+  const unsigned short       shifted = 0100001;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::L_RSH_1, EmulatorFunctions::MAGIC, LOAD, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadL(l);
+  processor.registers().loadT(t);
+  processor.cycle();
+  CHECK(processor.registers().r(r5) == shifted);
+  CHECK(processor.registers().t() == 0);
+}
+
+TEST_CASE("Processor MAGIC loads no R without BS LOAD_R (manual 3.4)") {
+  const int                  r5   = 5;
+  const unsigned short       word = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::L_LSH_1, EmulatorFunctions::MAGIC, KEEP, LOAD));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, word);
+  processor.registers().loadT(0177777);
+  processor.cycle();
+  CHECK(processor.registers().r(r5) == word);
+  CHECK(processor.registers().l() == word);
 }
 
 TEST_CASE("Processor DNS_ stores the shifter output into the accumulator DestAC, addressed by IR[3-4] XOR 3, unless IR[12] (NL) is set, even with BS LOAD_R (manual 3.4)") {

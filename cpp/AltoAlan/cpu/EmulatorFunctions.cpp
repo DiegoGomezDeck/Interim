@@ -71,11 +71,14 @@ int EmulatorFunctions::executeF2(const MicroInstruction& instruction, unsigned s
   if (instruction.f2() == LOAD_DNS) {
     doNovelShifts(instruction, registers);
   }
+  if (instruction.f2() == MAGIC) {
+    doMagicShifts(instruction, registers);
+  }
   return modifier;
 }
 
 bool EmulatorFunctions::replacesLoadR(const MicroInstruction& instruction) const {
-  return instruction.f2() == LOAD_DNS;
+  return instruction.f2() == LOAD_DNS || instruction.f2() == MAGIC;
 }
 
 void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Registers* registers) const {
@@ -86,6 +89,12 @@ void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Regis
   if (!IR_12.isSetIn(registers->ir())) {
     registers->loadR(rsel(instruction, *registers), result);
     registers->loadCARRY(carry);
+  }
+}
+
+void EmulatorFunctions::doMagicShifts(const MicroInstruction& instruction, Registers* registers) const {
+  if (instruction.bs() == BusSource::LOAD_R && !instruction.readsConstant()) {
+    registers->loadR(rsel(instruction, *registers), _shifter.magic(instruction.f1(), registers->l(), registers->t()));
   }
 }
 
@@ -142,7 +151,7 @@ void EmulatorFunctions::switchedTo() {
 }
 
 bool EmulatorFunctions::isEmulated(SpecialFunction2 f2) const {
-  return f2 == BUSODD || f2 == LOAD_DNS || f2 == ACDEST || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
+  return f2 == BUSODD || f2 == MAGIC || f2 == LOAD_DNS || f2 == ACDEST || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
 }
 
 unsigned short EmulatorFunctions::disp(unsigned short ir) const {

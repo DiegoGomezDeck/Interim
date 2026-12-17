@@ -74,6 +74,8 @@ private:
 
   void doNovelShifts(const MicroInstruction& instruction, Registers* registers) const;
 
+  void doMagicShifts(const MicroInstruction& instruction, Registers* registers) const;
+
   bool skips(unsigned short ir, unsigned short result, bool carry) const;
 
   bool carryOfCY(unsigned short ir, bool carry) const;
@@ -98,6 +100,7 @@ public:
   static const BusSource        READ_SLOCATION = BusSource::TASK_SPECIFIC_3;
   static const BusSource        LOAD_SLOCATION = BusSource::TASK_SPECIFIC_4;
   static const SpecialFunction2 BUSODD   = SpecialFunction2::TASK_SPECIFIC_10;
+  static const SpecialFunction2 MAGIC    = SpecialFunction2::TASK_SPECIFIC_11;
   static const SpecialFunction2 LOAD_DNS = SpecialFunction2::TASK_SPECIFIC_12;
   static const SpecialFunction2 ACDEST   = SpecialFunction2::TASK_SPECIFIC_13;
   static const SpecialFunction2 LOAD_IR  = SpecialFunction2::TASK_SPECIFIC_14;
