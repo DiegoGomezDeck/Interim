@@ -9,6 +9,7 @@
 #include "disk/KSECFunctions.hpp"
 #include "disk/KWDFunctions.hpp"
 #include "ethernet/EthernetController.hpp"
+#include "ethernet/EthernetFunctions.hpp"
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
 #include "timing/Scheduler.hpp"
@@ -25,6 +26,7 @@ private:
   KSECFunctions      _ksecFunctions;
   KWDFunctions       _kwdFunctions;
   EthernetController _ethernetController;
+  EthernetFunctions  _ethernetFunctions;
 
 public:
   AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea);

@@ -42,8 +42,6 @@ private:
 
   void wakeEther();
 
-  void blockEther();
-
 public:
   EthernetController(Scheduler* scheduler, PriorityEncoder* wakeups, int hostAddress);
 
@@ -84,6 +82,8 @@ public:
   void enableCountdownWakeup();
 
   void etherRunning();
+
+  void blockEther();
 
 };
 

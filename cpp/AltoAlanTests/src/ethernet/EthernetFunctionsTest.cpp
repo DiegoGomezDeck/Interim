@@ -1,0 +1,165 @@
+#include "doctest.h"
+
+#include "cpu/BusSource.hpp"
+#include "cpu/MicroInstruction.hpp"
+#include "cpu/PriorityEncoder.hpp"
+#include "cpu/Registers.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
+#include "cpu/Task.hpp"
+#include "ethernet/EthernetController.hpp"
+#include "ethernet/EthernetFunctions.hpp"
+#include "timing/Scheduler.hpp"
+
+
+static const int HOST_ADDRESS = 042;
+static const int BS_OFFSET    = 20;
+static const int F1_OFFSET    = 16;
+static const int F2_OFFSET    = 12;
+
+static MicroInstruction withBS(BusSource bs) {
+  return MicroInstruction((unsigned int) bs << BS_OFFSET);
+}
+
+static MicroInstruction withF1(SpecialFunction1 f1) {
+  return MicroInstruction((unsigned int) f1 << F1_OFFSET);
+}
+
+static MicroInstruction withF2(SpecialFunction2 f2) {
+  return MicroInstruction((unsigned int) f2 << F2_OFFSET);
+}
+
+TEST_CASE("EthernetFunctions names the Ethernet task's task-specific functions with their codes of the Alto II Ethernet microcode") {
+  CHECK((int) EthernetFunctions::EIDFCT == 4);
+  CHECK((int) EthernetFunctions::EILFCT == 013);
+  CHECK((int) EthernetFunctions::EPFCT  == 014);
+  CHECK((int) EthernetFunctions::EWFCT  == 015);
+  CHECK((int) EthernetFunctions::EODFCT == 010);
+  CHECK((int) EthernetFunctions::EOSFCT == 011);
+  CHECK((int) EthernetFunctions::ERBFCT == 012);
+  CHECK((int) EthernetFunctions::EEFCT  == 013);
+  CHECK((int) EthernetFunctions::EBFCT  == 014);
+  CHECK((int) EthernetFunctions::ECBFCT == 015);
+  CHECK((int) EthernetFunctions::EISFCT == 016);
+}
+
+TEST_CASE("EthernetFunctions refuses the undefined Ethernet functions: BS 3, F1 10B to 12B, 16B and 17B, F2 17B") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions  functions(&controller);
+  CHECK_FALSE(functions.isEmulated(withBS(BusSource::TASK_SPECIFIC_3)));
+  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_10)));
+  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_12)));
+  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_16)));
+  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_17)));
+  CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_17)));
+  CHECK(functions.isEmulated(withBS(EthernetFunctions::EIDFCT)));
+  CHECK(functions.isEmulated(withF1(EthernetFunctions::EWFCT)));
+  CHECK(functions.isEmulated(withF2(EthernetFunctions::EISFCT)));
+}
+
+TEST_CASE("EthernetFunctions EIDFCT puts the FIFO's first word on the BUS and takes it; EILFCT gates the first word onto the BUS without taking it") {
+  const unsigned short first   = 0111111;
+  const unsigned short second  = 0122222;
+  const unsigned short allOnes = 0177777;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  EthernetController   controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions    functions(&controller);
+  Registers            registers;
+  controller.reset();
+  controller.writeOutputFIFO(first);
+  controller.writeOutputFIFO(second);
+  CHECK(functions.f1BusSource(withF1(EthernetFunctions::EILFCT)) == first);
+  CHECK(functions.f1BusSource(withF1(SpecialFunction1::NONE)) == allOnes);
+  CHECK(functions.busSource(withBS(EthernetFunctions::EIDFCT), &registers) == first);
+  CHECK(functions.f1BusSource(withF1(EthernetFunctions::EILFCT)) == second);
+}
+
+TEST_CASE("EthernetFunctions EPFCT gates the interface status onto the BUS and resets the interface") {
+  const unsigned short status = 0177777;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  EthernetController   controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions    functions(&controller);
+  controller.reset();
+  controller.startf(3);
+  CHECK(functions.f1BusSource(withF1(EthernetFunctions::EPFCT)) == status);
+  functions.executeF1(EthernetFunctions::EPFCT, status);
+  CHECK(controller.iocmd() == 0);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("EthernetFunctions EWFCT sets the countdown wakeup, cleared with the task's wakeup when the Ethernet task next executes") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions  functions(&controller);
+  controller.reset();
+  controller.startf(1);
+  functions.executeF1(EthernetFunctions::EWFCT, 0);
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  functions.executing();
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("EthernetFunctions EODFCT loads the FIFO from the BUS, EOSFCT starts the output, EEFCT ends it") {
+  const unsigned short word = 0123456;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  EthernetController   controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions    functions(&controller);
+  Registers            registers;
+  controller.reset();
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EOSFCT), 0, &registers) == 0);
+  CHECK_FALSE(controller.operationDone());
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EODFCT), word, &registers) == 0);
+  CHECK(controller.lookInputFIFO() == word);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EEFCT), 0, &registers) == 0);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("EthernetFunctions ERBFCT ORs the I/O command ICMD, OCMD into NEXT[6-7]") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions  functions(&controller);
+  Registers          registers;
+  controller.reset();
+  controller.startf(3);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::ERBFCT), 0, &registers) == 014);
+  controller.startf(1);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::ERBFCT), 0, &registers) == 004);
+}
+
+TEST_CASE("EthernetFunctions EBFCT ORs a one into NEXT[7] for an I/O command or an operation done, and NEXT[6] would show a collision; ECBFCT ORs a one into NEXT[7] while the FIFO is not empty") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions  functions(&controller);
+  Registers          registers;
+  controller.reset();
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 4);
+  controller.startOutput();
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 0);
+  controller.startf(2);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 4);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::ECBFCT), 0, &registers) == 0);
+  controller.writeOutputFIFO(1);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::ECBFCT), 0, &registers) == 4);
+}
+
+TEST_CASE("EthernetFunctions EISFCT starts the receiver; BLOCK removes the Ethernet task's wakeup") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions  functions(&controller);
+  Registers          registers;
+  controller.reset();
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EISFCT), 0, &registers) == 0);
+  CHECK_FALSE(controller.operationDone());
+  controller.startf(1);
+  functions.block();
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
