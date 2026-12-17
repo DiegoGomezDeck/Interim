@@ -18,6 +18,8 @@ public:
 
   void removeWakeup(Task task);
 
+  bool hasWakeup(Task task) const;
+
   Task highestPriorityTask() const;
 
 };

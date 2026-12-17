@@ -21,6 +21,10 @@ void PriorityEncoder::removeWakeup(Task task) {
   _wakeup[(int) task] = false;
 }
 
+bool PriorityEncoder::hasWakeup(Task task) const {
+  return _wakeup[(int) task];
+}
+
 Task PriorityEncoder::highestPriorityTask() const {
   int task = TASK_COUNT - 1;
   while (!_wakeup[task]) {
