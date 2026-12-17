@@ -1,2 +1,43 @@
 # AltoAlan
-AltoAlan: a Xerox Alto emulator, named for Alan Kay, aiming to run all Alto software and every Smalltalk from 72 to 80.
+
+A Xerox Alto emulator, named for Alan Kay, aiming to run all Alto software and every Smalltalk from 72 to 80.
+
+## Goals
+
+- Run every known Alto Smalltalk: Smalltalk-72 (Animation and Music), Smalltalk-76 (standard and XM) and the Alto Smalltalk-80 releases.
+- Run the rest of the Alto software: Alto OS, BCPL tools, Bravo, Laurel, games.
+- One core, three targets: native C++, WebAssembly (Emscripten) and Java (converted with Babel).
+
+## Status
+
+Starting. Nothing runs yet.
+
+## Emulated hardware (planned)
+
+- Alto I and Alto II XM CPU, microcode ROM and control RAM
+- 256 KW of main memory in 64 KW banks
+- Two Diablo 31/44 drives
+- Display, cursor, keyboard, mouse and keyset
+- Audio DAC (Smalltalk-72 Music System)
+- Ethernet (later)
+
+## Design
+
+- The emulator core is deterministic, platform-free C++, written in the subset Babel converts to Java.
+- Each platform supplies a thin host behind small pure interfaces (display, input, storage, timer, audio) and drives the emulation loop.
+- Test-driven, in small steps, with the simplest design that works.
+
+## Disk images and ROMs
+
+Not included. Alto disk images and PROM contents are available from bitsavers.org and the Computer History Museum's Xerox Alto archive.
+
+## References
+
+- [ContrAlto 2](https://github.com/jdersch/Contralto2) by Josh Dersch, the reference emulator (BSD-3-Clause)
+- [MAME alto2](https://github.com/mamedev/mame/tree/master/src/devices/cpu/alto2), for the hardware structure
+- [Bitsavers Alto documentation](http://www.bitsavers.org/pdf/xerox/alto/)
+- [CHM Xerox Alto file system archive](https://xeroxalto.computerhistory.org/)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

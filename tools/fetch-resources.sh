@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# Usage: tools/fetch-resources.sh [--write-manifest]
+
+set -euo pipefail
+
+readonly ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+readonly RESOURCES="$ROOT/resources"
+readonly RESTRICTED="$RESOURCES/restricted"
+readonly GPL="$RESOURCES/gpl"
+readonly CACHE="$RESOURCES/.cache"
+readonly MANIFEST="$RESOURCES/MANIFEST.sha256"
+
+readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
+readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
+readonly CONTRALTO2_URL="https://github.com/jdersch/Contralto2.git"
+readonly CONTRALTO2_COMMIT="e3681fbc30d129172b4c306aaee8c4e71ae1a458"
+
+readonly ALTO_FILES="$CACHE/alto_files"
+readonly CONTRALTO2="$CACHE/Contralto2"
+
+log() {
+  echo "fetch-resources: $*"
+}
+
+sha256_of() {
+  shasum -a 256 "$1" | cut -d ' ' -f 1
+}
+
+fetch_repository() {
+  local url="$1" commit="$2" directory="$3"
+  if [ -d "$directory/.git" ] && [ "$(git -C "$directory" rev-parse HEAD)" = "$commit" ]; then
+    log "$url already at $commit"
+    return
+  fi
+  log "fetching $url at $commit"
+  rm -rf "$directory"
+  mkdir -p "$directory"
+  git -C "$directory" init -q
+  git -C "$directory" remote add origin "$url"
+  git -C "$directory" fetch -q --depth 1 origin "$commit"
+  git -C "$directory" checkout -q FETCH_HEAD
+}
+
+copy_tree() {
+  local source="$1" target="$2"
+  mkdir -p "$target"
+  cp -R "$source/." "$target/"
+}
+
+remove_finder_files() {
+  find "$1" -name .DS_Store -delete
+}
+
+place_mirrors() {
+  copy_tree "$ALTO_FILES/chm" "$RESTRICTED/chm"
+  copy_tree "$ALTO_FILES/bitsavers/firmware" "$RESTRICTED/bitsavers/firmware"
+  copy_tree "$ALTO_FILES/bitsavers/disk_images" "$RESTRICTED/bitsavers/disk_images"
+  copy_tree "$ALTO_FILES/bitsavers/tools" "$RESTRICTED/bitsavers/tools"
+  copy_tree "$ALTO_FILES/microcode" "$RESTRICTED/microcode"
+  copy_tree "$CONTRALTO2/ContraltoLib/ROM" "$RESTRICTED/contralto2/ROM"
+  copy_tree "$CONTRALTO2/Contralto/Disks" "$RESTRICTED/contralto2/Disks"
+  cp "$CONTRALTO2/LICENSE" "$RESTRICTED/contralto2/LICENSE"
+  copy_tree "$ALTO_FILES/bitsavers/simulator/salto" "$GPL/salto"
+}
+
+place_roms() {
+  local unpacked="$CACHE/alto_firmware"
+  rm -rf "$unpacked"
+  unzip -q "$RESTRICTED/bitsavers/firmware/alto_firmware.zip" -d "$unpacked"
+  copy_tree "$unpacked/alto_firmware/Alto_I/Alto_I_firmware" "$RESTRICTED/roms/alto-i"
+  copy_tree "$unpacked/alto_firmware/Alto_II" "$RESTRICTED/roms/alto-ii"
+}
+
+unpack_compressed_disks() {
+  local unpacked="$CACHE/unpacked-disks"
+  local images="$RESTRICTED/bitsavers/disk_images"
+  rm -rf "$unpacked"
+  mkdir -p "$unpacked/bitsavers" "$unpacked/bitsavers-chm" "$unpacked/bitsavers-lcm" "$unpacked/contralto2"
+  for compressed in "$images"/*.dsk.Z; do
+    uncompress -c "$compressed" > "$unpacked/bitsavers/$(basename "$compressed" .Z)"
+  done
+  for compressed in "$images"/*.dsk.gz; do
+    gunzip -c "$compressed" > "$unpacked/bitsavers/$(basename "$compressed" .gz)"
+  done
+  for archive in "$images"/chm/*.zip; do
+    unzip -q -o -j "$archive" '*.dsk' -d "$unpacked/bitsavers-chm"
+  done
+  for archive in "$images"/lcm/*.zip; do
+    unzip -q -o -j "$archive" '*.dsk' -d "$unpacked/bitsavers-lcm"
+  done
+  cp "$images"/lcm/*.dsk "$unpacked/bitsavers-lcm/"
+  unzip -q -o -j "$CONTRALTO2/Contralto/Disks/spruce-server-t300.zip" -d "$unpacked/contralto2"
+}
+
+place_disk() {
+  local image="$1" state="$2" origin="$3"
+  local digest name target
+  digest="$(sha256_of "$image")"
+  if grep -q "^$digest " "$CACHE/placed-disks" 2>/dev/null; then
+    echo "$digest $state/$(basename "$image") also-from $origin" >> "$CACHE/placed-disks.log"
+    return
+  fi
+  name="$(basename "$image")"
+  target="$RESTRICTED/disks/diablo/$state/$name"
+  if [ -e "$target" ]; then
+    target="$RESTRICTED/disks/diablo/$state/${name%.dsk}-$origin.dsk"
+  fi
+  mkdir -p "$(dirname "$target")"
+  cp "$image" "$target"
+  echo "$digest $target" >> "$CACHE/placed-disks"
+}
+
+place_disks_from() {
+  local directory="$1" state="$2" origin="$3"
+  local image
+  for image in "$directory"/*.dsk; do
+    [ -e "$image" ] && place_disk "$image" "$state" "$origin"
+  done
+}
+
+place_disks() {
+  local unpacked="$CACHE/unpacked-disks"
+  rm -f "$CACHE/placed-disks" "$CACHE/placed-disks.log"
+  place_disks_from "$CONTRALTO2/Contralto/Disks" good contralto2
+  place_disks_from "$ALTO_FILES/disks/good" good alto-files
+  place_disks_from "$ALTO_FILES/disks/other/good" good alto-files-other
+  place_disks_from "$unpacked/bitsavers" good bitsavers
+  place_disks_from "$unpacked/bitsavers-chm" good bitsavers-chm
+  place_disks_from "$unpacked/bitsavers-lcm" good bitsavers-lcm
+  place_disks_from "$ALTO_FILES/disks/fixed" repaired alto-files
+  place_disks_from "$ALTO_FILES/disks/other/fixed" repaired alto-files-other
+  place_disks_from "$ALTO_FILES/disks/bad" damaged alto-files
+  place_disks_from "$ALTO_FILES/disks/other/bad" damaged alto-files-other
+  mkdir -p "$RESTRICTED/disks/trident"
+  cp "$unpacked/contralto2"/* "$RESTRICTED/disks/trident/"
+}
+
+write_manifest() {
+  (cd "$RESOURCES" && find restricted gpl -type f | LC_ALL=C sort | xargs shasum -a 256) > "$MANIFEST"
+  log "wrote $(wc -l < "$MANIFEST" | tr -d ' ') entries to $MANIFEST"
+}
+
+verify_manifest() {
+  if [ ! -f "$MANIFEST" ]; then
+    log "no manifest to verify against: run with --write-manifest"
+    return 1
+  fi
+  (cd "$RESOURCES" && shasum -a 256 --quiet -c "$MANIFEST")
+  log "verified $(wc -l < "$MANIFEST" | tr -d ' ') files"
+}
+
+main() {
+  mkdir -p "$CACHE"
+  fetch_repository "$ALTO_FILES_URL" "$ALTO_FILES_COMMIT" "$ALTO_FILES"
+  fetch_repository "$CONTRALTO2_URL" "$CONTRALTO2_COMMIT" "$CONTRALTO2"
+  rm -rf "$RESTRICTED" "$GPL"
+  place_mirrors
+  place_roms
+  unpack_compressed_disks
+  place_disks
+  remove_finder_files "$RESTRICTED"
+  remove_finder_files "$GPL"
+  if [ "${1:-}" = "--write-manifest" ]; then
+    write_manifest
+  else
+    verify_manifest
+  fi
+}
+
+main "$@"
