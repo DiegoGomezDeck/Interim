@@ -7,9 +7,11 @@
 #include "cpu/Bus.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/ConstantMemory.hpp"
+#include "cpu/ControlRAM.hpp"
 #include "cpu/EmulatorFunctions.hpp"
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/MicroInstructionBanks.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
 #include "cpu/PriorityEncoder.hpp"
@@ -28,7 +30,8 @@ class Processor {
 private:
   static const BusSource FIRST_MASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
 
-  const MicroInstructionMemory* const _microInstructionMemory;
+  ControlRAM                          _controlRAM;
+  MicroInstructionBanks               _microInstructionBanks;
   const ConstantMemory* const         _constantMemory;
   Bus                                 _bus;
   const ALU                           _alu;

@@ -6,7 +6,8 @@
 
 
 Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory) :
-  _microInstructionMemory(microInstructionMemory),
+  _controlRAM(),
+  _microInstructionBanks(microInstructionMemory, &_controlRAM),
   _constantMemory(constantMemory),
   _bus(),
   _alu(),
@@ -133,7 +134,7 @@ bool Processor::loadsMD(const MicroInstruction& instruction) const {
 
 void Processor::fetch() {
   _onDeckAddress           = _mpc[(int) _currentTask];
-  _onDeck                  = &_microInstructionMemory->read(_onDeckAddress);
+  _onDeck                  = &_microInstructionBanks.read(_currentTask, _onDeckAddress);
   _onDeckTask              = _currentTask;
   _mpc[(int) _currentTask] = _onDeck->next();
 }
