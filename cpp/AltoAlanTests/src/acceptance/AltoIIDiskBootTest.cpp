@@ -71,8 +71,7 @@ TEST_CASE("Alto II disk pack images: the tests that need them run only when they
   }
 }
 
-static void checkRun(AltoII& alto, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
-  FNV1a         trace;
+static void run(AltoII& alto, FNV1a& trace, int cycles) {
   SteadyClock   clock;
   CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -80,11 +79,20 @@ static void checkRun(AltoII& alto, int cycles, unsigned int contrAltoTrace, unsi
     alto.cycle();
     progress.cycled();
   }
+}
+
+static void checkState(AltoII& alto, FNV1a& trace, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
   addState(trace, alto.processor());
   CHECK(trace.hash() == contrAltoTrace);
   CHECK(stateHash(alto.processor()) == contrAltoFinal);
   CHECK(memoryHash(alto.mainMemory()) == contrAltoMemory);
   CHECK(sHash(alto.processor()) == contrAltoS);
+}
+
+static void checkRun(AltoII& alto, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
+  FNV1a trace;
+  run(alto, trace, cycles);
+  checkState(alto, trace, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
 }
 
 static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
