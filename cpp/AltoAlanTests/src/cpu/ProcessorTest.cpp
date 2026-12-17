@@ -1468,3 +1468,29 @@ TEST_CASE("Processor WRTRAM writes M into the high-order half and the ALU output
   CHECK(written.loadL());
   CHECK(written.next() == loca);
 }
+
+TEST_CASE("Processor RDRAM ANDs the addressed control RAM halfword onto the BUS of the following microinstruction, as the manual 8.5 RDRAM microcode does") {
+  const int                  ac1             = 2;
+  const int                  r5              = 5;
+  const unsigned short       highHalfAddress = 02000;
+  const unsigned short       lowHalfAddress  = 0;
+  const unsigned short       emptyHigh       = 010;
+  const unsigned short       emptyLow        = 0102000;
+  const unsigned short       mask            = 0177400;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_103B));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(ac1, highHalfAddress);
+  processor.registers().loadR(r5, mask);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.registers().l() == emptyHigh);
+  processor.registers().loadR(ac1, lowHalfAddress);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.registers().l() == (emptyLow & mask));
+}

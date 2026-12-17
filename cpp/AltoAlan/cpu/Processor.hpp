@@ -72,6 +72,10 @@ private:
 
   unsigned short gatedSources(const MicroInstruction& instruction, Task task);
 
+  unsigned short completeRDRAM(unsigned short busWord, Task task);
+
+  void completeWRTRAM(unsigned short aluWord, Task task);
+
   unsigned short busSource(const MicroInstruction& instruction, Task task);
 
   unsigned short constant(const MicroInstruction& instruction) const;

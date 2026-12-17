@@ -153,12 +153,10 @@ bool Processor::isRAMRelated(Task task) const {
 }
 
 int Processor::execute(const MicroInstruction& instruction, Task task) {
-  const unsigned short busWord       = bus(instruction, task);
+  const unsigned short busWord       = completeRDRAM(bus(instruction, task), task);
   const ALUOutput      aluOutput     = alu(instruction, busWord);
   const unsigned short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
-  if (isRAMRelated(task)) {
-    _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
-  }
+  completeWRTRAM(aluOutput.word(), task);
   executeF1(instruction, busWord, task);
   const int modifier = nextModifier(instruction, busWord, shifterOutput, task);
   loadR(instruction, shifterOutput, task);
@@ -168,6 +166,19 @@ int Processor::execute(const MicroInstruction& instruction, Task task) {
   store(instruction, busWord);
   block(instruction, task);
   return modifier;
+}
+
+unsigned short Processor::completeRDRAM(unsigned short busWord, Task task) {
+  if (!isRAMRelated(task)) {
+    return busWord;
+  }
+  return _ramRelatedFunctions.completeRDRAM(busWord);
+}
+
+void Processor::completeWRTRAM(unsigned short aluWord, Task task) {
+  if (isRAMRelated(task)) {
+    _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluWord);
+  }
 }
 
 void Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
