@@ -8,6 +8,7 @@
 Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory) :
   _controlRAM(),
   _microInstructionBanks(microInstructionMemory, &_controlRAM),
+  _ramRelatedFunctions(&_controlRAM),
   _constantMemory(constantMemory),
   _bus(),
   _alu(),
@@ -34,6 +35,10 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
 
 Registers& Processor::registers() {
   return _registers;
+}
+
+const ControlRAM& Processor::controlRAM() const {
+  return _controlRAM;
 }
 
 const MemoryInterface& Processor::memoryInterface() const {
@@ -151,7 +156,10 @@ int Processor::execute(const MicroInstruction& instruction, Task task) {
   const unsigned short busWord       = bus(instruction, task);
   const ALUOutput      aluOutput     = alu(instruction, busWord);
   const unsigned short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
-  executeTaskSpecificF1(instruction, busWord, task);
+  if (isRAMRelated(task)) {
+    _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
+  }
+  executeF1(instruction, busWord, task);
   const int modifier = nextModifier(instruction, busWord, shifterOutput, task);
   loadR(instruction, shifterOutput, task);
   loadT(instruction, busWord, aluOutput.word());
@@ -160,6 +168,14 @@ int Processor::execute(const MicroInstruction& instruction, Task task) {
   store(instruction, busWord);
   block(instruction, task);
   return modifier;
+}
+
+void Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
+  if (isRAMRelated(task) && RAMRelatedFunctions::isRAMRelated(instruction.f1())) {
+    _ramRelatedFunctions.executeF1(instruction.f1());
+    return;
+  }
+  executeTaskSpecificF1(instruction, busWord, task);
 }
 
 void Processor::executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
@@ -228,6 +244,7 @@ void Processor::loadR(const MicroInstruction& instruction, unsigned short shifte
 void Processor::loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord) {
   if (instruction.loadT()) {
     _registers.loadT(instruction.loadTFromALU() ? aluWord : busWord);
+    _controlRAM.loadAddress(aluWord);
   }
 }
 

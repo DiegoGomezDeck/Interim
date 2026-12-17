@@ -15,6 +15,7 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
 #include "cpu/PriorityEncoder.hpp"
+#include "cpu/RAMRelatedFunctions.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/Shifter.hpp"
 #include "cpu/SpecialFunction1.hpp"
@@ -32,6 +33,7 @@ private:
 
   ControlRAM                          _controlRAM;
   MicroInstructionBanks               _microInstructionBanks;
+  RAMRelatedFunctions                 _ramRelatedFunctions;
   const ConstantMemory* const         _constantMemory;
   Bus                                 _bus;
   const ALU                           _alu;
@@ -91,6 +93,8 @@ private:
 
   void block(const MicroInstruction& instruction, Task task);
 
+  void executeF1(const MicroInstruction& instruction, unsigned short busWord, Task task);
+
   void executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task);
 
   int nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput, Task task);
@@ -101,6 +105,8 @@ public:
   Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory);
 
   Registers& registers();
+
+  const ControlRAM& controlRAM() const;
 
   const MemoryInterface& memoryInterface() const;
 

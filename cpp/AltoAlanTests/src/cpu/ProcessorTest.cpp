@@ -7,6 +7,7 @@
 #include "cpu/EmulatorFunctions.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Processor.hpp"
+#include "cpu/RAMRelatedFunctions.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
@@ -542,10 +543,13 @@ TEST_CASE("Processor _MOUSE puts the MOUSE bits of the connected mouse on BUS[12
   CHECK(mouse.reads() == 1);
 }
 
-TEST_CASE("Processor refuses the emulator's task-specific F1s SWMODE, WRTRAM, RDRAM, RMR_, 14B and ESRB_ until the RAM board is emulated (manual 2.1, 8, appendix A)") {
+TEST_CASE("Processor refuses the emulator's task-specific F1s RMR_, 14B and ESRB_, 10B to 15B but the RAM-related ones, until the RAM board is emulated (manual 2.1, 8.1, appendix A)") {
   const int firstTaskSpecific = 010;
   const int rsnf              = 016;
   for (int f1 = firstTaskSpecific; f1 < rsnf; f1++) {
+    if (RAMRelatedFunctions::isRAMRelated((SpecialFunction1) f1)) {
+      continue;
+    }
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, (SpecialFunction1) f1, SpecialFunction2::NONE, KEEP, KEEP));
     MainMemory mainMemory(&NO_DEVICES);
@@ -1437,4 +1441,30 @@ TEST_CASE("Processor tells the executing task's functions every cycle it execute
   processor.cycle();
   CHECK(functions.executions() == 3);
   CHECK(processor.onDeckAddress() == MI_101B);
+}
+
+TEST_CASE("Processor WRTRAM writes M into the high-order half and the ALU output of the following microinstruction into the low-order half of the control RAM word addressed when T was loaded, as the manual 8.5 WRTRAM microcode does") {
+  const int                  ac0  = 3;
+  const int                  ac1  = 2;
+  const int                  ac3  = 0;
+  const unsigned short       high = 0132;
+  const unsigned short       low  = 0100325;
+  const int                  loca = 0325;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(ac0, high);
+  processor.registers().loadR(ac1, loca);
+  processor.registers().loadR(ac3, low);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  const MicroInstruction& written = processor.controlRAM().read(loca);
+  CHECK(written.bs()   == BusSource::READ_MD);
+  CHECK(written.f1()   == SpecialFunction1::TASK);
+  CHECK(written.loadL());
+  CHECK(written.next() == loca);
 }

@@ -1,5 +1,6 @@
 #include "EmulatorFunctions.hpp"
 
+#include "cpu/RAMRelatedFunctions.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -35,7 +36,7 @@ void EmulatorFunctions::connectEthernet(EthernetInterface* ethernet) {
 }
 
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return (!instruction.hasTaskSpecificF1() || instruction.f1() == RSNF || instruction.f1() == STARTF) && instruction.f1() != SpecialFunction1::BLOCK &&
+  return (!instruction.hasTaskSpecificF1() || instruction.f1() == RSNF || instruction.f1() == STARTF || RAMRelatedFunctions::isRAMRelated(instruction.f1())) && instruction.f1() != SpecialFunction1::BLOCK &&
          (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
 }
 
