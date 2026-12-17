@@ -122,13 +122,37 @@ static void clickRedThenHoldYellowAndMove(TypedRun& run, InputDevices& devices) 
   devices.mouseButtonUp(MouseButton::YELLOW);
 }
 
-TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against ContrAlto 2: \"resume xmsmall.boot\" and RETURN typed at the Executive from microcycle 60000000, each key down 200000 microcycles and up 200000; the emulator task loads the control RAM with WRTRAM from microcycle 99455355 and runs from RAM0 after SWMODE from 101257330; at 128000000 the Smalltalk-76 screen equals ContrAlto 2's; written to build/AltoAlanTests/smalltalk-76.png; then the mouse moves every way from 150000000, paced as ContrAlto 2 paces it, and clicks RED and YELLOW: at 174000000 the cursor and the screen equal ContrAlto 2's; written to build/AltoAlanTests/smalltalk-76-mouse.png" * doctest::skip(WITHOUT_XMSMALL)) {
+static void clickRedOnTheClassCategories(TypedRun& run, InputDevices& devices) {
+  run.runUntil(175000000);
+  devices.mouseMoved(-15, 0);
+  run.runUntil(176000000);
+  devices.mouseMoved(0, 100);
+  run.runUntil(178000000);
+  devices.mouseButtonDown(MouseButton::RED);
+  run.runUntil(178200000);
+  devices.mouseButtonUp(MouseButton::RED);
+}
+
+static void clickRedOnNumbers(TypedRun& run, InputDevices& devices) {
+  devices.mouseMoved(0, 5);
+  run.runUntil(201000000);
+  devices.mouseButtonDown(MouseButton::RED);
+  run.runUntil(201200000);
+  devices.mouseButtonUp(MouseButton::RED);
+}
+
+TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against ContrAlto 2: \"resume xmsmall.boot\" and RETURN typed at the Executive from microcycle 60000000, each key down 200000 microcycles and up 200000; the emulator task loads the control RAM with WRTRAM from microcycle 99455355 and runs from RAM0 after SWMODE from 101257330; at 128000000 the Smalltalk-76 screen equals ContrAlto 2's; written to build/AltoAlanTests/smalltalk-76.png; then the mouse moves every way from 150000000, paced as ContrAlto 2 paces it, and clicks RED and YELLOW: at 174000000 the cursor and the screen equal ContrAlto 2's; written to build/AltoAlanTests/smalltalk-76-mouse.png; then a RED click in the Classes window lists the class categories at 200000000 (build/AltoAlanTests/smalltalk-76-class-categories.png) and a RED click on 'Numbers' lists its classes at 225000000 (build/AltoAlanTests/smalltalk-76-classes.png), both equal to ContrAlto 2's" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 cycles                = 128000000;
   const int                 movedCycle            = 164000000;
   const int                 clickedCycle          = 174000000;
   const unsigned short      movedMouseX           = 145;
   const unsigned short      movedMouseY           = 30;
   const unsigned short      clickedMouseY         = 50;
+  const int                 categoriesCycle       = 200000000;
+  const int                 classesCycle          = 225000000;
+  const unsigned short      classesMouseX         = 130;
+  const unsigned short      categoriesMouseY      = 149;
+  const unsigned short      classesMouseY         = 154;
   const int                 loadingCycle          = 100000000;
   const int                 firstWRTRAMCycle      = 99455355;
   const int                 wrtramAddress         = 01062;
@@ -144,7 +168,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  TypedRun                  run(alto, schedule, clickedCycle);
+  TypedRun                  run(alto, schedule, classesCycle);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   typeResumeXMSmallBoot(schedule);
@@ -185,4 +209,22 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   CHECK(alto.mainMemory().read(MOUSEX) == movedMouseX);
   CHECK(alto.mainMemory().read(MOUSEY) == clickedMouseY);
   CHECK(std::filesystem::is_regular_file(mousePNG));
+  clickRedOnTheClassCategories(run, devices);
+  run.runUntil(categoriesCycle);
+  const std::string categoriesPNG = AltoAlanOutputs::path("smalltalk-76-class-categories.png");
+  FrameBufferPNGFile::write(categoriesPNG, alto.frameBuffer());
+  MESSAGE("the Smalltalk-76 class categories are in " << categoriesPNG);
+  run.checkState(0xD6E5DB5Du, 0xC6292BB0u, 0xEAD89C9Fu, 0x0B98F590u, 0xE71B9758u);
+  CHECK(alto.mainMemory().read(MOUSEX) == classesMouseX);
+  CHECK(alto.mainMemory().read(MOUSEY) == categoriesMouseY);
+  CHECK(std::filesystem::is_regular_file(categoriesPNG));
+  clickRedOnNumbers(run, devices);
+  run.runUntil(classesCycle);
+  const std::string classesPNG = AltoAlanOutputs::path("smalltalk-76-classes.png");
+  FrameBufferPNGFile::write(classesPNG, alto.frameBuffer());
+  MESSAGE("the Smalltalk-76 classes of 'Numbers' are in " << classesPNG);
+  run.checkState(0x38AC48A0u, 0x08FD40EDu, 0xF091815Du, 0xBCCFB900u, 0x5CD6D0BEu);
+  CHECK(alto.mainMemory().read(MOUSEX) == classesMouseX);
+  CHECK(alto.mainMemory().read(MOUSEY) == classesMouseY);
+  CHECK(std::filesystem::is_regular_file(classesPNG));
 }
