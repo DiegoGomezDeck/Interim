@@ -51,3 +51,11 @@ TEST_CASE("AudioDAC drops the samples stored before an AudioSink is connected, a
   dac.write(DAC, heard);
   CHECK(sink.samples() == samples);
 }
+
+TEST_CASE("AudioDAC leaves the reads of 177776B to the devices it decorates: the converter is written only, and the manual gives 177776B to a joystick too (manual appendix H)") {
+  const unsigned short joystick = 0012345;
+  IOAreaFake           devices;
+  devices.write(DAC, joystick);
+  const AudioDAC dac(&devices);
+  CHECK(dac.read(DAC) == joystick);
+}
