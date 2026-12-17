@@ -7,7 +7,8 @@ Registers::Registers() :
   _m(0),
   _ir(0),
   _aluc0(false),
-  _skip(false)
+  _skip(false),
+  _carry(false)
 {
   for (int rsel = 0; rsel < R_COUNT; rsel++) {
     _r[rsel] = 0;
@@ -68,4 +69,12 @@ bool Registers::skip() const {
 
 void Registers::loadSKIP(bool skip) {
   _skip = skip;
+}
+
+bool Registers::carry() const {
+  return _carry;
+}
+
+void Registers::loadCARRY(bool carry) {
+  _carry = carry;
 }

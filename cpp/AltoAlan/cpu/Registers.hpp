@@ -13,6 +13,7 @@ private:
   unsigned short _ir;
   bool           _aluc0;
   bool           _skip;
+  bool           _carry;
 
 public:
   Registers();
@@ -44,6 +45,10 @@ public:
   bool skip() const;
 
   void loadSKIP(bool skip);
+
+  bool carry() const;
+
+  void loadCARRY(bool carry);
 
 };
 

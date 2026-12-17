@@ -46,10 +46,20 @@ TEST_CASE("Registers loadL changes only L") {
   CHECK(registers.t() == zero);
 }
 
-TEST_CASE("Registers start with 0 in M and with ALUC0 and SKIP clear") {
+TEST_CASE("Registers start with 0 in M and with ALUC0, SKIP and CARRY clear") {
   const unsigned short zero      = 0;
   const Registers      registers = Registers();
   CHECK(registers.m() == zero);
   CHECK_FALSE(registers.aluc0());
   CHECK_FALSE(registers.skip());
+  CHECK_FALSE(registers.carry());
+}
+
+TEST_CASE("Registers keep the emulator's CARRY flip flop, distinct from ALUC0 (manual 3.4)") {
+  Registers registers;
+  registers.loadCARRY(true);
+  CHECK(registers.carry());
+  CHECK_FALSE(registers.aluc0());
+  registers.loadCARRY(false);
+  CHECK_FALSE(registers.carry());
 }
