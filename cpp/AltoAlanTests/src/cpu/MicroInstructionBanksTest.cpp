@@ -39,3 +39,11 @@ TEST_CASE("MicroInstructionBanks SWMODE moves the task from ROM0 to RAM0 and bac
   CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::ROM0);
   CHECK(banks.read(Task::EMULATOR, 0).next() == ROM_NEXT);
 }
+
+TEST_CASE("MicroInstructionBanks holds the reset mode register, all ones after power-up (manual 8.4)") {
+  const unsigned short        allOnes = 0177777;
+  ControlRAM                  rom0;
+  ControlRAM                  ram0;
+  const MicroInstructionBanks banks(&rom0, &ram0);
+  CHECK(banks.resetModeRegister() == allOnes);
+}

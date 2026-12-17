@@ -10,14 +10,19 @@
 
 class MicroInstructionBanks {
 private:
+  static const unsigned short         ALL_ONES = 0177777;
+
   const MicroInstructionMemory* const _rom0;
   const MicroInstructionMemory* const _ram0;
   MicroInstructionBank                _banks[PriorityEncoder::TASK_COUNT];
+  unsigned short                      _resetModeRegister;
 
 public:
   MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram0);
 
   MicroInstructionBank bank(Task task) const;
+
+  unsigned short resetModeRegister() const;
 
   const MicroInstruction& read(Task task, int address) const;
 
