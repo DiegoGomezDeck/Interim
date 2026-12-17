@@ -81,3 +81,14 @@ TEST_CASE("ControlRAM refuses to read the control ROM, selected by ALU output bi
   ram.loadAddress(romAddress);
   CHECK_THROWS_AS(ram.readHalfword(), std::logic_error);
 }
+
+TEST_CASE("ControlRAM ignores BANKSEL, ALU output bits 2-3, which selects a RAM bank only in the 3K RAM configuration (manual 8.2)") {
+  const unsigned short high        = 0132;
+  const unsigned short low         = 0100325;
+  const int            loca        = 0325;
+  const unsigned short ram2Address = 020000;
+  ControlRAM           ram;
+  ram.loadAddress(ram2Address);
+  ram.write(high, low);
+  CHECK(ram.read(0).next() == loca);
+}
