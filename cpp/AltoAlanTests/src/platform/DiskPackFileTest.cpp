@@ -41,6 +41,18 @@ TEST_CASE("DiskPackFile reads a Diablo pack image as ContrAlto 2 loads it: per c
   CHECK(pack.read(1, 1, 2, DiskRecord::HEADER, 0) == 0);
 }
 
+TEST_CASE("DiskPackFile writes into its copy of the image, never into the file: reads give back the word written, the file keeps its bytes") {
+  std::string       bytes(CYLINDER_BYTES, '\0');
+  const std::string path = writeTemporaryPack("one-cylinder.dsk", bytes);
+  DiskPackFile      pack(path);
+  pack.write(0, 1, 2, DiskRecord::LABEL, 3, 0x5678);
+  pack.write(0, 1, 2, DiskRecord::DATA, 255, 0x9ABC);
+  CHECK(pack.read(0, 1, 2, DiskRecord::LABEL, 3)  == 0x5678);
+  CHECK(pack.read(0, 1, 2, DiskRecord::DATA, 255) == 0x9ABC);
+  CHECK(pack.read(0, 1, 2, DiskRecord::LABEL, 2)  == 0);
+  CHECK(DiskPackFile(path).read(0, 1, 2, DiskRecord::LABEL, 3) == 0);
+}
+
 TEST_CASE("DiskPackFile refuses a missing image") {
   CHECK_THROWS_AS(DiskPackFile("/nonexistent/AltoAlan/missing.dsk"), std::runtime_error);
 }

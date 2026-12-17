@@ -13,6 +13,8 @@ public:
 
   virtual unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const = 0;
 
+  virtual void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) = 0;
+
 };
 
 

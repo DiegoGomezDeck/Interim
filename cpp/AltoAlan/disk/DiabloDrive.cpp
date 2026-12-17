@@ -16,7 +16,7 @@ DiabloDrive::DiabloDrive() :
   }
 }
 
-void DiabloDrive::loadPack(const DiskPack* pack) {
+void DiabloDrive::loadPack(DiskPack* pack) {
   _pack = pack;
   loadSector();
 }

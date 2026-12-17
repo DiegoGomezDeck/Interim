@@ -33,7 +33,7 @@ public:
 
   const MainMemory& mainMemory() const;
 
-  void loadPack(int drive, const DiskPack* pack);
+  void loadPack(int drive, DiskPack* pack);
 
   void cycle();
 

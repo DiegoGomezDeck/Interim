@@ -23,7 +23,7 @@ TEST_CASE("DiskController's first sector pulse comes at the end of the first cyc
 TEST_CASE("DiskController's sector pulse shows the drive ready when a pack is loaded in drive 0 (ContrAlto 2: KSTAT 17400B after 1 cycle)") {
   const unsigned short sector1 = 017400;
   const int            drive0  = 0;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -130,7 +130,7 @@ TEST_CASE("DiskController with WFFO 0 holds the bit counter until the sync word:
   const int          drive0   = 0;
   const int          sector1  = 1;
   const int          lastWord = 1;
-  const DiskPackFake pack;
+  DiskPackFake       pack;
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
   DiskController     controller(&scheduler, &wakeups);
@@ -147,7 +147,7 @@ TEST_CASE("DiskController KADR_ selects the head that KDATA[13] holds, as the ma
   const int            lastWord = 1;
   const unsigned short a13      = 04;
   const unsigned short readAll  = 0;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -239,7 +239,7 @@ TEST_CASE("DiskController refuses INCRECNO past the data record, as ContrAlto 2 
 TEST_CASE("DiskController SWRNRDY tells the selected drive is not ready to accept a command: no pack in it; KADR_ selects the drive KDATA[14] holds") {
   const int            drive0 = 0;
   const unsigned short a14    = 02;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -263,7 +263,7 @@ TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12]: STROBON a
   const unsigned short cylinder2    = 2 << 3;
   const unsigned short sendadr      = 02000;
   const int            arrivalCycle = 3922;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -287,7 +287,7 @@ TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the 
   const unsigned short cylinder0     = 0;
   const unsigned short sendadr       = 02000;
   const unsigned short seekFail      = 0200;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -320,7 +320,7 @@ TEST_CASE("DiskController KADR_ with KDATA[15] asks for a restore: STROBE then s
   const int            drive0           = 0;
   const unsigned short cylinder5Restore = (5 << 3) | 1;
   const unsigned short sendadr          = 02000;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -340,7 +340,7 @@ TEST_CASE("DiskController forgets the restore once a seek arrives") {
   const unsigned short cylinder5       = 5 << 3;
   const unsigned short sendadr         = 02000;
   const int            twoStepsCycles  = 3922;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -366,7 +366,7 @@ TEST_CASE("DiskController counts the sector pulse that comes while the arm moves
   const unsigned short sendadr     = 022000;
   const int            strobeCycle = 19000;
   const int            sector2     = 19610;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -387,7 +387,7 @@ TEST_CASE("DiskController KCOMM_ with SENDADR while KDATA[14] is set makes the d
   const unsigned short cylinder2 = 2 << 3;
   const unsigned short a14       = 02;
   const unsigned short sendadr   = 022000;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -464,7 +464,7 @@ TEST_CASE("DiskController KSTAT_ loads KSTAT[12-15] from BUS[12-15], but ORs BUS
 TEST_CASE("DiskController NFER tells there is no fatal error in the latches: none of SEEKFAIL, NOTRDY, DATALATE, and the drive ready (ContrAlto 2's simplification)") {
   const int            drive0       = 0;
   const int            seclateCycle = 507;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -484,7 +484,7 @@ TEST_CASE("DiskController refuses to write a record until writing is emulated") 
   const unsigned short writeHeader    = 0200;
   const unsigned short transferNow    = 04000;
   const int            firstWordCycle = 58;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);

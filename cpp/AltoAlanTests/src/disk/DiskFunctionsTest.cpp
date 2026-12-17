@@ -73,7 +73,7 @@ TEST_CASE("DiskFunctions executes the disk F1s on the controller: KDATA_, KADR_,
   const unsigned short lowBits      = 017;
   const unsigned short seekFail     = 0200;
   const int            labelRecno   = 2;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);

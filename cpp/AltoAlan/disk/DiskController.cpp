@@ -52,7 +52,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
 {
 }
 
-void DiskController::loadPack(int drive, const DiskPack* pack) {
+void DiskController::loadPack(int drive, DiskPack* pack) {
   this->drive(drive)->loadPack(pack);
 }
 

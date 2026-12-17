@@ -23,7 +23,7 @@ TEST_CASE("DiabloDrive with a pack presents the header of cylinder 0, head 0, se
   const unsigned short word0    = DiskPackFake::word(0, 0, 0, DiskRecord::HEADER, 0);
   const unsigned short word1    = DiskPackFake::word(0, 0, 0, DiskRecord::HEADER, 1);
   const unsigned short checksum = (unsigned short) (0521 ^ word0 ^ word1);
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   DiabloDrive          drive;
   drive.loadPack(&pack);
   CHECK(drive.isLoaded());
@@ -55,7 +55,7 @@ TEST_CASE("DiabloDrive presents the label (8 words) and the data (256 words) as 
   const int            dataWords  = 256;
   const int            lastGap    = dataSync + dataWords + 2;
   const unsigned short zero       = 0;
-  const DiskPackFake   pack;
+  DiskPackFake         pack;
   DiabloDrive          drive;
   drive.loadPack(&pack);
   checkRecord(drive, DiskRecord::LABEL, labelSync, labelWords);
@@ -71,7 +71,7 @@ TEST_CASE("DiabloDrive presents the sector under the selected head") {
   const int          headerSync = 44;
   const int          head       = 1;
   const int          sector     = 5;
-  const DiskPackFake pack;
+  DiskPackFake       pack;
   DiabloDrive        drive;
   drive.loadPack(&pack);
   drive.selectHead(head);
@@ -91,7 +91,7 @@ TEST_CASE("DiabloDrive moves its arm one cylinder per step towards the destinati
   const int          headerSync  = 44;
   const int          destination = 2;
   const int          home        = 0;
-  const DiskPackFake pack;
+  DiskPackFake       pack;
   DiabloDrive        drive;
   drive.loadPack(&pack);
   drive.stepTowards(destination);
@@ -103,7 +103,7 @@ TEST_CASE("DiabloDrive moves its arm one cylinder per step towards the destinati
 
 TEST_CASE("DiabloDrive has as many cylinders as its pack: 203 for a Diablo 31 pack (manual figure 7)") {
   const int          diablo31Cylinders = 203;
-  const DiskPackFake pack;
+  DiskPackFake       pack;
   DiabloDrive        drive;
   drive.loadPack(&pack);
   CHECK(drive.cylinders() == diablo31Cylinders);

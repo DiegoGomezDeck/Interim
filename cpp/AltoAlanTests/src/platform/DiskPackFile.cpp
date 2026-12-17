@@ -22,10 +22,20 @@ int DiskPackFile::cylinders() const {
   return (int) _bytes.size() / (HEADS * TRACK_SECTORS * SECTOR_BYTES);
 }
 
+size_t DiskPackFile::offset(int cylinder, int head, int sector, DiskRecord record, int word) {
+  const int sectorOffset = ((cylinder * HEADS + head) * TRACK_SECTORS + sector) * SECTOR_BYTES;
+  return (size_t) (sectorOffset + SKIPPED_BYTES + recordOffset(record) + 2 * word);
+}
+
 unsigned short DiskPackFile::read(int cylinder, int head, int sector, DiskRecord record, int word) const {
-  const int    sectorOffset = ((cylinder * HEADS + head) * TRACK_SECTORS + sector) * SECTOR_BYTES;
-  const size_t offset       = (size_t) (sectorOffset + SKIPPED_BYTES + recordOffset(record) + 2 * word);
-  return (unsigned short) (_bytes.at(offset) | (_bytes.at(offset + 1) << 8));
+  const size_t low = offset(cylinder, head, sector, record, word);
+  return (unsigned short) (_bytes.at(low) | (_bytes.at(low + 1) << 8));
+}
+
+void DiskPackFile::write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) {
+  const size_t low = offset(cylinder, head, sector, record, word);
+  _bytes.at(low)     = (unsigned char) (value & 0xFF);
+  _bytes.at(low + 1) = (unsigned char) (value >> 8);
 }
 
 int DiskPackFile::recordOffset(DiskRecord record) {

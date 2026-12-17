@@ -26,7 +26,7 @@ const MainMemory& AltoII::mainMemory() const {
   return _mainMemory;
 }
 
-void AltoII::loadPack(int drive, const DiskPack* pack) {
+void AltoII::loadPack(int drive, DiskPack* pack) {
   _diskController.loadPack(drive, pack);
 }
 

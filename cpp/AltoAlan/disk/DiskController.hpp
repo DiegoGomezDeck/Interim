@@ -104,7 +104,7 @@ private:
 public:
   DiskController(Scheduler* scheduler, PriorityEncoder* wakeups);
 
-  void loadPack(int drive, const DiskPack* pack);
+  void loadPack(int drive, DiskPack* pack);
 
   void reset();
 

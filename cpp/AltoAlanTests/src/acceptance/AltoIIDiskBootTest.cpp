@@ -70,7 +70,7 @@ static void checkBootUntilUnemulated(const char* disk, int cycles, int unemulate
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
-  const DiskPackFile        pack(AltoIIDisks::path(disk));
+  DiskPackFile              pack(AltoIIDisks::path(disk));
   IdleKeyboardIOAreaFake    devices;
   AltoII                    alto(&rom, &constants, &devices);
   FNV1a                     trace;

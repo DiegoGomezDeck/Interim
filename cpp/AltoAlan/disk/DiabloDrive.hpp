@@ -20,7 +20,7 @@ private:
   static const unsigned short CHECKSUM_SEED = 0521;
   static const unsigned short NO_WORD       = 0;
 
-  const DiskPack* _pack;
+  DiskPack*       _pack;
   int             _cylinder;
   int             _head;
   int             _sector;
@@ -33,7 +33,7 @@ private:
 public:
   DiabloDrive();
 
-  void loadPack(const DiskPack* pack);
+  void loadPack(DiskPack* pack);
 
   bool isLoaded() const;
 

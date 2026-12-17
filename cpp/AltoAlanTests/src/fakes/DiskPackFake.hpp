@@ -4,12 +4,25 @@
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 
+#include <map>
+
 
 class DiskPackFake : public DiskPack {
 private:
   static const int DIABLO_31_CYLINDERS = 203;
 
+  std::map<int, unsigned short> _written;
+
+  static int key(int cylinder, int head, int sector, DiskRecord record, int word) {
+    return (((cylinder * 2 + head) * 12 + sector) * 3 + (int) record) * 256 + word;
+  }
+
 public:
+  DiskPackFake() :
+  _written()
+  {
+  }
+
   static unsigned short word(int cylinder, int head, int sector, DiskRecord record, int word) {
     return (unsigned short) (((int) record << 14) | (head << 13) | (sector << 9) | ((cylinder & 1) << 8) | word);
   }
@@ -19,7 +32,12 @@ public:
   }
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override {
-    return DiskPackFake::word(cylinder, head, sector, record, word);
+    const std::map<int, unsigned short>::const_iterator found = _written.find(key(cylinder, head, sector, record, word));
+    return found == _written.end() ? DiskPackFake::word(cylinder, head, sector, record, word) : found->second;
+  }
+
+  void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) override {
+    _written[key(cylinder, head, sector, record, word)] = value;
   }
 };
 

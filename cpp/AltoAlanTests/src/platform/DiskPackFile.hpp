@@ -17,11 +17,13 @@ private:
   static const int HEADER_BYTES  = 4;
   static const int LABEL_BYTES   = 16;
 
-  const std::vector<unsigned char> _bytes;
+  std::vector<unsigned char> _bytes;
 
   static std::vector<unsigned char> bytesOf(const std::string& path);
 
   static int recordOffset(DiskRecord record);
+
+  static size_t offset(int cylinder, int head, int sector, DiskRecord record, int word);
 
 public:
   explicit DiskPackFile(const std::string& path);
@@ -29,6 +31,8 @@ public:
   int cylinders() const override;
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override;
+
+  void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) override;
 
 };
 
