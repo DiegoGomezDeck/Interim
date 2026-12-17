@@ -1,0 +1,22 @@
+#include "Speed.hpp"
+
+#include "timing/Scheduler.hpp"
+
+
+static const double MILLIS_PER_SECOND      = 1000;
+static const double NANOSECONDS_PER_SECOND = 1000000000;
+static const double REAL_CYCLES_PER_SECOND = NANOSECONDS_PER_SECOND / Scheduler::CYCLE_NANOSECONDS;
+
+Speed::Speed(long long cycles, double millis) :
+  _cycles(cycles),
+  _millis(millis)
+{
+}
+
+double Speed::cyclesPerSecond() const {
+  return _cycles * MILLIS_PER_SECOND / _millis;
+}
+
+double Speed::realTimeRatio() const {
+  return cyclesPerSecond() / REAL_CYCLES_PER_SECOND;
+}
