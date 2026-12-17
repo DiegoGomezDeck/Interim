@@ -1,10 +1,11 @@
 #include "KeySchedule.hpp"
 
 
-KeySchedule::KeySchedule(InputDevices* devices, int firstCycle, int downCycles) :
+KeySchedule::KeySchedule(InputDevices* devices, int firstCycle, int downCycles, int upCycles) :
   _devices(devices),
   _firstCycle(firstCycle),
   _downCycles(downCycles),
+  _upCycles(upCycles),
   _keyCount(0),
   _nextStroke(0)
 {
@@ -15,7 +16,8 @@ bool KeySchedule::isKeyDown(int stroke) {
 }
 
 int KeySchedule::strokeCycle(int stroke) const {
-  return isKeyDown(stroke) ? _firstCycle : _firstCycle + _downCycles;
+  const int keyDownCycle = _firstCycle + stroke / STROKES_PER_KEY * (_downCycles + _upCycles);
+  return isKeyDown(stroke) ? keyDownCycle : keyDownCycle + _downCycles;
 }
 
 void KeySchedule::play(int stroke) {

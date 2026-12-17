@@ -9,6 +9,7 @@ static const int KBDAD          = 0177034;
 static const int KEYBOARD_WORDS = 4;
 static const int FIRST_CYCLE    = 100;
 static const int DOWN_CYCLES    = 20;
+static const int UP_CYCLES      = 30;
 
 static bool readsAlike(const InputDevices& devices, const InputDevices& expected) {
   bool alike = true;
@@ -22,7 +23,7 @@ TEST_CASE("KeySchedule presses the key it types at its first cycle, on the Input
   const InputDevices idle;
   InputDevices       aDown;
   InputDevices       devices;
-  KeySchedule        schedule(&devices, FIRST_CYCLE, DOWN_CYCLES);
+  KeySchedule        schedule(&devices, FIRST_CYCLE, DOWN_CYCLES, UP_CYCLES);
   aDown.keyDown(AltoKey::A);
   schedule.type(AltoKey::A);
   schedule.playUntil(FIRST_CYCLE - 1);
@@ -35,11 +36,28 @@ TEST_CASE("KeySchedule releases the key it pressed after its down cycles") {
   const InputDevices idle;
   InputDevices       aDown;
   InputDevices       devices;
-  KeySchedule        schedule(&devices, FIRST_CYCLE, DOWN_CYCLES);
+  KeySchedule        schedule(&devices, FIRST_CYCLE, DOWN_CYCLES, UP_CYCLES);
   aDown.keyDown(AltoKey::A);
   schedule.type(AltoKey::A);
   schedule.playUntil(FIRST_CYCLE + DOWN_CYCLES - 1);
   CHECK(readsAlike(devices, aDown));
   schedule.playUntil(FIRST_CYCLE + DOWN_CYCLES);
+  CHECK(readsAlike(devices, idle));
+}
+
+TEST_CASE("KeySchedule presses each next key typed its down and up cycles after the previous one, which is up by then, and releases it after its down cycles") {
+  const int          secondCycle = FIRST_CYCLE + DOWN_CYCLES + UP_CYCLES;
+  const InputDevices idle;
+  InputDevices       bDown;
+  InputDevices       devices;
+  KeySchedule        schedule(&devices, FIRST_CYCLE, DOWN_CYCLES, UP_CYCLES);
+  bDown.keyDown(AltoKey::B);
+  schedule.type(AltoKey::A);
+  schedule.type(AltoKey::B);
+  schedule.playUntil(secondCycle - 1);
+  CHECK(readsAlike(devices, idle));
+  schedule.playUntil(secondCycle);
+  CHECK(readsAlike(devices, bDown));
+  schedule.playUntil(secondCycle + DOWN_CYCLES);
   CHECK(readsAlike(devices, idle));
 }

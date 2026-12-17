@@ -15,6 +15,7 @@ private:
   InputDevices* const _devices;
   const int           _firstCycle;
   const int           _downCycles;
+  const int           _upCycles;
   AltoKey             _keys[CAPACITY];
   int                 _keyCount;
   int                 _nextStroke;
@@ -26,7 +27,7 @@ private:
   void play(int stroke);
 
 public:
-  KeySchedule(InputDevices* devices, int firstCycle, int downCycles);
+  KeySchedule(InputDevices* devices, int firstCycle, int downCycles, int upCycles);
 
   void type(AltoKey key);
 
