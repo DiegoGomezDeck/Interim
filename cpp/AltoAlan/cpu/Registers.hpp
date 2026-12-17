@@ -5,8 +5,11 @@
 class Registers {
 private:
   static const int R_COUNT = 32;
+  static const int S_BANKS = 8;
+  static const int S_COUNT = S_BANKS * R_COUNT;
 
   unsigned short _r[R_COUNT];
+  unsigned short _s[S_COUNT];
   unsigned short _t;
   unsigned short _l;
   unsigned short _m;
@@ -21,6 +24,10 @@ public:
   unsigned short r(int rsel) const;
 
   void loadR(int rsel, unsigned short word);
+
+  unsigned short s(int bank, int rsel) const;
+
+  void loadS(int bank, int rsel, unsigned short word);
 
   unsigned short t() const;
 

@@ -13,6 +13,9 @@ Registers::Registers() :
   for (int rsel = 0; rsel < R_COUNT; rsel++) {
     _r[rsel] = 0;
   }
+  for (int s = 0; s < S_COUNT; s++) {
+    _s[s] = 0;
+  }
 }
 
 unsigned short Registers::r(int rsel) const {
@@ -21,6 +24,14 @@ unsigned short Registers::r(int rsel) const {
 
 void Registers::loadR(int rsel, unsigned short word) {
   _r[rsel] = word;
+}
+
+unsigned short Registers::s(int bank, int rsel) const {
+  return _s[bank * R_COUNT + rsel];
+}
+
+void Registers::loadS(int bank, int rsel, unsigned short word) {
+  _s[bank * R_COUNT + rsel] = word;
 }
 
 unsigned short Registers::t() const {

@@ -63,3 +63,23 @@ TEST_CASE("Registers keep the emulator's CARRY flip flop, distinct from ALUC0 (m
   registers.loadCARRY(false);
   CHECK_FALSE(registers.carry());
 }
+
+TEST_CASE("Registers keep the S registers of the Alto II RAM board, 8 banks of 32 that start at 0, each loaded apart (manual 8.4)") {
+  const int            banks = 8;
+  const int            rsels = 32;
+  const unsigned short zero  = 0;
+  const unsigned short word  = 0123456;
+  const int            bank  = 5;
+  const int            rsel  = 017;
+  Registers            registers;
+  for (int b = 0; b < banks; b++) {
+    for (int r = 0; r < rsels; r++) {
+      CHECK(registers.s(b, r) == zero);
+    }
+  }
+  registers.loadS(bank, rsel, word);
+  CHECK(registers.s(bank, rsel) == word);
+  CHECK(registers.s(0, rsel) == zero);
+  CHECK(registers.s(bank, 0) == zero);
+  CHECK(registers.r(rsel) == zero);
+}
