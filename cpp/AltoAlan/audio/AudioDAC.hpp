@@ -1,15 +1,23 @@
 #ifndef AudioDAC_hpp
 #define AudioDAC_hpp
 
+#include "audio/AudioSink.hpp"
 #include "memory/IOArea.hpp"
 
 
 class AudioDAC : public IOArea {
 private:
+  static const int ADDRESS = 0177776;
+
   IOArea* const _devices;
+  AudioSink*    _audioSink;
+
+  static bool isDAC(int address);
 
 public:
   explicit AudioDAC(IOArea* devices);
+
+  void connect(AudioSink* audioSink);
 
   unsigned short read(int address) const;
 

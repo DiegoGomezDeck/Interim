@@ -1,8 +1,13 @@
 #include "doctest.h"
 
 #include "audio/AudioDAC.hpp"
+#include "fakes/AudioSinkSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 
+#include <vector>
+
+
+static const int DAC = 0177776;
 
 TEST_CASE("AudioDAC passes reads and writes of the rest of the I/O area through to the devices it decorates") {
   const int            keyboardWord  = 0177034;
@@ -16,4 +21,20 @@ TEST_CASE("AudioDAC passes reads and writes of the rest of the I/O area through 
   CHECK(devices.read(keyboardWord) == keys);
   CHECK(dac.read(keyboardWord) == keys);
   CHECK(dac.read(lastIOAddress) == joystick);
+}
+
+TEST_CASE("AudioDAC hands each word stored at 177776B, the Digital-Analog Converter, to its AudioSink as a sample, in order, and not to the devices (manual appendix H, ContrAlto 2 AudioDAC)") {
+  const unsigned short              midScale  = 0100000;
+  const unsigned short              fullScale = 0177777;
+  const unsigned short              zero      = 0;
+  const std::vector<unsigned short> samples   = {midScale, zero, fullScale, midScale};
+  IOAreaFake                        devices;
+  AudioSinkSpy                      sink;
+  AudioDAC                          dac(&devices);
+  dac.connect(&sink);
+  for (unsigned short sample : samples) {
+    dac.write(DAC, sample);
+  }
+  CHECK(sink.samples() == samples);
+  CHECK(devices.read(DAC) == zero);
 }
