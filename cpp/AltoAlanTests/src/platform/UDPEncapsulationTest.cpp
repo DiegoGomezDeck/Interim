@@ -1,0 +1,62 @@
+#include "doctest.h"
+
+#include "ethernet/EthernetPacket.hpp"
+#include "fakes/PacketReceiverSpy.hpp"
+#include "network/UDPEncapsulation.hpp"
+
+#include <chrono>
+#include <thread>
+#include <vector>
+
+
+static const char* const LOOPBACK          = "127.0.0.1";
+static const int         ANY_FREE_PORT     = 0;
+static const int         DISCARD_PORT      = 9;
+static const int         MAX_RECEIVE_WAITS = 100;
+
+static EthernetPacket packetOf(const std::vector<unsigned short>& words) {
+  EthernetPacket packet;
+  for (unsigned short word : words) {
+    packet.append(word);
+  }
+  return packet;
+}
+
+static int freePort() {
+  const UDPEncapsulation probe(ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
+  return probe.localPort();
+}
+
+static void receiveFor(UDPEncapsulation& encapsulation, const PacketReceiverSpy& receiver, size_t packets) {
+  for (int wait = 0; wait < MAX_RECEIVE_WAITS && receiver.received().size() < packets; wait++) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    encapsulation.receivePending();
+  }
+}
+
+TEST_CASE("UDPEncapsulation sends a packet as a ContrAlto 2 datagram that another UDPEncapsulation delivers to its receiver, over 127.0.0.1") {
+  const std::vector<unsigned short> words = {0001042, 0000602, 0123456};
+  UDPEncapsulation                  receiving(ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
+  UDPEncapsulation                  sending(ANY_FREE_PORT, LOOPBACK, LOOPBACK, receiving.localPort());
+  PacketReceiverSpy                 receiver;
+  receiving.registerReceiver(&receiver);
+  sending.send(packetOf(words));
+  receiveFor(receiving, receiver, 1);
+  REQUIRE(receiver.received().size() == 1);
+  CHECK(receiver.received()[0] == words);
+}
+
+TEST_CASE("UDPEncapsulation drops the datagrams it sent itself, as ContrAlto 2 drops the broadcasts from its own address, and delivers the others") {
+  const std::vector<unsigned short> own    = {0001042};
+  const std::vector<unsigned short> others = {0001043};
+  const int                         port   = freePort();
+  UDPEncapsulation                  self(port, LOOPBACK, LOOPBACK, port);
+  UDPEncapsulation                  other(ANY_FREE_PORT, LOOPBACK, LOOPBACK, port);
+  PacketReceiverSpy                 receiver;
+  self.registerReceiver(&receiver);
+  self.send(packetOf(own));
+  other.send(packetOf(others));
+  receiveFor(self, receiver, 1);
+  REQUIRE(receiver.received().size() == 1);
+  CHECK(receiver.received()[0] == others);
+}

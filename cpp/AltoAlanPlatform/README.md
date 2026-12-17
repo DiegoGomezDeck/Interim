@@ -7,6 +7,9 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder, and the code h
 - `files/`: `PROMImageFiles` reads the PROM images that `PROMImages` gives to the core; `DiskPackFile` reads a `.dsk`
   into the `DiskPack` the drives read and write (in memory only, nothing is written back).
 - `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames).
+- `network/`: `UDPEncapsulation`, the `PacketEncapsulation` Adapter over a POSIX UDP socket: it sends the
+  `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
+  `receivePending()` between cycles, delivers the packets waiting on the socket, without threads, dropping its own.
 
 Used by `cpp/AltoAlanTests` (its tests are in `src/platform/`) and by the Emscripten host. Include root: this folder
 (`-I cpp/AltoAlanPlatform`), as `cpp/AltoAlan` for the core: `#include "files/DiskPackFile.hpp"`.

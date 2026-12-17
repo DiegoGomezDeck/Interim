@@ -19,7 +19,7 @@ C++ unit tests of AltoAlan (`cpp/AltoAlan`) and of its platform code (`cpp/AltoA
 
 - `src/<folder>/<Class>Test.cpp`: the tests, mirroring the folders of `cpp/AltoAlan`.
 - `src/fakes/`: test doubles shared by several tests. `src/platform/`: the tests of `cpp/AltoAlanPlatform`
-  (`PROMImageFiles`, `DiskPackFile`), and the PNG writer the acceptance tests use (`FrameBufferPNGFile`, `PNGEncoder`).
+  (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1), and the PNG writer the acceptance tests use (`FrameBufferPNGFile`, `PNGEncoder`).
 - `src/acceptance/`: tests on the real Alto II PROM images. They look for them in `resources/` at the repository root
   (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `ALTOALAN_RESOURCES` environment variable) and are
   skipped, with a message, when the images are absent. `AltoIIDisplayTest` writes the Alto screen it boots to as
