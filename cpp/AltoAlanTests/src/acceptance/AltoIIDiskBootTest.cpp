@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIDisks.hpp"
+#include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -22,50 +23,10 @@
 
 
 
-static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
-static const bool WITHOUT_XMSMALL   = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
-static const bool WITHOUT_DIAG      = WITHOUT_PROMS || !AltoIIDisks::present("diag.dsk");
-static const bool WITHOUT_GAMES     = WITHOUT_XMSMALL || !AltoIIDisks::present("games.dsk");
-static const int  R_COUNT           = 32;
-static const int  S_BANKS           = 8;
-static const int  TRUE_MEMORY_WORDS = 0177000;
-
-static void addState(FNV1a& hash, Processor& processor) {
-  hash.addWord16(Word16::fromInt((int) processor.onDeckTask()));
-  hash.addWord16(Word16::fromInt(processor.onDeckAddress()));
-  hash.addWord16(processor.registers().l());
-  hash.addWord16(processor.registers().t());
-  hash.addWord16(processor.registers().m());
-  hash.addWord16(processor.registers().ir());
-  hash.addWord16(processor.memoryInterface().mar());
-  for (int rsel = 0; rsel < R_COUNT; rsel++) {
-    hash.addWord16(processor.registers().r(rsel));
-  }
-}
-
-static unsigned int stateHash(Processor& processor) {
-  FNV1a hash;
-  addState(hash, processor);
-  return hash.hash();
-}
-
-static unsigned int sHash(Processor& processor) {
-  FNV1a hash;
-  for (int bank = 0; bank < S_BANKS; bank++) {
-    for (int rsel = 0; rsel < R_COUNT; rsel++) {
-      hash.addWord16(processor.registers().s(bank, rsel));
-    }
-  }
-  return hash.hash();
-}
-
-static unsigned int memoryHash(const MainMemory& mainMemory) {
-  FNV1a hash;
-  for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
-    hash.addWord16(mainMemory.read(address));
-  }
-  return hash.hash();
-}
+static const bool WITHOUT_PROMS   = !AltoIIPROMs::present();
+static const bool WITHOUT_XMSMALL = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
+static const bool WITHOUT_DIAG    = WITHOUT_PROMS || !AltoIIDisks::present("diag.dsk");
+static const bool WITHOUT_GAMES   = WITHOUT_XMSMALL || !AltoIIDisks::present("games.dsk");
 
 TEST_CASE("Alto II disk pack images: the tests that need them run only when they are in resources/") {
   if (!AltoIIDisks::present("xmsmall.dsk") || !AltoIIDisks::present("diag.dsk")) {
@@ -77,18 +38,18 @@ static void run(AltoII& alto, FNV1a& trace, int cycles) {
   SteadyClock   clock;
   CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   for (int cycle = 0; cycle < cycles; cycle++) {
-    addState(trace, alto.processor());
+    AltoIIHashes::addState(trace, alto.processor());
     alto.cycle();
     progress.cycled();
   }
 }
 
 static void checkState(AltoII& alto, FNV1a& trace, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
-  addState(trace, alto.processor());
+  AltoIIHashes::addState(trace, alto.processor());
   CHECK(trace.hash() == contrAltoTrace);
-  CHECK(stateHash(alto.processor()) == contrAltoFinal);
-  CHECK(memoryHash(alto.mainMemory()) == contrAltoMemory);
-  CHECK(sHash(alto.processor()) == contrAltoS);
+  CHECK(AltoIIHashes::state(alto.processor()) == contrAltoFinal);
+  CHECK(AltoIIHashes::memory(alto.mainMemory()) == contrAltoMemory);
+  CHECK(AltoIIHashes::s(alto.processor()) == contrAltoS);
 }
 
 static void checkRun(AltoII& alto, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
@@ -218,10 +179,10 @@ TEST_CASE("Alto II with no pack in its drives, the display running: 300000 micro
   FNV1a                     trace;
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
-    addState(trace, alto.processor());
+    AltoIIHashes::addState(trace, alto.processor());
     alto.cycle();
   }
   CHECK(trace.hash() == contrAltoTrace);
-  CHECK(stateHash(alto.processor()) == contrAltoFinal);
-  CHECK(memoryHash(alto.mainMemory()) == contrAltoMemory);
+  CHECK(AltoIIHashes::state(alto.processor()) == contrAltoFinal);
+  CHECK(AltoIIHashes::memory(alto.mainMemory()) == contrAltoMemory);
 }

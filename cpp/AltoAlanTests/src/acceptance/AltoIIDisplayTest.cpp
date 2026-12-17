@@ -2,6 +2,7 @@
 
 #include "acceptance/AltoAlanOutputs.hpp"
 #include "acceptance/AltoIIDisks.hpp"
+#include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -9,7 +10,6 @@
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
-#include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
@@ -21,16 +21,6 @@
 
 
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
-
-static unsigned int frameHash(const FrameBuffer& frame) {
-  FNV1a hash;
-  for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
-    for (int word = 0; word < FrameBuffer::SCANLINE_WORDS; word++) {
-      hash.addWord16(frame.word(scanline, word));
-    }
-  }
-  return hash.hash();
-}
 
 static int blackPixels(const FrameBuffer& frame, int width, int height) {
   int black = 0;
@@ -64,7 +54,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const std::string png = AltoAlanOutputs::path("display.png");
   FrameBufferPNGFile::write(png, alto.frameBuffer());
   MESSAGE("the Alto screen is in " << png);
-  CHECK(frameHash(alto.frameBuffer()) == contrAltoFrame);
+  CHECK(AltoIIHashes::frame(alto.frameBuffer()) == contrAltoFrame);
   CHECK(blackPixels(alto.frameBuffer(), cursorSide, cursorSide) == cursorPixels);
   CHECK(blackPixels(alto.frameBuffer(), FrameBuffer::WIDTH, FrameBuffer::HEIGHT) > cursorPixels);
   CHECK(std::filesystem::is_regular_file(png));
