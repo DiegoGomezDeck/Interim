@@ -113,7 +113,7 @@ lib: $(LIB)
 
 tests: app $(BROWSER_TESTS) $(UNIT_TESTS)
 
-$(APP_JS): $(APP_OBJECTS) $(LIB)
+$(APP_JS): $(APP_OBJECTS) $(LIB) Makefile
 	@mkdir -p $(@D)
 	$(CXX) $(APP_OBJECTS) $(LIB) $(WASM_LDFLAGS) $(APP_LDFLAGS) -o $@
 
@@ -126,7 +126,7 @@ $(LIB): $(LIB_OBJECTS)
 	@echo "emar rcs $@ ($(words $^) objects)"
 	@emar rcs $@ $^
 
-$(BUILD_DIR)/test/%.js: $(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o $(LIB)
+$(BUILD_DIR)/test/%.js: $(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o $(LIB) Makefile
 	@mkdir -p $(@D)
 	$(CXX) $< $(LIB) $(WASM_LDFLAGS) -o $@
 
