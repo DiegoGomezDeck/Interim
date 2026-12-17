@@ -21,6 +21,8 @@ const UNIT_TESTS = 'AltoAlanEmscriptenUnitTests';
 
 const UNIT_TESTS_TIMEOUT_MILLIS = 600000;
 
+const RESOURCES_PATH = '/resources/';
+
 const DOCTEST_SUMMARY = /^\[doctest\] (test cases|assertions):/;
 
 const EXECUTIVE_TIMEOUT_MILLIS = 180000;
@@ -63,6 +65,9 @@ function programPage(name) {
 }
 
 function fileFor(urlPath) {
+  if (urlPath.startsWith(RESOURCES_PATH)) {
+    return path.join(RESOURCES, urlPath.substring(RESOURCES_PATH.length));
+  }
   if (urlPath.startsWith('/app/')) {
     return path.join(buildDir, 'app', urlPath.endsWith('/') ? 'index.html' : urlPath.substring('/app/'.length));
   }
@@ -131,8 +136,21 @@ async function runProgramTest(browser, origin, name) {
   await context.close();
 }
 
-function runDoctestUncoloredRecordingItsExitStatus() {
-  window.Module = { arguments: ['--no-colors'], onExit: status => { window.altoAlanExitStatus = status; } };
+function unitTestResources() {
+  return resourcesPresent() ? PROMS.map(prom => path.join(PROMS_FOLDER, prom)).concat([XMSMALL]).map(file => path.relative(RESOURCES, file)) : [];
+}
+
+function runDoctestUncoloredWithTheResources([resourcesPath, resources]) {
+  const preloadResources = () => {
+    Module.ENV.ALTOALAN_RESOURCES = resourcesPath;
+    for (const resource of resources) {
+      const file   = resourcesPath + resource;
+      const folder = file.substring(0, file.lastIndexOf('/'));
+      Module.FS.mkdirTree(folder);
+      Module.FS.createPreloadedFile(folder, file.substring(folder.length + 1), file, true, true);
+    }
+  };
+  window.Module = { arguments: ['--no-colors'], preRun: [preloadResources], onExit: status => console.log('EXIT ' + status) };
 }
 
 async function testUnitTests(browser, origin) {
@@ -144,17 +162,28 @@ async function testUnitTests(browser, origin) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const log = watch(page);
-  await page.addInitScript(runDoctestUncoloredRecordingItsExitStatus);
+  await page.addInitScript(runDoctestUncoloredWithTheResources, [RESOURCES_PATH, unitTestResources()]);
   await page.goto(origin + '/' + UNIT_TESTS + '.html');
-  const exited = await page.waitForFunction(() => window.altoAlanExitStatus !== undefined, null, { timeout: UNIT_TESTS_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const status = await page.evaluate(() => window.altoAlanExitStatus);
+  const exitLine = () => log.console.find(line => line.text.startsWith('EXIT '));
+  await waitFor(() => exitLine() !== undefined || log.errors.length > 0, UNIT_TESTS_TIMEOUT_MILLIS);
+  const status = exitLine() === undefined ? null : Number(exitLine().text.substring('EXIT '.length));
   const summary = log.console.filter(line => DOCTEST_SUMMARY.test(line.text)).map(line => line.text.replace(/\s+/g, ' '));
   if (status !== 0) {
     log.console.forEach(line => console.log('   ' + line.text));
   }
-  check('unit tests: the host\'s doctest suite passes in Chrome', exited && status === 0, JSON.stringify({ status, summary }));
+  check('unit tests: the host\'s doctest suite passes in Chrome', status === 0, JSON.stringify({ status, summary }));
+  checkNoUnitTestSkipped(summary);
   check('unit tests: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+}
+
+function checkNoUnitTestSkipped(summary) {
+  if (!resourcesPresent()) {
+    console.log('SKIP unit tests: those that boot xmsmall.dsk run (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const skipped = summary.map(line => line.match(/(\d+) skipped/)).filter(match => match !== null).map(match => Number(match[1]));
+  check('unit tests: every test case runs, those that boot xmsmall.dsk too, its PROMs and disk fetched into the MEMFS', skipped.length === 1 && skipped[0] === 0, JSON.stringify(summary));
 }
 
 function recordCompiledFunctions() {

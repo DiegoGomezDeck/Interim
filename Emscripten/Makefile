@@ -31,7 +31,8 @@ ifeq ($(PLATFORM),wasm)
   UNIT_RUN     := node
   UNIT_NAME    := AltoAlanEmscriptenUnitTests.js
   UNIT_FLAGS   := -fexceptions
-  UNIT_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB
+  UNIT_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB -sFORCE_FILESYSTEM=1 \
+                  -sEXPORTED_RUNTIME_METHODS=FS,ENV $(BROWSER_FLAGS)
 else ifeq ($(PLATFORM),native)
   ifeq ($(origin CXX),default)
     UNIT_CXX := clang++
