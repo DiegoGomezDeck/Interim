@@ -591,3 +591,26 @@ TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 se
   controller.strobe();
   CHECK_FALSE(controller.strobon());
 }
+
+TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it selects with KDATA[14], as the manual's KADR_ loads both at once (ContrAlto 2 gives it to the drive selected before; the disk microcode cannot tell, since it always seeks after changing drives)") {
+  const unsigned short a13a14       = 06;
+  const int            head1        = 1;
+  const int            sector2      = 2;
+  const int            sector2Cycle = 19610;
+  const int            lastWord     = 1;
+  const unsigned short dp1Head1Word = 0123456;
+  DiskPackFake         pack0;
+  DiskPackFake         pack1;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  pack1.write(0, head1, sector2, DiskRecord::HEADER, lastWord, dp1Head1Word);
+  controller.loadPack(DiskUnit::DP0, &pack0);
+  controller.loadPack(DiskUnit::DP1, &pack1);
+  controller.reset();
+  scheduler.cycle();
+  controller.loadKDATA(a13a14);
+  controller.loadKADR(0);
+  run(scheduler, sector2Cycle - 1);
+  CHECK(firstWordRead(scheduler, controller) == dp1Head1Word);
+}
