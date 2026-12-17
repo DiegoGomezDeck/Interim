@@ -10,6 +10,8 @@ public:
 
   static unsigned short fromInt(int value);
 
+  static unsigned short fromUnsignedInt(unsigned int value);
+
   static unsigned short add(unsigned short a, unsigned short b);
 
   static bool carryOfAdd(unsigned short a, unsigned short b);

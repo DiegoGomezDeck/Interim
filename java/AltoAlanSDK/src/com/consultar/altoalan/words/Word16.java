@@ -2,11 +2,15 @@ package com.consultar.altoalan.words;
 
 public class Word16 {
 
-   public static final int MASK = 0xFFFF;
+   public static final int MASK     = 0xFFFF;
    public static final int SIGN_BIT = 0x8000;
-   public static final int MODULUS = 0x10000;
+   public static final int MODULUS  = 0x10000;
 
    public static short fromInt(int value) {
+      return (short) (value & Word16.MASK);
+   }
+
+   public static short fromUnsignedInt(int value) {
       return (short) (value & Word16.MASK);
    }
 

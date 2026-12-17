@@ -44,3 +44,9 @@ TEST_CASE("Word16 is negative exactly when bit 15 is set") {
   CHECK_FALSE(Word16::isNegative(0x7FFF));
   CHECK(Word16::isNegative(0x8000));
 }
+
+TEST_CASE("Word16 built from an unsigned int keeps its low 16 bits, also with bit 31 set") {
+  CHECK(Word16::fromUnsignedInt(0x12345678u) == 0x5678);
+  CHECK(Word16::fromUnsignedInt(0xFFFFFFFFu) == 0xFFFF);
+  CHECK(Word16::fromUnsignedInt(0x80000000u) == 0x0000);
+}

@@ -55,7 +55,7 @@ BUILD_DIR  := $(REPO_DIR)/build/AltoAlanTests/$(PLATFORM)-$(MODE)
 OBJ_DIR    := $(BUILD_DIR)/obj
 EXECUTABLE := $(BUILD_DIR)/$(EXECUTABLE_NAME)
 
-CXXFLAGS := -std=c++17 @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
+CXXFLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
             -I$(CORE_DIR) -I$(TESTS_DIR)/src \
             -isystem $(TESTS_DIR)/third-party/doctest \
             $(PLATFORM_FLAGS) $(MODE_FLAGS)
