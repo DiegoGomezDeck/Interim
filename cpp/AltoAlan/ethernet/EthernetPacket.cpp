@@ -1,0 +1,37 @@
+#include "EthernetPacket.hpp"
+
+
+EthernetPacket::EthernetPacket() :
+  _length(0)
+{
+  for (int index = 0; index < MAX_WORDS; index++) {
+    _words[index] = 0;
+  }
+}
+
+int EthernetPacket::length() const {
+  return _length;
+}
+
+unsigned short EthernetPacket::word(int index) const {
+  return _words[index];
+}
+
+void EthernetPacket::append(unsigned short word) {
+  if (_length == MAX_WORDS) {
+    return;
+  }
+  _words[_length] = word;
+  _length++;
+}
+
+void EthernetPacket::clear() {
+  _length = 0;
+}
+
+void EthernetPacket::copyFrom(const EthernetPacket& packet) {
+  clear();
+  for (int index = 0; index < packet.length(); index++) {
+    append(packet.word(index));
+  }
+}
