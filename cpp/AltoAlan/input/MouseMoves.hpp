@@ -14,6 +14,10 @@ private:
 
   int slot(int index) const;
 
+  bool isFull() const;
+
+  void addToLast(int dx, int dy);
+
 public:
   MouseMoves();
 

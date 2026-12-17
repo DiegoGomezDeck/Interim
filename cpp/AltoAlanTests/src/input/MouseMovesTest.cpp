@@ -34,3 +34,20 @@ TEST_CASE("MouseMoves keeps handing out moves first in, first out, long after it
     CHECK(moves.firstDY() == -add);
   }
 }
+
+TEST_CASE("MouseMoves adds a move past its 64 slots to its last move, so a host that moves faster than the mouse hands out loses no motion: 64 moves of (+1,0) and then (+2,-3) end in (+3,-3)") {
+  MouseMoves moves;
+  for (int add = 0; add < MouseMoves::CAPACITY; add++) {
+    moves.add(1, 0);
+  }
+  moves.add(2, -3);
+  for (int remove = 1; remove < MouseMoves::CAPACITY; remove++) {
+    CHECK(moves.firstDX() == 1);
+    CHECK(moves.firstDY() == 0);
+    moves.removeFirst();
+  }
+  CHECK(moves.firstDX() == 3);
+  CHECK(moves.firstDY() == -3);
+  moves.removeFirst();
+  CHECK(moves.isEmpty());
+}
