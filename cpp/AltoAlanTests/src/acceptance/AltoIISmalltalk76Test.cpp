@@ -17,6 +17,7 @@
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/KeySchedule.hpp"
+#include "input/MouseButton.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
@@ -30,6 +31,8 @@ static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::pre
 static const int  TYPING_CYCLE    = 60000000;
 static const int  KEY_DOWN_CYCLES = 200000;
 static const int  KEY_UP_CYCLES   = 200000;
+static const int  MOUSEX          = 0424;
+static const int  MOUSEY          = 0425;
 
 static void typeResumeXMSmallBoot(KeySchedule& schedule) {
   const AltoKey keys[] = { AltoKey::R, AltoKey::E, AltoKey::S, AltoKey::U, AltoKey::M, AltoKey::E, AltoKey::SPACE,
@@ -93,8 +96,39 @@ public:
 
 };
 
-TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against ContrAlto 2: \"resume xmsmall.boot\" and RETURN typed at the Executive from microcycle 60000000, each key down 200000 microcycles and up 200000; the emulator task loads the control RAM with WRTRAM from microcycle 99455355 and runs from RAM0 after SWMODE from 101257330; at 128000000 the Smalltalk-76 screen equals ContrAlto 2's; written to build/AltoAlanTests/smalltalk-76.png" * doctest::skip(WITHOUT_XMSMALL)) {
+static void moveTheMouseEveryWay(TypedRun& run, InputDevices& devices) {
+  const int moves         = 23;
+  const int cycles[moves] = { 150000000, 151000000, 152000000, 153000000, 154000000, 155000000, 156000000, 157000000,
+                              158000000, 158000000, 158000000, 158000000, 158000000, 159000000, 160000000, 161000000,
+                              161050000, 161100000, 161150000, 161200000, 161250000, 161300000, 161350000 };
+  const int dxs[moves]    = { 40, 0, -25, 0, 12, -7, -5, 9, 3, 3, 0, 0, -2, 300, -250, 1, 1, 0, -1, -1, -1, 0, 1 };
+  const int dys[moves]    = { 0, 30, 0, -15, -9, 11, -5, 6, 0, 0, 3, 0, 1, 0, -40, 0, 1, 1, 1, 0, -1, -1, -1 };
+  for (int move = 0; move < moves; move++) {
+    run.runUntil(cycles[move]);
+    devices.mouseMoved(dxs[move], dys[move]);
+  }
+}
+
+static void clickRedThenHoldYellowAndMove(TypedRun& run, InputDevices& devices) {
+  run.runUntil(165000000);
+  devices.mouseButtonDown(MouseButton::RED);
+  run.runUntil(165200000);
+  devices.mouseButtonUp(MouseButton::RED);
+  run.runUntil(170000000);
+  devices.mouseButtonDown(MouseButton::YELLOW);
+  run.runUntil(170300000);
+  devices.mouseMoved(0, 20);
+  run.runUntil(171000000);
+  devices.mouseButtonUp(MouseButton::YELLOW);
+}
+
+TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against ContrAlto 2: \"resume xmsmall.boot\" and RETURN typed at the Executive from microcycle 60000000, each key down 200000 microcycles and up 200000; the emulator task loads the control RAM with WRTRAM from microcycle 99455355 and runs from RAM0 after SWMODE from 101257330; at 128000000 the Smalltalk-76 screen equals ContrAlto 2's; written to build/AltoAlanTests/smalltalk-76.png; then the mouse moves every way from 150000000, paced as ContrAlto 2 paces it, and clicks RED and YELLOW: at 174000000 the cursor and the screen equal ContrAlto 2's; written to build/AltoAlanTests/smalltalk-76-mouse.png" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 cycles                = 128000000;
+  const int                 movedCycle            = 164000000;
+  const int                 clickedCycle          = 174000000;
+  const unsigned short      movedMouseX           = 145;
+  const unsigned short      movedMouseY           = 30;
+  const unsigned short      clickedMouseY         = 50;
   const int                 loadingCycle          = 100000000;
   const int                 firstWRTRAMCycle      = 99455355;
   const int                 wrtramAddress         = 01062;
@@ -110,7 +144,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  TypedRun                  run(alto, schedule, cycles);
+  TypedRun                  run(alto, schedule, clickedCycle);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   typeResumeXMSmallBoot(schedule);
@@ -137,4 +171,18 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   run.checkState(0x7F8F2483u, 0x2B855D21u, 0x96FC8BDCu, 0x936487F5u, 0x7A457CCBu);
   CHECK(run.emulatorCyclesInRAM0() == contrAltoCyclesInRAM0);
   CHECK(std::filesystem::is_regular_file(png));
+  moveTheMouseEveryWay(run, devices);
+  run.runUntil(movedCycle);
+  run.checkState(0xC5C4C455u, 0x982687D1u, 0x0D9F5D5Au, 0x1D06D891u, 0x3F4963EFu);
+  CHECK(alto.mainMemory().read(MOUSEX) == movedMouseX);
+  CHECK(alto.mainMemory().read(MOUSEY) == movedMouseY);
+  clickRedThenHoldYellowAndMove(run, devices);
+  run.runUntil(clickedCycle);
+  const std::string mousePNG = AltoAlanOutputs::path("smalltalk-76-mouse.png");
+  FrameBufferPNGFile::write(mousePNG, alto.frameBuffer());
+  MESSAGE("the Smalltalk-76 screen after the mouse moves is in " << mousePNG);
+  run.checkState(0xFAAA96E3u, 0x62095217u, 0xEA12C595u, 0xEACF887Bu, 0x9FB879F3u);
+  CHECK(alto.mainMemory().read(MOUSEX) == movedMouseX);
+  CHECK(alto.mainMemory().read(MOUSEY) == clickedMouseY);
+  CHECK(std::filesystem::is_regular_file(mousePNG));
 }
