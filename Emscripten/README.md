@@ -1,0 +1,34 @@
+# AltoAlan for the browser (Emscripten)
+
+The AltoAlan core (`cpp/AltoAlan`) compiled to WebAssembly with a host that draws the Alto screen on a plain HTML
+`<canvas>` and feeds the browser's keyboard and mouse to the core's `InputDevices`. No SDL, no WebGL.
+This folder is outside `cpp/`, so Babel never converts it.
+
+## Layout (after g3m's `Emscripten/`)
+
+- `AltoAlanEmscripten/AltoAlanEmscripten/`: the host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the rest is
+  plain C++, tested natively.
+  - `AltoScreen` (interface) and `DisplayFrameScreen` (its Adapter over the core's `DisplayFrame`): all the host
+    knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
+  - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
+  - `AltoIIRunner`: one browser frame of the `AltoII`, 98039 cycles; halts at what is not emulated yet.
+  - `Display_Emscripten`, `InputDevices_Emscripten`, `AltoAlan_Emscripten` (the Facade the page starts).
+- `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`) and `html/index.html`.
+- `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs run in Chromium by
+  `test/run-tests.js`.
+
+## Build, test, run
+
+From the repository root, with `CONTAINER_RUNTIME=docker` (emscripten/emsdk:6.0.12 and Playwright 1.56.1 images) or
+with a local emsdk (`em++` on the PATH; `node` with playwright-core on `NODE_PATH`, `CHROMIUM_EXECUTABLE` for a local
+Chromium):
+
+```
+./build-wasm.sh MODE=release        # build/AltoAlanEmscripten/release/app/
+./test-wasm.sh                      # unit tests in node, browser tests in headless Chromium (release; or debug)
+./serve-wasm.sh                     # http://127.0.0.1:8000/?resources=restricted/contralto2&disk=xmsmall.dsk
+make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit tests with clang++
+```
+
+The ROMs and disks are never built in: the page takes them from file inputs, or `serve-wasm.sh` links the
+checkout's `resources/restricted` into the served build folder.
