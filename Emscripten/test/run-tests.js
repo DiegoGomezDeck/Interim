@@ -17,6 +17,12 @@ const PROGRAM_TESTS = ['display-test', 'input-test'];
 
 const PROGRAM_TIMEOUT_MILLIS = 10000;
 
+const UNIT_TESTS = 'AltoAlanEmscriptenUnitTests';
+
+const UNIT_TESTS_TIMEOUT_MILLIS = 600000;
+
+const DOCTEST_SUMMARY = /^\[doctest\] (test cases|assertions):/;
+
 const EXECUTIVE_TIMEOUT_MILLIS = 180000;
 
 const KEY_HOLD_MILLIS = 100;
@@ -122,6 +128,32 @@ async function runProgramTest(browser, origin, name) {
   reportProgramChecks(name, log);
   check(name + ': reaches DONE', done && isDone(), done ? 'DONE' : 'timeout');
   check(name + ': no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function runDoctestUncoloredRecordingItsExitStatus() {
+  window.Module = { arguments: ['--no-colors'], onExit: status => { window.altoAlanExitStatus = status; } };
+}
+
+async function testUnitTests(browser, origin) {
+  const built = fs.existsSync(path.join(buildDir, 'test', UNIT_TESTS + '.js'));
+  check('unit tests: the host\'s doctest suite is built for the browser (make tests)', built, built ? UNIT_TESTS + '.js' : 'none');
+  if (!built) {
+    return;
+  }
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const log = watch(page);
+  await page.addInitScript(runDoctestUncoloredRecordingItsExitStatus);
+  await page.goto(origin + '/' + UNIT_TESTS + '.html');
+  const exited = await page.waitForFunction(() => window.altoAlanExitStatus !== undefined, null, { timeout: UNIT_TESTS_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const status = await page.evaluate(() => window.altoAlanExitStatus);
+  const summary = log.console.filter(line => DOCTEST_SUMMARY.test(line.text)).map(line => line.text.replace(/\s+/g, ' '));
+  if (status !== 0) {
+    log.console.forEach(line => console.log('   ' + line.text));
+  }
+  check('unit tests: the host\'s doctest suite passes in Chrome', exited && status === 0, JSON.stringify({ status, summary }));
+  check('unit tests: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -301,6 +333,7 @@ function launchOptions() {
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch(launchOptions());
   try {
+    await testUnitTests(browser, origin);
     for (const name of PROGRAM_TESTS) {
       await runProgramTest(browser, origin, name);
     }

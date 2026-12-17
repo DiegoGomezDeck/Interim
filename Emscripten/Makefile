@@ -1,15 +1,18 @@
 # Builds the AltoAlan Emscripten port: the core (cpp/AltoAlan), the platform code (cpp/AltoAlanPlatform), the host
 # (AltoAlanEmscripten) and the page.
 #
-#   make MODE=release                    the page, in build/AltoAlanEmscripten/release/app/ (index.html)
-#   make MODE=release unit-test          the host's doctest suite, in node (PLATFORM=native: clang++)
-#   make MODE=release tests              the browser test programs (test/browser/*.cpp), for test/run-tests.js
+#   make MODE=release                              the page, in build/AltoAlanEmscripten/release/app/ (index.html)
+#   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
+#                                                  doctest suite (test/unit), for test/run-tests.js in Chrome
+#   make MODE=release unit-test PLATFORM=native    the host's doctest suite, with clang++
 #
 # build-wasm.sh runs it in the emscripten/emsdk image, or with a local emsdk.
 # Files named *_Emscripten.cpp use Emscripten's APIs; the rest of the host is plain C++ and tested natively.
 
 MODE     ?= release
 PLATFORM ?= wasm
+
+BROWSER_FLAGS := -sMIN_SAFARI_VERSION=150000 -sMIN_CHROME_VERSION=85 -sMIN_FIREFOX_VERSION=79
 
 ifeq ($(MODE),release)
   MODE_FLAGS := -O2
@@ -38,8 +41,6 @@ else ifeq ($(PLATFORM),native)
   ifeq ($(shell uname -s),Linux)
     STDLIB ?= -stdlib=libc++
   endif
-  UNIT_RUN     :=
-  UNIT_NAME    := AltoAlanEmscriptenUnitTests
   UNIT_FLAGS   := $(STDLIB)
   UNIT_LDFLAGS :=
 else
@@ -74,8 +75,6 @@ UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp)
 
 OBJ_DIR := $(BUILD_DIR)/obj
 
-BROWSER_FLAGS := -sMIN_SAFARI_VERSION=150000 -sMIN_CHROME_VERSION=85 -sMIN_FIREFOX_VERSION=79
-
 WASM_FLAGS   := $(COMMON_FLAGS) -fexceptions
 WASM_LDFLAGS := -lembind -fexceptions -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
 
@@ -96,7 +95,14 @@ BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%
 unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
 
 UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(RESOURCES_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
-UNIT_TESTS   := $(UNIT_BUILD_DIR)/$(UNIT_NAME)
+ifeq ($(PLATFORM),wasm)
+  ifneq ($(filter unit-test,$(MAKECMDGOALS)),)
+    $(error The wasm unit tests run in Chrome: ./test-wasm.sh (unit-test needs PLATFORM=native))
+  endif
+  UNIT_TESTS := $(BUILD_DIR)/test/AltoAlanEmscriptenUnitTests.js
+else
+  UNIT_TESTS := $(UNIT_BUILD_DIR)/AltoAlanEmscriptenUnitTests
+endif
 
 .PHONY: app lib tests unit-test
 
@@ -104,7 +110,7 @@ app: $(APP_JS) $(APP_FILES)
 
 lib: $(LIB)
 
-tests: app $(BROWSER_TESTS)
+tests: app $(BROWSER_TESTS) $(UNIT_TESTS)
 
 $(APP_JS): $(APP_OBJECTS) $(LIB)
 	@mkdir -p $(@D)
@@ -139,9 +145,10 @@ $(OBJ_DIR)/%.o: %.cpp
 
 
 unit-test: $(UNIT_TESTS)
-	$(UNIT_RUN) $(UNIT_TESTS) $(ARGS)
+	$(UNIT_TESTS) $(ARGS)
 
 $(UNIT_TESTS): $(UNIT_OBJECTS)
+	@mkdir -p $(@D)
 	$(UNIT_CXX) $^ $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
 
 $(UNIT_BUILD_DIR)/obj/cpp/%.o: ../cpp/%.cpp

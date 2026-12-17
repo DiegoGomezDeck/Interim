@@ -100,7 +100,7 @@ buildWasmInContainer() {
 
 testWasm() {
    local mode="${1:-release}"
-   buildWasm MODE="${mode}" unit-test tests
+   buildWasm MODE="${mode}" tests
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       runBrowserTestsInContainer "${mode}"
    else
