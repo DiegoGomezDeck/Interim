@@ -11,6 +11,7 @@
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
 #include "progress/CycleProgress.hpp"
+#include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
 #include "words/Word16.hpp"
 
@@ -76,7 +77,8 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   FNV1a                     trace;
-  CycleProgress             progress(std::cout, cycles, CycleProgress::TEN_MILLION);
+  SteadyClock               clock;
+  CycleProgress             progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   alto.loadPack(0, &pack);
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {

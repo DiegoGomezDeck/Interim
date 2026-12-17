@@ -12,6 +12,7 @@
 #include "input/InputDevices.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
+#include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
 
 #include <filesystem>
@@ -51,7 +52,8 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
-  CycleProgress             progress(std::cout, cycles, CycleProgress::TEN_MILLION);
+  SteadyClock               clock;
+  CycleProgress             progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   alto.loadPack(0, &pack);
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
