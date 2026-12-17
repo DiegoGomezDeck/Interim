@@ -4,12 +4,18 @@
 
 
 TEST_CASE("Speed is the cycles run per second") {
-  const Speed speed(7100000, 2000);
+  const Speed speed(7100000, 2000, 120, 1200);
 
   CHECK(speed.cyclesPerSecond() == doctest::Approx(3550000));
 }
 
 TEST_CASE("Speed compares itself with a real Alto, one cycle every 170 ns") {
-  CHECK(Speed(5882353, 1000).realTimeRatio() == doctest::Approx(1.0));
-  CHECK(Speed(7117647, 1000).realTimeRatio() == doctest::Approx(1.21));
+  CHECK(Speed(5882353, 1000, 60, 600).realTimeRatio() == doctest::Approx(1.0));
+  CHECK(Speed(7117647, 1000, 60, 600).realTimeRatio() == doctest::Approx(1.21));
+}
+
+TEST_CASE("Speed is also the time a frame took to run and draw, on average") {
+  const Speed speed(5882353, 1000, 60, 498);
+
+  CHECK(speed.millisPerFrame() == doctest::Approx(8.3));
 }

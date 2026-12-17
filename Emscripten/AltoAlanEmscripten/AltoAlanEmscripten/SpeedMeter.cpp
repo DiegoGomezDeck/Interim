@@ -6,7 +6,7 @@ SpeedMeter::SpeedMeter(double windowMillis) :
   _started(false),
   _startCycles(0),
   _startMillis(0),
-  _speed(0, windowMillis)
+  _speed(0, windowMillis, 0, 0)
 {
 }
 
@@ -18,7 +18,7 @@ bool SpeedMeter::frameRan(long long cycles, double nowMillis) {
   if (!windowIsOver(nowMillis)) {
     return false;
   }
-  _speed = Speed(cycles - _startCycles, nowMillis - _startMillis);
+  _speed = Speed(cycles - _startCycles, nowMillis - _startMillis, 0, 0);
   startWindow(cycles, nowMillis);
   return true;
 }

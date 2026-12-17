@@ -5,9 +5,9 @@
 
 
 TEST_CASE("SpeedText shows the millions of cycles per second with one decimal and the ratio to a real Alto with two") {
-  CHECK(SpeedText::of(Speed(7117647, 1000)) == "7.1 Mcycles/s · 1.21× real time");
+  CHECK(SpeedText::of(Speed(7117647, 1000, 60, 600)) == "7.1 Mcycles/s · 1.21× real time");
 }
 
 TEST_CASE("SpeedText rounds") {
-  CHECK(SpeedText::of(Speed(5870000, 1000)) == "5.9 Mcycles/s · 1.00× real time");
+  CHECK(SpeedText::of(Speed(5870000, 1000, 60, 600)) == "5.9 Mcycles/s · 1.00× real time");
 }

@@ -7,9 +7,11 @@ static const double MILLIS_PER_SECOND      = 1000;
 static const double NANOSECONDS_PER_SECOND = 1000000000;
 static const double REAL_CYCLES_PER_SECOND = NANOSECONDS_PER_SECOND / Scheduler::CYCLE_NANOSECONDS;
 
-Speed::Speed(long long cycles, double millis) :
+Speed::Speed(long long cycles, double millis, int frames, double frameMillis) :
   _cycles(cycles),
-  _millis(millis)
+  _millis(millis),
+  _frames(frames),
+  _frameMillis(frameMillis)
 {
 }
 
@@ -19,4 +21,8 @@ double Speed::cyclesPerSecond() const {
 
 double Speed::realTimeRatio() const {
   return cyclesPerSecond() / REAL_CYCLES_PER_SECOND;
+}
+
+double Speed::millisPerFrame() const {
+  return _frameMillis / _frames;
 }
