@@ -6,6 +6,8 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 
+#include <stdexcept>
+
 
 TEST_CASE("ControlRAM decodes the manual 8.3 example L_MD, TASK, :LOCA written as 132B high and 100325B low: F1, F2 and LOAD L have their high-order bit inverted") {
   const unsigned short high = 0132;
@@ -61,4 +63,21 @@ TEST_CASE("ControlRAM starts with words of zeros in the microinstruction represe
   CHECK(ram.readHalfword() == f2AndLoadLBits);
   ram.loadAddress(highAddress);
   CHECK(ram.readHalfword() == f1HighOrderBit);
+}
+
+TEST_CASE("ControlRAM ignores a write when RAM/ROM, ALU output bit 4, selects the control ROM, which cannot be written, as ContrAlto 2 does (manual 8.2)") {
+  const unsigned short high       = 0132;
+  const unsigned short low        = 0100325;
+  const unsigned short romAddress = 04000;
+  ControlRAM           ram;
+  ram.loadAddress(romAddress);
+  ram.write(high, low);
+  CHECK(ram.read(0).f1() == SpecialFunction1::NONE);
+}
+
+TEST_CASE("ControlRAM refuses to read the control ROM, selected by ALU output bit 4: the ROM is addressed by the MPC instead (manual 8.8 caveat 2), which ContrAlto 2 does not emulate either") {
+  const unsigned short romAddress = 04000;
+  ControlRAM           ram;
+  ram.loadAddress(romAddress);
+  CHECK_THROWS_AS(ram.readHalfword(), std::logic_error);
 }

@@ -2,11 +2,15 @@
 
 #include "words/Word16.hpp"
 
+#include <stdexcept>
 
+
+const Word16Field ControlRAM::RAM_OR_ROM   = Word16Field(11, 1);
 const Word16Field ControlRAM::HALFSEL      = Word16Field(10, 1);
 const Word16Field ControlRAM::WORD_ADDRESS = Word16Field(0, 10);
 
 ControlRAM::ControlRAM() :
+  _selectsROM(false),
   _address(0),
   _readsHighHalf(false)
 {
@@ -23,16 +27,23 @@ ControlRAM::~ControlRAM() {
 }
 
 void ControlRAM::loadAddress(unsigned short aluOutput) {
+  _selectsROM    = RAM_OR_ROM.isSetIn(aluOutput);
   _address       = WORD_ADDRESS.extractFrom(aluOutput);
   _readsHighHalf = HALFSEL.isSetIn(aluOutput);
 }
 
 unsigned short ControlRAM::readHalfword() const {
+  if (_selectsROM) {
+    throw std::logic_error("reading the control ROM not emulated yet");
+  }
   const unsigned int halfwords = _words[_address] ^ INVERTED_BITS;
   return Word16::fromUnsignedInt(_readsHighHalf ? halfwords >> HALFWORD_BITS : halfwords);
 }
 
 void ControlRAM::write(unsigned short high, unsigned short low) {
+  if (_selectsROM) {
+    return;
+  }
   delete _instructions[_address];
   _words[_address]        = (((unsigned int) high << HALFWORD_BITS) | low) ^ INVERTED_BITS;
   _instructions[_address] = new MicroInstruction(_words[_address]);
