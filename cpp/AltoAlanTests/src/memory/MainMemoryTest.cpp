@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "cpu/Task.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "memory/MainMemory.hpp"
 
@@ -43,4 +44,52 @@ TEST_CASE("MainMemory writes the I/O area to the devices attached to the memory 
   MainMemory           memory(&devices);
   memory.write(ioAddress, word);
   CHECK(devices.read(ioAddress) == word);
+}
+
+TEST_CASE("MainMemory keeps the extended memory bank registers at 177740B to 177757B, one per task, and reads them back with 1s in bits 0-11, as ContrAlto 2 does (IFS relies on it), without the devices (manual 2.3 EXTENDED MEMORY)") {
+  const int            emulatorBank = 0177740;
+  const int            ksecBank     = 0177744;
+  const unsigned short word         = 000013;
+  const unsigned short readBack     = 0177773;
+  const unsigned short cleared      = 0177760;
+  IOAreaFake           devices;
+  MainMemory           memory(&devices);
+  CHECK(memory.read(emulatorBank) == cleared);
+  memory.write(ksecBank, word);
+  CHECK(memory.read(ksecBank) == readBack);
+  CHECK(memory.read(emulatorBank) == cleared);
+  CHECK(devices.read(ksecBank) == 0);
+}
+
+TEST_CASE("MainMemory maps a task's references to 4 banks of 64K by its bank register: bits 12-13 for normal references, bits 14-15 for XMAR's extended ones (manual 2.3 EXTENDED MEMORY)") {
+  const int            address  = 01234;
+  const int            ksecBank = 0177744;
+  const unsigned short normal1  = 000004;
+  const unsigned short extended = 000002;
+  const unsigned short normal2  = 000010;
+  const unsigned short word     = 0123456;
+  const unsigned short zero     = 0;
+  MainMemory           memory(&NO_DEVICES);
+  memory.write(ksecBank, normal1 | extended);
+  memory.write(address, word, Task::KSEC, false);
+  CHECK(memory.read(address, Task::KSEC, false) == word);
+  CHECK(memory.read(address) == zero);
+  CHECK(memory.read(address, Task::KSEC, true) == zero);
+  memory.write(address, word, Task::KSEC, true);
+  memory.write(ksecBank, extended);
+  CHECK(memory.read(address, Task::KSEC, false) == zero);
+  memory.write(ksecBank, normal2);
+  CHECK(memory.read(address, Task::KSEC, false) == word);
+}
+
+TEST_CASE("MainMemory reads and writes the I/O area, 177000B to 177777B, in the devices whatever the bank") {
+  const int            ksecBank  = 0177744;
+  const int            ioAddress = 0177034;
+  const unsigned short word      = 0133333;
+  IOAreaFake           devices;
+  MainMemory           memory(&devices);
+  memory.write(ksecBank, 017);
+  memory.write(ioAddress, word, Task::KSEC, true);
+  CHECK(devices.read(ioAddress) == word);
+  CHECK(memory.read(ioAddress, Task::KSEC, false) == word);
 }
