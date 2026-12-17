@@ -449,6 +449,56 @@ TEST_CASE("Processor XMAR_, MAR_ with MD_, starts an extended memory reference a
   CHECK(mainMemory.read(address) == zero);
 }
 
+TEST_CASE("Processor XMAR_ starts a reference in the alternate bank of the emulator's bank register, MAR_ in its normal bank (manual 2.3 EXTENDED MEMORY)") {
+  const int                  r5           = 5;
+  const unsigned short       address      = 01234;
+  const int                  emulatorBank = 0177740;
+  const unsigned short       banks        = 000001;
+  const unsigned short       normal       = 0111111;
+  const unsigned short       alternate    = 0122222;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::LOAD_MD, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
+  memory.store(MI_103B, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  mainMemory.write(emulatorBank, banks);
+  mainMemory.write(address, normal);
+  mainMemory.write(address, alternate, Task::EMULATOR, true);
+  processor.registers().loadR(r5, address);
+  for (int cycle = 0; cycle < 5; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.registers().l() == alternate);
+}
+
+TEST_CASE("Processor MAR_ in a task other than the emulator starts a reference in the normal bank of that task's bank register (manual 2.3 EXTENDED MEMORY)") {
+  const int                  r5       = 5;
+  const unsigned short       address  = 01234;
+  const int                  ksecBank = 0177744;
+  const unsigned short       banks    = 000004;
+  const unsigned short       word     = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(KSEC_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  memory.store(MI_102B, microInstructionWord(r5, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy   ksec(0);
+  processor.connect(Task::KSEC, &ksec);
+  processor.assertWakeup(Task::KSEC);
+  mainMemory.write(ksecBank, banks);
+  processor.registers().loadR(r5, address);
+  for (int cycle = 0; cycle < 5; cycle++) {
+    processor.cycle();
+  }
+  CHECK(mainMemory.read(address, Task::KSEC, false) == 0177777);
+  CHECK(mainMemory.read(address) == 0);
+}
+
 TEST_CASE("Processor _MD ANDs onto the BUS the constant ROM word addressed by RSELECT.BS, a mask (manual 2.1 BUS SOURCES, 2.2)") {
   const int                  r5       = 5;
   const int                  r5ReadMD = 055;

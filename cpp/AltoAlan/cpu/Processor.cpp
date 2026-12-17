@@ -146,7 +146,7 @@ int Processor::execute(const MicroInstruction& instruction, Task task) {
   loadR(instruction, shifterOutput, task);
   loadT(instruction, busWord, aluOutput.word());
   loadL(instruction, aluOutput, task);
-  startMemoryReference(instruction, aluOutput.word());
+  startMemoryReference(instruction, aluOutput.word(), task);
   store(instruction, busWord);
   block(instruction, task);
   return modifier;
@@ -223,9 +223,9 @@ void Processor::loadL(const MicroInstruction& instruction, const ALUOutput& aluO
   }
 }
 
-void Processor::startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord) {
+void Processor::startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord, Task task) {
   if (instruction.f1() == SpecialFunction1::LOAD_MAR) {
-    _memoryInterface.loadMAR(aluWord, Task::EMULATOR, false);
+    _memoryInterface.loadMAR(aluWord, task, instruction.f2() == SpecialFunction2::LOAD_MD);
   }
 }
 

@@ -78,7 +78,7 @@ private:
 
   void loadL(const MicroInstruction& instruction, const ALUOutput& aluOutput, Task task);
 
-  void startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord);
+  void startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord, Task task);
 
   void store(const MicroInstruction& instruction, unsigned short busWord);
 
