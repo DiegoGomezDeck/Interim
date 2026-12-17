@@ -74,6 +74,7 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   AltoII                    alto(&rom, &constants, &devices);
   FNV1a                     trace;
   alto.loadPack(0, &pack);
+  alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
     addState(trace, alto.processor());
     alto.cycle();
@@ -104,6 +105,7 @@ TEST_CASE("Alto II with no pack in its drives, the display running: 300000 micro
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   FNV1a                     trace;
+  alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
     addState(trace, alto.processor());
     alto.cycle();

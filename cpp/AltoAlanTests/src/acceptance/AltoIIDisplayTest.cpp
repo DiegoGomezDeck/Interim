@@ -50,6 +50,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   alto.loadPack(0, &pack);
+  alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
     alto.cycle();
   }
