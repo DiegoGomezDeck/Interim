@@ -1,5 +1,6 @@
 #include "Processor.hpp"
 
+#include "cpu/UnemulatedFunctionRefusal.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -113,7 +114,7 @@ void Processor::cycle() {
 
 void Processor::refuseUnemulated(const MicroInstruction& instruction, Task task) const {
   if (!taskSpecificFunctions(task)->isEmulated(instruction)) {
-    throw std::logic_error("task-specific function not emulated yet");
+    throw std::logic_error(UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
   }
 }
 
