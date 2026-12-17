@@ -23,11 +23,11 @@ ifneq ($(FILE_PREFIX_MAP),)
 endif
 
 ifeq ($(PLATFORM),wasm)
-  UNIT_CXX       := em++
-  UNIT_RUN       := node
-  UNIT_NAME      := AltoAlanEmscriptenUnitTests.js
-  UNIT_FLAGS     := -fexceptions
-  UNIT_LDFLAGS   := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB
+  UNIT_CXX     := em++
+  UNIT_RUN     := node
+  UNIT_NAME    := AltoAlanEmscriptenUnitTests.js
+  UNIT_FLAGS   := -fexceptions
+  UNIT_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB
 else ifeq ($(PLATFORM),native)
   ifeq ($(origin CXX),default)
     UNIT_CXX := clang++
@@ -38,8 +38,8 @@ else ifeq ($(PLATFORM),native)
     STDLIB ?= -stdlib=libc++
   endif
   UNIT_RUN       :=
-  UNIT_NAME      := AltoAlanEmscriptenUnitTests
-  UNIT_FLAGS     := $(STDLIB)
+  UNIT_NAME  := AltoAlanEmscriptenUnitTests
+  UNIT_FLAGS := $(STDLIB)
   UNIT_LDFLAGS   :=
 else
   $(error PLATFORM must be wasm or native, got "$(PLATFORM)")
@@ -47,13 +47,13 @@ endif
 
 CXX := em++
 
-REPO_DIR       := ..
-CPP_DIR        := ../cpp
-CORE_DIR       := ../cpp/AltoAlan
-CORE_TESTS_DIR := ../cpp/AltoAlanTests/src
-DOCTEST_DIR    := ../cpp/AltoAlanTests/third-party/doctest
-HOST_DIR       := AltoAlanEmscripten/AltoAlanEmscripten
-UNIT_TEST_DIR  := test/unit
+REPO_DIR         := ..
+CPP_DIR          := ../cpp
+CORE_DIR         := ../cpp/AltoAlan
+CORE_TESTS_DIR   := ../cpp/AltoAlanTests/src
+DOCTEST_DIR      := ../cpp/AltoAlanTests/third-party/doctest
+HOST_DIR         := AltoAlanEmscripten/AltoAlanEmscripten
+UNIT_TEST_DIR    := test/unit
 BROWSER_TEST_DIR := test/browser
 APP_DIR          := AltoAlanAppEmscripten
 
