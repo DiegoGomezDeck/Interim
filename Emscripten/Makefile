@@ -27,7 +27,7 @@ ifeq ($(PLATFORM),wasm)
   UNIT_RUN       := node
   UNIT_NAME      := AltoAlanEmscriptenUnitTests.js
   UNIT_FLAGS     := -fexceptions
-  UNIT_LDFLAGS   := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1
+  UNIT_LDFLAGS   := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB
 else ifeq ($(PLATFORM),native)
   ifeq ($(origin CXX),default)
     UNIT_CXX := clang++
@@ -50,7 +50,7 @@ CXX := em++
 REPO_DIR       := ..
 CPP_DIR        := ../cpp
 CORE_DIR       := ../cpp/AltoAlan
-FILES_DIR      := ../cpp/AltoAlanTests/src/platform
+CORE_TESTS_DIR := ../cpp/AltoAlanTests/src
 DOCTEST_DIR    := ../cpp/AltoAlanTests/third-party/doctest
 HOST_DIR       := AltoAlanEmscripten/AltoAlanEmscripten
 UNIT_TEST_DIR  := test/unit
@@ -59,16 +59,18 @@ BUILD_DIR      := $(REPO_DIR)/build/AltoAlanEmscripten/$(MODE)
 UNIT_BUILD_DIR := $(BUILD_DIR)/unit-$(PLATFORM)
 
 COMMON_FLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
-                -I$(CORE_DIR) -I$(CPP_DIR)/AltoAlanTests/src -I$(HOST_DIR) $(MODE_FLAGS)
+                -I$(CORE_DIR) -I$(CORE_TESTS_DIR) -I$(HOST_DIR) $(MODE_FLAGS)
 
 CORE_SOURCES      := $(shell find $(CORE_DIR) -name '*.cpp')
 HOST_SOURCES      := $(wildcard $(HOST_DIR)/*.cpp)
 PLAIN_SOURCES     := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
+FILES_SOURCES     := $(CORE_TESTS_DIR)/platform/PROMImageFiles.cpp $(CORE_TESTS_DIR)/platform/DiskPackFile.cpp
+RESOURCES_SOURCES := $(addprefix $(CORE_TESTS_DIR)/acceptance/,AltoAlanResources.cpp AltoIIPROMs.cpp AltoIIDisks.cpp)
 UNIT_TEST_SOURCES := $(wildcard $(UNIT_TEST_DIR)/*.cpp)
 
 unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
 
-UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
+UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(FILES_SOURCES) $(RESOURCES_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
 UNIT_TESTS   := $(UNIT_BUILD_DIR)/$(UNIT_NAME)
 
 .PHONY: unit-test
