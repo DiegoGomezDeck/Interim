@@ -11,7 +11,7 @@ if (!buildDir) {
 
 const CONTENT_TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css' };
 
-const PROGRAM_TESTS = ['display-test'];
+const PROGRAM_TESTS = ['display-test', 'input-test'];
 
 const PROGRAM_TIMEOUT_MILLIS = 10000;
 

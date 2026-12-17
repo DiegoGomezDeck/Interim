@@ -1,0 +1,151 @@
+#include "InputDevices_Emscripten.hpp"
+#include "TestReport.hpp"
+#include "input/AltoKey.hpp"
+#include "input/InputDevices.hpp"
+#include "input/KeysetKey.hpp"
+#include "input/MouseButton.hpp"
+
+#include <emscripten/val.h>
+
+#include <string>
+
+using emscripten::val;
+
+
+static const char* const CANVAS_ID = "altoScreen";
+static const int         KBDAD     = 0177034;
+static const int         KBDAD_END = 0177037;
+static const int         UTILIN    = 0177030;
+static const int         MOVES     = 3;
+static const int         MAIN      = 0;
+static const int         SECONDARY = 2;
+
+static val canvas() {
+  return val::global("document").call<val>("getElementById", std::string(CANVAS_ID));
+}
+
+static void createCanvas() {
+  val document = val::global("document");
+  val created  = document.call<val>("createElement", std::string("canvas"));
+  created.set("id", std::string(CANVAS_ID));
+  document["body"].call<void>("appendChild", created);
+}
+
+static val eventInit() {
+  val init = val::object();
+  init.set("bubbles", true);
+  init.set("cancelable", true);
+  return init;
+}
+
+static bool dispatchKey(const std::string& type, const std::string& code) {
+  val init = eventInit();
+  init.set("code", code);
+  return canvas().call<bool>("dispatchEvent", val::global("KeyboardEvent").new_(type, init));
+}
+
+static bool dispatchMouse(val target, const std::string& type, int button, int movementX, int movementY) {
+  val init = eventInit();
+  init.set("button", button);
+  init.set("movementX", movementX);
+  init.set("movementY", movementY);
+  return target.call<bool>("dispatchEvent", val::global("MouseEvent").new_(type, init));
+}
+
+static std::string keyboardWords(const InputDevices& devices) {
+  std::string words;
+  for (int address = KBDAD; address <= KBDAD_END; address++) {
+    words += std::to_string(devices.read(address)) + " ";
+  }
+  return words;
+}
+
+static std::string mouseCodes(InputDevices& devices) {
+  std::string codes;
+  for (int read = 0; read < MOVES; read++) {
+    codes += std::to_string(devices.mouse()->readMOUSE()) + " ";
+  }
+  return codes;
+}
+
+static void checkKeys() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  InputDevices            expected;
+  expected.keyDown(AltoKey::A);
+  const bool        prevented = !dispatchKey("keydown", "KeyA");
+  const std::string down      = keyboardWords(devices);
+  TestReport::check("InputDevices_Emscripten presses the AltoKey of a keydown's code", down == keyboardWords(expected), down);
+  TestReport::check("InputDevices_Emscripten keeps an AltoKey's keydown from the browser", prevented, prevented ? "prevented" : "not prevented");
+  dispatchKey("keyup", "KeyA");
+  expected.keyUp(AltoKey::A);
+  const std::string up = keyboardWords(devices);
+  TestReport::check("InputDevices_Emscripten releases the AltoKey of a keyup's code", up == keyboardWords(expected), up);
+}
+
+static void checkKeysTheAltoLacks() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  const InputDevices      idle;
+  const bool              prevented = !dispatchKey("keydown", "F12");
+  const std::string       words     = keyboardWords(devices);
+  TestReport::check("InputDevices_Emscripten ignores a key the Alto lacks", words == keyboardWords(idle), words);
+  TestReport::check("InputDevices_Emscripten leaves a key the Alto lacks to the browser", !prevented, prevented ? "prevented" : "not prevented");
+}
+
+static void checkKeysetKeys() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  InputDevices            expected;
+  expected.keysetKeyDown(KeysetKey::KEY_0);
+  dispatchKey("keydown", "F5");
+  const unsigned short down = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten presses the keyset key of a keydown's code", down == expected.read(UTILIN), std::to_string(down));
+  dispatchKey("keyup", "F5");
+  expected.keysetKeyUp(KeysetKey::KEY_0);
+  const unsigned short up = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten releases the keyset key of a keyup's code", up == expected.read(UTILIN), std::to_string(up));
+}
+
+static void checkMouseButtons() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  InputDevices            expected;
+  expected.mouseButtonDown(MouseButton::BLUE);
+  dispatchMouse(canvas(), "mousedown", SECONDARY, 0, 0);
+  const unsigned short down = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten presses the mouse button of a mousedown on the canvas", down == expected.read(UTILIN), std::to_string(down));
+  dispatchMouse(val::global("window"), "mouseup", SECONDARY, 0, 0);
+  expected.mouseButtonUp(MouseButton::BLUE);
+  const unsigned short up = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten releases the mouse button of a mouseup anywhere in the window", up == expected.read(UTILIN), std::to_string(up));
+}
+
+static void checkMouseMotion() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  InputDevices            expected;
+  expected.mouseMoved(MOVES, -MOVES);
+  dispatchMouse(canvas(), "mousemove", MAIN, MOVES, -MOVES);
+  const std::string codes = mouseCodes(devices);
+  TestReport::check("InputDevices_Emscripten moves the mouse by a mousemove's movement on the canvas", codes == mouseCodes(expected), codes);
+}
+
+static void checkContextMenu() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  const bool              prevented = !dispatchMouse(canvas(), "contextmenu", SECONDARY, 0, 0);
+  TestReport::check("InputDevices_Emscripten keeps the context menu off the canvas, so the right button is BLUE", prevented, prevented ? "prevented" : "shown");
+}
+
+int main() {
+  createCanvas();
+  checkKeys();
+  checkKeysTheAltoLacks();
+  checkKeysetKeys();
+  checkMouseButtons();
+  checkMouseMotion();
+  checkContextMenu();
+  TestReport::done();
+  return 0;
+}
