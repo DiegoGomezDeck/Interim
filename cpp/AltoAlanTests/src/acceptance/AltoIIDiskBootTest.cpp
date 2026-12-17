@@ -22,6 +22,7 @@
 static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
 static const bool WITHOUT_XMSMALL   = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
 static const bool WITHOUT_DIAG      = WITHOUT_PROMS || !AltoIIDisks::present("diag.dsk");
+static const bool WITHOUT_GAMES     = WITHOUT_XMSMALL || !AltoIIDisks::present("games.dsk");
 static const int  R_COUNT           = 32;
 static const int  S_BANKS           = 8;
 static const int  TRUE_MEMORY_WORDS = 0177000;
@@ -99,6 +100,20 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
 
 TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included, the Executive's banner in memory" * doctest::skip(WITHOUT_XMSMALL)) {
   checkBoot("xmsmall.dsk", 40000000, 0xC8BBEE16u, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
+}
+
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, the Operating System finding drive 1 ready at cycle 18256029" * doctest::skip(WITHOUT_GAMES)) {
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
+  DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
+  InputDevices              devices;
+  AltoII                    alto(&rom, &constants, &devices);
+  alto.loadPack(0, &pack0);
+  alto.loadPack(1, &pack1);
+  alto.connectMouse(devices.mouse());
+  checkRun(alto, 40000000, 0xDEBC7A8Bu, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
 }
 
 TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included" * doctest::skip(WITHOUT_DIAG)) {
