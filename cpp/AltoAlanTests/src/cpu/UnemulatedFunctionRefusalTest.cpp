@@ -21,7 +21,7 @@ static MicroInstruction microInstruction(BusSource bs, SpecialFunction1 f1, Spec
 TEST_CASE("UnemulatedFunctionRefusal names the task in octal and by name, the mpc in octal, and the refused F1 by its manual name for the task") {
   const EmulatorFunctions         emulator;
   const UnemulatedFunctionRefusal refusal(&emulator, Task::EMULATOR, 01061);
-  CHECK(refusal.message(microInstruction(BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_13, SpecialFunction2::NONE)) == "task 0 (emulator) mpc 1061: F1 RMR<- not emulated yet");
+  CHECK(refusal.message(microInstruction(BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_15, SpecialFunction2::NONE)) == "task 0 (emulator) mpc 1061: F1 ESRB<- not emulated yet");
 }
 
 TEST_CASE("UnemulatedFunctionRefusal names BLOCK as the refused F1 of a task that cannot block") {

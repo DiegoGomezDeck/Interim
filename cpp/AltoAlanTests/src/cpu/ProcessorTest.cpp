@@ -1389,11 +1389,11 @@ TEST_CASE("Processor tells, when it refuses a microinstruction, the task in octa
   const int                  mi1061B = 01061;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
-  memory.store(mi1061B, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_13, SpecialFunction2::NONE, KEEP, KEEP));
+  memory.store(mi1061B, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_15, SpecialFunction2::NONE, KEEP, KEEP));
   MainMemory mainMemory(&NO_DEVICES);
   Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
   processor.cycle();
-  CHECK_THROWS_WITH_AS(processor.cycle(), "task 0 (emulator) mpc 1061: F1 RMR<- not emulated yet", std::logic_error);
+  CHECK_THROWS_WITH_AS(processor.cycle(), "task 0 (emulator) mpc 1061: F1 ESRB<- not emulated yet", std::logic_error);
 }
 
 TEST_CASE("Processor tells the refused task-specific bus source of a task whose device is not emulated, by the name the manual gives it in that task") {
