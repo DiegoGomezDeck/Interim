@@ -11,9 +11,14 @@ bool MouseMoves::isEmpty() const {
   return _count == 0;
 }
 
+int MouseMoves::slot(int index) const {
+  return (_first + index) % CAPACITY;
+}
+
 void MouseMoves::add(int dx, int dy) {
-  _dxs[_first + _count] = dx;
-  _dys[_first + _count] = dy;
+  const int last = slot(_count);
+  _dxs[last]     = dx;
+  _dys[last]     = dy;
   _count++;
 }
 
@@ -26,6 +31,6 @@ int MouseMoves::firstDY() const {
 }
 
 void MouseMoves::removeFirst() {
-  _first++;
+  _first = slot(1);
   _count--;
 }

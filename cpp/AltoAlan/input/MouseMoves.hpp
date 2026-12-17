@@ -12,6 +12,8 @@ private:
   int _first;
   int _count;
 
+  int slot(int index) const;
+
 public:
   MouseMoves();
 

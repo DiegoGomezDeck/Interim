@@ -22,3 +22,15 @@ TEST_CASE("MouseMoves hands out its moves first in, first out, as ContrAlto 2's 
   moves.removeFirst();
   CHECK(moves.isEmpty());
 }
+
+TEST_CASE("MouseMoves keeps handing out moves first in, first out, long after its 64 slots have been used once") {
+  const int  adds = 3 * MouseMoves::CAPACITY;
+  MouseMoves moves;
+  moves.add(0, 0);
+  for (int add = 1; add <= adds; add++) {
+    moves.add(add, -add);
+    moves.removeFirst();
+    CHECK(moves.firstDX() == add);
+    CHECK(moves.firstDY() == -add);
+  }
+}
