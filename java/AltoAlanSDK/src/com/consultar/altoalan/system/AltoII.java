@@ -1,5 +1,7 @@
 package com.consultar.altoalan.system;
 
+import com.consultar.altoalan.audio.AudioDAC;
+import com.consultar.altoalan.audio.AudioSink;
 import com.consultar.altoalan.cpu.ConstantMemory;
 import com.consultar.altoalan.cpu.MicroInstructionMemory;
 import com.consultar.altoalan.cpu.Mouse;
@@ -27,6 +29,7 @@ public class AltoII {
 
    private static final int HOST_ADDRESS = 042;
 
+   private AudioDAC           _audioDAC;
    private MainMemory         _mainMemory;
    private Processor          _processor;
    private Scheduler          _scheduler;
@@ -43,7 +46,8 @@ public class AltoII {
    private MRTFunctions       _mrtFunctions;
 
    public AltoII(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, IOArea ioArea) {
-      _mainMemory         = new MainMemory(ioArea);
+      _audioDAC           = new AudioDAC(ioArea);
+      _mainMemory         = new MainMemory(_audioDAC);
       _processor          = new Processor(microInstructionMemory, constantMemory, _mainMemory);
       _scheduler          = new Scheduler();
       _diskController     = new DiskController(_scheduler, _processor.priorityEncoder());
@@ -89,6 +93,10 @@ public class AltoII {
 
    public final void connectMouse(Mouse mouse) {
       _processor.connectMouse(mouse);
+   }
+
+   public final void connectAudioSink(AudioSink audioSink) {
+      _audioDAC.connect(audioSink);
    }
 
    public final void cycle() {
