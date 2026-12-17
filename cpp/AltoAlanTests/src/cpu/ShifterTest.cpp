@@ -55,3 +55,21 @@ TEST_CASE("Shifter under DNS leaves CARRY alone when it swaps with L LCY 8 or do
   CHECK(shifter.rotatedCarry(SpecialFunction1::L_LCY_8, l, true));
   CHECK_FALSE(shifter.rotatedCarry(SpecialFunction1::NONE, l, false));
 }
+
+TEST_CASE("Shifter under MAGIC fills the vacated bit from T: L LSH 1 brings T[0] into bit 15, L RSH 1 T[15] into bit 0; L LCY 8 and no shift ignore it (manual 2.1, 3.4)") {
+  const Shifter        shifter;
+  const unsigned short l           = 0x8421;
+  const unsigned short tEnds       = 0x8001;
+  const unsigned short tMiddle     = 0x7FFE;
+  const unsigned short leftWithT   = 0x0843;
+  const unsigned short leftNoT     = 0x0842;
+  const unsigned short rightWithT  = 0xC210;
+  const unsigned short rightNoT    = 0x4210;
+  const unsigned short swapped     = 0x2184;
+  CHECK(shifter.magic(SpecialFunction1::L_LSH_1, l, tEnds)   == leftWithT);
+  CHECK(shifter.magic(SpecialFunction1::L_LSH_1, l, tMiddle) == leftNoT);
+  CHECK(shifter.magic(SpecialFunction1::L_RSH_1, l, tEnds)   == rightWithT);
+  CHECK(shifter.magic(SpecialFunction1::L_RSH_1, l, tMiddle) == rightNoT);
+  CHECK(shifter.magic(SpecialFunction1::L_LCY_8, l, tEnds)   == swapped);
+  CHECK(shifter.magic(SpecialFunction1::NONE, l, tEnds)      == l);
+}

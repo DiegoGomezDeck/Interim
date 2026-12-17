@@ -37,3 +37,14 @@ bool Shifter::rotatedCarry(SpecialFunction1 f1, unsigned short l, bool carry) co
       return carry;
   }
 }
+
+unsigned short Shifter::magic(SpecialFunction1 f1, unsigned short l, unsigned short t) const {
+  switch (f1) {
+    case SpecialFunction1::L_LSH_1:
+      return rotate(f1, l, Word16::isNegative(t));
+    case SpecialFunction1::L_RSH_1:
+      return rotate(f1, l, (t & BIT_15) != 0);
+    default:
+      return shift(f1, l);
+  }
+}

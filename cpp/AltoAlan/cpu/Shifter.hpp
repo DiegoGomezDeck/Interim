@@ -16,6 +16,8 @@ public:
 
   bool rotatedCarry(SpecialFunction1 f1, unsigned short l, bool carry) const;
 
+  unsigned short magic(SpecialFunction1 f1, unsigned short l, unsigned short t) const;
+
 };
 
 
