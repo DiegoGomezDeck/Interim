@@ -15,5 +15,12 @@ MicroInstructionBank MicroInstructionBanks::bank(Task task) const {
 }
 
 const MicroInstruction& MicroInstructionBanks::read(Task task, int address) const {
+  if (bank(task) == MicroInstructionBank::RAM0) {
+    return _ram0->read(address);
+  }
   return _rom0->read(address);
+}
+
+void MicroInstructionBanks::switchMode(Task task) {
+  _banks[(int) task] = bank(task) == MicroInstructionBank::ROM0 ? MicroInstructionBank::RAM0 : MicroInstructionBank::ROM0;
 }

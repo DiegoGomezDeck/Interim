@@ -23,3 +23,19 @@ TEST_CASE("MicroInstructionBanks starts every task in ROM0, as the reset mode re
     CHECK(banks.read((Task) task, 0).next() == ROM_NEXT);
   }
 }
+
+TEST_CASE("MicroInstructionBanks SWMODE moves the task from ROM0 to RAM0 and back in the 1K RAM configuration, the manual's first table, leaving the other tasks in their bank (manual 8.4)") {
+  ControlRAM            rom0;
+  ControlRAM            ram0;
+  rom0.write(NO_FUNCTION_HIGH, ROM_LOW);
+  ram0.write(NO_FUNCTION_HIGH, RAM_LOW);
+  MicroInstructionBanks banks(&rom0, &ram0);
+  banks.switchMode(Task::EMULATOR);
+  CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::RAM0);
+  CHECK(banks.read(Task::EMULATOR, 0).next() == RAM_NEXT);
+  CHECK(banks.bank(Task::KSEC) == MicroInstructionBank::ROM0);
+  CHECK(banks.read(Task::KSEC, 0).next() == ROM_NEXT);
+  banks.switchMode(Task::EMULATOR);
+  CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::ROM0);
+  CHECK(banks.read(Task::EMULATOR, 0).next() == ROM_NEXT);
+}

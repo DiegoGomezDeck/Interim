@@ -21,6 +21,8 @@ public:
 
   const MicroInstruction& read(Task task, int address) const;
 
+  void switchMode(Task task);
+
 };
 
 
