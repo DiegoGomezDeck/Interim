@@ -2,6 +2,7 @@
 #define AudioDAC_hpp
 
 #include "audio/AudioSink.hpp"
+#include "audio/NoAudioSink.hpp"
 #include "memory/IOArea.hpp"
 
 
@@ -10,6 +11,7 @@ private:
   static const int ADDRESS = 0177776;
 
   IOArea* const _devices;
+  NoAudioSink   _noAudioSink;
   AudioSink*    _audioSink;
 
   static bool isDAC(int address);

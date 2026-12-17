@@ -38,3 +38,16 @@ TEST_CASE("AudioDAC hands each word stored at 177776B, the Digital-Analog Conver
   CHECK(sink.samples() == samples);
   CHECK(devices.read(DAC) == zero);
 }
+
+TEST_CASE("AudioDAC drops the samples stored before an AudioSink is connected, as ContrAlto 2 does with its DAC disabled") {
+  const unsigned short              dropped = 0100000;
+  const unsigned short              heard   = 0177777;
+  const std::vector<unsigned short> samples = {heard};
+  IOAreaFake                        devices;
+  AudioSinkSpy                      sink;
+  AudioDAC                          dac(&devices);
+  dac.write(DAC, dropped);
+  dac.connect(&sink);
+  dac.write(DAC, heard);
+  CHECK(sink.samples() == samples);
+}

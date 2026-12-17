@@ -1,11 +1,10 @@
 #include "AudioDAC.hpp"
 
-#include <stddef.h>
-
 
 AudioDAC::AudioDAC(IOArea* devices) :
   _devices(devices),
-  _audioSink(NULL)
+  _noAudioSink(),
+  _audioSink(&_noAudioSink)
 {
 }
 
