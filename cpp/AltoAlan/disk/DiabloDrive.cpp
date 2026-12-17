@@ -9,7 +9,8 @@ DiabloDrive::DiabloDrive() :
   _pack(NULL),
   _cylinder(0),
   _head(0),
-  _sector(0)
+  _sector(0),
+  _modified(false)
 {
   for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
     _words[wordTime] = NO_WORD;
@@ -34,20 +35,25 @@ int DiabloDrive::cylinder() const {
 }
 
 void DiabloDrive::stepTowards(int cylinder) {
-  if (_cylinder < cylinder) {
-    _cylinder++;
-  } else if (_cylinder > cylinder) {
-    _cylinder--;
+  if (_cylinder == cylinder) {
+    return;
   }
+  commitSector();
+  _cylinder += _cylinder < cylinder ? 1 : -1;
   loadSector();
 }
 
 void DiabloDrive::selectHead(int head) {
+  if (_head == head) {
+    return;
+  }
+  commitSector();
   _head = head;
   loadSector();
 }
 
 void DiabloDrive::selectSector(int sector) {
+  commitSector();
   _sector = sector;
   loadSector();
 }
@@ -74,4 +80,39 @@ void DiabloDrive::loadRecord(DiskRecord record, int sync, int words) {
     checksum ^= word;
   }
   _words[sync + 1 + words] = Word16::fromInt(checksum);
+}
+
+void DiabloDrive::write(int wordTime, unsigned short word) {
+  if (!isLoaded() || wordTime >= WORD_TIMES) {
+    return;
+  }
+  if (isRecordWord(wordTime)) {
+    _words[wordTime] = word;
+  }
+  _modified = true;
+}
+
+bool DiabloDrive::isRecordWord(int wordTime) {
+  return isRecordWordOf(wordTime, HEADER_SYNC, HEADER_WORDS) || isRecordWordOf(wordTime, LABEL_SYNC, LABEL_WORDS) ||
+         isRecordWordOf(wordTime, DATA_SYNC, DATA_WORDS);
+}
+
+bool DiabloDrive::isRecordWordOf(int wordTime, int sync, int words) {
+  return wordTime > sync && wordTime <= sync + 1 + words;
+}
+
+void DiabloDrive::commitSector() {
+  if (!_modified) {
+    return;
+  }
+  _modified = false;
+  commitRecord(DiskRecord::HEADER, HEADER_SYNC, HEADER_WORDS);
+  commitRecord(DiskRecord::LABEL, LABEL_SYNC, LABEL_WORDS);
+  commitRecord(DiskRecord::DATA, DATA_SYNC, DATA_WORDS);
+}
+
+void DiabloDrive::commitRecord(DiskRecord record, int sync, int words) {
+  for (int index = 0; index < words; index++) {
+    _pack->write(_cylinder, _head, _sector, record, words - 1 - index, _words[sync + 1 + index]);
+  }
 }

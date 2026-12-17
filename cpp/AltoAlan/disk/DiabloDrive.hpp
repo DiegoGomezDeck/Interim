@@ -24,11 +24,20 @@ private:
   int             _cylinder;
   int             _head;
   int             _sector;
+  bool            _modified;
   unsigned short  _words[WORD_TIMES];
 
   void loadSector();
 
   void loadRecord(DiskRecord record, int sync, int words);
+
+  void commitSector();
+
+  void commitRecord(DiskRecord record, int sync, int words);
+
+  static bool isRecordWord(int wordTime);
+
+  static bool isRecordWordOf(int wordTime, int sync, int words);
 
 public:
   DiabloDrive();
@@ -48,6 +57,8 @@ public:
   void selectSector(int sector);
 
   unsigned short read(int wordTime) const;
+
+  void write(int wordTime, unsigned short word);
 
 };
 

@@ -108,3 +108,55 @@ TEST_CASE("DiabloDrive has as many cylinders as its pack: 203 for a Diablo 31 pa
   drive.loadPack(&pack);
   CHECK(drive.cylinders() == diablo31Cylinders);
 }
+
+TEST_CASE("DiabloDrive writes a word time of the record words and checksums of the sector under the head, which reads back at once; it ignores writes to the gaps and sync words (ContrAlto 2)") {
+  const int            labelSync = 58;
+  const int            dataSync  = 78;
+  const unsigned short word      = 0123456;
+  const unsigned short zero      = 0;
+  const unsigned short syncWord  = 1;
+  DiskPackFake         pack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  drive.write(labelSync + 1, word);
+  drive.write(labelSync + 9, word);
+  drive.write(dataSync - 1, word);
+  drive.write(dataSync, word);
+  CHECK(drive.read(labelSync + 1) == word);
+  CHECK(drive.read(labelSync + 9) == word);
+  CHECK(drive.read(dataSync - 1)  == zero);
+  CHECK(drive.read(dataSync)      == syncWord);
+}
+
+TEST_CASE("DiabloDrive commits the written record words to the pack, last word first, when another sector comes under the head, and computes the checksum anew from them (ContrAlto 2)") {
+  const int            labelSync = 58;
+  const unsigned short word      = 0123456;
+  DiskPackFake         pack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  drive.write(labelSync + 1, word);
+  drive.write(labelSync + 9, 0);
+  CHECK(pack.read(0, 0, 0, DiskRecord::LABEL, 7) == DiskPackFake::word(0, 0, 0, DiskRecord::LABEL, 7));
+  drive.selectSector(1);
+  CHECK(pack.read(0, 0, 0, DiskRecord::LABEL, 7) == word);
+  drive.selectSector(0);
+  CHECK(drive.read(labelSync + 1) == word);
+  CHECK(drive.read(labelSync + 9) != 0);
+}
+
+TEST_CASE("DiabloDrive commits the written sector when the arm steps or another head is selected, and keeps it unread while the same head is selected again (ContrAlto 2)") {
+  const int            headerSync = 44;
+  const unsigned short word       = 0123456;
+  DiskPackFake         pack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  drive.write(headerSync + 3, word);
+  drive.selectHead(0);
+  CHECK(drive.read(headerSync + 3) == word);
+  drive.write(headerSync + 1, word);
+  drive.selectHead(1);
+  CHECK(pack.read(0, 0, 0, DiskRecord::HEADER, 1) == word);
+  drive.write(headerSync + 2, word);
+  drive.stepTowards(1);
+  CHECK(pack.read(0, 1, 0, DiskRecord::HEADER, 0) == word);
+}
