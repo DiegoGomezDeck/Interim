@@ -8,6 +8,7 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -125,7 +126,7 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   AltoIIRunner              runner(&alto);
-  alto.loadPack(0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {
     runner.runFrame();
   }

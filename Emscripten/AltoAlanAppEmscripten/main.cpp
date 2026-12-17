@@ -1,6 +1,7 @@
 #include "AltoAlan_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
 #include "banner/AltoBanner.hpp"
+#include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 
@@ -15,7 +16,6 @@ using emscripten::val;
 
 static const char* const CANVAS_ID = "altoScreen";
 static const char* const BANNER_ID = "altoBanner";
-static const int         DRIVE_0   = 0;
 
 static PROMImageFiles*      proms = NULL;
 static DiskPackFile*        pack  = NULL;
@@ -35,7 +35,7 @@ static void createAlto(const std::string& promFolder, const std::string& diskPat
   alto  = new AltoAlan_Emscripten(CANVAS_ID, proms);
   if (!diskPath.empty()) {
     pack = new DiskPackFile(diskPath);
-    alto->loadPack(DRIVE_0, pack);
+    alto->loadPack(DiskUnit::DP0, pack);
   }
 }
 

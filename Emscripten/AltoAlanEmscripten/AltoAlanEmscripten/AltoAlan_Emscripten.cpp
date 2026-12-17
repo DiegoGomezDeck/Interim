@@ -28,8 +28,8 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _alto.connectMouse(_devices.mouse());
 }
 
-void AltoAlan_Emscripten::loadPack(int drive, DiskPack* pack) {
-  _alto.loadPack(drive, pack);
+void AltoAlan_Emscripten::loadPack(DiskUnit unit, DiskPack* pack) {
+  _alto.loadPack(unit, pack);
 }
 
 void AltoAlan_Emscripten::start() {

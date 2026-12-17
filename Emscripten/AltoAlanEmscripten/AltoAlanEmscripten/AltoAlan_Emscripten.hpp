@@ -10,6 +10,7 @@
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
+#include "disk/DiskUnit.hpp"
 #include "input/InputDevices.hpp"
 #include "system/AltoII.hpp"
 
@@ -37,7 +38,7 @@ private:
 public:
   AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms);
 
-  void loadPack(int drive, DiskPack* pack);
+  void loadPack(DiskUnit unit, DiskPack* pack);
 
   void start();
 
