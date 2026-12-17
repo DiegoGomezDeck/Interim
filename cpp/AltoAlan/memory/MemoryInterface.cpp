@@ -6,6 +6,8 @@
 MemoryInterface::MemoryInterface(MainMemory* mainMemory) :
   _mainMemory(mainMemory),
   _mar(0),
+  _task(Task::EMULATOR),
+  _extended(false),
   _referencing(false),
   _cycle(0),
   _firstWord(0),
@@ -30,8 +32,10 @@ bool MemoryInterface::isReadyForLoadMD() const {
   return !_referencing || _cycle >= FIRST_LOAD_MD;
 }
 
-void MemoryInterface::loadMAR(unsigned short address) {
+void MemoryInterface::loadMAR(unsigned short address, Task task, bool extended) {
   _mar             = address;
+  _task            = task;
+  _extended        = extended;
   _referencing     = true;
   _cycle           = MAR_CYCLE;
   _nextIsOtherWord = false;
@@ -43,9 +47,9 @@ void MemoryInterface::cycle() {
   }
   _cycle++;
   if (_cycle == FIRST_WORD_FETCHED) {
-    _firstWord = _mainMemory->read(_mar);
+    _firstWord = _mainMemory->read(_mar, _task, _extended);
   } else if (_cycle == OTHER_WORD_FETCHED) {
-    _otherWord = _mainMemory->read(otherAddress());
+    _otherWord = _mainMemory->read(otherAddress(), _task, _extended);
   } else if (_cycle == REFERENCE_ENDED) {
     _referencing = false;
   }
@@ -69,5 +73,5 @@ void MemoryInterface::loadMD(unsigned short word) {
   if (!_referencing || _cycle > LAST_LOAD_MD) {
     return;
   }
-  _mainMemory->write(takeOtherWord() ? otherAddress() : _mar, word);
+  _mainMemory->write(takeOtherWord() ? otherAddress() : _mar, word, _task, _extended);
 }

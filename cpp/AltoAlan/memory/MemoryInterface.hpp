@@ -1,6 +1,7 @@
 #ifndef MemoryInterface_hpp
 #define MemoryInterface_hpp
 
+#include "cpu/Task.hpp"
 #include "memory/MainMemory.hpp"
 
 
@@ -17,6 +18,8 @@ private:
 
   MainMemory* const _mainMemory;
   unsigned short    _mar;
+  Task              _task;
+  bool              _extended;
   bool              _referencing;
   int               _cycle;
   unsigned short    _firstWord;
@@ -38,7 +41,7 @@ public:
 
   bool isReadyForLoadMD() const;
 
-  void loadMAR(unsigned short address);
+  void loadMAR(unsigned short address, Task task, bool extended);
 
   void cycle();
 

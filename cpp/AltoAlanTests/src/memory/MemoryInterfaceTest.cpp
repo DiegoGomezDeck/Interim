@@ -1,11 +1,14 @@
 #include "doctest.h"
 
+#include "cpu/Task.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 
 
 static IOAreaFake NO_DEVICES;
+static const bool NORMAL   = false;
+static const bool EXTENDED = true;
 
 static void advance(MemoryInterface& memoryInterface, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -25,7 +28,7 @@ TEST_CASE("MemoryInterface _MD in cycle 5 of a reference delivers the word addre
   MainMemory           memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, word);
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, fetch);
   CHECK(memoryInterface.readMD() == word);
 }
@@ -40,7 +43,7 @@ TEST_CASE("MemoryInterface _MD in cycle 6 delivers the other word of the double 
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, first);
   memory.write(other, second);
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, fetch);
   CHECK(memoryInterface.readMD() == first);
   memoryInterface.cycle();
@@ -53,7 +56,7 @@ TEST_CASE("MemoryInterface MD_ in cycle 4 of a reference stores the word into th
   const int            store   = 4;
   MainMemory           memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, store);
   memoryInterface.loadMD(word);
   CHECK(memory.read(address) == word);
@@ -67,7 +70,7 @@ TEST_CASE("MemoryInterface MD_ in cycles 3 and 4 is a double-word store, into MA
   const int            firstStore = 3;
   MainMemory           memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, firstStore);
   memoryInterface.loadMD(first);
   memoryInterface.cycle();
@@ -88,7 +91,7 @@ TEST_CASE("MemoryInterface double-word exchange: MD_ in cycles 3 and 4 stores th
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, oldFirst);
   memory.write(other, oldSecond);
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, firstStore);
   memoryInterface.loadMD(newFirst);
   memoryInterface.cycle();
@@ -119,7 +122,7 @@ TEST_CASE("MemoryInterface is not ready for MAR_ until cycle 6 of the reference 
   MainMemory           memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForMAR());
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   for (int cycle = 2; cycle < ready; cycle++) {
     memoryInterface.cycle();
     CHECK_FALSE(memoryInterface.isReadyForMAR());
@@ -134,7 +137,7 @@ TEST_CASE("MemoryInterface is not ready for _MD in cycles 1 to 4 of a reference:
   MainMemory           memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForReadMD());
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   CHECK_FALSE(memoryInterface.isReadyForReadMD());
   for (int cycle = 2; cycle < fetch; cycle++) {
     memoryInterface.cycle();
@@ -150,7 +153,7 @@ TEST_CASE("MemoryInterface is not ready for MD_ in cycles 1 and 2 of a reference
   MainMemory           memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForLoadMD());
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   CHECK_FALSE(memoryInterface.isReadyForLoadMD());
   for (int cycle = 2; cycle < firstStore; cycle++) {
     memoryInterface.cycle();
@@ -170,7 +173,7 @@ TEST_CASE("MemoryInterface MD_ later than cycle 4 stores nothing (manual 2.3 rul
   for (int store = late; store <= ended; store++) {
     MainMemory      memory(&NO_DEVICES);
     MemoryInterface memoryInterface(&memory);
-    memoryInterface.loadMAR(address);
+    memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
     cycleTo(memoryInterface, store);
     memoryInterface.loadMD(word);
     CHECK(memory.read(address) == zero);
@@ -188,7 +191,7 @@ TEST_CASE("MemoryInterface latches the fetched words: _MD any time after cycle 5
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, first);
   memory.write(other, second);
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, late);
   CHECK(memoryInterface.readMD() == first);
   CHECK(memoryInterface.readMD() == second);
@@ -204,9 +207,38 @@ TEST_CASE("MemoryInterface _MD in cycle 5 after one MD_ in cycle 3 delivers the 
   MainMemory           memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(other, second);
-  memoryInterface.loadMAR(address);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, firstStore);
   memoryInterface.loadMD(word);
   advance(memoryInterface, fetch - firstStore);
   CHECK(memoryInterface.readMD() == second);
+}
+
+TEST_CASE("MemoryInterface fetches and stores in the bank of the task that loaded MAR, the alternate one for XMAR_ (manual 2.3 EXTENDED MEMORY)") {
+  const unsigned short address  = 01234;
+  const int            ksecBank = 0177744;
+  const unsigned short banks    = 000006;
+  const unsigned short word     = 0123456;
+  const unsigned short other    = 0154321;
+  const int            store    = 3;
+  const int            fetch    = 5;
+  const int            ended    = 6;
+  MainMemory           memory(&NO_DEVICES);
+  MemoryInterface      memoryInterface(&memory);
+  memory.write(ksecBank, banks);
+  memory.write(address, word, Task::KSEC, NORMAL);
+  memory.write(address, other, Task::KSEC, EXTENDED);
+  memoryInterface.loadMAR(address, Task::KSEC, NORMAL);
+  cycleTo(memoryInterface, fetch);
+  CHECK(memoryInterface.readMD() == word);
+  advance(memoryInterface, ended - fetch);
+  memoryInterface.loadMAR(address, Task::KSEC, EXTENDED);
+  cycleTo(memoryInterface, fetch);
+  CHECK(memoryInterface.readMD() == other);
+  advance(memoryInterface, ended - fetch);
+  memoryInterface.loadMAR(address, Task::KSEC, EXTENDED);
+  cycleTo(memoryInterface, store);
+  memoryInterface.loadMD(word);
+  CHECK(memory.read(address, Task::KSEC, EXTENDED) == word);
+  CHECK(memory.read(address) == 0);
 }
