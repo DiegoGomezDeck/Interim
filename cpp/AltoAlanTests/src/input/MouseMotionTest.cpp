@@ -23,6 +23,17 @@ static void checkSteps(MouseMotion& mouse, const int* codes, int count) {
   CHECK(step == count);
 }
 
+static void checkStepReads(MouseMotion& mouse, int code, const int* stepReads, int steps) {
+  int step = 0;
+  for (int read = 0; read < READS; read++) {
+    const bool isStepRead = step < steps && read == stepReads[step];
+    CHECK(mouse.readMouse() == (isStepRead ? code : NO_MOTION));
+    if (isStepRead) {
+      step++;
+    }
+  }
+}
+
 TEST_CASE("MouseMotion reads MOUSE 0, no motion, until it is moved") {
   MouseMotion mouse;
   CHECK(mouse.readMouse() == NO_MOTION);
@@ -84,4 +95,22 @@ TEST_CASE("MouseMotion finishes each move before it starts the next, as ContrAlt
   mouse.move(1, 0);
   mouse.move(-1, 0);
   checkSteps(mouse, steps, 2);
+}
+
+TEST_CASE("MouseMotion hands out a move's steps only at the reads its PollRate divides, as ContrAlto 2's PollMouseBits: (+3,0), PollRate 54, steps 6 at reads 0, 54 and 108, and 0 at the others") {
+  const int   stepReads[] = { 0, 54, 108 };
+  MouseMotion mouse;
+  mouse.move(3, 0);
+  checkStepReads(mouse, X_PLUS, stepReads, 3);
+}
+
+TEST_CASE("MouseMotion counts its reads from power-on, not from the move, as ContrAlto 2's _pollCounter: (+1,0) after 5 still reads, PollRate 108, steps 6 at read 108, the 103rd after the move") {
+  const int   stillReads  = 5;
+  const int   stepReads[] = { 108 - stillReads };
+  MouseMotion mouse;
+  for (int read = 0; read < stillReads; read++) {
+    mouse.readMouse();
+  }
+  mouse.move(1, 0);
+  checkStepReads(mouse, X_PLUS, stepReads, 1);
 }

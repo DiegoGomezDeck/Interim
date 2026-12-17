@@ -13,10 +13,15 @@ private:
   MouseMoves    _moves;
   MouseMovement _currentMove;
   bool          _yTurn;
+  int           _pollCounter;
 
   void startNextMove();
 
+  bool isStepDue() const;
+
   int alternateStep();
+
+  int step();
 
 public:
   MouseMotion();

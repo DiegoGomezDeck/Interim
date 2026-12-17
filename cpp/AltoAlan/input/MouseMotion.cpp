@@ -4,7 +4,8 @@
 MouseMotion::MouseMotion() :
   _moves(),
   _currentMove(),
-  _yTurn(false)
+  _yTurn(false),
+  _pollCounter(0)
 {
 }
 
@@ -13,20 +14,17 @@ void MouseMotion::startNextMove() {
   _moves.removeFirst();
 }
 
+bool MouseMotion::isStepDue() const {
+  return _pollCounter % _currentMove.pollRate() == 0;
+}
+
 int MouseMotion::alternateStep() {
   const bool stepsY = _yTurn;
   _yTurn            = !_yTurn;
   return stepsY ? _currentMove.stepY() : _currentMove.stepX();
 }
 
-void MouseMotion::move(int dx, int dy) {
-  _moves.add(dx, dy);
-}
-
-int MouseMotion::readMouse() {
-  if (_currentMove.isDone() && !_moves.isEmpty()) {
-    startNextMove();
-  }
+int MouseMotion::step() {
   if (_currentMove.isDiagonal()) {
     return alternateStep();
   }
@@ -37,4 +35,17 @@ int MouseMotion::readMouse() {
     return _currentMove.stepY();
   }
   return NO_MOTION;
+}
+
+void MouseMotion::move(int dx, int dy) {
+  _moves.add(dx, dy);
+}
+
+int MouseMotion::readMouse() {
+  if (_currentMove.isDone() && !_moves.isEmpty()) {
+    startNextMove();
+  }
+  const int bits = isStepDue() ? step() : NO_MOTION;
+  _pollCounter++;
+  return bits;
 }
