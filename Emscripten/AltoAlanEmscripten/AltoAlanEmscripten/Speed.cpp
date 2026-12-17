@@ -16,7 +16,7 @@ Speed::Speed(long long cycles, double millis, int frames, double frameMillis) :
 }
 
 double Speed::cyclesPerSecond() const {
-  return _cycles * MILLIS_PER_SECOND / _millis;
+  return static_cast<double>(_cycles) * MILLIS_PER_SECOND / _millis;
 }
 
 double Speed::realTimeRatio() const {
