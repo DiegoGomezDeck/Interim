@@ -2,6 +2,8 @@ package com.consultar.altoalan.cpu;
 
 public class UnemulatedFunctions implements TaskSpecificFunctions {
 
+   private static final short ALL_ONES = (short) 0177777;
+
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
       return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1.BLOCK
@@ -14,8 +16,13 @@ public class UnemulatedFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short busSource(BusSource bs) {
+   public short busSource(final MicroInstruction instruction, Registers registers) {
       throw new RuntimeException("task-specific bus source not emulated yet");
+   }
+
+   @Override
+   public short f1BusSource(final MicroInstruction instruction) {
+      return UnemulatedFunctions.ALL_ONES;
    }
 
    @Override
@@ -24,8 +31,13 @@ public class UnemulatedFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int executeF2(SpecialFunction2 f2, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
       throw new RuntimeException("task-specific F2 not emulated yet");
+   }
+
+   @Override
+   public boolean replacesLoadR(final MicroInstruction instruction) {
+      return false;
    }
 
    @Override
@@ -35,6 +47,10 @@ public class UnemulatedFunctions implements TaskSpecificFunctions {
 
    @Override
    public void switchedTo() {
+   }
+
+   @Override
+   public void executing() {
    }
 
    public void dispose() {

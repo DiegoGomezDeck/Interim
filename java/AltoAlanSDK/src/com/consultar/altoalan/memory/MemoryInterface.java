@@ -1,5 +1,6 @@
 package com.consultar.altoalan.memory;
 
+import com.consultar.altoalan.cpu.Task;
 import com.consultar.altoalan.words.Word16;
 
 public class MemoryInterface {
@@ -15,6 +16,8 @@ public class MemoryInterface {
 
    private final MainMemory _mainMemory;
    private short            _mar;
+   private Task             _task;
+   private boolean          _extended;
    private boolean          _referencing;
    private int              _cycle;
    private short            _firstWord;
@@ -34,6 +37,8 @@ public class MemoryInterface {
    public MemoryInterface(MainMemory mainMemory) {
       _mainMemory      = mainMemory;
       _mar             = (short) 0;
+      _task            = Task.EMULATOR;
+      _extended        = false;
       _referencing     = false;
       _cycle           = 0;
       _firstWord       = (short) 0;
@@ -57,8 +62,10 @@ public class MemoryInterface {
       return !_referencing || _cycle >= MemoryInterface.FIRST_LOAD_MD;
    }
 
-   public final void loadMAR(short address) {
+   public final void loadMAR(short address, Task task, boolean extended) {
       _mar             = address;
+      _task            = task;
+      _extended        = extended;
       _referencing     = true;
       _cycle           = MemoryInterface.MAR_CYCLE;
       _nextIsOtherWord = false;
@@ -70,10 +77,10 @@ public class MemoryInterface {
       }
       _cycle++;
       if (_cycle == MemoryInterface.FIRST_WORD_FETCHED) {
-         _firstWord = _mainMemory.read(_mar & 0xFFFF);
+         _firstWord = _mainMemory.read(_mar & 0xFFFF, _task, _extended);
       }
       else if (_cycle == MemoryInterface.OTHER_WORD_FETCHED) {
-         _otherWord = _mainMemory.read(otherAddress() & 0xFFFF);
+         _otherWord = _mainMemory.read(otherAddress() & 0xFFFF, _task, _extended);
       }
       else if (_cycle == MemoryInterface.REFERENCE_ENDED) {
          _referencing = false;
@@ -88,7 +95,7 @@ public class MemoryInterface {
       if (!_referencing || _cycle > MemoryInterface.LAST_LOAD_MD) {
          return;
       }
-      _mainMemory.write((takeOtherWord() ? otherAddress() : _mar) & 0xFFFF, word);
+      _mainMemory.write((takeOtherWord() ? otherAddress() : _mar) & 0xFFFF, word, _task, _extended);
    }
 
    public void dispose() {

@@ -74,6 +74,14 @@ public class Processor {
    }
 
    private short bus(final MicroInstruction instruction, Task task) {
+      final short word = gatedSources(instruction, task);
+      if (!instruction.hasTaskSpecificF1()) {
+         return word;
+      }
+      return Word16.fromInt(word & 0xFFFF & (taskSpecificFunctions(task).f1BusSource(instruction) & 0xFFFF));
+   }
+
+   private short gatedSources(final MicroInstruction instruction, Task task) {
       if (instruction.readsConstant()) {
          return constant(instruction);
       }
@@ -89,7 +97,7 @@ public class Processor {
          return _memoryInterface.readMD();
       }
       if (instruction.hasTaskSpecificBS()) {
-         return taskSpecificFunctions(task).busSource(instruction.bs());
+         return taskSpecificFunctions(task).busSource(instruction, _registers);
       }
       if (instruction.bs() == BusSource.READ_DISP) {
          return _emulatorFunctions.disp(_registers.ir());
@@ -110,7 +118,7 @@ public class Processor {
    }
 
    private void loadR(final MicroInstruction instruction, short shifterOutput, Task task) {
-      if (instruction.bs() == BusSource.LOAD_R && !instruction.readsConstant()) {
+      if (instruction.bs() == BusSource.LOAD_R && !instruction.readsConstant() && !taskSpecificFunctions(task).replacesLoadR(instruction)) {
          _registers.loadR(rsel(instruction, task), shifterOutput);
       }
    }
@@ -131,9 +139,9 @@ public class Processor {
       }
    }
 
-   private void startMemoryReference(final MicroInstruction instruction, short aluWord) {
+   private void startMemoryReference(final MicroInstruction instruction, short aluWord, Task task) {
       if (instruction.f1() == SpecialFunction1.LOAD_MAR) {
-         _memoryInterface.loadMAR(aluWord);
+         _memoryInterface.loadMAR(aluWord, task, instruction.f2() == SpecialFunction2.LOAD_MD);
       }
    }
 
@@ -159,7 +167,7 @@ public class Processor {
       if (!instruction.hasTaskSpecificF2()) {
          return _addressModifier.modify(instruction.f2(), busWord, shifterOutput, _registers.aluc0());
       }
-      return taskSpecificFunctions(task).executeF2(instruction.f2(), busWord, _registers);
+      return taskSpecificFunctions(task).executeF2(instruction, busWord, _registers);
    }
 
    private int execute(final MicroInstruction instruction, Task task) {
@@ -171,7 +179,7 @@ public class Processor {
       loadR(instruction, shifterOutput, task);
       loadT(instruction, busWord, aluOutput.word());
       loadL(instruction, aluOutput, task);
-      startMemoryReference(instruction, aluOutput.word());
+      startMemoryReference(instruction, aluOutput.word(), task);
       store(instruction, busWord);
       block(instruction, task);
       return modifier;
@@ -230,6 +238,10 @@ public class Processor {
       _taskSpecificFunctions[task.getValue()] = functions;
    }
 
+   public final void connectEthernet(EthernetInterface ethernet) {
+      _emulatorFunctions.connectEthernet(ethernet);
+   }
+
    public final PriorityEncoder priorityEncoder() {
       return _priorityEncoder;
    }
@@ -248,6 +260,7 @@ public class Processor {
       final Task             fetchingTask  = _currentTask;
       _memoryInterface.cycle();
       refuseUnemulated(instruction, executingTask);
+      taskSpecificFunctions(executingTask).executing();
       if (isSuspended(instruction)) {
          return;
       }

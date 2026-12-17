@@ -5,11 +5,11 @@ import com.consultar.altoalan.words.Word16;
 public class DiabloDrive {
 
    public static final int    WORD_TIMES    = 347;
-   private static final int   HEADER_SYNC   = 44;
+   public static final int    HEADER_SYNC   = 44;
+   public static final int    LABEL_SYNC    = 58;
+   public static final int    DATA_SYNC     = 78;
    private static final int   HEADER_WORDS  = 2;
-   private static final int   LABEL_SYNC    = 58;
    private static final int   LABEL_WORDS   = 8;
-   private static final int   DATA_SYNC     = 78;
    private static final int   DATA_WORDS    = 256;
    private static final short SYNC_WORD     = (short) 1;
    private static final short CHECKSUM_SEED = (short) 0521;
@@ -19,6 +19,7 @@ public class DiabloDrive {
    private int      _cylinder;
    private int      _head;
    private int      _sector;
+   private boolean  _modified;
    private short[]  _words = new short[347];
 
    private void loadSector() {
@@ -41,11 +42,38 @@ public class DiabloDrive {
       _words[sync + 1 + words] = Word16.fromInt(checksum);
    }
 
+   private void commitSector() {
+      if (!_modified) {
+         return;
+      }
+      _modified = false;
+      commitRecord(DiskRecord.HEADER, DiabloDrive.HEADER_SYNC, DiabloDrive.HEADER_WORDS);
+      commitRecord(DiskRecord.LABEL, DiabloDrive.LABEL_SYNC, DiabloDrive.LABEL_WORDS);
+      commitRecord(DiskRecord.DATA, DiabloDrive.DATA_SYNC, DiabloDrive.DATA_WORDS);
+   }
+
+   private void commitRecord(DiskRecord record, int sync, int words) {
+      for (int index = 0; index < words; index++) {
+         _pack.write(_cylinder, _head, _sector, record, words - 1 - index, _words[sync + 1 + index]);
+      }
+   }
+
+   private static boolean isRecordWord(int wordTime) {
+      return DiabloDrive.isRecordWordOf(wordTime, DiabloDrive.HEADER_SYNC, DiabloDrive.HEADER_WORDS)
+            || DiabloDrive.isRecordWordOf(wordTime, DiabloDrive.LABEL_SYNC, DiabloDrive.LABEL_WORDS)
+            || DiabloDrive.isRecordWordOf(wordTime, DiabloDrive.DATA_SYNC, DiabloDrive.DATA_WORDS);
+   }
+
+   private static boolean isRecordWordOf(int wordTime, int sync, int words) {
+      return wordTime > sync && wordTime <= sync + 1 + words;
+   }
+
    public DiabloDrive() {
       _pack     = null;
       _cylinder = 0;
       _head     = 0;
       _sector   = 0;
+      _modified = false;
       for (int wordTime = 0; wordTime < DiabloDrive.WORD_TIMES; wordTime++) {
          _words[wordTime] = DiabloDrive.NO_WORD;
       }
@@ -69,27 +97,41 @@ public class DiabloDrive {
    }
 
    public final void stepTowards(int cylinder) {
-      if (_cylinder < cylinder) {
-         _cylinder++;
+      if (_cylinder == cylinder) {
+         return;
       }
-      else if (_cylinder > cylinder) {
-         _cylinder--;
-      }
+      commitSector();
+      _cylinder += _cylinder < cylinder ? 1 : -1;
       loadSector();
    }
 
    public final void selectHead(int head) {
+      if (_head == head) {
+         return;
+      }
+      commitSector();
       _head = head;
       loadSector();
    }
 
    public final void selectSector(int sector) {
+      commitSector();
       _sector = sector;
       loadSector();
    }
 
    public final short read(int wordTime) {
       return isLoaded() ? _words[wordTime] : DiabloDrive.NO_WORD;
+   }
+
+   public final void write(int wordTime, short word) {
+      if (!isLoaded() || wordTime >= DiabloDrive.WORD_TIMES) {
+         return;
+      }
+      if (DiabloDrive.isRecordWord(wordTime)) {
+         _words[wordTime] = word;
+      }
+      _modified = true;
    }
 
    public void dispose() {

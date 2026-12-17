@@ -24,6 +24,10 @@ public class PriorityEncoder {
       _wakeup[task.getValue()] = false;
    }
 
+   public final boolean hasWakeup(Task task) {
+      return _wakeup[task.getValue()];
+   }
+
    public final Task highestPriorityTask() {
       int task = PriorityEncoder.TASK_COUNT - 1;
       while (!_wakeup[task]) {

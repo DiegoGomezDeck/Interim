@@ -68,6 +68,8 @@ public class DiskController {
    private boolean               _sendadr;
    private boolean               _bitCounterEnabled;
    private boolean               _wdinit;
+   private boolean               _kdataLoaded;
+   private boolean               _syncWordWritten;
    private short                 _inputData;
    private short                 _kdata;
    private short                 _kadr;
@@ -87,10 +89,11 @@ public class DiskController {
    }
 
    private void nextSector() {
-      _sector         = (_sector + 1) % DiskController.SECTORS;
-      _kstat          = Word16.fromInt((_kstat & 0xFFFF & ~(DiskController.SECTOR_BITS & 0xFFFF)) | (_sector << DiskController.SECTOR_SHIFT));
-      _sectorWordTime = 0;
-      _inputData      = (short) 0;
+      _sector          = (_sector + 1) % DiskController.SECTORS;
+      _kstat           = Word16.fromInt((_kstat & 0xFFFF & ~(DiskController.SECTOR_BITS & 0xFFFF)) | (_sector << DiskController.SECTOR_SHIFT));
+      _sectorWordTime  = 0;
+      _syncWordWritten = false;
+      _inputData       = (short) 0;
       if (_selectedDrive.isLoaded()) {
          clearKSTAT(DiskController.NOTRDY);
       }
@@ -105,9 +108,9 @@ public class DiskController {
       boolean     wakeup = !_seclate && !_wdinhib && !_bclksrc;
       if (!_seclate && (_wffo || _bitCounterEnabled)) {
          if (!_xferoff && isWrite()) {
-            throw new RuntimeException("disk writing not emulated yet");
+            writeWord();
          }
-         if (!_xferoff) {
+         else if (!_xferoff) {
             _inputData = word;
          }
          wakeup = wakeup || !_wdinhib;
@@ -115,8 +118,39 @@ public class DiskController {
       if (!isWrite() && !_wffo && (word & 0xFFFF) == (DiskController.SYNC_WORD & 0xFFFF)) {
          _bitCounterEnabled = true;
       }
+      else if (isWrite() && _wffo && (_kdata & 0xFFFF) == (DiskController.SYNC_WORD & 0xFFFF) && !_syncWordWritten) {
+         startRecordWrite();
+      }
       if (wakeup) {
          _wakeups.assertWakeup(Task.KWD);
+      }
+   }
+
+   private void writeWord() {
+      if (_kdataLoaded) {
+         _inputData   = _kdata;
+         _kdataLoaded = false;
+      }
+      if (_syncWordWritten) {
+         _selectedDrive.write(_sectorWordTime, _kdata);
+      }
+   }
+
+   private void startRecordWrite() {
+      _syncWordWritten = true;
+      _sectorWordTime  = recordSyncWordTime();
+   }
+
+   private int recordSyncWordTime() {
+      switch (_record) {
+      case 0:
+         return DiabloDrive.HEADER_SYNC;
+      case 1:
+         return DiabloDrive.LABEL_SYNC;
+      case 2:
+         return DiabloDrive.DATA_SYNC;
+      default:
+         return _sectorWordTime;
       }
    }
 
@@ -175,6 +209,8 @@ public class DiskController {
       _sendadr             = false;
       _bitCounterEnabled   = false;
       _wdinit              = false;
+      _kdataLoaded         = false;
+      _syncWordWritten     = false;
       _inputData           = (short) 0;
       _kdata               = (short) 0;
       _kadr                = (short) 0;
@@ -207,14 +243,16 @@ public class DiskController {
    }
 
    public final void loadKDATA(short bus) {
-      _kdata = bus;
+      _kdata       = bus;
+      _kdataLoaded = true;
    }
 
    public final void loadKADR(short bus) {
-      _kadr          = Word16.fromInt(bus & 0xFFFF & (DiskController.BUS_8_TO_14 & 0xFFFF));
-      _record        = 0;
-      _dataTransfer  = !DiskController.C_14.isSetIn(_kadr);
-      _selectedDrive = drive(DiskController.A_14.extractFrom(_kdata));
+      _kadr            = Word16.fromInt(bus & 0xFFFF & (DiskController.BUS_8_TO_14 & 0xFFFF));
+      _record          = 0;
+      _syncWordWritten = false;
+      _dataTransfer    = !DiskController.C_14.isSetIn(_kadr);
+      _selectedDrive   = drive(DiskController.A_14.extractFrom(_kdata));
       _selectedDrive.selectHead(DiskController.A_13.extractFrom(_kdata));
       if (DiskController.A_15.isSetIn(_kdata)) {
          _restore = true;
@@ -290,6 +328,7 @@ public class DiskController {
       }
       _kadr = Word16.shiftLeft(_kadr, DiskController.RECORD_SHIFT);
       _record++;
+      _syncWordWritten = false;
    }
 
    public final boolean swrnrdy() {

@@ -3,14 +3,18 @@ package com.consultar.altoalan.cpu;
 public class Registers {
 
    private static final int R_COUNT = 32;
+   private static final int S_BANKS = 8;
+   private static final int S_COUNT = Registers.S_BANKS * Registers.R_COUNT;
 
    private short[] _r = new short[32];
+   private short[] _s = new short[256];
    private short   _t;
    private short   _l;
    private short   _m;
    private short   _ir;
    private boolean _aluc0;
    private boolean _skip;
+   private boolean _carry;
 
    public Registers() {
       _t     = (short) 0;
@@ -19,8 +23,12 @@ public class Registers {
       _ir    = (short) 0;
       _aluc0 = false;
       _skip  = false;
+      _carry = false;
       for (int rsel = 0; rsel < Registers.R_COUNT; rsel++) {
          _r[rsel] = (short) 0;
+      }
+      for (int s = 0; s < Registers.S_COUNT; s++) {
+         _s[s] = (short) 0;
       }
    }
 
@@ -30,6 +38,14 @@ public class Registers {
 
    public final void loadR(int rsel, short word) {
       _r[rsel] = word;
+   }
+
+   public final short s(int bank, int rsel) {
+      return _s[bank * Registers.R_COUNT + rsel];
+   }
+
+   public final void loadS(int bank, int rsel, short word) {
+      _s[bank * Registers.R_COUNT + rsel] = word;
    }
 
    public final short t() {
@@ -78,6 +94,14 @@ public class Registers {
 
    public final void loadSKIP(boolean skip) {
       _skip = skip;
+   }
+
+   public final boolean carry() {
+      return _carry;
+   }
+
+   public final void loadCARRY(boolean carry) {
+      _carry = carry;
    }
 
    public void dispose() {

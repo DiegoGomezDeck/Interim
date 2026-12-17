@@ -40,28 +40,23 @@ void EthernetFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
 }
 
 int EthernetFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {
-  switch (instruction.f2()) {
-    case EODFCT:
-      _controller->writeOutputFIFO(bus);
-      return NONE;
-    case EOSFCT:
-      _controller->startOutput();
-      return NONE;
-    case ERBFCT:
-      return _controller->iocmd() << IOCMD_SHIFT;
-    case EEFCT:
-      _controller->endTransmission();
-      return NONE;
-    case EBFCT:
-      return ebfct();
-    case ECBFCT:
-      return _controller->fifoEmpty() ? NONE : NEXT_7;
-    case EISFCT:
-      _controller->startInput();
-      return NONE;
-    default:
-      return NONE;
+  const SpecialFunction2 f2 = instruction.f2();
+  if (f2 == EODFCT) {
+    _controller->writeOutputFIFO(bus);
+  } else if (f2 == EOSFCT) {
+    _controller->startOutput();
+  } else if (f2 == ERBFCT) {
+    return _controller->iocmd() << IOCMD_SHIFT;
+  } else if (f2 == EEFCT) {
+    _controller->endTransmission();
+  } else if (f2 == EBFCT) {
+    return ebfct();
+  } else if (f2 == ECBFCT) {
+    return _controller->fifoEmpty() ? NONE : NEXT_7;
+  } else if (f2 == EISFCT) {
+    _controller->startInput();
   }
+  return NONE;
 }
 
 int EthernetFunctions::ebfct() const {

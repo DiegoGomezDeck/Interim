@@ -26,6 +26,27 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final int         SWAT              = 037;
    private static final int         SWAT_DISPATCH     = 017;
    private static final int         TRAP_DISPATCH     = 016;
+   private static final int         COM               = 0;
+   private static final int         MOV               = 2;
+   private static final int         AND               = 7;
+   private static final int         CY_Z              = 1;
+   private static final int         CY_O              = 2;
+   private static final int         CY_C              = 3;
+   private static final int         SKP               = 1;
+   private static final int         SZC               = 2;
+   private static final int         SNC               = 3;
+   private static final int         SZR               = 4;
+   private static final int         SNR               = 5;
+   private static final int         SEZ               = 6;
+   private static final int         SBN               = 7;
+   private static final short       ALL_ONES          = (short) 0177777;
+   private static final int         S_BANK            = 0;
+   private static final short       SOFTWARE_BOOT     = (short) 0100000;
+   private static final short       ORBIT             = (short) 4;
+   private static final short       TRIDENT_OUTPUT    = (short) 020;
+   private static final short       TRIDENT_INPUT     = (short) 040;
+   private static final short       ETHERNET_COMMANDS = (short) 3;
+   private static final int         LREG              = 0;
    private static final Word16Field BUS_0             = new Word16Field(15, 1);
    private static final Word16Field BUS_5_TO_7        = new Word16Field(8, 3);
    private static final Word16Field BUS_15            = new Word16Field(0, 1);
@@ -35,13 +56,88 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final Word16Field IR_3_TO_7         = new Word16Field(8, 5);
    private static final Word16Field IR_4_TO_7         = new Word16Field(8, 4);
    private static final Word16Field IR_5              = new Word16Field(10, 1);
+   private static final Word16Field IR_5_TO_7         = new Word16Field(8, 3);
    private static final Word16Field IR_6_TO_7         = new Word16Field(8, 2);
    private static final Word16Field IR_8              = new Word16Field(7, 1);
    private static final Word16Field IR_8_TO_9         = new Word16Field(6, 2);
    private static final Word16Field IR_8_TO_15        = new Word16Field(0, 8);
+   private static final Word16Field IR_10_TO_11       = new Word16Field(4, 2);
+   private static final Word16Field IR_12             = new Word16Field(3, 1);
+   private static final Word16Field IR_13_TO_15       = new Word16Field(0, 3);
+
+   private final Shifter       _shifter;
+   private NoEthernetInterface _noEthernet;
+   private EthernetInterface   _ethernet;
 
    private boolean isEmulated(SpecialFunction2 f2) {
-      return f2 == EmulatorFunctions.BUSODD || f2 == EmulatorFunctions.LOAD_IR || f2 == EmulatorFunctions.IDISP || f2 == EmulatorFunctions.ACSOURCE;
+      return f2 == EmulatorFunctions.BUSODD || f2 == EmulatorFunctions.MAGIC || f2 == EmulatorFunctions.LOAD_DNS || f2 == EmulatorFunctions.ACDEST
+            || f2 == EmulatorFunctions.LOAD_IR || f2 == EmulatorFunctions.IDISP || f2 == EmulatorFunctions.ACSOURCE;
+   }
+
+   private int accumulator(final MicroInstruction instruction, int irField) {
+      return (instruction.rsel() & ~EmulatorFunctions.ACCUMULATOR_BITS) | (irField ^ EmulatorFunctions.ACCUMULATOR_BITS);
+   }
+
+   private void doNovelShifts(final MicroInstruction instruction, Registers registers) {
+      final boolean carryIn = carryOfFunction(registers.ir(), carryOfCY(registers.ir(), registers.carry()), registers.aluc0());
+      final short   result  = _shifter.rotate(instruction.f1(), registers.l(), carryIn);
+      final boolean carry   = _shifter.rotatedCarry(instruction.f1(), registers.l(), carryIn);
+      registers.loadSKIP(skips(registers.ir(), result, carry));
+      if (!EmulatorFunctions.IR_12.isSetIn(registers.ir())) {
+         registers.loadR(rsel(instruction, registers), result);
+         registers.loadCARRY(carry);
+      }
+   }
+
+   private void doMagicShifts(final MicroInstruction instruction, Registers registers) {
+      if (instruction.bs() == BusSource.LOAD_R && !instruction.readsConstant()) {
+         registers.loadR(rsel(instruction, registers), _shifter.magic(instruction.f1(), registers.l(), registers.t()));
+      }
+   }
+
+   private boolean skips(short ir, short result, boolean carry) {
+      switch (EmulatorFunctions.IR_13_TO_15.extractFrom(ir)) {
+      case EmulatorFunctions.SKP:
+         return true;
+      case EmulatorFunctions.SZC:
+         return !carry;
+      case EmulatorFunctions.SNC:
+         return carry;
+      case EmulatorFunctions.SZR:
+         return (result & 0xFFFF) == 0;
+      case EmulatorFunctions.SNR:
+         return (result & 0xFFFF) != 0;
+      case EmulatorFunctions.SEZ:
+         return (result & 0xFFFF) == 0 || !carry;
+      case EmulatorFunctions.SBN:
+         return (result & 0xFFFF) != 0 && carry;
+      default:
+         return false;
+      }
+   }
+
+   private boolean carryOfCY(short ir, boolean carry) {
+      switch (EmulatorFunctions.IR_10_TO_11.extractFrom(ir)) {
+      case EmulatorFunctions.CY_Z:
+         return false;
+      case EmulatorFunctions.CY_O:
+         return true;
+      case EmulatorFunctions.CY_C:
+         return !carry;
+      default:
+         return carry;
+      }
+   }
+
+   private boolean carryOfFunction(short ir, boolean carry, boolean aluc0) {
+      switch (EmulatorFunctions.IR_5_TO_7.extractFrom(ir)) {
+      case EmulatorFunctions.COM:
+      case EmulatorFunctions.MOV:
+      case EmulatorFunctions.AND:
+         return carry;
+      default:
+         return carry != aluc0;
+      }
    }
 
    private int modify(SpecialFunction2 f2, short bus, short ir) {
@@ -134,44 +230,101 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       }
    }
 
-   public static final SpecialFunction2 BUSODD   = SpecialFunction2.TASK_SPECIFIC_10;
-   public static final SpecialFunction2 LOAD_IR  = SpecialFunction2.TASK_SPECIFIC_14;
-   public static final SpecialFunction2 IDISP    = SpecialFunction2.TASK_SPECIFIC_15;
-   public static final SpecialFunction2 ACSOURCE = SpecialFunction2.TASK_SPECIFIC_16;
+   private void startf(short bus) {
+      if ((bus & 0xFFFF & (EmulatorFunctions.SOFTWARE_BOOT & 0xFFFF)) != 0) {
+         throw new RuntimeException("STARTF software boot not emulated yet");
+      }
+      if ((bus & 0xFFFF) == (EmulatorFunctions.ORBIT & 0xFFFF) || (bus & 0xFFFF) == (EmulatorFunctions.TRIDENT_OUTPUT & 0xFFFF)
+            || (bus & 0xFFFF) == (EmulatorFunctions.TRIDENT_INPUT & 0xFFFF)) {
+         throw new RuntimeException("STARTF for the Orbit and the Trident not emulated yet");
+      }
+      if ((bus & 0xFFFF) >= 1 && (bus & 0xFFFF) <= (EmulatorFunctions.ETHERNET_COMMANDS & 0xFFFF)) {
+         _ethernet.startf(bus);
+      }
+   }
+
+   public static final SpecialFunction1 RSNF           = SpecialFunction1.TASK_SPECIFIC_16;
+   public static final SpecialFunction1 STARTF         = SpecialFunction1.TASK_SPECIFIC_17;
+   public static final BusSource        READ_SLOCATION = BusSource.TASK_SPECIFIC_3;
+   public static final BusSource        LOAD_SLOCATION = BusSource.TASK_SPECIFIC_4;
+   public static final SpecialFunction2 BUSODD         = SpecialFunction2.TASK_SPECIFIC_10;
+   public static final SpecialFunction2 MAGIC          = SpecialFunction2.TASK_SPECIFIC_11;
+   public static final SpecialFunction2 LOAD_DNS       = SpecialFunction2.TASK_SPECIFIC_12;
+   public static final SpecialFunction2 ACDEST         = SpecialFunction2.TASK_SPECIFIC_13;
+   public static final SpecialFunction2 LOAD_IR        = SpecialFunction2.TASK_SPECIFIC_14;
+   public static final SpecialFunction2 IDISP          = SpecialFunction2.TASK_SPECIFIC_15;
+   public static final SpecialFunction2 ACSOURCE       = SpecialFunction2.TASK_SPECIFIC_16;
+
+   public EmulatorFunctions() {
+      _shifter    = new Shifter();
+      _noEthernet = new NoEthernetInterface();
+      _ethernet   = _noEthernet;
+   }
+
+   public final void connectEthernet(EthernetInterface ethernet) {
+      _ethernet = ethernet;
+   }
 
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
-      return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1.BLOCK
-            && (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
+      return (!instruction.hasTaskSpecificF1() || instruction.f1() == EmulatorFunctions.RSNF || instruction.f1() == EmulatorFunctions.STARTF)
+            && instruction.f1() != SpecialFunction1.BLOCK && (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
    }
 
    @Override
    public int rsel(final MicroInstruction instruction, final Registers registers) {
       if (instruction.f2() == EmulatorFunctions.ACSOURCE) {
-         return (instruction.rsel() & ~EmulatorFunctions.ACCUMULATOR_BITS)
-               | (EmulatorFunctions.IR_1_TO_2.extractFrom(registers.ir()) ^ EmulatorFunctions.ACCUMULATOR_BITS);
+         return accumulator(instruction, EmulatorFunctions.IR_1_TO_2.extractFrom(registers.ir()));
+      }
+      if (instruction.f2() == EmulatorFunctions.ACDEST || instruction.f2() == EmulatorFunctions.LOAD_DNS) {
+         return accumulator(instruction, EmulatorFunctions.IR_3_TO_4.extractFrom(registers.ir()));
       }
       return instruction.rsel();
    }
 
    @Override
-   public short busSource(BusSource bs) {
-      throw new RuntimeException("_SLOCATION and SLOCATION_ not emulated yet");
+   public short busSource(final MicroInstruction instruction, Registers registers) {
+      if (instruction.bs() == EmulatorFunctions.LOAD_SLOCATION) {
+         registers.loadS(EmulatorFunctions.S_BANK, instruction.rsel(), registers.m());
+         return EmulatorFunctions.ALL_ONES;
+      }
+      if (instruction.rsel() == EmulatorFunctions.LREG) {
+         return registers.m();
+      }
+      return registers.s(EmulatorFunctions.S_BANK, instruction.rsel());
+   }
+
+   @Override
+   public short f1BusSource(final MicroInstruction instruction) {
+      return instruction.f1() == EmulatorFunctions.RSNF ? _ethernet.rsnf() : EmulatorFunctions.ALL_ONES;
    }
 
    @Override
    public void executeF1(SpecialFunction1 f1, short bus) {
-      throw new RuntimeException("the emulator's task-specific F1s not emulated yet");
+      if (f1 == EmulatorFunctions.STARTF) {
+         startf(bus);
+      }
    }
 
    @Override
-   public int executeF2(SpecialFunction2 f2, short bus, Registers registers) {
-      final int modifier = modify(f2, bus, registers.ir());
-      if (f2 == EmulatorFunctions.LOAD_IR) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+      final int modifier = modify(instruction.f2(), bus, registers.ir());
+      if (instruction.f2() == EmulatorFunctions.LOAD_IR) {
          registers.loadIR(bus);
          registers.loadSKIP(false);
       }
+      if (instruction.f2() == EmulatorFunctions.LOAD_DNS) {
+         doNovelShifts(instruction, registers);
+      }
+      if (instruction.f2() == EmulatorFunctions.MAGIC) {
+         doMagicShifts(instruction, registers);
+      }
       return modifier;
+   }
+
+   @Override
+   public boolean replacesLoadR(final MicroInstruction instruction) {
+      return instruction.f2() == EmulatorFunctions.LOAD_DNS || instruction.f2() == EmulatorFunctions.MAGIC;
    }
 
    @Override
@@ -181,6 +334,10 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    @Override
    public void switchedTo() {
+   }
+
+   @Override
+   public void executing() {
    }
 
    public final short disp(short ir) {

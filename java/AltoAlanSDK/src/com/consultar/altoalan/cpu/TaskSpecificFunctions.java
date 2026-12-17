@@ -8,14 +8,20 @@ public interface TaskSpecificFunctions {
 
    int rsel(final MicroInstruction instruction, final Registers registers);
 
-   short busSource(BusSource bs);
+   short busSource(final MicroInstruction instruction, Registers registers);
+
+   short f1BusSource(final MicroInstruction instruction);
 
    void executeF1(SpecialFunction1 f1, short bus);
 
-   int executeF2(SpecialFunction2 f2, short bus, Registers registers);
+   int executeF2(final MicroInstruction instruction, short bus, Registers registers);
+
+   boolean replacesLoadR(final MicroInstruction instruction);
 
    void block();
 
    void switchedTo();
+
+   void executing();
 
 }
