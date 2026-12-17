@@ -33,3 +33,10 @@ const MicroInstruction& MicroInstructionBanks::read(Task task, int address) cons
 void MicroInstructionBanks::switchMode(Task task) {
   _banks[(int) task] = bank(task) == MicroInstructionBank::ROM0 ? MicroInstructionBank::RAM0 : MicroInstructionBank::ROM0;
 }
+
+void MicroInstructionBanks::reset() {
+  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    _banks[task] = (_resetModeRegister & (1 << task)) != 0 ? MicroInstructionBank::ROM0 : MicroInstructionBank::RAM0;
+  }
+  _resetModeRegister = ALL_ONES;
+}

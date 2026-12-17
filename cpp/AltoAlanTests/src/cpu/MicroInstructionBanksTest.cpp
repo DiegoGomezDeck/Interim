@@ -57,3 +57,19 @@ TEST_CASE("MicroInstructionBanks RMR<- loads the reset mode register, leaving ev
   CHECK(banks.resetModeRegister() == emulatorInRAM0);
   CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::ROM0);
 }
+
+TEST_CASE("MicroInstructionBanks reset starts each task in ROM0 if its bit of the reset mode register is 1, in RAM0 if it is 0, the low-order bit for task 0 and the high-order bit for task 15, and sets the register back to all ones (manual 8.4)") {
+  const unsigned short  allOnes           = 0177777;
+  const unsigned short  tasks0And17InRAM0 = 0077776;
+  ControlRAM            rom0;
+  ControlRAM            ram0;
+  MicroInstructionBanks banks(&rom0, &ram0);
+  banks.switchMode(Task::KSEC);
+  banks.loadResetModeRegister(tasks0And17InRAM0);
+  banks.reset();
+  for (int task = 0; task < TASKS; task++) {
+    const MicroInstructionBank expected = (Task) task == Task::EMULATOR || (Task) task == Task::UNUSED_17 ? MicroInstructionBank::RAM0 : MicroInstructionBank::ROM0;
+    CHECK(banks.bank((Task) task) == expected);
+  }
+  CHECK(banks.resetModeRegister() == allOnes);
+}

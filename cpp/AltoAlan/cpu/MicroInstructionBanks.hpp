@@ -30,6 +30,8 @@ public:
 
   void switchMode(Task task);
 
+  void reset();
+
 };
 
 
