@@ -274,3 +274,6 @@ int EmulatorFunctions::acsourceOfIR3To7(int ir3To7) const {
       return TRAP_DISPATCH;
   }
 }
+
+void EmulatorFunctions::executing() {
+}

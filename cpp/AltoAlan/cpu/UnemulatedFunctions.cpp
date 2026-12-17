@@ -37,3 +37,6 @@ void UnemulatedFunctions::block() {
 
 void UnemulatedFunctions::switchedTo() {
 }
+
+void UnemulatedFunctions::executing() {
+}

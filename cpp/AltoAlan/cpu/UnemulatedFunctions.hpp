@@ -27,6 +27,8 @@ public:
 
   void switchedTo();
 
+  void executing();
+
 };
 
 

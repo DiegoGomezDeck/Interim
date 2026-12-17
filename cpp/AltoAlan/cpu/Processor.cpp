@@ -81,6 +81,7 @@ void Processor::cycle() {
   const Task              fetchingTask  = _currentTask;
   _memoryInterface.cycle();
   refuseUnemulated(instruction, executingTask);
+  taskSpecificFunctions(executingTask)->executing();
   if (isSuspended(instruction)) {
     return;
   }

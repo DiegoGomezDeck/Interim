@@ -143,6 +143,8 @@ public:
 
   void switchedTo();
 
+  void executing();
+
   unsigned short disp(unsigned short ir) const;
 
 };

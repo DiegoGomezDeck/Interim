@@ -80,3 +80,6 @@ int DiskFunctions::diskCondition(SpecialFunction2 f2) const {
 int DiskFunctions::condition(bool flag) const {
   return flag ? ONE : NONE;
 }
+
+void DiskFunctions::executing() {
+}

@@ -31,6 +31,8 @@ public:
 
   virtual void switchedTo() = 0;
 
+  virtual void executing() = 0;
+
 };
 
 

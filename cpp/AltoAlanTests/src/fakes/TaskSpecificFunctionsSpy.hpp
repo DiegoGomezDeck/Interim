@@ -13,6 +13,7 @@ private:
   unsigned short   _f1Bus;
   int              _blocks;
   int              _switches;
+  int              _executions;
 
 public:
   explicit TaskSpecificFunctionsSpy(unsigned short busSource) :
@@ -20,7 +21,8 @@ public:
   _f1(SpecialFunction1::NONE),
   _f1Bus(0),
   _blocks(0),
-  _switches(0)
+  _switches(0),
+  _executions(0)
   {
   }
 
@@ -30,6 +32,14 @@ public:
 
   void switchedTo() override {
     _switches++;
+  }
+
+  int executions() const {
+    return _executions;
+  }
+
+  void executing() override {
+    _executions++;
   }
 
   int blocks() const {

@@ -1397,3 +1397,24 @@ TEST_CASE("Processor tells a task's functions when the processor switches to the
   processor.cycle();
   CHECK(functions.switches() == 1);
 }
+
+TEST_CASE("Processor tells the executing task's functions every cycle it executes, or tries to execute, one of their microinstructions, also while memory suspends it, as ContrAlto 2's Ethernet task clears its countdown wakeup") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_101B));
+  memory.store(MI_101B, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory               mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  CHECK(functions.executions() == 0);
+  processor.cycle();
+  CHECK(functions.executions() == 1);
+  processor.cycle();
+  processor.cycle();
+  CHECK(functions.executions() == 3);
+  CHECK(processor.onDeckAddress() == MI_101B);
+}
