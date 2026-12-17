@@ -10,14 +10,23 @@ public:
   static const int CAPACITY = 64;
 
 private:
+  static const int STROKES_PER_KEY = 2;
+
   InputDevices* const _devices;
   const int           _firstCycle;
+  const int           _downCycles;
   AltoKey             _keys[CAPACITY];
   int                 _keyCount;
-  int                 _nextKey;
+  int                 _nextStroke;
+
+  static bool isKeyDown(int stroke);
+
+  int strokeCycle(int stroke) const;
+
+  void play(int stroke);
 
 public:
-  KeySchedule(InputDevices* devices, int firstCycle);
+  KeySchedule(InputDevices* devices, int firstCycle, int downCycles);
 
   void type(AltoKey key);
 

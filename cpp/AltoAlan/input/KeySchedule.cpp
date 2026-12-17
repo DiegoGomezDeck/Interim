@@ -1,12 +1,30 @@
 #include "KeySchedule.hpp"
 
 
-KeySchedule::KeySchedule(InputDevices* devices, int firstCycle) :
+KeySchedule::KeySchedule(InputDevices* devices, int firstCycle, int downCycles) :
   _devices(devices),
   _firstCycle(firstCycle),
+  _downCycles(downCycles),
   _keyCount(0),
-  _nextKey(0)
+  _nextStroke(0)
 {
+}
+
+bool KeySchedule::isKeyDown(int stroke) {
+  return stroke % STROKES_PER_KEY == 0;
+}
+
+int KeySchedule::strokeCycle(int stroke) const {
+  return isKeyDown(stroke) ? _firstCycle : _firstCycle + _downCycles;
+}
+
+void KeySchedule::play(int stroke) {
+  const AltoKey key = _keys[stroke / STROKES_PER_KEY];
+  if (isKeyDown(stroke)) {
+    _devices->keyDown(key);
+    return;
+  }
+  _devices->keyUp(key);
 }
 
 void KeySchedule::type(AltoKey key) {
@@ -15,8 +33,8 @@ void KeySchedule::type(AltoKey key) {
 }
 
 void KeySchedule::playUntil(int cycle) {
-  while (_nextKey < _keyCount && _firstCycle <= cycle) {
-    _devices->keyDown(_keys[_nextKey]);
-    _nextKey++;
+  while (_nextStroke < _keyCount * STROKES_PER_KEY && strokeCycle(_nextStroke) <= cycle) {
+    play(_nextStroke);
+    _nextStroke++;
   }
 }
