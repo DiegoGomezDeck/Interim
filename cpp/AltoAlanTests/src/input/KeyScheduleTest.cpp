@@ -4,6 +4,8 @@
 #include "input/InputDevices.hpp"
 #include "input/KeySchedule.hpp"
 
+#include <stdexcept>
+
 
 static const int KBDAD          = 0177034;
 static const int KEYBOARD_WORDS = 4;
@@ -60,4 +62,13 @@ TEST_CASE("KeySchedule presses each next key typed its down and up cycles after 
   CHECK(readsAlike(devices, bDown));
   schedule.playUntil(secondCycle + DOWN_CYCLES);
   CHECK(readsAlike(devices, idle));
+}
+
+TEST_CASE("KeySchedule refuses a key past its capacity") {
+  InputDevices devices;
+  KeySchedule  schedule(&devices, FIRST_CYCLE, DOWN_CYCLES, UP_CYCLES);
+  for (int key = 0; key < KeySchedule::CAPACITY; key++) {
+    schedule.type(AltoKey::A);
+  }
+  CHECK_THROWS_AS(schedule.type(AltoKey::A), std::logic_error);
 }

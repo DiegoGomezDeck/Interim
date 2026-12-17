@@ -1,5 +1,7 @@
 #include "KeySchedule.hpp"
 
+#include <stdexcept>
+
 
 KeySchedule::KeySchedule(InputDevices* devices, int firstCycle, int downCycles, int upCycles) :
   _devices(devices),
@@ -30,6 +32,9 @@ void KeySchedule::play(int stroke) {
 }
 
 void KeySchedule::type(AltoKey key) {
+  if (_keyCount == CAPACITY) {
+    throw std::logic_error("a KeySchedule holds 64 keys");
+  }
   _keys[_keyCount] = key;
   _keyCount++;
 }
