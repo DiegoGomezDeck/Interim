@@ -4,6 +4,8 @@ SDK_SOURCES="${ROOT}/java/AltoAlanSDK/src"
 SDK_CLASSES="${ROOT}/build/java/AltoAlanSDK"
 HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/AltoAlanBabel/src"
 BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
+WASM_BUILD="${WASM_BUILD:-${ROOT}/build/AltoAlanEmscripten}"
+RESOURCES="${ALTOALAN_RESOURCES:-${ROOT}/resources}"
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
 EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
 PLAYWRIGHT_VERSION="1.56.1"
@@ -100,6 +102,18 @@ runBrowserTestsInContainer() {
 
 installPlaywrightCore() {
    echo "if [ ! -d /dependencies/node_modules/playwright-core ]; then npm install --prefix /dependencies --no-save --cache /dependencies/.npm playwright-core@${PLAYWRIGHT_VERSION}; fi"
+}
+
+serveWasm() {
+   local mode="${1:-release}" port="${2:-8000}"
+   local page="${WASM_BUILD}/${mode}/app"
+   if [ ! -d "${page}" ]; then
+      echo "- No page in ${page}: run ./build-wasm.sh MODE=${mode} first"
+      exit 1
+   fi
+   ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
+   echo "AltoAlan: http://127.0.0.1:${port}/?resources=restricted/contralto2&disk=xmsmall.dsk"
+   python3 -m http.server "${port}" --bind 127.0.0.1 --directory "${page}"
 }
 
 clean() {

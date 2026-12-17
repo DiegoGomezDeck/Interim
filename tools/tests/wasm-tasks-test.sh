@@ -109,4 +109,28 @@ assertRecorded "make -C ${ROOT}/Emscripten MODE=release unit-test tests
 node ${ROOT}/Emscripten/test/run-tests.js ${ROOT}/build/AltoAlanEmscripten/release" \
    "testWasm without a CONTAINER_RUNTIME builds with the local em++ and runs run-tests.js with the local node"
 
+installRecordingCommand python3
+
+FAKE_BUILD="${FAKES}/build"
+FAKE_RESOURCES="${FAKES}/resources"
+
+WASM_BUILD="${FAKE_BUILD}" runTask serveWasm
+assertRecorded "exit 1" "serveWasm without a built page fails without serving"
+assertOutput "- No page in ${FAKE_BUILD}/release/app: run ./build-wasm.sh MODE=release first" \
+   "serveWasm without a built page says how to build it"
+
+mkdir -p "${FAKE_BUILD}/release/app" "${FAKE_BUILD}/debug/app" "${FAKE_RESOURCES}/restricted"
+
+WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+assertRecorded "python3 -m http.server 8000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/release/app" \
+   "serveWasm serves the release page on 127.0.0.1:8000 with python3"
+assertEquals "${FAKE_RESOURCES}/restricted" "$(readlink "${FAKE_BUILD}/release/app/restricted")" \
+   "serveWasm links the page's restricted/ to the checkout's resources/restricted, never copied"
+assertOutput "AltoAlan: http://127.0.0.1:8000/?resources=restricted/contralto2&disk=xmsmall.dsk" \
+   "serveWasm prints the page's address, booting xmsmall.dsk from the served resources"
+
+WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm debug 9000
+assertRecorded "python3 -m http.server 9000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/debug/app" \
+   "serveWasm debug 9000 serves the debug page on port 9000"
+
 [ "${FAILURES}" -eq 0 ]
