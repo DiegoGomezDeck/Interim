@@ -12,6 +12,7 @@
 #include "cpu/Task.hpp"
 #include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/MouseSpy.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "memory/MainMemory.hpp"
 #include "words/Word16.hpp"
@@ -520,6 +521,25 @@ TEST_CASE("Processor _MD ANDs onto the BUS the constant ROM word addressed by RS
     processor.cycle();
   }
   CHECK(processor.registers().l() == masked);
+}
+
+TEST_CASE("Processor _MOUSE puts the MOUSE bits of the connected mouse on BUS[12-15], ANDed with the constant ROM word addressed by RSELECT.BS, as MRT's SINK_ MOUSE, BUS with $M17 (manual 2.1, 2.2)") {
+  const int                  r5        = 5;
+  const int                  r5Mouse   = 056;
+  const unsigned short       m17       = 017;
+  const int                  xMinusOne = 3;
+  const unsigned short       movedLeft = 3;
+  MicroInstructionMemoryFake memory;
+  ConstantMemoryFake         constants;
+  MouseSpy                   mouse(xMinusOne);
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_MOUSE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  constants.store(r5Mouse, m17);
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &constants, &mainMemory);
+  processor.connectMouse(&mouse);
+  processor.cycle();
+  CHECK(processor.registers().l() == movedLeft);
+  CHECK(mouse.reads() == 1);
 }
 
 TEST_CASE("Processor refuses the emulator's task-specific F1s SWMODE, WRTRAM, RDRAM, RMR_, 14B and ESRB_ until the RAM board is emulated (manual 2.1, 8, appendix A)") {

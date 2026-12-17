@@ -11,6 +11,7 @@
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
+#include "cpu/Mouse.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/Shifter.hpp"
@@ -111,6 +112,8 @@ public:
   void connect(Task task, TaskSpecificFunctions* functions);
 
   void connectEthernet(EthernetInterface* ethernet);
+
+  void connectMouse(Mouse* mouse);
 
   PriorityEncoder* priorityEncoder();
 

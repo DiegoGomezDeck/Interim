@@ -63,6 +63,10 @@ void Processor::connectEthernet(EthernetInterface* ethernet) {
   _emulatorFunctions.connectEthernet(ethernet);
 }
 
+void Processor::connectMouse(Mouse* mouse) {
+  _bus.connectMouse(mouse);
+}
+
 PriorityEncoder* Processor::priorityEncoder() {
   return &_priorityEncoder;
 }
