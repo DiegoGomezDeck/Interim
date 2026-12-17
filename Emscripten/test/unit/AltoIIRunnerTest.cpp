@@ -3,11 +3,13 @@
 #include "AltoIIRunner.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/FNV1a.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
 #include "platform/DiskPackFile.hpp"
 #include "platform/PROMImageFiles.hpp"
@@ -59,6 +61,16 @@ public:
 
 const char* const FailingMicroInstructionMemoryFake::FAILURE = "not emulated yet";
 
+static unsigned int frameHash(const FrameBuffer& frame) {
+  FNV1a hash;
+  for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
+    for (int word = 0; word < FrameBuffer::SCANLINE_WORDS; word++) {
+      hash.addWord16(frame.word(scanline, word));
+    }
+  }
+  return hash.hash();
+}
+
 class ZeroConstantMemoryFake : public ConstantMemory {
 public:
   unsigned short read(int address) const override {
@@ -102,23 +114,23 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
   CHECK(runner.cycles() == haltedAt);
 }
 
-TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs until the first _SLOCATION, in its 94th frame, 9199543 microcycles from reset, as the disk boot acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
-  const long long           slocationCycle = 9199543;
-  const int                 frames         = (int) (slocationCycle / AltoIIRunner::CYCLES_PER_FRAME) + 1;
+TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer equals ContrAlto 2's at 60000000, banner, prompt and cursor, as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
+  const long long           executiveCycle = 60000000;
+  const int                 frames         = (int) (executiveCycle / AltoIIRunner::CYCLES_PER_FRAME) + 1;
+  const unsigned int        contrAltoFrame = 0x10F28894u;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
-  const DiskPackFile        pack(AltoIIDisks::path("xmsmall.dsk"));
+  DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   AltoIIRunner              runner(&alto);
   alto.loadPack(0, &pack);
-  for (int frame = 1; frame < frames; frame++) {
+  for (int frame = 0; frame < frames; frame++) {
     runner.runFrame();
   }
   CHECK(!runner.isHalted());
-  runner.runFrame();
-  CHECK(runner.isHalted());
-  CHECK(runner.cycles() == slocationCycle);
-  CHECK(runner.haltReason() == "task-specific function not emulated yet");
+  CHECK(runner.haltReason() == "");
+  CHECK(runner.cycles() == (long long) frames * AltoIIRunner::CYCLES_PER_FRAME);
+  CHECK(frameHash(alto.frameBuffer()) == contrAltoFrame);
 }
