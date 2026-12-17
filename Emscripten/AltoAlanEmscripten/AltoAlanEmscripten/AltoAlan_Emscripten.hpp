@@ -2,8 +2,8 @@
 #define AltoAlan_Emscripten_hpp
 
 #include "AltoIIRunner.hpp"
-#include "DisplayFrameScreen.hpp"
 #include "Display_Emscripten.hpp"
+#include "FrameBufferScreen.hpp"
 #include "InputDevices_Emscripten.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -21,7 +21,7 @@ private:
   const ConstantROM         _constants;
   InputDevices              _devices;
   AltoII                    _alto;
-  DisplayFrameScreen        _screen;
+  FrameBufferScreen         _screen;
   AltoIIRunner              _runner;
   Display_Emscripten        _display;
   InputDevices_Emscripten   _input;
@@ -31,7 +31,7 @@ private:
 public:
   AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms);
 
-  void loadPack(int drive, const DiskPack* pack);
+  void loadPack(int drive, DiskPack* pack);
 
   void start();
 

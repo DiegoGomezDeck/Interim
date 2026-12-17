@@ -8,7 +8,7 @@ This folder is outside `cpp/`, so Babel never converts it.
 
 - `AltoAlanEmscripten/AltoAlanEmscripten/`: the host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the rest is
   plain C++, tested natively.
-  - `AltoScreen` (interface) and `DisplayFrameScreen` (its Adapter over the core's `DisplayFrame`): all the host
+  - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
   - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
   - `AltoIIRunner`: one browser frame of the `AltoII`, 98039 cycles; halts at what is not emulated yet.

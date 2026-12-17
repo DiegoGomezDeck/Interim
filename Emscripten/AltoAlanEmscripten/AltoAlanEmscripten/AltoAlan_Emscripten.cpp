@@ -15,7 +15,7 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _constants(proms),
   _devices(),
   _alto(&_microcode, &_constants, &_devices),
-  _screen(&_alto.displayFrame()),
+  _screen(&_alto.frameBuffer()),
   _runner(&_alto),
   _display(canvasID, &_screen),
   _input(canvasID, &_devices)
@@ -23,7 +23,7 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _alto.connectMouse(_devices.mouse());
 }
 
-void AltoAlan_Emscripten::loadPack(int drive, const DiskPack* pack) {
+void AltoAlan_Emscripten::loadPack(int drive, DiskPack* pack) {
   _alto.loadPack(drive, pack);
 }
 
