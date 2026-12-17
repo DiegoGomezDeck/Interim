@@ -1,16 +1,20 @@
 #include "AltoAlan_Emscripten.hpp"
+#include "MonospaceConsoleText.hpp"
 #include "banner/AltoBanner.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 
 #include <emscripten/bind.h>
+#include <emscripten/val.h>
 
-#include <cstdio>
 #include <exception>
 #include <string>
 
+using emscripten::val;
+
 
 static const char* const CANVAS_ID = "altoScreen";
+static const char* const BANNER_ID = "altoBanner";
 static const int         DRIVE_0   = 0;
 
 static PROMImageFiles*      proms = NULL;
@@ -59,7 +63,15 @@ EMSCRIPTEN_BINDINGS(AltoAlanAppEmscripten) {
   emscripten::function("altoCycles", &altoCycles);
 }
 
+static void showBanner(const std::string& banner) {
+  val::global("console").call<void>("log", MonospaceConsoleText::format(banner), MonospaceConsoleText::STYLE);
+  val element = val::global("document").call<val>("getElementById", std::string(BANNER_ID));
+  if (!element.isNull()) {
+    element.set("textContent", banner);
+  }
+}
+
 int main() {
-  printf("%s\n", AltoBanner::text().c_str());
+  showBanner(AltoBanner::text());
   return 0;
 }

@@ -37,6 +37,9 @@ const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsma
 const EXECUTIVE_CYCLE = 60000000;
 const BANNER = { top: 75, bottom: 110 };
 const ABOVE_PROMPT = { top: 160, bottom: 280 };
+const BANNER_MARK = '[XEROX]';
+const BANNER_WAIT_MILLIS = 2000;
+const MONOSPACE = 'font-family: monospace; white-space: pre';
 const BLACK = '0,0,0,255';
 const WHITE = '255,255,255,255';
 
@@ -85,7 +88,7 @@ function startServer() {
 function watch(page) {
   const log = { errors: [], console: [] };
   page.on('pageerror', error => log.errors.push(error.message.split('\n')[0]));
-  page.on('console', message => log.console.push({ type: message.type(), text: message.text() }));
+  page.on('console', message => log.console.push({ type: message.type(), text: message.text(), args: message.args() }));
   return log;
 }
 
@@ -148,8 +151,24 @@ async function testAppWaitsForPROMs(browser, origin) {
   check('app: the canvas is the Alto screen, 606x808', size === '606x808', size);
   const status = await page.textContent('#altoStatus');
   check('app: asks for the PROMs and a disk', status.startsWith('Load the Alto II PROMs'), JSON.stringify(status));
+  await checkBanner(page, log);
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+}
+
+async function checkBanner(page, log) {
+  const bannerMessages = () => log.console.filter(line => line.text.includes(BANNER_MARK));
+  await waitFor(() => bannerMessages().length > 0, BANNER_WAIT_MILLIS);
+  const messages = bannerMessages();
+  const lines = log.console.filter(line => line.text.includes('Workspace') || line.text.includes(BANNER_MARK));
+  check('app: prints the AltoBanner to the console as one message', messages.length === 1 && lines.length === 1, JSON.stringify(lines.map(line => line.text)));
+  if (messages.length === 0) {
+    return;
+  }
+  const args = await Promise.all(messages[0].args.map(arg => arg.jsonValue()));
+  check('app: prints the banner monospace, its spaces kept: "%c" and "' + MONOSPACE + '"', args.length === 2 && args[0].startsWith('%c') && args[1] === MONOSPACE, JSON.stringify(args.slice(1)));
+  const shown = await page.evaluate(() => { const element = document.getElementById('altoBanner'); return element === null ? null : element.tagName + ':' + element.textContent; });
+  check('app: shows the banner on the page in a <pre>', shown === 'PRE:' + args[0].substring(2), JSON.stringify(shown === null ? null : shown.substring(0, 60)));
 }
 
 function resourcesPresent() {

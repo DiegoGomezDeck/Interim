@@ -9,6 +9,8 @@
       #altoControls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
       #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; }
       #altoScreen:focus { box-shadow: 0 0 0 2px #7af; }
+      #altoDesk { display: flex; gap: 24px; align-items: flex-start; }
+      #altoBanner { margin: 0; font: 12px/1.2 monospace; color: #ccc; }
       #altoSpeed { margin-top: 8px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: #ccc; }
     </style>
   </head>
@@ -19,8 +21,13 @@
       <button id="altoStart">Start</button>
       <span id="altoStatus">Load the Alto II PROMs (U53, U55, U60-U65, C0-C3) and a disk pack, then Start.</span>
     </div>
-    <canvas id="altoScreen" width="606" height="808"></canvas>
-    <div id="altoSpeed"></div>
+    <div id="altoDesk">
+      <div>
+        <canvas id="altoScreen" width="606" height="808"></canvas>
+        <div id="altoSpeed"></div>
+      </div>
+      <pre id="altoBanner"></pre>
+    </div>
 
     <script>
       var PROMS = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
