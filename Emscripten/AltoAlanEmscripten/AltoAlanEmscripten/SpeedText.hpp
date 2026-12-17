@@ -1,0 +1,16 @@
+#ifndef SpeedText_hpp
+#define SpeedText_hpp
+
+#include "Speed.hpp"
+
+#include <string>
+
+
+class SpeedText {
+public:
+  static std::string of(const Speed& speed);
+
+};
+
+
+#endif
