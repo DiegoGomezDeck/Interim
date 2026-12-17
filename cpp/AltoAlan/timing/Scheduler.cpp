@@ -18,6 +18,13 @@ void Scheduler::schedule(ScheduledEvent* event, long long delay) {
   insert(event);
 }
 
+void Scheduler::reschedule(ScheduledEvent* event, long long delay) {
+  if (isWaiting(event)) {
+    remove(event);
+  }
+  schedule(event, delay);
+}
+
 bool Scheduler::isWaiting(const ScheduledEvent* event) const {
   for (const ScheduledEvent* waiting = _first; waiting != NULL; waiting = waiting->next()) {
     if (waiting == event) {
@@ -39,6 +46,19 @@ void Scheduler::insert(ScheduledEvent* event) {
   }
   event->setNext(previous->next());
   previous->setNext(event);
+}
+
+void Scheduler::remove(ScheduledEvent* event) {
+  if (_first == event) {
+    _first = event->next();
+  } else {
+    ScheduledEvent* previous = _first;
+    while (previous->next() != event) {
+      previous = previous->next();
+    }
+    previous->setNext(event->next());
+  }
+  event->setNext(NULL);
 }
 
 void Scheduler::cycle() {

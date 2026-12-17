@@ -147,3 +147,31 @@ TEST_CASE("Scheduler refuses to schedule an event already waiting to fire") {
   scheduler.schedule(&event, later);
   CHECK_THROWS_AS(scheduler.schedule(&event, later), std::logic_error);
 }
+
+TEST_CASE("Scheduler reschedules an event waiting to fire: it fires once, at its new time, as ContrAlto's event scheduled again before it fires") {
+  const long long    early = 170;
+  const long long    late  = 510;
+  Scheduler          scheduler;
+  ScheduledEventFake event;
+  ScheduledEventFake earlier;
+  scheduler.schedule(&event, early);
+  scheduler.schedule(&earlier, 0);
+  scheduler.reschedule(&event, late);
+  scheduler.cycle();
+  CHECK(earlier.fired() == 1);
+  scheduler.cycle();
+  CHECK(event.fired() == 0);
+  scheduler.cycle();
+  CHECK(event.fired() == 1);
+  scheduler.cycle();
+  CHECK(event.fired() == 1);
+}
+
+TEST_CASE("Scheduler reschedules an event not waiting to fire as it schedules it") {
+  const long long    time = 170;
+  Scheduler          scheduler;
+  ScheduledEventFake event;
+  scheduler.reschedule(&event, time);
+  scheduler.cycle();
+  CHECK(event.fired() == 1);
+}

@@ -16,12 +16,16 @@ private:
 
   void insert(ScheduledEvent* event);
 
+  void remove(ScheduledEvent* event);
+
   bool isDue(const ScheduledEvent* event) const;
 
 public:
   Scheduler();
 
   void schedule(ScheduledEvent* event, long long delay);
+
+  void reschedule(ScheduledEvent* event, long long delay);
 
   void cycle();
 

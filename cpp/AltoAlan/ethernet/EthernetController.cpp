@@ -147,7 +147,7 @@ void EthernetController::endTransmission() {
 
 void EthernetController::transmitFIFO(bool end) {
   _endOfTransmission = end;
-  _scheduler->schedule(&_transmission, TRANSMISSION_NANOSECONDS);
+  _scheduler->reschedule(&_transmission, TRANSMISSION_NANOSECONDS);
 }
 
 void EthernetController::fifoTransmitted() {

@@ -229,6 +229,34 @@ TEST_CASE("EthernetController sends a packet longer than the FIFO whole, its FIF
   CHECK(hostInterface.sent()[0] == words);
 }
 
+TEST_CASE("EthernetController EEFCT, while the FIFO EODFCT filled is still being sent, ends the transmission 87075 ns later, the FIFO going out with the end of the packet, as ContrAlto 2's TransmitFIFO schedules its one transmission event again") {
+  const int                   cyclesUntilEnd = 3;
+  Scheduler                   scheduler;
+  PriorityEncoder             wakeups;
+  EthernetController          controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy      hostInterface;
+  std::vector<unsigned short> words;
+  controller.reset();
+  controller.attachHostInterface(&hostInterface);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    words.push_back((unsigned short) (0200 + word));
+    controller.writeOutputFIFO(words[(size_t) word]);
+  }
+  run(scheduler, cyclesUntilEnd);
+  controller.endTransmission();
+  run(scheduler, TRANSMISSION_CYCLES - 1);
+  CHECK_FALSE(controller.fifoEmpty());
+  CHECK(hostInterface.sent().empty());
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  scheduler.cycle();
+  CHECK(controller.fifoEmpty());
+  CHECK(controller.operationDone());
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  REQUIRE(hostInterface.sent().size() == 1);
+  CHECK(hostInterface.sent()[0] == words);
+}
+
 TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet the host interface delivered at its first poll, 5400 ns later, then puts a word into the FIFO at each poll, waking the Ethernet task once two are in it (ContrAlto 2's InputHandler)") {
   const std::vector<unsigned short> words = {0042001, 0000602, 0123456};
   Scheduler                         scheduler;
