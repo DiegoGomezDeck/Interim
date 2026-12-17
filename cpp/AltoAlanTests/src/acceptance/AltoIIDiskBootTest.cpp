@@ -20,6 +20,7 @@ static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
 static const bool WITHOUT_XMSMALL   = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
 static const bool WITHOUT_DIAG      = WITHOUT_PROMS || !AltoIIDisks::present("diag.dsk");
 static const int  R_COUNT           = 32;
+static const int  S_BANKS           = 8;
 static const int  TRUE_MEMORY_WORDS = 0177000;
 
 static void addState(FNV1a& hash, Processor& processor) {
@@ -41,6 +42,16 @@ static unsigned int stateHash(Processor& processor) {
   return hash.hash();
 }
 
+static unsigned int sHash(Processor& processor) {
+  FNV1a hash;
+  for (int bank = 0; bank < S_BANKS; bank++) {
+    for (int rsel = 0; rsel < R_COUNT; rsel++) {
+      hash.addWord16(processor.registers().s(bank, rsel));
+    }
+  }
+  return hash.hash();
+}
+
 static unsigned int memoryHash(const MainMemory& mainMemory) {
   FNV1a hash;
   for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
@@ -55,7 +66,7 @@ TEST_CASE("Alto II disk pack images: the tests that need them run only when they
   }
 }
 
-static void checkBootUntilSLOCATION(const char* disk, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory) {
+static void checkBootUntilUnemulated(const char* disk, int cycles, int unemulatedAddress, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -72,17 +83,18 @@ static void checkBootUntilSLOCATION(const char* disk, int cycles, unsigned int c
   CHECK(trace.hash() == contrAltoTrace);
   CHECK(stateHash(alto.processor()) == contrAltoFinal);
   CHECK(memoryHash(alto.mainMemory()) == contrAltoMemory);
-  CHECK(alto.processor().onDeckAddress() == 01135);
+  CHECK(sHash(alto.processor()) == contrAltoS);
+  CHECK(alto.processor().onDeckAddress() == unemulatedAddress);
   CHECK_THROWS_AS(alto.cycle(), std::logic_error);
   CHECK(stateHash(alto.processor()) == contrAltoFinal);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 9199214 microcycles from reset match ContrAlto 2's, cycle by cycle, until the emulator's first _SLOCATION (BS 3 at 1135B, in BITBLT), which is not emulated yet, stops the run (ContrAlto run with every task but the emulator and the disk tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
-  checkBootUntilSLOCATION("xmsmall.dsk", 9199214, 0xFC66261Du, 0x827272B1u, 0x0FA12857u);
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 9199288 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers included, until the emulator's first MAGIC (F2 11B at 174B, L MRSH 1 in the CYCLE instruction), which is not emulated yet, stops the run (ContrAlto run with every task but the emulator and the disk tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
+  checkBootUntilUnemulated("xmsmall.dsk", 9199288, 0174, 0x6FA463B4u, 0xBABD1536u, 0x0FA12857u, 0x170CA49Au);
 }
 
-TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 9199225 microcycles from reset match ContrAlto 2's, cycle by cycle, until the emulator's first _SLOCATION stops the run" * doctest::skip(WITHOUT_DIAG)) {
-  checkBootUntilSLOCATION("diag.dsk", 9199225, 0x598B5805u, 0xA016E11Du, 0xE3373EACu);
+TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 9199299 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers included, until the emulator's first MAGIC stops the run" * doctest::skip(WITHOUT_DIAG)) {
+  checkBootUntilUnemulated("diag.dsk", 9199299, 0174, 0xE4C1D520u, 0xE6492B34u, 0xE3373EACu, 0x170CA49Au);
 }
 
 TEST_CASE("Alto II with no pack in its drives: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {

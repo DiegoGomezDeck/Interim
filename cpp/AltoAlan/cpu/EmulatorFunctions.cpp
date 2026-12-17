@@ -29,7 +29,7 @@ EmulatorFunctions::EmulatorFunctions() :
 }
 
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1::BLOCK &&
+  return !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1::BLOCK &&
          (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
 }
 
@@ -48,7 +48,14 @@ int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irFi
 }
 
 unsigned short EmulatorFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
-  throw std::logic_error("_SLOCATION and SLOCATION_ not emulated yet");
+  if (instruction.bs() == LOAD_SLOCATION) {
+    registers->loadS(S_BANK, instruction.rsel(), registers->m());
+    return Word16::MASK;
+  }
+  if (instruction.rsel() == LREG) {
+    return registers->m();
+  }
+  return registers->s(S_BANK, instruction.rsel());
 }
 
 void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {

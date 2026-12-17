@@ -11,3 +11,8 @@ TEST_CASE("EmulatorFunctions names the emulator's task-specific F2s with their c
   CHECK((int) EmulatorFunctions::IDISP    == 015);
   CHECK((int) EmulatorFunctions::ACSOURCE == 016);
 }
+
+TEST_CASE("EmulatorFunctions names the emulator's task-specific bus sources, the S registers of the RAM board, with their codes of manual 8.4 and appendix A") {
+  CHECK((int) EmulatorFunctions::READ_SLOCATION == 3);
+  CHECK((int) EmulatorFunctions::LOAD_SLOCATION == 4);
+}

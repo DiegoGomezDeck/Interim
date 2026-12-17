@@ -1189,16 +1189,61 @@ TEST_CASE("Processor refuses BLOCK in the emulator task, which is always request
   CHECK(ksec.registers().l() == zero);
 }
 
-TEST_CASE("Processor refuses the emulator's task-specific bus sources, _SLOCATION and SLOCATION_, and those of tasks whose devices are not emulated, before fetching on") {
+TEST_CASE("Processor refuses the task-specific bus sources of tasks whose devices are not emulated, before fetching on") {
   const BusSource unemulated[2] = {BusSource::TASK_SPECIFIC_3, BusSource::TASK_SPECIFIC_4};
   for (const BusSource bs : unemulated) {
     MicroInstructionMemoryFake memory;
-    memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, bs, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+    memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+    memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, bs, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
     MainMemory mainMemory(&NO_DEVICES);
     Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.assertWakeup(Task::KSEC);
+    processor.cycle();
+    processor.cycle();
     CHECK_THROWS_AS(processor.cycle(), std::logic_error);
-    CHECK(processor.mpc(Task::EMULATOR) == MI_100B);
+    CHECK(processor.mpc(Task::KSEC) == MI_101B);
   }
+}
+
+TEST_CASE("Processor _SLOCATION puts on the BUS the S register addressed by RSELECT, in the emulator (manual 8.4)") {
+  const int                  r5   = 5;
+  const unsigned short       word = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadS(0, r5, word);
+  processor.cycle();
+  CHECK(processor.registers().l() == word);
+}
+
+TEST_CASE("Processor _SLOCATION with RSELECT 0 puts M on the BUS instead of S register 0, the LREG of the microcode (manual 8.4)") {
+  const unsigned short       m    = 0123456;
+  const unsigned short       word = 0154321;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadM(m);
+  processor.registers().loadS(0, R0, word);
+  processor.cycle();
+  CHECK(processor.registers().t() == m);
+}
+
+TEST_CASE("Processor SLOCATION_ loads the S register addressed by RSELECT with the M the microinstruction begins with, leaving the BUS undefined, all ones as ContrAlto 2 defines it (manual 8.4)") {
+  const int                  r5      = 5;
+  const unsigned short       m       = 0123456;
+  const unsigned short       allOnes = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, EmulatorFunctions::LOAD_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadM(m);
+  processor.cycle();
+  CHECK(processor.registers().s(0, r5) == m);
+  CHECK(processor.registers().l() == allOnes);
+  CHECK(processor.registers().m() == allOnes);
+  CHECK(processor.registers().r(r5) == 0);
 }
 
 TEST_CASE("Processor tells a task's functions when the processor switches to the task, in the cycle that fetches its first microinstruction, as ContrAlto 2's OnTaskSwitch (SECLATE needs it)") {

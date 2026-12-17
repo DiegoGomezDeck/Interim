@@ -1,6 +1,7 @@
 #ifndef EmulatorFunctions_hpp
 #define EmulatorFunctions_hpp
 
+#include "cpu/BusSource.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/Shifter.hpp"
@@ -45,6 +46,8 @@ private:
   static const int         SNR               = 5;
   static const int         SEZ               = 6;
   static const int         SBN               = 7;
+  static const int         S_BANK            = 0;
+  static const int         LREG              = 0;
   static const Word16Field BUS_0;
   static const Word16Field BUS_5_TO_7;
   static const Word16Field BUS_15;
@@ -92,6 +95,8 @@ private:
   int acsourceOfIR3To7(int ir3To7) const;
 
 public:
+  static const BusSource        READ_SLOCATION = BusSource::TASK_SPECIFIC_3;
+  static const BusSource        LOAD_SLOCATION = BusSource::TASK_SPECIFIC_4;
   static const SpecialFunction2 BUSODD   = SpecialFunction2::TASK_SPECIFIC_10;
   static const SpecialFunction2 LOAD_DNS = SpecialFunction2::TASK_SPECIFIC_12;
   static const SpecialFunction2 ACDEST   = SpecialFunction2::TASK_SPECIFIC_13;
