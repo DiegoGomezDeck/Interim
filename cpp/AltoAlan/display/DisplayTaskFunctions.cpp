@@ -1,0 +1,52 @@
+#include "DisplayTaskFunctions.hpp"
+
+#include <stdexcept>
+
+
+DisplayTaskFunctions::DisplayTaskFunctions(DisplayController* controller, Task task) :
+  _task(task),
+  _controller(controller)
+{
+}
+
+bool DisplayTaskFunctions::isEmulated(const MicroInstruction& instruction) const {
+  return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && (!instruction.hasTaskSpecificF2() || definesF2(instruction.f2()));
+}
+
+int DisplayTaskFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
+  return instruction.rsel();
+}
+
+unsigned short DisplayTaskFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
+  throw std::logic_error("the display tasks define no task-specific bus source");
+}
+
+unsigned short DisplayTaskFunctions::f1BusSource(const MicroInstruction& instruction) const {
+  return ALL_ONES;
+}
+
+void DisplayTaskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+  throw std::logic_error("the display tasks define no task-specific F1");
+}
+
+bool DisplayTaskFunctions::replacesLoadR(const MicroInstruction& instruction) const {
+  return false;
+}
+
+void DisplayTaskFunctions::block() {
+  removeWakeup();
+}
+
+void DisplayTaskFunctions::switchedTo() {
+}
+
+void DisplayTaskFunctions::executing() {
+}
+
+void DisplayTaskFunctions::removeWakeup() {
+  _controller->removeWakeup(_task);
+}
+
+int DisplayTaskFunctions::condition(bool flag) const {
+  return flag ? ONE : NO_MODIFIER;
+}

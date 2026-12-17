@@ -1,0 +1,30 @@
+#ifndef DHTFunctions_hpp
+#define DHTFunctions_hpp
+
+#include "cpu/MicroInstruction.hpp"
+#include "cpu/Registers.hpp"
+#include "cpu/SpecialFunction2.hpp"
+#include "display/DisplayController.hpp"
+#include "display/DisplayTaskFunctions.hpp"
+
+
+class DHTFunctions : public DisplayTaskFunctions {
+protected:
+  bool definesF2(SpecialFunction2 f2) const;
+
+public:
+  static const SpecialFunction2 EVENFIELD = SpecialFunction2::TASK_SPECIFIC_10;
+  static const SpecialFunction2 SETMODE   = SpecialFunction2::TASK_SPECIFIC_11;
+
+  explicit DHTFunctions(DisplayController* controller);
+
+  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers);
+
+  void block();
+
+  void switchedTo();
+
+};
+
+
+#endif

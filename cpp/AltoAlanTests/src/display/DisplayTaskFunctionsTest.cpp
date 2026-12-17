@@ -1,0 +1,178 @@
+#include "doctest.h"
+
+#include "cpu/BusSource.hpp"
+#include "cpu/MicroInstruction.hpp"
+#include "cpu/PriorityEncoder.hpp"
+#include "cpu/Registers.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
+#include "cpu/Task.hpp"
+#include "display/CURTFunctions.hpp"
+#include "display/DHTFunctions.hpp"
+#include "display/DVTFunctions.hpp"
+#include "display/DWTFunctions.hpp"
+#include "display/DisplayController.hpp"
+#include "display/MRTFunctions.hpp"
+#include "timing/Scheduler.hpp"
+
+
+static const int FIRST_VISIBLE_CYCLE = 11528;
+static const int NO_MODIFIER         = 0;
+
+class DisplayFunctionsRig {
+public:
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  DisplayController controller;
+  Registers         registers;
+
+  DisplayFunctionsRig() :
+  scheduler(),
+  wakeups(),
+  controller(&scheduler, &wakeups),
+  registers()
+  {
+    controller.reset();
+  }
+
+  void runToFirstVisibleScanline() {
+    for (int cycle = 0; cycle < FIRST_VISIBLE_CYCLE; cycle++) {
+      scheduler.cycle();
+    }
+  }
+};
+
+static MicroInstruction instruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
+  return MicroInstruction(((unsigned int) bs << 20) | ((unsigned int) f1 << 16) | ((unsigned int) f2 << 12));
+}
+
+static MicroInstruction f2Instruction(SpecialFunction2 f2) {
+  return instruction(BusSource::READ_R, SpecialFunction1::NONE, f2);
+}
+
+TEST_CASE("The display tasks' task-specific F2s have the codes of the manual's appendix A: DDR_ 10B for DWT, EVENFIELD 10B and SETMODE 11B for DHT, EVENFIELD 10B for DVT, XPREG_ 10B and CSR_ 11B for CURT") {
+  CHECK((int) DWTFunctions::LOAD_DDR == 010);
+  CHECK((int) DHTFunctions::EVENFIELD == 010);
+  CHECK((int) DHTFunctions::SETMODE == 011);
+  CHECK((int) DVTFunctions::EVENFIELD == 010);
+  CHECK((int) CURTFunctions::LOAD_XPREG == 010);
+  CHECK((int) CURTFunctions::LOAD_CSR == 011);
+}
+
+TEST_CASE("Display task functions emulate their own F2s and BLOCK, and refuse task-specific F1s, task-specific bus sources and the F2s they do not define") {
+  DisplayFunctionsRig rig;
+  DWTFunctions        dwt(&rig.controller);
+  DHTFunctions        dht(&rig.controller);
+  DVTFunctions        dvt(&rig.controller);
+  CURTFunctions       curt(&rig.controller);
+  MRTFunctions        mrt(&rig.controller);
+  CHECK(dwt.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::BLOCK, DWTFunctions::LOAD_DDR)));
+  CHECK_FALSE(dwt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_11)));
+  CHECK(dht.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::LOAD_MAR, DHTFunctions::EVENFIELD)));
+  CHECK(dht.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::BLOCK, DHTFunctions::SETMODE)));
+  CHECK_FALSE(dht.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_12)));
+  CHECK(dvt.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::NONE, DVTFunctions::EVENFIELD)));
+  CHECK_FALSE(dvt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_11)));
+  CHECK(curt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::TASK, CURTFunctions::LOAD_XPREG)));
+  CHECK(curt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, CURTFunctions::LOAD_CSR)));
+  CHECK_FALSE(curt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_12)));
+  CHECK(mrt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::BLOCK, SpecialFunction2::BUS)));
+  CHECK_FALSE(mrt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_10)));
+  CHECK_FALSE(mrt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction2::NONE)));
+  CHECK_FALSE(dwt.isEmulated(instruction(BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE)));
+}
+
+TEST_CASE("Display task functions read R by the instruction's RSELECT") {
+  const int           rsel = 7;
+  DisplayFunctionsRig rig;
+  DWTFunctions        dwt(&rig.controller);
+  CHECK(dwt.rsel(MicroInstruction((unsigned int) rsel << 27), rig.registers) == rsel);
+}
+
+TEST_CASE("Display task functions gate no F1 source onto the BUS: all ones, which the AND of the sources leaves as it is") {
+  const unsigned short allOnes = 0177777;
+  DisplayFunctionsRig  rig;
+  CURTFunctions        curt(&rig.controller);
+  CHECK(curt.f1BusSource(instruction(BusSource::READ_R, SpecialFunction1::TASK, CURTFunctions::LOAD_XPREG)) == allOnes);
+}
+
+TEST_CASE("DWTFunctions DDR_ loads the BUS into the display FIFO: FIFOFULL removes DWT's wakeup after 15 words") {
+  const int           fullWords = 15;
+  DisplayFunctionsRig rig;
+  DWTFunctions        dwt(&rig.controller);
+  rig.runToFirstVisibleScanline();
+  for (int word = 0; word < fullWords; word++) {
+    CHECK(dwt.executeF2(f2Instruction(DWTFunctions::LOAD_DDR), 0, &rig.registers) == NO_MODIFIER);
+  }
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+}
+
+TEST_CASE("DWTFunctions BLOCK sets DWTBLOCK, which wakes DHT; DWT keeps its wakeup across a task switch") {
+  DisplayFunctionsRig rig;
+  DWTFunctions        dwt(&rig.controller);
+  rig.runToFirstVisibleScanline();
+  dwt.switchedTo();
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  rig.wakeups.removeWakeup(Task::DHT);
+  dwt.block();
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+  CHECK(rig.wakeups.hasWakeup(Task::DHT));
+}
+
+TEST_CASE("DHTFunctions EVENFIELD ORs 1 into NEXT in the even field; SETMODE ORs BUS[0] (low resolution) into NEXT") {
+  const unsigned short lowRes = 0100000;
+  DisplayFunctionsRig  rig;
+  DHTFunctions         dht(&rig.controller);
+  CHECK(dht.executeF2(f2Instruction(DHTFunctions::EVENFIELD), 0, &rig.registers) == NO_MODIFIER);
+  CHECK(dht.executeF2(f2Instruction(DHTFunctions::SETMODE), lowRes, &rig.registers) == 1);
+  CHECK(dht.executeF2(f2Instruction(DHTFunctions::SETMODE), 0, &rig.registers) == NO_MODIFIER);
+}
+
+TEST_CASE("DHTFunctions loses DHT's wakeup when DHT starts running, and its BLOCK sets DHTBLOCK, which keeps DWT asleep") {
+  DisplayFunctionsRig rig;
+  DHTFunctions        dht(&rig.controller);
+  rig.runToFirstVisibleScanline();
+  dht.switchedTo();
+  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  dht.block();
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+}
+
+TEST_CASE("DVTFunctions EVENFIELD tells the field; DVT loses its wakeup when it starts running and when it blocks") {
+  DisplayFunctionsRig rig;
+  DVTFunctions        dvt(&rig.controller);
+  CHECK(dvt.executeF2(f2Instruction(DVTFunctions::EVENFIELD), 0, &rig.registers) == NO_MODIFIER);
+  rig.wakeups.assertWakeup(Task::DVT);
+  dvt.switchedTo();
+  CHECK(!rig.wakeups.hasWakeup(Task::DVT));
+  rig.wakeups.assertWakeup(Task::DVT);
+  dvt.block();
+  CHECK(!rig.wakeups.hasWakeup(Task::DVT));
+}
+
+TEST_CASE("CURTFunctions XPREG_ and CSR_ load the cursor position and bits the next scanline shows; CURT loses its wakeup when it starts running") {
+  const int            x      = 0;
+  const unsigned short cursor = 0177777;
+  DisplayFunctionsRig  rig;
+  CURTFunctions        curt(&rig.controller);
+  rig.runToFirstVisibleScanline();
+  CHECK(curt.executeF2(f2Instruction(CURTFunctions::LOAD_XPREG), (unsigned short) ~x, &rig.registers) == NO_MODIFIER);
+  CHECK(curt.executeF2(f2Instruction(CURTFunctions::LOAD_CSR), cursor, &rig.registers) == NO_MODIFIER);
+  curt.switchedTo();
+  CHECK(!rig.wakeups.hasWakeup(Task::CURT));
+  while (!rig.wakeups.hasWakeup(Task::CURT)) {
+    rig.scheduler.cycle();
+  }
+  CHECK(rig.controller.frameBuffer().word(0, 0) == cursor);
+}
+
+TEST_CASE("MRTFunctions BLOCK removes MRT's wakeup, which a task switch to MRT keeps") {
+  DisplayFunctionsRig rig;
+  MRTFunctions        mrt(&rig.controller);
+  rig.wakeups.assertWakeup(Task::MRT);
+  mrt.switchedTo();
+  CHECK(rig.wakeups.hasWakeup(Task::MRT));
+  mrt.block();
+  CHECK(!rig.wakeups.hasWakeup(Task::MRT));
+}
