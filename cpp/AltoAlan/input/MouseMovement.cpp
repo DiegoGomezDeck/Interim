@@ -5,7 +5,8 @@ MouseMovement::MouseMovement() :
   _xSteps(0),
   _ySteps(0),
   _dx(0),
-  _dy(0)
+  _dy(0),
+  _pollRate(1)
 {
 }
 
@@ -23,11 +24,31 @@ int MouseMovement::magnitude(int value) {
   return value < 0 ? -value : value;
 }
 
+bool MouseMovement::isPollRateWithin(int pollRate, int squaredDistance) {
+  const int stepPolls     = MOVES_PER_SECOND * pollRate;
+  const int distancePolls = POLLS_PER_SECOND - stepPolls;
+  return distancePolls >= 0 && squaredDistance <= distancePolls * distancePolls / (stepPolls * stepPolls);
+}
+
+int MouseMovement::pollRateFor(int xSteps, int ySteps) {
+  const int squaredDistance = xSteps * xSteps + ySteps * ySteps;
+  int       pollRate        = 1;
+  while (isPollRateWithin(pollRate + 1, squaredDistance)) {
+    pollRate++;
+  }
+  return pollRate;
+}
+
 void MouseMovement::start(int dx, int dy) {
-  _xSteps = magnitude(dx);
-  _ySteps = magnitude(dy);
-  _dx     = sign(dx);
-  _dy     = sign(dy);
+  _xSteps   = magnitude(dx);
+  _ySteps   = magnitude(dy);
+  _dx       = sign(dx);
+  _dy       = sign(dy);
+  _pollRate = pollRateFor(_xSteps, _ySteps);
+}
+
+int MouseMovement::pollRate() const {
+  return _pollRate;
 }
 
 bool MouseMovement::isDone() const {

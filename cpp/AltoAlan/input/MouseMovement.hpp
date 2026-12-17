@@ -9,19 +9,29 @@ private:
   static const int X_MINUS = 3;
   static const int X_PLUS  = 6;
 
+  static const int POLLS_PER_SECOND = 13000;
+  static const int MOVES_PER_SECOND = 60;
+
   int _xSteps;
   int _ySteps;
   int _dx;
   int _dy;
+  int _pollRate;
 
   static int sign(int value);
 
   static int magnitude(int value);
 
+  static bool isPollRateWithin(int pollRate, int squaredDistance);
+
+  static int pollRateFor(int xSteps, int ySteps);
+
 public:
   MouseMovement();
 
   void start(int dx, int dy);
+
+  int pollRate() const;
 
   bool isDone() const;
 
