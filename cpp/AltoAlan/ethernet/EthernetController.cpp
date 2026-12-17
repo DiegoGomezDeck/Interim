@@ -101,8 +101,7 @@ void EthernetController::writeOutputFIFO(unsigned short word) {
     _fifoFirst = (_fifoFirst + 1) % FIFO_WORDS;
     _fifoCount--;
   }
-  _fifo[(_fifoFirst + _fifoCount) % FIFO_WORDS] = word;
-  _fifoCount++;
+  pushFIFO(word);
   if (_fifoCount == FIFO_FULL_FOR_OUTPUT) {
     if (_outputBusy) {
       transmitFIFO(false);
@@ -164,6 +163,11 @@ void EthernetController::etherRunning() {
     _countdownWakeup = false;
     blockEther();
   }
+}
+
+void EthernetController::pushFIFO(unsigned short word) {
+  _fifo[(_fifoFirst + _fifoCount) % FIFO_WORDS] = word;
+  _fifoCount++;
 }
 
 void EthernetController::clearFIFO() {

@@ -48,6 +48,8 @@ private:
 
   void sendOutgoingPacket();
 
+  void pushFIFO(unsigned short word);
+
   void clearFIFO();
 
   void wakeEther();
