@@ -111,6 +111,7 @@ testWasm() {
 runBrowserTestsInContainer() {
    "${CONTAINER_RUNTIME}" run --rm \
       -v "${ROOT}":/src:ro \
+      -v "${ROOT}/build":/src/build \
       -v "${PLAYWRIGHT_VOLUME}":/dependencies \
       -w /src/Emscripten \
       "${PLAYWRIGHT_IMAGE}" \

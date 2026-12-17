@@ -79,8 +79,8 @@ assertRecorded "docker run --rm -v ${ROOT}:/src -v emsdk-cache-6.0.12:/emsdk/ups
 CONTAINER_RUNTIME=docker runTask testWasm
 assertRecordedLine 1 "docker run --rm -v ${ROOT}:/src -v emsdk-cache-6.0.12:/emsdk/upstream/emscripten/cache -u $(id -u):$(id -g) -w /src/Emscripten emscripten/emsdk:6.0.12 make FILE_PREFIX_MAP=/src=${ROOT} MODE=release tests" \
    "testWasm builds the browser tests, the unit tests among them, release by default, in the emsdk image"
-assertRecordedLineStartsWith 2 "docker run --rm -v ${ROOT}:/src:ro -v playwright-core-1.56.1:/dependencies -w /src/Emscripten mcr.microsoft.com/playwright:v1.56.1-noble bash -c " \
-   "testWasm then runs the browser tests in the Playwright 1.56.1 image, the repository read-only"
+assertRecordedLineStartsWith 2 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -v playwright-core-1.56.1:/dependencies -w /src/Emscripten mcr.microsoft.com/playwright:v1.56.1-noble bash -c " \
+   "testWasm then runs the browser tests in the Playwright 1.56.1 image, the repository read-only and build/ writable for the screenshots"
 assertRecordedLineContains 2 "NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/AltoAlanEmscripten/release" \
    "testWasm runs run-tests.js on the build of its mode with the playwright-core of the volume"
 
