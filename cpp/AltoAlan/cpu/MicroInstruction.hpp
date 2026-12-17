@@ -62,6 +62,12 @@ public:
 
   int constantAddress() const;
 
+  MicroInstruction bsAlone() const;
+
+  MicroInstruction f1Alone() const;
+
+  MicroInstruction f2Alone() const;
+
 };
 
 

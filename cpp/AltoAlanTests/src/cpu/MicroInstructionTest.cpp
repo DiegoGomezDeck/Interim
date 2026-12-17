@@ -118,3 +118,17 @@ TEST_CASE("MicroInstruction addresses the constant ROM with the 8-bit concatenat
   const int          address      = 0375;
   CHECK(MicroInstruction(rselect37Bs5).constantAddress() == address);
 }
+
+TEST_CASE("MicroInstruction bsAlone, f1Alone and f2Alone keep one of its fields and clear the others, to tell which field a task does not emulate") {
+  const MicroInstruction instruction(0xFFBBFFFFu);
+  CHECK(instruction.bsAlone().rsel() == 0);
+  CHECK(instruction.bsAlone().bs() == BusSource::TASK_SPECIFIC_3);
+  CHECK(instruction.bsAlone().f1() == SpecialFunction1::NONE);
+  CHECK(instruction.bsAlone().f2() == SpecialFunction2::NONE);
+  CHECK(instruction.f1Alone().bs() == BusSource::READ_R);
+  CHECK(instruction.f1Alone().f1() == SpecialFunction1::TASK_SPECIFIC_13);
+  CHECK(instruction.f1Alone().f2() == SpecialFunction2::NONE);
+  CHECK(instruction.f2Alone().bs() == BusSource::READ_R);
+  CHECK(instruction.f2Alone().f1() == SpecialFunction1::NONE);
+  CHECK(instruction.f2Alone().f2() == SpecialFunction2::TASK_SPECIFIC_17);
+}

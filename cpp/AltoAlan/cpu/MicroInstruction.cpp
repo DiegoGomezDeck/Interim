@@ -88,3 +88,15 @@ bool MicroInstruction::loadTFromALU() const {
 int MicroInstruction::constantAddress() const {
   return (rsel() << BS_WIDTH) | (int) bs();
 }
+
+MicroInstruction MicroInstruction::bsAlone() const {
+  return MicroInstruction(BS.wordOf((int) _bs));
+}
+
+MicroInstruction MicroInstruction::f1Alone() const {
+  return MicroInstruction(F1.wordOf((int) _f1));
+}
+
+MicroInstruction MicroInstruction::f2Alone() const {
+  return MicroInstruction(F2.wordOf((int) _f2));
+}
