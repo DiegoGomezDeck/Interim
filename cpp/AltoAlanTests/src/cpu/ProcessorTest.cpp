@@ -563,7 +563,7 @@ TEST_CASE("Processor _MOUSE puts the MOUSE bits of the connected mouse on BUS[12
   CHECK(mouse.reads() == 1);
 }
 
-TEST_CASE("Processor refuses the emulator's task-specific F1s RMR_, 14B and ESRB_, 10B to 15B but the RAM-related ones, until the RAM board is emulated (manual 2.1, 8.1, appendix A)") {
+TEST_CASE("Processor refuses the emulator's task-specific F1s 14B and ESRB_, 10B to 15B but the RAM-related ones, until the RAM board is emulated (manual 2.1, 8.1, 8.7, appendix A)") {
   const int firstTaskSpecific = 010;
   const int rsnf              = 016;
   for (int f1 = firstTaskSpecific; f1 < rsnf; f1++) {

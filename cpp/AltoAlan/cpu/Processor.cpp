@@ -199,7 +199,7 @@ void Processor::completeWRTRAM(unsigned short aluWord, Task task) {
 
 void Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
   if (isRAMRelated(task) && RAMRelatedFunctions::isRAMRelated(instruction.f1())) {
-    _ramRelatedFunctions.executeF1(instruction.f1());
+    _ramRelatedFunctions.executeF1(instruction.f1(), busWord);
     return;
   }
   executeTaskSpecificF1(instruction, busWord, task);

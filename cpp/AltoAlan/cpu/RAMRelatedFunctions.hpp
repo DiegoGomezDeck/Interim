@@ -19,12 +19,13 @@ public:
   static const SpecialFunction1 SWMODE = SpecialFunction1::TASK_SPECIFIC_10;
   static const SpecialFunction1 WRTRAM = SpecialFunction1::TASK_SPECIFIC_11;
   static const SpecialFunction1 RDRAM  = SpecialFunction1::TASK_SPECIFIC_12;
+  static const SpecialFunction1 RMR    = SpecialFunction1::TASK_SPECIFIC_13;
 
   RAMRelatedFunctions(ControlRAM* controlRAM, MicroInstructionBanks* microInstructionBanks);
 
   static bool isRAMRelated(SpecialFunction1 f1);
 
-  void executeF1(SpecialFunction1 f1);
+  void executeF1(SpecialFunction1 f1, unsigned short bus);
 
   void completeSWMODE(Task task);
 
