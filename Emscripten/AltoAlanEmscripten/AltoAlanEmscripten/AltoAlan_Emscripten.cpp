@@ -39,9 +39,10 @@ void AltoAlan_Emscripten::start() {
 }
 
 void AltoAlan_Emscripten::step() {
+  const double startMillis = emscripten_get_now();
   _runner.runFrame();
   _display.show();
-  measureSpeed();
+  measureSpeed(startMillis);
   if (_runner.isHalted()) {
     emscripten_cancel_main_loop();
     reportHalt();
@@ -59,8 +60,8 @@ void AltoAlan_Emscripten::reportHalt() const {
   }
 }
 
-void AltoAlan_Emscripten::measureSpeed() {
-  if (_speedMeter.frameRan(_runner.cycles(), emscripten_get_now())) {
+void AltoAlan_Emscripten::measureSpeed(double startMillis) {
+  if (_speedMeter.frameRan(_runner.cycles(), startMillis, emscripten_get_now())) {
     reportSpeed();
   }
 }

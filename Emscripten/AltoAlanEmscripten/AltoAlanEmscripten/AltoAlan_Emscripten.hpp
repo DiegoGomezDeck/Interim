@@ -30,7 +30,7 @@ private:
 
   void reportHalt() const;
 
-  void measureSpeed();
+  void measureSpeed(double startMillis);
 
   void reportSpeed() const;
 
