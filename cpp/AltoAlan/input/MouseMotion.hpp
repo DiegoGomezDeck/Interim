@@ -2,6 +2,7 @@
 #define MouseMotion_hpp
 
 #include "cpu/Mouse.hpp"
+#include "input/MouseMoves.hpp"
 
 
 class MouseMotion : public Mouse {
@@ -12,9 +13,14 @@ private:
   static const int X_MINUS   = 3;
   static const int X_PLUS    = 6;
 
-  int  _dx;
-  int  _dy;
-  bool _yTurn;
+  MouseMoves _moves;
+  int        _dx;
+  int        _dy;
+  bool       _yTurn;
+
+  bool isStill() const;
+
+  void startNextMove();
 
   bool isDiagonal() const;
 

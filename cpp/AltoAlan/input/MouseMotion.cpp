@@ -2,10 +2,21 @@
 
 
 MouseMotion::MouseMotion() :
+  _moves(),
   _dx(0),
   _dy(0),
   _yTurn(false)
 {
+}
+
+bool MouseMotion::isStill() const {
+  return _dx == 0 && _dy == 0;
+}
+
+void MouseMotion::startNextMove() {
+  _dx = _moves.firstDX();
+  _dy = _moves.firstDY();
+  _moves.removeFirst();
 }
 
 bool MouseMotion::isDiagonal() const {
@@ -37,11 +48,13 @@ int MouseMotion::stepY() {
 }
 
 void MouseMotion::move(int dx, int dy) {
-  _dx += dx;
-  _dy += dy;
+  _moves.add(dx, dy);
 }
 
 int MouseMotion::readMouse() {
+  if (isStill() && !_moves.isEmpty()) {
+    startNextMove();
+  }
   if (isDiagonal()) {
     return alternateStep();
   }

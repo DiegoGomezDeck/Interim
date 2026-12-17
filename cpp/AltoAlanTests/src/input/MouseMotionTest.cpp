@@ -77,3 +77,11 @@ TEST_CASE("MouseMotion hands out every move, so that its steps sum to the net mo
   CHECK(dx == netDX);
   CHECK(dy == netDY);
 }
+
+TEST_CASE("MouseMotion finishes each move before it starts the next, as ContrAlto 2: (+1,0) then (-1,0) steps 6, 3, not their net (0,0)") {
+  const int   steps[] = { X_PLUS, X_MINUS };
+  MouseMotion mouse;
+  mouse.move(1, 0);
+  mouse.move(-1, 0);
+  checkSteps(mouse, steps, 2);
+}
