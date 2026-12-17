@@ -65,7 +65,7 @@ public:
     return _busSource;
   }
 
-  int executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) override {
+  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) override {
     return 0;
   }
 };

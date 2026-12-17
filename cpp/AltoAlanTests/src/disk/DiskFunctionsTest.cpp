@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "cpu/BusSource.hpp"
+#include "cpu/MicroInstruction.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
@@ -12,6 +13,12 @@
 #include "fakes/DiskPackFake.hpp"
 #include "timing/Scheduler.hpp"
 
+
+static const int F2_OFFSET = 12;
+
+static MicroInstruction withF2(SpecialFunction2 f2) {
+  return MicroInstruction((unsigned int) f2 << F2_OFFSET);
+}
 
 TEST_CASE("DiskFunctions names the disk tasks' task-specific functions with their codes of manual 6.1 and appendix A") {
   CHECK((int) DiskFunctions::STROBE     == 011);
@@ -96,14 +103,14 @@ TEST_CASE("KSECFunctions ORs onto NEXT the disk conditions of its F2s: INIT 0, R
   Registers            registers;
   controller.loadKCOMM(020000);
   controller.loadKADR(checkHeaderNoTransfer);
-  CHECK(functions.executeF2(DiskFunctions::INIT, 0, &registers)    == none);
-  CHECK(functions.executeF2(DiskFunctions::RWC, 0, &registers)     == check);
-  CHECK(functions.executeF2(DiskFunctions::XFRDAT, 0, &registers)  == none);
-  CHECK(functions.executeF2(DiskFunctions::SWRNRDY, 0, &registers) == one);
-  CHECK(functions.executeF2(DiskFunctions::NFER, 0, &registers)    == none);
-  CHECK(functions.executeF2(DiskFunctions::STROBON, 0, &registers) == none);
+  CHECK(functions.executeF2(withF2(DiskFunctions::INIT), 0, &registers)    == none);
+  CHECK(functions.executeF2(withF2(DiskFunctions::RWC), 0, &registers)     == check);
+  CHECK(functions.executeF2(withF2(DiskFunctions::XFRDAT), 0, &registers)  == none);
+  CHECK(functions.executeF2(withF2(DiskFunctions::SWRNRDY), 0, &registers) == one);
+  CHECK(functions.executeF2(withF2(DiskFunctions::NFER), 0, &registers)    == none);
+  CHECK(functions.executeF2(withF2(DiskFunctions::STROBON), 0, &registers) == none);
   controller.increcno();
-  CHECK(functions.executeF2(DiskFunctions::RECNO, 0, &registers)   == labelRecno);
+  CHECK(functions.executeF2(withF2(DiskFunctions::RECNO), 0, &registers)   == labelRecno);
 }
 
 TEST_CASE("KWDFunctions ORs 37B onto NEXT with every disk F2 while WDINIT, the INIT of the word task (manual 6.1, ContrAlto 2 from the schematics)") {
@@ -117,10 +124,10 @@ TEST_CASE("KWDFunctions ORs 37B onto NEXT with every disk F2 while WDINIT, the I
   KWDFunctions         functions(&controller);
   Registers            registers;
   controller.loadKADR(write);
-  CHECK(functions.executeF2(DiskFunctions::RWC, 0, &registers)  == rwcWrite);
+  CHECK(functions.executeF2(withF2(DiskFunctions::RWC), 0, &registers)  == rwcWrite);
   controller.loadKCOMM(wdinhib);
-  CHECK(functions.executeF2(DiskFunctions::INIT, 0, &registers) == init);
-  CHECK(functions.executeF2(DiskFunctions::RWC, 0, &registers)  == init);
+  CHECK(functions.executeF2(withF2(DiskFunctions::INIT), 0, &registers) == init);
+  CHECK(functions.executeF2(withF2(DiskFunctions::RWC), 0, &registers)  == init);
 }
 
 TEST_CASE("KSECFunctions BLOCK removes KSEC's wakeup, KWDFunctions BLOCK KWD's and resets WDINIT") {

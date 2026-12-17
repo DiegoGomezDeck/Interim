@@ -46,9 +46,9 @@ void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   throw std::logic_error("the emulator's task-specific F1s not emulated yet");
 }
 
-int EmulatorFunctions::executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) {
-  const int modifier = modify(f2, bus, registers->ir());
-  if (f2 == LOAD_IR) {
+int EmulatorFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {
+  const int modifier = modify(instruction.f2(), bus, registers->ir());
+  if (instruction.f2() == LOAD_IR) {
     registers->loadIR(bus);
     registers->loadSKIP(false);
   }

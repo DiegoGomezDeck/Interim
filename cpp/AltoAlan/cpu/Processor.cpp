@@ -162,7 +162,7 @@ int Processor::nextModifier(const MicroInstruction& instruction, unsigned short 
   if (!instruction.hasTaskSpecificF2()) {
     return _addressModifier.modify(instruction.f2(), busWord, shifterOutput, _registers.aluc0());
   }
-  return taskSpecificFunctions(task)->executeF2(instruction.f2(), busWord, &_registers);
+  return taskSpecificFunctions(task)->executeF2(instruction, busWord, &_registers);
 }
 
 unsigned short Processor::bus(const MicroInstruction& instruction, Task task) {

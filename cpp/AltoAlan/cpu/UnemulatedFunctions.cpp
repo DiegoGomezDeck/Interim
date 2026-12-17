@@ -19,7 +19,7 @@ void UnemulatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   throw std::logic_error("task-specific F1 not emulated yet");
 }
 
-int UnemulatedFunctions::executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) {
+int UnemulatedFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {
   throw std::logic_error("task-specific F2 not emulated yet");
 }
 

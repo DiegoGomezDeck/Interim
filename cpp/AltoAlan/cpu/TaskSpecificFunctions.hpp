@@ -21,7 +21,7 @@ public:
 
   virtual void executeF1(SpecialFunction1 f1, unsigned short bus) = 0;
 
-  virtual int executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) = 0;
+  virtual int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) = 0;
 
   virtual void block() = 0;
 

@@ -54,7 +54,7 @@ public:
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 
-  int executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers);
+  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers);
 
 };
 

@@ -40,8 +40,8 @@ void DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   }
 }
 
-int DiskFunctions::executeF2(SpecialFunction2 f2, unsigned short bus, Registers* registers) {
-  return initModifier() | diskCondition(f2);
+int DiskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {
+  return initModifier() | diskCondition(instruction.f2());
 }
 
 int DiskFunctions::diskCondition(SpecialFunction2 f2) const {
