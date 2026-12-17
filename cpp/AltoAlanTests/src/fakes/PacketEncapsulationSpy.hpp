@@ -33,6 +33,10 @@ public:
     _sent.push_back(words);
   }
 
+  bool hasReceiver() const {
+    return _receiver != NULL;
+  }
+
   const std::vector<std::vector<unsigned short>>& sent() const {
     return _sent;
   }

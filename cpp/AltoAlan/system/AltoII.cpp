@@ -58,6 +58,10 @@ void AltoII::connectAudioSink(AudioSink* audioSink) {
   _audioDAC.connect(audioSink);
 }
 
+void AltoII::attachHostInterface(PacketEncapsulation* hostInterface) {
+  _ethernetController.attachHostInterface(hostInterface);
+}
+
 void AltoII::cycle() {
   _processor.cycle();
   _scheduler.cycle();

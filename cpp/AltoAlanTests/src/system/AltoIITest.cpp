@@ -6,6 +6,7 @@
 #include "cpu/Task.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/PacketEncapsulationSpy.hpp"
 #include "input/InputDevices.hpp"
 #include "system/AltoII.hpp"
 
@@ -91,4 +92,14 @@ TEST_CASE("AltoII reads 0 at 177776B with the host's InputDevices, as ContrAlto 
   AltoII                                  alto(&microcode, &constants, &devices);
   alto.mainMemory().write(dac, fullScale);
   CHECK(alto.mainMemory().read(dac) == zero);
+}
+
+TEST_CASE("AltoII attaches a host interface to its Ethernet controller, which registers as the interface's receiver") {
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  AltoII                                  alto(&microcode, &constants, &devices);
+  PacketEncapsulationSpy                  hostInterface;
+  alto.attachHostInterface(&hostInterface);
+  CHECK(hostInterface.hasReceiver());
 }

@@ -21,6 +21,7 @@
 #include "display/MRTFunctions.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
+#include "ethernet/PacketEncapsulation.hpp"
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
 #include "timing/Scheduler.hpp"
@@ -60,6 +61,8 @@ public:
   void connectMouse(Mouse* mouse);
 
   void connectAudioSink(AudioSink* audioSink);
+
+  void attachHostInterface(PacketEncapsulation* hostInterface);
 
   void cycle();
 
