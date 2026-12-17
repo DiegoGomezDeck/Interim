@@ -1,7 +1,9 @@
 const { chromium } = require('playwright-core');
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const buildDir = process.argv[2];
 if (!buildDir) {
@@ -24,6 +26,8 @@ const ANSWER_MILLIS = 2000;
 const SPEED_TIMEOUT_MILLIS = 3000;
 
 const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$/;
+
+const JSC = process.env.JSC_EXECUTABLE || 'jsc';
 
 const RESOURCES = process.env.ALTOALAN_RESOURCES || path.join(__dirname, '..', '..', 'resources');
 const PROMS_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM', 'AltoII');
@@ -118,10 +122,21 @@ async function runProgramTest(browser, origin, name) {
   await context.close();
 }
 
+function recordCompiledFunctions() {
+  window.altoAlanCompiledFunctions = [];
+  const NativeFunction = Function;
+  window.Function = function(...parameterAndBody) {
+    window.altoAlanCompiledFunctions.push({ parameters: parameterAndBody.slice(0, -1).join(','), body: parameterAndBody[parameterAndBody.length - 1] });
+    return NativeFunction(...parameterAndBody);
+  };
+  window.Function.prototype = NativeFunction.prototype;
+}
+
 async function openApp(browser, origin) {
   const context = await browser.newContext({ viewport: { width: 1000, height: 1000 } });
   const page = await context.newPage();
   const log = watch(page);
+  await page.addInitScript(recordCompiledFunctions);
   await page.goto(origin + '/app/');
   await page.waitForFunction(() => window.altoAlanReady === true);
   return { context, page, log };
@@ -199,8 +214,45 @@ async function testAppBootsXMSMALL(browser, origin) {
   const after = await blackPoints(page, ABOVE_PROMPT);
   check('app: the Executive answers a ? typed on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
+  await checkScriptsParseInJavaScriptCore(page);
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+}
+
+function javaScriptCoreAvailable() {
+  return spawnSync(JSC, ['-e', '0']).status === 0;
+}
+
+async function scriptsThePageCompiled(page) {
+  return page.evaluate(() => {
+    const inlineScripts = Array.from(document.querySelectorAll('script:not([src])')).map(script => script.textContent);
+    const handlers = Array.from(document.querySelectorAll('*')).flatMap(element => Array.from(element.attributes))
+      .filter(attribute => attribute.name.startsWith('on')).map(attribute => '(function (event) {\n' + attribute.value + '\n})');
+    const functions = window.altoAlanCompiledFunctions.map(compiled => '(function anonymous(' + compiled.parameters + '\n) {\n' + compiled.body + '\n})');
+    return inlineScripts.concat(handlers, functions);
+  });
+}
+
+function javaScriptCoreSyntaxErrors(scripts) {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-jsc-'));
+  const errors = scripts.map((script, index) => {
+    const file = path.join(folder, index + '.js');
+    fs.writeFileSync(file, script);
+    const result = spawnSync(JSC, ['-e', 'checkSyntax(' + JSON.stringify(file) + ')'], { encoding: 'utf8' });
+    return result.status === 0 ? null : (result.stdout + result.stderr).split('\n')[0] + ' in ' + JSON.stringify(script.substring(0, 200));
+  }).filter(error => error !== null);
+  fs.rmSync(folder, { recursive: true });
+  return errors;
+}
+
+async function checkScriptsParseInJavaScriptCore(page) {
+  if (!javaScriptCoreAvailable()) {
+    console.log('SKIP app: every script the page compiled parses in JavaScriptCore, Safari\'s engine (no ' + JSC + '; set JSC_EXECUTABLE)');
+    return;
+  }
+  const scripts = (await scriptsThePageCompiled(page)).concat([fs.readFileSync(path.join(buildDir, 'app', 'AltoAlanAppEmscripten.js'), 'utf8')]);
+  const errors = javaScriptCoreSyntaxErrors(scripts);
+  check('app: every script the page compiled (' + scripts.length + ') parses in JavaScriptCore, Safari\'s engine', errors.length === 0, JSON.stringify(errors));
 }
 
 function launchOptions() {
