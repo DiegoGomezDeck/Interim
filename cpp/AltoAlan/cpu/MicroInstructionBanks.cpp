@@ -6,9 +6,7 @@ MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0,
   _ram0(ram0),
   _resetModeRegister(ALL_ONES)
 {
-  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    _banks[task] = MicroInstructionBank::ROM0;
-  }
+  reset();
 }
 
 MicroInstructionBank MicroInstructionBanks::bank(Task task) const {
