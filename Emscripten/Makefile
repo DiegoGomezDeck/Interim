@@ -37,10 +37,10 @@ else ifeq ($(PLATFORM),native)
   ifeq ($(shell uname -s),Linux)
     STDLIB ?= -stdlib=libc++
   endif
-  UNIT_RUN       :=
-  UNIT_NAME  := AltoAlanEmscriptenUnitTests
-  UNIT_FLAGS := $(STDLIB)
-  UNIT_LDFLAGS   :=
+  UNIT_RUN     :=
+  UNIT_NAME    := AltoAlanEmscriptenUnitTests
+  UNIT_FLAGS   := $(STDLIB)
+  UNIT_LDFLAGS :=
 else
   $(error PLATFORM must be wasm or native, got "$(PLATFORM)")
 endif
