@@ -12,6 +12,14 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _noHostInterface(),
   _hostInterface(&_noHostInterface),
   _outgoingPacket(),
+  _packetArrival(),
+  _nextPackets(),
+  _inputPoll(),
+  _inputState(EthernetInputState::RECEIVER_OFF),
+  _incomingPacket(),
+  _incomingWord(0),
+  _inputPollActive(false),
+  _inGone(false),
   _iocmd(0),
   _status(0),
   _outputBusy(false),
@@ -28,6 +36,10 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
 
 void EthernetController::reset() {
   _transmission.connect(this);
+  _inputPoll.connect(this);
+  _packetArrival.connect(this);
+  _nextPackets.clear();
+  _inputPollActive = false;
   _countdownWakeup = false;
   _outgoingPacket.clear();
   resetInterface();
@@ -35,6 +47,11 @@ void EthernetController::reset() {
 
 void EthernetController::attachHostInterface(PacketEncapsulation* hostInterface) {
   _hostInterface = hostInterface;
+  _hostInterface->registerReceiver(&_packetArrival);
+}
+
+void EthernetController::hostPacketReceived(const EthernetPacket& packet) {
+  _nextPackets.enqueue(packet);
 }
 
 unsigned short EthernetController::rsnf() const {
@@ -75,6 +92,9 @@ void EthernetController::resetInterface() {
   _iocmd      = 0;
   _outputBusy = false;
   _inputBusy  = false;
+  _inGone     = false;
+  _inputState = EthernetInputState::RECEIVER_OFF;
+  _incomingPacket.clear();
   clearFIFO();
   blockEther();
 }
@@ -91,7 +111,12 @@ unsigned short EthernetController::readInputFIFO() {
   _fifoFirst = (_fifoFirst + 1) % FIFO_WORDS;
   _fifoCount--;
   if (_fifoCount < FIFO_WAKEUP_WORDS) {
-    blockEther();
+    if (_inGone) {
+      _inputBusy = false;
+      wakeEther();
+    } else {
+      blockEther();
+    }
   }
   return word;
 }
@@ -150,8 +175,70 @@ void EthernetController::sendOutgoingPacket() {
 }
 
 void EthernetController::startInput() {
-  _inputBusy = true;
+  _incomingPacket.clear();
+  _inputState = EthernetInputState::RECEIVER_WAITING;
+  _inputBusy  = true;
   blockEther();
+  if (!_inputPollActive) {
+    _scheduler->schedule(&_inputPoll, INPUT_POLL_NANOSECONDS);
+    _inputPollActive = true;
+  }
+}
+
+void EthernetController::pollInput(long long skew) {
+  if (_inputState == EthernetInputState::RECEIVER_OFF) {
+    _nextPackets.clear();
+    _inputPollActive = false;
+  } else if (_inputState == EthernetInputState::RECEIVER_WAITING) {
+    acceptNextPacket();
+  } else if (_inputState == EthernetInputState::RECEIVING) {
+    receiveWord();
+  } else {
+    _inputPollActive = false;
+  }
+  if (_inputPollActive) {
+    _scheduler->schedule(&_inputPoll, INPUT_POLL_NANOSECONDS - skew);
+  }
+}
+
+void EthernetController::acceptNextPacket() {
+  if (_nextPackets.isEmpty()) {
+    return;
+  }
+  _nextPackets.dequeue(&_incomingPacket);
+  _incomingWord = 0;
+  _inputState   = EthernetInputState::RECEIVING;
+}
+
+void EthernetController::receiveWord() {
+  if (_fifoCount >= FIFO_WORDS) {
+    return;
+  }
+  pushFIFO(nextIncomingWord());
+  if (isIncomingPacketDone()) {
+    endInput();
+  }
+  if (_fifoCount >= FIFO_WAKEUP_WORDS) {
+    wakeEther();
+  }
+}
+
+unsigned short EthernetController::nextIncomingWord() {
+  const int index = _incomingWord;
+  _incomingWord++;
+  return index < _incomingPacket.length() ? _incomingPacket.word(index) : UNCOMPUTED_CHECKSUM;
+}
+
+bool EthernetController::isIncomingPacketDone() const {
+  return _incomingWord > _incomingPacket.length();
+}
+
+void EthernetController::endInput() {
+  _inGone          = true;
+  _inputState      = EthernetInputState::RECEIVER_DONE;
+  _inputPollActive = false;
+  _incomingPacket.clear();
+  wakeEther();
 }
 
 void EthernetController::enableCountdownWakeup() {

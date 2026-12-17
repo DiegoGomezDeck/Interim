@@ -4,7 +4,11 @@
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "ethernet/EthernetFIFOTransmission.hpp"
+#include "ethernet/EthernetInputPoll.hpp"
+#include "ethernet/EthernetInputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
+#include "ethernet/EthernetPacketArrival.hpp"
+#include "ethernet/EthernetPacketQueue.hpp"
 #include "ethernet/NoPacketEncapsulation.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "timing/Scheduler.hpp"
@@ -18,6 +22,8 @@ private:
   static const int            FIFO_FULL_FOR_OUTPUT     = 15;
   static const int            FIFO_WAKEUP_WORDS        = 2;
   static const long long      TRANSMISSION_NANOSECONDS = 87075;
+  static const long long      INPUT_POLL_NANOSECONDS   = 5400;
+  static const unsigned short UNCOMPUTED_CHECKSUM      = 0177777;
   static const unsigned short STATUS_ALWAYS_SET        = 0177700;
   static const unsigned short NO_DATA_LATE             = 040;
   static const unsigned short NO_COLLISION             = 020;
@@ -32,6 +38,14 @@ private:
   NoPacketEncapsulation    _noHostInterface;
   PacketEncapsulation*     _hostInterface;
   EthernetPacket           _outgoingPacket;
+  EthernetPacketArrival    _packetArrival;
+  EthernetPacketQueue      _nextPackets;
+  EthernetInputPoll        _inputPoll;
+  EthernetInputState       _inputState;
+  EthernetPacket           _incomingPacket;
+  int                      _incomingWord;
+  bool                     _inputPollActive;
+  bool                     _inGone;
   int                      _iocmd;
   unsigned short           _status;
   bool                     _outputBusy;
@@ -48,6 +62,16 @@ private:
 
   void sendOutgoingPacket();
 
+  void acceptNextPacket();
+
+  void receiveWord();
+
+  unsigned short nextIncomingWord();
+
+  bool isIncomingPacketDone() const;
+
+  void endInput();
+
   void pushFIFO(unsigned short word);
 
   void clearFIFO();
@@ -60,6 +84,10 @@ public:
   void reset();
 
   void attachHostInterface(PacketEncapsulation* hostInterface);
+
+  void hostPacketReceived(const EthernetPacket& packet);
+
+  void pollInput(long long skew);
 
   unsigned short rsnf() const;
 

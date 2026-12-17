@@ -12,6 +12,13 @@
 static const int HOST_ADDRESS         = 042;
 static const int TRANSMISSION_CYCLES  = 513;
 static const int FIFO_FULL_FOR_OUTPUT = 15;
+static const int INPUT_POLL_CYCLES    = 32;
+
+static int cyclesUntilInputPoll(int poll) {
+  const int inputPollNanoseconds = 5400;
+  const int cycleNanoseconds     = 170;
+  return (poll * inputPollNanoseconds + cycleNanoseconds - 1) / cycleNanoseconds;
+}
 
 static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -220,4 +227,77 @@ TEST_CASE("EthernetController sends a packet longer than the FIFO whole, its FIF
   run(scheduler, TRANSMISSION_CYCLES);
   REQUIRE(hostInterface.sent().size() == 1);
   CHECK(hostInterface.sent()[0] == words);
+}
+
+TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet the host interface delivered at its first poll, 5400 ns later, then puts a word into the FIFO at each poll, waking the Ethernet task once two are in it (ContrAlto 2's InputHandler)") {
+  const std::vector<unsigned short> words = {0042001, 0000602, 0123456};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.attachHostInterface(&hostInterface);
+  hostInterface.deliver(words);
+  controller.startInput();
+  run(scheduler, cyclesUntilInputPoll(2));
+  CHECK(controller.lookInputFIFO() == words[0]);
+  run(scheduler, cyclesUntilInputPoll(3) - cyclesUntilInputPoll(2) - 1);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  scheduler.cycle();
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController's receiver ends a packet with the checksum word ContrAlto 2 reads past the end of it, all ones, and ends the input once the FIFO is read below two words: input busy clears and the Ethernet task wakes (ContrAlto 2)") {
+  const std::vector<unsigned short> words            = {0042001, 0000602};
+  const unsigned short              checksumWord     = 0177777;
+  const int                         wordsAndChecksum = 3;
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.attachHostInterface(&hostInterface);
+  hostInterface.deliver(words);
+  controller.startInput();
+  run(scheduler, cyclesUntilInputPoll(1 + wordsAndChecksum));
+  CHECK_FALSE(controller.operationDone());
+  CHECK(controller.readInputFIFO() == words[0]);
+  CHECK_FALSE(controller.operationDone());
+  controller.blockEther();
+  CHECK(controller.readInputFIFO() == words[1]);
+  CHECK(controller.operationDone());
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  CHECK(controller.readInputFIFO() == checksumWord);
+}
+
+TEST_CASE("EthernetController keeps a packet delivered while its receiver is off until the receiver starts (ContrAlto 2)") {
+  const std::vector<unsigned short> words = {0042001, 0000602};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.attachHostInterface(&hostInterface);
+  hostInterface.deliver(words);
+  run(scheduler, cyclesUntilInputPoll(10));
+  controller.startInput();
+  run(scheduler, cyclesUntilInputPoll(2));
+  CHECK(controller.lookInputFIFO() == words[0]);
+}
+
+TEST_CASE("EthernetController drops the packets waiting for its receiver when the interface is reset (EPFCT) while the receiver polls (ContrAlto 2)") {
+  const std::vector<unsigned short> words = {0042001, 0000602};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.attachHostInterface(&hostInterface);
+  controller.startInput();
+  controller.resetInterface();
+  hostInterface.deliver(words);
+  run(scheduler, INPUT_POLL_CYCLES);
+  controller.startInput();
+  run(scheduler, cyclesUntilInputPoll(10));
+  CHECK(controller.fifoEmpty());
 }
