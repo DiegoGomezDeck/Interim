@@ -24,8 +24,10 @@ This folder is a sibling of `cpp/AltoAlan`, so Babel never sees it.
   (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `ALTOALAN_RESOURCES` environment variable) and are
   skipped, with a message, when the images are absent. `AltoIIDisplayTest` writes the Alto screen it boots to as
   `build/AltoAlanTests/display.png` (`FrameBufferPNGFile` in `src/platform/`).
-- `main.cpp`: command line runner. `xcode/adapter/`: the XCTest runner (`AltoAlanTestsAdapter.mm`) and
-  `XCTestListener`, which reports doctest failures to Xcode.
+- `main.cpp`: command line runner. Its listener `TestCaseProgress` (`src/progress/`) names each test case as it
+  starts and tells how long the ones that take a second or more took, so a long run shows it has not hung.
+- `xcode/adapter/`: the XCTest runner (`AltoAlanTestsAdapter.mm`) and `XCTestListener`, which reports doctest failures
+  to Xcode.
 
 ## Writing a test
 
