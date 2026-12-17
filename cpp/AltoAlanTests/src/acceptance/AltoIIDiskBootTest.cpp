@@ -69,18 +69,10 @@ TEST_CASE("Alto II disk pack images: the tests that need them run only when they
   }
 }
 
-static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  DiskPackFile              pack(AltoIIDisks::path(disk));
-  InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
-  FNV1a                     trace;
-  SteadyClock               clock;
-  CycleProgress             progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
-  alto.loadPack(0, &pack);
-  alto.connectMouse(devices.mouse());
+static void checkRun(AltoII& alto, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
+  FNV1a         trace;
+  SteadyClock   clock;
+  CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   for (int cycle = 0; cycle < cycles; cycle++) {
     addState(trace, alto.processor());
     alto.cycle();
@@ -91,6 +83,18 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   CHECK(stateHash(alto.processor()) == contrAltoFinal);
   CHECK(memoryHash(alto.mainMemory()) == contrAltoMemory);
   CHECK(sHash(alto.processor()) == contrAltoS);
+}
+
+static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  DiskPackFile              pack(AltoIIDisks::path(disk));
+  InputDevices              devices;
+  AltoII                    alto(&rom, &constants, &devices);
+  alto.loadPack(0, &pack);
+  alto.connectMouse(devices.mouse());
+  checkRun(alto, cycles, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
 }
 
 TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included, the Executive's banner in memory" * doctest::skip(WITHOUT_XMSMALL)) {
