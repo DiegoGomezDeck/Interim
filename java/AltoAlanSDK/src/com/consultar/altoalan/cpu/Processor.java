@@ -8,24 +8,26 @@ public class Processor {
 
    private static final BusSource FIRST_MASKED_SOURCE = BusSource.TASK_SPECIFIC_4;
 
-   private final MicroInstructionMemory _microInstructionMemory;
-   private final ConstantMemory         _constantMemory;
-   private Bus                          _bus;
-   private final ALU                    _alu;
-   private final Shifter                _shifter;
-   private final AddressModifier        _addressModifier;
-   private EmulatorFunctions            _emulatorFunctions;
-   private UnemulatedFunctions          _unemulatedFunctions;
-   private TaskSpecificFunctions[]      _taskSpecificFunctions = new TaskSpecificFunctions[16];
-   private MemoryInterface              _memoryInterface;
-   private Registers                    _registers;
-   private MicroInstruction             _onDeck;
-   private int[]                        _mpc                   = new int[16];
-   private PriorityEncoder              _priorityEncoder;
-   private Task                         _currentTask;
-   private Task                         _onDeckTask;
-   private int                          _onDeckAddress;
-   private Task                         _lastExecutedTask;
+   private ControlRAM              _controlRAM;
+   private MicroInstructionBanks   _microInstructionBanks;
+   private RAMRelatedFunctions     _ramRelatedFunctions;
+   private final ConstantMemory    _constantMemory;
+   private Bus                     _bus;
+   private final ALU               _alu;
+   private final Shifter           _shifter;
+   private final AddressModifier   _addressModifier;
+   private EmulatorFunctions       _emulatorFunctions;
+   private UnemulatedFunctions     _unemulatedFunctions;
+   private TaskSpecificFunctions[] _taskSpecificFunctions = new TaskSpecificFunctions[16];
+   private MemoryInterface         _memoryInterface;
+   private Registers               _registers;
+   private MicroInstruction        _onDeck;
+   private int[]                   _mpc                   = new int[16];
+   private PriorityEncoder         _priorityEncoder;
+   private Task                    _currentTask;
+   private Task                    _onDeckTask;
+   private int                     _onDeckAddress;
+   private Task                    _lastExecutedTask;
 
    private void refuseUnemulated(final MicroInstruction instruction, Task task) {
       if (!taskSpecificFunctions(task).isEmulated(instruction)) {
@@ -60,7 +62,7 @@ public class Processor {
 
    private void fetch() {
       _onDeckAddress                = _mpc[_currentTask.getValue()];
-      _onDeck                       = _microInstructionMemory.read(_onDeckAddress);
+      _onDeck                       = _microInstructionBanks.read(_currentTask, _onDeckAddress);
       _onDeckTask                   = _currentTask;
       _mpc[_currentTask.getValue()] = _onDeck.next();
    }
@@ -90,6 +92,25 @@ public class Processor {
          return Word16.fromInt(source & 0xFFFF & (constant(instruction) & 0xFFFF));
       }
       return source;
+   }
+
+   private void completeSWMODE(Task task) {
+      if (isRAMRelated(task)) {
+         _ramRelatedFunctions.completeSWMODE(task);
+      }
+   }
+
+   private short completeRDRAM(short busWord, Task task) {
+      if (!isRAMRelated(task)) {
+         return busWord;
+      }
+      return _ramRelatedFunctions.completeRDRAM(busWord);
+   }
+
+   private void completeWRTRAM(short aluWord, Task task) {
+      if (isRAMRelated(task)) {
+         _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluWord);
+      }
    }
 
    private short busSource(final MicroInstruction instruction, Task task) {
@@ -126,6 +147,7 @@ public class Processor {
    private void loadT(final MicroInstruction instruction, short busWord, short aluWord) {
       if (instruction.loadT()) {
          _registers.loadT(instruction.loadTFromALU() ? aluWord : busWord);
+         _controlRAM.loadAddress(aluWord);
       }
    }
 
@@ -157,6 +179,14 @@ public class Processor {
       }
    }
 
+   private void executeF1(final MicroInstruction instruction, short busWord, Task task) {
+      if (isRAMRelated(task) && RAMRelatedFunctions.isRAMRelated(instruction.f1())) {
+         _ramRelatedFunctions.executeF1(instruction.f1());
+         return;
+      }
+      executeTaskSpecificF1(instruction, busWord, task);
+   }
+
    private void executeTaskSpecificF1(final MicroInstruction instruction, short busWord, Task task) {
       if (instruction.hasTaskSpecificF1()) {
          taskSpecificFunctions(task).executeF1(instruction.f1(), busWord);
@@ -171,10 +201,11 @@ public class Processor {
    }
 
    private int execute(final MicroInstruction instruction, Task task) {
-      final short     busWord       = bus(instruction, task);
+      final short     busWord       = completeRDRAM(bus(instruction, task), task);
       final ALUOutput aluOutput     = alu(instruction, busWord);
       final short     shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
-      executeTaskSpecificF1(instruction, busWord, task);
+      completeWRTRAM(aluOutput.word(), task);
+      executeF1(instruction, busWord, task);
       final int modifier = nextModifier(instruction, busWord, shifterOutput, task);
       loadR(instruction, shifterOutput, task);
       loadT(instruction, busWord, aluOutput.word());
@@ -186,22 +217,24 @@ public class Processor {
    }
 
    public Processor(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory) {
-      _microInstructionMemory = microInstructionMemory;
-      _constantMemory         = constantMemory;
-      _bus                    = new Bus();
-      _alu                    = new ALU();
-      _shifter                = new Shifter();
-      _addressModifier        = new AddressModifier();
-      _emulatorFunctions      = new EmulatorFunctions();
-      _unemulatedFunctions    = new UnemulatedFunctions();
-      _memoryInterface        = new MemoryInterface(mainMemory);
-      _registers              = new Registers();
-      _onDeck                 = null;
-      _priorityEncoder        = new PriorityEncoder();
-      _currentTask            = Task.EMULATOR;
-      _onDeckTask             = Task.EMULATOR;
-      _onDeckAddress          = 0;
-      _lastExecutedTask       = Task.EMULATOR;
+      _controlRAM            = new ControlRAM();
+      _microInstructionBanks = new MicroInstructionBanks(microInstructionMemory, _controlRAM);
+      _ramRelatedFunctions   = new RAMRelatedFunctions(_controlRAM, _microInstructionBanks);
+      _constantMemory        = constantMemory;
+      _bus                   = new Bus();
+      _alu                   = new ALU();
+      _shifter               = new Shifter();
+      _addressModifier       = new AddressModifier();
+      _emulatorFunctions     = new EmulatorFunctions();
+      _unemulatedFunctions   = new UnemulatedFunctions();
+      _memoryInterface       = new MemoryInterface(mainMemory);
+      _registers             = new Registers();
+      _onDeck                = null;
+      _priorityEncoder       = new PriorityEncoder();
+      _currentTask           = Task.EMULATOR;
+      _onDeckTask            = Task.EMULATOR;
+      _onDeckAddress         = 0;
+      _lastExecutedTask      = Task.EMULATOR;
       for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
          _mpc[task]                   = task;
          _taskSpecificFunctions[task] = _unemulatedFunctions;
@@ -212,6 +245,14 @@ public class Processor {
 
    public final Registers registers() {
       return _registers;
+   }
+
+   public final ControlRAM controlRAM() {
+      return _controlRAM;
+   }
+
+   public final MicroInstructionBank bank(Task task) {
+      return _microInstructionBanks.bank(task);
    }
 
    public final MemoryInterface memoryInterface() {
@@ -268,6 +309,7 @@ public class Processor {
       if (isSuspended(instruction)) {
          return;
       }
+      completeSWMODE(executingTask);
       fetch();
       _mpc[fetchingTask.getValue()] |= execute(instruction, executingTask);
       if (_onDeckTask != executingTask) {

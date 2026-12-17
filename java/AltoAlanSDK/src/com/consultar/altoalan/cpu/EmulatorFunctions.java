@@ -69,6 +69,10 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private NoEthernetInterface _noEthernet;
    private EthernetInterface   _ethernet;
 
+   private boolean isEmulated(SpecialFunction1 f1) {
+      return f1 == EmulatorFunctions.RSNF || f1 == EmulatorFunctions.STARTF || RAMRelatedFunctions.isRAMRelated(f1);
+   }
+
    private boolean isEmulated(SpecialFunction2 f2) {
       return f2 == EmulatorFunctions.BUSODD || f2 == EmulatorFunctions.MAGIC || f2 == EmulatorFunctions.LOAD_DNS || f2 == EmulatorFunctions.ACDEST
             || f2 == EmulatorFunctions.LOAD_IR || f2 == EmulatorFunctions.IDISP || f2 == EmulatorFunctions.ACSOURCE;
@@ -267,8 +271,8 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
-      return (!instruction.hasTaskSpecificF1() || instruction.f1() == EmulatorFunctions.RSNF || instruction.f1() == EmulatorFunctions.STARTF)
-            && instruction.f1() != SpecialFunction1.BLOCK && (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
+      return (!instruction.hasTaskSpecificF1() || isEmulated(instruction.f1())) && instruction.f1() != SpecialFunction1.BLOCK
+            && (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
    }
 
    @Override
