@@ -16,6 +16,8 @@ private:
   void report();
 
 public:
+  static const int TEN_MILLION = 10000000;
+
   CycleProgress(std::ostream& out, int cycles, int cyclesPerReport);
 
   void cycled();

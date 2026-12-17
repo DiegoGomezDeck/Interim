@@ -10,8 +10,11 @@
 #include "memory/MainMemory.hpp"
 #include "platform/DiskPackFile.hpp"
 #include "platform/PROMImageFiles.hpp"
+#include "progress/CycleProgress.hpp"
 #include "system/AltoII.hpp"
 #include "words/Word16.hpp"
+
+#include <iostream>
 
 
 
@@ -73,11 +76,13 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   FNV1a                     trace;
+  CycleProgress             progress(std::cout, cycles, CycleProgress::TEN_MILLION);
   alto.loadPack(0, &pack);
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
     addState(trace, alto.processor());
     alto.cycle();
+    progress.cycled();
   }
   addState(trace, alto.processor());
   CHECK(trace.hash() == contrAltoTrace);

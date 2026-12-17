@@ -11,9 +11,11 @@
 #include "platform/DiskPackFile.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "platform/PROMImageFiles.hpp"
+#include "progress/CycleProgress.hpp"
 #include "system/AltoII.hpp"
 
 #include <filesystem>
+#include <iostream>
 
 
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
@@ -49,10 +51,12 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
+  CycleProgress             progress(std::cout, cycles, CycleProgress::TEN_MILLION);
   alto.loadPack(0, &pack);
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
     alto.cycle();
+    progress.cycled();
   }
   const std::string png = AltoAlanOutputs::path("display.png");
   FrameBufferPNGFile::write(png, alto.frameBuffer());
