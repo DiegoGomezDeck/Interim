@@ -179,8 +179,8 @@ public class DiskController {
       return _selectedDrive.isLoaded() && cylinder < _selectedDrive.cylinders();
    }
 
-   private DiabloDrive drive(int number) {
-      return number == 0 ? _drive0 : _drive1;
+   private DiabloDrive drive(DiskUnit unit) {
+      return unit == DiskUnit.DP0 ? _drive0 : _drive1;
    }
 
    private boolean isReady() {
@@ -222,8 +222,8 @@ public class DiskController {
       _seekStepNanoseconds = 0;
    }
 
-   public final void loadPack(int drive, DiskPack pack) {
-      this.drive(drive).loadPack(pack);
+   public final void loadPack(DiskUnit unit, DiskPack pack) {
+      drive(unit).loadPack(pack);
    }
 
    public final void reset() {
@@ -252,7 +252,7 @@ public class DiskController {
       _record          = 0;
       _syncWordWritten = false;
       _dataTransfer    = !DiskController.C_14.isSetIn(_kadr);
-      _selectedDrive   = drive(DiskController.A_14.extractFrom(_kdata));
+      _selectedDrive   = drive(DiskController.A_14.isSetIn(_kdata) ? DiskUnit.DP1 : DiskUnit.DP0);
       _selectedDrive.selectHead(DiskController.A_13.extractFrom(_kdata));
       if (DiskController.A_15.isSetIn(_kdata)) {
          _restore = true;

@@ -7,6 +7,7 @@ import com.consultar.altoalan.cpu.Processor;
 import com.consultar.altoalan.cpu.Task;
 import com.consultar.altoalan.disk.DiskController;
 import com.consultar.altoalan.disk.DiskPack;
+import com.consultar.altoalan.disk.DiskUnit;
 import com.consultar.altoalan.disk.KSECFunctions;
 import com.consultar.altoalan.disk.KWDFunctions;
 import com.consultar.altoalan.display.CURTFunctions;
@@ -82,8 +83,8 @@ public class AltoII {
       return _displayController.frameBuffer();
    }
 
-   public final void loadPack(int drive, DiskPack pack) {
-      _diskController.loadPack(drive, pack);
+   public final void loadPack(DiskUnit unit, DiskPack pack) {
+      _diskController.loadPack(unit, pack);
    }
 
    public final void connectMouse(Mouse mouse) {

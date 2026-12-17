@@ -80,7 +80,11 @@ public class DiabloDrive {
    }
 
    public final void loadPack(DiskPack pack) {
-      _pack = pack;
+      commitSector();
+      _pack     = pack;
+      _cylinder = 0;
+      _head     = 0;
+      _sector   = 0;
       loadSector();
    }
 
