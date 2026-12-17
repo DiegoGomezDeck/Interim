@@ -123,3 +123,11 @@ TEST_CASE("MouseMotion holds a still move (0,0) until a read its PollRate of 216
   mouse.move(1, 0);
   checkStepReads(mouse, X_PLUS, stepReads, 1);
 }
+
+TEST_CASE("MouseMotion carries the turn of a diagonal move's axes over to the next move, as ContrAlto 2's _currentDirection: (+1,+2) then (+1,+1) steps 6, 2, 2, then 2, 6") {
+  const int   steps[] = { X_PLUS, Y_PLUS, Y_PLUS, Y_PLUS, X_PLUS };
+  MouseMotion mouse;
+  mouse.move(1, 2);
+  mouse.move(1, 1);
+  checkSteps(mouse, steps, 5);
+}
