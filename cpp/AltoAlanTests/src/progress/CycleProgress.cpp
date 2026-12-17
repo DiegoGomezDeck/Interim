@@ -1,0 +1,33 @@
+#include "CycleProgress.hpp"
+
+#include <string>
+
+
+static const int MILLION = 1000000;
+
+static std::string millions(int cycles) {
+  return std::to_string(cycles / MILLION) + "M";
+}
+
+CycleProgress::CycleProgress(std::ostream& out, int cycles, int cyclesPerReport) :
+  _out(out),
+  _cycles(cycles),
+  _cyclesPerReport(cyclesPerReport),
+  _cyclesDone(0)
+{
+}
+
+void CycleProgress::cycled() {
+  _cyclesDone++;
+  if (reportIsDue()) {
+    report();
+  }
+}
+
+bool CycleProgress::reportIsDue() const {
+  return _cyclesDone % _cyclesPerReport == 0;
+}
+
+void CycleProgress::report() {
+  _out << "  " << millions(_cyclesDone) << "/" << millions(_cycles) << " cycles" << std::endl;
+}
