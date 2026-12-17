@@ -3,6 +3,7 @@
 
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
+#include "words/Word16Field.hpp"
 
 
 class ControlRAM : public MicroInstructionMemory {
@@ -12,6 +13,7 @@ private:
   static const unsigned int F1_HIGH_ORDER_BIT = 0x00080000u;
   static const unsigned int F2_HIGH_ORDER_BIT = 0x00008000u;
   static const unsigned int LOAD_L_BIT        = 0x00000400u;
+  static const Word16Field  WORD_ADDRESS;
 
   unsigned int            _words[WORDS];
   const MicroInstruction* _instructions[WORDS];
@@ -23,6 +25,8 @@ public:
   ControlRAM();
 
   ~ControlRAM();
+
+  void loadAddress(unsigned short aluOutput);
 
   void write(unsigned short high, unsigned short low);
 

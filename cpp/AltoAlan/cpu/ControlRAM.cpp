@@ -1,6 +1,8 @@
 #include "ControlRAM.hpp"
 
 
+const Word16Field ControlRAM::WORD_ADDRESS = Word16Field(0, 10);
+
 ControlRAM::ControlRAM() :
   _address(0)
 {
@@ -14,6 +16,10 @@ ControlRAM::~ControlRAM() {
   for (int address = 0; address < WORDS; address++) {
     delete _instructions[address];
   }
+}
+
+void ControlRAM::loadAddress(unsigned short aluOutput) {
+  _address = WORD_ADDRESS.extractFrom(aluOutput);
 }
 
 void ControlRAM::write(unsigned short high, unsigned short low) {

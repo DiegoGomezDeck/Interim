@@ -22,3 +22,16 @@ TEST_CASE("ControlRAM decodes the manual 8.3 example L_MD, TASK, :LOCA written a
   CHECK(instruction.loadL());
   CHECK(instruction.next() == loca);
 }
+
+TEST_CASE("ControlRAM writes the word addressed by ALU output bits 6-15, the control RAM address register (manual 8.2)") {
+  const unsigned short high       = 0132;
+  const unsigned short low        = 0100325;
+  const int            loca       = 0325;
+  const int            address    = 01777;
+  const unsigned short ramAddress = 01777;
+  ControlRAM           ram;
+  ram.loadAddress(ramAddress);
+  ram.write(high, low);
+  CHECK(ram.read(address).next() == loca);
+  CHECK(ram.read(0).next() == 0);
+}
