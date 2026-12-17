@@ -1,10 +1,14 @@
 #include "ControlRAM.hpp"
 
+#include "words/Word16.hpp"
 
+
+const Word16Field ControlRAM::HALFSEL      = Word16Field(10, 1);
 const Word16Field ControlRAM::WORD_ADDRESS = Word16Field(0, 10);
 
 ControlRAM::ControlRAM() :
-  _address(0)
+  _address(0),
+  _readsHighHalf(false)
 {
   for (int address = 0; address < WORDS; address++) {
     _words[address]        = 0;
@@ -19,18 +23,19 @@ ControlRAM::~ControlRAM() {
 }
 
 void ControlRAM::loadAddress(unsigned short aluOutput) {
-  _address = WORD_ADDRESS.extractFrom(aluOutput);
+  _address       = WORD_ADDRESS.extractFrom(aluOutput);
+  _readsHighHalf = HALFSEL.isSetIn(aluOutput);
+}
+
+unsigned short ControlRAM::readHalfword() const {
+  const unsigned int halfwords = _words[_address] ^ INVERTED_BITS;
+  return Word16::fromUnsignedInt(_readsHighHalf ? halfwords >> HALFWORD_BITS : halfwords);
 }
 
 void ControlRAM::write(unsigned short high, unsigned short low) {
   delete _instructions[_address];
-  _words[_address]        = microInstructionWord(high, low);
+  _words[_address]        = (((unsigned int) high << HALFWORD_BITS) | low) ^ INVERTED_BITS;
   _instructions[_address] = new MicroInstruction(_words[_address]);
-}
-
-unsigned int ControlRAM::microInstructionWord(unsigned short high, unsigned short low) {
-  const unsigned int invertedBits = F1_HIGH_ORDER_BIT | F2_HIGH_ORDER_BIT | LOAD_L_BIT;
-  return (((unsigned int) high << HALFWORD_BITS) | low) ^ invertedBits;
 }
 
 const MicroInstruction& ControlRAM::read(int address) const {

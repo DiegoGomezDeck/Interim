@@ -35,3 +35,30 @@ TEST_CASE("ControlRAM writes the word addressed by ALU output bits 6-15, the con
   CHECK(ram.read(address).next() == loca);
   CHECK(ram.read(0).next() == 0);
 }
+
+TEST_CASE("ControlRAM reads the low-order half of the addressed word when HALFSEL, ALU output bit 5, is 0, and the high-order half when it is 1 (manual 8.2)") {
+  const unsigned short high        = 0132;
+  const unsigned short low         = 0100325;
+  const unsigned short lowAddress  = 01777;
+  const unsigned short highAddress = 03777;
+  ControlRAM           ram;
+  ram.loadAddress(lowAddress);
+  ram.write(high, low);
+  CHECK(ram.readHalfword() == low);
+  ram.loadAddress(highAddress);
+  CHECK(ram.readHalfword() == high);
+}
+
+TEST_CASE("ControlRAM starts with words of zeros in the microinstruction representation, as ContrAlto 2 does, so it reads back with F1, F2 and LOAD L high-order bits set") {
+  const unsigned short f1HighOrderBit = 010;
+  const unsigned short f2AndLoadLBits = 0102000;
+  const unsigned short lowAddress     = 0;
+  const unsigned short highAddress    = 02000;
+  ControlRAM           ram;
+  CHECK(ram.read(0).next() == 0);
+  CHECK(ram.read(0).f1() == SpecialFunction1::NONE);
+  ram.loadAddress(lowAddress);
+  CHECK(ram.readHalfword() == f2AndLoadLBits);
+  ram.loadAddress(highAddress);
+  CHECK(ram.readHalfword() == f1HighOrderBit);
+}
