@@ -26,16 +26,16 @@
 			path = ../src;
 			sourceTree = "<group>";
 		};
-		F278071ACCF9A4B304E57EB4 /* AltoAlan */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			name = AltoAlan;
-			path = ../../AltoAlan;
-			sourceTree = "<group>";
-		};
 		BA88666D77808089FC967B37 /* AltoAlanPlatform */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			name = AltoAlanPlatform;
 			path = ../../AltoAlanPlatform;
+			sourceTree = "<group>";
+		};
+		F278071ACCF9A4B304E57EB4 /* AltoAlan */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = AltoAlan;
+			path = ../../AltoAlan;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -100,8 +100,8 @@
 			fileSystemSynchronizedGroups = (
 				7CA99017A37425C6762A2BC2 /* adapter */,
 				93F6642ED85005FDD62E8084 /* src */,
-				F278071ACCF9A4B304E57EB4 /* AltoAlan */,
 				BA88666D77808089FC967B37 /* AltoAlanPlatform */,
+				F278071ACCF9A4B304E57EB4 /* AltoAlan */,
 			);
 			name = AltoAlanTests;
 			packageProductDependencies = (
