@@ -44,8 +44,9 @@ void ControlRAM::write(unsigned short high, unsigned short low) {
   if (_selectsROM) {
     return;
   }
+  const unsigned int highHalf = high;
   delete _instructions[_address];
-  _words[_address]        = (((unsigned int) high << HALFWORD_BITS) | low) ^ INVERTED_BITS;
+  _words[_address]        = ((highHalf << HALFWORD_BITS) | low) ^ INVERTED_BITS;
   _instructions[_address] = new MicroInstruction(_words[_address]);
 }
 
