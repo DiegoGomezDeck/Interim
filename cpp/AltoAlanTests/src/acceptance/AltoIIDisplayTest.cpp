@@ -7,7 +7,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "display/FrameBuffer.hpp"
-#include "fakes/IdleKeyboardIOAreaFake.hpp"
+#include "input/InputDevices.hpp"
 #include "platform/DiskPackFile.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "platform/PROMImageFiles.hpp"
@@ -47,7 +47,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
-  IdleKeyboardIOAreaFake    devices;
+  InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   alto.loadPack(0, &pack);
   for (int cycle = 0; cycle < cycles; cycle++) {

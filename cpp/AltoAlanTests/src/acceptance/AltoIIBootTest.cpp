@@ -6,7 +6,7 @@
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/Processor.hpp"
 #include "cpu/Task.hpp"
-#include "fakes/IdleKeyboardIOAreaFake.hpp"
+#include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
 #include "platform/PROMImageFiles.hpp"
 #include "words/Word16.hpp"
@@ -53,7 +53,7 @@ TEST_CASE("Alto II boot with no device wakeups: 100000 microcycles from reset ma
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
-  IdleKeyboardIOAreaFake    devices;
+  InputDevices              devices;
   MainMemory                mainMemory(&devices);
   Processor                 processor(&rom, &constants, &mainMemory);
   FNV1a                     trace;
@@ -73,7 +73,7 @@ TEST_CASE("Alto II boot with the disk sector task's wakeup as ContrAlto raises i
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
-  IdleKeyboardIOAreaFake    devices;
+  InputDevices              devices;
   MainMemory                mainMemory(&devices);
   Processor                 processor(&rom, &constants, &mainMemory);
   FNV1a                     trace;
