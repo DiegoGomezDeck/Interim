@@ -30,3 +30,26 @@ TEST_CASE("TestCaseProgress flushes the name of a test case as it starts, so it 
   progress.test_case_start(testCaseNamed("first"));
   CHECK(out.flushes() == 1);
 }
+
+static doctest::CurrentTestCaseStats statsTaking(double seconds) {
+  doctest::CurrentTestCaseStats stats{};
+  stats.seconds = seconds;
+  return stats;
+}
+
+TEST_CASE("TestCaseProgress tells how long a test case took when it took a second or more, and stays quiet for quicker ones") {
+  OutputStreamSpy  out;
+  TestCaseProgress progress(optionsWriting(out));
+  progress.test_case_end(statsTaking(0.99));
+  progress.test_case_end(statsTaking(1.0));
+  progress.test_case_end(statsTaking(52.34));
+  CHECK(out.str() == "  took 1.0 s\n  took 52.3 s\n");
+}
+
+TEST_CASE("TestCaseProgress leaves the number format of the stream it shares with doctest's console reporter as it was") {
+  OutputStreamSpy  out;
+  TestCaseProgress progress(optionsWriting(out));
+  progress.test_case_end(statsTaking(2.0));
+  out << 0.25;
+  CHECK(out.str() == "  took 2.0 s\n0.25");
+}
