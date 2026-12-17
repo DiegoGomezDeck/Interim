@@ -24,12 +24,18 @@ const Word16Field EmulatorFunctions::IR_12       = Word16Field( 3, 1);
 const Word16Field EmulatorFunctions::IR_13_TO_15 = Word16Field( 0, 3);
 
 EmulatorFunctions::EmulatorFunctions() :
-  _shifter()
+  _shifter(),
+  _noEthernet(),
+  _ethernet(&_noEthernet)
 {
 }
 
+void EmulatorFunctions::connectEthernet(EthernetInterface* ethernet) {
+  _ethernet = ethernet;
+}
+
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1::BLOCK &&
+  return (!instruction.hasTaskSpecificF1() || instruction.f1() == RSNF || instruction.f1() == STARTF) && instruction.f1() != SpecialFunction1::BLOCK &&
          (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
 }
 
@@ -59,11 +65,25 @@ unsigned short EmulatorFunctions::busSource(const MicroInstruction& instruction,
 }
 
 unsigned short EmulatorFunctions::f1BusSource(const MicroInstruction& instruction) const {
-  return ALL_ONES;
+  return instruction.f1() == RSNF ? _ethernet->rsnf() : ALL_ONES;
 }
 
 void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  throw std::logic_error("the emulator's task-specific F1s not emulated yet");
+  if (f1 == STARTF) {
+    startf(bus);
+  }
+}
+
+void EmulatorFunctions::startf(unsigned short bus) {
+  if ((bus & SOFTWARE_BOOT) != 0) {
+    throw std::logic_error("STARTF software boot not emulated yet");
+  }
+  if (bus == ORBIT || bus == TRIDENT_OUTPUT || bus == TRIDENT_INPUT) {
+    throw std::logic_error("STARTF for the Orbit and the Trident not emulated yet");
+  }
+  if (bus >= 1 && bus <= ETHERNET_COMMANDS) {
+    _ethernet->startf(bus);
+  }
 }
 
 int EmulatorFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {

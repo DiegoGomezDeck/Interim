@@ -10,6 +10,7 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
+#include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "memory/MainMemory.hpp"
@@ -521,14 +522,71 @@ TEST_CASE("Processor _MD ANDs onto the BUS the constant ROM word addressed by RS
   CHECK(processor.registers().l() == masked);
 }
 
-TEST_CASE("Processor refuses the task-specific F1s, 10B to 17B, until the tasks' hardware is emulated (manual 2.1, appendix A)") {
+TEST_CASE("Processor refuses the emulator's task-specific F1s SWMODE, WRTRAM, RDRAM, RMR_, 14B and ESRB_ until the RAM board is emulated (manual 2.1, 8, appendix A)") {
   const int firstTaskSpecific = 010;
-  const int functions         = 020;
-  for (int f1 = firstTaskSpecific; f1 < functions; f1++) {
+  const int rsnf              = 016;
+  for (int f1 = firstTaskSpecific; f1 < rsnf; f1++) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, (SpecialFunction1) f1, SpecialFunction2::NONE, KEEP, KEEP));
     MainMemory mainMemory(&NO_DEVICES);
     Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+  }
+}
+
+TEST_CASE("Processor RSNF ANDs onto the BUS, before the ALU, the word the Ethernet interface drives: its host address on BUS[8-15], ones on BUS[0-7] (manual 3.4)") {
+  const unsigned short       hostAddress = 0177442;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, EmulatorFunctions::RSNF, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  EthernetInterfaceSpy       ethernet(hostAddress);
+  processor.connectEthernet(&ethernet);
+  processor.cycle();
+  CHECK(processor.registers().l() == hostAddress);
+}
+
+TEST_CASE("Processor RSNF leaves the BUS all ones without an Ethernet interface (manual 3.4)") {
+  const int                  r5   = 5;
+  const unsigned short       word = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::RSNF, SpecialFunction2::NONE, KEEP, LOAD));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, word);
+  processor.cycle();
+  CHECK(processor.registers().l() == word);
+}
+
+TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface for its I/O commands 1 to 3, and ignores 0, as ContrAlto 2 does (manual 3.4, SIO)") {
+  const int                  r5            = 5;
+  const int                  rows          = 4;
+  const unsigned short       buses[rows]   = {0, 1, 2, 3};
+  const int                  startfs[rows] = {0, 1, 1, 1};
+  for (int row = 0; row < rows; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    EthernetInterfaceSpy       ethernet(0);
+    processor.connectEthernet(&ethernet);
+    processor.registers().loadR(r5, buses[row]);
+    processor.cycle();
+    CHECK(ethernet.startfs() == startfs[row]);
+    CHECK(ethernet.startfBus() == buses[row]);
+  }
+}
+
+TEST_CASE("Processor refuses STARTF with BUS[0] set, a software boot, and STARTF for the Orbit (4) and the Trident (20B, 40B), not emulated yet (manual 3.4, ContrAlto 2)") {
+  const int                  r5          = 5;
+  const int                  rows        = 4;
+  const unsigned short       buses[rows] = {0100000, 4, 020, 040};
+  for (int row = 0; row < rows; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadR(r5, buses[row]);
     CHECK_THROWS_AS(processor.cycle(), std::logic_error);
   }
 }

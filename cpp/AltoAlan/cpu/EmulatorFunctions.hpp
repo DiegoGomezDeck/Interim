@@ -2,7 +2,9 @@
 #define EmulatorFunctions_hpp
 
 #include "cpu/BusSource.hpp"
+#include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/NoEthernetInterface.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/Shifter.hpp"
 #include "cpu/SpecialFunction2.hpp"
@@ -48,6 +50,11 @@ private:
   static const int            SBN               = 7;
   static const unsigned short ALL_ONES          = 0177777;
   static const int            S_BANK            = 0;
+  static const unsigned short SOFTWARE_BOOT     = 0100000;
+  static const unsigned short ORBIT             = 4;
+  static const unsigned short TRIDENT_OUTPUT    = 020;
+  static const unsigned short TRIDENT_INPUT     = 040;
+  static const unsigned short ETHERNET_COMMANDS = 3;
   static const int            LREG              = 0;
   static const Word16Field    BUS_0;
   static const Word16Field    BUS_5_TO_7;
@@ -67,7 +74,9 @@ private:
   static const Word16Field    IR_12;
   static const Word16Field    IR_13_TO_15;
 
-  const Shifter _shifter;
+  const Shifter       _shifter;
+  NoEthernetInterface _noEthernet;
+  EthernetInterface*  _ethernet;
 
   bool isEmulated(SpecialFunction2 f2) const;
 
@@ -97,7 +106,11 @@ private:
 
   int acsourceOfIR3To7(int ir3To7) const;
 
+  void startf(unsigned short bus);
+
 public:
+  static const SpecialFunction1 RSNF           = SpecialFunction1::TASK_SPECIFIC_16;
+  static const SpecialFunction1 STARTF         = SpecialFunction1::TASK_SPECIFIC_17;
   static const BusSource        READ_SLOCATION = BusSource::TASK_SPECIFIC_3;
   static const BusSource        LOAD_SLOCATION = BusSource::TASK_SPECIFIC_4;
   static const SpecialFunction2 BUSODD         = SpecialFunction2::TASK_SPECIFIC_10;
@@ -109,6 +122,8 @@ public:
   static const SpecialFunction2 ACSOURCE       = SpecialFunction2::TASK_SPECIFIC_16;
 
   EmulatorFunctions();
+
+  void connectEthernet(EthernetInterface* ethernet);
 
   bool isEmulated(const MicroInstruction& instruction) const;
 

@@ -8,6 +8,7 @@
 #include "cpu/BusSource.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/EmulatorFunctions.hpp"
+#include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/PriorityEncoder.hpp"
@@ -108,6 +109,8 @@ public:
   int onDeckAddress() const;
 
   void connect(Task task, TaskSpecificFunctions* functions);
+
+  void connectEthernet(EthernetInterface* ethernet);
 
   PriorityEncoder* priorityEncoder();
 

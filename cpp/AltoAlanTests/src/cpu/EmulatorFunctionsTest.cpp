@@ -17,3 +17,8 @@ TEST_CASE("EmulatorFunctions names the emulator's task-specific bus sources, the
   CHECK((int) EmulatorFunctions::READ_SLOCATION == 3);
   CHECK((int) EmulatorFunctions::LOAD_SLOCATION == 4);
 }
+
+TEST_CASE("EmulatorFunctions names the emulator's F1s of the SIO instruction with their codes of manual 3.4 and appendix A") {
+  CHECK((int) EmulatorFunctions::RSNF   == 016);
+  CHECK((int) EmulatorFunctions::STARTF == 017);
+}

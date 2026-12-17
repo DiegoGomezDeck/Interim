@@ -8,6 +8,7 @@
 #include "disk/DiskPack.hpp"
 #include "disk/KSECFunctions.hpp"
 #include "disk/KWDFunctions.hpp"
+#include "ethernet/EthernetController.hpp"
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
 #include "timing/Scheduler.hpp"
@@ -15,12 +16,15 @@
 
 class AltoII {
 private:
-  MainMemory     _mainMemory;
-  Processor      _processor;
-  Scheduler      _scheduler;
-  DiskController _diskController;
-  KSECFunctions  _ksecFunctions;
-  KWDFunctions   _kwdFunctions;
+  static const int HOST_ADDRESS = 042;
+
+  MainMemory         _mainMemory;
+  Processor          _processor;
+  Scheduler          _scheduler;
+  DiskController     _diskController;
+  KSECFunctions      _ksecFunctions;
+  KWDFunctions       _kwdFunctions;
+  EthernetController _ethernetController;
 
 public:
   AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea);
