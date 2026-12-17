@@ -22,8 +22,9 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AltoAlan_Emscripten` (the Facade the page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas) and `html/index.html`.
-- `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs run in Chromium by
-  `test/run-tests.js`.
+- `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs. `test/run-tests.js` runs both in
+  headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
+  too when the checkout has them.
 
 ## Build, test, run
 
@@ -33,7 +34,7 @@ Chromium):
 
 ```
 ./build-wasm.sh MODE=release        # build/AltoAlanEmscripten/release/app/
-./test-wasm.sh                      # unit tests in node, browser tests in headless Chromium (release; or debug)
+./test-wasm.sh                      # unit and browser tests in headless Chrome (release; or debug)
 ./serve-wasm.sh                     # http://127.0.0.1:8000/?resources=restricted/contralto2&disk=xmsmall.dsk
 make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit tests with clang++
 ```
