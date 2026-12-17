@@ -26,9 +26,16 @@ bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
 
 int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
   if (instruction.f2() == ACSOURCE) {
-    return (instruction.rsel() & ~ACCUMULATOR_BITS) | (IR_1_TO_2.extractFrom(registers.ir()) ^ ACCUMULATOR_BITS);
+    return accumulator(instruction, IR_1_TO_2.extractFrom(registers.ir()));
+  }
+  if (instruction.f2() == ACDEST) {
+    return accumulator(instruction, IR_3_TO_4.extractFrom(registers.ir()));
   }
   return instruction.rsel();
+}
+
+int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irField) const {
+  return (instruction.rsel() & ~ACCUMULATOR_BITS) | (irField ^ ACCUMULATOR_BITS);
 }
 
 unsigned short EmulatorFunctions::busSource(BusSource bs) {
@@ -56,7 +63,7 @@ void EmulatorFunctions::switchedTo() {
 }
 
 bool EmulatorFunctions::isEmulated(SpecialFunction2 f2) const {
-  return f2 == BUSODD || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
+  return f2 == BUSODD || f2 == ACDEST || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
 }
 
 unsigned short EmulatorFunctions::disp(unsigned short ir) const {

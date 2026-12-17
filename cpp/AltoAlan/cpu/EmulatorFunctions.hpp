@@ -47,6 +47,8 @@ private:
 
   bool isEmulated(SpecialFunction2 f2) const;
 
+  int accumulator(const MicroInstruction& instruction, int irField) const;
+
   int modify(SpecialFunction2 f2, unsigned short bus, unsigned short ir) const;
 
   int firstLevelDispatch(unsigned short bus) const;
@@ -63,6 +65,7 @@ private:
 
 public:
   static const SpecialFunction2 BUSODD   = SpecialFunction2::TASK_SPECIFIC_10;
+  static const SpecialFunction2 ACDEST   = SpecialFunction2::TASK_SPECIFIC_13;
   static const SpecialFunction2 LOAD_IR  = SpecialFunction2::TASK_SPECIFIC_14;
   static const SpecialFunction2 IDISP    = SpecialFunction2::TASK_SPECIFIC_15;
   static const SpecialFunction2 ACSOURCE = SpecialFunction2::TASK_SPECIFIC_16;

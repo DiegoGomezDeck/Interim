@@ -483,12 +483,11 @@ TEST_CASE("Processor refuses the task-specific F1s, 10B to 17B, until the tasks'
   }
 }
 
-TEST_CASE("Processor refuses the emulator's F2s MAGIC, DNS_, ACDEST and 17B, and the other emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
+TEST_CASE("Processor refuses the emulator's F2s MAGIC, DNS_ and 17B, and the other emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 magic          = SpecialFunction2::TASK_SPECIFIC_11;
   const SpecialFunction2 dns            = SpecialFunction2::TASK_SPECIFIC_12;
-  const SpecialFunction2 acdest         = SpecialFunction2::TASK_SPECIFIC_13;
-  const SpecialFunction2 unemulated[4]  = {magic, dns, acdest, SpecialFunction2::TASK_SPECIFIC_17};
-  const SpecialFunction2 emulatorF2s[4] = {EmulatorFunctions::BUSODD, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
+  const SpecialFunction2 unemulated[3]  = {magic, dns, SpecialFunction2::TASK_SPECIFIC_17};
+  const SpecialFunction2 emulatorF2s[5] = {EmulatorFunctions::BUSODD, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
   for (const SpecialFunction2 f2 : unemulated) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
@@ -585,6 +584,27 @@ TEST_CASE("Processor ACSOURCE replaces the two low-order bits of RSELECT with IR
   processor.registers().loadR(r6, accumulator);
   processor.cycle();
   CHECK(processor.registers().l() == accumulator);
+  processor.registers().loadL(l);
+  processor.cycle();
+  CHECK(processor.registers().r(r6) == l);
+}
+
+TEST_CASE("Processor ACDEST replaces the two low-order bits of RSELECT with IR[3-4] XOR 3, addressing the accumulator DestAC in R0-R3, to read and to load R (manual 3.4)") {
+  const int                  r5          = 5;
+  const int                  r6          = 6;
+  const unsigned short       ir          = 0004000;
+  const unsigned short       accumulator = 0123456;
+  const unsigned short       l           = 0154321;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::ACDEST, KEEP, LOAD), MI_100B));
+  memory.store(MI_100B, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::ACDEST, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadIR(ir);
+  processor.registers().loadR(r6, accumulator);
+  processor.cycle();
+  CHECK(processor.registers().l() == accumulator);
+  CHECK(processor.onDeckAddress() == MI_100B);
   processor.registers().loadL(l);
   processor.cycle();
   CHECK(processor.registers().r(r6) == l);
