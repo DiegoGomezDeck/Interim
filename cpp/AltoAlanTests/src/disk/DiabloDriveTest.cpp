@@ -179,3 +179,18 @@ TEST_CASE("DiabloDrive loading another pack brings the arm home: cylinder 0, hea
   CHECK(drive.cylinder() == home);
   CHECK(drive.read(headerSync + 2) == DiskPackFake::word(0, 0, 0, DiskRecord::HEADER, 0));
 }
+
+TEST_CASE("DiabloDrive loading another pack commits the sector written on the pack it unloads, and never writes it on the new pack") {
+  const int            labelSync = 58;
+  const unsigned short word      = 0123456;
+  const int            sector1   = 1;
+  DiskPackFake         pack;
+  DiskPackFake         otherPack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  drive.write(labelSync + 1, word);
+  drive.loadPack(&otherPack);
+  CHECK(pack.read(0, 0, 0, DiskRecord::LABEL, 7) == word);
+  drive.selectSector(sector1);
+  CHECK(otherPack.read(0, 0, 0, DiskRecord::LABEL, 7) == DiskPackFake::word(0, 0, 0, DiskRecord::LABEL, 7));
+}

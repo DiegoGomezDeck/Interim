@@ -18,6 +18,7 @@ DiabloDrive::DiabloDrive() :
 }
 
 void DiabloDrive::loadPack(DiskPack* pack) {
+  commitSector();
   _pack     = pack;
   _cylinder = 0;
   _head     = 0;
