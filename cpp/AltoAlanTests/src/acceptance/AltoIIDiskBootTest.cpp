@@ -5,6 +5,8 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/Processor.hpp"
+#include "disk/DiskPack.hpp"
+#include "disk/DiskRecord.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -123,6 +125,80 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
   checkRun(alto, 40000000, 0xDEBC7A8Bu, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
+}
+
+static const int            KBLK         = 0521;
+static const int            KCB_STATUS   = 1;
+static const int            KCB_COMMAND  = 2;
+static const int            KCB_HEADER   = 3;
+static const int            KCB_LABEL    = 4;
+static const int            KCB_DATA     = 5;
+static const int            KCB_ADDRESS  = 011;
+static const int            KCB_WORDS    = 012;
+static const int            LABEL_OFFSET = 010;
+static const int            DATA_OFFSET  = 0100;
+static const int            DATA_WORDS   = 256;
+static const unsigned short READ_ALL     = 044000;
+static const unsigned short COMPLETION   = 03;
+
+static unsigned short diskAddress(DiskUnit unit, int cylinder, int head, int sector) {
+  const int drive = unit == DiskUnit::DP1 ? 1 : 0;
+  return Word16::fromInt((sector << 12) | (cylinder << 3) | (head << 2) | (drive << 1));
+}
+
+static void storeRead(MainMemory& memory, int kcb, int next, unsigned short address, int header) {
+  for (int word = 0; word < KCB_WORDS; word++) {
+    memory.write(kcb + word, 0);
+  }
+  memory.write(kcb, Word16::fromInt(next));
+  memory.write(kcb + KCB_COMMAND, READ_ALL);
+  memory.write(kcb + KCB_HEADER, Word16::fromInt(header));
+  memory.write(kcb + KCB_LABEL, Word16::fromInt(header + LABEL_OFFSET));
+  memory.write(kcb + KCB_DATA, Word16::fromInt(header + DATA_OFFSET));
+  memory.write(kcb + KCB_ADDRESS, address);
+}
+
+static void checkData(const MainMemory& memory, int header, const DiskPack& pack, int cylinder, int head, int sector) {
+  for (int word = 0; word < DATA_WORDS; word++) {
+    CHECK(memory.read(header + DATA_OFFSET + word) == pack.read(cylinder, head, sector, DiskRecord::DATA, word));
+  }
+}
+
+TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command blocks stored in memory once xmsmall.dsk has booted with games.dsk in drive 1: 61000000 microcycles match ContrAlto 2's, cycle by cycle, and memory holds the two sectors' data" * doctest::skip(WITHOUT_GAMES)) {
+  const int                 bootCycles  = 60000000;
+  const int                 readCycles  = 1000000;
+  const int                 dp1KCB      = 0170000;
+  const int                 dp0KCB      = 0170020;
+  const int                 dp1Header   = 0170100;
+  const int                 dp0Header   = 0171000;
+  const int                 noNext      = 0;
+  const int                 dp1Cylinder = 3;
+  const int                 dp1Head     = 1;
+  const int                 dp1Sector   = 5;
+  const int                 dp0Cylinder = 7;
+  const int                 dp0Head     = 0;
+  const int                 dp0Sector   = 2;
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
+  DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
+  InputDevices              devices;
+  AltoII                    alto(&rom, &constants, &devices);
+  FNV1a                     trace;
+  alto.loadPack(DiskUnit::DP0, &pack0);
+  alto.loadPack(DiskUnit::DP1, &pack1);
+  alto.connectMouse(devices.mouse());
+  run(alto, trace, bootCycles);
+  storeRead(alto.mainMemory(), dp1KCB, dp0KCB, diskAddress(DiskUnit::DP1, dp1Cylinder, dp1Head, dp1Sector), dp1Header);
+  storeRead(alto.mainMemory(), dp0KCB, noNext, diskAddress(DiskUnit::DP0, dp0Cylinder, dp0Head, dp0Sector), dp0Header);
+  alto.mainMemory().write(KBLK, Word16::fromInt(dp1KCB));
+  run(alto, trace, readCycles);
+  checkState(alto, trace, 0xD07F1077u, 0xF98508EDu, 0x0B5A130Bu, 0xE2CEEDE2u);
+  CHECK((alto.mainMemory().read(dp1KCB + KCB_STATUS) & COMPLETION) == 0);
+  CHECK((alto.mainMemory().read(dp0KCB + KCB_STATUS) & COMPLETION) == 0);
+  checkData(alto.mainMemory(), dp1Header, pack1, dp1Cylinder, dp1Head, dp1Sector);
+  checkData(alto.mainMemory(), dp0Header, pack0, dp0Cylinder, dp0Head, dp0Sector);
 }
 
 TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included" * doctest::skip(WITHOUT_DIAG)) {
