@@ -1580,23 +1580,27 @@ TEST_CASE("Processor RMR<- loads the reset mode register from the emulator's BUS
   CHECK(processor.bank(Task::EMULATOR) == MicroInstructionBank::ROM0);
 }
 
-TEST_CASE("Processor leaves F1s 10B to 12B to the task-specific functions of tasks that are not RAM-related: there they are not SWMODE, WRTRAM and RDRAM (manual 8.1)") {
-  const SpecialFunction1 ramRelated[3] = {RAMRelatedFunctions::SWMODE, RAMRelatedFunctions::WRTRAM, RAMRelatedFunctions::RDRAM};
+TEST_CASE("Processor leaves F1s 10B to 13B to the task-specific functions of tasks that are not RAM-related: there they are not SWMODE, WRTRAM, RDRAM and RMR<- (manual 8.1)") {
+  const unsigned short   allOnes       = 0177777;
+  const unsigned short   word          = 0123456;
+  const SpecialFunction1 ramRelated[4] = {RAMRelatedFunctions::SWMODE, RAMRelatedFunctions::WRTRAM, RAMRelatedFunctions::RDRAM, RAMRelatedFunctions::RMR};
   const int              cycles        = 3;
   for (const SpecialFunction1 f1 : ramRelated) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
-    memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, f1, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
+    memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, f1, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
     MainMemory               mainMemory(&NO_DEVICES);
     Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
     TaskSpecificFunctionsSpy functions(0);
     processor.connect(Task::KSEC, &functions);
+    processor.registers().loadR(R0, word);
     processor.assertWakeup(Task::KSEC);
     for (int cycle = 0; cycle < cycles; cycle++) {
       processor.cycle();
     }
     CHECK(functions.f1() == f1);
     CHECK(processor.bank(Task::KSEC) == MicroInstructionBank::ROM0);
+    CHECK(processor.resetModeRegister() == allOnes);
   }
 }
 
