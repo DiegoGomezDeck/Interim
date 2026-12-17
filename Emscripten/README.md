@@ -46,5 +46,9 @@ with the pointer locked does the Alto cursor follow it to every edge of the scre
 builds with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
 (`JSC_EXECUTABLE` names another; on Linux `apt-get install libjavascriptcoregtk-bin`); without it the check is skipped.
 
+It also opens the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boots xmsmall.dsk there
+and fails on any error the page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
+`WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` it starts `Xvfb`); otherwise it is skipped.
+
 The ROMs and disks are never built in: the page takes them from file inputs, or `serve-wasm.sh` links the
 checkout's `resources/restricted` into the served build folder.

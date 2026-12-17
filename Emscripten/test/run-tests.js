@@ -4,6 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { WebKitDriver } = require('./WebKitDriver');
 
 const buildDir = process.argv[2];
 if (!buildDir) {
@@ -22,6 +23,8 @@ const UNIT_TESTS = 'AltoAlanEmscriptenUnitTests';
 const UNIT_TESTS_TIMEOUT_MILLIS = 600000;
 
 const RESOURCES_PATH = '/resources/';
+
+const WEBKIT_PAGE = '/app/webkit.html';
 
 const DOCTEST_SUMMARY = /^\[doctest\] (test cases|assertions):/;
 
@@ -76,6 +79,11 @@ function fileFor(urlPath) {
 
 function serve(request, response) {
   const urlPath = decodeURIComponent(request.url.split('?')[0]);
+  if (urlPath === WEBKIT_PAGE) {
+    response.writeHead(200, { 'Content-Type': CONTENT_TYPES['.html'] });
+    response.end(webKitPage());
+    return;
+  }
   if (!urlPath.startsWith('/app/') && urlPath.endsWith('.html')) {
     response.writeHead(200, { 'Content-Type': CONTENT_TYPES['.html'] });
     response.end(programPage(path.basename(urlPath, '.html')));
@@ -89,6 +97,39 @@ function serve(request, response) {
   }
   response.writeHead(200, { 'Content-Type': CONTENT_TYPES[path.extname(file)] || 'application/octet-stream' });
   response.end(fs.readFileSync(file));
+}
+
+function recordWhatThePageThrowsAndCompiles() {
+  window.altoAlanErrors   = [];
+  window.altoAlanCompiled = [];
+  window.addEventListener('error', event => window.altoAlanErrors.push(event.message + ' at ' + event.filename + ':' + event.lineno + ':' + event.colno));
+  window.addEventListener('unhandledrejection', event => window.altoAlanErrors.push(String(event.reason)));
+  const compiled = (how, source) => window.altoAlanCompiled.push(how + ': ' + String(source).substring(0, 200));
+  const NativeFunction = Function;
+  window.Function = function(...parameterAndBody) {
+    compiled('new Function', parameterAndBody.join(', '));
+    return NativeFunction(...parameterAndBody);
+  };
+  window.Function.prototype = NativeFunction.prototype;
+  const nativeEval = window.eval;
+  window.eval = source => {
+    compiled('eval', source);
+    return nativeEval(source);
+  };
+  for (const timer of ['setTimeout', 'setInterval']) {
+    const nativeTimer = window[timer];
+    window[timer] = (handler, ...rest) => {
+      if (typeof handler === 'string') {
+        compiled(timer, handler);
+      }
+      return nativeTimer(handler, ...rest);
+    };
+  }
+}
+
+function webKitPage() {
+  const page = fs.readFileSync(path.join(buildDir, 'app', 'index.html'), 'utf8');
+  return page.replace('<head>', '<head>\n    <script>(' + recordWhatThePageThrowsAndCompiles + ')();</script>');
 }
 
 function startServer() {
@@ -353,6 +394,51 @@ async function checkScriptsParseInJavaScriptCore(page) {
   check('app: every script the page compiled (' + scripts.length + ') parses in JavaScriptCore, Safari\'s engine', errors.length === 0, JSON.stringify(errors));
 }
 
+async function waitInWebKit(webKit, expression, timeoutMillis) {
+  const start = Date.now();
+  while (!(await webKit.evaluate(expression))) {
+    if (Date.now() - start > timeoutMillis) {
+      return false;
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  return true;
+}
+
+async function testAppInWebKit(origin) {
+  const missing = WebKitDriver.missing();
+  if (missing !== null) {
+    console.log('SKIP webkit: the page runs in WebKit, Safari\'s engine, with no errors and no JavaScript compiled at run time (' + missing + ')');
+    return;
+  }
+  const webKit = await WebKitDriver.start();
+  try {
+    await checkAppInWebKit(webKit, origin);
+  }
+  finally {
+    await webKit.quit();
+  }
+}
+
+async function checkAppInWebKit(webKit, origin) {
+  const boots = resourcesPresent();
+  const query = boots ? '?resources=' + RESOURCES_PATH + 'restricted/contralto2&disk=xmsmall.dsk' : '';
+  await webKit.goTo(origin + WEBKIT_PAGE + query);
+  const started = await waitInWebKit(webKit, 'window.altoAlanReady === true', PROGRAM_TIMEOUT_MILLIS);
+  check('webkit: the page starts in WebKit, Safari\'s engine', started, started);
+  if (boots && started) {
+    const past      = 'Module.altoCycles() > ' + EXECUTIVE_CYCLE + ' || window.altoAlanHalt !== undefined';
+    const executive = await waitInWebKit(webKit, past, EXECUTIVE_TIMEOUT_MILLIS);
+    const state     = await webKit.evaluate('{ cycles: Module.altoCycles(), halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }');
+    check('webkit: runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && state.halt === null, JSON.stringify(state));
+  }
+  if (!boots) {
+    console.log('SKIP webkit: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+  }
+  const errors = await webKit.evaluate('window.altoAlanErrors');
+  check('webkit: no page errors', errors.length === 0, JSON.stringify(errors));
+}
+
 function launchOptions() {
   return process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {};
 }
@@ -369,6 +455,7 @@ function launchOptions() {
     await testAppWaitsForPROMs(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
+    await testAppInWebKit(origin);
   }
   catch (error) {
     check('tests run to the end', false, error.message);
