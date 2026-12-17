@@ -14,6 +14,8 @@ public:
 
   bool isSetIn(unsigned int microInstructionWord) const;
 
+  unsigned int wordOf(int value) const;
+
 };
 
 

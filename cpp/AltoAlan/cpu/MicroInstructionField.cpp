@@ -16,3 +16,7 @@ int MicroInstructionField::extractFrom(unsigned int microInstructionWord) const 
 bool MicroInstructionField::isSetIn(unsigned int microInstructionWord) const {
   return extractFrom(microInstructionWord) != 0;
 }
+
+unsigned int MicroInstructionField::wordOf(int value) const {
+  return (unsigned int) value << _offset;
+}
