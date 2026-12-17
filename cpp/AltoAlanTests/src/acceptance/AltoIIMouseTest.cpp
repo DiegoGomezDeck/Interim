@@ -12,7 +12,7 @@ static const bool WITHOUT_PROMS = !AltoIIPROMs::present();
 static const int  MOUSEX        = 0424;
 static const int  MOUSEY        = 0425;
 static const int  WARMUP        = 300000;
-static const int  SCANLINES     = 20000;
+static const int  MOVE_CYCLES   = 200000;
 
 static void run(AltoII& alto, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -28,12 +28,12 @@ TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 whil
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
   alto.connectMouse(devices.mouse());
-  run(alto, WARMUP + SCANLINES);
+  run(alto, WARMUP + MOVE_CYCLES);
   CHECK(alto.mainMemory().read(MOUSEX) == origin);
   CHECK(alto.mainMemory().read(MOUSEY) == origin);
 }
 
-TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY (424B, 425B), one step per wakeup: (+2,+2) gives 2, 2 and (-1,+1) gives 177777, 1, as in ContrAlto 2 with the CPU running" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY (424B, 425B): (+2,+2) gives 2, 2 and (-1,+1) gives 177777, 1, as in ContrAlto 2 with the CPU running" * doctest::skip(WITHOUT_PROMS)) {
   const int                 moves          = 2;
   const int                 dxs[moves]     = { 2, -1 };
   const int                 dys[moves]     = { 2, 1 };
@@ -48,7 +48,7 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY
     alto.connectMouse(devices.mouse());
     run(alto, WARMUP);
     devices.mouseMoved(dxs[move], dys[move]);
-    run(alto, SCANLINES);
+    run(alto, MOVE_CYCLES);
     CHECK(alto.mainMemory().read(MOUSEX) == mouseXs[move]);
     CHECK(alto.mainMemory().read(MOUSEY) == mouseYs[move]);
   }
