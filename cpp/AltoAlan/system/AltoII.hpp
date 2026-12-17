@@ -8,6 +8,13 @@
 #include "disk/DiskPack.hpp"
 #include "disk/KSECFunctions.hpp"
 #include "disk/KWDFunctions.hpp"
+#include "display/CURTFunctions.hpp"
+#include "display/DHTFunctions.hpp"
+#include "display/DVTFunctions.hpp"
+#include "display/DWTFunctions.hpp"
+#include "display/DisplayController.hpp"
+#include "display/FrameBuffer.hpp"
+#include "display/MRTFunctions.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
 #include "memory/IOArea.hpp"
@@ -27,6 +34,12 @@ private:
   KWDFunctions       _kwdFunctions;
   EthernetController _ethernetController;
   EthernetFunctions  _ethernetFunctions;
+  DisplayController  _displayController;
+  DWTFunctions       _dwtFunctions;
+  DHTFunctions       _dhtFunctions;
+  DVTFunctions       _dvtFunctions;
+  CURTFunctions      _curtFunctions;
+  MRTFunctions       _mrtFunctions;
 
 public:
   AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea);
@@ -34,6 +47,8 @@ public:
   Processor& processor();
 
   const MainMemory& mainMemory() const;
+
+  const FrameBuffer& frameBuffer() const;
 
   void loadPack(int drive, DiskPack* pack);
 

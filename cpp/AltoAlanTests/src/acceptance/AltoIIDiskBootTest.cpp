@@ -85,19 +85,19 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   CHECK(sHash(alto.processor()) == contrAltoS);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included, the Executive's banner in memory (ContrAlto run with every task but the emulator, the disk and the Ethernet tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
-  checkBoot("xmsmall.dsk", 40000000, 0x979222DCu, 0x791BD0B5u, 0xA05108C1u, 0xC4560C2Au);
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included, the Executive's banner in memory" * doctest::skip(WITHOUT_XMSMALL)) {
+  checkBoot("xmsmall.dsk", 40000000, 0xC8BBEE16u, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
 }
 
-TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included" * doctest::skip(WITHOUT_DIAG)) {
-  checkBoot("diag.dsk", 40000000, 0x934C8AB3u, 0x5994713Cu, 0x7FCA3DD4u, 0xC4560C2Au);
+TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included" * doctest::skip(WITHOUT_DIAG)) {
+  checkBoot("diag.dsk", 40000000, 0x83A255A0u, 0xE0FE7A39u, 0x4BA1BD1Eu, 0xC4560C2Au);
 }
 
-TEST_CASE("Alto II with no pack in its drives: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Alto II with no pack in its drives, the display running: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {
   const int                 cycles          = 300000;
-  const unsigned int        contrAltoTrace  = 0x87D3378Du;
-  const unsigned int        contrAltoFinal  = 0x0A140EA0u;
-  const unsigned int        contrAltoMemory = 0xB9250232u;
+  const unsigned int        contrAltoTrace  = 0x7748D965u;
+  const unsigned int        contrAltoFinal  = 0x4C0962BAu;
+  const unsigned int        contrAltoMemory = 0x6993C5B1u;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);

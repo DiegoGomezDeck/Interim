@@ -11,14 +11,26 @@ AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const Const
   _ksecFunctions(&_diskController),
   _kwdFunctions(&_diskController),
   _ethernetController(&_scheduler, _processor.priorityEncoder(), HOST_ADDRESS),
-  _ethernetFunctions(&_ethernetController)
+  _ethernetFunctions(&_ethernetController),
+  _displayController(&_scheduler, _processor.priorityEncoder()),
+  _dwtFunctions(&_displayController),
+  _dhtFunctions(&_displayController),
+  _dvtFunctions(&_displayController),
+  _curtFunctions(&_displayController),
+  _mrtFunctions(&_displayController)
 {
   _processor.connectEthernet(&_ethernetController);
   _processor.connect(Task::KSEC, &_ksecFunctions);
   _processor.connect(Task::KWD, &_kwdFunctions);
   _processor.connect(Task::ETHER, &_ethernetFunctions);
+  _processor.connect(Task::DWT, &_dwtFunctions);
+  _processor.connect(Task::DHT, &_dhtFunctions);
+  _processor.connect(Task::DVT, &_dvtFunctions);
+  _processor.connect(Task::CURT, &_curtFunctions);
+  _processor.connect(Task::MRT, &_mrtFunctions);
   _diskController.reset();
   _ethernetController.reset();
+  _displayController.reset();
 }
 
 Processor& AltoII::processor() {
@@ -27,6 +39,10 @@ Processor& AltoII::processor() {
 
 const MainMemory& AltoII::mainMemory() const {
   return _mainMemory;
+}
+
+const FrameBuffer& AltoII::frameBuffer() const {
+  return _displayController.frameBuffer();
 }
 
 void AltoII::loadPack(int drive, DiskPack* pack) {

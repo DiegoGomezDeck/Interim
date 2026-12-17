@@ -43,3 +43,18 @@ TEST_CASE("AltoII connects the disk controller: its first sector pulse, at the e
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::KSEC);
 }
+
+TEST_CASE("AltoII connects the display controller: its first vertical blank scanline, at the end of cycle 3912, wakes MRT, which a TASK switches to; the screen it shows starts unlit") {
+  const int                               firstVerticalBlankScanline = 3912;
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  AltoII                                  alto(&microcode, &constants, &devices);
+  for (int cycle = 0; cycle < firstVerticalBlankScanline + 1; cycle++) {
+    alto.cycle();
+  }
+  CHECK(alto.processor().onDeckTask() != Task::MRT);
+  alto.cycle();
+  CHECK(alto.processor().onDeckTask() == Task::MRT);
+  CHECK(alto.frameBuffer().isBlack(0, 0));
+}
