@@ -2,6 +2,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TESTS_DIR="${ROOT}/cpp/AltoAlanTests"
 SDK_SOURCES="${ROOT}/java/AltoAlanSDK/src"
 SDK_CLASSES="${ROOT}/build/java/AltoAlanSDK"
+HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/AltoAlanBabel/src"
+BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
 
 runTests() {
    make -C "${TESTS_DIR}" MODE="${1:-debug}"
@@ -9,6 +11,19 @@ runTests() {
 
 convertToJava() {
    "${ROOT}/java/AltoAlanBabel/convert.sh"
+   formatJava "${SDK_SOURCES}"
+}
+
+formatJava() {
+   if [ $# -eq 0 ] || { [ "$1" == "--check" ] && [ $# -eq 1 ]; }; then
+      "${BROWNIELIBS_HOME}/scripts/format-java.sh" "$@" "${HANDWRITTEN_JAVA_SOURCES}"
+   else
+      "${BROWNIELIBS_HOME}/scripts/format-java.sh" "$@"
+   fi
+}
+
+failIfJavaIsNotFormatted() {
+   formatJava --check
 }
 
 compileJava() {
