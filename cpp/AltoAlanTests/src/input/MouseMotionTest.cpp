@@ -114,3 +114,12 @@ TEST_CASE("MouseMotion counts its reads from power-on, not from the move, as Con
   mouse.move(1, 0);
   checkStepReads(mouse, X_PLUS, stepReads, 1);
 }
+
+TEST_CASE("MouseMotion holds a still move (0,0) until a read its PollRate of 216 divides, and the next move waits for it, as ContrAlto 2: (0,0) at read 1 and then (+1,0) step 6 at read 324, not 108") {
+  const int   stepReads[] = { 324 - 1 };
+  MouseMotion mouse;
+  mouse.readMouse();
+  mouse.move(0, 0);
+  mouse.move(1, 0);
+  checkStepReads(mouse, X_PLUS, stepReads, 1);
+}

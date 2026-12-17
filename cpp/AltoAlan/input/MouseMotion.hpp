@@ -12,6 +12,7 @@ private:
 
   MouseMoves    _moves;
   MouseMovement _currentMove;
+  bool          _hasCurrentMove;
   bool          _yTurn;
   int           _pollCounter;
 
@@ -22,6 +23,8 @@ private:
   int alternateStep();
 
   int step();
+
+  int stepCurrentMove();
 
 public:
   MouseMotion();
