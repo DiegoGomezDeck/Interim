@@ -14,10 +14,15 @@
 #include "timing/Scheduler.hpp"
 
 
+static const int BS_OFFSET = 20;
 static const int F2_OFFSET = 12;
 
 static MicroInstruction withF2(SpecialFunction2 f2) {
   return MicroInstruction((unsigned int) f2 << F2_OFFSET);
+}
+
+static MicroInstruction withBS(BusSource bs) {
+  return MicroInstruction((unsigned int) bs << BS_OFFSET);
 }
 
 TEST_CASE("DiskFunctions names the disk tasks' task-specific functions with their codes of manual 6.1 and appendix A") {
@@ -46,7 +51,8 @@ TEST_CASE("KSECFunctions puts KSTAT on the BUS for _KSTAT (BS 3)") {
   KSECFunctions   functions(&controller);
   controller.reset();
   scheduler.cycle();
-  CHECK(functions.busSource(DiskFunctions::READ_KSTAT) == controller.kstat());
+  Registers       registers;
+  CHECK(functions.busSource(withBS(DiskFunctions::READ_KSTAT), &registers) == controller.kstat());
 }
 
 TEST_CASE("KWDFunctions puts the disk input data register on the BUS for _KDATA (BS 4)") {
@@ -54,7 +60,8 @@ TEST_CASE("KWDFunctions puts the disk input data register on the BUS for _KDATA 
   PriorityEncoder wakeups;
   DiskController  controller(&scheduler, &wakeups);
   KWDFunctions    functions(&controller);
-  CHECK(functions.busSource(DiskFunctions::READ_KDATA) == controller.kdata());
+  Registers       registers;
+  CHECK(functions.busSource(withBS(DiskFunctions::READ_KDATA), &registers) == controller.kdata());
 }
 
 TEST_CASE("DiskFunctions executes the disk F1s on the controller: KDATA_, KADR_, KCOMM_, STROBE, CLRSTAT, KSTAT_ and INCRECNO (manual 6.1)") {

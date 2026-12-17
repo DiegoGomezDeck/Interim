@@ -16,8 +16,8 @@ int DiskFunctions::rsel(const MicroInstruction& instruction, const Registers& re
   return instruction.rsel();
 }
 
-unsigned short DiskFunctions::busSource(BusSource bs) {
-  return bs == READ_KSTAT ? _controller->kstat() : _controller->kdata();
+unsigned short DiskFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
+  return instruction.bs() == READ_KSTAT ? _controller->kstat() : _controller->kdata();
 }
 
 void DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {

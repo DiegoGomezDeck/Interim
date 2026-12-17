@@ -47,7 +47,7 @@ int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irFi
   return (instruction.rsel() & ~ACCUMULATOR_BITS) | (irField ^ ACCUMULATOR_BITS);
 }
 
-unsigned short EmulatorFunctions::busSource(BusSource bs) {
+unsigned short EmulatorFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
   throw std::logic_error("_SLOCATION and SLOCATION_ not emulated yet");
 }
 

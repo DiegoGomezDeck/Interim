@@ -17,7 +17,7 @@ public:
 
   virtual int rsel(const MicroInstruction& instruction, const Registers& registers) const = 0;
 
-  virtual unsigned short busSource(BusSource bs) = 0;
+  virtual unsigned short busSource(const MicroInstruction& instruction, Registers* registers) = 0;
 
   virtual void executeF1(SpecialFunction1 f1, unsigned short bus) = 0;
 

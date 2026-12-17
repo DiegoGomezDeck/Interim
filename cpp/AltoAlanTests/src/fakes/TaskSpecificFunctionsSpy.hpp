@@ -61,7 +61,7 @@ public:
     return instruction.rsel();
   }
 
-  unsigned short busSource(BusSource bs) override {
+  unsigned short busSource(const MicroInstruction& instruction, Registers* registers) override {
     return _busSource;
   }
 

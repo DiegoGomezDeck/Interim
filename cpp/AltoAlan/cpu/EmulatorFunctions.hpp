@@ -105,7 +105,7 @@ public:
 
   int rsel(const MicroInstruction& instruction, const Registers& registers) const;
 
-  unsigned short busSource(BusSource bs);
+  unsigned short busSource(const MicroInstruction& instruction, Registers* registers);
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 
