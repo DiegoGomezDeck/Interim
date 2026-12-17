@@ -4,7 +4,8 @@
 
 
 AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea) :
-  _mainMemory(ioArea),
+  _audioDAC(ioArea),
+  _mainMemory(&_audioDAC),
   _processor(microInstructionMemory, constantMemory, &_mainMemory),
   _scheduler(),
   _diskController(&_scheduler, _processor.priorityEncoder()),
@@ -51,6 +52,10 @@ void AltoII::loadPack(DiskUnit unit, DiskPack* pack) {
 
 void AltoII::connectMouse(Mouse* mouse) {
   _processor.connectMouse(mouse);
+}
+
+void AltoII::connectAudioSink(AudioSink* audioSink) {
+  _audioDAC.connect(audioSink);
 }
 
 void AltoII::cycle() {

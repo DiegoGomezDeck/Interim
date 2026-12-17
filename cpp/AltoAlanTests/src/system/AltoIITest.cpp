@@ -4,8 +4,12 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Task.hpp"
+#include "fakes/AudioSinkSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "input/InputDevices.hpp"
 #include "system/AltoII.hpp"
+
+#include <vector>
 
 
 class TaskingMicroInstructionMemoryFake : public MicroInstructionMemory {
@@ -57,4 +61,34 @@ TEST_CASE("AltoII connects the display controller: its first vertical blank scan
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::MRT);
   CHECK(alto.frameBuffer().isBlack(0, 0));
+}
+
+TEST_CASE("AltoII connects an AudioSink to the Digital-Analog Converter: the words its memory stores at 177776B are samples, and the rest of the I/O area still goes to the host's devices") {
+  const int                               dac          = 0177776;
+  const int                               keyboardWord = 0177034;
+  const unsigned short                    sample       = 0123456;
+  const unsigned short                    keys         = 0054321;
+  const std::vector<unsigned short>       samples      = {sample};
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  AudioSinkSpy                            sink;
+  AltoII                                  alto(&microcode, &constants, &devices);
+  alto.connectAudioSink(&sink);
+  alto.mainMemory().write(dac, sample);
+  alto.mainMemory().write(keyboardWord, keys);
+  CHECK(sink.samples() == samples);
+  CHECK(devices.read(keyboardWord) == keys);
+}
+
+TEST_CASE("AltoII reads 0 at 177776B with the host's InputDevices, as ContrAlto 2 reads its write-only DAC") {
+  const int                               dac       = 0177776;
+  const unsigned short                    fullScale = 0177777;
+  const unsigned short                    zero      = 0;
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  InputDevices                            devices;
+  AltoII                                  alto(&microcode, &constants, &devices);
+  alto.mainMemory().write(dac, fullScale);
+  CHECK(alto.mainMemory().read(dac) == zero);
 }

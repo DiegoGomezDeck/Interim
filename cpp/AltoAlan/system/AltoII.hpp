@@ -1,6 +1,8 @@
 #ifndef AltoII_hpp
 #define AltoII_hpp
 
+#include "audio/AudioDAC.hpp"
+#include "audio/AudioSink.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
@@ -28,6 +30,7 @@ class AltoII {
 private:
   static const int HOST_ADDRESS = 042;
 
+  AudioDAC           _audioDAC;
   MainMemory         _mainMemory;
   Processor          _processor;
   Scheduler          _scheduler;
@@ -55,6 +58,8 @@ public:
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   void connectMouse(Mouse* mouse);
+
+  void connectAudioSink(AudioSink* audioSink);
 
   void cycle();
 
