@@ -26,6 +26,7 @@ C++ unit tests of AltoAlan (`cpp/AltoAlan`) and of its platform code (`cpp/AltoA
   `build/AltoAlanTests/display.png` (`FrameBufferPNGFile` in `src/platform/`). The boots of tens of millions of microcycles
   print "  20M/60M cycles · 7.1 Mcycles/s · 1.21× real time" every 10 million (`CycleProgress` in `src/progress/`):
   the speed since the boot started (`EmulationSpeed`, timed by `SteadyClock`), against a real Alto's 170 ns microcycle.
+  Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the Executive boot.
 - `main.cpp`: command line runner. Its listener `TestCaseProgress` (`src/progress/`) names each test case as it
   starts and tells how long the ones that take a second or more took, so a long run shows it has not hung.
 - `xcode/adapter/`: the XCTest runner (`AltoAlanTestsAdapter.mm`) and `XCTestListener`, which reports doctest failures

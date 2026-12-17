@@ -11,6 +11,8 @@ EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
 PLAYWRIGHT_VERSION="1.56.1"
 PLAYWRIGHT_IMAGE="mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble"
 PLAYWRIGHT_VOLUME="playwright-core-${PLAYWRIGHT_VERSION}"
+BENCHMARK_TEST_CASE="Alto II screen booting xmsmall.dsk*"
+BENCHMARK_CYCLES="60M"
 
 runToolsTests() {
    local test
@@ -21,6 +23,21 @@ runToolsTests() {
 
 runTests() {
    make -C "${TESTS_DIR}" MODE="${1:-debug}"
+}
+
+wholeBenchmarkSpeed() {
+   grep "^  ${BENCHMARK_CYCLES}/${BENCHMARK_CYCLES} cycles · " | sed 's/^[^·]*· //'
+}
+
+benchmark() {
+   local output speed
+   output="$(make -s -C "${TESTS_DIR}" MODE=release test ARGS="-tc=\"${BENCHMARK_TEST_CASE}\"" | tee /dev/stderr)" || return
+   speed="$(wholeBenchmarkSpeed <<< "${output}")" || true
+   if [ -z "${speed}" ]; then
+      echo "benchmark: the Executive boot did not run; are the resources there? (./fetch-resources.sh)"
+      return 1
+   fi
+   echo "Executive boot from xmsmall.dsk, ${BENCHMARK_CYCLES} microcycles, release: ${speed}"
 }
 
 convertToJava() {
