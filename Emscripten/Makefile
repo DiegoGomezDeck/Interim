@@ -1,0 +1,90 @@
+# Builds the AltoAlan Emscripten port: the core (cpp/AltoAlan), the host (AltoAlanEmscripten) and the page.
+#
+#   make MODE=release                    the page, in build/AltoAlanEmscripten/release/app/
+#   make MODE=release unit-test          the host's doctest suite, in node (PLATFORM=native: clang++)
+#   make MODE=release tests              also the browser test programs (test/browser/*.cpp)
+#
+# build-wasm.sh runs it in the emscripten/emsdk image, or with a local emsdk.
+# Files named *_Emscripten.cpp use Emscripten's APIs; the rest of the host is plain C++ and tested natively.
+
+MODE     ?= release
+PLATFORM ?= wasm
+
+ifeq ($(MODE),release)
+  MODE_FLAGS := -O2
+else ifeq ($(MODE),debug)
+  MODE_FLAGS := -O0 -g
+else
+  $(error MODE must be release or debug, got "$(MODE)")
+endif
+
+ifneq ($(FILE_PREFIX_MAP),)
+  MODE_FLAGS += -ffile-prefix-map=$(FILE_PREFIX_MAP)
+endif
+
+ifeq ($(PLATFORM),wasm)
+  UNIT_CXX       := em++
+  UNIT_RUN       := node
+  UNIT_NAME      := AltoAlanEmscriptenUnitTests.js
+  UNIT_FLAGS     := -fexceptions
+  UNIT_LDFLAGS   := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1
+else ifeq ($(PLATFORM),native)
+  ifeq ($(origin CXX),default)
+    UNIT_CXX := clang++
+  else
+    UNIT_CXX := $(CXX)
+  endif
+  ifeq ($(shell uname -s),Linux)
+    STDLIB ?= -stdlib=libc++
+  endif
+  UNIT_RUN       :=
+  UNIT_NAME      := AltoAlanEmscriptenUnitTests
+  UNIT_FLAGS     := $(STDLIB)
+  UNIT_LDFLAGS   :=
+else
+  $(error PLATFORM must be wasm or native, got "$(PLATFORM)")
+endif
+
+CXX := em++
+
+REPO_DIR       := ..
+CPP_DIR        := ../cpp
+CORE_DIR       := ../cpp/AltoAlan
+FILES_DIR      := ../cpp/AltoAlanTests/src/platform
+DOCTEST_DIR    := ../cpp/AltoAlanTests/third-party/doctest
+HOST_DIR       := AltoAlanEmscripten/AltoAlanEmscripten
+UNIT_TEST_DIR  := test/unit
+
+BUILD_DIR      := $(REPO_DIR)/build/AltoAlanEmscripten/$(MODE)
+UNIT_BUILD_DIR := $(BUILD_DIR)/unit-$(PLATFORM)
+
+COMMON_FLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
+                -I$(CORE_DIR) -I$(CPP_DIR)/AltoAlanTests/src -I$(HOST_DIR) $(MODE_FLAGS)
+
+CORE_SOURCES      := $(shell find $(CORE_DIR) -name '*.cpp')
+HOST_SOURCES      := $(wildcard $(HOST_DIR)/*.cpp)
+PLAIN_SOURCES     := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
+UNIT_TEST_SOURCES := $(wildcard $(UNIT_TEST_DIR)/*.cpp)
+
+unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
+
+UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
+UNIT_TESTS   := $(UNIT_BUILD_DIR)/$(UNIT_NAME)
+
+.PHONY: unit-test
+
+unit-test: $(UNIT_TESTS)
+	$(UNIT_RUN) $(UNIT_TESTS) $(ARGS)
+
+$(UNIT_TESTS): $(UNIT_OBJECTS)
+	$(UNIT_CXX) $^ $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
+
+$(UNIT_BUILD_DIR)/obj/cpp/%.o: ../cpp/%.cpp
+	@mkdir -p $(@D)
+	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -c $< -o $@
+
+$(UNIT_BUILD_DIR)/obj/%.o: %.cpp
+	@mkdir -p $(@D)
+	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
+
+-include $(UNIT_OBJECTS:.o=.d)
