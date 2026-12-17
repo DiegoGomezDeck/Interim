@@ -10,6 +10,8 @@ class SpeedText {
 public:
   static std::string of(const Speed& speed);
 
+  static std::string withFrameTime(const Speed& speed);
+
 };
 
 

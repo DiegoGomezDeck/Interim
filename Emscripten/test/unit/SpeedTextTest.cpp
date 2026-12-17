@@ -11,3 +11,7 @@ TEST_CASE("SpeedText shows the millions of cycles per second with one decimal an
 TEST_CASE("SpeedText rounds") {
   CHECK(SpeedText::of(Speed(5870000, 1000, 60, 600)) == "5.9 Mcycles/s · 1.00× real time");
 }
+
+TEST_CASE("SpeedText can add the time a frame took to run and draw, with one decimal") {
+  CHECK(SpeedText::withFrameTime(Speed(7117647, 1000, 60, 498)) == "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame");
+}
