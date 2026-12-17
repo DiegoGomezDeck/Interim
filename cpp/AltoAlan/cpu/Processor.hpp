@@ -29,7 +29,7 @@ private:
 
   const MicroInstructionMemory* const _microInstructionMemory;
   const ConstantMemory* const         _constantMemory;
-  const Bus                           _bus;
+  Bus                                 _bus;
   const ALU                           _alu;
   const Shifter                       _shifter;
   const AddressModifier               _addressModifier;

@@ -2,6 +2,7 @@
 
 #include "cpu/Bus.hpp"
 #include "cpu/BusSource.hpp"
+#include "fakes/MouseSpy.hpp"
 
 #include <stdexcept>
 
@@ -27,6 +28,29 @@ TEST_CASE("Bus BS READ_MOUSE drives BUS[12-15] with the mouse's motion and BUS[0
   const unsigned short r         = 0x1234;
   const unsigned short idleMouse = 0177760;
   CHECK(Bus().drive(BusSource::READ_MOUSE, r) == idleMouse);
+}
+
+TEST_CASE("Bus BS READ_MOUSE drives BUS[12-15] with the MOUSE bits of the mouse connected to it, read once, and BUS[0-11] with ones") {
+  const unsigned short r          = 0x1234;
+  const int            xPlusOne   = 6;
+  const unsigned short movedRight = 0177766;
+  MouseSpy             mouse(xPlusOne);
+  Bus                  bus;
+  bus.connectMouse(&mouse);
+  CHECK(bus.drive(BusSource::READ_MOUSE, r) == movedRight);
+  CHECK(mouse.reads() == 1);
+}
+
+TEST_CASE("Bus reads its mouse only for BS READ_MOUSE, as each read of a moving mouse takes a step") {
+  const unsigned short r        = 0x1234;
+  const int            xPlusOne = 6;
+  MouseSpy             mouse(xPlusOne);
+  Bus                  bus;
+  bus.connectMouse(&mouse);
+  bus.drive(BusSource::READ_R, r);
+  bus.drive(BusSource::LOAD_R, r);
+  bus.drive(BusSource::NONE, r);
+  CHECK(mouse.reads() == 0);
 }
 
 TEST_CASE("Bus refuses BS 3, 4, 5 and 7 until the task-specific sources, MD and DISP are emulated") {

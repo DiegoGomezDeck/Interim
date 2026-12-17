@@ -2,6 +2,8 @@
 #define Bus_hpp
 
 #include "cpu/BusSource.hpp"
+#include "cpu/IdleMouse.hpp"
+#include "cpu/Mouse.hpp"
 
 
 class Bus {
@@ -10,8 +12,15 @@ private:
   static const unsigned short ALL_ONES   = 0xFFFF;
   static const unsigned short IDLE_MOUSE = 0177760;
 
+  IdleMouse _idleMouse;
+  Mouse*    _mouse;
+
 public:
-  unsigned short drive(BusSource bs, unsigned short r) const;
+  Bus();
+
+  void connectMouse(Mouse* mouse);
+
+  unsigned short drive(BusSource bs, unsigned short r);
 
 };
 

@@ -1,9 +1,21 @@
 #include "Bus.hpp"
 
+#include "words/Word16.hpp"
+
 #include <stdexcept>
 
 
-unsigned short Bus::drive(BusSource bs, unsigned short r) const {
+Bus::Bus() :
+  _idleMouse(),
+  _mouse(&_idleMouse)
+{
+}
+
+void Bus::connectMouse(Mouse* mouse) {
+  _mouse = mouse;
+}
+
+unsigned short Bus::drive(BusSource bs, unsigned short r) {
   switch (bs) {
     case BusSource::READ_R:
       return r;
@@ -12,7 +24,7 @@ unsigned short Bus::drive(BusSource bs, unsigned short r) const {
     case BusSource::NONE:
       return ALL_ONES;
     case BusSource::READ_MOUSE:
-      return IDLE_MOUSE;
+      return Word16::fromInt(IDLE_MOUSE | _mouse->readMouse());
     default:
       throw std::logic_error("bus source not emulated yet");
   }
