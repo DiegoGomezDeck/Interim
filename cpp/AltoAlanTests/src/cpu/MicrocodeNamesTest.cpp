@@ -2,6 +2,7 @@
 
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
 
 
@@ -63,4 +64,59 @@ TEST_CASE("MicrocodeNames names in octal the task-specific F1s of the tasks that
 TEST_CASE("MicrocodeNames names BLOCK, the standard F1 3, in every task (manual 2.4)") {
   CHECK(MicrocodeNames::f1(Task::EMULATOR, SpecialFunction1::BLOCK) == "BLOCK");
   CHECK(MicrocodeNames::f1(Task::KSEC,     SpecialFunction1::BLOCK) == "BLOCK");
+}
+
+TEST_CASE("MicrocodeNames names the emulator F2s as manual 3.4 and appendix A do, and the unused F2 17 in octal") {
+  CHECK(MicrocodeNames::f2(Task::EMULATOR, SpecialFunction2::TASK_SPECIFIC_10) == "BUSODD");
+  CHECK(MicrocodeNames::f2(Task::EMULATOR, SpecialFunction2::TASK_SPECIFIC_11) == "MAGIC");
+  CHECK(MicrocodeNames::f2(Task::EMULATOR, SpecialFunction2::TASK_SPECIFIC_12) == "DNS<-");
+  CHECK(MicrocodeNames::f2(Task::EMULATOR, SpecialFunction2::TASK_SPECIFIC_13) == "ACDEST");
+  CHECK(MicrocodeNames::f2(Task::EMULATOR, SpecialFunction2::TASK_SPECIFIC_14) == "IR<-");
+  CHECK(MicrocodeNames::f2(Task::EMULATOR, SpecialFunction2::TASK_SPECIFIC_15) == "IDISP");
+  CHECK(MicrocodeNames::f2(Task::EMULATOR, SpecialFunction2::TASK_SPECIFIC_16) == "ACSOURCE");
+  CHECK(MicrocodeNames::f2(Task::EMULATOR, SpecialFunction2::TASK_SPECIFIC_17) == "17");
+}
+
+TEST_CASE("MicrocodeNames names the disk F2s of KSEC and KWD as manual 6.1 does, and their undefined F2 17 in octal") {
+  const Task diskTasks[2] = {Task::KSEC, Task::KWD};
+  for (const Task task : diskTasks) {
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_10) == "INIT");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_11) == "RWC");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_12) == "RECNO");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_13) == "XFRDAT");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_14) == "SWRNRDY");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_15) == "NFER");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_16) == "STROBON");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_17) == "17");
+  }
+}
+
+TEST_CASE("MicrocodeNames names the Ethernet F2s as the Ethernet microcode does, and the undefined F2 17 in octal") {
+  CHECK(MicrocodeNames::f2(Task::ETHER, SpecialFunction2::TASK_SPECIFIC_10) == "EODFCT");
+  CHECK(MicrocodeNames::f2(Task::ETHER, SpecialFunction2::TASK_SPECIFIC_11) == "EOSFCT");
+  CHECK(MicrocodeNames::f2(Task::ETHER, SpecialFunction2::TASK_SPECIFIC_12) == "ERBFCT");
+  CHECK(MicrocodeNames::f2(Task::ETHER, SpecialFunction2::TASK_SPECIFIC_13) == "EEFCT");
+  CHECK(MicrocodeNames::f2(Task::ETHER, SpecialFunction2::TASK_SPECIFIC_14) == "EBFCT");
+  CHECK(MicrocodeNames::f2(Task::ETHER, SpecialFunction2::TASK_SPECIFIC_15) == "ECBFCT");
+  CHECK(MicrocodeNames::f2(Task::ETHER, SpecialFunction2::TASK_SPECIFIC_16) == "EISFCT");
+  CHECK(MicrocodeNames::f2(Task::ETHER, SpecialFunction2::TASK_SPECIFIC_17) == "17");
+}
+
+TEST_CASE("MicrocodeNames names the display tasks' F2s as manual appendix A does: DDR<- for DWT, XPREG<- and CSR<- for CURT, EVENFIELD and SETMODE for DHT, EVENFIELD for DVT; the others in octal") {
+  CHECK(MicrocodeNames::f2(Task::DWT,  SpecialFunction2::TASK_SPECIFIC_10) == "DDR<-");
+  CHECK(MicrocodeNames::f2(Task::DWT,  SpecialFunction2::TASK_SPECIFIC_11) == "11");
+  CHECK(MicrocodeNames::f2(Task::CURT, SpecialFunction2::TASK_SPECIFIC_10) == "XPREG<-");
+  CHECK(MicrocodeNames::f2(Task::CURT, SpecialFunction2::TASK_SPECIFIC_11) == "CSR<-");
+  CHECK(MicrocodeNames::f2(Task::CURT, SpecialFunction2::TASK_SPECIFIC_12) == "12");
+  CHECK(MicrocodeNames::f2(Task::DHT,  SpecialFunction2::TASK_SPECIFIC_10) == "EVENFIELD");
+  CHECK(MicrocodeNames::f2(Task::DHT,  SpecialFunction2::TASK_SPECIFIC_11) == "SETMODE");
+  CHECK(MicrocodeNames::f2(Task::DHT,  SpecialFunction2::TASK_SPECIFIC_12) == "12");
+  CHECK(MicrocodeNames::f2(Task::DVT,  SpecialFunction2::TASK_SPECIFIC_10) == "EVENFIELD");
+  CHECK(MicrocodeNames::f2(Task::DVT,  SpecialFunction2::TASK_SPECIFIC_11) == "11");
+}
+
+TEST_CASE("MicrocodeNames names in octal the task-specific F2s of the tasks that define none: MRT, PART and the unused ones") {
+  CHECK(MicrocodeNames::f2(Task::MRT,      SpecialFunction2::TASK_SPECIFIC_10) == "10");
+  CHECK(MicrocodeNames::f2(Task::PART,     SpecialFunction2::TASK_SPECIFIC_14) == "14");
+  CHECK(MicrocodeNames::f2(Task::UNUSED_1, SpecialFunction2::TASK_SPECIFIC_17) == "17");
 }

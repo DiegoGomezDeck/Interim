@@ -46,6 +46,31 @@ std::string MicrocodeNames::f1(Task task, SpecialFunction1 f1) {
   return Octal::text((int) f1);
 }
 
+std::string MicrocodeNames::f2(Task task, SpecialFunction2 f2) {
+  if (task == Task::EMULATOR) {
+    return emulatorF2(f2);
+  }
+  if (isDisk(task)) {
+    return diskF2(f2);
+  }
+  if (task == Task::ETHER) {
+    return etherF2(f2);
+  }
+  if (task == Task::DWT) {
+    return dwtF2(f2);
+  }
+  if (task == Task::CURT) {
+    return curtF2(f2);
+  }
+  if (task == Task::DHT) {
+    return dhtF2(f2);
+  }
+  if (task == Task::DVT) {
+    return dvtF2(f2);
+  }
+  return Octal::text((int) f2);
+}
+
 bool MicrocodeNames::isDisk(Task task) {
   return task == Task::KSEC || task == Task::KWD;
 }
@@ -102,5 +127,108 @@ std::string MicrocodeNames::etherF1(SpecialFunction1 f1) {
       return "EWFCT";
     default:
       return Octal::text((int) f1);
+  }
+}
+
+std::string MicrocodeNames::emulatorF2(SpecialFunction2 f2) {
+  switch (f2) {
+    case SpecialFunction2::TASK_SPECIFIC_10:
+      return "BUSODD";
+    case SpecialFunction2::TASK_SPECIFIC_11:
+      return "MAGIC";
+    case SpecialFunction2::TASK_SPECIFIC_12:
+      return "DNS<-";
+    case SpecialFunction2::TASK_SPECIFIC_13:
+      return "ACDEST";
+    case SpecialFunction2::TASK_SPECIFIC_14:
+      return "IR<-";
+    case SpecialFunction2::TASK_SPECIFIC_15:
+      return "IDISP";
+    case SpecialFunction2::TASK_SPECIFIC_16:
+      return "ACSOURCE";
+    default:
+      return Octal::text((int) f2);
+  }
+}
+
+std::string MicrocodeNames::diskF2(SpecialFunction2 f2) {
+  switch (f2) {
+    case SpecialFunction2::TASK_SPECIFIC_10:
+      return "INIT";
+    case SpecialFunction2::TASK_SPECIFIC_11:
+      return "RWC";
+    case SpecialFunction2::TASK_SPECIFIC_12:
+      return "RECNO";
+    case SpecialFunction2::TASK_SPECIFIC_13:
+      return "XFRDAT";
+    case SpecialFunction2::TASK_SPECIFIC_14:
+      return "SWRNRDY";
+    case SpecialFunction2::TASK_SPECIFIC_15:
+      return "NFER";
+    case SpecialFunction2::TASK_SPECIFIC_16:
+      return "STROBON";
+    default:
+      return Octal::text((int) f2);
+  }
+}
+
+std::string MicrocodeNames::etherF2(SpecialFunction2 f2) {
+  switch (f2) {
+    case SpecialFunction2::TASK_SPECIFIC_10:
+      return "EODFCT";
+    case SpecialFunction2::TASK_SPECIFIC_11:
+      return "EOSFCT";
+    case SpecialFunction2::TASK_SPECIFIC_12:
+      return "ERBFCT";
+    case SpecialFunction2::TASK_SPECIFIC_13:
+      return "EEFCT";
+    case SpecialFunction2::TASK_SPECIFIC_14:
+      return "EBFCT";
+    case SpecialFunction2::TASK_SPECIFIC_15:
+      return "ECBFCT";
+    case SpecialFunction2::TASK_SPECIFIC_16:
+      return "EISFCT";
+    default:
+      return Octal::text((int) f2);
+  }
+}
+
+std::string MicrocodeNames::dwtF2(SpecialFunction2 f2) {
+  switch (f2) {
+    case SpecialFunction2::TASK_SPECIFIC_10:
+      return "DDR<-";
+    default:
+      return Octal::text((int) f2);
+  }
+}
+
+std::string MicrocodeNames::curtF2(SpecialFunction2 f2) {
+  switch (f2) {
+    case SpecialFunction2::TASK_SPECIFIC_10:
+      return "XPREG<-";
+    case SpecialFunction2::TASK_SPECIFIC_11:
+      return "CSR<-";
+    default:
+      return Octal::text((int) f2);
+  }
+}
+
+std::string MicrocodeNames::dhtF2(SpecialFunction2 f2) {
+  switch (f2) {
+    case SpecialFunction2::TASK_SPECIFIC_10:
+      return "EVENFIELD";
+    case SpecialFunction2::TASK_SPECIFIC_11:
+      return "SETMODE";
+    default:
+      return Octal::text((int) f2);
+  }
+}
+
+std::string MicrocodeNames::dvtF2(SpecialFunction2 f2) {
+  switch (f2) {
+    case SpecialFunction2::TASK_SPECIFIC_10:
+      return "EVENFIELD";
+    default:
+      return Octal::text((int) f2);
   }
 }
