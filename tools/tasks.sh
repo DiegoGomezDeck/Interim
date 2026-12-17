@@ -5,6 +5,10 @@ SDK_CLASSES="${ROOT}/build/java/AltoAlanSDK"
 HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/AltoAlanBabel/src"
 BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
 
+runToolsTests() {
+   "${ROOT}/tools/tests/format-java-test.sh"
+}
+
 runTests() {
    make -C "${TESTS_DIR}" MODE="${1:-debug}"
 }
