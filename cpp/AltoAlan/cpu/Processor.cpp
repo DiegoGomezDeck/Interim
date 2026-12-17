@@ -126,7 +126,7 @@ bool Processor::isSuspended(const MicroInstruction& instruction) const {
   if (instruction.f1() == SpecialFunction1::LOAD_MAR) {
     return !_memoryInterface.isReadyForMAR();
   }
-  if (readsMD(instruction)) {
+  if (waitsForReadMD(instruction)) {
     return !_memoryInterface.isReadyForReadMD();
   }
   if (loadsMD(instruction)) {
@@ -137,6 +137,10 @@ bool Processor::isSuspended(const MicroInstruction& instruction) const {
 
 bool Processor::readsMD(const MicroInstruction& instruction) const {
   return instruction.bs() == BusSource::READ_MD && !instruction.readsConstant();
+}
+
+bool Processor::waitsForReadMD(const MicroInstruction& instruction) const {
+  return readsMD(instruction) || (loadsMD(instruction) && instruction.bs() == BusSource::READ_MD);
 }
 
 bool Processor::loadsMD(const MicroInstruction& instruction) const {

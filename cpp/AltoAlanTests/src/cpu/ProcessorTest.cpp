@@ -414,6 +414,26 @@ TEST_CASE("Processor suspends MD_ in cycle 2 of a reference and stores in cycle 
   CHECK(mainMemory.read(address) == word);
 }
 
+TEST_CASE("Processor suspends MD_ with BS _MD and F1 CONSTANT until cycle 5, as it suspends _MD, as ContrAlto 2 runs MADTEST (manual 2.1, 2.3 rule b)") {
+  const int                  r5        = 5;
+  const unsigned short       address   = 01234;
+  const int                  suspended = 4;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::CONSTANT, SpecialFunction2::LOAD_MD, KEEP, KEEP), MI_102B));
+  memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, address);
+  for (int cycle = 0; cycle < suspended; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.mpc(Task::EMULATOR) == MI_102B);
+  processor.cycle();
+  CHECK(processor.mpc(Task::EMULATOR) == MI_103B);
+}
+
 TEST_CASE("Processor suspends MAR_ until cycle 6 of the reference before: the Alto II store MAR_, REQUIRED, MD_, SUSPEND, SUSPEND, MAR_ (manual 2.3)") {
   const int                  r5        = 5;
   const int                  r7        = 7;
