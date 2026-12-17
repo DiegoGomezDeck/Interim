@@ -1,0 +1,200 @@
+#include "DisplayController.hpp"
+
+#include "words/Word16.hpp"
+
+
+const Word16Field DisplayController::LOW_RES        = Word16Field(15, 1);
+const Word16Field DisplayController::WHITE_ON_BLACK = Word16Field(14, 1);
+
+DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wakeups) :
+  _scheduler(scheduler),
+  _wakeups(wakeups),
+  _verticalBlankScanline(),
+  _horizontalBlank(),
+  _wordTime(),
+  _fifo(),
+  _frameBuffer(),
+  _evenField(false),
+  _blankScanlines(0),
+  _scanline(0),
+  _word(0),
+  _dwtBlock(true),
+  _dhtBlock(false),
+  _lowRes(false),
+  _whiteOnBlack(false),
+  _modeLoaded(false),
+  _lowResLoaded(false),
+  _whiteOnBlackLoaded(false),
+  _xpregLoaded(false),
+  _xpreg(0),
+  _cursorX(0),
+  _csrLoaded(false),
+  _csr(0),
+  _cursor(0)
+{
+}
+
+void DisplayController::reset() {
+  _verticalBlankScanline.connect(this);
+  _horizontalBlank.connect(this);
+  _wordTime.connect(this);
+  checkDWTWakeup();
+  _scheduler->schedule(&_verticalBlankScanline, VERTICAL_BLANK_NANOSECONDS);
+}
+
+const FrameBuffer& DisplayController::frameBuffer() const {
+  return _frameBuffer;
+}
+
+bool DisplayController::evenfield() const {
+  return _evenField;
+}
+
+void DisplayController::loadDDR(unsigned short bus) {
+  _fifo.load(bus);
+  checkDWTWakeup();
+}
+
+void DisplayController::setmode(unsigned short bus) {
+  _lowResLoaded       = LOW_RES.isSetIn(bus);
+  _whiteOnBlackLoaded = WHITE_ON_BLACK.isSetIn(bus);
+  _modeLoaded         = true;
+}
+
+void DisplayController::loadXPREG(unsigned short bus) {
+  if (!_xpregLoaded) {
+    _xpregLoaded = true;
+    _xpreg       = bus;
+  }
+}
+
+void DisplayController::loadCSR(unsigned short bus) {
+  if (!_csrLoaded) {
+    _csrLoaded = true;
+    _csr       = bus;
+  }
+}
+
+void DisplayController::blockDWT() {
+  _dwtBlock = true;
+  checkDWTWakeup();
+  if (!_dhtBlock) {
+    _wakeups->assertWakeup(Task::DHT);
+  }
+}
+
+void DisplayController::blockDHT() {
+  _wakeups->removeWakeup(Task::DHT);
+  _dhtBlock = true;
+  checkDWTWakeup();
+}
+
+void DisplayController::removeWakeup(Task task) {
+  _wakeups->removeWakeup(task);
+}
+
+void DisplayController::checkDWTWakeup() {
+  if (!_fifo.isFull() && !_dhtBlock && !_dwtBlock) {
+    _wakeups->assertWakeup(Task::DWT);
+  } else {
+    _wakeups->removeWakeup(Task::DWT);
+  }
+}
+
+void DisplayController::verticalBlankScanline(long long skew) {
+  _blankScanlines++;
+  _wakeups->assertWakeup(Task::MRT);
+  if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
+    endVerticalBlank(skew);
+  } else {
+    _scheduler->schedule(&_verticalBlankScanline, VERTICAL_BLANK_SCANLINE_NANOSECONDS);
+  }
+}
+
+void DisplayController::endVerticalBlank(long long skew) {
+  _wakeups->assertWakeup(Task::DHT);
+  _fifo.clear();
+  _dwtBlock = false;
+  _dhtBlock = false;
+  checkDWTWakeup();
+  _wakeups->assertWakeup(Task::CURT);
+  _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
+}
+
+void DisplayController::horizontalBlankEnd(long long skew) {
+  _word = 0;
+  if (_csrLoaded) {
+    _cursor    = _csr;
+    _csrLoaded = false;
+  }
+  if (_xpregLoaded) {
+    _cursorX     = Word16::complement(_xpreg);
+    _xpregLoaded = false;
+  }
+  _scheduler->schedule(&_wordTime, _lowRes ? 0 : FIRST_WORD_TIMES * WORD_NANOSECONDS);
+}
+
+void DisplayController::wordTime(long long skew) {
+  if (_fifo.isEmpty()) {
+    show(0);
+  } else {
+    show(_fifo.take());
+    checkDWTWakeup();
+  }
+  _word++;
+  if (_word >= scanlineWords()) {
+    endScanline(skew);
+  } else {
+    _scheduler->schedule(&_wordTime, wordNanoseconds() - skew);
+  }
+}
+
+void DisplayController::show(unsigned short data) {
+  const unsigned short black = _whiteOnBlack ? Word16::complement(data) : data;
+  if (_lowRes) {
+    _frameBuffer.drawLowResWord(_scanline, _word, black);
+  } else {
+    _frameBuffer.drawWord(_scanline, _word, black);
+  }
+}
+
+void DisplayController::endScanline(long long skew) {
+  if (_cursorX < FrameBuffer::WIDTH) {
+    _frameBuffer.drawCursor(_scanline, _cursorX, _cursor, _whiteOnBlack);
+  }
+  _scanline += FIELD_SCANLINE_STEP;
+  if (_scanline >= FrameBuffer::HEIGHT) {
+    startField();
+    return;
+  }
+  _wakeups->assertWakeup(Task::CURT);
+  _wakeups->assertWakeup(Task::MRT);
+  _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
+  _dwtBlock = false;
+  checkDWTWakeup();
+  _fifo.clear();
+  if (_modeLoaded) {
+    _lowRes       = _lowResLoaded;
+    _whiteOnBlack = _whiteOnBlackLoaded;
+    _modeLoaded   = false;
+  }
+}
+
+void DisplayController::startField() {
+  _evenField = !_evenField;
+  _wakeups->assertWakeup(Task::DVT);
+  _wakeups->removeWakeup(Task::DHT);
+  _wakeups->removeWakeup(Task::DWT);
+  _scanline       = _evenField ? 0 : 1;
+  _blankScanlines = 0;
+  _fifo.clear();
+  _scheduler->schedule(&_verticalBlankScanline, VERTICAL_BLANK_SCANLINE_NANOSECONDS);
+}
+
+int DisplayController::scanlineWords() const {
+  return _lowRes ? FrameBuffer::SCANLINE_WORDS / LOW_RES_WORD_TIMES : FrameBuffer::SCANLINE_WORDS;
+}
+
+long long DisplayController::wordNanoseconds() const {
+  return _lowRes ? LOW_RES_WORD_TIMES * WORD_NANOSECONDS : WORD_NANOSECONDS;
+}
