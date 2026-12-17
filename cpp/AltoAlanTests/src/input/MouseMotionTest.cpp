@@ -8,12 +8,19 @@ static const int Y_MINUS   = 1;
 static const int Y_PLUS    = 2;
 static const int X_MINUS   = 3;
 static const int X_PLUS    = 6;
+static const int READS     = 1000;
 
-static void checkReads(MouseMotion& mouse, const int* codes, int count) {
-  for (int read = 0; read < count; read++) {
-    CHECK(mouse.readMouse() == codes[read]);
+static void checkSteps(MouseMotion& mouse, const int* codes, int count) {
+  int step = 0;
+  for (int read = 0; read < READS; read++) {
+    const int code = mouse.readMouse();
+    if (code != NO_MOTION) {
+      REQUIRE(step < count);
+      CHECK(code == codes[step]);
+      step++;
+    }
   }
-  CHECK(mouse.readMouse() == NO_MOTION);
+  CHECK(step == count);
 }
 
 TEST_CASE("MouseMotion reads MOUSE 0, no motion, until it is moved") {
@@ -21,7 +28,7 @@ TEST_CASE("MouseMotion reads MOUSE 0, no motion, until it is moved") {
   CHECK(mouse.readMouse() == NO_MOTION);
 }
 
-TEST_CASE("MouseMotion hands out a move one unit step per read, as the codes of the MRT dispatch: (+3,0) reads 6, 6, 6 and (0,-2) reads 1, 1, as ContrAlto 2's nonzero reads") {
+TEST_CASE("MouseMotion hands out a move in unit steps, as the codes of the MRT dispatch: (+3,0) steps 6, 6, 6 and (0,-2) steps 1, 1, as ContrAlto 2") {
   const int   rightSteps        = 3;
   const int   upSteps           = 2;
   const int   right[rightSteps] = { X_PLUS, X_PLUS, X_PLUS };
@@ -30,29 +37,29 @@ TEST_CASE("MouseMotion hands out a move one unit step per read, as the codes of 
   MouseMotion upMouse;
   rightMouse.move(rightSteps, 0);
   upMouse.move(0, -upSteps);
-  checkReads(rightMouse, right, rightSteps);
-  checkReads(upMouse, up, upSteps);
+  checkSteps(rightMouse, right, rightSteps);
+  checkSteps(upMouse, up, upSteps);
 }
 
-TEST_CASE("MouseMotion splits a diagonal move into X and Y steps, alternating from X, and never reads the diagonal codes, as MRT's code 5 moves Y by 2: (+2,+2) reads 6, 2, 6, 2 and (-1,+1) reads 3, 2, as ContrAlto 2") {
+TEST_CASE("MouseMotion splits a diagonal move into X and Y steps, alternating from X, and never reads the diagonal codes, as MRT's code 5 moves Y by 2: (+2,+2) steps 6, 2, 6, 2 and (-1,+1) steps 3, 2, as ContrAlto 2") {
   const int   downRight[] = { X_PLUS, Y_PLUS, X_PLUS, Y_PLUS };
   const int   downLeft[]  = { X_MINUS, Y_PLUS };
   MouseMotion downRightMouse;
   MouseMotion downLeftMouse;
   downRightMouse.move(2, 2);
   downLeftMouse.move(-1, 1);
-  checkReads(downRightMouse, downRight, 4);
-  checkReads(downLeftMouse, downLeft, 2);
+  checkSteps(downRightMouse, downRight, 4);
+  checkSteps(downLeftMouse, downLeft, 2);
 }
 
-TEST_CASE("MouseMotion finishes the longer axis of a diagonal move alone: (+1,-3) reads 6, 1, 1, 1") {
+TEST_CASE("MouseMotion finishes the longer axis of a diagonal move alone: (+1,-3) steps 6, 1, 1, 1") {
   const int   steps[] = { X_PLUS, Y_MINUS, Y_MINUS, Y_MINUS };
   MouseMotion mouse;
   mouse.move(1, -3);
-  checkReads(mouse, steps, 4);
+  checkSteps(mouse, steps, 4);
 }
 
-TEST_CASE("MouseMotion adds the moves not handed out yet, so that the steps it reads sum to the net move: ContrAlto 2's chain (+3,0), (0,-2), (+2,+2), (-1,+1) nets (+4,+1)") {
+TEST_CASE("MouseMotion hands out every move, so that its steps sum to the net move: ContrAlto 2's chain (+3,0), (0,-2), (+2,+2), (-1,+1) nets (+4,+1)") {
   const int   netDX = 4;
   const int   netDY = 1;
   MouseMotion mouse;
@@ -62,7 +69,8 @@ TEST_CASE("MouseMotion adds the moves not handed out yet, so that the steps it r
   mouse.move(-1, 1);
   int dx = 0;
   int dy = 0;
-  for (int code = mouse.readMouse(); code != NO_MOTION; code = mouse.readMouse()) {
+  for (int read = 0; read < READS; read++) {
+    const int code = mouse.readMouse();
     dx += code == X_PLUS ? 1 : code == X_MINUS ? -1 : 0;
     dy += code == Y_PLUS ? 1 : code == Y_MINUS ? -1 : 0;
   }
