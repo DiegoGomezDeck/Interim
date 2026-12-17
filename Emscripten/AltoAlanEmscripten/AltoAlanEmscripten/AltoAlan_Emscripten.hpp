@@ -5,6 +5,7 @@
 #include "Display_Emscripten.hpp"
 #include "FrameBufferScreen.hpp"
 #include "InputDevices_Emscripten.hpp"
+#include "SpeedMeter.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PROMImages.hpp"
@@ -25,8 +26,13 @@ private:
   AltoIIRunner              _runner;
   Display_Emscripten        _display;
   InputDevices_Emscripten   _input;
+  SpeedMeter                _speedMeter;
 
   void reportHalt() const;
+
+  void measureSpeed();
+
+  void reportSpeed() const;
 
 public:
   AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms);

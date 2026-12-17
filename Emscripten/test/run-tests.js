@@ -21,6 +21,10 @@ const KEY_HOLD_MILLIS = 100;
 
 const ANSWER_MILLIS = 2000;
 
+const SPEED_TIMEOUT_MILLIS = 3000;
+
+const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time$/;
+
 const RESOURCES = process.env.ALTOALAN_RESOURCES || path.join(__dirname, '..', '..', 'resources');
 const PROMS_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM', 'AltoII');
 const PROMS = ['U55', 'U64', 'U65', 'U63', 'U53', 'U60', 'U61', 'U62', 'C0', 'C1', 'C2', 'C3'];
@@ -178,6 +182,9 @@ async function testAppBootsXMSMALL(browser, origin) {
   console.log('INFO app: ' + cycles + ' cycles in ' + seconds.toFixed(1) + ' s, ' + (cycles / seconds / 1e6).toFixed(2) + ' M cycles/s (an Alto runs 5.88 M)');
   const status = await page.textContent('#altoStatus');
   check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
+  const speed = await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
+  check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time"', speed, JSON.stringify(speedText));
   const cursorTip = await pointAt(page, 0, 0);
   const middle = await pointAt(page, 303, 404);
   check('app: shows the cursor arrow at 0,0', cursorTip === BLACK, cursorTip);

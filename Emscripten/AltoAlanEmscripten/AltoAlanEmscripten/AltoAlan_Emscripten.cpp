@@ -1,10 +1,14 @@
 #include "AltoAlan_Emscripten.hpp"
 
+#include "SpeedText.hpp"
+
 #include <emscripten/emscripten.h>
 #include <emscripten/val.h>
 
 using emscripten::val;
 
+
+static const double ONE_SECOND_MILLIS = 1000;
 
 static void AltoAlan_Emscripten_step(void* userData) {
   ((AltoAlan_Emscripten*) userData)->step();
@@ -18,7 +22,8 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
   _display(canvasID, &_screen),
-  _input(canvasID, &_devices)
+  _input(canvasID, &_devices),
+  _speedMeter(ONE_SECOND_MILLIS)
 {
   _alto.connectMouse(_devices.mouse());
 }
@@ -36,6 +41,7 @@ void AltoAlan_Emscripten::start() {
 void AltoAlan_Emscripten::step() {
   _runner.runFrame();
   _display.show();
+  measureSpeed();
   if (_runner.isHalted()) {
     emscripten_cancel_main_loop();
     reportHalt();
@@ -50,5 +56,18 @@ void AltoAlan_Emscripten::reportHalt() const {
   val onHalted = val::module_property("onAltoHalted");
   if (!onHalted.isUndefined()) {
     onHalted(_runner.haltReason(), (double) _runner.cycles());
+  }
+}
+
+void AltoAlan_Emscripten::measureSpeed() {
+  if (_speedMeter.frameRan(_runner.cycles(), emscripten_get_now())) {
+    reportSpeed();
+  }
+}
+
+void AltoAlan_Emscripten::reportSpeed() const {
+  val onSpeed = val::module_property("onAltoSpeed");
+  if (!onSpeed.isUndefined()) {
+    onSpeed(SpeedText::of(_speedMeter.speed()));
   }
 }
