@@ -37,6 +37,8 @@ public:
 
   void step();
 
+  long long cycles() const;
+
 };
 
 

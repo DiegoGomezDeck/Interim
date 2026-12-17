@@ -50,8 +50,13 @@ static std::string startAlto(const std::string& promFolder, const std::string& d
   return "";
 }
 
+static double altoCycles() {
+  return alto == NULL ? 0 : (double) alto->cycles();
+}
+
 EMSCRIPTEN_BINDINGS(AltoAlanAppEmscripten) {
   emscripten::function("startAlto", &startAlto);
+  emscripten::function("altoCycles", &altoCycles);
 }
 
 int main() {

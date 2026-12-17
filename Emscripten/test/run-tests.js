@@ -15,15 +15,20 @@ const PROGRAM_TESTS = ['display-test', 'input-test'];
 
 const PROGRAM_TIMEOUT_MILLIS = 10000;
 
-const HALT_TIMEOUT_MILLIS = 120000;
+const EXECUTIVE_TIMEOUT_MILLIS = 180000;
+
+const KEY_HOLD_MILLIS = 100;
+
+const ANSWER_MILLIS = 2000;
 
 const RESOURCES = process.env.ALTOALAN_RESOURCES || path.join(__dirname, '..', '..', 'resources');
 const PROMS_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM', 'AltoII');
 const PROMS = ['U55', 'U64', 'U65', 'U63', 'U53', 'U60', 'U61', 'U62', 'C0', 'C1', 'C2', 'C3'];
 const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
 
-const XMSMALL_SLOCATION_CYCLE = 9199543;
-const NOT_EMULATED_YET = 'task-specific function not emulated yet';
+const EXECUTIVE_CYCLE = 60000000;
+const BANNER = { top: 75, bottom: 110 };
+const ABOVE_PROMPT = { top: 160, bottom: 280 };
 const BLACK = '0,0,0,255';
 const WHITE = '255,255,255,255';
 
@@ -136,6 +141,25 @@ async function pointAt(page, x, y) {
   return page.evaluate(([x, y]) => Array.from(document.getElementById('altoScreen').getContext('2d').getImageData(x, y, 1, 1).data).join(','), [x, y]);
 }
 
+async function blackPoints(page, rows) {
+  return page.evaluate(([top, bottom]) => {
+    const data = document.getElementById('altoScreen').getContext('2d').getImageData(0, top, 606, bottom - top).data;
+    let black = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      black += data[i] === 0 ? 1 : 0;
+    }
+    return black;
+  }, [rows.top, rows.bottom]);
+}
+
+async function typeShifted(page, key) {
+  await page.keyboard.down('Shift');
+  await page.keyboard.down(key);
+  await page.waitForTimeout(KEY_HOLD_MILLIS);
+  await page.keyboard.up(key);
+  await page.keyboard.up('Shift');
+}
+
 async function testAppBootsXMSMALL(browser, origin) {
   if (!resourcesPresent()) {
     console.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -145,17 +169,28 @@ async function testAppBootsXMSMALL(browser, origin) {
   await page.setInputFiles('#altoPROMs', PROMS.map(prom => path.join(PROMS_FOLDER, prom)));
   await page.setInputFiles('#altoDisk', XMSMALL);
   await page.click('#altoStart');
-  const halted = await page.waitForFunction(() => window.altoAlanHalt !== undefined, null, { timeout: HALT_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const started = Date.now();
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const seconds = (Date.now() - started) / 1000;
+  const cycles = await page.evaluate(() => Module.altoCycles());
   const halt = await page.evaluate(() => window.altoAlanHalt);
-  check('app: boots xmsmall.dsk until the first _SLOCATION, cycle ' + XMSMALL_SLOCATION_CYCLE, halted && halt.cycles === XMSMALL_SLOCATION_CYCLE, JSON.stringify(halt));
-  check('app: halts at what is not emulated yet', halted && halt.reason === NOT_EMULATED_YET, JSON.stringify(halt));
+  check('app: runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
+  console.log('INFO app: ' + cycles + ' cycles in ' + seconds.toFixed(1) + ' s, ' + (cycles / seconds / 1e6).toFixed(2) + ' M cycles/s (an Alto runs 5.88 M)');
   const status = await page.textContent('#altoStatus');
-  check('app: says where it halted', status.includes(String(XMSMALL_SLOCATION_CYCLE)) && status.includes(NOT_EMULATED_YET), JSON.stringify(status));
+  check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
   const cursorTip = await pointAt(page, 0, 0);
   const middle = await pointAt(page, 303, 404);
   check('app: shows the cursor arrow at 0,0', cursorTip === BLACK, cursorTip);
-  check('app: shows the rest of the screen white', middle === WHITE, middle);
+  check('app: shows the middle of the screen white', middle === WHITE, middle);
+  const banner = await blackPoints(page, BANNER);
+  check('app: shows the Executive\'s banner', banner > 0, banner);
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-screen.png') });
+  const before = await blackPoints(page, ABOVE_PROMPT);
+  await typeShifted(page, 'Slash');
+  await page.waitForTimeout(ANSWER_MILLIS);
+  const after = await blackPoints(page, ABOVE_PROMPT);
+  check('app: the Executive answers a ? typed on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
+  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }

@@ -42,6 +42,10 @@ void AltoAlan_Emscripten::step() {
   }
 }
 
+long long AltoAlan_Emscripten::cycles() const {
+  return _runner.cycles();
+}
+
 void AltoAlan_Emscripten::reportHalt() const {
   val onHalted = val::module_property("onAltoHalted");
   if (!onHalted.isUndefined()) {
