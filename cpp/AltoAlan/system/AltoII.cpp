@@ -10,12 +10,13 @@ AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const Const
   _diskController(&_scheduler, _processor.priorityEncoder()),
   _ksecFunctions(&_diskController),
   _kwdFunctions(&_diskController),
-  _ethernetController(_processor.priorityEncoder(), HOST_ADDRESS)
+  _ethernetController(&_scheduler, _processor.priorityEncoder(), HOST_ADDRESS)
 {
   _processor.connectEthernet(&_ethernetController);
   _processor.connect(Task::KSEC, &_ksecFunctions);
   _processor.connect(Task::KWD, &_kwdFunctions);
   _diskController.reset();
+  _ethernetController.reset();
 }
 
 Processor& AltoII::processor() {

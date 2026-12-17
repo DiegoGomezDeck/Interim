@@ -3,25 +3,87 @@
 
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/PriorityEncoder.hpp"
+#include "ethernet/EthernetFIFOTransmission.hpp"
+#include "timing/Scheduler.hpp"
 
 
 class EthernetController : public EthernetInterface {
 private:
-  static const int UNDRIVEN_BUS_0_TO_7 = 0177400;
-  static const int IOCMD_BITS          = 3;
+  static const int            UNDRIVEN_BUS_0_TO_7      = 0177400;
+  static const int            IOCMD_BITS               = 3;
+  static const int            FIFO_WORDS               = 16;
+  static const int            FIFO_FULL_FOR_OUTPUT     = 15;
+  static const int            FIFO_WAKEUP_WORDS        = 2;
+  static const long long      TRANSMISSION_NANOSECONDS = 87075;
+  static const unsigned short STATUS_ALWAYS_SET        = 0177700;
+  static const unsigned short NO_DATA_LATE             = 040;
+  static const unsigned short NO_COLLISION             = 020;
+  static const unsigned short NO_BAD_CRC               = 010;
+  static const unsigned short IOCMD_STATUS             = 06;
+  static const unsigned short COMPLETE                 = 01;
 
-  PriorityEncoder* const _wakeups;
-  const int              _hostAddress;
-  int                    _iocmd;
+  Scheduler* const         _scheduler;
+  PriorityEncoder* const   _wakeups;
+  const int                _hostAddress;
+  EthernetFIFOTransmission _transmission;
+  int                      _iocmd;
+  unsigned short           _status;
+  bool                     _outputBusy;
+  bool                     _inputBusy;
+  bool                     _countdownWakeup;
+  bool                     _endOfTransmission;
+  unsigned short           _fifo[FIFO_WORDS];
+  int                      _fifoFirst;
+  int                      _fifoCount;
+
+  void transmitFIFO(bool end);
+
+  void clearFIFO();
+
+  void wakeEther();
+
+  void blockEther();
 
 public:
-  EthernetController(PriorityEncoder* wakeups, int hostAddress);
+  EthernetController(Scheduler* scheduler, PriorityEncoder* wakeups, int hostAddress);
+
+  void reset();
 
   unsigned short rsnf() const;
 
   void startf(unsigned short bus);
 
   int iocmd() const;
+
+  unsigned short status() const;
+
+  bool dataLate() const;
+
+  bool collision() const;
+
+  bool operationDone() const;
+
+  bool fifoEmpty() const;
+
+  void resetInterface();
+
+  unsigned short lookInputFIFO() const;
+
+  unsigned short readInputFIFO();
+
+  void writeOutputFIFO(unsigned short word);
+
+  void startOutput();
+
+  void endTransmission();
+
+  void fifoTransmitted();
+
+  void startInput();
+
+  void enableCountdownWakeup();
+
+  void etherRunning();
 
 };
 
