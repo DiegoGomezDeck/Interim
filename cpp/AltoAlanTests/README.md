@@ -22,7 +22,8 @@ This folder is a sibling of `cpp/AltoAlan`, so Babel never sees it.
   Babel never converts it.
 - `src/acceptance/`: tests on the real Alto II PROM images. They look for them in `resources/` at the repository root
   (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `ALTOALAN_RESOURCES` environment variable) and are
-  skipped, with a message, when the images are absent.
+  skipped, with a message, when the images are absent. `AltoIIDisplayTest` writes the Alto screen it boots to as
+  `build/AltoAlanTests/display.png` (`FrameBufferPNGFile` in `src/platform/`).
 - `main.cpp`: command line runner. `xcode/adapter/`: the XCTest runner (`AltoAlanTestsAdapter.mm`) and
   `XCTestListener`, which reports doctest failures to Xcode.
 
