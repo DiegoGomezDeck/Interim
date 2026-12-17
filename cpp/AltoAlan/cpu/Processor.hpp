@@ -11,6 +11,7 @@
 #include "cpu/EmulatorFunctions.hpp"
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionBanks.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
@@ -72,6 +73,8 @@ private:
 
   unsigned short gatedSources(const MicroInstruction& instruction, Task task);
 
+  void completeSWMODE(Task task);
+
   unsigned short completeRDRAM(unsigned short busWord, Task task);
 
   void completeWRTRAM(unsigned short aluWord, Task task);
@@ -111,6 +114,8 @@ public:
   Registers& registers();
 
   const ControlRAM& controlRAM() const;
+
+  MicroInstructionBank bank(Task task) const;
 
   const MemoryInterface& memoryInterface() const;
 

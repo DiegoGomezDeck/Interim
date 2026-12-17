@@ -8,7 +8,7 @@
 Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory) :
   _controlRAM(),
   _microInstructionBanks(microInstructionMemory, &_controlRAM),
-  _ramRelatedFunctions(&_controlRAM),
+  _ramRelatedFunctions(&_controlRAM, &_microInstructionBanks),
   _constantMemory(constantMemory),
   _bus(),
   _alu(),
@@ -39,6 +39,10 @@ Registers& Processor::registers() {
 
 const ControlRAM& Processor::controlRAM() const {
   return _controlRAM;
+}
+
+MicroInstructionBank Processor::bank(Task task) const {
+  return _microInstructionBanks.bank(task);
 }
 
 const MemoryInterface& Processor::memoryInterface() const {
@@ -95,6 +99,7 @@ void Processor::cycle() {
   if (isSuspended(instruction)) {
     return;
   }
+  completeSWMODE(executingTask);
   fetch();
   _mpc[(int) fetchingTask] |= execute(instruction, executingTask);
   if (_onDeckTask != executingTask) {
@@ -166,6 +171,12 @@ int Processor::execute(const MicroInstruction& instruction, Task task) {
   store(instruction, busWord);
   block(instruction, task);
   return modifier;
+}
+
+void Processor::completeSWMODE(Task task) {
+  if (isRAMRelated(task)) {
+    _ramRelatedFunctions.completeSWMODE(task);
+  }
 }
 
 unsigned short Processor::completeRDRAM(unsigned short busWord, Task task) {

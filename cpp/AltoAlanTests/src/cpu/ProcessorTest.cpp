@@ -1494,3 +1494,35 @@ TEST_CASE("Processor RDRAM ANDs the addressed control RAM halfword onto the BUS 
   processor.cycle();
   CHECK(processor.registers().l() == (emptyLow & mask));
 }
+
+TEST_CASE("Processor SWMODE moves the emulator to RAM0 after the following microinstruction, whose NEXT, modified as JMPRAM's BUS does, addresses the first RAM microinstruction: a microinstruction written with WRTRAM runs (manual 8.4, 8.5)") {
+  const int                  ac0              = 3;
+  const int                  ac1              = 2;
+  const int                  ac3              = 0;
+  const int                  r5               = 5;
+  const int                  novem            = 0104;
+  const int                  ramStart         = 0325;
+  const unsigned int         ramInvertedBits  = 0x00088400u;
+  const int                  halfwordBits     = 16;
+  const unsigned short       word             = 0123456;
+  const unsigned int         ramMicroword     = microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD) ^ ramInvertedBits;
+  const int                  cyclesToRAMStart = 6;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::SWMODE, SpecialFunction2::BUS, LOAD, KEEP), novem));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(ac0, Word16::fromUnsignedInt(ramMicroword >> halfwordBits));
+  processor.registers().loadR(ac1, ramStart);
+  processor.registers().loadR(ac3, Word16::fromUnsignedInt(ramMicroword));
+  processor.registers().loadR(r5, word);
+  for (int cycle = 0; cycle < cyclesToRAMStart - 1; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.bank(Task::EMULATOR) == MicroInstructionBank::RAM0);
+  CHECK(processor.onDeckAddress() == ramStart);
+  processor.cycle();
+  CHECK(processor.registers().l() == word);
+}

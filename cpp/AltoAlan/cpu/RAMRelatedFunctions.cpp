@@ -3,20 +3,30 @@
 #include "words/Word16.hpp"
 
 
-RAMRelatedFunctions::RAMRelatedFunctions(ControlRAM* controlRAM) :
+RAMRelatedFunctions::RAMRelatedFunctions(ControlRAM* controlRAM, MicroInstructionBanks* microInstructionBanks) :
   _controlRAM(controlRAM),
+  _microInstructionBanks(microInstructionBanks),
+  _switchesMode(false),
   _writesRAM(false),
   _readsRAM(false)
 {
 }
 
 bool RAMRelatedFunctions::isRAMRelated(SpecialFunction1 f1) {
-  return f1 == WRTRAM || f1 == RDRAM;
+  return f1 == SWMODE || f1 == WRTRAM || f1 == RDRAM;
 }
 
 void RAMRelatedFunctions::executeF1(SpecialFunction1 f1) {
-  _writesRAM = f1 == WRTRAM;
-  _readsRAM  = f1 == RDRAM;
+  _switchesMode = f1 == SWMODE;
+  _writesRAM    = f1 == WRTRAM;
+  _readsRAM     = f1 == RDRAM;
+}
+
+void RAMRelatedFunctions::completeSWMODE(Task task) {
+  if (_switchesMode) {
+    _microInstructionBanks->switchMode(task);
+    _switchesMode = false;
+  }
 }
 
 unsigned short RAMRelatedFunctions::completeRDRAM(unsigned short bus) {
