@@ -479,11 +479,49 @@ TEST_CASE("DiskController NFER tells there is no fatal error in the latches: non
   CHECK(controller.nfer());
 }
 
-TEST_CASE("DiskController refuses to write a record until writing is emulated") {
-  const int            drive0         = 0;
-  const unsigned short writeHeader    = 0200;
-  const unsigned short transferNow    = 04000;
-  const int            firstWordCycle = 58;
+static void nextWordTime(Scheduler& scheduler, PriorityEncoder& wakeups, DiskController& controller) {
+  while (wakeups.highestPriorityTask() != Task::KWD) {
+    scheduler.cycle();
+  }
+  controller.blockKWD();
+}
+
+TEST_CASE("DiskController writing a record with WFFO set starts when KDATA_ gives the sync word 1: the record's words follow its sync word time, written from KDATA_ each word time, and reach the pack with the next sector (ContrAlto 2)") {
+  const int            drive0       = 0;
+  const int            sector1      = 1;
+  const unsigned short writeHeader  = 0200;
+  const unsigned short transferNow  = 04000;
+  const unsigned short syncWord     = 1;
+  const unsigned short lastWord     = 0123456;
+  const unsigned short firstWord    = 0154321;
+  const int            sectorCycles = 19609;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(drive0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKADR(writeHeader);
+  controller.loadKDATA(syncWord);
+  controller.loadKCOMM(transferNow);
+  nextWordTime(scheduler, wakeups, controller);
+  controller.loadKDATA(lastWord);
+  nextWordTime(scheduler, wakeups, controller);
+  controller.loadKDATA(firstWord);
+  nextWordTime(scheduler, wakeups, controller);
+  CHECK(pack.read(0, 0, sector1, DiskRecord::HEADER, 1) == DiskPackFake::word(0, 0, sector1, DiskRecord::HEADER, 1));
+  run(scheduler, sectorCycles);
+  CHECK(pack.read(0, 0, sector1, DiskRecord::HEADER, 1) == lastWord);
+  CHECK(pack.read(0, 0, sector1, DiskRecord::HEADER, 0) == firstWord);
+}
+
+TEST_CASE("DiskController _KDATA gives back, while writing, the word KDATA_ loaded at the word time after it (ContrAlto 2)") {
+  const int            drive0      = 0;
+  const unsigned short writeHeader = 0200;
+  const unsigned short transferNow = 04000;
+  const unsigned short word        = 0123456;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -494,5 +532,8 @@ TEST_CASE("DiskController refuses to write a record until writing is emulated") 
   controller.disableSeclate();
   controller.loadKADR(writeHeader);
   controller.loadKCOMM(transferNow);
-  CHECK_THROWS_AS(run(scheduler, firstWordCycle), std::logic_error);
+  controller.loadKDATA(word);
+  CHECK(controller.kdata() == 0);
+  nextWordTime(scheduler, wakeups, controller);
+  CHECK(controller.kdata() == word);
 }

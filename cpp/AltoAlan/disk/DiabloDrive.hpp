@@ -7,14 +7,14 @@
 
 class DiabloDrive {
 public:
-  static const int WORD_TIMES = 347;
+  static const int WORD_TIMES  = 347;
+  static const int HEADER_SYNC = 44;
+  static const int LABEL_SYNC  = 58;
+  static const int DATA_SYNC   = 78;
 
 private:
-  static const int            HEADER_SYNC   = 44;
   static const int            HEADER_WORDS  = 2;
-  static const int            LABEL_SYNC    = 58;
   static const int            LABEL_WORDS   = 8;
-  static const int            DATA_SYNC     = 78;
   static const int            DATA_WORDS    = 256;
   static const unsigned short SYNC_WORD     = 1;
   static const unsigned short CHECKSUM_SEED = 0521;

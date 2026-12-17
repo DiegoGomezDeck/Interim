@@ -88,12 +88,12 @@ static void checkBootUntilUnemulated(const char* disk, int cycles, int unemulate
   CHECK_THROWS_AS(alto.cycle(), std::logic_error);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 17887533 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers included, until the disk controller's first write, which is not emulated yet, stops the run (ContrAlto run with every task but the emulator, the disk and the Ethernet tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
-  checkBootUntilUnemulated("xmsmall.dsk", 17887533, 0576, 0x90EB65B5u, 0x8C40D618u, 0x279A28AFu, 0xC4560C2Au);
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 23619093 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers and disk writes included, until the Ethernet task, which is not emulated yet, first runs (at 7B, after an SIO) (ContrAlto run with every task but the emulator, the disk and the Ethernet tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
+  checkBootUntilUnemulated("xmsmall.dsk", 23619093, 07, 0x6505A217u, 0x1FE3D899u, 0x80C84C7Au, 0xC4560C2Au);
 }
 
-TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 17887533 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers included, until the disk controller's first write stops the run" * doctest::skip(WITHOUT_DIAG)) {
-  checkBootUntilUnemulated("diag.dsk", 17887533, 0564, 0x704FCC80u, 0xEB1A8709u, 0x291BBB84u, 0xC4560C2Au);
+TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 33708889 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers and disk writes included, until the Ethernet task first runs" * doctest::skip(WITHOUT_DIAG)) {
+  checkBootUntilUnemulated("diag.dsk", 33708889, 07, 0xDC8E5CEFu, 0x47D250C8u, 0x1B0945EAu, 0xC4560C2Au);
 }
 
 TEST_CASE("Alto II with no pack in its drives: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {

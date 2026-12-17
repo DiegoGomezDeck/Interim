@@ -40,6 +40,8 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _sendadr(false),
   _bitCounterEnabled(false),
   _wdinit(false),
+  _kdataLoaded(false),
+  _syncWordWritten(false),
   _inputData(0),
   _kdata(0),
   _kadr(0),
@@ -73,14 +75,16 @@ unsigned short DiskController::kdata() const {
 }
 
 void DiskController::loadKDATA(unsigned short bus) {
-  _kdata = bus;
+  _kdata       = bus;
+  _kdataLoaded = true;
 }
 
 void DiskController::loadKADR(unsigned short bus) {
-  _kadr          = Word16::fromInt(bus & BUS_8_TO_14);
-  _record        = 0;
-  _dataTransfer  = !C_14.isSetIn(_kadr);
-  _selectedDrive = drive(A_14.extractFrom(_kdata));
+  _kadr            = Word16::fromInt(bus & BUS_8_TO_14);
+  _record          = 0;
+  _syncWordWritten = false;
+  _dataTransfer    = !C_14.isSetIn(_kadr);
+  _selectedDrive   = drive(A_14.extractFrom(_kdata));
   _selectedDrive->selectHead(A_13.extractFrom(_kdata));
   if (A_15.isSetIn(_kdata)) {
     _restore = true;
@@ -156,6 +160,7 @@ void DiskController::increcno() {
   }
   _kadr = Word16::shiftLeft(_kadr, RECORD_SHIFT);
   _record++;
+  _syncWordWritten = false;
 }
 
 bool DiskController::swrnrdy() const {
@@ -236,10 +241,11 @@ void DiskController::sectorPulse(long long skew) {
 }
 
 void DiskController::nextSector() {
-  _sector         = (_sector + 1) % SECTORS;
-  _kstat          = Word16::fromInt((_kstat & ~SECTOR_BITS) | (_sector << SECTOR_SHIFT));
-  _sectorWordTime = 0;
-  _inputData      = 0;
+  _sector          = (_sector + 1) % SECTORS;
+  _kstat           = Word16::fromInt((_kstat & ~SECTOR_BITS) | (_sector << SECTOR_SHIFT));
+  _sectorWordTime  = 0;
+  _syncWordWritten = false;
+  _inputData       = 0;
   if (_selectedDrive->isLoaded()) {
     clearKSTAT(NOTRDY);
   } else {
@@ -267,18 +273,47 @@ void DiskController::spinDisk() {
   bool                 wakeup = !_seclate && !_wdinhib && !_bclksrc;
   if (!_seclate && (_wffo || _bitCounterEnabled)) {
     if (!_xferoff && isWrite()) {
-      throw std::logic_error("disk writing not emulated yet");
-    }
-    if (!_xferoff) {
+      writeWord();
+    } else if (!_xferoff) {
       _inputData = word;
     }
     wakeup = wakeup || !_wdinhib;
   }
   if (!isWrite() && !_wffo && word == SYNC_WORD) {
     _bitCounterEnabled = true;
+  } else if (isWrite() && _wffo && _kdata == SYNC_WORD && !_syncWordWritten) {
+    startRecordWrite();
   }
   if (wakeup) {
     _wakeups->assertWakeup(Task::KWD);
+  }
+}
+
+void DiskController::writeWord() {
+  if (_kdataLoaded) {
+    _inputData   = _kdata;
+    _kdataLoaded = false;
+  }
+  if (_syncWordWritten) {
+    _selectedDrive->write(_sectorWordTime, _kdata);
+  }
+}
+
+void DiskController::startRecordWrite() {
+  _syncWordWritten = true;
+  _sectorWordTime  = recordSyncWordTime();
+}
+
+int DiskController::recordSyncWordTime() const {
+  switch (_record) {
+    case 0:
+      return DiabloDrive::HEADER_SYNC;
+    case 1:
+      return DiabloDrive::LABEL_SYNC;
+    case 2:
+      return DiabloDrive::DATA_SYNC;
+    default:
+      return _sectorWordTime;
   }
 }
 

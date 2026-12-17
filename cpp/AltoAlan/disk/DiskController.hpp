@@ -73,6 +73,8 @@ private:
   bool                   _sendadr;
   bool                   _bitCounterEnabled;
   bool                   _wdinit;
+  bool                   _kdataLoaded;
+  bool                   _syncWordWritten;
   unsigned short         _inputData;
   unsigned short         _kdata;
   unsigned short         _kadr;
@@ -90,6 +92,12 @@ private:
   void nextSector();
 
   void spinDisk();
+
+  void writeWord();
+
+  void startRecordWrite();
+
+  int recordSyncWordTime() const;
 
   bool isWrite() const;
 
