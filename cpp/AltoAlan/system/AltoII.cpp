@@ -49,6 +49,10 @@ void AltoII::loadPack(int drive, DiskPack* pack) {
   _diskController.loadPack(drive, pack);
 }
 
+void AltoII::connectMouse(Mouse* mouse) {
+  _processor.connectMouse(mouse);
+}
+
 void AltoII::cycle() {
   _processor.cycle();
   _scheduler.cycle();

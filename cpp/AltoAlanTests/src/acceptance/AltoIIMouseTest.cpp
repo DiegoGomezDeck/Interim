@@ -1,0 +1,55 @@
+#include "doctest.h"
+
+#include "acceptance/AltoIIPROMs.hpp"
+#include "cpu/ConstantROM.hpp"
+#include "cpu/MicroInstructionROM.hpp"
+#include "input/InputDevices.hpp"
+#include "platform/PROMImageFiles.hpp"
+#include "system/AltoII.hpp"
+
+
+static const bool WITHOUT_PROMS = !AltoIIPROMs::present();
+static const int  MOUSEX        = 0424;
+static const int  MOUSEY        = 0425;
+static const int  WARMUP        = 300000;
+static const int  SCANLINES     = 20000;
+
+static void run(AltoII& alto, int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    alto.cycle();
+  }
+}
+
+TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 while the mouse is still, with no pack in the drives" * doctest::skip(WITHOUT_PROMS)) {
+  const unsigned short      origin = 0;
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  InputDevices              devices;
+  AltoII                    alto(&rom, &constants, &devices);
+  alto.connectMouse(devices.mouse());
+  run(alto, WARMUP + SCANLINES);
+  CHECK(alto.mainMemory().read(MOUSEX) == origin);
+  CHECK(alto.mainMemory().read(MOUSEY) == origin);
+}
+
+TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY (424B, 425B), one step per wakeup: (+2,+2) gives 2, 2 and (-1,+1) gives 177777, 1, as in ContrAlto 2 with the CPU running" * doctest::skip(WITHOUT_PROMS)) {
+  const int                 moves          = 2;
+  const int                 dxs[moves]     = { 2, -1 };
+  const int                 dys[moves]     = { 2, 1 };
+  const unsigned short      mouseXs[moves] = { 2, 0177777 };
+  const unsigned short      mouseYs[moves] = { 2, 1 };
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  for (int move = 0; move < moves; move++) {
+    InputDevices devices;
+    AltoII       alto(&rom, &constants, &devices);
+    alto.connectMouse(devices.mouse());
+    run(alto, WARMUP);
+    devices.mouseMoved(dxs[move], dys[move]);
+    run(alto, SCANLINES);
+    CHECK(alto.mainMemory().read(MOUSEX) == mouseXs[move]);
+    CHECK(alto.mainMemory().read(MOUSEY) == mouseYs[move]);
+  }
+}

@@ -3,6 +3,7 @@
 
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
+#include "cpu/Mouse.hpp"
 #include "cpu/Processor.hpp"
 #include "disk/DiskController.hpp"
 #include "disk/DiskPack.hpp"
@@ -51,6 +52,8 @@ public:
   const FrameBuffer& frameBuffer() const;
 
   void loadPack(int drive, DiskPack* pack);
+
+  void connectMouse(Mouse* mouse);
 
   void cycle();
 
