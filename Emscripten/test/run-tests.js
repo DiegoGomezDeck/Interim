@@ -135,11 +135,20 @@ function recordCompiledFunctions() {
   window.Function.prototype = NativeFunction.prototype;
 }
 
-async function openApp(browser, origin) {
+function recordPointerLockRequests() {
+  window.altoAlanPointerLockRequests = [];
+  HTMLCanvasElement.prototype.requestPointerLock = function() {
+    window.altoAlanPointerLockRequests.push(this.id);
+  };
+}
+
+async function openApp(browser, origin, initScripts = []) {
   const context = await browser.newContext({ viewport: { width: 1000, height: 1000 } });
   const page = await context.newPage();
   const log = watch(page);
-  await page.addInitScript(recordCompiledFunctions);
+  for (const initScript of [recordCompiledFunctions].concat(initScripts)) {
+    await page.addInitScript(initScript);
+  }
   await page.goto(origin + '/app/');
   await page.waitForFunction(() => window.altoAlanReady === true);
   return { context, page, log };
@@ -169,6 +178,15 @@ async function checkBanner(page, log) {
   check('app: prints the banner monospace, its spaces kept: "%c" and "' + MONOSPACE + '"', args.length === 2 && args[0].startsWith('%c') && args[1] === MONOSPACE, JSON.stringify(args.slice(1)));
   const shown = await page.evaluate(() => { const element = document.getElementById('altoBanner'); return element === null ? null : element.tagName + ':' + element.textContent; });
   check('app: shows the banner on the page in a <pre>', shown === 'PRE:' + args[0].substring(2), JSON.stringify(shown === null ? null : shown.substring(0, 60)));
+}
+
+async function testAppLocksThePointerOnTheCanvas(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [recordPointerLockRequests]);
+  await page.click('#altoScreen');
+  const requests = await page.evaluate(() => window.altoAlanPointerLockRequests);
+  check('app: a click on the canvas locks the pointer to it, so the Alto cursor reaches every edge', JSON.stringify(requests) === '["altoScreen"]', JSON.stringify(requests));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
 }
 
 function resourcesPresent() {
@@ -287,6 +305,7 @@ function launchOptions() {
       await runProgramTest(browser, origin, name);
     }
     await testAppWaitsForPROMs(browser, origin);
+    await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
   }
   catch (error) {

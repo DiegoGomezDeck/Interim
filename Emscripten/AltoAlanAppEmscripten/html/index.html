@@ -101,7 +101,12 @@
         }
       };
 
+      function lockThePointerOnClick(canvas) {
+        canvas.addEventListener("click", function() { canvas.requestPointerLock(); });
+      }
+
       document.getElementById("altoStart").addEventListener("click", readSelectedFiles);
+      lockThePointerOnClick(document.getElementById("altoScreen"));
     </script>
     <script src="AltoAlanAppEmscripten.js"></script>
   </body>
