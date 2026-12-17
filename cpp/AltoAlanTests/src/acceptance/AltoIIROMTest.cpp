@@ -1,10 +1,10 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/FNV1a.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
-#include "platform/PROMImageFiles.hpp"
+#include "files/PROMImageFiles.hpp"
+#include "hashing/FNV1a.hpp"
 
 
 static const bool WITHOUT_PROMS          = !AltoIIPROMs::present();

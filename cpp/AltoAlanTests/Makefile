@@ -1,4 +1,4 @@
-# Builds and runs the C++ unit tests of AltoAlan (cpp/AltoAlan) on the command line.
+# Builds and runs the C++ unit tests of AltoAlan (cpp/AltoAlan, cpp/AltoAlanPlatform) on the command line.
 #
 #   make                              MODE=debug (ASan+UBSan), PLATFORM=native: build and run
 #   make MODE=release                 without sanitizers, optimized
@@ -12,10 +12,11 @@
 MODE     ?= debug
 PLATFORM ?= native
 
-CORE_DIR  := ../AltoAlan
-CPP_DIR   := ..
-TESTS_DIR := .
-REPO_DIR  := ../..
+CORE_DIR          := ../AltoAlan
+PLATFORM_CODE_DIR := ../AltoAlanPlatform
+CPP_DIR           := ..
+TESTS_DIR         := .
+REPO_DIR          := ../..
 
 ifeq ($(PLATFORM),native)
   ifeq ($(origin CXX),default)
@@ -56,16 +57,18 @@ OBJ_DIR    := $(BUILD_DIR)/obj
 EXECUTABLE := $(BUILD_DIR)/$(EXECUTABLE_NAME)
 
 CXXFLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
-            -I$(CORE_DIR) -I$(TESTS_DIR)/src \
+            -I$(CORE_DIR) -I$(PLATFORM_CODE_DIR) -I$(TESTS_DIR)/src \
             -isystem $(TESTS_DIR)/third-party/doctest \
             $(PLATFORM_FLAGS) $(MODE_FLAGS)
 LDFLAGS  := $(PLATFORM_FLAGS) $(PLATFORM_LDFLAGS) $(MODE_FLAGS)
 
-CORE_SOURCES := $(shell find $(CORE_DIR) -name '*.cpp')
-TEST_SOURCES := $(TESTS_DIR)/main.cpp $(shell find $(TESTS_DIR)/src -name '*.cpp')
+CORE_SOURCES          := $(shell find $(CORE_DIR) -name '*.cpp')
+PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
+TEST_SOURCES          := $(TESTS_DIR)/main.cpp $(shell find $(TESTS_DIR)/src -name '*.cpp')
 
-CORE_OBJECTS := $(patsubst $(CORE_DIR)/%.cpp,$(OBJ_DIR)/AltoAlan/%.o,$(CORE_SOURCES))
-TEST_OBJECTS := $(patsubst $(TESTS_DIR)/%.cpp,$(OBJ_DIR)/AltoAlanTests/%.o,$(TEST_SOURCES))
+CORE_OBJECTS          := $(patsubst $(CORE_DIR)/%.cpp,$(OBJ_DIR)/AltoAlan/%.o,$(CORE_SOURCES))
+PLATFORM_CODE_OBJECTS := $(patsubst $(PLATFORM_CODE_DIR)/%.cpp,$(OBJ_DIR)/AltoAlanPlatform/%.o,$(PLATFORM_CODE_SOURCES))
+TEST_OBJECTS          := $(patsubst $(TESTS_DIR)/%.cpp,$(OBJ_DIR)/AltoAlanTests/%.o,$(TEST_SOURCES))
 
 .PHONY: test build check-core-independence clean
 
@@ -78,10 +81,14 @@ check-core-independence:
 	@if grep -rl 'AltoAlanTests\|doctest' $(CORE_DIR) --include='*.cpp' --include='*.hpp' --include='*.h'; then \
 	  echo "- cpp/AltoAlan includes test code (files above)"; exit 1; fi
 
-$(EXECUTABLE): $(CORE_OBJECTS) $(TEST_OBJECTS)
+$(EXECUTABLE): $(CORE_OBJECTS) $(PLATFORM_CODE_OBJECTS) $(TEST_OBJECTS)
 	$(CXX) $^ $(LDFLAGS) -o $@
 
 $(OBJ_DIR)/AltoAlan/%.o: $(CORE_DIR)/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/AltoAlanPlatform/%.o: $(PLATFORM_CODE_DIR)/%.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -92,4 +99,4 @@ $(OBJ_DIR)/AltoAlanTests/%.o: $(TESTS_DIR)/%.cpp
 clean:
 	rm -rf $(REPO_DIR)/build/AltoAlanTests
 
--include $(CORE_OBJECTS:.o=.d) $(TEST_OBJECTS:.o=.d)
+-include $(CORE_OBJECTS:.o=.d) $(PLATFORM_CODE_OBJECTS:.o=.d) $(TEST_OBJECTS:.o=.d)

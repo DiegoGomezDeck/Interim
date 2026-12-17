@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "platform/PROMImageFiles.hpp"
+#include "files/PROMImageFiles.hpp"
 
 #include <filesystem>
 #include <fstream>

@@ -1,14 +1,14 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/FNV1a.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/Processor.hpp"
 #include "cpu/Task.hpp"
+#include "files/PROMImageFiles.hpp"
+#include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
-#include "platform/PROMImageFiles.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>

@@ -3,8 +3,8 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
-#include "platform/PROMImageFiles.hpp"
 #include "system/AltoII.hpp"
 
 

@@ -1,7 +1,8 @@
 # AltoAlan for the browser (Emscripten)
 
-The AltoAlan core (`cpp/AltoAlan`) compiled to WebAssembly with a host that draws the Alto screen on a plain HTML
-`<canvas>` and feeds the browser's keyboard and mouse to the core's `InputDevices`. No SDL, no WebGL.
+The AltoAlan core (`cpp/AltoAlan`) and its file Adapters (`cpp/AltoAlanPlatform`) compiled to WebAssembly with a host
+that draws the Alto screen on a plain HTML `<canvas>` and feeds the browser's keyboard and mouse to the core's
+`InputDevices`. No SDL, no WebGL.
 This folder is outside `cpp/`, so Babel never converts it.
 
 ## Layout (after g3m's `Emscripten/`)

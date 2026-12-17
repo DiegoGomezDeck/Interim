@@ -1,7 +1,7 @@
 #include "AltoAlan_Emscripten.hpp"
 #include "banner/AltoBanner.hpp"
-#include "platform/DiskPackFile.hpp"
-#include "platform/PROMImageFiles.hpp"
+#include "files/DiskPackFile.hpp"
+#include "files/PROMImageFiles.hpp"
 
 #include <emscripten/bind.h>
 

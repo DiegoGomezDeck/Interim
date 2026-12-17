@@ -1,7 +1,7 @@
 #include "doctest.h"
 
 #include "disk/DiskRecord.hpp"
-#include "platform/DiskPackFile.hpp"
+#include "files/DiskPackFile.hpp"
 
 #include <filesystem>
 #include <fstream>

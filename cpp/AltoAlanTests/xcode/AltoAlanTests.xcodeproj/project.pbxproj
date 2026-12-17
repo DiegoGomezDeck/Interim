@@ -32,6 +32,12 @@
 			path = ../../AltoAlan;
 			sourceTree = "<group>";
 		};
+		BA88666D77808089FC967B37 /* AltoAlanPlatform */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = AltoAlanPlatform;
+			path = ../../AltoAlanPlatform;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,6 +57,7 @@
 				7CA99017A37425C6762A2BC2 /* adapter */,
 				93F6642ED85005FDD62E8084 /* src */,
 				F278071ACCF9A4B304E57EB4 /* AltoAlan */,
+				BA88666D77808089FC967B37 /* AltoAlanPlatform */,
 				4340972D21D5E09AAEF6D1FB /* Support */,
 				C4DCFAC6F8F57BC3732737D1 /* Products */,
 			);
@@ -94,6 +101,7 @@
 				7CA99017A37425C6762A2BC2 /* adapter */,
 				93F6642ED85005FDD62E8084 /* src */,
 				F278071ACCF9A4B304E57EB4 /* AltoAlan */,
+				BA88666D77808089FC967B37 /* AltoAlanPlatform */,
 			);
 			name = AltoAlanTests;
 			packageProductDependencies = (
@@ -210,6 +218,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(PROJECT_DIR)/../../AltoAlan",
+					"$(PROJECT_DIR)/../../AltoAlanPlatform",
 					"$(PROJECT_DIR)/../src",
 					"$(PROJECT_DIR)/adapter",
 				);
@@ -279,6 +288,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(PROJECT_DIR)/../../AltoAlan",
+					"$(PROJECT_DIR)/../../AltoAlanPlatform",
 					"$(PROJECT_DIR)/../src",
 					"$(PROJECT_DIR)/adapter",
 				);
