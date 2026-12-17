@@ -23,6 +23,10 @@ int UnemulatedFunctions::executeF2(const MicroInstruction& instruction, unsigned
   throw std::logic_error("task-specific F2 not emulated yet");
 }
 
+bool UnemulatedFunctions::replacesLoadR(const MicroInstruction& instruction) const {
+  return false;
+}
+
 void UnemulatedFunctions::block() {
   throw std::logic_error("BLOCK not emulated yet");
 }

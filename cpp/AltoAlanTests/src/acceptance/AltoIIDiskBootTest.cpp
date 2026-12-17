@@ -21,7 +21,6 @@ static const bool WITHOUT_XMSMALL   = WITHOUT_PROMS || !AltoIIDisks::present("xm
 static const bool WITHOUT_DIAG      = WITHOUT_PROMS || !AltoIIDisks::present("diag.dsk");
 static const int  R_COUNT           = 32;
 static const int  TRUE_MEMORY_WORDS = 0177000;
-static const int  DNS_CYCLE         = 234666;
 
 static void addState(FNV1a& hash, Processor& processor) {
   hash.addWord16(Word16::fromInt((int) processor.onDeckTask()));
@@ -56,7 +55,7 @@ TEST_CASE("Alto II disk pack images: the tests that need them run only when they
   }
 }
 
-static void checkBootUntilDNS(const char* disk, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory) {
+static void checkBootUntilSLOCATION(const char* disk, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory) {
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -65,7 +64,7 @@ static void checkBootUntilDNS(const char* disk, unsigned int contrAltoTrace, uns
   AltoII                    alto(&rom, &constants, &devices);
   FNV1a                     trace;
   alto.loadPack(0, &pack);
-  for (int cycle = 0; cycle < DNS_CYCLE; cycle++) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
     addState(trace, alto.processor());
     alto.cycle();
   }
@@ -73,17 +72,17 @@ static void checkBootUntilDNS(const char* disk, unsigned int contrAltoTrace, uns
   CHECK(trace.hash() == contrAltoTrace);
   CHECK(stateHash(alto.processor()) == contrAltoFinal);
   CHECK(memoryHash(alto.mainMemory()) == contrAltoMemory);
-  CHECK(alto.processor().onDeckAddress() == 0533);
+  CHECK(alto.processor().onDeckAddress() == 01135);
   CHECK_THROWS_AS(alto.cycle(), std::logic_error);
   CHECK(stateHash(alto.processor()) == contrAltoFinal);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 234666 microcycles from reset match ContrAlto 2's, cycle by cycle, until the emulator's first DNS_ (F2 12B at 533B), which is not emulated yet, stops the run (ContrAlto run with every task but the emulator and the disk tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
-  checkBootUntilDNS("xmsmall.dsk", 0xA8E78EB1u, 0x80DA857Eu, 0xBFD5EFE6u);
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0: 9199214 microcycles from reset match ContrAlto 2's, cycle by cycle, until the emulator's first _SLOCATION (BS 3 at 1135B, in BITBLT), which is not emulated yet, stops the run (ContrAlto run with every task but the emulator and the disk tasks blocked)" * doctest::skip(WITHOUT_XMSMALL)) {
+  checkBootUntilSLOCATION("xmsmall.dsk", 9199214, 0xFC66261Du, 0x827272B1u, 0x0FA12857u);
 }
 
-TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 234666 microcycles from reset match ContrAlto 2's, cycle by cycle, until the emulator's first DNS_ stops the run" * doctest::skip(WITHOUT_DIAG)) {
-  checkBootUntilDNS("diag.dsk", 0x557E6117u, 0x8624DF59u, 0xD6DA98A1u);
+TEST_CASE("Alto II disk boot from diag.dsk in drive 0: 9199225 microcycles from reset match ContrAlto 2's, cycle by cycle, until the emulator's first _SLOCATION stops the run" * doctest::skip(WITHOUT_DIAG)) {
+  checkBootUntilSLOCATION("diag.dsk", 9199225, 0x598B5805u, 0xA016E11Du, 0xE3373EACu);
 }
 
 TEST_CASE("Alto II with no pack in its drives: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {

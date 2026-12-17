@@ -13,6 +13,7 @@
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "memory/MainMemory.hpp"
+#include "words/Word16.hpp"
 
 #include <map>
 #include <stdexcept>
@@ -483,11 +484,10 @@ TEST_CASE("Processor refuses the task-specific F1s, 10B to 17B, until the tasks'
   }
 }
 
-TEST_CASE("Processor refuses the emulator's F2s MAGIC, DNS_ and 17B, and the other emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
+TEST_CASE("Processor refuses the emulator's F2s MAGIC and 17B, and the other emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 magic          = SpecialFunction2::TASK_SPECIFIC_11;
-  const SpecialFunction2 dns            = SpecialFunction2::TASK_SPECIFIC_12;
-  const SpecialFunction2 unemulated[3]  = {magic, dns, SpecialFunction2::TASK_SPECIFIC_17};
-  const SpecialFunction2 emulatorF2s[5] = {EmulatorFunctions::BUSODD, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
+  const SpecialFunction2 unemulated[2]  = {magic, SpecialFunction2::TASK_SPECIFIC_17};
+  const SpecialFunction2 emulatorF2s[6] = {EmulatorFunctions::BUSODD, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
   for (const SpecialFunction2 f2 : unemulated) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
@@ -608,6 +608,111 @@ TEST_CASE("Processor ACDEST replaces the two low-order bits of RSELECT with IR[3
   processor.registers().loadL(l);
   processor.cycle();
   CHECK(processor.registers().r(r6) == l);
+}
+
+static unsigned short arithmeticInstruction(int destAC, int aFunc, int carry, bool noLoad, int skip) {
+  return Word16::fromInt(0100000 | destAC << 11 | aFunc << 8 | carry << 4 | Word16::bitOf(noLoad) << 3 | skip);
+}
+
+TEST_CASE("Processor DNS_ stores the shifter output into the accumulator DestAC, addressed by IR[3-4] XOR 3, unless IR[12] (NL) is set, even with BS LOAD_R (manual 3.4)") {
+  const int                  r5          = 5;
+  const int                  r6          = 6;
+  const int                  ac1         = 1;
+  const int                  mov         = 2;
+  const int                  none        = 0;
+  const unsigned short       accumulator = 0123456;
+  const unsigned short       l           = 0154321;
+  const bool                 noLoads[2]  = {false, true};
+  for (const bool noLoad : noLoads) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_DNS, KEEP, KEEP), MI_100B));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadIR(arithmeticInstruction(ac1, mov, none, noLoad, none));
+    processor.registers().loadR(r6, accumulator);
+    processor.registers().loadL(l);
+    processor.cycle();
+    CHECK(processor.registers().r(r6) == (noLoad ? accumulator : l));
+    CHECK(processor.onDeckAddress() == MI_100B);
+  }
+}
+
+TEST_CASE("Processor DNS_ loads CARRY from the carry of the instruction in IR: CY none keeps CARRY, Z clears, O sets, C complements, and NEG, INC, ADC, SUB and ADD complement it again when ALUC0 is set (manual 3.1, ContrAlto 2)") {
+  const int  rows            = 12;
+  const int  aFuncs[rows]    = {2, 2, 2, 2, 2, 0, 7, 1, 3, 4, 5, 6};
+  const int  carries[rows]   = {0, 1, 2, 3, 3, 0, 0, 0, 0, 0, 0, 2};
+  const bool aluc0s[rows]    = {true, true, false, false, true, true, true, true, true, true, true, true};
+  const bool expected[rows]  = {true, false, true, false, false, true, true, false, false, false, false, false};
+  const int  ac0             = 0;
+  const int  none            = 0;
+  for (int row = 0; row < rows; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_DNS, KEEP, KEEP));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadIR(arithmeticInstruction(ac0, aFuncs[row], carries[row], false, none));
+    processor.registers().loadCARRY(true);
+    processor.registers().loadALUC0(aluc0s[row]);
+    processor.cycle();
+    CHECK(processor.registers().carry() == expected[row]);
+  }
+}
+
+TEST_CASE("Processor DNS_ rotates L through the carry and stores the carry out into CARRY; with IR[12] (NL) set CARRY does not change (manual 3.1, 3.4)") {
+  const int            r3      = 3;
+  const int            ac0     = 0;
+  const int            mov     = 2;
+  const int            one     = 2;
+  const int            none    = 0;
+  const unsigned short l       = 0100002;
+  const unsigned short rotated = 0000005;
+  const bool           noLoads[2] = {false, true};
+  for (const bool noLoad : noLoads) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::L_LSH_1, EmulatorFunctions::LOAD_DNS, KEEP, KEEP));
+    MainMemory                 mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.registers().loadIR(arithmeticInstruction(ac0, mov, one, noLoad, none));
+    processor.registers().loadL(l);
+    processor.cycle();
+    CHECK(processor.registers().r(r3) == (noLoad ? 0 : rotated));
+    CHECK(processor.registers().carry() == !noLoad);
+  }
+}
+
+TEST_CASE("Processor DNS_ sets SKIP from the skip field IR[13-15] of the result and its carry, also with IR[12] (NL) set: never, SKP, SZC, SNC, SZR, SNR, SEZ, SBN (manual 3.1, 3.4)") {
+  const int            skips              = 8;
+  const int            combinations       = 4;
+  const unsigned short ls[combinations]   = {0, 0, 0100, 0100};
+  const int            cys[combinations]  = {1, 2, 1, 2};
+  const bool           expected[skips][combinations] = {
+    {false, false, false, false},
+    {true,  true,  true,  true },
+    {true,  false, true,  false},
+    {false, true,  false, true },
+    {true,  true,  false, false},
+    {false, false, true,  true },
+    {true,  true,  true,  false},
+    {false, false, false, true }
+  };
+  const int            ac0                = 0;
+  const int            mov                = 2;
+  const bool           noLoads[2]         = {false, true};
+  for (const bool noLoad : noLoads) {
+    for (int skip = 0; skip < skips; skip++) {
+      for (int combination = 0; combination < combinations; combination++) {
+        MicroInstructionMemoryFake memory;
+        memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_DNS, KEEP, KEEP));
+        MainMemory                 mainMemory(&NO_DEVICES);
+        Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+        processor.registers().loadIR(arithmeticInstruction(ac0, mov, cys[combination], noLoad, skip));
+        processor.registers().loadL(ls[combination]);
+        processor.registers().loadSKIP(!expected[skip][combination]);
+        processor.cycle();
+        CHECK(processor.registers().skip() == expected[skip][combination]);
+      }
+    }
+  }
 }
 
 TEST_CASE("Processor IR_ clears the emulator's SKIP flip flop (manual 3.4)") {

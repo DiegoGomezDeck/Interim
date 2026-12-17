@@ -44,6 +44,10 @@ int DiskFunctions::executeF2(const MicroInstruction& instruction, unsigned short
   return initModifier() | diskCondition(instruction.f2());
 }
 
+bool DiskFunctions::replacesLoadR(const MicroInstruction& instruction) const {
+  return false;
+}
+
 int DiskFunctions::diskCondition(SpecialFunction2 f2) const {
   if (f2 == INIT) {
     return NONE;

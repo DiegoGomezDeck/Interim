@@ -68,6 +68,10 @@ public:
   int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) override {
     return 0;
   }
+
+  bool replacesLoadR(const MicroInstruction& instruction) const override {
+    return false;
+  }
 };
 
 

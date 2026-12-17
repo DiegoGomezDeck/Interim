@@ -16,6 +16,8 @@ public:
 
   int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers);
 
+  bool replacesLoadR(const MicroInstruction& instruction) const;
+
   void block();
 
   void switchedTo();

@@ -5,19 +5,28 @@
 #include <stdexcept>
 
 
-const Word16Field EmulatorFunctions::BUS_0      = Word16Field(15, 1);
-const Word16Field EmulatorFunctions::BUS_5_TO_7 = Word16Field( 8, 3);
-const Word16Field EmulatorFunctions::BUS_15     = Word16Field( 0, 1);
-const Word16Field EmulatorFunctions::IR_0       = Word16Field(15, 1);
-const Word16Field EmulatorFunctions::IR_1_TO_2  = Word16Field(13, 2);
-const Word16Field EmulatorFunctions::IR_3_TO_4  = Word16Field(11, 2);
-const Word16Field EmulatorFunctions::IR_3_TO_7  = Word16Field( 8, 5);
-const Word16Field EmulatorFunctions::IR_4_TO_7  = Word16Field( 8, 4);
-const Word16Field EmulatorFunctions::IR_5       = Word16Field(10, 1);
-const Word16Field EmulatorFunctions::IR_6_TO_7  = Word16Field( 8, 2);
-const Word16Field EmulatorFunctions::IR_8       = Word16Field( 7, 1);
-const Word16Field EmulatorFunctions::IR_8_TO_9  = Word16Field( 6, 2);
-const Word16Field EmulatorFunctions::IR_8_TO_15 = Word16Field( 0, 8);
+const Word16Field EmulatorFunctions::BUS_0       = Word16Field(15, 1);
+const Word16Field EmulatorFunctions::BUS_5_TO_7  = Word16Field( 8, 3);
+const Word16Field EmulatorFunctions::BUS_15      = Word16Field( 0, 1);
+const Word16Field EmulatorFunctions::IR_0        = Word16Field(15, 1);
+const Word16Field EmulatorFunctions::IR_1_TO_2   = Word16Field(13, 2);
+const Word16Field EmulatorFunctions::IR_3_TO_4   = Word16Field(11, 2);
+const Word16Field EmulatorFunctions::IR_3_TO_7   = Word16Field( 8, 5);
+const Word16Field EmulatorFunctions::IR_4_TO_7   = Word16Field( 8, 4);
+const Word16Field EmulatorFunctions::IR_5        = Word16Field(10, 1);
+const Word16Field EmulatorFunctions::IR_5_TO_7   = Word16Field( 8, 3);
+const Word16Field EmulatorFunctions::IR_6_TO_7   = Word16Field( 8, 2);
+const Word16Field EmulatorFunctions::IR_8        = Word16Field( 7, 1);
+const Word16Field EmulatorFunctions::IR_8_TO_9   = Word16Field( 6, 2);
+const Word16Field EmulatorFunctions::IR_8_TO_15  = Word16Field( 0, 8);
+const Word16Field EmulatorFunctions::IR_10_TO_11 = Word16Field( 4, 2);
+const Word16Field EmulatorFunctions::IR_12       = Word16Field( 3, 1);
+const Word16Field EmulatorFunctions::IR_13_TO_15 = Word16Field( 0, 3);
+
+EmulatorFunctions::EmulatorFunctions() :
+  _shifter()
+{
+}
 
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
   return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1::BLOCK &&
@@ -28,7 +37,7 @@ int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers
   if (instruction.f2() == ACSOURCE) {
     return accumulator(instruction, IR_1_TO_2.extractFrom(registers.ir()));
   }
-  if (instruction.f2() == ACDEST) {
+  if (instruction.f2() == ACDEST || instruction.f2() == LOAD_DNS) {
     return accumulator(instruction, IR_3_TO_4.extractFrom(registers.ir()));
   }
   return instruction.rsel();
@@ -52,7 +61,70 @@ int EmulatorFunctions::executeF2(const MicroInstruction& instruction, unsigned s
     registers->loadIR(bus);
     registers->loadSKIP(false);
   }
+  if (instruction.f2() == LOAD_DNS) {
+    doNovelShifts(instruction, registers);
+  }
   return modifier;
+}
+
+bool EmulatorFunctions::replacesLoadR(const MicroInstruction& instruction) const {
+  return instruction.f2() == LOAD_DNS;
+}
+
+void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Registers* registers) const {
+  const bool           carryIn = carryOfFunction(registers->ir(), carryOfCY(registers->ir(), registers->carry()), registers->aluc0());
+  const unsigned short result  = _shifter.rotate(instruction.f1(), registers->l(), carryIn);
+  const bool           carry   = _shifter.rotatedCarry(instruction.f1(), registers->l(), carryIn);
+  registers->loadSKIP(skips(registers->ir(), result, carry));
+  if (!IR_12.isSetIn(registers->ir())) {
+    registers->loadR(rsel(instruction, *registers), result);
+    registers->loadCARRY(carry);
+  }
+}
+
+bool EmulatorFunctions::skips(unsigned short ir, unsigned short result, bool carry) const {
+  switch (IR_13_TO_15.extractFrom(ir)) {
+    case SKP:
+      return true;
+    case SZC:
+      return !carry;
+    case SNC:
+      return carry;
+    case SZR:
+      return result == 0;
+    case SNR:
+      return result != 0;
+    case SEZ:
+      return result == 0 || !carry;
+    case SBN:
+      return result != 0 && carry;
+    default:
+      return false;
+  }
+}
+
+bool EmulatorFunctions::carryOfCY(unsigned short ir, bool carry) const {
+  switch (IR_10_TO_11.extractFrom(ir)) {
+    case CY_Z:
+      return false;
+    case CY_O:
+      return true;
+    case CY_C:
+      return !carry;
+    default:
+      return carry;
+  }
+}
+
+bool EmulatorFunctions::carryOfFunction(unsigned short ir, bool carry, bool aluc0) const {
+  switch (IR_5_TO_7.extractFrom(ir)) {
+    case COM:
+    case MOV:
+    case AND:
+      return carry;
+    default:
+      return carry != aluc0;
+  }
 }
 
 void EmulatorFunctions::block() {
@@ -63,7 +135,7 @@ void EmulatorFunctions::switchedTo() {
 }
 
 bool EmulatorFunctions::isEmulated(SpecialFunction2 f2) const {
-  return f2 == BUSODD || f2 == ACDEST || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
+  return f2 == BUSODD || f2 == LOAD_DNS || f2 == ACDEST || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
 }
 
 unsigned short EmulatorFunctions::disp(unsigned short ir) const {

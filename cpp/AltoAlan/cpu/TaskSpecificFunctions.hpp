@@ -23,6 +23,8 @@ public:
 
   virtual int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) = 0;
 
+  virtual bool replacesLoadR(const MicroInstruction& instruction) const = 0;
+
   virtual void block() = 0;
 
   virtual void switchedTo() = 0;

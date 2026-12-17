@@ -3,6 +3,7 @@
 
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/Registers.hpp"
+#include "cpu/Shifter.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "words/Word16Field.hpp"
@@ -31,6 +32,19 @@ private:
   static const int         SWAT              = 037;
   static const int         SWAT_DISPATCH     = 017;
   static const int         TRAP_DISPATCH     = 016;
+  static const int         COM               = 0;
+  static const int         MOV               = 2;
+  static const int         AND               = 7;
+  static const int         CY_Z              = 1;
+  static const int         CY_O              = 2;
+  static const int         CY_C              = 3;
+  static const int         SKP               = 1;
+  static const int         SZC               = 2;
+  static const int         SNC               = 3;
+  static const int         SZR               = 4;
+  static const int         SNR               = 5;
+  static const int         SEZ               = 6;
+  static const int         SBN               = 7;
   static const Word16Field BUS_0;
   static const Word16Field BUS_5_TO_7;
   static const Word16Field BUS_15;
@@ -40,14 +54,28 @@ private:
   static const Word16Field IR_3_TO_7;
   static const Word16Field IR_4_TO_7;
   static const Word16Field IR_5;
+  static const Word16Field IR_5_TO_7;
   static const Word16Field IR_6_TO_7;
   static const Word16Field IR_8;
   static const Word16Field IR_8_TO_9;
   static const Word16Field IR_8_TO_15;
+  static const Word16Field IR_10_TO_11;
+  static const Word16Field IR_12;
+  static const Word16Field IR_13_TO_15;
+
+  const Shifter _shifter;
 
   bool isEmulated(SpecialFunction2 f2) const;
 
   int accumulator(const MicroInstruction& instruction, int irField) const;
+
+  void doNovelShifts(const MicroInstruction& instruction, Registers* registers) const;
+
+  bool skips(unsigned short ir, unsigned short result, bool carry) const;
+
+  bool carryOfCY(unsigned short ir, bool carry) const;
+
+  bool carryOfFunction(unsigned short ir, bool carry, bool aluc0) const;
 
   int modify(SpecialFunction2 f2, unsigned short bus, unsigned short ir) const;
 
@@ -65,10 +93,13 @@ private:
 
 public:
   static const SpecialFunction2 BUSODD   = SpecialFunction2::TASK_SPECIFIC_10;
+  static const SpecialFunction2 LOAD_DNS = SpecialFunction2::TASK_SPECIFIC_12;
   static const SpecialFunction2 ACDEST   = SpecialFunction2::TASK_SPECIFIC_13;
   static const SpecialFunction2 LOAD_IR  = SpecialFunction2::TASK_SPECIFIC_14;
   static const SpecialFunction2 IDISP    = SpecialFunction2::TASK_SPECIFIC_15;
   static const SpecialFunction2 ACSOURCE = SpecialFunction2::TASK_SPECIFIC_16;
+
+  EmulatorFunctions();
 
   bool isEmulated(const MicroInstruction& instruction) const;
 
@@ -79,6 +110,8 @@ public:
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 
   int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers);
+
+  bool replacesLoadR(const MicroInstruction& instruction) const;
 
   void block();
 
