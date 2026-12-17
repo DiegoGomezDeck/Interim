@@ -4,9 +4,14 @@ SDK_SOURCES="${ROOT}/java/AltoAlanSDK/src"
 SDK_CLASSES="${ROOT}/build/java/AltoAlanSDK"
 HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/AltoAlanBabel/src"
 BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
+EMSDK_IMAGE="emscripten/emsdk:6.0.12"
+EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
 
 runToolsTests() {
-   "${ROOT}/tools/tests/format-java-test.sh"
+   local test
+   for test in "${ROOT}"/tools/tests/*-test.sh; do
+      "${test}"
+   done
 }
 
 runTests() {
@@ -48,6 +53,27 @@ failIfSdkIsStale() {
 
 fetchResources() {
    "${ROOT}/tools/fetch-resources.sh" "$@"
+}
+
+buildWasm() {
+   if [ -n "${CONTAINER_RUNTIME:-}" ]; then
+      buildWasmInContainer "$@"
+   elif command -v em++ > /dev/null; then
+      make -C "${ROOT}/Emscripten" "$@"
+   else
+      echo "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk with em++ on the PATH"
+      exit 1
+   fi
+}
+
+buildWasmInContainer() {
+   "${CONTAINER_RUNTIME}" run --rm \
+      -v "${ROOT}":/src \
+      -v "${EMSDK_CACHE_VOLUME}":/emsdk/upstream/emscripten/cache \
+      -u "$(id -u):$(id -g)" \
+      -w /src/Emscripten \
+      "${EMSDK_IMAGE}" \
+      make FILE_PREFIX_MAP="/src=${ROOT}" "$@"
 }
 
 clean() {
