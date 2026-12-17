@@ -7,6 +7,7 @@
 #include "cpu/NoEthernetInterface.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/Shifter.hpp"
+#include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "words/Word16Field.hpp"
@@ -77,6 +78,8 @@ private:
   const Shifter       _shifter;
   NoEthernetInterface _noEthernet;
   EthernetInterface*  _ethernet;
+
+  bool isEmulated(SpecialFunction1 f1) const;
 
   bool isEmulated(SpecialFunction2 f2) const;
 

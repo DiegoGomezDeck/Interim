@@ -36,8 +36,12 @@ void EmulatorFunctions::connectEthernet(EthernetInterface* ethernet) {
 }
 
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return (!instruction.hasTaskSpecificF1() || instruction.f1() == RSNF || instruction.f1() == STARTF || RAMRelatedFunctions::isRAMRelated(instruction.f1())) && instruction.f1() != SpecialFunction1::BLOCK &&
+  return (!instruction.hasTaskSpecificF1() || isEmulated(instruction.f1())) && instruction.f1() != SpecialFunction1::BLOCK &&
          (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
+}
+
+bool EmulatorFunctions::isEmulated(SpecialFunction1 f1) const {
+  return f1 == RSNF || f1 == STARTF || RAMRelatedFunctions::isRAMRelated(f1);
 }
 
 int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
