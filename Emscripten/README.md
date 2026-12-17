@@ -17,8 +17,11 @@ This folder is outside `cpp/`, so Babel never converts it.
     170 ns) and the time a frame took to run and draw, shown under the canvas as
     `5.9 Mcycles/s · 1.00× real time · 11.0 ms/frame`. The browser caps the run at real time (one frame per refresh), so
     the frame time against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run.
+  - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
+    that keeps its columns.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AltoAlan_Emscripten` (the Facade the page starts).
-- `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`) and `html/index.html`.
+- `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`; logs the `AltoBanner` as one monospace message and shows it
+  in `<pre id="altoBanner">` next to the canvas) and `html/index.html`.
 - `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs run in Chromium by
   `test/run-tests.js`.
 
@@ -34,6 +37,13 @@ Chromium):
 ./serve-wasm.sh                     # http://127.0.0.1:8000/?resources=restricted/contralto2&disk=xmsmall.dsk
 make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit tests with clang++
 ```
+
+A click on the canvas locks the pointer to it (Escape unlocks it): the Alto takes the mouse's relative motion, so only
+with the pointer locked does the Alto cursor follow it to every edge of the screen.
+
+`run-tests.js` also runs every script the page compiled (inline scripts and handlers, the glue, the functions embind
+builds with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
+(`JSC_EXECUTABLE` names another; on Linux `apt-get install libjavascriptcoregtk-bin`); without it the check is skipped.
 
 The ROMs and disks are never built in: the page takes them from file inputs, or `serve-wasm.sh` links the
 checkout's `resources/restricted` into the served build folder.
