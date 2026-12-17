@@ -13,6 +13,10 @@ This folder is outside `cpp/`, so Babel never converts it.
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
   - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
   - `AltoIIRunner`: one browser frame of the `AltoII`, 98039 cycles; halts at what is not emulated yet.
+  - `SpeedMeter`, `Speed`, `SpeedText`: once a second, the cycles per second, the ratio to a real Alto (one cycle every
+    170 ns) and the time a frame took to run and draw, shown under the canvas as
+    `5.9 Mcycles/s · 1.00× real time · 11.0 ms/frame`. The browser caps the run at real time (one frame per refresh), so
+    the frame time against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AltoAlan_Emscripten` (the Facade the page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`) and `html/index.html`.
 - `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs run in Chromium by
