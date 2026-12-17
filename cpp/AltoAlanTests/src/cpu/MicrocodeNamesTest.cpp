@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "cpu/BusSource.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
@@ -119,4 +120,15 @@ TEST_CASE("MicrocodeNames names in octal the task-specific F2s of the tasks that
   CHECK(MicrocodeNames::f2(Task::MRT,      SpecialFunction2::TASK_SPECIFIC_10) == "10");
   CHECK(MicrocodeNames::f2(Task::PART,     SpecialFunction2::TASK_SPECIFIC_14) == "14");
   CHECK(MicrocodeNames::f2(Task::UNUSED_1, SpecialFunction2::TASK_SPECIFIC_17) == "17");
+}
+
+TEST_CASE("MicrocodeNames names the task-specific bus sources: <-SLOCATION and SLOCATION<- of the emulator (manual 8.4), <-KSTAT and <-KDATA of the disk tasks (manual 6.1), EIDFCT of the Ethernet task; the others in octal") {
+  CHECK(MicrocodeNames::bs(Task::EMULATOR, BusSource::TASK_SPECIFIC_3) == "<-SLOCATION");
+  CHECK(MicrocodeNames::bs(Task::EMULATOR, BusSource::TASK_SPECIFIC_4) == "SLOCATION<-");
+  CHECK(MicrocodeNames::bs(Task::KSEC,     BusSource::TASK_SPECIFIC_3) == "<-KSTAT");
+  CHECK(MicrocodeNames::bs(Task::KWD,      BusSource::TASK_SPECIFIC_4) == "<-KDATA");
+  CHECK(MicrocodeNames::bs(Task::ETHER,    BusSource::TASK_SPECIFIC_3) == "3");
+  CHECK(MicrocodeNames::bs(Task::ETHER,    BusSource::TASK_SPECIFIC_4) == "EIDFCT");
+  CHECK(MicrocodeNames::bs(Task::DWT,      BusSource::TASK_SPECIFIC_3) == "3");
+  CHECK(MicrocodeNames::bs(Task::UNUSED_5, BusSource::TASK_SPECIFIC_4) == "4");
 }

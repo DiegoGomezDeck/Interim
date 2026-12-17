@@ -30,6 +30,19 @@ std::string MicrocodeNames::task(Task task) {
   }
 }
 
+std::string MicrocodeNames::bs(Task task, BusSource bs) {
+  if (task == Task::EMULATOR) {
+    return emulatorBS(bs);
+  }
+  if (isDisk(task)) {
+    return diskBS(bs);
+  }
+  if (task == Task::ETHER) {
+    return etherBS(bs);
+  }
+  return Octal::text((int) bs);
+}
+
 std::string MicrocodeNames::f1(Task task, SpecialFunction1 f1) {
   if (f1 == SpecialFunction1::BLOCK) {
     return "BLOCK";
@@ -73,6 +86,37 @@ std::string MicrocodeNames::f2(Task task, SpecialFunction2 f2) {
 
 bool MicrocodeNames::isDisk(Task task) {
   return task == Task::KSEC || task == Task::KWD;
+}
+
+std::string MicrocodeNames::emulatorBS(BusSource bs) {
+  switch (bs) {
+    case BusSource::TASK_SPECIFIC_3:
+      return "<-SLOCATION";
+    case BusSource::TASK_SPECIFIC_4:
+      return "SLOCATION<-";
+    default:
+      return Octal::text((int) bs);
+  }
+}
+
+std::string MicrocodeNames::diskBS(BusSource bs) {
+  switch (bs) {
+    case BusSource::TASK_SPECIFIC_3:
+      return "<-KSTAT";
+    case BusSource::TASK_SPECIFIC_4:
+      return "<-KDATA";
+    default:
+      return Octal::text((int) bs);
+  }
+}
+
+std::string MicrocodeNames::etherBS(BusSource bs) {
+  switch (bs) {
+    case BusSource::TASK_SPECIFIC_4:
+      return "EIDFCT";
+    default:
+      return Octal::text((int) bs);
+  }
 }
 
 std::string MicrocodeNames::emulatorF1(SpecialFunction1 f1) {

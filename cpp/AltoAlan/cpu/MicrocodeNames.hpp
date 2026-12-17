@@ -1,6 +1,7 @@
 #ifndef MicrocodeNames_hpp
 #define MicrocodeNames_hpp
 
+#include "cpu/BusSource.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
@@ -11,6 +12,12 @@
 class MicrocodeNames {
 private:
   static bool isDisk(Task task);
+
+  static std::string emulatorBS(BusSource bs);
+
+  static std::string diskBS(BusSource bs);
+
+  static std::string etherBS(BusSource bs);
 
   static std::string emulatorF1(SpecialFunction1 f1);
 
@@ -34,6 +41,8 @@ private:
 
 public:
   static std::string task(Task task);
+
+  static std::string bs(Task task, BusSource bs);
 
   static std::string f1(Task task, SpecialFunction1 f1);
 
