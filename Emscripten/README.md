@@ -42,8 +42,12 @@ make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit
 A click on the canvas locks the pointer to it (Escape unlocks it): the Alto takes the mouse's relative motion, so only
 with the pointer locked does the Alto cursor follow it to every edge of the screen.
 
-`run-tests.js` also runs every script the page compiled (inline scripts and handlers, the glue, the functions embind
-builds with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
+The page and the test programs link with `-sDYNAMIC_EXECUTION=0`: embind and emval build their invokers as closures,
+not with `new Function`, so the page compiles no JavaScript at run time and all of it is in its files, where Safari
+shows each error with its file and line; `run-tests.js` checks it in Chrome and in WebKit.
+
+`run-tests.js` also runs every script the page compiled (inline scripts and handlers, the glue, any function built
+with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
 (`JSC_EXECUTABLE` names another; on Linux `apt-get install libjavascriptcoregtk-bin`); without it the check is skipped.
 
 It also opens the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boots xmsmall.dsk there

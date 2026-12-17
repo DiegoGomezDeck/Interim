@@ -353,6 +353,8 @@ async function testAppBootsXMSMALL(browser, origin) {
   const after = await blackPoints(page, ABOVE_PROMPT);
   check('app: the Executive answers a ? typed on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
+  const compiled = await page.evaluate(() => window.altoAlanCompiledFunctions.length);
+  check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);
   await checkScriptsParseInJavaScriptCore(page);
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
@@ -437,6 +439,8 @@ async function checkAppInWebKit(webKit, origin) {
   }
   const errors = await webKit.evaluate('window.altoAlanErrors');
   check('webkit: no page errors', errors.length === 0, JSON.stringify(errors));
+  const compiled = await webKit.evaluate('window.altoAlanCompiled');
+  check('webkit: the page compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files', compiled.length === 0, JSON.stringify(compiled));
 }
 
 function launchOptions() {
