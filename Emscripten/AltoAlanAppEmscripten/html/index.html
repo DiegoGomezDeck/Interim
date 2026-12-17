@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>AltoAlan</title>
+    <style>
+      body { margin: 16px; font: 14px sans-serif; background: #444; color: #eee; }
+      #altoControls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+      #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; }
+      #altoScreen:focus { box-shadow: 0 0 0 2px #7af; }
+    </style>
+  </head>
+  <body>
+    <div id="altoControls">
+      <label>Alto II PROMs <input type="file" id="altoPROMs" multiple></label>
+      <label>Disk pack (drive 0) <input type="file" id="altoDisk" accept=".dsk"></label>
+      <button id="altoStart">Start</button>
+      <span id="altoStatus">Load the Alto II PROMs (U53, U55, U60-U65, C0-C3) and a disk pack, then Start.</span>
+    </div>
+    <canvas id="altoScreen" width="606" height="808"></canvas>
+
+    <script>
+      var PROMS = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
+      var PROM_FOLDER = "/proms";
+      var DISK_PATH = "/drive0.dsk";
+
+      function showStatus(text) {
+        document.getElementById("altoStatus").textContent = text;
+      }
+
+      function writeFile(path, buffer) {
+        Module.FS.writeFile(path, new Uint8Array(buffer));
+      }
+
+      function start(proms, disk) {
+        Module.FS.mkdirTree(PROM_FOLDER);
+        proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
+        var diskPath = "";
+        if (disk) {
+          writeFile(DISK_PATH, disk);
+          diskPath = DISK_PATH;
+        }
+        var failure = Module.startAlto(PROM_FOLDER, diskPath);
+        showStatus(failure === "" ? "Running." : "Not started: " + failure);
+        document.getElementById("altoScreen").focus();
+      }
+
+      function readSelectedFiles() {
+        var promFiles = Array.from(document.getElementById("altoPROMs").files);
+        var diskFile = document.getElementById("altoDisk").files[0];
+        var proms = Promise.all(promFiles.map(function(file) {
+          return file.arrayBuffer().then(function(buffer) { return { name: file.name, buffer: buffer }; });
+        }));
+        var disk = diskFile ? diskFile.arrayBuffer() : Promise.resolve(null);
+        Promise.all([proms, disk]).then(function(files) { start(files[0], files[1]); });
+      }
+
+      function fetchBuffer(url) {
+        return fetch(url).then(function(response) {
+          if (!response.ok) {
+            throw new Error(url + ": " + response.status);
+          }
+          return response.arrayBuffer();
+        });
+      }
+
+      function fetchFromDevelopmentServer(resources, disk) {
+        showStatus("Fetching the PROMs and " + disk + " from " + resources + " ...");
+        var proms = Promise.all(PROMS.map(function(prom) {
+          return fetchBuffer(resources + "/ROM/AltoII/" + prom).then(function(buffer) { return { name: prom, buffer: buffer }; });
+        }));
+        Promise.all([proms, fetchBuffer(resources + "/Disks/" + disk)])
+          .then(function(files) { start(files[0], files[1]); })
+          .catch(function(failure) { showStatus("Not started: " + failure.message); });
+      }
+
+      var Module = {
+        onRuntimeInitialized: function() {
+          window.altoAlanReady = true;
+          var parameters = new URLSearchParams(location.search);
+          if (parameters.has("resources")) {
+            fetchFromDevelopmentServer(parameters.get("resources"), parameters.get("disk") || "xmsmall.dsk");
+          }
+        },
+        onAltoHalted: function(reason, cycles) {
+          window.altoAlanHalt = { reason: reason, cycles: cycles };
+          showStatus("Halted at cycle " + cycles + ": " + reason);
+        }
+      };
+
+      document.getElementById("altoStart").addEventListener("click", readSelectedFiles);
+    </script>
+    <script src="AltoAlanAppEmscripten.js"></script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # Builds the AltoAlan Emscripten port: the core (cpp/AltoAlan), the host (AltoAlanEmscripten) and the page.
 #
-#   make MODE=release                    the page, in build/AltoAlanEmscripten/release/app/
+#   make MODE=release                    the page, in build/AltoAlanEmscripten/release/app/ (index.html)
 #   make MODE=release unit-test          the host's doctest suite, in node (PLATFORM=native: clang++)
 #   make MODE=release tests              the browser test programs (test/browser/*.cpp), for test/run-tests.js
 #
@@ -55,6 +55,7 @@ DOCTEST_DIR    := ../cpp/AltoAlanTests/third-party/doctest
 HOST_DIR       := AltoAlanEmscripten/AltoAlanEmscripten
 UNIT_TEST_DIR  := test/unit
 BROWSER_TEST_DIR := test/browser
+APP_DIR          := AltoAlanAppEmscripten
 
 BUILD_DIR      := $(REPO_DIR)/build/AltoAlanEmscripten/$(MODE)
 UNIT_BUILD_DIR := $(BUILD_DIR)/unit-$(PLATFORM)
@@ -77,11 +78,16 @@ WASM_FLAGS   := $(COMMON_FLAGS) -fexceptions
 WASM_LDFLAGS := -lembind -fexceptions -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
 
 BROWSER_TEST_SOURCES := $(wildcard $(BROWSER_TEST_DIR)/*.cpp)
+APP_SOURCES          := $(APP_DIR)/main.cpp
 
 wasmObject = $(OBJ_DIR)/$(patsubst ../%,%,$(1:.cpp=.o))
 
 LIB_OBJECTS          := $(foreach s,$(CORE_SOURCES) $(FILES_SOURCES) $(HOST_SOURCES),$(call wasmObject,$(s)))
 BROWSER_TEST_OBJECTS := $(foreach s,$(BROWSER_TEST_SOURCES),$(call wasmObject,$(s)))
+APP_OBJECTS          := $(foreach s,$(APP_SOURCES),$(call wasmObject,$(s)))
+APP_JS               := $(BUILD_DIR)/app/AltoAlanAppEmscripten.js
+APP_FILES            := $(patsubst $(APP_DIR)/html/%,$(BUILD_DIR)/app/%,$(wildcard $(APP_DIR)/html/*))
+APP_LDFLAGS          := -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS
 LIB                  := $(BUILD_DIR)/libAltoAlanEmscripten.a
 BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
 
@@ -90,11 +96,21 @@ unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
 UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(FILES_SOURCES) $(RESOURCES_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
 UNIT_TESTS   := $(UNIT_BUILD_DIR)/$(UNIT_NAME)
 
-.PHONY: lib tests unit-test
+.PHONY: app lib tests unit-test
+
+app: $(APP_JS) $(APP_FILES)
 
 lib: $(LIB)
 
-tests: $(BROWSER_TESTS)
+tests: app $(BROWSER_TESTS)
+
+$(APP_JS): $(APP_OBJECTS) $(LIB)
+	@mkdir -p $(@D)
+	$(CXX) $(APP_OBJECTS) $(LIB) $(WASM_LDFLAGS) $(APP_LDFLAGS) -o $@
+
+$(BUILD_DIR)/app/%: $(APP_DIR)/html/%
+	@mkdir -p $(@D)
+	cp $< $@
 
 $(LIB): $(LIB_OBJECTS)
 	@mkdir -p $(@D)
@@ -134,4 +150,4 @@ $(UNIT_BUILD_DIR)/obj/%.o: %.cpp
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
 
--include $(UNIT_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(BROWSER_TEST_OBJECTS:.o=.d)
+-include $(UNIT_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(BROWSER_TEST_OBJECTS:.o=.d) $(APP_OBJECTS:.o=.d)

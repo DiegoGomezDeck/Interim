@@ -1,0 +1,43 @@
+#ifndef AltoAlan_Emscripten_hpp
+#define AltoAlan_Emscripten_hpp
+
+#include "AltoIIRunner.hpp"
+#include "DisplayFrameScreen.hpp"
+#include "Display_Emscripten.hpp"
+#include "InputDevices_Emscripten.hpp"
+#include "cpu/ConstantROM.hpp"
+#include "cpu/MicroInstructionROM.hpp"
+#include "cpu/PROMImages.hpp"
+#include "disk/DiskPack.hpp"
+#include "input/InputDevices.hpp"
+#include "system/AltoII.hpp"
+
+#include <string>
+
+
+class AltoAlan_Emscripten {
+private:
+  const MicroInstructionROM _microcode;
+  const ConstantROM         _constants;
+  InputDevices              _devices;
+  AltoII                    _alto;
+  DisplayFrameScreen        _screen;
+  AltoIIRunner              _runner;
+  Display_Emscripten        _display;
+  InputDevices_Emscripten   _input;
+
+  void reportHalt() const;
+
+public:
+  AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms);
+
+  void loadPack(int drive, const DiskPack* pack);
+
+  void start();
+
+  void step();
+
+};
+
+
+#endif
