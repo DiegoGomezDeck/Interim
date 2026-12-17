@@ -30,6 +30,23 @@ public:
   }
 };
 
+class RSNFMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const unsigned int BUS_NONE_RSNF_LOAD_L = (2u << 20) | (016u << 16) | (1u << 10);
+
+  const MicroInstruction _rsnf;
+
+public:
+  RSNFMicroInstructionMemoryFake() :
+  _rsnf(BUS_NONE_RSNF_LOAD_L)
+  {
+  }
+
+  const MicroInstruction& read(int address) const override {
+    return _rsnf;
+  }
+};
+
 class AllOnesConstantMemoryFake : public ConstantMemory {
 public:
   unsigned short read(int address) const override {
@@ -102,4 +119,25 @@ TEST_CASE("AltoII attaches a host interface to its Ethernet controller, which re
   PacketEncapsulationSpy                  hostInterface;
   alto.attachHostInterface(&hostInterface);
   CHECK(hostInterface.hasReceiver());
+}
+
+TEST_CASE("AltoII is built with its Ethernet host address, a jumper on the backplane for the machine's life, which RSNF reads onto BUS[8-15] (manual 3.4)") {
+  const int                            hostAddress = 0123;
+  const unsigned short                 bus         = 0177523;
+  const RSNFMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake      constants;
+  IOAreaFake                           devices;
+  AltoII                               alto(&microcode, &constants, &devices, hostAddress);
+  alto.cycle();
+  CHECK(alto.processor().registers().l() == bus);
+}
+
+TEST_CASE("AltoII is built with Ethernet host address 42B unless given another, which RSNF reads onto BUS[8-15] (manual 3.4)") {
+  const unsigned short                 bus = 0177442;
+  const RSNFMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake      constants;
+  IOAreaFake                           devices;
+  AltoII                               alto(&microcode, &constants, &devices);
+  alto.cycle();
+  CHECK(alto.processor().registers().l() == bus);
 }

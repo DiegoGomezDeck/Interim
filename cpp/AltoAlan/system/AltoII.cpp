@@ -11,7 +11,7 @@ AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const Const
   _diskController(&_scheduler, _processor.priorityEncoder()),
   _ksecFunctions(&_diskController),
   _kwdFunctions(&_diskController),
-  _ethernetController(&_scheduler, _processor.priorityEncoder(), HOST_ADDRESS),
+  _ethernetController(&_scheduler, _processor.priorityEncoder(), DEFAULT_HOST_ADDRESS),
   _ethernetFunctions(&_ethernetController),
   _displayController(&_scheduler, _processor.priorityEncoder()),
   _dwtFunctions(&_displayController),
@@ -20,6 +20,30 @@ AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const Const
   _curtFunctions(&_displayController),
   _mrtFunctions(&_displayController)
 {
+  connectDevices();
+}
+
+AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea, int hostAddress) :
+  _audioDAC(ioArea),
+  _mainMemory(&_audioDAC),
+  _processor(microInstructionMemory, constantMemory, &_mainMemory),
+  _scheduler(),
+  _diskController(&_scheduler, _processor.priorityEncoder()),
+  _ksecFunctions(&_diskController),
+  _kwdFunctions(&_diskController),
+  _ethernetController(&_scheduler, _processor.priorityEncoder(), hostAddress),
+  _ethernetFunctions(&_ethernetController),
+  _displayController(&_scheduler, _processor.priorityEncoder()),
+  _dwtFunctions(&_displayController),
+  _dhtFunctions(&_displayController),
+  _dvtFunctions(&_displayController),
+  _curtFunctions(&_displayController),
+  _mrtFunctions(&_displayController)
+{
+  connectDevices();
+}
+
+void AltoII::connectDevices() {
   _processor.connectEthernet(&_ethernetController);
   _processor.connect(Task::KSEC, &_ksecFunctions);
   _processor.connect(Task::KWD, &_kwdFunctions);
