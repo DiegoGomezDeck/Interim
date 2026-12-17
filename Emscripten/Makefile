@@ -2,7 +2,7 @@
 #
 #   make MODE=release                    the page, in build/AltoAlanEmscripten/release/app/
 #   make MODE=release unit-test          the host's doctest suite, in node (PLATFORM=native: clang++)
-#   make MODE=release tests              also the browser test programs (test/browser/*.cpp)
+#   make MODE=release tests              the browser test programs (test/browser/*.cpp), for test/run-tests.js
 #
 # build-wasm.sh runs it in the emscripten/emsdk image, or with a local emsdk.
 # Files named *_Emscripten.cpp use Emscripten's APIs; the rest of the host is plain C++ and tested natively.
@@ -54,6 +54,7 @@ CORE_TESTS_DIR := ../cpp/AltoAlanTests/src
 DOCTEST_DIR    := ../cpp/AltoAlanTests/third-party/doctest
 HOST_DIR       := AltoAlanEmscripten/AltoAlanEmscripten
 UNIT_TEST_DIR  := test/unit
+BROWSER_TEST_DIR := test/browser
 
 BUILD_DIR      := $(REPO_DIR)/build/AltoAlanEmscripten/$(MODE)
 UNIT_BUILD_DIR := $(BUILD_DIR)/unit-$(PLATFORM)
@@ -68,12 +69,56 @@ FILES_SOURCES     := $(CORE_TESTS_DIR)/platform/PROMImageFiles.cpp $(CORE_TESTS_
 RESOURCES_SOURCES := $(addprefix $(CORE_TESTS_DIR)/acceptance/,AltoAlanResources.cpp AltoIIPROMs.cpp AltoIIDisks.cpp)
 UNIT_TEST_SOURCES := $(wildcard $(UNIT_TEST_DIR)/*.cpp)
 
+OBJ_DIR := $(BUILD_DIR)/obj
+
+BROWSER_FLAGS := -sMIN_SAFARI_VERSION=150000 -sMIN_CHROME_VERSION=85 -sMIN_FIREFOX_VERSION=79
+
+WASM_FLAGS   := $(COMMON_FLAGS) -fexceptions
+WASM_LDFLAGS := -lembind -fexceptions -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
+
+BROWSER_TEST_SOURCES := $(wildcard $(BROWSER_TEST_DIR)/*.cpp)
+
+wasmObject = $(OBJ_DIR)/$(patsubst ../%,%,$(1:.cpp=.o))
+
+LIB_OBJECTS          := $(foreach s,$(CORE_SOURCES) $(FILES_SOURCES) $(HOST_SOURCES),$(call wasmObject,$(s)))
+BROWSER_TEST_OBJECTS := $(foreach s,$(BROWSER_TEST_SOURCES),$(call wasmObject,$(s)))
+LIB                  := $(BUILD_DIR)/libAltoAlanEmscripten.a
+BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
+
 unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
 
 UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(FILES_SOURCES) $(RESOURCES_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
 UNIT_TESTS   := $(UNIT_BUILD_DIR)/$(UNIT_NAME)
 
-.PHONY: unit-test
+.PHONY: lib tests unit-test
+
+lib: $(LIB)
+
+tests: $(BROWSER_TESTS)
+
+$(LIB): $(LIB_OBJECTS)
+	@mkdir -p $(@D)
+	@echo "emar rcs $@ ($(words $^) objects)"
+	@emar rcs $@ $^
+
+$(BUILD_DIR)/test/%.js: $(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o $(LIB)
+	@mkdir -p $(@D)
+	$(CXX) $< $(LIB) $(WASM_LDFLAGS) -o $@
+
+$(OBJ_DIR)/cpp/%.o: ../cpp/%.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(WASM_FLAGS) -c $< -o $@
+
+$(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o: $(BROWSER_TEST_DIR)/%.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(WASM_FLAGS) -I$(UNIT_TEST_DIR) -c $< -o $@
+
+$(OBJ_DIR)/%.o: %.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(WASM_FLAGS) -c $< -o $@
+
+.SECONDARY: $(BROWSER_TEST_OBJECTS)
+
 
 unit-test: $(UNIT_TESTS)
 	$(UNIT_RUN) $(UNIT_TESTS) $(ARGS)
@@ -89,4 +134,4 @@ $(UNIT_BUILD_DIR)/obj/%.o: %.cpp
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
 
--include $(UNIT_OBJECTS:.o=.d)
+-include $(UNIT_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(BROWSER_TEST_OBJECTS:.o=.d)
