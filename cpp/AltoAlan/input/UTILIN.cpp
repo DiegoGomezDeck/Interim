@@ -21,7 +21,7 @@ void UTILIN::raise(int bit) {
 }
 
 bool UTILIN::isUTILIN(int address) {
-  return address >= ADDRESS && address < ADDRESS + ADDRESSES;
+  return address >= ADDRESS && address < ADDRESS + WORDS;
 }
 
 unsigned short UTILIN::read() const {
