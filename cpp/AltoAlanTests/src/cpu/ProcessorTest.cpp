@@ -1576,3 +1576,55 @@ TEST_CASE("Processor keeps the emulator's RDRAM for the emulator's following mic
   processor.cycle();
   CHECK(processor.registers().l() == emptyHigh);
 }
+
+TEST_CASE("Processor loads the control RAM address register whenever any task loads T, as ContrAlto 2 does: a WRTRAM completed after another task ran writes where that task addressed (manual 8.2)") {
+  const int                  ac0    = 3;
+  const int                  ac1    = 2;
+  const int                  ac3    = 0;
+  const unsigned short       high   = 0132;
+  const unsigned short       low    = 0100325;
+  const int                  loca   = 0325;
+  const int                  kStart = 020;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  memory.store(KSEC_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), kStart));
+  memory.store(kStart, withNext(TASK_SWITCH, kStart + 1));
+  MainMemory               mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.registers().loadR(ac0, high);
+  processor.registers().loadR(ac1, loca);
+  processor.registers().loadR(ac3, low);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  processor.removeWakeup(Task::KSEC);
+  while (processor.onDeckTask() != Task::EMULATOR) {
+    processor.cycle();
+  }
+  processor.cycle();
+  CHECK(processor.controlRAM().read(loca).next() == loca);
+}
+
+TEST_CASE("Processor WRTRAM writes where the T load of the WRTRAM microinstruction itself addressed, not where the following microinstruction's T load does (manual 8.2: the load may take place as late as the WRTRAM)") {
+  const int                  ac1       = 2;
+  const int                  ac3       = 0;
+  const unsigned short       low       = 0100777;
+  const int                  loca      = 0325;
+  const int                  elsewhere = 0777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, LOAD, LOAD), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, LOAD), MI_101B));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(ac1, loca);
+  processor.registers().loadR(ac3, low);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.controlRAM().read(loca).next() == elsewhere);
+  CHECK(processor.controlRAM().read(elsewhere).next() == 0);
+}
