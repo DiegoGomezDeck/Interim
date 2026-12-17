@@ -20,6 +20,10 @@ unsigned short DiskFunctions::busSource(const MicroInstruction& instruction, Reg
   return instruction.bs() == READ_KSTAT ? _controller->kstat() : _controller->kdata();
 }
 
+unsigned short DiskFunctions::f1BusSource(const MicroInstruction& instruction) const {
+  return ALL_ONES;
+}
+
 void DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   if (f1 == LOAD_KDATA) {
     _controller->loadKDATA(bus);

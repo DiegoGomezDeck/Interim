@@ -19,6 +19,8 @@ public:
 
   virtual unsigned short busSource(const MicroInstruction& instruction, Registers* registers) = 0;
 
+  virtual unsigned short f1BusSource(const MicroInstruction& instruction) const = 0;
+
   virtual void executeF1(SpecialFunction1 f1, unsigned short bus) = 0;
 
   virtual int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) = 0;

@@ -12,59 +12,60 @@
 
 class EmulatorFunctions : public TaskSpecificFunctions {
 private:
-  static const int         BUS_0_TO_7        = 0177400;
-  static const int         ACCUMULATOR_BITS  = 3;
-  static const int         NONE              = 0;
-  static const int         NEXT_6            = 010;
-  static const int         SH_COMPLEMENT     = 3;
-  static const int         JUMP_GROUP        = 0;
-  static const int         LDA               = 1;
-  static const int         STA               = 2;
-  static const int         LDA_DISPATCH      = 4;
-  static const int         STA_DISPATCH      = 5;
-  static const int         CONVERT_IR_4_TO_7 = 6;
-  static const int         CONVERT_DISPATCH  = 016;
-  static const int         CONVERT_IR_3_TO_7 = 016;
-  static const int         AUGMENTED         = 3;
-  static const int         CYCLE             = 0;
-  static const int         NOPAR             = 2;
-  static const int         JSRII             = 011;
-  static const int         JSRIS             = 012;
-  static const int         SWAT              = 037;
-  static const int         SWAT_DISPATCH     = 017;
-  static const int         TRAP_DISPATCH     = 016;
-  static const int         COM               = 0;
-  static const int         MOV               = 2;
-  static const int         AND               = 7;
-  static const int         CY_Z              = 1;
-  static const int         CY_O              = 2;
-  static const int         CY_C              = 3;
-  static const int         SKP               = 1;
-  static const int         SZC               = 2;
-  static const int         SNC               = 3;
-  static const int         SZR               = 4;
-  static const int         SNR               = 5;
-  static const int         SEZ               = 6;
-  static const int         SBN               = 7;
-  static const int         S_BANK            = 0;
-  static const int         LREG              = 0;
-  static const Word16Field BUS_0;
-  static const Word16Field BUS_5_TO_7;
-  static const Word16Field BUS_15;
-  static const Word16Field IR_0;
-  static const Word16Field IR_1_TO_2;
-  static const Word16Field IR_3_TO_4;
-  static const Word16Field IR_3_TO_7;
-  static const Word16Field IR_4_TO_7;
-  static const Word16Field IR_5;
-  static const Word16Field IR_5_TO_7;
-  static const Word16Field IR_6_TO_7;
-  static const Word16Field IR_8;
-  static const Word16Field IR_8_TO_9;
-  static const Word16Field IR_8_TO_15;
-  static const Word16Field IR_10_TO_11;
-  static const Word16Field IR_12;
-  static const Word16Field IR_13_TO_15;
+  static const int            BUS_0_TO_7        = 0177400;
+  static const int            ACCUMULATOR_BITS  = 3;
+  static const int            NONE              = 0;
+  static const int            NEXT_6            = 010;
+  static const int            SH_COMPLEMENT     = 3;
+  static const int            JUMP_GROUP        = 0;
+  static const int            LDA               = 1;
+  static const int            STA               = 2;
+  static const int            LDA_DISPATCH      = 4;
+  static const int            STA_DISPATCH      = 5;
+  static const int            CONVERT_IR_4_TO_7 = 6;
+  static const int            CONVERT_DISPATCH  = 016;
+  static const int            CONVERT_IR_3_TO_7 = 016;
+  static const int            AUGMENTED         = 3;
+  static const int            CYCLE             = 0;
+  static const int            NOPAR             = 2;
+  static const int            JSRII             = 011;
+  static const int            JSRIS             = 012;
+  static const int            SWAT              = 037;
+  static const int            SWAT_DISPATCH     = 017;
+  static const int            TRAP_DISPATCH     = 016;
+  static const int            COM               = 0;
+  static const int            MOV               = 2;
+  static const int            AND               = 7;
+  static const int            CY_Z              = 1;
+  static const int            CY_O              = 2;
+  static const int            CY_C              = 3;
+  static const int            SKP               = 1;
+  static const int            SZC               = 2;
+  static const int            SNC               = 3;
+  static const int            SZR               = 4;
+  static const int            SNR               = 5;
+  static const int            SEZ               = 6;
+  static const int            SBN               = 7;
+  static const unsigned short ALL_ONES          = 0177777;
+  static const int            S_BANK            = 0;
+  static const int            LREG              = 0;
+  static const Word16Field    BUS_0;
+  static const Word16Field    BUS_5_TO_7;
+  static const Word16Field    BUS_15;
+  static const Word16Field    IR_0;
+  static const Word16Field    IR_1_TO_2;
+  static const Word16Field    IR_3_TO_4;
+  static const Word16Field    IR_3_TO_7;
+  static const Word16Field    IR_4_TO_7;
+  static const Word16Field    IR_5;
+  static const Word16Field    IR_5_TO_7;
+  static const Word16Field    IR_6_TO_7;
+  static const Word16Field    IR_8;
+  static const Word16Field    IR_8_TO_9;
+  static const Word16Field    IR_8_TO_15;
+  static const Word16Field    IR_10_TO_11;
+  static const Word16Field    IR_12;
+  static const Word16Field    IR_13_TO_15;
 
   const Shifter _shifter;
 
@@ -99,13 +100,13 @@ private:
 public:
   static const BusSource        READ_SLOCATION = BusSource::TASK_SPECIFIC_3;
   static const BusSource        LOAD_SLOCATION = BusSource::TASK_SPECIFIC_4;
-  static const SpecialFunction2 BUSODD   = SpecialFunction2::TASK_SPECIFIC_10;
-  static const SpecialFunction2 MAGIC    = SpecialFunction2::TASK_SPECIFIC_11;
-  static const SpecialFunction2 LOAD_DNS = SpecialFunction2::TASK_SPECIFIC_12;
-  static const SpecialFunction2 ACDEST   = SpecialFunction2::TASK_SPECIFIC_13;
-  static const SpecialFunction2 LOAD_IR  = SpecialFunction2::TASK_SPECIFIC_14;
-  static const SpecialFunction2 IDISP    = SpecialFunction2::TASK_SPECIFIC_15;
-  static const SpecialFunction2 ACSOURCE = SpecialFunction2::TASK_SPECIFIC_16;
+  static const SpecialFunction2 BUSODD         = SpecialFunction2::TASK_SPECIFIC_10;
+  static const SpecialFunction2 MAGIC          = SpecialFunction2::TASK_SPECIFIC_11;
+  static const SpecialFunction2 LOAD_DNS       = SpecialFunction2::TASK_SPECIFIC_12;
+  static const SpecialFunction2 ACDEST         = SpecialFunction2::TASK_SPECIFIC_13;
+  static const SpecialFunction2 LOAD_IR        = SpecialFunction2::TASK_SPECIFIC_14;
+  static const SpecialFunction2 IDISP          = SpecialFunction2::TASK_SPECIFIC_15;
+  static const SpecialFunction2 ACSOURCE       = SpecialFunction2::TASK_SPECIFIC_16;
 
   EmulatorFunctions();
 
@@ -114,6 +115,8 @@ public:
   int rsel(const MicroInstruction& instruction, const Registers& registers) const;
 
   unsigned short busSource(const MicroInstruction& instruction, Registers* registers);
+
+  unsigned short f1BusSource(const MicroInstruction& instruction) const;
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 

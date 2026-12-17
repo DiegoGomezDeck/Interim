@@ -48,6 +48,10 @@ public:
     return _f1Bus;
   }
 
+  unsigned short f1BusSource(const MicroInstruction& instruction) const override {
+    return 0177777;
+  }
+
   void executeF1(SpecialFunction1 f1, unsigned short bus) override {
     _f1    = f1;
     _f1Bus = bus;

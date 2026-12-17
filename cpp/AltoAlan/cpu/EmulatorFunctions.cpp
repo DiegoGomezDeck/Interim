@@ -50,12 +50,16 @@ int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irFi
 unsigned short EmulatorFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
   if (instruction.bs() == LOAD_SLOCATION) {
     registers->loadS(S_BANK, instruction.rsel(), registers->m());
-    return Word16::MASK;
+    return ALL_ONES;
   }
   if (instruction.rsel() == LREG) {
     return registers->m();
   }
   return registers->s(S_BANK, instruction.rsel());
+}
+
+unsigned short EmulatorFunctions::f1BusSource(const MicroInstruction& instruction) const {
+  return ALL_ONES;
 }
 
 void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {

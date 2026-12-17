@@ -5,12 +5,17 @@
 
 
 class UnemulatedFunctions : public TaskSpecificFunctions {
+private:
+  static const unsigned short ALL_ONES = 0177777;
+
 public:
   bool isEmulated(const MicroInstruction& instruction) const;
 
   int rsel(const MicroInstruction& instruction, const Registers& registers) const;
 
   unsigned short busSource(const MicroInstruction& instruction, Registers* registers);
+
+  unsigned short f1BusSource(const MicroInstruction& instruction) const;
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 

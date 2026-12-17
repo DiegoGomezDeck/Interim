@@ -15,6 +15,10 @@ unsigned short UnemulatedFunctions::busSource(const MicroInstruction& instructio
   throw std::logic_error("task-specific bus source not emulated yet");
 }
 
+unsigned short UnemulatedFunctions::f1BusSource(const MicroInstruction& instruction) const {
+  return ALL_ONES;
+}
+
 void UnemulatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   throw std::logic_error("task-specific F1 not emulated yet");
 }

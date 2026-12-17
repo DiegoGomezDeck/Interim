@@ -63,6 +63,8 @@ private:
 
   unsigned short bus(const MicroInstruction& instruction, Task task);
 
+  unsigned short gatedSources(const MicroInstruction& instruction, Task task);
+
   unsigned short busSource(const MicroInstruction& instruction, Task task);
 
   unsigned short constant(const MicroInstruction& instruction) const;
