@@ -46,6 +46,10 @@ MicroInstructionBank Processor::bank(Task task) const {
   return _microInstructionBanks.bank(task);
 }
 
+unsigned short Processor::resetModeRegister() const {
+  return _microInstructionBanks.resetModeRegister();
+}
+
 const MemoryInterface& Processor::memoryInterface() const {
   return _memoryInterface;
 }

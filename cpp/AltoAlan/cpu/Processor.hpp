@@ -118,6 +118,8 @@ public:
 
   MicroInstructionBank bank(Task task) const;
 
+  unsigned short resetModeRegister() const;
+
   const MemoryInterface& memoryInterface() const;
 
   int mpc(Task task) const;

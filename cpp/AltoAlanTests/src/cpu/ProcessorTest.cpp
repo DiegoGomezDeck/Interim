@@ -1567,6 +1567,19 @@ TEST_CASE("Processor SWMODE moves the emulator to RAM0 after the following micro
   CHECK(processor.registers().l() == word);
 }
 
+TEST_CASE("Processor RMR<- loads the reset mode register from the emulator's BUS, leaving the emulator in its bank until a reset (manual 8.4)") {
+  const int                  r5             = 5;
+  const unsigned short       emulatorInRAM0 = 0177776;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RMR, SpecialFunction2::NONE, KEEP, KEEP));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(r5, emulatorInRAM0);
+  processor.cycle();
+  CHECK(processor.resetModeRegister() == emulatorInRAM0);
+  CHECK(processor.bank(Task::EMULATOR) == MicroInstructionBank::ROM0);
+}
+
 TEST_CASE("Processor leaves F1s 10B to 12B to the task-specific functions of tasks that are not RAM-related: there they are not SWMODE, WRTRAM and RDRAM (manual 8.1)") {
   const SpecialFunction1 ramRelated[3] = {RAMRelatedFunctions::SWMODE, RAMRelatedFunctions::WRTRAM, RAMRelatedFunctions::RDRAM};
   const int              cycles        = 3;
