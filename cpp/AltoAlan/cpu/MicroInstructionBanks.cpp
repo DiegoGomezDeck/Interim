@@ -19,6 +19,10 @@ unsigned short MicroInstructionBanks::resetModeRegister() const {
   return _resetModeRegister;
 }
 
+void MicroInstructionBanks::loadResetModeRegister(unsigned short bus) {
+  _resetModeRegister = bus;
+}
+
 const MicroInstruction& MicroInstructionBanks::read(Task task, int address) const {
   if (bank(task) == MicroInstructionBank::RAM0) {
     return _ram0->read(address);

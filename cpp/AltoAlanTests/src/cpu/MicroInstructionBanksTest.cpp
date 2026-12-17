@@ -47,3 +47,13 @@ TEST_CASE("MicroInstructionBanks holds the reset mode register, all ones after p
   const MicroInstructionBanks banks(&rom0, &ram0);
   CHECK(banks.resetModeRegister() == allOnes);
 }
+
+TEST_CASE("MicroInstructionBanks RMR<- loads the reset mode register, leaving every task in its bank until the next reset (manual 8.4)") {
+  const unsigned short  emulatorInRAM0 = 0177776;
+  ControlRAM            rom0;
+  ControlRAM            ram0;
+  MicroInstructionBanks banks(&rom0, &ram0);
+  banks.loadResetModeRegister(emulatorInRAM0);
+  CHECK(banks.resetModeRegister() == emulatorInRAM0);
+  CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::ROM0);
+}
