@@ -2,6 +2,7 @@ package com.consultar.altoalan.system;
 
 import com.consultar.altoalan.cpu.ConstantMemory;
 import com.consultar.altoalan.cpu.MicroInstructionMemory;
+import com.consultar.altoalan.cpu.Mouse;
 import com.consultar.altoalan.cpu.Processor;
 import com.consultar.altoalan.cpu.Task;
 import com.consultar.altoalan.disk.DiskController;
@@ -83,6 +84,10 @@ public class AltoII {
 
    public final void loadPack(int drive, DiskPack pack) {
       _diskController.loadPack(drive, pack);
+   }
+
+   public final void connectMouse(Mouse mouse) {
+      _processor.connectMouse(mouse);
    }
 
    public final void cycle() {

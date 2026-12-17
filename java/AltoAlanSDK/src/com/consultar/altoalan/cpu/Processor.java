@@ -10,7 +10,7 @@ public class Processor {
 
    private final MicroInstructionMemory _microInstructionMemory;
    private final ConstantMemory         _constantMemory;
-   private final Bus                    _bus;
+   private Bus                          _bus;
    private final ALU                    _alu;
    private final Shifter                _shifter;
    private final AddressModifier        _addressModifier;
@@ -240,6 +240,10 @@ public class Processor {
 
    public final void connectEthernet(EthernetInterface ethernet) {
       _emulatorFunctions.connectEthernet(ethernet);
+   }
+
+   public final void connectMouse(Mouse mouse) {
+      _bus.connectMouse(mouse);
    }
 
    public final PriorityEncoder priorityEncoder() {
