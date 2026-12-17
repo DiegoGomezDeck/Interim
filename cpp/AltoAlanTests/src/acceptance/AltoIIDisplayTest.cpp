@@ -5,6 +5,7 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -54,7 +55,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   AltoII                    alto(&rom, &constants, &devices);
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
-  alto.loadPack(0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
     alto.cycle();

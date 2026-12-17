@@ -5,6 +5,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/Processor.hpp"
+#include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "hashing/FNV1a.hpp"
@@ -93,7 +94,7 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   DiskPackFile              pack(AltoIIDisks::path(disk));
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
-  alto.loadPack(0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   checkRun(alto, cycles, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
 }
@@ -110,8 +111,8 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive
   DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
   InputDevices              devices;
   AltoII                    alto(&rom, &constants, &devices);
-  alto.loadPack(0, &pack0);
-  alto.loadPack(1, &pack1);
+  alto.loadPack(DiskUnit::DP0, &pack0);
+  alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
   checkRun(alto, 40000000, 0xDEBC7A8Bu, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
 }

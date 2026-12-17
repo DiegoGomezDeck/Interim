@@ -54,8 +54,8 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
 {
 }
 
-void DiskController::loadPack(int drive, DiskPack* pack) {
-  this->drive(drive)->loadPack(pack);
+void DiskController::loadPack(DiskUnit unit, DiskPack* pack) {
+  drive(unit)->loadPack(pack);
 }
 
 void DiskController::reset() {
@@ -84,7 +84,7 @@ void DiskController::loadKADR(unsigned short bus) {
   _record          = 0;
   _syncWordWritten = false;
   _dataTransfer    = !C_14.isSetIn(_kadr);
-  _selectedDrive   = drive(A_14.extractFrom(_kdata));
+  _selectedDrive   = drive(A_14.isSetIn(_kdata) ? DiskUnit::DP1 : DiskUnit::DP0);
   _selectedDrive->selectHead(A_13.extractFrom(_kdata));
   if (A_15.isSetIn(_kdata)) {
     _restore = true;
@@ -264,8 +264,8 @@ void DiskController::wordTime(long long skew) {
   }
 }
 
-DiabloDrive* DiskController::drive(int number) {
-  return number == 0 ? &_drive0 : &_drive1;
+DiabloDrive* DiskController::drive(DiskUnit unit) {
+  return unit == DiskUnit::DP0 ? &_drive0 : &_drive1;
 }
 
 void DiskController::spinDisk() {

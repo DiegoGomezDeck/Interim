@@ -7,6 +7,7 @@
 #include "cpu/Processor.hpp"
 #include "disk/DiskController.hpp"
 #include "disk/DiskPack.hpp"
+#include "disk/DiskUnit.hpp"
 #include "disk/KSECFunctions.hpp"
 #include "disk/KWDFunctions.hpp"
 #include "display/CURTFunctions.hpp"
@@ -51,7 +52,7 @@ public:
 
   const FrameBuffer& frameBuffer() const;
 
-  void loadPack(int drive, DiskPack* pack);
+  void loadPack(DiskUnit unit, DiskPack* pack);
 
   void connectMouse(Mouse* mouse);
 

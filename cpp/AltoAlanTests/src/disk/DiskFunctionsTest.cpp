@@ -8,6 +8,7 @@
 #include "cpu/Task.hpp"
 #include "disk/DiskController.hpp"
 #include "disk/DiskFunctions.hpp"
+#include "disk/DiskUnit.hpp"
 #include "disk/KSECFunctions.hpp"
 #include "disk/KWDFunctions.hpp"
 #include "fakes/DiskPackFake.hpp"
@@ -65,7 +66,6 @@ TEST_CASE("KWDFunctions puts the disk input data register on the BUS for _KDATA 
 }
 
 TEST_CASE("DiskFunctions executes the disk F1s on the controller: KDATA_, KADR_, KCOMM_, STROBE, CLRSTAT, KSTAT_ and INCRECNO (manual 6.1)") {
-  const int            drive0       = 0;
   const unsigned short cylinder2    = 2 << 3;
   const unsigned short sendadr      = 022000;
   const unsigned short readLabel    = 0;
@@ -78,7 +78,7 @@ TEST_CASE("DiskFunctions executes the disk F1s on the controller: KDATA_, KADR_,
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
   KSECFunctions        functions(&controller);
-  controller.loadPack(drive0, &pack);
+  controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   functions.executeF1(DiskFunctions::LOAD_KDATA, cylinder2);
   functions.executeF1(DiskFunctions::LOAD_KADR, readLabel);

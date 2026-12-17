@@ -7,6 +7,7 @@
 #include "disk/DiskSeclate.hpp"
 #include "disk/DiskSectorPulse.hpp"
 #include "disk/DiskSeekStep.hpp"
+#include "disk/DiskUnit.hpp"
 #include "disk/DiskWordTime.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
@@ -105,14 +106,14 @@ private:
 
   bool canSeek(int cylinder) const;
 
-  DiabloDrive* drive(int number);
+  DiabloDrive* drive(DiskUnit unit);
 
   bool isReady() const;
 
 public:
   DiskController(Scheduler* scheduler, PriorityEncoder* wakeups);
 
-  void loadPack(int drive, DiskPack* pack);
+  void loadPack(DiskUnit unit, DiskPack* pack);
 
   void reset();
 

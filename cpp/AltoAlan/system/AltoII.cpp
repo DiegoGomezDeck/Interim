@@ -45,8 +45,8 @@ const FrameBuffer& AltoII::frameBuffer() const {
   return _displayController.frameBuffer();
 }
 
-void AltoII::loadPack(int drive, DiskPack* pack) {
-  _diskController.loadPack(drive, pack);
+void AltoII::loadPack(DiskUnit unit, DiskPack* pack) {
+  _diskController.loadPack(unit, pack);
 }
 
 void AltoII::connectMouse(Mouse* mouse) {
