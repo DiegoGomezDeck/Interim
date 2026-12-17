@@ -21,3 +21,7 @@ TEST_CASE("MouseMovement's PollRate is 1 read at least, as ContrAlto 2's: (+300,
   CHECK(pollRate(300, 0) == 1);
   CHECK(pollRate(-200, -200) == 1);
 }
+
+TEST_CASE("MouseMovement's PollRate is 1 read for a move too long to square in an int: (+100000,-100000)") {
+  CHECK(pollRate(100000, -100000) == 1);
+}

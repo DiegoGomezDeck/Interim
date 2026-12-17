@@ -11,6 +11,7 @@ private:
 
   static const int POLLS_PER_SECOND = 13000;
   static const int MOVES_PER_SECOND = 60;
+  static const int MOVE_POLLS       = POLLS_PER_SECOND / MOVES_PER_SECOND;
 
   int _xSteps;
   int _ySteps;

@@ -31,6 +31,9 @@ bool MouseMovement::isPollRateWithin(int pollRate, int squaredDistance) {
 }
 
 int MouseMovement::pollRateFor(int xSteps, int ySteps) {
+  if (xSteps >= MOVE_POLLS || ySteps >= MOVE_POLLS) {
+    return 1;
+  }
   const int squaredDistance = xSteps * xSteps + ySteps * ySteps;
   int       pollRate        = 1;
   while (isPollRateWithin(pollRate + 1, squaredDistance)) {
