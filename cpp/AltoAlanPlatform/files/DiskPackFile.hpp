@@ -34,6 +34,8 @@ public:
 
   void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) override;
 
+  const std::vector<unsigned char>& bytes() const;
+
 };
 
 

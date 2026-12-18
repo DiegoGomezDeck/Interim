@@ -38,6 +38,10 @@ void DiskPackFile::write(int cylinder, int head, int sector, DiskRecord record, 
   _bytes.at(low + 1) = (unsigned char) (value >> 8);
 }
 
+const std::vector<unsigned char>& DiskPackFile::bytes() const {
+  return _bytes;
+}
+
 int DiskPackFile::recordOffset(DiskRecord record) {
   switch (record) {
     case DiskRecord::HEADER:

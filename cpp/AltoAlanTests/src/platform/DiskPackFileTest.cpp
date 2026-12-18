@@ -7,6 +7,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 
 static const int SECTOR_BYTES   = 534;
@@ -51,6 +52,21 @@ TEST_CASE("DiskPackFile writes into its copy of the image, never into the file: 
   CHECK(pack.read(0, 1, 2, DiskRecord::DATA, 255) == 0x9ABC);
   CHECK(pack.read(0, 1, 2, DiskRecord::LABEL, 2)  == 0);
   CHECK(DiskPackFile(path).read(0, 1, 2, DiskRecord::LABEL, 3) == 0);
+}
+
+TEST_CASE("DiskPackFile gives its copy of the image as the .dsk it reads, with what was written into it") {
+  std::string bytes(CYLINDER_BYTES, '\0');
+  bytes[(size_t) (2 * SECTOR_BYTES + 2 + 4 + 6)] = '\x11';
+  DiskPackFile pack(writeTemporaryPack("given.dsk", bytes));
+  CHECK(pack.bytes() == std::vector<unsigned char>(bytes.begin(), bytes.end()));
+  pack.write(0, 1, 2, DiskRecord::LABEL, 3, 0x5678);
+  pack.write(0, 1, 11, DiskRecord::DATA, 255, 0x9ABC);
+  const std::vector<unsigned char>& image = pack.bytes();
+  const DiskPackFile                again(writeTemporaryPack("given-again.dsk", std::string(image.begin(), image.end())));
+  CHECK(image.size() == bytes.size());
+  CHECK(again.read(0, 0, 2, DiskRecord::LABEL, 3)   == 0x0011);
+  CHECK(again.read(0, 1, 2, DiskRecord::LABEL, 3)   == 0x5678);
+  CHECK(again.read(0, 1, 11, DiskRecord::DATA, 255) == 0x9ABC);
 }
 
 TEST_CASE("DiskPackFile refuses a missing image") {
