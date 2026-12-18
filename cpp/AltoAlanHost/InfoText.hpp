@@ -1,0 +1,23 @@
+#ifndef InfoText_hpp
+#define InfoText_hpp
+
+#include "InfoLine.hpp"
+#include "Run.hpp"
+
+#include <string>
+#include <vector>
+
+
+class InfoText {
+private:
+  static InfoLine plain(InfoStyle style, const std::string& text);
+
+  static void addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text);
+
+public:
+  static std::vector<InfoLine> of(const Run& run);
+
+};
+
+
+#endif
