@@ -26,11 +26,11 @@ log() {
 }
 
 sha256_of() {
-  shasum -a 256 "$1" | cut -d ' ' -f 1
+  digest_of 256 "$1"
 }
 
-sha1_of() {
-  shasum -a 1 "$1" | cut -d ' ' -f 1
+digest_of() {
+  shasum -a "$1" "$2" | cut -d ' ' -f 1
 }
 
 fetch_repository() {
@@ -143,7 +143,7 @@ place_disks() {
 }
 
 download() {
-  local url="$1" target="$2" sha1="$3"
+  local url="$1" target="$2" algorithm="$3" digest="$4"
   if [ -f "$target" ]; then
     log "$url already downloaded"
     return
@@ -155,9 +155,9 @@ download() {
     log "could not download $url" >&2
     return 1
   fi
-  if [ "$(sha1_of "$target.part")" != "$sha1" ]; then
+  if [ "$(digest_of "$algorithm" "$target.part")" != "$digest" ]; then
     rm -f "$target.part"
-    log "$url does not have the pinned sha1 $sha1" >&2
+    log "$url does not have the pinned sha$algorithm $digest" >&2
     return 1
   fi
   mv "$target.part" "$target"
@@ -166,7 +166,7 @@ download() {
 place_bitsavers_documents() {
   local url path sha1
   while read -r url path sha1; do
-    download "$url" "$DOWNLOADS/$path" "$sha1"
+    download "$url" "$DOWNLOADS/$path" 1 "$sha1"
     mkdir -p "$(dirname "$RESTRICTED/$path")"
     cp "$DOWNLOADS/$path" "$RESTRICTED/$path"
   done < "$BITSAVERS_DOCUMENTS"
