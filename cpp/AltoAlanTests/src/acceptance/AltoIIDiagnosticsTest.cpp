@@ -6,6 +6,7 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/AltoKey.hpp"
+#include "input/MouseButton.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
@@ -64,5 +65,44 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
   CHECK(screen.shows("MadTest of May 22, 1979"));
   CHECK(screen.shows("MAD error summary Alto 42#, 1 pass"));
   CHECK(blackPixelsBetween(run.frameBuffer(), errorsTop, errorsBottom) == 0);
+  CHECK(std::filesystem::is_regular_file(png));
+}
+
+static void clickRed(AltoIIDiagnosticRun& run, int cycle) {
+  const int clickCycles = 200000;
+  run.runUntil(cycle);
+  run.devices().mouseButtonDown(MouseButton::RED);
+  run.runUntil(cycle + clickCycles);
+  run.devices().mouseButtonUp(MouseButton::RED);
+}
+
+TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag.dsk from microcycle 75000000 with writing left disabled, reads the whole pack once after a RED click on 'Do Test' at 260000000; a RED click on 'List E.T.' at 490000000 lists its error table, and by 520000000 it prints its own verdict in its system font, after the bits it read: \" during 1 \\\"test\\\" of the disk.  No errors found.\" (Alto User's Primer, The disk drive; DIEX.DM, ListET); written to build/AltoAlanTests/diex.png" * doctest::skip(WITHOUT_DIAG)) {
+  const int           keepWritingDisabledCycle = 180000000;
+  const int           pointAtDoTestCycle       = 250000000;
+  const int           doTestCycle              = 260000000;
+  const int           pointAtListETCycle       = 480000000;
+  const int           listETCycle              = 490000000;
+  const int           verdictCycle             = 520000000;
+  const int           doTestX                  = 430;
+  const int           menuY                    = 72;
+  const int           listETX                  = 330;
+  const ALFont        sysFont                  = ALFontFile::read(AltoFonts::diExSysFont());
+  AltoIIDiagnosticRun run("diag.dsk", verdictCycle);
+  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::D, AltoKey::I, AltoKey::E, AltoKey::X, AltoKey::RETURN });
+  run.typeAt(keepWritingDisabledCycle, { AltoKey::SPACE });
+  run.runUntil(pointAtDoTestCycle);
+  run.devices().mouseMoved(doTestX, menuY);
+  clickRed(run, doTestCycle);
+  run.runUntil(pointAtListETCycle);
+  CHECK(ScreenText(run.frameBuffer(), sysFont).shows("Testing ..... Done"));
+  run.devices().mouseMoved(listETX - doTestX, 0);
+  clickRed(run, listETCycle);
+  run.runUntil(verdictCycle);
+  const std::string png = run.writeScreen("diex.png");
+  MESSAGE("DiEx's error table is in " << png);
+  const ScreenText screen(run.frameBuffer(), sysFont);
+  CHECK(screen.shows("Writing Disabled."));
+  CHECK(screen.shows("Summary of errors found while running Drive #0"));
+  CHECK(screen.shows(" during 1 \"test\" of the disk.  No errors found."));
   CHECK(std::filesystem::is_regular_file(png));
 }
