@@ -104,3 +104,20 @@ TEST_CASE("AltoKeyboardLayout places the keys from the corner of its area") {
   const AltoKeyboardLayout layout(PageRect(100, 300, 684, 204));
   CHECK(layout.frameOf(AltoKey::ESC) == PageRect(104, 304, 36, 36));
 }
+
+TEST_CASE("AltoKeyboardLayout finds the key under a point") {
+  const AltoKeyboardLayout layout(KEYBOARD);
+  CHECK(layout.keyAt(PagePoint(20, 20)) == AltoKey::ESC);
+  CHECK(layout.keyAt(PagePoint(679, 159)) == AltoKey::BLANK_BOTTOM);
+  CHECK(layout.keyAt(PagePoint(340, 180)) == AltoKey::SPACE);
+  CHECK(layout.keyAt(PagePoint(600, 100)) == AltoKey::RETURN);
+}
+
+TEST_CASE("AltoKeyboardLayout finds no key in the gaps between keys, beside the space bar or out of its area") {
+  const AltoKeyboardLayout layout(KEYBOARD);
+  CHECK_FALSE(layout.keyAt(PagePoint(42, 20)).has_value());
+  CHECK_FALSE(layout.keyAt(PagePoint(20, 42)).has_value());
+  CHECK_FALSE(layout.keyAt(PagePoint(140, 180)).has_value());
+  CHECK_FALSE(layout.keyAt(PagePoint(600, 180)).has_value());
+  CHECK_FALSE(layout.keyAt(PagePoint(20, 300)).has_value());
+}

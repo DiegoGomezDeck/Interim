@@ -79,11 +79,23 @@ double AltoKeyboardLayout::rowHeight() const {
 }
 
 PageRect AltoKeyboardLayout::frameOf(AltoKey key) const {
-  const AltoKeyCap& keyCap = keyCapOf(key);
+  return frameOf(keyCapOf(key));
+}
+
+PageRect AltoKeyboardLayout::frameOf(const AltoKeyCap& keyCap) const {
   return PageRect(
     _area.minX() + SPACING + keyCap.column * keyWidth(),
     _area.minY() + SPACING + keyCap.row * rowHeight(),
     keyCap.width * keyWidth() - SPACING,
     rowHeight() - SPACING
   );
+}
+
+std::optional<AltoKey> AltoKeyboardLayout::keyAt(const PagePoint& point) const {
+  for (const AltoKeyCap& keyCap : keyCaps()) {
+    if (frameOf(keyCap).contains(point)) {
+      return keyCap.key;
+    }
+  }
+  return std::nullopt;
 }

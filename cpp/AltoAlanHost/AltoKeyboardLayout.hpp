@@ -2,8 +2,10 @@
 #define AltoKeyboardLayout_hpp
 
 #include "AltoKeyCap.hpp"
+#include "PagePoint.hpp"
 #include "PageRect.hpp"
 
+#include <optional>
 #include <vector>
 
 
@@ -19,6 +21,8 @@ private:
 
   double rowHeight() const;
 
+  PageRect frameOf(const AltoKeyCap& keyCap) const;
+
 public:
   static constexpr int    ROWS    = 5;
   static constexpr double COLUMNS = 17;
@@ -28,6 +32,8 @@ public:
   static const std::vector<AltoKeyCap>& keyCaps();
 
   PageRect frameOf(AltoKey key) const;
+
+  std::optional<AltoKey> keyAt(const PagePoint& point) const;
 
 };
 
