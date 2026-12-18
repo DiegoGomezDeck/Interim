@@ -170,6 +170,12 @@ static Run blankRun() {
   XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
 }
 
+- (void)testOpensTheRightPanelToShowWhereTheAltoHalted {
+  [self layOutThePage];
+  [_panelInfoView showHalt:"the microcode jumped to 0" atCycle:1234];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+}
+
 - (void)testGivesTheRightPanelRoomToReadTheInfoOfTheRun {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];

@@ -20,6 +20,9 @@ static const CGFloat   SHOWN          = 1;
 static const CGFloat   HIDDEN         = 0;
 static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever it had in memory is lost.";
 
+@interface AltoViewController () <InfoViewDelegate>
+@end
+
 @implementation AltoViewController {
   AltoScreenView*    _screenView;
   InfoView*          _infoView;
@@ -41,6 +44,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
     _rightPanel   = [[RightPanelView alloc] initWithListener:input infoView:panelInfoView];
     _keyboard     = [[AltoKeyboardView alloc] initWithListener:input];
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
+    panelInfoView.delegate = self;
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
     [self lockPointerAgainOn:UISceneDidActivateNotification];
   }
@@ -141,6 +145,10 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   else {
     _input->mouseButtonUp(button);
   }
+}
+
+- (void)infoViewDidShowHalt:(InfoView*)infoView {
+  [_panels openAtEdge:Edge::RIGHT];
 }
 
 - (void)askToGoBackToRuns {
