@@ -97,8 +97,8 @@ void EmulatorFunctions::startf(unsigned short bus) {
   if ((bus & SOFTWARE_BOOT) != 0) {
     _softwareBootRequested = true;
   }
-  if (bus == ORBIT || bus == TRIDENT_OUTPUT || bus == TRIDENT_INPUT) {
-    throw std::logic_error("STARTF for the Orbit and the Trident not emulated yet");
+  if (bus == ORBIT) {
+    throw std::logic_error("STARTF for the Orbit not emulated yet");
   }
   if (bus >= 1 && bus <= ETHERNET_COMMANDS) {
     _ethernet->startf(bus);

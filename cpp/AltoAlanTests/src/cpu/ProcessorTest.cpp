@@ -646,17 +646,32 @@ TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface for its I/O 
   }
 }
 
-TEST_CASE("Processor refuses STARTF for the Orbit (4) and the Trident (20B, 40B), not emulated yet (manual 3.4, ContrAlto 2)") {
+TEST_CASE("Processor refuses STARTF for the Orbit (4), not emulated yet (manual 3.4, ContrAlto 2)") {
+  const int                  r5    = 5;
+  const unsigned short       orbit = 4;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.loadableRegisters().loadR(r5, orbit);
+  CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+}
+
+TEST_CASE("Processor STARTF for the Trident (20B resets Run-Enable, 40B sets it) signals no device, as on an Alto with no Trident controller board plugged in (manual 3.3 SIO, appendix C; Alto Trident memo section 4)") {
   const int                  r5          = 5;
-  const int                  rows        = 3;
-  const unsigned short       buses[rows] = {4, 020, 040};
+  const int                  rows        = 2;
+  const unsigned short       buses[rows] = {020, 040};
   for (int row = 0; row < rows; row++) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
     XMMainMemory               mainMemory(&NO_DEVICES);
     Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    EthernetInterfaceSpy       ethernet(0);
+    processor.connectEthernet(&ethernet);
     processor.loadableRegisters().loadR(r5, buses[row]);
-    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+    processor.cycle();
+    CHECK(processor.registers().l() == buses[row]);
+    CHECK(ethernet.startfs() == 0);
   }
 }
 
