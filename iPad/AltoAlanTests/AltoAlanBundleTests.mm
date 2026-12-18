@@ -26,11 +26,6 @@ static const char* const XMSMALL_RUN         = "xmsmall.json";
   XCTAssertGreaterThan(proms.size(DISPATCH_PROM), 0);
 }
 
-- (void)testHoldsXmsmallAsADiablo31Pack {
-  const DiskPackFile pack(AltoAlanBundle::diskPath("xmsmall.dsk"));
-  XCTAssertEqual(pack.cylinders(), DIABLO_31_CYLINDERS);
-}
-
 - (void)testHoldsTheWebsRunsAndReadsThemAllWithNoProblem {
   const RunFolderFiles folder(AltoAlanBundle::runFolder());
   const RunCatalogue   catalogue(&folder);

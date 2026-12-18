@@ -11,10 +11,6 @@ std::string AltoAlanBundle::promFolder() {
   return folder("proms");
 }
 
-std::string AltoAlanBundle::diskPath(const std::string& name) {
-  return folder("disks") + "/" + name;
-}
-
 std::string AltoAlanBundle::runFolder() {
   return folder("runs");
 }

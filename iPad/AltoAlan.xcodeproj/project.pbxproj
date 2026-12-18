@@ -81,8 +81,6 @@
 		A170A1A0000000000000020B /* C3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000010B; };
 		A170A1A0000000000000010C /* ACSOURCE.NEW */ = {isa = PBXFileReference; lastKnownFileType = file; name = ACSOURCE.NEW; path = ../resources/restricted/contralto2/ROM/ACSOURCE.NEW; sourceTree = "<group>"; };
 		A170A1A0000000000000020C /* ACSOURCE.NEW in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000010C; };
-		A170A1A00000000000000180 /* xmsmall.dsk */ = {isa = PBXFileReference; lastKnownFileType = file; name = xmsmall.dsk; path = ../resources/restricted/contralto2/Disks/xmsmall.dsk; sourceTree = "<group>"; };
-		A170A1A00000000000000280 /* xmsmall.dsk in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000000180; };
 		A170A1A00000000000000036 /* Copy proms */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -104,17 +102,6 @@
 				A170A1A0000000000000020C,
 			);
 			name = "Copy proms";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A170A1A00000000000000037 /* Copy disks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = disks;
-			dstSubfolderSpec = 7;
-			files = (
-				A170A1A00000000000000280,
-			);
-			name = "Copy disks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A170A1A00000000000000038 /* Bundle runs */ = {
@@ -165,7 +152,6 @@
 				A170A1A0000000000000010A,
 				A170A1A0000000000000010B,
 				A170A1A0000000000000010C,
-				A170A1A00000000000000180,
 			);
 			name = Restricted;
 			sourceTree = "<group>";
@@ -229,7 +215,6 @@
 				A170A1A00000000000000031,
 				A170A1A00000000000000032,
 				A170A1A00000000000000036,
-				A170A1A00000000000000037,
 				A170A1A00000000000000038,
 			);
 			buildRules = (
