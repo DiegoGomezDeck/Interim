@@ -13,6 +13,10 @@ public:
 
   static std::string diskPath(const std::string& name);
 
+  static std::string runFolder();
+
+  static std::string restrictedFolder();
+
 };
 
 

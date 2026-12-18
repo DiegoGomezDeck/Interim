@@ -117,6 +117,25 @@
 			name = "Copy disks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A170A1A00000000000000038 /* Bundle runs */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle runs";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"${PROJECT_DIR}/../tools/bundle-runs.sh\" \"${PROJECT_DIR}/../Emscripten/AltoAlanAppEmscripten/html/runs\" \"${PROJECT_DIR}/../resources/restricted\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\n";
+		};
 		A170A1A00000000000000020 = {
 			isa = PBXGroup;
 			children = (
@@ -211,6 +230,7 @@
 				A170A1A00000000000000032,
 				A170A1A00000000000000036,
 				A170A1A00000000000000037,
+				A170A1A00000000000000038,
 			);
 			buildRules = (
 			);
@@ -263,6 +283,7 @@
 		A170A1A00000000000000060 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = AltoAlan;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -277,6 +298,7 @@
 		A170A1A00000000000000061 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = AltoAlan;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

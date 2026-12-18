@@ -14,3 +14,11 @@ std::string AltoAlanBundle::promFolder() {
 std::string AltoAlanBundle::diskPath(const std::string& name) {
   return folder("disks") + "/" + name;
 }
+
+std::string AltoAlanBundle::runFolder() {
+  return folder("runs");
+}
+
+std::string AltoAlanBundle::restrictedFolder() {
+  return folder("restricted");
+}
