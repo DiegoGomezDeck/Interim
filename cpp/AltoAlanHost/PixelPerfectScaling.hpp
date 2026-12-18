@@ -10,6 +10,8 @@ public:
 
   bool isSmooth() const override;
 
+  PageRect screenViewFrame(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const override;
+
 };
 
 

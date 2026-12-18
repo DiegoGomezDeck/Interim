@@ -8,3 +8,7 @@ double AntialiasedScaling::pointsPerAltoPoint(double fitting, double pixelsPerPo
 bool AntialiasedScaling::isSmooth() const {
   return true;
 }
+
+PageRect AntialiasedScaling::screenViewFrame(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const {
+  return free;
+}

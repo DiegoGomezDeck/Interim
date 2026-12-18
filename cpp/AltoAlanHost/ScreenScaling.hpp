@@ -1,6 +1,9 @@
 #ifndef ScreenScaling_hpp
 #define ScreenScaling_hpp
 
+#include "PageRect.hpp"
+#include "PageSize.hpp"
+
 
 class ScreenScaling {
 public:
@@ -10,6 +13,8 @@ public:
   virtual double pointsPerAltoPoint(double fitting, double pixelsPerPoint) const = 0;
 
   virtual bool isSmooth() const = 0;
+
+  virtual PageRect screenViewFrame(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const = 0;
 
 };
 

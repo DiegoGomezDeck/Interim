@@ -1,7 +1,10 @@
 #include "doctest.h"
 
 #include "AntialiasedScaling.hpp"
+#include "GeometryPrinting.hpp"
 #include "PixelPerfectScaling.hpp"
+
+#include <cmath>
 
 
 static const double ALTO_WIDTH       = 606;
@@ -29,4 +32,33 @@ TEST_CASE("AntialiasedScaling fills the room there is smoothly") {
   const double             fitting = 834 / ALTO_WIDTH;
   CHECK(scaling.pointsPerAltoPoint(fitting, PIXELS_PER_POINT) == doctest::Approx(fitting));
   CHECK(scaling.isSmooth());
+}
+
+static const PageSize ALTO(ALTO_WIDTH, ALTO_HEIGHT);
+static const PageRect IPAD_11_PAGE(0, 0, 834, 1194);
+
+TEST_CASE("AntialiasedScaling shows the screen in all the page that the panels leave free") {
+  const AntialiasedScaling scaling;
+  const PageRect           free(0, 0, 634, 1194);
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, free, ALTO, PIXELS_PER_POINT) == free);
+}
+
+TEST_CASE("PixelPerfectScaling keeps the size the screen has on the whole page and centres it in the page the panels leave free") {
+  const PixelPerfectScaling scaling;
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, IPAD_11_PAGE, ALTO, PIXELS_PER_POINT) == IPAD_11_PAGE);
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 0, 634, 1194), ALTO, PIXELS_PER_POINT) == PageRect(-100, 0, 834, 1194));
+}
+
+TEST_CASE("PixelPerfectScaling keeps the whole screen on the page when the panels leave less free than it takes") {
+  const PixelPerfectScaling scaling;
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 0, 834, 800), ALTO, PIXELS_PER_POINT) == PageRect(0, -193, 834, 1194));
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(234, 0, 600, 1194), ALTO, PIXELS_PER_POINT) == PageRect(114, 0, 834, 1194));
+}
+
+TEST_CASE("PixelPerfectScaling moves the screen by whole pixels only, so its points stay sharp") {
+  const PixelPerfectScaling scaling;
+  const PageRect            frame = scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 0, 633.5, 1194), ALTO, PIXELS_PER_POINT);
+  const double              pixel = frame.minX() * PIXELS_PER_POINT;
+  CHECK(pixel == doctest::Approx(std::round(pixel)));
+  CHECK(frame.minX() == doctest::Approx(-100.25).epsilon(0.01));
 }
