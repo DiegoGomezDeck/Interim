@@ -6,6 +6,7 @@
     <link rel="icon" href="data:,">
     <style>
       body { margin: 16px; font: 14px sans-serif; background: #444; color: #eee; }
+      a { color: #9cf; }
       #altoControls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
       #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; }
       #altoScreen:focus { box-shadow: 0 0 0 2px #7af; }
@@ -33,6 +34,7 @@
   <body>
     <div id="altoControls">
       <span>Run: <span id="altoRun"></span></span>
+      <a id="altoRuns" href="runs/index.html">Runs…</a>
       <span>Drive 0: <span id="altoPack0"></span></span>
       <button type="button" id="altoChoose0" disabled>From my computer…</button>
       <button type="button" id="altoDownload0" disabled>Download pack</button>

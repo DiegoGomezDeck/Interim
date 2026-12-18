@@ -614,6 +614,19 @@ async function testLauncherListsTheRuns(browser, origin) {
   await context.close();
 }
 
+async function testAppLinksToTheLauncher(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  const link = await page.evaluate(() => { const runs = document.getElementById('altoRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; });
+  check('app: links to the launcher of runs, runs/index.html', link !== null && link.href === 'runs/index.html' && link.text === 'Runs…', JSON.stringify(link));
+  if (link !== null) {
+    await page.click('#altoRuns');
+    await page.waitForLoadState();
+  }
+  check('app: the link opens the launcher', await page.title() === 'AltoAlan runs', JSON.stringify(await page.title()));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function runningAudioContexts(page) {
   return page.evaluate(() => window.altoAlanAudioContexts.filter(context => context.state !== 'closed').length);
 }
@@ -1177,6 +1190,7 @@ function launchOptions() {
     await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
     await testAppSaysItCannotFetchTheRun(browser, origin);
     await testLauncherListsTheRuns(browser, origin);
+    await testAppLinksToTheLauncher(browser, origin);
     await testAppSaysWhatIsWrongWithARun(browser, origin);
     await testAppBootsTheRunOfTheURL(browser, origin);
     await testAppIgnoresTheOldDiskParameters(browser, origin);
