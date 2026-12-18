@@ -29,6 +29,8 @@ const PAGE_RESOURCES_PATH = '/app/restricted/';
 
 const APP_PAGE = '/app/alto.html';
 
+const XMSMALL_RUN = '?run=runs/xmsmall.json';
+
 const WEBKIT_PAGE = '/app/webkit.html';
 
 const DOCTEST_SUMMARY = /^\[doctest\] (test cases|assertions):/;
@@ -362,7 +364,7 @@ async function checkActivityPanel(report, page) {
 }
 
 async function testAppShowsAnIdleActivityPanel(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [WITHOUT_PROMS]);
   const panel = await page.evaluate(() => {
     const element = document.getElementById('altoActivity');
     return element === null ? null : { note: element.textContent.includes('emulator aid'), state: document.getElementById('activityState').textContent };
@@ -388,7 +390,7 @@ function scriptAndArgument(initScript) {
   return Array.isArray(initScript) ? initScript : [initScript];
 }
 
-async function openApp(browser, origin, initScripts = [], query = '', routes = []) {
+async function openApp(browser, origin, initScripts = [], query = XMSMALL_RUN, routes = []) {
   const context = await browser.newContext({ viewport: { width: 1000, height: 1000 } });
   const page = await context.newPage();
   const log = watch(page);
@@ -418,7 +420,7 @@ async function statusOnceSettled(page) {
 }
 
 async function testAppSaysItCannotFetchThePROMs(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere', [WITHOUT_PROMS]);
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN + '&resources=nowhere', [WITHOUT_PROMS]);
   const status = await statusOnceSettled(page);
   report.check('app: says it cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ when they are not there, whatever a resources parameter says', status.startsWith('Not started: cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ ('), JSON.stringify(status));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -436,7 +438,7 @@ async function servedAsAPROM(route) {
 }
 
 async function testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.NEW', notFound]]);
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.NEW', notFound]]);
   const status = await statusOnceSettled(page);
   report.check('app: says it cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ ('), JSON.stringify(status));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -471,10 +473,10 @@ async function testAppIgnoresTheOldDiskParameters(report, browser, origin) {
     report.log('SKIP app: ignores disk0, disk and disk1, which a run replaces (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
-  const { context, page, log } = await openApp(browser, origin, [], '?disk0=games.dsk&disk=games.dsk&disk1=games.dsk');
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN + '&disk0=games.dsk&disk=games.dsk&disk1=games.dsk');
   const status = await statusOnceSettled(page);
   const fetched = log.requests.filter(request => request.endsWith('.dsk') || request.endsWith('.json'));
-  report.check('app: ignores disk0, disk and disk1: a run names the packs, runs/xmsmall.json with no run in the URL', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: none.' && JSON.stringify(fetched) === '["/app/runs/xmsmall.json","/app/restricted/contralto2/Disks/xmsmall.dsk"]', JSON.stringify({ status, fetched }));
+  report.check('app: ignores disk0, disk and disk1: a run names the packs, runs/xmsmall.json here', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: none.' && JSON.stringify(fetched) === '["/app/runs/xmsmall.json","/app/restricted/contralto2/Disks/xmsmall.dsk"]', JSON.stringify({ status, fetched }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -524,6 +526,16 @@ async function testAppSaysWhatIsWrongWithARun(report, browser, origin) {
     report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
     await context.close();
   }
+}
+
+async function testAppWithNoRunBootsNothing(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '');
+  const shown   = await page.evaluate(() => ({ run: document.getElementById('altoRun').textContent, status: document.getElementById('altoStatus').textContent, openRun: !document.getElementById('altoOpenRun').disabled }));
+  const fetched = log.requests.filter(request => request.endsWith('.json') || request.endsWith('.dsk') || request.includes('/ROM/'));
+  report.check('app: alto.html with no run boots nothing: it fetches no run, PROM nor pack, and says to choose a run in Runs… or to open one with Open run…',
+        shown.run === 'none' && shown.status === 'No run: choose one in Runs…, or open one from your computer with Open run….' && shown.openRun && fetched.length === 0, JSON.stringify({ shown, fetched }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
 }
 
 async function testAppSaysItCannotFetchTheRun(report, browser, origin) {
@@ -615,7 +627,7 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => ({ href: item.querySelector('a').getAttribute('href'), text: item.textContent })));
   report.check('app: the launcher, the root page of the site, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its control RAM and its drives', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
   await page.click('#runs li a >> nth=0');
-  await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== '', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== 'none', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const opened = await page.evaluate(() => ({ search: location.search, run: document.getElementById('altoRun') === null ? null : document.getElementById('altoRun').textContent }));
   report.check('app: a link of the launcher opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + (runs[0].run.controlRAM || '1K') + ' control RAM', JSON.stringify(opened));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -670,7 +682,7 @@ async function testAppOpensARunFromTheUsersComputer(report, browser, origin) {
   report.check('app: Open run… boots the run chosen on the computer, its packs from the server, and says the URL cannot hold it',
         opened.status === 'Running. Drive 0: contralto2/Disks/games.dsk. Drive 1: none. The URL cannot hold a run from your computer.' && opened.run === 'Games (games), 1K control RAM' && opened.cycles < before, JSON.stringify({ before, opened }));
   const url = await urlParameters(page);
-  report.check('app: the URL keeps the run it had, none', url.parameters === '', JSON.stringify(url));
+  report.check('app: the URL keeps the run it had', url.parameters === 'run=runs/xmsmall.json', JSON.stringify(url));
   const executive = await runsPastTheExecutive(page);
   report.check('app: runs the run opened from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive, executive);
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -851,7 +863,7 @@ async function downloadButtons(page) {
 }
 
 async function testAppCannotDownloadAPackWithNoAltoRunning(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [WITHOUT_PROMS]);
   await statusOnceSettled(page);
   const buttons = await downloadButtons(page);
   report.check('app: each drive has a Download pack button, disabled while no Alto runs', JSON.stringify(buttons) === JSON.stringify([{ text: 'Download pack', disabled: true }, { text: 'Download pack', disabled: true }]), JSON.stringify(buttons));
@@ -965,12 +977,12 @@ async function testAppBootsXMSMALL(report, browser, origin) {
   const seconds = (Date.now() - started) / 1000;
   const cycles = await page.evaluate(() => Module.altoCycles());
   const halt = await page.evaluate(() => window.altoAlanHalt);
-  report.check('app: boots xmsmall.dsk by itself, with no URL parameters, from the restricted/contralto2 served next to the page, and runs it past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
+  report.check('app: boots xmsmall.dsk by itself, with run=runs/xmsmall.json, from the restricted/contralto2 served next to the page, and runs it past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
   report.log('INFO app: ' + cycles + ' cycles in ' + seconds.toFixed(1) + ' s, ' + (cycles / seconds / 1e6).toFixed(2) + ' M cycles/s (an Alto runs 5.88 M)');
   const status = await page.textContent('#altoStatus');
   report.check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
   const run = await page.textContent('#altoRun');
-  report.check('app: with no URL parameters runs runs/xmsmall.json, the Executive, with Smalltalk-76 a resume away', run === 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), 1K control RAM' && log.requests.includes('/app/runs/xmsmall.json'), JSON.stringify(run));
+  report.check('app: run=runs/xmsmall.json runs the Executive, with Smalltalk-76 a resume away', run === 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), 1K control RAM' && log.requests.includes('/app/runs/xmsmall.json'), JSON.stringify(run));
   const speed = await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).then(() => true, () => false);
   const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
   report.check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
@@ -1212,7 +1224,7 @@ async function testAppInWebKit(report, origin) {
 
 async function checkAppInWebKit(report, webKit, origin) {
   const boots = resourcesPresent();
-  await webKit.goTo(origin + WEBKIT_PAGE);
+  await webKit.goTo(origin + WEBKIT_PAGE + XMSMALL_RUN);
   const started = await waitInWebKit(webKit, 'window.altoAlanReady === true', PROGRAM_TIMEOUT_MILLIS);
   report.check('webkit: the page starts in WebKit, Safari\'s engine', started, started);
   if (boots && started) {
@@ -1256,6 +1268,7 @@ function independentChecks(browser, origin, long) {
     report => testAppBootsXMSMALL(report, browser, origin),
     report => testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin),
     report => testAppTypesTheTextPastedWithTheShortcut(report, browser, origin),
+    report => testAppWithNoRunBootsNothing(report, browser, origin),
     report => testAppSaysItCannotFetchTheRun(report, browser, origin),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),

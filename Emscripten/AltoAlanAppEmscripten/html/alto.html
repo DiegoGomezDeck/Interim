@@ -33,7 +33,7 @@
   </head>
   <body>
     <div id="altoControls">
-      <span>Run: <span id="altoRun"></span></span>
+      <span>Run: <span id="altoRun">none</span></span>
       <button type="button" id="altoOpenRun" disabled>Open run…</button>
       <input type="file" id="altoRunFile" accept=".json" hidden>
       <a id="altoRuns" href="./">Runs…</a>
@@ -73,9 +73,10 @@
       var PROM_FOLDER        = "/proms";
       var RESTRICTED         = "restricted/";
       var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
-      var DEFAULT_RUN        = "runs/xmsmall.json";
       var CONTROL_RAMS       = ["1K", "3K"];
       var STANDARD_CRAM      = "1K";
+      var NO_RUN             = { controlRAM: STANDARD_CRAM };
+      var NO_RUN_TEXT        = "No run: choose one in Runs…, or open one from your computer with Open run….";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var REVOKE_MILLIS      = 60000;
@@ -404,6 +405,11 @@
         });
       }
 
+      function noRun() {
+        showStatus(NO_RUN_TEXT);
+        return Promise.resolve(false);
+      }
+
       function openTheChosenRun(input) {
         var file = input.files[0];
         input.value = "";
@@ -433,11 +439,11 @@
       }
 
       var PARAMETERS   = new URLSearchParams(location.search);
-      var chosenRun    = null;
+      var chosenRun    = NO_RUN;
       var packSources  = DRIVES.map(function() { return serverPack(null); });
       var runningPacks = [];
       var boots        = 0;
-      var runLoaded    = loadTheRun(PARAMETERS.get("run") || DEFAULT_RUN);
+      var runLoaded    = PARAMETERS.get("run") ? loadTheRun(PARAMETERS.get("run")) : noRun();
 
       var Module = {
         onRuntimeInitialized: function() {
