@@ -15,6 +15,8 @@ private:
   static const int TRACK_SECTORS = 12;
   static const int NEXT_RDA      = 0;
   static const int NBYTES        = 3;
+  static const int CREATED_HIGH  = 0;
+  static const int CREATED_LOW   = 1;
   static const int WRITTEN_HIGH  = 2;
   static const int WRITTEN_LOW   = 3;
   static const int NAME          = 6;
@@ -78,6 +80,11 @@ public:
       writeData(dataVDA, entry, FILE_ENTRY | ENTRY_WORDS);
       writeData(dataVDA, entry + LEADER_WORD, (unsigned short) leaderVDAs[index]);
     }
+  }
+
+  void writeCreated(int vda, unsigned short createdHigh, unsigned short createdLow) {
+    writeData(vda, CREATED_HIGH, createdHigh);
+    writeData(vda, CREATED_LOW, createdLow);
   }
 
   void writeLeader(int vda, const std::string& name, unsigned short writtenHigh, unsigned short writtenLow) {

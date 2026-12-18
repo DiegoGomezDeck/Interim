@@ -1,6 +1,5 @@
 #include "AltoFileListing.hpp"
 
-#include "filesystem/AltoTime.hpp"
 #include "filesystem/SysDir.hpp"
 
 
@@ -12,14 +11,13 @@ std::string AltoFileListing::nameOf(const LeaderPage& leader) {
   return name;
 }
 
-std::string AltoFileListing::writtenOf(const LeaderPage& leader) {
-  const AltoTime written = leader.written();
-  return written.isSet() ? written.iso8601() : "";
+std::string AltoFileListing::iso8601Of(const AltoTime& time) {
+  return time.isSet() ? time.iso8601() : "";
 }
 
 std::string AltoFileListing::line(const AltoFile& file) {
   const LeaderPage leader = file.leaderPage();
-  return nameOf(leader) + "," + std::to_string(file.length()) + "," + writtenOf(leader);
+  return nameOf(leader) + "," + std::to_string(file.length()) + "," + iso8601Of(leader.created()) + "," + iso8601Of(leader.written());
 }
 
 void AltoFileListing::write(const AltoFileSystem& fileSystem, std::ostream& out) {

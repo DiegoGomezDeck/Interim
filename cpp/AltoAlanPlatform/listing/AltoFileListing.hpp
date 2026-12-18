@@ -3,6 +3,7 @@
 
 #include "filesystem/AltoFile.hpp"
 #include "filesystem/AltoFileSystem.hpp"
+#include "filesystem/AltoTime.hpp"
 #include "filesystem/LeaderPage.hpp"
 
 #include <ostream>
@@ -13,7 +14,7 @@ class AltoFileListing {
 private:
   static std::string nameOf(const LeaderPage& leader);
 
-  static std::string writtenOf(const LeaderPage& leader);
+  static std::string iso8601Of(const AltoTime& time);
 
   static std::string line(const AltoFile& file);
 
