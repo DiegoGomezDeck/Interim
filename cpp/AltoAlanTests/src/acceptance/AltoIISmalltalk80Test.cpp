@@ -118,13 +118,13 @@ public:
 
 };
 
-TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk cycle-exact against ContrAlto 2's ThreeKRam: \"altost80 altost80feb8.im\" and RETURN typed at the Executive from microcycle 80000000, each key down 200000 microcycles and up 200000; the emulator runs from RAM0 from microcycle 97391930, from RAM1 from 187676212 and from RAM2 from 187676658; at 201000000 the Smalltalk-80 screen equals ContrAlto 2's; written to build/AltoAlanTests/smalltalk-80.png" * doctest::skip(WITHOUT_MASTSTLK)) {
+TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk cycle-exact against ContrAlto 2's ThreeKRam: \"altost80 altost80feb8.im\" and RETURN typed at the Executive from microcycle 80000000, each key down 200000 microcycles and up 200000; the emulator runs from RAM0 from microcycle 97391934, from RAM1 from 187676212 and from RAM2 from 187676658, each RDRAM and WRTRAM stopping the system clock for one cycle as in the local ContrAlto 2 oracle patch; at 201000000 the Smalltalk-80 screen equals ContrAlto 2's; written to build/AltoAlanTests/smalltalk-80.png" * doctest::skip(WITHOUT_MASTSTLK)) {
   const int                    cycles                = 201000000;
-  const int                    contrAltoCyclesInROM0 = 156594479;
+  const int                    contrAltoCyclesInROM0 = 156594520;
   const int                    contrAltoCyclesInRAM0 = 1271633;
   const int                    contrAltoCyclesInRAM1 = 1477563;
   const int                    contrAltoCyclesInRAM2 = 1293991;
-  const int                    firstRAM0Cycle        = 97391930;
+  const int                    firstRAM0Cycle        = 97391934;
   const int                    firstRAM1Cycle        = 187676212;
   const int                    firstRAM2Cycle        = 187676658;
   const ThreeKRAMConfiguration threeKRAM;
@@ -150,7 +150,7 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk c
   const std::string png = AltoAlanOutputs::path("smalltalk-80.png");
   FrameBufferPNGFile::write(png, alto.frameBuffer());
   MESSAGE("the Smalltalk-80 screen is in " << png);
-  run.checkState(0x8A916621u, 0xE38FC5C8u, 0x1D6A62ACu, 0x6B27DA5Fu, 0x3AAE55F9u);
+  run.checkState(0x371CA7E6u, 0xE38FC5C8u, 0x1D6A62ACu, 0x6B27DA5Fu, 0x3AAE55F9u);
   CHECK(run.emulatorCycles(MicroInstructionBank::ROM0)     == contrAltoCyclesInROM0);
   CHECK(run.emulatorCycles(MicroInstructionBank::RAM0)     == contrAltoCyclesInRAM0);
   CHECK(run.emulatorCycles(MicroInstructionBank::RAM1)     == contrAltoCyclesInRAM1);
