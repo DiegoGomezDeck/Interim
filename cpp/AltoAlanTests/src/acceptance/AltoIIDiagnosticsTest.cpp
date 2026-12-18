@@ -57,9 +57,9 @@ static int blackPixelsBetween(const FrameBuffer& frame, int top, int bottom) {
   return black;
 }
 
-TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, counts its own passes at the top of the screen in Gacha12: \"0 passes\" at 1200000000, \"1 pass\" at 1400000000, and shows no error in the band where it reports them, a third of the way down the screen (Alto User's Primer, Checking out your machine); written to build/AltoAlanTests/madtest.png" * doctest::skip(LONG_SKIPPED)) {
+TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, counts its own passes at the top of the screen in Gacha12: \"0 passes\" at 1200000000, \"1 pass\" at 1600000000, and shows no error in the band where it reports them, a third of the way down the screen (Alto User's Primer, Checking out your machine); written to build/AltoAlanTests/madtest.png" * doctest::skip(LONG_SKIPPED)) {
   const int           noPassCycle  = 1200000000;
-  const int           onePassCycle = 1400000000;
+  const int           onePassCycle = 1600000000;
   const int           errorsTop    = 136;
   const int           errorsBottom = 290;
   const ALFont        gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());

@@ -8,12 +8,12 @@
 
 
 static const int FIRST_VERTICAL_SCANLINE_CYCLE = 3912;
-static const int VERTICAL_SCANLINE_CYCLES      = 224;
+static const int SCANLINE_CYCLES               = 224;
 static const int FIRST_VISIBLE_CYCLE           = 11528;
-static const int FIRST_WORD_CYCLE              = 11579;
-static const int SECOND_WORD_CYCLE             = 11584;
-static const int FIRST_FIELD_END_CYCLE         = 106065;
-static const int SECOND_FIELD_VISIBLE_CYCLE    = 113681;
+static const int FIRST_WORD_CYCLE              = 11580;
+static const int SECOND_WORD_CYCLE             = 11585;
+static const int FIRST_FIELD_END_CYCLE         = 102025;
+static const int SECOND_FIELD_VISIBLE_CYCLE    = 109641;
 static const int CYCLE_LIMIT                   = 1000000;
 
 static void run(Scheduler& scheduler, int cycles) {
@@ -82,7 +82,7 @@ TEST_CASE("DisplayController's first vertical blank scanline comes 665 us after 
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::MRT));
   rig.wakeups.removeWakeup(Task::MRT);
-  rig.runTo(VERTICAL_SCANLINE_CYCLES - 1);
+  rig.runTo(SCANLINE_CYCLES - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::MRT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::MRT));
@@ -131,7 +131,7 @@ TEST_CASE("DisplayController DHT's BLOCK sets DHTBLOCK: DHT and DWT lose their w
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
 }
 
-TEST_CASE("DisplayController shows the FIFO's words 3 word times after the horizontal blank, one per 842 ns; an empty FIFO shows white (ContrAlto 2: cycles 11579 and 11584)") {
+TEST_CASE("DisplayController shows the FIFO's words from one word time after the horizontal blank ends; an empty FIFO shows white (cycles 11580 and 11585)") {
   const int            firstScanline = 0;
   const unsigned short leftmostBlack = 0100000;
   const unsigned short white         = 0;
@@ -145,6 +145,19 @@ TEST_CASE("DisplayController shows the FIFO's words 3 word times after the horiz
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   rig.runTo(SECOND_WORD_CYCLE - FIRST_WORD_CYCLE);
   CHECK(rig.frame().word(firstScanline, 1) == white);
+}
+
+TEST_CASE("DisplayController shows a word every 16 bit clocks, 793 ns, as PROM DISPL.A63 clocks 24 bit clocks in 7 microcycles: the 38th word ends the scanline 37 word times, 173 microcycles, after the first") {
+  const int            lastWordCycles = 173;
+  const unsigned short leftmostBlack  = 0100000;
+  DisplayRig           rig;
+  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.controller.loadDDR(leftmostBlack);
+  rig.wakeups.removeWakeup(Task::CURT);
+  while (rig.frame().word(0, 0) != leftmostBlack) {
+    rig.runTo(1);
+  }
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == lastWordCycles);
 }
 
 TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT and MRT again, clears DWTBLOCK and the FIFO, and the next scanline of the field is two below") {
@@ -162,15 +175,14 @@ TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT a
   CHECK(rig.frame().word(nextScanline, 0) == 0);
 }
 
-TEST_CASE("DisplayController times a visible scanline as ContrAlto 2 does, 234 microcycles: 6084 ns of horizontal blank, the first word 3 word times of 842 ns later and the other 37 one word time apart; that is 10 more than the 224 the manual gives every scanline, which the vertical blank scanlines take (manual 3.1 RCLK, 4.1)") {
-  const int  visibleScanlineCycles = 234;
+TEST_CASE("DisplayController times every visible scanline in 224 microcycles, as the vertical blank scanlines: the manual's scanline of 38.08 us (manual 3.1 RCLK, 4.1), PROM DISPL.A63's 32 states of 24 bit clocks, 7 microcycles each") {
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   rig.runToNextScanline();
   rig.acknowledgeScanlineWakeups();
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == visibleScanlineCycles);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == SCANLINE_CYCLES);
   rig.acknowledgeScanlineWakeups();
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == visibleScanlineCycles);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == SCANLINE_CYCLES);
 }
 
 TEST_CASE("DisplayController SETMODE takes effect at the next scanline: BUS[0] low resolution, 19 words of 32 pixels; BUS[1] white on black, the words inverted") {
@@ -208,7 +220,7 @@ TEST_CASE("DisplayController draws the cursor at the end of the scanline: CSR_ b
   CHECK(rig.frame().word(secondLine, 2) == 0377);
 }
 
-TEST_CASE("DisplayController ends the field after scanline 807 or 806: it wakes DVT, removes DHT's and DWT's wakeups, and EVENFIELD flips; the even field ends its vertical blank after 34 scanlines (ContrAlto 2: cycles 106065 and 113681)") {
+TEST_CASE("DisplayController ends the field after scanline 807 or 806: it wakes DVT, removes DHT's and DWT's wakeups, and EVENFIELD flips; the even field ends its vertical blank after 34 scanlines (cycles 102025 and 109641)") {
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DVT));

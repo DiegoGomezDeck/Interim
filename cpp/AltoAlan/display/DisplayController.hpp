@@ -16,9 +16,9 @@ class DisplayController {
 private:
   static const long long VERTICAL_BLANK_NANOSECONDS   = 665000;
   static const long long SCANLINE_NANOSECONDS         = 38080;
-  static const long long HORIZONTAL_BLANK_NANOSECONDS = 6084;
-  static const long long WORD_NANOSECONDS             = 842;
-  static const int       FIRST_WORD_TIMES             = 3;
+  static const long long WORD_NANOSECONDS             = 793;
+  static const long long HORIZONTAL_BLANK_NANOSECONDS = SCANLINE_NANOSECONDS - FrameBuffer::SCANLINE_WORDS * WORD_NANOSECONDS;
+  static const int       FIRST_WORD_TIMES             = 1;
   static const int       LOW_RES_WORD_TIMES           = 2;
   static const int       ODD_FIELD_BLANK_SCANLINES    = 35;
   static const int       EVEN_FIELD_BLANK_SCANLINES   = 34;

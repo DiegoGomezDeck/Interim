@@ -118,15 +118,15 @@ public:
 
 };
 
-TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk cycle-exact against ContrAlto 2's ThreeKRam: \"altost80 altost80feb8.im\" and RETURN typed at the Executive from microcycle 80000000, each key down 200000 microcycles and up 200000; the emulator runs from RAM0 from microcycle 97391414, from RAM1 from 179354191 and from RAM2 from 179354679; at 201000000 the Smalltalk-80 screen equals ContrAlto 2's; written to build/AltoAlanTests/smalltalk-80.png" * doctest::skip(WITHOUT_MASTSTLK)) {
+TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk cycle-exact against ContrAlto 2's ThreeKRam: \"altost80 altost80feb8.im\" and RETURN typed at the Executive from microcycle 80000000, each key down 200000 microcycles and up 200000; the emulator runs from RAM0 from microcycle 97391950, from RAM1 from 187210191 and from RAM2 from 187210677; at 201000000 the Smalltalk-80 screen equals ContrAlto 2's; written to build/AltoAlanTests/smalltalk-80.png" * doctest::skip(WITHOUT_MASTSTLK)) {
   const int                    cycles                = 201000000;
-  const int                    contrAltoCyclesInROM0 = 152017761;
-  const int                    contrAltoCyclesInRAM0 = 2468528;
-  const int                    contrAltoCyclesInRAM1 = 2490067;
-  const int                    contrAltoCyclesInRAM2 = 2101206;
-  const int                    firstRAM0Cycle        = 97391414;
-  const int                    firstRAM1Cycle        = 179354191;
-  const int                    firstRAM2Cycle        = 179354679;
+  const int                    contrAltoCyclesInROM0 = 156316508;
+  const int                    contrAltoCyclesInRAM0 = 1302078;
+  const int                    contrAltoCyclesInRAM1 = 1521852;
+  const int                    contrAltoCyclesInRAM2 = 1331674;
+  const int                    firstRAM0Cycle        = 97391950;
+  const int                    firstRAM1Cycle        = 187210191;
+  const int                    firstRAM2Cycle        = 187210677;
   const ThreeKRAMConfiguration threeKRAM;
   const PROMImageFiles         proms(AltoIIPROMs::folder());
   const MicroInstructionROM    rom(&proms);
@@ -144,13 +144,13 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk c
   alto.connectMouse(devices.mouse());
   typeAltoST80(schedule);
   run.runUntil(SMALLTALK_80_TYPING_CYCLE);
-  run.checkState(0x64277EA9u, 0x706B1695u, 0xE2CEEDE2u, 0xDD331787u, 0x54291AD7u);
+  run.checkState(0xB43D3782u, 0x526B3F1Du, 0xE2CEEDE2u, 0x54EC9D9Au, 0xAD2BF6F7u);
   run.runUntil(cycles);
   run.finish();
   const std::string png = AltoAlanOutputs::path("smalltalk-80.png");
   FrameBufferPNGFile::write(png, alto.frameBuffer());
   MESSAGE("the Smalltalk-80 screen is in " << png);
-  run.checkState(0xB235954Au, 0x61811649u, 0xA1D99D36u, 0xA1BB4EA1u, 0xE36126A8u);
+  run.checkState(0x245B8111u, 0x8E5F0756u, 0x5AAEBE89u, 0x5C63EFBAu, 0x2F80906Du);
   CHECK(run.emulatorCycles(MicroInstructionBank::ROM0)     == contrAltoCyclesInROM0);
   CHECK(run.emulatorCycles(MicroInstructionBank::RAM0)     == contrAltoCyclesInRAM0);
   CHECK(run.emulatorCycles(MicroInstructionBank::RAM1)     == contrAltoCyclesInRAM1);

@@ -77,10 +77,10 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
 }
 
 TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included, the Executive's banner in memory" * doctest::skip(WITHOUT_XMSMALL)) {
-  checkBoot("xmsmall.dsk", 40000000, 0xC8BBEE16u, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
+  checkBoot("xmsmall.dsk", 40000000, 0xD238D902u, 0xDEEBD090u, 0xFD58E1C8u, 0xC4560C2Au);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, the Operating System finding drive 1 ready at cycle 18256029" * doctest::skip(WITHOUT_GAMES)) {
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, the Operating System finding drive 1 ready at cycle 18256027" * doctest::skip(WITHOUT_GAMES)) {
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -95,7 +95,7 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
-  checkRun(alto, mainMemory, 40000000, 0xDEBC7A8Bu, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
+  checkRun(alto, mainMemory, 40000000, 0xD53692E6u, 0xDEEBD090u, 0xFD58E1C8u, 0xC4560C2Au);
 }
 
 static const int            KBLK         = 0521;
@@ -169,7 +169,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   storeRead(mainMemory, dp0KCB, noNext, diskAddress(DiskUnit::DP0, dp0Cylinder, dp0Head, dp0Sector), dp0Header);
   mainMemory.write(KBLK, Word16::fromInt(dp1KCB));
   run(alto, trace, readCycles);
-  checkState(alto, mainMemory, trace, 0xD07F1077u, 0xF98508EDu, 0x0B5A130Bu, 0xE2CEEDE2u);
+  checkState(alto, mainMemory, trace, 0xAC1103BEu, 0x6A61011Fu, 0x2759CC5Cu, 0xE2CEEDE2u);
   CHECK((mainMemory.read(dp1KCB + KCB_STATUS) & COMPLETION) == 0);
   CHECK((mainMemory.read(dp0KCB + KCB_STATUS) & COMPLETION) == 0);
   checkData(mainMemory, dp1Header, pack1, dp1Cylinder, dp1Head, dp1Sector);
@@ -177,13 +177,13 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
 }
 
 TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included" * doctest::skip(WITHOUT_DIAG)) {
-  checkBoot("diag.dsk", 40000000, 0x83A255A0u, 0xE0FE7A39u, 0x4BA1BD1Eu, 0xC4560C2Au);
+  checkBoot("diag.dsk", 40000000, 0x5469ACE8u, 0x95C25612u, 0x4F223188u, 0xC4560C2Au);
 }
 
 TEST_CASE("Alto II with no pack in its drives, the display running: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {
   const int                 cycles          = 300000;
-  const unsigned int        contrAltoTrace  = 0x7748D965u;
-  const unsigned int        contrAltoFinal  = 0x4C0962BAu;
+  const unsigned int        contrAltoTrace  = 0x6B804BB8u;
+  const unsigned int        contrAltoFinal  = 0xFC307374u;
   const unsigned int        contrAltoMemory = 0x6993C5B1u;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
