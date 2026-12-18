@@ -122,3 +122,44 @@ TEST_CASE("InputPacer keeps a key, a mouse button and a keyset key in one line, 
   pacer.elapse(HOLD_CYCLES);
   CHECK(readsAlike(devices, aAndRedDown));
 }
+
+TEST_CASE("InputPacer ignores a keydown for a key the host holds down already, as browsers repeat keydown while a key is held, so the keyup is not held back by the repeats") {
+  const InputDevices idle;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  pacer.keyDown(AltoKey::A);
+  pacer.keyDown(AltoKey::A);
+  pacer.keyDown(AltoKey::A);
+  pacer.keyUp(AltoKey::A);
+  pacer.elapse(HOLD_CYCLES);
+  CHECK(readsAlike(devices, idle));
+}
+
+TEST_CASE("InputPacer ignores a release of a key, a mouse button or a keyset key the host never pressed, so it holds back no change") {
+  InputDevices bDown;
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  bDown.keyDown(AltoKey::B);
+  pacer.keyUp(AltoKey::A);
+  pacer.mouseButtonUp(MouseButton::YELLOW);
+  pacer.keysetKeyUp(KeysetKey::KEY_1);
+  pacer.keyDown(AltoKey::B);
+  CHECK(readsAlike(devices, bDown));
+}
+
+TEST_CASE("InputPacer ignores a mouse button or keyset key pressed again while the host holds it down") {
+  const InputDevices idle;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  pacer.mouseButtonDown(MouseButton::BLUE);
+  pacer.mouseButtonDown(MouseButton::BLUE);
+  pacer.mouseButtonUp(MouseButton::BLUE);
+  pacer.elapse(HOLD_CYCLES);
+  CHECK(readsAlike(devices, idle));
+  pacer.elapse(HOLD_CYCLES);
+  pacer.keysetKeyDown(KeysetKey::KEY_3);
+  pacer.keysetKeyDown(KeysetKey::KEY_3);
+  pacer.keysetKeyUp(KeysetKey::KEY_3);
+  pacer.elapse(HOLD_CYCLES);
+  CHECK(readsAlike(devices, idle));
+}

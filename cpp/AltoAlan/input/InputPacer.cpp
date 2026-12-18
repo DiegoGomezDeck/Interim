@@ -6,6 +6,15 @@ InputPacer::InputPacer(InputDevices* devices) :
   _changes(),
   _heldCycles(HOLD_CYCLES)
 {
+  for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
+    _keysDown[key] = false;
+  }
+  for (int button = 0; button < MOUSE_BUTTONS; button++) {
+    _mouseButtonsDown[button] = false;
+  }
+  for (int key = 0; key < KEYSET_KEYS; key++) {
+    _keysetKeysDown[key] = false;
+  }
 }
 
 bool InputPacer::isHolding() const {
@@ -20,34 +29,55 @@ void InputPacer::applyDueChange() {
   _heldCycles = 0;
 }
 
-void InputPacer::keyDown(AltoKey key) {
-  _changes.addKey(key, true);
+void InputPacer::changeKey(AltoKey key, bool down) {
+  if (_keysDown[(int) key] == down) {
+    return;
+  }
+  _keysDown[(int) key] = down;
+  _changes.addKey(key, down);
   applyDueChange();
+}
+
+void InputPacer::changeMouseButton(MouseButton button, bool down) {
+  if (_mouseButtonsDown[(int) button] == down) {
+    return;
+  }
+  _mouseButtonsDown[(int) button] = down;
+  _changes.addMouseButton(button, down);
+  applyDueChange();
+}
+
+void InputPacer::changeKeysetKey(KeysetKey key, bool down) {
+  if (_keysetKeysDown[(int) key] == down) {
+    return;
+  }
+  _keysetKeysDown[(int) key] = down;
+  _changes.addKeysetKey(key, down);
+  applyDueChange();
+}
+
+void InputPacer::keyDown(AltoKey key) {
+  changeKey(key, true);
 }
 
 void InputPacer::keyUp(AltoKey key) {
-  _changes.addKey(key, false);
-  applyDueChange();
+  changeKey(key, false);
 }
 
 void InputPacer::mouseButtonDown(MouseButton button) {
-  _changes.addMouseButton(button, true);
-  applyDueChange();
+  changeMouseButton(button, true);
 }
 
 void InputPacer::mouseButtonUp(MouseButton button) {
-  _changes.addMouseButton(button, false);
-  applyDueChange();
+  changeMouseButton(button, false);
 }
 
 void InputPacer::keysetKeyDown(KeysetKey key) {
-  _changes.addKeysetKey(key, true);
-  applyDueChange();
+  changeKeysetKey(key, true);
 }
 
 void InputPacer::keysetKeyUp(KeysetKey key) {
-  _changes.addKeysetKey(key, false);
-  applyDueChange();
+  changeKeysetKey(key, false);
 }
 
 void InputPacer::elapse(int cycles) {
