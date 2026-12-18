@@ -32,10 +32,9 @@
   </head>
   <body>
     <div id="altoControls">
-      <label>Alto II PROMs <input type="file" id="altoPROMs" multiple></label>
-      <label>Disk pack (drive 0) <input type="file" id="altoDisk" accept=".dsk"></label>
-      <button id="altoStart">Start</button>
-      <span id="altoStatus">Load the Alto II PROMs (U53, U55, U60-U65, C0-C3, ACSOURCE.NEW) and a disk pack, then Start.</span>
+      <label>Drive 0 <select id="altoDrive0"></select></label>
+      <label>Drive 1 <select id="altoDrive1"></select></label>
+      <span id="altoStatus">Loading AltoAlan ...</span>
     </div>
     <div id="altoDesk">
       <div>
@@ -64,8 +63,8 @@
       var DEFAULT_RESOURCES = "restricted/contralto2";
       var NO_PACK           = "none";
       var DRIVES            = [
-        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk" },
-        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk" }
+        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", select: "altoDrive0" },
+        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", select: "altoDrive1" }
       ];
 
       function showStatus(text) {
@@ -99,16 +98,6 @@
         var failure = Module.startAlto(PROM_FOLDER, paths[0], paths[1]);
         showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) : "Not started: " + failure);
         document.getElementById("altoScreen").focus();
-      }
-
-      function readSelectedFiles() {
-        var promFiles = Array.from(document.getElementById("altoPROMs").files);
-        var diskFile = document.getElementById("altoDisk").files[0];
-        var proms = Promise.all(promFiles.map(function(file) {
-          return file.arrayBuffer().then(function(buffer) { return { name: file.name, buffer: buffer }; });
-        }));
-        var disk = diskFile ? diskFile.arrayBuffer().then(function(buffer) { return { name: diskFile.name, buffer: buffer }; }) : Promise.resolve(null);
-        Promise.all([proms, disk]).then(function(files) { start(files[0], [files[1], null]); });
       }
 
       function fetchBuffer(url) {
@@ -267,7 +256,7 @@
         return "cylinder " + drive.cylinder + " · head " + drive.head + " · sector " + drive.sector;
       }
 
-      function showDrive(drive) {
+      function showDriveActivity(drive) {
         var id = drive.name.toLowerCase();
         light(id + "Read", drive.read);
         light(id + "Write", drive.write);
@@ -282,15 +271,44 @@
         showText("activityMPC", activity.mpc);
         showText("activityPC", activity.pc);
         light("activityPCMoving", activity.pcMoving);
-        activity.drives.forEach(showDrive);
+        activity.drives.forEach(showDriveActivity);
         showText("activityDAC", activity.dac);
       }
+
+      function fetchPackList(resources) {
+        return fetch(resources + "/Disks/index.json")
+          .then(function(response) { return response.ok ? response.json() : []; })
+          .then(function(list) { return Array.isArray(list) ? list : []; })
+          .catch(function() { return []; });
+      }
+
+      function addOption(select, value, text) {
+        var option = document.createElement("option");
+        option.value       = value;
+        option.textContent = text;
+        select.appendChild(option);
+      }
+
+      function showDrive(drive, list, name) {
+        var select = document.getElementById(drive.select);
+        var packs  = name && list.indexOf(name) < 0 ? list.concat([name]) : list;
+        packs.forEach(function(pack) { addOption(select, pack, pack); });
+        addOption(select, NO_PACK, "None");
+        select.value = name || NO_PACK;
+      }
+
+      function showDrives(list) {
+        DRIVES.forEach(function(drive, unit) { showDrive(drive, list, PACK_NAMES[unit]); });
+      }
+
+      var PARAMETERS = new URLSearchParams(location.search);
+      var RESOURCES  = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
+      var PACK_NAMES = DRIVES.map(function(drive) { return packNameOf(drive, PARAMETERS); });
 
       var Module = {
         onRuntimeInitialized: function() {
           window.altoAlanReady = true;
-          var parameters = new URLSearchParams(location.search);
-          fetchFromDevelopmentServer(parameters.get("resources") || DEFAULT_RESOURCES, DRIVES.map(function(drive) { return packNameOf(drive, parameters); }));
+          fetchFromDevelopmentServer(RESOURCES, PACK_NAMES);
         },
         onAltoSpeed: function(text, belowRealTime) {
           var speed = document.getElementById("altoSpeed");
@@ -313,7 +331,7 @@
         });
       }
 
-      document.getElementById("altoStart").addEventListener("click", readSelectedFiles);
+      fetchPackList(RESOURCES).then(showDrives);
       focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
     </script>
     <script src="AltoAlanAppEmscripten.js"></script>

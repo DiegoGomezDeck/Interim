@@ -387,10 +387,13 @@ function scriptAndArgument(initScript) {
   return Array.isArray(initScript) ? initScript : [initScript];
 }
 
-async function openApp(browser, origin, initScripts = [], query = '') {
+async function openApp(browser, origin, initScripts = [], query = '', routes = []) {
   const context = await browser.newContext({ viewport: { width: 1000, height: 1000 } });
   const page = await context.newPage();
   const log = watch(page);
+  for (const [url, handler] of routes) {
+    await page.route(url, handler);
+  }
   for (const initScript of [recordCompiledFunctions].concat(initScripts)) {
     await page.addInitScript(...scriptAndArgument(initScript));
   }
@@ -492,6 +495,39 @@ async function checkBanner(page, log) {
   check('app: shows the banner on the page in a <pre>', shown === 'PRE:' + args[0].substring(2), JSON.stringify(shown === null ? null : shown.substring(0, 60)));
 }
 
+async function driveChoices(page) {
+  await page.waitForFunction(() => ['altoDrive0', 'altoDrive1'].every(id => document.getElementById(id) !== null && document.getElementById(id).options.length > 0), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  return page.evaluate(() => ['altoDrive0', 'altoDrive1'].map(id => {
+    const select = document.getElementById(id);
+    return select === null ? null : { label: select.labels[0].firstChild.textContent.trim(), value: select.value, options: Array.from(select.options).map(option => option.value + '=' + option.textContent) };
+  }));
+}
+
+function servePackList(list) {
+  return route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(list) });
+}
+
+async function testAppOffersTheServerPacksInEachDrive(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere&disk1=games.dsk', [['**/nowhere/Disks/index.json', servePackList(['games.dsk', 'xmsmall.dsk'])]]);
+  const drives = await driveChoices(page);
+  const listed = ['games.dsk=games.dsk', 'xmsmall.dsk=xmsmall.dsk', 'none=None'];
+  check('app: shows a dropdown per drive, Drive 0 and Drive 1, with the packs of <resources>/Disks/index.json and None, the pack of the URL chosen',
+        JSON.stringify(drives) === JSON.stringify([{ label: 'Drive 0', value: 'xmsmall.dsk', options: listed }, { label: 'Drive 1', value: 'games.dsk', options: listed }]), JSON.stringify(drives));
+  const pickers = await page.evaluate(() => ['altoPROMs', 'altoDisk', 'altoStart'].filter(id => document.getElementById(id) !== null));
+  check('app: has no PROM file picker, no disk file picker and no Start button: the PROMs come from the server and the Alto starts by itself', pickers.length === 0, JSON.stringify(pickers));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testAppOffersThePackOfTheURLWithNoPackList(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere&disk0=games.dsk');
+  const drives = await driveChoices(page);
+  check('app: with no <resources>/Disks/index.json, offers the pack of the URL and None',
+        JSON.stringify(drives) === JSON.stringify([{ label: 'Drive 0', value: 'games.dsk', options: ['games.dsk=games.dsk', 'none=None'] }, { label: 'Drive 1', value: 'none', options: ['none=None'] }]), JSON.stringify(drives));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppLocksThePointerOnTheCanvas(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [recordPointerLockRequests]);
   await page.click('#altoScreen');
@@ -557,7 +593,7 @@ async function testAppBootsXMSMALL(browser, origin) {
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-screen.png') });
   await page.screenshot({ path: path.join(buildDir, 'xmsmall-page.png'), fullPage: true });
   const before = await blackPoints(page, ABOVE_PROMPT);
-  await page.focus('#altoStart');
+  await page.focus('#altoDrive1');
   await page.click('#altoScreen');
   await typeShifted(page, 'Slash');
   await page.waitForTimeout(ANSWER_MILLIS);
@@ -645,7 +681,7 @@ async function testAppTypesTheTextPastedWithTheShortcut(browser, origin) {
   const { context, page, log } = await openApp(browser, origin);
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
   await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
-  await page.focus('#altoStart');
+  await page.focus('#altoDrive1');
   await page.click('#altoScreen');
   await typeKeys(page, PASTED_TEXT_KEYS);
   await page.waitForTimeout(ANSWER_MILLIS);
@@ -817,6 +853,8 @@ function launchOptions() {
     }
     await testAppShowsTheScreenAndTheBanner(browser, origin);
     await testAppSaysItCannotFetchThePROMs(browser, origin);
+    await testAppOffersTheServerPacksInEachDrive(browser, origin);
+    await testAppOffersThePackOfTheURLWithNoPackList(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppShowsAnIdleActivityPanel(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
