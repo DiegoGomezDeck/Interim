@@ -116,6 +116,10 @@ void Processor::connectClockStopObserver(ClockStopObserver* observer) {
   _clockStopObserver = observer;
 }
 
+bool Processor::hasWakeup(Task task) const {
+  return _priorityEncoder.hasWakeup(task);
+}
+
 PriorityEncoder* Processor::priorityEncoder() {
   return &_priorityEncoder;
 }

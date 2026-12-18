@@ -159,6 +159,8 @@ public:
 
   int onDeckAddress() const;
 
+  bool hasWakeup(Task task) const;
+
   void connect(Task task, TaskSpecificFunctions* functions);
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;

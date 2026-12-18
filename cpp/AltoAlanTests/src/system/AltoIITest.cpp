@@ -101,6 +101,27 @@ public:
   }
 };
 
+class RDRAMMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const unsigned int RDRAM         = 012u << 16;
+  static const int          ADDRESS_COUNT = 1024;
+
+  std::vector<MicroInstruction> _rdrams;
+
+public:
+  RDRAMMicroInstructionMemoryFake() :
+  _rdrams()
+  {
+    for (int address = 0; address < ADDRESS_COUNT; address++) {
+      _rdrams.push_back(MicroInstruction(RDRAM | (unsigned int) ((address + 1) % ADDRESS_COUNT)));
+    }
+  }
+
+  const MicroInstruction& read(int address) const override {
+    return _rdrams[(size_t) address];
+  }
+};
+
 class AllOnesConstantMemoryFake : public ConstantMemory {
 public:
   unsigned short read(int address) const override {
@@ -169,6 +190,24 @@ TEST_CASE("AltoII connects the display controller: its first vertical blank scan
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::MRT);
   CHECK(alto.frameBuffer().isBlack(0, 0));
+}
+
+TEST_CASE("AltoII keeps the devices' own clocks running while RDRAM stops the processor's system clock: with an RDRAM in every emulator microinstruction the emulator runs one microinstruction every 2 cycles, and the display still wakes MRT at the end of cycle 3912 (manual 8.8 caveat 1)") {
+  const int                             firstVerticalBlankScanline = 3912;
+  const int                             addressCount               = 1024;
+  const int                             cycles                     = firstVerticalBlankScanline;
+  const RDRAMMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake       constants;
+  IOAreaFake                            devices;
+  XMMainMemory                          mainMemory(&devices);
+  AltoII                                alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  for (int cycle = 0; cycle < cycles - 1; cycle++) {
+    alto.cycle();
+  }
+  CHECK(!alto.processor().hasWakeup(Task::MRT));
+  alto.cycle();
+  CHECK(alto.processor().hasWakeup(Task::MRT));
+  CHECK(alto.processor().onDeckAddress() == ((cycles + 1) / 2) % addressCount);
 }
 
 TEST_CASE("AltoII connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
