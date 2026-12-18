@@ -2,22 +2,41 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AltoAlan runs</title>
     <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="altoalan.css">
     <style>
-      body { margin: 16px; font: 14px sans-serif; background: #444; color: #eee; }
-      a { color: #9cf; }
-      #runs li { margin: 6px 0; }
-      #runs .details { color: #ccc; }
-      #runs .description, #runs .help { margin-left: 16px; color: #ccc; }
-      #runs .screenshot { display: block; width: 151px; height: 202px; margin-bottom: 4px; image-rendering: pixelated; }
+      main { max-width: 1240px; margin: 0 auto; padding: 24px; }
+      .intro { margin: 0 0 20px; color: var(--muted); }
+      #runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+      #runs > li { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); transition: border-color 0.15s, transform 0.15s; }
+      #runs > li:hover, #runs > li:focus-within { border-color: var(--accent); transform: translateY(-2px); }
+      #runs .thumbnail { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border-bottom: 1px solid var(--border); background: var(--surface-high); color: var(--faint); font-size: 13px; }
+      #runs .thumbnail img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: brightness(0.92); }
+      #runs .body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 14px 16px 16px; }
+      #runs h2 { margin: 0; font-size: 16px; font-weight: 600; }
+      #runs h2 a { color: var(--text); }
+      #runs h2 a::after { content: ""; position: absolute; inset: 0; }
+      #runs .description { color: var(--text); }
+      #runs .help { color: var(--muted); font-size: 13px; }
+      #runs .details { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
+      #runs .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
+      #runsStatus:empty { display: none; }
+      #runsStatus { color: var(--danger); }
     </style>
   </head>
   <body>
-    <h1>AltoAlan runs</h1>
-    <ul id="runs"></ul>
-    <p id="runsStatus"></p>
-    <p>A run file of your own: <a id="openRun" href="alto.html">Open run…</a></p>
+    <header class="masthead">
+      <h1 class="brand">AltoAlan <span>· Xerox Alto runs</span></h1>
+      <span class="spacer"></span>
+      <a id="openRun" class="button" href="alto.html" title="Open a run file from your computer">Open run…</a>
+    </header>
+    <main>
+      <p class="intro">Choose a run: an Alto with its packs and its control RAM.</p>
+      <ul id="runs"></ul>
+      <p id="runsStatus"></p>
+    </main>
 
     <script src="MarkedText.js"></script>
     <script>
@@ -27,6 +46,7 @@
       var RESTRICTED      = "restricted/";
       var STANDARD_SYSTEM = "Alto II XM";
       var STANDARD_CRAM   = "1K";
+      var NO_SCREENSHOT   = "No screenshot";
 
       function fetchJSON(url) {
         return fetch(url).then(function(response) {
@@ -37,55 +57,84 @@
         });
       }
 
-      function packText(path) {
-        return path || "none";
+      function element(tagName, className) {
+        var created = document.createElement(tagName);
+        if (className) {
+          created.className = className;
+        }
+        return created;
       }
 
-      function runItem(file, run) {
-        var item    = document.createElement("li");
-        var link    = document.createElement("a");
-        var details = document.createElement("span");
-        link.href           = PAGE + file;
-        link.textContent    = run.name;
-        details.className   = "details";
-        details.textContent = " · " + (run.system || STANDARD_SYSTEM) + " · " + (run.controlRAM || STANDARD_CRAM) + " control RAM · drive 0: " + packText(run.drive0) + " · drive 1: " + packText(run.drive1);
-        item.append(link, details);
-        prependScreenshot(link, run.screenshot);
-        appendLine(item, "description", run.description);
-        appendLine(item, "help", run.help);
-        return item;
+      function runCard(file, run) {
+        var card  = element("li");
+        var body  = element("div", "body");
+        var title = element("h2");
+        var link  = element("a");
+        link.href        = PAGE + file;
+        link.textContent = run.name;
+        title.append(link);
+        body.append(title);
+        appendLine(body, "description", run.description);
+        appendLine(body, "help", run.help);
+        body.append(details(run));
+        card.append(thumbnail(run.screenshot), body);
+        return card;
       }
 
-      function prependScreenshot(link, path) {
+      function thumbnail(path) {
+        var frame         = element("div", "thumbnail");
+        frame.textContent = NO_SCREENSHOT;
         if (path) {
-          var image       = new Image();
-          image.className = "screenshot";
-          image.alt       = "";
-          image.addEventListener("load", function() { link.prepend(image); });
-          image.src       = RESTRICTED + path;
+          var image = new Image();
+          image.alt = "";
+          image.addEventListener("load", function() { frame.replaceChildren(image); });
+          image.src = RESTRICTED + path;
         }
+        return frame;
       }
 
-      function appendLine(item, className, text) {
+      function details(run) {
+        var list = element("ul", "details");
+        list.append(detail(run.system || STANDARD_SYSTEM), detail((run.controlRAM || STANDARD_CRAM) + " control RAM"), packDetail(0, run.drive0));
+        if (run.drive1) {
+          list.append(packDetail(1, run.drive1));
+        }
+        return list;
+      }
+
+      function packDetail(unit, path) {
+        var shown = detail("drive " + unit + ": " + (path ? path.split("/").pop() : "none"));
+        if (path) {
+          shown.title = path;
+        }
+        return shown;
+      }
+
+      function detail(text) {
+        var shown         = element("li");
+        shown.textContent = text;
+        return shown;
+      }
+
+      function appendLine(body, className, text) {
         if (text) {
-          var line       = document.createElement("div");
-          line.className = className;
+          var line = element("div", className);
           showMarkedText(line, text);
-          item.append(line);
+          body.append(line);
         }
       }
 
-      function fetchRunItem(file) {
-        return fetchJSON(RUN_FOLDER + file).then(function(run) { return runItem(file, run); });
+      function fetchRunCard(file) {
+        return fetchJSON(RUN_FOLDER + file).then(function(run) { return runCard(file, run); });
       }
 
-      function showRuns(items) {
+      function showRuns(cards) {
         var list = document.getElementById("runs");
-        items.forEach(function(item) { list.append(item); });
+        cards.forEach(function(card) { list.append(card); });
       }
 
       fetchJSON(RUN_LIST)
-        .then(function(files) { return Promise.all(files.map(fetchRunItem)); })
+        .then(function(files) { return Promise.all(files.map(fetchRunCard)); })
         .then(showRuns)
         .catch(function(failure) { document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message; });
     </script>

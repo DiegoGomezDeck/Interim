@@ -649,14 +649,19 @@ function committedRuns() {
     .map(file => ({ file, run: JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8')) }));
 }
 
-function launcherLine({ file, run }) {
-  return { href: 'alto.html?run=runs/' + file, text: run.name + ' · ' + (run.system || 'Alto II XM') + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none'), description: run.description || null, help: run.help ? run.help.replace(/`/g, '') : null };
+function packDetail(unit, path) {
+  return { text: 'drive ' + unit + ': ' + (path ? path.split('/').pop() : 'none'), title: path || null };
 }
 
-function launcherLines(page) {
-  return page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => {
-    const shown = selector => item.querySelector(selector) === null ? null : item.querySelector(selector).textContent;
-    return { href: item.querySelector('a').getAttribute('href'), text: shown('a') + shown('.details'), description: shown('.description'), help: shown('.help') };
+function launcherCard({ file, run }) {
+  const drives = [packDetail(0, run.drive0)].concat(run.drive1 ? [packDetail(1, run.drive1)] : []);
+  return { href: 'alto.html?run=runs/' + file, name: run.name, details: [{ text: run.system || 'Alto II XM', title: null }, { text: (run.controlRAM || '1K') + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null, help: run.help ? run.help.replace(/`/g, '') : null };
+}
+
+function launcherCards(page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll('#runs > li')).map(card => {
+    const shown = selector => card.querySelector(selector) === null ? null : card.querySelector(selector).textContent;
+    return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => ({ text: detail.textContent, title: detail.getAttribute('title') })), description: shown('.description'), help: shown('.help') };
   }));
 }
 
@@ -667,13 +672,15 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   const log     = watch(page);
   await page.route(...WITHOUT_PROMS);
   await page.goto(origin + '/app/');
-  await page.waitForFunction(count => document.querySelectorAll('#runs li').length >= count, runs.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = await launcherLines(page);
-  report.check('app: the launcher, the root page of the site, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its Alto, its control RAM, its drives, its description and its help', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
-  await page.click('#runs li a >> nth=0');
+  await page.waitForFunction(count => document.querySelectorAll('#runs > li').length >= count, runs.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = await launcherCards(page);
+  report.check('app: the launcher, the root page of the site, shows a card for each run file of runs/, in order, titled with its name linked to the page with run=runs/<file>, its description, its help, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one',
+        JSON.stringify(shown) === JSON.stringify(runs.map(launcherCard)), JSON.stringify(shown));
+  const thumbnail = await page.locator('#runs > li .thumbnail >> nth=0').boundingBox();
+  await page.mouse.click(thumbnail.x + thumbnail.width / 2, thumbnail.y + thumbnail.height / 2);
   await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== 'none', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const opened = await page.evaluate(() => ({ search: location.search, run: document.getElementById('altoRun') === null ? null : document.getElementById('altoRun').textContent }));
-  report.check('app: a link of the launcher opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + (runs[0].run.system || 'Alto II XM') + ', ' + (runs[0].run.controlRAM || '1K') + ' control RAM', JSON.stringify(opened));
+  report.check('app: a click anywhere on a card of the launcher, its thumbnail too, opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + (runs[0].run.system || 'Alto II XM') + ', ' + (runs[0].run.controlRAM || '1K') + ' control RAM', JSON.stringify(opened));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -760,8 +767,8 @@ async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, ori
   await page.route('**/runs/described.json', servedRun(described));
   await page.route('**/runs/plain.json', servedRun(plain));
   await page.goto(origin + '/app/');
-  await page.waitForFunction(() => document.querySelectorAll('#runs li').length >= 2, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = (await launcherLines(page)).map(line => ({ description: line.description, help: line.help }));
+  await page.waitForFunction(() => document.querySelectorAll('#runs > li').length >= 2, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = (await launcherCards(page)).map(line => ({ description: line.description, help: line.help }));
   report.check('app: the launcher shows the description and the help of a run under its link, and nothing for a run with neither',
         JSON.stringify(shown) === JSON.stringify([{ description: described.description, help: described.help }, { description: null, help: null }]), JSON.stringify(shown));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -829,15 +836,68 @@ async function testLauncherShowsTheScreenshotOfARun(report, browser, origin) {
   await page.route('**/restricted/screenshots/pictured.png', servedPNG);
   await page.route('**/restricted/screenshots/missing.png', notFound);
   await page.goto(origin + '/app/');
-  await page.waitForFunction(() => document.querySelectorAll('#runs li').length >= 3, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  await page.waitForFunction(() => document.querySelector('#runs li a img') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => Array.from(item.querySelectorAll('img')).map(image => ({ src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0, inLink: image.closest('a') !== null }))));
-  report.check('app: the launcher shows the screenshot of a run, its path relative to restricted/, as a thumbnail in its link, and nothing for a run with no screenshot or whose screenshot cannot be fetched',
-        JSON.stringify(shown) === JSON.stringify([[{ src: 'restricted/screenshots/pictured.png', loaded: true, inLink: true }], [], []]), JSON.stringify(shown));
+  await page.waitForFunction(() => document.querySelectorAll('#runs > li').length >= 3, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  await page.waitForFunction(() => document.querySelector('#runs .thumbnail img') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs > li')).map(card => {
+    const thumbnail = card.firstElementChild;
+    return { thumbnailFirst: thumbnail.classList.contains('thumbnail'), images: Array.from(card.querySelectorAll('img')).map(image => ({ src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0, inThumbnail: image.parentElement === thumbnail })), text: thumbnail.textContent };
+  }));
+  report.check('app: the launcher shows the screenshot of a run, its path relative to restricted/, as the thumbnail on top of its own card, and "No screenshot" there for a run with no screenshot or whose screenshot cannot be fetched',
+        JSON.stringify(shown) === JSON.stringify([{ thumbnailFirst: true, images: [{ src: 'restricted/screenshots/pictured.png', loaded: true, inThumbnail: true }], text: '' }, { thumbnailFirst: true, images: [], text: 'No screenshot' }, { thumbnailFirst: true, images: [], text: 'No screenshot' }]), JSON.stringify(shown));
   const fetched = log.requests.filter(request => request.endsWith('.png'));
   report.check('app: the launcher fetches only the screenshots the runs name', JSON.stringify(fetched.sort()) === JSON.stringify(['/app/restricted/screenshots/missing.png', '/app/restricted/screenshots/pictured.png']), JSON.stringify(fetched));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+}
+
+function cardBoxes() {
+  const box = element => { const rectangle = element.getBoundingClientRect(); return { left: Math.round(rectangle.left), top: Math.round(rectangle.top), right: Math.round(rectangle.right), bottom: Math.round(rectangle.bottom), width: Math.round(rectangle.width), height: Math.round(rectangle.height) }; };
+  return { cards: Array.from(document.querySelectorAll('#runs > li')).map(card => ({ card: box(card), thumbnail: box(card.querySelector('.thumbnail')), title: box(card.querySelector('h2')) })), overflows: document.documentElement.scrollWidth > window.innerWidth };
+}
+
+function sameSize(boxes) {
+  return boxes.every(box => box.width === boxes[0].width && box.height === boxes[0].height);
+}
+
+function thumbnailsOnTopOfTheirCards(cards) {
+  const border = 1;
+  return cards.every(({ card, thumbnail, title }) => thumbnail.top - card.top <= border && thumbnail.left - card.left <= border && card.right - thumbnail.right <= border && title.top >= thumbnail.bottom && title.bottom <= card.bottom);
+}
+
+function fourByThree(box) {
+  return Math.abs(box.width * 3 - box.height * 4) <= 4;
+}
+
+async function launcherBoxesAt(browser, origin, width, routes) {
+  const context = await browser.newContext({ viewport: { width, height: 900 } });
+  const page    = await context.newPage();
+  const log     = watch(page);
+  for (const [url, handler] of routes) {
+    await page.route(url, handler);
+  }
+  await page.goto(origin + '/app/');
+  await page.waitForFunction(() => document.querySelectorAll('#runs > li').length >= 5 && document.querySelector('#runs .thumbnail img') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const boxes = await page.evaluate(cardBoxes);
+  await context.close();
+  return { boxes, errors: log.errors };
+}
+
+async function testLauncherShowsTheRunsAsAGridOfCards(report, browser, origin) {
+  const files  = ['a.json', 'b.json', 'c.json', 'd.json', 'e.json'];
+  const routes = [['**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(files) })], ['**/restricted/screenshots/*.png', servedPNG]]
+    .concat(files.map((file, index) => ['**/runs/' + file, servedRun({ name: 'Run ' + index, description: 'A run', help: index === 0 ? 'A longer help that takes more than one line in a card of the grid, to see that the cards stay aligned.' : 'Type `?`', screenshot: index % 2 === 0 ? 'screenshots/' + index + '.png' : undefined, drive0: 'contralto2/Disks/' + index + '.dsk' })]));
+  const wide   = await launcherBoxesAt(browser, origin, 1280, routes);
+  const cards  = wide.boxes.cards;
+  report.check('app: on a wide window the launcher lays out its cards as a grid, at least three a row, all of one width, each thumbnail on top of its own card above its title and as big in every card, with or without a screenshot, in the 4:3 of the top of an Alto screen',
+        cards.length === 5 && cards[0].card.top === cards[1].card.top && cards[1].card.top === cards[2].card.top && cards[1].card.left > cards[0].card.right
+        && sameSize(cards.map(card => card.thumbnail)) && cards.every(card => card.card.width === cards[0].card.width)
+        && thumbnailsOnTopOfTheirCards(cards) && fourByThree(cards[0].thumbnail) && !wide.boxes.overflows, JSON.stringify(wide.boxes));
+  const narrow = await launcherBoxesAt(browser, origin, 390, routes);
+  const column = narrow.boxes.cards;
+  report.check('app: on a phone-wide window the launcher shows its cards in one column, each thumbnail on top of its own card, with no sideways scrolling',
+        column.length === 5 && column.every((card, index) => card.card.left === column[0].card.left && (index === 0 || card.card.top >= column[index - 1].card.bottom))
+        && thumbnailsOnTopOfTheirCards(column) && !narrow.boxes.overflows, JSON.stringify(narrow.boxes));
+  report.check('app: no page errors', wide.errors.length === 0 && narrow.errors.length === 0, JSON.stringify(wide.errors.concat(narrow.errors)));
 }
 
 async function testLauncherLinksToOpenRun(report, browser, origin) {
@@ -1590,6 +1650,7 @@ function independentChecks(browser, origin, long) {
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
     report => testLauncherShowsTheScreenshotOfARun(report, browser, origin),
+    report => testLauncherShowsTheRunsAsAGridOfCards(report, browser, origin),
     report => testLauncherShowsTheCommandsOfARunInMonospace(report, browser, origin),
     report => testAppShowsTheCommandsOfTheRunInMonospace(report, browser, origin),
     report => testLauncherLinksToOpenRun(report, browser, origin),
