@@ -31,7 +31,7 @@ ifeq ($(PLATFORM),native)
   ifeq ($(MODE),debug)
     MODE_FLAGS := -O0 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
   else ifeq ($(MODE),release)
-    MODE_FLAGS := -O2
+    MODE_FLAGS := -O2 -flto
   else
     $(error MODE must be debug or release, got "$(MODE)")
   endif
