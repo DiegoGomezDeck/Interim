@@ -8,6 +8,7 @@ SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 REPO="${SANDBOX}/repo"
 RUNS="${SANDBOX}/runs"
+SDK_CPU="${REPO}/java/AltoAlanSDK/src/com/consultar/altoalan/cpu"
 FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
@@ -16,6 +17,8 @@ buildRepo() {
    mkdir -p "${REPO}/java/AltoAlanBabel/src" "${REPO}/cpp/AltoAlan/words" "${REPO}/cpp/AltoAlan/cpu" "${REPO}/cpp/AltoAlan/disk"
    cp "${ROOT}/java/AltoAlanBabel/convert.sh" "${REPO}/java/AltoAlanBabel/"
    touch "${REPO}/java/AltoAlanBabel/src/AltoAlanBabel.java" "${REPO}/cpp/AltoAlan/words/Word16.cpp" "${REPO}/cpp/AltoAlan/cpu/ALU.hpp" "${REPO}/cpp/AltoAlan/disk/DiskController.cpp"
+   mkdir -p "${SDK_CPU}"
+   touch "${SDK_CPU}/ALU.java" "${SDK_CPU}/RemovedFromCore.java"
 }
 
 installFakeJava() {
@@ -71,6 +74,12 @@ report "${passed}" "runs the folders' conversions at the same time" "runs: $(cat
 
 grep -qx "converted cpp/AltoAlan/disk" <<< "${output}" && passed=yes || passed=no
 report "${passed}" "shows each folder's Babel output" "${output}"
+
+[ ! -e "${SDK_CPU}/RemovedFromCore.java" ] && [ -e "${SDK_CPU}/ALU.java" ] && passed=yes || passed=no
+report "${passed}" "removes the SDK's Java files whose C++ header is gone from the core, and keeps the others" "$(ls "${SDK_CPU}")"
+
+grep -qx "Removed java/AltoAlanSDK/src/com/consultar/altoalan/cpu/RemovedFromCore.java: no cpp/AltoAlan/cpu/RemovedFromCore.hpp" <<< "${output}" && passed=yes || passed=no
+report "${passed}" "says which Java files it removes and why" "${output}"
 
 status=0
 output="$(FAILING_FOLDER=cpp/AltoAlan/disk runConvert)" || status=$?

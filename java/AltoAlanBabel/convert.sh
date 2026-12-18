@@ -7,10 +7,23 @@ ROOT="$(cd "${BABEL_DIR}/../.." && pwd)"
 BABEL_HOME="${BABEL_HOME:-$(cd "${ROOT}/.." && pwd)/babel}"
 BABEL_CP="${BABEL_HOME}/bin:${BABEL_HOME}/lib/javax.json-1.1.4.jar:${BABEL_HOME}/lib/javax.json-api-1.1.4.jar"
 CLASSES="${BABEL_DIR}/bin"
+SDK_PACKAGE="java/AltoAlanSDK/src/com/consultar/altoalan"
 
 rm -rf "${CLASSES}"
 mkdir -p "${CLASSES}"
 javac -encoding UTF-8 -cp "${BABEL_CP}" -d "${CLASSES}" $(find "${BABEL_DIR}/src" -name '*.java')
+
+removeJavaWithoutCoreHeader() {
+   local java header
+   (cd "${ROOT}" && find "${SDK_PACKAGE}" -name '*.java' 2>/dev/null | sort) | while read -r java; do
+      header="cpp/AltoAlan/${java#"${SDK_PACKAGE}/"}"
+      header="${header%.java}.hpp"
+      if [ ! -e "${ROOT}/${header}" ]; then
+         rm "${ROOT}/${java}"
+         echo "Removed ${java}: no ${header}"
+      fi
+   done
+}
 
 coreFoldersWithSources() {
    local folder
@@ -27,6 +40,8 @@ convertFolder() {
    echo "${output}"
    return "${status}"
 }
+
+removeJavaWithoutCoreHeader
 
 export CLASSES BABEL_CP ROOT
 export -f convertFolder
