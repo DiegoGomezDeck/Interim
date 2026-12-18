@@ -34,6 +34,8 @@
     <div id="altoControls">
       <label>Drive 0 <select id="altoDrive0" disabled></select></label>
       <label>Drive 1 <select id="altoDrive1" disabled></select></label>
+      <input type="file" id="altoDriveFile0" accept=".dsk" hidden>
+      <input type="file" id="altoDriveFile1" accept=".dsk" hidden>
       <span id="altoStatus">Loading AltoAlan ...</span>
     </div>
     <div id="altoDesk">
@@ -62,9 +64,11 @@
       var PROM_FOLDER       = "/proms";
       var DEFAULT_RESOURCES = "restricted/contralto2";
       var NO_PACK           = "none";
+      var CHOOSE_A_FILE     = "choose";
+      var LOCAL_FILE        = "file";
       var DRIVES            = [
-        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", select: "altoDrive0" },
-        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", select: "altoDrive1" }
+        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", select: "altoDrive0", file: "altoDriveFile0" },
+        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", select: "altoDrive1", file: "altoDriveFile1" }
       ];
 
       function showStatus(text) {
@@ -83,8 +87,20 @@
         return DRIVES[unit].path;
       }
 
+      function packText(pack) {
+        if (!pack) {
+          return NO_PACK;
+        }
+        return pack.local ? pack.name + " (from your computer)" : pack.name;
+      }
+
       function drivesText(packs) {
-        return packs.map(function(pack, unit) { return " Drive " + unit + ": " + (pack ? pack.name : NO_PACK) + "."; }).join("");
+        return packs.map(function(pack, unit) { return " Drive " + unit + ": " + packText(pack) + "."; }).join("");
+      }
+
+      function localPackText(packs) {
+        var local = packs.some(function(pack) { return pack && pack.local; });
+        return local ? " The URL cannot hold a pack from your computer." : "";
       }
 
       function blankScreenText(packs) {
@@ -96,7 +112,7 @@
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var paths   = packs.map(writePack);
         var failure = Module.startAlto(PROM_FOLDER, paths[0], paths[1]);
-        showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) : "Not started: " + failure);
+        showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) + localPackText(packs) : "Not started: " + failure);
         document.getElementById("altoScreen").focus();
       }
 
@@ -137,6 +153,14 @@
         };
       }
 
+      function localPack(file) {
+        return {
+          name:  file.name,
+          local: true,
+          load:  function() { return file.arrayBuffer().then(function(buffer) { return { name: file.name, buffer: buffer, local: true }; }); }
+        };
+      }
+
       function loadPacks(sources) {
         return Promise.all(sources.map(function(source) { return source.load(); }));
       }
@@ -150,7 +174,7 @@
       function boot() {
         var attempt = ++boots;
         var latest  = function() { return attempt === boots; };
-        var names   = packSources.map(function(source) { return source.name; }).filter(Boolean);
+        var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean);
         showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " from " + RESOURCES + " ...");
         fetchPROMs(RESOURCES)
           .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
@@ -298,6 +322,52 @@
         showText("activityDAC", activity.dac);
       }
 
+      function showLocalFile(select, name) {
+        var shown  = Array.from(select.options).filter(function(option) { return option.value === LOCAL_FILE; });
+        var option = shown.length > 0 ? shown[0] : addOption(select, LOCAL_FILE, "");
+        option.textContent = name + " (from your computer)";
+        select.value       = LOCAL_FILE;
+      }
+
+      function bootTheLocalFile(unit) {
+        packSources[unit] = localPack(localFiles[unit]);
+        boot();
+      }
+
+      function chooseALocalFile(unit, select) {
+        var chosen = packSources[unit];
+        select.value = chosen.local ? LOCAL_FILE : chosen.name || NO_PACK;
+        document.getElementById(DRIVES[unit].file).click();
+      }
+
+      function loadTheChosenFile(unit, input) {
+        var file = input.files[0];
+        input.value = "";
+        if (!file) {
+          return;
+        }
+        localFiles[unit] = file;
+        showLocalFile(document.getElementById(DRIVES[unit].select), file.name);
+        bootTheLocalFile(unit);
+      }
+
+      function listenToDrive(drive, unit) {
+        var select = document.getElementById(drive.select);
+        var input  = document.getElementById(drive.file);
+        select.addEventListener("change", function() {
+          if (select.value === CHOOSE_A_FILE) {
+            chooseALocalFile(unit, select);
+            return;
+          }
+          if (select.value === LOCAL_FILE) {
+            bootTheLocalFile(unit);
+            return;
+          }
+          changeDrive(unit, select.value);
+        });
+        input.addEventListener("change", function() { loadTheChosenFile(unit, input); });
+      }
+
       function fetchPackList(resources) {
         return fetch(resources + "/Disks/index.json")
           .then(function(response) { return response.ok ? response.json() : []; })
@@ -310,6 +380,7 @@
         option.value       = value;
         option.textContent = text;
         select.appendChild(option);
+        return option;
       }
 
       function showDrive(drive, list, name) {
@@ -317,14 +388,14 @@
         var packs  = name && list.indexOf(name) < 0 ? list.concat([name]) : list;
         packs.forEach(function(pack) { addOption(select, pack, pack); });
         addOption(select, NO_PACK, "None");
+        addOption(select, CHOOSE_A_FILE, "From my computer…");
         select.value = name || NO_PACK;
       }
 
       function enableDrives() {
         DRIVES.forEach(function(drive, unit) {
-          var select = document.getElementById(drive.select);
-          select.disabled = false;
-          select.addEventListener("change", function() { changeDrive(unit, select.value); });
+          document.getElementById(drive.select).disabled = false;
+          listenToDrive(drive, unit);
         });
       }
 
@@ -335,6 +406,7 @@
       var PARAMETERS  = new URLSearchParams(location.search);
       var RESOURCES   = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
       var packSources = DRIVES.map(function(drive) { return serverPack(packNameOf(drive, PARAMETERS)); });
+      var localFiles  = DRIVES.map(function() { return null; });
       var boots       = 0;
 
       var Module = {

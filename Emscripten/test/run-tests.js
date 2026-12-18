@@ -497,6 +497,38 @@ async function testAppResetsTheAltoWhenADriveChanges(browser, origin) {
   await context.close();
 }
 
+async function testAppBootsAPackFromTheUsersComputer(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: boots a pack from the user\'s computer (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [], '?disk0=xmsmall.dsk', [['**/Disks/index.json', servePackList(['xmsmall.dsk'])]]);
+  await statusOnceSettled(page);
+  const offered = (await driveChoices(page))[0].options;
+  check('app: each drive offers a pack From my computer… after the server packs and None', offered[offered.length - 1] === CHOOSE, JSON.stringify(offered));
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.selectOption('#altoDrive0', 'choose')]);
+  check('app: From my computer… opens a file chooser for one .dsk', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.dsk', await chooser.element().getAttribute('accept'));
+  await chooser.setFiles(path.join(path.dirname(XMSMALL), 'games.dsk'));
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const status = await page.textContent('#altoStatus');
+  check('app: boots the pack chosen from the computer and says the URL cannot hold it', status === 'Running. Drive 0: games.dsk (from your computer). Drive 1: none. The URL cannot hold a pack from your computer.', JSON.stringify(status));
+  const shown = await page.evaluate(() => { const select = document.getElementById('altoDrive0'); return select.options[select.selectedIndex].textContent; });
+  check('app: drive 0 shows the pack chosen from the computer', shown === 'games.dsk (from your computer)', JSON.stringify(shown));
+  const url = await urlParameters(page);
+  check('app: the URL keeps the server pack it had for drive 0', url.parameters === 'disk0=xmsmall.dsk', JSON.stringify(url));
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const halt      = await page.evaluate(() => window.altoAlanHalt);
+  check('app: runs the pack from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && halt === undefined, JSON.stringify(halt));
+  await page.selectOption('#altoDrive0', 'xmsmall.dsk');
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.startsWith('Running. Drive 0: xmsmall.dsk.'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  await page.selectOption('#altoDrive0', 'file');
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.startsWith('Running. Drive 0: games.dsk'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const again = await page.textContent('#altoStatus');
+  check('app: choosing the pack from the computer again, after a server pack, boots it again', again.startsWith('Running. Drive 0: games.dsk (from your computer).'), JSON.stringify(again));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppSaysItCannotFetchThePack(browser, origin) {
   if (!resourcesPresent()) {
     console.log('SKIP app: says it cannot fetch a pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -532,6 +564,8 @@ async function driveChoices(page) {
   }));
 }
 
+const CHOOSE = 'choose=From my computer…';
+
 function servePackList(list) {
   return route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(list) });
 }
@@ -539,8 +573,8 @@ function servePackList(list) {
 async function testAppOffersTheServerPacksInEachDrive(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere&disk1=games.dsk', [['**/nowhere/Disks/index.json', servePackList(['games.dsk', 'xmsmall.dsk'])]]);
   const drives = await driveChoices(page);
-  const listed = ['games.dsk=games.dsk', 'xmsmall.dsk=xmsmall.dsk', 'none=None'];
-  check('app: shows a dropdown per drive, Drive 0 and Drive 1, with the packs of <resources>/Disks/index.json and None, the pack of the URL chosen',
+  const listed = ['games.dsk=games.dsk', 'xmsmall.dsk=xmsmall.dsk', 'none=None', CHOOSE];
+  check('app: shows a dropdown per drive, Drive 0 and Drive 1, with the packs of <resources>/Disks/index.json, None and From my computer…, the pack of the URL chosen',
         JSON.stringify(drives) === JSON.stringify([{ label: 'Drive 0', value: 'xmsmall.dsk', options: listed }, { label: 'Drive 1', value: 'games.dsk', options: listed }]), JSON.stringify(drives));
   const pickers = await page.evaluate(() => ['altoPROMs', 'altoDisk', 'altoStart'].filter(id => document.getElementById(id) !== null));
   check('app: has no PROM file picker, no disk file picker and no Start button: the PROMs come from the server and the Alto starts by itself', pickers.length === 0, JSON.stringify(pickers));
@@ -551,8 +585,8 @@ async function testAppOffersTheServerPacksInEachDrive(browser, origin) {
 async function testAppOffersThePackOfTheURLWithNoPackList(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere&disk0=games.dsk');
   const drives = await driveChoices(page);
-  check('app: with no <resources>/Disks/index.json, offers the pack of the URL and None',
-        JSON.stringify(drives) === JSON.stringify([{ label: 'Drive 0', value: 'games.dsk', options: ['games.dsk=games.dsk', 'none=None'] }, { label: 'Drive 1', value: 'none', options: ['none=None'] }]), JSON.stringify(drives));
+  check('app: with no <resources>/Disks/index.json, offers the pack of the URL, None and From my computer…',
+        JSON.stringify(drives) === JSON.stringify([{ label: 'Drive 0', value: 'games.dsk', options: ['games.dsk=games.dsk', 'none=None', CHOOSE] }, { label: 'Drive 1', value: 'none', options: ['none=None', CHOOSE] }]), JSON.stringify(drives));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -939,6 +973,7 @@ function launchOptions() {
     await testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin);
     await testAppSaysItCannotFetchThePack(browser, origin);
     await testAppResetsTheAltoWhenADriveChanges(browser, origin);
+    await testAppBootsAPackFromTheUsersComputer(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);
