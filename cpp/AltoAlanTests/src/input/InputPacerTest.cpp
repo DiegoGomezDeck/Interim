@@ -9,7 +9,7 @@
 
 static const int  UTILIN      = 0177030;
 static const int  WORDS       = 8;
-static const int  HOLD_CYCLES = 196078;
+static const int  HOLD_CYCLES = 196000;
 
 static bool readsAlike(const InputDevices& devices, const InputDevices& expected) {
   for (int address = UTILIN; address < UTILIN + WORDS; address++) {
@@ -20,7 +20,7 @@ static bool readsAlike(const InputDevices& devices, const InputDevices& expected
   return true;
 }
 
-TEST_CASE("InputPacer holds each change two display fields, 196078 cycles of 170 ns (2 x 1/60 s, manual 4.1 and appendix D), as the Alto OS keyboard handler samples the keys once a field") {
+TEST_CASE("InputPacer holds each change two display fields, 196000 cycles (2 x the 98000 cycles between DVT wakeups, manual 4.1), as the Alto OS keyboard handler samples the keys once a field") {
   const long long holdCycles = InputPacer::HOLD_CYCLES;
   CHECK(holdCycles == HOLD_CYCLES);
 }

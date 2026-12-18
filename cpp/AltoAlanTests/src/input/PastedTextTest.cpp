@@ -11,7 +11,7 @@
 
 
 static const int KBDAD       = 0177034;
-static const int HOLD_CYCLES = 196078;
+static const int HOLD_CYCLES = 196000;
 static const int MOST_HOLDS  = 100000;
 
 typedef std::vector<unsigned short> KeyboardWords;

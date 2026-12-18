@@ -1,26 +1,23 @@
 #ifndef InputPacer_hpp
 #define InputPacer_hpp
 
+#include "display/DisplayController.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputChanges.hpp"
 #include "input/InputDevices.hpp"
 #include "input/Keyboard.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
-#include "timing/Scheduler.hpp"
 
 
 class InputPacer {
 private:
-  static const long long NANOSECONDS_PER_SECOND = 1000000000;
-  static const long long FIELDS_PER_SECOND      = 60;
-  static const long long FIELD_CYCLES           = NANOSECONDS_PER_SECOND / FIELDS_PER_SECOND / Scheduler::CYCLE_NANOSECONDS;
-  static const long long HOLD_FIELDS            = 2;
-  static const int       MOUSE_BUTTONS          = 3;
-  static const int       KEYSET_KEYS            = 5;
+  static const long long HOLD_FIELDS   = 2;
+  static const int       MOUSE_BUTTONS = 3;
+  static const int       KEYSET_KEYS   = 5;
 
 public:
-  static const long long HOLD_CYCLES = HOLD_FIELDS * FIELD_CYCLES;
+  static const long long HOLD_CYCLES = HOLD_FIELDS * DisplayController::FIELD_CYCLES;
 
 private:
   InputDevices* const _devices;

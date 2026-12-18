@@ -78,7 +78,7 @@ with the pointer locked does the Alto cursor follow it to every edge of the scre
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, which
 `AltoAlan_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
-So the `InputPacer` applies one change at a time, each held two fields (196078 cycles) before the next; a change after
+So the `InputPacer` applies one change at a time, each held two fields of 98000 cycles before the next; a change after
 a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
 keydown and keyup in one JavaScript task) reach the Alto. `run-tests.js` types a `?` in the Executive that way.
 
