@@ -170,14 +170,22 @@ static Run blankRun() {
   XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
 }
 
-- (void)testShrinksTheScreenIntoThePageTheMouseButtonsLeaveFree {
+- (void)testGivesTheRightPanelRoomToReadTheInfoOfTheRun {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   [_controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 634, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
+  XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 336);
+  XCTAssertEqual(CGRectGetWidth(_panelInfoView.frame), 320);
 }
 
-- (void)testMovesThePixelPerfectScreenBesideTheMouseButtonsKeepingItsSize {
+- (void)testShrinksTheScreenIntoThePageTheRightPanelLeavesFree {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 474, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
+- (void)testMovesThePixelPerfectScreenAgainstTheLeftOfThePageKeepingItsSizeWhenTheRightPanelLeavesItLessRoom {
   const FrameBuffer       frame;
   const FrameBufferScreen altoScreen(&frame);
   _screenView = [[AltoScreenView alloc] initWithScreen:&altoScreen];
@@ -187,7 +195,7 @@ static Run blankRun() {
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   [_controller.view layoutIfNeeded];
   XCTAssertTrue(CGSizeEqualToSize(_screenView.frame.size, IPAD_11_PRO_PAGE.size), @"%@", NSStringFromCGRect(_screenView.frame));
-  XCTAssertEqualWithAccuracy(CGRectGetMidX(_screenView.frame), 317, HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetMidX(_screenView.frame), 303, HALF_POINT);
 }
 
 - (void)testShowsTheAltoKeyboardInThePanelOfTheBottomEdge {

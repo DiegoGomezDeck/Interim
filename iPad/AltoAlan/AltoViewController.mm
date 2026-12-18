@@ -14,7 +14,7 @@
 
 #include <optional>
 
-static const CGFloat   RIGHT_PANEL    = 200;
+static const CGFloat   RIGHT_PANEL    = 360;
 static const CGFloat   KEYBOARD_PANEL = 280;
 static const CGFloat   SHOWN          = 1;
 static const CGFloat   HIDDEN         = 0;
