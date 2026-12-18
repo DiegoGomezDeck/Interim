@@ -204,7 +204,10 @@ applyPatches() {
       echo "Usage: ./apply-patches.sh tmp/<name>.mbox \"<commit message for the regenerated Java SDK>\""
       return 1
    fi
-   timedStep "all steps" landPatches "${mbox}" "${javaCommitMessage}"
+   local stepSummary="" status=0
+   timedStep "all steps" landPatches "${mbox}" "${javaCommitMessage}" || status=$?
+   printf '%s' "${stepSummary}"
+   return "${status}"
 }
 
 landPatches() {
@@ -231,14 +234,16 @@ timedStep() {
 }
 
 reportStepEnd() {
-   local step="$1" started="$2" status="$3" ended outcome
+   local step="$1" started="$2" status="$3" ended outcome result
    ended="$(date +%s)"
    if [ "${status}" -eq 0 ]; then
       outcome="took"
    else
       outcome="FAILED after"
    fi
-   echo "apply-patches: ${step} ${outcome} $(durationText $((ended - started))), ended at epoch ${ended}"
+   result="${step} ${outcome} $(durationText $((ended - started)))"
+   echo "apply-patches: ${result}, ended at epoch ${ended}"
+   stepSummary="${stepSummary}apply-patches summary: ${result}"$'\n'
 }
 
 durationText() {

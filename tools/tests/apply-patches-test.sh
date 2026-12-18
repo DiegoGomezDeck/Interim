@@ -81,7 +81,11 @@ assertRecorded() {
 }
 
 assertOutput() {
-   assertEquals "$1" "$(grep -v '^apply-patches: ' "${FAKES}/output")" "$2"
+   assertEquals "$1" "$(grep -v -E '^apply-patches( summary)?: ' "${FAKES}/output")" "$2"
+}
+
+assertSummary() {
+   assertEquals "$1" "$(grep '^apply-patches summary: ' "${FAKES}/output")" "$2"
 }
 
 assertTimes() {
@@ -181,7 +185,7 @@ apply-patches: all steps took 50 s (0m50s), ended at epoch 1050" \
    "applyPatches logs the epoch when each step and the whole run start and end, and how long they took"
 
 CLOCK_STEP=377 CHANGED_FILES="tools/fetch-resources.sh" runApplyPatches tmp/fetch-schematics.mbox "Regenerate the Java SDK"
-assertEquals "apply-patches: all steps took 1885 s (31m25s), ended at epoch 2885" "$(grep 'all steps took' "${FAKES}/output")" \
+assertEquals "apply-patches: all steps took 1885 s (31m25s), ended at epoch 2885" "$(grep '^apply-patches: all steps took' "${FAKES}/output")" \
    "applyPatches tells long durations in minutes and seconds too"
 
 JAVA_CHANGED_STATUS=1 runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
@@ -199,11 +203,26 @@ all steps" \
 FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
 assertEquals "apply-patches: release tests FAILED after 10 s (0m10s), ended at epoch 1040
 apply-patches: all steps FAILED after 50 s (0m50s), ended at epoch 1050" \
-   "$(grep 'FAILED after' "${FAKES}/output")" \
+   "$(grep '^apply-patches: .*FAILED after' "${FAKES}/output")" \
    "applyPatches logs how long the failing step and the whole run took"
+
+CHANGED_FILES="tools/fetch-resources.sh" runApplyPatches tmp/fetch-schematics.mbox "Regenerate the Java SDK"
+assertSummary "apply-patches summary: git am took 10 s (0m10s)
+apply-patches summary: git push took 10 s (0m10s)
+apply-patches summary: all steps took 50 s (0m50s)" \
+   "applyPatches ends with a summary of how long each step took, easy to find in a long output"
+assertEquals "apply-patches summary: all steps took 50 s (0m50s)" "$(tail -n 1 "${FAKES}/output")" \
+   "applyPatches prints the summary last"
+
+FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+assertSummary "apply-patches summary: git am took 10 s (0m10s)
+apply-patches summary: release tests FAILED after 10 s (0m10s)
+apply-patches summary: all steps FAILED after 50 s (0m50s)" \
+   "applyPatches ends with the summary also when a step fails"
 
 runApplyPatches
 assertTimes "" "applyPatches without arguments times nothing"
+assertSummary "" "applyPatches without arguments prints no summary"
 
 assertStopsAt() {
    local failingStep="$1"
