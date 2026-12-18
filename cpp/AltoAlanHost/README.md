@@ -14,7 +14,14 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   `connectAudioSink`.
 - Screen: `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
   `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives
-  every Alto point the same whole number of pixels.
+  every Alto point the same whole number of pixels. Each also places the screen's view in the page that panels leave
+  free: the first fills it, the second keeps the size it has on the whole page, centred in the free page.
+- Panels: `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
+  `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free; `PanelEdge`
+  (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
+  edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
+  `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in a panel and finds the button under a point;
+  `MouseButtonTouches` holds the button each finger touches and tells its `MouseButtonListener`.
 - Running: `AltoIIRunner` (the cycles of a frame; halts at what is not emulated yet), `RealTimePacer` (the cycles a
   real Alto runs in the time since the previous frame).
 - Runs: `SystemName` and `AltoSystem` (`AltoISystem`, `AltoIIXMSystem`: the Alto a run names, with its PROMs, system

@@ -5,6 +5,15 @@ points, in one of two scales: antialiased, as large as the page allows (`Antiali
 the same whole number of pixels for every Alto point (`PixelPerfectScaling`). Spreading two fingers shows the first,
 pinching them the second.
 
+## Panels
+
+Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
+`cpp/AltoAlanHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip with
+the handle that faces the screen) back towards the edge hides it, and several may be open at once. While a panel is
+open, the antialiased screen shrinks, in its proportions, into the page the panels leave free, and the pixel perfect one
+keeps its size and moves to the middle of that page, never off the page. Today only the right edge has a panel, the
+mouse buttons; the Alto keyboard (bottom) and the keyset (left) will follow.
+
 ## Build
 
 1. `./fetch-resources.sh`: the app bundles the Alto II PROMs and the dispatch PROM from
@@ -35,15 +44,16 @@ iPadOS shows its pointer, the Alto's mouse follows it by moves of its own (`Poin
 the pointer is hidden over the screen; if iPadOS locks the pointer, as the app asks, the mouse moves by its motion.
 
 The fingers move it too: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the buttons
-under the screen (`MouseButtonsView`) hold RED, YELLOW or BLUE while another finger drags. They are for fingers only
-(`FingerButton`): the mouse has buttons of its own. The Alto has one mouse: the USB one goes on from where a finger left
-the cursor, and is under the pointer again once it reaches an edge.
+of the right panel (`MouseButtonsView`, laid out by `MouseButtonsLayout`), RED, YELLOW and BLUE from left to right, hold
+each button while a finger touches it, several at once (`MouseButtonTouches`), while another finger drags. They are for
+fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons of its own. The Alto has one mouse:
+the USB one goes on from where a finger left the cursor, and is under the pointer again once it reaches an edge.
 
 ## Layout
 
 - `AltoAlan/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
   (`cpp/AltoAlanHost`), and, when one is chosen, starts it. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an
   `AltoAlanSession` (`cpp/AltoAlanHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
-  `AltoViewController` puts it over the mouse buttons, and hands
+  `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and hands
   the key presses to `InputDevices_iPad`, and `AltoAlanBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `AltoAlanTests/`: XCTest tests, run inside the app.
