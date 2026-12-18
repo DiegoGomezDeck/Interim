@@ -1,5 +1,6 @@
 #import "MouseButtonListenerSpy.hpp"
 #import "MouseButtonsView.h"
+#import "TypedTouchFake.h"
 
 #import <XCTest/XCTest.h>
 
@@ -13,23 +14,6 @@ static const CGPoint ON_BLUE       = { 160, 500 };
 static const CGPoint BETWEEN       = { 60, 500 };
 
 using Events = std::vector<std::string>;
-
-@interface TypedTouchFake : UITouch
-@property(nonatomic) UITouchType touchType;
-@property(nonatomic) CGPoint     location;
-@end
-
-@implementation TypedTouchFake
-
-- (UITouchType)type {
-  return self.touchType;
-}
-
-- (CGPoint)locationInView:(UIView*)view {
-  return self.location;
-}
-
-@end
 
 @interface MouseButtonsViewTests : XCTestCase
 @end
