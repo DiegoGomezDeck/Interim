@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "AntialiasedScaling.hpp"
+#include "EdgePanels.hpp"
 #include "GeometryPrinting.hpp"
 #include "PixelPerfectScaling.hpp"
 
@@ -78,4 +79,20 @@ TEST_CASE("ScreenScaling tells where the pixel perfect screen is in the page, th
   const PixelPerfectScaling scaling;
   CHECK(scaling.screenIn(IPAD_11_PAGE, IPAD_11_PAGE, ALTO, PIXELS_PER_POINT) == PageRect(114, 193, 606, 808));
   CHECK(scaling.screenIn(IPAD_11_PAGE, PageRect(0, 0, 634, 1194), ALTO, PIXELS_PER_POINT) == PageRect(14, 193, 606, 808));
+}
+
+TEST_CASE("AntialiasedScaling fits the screen to the 534 points the keyboard and the keyset leave free on an 11-inch iPad in portrait, as wide with the info panel open over it as without, where docked it left 174, a fifth of the page") {
+  const AntialiasedScaling scaling;
+  EdgePanels               panels;
+  panels.add(Edge::BOTTOM, 280);
+  panels.add(Edge::LEFT, 300);
+  panels.addOverlay(Edge::RIGHT, 360);
+  panels.open(Edge::BOTTOM);
+  panels.open(Edge::LEFT);
+  const PageRect closed = scaling.screenIn(IPAD_11_PAGE, panels.freeIn(IPAD_11_PAGE), ALTO, PIXELS_PER_POINT);
+  panels.open(Edge::RIGHT);
+  const PageRect open = scaling.screenIn(IPAD_11_PAGE, panels.freeIn(IPAD_11_PAGE), ALTO, PIXELS_PER_POINT);
+  CHECK(panels.freeIn(IPAD_11_PAGE) == PageRect(300, 0, 534, 914));
+  CHECK(open.width() == doctest::Approx(534));
+  CHECK(open == closed);
 }
