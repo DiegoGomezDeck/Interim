@@ -45,7 +45,7 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
   _altoAlan                      = std::make_unique<AltoAlan_iPad>(AltoAlanBundle::promFolder(), _catalogue->run(index), AltoAlanBundle::restrictedFolder());
   self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() input:_altoAlan->input()];
-  _pointerMouse                  = [[PointerMouse alloc] initWithScreenView:_altoAlan->screenView() mouseFollower:_altoAlan->mouseFollower()];
+  _pointerMouse                  = [[PointerMouse alloc] initWithScreenView:_altoAlan->screenView() pointer:_altoAlan->pointer()];
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];

@@ -19,6 +19,7 @@ AltoAlanSession::AltoAlanSession(const PROMImages* proms, const AltoSystem* syst
   _pacer(),
   _input(&_devices),
   _mouseFollower(&_mouseLocation, &_input),
+  _pointer(&_mouseLocation, &_mouseFollower, _screen.width(), _screen.height()),
   _speedMeter(ONE_SECOND_MILLIS),
   _host(host)
 {
@@ -44,8 +45,8 @@ PacedInput* AltoAlanSession::input() {
   return &_input;
 }
 
-MouseFollower* AltoAlanSession::mouseFollower() {
-  return &_mouseFollower;
+HostPointer* AltoAlanSession::pointer() {
+  return &_pointer;
 }
 
 void AltoAlanSession::step() {

@@ -1,0 +1,48 @@
+#ifndef FollowedMouse_hpp
+#define FollowedMouse_hpp
+
+#include "MouseFollower.hpp"
+#include "MouseLocation.hpp"
+#include "PacedInput.hpp"
+#include "fakes/IOAreaFake.hpp"
+#include "fakes/MouseMicrocodeFake.hpp"
+#include "input/InputDevices.hpp"
+#include "memory/XMMainMemory.hpp"
+
+
+class FollowedMouse {
+private:
+  IOAreaFake    _ioArea;
+  XMMainMemory  _mainMemory;
+  InputDevices  _devices;
+  PacedInput    _input;
+
+public:
+  const MouseLocation location;
+  MouseMicrocodeFake  microcode;
+  MouseFollower       follower;
+
+  FollowedMouse() :
+    _ioArea(),
+    _mainMemory(&_ioArea),
+    _devices(),
+    _input(&_devices),
+    location(&_mainMemory),
+    microcode(_devices.mouse(), &_mainMemory),
+    follower(&location, &_input)
+  {
+  }
+
+  void dragBy(int dx, int dy) {
+    _input.pacer()->mouseMoved(dx, dy);
+  }
+
+  void runFrame(int polls) {
+    follower.step();
+    microcode.poll(polls);
+  }
+
+};
+
+
+#endif

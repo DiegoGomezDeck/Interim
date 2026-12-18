@@ -52,14 +52,18 @@ void MouseFollower::follow(int x, int y) {
   _isFollowing = true;
 }
 
+void MouseFollower::stop() {
+  _isFollowing = false;
+  _hasMoved    = false;
+}
+
 void MouseFollower::step() {
   countStillFrames();
   if (!_isFollowing || !isMoveTaken()) {
     return;
   }
   if (isAt(_targetX, _targetY) || isKeptFromTarget()) {
-    _isFollowing = false;
-    _hasMoved    = false;
+    stop();
     return;
   }
   moveToTarget();

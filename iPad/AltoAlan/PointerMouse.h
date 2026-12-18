@@ -2,11 +2,11 @@
 
 @class AltoScreenView;
 
-class MouseFollower;
+class HostPointer;
 
 @interface PointerMouse : UIGestureRecognizer
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView mouseFollower:(MouseFollower*)mouseFollower NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithTarget:(id)target action:(SEL)action NS_UNAVAILABLE;
 

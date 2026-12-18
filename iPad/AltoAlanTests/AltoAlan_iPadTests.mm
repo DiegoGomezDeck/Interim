@@ -107,7 +107,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   for (int move = 0; move < SMALL_MOVES; move++) {
     smallMoves.input()->mouseMoved(5, 3);
   }
-  followed.mouseFollower()->follow(SMALL_MOVES * 5, SMALL_MOVES * 3);
+  followed.pointer()->moveTo(SMALL_MOVES * 5, SMALL_MOVES * 3);
   for (int step = 0; step < MOUSE_STEPS; step++) {
     followed.stepAfter(STEP_MILLIS);
     longMove.stepAfter(STEP_MILLIS);
@@ -116,6 +116,30 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertNotEqual(frameHash(longMove.screen()), CONTRALTO_2_EXECUTIVE);
   XCTAssertEqual(frameHash(smallMoves.screen()), frameHash(longMove.screen()));
   XCTAssertEqual(frameHash(followed.screen()), frameHash(longMove.screen()));
+}
+
+- (void)testMovesTheAltoMouseWithAFingerFromWhereThePointerLeftItAndNotBack {
+  SteppedAltoAlan_iPad pointed(xmsmallRun());
+  SteppedAltoAlan_iPad dragged(xmsmallRun());
+  for (SteppedAltoAlan_iPad* altoAlan : { &pointed, &dragged }) {
+    altoAlan->step();
+    for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
+      altoAlan->stepAfter(STEP_MILLIS);
+    }
+  }
+  pointed.pointer()->moveTo(300, 200);
+  dragged.pointer()->moveTo(200, 150);
+  for (int step = 0; step < MOUSE_STEPS; step++) {
+    pointed.stepAfter(STEP_MILLIS);
+    dragged.stepAfter(STEP_MILLIS);
+  }
+  dragged.input()->mouseMoved(100, 50);
+  dragged.pointer()->moveTo(200, 150);
+  for (int step = 0; step < MOUSE_STEPS; step++) {
+    pointed.stepAfter(STEP_MILLIS);
+    dragged.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertEqual(frameHash(dragged.screen()), frameHash(pointed.screen()));
 }
 
 - (void)testTypesTheKeysOfTheIPadAtTheExecutive {

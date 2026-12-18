@@ -30,6 +30,9 @@ void AltoAlan_iPad::load(DiskUnit unit, DiskPackFile* pack) {
 }
 
 void AltoAlan_iPad::step() {
+  if (_input.hasMotion()) {
+    _session.pointer()->yieldMouse();
+  }
   _input.handOverMotion();
   _session.step();
 }
@@ -42,8 +45,8 @@ InputDevices_iPad* AltoAlan_iPad::input() {
   return &_input;
 }
 
-MouseFollower* AltoAlan_iPad::mouseFollower() {
-  return _session.mouseFollower();
+HostPointer* AltoAlan_iPad::pointer() {
+  return _session.pointer();
 }
 
 const AltoScreen* AltoAlan_iPad::screen() const {

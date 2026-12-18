@@ -54,6 +54,10 @@ void InputDevices_iPad::mouseMoved(double dx, double dy) {
   _owedY += dy;
 }
 
+bool InputDevices_iPad::hasMotion() const {
+  return (int) _owedX != 0 || (int) _owedY != 0;
+}
+
 void InputDevices_iPad::handOverMotion() {
   const int x = takeWholePoints(&_owedX);
   const int y = takeWholePoints(&_owedY);

@@ -41,6 +41,8 @@ public:
 
   void follow(int x, int y);
 
+  void stop();
+
   void step();
 
 };

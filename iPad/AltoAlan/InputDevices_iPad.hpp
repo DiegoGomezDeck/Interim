@@ -33,6 +33,8 @@ public:
 
   void mouseMoved(double dx, double dy);
 
+  bool hasMotion() const;
+
   void handOverMotion();
 
   void mouseButtonDown(MouseButton button);

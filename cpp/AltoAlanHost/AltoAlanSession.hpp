@@ -7,6 +7,7 @@
 #include "AltoScreen.hpp"
 #include "AltoSystem.hpp"
 #include "FrameBufferScreen.hpp"
+#include "HostPointer.hpp"
 #include "MouseFollower.hpp"
 #include "MouseLocation.hpp"
 #include "PacedInput.hpp"
@@ -47,6 +48,7 @@ private:
   RealTimePacer                     _pacer;
   PacedInput                        _input;
   MouseFollower                     _mouseFollower;
+  HostPointer                       _pointer;
   SpeedMeter                        _speedMeter;
   AltoAlanSessionHost* const        _host;
 
@@ -71,7 +73,7 @@ public:
 
   PacedInput* input();
 
-  MouseFollower* mouseFollower();
+  HostPointer* pointer();
 
   void step();
 

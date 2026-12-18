@@ -1,45 +1,9 @@
 #include "doctest.h"
 
-#include "MouseFollower.hpp"
-#include "MouseLocation.hpp"
-#include "PacedInput.hpp"
-#include "fakes/IOAreaFake.hpp"
-#include "fakes/MouseMicrocodeFake.hpp"
-#include "input/InputDevices.hpp"
-#include "memory/XMMainMemory.hpp"
+#include "fakes/FollowedMouse.hpp"
 
 
 static const int FRAME_POLLS = 400;
-
-class FollowedMouse {
-private:
-  IOAreaFake    _ioArea;
-  XMMainMemory  _mainMemory;
-  InputDevices  _devices;
-  PacedInput    _input;
-
-public:
-  const MouseLocation location;
-  MouseMicrocodeFake  microcode;
-  MouseFollower       follower;
-
-  FollowedMouse() :
-    _ioArea(),
-    _mainMemory(&_ioArea),
-    _devices(),
-    _input(&_devices),
-    location(&_mainMemory),
-    microcode(_devices.mouse(), &_mainMemory),
-    follower(&location, &_input)
-  {
-  }
-
-  void runFrame(int polls) {
-    follower.step();
-    microcode.poll(polls);
-  }
-
-};
 
 static void checkIsAt(const FollowedMouse& mouse, int x, int y) {
   CHECK(mouse.location.x() == x);
@@ -113,4 +77,12 @@ TEST_CASE("MouseFollower leaves the mouse where something else moves it after it
   }
   checkIsAt(mouse, 50, 100);
   CHECK(mouse.microcode.steps == steps);
+}
+
+TEST_CASE("MouseFollower stopped before its move leaves the Alto's mouse where it is") {
+  FollowedMouse mouse;
+  mouse.follower.follow(100, 150);
+  mouse.follower.stop();
+  mouse.runFrame(FRAME_POLLS);
+  CHECK(mouse.microcode.steps == 0);
 }

@@ -4,6 +4,7 @@
 #import <XCTest/XCTest.h>
 
 #include "FrameBufferScreen.hpp"
+#include "HostPointer.hpp"
 #include "MouseFollower.hpp"
 #include "MouseLocation.hpp"
 #include "PacedInput.hpp"
@@ -55,6 +56,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
   std::unique_ptr<MouseLocation>     _mouseLocation;
   std::unique_ptr<PacedInput>        _paced;
   std::unique_ptr<MouseFollower>     _mouseFollower;
+  std::unique_ptr<HostPointer>       _pointer;
   AltoScreenView*                    _screenView;
   PointerMouse*                      _mouse;
 }
@@ -66,10 +68,11 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
   _mouseLocation    = std::make_unique<MouseLocation>(_mainMemory.get());
   _paced            = std::make_unique<PacedInput>(&_devices);
   _mouseFollower    = std::make_unique<MouseFollower>(_mouseLocation.get(), _paced.get());
+  _pointer          = std::make_unique<HostPointer>(_mouseLocation.get(), _mouseFollower.get(), _screen->width(), _screen->height());
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _screenView.frame = TWICE_THE_ALTO_SCREEN_LOWER;
   [_screenView layoutIfNeeded];
-  _mouse = [[PointerMouse alloc] initWithScreenView:_screenView mouseFollower:_mouseFollower.get()];
+  _mouse = [[PointerMouse alloc] initWithScreenView:_screenView pointer:_pointer.get()];
 }
 
 - (void)testMovesTheAltoMouseUnderTheHoveringPointer {

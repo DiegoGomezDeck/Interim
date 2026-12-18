@@ -4,21 +4,21 @@
 
 #import <UIKit/UIGestureRecognizerSubclass.h>
 
-#include "MouseFollower.hpp"
+#include "HostPointer.hpp"
 
 @interface PointerMouse () <UIPointerInteractionDelegate>
 @end
 
 @implementation PointerMouse {
   __weak AltoScreenView* _screenView;
-  MouseFollower*         _mouseFollower;
+  HostPointer*           _pointer;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView mouseFollower:(MouseFollower*)mouseFollower {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer {
   self = [super initWithTarget:nil action:nil];
   if (self) {
     _screenView            = screenView;
-    _mouseFollower         = mouseFollower;
+    _pointer               = pointer;
     self.allowedTouchTypes = @[ @(UITouchTypeIndirectPointer) ];
     [screenView addGestureRecognizer:self];
     [screenView addGestureRecognizer:[[UIHoverGestureRecognizer alloc] initWithTarget:self action:@selector(pointerHovered:)]];
@@ -49,7 +49,7 @@
 
 - (void)moveMouseTo:(CGPoint)point {
   const CGPoint altoPoint = [_screenView altoPointAt:point];
-  _mouseFollower->follow((int) altoPoint.x, (int) altoPoint.y);
+  _pointer->moveTo((int) altoPoint.x, (int) altoPoint.y);
 }
 
 - (UIPointerStyle*)pointerInteraction:(UIPointerInteraction*)interaction styleForRegion:(UIPointerRegion*)region {

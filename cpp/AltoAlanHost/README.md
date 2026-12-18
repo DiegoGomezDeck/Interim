@@ -20,7 +20,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
 - Speed: `Speed`, `SpeedMeter`, `SpeedText`.
 - Input: `PacedInput` (the core's `InputPacer` and `PastedText`), `HIDKeyCodes` (USB HID usages of the keyboard page
   0x07, as an iPad reports its keys, to `AltoKey` and `KeysetKey`, the keys the web's `KeyboardEventCodes` maps),
-  `MouseFollower` (moves the mouse to a point of the screen from where `MouseLocation` reads it, MOUSEX and MOUSEY).
+  `MouseFollower` (moves the mouse to a point of the screen from where `MouseLocation` reads it, MOUSEX and MOUSEY),
+  `HostPointer` (a pointer with a place of its own, as iPadOS's, that shares the mouse with a finger).
 - Sound: `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`.
 - Activity: `AltoIIActivity`, `DiabloLights`, `ActivityJSON`.
 - Runs: `RunCatalogue`, the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/AltoAlanPlatform` reads a
