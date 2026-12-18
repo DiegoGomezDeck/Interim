@@ -1,4 +1,5 @@
 #import "HardwareMouse.h"
+#import "TextSource.h"
 
 #import <UIKit/UIKit.h>
 
@@ -19,6 +20,7 @@ class InputDevices_iPad;
 
 @property(nonatomic, readonly) EdgePanelsController*     panels;
 @property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
+@property(nonatomic) id<TextSource>                       clipboard;
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iPad*)input NS_DESIGNATED_INITIALIZER;
 
@@ -27,5 +29,7 @@ class InputDevices_iPad;
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 - (BOOL)isPointerLocked;
+
+- (void)pasteFromClipboard;
 
 @end

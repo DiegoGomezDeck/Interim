@@ -7,6 +7,7 @@
 #import "InputDevices_iPad.hpp"
 #import "KeysetView.h"
 #import "PageGeometry.hpp"
+#import "PasteboardTextSource.h"
 #import "RightPanelView.h"
 #import "TouchMouse.h"
 
@@ -47,6 +48,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
     _rightPanel   = [[RightPanelView alloc] initWithListener:input infoView:panelInfoView];
     _keyboard     = [[AltoKeyboardView alloc] initWithListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
+    _clipboard    = [[PasteboardTextSource alloc] init];
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
     panelInfoView.delegate = self;
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
@@ -118,6 +120,13 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   return [presses objectsPassingTest:^BOOL(UIPress* press, BOOL* stop) {
     return press.key == nil || !self->_input->keyUp((int) press.key.keyCode);
   }];
+}
+
+- (void)pasteFromClipboard {
+  NSString* text = self.clipboard.text;
+  if (text.length > 0) {
+    _input->paste(text.UTF8String);
+  }
 }
 
 - (void)mouseMovedByX:(double)dx y:(double)dy {
