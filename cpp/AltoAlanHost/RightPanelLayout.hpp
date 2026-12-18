@@ -17,6 +17,8 @@ public:
 
   PageRect runsButtonFrame() const;
 
+  PageRect infoFrame() const;
+
   PageRect mouseButtonsArea() const;
 
 };
