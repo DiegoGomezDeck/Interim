@@ -15,6 +15,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
 
 @implementation AltoViewController {
   AltoScreenView*    _screenView;
+  InfoView*          _infoView;
   InputDevices_iPad* _input;
   HardwareMouse*     _mouse;
   TouchMouse*        _touchMouse;
@@ -22,10 +23,11 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   AltoKeyboardView*  _keyboard;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView input:(InputDevices_iPad*)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screenView   = screenView;
+    _infoView     = infoView;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];

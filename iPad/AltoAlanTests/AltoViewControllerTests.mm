@@ -3,6 +3,7 @@
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
 #import "EdgePanelsController.h"
+#import "InfoView.h"
 #import "InputDevices_iPad.hpp"
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
@@ -13,6 +14,7 @@
 #include "Edge.hpp"
 #include "FrameBufferScreen.hpp"
 #include "PacedInput.hpp"
+#include "Run.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
@@ -25,6 +27,10 @@ static const CGPoint LEFTWARDS        = { -100, 0 };
 static const CGPoint AT_BOTTOM_EDGE   = { 417, 1190 };
 static const CGPoint UPWARDS          = { 0, -100 };
 static const CGFloat HALF_POINT       = 0.5;
+
+static Run blankRun() {
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false);
+}
 
 @interface PointerLockCounter : AltoViewController
 @property(nonatomic) int  pointerLockRequests;
@@ -76,6 +82,7 @@ static const CGFloat HALF_POINT       = 0.5;
   std::unique_ptr<PacedInput>        _paced;
   std::unique_ptr<InputDevices_iPad> _input;
   AltoScreenView*                    _screenView;
+  InfoView*                          _infoView;
   AltoViewController*                _controller;
   NSSet<UIPress*>*                   _pressesOfA;
   PresentationRecorder*              _recorder;
@@ -86,7 +93,8 @@ static const CGFloat HALF_POINT       = 0.5;
   _paced      = std::make_unique<PacedInput>(&_devices);
   _input      = std::make_unique<InputDevices_iPad>(_paced.get());
   _screenView = [[AltoScreenView alloc] initWithScreen:&_screen];
-  _controller = [[AltoViewController alloc] initWithScreenView:_screenView input:_input.get()];
+  _infoView   = [[InfoView alloc] initWithRun:blankRun()];
+  _controller = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView input:_input.get()];
   _pressesOfA = [NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardA]];
 }
 
@@ -112,7 +120,7 @@ static const CGFloat HALF_POINT       = 0.5;
 }
 
 - (void)testAsksForThePointerLockAgainWhenTheSystemDropsItOrTheAppComesBack {
-  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil input:nullptr];
+  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil infoView:nil input:nullptr];
   controller.pointerLockRequests = 0;
   [NSNotificationCenter.defaultCenter postNotificationName:UIPointerLockStateDidChangeNotification object:nil];
   XCTAssertEqual(controller.pointerLockRequests, 1);
@@ -122,7 +130,7 @@ static const CGFloat HALF_POINT       = 0.5;
 
 - (void)testMovesTheAltoMouseByItsMotionOnlyWhileThePointerIsLocked {
   InputDevices        moved;
-  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil input:_input.get()];
+  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil infoView:nil input:_input.get()];
   moved.mouseMoved(4, 3);
   [controller mouseMovedByX:4 y:3];
   controller.lockedByTheSystem = YES;
@@ -166,7 +174,7 @@ static const CGFloat HALF_POINT       = 0.5;
   const FrameBuffer       frame;
   const FrameBufferScreen altoScreen(&frame);
   _screenView = [[AltoScreenView alloc] initWithScreen:&altoScreen];
-  _controller = [[AltoViewController alloc] initWithScreenView:_screenView input:_input.get()];
+  _controller = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView input:_input.get()];
   [self layOutThePage];
   [_screenView showPixelPerfect];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
@@ -223,7 +231,7 @@ static const CGFloat HALF_POINT       = 0.5;
 }
 
 - (UIAlertController*)tapRuns {
-  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView input:_input.get()];
+  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView infoView:_infoView input:_input.get()];
   _runsRequests        = [[RunsRequestCounter alloc] init];
   _recorder.delegate   = _runsRequests;
   _recorder.view.frame = IPAD_11_PRO_PAGE;
