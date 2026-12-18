@@ -157,8 +157,16 @@
           .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
       }
 
+      function writeInTheURL(drive, value) {
+        var url = new URL(location.href);
+        drive.parameters.forEach(function(parameter) { url.searchParams.delete(parameter); });
+        url.searchParams.set(drive.parameters[0], value);
+        history.replaceState(history.state, "", url);
+      }
+
       function changeDrive(unit, value) {
         packSources[unit] = serverPack(value === NO_PACK ? "" : value);
+        writeInTheURL(DRIVES[unit], value);
         boot();
       }
 

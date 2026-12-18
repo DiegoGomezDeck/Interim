@@ -557,6 +557,24 @@ async function testAppOffersThePackOfTheURLWithNoPackList(browser, origin) {
   await context.close();
 }
 
+async function urlParameters(page) {
+  return page.evaluate(() => ({ parameters: Array.from(new URLSearchParams(location.search).entries()).sort().map(entry => entry.join('=')).join('&'), history: history.length }));
+}
+
+async function testAppWritesTheChosenPacksInTheURL(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere&disk=games.dsk', [['**/nowhere/Disks/index.json', servePackList(['games.dsk', 'xmsmall.dsk'])]]);
+  await driveChoices(page);
+  const before = await urlParameters(page);
+  await page.selectOption('#altoDrive1', 'xmsmall.dsk');
+  const drive1 = await urlParameters(page);
+  await page.selectOption('#altoDrive0', 'none');
+  const drive0 = await urlParameters(page);
+  check('app: choosing a pack in drive 1 writes it in the URL as disk1, in place, with no new history entry', drive1.parameters === 'disk=games.dsk&disk1=xmsmall.dsk&resources=nowhere' && drive1.history === before.history, JSON.stringify({ before, drive1 }));
+  check('app: choosing None in drive 0 writes disk0=none in the URL in place of its alias disk', drive0.parameters === 'disk0=none&disk1=xmsmall.dsk&resources=nowhere' && drive0.history === before.history, JSON.stringify(drive0));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function drivesDisabled(page) {
   return page.evaluate(() => ['altoDrive0', 'altoDrive1'].map(id => document.getElementById(id).disabled));
 }
@@ -909,6 +927,7 @@ function launchOptions() {
     await testAppSaysItCannotFetchThePROMs(browser, origin);
     await testAppOffersTheServerPacksInEachDrive(browser, origin);
     await testAppOffersThePackOfTheURLWithNoPackList(browser, origin);
+    await testAppWritesTheChosenPacksInTheURL(browser, origin);
     await testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppShowsAnIdleActivityPanel(browser, origin);
