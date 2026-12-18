@@ -53,7 +53,14 @@ Alto I.
 ## Keyboard
 
 A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/AltoAlanHost`): the left arrow is ←, the
-down arrow LF, F1-F3 the blank keys, F4 LOCK and F5-F9 the keyset. The keys the Alto lacks, as Command, go to iPadOS.
+down arrow LF, F1-F3 the blank keys, F4 LOCK and F5-F9 the keyset. The keys the Alto lacks, as Command, go to iPadOS,
+and so do the keys pressed while Command is held, for its shortcuts.
+
+Command-V pastes: `AltoViewController` sends `paste:` for it, as iPadOS's Edit menu does, and `pasteFromClipboard`
+reads the text of its clipboard (a `TextSource`: the general pasteboard of iPadOS, through `PasteboardTextSource`) and
+hands it to `PacedInput`, whose `PastedText` types it on the Alto as the web does: only while no key the user pressed
+waits or is held, a line break as RETURN, skipping what the Alto keyboard cannot type, up to 16384 keystrokes. An
+empty clipboard types nothing.
 
 With none, the bottom panel (280 points) draws the Alto's own keyboard (`AltoKeyboardView`, laid out by
 `AltoKeyboardLayout`): the 61 keys of the Microswitch keyboard in its five rows, the three blank keys too, at the right
