@@ -14,14 +14,14 @@
   HostPointer*           _pointer;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer {
+- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer {
   self = [super initWithTarget:nil action:nil];
   if (self) {
     _screenView            = screenView;
     _pointer               = pointer;
     self.allowedTouchTypes = @[ @(UITouchTypeIndirectPointer) ];
-    [screenView addGestureRecognizer:self];
-    [screenView addGestureRecognizer:[[UIHoverGestureRecognizer alloc] initWithTarget:self action:@selector(pointerHovered:)]];
+    [page addGestureRecognizer:self];
+    [page addGestureRecognizer:[[UIHoverGestureRecognizer alloc] initWithTarget:self action:@selector(pointerHovered:)]];
     [screenView addInteraction:[[UIPointerInteraction alloc] initWithDelegate:self]];
   }
   return self;

@@ -6,7 +6,7 @@ class HostPointer;
 
 @interface PointerMouse : UIGestureRecognizer
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithTarget:(id)target action:(SEL)action NS_UNAVAILABLE;
 

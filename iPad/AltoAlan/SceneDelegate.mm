@@ -51,7 +51,7 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
   AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() infoView:_altoAlan->infoView() panelInfoView:_altoAlan->panelInfoView() input:_altoAlan->input()];
   alto.delegate                  = self;
   self.window.rootViewController = alto;
-  _pointerMouse                  = [[PointerMouse alloc] initWithScreenView:_altoAlan->screenView() pointer:_altoAlan->pointer()];
+  _pointerMouse                  = [[PointerMouse alloc] initWithPage:alto.view screenView:_altoAlan->screenView() pointer:_altoAlan->pointer()];
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];

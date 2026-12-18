@@ -41,8 +41,9 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
 
 - (UIScreenEdgePanGestureRecognizer*)swipeFromEdge:(Edge)edge {
   UIScreenEdgePanGestureRecognizer* swipe = [[UIScreenEdgePanGestureRecognizer alloc] initWithTarget:self action:@selector(swiped:)];
-  swipe.edges    = [self rectEdgeOf:edge];
-  swipe.delegate = self;
+  swipe.edges             = [self rectEdgeOf:edge];
+  swipe.delegate          = self;
+  swipe.allowedTouchTypes = @[ @(UITouchTypeDirect) ];
   return swipe;
 }
 
@@ -134,7 +135,7 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer*)other {
-  return YES;
+  return ![other isKindOfClass:UIHoverGestureRecognizer.class];
 }
 
 @end

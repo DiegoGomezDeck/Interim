@@ -87,6 +87,16 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   XCTAssertFalse([edgeSwipe.delegate gestureRecognizer:edgeSwipe shouldReceiveTouch:finger]);
 }
 
+- (void)testLeavesTheDragsOfThePointerFromAnEdgeToTheAltoMouse {
+  XCTAssertEqualObjects([self edgeSwipe].allowedTouchTypes, @[ @(UITouchTypeDirect) ]);
+}
+
+- (void)testLetsThePointerHoverWithoutWaitingForASwipe {
+  UIScreenEdgePanGestureRecognizer* edgeSwipe = [self edgeSwipe];
+  XCTAssertFalse([edgeSwipe.delegate gestureRecognizer:edgeSwipe shouldBeRequiredToFailByGestureRecognizer:[[UIHoverGestureRecognizer alloc] init]]);
+  XCTAssertTrue([edgeSwipe.delegate gestureRecognizer:edgeSwipe shouldBeRequiredToFailByGestureRecognizer:[[UIPanGestureRecognizer alloc] init]]);
+}
+
 - (void)testSlidesThePanelInWithAnAnimation {
   UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
   UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];

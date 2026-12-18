@@ -18,6 +18,7 @@
 
 static const int    FRAMES                      = 10;
 static const int    FRAME_POLLS                 = 400;
+static const CGRect PAGE_AROUND_THE_SCREEN      = { { 0, 0 }, { 1300, 1800 } };
 static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
 
 @interface HoverFake : UIHoverGestureRecognizer
@@ -57,6 +58,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
   std::unique_ptr<PacedInput>        _paced;
   std::unique_ptr<MouseFollower>     _mouseFollower;
   std::unique_ptr<HostPointer>       _pointer;
+  UIView*                            _page;
   AltoScreenView*                    _screenView;
   PointerMouse*                      _mouse;
 }
@@ -72,7 +74,9 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _screenView.frame = TWICE_THE_ALTO_SCREEN_LOWER;
   [_screenView layoutIfNeeded];
-  _mouse = [[PointerMouse alloc] initWithScreenView:_screenView pointer:_pointer.get()];
+  _page = [[UIView alloc] initWithFrame:PAGE_AROUND_THE_SCREEN];
+  [_page addSubview:_screenView];
+  _mouse = [[PointerMouse alloc] initWithPage:_page screenView:_screenView pointer:_pointer.get()];
 }
 
 - (void)testMovesTheAltoMouseUnderTheHoveringPointer {
@@ -97,9 +101,17 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
   [self checkAltoMouseIsAtX:605 y:807];
 }
 
+- (void)testHearsThePointerOnAllThePageSoTheAltoMouseReachesTheEdgesAndComesBackWithIt {
+  NSUInteger hovers = 0;
+  for (UIGestureRecognizer* recognizer in _page.gestureRecognizers) {
+    hovers += [recognizer isKindOfClass:UIHoverGestureRecognizer.class] ? 1 : 0;
+  }
+  XCTAssertEqual(hovers, 1u);
+  XCTAssertTrue([_page.gestureRecognizers containsObject:_mouse]);
+}
+
 - (void)testListensToThePointerAndNotToTheFingers {
   XCTAssertEqualObjects(_mouse.allowedTouchTypes, @[ @(UITouchTypeIndirectPointer) ]);
-  XCTAssertTrue([_screenView.gestureRecognizers containsObject:_mouse]);
 }
 
 - (void)testHidesThePointerOfTheIPadOverTheScreen {
