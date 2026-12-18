@@ -31,7 +31,7 @@ void PastedText::addKeystroke(AltoKey key, bool shifted) {
 }
 
 void PastedText::typeOn(InputPacer* pacer) {
-  if (isEmpty() || pacer->hasWaitingChanges()) {
+  if (isEmpty() || pacer->hasWaitingChanges() || pacer->isAnyKeyDown()) {
     return;
   }
   typeFirstOn(pacer);

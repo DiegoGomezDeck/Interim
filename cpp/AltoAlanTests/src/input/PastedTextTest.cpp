@@ -149,3 +149,31 @@ TEST_CASE("PastedText hands InputPacer one character's changes only when it has 
   }
   CHECK(typing.typeAll() == expected.keyboards());
 }
+
+TEST_CASE("PastedText waits while the host holds a key down, so a shift the user holds does not turn its lower case upper case, nor a CTRL held from the paste shortcut into control characters; it types once the key is up") {
+  const int    holds = 3;
+  PastedTyping typing;
+  InputDevices ctrlDown;
+  ctrlDown.keyDown(AltoKey::CTRL);
+  typing.pacer().keyDown(AltoKey::CTRL);
+  typing.paste("a");
+  typing.text().typeOn(&typing.pacer());
+  CHECK(typing.keyboard() == keyboardOf(ctrlDown));
+  for (int hold = 0; hold < holds; hold++) {
+    CHECK(typing.hold() == keyboardOf(ctrlDown));
+  }
+  CHECK_FALSE(typing.text().isEmpty());
+  typing.pacer().keyUp(AltoKey::CTRL);
+  CHECK(typing.typeAll() == Keystrokes().release(AltoKey::CTRL).type(AltoKey::A).keyboards());
+}
+
+TEST_CASE("PastedText lets a key the user presses while it types in between two characters, never inside one") {
+  PastedTyping typing;
+  typing.paste("AB");
+  typing.text().typeOn(&typing.pacer());
+  typing.pacer().keyDown(AltoKey::X);
+  typing.pacer().keyUp(AltoKey::X);
+  const std::vector<KeyboardWords> expected = Keystrokes().press(AltoKey::SHIFT_RIGHT).press(AltoKey::A).release(AltoKey::A).release(AltoKey::SHIFT_RIGHT)
+                                                          .type(AltoKey::X).typeShifted(AltoKey::B).keyboards();
+  CHECK(typing.typeAll() == expected);
+}
