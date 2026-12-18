@@ -76,3 +76,33 @@ TEST_CASE("EdgePanels grips each panel by a strip that faces the middle of the p
   CHECK(panels.gripIn(Edge::RIGHT, bounds) == PageRect(0, 0, EdgePanels::GRIP, 1000));
   CHECK(panels.contentIn(Edge::RIGHT, bounds) == PageRect(EdgePanels::GRIP, 0, 200 - EdgePanels::GRIP, 1000));
 }
+
+TEST_CASE("EdgePanels tells which of its panels are overlays, laid over the page, and which are docked, the rest") {
+  EdgePanels panels;
+  panels.add(Edge::BOTTOM, KEYBOARD);
+  panels.addOverlay(Edge::RIGHT, BUTTONS);
+  CHECK(panels.has(Edge::RIGHT));
+  CHECK(panels.isOverlay(Edge::RIGHT));
+  CHECK_FALSE(panels.isOverlay(Edge::BOTTOM));
+  CHECK_FALSE(panels.isOverlay(Edge::LEFT));
+}
+
+TEST_CASE("EdgePanels shows an open overlay panel along its edge, as a docked one, but leaves the page under it free") {
+  EdgePanels panels;
+  panels.addOverlay(Edge::RIGHT, BUTTONS);
+  panels.open(Edge::RIGHT);
+  CHECK(panels.frameIn(Edge::RIGHT, PAGE) == PageRect(600, 0, 200, 1000));
+  CHECK(panels.freeIn(PAGE) == PAGE);
+}
+
+TEST_CASE("EdgePanels leaves free what the docked panels leave, whether an overlay panel is open or not") {
+  EdgePanels panels;
+  panels.add(Edge::BOTTOM, KEYBOARD);
+  panels.add(Edge::LEFT, KEYSET);
+  panels.addOverlay(Edge::RIGHT, BUTTONS);
+  panels.open(Edge::RIGHT);
+  panels.open(Edge::LEFT);
+  panels.open(Edge::BOTTOM);
+  CHECK(panels.freeIn(PAGE) == PageRect(120, 0, 680, 700));
+  CHECK(panels.frameIn(Edge::RIGHT, PAGE) == PageRect(600, 0, 200, 700));
+}

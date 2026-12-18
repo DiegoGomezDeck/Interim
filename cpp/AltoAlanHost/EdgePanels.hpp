@@ -12,6 +12,7 @@ class EdgePanels {
 private:
   std::map<Edge, double> _thickness;
   std::set<Edge>         _open;
+  std::set<Edge>         _overlays;
 
   PageRect roomFor(Edge edge, const PageRect& page) const;
 
@@ -20,7 +21,11 @@ public:
 
   void add(Edge edge, double thickness);
 
+  void addOverlay(Edge edge, double thickness);
+
   bool has(Edge edge) const;
+
+  bool isOverlay(Edge edge) const;
 
   bool isOpen(Edge edge) const;
 
