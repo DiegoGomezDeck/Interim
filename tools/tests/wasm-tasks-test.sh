@@ -126,8 +126,8 @@ assertRecorded "python3 -m http.server 8000 --bind 127.0.0.1 --directory ${FAKE_
    "serveWasm serves the release page on 127.0.0.1:8000 with python3"
 assertEquals "${FAKE_RESOURCES}/restricted" "$(readlink "${FAKE_BUILD}/release/app/restricted")" \
    "serveWasm links the page's restricted/ to the checkout's resources/restricted, never copied"
-assertOutput "AltoAlan: http://127.0.0.1:8000/?resources=restricted/contralto2&disk=xmsmall.dsk" \
-   "serveWasm prints the page's address, booting xmsmall.dsk from the served resources"
+assertOutput "AltoAlan: http://127.0.0.1:8000/" \
+   "serveWasm prints the page's address, which boots xmsmall.dsk from the served resources with no parameters"
 
 WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm debug 9000
 assertRecorded "python3 -m http.server 9000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/debug/app" \

@@ -186,7 +186,7 @@ serveWasm() {
       exit 1
    fi
    ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
-   echo "AltoAlan: http://127.0.0.1:${port}/?resources=restricted/contralto2&disk=xmsmall.dsk"
+   echo "AltoAlan: http://127.0.0.1:${port}/"
    python3 -m http.server "${port}" --bind 127.0.0.1 --directory "${page}"
 }
 
