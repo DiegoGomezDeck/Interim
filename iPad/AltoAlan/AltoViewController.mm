@@ -122,6 +122,18 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   }];
 }
 
+- (NSArray<UIKeyCommand*>*)keyCommands {
+  return @[[UIKeyCommand keyCommandWithInput:@"v" modifierFlags:UIKeyModifierCommand action:@selector(paste:)]];
+}
+
+- (BOOL)canPerformAction:(SEL)action withSender:(id)sender {
+  return action == @selector(paste:) || [super canPerformAction:action withSender:sender];
+}
+
+- (void)paste:(id)sender {
+  [self pasteFromClipboard];
+}
+
 - (void)pasteFromClipboard {
   NSString* text = self.clipboard.text;
   if (text.length > 0) {

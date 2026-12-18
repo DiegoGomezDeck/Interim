@@ -74,4 +74,24 @@ static Run blankRun() {
   XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
 }
 
+- (void)testPastesWithCommandVOfAHardwareKeyboard {
+  NSArray<UIKeyCommand*>* commands = _controller.keyCommands;
+  XCTAssertEqual(commands.count, 1u);
+  XCTAssertEqualObjects(commands.firstObject.input, @"v");
+  XCTAssertEqual(commands.firstObject.modifierFlags, UIKeyModifierCommand);
+  XCTAssertTrue(commands.firstObject.action == @selector(paste:));
+}
+
+- (void)testThePasteActionTypesTheTextOfTheClipboardOnTheAlto {
+  _clipboard.text = @"a";
+  [_controller paste:nil];
+  _paced->elapse(HOLD);
+  _expected.keyDown(AltoKey::A);
+  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
+}
+
+- (void)testCanPerformThePasteActionForTheMenuOfIPadOS {
+  XCTAssertTrue([_controller canPerformAction:@selector(paste:) withSender:nil]);
+}
+
 @end
