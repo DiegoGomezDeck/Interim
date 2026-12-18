@@ -244,6 +244,23 @@ static Run blankRun() {
   [mouseButtons touchEnded:finger];
 }
 
+- (void)testHoldsAQuickTapOfAMouseButtonAboveTheKeyboardSixFields {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_BOTTOM_EDGE by:UPWARDS];
+  [_controller.view layoutIfNeeded];
+  MouseButtonsView* mouseButtons = (MouseButtonsView*) [self inKeyboardPanel:MouseButtonsView.class];
+  NSObject*         finger       = [[NSObject alloc] init];
+  InputDevices      redDown;
+  InputDevices      idle;
+  redDown.mouseButtonDown(MouseButton::RED);
+  [mouseButtons touch:finger beganAt:CGPointMake(10, CGRectGetMidY(mouseButtons.bounds))];
+  [mouseButtons touchEnded:finger];
+  _paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES - 1);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, redDown));
+  _paced->elapse(1);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
+}
+
 - (void)testShowsTheKeysetInThePanelOfTheLeftEdge {
   [self layOutThePage];
   XCTAssertNotNil([self keyset]);
@@ -267,6 +284,23 @@ static Run blankRun() {
   [keyset touch:finger beganAt:CGPointMake(CGRectGetMidX(keyset.bounds), CGRectGetMidY(keyset.bounds))];
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, middleKeyDown));
   [keyset touchEnded:finger];
+}
+
+- (void)testHoldsAQuickTapOfAKeysetKeySixFields {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_LEFT_EDGE by:RIGHTWARDS];
+  [_controller.view layoutIfNeeded];
+  KeysetView*  keyset = [self keyset];
+  NSObject*    finger = [[NSObject alloc] init];
+  InputDevices middleKeyDown;
+  InputDevices idle;
+  middleKeyDown.keysetKeyDown(KeysetKey::KEY_2);
+  [keyset touch:finger beganAt:CGPointMake(CGRectGetMidX(keyset.bounds), CGRectGetMidY(keyset.bounds))];
+  [keyset touchEnded:finger];
+  _paced->elapse((int) InputPacer::KEYSET_KEY_HOLD_CYCLES - 1);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, middleKeyDown));
+  _paced->elapse(1);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
 }
 
 - (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFrom {
