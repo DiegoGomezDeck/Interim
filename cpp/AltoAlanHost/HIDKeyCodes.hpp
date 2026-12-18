@@ -42,8 +42,10 @@ private:
   static constexpr int KEYBOARD_NON_US_BACKSLASH    = 0x64;
   static constexpr int KEYBOARD_LEFT_CONTROL        = 0xE0;
   static constexpr int KEYBOARD_LEFT_SHIFT          = 0xE1;
+  static constexpr int KEYBOARD_LEFT_GUI            = 0xE3;
   static constexpr int KEYBOARD_RIGHT_CONTROL       = 0xE4;
   static constexpr int KEYBOARD_RIGHT_SHIFT         = 0xE5;
+  static constexpr int KEYBOARD_RIGHT_GUI           = 0xE7;
 
   std::map<int, AltoKey>   _altoKeys;
   std::map<int, KeysetKey> _keysetKeys;
@@ -66,6 +68,8 @@ public:
   bool isKeysetKey(int usage) const;
 
   KeysetKey keysetKey(int usage) const;
+
+  bool isCommand(int usage) const;
 
 };
 

@@ -85,3 +85,7 @@ bool HIDKeyCodes::isKeysetKey(int usage) const {
 KeysetKey HIDKeyCodes::keysetKey(int usage) const {
   return _keysetKeys.at(usage);
 }
+
+bool HIDKeyCodes::isCommand(int usage) const {
+  return usage == KEYBOARD_LEFT_GUI || usage == KEYBOARD_RIGHT_GUI;
+}

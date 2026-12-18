@@ -50,6 +50,7 @@ static const int KEYBOARD_LEFT_GUI            = 0xE3;
 static const int KEYBOARD_RIGHT_CONTROL       = 0xE4;
 static const int KEYBOARD_RIGHT_SHIFT         = 0xE5;
 static const int KEYBOARD_RIGHT_ALT           = 0xE6;
+static const int KEYBOARD_RIGHT_GUI           = 0xE7;
 
 TEST_CASE("HIDKeyCodes maps the USB HID usages of the letter and digit keys (keyboard page 0x07: a is 0x04, 1 is 0x1E, 0 is 0x27) to the AltoKeys of the same name") {
   const HIDKeyCodes codes;
@@ -124,4 +125,12 @@ TEST_CASE("HIDKeyCodes leaves the usages of keys the Alto lacks to the system: F
     CHECK(!codes.isKeysetKey(usage));
   }
   CHECK(codes.isAltoKey(KEYBOARD_A));
+}
+
+TEST_CASE("HIDKeyCodes tells the usages of Command (left and right GUI), whose shortcuts, as Command-V, belong to iPadOS") {
+  const HIDKeyCodes codes;
+  CHECK(codes.isCommand(KEYBOARD_LEFT_GUI));
+  CHECK(codes.isCommand(KEYBOARD_RIGHT_GUI));
+  CHECK(!codes.isCommand(KEYBOARD_RIGHT_ALT));
+  CHECK(!codes.isCommand(KEYBOARD_A));
 }
