@@ -36,3 +36,29 @@ TEST_CASE("ResamplingAudioSink holds each sample for two frames of a device of 2
   CHECK(sink.nextLevel() == -0.5f);
   CHECK(sink.nextLevel() == -0.5f);
 }
+
+TEST_CASE("ResamplingAudioSink plays 13 samples in 48 frames of a device of 48 kHz") {
+  const unsigned short thirteenth = 0140000;
+  const unsigned short fourteenth = 0040000;
+  ResamplingAudioSink  sink(48000);
+  for (int sample = 1; sample < 13; sample++) {
+    sink.writeSample(0100000);
+  }
+  sink.writeSample(thirteenth);
+  sink.writeSample(fourteenth);
+  for (int frame = 0; frame < 47; frame++) {
+    sink.nextLevel();
+  }
+
+  CHECK(sink.nextLevel() == ResamplingAudioSink::level(thirteenth));
+  CHECK(sink.nextLevel() == ResamplingAudioSink::level(fourteenth));
+}
+
+TEST_CASE("ResamplingAudioSink repeats the last sample, as ContrAlto 2, when the Alto has written no more") {
+  ResamplingAudioSink sink(ResamplingAudioSink::SAMPLES_PER_SECOND);
+  sink.writeSample(0140000);
+  sink.nextLevel();
+
+  CHECK(sink.nextLevel() == 0.5f);
+  CHECK(sink.nextLevel() == 0.5f);
+}
