@@ -7,6 +7,7 @@
 #include "cpu/Bus.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/ConstantMemory.hpp"
+#include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/ControlRAM.hpp"
 #include "cpu/EmulatorFunctions.hpp"
 #include "cpu/EthernetInterface.hpp"
@@ -122,6 +123,8 @@ private:
 
 public:
   Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory);
+
+  void configureControlMemory(const ControlMemoryConfiguration* configuration);
 
   const Registers& registers() const;
 

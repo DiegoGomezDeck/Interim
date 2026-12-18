@@ -28,6 +28,10 @@ ControlRAM::~ControlRAM() {
   }
 }
 
+void ControlRAM::configure(const ControlMemoryConfiguration* configuration) {
+  _configuration = configuration;
+}
+
 void ControlRAM::loadAddress(unsigned short aluOutput) {
   _selectsROM    = RAM_OR_ROM.isSetIn(aluOutput);
   _bank          = _configuration->banksel(aluOutput);

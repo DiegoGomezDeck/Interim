@@ -21,13 +21,13 @@ private:
   static const Word16Field  HALFSEL;
   static const Word16Field  WORD_ADDRESS;
 
-  const ControlMemoryConfiguration* const _configuration;
-  unsigned int                            _words[WORDS];
-  const MicroInstruction*                 _instructions[WORDS];
-  bool                                    _selectsROM;
-  int                                     _bank;
-  int                                     _address;
-  bool                                    _readsHighHalf;
+  const ControlMemoryConfiguration* _configuration;
+  unsigned int                      _words[WORDS];
+  const MicroInstruction*           _instructions[WORDS];
+  bool                              _selectsROM;
+  int                               _bank;
+  int                               _address;
+  bool                              _readsHighHalf;
 
   int selectedAddress() const;
 
@@ -35,6 +35,8 @@ public:
   explicit ControlRAM(const ControlMemoryConfiguration* configuration);
 
   ~ControlRAM();
+
+  void configure(const ControlMemoryConfiguration* configuration);
 
   void loadAddress(unsigned short aluOutput);
 

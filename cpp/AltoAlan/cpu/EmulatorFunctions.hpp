@@ -75,12 +75,12 @@ private:
   static const Word16Field    IR_12;
   static const Word16Field    IR_13_TO_15;
 
-  const ControlMemoryConfiguration* const _configuration;
-  const Shifter                           _shifter;
-  NoEthernetInterface                     _noEthernet;
-  EthernetInterface*                      _ethernet;
-  bool                                    _softwareBootRequested;
-  int                                     _sRegisterBank;
+  const ControlMemoryConfiguration* _configuration;
+  const Shifter                     _shifter;
+  NoEthernetInterface               _noEthernet;
+  EthernetInterface*                _ethernet;
+  bool                              _softwareBootRequested;
+  int                               _sRegisterBank;
 
   bool isEmulated(SpecialFunction1 f1) const;
 
@@ -129,6 +129,8 @@ public:
   static const SpecialFunction2 ACSOURCE       = SpecialFunction2::TASK_SPECIFIC_16;
 
   explicit EmulatorFunctions(const ControlMemoryConfiguration* configuration);
+
+  void configure(const ControlMemoryConfiguration* configuration);
 
   void connectEthernet(EthernetInterface* ethernet);
 

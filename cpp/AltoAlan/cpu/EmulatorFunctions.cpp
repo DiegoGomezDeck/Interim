@@ -34,6 +34,10 @@ EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configura
 {
 }
 
+void EmulatorFunctions::configure(const ControlMemoryConfiguration* configuration) {
+  _configuration = configuration;
+}
+
 void EmulatorFunctions::connectEthernet(EthernetInterface* ethernet) {
   _ethernet = ethernet;
 }

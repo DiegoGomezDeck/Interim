@@ -36,6 +36,12 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   fetch();
 }
 
+void Processor::configureControlMemory(const ControlMemoryConfiguration* configuration) {
+  _controlRAM.configure(configuration);
+  _microInstructionBanks.configure(configuration);
+  _emulatorFunctions.configure(configuration);
+}
+
 const Registers& Processor::registers() const {
   return _registers;
 }

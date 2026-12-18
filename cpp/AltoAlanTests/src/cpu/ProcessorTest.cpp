@@ -11,6 +11,7 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
+#include "cpu/ThreeKRAMConfiguration.hpp"
 #include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/MouseSpy.hpp"
@@ -1738,6 +1739,60 @@ TEST_CASE("Processor SWMODE moves the emulator to RAM0 after the following micro
   }
   CHECK(processor.bank(Task::EMULATOR) == MicroInstructionBank::RAM0);
   CHECK(processor.onDeckAddress() == ramStart);
+  processor.cycle();
+  CHECK(processor.registers().l() == word);
+}
+
+TEST_CASE("Processor in the 3K RAM configuration writes with WRTRAM into the RAM bank BANKSEL selects, and SWMODE moves the emulator from ROM0 to RAM1 when the following microinstruction's NEXT, as modified, has NEXT[1] set and NEXT[2] clear (manual 8.2, 8.4)") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const int                    ac0              = 3;
+  const int                    ac1              = 2;
+  const int                    ac3              = 0;
+  const int                    r5               = 5;
+  const int                    novem            = 0104;
+  const int                    ram1Start        = 0525;
+  const unsigned short         ram1Address      = 010525;
+  const unsigned int           ramInvertedBits  = 0x00088400u;
+  const int                    halfwordBits     = 16;
+  const unsigned short         word             = 0123456;
+  const unsigned int           ramMicroword     = microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD) ^ ramInvertedBits;
+  const int                    cyclesToRAMStart = 6;
+  MicroInstructionMemoryFake   memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::SWMODE, SpecialFunction2::BUS, LOAD, KEEP), novem));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.configureControlMemory(&threeKRAM);
+  processor.loadableRegisters().loadR(ac0, Word16::fromUnsignedInt(ramMicroword >> halfwordBits));
+  processor.loadableRegisters().loadR(ac1, ram1Address);
+  processor.loadableRegisters().loadR(ac3, Word16::fromUnsignedInt(ramMicroword));
+  processor.loadableRegisters().loadR(r5, word);
+  for (int cycle = 0; cycle < cyclesToRAMStart - 1; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.bank(Task::EMULATOR) == MicroInstructionBank::RAM1);
+  CHECK(processor.onDeckAddress() == ram1Start);
+  processor.cycle();
+  CHECK(processor.registers().l() == word);
+}
+
+TEST_CASE("Processor in the 3K RAM configuration lets ESRB<- choose the emulator's S register bank from BUS[12-14] (manual 8.7)") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const int                    r5    = 5;
+  const int                    s5    = 5;
+  const unsigned short         bank3 = 06;
+  const unsigned short         word  = 0123456;
+  MicroInstructionMemoryFake   memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.configureControlMemory(&threeKRAM);
+  processor.loadableRegisters().loadR(r5, bank3);
+  processor.loadableRegisters().loadS(3, s5, word);
+  processor.cycle();
   processor.cycle();
   CHECK(processor.registers().l() == word);
 }
