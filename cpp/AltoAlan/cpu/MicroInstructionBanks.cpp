@@ -1,9 +1,10 @@
 #include "MicroInstructionBanks.hpp"
 
 
-MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram0) :
+MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram0, const ControlMemoryConfiguration* configuration) :
   _rom0(rom0),
   _ram0(ram0),
+  _configuration(configuration),
   _resetModeRegister(ALL_ONES)
 {
   reset();
@@ -32,8 +33,8 @@ const MicroInstruction& MicroInstructionBanks::read(Task task, int address) cons
   return _rom0->read(address);
 }
 
-void MicroInstructionBanks::switchMode(Task task) {
-  _banks[(int) task] = bank(task) == MicroInstructionBank::ROM0 ? MicroInstructionBank::RAM0 : MicroInstructionBank::ROM0;
+void MicroInstructionBanks::switchMode(Task task, int next) {
+  _banks[(int) task] = _configuration->switchMode(bank(task), next);
 }
 
 void MicroInstructionBanks::reset() {

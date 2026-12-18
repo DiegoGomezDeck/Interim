@@ -7,8 +7,9 @@
 
 
 Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory) :
+  _oneKRAMConfiguration(),
   _controlRAM(),
-  _microInstructionBanks(microInstructionMemory, &_controlRAM),
+  _microInstructionBanks(microInstructionMemory, &_controlRAM, &_oneKRAMConfiguration),
   _ramRelatedFunctions(&_controlRAM, &_microInstructionBanks),
   _constantMemory(constantMemory),
   _bus(),
@@ -218,7 +219,7 @@ int Processor::execute(const MicroInstruction& instruction, Task task, int addre
 
 void Processor::completeSWMODE(Task task) {
   if (usesRAMRelatedFunctions(task)) {
-    _ramRelatedFunctions.completeSWMODE(task);
+    _ramRelatedFunctions.completeSWMODE(task, _mpc[(int) task]);
   }
 }
 

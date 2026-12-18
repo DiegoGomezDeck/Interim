@@ -25,9 +25,9 @@ void RAMRelatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   }
 }
 
-void RAMRelatedFunctions::completeSWMODE(Task task) {
+void RAMRelatedFunctions::completeSWMODE(Task task, int next) {
   if (_switchesMode) {
-    _microInstructionBanks->switchMode(task);
+    _microInstructionBanks->switchMode(task, next);
     _switchesMode = false;
   }
 }

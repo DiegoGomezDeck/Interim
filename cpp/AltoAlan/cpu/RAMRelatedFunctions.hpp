@@ -27,7 +27,7 @@ public:
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 
-  void completeSWMODE(Task task);
+  void completeSWMODE(Task task, int next);
 
   unsigned short completeRDRAM(unsigned short bus, int mpc);
 

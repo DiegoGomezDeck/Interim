@@ -1,0 +1,17 @@
+#ifndef ControlMemoryConfiguration_hpp
+#define ControlMemoryConfiguration_hpp
+
+#include "cpu/MicroInstructionBank.hpp"
+
+
+class ControlMemoryConfiguration {
+public:
+  virtual ~ControlMemoryConfiguration() {
+  }
+
+  virtual MicroInstructionBank switchMode(MicroInstructionBank bank, int next) const = 0;
+
+};
+
+
+#endif

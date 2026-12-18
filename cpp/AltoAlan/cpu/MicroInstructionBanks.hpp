@@ -1,6 +1,7 @@
 #ifndef MicroInstructionBanks_hpp
 #define MicroInstructionBanks_hpp
 
+#include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
@@ -10,15 +11,16 @@
 
 class MicroInstructionBanks {
 private:
-  static const unsigned short         ALL_ONES = 0177777;
+  static const unsigned short             ALL_ONES = 0177777;
 
-  const MicroInstructionMemory* const _rom0;
-  const MicroInstructionMemory* const _ram0;
-  MicroInstructionBank                _banks[PriorityEncoder::TASK_COUNT];
-  unsigned short                      _resetModeRegister;
+  const MicroInstructionMemory* const     _rom0;
+  const MicroInstructionMemory* const     _ram0;
+  const ControlMemoryConfiguration* const _configuration;
+  MicroInstructionBank                    _banks[PriorityEncoder::TASK_COUNT];
+  unsigned short                          _resetModeRegister;
 
 public:
-  MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram0);
+  MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram0, const ControlMemoryConfiguration* configuration);
 
   const MicroInstructionMemory* rom0() const;
 
@@ -30,7 +32,7 @@ public:
 
   const MicroInstruction& read(Task task, int address) const;
 
-  void switchMode(Task task);
+  void switchMode(Task task, int next);
 
   void reset();
 
