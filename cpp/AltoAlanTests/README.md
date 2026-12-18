@@ -33,6 +33,11 @@ C++ unit tests of AltoAlan (`cpp/AltoAlan`) and of its platform code (`cpp/AltoA
   Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the Executive boot.
   `AltoIIEthernetTest` puts two Alto IIs on an `EthernetHub` and Ethernet-boots one from a packet the other's microcode
   sends (manual 3.3, 7.1).
+- `src/acceptance/AltoIIDiagnosticsTest.cpp`: Xerox diagnostics run from `diag.dsk` (DMT, DiEx, MADTEST, BFSTest), each
+  judged by its own verdict on the screen, not by an emulator: `ScreenText` (`src/screen/`) draws the expected words with
+  the diagnostic's .AL font (`ALFont`, the format of the manual's CONVERT instruction, read from the CHM font files under
+  `resources/`) and looks for them in the frame buffer. MADTEST (1.4 billion microcycles) and BFSTest (0.9 billion) run
+  only with `ALTOALAN_LONG_TESTS` set: `ALTOALAN_LONG_TESTS=1 make MODE=release test ARGS='-sf="*Diagnostics*"'`.
 - `main.cpp`: command line runner. Its listener `TestCaseProgress` (`src/progress/`) names each test case as it
   starts and tells how long the ones that take a second or more took, so a long run shows it has not hung.
 - `xcode/adapter/`: the XCTest runner (`AltoAlanTestsAdapter.mm`) and `XCTestListener`, which reports doctest failures

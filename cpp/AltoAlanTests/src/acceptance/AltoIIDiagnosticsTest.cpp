@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIDiagnosticRun.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/LongAcceptanceTests.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/AltoKey.hpp"
 #include "input/MouseButton.hpp"
@@ -12,11 +13,19 @@
 #include "screen/ScreenText.hpp"
 
 #include <filesystem>
+#include <string>
 #include <vector>
 
 
 static const bool WITHOUT_DIAG    = !AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk") || !AltoFonts::present();
+static const bool LONG_SKIPPED    = WITHOUT_DIAG || !LongAcceptanceTests::requested();
 static const int  EXECUTIVE_CYCLE = 75000000;
+
+TEST_CASE("Xerox diagnostics on diag.dsk: the runs of about a billion microcycles or more, MADTEST and BFSTest, run only when ALTOALAN_LONG_TESTS is set") {
+  if (!LongAcceptanceTests::requested()) {
+    MESSAGE("MADTEST and BFSTest are skipped: set " << std::string(LongAcceptanceTests::VARIABLE) << " to run them");
+  }
+}
 
 TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk with \"bootfrom dmt.boot\" typed at the Executive from microcycle 75000000, holding S from 200000000 shows by 210000000, white on black in Gacha10, under its banner and \"Pass    14\" its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\" (dmt.tty 3.1; Alto User's Primer: the second and third lines should begin with 0); written to build/AltoAlanTests/dmt-statistics.png" * doctest::skip(WITHOUT_DIAG)) {
   const int           holdSCycle      = 200000000;
@@ -48,7 +57,7 @@ static int blackPixelsBetween(const FrameBuffer& frame, int top, int bottom) {
   return black;
 }
 
-TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, counts its own passes at the top of the screen in Gacha12: \"0 passes\" at 1200000000, \"1 pass\" at 1400000000, and shows no error in the band where it reports them, a third of the way down the screen (Alto User's Primer, Checking out your machine); written to build/AltoAlanTests/madtest.png" * doctest::skip(WITHOUT_DIAG)) {
+TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, counts its own passes at the top of the screen in Gacha12: \"0 passes\" at 1200000000, \"1 pass\" at 1400000000, and shows no error in the band where it reports them, a third of the way down the screen (Alto User's Primer, Checking out your machine); written to build/AltoAlanTests/madtest.png" * doctest::skip(LONG_SKIPPED)) {
   const int           noPassCycle  = 1200000000;
   const int           onePassCycle = 1400000000;
   const int           errorsTop    = 136;
@@ -107,7 +116,7 @@ TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag
   CHECK(std::filesystem::is_regular_file(png));
 }
 
-TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of diag.dsk from microcycle 75000000, answered Y to use DP0 at 380000000, N to erase it at 420000000 and 1 pass at 460000000, exercises the file system for one pass and by 900000000 prints its own verdict in Gacha10: \"There were 0 errors.\" (bfs.tty 11: Exercise; a reduced form of its acceptance test, which asks for 100 Certify passes, Erase and 10 Exercise passes); written to build/AltoAlanTests/bfstest.png" * doctest::skip(WITHOUT_DIAG)) {
+TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of diag.dsk from microcycle 75000000, answered Y to use DP0 at 380000000, N to erase it at 420000000 and 1 pass at 460000000, exercises the file system for one pass and by 900000000 prints its own verdict in Gacha10: \"There were 0 errors.\" (bfs.tty 11: Exercise; a reduced form of its acceptance test, which asks for 100 Certify passes, Erase and 10 Exercise passes); written to build/AltoAlanTests/bfstest.png" * doctest::skip(LONG_SKIPPED)) {
   const int           useDP0Cycle  = 380000000;
   const int           noEraseCycle = 420000000;
   const int           passesCycle  = 460000000;
