@@ -36,9 +36,7 @@ public class MainMemory {
       for (int address = 0; address < MainMemory.BANKS * MainMemory.BANK_WORDS; address++) {
          _words[address] = (short) 0;
       }
-      for (int task = 0; task < MainMemory.TASKS; task++) {
-         _bankRegisters[task] = (short) 0;
-      }
+      resetBankRegisters();
    }
 
    public final short read(int address) {
@@ -68,6 +66,12 @@ public class MainMemory {
       }
       else {
          _words[bank(task, extended) * MainMemory.BANK_WORDS + address] = word;
+      }
+   }
+
+   public final void resetBankRegisters() {
+      for (int task = 0; task < MainMemory.TASKS; task++) {
+         _bankRegisters[task] = (short) 0;
       }
    }
 

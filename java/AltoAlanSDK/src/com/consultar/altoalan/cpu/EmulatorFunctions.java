@@ -68,6 +68,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private final Shifter       _shifter;
    private NoEthernetInterface _noEthernet;
    private EthernetInterface   _ethernet;
+   private boolean             _softwareBootRequested;
 
    private boolean isEmulated(SpecialFunction1 f1) {
       return f1 == EmulatorFunctions.RSNF || f1 == EmulatorFunctions.STARTF || RAMRelatedFunctions.isRAMRelated(f1);
@@ -236,7 +237,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    private void startf(short bus) {
       if ((bus & 0xFFFF & (EmulatorFunctions.SOFTWARE_BOOT & 0xFFFF)) != 0) {
-         throw new RuntimeException("STARTF software boot not emulated yet");
+         _softwareBootRequested = true;
       }
       if ((bus & 0xFFFF) == (EmulatorFunctions.ORBIT & 0xFFFF) || (bus & 0xFFFF) == (EmulatorFunctions.TRIDENT_OUTPUT & 0xFFFF)
             || (bus & 0xFFFF) == (EmulatorFunctions.TRIDENT_INPUT & 0xFFFF)) {
@@ -260,9 +261,10 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    public static final SpecialFunction2 ACSOURCE       = SpecialFunction2.TASK_SPECIFIC_16;
 
    public EmulatorFunctions() {
-      _shifter    = new Shifter();
-      _noEthernet = new NoEthernetInterface();
-      _ethernet   = _noEthernet;
+      _shifter               = new Shifter();
+      _noEthernet            = new NoEthernetInterface();
+      _ethernet              = _noEthernet;
+      _softwareBootRequested = false;
    }
 
    public final void connectEthernet(EthernetInterface ethernet) {
@@ -350,6 +352,14 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
          return Word16.fromInt(displacement);
       }
       return Word16.fromInt(EmulatorFunctions.BUS_0_TO_7 | displacement);
+   }
+
+   public final boolean isSoftwareBootRequested() {
+      return _softwareBootRequested;
+   }
+
+   public final void clearSoftwareBootRequest() {
+      _softwareBootRequested = false;
    }
 
    public void dispose() {

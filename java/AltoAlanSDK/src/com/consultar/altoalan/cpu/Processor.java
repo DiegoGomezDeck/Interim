@@ -19,6 +19,7 @@ public class Processor {
    private EmulatorFunctions       _emulatorFunctions;
    private UnemulatedFunctions     _unemulatedFunctions;
    private TaskSpecificFunctions[] _taskSpecificFunctions = new TaskSpecificFunctions[16];
+   private final MainMemory        _mainMemory;
    private MemoryInterface         _memoryInterface;
    private Registers               _registers;
    private MicroInstruction        _onDeck;
@@ -220,6 +221,29 @@ public class Processor {
       return modifier;
    }
 
+   private boolean takesSoftwareBoot(Task task) {
+      if (task != Task.EMULATOR || !_emulatorFunctions.isSoftwareBootRequested()) {
+         return false;
+      }
+      _emulatorFunctions.clearSoftwareBootRequest();
+      return true;
+   }
+
+   private void silentBoot() {
+      startTasksAtTheirNumbers();
+      _microInstructionBanks.reset();
+      _mainMemory.resetBankRegisters();
+      _priorityEncoder.assertWakeup(Task.KSEC);
+      _priorityEncoder.removeWakeup(Task.KWD);
+      fetch();
+   }
+
+   private void startTasksAtTheirNumbers() {
+      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+         _mpc[task] = task;
+      }
+   }
+
    public Processor(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory) {
       _controlRAM            = new ControlRAM();
       _microInstructionBanks = new MicroInstructionBanks(microInstructionMemory, _controlRAM);
@@ -231,6 +255,7 @@ public class Processor {
       _addressModifier       = new AddressModifier();
       _emulatorFunctions     = new EmulatorFunctions();
       _unemulatedFunctions   = new UnemulatedFunctions();
+      _mainMemory            = mainMemory;
       _memoryInterface       = new MemoryInterface(mainMemory);
       _registers             = new Registers();
       _onDeck                = null;
@@ -240,10 +265,10 @@ public class Processor {
       _onDeckAddress         = 0;
       _lastExecutedTask      = Task.EMULATOR;
       for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
-         _mpc[task]                   = task;
          _taskSpecificFunctions[task] = _unemulatedFunctions;
       }
       _taskSpecificFunctions[Task.EMULATOR.getValue()] = _emulatorFunctions;
+      startTasksAtTheirNumbers();
       fetch();
    }
 
@@ -318,8 +343,13 @@ public class Processor {
          return;
       }
       completeSWMODE(executingTask);
+      final boolean softwareBoot = takesSoftwareBoot(executingTask);
       fetch();
-      _mpc[fetchingTask.getValue()] |= execute(instruction, executingTask);
+      final int modifier = execute(instruction, executingTask);
+      if (softwareBoot) {
+         silentBoot();
+      }
+      _mpc[fetchingTask.getValue()] |= modifier;
       if (_onDeckTask != executingTask) {
          taskSpecificFunctions(_onDeckTask).switchedTo();
       }
