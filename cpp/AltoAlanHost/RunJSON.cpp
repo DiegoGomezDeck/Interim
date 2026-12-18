@@ -23,7 +23,8 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              choice(file, run, "system", ALTO_I, ALTO_II_XM, ALTO_II_XM),
              choice(file, run, "controlRAM", ONE_K, THREE_K, ONE_K),
              run.textOr("drive0", NONE),
-             run.textOr("drive1", NONE));
+             run.textOr("drive1", NONE),
+             flag(file, run, "featured"));
 }
 
 FlatJSONObject RunJSON::objectOf(const std::string& file, const std::string& json) {
@@ -45,6 +46,16 @@ std::string RunJSON::choice(const std::string& file, const FlatJSONObject& run, 
     throw std::invalid_argument("the run " + file + " says " + key + " " + said + ": it is " + quoted(first) + " or " + quoted(second));
   }
   return run.text(key);
+}
+
+bool RunJSON::flag(const std::string& file, const FlatJSONObject& run, const std::string& key) {
+  if (!run.has(key)) {
+    return false;
+  }
+  if (!run.isBoolean(key)) {
+    throw std::invalid_argument("the run " + file + " says " + key + " " + saidOf(run, key) + ": it is true or false");
+  }
+  return run.boolean(key);
 }
 
 std::string RunJSON::saidOf(const FlatJSONObject& run, const std::string& key) {

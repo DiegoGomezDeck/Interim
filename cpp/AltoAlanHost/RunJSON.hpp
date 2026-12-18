@@ -14,6 +14,8 @@ private:
   static std::string choice(const std::string& file, const FlatJSONObject& run, const std::string& key, const std::string& first, const std::string& second,
                             const std::string& standard);
 
+  static bool flag(const std::string& file, const FlatJSONObject& run, const std::string& key);
+
   static std::string saidOf(const FlatJSONObject& run, const std::string& key);
 
   static std::string quoted(const std::string& text);

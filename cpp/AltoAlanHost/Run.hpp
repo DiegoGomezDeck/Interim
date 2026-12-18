@@ -19,6 +19,7 @@ private:
   const std::string _controlRAM;
   const std::string _drive0;
   const std::string _drive1;
+  const bool        _featured;
 
   static std::string pathIn(const std::string& folder, const std::string& relative);
 
@@ -26,7 +27,7 @@ private:
 
 public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
-      const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1);
+      const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1, bool featured);
 
   const std::string& file() const;
 
@@ -55,6 +56,8 @@ public:
   const std::string& drive1() const;
 
   bool hasDrive1() const;
+
+  bool featured() const;
 
   std::string drive0In(const std::string& restricted) const;
 

@@ -37,6 +37,24 @@ TEST_CASE("RunJSON gives a run the web's defaults: the Alto II XM, the 1K contro
   CHECK_FALSE(run.hasDrive1());
 }
 
+TEST_CASE("RunJSON reads whether a run is featured, one the launchers show before the user asks for all") {
+  CHECK(RunJSON::read("games.json", "{\"featured\": true, \"drive0\": null}").featured());
+  CHECK_FALSE(RunJSON::read("games.json", "{\"featured\": false, \"drive0\": null}").featured());
+}
+
+TEST_CASE("RunJSON reads a run that does not say featured as not featured") {
+  CHECK_FALSE(RunJSON::read("bare.json", BARE_RUN).featured());
+}
+
+TEST_CASE("RunJSON refuses a featured that is not true or false, as alto.html says what is wrong with a run") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"featured\": \"yes\", \"drive0\": null}"),
+                       "the run x.json says featured \"yes\": it is true or false", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"featured\": \"true\", \"drive0\": null}"),
+                       "the run x.json says featured \"true\": it is true or false", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"featured\": null, \"drive0\": null}"),
+                       "the run x.json says featured null: it is true or false", std::invalid_argument);
+}
+
 TEST_CASE("RunJSON names a run without a name after its file") {
   CHECK(RunJSON::read("bare.json", BARE_RUN).name() == "bare");
 }

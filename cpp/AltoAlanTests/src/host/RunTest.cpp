@@ -9,11 +9,11 @@
 static const std::string RESTRICTED = "/app/restricted";
 
 static Run smalltalk80(const std::string& drive1) {
-  return Run("st80-maststlk.json", "Smalltalk-80 (maststlk)", "", "", "screenshots/st80-maststlk.png", "Alto II XM", "3K", "disks/diablo/good/maststlk.dsk", drive1);
+  return Run("st80-maststlk.json", "Smalltalk-80 (maststlk)", "", "", "screenshots/st80-maststlk.png", "Alto II XM", "3K", "disks/diablo/good/maststlk.dsk", drive1, false);
 }
 
 static Run noPacks() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "");
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false);
 }
 
 TEST_CASE("Run finds its packs and its screenshot in the restricted resources folder they are relative to") {
@@ -24,7 +24,7 @@ TEST_CASE("Run finds its packs and its screenshot in the restricted resources fo
 }
 
 TEST_CASE("Run names the Alto it runs on: Alto II XM has its PROMs in AltoII, Alto I in AltoI") {
-  const Run music("music.json", "Music", "", "", "", "Alto I", "1K", "", "");
+  const Run music("music.json", "Music", "", "", "", "Alto I", "1K", "", "", false);
   CHECK(noPacks().system().promFolder() == "AltoII");
   CHECK(music.system().promFolder() == "AltoI");
 }
