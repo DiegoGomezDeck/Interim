@@ -14,12 +14,14 @@ class InputPacer {
 private:
   static const long long HOLD_FIELDS              = 2;
   static const long long MOUSE_BUTTON_HOLD_FIELDS = 6;
+  static const long long KEYSET_KEY_HOLD_FIELDS   = 6;
   static const int       MOUSE_BUTTONS            = 3;
   static const int       KEYSET_KEYS              = 5;
 
 public:
   static const long long HOLD_CYCLES              = HOLD_FIELDS * DisplayController::FIELD_CYCLES;
   static const long long MOUSE_BUTTON_HOLD_CYCLES = MOUSE_BUTTON_HOLD_FIELDS * DisplayController::FIELD_CYCLES;
+  static const long long KEYSET_KEY_HOLD_CYCLES   = KEYSET_KEY_HOLD_FIELDS * DisplayController::FIELD_CYCLES;
 
 private:
   InputDevices* const _devices;

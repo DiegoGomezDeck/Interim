@@ -23,7 +23,10 @@ bool InputPacer::isHolding() const {
 }
 
 long long InputPacer::firstChangeHoldCycles() const {
-  return _changes.isFirstMouseButton() ? MOUSE_BUTTON_HOLD_CYCLES : HOLD_CYCLES;
+  if (_changes.isFirstMouseButton()) {
+    return MOUSE_BUTTON_HOLD_CYCLES;
+  }
+  return _changes.isFirstKeysetKey() ? KEYSET_KEY_HOLD_CYCLES : HOLD_CYCLES;
 }
 
 void InputPacer::applyFirstChange() {

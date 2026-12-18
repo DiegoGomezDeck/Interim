@@ -13,17 +13,18 @@
 using emscripten::val;
 
 
-static const char* const CANVAS_ID  = "altoScreen";
-static const int         KBDAD      = 0177034;
-static const int         KBDAD_END  = 0177037;
-static const int         UTILIN     = 0177030;
-static const int         MOVES      = 3;
-static const int         MAIN       = 0;
-static const int         SECONDARY  = 2;
-static const int         HOLD       = (int) InputPacer::HOLD_CYCLES;
-static const int         MOUSE_HOLD = (int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
-static const bool        OPTION     = true;
-static const bool        NO_OPTION  = false;
+static const char* const CANVAS_ID   = "altoScreen";
+static const int         KBDAD       = 0177034;
+static const int         KBDAD_END   = 0177037;
+static const int         UTILIN      = 0177030;
+static const int         MOVES       = 3;
+static const int         MAIN        = 0;
+static const int         SECONDARY   = 2;
+static const int         HOLD        = (int) InputPacer::HOLD_CYCLES;
+static const int         MOUSE_HOLD  = (int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
+static const int         KEYSET_HOLD = (int) InputPacer::KEYSET_KEY_HOLD_CYCLES;
+static const bool        OPTION      = true;
+static const bool        NO_OPTION   = false;
 
 static val canvas() {
   return val::global("document").call<val>("getElementById", std::string(CANVAS_ID));
@@ -126,10 +127,10 @@ static void checkKeysetKeys() {
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten presses the keyset key of a keydown's code", down == expected.read(UTILIN), std::to_string(down));
   dispatchKey("keyup", "F5");
-  input.elapse(HOLD);
+  input.elapse(KEYSET_HOLD);
   expected.keysetKeyUp(KeysetKey::KEY_0);
   const unsigned short up = devices.read(UTILIN);
-  TestReport::check("InputDevices_Emscripten releases the keyset key of a keyup's code once the press has been held two fields", up == expected.read(UTILIN), std::to_string(up));
+  TestReport::check("InputDevices_Emscripten releases the keyset key of a keyup's code once the press has been held six fields", up == expected.read(UTILIN), std::to_string(up));
 }
 
 static void checkMouseButtons() {

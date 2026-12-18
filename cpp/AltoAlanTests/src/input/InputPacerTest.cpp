@@ -11,6 +11,7 @@ static const int  UTILIN                   = 0177030;
 static const int  WORDS                    = 8;
 static const int  HOLD_CYCLES              = 196000;
 static const int  MOUSE_BUTTON_HOLD_CYCLES = 588000;
+static const int  KEYSET_KEY_HOLD_CYCLES   = 588000;
 
 static bool readsAlike(const InputDevices& devices, const InputDevices& expected) {
   for (int address = UTILIN; address < UTILIN + WORDS; address++) {
@@ -113,7 +114,7 @@ TEST_CASE("InputPacer holds a mouse button's release six fields too, so the two 
   CHECK(readsAlike(devices, redDown));
 }
 
-TEST_CASE("InputPacer holds a keyset key's release two fields after its press, as it does a key's: KEY_2") {
+TEST_CASE("InputPacer holds a keyset key's release six fields after its press, 588000 cycles, as it does a mouse button's, since the keyset shares UTILIN with the buttons: KEY_2") {
   const InputDevices idle;
   InputDevices       keyDown;
   InputDevices       devices;
@@ -122,7 +123,9 @@ TEST_CASE("InputPacer holds a keyset key's release two fields after its press, a
   pacer.keysetKeyDown(KeysetKey::KEY_2);
   pacer.keysetKeyUp(KeysetKey::KEY_2);
   CHECK(readsAlike(devices, keyDown));
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(KEYSET_KEY_HOLD_CYCLES - 1);
+  CHECK(readsAlike(devices, keyDown));
+  pacer.elapse(1);
   CHECK(readsAlike(devices, idle));
 }
 
@@ -179,7 +182,7 @@ TEST_CASE("InputPacer ignores a mouse button or keyset key pressed again while t
   pacer.keysetKeyDown(KeysetKey::KEY_3);
   pacer.keysetKeyDown(KeysetKey::KEY_3);
   pacer.keysetKeyUp(KeysetKey::KEY_3);
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(KEYSET_KEY_HOLD_CYCLES);
   CHECK(readsAlike(devices, idle));
 }
 

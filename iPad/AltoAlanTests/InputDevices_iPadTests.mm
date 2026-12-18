@@ -43,9 +43,9 @@
   keyDown.keysetKeyDown(KeysetKey::KEY_2);
   listener->keysetKeyDown(KeysetKey::KEY_2);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, keyDown));
-  paced.elapse((int) InputPacer::HOLD_CYCLES);
+  paced.elapse((int) InputPacer::KEYSET_KEY_HOLD_CYCLES);
   listener->keysetKeyUp(KeysetKey::KEY_2);
-  paced.elapse((int) InputPacer::HOLD_CYCLES);
+  paced.elapse((int) InputPacer::KEYSET_KEY_HOLD_CYCLES);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, allUp));
 }
 
