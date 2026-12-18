@@ -35,14 +35,18 @@ This folder is outside `cpp/`, so Babel never converts it.
     page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas) and `html/index.html`.
-- `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio). `test/run-tests.js` runs both in
+- `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
   (`requestAnimationFrame` at the next refresh of an emulated display; 60 Hz is headless Chrome's own) and checks that
   it runs at real time, 0.85..1.05× a real Alto's cycles per second (a debug build, too slow for real time, only no
   faster than 1.05×). It checks that the speed line is light red, `rgb(255, 102, 102)`, only when the ratio it shows is
   below 1.00×, and that it is light red on a 10 Hz display, where a frame runs at most 50 ms of cycles, so the Alto runs
-  at half speed.
+  at half speed. It checks the page's URL and drives (see "The page and its URL"), the pack lists served by a route: with
+  the resources, `disk0`/`disk`, `disk1`, `none`, a missing pack, a reset per drive change, a pack from the computer
+  through the file chooser; with or without them, a missing `resources`, the dropdowns, the URL written with
+  `replaceState`, the dropdowns disabled until the runtime is ready. `run-tests.js` serves the checkout's `restricted/`
+  under the page, as `serve-wasm.sh` does.
 
 ## Build, test, run
 
@@ -53,7 +57,7 @@ Chromium):
 ```
 ./build-wasm.sh MODE=release        # build/AltoAlanEmscripten/release/app/
 ./test-wasm.sh                      # unit and browser tests in headless Chrome (release; or debug)
-./serve-wasm.sh                     # http://127.0.0.1:8000/?resources=restricted/contralto2&disk=xmsmall.dsk
+./serve-wasm.sh                     # http://127.0.0.1:8000/ boots xmsmall.dsk
 make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit tests with clang++
 ```
 
@@ -92,8 +96,28 @@ It also opens the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebK
 and fails on any error the page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
 `WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` it starts `Xvfb`); otherwise it is skipped.
 
-The ROMs and disks are never built in: the page takes them from file inputs, or `serve-wasm.sh` links the
-checkout's `resources/restricted` into the served build folder.
+The ROMs and disks are never built in: `serve-wasm.sh` links the checkout's `resources/restricted` into the served
+build folder, and writes in each `restricted/*/Disks/` an `index.json` with the names of its `.dsk` packs.
+
+## The page and its URL
+
+The URL says what the Alto runs; the page reads it once and boots by itself, with no Start button:
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `resources` | `restricted/contralto2` | Folder of the PROMs (`ROM/AltoII/U55`... `C3` and the dispatch PROM `ROM/ACSOURCE.NEW`, always fetched from it) and of the packs (`Disks/`) |
+| `disk0` (alias `disk`) | `xmsmall.dsk` | Pack in drive 0, DP0, from `<resources>/Disks/`; `none` for no pack (the screen stays blank) |
+| `disk1` | none | Pack in drive 1, DP1, the second Diablo |
+
+`http://127.0.0.1:8000/?disk0=games.dsk&disk1=xmsmall.dsk` boots games.dsk with xmsmall.dsk in drive 1.
+
+Each drive has a dropdown: the packs of `<resources>/Disks/index.json` (with none, only the pack of the URL), None and
+From my computer…, which opens a file chooser for a `.dsk`. Choosing a pack resets the Alto: the page deletes the
+running `AltoAlan_Emscripten` (its main loop, `AudioContext` and listeners stop) and starts a new one with the PROMs
+and both drives' packs, as they were fetched, so what the Alto wrote on them is lost. Choosing a server pack writes it
+in the URL with `history.replaceState`, so the link boots the same packs; a pack from the computer cannot go in the
+URL, and the status says so. The dropdowns cannot be changed until the runtime is ready. When the PROMs or a pack
+cannot be fetched, the status says which and from where.
 
 ## Hardware activity
 
@@ -142,8 +166,7 @@ The core's `AudioDAC` hands every word the Alto stores at 177776B to an `AudioSi
 - `AudioOutput_Emscripten` opens an `AudioContext` at the device's rate and a `ScriptProcessorNode` of 2048 frames,
   one channel, connected to its destination; its `onaudioprocess` (`EM_JS`) asks the wasm for each block
   (`render(frames)`) and copies it from `HEAPF32`. Browsers start an `AudioContext` only after a user gesture: the
-  Start button is one, and a `pointerdown` or `keydown` anywhere in the page resumes it (needed when the page starts
-  from `?resources=`).
+  page starts the Alto by itself, so a `pointerdown` or `keydown` anywhere in the page resumes it.
 - The node runs on the main thread, with the emulator, between its frames: no shared memory, no locks, no
   cross-origin isolation headers. An `AudioWorklet` would run on the audio thread and need a `SharedArrayBuffer` ring
   (COOP/COEP headers) or messages; `ScriptProcessorNode` is deprecated but every browser still plays it. The emulator
