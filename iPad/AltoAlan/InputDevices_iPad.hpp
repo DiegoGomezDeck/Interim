@@ -9,6 +9,7 @@
 #include "input/MouseButton.hpp"
 
 #include <set>
+#include <string>
 
 
 class InputDevices_iPad : public AltoKeyListener, public KeysetListener, public MouseButtonListener {
@@ -56,6 +57,8 @@ public:
   void leftButtonDown();
 
   void leftButtonUp();
+
+  void paste(const std::string& text);
 
 };
 

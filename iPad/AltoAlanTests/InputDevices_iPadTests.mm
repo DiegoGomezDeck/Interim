@@ -76,4 +76,15 @@
   XCTAssertTrue(input.keyDown(UIKeyboardHIDUsageKeyboardV));
 }
 
+- (void)testTypesThePastedTextOnTheAltoThroughItsPacer {
+  InputDevices      devices;
+  InputDevices      expected;
+  PacedInput        paced(&devices);
+  InputDevices_iPad input(&paced);
+  input.paste("a");
+  paced.elapse((int) InputPacer::HOLD_CYCLES);
+  expected.keyDown(AltoKey::A);
+  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(devices, expected));
+}
+
 @end

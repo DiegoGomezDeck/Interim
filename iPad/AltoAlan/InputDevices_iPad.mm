@@ -106,3 +106,7 @@ void InputDevices_iPad::leftButtonDown() {
 void InputDevices_iPad::leftButtonUp() {
   mouseButtonUp(_leftButton);
 }
+
+void InputDevices_iPad::paste(const std::string& text) {
+  _input->paste(text);
+}
