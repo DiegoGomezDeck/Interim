@@ -21,6 +21,17 @@
   XCTAssertFalse(paced.pacer()->isAnyKeyDown());
 }
 
+- (void)testHoldsAnAltoKeyItsListenerIsToldIsDownUntilItIsToldItIsUp {
+  InputDevices      devices;
+  PacedInput        paced(&devices);
+  InputDevices_iPad input(&paced);
+  AltoKeyListener*  listener = &input;
+  listener->altoKeyDown(AltoKey::BLANK_TOP);
+  XCTAssertTrue(paced.pacer()->isAnyKeyDown());
+  listener->altoKeyUp(AltoKey::BLANK_TOP);
+  XCTAssertFalse(paced.pacer()->isAnyKeyDown());
+}
+
 - (void)testTakesTheKeysetKeys {
   InputDevices      devices;
   PacedInput        paced(&devices);

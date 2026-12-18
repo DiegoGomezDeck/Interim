@@ -1,6 +1,7 @@
 #ifndef InputDevices_iPad_hpp
 #define InputDevices_iPad_hpp
 
+#include "AltoKeyListener.hpp"
 #include "HIDKeyCodes.hpp"
 #include "MouseButtonListener.hpp"
 #include "PacedInput.hpp"
@@ -9,7 +10,7 @@
 #include <set>
 
 
-class InputDevices_iPad : public MouseButtonListener {
+class InputDevices_iPad : public AltoKeyListener, public MouseButtonListener {
 private:
   static const int LEFT_OPTION  = 0xE2;
   static const int RIGHT_OPTION = 0xE6;
@@ -31,6 +32,10 @@ public:
   bool keyDown(int usage);
 
   bool keyUp(int usage);
+
+  void altoKeyDown(AltoKey key) override;
+
+  void altoKeyUp(AltoKey key) override;
 
   void mouseMoved(double dx, double dy);
 
