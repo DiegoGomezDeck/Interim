@@ -40,6 +40,9 @@ assertPlanned "-o ${BUILD}/test/AltoAlanEmscriptenUnitTests.js" \
    "tests links the host's doctest suite as a browser test program, for run-tests.js"
 assertEquals "" "$(grep -w node "${FAKES}/plan" || true)" \
    "tests runs no node"
+assertEquals "-sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100 -sMIN_SAFARI_VERSION=150200" \
+   "$(linkCommands | grep -o -E -e '-sMIN_[A-Z]+_VERSION=[0-9]+' | sort -u | tr '\n' ' ' | sed 's/ $//')" \
+   "tests links for Safari 15.2, Chrome 95 and Firefox 100, the first with WebAssembly exception handling"
 
 planMake MODE=release unit-test PLATFORM=native
 assertEquals "${BUILD}/unit-native/AltoAlanEmscriptenUnitTests" "$(linkCommands | tail -1)" \
