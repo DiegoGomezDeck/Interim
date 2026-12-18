@@ -1,0 +1,52 @@
+#import "EdgePanelView.h"
+
+#import "PageGeometry.hpp"
+
+#include "Edge.hpp"
+#include "EdgePanels.hpp"
+
+static const CGFloat HANDLE_THICKNESS = 5;
+static const CGFloat HANDLE_LENGTH    = 44;
+static const CGFloat PANEL_WHITE      = 0.12;
+
+@implementation EdgePanelView {
+  Edge              _edge;
+  const EdgePanels* _panels;
+  UIView*           _content;
+  UIView*           _handle;
+}
+
+- (instancetype)initWithEdge:(Edge)edge content:(UIView*)content panels:(const EdgePanels*)panels {
+  self = [super initWithFrame:CGRectZero];
+  if (self) {
+    _edge                       = edge;
+    _panels                     = panels;
+    _content                    = content;
+    _grip                       = [[UIView alloc] initWithFrame:CGRectZero];
+    _handle                     = [[UIView alloc] initWithFrame:CGRectZero];
+    _handle.backgroundColor     = UIColor.systemGrayColor;
+    _handle.layer.cornerRadius  = HANDLE_THICKNESS / 2;
+    self.backgroundColor        = [UIColor colorWithWhite:PANEL_WHITE alpha:1];
+    [_grip addSubview:_handle];
+    [self addSubview:_grip];
+    [self addSubview:_content];
+  }
+  return self;
+}
+
+- (void)layoutSubviews {
+  [super layoutSubviews];
+  const PageRect bounds = PageGeometry::rectOf(self.bounds);
+  _grip.frame    = PageGeometry::cgRectOf(_panels->gripIn(_edge, bounds));
+  _content.frame = PageGeometry::cgRectOf(_panels->contentIn(_edge, bounds));
+  _handle.frame  = [self handleIn:_grip.bounds];
+}
+
+- (CGRect)handleIn:(CGRect)grip {
+  const BOOL    upright = grip.size.height > grip.size.width;
+  const CGFloat width   = upright ? HANDLE_THICKNESS : HANDLE_LENGTH;
+  const CGFloat height  = upright ? HANDLE_LENGTH : HANDLE_THICKNESS;
+  return CGRectMake(CGRectGetMidX(grip) - width / 2, CGRectGetMidY(grip) - height / 2, width, height);
+}
+
+@end

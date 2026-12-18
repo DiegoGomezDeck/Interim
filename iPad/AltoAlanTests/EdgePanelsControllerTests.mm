@@ -1,0 +1,106 @@
+#import "EdgePanelsController.h"
+
+#import <XCTest/XCTest.h>
+
+#include "Edge.hpp"
+#include "EdgePanels.hpp"
+
+static const CGRect  IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
+static const CGFloat BUTTONS          = 200;
+static const CGPoint AT_RIGHT_EDGE    = { 830, 600 };
+static const CGPoint ON_THE_PANEL     = { 650, 600 };
+static const CGPoint MID_PAGE         = { 400, 600 };
+static const CGPoint LEFTWARDS        = { -100, 0 };
+static const CGPoint RIGHTWARDS       = { 100, 0 };
+
+@interface EdgePanelsControllerTests : XCTestCase
+@end
+
+@implementation EdgePanelsControllerTests {
+  UIView*               _page;
+  UIView*               _content;
+  EdgePanelsController* _panels;
+}
+
+- (void)setUp {
+  _page    = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
+  _content = [[UIView alloc] initWithFrame:CGRectZero];
+  _panels  = [[EdgePanelsController alloc] initWithPage:_page];
+  [_panels addPanel:_content atEdge:Edge::RIGHT thickness:BUTTONS];
+}
+
+- (void)testHidesItsPanelsPastTheEdgesOfThePageAndLeavesAllThePageFreeAtFirst {
+  XCTAssertFalse([_panels isOpenAtEdge:Edge::RIGHT]);
+  [self checkRect:[_panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(834, 0, 200, 1194)];
+  [self checkRect:_panels.freeRect is:IPAD_11_PRO_PAGE];
+}
+
+- (void)testShowsThePanelOfTheEdgeASwipeComesInFrom {
+  XCTAssertTrue([_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS]);
+  XCTAssertTrue([_panels isOpenAtEdge:Edge::RIGHT]);
+  [self checkRect:[_panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(634, 0, 200, 1194)];
+  [self checkRect:_panels.freeRect is:CGRectMake(0, 0, 634, 1194)];
+}
+
+- (void)testHidesAnOpenPanelSwipedBackTowardsItsEdge {
+  [_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
+  XCTAssertTrue([_panels swipeFrom:ON_THE_PANEL by:RIGHTWARDS]);
+  XCTAssertFalse([_panels isOpenAtEdge:Edge::RIGHT]);
+  [self checkRect:[_panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(834, 0, 200, 1194)];
+}
+
+- (void)testLeavesTheSwipesAwayFromTheEdgesToTheTouchMouse {
+  XCTAssertFalse([_panels swipeFrom:MID_PAGE by:LEFTWARDS]);
+  XCTAssertFalse([_panels isOpenAtEdge:Edge::RIGHT]);
+}
+
+- (void)testPutsThePanelContentBesideItsGrip {
+  [_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
+  UIView* panel = [_panels panelAtEdge:Edge::RIGHT];
+  [panel layoutIfNeeded];
+  [self checkRect:_content.frame is:CGRectMake(EdgePanels::GRIP, 0, BUTTONS - EdgePanels::GRIP, 1194)];
+}
+
+- (void)testListensToSwipesFromTheEdgeOfEachPanelAndOnItsGrip {
+  UIScreenEdgePanGestureRecognizer* edgeSwipe = [self edgeSwipe];
+  XCTAssertNotNil(edgeSwipe);
+  XCTAssertEqual(edgeSwipe.edges, UIRectEdgeRight);
+  NSUInteger gripSwipes = 0;
+  for (UIView* view in [_panels panelAtEdge:Edge::RIGHT].subviews) {
+    gripSwipes += view.gestureRecognizers.count;
+  }
+  XCTAssertEqual(gripSwipes, 1u);
+}
+
+- (void)testStartsNoSwipeFromTheEdgeOfAnOpenPanel {
+  UIScreenEdgePanGestureRecognizer* edgeSwipe = [self edgeSwipe];
+  XCTAssertTrue([edgeSwipe.delegate gestureRecognizerShouldBegin:edgeSwipe]);
+  [_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
+  XCTAssertFalse([edgeSwipe.delegate gestureRecognizerShouldBegin:edgeSwipe]);
+}
+
+- (void)testSlidesThePanelInWithAnAnimation {
+  UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];
+  window.hidden = NO;
+  [window addSubview:_page];
+  [_page layoutIfNeeded];
+  [_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
+  XCTAssertGreaterThan([_panels panelAtEdge:Edge::RIGHT].layer.animationKeys.count, 0u);
+  window.hidden = YES;
+}
+
+- (UIScreenEdgePanGestureRecognizer*)edgeSwipe {
+  for (UIGestureRecognizer* recognizer in _page.gestureRecognizers) {
+    if ([recognizer isKindOfClass:UIScreenEdgePanGestureRecognizer.class]) {
+      return (UIScreenEdgePanGestureRecognizer*) recognizer;
+    }
+  }
+  return nil;
+}
+
+- (void)checkRect:(CGRect)rect is:(CGRect)expected {
+  XCTAssertTrue(CGRectEqualToRect(rect, expected), @"%@ is not %@", NSStringFromCGRect(rect), NSStringFromCGRect(expected));
+}
+
+@end

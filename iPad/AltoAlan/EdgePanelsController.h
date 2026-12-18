@@ -1,0 +1,26 @@
+#import <UIKit/UIKit.h>
+
+enum class Edge;
+
+@interface EdgePanelsController : NSObject
+
+@property(nonatomic, readonly) CGRect pageRect;
+@property(nonatomic, readonly) CGRect freeRect;
+
+- (instancetype)initWithPage:(UIView*)page NS_DESIGNATED_INITIALIZER;
+
+- (instancetype)init NS_UNAVAILABLE;
+
+- (void)addPanel:(UIView*)content atEdge:(Edge)edge thickness:(CGFloat)thickness;
+
+- (BOOL)isOpenAtEdge:(Edge)edge;
+
+- (UIView*)panelAtEdge:(Edge)edge;
+
+- (void)layOutPanels;
+
+- (BOOL)swipeFrom:(CGPoint)start by:(CGPoint)move;
+
+- (void)swiped:(UIPanGestureRecognizer*)pan;
+
+@end
