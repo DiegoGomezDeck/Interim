@@ -55,11 +55,15 @@ public:
     writeLabel(vda, NEXT_RDA, rdaOf(nextVDA));
   }
 
+  void writeByteCount(int vda, int nbytes) {
+    writeLabel(vda, NBYTES, (unsigned short) nbytes);
+  }
+
   void chainPages(const std::vector<int>& vdas, int lastPageBytes) {
     for (size_t index = 0; index < vdas.size(); index++) {
       const bool isLast = index + 1 == vdas.size();
       writeLabel(vdas[index], NEXT_RDA, isLast ? 0 : rdaOf(vdas[index + 1]));
-      writeLabel(vdas[index], NBYTES, (unsigned short) (isLast ? lastPageBytes : PAGE_BYTES));
+      writeByteCount(vdas[index], isLast ? lastPageBytes : PAGE_BYTES);
     }
   }
 
