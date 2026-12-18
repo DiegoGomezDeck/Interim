@@ -1,5 +1,6 @@
 #include "ConstantROM.hpp"
 
+#include "cpu/AltoIIConstantPROMs.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -7,22 +8,28 @@
 
 ConstantROM::ConstantROM(const PROMImages* proms)
 {
-  for (int address = 0; address < CONSTANTS; address++) {
-    _constants[address] = ALL_ONES;
-  }
-  load(proms, "C0", BUS_0_TO_3);
-  load(proms, "C1", BUS_4_TO_7);
-  load(proms, "C2", BUS_8_TO_11);
-  load(proms, "C3", BUS_12_TO_15);
+  const AltoIIConstantPROMs altoIIConstantPROMs;
+  assemble(proms, &altoIIConstantPROMs);
 }
 
-void ConstantROM::load(const PROMImages* proms, const std::string& prom, int firstBit) {
-  if (proms->size(prom) != CONSTANTS) {
+void ConstantROM::assemble(const PROMImages* proms, const ConstantPROMs* constantPROMs) {
+  for (int address = 0; address < CONSTANTS; address++) {
+    _constants[address] = 0;
+  }
+  for (int prom = 0; prom < PROMS; prom++) {
+    load(proms, constantPROMs, prom);
+  }
+}
+
+void ConstantROM::load(const PROMImages* proms, const ConstantPROMs* constantPROMs, int prom) {
+  const std::string name  = constantPROMs->prom(prom);
+  const int         shift = Word16::BITS - NIBBLE_BITS - NIBBLE_BITS * prom;
+  if (proms->size(name) != CONSTANTS) {
     throw std::logic_error("a constant PROM holds 256 nibbles");
   }
   for (int address = 0; address < CONSTANTS; address++) {
-    const unsigned int nibble = reversed(proms->read(prom, promAddress(address)) & NIBBLE);
-    _constants[address] = Word16::fromUnsignedInt(_constants[address] & ~(nibble << (Word16::BITS - NIBBLE_BITS - firstBit)));
+    const unsigned int nibble = reversed(constantPROMs->bits(proms->read(name, promAddress(address)) & NIBBLE));
+    _constants[address] = Word16::fromUnsignedInt(_constants[address] | (nibble << shift));
   }
 }
 
