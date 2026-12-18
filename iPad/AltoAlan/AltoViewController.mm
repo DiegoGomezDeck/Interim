@@ -23,6 +23,8 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
     _mouseButtons = [[MouseButtonsView alloc] initWithInput:input];
+    [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
+    [self lockPointerAgainOn:UISceneDidActivateNotification];
   }
   return self;
 }
@@ -122,6 +124,16 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
   }
   else {
     _input->mouseButtonUp(button);
+  }
+}
+
+- (void)lockPointerAgainOn:(NSNotificationName)notificationName {
+  [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(lockPointerAgain) name:notificationName object:nil];
+}
+
+- (void)lockPointerAgain {
+  if (!self.viewIfLoaded.window.windowScene.pointerLockState.isLocked) {
+    [self setNeedsUpdateOfPrefersPointerLocked];
   }
 }
 

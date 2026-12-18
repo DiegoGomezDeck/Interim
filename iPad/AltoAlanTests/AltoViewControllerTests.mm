@@ -13,6 +13,18 @@
 
 #include <memory>
 
+@interface PointerLockCounter : AltoViewController
+@property(nonatomic) int pointerLockRequests;
+@end
+
+@implementation PointerLockCounter
+
+- (void)setNeedsUpdateOfPrefersPointerLocked {
+  self.pointerLockRequests++;
+}
+
+@end
+
 @interface AltoViewControllerTests : XCTestCase
 @end
 
@@ -51,6 +63,15 @@
 
 - (void)testPrefersThePointerLockedSoTheMouseOnlyMovesTheAltoCursor {
   XCTAssertTrue(_controller.prefersPointerLocked);
+}
+
+- (void)testAsksForThePointerLockAgainWhenTheSystemDropsItOrTheAppComesBack {
+  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil input:nullptr];
+  controller.pointerLockRequests = 0;
+  [NSNotificationCenter.defaultCenter postNotificationName:UIPointerLockStateDidChangeNotification object:nil];
+  XCTAssertEqual(controller.pointerLockRequests, 1);
+  [NSNotificationCenter.defaultCenter postNotificationName:UISceneDidActivateNotification object:nil];
+  XCTAssertEqual(controller.pointerLockRequests, 2);
 }
 
 - (void)testPressesYellowWithTheMiddleButtonAndBlueWithTheRightOne {

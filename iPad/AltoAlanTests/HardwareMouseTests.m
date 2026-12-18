@@ -62,6 +62,12 @@
   XCTAssertEqualObjects(_heard, expected);
 }
 
+- (void)testReleasesItsThreeButtonsWhenTheMouseIsUnplugged {
+  [NSNotificationCenter.defaultCenter postNotificationName:GCMouseDidDisconnectNotification object:nil];
+  NSArray* expected = @[ @"left 0", @"middle 0", @"right 0" ];
+  XCTAssertEqualObjects(_heard, expected);
+}
+
 - (void)mouseMovedByX:(double)dx y:(double)dy {
   [_heard addObject:[NSString stringWithFormat:@"moved %g %g", dx, dy]];
 }
