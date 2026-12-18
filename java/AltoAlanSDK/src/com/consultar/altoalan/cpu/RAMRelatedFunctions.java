@@ -43,12 +43,12 @@ public class RAMRelatedFunctions {
       }
    }
 
-   public final short completeRDRAM(short bus) {
+   public final short completeRDRAM(short bus, int mpc) {
       if (!_readsRAM) {
          return bus;
       }
       _readsRAM = false;
-      return Word16.fromInt(bus & 0xFFFF & (_controlRAM.readHalfword() & 0xFFFF));
+      return Word16.fromInt(bus & 0xFFFF & (_controlRAM.readHalfword(_microInstructionBanks.rom0(), mpc) & 0xFFFF));
    }
 
    public final void completeWRTRAM(short m, short aluOutput) {

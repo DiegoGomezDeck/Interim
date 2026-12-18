@@ -105,11 +105,11 @@ public class Processor {
       }
    }
 
-   private short completeRDRAM(short busWord, Task task) {
+   private short completeRDRAM(short busWord, Task task, int address) {
       if (!isRAMRelated(task)) {
          return busWord;
       }
-      return _ramRelatedFunctions.completeRDRAM(busWord);
+      return _ramRelatedFunctions.completeRDRAM(busWord, address);
    }
 
    private void completeWRTRAM(short aluWord, Task task) {
@@ -205,8 +205,8 @@ public class Processor {
       return taskSpecificFunctions(task).executeF2(instruction, busWord, _registers);
    }
 
-   private int execute(final MicroInstruction instruction, Task task) {
-      final short     busWord       = completeRDRAM(bus(instruction, task), task);
+   private int execute(final MicroInstruction instruction, Task task, int address) {
+      final short     busWord       = completeRDRAM(bus(instruction, task), task, address);
       final ALUOutput aluOutput     = alu(instruction, busWord);
       final short     shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
       completeWRTRAM(aluOutput.word(), task);
@@ -333,9 +333,10 @@ public class Processor {
    }
 
    public final void cycle() {
-      final MicroInstruction instruction   = _onDeck;
-      final Task             executingTask = _onDeckTask;
-      final Task             fetchingTask  = _currentTask;
+      final MicroInstruction instruction      = _onDeck;
+      final Task             executingTask    = _onDeckTask;
+      final int              executingAddress = _onDeckAddress;
+      final Task             fetchingTask     = _currentTask;
       _memoryInterface.cycle();
       refuseUnemulated(instruction, executingTask);
       taskSpecificFunctions(executingTask).executing();
@@ -345,7 +346,7 @@ public class Processor {
       completeSWMODE(executingTask);
       final boolean softwareBoot = takesSoftwareBoot(executingTask);
       fetch();
-      final int modifier = execute(instruction, executingTask);
+      final int modifier = execute(instruction, executingTask, executingAddress);
       if (softwareBoot) {
          silentBoot();
       }

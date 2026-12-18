@@ -16,6 +16,10 @@ public class MicroInstructionBanks {
       reset();
    }
 
+   public final MicroInstructionMemory rom0() {
+      return _rom0;
+   }
+
    public final MicroInstructionBank bank(Task task) {
       return _banks[task.getValue()];
    }

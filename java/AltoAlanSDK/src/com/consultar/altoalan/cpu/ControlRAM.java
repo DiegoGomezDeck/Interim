@@ -45,11 +45,9 @@ public class ControlRAM implements MicroInstructionMemory {
       _readsHighHalf = ControlRAM.HALFSEL.isSetIn(aluOutput);
    }
 
-   public final short readHalfword() {
-      if (_selectsROM) {
-         throw new RuntimeException("reading the control ROM not emulated yet");
-      }
-      final int halfwords = _words[_address] ^ ControlRAM.INVERTED_BITS;
+   public final short readHalfword(MicroInstructionMemory rom0, int mpc) {
+      final int word      = _selectsROM ? rom0.read(mpc).word() : _words[_address];
+      final int halfwords = word ^ ControlRAM.INVERTED_BITS;
       return Word16.fromUnsignedInt(_readsHighHalf ? halfwords >>> ControlRAM.HALFWORD_BITS : halfwords);
    }
 

@@ -154,7 +154,6 @@ public class EthernetController implements EthernetInterface {
       _nextPackets.clear();
       _inputPollActive = false;
       _countdownWakeup = false;
-      _outgoingPacket.clear();
       resetInterface();
    }
 
@@ -230,6 +229,7 @@ public class EthernetController implements EthernetInterface {
       _inputBusy  = false;
       _inGone     = false;
       _inputState = EthernetInputState.RECEIVER_OFF;
+      _outgoingPacket.clear();
       _incomingPacket.clear();
       clearFIFO();
       blockEther();

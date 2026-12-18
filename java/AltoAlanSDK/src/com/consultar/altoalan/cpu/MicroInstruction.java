@@ -14,6 +14,7 @@ public class MicroInstruction {
    private static final MicroInstructionField LOAD_L                 = new MicroInstructionField(10, 1);
    private static final MicroInstructionField NEXT                   = new MicroInstructionField(0, 10);
 
+   private final int              _word;
    private final int              _rsel;
    private final ALUFunction      _aluf;
    private final BusSource        _bs;
@@ -24,6 +25,7 @@ public class MicroInstruction {
    private final int              _next;
 
    public MicroInstruction(int word) {
+      _word  = word;
       _rsel  = MicroInstruction.RSEL.extractFrom(word);
       _aluf  = ALUFunction.forValue(MicroInstruction.ALUF.extractFrom(word));
       _bs    = BusSource.forValue(MicroInstruction.BS.extractFrom(word));
@@ -32,6 +34,10 @@ public class MicroInstruction {
       _loadT = MicroInstruction.LOAD_T.isSetIn(word);
       _loadL = MicroInstruction.LOAD_L.isSetIn(word);
       _next  = MicroInstruction.NEXT.extractFrom(word);
+   }
+
+   public final int word() {
+      return _word;
    }
 
    public final int rsel() {
