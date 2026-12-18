@@ -92,10 +92,14 @@ PageRect AltoKeyboardLayout::frameOf(AltoKey key) const {
 }
 
 PageRect AltoKeyboardLayout::frameOf(const AltoKeyCap& keyCap) const {
+  return frameAt(keyCap.row, keyCap.column, keyCap.width);
+}
+
+PageRect AltoKeyboardLayout::frameAt(int row, double column, double width) const {
   return PageRect(
-    _area.minX() + SPACING + keyCap.column * keyWidth(),
-    _area.minY() + SPACING + keyCap.row * rowHeight(),
-    keyCap.width * keyWidth() - SPACING,
+    _area.minX() + SPACING + column * keyWidth(),
+    _area.minY() + SPACING + row * rowHeight(),
+    width * keyWidth() - SPACING,
     rowHeight() - SPACING
   );
 }

@@ -23,6 +23,8 @@ private:
 
   PageRect frameOf(const AltoKeyCap& keyCap) const;
 
+  PageRect frameAt(int row, double column, double width) const;
+
 public:
   static constexpr int    ROWS    = 5;
   static constexpr double COLUMNS = 17;
