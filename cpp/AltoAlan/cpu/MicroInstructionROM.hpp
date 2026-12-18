@@ -27,6 +27,8 @@ private:
 public:
   explicit MicroInstructionROM(const PROMImages* proms);
 
+  MicroInstructionROM(const PROMImages* proms, const MicrocodePROMs* microcodePROMs);
+
   ~MicroInstructionROM();
 
   unsigned int word(int address) const;
