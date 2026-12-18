@@ -21,7 +21,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `SpeedMeter`, `Speed`, `SpeedText`: once a second, the cycles per second, the ratio to a real Alto (one cycle every
     170 ns) and the time a frame took to run and draw, shown under the canvas as
     `5.9 Mcycles/s · 1.00× real time · 8.6 ms/frame`. The `RealTimePacer` caps the run at real time, so the frame time
-    against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run.
+    against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run. The line turns red when the
+    emulator runs below real time: when the ratio it shows, to two decimals, is below 1.00× (`Speed::isBelowRealTime`).
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
   - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
@@ -34,7 +35,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
   (`requestAnimationFrame` at the next refresh of an emulated display; 60 Hz is headless Chrome's own) and checks that
   it runs at real time, 0.85..1.05× a real Alto's cycles per second (a debug build, too slow for real time, only no
-  faster than 1.05×).
+  faster than 1.05×). It checks that the speed line is red only when the ratio it shows is below 1.00×, and that it is
+  red on a 10 Hz display, where a frame runs at most 50 ms of cycles, so the Alto runs at half speed.
 
 ## Build, test, run
 
