@@ -9,9 +9,11 @@
 
 class ResamplingAudioSink : public AudioSink {
 public:
-  static constexpr int       QUEUE_SAMPLES       = 6500;
-  static constexpr long long LATENCY_NANOSECONDS = PlaybackClock::NANOSECONDS_PER_SECOND / 10;
-  static constexpr long long LATENCY_CYCLES      = LATENCY_NANOSECONDS / Scheduler::CYCLE_NANOSECONDS;
+  static constexpr int       QUEUE_SAMPLES        = 6500;
+  static constexpr long long LATENCY_NANOSECONDS  = PlaybackClock::NANOSECONDS_PER_SECOND / 10;
+  static constexpr long long LATENCY_CYCLES       = LATENCY_NANOSECONDS / Scheduler::CYCLE_NANOSECONDS;
+  static constexpr long long MAX_LEAD_NANOSECONDS = PlaybackClock::NANOSECONDS_PER_SECOND / 4;
+  static constexpr long long MAX_LEAD_CYCLES      = MAX_LEAD_NANOSECONDS / Scheduler::CYCLE_NANOSECONDS;
 
 private:
   static constexpr unsigned short SILENCE   = 0100000;
@@ -22,6 +24,8 @@ private:
   unsigned short   _sample;
 
   bool isLate(long long cycle) const;
+
+  bool isTooFarAhead(long long cycle) const;
 
   void holdSamplesUntil(long long cycle);
 
