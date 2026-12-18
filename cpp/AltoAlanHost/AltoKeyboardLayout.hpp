@@ -17,8 +17,6 @@ private:
 
   static const AltoKeyCap& keyCapOf(AltoKey key);
 
-  double keyWidth() const;
-
   double rowHeight() const;
 
   PageRect frameOf(const AltoKeyCap& keyCap) const;
@@ -30,6 +28,8 @@ public:
   static constexpr double COLUMNS = 17;
 
   explicit AltoKeyboardLayout(const PageRect& area);
+
+  double keyWidth() const;
 
   static const std::vector<AltoKeyCap>& keyCaps();
 
