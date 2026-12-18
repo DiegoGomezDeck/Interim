@@ -111,17 +111,24 @@ public class AltoAlanBabel {
       CppToJava.convert(createConfiguration(root, folders, folder));
    }
 
+   private static List<Path> foldersToConvert(final String[] args, final List<Path> folders) {
+      if (args.length == 1) {
+         return folders;
+      }
+      return Arrays.stream(args, 1, args.length).map(Paths::get).collect(Collectors.toList());
+   }
+
    public static void main(final String[] args) throws Exception {
       System.out.println("AltoAlanBabel 0.1");
       System.out.println("-----------------");
 
-      if (args.length != 1) {
-         throw new RuntimeException("Usage: AltoAlanBabel <AltoAlan root folder>");
+      if (args.length < 1) {
+         throw new RuntimeException("Usage: AltoAlanBabel <AltoAlan root folder> [<core folder>...]");
       }
 
       final Path       root    = Paths.get(args[0]).toAbsolutePath().normalize();
       final List<Path> folders = coreFolders(root);
-      for (final Path folder : folders) {
+      for (final Path folder : foldersToConvert(args, folders)) {
          convert(root, folders, folder);
       }
 

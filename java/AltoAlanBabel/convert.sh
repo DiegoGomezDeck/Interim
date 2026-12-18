@@ -11,4 +11,23 @@ CLASSES="${BABEL_DIR}/bin"
 rm -rf "${CLASSES}"
 mkdir -p "${CLASSES}"
 javac -encoding UTF-8 -cp "${BABEL_CP}" -d "${CLASSES}" $(find "${BABEL_DIR}/src" -name '*.java')
-java -cp "${CLASSES}:${BABEL_CP}" com.consultar.altoalan.babel.AltoAlanBabel "${ROOT}"
+
+coreFoldersWithSources() {
+   local folder
+   (cd "${ROOT}" && find cpp/AltoAlan -type d | sort) | while read -r folder; do
+      if [ -n "$(find "${ROOT}/${folder}" -maxdepth 1 -name '*.[ch]pp' | head -1)" ]; then
+         echo "${folder}"
+      fi
+   done
+}
+
+convertFolder() {
+   local output status=0
+   output="$(java -cp "${CLASSES}:${BABEL_CP}" com.consultar.altoalan.babel.AltoAlanBabel "${ROOT}" "$1" 2>&1)" || status=$?
+   echo "${output}"
+   return "${status}"
+}
+
+export CLASSES BABEL_CP ROOT
+export -f convertFolder
+coreFoldersWithSources | xargs -n 1 -P "$(getconf _NPROCESSORS_ONLN)" bash -c 'convertFolder "$1"' convertFolder
