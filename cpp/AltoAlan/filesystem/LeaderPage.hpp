@@ -17,8 +17,8 @@ private:
   static const int BYTE_MASK    = 0xFF;
   static const int DOT          = '.';
 
-  const DiskPack*   _pack;
-  const DiskAddress _address;
+  const DiskPack* _pack;
+  const int       _vda;
 
   unsigned short dataWord(int word) const;
 

@@ -5,12 +5,13 @@
 
 LeaderPage::LeaderPage(const DiskPack* pack, const DiskAddress& address) :
   _pack(pack),
-  _address(address)
+  _vda(address.vda())
 {
 }
 
 unsigned short LeaderPage::dataWord(int word) const {
-  return _pack->read(_address.cylinder(), _address.head(), _address.sector(), DiskRecord::DATA, word);
+  const DiskAddress address = DiskAddress::fromVDA(_vda);
+  return _pack->read(address.cylinder(), address.head(), address.sector(), DiskRecord::DATA, word);
 }
 
 int LeaderPage::nameByte(int index) const {
