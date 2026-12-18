@@ -634,6 +634,46 @@ async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin) {
   await context.close();
 }
 
+async function downloadButtons(page) {
+  return page.evaluate(() => ['altoDownload0', 'altoDownload1'].map(id => {
+    const button = document.getElementById(id);
+    return button === null ? null : { text: button.textContent, disabled: button.disabled };
+  }));
+}
+
+async function testAppCannotDownloadAPackWithNoAltoRunning(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere&disk1=games.dsk');
+  await statusOnceSettled(page);
+  const buttons = await downloadButtons(page);
+  check('app: each drive has a Download pack button, disabled while no Alto runs', JSON.stringify(buttons) === JSON.stringify([{ text: 'Download pack', disabled: true }, { text: 'Download pack', disabled: true }]), JSON.stringify(buttons));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function downloadedPack(page, unit) {
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoDownload' + unit)]);
+  const file = path.join(os.tmpdir(), 'altoalan-download-' + process.pid + '-' + download.suggestedFilename());
+  await download.saveAs(file);
+  return { name: download.suggestedFilename(), file, bytes: fs.readFileSync(file) };
+}
+
+async function testAppDownloadsThePackOfADrive(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: downloads the pack of a drive, with what the Alto wrote into it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin);
+  await statusOnceSettled(page);
+  const buttons = await downloadButtons(page);
+  check('app: Download pack is enabled in drive 0, which holds xmsmall.dsk, and disabled in drive 1, which holds none', JSON.stringify(buttons.map(button => button && button.disabled)) === '[false,true]', JSON.stringify(buttons));
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  const original = fs.readFileSync(XMSMALL);
+  const pack     = await downloadedPack(page, 0);
+  check('app: Download pack downloads the pack of drive 0 as xmsmall.dsk, the size of the pack', pack.name === 'xmsmall.dsk' && pack.bytes.length === original.length, JSON.stringify({ name: pack.name, size: pack.bytes.length }));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppLocksThePointerOnTheCanvas(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [recordPointerLockRequests]);
   await page.click('#altoScreen');
@@ -965,6 +1005,7 @@ function launchOptions() {
     await testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppShowsAnIdleActivityPanel(browser, origin);
+    await testAppCannotDownloadAPackWithNoAltoRunning(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
     await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
     await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
@@ -974,6 +1015,7 @@ function launchOptions() {
     await testAppSaysItCannotFetchThePack(browser, origin);
     await testAppResetsTheAltoWhenADriveChanges(browser, origin);
     await testAppBootsAPackFromTheUsersComputer(browser, origin);
+    await testAppDownloadsThePackOfADrive(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);

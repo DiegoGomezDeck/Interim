@@ -1,4 +1,5 @@
 #include "AltoAlan_Emscripten.hpp"
+#include "DiskPackImage.hpp"
 #include "MonospaceConsoleText.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
@@ -10,6 +11,7 @@
 
 #include <exception>
 #include <string>
+#include <vector>
 
 using emscripten::val;
 
@@ -66,9 +68,19 @@ static double altoCycles() {
   return alto == NULL ? 0 : (double) alto->cycles();
 }
 
+static val packImage(int unit) {
+  const DiskPackFile* pack = unit == 0 ? pack0 : pack1;
+  if (pack == NULL) {
+    return val::null();
+  }
+  const std::vector<unsigned char> image = DiskPackImage::of(*pack);
+  return val(emscripten::typed_memory_view(image.size(), image.data())).call<val>("slice");
+}
+
 EMSCRIPTEN_BINDINGS(AltoAlanAppEmscripten) {
   emscripten::function("startAlto", &startAlto);
   emscripten::function("altoCycles", &altoCycles);
+  emscripten::function("packImage", &packImage);
 }
 
 static void showBanner(const std::string& banner) {

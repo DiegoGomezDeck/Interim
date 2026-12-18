@@ -33,7 +33,9 @@
   <body>
     <div id="altoControls">
       <label>Drive 0 <select id="altoDrive0" disabled></select></label>
+      <button type="button" id="altoDownload0" disabled>Download pack</button>
       <label>Drive 1 <select id="altoDrive1" disabled></select></label>
+      <button type="button" id="altoDownload1" disabled>Download pack</button>
       <input type="file" id="altoDriveFile0" accept=".dsk" hidden>
       <input type="file" id="altoDriveFile1" accept=".dsk" hidden>
       <span id="altoStatus">Loading AltoAlan ...</span>
@@ -67,9 +69,10 @@
       var CHOOSE_A_FILE      = "choose";
       var LOCAL_FILE         = "file";
       var FROM_YOUR_COMPUTER = " (from your computer)";
+      var REVOKE_MILLIS      = 60000;
       var DRIVES             = [
-        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", select: "altoDrive0", file: "altoDriveFile0" },
-        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", select: "altoDrive1", file: "altoDriveFile1" }
+        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", select: "altoDrive0", file: "altoDriveFile0", download: "altoDownload0" },
+        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", select: "altoDrive1", file: "altoDriveFile1", download: "altoDownload1" }
       ];
 
       function showStatus(text) {
@@ -108,12 +111,26 @@
         return packs[0] ? "" : " With no pack in drive 0 the Alto boots nothing: its screen stays blank.";
       }
 
+      function showDownloads(packs) {
+        runningPacks = packs;
+        DRIVES.forEach(function(drive, unit) { document.getElementById(drive.download).disabled = !packs[unit]; });
+      }
+
+      function downloadPack(unit) {
+        var link = document.createElement("a");
+        link.href     = URL.createObjectURL(new Blob([Module.packImage(unit)], { type: "application/octet-stream" }));
+        link.download = runningPacks[unit].name;
+        link.click();
+        setTimeout(function() { URL.revokeObjectURL(link.href); }, REVOKE_MILLIS);
+      }
+
       function start(proms, packs) {
         Module.FS.mkdirTree(PROM_FOLDER);
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var paths   = packs.map(writePack);
         var failure = Module.startAlto(PROM_FOLDER, paths[0], paths[1]);
         showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) + localPackText(packs) : "Not started: " + failure);
+        showDownloads(failure === "" ? packs : []);
         document.getElementById("altoScreen").focus();
       }
 
@@ -176,6 +193,7 @@
         var attempt = ++boots;
         var latest  = function() { return attempt === boots; };
         var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean);
+        showDownloads([]);
         showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " from " + RESOURCES + " ...");
         fetchPROMs(RESOURCES)
           .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
@@ -397,6 +415,7 @@
         DRIVES.forEach(function(drive, unit) {
           document.getElementById(drive.select).disabled = false;
           listenToDrive(drive, unit);
+          document.getElementById(drive.download).addEventListener("click", function() { downloadPack(unit); });
         });
       }
 
@@ -404,11 +423,12 @@
         DRIVES.forEach(function(drive, unit) { showDrive(drive, list, packSources[unit].name); });
       }
 
-      var PARAMETERS  = new URLSearchParams(location.search);
-      var RESOURCES   = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
-      var packSources = DRIVES.map(function(drive) { return serverPack(packNameOf(drive, PARAMETERS)); });
-      var localFiles  = DRIVES.map(function() { return null; });
-      var boots       = 0;
+      var PARAMETERS   = new URLSearchParams(location.search);
+      var RESOURCES    = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
+      var packSources  = DRIVES.map(function(drive) { return serverPack(packNameOf(drive, PARAMETERS)); });
+      var localFiles   = DRIVES.map(function() { return null; });
+      var runningPacks = [];
+      var boots        = 0;
 
       var Module = {
         onRuntimeInitialized: function() {
