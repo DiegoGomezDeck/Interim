@@ -5,7 +5,7 @@
 #import "InputDevices_iPad.hpp"
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
-#import "MouseButtonsView.h"
+#import "RightPanelView.h"
 
 #import <XCTest/XCTest.h>
 
@@ -119,14 +119,9 @@ static const CGFloat HALF_POINT       = 0.5;
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testShowsTheMouseButtonsInThePanelOfTheRightEdge {
+- (void)testShowsTheRunsButtonAndTheMouseButtonsInThePanelOfTheRightEdge {
   [self layOutThePage];
-  UIView* panel   = [_controller.panels panelAtEdge:Edge::RIGHT];
-  BOOL    buttons = NO;
-  for (UIView* view in panel.subviews) {
-    buttons = buttons || [view isKindOfClass:MouseButtonsView.class];
-  }
-  XCTAssertTrue(buttons);
+  XCTAssertNotNil([self rightPanelOf:_controller]);
 }
 
 - (void)testShrinksTheScreenIntoThePageTheMouseButtonsLeaveFree {
@@ -147,6 +142,15 @@ static const CGFloat HALF_POINT       = 0.5;
 
 - (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFrom {
   XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
+}
+
+- (RightPanelView*)rightPanelOf:(AltoViewController*)controller {
+  for (UIView* view in [controller.panels panelAtEdge:Edge::RIGHT].subviews) {
+    if ([view isKindOfClass:RightPanelView.class]) {
+      return (RightPanelView*) view;
+    }
+  }
+  return nil;
 }
 
 - (void)layOutThePage {

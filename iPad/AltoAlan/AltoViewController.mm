@@ -3,19 +3,19 @@
 #import "AltoScreenView.h"
 #import "EdgePanelsController.h"
 #import "InputDevices_iPad.hpp"
-#import "MouseButtonsView.h"
+#import "RightPanelView.h"
 #import "TouchMouse.h"
 
 #include "Edge.hpp"
 
-static const CGFloat MOUSE_BUTTONS_PANEL = 200;
+static const CGFloat RIGHT_PANEL = 200;
 
 @implementation AltoViewController {
   AltoScreenView*    _screenView;
   InputDevices_iPad* _input;
   HardwareMouse*     _mouse;
   TouchMouse*        _touchMouse;
-  MouseButtonsView*  _mouseButtons;
+  RightPanelView*    _rightPanel;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input {
@@ -25,7 +25,7 @@ static const CGFloat MOUSE_BUTTONS_PANEL = 200;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
-    _mouseButtons = [[MouseButtonsView alloc] initWithListener:input];
+    _rightPanel   = [[RightPanelView alloc] initWithListener:input];
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
     [self lockPointerAgainOn:UISceneDidActivateNotification];
   }
@@ -37,7 +37,7 @@ static const CGFloat MOUSE_BUTTONS_PANEL = 200;
   self.view.backgroundColor = UIColor.blackColor;
   [self.view addSubview:_screenView];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
-  [_panels addPanel:_mouseButtons atEdge:Edge::RIGHT thickness:MOUSE_BUTTONS_PANEL];
+  [_panels addPanel:_rightPanel atEdge:Edge::RIGHT thickness:RIGHT_PANEL];
 }
 
 - (void)viewDidLayoutSubviews {
