@@ -71,6 +71,7 @@
       <pre id="altoBanner"></pre>
     </div>
 
+    <script src="MarkedText.js"></script>
     <script>
       var DISPATCH_PROM      = "ACSOURCE.NEW";
       var PROM_FOLDER        = "/proms";
@@ -422,8 +423,8 @@
       function useRun(run) {
         chosenRun = run;
         document.getElementById("altoRun").textContent         = run.name + ", " + run.system + ", " + run.controlRAM + " control RAM";
-        document.getElementById("altoDescription").textContent = run.description;
-        document.getElementById("altoHelp").textContent        = run.help;
+        showMarkedText(document.getElementById("altoDescription"), run.description);
+        showMarkedText(document.getElementById("altoHelp"), run.help);
         packSources = run.drives.map(serverPack);
         DRIVES.forEach(showDrive);
       }

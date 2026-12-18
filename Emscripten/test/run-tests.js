@@ -761,6 +761,47 @@ async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, ori
   await context.close();
 }
 
+const MARKED_HELP = 'Type `?` for the files. Type `resume xmsmall.boot` to start. <b>not bold</b>';
+
+function shownMarkedText(selector) {
+  const element = document.querySelector(selector);
+  return element === null ? null : {
+    text:      element.textContent,
+    commands:  Array.from(element.querySelectorAll('code')).map(code => code.textContent),
+    monospace: Array.from(element.querySelectorAll('code')).every(code => getComputedStyle(code).fontFamily.includes('monospace')),
+    elements:  Array.from(element.querySelectorAll('*')).map(child => child.tagName)
+  };
+}
+
+function expectedMarkedText() {
+  return { text: MARKED_HELP.replace(/`/g, ''), commands: ['?', 'resume xmsmall.boot'], monospace: true, elements: ['CODE', 'CODE'] };
+}
+
+async function testLauncherShowsTheCommandsOfARunInMonospace(report, browser, origin) {
+  const context = await browser.newContext();
+  const page    = await context.newPage();
+  const log     = watch(page);
+  await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(['marked.json']) }));
+  await page.route('**/runs/marked.json', servedRun({ name: 'Marked', description: MARKED_HELP, help: MARKED_HELP, drive0: null }));
+  await page.goto(origin + '/app/');
+  await page.waitForFunction(() => document.querySelector('#runs .help') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = [await page.evaluate(shownMarkedText, '#runs .description'), await page.evaluate(shownMarkedText, '#runs .help')];
+  report.check('app: the launcher shows each command of a description or a help, between backticks in the run, in monospace with no backticks, and the rest as plain text, never as HTML',
+        JSON.stringify(shown) === JSON.stringify([expectedMarkedText(), expectedMarkedText()]), JSON.stringify(shown));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testAppShowsTheCommandsOfTheRunInMonospace(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/marked.json', [WITHOUT_PROMS, ['**/runs/marked.json', servedRun({ name: 'Marked', description: MARKED_HELP, help: MARKED_HELP, drive0: null })]]);
+  await statusOnceSettled(page);
+  const shown = [await page.evaluate(shownMarkedText, '#altoDescription'), await page.evaluate(shownMarkedText, '#altoHelp')];
+  report.check('app: shows each command of the run\'s description or help, between backticks in the run, in monospace with no backticks, and the rest as plain text, never as HTML',
+        JSON.stringify(shown) === JSON.stringify([expectedMarkedText(), expectedMarkedText()]), JSON.stringify(shown));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 function servedPNG(route) {
@@ -1541,6 +1582,8 @@ function independentChecks(browser, origin, long) {
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
     report => testLauncherShowsTheScreenshotOfARun(report, browser, origin),
+    report => testLauncherShowsTheCommandsOfARunInMonospace(report, browser, origin),
+    report => testAppShowsTheCommandsOfTheRunInMonospace(report, browser, origin),
     report => testLauncherLinksToOpenRun(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),

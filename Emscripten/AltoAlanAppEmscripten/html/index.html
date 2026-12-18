@@ -19,6 +19,7 @@
     <p id="runsStatus"></p>
     <p>A run file of your own: <a id="openRun" href="alto.html">Open run…</a></p>
 
+    <script src="MarkedText.js"></script>
     <script>
       var RUN_FOLDER      = "runs/";
       var RUN_LIST        = RUN_FOLDER + "index.json";
@@ -67,9 +68,9 @@
 
       function appendLine(item, className, text) {
         if (text) {
-          var line         = document.createElement("div");
-          line.className   = className;
-          line.textContent = text;
+          var line       = document.createElement("div");
+          line.className = className;
+          showMarkedText(line, text);
           item.append(line);
         }
       }
