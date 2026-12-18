@@ -178,25 +178,6 @@ installPlaywrightCore() {
    echo "if [ ! -d /dependencies/node_modules/playwright-core ]; then npm install --prefix /dependencies --no-save --cache /dependencies/.npm playwright-core@${PLAYWRIGHT_VERSION}; fi"
 }
 
-writePackList() {
-   local disks="$1" pack names=()
-   for pack in "${disks}"/*.dsk; do
-      if [ -e "${pack}" ]; then
-         names+=("\"$(basename "${pack}")\"")
-      fi
-   done
-   (IFS=,; echo "[${names[*]:-}]") > "${disks}/index.json"
-}
-
-writePackLists() {
-   local disks
-   for disks in "${RESOURCES}"/restricted/*/Disks; do
-      if [ -d "${disks}" ]; then
-         writePackList "${disks}"
-      fi
-   done
-}
-
 serveWasm() {
    local mode="${1:-release}" port="${2:-8000}"
    local page="${WASM_BUILD}/${mode}/app"
@@ -205,7 +186,6 @@ serveWasm() {
       exit 1
    fi
    ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
-   writePackLists
    echo "AltoAlan: http://127.0.0.1:${port}/"
    python3 -m http.server "${port}" --bind 127.0.0.1 --directory "${page}"
 }
