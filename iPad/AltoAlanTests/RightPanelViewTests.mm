@@ -1,5 +1,4 @@
 #import "InfoView.h"
-#import "MouseButtonListenerSpy.hpp"
 #import "MouseButtonsView.h"
 #import "RightPanelView.h"
 
@@ -17,14 +16,13 @@ static Run blankRun() {
 @end
 
 @implementation RightPanelViewTests {
-  MouseButtonListenerSpy _listener;
-  InfoView*              _infoView;
-  RightPanelView*        _view;
+  InfoView*       _infoView;
+  RightPanelView* _view;
 }
 
 - (void)setUp {
   _infoView   = [[InfoView alloc] initWithRun:blankRun()];
-  _view       = [[RightPanelView alloc] initWithListener:&_listener infoView:_infoView];
+  _view       = [[RightPanelView alloc] initWithInfoView:_infoView];
   _view.frame = RIGHT_PANEL;
   [_view layoutIfNeeded];
 }
@@ -35,8 +33,8 @@ static Run blankRun() {
   XCTAssertTrue(CGRectEqualToRect(_view.runsButton.frame, CGRectMake(8, 8, 160, 44)), @"%@", NSStringFromCGRect(_view.runsButton.frame));
 }
 
-- (void)testShowsTheMouseButtonsInAStripAcrossTheBottom {
-  XCTAssertTrue(CGRectEqualToRect([self mouseButtons].frame, CGRectMake(0, 920, 176, 80)), @"%@", NSStringFromCGRect([self mouseButtons].frame));
+- (void)testLeavesTheMouseButtonsToTheKeyboardPanel {
+  XCTAssertNil([self mouseButtons]);
 }
 
 - (void)testShowsTheInfoOfTheRunBetweenTheRunsButtonAndTheMouseButtons {

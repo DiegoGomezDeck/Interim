@@ -165,7 +165,7 @@ static Run blankRun() {
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testShowsTheRunsButtonAndTheMouseButtonsInThePanelOfTheRightEdge {
+- (void)testShowsTheRunsButtonInThePanelOfTheRightEdge {
   [self layOutThePage];
   XCTAssertNotNil([self rightPanelOf:_controller]);
 }
