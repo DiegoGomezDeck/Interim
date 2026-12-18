@@ -12,6 +12,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
   - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
+    `MouseEventButtons` remembers the `MouseButton` each press chose, so the release lets go of that same button.
   - `PasteShortcut`: whether a keydown is the paste shortcut, Cmd+V on an Apple platform (`navigator.platform`),
     Ctrl+V elsewhere, by the V the key types in the user's layout.
   - `AltoIIRunner`: runs the `AltoII` the cycles of a browser frame; halts at what is not emulated yet.
@@ -75,6 +76,10 @@ make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit
 A click on the canvas locks the pointer to it (Escape unlocks it): the Alto takes the mouse's relative motion, so only
 with the pointer locked does the Alto cursor follow it to every edge of the screen.
 
+The left, middle and right buttons are the Alto's RED, YELLOW and BLUE. An Option+click (Alt+click outside a Mac) of
+the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all three: the button stays YELLOW until
+the click's release, even when Option is let go first.
+
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, which
 `AltoAlan_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
@@ -115,7 +120,7 @@ build folder as `restricted/`.
 A run names what the Alto runs. It is a JSON file:
 
 ```
-{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: altost80 altost80feb8.im · Mouse: left RED, middle YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
+{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: altost80 altost80feb8.im · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
 ```
 
 - `name`: shown next to Run: and in the launcher.

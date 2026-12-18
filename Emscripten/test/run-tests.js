@@ -553,6 +553,7 @@ function keysOf(command) {
 }
 
 const MASTSTLK_COMMAND = 'altost80 altost80feb8.im';
+const MOUSE_HELP       = 'Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.';
 const ST80_CYCLE = 230000000;
 const SMALLTALK_80_RUNS = [
   { file: 'st80-asprstlk.json', pack: 'asprstlk.dsk', command: 'fillram;d80load alto.im', cycle: 400000000 },
@@ -647,8 +648,10 @@ function testCommittedRunsSayWhatTheyAreAndWhatToDo(report) {
   report.check('runs: each committed run has a description, what it is, and a help, what the user can type at the Executive', unexplained.length === 0, JSON.stringify(unexplained));
   const commands  = [{ file: 'st80-maststlk.json', command: MASTSTLK_COMMAND }].concat(SMALLTALK_80_RUNS);
   const smalltalk = runs.filter(({ run }) => run.controlRAM === '3K').map(({ file, run }) => ({ file, description: run.description, help: run.help }));
-  const wrong     = smalltalk.filter(({ file, description, help }) => description !== 'Smalltalk-80 (needs the 3K control RAM)' || !help.includes(commands.find(command => command.file === file).command) || !help.includes('Mouse: left RED, middle YELLOW, right BLUE.'));
+  const wrong     = smalltalk.filter(({ file, description, help }) => description !== 'Smalltalk-80 (needs the 3K control RAM)' || !help.includes(commands.find(command => command.file === file).command) || !help.includes(MOUSE_HELP));
   report.check('runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons', smalltalk.length === 3 && wrong.length === 0, JSON.stringify(wrong));
+  const smalltalk76 = runs.find(({ file }) => file === 'xmsmall.json');
+  report.check('runs: the Smalltalk-76 run, xmsmall, names the mouse buttons in its help, as Smalltalk-76 menus need YELLOW', smalltalk76 !== undefined && smalltalk76.run.help.includes(MOUSE_HELP), JSON.stringify(smalltalk76 && smalltalk76.run.help));
 }
 
 function testCommittedRunsNameTheirScreenshots(report) {
