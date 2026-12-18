@@ -363,7 +363,7 @@ async function checkActivityPanel(page) {
 }
 
 async function testAppShowsAnIdleActivityPanel(browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere');
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   const panel = await page.evaluate(() => {
     const element = document.getElementById('altoActivity');
     return element === null ? null : { note: element.textContent.includes('emulator aid'), state: document.getElementById('activityState').textContent };
@@ -419,21 +419,27 @@ async function statusOnceSettled(page) {
 }
 
 async function testAppSaysItCannotFetchThePROMs(browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere');
+  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere', [WITHOUT_PROMS]);
   const status = await statusOnceSettled(page);
-  check('app: says it cannot fetch the Alto II PROMs from <resources>/ROM/AltoII/ when they are not there', status.startsWith('Not started: cannot fetch the Alto II PROMs from nowhere/ROM/AltoII/ ('), JSON.stringify(status));
+  check('app: says it cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ when they are not there, whatever a resources parameter says', status.startsWith('Not started: cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ ('), JSON.stringify(status));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
+
+async function notFound(route) {
+  await route.fulfill({ status: 404 });
+}
+
+const WITHOUT_PROMS = ['**/ROM/AltoII/*', notFound];
 
 async function servedAsAPROM(route) {
   await route.fulfill({ status: 200, contentType: 'application/octet-stream', body: Buffer.alloc(256) });
 }
 
 async function testAppSaysItCannotFetchTheDispatchPROM(browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?resources=promsonly', [['**/promsonly/ROM/AltoII/*', servedAsAPROM]]);
+  const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.NEW', notFound]]);
   const status = await statusOnceSettled(page);
-  check('app: says it cannot fetch the dispatch PROM ACSOURCE.NEW from <resources>/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.NEW from promsonly/ROM/ ('), JSON.stringify(status));
+  check('app: says it cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ ('), JSON.stringify(status));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -615,7 +621,7 @@ async function chooseFromMyComputer(page, unit, file) {
 }
 
 async function testAppShowsThePackOfEachDrive(browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere&run=runs/two-drives.json', [['**/runs/two-drives.json', servedRun(runWith('contralto2/Disks/xmsmall.dsk', 'contralto2/Disks/games.dsk'))]]);
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [WITHOUT_PROMS, ['**/runs/two-drives.json', servedRun(runWith('contralto2/Disks/xmsmall.dsk', 'contralto2/Disks/games.dsk'))]]);
   await statusOnceSettled(page);
   const shown = await drives(page);
   check('app: shows each drive, Drive 0 and Drive 1, with the pack its run names and a From my computer… button',
@@ -644,7 +650,8 @@ async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin) {
     await runtimeHeld;
     await route.continue();
   });
-  await page.goto(origin + '/app/?resources=nowhere', { waitUntil: 'commit' });
+  await page.route(...WITHOUT_PROMS);
+  await page.goto(origin + '/app/', { waitUntil: 'commit' });
   await page.waitForSelector('#altoChoose1', { state: 'attached' });
   const before = await drivesDisabled(page);
   releaseTheRuntime();
@@ -666,7 +673,7 @@ async function downloadButtons(page) {
 }
 
 async function testAppCannotDownloadAPackWithNoAltoRunning(browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere');
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await statusOnceSettled(page);
   const buttons = await downloadButtons(page);
   check('app: each drive has a Download pack button, disabled while no Alto runs', JSON.stringify(buttons) === JSON.stringify([{ text: 'Download pack', disabled: true }, { text: 'Download pack', disabled: true }]), JSON.stringify(buttons));

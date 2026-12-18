@@ -67,8 +67,8 @@
       var PROMS              = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
       var DISPATCH_PROM      = "ACSOURCE.NEW";
       var PROM_FOLDER        = "/proms";
-      var DEFAULT_RESOURCES  = "restricted/contralto2";
       var RESTRICTED         = "restricted/";
+      var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
       var DEFAULT_RUN        = "runs/xmsmall.json";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
@@ -162,8 +162,8 @@
         });
       }
 
-      function fetchPROMs(resources) {
-        var folder = resources + "/ROM/AltoII/";
+      function fetchPROMs() {
+        var folder = ROM_FOLDER + "AltoII/";
         var proms  = Promise.all(PROMS.map(function(prom) {
           return fetchBuffer(folder + prom).then(function(buffer) { return { name: prom, buffer: buffer }; });
         }));
@@ -171,12 +171,12 @@
           throw new Error("cannot fetch the Alto II PROMs from " + folder + " (" + failure.message + ")");
         });
         return checked.then(function(altoIIPROMs) {
-          return fetchDispatchPROM(resources).then(function(dispatch) { return altoIIPROMs.concat([dispatch]); });
+          return fetchDispatchPROM().then(function(dispatch) { return altoIIPROMs.concat([dispatch]); });
         });
       }
 
-      function fetchDispatchPROM(resources) {
-        var folder   = resources + "/ROM/";
+      function fetchDispatchPROM() {
+        var folder   = ROM_FOLDER;
         var dispatch = fetchBuffer(folder + DISPATCH_PROM).then(function(buffer) { return { name: DISPATCH_PROM, buffer: buffer }; });
         return dispatch.catch(function(failure) {
           throw new Error("cannot fetch the dispatch PROM " + DISPATCH_PROM + " from " + folder + " (" + failure.message + ")");
@@ -217,7 +217,7 @@
         var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean);
         showDownloads([]);
         showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " ...");
-        fetchPROMs(RESOURCES)
+        fetchPROMs()
           .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
           .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
       }
@@ -389,7 +389,6 @@
       }
 
       var PARAMETERS   = new URLSearchParams(location.search);
-      var RESOURCES    = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
       var packSources  = DRIVES.map(function() { return serverPack(null); });
       var runningPacks = [];
       var boots        = 0;
