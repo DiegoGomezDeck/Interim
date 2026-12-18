@@ -19,6 +19,7 @@ readonly ALTO_FILES="$CACHE/alto_files"
 readonly CONTRALTO2="$CACHE/Contralto2"
 
 readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
+readonly GITHUB_DISKS="$ROOT/tools/github-disks"
 readonly DOWNLOADS="$CACHE/downloads"
 
 log() {
@@ -134,6 +135,7 @@ place_disks() {
   place_disks_from "$unpacked/bitsavers" good bitsavers
   place_disks_from "$unpacked/bitsavers-chm" good bitsavers-chm
   place_disks_from "$unpacked/bitsavers-lcm" good bitsavers-lcm
+  place_github_disks
   place_disks_from "$ALTO_FILES/disks/fixed" repaired alto-files
   place_disks_from "$ALTO_FILES/disks/other/fixed" repaired alto-files-other
   place_disks_from "$ALTO_FILES/disks/bad" damaged alto-files
@@ -170,6 +172,14 @@ place_bitsavers_documents() {
     mkdir -p "$(dirname "$RESTRICTED/$path")"
     cp "$DOWNLOADS/$path" "$RESTRICTED/$path"
   done < "$BITSAVERS_DOCUMENTS"
+}
+
+place_github_disks() {
+  local url name sha256
+  while read -r url name sha256; do
+    download "$url" "$DOWNLOADS/github/$name" 256 "$sha256"
+    place_disk "$DOWNLOADS/github/$name" good github
+  done < "$GITHUB_DISKS"
 }
 
 write_manifest() {

@@ -51,6 +51,24 @@ installSandboxedScript() {
    while read -r url path sha1; do
       echo "${url} ${path} $(echo "document at ${url}" | shasum -a 1 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/bitsavers-documents" > "${SANDBOX}/tools/bitsavers-documents"
+   while read -r url name sha256; do
+      echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/github-disks" > "${SANDBOX}/tools/github-disks"
+}
+
+runPlaceDisksWithoutMirrors() {
+   rm -f "${RECORDED_DOWNLOADS}"
+   PATH="${FAKE_BIN}:${PATH}" bash -c '
+      source "$1"
+      place_disks_from() { :; }
+      mkdir -p "$CACHE/unpacked-disks/contralto2"
+      place_disks
+   ' runPlaceDisksWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runPlaceGitHubDisks() {
+   rm -f "${RECORDED_DOWNLOADS}"
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CACHE"; place_github_disks' runPlaceGitHubDisks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runPlaceBitsaversDocuments() {
@@ -202,5 +220,31 @@ echo "a different scan" > "${DOWNLOADS}/bitsavers/schematics/AltoIIMaintSchem_19
 STATUS=0
 runMainWithoutMirrors > /dev/null 2>&1 || STATUS=$?
 assertFails "${STATUS}" "fetch-resources fails when a bitsavers document differs from the manifest"
+
+EXPECTED_GITHUB_DISKS="https://raw.githubusercontent.com/livingcomputermuseum/ContrAlto/4cbb74c03352b70b83069d7490587f09022f9835/Contralto/Disk/st76new.dsk st76new.dsk 00a2730b7df8bf2da6302bc0bbfbc52696491fe52fd4ec07390e62b8b04ae35b
+https://raw.githubusercontent.com/jdersch/Contralto2/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk spruce-server.dsk 53c25b60922e3b68e00229cd3a563d57903060f24444627ed0014fc2221c4a07"
+GITHUB_DISK_URLS="$(cut -d ' ' -f 1 <<< "${EXPECTED_GITHUB_DISKS}" | LC_ALL=C sort)"
+ST76NEW_URL="$(grep -F " st76new.dsk " <<< "${EXPECTED_GITHUB_DISKS}" | cut -d ' ' -f 1)"
+
+assertEquals "$(cat "${ROOT}/tools/github-disks" 2>&1)" "${EXPECTED_GITHUB_DISKS}" "tools/github-disks pins each disk deleted from a GitHub repository to a commit and a sha256"
+
+rm -rf "${RESTRICTED}"
+runPlaceGitHubDisks > /dev/null 2>&1 || true
+assertEquals "$(downloadedUrls)" "${GITHUB_DISK_URLS}" "place_github_disks downloads the pinned disks from GitHub"
+while read -r url name sha256; do
+   assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/${name}" 2>&1)" "document at ${url}" "place_github_disks places ${name} with the good Diablo disks"
+done <<< "${EXPECTED_GITHUB_DISKS}"
+
+rm -rf "${RESTRICTED}"
+runPlaceDisksWithoutMirrors > /dev/null 2>&1 || true
+assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/st76new.dsk" 2>&1)" "document at ${ST76NEW_URL}" "place_disks places the GitHub disks"
+
+echo "${ST76NEW_URL}" > "${DIFFERENT_URLS}"
+rm -f "${DOWNLOADS}/github/st76new.dsk"
+STATUS=0
+OUTPUT="$(runPlaceGitHubDisks 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "place_github_disks fails when a disk does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: ${ST76NEW_URL} does not have the pinned sha256 $(grep -F " st76new.dsk " "${SANDBOX}/tools/github-disks" | cut -d ' ' -f 3)" "place_github_disks names the disk that does not have its pinned sha256"
+rm -f "${DIFFERENT_URLS}"
 
 [ "${FAILURES}" -eq 0 ]
