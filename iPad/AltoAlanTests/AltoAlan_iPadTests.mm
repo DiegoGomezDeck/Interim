@@ -1,6 +1,7 @@
 #import "AltoAlanBundle.hpp"
 #import "AltoAlan_iPad.hpp"
 #import "AltoScreenView.h"
+#import "InfoView.h"
 
 #import <XCTest/XCTest.h>
 
@@ -36,6 +37,7 @@ static Run runWithNoPack() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false);
 }
 
+static const int          STEPS_TO_MEASURE      = 21;
 static const int          SMALL_MOVES           = 50;
 static const int          MOUSE_STEPS           = 4;
 
@@ -81,6 +83,21 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertNil(altoAlan.screenView().screenLayer.contents);
   altoAlan.step();
   XCTAssertNotNil(altoAlan.screenView().screenLayer.contents);
+}
+
+- (void)testShowsItsRunInItsInfoView {
+  SteppedAltoAlan_iPad altoAlan(xmsmallRun());
+  XCTAssertTrue([altoAlan.infoView().textView.text hasPrefix:[NSString stringWithUTF8String:xmsmallRun().name().c_str()]]);
+  XCTAssertEqualObjects(altoAlan.infoView().statusLabel.text, @"Running.");
+}
+
+- (void)testShowsTheSpeedOfTheAltoInItsInfoViewOnceItIsMeasured {
+  SteppedAltoAlan_iPad altoAlan(xmsmallRun());
+  altoAlan.step();
+  for (int step = 0; step < STEPS_TO_MEASURE; step++) {
+    altoAlan.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertTrue([altoAlan.infoView().statusLabel.text hasPrefix:@"Running at "], @"%@", altoAlan.infoView().statusLabel.text);
 }
 
 - (void)testBootsXmsmallToTheSameExecutiveFrameAsContrAlto2 {

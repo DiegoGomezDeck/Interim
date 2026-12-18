@@ -14,6 +14,7 @@
 #include <string>
 
 @class AltoScreenView;
+@class InfoView;
 
 
 class AltoAlan_iPad : public AltoAlanSessionHost {
@@ -23,6 +24,7 @@ private:
   const std::unique_ptr<DiskPackFile> _pack1;
   AltoAlanSession                     _session;
   AltoScreenView* const               _screenView;
+  InfoView* const                     _infoView;
   InputDevices_iPad                   _input;
 
   static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
@@ -39,6 +41,8 @@ public:
   void step();
 
   AltoScreenView* screenView() const;
+
+  InfoView* infoView() const;
 
   InputDevices_iPad* input();
 
