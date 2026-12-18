@@ -11,13 +11,16 @@ public:
   static const int CAPACITY = 16384;
 
 private:
-  static const AltoKey SHIFT = AltoKey::SHIFT_RIGHT;
+  static const AltoKey SHIFT           = AltoKey::SHIFT_RIGHT;
+  static const int     CARRIAGE_RETURN = 015;
+  static const int     LINE_FEED       = 012;
 
   const KeyboardCharacters _characters;
   AltoKey                  _keys[CAPACITY];
   bool                     _shifted[CAPACITY];
   int                      _first;
   int                      _count;
+  bool                     _afterCarriageReturn;
 
   int slot(int index) const;
 

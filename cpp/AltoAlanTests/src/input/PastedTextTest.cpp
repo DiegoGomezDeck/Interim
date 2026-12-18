@@ -177,3 +177,12 @@ TEST_CASE("PastedText lets a key the user presses while it types in between two 
                                                           .type(AltoKey::X).typeShifted(AltoKey::B).keyboards();
   CHECK(typing.typeAll() == expected);
 }
+
+TEST_CASE("PastedText types one RETURN for each line end, whether the text ends its lines with a carriage return, a line feed, or both as Windows does") {
+  PastedTyping typing;
+  typing.paste("a\r\nb\nc\rd\n\re");
+  const std::vector<KeyboardWords> expected = Keystrokes().type(AltoKey::A).type(AltoKey::RETURN).type(AltoKey::B).type(AltoKey::RETURN)
+                                                          .type(AltoKey::C).type(AltoKey::RETURN).type(AltoKey::D).type(AltoKey::RETURN)
+                                                          .type(AltoKey::RETURN).type(AltoKey::E).keyboards();
+  CHECK(typing.typeAll() == expected);
+}

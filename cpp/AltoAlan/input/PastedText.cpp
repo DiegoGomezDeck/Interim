@@ -4,7 +4,8 @@
 PastedText::PastedText() :
   _characters(),
   _first(0),
-  _count(0)
+  _count(0),
+  _afterCarriageReturn(false)
 {
 }
 
@@ -17,7 +18,9 @@ bool PastedText::isEmpty() const {
 }
 
 void PastedText::add(int character) {
-  if (!_characters.isTypable(character)) {
+  const bool lineFeedAfterCarriageReturn = _afterCarriageReturn && character == LINE_FEED;
+  _afterCarriageReturn                   = character == CARRIAGE_RETURN;
+  if (lineFeedAfterCarriageReturn || !_characters.isTypable(character)) {
     return;
   }
   addKeystroke(_characters.keyOf(character), _characters.isShifted(character));
