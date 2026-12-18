@@ -23,6 +23,8 @@ public:
 
   void add(const StampedSample& sample);
 
+  const StampedSample& first() const;
+
   StampedSample remove();
 
 };

@@ -24,8 +24,12 @@ bool AudioSampleQueue::isFull() const {
   return _size == (int) _samples.size();
 }
 
+const StampedSample& AudioSampleQueue::first() const {
+  return _samples[(size_t) _first];
+}
+
 StampedSample AudioSampleQueue::remove() {
-  const StampedSample sample = _samples[(size_t) _first];
+  const StampedSample sample = first();
   _first = indexAt(1);
   _size--;
   return sample;
