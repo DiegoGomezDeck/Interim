@@ -45,17 +45,17 @@ static DiskPackFile* loadPack(DiskUnit unit, const std::string& diskPath) {
   return pack;
 }
 
-static void createAlto(const std::string& promFolder, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
+static void createAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
   proms = new PROMImageFiles(promFolder);
-  alto  = new AltoAlan_Emscripten(CANVAS_ID, proms, &SystemName::named("Alto II XM"), &ControlRAMSize::named(controlRAM));
+  alto  = new AltoAlan_Emscripten(CANVAS_ID, proms, &SystemName::named(system), &ControlRAMSize::named(controlRAM));
   pack0 = loadPack(DiskUnit::DP0, disk0Path);
   pack1 = loadPack(DiskUnit::DP1, disk1Path);
 }
 
-static std::string startAlto(const std::string& promFolder, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
+static std::string startAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
   forgetAlto();
   try {
-    createAlto(promFolder, controlRAM, disk0Path, disk1Path);
+    createAlto(promFolder, system, controlRAM, disk0Path, disk1Path);
   }
   catch (const std::exception& failure) {
     forgetAlto();
@@ -63,6 +63,18 @@ static std::string startAlto(const std::string& promFolder, const std::string& c
   }
   alto->start();
   return "";
+}
+
+static val systemPROMs(const std::string& name) {
+  const AltoSystem& system = SystemName::named(name);
+  val               names  = val::array();
+  for (const std::string& prom : system.promNames()) {
+    names.call<void>("push", prom);
+  }
+  val proms = val::object();
+  proms.set("folder", system.promFolder());
+  proms.set("names", names);
+  return proms;
 }
 
 static double altoCycles() {
@@ -80,6 +92,7 @@ static val packImage(int unit) {
 
 EMSCRIPTEN_BINDINGS(AltoAlanAppEmscripten) {
   emscripten::function("startAlto", &startAlto);
+  emscripten::function("systemPROMs", &systemPROMs);
   emscripten::function("altoCycles", &altoCycles);
   emscripten::function("packImage", &packImage);
 }

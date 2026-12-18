@@ -20,11 +20,12 @@
     <p>A run file of your own: <a id="openRun" href="alto.html">Open run…</a></p>
 
     <script>
-      var RUN_FOLDER    = "runs/";
-      var RUN_LIST      = RUN_FOLDER + "index.json";
-      var PAGE          = "alto.html?run=" + RUN_FOLDER;
-      var RESTRICTED    = "restricted/";
-      var STANDARD_CRAM = "1K";
+      var RUN_FOLDER      = "runs/";
+      var RUN_LIST        = RUN_FOLDER + "index.json";
+      var PAGE            = "alto.html?run=" + RUN_FOLDER;
+      var RESTRICTED      = "restricted/";
+      var STANDARD_SYSTEM = "Alto II XM";
+      var STANDARD_CRAM   = "1K";
 
       function fetchJSON(url) {
         return fetch(url).then(function(response) {
@@ -46,7 +47,7 @@
         link.href           = PAGE + file;
         link.textContent    = run.name;
         details.className   = "details";
-        details.textContent = " · " + (run.controlRAM || STANDARD_CRAM) + " control RAM · drive 0: " + packText(run.drive0) + " · drive 1: " + packText(run.drive1);
+        details.textContent = " · " + (run.system || STANDARD_SYSTEM) + " · " + (run.controlRAM || STANDARD_CRAM) + " control RAM · drive 0: " + packText(run.drive0) + " · drive 1: " + packText(run.drive1);
         item.append(link, details);
         prependScreenshot(link, run.screenshot);
         appendLine(item, "description", run.description);

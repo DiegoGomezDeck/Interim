@@ -72,14 +72,15 @@
     </div>
 
     <script>
-      var PROMS              = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
       var DISPATCH_PROM      = "ACSOURCE.NEW";
       var PROM_FOLDER        = "/proms";
       var RESTRICTED         = "restricted/";
       var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
+      var SYSTEMS            = ["Alto I", "Alto II XM"];
+      var STANDARD_SYSTEM    = "Alto II XM";
       var CONTROL_RAMS       = ["1K", "3K"];
       var STANDARD_CRAM      = "1K";
-      var NO_RUN             = { controlRAM: STANDARD_CRAM };
+      var NO_RUN             = { system: STANDARD_SYSTEM, controlRAM: STANDARD_CRAM };
       var NO_RUN_TEXT        = "No run: choose one in Runs…, or open one from your computer with Open run….";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
@@ -163,7 +164,7 @@
         Module.FS.mkdirTree(PROM_FOLDER);
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var paths   = packs.map(writePack);
-        var failure = Module.startAlto(PROM_FOLDER, chosenRun.controlRAM, paths[0], paths[1]);
+        var failure = Module.startAlto(PROM_FOLDER, chosenRun.system, chosenRun.controlRAM, paths[0], paths[1]);
         showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
         showDownloads(failure === "" ? packs : []);
         showScreenshot(failure === "");
@@ -197,10 +198,13 @@
         if (!json || !json.hasOwnProperty("drive0")) {
           throw new Error("the run " + source + " has no drive0: it names the pack of drive 0, or null");
         }
+        if (json.system !== undefined && SYSTEMS.indexOf(json.system) < 0) {
+          throw new Error("the run " + source + " says system " + JSON.stringify(json.system) + ": it is " + SYSTEMS.map(JSON.stringify).join(" or "));
+        }
         if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
           throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
         }
-        return { name: json.name, description: json.description || "", help: json.help || "", controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1], file: source.split("/").pop() };
+        return { name: json.name, description: json.description || "", help: json.help || "", system: json.system || STANDARD_SYSTEM, controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1], file: source.split("/").pop() };
       }
 
       function fetchRun(url) {
@@ -210,16 +214,17 @@
         });
       }
 
-      function fetchPROMs() {
-        var folder = ROM_FOLDER + "AltoII/";
-        var proms  = Promise.all(PROMS.map(function(prom) {
+      function fetchPROMs(system) {
+        var systemPROMs = Module.systemPROMs(system);
+        var folder      = ROM_FOLDER + systemPROMs.folder + "/";
+        var proms       = Promise.all(systemPROMs.names.map(function(prom) {
           return fetchBuffer(folder + prom).then(function(buffer) { return { name: prom, buffer: buffer }; });
         }));
         var checked = proms.catch(function(failure) {
-          throw new Error("cannot fetch the Alto II PROMs from " + folder + " (" + failure.message + ")");
+          throw new Error("cannot fetch the " + system + " PROMs from " + folder + " (" + failure.message + ")");
         });
-        return checked.then(function(altoIIPROMs) {
-          return fetchDispatchPROM().then(function(dispatch) { return altoIIPROMs.concat([dispatch]); });
+        return checked.then(function(systemPROMs) {
+          return fetchDispatchPROM().then(function(dispatch) { return systemPROMs.concat([dispatch]); });
         });
       }
 
@@ -266,7 +271,7 @@
         showDownloads([]);
         showScreenshot(false);
         showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " ...");
-        fetchPROMs()
+        fetchPROMs(chosenRun.system)
           .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
           .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
       }
@@ -416,7 +421,7 @@
 
       function useRun(run) {
         chosenRun = run;
-        document.getElementById("altoRun").textContent         = run.name + ", " + run.controlRAM + " control RAM";
+        document.getElementById("altoRun").textContent         = run.name + ", " + run.system + ", " + run.controlRAM + " control RAM";
         document.getElementById("altoDescription").textContent = run.description;
         document.getElementById("altoHelp").textContent        = run.help;
         packSources = run.drives.map(serverPack);
