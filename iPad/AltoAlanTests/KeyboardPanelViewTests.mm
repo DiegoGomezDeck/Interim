@@ -1,0 +1,68 @@
+#import "AltoKeyListenerSpy.hpp"
+#import "AltoKeyboardView.h"
+#import "KeyboardPanelView.h"
+#import "MouseButtonListenerSpy.hpp"
+#import "MouseButtonsView.h"
+
+#import <XCTest/XCTest.h>
+
+#include <string>
+#include <vector>
+
+static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
+
+@interface KeyboardPanelViewTests : XCTestCase
+@end
+
+@implementation KeyboardPanelViewTests {
+  AltoKeyListenerSpy     _keyListener;
+  MouseButtonListenerSpy _mouseButtonListener;
+  KeyboardPanelView*     _view;
+}
+
+- (void)setUp {
+  _view       = [[KeyboardPanelView alloc] initWithKeyListener:&_keyListener mouseButtonListener:&_mouseButtonListener];
+  _view.frame = KEYBOARD_PANEL;
+  [_view layoutIfNeeded];
+}
+
+- (void)testShowsPasteAtTheLeftOfTheRowAboveTheKeys {
+  XCTAssertTrue([_view.subviews containsObject:_view.pasteButton]);
+  XCTAssertEqualObjects([_view.pasteButton attributedTitleForState:UIControlStateNormal].string, @"Paste\ntext → Alto");
+  XCTAssertTrue(CGRectEqualToRect(_view.pasteButton.frame, CGRectMake(4, 4, 96, 44)), @"%@", NSStringFromCGRect(_view.pasteButton.frame));
+}
+
+- (void)testShowsRedYellowAndBlueInTheRestOfTheRow {
+  UIView* mouseButtons = [self subviewOfClass:MouseButtonsView.class];
+  XCTAssertTrue(CGRectEqualToRect(mouseButtons.frame, CGRectMake(120, 0, 564, 52)), @"%@", NSStringFromCGRect(mouseButtons.frame));
+}
+
+- (void)testShowsTheAltoKeyboardUnderTheRow {
+  UIView* keyboard = [self subviewOfClass:AltoKeyboardView.class];
+  XCTAssertTrue(CGRectEqualToRect(keyboard.frame, CGRectMake(0, 52, 684, 204)), @"%@", NSStringFromCGRect(keyboard.frame));
+}
+
+- (void)testHoldsTheMouseButtonsForTheirListener {
+  MouseButtonsView* mouseButtons = (MouseButtonsView*) [self subviewOfClass:MouseButtonsView.class];
+  NSObject*         finger       = [[NSObject alloc] init];
+  [mouseButtons touch:finger beganAt:CGPointMake(10, 26)];
+  XCTAssertTrue(_mouseButtonListener.events() == std::vector<std::string>{ "RED down" });
+}
+
+- (void)testPressesTheAltoKeysForTheirListener {
+  AltoKeyboardView* keyboard = (AltoKeyboardView*) [self subviewOfClass:AltoKeyboardView.class];
+  NSObject*         finger   = [[NSObject alloc] init];
+  [keyboard touch:finger beganAt:CGPointMake(20, 20)];
+  XCTAssertTrue(_keyListener.events() == std::vector<AltoKeyEvent>{ AltoKeyEvent::down(AltoKey::ESC) });
+}
+
+- (UIView*)subviewOfClass:(Class)viewClass {
+  for (UIView* view in _view.subviews) {
+    if ([view isKindOfClass:viewClass]) {
+      return view;
+    }
+  }
+  return nil;
+}
+
+@end
