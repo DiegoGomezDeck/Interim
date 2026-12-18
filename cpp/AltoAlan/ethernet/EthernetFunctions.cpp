@@ -17,7 +17,7 @@ int EthernetFunctions::rsel(const MicroInstruction& instruction, const Registers
   return instruction.rsel();
 }
 
-unsigned short EthernetFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
+unsigned short EthernetFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   return _controller->readInputFIFO();
 }
 
@@ -39,7 +39,7 @@ void EthernetFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   }
 }
 
-int EthernetFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {
+int EthernetFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
   const SpecialFunction2 f2 = instruction.f2();
   if (f2 == EODFCT) {
     _controller->writeOutputFIFO(bus);

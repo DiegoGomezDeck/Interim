@@ -59,15 +59,15 @@ int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irFi
   return (instruction.rsel() & ~ACCUMULATOR_BITS) | (irField ^ ACCUMULATOR_BITS);
 }
 
-unsigned short EmulatorFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
+unsigned short EmulatorFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   if (instruction.bs() == LOAD_SLOCATION) {
-    registers->loadS(S_BANK, instruction.rsel(), registers->m());
+    loadableRegisters->loadS(S_BANK, instruction.rsel(), loadableRegisters->m());
     return ALL_ONES;
   }
   if (instruction.rsel() == LREG) {
-    return registers->m();
+    return loadableRegisters->m();
   }
-  return registers->s(S_BANK, instruction.rsel());
+  return loadableRegisters->s(S_BANK, instruction.rsel());
 }
 
 unsigned short EmulatorFunctions::f1BusSource(const MicroInstruction& instruction) const {
@@ -92,17 +92,17 @@ void EmulatorFunctions::startf(unsigned short bus) {
   }
 }
 
-int EmulatorFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {
-  const int modifier = modify(instruction.f2(), bus, registers->ir());
+int EmulatorFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
+  const int modifier = modify(instruction.f2(), bus, loadableRegisters->ir());
   if (instruction.f2() == LOAD_IR) {
-    registers->loadIR(bus);
-    registers->loadSKIP(false);
+    loadableRegisters->loadIR(bus);
+    loadableRegisters->loadSKIP(false);
   }
   if (instruction.f2() == LOAD_DNS) {
-    doNovelShifts(instruction, registers);
+    doNovelShifts(instruction, loadableRegisters);
   }
   if (instruction.f2() == MAGIC) {
-    doMagicShifts(instruction, registers);
+    doMagicShifts(instruction, loadableRegisters);
   }
   return modifier;
 }

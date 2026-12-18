@@ -17,7 +17,7 @@ int DisplayTaskFunctions::rsel(const MicroInstruction& instruction, const Regist
   return instruction.rsel();
 }
 
-unsigned short DisplayTaskFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
+unsigned short DisplayTaskFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   throw std::logic_error("the display tasks define no task-specific bus source");
 }
 

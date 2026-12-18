@@ -17,13 +17,13 @@ public:
 
   virtual int rsel(const MicroInstruction& instruction, const Registers& registers) const = 0;
 
-  virtual unsigned short busSource(const MicroInstruction& instruction, Registers* registers) = 0;
+  virtual unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) = 0;
 
   virtual unsigned short f1BusSource(const MicroInstruction& instruction) const = 0;
 
   virtual void executeF1(SpecialFunction1 f1, unsigned short bus) = 0;
 
-  virtual int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) = 0;
+  virtual int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) = 0;
 
   virtual bool replacesLoadR(const MicroInstruction& instruction) const = 0;
 

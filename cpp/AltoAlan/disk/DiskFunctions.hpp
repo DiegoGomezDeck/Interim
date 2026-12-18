@@ -51,13 +51,13 @@ public:
 
   int rsel(const MicroInstruction& instruction, const Registers& registers) const;
 
-  unsigned short busSource(const MicroInstruction& instruction, Registers* registers);
+  unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters);
 
   unsigned short f1BusSource(const MicroInstruction& instruction) const;
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 
-  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers);
+  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters);
 
   void executing();
 

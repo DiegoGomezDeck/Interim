@@ -73,7 +73,7 @@ TEST_CASE("EthernetFunctions EIDFCT puts the FIFO's first word on the BUS and ta
   controller.writeOutputFIFO(second);
   CHECK(functions.f1BusSource(withF1(EthernetFunctions::EILFCT)) == first);
   CHECK(functions.f1BusSource(withF1(SpecialFunction1::NONE)) == allOnes);
-  CHECK(functions.busSource(withBS(EthernetFunctions::EIDFCT), &registers) == first);
+  CHECK(functions.executeBS(withBS(EthernetFunctions::EIDFCT), &registers) == first);
   CHECK(functions.f1BusSource(withF1(EthernetFunctions::EILFCT)) == second);
 }
 

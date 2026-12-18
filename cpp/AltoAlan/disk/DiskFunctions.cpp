@@ -16,7 +16,7 @@ int DiskFunctions::rsel(const MicroInstruction& instruction, const Registers& re
   return instruction.rsel();
 }
 
-unsigned short DiskFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
+unsigned short DiskFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   return instruction.bs() == READ_KSTAT ? _controller->kstat() : _controller->kdata();
 }
 
@@ -44,7 +44,7 @@ void DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   }
 }
 
-int DiskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {
+int DiskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
   return initModifier() | diskCondition(instruction.f2());
 }
 

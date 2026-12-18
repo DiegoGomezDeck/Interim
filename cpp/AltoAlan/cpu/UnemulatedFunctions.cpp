@@ -11,7 +11,7 @@ int UnemulatedFunctions::rsel(const MicroInstruction& instruction, const Registe
   return instruction.rsel();
 }
 
-unsigned short UnemulatedFunctions::busSource(const MicroInstruction& instruction, Registers* registers) {
+unsigned short UnemulatedFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   throw std::logic_error("task-specific bus source not emulated yet");
 }
 
@@ -23,7 +23,7 @@ void UnemulatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   throw std::logic_error("task-specific F1 not emulated yet");
 }
 
-int UnemulatedFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) {
+int UnemulatedFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
   throw std::logic_error("task-specific F2 not emulated yet");
 }
 

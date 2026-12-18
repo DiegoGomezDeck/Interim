@@ -75,11 +75,11 @@ public:
     return instruction.rsel();
   }
 
-  unsigned short busSource(const MicroInstruction& instruction, Registers* registers) override {
+  unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) override {
     return _busSource;
   }
 
-  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers) override {
+  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) override {
     return 0;
   }
 

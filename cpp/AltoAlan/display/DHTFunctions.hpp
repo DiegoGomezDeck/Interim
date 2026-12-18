@@ -18,7 +18,7 @@ public:
 
   explicit DHTFunctions(DisplayController* controller);
 
-  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* registers);
+  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters);
 
   void block();
 

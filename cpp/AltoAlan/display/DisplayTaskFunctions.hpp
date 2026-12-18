@@ -36,7 +36,7 @@ public:
 
   int rsel(const MicroInstruction& instruction, const Registers& registers) const;
 
-  unsigned short busSource(const MicroInstruction& instruction, Registers* registers);
+  unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters);
 
   unsigned short f1BusSource(const MicroInstruction& instruction) const;
 

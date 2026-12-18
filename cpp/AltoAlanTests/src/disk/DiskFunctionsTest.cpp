@@ -53,7 +53,7 @@ TEST_CASE("KSECFunctions puts KSTAT on the BUS for _KSTAT (BS 3)") {
   controller.reset();
   scheduler.cycle();
   Registers       registers;
-  CHECK(functions.busSource(withBS(DiskFunctions::READ_KSTAT), &registers) == controller.kstat());
+  CHECK(functions.executeBS(withBS(DiskFunctions::READ_KSTAT), &registers) == controller.kstat());
 }
 
 TEST_CASE("KWDFunctions puts the disk input data register on the BUS for _KDATA (BS 4)") {
@@ -62,7 +62,7 @@ TEST_CASE("KWDFunctions puts the disk input data register on the BUS for _KDATA 
   DiskController  controller(&scheduler, &wakeups);
   KWDFunctions    functions(&controller);
   Registers       registers;
-  CHECK(functions.busSource(withBS(DiskFunctions::READ_KDATA), &registers) == controller.kdata());
+  CHECK(functions.executeBS(withBS(DiskFunctions::READ_KDATA), &registers) == controller.kdata());
 }
 
 TEST_CASE("DiskFunctions executes the disk F1s on the controller: KDATA_, KADR_, KCOMM_, STROBE, CLRSTAT, KSTAT_ and INCRECNO (manual 6.1)") {

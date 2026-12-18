@@ -284,7 +284,7 @@ unsigned short Processor::busSource(const MicroInstruction& instruction, Task ta
     return _memoryInterface.readMD();
   }
   if (instruction.hasTaskSpecificBS()) {
-    return taskSpecificFunctions(task)->busSource(instruction, &_registers);
+    return taskSpecificFunctions(task)->executeBS(instruction, &_registers);
   }
   if (instruction.bs() == BusSource::READ_DISP) {
     return _emulatorFunctions.disp(_registers.ir());
