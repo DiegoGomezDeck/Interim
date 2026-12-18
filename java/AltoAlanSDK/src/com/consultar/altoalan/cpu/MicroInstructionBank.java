@@ -3,7 +3,9 @@ package com.consultar.altoalan.cpu;
 public enum MicroInstructionBank {
 
    ROM0,
-   RAM0;
+   RAM0,
+   RAM1,
+   RAM2;
 
    public int getValue() {
       return ordinal();

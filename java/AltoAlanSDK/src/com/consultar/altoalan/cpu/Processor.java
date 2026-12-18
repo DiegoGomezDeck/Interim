@@ -8,27 +8,28 @@ public class Processor {
 
    private static final BusSource FIRST_MASKED_SOURCE = BusSource.TASK_SPECIFIC_4;
 
-   private ControlRAM              _controlRAM;
-   private MicroInstructionBanks   _microInstructionBanks;
-   private RAMRelatedFunctions     _ramRelatedFunctions;
-   private final ConstantMemory    _constantMemory;
-   private Bus                     _bus;
-   private final ALU               _alu;
-   private final Shifter           _shifter;
-   private final AddressModifier   _addressModifier;
-   private EmulatorFunctions       _emulatorFunctions;
-   private UnemulatedFunctions     _unemulatedFunctions;
-   private TaskSpecificFunctions[] _taskSpecificFunctions = new TaskSpecificFunctions[16];
-   private final MainMemory        _mainMemory;
-   private MemoryInterface         _memoryInterface;
-   private Registers               _registers;
-   private MicroInstruction        _onDeck;
-   private int[]                   _mpc                   = new int[16];
-   private PriorityEncoder         _priorityEncoder;
-   private Task                    _currentTask;
-   private Task                    _onDeckTask;
-   private int                     _onDeckAddress;
-   private Task                    _lastExecutedTask;
+   private final OneKRAMConfiguration _oneKRAMConfiguration;
+   private ControlRAM                 _controlRAM;
+   private MicroInstructionBanks      _microInstructionBanks;
+   private RAMRelatedFunctions        _ramRelatedFunctions;
+   private final ConstantMemory       _constantMemory;
+   private Bus                        _bus;
+   private final ALU                  _alu;
+   private final Shifter              _shifter;
+   private final AddressModifier      _addressModifier;
+   private EmulatorFunctions          _emulatorFunctions;
+   private UnemulatedFunctions        _unemulatedFunctions;
+   private TaskSpecificFunctions[]    _taskSpecificFunctions = new TaskSpecificFunctions[16];
+   private final MainMemory           _mainMemory;
+   private MemoryInterface            _memoryInterface;
+   private Registers                  _registers;
+   private MicroInstruction           _onDeck;
+   private int[]                      _mpc                   = new int[16];
+   private PriorityEncoder            _priorityEncoder;
+   private Task                       _currentTask;
+   private Task                       _onDeckTask;
+   private int                        _onDeckAddress;
+   private Task                       _lastExecutedTask;
 
    private void refuseUnemulated(final MicroInstruction instruction, Task task) {
       if (!taskSpecificFunctions(task).isEmulated(instruction)) {
@@ -101,7 +102,7 @@ public class Processor {
 
    private void completeSWMODE(Task task) {
       if (usesRAMRelatedFunctions(task)) {
-         _ramRelatedFunctions.completeSWMODE(task);
+         _ramRelatedFunctions.completeSWMODE(task, _mpc[task.getValue()]);
       }
    }
 
@@ -236,6 +237,7 @@ public class Processor {
    private void silentBoot() {
       startTasksAtTheirNumbers();
       _microInstructionBanks.reset();
+      _emulatorFunctions.resetSRegisterBank();
       _mainMemory.resetBankRegisters();
       _priorityEncoder.assertWakeup(Task.KSEC);
       _priorityEncoder.removeWakeup(Task.KWD);
@@ -249,15 +251,16 @@ public class Processor {
    }
 
    public Processor(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory) {
-      _controlRAM            = new ControlRAM();
-      _microInstructionBanks = new MicroInstructionBanks(microInstructionMemory, _controlRAM);
+      _oneKRAMConfiguration  = new OneKRAMConfiguration();
+      _controlRAM            = new ControlRAM(_oneKRAMConfiguration);
+      _microInstructionBanks = new MicroInstructionBanks(microInstructionMemory, _controlRAM, _oneKRAMConfiguration);
       _ramRelatedFunctions   = new RAMRelatedFunctions(_controlRAM, _microInstructionBanks);
       _constantMemory        = constantMemory;
       _bus                   = new Bus();
       _alu                   = new ALU();
       _shifter               = new Shifter();
       _addressModifier       = new AddressModifier();
-      _emulatorFunctions     = new EmulatorFunctions();
+      _emulatorFunctions     = new EmulatorFunctions(_oneKRAMConfiguration);
       _unemulatedFunctions   = new UnemulatedFunctions();
       _mainMemory            = mainMemory;
       _memoryInterface       = new MemoryInterface(mainMemory);
@@ -274,6 +277,12 @@ public class Processor {
       _taskSpecificFunctions[Task.EMULATOR.getValue()] = _emulatorFunctions;
       startTasksAtTheirNumbers();
       fetch();
+   }
+
+   public final void configureControlMemory(ControlMemoryConfiguration configuration) {
+      _controlRAM.configure(configuration);
+      _microInstructionBanks.configure(configuration);
+      _emulatorFunctions.configure(configuration);
    }
 
    public final Registers registers() {

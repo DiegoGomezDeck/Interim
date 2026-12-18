@@ -36,9 +36,9 @@ public class RAMRelatedFunctions {
       }
    }
 
-   public final void completeSWMODE(Task task) {
+   public final void completeSWMODE(Task task, int next) {
       if (_switchesMode) {
-         _microInstructionBanks.switchMode(task);
+         _microInstructionBanks.switchMode(task, next);
          _switchesMode = false;
       }
    }

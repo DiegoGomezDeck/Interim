@@ -40,7 +40,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final int         SEZ               = 6;
    private static final int         SBN               = 7;
    private static final short       ALL_ONES          = (short) 0177777;
-   private static final int         S_BANK            = 0;
    private static final short       SOFTWARE_BOOT     = (short) 0100000;
    private static final short       ORBIT             = (short) 4;
    private static final short       TRIDENT_OUTPUT    = (short) 020;
@@ -65,13 +64,15 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final Word16Field IR_12             = new Word16Field(3, 1);
    private static final Word16Field IR_13_TO_15       = new Word16Field(0, 3);
 
-   private final Shifter       _shifter;
-   private NoEthernetInterface _noEthernet;
-   private EthernetInterface   _ethernet;
-   private boolean             _softwareBootRequested;
+   private ControlMemoryConfiguration _configuration;
+   private final Shifter              _shifter;
+   private NoEthernetInterface        _noEthernet;
+   private EthernetInterface          _ethernet;
+   private boolean                    _softwareBootRequested;
+   private int                        _sRegisterBank;
 
    private boolean isEmulated(SpecialFunction1 f1) {
-      return f1 == EmulatorFunctions.RSNF || f1 == EmulatorFunctions.STARTF || RAMRelatedFunctions.isRAMRelated(f1);
+      return f1 == EmulatorFunctions.ESRB || f1 == EmulatorFunctions.RSNF || f1 == EmulatorFunctions.STARTF || RAMRelatedFunctions.isRAMRelated(f1);
    }
 
    private boolean isEmulated(SpecialFunction2 f2) {
@@ -248,6 +249,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       }
    }
 
+   public static final SpecialFunction1 ESRB           = SpecialFunction1.TASK_SPECIFIC_15;
    public static final SpecialFunction1 RSNF           = SpecialFunction1.TASK_SPECIFIC_16;
    public static final SpecialFunction1 STARTF         = SpecialFunction1.TASK_SPECIFIC_17;
    public static final BusSource        READ_SLOCATION = BusSource.TASK_SPECIFIC_3;
@@ -260,11 +262,17 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    public static final SpecialFunction2 IDISP          = SpecialFunction2.TASK_SPECIFIC_15;
    public static final SpecialFunction2 ACSOURCE       = SpecialFunction2.TASK_SPECIFIC_16;
 
-   public EmulatorFunctions() {
+   public EmulatorFunctions(ControlMemoryConfiguration configuration) {
+      _configuration         = configuration;
       _shifter               = new Shifter();
       _noEthernet            = new NoEthernetInterface();
       _ethernet              = _noEthernet;
       _softwareBootRequested = false;
+      _sRegisterBank         = 0;
+   }
+
+   public final void configure(ControlMemoryConfiguration configuration) {
+      _configuration = configuration;
    }
 
    public final void connectEthernet(EthernetInterface ethernet) {
@@ -291,13 +299,13 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       if (instruction.bs() == EmulatorFunctions.LOAD_SLOCATION) {
-         loadableRegisters.loadS(EmulatorFunctions.S_BANK, instruction.rsel(), loadableRegisters.m());
+         loadableRegisters.loadS(_sRegisterBank, instruction.rsel(), loadableRegisters.m());
          return EmulatorFunctions.ALL_ONES;
       }
       if (instruction.rsel() == EmulatorFunctions.LREG) {
          return loadableRegisters.m();
       }
-      return loadableRegisters.s(EmulatorFunctions.S_BANK, instruction.rsel());
+      return loadableRegisters.s(_sRegisterBank, instruction.rsel());
    }
 
    @Override
@@ -307,6 +315,9 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    @Override
    public void executeF1(SpecialFunction1 f1, short bus) {
+      if (f1 == EmulatorFunctions.ESRB) {
+         _sRegisterBank = _configuration.sRegisterBank(bus);
+      }
       if (f1 == EmulatorFunctions.STARTF) {
          startf(bus);
       }
@@ -360,6 +371,10 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    public final void clearSoftwareBootRequest() {
       _softwareBootRequested = false;
+   }
+
+   public final void resetSRegisterBank() {
+      _sRegisterBank = 0;
    }
 
    public void dispose() {

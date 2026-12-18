@@ -1,6 +1,7 @@
 package com.consultar.altoalan.system;
 
 import com.consultar.altoalan.cpu.ConstantMemory;
+import com.consultar.altoalan.cpu.ControlMemoryConfiguration;
 import com.consultar.altoalan.cpu.MicroInstructionMemory;
 import com.consultar.altoalan.cpu.Mouse;
 import com.consultar.altoalan.cpu.Processor;
@@ -74,6 +75,10 @@ public class AltoII {
       _curtFunctions      = new CURTFunctions(_displayController);
       _mrtFunctions       = new MRTFunctions(_displayController);
       connectDevices();
+   }
+
+   public final void configureControlMemory(ControlMemoryConfiguration configuration) {
+      _processor.configureControlMemory(configuration);
    }
 
    public final Processor processor() {
