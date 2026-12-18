@@ -79,6 +79,13 @@ OBJ_DIR := $(BUILD_DIR)/obj
 WASM_FLAGS   := $(COMMON_FLAGS) -fwasm-exceptions
 WASM_LDFLAGS := -lembind -sDYNAMIC_EXECUTION=0 -fwasm-exceptions -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
 
+stampFlags = $(shell mkdir -p $(dir $(1)) && [ "$$(cat $(1) 2> /dev/null)" = '$(2)' ] || echo '$(2)' > $(1))
+
+WASM_FLAGS_STAMP := $(BUILD_DIR)/flags
+UNIT_FLAGS_STAMP := $(UNIT_BUILD_DIR)/flags
+$(call stampFlags,$(WASM_FLAGS_STAMP),$(CXX) $(WASM_FLAGS) $(WASM_LDFLAGS))
+$(call stampFlags,$(UNIT_FLAGS_STAMP),$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) $(UNIT_LDFLAGS))
+
 BROWSER_TEST_SOURCES := $(wildcard $(BROWSER_TEST_DIR)/*.cpp)
 APP_SOURCES          := $(APP_DIR)/main.cpp
 
@@ -113,7 +120,7 @@ lib: $(LIB)
 
 tests: app $(BROWSER_TESTS) $(UNIT_TESTS)
 
-$(APP_JS): $(APP_OBJECTS) $(LIB) Makefile
+$(APP_JS): $(APP_OBJECTS) $(LIB) $(WASM_FLAGS_STAMP) Makefile
 	@mkdir -p $(@D)
 	$(CXX) $(APP_OBJECTS) $(LIB) $(WASM_LDFLAGS) $(APP_LDFLAGS) -o $@
 
@@ -126,19 +133,19 @@ $(LIB): $(LIB_OBJECTS)
 	@echo "emar rcs $@ ($(words $^) objects)"
 	@emar rcs $@ $^
 
-$(BUILD_DIR)/test/%.js: $(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o $(LIB) Makefile
+$(BUILD_DIR)/test/%.js: $(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o $(LIB) $(WASM_FLAGS_STAMP) Makefile
 	@mkdir -p $(@D)
 	$(CXX) $< $(LIB) $(WASM_LDFLAGS) -o $@
 
-$(OBJ_DIR)/cpp/%.o: ../cpp/%.cpp
+$(OBJ_DIR)/cpp/%.o: ../cpp/%.cpp $(WASM_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(CXX) $(WASM_FLAGS) -c $< -o $@
 
-$(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o: $(BROWSER_TEST_DIR)/%.cpp
+$(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o: $(BROWSER_TEST_DIR)/%.cpp $(WASM_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(CXX) $(WASM_FLAGS) -I$(UNIT_TEST_DIR) -c $< -o $@
 
-$(OBJ_DIR)/%.o: %.cpp
+$(OBJ_DIR)/%.o: %.cpp $(WASM_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(CXX) $(WASM_FLAGS) -c $< -o $@
 
@@ -148,15 +155,15 @@ $(OBJ_DIR)/%.o: %.cpp
 unit-test: $(UNIT_TESTS)
 	$(UNIT_TESTS) $(ARGS)
 
-$(UNIT_TESTS): $(UNIT_OBJECTS)
+$(UNIT_TESTS): $(UNIT_OBJECTS) $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
-	$(UNIT_CXX) $^ $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
+	$(UNIT_CXX) $(filter %.o,$^) $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
 
-$(UNIT_BUILD_DIR)/obj/cpp/%.o: ../cpp/%.cpp
+$(UNIT_BUILD_DIR)/obj/cpp/%.o: ../cpp/%.cpp $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -c $< -o $@
 
-$(UNIT_BUILD_DIR)/obj/%.o: %.cpp
+$(UNIT_BUILD_DIR)/obj/%.o: %.cpp $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
 
