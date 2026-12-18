@@ -186,6 +186,7 @@ main() {
   place_roms
   unpack_compressed_disks
   place_disks
+  place_bitsavers_documents
   remove_finder_files "$RESTRICTED"
   remove_finder_files "$GPL"
   if [ "${1:-}" = "--write-manifest" ]; then

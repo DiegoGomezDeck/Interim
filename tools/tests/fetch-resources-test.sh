@@ -10,6 +10,7 @@ RECORDED_DOWNLOADS="${SANDBOX}/downloads"
 FAILING_URLS="${SANDBOX}/failing-urls"
 RESTRICTED="${SANDBOX}/resources/restricted"
 DOWNLOADS="${SANDBOX}/resources/.cache/downloads"
+MANIFEST="${SANDBOX}/resources/MANIFEST.sha256"
 FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
@@ -47,6 +48,20 @@ installSandboxedScript() {
 runPlaceBitsaversDocuments() {
    rm -f "${RECORDED_DOWNLOADS}"
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; place_bitsavers_documents' runPlaceBitsaversDocuments "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runMainWithoutMirrors() {
+   rm -f "${RECORDED_DOWNLOADS}"
+   PATH="${FAKE_BIN}:${PATH}" bash -c '
+      source "$1"
+      shift
+      fetch_repository() { :; }
+      place_mirrors() { mkdir -p "$GPL"; }
+      place_roms() { :; }
+      unpack_compressed_disks() { :; }
+      place_disks() { :; }
+      main "$@"
+   ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
 }
 
 report() {
@@ -152,5 +167,18 @@ assertFails "${STATUS}" "place_bitsavers_documents fails when a download fails"
 assertContains "${OUTPUT}" "fetch-resources: could not download ${FAILING_URL}" "place_bitsavers_documents names the URL it could not download"
 assertMissing "${DOWNLOADS}/bitsavers/schematics/216389H_Disk_Control_May78.pdf" "place_bitsavers_documents keeps no part of a failed download, so the next run downloads it again"
 rm -f "${FAILING_URLS}"
+
+MAINTENANCE_SCHEMATICS_DIGEST="$(shasum -a 256 < "${DOWNLOADS}/bitsavers/schematics/AltoIIMaintSchem_1978.pdf" | cut -d ' ' -f 1)"
+runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
+assertContains "$(cat "${MANIFEST}" 2>&1)" "${MAINTENANCE_SCHEMATICS_DIGEST}  restricted/bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "fetch-resources --write-manifest records the bitsavers documents"
+
+STATUS=0
+runMainWithoutMirrors > /dev/null 2>&1 || STATUS=$?
+assertEquals "${STATUS}" "0" "fetch-resources verifies the bitsavers documents it recorded"
+
+echo "a different scan" > "${DOWNLOADS}/bitsavers/schematics/AltoIIMaintSchem_1978.pdf"
+STATUS=0
+runMainWithoutMirrors > /dev/null 2>&1 || STATUS=$?
+assertFails "${STATUS}" "fetch-resources fails when a bitsavers document differs from the manifest"
 
 [ "${FAILURES}" -eq 0 ]
