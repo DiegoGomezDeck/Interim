@@ -31,6 +31,13 @@ Starting. Nothing runs yet.
 
 Not included. Alto disk images and PROM contents are available from bitsavers.org and the Computer History Museum's Xerox Alto archive.
 
+## Tools
+
+- `./dsk-ls.sh pack.dsk` lists the files of an Alto Diablo pack image in SysDir's order, one per line, for scripts:
+  `name,bytes,written`, e.g. `aclock.run,12622,1988-02-15T16:22:13` (the written time from the leader page, ISO 8601,
+  empty when never set; Alto file names hold only letters, digits and `+-.!$`, never a comma). It builds the native
+  tool (`cpp/AltoAlanTools`) when needed.
+
 ## References
 
 - [ContrAlto 2](https://github.com/jdersch/Contralto2) by Josh Dersch, the reference emulator (BSD-3-Clause)

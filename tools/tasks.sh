@@ -1,5 +1,7 @@
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TESTS_DIR="${ROOT}/cpp/AltoAlanTests"
+TOOLS_DIR="${ROOT}/cpp/AltoAlanTools"
+TOOLS_BUILD="${TOOLS_BUILD:-${ROOT}/build/AltoAlanTools}"
 SDK_SOURCES="${ROOT}/java/AltoAlanSDK/src"
 SDK_CLASSES="${ROOT}/build/java/AltoAlanSDK"
 HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/AltoAlanBabel/src"
@@ -94,6 +96,11 @@ benchmark() {
       return 1
    fi
    echo "Executive boot from xmsmall.dsk, ${BENCHMARK_CYCLES} microcycles, release: ${speed}"
+}
+
+listDiskPackFiles() {
+   make -s -C "${TOOLS_DIR}" >&2 || return
+   "${TOOLS_BUILD}/dsk-ls" "$@"
 }
 
 convertToJava() {
