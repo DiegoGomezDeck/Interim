@@ -695,6 +695,29 @@ TEST_CASE("Processor completes a software boot by starting every task again at i
   }
 }
 
+TEST_CASE("Processor completes a software boot by starting each task in the bank its bit of the reset mode register selects, the emulator in RAM0 after RMR<- 177776B, and setting the register back to all ones (manual 8.4, 9.2.2; ContrAlto 2 UCodeMemory.LoadBanksFromRMR)") {
+  const int                  r7             = 7;
+  const int                  sio            = 012;
+  const unsigned short       emulatorInRAM0 = 0177776;
+  const unsigned short       allOnes        = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r7, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RMR, SpecialFunction2::NONE, KEEP, KEEP), sio));
+  memory.store(sio, withNext(STARTF_FROM_R5, BOOTING));
+  memory.store(BOOTING, withNext(NO_OPERATION, AFTER_BOOTING));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.registers().loadR(r7, emulatorInRAM0);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.bank(Task::EMULATOR) == MicroInstructionBank::RAM0);
+  CHECK(processor.bank(Task::KSEC) == MicroInstructionBank::ROM0);
+  CHECK(processor.resetModeRegister() == allOnes);
+  CHECK(processor.onDeckAddress() == EMULATOR_START);
+  CHECK(memory.lastRead() == AFTER_BOOTING);
+}
+
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
   const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};

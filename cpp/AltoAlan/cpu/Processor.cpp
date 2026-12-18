@@ -170,6 +170,7 @@ bool Processor::takesSoftwareBoot() {
 
 void Processor::silentBoot() {
   startTasksAtTheirNumbers();
+  _microInstructionBanks.reset();
   fetch();
 }
 
