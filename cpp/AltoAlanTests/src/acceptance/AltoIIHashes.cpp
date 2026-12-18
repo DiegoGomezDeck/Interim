@@ -50,3 +50,18 @@ unsigned int AltoIIHashes::frame(const FrameBuffer& frame) {
   }
   return hash.hash();
 }
+
+unsigned int AltoIIHashes::word(const MicroInstruction& instruction) {
+  return ((unsigned int) instruction.rsel() << RSEL_SHIFT) | ((unsigned int) instruction.aluf() << ALUF_SHIFT) |
+         ((unsigned int) instruction.bs() << BS_SHIFT) | ((unsigned int) instruction.f1() << F1_SHIFT) |
+         ((unsigned int) instruction.f2() << F2_SHIFT) | ((unsigned int) instruction.loadT() << LOAD_T_SHIFT) |
+         ((unsigned int) instruction.loadL() << LOAD_L_SHIFT) | (unsigned int) instruction.next();
+}
+
+unsigned int AltoIIHashes::controlRAM(const ControlRAM& controlRAM) {
+  FNV1a hash;
+  for (int address = 0; address < CONTROL_RAM_WORDS; address++) {
+    hash.add(word(controlRAM.read(address)), WORD_BYTES);
+  }
+  return hash.hash();
+}
