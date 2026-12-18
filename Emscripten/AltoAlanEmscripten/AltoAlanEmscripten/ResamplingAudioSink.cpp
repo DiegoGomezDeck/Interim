@@ -13,7 +13,14 @@ ResamplingAudioSink::ResamplingAudioSink(int framesPerSecond) :
 }
 
 void ResamplingAudioSink::writeSample(long long cycle, unsigned short sample) {
+  if (isLate(cycle)) {
+    _clock.moveTo(cycle - LATENCY_CYCLES);
+  }
   _queue.add({cycle, sample});
+}
+
+bool ResamplingAudioSink::isLate(long long cycle) const {
+  return cycle < _clock.cycle();
 }
 
 float ResamplingAudioSink::nextLevel() {

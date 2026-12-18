@@ -4,11 +4,14 @@
 #include "AudioSampleQueue.hpp"
 #include "PlaybackClock.hpp"
 #include "audio/AudioSink.hpp"
+#include "timing/Scheduler.hpp"
 
 
 class ResamplingAudioSink : public AudioSink {
 public:
-  static constexpr int QUEUE_SAMPLES = 6500;
+  static constexpr int       QUEUE_SAMPLES       = 6500;
+  static constexpr long long LATENCY_NANOSECONDS = PlaybackClock::NANOSECONDS_PER_SECOND / 10;
+  static constexpr long long LATENCY_CYCLES      = LATENCY_NANOSECONDS / Scheduler::CYCLE_NANOSECONDS;
 
 private:
   static constexpr unsigned short SILENCE   = 0100000;
@@ -17,6 +20,8 @@ private:
   AudioSampleQueue _queue;
   PlaybackClock    _clock;
   unsigned short   _sample;
+
+  bool isLate(long long cycle) const;
 
   void holdSamplesUntil(long long cycle);
 

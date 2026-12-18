@@ -67,3 +67,15 @@ TEST_CASE("ResamplingAudioSink keeps its newest samples when the Alto stores mor
 
   CHECK(play(sink, 2) == std::vector<float>({0.0f, -0.5f}));
 }
+
+TEST_CASE("ResamplingAudioSink moves playback back to its latency, 0.1 s, before a sample stored in a cycle it has already played, as when the emulator falls behind real time: the sample before is held 4800 frames at 48 kHz") {
+  ResamplingAudioSink sink(DEVICE_RATE);
+  sink.writeSample(0, HALF_UP);
+  play(sink, 20000);
+  sink.writeSample(1000, HALF_DOWN);
+
+  const std::vector<float> levels = play(sink, 4801);
+  CHECK(levels.front() == 0.5f);
+  CHECK(levels[4799] == 0.5f);
+  CHECK(levels.back() == -0.5f);
+}
