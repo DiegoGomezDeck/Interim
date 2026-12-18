@@ -12,11 +12,16 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
   - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
-  - `AltoIIRunner`: one browser frame of the `AltoII`, 98039 cycles; halts at what is not emulated yet.
+  - `AltoIIRunner`: runs the `AltoII` the cycles of a browser frame; halts at what is not emulated yet.
+  - `RealTimePacer`: the cycles of a browser frame, those a real Alto runs (one every 170 ns) in the time since the
+    previous frame, so the Alto runs at real time whatever the display's refresh rate (60, 120, 144 Hz...). It carries
+    the fraction of a cycle to the next frame, so it never drifts. The first frame starts the clock and runs no cycles.
+    A frame runs at most 50 ms of cycles (three 60 Hz frames): after a hidden tab (no frames for seconds) or a slow
+    frame, the Alto falls behind instead of running a burst to catch up, and owes nothing for the time beyond.
   - `SpeedMeter`, `Speed`, `SpeedText`: once a second, the cycles per second, the ratio to a real Alto (one cycle every
     170 ns) and the time a frame took to run and draw, shown under the canvas as
-    `5.9 Mcycles/s · 1.00× real time · 11.0 ms/frame`. The browser caps the run at real time (one frame per refresh), so
-    the frame time against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run.
+    `5.9 Mcycles/s · 1.00× real time · 8.6 ms/frame`. The `RealTimePacer` caps the run at real time, so the frame time
+    against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
   - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
@@ -26,7 +31,9 @@ This folder is outside `cpp/`, so Babel never converts it.
   in `<pre id="altoBanner">` next to the canvas) and `html/index.html`.
 - `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
-  too when the checkout has them.
+  too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
+  (`requestAnimationFrame` at the next refresh of an emulated display; 60 Hz is headless Chrome's own) and checks that
+  it runs at real time, 0.85..1.05× a real Alto's cycles per second.
 
 ## Build, test, run
 
