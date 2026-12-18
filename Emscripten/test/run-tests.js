@@ -582,7 +582,7 @@ async function testAppSaysItCannotFetchTheRun(report, browser, origin) {
   await context.close();
 }
 
-const KEY_CODES = { ' ': 'Space', '.': 'Period', ';': 'Semicolon' };
+const KEY_CODES = { ' ': 'Space', '.': 'Period', ';': 'Semicolon', '/': 'Slash' };
 
 function keysOf(command) {
   return Array.from(command).map(character => KEY_CODES[character] || (/[0-9]/.test(character) ? 'Digit' : 'Key') + character.toUpperCase()).concat(['Enter']);
@@ -688,6 +688,53 @@ function testCommittedRunsSayWhatTheyAreAndWhatToDo(report) {
   report.check('runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons', smalltalk.length === 3 && wrong.length === 0, JSON.stringify(wrong));
   const smalltalk76 = runs.find(({ file }) => file === 'xmsmall.json');
   report.check('runs: the Smalltalk-76 run, xmsmall, names the mouse buttons in its help, as Smalltalk-76 menus need YELLOW', smalltalk76 !== undefined && smalltalk76.run.help.includes(MOUSE_HELP), JSON.stringify(smalltalk76 && smalltalk76.run.help));
+}
+
+const MUSIC_STEPS = [
+  { cycle: 30000000, keys: keysOf('12/18 1200') },
+  { cycle: 60000000, shifted: 'Digit2', keys: keysOf('hh') },
+  { cycle: 200000000, keys: keysOf('resume hh.sv2') },
+  { cycle: 420000000, keys: keysOf('hh p').slice(0, -1).concat(['ArrowDown']) }
+];
+const MUSIC_TYPED = ['12/18 1200', '@hh', 'resume hh.sv2', 'hh p'];
+const MUSIC_SILENCE_CYCLE = 520000000;
+
+function committedMusicRun() {
+  return committedRuns().find(({ file }) => file === 'music.json').run;
+}
+
+async function testTheMusicRunIsAnAltoIAndSaysWhatToType(report) {
+  const music  = committedMusicRun();
+  const missed = MUSIC_TYPED.concat(['LF', 'Down arrow', 'Return']).filter(text => !music.help.includes(text));
+  report.check('runs: music.json, the Smalltalk-72 Music System, runs on the Alto I, says so in its description, and its help names what to type: ' + MUSIC_TYPED.join(', ') + ', the LF key (Down arrow) and Return',
+        music.system === 'Alto I' && music.description.includes('Alto I') && missed.length === 0, JSON.stringify({ system: music.system, description: music.description, missed }));
+}
+
+async function testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin) {
+  if (!altoIResourcesPresent()) {
+    report.log('SKIP app: the run music.json plays Smalltalk-72 music on the Alto I when typed what its help says (no Alto I PROMs or no music.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/music.json');
+  const run = await page.textContent('#altoRun');
+  report.check('app: ?run=runs/music.json shows the Smalltalk-72 Music System on the Alto I with the 1K control RAM', run === committedMusicRun().name + ', Alto I, 1K control RAM', JSON.stringify(run));
+  for (const step of MUSIC_STEPS) {
+    await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, step.cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+    if (step === MUSIC_STEPS[0]) {
+      await page.click('#altoScreen');
+    }
+    if (step.shifted) {
+      await typeShifted(page, step.shifted);
+    }
+    await typeOnTheAlto(page, step.keys);
+  }
+  await page.waitForFunction(cycles => Number(document.getElementById('activityDAC').textContent) > 0 || Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, MUSIC_SILENCE_CYCLE, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+  const played = await page.evaluate(() => ({ samples: Number(document.getElementById('activityDAC').textContent), cycles: Module.altoCycles(), halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }));
+  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'music-screen.png') });
+  report.check('app: the run music.json plays: typed what its help says (' + MUSIC_TYPED.join(', ') + ', then LF), the Alto I sends samples to the DAC before cycle ' + MUSIC_SILENCE_CYCLE + ', with no halt',
+        played.samples > 0 && played.cycles <= MUSIC_SILENCE_CYCLE + 1000000 && played.halt === null, JSON.stringify(played));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
 }
 
 function testCommittedRunsNameTheirScreenshots(report) {
@@ -1463,7 +1510,8 @@ function launchOptions() {
 function longChecks(browser, origin) {
   return [
     report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
-    ...SMALLTALK_80_RUNS.map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80))
+    ...SMALLTALK_80_RUNS.map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
+    report => testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin)
   ];
 }
 
@@ -1476,6 +1524,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin),
     report => testAppSaysItCannotFetchTheAltoIPROMs(report, browser, origin),
     report => testAppBootsARunOfTheAltoI(report, browser, origin),
+    report => testTheMusicRunIsAnAltoIAndSaysWhatToType(report),
     report => testAppShowsThePackOfEachDrive(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
     report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
