@@ -1825,6 +1825,45 @@ TEST_CASE("Processor in the 3K RAM configuration lets ESRB<- choose the emulator
   CHECK(processor.registers().l() == word);
 }
 
+TEST_CASE("Processor in the 3K RAM configuration lets SLOCATION_ load the S register of the bank the emulator is on when ESRB<- is in the same microinstruction: the new bank takes effect after it") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const int                    s5        = 5;
+  const unsigned short         m         = 0123456;
+  const unsigned short         bank7Word = 0154321;
+  MicroInstructionMemoryFake   memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::LOAD_SLOCATION, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.configureControlMemory(&threeKRAM);
+  processor.loadableRegisters().loadM(m);
+  processor.loadableRegisters().loadS(7, s5, bank7Word);
+  processor.cycle();
+  CHECK(processor.registers().s(0, s5) == m);
+  CHECK(processor.registers().s(7, s5) == bank7Word);
+  processor.cycle();
+  CHECK(processor.registers().l() == bank7Word);
+}
+
+TEST_CASE("Processor in the 3K RAM configuration lets _SLOCATION read the S register of the bank the emulator is on when ESRB<- is in the same microinstruction, and ESRB<- take the bank from that word: the new bank takes effect after it") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const int                    s5        = 5;
+  const unsigned short         bank3     = 06;
+  const unsigned short         bank3Word = 0154321;
+  MicroInstructionMemoryFake   memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.configureControlMemory(&threeKRAM);
+  processor.loadableRegisters().loadS(0, s5, bank3);
+  processor.loadableRegisters().loadS(3, s5, bank3Word);
+  processor.cycle();
+  CHECK(processor.registers().l() == bank3);
+  processor.cycle();
+  CHECK(processor.registers().l() == bank3Word);
+}
+
 TEST_CASE("Processor RMR<- loads the reset mode register from the emulator's BUS, leaving the emulator in its bank until a reset (manual 8.4)") {
   const int                  r5             = 5;
   const unsigned short       emulatorInRAM0 = 0177776;
