@@ -22,6 +22,11 @@ public class DisplayController {
    private static final int         EVEN_FIELD_VSYNC_HALF_SCANLINES    = 4;
    private static final int         ODD_FIELD_VSYNC_HALF_SCANLINES     = 5;
    private static final int         FIELD_SCANLINE_STEP                = 2;
+   private static final int         FRAME_SCANLINES                    = FrameBuffer.HEIGHT + DisplayController.EVEN_FIELD_BLANK_SCANLINES
+         + DisplayController.ODD_FIELD_BLANK_SCANLINES;
+   private static final long        FIELD_NANOSECONDS                  = DisplayController.FRAME_SCANLINES
+         * DisplayController.HALF_SCANLINE_NANOSECONDS;
+   public static final long         FIELD_CYCLES                       = DisplayController.FIELD_NANOSECONDS / Scheduler.CYCLE_NANOSECONDS;
    private static final Word16Field LOW_RES                            = new Word16Field(15, 1);
    private static final Word16Field WHITE_ON_BLACK                     = new Word16Field(14, 1);
 

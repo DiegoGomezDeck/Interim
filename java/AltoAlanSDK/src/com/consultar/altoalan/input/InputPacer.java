@@ -1,16 +1,13 @@
 package com.consultar.altoalan.input;
 
-import com.consultar.altoalan.timing.Scheduler;
+import com.consultar.altoalan.display.DisplayController;
 
 public class InputPacer {
 
-   private static final long NANOSECONDS_PER_SECOND = 1000000000;
-   private static final long FIELDS_PER_SECOND      = 60;
-   private static final long FIELD_CYCLES           = InputPacer.NANOSECONDS_PER_SECOND / InputPacer.FIELDS_PER_SECOND / Scheduler.CYCLE_NANOSECONDS;
-   private static final long HOLD_FIELDS            = 2;
-   private static final int  MOUSE_BUTTONS          = 3;
-   private static final int  KEYSET_KEYS            = 5;
-   public static final long  HOLD_CYCLES            = InputPacer.HOLD_FIELDS * InputPacer.FIELD_CYCLES;
+   private static final long HOLD_FIELDS   = 2;
+   private static final int  MOUSE_BUTTONS = 3;
+   private static final int  KEYSET_KEYS   = 5;
+   public static final long  HOLD_CYCLES   = InputPacer.HOLD_FIELDS * DisplayController.FIELD_CYCLES;
 
    private final InputDevices _devices;
    private InputChanges       _changes;
