@@ -114,7 +114,7 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   }
 }
 
-- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer*)recognizer {
+- (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer shouldReceiveTouch:(UITouch*)touch {
   const UIRectEdge rectEdge = ((UIScreenEdgePanGestureRecognizer*) recognizer).edges;
   for (const Edge edge : EDGES) {
     if ([self rectEdgeOf:edge] == rectEdge && _panels.isOpen(edge)) {

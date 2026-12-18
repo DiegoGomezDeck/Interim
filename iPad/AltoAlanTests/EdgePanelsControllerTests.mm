@@ -72,11 +72,12 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   XCTAssertEqual(gripSwipes, 1u);
 }
 
-- (void)testStartsNoSwipeFromTheEdgeOfAnOpenPanel {
+- (void)testLeavesTheFingersOnAnOpenPanelToItsButtonsAndToTheTouchMouse {
   UIScreenEdgePanGestureRecognizer* edgeSwipe = [self edgeSwipe];
-  XCTAssertTrue([edgeSwipe.delegate gestureRecognizerShouldBegin:edgeSwipe]);
+  UITouch*                          finger    = [[UITouch alloc] init];
+  XCTAssertTrue([edgeSwipe.delegate gestureRecognizer:edgeSwipe shouldReceiveTouch:finger]);
   [_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
-  XCTAssertFalse([edgeSwipe.delegate gestureRecognizerShouldBegin:edgeSwipe]);
+  XCTAssertFalse([edgeSwipe.delegate gestureRecognizer:edgeSwipe shouldReceiveTouch:finger]);
 }
 
 - (void)testSlidesThePanelInWithAnAnimation {
