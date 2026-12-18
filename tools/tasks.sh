@@ -134,6 +134,32 @@ serveWasm() {
    python3 -m http.server "${port}" --bind 127.0.0.1 --directory "${page}"
 }
 
+applyPatches() {
+   local mbox="${1:-}" javaCommitMessage="${2:-}"
+   if [ -z "${mbox}" ] || [ -z "${javaCommitMessage}" ]; then
+      echo "Usage: ./apply-patches.sh build/<name>.mbox \"<commit message for the regenerated Java SDK>\""
+      return 1
+   fi
+   local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
+   git -C "${ROOT}" am "${mbox}" \
+      && runTests release \
+      && convertToJava \
+      && compileJava \
+      && commitRegeneratedJava "${javaCommitMessage}" \
+      && buildWasm \
+      && testWasm release \
+      && git -C "${ROOT}" push
+}
+
+commitRegeneratedJava() {
+   git -C "${ROOT}" add java || return
+   if git -C "${ROOT}" diff --cached --quiet -- java; then
+      echo "The Java SDK did not change: no commit for it."
+   else
+      git -C "${ROOT}" commit -m "$1"
+   fi
+}
+
 clean() {
    rm -rf "${ROOT}/build"
 }

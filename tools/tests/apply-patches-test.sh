@@ -1,0 +1,131 @@
+#!/bin/bash
+
+set -euo pipefail
+
+TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
+FAKES="$(mktemp -d)"
+RECORDED_COMMANDS="${FAKES}/commands"
+FAILURES=0
+
+trap 'rm -rf "${FAKES}"' EXIT
+
+installRecordingGit() {
+   mkdir -p "${FAKES}/bin"
+   cat > "${FAKES}/bin/git" <<SCRIPT
+#!/bin/bash
+echo "git \$*" >> "${RECORDED_COMMANDS}"
+if [ "git \$*" == "\${FAILING_STEP:-}" ]; then
+   exit 1
+fi
+if [ "\$3" == "diff" ]; then
+   exit "\${JAVA_CHANGED_STATUS:-1}"
+fi
+SCRIPT
+   chmod +x "${FAKES}/bin/git"
+}
+
+recordingStep() {
+   echo "$*" >> "${RECORDED_COMMANDS}"
+   [ "$*" != "${FAILING_STEP:-}" ]
+}
+
+runApplyPatches() {
+   rm -f "${RECORDED_COMMANDS}"
+   touch "${RECORDED_COMMANDS}"
+   (
+      export PATH="${FAKES}/bin:/usr/bin:/bin"
+      source "${TESTS_HOME}/../tasks.sh"
+      runTests() { recordingStep runTests "$@"; }
+      convertToJava() { recordingStep convertToJava "$@"; }
+      compileJava() { recordingStep compileJava "$@"; }
+      buildWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" buildWasm "$@"; }
+      testWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" testWasm "$@"; }
+      applyPatches "$@"
+   ) > "${FAKES}/output" 2>&1 || echo "exit $?" >> "${RECORDED_COMMANDS}"
+}
+
+assertEquals() {
+   local expected="$1" actual="$2" test="$3"
+   if [ "${actual}" == "${expected}" ]; then
+      echo "ok: ${test}"
+   else
+      echo "FAILED: ${test}"
+      echo "   expected: ${expected}"
+      echo "   actual:   ${actual}"
+      FAILURES=$((FAILURES + 1))
+   fi
+}
+
+assertRecorded() {
+   assertEquals "$1" "$(cat "${RECORDED_COMMANDS}")" "$2"
+}
+
+assertOutput() {
+   assertEquals "$1" "$(cat "${FAKES}/output")" "$2"
+}
+
+installRecordingGit
+
+USAGE="Usage: ./apply-patches.sh build/<name>.mbox \"<commit message for the regenerated Java SDK>\""
+
+runApplyPatches
+assertRecorded "exit 1" "applyPatches without arguments runs nothing"
+assertOutput "${USAGE}" "applyPatches without arguments says how to call it"
+
+runApplyPatches build/input-queue.mbox
+assertRecorded "exit 1" "applyPatches without the Java SDK commit message runs nothing"
+assertOutput "${USAGE}" "applyPatches without the Java SDK commit message says how to call it"
+
+runApplyPatches build/input-queue.mbox ""
+assertRecorded "exit 1" "applyPatches with an empty Java SDK commit message runs nothing"
+
+JAVA_CHANGED_STATUS=1 runApplyPatches build/input-queue.mbox "Regenerate the Java SDK for the input pacing"
+assertRecorded "git -C ${ROOT} am build/input-queue.mbox
+runTests release
+convertToJava
+compileJava
+git -C ${ROOT} add java
+git -C ${ROOT} diff --cached --quiet -- java
+git -C ${ROOT} commit -m Regenerate the Java SDK for the input pacing
+CONTAINER_RUNTIME=docker buildWasm
+CONTAINER_RUNTIME=docker testWasm release
+git -C ${ROOT} push" \
+   "applyPatches applies the mbox, tests release, regenerates and compiles the Java SDK, commits it, builds and tests the wasm in docker and pushes"
+
+JAVA_CHANGED_STATUS=0 runApplyPatches build/input-queue.mbox "Regenerate the Java SDK for the input pacing"
+assertRecorded "git -C ${ROOT} am build/input-queue.mbox
+runTests release
+convertToJava
+compileJava
+git -C ${ROOT} add java
+git -C ${ROOT} diff --cached --quiet -- java
+CONTAINER_RUNTIME=docker buildWasm
+CONTAINER_RUNTIME=docker testWasm release
+git -C ${ROOT} push" \
+   "applyPatches makes no Java SDK commit when the conversion changed nothing in java/"
+
+CONTAINER_RUNTIME=podman runApplyPatches build/input-queue.mbox "Regenerate the Java SDK"
+assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 8p "${RECORDED_COMMANDS}")" \
+   "applyPatches keeps a CONTAINER_RUNTIME already set"
+
+assertStopsAt() {
+   local failingStep="$1"
+   FAILING_STEP="${failingStep}" runApplyPatches build/input-queue.mbox "Regenerate the Java SDK"
+   assertEquals "${failingStep}" "$(tail -n 2 "${RECORDED_COMMANDS}" | head -n 1)" \
+      "applyPatches stops right after '${failingStep}' fails"
+   assertEquals "exit 1" "$(tail -n 1 "${RECORDED_COMMANDS}")" \
+      "applyPatches fails when '${failingStep}' fails"
+}
+
+assertStopsAt "git -C ${ROOT} am build/input-queue.mbox"
+assertStopsAt "runTests release"
+assertStopsAt "convertToJava"
+assertStopsAt "compileJava"
+assertStopsAt "git -C ${ROOT} add java"
+assertStopsAt "git -C ${ROOT} commit -m Regenerate the Java SDK"
+assertStopsAt "CONTAINER_RUNTIME=docker buildWasm"
+assertStopsAt "CONTAINER_RUNTIME=docker testWasm release"
+assertStopsAt "git -C ${ROOT} push"
+
+[ "${FAILURES}" -eq 0 ]
