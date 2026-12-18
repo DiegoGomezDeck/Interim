@@ -17,6 +17,8 @@ enum class Edge;
 
 - (UIView*)panelAtEdge:(Edge)edge;
 
+- (void)openAtEdge:(Edge)edge;
+
 - (void)layOutPanels;
 
 - (BOOL)swipeFrom:(CGPoint)start by:(CGPoint)move;

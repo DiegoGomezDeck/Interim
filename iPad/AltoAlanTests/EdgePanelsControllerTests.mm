@@ -42,6 +42,13 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   [self checkRect:_panels.freeRect is:CGRectMake(0, 0, 634, 1194)];
 }
 
+- (void)testShowsThePanelOfAnEdgeWhenAskedTo {
+  [_panels openAtEdge:Edge::RIGHT];
+  XCTAssertTrue([_panels isOpenAtEdge:Edge::RIGHT]);
+  [self checkRect:[_panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(634, 0, 200, 1194)];
+  [self checkRect:_panels.freeRect is:CGRectMake(0, 0, 634, 1194)];
+}
+
 - (void)testHidesAnOpenPanelSwipedBackTowardsItsEdge {
   [_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   XCTAssertTrue([_panels swipeFrom:ON_THE_PANEL by:RIGHTWARDS]);

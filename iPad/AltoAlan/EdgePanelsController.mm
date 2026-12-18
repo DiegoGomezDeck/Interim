@@ -98,6 +98,11 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   return YES;
 }
 
+- (void)openAtEdge:(Edge)edge {
+  _panels.open(edge);
+  [self slide];
+}
+
 - (void)slide {
   [UIView animateWithDuration:SLIDE_SECONDS animations:^{
     [self layOutPanels];
