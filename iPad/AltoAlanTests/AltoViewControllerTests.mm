@@ -83,6 +83,7 @@ static Run blankRun() {
   std::unique_ptr<InputDevices_iPad> _input;
   AltoScreenView*                    _screenView;
   InfoView*                          _infoView;
+  InfoView*                          _panelInfoView;
   AltoViewController*                _controller;
   NSSet<UIPress*>*                   _pressesOfA;
   PresentationRecorder*              _recorder;
@@ -90,12 +91,13 @@ static Run blankRun() {
 }
 
 - (void)setUp {
-  _paced      = std::make_unique<PacedInput>(&_devices);
-  _input      = std::make_unique<InputDevices_iPad>(_paced.get());
-  _screenView = [[AltoScreenView alloc] initWithScreen:&_screen];
-  _infoView   = [[InfoView alloc] initWithRun:blankRun()];
-  _controller = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView input:_input.get()];
-  _pressesOfA = [NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardA]];
+  _paced         = std::make_unique<PacedInput>(&_devices);
+  _input         = std::make_unique<InputDevices_iPad>(_paced.get());
+  _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
+  _infoView      = [[InfoView alloc] initWithRun:blankRun()];
+  _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];
+  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView panelInfoView:_panelInfoView input:_input.get()];
+  _pressesOfA    = [NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardA]];
 }
 
 - (void)testPressesAndReleasesTheAltoKeysOfTheKeyboard {
@@ -120,7 +122,7 @@ static Run blankRun() {
 }
 
 - (void)testAsksForThePointerLockAgainWhenTheSystemDropsItOrTheAppComesBack {
-  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil infoView:nil input:nullptr];
+  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil infoView:nil panelInfoView:nil input:nullptr];
   controller.pointerLockRequests = 0;
   [NSNotificationCenter.defaultCenter postNotificationName:UIPointerLockStateDidChangeNotification object:nil];
   XCTAssertEqual(controller.pointerLockRequests, 1);
@@ -130,7 +132,7 @@ static Run blankRun() {
 
 - (void)testMovesTheAltoMouseByItsMotionOnlyWhileThePointerIsLocked {
   InputDevices        moved;
-  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil infoView:nil input:_input.get()];
+  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil infoView:nil panelInfoView:nil input:_input.get()];
   moved.mouseMoved(4, 3);
   [controller mouseMovedByX:4 y:3];
   controller.lockedByTheSystem = YES;
@@ -163,6 +165,11 @@ static Run blankRun() {
   XCTAssertNotNil([self rightPanelOf:_controller]);
 }
 
+- (void)testShowsTheInfoOfTheRunInThePanelOfTheRightEdge {
+  [self layOutThePage];
+  XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
+}
+
 - (void)testShrinksTheScreenIntoThePageTheMouseButtonsLeaveFree {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
@@ -174,7 +181,7 @@ static Run blankRun() {
   const FrameBuffer       frame;
   const FrameBufferScreen altoScreen(&frame);
   _screenView = [[AltoScreenView alloc] initWithScreen:&altoScreen];
-  _controller = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView input:_input.get()];
+  _controller = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView panelInfoView:_panelInfoView input:_input.get()];
   [self layOutThePage];
   [_screenView showPixelPerfect];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
@@ -231,7 +238,7 @@ static Run blankRun() {
 }
 
 - (UIAlertController*)tapRuns {
-  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView infoView:_infoView input:_input.get()];
+  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView infoView:_infoView panelInfoView:_panelInfoView input:_input.get()];
   _runsRequests        = [[RunsRequestCounter alloc] init];
   _recorder.delegate   = _runsRequests;
   _recorder.view.frame = IPAD_11_PRO_PAGE;

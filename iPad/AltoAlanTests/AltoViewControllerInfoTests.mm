@@ -40,16 +40,18 @@ static Run blankRun() {
   std::unique_ptr<InputDevices_iPad> _input;
   AltoScreenView*                    _screenView;
   InfoView*                          _infoView;
+  InfoView*                          _panelInfoView;
   AltoViewController*                _controller;
 }
 
 - (void)setUp {
-  _screen     = std::make_unique<FrameBufferScreen>(&_frame);
-  _paced      = std::make_unique<PacedInput>(&_devices);
-  _input      = std::make_unique<InputDevices_iPad>(_paced.get());
-  _screenView = [[AltoScreenView alloc] initWithScreen:_screen.get()];
-  _infoView   = [[InfoView alloc] initWithRun:blankRun()];
-  _controller = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView input:_input.get()];
+  _screen        = std::make_unique<FrameBufferScreen>(&_frame);
+  _paced         = std::make_unique<PacedInput>(&_devices);
+  _input         = std::make_unique<InputDevices_iPad>(_paced.get());
+  _screenView    = [[AltoScreenView alloc] initWithScreen:_screen.get()];
+  _infoView      = [[InfoView alloc] initWithRun:blankRun()];
+  _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];
+  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView panelInfoView:_panelInfoView input:_input.get()];
 }
 
 - (void)testShowsTheInfoBesideTheScreenInLandscape {

@@ -30,7 +30,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   AltoKeyboardView*  _keyboard;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView input:(InputDevices_iPad*)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iPad*)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screenView   = screenView;
@@ -38,7 +38,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
-    _rightPanel   = [[RightPanelView alloc] initWithListener:input];
+    _rightPanel   = [[RightPanelView alloc] initWithListener:input infoView:panelInfoView];
     _keyboard     = [[AltoKeyboardView alloc] initWithListener:input];
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];

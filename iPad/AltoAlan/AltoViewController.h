@@ -20,7 +20,7 @@ class InputDevices_iPad;
 @property(nonatomic, readonly) EdgePanelsController*     panels;
 @property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView input:(InputDevices_iPad*)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iPad*)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 
