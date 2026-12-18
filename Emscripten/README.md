@@ -44,7 +44,9 @@ This folder is outside `cpp/`, so Babel never converts it.
     page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas), `html/index.html` (the launcher, the root of the site),
-  `html/alto.html` (the page that runs the Alto) and `html/runs/` (the run files); the build writes `runs/index.json`
+  `html/alto.html` (the page that runs the Alto), `html/altoalan.css` (the dark look both pages share),
+  `html/MarkedText.js` (shows the commands of a run's description and help in monospace) and `html/runs/` (the run
+  files); the build writes `runs/index.json`
   with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
@@ -85,7 +87,7 @@ with the pointer locked does the Alto cursor follow it to every edge of the scre
 
 The left, middle and right buttons are the Alto's RED, YELLOW and BLUE. An Option+click (Alt+click outside a Mac) of
 the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all three: the button stays YELLOW until
-the click's release, even when Option is let go first.
+the click's release, even when Option is let go first. The Mouse panel beside the screen says so for every run.
 
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, which
 `AltoAlan_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
@@ -127,15 +129,16 @@ build folder as `restricted/`.
 A run names what the Alto runs. It is a JSON file:
 
 ```
-{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: altost80 altost80feb8.im · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
+{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
 ```
 
-- `name`: shown next to Run: and in the launcher.
+- `name`: shown in the header of `alto.html` and as the title of its card in the launcher.
 - `description`, `help`: optional, one line each: what the run is, and what the user can type at the Executive. Shown
-  next to the name in `alto.html` and under the run's link in the launcher; nothing is shown when absent. The page
-  never types the help: the user does.
-- `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The launcher shows it as a
-  thumbnail in the run's link; nothing is shown when absent or when it cannot be fetched. A screenshot of Xerox
+  under the header of `alto.html` and in the run's card in the launcher; nothing is shown when absent. The page
+  never types the help: the user does. A command between backticks (`` `resume xmsmall.boot` ``) shows in monospace,
+  without them; the rest is plain text, never HTML.
+- `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The launcher shows it as the
+  thumbnail on top of the run's card; No screenshot when absent or when it cannot be fetched. A screenshot of Xerox
   software is restricted material, so it is never committed: it lives in `resources/restricted/`, which git ignores.
   Each committed run names `screenshots/<run>.png`.
 - `system`: `"Alto II XM"`, the default when absent, or `"Alto I"`, which the Smalltalk-72 Music System needs.
@@ -179,10 +182,11 @@ else is fetched; a missing PROM or pack is named with its folder.
 
 ### The launcher
 
-`index.html`, the root of the site (`http://127.0.0.1:8000/`), lists every run with a link to
-`alto.html?run=runs/<file>`, its name, its system, its control RAM, its drives, its description and its help, and links to
-`alto.html` with no run as Open run…; `alto.html` links back to it as Runs…. A run's `screenshot`, once saved, shows
-as a thumbnail in its link. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
+`index.html`, the root of the site (`http://127.0.0.1:8000/`), shows every run as a card in a grid (one column on a
+phone): its screenshot on top (No screenshot until one is saved), its name, its description, its help, and small
+details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
+anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header opens `alto.html` with no run;
+`alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
 `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
 
 ### Open run…, From my computer… and resets
