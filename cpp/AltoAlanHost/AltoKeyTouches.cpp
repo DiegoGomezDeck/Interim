@@ -8,14 +8,16 @@ AltoKeyTouches::AltoKeyTouches(AltoKeyListener* listener) :
 }
 
 void AltoKeyTouches::began(uintptr_t touch, const PagePoint& point, const AltoKeyboardLayout& layout) {
-  const std::optional<AltoKey> key = layout.keyAt(point);
-  if (!key.has_value()) {
+  const std::vector<AltoKey> keys = layout.keysAt(point);
+  if (keys.empty()) {
     return;
   }
-  if (!isHeld(*key)) {
-    _listener->altoKeyDown(*key);
+  for (const AltoKey key : keys) {
+    if (!isHeld(key)) {
+      _listener->altoKeyDown(key);
+    }
   }
-  _held[touch] = *key;
+  _held[touch] = keys;
 }
 
 void AltoKeyTouches::ended(uintptr_t touch) {
@@ -23,17 +25,21 @@ void AltoKeyTouches::ended(uintptr_t touch) {
   if (held == _held.end()) {
     return;
   }
-  const AltoKey key = held->second;
+  const std::vector<AltoKey> keys = held->second;
   _held.erase(held);
-  if (!isHeld(key)) {
-    _listener->altoKeyUp(key);
+  for (auto key = keys.rbegin(); key != keys.rend(); key++) {
+    if (!isHeld(*key)) {
+      _listener->altoKeyUp(*key);
+    }
   }
 }
 
 bool AltoKeyTouches::isHeld(AltoKey key) const {
   for (const auto& touch : _held) {
-    if (touch.second == key) {
-      return true;
+    for (const AltoKey held : touch.second) {
+      if (held == key) {
+        return true;
+      }
     }
   }
   return false;

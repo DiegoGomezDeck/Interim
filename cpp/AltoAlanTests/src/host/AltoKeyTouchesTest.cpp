@@ -11,6 +11,7 @@ static const PagePoint          ON_ESC(20, 20);
 static const PagePoint          ON_A(100, 100);
 static const PagePoint          ON_LEFT_SHIFT(50, 140);
 static const PagePoint          ON_SPACE(340, 180);
+static const PagePoint          ON_ABORT(600, 180);
 static const PagePoint          BETWEEN_KEYS(42, 20);
 static const uintptr_t          FIRST_FINGER  = 1;
 static const uintptr_t          SECOND_FINGER = 2;
@@ -70,4 +71,29 @@ TEST_CASE("AltoKeyTouches holds nothing for a finger between the keys, nor for o
   touches.ended(FIRST_FINGER);
   touches.ended(SECOND_FINGER);
   CHECK(listener.events().empty());
+}
+
+TEST_CASE("AltoKeyTouches holds left shift and SWAT together while a finger holds Abort, and releases both when it lifts") {
+  AltoKeyListenerSpy listener;
+  AltoKeyTouches     touches(&listener);
+  touches.began(FIRST_FINGER, ON_ABORT, LAYOUT);
+  CHECK(touches.isHeld(AltoKey::SHIFT_LEFT));
+  CHECK(touches.isHeld(AltoKey::BLANK_BOTTOM));
+  touches.ended(FIRST_FINGER);
+  CHECK(listener.events() == Events{
+    AltoKeyEvent::down(AltoKey::SHIFT_LEFT), AltoKeyEvent::down(AltoKey::BLANK_BOTTOM),
+    AltoKeyEvent::up(AltoKey::BLANK_BOTTOM), AltoKeyEvent::up(AltoKey::SHIFT_LEFT)
+  });
+}
+
+TEST_CASE("AltoKeyTouches leaves held the left shift another finger holds when Abort lifts") {
+  AltoKeyListenerSpy listener;
+  AltoKeyTouches     touches(&listener);
+  touches.began(FIRST_FINGER, ON_LEFT_SHIFT, LAYOUT);
+  touches.began(SECOND_FINGER, ON_ABORT, LAYOUT);
+  touches.ended(SECOND_FINGER);
+  CHECK(touches.isHeld(AltoKey::SHIFT_LEFT));
+  CHECK(listener.events() == Events{
+    AltoKeyEvent::down(AltoKey::SHIFT_LEFT), AltoKeyEvent::down(AltoKey::BLANK_BOTTOM), AltoKeyEvent::up(AltoKey::BLANK_BOTTOM)
+  });
 }

@@ -7,12 +7,13 @@
 
 #include <cstdint>
 #include <map>
+#include <vector>
 
 
 class AltoKeyTouches {
 private:
-  AltoKeyListener* const       _listener;
-  std::map<uintptr_t, AltoKey> _held;
+  AltoKeyListener* const                    _listener;
+  std::map<uintptr_t, std::vector<AltoKey>> _held;
 
 public:
   explicit AltoKeyTouches(AltoKeyListener* listener);
