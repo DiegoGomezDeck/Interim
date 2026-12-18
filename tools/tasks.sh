@@ -204,20 +204,50 @@ applyPatches() {
       echo "Usage: ./apply-patches.sh tmp/<name>.mbox \"<commit message for the regenerated Java SDK>\""
       return 1
    fi
+   timedStep "all steps" landPatches "${mbox}" "${javaCommitMessage}"
+}
+
+landPatches() {
+   local mbox="$1" javaCommitMessage="$2"
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
    local commitBeforeThePatches changedFiles
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
-      && git -C "${ROOT}" am "${mbox}" \
+      && timedStep "git am" git -C "${ROOT}" am "${mbox}" \
       && changedFiles="$(git -C "${ROOT}" diff --name-only "${commitBeforeThePatches}" HEAD)" \
       && testReleaseIfChanged "${changedFiles}" \
       && regenerateJavaIfChanged "${changedFiles}" "${javaCommitMessage}" \
       && testWasmIfChanged "${changedFiles}" \
-      && git -C "${ROOT}" push
+      && timedStep "git push" git -C "${ROOT}" push
+}
+
+timedStep() {
+   local step="$1" started status=0
+   shift
+   started="$(date +%s)"
+   echo "apply-patches: ${step} started at epoch ${started}"
+   "$@" || status=$?
+   reportStepEnd "${step}" "${started}" "${status}"
+   return "${status}"
+}
+
+reportStepEnd() {
+   local step="$1" started="$2" status="$3" ended outcome
+   ended="$(date +%s)"
+   if [ "${status}" -eq 0 ]; then
+      outcome="took"
+   else
+      outcome="FAILED after"
+   fi
+   echo "apply-patches: ${step} ${outcome} $(durationText $((ended - started))), ended at epoch ${ended}"
+}
+
+durationText() {
+   printf '%d s (%dm%02ds)' "$1" $(($1 / 60)) $(($1 % 60))
 }
 
 testReleaseIfChanged() {
    if changesAny "$1" cpp/; then
-      runTests release
+      timedStep "release tests" runTests release
    else
       echo "No change in cpp/: the release tests are skipped."
    fi
@@ -225,9 +255,9 @@ testReleaseIfChanged() {
 
 regenerateJavaIfChanged() {
    if changesAny "$1" cpp/AltoAlan/ java/; then
-      convertToJava \
-         && compileJava \
-         && commitRegeneratedJava "$2"
+      timedStep "Java conversion" convertToJava \
+         && timedStep "Java compile" compileJava \
+         && timedStep "Java SDK commit" commitRegeneratedJava "$2"
    else
       echo "No change in cpp/AltoAlan/ nor java/: the Java SDK is not regenerated."
    fi
@@ -235,8 +265,8 @@ regenerateJavaIfChanged() {
 
 testWasmIfChanged() {
    if changesAny "$1" cpp/ Emscripten/; then
-      buildWasm \
-         && testWasm release
+      timedStep "wasm build" buildWasm \
+         && timedStep "wasm browser tests" testWasm release
    else
       echo "No change in cpp/ nor Emscripten/: the wasm is not built nor tested."
    fi

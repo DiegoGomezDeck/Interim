@@ -33,6 +33,16 @@ SCRIPT
    chmod +x "${FAKES}/bin/git"
 }
 
+installFakeClock() {
+   cat > "${FAKES}/bin/date" <<SCRIPT
+#!/bin/bash
+now="\$(cat "${FAKES}/clock")"
+echo "\$((now + \${CLOCK_STEP:-10}))" > "${FAKES}/clock"
+echo "\${now}"
+SCRIPT
+   chmod +x "${FAKES}/bin/date"
+}
+
 recordingStep() {
    echo "$*" >> "${RECORDED_COMMANDS}"
    [ "$*" != "${FAILING_STEP:-}" ]
@@ -41,6 +51,7 @@ recordingStep() {
 runApplyPatches() {
    rm -f "${RECORDED_COMMANDS}"
    touch "${RECORDED_COMMANDS}"
+   echo 1000 > "${FAKES}/clock"
    (
       export PATH="${FAKES}/bin:/usr/bin:/bin"
       source "${TESTS_HOME}/../tasks.sh"
@@ -70,10 +81,19 @@ assertRecorded() {
 }
 
 assertOutput() {
-   assertEquals "$1" "$(cat "${FAKES}/output")" "$2"
+   assertEquals "$1" "$(grep -v '^apply-patches: ' "${FAKES}/output")" "$2"
+}
+
+assertTimes() {
+   assertEquals "$1" "$(grep '^apply-patches: ' "${FAKES}/output")" "$2"
+}
+
+assertTimedSteps() {
+   assertEquals "$1" "$(sed -E -n -e 's/^apply-patches: (.*) (took|FAILED after) .*/\1/p' "${FAKES}/output")" "$2"
 }
 
 installRecordingGit
+installFakeClock
 
 USAGE="Usage: ./apply-patches.sh tmp/<name>.mbox \"<commit message for the regenerated Java SDK>\""
 
@@ -150,6 +170,40 @@ CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
    "applyPatches does not regenerate the Java SDK for patches outside cpp/AltoAlan/, which Babel converts"
+
+CHANGED_FILES="tools/fetch-resources.sh" runApplyPatches tmp/fetch-schematics.mbox "Regenerate the Java SDK"
+assertTimes "apply-patches: all steps started at epoch 1000
+apply-patches: git am started at epoch 1010
+apply-patches: git am took 10 s (0m10s), ended at epoch 1020
+apply-patches: git push started at epoch 1030
+apply-patches: git push took 10 s (0m10s), ended at epoch 1040
+apply-patches: all steps took 50 s (0m50s), ended at epoch 1050" \
+   "applyPatches logs the epoch when each step and the whole run start and end, and how long they took"
+
+CLOCK_STEP=377 CHANGED_FILES="tools/fetch-resources.sh" runApplyPatches tmp/fetch-schematics.mbox "Regenerate the Java SDK"
+assertEquals "apply-patches: all steps took 1885 s (31m25s), ended at epoch 2885" "$(grep 'all steps took' "${FAKES}/output")" \
+   "applyPatches tells long durations in minutes and seconds too"
+
+JAVA_CHANGED_STATUS=1 runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+assertTimedSteps "git am
+release tests
+Java conversion
+Java compile
+Java SDK commit
+wasm build
+wasm browser tests
+git push
+all steps" \
+   "applyPatches times each step it runs"
+
+FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+assertEquals "apply-patches: release tests FAILED after 10 s (0m10s), ended at epoch 1040
+apply-patches: all steps FAILED after 50 s (0m50s), ended at epoch 1050" \
+   "$(grep 'FAILED after' "${FAKES}/output")" \
+   "applyPatches logs how long the failing step and the whole run took"
+
+runApplyPatches
+assertTimes "" "applyPatches without arguments times nothing"
 
 assertStopsAt() {
    local failingStep="$1"
