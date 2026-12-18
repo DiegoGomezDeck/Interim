@@ -2186,6 +2186,40 @@ TEST_CASE("Processor WRTRAM stops the system clock for one cycle: the following 
   CHECK(processor.registers().l() == low);
 }
 
+TEST_CASE("Processor in the 3K RAM configuration WRTRAM into RAM1 or RAM2 stops the system clock for one cycle too: the following microinstruction takes 2 cycles (manual 8.8 caveat 1)") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const unsigned short         ramAddresses[2] = {010525, 020525};
+  const int                    ram1Words       = 02525;
+  const int                    ram2Words       = 04525;
+  const int                    ramWords[2]     = {ram1Words, ram2Words};
+  const int                    ac0             = 3;
+  const int                    ac1             = 2;
+  const int                    ac3             = 0;
+  const unsigned short         high            = 0132;
+  const unsigned short         low             = 0100325;
+  for (int bank = 0; bank < 2; bank++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+    memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+    memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+    XMMainMemory mainMemory(&NO_DEVICES);
+    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.configureControlMemory(&threeKRAM);
+    processor.loadableRegisters().loadR(ac1, ramAddresses[bank]);
+    processor.loadableRegisters().loadR(ac0, high);
+    processor.loadableRegisters().loadR(ac3, low);
+    processor.cycle();
+    processor.cycle();
+    processor.cycle();
+    CHECK(processor.onDeckAddress() == MI_101B);
+    CHECK(processor.registers().l() == high);
+    processor.cycle();
+    CHECK(processor.onDeckAddress() == MI_102B);
+    CHECK(processor.registers().l() == low);
+    CHECK(processor.controlRAM().read(ramWords[bank]).word() != 0);
+  }
+}
+
 TEST_CASE("Processor lets the memory run while the system clock is stopped: the stopped cycle counts as a cycle of the memory reference, so _MD two microinstructions after an RDRAM in cycle 2 does not wait (manual 8.8 caveat 1; AltoIICode3.mu EIDFCT: SysClk may stop for one cycle, so MD_ must happen in cycle 3)") {
   const int                  r5      = 5;
   const int                  ac1     = 2;
