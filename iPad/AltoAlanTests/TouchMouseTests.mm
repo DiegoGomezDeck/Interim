@@ -78,6 +78,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   pan.translation = CGPointMake(20, -10);
   expected.mouseMoved(10, -5);
   [_mouse fingerDragged:pan];
+  _input->handOverMotion();
   XCTAssertTrue(InputDevicesComparison::motion(&_devices) == InputDevicesComparison::motion(&expected));
   XCTAssertTrue(CGPointEqualToPoint(pan.translation, CGPointZero));
 }

@@ -22,6 +22,7 @@
   InputDevices_iPad input(&paced);
   expected.mouseMoved(3, -2);
   input.mouseMoved(3, -2);
+  input.handOverMotion();
   XCTAssertTrue(InputDevicesComparison::motion(&devices) == InputDevicesComparison::motion(&expected));
 }
 
@@ -30,10 +31,24 @@
   InputDevices      devices;
   PacedInput        paced(&devices);
   InputDevices_iPad input(&paced);
-  expected.mouseMoved(0, 0);
   expected.mouseMoved(1, -1);
   input.mouseMoved(0.5, -0.5);
+  input.handOverMotion();
   input.mouseMoved(0.5, -0.5);
+  input.handOverMotion();
+  XCTAssertTrue(InputDevicesComparison::motion(&devices) == InputDevicesComparison::motion(&expected));
+}
+
+- (void)testHandsOverTheMovesOfAFrameAsOneBecauseAMouseSendsThemFasterThanTheAltoTakesThem {
+  InputDevices      expected;
+  InputDevices      devices;
+  PacedInput        paced(&devices);
+  InputDevices_iPad input(&paced);
+  expected.mouseMoved(5, 3);
+  for (int move = 0; move < 5; move++) {
+    input.mouseMoved(1, 0.6);
+  }
+  input.handOverMotion();
   XCTAssertTrue(InputDevicesComparison::motion(&devices) == InputDevicesComparison::motion(&expected));
 }
 

@@ -33,6 +33,8 @@ public:
 
   void mouseMoved(double dx, double dy);
 
+  void handOverMotion();
+
   void mouseButtonDown(MouseButton button);
 
   void mouseButtonUp(MouseButton button);

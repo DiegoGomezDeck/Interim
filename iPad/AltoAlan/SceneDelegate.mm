@@ -6,6 +6,8 @@
 
 #include <memory>
 
+static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
+
 @implementation SceneDelegate {
   std::unique_ptr<AltoAlan_iPad> _altoAlan;
   CADisplayLink*                 _displayLink;
@@ -21,6 +23,7 @@
   self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() input:_altoAlan->input()];
   [self.window makeKeyAndVisible];
   _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
+  _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
 

@@ -52,9 +52,14 @@ int InputDevices_iPad::takeWholePoints(double* owed) {
 void InputDevices_iPad::mouseMoved(double dx, double dy) {
   _owedX += dx;
   _owedY += dy;
+}
+
+void InputDevices_iPad::handOverMotion() {
   const int x = takeWholePoints(&_owedX);
   const int y = takeWholePoints(&_owedY);
-  _input->pacer()->mouseMoved(x, y);
+  if (x != 0 || y != 0) {
+    _input->pacer()->mouseMoved(x, y);
+  }
 }
 
 void InputDevices_iPad::mouseButtonDown(MouseButton button) {

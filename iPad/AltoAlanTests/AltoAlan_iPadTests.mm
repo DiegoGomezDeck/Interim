@@ -17,6 +17,9 @@ static const unsigned int CONTRALTO_2_EXECUTIVE = 0xF18CF414u;
 static const int          IDLE_STEPS            = 40;
 static const int          TYPING_STEPS          = 20;
 
+static const int          SMALL_MOVES           = 50;
+static const int          MOUSE_STEPS           = 4;
+
 class SteppedAltoAlan_iPad : public AltoAlan_iPad {
 private:
   double _nowMillis;
@@ -69,6 +72,27 @@ static unsigned int frameHash(const AltoScreen* screen) {
   }
   XCTAssertEqualWithAccuracy(altoAlan.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
   XCTAssertEqual(frameHash(altoAlan.screen()), CONTRALTO_2_EXECUTIVE);
+}
+
+- (void)testMovesTheCursorAsFarWithManySmallMovesAsWithALongOneInTheSameTime {
+  SteppedAltoAlan_iPad longMove;
+  SteppedAltoAlan_iPad smallMoves;
+  for (SteppedAltoAlan_iPad* altoAlan : { &longMove, &smallMoves }) {
+    altoAlan->step();
+    for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
+      altoAlan->stepAfter(STEP_MILLIS);
+    }
+  }
+  longMove.input()->mouseMoved(SMALL_MOVES * 5, SMALL_MOVES * 3);
+  for (int move = 0; move < SMALL_MOVES; move++) {
+    smallMoves.input()->mouseMoved(5, 3);
+  }
+  for (int step = 0; step < MOUSE_STEPS; step++) {
+    longMove.stepAfter(STEP_MILLIS);
+    smallMoves.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertNotEqual(frameHash(longMove.screen()), CONTRALTO_2_EXECUTIVE);
+  XCTAssertEqual(frameHash(smallMoves.screen()), frameHash(longMove.screen()));
 }
 
 - (void)testTypesTheKeysOfTheIPadAtTheExecutive {

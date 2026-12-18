@@ -21,6 +21,7 @@ AltoAlan_iPad::AltoAlan_iPad(const std::string& promFolder, const std::string& d
 }
 
 void AltoAlan_iPad::step() {
+  _input.handOverMotion();
   _session.step();
 }
 
