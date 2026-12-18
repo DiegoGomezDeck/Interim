@@ -53,6 +53,10 @@ const FrameBuffer& AltoIIDiagnosticRun::frameBuffer() const {
   return _alto.frameBuffer();
 }
 
+const ControlRAM& AltoIIDiagnosticRun::controlRAM() const {
+  return _alto.processor().controlRAM();
+}
+
 std::string AltoIIDiagnosticRun::writeScreen(const std::string& file) const {
   const std::string png = AltoAlanOutputs::path(file);
   FrameBufferPNGFile::write(png, _alto.frameBuffer());

@@ -3,6 +3,7 @@
 
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
+#include "cpu/ControlRAM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
@@ -50,6 +51,8 @@ public:
   InputDevices& devices();
 
   const FrameBuffer& frameBuffer() const;
+
+  const ControlRAM& controlRAM() const;
 
   std::string writeScreen(const std::string& file) const;
 

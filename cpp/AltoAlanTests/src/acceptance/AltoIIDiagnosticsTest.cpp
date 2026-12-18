@@ -3,6 +3,7 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDiagnosticRun.hpp"
 #include "acceptance/AltoIIDisks.hpp"
+#include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "display/FrameBuffer.hpp"
@@ -17,9 +18,10 @@
 #include <vector>
 
 
-static const bool WITHOUT_DIAG    = !AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk") || !AltoFonts::present();
-static const bool LONG_SKIPPED    = WITHOUT_DIAG || !LongAcceptanceTests::requested();
-static const int  EXECUTIVE_CYCLE = 75000000;
+static const bool         WITHOUT_DIAG      = !AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk") || !AltoFonts::present();
+static const bool         LONG_SKIPPED      = WITHOUT_DIAG || !LongAcceptanceTests::requested();
+static const int          EXECUTIVE_CYCLE   = 75000000;
+static const unsigned int EMPTY_CONTROL_RAM = 0x76EFDDC5u;
 
 TEST_CASE("Xerox diagnostics on diag.dsk: the runs of about a billion microcycles or more, MADTEST and BFSTest, run only when ALTOALAN_LONG_TESTS is set") {
   if (!LongAcceptanceTests::requested()) {
@@ -27,7 +29,7 @@ TEST_CASE("Xerox diagnostics on diag.dsk: the runs of about a billion microcycle
   }
 }
 
-TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk with \"bootfrom dmt.boot\" typed at the Executive from microcycle 75000000, holding S from 200000000 shows by 210000000, white on black in Gacha10, under its banner and \"Pass    14\" its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\" (dmt.tty 3.1; Alto User's Primer: the second and third lines should begin with 0); written to build/AltoAlanTests/dmt-statistics.png" * doctest::skip(WITHOUT_DIAG)) {
+TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk with \"bootfrom dmt.boot\" typed at the Executive from microcycle 75000000, holding S from 200000000 shows by 210000000, white on black in Gacha10, under its banner and \"Pass    14\" its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\" (dmt.tty 3.1; Alto User's Primer: the second and third lines should begin with 0), a verdict on the control RAM it wrote with WRTRAM and read back with RDRAM, each stopping the system clock for one cycle (manual 8.8 caveat 1); written to build/AltoAlanTests/dmt-statistics.png" * doctest::skip(WITHOUT_DIAG)) {
   const int           holdSCycle      = 200000000;
   const int           statisticsCycle = 210000000;
   const ALFont        gacha10         = ALFontFile::read(AltoFonts::gacha10());
@@ -44,6 +46,7 @@ TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from di
   CHECK(screen.showsInverse("Pass    14, testing  17005 to 176777 in bank     0"));
   CHECK(screen.showsInverse("0 Bad main memory chips"));
   CHECK(screen.showsInverse("0 Bad control memory chips"));
+  CHECK(AltoIIHashes::controlRAM(run.controlRAM()) != EMPTY_CONTROL_RAM);
   CHECK(std::filesystem::is_regular_file(png));
 }
 
@@ -57,7 +60,7 @@ static int blackPixelsBetween(const FrameBuffer& frame, int top, int bottom) {
   return black;
 }
 
-TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, counts its own passes at the top of the screen in Gacha12: \"0 passes\" at 1200000000, \"1 pass\" at 1600000000, and shows no error in the band where it reports them, a third of the way down the screen (Alto User's Primer, Checking out your machine); written to build/AltoAlanTests/madtest.png" * doctest::skip(LONG_SKIPPED)) {
+TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, counts its own passes at the top of the screen in Gacha12: \"0 passes\" at 1200000000, \"1 pass\" at 1600000000, and shows no error in the band where it reports them, a third of the way down the screen (Alto User's Primer, Checking out your machine), after testing the control RAM and the microcode it loads there with WRTRAM and RDRAM, each stopping the system clock for one cycle (manual 8.8 caveat 1); written to build/AltoAlanTests/madtest.png" * doctest::skip(LONG_SKIPPED)) {
   const int           noPassCycle  = 1200000000;
   const int           onePassCycle = 1600000000;
   const int           errorsTop    = 136;
@@ -74,6 +77,7 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
   CHECK(screen.shows("MadTest of May 22, 1979"));
   CHECK(screen.shows("MAD error summary Alto 42#, 1 pass"));
   CHECK(blackPixelsBetween(run.frameBuffer(), errorsTop, errorsBottom) == 0);
+  CHECK(AltoIIHashes::controlRAM(run.controlRAM()) != EMPTY_CONTROL_RAM);
   CHECK(std::filesystem::is_regular_file(png));
 }
 
