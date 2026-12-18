@@ -1,5 +1,4 @@
 #include "AltoAlan_Emscripten.hpp"
-#include "DiskPackImage.hpp"
 #include "MonospaceConsoleText.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
@@ -73,7 +72,7 @@ static val packImage(int unit) {
   if (pack == NULL) {
     return val::null();
   }
-  const std::vector<unsigned char> image = DiskPackImage::of(*pack);
+  const std::vector<unsigned char>& image = pack->bytes();
   return val(emscripten::typed_memory_view(image.size(), image.data())).call<val>("slice");
 }
 
