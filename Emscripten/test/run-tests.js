@@ -977,6 +977,73 @@ async function downloadedPack(page, unit) {
   return { name: download.suggestedFilename(), file, bytes: fs.readFileSync(file) };
 }
 
+async function testAppCannotTakeAScreenshotWithNoAltoRunning(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  const button = await page.evaluate(() => { const screenshot = document.getElementById('altoScreenshot'); return screenshot === null ? null : { text: screenshot.textContent, disabled: screenshot.disabled }; });
+  report.check('app: has a Screenshot button, disabled while no Alto runs', JSON.stringify(button) === JSON.stringify({ text: 'Screenshot', disabled: true }), JSON.stringify(button));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+const PNG_SIGNATURE = '89504e470d0a1a0a';
+
+function pngSize(bytes) {
+  return bytes.subarray(0, 8).toString('hex') === PNG_SIGNATURE && bytes.subarray(12, 16).toString('latin1') === 'IHDR' ? bytes.readUInt32BE(16) + 'x' + bytes.readUInt32BE(20) : null;
+}
+
+async function downloadedScreenshot(page) {
+  await page.evaluate(() => document.exitPointerLock());
+  await page.waitForFunction(() => !document.getElementById('altoScreenshot').disabled, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoScreenshot')]);
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-screenshot-')), download.suggestedFilename());
+  await download.saveAs(file);
+  const bytes = fs.readFileSync(file);
+  return { name: download.suggestedFilename(), size: pngSize(bytes), bytes };
+}
+
+async function blackPointsOfThePNG(page, bytes, rows) {
+  return page.evaluate(async ([base64, top, bottom]) => {
+    const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + base64)).blob());
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    const data = canvas.getContext('2d').getImageData(0, top, bitmap.width, bottom - top).data;
+    let black = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      black += data[i] === 0 && data[i + 3] === 255 ? 1 : 0;
+    }
+    return black;
+  }, [bytes.toString('base64'), rows.top, rows.bottom]);
+}
+
+async function testAppDownloadsAScreenshotNamedAfterTheRun(report, browser, origin) {
+  if (!resourcesPresent()) {
+    report.log('SKIP app: Screenshot downloads the Alto screen as a PNG named after the run (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin);
+  await runsPastTheExecutive(page);
+  await page.click('#altoScreen');
+  const shot   = await downloadedScreenshot(page);
+  const banner = { screen: await blackPoints(page, BANNER), png: await blackPointsOfThePNG(page, shot.bytes, BANNER) };
+  report.check('app: Screenshot, with the pointer freed from the canvas, downloads the Alto screen as a PNG of 606x808 named after the run file, xmsmall.png',
+        shot.name === 'xmsmall.png' && shot.size === '606x808', JSON.stringify({ name: shot.name, size: shot.size }));
+  report.check('app: the screenshot holds the screen: the black points of its banner rows are those of the canvas', banner.screen > 0 && banner.png === banner.screen, JSON.stringify(banner));
+  await openARunFromMyComputer(page, path.join(buildDir, 'app', 'runs', 'games.json'));
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('a run from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const local = await downloadedScreenshot(page);
+  report.check('app: the screenshot of a run opened from the computer is named after its file, games.png', local.name === 'games.png' && local.size === '606x808', JSON.stringify({ name: local.name, size: local.size }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+  const noRun = await openApp(browser, origin, [], '');
+  await chooseFromMyComputer(noRun.page, 0, XMSMALL);
+  await noRun.page.waitForFunction(() => document.getElementById('altoStatus').textContent.startsWith('Running'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const unnamed = await downloadedScreenshot(noRun.page);
+  report.check('app: the screenshot with no run is alto.png', unnamed.name === 'alto.png' && unnamed.size === '606x808', JSON.stringify({ name: unnamed.name, size: unnamed.size }));
+  report.check('app: no page errors', noRun.log.errors.length === 0, JSON.stringify(noRun.log.errors));
+  await noRun.context.close();
+}
+
 async function typeOnTheAlto(page, codes) {
   for (const code of codes) {
     await page.keyboard.down(code);
@@ -1363,6 +1430,7 @@ function independentChecks(browser, origin, long) {
     report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
     report => testAppShowsAnIdleActivityPanel(report, browser, origin),
     report => testAppCannotDownloadAPackWithNoAltoRunning(report, browser, origin),
+    report => testAppCannotTakeAScreenshotWithNoAltoRunning(report, browser, origin),
     report => testAppBootsXMSMALL(report, browser, origin),
     report => testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin),
     report => testAppTypesTheTextPastedWithTheShortcut(report, browser, origin),
@@ -1384,6 +1452,7 @@ function independentChecks(browser, origin, long) {
     report => testAppResetsTheAltoWhenADriveChanges(report, browser, origin),
     report => testAppBootsAPackFromTheUsersComputer(report, browser, origin),
     report => testAppDownloadsThePackOfADrive(report, browser, origin),
+    report => testAppDownloadsAScreenshotNamedAfterTheRun(report, browser, origin),
     report => testAppOpensARunFromTheUsersComputer(report, browser, origin),
     ...long,
     report => testAppInWebKit(report, origin)
