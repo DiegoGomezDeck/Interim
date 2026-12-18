@@ -33,6 +33,11 @@ C++ unit tests of AltoAlan (`cpp/AltoAlan`) and of its platform code (`cpp/AltoA
   Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the Executive boot.
   `AltoIIPastedTextTest` pastes a line into the Executive through `PastedText` and `InputPacer` and compares the
   screen with a typist's who presses each key 50 ms; it writes `build/AltoAlanTests/pasted.png`.
+  `AltoIIRAMMicrocodeResultsTest` checks the programs that run microcode they load into the control RAM with WRTRAM
+  (Smalltalk-76, NakedLady, Pac-Man) by results, not cycles: at each milestone, the screen most of the last 10 fields
+  show (`SettledScreen`, 8 of them at least) and the control RAM (`AltoIIHashes::controlRAM`) equal each oracle's row
+  (`OracleResult`: ContrAlto 2 now; SALTO's rows go next to them), so the checks hold whatever cycles RDRAM and WRTRAM
+  take. Each milestone sits in the middle of a stretch where ContrAlto 2's screen rests.
   `AltoIIEthernetTest` puts two Alto IIs on an `EthernetHub` and Ethernet-boots one from a packet the other's microcode
   sends (manual 3.3, 7.1). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
   the activity counters (`cpp/AltoAlan/activity/`) and checks the state is ContrAlto 2's and every cycle is counted once.
