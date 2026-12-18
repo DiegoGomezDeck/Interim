@@ -669,6 +669,37 @@ async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, ori
   await context.close();
 }
 
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+function servedPNG(route) {
+  return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+}
+
+async function testLauncherShowsTheScreenshotOfARun(report, browser, origin) {
+  const pictured = { name: 'Pictured', screenshot: 'screenshots/pictured.png', drive0: null };
+  const missing  = { name: 'Missing', screenshot: 'screenshots/missing.png', drive0: null };
+  const plain    = { name: 'Plain', drive0: null };
+  const context  = await browser.newContext();
+  const page     = await context.newPage();
+  const log      = watch(page);
+  await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(['pictured.json', 'missing.json', 'plain.json']) }));
+  await page.route('**/runs/pictured.json', servedRun(pictured));
+  await page.route('**/runs/missing.json', servedRun(missing));
+  await page.route('**/runs/plain.json', servedRun(plain));
+  await page.route('**/restricted/screenshots/pictured.png', servedPNG);
+  await page.route('**/restricted/screenshots/missing.png', notFound);
+  await page.goto(origin + '/app/');
+  await page.waitForFunction(() => document.querySelectorAll('#runs li').length >= 3, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  await page.waitForFunction(() => document.querySelector('#runs li a img') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => Array.from(item.querySelectorAll('img')).map(image => ({ src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0, inLink: image.closest('a') !== null }))));
+  report.check('app: the launcher shows the screenshot of a run, its path relative to restricted/, as a thumbnail in its link, and nothing for a run with no screenshot or whose screenshot cannot be fetched',
+        JSON.stringify(shown) === JSON.stringify([[{ src: 'restricted/screenshots/pictured.png', loaded: true, inLink: true }], [], []]), JSON.stringify(shown));
+  const fetched = log.requests.filter(request => request.endsWith('.png'));
+  report.check('app: the launcher fetches only the screenshots the runs name', JSON.stringify(fetched.sort()) === JSON.stringify(['/app/restricted/screenshots/missing.png', '/app/restricted/screenshots/pictured.png']), JSON.stringify(fetched));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testLauncherLinksToOpenRun(report, browser, origin) {
   const context = await browser.newContext();
   const page    = await context.newPage();
@@ -1339,6 +1370,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysItCannotFetchTheRun(report, browser, origin),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
+    report => testLauncherShowsTheScreenshotOfARun(report, browser, origin),
     report => testLauncherLinksToOpenRun(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
