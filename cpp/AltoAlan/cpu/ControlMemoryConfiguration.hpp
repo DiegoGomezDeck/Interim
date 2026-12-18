@@ -11,6 +11,8 @@ public:
 
   virtual MicroInstructionBank switchMode(MicroInstructionBank bank, int next) const = 0;
 
+  virtual int banksel(unsigned short aluOutput) const = 0;
+
 };
 
 

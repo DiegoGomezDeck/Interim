@@ -8,7 +8,7 @@
 
 Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory) :
   _oneKRAMConfiguration(),
-  _controlRAM(),
+  _controlRAM(&_oneKRAMConfiguration),
   _microInstructionBanks(microInstructionMemory, &_controlRAM, &_oneKRAMConfiguration),
   _ramRelatedFunctions(&_controlRAM, &_microInstructionBanks),
   _constantMemory(constantMemory),

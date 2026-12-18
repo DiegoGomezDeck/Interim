@@ -1,6 +1,7 @@
 #ifndef ControlRAM_hpp
 #define ControlRAM_hpp
 
+#include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "words/Word16Field.hpp"
@@ -8,7 +9,9 @@
 
 class ControlRAM : public MicroInstructionMemory {
 private:
-  static const int          WORDS             = 1024;
+  static const int          BANK_WORDS        = 1024;
+  static const int          BANKS             = 3;
+  static const int          WORDS             = BANKS * BANK_WORDS;
   static const int          HALFWORD_BITS     = 16;
   static const unsigned int F1_HIGH_ORDER_BIT = 0x00080000u;
   static const unsigned int F2_HIGH_ORDER_BIT = 0x00008000u;
@@ -18,14 +21,18 @@ private:
   static const Word16Field  HALFSEL;
   static const Word16Field  WORD_ADDRESS;
 
-  unsigned int            _words[WORDS];
-  const MicroInstruction* _instructions[WORDS];
-  bool                    _selectsROM;
-  int                     _address;
-  bool                    _readsHighHalf;
+  const ControlMemoryConfiguration* const _configuration;
+  unsigned int                            _words[WORDS];
+  const MicroInstruction*                 _instructions[WORDS];
+  bool                                    _selectsROM;
+  int                                     _bank;
+  int                                     _address;
+  bool                                    _readsHighHalf;
+
+  int selectedAddress() const;
 
 public:
-  ControlRAM();
+  explicit ControlRAM(const ControlMemoryConfiguration* configuration);
 
   ~ControlRAM();
 

@@ -3,18 +3,24 @@
 #include "cpu/BusSource.hpp"
 #include "cpu/ControlRAM.hpp"
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "cpu/ThreeKRAMConfiguration.hpp"
+
+#include <stdexcept>
 
 
-static const ControlRAM ROM0;
-static const int        MPC = 0;
+static const OneKRAMConfiguration   ONE_K_RAM;
+static const ThreeKRAMConfiguration THREE_K_RAM;
+static const ControlRAM             ROM0(&ONE_K_RAM);
+static const int                    MPC = 0;
 
 TEST_CASE("ControlRAM decodes the manual 8.3 example L_MD, TASK, :LOCA written as 132B high and 100325B low: F1, F2 and LOAD L have their high-order bit inverted") {
   const unsigned short high = 0132;
   const unsigned short low  = 0100325;
   const int            loca = 0325;
-  ControlRAM           ram;
+  ControlRAM           ram(&ONE_K_RAM);
   ram.write(high, low);
   const MicroInstruction& instruction = ram.read(0);
   CHECK(instruction.rsel() == 0);
@@ -32,7 +38,7 @@ TEST_CASE("ControlRAM writes the word addressed by ALU output bits 6-15, the con
   const int            loca       = 0325;
   const int            address    = 01777;
   const unsigned short ramAddress = 01777;
-  ControlRAM           ram;
+  ControlRAM           ram(&ONE_K_RAM);
   ram.loadAddress(ramAddress);
   ram.write(high, low);
   CHECK(ram.read(address).next() == loca);
@@ -44,7 +50,7 @@ TEST_CASE("ControlRAM reads the low-order half of the addressed word when HALFSE
   const unsigned short low         = 0100325;
   const unsigned short lowAddress  = 01777;
   const unsigned short highAddress = 03777;
-  ControlRAM           ram;
+  ControlRAM           ram(&ONE_K_RAM);
   ram.loadAddress(lowAddress);
   ram.write(high, low);
   CHECK(ram.readHalfword(&ROM0, MPC) == low);
@@ -57,7 +63,7 @@ TEST_CASE("ControlRAM starts with words of zeros in the microinstruction represe
   const unsigned short f2AndLoadLBits = 0102000;
   const unsigned short lowAddress     = 0;
   const unsigned short highAddress    = 02000;
-  ControlRAM           ram;
+  ControlRAM           ram(&ONE_K_RAM);
   CHECK(ram.read(0).next() == 0);
   CHECK(ram.read(0).f1() == SpecialFunction1::NONE);
   ram.loadAddress(lowAddress);
@@ -70,7 +76,7 @@ TEST_CASE("ControlRAM ignores a write when RAM/ROM, ALU output bit 4, selects th
   const unsigned short high       = 0132;
   const unsigned short low        = 0100325;
   const unsigned short romAddress = 04000;
-  ControlRAM           ram;
+  ControlRAM           ram(&ONE_K_RAM);
   ram.loadAddress(romAddress);
   ram.write(high, low);
   CHECK(ram.read(0).f1() == SpecialFunction1::NONE);
@@ -82,8 +88,8 @@ TEST_CASE("ControlRAM reads, when RAM/ROM, ALU output bit 4, selects the control
   const int            mpc            = 0525;
   const unsigned short romLowAddress  = 04777;
   const unsigned short romHighAddress = 06000;
-  ControlRAM           rom0;
-  ControlRAM           ram;
+  ControlRAM           rom0(&ONE_K_RAM);
+  ControlRAM           ram(&ONE_K_RAM);
   rom0.loadAddress(mpc);
   rom0.write(high, low);
   ram.loadAddress(romLowAddress);
@@ -92,13 +98,52 @@ TEST_CASE("ControlRAM reads, when RAM/ROM, ALU output bit 4, selects the control
   CHECK(ram.readHalfword(&rom0, mpc) == high);
 }
 
-TEST_CASE("ControlRAM ignores BANKSEL, ALU output bits 2-3, which selects a RAM bank only in the 3K RAM configuration (manual 8.2)") {
+TEST_CASE("ControlRAM ignores BANKSEL, ALU output bits 2-3, in the 1K RAM configuration: it selects a RAM bank only in the 3K RAM configuration (manual 8.2)") {
   const unsigned short high        = 0132;
   const unsigned short low         = 0100325;
   const int            loca        = 0325;
   const unsigned short ram2Address = 020000;
-  ControlRAM           ram;
+  ControlRAM           ram(&ONE_K_RAM);
   ram.loadAddress(ram2Address);
   ram.write(high, low);
   CHECK(ram.read(0).next() == loca);
+}
+
+TEST_CASE("ControlRAM in the 3K RAM configuration writes and reads the RAM bank that BANKSEL, ALU output bits 2-3, selects: 0 RAM0, 1 RAM1, 2 RAM2; MicroInstructionBanks reads bank n's words from n times 1024 on (manual 8.2)") {
+  const unsigned short high        = 0132;
+  const unsigned short ram0Low     = 0100100;
+  const unsigned short ram1Low     = 0100101;
+  const unsigned short ram2Low     = 0100102;
+  const int            ram0Next    = 0100;
+  const int            ram1Next    = 0101;
+  const int            ram2Next    = 0102;
+  const unsigned short ram0Address = 000123;
+  const unsigned short ram1Address = 010123;
+  const unsigned short ram2Address = 020123;
+  const int            word        = 0123;
+  const int            bankWords   = 02000;
+  ControlRAM           ram(&THREE_K_RAM);
+  ram.loadAddress(ram0Address);
+  ram.write(high, ram0Low);
+  ram.loadAddress(ram1Address);
+  ram.write(high, ram1Low);
+  ram.loadAddress(ram2Address);
+  ram.write(high, ram2Low);
+  CHECK(ram.read(word).next()                 == ram0Next);
+  CHECK(ram.read(bankWords + word).next()     == ram1Next);
+  CHECK(ram.read(2 * bankWords + word).next() == ram2Next);
+  ram.loadAddress(ram1Address);
+  CHECK(ram.readHalfword(&ROM0, MPC) == ram1Low);
+  ram.loadAddress(ram0Address);
+  CHECK(ram.readHalfword(&ROM0, MPC) == ram0Low);
+}
+
+TEST_CASE("ControlRAM in the 3K RAM configuration refuses to read or write with BANKSEL 3, which the manual leaves undefined and ContrAlto 2 cannot address either (manual 8.2)") {
+  const unsigned short high     = 0132;
+  const unsigned short low      = 0100325;
+  const unsigned short bankSel3 = 030123;
+  ControlRAM           ram(&THREE_K_RAM);
+  ram.loadAddress(bankSel3);
+  CHECK_THROWS_AS(ram.readHalfword(&ROM0, MPC), std::logic_error);
+  CHECK_THROWS_AS(ram.write(high, low), std::logic_error);
 }

@@ -9,6 +9,8 @@ class OneKRAMConfiguration : public ControlMemoryConfiguration {
 public:
   MicroInstructionBank switchMode(MicroInstructionBank bank, int next) const;
 
+  int banksel(unsigned short aluOutput) const;
+
 };
 
 

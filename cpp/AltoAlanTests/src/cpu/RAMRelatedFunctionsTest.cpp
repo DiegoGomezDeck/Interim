@@ -26,8 +26,8 @@ TEST_CASE("RAMRelatedFunctions tells the RAM-related F1s from the other F1s") {
 
 TEST_CASE("RAMRelatedFunctions RMR<- loads the reset mode register from the BUS (manual 8.4)") {
   const unsigned short  bus = 0177776;
-  ControlRAM            rom0;
-  ControlRAM            ram0;
+  ControlRAM            rom0(&ONE_K_RAM);
+  ControlRAM            ram0(&ONE_K_RAM);
   MicroInstructionBanks banks(&rom0, &ram0, &ONE_K_RAM);
   RAMRelatedFunctions   functions(&ram0, &banks);
   functions.executeF1(RAMRelatedFunctions::RMR, bus);
