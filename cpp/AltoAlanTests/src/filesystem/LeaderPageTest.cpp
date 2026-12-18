@@ -35,7 +35,7 @@ TEST_CASE("LeaderPage reads the created time of a file from words 0 and 1 of its
   const DiskAddress address(3, 1, 7);
   pack.write(3, 1, 7, DiskRecord::DATA, CREATED_HIGH, 0x1C6B);
   pack.write(3, 1, 7, DiskRecord::DATA, CREATED_LOW, 0x9833);
-  CHECK(LeaderPage(&pack, address).created().iso8601() == "1916-02-10T16:09:23");
+  CHECK(LeaderPage(&pack, address).created().iso8601() == "1916-02-10T16:09:23Z");
 }
 
 TEST_CASE("LeaderPage reads the written time of a file from words 2 and 3 of its leader page, as the structure LD of AltoFileSys.D lays it out") {
@@ -43,7 +43,7 @@ TEST_CASE("LeaderPage reads the written time of a file from words 2 and 3 of its
   const DiskAddress address(3, 1, 7);
   pack.write(3, 1, 7, DiskRecord::DATA, WRITTEN_HIGH, 0xA3E0);
   pack.write(3, 1, 7, DiskRecord::DATA, WRITTEN_LOW, 0x69B5);
-  CHECK(LeaderPage(&pack, address).written().iso8601() == "1988-02-15T16:22:13");
+  CHECK(LeaderPage(&pack, address).written().iso8601() == "1988-02-15T16:22:13Z");
 }
 
 TEST_CASE("LeaderPage reads the name of a file from the BCPL string at word 6 of its leader page, a length byte, then the characters, high byte first, without the final dot the Alto OS stores") {

@@ -68,5 +68,5 @@ std::string AltoTime::timeOfDay(int seconds) {
 }
 
 std::string AltoTime::iso8601() const {
-  return date(days()) + "T" + timeOfDay(secondsOfDay());
+  return date(days()) + "T" + timeOfDay(secondsOfDay()) + "Z";
 }

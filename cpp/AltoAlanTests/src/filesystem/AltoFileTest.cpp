@@ -37,5 +37,5 @@ TEST_CASE("AltoFile gives its leader page") {
   builder.writeLeader(LEADER_VDA, "Sys.Boot", 0xA3E0, 0x69B5);
   const AltoFile file(&pack, DiskAddress::fromVDA(LEADER_VDA));
   CHECK(file.leaderPage().nameLength()        == 8);
-  CHECK(file.leaderPage().written().iso8601() == "1988-02-15T16:22:13");
+  CHECK(file.leaderPage().written().iso8601() == "1988-02-15T16:22:13Z");
 }

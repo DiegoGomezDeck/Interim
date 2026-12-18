@@ -22,7 +22,7 @@ SCRIPT
    cat > "${FAKE_TOOLS}/dsk-ls" <<SCRIPT
 #!/bin/bash
 printf '%s\n' "\$@" > "${SANDBOX}/dsk-ls-arguments"
-echo "Executive.Run,53174,1968-10-07T23:07:19"
+echo "Executive.Run,53174,1968-10-07T23:07:19Z"
 exit "\$(cat "${SANDBOX}/dsk-ls-status")"
 SCRIPT
    chmod +x "${FAKE_BIN}/make" "${FAKE_TOOLS}/dsk-ls"
@@ -71,7 +71,7 @@ assertEquals "$(printf '%s\n' -s -C "${ROOT}/cpp/AltoAlanTools")" "$(cat "${SAND
    "dsk-ls builds the native tools first, quietly"
 assertEquals "path/to/pack.dsk" "$(cat "${SANDBOX}/dsk-ls-arguments" 2> /dev/null)" \
    "dsk-ls runs the native dsk-ls on the pack it is given"
-assertEquals "Executive.Run,53174,1968-10-07T23:07:19" "${OUTPUT}" \
+assertEquals "Executive.Run,53174,1968-10-07T23:07:19Z" "${OUTPUT}" \
    "dsk-ls prints only the listing on its output, the build's on its error output"
 
 answer 2 0

@@ -21,8 +21,8 @@ TEST_CASE("AltoFileListing writes one line per file of SysDir, in its order, for
   builder.writeLeader(100, "Com.cm", 0x0000, 0x000E);
   std::ostringstream out;
   AltoFileListing::write(AltoFileSystem(&pack), out);
-  CHECK(out.str() == "aclock.run," + std::to_string(PAGE_BYTES + 10) + ",1988-02-15T16:22:13\n"
-                     "Com.cm,22,1901-01-01T00:00:14\n");
+  CHECK(out.str() == "aclock.run," + std::to_string(PAGE_BYTES + 10) + ",1988-02-15T16:22:13Z\n"
+                     "Com.cm,22,1901-01-01T00:00:14Z\n");
 }
 
 TEST_CASE("AltoFileListing leaves the time empty for a file whose written time was never set") {

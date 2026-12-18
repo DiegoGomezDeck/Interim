@@ -21,7 +21,7 @@ TEST_CASE("AltoFileSystem, the Facade of an Alto pack's file system, gives the f
   SysDir               files = fileSystem.files();
   REQUIRE(files.hasNext());
   const AltoFile file = files.next();
-  CHECK(file.leaderPage().written().iso8601() == "1988-02-15T16:22:13");
+  CHECK(file.leaderPage().written().iso8601() == "1988-02-15T16:22:13Z");
   CHECK(file.length()                         == PAGE_BYTES + 10);
   CHECK_FALSE(files.hasNext());
 }

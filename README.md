@@ -34,7 +34,7 @@ Not included. Alto disk images and PROM contents are available from bitsavers.or
 ## Tools
 
 - `./dsk-ls.sh pack.dsk` lists the files of an Alto Diablo pack image in SysDir's order, one per line, for scripts:
-  `name,bytes,written`, e.g. `aclock.run,12622,1988-02-15T16:22:13` (the written time from the leader page, ISO 8601,
+  `name,bytes,written`, e.g. `aclock.run,12622,1988-02-15T16:22:13Z` (the written time from the leader page, ISO 8601 in UTC,
   empty when never set; Alto file names hold only letters, digits and `+-.!$`, never a comma). It builds the native
   tool (`cpp/AltoAlanTools`) when needed.
 
