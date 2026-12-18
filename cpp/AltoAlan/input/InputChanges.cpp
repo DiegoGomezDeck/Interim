@@ -23,6 +23,10 @@ bool InputChanges::isFirstMouseButton() const {
   return _kinds[_first] == InputChangeKind::MOUSE_BUTTON;
 }
 
+bool InputChanges::isFirstKeysetKey() const {
+  return _kinds[_first] == InputChangeKind::KEYSET_KEY;
+}
+
 int InputChanges::addSlot(InputChangeKind kind, bool down) {
   const int last = slot(_count);
   _kinds[last]   = kind;

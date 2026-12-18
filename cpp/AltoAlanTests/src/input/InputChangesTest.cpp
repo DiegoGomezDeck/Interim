@@ -40,6 +40,19 @@ TEST_CASE("InputChanges tells whether its first change is a mouse button's, not 
   CHECK(!changes.isFirstMouseButton());
 }
 
+TEST_CASE("InputChanges tells whether its first change is a keyset key's, not a key's or a mouse button's") {
+  InputDevices devices;
+  InputChanges changes;
+  changes.addKey(AltoKey::A, true);
+  changes.addKeysetKey(KeysetKey::KEY_4, true);
+  changes.addMouseButton(MouseButton::RED, true);
+  CHECK(!changes.isFirstKeysetKey());
+  changes.applyFirstTo(&devices);
+  CHECK(changes.isFirstKeysetKey());
+  changes.applyFirstTo(&devices);
+  CHECK(!changes.isFirstKeysetKey());
+}
+
 TEST_CASE("InputChanges applies its first change to the InputDevices and then drops it: a key down, a key up, a mouse button and a keyset key, each in the order added") {
   InputDevices devices;
   InputDevices expected;

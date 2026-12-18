@@ -42,6 +42,8 @@ public:
 
   bool isFirstMouseButton() const;
 
+  bool isFirstKeysetKey() const;
+
   void addKey(AltoKey key, bool down);
 
   void addMouseButton(MouseButton button, bool down);
