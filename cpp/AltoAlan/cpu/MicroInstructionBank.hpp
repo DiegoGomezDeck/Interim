@@ -4,7 +4,9 @@
 
 enum class MicroInstructionBank {
   ROM0 = 0,
-  RAM0 = 1
+  RAM0 = 1,
+  RAM1 = 2,
+  RAM2 = 3
 };
 
 
