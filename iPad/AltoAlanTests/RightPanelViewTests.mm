@@ -37,9 +37,9 @@ static Run blankRun() {
   XCTAssertNil([self mouseButtons]);
 }
 
-- (void)testShowsTheInfoOfTheRunBetweenTheRunsButtonAndTheMouseButtons {
+- (void)testShowsTheInfoOfTheRunUnderTheRunsButtonDownToTheBottom {
   XCTAssertEqual(_infoView.superview, _view);
-  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 860)), @"%@", NSStringFromCGRect(_infoView.frame));
+  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
 - (UIView*)mouseButtons {

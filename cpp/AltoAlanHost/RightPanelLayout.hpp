@@ -6,9 +6,8 @@
 
 class RightPanelLayout {
 private:
-  static constexpr double SPACING        = 8;
-  static constexpr double RUNS_HEIGHT    = 44;
-  static constexpr double BUTTONS_HEIGHT = 80;
+  static constexpr double SPACING     = 8;
+  static constexpr double RUNS_HEIGHT = 44;
 
   const PageRect _area;
 
@@ -18,8 +17,6 @@ public:
   PageRect runsButtonFrame() const;
 
   PageRect infoFrame() const;
-
-  PageRect mouseButtonsArea() const;
 
 };
 
