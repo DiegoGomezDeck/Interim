@@ -7,6 +7,7 @@
 #import "InputDevices_iPad.hpp"
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
+#import "KeysetView.h"
 #import "RightPanelView.h"
 
 #import <XCTest/XCTest.h>
@@ -26,6 +27,8 @@ static const CGPoint AT_RIGHT_EDGE    = { 830, 600 };
 static const CGPoint LEFTWARDS        = { -100, 0 };
 static const CGPoint AT_BOTTOM_EDGE   = { 417, 1190 };
 static const CGPoint UPWARDS          = { 0, -100 };
+static const CGPoint AT_LEFT_EDGE     = { 4, 600 };
+static const CGPoint RIGHTWARDS       = { 100, 0 };
 static const CGFloat HALF_POINT       = 0.5;
 
 static Run blankRun() {
@@ -228,6 +231,31 @@ static Run blankRun() {
   XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
 }
 
+- (void)testShowsTheKeysetInThePanelOfTheLeftEdge {
+  [self layOutThePage];
+  XCTAssertNotNil([self keyset]);
+}
+
+- (void)testShrinksTheScreenIntoThePageTheKeysetLeavesFree {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_LEFT_EDGE by:RIGHTWARDS];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(300, 0, 534, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
+- (void)testPressesTheKeysetKeysTouchedInTheKeyset {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_LEFT_EDGE by:RIGHTWARDS];
+  [_controller.view layoutIfNeeded];
+  KeysetView*  keyset = [self keyset];
+  NSObject*    finger = [[NSObject alloc] init];
+  InputDevices middleKeyDown;
+  middleKeyDown.keysetKeyDown(KeysetKey::KEY_2);
+  [keyset touch:finger beganAt:CGPointMake(CGRectGetMidX(keyset.bounds), CGRectGetMidY(keyset.bounds))];
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, middleKeyDown));
+  [keyset touchEnded:finger];
+}
+
 - (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFrom {
   XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
 }
@@ -283,6 +311,15 @@ static Run blankRun() {
   for (UIView* view in [_controller.panels panelAtEdge:Edge::BOTTOM].subviews) {
     if ([view isKindOfClass:AltoKeyboardView.class]) {
       return (AltoKeyboardView*) view;
+    }
+  }
+  return nil;
+}
+
+- (KeysetView*)keyset {
+  for (UIView* view in [_controller.panels panelAtEdge:Edge::LEFT].subviews) {
+    if ([view isKindOfClass:KeysetView.class]) {
+      return (KeysetView*) view;
     }
   }
   return nil;

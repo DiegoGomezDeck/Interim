@@ -5,6 +5,7 @@
 #import "EdgePanelsController.h"
 #import "InfoView.h"
 #import "InputDevices_iPad.hpp"
+#import "KeysetView.h"
 #import "PageGeometry.hpp"
 #import "RightPanelView.h"
 #import "TouchMouse.h"
@@ -16,6 +17,7 @@
 
 static const CGFloat   RIGHT_PANEL    = 360;
 static const CGFloat   KEYBOARD_PANEL = 280;
+static const CGFloat   KEYSET_PANEL   = 300;
 static const CGFloat   SHOWN          = 1;
 static const CGFloat   HIDDEN         = 0;
 static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever it had in memory is lost.";
@@ -31,6 +33,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   TouchMouse*        _touchMouse;
   RightPanelView*    _rightPanel;
   AltoKeyboardView*  _keyboard;
+  KeysetView*        _keyset;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iPad*)input {
@@ -43,6 +46,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
     _rightPanel   = [[RightPanelView alloc] initWithListener:input infoView:panelInfoView];
     _keyboard     = [[AltoKeyboardView alloc] initWithListener:input];
+    _keyset       = [[KeysetView alloc] initWithListener:input];
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
     panelInfoView.delegate = self;
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
@@ -59,6 +63,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
   [_panels addPanel:_rightPanel atEdge:Edge::RIGHT thickness:RIGHT_PANEL];
   [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:KEYBOARD_PANEL];
+  [_panels addPanel:_keyset atEdge:Edge::LEFT thickness:KEYSET_PANEL];
 }
 
 - (void)viewDidLayoutSubviews {
