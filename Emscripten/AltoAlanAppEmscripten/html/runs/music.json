@@ -1,1 +1,1 @@
-{"name": "Music (music)", "controlRAM": "1K", "drive0": "contralto2/Disks/music.dsk", "drive1": null}
+{"name": "Music (music)", "description": "Music programs", "help": "Type ? at the Executive to list the files; type a program name to run it.", "controlRAM": "1K", "drive0": "contralto2/Disks/music.dsk", "drive1": null}

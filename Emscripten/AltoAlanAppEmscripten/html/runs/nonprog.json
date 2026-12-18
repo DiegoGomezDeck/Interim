@@ -1,1 +1,1 @@
-{"name": "Non-programmers' disk (nonprog)", "controlRAM": "1K", "drive0": "contralto2/Disks/nonprog.dsk", "drive1": null}
+{"name": "Non-programmers' disk (nonprog)", "description": "Non-programmer disk", "help": "Type ? at the Executive to list the files; type a program name to run it.", "controlRAM": "1K", "drive0": "contralto2/Disks/nonprog.dsk", "drive1": null}

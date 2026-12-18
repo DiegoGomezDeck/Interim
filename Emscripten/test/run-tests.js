@@ -641,6 +641,16 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   await context.close();
 }
 
+function testCommittedRunsSayWhatTheyAreAndWhatToDo() {
+  const runs        = committedRuns();
+  const unexplained = runs.filter(({ run }) => typeof run.description !== 'string' || run.description === '' || typeof run.help !== 'string' || run.help === '').map(({ file }) => file);
+  report.check('runs: each committed run has a description, what it is, and a help, what the user can type at the Executive', unexplained.length === 0, JSON.stringify(unexplained));
+  const commands  = [{ file: 'st80-maststlk.json', command: MASTSTLK_COMMAND }].concat(SMALLTALK_80_RUNS);
+  const smalltalk = runs.filter(({ run }) => run.controlRAM === '3K').map(({ file, run }) => ({ file, description: run.description, help: run.help }));
+  const wrong     = smalltalk.filter(({ file, description, help }) => description !== 'Smalltalk-80 (needs the 3K control RAM)' || !help.includes(commands.find(command => command.file === file).command) || !help.includes('Mouse: left RED, middle YELLOW, right BLUE.'));
+  report.check('runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons', smalltalk.length === 3 && wrong.length === 0, JSON.stringify(wrong));
+}
+
 async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin) {
   const described = { name: 'Described', description: 'What this run is', help: 'Type ? at the Executive.', drive0: null };
   const plain     = { name: 'Plain', drive0: null };
