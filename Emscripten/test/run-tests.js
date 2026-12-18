@@ -849,6 +849,21 @@ async function chooseFromMyComputer(page, unit, file) {
   await chooser.setFiles(file);
 }
 
+async function testAppShowsTheDescriptionAndHelpOfTheRun(report, browser, origin) {
+  const described = { name: 'Described', description: 'What this run is', help: 'Type ? at the Executive.', drive0: null };
+  const plain     = { name: 'Plain', drive0: null };
+  const shown     = [];
+  for (const [file, run] of [['described.json', described], ['plain.json', plain]]) {
+    const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + file, [WITHOUT_PROMS, ['**/runs/' + file, servedRun(run)]]);
+    await statusOnceSettled(page);
+    shown.push(await page.evaluate(() => ({ run: document.getElementById('altoRun').textContent, description: document.getElementById('altoDescription') === null ? null : document.getElementById('altoDescription').textContent, help: document.getElementById('altoHelp') === null ? null : document.getElementById('altoHelp').textContent })));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+  report.check('app: shows the description and the help of the run near its name, and nothing for a run with neither',
+        JSON.stringify(shown) === JSON.stringify([{ run: 'Described, 1K control RAM', description: described.description, help: described.help }, { run: 'Plain, 1K control RAM', description: '', help: '' }]), JSON.stringify(shown));
+}
+
 async function testAppShowsThePackOfEachDrive(report, browser, origin) {
   const twoDrives = { name: 'Two drives', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: 'contralto2/Disks/games.dsk' };
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [WITHOUT_PROMS, ['**/runs/two-drives.json', servedRun(twoDrives)]]);
@@ -1319,6 +1334,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
     report => testAppBootsTheRunOfTheURL(report, browser, origin),
+    report => testAppShowsTheDescriptionAndHelpOfTheRun(report, browser, origin),
     report => testAppIgnoresTheOldDiskParameters(report, browser, origin),
     report => testAppBootsARunWithAPackInDrive1(report, browser, origin),
     report => testAppSaysItBootsNothingWithNoPackInDrive0(report, browser, origin),

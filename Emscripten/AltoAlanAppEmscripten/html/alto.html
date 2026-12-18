@@ -8,6 +8,8 @@
       body { margin: 16px; font: 14px sans-serif; background: #444; color: #eee; }
       a { color: #9cf; }
       #altoControls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+      #altoRunInfo { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+      #altoRunInfo span:empty { display: none; }
       #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; }
       #altoScreen:focus { box-shadow: 0 0 0 2px #7af; }
       #altoDesk { display: flex; gap: 24px; align-items: flex-start; }
@@ -47,6 +49,7 @@
       <input type="file" id="altoDriveFile1" accept=".dsk" hidden>
       <span id="altoStatus">Loading AltoAlan ...</span>
     </div>
+    <div id="altoRunInfo"><span id="altoDescription"></span><span id="altoHelp"></span></div>
     <div id="altoDesk">
       <div>
         <canvas id="altoScreen" width="606" height="808"></canvas>
@@ -178,7 +181,7 @@
         if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
           throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
         }
-        return { name: json.name, controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1] };
+        return { name: json.name, description: json.description || "", help: json.help || "", controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1] };
       }
 
       function fetchRun(url) {
@@ -393,7 +396,9 @@
 
       function useRun(run) {
         chosenRun = run;
-        document.getElementById("altoRun").textContent = run.name + ", " + run.controlRAM + " control RAM";
+        document.getElementById("altoRun").textContent         = run.name + ", " + run.controlRAM + " control RAM";
+        document.getElementById("altoDescription").textContent = run.description;
+        document.getElementById("altoHelp").textContent        = run.help;
         packSources = run.drives.map(serverPack);
         DRIVES.forEach(showDrive);
       }
