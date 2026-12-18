@@ -37,6 +37,7 @@ static const int  KEY_UP_CYCLES      = 200000;
 static const int  XMSMALL_TYPING     = 60000000;
 static const int  GAMES_TYPING       = 80000000;
 static const char CONTRALTO_2[]      = "ContrAlto 2";
+static const char SALTO[]            = "SALTO";
 static const int  MOUSEX             = 0424;
 static const int  MOUSEY             = 0425;
 
@@ -166,13 +167,13 @@ static const OracleScreen     SMALLTALK_76_MOVED[]       = { { CONTRALTO_2, 0x80
 static const OracleScreen     SMALLTALK_76_CLICKED[]     = { { CONTRALTO_2, 0xB2E4EF13u } };
 static const OracleScreen     SMALLTALK_76_CATEGORIES[]  = { { CONTRALTO_2, 0x0528310Cu } };
 static const OracleScreen     SMALLTALK_76_CLASSES[]     = { { CONTRALTO_2, 0x9AD4ABD5u } };
-static const OracleControlRAM SMALLTALK_76_CONTROL_RAM[] = { { CONTRALTO_2, 0xDE6DC400u } };
+static const OracleControlRAM SMALLTALK_76_CONTROL_RAM[] = { { CONTRALTO_2, 0xDE6DC400u }, { SALTO, 0xDE6DC400u } };
 static const OracleScreen     NAKED_LADY_RUNNING[]       = { { CONTRALTO_2, 0x5951ECEFu } };
-static const OracleControlRAM NAKED_LADY_CONTROL_RAM[]   = { { CONTRALTO_2, 0x785FB14Fu } };
+static const OracleControlRAM NAKED_LADY_CONTROL_RAM[]   = { { CONTRALTO_2, 0x785FB14Fu }, { SALTO, 0x785FB14Fu } };
 static const OracleScreen     PACMAN7_LOADED[]           = { { CONTRALTO_2, 0x5951ECEFu } };
-static const OracleControlRAM PACMAN7_CONTROL_RAM[]      = { { CONTRALTO_2, 0x2DB27204u } };
+static const OracleControlRAM PACMAN7_CONTROL_RAM[]      = { { CONTRALTO_2, 0x2DB27204u }, { SALTO, 0x2DB27204u } };
 
-TEST_CASE("Alto II runs Smalltalk-76 from xmsmall.dsk, whose emulator microcode the Alto loads into the control RAM with WRTRAM, to the same results as ContrAlto 2, whatever the cycles they take: with \"resume xmsmall.boot\" typed from microcycle 60000000 and the mouse moves and clicks of the cycle-exact test, the screen at 140000000, 165000000, 173000000, 196000000 and 215000000 microcycles has settled, 8 of the 10 fields before showing it, and equals the screen ContrAlto 2 rests on there, the control RAM equals ContrAlto 2's, and so do the mouse coordinates MOUSEX and MOUSEY (build/AltoAlanTests/smalltalk-76-result-*.png)" * doctest::skip(WITHOUT_XMSMALL)) {
+TEST_CASE("Alto II runs Smalltalk-76 from xmsmall.dsk, whose emulator microcode the Alto loads into the control RAM with WRTRAM, to the same results as ContrAlto 2, whatever the cycles they take: with \"resume xmsmall.boot\" typed from microcycle 60000000 and the mouse moves and clicks of the cycle-exact test, the screen at 140000000, 165000000, 173000000, 196000000 and 215000000 microcycles has settled, 8 of the 10 fields before showing it, and equals the screen ContrAlto 2 rests on there, the control RAM equals ContrAlto 2's and SALTO's, whose screens are not compared as it XORs a cursor that changes from field to field, and so do the mouse coordinates MOUSEX and MOUSEY (build/AltoAlanTests/smalltalk-76-result-*.png)" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 categoriesCycle  = 196000000;
   const int                 classesCycle     = 215000000;
   const unsigned short      movedMouseX      = 145;
@@ -216,7 +217,7 @@ TEST_CASE("Alto II runs Smalltalk-76 from xmsmall.dsk, whose emulator microcode 
   CHECK(mainMemory.read(MOUSEY) == classesMouseY);
 }
 
-TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into the control RAM with WRTRAM and boots into it with STARTF, to the same result as ContrAlto 2, whatever the cycles it takes: with \"NakedLady\" and RETURN typed from microcycle 80000000, the screen at 99000000 has settled, 8 of the 10 fields before showing it, and equals ContrAlto 2's, and the control RAM equals ContrAlto 2's (build/AltoAlanTests/nakedlady-result.png)" * doctest::skip(WITHOUT_GAMES)) {
+TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into the control RAM with WRTRAM and boots into it with STARTF, to the same result as ContrAlto 2, whatever the cycles it takes: with \"NakedLady\" and RETURN typed from microcycle 80000000, the screen at 99000000 has settled, 8 of the 10 fields before showing it, and equals ContrAlto 2's, and the control RAM equals ContrAlto 2's and SALTO's, whose screens are not compared as it XORs a cursor that changes from field to field (build/AltoAlanTests/nakedlady-result.png)" * doctest::skip(WITHOUT_GAMES)) {
   const int                 cycles = 99000000;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -237,7 +238,7 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   run.checkResult("nakedlady-result.png", NAKED_LADY_RUNNING, std::size(NAKED_LADY_RUNNING), NAKED_LADY_CONTROL_RAM, std::size(NAKED_LADY_CONTROL_RAM));
 }
 
-TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM, to the same result as ContrAlto 2, whatever the cycles it takes: with \"pacman7\" and RETURN typed from microcycle 80000000, the screen at 100000000, cleared after the control RAM is loaded, has settled, 8 of the 10 fields before showing it, and equals ContrAlto 2's, and the control RAM equals ContrAlto 2's (build/AltoAlanTests/pacman7-result.png); its \"SKILL LEVEL?\" screen, from 107800000, keeps changing with a field of 98000 microcycles, in ContrAlto 2 too, so it does not settle" * doctest::skip(WITHOUT_GAMES)) {
+TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM, to the same result as ContrAlto 2, whatever the cycles it takes: with \"pacman7\" and RETURN typed from microcycle 80000000, the screen at 100000000, cleared after the control RAM is loaded, has settled, 8 of the 10 fields before showing it, and equals ContrAlto 2's, and the control RAM equals ContrAlto 2's and SALTO's, whose screens are not compared as it XORs a cursor that changes from field to field (build/AltoAlanTests/pacman7-result.png); its \"SKILL LEVEL?\" screen, from 107800000, keeps changing with a field of 98000 microcycles, in ContrAlto 2 too, so it does not settle" * doctest::skip(WITHOUT_GAMES)) {
   const int                 cycles = 100000000;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
