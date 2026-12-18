@@ -651,6 +651,12 @@ function testCommittedRunsSayWhatTheyAreAndWhatToDo() {
   report.check('runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons', smalltalk.length === 3 && wrong.length === 0, JSON.stringify(wrong));
 }
 
+function testCommittedRunsNameTheirScreenshots() {
+  const runs    = committedRuns();
+  const unnamed = runs.filter(({ file, run }) => run.screenshot !== 'screenshots/' + file.replace(/\.json$/, '.png')).map(({ file, run }) => ({ file, screenshot: run.screenshot }));
+  report.check('runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it', runs.length === 11 && unnamed.length === 0, JSON.stringify(unnamed));
+}
+
 async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin) {
   const described = { name: 'Described', description: 'What this run is', help: 'Type ? at the Executive.', drive0: null };
   const plain     = { name: 'Plain', drive0: null };

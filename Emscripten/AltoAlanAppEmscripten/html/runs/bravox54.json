@@ -1,1 +1,1 @@
-{"name": "Bravo X 5.4 (bravox54)", "description": "Bravo X 5.4 editor", "help": "Type ? at the Executive to list the files; type a program name to run it.", "controlRAM": "1K", "drive0": "contralto2/Disks/bravox54.dsk", "drive1": null}
+{"name": "Bravo X 5.4 (bravox54)", "description": "Bravo X 5.4 editor", "help": "Type ? at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/bravox54.png", "controlRAM": "1K", "drive0": "contralto2/Disks/bravox54.dsk", "drive1": null}

@@ -1,1 +1,1 @@
-{"name": "Animation (animation)", "description": "Animation programs", "help": "Type ? at the Executive to list the files; type a program name to run it.", "controlRAM": "1K", "drive0": "contralto2/Disks/animation.dsk", "drive1": null}
+{"name": "Animation (animation)", "description": "Animation programs", "help": "Type ? at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/animation.png", "controlRAM": "1K", "drive0": "contralto2/Disks/animation.dsk", "drive1": null}
