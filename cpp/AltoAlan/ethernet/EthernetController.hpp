@@ -8,7 +8,6 @@
 #include "ethernet/EthernetInputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/EthernetPacketArrival.hpp"
-#include "ethernet/EthernetPacketQueue.hpp"
 #include "ethernet/NoPacketEncapsulation.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "timing/Scheduler.hpp"
@@ -39,7 +38,6 @@ private:
   PacketEncapsulation*     _hostInterface;
   EthernetPacket           _outgoingPacket;
   EthernetPacketArrival    _packetArrival;
-  EthernetPacketQueue      _nextPackets;
   EthernetInputPoll        _inputPoll;
   EthernetInputState       _inputState;
   EthernetPacket           _incomingPacket;
@@ -61,8 +59,6 @@ private:
   void appendFIFOToOutgoingPacket();
 
   void sendOutgoingPacket();
-
-  void acceptNextPacket();
 
   void receiveWord();
 

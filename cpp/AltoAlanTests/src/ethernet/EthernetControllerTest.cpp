@@ -281,7 +281,7 @@ TEST_CASE("EthernetController EEFCT, while the FIFO EODFCT filled is still being
   CHECK(hostInterface.sent()[0] == words);
 }
 
-TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet arriving while it waits at its first poll, 5400 ns later, then puts a word into the FIFO at each poll, waking the Ethernet task once two are in it (ContrAlto 2's InputHandler)") {
+TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet arriving while it waits, putting a word into the FIFO at each poll, every 5400 ns, and waking the Ethernet task once two are in it (manual 7.2; ContrAlto 2's InputHandler starts one poll later)") {
   const std::vector<unsigned short> words = {0042001, 0000602, 0123456};
   Scheduler                         scheduler;
   PriorityEncoder                   wakeups;
@@ -291,9 +291,9 @@ TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet 
   controller.connectHostInterface(&hostInterface);
   controller.startInput();
   hostInterface.deliver(words);
-  run(scheduler, cyclesUntilInputPoll(2));
+  run(scheduler, cyclesUntilInputPoll(1));
   CHECK(controller.lookInputFIFO() == words[0]);
-  run(scheduler, cyclesUntilInputPoll(3) - cyclesUntilInputPoll(2) - 1);
+  run(scheduler, cyclesUntilInputPoll(2) - cyclesUntilInputPoll(1) - 1);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
   scheduler.cycle();
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
@@ -337,7 +337,30 @@ TEST_CASE("EthernetController's receiver loses a packet that arrives while it is
   CHECK(controller.fifoEmpty());
 }
 
-TEST_CASE("EthernetController drops the packets waiting for its receiver when the interface is reset (EPFCT) while the receiver polls (ContrAlto 2)") {
+TEST_CASE("EthernetController's receiver takes only the first of two packets arriving while it waits: the second passes while it receives the first and is lost (manual 7.2, 7.3; ContrAlto 2 differs, keeping it)") {
+  const std::vector<unsigned short> first            = {0042001, 0000602};
+  const std::vector<unsigned short> second           = {0042001, 0000603};
+  const int                         wordsAndChecksum = 3;
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.connectHostInterface(&hostInterface);
+  controller.startInput();
+  hostInterface.deliver(first);
+  hostInterface.deliver(second);
+  run(scheduler, cyclesUntilInputPoll(1 + wordsAndChecksum));
+  for (int word = 0; word < wordsAndChecksum; word++) {
+    controller.readInputFIFO();
+  }
+  controller.resetInterface();
+  controller.startInput();
+  run(scheduler, cyclesUntilInputPoll(10));
+  CHECK(controller.fifoEmpty());
+}
+
+TEST_CASE("EthernetController's receiver, reset (EPFCT) while it polls, loses a packet arriving before EISFCT starts it again (manual 7.3)") {
   const std::vector<unsigned short> words = {0042001, 0000602};
   Scheduler                         scheduler;
   PriorityEncoder                   wakeups;

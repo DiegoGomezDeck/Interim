@@ -13,7 +13,6 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _hostInterface(&_noHostInterface),
   _outgoingPacket(),
   _packetArrival(),
-  _nextPackets(),
   _inputPoll(),
   _inputState(EthernetInputState::RECEIVER_OFF),
   _incomingPacket(),
@@ -38,7 +37,6 @@ void EthernetController::reset() {
   _transmission.connect(this);
   _inputPoll.connect(this);
   _packetArrival.connect(this);
-  _nextPackets.clear();
   _inputPollActive = false;
   _countdownWakeup = false;
   resetInterface();
@@ -51,7 +49,9 @@ void EthernetController::connectHostInterface(PacketEncapsulation* hostInterface
 
 void EthernetController::hostPacketReceived(const EthernetPacket& packet) {
   if (_inputState == EthernetInputState::RECEIVER_WAITING) {
-    _nextPackets.enqueue(packet);
+    _incomingPacket.copyFrom(packet);
+    _incomingWord = 0;
+    _inputState   = EthernetInputState::RECEIVING;
   }
 }
 
@@ -188,28 +188,14 @@ void EthernetController::startInput() {
 }
 
 void EthernetController::pollInput(long long skew) {
-  if (_inputState == EthernetInputState::RECEIVER_OFF) {
-    _nextPackets.clear();
-    _inputPollActive = false;
-  } else if (_inputState == EthernetInputState::RECEIVER_WAITING) {
-    acceptNextPacket();
-  } else if (_inputState == EthernetInputState::RECEIVING) {
+  if (_inputState == EthernetInputState::RECEIVING) {
     receiveWord();
-  } else {
+  } else if (_inputState != EthernetInputState::RECEIVER_WAITING) {
     _inputPollActive = false;
   }
   if (_inputPollActive) {
     _scheduler->schedule(&_inputPoll, INPUT_POLL_NANOSECONDS - skew);
   }
-}
-
-void EthernetController::acceptNextPacket() {
-  if (_nextPackets.isEmpty()) {
-    return;
-  }
-  _nextPackets.dequeue(&_incomingPacket);
-  _incomingWord = 0;
-  _inputState   = EthernetInputState::RECEIVING;
 }
 
 void EthernetController::receiveWord() {
