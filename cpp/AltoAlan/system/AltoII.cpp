@@ -61,6 +61,10 @@ const FrameBuffer& AltoII::frameBuffer() const {
   return _displayController.frameBuffer();
 }
 
+const CycleClock* AltoII::clock() const {
+  return &_scheduler;
+}
+
 void AltoII::loadPack(DiskUnit unit, DiskPack* pack) {
   _diskController.loadPack(unit, pack);
 }

@@ -28,6 +28,7 @@
 #include "ethernet/EthernetFunctions.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/MainMemory.hpp"
+#include "timing/CycleClock.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -66,6 +67,8 @@ public:
   const MainMemory& mainMemory() const;
 
   const FrameBuffer& frameBuffer() const;
+
+  const CycleClock* clock() const;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 

@@ -20,6 +20,7 @@
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "timing/CycleClock.hpp"
 
 
 class TaskingMicroInstructionMemoryFake : public MicroInstructionMemory {
@@ -241,6 +242,19 @@ TEST_CASE("AltoII keeps the devices' own clocks running while RDRAM stops the pr
   alto.cycle();
   CHECK(alto.processor().hasWakeup(Task::MRT));
   CHECK(alto.processor().onDeckAddress() == ((cycles + 1) / 2) % addressCount);
+}
+
+TEST_CASE("AltoII's clock counts the system cycles it has run, 170 ns each, the time a host stamps on what the Alto does") {
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  XMMainMemory                            mainMemory(&devices);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  const CycleClock*                       clock = alto.clock();
+  CHECK(clock->cycles() == 0);
+  alto.cycle();
+  alto.cycle();
+  CHECK(clock->cycles() == 2);
 }
 
 TEST_CASE("AltoII connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
