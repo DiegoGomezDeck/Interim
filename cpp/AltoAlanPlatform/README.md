@@ -6,7 +6,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder, and the code h
 
 - `files/`: `PROMImageFiles` reads the PROM images that `PROMImages` gives to the core; `DiskPackFile` reads a `.dsk`
   into the `DiskPack` the drives read and write (in memory only, nothing is written back; `bytes()` gives that copy,
-  as a `.dsk`).
+  as a `.dsk`). `RunFolderFiles` is the `RunFolder` of a folder of run files and `LocalResourceFiles` the
+  `ResourceFiles` that look at the device's files (`cpp/AltoAlanHost`'s `RunCatalogue`, `Run`).
 - `listing/`: `AltoFileListing` writes the files of an `AltoFileSystem` (`cpp/AltoAlan/filesystem/`) one per line,
   `name,bytes,created,written`, the times as ISO 8601 in UTC or empty when never set, in SysDir's order. `DskLs` is
   the `dsk-ls` command: it lists the `.dsk` it is given, or tells on its error stream how to use it or why it cannot.
@@ -16,4 +17,5 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder, and the code h
   `receivePending()` between cycles, delivers the packets waiting on the socket, without threads, dropping its own.
 
 Used by `cpp/AltoAlanTests` (its tests are in `src/platform/`) and by the Emscripten host. Include root: this folder
-(`-I cpp/AltoAlanPlatform`), as `cpp/AltoAlan` for the core: `#include "files/DiskPackFile.hpp"`.
+(`-I cpp/AltoAlanPlatform`), as `cpp/AltoAlan` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the
+interfaces they implement from `cpp/AltoAlanHost` (`-I cpp/AltoAlanHost`), as every host already builds with it.

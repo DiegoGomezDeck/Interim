@@ -14,6 +14,14 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
 - Speed: `Speed`, `SpeedMeter`, `SpeedText`.
 - Sound: `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`.
 - Activity: `AltoIIActivity`, `DiabloLights`, `ActivityJSON`.
+- Runs: `RunCatalogue`, the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/AltoAlanPlatform` reads a
+  folder on the device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without
+  `index.json`; a run it cannot read is left out and its reason is in `problems()`. `RunJSON` reads a run file
+  (`FlatJSONObject`: an object of strings or null) into a `Run` with the web's defaults (`Alto II XM`, `1K`) and refuses
+  with alto.html's words one that is not JSON, has no `drive0` or names an unknown `system` or `controlRAM`. A `Run`
+  finds its packs and screenshot in the restricted resources folder (`drive0In`, `screenshotIn`) and asks
+  `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device) whether it is available. A run's `system` is
+  kept as a name: the session builds an Alto II XM for every run.
 
 Used by `cpp/AltoAlanTests` (its tests are in `src/host/`) and by the Emscripten host. The folder is flat, and so is its
 include root (`-I cpp/AltoAlanHost`): `#include "AltoIIRunner.hpp"`.
