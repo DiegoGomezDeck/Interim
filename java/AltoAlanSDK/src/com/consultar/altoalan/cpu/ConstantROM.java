@@ -4,25 +4,32 @@ import com.consultar.altoalan.words.Word16;
 
 public class ConstantROM implements ConstantMemory {
 
-   private static final int   CONSTANTS    = 256;
-   private static final int   ADDRESS_BITS = 8;
-   private static final int   NIBBLE_BITS  = 4;
-   private static final int   NIBBLE       = 0xF;
-   private static final short ALL_ONES     = (short) 0177777;
-   private static final int   BUS_0_TO_3   = 0;
-   private static final int   BUS_4_TO_7   = 4;
-   private static final int   BUS_8_TO_11  = 8;
-   private static final int   BUS_12_TO_15 = 12;
+   private static final int CONSTANTS    = 256;
+   private static final int PROMS        = 4;
+   private static final int ADDRESS_BITS = 8;
+   private static final int NIBBLE_BITS  = 4;
+   private static final int NIBBLE       = 0xF;
 
    private short[] _constants = new short[256];
 
-   private void load(PROMImages proms, final String prom, int firstBit) {
-      if (proms.size(prom) != ConstantROM.CONSTANTS) {
+   private void assemble(PROMImages proms, ConstantPROMs constantPROMs) {
+      for (int address = 0; address < ConstantROM.CONSTANTS; address++) {
+         _constants[address] = (short) 0;
+      }
+      for (int prom = 0; prom < ConstantROM.PROMS; prom++) {
+         load(proms, constantPROMs, prom);
+      }
+   }
+
+   private void load(PROMImages proms, ConstantPROMs constantPROMs, int prom) {
+      final String name  = constantPROMs.prom(prom);
+      final int    shift = Word16.BITS - ConstantROM.NIBBLE_BITS - ConstantROM.NIBBLE_BITS * prom;
+      if (proms.size(name) != ConstantROM.CONSTANTS) {
          throw new RuntimeException("a constant PROM holds 256 nibbles");
       }
       for (int address = 0; address < ConstantROM.CONSTANTS; address++) {
-         final int nibble = ConstantROM.reversed(proms.read(prom, ConstantROM.promAddress(address)) & ConstantROM.NIBBLE);
-         _constants[address] = Word16.fromUnsignedInt(_constants[address] & 0xFFFF & ~(nibble << (Word16.BITS - ConstantROM.NIBBLE_BITS - firstBit)));
+         final int nibble = ConstantROM.reversed(constantPROMs.bits(proms.read(name, ConstantROM.promAddress(address)) & ConstantROM.NIBBLE));
+         _constants[address] = Word16.fromUnsignedInt(_constants[address] & 0xFFFF | (nibble << shift));
       }
    }
 
@@ -44,13 +51,12 @@ public class ConstantROM implements ConstantMemory {
    }
 
    public ConstantROM(PROMImages proms) {
-      for (int address = 0; address < ConstantROM.CONSTANTS; address++) {
-         _constants[address] = ConstantROM.ALL_ONES;
-      }
-      load(proms, "C0", ConstantROM.BUS_0_TO_3);
-      load(proms, "C1", ConstantROM.BUS_4_TO_7);
-      load(proms, "C2", ConstantROM.BUS_8_TO_11);
-      load(proms, "C3", ConstantROM.BUS_12_TO_15);
+      final AltoIIConstantPROMs altoIIConstantPROMs = new AltoIIConstantPROMs();
+      assemble(proms, altoIIConstantPROMs);
+   }
+
+   public ConstantROM(PROMImages proms, ConstantPROMs constantPROMs) {
+      assemble(proms, constantPROMs);
    }
 
    @Override

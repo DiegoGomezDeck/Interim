@@ -21,6 +21,8 @@ public class Processor {
    private UnemulatedFunctions        _unemulatedFunctions;
    private TaskSpecificFunctions[]    _taskSpecificFunctions = new TaskSpecificFunctions[16];
    private final MainMemory           _mainMemory;
+   private final AltoIIXMSystemType   _altoIIXM;
+   private SystemType                 _systemType;
    private MemoryInterface            _memoryInterface;
    private Registers                  _registers;
    private MicroInstruction           _onDeck;
@@ -180,7 +182,7 @@ public class Processor {
    }
 
    private void block(final MicroInstruction instruction, Task task) {
-      if (instruction.f1() == SpecialFunction1.BLOCK) {
+      if (_systemType.blocks(instruction, task)) {
          taskSpecificFunctions(task).block();
       }
    }
@@ -258,7 +260,9 @@ public class Processor {
       _emulatorFunctions     = new EmulatorFunctions(_oneKRAMConfiguration);
       _unemulatedFunctions   = new UnemulatedFunctions();
       _mainMemory            = mainMemory;
-      _memoryInterface       = new MemoryInterface(mainMemory);
+      _altoIIXM              = new AltoIIXMSystemType();
+      _systemType            = _altoIIXM;
+      _memoryInterface       = _altoIIXM.newMemoryInterface(mainMemory);
       _registers             = new Registers();
       _onDeck                = null;
       _priorityEncoder       = new PriorityEncoder();
@@ -272,6 +276,20 @@ public class Processor {
       _taskSpecificFunctions[Task.EMULATOR.getValue()] = _emulatorFunctions;
       startTasksAtTheirNumbers();
       fetch();
+   }
+
+   public void dispose() {
+      if (_memoryInterface != null) {
+         _memoryInterface.dispose();
+      }
+   }
+
+   public final void configureSystemType(SystemType systemType) {
+      if (_memoryInterface != null) {
+         _memoryInterface.dispose();
+      }
+      _memoryInterface = systemType.newMemoryInterface(_mainMemory);
+      _systemType      = systemType;
    }
 
    public final void configureControlMemory(ControlMemoryConfiguration configuration) {
@@ -378,9 +396,6 @@ public class Processor {
          _currentTask = _priorityEncoder.highestPriorityTask();
       }
       _lastExecutedTask = executingTask;
-   }
-
-   public void dispose() {
    }
 
 }

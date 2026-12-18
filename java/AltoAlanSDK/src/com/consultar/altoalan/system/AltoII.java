@@ -7,6 +7,7 @@ import com.consultar.altoalan.cpu.MicroInstructionMemory;
 import com.consultar.altoalan.cpu.Mouse;
 import com.consultar.altoalan.cpu.Processor;
 import com.consultar.altoalan.cpu.Registers;
+import com.consultar.altoalan.cpu.SystemType;
 import com.consultar.altoalan.cpu.Task;
 import com.consultar.altoalan.cpu.TaskSpecificFunctions;
 import com.consultar.altoalan.disk.DiskController;
@@ -81,6 +82,10 @@ public class AltoII {
 
    public final void configureControlMemory(ControlMemoryConfiguration configuration) {
       _processor.configureControlMemory(configuration);
+   }
+
+   public final void configureSystemType(SystemType systemType) {
+      _processor.configureSystemType(systemType);
    }
 
    public final Processor processor() {
