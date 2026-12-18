@@ -51,6 +51,8 @@ const PASTED_TEXT_KEYS = [
 
 const SPEED_TIMEOUT_MILLIS = 3000;
 
+const STATUS_TIMEOUT_MILLIS = 5000;
+
 const AUDIO_MILLIS = 500;
 
 const REAL_CYCLES_PER_SECOND = 1e9 / 170;
@@ -405,6 +407,19 @@ async function testAppShowsTheScreenAndTheBanner(browser, origin) {
   await context.close();
 }
 
+async function statusOnceSettled(page) {
+  await page.waitForFunction(() => !document.getElementById('altoStatus').textContent.startsWith('Fetching'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  return page.textContent('#altoStatus');
+}
+
+async function testAppSaysItCannotFetchThePROMs(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere');
+  const status = await statusOnceSettled(page);
+  check('app: says it cannot fetch the Alto II PROMs from <resources>/ROM/AltoII/ when they are not there', status.startsWith('Not started: cannot fetch the Alto II PROMs from nowhere/ROM/AltoII/ ('), JSON.stringify(status));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function checkBanner(page, log) {
   const bannerMessages = () => log.console.filter(line => line.text.includes(BANNER_MARK));
   await waitFor(() => bannerMessages().length > 0, BANNER_WAIT_MILLIS);
@@ -744,6 +759,7 @@ function launchOptions() {
       await runProgramTest(browser, origin, name);
     }
     await testAppShowsTheScreenAndTheBanner(browser, origin);
+    await testAppSaysItCannotFetchThePROMs(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppShowsAnIdleActivityPanel(browser, origin);
     await testAppBootsXMSMALL(browser, origin);

@@ -104,13 +104,23 @@
         });
       }
 
+      function fetchPROMs(resources) {
+        var folder = resources + "/ROM/AltoII/";
+        var proms  = Promise.all(PROMS.map(function(prom) {
+          return fetchBuffer(folder + prom).then(function(buffer) { return { name: prom, buffer: buffer }; });
+        }));
+        var checked = proms.catch(function(failure) {
+          throw new Error("cannot fetch the Alto II PROMs from " + folder + " (" + failure.message + ")");
+        });
+        return checked.then(function(altoIIPROMs) {
+          return fetchBuffer(resources + "/ROM/" + DISPATCH_PROM).then(function(buffer) { return altoIIPROMs.concat([{ name: DISPATCH_PROM, buffer: buffer }]); });
+        });
+      }
+
       function fetchFromDevelopmentServer(resources, disk) {
         showStatus("Fetching the PROMs and " + disk + " from " + resources + " ...");
-        var proms = Promise.all(PROMS.map(function(prom) {
-          return fetchBuffer(resources + "/ROM/AltoII/" + prom).then(function(buffer) { return { name: prom, buffer: buffer }; });
-        }).concat([fetchBuffer(resources + "/ROM/" + DISPATCH_PROM).then(function(buffer) { return { name: DISPATCH_PROM, buffer: buffer }; })]));
-        Promise.all([proms, fetchBuffer(resources + "/Disks/" + disk)])
-          .then(function(files) { start(files[0], files[1]); })
+        fetchPROMs(resources)
+          .then(function(proms) { return fetchBuffer(resources + "/Disks/" + disk).then(function(pack) { start(proms, pack); }); })
           .catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 
