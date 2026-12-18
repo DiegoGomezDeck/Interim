@@ -68,3 +68,35 @@ const std::string& Run::drive1() const {
 bool Run::hasDrive1() const {
   return !_drive1.empty();
 }
+
+std::string Run::drive0In(const std::string& restricted) const {
+  return pathIn(restricted, _drive0);
+}
+
+std::string Run::drive1In(const std::string& restricted) const {
+  return pathIn(restricted, _drive1);
+}
+
+std::string Run::screenshotIn(const std::string& restricted) const {
+  return pathIn(restricted, _screenshot);
+}
+
+bool Run::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
+  return isIn(restricted, _drive0, files) && isIn(restricted, _drive1, files);
+}
+
+bool Run::hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const {
+  return hasScreenshot() && isIn(restricted, _screenshot, files);
+}
+
+bool Run::isIn(const std::string& folder, const std::string& relative, const ResourceFiles* files) {
+  return relative.empty() || files->exists(pathIn(folder, relative));
+}
+
+std::string Run::pathIn(const std::string& folder, const std::string& relative) {
+  if (relative.empty()) {
+    return relative;
+  }
+  const bool endsWithSlash = !folder.empty() && folder.back() == '/';
+  return folder + (endsWithSlash ? "" : "/") + relative;
+}

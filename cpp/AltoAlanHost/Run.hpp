@@ -1,6 +1,7 @@
 #ifndef Run_hpp
 #define Run_hpp
 
+#include "ResourceFiles.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 
 #include <string>
@@ -17,6 +18,10 @@ private:
   const std::string _controlRAM;
   const std::string _drive0;
   const std::string _drive1;
+
+  static std::string pathIn(const std::string& folder, const std::string& relative);
+
+  static bool isIn(const std::string& folder, const std::string& relative, const ResourceFiles* files);
 
 public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
@@ -47,6 +52,16 @@ public:
   const std::string& drive1() const;
 
   bool hasDrive1() const;
+
+  std::string drive0In(const std::string& restricted) const;
+
+  std::string drive1In(const std::string& restricted) const;
+
+  std::string screenshotIn(const std::string& restricted) const;
+
+  bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;
+
+  bool hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const;
 
 };
 

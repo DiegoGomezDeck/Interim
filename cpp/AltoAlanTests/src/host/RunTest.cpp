@@ -1,0 +1,63 @@
+#include "doctest.h"
+
+#include "Run.hpp"
+#include "fakes/ResourceFilesFake.hpp"
+
+#include <string>
+
+
+static const std::string RESTRICTED = "/app/restricted";
+
+static Run smalltalk80(const std::string& drive1) {
+  return Run("st80-maststlk.json", "Smalltalk-80 (maststlk)", "", "", "screenshots/st80-maststlk.png", "Alto II XM", "3K", "disks/diablo/good/maststlk.dsk", drive1);
+}
+
+static Run noPacks() {
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "");
+}
+
+TEST_CASE("Run finds its packs and its screenshot in the restricted resources folder they are relative to") {
+  const Run run = smalltalk80("disks/diablo/good/st80src.dsk");
+  CHECK(run.drive0In(RESTRICTED) == "/app/restricted/disks/diablo/good/maststlk.dsk");
+  CHECK(run.drive1In(RESTRICTED) == "/app/restricted/disks/diablo/good/st80src.dsk");
+  CHECK(run.screenshotIn(RESTRICTED) == "/app/restricted/screenshots/st80-maststlk.png");
+}
+
+TEST_CASE("Run finds its files also in a folder named with a final slash") {
+  CHECK(smalltalk80("").drive0In(RESTRICTED + "/") == "/app/restricted/disks/diablo/good/maststlk.dsk");
+}
+
+TEST_CASE("Run finds no path for a pack or a screenshot it does not name") {
+  const Run run = noPacks();
+  CHECK(run.drive0In(RESTRICTED).empty());
+  CHECK(run.drive1In(RESTRICTED).empty());
+  CHECK(run.screenshotIn(RESTRICTED).empty());
+}
+
+TEST_CASE("Run is available when the restricted resources have every pack it names") {
+  ResourceFilesFake files;
+  files.add("/app/restricted/disks/diablo/good/maststlk.dsk");
+  files.add("/app/restricted/disks/diablo/good/st80src.dsk");
+  CHECK(smalltalk80("disks/diablo/good/st80src.dsk").isAvailableIn(RESTRICTED, &files));
+}
+
+TEST_CASE("Run is unavailable when a pack it names is missing, as the restricted resources never go into git") {
+  ResourceFilesFake files;
+  files.add("/app/restricted/disks/diablo/good/maststlk.dsk");
+  CHECK_FALSE(smalltalk80("disks/diablo/good/st80src.dsk").isAvailableIn(RESTRICTED, &files));
+  const ResourceFilesFake none;
+  CHECK_FALSE(smalltalk80("").isAvailableIn(RESTRICTED, &none));
+}
+
+TEST_CASE("Run with no pack is available: the Alto boots nothing, as on the web") {
+  const ResourceFilesFake files;
+  CHECK(noPacks().isAvailableIn(RESTRICTED, &files));
+}
+
+TEST_CASE("Run shows its screenshot only when the restricted resources have it") {
+  ResourceFilesFake files;
+  CHECK_FALSE(smalltalk80("").hasScreenshotIn(RESTRICTED, &files));
+  files.add("/app/restricted/screenshots/st80-maststlk.png");
+  CHECK(smalltalk80("").hasScreenshotIn(RESTRICTED, &files));
+  CHECK_FALSE(noPacks().hasScreenshotIn(RESTRICTED, &files));
+}
