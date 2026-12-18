@@ -76,7 +76,7 @@
   const CGFloat pixelsPerPoint = self.traitCollection.displayScale;
   const CGFloat fitting        = MIN(self.bounds.size.width / _size.width, self.bounds.size.height / _size.height);
   _pointsPerAltoPoint = _scaling->pointsPerAltoPoint(fitting, pixelsPerPoint);
-  [self withoutAnimation:^{
+  [self alongTheViewAnimation:^{
     [self placeScreenLayerOnWholePixels:pixelsPerPoint];
     [self rasterizeScreenLayerAt:std::ceil(self->_pointsPerAltoPoint * pixelsPerPoint)];
   }];
@@ -94,6 +94,16 @@
 - (void)rasterizeScreenLayerAt:(CGFloat)pixelsPerAltoPoint {
   _screenLayer.shouldRasterize    = _scaling->isSmooth();
   _screenLayer.rasterizationScale = pixelsPerAltoPoint;
+}
+
+- (void)alongTheViewAnimation:(void (^)(void))changes {
+  const NSTimeInterval duration = UIView.inheritedAnimationDuration;
+  [CATransaction begin];
+  [CATransaction setDisableActions:duration == 0];
+  [CATransaction setAnimationDuration:duration];
+  [CATransaction setAnimationTimingFunction:[CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut]];
+  changes();
+  [CATransaction commit];
 }
 
 - (void)withoutAnimation:(void (^)(void))changes {

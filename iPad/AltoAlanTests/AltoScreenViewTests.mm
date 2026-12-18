@@ -19,6 +19,7 @@ static const CGRect         IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
 static const unsigned char  BLACK            = 0;
 static const unsigned char  WHITE            = 255;
 static const unsigned short ALTERNATE_POINTS = 0125252;
+static const NSTimeInterval SLIDE_SECONDS    = 0.25;
 
 @interface AltoScreenViewTests : XCTestCase
 @end
@@ -104,6 +105,35 @@ static const unsigned short ALTERNATE_POINTS = 0125252;
   [page layoutIfNeeded];
   [_view showAntialiased];
   XCTAssertTrue(page.layer.needsLayout);
+}
+
+- (void)testShrinksAlongWithItsFrameWhenTheFrameChangesInAnAnimation {
+  UIWindow* window = [self windowShowingTheView];
+  [_view layoutIfNeeded];
+  [UIView animateWithDuration:SLIDE_SECONDS animations:^{
+    self->_view.frame = CGRectMake(0, 0, 634, 1134);
+    [self->_view layoutIfNeeded];
+  }];
+  XCTAssertNotNil([_view.screenLayer animationForKey:@"transform"]);
+  XCTAssertNotNil([_view.screenLayer animationForKey:@"position"]);
+  window.hidden = YES;
+}
+
+- (void)testChangesAtOnceWhenTheFrameChangesOutsideAnAnimation {
+  UIWindow* window = [self windowShowingTheView];
+  [_view layoutIfNeeded];
+  _view.frame = CGRectMake(0, 0, 634, 1134);
+  [_view layoutIfNeeded];
+  XCTAssertNil([_view.screenLayer animationForKey:@"transform"]);
+  window.hidden = YES;
+}
+
+- (UIWindow*)windowShowingTheView {
+  UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];
+  window.hidden = NO;
+  [window addSubview:_view];
+  return window;
 }
 
 - (void)testLeavesRoomForTheMouseButtonsUnderTheScreen {
