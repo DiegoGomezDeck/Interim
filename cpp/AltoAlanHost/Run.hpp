@@ -1,6 +1,7 @@
 #ifndef Run_hpp
 #define Run_hpp
 
+#include "AltoSystem.hpp"
 #include "ResourceFiles.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 
@@ -40,6 +41,8 @@ public:
   bool hasScreenshot() const;
 
   const std::string& systemName() const;
+
+  const AltoSystem& system() const;
 
   const std::string& controlRAM() const;
 

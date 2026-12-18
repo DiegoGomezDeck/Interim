@@ -1,6 +1,7 @@
 #include "Run.hpp"
 
 #include "ControlRAMSize.hpp"
+#include "SystemName.hpp"
 
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
@@ -43,6 +44,10 @@ bool Run::hasScreenshot() const {
 
 const std::string& Run::systemName() const {
   return _systemName;
+}
+
+const AltoSystem& Run::system() const {
+  return SystemName::named(_systemName);
 }
 
 const std::string& Run::controlRAM() const {

@@ -23,6 +23,12 @@ TEST_CASE("Run finds its packs and its screenshot in the restricted resources fo
   CHECK(run.screenshotIn(RESTRICTED) == "/app/restricted/screenshots/st80-maststlk.png");
 }
 
+TEST_CASE("Run names the Alto it runs on: Alto II XM has its PROMs in AltoII, Alto I in AltoI") {
+  const Run music("music.json", "Music", "", "", "", "Alto I", "1K", "", "");
+  CHECK(noPacks().system().promFolder() == "AltoII");
+  CHECK(music.system().promFolder() == "AltoI");
+}
+
 TEST_CASE("Run finds its files also in a folder named with a final slash") {
   CHECK(smalltalk80("").drive0In(RESTRICTED + "/") == "/app/restricted/disks/diablo/good/maststlk.dsk");
 }
