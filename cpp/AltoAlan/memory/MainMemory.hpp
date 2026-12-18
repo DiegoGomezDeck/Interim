@@ -8,7 +8,6 @@
 class MainMemory {
 private:
   static const int            FIRST_IO_ADDRESS   = 0177000;
-  static const int            TRUE_MEMORY_WORDS  = FIRST_IO_ADDRESS;
   static const int            BANKS              = 4;
   static const int            BANK_WORDS         = 0200000;
   static const int            TASKS              = 16;
