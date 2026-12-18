@@ -10,6 +10,9 @@
 #include "cpu/AltoISystemType.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/RAMRelatedFunctions.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/Task.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "files/DiskPackFile.hpp"
@@ -105,7 +108,7 @@ static unsigned int samplesHash(const std::vector<unsigned short>& samples) {
   return hash.hash();
 }
 
-TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlto 2's Alto I does with the manual's MAR_ in cycle 6: the date typed at 30000000, \"@hh\" at 60000000 RAMLOADs Saunders' FM microcode with its own memory refresh task and silent-boots, \"resume hh.sv2\" at 200000000 and \"hh p\" with LF at 420000000 play; the first sample reaches the DAC at cycle 460070146, the last one before 470000000 at 469999840 (AltoAlan's stamp), each in a later cycle than the one before, and at 470000000 the 22115 samples, the processor, the S registers, the memory and the screen equal ContrAlto 2's, patched to let an Alto I MAR_ in cycle 6 and to the manual's 224-microcycle scanline and 98000-microcycle field (alto-i harness contralto-alto-i-manual-mar.patch, contralto-video-timing.patch; alto-i/oracle ref/music-AltoI-video-timing)" * doctest::skip(WITHOUT_MUSIC)) {
+TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlto 2's Alto I does with the manual's MAR_ in cycle 6: the date typed at 30000000, \"@hh\" at 60000000 RAMLOADs Saunders' FM microcode with its own memory refresh task, each RDRAM and WRTRAM stopping the system clock for one cycle as in the local ContrAlto 2 oracle patch, so the emulator task's first SWMODE is on deck at microcycle 74551600, and silent-boots, \"resume hh.sv2\" at 200000000 and \"hh p\" with LF at 420000000 play; the first sample reaches the DAC at cycle 460070146, the last one before 470000000 at 469999840 (AltoAlan's stamp), each in a later cycle than the one before, and at 470000000 the 22115 samples, the processor, the S registers, the memory and the screen equal ContrAlto 2's, patched to let an Alto I MAR_ in cycle 6, to the manual's 224-microcycle scanline and 98000-microcycle field and to stop the system clock on RDRAM and WRTRAM (alto-i harness contralto-alto-i-manual-mar.patch, contralto-video-timing.patch, contralto-clock-stop.patch; cram-clock-stop alto-i ref-music-AltoI-video-timing-manual-mar-clock-stop)" * doctest::skip(WITHOUT_MUSIC)) {
   const int                    cycles               = 470000000;
   const int                    firstSample          = 460070146;
   const int                    lastSample           = 469999840;
@@ -115,6 +118,8 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlt
   const unsigned int           contrAltoS           = 0x6AEC8AF0u;
   const unsigned int           contrAltoMemory      = 0xE3BFFD06u;
   const unsigned int           contrAltoFrame       = 0x2C8B5D89u;
+  const int                    swmodeCycle          = 74551600;
+  const SpecialFunction1       swmode               = RAMRelatedFunctions::SWMODE;
   const PROMImageFiles         proms(AltoIPROMs::folder());
   const AltoIMicrocodePROMs    microcodePROMs;
   const AltoIConstantPROMs     constantPROMs;
@@ -145,6 +150,10 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlt
       } else {
         devices.keyUp(stroke.key);
       }
+    }
+    if (cycle == swmodeCycle) {
+      CHECK(alto.processor().onDeckTask() == Task::EMULATOR);
+      CHECK(rom.read(alto.processor().onDeckAddress()).f1() == swmode);
     }
     alto.cycle();
     progress.cycled();
