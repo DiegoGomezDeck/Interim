@@ -43,7 +43,9 @@ void AltoAlan_Emscripten::start() {
 
 void AltoAlan_Emscripten::step() {
   const double startMillis = emscripten_get_now();
-  _runner.run(_pacer.cyclesFor(startMillis));
+  const int    cycles      = _pacer.cyclesFor(startMillis);
+  _runner.run(cycles);
+  _input.elapse(cycles);
   _display.show();
   measureSpeed(startMillis);
   if (_runner.isHalted()) {

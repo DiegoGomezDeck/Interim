@@ -17,7 +17,7 @@ static EM_BOOL InputDevices_Emscripten_onMouseEvent(int eventType, const Emscrip
 
 InputDevices_Emscripten::InputDevices_Emscripten(const std::string& canvasID, InputDevices* devices) :
   _canvasSelector("#" + canvasID),
-  _devices(devices),
+  _pacer(devices),
   _codes()
 {
   val canvas = val::global("document").call<val>("getElementById", canvasID);
@@ -51,11 +51,11 @@ EM_BOOL InputDevices_Emscripten::onKeyEvent(int eventType, const EmscriptenKeybo
 
 bool InputDevices_Emscripten::keyDown(const std::string& code) {
   if (_codes.isAltoKey(code)) {
-    _devices->keyDown(_codes.altoKey(code));
+    _pacer.keyDown(_codes.altoKey(code));
     return true;
   }
   if (_codes.isKeysetKey(code)) {
-    _devices->keysetKeyDown(_codes.keysetKey(code));
+    _pacer.keysetKeyDown(_codes.keysetKey(code));
     return true;
   }
   return false;
@@ -63,11 +63,11 @@ bool InputDevices_Emscripten::keyDown(const std::string& code) {
 
 bool InputDevices_Emscripten::keyUp(const std::string& code) {
   if (_codes.isAltoKey(code)) {
-    _devices->keyUp(_codes.altoKey(code));
+    _pacer.keyUp(_codes.altoKey(code));
     return true;
   }
   if (_codes.isKeysetKey(code)) {
-    _devices->keysetKeyUp(_codes.keysetKey(code));
+    _pacer.keysetKeyUp(_codes.keysetKey(code));
     return true;
   }
   return false;
@@ -75,7 +75,7 @@ bool InputDevices_Emscripten::keyUp(const std::string& code) {
 
 EM_BOOL InputDevices_Emscripten::onMouseEvent(int eventType, const EmscriptenMouseEvent* event) {
   if (eventType == EMSCRIPTEN_EVENT_MOUSEMOVE) {
-    _devices->mouseMoved(event->movementX, event->movementY);
+    _pacer.mouseMoved(event->movementX, event->movementY);
     return true;
   }
   if (eventType == EMSCRIPTEN_EVENT_MOUSEDOWN) {
@@ -88,7 +88,7 @@ bool InputDevices_Emscripten::mouseDown(int button) {
   if (!MouseEventButtons::isMouseButton(button)) {
     return false;
   }
-  _devices->mouseButtonDown(MouseEventButtons::mouseButton(button));
+  _pacer.mouseButtonDown(MouseEventButtons::mouseButton(button));
   return true;
 }
 
@@ -96,6 +96,10 @@ bool InputDevices_Emscripten::mouseUp(int button) {
   if (!MouseEventButtons::isMouseButton(button)) {
     return false;
   }
-  _devices->mouseButtonUp(MouseEventButtons::mouseButton(button));
+  _pacer.mouseButtonUp(MouseEventButtons::mouseButton(button));
   return true;
+}
+
+void InputDevices_Emscripten::elapse(int cycles) {
+  _pacer.elapse(cycles);
 }

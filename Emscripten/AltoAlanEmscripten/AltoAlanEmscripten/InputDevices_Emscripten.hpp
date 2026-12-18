@@ -3,6 +3,7 @@
 
 #include "KeyboardEventCodes.hpp"
 #include "input/InputDevices.hpp"
+#include "input/InputPacer.hpp"
 
 #include <emscripten/html5.h>
 
@@ -12,7 +13,7 @@
 class InputDevices_Emscripten {
 private:
   const std::string        _canvasSelector;
-  InputDevices* const      _devices;
+  InputPacer               _pacer;
   const KeyboardEventCodes _codes;
 
   void listen(void* listener);
@@ -33,6 +34,8 @@ public:
   EM_BOOL onKeyEvent(int eventType, const EmscriptenKeyboardEvent* event);
 
   EM_BOOL onMouseEvent(int eventType, const EmscriptenMouseEvent* event);
+
+  void elapse(int cycles);
 
 };
 

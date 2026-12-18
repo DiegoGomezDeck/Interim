@@ -420,6 +420,35 @@ async function testAppBootsXMSMALL(browser, origin) {
   await context.close();
 }
 
+async function typeShiftedWithinOneTask(page, code) {
+  await page.evaluate(code => {
+    const canvas = document.getElementById('altoScreen');
+    const dispatch = (type, keyCode) => canvas.dispatchEvent(new KeyboardEvent(type, { code: keyCode, bubbles: true, cancelable: true }));
+    dispatch('keydown', 'ShiftLeft');
+    dispatch('keydown', code);
+    dispatch('keyup', code);
+    dispatch('keyup', 'ShiftLeft');
+  }, code);
+}
+
+async function testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: answers a key typed between two frames (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin);
+  await startXMSMALL(page);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
+  const before = await blackPoints(page, ABOVE_PROMPT);
+  await page.click('#altoScreen');
+  await typeShiftedWithinOneTask(page, 'Slash');
+  await page.waitForTimeout(ANSWER_MILLIS);
+  const after = await blackPoints(page, ABOVE_PROMPT);
+  check('app: the Executive answers a ? whose shift and slash go down and up between two frames, in one JavaScript task', before === 0 && after > 0, JSON.stringify({ before, after }));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function shownSpeed(page) {
   return page.evaluate(pattern => {
     const element = document.getElementById('altoSpeed');
@@ -580,6 +609,7 @@ function launchOptions() {
     await testAppWaitsForPROMs(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
+    await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);
