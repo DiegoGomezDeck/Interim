@@ -2,10 +2,14 @@
 
 #include "SystemName.hpp"
 #include "audio/AudioDAC.hpp"
+#include "cpu/AltoIConstantPROMs.hpp"
+#include "cpu/AltoIMicrocodePROMs.hpp"
+#include "cpu/AltoISystemType.hpp"
 #include "cpu/AltoIIConstantPROMs.hpp"
 #include "cpu/AltoIIMicrocodePROMs.hpp"
 #include "cpu/AltoIIXMSystemType.hpp"
 #include "input/InputDevices.hpp"
+#include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 
 #include <memory>
@@ -32,6 +36,30 @@ TEST_CASE("SystemName's Alto II XM reads its PROMs, the twelve of ContrAlto 2's 
   CHECK(altoIIXM.promNames() == proms);
 }
 
+TEST_CASE("SystemName names the Alto I, which the Smalltalk-72 Music System needs, Alto I: its v23 microcode and constant PROMs, its system type and its 64K main memory") {
+  const AltoSystem& altoI = SystemName::named("Alto I");
+  InputDevices      devices;
+  AudioDAC          dac(&devices);
+  const std::unique_ptr<MainMemory> mainMemory(altoI.newMainMemory(&dac));
+  CHECK(dynamic_cast<const AltoIMicrocodePROMs*>(&altoI.microcodePROMs()) != nullptr);
+  CHECK(dynamic_cast<const AltoIConstantPROMs*>(&altoI.constantPROMs()) != nullptr);
+  CHECK(dynamic_cast<const AltoISystemType*>(&altoI.systemType()) != nullptr);
+  CHECK(dynamic_cast<const AltoIMainMemory*>(mainMemory.get()) != nullptr);
+}
+
+TEST_CASE("SystemName's Alto I reads its PROMs, the 32 microcode and 4 constant PROMs of ContrAlto 2's ROM/AltoI folder, from AltoI") {
+  const AltoSystem&        altoI = SystemName::named("Alto I");
+  std::vector<std::string> proms;
+  for (int prom = 0; prom < 040; prom++) {
+    proms.push_back(std::string(1, (char) ('0' + prom / 010)) + std::string(1, (char) ('0' + prom % 010)) + "_23.BIN");
+  }
+  for (int prom = 0; prom < 4; prom++) {
+    proms.push_back("C" + std::to_string(prom) + "_23.BIN");
+  }
+  CHECK(altoI.promFolder() == "AltoI");
+  CHECK(altoI.promNames() == proms);
+}
+
 TEST_CASE("SystemName refuses a system it does not know, saying the systems it knows") {
-  CHECK_THROWS_WITH_AS(SystemName::named("Alto III"), "no Alto III: it is Alto II XM", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(SystemName::named("Alto III"), "no Alto III: it is Alto I or Alto II XM", std::invalid_argument);
 }
