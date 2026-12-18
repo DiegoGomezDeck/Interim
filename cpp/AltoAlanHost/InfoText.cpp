@@ -12,7 +12,7 @@ static const std::string RUNNING = "Running";
 static const std::vector<std::pair<InfoStyle, std::string>> HOW_TO = {
   { InfoStyle::HEADING, "Mouse" },
   { InfoStyle::TEXT,    "Drag a finger on the screen to move the mouse; a tap clicks RED." },
-  { InfoStyle::TEXT,    "Swipe in from the right edge for RED, YELLOW and BLUE, at the bottom of its panel: a finger holds each one, several at once, while another drags." },
+  { InfoStyle::TEXT,    "RED, YELLOW and BLUE are in the keyboard panel, in the row above its keys: a finger holds each one, several at once, while another drags." },
   { InfoStyle::TEXT,    "A USB or Bluetooth mouse moves it too: left button RED, middle YELLOW, right BLUE, and Option with the left button YELLOW." },
   { InfoStyle::HEADING, "Keyboard" },
   { InfoStyle::TEXT,    "Swipe up from the bottom edge for the Alto's keyboard, or type on a hardware one." },

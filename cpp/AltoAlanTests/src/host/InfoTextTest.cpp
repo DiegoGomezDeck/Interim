@@ -63,7 +63,7 @@ TEST_CASE("InfoText ends with how the iPad's fingers, mouse, keyboard, clipboard
   const std::vector<std::string> help = {
     "Mouse",
     "Drag a finger on the screen to move the mouse; a tap clicks RED.",
-    "Swipe in from the right edge for RED, YELLOW and BLUE, at the bottom of its panel: a finger holds each one, several at once, while another drags.",
+    "RED, YELLOW and BLUE are in the keyboard panel, in the row above its keys: a finger holds each one, several at once, while another drags.",
     "A USB or Bluetooth mouse moves it too: left button RED, middle YELLOW, right BLUE, and Option with the left button YELLOW.",
     "Keyboard",
     "Swipe up from the bottom edge for the Alto's keyboard, or type on a hardware one.",
