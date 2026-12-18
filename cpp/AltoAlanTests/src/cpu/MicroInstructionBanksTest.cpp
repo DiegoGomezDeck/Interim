@@ -4,17 +4,19 @@
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionBanks.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
+#include "cpu/ThreeKRAMConfiguration.hpp"
 #include "cpu/Task.hpp"
 
 
-static const OneKRAMConfiguration ONE_K_RAM;
-static const unsigned short       NO_FUNCTION_HIGH = 010;
-static const unsigned short       ROM_LOW          = 0100111;
-static const unsigned short       RAM_LOW          = 0100222;
-static const int                  ROM_NEXT         = 0111;
-static const int                  RAM_NEXT         = 0222;
-static const int                  TASKS            = 16;
-static const int                  ANY_NEXT         = 0;
+static const OneKRAMConfiguration   ONE_K_RAM;
+static const ThreeKRAMConfiguration THREE_K_RAM;
+static const unsigned short         NO_FUNCTION_HIGH = 010;
+static const unsigned short         ROM_LOW          = 0100111;
+static const unsigned short         RAM_LOW          = 0100222;
+static const int                    ROM_NEXT         = 0111;
+static const int                    RAM_NEXT         = 0222;
+static const int                    TASKS            = 16;
+static const int                    ANY_NEXT         = 0;
 
 TEST_CASE("MicroInstructionBanks starts every task in ROM0, as the reset mode register's all ones do after power-up (manual 8.4)") {
   ControlRAM                  rom0(&ONE_K_RAM);
@@ -75,4 +77,28 @@ TEST_CASE("MicroInstructionBanks reset starts each task in ROM0 if its bit of th
     CHECK(banks.bank((Task) task) == expected);
   }
   CHECK(banks.resetModeRegister() == allOnes);
+}
+
+TEST_CASE("MicroInstructionBanks reads RAM1 and RAM2 from the control RAM's second and third 1K words, where SWMODE takes the task in the 3K RAM configuration (manual 8.2, 8.4)") {
+  const unsigned short ram1Address        = 010000;
+  const unsigned short ram2Address        = 020000;
+  const unsigned short ram1Low            = 0100333;
+  const unsigned short ram2Low            = 0100444;
+  const int            ram1Next           = 0333;
+  const int            ram2Next           = 0444;
+  const int            next1Set           = 0400;
+  const int            next1ClearNext2Set = 0200;
+  ControlRAM           rom0(&ONE_K_RAM);
+  ControlRAM           ram(&THREE_K_RAM);
+  ram.loadAddress(ram1Address);
+  ram.write(NO_FUNCTION_HIGH, ram1Low);
+  ram.loadAddress(ram2Address);
+  ram.write(NO_FUNCTION_HIGH, ram2Low);
+  MicroInstructionBanks banks(&rom0, &ram, &THREE_K_RAM);
+  banks.switchMode(Task::EMULATOR, next1Set);
+  CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::RAM1);
+  CHECK(banks.read(Task::EMULATOR, 0).next() == ram1Next);
+  banks.switchMode(Task::EMULATOR, next1ClearNext2Set);
+  CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::RAM2);
+  CHECK(banks.read(Task::EMULATOR, 0).next() == ram2Next);
 }

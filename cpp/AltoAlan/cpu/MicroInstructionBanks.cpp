@@ -27,10 +27,10 @@ void MicroInstructionBanks::loadResetModeRegister(unsigned short bus) {
 }
 
 const MicroInstruction& MicroInstructionBanks::read(Task task, int address) const {
-  if (bank(task) == MicroInstructionBank::RAM0) {
-    return _ram->read(address);
+  if (bank(task) == MicroInstructionBank::ROM0) {
+    return _rom0->read(address);
   }
-  return _rom0->read(address);
+  return _ram->read(((int) bank(task) - (int) MicroInstructionBank::RAM0) * RAM_BANK_WORDS + address);
 }
 
 void MicroInstructionBanks::switchMode(Task task, int next) {
