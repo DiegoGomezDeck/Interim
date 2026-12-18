@@ -59,8 +59,6 @@ private:
 
   void refuseUnemulated(const MicroInstruction& instruction, Task task) const;
 
-  TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
-
   bool isSuspended(const MicroInstruction& instruction) const;
 
   bool readsMD(const MicroInstruction& instruction) const;
@@ -147,6 +145,8 @@ public:
   int onDeckAddress() const;
 
   void connect(Task task, TaskSpecificFunctions* functions);
+
+  TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 
   void connectEthernet(EthernetInterface* ethernet);
 

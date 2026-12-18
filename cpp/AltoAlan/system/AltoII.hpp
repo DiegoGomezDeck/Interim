@@ -7,6 +7,8 @@
 #include "cpu/Mouse.hpp"
 #include "cpu/Processor.hpp"
 #include "cpu/Registers.hpp"
+#include "cpu/Task.hpp"
+#include "cpu/TaskSpecificFunctions.hpp"
 #include "disk/DiskController.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
@@ -61,6 +63,10 @@ public:
   const FrameBuffer& frameBuffer() const;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
+
+  TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
+
+  void connect(Task task, TaskSpecificFunctions* functions);
 
   void connectMouse(Mouse* mouse);
 

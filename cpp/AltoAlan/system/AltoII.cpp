@@ -61,6 +61,14 @@ void AltoII::loadPack(DiskUnit unit, DiskPack* pack) {
   _diskController.loadPack(unit, pack);
 }
 
+TaskSpecificFunctions* AltoII::taskSpecificFunctions(Task task) const {
+  return _processor.taskSpecificFunctions(task);
+}
+
+void AltoII::connect(Task task, TaskSpecificFunctions* functions) {
+  _processor.connect(task, functions);
+}
+
 void AltoII::connectMouse(Mouse* mouse) {
   _processor.connectMouse(mouse);
 }

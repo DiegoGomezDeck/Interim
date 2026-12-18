@@ -1642,6 +1642,15 @@ TEST_CASE("Processor tells a task's functions when the processor switches to the
   CHECK(functions.switches() == 1);
 }
 
+TEST_CASE("Processor answers the functions connected to a task, so that a host can decorate them and connect the decorator in their place") {
+  MicroInstructionMemoryFake memory;
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy   functions(0);
+  processor.connect(Task::KSEC, &functions);
+  CHECK(processor.taskSpecificFunctions(Task::KSEC) == &functions);
+}
+
 TEST_CASE("Processor tells the executing task's functions every cycle it executes, or tries to execute, one of their microinstructions, also while memory suspends it, as ContrAlto 2's Ethernet task clears its countdown wakeup") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));

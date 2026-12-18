@@ -8,6 +8,7 @@
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
+#include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
@@ -89,6 +90,22 @@ TEST_CASE("AltoII connects the disk controller: its first sector pulse, at the e
   CHECK(alto.processor().onDeckTask() == Task::EMULATOR);
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::KSEC);
+}
+
+TEST_CASE("AltoII answers the functions connected to a task and connects others in their place, so that a host can decorate them: the disk sector task then runs the ones connected") {
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  XMMainMemory                            mainMemory(&devices);
+  TaskSpecificFunctionsSpy                functions(0);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.connect(Task::KSEC, &functions);
+  CHECK(alto.taskSpecificFunctions(Task::KSEC) == &functions);
+  alto.cycle();
+  alto.cycle();
+  alto.cycle();
+  alto.cycle();
+  CHECK(functions.executions() == 1);
 }
 
 TEST_CASE("AltoII connects the display controller: its first vertical blank scanline, at the end of cycle 3912, wakes MRT, which a TASK switches to; the screen it shows starts unlit") {
