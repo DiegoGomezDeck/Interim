@@ -9,6 +9,8 @@ private:
 public:
   static unsigned int toUnsignedInt(int value);
 
+  static int toInt(unsigned int value);
+
   static unsigned short toUnsignedShort(int value);
 
 };
