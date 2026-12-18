@@ -1,10 +1,11 @@
-# Builds the AltoAlan Emscripten port: the core (cpp/AltoAlan), the platform code (cpp/AltoAlanPlatform), the host
-# (AltoAlanEmscripten) and the page.
+# Builds the AltoAlan Emscripten port: the core (cpp/AltoAlan), the platform code (cpp/AltoAlanPlatform), the host code
+# every host shares (cpp/AltoAlanHost), the browser host (AltoAlanEmscripten) and the page.
 #
 #   make MODE=release                              the page, in build/AltoAlanEmscripten/release/app/ (alto.html, and
 #                                                  index.html, the launcher)
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
-#                                                  doctest suite (test/unit), for test/run-tests.js in Chrome
+#                                                  doctest suite (test/unit and the shared host's tests,
+#                                                  cpp/AltoAlanTests/src/host), for test/run-tests.js in Chrome
 #   make MODE=release unit-test PLATFORM=native    the host's doctest suite, with clang++
 #
 # build-wasm.sh runs it in the emscripten/emsdk image, or with a local emsdk.
@@ -55,7 +56,9 @@ REPO_DIR          := ..
 CPP_DIR           := ../cpp
 CORE_DIR          := ../cpp/AltoAlan
 PLATFORM_CODE_DIR := ../cpp/AltoAlanPlatform
+HOST_CODE_DIR     := ../cpp/AltoAlanHost
 CORE_TESTS_DIR    := ../cpp/AltoAlanTests/src
+HOST_TESTS_DIR    := $(CORE_TESTS_DIR)/host
 DOCTEST_DIR       := ../cpp/AltoAlanTests/third-party/doctest
 HOST_DIR          := AltoAlanEmscripten/AltoAlanEmscripten
 UNIT_TEST_DIR     := test/unit
@@ -66,14 +69,16 @@ BUILD_DIR      := $(REPO_DIR)/build/AltoAlanEmscripten/$(MODE)
 UNIT_BUILD_DIR := $(BUILD_DIR)/unit-$(PLATFORM)
 
 COMMON_FLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
-                -I$(CORE_DIR) -I$(PLATFORM_CODE_DIR) -I$(CORE_TESTS_DIR) -I$(HOST_DIR) $(MODE_FLAGS)
+                -I$(CORE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR) -I$(CORE_TESTS_DIR) -I$(HOST_DIR) \
+                $(MODE_FLAGS)
 
 CORE_SOURCES          := $(shell find $(CORE_DIR) -name '*.cpp')
 HOST_SOURCES          := $(wildcard $(HOST_DIR)/*.cpp)
 PLAIN_SOURCES         := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
 PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
+HOST_CODE_SOURCES     := $(wildcard $(HOST_CODE_DIR)/*.cpp)
 RESOURCES_SOURCES     := $(addprefix $(CORE_TESTS_DIR)/acceptance/,AltoAlanResources.cpp AltoIIPROMs.cpp AltoIIDisks.cpp NewDispatchPROMFile.cpp)
-UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp)
+UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(wildcard $(HOST_TESTS_DIR)/*.cpp)
 
 OBJ_DIR := $(BUILD_DIR)/obj
 
@@ -92,7 +97,7 @@ APP_SOURCES          := $(APP_DIR)/main.cpp
 
 wasmObject = $(OBJ_DIR)/$(patsubst ../%,%,$(1:.cpp=.o))
 
-LIB_OBJECTS          := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_SOURCES),$(call wasmObject,$(s)))
+LIB_OBJECTS          := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_CODE_SOURCES) $(HOST_SOURCES),$(call wasmObject,$(s)))
 BROWSER_TEST_OBJECTS := $(foreach s,$(BROWSER_TEST_SOURCES),$(call wasmObject,$(s)))
 APP_OBJECTS          := $(foreach s,$(APP_SOURCES),$(call wasmObject,$(s)))
 APP_JS               := $(BUILD_DIR)/app/AltoAlanAppEmscripten.js
@@ -105,7 +110,7 @@ BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%
 
 unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
 
-UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(RESOURCES_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
+UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_CODE_SOURCES) $(RESOURCES_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
 ifeq ($(PLATFORM),wasm)
   ifneq ($(filter unit-test,$(MAKECMDGOALS)),)
     $(error The wasm unit tests run in Chrome: ./test-wasm.sh (unit-test needs PLATFORM=native))
@@ -165,6 +170,10 @@ unit-test: $(UNIT_TESTS)
 $(UNIT_TESTS): $(UNIT_OBJECTS) $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(filter %.o,$^) $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
+
+$(UNIT_BUILD_DIR)/obj/cpp/AltoAlanTests/src/host/%.o: $(HOST_TESTS_DIR)/%.cpp $(UNIT_FLAGS_STAMP)
+	@mkdir -p $(@D)
+	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
 
 $(UNIT_BUILD_DIR)/obj/cpp/%.o: ../cpp/%.cpp $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
