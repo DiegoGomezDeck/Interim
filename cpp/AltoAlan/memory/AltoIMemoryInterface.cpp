@@ -1,0 +1,76 @@
+#include "AltoIMemoryInterface.hpp"
+
+#include "words/Word16.hpp"
+
+
+AltoIMemoryInterface::AltoIMemoryInterface(MainMemory* mainMemory) :
+  _mainMemory(mainMemory),
+  _mar(0),
+  _task(Task::EMULATOR),
+  _extended(false),
+  _referencing(false),
+  _cycle(0),
+  _firstWord(0),
+  _oddWord(0)
+{
+}
+
+unsigned short AltoIMemoryInterface::mar() const {
+  return _mar;
+}
+
+bool AltoIMemoryInterface::isReadyForMAR() const {
+  return !_referencing;
+}
+
+bool AltoIMemoryInterface::isReadyForReadMD() const {
+  return isReadyForMD();
+}
+
+bool AltoIMemoryInterface::isReadyForLoadMD() const {
+  return isReadyForMD();
+}
+
+bool AltoIMemoryInterface::isReadyForMD() const {
+  return !_referencing || _cycle >= FIRST_WORD_MD;
+}
+
+void AltoIMemoryInterface::loadMAR(unsigned short address, Task task, bool extended) {
+  _mar         = address;
+  _task        = task;
+  _extended    = extended;
+  _referencing = true;
+  _cycle       = MAR_CYCLE;
+}
+
+void AltoIMemoryInterface::cycle() {
+  if (!_referencing) {
+    return;
+  }
+  _cycle++;
+  if (_cycle == FIRST_WORD_FETCHED) {
+    _firstWord = _mainMemory->read(_mar, _task, _extended);
+  } else if (_cycle == ODD_WORD_FETCHED) {
+    _oddWord = _mainMemory->read(oddAddress(), _task, _extended);
+  } else if (_cycle == REFERENCE_ENDED) {
+    _referencing = false;
+  }
+}
+
+unsigned short AltoIMemoryInterface::oddAddress() const {
+  return Word16::fromInt(_mar | ODD_WORD);
+}
+
+unsigned short AltoIMemoryInterface::readMD() {
+  if (!_referencing) {
+    return UNLATCHED;
+  }
+  return _cycle == ODD_WORD_MD ? _oddWord : _firstWord;
+}
+
+void AltoIMemoryInterface::loadMD(unsigned short word) {
+  if (!_referencing || _cycle < FIRST_WORD_MD) {
+    return;
+  }
+  _mainMemory->write(_cycle == ODD_WORD_MD ? oddAddress() : _mar, word, _task, _extended);
+}

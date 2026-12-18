@@ -1,0 +1,168 @@
+#include "doctest.h"
+
+#include "cpu/Task.hpp"
+#include "fakes/IOAreaFake.hpp"
+#include "memory/AltoIMainMemory.hpp"
+#include "memory/AltoIMemoryInterface.hpp"
+
+
+static IOAreaFake NO_DEVICES;
+static const bool NORMAL = false;
+
+static void advance(AltoIMemoryInterface& memoryInterface, int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    memoryInterface.cycle();
+  }
+}
+
+static void cycleTo(AltoIMemoryInterface& memoryInterface, int memoryCycle) {
+  const int marCycle = 1;
+  advance(memoryInterface, memoryCycle - marCycle);
+}
+
+TEST_CASE("AltoIMemoryInterface _MD in cycle 5 of a reference delivers the word addressed by MAR, loaded in cycle 1 (manual 2.3 rule g, Alto I)") {
+  const unsigned short address = 01235;
+  const unsigned short word    = 0123456;
+  const int            fetch   = 5;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  memory.write(address, word);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  cycleTo(memoryInterface, fetch);
+  CHECK(memoryInterface.readMD() == word);
+}
+
+TEST_CASE("AltoIMemoryInterface _MD in cycle 6 delivers the odd word of the double word addressed by MAR, at MAR OR 1, not MAR XOR 1 as on the Alto II (manual 2.3 rule g, Alto I; ContrAlto 2 MemoryBus.ClockAltoI)") {
+  const unsigned short even   = 01234;
+  const unsigned short odd    = 01235;
+  const unsigned short first  = 0111111;
+  const unsigned short second = 0122222;
+  const int            fetch  = 5;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  memory.write(even, first);
+  memory.write(odd, second);
+  SUBCASE("MAR even") {
+    AltoIMemoryInterface memoryInterface(&memory);
+    memoryInterface.loadMAR(even, Task::EMULATOR, NORMAL);
+    cycleTo(memoryInterface, fetch);
+    CHECK(memoryInterface.readMD() == first);
+    memoryInterface.cycle();
+    CHECK(memoryInterface.readMD() == second);
+  }
+  SUBCASE("MAR odd") {
+    AltoIMemoryInterface memoryInterface(&memory);
+    memoryInterface.loadMAR(odd, Task::EMULATOR, NORMAL);
+    cycleTo(memoryInterface, fetch);
+    CHECK(memoryInterface.readMD() == second);
+    memoryInterface.cycle();
+    CHECK(memoryInterface.readMD() == second);
+  }
+}
+
+TEST_CASE("AltoIMemoryInterface MD_ in cycle 5 of a reference stores the word into the location addressed by MAR (manual 2.3 rule f, Alto I)") {
+  const unsigned short address = 01235;
+  const unsigned short word    = 0123456;
+  const int            store   = 5;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  cycleTo(memoryInterface, store);
+  memoryInterface.loadMD(word);
+  CHECK(memory.read(address) == word);
+}
+
+TEST_CASE("AltoIMemoryInterface MD_ in cycles 5 and 6 is the double-word store of the modified Alto Is, into MAR and MAR OR 1 (manual 2.3 rule f, Alto I; ContrAlto 2 MemoryBus.LoadMDAltoI)") {
+  const unsigned short even       = 01234;
+  const unsigned short odd        = 01235;
+  const unsigned short first      = 0111111;
+  const unsigned short second     = 0122222;
+  const int            firstStore = 5;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  memoryInterface.loadMAR(even, Task::EMULATOR, NORMAL);
+  cycleTo(memoryInterface, firstStore);
+  memoryInterface.loadMD(first);
+  memoryInterface.cycle();
+  memoryInterface.loadMD(second);
+  CHECK(memory.read(even) == first);
+  CHECK(memory.read(odd) == second);
+}
+
+TEST_CASE("AltoIMemoryInterface is not ready for MD_ in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rule f and the Alto I simple store example)") {
+  const unsigned short address = 01234;
+  const int            store   = 5;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  CHECK(memoryInterface.isReadyForLoadMD());
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  CHECK_FALSE(memoryInterface.isReadyForLoadMD());
+  for (int cycle = 2; cycle < store; cycle++) {
+    memoryInterface.cycle();
+    CHECK_FALSE(memoryInterface.isReadyForLoadMD());
+  }
+  memoryInterface.cycle();
+  CHECK(memoryInterface.isReadyForLoadMD());
+}
+
+TEST_CASE("AltoIMemoryInterface is not ready for _MD in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rule g and the Alto I simple fetch example)") {
+  const unsigned short address = 01234;
+  const int            fetch   = 5;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  CHECK(memoryInterface.isReadyForReadMD());
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  CHECK_FALSE(memoryInterface.isReadyForReadMD());
+  for (int cycle = 2; cycle < fetch; cycle++) {
+    memoryInterface.cycle();
+    CHECK_FALSE(memoryInterface.isReadyForReadMD());
+  }
+  memoryInterface.cycle();
+  CHECK(memoryInterface.isReadyForReadMD());
+}
+
+TEST_CASE("AltoIMemoryInterface is not ready for MAR_ until cycle 7 of the reference before, as ContrAlto 2 ends an Alto I reference (MemoryBus.ClockAltoI)") {
+  const unsigned short address = 01234;
+  const int            ready   = 7;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  CHECK(memoryInterface.isReadyForMAR());
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  for (int cycle = 2; cycle < ready; cycle++) {
+    memoryInterface.cycle();
+    CHECK_FALSE(memoryInterface.isReadyForMAR());
+  }
+  memoryInterface.cycle();
+  CHECK(memoryInterface.isReadyForMAR());
+  CHECK(memoryInterface.mar() == address);
+}
+
+TEST_CASE("AltoIMemoryInterface does not latch the fetched words: _MD outside a reference delivers all ones, as ContrAlto 2 reads its undefined value (manual 2.3 rule h latches on the Alto II only; MemoryBus.ReadMDAltoI)") {
+  const unsigned short address = 01234;
+  const unsigned short word    = 0123456;
+  const unsigned short allOnes = 0177777;
+  const int            ended   = 7;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  memory.write(address, word);
+  CHECK(memoryInterface.readMD() == allOnes);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  cycleTo(memoryInterface, ended);
+  CHECK(memoryInterface.readMD() == allOnes);
+}
+
+TEST_CASE("AltoIMemoryInterface MD_ outside cycles 5 and 6 stores nothing: before them it is the MAR_ instruction's own MD_, which on the Alto I does not make an XMAR, and after them the reference is over (manual 2.3 rule f, Alto I)") {
+  const unsigned short address             = 01234;
+  const unsigned short word                = 0123456;
+  const unsigned short zero                = 0;
+  const int            stores              = 2;
+  const int            storeCycles[stores] = {1, 7};
+  for (int store = 0; store < stores; store++) {
+    AltoIMainMemory      memory(&NO_DEVICES);
+    AltoIMemoryInterface memoryInterface(&memory);
+    memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+    cycleTo(memoryInterface, storeCycles[store]);
+    memoryInterface.loadMD(word);
+    CHECK(memory.read(address) == zero);
+    CHECK(memory.read(address + 1) == zero);
+  }
+}

@@ -1,0 +1,55 @@
+#ifndef AltoIMemoryInterface_hpp
+#define AltoIMemoryInterface_hpp
+
+#include "cpu/Task.hpp"
+#include "memory/MainMemory.hpp"
+#include "memory/MemoryInterface.hpp"
+
+
+class AltoIMemoryInterface : public MemoryInterface {
+private:
+  static const unsigned short ODD_WORD           = 1;
+  static const unsigned short UNLATCHED          = 0177777;
+  static const int            MAR_CYCLE          = 1;
+  static const int            FIRST_WORD_FETCHED = 4;
+  static const int            ODD_WORD_FETCHED   = 5;
+  static const int            FIRST_WORD_MD      = 5;
+  static const int            ODD_WORD_MD        = 6;
+  static const int            REFERENCE_ENDED    = 7;
+
+  MainMemory* const _mainMemory;
+  unsigned short    _mar;
+  Task              _task;
+  bool              _extended;
+  bool              _referencing;
+  int               _cycle;
+  unsigned short    _firstWord;
+  unsigned short    _oddWord;
+
+  unsigned short oddAddress() const;
+
+  bool isReadyForMD() const;
+
+public:
+  explicit AltoIMemoryInterface(MainMemory* mainMemory);
+
+  unsigned short mar() const;
+
+  bool isReadyForMAR() const;
+
+  bool isReadyForReadMD() const;
+
+  bool isReadyForLoadMD() const;
+
+  void loadMAR(unsigned short address, Task task, bool extended);
+
+  void cycle();
+
+  unsigned short readMD();
+
+  void loadMD(unsigned short word);
+
+};
+
+
+#endif
