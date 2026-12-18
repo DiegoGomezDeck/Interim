@@ -20,6 +20,19 @@ TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem
   }
 }
 
+TEST_CASE("RunCatalogue features some of the web's runs, not all, so the iPad's list starts on a few") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  int                  featured = 0;
+  for (int index = 0; index < catalogue.size(); index++) {
+    if (catalogue.run(index).featured()) {
+      featured++;
+    }
+  }
+  CHECK(featured > 0);
+  CHECK(featured < catalogue.size());
+}
+
 TEST_CASE("RunCatalogue reads the web's xmsmall run as the iPad boots it: the Executive and Smalltalk-76 from xmsmall.dsk on the 1K control RAM") {
   const RunFolderFiles folder(webRunFolder());
   const RunCatalogue   catalogue(&folder);

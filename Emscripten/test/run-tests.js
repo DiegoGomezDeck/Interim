@@ -770,6 +770,14 @@ function testCommittedRunsMarkTheirCommands(report) {
   report.check('runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace', unmarked.length === 0, JSON.stringify(unmarked));
 }
 
+function testCommittedRunsFeatureAFew(report) {
+  const runs     = committedRuns();
+  const featured = runs.filter(({ run }) => run.featured === true).map(({ file }) => file);
+  const wrong    = runs.filter(({ run }) => run.featured !== undefined && run.featured !== true && run.featured !== false).map(({ file, run }) => ({ file, featured: run.featured }));
+  report.check('runs: some committed runs say featured true, not all, so the launcher starts on a few, and none says featured anything but true or false',
+        featured.length > 0 && featured.length < runs.length && wrong.length === 0, JSON.stringify({ featured, wrong }));
+}
+
 function testCommittedRunsNameTheirScreenshots(report) {
   const runs    = committedRuns();
   const unnamed = runs.filter(({ file, run }) => run.screenshot !== 'screenshots/' + file.replace(/\.json$/, '.png')).map(({ file, run }) => ({ file, screenshot: run.screenshot }));
@@ -1801,6 +1809,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysItCannotFetchTheRun(report, browser, origin),
     report => testCommittedRunsSayWhatTheyAreAndWhatToDo(report),
     report => testCommittedRunsNameTheirScreenshots(report),
+    report => testCommittedRunsFeatureAFew(report),
     report => testCommittedRunsMarkTheirCommands(report),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
