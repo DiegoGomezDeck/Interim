@@ -11,6 +11,7 @@
 #include "SpeedMeter.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
+#include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/NewDispatchPROMChip.hpp"
@@ -52,7 +53,7 @@ private:
   void reportActivity() const;
 
 public:
-  AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms);
+  AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms, const ControlMemoryConfiguration* controlMemory);
 
   AltoAlan_Emscripten(const AltoAlan_Emscripten&) = delete;
 

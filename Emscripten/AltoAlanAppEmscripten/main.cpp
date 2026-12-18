@@ -1,4 +1,5 @@
 #include "AltoAlan_Emscripten.hpp"
+#include "ControlRAMSize.hpp"
 #include "MonospaceConsoleText.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
@@ -43,17 +44,17 @@ static DiskPackFile* loadPack(DiskUnit unit, const std::string& diskPath) {
   return pack;
 }
 
-static void createAlto(const std::string& promFolder, const std::string& disk0Path, const std::string& disk1Path) {
+static void createAlto(const std::string& promFolder, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
   proms = new PROMImageFiles(promFolder);
-  alto  = new AltoAlan_Emscripten(CANVAS_ID, proms);
+  alto  = new AltoAlan_Emscripten(CANVAS_ID, proms, &ControlRAMSize::named(controlRAM));
   pack0 = loadPack(DiskUnit::DP0, disk0Path);
   pack1 = loadPack(DiskUnit::DP1, disk1Path);
 }
 
-static std::string startAlto(const std::string& promFolder, const std::string& disk0Path, const std::string& disk1Path) {
+static std::string startAlto(const std::string& promFolder, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
   forgetAlto();
   try {
-    createAlto(promFolder, disk0Path, disk1Path);
+    createAlto(promFolder, controlRAM, disk0Path, disk1Path);
   }
   catch (const std::exception& failure) {
     forgetAlto();

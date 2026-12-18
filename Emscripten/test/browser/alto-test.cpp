@@ -1,4 +1,5 @@
 #include "AltoAlan_Emscripten.hpp"
+#include "ControlRAMSize.hpp"
 #include "TestReport.hpp"
 #include "fakes/PROMImagesFake.hpp"
 
@@ -68,7 +69,7 @@ int main() {
   countFramesRequested();
   createCanvas();
   erasePROMs();
-  AltoAlan_Emscripten* alto = new AltoAlan_Emscripten(CANVAS_ID, &erasedPROMs);
+  AltoAlan_Emscripten* alto = new AltoAlan_Emscripten(CANVAS_ID, &erasedPROMs, &ControlRAMSize::named("1K"));
   alto->start();
   delete alto;
   emscripten_async_call(countFramesAfterTheDeletion, NULL, WAIT_MILLIS);

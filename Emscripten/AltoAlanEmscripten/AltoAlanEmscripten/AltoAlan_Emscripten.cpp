@@ -15,7 +15,7 @@ static void AltoAlan_Emscripten_step(void* userData) {
   ((AltoAlan_Emscripten*) userData)->step();
 }
 
-AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms) :
+AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms, const ControlMemoryConfiguration* controlMemory) :
   _microcode(proms),
   _constants(proms),
   _dispatchChip(),
@@ -34,6 +34,7 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _audioOutput()
 {
   _alto.configureDispatchPROM(&_dispatch);
+  _alto.configureControlMemory(controlMemory);
   _alto.connectMouse(_devices.mouse());
   _activity.connectAudioSink(&_dac, _audioOutput.sink());
 }
