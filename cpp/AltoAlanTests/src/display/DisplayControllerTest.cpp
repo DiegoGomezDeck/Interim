@@ -277,6 +277,11 @@ TEST_CASE("DisplayController wakes DVT every 98000 microcycles, 16.66 ms, 875 ha
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == fieldCycles);
 }
 
+TEST_CASE("DisplayController::FIELD_CYCLES is the 98000 microcycles of a field between two DVT wakeups, 875 half scanlines of 112 microcycles") {
+  const long long fieldCycles = DisplayController::FIELD_CYCLES;
+  CHECK(fieldCycles == 98000);
+}
+
 TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT, CURT and DVT and their first instruction does for DHT, DVT and CURT") {
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
