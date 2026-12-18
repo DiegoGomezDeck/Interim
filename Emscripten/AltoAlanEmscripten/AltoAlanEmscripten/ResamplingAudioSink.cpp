@@ -6,10 +6,9 @@ float ResamplingAudioSink::level(unsigned short sample) {
 }
 
 ResamplingAudioSink::ResamplingAudioSink(int framesPerSecond) :
-  _framesPerSecond(framesPerSecond),
   _queue(QUEUE_SAMPLES),
-  _sample(SILENCE),
-  _phase(framesPerSecond)
+  _clock(framesPerSecond),
+  _sample(SILENCE)
 {
 }
 
@@ -18,16 +17,13 @@ void ResamplingAudioSink::writeSample(long long cycle, unsigned short sample) {
 }
 
 float ResamplingAudioSink::nextLevel() {
-  while (_phase >= _framesPerSecond) {
-    _phase -= _framesPerSecond;
-    holdNextSample();
-  }
-  _phase += SAMPLES_PER_SECOND;
+  holdSamplesUntil(_clock.cycle());
+  _clock.advance();
   return level(_sample);
 }
 
-void ResamplingAudioSink::holdNextSample() {
-  if (!_queue.isEmpty()) {
+void ResamplingAudioSink::holdSamplesUntil(long long cycle) {
+  while (!_queue.isEmpty() && _queue.first().cycle <= cycle) {
     _sample = _queue.remove().sample;
   }
 }

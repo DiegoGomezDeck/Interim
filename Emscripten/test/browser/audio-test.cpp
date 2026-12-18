@@ -1,6 +1,7 @@
 #include "AudioOutput_Emscripten.hpp"
-#include "ResamplingAudioSink.hpp"
+#include "PlaybackClock.hpp"
 #include "TestReport.hpp"
+#include "timing/Scheduler.hpp"
 
 #include <emscripten/em_js.h>
 #include <emscripten/val.h>
@@ -11,8 +12,9 @@
 using emscripten::val;
 
 
-static const unsigned short HALF_UP   = 0140000;
-static const unsigned short HALF_DOWN = 0040000;
+static const unsigned short HALF_UP                = 0140000;
+static const unsigned short HALF_DOWN              = 0040000;
+static const long long      TEN_MILLISECOND_CYCLES = PlaybackClock::NANOSECONDS_PER_SECOND / 100 / Scheduler::CYCLE_NANOSECONDS;
 
 EM_JS(void, recordAudioNodes, (), {
   window.altoAlanAudio = { processors: [], connections: [], resumes: 0, closes: 0 };
@@ -84,14 +86,14 @@ static void checkSilence() {
 static void checkSamples() {
   AudioOutput_Emscripten output;
   output.sink()->writeSample(0, HALF_UP);
-  output.sink()->writeSample(0, HALF_DOWN);
+  output.sink()->writeSample(TEN_MILLISECOND_CYCLES, HALF_DOWN);
   val       processor  = lastProcessor();
   const int rate       = processor["context"]["sampleRate"].as<int>();
-  const int held       = (int) std::ceil((double) rate / ResamplingAudioSink::SAMPLES_PER_SECOND);
+  const int held       = (int) std::ceil((double) (TEN_MILLISECOND_CYCLES * Scheduler::CYCLE_NANOSECONDS * rate) / PlaybackClock::NANOSECONDS_PER_SECOND);
   val       channel    = process(processor);
   const int up         = framesAtLevel(channel, 0.5f);
   const int down       = framesAtLevel(channel, -0.5f);
-  TestReport::check("AudioOutput_Emscripten plays the samples written to its sink at its AudioContext's rate, " + std::to_string(rate) + " Hz: the first for " + std::to_string(held) + " frames", up == held, std::to_string(up));
+  TestReport::check("AudioOutput_Emscripten plays each sample written to its sink from its cycle at its AudioContext's rate, " + std::to_string(rate) + " Hz: the first, 10 ms before the second, for " + std::to_string(held) + " frames", up == held, std::to_string(up));
   TestReport::check("AudioOutput_Emscripten repeats the last sample to the end of the block", down == AudioOutput_Emscripten::BLOCK_FRAMES - held, std::to_string(down));
 }
 
