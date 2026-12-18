@@ -14,7 +14,7 @@
 
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 
-@interface SceneDelegate () <RunListDelegate>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate>
 @end
 
 @implementation SceneDelegate {
@@ -48,11 +48,21 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
   _altoAlan                      = std::make_unique<AltoAlan_iPad>(AltoAlanBundle::promFolder(), _catalogue->run(index), AltoAlanBundle::restrictedFolder());
-  self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() input:_altoAlan->input()];
+  AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() input:_altoAlan->input()];
+  alto.delegate                  = self;
+  self.window.rootViewController = alto;
   _pointerMouse                  = [[PointerMouse alloc] initWithScreenView:_altoAlan->screenView() pointer:_altoAlan->pointer()];
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+}
+
+- (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {
+  [_displayLink invalidate];
+  _displayLink  = nil;
+  _pointerMouse = nil;
+  [self showRunList];
+  _altoAlan = nullptr;
 }
 
 - (void)sceneDidDisconnect:(UIScene*)scene {
