@@ -822,32 +822,49 @@ function servedPNG(route) {
   return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
 }
 
-async function testLauncherShowsTheScreenshotOfARun(report, browser, origin) {
-  const pictured = { name: 'Pictured', screenshot: 'screenshots/pictured.png', drive0: null };
-  const missing  = { name: 'Missing', screenshot: 'screenshots/missing.png', drive0: null };
-  const plain    = { name: 'Plain', drive0: null };
-  const context  = await browser.newContext();
-  const page     = await context.newPage();
-  const log      = watch(page);
-  await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(['pictured.json', 'missing.json', 'plain.json']) }));
-  await page.route('**/runs/pictured.json', servedRun(pictured));
-  await page.route('**/runs/missing.json', servedRun(missing));
-  await page.route('**/runs/plain.json', servedRun(plain));
-  await page.route('**/restricted/screenshots/pictured.png', servedPNG);
-  await page.route('**/restricted/screenshots/missing.png', notFound);
+function servedScreenshotList(paths) {
+  return ['**/app/screenshots.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(paths) })];
+}
+
+async function launcherThumbnails(browser, origin, runs, routes) {
+  const context = await browser.newContext();
+  const page    = await context.newPage();
+  const log     = watch(page);
+  await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(runs.map(run => run.name + '.json')) }));
+  for (const run of runs) {
+    await page.route('**/runs/' + run.name + '.json', servedRun(run));
+  }
+  for (const [url, handler] of routes) {
+    await page.route(url, handler);
+  }
   await page.goto(origin + '/app/');
-  await page.waitForFunction(() => document.querySelectorAll('#runs > li').length >= 3, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  await page.waitForFunction(() => document.querySelector('#runs .thumbnail img') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  await page.waitForFunction(count => document.querySelectorAll('#runs > li').length >= count, runs.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  await page.waitForLoadState('networkidle');
   const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs > li')).map(card => {
     const thumbnail = card.firstElementChild;
     return { thumbnailFirst: thumbnail.classList.contains('thumbnail'), images: Array.from(card.querySelectorAll('img')).map(image => ({ src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0, inThumbnail: image.parentElement === thumbnail })), text: thumbnail.textContent };
   }));
-  report.check('app: the launcher shows the screenshot of a run, its path relative to restricted/, as the thumbnail on top of its own card, and "No screenshot" there for a run with no screenshot or whose screenshot cannot be fetched',
-        JSON.stringify(shown) === JSON.stringify([{ thumbnailFirst: true, images: [{ src: 'restricted/screenshots/pictured.png', loaded: true, inThumbnail: true }], text: '' }, { thumbnailFirst: true, images: [], text: 'No screenshot' }, { thumbnailFirst: true, images: [], text: 'No screenshot' }]), JSON.stringify(shown));
-  const fetched = log.requests.filter(request => request.endsWith('.png'));
-  report.check('app: the launcher fetches only the screenshots the runs name', JSON.stringify(fetched.sort()) === JSON.stringify(['/app/restricted/screenshots/missing.png', '/app/restricted/screenshots/pictured.png']), JSON.stringify(fetched));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+  return { shown, fetched: log.requests.filter(request => request.endsWith('.png')).sort(), errors: log.errors };
+}
+
+const NO_SCREENSHOT_CARD = { thumbnailFirst: true, images: [], text: 'No screenshot' };
+
+async function testLauncherShowsTheScreenshotOfARun(report, browser, origin) {
+  const pictured = { name: 'pictured', screenshot: 'screenshots/pictured.png', drive0: null };
+  const missing  = { name: 'missing', screenshot: 'screenshots/missing.png', drive0: null };
+  const unsaved  = { name: 'unsaved', screenshot: 'screenshots/unsaved.png', drive0: null };
+  const plain    = { name: 'plain', drive0: null };
+  const listed   = await launcherThumbnails(browser, origin, [pictured, missing, unsaved, plain],
+                         [servedScreenshotList(['screenshots/pictured.png', 'screenshots/missing.png']), ['**/restricted/screenshots/pictured.png', servedPNG], ['**/restricted/screenshots/missing.png', notFound]]);
+  report.check('app: the launcher shows the screenshot of a run, its path relative to restricted/, as the thumbnail on top of its own card, and "No screenshot" there for a run with no screenshot, one not saved or one that cannot be fetched',
+        JSON.stringify(listed.shown) === JSON.stringify([{ thumbnailFirst: true, images: [{ src: 'restricted/screenshots/pictured.png', loaded: true, inThumbnail: true }], text: '' }, NO_SCREENSHOT_CARD, NO_SCREENSHOT_CARD, NO_SCREENSHOT_CARD]), JSON.stringify(listed.shown));
+  report.check('app: the launcher asks only for the screenshots that the runs name and screenshots.json lists as saved, so a run whose screenshot is not saved asks for nothing',
+        JSON.stringify(listed.fetched) === JSON.stringify(['/app/restricted/screenshots/missing.png', '/app/restricted/screenshots/pictured.png']), JSON.stringify(listed.fetched));
+  const unlisted = await launcherThumbnails(browser, origin, [pictured, plain], [['**/app/screenshots.json', notFound], ['**/restricted/screenshots/pictured.png', servedPNG]]);
+  report.check('app: with no screenshots.json, as from a server that is not serve-wasm.sh, the launcher asks for no screenshot and shows No screenshot on every card',
+        JSON.stringify(unlisted.fetched) === '[]' && JSON.stringify(unlisted.shown) === JSON.stringify([NO_SCREENSHOT_CARD, NO_SCREENSHOT_CARD]), JSON.stringify(unlisted));
+  report.check('app: no page errors', listed.errors.length === 0 && unlisted.errors.length === 0, JSON.stringify(listed.errors.concat(unlisted.errors)));
 }
 
 function cardBoxes() {
@@ -884,7 +901,7 @@ async function launcherBoxesAt(browser, origin, width, routes) {
 
 async function testLauncherShowsTheRunsAsAGridOfCards(report, browser, origin) {
   const files  = ['a.json', 'b.json', 'c.json', 'd.json', 'e.json'];
-  const routes = [['**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(files) })], ['**/restricted/screenshots/*.png', servedPNG]]
+  const routes = [['**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(files) })], servedScreenshotList(['screenshots/0.png', 'screenshots/2.png', 'screenshots/4.png']), ['**/restricted/screenshots/*.png', servedPNG]]
     .concat(files.map((file, index) => ['**/runs/' + file, servedRun({ name: 'Run ' + index, description: 'A run', help: index === 0 ? 'A longer help that takes more than one line in a card of the grid, to see that the cards stay aligned.' : 'Type `?`', screenshot: index % 2 === 0 ? 'screenshots/' + index + '.png' : undefined, drive0: 'contralto2/Disks/' + index + '.dsk' })]));
   const wide   = await launcherBoxesAt(browser, origin, 1280, routes);
   const cards  = wide.boxes.cards;

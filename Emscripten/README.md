@@ -138,8 +138,11 @@ A run names what the Alto runs. It is a JSON file:
   never types the help: the user does. A command between backticks (`` `resume xmsmall.boot` ``) shows in monospace,
   without them; the rest is plain text, never HTML.
 - `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The launcher shows it as the
-  thumbnail on top of the run's card; No screenshot when absent or when it cannot be fetched. A screenshot of Xerox
-  software is restricted material, so it is never committed: it lives in `resources/restricted/`, which git ignores.
+  thumbnail on top of the run's card; No screenshot when absent, not saved or when it cannot be fetched. The launcher
+  asks only for the screenshots listed in the page's `screenshots.json`, which `./serve-wasm.sh` writes at start from
+  `resources/restricted/screenshots/` (`tools/list-screenshots.sh`), so a run with no saved screenshot causes no 404.
+  A screenshot of Xerox software is restricted material, so it is never committed: it lives in
+  `resources/restricted/`, which git ignores, and `./fetch-resources.sh` keeps `screenshots/` there.
   Each committed run names `screenshots/<run>.png`.
 - `system`: `"Alto II XM"`, the default when absent, or `"Alto I"`, which the Smalltalk-72 Music System needs.
   Explicit, never guessed from the pack. Shown next to the name and in the launcher.
@@ -221,7 +224,8 @@ button.
 The Screenshot button, enabled while an Alto runs, downloads the Alto screen (the canvas, 606x808) as a PNG named
 after the run file (`st80-maststlk.png`, `alto.png` with no run). Like Download pack it is outside the canvas: Esc
 frees the pointer to reach it. To add a run's screenshot, press Screenshot when the screen shows what you want and save
-the PNG as `resources/restricted/screenshots/<run>.png`; the launcher shows it at the next reload, no build needed.
+the PNG as `resources/restricted/screenshots/<run>.png`, then restart `./serve-wasm.sh` (it lists the saved
+screenshots) and reload; no build needed.
 
 ## Hardware activity
 

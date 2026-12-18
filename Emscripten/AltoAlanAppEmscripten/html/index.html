@@ -47,6 +47,8 @@
       var STANDARD_SYSTEM = "Alto II XM";
       var STANDARD_CRAM   = "1K";
       var NO_SCREENSHOT   = "No screenshot";
+      var SCREENSHOTS     = "screenshots.json";
+      var NONE_SAVED      = [];
 
       function fetchJSON(url) {
         return fetch(url).then(function(response) {
@@ -65,7 +67,7 @@
         return created;
       }
 
-      function runCard(file, run) {
+      function runCard(file, run, saved) {
         var card  = element("li");
         var body  = element("div", "body");
         var title = element("h2");
@@ -77,7 +79,7 @@
         appendLine(body, "description", run.description);
         appendLine(body, "help", run.help);
         body.append(details(run));
-        card.append(thumbnail(run.screenshot), body);
+        card.append(thumbnail(saved.includes(run.screenshot) ? run.screenshot : null), body);
         return card;
       }
 
@@ -124,8 +126,12 @@
         }
       }
 
-      function fetchRunCard(file) {
-        return fetchJSON(RUN_FOLDER + file).then(function(run) { return runCard(file, run); });
+      function fetchRunCard(file, saved) {
+        return fetchJSON(RUN_FOLDER + file).then(function(run) { return runCard(file, run, saved); });
+      }
+
+      function fetchSavedScreenshots() {
+        return fetchJSON(SCREENSHOTS).catch(function() { return NONE_SAVED; });
       }
 
       function showRuns(cards) {
@@ -133,8 +139,8 @@
         cards.forEach(function(card) { list.append(card); });
       }
 
-      fetchJSON(RUN_LIST)
-        .then(function(files) { return Promise.all(files.map(fetchRunCard)); })
+      Promise.all([fetchJSON(RUN_LIST), fetchSavedScreenshots()])
+        .then(function(lists) { return Promise.all(lists[0].map(function(file) { return fetchRunCard(file, lists[1]); })); })
         .then(showRuns)
         .catch(function(failure) { document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message; });
     </script>
