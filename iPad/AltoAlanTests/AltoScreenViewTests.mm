@@ -15,6 +15,7 @@ static const CGFloat        ALTO_HEIGHT      = 808;
 static const CGFloat        ALTO_POINT_ROOM  = 834 / ALTO_WIDTH;
 static const CGFloat        HALF_POINT       = 0.5;
 static const CGRect         IPAD_11_PAGE     = { { 0, 0 }, { 834, 1134 } };
+static const CGRect         IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
 static const unsigned char  BLACK            = 0;
 static const unsigned char  WHITE            = 255;
 static const unsigned short ALTERNATE_POINTS = 0125252;
@@ -80,6 +81,29 @@ static const unsigned short ALTERNATE_POINTS = 0125252;
 - (void)testTellsHowManyAltoPointsAPointOfTheIPadIs {
   [_view layoutIfNeeded];
   XCTAssertEqualWithAccuracy(_view.altoPointsPerPoint, ALTO_WIDTH / 834, 0.001);
+}
+
+- (void)testTakesAllThePageThePanelsLeaveFreeWhenAntialiased {
+  const CGRect free = CGRectMake(0, 0, 634, 1194);
+  XCTAssertTrue(CGRectEqualToRect([_view frameInPage:IPAD_11_PRO_PAGE free:free], free));
+}
+
+- (void)testKeepsItsSizeOnTheWholePageCentredInThePageThePanelsLeaveFreeWhenPixelPerfect {
+  [_view showPixelPerfect];
+  const CGRect frame = [_view frameInPage:IPAD_11_PRO_PAGE free:CGRectMake(0, 0, 634, 1194)];
+  XCTAssertTrue(CGSizeEqualToSize(frame.size, IPAD_11_PRO_PAGE.size), @"%@", NSStringFromCGRect(frame));
+  XCTAssertEqualWithAccuracy(CGRectGetMidX(frame), 317, HALF_POINT);
+}
+
+- (void)testAsksItsSuperviewToPlaceItAgainWhenItsScalingChanges {
+  UIView* page = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
+  [page addSubview:_view];
+  [page layoutIfNeeded];
+  [_view showPixelPerfect];
+  XCTAssertTrue(page.layer.needsLayout);
+  [page layoutIfNeeded];
+  [_view showAntialiased];
+  XCTAssertTrue(page.layer.needsLayout);
 }
 
 - (void)testLeavesRoomForTheMouseButtonsUnderTheScreen {

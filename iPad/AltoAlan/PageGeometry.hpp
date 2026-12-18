@@ -1,0 +1,27 @@
+#ifndef PageGeometry_hpp
+#define PageGeometry_hpp
+
+#import <CoreGraphics/CoreGraphics.h>
+
+#include "PagePoint.hpp"
+#include "PageRect.hpp"
+
+
+class PageGeometry {
+public:
+  static PageRect rectOf(CGRect rect) {
+    return PageRect(rect.origin.x, rect.origin.y, rect.size.width, rect.size.height);
+  }
+
+  static CGRect cgRectOf(const PageRect& rect) {
+    return CGRectMake(rect.minX(), rect.minY(), rect.width(), rect.height());
+  }
+
+  static PagePoint pointOf(CGPoint point) {
+    return PagePoint(point.x, point.y);
+  }
+
+};
+
+
+#endif

@@ -21,4 +21,6 @@ class AltoScreen;
 
 - (void)showAntialiased;
 
+- (CGRect)frameInPage:(CGRect)page free:(CGRect)free;
+
 @end

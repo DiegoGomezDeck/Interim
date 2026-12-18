@@ -1,8 +1,10 @@
 #import "AltoScreenView.h"
 
 #import "AltoScreenImage.hpp"
+#import "PageGeometry.hpp"
 
 #include "AntialiasedScaling.hpp"
+#include "PageSize.hpp"
 #include "PixelPerfectScaling.hpp"
 
 #include <cmath>
@@ -50,12 +52,23 @@
 
 - (void)showPixelPerfect {
   _scaling = std::make_unique<PixelPerfectScaling>();
-  [self setNeedsLayout];
+  [self placeAgain];
 }
 
 - (void)showAntialiased {
   _scaling = std::make_unique<AntialiasedScaling>();
+  [self placeAgain];
+}
+
+- (void)placeAgain {
   [self setNeedsLayout];
+  [self.superview setNeedsLayout];
+}
+
+- (CGRect)frameInPage:(CGRect)page free:(CGRect)free {
+  const PageSize alto(_size.width, _size.height);
+  const PageRect frame = _scaling->screenViewFrame(PageGeometry::rectOf(page), PageGeometry::rectOf(free), alto, self.traitCollection.displayScale);
+  return PageGeometry::cgRectOf(frame);
 }
 
 - (void)layoutSubviews {
