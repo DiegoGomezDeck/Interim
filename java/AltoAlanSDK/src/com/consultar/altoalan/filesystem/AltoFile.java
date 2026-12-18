@@ -6,24 +6,25 @@ public class AltoFile {
 
    private static final int PAGE_BYTES = 512;
 
-   private DiskPack          _pack;
-   private final DiskAddress _leader;
+   private DiskPack  _pack;
+   private final int _leaderVDA;
 
-   private void BABEL_CANT_CONVERT_3() {
-      BABEL_CANT_CONVERT("AltoFile.hpp:17: A copy of DiskAddress with its implicit copy constructor (Java has none): use a const DiskAddress&, or write the copy constructor");
+   public AltoFile(DiskPack pack, final DiskAddress leader) {
+      _pack      = pack;
+      _leaderVDA = leader.vda();
    }
 
    public final DiskAddress leader() {
-      BABEL_CANT_CONVERT("AltoFile.cpp:14: A copy of DiskAddress with its implicit copy constructor (Java has none): use a const DiskAddress&, or write the copy constructor");
+      return DiskAddress.fromVDA(_leaderVDA);
    }
 
    public final LeaderPage leaderPage() {
-      return new LeaderPage(_pack, _leader);
+      return new LeaderPage(_pack, leader());
    }
 
    public final int length() {
       int       length = 0;
-      FilePages pages  = new FilePages(_pack, _leader);
+      FilePages pages  = new FilePages(_pack, leader());
       while (pages.hasNext()) {
          final PageLabel label = new PageLabel(_pack, pages.next());
          length += label.isLast() ? label.nbytes() : AltoFile.PAGE_BYTES;

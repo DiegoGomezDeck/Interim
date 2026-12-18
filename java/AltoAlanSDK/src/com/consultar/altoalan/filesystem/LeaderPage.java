@@ -14,11 +14,12 @@ public class LeaderPage {
    private static final int BYTE_MASK    = 0xFF;
    private static final int DOT          = '.';
 
-   private DiskPack          _pack;
-   private final DiskAddress _address;
+   private DiskPack  _pack;
+   private final int _vda;
 
    private short dataWord(int word) {
-      return _pack.read(_address.cylinder(), _address.head(), _address.sector(), DiskRecord.DATA, word);
+      final DiskAddress address = DiskAddress.fromVDA(_vda);
+      return _pack.read(address.cylinder(), address.head(), address.sector(), DiskRecord.DATA, word);
    }
 
    private int nameByte(int index) {
@@ -37,8 +38,9 @@ public class LeaderPage {
       return bcplLength() > 0 && nameByte(bcplLength()) == LeaderPage.DOT;
    }
 
-   private void BABEL_CANT_CONVERT_14() {
-      BABEL_CANT_CONVERT("LeaderPage.hpp:32: A copy of DiskAddress with its implicit copy constructor (Java has none): use a const DiskAddress&, or write the copy constructor");
+   public LeaderPage(DiskPack pack, final DiskAddress address) {
+      _pack = pack;
+      _vda  = address.vda();
    }
 
    public final AltoTime created() {
