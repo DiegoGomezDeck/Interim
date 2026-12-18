@@ -1,6 +1,6 @@
 # AltoAlan for iPad
 
-A UIKit app in Objective-C++ (iPadOS 17, portrait) that shows the Alto's screen: 606 by 808 points, one for each Alto
+A UIKit app in Objective-C++ (iPadOS 17, portrait) that boots the Alto from `xmsmall.dsk` and shows its screen: 606 by 808 points, one for each Alto
 point, magnified with the nearest pixel.
 
 ## Build
@@ -13,6 +13,7 @@ point, magnified with the nearest pixel.
 
 ## Layout
 
-- `AltoAlan/`: the app. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
+- `AltoAlan/`: the app. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an `AltoAlanSession`
+  (`cpp/AltoAlanHost`) at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` centers it, and `AltoAlanBundle` finds the PROMs and the disk in the app.
 - `AltoAlanTests/`: XCTest tests, run inside the app.

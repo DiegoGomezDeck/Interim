@@ -1,16 +1,14 @@
 #import "SceneDelegate.h"
 
-#import "AltoScreenView.h"
+#import "AltoAlanBundle.hpp"
+#import "AltoAlan_iPad.hpp"
 #import "AltoViewController.h"
-
-#include "FrameBufferScreen.hpp"
-#include "display/FrameBuffer.hpp"
 
 #include <memory>
 
 @implementation SceneDelegate {
-  std::unique_ptr<FrameBuffer>       _frame;
-  std::unique_ptr<FrameBufferScreen> _screen;
+  std::unique_ptr<AltoAlan_iPad> _altoAlan;
+  CADisplayLink*                 _displayLink;
 }
 
 @synthesize window = _window;
@@ -18,13 +16,20 @@
 - (void)scene:(UIScene*)scene
     willConnectToSession:(UISceneSession*)session
                  options:(UISceneConnectionOptions*)connectionOptions {
-  _frame  = std::make_unique<FrameBuffer>();
-  _screen = std::make_unique<FrameBufferScreen>(_frame.get());
-  AltoScreenView* screenView     = [[AltoScreenView alloc] initWithScreen:_screen.get()];
+  _altoAlan                      = std::make_unique<AltoAlan_iPad>(AltoAlanBundle::promFolder(), AltoAlanBundle::diskPath("xmsmall.dsk"));
   self.window                    = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*)scene];
-  self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:screenView];
+  self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView()];
   [self.window makeKeyAndVisible];
-  [screenView showFrame];
+  _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
+  [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+}
+
+- (void)sceneDidDisconnect:(UIScene*)scene {
+  [_displayLink invalidate];
+}
+
+- (void)step {
+  _altoAlan->step();
 }
 
 @end

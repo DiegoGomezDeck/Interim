@@ -7,10 +7,6 @@
 	objects = {
 		A170A1A00000000000000001 /* AltoAlan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AltoAlan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A170A1A00000000000000002 /* AltoAlanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AltoAlanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A170A1A00000000000000003 /* ScreenRGBA.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = ScreenRGBA.cpp; path = ../Emscripten/AltoAlanEmscripten/AltoAlanEmscripten/ScreenRGBA.cpp; sourceTree = "<group>"; };
-		A170A1A00000000000000004 /* FrameBufferScreen.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = FrameBufferScreen.cpp; path = ../Emscripten/AltoAlanEmscripten/AltoAlanEmscripten/FrameBufferScreen.cpp; sourceTree = "<group>"; };
-		A170A1A00000000000000005 /* ScreenRGBA.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000000003; };
-		A170A1A00000000000000006 /* FrameBufferScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000000004; };
 		A170A1A00000000000000010 /* AltoAlan */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = AltoAlan;
@@ -37,6 +33,22 @@
 			sourceTree = "<group>";
 		};
 		A170A1A00000000000000014 = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = A170A1A00000000000000040;
+		};
+		A170A1A00000000000000021 /* AltoAlanHost */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A170A1A00000000000000015,
+			);
+			name = AltoAlanHost;
+			path = ../cpp/AltoAlanHost;
+			sourceTree = "<group>";
+		};
+		A170A1A00000000000000015 = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				README.md,
@@ -139,15 +151,6 @@
 			name = Restricted;
 			sourceTree = "<group>";
 		};
-		A170A1A00000000000000021 = {
-			isa = PBXGroup;
-			children = (
-				A170A1A00000000000000003,
-				A170A1A00000000000000004,
-			);
-			name = AltoAlanHost;
-			sourceTree = "<group>";
-		};
 		A170A1A00000000000000022 = {
 			isa = PBXGroup;
 			children = (
@@ -161,8 +164,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A170A1A00000000000000005,
-				A170A1A00000000000000006,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -219,6 +220,7 @@
 				A170A1A00000000000000010,
 				A170A1A00000000000000012,
 				A170A1A00000000000000013,
+				A170A1A00000000000000021,
 			);
 			name = AltoAlan;
 			productName = AltoAlan;
@@ -302,7 +304,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/AltoAlan",
-					"$(PROJECT_DIR)/../Emscripten/test/unit",
+					"$(PROJECT_DIR)/../cpp/AltoAlanTests/src/fakes",
 				);
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -325,7 +327,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/AltoAlan",
-					"$(PROJECT_DIR)/../Emscripten/test/unit",
+					"$(PROJECT_DIR)/../cpp/AltoAlanTests/src/fakes",
 				);
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -366,7 +368,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(PROJECT_DIR)/../cpp/AltoAlan",
 					"$(PROJECT_DIR)/../cpp/AltoAlanPlatform",
-					"$(PROJECT_DIR)/../Emscripten/AltoAlanEmscripten/AltoAlanEmscripten",
+					"$(PROJECT_DIR)/../cpp/AltoAlanHost",
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
@@ -399,7 +401,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(PROJECT_DIR)/../cpp/AltoAlan",
 					"$(PROJECT_DIR)/../cpp/AltoAlanPlatform",
-					"$(PROJECT_DIR)/../Emscripten/AltoAlanEmscripten/AltoAlanEmscripten",
+					"$(PROJECT_DIR)/../cpp/AltoAlanHost",
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
