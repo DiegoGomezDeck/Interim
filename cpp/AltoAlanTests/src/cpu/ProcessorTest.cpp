@@ -748,6 +748,21 @@ TEST_CASE("Processor completes a software boot by waking the disk sector task an
   CHECK_FALSE(processor.priorityEncoder()->hasWakeup(Task::KWD));
 }
 
+TEST_CASE("Processor lets the NEXT modification of the microinstruction that completes a software boot modify the NEXT of the emulator's microinstruction at 0, as ContrAlto 2 keeps the task's next modifier through CPU.SoftReset (manual BRANCHING)") {
+  const int                  r6       = 6;
+  const int                  modified = BOOTING | 1;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
+  memory.store(BOOTING, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::BUS_EQUALS_ZERO, KEEP, KEEP), AFTER_BOOTING));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == EMULATOR_START);
+  CHECK(processor.mpc(Task::EMULATOR) == modified);
+}
+
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
   const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};

@@ -108,10 +108,11 @@ void Processor::cycle() {
   completeSWMODE(executingTask);
   const bool softwareBoot = takesSoftwareBoot();
   fetch();
-  _mpc[(int) fetchingTask] |= execute(instruction, executingTask);
+  const int modifier = execute(instruction, executingTask);
   if (softwareBoot) {
     silentBoot();
   }
+  _mpc[(int) fetchingTask] |= modifier;
   if (_onDeckTask != executingTask) {
     taskSpecificFunctions(_onDeckTask)->switchedTo();
   }
