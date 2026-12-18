@@ -7,6 +7,7 @@ import com.consultar.altoalan.cpu.Mouse;
 import com.consultar.altoalan.cpu.Processor;
 import com.consultar.altoalan.cpu.Registers;
 import com.consultar.altoalan.cpu.Task;
+import com.consultar.altoalan.cpu.TaskSpecificFunctions;
 import com.consultar.altoalan.disk.DiskController;
 import com.consultar.altoalan.disk.DiskPack;
 import com.consultar.altoalan.disk.DiskUnit;
@@ -99,6 +100,14 @@ public class AltoII {
 
    public final void loadPack(DiskUnit unit, DiskPack pack) {
       _diskController.loadPack(unit, pack);
+   }
+
+   public final TaskSpecificFunctions taskSpecificFunctions(Task task) {
+      return _processor.taskSpecificFunctions(task);
+   }
+
+   public final void connect(Task task, TaskSpecificFunctions functions) {
+      _processor.connect(task, functions);
    }
 
    public final void connectMouse(Mouse mouse) {

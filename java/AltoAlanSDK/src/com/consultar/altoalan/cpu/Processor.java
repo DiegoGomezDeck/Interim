@@ -37,10 +37,6 @@ public class Processor {
       }
    }
 
-   private TaskSpecificFunctions taskSpecificFunctions(Task task) {
-      return _taskSpecificFunctions[task.getValue()];
-   }
-
    private boolean isSuspended(final MicroInstruction instruction) {
       if (instruction.f1() == SpecialFunction1.LOAD_MAR) {
          return !_memoryInterface.isReadyForMAR();
@@ -327,6 +323,10 @@ public class Processor {
 
    public final void connect(Task task, TaskSpecificFunctions functions) {
       _taskSpecificFunctions[task.getValue()] = functions;
+   }
+
+   public final TaskSpecificFunctions taskSpecificFunctions(Task task) {
+      return _taskSpecificFunctions[task.getValue()];
    }
 
    public final void connectEthernet(EthernetInterface ethernet) {
