@@ -193,6 +193,7 @@ serveWasm() {
       exit 1
    fi
    ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
+   "${ROOT}/tools/list-screenshots.sh" "${RESOURCES}/restricted" > "${page}/screenshots.json"
    echo "AltoAlan: http://127.0.0.1:${port}/"
    python3 -m http.server "${port}" --bind 127.0.0.1 --directory "${page}"
 }

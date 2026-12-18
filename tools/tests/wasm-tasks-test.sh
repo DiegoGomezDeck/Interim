@@ -141,4 +141,11 @@ WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveW
 assertRecorded "python3 -m http.server 9000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/debug/app" \
    "serveWasm debug 9000 serves the debug page on port 9000"
 
+mkdir -p "${FAKE_RESOURCES}/restricted/screenshots"
+touch "${FAKE_RESOURCES}/restricted/screenshots/games.png"
+
+WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+assertEquals '["screenshots/games.png"]' "$(cat "${FAKE_BUILD}/release/app/screenshots.json" 2>&1)" \
+   "serveWasm writes the page's screenshots.json, the screenshots saved in resources/restricted/screenshots/, so the launcher asks only for those"
+
 [ "${FAILURES}" -eq 0 ]
