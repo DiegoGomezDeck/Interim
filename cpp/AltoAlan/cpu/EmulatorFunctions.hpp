@@ -3,7 +3,9 @@
 
 #include "cpu/BusSource.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
+#include "cpu/DispatchMemory.hpp"
 #include "cpu/EthernetInterface.hpp"
+#include "cpu/ManualDispatchTable.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/NoEthernetInterface.hpp"
 #include "cpu/Registers.hpp"
@@ -20,23 +22,8 @@ private:
   static const int            ACCUMULATOR_BITS  = 3;
   static const int            NONE              = 0;
   static const int            NEXT_6            = 010;
+  static const int            IDISP_PAGE        = 0200;
   static const int            SH_COMPLEMENT     = 3;
-  static const int            JUMP_GROUP        = 0;
-  static const int            LDA               = 1;
-  static const int            STA               = 2;
-  static const int            LDA_DISPATCH      = 4;
-  static const int            STA_DISPATCH      = 5;
-  static const int            CONVERT_IR_4_TO_7 = 6;
-  static const int            CONVERT_DISPATCH  = 016;
-  static const int            CONVERT_IR_3_TO_7 = 016;
-  static const int            AUGMENTED         = 3;
-  static const int            CYCLE             = 0;
-  static const int            NOPAR             = 2;
-  static const int            JSRII             = 011;
-  static const int            JSRIS             = 012;
-  static const int            SWAT              = 037;
-  static const int            SWAT_DISPATCH     = 017;
-  static const int            TRAP_DISPATCH     = 016;
   static const int            COM               = 0;
   static const int            MOV               = 2;
   static const int            AND               = 7;
@@ -62,10 +49,8 @@ private:
   static const Word16Field    BUS_15;
   static const Word16Field    IR_0;
   static const Word16Field    IR_1_TO_2;
+  static const Word16Field    IR_1_TO_7;
   static const Word16Field    IR_3_TO_4;
-  static const Word16Field    IR_3_TO_7;
-  static const Word16Field    IR_4_TO_7;
-  static const Word16Field    IR_5;
   static const Word16Field    IR_5_TO_7;
   static const Word16Field    IR_6_TO_7;
   static const Word16Field    IR_8;
@@ -77,6 +62,8 @@ private:
 
   const ControlMemoryConfiguration* _configuration;
   const Shifter                     _shifter;
+  ManualDispatchTable               _manualDispatchTable;
+  const DispatchMemory*             _dispatch;
   NoEthernetInterface               _noEthernet;
   EthernetInterface*                _ethernet;
   bool                              _softwareBootRequested;
@@ -104,13 +91,9 @@ private:
 
   int idisp(unsigned short ir) const;
 
-  int idispOfIR4To7(int ir4To7) const;
-
   int shComplement(unsigned short ir) const;
 
   int acsource(unsigned short ir) const;
-
-  int acsourceOfIR3To7(int ir3To7) const;
 
   void startf(unsigned short bus);
 

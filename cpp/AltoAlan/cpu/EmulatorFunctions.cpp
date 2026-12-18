@@ -11,10 +11,8 @@ const Word16Field EmulatorFunctions::BUS_5_TO_7  = Word16Field( 8, 3);
 const Word16Field EmulatorFunctions::BUS_15      = Word16Field( 0, 1);
 const Word16Field EmulatorFunctions::IR_0        = Word16Field(15, 1);
 const Word16Field EmulatorFunctions::IR_1_TO_2   = Word16Field(13, 2);
+const Word16Field EmulatorFunctions::IR_1_TO_7   = Word16Field( 8, 7);
 const Word16Field EmulatorFunctions::IR_3_TO_4   = Word16Field(11, 2);
-const Word16Field EmulatorFunctions::IR_3_TO_7   = Word16Field( 8, 5);
-const Word16Field EmulatorFunctions::IR_4_TO_7   = Word16Field( 8, 4);
-const Word16Field EmulatorFunctions::IR_5        = Word16Field(10, 1);
 const Word16Field EmulatorFunctions::IR_5_TO_7   = Word16Field( 8, 3);
 const Word16Field EmulatorFunctions::IR_6_TO_7   = Word16Field( 8, 2);
 const Word16Field EmulatorFunctions::IR_8        = Word16Field( 7, 1);
@@ -27,6 +25,8 @@ const Word16Field EmulatorFunctions::IR_13_TO_15 = Word16Field( 0, 3);
 EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configuration) :
   _configuration(configuration),
   _shifter(),
+  _manualDispatchTable(),
+  _dispatch(&_manualDispatchTable),
   _noEthernet(),
   _ethernet(&_noEthernet),
   _softwareBootRequested(false),
@@ -225,31 +225,7 @@ int EmulatorFunctions::idisp(unsigned short ir) const {
   if (IR_0.isSetIn(ir)) {
     return shComplement(ir);
   }
-  switch (IR_1_TO_2.extractFrom(ir)) {
-    case JUMP_GROUP:
-      return IR_3_TO_4.extractFrom(ir);
-    case LDA:
-      return LDA_DISPATCH;
-    case STA:
-      return STA_DISPATCH;
-    default:
-      return idispOfIR4To7(IR_4_TO_7.extractFrom(ir));
-  }
-}
-
-int EmulatorFunctions::idispOfIR4To7(int ir4To7) const {
-  switch (ir4To7) {
-    case 0:
-      return 1;
-    case 1:
-      return 0;
-    case CONVERT_IR_4_TO_7:
-      return CONVERT_DISPATCH;
-    case CONVERT_DISPATCH:
-      return CONVERT_IR_4_TO_7;
-    default:
-      return ir4To7;
-  }
+  return _dispatch->read(IDISP_PAGE + IR_1_TO_7.extractFrom(ir));
 }
 
 int EmulatorFunctions::shComplement(unsigned short ir) const {
@@ -260,34 +236,7 @@ int EmulatorFunctions::acsource(unsigned short ir) const {
   if (IR_0.isSetIn(ir)) {
     return shComplement(ir);
   }
-  if (IR_1_TO_2.extractFrom(ir) != AUGMENTED) {
-    return IR_5.extractFrom(ir);
-  }
-  return acsourceOfIR3To7(IR_3_TO_7.extractFrom(ir));
-}
-
-int EmulatorFunctions::acsourceOfIR3To7(int ir3To7) const {
-  switch (ir3To7) {
-    case CYCLE:
-      return 2;
-    case 1:
-      return 5;
-    case NOPAR:
-      return 3;
-    case 3:
-      return 6;
-    case 4:
-      return 7;
-    case JSRII:
-    case JSRIS:
-      return 4;
-    case CONVERT_IR_3_TO_7:
-      return 1;
-    case SWAT:
-      return SWAT_DISPATCH;
-    default:
-      return TRAP_DISPATCH;
-  }
+  return _dispatch->read(IR_1_TO_7.extractFrom(ir));
 }
 
 void EmulatorFunctions::executing() {
