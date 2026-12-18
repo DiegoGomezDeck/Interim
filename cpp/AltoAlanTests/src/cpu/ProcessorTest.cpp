@@ -759,7 +759,18 @@ TEST_CASE("Processor completes a software boot by resetting the emulator's S reg
   CHECK(processor.registers().l() == bank0Word);
 }
 
-TEST_CASE("Processor completes a software boot by waking the disk sector task and removing the disk word task's wakeup, as ContrAlto 2 does so that KSEC initializes itself as soon as the emulator yields (ContrAlto 2 CPU.SoftReset)") {
+TEST_CASE("Processor completes a software boot by waking the disk sector task, as RESET' sets STSKENA, its wakeup flip-flop 22b (manual 9.2.2: the boot is the hardware reset; schematic as SALTO disk.c gives it), so KSEC initializes itself as soon as the emulator yields (ContrAlto 2 CPU.SoftReset)") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.priorityEncoder()->hasWakeup(Task::KSEC));
+}
+
+TEST_CASE("Processor completes a software boot leaving the disk word task's wakeup as it was, as no reset reaches KWD's wakeup flip-flops 53a and 43a: only WDALLOW, KCOM's WDINHIB, and KWD's BLOCK clear them (schematic as SALTO disk.c gives it); ContrAlto 2 CPU.SoftReset removes it") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
   XMMainMemory               mainMemory(&NO_DEVICES);
@@ -768,8 +779,7 @@ TEST_CASE("Processor completes a software boot by waking the disk sector task an
   processor.assertWakeup(Task::KWD);
   processor.cycle();
   processor.cycle();
-  CHECK(processor.priorityEncoder()->hasWakeup(Task::KSEC));
-  CHECK_FALSE(processor.priorityEncoder()->hasWakeup(Task::KWD));
+  CHECK(processor.priorityEncoder()->hasWakeup(Task::KWD));
 }
 
 TEST_CASE("Processor lets the NEXT modification of the microinstruction that completes a software boot modify the NEXT of the emulator's microinstruction at 0, as ContrAlto 2 keeps the task's next modifier through CPU.SoftReset (manual BRANCHING)") {
