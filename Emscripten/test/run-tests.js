@@ -544,6 +544,10 @@ function keysOf(command) {
 
 const MASTSTLK_COMMAND = 'altost80 altost80feb8.im';
 const ST80_CYCLE = 230000000;
+const SMALLTALK_80_RUNS = [
+  { file: 'st80-asprstlk.json', pack: 'asprstlk.dsk', command: 'fillram;d80load alto.im', cycle: 400000000 },
+  { file: 'st80-st80src.json', pack: 'st80src.dsk', command: 'fillram;alto80load alto.im', cycle: 400000000 }
+];
 const ST80_TIMEOUT_MILLIS = 600000;
 const BELOW_SMALLTALK_80 = { top: 600, bottom: 808 };
 
@@ -673,6 +677,23 @@ async function testAppOpensARunFromTheUsersComputer(browser, origin) {
   check('app: runs the run opened from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive, executive);
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+}
+
+async function testAppRunsSmalltalk80OfEachRun(browser, origin) {
+  for (const smalltalk80 of SMALLTALK_80_RUNS) {
+    const pack = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', smalltalk80.pack);
+    if (!resourcesPresent() || !fs.existsSync(pack)) {
+      console.log('SKIP app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 (no PROMs or no ' + pack + ')');
+      continue;
+    }
+    const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + smalltalk80.file);
+    const loaded = await loadSmalltalk80(page, smalltalk80.command, smalltalk80.cycle);
+    await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, smalltalk80.file.replace('.json', '-screen.png')) });
+    check('app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 at cycle ' + smalltalk80.cycle + ' with "' + smalltalk80.command + '" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
+          loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
+    check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
 }
 
 async function runningAudioContexts(page) {
@@ -1251,6 +1272,7 @@ function launchOptions() {
     await testAppDownloadsThePackOfADrive(browser, origin);
     await testAppOpensARunFromTheUsersComputer(browser, origin);
     await testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin);
+    await testAppRunsSmalltalk80OfEachRun(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);
