@@ -13,8 +13,8 @@ the handle that faces the screen) back towards the edge hides it, and several ma
 open, the antialiased screen shrinks, in its proportions, into the page the panels leave free, and the pixel perfect one
 keeps its size and moves to the middle of that page, never off the page. The right edge, 360 points wide, has the Runs button at
 its top, the info of the run below it and the mouse buttons, keys of 64 points side by side, at its bottom
-(`RightPanelView`, laid out by `RightPanelLayout`), and the bottom edge the Alto keyboard; the keyset (left) will
-follow. When the Alto halts, the right panel opens by itself to show why.
+(`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard and the left edge the Alto's
+keyset. When the Alto halts, the right panel opens by itself to show why.
 
 ## Info
 
@@ -61,6 +61,14 @@ end of the top, RETURN and right shift rows. A key is held while a finger touche
 letter (`AltoKeyTouches`), and is released when the last finger on it lifts; a finger that slides keeps the key it
 touched first, as a finger resting on a real key would. Its keys go through the same `InputPacer` as those of a
 hardware keyboard.
+
+## Keyset
+
+The left panel (300 points: its grip and 276 for the keys) draws the Alto's five-key keyset (`KeysetView`, laid out by
+`KeysetLayout`): five tall keys side by side, numbered 0 to 4 from left to right, as UTILIN's bits 8 to 12 number them.
+A key is held while a finger touches it, several at once for a chord (`KeysetTouches`), and is released when the last
+finger on it lifts. Its keys go through the same `InputPacer` as F5 to F9 of a hardware keyboard. They are for fingers
+only, as the mouse buttons: a click of the iPad's pointer presses none.
 
 ## Mouse
 

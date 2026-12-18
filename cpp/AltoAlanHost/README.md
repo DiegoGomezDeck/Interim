@@ -28,6 +28,9 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard (Alto Hardware Manual, figure 6)
   out in its five rows and finds the key under a point; `AltoKeyTouches` holds the key each finger touches and tells its
   `AltoKeyListener`.
+  `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, and finds the key under a
+  point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
+  `KeysetListener`.
 - Info: `InfoArea` finds the largest room the screen leaves in the free page, beside it, below or above it, within a
   margin of 16 points, if it is at least 240 points wide and 120 tall. `InfoText` gives the `InfoLine`s a host shows
   there, as alto.html's header and side panel do: the run's name, its Alto and control RAM, its description and help
