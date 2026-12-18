@@ -32,6 +32,7 @@
   </head>
   <body>
     <div id="altoControls">
+      <span>Run: <span id="altoRun"></span></span>
       <span>Drive 0: <span id="altoPack0"></span></span>
       <button type="button" id="altoChoose0" disabled>From my computer…</button>
       <button type="button" id="altoDownload0" disabled>Download pack</button>
@@ -67,13 +68,15 @@
       var DISPATCH_PROM      = "ACSOURCE.NEW";
       var PROM_FOLDER        = "/proms";
       var DEFAULT_RESOURCES  = "restricted/contralto2";
+      var RESTRICTED         = "restricted/";
+      var DEFAULT_RUN        = "runs/xmsmall.json";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var CONTROL_RAM        = "1K";
       var REVOKE_MILLIS      = 60000;
       var DRIVES             = [
-        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", pack: "altoPack0", choose: "altoChoose0", file: "altoDriveFile0", download: "altoDownload0" },
-        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", pack: "altoPack1", choose: "altoChoose1", file: "altoDriveFile1", download: "altoDownload1" }
+        { path: "/drive0.dsk", pack: "altoPack0", choose: "altoChoose0", file: "altoDriveFile0", download: "altoDownload0" },
+        { path: "/drive1.dsk", pack: "altoPack1", choose: "altoChoose1", file: "altoDriveFile1", download: "altoDownload1" }
       ];
 
       function showStatus(text) {
@@ -120,7 +123,7 @@
       function downloadPack(unit) {
         var link = document.createElement("a");
         link.href     = URL.createObjectURL(new Blob([Module.packImage(unit)], { type: "application/octet-stream" }));
-        link.download = runningPacks[unit].name;
+        link.download = runningPacks[unit].name.split("/").pop();
         link.click();
         setTimeout(function() { URL.revokeObjectURL(link.href); }, REVOKE_MILLIS);
       }
@@ -135,12 +138,27 @@
         document.getElementById("altoScreen").focus();
       }
 
-      function fetchBuffer(url) {
+      function fetchResponse(url) {
         return fetch(url).then(function(response) {
           if (!response.ok) {
             throw new Error(url + ": " + response.status);
           }
-          return response.arrayBuffer();
+          return response;
+        });
+      }
+
+      function fetchBuffer(url) {
+        return fetchResponse(url).then(function(response) { return response.arrayBuffer(); });
+      }
+
+      function runOf(json) {
+        return { name: json.name, drives: [json.drive0, json.drive1] };
+      }
+
+      function fetchRun(url) {
+        var run = fetchResponse(url).then(function(response) { return response.json(); });
+        return run.then(runOf, function(failure) {
+          throw new Error("cannot fetch the run " + url + " (" + failure.message + ")");
         });
       }
 
@@ -165,18 +183,19 @@
         });
       }
 
-      function fetchPack(resources, name) {
-        var folder = resources + "/Disks/";
-        var pack   = fetchBuffer(folder + name).then(function(buffer) { return { name: name, buffer: buffer }; });
+      function fetchPack(path) {
+        var url    = RESTRICTED + path;
+        var folder = url.substring(0, url.lastIndexOf("/") + 1);
+        var pack   = fetchBuffer(url).then(function(buffer) { return { name: path, buffer: buffer }; });
         return pack.catch(function(failure) {
-          throw new Error("cannot fetch the pack " + name + " from " + folder + " (" + failure.message + ")");
+          throw new Error("cannot fetch the pack " + url.substring(folder.length) + " from " + folder + " (" + failure.message + ")");
         });
       }
 
-      function serverPack(name) {
+      function serverPack(path) {
         return {
-          name: name,
-          load: function() { return name ? fetchPack(RESOURCES, name) : Promise.resolve(null); }
+          name: path,
+          load: function() { return path ? fetchPack(path) : Promise.resolve(null); }
         };
       }
 
@@ -192,18 +211,12 @@
         return Promise.all(sources.map(function(source) { return source.load(); }));
       }
 
-      function packNameOf(drive, parameters) {
-        var named = drive.parameters.filter(function(parameter) { return parameters.has(parameter); });
-        var name  = named.length > 0 ? parameters.get(named[0]) : drive.fallback;
-        return name === NO_PACK ? "" : name;
-      }
-
       function boot() {
         var attempt = ++boots;
         var latest  = function() { return attempt === boots; };
         var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean);
         showDownloads([]);
-        showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " from " + RESOURCES + " ...");
+        showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " ...");
         fetchPROMs(RESOURCES)
           .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
           .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
@@ -352,6 +365,19 @@
         boot();
       }
 
+      function useRun(run) {
+        document.getElementById("altoRun").textContent = run.name;
+        packSources = run.drives.map(serverPack);
+        DRIVES.forEach(showDrive);
+      }
+
+      function loadTheRun(url) {
+        return fetchRun(url).then(useRun).then(function() { return true; }, function(failure) {
+          showStatus("Not started: " + failure.message);
+          return false;
+        });
+      }
+
       function enableDrives() {
         DRIVES.forEach(function(drive, unit) {
           var input = document.getElementById(drive.file);
@@ -364,15 +390,16 @@
 
       var PARAMETERS   = new URLSearchParams(location.search);
       var RESOURCES    = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
-      var packSources  = DRIVES.map(function(drive) { return serverPack(packNameOf(drive, PARAMETERS)); });
+      var packSources  = DRIVES.map(function() { return serverPack(null); });
       var runningPacks = [];
       var boots        = 0;
+      var runLoaded    = loadTheRun(PARAMETERS.get("run") || DEFAULT_RUN);
 
       var Module = {
         onRuntimeInitialized: function() {
           window.altoAlanReady = true;
           enableDrives();
-          boot();
+          runLoaded.then(function(loaded) { if (loaded) { boot(); } });
         },
         onAltoSpeed: function(text, belowRealTime) {
           var speed = document.getElementById("altoSpeed");
@@ -395,7 +422,6 @@
         });
       }
 
-      DRIVES.forEach(showDrive);
       focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
     </script>
     <script src="AltoAlanAppEmscripten.js"></script>
