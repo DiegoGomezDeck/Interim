@@ -31,15 +31,19 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 - (void)scene:(UIScene*)scene
     willConnectToSession:(UISceneSession*)session
                  options:(UISceneConnectionOptions*)connectionOptions {
-  _runFolder = std::make_unique<RunFolderFiles>(AltoAlanBundle::runFolder());
-  _catalogue = std::make_unique<RunCatalogue>(_runFolder.get());
+  _runFolder  = std::make_unique<RunFolderFiles>(AltoAlanBundle::runFolder());
+  _catalogue  = std::make_unique<RunCatalogue>(_runFolder.get());
+  self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*)scene];
+  [self showRunList];
+  [self.window makeKeyAndVisible];
+}
+
+- (void)showRunList {
   RunListViewController* runList = [[RunListViewController alloc] initWithCatalogue:_catalogue.get()
                                                                           restricted:AltoAlanBundle::restrictedFolder()
                                                                                files:&_files
                                                                             delegate:self];
-  self.window                    = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*)scene];
   self.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:runList];
-  [self.window makeKeyAndVisible];
 }
 
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
