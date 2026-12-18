@@ -1,0 +1,1 @@
+{"name": "Josh's programmer disk (Josh)", "description": "BCPL, Bravo and calculator sources", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/josh.png", "controlRAM": "1K", "drive0": "disks/diablo/good/Josh.dsk", "drive1": null}

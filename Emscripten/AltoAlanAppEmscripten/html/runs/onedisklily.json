@@ -1,0 +1,1 @@
+{"name": "Grapevine Lily (OneDiskLily)", "description": "Grapevine Lily message server on one pack (Mesa)", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/onedisklily.png", "controlRAM": "1K", "drive0": "disks/diablo/good/OneDiskLily.dsk", "drive1": null}

@@ -1,0 +1,1 @@
+{"name": "ProofReader (ProofReader)", "description": "ProofReader spelling checker, Bravo and forms", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/proofreader.png", "controlRAM": "1K", "drive0": "disks/diablo/good/ProofReader.dsk", "drive1": null}

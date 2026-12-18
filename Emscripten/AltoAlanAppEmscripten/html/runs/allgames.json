@@ -1,0 +1,1 @@
+{"name": "All games (allgames)", "description": "Alto games disk, a fuller copy of games", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/allgames.png", "controlRAM": "1K", "drive0": "disks/diablo/good/allgames.dsk", "drive1": null}

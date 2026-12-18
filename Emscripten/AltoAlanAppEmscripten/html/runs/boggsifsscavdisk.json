@@ -1,0 +1,1 @@
+{"name": "IFS scavenger sources (BoggsIFSScavDisk)", "description": "BCPL sources of the IFS scavenger", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/boggsifsscavdisk.png", "controlRAM": "1K", "drive0": "disks/diablo/good/BoggsIFSScavDisk.dsk", "drive1": null}

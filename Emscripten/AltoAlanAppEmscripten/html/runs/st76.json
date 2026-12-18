@@ -1,0 +1,1 @@
+{"name": "Smalltalk-76 (st76)", "description": "Smalltalk-76 files and Executive", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/st76.png", "controlRAM": "1K", "drive0": "disks/diablo/good/st76.dsk", "drive1": null}

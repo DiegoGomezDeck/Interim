@@ -1,0 +1,1 @@
+{"name": "Spruce server (spruce-server)", "description": "Spruce and Sprint print servers on one pack", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/spruce-server.png", "controlRAM": "1K", "drive0": "disks/diablo/good/spruce-server.dsk", "drive1": null}

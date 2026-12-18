@@ -1,0 +1,1 @@
+{"name": "BCPL programmer's basic disk (BcplProg)", "description": "BCPL, ASM, BLDR, OEDIT, Bravo, Chat, Empress and Neptune (1985)", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/bcplprog.png", "controlRAM": "1K", "drive0": "disks/diablo/good/BcplProg.dsk", "drive1": null}

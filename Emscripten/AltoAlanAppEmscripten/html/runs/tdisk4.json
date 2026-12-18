@@ -1,0 +1,1 @@
+{"name": "Alto-Wizard diagnostics (tdisk4)", "description": "Diagnostics and BCPL tools (OS 18/16)", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/tdisk4.png", "controlRAM": "1K", "drive0": "disks/diablo/good/tdisk4.dsk", "drive1": null}

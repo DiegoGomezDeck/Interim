@@ -1,0 +1,1 @@
+{"name": "IFS boot disk (IFS)", "description": "Boot disk of the IFS file server (it needs Trident packs)", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/ifs.png", "controlRAM": "1K", "drive0": "disks/diablo/good/IFS.dsk", "drive1": null}

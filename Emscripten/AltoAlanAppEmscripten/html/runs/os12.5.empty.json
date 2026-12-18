@@ -1,0 +1,1 @@
+{"name": "OS 12/5 (os12.5.empty)", "description": "Alto OS 12/5 with the animation sources", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/os12.5.empty.png", "controlRAM": "1K", "drive0": "disks/diablo/repaired/os12.5.empty.dsk", "drive1": null}

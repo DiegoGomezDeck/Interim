@@ -158,6 +158,14 @@ A run file only names files, so the runs are committed in `AltoAlanAppEmscripten
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
 | `st80-asprstlk.json` | Alto II XM | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
 | `st80-st80src.json` | Alto II XM | 3K | `disks/diablo/good/st80src.dsk` | `fillram;alto80load alto.im` |
+| `allgames.json`, `gamesb.json`, `clark-games.json`, `josh.json`, `gsl.json`, `experimental.json`, `os20.16.empty.json`, `st76.json`, `tdisk4.json`, `tdisk8.json`, `diags.json`, `spruce-server.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk` | |
+| `bcplprog.json`, `nonprog-bfs.json`, `bravox-bfs.json`, `mesaprog.json`, `proofreader.json`, `ifs.json`, `boggsifsscavdisk.json`, `onedisklily.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk`, converted from the CHM copydisks | |
+| `st76boot.json`, `st76experiment.json`, `os12.5.empty.json` | Alto II XM | 1K | `disks/diablo/repaired/<pack>.dsk` | |
+| `st80.json` | Alto II XM | 1K | `disks/diablo/good/st80.dsk` | `resume small.boot` |
+| `animbkup.json` | Alto II XM | 1K | `disks/diablo/good/animbkup.dsk` | the date and time, `12/18 1300`, then `?` |
+| `bravox.json` | Alto II XM | 1K | `disks/diablo/good/bravox.dsk` | Bravo X starts by itself |
+| `spruce-server-two-packs.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server-1.dsk`, drive 1 `spruce-server-2.dsk` | |
+| `xmst76.json`, `diablo44-blank.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk44`, Diablo 44 | `resume xmsmall.boot` for Smalltalk-76 |
 
 The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
 `AltoI/00_23.BIN`... `37_23.BIN` and `C0_23.BIN`... `C3_23.BIN`, as `Module.systemPROMs` names them) and the dispatch

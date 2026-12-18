@@ -1,0 +1,1 @@
+{"name": "Empty OS 20/16 (os20.16.empty)", "description": "Alto OS 20/16 with only the system files", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/os20.16.empty.png", "controlRAM": "1K", "drive0": "disks/diablo/good/os20.16.empty.dsk", "drive1": null}

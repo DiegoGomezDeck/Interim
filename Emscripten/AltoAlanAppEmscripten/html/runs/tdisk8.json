@@ -1,0 +1,1 @@
+{"name": "Test disk (tdisk8)", "description": "Games, Bravo and diagnostics", "help": "Type `?` at the Executive to list the files; type a program name to run it.", "screenshot": "screenshots/tdisk8.png", "controlRAM": "1K", "drive0": "disks/diablo/good/tdisk8.dsk", "drive1": null}

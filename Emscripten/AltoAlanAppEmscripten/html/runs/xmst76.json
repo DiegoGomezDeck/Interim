@@ -1,0 +1,1 @@
+{"name": "Smalltalk-76 on a Diablo 44, resume xmsmall.boot (xmst76)", "description": "Smalltalk-76 with Bravo and BCPL on a Diablo 44 pack", "help": "Type `?` for the files. Type `resume xmsmall.boot` to start Smalltalk-76.", "screenshot": "screenshots/xmst76.png", "controlRAM": "1K", "drive0": "disks/diablo/good/xmst76.dsk44", "drive1": null}
