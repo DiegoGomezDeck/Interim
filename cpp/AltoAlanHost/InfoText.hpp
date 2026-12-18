@@ -3,6 +3,7 @@
 
 #include "InfoLine.hpp"
 #include "Run.hpp"
+#include "Speed.hpp"
 
 #include <string>
 #include <vector>
@@ -18,6 +19,12 @@ private:
 
 public:
   static std::vector<InfoLine> of(const Run& run);
+
+  static std::string running();
+
+  static std::string runningAt(const Speed& speed);
+
+  static std::string halted(const std::string& reason, long long cycles);
 
 };
 

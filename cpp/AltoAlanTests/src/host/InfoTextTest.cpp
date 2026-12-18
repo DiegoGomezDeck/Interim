@@ -73,3 +73,12 @@ TEST_CASE("InfoText ends with how the iPad's fingers, mouse and keyboard work th
   CHECK(textsFrom(InfoText::of(PINBALL), 7) == help);
   CHECK(linesOf(PINBALL, InfoStyle::HEADING).size() == 4);
 }
+
+TEST_CASE("InfoText tells the status of a running Alto as the web does, and its speed once measured") {
+  CHECK(InfoText::running() == "Running.");
+  CHECK(InfoText::runningAt(Speed(5870000, 1000, 60, 600)) == "Running at 5.9 Mcycles/s · 1.00× real time");
+}
+
+TEST_CASE("InfoText tells where a halted Alto stopped, as the web does") {
+  CHECK(InfoText::halted("the microcode jumped to 0", 1234) == "Halted at cycle 1234: the microcode jumped to 0");
+}

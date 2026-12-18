@@ -1,11 +1,13 @@
 #include "InfoText.hpp"
 
 #include "MarkedText.hpp"
+#include "SpeedText.hpp"
 
 #include <utility>
 
 
 static const std::string NO_PACK = "none";
+static const std::string RUNNING = "Running";
 
 static const std::vector<std::pair<InfoStyle, std::string>> HOW_TO = {
   { InfoStyle::HEADING, "Mouse" },
@@ -32,6 +34,18 @@ std::vector<InfoLine> InfoText::of(const Run& run) {
     lines.push_back(plain(style, text));
   }
   return lines;
+}
+
+std::string InfoText::running() {
+  return RUNNING + ".";
+}
+
+std::string InfoText::runningAt(const Speed& speed) {
+  return RUNNING + " at " + SpeedText::of(speed);
+}
+
+std::string InfoText::halted(const std::string& reason, long long cycles) {
+  return "Halted at cycle " + std::to_string(cycles) + ": " + reason;
 }
 
 InfoLine InfoText::plain(InfoStyle style, const std::string& text) {
