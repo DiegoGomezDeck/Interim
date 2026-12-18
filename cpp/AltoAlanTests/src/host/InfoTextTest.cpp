@@ -42,3 +42,11 @@ TEST_CASE("InfoText leaves out the description and the help a run does not have"
   CHECK(linesOf(BLANK, InfoStyle::DESCRIPTION).empty());
   CHECK(linesOf(BLANK, InfoStyle::HELP).empty());
 }
+
+TEST_CASE("InfoText shows the pack in each drive, or none, under a heading, as the web's Drives panel does") {
+  const std::vector<InfoLine> lines = InfoText::of(PINBALL);
+  REQUIRE(lines.size() >= 7);
+  CHECK(lines[4] == InfoLine(InfoStyle::HEADING, { MarkedRun("Drives", false) }));
+  CHECK(lines[5] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 0: contralto2/Disks/games.dsk", false) }));
+  CHECK(lines[6] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 1: none", false) }));
+}

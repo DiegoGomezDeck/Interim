@@ -14,6 +14,8 @@ private:
 
   static void addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text);
 
+  static std::string drive(int unit, const std::string& pack);
+
 public:
   static std::vector<InfoLine> of(const Run& run);
 
