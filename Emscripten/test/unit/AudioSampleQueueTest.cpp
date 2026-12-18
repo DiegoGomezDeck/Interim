@@ -2,37 +2,44 @@
 
 #include "AudioSampleQueue.hpp"
 
+#include <vector>
+
+
+static std::vector<long long> removeCycles(AudioSampleQueue& queue) {
+  std::vector<long long> cycles;
+  while (!queue.isEmpty()) {
+    cycles.push_back(queue.remove().cycle);
+  }
+  return cycles;
+}
 
 TEST_CASE("AudioSampleQueue is empty until a sample is added") {
   AudioSampleQueue queue(4);
 
   CHECK(queue.isEmpty());
-  queue.add(0100000);
+  queue.add({0, 0100000});
   CHECK(!queue.isEmpty());
 }
 
-TEST_CASE("AudioSampleQueue removes its samples in the order they were added") {
+TEST_CASE("AudioSampleQueue removes its samples, each with its cycle, in the order they were added") {
   AudioSampleQueue queue(4);
-  queue.add(1);
-  queue.add(2);
-  queue.add(3);
+  queue.add({10, 1});
+  queue.add({20, 2});
+  queue.add({30, 3});
 
-  CHECK(queue.remove() == 1);
-  CHECK(queue.remove() == 2);
-  CHECK(queue.remove() == 3);
-  CHECK(queue.isEmpty());
+  const StampedSample first = queue.remove();
+  CHECK(first.cycle == 10);
+  CHECK(first.sample == 1);
+  CHECK(removeCycles(queue) == std::vector<long long>({20, 30}));
 }
 
 TEST_CASE("AudioSampleQueue keeps its newest samples when full: a sample added drops the oldest") {
   AudioSampleQueue queue(3);
-  queue.add(1);
-  queue.add(2);
-  queue.add(3);
-  queue.add(4);
-  queue.add(5);
+  queue.add({1, 1});
+  queue.add({2, 2});
+  queue.add({3, 3});
+  queue.add({4, 4});
+  queue.add({5, 5});
 
-  CHECK(queue.remove() == 3);
-  CHECK(queue.remove() == 4);
-  CHECK(queue.remove() == 5);
-  CHECK(queue.isEmpty());
+  CHECK(removeCycles(queue) == std::vector<long long>({3, 4, 5}));
 }

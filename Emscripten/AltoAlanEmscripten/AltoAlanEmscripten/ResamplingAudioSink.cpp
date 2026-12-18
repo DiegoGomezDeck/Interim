@@ -14,7 +14,7 @@ ResamplingAudioSink::ResamplingAudioSink(int framesPerSecond) :
 }
 
 void ResamplingAudioSink::writeSample(long long cycle, unsigned short sample) {
-  _queue.add(sample);
+  _queue.add({cycle, sample});
 }
 
 float ResamplingAudioSink::nextLevel() {
@@ -28,6 +28,6 @@ float ResamplingAudioSink::nextLevel() {
 
 void ResamplingAudioSink::holdNextSample() {
   if (!_queue.isEmpty()) {
-    _sample = _queue.remove();
+    _sample = _queue.remove().sample;
   }
 }

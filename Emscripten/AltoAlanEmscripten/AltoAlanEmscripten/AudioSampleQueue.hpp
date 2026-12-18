@@ -1,14 +1,16 @@
 #ifndef AudioSampleQueue_hpp
 #define AudioSampleQueue_hpp
 
+#include "StampedSample.hpp"
+
 #include <vector>
 
 
 class AudioSampleQueue {
 private:
-  std::vector<unsigned short> _samples;
-  int                         _first;
-  int                         _size;
+  std::vector<StampedSample> _samples;
+  int                        _first;
+  int                        _size;
 
   bool isFull() const;
 
@@ -19,9 +21,9 @@ public:
 
   bool isEmpty() const;
 
-  void add(unsigned short sample);
+  void add(const StampedSample& sample);
 
-  unsigned short remove();
+  StampedSample remove();
 
 };
 
