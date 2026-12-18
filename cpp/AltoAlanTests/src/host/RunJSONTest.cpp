@@ -1,0 +1,85 @@
+#include "doctest.h"
+
+#include "Run.hpp"
+#include "RunJSON.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
+#include "cpu/ThreeKRAMConfiguration.hpp"
+
+#include <stdexcept>
+#include <string>
+
+
+static const std::string SMALLTALK_80 = "{\"name\": \"Smalltalk-80 (maststlk)\", \"description\": \"Smalltalk-80 (needs the 3K control RAM)\", "
+                                        "\"help\": \"At the Executive type: `altost80 altost80feb8.im`\", \"screenshot\": \"screenshots/st80-maststlk.png\", "
+                                        "\"system\": \"Alto II XM\", \"controlRAM\": \"3K\", \"drive0\": \"disks/diablo/good/maststlk.dsk\", \"drive1\": \"disks/diablo/good/st80src.dsk\"}";
+static const std::string BARE_RUN     = "{\"drive0\": null}";
+
+TEST_CASE("RunJSON reads each field of a run, as runs/st80-maststlk.json names them") {
+  const Run run = RunJSON::read("st80-maststlk.json", SMALLTALK_80);
+  CHECK(run.file() == "st80-maststlk.json");
+  CHECK(run.name() == "Smalltalk-80 (maststlk)");
+  CHECK(run.description() == "Smalltalk-80 (needs the 3K control RAM)");
+  CHECK(run.help() == "At the Executive type: `altost80 altost80feb8.im`");
+  CHECK(run.screenshot() == "screenshots/st80-maststlk.png");
+  CHECK(run.systemName() == "Alto II XM");
+  CHECK(run.controlRAM() == "3K");
+  CHECK(run.drive0() == "disks/diablo/good/maststlk.dsk");
+  CHECK(run.drive1() == "disks/diablo/good/st80src.dsk");
+}
+
+TEST_CASE("RunJSON gives a run the web's defaults: the Alto II XM, the 1K control RAM, no text, no screenshot, no pack in drive 1") {
+  const Run run = RunJSON::read("bare.json", BARE_RUN);
+  CHECK(run.systemName() == "Alto II XM");
+  CHECK(run.controlRAM() == "1K");
+  CHECK(run.description().empty());
+  CHECK(run.help().empty());
+  CHECK_FALSE(run.hasScreenshot());
+  CHECK_FALSE(run.hasDrive1());
+}
+
+TEST_CASE("RunJSON names a run without a name after its file") {
+  CHECK(RunJSON::read("bare.json", BARE_RUN).name() == "bare");
+}
+
+TEST_CASE("RunJSON reads a null drive 0 as no pack, with which the Alto boots nothing") {
+  const Run run = RunJSON::read("bare.json", BARE_RUN);
+  CHECK_FALSE(run.hasDrive0());
+  CHECK(run.drive0().empty());
+}
+
+TEST_CASE("RunJSON ignores the keys it does not know") {
+  CHECK(RunJSON::read("typed.json", "{\"drive0\": null, \"typed\": \"resume xmsmall.boot\"}").name() == "typed");
+}
+
+TEST_CASE("RunJSON reads the Alto I a run names, which the host does not build yet") {
+  CHECK(RunJSON::read("music.json", "{\"system\": \"Alto I\", \"drive0\": \"disks/music.dsk\"}").systemName() == "Alto I");
+}
+
+TEST_CASE("Run gives the control memory its control RAM names") {
+  CHECK(dynamic_cast<const OneKRAMConfiguration*>(&RunJSON::read("bare.json", BARE_RUN).controlMemory()) != nullptr);
+  CHECK(dynamic_cast<const ThreeKRAMConfiguration*>(&RunJSON::read("st80-maststlk.json", SMALLTALK_80).controlMemory()) != nullptr);
+}
+
+TEST_CASE("RunJSON refuses a run that is not JSON, as alto.html does, saying why") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("broken.json", "{\"drive0\": "),
+                       "the run broken.json is not JSON (expected a string or null at character 12)", std::invalid_argument);
+}
+
+TEST_CASE("RunJSON refuses a run with no drive0, as alto.html does") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("empty.json", "{\"name\": \"Empty\"}"),
+                       "the run empty.json has no drive0: it names the pack of drive 0, or null", std::invalid_argument);
+}
+
+TEST_CASE("RunJSON refuses a system it does not know, null or empty, as alto.html does") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": \"Alto III\", \"drive0\": null}"),
+                       "the run x.json says system \"Alto III\": it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": null, \"drive0\": null}"),
+                       "the run x.json says system null: it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": \"\", \"drive0\": null}"),
+                       "the run x.json says system \"\": it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
+}
+
+TEST_CASE("RunJSON refuses a control RAM it does not know, as alto.html does") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"controlRAM\": \"2K\", \"drive0\": null}"),
+                       "the run x.json says controlRAM \"2K\": it is \"1K\" or \"3K\"", std::invalid_argument);
+}

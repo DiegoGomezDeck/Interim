@@ -1,0 +1,54 @@
+#ifndef Run_hpp
+#define Run_hpp
+
+#include "cpu/ControlMemoryConfiguration.hpp"
+
+#include <string>
+
+
+class Run {
+private:
+  const std::string _file;
+  const std::string _name;
+  const std::string _description;
+  const std::string _help;
+  const std::string _screenshot;
+  const std::string _systemName;
+  const std::string _controlRAM;
+  const std::string _drive0;
+  const std::string _drive1;
+
+public:
+  Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
+      const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1);
+
+  const std::string& file() const;
+
+  const std::string& name() const;
+
+  const std::string& description() const;
+
+  const std::string& help() const;
+
+  const std::string& screenshot() const;
+
+  bool hasScreenshot() const;
+
+  const std::string& systemName() const;
+
+  const std::string& controlRAM() const;
+
+  const ControlMemoryConfiguration& controlMemory() const;
+
+  const std::string& drive0() const;
+
+  bool hasDrive0() const;
+
+  const std::string& drive1() const;
+
+  bool hasDrive1() const;
+
+};
+
+
+#endif

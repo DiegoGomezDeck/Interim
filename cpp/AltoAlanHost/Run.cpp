@@ -1,0 +1,70 @@
+#include "Run.hpp"
+
+#include "ControlRAMSize.hpp"
+
+
+Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
+         const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1) :
+  _file(file),
+  _name(name),
+  _description(description),
+  _help(help),
+  _screenshot(screenshot),
+  _systemName(systemName),
+  _controlRAM(controlRAM),
+  _drive0(drive0),
+  _drive1(drive1)
+{
+}
+
+const std::string& Run::file() const {
+  return _file;
+}
+
+const std::string& Run::name() const {
+  return _name;
+}
+
+const std::string& Run::description() const {
+  return _description;
+}
+
+const std::string& Run::help() const {
+  return _help;
+}
+
+const std::string& Run::screenshot() const {
+  return _screenshot;
+}
+
+bool Run::hasScreenshot() const {
+  return !_screenshot.empty();
+}
+
+const std::string& Run::systemName() const {
+  return _systemName;
+}
+
+const std::string& Run::controlRAM() const {
+  return _controlRAM;
+}
+
+const ControlMemoryConfiguration& Run::controlMemory() const {
+  return ControlRAMSize::named(_controlRAM);
+}
+
+const std::string& Run::drive0() const {
+  return _drive0;
+}
+
+bool Run::hasDrive0() const {
+  return !_drive0.empty();
+}
+
+const std::string& Run::drive1() const {
+  return _drive1;
+}
+
+bool Run::hasDrive1() const {
+  return !_drive1.empty();
+}

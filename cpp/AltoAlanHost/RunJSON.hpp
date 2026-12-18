@@ -1,0 +1,27 @@
+#ifndef RunJSON_hpp
+#define RunJSON_hpp
+
+#include "FlatJSONObject.hpp"
+#include "Run.hpp"
+
+#include <string>
+
+
+class RunJSON {
+private:
+  static FlatJSONObject objectOf(const std::string& file, const std::string& json);
+
+  static std::string choice(const std::string& file, const FlatJSONObject& run, const std::string& key, const std::string& first, const std::string& second,
+                            const std::string& standard);
+
+  static std::string quoted(const std::string& text);
+
+  static std::string nameOf(const std::string& file);
+
+public:
+  static Run read(const std::string& file, const std::string& json);
+
+};
+
+
+#endif
