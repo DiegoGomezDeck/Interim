@@ -16,7 +16,7 @@ public class UnemulatedFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short busSource(final MicroInstruction instruction, Registers registers) {
+   public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       throw new RuntimeException("task-specific bus source not emulated yet");
    }
 
@@ -31,7 +31,7 @@ public class UnemulatedFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       throw new RuntimeException("task-specific F2 not emulated yet");
    }
 

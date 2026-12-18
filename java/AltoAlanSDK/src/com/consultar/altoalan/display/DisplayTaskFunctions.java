@@ -45,7 +45,7 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short busSource(final MicroInstruction instruction, Registers registers) {
+   public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       throw new RuntimeException("the display tasks define no task-specific bus source");
    }
 

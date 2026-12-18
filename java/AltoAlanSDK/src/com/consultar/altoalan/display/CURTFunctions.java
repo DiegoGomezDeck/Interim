@@ -20,7 +20,7 @@ public class CURTFunctions extends DisplayTaskFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       if (instruction.f2() == CURTFunctions.LOAD_XPREG) {
          _controller.loadXPREG(bus);
       }

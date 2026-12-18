@@ -19,7 +19,7 @@ public class DVTFunctions extends DisplayTaskFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       return condition(_controller.evenfield());
    }
 

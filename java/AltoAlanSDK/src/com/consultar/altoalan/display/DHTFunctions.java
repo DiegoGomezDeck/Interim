@@ -21,7 +21,7 @@ public class DHTFunctions extends DisplayTaskFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       if (instruction.f2() == DHTFunctions.EVENFIELD) {
          return condition(_controller.evenfield());
       }

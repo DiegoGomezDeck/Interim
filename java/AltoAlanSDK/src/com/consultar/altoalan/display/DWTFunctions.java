@@ -19,7 +19,7 @@ public class DWTFunctions extends DisplayTaskFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       _controller.loadDDR(bus);
       return DisplayTaskFunctions.NO_MODIFIER;
    }

@@ -76,7 +76,7 @@ public class Processor {
       return instruction.f1() == SpecialFunction1.TASK && task == _lastExecutedTask;
    }
 
-   private boolean isRAMRelated(Task task) {
+   private boolean usesRAMRelatedFunctions(Task task) {
       return task == Task.EMULATOR;
    }
 
@@ -100,20 +100,20 @@ public class Processor {
    }
 
    private void completeSWMODE(Task task) {
-      if (isRAMRelated(task)) {
+      if (usesRAMRelatedFunctions(task)) {
          _ramRelatedFunctions.completeSWMODE(task);
       }
    }
 
    private short completeRDRAM(short busWord, Task task, int address) {
-      if (!isRAMRelated(task)) {
+      if (!usesRAMRelatedFunctions(task)) {
          return busWord;
       }
       return _ramRelatedFunctions.completeRDRAM(busWord, address);
    }
 
    private void completeWRTRAM(short aluWord, Task task) {
-      if (isRAMRelated(task)) {
+      if (usesRAMRelatedFunctions(task)) {
          _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluWord);
       }
    }
@@ -123,7 +123,7 @@ public class Processor {
          return _memoryInterface.readMD();
       }
       if (instruction.hasTaskSpecificBS()) {
-         return taskSpecificFunctions(task).busSource(instruction, _registers);
+         return taskSpecificFunctions(task).executeBS(instruction, _registers);
       }
       if (instruction.bs() == BusSource.READ_DISP) {
          return _emulatorFunctions.disp(_registers.ir());
@@ -152,14 +152,18 @@ public class Processor {
    private void loadT(final MicroInstruction instruction, short busWord, short aluWord) {
       if (instruction.loadT()) {
          _registers.loadT(instruction.loadTFromALU() ? aluWord : busWord);
-         _controlRAM.loadAddress(aluWord);
+         loadControlRAMAddressRegister(aluWord);
       }
+   }
+
+   private void loadControlRAMAddressRegister(short aluWord) {
+      _controlRAM.loadAddress(aluWord);
    }
 
    private void loadL(final MicroInstruction instruction, final ALUOutput aluOutput, Task task) {
       if (instruction.loadL()) {
          _registers.loadL(aluOutput.word());
-         if (isRAMRelated(task)) {
+         if (usesRAMRelatedFunctions(task)) {
             _registers.loadM(aluOutput.word());
          }
          _registers.loadALUC0(aluOutput.carry());
@@ -185,7 +189,7 @@ public class Processor {
    }
 
    private void executeF1(final MicroInstruction instruction, short busWord, Task task) {
-      if (isRAMRelated(task) && RAMRelatedFunctions.isRAMRelated(instruction.f1())) {
+      if (usesRAMRelatedFunctions(task) && RAMRelatedFunctions.isRAMRelated(instruction.f1())) {
          _ramRelatedFunctions.executeF1(instruction.f1(), busWord);
          return;
       }
@@ -273,6 +277,10 @@ public class Processor {
    }
 
    public final Registers registers() {
+      return _registers;
+   }
+
+   public final Registers loadableRegisters() {
       return _registers;
    }
 

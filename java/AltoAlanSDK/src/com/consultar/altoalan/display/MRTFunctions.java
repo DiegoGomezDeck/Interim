@@ -17,7 +17,7 @@ public class MRTFunctions extends DisplayTaskFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       throw new RuntimeException("MRT defines no task-specific F2");
    }
 

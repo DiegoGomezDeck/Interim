@@ -80,7 +80,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short busSource(final MicroInstruction instruction, Registers registers) {
+   public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       return instruction.bs() == DiskFunctions.READ_KSTAT ? _controller.kstat() : _controller.kdata();
    }
 
@@ -118,7 +118,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       return initModifier() | diskCondition(instruction.f2());
    }
 

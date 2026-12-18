@@ -54,7 +54,7 @@ public class EthernetFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short busSource(final MicroInstruction instruction, Registers registers) {
+   public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       return _controller.readInputFIFO();
    }
 
@@ -80,7 +80,7 @@ public class EthernetFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
       final SpecialFunction2 f2 = instruction.f2();
       if (f2 == EthernetFunctions.EODFCT) {
          _controller.writeOutputFIFO(bus);

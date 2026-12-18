@@ -157,7 +157,7 @@ public class EthernetController implements EthernetInterface {
       resetInterface();
    }
 
-   public final void attachHostInterface(PacketEncapsulation hostInterface) {
+   public final void connectHostInterface(PacketEncapsulation hostInterface) {
       _hostInterface = hostInterface;
       _hostInterface.registerReceiver(_packetArrival);
    }

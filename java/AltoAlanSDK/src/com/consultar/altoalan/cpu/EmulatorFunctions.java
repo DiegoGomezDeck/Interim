@@ -289,15 +289,15 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short busSource(final MicroInstruction instruction, Registers registers) {
+   public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       if (instruction.bs() == EmulatorFunctions.LOAD_SLOCATION) {
-         registers.loadS(EmulatorFunctions.S_BANK, instruction.rsel(), registers.m());
+         loadableRegisters.loadS(EmulatorFunctions.S_BANK, instruction.rsel(), loadableRegisters.m());
          return EmulatorFunctions.ALL_ONES;
       }
       if (instruction.rsel() == EmulatorFunctions.LREG) {
-         return registers.m();
+         return loadableRegisters.m();
       }
-      return registers.s(EmulatorFunctions.S_BANK, instruction.rsel());
+      return loadableRegisters.s(EmulatorFunctions.S_BANK, instruction.rsel());
    }
 
    @Override
@@ -313,17 +313,17 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers registers) {
-      final int modifier = modify(instruction.f2(), bus, registers.ir());
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
+      final int modifier = modify(instruction.f2(), bus, loadableRegisters.ir());
       if (instruction.f2() == EmulatorFunctions.LOAD_IR) {
-         registers.loadIR(bus);
-         registers.loadSKIP(false);
+         loadableRegisters.loadIR(bus);
+         loadableRegisters.loadSKIP(false);
       }
       if (instruction.f2() == EmulatorFunctions.LOAD_DNS) {
-         doNovelShifts(instruction, registers);
+         doNovelShifts(instruction, loadableRegisters);
       }
       if (instruction.f2() == EmulatorFunctions.MAGIC) {
-         doMagicShifts(instruction, registers);
+         doMagicShifts(instruction, loadableRegisters);
       }
       return modifier;
    }
