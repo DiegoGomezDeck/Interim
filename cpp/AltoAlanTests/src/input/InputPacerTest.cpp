@@ -7,9 +7,10 @@
 #include "input/MouseButton.hpp"
 
 
-static const int  UTILIN      = 0177030;
-static const int  WORDS       = 8;
-static const int  HOLD_CYCLES = 196000;
+static const int  UTILIN                   = 0177030;
+static const int  WORDS                    = 8;
+static const int  HOLD_CYCLES              = 196000;
+static const int  MOUSE_BUTTON_HOLD_CYCLES = 588000;
 
 static bool readsAlike(const InputDevices& devices, const InputDevices& expected) {
   for (int address = UTILIN; address < UTILIN + WORDS; address++) {
@@ -81,7 +82,7 @@ TEST_CASE("InputPacer applies a change at once when the previous one has been he
   CHECK(readsAlike(devices, idle));
 }
 
-TEST_CASE("InputPacer holds a mouse button's release two fields after its press, as it does a key's, so a click between two browser frames reaches UTILIN's next reader: RED") {
+TEST_CASE("InputPacer holds a mouse button's release six fields after its press, 588000 cycles, as Smalltalk-76 reads the buttons up to four fields apart, so a quick click reaches it: RED") {
   const InputDevices idle;
   InputDevices       redDown;
   InputDevices       devices;
@@ -90,8 +91,26 @@ TEST_CASE("InputPacer holds a mouse button's release two fields after its press,
   pacer.mouseButtonDown(MouseButton::RED);
   pacer.mouseButtonUp(MouseButton::RED);
   CHECK(readsAlike(devices, redDown));
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(MOUSE_BUTTON_HOLD_CYCLES - 1);
+  CHECK(readsAlike(devices, redDown));
+  pacer.elapse(1);
   CHECK(readsAlike(devices, idle));
+}
+
+TEST_CASE("InputPacer holds a mouse button's release six fields too, so the two clicks of a quick double click reach Smalltalk-76") {
+  const InputDevices idle;
+  InputDevices       redDown;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  redDown.mouseButtonDown(MouseButton::RED);
+  pacer.mouseButtonDown(MouseButton::RED);
+  pacer.mouseButtonUp(MouseButton::RED);
+  pacer.mouseButtonDown(MouseButton::RED);
+  pacer.elapse(MOUSE_BUTTON_HOLD_CYCLES);
+  pacer.elapse(MOUSE_BUTTON_HOLD_CYCLES - 1);
+  CHECK(readsAlike(devices, idle));
+  pacer.elapse(1);
+  CHECK(readsAlike(devices, redDown));
 }
 
 TEST_CASE("InputPacer holds a keyset key's release two fields after its press, as it does a key's: KEY_2") {
@@ -154,9 +173,9 @@ TEST_CASE("InputPacer ignores a mouse button or keyset key pressed again while t
   pacer.mouseButtonDown(MouseButton::BLUE);
   pacer.mouseButtonDown(MouseButton::BLUE);
   pacer.mouseButtonUp(MouseButton::BLUE);
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(MOUSE_BUTTON_HOLD_CYCLES);
   CHECK(readsAlike(devices, idle));
-  pacer.elapse(HOLD_CYCLES);
+  pacer.elapse(MOUSE_BUTTON_HOLD_CYCLES);
   pacer.keysetKeyDown(KeysetKey::KEY_3);
   pacer.keysetKeyDown(KeysetKey::KEY_3);
   pacer.keysetKeyUp(KeysetKey::KEY_3);

@@ -95,8 +95,8 @@ the click's release, even when Option is let go first. The Mouse panel beside th
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, which
 `AltoAlan_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
-So the `InputPacer` applies one change at a time, each held two fields of 98000 cycles before the next; a change after
-a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
+So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
+button six, as Smalltalk-76 reads the buttons up to four fields apart. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
 keydown and keyup in one JavaScript task) reach the Alto. `run-tests.js` types a `?` in the Executive that way.
 
 Cmd+V on a Mac, Ctrl+V elsewhere, types the clipboard's text into the Alto while the canvas has the focus (a click on

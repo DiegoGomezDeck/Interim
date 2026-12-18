@@ -12,22 +12,27 @@
 
 class InputPacer {
 private:
-  static const long long HOLD_FIELDS   = 2;
-  static const int       MOUSE_BUTTONS = 3;
-  static const int       KEYSET_KEYS   = 5;
+  static const long long HOLD_FIELDS              = 2;
+  static const long long MOUSE_BUTTON_HOLD_FIELDS = 6;
+  static const int       MOUSE_BUTTONS            = 3;
+  static const int       KEYSET_KEYS              = 5;
 
 public:
-  static const long long HOLD_CYCLES = HOLD_FIELDS * DisplayController::FIELD_CYCLES;
+  static const long long HOLD_CYCLES              = HOLD_FIELDS * DisplayController::FIELD_CYCLES;
+  static const long long MOUSE_BUTTON_HOLD_CYCLES = MOUSE_BUTTON_HOLD_FIELDS * DisplayController::FIELD_CYCLES;
 
 private:
   InputDevices* const _devices;
   InputChanges        _changes;
+  long long           _holdCycles;
   long long           _heldCycles;
   bool                _keysDown[Keyboard::KEY_COUNT];
   bool                _mouseButtonsDown[MOUSE_BUTTONS];
   bool                _keysetKeysDown[KEYSET_KEYS];
 
   bool isHolding() const;
+
+  long long firstChangeHoldCycles() const;
 
   void applyFirstChange();
 

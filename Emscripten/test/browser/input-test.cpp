@@ -13,16 +13,17 @@
 using emscripten::val;
 
 
-static const char* const CANVAS_ID = "altoScreen";
-static const int         KBDAD     = 0177034;
-static const int         KBDAD_END = 0177037;
-static const int         UTILIN    = 0177030;
-static const int         MOVES     = 3;
-static const int         MAIN      = 0;
-static const int         SECONDARY = 2;
-static const int         HOLD      = (int) InputPacer::HOLD_CYCLES;
-static const bool        OPTION    = true;
-static const bool        NO_OPTION = false;
+static const char* const CANVAS_ID  = "altoScreen";
+static const int         KBDAD      = 0177034;
+static const int         KBDAD_END  = 0177037;
+static const int         UTILIN     = 0177030;
+static const int         MOVES      = 3;
+static const int         MAIN       = 0;
+static const int         SECONDARY  = 2;
+static const int         HOLD       = (int) InputPacer::HOLD_CYCLES;
+static const int         MOUSE_HOLD = (int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
+static const bool        OPTION     = true;
+static const bool        NO_OPTION  = false;
 
 static val canvas() {
   return val::global("document").call<val>("getElementById", std::string(CANVAS_ID));
@@ -140,10 +141,10 @@ static void checkMouseButtons() {
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten presses the mouse button of a mousedown on the canvas", down == expected.read(UTILIN), std::to_string(down));
   dispatchMouse(val::global("window"), "mouseup", SECONDARY, 0, 0, NO_OPTION);
-  input.elapse(HOLD);
+  input.elapse(MOUSE_HOLD);
   expected.mouseButtonUp(MouseButton::BLUE);
   const unsigned short up = devices.read(UTILIN);
-  TestReport::check("InputDevices_Emscripten releases the mouse button of a mouseup anywhere in the window once the press has been held two fields", up == expected.read(UTILIN), std::to_string(up));
+  TestReport::check("InputDevices_Emscripten releases the mouse button of a mouseup anywhere in the window once the press has been held six fields", up == expected.read(UTILIN), std::to_string(up));
 }
 
 static void checkOptionClick() {
@@ -155,7 +156,7 @@ static void checkOptionClick() {
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten presses YELLOW for an Option+click (Alt+click) of the left button on the canvas", down == expected.read(UTILIN), std::to_string(down));
   dispatchMouse(val::global("window"), "mouseup", MAIN, 0, 0, NO_OPTION);
-  input.elapse(HOLD);
+  input.elapse(MOUSE_HOLD);
   expected.mouseButtonUp(MouseButton::YELLOW);
   const unsigned short up = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten releases YELLOW at the mouseup of an Option+click even when Option was let go first", up == expected.read(UTILIN), std::to_string(up));
@@ -180,13 +181,13 @@ static void checkClickBetweenTwoFrames() {
   dispatchMouse(val::global("window"), "mouseup", MAIN, 0, 0, NO_OPTION);
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten keeps a mouse button pressed for the Alto's next poll when its mousedown and mouseup come between two frames", down == expected.read(UTILIN), std::to_string(down));
-  input.elapse(HOLD - 1);
+  input.elapse(MOUSE_HOLD - 1);
   const unsigned short held = devices.read(UTILIN);
-  TestReport::check("InputDevices_Emscripten keeps that mouse button pressed until it has been held two fields", held == expected.read(UTILIN), std::to_string(held));
+  TestReport::check("InputDevices_Emscripten keeps that mouse button pressed until it has been held six fields", held == expected.read(UTILIN), std::to_string(held));
   input.elapse(1);
   expected.mouseButtonUp(MouseButton::RED);
   const unsigned short up = devices.read(UTILIN);
-  TestReport::check("InputDevices_Emscripten releases that mouse button once it has been held two fields", up == expected.read(UTILIN), std::to_string(up));
+  TestReport::check("InputDevices_Emscripten releases that mouse button once it has been held six fields", up == expected.read(UTILIN), std::to_string(up));
 }
 
 static void checkKeystrokeBetweenTwoFrames() {

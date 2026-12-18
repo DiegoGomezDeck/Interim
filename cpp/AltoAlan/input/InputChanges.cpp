@@ -19,6 +19,10 @@ bool InputChanges::isFull() const {
   return _count == CAPACITY;
 }
 
+bool InputChanges::isFirstMouseButton() const {
+  return _kinds[_first] == InputChangeKind::MOUSE_BUTTON;
+}
+
 int InputChanges::addSlot(InputChangeKind kind, bool down) {
   const int last = slot(_count);
   _kinds[last]   = kind;

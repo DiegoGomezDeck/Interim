@@ -27,6 +27,19 @@ TEST_CASE("InputChanges is empty until a host adds a change") {
   CHECK(!changes.isEmpty());
 }
 
+TEST_CASE("InputChanges tells whether its first change is a mouse button's, not a key's or a keyset key's") {
+  InputDevices devices;
+  InputChanges changes;
+  changes.addKey(AltoKey::A, true);
+  changes.addMouseButton(MouseButton::RED, true);
+  changes.addKeysetKey(KeysetKey::KEY_4, true);
+  CHECK(!changes.isFirstMouseButton());
+  changes.applyFirstTo(&devices);
+  CHECK(changes.isFirstMouseButton());
+  changes.applyFirstTo(&devices);
+  CHECK(!changes.isFirstMouseButton());
+}
+
 TEST_CASE("InputChanges applies its first change to the InputDevices and then drops it: a key down, a key up, a mouse button and a keyset key, each in the order added") {
   InputDevices devices;
   InputDevices expected;

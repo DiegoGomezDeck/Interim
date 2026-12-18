@@ -4,6 +4,7 @@
 InputPacer::InputPacer(InputDevices* devices) :
   _devices(devices),
   _changes(),
+  _holdCycles(HOLD_CYCLES),
   _heldCycles(HOLD_CYCLES)
 {
   for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
@@ -18,12 +19,17 @@ InputPacer::InputPacer(InputDevices* devices) :
 }
 
 bool InputPacer::isHolding() const {
-  return _heldCycles < HOLD_CYCLES;
+  return _heldCycles < _holdCycles;
+}
+
+long long InputPacer::firstChangeHoldCycles() const {
+  return _changes.isFirstMouseButton() ? MOUSE_BUTTON_HOLD_CYCLES : HOLD_CYCLES;
 }
 
 void InputPacer::applyFirstChange() {
-  _changes.applyFirstTo(_devices);
+  _holdCycles = firstChangeHoldCycles();
   _heldCycles = 0;
+  _changes.applyFirstTo(_devices);
 }
 
 void InputPacer::applyDueChange() {

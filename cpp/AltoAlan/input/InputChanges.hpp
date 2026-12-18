@@ -40,6 +40,8 @@ public:
 
   bool isFull() const;
 
+  bool isFirstMouseButton() const;
+
   void addKey(AltoKey key, bool down);
 
   void addMouseButton(MouseButton button, bool down);

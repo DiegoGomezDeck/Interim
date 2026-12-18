@@ -151,8 +151,8 @@ static Run blankRun() {
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, yellowDown));
   [_controller mouseMiddleButtonPressed:NO];
   [_controller mouseRightButtonPressed:YES];
-  _paced->elapse((int) InputPacer::HOLD_CYCLES);
-  _paced->elapse((int) InputPacer::HOLD_CYCLES);
+  _paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  _paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
   InputDevices blueDown;
   blueDown.mouseButtonDown(MouseButton::BLUE);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, blueDown));

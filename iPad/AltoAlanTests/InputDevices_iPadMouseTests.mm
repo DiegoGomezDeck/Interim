@@ -93,7 +93,7 @@
 }
 
 - (void)holdOn:(PacedInput*)paced {
-  paced->elapse((int) InputPacer::HOLD_CYCLES);
+  paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
 }
 
 @end

@@ -88,7 +88,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   redDown.mouseButtonDown(MouseButton::RED);
   [_mouse fingerTapped:[[UITapGestureRecognizer alloc] init]];
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, redDown));
-  _paced->elapse((int) InputPacer::HOLD_CYCLES);
+  _paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
 }
 
