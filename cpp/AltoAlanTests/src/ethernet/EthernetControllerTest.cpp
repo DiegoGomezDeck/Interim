@@ -154,6 +154,30 @@ TEST_CASE("EthernetController abandons a transmission the interface was reset du
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
+TEST_CASE("EthernetController resetInterface (EPFCT) stops the transmitter in the middle of a packet: the words already transmitted are not part of the next packet, as the FIFO only feeds the shift register to the cable (manual 7.2, 7.3; ContrAlto 2 differs, keeping its output index)") {
+  const std::vector<unsigned short> words = {0001042, 0000602, 0123456};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.attachHostInterface(&hostInterface);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO(0777);
+  }
+  run(scheduler, TRANSMISSION_CYCLES);
+  controller.resetInterface();
+  controller.startOutput();
+  for (unsigned short word : words) {
+    controller.writeOutputFIFO(word);
+  }
+  controller.endTransmission();
+  run(scheduler, TRANSMISSION_CYCLES);
+  REQUIRE(hostInterface.sent().size() == 1);
+  CHECK(hostInterface.sent()[0] == words);
+}
+
 TEST_CASE("EthernetController EISFCT starts the receiver hunting for a packet, which never comes without a network: input busy, no wakeup (ContrAlto 2)") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
