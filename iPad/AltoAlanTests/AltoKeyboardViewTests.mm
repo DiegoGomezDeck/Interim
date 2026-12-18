@@ -9,6 +9,7 @@ static const CGRect     KEYBOARD_PANEL = { { 0, 0 }, { 684, 204 } };
 static const CGPoint    ON_A           = { 100, 100 };
 static const CGPoint    ON_LEFT_SHIFT  = { 50, 140 };
 static const CGPoint    ON_BLANK_TOP   = { 660, 20 };
+static const CGPoint    ON_SWAT        = { 660, 140 };
 static const CGPoint    BETWEEN_KEYS   = { 42, 20 };
 static const NSUInteger ALTO_KEYS      = 61;
 
@@ -37,6 +38,17 @@ using Events = std::vector<AltoKeyEvent>;
 - (void)testLabelsEachKeyCapAsTheAltosKey {
   XCTAssertEqualObjects([self keyCapAt:ON_A].text, @"A");
   XCTAssertEqualObjects([self keyCapAt:ON_LEFT_SHIFT].text, @"SHIFT");
+}
+
+- (void)testLabelsTheBottomBlankKeySwatInRed {
+  UILabel* swat = [self keyCapAt:ON_SWAT];
+  CGFloat  red, green, blue, alpha;
+  XCTAssertEqualObjects(swat.text, @"SWAT");
+  XCTAssertTrue([swat.textColor getRed:&red green:&green blue:&blue alpha:&alpha]);
+  XCTAssertEqual(red, (CGFloat) 1);
+  XCTAssertLessThan(green, 0.5);
+  XCTAssertLessThan(blue, 0.5);
+  XCTAssertEqualObjects([self keyCapAt:ON_A].textColor, UIColor.whiteColor);
 }
 
 - (void)testListensToEveryFingerOnIt {

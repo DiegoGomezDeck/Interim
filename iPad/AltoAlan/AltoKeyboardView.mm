@@ -9,6 +9,7 @@
 
 static const CGFloat CORNER_RADIUS = 6;
 static const CGFloat LABEL_SIZE    = 15;
+static const CGFloat SWAT_SIZE     = 12;
 static const CGFloat IDLE_WHITE    = 0.28;
 static const CGFloat HELD_WHITE    = 0.6;
 
@@ -17,6 +18,7 @@ static const CGFloat HELD_WHITE    = 0.6;
   NSMutableArray<UILabel*>*       _keyCaps;
   UIColor*                        _idleColor;
   UIColor*                        _heldColor;
+  UIColor*                        _warningColor;
 }
 
 - (instancetype)initWithListener:(AltoKeyListener*)listener {
@@ -26,10 +28,12 @@ static const CGFloat HELD_WHITE    = 0.6;
     _keyCaps                  = [NSMutableArray array];
     _idleColor                = [UIColor colorWithWhite:IDLE_WHITE alpha:1];
     _heldColor                = [UIColor colorWithWhite:HELD_WHITE alpha:1];
+    _warningColor             = [UIColor colorWithRed:1 green:0.4 blue:0.4 alpha:1];
     self.multipleTouchEnabled = YES;
     for (const AltoKeyCap& keyCap : AltoKeyboardLayout::keyCaps()) {
       [_keyCaps addObject:[self addKeyCapLabelled:keyCap.label]];
     }
+    [self markSwat];
   }
   return self;
 }
@@ -47,6 +51,15 @@ static const CGFloat HELD_WHITE    = 0.6;
   keyCap.layer.masksToBounds       = YES;
   [self addSubview:keyCap];
   return keyCap;
+}
+
+- (void)markSwat {
+  [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
+    if (keyCap.key == AltoKey::BLANK_BOTTOM) {
+      label.textColor = self->_warningColor;
+      label.font      = [UIFont boldSystemFontOfSize:SWAT_SIZE];
+    }
+  }];
 }
 
 - (void)layoutSubviews {
