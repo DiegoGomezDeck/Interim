@@ -70,6 +70,7 @@
       var RESTRICTED         = "restricted/";
       var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
       var DEFAULT_RUN        = "runs/xmsmall.json";
+      var CONTROL_RAMS       = ["1K", "3K"];
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var CONTROL_RAM        = "1K";
@@ -151,13 +152,29 @@
         return fetchResponse(url).then(function(response) { return response.arrayBuffer(); });
       }
 
-      function runOf(json) {
+      function parsedRun(text, source) {
+        try {
+          return JSON.parse(text);
+        }
+        catch (failure) {
+          throw new Error("the run " + source + " is not JSON (" + failure.message + ")");
+        }
+      }
+
+      function runOf(text, source) {
+        var json = parsedRun(text, source);
+        if (!json || !json.hasOwnProperty("drive0")) {
+          throw new Error("the run " + source + " has no drive0: it names the pack of drive 0, or null");
+        }
+        if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
+          throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
+        }
         return { name: json.name, drives: [json.drive0, json.drive1] };
       }
 
       function fetchRun(url) {
-        var run = fetchResponse(url).then(function(response) { return response.json(); });
-        return run.then(runOf, function(failure) {
+        var text = fetchResponse(url).then(function(response) { return response.text(); });
+        return text.then(function(json) { return runOf(json, url); }, function(failure) {
           throw new Error("cannot fetch the run " + url + " (" + failure.message + ")");
         });
       }

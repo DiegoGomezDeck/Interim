@@ -509,6 +509,24 @@ async function testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin) {
   await context.close();
 }
 
+const WRONG_RUNS = [
+  { file: 'two-k.json', body: JSON.stringify({ name: 'Two K', controlRAM: '2K', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }), status: 'Not started: the run runs/two-k.json says controlRAM "2K": it is "1K" or "3K"', what: 'a control RAM other than 1K or 3K' },
+  { file: 'no-drive0.json', body: JSON.stringify({ name: 'No drive 0', controlRAM: '1K', drive1: null }), status: 'Not started: the run runs/no-drive0.json has no drive0: it names the pack of drive 0, or null', what: 'no drive0' },
+  { file: 'not-json.json', body: '{ "name": ', status: 'Not started: the run runs/not-json.json is not JSON (', what: 'text that is not JSON' }
+];
+
+async function testAppSaysWhatIsWrongWithARun(browser, origin) {
+  for (const wrong of WRONG_RUNS) {
+    const served = route => route.fulfill({ status: 200, contentType: 'application/json', body: wrong.body });
+    const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + wrong.file, [['**/runs/' + wrong.file, served]]);
+    const status  = await statusOnceSettled(page);
+    const fetched = log.requests.filter(request => request.includes('/ROM/') || request.endsWith('.dsk'));
+    check('app: says what is wrong with a run with ' + wrong.what + ', and fetches no PROM nor pack', status.startsWith(wrong.status) && fetched.length === 0, JSON.stringify({ status, fetched }));
+    check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+}
+
 async function testAppSaysItCannotFetchTheRun(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/nope.json');
   const status = await statusOnceSettled(page);
@@ -1076,6 +1094,7 @@ function launchOptions() {
     await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
     await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
     await testAppSaysItCannotFetchTheRun(browser, origin);
+    await testAppSaysWhatIsWrongWithARun(browser, origin);
     await testAppBootsTheRunOfTheURL(browser, origin);
     await testAppIgnoresTheOldDiskParameters(browser, origin);
     await testAppBootsARunWithAPackInDrive1(browser, origin);
