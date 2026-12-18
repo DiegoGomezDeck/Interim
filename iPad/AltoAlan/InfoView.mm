@@ -1,5 +1,6 @@
 #import "InfoView.h"
 
+#include "AltoStatus.hpp"
 #include "InfoText.hpp"
 #include "Run.hpp"
 #include "Speed.hpp"
@@ -29,7 +30,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 @implementation InfoView {
-  BOOL _halted;
+  AltoStatus _status;
 }
 
 - (instancetype)initWithRun:(const Run&)run {
@@ -41,7 +42,7 @@ static NSString* stringOf(const std::string& text) {
     [self styleTheStatus];
     [self styleTheText];
     _textView.attributedText = [self textOf:InfoText::of(run)];
-    [self showStatus:InfoText::running() warning:NO];
+    [self showStatus];
     [self addSubview:_statusLabel];
     [self addSubview:_textView];
   }
@@ -170,20 +171,18 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)showSpeed:(const Speed&)speed {
-  if (_halted) {
-    return;
-  }
-  [self showStatus:InfoText::runningAt(speed) warning:speed.isBelowRealTime()];
+  _status.showSpeed(speed);
+  [self showStatus];
 }
 
 - (void)showHalt:(const std::string&)reason atCycle:(long long)cycles {
-  _halted = YES;
-  [self showStatus:InfoText::halted(reason, cycles) warning:YES];
+  _status.showHalt(reason, cycles);
+  [self showStatus];
 }
 
-- (void)showStatus:(const std::string&)status warning:(BOOL)warning {
-  _statusLabel.text      = stringOf(status);
-  _statusLabel.textColor = warning ? InfoView.danger : InfoView.muted;
+- (void)showStatus {
+  _statusLabel.text      = stringOf(_status.text());
+  _statusLabel.textColor = _status.isWarning() ? InfoView.danger : InfoView.muted;
 }
 
 - (void)layoutSubviews {
