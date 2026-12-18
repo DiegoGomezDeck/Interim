@@ -10,6 +10,8 @@ private:
   int                         _first;
   int                         _size;
 
+  bool isFull() const;
+
   int indexAt(int position) const;
 
 public:

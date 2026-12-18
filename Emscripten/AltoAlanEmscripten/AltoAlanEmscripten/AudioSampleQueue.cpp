@@ -13,8 +13,15 @@ bool AudioSampleQueue::isEmpty() const {
 }
 
 void AudioSampleQueue::add(unsigned short sample) {
+  if (isFull()) {
+    remove();
+  }
   _samples[(size_t) indexAt(_size)] = sample;
   _size++;
+}
+
+bool AudioSampleQueue::isFull() const {
+  return _size == (int) _samples.size();
 }
 
 unsigned short AudioSampleQueue::remove() {
