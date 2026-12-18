@@ -1,0 +1,38 @@
+#include "doctest.h"
+
+#include "RunCatalogue.hpp"
+#include "files/RunFolderFiles.hpp"
+
+#include <filesystem>
+#include <string>
+
+
+static std::string webRunFolder() {
+  return (std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "Emscripten" / "AltoAlanAppEmscripten" / "html" / "runs").string();
+}
+
+TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  CHECK(catalogue.size() > 0);
+  for (size_t index = 0; index < catalogue.problems().size(); index++) {
+    FAIL_CHECK(catalogue.problems()[index]);
+  }
+}
+
+TEST_CASE("RunCatalogue reads the web's xmsmall run as the iPad boots it: the Executive and Smalltalk-76 from xmsmall.dsk on the 1K control RAM") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  bool                 found = false;
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run = catalogue.run(index);
+    if (run.file() == "xmsmall.json") {
+      found = true;
+      CHECK(run.drive0() == "contralto2/Disks/xmsmall.dsk");
+      CHECK(run.controlRAM() == "1K");
+      CHECK(run.systemName() == "Alto II XM");
+      CHECK_FALSE(run.hasDrive1());
+    }
+  }
+  CHECK(found);
+}
