@@ -660,6 +660,41 @@ TEST_CASE("Processor STARTF with BUS[0] set, a software boot, starts the emulato
   CHECK(processor.mpc(Task::EMULATOR) == BOOTING);
 }
 
+TEST_CASE("Processor completes a software boot by starting every task again at its task number, as at power-up (manual 9.2.2 silent boot; ContrAlto 2 CPU.SoftReset, Task.SoftReset)") {
+  const int                  afterTask  = 010;
+  const int                  sio        = 011;
+  const int                  ksecTask   = 030;
+  const int                  ksecAfter  = 031;
+  const int                  ksecResume = 032;
+  const int                  ksecCycles = 4;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, afterTask));
+  memory.store(afterTask, withNext(NO_OPERATION, sio));
+  memory.store(KSEC_START, withNext(NO_OPERATION, ksecTask));
+  memory.store(ksecTask, withNext(TASK_SWITCH, ksecAfter));
+  memory.store(ksecAfter, withNext(NO_OPERATION, ksecResume));
+  memory.store(sio, withNext(STARTF_FROM_R5, BOOTING));
+  memory.store(BOOTING, withNext(NO_OPERATION, AFTER_BOOTING));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  processor.removeWakeup(Task::KSEC);
+  for (int cycle = 0; cycle < ksecCycles; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.onDeckAddress() == BOOTING);
+  CHECK(processor.mpc(Task::KSEC) == ksecResume);
+  processor.cycle();
+  for (int task = 0; task < TASK_COUNT; task++) {
+    if (task != (int) Task::EMULATOR) {
+      CHECK(processor.mpc((Task) task) == task);
+    }
+  }
+}
+
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
   const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};

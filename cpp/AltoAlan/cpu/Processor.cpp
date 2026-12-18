@@ -169,7 +169,9 @@ bool Processor::takesSoftwareBoot() {
 }
 
 void Processor::silentBoot() {
-  _mpc[(int) Task::EMULATOR] = (int) Task::EMULATOR;
+  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    _mpc[task] = task;
+  }
   fetch();
 }
 
