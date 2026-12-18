@@ -6,6 +6,12 @@ activity to a panel, with no browser, UIKit or Java API: what is particular to a
 (`Emscripten/AltoAlanEmscripten/AltoAlanEmscripten/` for the browser).
 Babel converts only `cpp/AltoAlan`, so it never sees this folder.
 
+- Session: `AltoAlanSession` (Facade) wires the PROMs and main memory of an `AltoSystem`, `InputDevices`, `AudioDAC` and
+  `AltoII` with the classes below. Each `step()` asks its `AltoAlanSessionHost` (Bridge) the time, runs the cycles a
+  real Alto runs in the time since the previous step, elapses the `PacedInput` by them, then shows the host the frame,
+  the speed once a second, the frame's activity and, once, the halt. A host is an Adapter: it calls `step()` from its
+  frame loop (`CADisplayLink`), draws `screen()`, feeds `input()` and connects its audio output with
+  `connectAudioSink`.
 - Screen: `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
 - Running: `AltoIIRunner` (the cycles of a frame; halts at what is not emulated yet), `RealTimePacer` (the cycles a
   real Alto runs in the time since the previous frame).
