@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-readonly ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly RESOURCES="$ROOT/resources"
 readonly RESTRICTED="$RESOURCES/restricted"
 readonly GPL="$RESOURCES/gpl"
@@ -167,4 +167,6 @@ main() {
   fi
 }
 
-main "$@"
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
+fi
