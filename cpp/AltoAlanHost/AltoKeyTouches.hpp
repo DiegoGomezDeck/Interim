@@ -24,6 +24,8 @@ public:
 
   bool isHeld(AltoKey key) const;
 
+  bool isAbortHeld() const;
+
 };
 
 

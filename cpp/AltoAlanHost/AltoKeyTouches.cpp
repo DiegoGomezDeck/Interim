@@ -44,3 +44,12 @@ bool AltoKeyTouches::isHeld(AltoKey key) const {
   }
   return false;
 }
+
+bool AltoKeyTouches::isAbortHeld() const {
+  for (const AltoKey key : AltoKeyboardLayout::abortChord()) {
+    if (!isHeld(key)) {
+      return false;
+    }
+  }
+  return true;
+}

@@ -33,6 +33,8 @@ public:
 
   static const std::vector<AltoKeyCap>& keyCaps();
 
+  static const std::vector<AltoKey>& abortChord();
+
   PageRect frameOf(AltoKey key) const;
 
   PageRect abortFrame() const;
