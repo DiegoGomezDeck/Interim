@@ -22,7 +22,63 @@ runToolsTests() {
 }
 
 runTests() {
-   make -C "${TESTS_DIR}" MODE="${1:-debug}"
+   local mode="${1:-debug}"
+   make -C "${TESTS_DIR}" MODE="${mode}" build
+   (cd "${TESTS_DIR}" && runTestCasesInParallel "${ROOT}/build/AltoAlanTests/native-${mode}/AltoAlanTests")
+}
+
+processorCount() {
+   getconf _NPROCESSORS_ONLN
+}
+
+listTestCases() {
+   "$1" -ltc | sed -e '1,2d' -e '$d' | sed -e '$d'
+}
+
+longTestCasesFirst() {
+   local names
+   names="$(cat)"
+   grep -e '^Alto II' <<< "${names}" || true
+   grep -v -e '^Alto II' <<< "${names}" || true
+}
+
+escapeCommas() {
+   sed -e 's/,/\\,/g'
+}
+
+runTestCase() {
+   local executable="$1" results="$2" name="$3" result started
+   result="${results}/$(printf '%s' "${name}" | cksum | cut -d ' ' -f 1)"
+   started="${SECONDS}"
+   if "${executable}" "--test-case=${name}" > "${result}.out" 2>&1; then
+      touch "${result}.passed"
+      echo "ok ($((SECONDS - started)) s) ${name//\\,/,}"
+   else
+      touch "${result}.failed"
+      echo "FAILED ${name//\\,/,}"
+   fi
+}
+
+countResults() {
+   find "$1" -name "*.$2" | wc -l | tr -d ' '
+}
+
+runTestCasesInParallel() {
+   local executable="$1" jobs="${2:-$(processorCount)}" results passed failed output
+   results="$(mktemp -d)"
+   export -f runTestCase
+   listTestCases "${executable}" | longTestCasesFirst | escapeCommas | tr '\n' '\0' \
+      | xargs -0 -n 1 -P "${jobs}" bash -c 'runTestCase "$@"' runTestCase "${executable}" "${results}"
+   for output in "${results}"/*.out; do
+      if [ -e "${output%.out}.failed" ]; then
+         cat "${output}"
+      fi
+   done
+   passed="$(countResults "${results}" passed)"
+   failed="$(countResults "${results}" failed)"
+   rm -r "${results}"
+   echo "$((passed + failed)) test cases: ${passed} passed, ${failed} failed"
+   [ "${failed}" -eq 0 ]
 }
 
 wholeBenchmarkSpeed() {
