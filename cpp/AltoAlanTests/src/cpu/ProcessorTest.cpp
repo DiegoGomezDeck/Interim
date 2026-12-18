@@ -13,6 +13,7 @@
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "fakes/ClockStopObserverSpy.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
@@ -2240,4 +2241,51 @@ TEST_CASE("Processor lets the memory run while the system clock is stopped: the 
   }
   CHECK(processor.onDeckAddress() == MI_103B);
   CHECK(processor.registers().l() == word);
+}
+
+TEST_CASE("Processor reports to its ClockStopObserver an RDRAM or WRTRAM whose stopped cycle coincides with a memory wait of the following microinstruction, whose results the manual leaves unspecified, and emulates the stop and then the wait (manual 8.8 caveat 1)") {
+  const int                  r5      = 5;
+  const int                  ac1     = 2;
+  const unsigned short       address = 01234;
+  const unsigned short       word    = 0123456;
+  const int                  fetch   = 5;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  XMMainMemory         mainMemory(&NO_DEVICES);
+  Processor            processor(&memory, &NO_CONSTANTS, &mainMemory);
+  ClockStopObserverSpy observer;
+  processor.connectClockStopObserver(&observer);
+  mainMemory.write(address, word);
+  processor.loadableRegisters().loadR(r5, address);
+  for (int cycle = 0; cycle < fetch; cycle++) {
+    processor.cycle();
+  }
+  CHECK(observer.coincidences() == 1);
+  CHECK(observer.task() == Task::EMULATOR);
+  CHECK(observer.address() == MI_101B);
+  CHECK(processor.onDeckAddress() == MI_102B);
+  CHECK(processor.registers().l() == word);
+}
+
+TEST_CASE("Processor reports nothing to its ClockStopObserver when the microinstruction following an RDRAM or WRTRAM runs without a memory wait, as the manual 8.8 asks of microcode") {
+  const int                  r5      = 5;
+  const int                  ac1     = 2;
+  const unsigned short       address = 01234;
+  const int                  fetch   = 5;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_103B));
+  XMMainMemory         mainMemory(&NO_DEVICES);
+  Processor            processor(&memory, &NO_CONSTANTS, &mainMemory);
+  ClockStopObserverSpy observer;
+  processor.connectClockStopObserver(&observer);
+  processor.loadableRegisters().loadR(r5, address);
+  for (int cycle = 0; cycle < fetch; cycle++) {
+    processor.cycle();
+  }
+  CHECK(observer.coincidences() == 0);
 }

@@ -7,6 +7,7 @@
 #include "cpu/AltoIIXMSystemType.hpp"
 #include "cpu/Bus.hpp"
 #include "cpu/BusSource.hpp"
+#include "cpu/ClockStopObserver.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/ControlRAM.hpp"
@@ -18,6 +19,7 @@
 #include "cpu/MicroInstructionBanks.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
+#include "cpu/NoClockStopObserver.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
@@ -61,10 +63,14 @@ private:
   Task                                _onDeckTask;
   int                                 _onDeckAddress;
   Task                                _lastExecutedTask;
+  NoClockStopObserver                 _noClockStopObserver;
+  ClockStopObserver*                  _clockStopObserver;
 
   void refuseUnemulated(const MicroInstruction& instruction, Task task) const;
 
   bool isSuspended(const MicroInstruction& instruction) const;
+
+  void reportMemoryWaitDuringClockStop(const MicroInstruction& instruction, Task task) const;
 
   bool readsMD(const MicroInstruction& instruction) const;
   bool waitsForReadMD(const MicroInstruction& instruction) const;
@@ -162,6 +168,8 @@ public:
   void configureDispatchPROM(const DispatchMemory* dispatch);
 
   void connectMouse(Mouse* mouse);
+
+  void connectClockStopObserver(ClockStopObserver* observer);
 
   PriorityEncoder* priorityEncoder();
 

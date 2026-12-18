@@ -28,7 +28,9 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _currentTask(Task::EMULATOR),
   _onDeckTask(Task::EMULATOR),
   _onDeckAddress(0),
-  _lastExecutedTask(Task::EMULATOR)
+  _lastExecutedTask(Task::EMULATOR),
+  _noClockStopObserver(),
+  _clockStopObserver(&_noClockStopObserver)
 {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
     _taskSpecificFunctions[task] = &_unemulatedFunctions;
@@ -110,6 +112,10 @@ void Processor::connectMouse(Mouse* mouse) {
   _bus.connectMouse(mouse);
 }
 
+void Processor::connectClockStopObserver(ClockStopObserver* observer) {
+  _clockStopObserver = observer;
+}
+
 PriorityEncoder* Processor::priorityEncoder() {
   return &_priorityEncoder;
 }
@@ -129,6 +135,7 @@ void Processor::cycle() {
   const Task              fetchingTask     = _currentTask;
   _memoryInterface->cycle();
   if (_ramRelatedFunctions.takesSystemClockStop()) {
+    reportMemoryWaitDuringClockStop(instruction, executingTask);
     return;
   }
   refuseUnemulated(instruction, executingTask);
@@ -174,6 +181,12 @@ bool Processor::isSuspended(const MicroInstruction& instruction) const {
     return !_memoryInterface->isReadyForLoadMD();
   }
   return false;
+}
+
+void Processor::reportMemoryWaitDuringClockStop(const MicroInstruction& instruction, Task task) const {
+  if (isSuspended(instruction)) {
+    _clockStopObserver->clockStopCoincidesWithMemoryWait(task, _onDeckAddress);
+  }
 }
 
 bool Processor::readsMD(const MicroInstruction& instruction) const {
