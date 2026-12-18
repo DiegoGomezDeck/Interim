@@ -3,7 +3,7 @@
 #include "words/Word16.hpp"
 
 
-void AltoIIHashes::addState(FNV1a& hash, Processor& processor) {
+void AltoIIHashes::addState(FNV1a& hash, const Processor& processor) {
   hash.addWord16(Word16::fromInt((int) processor.onDeckTask()));
   hash.addWord16(Word16::fromInt(processor.onDeckAddress()));
   hash.addWord16(processor.registers().l());
@@ -16,13 +16,13 @@ void AltoIIHashes::addState(FNV1a& hash, Processor& processor) {
   }
 }
 
-unsigned int AltoIIHashes::state(Processor& processor) {
+unsigned int AltoIIHashes::state(const Processor& processor) {
   FNV1a hash;
   addState(hash, processor);
   return hash.hash();
 }
 
-unsigned int AltoIIHashes::s(Processor& processor) {
+unsigned int AltoIIHashes::s(const Processor& processor) {
   FNV1a hash;
   for (int bank = 0; bank < S_BANKS; bank++) {
     for (int rsel = 0; rsel < R_COUNT; rsel++) {

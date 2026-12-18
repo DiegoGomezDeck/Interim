@@ -121,7 +121,9 @@ private:
 public:
   Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory);
 
-  Registers& registers();
+  const Registers& registers() const;
+
+  Registers& loadableRegisters();
 
   const ControlRAM& controlRAM() const;
 

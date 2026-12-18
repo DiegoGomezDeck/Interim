@@ -35,7 +35,11 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   fetch();
 }
 
-Registers& Processor::registers() {
+const Registers& Processor::registers() const {
+  return _registers;
+}
+
+Registers& Processor::loadableRegisters() {
   return _registers;
 }
 

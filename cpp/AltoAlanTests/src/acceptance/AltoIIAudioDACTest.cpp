@@ -55,7 +55,7 @@ static const unsigned short SAWTOOTH_PROGRAM[SAWTOOTH_WORDS] = {
   SAMPLES
 };
 
-static void addState(FNV1a& hash, Processor& processor) {
+static void addState(FNV1a& hash, const Processor& processor) {
   hash.addWord16(Word16::fromInt((int) processor.onDeckTask()));
   hash.addWord16(Word16::fromInt(processor.onDeckAddress()));
   hash.addWord16(processor.registers().l());
@@ -125,7 +125,7 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   for (int cycle = 0; cycle < totalCycles; cycle++) {
     if (cycle == bootCycles) {
       storeSawtooth(mainMemory);
-      alto.processor().registers().loadR(PC, SAWTOOTH);
+      alto.loadableRegisters().loadR(PC, SAWTOOTH);
     }
     addState(trace, alto.processor());
     alto.cycle();

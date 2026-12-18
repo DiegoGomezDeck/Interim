@@ -5,6 +5,7 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
 #include "cpu/Processor.hpp"
+#include "cpu/Registers.hpp"
 #include "disk/DiskController.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
@@ -48,7 +49,9 @@ public:
 
   AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress);
 
-  Processor& processor();
+  const Processor& processor() const;
+
+  Registers& loadableRegisters();
 
   const MainMemory& mainMemory() const;
 

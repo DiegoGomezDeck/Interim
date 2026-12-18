@@ -18,7 +18,7 @@ static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
 static const int  R_COUNT           = 32;
 static const int  TRUE_MEMORY_WORDS = 0177000;
 
-static void addState(FNV1a& hash, Processor& processor) {
+static void addState(FNV1a& hash, const Processor& processor) {
   hash.addWord16(Word16::fromInt((int) processor.onDeckTask()));
   hash.addWord16(Word16::fromInt(processor.onDeckAddress()));
   hash.addWord16(processor.registers().l());
@@ -31,7 +31,7 @@ static void addState(FNV1a& hash, Processor& processor) {
   }
 }
 
-static unsigned int stateHash(Processor& processor) {
+static unsigned int stateHash(const Processor& processor) {
   FNV1a hash;
   addState(hash, processor);
   return hash.hash();

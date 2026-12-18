@@ -37,8 +37,12 @@ void AltoII::connectDevices() {
   _displayController.reset();
 }
 
-Processor& AltoII::processor() {
+const Processor& AltoII::processor() const {
   return _processor;
+}
+
+Registers& AltoII::loadableRegisters() {
+  return _processor.loadableRegisters();
 }
 
 const MainMemory& AltoII::mainMemory() const {
