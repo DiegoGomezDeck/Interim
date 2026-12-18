@@ -36,6 +36,8 @@ const ANSWER_MILLIS = 2000;
 
 const SPEED_TIMEOUT_MILLIS = 3000;
 
+const AUDIO_MILLIS = 500;
+
 const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$/;
 
 const JSC = process.env.JSC_EXECUTABLE || 'jsc';
@@ -244,6 +246,29 @@ function recordPointerLockRequests() {
   };
 }
 
+function recordAudioContexts() {
+  window.altoAlanAudioContexts = [];
+  const NativeAudioContext = window.AudioContext;
+  window.AudioContext = class extends NativeAudioContext {
+    constructor(...options) {
+      super(...options);
+      window.altoAlanAudioContexts.push(this);
+    }
+  };
+}
+
+async function audioContexts(page) {
+  return page.evaluate(() => window.altoAlanAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime })));
+}
+
+async function checkAudio(page) {
+  const before = await audioContexts(page);
+  await page.waitForTimeout(AUDIO_MILLIS);
+  const after = await audioContexts(page);
+  const playing = before.length === 1 && after.length === 1 && after[0].state === 'running' && after[0].seconds > before[0].seconds;
+  check('app: plays the Alto\'s DAC through one AudioContext, running and advancing after the user\'s gestures', playing, JSON.stringify({ before, after }));
+}
+
 async function openApp(browser, origin, initScripts = []) {
   const context = await browser.newContext({ viewport: { width: 1000, height: 1000 } });
   const page = await context.newPage();
@@ -323,7 +348,7 @@ async function testAppBootsXMSMALL(browser, origin) {
     console.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
-  const { context, page, log } = await openApp(browser, origin);
+  const { context, page, log } = await openApp(browser, origin, [recordAudioContexts]);
   await page.setInputFiles('#altoPROMs', PROMS.map(prom => path.join(PROMS_FOLDER, prom)));
   await page.setInputFiles('#altoDisk', XMSMALL);
   await page.click('#altoStart');
@@ -357,6 +382,7 @@ async function testAppBootsXMSMALL(browser, origin) {
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
   const compiled = await page.evaluate(() => window.altoAlanCompiledFunctions.length);
   check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);
+  await checkAudio(page);
   await checkScriptsParseInJavaScriptCore(page);
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();

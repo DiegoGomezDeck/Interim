@@ -23,9 +23,11 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _runner(&_alto),
   _display(canvasID, &_screen),
   _input(canvasID, &_devices),
-  _speedMeter(ONE_SECOND_MILLIS)
+  _speedMeter(ONE_SECOND_MILLIS),
+  _audioOutput()
 {
   _alto.connectMouse(_devices.mouse());
+  _alto.connectAudioSink(_audioOutput.sink());
 }
 
 void AltoAlan_Emscripten::loadPack(DiskUnit unit, DiskPack* pack) {

@@ -2,6 +2,7 @@
 #define AltoAlan_Emscripten_hpp
 
 #include "AltoIIRunner.hpp"
+#include "AudioOutput_Emscripten.hpp"
 #include "Display_Emscripten.hpp"
 #include "FrameBufferScreen.hpp"
 #include "InputDevices_Emscripten.hpp"
@@ -28,6 +29,7 @@ private:
   Display_Emscripten        _display;
   InputDevices_Emscripten   _input;
   SpeedMeter                _speedMeter;
+  AudioOutput_Emscripten    _audioOutput;
 
   void reportHalt() const;
 
