@@ -1,13 +1,12 @@
 #include "doctest.h"
 
 #include "AltoIIRunner.hpp"
+#include "NOPMicroInstructionMemoryFake.hpp"
+#include "ZeroConstantMemoryFake.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "audio/AudioDAC.hpp"
-#include "cpu/ConstantMemory.hpp"
 #include "cpu/ConstantROM.hpp"
-#include "cpu/MicroInstruction.hpp"
-#include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
@@ -23,22 +22,6 @@
 
 
 static const int SIXTY_HERTZ_FRAME_CYCLES = 98039;
-
-class NOPMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  const MicroInstruction _nop;
-
-public:
-  NOPMicroInstructionMemoryFake() :
-    _nop(0u)
-  {
-  }
-
-  const MicroInstruction& read(int address) const override {
-    return _nop;
-  }
-
-};
 
 class FailingMicroInstructionMemoryFake : public NOPMicroInstructionMemoryFake {
 private:
@@ -75,14 +58,6 @@ static unsigned int frameHash(const FrameBuffer& frame) {
   }
   return hash.hash();
 }
-
-class ZeroConstantMemoryFake : public ConstantMemory {
-public:
-  unsigned short read(int address) const override {
-    return 0;
-  }
-
-};
 
 TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
   const NOPMicroInstructionMemoryFake microcode;
