@@ -1,11 +1,14 @@
 #import "AltoViewController.h"
 
 #import "AltoScreenView.h"
+#import "EdgePanelsController.h"
 #import "InputDevices_iPad.hpp"
 #import "MouseButtonsView.h"
 #import "TouchMouse.h"
 
-static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
+#include "Edge.hpp"
+
+static const CGFloat MOUSE_BUTTONS_PANEL = 200;
 
 @implementation AltoViewController {
   AltoScreenView*    _screenView;
@@ -33,30 +36,14 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
   [super viewDidLoad];
   self.view.backgroundColor = UIColor.blackColor;
   [self.view addSubview:_screenView];
-  [self.view addSubview:_mouseButtons];
-  [self placeScreenView];
-  [self placeMouseButtons];
+  _panels = [[EdgePanelsController alloc] initWithPage:self.view];
+  [_panels addPanel:_mouseButtons atEdge:Edge::RIGHT thickness:MOUSE_BUTTONS_PANEL];
 }
 
-- (void)placeScreenView {
-  _screenView.translatesAutoresizingMaskIntoConstraints = NO;
-  [NSLayoutConstraint activateConstraints:@[
-    [_screenView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
-    [_screenView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-    [_screenView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-    [_screenView.bottomAnchor constraintEqualToAnchor:_mouseButtons.topAnchor],
-  ]];
-}
-
-- (void)placeMouseButtons {
-  UILayoutGuide* safeArea = self.view.safeAreaLayoutGuide;
-  _mouseButtons.translatesAutoresizingMaskIntoConstraints = NO;
-  [NSLayoutConstraint activateConstraints:@[
-    [_mouseButtons.bottomAnchor constraintEqualToAnchor:safeArea.bottomAnchor],
-    [_mouseButtons.leadingAnchor constraintEqualToAnchor:safeArea.leadingAnchor],
-    [_mouseButtons.trailingAnchor constraintEqualToAnchor:safeArea.trailingAnchor],
-    [_mouseButtons.heightAnchor constraintEqualToConstant:MOUSE_BUTTONS_HEIGHT],
-  ]];
+- (void)viewDidLayoutSubviews {
+  [super viewDidLayoutSubviews];
+  [_panels layOutPanels];
+  _screenView.frame = [_screenView frameInPage:_panels.pageRect free:_panels.freeRect];
 }
 
 - (void)viewDidAppear:(BOOL)animated {
@@ -148,7 +135,7 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
 }
 
 - (UIRectEdge)preferredScreenEdgesDeferringSystemGestures {
-  return UIRectEdgeBottom;
+  return UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight;
 }
 
 - (BOOL)prefersStatusBarHidden {

@@ -1,6 +1,5 @@
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
-#import "AltoViewController.h"
 
 #import <XCTest/XCTest.h>
 
@@ -134,13 +133,6 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
   window.hidden = NO;
   [window addSubview:_view];
   return window;
-}
-
-- (void)testLeavesRoomForTheMouseButtonsUnderTheScreen {
-  AltoViewController* controller = [[AltoViewController alloc] initWithScreenView:_view input:nullptr];
-  controller.view.frame = CGRectMake(0, 0, 834, 1194);
-  [controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_view.frame, IPAD_11_PAGE), @"%@", NSStringFromCGRect(_view.frame));
 }
 
 - (void)checkScreenFrameIs:(CGRect)expected {

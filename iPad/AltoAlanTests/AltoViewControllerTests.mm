@@ -1,17 +1,25 @@
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
+#import "EdgePanelsController.h"
 #import "InputDevices_iPad.hpp"
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
+#import "MouseButtonsView.h"
 
 #import <XCTest/XCTest.h>
 
+#include "Edge.hpp"
 #include "PacedInput.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
 
 #include <memory>
+
+static const CGRect  IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
+static const CGPoint AT_RIGHT_EDGE    = { 830, 600 };
+static const CGPoint LEFTWARDS        = { -100, 0 };
+static const CGFloat HALF_POINT       = 0.5;
 
 @interface PointerLockCounter : AltoViewController
 @property(nonatomic) int  pointerLockRequests;
@@ -38,6 +46,7 @@
   InputDevices                       _devices;
   std::unique_ptr<PacedInput>        _paced;
   std::unique_ptr<InputDevices_iPad> _input;
+  AltoScreenView*                    _screenView;
   AltoViewController*                _controller;
   NSSet<UIPress*>*                   _pressesOfA;
 }
@@ -45,7 +54,8 @@
 - (void)setUp {
   _paced      = std::make_unique<PacedInput>(&_devices);
   _input      = std::make_unique<InputDevices_iPad>(_paced.get());
-  _controller = [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] input:_input.get()];
+  _screenView = [[AltoScreenView alloc] initWithScreen:&_screen];
+  _controller = [[AltoViewController alloc] initWithScreenView:_screenView input:_input.get()];
   _pressesOfA = [NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardA]];
 }
 
@@ -102,6 +112,46 @@
   InputDevices blueDown;
   blueDown.mouseButtonDown(MouseButton::BLUE);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, blueDown));
+}
+
+- (void)testShowsTheScreenOnTheWholePageWhileThePanelsAreClosed {
+  [self layOutThePage];
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
+- (void)testShowsTheMouseButtonsInThePanelOfTheRightEdge {
+  [self layOutThePage];
+  UIView* panel   = [_controller.panels panelAtEdge:Edge::RIGHT];
+  BOOL    buttons = NO;
+  for (UIView* view in panel.subviews) {
+    buttons = buttons || [view isKindOfClass:MouseButtonsView.class];
+  }
+  XCTAssertTrue(buttons);
+}
+
+- (void)testShrinksTheScreenIntoThePageTheMouseButtonsLeaveFree {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 634, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
+- (void)testMovesThePixelPerfectScreenBesideTheMouseButtonsKeepingItsSize {
+  [self layOutThePage];
+  [_screenView showPixelPerfect];
+  [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGSizeEqualToSize(_screenView.frame.size, IPAD_11_PRO_PAGE.size), @"%@", NSStringFromCGRect(_screenView.frame));
+  XCTAssertEqualWithAccuracy(CGRectGetMidX(_screenView.frame), 317, HALF_POINT);
+}
+
+- (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFrom {
+  XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
+}
+
+- (void)layOutThePage {
+  _controller.view.frame = IPAD_11_PRO_PAGE;
+  [_controller.view layoutIfNeeded];
 }
 
 @end
