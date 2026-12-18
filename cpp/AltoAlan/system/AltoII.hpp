@@ -8,6 +8,7 @@
 #include "cpu/Mouse.hpp"
 #include "cpu/Processor.hpp"
 #include "cpu/Registers.hpp"
+#include "cpu/SystemType.hpp"
 #include "cpu/Task.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "disk/DiskController.hpp"
@@ -54,6 +55,8 @@ public:
   AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress);
 
   void configureControlMemory(const ControlMemoryConfiguration* configuration);
+
+  void configureSystemType(const SystemType* systemType);
 
   const Processor& processor() const;
 

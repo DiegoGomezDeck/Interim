@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "audio/AudioDAC.hpp"
+#include "cpu/AltoISystemType.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
@@ -14,6 +15,7 @@
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "memory/AltoIMainMemory.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
@@ -70,6 +72,31 @@ public:
 
   const MicroInstruction& read(int address) const override {
     return address == 0 ? _acsource : _goTo100;
+  }
+};
+
+class MARMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const int          WORDS    = 1024;
+  static const unsigned int LOAD_MAR = 1u << 16;
+
+  const MicroInstruction* _instructions[WORDS];
+
+public:
+  MARMicroInstructionMemoryFake() {
+    for (int address = 0; address < WORDS; address++) {
+      _instructions[address] = new MicroInstruction(LOAD_MAR | (unsigned int) ((address + 1) % WORDS));
+    }
+  }
+
+  ~MARMicroInstructionMemoryFake() {
+    for (int address = 0; address < WORDS; address++) {
+      delete _instructions[address];
+    }
+  }
+
+  const MicroInstruction& read(int address) const override {
+    return *_instructions[address];
   }
 };
 
@@ -226,4 +253,29 @@ TEST_CASE("AltoII passes its processor the dispatch PROM: ACSOURCE with IR 0 ORs
   alto.configureDispatchPROM(&dispatch);
   alto.cycle();
   CHECK(alto.processor().mpc(Task::EMULATOR) == (0100 | dispatchOfIR0));
+}
+
+TEST_CASE("AltoII configured as an Alto I runs its memory references with the Alto I timing: back-to-back MAR_s run in cycles 1, 7 and 13, as ContrAlto 2 ends an Alto I reference in cycle 7, where the Alto II XM, the default, runs them in cycles 1, 6 and 11") {
+  const MARMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake     constants;
+  const AltoISystemType               altoI;
+  const int                           altoIIThirdMAR = 11;
+  const int                           altoIThirdMAR  = 13;
+  const int                           afterThirdMAR  = 4;
+  IOAreaFake                          devices;
+  XMMainMemory                        xmMainMemory(&devices);
+  AltoIMainMemory                     mainMemory(&devices);
+  AltoII                              altoIIXM(&microcode, &constants, &xmMainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.configureSystemType(&altoI);
+  for (int cycle = 0; cycle < altoIIThirdMAR; cycle++) {
+    altoIIXM.cycle();
+    alto.cycle();
+  }
+  CHECK(altoIIXM.processor().mpc(Task::EMULATOR) == afterThirdMAR);
+  CHECK(alto.processor().mpc(Task::EMULATOR) == afterThirdMAR - 1);
+  for (int cycle = altoIIThirdMAR; cycle < altoIThirdMAR; cycle++) {
+    alto.cycle();
+  }
+  CHECK(alto.processor().mpc(Task::EMULATOR) == afterThirdMAR);
 }

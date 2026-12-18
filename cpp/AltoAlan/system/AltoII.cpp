@@ -41,6 +41,10 @@ void AltoII::configureControlMemory(const ControlMemoryConfiguration* configurat
   _processor.configureControlMemory(configuration);
 }
 
+void AltoII::configureSystemType(const SystemType* systemType) {
+  _processor.configureSystemType(systemType);
+}
+
 const Processor& AltoII::processor() const {
   return _processor;
 }
