@@ -25,3 +25,14 @@ TEST_CASE("ResamplingAudioSink plays the samples in the order the Alto wrote the
   CHECK(sink.nextLevel() == 0.5f);
   CHECK(sink.nextLevel() == -0.5f);
 }
+
+TEST_CASE("ResamplingAudioSink holds each sample for two frames of a device of 26 kHz, twice the DAC's rate") {
+  ResamplingAudioSink sink(2 * ResamplingAudioSink::SAMPLES_PER_SECOND);
+  sink.writeSample(0140000);
+  sink.writeSample(0040000);
+
+  CHECK(sink.nextLevel() == 0.5f);
+  CHECK(sink.nextLevel() == 0.5f);
+  CHECK(sink.nextLevel() == -0.5f);
+  CHECK(sink.nextLevel() == -0.5f);
+}

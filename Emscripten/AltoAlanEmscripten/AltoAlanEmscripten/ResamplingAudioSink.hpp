@@ -14,8 +14,12 @@ private:
   static constexpr unsigned short SILENCE       = 0100000;
   static constexpr float          MID_SCALE     = 32768.0f;
 
+  const int        _framesPerSecond;
   AudioSampleQueue _queue;
   unsigned short   _sample;
+  int              _phase;
+
+  void holdNextSample();
 
 public:
   static float level(unsigned short sample);
