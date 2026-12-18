@@ -26,8 +26,8 @@ static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
   XCTAssertTrue(CGRectEqualToRect(_view.runsButton.frame, CGRectMake(8, 8, 160, 44)), @"%@", NSStringFromCGRect(_view.runsButton.frame));
 }
 
-- (void)testShowsTheMouseButtonsBelowTheRunsButton {
-  XCTAssertTrue(CGRectEqualToRect([self mouseButtons].frame, CGRectMake(0, 52, 176, 948)), @"%@", NSStringFromCGRect([self mouseButtons].frame));
+- (void)testShowsTheMouseButtonsInAStripAcrossTheBottom {
+  XCTAssertTrue(CGRectEqualToRect([self mouseButtons].frame, CGRectMake(0, 920, 176, 80)), @"%@", NSStringFromCGRect([self mouseButtons].frame));
 }
 
 - (UIView*)mouseButtons {

@@ -11,6 +11,5 @@ PageRect RightPanelLayout::runsButtonFrame() const {
 }
 
 PageRect RightPanelLayout::mouseButtonsArea() const {
-  const double top = SPACING + RUNS_HEIGHT;
-  return PageRect(_area.minX(), _area.minY() + top, _area.width(), _area.height() - top);
+  return PageRect(_area.minX(), _area.maxY() - BUTTONS_HEIGHT, _area.width(), BUTTONS_HEIGHT);
 }
