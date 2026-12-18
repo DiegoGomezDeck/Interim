@@ -1,0 +1,40 @@
+#ifndef RunSelection_hpp
+#define RunSelection_hpp
+
+#include "Run.hpp"
+#include "RunCatalogue.hpp"
+
+#include <string>
+#include <vector>
+
+
+class RunSelection {
+private:
+  const RunCatalogue* _catalogue;
+  std::vector<int>    _featured;
+  std::vector<int>    _all;
+  bool                _showsAll;
+
+  const std::vector<int>& rows() const;
+
+public:
+  explicit RunSelection(const RunCatalogue* catalogue);
+
+  bool showsAll() const;
+
+  int size() const;
+
+  const Run& run(int row) const;
+
+  int catalogueIndex(int row) const;
+
+  bool canToggle() const;
+
+  std::string toggleTitle() const;
+
+  void toggle();
+
+};
+
+
+#endif
