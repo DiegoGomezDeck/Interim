@@ -18,7 +18,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   free: the first fills it, the second keeps the size it has on the whole page, centred in the free page; `screenIn`
   tells where the screen itself is, so a host can use the room around it.
 - Panels: `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
-  `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free; `PanelEdge`
+  `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free, which an
+  overlay panel, laid over the page, leaves as it is and a docked one takes from; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and

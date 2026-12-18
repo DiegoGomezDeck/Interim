@@ -9,11 +9,16 @@ pinching them the second.
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/AltoAlanHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip with
-the handle that faces the screen) back towards the edge hides it, and several may be open at once. While a panel is
-open, the antialiased screen shrinks, in its proportions, into the page the panels leave free, and the pixel perfect one
-keeps its size and moves to the middle of that page, never off the page. The right edge, 360 points wide, has the Runs button at
-its top and the info of the run below it, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the
-bottom edge the Alto keyboard with Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When the Alto halts, the right panel opens by itself to show why.
+the handle that faces the screen) back towards the edge hides it, and several may be open at once. The bottom and left
+panels are docked: while one is open, the antialiased screen shrinks, in its proportions, into the page they leave free,
+and the pixel perfect one keeps its size and moves to the middle of that page, never off the page. The right panel is an
+overlay: it lies over the screen, which keeps its size and shows through the panel's dark background at 0.8 alpha, so
+reading the info never makes the display smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait
+(834 by 1194 points) the antialiased screen is 534 points wide, the page the keyset leaves, with the right panel open
+or not; docked, the right panel left it 174, about a fifth of the page. The right edge, 360 points wide, has the Runs
+button at its top and the info of the run below it, down to the bottom (`RightPanelView`, laid out by
+`RightPanelLayout`), the bottom edge the Alto keyboard with Paste and the mouse buttons in a row above it, and the left
+edge the Alto's keyset. When the Alto halts, the right panel opens by itself to show why.
 
 ## Info
 
@@ -26,7 +31,7 @@ pixel perfect screen in portrait. A room narrower than 240 points or shorter tha
 hides: with the antialiased screen in portrait, which fills the width, or when an open panel takes the room. It moves
 and fades along with the panels, and scrolls when longer than its room. The right panel always shows the same info, in
 an `InfoView` of its own that `AltoAlan_iPad` keeps up to date along with the other, so it can be read whatever room
-the screen leaves.
+the screen leaves; while it is open the info around the screen hides, so the run's info shows only once.
 
 ## Build
 
@@ -78,7 +83,8 @@ Command-V does.
 The left panel (300 points: its grip and 276 for the keys) draws the Alto's five-key keyset (`KeysetView`, laid out by
 `KeysetLayout`): five tall keys side by side, numbered 0 to 4 from left to right, as UTILIN's bits 8 to 12 number them.
 A key is held while a finger touches it, several at once for a chord (`KeysetTouches`), and is released when the last
-finger on it lifts. Its keys go through the same `InputPacer` as F5 to F9 of a hardware keyboard. They are for fingers
+finger on it lifts. Its keys go through the same `InputPacer` as F5 to F9 of a hardware keyboard, which holds each
+change of a keyset key six fields, as it does a mouse button's, so a quick tap or chord reaches the Alto. They are for fingers
 only, as the mouse buttons: a click of the iPad's pointer presses none.
 
 ## Mouse
