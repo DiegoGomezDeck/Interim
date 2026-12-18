@@ -12,6 +12,7 @@
 static const char* const GAMES          = "{\"name\": \"Games\", \"description\": \"Alto games\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}";
 static const char* const SMALLTALK_80   = "{\"name\": \"Smalltalk-80\", \"controlRAM\": \"3K\", \"drive0\": \"disks/maststlk.dsk\"}";
 static const char* const BROKEN         = "{\"name\": ";
+static const char* const SMALLTALK_76   = "{\"name\": \"Smalltalk-76\", \"featured\": true, \"drive0\": \"disks/xmsmall.dsk\"}";
 static const CGSize      THUMBNAIL_SIZE = {160, 120};
 static const CGSize      SCREENSHOT     = {4, 3};
 
@@ -55,10 +56,28 @@ static const CGSize      SCREENSHOT     = {4, 3};
   _folder.add("st80-maststlk.json", SMALLTALK_80);
   _folder.add("broken.json", BROKEN);
   _files.add(_restricted + "/disks/games.dsk");
+  _files.add(_restricted + "/disks/xmsmall.dsk");
+  _delegate = [[RunListDelegateSpy alloc] init];
+  [self listTheFolder];
+}
+
+- (void)listTheFolder {
   _catalogue  = std::make_unique<RunCatalogue>(&_folder);
-  _delegate   = [[RunListDelegateSpy alloc] init];
   _controller = [[RunListViewController alloc] initWithCatalogue:_catalogue.get() restricted:_restricted files:&_files delegate:_delegate];
   [_controller loadViewIfNeeded];
+}
+
+- (void)listTheFolderWithAFeaturedRun {
+  _folder.add("xmsmall.json", SMALLTALK_76);
+  [self listTheFolder];
+}
+
+- (NSInteger)rows {
+  return [_controller tableView:_controller.tableView numberOfRowsInSection:0];
+}
+
+- (NSIndexPath*)row:(NSInteger)row {
+  return [NSIndexPath indexPathForRow:row inSection:0];
 }
 
 - (UIListContentConfiguration*)contentOfRow:(NSInteger)row {
@@ -105,6 +124,42 @@ static const CGSize      SCREENSHOT     = {4, 3};
   [UIImagePNGRepresentation(screenshot) writeToFile:[folder stringByAppendingPathComponent:@"games.png"] atomically:YES];
   _files.add(_restricted + "/screenshots/games.png");
   XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].image.size, SCREENSHOT));
+}
+
+- (void)testListsEveryRunWithNoRowToShowAllWhenNoRunIsFeatured {
+  XCTAssertEqual([self rows], 2);
+}
+
+- (void)testListsOnlyTheFeaturedRunsThenARowToShowAllTheRuns {
+  [self listTheFolderWithAFeaturedRun];
+  XCTAssertEqual([self rows], 2);
+  XCTAssertEqualObjects([self contentOfRow:0].text, @"Smalltalk-76");
+  XCTAssertEqualObjects([self contentOfRow:1].text, @"Show all runs (3)");
+}
+
+- (void)testPassesTheCatalogueIndexOfAFeaturedRunChosen {
+  [self listTheFolderWithAFeaturedRun];
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:0]];
+  XCTAssertEqualObjects(_delegate.chosen, @[ @2 ]);
+}
+
+- (void)testShowsAllTheRunsWhenTheUserChoosesShowAllRuns {
+  [self listTheFolderWithAFeaturedRun];
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView willSelectRowAtIndexPath:[self row:1]], [self row:1]);
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
+  XCTAssertEqual([self rows], 4);
+  XCTAssertEqualObjects([self contentOfRow:0].text, @"Games");
+  XCTAssertEqualObjects([self contentOfRow:2].text, @"Smalltalk-76");
+  XCTAssertEqualObjects([self contentOfRow:3].text, @"Show featured runs");
+  XCTAssertEqualObjects(_delegate.chosen, @[]);
+}
+
+- (void)testShowsTheFeaturedRunsAgainWhenTheUserChoosesShowFeaturedRuns {
+  [self listTheFolderWithAFeaturedRun];
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:3]];
+  XCTAssertEqual([self rows], 2);
+  XCTAssertEqualObjects([self contentOfRow:1].text, @"Show all runs (3)");
 }
 
 - (void)testTellsWhyItLeavesOutTheRunsItCannotRead {

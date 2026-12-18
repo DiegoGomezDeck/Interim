@@ -3,9 +3,13 @@
 #include "ResourceFiles.hpp"
 #include "Run.hpp"
 #include "RunCatalogue.hpp"
+#include "RunSelection.hpp"
 #include "RunText.hpp"
 
+#include <memory>
+
 static NSString* const CELL           = @"Run";
+static NSString* const TOGGLE_CELL    = @"Toggle";
 static NSString* const TITLE          = @"AltoAlan";
 static NSString* const NO_SCREENSHOT  = @"No screenshot";
 static NSString* const UNAVAILABLE    = @"Not in the app: ./fetch-resources.sh, then build again";
@@ -17,11 +21,12 @@ static NSString* textOf(const std::string& text) {
 }
 
 @implementation RunListViewController {
-  const RunCatalogue*        _catalogue;
-  std::string                _restricted;
-  const ResourceFiles*       _files;
-  __weak id<RunListDelegate> _delegate;
-  UIImage*                   _noScreenshot;
+  const RunCatalogue*           _catalogue;
+  std::unique_ptr<RunSelection> _selection;
+  std::string                   _restricted;
+  const ResourceFiles*          _files;
+  __weak id<RunListDelegate>    _delegate;
+  UIImage*                      _noScreenshot;
 }
 
 - (instancetype)initWithCatalogue:(const RunCatalogue*)catalogue
@@ -31,6 +36,7 @@ static NSString* textOf(const std::string& text) {
   self = [super initWithStyle:UITableViewStyleInsetGrouped];
   if (self) {
     _catalogue  = catalogue;
+    _selection  = std::make_unique<RunSelection>(catalogue);
     _restricted = restricted;
     _files      = files;
     _delegate   = delegate;
@@ -42,14 +48,32 @@ static NSString* textOf(const std::string& text) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
+  [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:TOGGLE_CELL];
 }
 
 - (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {
-  return _catalogue->size();
+  return _selection->size() + (_selection->canToggle() ? 1 : 0);
+}
+
+- (bool)isToggleRow:(NSIndexPath*)indexPath {
+  return indexPath.row == _selection->size();
 }
 
 - (UITableViewCell*)tableView:(UITableView*)tableView cellForRowAtIndexPath:(NSIndexPath*)indexPath {
-  const Run&                  run       = _catalogue->run((int) indexPath.row);
+  return [self isToggleRow:indexPath] ? [self toggleCellIn:tableView] : [self runCellIn:tableView of:_selection->run((int) indexPath.row)];
+}
+
+- (UITableViewCell*)toggleCellIn:(UITableView*)tableView {
+  UITableViewCell*            cell    = [tableView dequeueReusableCellWithIdentifier:TOGGLE_CELL];
+  UIListContentConfiguration* content = [UIListContentConfiguration cellConfiguration];
+  content.text                     = textOf(_selection->toggleTitle());
+  content.textProperties.color     = UIColor.tintColor;
+  content.textProperties.alignment = UIListContentTextAlignmentCenter;
+  cell.contentConfiguration        = content;
+  return cell;
+}
+
+- (UITableViewCell*)runCellIn:(UITableView*)tableView of:(const Run&)run {
   const bool                  available = run.isAvailableIn(_restricted, _files);
   UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
   UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
@@ -99,11 +123,20 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSIndexPath*)tableView:(UITableView*)tableView willSelectRowAtIndexPath:(NSIndexPath*)indexPath {
-  return _catalogue->run((int) indexPath.row).isAvailableIn(_restricted, _files) ? indexPath : nil;
+  if ([self isToggleRow:indexPath]) {
+    return indexPath;
+  }
+  return _selection->run((int) indexPath.row).isAvailableIn(_restricted, _files) ? indexPath : nil;
 }
 
 - (void)tableView:(UITableView*)tableView didSelectRowAtIndexPath:(NSIndexPath*)indexPath {
-  [_delegate runList:self didChooseRunAt:(int) indexPath.row];
+  if ([self isToggleRow:indexPath]) {
+    _selection->toggle();
+    [tableView reloadData];
+  }
+  else {
+    [_delegate runList:self didChooseRunAt:_selection->catalogueIndex((int) indexPath.row)];
+  }
 }
 
 - (NSString*)tableView:(UITableView*)tableView titleForFooterInSection:(NSInteger)section {
