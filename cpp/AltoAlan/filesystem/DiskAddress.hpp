@@ -9,6 +9,10 @@ private:
   static const int HEADS         = 2;
   static const int TRACK_SECTORS = 12;
 
+public:
+  static const int CYLINDER_PAGES = HEADS * TRACK_SECTORS;
+
+private:
   static const Word16Field SECTOR;
   static const Word16Field CYLINDER;
   static const Word16Field HEAD;
