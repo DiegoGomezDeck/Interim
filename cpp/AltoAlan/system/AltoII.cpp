@@ -81,6 +81,10 @@ void AltoII::connectMouse(Mouse* mouse) {
   _processor.connectMouse(mouse);
 }
 
+void AltoII::connectClockStopObserver(ClockStopObserver* observer) {
+  _processor.connectClockStopObserver(observer);
+}
+
 void AltoII::connectHostInterface(PacketEncapsulation* hostInterface) {
   _ethernetController.connectHostInterface(hostInterface);
 }

@@ -7,6 +7,7 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Task.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "fakes/ClockStopObserverSpy.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
@@ -119,6 +120,38 @@ public:
 
   const MicroInstruction& read(int address) const override {
     return _rdrams[(size_t) address];
+  }
+};
+
+class WaitAfterWRTRAMMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const unsigned int MAR_FROM_R0 = (1u << 16) | 1u;
+  static const unsigned int WRTRAM      = (011u << 16) | 2u;
+  static const unsigned int L_FROM_MD   = (5u << 20) | (1u << 10) | 3u;
+  static const unsigned int NOTHING     = 3u;
+
+  const MicroInstruction _mar;
+  const MicroInstruction _wrtram;
+  const MicroInstruction _lFromMD;
+  const MicroInstruction _nothing;
+
+public:
+  WaitAfterWRTRAMMicroInstructionMemoryFake() :
+  _mar(MAR_FROM_R0),
+  _wrtram(WRTRAM),
+  _lFromMD(L_FROM_MD),
+  _nothing(NOTHING)
+  {
+  }
+
+  const MicroInstruction& read(int address) const override {
+    if (address == 0) {
+      return _mar;
+    }
+    if (address == 1) {
+      return _wrtram;
+    }
+    return address == 2 ? _lFromMD : _nothing;
   }
 };
 
@@ -318,4 +351,19 @@ TEST_CASE("AltoII configured as an Alto I runs its memory references with the Al
     alto.cycle();
   }
   CHECK(alto.processor().mpc(Task::EMULATOR) == afterSecondStore);
+}
+
+TEST_CASE("AltoII connects a ClockStopObserver to its processor, which reports the memory wait that coincides with the cycle WRTRAM stops the system clock (manual 8.8 caveat 1)") {
+  const WaitAfterWRTRAMMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake                 constants;
+  IOAreaFake                                      devices;
+  XMMainMemory                                    mainMemory(&devices);
+  AltoII                                          alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  ClockStopObserverSpy                            observer;
+  alto.connectClockStopObserver(&observer);
+  alto.cycle();
+  alto.cycle();
+  alto.cycle();
+  CHECK(observer.coincidences() == 1);
+  CHECK(observer.address() == 2);
 }

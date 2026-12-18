@@ -1,6 +1,7 @@
 #ifndef AltoII_hpp
 #define AltoII_hpp
 
+#include "cpu/ClockStopObserver.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/DispatchMemory.hpp"
@@ -75,6 +76,8 @@ public:
   void connect(Task task, TaskSpecificFunctions* functions);
 
   void connectMouse(Mouse* mouse);
+
+  void connectClockStopObserver(ClockStopObserver* observer);
 
   void connectHostInterface(PacketEncapsulation* hostInterface);
 
