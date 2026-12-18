@@ -634,6 +634,9 @@ async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin) {
   await context.close();
 }
 
+const COMMAND_KEYS = ['KeyC', 'KeyO', 'KeyP', 'KeyY', 'Space', 'KeyN', 'KeyE', 'KeyW', 'Period', 'KeyT', 'KeyX', 'KeyT', 'Space', 'ArrowLeft', 'Space', 'KeyU', 'KeyS', 'KeyE', 'KeyR', 'Period', 'KeyC', 'KeyM', 'Enter'];
+const COMMAND_LINE = 'new.txt _ user.cm\r';
+
 async function downloadButtons(page) {
   return page.evaluate(() => ['altoDownload0', 'altoDownload1'].map(id => {
     const button = document.getElementById(id);
@@ -651,10 +654,34 @@ async function testAppCannotDownloadAPackWithNoAltoRunning(browser, origin) {
 }
 
 async function downloadedPack(page, unit) {
+  await page.evaluate(() => document.exitPointerLock());
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoDownload' + unit)]);
-  const file = path.join(os.tmpdir(), 'altoalan-download-' + process.pid + '-' + download.suggestedFilename());
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-download-')), download.suggestedFilename());
   await download.saveAs(file);
   return { name: download.suggestedFilename(), file, bytes: fs.readFileSync(file) };
+}
+
+async function typeOnTheAlto(page, codes) {
+  for (const code of codes) {
+    await page.keyboard.down(code);
+    await page.waitForTimeout(KEY_HOLD_MILLIS);
+    await page.keyboard.up(code);
+  }
+}
+
+function packText(bytes) {
+  const swapped = Buffer.alloc(bytes.length);
+  for (let i = 0; i + 1 < bytes.length; i += 2) {
+    swapped[i]     = bytes[i + 1];
+    swapped[i + 1] = bytes[i];
+  }
+  return swapped.toString('latin1');
+}
+
+async function runsPastTheExecutive(page) {
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const halt      = await page.evaluate(() => window.altoAlanHalt);
+  return executive && halt === undefined;
 }
 
 async function testAppDownloadsThePackOfADrive(browser, origin) {
@@ -666,10 +693,22 @@ async function testAppDownloadsThePackOfADrive(browser, origin) {
   await statusOnceSettled(page);
   const buttons = await downloadButtons(page);
   check('app: Download pack is enabled in drive 0, which holds xmsmall.dsk, and disabled in drive 1, which holds none', JSON.stringify(buttons.map(button => button && button.disabled)) === '[false,true]', JSON.stringify(buttons));
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  await runsPastTheExecutive(page);
+  await page.click('#altoScreen');
+  await typeOnTheAlto(page, COMMAND_KEYS);
+  await page.waitForTimeout(ANSWER_MILLIS);
   const original = fs.readFileSync(XMSMALL);
   const pack     = await downloadedPack(page, 0);
   check('app: Download pack downloads the pack of drive 0 as xmsmall.dsk, the size of the pack', pack.name === 'xmsmall.dsk' && pack.bytes.length === original.length, JSON.stringify({ name: pack.name, size: pack.bytes.length }));
+  check('app: the downloaded pack holds what the Alto wrote into it: the command line the Executive wrote into Com.cm, which the served pack does not hold',
+        packText(pack.bytes).includes(COMMAND_LINE) && !packText(original).includes(COMMAND_LINE), JSON.stringify({ downloaded: packText(pack.bytes).includes(COMMAND_LINE), served: packText(original).includes(COMMAND_LINE) }));
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.selectOption('#altoDrive0', 'choose')]);
+  await chooser.setFiles(pack.file);
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const rebooted = await runsPastTheExecutive(page);
+  const again    = await downloadedPack(page, 0);
+  check('app: the downloaded pack, chosen From my computer…, boots past cycle ' + EXECUTIVE_CYCLE + ' with no halt and still holds the command line',
+        rebooted && packText(again.bytes).includes(COMMAND_LINE), JSON.stringify({ rebooted, holds: packText(again.bytes).includes(COMMAND_LINE) }));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
