@@ -3,18 +3,25 @@
 #import "AltoAlanBundle.hpp"
 #import "AltoAlan_iPad.hpp"
 #import "AltoViewController.h"
+#import "RunListViewController.h"
 
-#include "RunJSON.hpp"
+#include "RunCatalogue.hpp"
+#include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <memory>
 
-static const NSInteger   ALTO_FRAMES_PER_SECOND = 60;
-static const char* const XMSMALL_RUN            = "xmsmall.json";
+static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
+
+@interface SceneDelegate () <RunListDelegate>
+@end
 
 @implementation SceneDelegate {
-  std::unique_ptr<AltoAlan_iPad> _altoAlan;
-  CADisplayLink*                 _displayLink;
+  std::unique_ptr<RunFolderFiles> _runFolder;
+  std::unique_ptr<RunCatalogue>   _catalogue;
+  LocalResourceFiles              _files;
+  std::unique_ptr<AltoAlan_iPad>  _altoAlan;
+  CADisplayLink*                  _displayLink;
 }
 
 @synthesize window = _window;
@@ -22,11 +29,21 @@ static const char* const XMSMALL_RUN            = "xmsmall.json";
 - (void)scene:(UIScene*)scene
     willConnectToSession:(UISceneSession*)session
                  options:(UISceneConnectionOptions*)connectionOptions {
-  _altoAlan                      = std::make_unique<AltoAlan_iPad>(AltoAlanBundle::promFolder(), RunJSON::read(XMSMALL_RUN, RunFolderFiles(AltoAlanBundle::runFolder()).text(XMSMALL_RUN)), AltoAlanBundle::restrictedFolder());
+  _runFolder = std::make_unique<RunFolderFiles>(AltoAlanBundle::runFolder());
+  _catalogue = std::make_unique<RunCatalogue>(_runFolder.get());
+  RunListViewController* runList = [[RunListViewController alloc] initWithCatalogue:_catalogue.get()
+                                                                          restricted:AltoAlanBundle::restrictedFolder()
+                                                                               files:&_files
+                                                                            delegate:self];
   self.window                    = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*)scene];
-  self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() input:_altoAlan->input()];
+  self.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:runList];
   [self.window makeKeyAndVisible];
-  _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
+}
+
+- (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
+  _altoAlan                      = std::make_unique<AltoAlan_iPad>(AltoAlanBundle::promFolder(), _catalogue->run(index), AltoAlanBundle::restrictedFolder());
+  self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() input:_altoAlan->input()];
+  _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
