@@ -29,6 +29,8 @@ public:
 
   void cycle();
 
+  long long cycles() const;
+
 };
 
 

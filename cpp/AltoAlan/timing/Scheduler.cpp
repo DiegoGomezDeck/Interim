@@ -71,6 +71,10 @@ void Scheduler::cycle() {
   }
 }
 
+long long Scheduler::cycles() const {
+  return _now / CYCLE_NANOSECONDS;
+}
+
 bool Scheduler::isDue(const ScheduledEvent* event) const {
   return event != NULL && _now >= event->time();
 }

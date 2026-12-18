@@ -175,3 +175,12 @@ TEST_CASE("Scheduler reschedules an event not waiting to fire as it schedules it
   scheduler.cycle();
   CHECK(event.fired() == 1);
 }
+
+TEST_CASE("Scheduler counts the cycles elapsed since power-on: during the first cycle it is 0, after three it is 3") {
+  Scheduler scheduler;
+  CHECK(scheduler.cycles() == 0);
+  scheduler.cycle();
+  scheduler.cycle();
+  scheduler.cycle();
+  CHECK(scheduler.cycles() == 3);
+}
