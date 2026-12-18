@@ -1,0 +1,121 @@
+#import "RunListViewController.h"
+
+#include "ResourceFiles.hpp"
+#include "Run.hpp"
+#include "RunCatalogue.hpp"
+#include "RunText.hpp"
+
+static NSString* const CELL           = @"Run";
+static NSString* const TITLE          = @"AltoAlan";
+static NSString* const NO_SCREENSHOT  = @"No screenshot";
+static NSString* const UNAVAILABLE    = @"Not in the app: ./fetch-resources.sh, then build again";
+static NSString* const LINE           = @"\n";
+static const CGSize    THUMBNAIL_SIZE = {160, 120};
+
+static NSString* textOf(const std::string& text) {
+  return [NSString stringWithUTF8String:text.c_str()];
+}
+
+@implementation RunListViewController {
+  const RunCatalogue*        _catalogue;
+  std::string                _restricted;
+  const ResourceFiles*       _files;
+  __weak id<RunListDelegate> _delegate;
+  UIImage*                   _noScreenshot;
+}
+
+- (instancetype)initWithCatalogue:(const RunCatalogue*)catalogue
+                       restricted:(const std::string&)restricted
+                            files:(const ResourceFiles*)files
+                         delegate:(id<RunListDelegate>)delegate {
+  self = [super initWithStyle:UITableViewStyleInsetGrouped];
+  if (self) {
+    _catalogue  = catalogue;
+    _restricted = restricted;
+    _files      = files;
+    _delegate   = delegate;
+    self.title  = TITLE;
+  }
+  return self;
+}
+
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
+}
+
+- (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {
+  return _catalogue->size();
+}
+
+- (UITableViewCell*)tableView:(UITableView*)tableView cellForRowAtIndexPath:(NSIndexPath*)indexPath {
+  const Run&                  run       = _catalogue->run((int) indexPath.row);
+  const bool                  available = run.isAvailableIn(_restricted, _files);
+  UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
+  UIListContentConfiguration* content   = UIListContentConfiguration.subtitleCellConfiguration;
+  content.text                               = textOf(run.name());
+  content.secondaryText                      = [self detailsOf:run available:available];
+  content.image                              = [self thumbnailOf:run];
+  content.imageProperties.maximumSize        = THUMBNAIL_SIZE;
+  content.imageProperties.reservedLayoutSize = THUMBNAIL_SIZE;
+  content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
+  cell.contentConfiguration                  = content;
+  cell.selectionStyle                        = available ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+  cell.accessoryType                         = available ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
+  return cell;
+}
+
+- (NSString*)detailsOf:(const Run&)run available:(bool)available {
+  NSMutableArray<NSString*>* lines = [NSMutableArray array];
+  if (!run.description().empty()) {
+    [lines addObject:textOf(run.description())];
+  }
+  [lines addObject:textOf(RunText::details(run))];
+  if (!available) {
+    [lines addObject:UNAVAILABLE];
+  }
+  return [lines componentsJoinedByString:LINE];
+}
+
+- (UIImage*)thumbnailOf:(const Run&)run {
+  UIImage* screenshot = run.hasScreenshotIn(_restricted, _files) ? [UIImage imageWithContentsOfFile:textOf(run.screenshotIn(_restricted))] : nil;
+  return screenshot != nil ? screenshot : [self noScreenshot];
+}
+
+- (UIImage*)noScreenshot {
+  if (_noScreenshot == nil) {
+    _noScreenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:THUMBNAIL_SIZE] imageWithActions:^(UIGraphicsImageRendererContext* context) {
+      NSDictionary* attributes = @{
+        NSFontAttributeName : [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1],
+        NSForegroundColorAttributeName : UIColor.secondaryLabelColor,
+      };
+      const CGSize textSize = [NO_SCREENSHOT sizeWithAttributes:attributes];
+      [UIColor.tertiarySystemFillColor setFill];
+      [context fillRect:CGRectMake(0, 0, THUMBNAIL_SIZE.width, THUMBNAIL_SIZE.height)];
+      [NO_SCREENSHOT drawAtPoint:CGPointMake((THUMBNAIL_SIZE.width - textSize.width) / 2, (THUMBNAIL_SIZE.height - textSize.height) / 2) withAttributes:attributes];
+    }];
+  }
+  return _noScreenshot;
+}
+
+- (NSIndexPath*)tableView:(UITableView*)tableView willSelectRowAtIndexPath:(NSIndexPath*)indexPath {
+  return _catalogue->run((int) indexPath.row).isAvailableIn(_restricted, _files) ? indexPath : nil;
+}
+
+- (void)tableView:(UITableView*)tableView didSelectRowAtIndexPath:(NSIndexPath*)indexPath {
+  [_delegate runList:self didChooseRunAt:(int) indexPath.row];
+}
+
+- (NSString*)tableView:(UITableView*)tableView titleForFooterInSection:(NSInteger)section {
+  const std::vector<std::string>& problems = _catalogue->problems();
+  if (problems.empty()) {
+    return nil;
+  }
+  NSMutableArray<NSString*>* lines = [NSMutableArray array];
+  for (const std::string& problem : problems) {
+    [lines addObject:textOf(problem)];
+  }
+  return [lines componentsJoinedByString:LINE];
+}
+
+@end
