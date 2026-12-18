@@ -23,6 +23,8 @@ This folder is outside `cpp/`, so Babel never converts it.
     `5.9 Mcycles/s · 1.00× real time · 8.6 ms/frame`. The `RealTimePacer` caps the run at real time, so the frame time
     against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run. The line turns red when the
     emulator runs below real time: when the ratio it shows, to two decimals, is below 1.00× (`Speed::isBelowRealTime`).
+    The second runs from frame start to frame start, the clock `RealTimePacer` paces by, so a frame taking longer than
+    another never reads below real time.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
   - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
