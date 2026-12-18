@@ -10,7 +10,7 @@
 
 class MouseButtonsLayout {
 private:
-  static constexpr double SPACING = 8;
+  static constexpr double SPACING = 4;
 
   const PageRect _area;
 

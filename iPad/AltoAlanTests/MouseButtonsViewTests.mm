@@ -7,11 +7,11 @@
 #include <string>
 #include <vector>
 
-static const CGRect  BUTTONS_PANEL = { { 0, 0 }, { 176, 1000 } };
-static const CGPoint ON_RED        = { 10, 500 };
-static const CGPoint ON_YELLOW     = { 88, 500 };
-static const CGPoint ON_BLUE       = { 160, 500 };
-static const CGPoint BETWEEN       = { 60, 500 };
+static const CGRect  BUTTONS_PANEL = { { 0, 0 }, { 688, 52 } };
+static const CGPoint ON_RED        = { 10, 26 };
+static const CGPoint ON_YELLOW     = { 344, 26 };
+static const CGPoint ON_BLUE       = { 680, 26 };
+static const CGPoint BETWEEN       = { 230, 26 };
 
 using Events = std::vector<std::string>;
 
