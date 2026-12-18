@@ -269,12 +269,16 @@ async function checkAudio(page) {
   check('app: plays the Alto\'s DAC through one AudioContext, running and advancing after the user\'s gestures', playing, JSON.stringify({ before, after }));
 }
 
+function scriptAndArgument(initScript) {
+  return Array.isArray(initScript) ? initScript : [initScript];
+}
+
 async function openApp(browser, origin, initScripts = []) {
   const context = await browser.newContext({ viewport: { width: 1000, height: 1000 } });
   const page = await context.newPage();
   const log = watch(page);
   for (const initScript of [recordCompiledFunctions].concat(initScripts)) {
-    await page.addInitScript(initScript);
+    await page.addInitScript(...scriptAndArgument(initScript));
   }
   await page.goto(origin + '/app/');
   await page.waitForFunction(() => window.altoAlanReady === true);
@@ -343,15 +347,19 @@ async function typeShifted(page, key) {
   await page.keyboard.up('Shift');
 }
 
+async function startXMSMALL(page) {
+  await page.setInputFiles('#altoPROMs', PROMS.map(prom => path.join(PROMS_FOLDER, prom)));
+  await page.setInputFiles('#altoDisk', XMSMALL);
+  await page.click('#altoStart');
+}
+
 async function testAppBootsXMSMALL(browser, origin) {
   if (!resourcesPresent()) {
     console.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [recordAudioContexts]);
-  await page.setInputFiles('#altoPROMs', PROMS.map(prom => path.join(PROMS_FOLDER, prom)));
-  await page.setInputFiles('#altoDisk', XMSMALL);
-  await page.click('#altoStart');
+  await startXMSMALL(page);
   const started = Date.now();
   const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
   const seconds = (Date.now() - started) / 1000;
