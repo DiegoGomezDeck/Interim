@@ -5,6 +5,8 @@
 
 
 static const std::string NULL_WORD          = "null";
+static const std::string TRUE_WORD          = "true";
+static const std::string FALSE_WORD         = "false";
 static const std::string HEXADECIMAL_DIGITS = "0123456789abcdef";
 static const int         UNICODE_DIGITS     = 4;
 static const char        FIRST_PRINTABLE    = ' ';
@@ -13,7 +15,8 @@ FlatJSONObject::FlatJSONObject(const std::string& json) :
   _json(json),
   _at(0),
   _texts(),
-  _nulls()
+  _nulls(),
+  _booleans()
 {
   readObject();
 }
@@ -55,18 +58,31 @@ void FlatJSONObject::readMember() {
 }
 
 void FlatJSONObject::readValue(const std::string& key) {
+  forget(key);
   if (isAt('"')) {
     _texts[key] = readString();
-    _nulls.erase(key);
   }
   else if (isAtWord(NULL_WORD)) {
     _at += NULL_WORD.size();
     _nulls.insert(key);
-    _texts.erase(key);
+  }
+  else if (isAtWord(TRUE_WORD)) {
+    _at += TRUE_WORD.size();
+    _booleans[key] = true;
+  }
+  else if (isAtWord(FALSE_WORD)) {
+    _at += FALSE_WORD.size();
+    _booleans[key] = false;
   }
   else {
-    refuse("expected a string or null");
+    refuse("expected a string, true, false or null");
   }
+}
+
+void FlatJSONObject::forget(const std::string& key) {
+  _texts.erase(key);
+  _nulls.erase(key);
+  _booleans.erase(key);
 }
 
 std::string FlatJSONObject::readString() {
@@ -188,11 +204,19 @@ void FlatJSONObject::refuseAt(const std::string& reason, size_t at) const {
 }
 
 bool FlatJSONObject::has(const std::string& key) const {
-  return _texts.count(key) > 0 || isNull(key);
+  return _texts.count(key) > 0 || isNull(key) || isBoolean(key);
 }
 
 bool FlatJSONObject::isNull(const std::string& key) const {
   return _nulls.count(key) > 0;
+}
+
+bool FlatJSONObject::isBoolean(const std::string& key) const {
+  return _booleans.count(key) > 0;
+}
+
+bool FlatJSONObject::boolean(const std::string& key) const {
+  return _booleans.at(key);
 }
 
 const std::string& FlatJSONObject::text(const std::string& key) const {

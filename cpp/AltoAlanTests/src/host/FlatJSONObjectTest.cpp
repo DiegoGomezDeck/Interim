@@ -24,6 +24,38 @@ TEST_CASE("FlatJSONObject tells a null value from a text") {
   CHECK_FALSE(object.isNull("drive0"));
 }
 
+TEST_CASE("FlatJSONObject reads the booleans true and false") {
+  const FlatJSONObject object("{\"featured\": true, \"hidden\": false}");
+  CHECK(object.isBoolean("featured"));
+  CHECK(object.boolean("featured"));
+  CHECK(object.isBoolean("hidden"));
+  CHECK_FALSE(object.boolean("hidden"));
+}
+
+TEST_CASE("FlatJSONObject knows the keys whose value is a boolean, and tells them from a text or null") {
+  const FlatJSONObject object("{\"featured\": true, \"name\": \"true\", \"drive1\": null}");
+  CHECK(object.has("featured"));
+  CHECK_FALSE(object.isNull("featured"));
+  CHECK_FALSE(object.isBoolean("name"));
+  CHECK_FALSE(object.isBoolean("drive1"));
+  CHECK_FALSE(object.isBoolean("screenshot"));
+}
+
+TEST_CASE("FlatJSONObject keeps the last value of a key given twice, a boolean or not") {
+  const FlatJSONObject toText("{\"featured\": true, \"featured\": \"yes\"}");
+  CHECK_FALSE(toText.isBoolean("featured"));
+  CHECK(toText.text("featured") == "yes");
+  const FlatJSONObject toBoolean("{\"featured\": null, \"featured\": false}");
+  CHECK(toBoolean.isBoolean("featured"));
+  CHECK_FALSE(toBoolean.isNull("featured"));
+}
+
+TEST_CASE("FlatJSONObject refuses the boolean of a key whose value is not one") {
+  const FlatJSONObject object("{\"name\": \"Games\"}");
+  CHECK_THROWS_AS(object.boolean("name"), std::out_of_range);
+  CHECK_THROWS_AS(object.boolean("featured"), std::out_of_range);
+}
+
 TEST_CASE("FlatJSONObject answers a default for a key that is absent, null or empty, as JavaScript's || does") {
   const FlatJSONObject object("{\"help\": \"\", \"drive1\": null, \"system\": \"Alto I\"}");
   CHECK(object.textOr("help", "none") == "none");
@@ -87,11 +119,11 @@ TEST_CASE("FlatJSONObject refuses a key that is not a string and a missing colon
   CHECK_THROWS_WITH_AS(FlatJSONObject("{\"name\" \"Games\"}"), "expected : at character 9", std::invalid_argument);
 }
 
-TEST_CASE("FlatJSONObject refuses a value that is not a string or null, as numbers, booleans and nested objects") {
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"cylinders\": 203}"), "expected a string or null at character 15", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"on\": true}"), "expected a string or null at character 8", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"run\": {}}"), "expected a string or null at character 9", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"drive1\": nul}"), "expected a string or null at character 12", std::invalid_argument);
+TEST_CASE("FlatJSONObject refuses a value that is not a string, a boolean or null, as numbers and nested objects") {
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"cylinders\": 203}"), "expected a string, true, false or null at character 15", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"on\": True}"), "expected a string, true, false or null at character 8", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"run\": {}}"), "expected a string, true, false or null at character 9", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"drive1\": nul}"), "expected a string, true, false or null at character 12", std::invalid_argument);
 }
 
 TEST_CASE("FlatJSONObject refuses a trailing comma, as JSON does") {

@@ -12,12 +12,15 @@ private:
   size_t                             _at;
   std::map<std::string, std::string> _texts;
   std::set<std::string>              _nulls;
+  std::map<std::string, bool>        _booleans;
 
   void readObject();
 
   void readMember();
 
   void readValue(const std::string& key);
+
+  void forget(const std::string& key);
 
   std::string readString();
 
@@ -47,6 +50,10 @@ public:
   bool has(const std::string& key) const;
 
   bool isNull(const std::string& key) const;
+
+  bool isBoolean(const std::string& key) const;
+
+  bool boolean(const std::string& key) const;
 
   const std::string& text(const std::string& key) const;
 
