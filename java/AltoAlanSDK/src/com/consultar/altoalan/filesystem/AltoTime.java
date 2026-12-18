@@ -82,7 +82,7 @@ public class AltoTime {
    }
 
    public final String iso8601() {
-      return AltoTime.date(days()) + "T" + AltoTime.timeOfDay(secondsOfDay());
+      return AltoTime.date(days()) + "T" + AltoTime.timeOfDay(secondsOfDay()) + "Z";
    }
 
    public void dispose() {

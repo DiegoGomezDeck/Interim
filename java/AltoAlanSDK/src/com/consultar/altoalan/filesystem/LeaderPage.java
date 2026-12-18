@@ -5,6 +5,8 @@ import com.consultar.altoalan.disk.DiskRecord;
 
 public class LeaderPage {
 
+   private static final int CREATED_HIGH = 0;
+   private static final int CREATED_LOW  = 1;
    private static final int WRITTEN_HIGH = 2;
    private static final int WRITTEN_LOW  = 3;
    private static final int NAME         = 6;
@@ -35,8 +37,12 @@ public class LeaderPage {
       return bcplLength() > 0 && nameByte(bcplLength()) == LeaderPage.DOT;
    }
 
-   private void BABEL_CANT_CONVERT_12() {
-      BABEL_CANT_CONVERT("LeaderPage.hpp:30: A copy of DiskAddress with its implicit copy constructor (Java has none): use a const DiskAddress&, or write the copy constructor");
+   private void BABEL_CANT_CONVERT_14() {
+      BABEL_CANT_CONVERT("LeaderPage.hpp:32: A copy of DiskAddress with its implicit copy constructor (Java has none): use a const DiskAddress&, or write the copy constructor");
+   }
+
+   public final AltoTime created() {
+      return new AltoTime(dataWord(LeaderPage.CREATED_HIGH), dataWord(LeaderPage.CREATED_LOW));
    }
 
    public final AltoTime written() {
