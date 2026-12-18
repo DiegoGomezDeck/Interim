@@ -21,7 +21,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in a panel and finds the button under a point;
-  `MouseButtonTouches` holds the button each finger touches and tells its `MouseButtonListener`.
+  `MouseButtonTouches` holds the button each finger touches and tells its `MouseButtonListener`. `RightPanelLayout`
+  puts the Runs button in a strip across the top of the right panel and the mouse buttons below it.
 - Running: `AltoIIRunner` (the cycles of a frame; halts at what is not emulated yet), `RealTimePacer` (the cycles a
   real Alto runs in the time since the previous frame).
 - Runs: `SystemName` and `AltoSystem` (`AltoISystem`, `AltoIIXMSystem`: the Alto a run names, with its PROMs, system
