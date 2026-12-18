@@ -21,6 +21,8 @@ static const int         MOVES     = 3;
 static const int         MAIN      = 0;
 static const int         SECONDARY = 2;
 static const int         HOLD      = (int) InputPacer::HOLD_CYCLES;
+static const bool        OPTION    = true;
+static const bool        NO_OPTION = false;
 
 static val canvas() {
   return val::global("document").call<val>("getElementById", std::string(CANVAS_ID));
@@ -63,9 +65,10 @@ static bool dispatchPaste(const std::string& text) {
   return canvas().call<bool>("dispatchEvent", val::global("ClipboardEvent").new_(std::string("paste"), init));
 }
 
-static bool dispatchMouse(val target, const std::string& type, int button, int movementX, int movementY) {
+static bool dispatchMouse(val target, const std::string& type, int button, int movementX, int movementY, bool altKey) {
   val init = eventInit();
   init.set("button", button);
+  init.set("altKey", altKey);
   init.set("movementX", movementX);
   init.set("movementY", movementY);
   return target.call<bool>("dispatchEvent", val::global("MouseEvent").new_(type, init));
@@ -133,14 +136,29 @@ static void checkMouseButtons() {
   InputDevices_Emscripten input(CANVAS_ID, &devices);
   InputDevices            expected;
   expected.mouseButtonDown(MouseButton::BLUE);
-  dispatchMouse(canvas(), "mousedown", SECONDARY, 0, 0);
+  dispatchMouse(canvas(), "mousedown", SECONDARY, 0, 0, NO_OPTION);
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten presses the mouse button of a mousedown on the canvas", down == expected.read(UTILIN), std::to_string(down));
-  dispatchMouse(val::global("window"), "mouseup", SECONDARY, 0, 0);
+  dispatchMouse(val::global("window"), "mouseup", SECONDARY, 0, 0, NO_OPTION);
   input.elapse(HOLD);
   expected.mouseButtonUp(MouseButton::BLUE);
   const unsigned short up = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten releases the mouse button of a mouseup anywhere in the window once the press has been held two fields", up == expected.read(UTILIN), std::to_string(up));
+}
+
+static void checkOptionClick() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  InputDevices            expected;
+  expected.mouseButtonDown(MouseButton::YELLOW);
+  dispatchMouse(canvas(), "mousedown", MAIN, 0, 0, OPTION);
+  const unsigned short down = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten presses YELLOW for an Option+click (Alt+click) of the left button on the canvas", down == expected.read(UTILIN), std::to_string(down));
+  dispatchMouse(val::global("window"), "mouseup", MAIN, 0, 0, NO_OPTION);
+  input.elapse(HOLD);
+  expected.mouseButtonUp(MouseButton::YELLOW);
+  const unsigned short up = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten releases YELLOW at the mouseup of an Option+click even when Option was let go first", up == expected.read(UTILIN), std::to_string(up));
 }
 
 static void checkMouseMotion() {
@@ -148,7 +166,7 @@ static void checkMouseMotion() {
   InputDevices_Emscripten input(CANVAS_ID, &devices);
   InputDevices            expected;
   expected.mouseMoved(MOVES, -MOVES);
-  dispatchMouse(canvas(), "mousemove", MAIN, MOVES, -MOVES);
+  dispatchMouse(canvas(), "mousemove", MAIN, MOVES, -MOVES, NO_OPTION);
   const std::string codes = mouseCodes(devices);
   TestReport::check("InputDevices_Emscripten moves the mouse by a mousemove's movement on the canvas", codes == mouseCodes(expected), codes);
 }
@@ -158,8 +176,8 @@ static void checkClickBetweenTwoFrames() {
   InputDevices_Emscripten input(CANVAS_ID, &devices);
   InputDevices            expected;
   expected.mouseButtonDown(MouseButton::RED);
-  dispatchMouse(canvas(), "mousedown", MAIN, 0, 0);
-  dispatchMouse(val::global("window"), "mouseup", MAIN, 0, 0);
+  dispatchMouse(canvas(), "mousedown", MAIN, 0, 0, NO_OPTION);
+  dispatchMouse(val::global("window"), "mouseup", MAIN, 0, 0, NO_OPTION);
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten keeps a mouse button pressed for the Alto's next poll when its mousedown and mouseup come between two frames", down == expected.read(UTILIN), std::to_string(down));
   input.elapse(HOLD - 1);
@@ -215,7 +233,7 @@ static void checkPastedText() {
 static void checkContextMenu() {
   InputDevices            devices;
   InputDevices_Emscripten input(CANVAS_ID, &devices);
-  const bool              prevented = !dispatchMouse(canvas(), "contextmenu", SECONDARY, 0, 0);
+  const bool              prevented = !dispatchMouse(canvas(), "contextmenu", SECONDARY, 0, 0, NO_OPTION);
   TestReport::check("InputDevices_Emscripten keeps the context menu off the canvas, so the right button is BLUE", prevented, prevented ? "prevented" : "shown");
 }
 
@@ -225,6 +243,7 @@ int main() {
   checkKeysTheAltoLacks();
   checkKeysetKeys();
   checkMouseButtons();
+  checkOptionClick();
   checkMouseMotion();
   checkClickBetweenTwoFrames();
   checkKeystrokeBetweenTwoFrames();

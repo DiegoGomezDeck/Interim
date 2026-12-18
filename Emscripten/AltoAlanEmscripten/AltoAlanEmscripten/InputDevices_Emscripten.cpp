@@ -1,7 +1,5 @@
 #include "InputDevices_Emscripten.hpp"
 
-#include "MouseEventButtons.hpp"
-
 #include <emscripten/em_js.h>
 #include <emscripten/emscripten.h>
 #include <emscripten/val.h>
@@ -46,6 +44,7 @@ InputDevices_Emscripten::InputDevices_Emscripten(const std::string& canvasID, In
   _pacer(devices),
   _pastedText(),
   _codes(),
+  _buttons(),
   _pasteShortcut(isApplePlatform()),
   _pasteListener(val::take_ownership(InputDevices_Emscripten_paster(this)))
 {
@@ -117,16 +116,16 @@ EM_BOOL InputDevices_Emscripten::onMouseEvent(int eventType, const EmscriptenMou
     return true;
   }
   if (eventType == EMSCRIPTEN_EVENT_MOUSEDOWN) {
-    return mouseDown(event->button);
+    return mouseDown(event->button, event->altKey);
   }
   return mouseUp(event->button);
 }
 
-bool InputDevices_Emscripten::mouseDown(int button) {
+bool InputDevices_Emscripten::mouseDown(int button, bool optionKey) {
   if (!MouseEventButtons::isMouseButton(button)) {
     return false;
   }
-  _pacer.mouseButtonDown(MouseEventButtons::mouseButton(button));
+  _pacer.mouseButtonDown(_buttons.press(button, optionKey));
   return true;
 }
 
@@ -134,7 +133,7 @@ bool InputDevices_Emscripten::mouseUp(int button) {
   if (!MouseEventButtons::isMouseButton(button)) {
     return false;
   }
-  _pacer.mouseButtonUp(MouseEventButtons::mouseButton(button));
+  _pacer.mouseButtonUp(_buttons.release(button));
   return true;
 }
 

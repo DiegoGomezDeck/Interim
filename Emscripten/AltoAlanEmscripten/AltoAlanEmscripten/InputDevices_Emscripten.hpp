@@ -2,6 +2,7 @@
 #define InputDevices_Emscripten_hpp
 
 #include "KeyboardEventCodes.hpp"
+#include "MouseEventButtons.hpp"
 #include "PasteShortcut.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
@@ -19,6 +20,7 @@ private:
   InputPacer               _pacer;
   PastedText               _pastedText;
   const KeyboardEventCodes _codes;
+  MouseEventButtons        _buttons;
   const PasteShortcut      _pasteShortcut;
   const emscripten::val    _pasteListener;
 
@@ -30,7 +32,7 @@ private:
 
   bool keyUp(const std::string& code);
 
-  bool mouseDown(int button);
+  bool mouseDown(int button, bool optionKey);
 
   bool mouseUp(int button);
 

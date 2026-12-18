@@ -1,11 +1,16 @@
 #include "MouseEventButtons.hpp"
 
 
+MouseEventButtons::MouseEventButtons() :
+  _pressed{ usualMouseButton(MAIN), usualMouseButton(AUXILIARY), usualMouseButton(SECONDARY) }
+{
+}
+
 bool MouseEventButtons::isMouseButton(int button) {
   return button == MAIN || button == AUXILIARY || button == SECONDARY;
 }
 
-MouseButton MouseEventButtons::mouseButton(int button) {
+MouseButton MouseEventButtons::usualMouseButton(int button) {
   if (button == AUXILIARY) {
     return MouseButton::YELLOW;
   }
@@ -13,4 +18,22 @@ MouseButton MouseEventButtons::mouseButton(int button) {
     return MouseButton::BLUE;
   }
   return MouseButton::RED;
+}
+
+MouseButton MouseEventButtons::chosenMouseButton(int button, bool optionKey) {
+  if (button == MAIN && optionKey) {
+    return MouseButton::YELLOW;
+  }
+  return usualMouseButton(button);
+}
+
+MouseButton MouseEventButtons::press(int button, bool optionKey) {
+  _pressed[button] = chosenMouseButton(button, optionKey);
+  return _pressed[button];
+}
+
+MouseButton MouseEventButtons::release(int button) {
+  const MouseButton released = _pressed[button];
+  _pressed[button]           = usualMouseButton(button);
+  return released;
 }
