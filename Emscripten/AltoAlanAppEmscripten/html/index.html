@@ -58,12 +58,14 @@
     </div>
 
     <script>
-      var PROMS = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
-      var DISPATCH_PROM = "ACSOURCE.NEW";
-      var PROM_FOLDER = "/proms";
-      var DISK_PATH = "/drive0.dsk";
+      var PROMS             = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
+      var DISPATCH_PROM     = "ACSOURCE.NEW";
+      var PROM_FOLDER       = "/proms";
       var DEFAULT_RESOURCES = "restricted/contralto2";
-      var DEFAULT_DISK0 = "xmsmall.dsk";
+      var DRIVES            = [
+        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk" },
+        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk" }
+      ];
 
       function showStatus(text) {
         document.getElementById("altoStatus").textContent = text;
@@ -73,16 +75,24 @@
         Module.FS.writeFile(path, new Uint8Array(buffer));
       }
 
-      function start(proms, pack) {
+      function writePack(pack, unit) {
+        if (!pack) {
+          return "";
+        }
+        writeFile(DRIVES[unit].path, pack.buffer);
+        return DRIVES[unit].path;
+      }
+
+      function drivesText(packs) {
+        return packs.map(function(pack, unit) { return " Drive " + unit + ": " + (pack ? pack.name : "none") + "."; }).join("");
+      }
+
+      function start(proms, packs) {
         Module.FS.mkdirTree(PROM_FOLDER);
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
-        var diskPath = "";
-        if (pack) {
-          writeFile(DISK_PATH, pack.buffer);
-          diskPath = DISK_PATH;
-        }
-        var failure = Module.startAlto(PROM_FOLDER, diskPath);
-        showStatus(failure === "" ? "Running. Drive 0: " + (pack ? pack.name : "none") + "." : "Not started: " + failure);
+        var paths   = packs.map(writePack);
+        var failure = Module.startAlto(PROM_FOLDER, paths[0], paths[1]);
+        showStatus(failure === "" ? "Running." + drivesText(packs) : "Not started: " + failure);
         document.getElementById("altoScreen").focus();
       }
 
@@ -93,7 +103,7 @@
           return file.arrayBuffer().then(function(buffer) { return { name: file.name, buffer: buffer }; });
         }));
         var disk = diskFile ? diskFile.arrayBuffer().then(function(buffer) { return { name: diskFile.name, buffer: buffer }; }) : Promise.resolve(null);
-        Promise.all([proms, disk]).then(function(files) { start(files[0], files[1]); });
+        Promise.all([proms, disk]).then(function(files) { start(files[0], [files[1], null]); });
       }
 
       function fetchBuffer(url) {
@@ -126,10 +136,19 @@
         });
       }
 
-      function fetchFromDevelopmentServer(resources, disk) {
-        showStatus("Fetching the PROMs and " + disk + " from " + resources + " ...");
+      function fetchPacks(resources, names) {
+        return Promise.all(names.map(function(name) { return name ? fetchPack(resources, name) : Promise.resolve(null); }));
+      }
+
+      function packNameOf(drive, parameters) {
+        var named = drive.parameters.filter(function(parameter) { return parameters.has(parameter); });
+        return named.length > 0 ? parameters.get(named[0]) : drive.fallback;
+      }
+
+      function fetchFromDevelopmentServer(resources, names) {
+        showStatus("Fetching the PROMs and " + names.filter(Boolean).join(", ") + " from " + resources + " ...");
         fetchPROMs(resources)
-          .then(function(proms) { return fetchPack(resources, disk).then(function(pack) { start(proms, pack); }); })
+          .then(function(proms) { return fetchPacks(resources, names).then(function(packs) { start(proms, packs); }); })
           .catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 
@@ -265,7 +284,7 @@
         onRuntimeInitialized: function() {
           window.altoAlanReady = true;
           var parameters = new URLSearchParams(location.search);
-          fetchFromDevelopmentServer(parameters.get("resources") || DEFAULT_RESOURCES, parameters.get("disk0") || parameters.get("disk") || DEFAULT_DISK0);
+          fetchFromDevelopmentServer(parameters.get("resources") || DEFAULT_RESOURCES, DRIVES.map(function(drive) { return packNameOf(drive, parameters); }));
         },
         onAltoSpeed: function(text, belowRealTime) {
           var speed = document.getElementById("altoSpeed");

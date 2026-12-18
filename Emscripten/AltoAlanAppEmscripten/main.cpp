@@ -18,33 +18,43 @@ static const char* const CANVAS_ID = "altoScreen";
 static const char* const BANNER_ID = "altoBanner";
 
 static PROMImageFiles*      proms = NULL;
-static DiskPackFile*        pack  = NULL;
+static DiskPackFile*        pack0 = NULL;
+static DiskPackFile*        pack1 = NULL;
 static AltoAlan_Emscripten* alto  = NULL;
 
 static void forgetAlto() {
   delete alto;
-  delete pack;
+  delete pack0;
+  delete pack1;
   delete proms;
   alto  = NULL;
-  pack  = NULL;
+  pack0 = NULL;
+  pack1 = NULL;
   proms = NULL;
 }
 
-static void createAlto(const std::string& promFolder, const std::string& diskPath) {
-  proms = new PROMImageFiles(promFolder);
-  alto  = new AltoAlan_Emscripten(CANVAS_ID, proms);
-  if (!diskPath.empty()) {
-    pack = new DiskPackFile(diskPath);
-    alto->loadPack(DiskUnit::DP0, pack);
+static DiskPackFile* loadPack(DiskUnit unit, const std::string& diskPath) {
+  if (diskPath.empty()) {
+    return NULL;
   }
+  DiskPackFile* pack = new DiskPackFile(diskPath);
+  alto->loadPack(unit, pack);
+  return pack;
 }
 
-static std::string startAlto(const std::string& promFolder, const std::string& diskPath) {
+static void createAlto(const std::string& promFolder, const std::string& disk0Path, const std::string& disk1Path) {
+  proms = new PROMImageFiles(promFolder);
+  alto  = new AltoAlan_Emscripten(CANVAS_ID, proms);
+  pack0 = loadPack(DiskUnit::DP0, disk0Path);
+  pack1 = loadPack(DiskUnit::DP1, disk1Path);
+}
+
+static std::string startAlto(const std::string& promFolder, const std::string& disk0Path, const std::string& disk1Path) {
   if (alto != NULL) {
     return "the Alto is already running";
   }
   try {
-    createAlto(promFolder, diskPath);
+    createAlto(promFolder, disk0Path, disk1Path);
   }
   catch (const std::exception& failure) {
     forgetAlto();

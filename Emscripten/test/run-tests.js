@@ -436,6 +436,22 @@ async function testAppBootsThePackOfTheURLInDrive0(browser, origin) {
   }
 }
 
+async function testAppBootsWithThePackOfTheURLInDrive1(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: puts the pack of disk1 in drive 1 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [], '?disk1=games.dsk');
+  const status = await statusOnceSettled(page);
+  const packs  = log.requests.filter(request => request.endsWith('.dsk')).sort();
+  check('app: ?disk1=games.dsk fetches games.dsk too and runs xmsmall.dsk in drive 0, games.dsk in drive 1', status === 'Running. Drive 0: xmsmall.dsk. Drive 1: games.dsk.' && JSON.stringify(packs) === '["/app/restricted/contralto2/Disks/games.dsk","/app/restricted/contralto2/Disks/xmsmall.dsk"]', JSON.stringify({ status, packs }));
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const halt      = await page.evaluate(() => window.altoAlanHalt);
+  check('app: with a pack in drive 1 too, runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify(halt));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppSaysItCannotFetchThePack(browser, origin) {
   if (!resourcesPresent()) {
     console.log('SKIP app: says it cannot fetch a pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -794,6 +810,7 @@ function launchOptions() {
     await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
     await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
     await testAppBootsThePackOfTheURLInDrive0(browser, origin);
+    await testAppBootsWithThePackOfTheURLInDrive1(browser, origin);
     await testAppSaysItCannotFetchThePack(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
