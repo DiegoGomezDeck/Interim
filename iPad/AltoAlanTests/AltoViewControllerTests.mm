@@ -31,7 +31,6 @@ static const CGPoint AT_BOTTOM_EDGE   = { 417, 1190 };
 static const CGPoint UPWARDS          = { 0, -100 };
 static const CGPoint AT_LEFT_EDGE     = { 4, 600 };
 static const CGPoint RIGHTWARDS       = { 100, 0 };
-static const CGFloat HALF_POINT       = 0.5;
 
 static Run blankRun() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false);
@@ -189,14 +188,14 @@ static Run blankRun() {
   XCTAssertEqual(CGRectGetWidth(_panelInfoView.frame), 320);
 }
 
-- (void)testShrinksTheScreenIntoThePageTheRightPanelLeavesFree {
+- (void)testKeepsTheScreenOnTheWholePageUnderTheRightPanel {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   [_controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 474, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testMovesThePixelPerfectScreenAgainstTheLeftOfThePageKeepingItsSizeWhenTheRightPanelLeavesItLessRoom {
+- (void)testKeepsThePixelPerfectScreenWhereItIsUnderTheRightPanel {
   const FrameBuffer       frame;
   const FrameBufferScreen altoScreen(&frame);
   _screenView = [[AltoScreenView alloc] initWithScreen:&altoScreen];
@@ -205,8 +204,7 @@ static Run blankRun() {
   [_screenView showPixelPerfect];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   [_controller.view layoutIfNeeded];
-  XCTAssertTrue(CGSizeEqualToSize(_screenView.frame.size, IPAD_11_PRO_PAGE.size), @"%@", NSStringFromCGRect(_screenView.frame));
-  XCTAssertEqualWithAccuracy(CGRectGetMidX(_screenView.frame), 303, HALF_POINT);
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
 - (void)testShowsTheAltoKeyboardInThePanelOfTheBottomEdge {

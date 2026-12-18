@@ -64,7 +64,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   [self.view addSubview:_screenView];
   [self.view addSubview:_infoView];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
-  [_panels addPanel:_rightPanel atEdge:Edge::RIGHT thickness:RIGHT_PANEL];
+  [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:RIGHT_PANEL];
   [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:KEYBOARD_PANEL];
   [_panels addPanel:_keyset atEdge:Edge::LEFT thickness:KEYSET_PANEL];
 }

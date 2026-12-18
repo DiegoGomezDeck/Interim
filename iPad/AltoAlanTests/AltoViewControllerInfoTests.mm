@@ -18,8 +18,6 @@
 
 static const CGRect  IPAD_11_PRO_TALL = { { 0, 0 }, { 834, 1194 } };
 static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
-static const CGPoint AT_RIGHT_EDGE    = { 1190, 400 };
-static const CGPoint LEFTWARDS        = { -100, 0 };
 static const CGFloat ALTO_WIDTH       = 606;
 static const CGFloat ALTO_HEIGHT      = 808;
 static const CGFloat MARGIN           = 16;
@@ -80,7 +78,7 @@ static Run blankRun() {
 
 - (void)testHidesTheInfoWhenAPanelTakesTheRoomBesideTheScreen {
   [self layOutThePage:IPAD_11_PRO_WIDE];
-  [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
+  [_controller.panels openAtEdge:Edge::LEFT];
   [_controller.view layoutIfNeeded];
   XCTAssertEqual(_infoView.alpha, 0);
 }
