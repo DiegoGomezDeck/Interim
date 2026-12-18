@@ -110,7 +110,7 @@ private:
 
   int execute(const MicroInstruction& instruction, Task task);
 
-  bool takesSoftwareBoot();
+  bool takesSoftwareBoot(Task task);
 
   void silentBoot();
 

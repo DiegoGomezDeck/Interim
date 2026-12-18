@@ -763,6 +763,35 @@ TEST_CASE("Processor lets the NEXT modification of the microinstruction that com
   CHECK(processor.mpc(Task::EMULATOR) == modified);
 }
 
+TEST_CASE("Processor completes a software boot after the emulator's next microinstruction, not after a microinstruction of another task that runs in between, as ContrAlto 2 keeps the boot in the emulator task (ContrAlto 2 Task._softReset)") {
+  const int                  sio       = 012;
+  const int                  ksecTask  = 030;
+  const int                  ksecAfter = 031;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, sio));
+  memory.store(sio, withNext(STARTF_FROM_R5, BOOTING));
+  memory.store(BOOTING, withNext(NO_OPERATION, AFTER_BOOTING));
+  memory.store(KSEC_START, withNext(NO_OPERATION, ksecTask));
+  memory.store(ksecTask, withNext(TASK_SWITCH, ksecAfter));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  processor.removeWakeup(Task::KSEC);
+  processor.cycle();
+  CHECK(processor.onDeckTask() == Task::KSEC);
+  CHECK(processor.onDeckAddress() == ksecTask);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.onDeckTask() == Task::EMULATOR);
+  CHECK(processor.onDeckAddress() == BOOTING);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == EMULATOR_START);
+  CHECK(processor.mpc(Task::KSEC) == KSEC_START);
+}
+
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
   const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};

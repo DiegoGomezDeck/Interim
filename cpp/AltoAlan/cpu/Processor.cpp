@@ -106,7 +106,7 @@ void Processor::cycle() {
     return;
   }
   completeSWMODE(executingTask);
-  const bool softwareBoot = takesSoftwareBoot();
+  const bool softwareBoot = takesSoftwareBoot(executingTask);
   fetch();
   const int modifier = execute(instruction, executingTask);
   if (softwareBoot) {
@@ -164,10 +164,12 @@ void Processor::fetch() {
   _mpc[(int) _currentTask] = _onDeck->next();
 }
 
-bool Processor::takesSoftwareBoot() {
-  const bool requested = _emulatorFunctions.isSoftwareBootRequested();
+bool Processor::takesSoftwareBoot(Task task) {
+  if (task != Task::EMULATOR || !_emulatorFunctions.isSoftwareBootRequested()) {
+    return false;
+  }
   _emulatorFunctions.clearSoftwareBootRequest();
-  return requested;
+  return true;
 }
 
 void Processor::silentBoot() {
