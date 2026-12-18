@@ -1,0 +1,30 @@
+#ifndef AltoIIXMSystem_hpp
+#define AltoIIXMSystem_hpp
+
+#include "AltoSystem.hpp"
+#include "cpu/AltoIIConstantPROMs.hpp"
+#include "cpu/AltoIIMicrocodePROMs.hpp"
+#include "cpu/AltoIIXMSystemType.hpp"
+
+
+class AltoIIXMSystem : public AltoSystem {
+private:
+  const AltoIIMicrocodePROMs _microcodePROMs;
+  const AltoIIConstantPROMs  _constantPROMs;
+  const AltoIIXMSystemType   _systemType;
+
+public:
+  const MicrocodePROMs& microcodePROMs() const;
+
+  const ConstantPROMs& constantPROMs() const;
+
+  const SystemType& systemType() const;
+
+  MainMemory* newMainMemory(IOArea* ioArea) const;
+
+  std::string promFolder() const;
+
+};
+
+
+#endif
