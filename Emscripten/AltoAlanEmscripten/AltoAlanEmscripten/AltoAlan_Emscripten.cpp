@@ -15,15 +15,15 @@ static void AltoAlan_Emscripten_step(void* userData) {
   ((AltoAlan_Emscripten*) userData)->step();
 }
 
-AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms, const ControlMemoryConfiguration* controlMemory) :
-  _microcode(proms),
-  _constants(proms),
+AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory) :
+  _microcode(proms, &system->microcodePROMs()),
+  _constants(proms, &system->constantPROMs()),
   _dispatchChip(),
   _dispatch(proms, &_dispatchChip),
   _devices(),
   _dac(&_devices),
-  _mainMemory(&_dac),
-  _alto(&_microcode, &_constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS),
+  _mainMemory(system->newMainMemory(&_dac)),
+  _alto(&_microcode, &_constants, _mainMemory.get(), AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
   _activity(&_alto, &_runner),
@@ -33,6 +33,7 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _speedMeter(ONE_SECOND_MILLIS),
   _audioOutput()
 {
+  _alto.configureSystemType(&system->systemType());
   _alto.configureDispatchPROM(&_dispatch);
   _alto.configureControlMemory(controlMemory);
   _alto.connectMouse(_devices.mouse());

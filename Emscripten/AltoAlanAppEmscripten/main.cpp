@@ -1,6 +1,7 @@
 #include "AltoAlan_Emscripten.hpp"
 #include "ControlRAMSize.hpp"
 #include "MonospaceConsoleText.hpp"
+#include "SystemName.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
@@ -46,7 +47,7 @@ static DiskPackFile* loadPack(DiskUnit unit, const std::string& diskPath) {
 
 static void createAlto(const std::string& promFolder, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
   proms = new PROMImageFiles(promFolder);
-  alto  = new AltoAlan_Emscripten(CANVAS_ID, proms, &ControlRAMSize::named(controlRAM));
+  alto  = new AltoAlan_Emscripten(CANVAS_ID, proms, &SystemName::named("Alto II XM"), &ControlRAMSize::named(controlRAM));
   pack0 = loadPack(DiskUnit::DP0, disk0Path);
   pack1 = loadPack(DiskUnit::DP1, disk1Path);
 }
