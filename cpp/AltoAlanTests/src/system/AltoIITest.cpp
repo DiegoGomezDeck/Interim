@@ -1,11 +1,17 @@
 #include "doctest.h"
 
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Task.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
+#include "input/AltoKey.hpp"
+#include "input/InputDevices.hpp"
+#include "input/KeysetKey.hpp"
+#include "input/MouseButton.hpp"
+#include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
 
@@ -112,4 +118,24 @@ TEST_CASE("AltoII's default Ethernet host address is 42B, which RSNF reads onto 
   AltoII                               alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   alto.cycle();
   CHECK(alto.processor().registers().l() == bus);
+}
+
+TEST_CASE("AltoII's main memory reads the I/O area, 177000B to 177777B, without effects: reading every address twice through the host's devices and DAC gives the same words") {
+  const int                               firstIOAddress = 0177000;
+  const int                               lastIOAddress  = 0177777;
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  InputDevices                            devices;
+  AudioDAC                                dac(&devices);
+  XMMainMemory                            mainMemory(&dac);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  devices.keyDown(AltoKey::A);
+  devices.mouseButtonDown(MouseButton::RED);
+  devices.keysetKeyDown(KeysetKey::KEY_1);
+  devices.mouseMoved(3, -2);
+  const MainMemory& memory = alto.mainMemory();
+  for (int address = firstIOAddress; address <= lastIOAddress; address++) {
+    const unsigned short first = memory.read(address, Task::EMULATOR, false);
+    CHECK(memory.read(address, Task::EMULATOR, false) == first);
+  }
 }

@@ -4,6 +4,7 @@
 
 
 AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress) :
+  _mainMemory(mainMemory),
   _processor(microInstructionMemory, constantMemory, mainMemory),
   _scheduler(),
   _diskController(&_scheduler, _processor.priorityEncoder()),
@@ -38,6 +39,10 @@ void AltoII::connectDevices() {
 
 Processor& AltoII::processor() {
   return _processor;
+}
+
+const MainMemory& AltoII::mainMemory() const {
+  return *_mainMemory;
 }
 
 const FrameBuffer& AltoII::frameBuffer() const {

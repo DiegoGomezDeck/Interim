@@ -26,6 +26,7 @@
 
 class AltoII {
 private:
+  MainMemory* const  _mainMemory;
   Processor          _processor;
   Scheduler          _scheduler;
   DiskController     _diskController;
@@ -48,6 +49,8 @@ public:
   AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress);
 
   Processor& processor();
+
+  const MainMemory& mainMemory() const;
 
   const FrameBuffer& frameBuffer() const;
 
