@@ -162,6 +162,17 @@ TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT a
   CHECK(rig.frame().word(nextScanline, 0) == 0);
 }
 
+TEST_CASE("DisplayController times a visible scanline as ContrAlto 2 does, 234 microcycles: 6084 ns of horizontal blank, the first word 3 word times of 842 ns later and the other 37 one word time apart; that is 10 more than the 224 the manual gives every scanline, which the vertical blank scanlines take (manual 3.1 RCLK, 4.1)") {
+  const int  visibleScanlineCycles = 234;
+  DisplayRig rig;
+  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.runToNextScanline();
+  rig.acknowledgeScanlineWakeups();
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == visibleScanlineCycles);
+  rig.acknowledgeScanlineWakeups();
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == visibleScanlineCycles);
+}
+
 TEST_CASE("DisplayController SETMODE takes effect at the next scanline: BUS[0] low resolution, 19 words of 32 pixels; BUS[1] white on black, the words inverted") {
   const unsigned short lowResInverse = 0140000;
   const unsigned short lowResPair    = 0140000;
