@@ -110,8 +110,6 @@ const MONOSPACE = 'font-family: monospace; white-space: pre';
 const BLACK = '0,0,0,255';
 const WHITE = '255,255,255,255';
 
-const report = new Report(line => console.log(line));
-
 function programPage(name) {
   return '<!doctype html><html><head><meta charset="utf-8"></head><body><script src="' + name + '.js"></script></body></html>';
 }
@@ -208,7 +206,7 @@ async function waitFor(condition, timeoutMillis) {
   return true;
 }
 
-function reportProgramChecks(name, log) {
+function reportProgramChecks(report, name, log) {
   for (const line of log.console) {
     if (line.text.startsWith('PASS ') || line.text.startsWith('FAIL ')) {
       report.check(name + ': ' + line.text.substring(5).replace(/ \(got .*\)$/s, ''), line.text.startsWith('PASS '),
@@ -217,14 +215,14 @@ function reportProgramChecks(name, log) {
   }
 }
 
-async function runProgramTest(browser, origin, name) {
+async function runProgramTest(report, browser, origin, name) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const log = watch(page);
   await page.goto(origin + '/' + name + '.html');
   const isDone = () => log.console.some(line => line.text.startsWith('DONE '));
   const done = await waitFor(() => isDone() || log.errors.length > 0, PROGRAM_TIMEOUT_MILLIS);
-  reportProgramChecks(name, log);
+  reportProgramChecks(report, name, log);
   report.check(name + ': reaches DONE', done && isDone(), done ? 'DONE' : 'timeout');
   report.check(name + ': no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
@@ -251,7 +249,7 @@ function runDoctestUncoloredWithTheResources([resourcesPath, resources]) {
   window.Module = { arguments: ['--no-colors'], preRun: [preloadResources], onExit: status => console.log('EXIT ' + status) };
 }
 
-async function testUnitTests(browser, origin) {
+async function testUnitTests(report, browser, origin) {
   const built = fs.existsSync(path.join(buildDir, 'test', UNIT_TESTS + '.js'));
   report.check('unit tests: the host\'s doctest suite is built for the browser (make tests)', built, built ? UNIT_TESTS + '.js' : 'none');
   if (!built) {
@@ -270,12 +268,12 @@ async function testUnitTests(browser, origin) {
     log.console.forEach(line => report.log('   ' + line.text));
   }
   report.check('unit tests: the host\'s doctest suite passes in Chrome', status === 0, JSON.stringify({ status, summary }));
-  checkNoUnitTestSkipped(summary);
+  checkNoUnitTestSkipped(report, summary);
   report.check('unit tests: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
-function checkNoUnitTestSkipped(summary) {
+function checkNoUnitTestSkipped(report, summary) {
   if (!resourcesPresent()) {
     report.log('SKIP unit tests: those that boot xmsmall.dsk run (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -345,7 +343,7 @@ function recordActivityPanel(sampleMillis) {
   }, sampleMillis);
 }
 
-async function checkActivityPanel(page) {
+async function checkActivityPanel(report, page) {
   const seen = await page.evaluate(() => window.altoAlanActivity);
   const pcs  = seen.pcs.filter(pc => pc !== null && pc !== '-');
   report.check('app: the activity panel shows the emulator\'s cycles each frame while xmsmall.dsk boots', seen.samples > 0 && seen.tasks.emulator > 0, JSON.stringify({ samples: seen.samples, emulator: seen.tasks.emulator }));
@@ -359,7 +357,7 @@ async function checkActivityPanel(page) {
   report.check('app: the activity panel shows the DAC\'s samples per frame, none from the Executive', seen.dac.length > 0 && seen.dac.every(samples => samples === '0'), JSON.stringify(seen.dac));
 }
 
-async function testAppShowsAnIdleActivityPanel(browser, origin) {
+async function testAppShowsAnIdleActivityPanel(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   const panel = await page.evaluate(() => {
     const element = document.getElementById('altoActivity');
@@ -374,7 +372,7 @@ async function audioContexts(page) {
   return page.evaluate(() => window.altoAlanAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime })));
 }
 
-async function checkAudio(page) {
+async function checkAudio(report, page) {
   const before = await audioContexts(page);
   await page.waitForTimeout(AUDIO_MILLIS);
   const after = await audioContexts(page);
@@ -401,11 +399,11 @@ async function openApp(browser, origin, initScripts = [], query = '', routes = [
   return { context, page, log };
 }
 
-async function testAppShowsTheScreenAndTheBanner(browser, origin) {
+async function testAppShowsTheScreenAndTheBanner(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin);
   const size = await page.evaluate(() => { const c = document.getElementById('altoScreen'); return c.width + 'x' + c.height; });
   report.check('app: the canvas is the Alto screen, 606x808', size === '606x808', size);
-  await checkBanner(page, log);
+  await checkBanner(report, page, log);
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -415,7 +413,7 @@ async function statusOnceSettled(page) {
   return page.textContent('#altoStatus');
 }
 
-async function testAppSaysItCannotFetchThePROMs(browser, origin) {
+async function testAppSaysItCannotFetchThePROMs(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere', [WITHOUT_PROMS]);
   const status = await statusOnceSettled(page);
   report.check('app: says it cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ when they are not there, whatever a resources parameter says', status.startsWith('Not started: cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ ('), JSON.stringify(status));
@@ -433,7 +431,7 @@ async function servedAsAPROM(route) {
   await route.fulfill({ status: 200, contentType: 'application/octet-stream', body: Buffer.alloc(256) });
 }
 
-async function testAppSaysItCannotFetchTheDispatchPROM(browser, origin) {
+async function testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.NEW', notFound]]);
   const status = await statusOnceSettled(page);
   report.check('app: says it cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ ('), JSON.stringify(status));
@@ -449,7 +447,7 @@ function runWith(drive0, drive1) {
   return { name: 'Test run', controlRAM: '1K', drive0, drive1 };
 }
 
-async function testAppBootsTheRunOfTheURL(browser, origin) {
+async function testAppBootsTheRunOfTheURL(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: boots the run of the URL (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -464,7 +462,7 @@ async function testAppBootsTheRunOfTheURL(browser, origin) {
   await context.close();
 }
 
-async function testAppIgnoresTheOldDiskParameters(browser, origin) {
+async function testAppIgnoresTheOldDiskParameters(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: ignores disk0, disk and disk1, which a run replaces (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -477,7 +475,7 @@ async function testAppIgnoresTheOldDiskParameters(browser, origin) {
   await context.close();
 }
 
-async function testAppBootsARunWithAPackInDrive1(browser, origin) {
+async function testAppBootsARunWithAPackInDrive1(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: puts the pack of the run\'s drive1 in drive 1 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -493,7 +491,7 @@ async function testAppBootsARunWithAPackInDrive1(browser, origin) {
   await context.close();
 }
 
-async function testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin) {
+async function testAppSaysItBootsNothingWithNoPackInDrive0(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: says the screen stays blank with no pack in drive 0 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -512,7 +510,7 @@ const WRONG_RUNS = [
   { file: 'not-json.json', body: '{ "name": ', status: 'Not started: the run runs/not-json.json is not JSON (', what: 'text that is not JSON' }
 ];
 
-async function testAppSaysWhatIsWrongWithARun(browser, origin) {
+async function testAppSaysWhatIsWrongWithARun(report, browser, origin) {
   for (const wrong of WRONG_RUNS) {
     const served = route => route.fulfill({ status: 200, contentType: 'application/json', body: wrong.body });
     const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + wrong.file, [['**/runs/' + wrong.file, served]]);
@@ -524,7 +522,7 @@ async function testAppSaysWhatIsWrongWithARun(browser, origin) {
   }
 }
 
-async function testAppSaysItCannotFetchTheRun(browser, origin) {
+async function testAppSaysItCannotFetchTheRun(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/nope.json');
   const status = await statusOnceSettled(page);
   report.check('app: says it cannot fetch the run of the URL when it is not on the server', status === 'Not started: cannot fetch the run runs/nope.json (runs/nope.json: 404)', JSON.stringify(status));
@@ -566,7 +564,7 @@ async function loadSmalltalk80(page, command, cycle) {
   return smalltalk80State(page);
 }
 
-async function testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin) {
+async function testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin) {
   if (!resourcesPresent() || !fs.existsSync(MASTSTLK)) {
     report.log('SKIP app: the run st80-maststlk.json, with the 3K control RAM, loads Smalltalk-80, also after a reset; with 1K it does not (no PROMs or no ' + MASTSTLK + ')');
     return;
@@ -602,7 +600,7 @@ function launcherLine({ file, run }) {
   return { href: '../index.html?run=runs/' + file, text: run.name + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none') };
 }
 
-async function testLauncherListsTheRuns(browser, origin) {
+async function testLauncherListsTheRuns(report, browser, origin) {
   const runs    = committedRuns();
   const context = await browser.newContext();
   const page    = await context.newPage();
@@ -620,7 +618,7 @@ async function testLauncherListsTheRuns(browser, origin) {
   await context.close();
 }
 
-async function testAppLinksToTheLauncher(browser, origin) {
+async function testAppLinksToTheLauncher(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   const link = await page.evaluate(() => { const runs = document.getElementById('altoRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; });
   report.check('app: links to the launcher of runs, runs/index.html', link !== null && link.href === 'runs/index.html' && link.text === 'Runs…', JSON.stringify(link));
@@ -640,7 +638,7 @@ async function openARunFromMyComputer(page, file) {
   return chooser;
 }
 
-async function testAppSaysWhatIsWrongWithARunFromTheUsersComputer(browser, origin) {
+async function testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await statusOnceSettled(page);
   const file    = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-run-')), 'two-k.json');
@@ -654,7 +652,7 @@ async function testAppSaysWhatIsWrongWithARunFromTheUsersComputer(browser, origi
   await context.close();
 }
 
-async function testAppOpensARunFromTheUsersComputer(browser, origin) {
+async function testAppOpensARunFromTheUsersComputer(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: opens a run from the user\'s computer and boots it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -675,7 +673,7 @@ async function testAppOpensARunFromTheUsersComputer(browser, origin) {
   await context.close();
 }
 
-async function testAppRunsSmalltalk80OfEachRun(browser, origin) {
+async function testAppRunsSmalltalk80OfEachRun(report, browser, origin) {
   for (const smalltalk80 of SMALLTALK_80_RUNS) {
     const pack = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', smalltalk80.pack);
     if (!resourcesPresent() || !fs.existsSync(pack)) {
@@ -696,7 +694,7 @@ async function runningAudioContexts(page) {
   return page.evaluate(() => window.altoAlanAudioContexts.filter(context => context.state !== 'closed').length);
 }
 
-async function testAppResetsTheAltoWhenADriveChanges(browser, origin) {
+async function testAppResetsTheAltoWhenADriveChanges(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: choosing a pack in a drive resets the Alto with it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -730,7 +728,7 @@ async function testAppResetsTheAltoWhenADriveChanges(browser, origin) {
   await context.close();
 }
 
-async function testAppBootsAPackFromTheUsersComputer(browser, origin) {
+async function testAppBootsAPackFromTheUsersComputer(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: boots a pack from the user\'s computer (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -754,7 +752,7 @@ async function testAppBootsAPackFromTheUsersComputer(browser, origin) {
   await context.close();
 }
 
-async function testAppSaysItCannotFetchThePack(browser, origin) {
+async function testAppSaysItCannotFetchThePack(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: says it cannot fetch a pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -766,7 +764,7 @@ async function testAppSaysItCannotFetchThePack(browser, origin) {
   await context.close();
 }
 
-async function checkBanner(page, log) {
+async function checkBanner(report, page, log) {
   const bannerMessages = () => log.console.filter(line => line.text.includes(BANNER_MARK));
   await waitFor(() => bannerMessages().length > 0, BANNER_WAIT_MILLIS);
   const messages = bannerMessages();
@@ -795,7 +793,7 @@ async function chooseFromMyComputer(page, unit, file) {
   await chooser.setFiles(file);
 }
 
-async function testAppShowsThePackOfEachDrive(browser, origin) {
+async function testAppShowsThePackOfEachDrive(report, browser, origin) {
   const twoDrives = { name: 'Two drives', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: 'contralto2/Disks/games.dsk' };
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [WITHOUT_PROMS, ['**/runs/two-drives.json', servedRun(twoDrives)]]);
   await statusOnceSettled(page);
@@ -818,7 +816,7 @@ async function drivesDisabled(page) {
   return page.evaluate(() => ['altoChoose0', 'altoChoose1', 'altoOpenRun'].map(id => document.getElementById(id) === null ? null : document.getElementById(id).disabled));
 }
 
-async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin) {
+async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin) {
   const context = await browser.newContext();
   const page    = await context.newPage();
   const log     = watch(page);
@@ -850,7 +848,7 @@ async function downloadButtons(page) {
   }));
 }
 
-async function testAppCannotDownloadAPackWithNoAltoRunning(browser, origin) {
+async function testAppCannotDownloadAPackWithNoAltoRunning(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await statusOnceSettled(page);
   const buttons = await downloadButtons(page);
@@ -890,7 +888,7 @@ async function runsPastTheExecutive(page) {
   return executive && halt === undefined;
 }
 
-async function testAppDownloadsThePackOfADrive(browser, origin) {
+async function testAppDownloadsThePackOfADrive(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: downloads the pack of a drive, with what the Alto wrote into it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -918,7 +916,7 @@ async function testAppDownloadsThePackOfADrive(browser, origin) {
   await context.close();
 }
 
-async function testAppLocksThePointerOnTheCanvas(browser, origin) {
+async function testAppLocksThePointerOnTheCanvas(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [recordPointerLockRequests]);
   await page.click('#altoScreen');
   const requests = await page.evaluate(() => window.altoAlanPointerLockRequests);
@@ -954,7 +952,7 @@ async function typeShifted(page, key) {
   await page.keyboard.up('Shift');
 }
 
-async function testAppBootsXMSMALL(browser, origin) {
+async function testAppBootsXMSMALL(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -974,8 +972,8 @@ async function testAppBootsXMSMALL(browser, origin) {
   const speed = await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).then(() => true, () => false);
   const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
   report.check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
-  await checkSpeedColourAgreesWithItsRatio(page);
-  await checkActivityPanel(page);
+  await checkSpeedColourAgreesWithItsRatio(report, page);
+  await checkActivityPanel(report, page);
   const aboveCursor = await blackPoints(page, ABOVE_CURSOR);
   const cursorTip = await pointAt(page, 0, CURSOR_TOP);
   const middle = await pointAt(page, 303, 404);
@@ -995,8 +993,8 @@ async function testAppBootsXMSMALL(browser, origin) {
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
   const compiled = await page.evaluate(() => window.altoAlanCompiledFunctions.length);
   report.check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);
-  await checkAudio(page);
-  await checkScriptsParseInJavaScriptCore(page);
+  await checkAudio(report, page);
+  await checkScriptsParseInJavaScriptCore(report, page);
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1012,7 +1010,7 @@ async function typeShiftedWithinOneTask(page, code) {
   }, code);
 }
 
-async function testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin) {
+async function testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: answers a key typed between two frames (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -1066,7 +1064,7 @@ async function differingPointsOnceSettled(page, rows, expectedRows, timeoutMilli
   return differing;
 }
 
-async function testAppTypesTheTextPastedWithTheShortcut(browser, origin) {
+async function testAppTypesTheTextPastedWithTheShortcut(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: types a text pasted with Ctrl+V or Cmd+V (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -1097,12 +1095,12 @@ async function shownSpeed(page) {
   }, SHOWN_RATIO.source);
 }
 
-async function checkSpeedColourAgreesWithItsRatio(page) {
+async function checkSpeedColourAgreesWithItsRatio(report, page) {
   const shown = await shownSpeed(page);
   report.check('app: shows its speed in red only when the ratio it shows is below 1.00× real time', shown.ratio !== null && (shown.colour === LIGHT_RED) === (shown.ratio < 1), JSON.stringify(shown));
 }
 
-async function testAppShowsItsSpeedInRedBelowRealTime(browser, origin) {
+async function testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: shows its speed in red below real time (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -1133,7 +1131,7 @@ async function cyclesPerSecond(page, millis) {
   }, millis);
 }
 
-async function testAppRunsAtRealTime(browser, origin, hertz) {
+async function testAppRunsAtRealTime(report, browser, origin, hertz) {
   if (!resourcesPresent()) {
     report.log('SKIP app: runs xmsmall.dsk ' + REAL_TIME_RATIOS.pace + ' on a ' + hertz + ' Hz display (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
@@ -1174,7 +1172,7 @@ function javaScriptCoreSyntaxErrors(scripts) {
   return errors;
 }
 
-async function checkScriptsParseInJavaScriptCore(page) {
+async function checkScriptsParseInJavaScriptCore(report, page) {
   if (!javaScriptCoreAvailable()) {
     report.log('SKIP app: every script the page compiled parses in JavaScriptCore, Safari\'s engine (no ' + JSC + '; set JSC_EXECUTABLE)');
     return;
@@ -1195,7 +1193,7 @@ async function waitInWebKit(webKit, expression, timeoutMillis) {
   return true;
 }
 
-async function testAppInWebKit(origin) {
+async function testAppInWebKit(report, origin) {
   const missing = WebKitDriver.missing();
   if (missing !== null) {
     report.log('SKIP webkit: the page runs in WebKit, Safari\'s engine, with no errors and no JavaScript compiled at run time (' + missing + ')');
@@ -1203,14 +1201,14 @@ async function testAppInWebKit(origin) {
   }
   const webKit = await WebKitDriver.start();
   try {
-    await checkAppInWebKit(webKit, origin);
+    await checkAppInWebKit(report, webKit, origin);
   }
   finally {
     await webKit.quit();
   }
 }
 
-async function checkAppInWebKit(webKit, origin) {
+async function checkAppInWebKit(report, webKit, origin) {
   const boots = resourcesPresent();
   await webKit.goTo(origin + WEBKIT_PAGE);
   const started = await waitInWebKit(webKit, 'window.altoAlanReady === true', PROGRAM_TIMEOUT_MILLIS);
@@ -1235,46 +1233,47 @@ function launchOptions() {
 }
 
 (async () => {
+  const report = new Report(line => console.log(line));
   const server = await startServer();
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch(launchOptions());
   try {
-    await testUnitTests(browser, origin);
+    await testUnitTests(report, browser, origin);
     for (const name of PROGRAM_TESTS) {
-      await runProgramTest(browser, origin, name);
+      await runProgramTest(report, browser, origin, name);
     }
-    await testAppShowsTheScreenAndTheBanner(browser, origin);
-    await testAppSaysItCannotFetchThePROMs(browser, origin);
-    await testAppSaysItCannotFetchTheDispatchPROM(browser, origin);
-    await testAppShowsThePackOfEachDrive(browser, origin);
-    await testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin);
-    await testAppLocksThePointerOnTheCanvas(browser, origin);
-    await testAppShowsAnIdleActivityPanel(browser, origin);
-    await testAppCannotDownloadAPackWithNoAltoRunning(browser, origin);
-    await testAppBootsXMSMALL(browser, origin);
-    await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
-    await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
-    await testAppSaysItCannotFetchTheRun(browser, origin);
-    await testLauncherListsTheRuns(browser, origin);
-    await testAppLinksToTheLauncher(browser, origin);
-    await testAppSaysWhatIsWrongWithARunFromTheUsersComputer(browser, origin);
-    await testAppSaysWhatIsWrongWithARun(browser, origin);
-    await testAppBootsTheRunOfTheURL(browser, origin);
-    await testAppIgnoresTheOldDiskParameters(browser, origin);
-    await testAppBootsARunWithAPackInDrive1(browser, origin);
-    await testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin);
-    await testAppSaysItCannotFetchThePack(browser, origin);
-    await testAppResetsTheAltoWhenADriveChanges(browser, origin);
-    await testAppBootsAPackFromTheUsersComputer(browser, origin);
-    await testAppDownloadsThePackOfADrive(browser, origin);
-    await testAppOpensARunFromTheUsersComputer(browser, origin);
-    await testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin);
-    await testAppRunsSmalltalk80OfEachRun(browser, origin);
-    await testAppInWebKit(origin);
+    await testAppShowsTheScreenAndTheBanner(report, browser, origin);
+    await testAppSaysItCannotFetchThePROMs(report, browser, origin);
+    await testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin);
+    await testAppShowsThePackOfEachDrive(report, browser, origin);
+    await testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin);
+    await testAppLocksThePointerOnTheCanvas(report, browser, origin);
+    await testAppShowsAnIdleActivityPanel(report, browser, origin);
+    await testAppCannotDownloadAPackWithNoAltoRunning(report, browser, origin);
+    await testAppBootsXMSMALL(report, browser, origin);
+    await testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin);
+    await testAppTypesTheTextPastedWithTheShortcut(report, browser, origin);
+    await testAppSaysItCannotFetchTheRun(report, browser, origin);
+    await testLauncherListsTheRuns(report, browser, origin);
+    await testAppLinksToTheLauncher(report, browser, origin);
+    await testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin);
+    await testAppSaysWhatIsWrongWithARun(report, browser, origin);
+    await testAppBootsTheRunOfTheURL(report, browser, origin);
+    await testAppIgnoresTheOldDiskParameters(report, browser, origin);
+    await testAppBootsARunWithAPackInDrive1(report, browser, origin);
+    await testAppSaysItBootsNothingWithNoPackInDrive0(report, browser, origin);
+    await testAppSaysItCannotFetchThePack(report, browser, origin);
+    await testAppResetsTheAltoWhenADriveChanges(report, browser, origin);
+    await testAppBootsAPackFromTheUsersComputer(report, browser, origin);
+    await testAppDownloadsThePackOfADrive(report, browser, origin);
+    await testAppOpensARunFromTheUsersComputer(report, browser, origin);
+    await testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin);
+    await testAppRunsSmalltalk80OfEachRun(report, browser, origin);
+    await testAppInWebKit(report, origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
-      await testAppRunsAtRealTime(browser, origin, hertz);
+      await testAppRunsAtRealTime(report, browser, origin, hertz);
     }
-    await testAppShowsItsSpeedInRedBelowRealTime(browser, origin);
+    await testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin);
   }
   catch (error) {
     report.check('tests run to the end', false, error.message);
