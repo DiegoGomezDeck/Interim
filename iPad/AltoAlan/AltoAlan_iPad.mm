@@ -14,7 +14,8 @@ AltoAlan_iPad::AltoAlan_iPad(const std::string& promFolder, const std::string& d
   _controlMemory(),
   _pack(diskPath),
   _session(&_proms, &_controlMemory, this),
-  _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()])
+  _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
+  _input(_session.input())
 {
   _session.loadPack(DiskUnit::DP0, &_pack);
 }
@@ -25,6 +26,10 @@ void AltoAlan_iPad::step() {
 
 AltoScreenView* AltoAlan_iPad::screenView() const {
   return _screenView;
+}
+
+InputDevices_iPad* AltoAlan_iPad::input() {
+  return &_input;
 }
 
 const AltoScreen* AltoAlan_iPad::screen() const {

@@ -1,15 +1,18 @@
 #import "AltoViewController.h"
 
 #import "AltoScreenView.h"
+#import "InputDevices_iPad.hpp"
 
 @implementation AltoViewController {
-  AltoScreenView* _screenView;
+  AltoScreenView*    _screenView;
+  InputDevices_iPad* _input;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screenView = screenView;
+    _input      = input;
   }
   return self;
 }
@@ -34,6 +37,44 @@
     [_screenView.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
     [_screenView.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
   ]];
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+  [super viewDidAppear:animated];
+  [self becomeFirstResponder];
+}
+
+- (BOOL)canBecomeFirstResponder {
+  return YES;
+}
+
+- (void)pressesBegan:(NSSet<UIPress*>*)presses withEvent:(UIPressesEvent*)event {
+  NSSet<UIPress*>* unhandled = [presses objectsPassingTest:^BOOL(UIPress* press, BOOL* stop) {
+    return press.key == nil || !self->_input->keyDown((int) press.key.keyCode);
+  }];
+  if (unhandled.count > 0) {
+    [super pressesBegan:unhandled withEvent:event];
+  }
+}
+
+- (void)pressesEnded:(NSSet<UIPress*>*)presses withEvent:(UIPressesEvent*)event {
+  NSSet<UIPress*>* unhandled = [self pressesNotReleased:presses];
+  if (unhandled.count > 0) {
+    [super pressesEnded:unhandled withEvent:event];
+  }
+}
+
+- (void)pressesCancelled:(NSSet<UIPress*>*)presses withEvent:(UIPressesEvent*)event {
+  NSSet<UIPress*>* unhandled = [self pressesNotReleased:presses];
+  if (unhandled.count > 0) {
+    [super pressesCancelled:unhandled withEvent:event];
+  }
+}
+
+- (NSSet<UIPress*>*)pressesNotReleased:(NSSet<UIPress*>*)presses {
+  return [presses objectsPassingTest:^BOOL(UIPress* press, BOOL* stop) {
+    return press.key == nil || !self->_input->keyUp((int) press.key.keyCode);
+  }];
 }
 
 - (BOOL)prefersStatusBarHidden {

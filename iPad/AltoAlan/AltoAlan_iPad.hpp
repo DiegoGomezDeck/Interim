@@ -3,6 +3,7 @@
 
 #include "AltoAlanSession.hpp"
 #include "AltoAlanSessionHost.hpp"
+#include "InputDevices_iPad.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -19,6 +20,7 @@ private:
   DiskPackFile               _pack;
   AltoAlanSession            _session;
   AltoScreenView* const      _screenView;
+  InputDevices_iPad          _input;
 
 public:
   AltoAlan_iPad(const std::string& promFolder, const std::string& diskPath);
@@ -30,6 +32,8 @@ public:
   void step();
 
   AltoScreenView* screenView() const;
+
+  InputDevices_iPad* input();
 
   const AltoScreen* screen() const;
 

@@ -50,7 +50,7 @@ static const CGFloat HALF_POINT  = 0.5;
   const FrameBuffer       frame;
   const FrameBufferScreen screen(&frame);
   AltoScreenView*         view       = [[AltoScreenView alloc] initWithScreen:&screen];
-  AltoViewController*     controller = [[AltoViewController alloc] initWithScreenView:view];
+  AltoViewController*     controller = [[AltoViewController alloc] initWithScreenView:view input:nullptr];
   controller.view.frame = CGRectMake(0, 0, width, height);
   [controller.view layoutIfNeeded];
   XCTAssertEqualWithAccuracy(CGRectGetMinX(view.frame), CGRectGetMinX(expected), HALF_POINT);

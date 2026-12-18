@@ -18,7 +18,7 @@
                  options:(UISceneConnectionOptions*)connectionOptions {
   _altoAlan                      = std::make_unique<AltoAlan_iPad>(AltoAlanBundle::promFolder(), AltoAlanBundle::diskPath("xmsmall.dsk"));
   self.window                    = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*)scene];
-  self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView()];
+  self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() input:_altoAlan->input()];
   [self.window makeKeyAndVisible];
   _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];

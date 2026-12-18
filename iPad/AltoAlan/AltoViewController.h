@@ -2,9 +2,11 @@
 
 @class AltoScreenView;
 
+class InputDevices_iPad;
+
 @interface AltoViewController : UIViewController
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 
