@@ -31,6 +31,8 @@ C++ unit tests of AltoAlan (`cpp/AltoAlan`) and of its platform code (`cpp/AltoA
   print "  20M/60M cycles · 7.1 Mcycles/s · 1.21× real time" every 10 million (`CycleProgress` in `src/progress/`):
   the speed since the boot started (`EmulationSpeed`, timed by `SteadyClock`), against a real Alto's 170 ns microcycle.
   Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the Executive boot.
+  `AltoIIPastedTextTest` pastes a line into the Executive through `PastedText` and `InputPacer` and compares the
+  screen with a typist's who presses each key 50 ms; it writes `build/AltoAlanTests/pasted.png`.
   `AltoIIEthernetTest` puts two Alto IIs on an `EthernetHub` and Ethernet-boots one from a packet the other's microcode
   sends (manual 3.3, 7.1). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
   the activity counters (`cpp/AltoAlan/activity/`) and checks the state is ContrAlto 2's and every cycle is counted once.

@@ -12,6 +12,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
   - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
+  - `PasteShortcut`: whether a keydown is the paste shortcut, Cmd+V on an Apple platform (`navigator.platform`),
+    Ctrl+V elsewhere, by the V the key types in the user's layout.
   - `AltoIIRunner`: runs the `AltoII` the cycles of a browser frame; halts at what is not emulated yet.
   - `RealTimePacer`: the cycles of a browser frame, those a real Alto runs (one every 170 ns) in the time since the
     previous frame, so the Alto runs at real time whatever the display's refresh rate (60, 120, 144 Hz...). It carries
@@ -64,6 +66,19 @@ and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler take
 So the `InputPacer` applies one change at a time, each held two fields (196078 cycles) before the next; a change after
 a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
 keydown and keyup in one JavaScript task) reach the Alto. `run-tests.js` types a `?` in the Executive that way.
+
+Cmd+V on a Mac, Ctrl+V elsewhere, types the clipboard's text into the Alto while the canvas has the focus (a click on
+it gives it). The shortcut's keydown is left to the browser, neither pressed on the Alto nor prevented, so the browser
+fires its `paste` event on the canvas; `InputDevices_Emscripten` takes the event's `text/plain` (no permission asked)
+and hands it to the core's `PastedText`, which types it through the `InputPacer` as each frame elapses: each
+character's key down and up, with SHIFT_RIGHT down around it when the character is shifted, one change each two
+fields, about 15 characters a second, half that for shifted ones. `KeyboardCharacters` gives each character its key
+from the Alto OS's own table; a carriage return, a line feed or both type RETURN, a tab TAB, and characters the Alto
+keyboard cannot type (other control characters, anything outside ASCII) are skipped. While the user holds a key down
+the paste waits, so the CTRL of Ctrl+V or a held shift does not change the characters; a key the user presses goes in
+between two pasted characters. A new paste goes after the one typing. On a Mac, Ctrl+V stays the Alto's control-V.
+`run-tests.js` types a line key by key at the Executive, pastes the same line with `ControlOrMeta+V` and checks the
+screen shows both alike.
 
 The page and the test programs link with `-sDYNAMIC_EXECUTION=0`: embind and emval build their invokers as closures,
 not with `new Function`, so the page compiles no JavaScript at run time and all of it is in its files, where Safari
