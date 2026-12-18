@@ -52,7 +52,7 @@ static NSString* textOf(const std::string& text) {
   const Run&                  run       = _catalogue->run((int) indexPath.row);
   const bool                  available = run.isAvailableIn(_restricted, _files);
   UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
-  UIListContentConfiguration* content   = UIListContentConfiguration.subtitleCellConfiguration;
+  UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
   content.text                               = textOf(run.name());
   content.secondaryText                      = [self detailsOf:run available:available];
   content.image                              = [self thumbnailOf:run];
