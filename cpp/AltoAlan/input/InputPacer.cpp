@@ -101,3 +101,16 @@ void InputPacer::elapse(int cycles) {
   _heldCycles = _heldCycles + cycles;
   applyDueChange();
 }
+
+bool InputPacer::hasWaitingChanges() const {
+  return !_changes.isEmpty();
+}
+
+bool InputPacer::isAnyKeyDown() const {
+  for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
+    if (_keysDown[key]) {
+      return true;
+    }
+  }
+  return false;
+}

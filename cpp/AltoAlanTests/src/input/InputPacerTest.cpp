@@ -194,3 +194,28 @@ TEST_CASE("InputPacer passes a host's mouse motion to the InputDevices at once, 
   pacer.mouseMoved(oneRight, 0);
   CHECK(devices.mouse()->readMouse() == xPlus);
 }
+
+TEST_CASE("InputPacer tells whether it has changes waiting for their turn: none until a change comes while another is held, none once each has been applied") {
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  CHECK_FALSE(pacer.hasWaitingChanges());
+  pacer.keyDown(AltoKey::A);
+  CHECK_FALSE(pacer.hasWaitingChanges());
+  pacer.keyUp(AltoKey::A);
+  CHECK(pacer.hasWaitingChanges());
+  pacer.elapse(HOLD_CYCLES);
+  CHECK_FALSE(pacer.hasWaitingChanges());
+}
+
+TEST_CASE("InputPacer tells whether the host holds any key down, as the host made its changes, before they reach the InputDevices; mouse buttons and keyset keys are no keys") {
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  CHECK_FALSE(pacer.isAnyKeyDown());
+  pacer.mouseButtonDown(MouseButton::RED);
+  pacer.keysetKeyDown(KeysetKey::KEY_0);
+  CHECK_FALSE(pacer.isAnyKeyDown());
+  pacer.keyDown(AltoKey::CTRL);
+  CHECK(pacer.isAnyKeyDown());
+  pacer.keyUp(AltoKey::CTRL);
+  CHECK_FALSE(pacer.isAnyKeyDown());
+}

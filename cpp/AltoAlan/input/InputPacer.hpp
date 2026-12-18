@@ -63,6 +63,10 @@ public:
 
   void elapse(int cycles);
 
+  bool hasWaitingChanges() const;
+
+  bool isAnyKeyDown() const;
+
 };
 
 
