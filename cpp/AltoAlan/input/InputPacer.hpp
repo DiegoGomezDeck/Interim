@@ -59,6 +59,8 @@ public:
 
   void keysetKeyUp(KeysetKey key);
 
+  void mouseMoved(int dx, int dy);
+
   void elapse(int cycles);
 
 };

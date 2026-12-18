@@ -183,3 +183,14 @@ TEST_CASE("InputPacer applies its oldest held change at once when a host makes a
   }
   CHECK(readsAlike(devices, idle));
 }
+
+TEST_CASE("InputPacer passes a host's mouse motion to the InputDevices at once, as their MouseMotion paces the moves itself") {
+  const int    oneRight = 1;
+  const int    xPlus    = 6;
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  pacer.keyDown(AltoKey::A);
+  pacer.keyUp(AltoKey::A);
+  pacer.mouseMoved(oneRight, 0);
+  CHECK(devices.mouse()->readMouse() == xPlus);
+}

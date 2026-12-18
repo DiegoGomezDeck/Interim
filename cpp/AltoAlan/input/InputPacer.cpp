@@ -93,6 +93,10 @@ void InputPacer::keysetKeyUp(KeysetKey key) {
   changeKeysetKey(key, false);
 }
 
+void InputPacer::mouseMoved(int dx, int dy) {
+  _devices->mouseMoved(dx, dy);
+}
+
 void InputPacer::elapse(int cycles) {
   _heldCycles = _heldCycles + cycles;
   applyDueChange();
