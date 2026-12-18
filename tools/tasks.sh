@@ -137,7 +137,7 @@ buildWasm() {
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       buildWasmInContainer "$@"
    elif command -v em++ > /dev/null; then
-      make -C "${ROOT}/Emscripten" "$@"
+      make -C "${ROOT}/Emscripten" -j"$(processorCount)" "$@"
    else
       echo "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk with em++ on the PATH"
       exit 1
@@ -151,7 +151,7 @@ buildWasmInContainer() {
       -u "$(id -u):$(id -g)" \
       -w /src/Emscripten \
       "${EMSDK_IMAGE}" \
-      make FILE_PREFIX_MAP="/src=${ROOT}" "$@"
+      make -j"$(processorCount)" FILE_PREFIX_MAP="/src=${ROOT}" "$@"
 }
 
 testWasm() {

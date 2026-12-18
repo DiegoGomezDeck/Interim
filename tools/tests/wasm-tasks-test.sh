@@ -73,11 +73,11 @@ assertOutput() {
 installRecordingCommand docker
 
 CONTAINER_RUNTIME=docker runTask buildWasm MODE=release
-assertRecorded "docker run --rm -v ${ROOT}:/src -v emsdk-cache-6.0.12:/emsdk/upstream/emscripten/cache -u $(id -u):$(id -g) -w /src/Emscripten emscripten/emsdk:6.0.12 make FILE_PREFIX_MAP=/src=${ROOT} MODE=release" \
+assertRecorded "docker run --rm -v ${ROOT}:/src -v emsdk-cache-6.0.12:/emsdk/upstream/emscripten/cache -u $(id -u):$(id -g) -w /src/Emscripten emscripten/emsdk:6.0.12 make -j$(getconf _NPROCESSORS_ONLN) FILE_PREFIX_MAP=/src=${ROOT} MODE=release" \
    "buildWasm with a CONTAINER_RUNTIME runs make in the emsdk 6.0.12 image, the repository at /src"
 
 CONTAINER_RUNTIME=docker runTask testWasm
-assertRecordedLine 1 "docker run --rm -v ${ROOT}:/src -v emsdk-cache-6.0.12:/emsdk/upstream/emscripten/cache -u $(id -u):$(id -g) -w /src/Emscripten emscripten/emsdk:6.0.12 make FILE_PREFIX_MAP=/src=${ROOT} MODE=release tests" \
+assertRecordedLine 1 "docker run --rm -v ${ROOT}:/src -v emsdk-cache-6.0.12:/emsdk/upstream/emscripten/cache -u $(id -u):$(id -g) -w /src/Emscripten emscripten/emsdk:6.0.12 make -j$(getconf _NPROCESSORS_ONLN) FILE_PREFIX_MAP=/src=${ROOT} MODE=release tests" \
    "testWasm builds the browser tests, the unit tests among them, release by default, in the emsdk image"
 assertRecordedLineStartsWith 2 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -v playwright-core-1.56.1:/dependencies -w /src/Emscripten mcr.microsoft.com/playwright:v1.56.1-noble bash -c " \
    "testWasm then runs the browser tests in the Playwright 1.56.1 image, the repository read-only and build/ writable for the screenshots"
@@ -99,13 +99,13 @@ assertOutput "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk wi
 installRecordingCommand em++
 
 CONTAINER_RUNTIME= runTask buildWasm MODE=debug tests
-assertRecorded "make -C ${ROOT}/Emscripten MODE=debug tests" \
+assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=debug tests" \
    "buildWasm without a CONTAINER_RUNTIME runs make with the em++ on the PATH"
 
 installRecordingCommand node
 
 CONTAINER_RUNTIME= runTask testWasm
-assertRecorded "make -C ${ROOT}/Emscripten MODE=release tests
+assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=release tests
 node ${ROOT}/Emscripten/test/run-tests.js ${ROOT}/build/AltoAlanEmscripten/release" \
    "testWasm without a CONTAINER_RUNTIME builds with the local em++ and runs run-tests.js with the local node"
 
