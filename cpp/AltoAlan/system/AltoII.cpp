@@ -69,6 +69,10 @@ void AltoII::connect(Task task, TaskSpecificFunctions* functions) {
   _processor.connect(task, functions);
 }
 
+void AltoII::configureDispatchPROM(const DispatchMemory* dispatch) {
+  _processor.configureDispatchPROM(dispatch);
+}
+
 void AltoII::connectMouse(Mouse* mouse) {
   _processor.connectMouse(mouse);
 }

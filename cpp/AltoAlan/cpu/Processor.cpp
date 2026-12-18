@@ -86,6 +86,10 @@ void Processor::connect(Task task, TaskSpecificFunctions* functions) {
   _taskSpecificFunctions[(int) task] = functions;
 }
 
+void Processor::configureDispatchPROM(const DispatchMemory* dispatch) {
+  _emulatorFunctions.configureDispatchPROM(dispatch);
+}
+
 void Processor::connectEthernet(EthernetInterface* ethernet) {
   _emulatorFunctions.connectEthernet(ethernet);
 }

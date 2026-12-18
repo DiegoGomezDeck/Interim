@@ -3,6 +3,7 @@
 
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
+#include "cpu/DispatchMemory.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
 #include "cpu/Processor.hpp"
@@ -65,6 +66,8 @@ public:
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
+
+  void configureDispatchPROM(const DispatchMemory* dispatch);
 
   void connect(Task task, TaskSpecificFunctions* functions);
 

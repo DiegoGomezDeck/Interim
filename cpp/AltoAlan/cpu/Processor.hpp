@@ -9,6 +9,7 @@
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/ControlRAM.hpp"
+#include "cpu/DispatchMemory.hpp"
 #include "cpu/EmulatorFunctions.hpp"
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
@@ -149,6 +150,8 @@ public:
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 
   void connectEthernet(EthernetInterface* ethernet);
+
+  void configureDispatchPROM(const DispatchMemory* dispatch);
 
   void connectMouse(Mouse* mouse);
 

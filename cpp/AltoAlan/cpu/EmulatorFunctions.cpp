@@ -42,6 +42,10 @@ void EmulatorFunctions::connectEthernet(EthernetInterface* ethernet) {
   _ethernet = ethernet;
 }
 
+void EmulatorFunctions::configureDispatchPROM(const DispatchMemory* dispatch) {
+  _dispatch = dispatch;
+}
+
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
   return (!instruction.hasTaskSpecificF1() || isEmulated(instruction.f1())) && instruction.f1() != SpecialFunction1::BLOCK &&
          (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));

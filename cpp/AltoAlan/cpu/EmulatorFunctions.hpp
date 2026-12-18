@@ -117,6 +117,8 @@ public:
 
   void connectEthernet(EthernetInterface* ethernet);
 
+  void configureDispatchPROM(const DispatchMemory* dispatch);
+
   bool isEmulated(const MicroInstruction& instruction) const;
 
   int rsel(const MicroInstruction& instruction, const Registers& registers) const;

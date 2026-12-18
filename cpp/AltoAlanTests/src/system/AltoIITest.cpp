@@ -6,6 +6,7 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Task.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
@@ -49,6 +50,26 @@ public:
 
   const MicroInstruction& read(int address) const override {
     return _rsnf;
+  }
+};
+
+class ACSOURCEMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const unsigned int ACSOURCE_TO_2 = (2u << 20) | (016u << 12) | 2u;
+  static const unsigned int GO_TO_100     = (2u << 20) | 0100u;
+
+  const MicroInstruction _acsource;
+  const MicroInstruction _goTo100;
+
+public:
+  ACSOURCEMicroInstructionMemoryFake() :
+  _acsource(ACSOURCE_TO_2),
+  _goTo100(GO_TO_100)
+  {
+  }
+
+  const MicroInstruction& read(int address) const override {
+    return address == 0 ? _acsource : _goTo100;
   }
 };
 
@@ -193,4 +214,18 @@ TEST_CASE("AltoII passes its processor the control memory configuration: with 3K
   alto.cycle();
   alto.cycle();
   CHECK(alto.processor().registers().l() == word);
+}
+
+TEST_CASE("AltoII passes its processor the dispatch PROM: ACSOURCE with IR 0 ORs onto NEXT what the PROM holds at address 0 (manual 3.4)") {
+  const int                                dispatchOfIR0 = 5;
+  const ACSOURCEMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake          constants;
+  DispatchMemoryFake                       dispatch;
+  IOAreaFake                               devices;
+  XMMainMemory                             mainMemory(&devices);
+  AltoII                                   alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  dispatch.store(0, dispatchOfIR0);
+  alto.configureDispatchPROM(&dispatch);
+  alto.cycle();
+  CHECK(alto.processor().mpc(Task::EMULATOR) == (0100 | dispatchOfIR0));
 }

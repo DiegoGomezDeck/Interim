@@ -12,6 +12,7 @@
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/Task.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/MouseSpy.hpp"
@@ -894,6 +895,28 @@ TEST_CASE("Processor ACSOURCE ORs onto NEXT of the on-deck microinstruction the 
     XMMainMemory               mainMemory(&NO_DEVICES);
     Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
     processor.loadableRegisters().loadIR(irs[row]);
+    processor.cycle();
+    CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
+  }
+}
+
+TEST_CASE("Processor configured with a dispatch PROM ORs onto NEXT of the on-deck microinstruction what the PROM holds at IR[1-7] for ACSOURCE and at 200B+IR[1-7] for IDISP (manual 3.4)") {
+  const unsigned short       ir                  = 0060400;
+  const int                  acsourceOfIR1To7141 = 013;
+  const int                  idispOfIR1To7141    = 012;
+  const SpecialFunction2     f2s[2]              = {EmulatorFunctions::ACSOURCE, EmulatorFunctions::IDISP};
+  const int                  dispatches[2]       = {acsourceOfIR1To7141, idispOfIR1To7141};
+  DispatchMemoryFake         dispatch;
+  dispatch.store(0141, acsourceOfIR1To7141);
+  dispatch.store(0341, idispOfIR1To7141);
+  for (int row = 0; row < 2; row++) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2s[row], KEEP, KEEP), MI_102B));
+    memory.store(MI_102B, withNext(NO_OPERATION, MI_100B));
+    XMMainMemory               mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.configureDispatchPROM(&dispatch);
+    processor.loadableRegisters().loadIR(ir);
     processor.cycle();
     CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
   }
