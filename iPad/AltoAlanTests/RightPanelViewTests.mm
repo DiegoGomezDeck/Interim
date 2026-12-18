@@ -42,6 +42,10 @@ static Run blankRun() {
   XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
+- (void)testLetsThePanelShowThroughTheInfoOfTheRun {
+  XCTAssertEqual(CGColorGetAlpha(_infoView.backgroundColor.CGColor), 0);
+}
+
 - (UIView*)mouseButtons {
   for (UIView* view in _view.subviews) {
     if ([view isKindOfClass:MouseButtonsView.class]) {

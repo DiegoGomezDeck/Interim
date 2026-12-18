@@ -12,8 +12,9 @@
 - (instancetype)initWithInfoView:(InfoView*)infoView {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _runsButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    _infoView   = infoView;
+    _runsButton               = [UIButton buttonWithType:UIButtonTypeSystem];
+    _infoView                 = infoView;
+    _infoView.backgroundColor = UIColor.clearColor;
     [_runsButton setTitle:@"Runs" forState:UIControlStateNormal];
     [self addSubview:_runsButton];
     [self addSubview:_infoView];
