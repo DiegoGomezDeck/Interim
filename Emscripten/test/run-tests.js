@@ -38,6 +38,18 @@ const SPEED_TIMEOUT_MILLIS = 3000;
 
 const AUDIO_MILLIS = 500;
 
+const REAL_CYCLES_PER_SECOND = 1e9 / 170;
+
+const REAL_TIME_WARM_UP_MILLIS = 1000;
+
+const REAL_TIME_MEASURE_MILLIS = 2000;
+
+const REAL_TIME_RATIOS = { lowest: 0.85, highest: 1.05 };
+
+const DISPLAY_REFRESH_RATES = [30, 60, 144, 240];
+
+const BROWSER_REFRESH_RATE = 60;
+
 const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$/;
 
 const JSC = process.env.JSC_EXECUTABLE || 'jsc';
@@ -396,6 +408,39 @@ async function testAppBootsXMSMALL(browser, origin) {
   await context.close();
 }
 
+function refreshAt(hertz) {
+  const refreshMillis = 1000 / hertz;
+  window.requestAnimationFrame = callback => {
+    const nowMillis = performance.now();
+    setTimeout(() => callback(performance.now()), (Math.floor(nowMillis / refreshMillis) + 1) * refreshMillis - nowMillis);
+  };
+}
+
+async function cyclesPerSecond(page, millis) {
+  return page.evaluate(async millis => {
+    const startCycles = Module.altoCycles();
+    const startMillis = performance.now();
+    await new Promise(resolve => setTimeout(resolve, millis));
+    return (Module.altoCycles() - startCycles) * 1000 / (performance.now() - startMillis);
+  }, millis);
+}
+
+async function testAppRunsAtRealTime(browser, origin, hertz) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: runs xmsmall.dsk at real time on a ' + hertz + ' Hz display (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, hertz === BROWSER_REFRESH_RATE ? [] : [[refreshAt, hertz]]);
+  await startXMSMALL(page);
+  await page.waitForTimeout(REAL_TIME_WARM_UP_MILLIS);
+  const ratio = await cyclesPerSecond(page, REAL_TIME_MEASURE_MILLIS) / REAL_CYCLES_PER_SECOND;
+  const halt = await page.evaluate(() => window.altoAlanHalt);
+  check('app: runs xmsmall.dsk at real time on a ' + hertz + ' Hz display, ' + REAL_TIME_RATIOS.lowest + '..' + REAL_TIME_RATIOS.highest + '× an Alto\'s 5.88 M cycles/s, with no halt',
+        ratio >= REAL_TIME_RATIOS.lowest && ratio <= REAL_TIME_RATIOS.highest && halt === undefined, JSON.stringify({ ratio: Number(ratio.toFixed(3)), halt }));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 function javaScriptCoreAvailable() {
   return spawnSync(JSC, ['-e', '0']).status === 0;
 }
@@ -496,6 +541,9 @@ function launchOptions() {
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
     await testAppInWebKit(origin);
+    for (const hertz of DISPLAY_REFRESH_RATES) {
+      await testAppRunsAtRealTime(browser, origin, hertz);
+    }
   }
   catch (error) {
     check('tests run to the end', false, error.message);

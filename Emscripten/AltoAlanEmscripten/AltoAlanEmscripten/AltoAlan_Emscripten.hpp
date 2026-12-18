@@ -6,6 +6,7 @@
 #include "Display_Emscripten.hpp"
 #include "FrameBufferScreen.hpp"
 #include "InputDevices_Emscripten.hpp"
+#include "RealTimePacer.hpp"
 #include "SpeedMeter.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -26,6 +27,7 @@ private:
   AltoII                    _alto;
   FrameBufferScreen         _screen;
   AltoIIRunner              _runner;
+  RealTimePacer             _pacer;
   Display_Emscripten        _display;
   InputDevices_Emscripten   _input;
   SpeedMeter                _speedMeter;

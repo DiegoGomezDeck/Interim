@@ -21,6 +21,7 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _alto(&_microcode, &_constants, &_devices),
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
+  _pacer(),
   _display(canvasID, &_screen),
   _input(canvasID, &_devices),
   _speedMeter(ONE_SECOND_MILLIS),
@@ -42,7 +43,7 @@ void AltoAlan_Emscripten::start() {
 
 void AltoAlan_Emscripten::step() {
   const double startMillis = emscripten_get_now();
-  _runner.runFrame();
+  _runner.run(_pacer.cyclesFor(startMillis));
   _display.show();
   measureSpeed(startMillis);
   if (_runner.isHalted()) {
