@@ -492,7 +492,8 @@ async function testAppResetsTheAltoWhenADriveChanges(browser, origin) {
   }
   const { context, page, log } = await openApp(browser, origin, [recordAudioContexts], '', [['**/Disks/index.json', servePackList(['games.dsk', 'xmsmall.dsk'])]]);
   await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
-  const before = await page.evaluate(() => Module.altoCycles());
+  const before    = await page.evaluate(() => Module.altoCycles());
+  const dp1Before = await page.textContent('#dp1Place');
   await page.selectOption('#altoDrive1', 'games.dsk');
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('Drive 1: games.dsk'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const status = await page.textContent('#altoStatus');
@@ -505,6 +506,15 @@ async function testAppResetsTheAltoWhenADriveChanges(browser, origin) {
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'games-screen.png') });
   const running = await runningAudioContexts(page);
   check('app: after two resets only one Alto runs: one AudioContext left open, the others closed', running === 1, running);
+  const panel = await page.evaluate(() => ({ state: document.getElementById('activityState').textContent, dp1: document.getElementById('dp1Place').textContent }));
+  check('app: after the resets the activity panel shows the new Alto running, with a pack in DP1, which had none before', dp1Before === 'no pack' && panel.state === 'Running' && panel.dp1 !== 'no pack', JSON.stringify({ dp1Before, panel }));
+  const screen = { top: 0, bottom: 808 };
+  const quiet  = await blackPoints(page, screen);
+  await page.click('#altoScreen');
+  await typeShifted(page, 'Slash');
+  await page.waitForTimeout(ANSWER_MILLIS);
+  const answered = await blackPoints(page, screen);
+  check('app: after the resets the new Alto takes the keys: the Executive of games.dsk answers a ? typed on the canvas', answered !== quiet, JSON.stringify({ quiet, answered }));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
