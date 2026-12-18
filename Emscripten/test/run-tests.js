@@ -650,7 +650,7 @@ function committedRuns() {
 }
 
 function launcherLine({ file, run }) {
-  return { href: 'alto.html?run=runs/' + file, text: run.name + ' · ' + (run.system || 'Alto II XM') + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none'), description: run.description || null, help: run.help || null };
+  return { href: 'alto.html?run=runs/' + file, text: run.name + ' · ' + (run.system || 'Alto II XM') + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none'), description: run.description || null, help: run.help ? run.help.replace(/`/g, '') : null };
 }
 
 function launcherLines(page) {
@@ -735,6 +735,13 @@ async function testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin) {
         played.samples > 0 && played.cycles <= MUSIC_SILENCE_CYCLE + 1000000 && played.halt === null, JSON.stringify(played));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+}
+
+function testCommittedRunsMarkTheirCommands(report) {
+  const commands = [{ file: 'xmsmall.json', command: 'resume xmsmall.boot' }, { file: 'st80-maststlk.json', command: MASTSTLK_COMMAND }].concat(SMALLTALK_80_RUNS);
+  const unmarked = committedRuns().filter(({ file, run }) => run.help.includes('Type ?') || commands.some(command => command.file === file && !run.help.includes('`' + command.command + '`')))
+    .map(({ file, run }) => ({ file, help: run.help }));
+  report.check('runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace', unmarked.length === 0, JSON.stringify(unmarked));
 }
 
 function testCommittedRunsNameTheirScreenshots(report) {
@@ -1579,6 +1586,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysItCannotFetchTheRun(report, browser, origin),
     report => testCommittedRunsSayWhatTheyAreAndWhatToDo(report),
     report => testCommittedRunsNameTheirScreenshots(report),
+    report => testCommittedRunsMarkTheirCommands(report),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
     report => testLauncherShowsTheScreenshotOfARun(report, browser, origin),
