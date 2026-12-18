@@ -51,3 +51,12 @@ TEST_CASE("RealTimePacer runs at most MAX_FRAME_MILLIS, 50 ms, three 60 Hz frame
   CHECK(pacer.cyclesFor(10000) == 294117);
   CHECK(pacer.cyclesFor(10000 + SIXTY_HERTZ_FRAME_MILLIS) == 98039);
 }
+
+TEST_CASE("RealTimePacer runs no cycles when no time has passed or the clock went back, and paces the next frame from then") {
+  RealTimePacer pacer;
+  pacer.cyclesFor(5000);
+
+  CHECK(pacer.cyclesFor(5000) == 0);
+  CHECK(pacer.cyclesFor(4000) == 0);
+  CHECK(pacer.cyclesFor(4000 + SIXTY_HERTZ_FRAME_MILLIS) == 98039);
+}
