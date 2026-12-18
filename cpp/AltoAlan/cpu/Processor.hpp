@@ -4,6 +4,7 @@
 #include "cpu/ALU.hpp"
 #include "cpu/ALUOutput.hpp"
 #include "cpu/AddressModifier.hpp"
+#include "cpu/AltoIIXMSystemType.hpp"
 #include "cpu/Bus.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/ConstantMemory.hpp"
@@ -24,10 +25,10 @@
 #include "cpu/Shifter.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "cpu/SystemType.hpp"
 #include "cpu/Task.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "cpu/UnemulatedFunctions.hpp"
-#include "memory/AltoIIMemoryInterface.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 
@@ -49,7 +50,9 @@ private:
   UnemulatedFunctions                 _unemulatedFunctions;
   TaskSpecificFunctions*              _taskSpecificFunctions[PriorityEncoder::TASK_COUNT];
   MainMemory* const                   _mainMemory;
-  AltoIIMemoryInterface               _memoryInterface;
+  const AltoIIXMSystemType            _altoIIXM;
+  const SystemType*                   _systemType;
+  MemoryInterface*                    _memoryInterface;
   Registers                           _registers;
   const MicroInstruction*             _onDeck;
   int                                 _mpc[PriorityEncoder::TASK_COUNT];
@@ -123,6 +126,8 @@ private:
 
 public:
   Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory);
+
+  ~Processor();
 
   void configureControlMemory(const ControlMemoryConfiguration* configuration);
 

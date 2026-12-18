@@ -19,7 +19,9 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _emulatorFunctions(&_oneKRAMConfiguration),
   _unemulatedFunctions(),
   _mainMemory(mainMemory),
-  _memoryInterface(mainMemory),
+  _altoIIXM(),
+  _systemType(&_altoIIXM),
+  _memoryInterface(_altoIIXM.newMemoryInterface(mainMemory)),
   _registers(),
   _onDeck(NULL),
   _priorityEncoder(),
@@ -40,6 +42,10 @@ void Processor::configureControlMemory(const ControlMemoryConfiguration* configu
   _controlRAM.configure(configuration);
   _microInstructionBanks.configure(configuration);
   _emulatorFunctions.configure(configuration);
+}
+
+Processor::~Processor() {
+  delete _memoryInterface;
 }
 
 const Registers& Processor::registers() const {
@@ -63,7 +69,7 @@ unsigned short Processor::resetModeRegister() const {
 }
 
 const MemoryInterface& Processor::memoryInterface() const {
-  return _memoryInterface;
+  return *_memoryInterface;
 }
 
 int Processor::mpc(Task task) const {
@@ -115,7 +121,7 @@ void Processor::cycle() {
   const Task              executingTask    = _onDeckTask;
   const int               executingAddress = _onDeckAddress;
   const Task              fetchingTask     = _currentTask;
-  _memoryInterface.cycle();
+  _memoryInterface->cycle();
   refuseUnemulated(instruction, executingTask);
   taskSpecificFunctions(executingTask)->executing();
   if (isSuspended(instruction)) {
@@ -150,13 +156,13 @@ TaskSpecificFunctions* Processor::taskSpecificFunctions(Task task) const {
 
 bool Processor::isSuspended(const MicroInstruction& instruction) const {
   if (instruction.f1() == SpecialFunction1::LOAD_MAR) {
-    return !_memoryInterface.isReadyForMAR();
+    return !_memoryInterface->isReadyForMAR();
   }
   if (waitsForReadMD(instruction)) {
-    return !_memoryInterface.isReadyForReadMD();
+    return !_memoryInterface->isReadyForReadMD();
   }
   if (loadsMD(instruction)) {
-    return !_memoryInterface.isReadyForLoadMD();
+    return !_memoryInterface->isReadyForLoadMD();
   }
   return false;
 }
@@ -296,7 +302,7 @@ unsigned short Processor::constant(const MicroInstruction& instruction) const {
 
 unsigned short Processor::busSource(const MicroInstruction& instruction, Task task) {
   if (readsMD(instruction)) {
-    return _memoryInterface.readMD();
+    return _memoryInterface->readMD();
   }
   if (instruction.hasTaskSpecificBS()) {
     return taskSpecificFunctions(task)->executeBS(instruction, &_registers);
@@ -340,18 +346,18 @@ void Processor::loadL(const MicroInstruction& instruction, const ALUOutput& aluO
 
 void Processor::startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord, Task task) {
   if (instruction.f1() == SpecialFunction1::LOAD_MAR) {
-    _memoryInterface.loadMAR(aluWord, task, instruction.f2() == SpecialFunction2::LOAD_MD);
+    _memoryInterface->loadMAR(aluWord, task, instruction.f2() == SpecialFunction2::LOAD_MD);
   }
 }
 
 void Processor::store(const MicroInstruction& instruction, unsigned short busWord) {
   if (loadsMD(instruction)) {
-    _memoryInterface.loadMD(busWord);
+    _memoryInterface->loadMD(busWord);
   }
 }
 
 void Processor::block(const MicroInstruction& instruction, Task task) {
-  if (instruction.f1() == SpecialFunction1::BLOCK) {
+  if (_systemType->blocks(instruction, task)) {
     taskSpecificFunctions(task)->block();
   }
 }
