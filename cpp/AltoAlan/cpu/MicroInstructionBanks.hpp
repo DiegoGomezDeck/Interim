@@ -14,13 +14,13 @@ private:
   static const unsigned short             ALL_ONES = 0177777;
 
   const MicroInstructionMemory* const     _rom0;
-  const MicroInstructionMemory* const     _ram0;
+  const MicroInstructionMemory* const     _ram;
   const ControlMemoryConfiguration* const _configuration;
   MicroInstructionBank                    _banks[PriorityEncoder::TASK_COUNT];
   unsigned short                          _resetModeRegister;
 
 public:
-  MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram0, const ControlMemoryConfiguration* configuration);
+  MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram, const ControlMemoryConfiguration* configuration);
 
   const MicroInstructionMemory* rom0() const;
 

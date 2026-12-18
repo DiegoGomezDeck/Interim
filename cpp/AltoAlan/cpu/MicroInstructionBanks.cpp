@@ -1,9 +1,9 @@
 #include "MicroInstructionBanks.hpp"
 
 
-MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram0, const ControlMemoryConfiguration* configuration) :
+MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram, const ControlMemoryConfiguration* configuration) :
   _rom0(rom0),
-  _ram0(ram0),
+  _ram(ram),
   _configuration(configuration),
   _resetModeRegister(ALL_ONES)
 {
@@ -28,7 +28,7 @@ void MicroInstructionBanks::loadResetModeRegister(unsigned short bus) {
 
 const MicroInstruction& MicroInstructionBanks::read(Task task, int address) const {
   if (bank(task) == MicroInstructionBank::RAM0) {
-    return _ram0->read(address);
+    return _ram->read(address);
   }
   return _rom0->read(address);
 }
