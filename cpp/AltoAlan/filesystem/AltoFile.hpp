@@ -16,6 +16,8 @@ private:
 public:
   AltoFile(const DiskPack* pack, const DiskAddress& leader);
 
+  DiskAddress leader() const;
+
   LeaderPage leaderPage() const;
 
   int length() const;

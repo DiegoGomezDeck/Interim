@@ -10,6 +10,10 @@ AltoFile::AltoFile(const DiskPack* pack, const DiskAddress& leader) :
 {
 }
 
+DiskAddress AltoFile::leader() const {
+  return _leader;
+}
+
 LeaderPage AltoFile::leaderPage() const {
   return LeaderPage(_pack, _leader);
 }
