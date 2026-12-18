@@ -1,6 +1,6 @@
 package com.consultar.altoalan.timing;
 
-public class Scheduler {
+public class Scheduler implements CycleClock {
 
    public static final long CYCLE_NANOSECONDS = 170;
 
@@ -76,6 +76,11 @@ public class Scheduler {
          due.setNext(null);
          due.fire(_now - due.time());
       }
+   }
+
+   @Override
+   public long cycles() {
+      return _now / Scheduler.CYCLE_NANOSECONDS;
    }
 
    public void dispose() {

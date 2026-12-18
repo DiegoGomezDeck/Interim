@@ -9,6 +9,7 @@ public class RAMRelatedFunctions {
    private boolean                     _switchesMode;
    private boolean                     _writesRAM;
    private boolean                     _readsRAM;
+   private boolean                     _stopsSystemClock;
 
    public static final SpecialFunction1 SWMODE = SpecialFunction1.TASK_SPECIFIC_10;
    public static final SpecialFunction1 WRTRAM = SpecialFunction1.TASK_SPECIFIC_11;
@@ -21,6 +22,7 @@ public class RAMRelatedFunctions {
       _switchesMode          = false;
       _writesRAM             = false;
       _readsRAM              = false;
+      _stopsSystemClock      = false;
    }
 
    public static boolean isRAMRelated(SpecialFunction1 f1) {
@@ -28,12 +30,19 @@ public class RAMRelatedFunctions {
    }
 
    public final void executeF1(SpecialFunction1 f1, short bus) {
-      _switchesMode = f1 == RAMRelatedFunctions.SWMODE;
-      _writesRAM    = f1 == RAMRelatedFunctions.WRTRAM;
-      _readsRAM     = f1 == RAMRelatedFunctions.RDRAM;
+      _switchesMode     = f1 == RAMRelatedFunctions.SWMODE;
+      _writesRAM        = f1 == RAMRelatedFunctions.WRTRAM;
+      _readsRAM         = f1 == RAMRelatedFunctions.RDRAM;
+      _stopsSystemClock = _readsRAM || _writesRAM;
       if (f1 == RAMRelatedFunctions.RMR) {
          _microInstructionBanks.loadResetModeRegister(bus);
       }
+   }
+
+   public final boolean takesSystemClockStop() {
+      final boolean stops = _stopsSystemClock;
+      _stopsSystemClock = false;
+      return stops;
    }
 
    public final void completeSWMODE(Task task, int next) {

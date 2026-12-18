@@ -4,6 +4,6 @@ public interface AudioSink {
 
    void dispose();
 
-   void writeSample(short sample);
+   void writeSample(long cycle, short sample);
 
 }

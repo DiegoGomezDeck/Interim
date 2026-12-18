@@ -32,6 +32,8 @@ public class Processor {
    private Task                       _onDeckTask;
    private int                        _onDeckAddress;
    private Task                       _lastExecutedTask;
+   private NoClockStopObserver        _noClockStopObserver;
+   private ClockStopObserver          _clockStopObserver;
 
    private void refuseUnemulated(final MicroInstruction instruction, Task task) {
       if (!taskSpecificFunctions(task).isEmulated(instruction)) {
@@ -50,6 +52,12 @@ public class Processor {
          return !_memoryInterface.isReadyForLoadMD();
       }
       return false;
+   }
+
+   private void reportMemoryWaitDuringClockStop(final MicroInstruction instruction, Task task) {
+      if (isSuspended(instruction)) {
+         _clockStopObserver.clockStopCoincidesWithMemoryWait(task, _onDeckAddress);
+      }
    }
 
    private boolean readsMD(final MicroInstruction instruction) {
@@ -270,6 +278,8 @@ public class Processor {
       _onDeckTask            = Task.EMULATOR;
       _onDeckAddress         = 0;
       _lastExecutedTask      = Task.EMULATOR;
+      _noClockStopObserver   = new NoClockStopObserver();
+      _clockStopObserver     = _noClockStopObserver;
       for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
          _taskSpecificFunctions[task] = _unemulatedFunctions;
       }
@@ -338,6 +348,10 @@ public class Processor {
       return _onDeckAddress;
    }
 
+   public final boolean hasWakeup(Task task) {
+      return _priorityEncoder.hasWakeup(task);
+   }
+
    public final void connect(Task task, TaskSpecificFunctions functions) {
       _taskSpecificFunctions[task.getValue()] = functions;
    }
@@ -358,6 +372,10 @@ public class Processor {
       _bus.connectMouse(mouse);
    }
 
+   public final void connectClockStopObserver(ClockStopObserver observer) {
+      _clockStopObserver = observer;
+   }
+
    public final PriorityEncoder priorityEncoder() {
       return _priorityEncoder;
    }
@@ -376,6 +394,10 @@ public class Processor {
       final int              executingAddress = _onDeckAddress;
       final Task             fetchingTask     = _currentTask;
       _memoryInterface.cycle();
+      if (_ramRelatedFunctions.takesSystemClockStop()) {
+         reportMemoryWaitDuringClockStop(instruction, executingTask);
+         return;
+      }
       refuseUnemulated(instruction, executingTask);
       taskSpecificFunctions(executingTask).executing();
       if (isSuspended(instruction)) {

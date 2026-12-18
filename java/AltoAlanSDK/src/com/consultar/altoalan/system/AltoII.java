@@ -1,5 +1,6 @@
 package com.consultar.altoalan.system;
 
+import com.consultar.altoalan.cpu.ClockStopObserver;
 import com.consultar.altoalan.cpu.ConstantMemory;
 import com.consultar.altoalan.cpu.ControlMemoryConfiguration;
 import com.consultar.altoalan.cpu.DispatchMemory;
@@ -26,6 +27,7 @@ import com.consultar.altoalan.ethernet.EthernetController;
 import com.consultar.altoalan.ethernet.EthernetFunctions;
 import com.consultar.altoalan.ethernet.PacketEncapsulation;
 import com.consultar.altoalan.memory.MainMemory;
+import com.consultar.altoalan.timing.CycleClock;
 import com.consultar.altoalan.timing.Scheduler;
 
 public class AltoII {
@@ -104,6 +106,10 @@ public class AltoII {
       return _displayController.frameBuffer();
    }
 
+   public final CycleClock clock() {
+      return _scheduler;
+   }
+
    public final void loadPack(DiskUnit unit, DiskPack pack) {
       _diskController.loadPack(unit, pack);
    }
@@ -122,6 +128,10 @@ public class AltoII {
 
    public final void connectMouse(Mouse mouse) {
       _processor.connectMouse(mouse);
+   }
+
+   public final void connectClockStopObserver(ClockStopObserver observer) {
+      _processor.connectClockStopObserver(observer);
    }
 
    public final void connectHostInterface(PacketEncapsulation hostInterface) {

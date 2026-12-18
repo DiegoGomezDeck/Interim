@@ -26,9 +26,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final int         SBN               = 7;
    private static final short       ALL_ONES          = (short) 0177777;
    private static final short       SOFTWARE_BOOT     = (short) 0100000;
-   private static final short       ORBIT             = (short) 4;
-   private static final short       TRIDENT_OUTPUT    = (short) 020;
-   private static final short       TRIDENT_INPUT     = (short) 040;
    private static final short       ETHERNET_COMMANDS = (short) 3;
    private static final int         LREG              = 0;
    private static final Word16Field BUS_0             = new Word16Field(15, 1);
@@ -173,10 +170,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private void startf(short bus) {
       if ((bus & 0xFFFF & (EmulatorFunctions.SOFTWARE_BOOT & 0xFFFF)) != 0) {
          _softwareBootRequested = true;
-      }
-      if ((bus & 0xFFFF) == (EmulatorFunctions.ORBIT & 0xFFFF) || (bus & 0xFFFF) == (EmulatorFunctions.TRIDENT_OUTPUT & 0xFFFF)
-            || (bus & 0xFFFF) == (EmulatorFunctions.TRIDENT_INPUT & 0xFFFF)) {
-         throw new RuntimeException("STARTF for the Orbit and the Trident not emulated yet");
       }
       if ((bus & 0xFFFF) >= 1 && (bus & 0xFFFF) <= (EmulatorFunctions.ETHERNET_COMMANDS & 0xFFFF)) {
          _ethernet.startf(bus);

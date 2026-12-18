@@ -31,7 +31,6 @@ public class EthernetController implements EthernetInterface {
    private PacketEncapsulation      _hostInterface;
    private EthernetPacket           _outgoingPacket;
    private EthernetPacketArrival    _packetArrival;
-   private EthernetPacketQueue      _nextPackets;
    private EthernetInputPoll        _inputPoll;
    private EthernetInputState       _inputState;
    private EthernetPacket           _incomingPacket;
@@ -62,15 +61,6 @@ public class EthernetController implements EthernetInterface {
    private void sendOutgoingPacket() {
       _hostInterface.send(_outgoingPacket);
       _outgoingPacket.clear();
-   }
-
-   private void acceptNextPacket() {
-      if (_nextPackets.isEmpty()) {
-         return;
-      }
-      _nextPackets.dequeue(_incomingPacket);
-      _incomingWord = 0;
-      _inputState   = EthernetInputState.RECEIVING;
    }
 
    private void receiveWord() {
@@ -127,7 +117,6 @@ public class EthernetController implements EthernetInterface {
       _hostInterface     = _noHostInterface;
       _outgoingPacket    = new EthernetPacket();
       _packetArrival     = new EthernetPacketArrival();
-      _nextPackets       = new EthernetPacketQueue();
       _inputPoll         = new EthernetInputPoll();
       _inputState        = EthernetInputState.RECEIVER_OFF;
       _incomingPacket    = new EthernetPacket();
@@ -151,7 +140,6 @@ public class EthernetController implements EthernetInterface {
       _transmission.connect(this);
       _inputPoll.connect(this);
       _packetArrival.connect(this);
-      _nextPackets.clear();
       _inputPollActive = false;
       _countdownWakeup = false;
       resetInterface();
@@ -163,21 +151,18 @@ public class EthernetController implements EthernetInterface {
    }
 
    public final void hostPacketReceived(final EthernetPacket packet) {
-      _nextPackets.enqueue(packet);
+      if (_inputState == EthernetInputState.RECEIVER_WAITING) {
+         _incomingPacket.copyFrom(packet);
+         _incomingWord = 0;
+         _inputState   = EthernetInputState.RECEIVING;
+      }
    }
 
    public final void pollInput(long skew) {
-      if (_inputState == EthernetInputState.RECEIVER_OFF) {
-         _nextPackets.clear();
-         _inputPollActive = false;
-      }
-      else if (_inputState == EthernetInputState.RECEIVER_WAITING) {
-         acceptNextPacket();
-      }
-      else if (_inputState == EthernetInputState.RECEIVING) {
+      if (_inputState == EthernetInputState.RECEIVING) {
          receiveWord();
       }
-      else {
+      else if (_inputState != EthernetInputState.RECEIVER_WAITING) {
          _inputPollActive = false;
       }
       if (_inputPollActive) {
