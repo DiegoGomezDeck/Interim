@@ -63,6 +63,7 @@ void DiskController::reset() {
   _wordTime.connect(this);
   _seclateTime.connect(this);
   _seekStep.connect(this);
+  _wakeups->assertWakeup(Task::KSEC);
   _scheduler->schedule(&_sectorPulse, 0);
 }
 

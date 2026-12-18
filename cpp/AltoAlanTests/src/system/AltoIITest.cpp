@@ -100,13 +100,12 @@ public:
   }
 };
 
-TEST_CASE("AltoII connects the disk controller: its first sector pulse, at the end of the first cycle, wakes KSEC, which a TASK switches to") {
+TEST_CASE("AltoII connects the disk controller: its reset wakes KSEC, as RESET' sets STSKENA, so the TASK of the first microinstruction switches to it") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
   AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  alto.cycle();
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::EMULATOR);
   alto.cycle();
@@ -122,7 +121,6 @@ TEST_CASE("AltoII answers the functions connected to a task and connects others 
   AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   alto.connect(Task::KSEC, &functions);
   CHECK(alto.taskSpecificFunctions(Task::KSEC) == &functions);
-  alto.cycle();
   alto.cycle();
   alto.cycle();
   alto.cycle();

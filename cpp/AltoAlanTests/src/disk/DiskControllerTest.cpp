@@ -10,6 +10,14 @@
 #include <stdexcept>
 
 
+TEST_CASE("DiskController reset wakes KSEC before any sector pulse, as RESET' sets STSKENA, the sector task's wakeup flip-flop 22b (schematic as SALTO disk.c and MAME a2disk.cpp give it), so KSEC's code at 4 clears KBLK before the emulator's boot sets it (AltoIICode3.mu KSEC, DiskBoot)") {
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  controller.reset();
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
+}
+
 TEST_CASE("DiskController's first sector pulse comes at the end of the first cycle: it wakes KSEC, and KSTAT shows sector 1, S[4-7] all ones and, with no pack, not ready (ContrAlto 2: KSTAT 17440B after 1 cycle)") {
   const unsigned short sector1NotReady = 017440;
   Scheduler            scheduler;
