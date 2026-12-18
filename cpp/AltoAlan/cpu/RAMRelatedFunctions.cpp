@@ -8,7 +8,8 @@ RAMRelatedFunctions::RAMRelatedFunctions(ControlRAM* controlRAM, MicroInstructio
   _microInstructionBanks(microInstructionBanks),
   _switchesMode(false),
   _writesRAM(false),
-  _readsRAM(false)
+  _readsRAM(false),
+  _stopsSystemClock(false)
 {
 }
 
@@ -17,12 +18,19 @@ bool RAMRelatedFunctions::isRAMRelated(SpecialFunction1 f1) {
 }
 
 void RAMRelatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  _switchesMode = f1 == SWMODE;
-  _writesRAM    = f1 == WRTRAM;
-  _readsRAM     = f1 == RDRAM;
+  _switchesMode     = f1 == SWMODE;
+  _writesRAM        = f1 == WRTRAM;
+  _readsRAM         = f1 == RDRAM;
+  _stopsSystemClock = _readsRAM;
   if (f1 == RMR) {
     _microInstructionBanks->loadResetModeRegister(bus);
   }
+}
+
+bool RAMRelatedFunctions::takesSystemClockStop() {
+  const bool stops  = _stopsSystemClock;
+  _stopsSystemClock = false;
+  return stops;
 }
 
 void RAMRelatedFunctions::completeSWMODE(Task task, int next) {

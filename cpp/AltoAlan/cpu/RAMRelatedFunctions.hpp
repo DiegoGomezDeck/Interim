@@ -14,6 +14,7 @@ private:
   bool                         _switchesMode;
   bool                         _writesRAM;
   bool                         _readsRAM;
+  bool                         _stopsSystemClock;
 
 public:
   static const SpecialFunction1 SWMODE = SpecialFunction1::TASK_SPECIFIC_10;
@@ -26,6 +27,8 @@ public:
   static bool isRAMRelated(SpecialFunction1 f1);
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
+
+  bool takesSystemClockStop();
 
   void completeSWMODE(Task task, int next);
 

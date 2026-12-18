@@ -1839,8 +1839,10 @@ TEST_CASE("Processor RDRAM ANDs the addressed control RAM halfword onto the BUS 
   processor.loadableRegisters().loadR(r5, mask);
   processor.cycle();
   processor.cycle();
+  processor.cycle();
   CHECK(processor.registers().l() == emptyHigh);
   processor.loadableRegisters().loadR(ac1, lowHalfAddress);
+  processor.cycle();
   processor.cycle();
   processor.cycle();
   CHECK(processor.registers().l() == (emptyLow & mask));
@@ -1863,8 +1865,10 @@ TEST_CASE("Processor RDRAM with RAM/ROM set reads the control ROM, ROM0, at the 
   processor.loadableRegisters().loadR(ac1, romLowAddress);
   processor.cycle();
   processor.cycle();
+  processor.cycle();
   CHECK(processor.registers().l() == Word16::fromUnsignedInt(halfwords));
   processor.loadableRegisters().loadR(ac1, romHighAddress);
+  processor.cycle();
   processor.cycle();
   processor.cycle();
   CHECK(processor.registers().l() == Word16::fromUnsignedInt(halfwords >> halfwordBits));
@@ -2053,6 +2057,7 @@ TEST_CASE("Processor keeps the emulator's RDRAM for the emulator's following mic
   processor.cycle();
   processor.cycle();
   processor.cycle();
+  processor.cycle();
   CHECK(processor.registers().l() == allOnes);
   processor.removeWakeup(Task::KSEC);
   while (processor.onDeckTask() != Task::EMULATOR) {
@@ -2112,4 +2117,48 @@ TEST_CASE("Processor WRTRAM writes where the T load of the WRTRAM microinstructi
   processor.cycle();
   CHECK(processor.controlRAM().read(loca).next() == elsewhere);
   CHECK(processor.controlRAM().read(elsewhere).next() == 0);
+}
+
+TEST_CASE("Processor RDRAM stops the system clock for one cycle: the following microinstruction takes 2 cycles (manual 8.8 caveat 1)") {
+  const int                  ac1             = 2;
+  const int                  highHalfAddress = 02000;
+  const unsigned short       emptyHigh       = 010;
+  const unsigned short       untouched       = 0;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.loadableRegisters().loadR(ac1, highHalfAddress);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_100B);
+  CHECK(processor.registers().l() == untouched);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_101B);
+  CHECK(processor.registers().l() == emptyHigh);
+}
+
+TEST_CASE("Processor keeps the system clock running after F1s 11B and 12B of a task that is not RAM-related: there they are not WRTRAM and RDRAM (manual 8.1, 8.8 caveat 1)") {
+  const SpecialFunction1 ramFunctions[2] = {RAMRelatedFunctions::WRTRAM, RAMRelatedFunctions::RDRAM};
+  const unsigned short   word            = 0123456;
+  const int              kNext           = 020;
+  for (const SpecialFunction1 f1 : ramFunctions) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+    memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, f1, SpecialFunction2::NONE, KEEP, KEEP), kNext));
+    memory.store(kNext, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), kNext + 1));
+    XMMainMemory             mainMemory(&NO_DEVICES);
+    Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+    TaskSpecificFunctionsSpy functions(0);
+    processor.connect(Task::KSEC, &functions);
+    processor.loadableRegisters().loadR(R0, word);
+    processor.assertWakeup(Task::KSEC);
+    processor.cycle();
+    processor.cycle();
+    processor.cycle();
+    processor.cycle();
+    CHECK(processor.onDeckAddress() == kNext + 1);
+    CHECK(processor.registers().l() == word);
+  }
 }

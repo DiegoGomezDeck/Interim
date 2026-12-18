@@ -123,6 +123,9 @@ void Processor::removeWakeup(Task task) {
 }
 
 void Processor::cycle() {
+  if (_ramRelatedFunctions.takesSystemClockStop()) {
+    return;
+  }
   const MicroInstruction& instruction      = *_onDeck;
   const Task              executingTask    = _onDeckTask;
   const int               executingAddress = _onDeckAddress;
