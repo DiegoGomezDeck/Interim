@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { WebKitDriver } = require('./WebKitDriver');
-const { Report } = require('./Report');
+const { ParallelChecks } = require('./ParallelChecks');
 
 const buildDir = process.argv[2];
 if (!buildDir) {
@@ -1232,54 +1232,57 @@ function launchOptions() {
   return process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {};
 }
 
+function independentChecks(browser, origin) {
+  return [
+    report => testUnitTests(report, browser, origin),
+    ...PROGRAM_TESTS.map(name => report => runProgramTest(report, browser, origin, name)),
+    report => testAppShowsTheScreenAndTheBanner(report, browser, origin),
+    report => testAppSaysItCannotFetchThePROMs(report, browser, origin),
+    report => testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin),
+    report => testAppShowsThePackOfEachDrive(report, browser, origin),
+    report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
+    report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
+    report => testAppShowsAnIdleActivityPanel(report, browser, origin),
+    report => testAppCannotDownloadAPackWithNoAltoRunning(report, browser, origin),
+    report => testAppBootsXMSMALL(report, browser, origin),
+    report => testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin),
+    report => testAppTypesTheTextPastedWithTheShortcut(report, browser, origin),
+    report => testAppSaysItCannotFetchTheRun(report, browser, origin),
+    report => testLauncherListsTheRuns(report, browser, origin),
+    report => testAppLinksToTheLauncher(report, browser, origin),
+    report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
+    report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
+    report => testAppBootsTheRunOfTheURL(report, browser, origin),
+    report => testAppIgnoresTheOldDiskParameters(report, browser, origin),
+    report => testAppBootsARunWithAPackInDrive1(report, browser, origin),
+    report => testAppSaysItBootsNothingWithNoPackInDrive0(report, browser, origin),
+    report => testAppSaysItCannotFetchThePack(report, browser, origin),
+    report => testAppResetsTheAltoWhenADriveChanges(report, browser, origin),
+    report => testAppBootsAPackFromTheUsersComputer(report, browser, origin),
+    report => testAppDownloadsThePackOfADrive(report, browser, origin),
+    report => testAppOpensARunFromTheUsersComputer(report, browser, origin),
+    report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
+    report => testAppRunsSmalltalk80OfEachRun(report, browser, origin),
+    report => testAppInWebKit(report, origin)
+  ];
+}
+
+function speedChecks(browser, origin) {
+  return [
+    ...DISPLAY_REFRESH_RATES.map(hertz => report => testAppRunsAtRealTime(report, browser, origin, hertz)),
+    report => testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin)
+  ];
+}
+
 (async () => {
-  const report = new Report(line => console.log(line));
-  const server = await startServer();
-  const origin = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch(launchOptions());
-  try {
-    await testUnitTests(report, browser, origin);
-    for (const name of PROGRAM_TESTS) {
-      await runProgramTest(report, browser, origin, name);
-    }
-    await testAppShowsTheScreenAndTheBanner(report, browser, origin);
-    await testAppSaysItCannotFetchThePROMs(report, browser, origin);
-    await testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin);
-    await testAppShowsThePackOfEachDrive(report, browser, origin);
-    await testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin);
-    await testAppLocksThePointerOnTheCanvas(report, browser, origin);
-    await testAppShowsAnIdleActivityPanel(report, browser, origin);
-    await testAppCannotDownloadAPackWithNoAltoRunning(report, browser, origin);
-    await testAppBootsXMSMALL(report, browser, origin);
-    await testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin);
-    await testAppTypesTheTextPastedWithTheShortcut(report, browser, origin);
-    await testAppSaysItCannotFetchTheRun(report, browser, origin);
-    await testLauncherListsTheRuns(report, browser, origin);
-    await testAppLinksToTheLauncher(report, browser, origin);
-    await testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin);
-    await testAppSaysWhatIsWrongWithARun(report, browser, origin);
-    await testAppBootsTheRunOfTheURL(report, browser, origin);
-    await testAppIgnoresTheOldDiskParameters(report, browser, origin);
-    await testAppBootsARunWithAPackInDrive1(report, browser, origin);
-    await testAppSaysItBootsNothingWithNoPackInDrive0(report, browser, origin);
-    await testAppSaysItCannotFetchThePack(report, browser, origin);
-    await testAppResetsTheAltoWhenADriveChanges(report, browser, origin);
-    await testAppBootsAPackFromTheUsersComputer(report, browser, origin);
-    await testAppDownloadsThePackOfADrive(report, browser, origin);
-    await testAppOpensARunFromTheUsersComputer(report, browser, origin);
-    await testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin);
-    await testAppRunsSmalltalk80OfEachRun(report, browser, origin);
-    await testAppInWebKit(report, origin);
-    for (const hertz of DISPLAY_REFRESH_RATES) {
-      await testAppRunsAtRealTime(report, browser, origin, hertz);
-    }
-    await testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin);
-  }
-  catch (error) {
-    report.check('tests run to the end', false, error.message);
-  }
+  const server   = await startServer();
+  const origin   = 'http://127.0.0.1:' + server.address().port;
+  const browser  = await chromium.launch(launchOptions());
+  const write    = line => console.log(line);
+  const failures = await new ParallelChecks(1, write).run(independentChecks(browser, origin))
+                 + await new ParallelChecks(1, write).run(speedChecks(browser, origin));
   await browser.close();
   server.close();
-  console.log(report.failures === 0 ? 'ALL PASSED' : report.failures + ' FAILED');
-  process.exit(report.failures === 0 ? 0 : 1);
+  console.log(failures === 0 ? 'ALL PASSED' : failures + ' FAILED');
+  process.exit(failures === 0 ? 0 : 1);
 })();
