@@ -27,6 +27,8 @@ private:
 public:
   explicit ConstantROM(const PROMImages* proms);
 
+  ConstantROM(const PROMImages* proms, const ConstantPROMs* constantPROMs);
+
   unsigned short read(int address) const;
 
 };

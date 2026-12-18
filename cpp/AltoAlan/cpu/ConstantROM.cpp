@@ -12,6 +12,11 @@ ConstantROM::ConstantROM(const PROMImages* proms)
   assemble(proms, &altoIIConstantPROMs);
 }
 
+ConstantROM::ConstantROM(const PROMImages* proms, const ConstantPROMs* constantPROMs)
+{
+  assemble(proms, constantPROMs);
+}
+
 void ConstantROM::assemble(const PROMImages* proms, const ConstantPROMs* constantPROMs) {
   for (int address = 0; address < CONSTANTS; address++) {
     _constants[address] = 0;
