@@ -14,6 +14,14 @@ installRecordingGit() {
    mkdir -p "${FAKES}/bin"
    cat > "${FAKES}/bin/git" <<SCRIPT
 #!/bin/bash
+if [ "\$3" == "rev-parse" ]; then
+   echo "commit-before-the-patches"
+   exit 0
+fi
+if [ "\$3 \$4 \$5 \$6" == "diff --name-only commit-before-the-patches HEAD" ]; then
+   printf '%b\\n' "\${CHANGED_FILES:-cpp/AltoAlan/cpu/ALU.cpp}"
+   exit 0
+fi
 echo "git \$*" >> "${RECORDED_COMMANDS}"
 if [ "git \$*" == "\${FAILING_STEP:-}" ]; then
    exit 1
@@ -108,6 +116,40 @@ git -C ${ROOT} push" \
 CONTAINER_RUNTIME=podman runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
 assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 8p "${RECORDED_COMMANDS}")" \
    "applyPatches keeps a CONTAINER_RUNTIME already set"
+
+CHANGED_FILES="tools/fetch-resources.sh\nresources/MANIFEST.sha256" runApplyPatches tmp/fetch-schematics.mbox "Regenerate the Java SDK"
+assertRecorded "git -C ${ROOT} am tmp/fetch-schematics.mbox
+git -C ${ROOT} push" \
+   "applyPatches only applies and pushes patches that change nothing in cpp/, java/ nor Emscripten/"
+assertOutput "No change in cpp/: the release tests are skipped.
+No change in cpp/AltoAlan/ nor java/: the Java SDK is not regenerated.
+No change in cpp/ nor Emscripten/: the wasm is not built nor tested." \
+   "applyPatches says which steps it skips"
+
+CHANGED_FILES="Emscripten/AltoAlanEmscripten/AltoAlanEmscripten/AltoIIRunner.cpp" runApplyPatches tmp/web.mbox "Regenerate the Java SDK"
+assertRecorded "git -C ${ROOT} am tmp/web.mbox
+CONTAINER_RUNTIME=docker buildWasm
+CONTAINER_RUNTIME=docker testWasm release
+git -C ${ROOT} push" \
+   "applyPatches only builds and tests the wasm for patches that change only Emscripten/"
+
+CHANGED_FILES="java/AltoAlanBabel/src/com/consultar/altoalan/babel/AltoAlanBabel.java" JAVA_CHANGED_STATUS=1 runApplyPatches tmp/babel.mbox "Regenerate the Java SDK"
+assertRecorded "git -C ${ROOT} am tmp/babel.mbox
+convertToJava
+compileJava
+git -C ${ROOT} add java
+git -C ${ROOT} diff --cached --quiet -- java
+git -C ${ROOT} commit -m Regenerate the Java SDK
+git -C ${ROOT} push" \
+   "applyPatches only regenerates the Java SDK for patches that change only java/"
+
+CHANGED_FILES="cpp/AltoAlanTests/src/cpu/ALUTest.cpp" runApplyPatches tmp/tests.mbox "Regenerate the Java SDK"
+assertRecorded "git -C ${ROOT} am tmp/tests.mbox
+runTests release
+CONTAINER_RUNTIME=docker buildWasm
+CONTAINER_RUNTIME=docker testWasm release
+git -C ${ROOT} push" \
+   "applyPatches does not regenerate the Java SDK for patches outside cpp/AltoAlan/, which Babel converts"
 
 assertStopsAt() {
    local failingStep="$1"

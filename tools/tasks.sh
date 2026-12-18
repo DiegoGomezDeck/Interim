@@ -217,14 +217,52 @@ applyPatches() {
       return 1
    fi
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
-   git -C "${ROOT}" am "${mbox}" \
-      && runTests release \
-      && convertToJava \
-      && compileJava \
-      && commitRegeneratedJava "${javaCommitMessage}" \
-      && buildWasm \
-      && testWasm release \
+   local commitBeforeThePatches changedFiles
+   commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
+      && git -C "${ROOT}" am "${mbox}" \
+      && changedFiles="$(git -C "${ROOT}" diff --name-only "${commitBeforeThePatches}" HEAD)" \
+      && testReleaseIfChanged "${changedFiles}" \
+      && regenerateJavaIfChanged "${changedFiles}" "${javaCommitMessage}" \
+      && testWasmIfChanged "${changedFiles}" \
       && git -C "${ROOT}" push
+}
+
+testReleaseIfChanged() {
+   if changesAny "$1" cpp/; then
+      runTests release
+   else
+      echo "No change in cpp/: the release tests are skipped."
+   fi
+}
+
+regenerateJavaIfChanged() {
+   if changesAny "$1" cpp/AltoAlan/ java/; then
+      convertToJava \
+         && compileJava \
+         && commitRegeneratedJava "$2"
+   else
+      echo "No change in cpp/AltoAlan/ nor java/: the Java SDK is not regenerated."
+   fi
+}
+
+testWasmIfChanged() {
+   if changesAny "$1" cpp/ Emscripten/; then
+      buildWasm \
+         && testWasm release
+   else
+      echo "No change in cpp/ nor Emscripten/: the wasm is not built nor tested."
+   fi
+}
+
+changesAny() {
+   local changedFiles="$1" folder
+   shift
+   for folder in "$@"; do
+      if grep -q "^${folder}" <<< "${changedFiles}"; then
+         return 0
+      fi
+   done
+   return 1
 }
 
 commitRegeneratedJava() {
