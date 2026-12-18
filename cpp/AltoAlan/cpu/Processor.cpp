@@ -27,10 +27,10 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _lastExecutedTask(Task::EMULATOR)
 {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    _mpc[task]                   = task;
     _taskSpecificFunctions[task] = &_unemulatedFunctions;
   }
   _taskSpecificFunctions[(int) Task::EMULATOR] = &_emulatorFunctions;
+  startTasksAtTheirNumbers();
   fetch();
 }
 
@@ -169,10 +169,14 @@ bool Processor::takesSoftwareBoot() {
 }
 
 void Processor::silentBoot() {
+  startTasksAtTheirNumbers();
+  fetch();
+}
+
+void Processor::startTasksAtTheirNumbers() {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
     _mpc[task] = task;
   }
-  fetch();
 }
 
 bool Processor::switchesTask(const MicroInstruction& instruction, Task task) const {

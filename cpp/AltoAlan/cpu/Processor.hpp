@@ -113,6 +113,8 @@ private:
 
   void silentBoot();
 
+  void startTasksAtTheirNumbers();
+
 public:
   Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory);
 
