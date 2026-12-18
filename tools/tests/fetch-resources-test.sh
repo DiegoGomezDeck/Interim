@@ -9,6 +9,7 @@ FAKE_BIN="${SANDBOX}/bin"
 RECORDED_DOWNLOADS="${SANDBOX}/downloads"
 FAILING_URLS="${SANDBOX}/failing-urls"
 RESTRICTED="${SANDBOX}/resources/restricted"
+DOWNLOADS="${SANDBOX}/resources/.cache/downloads"
 FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
@@ -30,6 +31,7 @@ done
 url="\$1"
 echo "\${url} \${options[*]}" >> "${RECORDED_DOWNLOADS}"
 if grep -qxF -- "\${url}" "${FAILING_URLS}" 2>/dev/null; then
+   echo "part of \${url}" > "\${target}"
    exit 22
 fi
 echo "document at \${url}" > "\${target}"
@@ -64,6 +66,24 @@ assertEquals() {
       report yes "${test}" ""
    else
       report no "${test}" "expected \"${expected}\", got \"${actual}\""
+   fi
+}
+
+assertFails() {
+   local status="$1" test="$2"
+   if [ "${status}" -ne 0 ]; then
+      report yes "${test}" ""
+   else
+      report no "${test}" "expected a failure, got status 0"
+   fi
+}
+
+assertMissing() {
+   local file="$1" test="$2"
+   if [ ! -e "${file}" ]; then
+      report yes "${test}" ""
+   else
+      report no "${test}" "expected no ${file}"
    fi
 }
 
@@ -122,5 +142,15 @@ rm -rf "${RESTRICTED}"
 runPlaceBitsaversDocuments > /dev/null
 assertEquals "$(downloadedUrls)" "" "place_bitsavers_documents does not download again the documents it already downloaded"
 assertPlaced "bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "${SCHEMATICS}/AltoIIMaintSchem_1978.pdf" "place_bitsavers_documents places the documents it already downloaded"
+
+FAILING_URL="${SCHEMATICS}/216389H_Disk_Control_May78.pdf"
+echo "${FAILING_URL}" > "${FAILING_URLS}"
+rm -f "${DOWNLOADS}/bitsavers/schematics/216389H_Disk_Control_May78.pdf"
+STATUS=0
+OUTPUT="$(runPlaceBitsaversDocuments 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "place_bitsavers_documents fails when a download fails"
+assertContains "${OUTPUT}" "fetch-resources: could not download ${FAILING_URL}" "place_bitsavers_documents names the URL it could not download"
+assertMissing "${DOWNLOADS}/bitsavers/schematics/216389H_Disk_Control_May78.pdf" "place_bitsavers_documents keeps no part of a failed download, so the next run downloads it again"
+rm -f "${FAILING_URLS}"
 
 [ "${FAILURES}" -eq 0 ]

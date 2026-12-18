@@ -146,7 +146,12 @@ download() {
   fi
   log "downloading $url"
   mkdir -p "$(dirname "$target")"
-  curl -f -s -S -L --retry 3 --retry-delay 5 -o "$target" "$url"
+  if ! curl -f -s -S -L --retry 3 --retry-delay 5 -o "$target.part" "$url"; then
+    rm -f "$target.part"
+    log "could not download $url" >&2
+    return 1
+  fi
+  mv "$target.part" "$target"
 }
 
 place_bitsavers_documents() {
