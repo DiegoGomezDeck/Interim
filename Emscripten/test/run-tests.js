@@ -91,6 +91,7 @@ const PROMS = ['U55', 'U64', 'U65', 'U63', 'U53', 'U60', 'U61', 'U62', 'C0', 'C1
 const DISPATCH_PROMS = ['ACSOURCE.NEW', 'ACSOURCE.OLD'];
 const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
 const GAMES = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'games.dsk');
+const MASTSTLK = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', 'maststlk.dsk');
 
 const EXECUTIVE_CYCLE = 60000000;
 const RESET_CYCLE = 5000000;
@@ -462,7 +463,7 @@ async function testAppBootsTheRunOfTheURL(browser, origin) {
   const fetched = log.requests.filter(request => request.endsWith('.dsk') || request.endsWith('.json'));
   const run     = await page.textContent('#altoRun');
   check('app: ?run=runs/games.json fetches the run, then games.dsk from restricted/, the path of its drive0, and runs it in drive 0', status === 'Running. Drive 0: contralto2/Disks/games.dsk. Drive 1: none.' && JSON.stringify(fetched) === '["/app/runs/games.json","/app/restricted/contralto2/Disks/games.dsk"]', JSON.stringify({ status, fetched }));
-  check('app: shows the name of the run', run === 'Games (games)', JSON.stringify(run));
+  check('app: shows the name of the run and its control RAM', run === 'Games (games), 1K control RAM', JSON.stringify(run));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -533,6 +534,56 @@ async function testAppSaysItCannotFetchTheRun(browser, origin) {
   check('app: says it cannot fetch the run of the URL when it is not on the server', status === 'Not started: cannot fetch the run runs/nope.json (runs/nope.json: 404)', JSON.stringify(status));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+}
+
+const ST80_KEYS = ['KeyA', 'KeyL', 'KeyT', 'KeyO', 'KeyS', 'KeyT', 'Digit8', 'Digit0', 'Space', 'KeyA', 'KeyL', 'KeyT', 'KeyO', 'KeyS', 'KeyT', 'Digit8', 'Digit0', 'KeyF', 'KeyE', 'KeyB', 'Digit8', 'Period', 'KeyI', 'KeyM', 'Enter'];
+const ST80_CYCLE = 230000000;
+const ST80_TIMEOUT_MILLIS = 600000;
+const BELOW_SMALLTALK_80 = { top: 600, bottom: 808 };
+
+async function smalltalk80State(page) {
+  return page.evaluate(rows => {
+    const data = document.getElementById('altoScreen').getContext('2d').getImageData(0, rows.top, 606, rows.bottom - rows.top).data;
+    let black = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      black += data[i] === 0 ? 1 : 0;
+    }
+    return { smalltalk80: black >= 0.99 * data.length / 4, cycles: Module.altoCycles(), halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt };
+  }, BELOW_SMALLTALK_80);
+}
+
+async function loadSmalltalk80(page) {
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  await page.click('#altoScreen');
+  await typeOnTheAlto(page, ST80_KEYS);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, ST80_CYCLE, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+  return smalltalk80State(page);
+}
+
+async function testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin) {
+  if (!resourcesPresent() || !fs.existsSync(MASTSTLK)) {
+    console.log('SKIP app: the run st80-maststlk.json, with the 3K control RAM, loads Smalltalk-80, also after a reset; with 1K it does not (no PROMs or no ' + MASTSTLK + ')');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/st80-maststlk.json');
+  const run = await page.textContent('#altoRun');
+  check('app: ?run=runs/st80-maststlk.json shows Smalltalk-80 (maststlk) with the 3K control RAM', run === 'Smalltalk-80 (maststlk), 3K control RAM', JSON.stringify(run));
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  await chooseFromMyComputer(page, 0, MASTSTLK);
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const loaded = await loadSmalltalk80(page);
+  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'smalltalk-80-screen.png') });
+  check('app: after a reset with maststlk.dsk from the computer, the 3K control RAM of the run runs Smalltalk-80 at cycle ' + ST80_CYCLE + ' with "altost80 altost80feb8.im" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
+        loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+  const oneK = { name: 'Smalltalk-80 (maststlk) with 1K', controlRAM: '1K', drive0: 'disks/diablo/good/maststlk.dsk', drive1: null };
+  const withOneK = await openApp(browser, origin, [], '?run=runs/st80-1k.json', [['**/runs/st80-1k.json', servedRun(oneK)]]);
+  const failed = await loadSmalltalk80(withOneK.page);
+  await withOneK.page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'smalltalk-80-1k-screen.png') });
+  check('app: the same pack in a run with the 1K control RAM does not run Smalltalk-80 at cycle ' + ST80_CYCLE + ': the run\'s control RAM reaches the Alto', !failed.smalltalk80, JSON.stringify(failed));
+  check('app: no page errors', withOneK.log.errors.length === 0, JSON.stringify(withOneK.log.errors));
+  await withOneK.context.close();
 }
 
 async function runningAudioContexts(page) {
@@ -639,8 +690,11 @@ async function chooseFromMyComputer(page, unit, file) {
 }
 
 async function testAppShowsThePackOfEachDrive(browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [WITHOUT_PROMS, ['**/runs/two-drives.json', servedRun(runWith('contralto2/Disks/xmsmall.dsk', 'contralto2/Disks/games.dsk'))]]);
+  const twoDrives = { name: 'Two drives', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: 'contralto2/Disks/games.dsk' };
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [WITHOUT_PROMS, ['**/runs/two-drives.json', servedRun(twoDrives)]]);
   await statusOnceSettled(page);
+  const run = await page.textContent('#altoRun');
+  check('app: a run with no controlRAM has the Alto II\'s standard 1K control RAM', run === 'Two drives, 1K control RAM', JSON.stringify(run));
   const shown = await drives(page);
   check('app: shows each drive, Drive 0 and Drive 1, with the pack its run names and a From my computer… button',
         JSON.stringify(shown) === JSON.stringify([{ label: 'Drive 0:', pack: 'contralto2/Disks/xmsmall.dsk', choose: 'From my computer…' }, { label: 'Drive 1:', pack: 'contralto2/Disks/games.dsk', choose: 'From my computer…' }]), JSON.stringify(shown));
@@ -810,7 +864,7 @@ async function testAppBootsXMSMALL(browser, origin) {
   const status = await page.textContent('#altoStatus');
   check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
   const run = await page.textContent('#altoRun');
-  check('app: with no URL parameters runs runs/xmsmall.json, the Executive, with Smalltalk-76 a resume away', run === 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall)' && log.requests.includes('/app/runs/xmsmall.json'), JSON.stringify(run));
+  check('app: with no URL parameters runs runs/xmsmall.json, the Executive, with Smalltalk-76 a resume away', run === 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), 1K control RAM' && log.requests.includes('/app/runs/xmsmall.json'), JSON.stringify(run));
   const speed = await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).then(() => true, () => false);
   const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
   check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
@@ -1103,6 +1157,7 @@ function launchOptions() {
     await testAppResetsTheAltoWhenADriveChanges(browser, origin);
     await testAppBootsAPackFromTheUsersComputer(browser, origin);
     await testAppDownloadsThePackOfADrive(browser, origin);
+    await testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);

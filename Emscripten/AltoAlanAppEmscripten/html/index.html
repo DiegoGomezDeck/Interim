@@ -71,9 +71,9 @@
       var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
       var DEFAULT_RUN        = "runs/xmsmall.json";
       var CONTROL_RAMS       = ["1K", "3K"];
+      var STANDARD_CRAM      = "1K";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
-      var CONTROL_RAM        = "1K";
       var REVOKE_MILLIS      = 60000;
       var DRIVES             = [
         { path: "/drive0.dsk", pack: "altoPack0", choose: "altoChoose0", file: "altoDriveFile0", download: "altoDownload0" },
@@ -133,7 +133,7 @@
         Module.FS.mkdirTree(PROM_FOLDER);
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var paths   = packs.map(writePack);
-        var failure = Module.startAlto(PROM_FOLDER, CONTROL_RAM, paths[0], paths[1]);
+        var failure = Module.startAlto(PROM_FOLDER, runningRun.controlRAM, paths[0], paths[1]);
         showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) + localPackText(packs) : "Not started: " + failure);
         showDownloads(failure === "" ? packs : []);
         document.getElementById("altoScreen").focus();
@@ -169,7 +169,7 @@
         if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
           throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
         }
-        return { name: json.name, drives: [json.drive0, json.drive1] };
+        return { name: json.name, controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1] };
       }
 
       function fetchRun(url) {
@@ -383,7 +383,8 @@
       }
 
       function useRun(run) {
-        document.getElementById("altoRun").textContent = run.name;
+        runningRun = run;
+        document.getElementById("altoRun").textContent = run.name + ", " + run.controlRAM + " control RAM";
         packSources = run.drives.map(serverPack);
         DRIVES.forEach(showDrive);
       }
@@ -406,6 +407,7 @@
       }
 
       var PARAMETERS   = new URLSearchParams(location.search);
+      var runningRun   = null;
       var packSources  = DRIVES.map(function() { return serverPack(null); });
       var runningPacks = [];
       var boots        = 0;
