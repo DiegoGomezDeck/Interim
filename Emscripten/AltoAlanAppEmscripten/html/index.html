@@ -118,10 +118,18 @@
         });
       }
 
+      function fetchPack(resources, name) {
+        var folder = resources + "/Disks/";
+        var pack   = fetchBuffer(folder + name).then(function(buffer) { return { name: name, buffer: buffer }; });
+        return pack.catch(function(failure) {
+          throw new Error("cannot fetch the pack " + name + " from " + folder + " (" + failure.message + ")");
+        });
+      }
+
       function fetchFromDevelopmentServer(resources, disk) {
         showStatus("Fetching the PROMs and " + disk + " from " + resources + " ...");
         fetchPROMs(resources)
-          .then(function(proms) { return fetchBuffer(resources + "/Disks/" + disk).then(function(buffer) { start(proms, { name: disk, buffer: buffer }); }); })
+          .then(function(proms) { return fetchPack(resources, disk).then(function(pack) { start(proms, pack); }); })
           .catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 

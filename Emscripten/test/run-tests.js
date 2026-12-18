@@ -436,6 +436,18 @@ async function testAppBootsThePackOfTheURLInDrive0(browser, origin) {
   }
 }
 
+async function testAppSaysItCannotFetchThePack(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: says it cannot fetch a pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [], '?disk0=nope.dsk');
+  const status = await statusOnceSettled(page);
+  check('app: says it cannot fetch the pack of disk0 from <resources>/Disks/ when it is not there', status.startsWith('Not started: cannot fetch the pack nope.dsk from restricted/contralto2/Disks/ ('), JSON.stringify(status));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function checkBanner(page, log) {
   const bannerMessages = () => log.console.filter(line => line.text.includes(BANNER_MARK));
   await waitFor(() => bannerMessages().length > 0, BANNER_WAIT_MILLIS);
@@ -782,6 +794,7 @@ function launchOptions() {
     await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
     await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
     await testAppBootsThePackOfTheURLInDrive0(browser, origin);
+    await testAppSaysItCannotFetchThePack(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);
