@@ -31,12 +31,18 @@ public class XMMainMemory implements MainMemory {
       return extended ? bankRegister & XMMainMemory.BANK_MASK : (bankRegister >> XMMainMemory.NORMAL_BANK_SHIFT) & XMMainMemory.BANK_MASK;
    }
 
+   private void clearBankRegisters() {
+      for (int task = 0; task < XMMainMemory.TASKS; task++) {
+         _bankRegisters[task] = (short) 0;
+      }
+   }
+
    public XMMainMemory(IOArea ioArea) {
       _ioArea = ioArea;
       for (int address = 0; address < XMMainMemory.BANKS * XMMainMemory.BANK_WORDS; address++) {
          _words[address] = (short) 0;
       }
-      resetBankRegisters();
+      clearBankRegisters();
    }
 
    public final short read(int address) {
@@ -73,9 +79,7 @@ public class XMMainMemory implements MainMemory {
 
    @Override
    public void resetBankRegisters() {
-      for (int task = 0; task < XMMainMemory.TASKS; task++) {
-         _bankRegisters[task] = (short) 0;
-      }
+      clearBankRegisters();
    }
 
    public void dispose() {
