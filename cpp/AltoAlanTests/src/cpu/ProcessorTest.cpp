@@ -1813,6 +1813,7 @@ TEST_CASE("Processor WRTRAM writes M into the high-order half and the ALU output
   processor.cycle();
   processor.cycle();
   processor.cycle();
+  processor.cycle();
   const MicroInstruction& written = processor.controlRAM().read(loca);
   CHECK(written.bs()   == BusSource::READ_MD);
   CHECK(written.f1()   == SpecialFunction1::TASK);
@@ -1885,7 +1886,7 @@ TEST_CASE("Processor SWMODE moves the emulator to RAM0 after the following micro
   const int                  halfwordBits     = 16;
   const unsigned short       word             = 0123456;
   const unsigned int         ramMicroword     = microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD) ^ ramInvertedBits;
-  const int                  cyclesToRAMStart = 6;
+  const int                  cyclesToRAMStart = 7;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
   memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
@@ -1919,7 +1920,7 @@ TEST_CASE("Processor in the 3K RAM configuration writes with WRTRAM into the RAM
   const int                    halfwordBits     = 16;
   const unsigned short         word             = 0123456;
   const unsigned int           ramMicroword     = microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD) ^ ramInvertedBits;
-  const int                    cyclesToRAMStart = 6;
+  const int                    cyclesToRAMStart = 7;
   MicroInstructionMemoryFake   memory;
   memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
   memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
@@ -2115,6 +2116,7 @@ TEST_CASE("Processor WRTRAM writes where the T load of the WRTRAM microinstructi
   processor.loadableRegisters().loadR(ac3, low);
   processor.cycle();
   processor.cycle();
+  processor.cycle();
   CHECK(processor.controlRAM().read(loca).next() == elsewhere);
   CHECK(processor.controlRAM().read(elsewhere).next() == 0);
 }
@@ -2161,4 +2163,25 @@ TEST_CASE("Processor keeps the system clock running after F1s 11B and 12B of a t
     CHECK(processor.onDeckAddress() == kNext + 1);
     CHECK(processor.registers().l() == word);
   }
+}
+
+TEST_CASE("Processor WRTRAM stops the system clock for one cycle: the following microinstruction takes 2 cycles (manual 8.8 caveat 1)") {
+  const int                  ac0  = 3;
+  const int                  ac3  = 0;
+  const unsigned short       high = 0132;
+  const unsigned short       low  = 0100325;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.loadableRegisters().loadR(ac0, high);
+  processor.loadableRegisters().loadR(ac3, low);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_100B);
+  CHECK(processor.registers().l() == high);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_101B);
+  CHECK(processor.registers().l() == low);
 }

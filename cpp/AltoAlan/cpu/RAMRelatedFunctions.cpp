@@ -21,7 +21,7 @@ void RAMRelatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   _switchesMode     = f1 == SWMODE;
   _writesRAM        = f1 == WRTRAM;
   _readsRAM         = f1 == RDRAM;
-  _stopsSystemClock = _readsRAM;
+  _stopsSystemClock = _readsRAM || _writesRAM;
   if (f1 == RMR) {
     _microInstructionBanks->loadResetModeRegister(bus);
   }
