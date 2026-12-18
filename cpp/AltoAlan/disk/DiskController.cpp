@@ -63,7 +63,7 @@ void DiskController::reset() {
   _wordTime.connect(this);
   _seclateTime.connect(this);
   _seekStep.connect(this);
-  _wakeups->assertWakeup(Task::KSEC);
+  setSTSKENA();
   _scheduler->schedule(&_sectorPulse, 0);
 }
 
@@ -233,12 +233,16 @@ void DiskController::sectorPulse(long long skew) {
     _scheduler->schedule(&_sectorPulse, SECTOR_NANOSECONDS - skew);
     return;
   }
-  _wakeups->assertWakeup(Task::KSEC);
+  setSTSKENA();
   _seclate        = false;
   _seclateEnabled = true;
   clearKSTAT(DATALATE);
   _scheduler->schedule(&_wordTime, WORD_NANOSECONDS);
   _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS);
+}
+
+void DiskController::setSTSKENA() {
+  _wakeups->assertWakeup(Task::KSEC);
 }
 
 void DiskController::nextSector() {

@@ -90,6 +90,8 @@ private:
 
   void clearKSTAT(unsigned short bits);
 
+  void setSTSKENA();
+
   void nextSector();
 
   void spinDisk();
