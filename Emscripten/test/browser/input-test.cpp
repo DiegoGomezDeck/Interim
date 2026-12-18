@@ -46,6 +46,23 @@ static bool dispatchKey(const std::string& type, const std::string& code) {
   return canvas().call<bool>("dispatchEvent", val::global("KeyboardEvent").new_(type, init));
 }
 
+static bool dispatchPasteShortcut() {
+  val init = eventInit();
+  init.set("code", std::string("KeyV"));
+  init.set("key", std::string("v"));
+  init.set("ctrlKey", true);
+  init.set("metaKey", true);
+  return canvas().call<bool>("dispatchEvent", val::global("KeyboardEvent").new_(std::string("keydown"), init));
+}
+
+static bool dispatchPaste(const std::string& text) {
+  val clipboard = val::global("DataTransfer").new_();
+  clipboard.call<void>("setData", std::string("text/plain"), text);
+  val init = eventInit();
+  init.set("clipboardData", clipboard);
+  return canvas().call<bool>("dispatchEvent", val::global("ClipboardEvent").new_(std::string("paste"), init));
+}
+
 static bool dispatchMouse(val target, const std::string& type, int button, int movementX, int movementY) {
   val init = eventInit();
   init.set("button", button);
@@ -169,6 +186,32 @@ static void checkKeystrokeBetweenTwoFrames() {
   TestReport::check("InputDevices_Emscripten releases that key once it has been held two fields", up == keyboardWords(expected), up);
 }
 
+static void checkPasteShortcut() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  const InputDevices      idle;
+  const bool              prevented = !dispatchPasteShortcut();
+  const std::string       words     = keyboardWords(devices);
+  TestReport::check("InputDevices_Emscripten does not press V for the V of the paste shortcut, Ctrl+V or Cmd+V", words == keyboardWords(idle), words);
+  TestReport::check("InputDevices_Emscripten leaves the paste shortcut's keydown to the browser, so it fires the paste event", !prevented, prevented ? "prevented" : "not prevented");
+}
+
+static void checkPastedText() {
+  InputDevices            devices;
+  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  InputDevices            expected;
+  const bool              prevented = !dispatchPaste("Hi");
+  TestReport::check("InputDevices_Emscripten takes a paste event on the canvas from the browser", prevented, prevented ? "prevented" : "not prevented");
+  expected.keyDown(AltoKey::SHIFT_RIGHT);
+  input.elapse(HOLD);
+  const std::string shift = keyboardWords(devices);
+  TestReport::check("InputDevices_Emscripten types the pasted text from the next frame: SHIFT_RIGHT down for the H of Hi", shift == keyboardWords(expected), shift);
+  expected.keyDown(AltoKey::H);
+  input.elapse(HOLD);
+  const std::string h = keyboardWords(devices);
+  TestReport::check("InputDevices_Emscripten types the pasted text one change each two fields: then H down", h == keyboardWords(expected), h);
+}
+
 static void checkContextMenu() {
   InputDevices            devices;
   InputDevices_Emscripten input(CANVAS_ID, &devices);
@@ -185,6 +228,8 @@ int main() {
   checkMouseMotion();
   checkClickBetweenTwoFrames();
   checkKeystrokeBetweenTwoFrames();
+  checkPasteShortcut();
+  checkPastedText();
   checkContextMenu();
   TestReport::done();
   return 0;

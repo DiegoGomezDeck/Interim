@@ -34,6 +34,19 @@ const KEY_HOLD_MILLIS = 100;
 
 const ANSWER_MILLIS = 2000;
 
+const PASTE_TIMEOUT_MILLIS = 30000;
+
+const PASTED_TEXT = 'Hello, Alto! (A+B)=4 "Q" {~|} <$%&>\n';
+
+const PASTED_TEXT_KEYS = [
+  ['KeyH', true], ['KeyE', false], ['KeyL', false], ['KeyL', false], ['KeyO', false], ['Comma', false], ['Space', false],
+  ['KeyA', true], ['KeyL', false], ['KeyT', false], ['KeyO', false], ['Digit1', true], ['Space', false], ['Digit9', true],
+  ['KeyA', true], ['Equal', true], ['KeyB', true], ['Digit0', true], ['Equal', false], ['Digit4', false], ['Space', false],
+  ['Quote', true], ['KeyQ', true], ['Quote', true], ['Space', false], ['BracketLeft', true], ['Digit6', true],
+  ['Backslash', true], ['BracketRight', true], ['Space', false], ['Comma', true], ['Digit4', true], ['Digit5', true],
+  ['Digit7', true], ['Period', true], ['Enter', false]
+];
+
 const SPEED_TIMEOUT_MILLIS = 3000;
 
 const AUDIO_MILLIS = 500;
@@ -77,6 +90,10 @@ const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsma
 const EXECUTIVE_CYCLE = 60000000;
 const BANNER = { top: 75, bottom: 110 };
 const ABOVE_PROMPT = { top: 160, bottom: 280 };
+const LAST_PROMPT_TOP = 296;
+const COMMAND_AND_ANSWER_LINES = 24;
+const PASTED_LINES = { top: LAST_PROMPT_TOP - COMMAND_AND_ANSWER_LINES, bottom: LAST_PROMPT_TOP };
+const TYPED_LINES = { top: LAST_PROMPT_TOP - 2 * COMMAND_AND_ANSWER_LINES, bottom: LAST_PROMPT_TOP - COMMAND_AND_ANSWER_LINES };
 const BANNER_MARK = '[XEROX]';
 const BANNER_WAIT_MILLIS = 2000;
 const MONOSPACE = 'font-family: monospace; white-space: pre';
@@ -516,6 +533,67 @@ async function testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin) {
   await context.close();
 }
 
+async function typeKeys(page, keys) {
+  for (const [code, shifted] of keys) {
+    if (shifted) {
+      await typeShifted(page, code);
+    }
+    else {
+      await page.keyboard.down(code);
+      await page.waitForTimeout(KEY_HOLD_MILLIS);
+      await page.keyboard.up(code);
+    }
+  }
+}
+
+async function differingPoints(page, rows, expectedRows) {
+  return page.evaluate(([rows, expectedRows]) => {
+    const context  = document.getElementById('altoScreen').getContext('2d');
+    const height   = rows.bottom - rows.top;
+    const data     = context.getImageData(0, rows.top, 606, height).data;
+    const expected = context.getImageData(0, expectedRows.top, 606, height).data;
+    let differing = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      differing += data[i] === expected[i] ? 0 : 1;
+    }
+    return differing;
+  }, [rows, expectedRows]);
+}
+
+async function differingPointsOnceSettled(page, rows, expectedRows, timeoutMillis) {
+  const start = Date.now();
+  let differing = await differingPoints(page, rows, expectedRows);
+  while (differing !== 0 && Date.now() - start < timeoutMillis) {
+    await page.waitForTimeout(KEY_HOLD_MILLIS);
+    differing = await differingPoints(page, rows, expectedRows);
+  }
+  return differing;
+}
+
+async function testAppTypesTheTextPastedWithTheShortcut(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: types a text pasted with Ctrl+V or Cmd+V (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+  await startXMSMALL(page);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
+  await page.focus('#altoStart');
+  await page.click('#altoScreen');
+  await typeKeys(page, PASTED_TEXT_KEYS);
+  await page.waitForTimeout(ANSWER_MILLIS);
+  const typed = await blackPoints(page, PASTED_LINES);
+  await page.evaluate(text => navigator.clipboard.writeText(text), PASTED_TEXT);
+  await page.keyboard.press('ControlOrMeta+V');
+  const differing = await differingPointsOnceSettled(page, PASTED_LINES, TYPED_LINES, PASTE_TIMEOUT_MILLIS);
+  const pasted = await blackPoints(page, PASTED_LINES);
+  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-pasted.png') });
+  check('app: the Executive takes a line pasted with ' + (process.platform === 'darwin' ? 'Cmd+V' : 'Ctrl+V') + ' after clicking back on the canvas as it takes the line typed key by key before it: the two commands and answers show alike, shift, upper case, symbols and RETURN, no V and no CTRL', typed > 0 && pasted > 0 && differing === 0, JSON.stringify({ typed, pasted, differing }));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function shownSpeed(page) {
   return page.evaluate(pattern => {
     const element = document.getElementById('altoSpeed');
@@ -678,6 +756,7 @@ function launchOptions() {
     await testAppShowsAnIdleActivityPanel(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
     await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
+    await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);
