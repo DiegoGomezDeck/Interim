@@ -114,10 +114,13 @@ build folder as `restricted/`.
 A run names what the Alto runs. It is a JSON file:
 
 ```
-{"name": "Smalltalk-80 (maststlk)", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
+{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: altost80 altost80feb8.im · Mouse: left RED, middle YELLOW, right BLUE.", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
 ```
 
 - `name`: shown next to Run: and in the launcher.
+- `description`, `help`: optional, one line each: what the run is, and what the user can type at the Executive. Shown
+  next to the name in `alto.html` and under the run's link in the launcher; nothing is shown when absent. The page
+  never types the help: the user does.
 - `controlRAM`: `"1K"`, the Alto II's standard control RAM and the default when absent, or `"3K"`, the 3K RAM option
   Smalltalk-80 needs. Explicit, never guessed from the pack.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
@@ -154,9 +157,10 @@ else is fetched; a missing PROM or pack is named with its folder.
 ### The launcher
 
 `index.html`, the root of the site (`http://127.0.0.1:8000/`), lists every run with a link to
-`alto.html?run=runs/<file>`, its name, its control RAM and its drives, and links to `alto.html` with no run as Open
-run…; `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build
-writes with `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
+`alto.html?run=runs/<file>`, its name, its control RAM, its drives, its description and its help, and links to
+`alto.html` with no run as Open run…; `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files
+as a JSON array, which the build writes with `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at
+the next build, with any server.
 
 ### Open run…, From my computer… and resets
 
