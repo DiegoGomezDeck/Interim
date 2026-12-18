@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "RealTimePacer.hpp"
 #include "Speed.hpp"
 #include "SpeedMeter.hpp"
 
@@ -40,4 +41,22 @@ TEST_CASE("SpeedMeter starts a new second after each Speed") {
   CHECK(meter.frameRan(12100000, 2000, 2010));
   CHECK(meter.speed().cyclesPerSecond() == doctest::Approx(6000000));
   CHECK(meter.speed().millisPerFrame() == doctest::Approx(10));
+}
+
+TEST_CASE("SpeedMeter reads real time when each frame runs the cycles of the time since the previous frame started, though the closing frame takes longer than the opening one") {
+  const double  sixtyHertzFrameMillis = 1000.0 / 60;
+  SpeedMeter    meter(ONE_SECOND);
+  RealTimePacer pacer;
+  long long     cycles                = pacer.cyclesFor(0);
+  meter.frameRan(cycles, 0, 8);
+  for (int frame = 1; frame < 60; frame++) {
+    const double startMillis = frame * sixtyHertzFrameMillis;
+    cycles += pacer.cyclesFor(startMillis);
+    CHECK(!meter.frameRan(cycles, startMillis, startMillis + 8));
+  }
+  cycles += pacer.cyclesFor(1000);
+
+  CHECK(meter.frameRan(cycles, 1000, 1014));
+  CHECK(meter.speed().realTimeRatio() == doctest::Approx(1).epsilon(0.000001));
+  CHECK(!meter.speed().isBelowRealTime());
 }
