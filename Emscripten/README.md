@@ -32,12 +32,17 @@ This folder is outside `cpp/`, so Babel never converts it.
     that keeps its columns.
   - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
+  - `SystemName`, `AltoSystem`, `AltoISystem`, `AltoIIXMSystem`: the Alto a run names, `Alto I` or `Alto II XM`, as
+    an `AltoSystem`, the Abstract Factory of its parts: its microcode and constant PROMs (`AltoIMicrocodePROMs`, the
+    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that `AltoAlan_Emscripten` configures in its `AltoII`, a
+    new main memory (`AltoIMainMemory`, 64K, or `XMMainMemory`) and the ContrAlto 2 ROM folder of its PROM files
+    (`AltoI` or `AltoII`); any other system is refused with the systems it knows.
   - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
     Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `AltoAlan_Emscripten` configures in its `AltoII`;
     any other size is refused with the sizes it knows.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
     page starts).
-- `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
+- `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas), `html/index.html` (the launcher, the root of the site),
   `html/alto.html` (the page that runs the Alto) and `html/runs/` (the run files); the build writes `runs/index.json`
   with `tools/list-runs.sh` (see "Runs").
@@ -51,13 +56,15 @@ This folder is outside `cpp/`, so Babel never converts it.
   at half speed. It checks the page's runs and drives (see "Runs"), runs served by a route when no committed one fits:
   with the resources, `runs/xmsmall.json`, `run`, a run with drive1, with no pack in drive 0, a missing pack, a reset per
   drive change, a pack and a run from the computer through the file chooser, Smalltalk-80 with the 3K control RAM (and
-  not with 1K) when `restricted/disks/diablo/good/` has the packs; with or without them, no run, a missing or wrong run, missing
-  PROMs or `ROM/ACSOURCE.NEW` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
+  not with 1K) when `restricted/disks/diablo/good/` has the packs; with the Alto I PROMs and `music.dsk`, a run of the
+  Alto I fetches `ROM/AltoI/` and boots, and `runs/music.json` plays its music (DAC samples) when the test types what
+  its help says; with or without them, no run, a missing or wrong run, missing
+  PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.NEW` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks four at a time, each in its own browser context (`ALTOALAN_CONCURRENT_CHECKS` sets
-  how many), the Smalltalk-80 runs, the longest, first, then alone those that measure the page's speed, and writes every
+  how many), the Smalltalk-80 runs and the music run, the longest, first, then alone those that measure the page's speed, and writes every
   line in the same order either way.
 
 ## Build, test, run
@@ -131,6 +138,8 @@ A run names what the Alto runs. It is a JSON file:
   thumbnail in the run's link; nothing is shown when absent or when it cannot be fetched. A screenshot of Xerox
   software is restricted material, so it is never committed: it lives in `resources/restricted/`, which git ignores.
   Each committed run names `screenshots/<run>.png`.
+- `system`: `"Alto II XM"`, the default when absent, or `"Alto I"`, which the Smalltalk-72 Music System needs.
+  Explicit, never guessed from the pack. Shown next to the name and in the launcher.
 - `controlRAM`: `"1K"`, the Alto II's standard control RAM and the default when absent, or `"3K"`, the 3K RAM option
   Smalltalk-80 needs. Explicit, never guessed from the pack.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
@@ -138,15 +147,18 @@ A run names what the Alto runs. It is a JSON file:
 
 A run file only names files, so the runs are committed in `AltoAlanAppEmscripten/html/runs/`:
 
-| Run | Control RAM | Drive 0 | At the Executive |
-|---|---|---|---|
-| `xmsmall.json` | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76 |
-| `games.json`, `diag.json`, `bcpl.json`, `animation.json`, `music.json`, `nonprog.json`, `bravox54.json` | 1K | `contralto2/Disks/<name>.dsk` | |
-| `st80-maststlk.json` | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
-| `st80-asprstlk.json` | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
-| `st80-st80src.json` | 3K | `disks/diablo/good/st80src.dsk` | `fillram;alto80load alto.im` |
+| Run | System | Control RAM | Drive 0 | At the Executive |
+|---|---|---|---|---|
+| `xmsmall.json` | Alto II XM | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76 |
+| `games.json`, `diag.json`, `bcpl.json`, `animation.json`, `nonprog.json`, `bravox54.json` | Alto II XM | 1K | `contralto2/Disks/<name>.dsk` | |
+| `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
+| `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
+| `st80-asprstlk.json` | Alto II XM | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
+| `st80-st80src.json` | Alto II XM | 3K | `disks/diablo/good/st80src.dsk` | `fillram;alto80load alto.im` |
 
-The PROMs always come from `restricted/contralto2/ROM/` (`AltoII/U55`... `C3` and the dispatch PROM `ACSOURCE.NEW`).
+The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
+`AltoI/00_23.BIN`... `37_23.BIN` and `C0_23.BIN`... `C3_23.BIN`, as `Module.systemPROMs` names them) and the dispatch
+PROM `ACSOURCE.NEW`, the Alto I's DP14, for both.
 
 ### The URL
 
@@ -160,14 +172,15 @@ http://127.0.0.1:8000/alto.html?run=runs/st80-maststlk.json
 With no `run` it boots nothing and fetches nothing: its status says to choose a run in Runs… or to open one with
 Open run….
 
-The page fetches the run, then the PROMs, then the packs, and starts the Alto with the run's control RAM. A run that
-cannot be fetched, is not JSON, has no `drive0` or names a control RAM other than 1K or 3K is refused before anything
+The page fetches the run, then the PROMs, then the packs, and starts the Alto of the run's system with its control RAM.
+A run that cannot be fetched, is not JSON, has no `drive0`, names a system other than the Alto I or the Alto II XM or
+a control RAM other than 1K or 3K is refused before anything
 else is fetched; a missing PROM or pack is named with its folder.
 
 ### The launcher
 
 `index.html`, the root of the site (`http://127.0.0.1:8000/`), lists every run with a link to
-`alto.html?run=runs/<file>`, its name, its control RAM, its drives, its description and its help, and links to
+`alto.html?run=runs/<file>`, its name, its system, its control RAM, its drives, its description and its help, and links to
 `alto.html` with no run as Open run…; `alto.html` links back to it as Runs…. A run's `screenshot`, once saved, shows
 as a thumbnail in its link. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
 `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
