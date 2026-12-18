@@ -38,12 +38,12 @@ static const CGFloat HALF_POINT  = 0.5;
   XCTAssertEqual(CGImageGetWidth((__bridge CGImageRef) view.layer.contents), (size_t) AltoScreenFake::WIDTH);
 }
 
-- (void)testFillsTheWidthOfAnIPadTallerThanTheAltoScreenAndKeepsItsProportions {
-  [self checkFrameOnPageOfWidth:834 height:1194 is:CGRectMake(0, 41, 834, 1112)];
+- (void)testFillsTheWidthOfAnIPadFromTheTopAndLeavesTheRestToTheMouseButtons {
+  [self checkFrameOnPageOfWidth:834 height:1194 is:CGRectMake(0, 0, 834, 1112)];
 }
 
-- (void)testFillsTheHeightOfAPageWiderThanTheAltoScreenAndKeepsItsProportions {
-  [self checkFrameOnPageOfWidth:1194 height:808 is:CGRectMake(294, 0, ALTO_WIDTH, ALTO_HEIGHT)];
+- (void)testLeavesRoomForTheMouseButtonsOnAPageWithTheProportionsOfTheAltoScreen {
+  [self checkFrameOnPageOfWidth:1212 height:1616 is:CGRectMake(22.5, 0, 1167, 1556)];
 }
 
 - (void)checkFrameOnPageOfWidth:(CGFloat)width height:(CGFloat)height is:(CGRect)expected {

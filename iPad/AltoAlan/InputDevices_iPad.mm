@@ -3,11 +3,22 @@
 
 InputDevices_iPad::InputDevices_iPad(PacedInput* input) :
   _input(input),
-  _codes()
+  _codes(),
+  _optionsDown(),
+  _leftButton(MouseButton::RED),
+  _owedX(0),
+  _owedY(0)
 {
 }
 
+bool InputDevices_iPad::isOption(int usage) {
+  return usage == LEFT_OPTION || usage == RIGHT_OPTION;
+}
+
 bool InputDevices_iPad::keyDown(int usage) {
+  if (isOption(usage)) {
+    _optionsDown.insert(usage);
+  }
   if (_codes.isAltoKey(usage)) {
     _input->pacer()->keyDown(_codes.altoKey(usage));
     return true;
@@ -20,6 +31,7 @@ bool InputDevices_iPad::keyDown(int usage) {
 }
 
 bool InputDevices_iPad::keyUp(int usage) {
+  _optionsDown.erase(usage);
   if (_codes.isAltoKey(usage)) {
     _input->pacer()->keyUp(_codes.altoKey(usage));
     return true;
@@ -29,4 +41,35 @@ bool InputDevices_iPad::keyUp(int usage) {
     return true;
   }
   return false;
+}
+
+int InputDevices_iPad::takeWholePoints(double* owed) {
+  const int wholePoints = (int) *owed;
+  *owed -= wholePoints;
+  return wholePoints;
+}
+
+void InputDevices_iPad::mouseMoved(double dx, double dy) {
+  _owedX += dx;
+  _owedY += dy;
+  const int x = takeWholePoints(&_owedX);
+  const int y = takeWholePoints(&_owedY);
+  _input->pacer()->mouseMoved(x, y);
+}
+
+void InputDevices_iPad::mouseButtonDown(MouseButton button) {
+  _input->pacer()->mouseButtonDown(button);
+}
+
+void InputDevices_iPad::mouseButtonUp(MouseButton button) {
+  _input->pacer()->mouseButtonUp(button);
+}
+
+void InputDevices_iPad::leftButtonDown() {
+  _leftButton = _optionsDown.empty() ? MouseButton::RED : MouseButton::YELLOW;
+  mouseButtonDown(_leftButton);
+}
+
+void InputDevices_iPad::leftButtonUp() {
+  mouseButtonUp(_leftButton);
 }

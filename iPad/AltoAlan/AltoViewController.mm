@@ -6,6 +6,7 @@
 @implementation AltoViewController {
   AltoScreenView*    _screenView;
   InputDevices_iPad* _input;
+  HardwareMouse*     _mouse;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input {
@@ -13,6 +14,7 @@
   if (self) {
     _screenView = screenView;
     _input      = input;
+    _mouse      = [[HardwareMouse alloc] initWithListener:self];
   }
   return self;
 }
@@ -75,6 +77,40 @@
   return [presses objectsPassingTest:^BOOL(UIPress* press, BOOL* stop) {
     return press.key == nil || !self->_input->keyUp((int) press.key.keyCode);
   }];
+}
+
+- (void)mouseMovedByX:(double)dx y:(double)dy {
+  _input->mouseMoved(dx, dy);
+}
+
+- (void)mouseLeftButtonPressed:(BOOL)pressed {
+  if (pressed) {
+    _input->leftButtonDown();
+  }
+  else {
+    _input->leftButtonUp();
+  }
+}
+
+- (void)mouseMiddleButtonPressed:(BOOL)pressed {
+  [self mouseButton:MouseButton::YELLOW pressed:pressed];
+}
+
+- (void)mouseRightButtonPressed:(BOOL)pressed {
+  [self mouseButton:MouseButton::BLUE pressed:pressed];
+}
+
+- (void)mouseButton:(MouseButton)button pressed:(BOOL)pressed {
+  if (pressed) {
+    _input->mouseButtonDown(button);
+  }
+  else {
+    _input->mouseButtonUp(button);
+  }
+}
+
+- (BOOL)prefersPointerLocked {
+  return YES;
 }
 
 - (BOOL)prefersStatusBarHidden {

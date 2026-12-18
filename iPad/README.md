@@ -16,6 +16,12 @@ large as the iPad allows in its own proportions, magnified with the nearest pixe
 A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/AltoAlanHost`): the left arrow is ←, the
 down arrow LF, F1-F3 the blank keys, F4 LOCK and F5-F9 the keyset. The keys the Alto lacks, as Command, go to iPadOS.
 
+## Mouse
+
+A USB or Bluetooth mouse (`HardwareMouse`, over GameController) moves the Alto's: its left button is RED, the middle one
+YELLOW and the right one BLUE; Option and the left button is YELLOW too, for a mouse with no middle button. The app asks
+iPadOS to lock the pointer, which it grants only to a full-screen app.
+
 ## Layout
 
 - `AltoAlan/`: the app. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an `AltoAlanSession`

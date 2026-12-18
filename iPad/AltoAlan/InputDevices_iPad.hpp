@@ -3,12 +3,26 @@
 
 #include "HIDKeyCodes.hpp"
 #include "PacedInput.hpp"
+#include "input/MouseButton.hpp"
+
+#include <set>
 
 
 class InputDevices_iPad {
 private:
+  static const int LEFT_OPTION  = 0xE2;
+  static const int RIGHT_OPTION = 0xE6;
+
   PacedInput* const _input;
   const HIDKeyCodes _codes;
+  std::set<int>     _optionsDown;
+  MouseButton       _leftButton;
+  double            _owedX;
+  double            _owedY;
+
+  static bool isOption(int usage);
+
+  static int takeWholePoints(double* owed);
 
 public:
   explicit InputDevices_iPad(PacedInput* input);
@@ -16,6 +30,16 @@ public:
   bool keyDown(int usage);
 
   bool keyUp(int usage);
+
+  void mouseMoved(double dx, double dy);
+
+  void mouseButtonDown(MouseButton button);
+
+  void mouseButtonUp(MouseButton button);
+
+  void leftButtonDown();
+
+  void leftButtonUp();
 
 };
 

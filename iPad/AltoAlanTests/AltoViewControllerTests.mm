@@ -2,12 +2,14 @@
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
 #import "InputDevices_iPad.hpp"
+#import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
 
 #import <XCTest/XCTest.h>
 
 #include "PacedInput.hpp"
 #include "input/InputDevices.hpp"
+#include "input/MouseButton.hpp"
 
 #include <memory>
 
@@ -45,6 +47,24 @@
 
 - (void)testCanBecomeFirstResponderToReceiveTheKeyboard {
   XCTAssertTrue(_controller.canBecomeFirstResponder);
+}
+
+- (void)testPrefersThePointerLockedSoTheMouseOnlyMovesTheAltoCursor {
+  XCTAssertTrue(_controller.prefersPointerLocked);
+}
+
+- (void)testPressesYellowWithTheMiddleButtonAndBlueWithTheRightOne {
+  InputDevices yellowDown;
+  yellowDown.mouseButtonDown(MouseButton::YELLOW);
+  [_controller mouseMiddleButtonPressed:YES];
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, yellowDown));
+  [_controller mouseMiddleButtonPressed:NO];
+  [_controller mouseRightButtonPressed:YES];
+  _paced->elapse((int) InputPacer::HOLD_CYCLES);
+  _paced->elapse((int) InputPacer::HOLD_CYCLES);
+  InputDevices blueDown;
+  blueDown.mouseButtonDown(MouseButton::BLUE);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, blueDown));
 }
 
 @end
