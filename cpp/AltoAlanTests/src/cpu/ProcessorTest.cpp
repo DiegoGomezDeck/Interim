@@ -2185,3 +2185,25 @@ TEST_CASE("Processor WRTRAM stops the system clock for one cycle: the following 
   CHECK(processor.onDeckAddress() == MI_101B);
   CHECK(processor.registers().l() == low);
 }
+
+TEST_CASE("Processor lets the memory run while the system clock is stopped: the stopped cycle counts as a cycle of the memory reference, so _MD two microinstructions after an RDRAM in cycle 2 does not wait (manual 8.8 caveat 1; AltoIICode3.mu EIDFCT: SysClk may stop for one cycle, so MD_ must happen in cycle 3)") {
+  const int                  r5      = 5;
+  const int                  ac1     = 2;
+  const unsigned short       address = 01234;
+  const unsigned short       word    = 0123456;
+  const int                  fetch   = 5;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_103B));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+  mainMemory.write(address, word);
+  processor.loadableRegisters().loadR(r5, address);
+  for (int cycle = 0; cycle < fetch; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.onDeckAddress() == MI_103B);
+  CHECK(processor.registers().l() == word);
+}
