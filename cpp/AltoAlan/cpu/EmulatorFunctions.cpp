@@ -25,8 +25,8 @@ const Word16Field EmulatorFunctions::IR_13_TO_15 = Word16Field( 0, 3);
 EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configuration) :
   _configuration(configuration),
   _shifter(),
-  _manualDispatchTable(),
-  _dispatch(&_manualDispatchTable),
+  _noDispatchPROM(),
+  _dispatch(&_noDispatchPROM),
   _noEthernet(),
   _ethernet(&_noEthernet),
   _softwareBootRequested(false),

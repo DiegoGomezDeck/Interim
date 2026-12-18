@@ -5,8 +5,8 @@
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/DispatchMemory.hpp"
 #include "cpu/EthernetInterface.hpp"
-#include "cpu/ManualDispatchTable.hpp"
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/NoDispatchPROM.hpp"
 #include "cpu/NoEthernetInterface.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/Shifter.hpp"
@@ -62,7 +62,7 @@ private:
 
   const ControlMemoryConfiguration* _configuration;
   const Shifter                     _shifter;
-  ManualDispatchTable               _manualDispatchTable;
+  NoDispatchPROM                    _noDispatchPROM;
   const DispatchMemory*             _dispatch;
   NoEthernetInterface               _noEthernet;
   EthernetInterface*                _ethernet;

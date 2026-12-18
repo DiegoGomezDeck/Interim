@@ -868,10 +868,10 @@ TEST_CASE("Processor BUSODD merges BUS[15] into NEXT[9] of the on-deck microinst
   }
 }
 
-TEST_CASE("Processor IDISP ORs onto NEXT of the on-deck microinstruction the 16-way dispatch of IR tabulated in manual 3.4") {
-  const int            rows             = 11;
-  const unsigned short irs[rows]        = {0100200, 0100000, 0014000, 0020000, 0040000, 0060000, 0060400, 0070400, 0063000, 0067000, 0062400};
-  const int            dispatches[rows] = {1, 3, 3, 4, 5, 1, 0, 0, 016, 6, 5};
+TEST_CASE("Processor IDISP of an IR with IR[0] set, an arithmetic instruction, ORs onto NEXT of the on-deck microinstruction 3-IR[8-9], the complement of the SH field, through the multiplexer and not the dispatch PROM (manual 3.4)") {
+  const int            rows             = 2;
+  const unsigned short irs[rows]        = {0100200, 0100000};
+  const int            dispatches[rows] = {1, 3};
   for (int row = 0; row < rows; row++) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, EmulatorFunctions::IDISP, KEEP, KEEP), MI_102B));
@@ -884,10 +884,10 @@ TEST_CASE("Processor IDISP ORs onto NEXT of the on-deck microinstruction the 16-
   }
 }
 
-TEST_CASE("Processor ACSOURCE ORs onto NEXT of the on-deck microinstruction the dispatch of IR tabulated in manual 3.4") {
-  const int            rows             = 15;
-  const unsigned short irs[rows]        = {0100100, 0002000, 0040000, 0060000, 0060400, 0061000, 0061400, 0062000, 0064400, 0065000, 0067000, 0077400, 0062400, 0066000, 0076000};
-  const int            dispatches[rows] = {2, 1, 0, 2, 5, 3, 6, 7, 4, 4, 1, 017, 016, 016, 016};
+TEST_CASE("Processor ACSOURCE of an IR with IR[0] set, an arithmetic instruction, ORs onto NEXT of the on-deck microinstruction 3-IR[8-9], the complement of the SH field, through the multiplexer and not the dispatch PROM (manual 3.4)") {
+  const int            rows             = 2;
+  const unsigned short irs[rows]        = {0100100, 0100300};
+  const int            dispatches[rows] = {2, 0};
   for (int row = 0; row < rows; row++) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, KEEP), MI_102B));
@@ -897,6 +897,19 @@ TEST_CASE("Processor ACSOURCE ORs onto NEXT of the on-deck microinstruction the 
     processor.loadableRegisters().loadIR(irs[row]);
     processor.cycle();
     CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
+  }
+}
+
+TEST_CASE("Processor refuses ACSOURCE and IDISP of an IR with IR[0] clear while it has no dispatch PROM, whence alone their dispatch comes (manual 3.4)") {
+  const unsigned short   ir     = 0060400;
+  const SpecialFunction2 f2s[2] = {EmulatorFunctions::ACSOURCE, EmulatorFunctions::IDISP};
+  for (const SpecialFunction2 f2 : f2s) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP), MI_102B));
+    XMMainMemory               mainMemory(&NO_DEVICES);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+    processor.loadableRegisters().loadIR(ir);
+    CHECK_THROWS_WITH_AS(processor.cycle(), "no dispatch PROM: ACSOURCE and IDISP need ACSOURCE.NEW or ACSOURCE.OLD", std::logic_error);
   }
 }
 
@@ -928,11 +941,13 @@ TEST_CASE("Processor ACSOURCE replaces the two low-order bits of RSELECT with IR
   const unsigned short       ir          = 0020000;
   const unsigned short       accumulator = 0123456;
   const unsigned short       l           = 0154321;
+  DispatchMemoryFake         dispatch;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, LOAD), MI_100B));
   memory.store(MI_100B, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.configureDispatchPROM(&dispatch);
   processor.loadableRegisters().loadIR(ir);
   processor.loadableRegisters().loadR(r6, accumulator);
   processor.cycle();
