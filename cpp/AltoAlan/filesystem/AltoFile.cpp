@@ -6,21 +6,21 @@
 
 AltoFile::AltoFile(const DiskPack* pack, const DiskAddress& leader) :
   _pack(pack),
-  _leader(leader)
+  _leaderVDA(leader.vda())
 {
 }
 
 DiskAddress AltoFile::leader() const {
-  return _leader;
+  return DiskAddress::fromVDA(_leaderVDA);
 }
 
 LeaderPage AltoFile::leaderPage() const {
-  return LeaderPage(_pack, _leader);
+  return LeaderPage(_pack, leader());
 }
 
 int AltoFile::length() const {
   int       length = 0;
-  FilePages pages(_pack, _leader);
+  FilePages pages(_pack, leader());
   while (pages.hasNext()) {
     const PageLabel label(_pack, pages.next());
     length += label.isLast() ? label.nbytes() : PAGE_BYTES;

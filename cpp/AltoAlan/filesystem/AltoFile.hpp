@@ -10,8 +10,8 @@ class AltoFile {
 private:
   static const int PAGE_BYTES = 512;
 
-  const DiskPack*   _pack;
-  const DiskAddress _leader;
+  const DiskPack* _pack;
+  const int       _leaderVDA;
 
 public:
   AltoFile(const DiskPack* pack, const DiskAddress& leader);
