@@ -348,10 +348,12 @@ async function testAppBootsXMSMALL(browser, origin) {
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-screen.png') });
   await page.screenshot({ path: path.join(buildDir, 'xmsmall-page.png'), fullPage: true });
   const before = await blackPoints(page, ABOVE_PROMPT);
+  await page.focus('#altoStart');
+  await page.click('#altoScreen');
   await typeShifted(page, 'Slash');
   await page.waitForTimeout(ANSWER_MILLIS);
   const after = await blackPoints(page, ABOVE_PROMPT);
-  check('app: the Executive answers a ? typed on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
+  check('app: the Executive answers a ? typed after clicking back on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
   const compiled = await page.evaluate(() => window.altoAlanCompiledFunctions.length);
   check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);

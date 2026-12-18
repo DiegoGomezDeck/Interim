@@ -101,12 +101,15 @@
         }
       };
 
-      function lockThePointerOnClick(canvas) {
-        canvas.addEventListener("click", function() { canvas.requestPointerLock(); });
+      function focusAndLockThePointerOnClick(canvas) {
+        canvas.addEventListener("click", function() {
+          canvas.focus();
+          canvas.requestPointerLock();
+        });
       }
 
       document.getElementById("altoStart").addEventListener("click", readSelectedFiles);
-      lockThePointerOnClick(document.getElementById("altoScreen"));
+      focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
     </script>
     <script src="AltoAlanAppEmscripten.js"></script>
   </body>
