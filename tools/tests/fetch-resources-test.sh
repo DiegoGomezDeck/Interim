@@ -289,8 +289,8 @@ CACHE="${SANDBOX}/resources/.cache"
 assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/converted-disks good chm" "place_disks places the disks converted from CHM copydisks with the good Diablo disks"
 
 EXPECTED_COPYDISKS="Indigo/BasicDisks/BcplProg.BFS!13 BcplProg.dsk 3f26dbf6e5404a36618dd34586778c20775793b4b43648b2413fc8814dd52742
-Indigo/BasicDisks/NonProg.BFS!16 NonProg.dsk 7643d128e6fa74ef7b7d2689cf59d98ea4ccffe3b839ad4882f0e03d7e349bf6
-Indigo/BasicDisks/BravoX.BFS!2 BravoX.dsk 1246017b2e67e2e838eb366fb6943a9339b902c05a58ff85feeb91c24c662434
+Indigo/BasicDisks/NonProg.BFS!16 NonProg-BFS.dsk 7643d128e6fa74ef7b7d2689cf59d98ea4ccffe3b839ad4882f0e03d7e349bf6
+Indigo/BasicDisks/BravoX.BFS!2 BravoX-BFS.dsk 1246017b2e67e2e838eb366fb6943a9339b902c05a58ff85feeb91c24c662434
 Indigo/BasicDisks/MesaProg.BFS!12 MesaProg.dsk 6b7d44dcddb3b1bcbd4838ba798e5e3c938d21ba5ffc1e26cd9a099f090d2aa1
 Indigo/BasicDisks/ProofReader.BFS!12 ProofReader.dsk 3a99fec6e7855a17ed771c82e570d2ec3213c831aa4bc12f081e1d858ac5e4b4
 Indigo/BasicDisks/IFS.BFS!3 IFS.dsk edc867a3442927baa23add347795526aab1593a94c6babd3fd971d8e2c69ca8b
@@ -318,7 +318,7 @@ echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/NonProg.BFS!1
 STATUS=0
 OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "convert_copydisks fails when a converted disk does not have its pinned sha256"
-assertContains "${OUTPUT}" "fetch-resources: Indigo/BasicDisks/NonProg.BFS!16 does not convert to the pinned sha256 $(grep -F " NonProg.dsk " "${SANDBOX}/tools/chm-copydisks" | cut -d ' ' -f 3)" "convert_copydisks names the copydisk that does not convert to its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: Indigo/BasicDisks/NonProg.BFS!16 does not convert to the pinned sha256 $(grep -F " NonProg-BFS.dsk " "${SANDBOX}/tools/chm-copydisks" | cut -d ' ' -f 3)" "convert_copydisks names the copydisk that does not convert to its pinned sha256"
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
