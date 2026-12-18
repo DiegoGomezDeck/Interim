@@ -536,7 +536,13 @@ async function testAppSaysItCannotFetchTheRun(browser, origin) {
   await context.close();
 }
 
-const ST80_KEYS = ['KeyA', 'KeyL', 'KeyT', 'KeyO', 'KeyS', 'KeyT', 'Digit8', 'Digit0', 'Space', 'KeyA', 'KeyL', 'KeyT', 'KeyO', 'KeyS', 'KeyT', 'Digit8', 'Digit0', 'KeyF', 'KeyE', 'KeyB', 'Digit8', 'Period', 'KeyI', 'KeyM', 'Enter'];
+const KEY_CODES = { ' ': 'Space', '.': 'Period', ';': 'Semicolon' };
+
+function keysOf(command) {
+  return Array.from(command).map(character => KEY_CODES[character] || (/[0-9]/.test(character) ? 'Digit' : 'Key') + character.toUpperCase()).concat(['Enter']);
+}
+
+const MASTSTLK_COMMAND = 'altost80 altost80feb8.im';
 const ST80_CYCLE = 230000000;
 const ST80_TIMEOUT_MILLIS = 600000;
 const BELOW_SMALLTALK_80 = { top: 600, bottom: 808 };
@@ -552,11 +558,11 @@ async function smalltalk80State(page) {
   }, BELOW_SMALLTALK_80);
 }
 
-async function loadSmalltalk80(page) {
+async function loadSmalltalk80(page, command, cycle) {
   await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
   await page.click('#altoScreen');
-  await typeOnTheAlto(page, ST80_KEYS);
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, ST80_CYCLE, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+  await typeOnTheAlto(page, keysOf(command));
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
   return smalltalk80State(page);
 }
 
@@ -571,7 +577,7 @@ async function testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin) {
   await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
   await chooseFromMyComputer(page, 0, MASTSTLK);
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const loaded = await loadSmalltalk80(page);
+  const loaded = await loadSmalltalk80(page, MASTSTLK_COMMAND, ST80_CYCLE);
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'smalltalk-80-screen.png') });
   check('app: after a reset with maststlk.dsk from the computer, the 3K control RAM of the run runs Smalltalk-80 at cycle ' + ST80_CYCLE + ' with "altost80 altost80feb8.im" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
         loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
@@ -579,7 +585,7 @@ async function testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin) {
   await context.close();
   const oneK = { name: 'Smalltalk-80 (maststlk) with 1K', controlRAM: '1K', drive0: 'disks/diablo/good/maststlk.dsk', drive1: null };
   const withOneK = await openApp(browser, origin, [], '?run=runs/st80-1k.json', [['**/runs/st80-1k.json', servedRun(oneK)]]);
-  const failed = await loadSmalltalk80(withOneK.page);
+  const failed = await loadSmalltalk80(withOneK.page, MASTSTLK_COMMAND, ST80_CYCLE);
   await withOneK.page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'smalltalk-80-1k-screen.png') });
   check('app: the same pack in a run with the 1K control RAM does not run Smalltalk-80 at cycle ' + ST80_CYCLE + ': the run\'s control RAM reaches the Alto', !failed.smalltalk80, JSON.stringify(failed));
   check('app: no page errors', withOneK.log.errors.length === 0, JSON.stringify(withOneK.log.errors));
