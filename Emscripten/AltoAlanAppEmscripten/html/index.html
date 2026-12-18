@@ -152,7 +152,15 @@
           throw new Error("cannot fetch the Alto II PROMs from " + folder + " (" + failure.message + ")");
         });
         return checked.then(function(altoIIPROMs) {
-          return fetchBuffer(resources + "/ROM/" + DISPATCH_PROM).then(function(buffer) { return altoIIPROMs.concat([{ name: DISPATCH_PROM, buffer: buffer }]); });
+          return fetchDispatchPROM(resources).then(function(dispatch) { return altoIIPROMs.concat([dispatch]); });
+        });
+      }
+
+      function fetchDispatchPROM(resources) {
+        var folder   = resources + "/ROM/";
+        var dispatch = fetchBuffer(folder + DISPATCH_PROM).then(function(buffer) { return { name: DISPATCH_PROM, buffer: buffer }; });
+        return dispatch.catch(function(failure) {
+          throw new Error("cannot fetch the dispatch PROM " + DISPATCH_PROM + " from " + folder + " (" + failure.message + ")");
         });
       }
 

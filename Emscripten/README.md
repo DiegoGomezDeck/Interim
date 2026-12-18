@@ -44,7 +44,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   below 1.00×, and that it is light red on a 10 Hz display, where a frame runs at most 50 ms of cycles, so the Alto runs
   at half speed. It checks the page's URL and drives (see "The page and its URL"), the pack lists served by a route: with
   the resources, `disk0`/`disk`, `disk1`, `none`, a missing pack, a reset per drive change, a pack from the computer
-  through the file chooser; with or without them, a missing `resources`, the dropdowns, the URL written with
+  through the file chooser; with or without them, a missing `resources` or `ROM/ACSOURCE.NEW`, the dropdowns, the URL written with
   `replaceState`, the dropdowns disabled until the runtime is ready, Download pack (see "Download pack").
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
 

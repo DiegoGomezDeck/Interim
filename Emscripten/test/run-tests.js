@@ -425,6 +425,18 @@ async function testAppSaysItCannotFetchThePROMs(browser, origin) {
   await context.close();
 }
 
+async function servedAsAPROM(route) {
+  await route.fulfill({ status: 200, contentType: 'application/octet-stream', body: Buffer.alloc(256) });
+}
+
+async function testAppSaysItCannotFetchTheDispatchPROM(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '?resources=promsonly', [['**/promsonly/ROM/AltoII/*', servedAsAPROM]]);
+  const status = await statusOnceSettled(page);
+  check('app: says it cannot fetch the dispatch PROM ACSOURCE.NEW from <resources>/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.NEW from promsonly/ROM/ ('), JSON.stringify(status));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppBootsThePackOfTheURLInDrive0(browser, origin) {
   if (!resourcesPresent()) {
     console.log('SKIP app: boots the pack of disk0, or of its alias disk, in drive 0 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -1038,6 +1050,7 @@ function launchOptions() {
     }
     await testAppShowsTheScreenAndTheBanner(browser, origin);
     await testAppSaysItCannotFetchThePROMs(browser, origin);
+    await testAppSaysItCannotFetchTheDispatchPROM(browser, origin);
     await testAppOffersTheServerPacksInEachDrive(browser, origin);
     await testAppOffersThePackOfTheURLWithNoPackList(browser, origin);
     await testAppWritesTheChosenPacksInTheURL(browser, origin);
