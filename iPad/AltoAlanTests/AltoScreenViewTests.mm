@@ -109,6 +109,7 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
 - (void)testShrinksAlongWithItsFrameWhenTheFrameChangesInAnAnimation {
   UIWindow* window = [self windowShowingTheView];
   [_view layoutIfNeeded];
+  [CATransaction flush];
   [UIView animateWithDuration:SLIDE_SECONDS animations:^{
     self->_view.frame = CGRectMake(0, 0, 634, 1134);
     [self->_view layoutIfNeeded];
@@ -121,6 +122,7 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
 - (void)testChangesAtOnceWhenTheFrameChangesOutsideAnAnimation {
   UIWindow* window = [self windowShowingTheView];
   [_view layoutIfNeeded];
+  [CATransaction flush];
   _view.frame = CGRectMake(0, 0, 634, 1134);
   [_view layoutIfNeeded];
   XCTAssertNil([_view.screenLayer animationForKey:@"transform"]);

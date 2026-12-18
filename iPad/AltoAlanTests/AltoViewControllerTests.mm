@@ -11,7 +11,9 @@
 #import <XCTest/XCTest.h>
 
 #include "Edge.hpp"
+#include "FrameBufferScreen.hpp"
 #include "PacedInput.hpp"
+#include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
 
@@ -161,6 +163,10 @@ static const CGFloat HALF_POINT       = 0.5;
 }
 
 - (void)testMovesThePixelPerfectScreenBesideTheMouseButtonsKeepingItsSize {
+  const FrameBuffer       frame;
+  const FrameBufferScreen altoScreen(&frame);
+  _screenView = [[AltoScreenView alloc] initWithScreen:&altoScreen];
+  _controller = [[AltoViewController alloc] initWithScreenView:_screenView input:_input.get()];
   [self layOutThePage];
   [_screenView showPixelPerfect];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
