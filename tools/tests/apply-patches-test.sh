@@ -67,21 +67,21 @@ assertOutput() {
 
 installRecordingGit
 
-USAGE="Usage: ./apply-patches.sh build/<name>.mbox \"<commit message for the regenerated Java SDK>\""
+USAGE="Usage: ./apply-patches.sh tmp/<name>.mbox \"<commit message for the regenerated Java SDK>\""
 
 runApplyPatches
 assertRecorded "exit 1" "applyPatches without arguments runs nothing"
 assertOutput "${USAGE}" "applyPatches without arguments says how to call it"
 
-runApplyPatches build/input-queue.mbox
+runApplyPatches tmp/input-queue.mbox
 assertRecorded "exit 1" "applyPatches without the Java SDK commit message runs nothing"
 assertOutput "${USAGE}" "applyPatches without the Java SDK commit message says how to call it"
 
-runApplyPatches build/input-queue.mbox ""
+runApplyPatches tmp/input-queue.mbox ""
 assertRecorded "exit 1" "applyPatches with an empty Java SDK commit message runs nothing"
 
-JAVA_CHANGED_STATUS=1 runApplyPatches build/input-queue.mbox "Regenerate the Java SDK for the input pacing"
-assertRecorded "git -C ${ROOT} am build/input-queue.mbox
+JAVA_CHANGED_STATUS=1 runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK for the input pacing"
+assertRecorded "git -C ${ROOT} am tmp/input-queue.mbox
 runTests release
 convertToJava
 compileJava
@@ -93,8 +93,8 @@ CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
    "applyPatches applies the mbox, tests release, regenerates and compiles the Java SDK, commits it, builds and tests the wasm in docker and pushes"
 
-JAVA_CHANGED_STATUS=0 runApplyPatches build/input-queue.mbox "Regenerate the Java SDK for the input pacing"
-assertRecorded "git -C ${ROOT} am build/input-queue.mbox
+JAVA_CHANGED_STATUS=0 runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK for the input pacing"
+assertRecorded "git -C ${ROOT} am tmp/input-queue.mbox
 runTests release
 convertToJava
 compileJava
@@ -105,20 +105,20 @@ CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
    "applyPatches makes no Java SDK commit when the conversion changed nothing in java/"
 
-CONTAINER_RUNTIME=podman runApplyPatches build/input-queue.mbox "Regenerate the Java SDK"
+CONTAINER_RUNTIME=podman runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
 assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 8p "${RECORDED_COMMANDS}")" \
    "applyPatches keeps a CONTAINER_RUNTIME already set"
 
 assertStopsAt() {
    local failingStep="$1"
-   FAILING_STEP="${failingStep}" runApplyPatches build/input-queue.mbox "Regenerate the Java SDK"
+   FAILING_STEP="${failingStep}" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
    assertEquals "${failingStep}" "$(tail -n 2 "${RECORDED_COMMANDS}" | head -n 1)" \
       "applyPatches stops right after '${failingStep}' fails"
    assertEquals "exit 1" "$(tail -n 1 "${RECORDED_COMMANDS}")" \
       "applyPatches fails when '${failingStep}' fails"
 }
 
-assertStopsAt "git -C ${ROOT} am build/input-queue.mbox"
+assertStopsAt "git -C ${ROOT} am tmp/input-queue.mbox"
 assertStopsAt "runTests release"
 assertStopsAt "convertToJava"
 assertStopsAt "compileJava"

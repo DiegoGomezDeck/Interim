@@ -1,5 +1,6 @@
 /build/
 /.cache/
+/tmp/
 
 /java/*/bin/
 xcuserdata/

@@ -137,7 +137,7 @@ serveWasm() {
 applyPatches() {
    local mbox="${1:-}" javaCommitMessage="${2:-}"
    if [ -z "${mbox}" ] || [ -z "${javaCommitMessage}" ]; then
-      echo "Usage: ./apply-patches.sh build/<name>.mbox \"<commit message for the regenerated Java SDK>\""
+      echo "Usage: ./apply-patches.sh tmp/<name>.mbox \"<commit message for the regenerated Java SDK>\""
       return 1
    fi
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
