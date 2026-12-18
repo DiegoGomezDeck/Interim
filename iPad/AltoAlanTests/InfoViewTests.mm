@@ -1,0 +1,77 @@
+#import "InfoView.h"
+
+#import <XCTest/XCTest.h>
+
+#include "Run.hpp"
+#include "Speed.hpp"
+
+static const CGRect INFO_AREA = { { 0, 0 }, { 300, 600 } };
+
+static Run pinballRun() {
+  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", "contralto2/Disks/games.dsk", "", false);
+}
+
+@interface InfoViewTests : XCTestCase
+@end
+
+@implementation InfoViewTests {
+  InfoView* _view;
+}
+
+- (void)setUp {
+  _view       = [[InfoView alloc] initWithRun:pinballRun()];
+  _view.frame = INFO_AREA;
+  [_view layoutIfNeeded];
+}
+
+- (void)testShowsTheNameOfTheRunFirstAndThenItsAltoAndControlRAM {
+  XCTAssertTrue([_view.textView.text hasPrefix:@"Pinball\nAlto II XM, 1K control RAM\nBounce the ball off the bumpers.\n"], @"%@", _view.textView.text);
+}
+
+- (void)testShowsTheCommandsOfTheHelpInAMonospacedFont {
+  XCTAssertTrue([self isMonospacedAt:@"Bravo"]);
+  XCTAssertFalse([self isMonospacedAt:@"Type"]);
+}
+
+- (void)testShowsTheHeadingsInCapitals {
+  XCTAssertTrue([_view.textView.text containsString:@"\nDRIVES\nDrive 0: contralto2/Disks/games.dsk\nDrive 1: none\nMOUSE\n"], @"%@", _view.textView.text);
+}
+
+- (void)testOnlyShowsItsTextAndScrollsItWhenItIsLongerThanItsRoom {
+  XCTAssertFalse(_view.textView.editable);
+  XCTAssertFalse(_view.textView.selectable);
+  XCTAssertTrue(_view.textView.scrollEnabled);
+}
+
+- (void)testShowsTheStatusAboveTheText {
+  XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.statusLabel.frame), CGRectGetMinY(_view.textView.frame));
+  XCTAssertTrue(CGRectContainsRect(_view.bounds, _view.statusLabel.frame));
+  XCTAssertTrue(CGRectContainsRect(_view.bounds, _view.textView.frame));
+}
+
+- (void)testShowsTheAltoRunningAtFirst {
+  XCTAssertEqualObjects(_view.statusLabel.text, @"Running.");
+}
+
+- (void)testShowsTheSpeedOfTheAltoAndWarnsWhenItIsBelowRealTime {
+  [_view showSpeed:Speed(5870000, 1000, 60, 600)];
+  XCTAssertEqualObjects(_view.statusLabel.text, @"Running at 5.9 Mcycles/s · 1.00× real time");
+  UIColor* inTime = _view.statusLabel.textColor;
+  [_view showSpeed:Speed(2935000, 1000, 60, 600)];
+  XCTAssertNotEqualObjects(_view.statusLabel.textColor, inTime);
+  [_view showSpeed:Speed(5870000, 1000, 60, 600)];
+  XCTAssertEqualObjects(_view.statusLabel.textColor, inTime);
+}
+
+- (void)testShowsWhereTheAltoHalted {
+  [_view showHalt:"the microcode jumped to 0" atCycle:1234];
+  XCTAssertEqualObjects(_view.statusLabel.text, @"Halted at cycle 1234: the microcode jumped to 0");
+}
+
+- (BOOL)isMonospacedAt:(NSString*)text {
+  const NSRange range = [_view.textView.text rangeOfString:text];
+  UIFont*       font  = [_view.textView.attributedText attribute:NSFontAttributeName atIndex:range.location effectiveRange:nil];
+  return (font.fontDescriptor.symbolicTraits & UIFontDescriptorTraitMonoSpace) != 0;
+}
+
+@end
