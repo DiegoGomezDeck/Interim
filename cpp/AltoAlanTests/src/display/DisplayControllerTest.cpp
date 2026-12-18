@@ -185,6 +185,16 @@ TEST_CASE("DisplayController times every visible scanline in 224 microcycles, as
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == SCANLINE_CYCLES);
 }
 
+TEST_CASE("DisplayController times a low resolution scanline in 224 microcycles too: its 19 words of 32 bit clocks start one of their word times after the horizontal blank ends, as the high resolution words do") {
+  const unsigned short lowRes = 0100000;
+  DisplayRig           rig;
+  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.controller.setmode(lowRes);
+  rig.runToNextScanline();
+  rig.acknowledgeScanlineWakeups();
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == SCANLINE_CYCLES);
+}
+
 TEST_CASE("DisplayController SETMODE takes effect at the next scanline: BUS[0] low resolution, 19 words of 32 pixels; BUS[1] white on black, the words inverted") {
   const unsigned short lowResInverse = 0140000;
   const unsigned short lowResPair    = 0140000;

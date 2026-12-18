@@ -131,7 +131,7 @@ void DisplayController::horizontalBlankEnd() {
     _cursorX     = Word16::complement(_xpreg);
     _xpregLoaded = false;
   }
-  _scheduler->schedule(&_wordTime, _lowRes ? 0 : FIRST_WORD_TIMES * WORD_NANOSECONDS);
+  _scheduler->schedule(&_wordTime, wordNanoseconds());
 }
 
 void DisplayController::wordTime(long long skew) {
