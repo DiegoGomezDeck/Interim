@@ -10,7 +10,7 @@ public:
   static constexpr int SAMPLES_PER_SECOND = 13000;
 
 private:
-  static constexpr int            QUEUE_SAMPLES = SAMPLES_PER_SECOND;
+  static constexpr int            QUEUE_SAMPLES = SAMPLES_PER_SECOND / 2;
   static constexpr unsigned short SILENCE       = 0100000;
   static constexpr float          MID_SCALE     = 32768.0f;
 

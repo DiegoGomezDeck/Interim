@@ -62,3 +62,15 @@ TEST_CASE("ResamplingAudioSink repeats the last sample, as ContrAlto 2, when the
   CHECK(sink.nextLevel() == 0.5f);
   CHECK(sink.nextLevel() == 0.5f);
 }
+
+TEST_CASE("ResamplingAudioSink keeps the newest half second, 6500 samples, when the Alto writes faster than the device plays") {
+  const int           halfSecond = ResamplingAudioSink::SAMPLES_PER_SECOND / 2;
+  ResamplingAudioSink sink(ResamplingAudioSink::SAMPLES_PER_SECOND);
+  sink.writeSample(0);
+  sink.writeSample(0140000);
+  for (int sample = 2; sample <= halfSecond; sample++) {
+    sink.writeSample(0100000);
+  }
+
+  CHECK(sink.nextLevel() == 0.5f);
+}
