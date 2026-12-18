@@ -85,6 +85,14 @@ static Run blankRun() {
   XCTAssertEqual(_infoView.alpha, 0);
 }
 
+- (void)testHidesTheInfoWhileTheRightPanelShowsIt {
+  [self layOutThePage:IPAD_11_PRO_TALL];
+  [_screenView showPixelPerfect];
+  [_controller.panels openAtEdge:Edge::RIGHT];
+  [_controller.view layoutIfNeeded];
+  XCTAssertEqual(_infoView.alpha, 0);
+}
+
 - (void)testShowsTheInfoOverTheScreenViewAndUnderThePanels {
   [self layOutThePage:IPAD_11_PRO_WIDE];
   NSArray<UIView*>* views = _controller.view.subviews;

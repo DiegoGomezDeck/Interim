@@ -79,8 +79,9 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
 - (void)placeInfo {
   const CGRect                  screen = [_screenView screenInPage:_panels.pageRect free:_panels.freeRect];
   const std::optional<PageRect> area   = InfoArea::in(PageGeometry::rectOf(_panels.freeRect), PageGeometry::rectOf(screen));
-  _infoView.alpha = area ? SHOWN : HIDDEN;
-  if (area) {
+  const BOOL                    shown  = area && ![_panels isOpenAtEdge:Edge::RIGHT];
+  _infoView.alpha = shown ? SHOWN : HIDDEN;
+  if (shown) {
     _infoView.frame = PageGeometry::cgRectOf(*area);
   }
 }
