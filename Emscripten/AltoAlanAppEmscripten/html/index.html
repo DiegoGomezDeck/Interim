@@ -62,6 +62,7 @@
       var DISPATCH_PROM = "ACSOURCE.NEW";
       var PROM_FOLDER = "/proms";
       var DISK_PATH = "/drive0.dsk";
+      var DEFAULT_RESOURCES = "restricted/contralto2";
 
       function showStatus(text) {
         document.getElementById("altoStatus").textContent = text;
@@ -245,9 +246,7 @@
         onRuntimeInitialized: function() {
           window.altoAlanReady = true;
           var parameters = new URLSearchParams(location.search);
-          if (parameters.has("resources")) {
-            fetchFromDevelopmentServer(parameters.get("resources"), parameters.get("disk") || "xmsmall.dsk");
-          }
+          fetchFromDevelopmentServer(parameters.get("resources") || DEFAULT_RESOURCES, parameters.get("disk") || "xmsmall.dsk");
         },
         onAltoSpeed: function(text, belowRealTime) {
           var speed = document.getElementById("altoSpeed");

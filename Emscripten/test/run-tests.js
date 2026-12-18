@@ -24,6 +24,8 @@ const UNIT_TESTS_TIMEOUT_MILLIS = 600000;
 
 const RESOURCES_PATH = '/resources/';
 
+const PAGE_RESOURCES_PATH = '/app/restricted/';
+
 const WEBKIT_PAGE = '/app/webkit.html';
 
 const DOCTEST_SUMMARY = /^\[doctest\] (test cases|assertions):/;
@@ -114,6 +116,9 @@ function programPage(name) {
 }
 
 function fileFor(urlPath) {
+  if (urlPath.startsWith(PAGE_RESOURCES_PATH)) {
+    return path.join(RESOURCES, 'restricted', urlPath.substring(PAGE_RESOURCES_PATH.length));
+  }
   if (urlPath.startsWith(RESOURCES_PATH)) {
     return path.join(RESOURCES, urlPath.substring(RESOURCES_PATH.length));
   }
@@ -353,12 +358,12 @@ async function checkActivityPanel(page) {
 }
 
 async function testAppShowsAnIdleActivityPanel(browser, origin) {
-  const { context, page, log } = await openApp(browser, origin);
+  const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere');
   const panel = await page.evaluate(() => {
     const element = document.getElementById('altoActivity');
     return element === null ? null : { note: element.textContent.includes('emulator aid'), state: document.getElementById('activityState').textContent };
   });
-  check('app: shows a hardware activity panel before Start, idle, marked as an emulator aid that a real Alto does not have', panel !== null && panel.note && panel.state === 'Idle', JSON.stringify(panel));
+  check('app: shows a hardware activity panel idle while no Alto runs, as when the PROMs cannot be fetched, marked as an emulator aid that a real Alto does not have', panel !== null && panel.note && panel.state === 'Idle', JSON.stringify(panel));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -379,24 +384,22 @@ function scriptAndArgument(initScript) {
   return Array.isArray(initScript) ? initScript : [initScript];
 }
 
-async function openApp(browser, origin, initScripts = []) {
+async function openApp(browser, origin, initScripts = [], query = '') {
   const context = await browser.newContext({ viewport: { width: 1000, height: 1000 } });
   const page = await context.newPage();
   const log = watch(page);
   for (const initScript of [recordCompiledFunctions].concat(initScripts)) {
     await page.addInitScript(...scriptAndArgument(initScript));
   }
-  await page.goto(origin + '/app/');
+  await page.goto(origin + '/app/' + query);
   await page.waitForFunction(() => window.altoAlanReady === true);
   return { context, page, log };
 }
 
-async function testAppWaitsForPROMs(browser, origin) {
+async function testAppShowsTheScreenAndTheBanner(browser, origin) {
   const { context, page, log } = await openApp(browser, origin);
   const size = await page.evaluate(() => { const c = document.getElementById('altoScreen'); return c.width + 'x' + c.height; });
   check('app: the canvas is the Alto screen, 606x808', size === '606x808', size);
-  const status = await page.textContent('#altoStatus');
-  check('app: asks for the PROMs and a disk', status.startsWith('Load the Alto II PROMs'), JSON.stringify(status));
   await checkBanner(page, log);
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
@@ -453,25 +456,18 @@ async function typeShifted(page, key) {
   await page.keyboard.up('Shift');
 }
 
-async function startXMSMALL(page) {
-  await page.setInputFiles('#altoPROMs', promFiles());
-  await page.setInputFiles('#altoDisk', XMSMALL);
-  await page.click('#altoStart');
-}
-
 async function testAppBootsXMSMALL(browser, origin) {
   if (!resourcesPresent()) {
     console.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [recordAudioContexts, [recordActivityPanel, ACTIVITY_SAMPLE_MILLIS]]);
-  await startXMSMALL(page);
   const started = Date.now();
   const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
   const seconds = (Date.now() - started) / 1000;
   const cycles = await page.evaluate(() => Module.altoCycles());
   const halt = await page.evaluate(() => window.altoAlanHalt);
-  check('app: runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
+  check('app: boots xmsmall.dsk by itself, with no URL parameters, from the restricted/contralto2 served next to the page, and runs it past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
   console.log('INFO app: ' + cycles + ' cycles in ' + seconds.toFixed(1) + ' s, ' + (cycles / seconds / 1e6).toFixed(2) + ' M cycles/s (an Alto runs 5.88 M)');
   const status = await page.textContent('#altoStatus');
   check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
@@ -521,7 +517,6 @@ async function testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin) {
     return;
   }
   const { context, page, log } = await openApp(browser, origin);
-  await startXMSMALL(page);
   await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
   const before = await blackPoints(page, ABOVE_PROMPT);
   await page.click('#altoScreen');
@@ -577,7 +572,6 @@ async function testAppTypesTheTextPastedWithTheShortcut(browser, origin) {
   }
   const { context, page, log } = await openApp(browser, origin);
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
-  await startXMSMALL(page);
   await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
   await page.focus('#altoStart');
   await page.click('#altoScreen');
@@ -613,7 +607,6 @@ async function testAppShowsItsSpeedInRedBelowRealTime(browser, origin) {
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [[refreshAt, SLOW_DISPLAY_HERTZ]]);
-  await startXMSMALL(page);
   await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SLOW_SPEED_TIMEOUT_MILLIS }).catch(() => null);
   const shown = await shownSpeed(page);
   check('app: shows its speed in red when it runs below real time, as on a ' + SLOW_DISPLAY_HERTZ + ' Hz display, where a frame runs at most 50 ms of cycles', shown.ratio !== null && shown.ratio < 1 && shown.colour === LIGHT_RED, JSON.stringify(shown));
@@ -645,7 +638,6 @@ async function testAppRunsAtRealTime(browser, origin, hertz) {
     return;
   }
   const { context, page, log } = await openApp(browser, origin, hertz === BROWSER_REFRESH_RATE ? [] : [[refreshAt, hertz]]);
-  await startXMSMALL(page);
   await page.waitForTimeout(REAL_TIME_WARM_UP_MILLIS);
   const ratio = await cyclesPerSecond(page, REAL_TIME_MEASURE_MILLIS) / REAL_CYCLES_PER_SECOND;
   const halt = await page.evaluate(() => window.altoAlanHalt);
@@ -751,7 +743,7 @@ function launchOptions() {
     for (const name of PROGRAM_TESTS) {
       await runProgramTest(browser, origin, name);
     }
-    await testAppWaitsForPROMs(browser, origin);
+    await testAppShowsTheScreenAndTheBanner(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppShowsAnIdleActivityPanel(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
