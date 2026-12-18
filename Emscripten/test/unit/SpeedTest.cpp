@@ -19,3 +19,10 @@ TEST_CASE("Speed is also the time a frame took to run and draw, on average") {
 
   CHECK(speed.millisPerFrame() == doctest::Approx(8.3));
 }
+
+TEST_CASE("Speed is below real time when its ratio, to two decimals as shown, is below 1.00") {
+  CHECK(Speed(5823529, 1000, 60, 600).isBelowRealTime());
+  CHECK_FALSE(Speed(5864706, 1000, 60, 600).isBelowRealTime());
+  CHECK_FALSE(Speed(5882353, 1000, 60, 600).isBelowRealTime());
+  CHECK_FALSE(Speed(7117647, 1000, 60, 600).isBelowRealTime());
+}

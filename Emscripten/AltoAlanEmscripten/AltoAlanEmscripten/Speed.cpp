@@ -2,10 +2,13 @@
 
 #include "timing/Scheduler.hpp"
 
+#include <cmath>
+
 
 static const double MILLIS_PER_SECOND      = 1000;
 static const double NANOSECONDS_PER_SECOND = 1000000000;
 static const double REAL_CYCLES_PER_SECOND = NANOSECONDS_PER_SECOND / Scheduler::CYCLE_NANOSECONDS;
+static const double SHOWN_RATIO_STEPS      = 100;
 
 Speed::Speed(long long cycles, double millis, int frames, double frameMillis) :
   _cycles(cycles),
@@ -21,6 +24,10 @@ double Speed::cyclesPerSecond() const {
 
 double Speed::realTimeRatio() const {
   return cyclesPerSecond() / REAL_CYCLES_PER_SECOND;
+}
+
+bool Speed::isBelowRealTime() const {
+  return std::round(realTimeRatio() * SHOWN_RATIO_STEPS) < SHOWN_RATIO_STEPS;
 }
 
 double Speed::millisPerFrame() const {

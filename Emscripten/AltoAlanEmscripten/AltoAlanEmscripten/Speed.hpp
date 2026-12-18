@@ -16,6 +16,8 @@ public:
 
   double realTimeRatio() const;
 
+  bool isBelowRealTime() const;
+
   double millisPerFrame() const;
 
 };
