@@ -9,6 +9,7 @@
       a { color: #9cf; }
       #runs li { margin: 6px 0; }
       #runs .details { color: #ccc; }
+      #runs .description, #runs .help { margin-left: 16px; color: #ccc; }
     </style>
   </head>
   <body>
@@ -45,7 +46,18 @@
         details.className   = "details";
         details.textContent = " · " + (run.controlRAM || STANDARD_CRAM) + " control RAM · drive 0: " + packText(run.drive0) + " · drive 1: " + packText(run.drive1);
         item.append(link, details);
+        appendLine(item, "description", run.description);
+        appendLine(item, "help", run.help);
         return item;
+      }
+
+      function appendLine(item, className, text) {
+        if (text) {
+          var line         = document.createElement("div");
+          line.className   = className;
+          line.textContent = text;
+          item.append(line);
+        }
       }
 
       function fetchRunItem(file) {

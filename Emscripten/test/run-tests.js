@@ -613,7 +613,14 @@ function committedRuns() {
 }
 
 function launcherLine({ file, run }) {
-  return { href: 'alto.html?run=runs/' + file, text: run.name + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none') };
+  return { href: 'alto.html?run=runs/' + file, text: run.name + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none'), description: run.description || null, help: run.help || null };
+}
+
+function launcherLines(page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => {
+    const shown = selector => item.querySelector(selector) === null ? null : item.querySelector(selector).textContent;
+    return { href: item.querySelector('a').getAttribute('href'), text: shown('a') + shown('.details'), description: shown('.description'), help: shown('.help') };
+  }));
 }
 
 async function testLauncherListsTheRuns(report, browser, origin) {
@@ -624,12 +631,30 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   await page.route(...WITHOUT_PROMS);
   await page.goto(origin + '/app/');
   await page.waitForFunction(count => document.querySelectorAll('#runs li').length >= count, runs.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => ({ href: item.querySelector('a').getAttribute('href'), text: item.textContent })));
-  report.check('app: the launcher, the root page of the site, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its control RAM and its drives', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
+  const shown = await launcherLines(page);
+  report.check('app: the launcher, the root page of the site, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its control RAM, its drives, its description and its help', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
   await page.click('#runs li a >> nth=0');
   await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== 'none', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const opened = await page.evaluate(() => ({ search: location.search, run: document.getElementById('altoRun') === null ? null : document.getElementById('altoRun').textContent }));
   report.check('app: a link of the launcher opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + (runs[0].run.controlRAM || '1K') + ' control RAM', JSON.stringify(opened));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin) {
+  const described = { name: 'Described', description: 'What this run is', help: 'Type ? at the Executive.', drive0: null };
+  const plain     = { name: 'Plain', drive0: null };
+  const context   = await browser.newContext();
+  const page      = await context.newPage();
+  const log       = watch(page);
+  await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(['described.json', 'plain.json']) }));
+  await page.route('**/runs/described.json', servedRun(described));
+  await page.route('**/runs/plain.json', servedRun(plain));
+  await page.goto(origin + '/app/');
+  await page.waitForFunction(() => document.querySelectorAll('#runs li').length >= 2, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = (await launcherLines(page)).map(line => ({ description: line.description, help: line.help }));
+  report.check('app: the launcher shows the description and the help of a run under its link, and nothing for a run with neither',
+        JSON.stringify(shown) === JSON.stringify([{ description: described.description, help: described.help }, { description: null, help: null }]), JSON.stringify(shown));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1288,6 +1313,7 @@ function independentChecks(browser, origin, long) {
     report => testAppWithNoRunBootsNothing(report, browser, origin),
     report => testAppSaysItCannotFetchTheRun(report, browser, origin),
     report => testLauncherListsTheRuns(report, browser, origin),
+    report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
     report => testLauncherLinksToOpenRun(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
