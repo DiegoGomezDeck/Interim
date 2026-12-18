@@ -21,12 +21,22 @@ bool InputPacer::isHolding() const {
   return _heldCycles < HOLD_CYCLES;
 }
 
+void InputPacer::applyFirstChange() {
+  _changes.applyFirstTo(_devices);
+  _heldCycles = 0;
+}
+
 void InputPacer::applyDueChange() {
   if (_changes.isEmpty() || isHolding()) {
     return;
   }
-  _changes.applyFirstTo(_devices);
-  _heldCycles = 0;
+  applyFirstChange();
+}
+
+void InputPacer::makeRoom() {
+  if (_changes.isFull()) {
+    applyFirstChange();
+  }
 }
 
 void InputPacer::changeKey(AltoKey key, bool down) {
@@ -34,6 +44,7 @@ void InputPacer::changeKey(AltoKey key, bool down) {
     return;
   }
   _keysDown[(int) key] = down;
+  makeRoom();
   _changes.addKey(key, down);
   applyDueChange();
 }
@@ -43,6 +54,7 @@ void InputPacer::changeMouseButton(MouseButton button, bool down) {
     return;
   }
   _mouseButtonsDown[(int) button] = down;
+  makeRoom();
   _changes.addMouseButton(button, down);
   applyDueChange();
 }
@@ -52,6 +64,7 @@ void InputPacer::changeKeysetKey(KeysetKey key, bool down) {
     return;
   }
   _keysetKeysDown[(int) key] = down;
+  makeRoom();
   _changes.addKeysetKey(key, down);
   applyDueChange();
 }

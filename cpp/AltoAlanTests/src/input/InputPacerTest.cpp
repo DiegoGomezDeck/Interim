@@ -163,3 +163,23 @@ TEST_CASE("InputPacer ignores a mouse button or keyset key pressed again while t
   pacer.elapse(HOLD_CYCLES);
   CHECK(readsAlike(devices, idle));
 }
+
+TEST_CASE("InputPacer applies its oldest held change at once when a host makes a change past InputChanges' 64 slots, so it loses no change and keeps their order") {
+  const InputDevices idle;
+  InputDevices       aDown;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  aDown.keyDown(AltoKey::A);
+  pacer.keyDown(AltoKey::A);
+  for (int change = 0; change < InputChanges::CAPACITY; change += 2) {
+    pacer.keyUp(AltoKey::A);
+    pacer.keyDown(AltoKey::A);
+  }
+  CHECK(readsAlike(devices, aDown));
+  pacer.keyUp(AltoKey::A);
+  CHECK(readsAlike(devices, idle));
+  for (int hold = 0; hold < InputChanges::CAPACITY; hold++) {
+    pacer.elapse(HOLD_CYCLES);
+  }
+  CHECK(readsAlike(devices, idle));
+}

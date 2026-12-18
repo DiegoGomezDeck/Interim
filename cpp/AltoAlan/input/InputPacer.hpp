@@ -32,7 +32,11 @@ private:
 
   bool isHolding() const;
 
+  void applyFirstChange();
+
   void applyDueChange();
+
+  void makeRoom();
 
   void changeKey(AltoKey key, bool down);
 
