@@ -116,49 +116,49 @@ assertPlaced() {
    assertEquals "$(cat "${RESTRICTED}/${path}" 2>&1)" "document at ${url}" "${test}"
 }
 
+documentUrl() {
+   grep -F "/$1 " <<< "${EXPECTED_DOCUMENTS}" | cut -d ' ' -f 1
+}
+
 downloadedUrls() {
    cut -d ' ' -f 1 "${RECORDED_DOWNLOADS}" 2>/dev/null | LC_ALL=C sort
 }
 
-SCHEMATICS="https://bitsavers.org/pdf/xerox/alto/schematics"
-EXPECTED_SCHEMATICS="216389H_Disk_Control_May78.pdf
-216389D_Disk_Control_Oct76.pdf
-AltoIIMaintSchem_1978.pdf
-AltoII_nonXM_Schematics.pdf
-216645B_AIM_XM.pdf
-216643A_CRAM_XM.pdf
-216642A_2K_XM_Control.pdf
-216695A_1K_XM_Control.pdf
-217115A_DIM_XM.pdf
-218094A_CTL2K.pdf
-218094B_CTL3K.pdf
-217812C_3kCRAM_Mar80.pdf
-217812E_CRAM3K.pdf"
-EXPECTED_MANUALS="https://bitsavers.org/pdf/xerox/alto/Alto_Hardware_Manual_Aug76.pdf
-https://bitsavers.org/pdf/xerox/alto/memos_1979/Alto_Hardware_Manual_May79.pdf
-https://bitsavers.org/pdf/xerox/alto/memos_1979/AltoHWRef.part1.pdf
-https://bitsavers.org/pdf/xerox/alto/memos_1979/AltoHWRef.part2.pdf"
-EXPECTED_URLS="$( (sed "s|^|${SCHEMATICS}/|" <<< "${EXPECTED_SCHEMATICS}"; echo "${EXPECTED_MANUALS}") | LC_ALL=C sort)"
+EXPECTED_DOCUMENTS="https://bitsavers.org/pdf/xerox/alto/schematics/216389H_Disk_Control_May78.pdf bitsavers/schematics/216389H_Disk_Control_May78.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/216389D_Disk_Control_Oct76.pdf bitsavers/schematics/216389D_Disk_Control_Oct76.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/AltoIIMaintSchem_1978.pdf bitsavers/schematics/AltoIIMaintSchem_1978.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/AltoII_nonXM_Schematics.pdf bitsavers/schematics/AltoII_nonXM_Schematics.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/216645B_AIM_XM.pdf bitsavers/schematics/216645B_AIM_XM.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/216643A_CRAM_XM.pdf bitsavers/schematics/216643A_CRAM_XM.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/216642A_2K_XM_Control.pdf bitsavers/schematics/216642A_2K_XM_Control.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/216695A_1K_XM_Control.pdf bitsavers/schematics/216695A_1K_XM_Control.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/217115A_DIM_XM.pdf bitsavers/schematics/217115A_DIM_XM.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/218094A_CTL2K.pdf bitsavers/schematics/218094A_CTL2K.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/218094B_CTL3K.pdf bitsavers/schematics/218094B_CTL3K.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/217812C_3kCRAM_Mar80.pdf bitsavers/schematics/217812C_3kCRAM_Mar80.pdf
+https://bitsavers.org/pdf/xerox/alto/schematics/217812E_CRAM3K.pdf bitsavers/schematics/217812E_CRAM3K.pdf
+https://bitsavers.org/pdf/xerox/alto/Alto_Hardware_Manual_Aug76.pdf bitsavers/manuals/Alto_Hardware_Manual_Aug76.pdf
+https://bitsavers.org/pdf/xerox/alto/memos_1979/Alto_Hardware_Manual_May79.pdf bitsavers/manuals/Alto_Hardware_Manual_May79.pdf
+https://bitsavers.org/pdf/xerox/alto/memos_1979/AltoHWRef.part1.pdf bitsavers/manuals/AltoHWRef.part1.pdf
+https://bitsavers.org/pdf/xerox/alto/memos_1979/AltoHWRef.part2.pdf bitsavers/manuals/AltoHWRef.part2.pdf"
+EXPECTED_URLS="$(cut -d ' ' -f 1 <<< "${EXPECTED_DOCUMENTS}" | LC_ALL=C sort)"
 
 installRecordingCurl
 installSandboxedScript
 
 runPlaceBitsaversDocuments > /dev/null
 assertEquals "$(downloadedUrls)" "${EXPECTED_URLS}" "place_bitsavers_documents downloads the pinned schematics and Hardware Manuals from bitsavers"
-assertContains "$(cat "${RECORDED_DOWNLOADS}")" "${SCHEMATICS}/216389H_Disk_Control_May78.pdf -f -s -S -L --retry 3 --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects and retries"
-while read -r schematic; do
-   assertPlaced "bitsavers/schematics/${schematic}" "${SCHEMATICS}/${schematic}" "place_bitsavers_documents places ${schematic} in restricted/bitsavers/schematics"
-done <<< "${EXPECTED_SCHEMATICS}"
-while read -r manual; do
-   assertPlaced "bitsavers/manuals/$(basename "${manual}")" "${manual}" "place_bitsavers_documents places $(basename "${manual}") in restricted/bitsavers/manuals"
-done <<< "${EXPECTED_MANUALS}"
+assertContains "$(cat "${RECORDED_DOWNLOADS}")" "$(documentUrl 216389H_Disk_Control_May78.pdf) -f -s -S -L --retry 3 --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects and retries"
+while read -r url path; do
+   assertPlaced "${path}" "${url}" "place_bitsavers_documents places $(basename "${path}") in restricted/$(dirname "${path}")"
+done <<< "${EXPECTED_DOCUMENTS}"
 
 rm -rf "${RESTRICTED}"
 runPlaceBitsaversDocuments > /dev/null
 assertEquals "$(downloadedUrls)" "" "place_bitsavers_documents does not download again the documents it already downloaded"
-assertPlaced "bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "${SCHEMATICS}/AltoIIMaintSchem_1978.pdf" "place_bitsavers_documents places the documents it already downloaded"
+assertPlaced "bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "$(documentUrl AltoIIMaintSchem_1978.pdf)" "place_bitsavers_documents places the documents it already downloaded"
 
-FAILING_URL="${SCHEMATICS}/216389H_Disk_Control_May78.pdf"
+FAILING_URL="$(documentUrl 216389H_Disk_Control_May78.pdf)"
 echo "${FAILING_URL}" > "${FAILING_URLS}"
 rm -f "${DOWNLOADS}/bitsavers/schematics/216389H_Disk_Control_May78.pdf"
 STATUS=0
