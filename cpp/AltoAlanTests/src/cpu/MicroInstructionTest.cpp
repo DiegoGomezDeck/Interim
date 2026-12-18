@@ -7,6 +7,11 @@
 #include "cpu/SpecialFunction2.hpp"
 
 
+TEST_CASE("MicroInstruction keeps the 32-bit word it decodes, which RDRAM reads a half of (manual 8.5)") {
+  const unsigned int word = 0x8765C321u;
+  CHECK(MicroInstruction(word).word() == word);
+}
+
 TEST_CASE("MicroInstruction NEXT is the low 10 bits, the address of the next microinstruction") {
   CHECK(MicroInstruction(0x000003FFu).next() == 0x3FF);
   CHECK(MicroInstruction(0xFFFFFC00u).next() == 0x000);

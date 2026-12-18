@@ -11,6 +11,7 @@ const MicroInstructionField MicroInstruction::LOAD_L = MicroInstructionField(10,
 const MicroInstructionField MicroInstruction::NEXT   = MicroInstructionField( 0, 10);
 
 MicroInstruction::MicroInstruction(unsigned int word) :
+  _word(word),
   _rsel(RSEL.extractFrom(word)),
   _aluf((ALUFunction) ALUF.extractFrom(word)),
   _bs((BusSource) BS.extractFrom(word)),
@@ -20,6 +21,10 @@ MicroInstruction::MicroInstruction(unsigned int word) :
   _loadL(LOAD_L.isSetIn(word)),
   _next(NEXT.extractFrom(word))
 {
+}
+
+unsigned int MicroInstruction::word() const {
+  return _word;
 }
 
 int MicroInstruction::rsel() const {

@@ -22,6 +22,7 @@ private:
   static const MicroInstructionField LOAD_L;
   static const MicroInstructionField NEXT;
 
+  const unsigned int     _word;
   const int              _rsel;
   const ALUFunction      _aluf;
   const BusSource        _bs;
@@ -33,6 +34,8 @@ private:
 
 public:
   explicit MicroInstruction(unsigned int word);
+
+  unsigned int word() const;
 
   int rsel() const;
 
