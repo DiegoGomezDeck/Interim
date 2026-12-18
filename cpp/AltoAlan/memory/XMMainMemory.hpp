@@ -27,6 +27,8 @@ private:
 
   int bank(Task task, bool extended) const;
 
+  void clearBankRegisters();
+
 public:
   explicit XMMainMemory(IOArea* ioArea);
 

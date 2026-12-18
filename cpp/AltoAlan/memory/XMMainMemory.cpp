@@ -9,7 +9,7 @@ XMMainMemory::XMMainMemory(IOArea* ioArea) :
   for (int address = 0; address < BANKS * BANK_WORDS; address++) {
     _words[address] = 0;
   }
-  resetBankRegisters();
+  clearBankRegisters();
 }
 
 bool XMMainMemory::isIOArea(int address) {
@@ -53,8 +53,12 @@ void XMMainMemory::write(int address, unsigned short word, Task task, bool exten
   }
 }
 
-void XMMainMemory::resetBankRegisters() {
+void XMMainMemory::clearBankRegisters() {
   for (int task = 0; task < TASKS; task++) {
     _bankRegisters[task] = 0;
   }
+}
+
+void XMMainMemory::resetBankRegisters() {
+  clearBankRegisters();
 }
