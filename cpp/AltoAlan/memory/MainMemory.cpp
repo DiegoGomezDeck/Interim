@@ -9,9 +9,7 @@ MainMemory::MainMemory(IOArea* ioArea) :
   for (int address = 0; address < BANKS * BANK_WORDS; address++) {
     _words[address] = 0;
   }
-  for (int task = 0; task < TASKS; task++) {
-    _bankRegisters[task] = 0;
-  }
+  resetBankRegisters();
 }
 
 bool MainMemory::isIOArea(int address) {
@@ -52,5 +50,11 @@ void MainMemory::write(int address, unsigned short word, Task task, bool extende
     _ioArea->write(address, word);
   } else {
     _words[bank(task, extended) * BANK_WORDS + address] = word;
+  }
+}
+
+void MainMemory::resetBankRegisters() {
+  for (int task = 0; task < TASKS; task++) {
+    _bankRegisters[task] = 0;
   }
 }

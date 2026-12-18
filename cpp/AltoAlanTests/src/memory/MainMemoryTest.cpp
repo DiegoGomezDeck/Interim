@@ -93,3 +93,24 @@ TEST_CASE("MainMemory reads and writes the I/O area, 177000B to 177777B, in the 
   CHECK(devices.read(ioAddress) == word);
   CHECK(memory.read(ioAddress, Task::KSEC, false) == word);
 }
+
+TEST_CASE("MainMemory resets every extended memory bank register to 0, as booting does, and keeps the words in memory (manual 2.3 EXTENDED MEMORY; ContrAlto 2 Memory.SoftReset)") {
+  const int            firstBank = 0177740;
+  const int            tasks     = 16;
+  const int            address   = 01234;
+  const unsigned short bank1     = 000004;
+  const unsigned short word      = 0123456;
+  const unsigned short cleared   = 0177760;
+  MainMemory           memory(&NO_DEVICES);
+  for (int task = 0; task < tasks; task++) {
+    memory.write(firstBank + task, 017);
+  }
+  memory.write(firstBank, bank1);
+  memory.write(address, word);
+  memory.resetBankRegisters();
+  for (int task = 0; task < tasks; task++) {
+    CHECK(memory.read(firstBank + task) == cleared);
+  }
+  memory.write(firstBank, bank1);
+  CHECK(memory.read(address) == word);
+}
