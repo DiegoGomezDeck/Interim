@@ -11,13 +11,14 @@
 class KeysetLayout {
 private:
   static constexpr double SPACING = 8;
-  static constexpr int    KEYS    = 5;
 
   const PageRect _area;
 
   double keyWidth() const;
 
 public:
+  static constexpr int KEYS = 5;
+
   explicit KeysetLayout(const PageRect& area);
 
   PageRect frameOf(KeysetKey key) const;
