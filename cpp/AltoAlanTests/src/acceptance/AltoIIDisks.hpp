@@ -12,6 +12,10 @@ public:
 
   static bool present(const std::string& disk);
 
+  static std::string goodDiabloPath(const std::string& disk);
+
+  static bool goodDiabloPresent(const std::string& disk);
+
 };
 
 
