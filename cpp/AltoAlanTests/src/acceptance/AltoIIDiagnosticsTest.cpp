@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIDiagnosticRun.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "display/FrameBuffer.hpp"
 #include "input/AltoKey.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
@@ -33,5 +34,35 @@ TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from di
   CHECK(screen.showsInverse("Pass    14, testing  17005 to 176777 in bank     0"));
   CHECK(screen.showsInverse("0 Bad main memory chips"));
   CHECK(screen.showsInverse("0 Bad control memory chips"));
+  CHECK(std::filesystem::is_regular_file(png));
+}
+
+static int blackPixelsBetween(const FrameBuffer& frame, int top, int bottom) {
+  int black = 0;
+  for (int y = top; y < bottom; y++) {
+    for (int x = 0; x < FrameBuffer::WIDTH; x++) {
+      black += frame.isBlack(x, y) ? 1 : 0;
+    }
+  }
+  return black;
+}
+
+TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, counts its own passes at the top of the screen in Gacha12: \"0 passes\" at 1200000000, \"1 pass\" at 1400000000, and shows no error in the band where it reports them, a third of the way down the screen (Alto User's Primer, Checking out your machine); written to build/AltoAlanTests/madtest.png" * doctest::skip(WITHOUT_DIAG)) {
+  const int           noPassCycle  = 1200000000;
+  const int           onePassCycle = 1400000000;
+  const int           errorsTop    = 136;
+  const int           errorsBottom = 290;
+  const ALFont        gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
+  AltoIIDiagnosticRun run("diag.dsk", onePassCycle);
+  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::M, AltoKey::A, AltoKey::D, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
+  run.runUntil(noPassCycle);
+  CHECK(ScreenText(run.frameBuffer(), gacha12).shows("MAD error summary Alto 42#, 0 passes"));
+  run.runUntil(onePassCycle);
+  const std::string png = run.writeScreen("madtest.png");
+  MESSAGE("MADTEST's screen after one pass is in " << png);
+  const ScreenText screen(run.frameBuffer(), gacha12);
+  CHECK(screen.shows("MadTest of May 22, 1979"));
+  CHECK(screen.shows("MAD error summary Alto 42#, 1 pass"));
+  CHECK(blackPixelsBetween(run.frameBuffer(), errorsTop, errorsBottom) == 0);
   CHECK(std::filesystem::is_regular_file(png));
 }
