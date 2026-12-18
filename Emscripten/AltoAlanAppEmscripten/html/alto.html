@@ -133,12 +133,16 @@
         DRIVES.forEach(function(drive, unit) { document.getElementById(drive.download).disabled = !packs[unit]; });
       }
 
-      function downloadPack(unit) {
+      function download(blob, name) {
         var link = document.createElement("a");
-        link.href     = URL.createObjectURL(new Blob([Module.packImage(unit)], { type: "application/octet-stream" }));
-        link.download = runningPacks[unit].name.split("/").pop();
+        link.href     = URL.createObjectURL(blob);
+        link.download = name;
         link.click();
         setTimeout(function() { URL.revokeObjectURL(link.href); }, REVOKE_MILLIS);
+      }
+
+      function downloadPack(unit) {
+        download(new Blob([Module.packImage(unit)], { type: "application/octet-stream" }), runningPacks[unit].name.split("/").pop());
       }
 
       function start(proms, packs) {
