@@ -236,7 +236,6 @@ public class Processor {
       _emulatorFunctions.resetSRegisterBank();
       _mainMemory.resetBankRegisters();
       _priorityEncoder.assertWakeup(Task.KSEC);
-      _priorityEncoder.removeWakeup(Task.KWD);
       fetch();
    }
 

@@ -88,6 +88,10 @@ public class DiskController {
       _kstat = Word16.fromInt(_kstat & 0xFFFF & ~(bits & 0xFFFF));
    }
 
+   private void setSTSKENA() {
+      _wakeups.assertWakeup(Task.KSEC);
+   }
+
    private void nextSector() {
       _sector          = (_sector + 1) % DiskController.SECTORS;
       _kstat           = Word16.fromInt((_kstat & 0xFFFF & ~(DiskController.SECTOR_BITS & 0xFFFF)) | (_sector << DiskController.SECTOR_SHIFT));
@@ -231,6 +235,7 @@ public class DiskController {
       _wordTime.connect(this);
       _seclateTime.connect(this);
       _seekStep.connect(this);
+      setSTSKENA();
       _scheduler.schedule(_sectorPulse, 0);
    }
 
@@ -360,7 +365,7 @@ public class DiskController {
          _scheduler.schedule(_sectorPulse, DiskController.SECTOR_NANOSECONDS - skew);
          return;
       }
-      _wakeups.assertWakeup(Task.KSEC);
+      setSTSKENA();
       _seclate        = false;
       _seclateEnabled = true;
       clearKSTAT(DiskController.DATALATE);
