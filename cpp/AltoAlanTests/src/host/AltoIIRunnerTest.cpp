@@ -1,8 +1,6 @@
 #include "doctest.h"
 
 #include "AltoIIRunner.hpp"
-#include "NOPMicroInstructionMemoryFake.hpp"
-#include "ZeroConstantMemoryFake.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
@@ -13,6 +11,8 @@
 #include "disk/DiskUnit.hpp"
 #include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
+#include "fakes/NOPMicroInstructionMemoryFake.hpp"
+#include "fakes/ZeroConstantMemoryFake.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "hashing/FNV1a.hpp"
