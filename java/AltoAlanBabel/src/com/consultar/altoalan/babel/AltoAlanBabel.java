@@ -35,7 +35,7 @@ public class AltoAlanBabel {
             new SameNameSourceConvention("GlobalMembers"));
       final BabelOptimizations optimizations  = new BabelOptimizations().omitsSuperfluousDispose();
       final Path               words          = CORE.resolve("words");
-      final List<Path>         castExemptions = List.of(words.resolve("Word16.hpp"), words.resolve("Word16.cpp"));
+      final List<Path>         castExemptions = List.of(words.resolve("Conversions.hpp"), words.resolve("Conversions.cpp"));
       return new TranslationOptions(rules, conventions, optimizations, castExemptions);
    }
 
