@@ -2,54 +2,61 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AltoAlan</title>
     <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="altoalan.css">
     <style>
-      body { margin: 16px; font: 14px sans-serif; background: #444; color: #eee; }
-      a { color: #9cf; }
-      #altoControls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-      #altoRunInfo { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+      .masthead { flex-wrap: wrap; }
+      #altoRunName { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+      #altoRun { font-weight: 600; }
+      #altoRunInfo { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: 1240px; margin: 0 auto; padding: 12px 24px 0; }
       #altoRunInfo span:empty { display: none; }
-      #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; }
-      #altoScreen:focus { box-shadow: 0 0 0 2px #7af; }
-      #altoDesk { display: flex; gap: 24px; align-items: flex-start; }
-      #altoBanner { margin: 0; font: 12px/1.2 monospace; color: #ccc; }
-      #altoSpeed { margin-top: 8px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: #ccc; }
-      #altoSpeed.slow { color: #f66; }
-      #altoActivity { margin-top: 10px; width: 606px; box-sizing: border-box; padding: 8px 10px; background: #191919; color: #efefef; font: 12px sans-serif; font-variant-numeric: tabular-nums; border-radius: 4px; }
-      #altoActivity .heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-      #altoActivity .note { color: #9c9c9c; }
-      #activityState { font-weight: bold; }
-      #activityBar { display: flex; gap: 2px; height: 12px; margin-bottom: 6px; background: #2a2a2a; border-radius: 4px; overflow: hidden; }
+      #altoHelp { color: var(--muted); }
+      #altoDesk { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: 16px 24px 24px; }
+      #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
+      #altoScreen:focus { box-shadow: 0 0 0 2px var(--accent), 0 8px 30px rgba(0, 0, 0, 0.5); }
+      #altoSpeed { margin-top: 10px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+      #altoSpeed.slow { color: var(--danger); }
+      aside { display: flex; flex-direction: column; gap: 16px; flex: 1; min-width: 300px; max-width: 420px; }
+      .panel { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+      .panel h2 { margin: 0 0 10px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+      .drive + .drive { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+      .drive .label { display: block; color: var(--muted); font-size: 12px; }
+      .drive .pack { display: block; margin: 2px 0 8px; overflow-wrap: anywhere; }
+      .drive .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      #altoStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+      #altoMouseHelp p { margin: 0 0 6px; color: var(--muted); }
+      #altoMouseHelp ul { margin: 0; padding: 0; list-style: none; }
+      #altoMouseHelp li { padding: 2px 0; }
+      #altoBanner { margin: 0; color: var(--faint); font: 10px/1.2 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+      #altoActivity { margin-top: 12px; width: 606px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+      #altoActivity .heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+      #altoActivity .note { color: var(--muted); }
+      #activityState { font-weight: 600; }
+      #activityBar { display: flex; gap: 2px; height: 10px; margin-bottom: 8px; background: var(--surface-high); border-radius: 5px; overflow: hidden; }
       #activityBar span { display: block; height: 100%; min-width: 0; }
       #activityBar span[hidden] { display: none; }
       #activityTasks { display: grid; grid-template-columns: repeat(4, auto auto); gap: 2px 10px; margin-bottom: 6px; justify-content: start; }
       #activityTasks [data-task] { display: contents; }
       #activityTasks .name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: var(--group); }
-      #activityTasks .cycles { text-align: right; color: #9c9c9c; }
+      #activityTasks .cycles { text-align: right; color: var(--muted); }
       #altoActivity .row { margin-top: 4px; }
-      #altoActivity .light { display: inline-block; padding: 0 4px; margin-left: 4px; border-radius: 3px; background: #2a2a2a; color: #6c6c6c; }
-      #altoActivity .light.lit { background: #efefef; color: #191919; }
-      #altoActivity code { font: 12px monospace; }
+      #altoActivity .light { display: inline-block; padding: 0 5px; margin-left: 4px; border-radius: 4px; background: var(--surface-high); color: var(--faint); }
+      #altoActivity .light.lit { background: var(--text); color: var(--background); }
+      #altoActivity code { border: 0; background: none; padding: 0; font-size: 12px; }
     </style>
   </head>
   <body>
-    <div id="altoControls">
-      <span>Run: <span id="altoRun">none</span></span>
+    <header class="masthead">
+      <h1 class="brand">AltoAlan</h1>
+      <a id="altoRuns" class="button" href="./">Runs…</a>
+      <div id="altoRunName"><span id="altoRun">none</span></div>
+      <span class="spacer"></span>
       <button type="button" id="altoOpenRun" disabled>Open run…</button>
-      <input type="file" id="altoRunFile" accept=".json" hidden>
-      <a id="altoRuns" href="./">Runs…</a>
       <button type="button" id="altoScreenshot" disabled>Screenshot</button>
-      <span>Drive 0: <span id="altoPack0"></span></span>
-      <button type="button" id="altoChoose0" disabled>From my computer…</button>
-      <button type="button" id="altoDownload0" disabled>Download pack</button>
-      <span>Drive 1: <span id="altoPack1"></span></span>
-      <button type="button" id="altoChoose1" disabled>From my computer…</button>
-      <button type="button" id="altoDownload1" disabled>Download pack</button>
-      <input type="file" id="altoDriveFile0" accept=".dsk" hidden>
-      <input type="file" id="altoDriveFile1" accept=".dsk" hidden>
-      <span id="altoStatus">Loading AltoAlan ...</span>
-    </div>
+      <input type="file" id="altoRunFile" accept=".json" hidden>
+    </header>
     <div id="altoRunInfo"><span id="altoDescription"></span><span id="altoHelp"></span></div>
     <div id="altoDesk">
       <div>
@@ -68,7 +75,43 @@
           <div class="row">DAC <span id="activityDAC">0</span> samples/frame</div>
         </section>
       </div>
-      <pre id="altoBanner"></pre>
+      <aside>
+        <section class="panel" aria-label="Drives">
+          <h2>Drives</h2>
+          <div class="drive">
+            <span class="label">Drive 0</span>
+            <span id="altoPack0" class="pack"></span>
+            <div class="actions">
+              <button type="button" id="altoChoose0" disabled>From my computer…</button>
+              <button type="button" id="altoDownload0" disabled>Download pack</button>
+            </div>
+            <input type="file" id="altoDriveFile0" accept=".dsk" hidden>
+          </div>
+          <div class="drive">
+            <span class="label">Drive 1</span>
+            <span id="altoPack1" class="pack"></span>
+            <div class="actions">
+              <button type="button" id="altoChoose1" disabled>From my computer…</button>
+              <button type="button" id="altoDownload1" disabled>Download pack</button>
+            </div>
+            <input type="file" id="altoDriveFile1" accept=".dsk" hidden>
+          </div>
+        </section>
+        <section class="panel" aria-label="Status">
+          <h2>Status</h2>
+          <p id="altoStatus">Loading AltoAlan ...</p>
+        </section>
+        <section class="panel" id="altoMouseHelp" aria-label="Mouse">
+          <h2>Mouse</h2>
+          <p>Click the screen to capture the mouse; Esc releases it.</p>
+          <ul>
+            <li>Left button: RED</li>
+            <li>Middle button or Option+click (Alt+click): YELLOW</li>
+            <li>Right button or two-finger click: BLUE</li>
+          </ul>
+        </section>
+        <pre id="altoBanner"></pre>
+      </aside>
     </div>
 
     <script src="MarkedText.js"></script>

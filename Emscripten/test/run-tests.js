@@ -1080,7 +1080,8 @@ async function drives(page) {
   return page.evaluate(() => [0, 1].map(unit => {
     const pack   = document.getElementById('altoPack' + unit);
     const choose = document.getElementById('altoChoose' + unit);
-    return { label: pack === null ? null : pack.parentElement.firstChild.textContent.trim(), pack: pack === null ? null : pack.textContent, choose: choose === null ? null : choose.textContent };
+    const drive  = pack === null ? null : pack.closest('.drive');
+    return { label: drive === null ? null : drive.querySelector('.label').textContent, pack: pack === null ? null : pack.textContent, choose: choose === null ? null : choose.textContent };
   }));
 }
 
@@ -1113,7 +1114,7 @@ async function testAppShowsThePackOfEachDrive(report, browser, origin) {
   report.check('app: a run with no system is the Alto II XM, and with no controlRAM has the Alto II\'s standard 1K control RAM', run === 'Two drives, Alto II XM, 1K control RAM', JSON.stringify(run));
   const shown = await drives(page);
   report.check('app: shows each drive, Drive 0 and Drive 1, with the pack its run names and a From my computer… button',
-        JSON.stringify(shown) === JSON.stringify([{ label: 'Drive 0:', pack: 'contralto2/Disks/xmsmall.dsk', choose: 'From my computer…' }, { label: 'Drive 1:', pack: 'contralto2/Disks/games.dsk', choose: 'From my computer…' }]), JSON.stringify(shown));
+        JSON.stringify(shown) === JSON.stringify([{ label: 'Drive 0', pack: 'contralto2/Disks/xmsmall.dsk', choose: 'From my computer…' }, { label: 'Drive 1', pack: 'contralto2/Disks/games.dsk', choose: 'From my computer…' }]), JSON.stringify(shown));
   const pickers = await page.evaluate(() => ['altoPROMs', 'altoDisk', 'altoStart', 'altoDrive0', 'altoDrive1'].filter(id => document.getElementById(id) !== null).concat(Array.from(document.querySelectorAll('select')).map(select => select.id)));
   report.check('app: has no PROM file picker, no disk file picker, no Start button and no dropdown of server packs: the URL names what the Alto runs and it starts by itself', pickers.length === 0, JSON.stringify(pickers));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -1122,6 +1123,55 @@ async function testAppShowsThePackOfEachDrive(report, browser, origin) {
 
 async function urlParameters(page) {
   return page.evaluate(() => ({ parameters: Array.from(new URLSearchParams(location.search).entries()).sort().map(entry => entry.join('=')).join('&'), history: history.length }));
+}
+
+function controlPlaces() {
+  const box     = element => element.getBoundingClientRect();
+  const header  = document.querySelector('header');
+  const inside  = (container, ids) => ids.every(id => container !== null && container.contains(document.getElementById(id)));
+  const drives  = [0, 1].map(unit => {
+    const group = document.getElementById('altoPack' + unit).closest('.drive');
+    return group !== null && group.querySelector('.label').textContent === 'Drive ' + unit && inside(group, ['altoChoose' + unit, 'altoDownload' + unit]);
+  });
+  const screen  = box(document.getElementById('altoScreen'));
+  const panel   = document.querySelector('aside');
+  return {
+    header:        inside(header, ['altoRuns', 'altoRun', 'altoOpenRun', 'altoScreenshot']),
+    drives,
+    drivesInPanel: inside(panel, ['altoPack0', 'altoPack1', 'altoStatus', 'altoMouseHelp']),
+    panelBeside:   panel !== null && box(panel).left >= screen.right && box(panel).top < screen.bottom,
+    screenBelow:   header !== null && screen.top >= box(header).bottom,
+    overflows:     document.documentElement.scrollWidth > window.innerWidth
+  };
+}
+
+async function testAppGroupsItsControls(report, browser, origin) {
+  const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+  const page    = await context.newPage();
+  const log     = watch(page);
+  await page.route(...WITHOUT_PROMS);
+  await page.goto(origin + '/app/alto.html' + XMSMALL_RUN);
+  await statusOnceSettled(page);
+  const places = await page.evaluate(controlPlaces);
+  report.check('app: a header holds Runs…, the run and its control RAM, Open run… and Screenshot; a panel beside the screen holds each drive, its pack, From my computer… and Download pack grouped under Drive 0 and Drive 1, the status and the mouse help; the screen sits under the header, with no sideways scrolling',
+        JSON.stringify(places) === JSON.stringify({ header: true, drives: [true, true], drivesInPanel: true, panelBeside: true, screenBelow: true, overflows: false }), JSON.stringify(places));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+const MOUSE_HELP_LINES = ['Click the screen to capture the mouse; Esc releases it.', 'Left button: RED', 'Middle button or Option+click (Alt+click): YELLOW', 'Right button or two-finger click: BLUE'];
+
+async function testAppAlwaysShowsTheMouseHelp(report, browser, origin) {
+  const shown = [];
+  for (const query of ['', '?run=runs/plain.json', XMSMALL_RUN]) {
+    const { context, page, log } = await openApp(browser, origin, [], query, [WITHOUT_PROMS, ['**/runs/plain.json', servedRun({ name: 'Plain', drive0: null })]]);
+    await statusOnceSettled(page);
+    shown.push(await page.evaluate(() => { const help = document.getElementById('altoMouseHelp'); return help === null ? null : Array.from(help.querySelectorAll('li, p')).map(line => line.textContent); }));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+  report.check('app: always shows a mouse help, with no run, with a run with no help and with a run with help: click the screen to capture the mouse, Esc releases it, left RED, middle or Option+click (Alt+click) YELLOW, right or two-finger click BLUE',
+        shown.every(lines => JSON.stringify(lines) === JSON.stringify(MOUSE_HELP_LINES)), JSON.stringify(shown));
 }
 
 async function drivesDisabled(page) {
@@ -1634,6 +1684,8 @@ function independentChecks(browser, origin, long) {
     report => testAppBootsARunOfTheAltoI(report, browser, origin),
     report => testTheMusicRunIsAnAltoIAndSaysWhatToType(report),
     report => testAppShowsThePackOfEachDrive(report, browser, origin),
+    report => testAppGroupsItsControls(report, browser, origin),
+    report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
     report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
     report => testAppShowsAnIdleActivityPanel(report, browser, origin),
