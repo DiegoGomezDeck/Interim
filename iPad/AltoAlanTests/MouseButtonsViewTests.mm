@@ -40,6 +40,12 @@ using Events = std::vector<std::string>;
   XCTAssertEqualObjects(titles, (@[ @"RED", @"YELLOW", @"BLUE" ]));
 }
 
+- (void)testTitlesTheButtonsInBoldAsLargeAsTheMockupOfTheKeyboardPanel {
+  for (UIView* button in _view.subviews) {
+    XCTAssertEqualObjects(((UILabel*) button).font, [UIFont boldSystemFontOfSize:14]);
+  }
+}
+
 - (void)testListensToEveryFingerOnIt {
   XCTAssertTrue(_view.multipleTouchEnabled);
 }

@@ -9,6 +9,7 @@
 
 static const CGFloat CORNER_RADIUS = 10;
 static const CGFloat TINT_ALPHA    = 0.3;
+static const CGFloat TITLE_SIZE    = 14;
 
 @implementation MouseButtonsView {
   std::unique_ptr<MouseButtonTouches> _touches;
@@ -34,7 +35,7 @@ static const CGFloat TINT_ALPHA    = 0.3;
   button.text                      = title;
   button.textColor                 = color;
   button.textAlignment             = NSTextAlignmentCenter;
-  button.font                      = [UIFont boldSystemFontOfSize:UIFont.smallSystemFontSize];
+  button.font                      = [UIFont boldSystemFontOfSize:TITLE_SIZE];
   button.adjustsFontSizeToFitWidth = YES;
   button.backgroundColor           = [color colorWithAlphaComponent:TINT_ALPHA];
   button.layer.cornerRadius        = CORNER_RADIUS;
