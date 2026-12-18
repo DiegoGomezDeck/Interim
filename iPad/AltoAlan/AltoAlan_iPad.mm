@@ -4,16 +4,18 @@
 
 #import <QuartzCore/QuartzCore.h>
 
+#include "AltoIIXMSystem.hpp"
 #include "disk/DiskUnit.hpp"
 
 
-static const double MILLIS_PER_SECOND = 1000;
+static const double         MILLIS_PER_SECOND = 1000;
+static const AltoIIXMSystem ALTO_II_XM;
 
 AltoAlan_iPad::AltoAlan_iPad(const std::string& promFolder, const std::string& diskPath) :
   _proms(promFolder),
   _controlMemory(),
   _pack(diskPath),
-  _session(&_proms, &_controlMemory, this),
+  _session(&_proms, &ALTO_II_XM, &_controlMemory, this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
   _input(_session.input())
 {
