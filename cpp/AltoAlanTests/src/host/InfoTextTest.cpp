@@ -59,7 +59,7 @@ static std::vector<std::string> textsFrom(const std::vector<InfoLine>& lines, si
   return texts;
 }
 
-TEST_CASE("InfoText ends with how the iPad's fingers, mouse and keyboard work the Alto, as the web's Mouse panel does for its mouse, and where to read this info") {
+TEST_CASE("InfoText ends with how the iPad's fingers, mouse, keyboard and keyset work the Alto, as the web's Mouse panel does for its mouse, and where to read this info") {
   const std::vector<std::string> help = {
     "Mouse",
     "Drag a finger on the screen to move the mouse; a tap clicks RED.",
@@ -67,13 +67,15 @@ TEST_CASE("InfoText ends with how the iPad's fingers, mouse and keyboard work th
     "A USB or Bluetooth mouse moves it too: left button RED, middle YELLOW, right BLUE, and Option with the left button YELLOW.",
     "Keyboard",
     "Swipe up from the bottom edge for the Alto's keyboard, or type on a hardware one.",
+    "Keyset",
+    "Swipe in from the left edge for the keyset's five keys, 0 to 4: a finger holds each one, several at once for a chord, as F5 to F9 of a hardware keyboard do.",
     "Screen",
     "Pinch it for whole pixels, spread two fingers to fill the page.",
     "Info",
     "Swipe in from the right edge to read this info whenever the room around the screen hides it, and for the Runs button."
   };
   CHECK(textsFrom(InfoText::of(PINBALL), 7) == help);
-  CHECK(linesOf(PINBALL, InfoStyle::HEADING).size() == 5);
+  CHECK(linesOf(PINBALL, InfoStyle::HEADING).size() == 6);
 }
 
 TEST_CASE("InfoText tells the status of a running Alto as the web does, and its speed once measured") {
