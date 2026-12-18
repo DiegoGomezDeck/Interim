@@ -37,8 +37,9 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
     page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
-  in `<pre id="altoBanner">` next to the canvas), `html/index.html` and `html/runs/`: the run files and the launcher,
-  `index.html`; the build writes `runs/index.json` with `tools/list-runs.sh` (see "Runs").
+  in `<pre id="altoBanner">` next to the canvas), `html/index.html` (the launcher, the root of the site),
+  `html/alto.html` (the page that runs the Alto) and `html/runs/` (the run files); the build writes `runs/index.json`
+  with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
@@ -47,11 +48,11 @@ This folder is outside `cpp/`, so Babel never converts it.
   faster than 1.05×). It checks that the speed line is light red, `rgb(255, 102, 102)`, only when the ratio it shows is
   below 1.00×, and that it is light red on a 10 Hz display, where a frame runs at most 50 ms of cycles, so the Alto runs
   at half speed. It checks the page's runs and drives (see "Runs"), runs served by a route when no committed one fits:
-  with the resources, the default run, `run`, a run with drive1, with no pack in drive 0, a missing pack, a reset per
+  with the resources, `runs/xmsmall.json`, `run`, a run with drive1, with no pack in drive 0, a missing pack, a reset per
   drive change, a pack and a run from the computer through the file chooser, Smalltalk-80 with the 3K control RAM (and
-  not with 1K) when `restricted/disks/diablo/good/` has the packs; with or without them, a missing or wrong run, missing
+  not with 1K) when `restricted/disks/diablo/good/` has the packs; with or without them, no run, a missing or wrong run, missing
   PROMs or `ROM/ACSOURCE.NEW` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
-  launcher, Download pack (see "Download pack").
+  launcher and its Open run…, Download pack (see "Download pack").
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks four at a time, each in its own browser context (`ALTOALAN_CONCURRENT_CHECKS` sets
   how many), the Smalltalk-80 runs, the longest, first, then alone those that measure the page's speed, and writes every
@@ -66,7 +67,7 @@ Chromium):
 ```
 ./build-wasm.sh MODE=release        # build/AltoAlanEmscripten/release/app/
 ./test-wasm.sh                      # unit and browser tests in headless Chrome (release; or debug)
-./serve-wasm.sh                     # http://127.0.0.1:8000/ boots runs/xmsmall.json
+./serve-wasm.sh                     # http://127.0.0.1:8000/ lists the runs
 make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit tests with clang++
 ```
 
@@ -101,7 +102,7 @@ shows each error with its file and line; `run-tests.js` checks it in Chrome and 
 with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
 (`JSC_EXECUTABLE` names another; on Linux `apt-get install libjavascriptcoregtk-bin`); without it the check is skipped.
 
-It also opens the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boots its default run there
+It also opens the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boots `runs/xmsmall.json` there
 and fails on any error the page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
 `WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` it starts `Xvfb`); otherwise it is skipped.
 
@@ -126,7 +127,7 @@ A run file only names files, so the runs are committed in `AltoAlanAppEmscripten
 
 | Run | Control RAM | Drive 0 | At the Executive |
 |---|---|---|---|
-| `xmsmall.json` (the default) | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76 |
+| `xmsmall.json` | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76 |
 | `games.json`, `diag.json`, `bcpl.json`, `animation.json`, `music.json`, `nonprog.json`, `bravox54.json` | 1K | `contralto2/Disks/<name>.dsk` | |
 | `st80-maststlk.json` | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
 | `st80-asprstlk.json` | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
@@ -136,12 +137,15 @@ The PROMs always come from `restricted/contralto2/ROM/` (`AltoII/U55`... `C3` an
 
 ### The URL
 
-The page reads its URL once and boots by itself, with no Start button. Its only parameter is `run`, the run file
-relative to the page; with none it boots `runs/xmsmall.json`:
+`alto.html` reads its URL once and boots by itself, with no Start button. Its only parameter is `run`, the run file
+relative to the page:
 
 ```
-http://127.0.0.1:8000/?run=runs/st80-maststlk.json
+http://127.0.0.1:8000/alto.html?run=runs/st80-maststlk.json
 ```
+
+With no `run` it boots nothing and fetches nothing: its status says to choose a run in Runs… or to open one with
+Open run….
 
 The page fetches the run, then the PROMs, then the packs, and starts the Alto with the run's control RAM. A run that
 cannot be fetched, is not JSON, has no `drive0` or names a control RAM other than 1K or 3K is refused before anything
@@ -149,8 +153,9 @@ else is fetched; a missing PROM or pack is named with its folder.
 
 ### The launcher
 
-`runs/index.html` lists every run with a link to `../index.html?run=runs/<file>`, its name, its control RAM and its
-drives; the page links to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build
+`index.html`, the root of the site (`http://127.0.0.1:8000/`), lists every run with a link to
+`alto.html?run=runs/<file>`, its name, its control RAM and its drives, and links to `alto.html` with no run as Open
+run…; `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build
 writes with `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
 
 ### Open run…, From my computer… and resets
