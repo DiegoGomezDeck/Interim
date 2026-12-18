@@ -30,7 +30,7 @@ ifeq ($(PLATFORM),wasm)
   UNIT_CXX     := em++
   UNIT_RUN     := node
   UNIT_NAME    := AltoAlanEmscriptenUnitTests.js
-  UNIT_FLAGS   := -fexceptions
+  UNIT_FLAGS   := -fwasm-exceptions
   UNIT_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB -sFORCE_FILESYSTEM=1 \
                   -sEXPORTED_RUNTIME_METHODS=FS,ENV $(BROWSER_FLAGS)
 else ifeq ($(PLATFORM),native)
@@ -76,8 +76,8 @@ UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp)
 
 OBJ_DIR := $(BUILD_DIR)/obj
 
-WASM_FLAGS   := $(COMMON_FLAGS) -fexceptions
-WASM_LDFLAGS := -lembind -sDYNAMIC_EXECUTION=0 -fexceptions -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
+WASM_FLAGS   := $(COMMON_FLAGS) -fwasm-exceptions
+WASM_LDFLAGS := -lembind -sDYNAMIC_EXECUTION=0 -fwasm-exceptions -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
 
 BROWSER_TEST_SOURCES := $(wildcard $(BROWSER_TEST_DIR)/*.cpp)
 APP_SOURCES          := $(APP_DIR)/main.cpp
