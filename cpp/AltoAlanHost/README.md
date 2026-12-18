@@ -13,6 +13,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   frame loop (`CADisplayLink`), draws `screen()`, feeds `input()` and connects its audio output with
   `connectAudioSink`.
 - Screen: `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
+  `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives
+  every Alto point the same whole number of pixels.
 - Running: `AltoIIRunner` (the cycles of a frame; halts at what is not emulated yet), `RealTimePacer` (the cycles a
   real Alto runs in the time since the previous frame).
 - Runs: `SystemName` and `AltoSystem` (`AltoISystem`, `AltoIIXMSystem`: the Alto a run names, with its PROMs, system
