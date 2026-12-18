@@ -634,6 +634,23 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   await context.close();
 }
 
+async function testLauncherLinksToOpenRun(report, browser, origin) {
+  const context = await browser.newContext();
+  const page    = await context.newPage();
+  const log     = watch(page);
+  await page.goto(origin + '/app/');
+  const link = await page.evaluate(() => { const openRun = document.getElementById('openRun'); return openRun === null ? null : { href: openRun.getAttribute('href'), text: openRun.textContent }; });
+  report.check('app: the launcher links to alto.html with no run, as Open run…, to open a run from the computer', link !== null && link.href === 'alto.html' && link.text === 'Open run…', JSON.stringify(link));
+  if (link !== null) {
+    await page.click('#openRun');
+    await page.waitForFunction(() => window.altoAlanReady === true, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  }
+  const opened = await page.evaluate(() => ({ path: location.pathname + location.search, openRun: document.getElementById('altoOpenRun') !== null && !document.getElementById('altoOpenRun').disabled }));
+  report.check('app: the link opens alto.html with no run, its Open run… ready', opened.path === '/app/alto.html' && opened.openRun, JSON.stringify(opened));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppLinksToTheLauncher(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   const link = await page.evaluate(() => { const runs = document.getElementById('altoRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; });
@@ -1271,6 +1288,7 @@ function independentChecks(browser, origin, long) {
     report => testAppWithNoRunBootsNothing(report, browser, origin),
     report => testAppSaysItCannotFetchTheRun(report, browser, origin),
     report => testLauncherListsTheRuns(report, browser, origin),
+    report => testLauncherLinksToOpenRun(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
