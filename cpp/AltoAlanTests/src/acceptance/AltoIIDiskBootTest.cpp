@@ -3,6 +3,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -63,11 +64,13 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   DiskPackFile              pack(AltoIIDisks::path(disk));
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   checkRun(alto, mainMemory, cycles, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
@@ -81,12 +84,14 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
@@ -147,6 +152,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
   InputDevices              devices;
@@ -154,6 +160,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   FNV1a                     trace;
+  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
@@ -181,11 +188,13 @@ TEST_CASE("Alto II with no pack in its drives, the display running: 300000 micro
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   FNV1a                     trace;
+  alto.configureDispatchPROM(dispatch.prom());
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
     AltoIIHashes::addState(trace, alto.processor());

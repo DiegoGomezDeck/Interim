@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -42,6 +43,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   AudioDAC                  dac(&devices);
@@ -49,6 +51,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
+  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {

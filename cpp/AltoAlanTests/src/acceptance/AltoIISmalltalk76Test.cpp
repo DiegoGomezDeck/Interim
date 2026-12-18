@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionBank.hpp"
@@ -168,6 +169,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   AudioDAC                  dac(&devices);
@@ -175,6 +177,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   TypedRun                  run(alto, mainMemory, schedule, classesCycle);
+  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   typeResumeXMSmallBoot(schedule);

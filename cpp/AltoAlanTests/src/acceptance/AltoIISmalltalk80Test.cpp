@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -130,12 +131,14 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk c
   const PROMImageFiles         proms(AltoIIPROMs::folder());
   const MicroInstructionROM    rom(&proms);
   const ConstantROM            constants(&proms);
+  const NewDispatchPROMFile    dispatch;
   DiskPackFile                 pack(AltoIIDisks::goodDiabloPath("maststlk.dsk"));
   InputDevices                 devices;
   XMMainMemory                 mainMemory(&devices);
   AltoII                       alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule                  schedule(&devices, SMALLTALK_80_TYPING_CYCLE, SMALLTALK_80_KEY_DOWN, SMALLTALK_80_KEY_UP);
   ThreeKRAMRun                 run(alto, mainMemory, schedule, cycles);
+  alto.configureDispatchPROM(dispatch.prom());
   alto.configureControlMemory(&threeKRAM);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());

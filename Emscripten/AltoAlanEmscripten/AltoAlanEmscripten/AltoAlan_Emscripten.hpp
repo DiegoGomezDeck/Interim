@@ -11,7 +11,9 @@
 #include "SpeedMeter.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
+#include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/NewDispatchPROMChip.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
@@ -26,6 +28,8 @@ class AltoAlan_Emscripten {
 private:
   const MicroInstructionROM _microcode;
   const ConstantROM         _constants;
+  const NewDispatchPROMChip _dispatchChip;
+  const DispatchPROM        _dispatch;
   InputDevices              _devices;
   AudioDAC                  _dac;
   XMMainMemory              _mainMemory;

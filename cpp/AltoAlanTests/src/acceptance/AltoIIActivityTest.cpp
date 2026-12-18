@@ -3,6 +3,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "activity/CountingDiskPack.hpp"
 #include "activity/CountingTaskSpecificFunctions.hpp"
 #include "activity/DiskActivity.hpp"
@@ -53,6 +54,7 @@ TEST_CASE("Alto II activity booting xmsmall.dsk with every task's functions and 
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   DiskActivity              diskActivity;
   CountingDiskPack          countingPack(&pack, &diskActivity);
@@ -61,6 +63,7 @@ TEST_CASE("Alto II activity booting xmsmall.dsk with every task's functions and 
   XMMainMemory              mainMemory(&dac);
   TaskActivity              taskActivity;
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &countingPack);
   alto.connectMouse(devices.mouse());
   const std::vector<CountingTaskSpecificFunctions*> counting = countEveryTask(alto, &taskActivity);

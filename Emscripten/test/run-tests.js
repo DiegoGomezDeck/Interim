@@ -68,8 +68,10 @@ const SLOW_SPEED_TIMEOUT_MILLIS = 5000;
 const JSC = process.env.JSC_EXECUTABLE || 'jsc';
 
 const RESOURCES = process.env.ALTOALAN_RESOURCES || path.join(__dirname, '..', '..', 'resources');
-const PROMS_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM', 'AltoII');
+const ROM_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM');
+const PROMS_FOLDER = path.join(ROM_FOLDER, 'AltoII');
 const PROMS = ['U55', 'U64', 'U65', 'U63', 'U53', 'U60', 'U61', 'U62', 'C0', 'C1', 'C2', 'C3'];
+const DISPATCH_PROMS = ['ACSOURCE.NEW', 'ACSOURCE.OLD'];
 const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
 
 const EXECUTIVE_CYCLE = 60000000;
@@ -204,8 +206,12 @@ async function runProgramTest(browser, origin, name) {
   await context.close();
 }
 
+function promFiles() {
+  return PROMS.map(prom => path.join(PROMS_FOLDER, prom)).concat(DISPATCH_PROMS.map(prom => path.join(ROM_FOLDER, prom)));
+}
+
 function unitTestResources() {
-  return resourcesPresent() ? PROMS.map(prom => path.join(PROMS_FOLDER, prom)).concat([XMSMALL]).map(file => path.relative(RESOURCES, file)) : [];
+  return resourcesPresent() ? promFiles().concat([XMSMALL]).map(file => path.relative(RESOURCES, file)) : [];
 }
 
 function runDoctestUncoloredWithTheResources([resourcesPath, resources]) {
@@ -404,7 +410,7 @@ async function testAppLocksThePointerOnTheCanvas(browser, origin) {
 }
 
 function resourcesPresent() {
-  return PROMS.every(prom => fs.existsSync(path.join(PROMS_FOLDER, prom))) && fs.existsSync(XMSMALL);
+  return promFiles().every(file => fs.existsSync(file)) && fs.existsSync(XMSMALL);
 }
 
 async function pointAt(page, x, y) {
@@ -431,7 +437,7 @@ async function typeShifted(page, key) {
 }
 
 async function startXMSMALL(page) {
-  await page.setInputFiles('#altoPROMs', PROMS.map(prom => path.join(PROMS_FOLDER, prom)));
+  await page.setInputFiles('#altoPROMs', promFiles());
   await page.setInputFiles('#altoDisk', XMSMALL);
   await page.click('#altoStart');
 }

@@ -5,7 +5,9 @@
 #include "ZeroConstantMemoryFake.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
+#include "cpu/ConstantMemory.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
@@ -99,12 +101,14 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner              runner(&alto);
+  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {
     runner.run(SIXTY_HERTZ_FRAME_CYCLES);

@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -27,10 +28,12 @@ TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 whil
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.configureDispatchPROM(dispatch.prom());
   alto.connectMouse(devices.mouse());
   run(alto, WARMUP + MOVE_CYCLES);
   CHECK(mainMemory.read(MOUSEX) == origin);
@@ -46,11 +49,13 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   for (int move = 0; move < moves; move++) {
     InputDevices devices;
     AudioDAC     dac(&devices);
     XMMainMemory mainMemory(&dac);
     AltoII       alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+    alto.configureDispatchPROM(dispatch.prom());
     alto.connectMouse(devices.mouse());
     run(alto, WARMUP);
     devices.mouseMoved(dxs[move], dys[move]);

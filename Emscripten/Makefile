@@ -71,7 +71,7 @@ CORE_SOURCES          := $(shell find $(CORE_DIR) -name '*.cpp')
 HOST_SOURCES          := $(wildcard $(HOST_DIR)/*.cpp)
 PLAIN_SOURCES         := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
 PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
-RESOURCES_SOURCES     := $(addprefix $(CORE_TESTS_DIR)/acceptance/,AltoAlanResources.cpp AltoIIPROMs.cpp AltoIIDisks.cpp)
+RESOURCES_SOURCES     := $(addprefix $(CORE_TESTS_DIR)/acceptance/,AltoAlanResources.cpp AltoIIPROMs.cpp AltoIIDisks.cpp NewDispatchPROMFile.cpp)
 UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp)
 
 OBJ_DIR := $(BUILD_DIR)/obj

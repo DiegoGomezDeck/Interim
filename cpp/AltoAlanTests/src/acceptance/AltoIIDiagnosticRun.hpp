@@ -1,6 +1,7 @@
 #ifndef AltoIIDiagnosticRun_hpp
 #define AltoIIDiagnosticRun_hpp
 
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "display/FrameBuffer.hpp"
@@ -27,6 +28,7 @@ private:
   const PROMImageFiles                      _proms;
   const MicroInstructionROM                 _rom;
   const ConstantROM                         _constants;
+  const NewDispatchPROMFile                 _dispatch;
   DiskPackFile                              _pack;
   InputDevices                              _devices;
   XMMainMemory                              _mainMemory;

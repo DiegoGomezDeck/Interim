@@ -1,8 +1,10 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
+#include "cpu/DispatchMemory.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "ethernet/EthernetHub.hpp"
 #include "ethernet/EthernetHubPort.hpp"
@@ -48,13 +50,14 @@ private:
   EthernetHubPort _port;
 
 public:
-  AltoIIOnEthernet(const MicroInstructionROM* rom, const ConstantROM* constants, EthernetHub* hub) :
+  AltoIIOnEthernet(const MicroInstructionROM* rom, const ConstantROM* constants, const DispatchMemory* dispatch, EthernetHub* hub) :
   _devices(),
   _dac(&_devices),
   _mainMemory(&_dac),
   _alto(rom, constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS),
   _port(hub)
   {
+    _alto.configureDispatchPROM(dispatch);
     _alto.connectMouse(_devices.mouse());
     _alto.connectHostInterface(&_port);
     _devices.keyDown(AltoKey::BS);
@@ -167,9 +170,10 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   EthernetHub               hub;
   EthernetHubPort           bootServer(&hub);
-  AltoIIOnEthernet          alto(&rom, &constants, &hub);
+  AltoIIOnEthernet          alto(&rom, &constants, dispatch.prom(), &hub);
   BreathOfLifeProgram       program = looping(TO_BOOT_FROM_HOST_1, mark);
   hub.plug(&bootServer);
   hub.plug(alto.port());
@@ -186,11 +190,12 @@ TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boot
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   EthernetHub               hub;
   EthernetHubPort           bootServer(&hub);
   PacketReceiverSpy         bootServerReceiver;
-  AltoIIOnEthernet          sender(&rom, &constants, &hub);
-  AltoIIOnEthernet          receiver(&rom, &constants, &hub);
+  AltoIIOnEthernet          sender(&rom, &constants, dispatch.prom(), &hub);
+  AltoIIOnEthernet          receiver(&rom, &constants, dispatch.prom(), &hub);
   BreathOfLifeProgram       packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
   BreathOfLifeProgram       program      = sending(packetToSend.words());
   bootServer.registerReceiver(&bootServerReceiver);

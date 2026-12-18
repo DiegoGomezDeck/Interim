@@ -13,6 +13,7 @@ AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& disk, int cycles) :
   _proms(AltoIIPROMs::folder()),
   _rom(&_proms),
   _constants(&_proms),
+  _dispatch(),
   _pack(AltoIIDisks::path(disk)),
   _devices(),
   _mainMemory(&_devices),
@@ -22,6 +23,7 @@ AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& disk, int cycles) :
   _schedules(),
   _cycle(0)
 {
+  _alto.configureDispatchPROM(_dispatch.prom());
   _alto.loadPack(DiskUnit::DP0, &_pack);
   _alto.connectMouse(_devices.mouse());
 }

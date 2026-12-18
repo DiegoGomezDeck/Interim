@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/Processor.hpp"
@@ -53,10 +54,12 @@ TEST_CASE("Alto II boot with no device wakeups: 100000 microcycles from reset ma
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   InputDevices              devices;
   XMMainMemory              mainMemory(&devices);
   Processor                 processor(&rom, &constants, &mainMemory);
   FNV1a                     trace;
+  processor.configureDispatchPROM(dispatch.prom());
   for (int cycle = 0; cycle < cycles; cycle++) {
     addState(trace, processor);
     processor.cycle();
@@ -73,10 +76,12 @@ TEST_CASE("Alto II boot with the disk sector task's wakeup as ContrAlto raises i
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
   InputDevices              devices;
   XMMainMemory              mainMemory(&devices);
   Processor                 processor(&rom, &constants, &mainMemory);
   FNV1a                     trace;
+  processor.configureDispatchPROM(dispatch.prom());
   addState(trace, processor);
   processor.cycle();
   processor.assertWakeup(Task::KSEC);
