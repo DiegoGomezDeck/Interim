@@ -16,6 +16,7 @@ static const std::vector<std::pair<InfoStyle, std::string>> HOW_TO = {
   { InfoStyle::TEXT,    "A USB or Bluetooth mouse moves it too: left button RED, middle YELLOW, right BLUE, and Option with the left button YELLOW." },
   { InfoStyle::HEADING, "Keyboard" },
   { InfoStyle::TEXT,    "Swipe up from the bottom edge for the Alto's keyboard, or type on a hardware one." },
+  { InfoStyle::TEXT,    "Command-V of a hardware keyboard types the text of the clipboard on the Alto." },
   { InfoStyle::HEADING, "Keyset" },
   { InfoStyle::TEXT,    "Swipe in from the left edge for the keyset's five keys, 0 to 4: a finger holds each one, several at once for a chord, as F5 to F9 of a hardware keyboard do." },
   { InfoStyle::HEADING, "Screen" },

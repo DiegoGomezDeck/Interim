@@ -59,7 +59,7 @@ static std::vector<std::string> textsFrom(const std::vector<InfoLine>& lines, si
   return texts;
 }
 
-TEST_CASE("InfoText ends with how the iPad's fingers, mouse, keyboard and keyset work the Alto, as the web's Mouse panel does for its mouse, and where to read this info") {
+TEST_CASE("InfoText ends with how the iPad's fingers, mouse, keyboard, clipboard and keyset work the Alto, as the web's Mouse panel does for its mouse, and where to read this info") {
   const std::vector<std::string> help = {
     "Mouse",
     "Drag a finger on the screen to move the mouse; a tap clicks RED.",
@@ -67,6 +67,7 @@ TEST_CASE("InfoText ends with how the iPad's fingers, mouse, keyboard and keyset
     "A USB or Bluetooth mouse moves it too: left button RED, middle YELLOW, right BLUE, and Option with the left button YELLOW.",
     "Keyboard",
     "Swipe up from the bottom edge for the Alto's keyboard, or type on a hardware one.",
+    "Command-V of a hardware keyboard types the text of the clipboard on the Alto.",
     "Keyset",
     "Swipe in from the left edge for the keyset's five keys, 0 to 4: a finger holds each one, several at once for a chord, as F5 to F9 of a hardware keyboard do.",
     "Screen",
