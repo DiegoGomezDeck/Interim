@@ -42,7 +42,7 @@ Processor& AltoII::processor() {
   return _processor;
 }
 
-MainMemory& AltoII::mainMemory() {
+XMMainMemory& AltoII::mainMemory() {
   return _mainMemory;
 }
 

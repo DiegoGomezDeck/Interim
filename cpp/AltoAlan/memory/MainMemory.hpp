@@ -2,42 +2,18 @@
 #define MainMemory_hpp
 
 #include "cpu/Task.hpp"
-#include "memory/IOArea.hpp"
 
 
 class MainMemory {
-private:
-  static const int            FIRST_IO_ADDRESS   = 0177000;
-  static const int            BANKS              = 4;
-  static const int            BANK_WORDS         = 0200000;
-  static const int            TASKS              = 16;
-  static const int            FIRST_BANK_ADDRESS = 0177740;
-  static const unsigned short BANK_FILL          = 0177760;
-  static const int            NORMAL_BANK_SHIFT  = 2;
-  static const int            BANK_MASK          = 3;
-
-  IOArea* const  _ioArea;
-  unsigned short _words[BANKS * BANK_WORDS];
-  unsigned short _bankRegisters[TASKS];
-
-  static bool isIOArea(int address);
-
-  static bool isBankRegister(int address);
-
-  int bank(Task task, bool extended) const;
-
 public:
-  explicit MainMemory(IOArea* ioArea);
+  virtual ~MainMemory() {
+  }
 
-  unsigned short read(int address) const;
+  virtual unsigned short read(int address, Task task, bool extended) const = 0;
 
-  void write(int address, unsigned short word);
+  virtual void write(int address, unsigned short word, Task task, bool extended) = 0;
 
-  unsigned short read(int address, Task task, bool extended) const;
-
-  void write(int address, unsigned short word, Task task, bool extended);
-
-  void resetBankRegisters();
+  virtual void resetBankRegisters() = 0;
 
 };
 

@@ -10,7 +10,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
-#include "memory/MainMemory.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
 
 #include <vector>
@@ -59,7 +59,7 @@ public:
     return &_port;
   }
 
-  MainMemory& memory() {
+  XMMainMemory& memory() {
     return _alto.mainMemory();
   }
 
@@ -113,7 +113,7 @@ public:
   }
 };
 
-static std::vector<unsigned short> readMemory(MainMemory& memory, int first, size_t count) {
+static std::vector<unsigned short> readMemory(XMMainMemory& memory, int first, size_t count) {
   std::vector<unsigned short> words;
   for (size_t index = 0; index < count; index++) {
     words.push_back(memory.read(first + (int) index));

@@ -13,7 +13,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
-#include "memory/MainMemory.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
@@ -107,7 +107,7 @@ static unsigned short diskAddress(DiskUnit unit, int cylinder, int head, int sec
   return Word16::fromInt((sector << 12) | (cylinder << 3) | (head << 2) | (drive << 1));
 }
 
-static void storeRead(MainMemory& memory, int kcb, int next, unsigned short address, int header) {
+static void storeRead(XMMainMemory& memory, int kcb, int next, unsigned short address, int header) {
   for (int word = 0; word < KCB_WORDS; word++) {
     memory.write(kcb + word, 0);
   }
@@ -119,7 +119,7 @@ static void storeRead(MainMemory& memory, int kcb, int next, unsigned short addr
   memory.write(kcb + KCB_ADDRESS, address);
 }
 
-static void checkData(const MainMemory& memory, int header, const DiskPack& pack, int cylinder, int head, int sector) {
+static void checkData(const XMMainMemory& memory, int header, const DiskPack& pack, int cylinder, int head, int sector) {
   for (int word = 0; word < DATA_WORDS; word++) {
     CHECK(memory.read(header + DATA_OFFSET + word) == pack.read(cylinder, head, sector, DiskRecord::DATA, word));
   }

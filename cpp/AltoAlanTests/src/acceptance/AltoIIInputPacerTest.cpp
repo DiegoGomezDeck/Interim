@@ -12,7 +12,7 @@
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/MouseButton.hpp"
-#include "memory/MainMemory.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
 
 
@@ -40,7 +40,7 @@ static int blackPixelsAbovePrompt(const FrameBuffer& frame) {
   return black;
 }
 
-static bool holdsKeyboardAddresses(const MainMemory& memory, int address) {
+static bool holdsKeyboardAddresses(const XMMainMemory& memory, int address) {
   const unsigned short addresses[KEYBOARD_WORDS] = { KBDAD, KBDAD + 1, KBDAD + 2, KBDAD + 3, UTILIN };
   for (int word = 0; word < KEYBOARD_WORDS; word++) {
     if (memory.read(address + word) != addresses[word]) {
@@ -50,7 +50,7 @@ static bool holdsKeyboardAddresses(const MainMemory& memory, int address) {
   return true;
 }
 
-static int keyboardHandlerUTILINState(const MainMemory& memory) {
+static int keyboardHandlerUTILINState(const XMMainMemory& memory) {
   for (int address = STATE_TO_ADDRS; address < MEMORY_WORDS - KEYBOARD_WORDS; address++) {
     if (holdsKeyboardAddresses(memory, address)) {
       return address - STATE_TO_ADDRS + UTILIN_STATE;

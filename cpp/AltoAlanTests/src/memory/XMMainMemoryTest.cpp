@@ -2,29 +2,29 @@
 
 #include "cpu/Task.hpp"
 #include "fakes/IOAreaFake.hpp"
-#include "memory/MainMemory.hpp"
+#include "memory/XMMainMemory.hpp"
 
 
 static const int  TRUE_MEMORY_WORDS = 0177000;
 static IOAreaFake NO_DEVICES;
 
-TEST_CASE("MainMemory holds zeros in every true memory location, 0 to 176777B, when it is created, as ContrAlto clears it on reset") {
+TEST_CASE("XMMainMemory holds zeros in every true memory location, 0 to 176777B, when it is created, as ContrAlto clears it on reset") {
   const unsigned short zero = 0;
-  const MainMemory     memory(&NO_DEVICES);
+  const XMMainMemory   memory(&NO_DEVICES);
   for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
     CHECK(memory.read(address) == zero);
   }
 }
 
-TEST_CASE("MainMemory reads back the word last written at a true memory location") {
+TEST_CASE("XMMainMemory reads back the word last written at a true memory location") {
   const int            address = 0176777;
   const unsigned short word    = 0123456;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   memory.write(address, word);
   CHECK(memory.read(address) == word);
 }
 
-TEST_CASE("MainMemory reads the I/O area, 177000B to 177777B, from the devices attached to the memory bus (manual 2.3)") {
+TEST_CASE("XMMainMemory reads the I/O area, 177000B to 177777B, from the devices attached to the memory bus (manual 2.3)") {
   const int            firstIOAddress = 0177000;
   const int            lastIOAddress  = 0177777;
   const unsigned short first          = 0111111;
@@ -32,28 +32,28 @@ TEST_CASE("MainMemory reads the I/O area, 177000B to 177777B, from the devices a
   IOAreaFake           devices;
   devices.write(firstIOAddress, first);
   devices.write(lastIOAddress, last);
-  const MainMemory memory(&devices);
+  const XMMainMemory memory(&devices);
   CHECK(memory.read(firstIOAddress) == first);
   CHECK(memory.read(lastIOAddress) == last);
 }
 
-TEST_CASE("MainMemory writes the I/O area to the devices attached to the memory bus, not to true memory") {
+TEST_CASE("XMMainMemory writes the I/O area to the devices attached to the memory bus, not to true memory") {
   const int            ioAddress = 0177034;
   const unsigned short word      = 0133333;
   IOAreaFake           devices;
-  MainMemory           memory(&devices);
+  XMMainMemory         memory(&devices);
   memory.write(ioAddress, word);
   CHECK(devices.read(ioAddress) == word);
 }
 
-TEST_CASE("MainMemory keeps the extended memory bank registers at 177740B to 177757B, one per task, and reads them back with 1s in bits 0-11, as ContrAlto 2 does (IFS relies on it), without the devices (manual 2.3 EXTENDED MEMORY)") {
+TEST_CASE("XMMainMemory keeps the extended memory bank registers at 177740B to 177757B, one per task, and reads them back with 1s in bits 0-11, as ContrAlto 2 does (IFS relies on it), without the devices (manual 2.3 EXTENDED MEMORY)") {
   const int            emulatorBank = 0177740;
   const int            ksecBank     = 0177744;
   const unsigned short word         = 000013;
   const unsigned short readBack     = 0177773;
   const unsigned short cleared      = 0177760;
   IOAreaFake           devices;
-  MainMemory           memory(&devices);
+  XMMainMemory         memory(&devices);
   CHECK(memory.read(emulatorBank) == cleared);
   memory.write(ksecBank, word);
   CHECK(memory.read(ksecBank) == readBack);
@@ -61,7 +61,7 @@ TEST_CASE("MainMemory keeps the extended memory bank registers at 177740B to 177
   CHECK(devices.read(ksecBank) == 0);
 }
 
-TEST_CASE("MainMemory maps a task's references to 4 banks of 64K by its bank register: bits 12-13 for normal references, bits 14-15 for XMAR's extended ones (manual 2.3 EXTENDED MEMORY)") {
+TEST_CASE("XMMainMemory maps a task's references to 4 banks of 64K by its bank register: bits 12-13 for normal references, bits 14-15 for XMAR's extended ones (manual 2.3 EXTENDED MEMORY)") {
   const int            address  = 01234;
   const int            ksecBank = 0177744;
   const unsigned short normal1  = 000004;
@@ -69,7 +69,7 @@ TEST_CASE("MainMemory maps a task's references to 4 banks of 64K by its bank reg
   const unsigned short normal2  = 000010;
   const unsigned short word     = 0123456;
   const unsigned short zero     = 0;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   memory.write(ksecBank, normal1 | extended);
   memory.write(address, word, Task::KSEC, false);
   CHECK(memory.read(address, Task::KSEC, false) == word);
@@ -82,26 +82,26 @@ TEST_CASE("MainMemory maps a task's references to 4 banks of 64K by its bank reg
   CHECK(memory.read(address, Task::KSEC, false) == word);
 }
 
-TEST_CASE("MainMemory reads and writes the I/O area, 177000B to 177777B, in the devices whatever the bank") {
+TEST_CASE("XMMainMemory reads and writes the I/O area, 177000B to 177777B, in the devices whatever the bank") {
   const int            ksecBank  = 0177744;
   const int            ioAddress = 0177034;
   const unsigned short word      = 0133333;
   IOAreaFake           devices;
-  MainMemory           memory(&devices);
+  XMMainMemory         memory(&devices);
   memory.write(ksecBank, 017);
   memory.write(ioAddress, word, Task::KSEC, true);
   CHECK(devices.read(ioAddress) == word);
   CHECK(memory.read(ioAddress, Task::KSEC, false) == word);
 }
 
-TEST_CASE("MainMemory resets every extended memory bank register to 0, as booting does, and keeps the words in memory (manual 2.3 EXTENDED MEMORY; ContrAlto 2 Memory.SoftReset)") {
+TEST_CASE("XMMainMemory resets every extended memory bank register to 0, as booting does, and keeps the words in memory (manual 2.3 EXTENDED MEMORY; ContrAlto 2 Memory.SoftReset)") {
   const int            firstBank = 0177740;
   const int            tasks     = 16;
   const int            address   = 01234;
   const unsigned short bank1     = 000004;
   const unsigned short word      = 0123456;
   const unsigned short cleared   = 0177760;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   for (int task = 0; task < tasks; task++) {
     memory.write(firstBank + task, 017);
   }

@@ -4,7 +4,7 @@
 #include "cpu/Processor.hpp"
 #include "display/FrameBuffer.hpp"
 #include "hashing/FNV1a.hpp"
-#include "memory/MainMemory.hpp"
+#include "memory/XMMainMemory.hpp"
 
 
 class AltoIIHashes {
@@ -20,7 +20,7 @@ public:
 
   static unsigned int s(Processor& processor);
 
-  static unsigned int memory(const MainMemory& mainMemory);
+  static unsigned int memory(const XMMainMemory& mainMemory);
 
   static unsigned int frame(const FrameBuffer& frame);
 

@@ -8,7 +8,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
-#include "memory/MainMemory.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -37,7 +37,7 @@ static unsigned int stateHash(Processor& processor) {
   return hash.hash();
 }
 
-static unsigned int memoryHash(const MainMemory& mainMemory) {
+static unsigned int memoryHash(const XMMainMemory& mainMemory) {
   FNV1a hash;
   for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
     hash.addWord16(mainMemory.read(address));
@@ -54,7 +54,7 @@ TEST_CASE("Alto II boot with no device wakeups: 100000 microcycles from reset ma
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
   InputDevices              devices;
-  MainMemory                mainMemory(&devices);
+  XMMainMemory              mainMemory(&devices);
   Processor                 processor(&rom, &constants, &mainMemory);
   FNV1a                     trace;
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -74,7 +74,7 @@ TEST_CASE("Alto II boot with the disk sector task's wakeup as ContrAlto raises i
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
   InputDevices              devices;
-  MainMemory                mainMemory(&devices);
+  XMMainMemory              mainMemory(&devices);
   Processor                 processor(&rom, &constants, &mainMemory);
   FNV1a                     trace;
   addState(trace, processor);

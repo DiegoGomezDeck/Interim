@@ -32,7 +32,7 @@ unsigned int AltoIIHashes::s(Processor& processor) {
   return hash.hash();
 }
 
-unsigned int AltoIIHashes::memory(const MainMemory& mainMemory) {
+unsigned int AltoIIHashes::memory(const XMMainMemory& mainMemory) {
   FNV1a hash;
   for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
     hash.addWord16(mainMemory.read(address));

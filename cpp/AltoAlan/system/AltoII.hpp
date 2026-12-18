@@ -23,14 +23,14 @@
 #include "ethernet/EthernetFunctions.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/IOArea.hpp"
-#include "memory/MainMemory.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "timing/Scheduler.hpp"
 
 
 class AltoII {
 private:
   AudioDAC           _audioDAC;
-  MainMemory         _mainMemory;
+  XMMainMemory       _mainMemory;
   Processor          _processor;
   Scheduler          _scheduler;
   DiskController     _diskController;
@@ -54,7 +54,7 @@ public:
 
   Processor& processor();
 
-  MainMemory& mainMemory();
+  XMMainMemory& mainMemory();
 
   const FrameBuffer& frameBuffer() const;
 

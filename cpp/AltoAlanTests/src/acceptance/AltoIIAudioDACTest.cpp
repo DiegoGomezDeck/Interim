@@ -66,7 +66,7 @@ static void addState(FNV1a& hash, Processor& processor) {
   }
 }
 
-static unsigned int memoryHash(const MainMemory& mainMemory) {
+static unsigned int memoryHash(const XMMainMemory& mainMemory) {
   FNV1a hash;
   for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
     hash.addWord16(mainMemory.read(address));
@@ -92,7 +92,7 @@ static std::vector<unsigned short> sawtooth() {
   return samples;
 }
 
-static void storeSawtooth(MainMemory& memory) {
+static void storeSawtooth(XMMainMemory& memory) {
   for (int word = 0; word < SAWTOOTH_WORDS; word++) {
     memory.write(SAWTOOTH + word, SAWTOOTH_PROGRAM[word]);
   }

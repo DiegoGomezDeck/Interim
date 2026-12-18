@@ -1,0 +1,46 @@
+#ifndef XMMainMemory_hpp
+#define XMMainMemory_hpp
+
+#include "cpu/Task.hpp"
+#include "memory/IOArea.hpp"
+#include "memory/MainMemory.hpp"
+
+
+class XMMainMemory : public MainMemory {
+private:
+  static const int            FIRST_IO_ADDRESS   = 0177000;
+  static const int            BANKS              = 4;
+  static const int            BANK_WORDS         = 0200000;
+  static const int            TASKS              = 16;
+  static const int            FIRST_BANK_ADDRESS = 0177740;
+  static const unsigned short BANK_FILL          = 0177760;
+  static const int            NORMAL_BANK_SHIFT  = 2;
+  static const int            BANK_MASK          = 3;
+
+  IOArea* const  _ioArea;
+  unsigned short _words[BANKS * BANK_WORDS];
+  unsigned short _bankRegisters[TASKS];
+
+  static bool isIOArea(int address);
+
+  static bool isBankRegister(int address);
+
+  int bank(Task task, bool extended) const;
+
+public:
+  explicit XMMainMemory(IOArea* ioArea);
+
+  unsigned short read(int address) const;
+
+  void write(int address, unsigned short word);
+
+  unsigned short read(int address, Task task, bool extended) const;
+
+  void write(int address, unsigned short word, Task task, bool extended);
+
+  void resetBankRegisters();
+
+};
+
+
+#endif

@@ -2,7 +2,7 @@
 
 #include "cpu/Task.hpp"
 #include "fakes/IOAreaFake.hpp"
-#include "memory/MainMemory.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 
 
@@ -25,7 +25,7 @@ TEST_CASE("MemoryInterface _MD in cycle 5 of a reference delivers the word addre
   const unsigned short address = 01234;
   const unsigned short word    = 0123456;
   const int            fetch   = 5;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, word);
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
@@ -39,7 +39,7 @@ TEST_CASE("MemoryInterface _MD in cycle 6 delivers the other word of the double 
   const unsigned short first   = 0111111;
   const unsigned short second  = 0122222;
   const int            fetch   = 5;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, first);
   memory.write(other, second);
@@ -54,7 +54,7 @@ TEST_CASE("MemoryInterface MD_ in cycle 4 of a reference stores the word into th
   const unsigned short address = 01234;
   const unsigned short word    = 0123456;
   const int            store   = 4;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, store);
@@ -68,7 +68,7 @@ TEST_CASE("MemoryInterface MD_ in cycles 3 and 4 is a double-word store, into MA
   const unsigned short first      = 0111111;
   const unsigned short second     = 0122222;
   const int            firstStore = 3;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
   cycleTo(memoryInterface, firstStore);
@@ -87,7 +87,7 @@ TEST_CASE("MemoryInterface double-word exchange: MD_ in cycles 3 and 4 stores th
   const unsigned short newFirst   = 0133333;
   const unsigned short newSecond  = 0144444;
   const int            firstStore = 3;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, oldFirst);
   memory.write(other, oldSecond);
@@ -109,7 +109,7 @@ TEST_CASE("MemoryInterface fetches nothing until MAR_ starts a reference: _MD de
   const unsigned short word    = 0123456;
   const unsigned short zero    = 0;
   const int            cycles  = 10;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, word);
   advance(memoryInterface, cycles);
@@ -119,7 +119,7 @@ TEST_CASE("MemoryInterface fetches nothing until MAR_ starts a reference: _MD de
 TEST_CASE("MemoryInterface is not ready for MAR_ until cycle 6 of the reference before, as ContrAlto ends a reference (manual 2.3 rule b, store example)") {
   const unsigned short address = 01234;
   const int            ready   = 6;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForMAR());
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
@@ -134,7 +134,7 @@ TEST_CASE("MemoryInterface is not ready for MAR_ until cycle 6 of the reference 
 TEST_CASE("MemoryInterface is not ready for _MD in cycles 1 to 4 of a reference: the processor suspends until cycle 5 (manual 2.3 rules b and g)") {
   const unsigned short address = 01234;
   const int            fetch   = 5;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForReadMD());
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
@@ -150,7 +150,7 @@ TEST_CASE("MemoryInterface is not ready for _MD in cycles 1 to 4 of a reference:
 TEST_CASE("MemoryInterface is not ready for MD_ in cycles 1 and 2 of a reference: the processor suspends until cycle 3 (manual 2.3 rules b and f, Alto II)") {
   const unsigned short address    = 01234;
   const int            firstStore = 3;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForLoadMD());
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
@@ -171,7 +171,7 @@ TEST_CASE("MemoryInterface MD_ later than cycle 4 stores nothing (manual 2.3 rul
   const int            late    = 5;
   const int            ended   = 6;
   for (int store = late; store <= ended; store++) {
-    MainMemory      memory(&NO_DEVICES);
+    XMMainMemory    memory(&NO_DEVICES);
     MemoryInterface memoryInterface(&memory);
     memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
     cycleTo(memoryInterface, store);
@@ -187,7 +187,7 @@ TEST_CASE("MemoryInterface latches the fetched words: _MD any time after cycle 5
   const unsigned short first   = 0111111;
   const unsigned short second  = 0122222;
   const int            late    = 9;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(address, first);
   memory.write(other, second);
@@ -204,7 +204,7 @@ TEST_CASE("MemoryInterface _MD in cycle 5 after one MD_ in cycle 3 delivers the 
   const unsigned short word       = 0133333;
   const int            firstStore = 3;
   const int            fetch      = 5;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(other, second);
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
@@ -223,7 +223,7 @@ TEST_CASE("MemoryInterface fetches and stores in the bank of the task that loade
   const int            store    = 3;
   const int            fetch    = 5;
   const int            ended    = 6;
-  MainMemory           memory(&NO_DEVICES);
+  XMMainMemory         memory(&NO_DEVICES);
   MemoryInterface      memoryInterface(&memory);
   memory.write(ksecBank, banks);
   memory.write(address, word, Task::KSEC, NORMAL);
