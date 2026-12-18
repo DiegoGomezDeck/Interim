@@ -3,14 +3,21 @@
 #import "AltoKeyboardView.h"
 #import "AltoScreenView.h"
 #import "EdgePanelsController.h"
+#import "InfoView.h"
 #import "InputDevices_iPad.hpp"
+#import "PageGeometry.hpp"
 #import "RightPanelView.h"
 #import "TouchMouse.h"
 
 #include "Edge.hpp"
+#include "InfoArea.hpp"
+
+#include <optional>
 
 static const CGFloat   RIGHT_PANEL    = 200;
 static const CGFloat   KEYBOARD_PANEL = 280;
+static const CGFloat   SHOWN          = 1;
+static const CGFloat   HIDDEN         = 0;
 static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever it had in memory is lost.";
 
 @implementation AltoViewController {
@@ -44,6 +51,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   [super viewDidLoad];
   self.view.backgroundColor = UIColor.blackColor;
   [self.view addSubview:_screenView];
+  [self.view addSubview:_infoView];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
   [_panels addPanel:_rightPanel atEdge:Edge::RIGHT thickness:RIGHT_PANEL];
   [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:KEYBOARD_PANEL];
@@ -53,6 +61,16 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   [super viewDidLayoutSubviews];
   [_panels layOutPanels];
   _screenView.frame = [_screenView frameInPage:_panels.pageRect free:_panels.freeRect];
+  [self placeInfo];
+}
+
+- (void)placeInfo {
+  const CGRect                  screen = [_screenView screenInPage:_panels.pageRect free:_panels.freeRect];
+  const std::optional<PageRect> area   = InfoArea::in(PageGeometry::rectOf(_panels.freeRect), PageGeometry::rectOf(screen));
+  _infoView.alpha = area ? SHOWN : HIDDEN;
+  if (area) {
+    _infoView.frame = PageGeometry::cgRectOf(*area);
+  }
 }
 
 - (void)viewDidAppear:(BOOL)animated {
