@@ -130,8 +130,15 @@
         });
       }
 
-      function fetchPacks(resources, names) {
-        return Promise.all(names.map(function(name) { return name ? fetchPack(resources, name) : Promise.resolve(null); }));
+      function serverPack(name) {
+        return {
+          name: name,
+          load: function() { return name ? fetchPack(RESOURCES, name) : Promise.resolve(null); }
+        };
+      }
+
+      function loadPacks(sources) {
+        return Promise.all(sources.map(function(source) { return source.load(); }));
       }
 
       function packNameOf(drive, parameters) {
@@ -140,10 +147,11 @@
         return name === NO_PACK ? "" : name;
       }
 
-      function fetchFromDevelopmentServer(resources, names) {
-        showStatus("Fetching " + ["the PROMs"].concat(names.filter(Boolean)).join(", ") + " from " + resources + " ...");
-        fetchPROMs(resources)
-          .then(function(proms) { return fetchPacks(resources, names).then(function(packs) { start(proms, packs); }); })
+      function boot() {
+        var names = packSources.map(function(source) { return source.name; }).filter(Boolean);
+        showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " from " + RESOURCES + " ...");
+        fetchPROMs(RESOURCES)
+          .then(function(proms) { return loadPacks(packSources).then(function(packs) { start(proms, packs); }); })
           .catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 
@@ -302,18 +310,18 @@
       }
 
       function showDrives(list) {
-        DRIVES.forEach(function(drive, unit) { showDrive(drive, list, PACK_NAMES[unit]); });
+        DRIVES.forEach(function(drive, unit) { showDrive(drive, list, packSources[unit].name); });
       }
 
-      var PARAMETERS = new URLSearchParams(location.search);
-      var RESOURCES  = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
-      var PACK_NAMES = DRIVES.map(function(drive) { return packNameOf(drive, PARAMETERS); });
+      var PARAMETERS  = new URLSearchParams(location.search);
+      var RESOURCES   = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
+      var packSources = DRIVES.map(function(drive) { return serverPack(packNameOf(drive, PARAMETERS)); });
 
       var Module = {
         onRuntimeInitialized: function() {
           window.altoAlanReady = true;
           enableDrives();
-          fetchFromDevelopmentServer(RESOURCES, PACK_NAMES);
+          boot();
         },
         onAltoSpeed: function(text, belowRealTime) {
           var speed = document.getElementById("altoSpeed");
