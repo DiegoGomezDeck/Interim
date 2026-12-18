@@ -104,7 +104,7 @@ listDiskPackFiles() {
 }
 
 convertToJava() {
-   "${ROOT}/java/AltoAlanBabel/convert.sh"
+   "${ROOT}/java/AltoAlanBabel/convert.sh" || return
    formatJava "${SDK_SOURCES}"
 }
 
@@ -123,7 +123,7 @@ failIfJavaIsNotFormatted() {
 compileJava() {
    rm -rf "${SDK_CLASSES}"
    mkdir -p "${SDK_CLASSES}"
-   javac -encoding UTF-8 -Xlint:all -Werror -d "${SDK_CLASSES}" $(find "${SDK_SOURCES}" -name '*.java')
+   javac -encoding UTF-8 -Xlint:all -Werror -d "${SDK_CLASSES}" $(find "${SDK_SOURCES}" -name '*.java') || return
    echo "Java SDK compiled into ${SDK_CLASSES}"
 }
 
