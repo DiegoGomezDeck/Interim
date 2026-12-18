@@ -1,0 +1,109 @@
+#import "AltoKeyboardView.h"
+
+#import "PageGeometry.hpp"
+
+#include "AltoKeyTouches.hpp"
+#include "AltoKeyboardLayout.hpp"
+
+#include <memory>
+
+static const CGFloat CORNER_RADIUS = 6;
+static const CGFloat LABEL_SIZE    = 15;
+static const CGFloat IDLE_WHITE    = 0.28;
+static const CGFloat HELD_WHITE    = 0.6;
+
+@implementation AltoKeyboardView {
+  std::unique_ptr<AltoKeyTouches> _touches;
+  NSMutableArray<UILabel*>*       _keyCaps;
+  UIColor*                        _idleColor;
+  UIColor*                        _heldColor;
+}
+
+- (instancetype)initWithListener:(AltoKeyListener*)listener {
+  self = [super initWithFrame:CGRectZero];
+  if (self) {
+    _touches                  = std::make_unique<AltoKeyTouches>(listener);
+    _keyCaps                  = [NSMutableArray array];
+    _idleColor                = [UIColor colorWithWhite:IDLE_WHITE alpha:1];
+    _heldColor                = [UIColor colorWithWhite:HELD_WHITE alpha:1];
+    self.multipleTouchEnabled = YES;
+    for (const AltoKeyCap& keyCap : AltoKeyboardLayout::keyCaps()) {
+      [_keyCaps addObject:[self addKeyCapLabelled:keyCap.label]];
+    }
+  }
+  return self;
+}
+
+- (UILabel*)addKeyCapLabelled:(const std::string&)label {
+  UILabel* keyCap = [[UILabel alloc] initWithFrame:CGRectZero];
+  keyCap.text                      = [NSString stringWithUTF8String:label.c_str()];
+  keyCap.textColor                 = UIColor.whiteColor;
+  keyCap.textAlignment             = NSTextAlignmentCenter;
+  keyCap.numberOfLines             = 2;
+  keyCap.font                      = [UIFont systemFontOfSize:LABEL_SIZE];
+  keyCap.adjustsFontSizeToFitWidth = YES;
+  keyCap.backgroundColor           = _idleColor;
+  keyCap.layer.cornerRadius        = CORNER_RADIUS;
+  keyCap.layer.masksToBounds       = YES;
+  [self addSubview:keyCap];
+  return keyCap;
+}
+
+- (void)layoutSubviews {
+  [super layoutSubviews];
+  const AltoKeyboardLayout layout = [self layout];
+  [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
+    label.frame = PageGeometry::cgRectOf(layout.frameOf(keyCap.key));
+  }];
+}
+
+- (AltoKeyboardLayout)layout {
+  return AltoKeyboardLayout(PageGeometry::rectOf(self.bounds));
+}
+
+- (void)forEachKeyCap:(void (^)(const AltoKeyCap& keyCap, UILabel* label))action {
+  const std::vector<AltoKeyCap>& keyCaps = AltoKeyboardLayout::keyCaps();
+  for (NSUInteger index = 0; index < keyCaps.size(); index++) {
+    action(keyCaps[index], _keyCaps[index]);
+  }
+}
+
+- (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
+  for (UITouch* touch in touches) {
+    [self touch:touch beganAt:[touch locationInView:self]];
+  }
+}
+
+- (void)touchesEnded:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
+  for (UITouch* touch in touches) {
+    [self touchEnded:touch];
+  }
+}
+
+- (void)touchesCancelled:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
+  for (UITouch* touch in touches) {
+    [self touchEnded:touch];
+  }
+}
+
+- (void)touch:(id)touch beganAt:(CGPoint)point {
+  _touches->began([self keyOf:touch], PageGeometry::pointOf(point), [self layout]);
+  [self showHeldKeys];
+}
+
+- (void)touchEnded:(id)touch {
+  _touches->ended([self keyOf:touch]);
+  [self showHeldKeys];
+}
+
+- (void)showHeldKeys {
+  [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
+    label.backgroundColor = self->_touches->isHeld(keyCap.key) ? self->_heldColor : self->_idleColor;
+  }];
+}
+
+- (uintptr_t)keyOf:(id)touch {
+  return (uintptr_t) (__bridge void*) touch;
+}
+
+@end
