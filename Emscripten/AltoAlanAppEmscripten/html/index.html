@@ -12,6 +12,7 @@
       #altoDesk { display: flex; gap: 24px; align-items: flex-start; }
       #altoBanner { margin: 0; font: 12px/1.2 monospace; color: #ccc; }
       #altoSpeed { margin-top: 8px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: #ccc; }
+      #altoSpeed.slow { color: red; }
     </style>
   </head>
   <body>
@@ -92,8 +93,10 @@
             fetchFromDevelopmentServer(parameters.get("resources"), parameters.get("disk") || "xmsmall.dsk");
           }
         },
-        onAltoSpeed: function(text) {
-          document.getElementById("altoSpeed").textContent = text;
+        onAltoSpeed: function(text, belowRealTime) {
+          var speed = document.getElementById("altoSpeed");
+          speed.textContent = text;
+          speed.classList.toggle("slow", belowRealTime);
         },
         onAltoHalted: function(reason, cycles) {
           window.altoAlanHalt = { reason: reason, cycles: cycles };

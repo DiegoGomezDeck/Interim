@@ -55,6 +55,14 @@ const BROWSER_REFRESH_RATE = 60;
 
 const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$/;
 
+const SHOWN_RATIO = /(\d+\.\d\d)× real time/;
+
+const RED = 'rgb(255, 0, 0)';
+
+const SLOW_DISPLAY_HERTZ = 10;
+
+const SLOW_SPEED_TIMEOUT_MILLIS = 5000;
+
 const JSC = process.env.JSC_EXECUTABLE || 'jsc';
 
 const RESOURCES = process.env.ALTOALAN_RESOURCES || path.join(__dirname, '..', '..', 'resources');
@@ -387,6 +395,7 @@ async function testAppBootsXMSMALL(browser, origin) {
   const speed = await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).then(() => true, () => false);
   const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
   check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
+  await checkSpeedColourAgreesWithItsRatio(page);
   const cursorTip = await pointAt(page, 0, 0);
   const middle = await pointAt(page, 303, 404);
   check('app: shows the cursor arrow at 0,0', cursorTip === BLACK, cursorTip);
@@ -407,6 +416,34 @@ async function testAppBootsXMSMALL(browser, origin) {
   check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);
   await checkAudio(page);
   await checkScriptsParseInJavaScriptCore(page);
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function shownSpeed(page) {
+  return page.evaluate(pattern => {
+    const element = document.getElementById('altoSpeed');
+    const ratio   = element.textContent.match(new RegExp(pattern));
+    return { text: element.textContent, ratio: ratio === null ? null : Number(ratio[1]), colour: getComputedStyle(element).color };
+  }, SHOWN_RATIO.source);
+}
+
+async function checkSpeedColourAgreesWithItsRatio(page) {
+  const shown = await shownSpeed(page);
+  check('app: shows its speed in red only when the ratio it shows is below 1.00× real time', shown.ratio !== null && (shown.colour === RED) === (shown.ratio < 1), JSON.stringify(shown));
+}
+
+async function testAppShowsItsSpeedInRedBelowRealTime(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: shows its speed in red below real time (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [[refreshAt, SLOW_DISPLAY_HERTZ]]);
+  await startXMSMALL(page);
+  await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SLOW_SPEED_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = await shownSpeed(page);
+  check('app: shows its speed in red when it runs below real time, as on a ' + SLOW_DISPLAY_HERTZ + ' Hz display, where a frame runs at most 50 ms of cycles', shown.ratio !== null && shown.ratio < 1 && shown.colour === RED, JSON.stringify(shown));
+  await page.screenshot({ path: path.join(buildDir, 'speed-red.png'), fullPage: true });
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -547,6 +584,7 @@ function launchOptions() {
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);
     }
+    await testAppShowsItsSpeedInRedBelowRealTime(browser, origin);
   }
   catch (error) {
     check('tests run to the end', false, error.message);
