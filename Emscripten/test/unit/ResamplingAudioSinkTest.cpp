@@ -92,3 +92,13 @@ TEST_CASE("ResamplingAudioSink moves playback forward to its latency before a sa
   CHECK(levels[4799] == -1.0f);
   CHECK(levels.back() == -0.5f);
 }
+
+TEST_CASE("ResamplingAudioSink queues the 0.25 s it may trail the Alto of samples stored every 45 cycles, 131 kHz: ten times ST-72 Music's rate and nearly twice the Nova sawtooth's") {
+  ResamplingAudioSink sink(DEVICE_RATE);
+  sink.writeSample(0, HALF_UP);
+  for (long long cycle = 45; cycle <= ResamplingAudioSink::MAX_LEAD_CYCLES; cycle += 45) {
+    sink.writeSample(cycle, HALF_DOWN);
+  }
+
+  CHECK(play(sink, 1) == std::vector<float>({0.5f}));
+}
