@@ -25,6 +25,7 @@ private:
   AltoAlanSession                     _session;
   AltoScreenView* const               _screenView;
   InfoView* const                     _infoView;
+  InfoView* const                     _panelInfoView;
   InputDevices_iPad                   _input;
 
   static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
@@ -43,6 +44,8 @@ public:
   AltoScreenView* screenView() const;
 
   InfoView* infoView() const;
+
+  InfoView* panelInfoView() const;
 
   InputDevices_iPad* input();
 

@@ -15,6 +15,7 @@ AltoAlan_iPad::AltoAlan_iPad(const std::string& promFolder, const Run& run, cons
   _session(&_proms, &run.system(), &run.controlMemory(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
   _infoView([[InfoView alloc] initWithRun:run]),
+  _panelInfoView([[InfoView alloc] initWithRun:run]),
   _input(_session.input())
 {
   load(DiskUnit::DP0, _pack0.get());
@@ -47,6 +48,10 @@ InfoView* AltoAlan_iPad::infoView() const {
   return _infoView;
 }
 
+InfoView* AltoAlan_iPad::panelInfoView() const {
+  return _panelInfoView;
+}
+
 InputDevices_iPad* AltoAlan_iPad::input() {
   return &_input;
 }
@@ -73,6 +78,7 @@ void AltoAlan_iPad::showFrame() {
 
 void AltoAlan_iPad::showSpeed(const Speed& speed) {
   [_infoView showSpeed:speed];
+  [_panelInfoView showSpeed:speed];
 }
 
 void AltoAlan_iPad::showActivity(const AltoIIActivity& activity, bool halted) {
@@ -81,4 +87,5 @@ void AltoAlan_iPad::showActivity(const AltoIIActivity& activity, bool halted) {
 void AltoAlan_iPad::showHalt(const std::string& reason, long long cycles) {
   NSLog(@"The Alto halted at cycle %lld: %s", cycles, reason.c_str());
   [_infoView showHalt:reason atCycle:cycles];
+  [_panelInfoView showHalt:reason atCycle:cycles];
 }

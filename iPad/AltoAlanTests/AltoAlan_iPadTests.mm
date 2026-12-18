@@ -100,6 +100,29 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertTrue([altoAlan.infoView().statusLabel.text hasPrefix:@"Running at "], @"%@", altoAlan.infoView().statusLabel.text);
 }
 
+- (void)testShowsItsRunInTheInfoViewOfThePanelToo {
+  SteppedAltoAlan_iPad altoAlan(xmsmallRun());
+  XCTAssertNotEqual(altoAlan.panelInfoView(), altoAlan.infoView());
+  XCTAssertEqualObjects(altoAlan.panelInfoView().textView.text, altoAlan.infoView().textView.text);
+  XCTAssertEqualObjects(altoAlan.panelInfoView().statusLabel.text, @"Running.");
+}
+
+- (void)testShowsTheSpeedOfTheAltoInTheInfoViewOfThePanelToo {
+  SteppedAltoAlan_iPad altoAlan(xmsmallRun());
+  altoAlan.step();
+  for (int step = 0; step < STEPS_TO_MEASURE; step++) {
+    altoAlan.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertEqualObjects(altoAlan.panelInfoView().statusLabel.text, altoAlan.infoView().statusLabel.text);
+}
+
+- (void)testShowsWhereTheAltoHaltedInBothInfoViews {
+  SteppedAltoAlan_iPad altoAlan(xmsmallRun());
+  altoAlan.showHalt("Unimplemented task", 1234);
+  XCTAssertTrue([altoAlan.infoView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", altoAlan.infoView().statusLabel.text);
+  XCTAssertEqualObjects(altoAlan.panelInfoView().statusLabel.text, altoAlan.infoView().statusLabel.text);
+}
+
 - (void)testBootsXmsmallToTheSameExecutiveFrameAsContrAlto2 {
   SteppedAltoAlan_iPad altoAlan(xmsmallRun());
   altoAlan.step();
