@@ -27,6 +27,8 @@ const RESOURCES_PATH = '/resources/';
 
 const PAGE_RESOURCES_PATH = '/app/restricted/';
 
+const APP_PAGE = '/app/alto.html';
+
 const WEBKIT_PAGE = '/app/webkit.html';
 
 const DOCTEST_SUMMARY = /^\[doctest\] (test cases|assertions):/;
@@ -180,7 +182,7 @@ function recordWhatThePageThrowsAndCompiles() {
 }
 
 function webKitPage() {
-  const page = fs.readFileSync(path.join(buildDir, 'app', 'index.html'), 'utf8');
+  const page = fs.readFileSync(path.join(buildDir, 'app', 'alto.html'), 'utf8');
   return page.replace('<head>', '<head>\n    <script>(' + recordWhatThePageThrowsAndCompiles + ')();</script>');
 }
 
@@ -396,7 +398,7 @@ async function openApp(browser, origin, initScripts = [], query = '', routes = [
   for (const initScript of [recordCompiledFunctions].concat(initScripts)) {
     await page.addInitScript(...scriptAndArgument(initScript));
   }
-  await page.goto(origin + '/app/' + query);
+  await page.goto(origin + APP_PAGE + query);
   await page.waitForFunction(() => window.altoAlanReady === true);
   return { context, page, log };
 }
@@ -599,7 +601,7 @@ function committedRuns() {
 }
 
 function launcherLine({ file, run }) {
-  return { href: '../index.html?run=runs/' + file, text: run.name + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none') };
+  return { href: 'alto.html?run=runs/' + file, text: run.name + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none') };
 }
 
 async function testLauncherListsTheRuns(report, browser, origin) {
@@ -608,10 +610,10 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   const page    = await context.newPage();
   const log     = watch(page);
   await page.route(...WITHOUT_PROMS);
-  await page.goto(origin + '/app/runs/index.html');
+  await page.goto(origin + '/app/');
   await page.waitForFunction(count => document.querySelectorAll('#runs li').length >= count, runs.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => ({ href: item.querySelector('a').getAttribute('href'), text: item.textContent })));
-  report.check('app: the launcher, runs/index.html, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its control RAM and its drives', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
+  report.check('app: the launcher, the root page of the site, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its control RAM and its drives', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
   await page.click('#runs li a >> nth=0');
   await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== '', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const opened = await page.evaluate(() => ({ search: location.search, run: document.getElementById('altoRun') === null ? null : document.getElementById('altoRun').textContent }));
@@ -623,7 +625,7 @@ async function testLauncherListsTheRuns(report, browser, origin) {
 async function testAppLinksToTheLauncher(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   const link = await page.evaluate(() => { const runs = document.getElementById('altoRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; });
-  report.check('app: links to the launcher of runs, runs/index.html', link !== null && link.href === 'runs/index.html' && link.text === 'Runs…', JSON.stringify(link));
+  report.check('app: links to the launcher of runs, the root page of the site', link !== null && link.href === './' && link.text === 'Runs…', JSON.stringify(link));
   if (link !== null) {
     await page.click('#altoRuns');
     await page.waitForLoadState();
@@ -827,7 +829,7 @@ async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, o
     await route.continue();
   });
   await page.route(...WITHOUT_PROMS);
-  await page.goto(origin + '/app/', { waitUntil: 'commit' });
+  await page.goto(origin + APP_PAGE, { waitUntil: 'commit' });
   await page.waitForSelector('#altoChoose1', { state: 'attached' });
   const before = await drivesDisabled(page);
   releaseTheRuntime();

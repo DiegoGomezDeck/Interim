@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>AltoAlan</title>
+    <link rel="icon" href="data:,">
+    <style>
+      body { margin: 16px; font: 14px sans-serif; background: #444; color: #eee; }
+      a { color: #9cf; }
+      #altoControls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+      #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; }
+      #altoScreen:focus { box-shadow: 0 0 0 2px #7af; }
+      #altoDesk { display: flex; gap: 24px; align-items: flex-start; }
+      #altoBanner { margin: 0; font: 12px/1.2 monospace; color: #ccc; }
+      #altoSpeed { margin-top: 8px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: #ccc; }
+      #altoSpeed.slow { color: #f66; }
+      #altoActivity { margin-top: 10px; width: 606px; box-sizing: border-box; padding: 8px 10px; background: #191919; color: #efefef; font: 12px sans-serif; font-variant-numeric: tabular-nums; border-radius: 4px; }
+      #altoActivity .heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+      #altoActivity .note { color: #9c9c9c; }
+      #activityState { font-weight: bold; }
+      #activityBar { display: flex; gap: 2px; height: 12px; margin-bottom: 6px; background: #2a2a2a; border-radius: 4px; overflow: hidden; }
+      #activityBar span { display: block; height: 100%; min-width: 0; }
+      #activityBar span[hidden] { display: none; }
+      #activityTasks { display: grid; grid-template-columns: repeat(4, auto auto); gap: 2px 10px; margin-bottom: 6px; justify-content: start; }
+      #activityTasks [data-task] { display: contents; }
+      #activityTasks .name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: var(--group); }
+      #activityTasks .cycles { text-align: right; color: #9c9c9c; }
+      #altoActivity .row { margin-top: 4px; }
+      #altoActivity .light { display: inline-block; padding: 0 4px; margin-left: 4px; border-radius: 3px; background: #2a2a2a; color: #6c6c6c; }
+      #altoActivity .light.lit { background: #efefef; color: #191919; }
+      #altoActivity code { font: 12px monospace; }
+    </style>
+  </head>
+  <body>
+    <div id="altoControls">
+      <span>Run: <span id="altoRun"></span></span>
+      <button type="button" id="altoOpenRun" disabled>Open run…</button>
+      <input type="file" id="altoRunFile" accept=".json" hidden>
+      <a id="altoRuns" href="./">Runs…</a>
+      <span>Drive 0: <span id="altoPack0"></span></span>
+      <button type="button" id="altoChoose0" disabled>From my computer…</button>
+      <button type="button" id="altoDownload0" disabled>Download pack</button>
+      <span>Drive 1: <span id="altoPack1"></span></span>
+      <button type="button" id="altoChoose1" disabled>From my computer…</button>
+      <button type="button" id="altoDownload1" disabled>Download pack</button>
+      <input type="file" id="altoDriveFile0" accept=".dsk" hidden>
+      <input type="file" id="altoDriveFile1" accept=".dsk" hidden>
+      <span id="altoStatus">Loading AltoAlan ...</span>
+    </div>
+    <div id="altoDesk">
+      <div>
+        <canvas id="altoScreen" width="606" height="808"></canvas>
+        <div id="altoSpeed"></div>
+        <section id="altoActivity" aria-label="Hardware activity">
+          <div class="heading">
+            <span>Hardware activity, per frame <span class="note">(emulator aid: a real Alto has no such lamps)</span></span>
+            <span id="activityState">Idle</span>
+          </div>
+          <div id="activityBar" role="img" aria-label="Cycles of each task in the last frame"></div>
+          <div id="activityTasks"></div>
+          <div class="row">Emulator MPC <code id="activityMPC">-</code> · Nova PC <code id="activityPC">-</code><span id="activityPCMoving" class="light">moving</span></div>
+          <div class="row">DP0<span id="dp0Read" class="light">read</span><span id="dp0Write" class="light">write</span><span id="dp0Seek" class="light">seek</span> <span id="dp0Place">no pack</span></div>
+          <div class="row">DP1<span id="dp1Read" class="light">read</span><span id="dp1Write" class="light">write</span><span id="dp1Seek" class="light">seek</span> <span id="dp1Place">no pack</span></div>
+          <div class="row">DAC <span id="activityDAC">0</span> samples/frame</div>
+        </section>
+      </div>
+      <pre id="altoBanner"></pre>
+    </div>
+
+    <script>
+      var PROMS              = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
+      var DISPATCH_PROM      = "ACSOURCE.NEW";
+      var PROM_FOLDER        = "/proms";
+      var RESTRICTED         = "restricted/";
+      var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
+      var DEFAULT_RUN        = "runs/xmsmall.json";
+      var CONTROL_RAMS       = ["1K", "3K"];
+      var STANDARD_CRAM      = "1K";
+      var NO_PACK            = "none";
+      var FROM_YOUR_COMPUTER = " (from your computer)";
+      var REVOKE_MILLIS      = 60000;
+      var DRIVES             = [
+        { path: "/drive0.dsk", pack: "altoPack0", choose: "altoChoose0", file: "altoDriveFile0", download: "altoDownload0" },
+        { path: "/drive1.dsk", pack: "altoPack1", choose: "altoChoose1", file: "altoDriveFile1", download: "altoDownload1" }
+      ];
+
+      function showStatus(text) {
+        document.getElementById("altoStatus").textContent = text;
+      }
+
+      function writeFile(path, buffer) {
+        Module.FS.writeFile(path, new Uint8Array(buffer));
+      }
+
+      function writePack(pack, unit) {
+        if (!pack) {
+          return "";
+        }
+        writeFile(DRIVES[unit].path, pack.buffer);
+        return DRIVES[unit].path;
+      }
+
+      function packText(pack) {
+        if (!pack || !pack.name) {
+          return NO_PACK;
+        }
+        return pack.local ? pack.name + FROM_YOUR_COMPUTER : pack.name;
+      }
+
+      function drivesText(packs) {
+        return packs.map(function(pack, unit) { return " Drive " + unit + ": " + packText(pack) + "."; }).join("");
+      }
+
+      function localPackText(packs) {
+        var local = packs.some(function(pack) { return pack && pack.local; });
+        return local ? " The URL cannot hold a pack from your computer." : "";
+      }
+
+      function localRunText() {
+        return chosenRun.local ? " The URL cannot hold a run from your computer." : "";
+      }
+
+      function blankScreenText(packs) {
+        return packs[0] ? "" : " With no pack in drive 0 the Alto boots nothing: its screen stays blank.";
+      }
+
+      function showDownloads(packs) {
+        runningPacks = packs;
+        DRIVES.forEach(function(drive, unit) { document.getElementById(drive.download).disabled = !packs[unit]; });
+      }
+
+      function downloadPack(unit) {
+        var link = document.createElement("a");
+        link.href     = URL.createObjectURL(new Blob([Module.packImage(unit)], { type: "application/octet-stream" }));
+        link.download = runningPacks[unit].name.split("/").pop();
+        link.click();
+        setTimeout(function() { URL.revokeObjectURL(link.href); }, REVOKE_MILLIS);
+      }
+
+      function start(proms, packs) {
+        Module.FS.mkdirTree(PROM_FOLDER);
+        proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
+        var paths   = packs.map(writePack);
+        var failure = Module.startAlto(PROM_FOLDER, chosenRun.controlRAM, paths[0], paths[1]);
+        showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
+        showDownloads(failure === "" ? packs : []);
+        document.getElementById("altoScreen").focus();
+      }
+
+      function fetchResponse(url) {
+        return fetch(url).then(function(response) {
+          if (!response.ok) {
+            throw new Error(url + ": " + response.status);
+          }
+          return response;
+        });
+      }
+
+      function fetchBuffer(url) {
+        return fetchResponse(url).then(function(response) { return response.arrayBuffer(); });
+      }
+
+      function parsedRun(text, source) {
+        try {
+          return JSON.parse(text);
+        }
+        catch (failure) {
+          throw new Error("the run " + source + " is not JSON (" + failure.message + ")");
+        }
+      }
+
+      function runOf(text, source) {
+        var json = parsedRun(text, source);
+        if (!json || !json.hasOwnProperty("drive0")) {
+          throw new Error("the run " + source + " has no drive0: it names the pack of drive 0, or null");
+        }
+        if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
+          throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
+        }
+        return { name: json.name, controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1] };
+      }
+
+      function fetchRun(url) {
+        var text = fetchResponse(url).then(function(response) { return response.text(); });
+        return text.then(function(json) { return runOf(json, url); }, function(failure) {
+          throw new Error("cannot fetch the run " + url + " (" + failure.message + ")");
+        });
+      }
+
+      function fetchPROMs() {
+        var folder = ROM_FOLDER + "AltoII/";
+        var proms  = Promise.all(PROMS.map(function(prom) {
+          return fetchBuffer(folder + prom).then(function(buffer) { return { name: prom, buffer: buffer }; });
+        }));
+        var checked = proms.catch(function(failure) {
+          throw new Error("cannot fetch the Alto II PROMs from " + folder + " (" + failure.message + ")");
+        });
+        return checked.then(function(altoIIPROMs) {
+          return fetchDispatchPROM().then(function(dispatch) { return altoIIPROMs.concat([dispatch]); });
+        });
+      }
+
+      function fetchDispatchPROM() {
+        var folder   = ROM_FOLDER;
+        var dispatch = fetchBuffer(folder + DISPATCH_PROM).then(function(buffer) { return { name: DISPATCH_PROM, buffer: buffer }; });
+        return dispatch.catch(function(failure) {
+          throw new Error("cannot fetch the dispatch PROM " + DISPATCH_PROM + " from " + folder + " (" + failure.message + ")");
+        });
+      }
+
+      function fetchPack(path) {
+        var url    = RESTRICTED + path;
+        var folder = url.substring(0, url.lastIndexOf("/") + 1);
+        var pack   = fetchBuffer(url).then(function(buffer) { return { name: path, buffer: buffer }; });
+        return pack.catch(function(failure) {
+          throw new Error("cannot fetch the pack " + url.substring(folder.length) + " from " + folder + " (" + failure.message + ")");
+        });
+      }
+
+      function serverPack(path) {
+        return {
+          name: path,
+          load: function() { return path ? fetchPack(path) : Promise.resolve(null); }
+        };
+      }
+
+      function localPack(file) {
+        return {
+          name:  file.name,
+          local: true,
+          load:  function() { return file.arrayBuffer().then(function(buffer) { return { name: file.name, buffer: buffer, local: true }; }); }
+        };
+      }
+
+      function loadPacks(sources) {
+        return Promise.all(sources.map(function(source) { return source.load(); }));
+      }
+
+      function boot() {
+        var attempt = ++boots;
+        var latest  = function() { return attempt === boots; };
+        var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean);
+        showDownloads([]);
+        showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " ...");
+        fetchPROMs()
+          .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
+          .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
+      }
+
+      var EMULATOR_GROUP = { name: "emulator", colour: "#338ced" };
+      var DISK_GROUP     = { name: "disk", colour: "#e76624" };
+      var ETHERNET_GROUP = { name: "Ethernet", colour: "#00a888" };
+      var REFRESH_GROUP  = { name: "memory refresh", colour: "#d28e05" };
+      var DISPLAY_GROUP  = { name: "display", colour: "#e24d8b" };
+      var OTHER_GROUP    = { name: "other", colour: "#9887ef" };
+      var TASK_GROUPS    = {
+        emulator: EMULATOR_GROUP,
+        KSEC: DISK_GROUP,
+        KWD: DISK_GROUP,
+        ETHER: ETHERNET_GROUP,
+        MRT: REFRESH_GROUP,
+        DWT: DISPLAY_GROUP,
+        DHT: DISPLAY_GROUP,
+        DVT: DISPLAY_GROUP,
+        CURT: DISPLAY_GROUP
+      };
+
+      function groupOf(task) {
+        return TASK_GROUPS[task.name] || OTHER_GROUP;
+      }
+
+      function taskKey(task) {
+        return task.name === "unused" ? task.title : task.name;
+      }
+
+      function grouped(cycles) {
+        return String(cycles).replace(/\B(?=(\d{3})+$)/g, ",");
+      }
+
+      function setText(element, text) {
+        if (element.textContent !== text) {
+          element.textContent = text;
+        }
+      }
+
+      function showText(id, text) {
+        setText(document.getElementById(id), String(text));
+      }
+
+      function showTaskRow(task) {
+        var key = taskKey(task);
+        var row = document.querySelector('#activityTasks [data-task="' + key + '"]');
+        if (row === null) {
+          row = document.createElement("div");
+          row.dataset.task = key;
+          row.style.setProperty("--group", groupOf(task).colour);
+          var name = document.createElement("span");
+          name.className = "name";
+          name.textContent = task.name === "unused" ? task.title : task.name;
+          name.title = task.title + " task (" + groupOf(task).name + ")";
+          var cycles = document.createElement("span");
+          cycles.className = "cycles";
+          row.append(name, cycles);
+          document.getElementById("activityTasks").append(row);
+        }
+        setText(row.lastChild, grouped(task.cycles));
+      }
+
+      function groupCycles(activity) {
+        var groups = [];
+        activity.tasks.forEach(function(task) {
+          var group = groupOf(task);
+          var shown = groups.find(function(other) { return other.group === group; });
+          if (shown === undefined) {
+            shown = { group: group, cycles: 0 };
+            groups.push(shown);
+          }
+          shown.cycles += task.cycles;
+        });
+        return groups;
+      }
+
+      function segmentOf(group) {
+        var bar = document.getElementById("activityBar");
+        var segment = bar.querySelector('[data-group="' + group.name + '"]');
+        if (segment === null) {
+          segment = document.createElement("span");
+          segment.dataset.group = group.name;
+          segment.style.background = group.colour;
+          bar.append(segment);
+        }
+        return segment;
+      }
+
+      function showTaskBar(activity) {
+        groupCycles(activity).forEach(function(shown) {
+          var segment = segmentOf(shown.group);
+          var share = activity.cycles > 0 ? shown.cycles / activity.cycles : 0;
+          segment.hidden = shown.cycles === 0;
+          segment.style.width = (100 * share).toFixed(1) + "%";
+          segment.title = shown.group.name + ": " + grouped(shown.cycles) + " cycles, " + (100 * share).toFixed(1) + "%";
+        });
+      }
+
+      function light(id, lit) {
+        document.getElementById(id).classList.toggle("lit", lit);
+      }
+
+      function placeOf(drive) {
+        if (!drive.loaded) {
+          return "no pack";
+        }
+        if (drive.cylinder < 0) {
+          return "loaded";
+        }
+        return "cylinder " + drive.cylinder + " · head " + drive.head + " · sector " + drive.sector;
+      }
+
+      function showDriveActivity(drive) {
+        var id = drive.name.toLowerCase();
+        light(id + "Read", drive.read);
+        light(id + "Write", drive.write);
+        light(id + "Seek", drive.seek);
+        showText(id + "Place", placeOf(drive));
+      }
+
+      function showActivity(activity) {
+        showText("activityState", activity.halted ? "Halted" : "Running");
+        activity.tasks.forEach(showTaskRow);
+        showTaskBar(activity);
+        showText("activityMPC", activity.mpc);
+        showText("activityPC", activity.pc);
+        light("activityPCMoving", activity.pcMoving);
+        activity.drives.forEach(showDriveActivity);
+        showText("activityDAC", activity.dac);
+      }
+
+      function showDrive(drive, unit) {
+        document.getElementById(drive.pack).textContent = packText(packSources[unit]);
+      }
+
+      function loadTheChosenFile(unit, input) {
+        var file = input.files[0];
+        input.value = "";
+        if (!file) {
+          return;
+        }
+        packSources[unit] = localPack(file);
+        showDrive(DRIVES[unit], unit);
+        boot();
+      }
+
+      function useRun(run) {
+        chosenRun = run;
+        document.getElementById("altoRun").textContent = run.name + ", " + run.controlRAM + " control RAM";
+        packSources = run.drives.map(serverPack);
+        DRIVES.forEach(showDrive);
+      }
+
+      function loadTheRun(url) {
+        return fetchRun(url).then(useRun).then(function() { return true; }, function(failure) {
+          showStatus("Not started: " + failure.message);
+          return false;
+        });
+      }
+
+      function openTheChosenRun(input) {
+        var file = input.files[0];
+        input.value = "";
+        if (!file) {
+          return;
+        }
+        file.text()
+          .then(function(text) { useRun(Object.assign(runOf(text, file.name), { local: true })); boot(); })
+          .catch(function(failure) { showStatus("Not started: " + failure.message); });
+      }
+
+      function enableRuns() {
+        var input = document.getElementById("altoRunFile");
+        document.getElementById("altoOpenRun").disabled = false;
+        document.getElementById("altoOpenRun").addEventListener("click", function() { input.click(); });
+        input.addEventListener("change", function() { openTheChosenRun(input); });
+      }
+
+      function enableDrives() {
+        DRIVES.forEach(function(drive, unit) {
+          var input = document.getElementById(drive.file);
+          document.getElementById(drive.choose).disabled = false;
+          document.getElementById(drive.choose).addEventListener("click", function() { input.click(); });
+          input.addEventListener("change", function() { loadTheChosenFile(unit, input); });
+          document.getElementById(drive.download).addEventListener("click", function() { downloadPack(unit); });
+        });
+      }
+
+      var PARAMETERS   = new URLSearchParams(location.search);
+      var chosenRun    = null;
+      var packSources  = DRIVES.map(function() { return serverPack(null); });
+      var runningPacks = [];
+      var boots        = 0;
+      var runLoaded    = loadTheRun(PARAMETERS.get("run") || DEFAULT_RUN);
+
+      var Module = {
+        onRuntimeInitialized: function() {
+          window.altoAlanReady = true;
+          enableDrives();
+          enableRuns();
+          runLoaded.then(function(loaded) { if (loaded) { boot(); } });
+        },
+        onAltoSpeed: function(text, belowRealTime) {
+          var speed = document.getElementById("altoSpeed");
+          speed.textContent = text;
+          speed.classList.toggle("slow", belowRealTime);
+        },
+        onAltoActivity: function(json) {
+          showActivity(JSON.parse(json));
+        },
+        onAltoHalted: function(reason, cycles) {
+          window.altoAlanHalt = { reason: reason, cycles: cycles };
+          showStatus("Halted at cycle " + cycles + ": " + reason);
+        }
+      };
+
+      function focusAndLockThePointerOnClick(canvas) {
+        canvas.addEventListener("click", function() {
+          canvas.focus();
+          canvas.requestPointerLock();
+        });
+      }
+
+      focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
+    </script>
+    <script src="AltoAlanAppEmscripten.js"></script>
+  </body>
+</html>

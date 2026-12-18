@@ -1,7 +1,8 @@
 # Builds the AltoAlan Emscripten port: the core (cpp/AltoAlan), the platform code (cpp/AltoAlanPlatform), the host
 # (AltoAlanEmscripten) and the page.
 #
-#   make MODE=release                              the page, in build/AltoAlanEmscripten/release/app/ (index.html)
+#   make MODE=release                              the page, in build/AltoAlanEmscripten/release/app/ (alto.html, and
+#                                                  index.html, the launcher)
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
 #                                                  doctest suite (test/unit), for test/run-tests.js in Chrome
 #   make MODE=release unit-test PLATFORM=native    the host's doctest suite, with clang++
