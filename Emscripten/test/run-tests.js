@@ -627,6 +627,48 @@ async function testAppLinksToTheLauncher(browser, origin) {
   await context.close();
 }
 
+async function openARunFromMyComputer(page, file) {
+  await page.evaluate(() => document.exitPointerLock());
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoOpenRun')]);
+  await chooser.setFiles(file);
+  return chooser;
+}
+
+async function testAppSaysWhatIsWrongWithARunFromTheUsersComputer(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  const file    = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-run-')), 'two-k.json');
+  fs.writeFileSync(file, JSON.stringify({ name: 'Two K', controlRAM: '2K', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }));
+  const chooser = await openARunFromMyComputer(page, file);
+  check('app: Open run… opens a file chooser for one .json', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.json', await chooser.element().getAttribute('accept'));
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('two-k.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const status = await page.textContent('#altoStatus');
+  check('app: says what is wrong with a run opened from the computer', status === 'Not started: the run two-k.json says controlRAM "2K": it is "1K" or "3K"', JSON.stringify(status));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testAppOpensARunFromTheUsersComputer(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: opens a run from the user\'s computer and boots it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  const before = await page.evaluate(() => Module.altoCycles());
+  await openARunFromMyComputer(page, path.join(buildDir, 'app', 'runs', 'games.json'));
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('a run from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const opened = await page.evaluate(() => ({ status: document.getElementById('altoStatus').textContent, run: document.getElementById('altoRun').textContent, cycles: Module.altoCycles() }));
+  check('app: Open run… boots the run chosen on the computer, its packs from the server, and says the URL cannot hold it',
+        opened.status === 'Running. Drive 0: contralto2/Disks/games.dsk. Drive 1: none. The URL cannot hold a run from your computer.' && opened.run === 'Games (games), 1K control RAM' && opened.cycles < before, JSON.stringify({ before, opened }));
+  const url = await urlParameters(page);
+  check('app: the URL keeps the run it had, none', url.parameters === '', JSON.stringify(url));
+  const executive = await runsPastTheExecutive(page);
+  check('app: runs the run opened from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive, executive);
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function runningAudioContexts(page) {
   return page.evaluate(() => window.altoAlanAudioContexts.filter(context => context.state !== 'closed').length);
 }
@@ -750,7 +792,7 @@ async function urlParameters(page) {
 }
 
 async function drivesDisabled(page) {
-  return page.evaluate(() => ['altoChoose0', 'altoChoose1'].map(id => document.getElementById(id).disabled));
+  return page.evaluate(() => ['altoChoose0', 'altoChoose1', 'altoOpenRun'].map(id => document.getElementById(id) === null ? null : document.getElementById(id).disabled));
 }
 
 async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin) {
@@ -770,7 +812,7 @@ async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin) {
   releaseTheRuntime();
   await page.waitForFunction(() => window.altoAlanReady === true);
   const after = await drivesDisabled(page);
-  check('app: the drives cannot be changed until the runtime is ready, then they can', JSON.stringify(before) === '[true,true]' && JSON.stringify(after) === '[false,false]', JSON.stringify({ before, after }));
+  check('app: the drives cannot be changed nor a run opened until the runtime is ready, then they can', JSON.stringify(before) === '[true,true,true]' && JSON.stringify(after) === '[false,false,false]', JSON.stringify({ before, after }));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1191,6 +1233,7 @@ function launchOptions() {
     await testAppSaysItCannotFetchTheRun(browser, origin);
     await testLauncherListsTheRuns(browser, origin);
     await testAppLinksToTheLauncher(browser, origin);
+    await testAppSaysWhatIsWrongWithARunFromTheUsersComputer(browser, origin);
     await testAppSaysWhatIsWrongWithARun(browser, origin);
     await testAppBootsTheRunOfTheURL(browser, origin);
     await testAppIgnoresTheOldDiskParameters(browser, origin);
@@ -1200,6 +1243,7 @@ function launchOptions() {
     await testAppResetsTheAltoWhenADriveChanges(browser, origin);
     await testAppBootsAPackFromTheUsersComputer(browser, origin);
     await testAppDownloadsThePackOfADrive(browser, origin);
+    await testAppOpensARunFromTheUsersComputer(browser, origin);
     await testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
