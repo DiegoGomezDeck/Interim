@@ -42,6 +42,10 @@ InputDevices_iPad* AltoAlan_iPad::input() {
   return &_input;
 }
 
+MouseFollower* AltoAlan_iPad::mouseFollower() {
+  return _session.mouseFollower();
+}
+
 const AltoScreen* AltoAlan_iPad::screen() const {
   return _session.screen();
 }

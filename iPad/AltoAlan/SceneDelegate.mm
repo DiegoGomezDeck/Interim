@@ -3,6 +3,7 @@
 #import "AltoAlanBundle.hpp"
 #import "AltoAlan_iPad.hpp"
 #import "AltoViewController.h"
+#import "PointerMouse.h"
 #import "RunListViewController.h"
 
 #include "RunCatalogue.hpp"
@@ -21,6 +22,7 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
   std::unique_ptr<RunCatalogue>   _catalogue;
   LocalResourceFiles              _files;
   std::unique_ptr<AltoAlan_iPad>  _altoAlan;
+  PointerMouse*                   _pointerMouse;
   CADisplayLink*                  _displayLink;
 }
 
@@ -43,6 +45,7 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
   _altoAlan                      = std::make_unique<AltoAlan_iPad>(AltoAlanBundle::promFolder(), _catalogue->run(index), AltoAlanBundle::restrictedFolder());
   self.window.rootViewController = [[AltoViewController alloc] initWithScreenView:_altoAlan->screenView() input:_altoAlan->input()];
+  _pointerMouse                  = [[PointerMouse alloc] initWithScreenView:_altoAlan->screenView() mouseFollower:_altoAlan->mouseFollower()];
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];

@@ -4,6 +4,7 @@
 #include "AltoAlanSession.hpp"
 #include "AltoAlanSessionHost.hpp"
 #include "InputDevices_iPad.hpp"
+#include "MouseFollower.hpp"
 #include "Run.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
@@ -40,6 +41,8 @@ public:
   AltoScreenView* screenView() const;
 
   InputDevices_iPad* input();
+
+  MouseFollower* mouseFollower();
 
   const AltoScreen* screen() const;
 

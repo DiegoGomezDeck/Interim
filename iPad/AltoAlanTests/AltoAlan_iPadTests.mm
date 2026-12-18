@@ -88,10 +88,11 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertEqual(frameHash(altoAlan.screen()), CONTRALTO_2_EXECUTIVE);
 }
 
-- (void)testMovesTheCursorAsFarWithManySmallMovesAsWithALongOneInTheSameTime {
+- (void)testShowsTheCursorAtTheSamePlaceAfterALongMoveOrManySmallOnesOrFollowingAPointThere {
   SteppedAltoAlan_iPad longMove(xmsmallRun());
   SteppedAltoAlan_iPad smallMoves(xmsmallRun());
-  for (SteppedAltoAlan_iPad* altoAlan : { &longMove, &smallMoves }) {
+  SteppedAltoAlan_iPad followed(xmsmallRun());
+  for (SteppedAltoAlan_iPad* altoAlan : { &longMove, &smallMoves, &followed }) {
     altoAlan->step();
     for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
       altoAlan->stepAfter(STEP_MILLIS);
@@ -101,12 +102,15 @@ static unsigned int frameHash(const AltoScreen* screen) {
   for (int move = 0; move < SMALL_MOVES; move++) {
     smallMoves.input()->mouseMoved(5, 3);
   }
+  followed.mouseFollower()->follow(SMALL_MOVES * 5, SMALL_MOVES * 3);
   for (int step = 0; step < MOUSE_STEPS; step++) {
+    followed.stepAfter(STEP_MILLIS);
     longMove.stepAfter(STEP_MILLIS);
     smallMoves.stepAfter(STEP_MILLIS);
   }
   XCTAssertNotEqual(frameHash(longMove.screen()), CONTRALTO_2_EXECUTIVE);
   XCTAssertEqual(frameHash(smallMoves.screen()), frameHash(longMove.screen()));
+  XCTAssertEqual(frameHash(followed.screen()), frameHash(longMove.screen()));
 }
 
 - (void)testTypesTheKeysOfTheIPadAtTheExecutive {

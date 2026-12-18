@@ -7,6 +7,8 @@
 #include "AltoScreen.hpp"
 #include "AltoSystem.hpp"
 #include "FrameBufferScreen.hpp"
+#include "MouseFollower.hpp"
+#include "MouseLocation.hpp"
 #include "PacedInput.hpp"
 #include "RealTimePacer.hpp"
 #include "SpeedMeter.hpp"
@@ -37,12 +39,14 @@ private:
   InputDevices                      _devices;
   AudioDAC                          _dac;
   const std::unique_ptr<MainMemory> _mainMemory;
+  const MouseLocation               _mouseLocation;
   AltoII                            _alto;
   FrameBufferScreen                 _screen;
   AltoIIRunner                      _runner;
   AltoIIActivity                    _activity;
   RealTimePacer                     _pacer;
   PacedInput                        _input;
+  MouseFollower                     _mouseFollower;
   SpeedMeter                        _speedMeter;
   AltoAlanSessionHost* const        _host;
 
@@ -66,6 +70,8 @@ public:
   const AltoScreen* screen() const;
 
   PacedInput* input();
+
+  MouseFollower* mouseFollower();
 
   void step();
 

@@ -11,12 +11,14 @@ AltoAlanSession::AltoAlanSession(const PROMImages* proms, const AltoSystem* syst
   _devices(),
   _dac(&_devices),
   _mainMemory(system->newMainMemory(&_dac)),
+  _mouseLocation(_mainMemory.get()),
   _alto(&_microcode, &_constants, _mainMemory.get(), AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
   _activity(&_alto, &_runner),
   _pacer(),
   _input(&_devices),
+  _mouseFollower(&_mouseLocation, &_input),
   _speedMeter(ONE_SECOND_MILLIS),
   _host(host)
 {
@@ -42,6 +44,10 @@ PacedInput* AltoAlanSession::input() {
   return &_input;
 }
 
+MouseFollower* AltoAlanSession::mouseFollower() {
+  return &_mouseFollower;
+}
+
 void AltoAlanSession::step() {
   const bool   wasHalted   = _runner.isHalted();
   const double startMillis = _host->nowMillis();
@@ -55,6 +61,7 @@ void AltoAlanSession::step() {
 
 void AltoAlanSession::runFrame(double startMillis) {
   const int cycles = _pacer.cyclesFor(startMillis);
+  _mouseFollower.step();
   _runner.run(cycles);
   _input.elapse(cycles);
 }

@@ -1,0 +1,125 @@
+#import "AltoScreenView.h"
+#import "PointerMouse.h"
+
+#import <XCTest/XCTest.h>
+
+#include "FrameBufferScreen.hpp"
+#include "MouseFollower.hpp"
+#include "MouseLocation.hpp"
+#include "PacedInput.hpp"
+#include "audio/AudioDAC.hpp"
+#include "display/FrameBuffer.hpp"
+#include "input/InputDevices.hpp"
+#include "MouseMicrocodeFake.hpp"
+#include "memory/XMMainMemory.hpp"
+
+#include <memory>
+
+static const int    FRAMES                      = 10;
+static const int    FRAME_POLLS                 = 400;
+static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
+
+@interface HoverFake : UIHoverGestureRecognizer
+@property(nonatomic) CGPoint location;
+@end
+
+@implementation HoverFake
+
+- (CGPoint)locationInView:(UIView*)view {
+  return self.location;
+}
+
+@end
+
+@interface TouchFake : UITouch
+@property(nonatomic) CGPoint location;
+@end
+
+@implementation TouchFake
+
+- (CGPoint)locationInView:(UIView*)view {
+  return self.location;
+}
+
+@end
+
+@interface PointerMouseTests : XCTestCase
+@end
+
+@implementation PointerMouseTests {
+  FrameBuffer                        _frame;
+  InputDevices                       _devices;
+  std::unique_ptr<FrameBufferScreen> _screen;
+  std::unique_ptr<AudioDAC>          _dac;
+  std::unique_ptr<XMMainMemory>      _mainMemory;
+  std::unique_ptr<MouseLocation>     _mouseLocation;
+  std::unique_ptr<PacedInput>        _paced;
+  std::unique_ptr<MouseFollower>     _mouseFollower;
+  AltoScreenView*                    _screenView;
+  PointerMouse*                      _mouse;
+}
+
+- (void)setUp {
+  _screen           = std::make_unique<FrameBufferScreen>(&_frame);
+  _dac              = std::make_unique<AudioDAC>(&_devices);
+  _mainMemory       = std::make_unique<XMMainMemory>(_dac.get());
+  _mouseLocation    = std::make_unique<MouseLocation>(_mainMemory.get());
+  _paced            = std::make_unique<PacedInput>(&_devices);
+  _mouseFollower    = std::make_unique<MouseFollower>(_mouseLocation.get(), _paced.get());
+  _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
+  _screenView.frame = TWICE_THE_ALTO_SCREEN_LOWER;
+  [_screenView layoutIfNeeded];
+  _mouse = [[PointerMouse alloc] initWithScreenView:_screenView mouseFollower:_mouseFollower.get()];
+}
+
+- (void)testMovesTheAltoMouseUnderTheHoveringPointer {
+  [self hoverAt:CGPointMake(200, 50 + 300)];
+  [self checkAltoMouseIsAtX:100 y:150];
+}
+
+- (void)testFollowsThePointerWhileAMouseButtonIsDown {
+  TouchFake* touch = [[TouchFake alloc] init];
+  touch.location = CGPointMake(20, 50 + 40);
+  [_mouse touchesBegan:[NSSet setWithObject:touch] withEvent:[[UIEvent alloc] init]];
+  [self checkAltoMouseIsAtX:10 y:20];
+  touch.location = CGPointMake(400, 50 + 600);
+  [_mouse touchesMoved:[NSSet setWithObject:touch] withEvent:[[UIEvent alloc] init]];
+  [self checkAltoMouseIsAtX:200 y:300];
+}
+
+- (void)testKeepsTheAltoMouseOnTheScreenWhenThePointerIsOutOfIt {
+  [self hoverAt:CGPointMake(-5, 10)];
+  [self checkAltoMouseIsAtX:0 y:0];
+  [self hoverAt:CGPointMake(1300, 1710)];
+  [self checkAltoMouseIsAtX:605 y:807];
+}
+
+- (void)testListensToThePointerAndNotToTheFingers {
+  XCTAssertEqualObjects(_mouse.allowedTouchTypes, @[ @(UITouchTypeIndirectPointer) ]);
+  XCTAssertTrue([_screenView.gestureRecognizers containsObject:_mouse]);
+}
+
+- (void)testHidesThePointerOfTheIPadOverTheScreen {
+  UIPointerInteraction* interaction = (UIPointerInteraction*) _screenView.interactions.lastObject;
+  XCTAssertTrue([interaction isKindOfClass:UIPointerInteraction.class]);
+  XCTAssertEqualObjects([interaction.delegate pointerInteraction:interaction styleForRegion:[UIPointerRegion regionWithRect:_screenView.bounds identifier:nil]],
+                        [UIPointerStyle hiddenPointerStyle]);
+}
+
+- (void)hoverAt:(CGPoint)location {
+  HoverFake* hover = [[HoverFake alloc] init];
+  hover.location = location;
+  [_mouse pointerHovered:hover];
+}
+
+- (void)checkAltoMouseIsAtX:(int)x y:(int)y {
+  MouseMicrocodeFake microcode(_devices.mouse(), _mainMemory.get());
+  for (int frame = 0; frame < FRAMES; frame++) {
+    _mouseFollower->step();
+    microcode.poll(FRAME_POLLS);
+  }
+  XCTAssertEqual(_mouseLocation->x(), x);
+  XCTAssertEqual(_mouseLocation->y(), y);
+}
+
+@end

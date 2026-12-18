@@ -14,10 +14,15 @@
 #include <memory>
 
 @interface PointerLockCounter : AltoViewController
-@property(nonatomic) int pointerLockRequests;
+@property(nonatomic) int  pointerLockRequests;
+@property(nonatomic) BOOL lockedByTheSystem;
 @end
 
 @implementation PointerLockCounter
+
+- (BOOL)isPointerLocked {
+  return self.lockedByTheSystem;
+}
 
 - (void)setNeedsUpdateOfPrefersPointerLocked {
   self.pointerLockRequests++;
@@ -72,6 +77,17 @@
   XCTAssertEqual(controller.pointerLockRequests, 1);
   [NSNotificationCenter.defaultCenter postNotificationName:UISceneDidActivateNotification object:nil];
   XCTAssertEqual(controller.pointerLockRequests, 2);
+}
+
+- (void)testMovesTheAltoMouseByItsMotionOnlyWhileThePointerIsLocked {
+  InputDevices        moved;
+  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil input:_input.get()];
+  moved.mouseMoved(4, 3);
+  [controller mouseMovedByX:4 y:3];
+  controller.lockedByTheSystem = YES;
+  [controller mouseMovedByX:4 y:3];
+  _input->handOverMotion();
+  XCTAssertTrue(InputDevicesComparison::motion(&_devices) == InputDevicesComparison::motion(&moved));
 }
 
 - (void)testPressesYellowWithTheMiddleButtonAndBlueWithTheRightOne {

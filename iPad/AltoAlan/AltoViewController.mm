@@ -98,7 +98,9 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
 }
 
 - (void)mouseMovedByX:(double)dx y:(double)dy {
-  _input->mouseMoved(dx, dy);
+  if (self.isPointerLocked) {
+    _input->mouseMoved(dx, dy);
+  }
 }
 
 - (void)mouseLeftButtonPressed:(BOOL)pressed {
@@ -131,8 +133,12 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
   [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(lockPointerAgain) name:notificationName object:nil];
 }
 
+- (BOOL)isPointerLocked {
+  return self.viewIfLoaded.window.windowScene.pointerLockState.isLocked;
+}
+
 - (void)lockPointerAgain {
-  if (!self.viewIfLoaded.window.windowScene.pointerLockState.isLocked) {
+  if (!self.isPointerLocked) {
     [self setNeedsUpdateOfPrefersPointerLocked];
   }
 }

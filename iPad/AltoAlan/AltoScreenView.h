@@ -13,6 +13,8 @@ class AltoScreen;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
+- (CGPoint)altoPointAt:(CGPoint)point;
+
 - (void)showFrame;
 
 - (void)showPixelPerfect;

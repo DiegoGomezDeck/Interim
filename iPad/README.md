@@ -30,8 +30,9 @@ down arrow LF, F1-F3 the blank keys, F4 LOCK and F5-F9 the keyset. The keys the 
 ## Mouse
 
 A USB or Bluetooth mouse (`HardwareMouse`, over GameController) moves the Alto's: its left button is RED, the middle one
-YELLOW and the right one BLUE; Option and the left button is YELLOW too, for a mouse with no middle button. The app asks
-iPadOS to lock the pointer, which it grants only to a full-screen app.
+YELLOW and the right one BLUE; Option and the left button is YELLOW too, for a mouse with no middle button. While
+iPadOS shows its pointer, the Alto's mouse follows it by moves of its own (`PointerMouse`, over `MouseFollower`), and
+the pointer is hidden over the screen; if iPadOS locks the pointer, as the app asks, the mouse moves by its motion.
 
 With no mouse, the fingers move it: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the
 buttons under the screen (`MouseButtonsView`) hold RED, YELLOW or BLUE while another finger drags.

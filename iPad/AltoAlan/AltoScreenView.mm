@@ -35,6 +35,13 @@
   return 1 / _pointsPerAltoPoint;
 }
 
+- (CGPoint)altoPointAt:(CGPoint)point {
+  const CGPoint origin = _screenLayer.frame.origin;
+  const CGFloat x      = (point.x - origin.x) * self.altoPointsPerPoint;
+  const CGFloat y      = (point.y - origin.y) * self.altoPointsPerPoint;
+  return CGPointMake(MAX(0, MIN(_size.width - 1, x)), MAX(0, MIN(_size.height - 1, y)));
+}
+
 - (void)showFrame {
   [self withoutAnimation:^{
     self.screenLayer.contents = (__bridge id) self->_image->paint().CGImage;
