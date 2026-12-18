@@ -19,10 +19,12 @@ This folder is outside `cpp/`, so Babel never converts it.
     the frame time against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
-  - `Display_Emscripten`, `InputDevices_Emscripten`, `AltoAlan_Emscripten` (the Facade the page starts).
+  - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
+  - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
+    page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas) and `html/index.html`.
-- `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs. `test/run-tests.js` runs both in
+- `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them.
 
@@ -56,3 +58,32 @@ and fails on any error the page throws, when they are installed (on Linux `apt-g
 
 The ROMs and disks are never built in: the page takes them from file inputs, or `serve-wasm.sh` links the
 checkout's `resources/restricted` into the served build folder.
+
+## Sound
+
+The core's `AudioDAC` hands every word the Alto stores at 177776B to an `AudioSink` (Observer), with no time attached.
+`AltoAlan_Emscripten` connects it to an `AudioOutput_Emscripten`, which plays it through Web Audio:
+
+- `ResamplingAudioSink` (Adapter: `AudioSink` -> levels for the audio device) queues the samples in an
+  `AudioSampleQueue` and plays them as ContrAlto 2's `SDLAudioSink` does: unsigned 16-bit mono at 13 kHz
+  (`SAMPLES_PER_SECOND`), 100000B is silence; when the Alto has written no more, it repeats the last sample (silence
+  before the first). `nextLevel()` gives one frame of the device, a float in [-1, 1): it holds each sample for as
+  many of the device's frames as 13 kHz takes (13 samples in 48 frames at 48 kHz). A sample-and-hold, as a DAC holds
+  its word, with an integer phase, so it never drifts.
+- The queue keeps the newest half second (6500 samples): when the Alto writes faster than the device plays, the oldest
+  sample is dropped, so the sound never lags more than 0.5 s.
+- `AudioOutput_Emscripten` opens an `AudioContext` at the device's rate and a `ScriptProcessorNode` of 2048 frames,
+  one channel, connected to its destination; its `onaudioprocess` (`EM_JS`) asks the wasm for each block
+  (`render(frames)`) and copies it from `HEAPF32`. Browsers start an `AudioContext` only after a user gesture: the
+  Start button is one, and a `pointerdown` or `keydown` anywhere in the page resumes it (needed when the page starts
+  from `?resources=`).
+- The node runs on the main thread, with the emulator, between its frames: no shared memory, no locks, no
+  cross-origin isolation headers. An `AudioWorklet` would run on the audio thread and need a `SharedArrayBuffer` ring
+  (COOP/COEP headers) or messages; `ScriptProcessorNode` is deprecated but every browser still plays it. The emulator
+  runs at the same speed with it (about 5.8 Mcycles/s in headless Chrome, before and after).
+
+Why the queue and the resampling are in the host, not in the core (`cpp/AltoAlan/audio`): the core emulates the Alto,
+and the DAC's samples are all of its sound; a device rate exists only on the host. Web Audio is the only host that
+must convert the rate itself: an SDL host opens its device at 13 kHz and lets SDL convert, as ContrAlto 2 does, and
+Java Sound plays 13 kHz lines. In the host they are plain C++, tested natively and in Chrome, free of Babel's limits.
+If an SDL or Java host needs the bounded queue, `AudioSampleQueue` can move to the core then.
