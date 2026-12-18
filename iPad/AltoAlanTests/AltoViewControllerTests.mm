@@ -7,7 +7,9 @@
 #import "InputDevices_iPad.hpp"
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
+#import "KeyboardPanelView.h"
 #import "KeysetView.h"
+#import "MouseButtonsView.h"
 #import "RightPanelView.h"
 
 #import <XCTest/XCTest.h>
@@ -231,6 +233,19 @@ static Run blankRun() {
   XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
 }
 
+- (void)testHoldsTheMouseButtonsTouchedInTheRowAboveTheKeyboard {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_BOTTOM_EDGE by:UPWARDS];
+  [_controller.view layoutIfNeeded];
+  MouseButtonsView* mouseButtons = (MouseButtonsView*) [self inKeyboardPanel:MouseButtonsView.class];
+  NSObject*         finger       = [[NSObject alloc] init];
+  InputDevices      redDown;
+  redDown.mouseButtonDown(MouseButton::RED);
+  [mouseButtons touch:finger beganAt:CGPointMake(10, CGRectGetMidY(mouseButtons.bounds))];
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, redDown));
+  [mouseButtons touchEnded:finger];
+}
+
 - (void)testShowsTheKeysetInThePanelOfTheLeftEdge {
   [self layOutThePage];
   XCTAssertNotNil([self keyset]);
@@ -307,13 +322,26 @@ static Run blankRun() {
   return nil;
 }
 
-- (AltoKeyboardView*)keyboard {
+- (KeyboardPanelView*)keyboardPanel {
   for (UIView* view in [_controller.panels panelAtEdge:Edge::BOTTOM].subviews) {
-    if ([view isKindOfClass:AltoKeyboardView.class]) {
-      return (AltoKeyboardView*) view;
+    if ([view isKindOfClass:KeyboardPanelView.class]) {
+      return (KeyboardPanelView*) view;
     }
   }
   return nil;
+}
+
+- (UIView*)inKeyboardPanel:(Class)viewClass {
+  for (UIView* view in [self keyboardPanel].subviews) {
+    if ([view isKindOfClass:viewClass]) {
+      return view;
+    }
+  }
+  return nil;
+}
+
+- (AltoKeyboardView*)keyboard {
+  return (AltoKeyboardView*) [self inKeyboardPanel:AltoKeyboardView.class];
 }
 
 - (KeysetView*)keyset {

@@ -3,12 +3,15 @@
 #import "AltoViewController.h"
 #import "InfoView.h"
 #import "InputDevices_iPad.hpp"
+#import "EdgePanelsController.h"
 #import "InputDevicesComparison.hpp"
+#import "KeyboardPanelView.h"
 #import "PasteboardTextSource.h"
 #import "TextSourceFake.h"
 
 #import <XCTest/XCTest.h>
 
+#include "Edge.hpp"
 #include "PacedInput.hpp"
 #include "Run.hpp"
 #include "input/AltoKey.hpp"
@@ -88,6 +91,24 @@ static Run blankRun() {
   _paced->elapse(HOLD);
   _expected.keyDown(AltoKey::A);
   XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
+}
+
+- (void)testPasteInTheKeyboardPanelTypesTheTextOfTheClipboardOnTheAlto {
+  _clipboard.text = @"a";
+  [[self keyboardPanel].pasteButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  _paced->elapse(HOLD);
+  _expected.keyDown(AltoKey::A);
+  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
+}
+
+- (KeyboardPanelView*)keyboardPanel {
+  [_controller.view layoutIfNeeded];
+  for (UIView* view in [_controller.panels panelAtEdge:Edge::BOTTOM].subviews) {
+    if ([view isKindOfClass:KeyboardPanelView.class]) {
+      return (KeyboardPanelView*) view;
+    }
+  }
+  return nil;
 }
 
 - (void)testCanPerformThePasteActionForTheMenuOfIPadOS {

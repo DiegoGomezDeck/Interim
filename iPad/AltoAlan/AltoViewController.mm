@@ -1,10 +1,10 @@
 #import "AltoViewController.h"
 
-#import "AltoKeyboardView.h"
 #import "AltoScreenView.h"
 #import "EdgePanelsController.h"
 #import "InfoView.h"
 #import "InputDevices_iPad.hpp"
+#import "KeyboardPanelView.h"
 #import "KeysetView.h"
 #import "PageGeometry.hpp"
 #import "PasteboardTextSource.h"
@@ -33,7 +33,7 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   HardwareMouse*     _mouse;
   TouchMouse*        _touchMouse;
   RightPanelView*    _rightPanel;
-  AltoKeyboardView*  _keyboard;
+  KeyboardPanelView* _keyboard;
   KeysetView*        _keyset;
 }
 
@@ -46,10 +46,11 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
     _rightPanel   = [[RightPanelView alloc] initWithListener:input infoView:panelInfoView];
-    _keyboard     = [[AltoKeyboardView alloc] initWithListener:input];
+    _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
     _clipboard    = [[PasteboardTextSource alloc] init];
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     panelInfoView.delegate = self;
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
     [self lockPointerAgainOn:UISceneDidActivateNotification];
