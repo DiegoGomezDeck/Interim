@@ -1,5 +1,6 @@
 #import "AltoKeyboardView.h"
 
+#import "KeyCapCaption.h"
 #import "PageGeometry.hpp"
 
 #include "AltoKeyTouches.hpp"
@@ -12,6 +13,8 @@ static const CGFloat LABEL_SIZE    = 15;
 static const CGFloat SWAT_SIZE     = 12;
 static const CGFloat IDLE_WHITE    = 0.28;
 static const CGFloat HELD_WHITE    = 0.6;
+static const CGFloat IDLE_ALPHA    = 0.22;
+static const CGFloat HELD_ALPHA    = 0.5;
 
 @implementation AltoKeyboardView {
   std::unique_ptr<AltoKeyTouches> _touches;
@@ -19,6 +22,7 @@ static const CGFloat HELD_WHITE    = 0.6;
   UIColor*                        _idleColor;
   UIColor*                        _heldColor;
   UIColor*                        _warningColor;
+  UILabel*                        _abort;
 }
 
 - (instancetype)initWithListener:(AltoKeyListener*)listener {
@@ -34,6 +38,7 @@ static const CGFloat HELD_WHITE    = 0.6;
       [_keyCaps addObject:[self addKeyCapLabelled:keyCap.label]];
     }
     [self markSwat];
+    _abort = [self addAbort];
   }
   return self;
 }
@@ -53,6 +58,23 @@ static const CGFloat HELD_WHITE    = 0.6;
   return keyCap;
 }
 
+- (UILabel*)addAbort {
+  UILabel* abort = [[UILabel alloc] initWithFrame:CGRectZero];
+  abort.attributedText            = [KeyCapCaption captionWithTitle:@"Abort" detail:@"left ⇧ + SWAT" color:_warningColor detailColor:[self abortDetailColor]];
+  abort.textAlignment             = NSTextAlignmentCenter;
+  abort.numberOfLines             = 2;
+  abort.adjustsFontSizeToFitWidth = YES;
+  abort.backgroundColor           = [_warningColor colorWithAlphaComponent:IDLE_ALPHA];
+  abort.layer.cornerRadius        = CORNER_RADIUS;
+  abort.layer.masksToBounds       = YES;
+  [self addSubview:abort];
+  return abort;
+}
+
+- (UIColor*)abortDetailColor {
+  return [UIColor colorWithRed:1 green:0.55 blue:0.55 alpha:1];
+}
+
 - (void)markSwat {
   [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
     if (keyCap.key == AltoKey::BLANK_BOTTOM) {
@@ -68,6 +90,7 @@ static const CGFloat HELD_WHITE    = 0.6;
   [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
     label.frame = PageGeometry::cgRectOf(layout.frameOf(keyCap.key));
   }];
+  _abort.frame = PageGeometry::cgRectOf(layout.abortFrame());
 }
 
 - (AltoKeyboardLayout)layout {
@@ -113,6 +136,7 @@ static const CGFloat HELD_WHITE    = 0.6;
   [self forEachKeyCap:^(const AltoKeyCap& keyCap, UILabel* label) {
     label.backgroundColor = self->_touches->isHeld(keyCap.key) ? self->_heldColor : self->_idleColor;
   }];
+  _abort.backgroundColor = [_warningColor colorWithAlphaComponent:_touches->isAbortHeld() ? HELD_ALPHA : IDLE_ALPHA];
 }
 
 - (uintptr_t)keyOf:(id)touch {

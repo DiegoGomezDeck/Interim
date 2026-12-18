@@ -10,8 +10,10 @@ static const CGPoint    ON_A           = { 100, 100 };
 static const CGPoint    ON_LEFT_SHIFT  = { 50, 140 };
 static const CGPoint    ON_BLANK_TOP   = { 660, 20 };
 static const CGPoint    ON_SWAT        = { 660, 140 };
+static const CGPoint    ON_ABORT       = { 600, 180 };
 static const CGPoint    BETWEEN_KEYS   = { 42, 20 };
 static const NSUInteger ALTO_KEYS      = 61;
+static const NSUInteger ABORT          = 1;
 
 using Events = std::vector<AltoKeyEvent>;
 
@@ -29,8 +31,8 @@ using Events = std::vector<AltoKeyEvent>;
   [_view layoutIfNeeded];
 }
 
-- (void)testShowsAKeyCapForEachOfTheAltosKeysTheBlankOnesToo {
-  XCTAssertEqual(_view.subviews.count, ALTO_KEYS);
+- (void)testShowsAKeyCapForEachOfTheAltosKeysTheBlankOnesTooAndAbort {
+  XCTAssertEqual(_view.subviews.count, ALTO_KEYS + ABORT);
   XCTAssertNotNil([self keyCapAt:ON_BLANK_TOP]);
   XCTAssertEqual([self keyCapAt:ON_BLANK_TOP].text.length, (NSUInteger) 0);
 }
@@ -49,6 +51,31 @@ using Events = std::vector<AltoKeyEvent>;
   XCTAssertLessThan(green, 0.5);
   XCTAssertLessThan(blue, 0.5);
   XCTAssertEqualObjects([self keyCapAt:ON_A].textColor, UIColor.whiteColor);
+}
+
+- (void)testCaptionsAbortWithTheChordItHolds {
+  XCTAssertEqualObjects([self keyCapAt:ON_ABORT].text, @"Abort\nleft ⇧ + SWAT");
+}
+
+- (void)testHoldsLeftShiftAndSwatWhileAFingerHoldsAbort {
+  NSObject* finger = [[NSObject alloc] init];
+  [_view touch:finger beganAt:ON_ABORT];
+  [_view touchEnded:finger];
+  XCTAssertTrue(_listener.events() == (Events{
+    AltoKeyEvent::down(AltoKey::SHIFT_LEFT), AltoKeyEvent::down(AltoKey::BLANK_BOTTOM),
+    AltoKeyEvent::up(AltoKey::BLANK_BOTTOM), AltoKeyEvent::up(AltoKey::SHIFT_LEFT)
+  }));
+}
+
+- (void)testHighlightsAbortAndTheKeysItHoldsWhileAFingerHoldsIt {
+  NSObject* finger = [[NSObject alloc] init];
+  UIColor*  idle   = [self keyCapAt:ON_ABORT].backgroundColor;
+  UIColor*  shift  = [self keyCapAt:ON_LEFT_SHIFT].backgroundColor;
+  [_view touch:finger beganAt:ON_ABORT];
+  XCTAssertNotEqualObjects([self keyCapAt:ON_ABORT].backgroundColor, idle);
+  XCTAssertNotEqualObjects([self keyCapAt:ON_LEFT_SHIFT].backgroundColor, shift);
+  [_view touchEnded:finger];
+  XCTAssertEqualObjects([self keyCapAt:ON_ABORT].backgroundColor, idle);
 }
 
 - (void)testListensToEveryFingerOnIt {
