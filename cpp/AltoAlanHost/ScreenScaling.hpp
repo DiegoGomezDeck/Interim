@@ -16,6 +16,8 @@ public:
 
   virtual PageRect screenViewFrame(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const = 0;
 
+  PageRect screenIn(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const;
+
 };
 
 

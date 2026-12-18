@@ -62,3 +62,20 @@ TEST_CASE("PixelPerfectScaling moves the screen by whole pixels only, so its poi
   CHECK(pixel == doctest::Approx(std::round(pixel)));
   CHECK(frame.minX() == doctest::Approx(-100.25).epsilon(0.01));
 }
+
+static const PageRect IPAD_11_LANDSCAPE(0, 0, 1194, 834);
+
+TEST_CASE("ScreenScaling tells where the antialiased screen is in its view, in its proportions and centred on whole pixels") {
+  const AntialiasedScaling scaling;
+  const PageRect           screen = scaling.screenIn(IPAD_11_LANDSCAPE, IPAD_11_LANDSCAPE, ALTO, PIXELS_PER_POINT);
+  CHECK(screen.minX() == doctest::Approx(284));
+  CHECK(screen.minY() == doctest::Approx(0));
+  CHECK(screen.width() == doctest::Approx(606 * 834 / ALTO_HEIGHT));
+  CHECK(screen.height() == doctest::Approx(834));
+}
+
+TEST_CASE("ScreenScaling tells where the pixel perfect screen is in the page, the size of its whole pixels") {
+  const PixelPerfectScaling scaling;
+  CHECK(scaling.screenIn(IPAD_11_PAGE, IPAD_11_PAGE, ALTO, PIXELS_PER_POINT) == PageRect(114, 193, 606, 808));
+  CHECK(scaling.screenIn(IPAD_11_PAGE, PageRect(0, 0, 634, 1194), ALTO, PIXELS_PER_POINT) == PageRect(14, 193, 606, 808));
+}
