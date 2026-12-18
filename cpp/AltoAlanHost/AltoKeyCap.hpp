@@ -3,12 +3,15 @@
 
 #include "input/AltoKey.hpp"
 
+#include <string>
+
 
 struct AltoKeyCap {
-  AltoKey key;
-  int     row;
-  double  column;
-  double  width;
+  AltoKey     key;
+  std::string label;
+  int         row;
+  double      column;
+  double      width;
 };
 
 

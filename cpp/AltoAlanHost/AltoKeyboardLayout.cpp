@@ -5,16 +5,17 @@
 
 namespace {
 
-  struct KeyWidth {
-    AltoKey key;
-    double  width;
+  struct LabelledKey {
+    AltoKey     key;
+    const char* label;
+    double      width;
   };
 
   const double KEY = 1;
 
-  void addKeys(std::vector<AltoKeyCap>* keyCaps, int row, double column, std::initializer_list<KeyWidth> keys) {
-    for (const KeyWidth& key : keys) {
-      keyCaps->push_back(AltoKeyCap{ key.key, row, column, key.width });
+  void addKeys(std::vector<AltoKeyCap>* keyCaps, int row, double column, std::initializer_list<LabelledKey> keys) {
+    for (const LabelledKey& key : keys) {
+      keyCaps->push_back(AltoKeyCap{ key.key, key.label, row, column, key.width });
       column += key.width;
     }
   }
@@ -22,30 +23,38 @@ namespace {
   std::vector<AltoKeyCap> microswitchKeyCaps() {
     std::vector<AltoKeyCap> keyCaps;
     addKeys(&keyCaps, 0, 0, {
-      { AltoKey::ESC, KEY }, { AltoKey::DIGIT_1, KEY }, { AltoKey::DIGIT_2, KEY }, { AltoKey::DIGIT_3, KEY },
-      { AltoKey::DIGIT_4, KEY }, { AltoKey::DIGIT_5, KEY }, { AltoKey::DIGIT_6, KEY }, { AltoKey::DIGIT_7, KEY },
-      { AltoKey::DIGIT_8, KEY }, { AltoKey::DIGIT_9, KEY }, { AltoKey::DIGIT_0, KEY }, { AltoKey::MINUS, KEY },
-      { AltoKey::PLUS, KEY }, { AltoKey::BACKSLASH, KEY }, { AltoKey::LF, KEY }, { AltoKey::BS, KEY },
-      { AltoKey::BLANK_TOP, KEY }
+      { AltoKey::ESC, "ESC", KEY }, { AltoKey::DIGIT_1, "!\n1", KEY }, { AltoKey::DIGIT_2, "@\n2", KEY },
+      { AltoKey::DIGIT_3, "#\n3", KEY }, { AltoKey::DIGIT_4, "$\n4", KEY }, { AltoKey::DIGIT_5, "%\n5", KEY },
+      { AltoKey::DIGIT_6, "~\n6", KEY }, { AltoKey::DIGIT_7, "&\n7", KEY }, { AltoKey::DIGIT_8, "*\n8", KEY },
+      { AltoKey::DIGIT_9, "(\n9", KEY }, { AltoKey::DIGIT_0, ")\n0", KEY }, { AltoKey::MINUS, "-", KEY },
+      { AltoKey::PLUS, "+\n=", KEY }, { AltoKey::BACKSLASH, "|\n\\", KEY }, { AltoKey::LF, "LF", KEY },
+      { AltoKey::BS, "BS", KEY }, { AltoKey::BLANK_TOP, "", KEY }
     });
     addKeys(&keyCaps, 1, 0, {
-      { AltoKey::TAB, 2 }, { AltoKey::Q, KEY }, { AltoKey::W, KEY }, { AltoKey::E, KEY }, { AltoKey::R, KEY },
-      { AltoKey::T, KEY }, { AltoKey::Y, KEY }, { AltoKey::U, KEY }, { AltoKey::I, KEY }, { AltoKey::O, KEY },
-      { AltoKey::P, KEY }, { AltoKey::LEFT_BRACKET, KEY }, { AltoKey::RIGHT_BRACKET, KEY }, { AltoKey::ARROW, KEY },
-      { AltoKey::DEL, 2 }
+      { AltoKey::TAB, "TAB", 2 }, { AltoKey::Q, "Q", KEY }, { AltoKey::W, "W", KEY }, { AltoKey::E, "E", KEY },
+      { AltoKey::R, "R", KEY }, { AltoKey::T, "T", KEY }, { AltoKey::Y, "Y", KEY }, { AltoKey::U, "U", KEY },
+      { AltoKey::I, "I", KEY }, { AltoKey::O, "O", KEY }, { AltoKey::P, "P", KEY },
+      { AltoKey::LEFT_BRACKET, "{\n[", KEY }, { AltoKey::RIGHT_BRACKET, "}\n]", KEY },
+      { AltoKey::ARROW, "\u2191\n\u2190", KEY }, { AltoKey::DEL, "DEL", 2 }
     });
     addKeys(&keyCaps, 2, 0, {
-      { AltoKey::CTRL, 2 }, { AltoKey::A, KEY }, { AltoKey::S, KEY }, { AltoKey::D, KEY }, { AltoKey::F, KEY },
-      { AltoKey::G, KEY }, { AltoKey::H, KEY }, { AltoKey::J, KEY }, { AltoKey::K, KEY }, { AltoKey::L, KEY },
-      { AltoKey::SEMICOLON, KEY }, { AltoKey::QUOTE, KEY }, { AltoKey::RETURN, 3 }, { AltoKey::BLANK_MIDDLE, KEY }
+      { AltoKey::CTRL, "CTRL", 2 }, { AltoKey::A, "A", KEY }, { AltoKey::S, "S", KEY }, { AltoKey::D, "D", KEY },
+      { AltoKey::F, "F", KEY }, { AltoKey::G, "G", KEY }, { AltoKey::H, "H", KEY }, { AltoKey::J, "J", KEY },
+      { AltoKey::K, "K", KEY }, { AltoKey::L, "L", KEY }, { AltoKey::SEMICOLON, ":\n;", KEY },
+      { AltoKey::QUOTE, "\"\n'", KEY }, { AltoKey::RETURN, "RETURN", 3 }, { AltoKey::BLANK_MIDDLE, "", KEY }
     });
     addKeys(&keyCaps, 3, 0, {
-      { AltoKey::SHIFT_LEFT, 2.5 }, { AltoKey::Z, KEY }, { AltoKey::X, KEY }, { AltoKey::C, KEY },
-      { AltoKey::V, KEY }, { AltoKey::B, KEY }, { AltoKey::N, KEY }, { AltoKey::M, KEY }, { AltoKey::COMMA, KEY },
-      { AltoKey::PERIOD, KEY }, { AltoKey::SLASH, KEY }, { AltoKey::SHIFT_RIGHT, 3.5 }, { AltoKey::BLANK_BOTTOM, KEY }
+      { AltoKey::SHIFT_LEFT, "SHIFT", 2.5 }, { AltoKey::Z, "Z", KEY }, { AltoKey::X, "X", KEY },
+      { AltoKey::C, "C", KEY }, { AltoKey::V, "V", KEY }, { AltoKey::B, "B", KEY }, { AltoKey::N, "N", KEY },
+      { AltoKey::M, "M", KEY }, { AltoKey::COMMA, "<\n,", KEY }, { AltoKey::PERIOD, ">\n.", KEY },
+      { AltoKey::SLASH, "?\n/", KEY }, { AltoKey::SHIFT_RIGHT, "SHIFT", 3.5 }, { AltoKey::BLANK_BOTTOM, "", KEY }
     });
-    addKeys(&keyCaps, 4, 0, { { AltoKey::LOCK, 2.5 } });
-    addKeys(&keyCaps, 4, 4, { { AltoKey::SPACE, 9 } });
+    addKeys(&keyCaps, 4, 0, {
+      { AltoKey::LOCK, "LOCK", 2.5 }
+    });
+    addKeys(&keyCaps, 4, 4, {
+      { AltoKey::SPACE, "", 9 }
+    });
     return keyCaps;
   }
 

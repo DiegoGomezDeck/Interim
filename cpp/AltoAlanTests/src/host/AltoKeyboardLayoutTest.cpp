@@ -4,6 +4,7 @@
 #include "GeometryPrinting.hpp"
 
 #include <set>
+#include <string>
 #include <vector>
 
 
@@ -31,6 +32,15 @@ TEST_CASE("AltoKeyboardLayout has a keycap for each of the 61 keys of the Micros
   CHECK(keys.size() == ALTO_KEYS);
   CHECK(*keys.begin() == 0);
   CHECK(*keys.rbegin() == ALTO_KEYS - 1);
+}
+
+static std::string labelOf(AltoKey key) {
+  for (const AltoKeyCap& keyCap : AltoKeyboardLayout::keyCaps()) {
+    if (keyCap.key == key) {
+      return keyCap.label;
+    }
+  }
+  return "no keycap";
 }
 
 TEST_CASE("AltoKeyboardLayout puts ESC, the digits, -, =, \\, LF, BS and the top blank key in the top row, from left to right") {
@@ -120,4 +130,47 @@ TEST_CASE("AltoKeyboardLayout finds no key in the gaps between keys, beside the 
   CHECK_FALSE(layout.keyAt(PagePoint(140, 180)).has_value());
   CHECK_FALSE(layout.keyAt(PagePoint(600, 180)).has_value());
   CHECK_FALSE(layout.keyAt(PagePoint(20, 300)).has_value());
+}
+
+TEST_CASE("AltoKeyboardLayout labels the letter keys with their capital") {
+  CHECK(labelOf(AltoKey::A) == "A");
+  CHECK(labelOf(AltoKey::Q) == "Q");
+  CHECK(labelOf(AltoKey::Z) == "Z");
+}
+
+TEST_CASE("AltoKeyboardLayout labels a key that types two characters with the shifted one above the other, as the Alto OS types them") {
+  CHECK(labelOf(AltoKey::DIGIT_1) == "!\n1");
+  CHECK(labelOf(AltoKey::DIGIT_6) == "~\n6");
+  CHECK(labelOf(AltoKey::DIGIT_0) == ")\n0");
+  CHECK(labelOf(AltoKey::PLUS) == "+\n=");
+  CHECK(labelOf(AltoKey::BACKSLASH) == "|\n\\");
+  CHECK(labelOf(AltoKey::LEFT_BRACKET) == "{\n[");
+  CHECK(labelOf(AltoKey::RIGHT_BRACKET) == "}\n]");
+  CHECK(labelOf(AltoKey::SEMICOLON) == ":\n;");
+  CHECK(labelOf(AltoKey::QUOTE) == "\"\n'");
+  CHECK(labelOf(AltoKey::COMMA) == "<\n,");
+  CHECK(labelOf(AltoKey::PERIOD) == ">\n.");
+  CHECK(labelOf(AltoKey::SLASH) == "?\n/");
+  CHECK(labelOf(AltoKey::ARROW) == "\u2191\n\u2190");
+  CHECK(labelOf(AltoKey::MINUS) == "-");
+}
+
+TEST_CASE("AltoKeyboardLayout labels the control keys with their names") {
+  CHECK(labelOf(AltoKey::ESC) == "ESC");
+  CHECK(labelOf(AltoKey::TAB) == "TAB");
+  CHECK(labelOf(AltoKey::CTRL) == "CTRL");
+  CHECK(labelOf(AltoKey::SHIFT_LEFT) == "SHIFT");
+  CHECK(labelOf(AltoKey::SHIFT_RIGHT) == "SHIFT");
+  CHECK(labelOf(AltoKey::LOCK) == "LOCK");
+  CHECK(labelOf(AltoKey::RETURN) == "RETURN");
+  CHECK(labelOf(AltoKey::LF) == "LF");
+  CHECK(labelOf(AltoKey::BS) == "BS");
+  CHECK(labelOf(AltoKey::DEL) == "DEL");
+}
+
+TEST_CASE("AltoKeyboardLayout leaves the three blank keys and the space bar unlabelled") {
+  CHECK(labelOf(AltoKey::BLANK_TOP).empty());
+  CHECK(labelOf(AltoKey::BLANK_MIDDLE).empty());
+  CHECK(labelOf(AltoKey::BLANK_BOTTOM).empty());
+  CHECK(labelOf(AltoKey::SPACE).empty());
 }
