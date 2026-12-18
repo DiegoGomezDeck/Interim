@@ -19,6 +19,7 @@
       #activityState { font-weight: bold; }
       #activityBar { display: flex; gap: 2px; height: 12px; margin-bottom: 6px; background: #2a2a2a; border-radius: 4px; overflow: hidden; }
       #activityBar span { display: block; height: 100%; min-width: 0; }
+      #activityBar span[hidden] { display: none; }
       #activityTasks { display: grid; grid-template-columns: repeat(4, auto auto); gap: 2px 10px; margin-bottom: 6px; justify-content: start; }
       #activityTasks [data-task] { display: contents; }
       #activityTasks .name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: var(--group); }
@@ -137,6 +138,20 @@
         return task.name === "unused" ? task.title : task.name;
       }
 
+      function grouped(cycles) {
+        return String(cycles).replace(/\B(?=(\d{3})+$)/g, ",");
+      }
+
+      function setText(element, text) {
+        if (element.textContent !== text) {
+          element.textContent = text;
+        }
+      }
+
+      function showText(id, text) {
+        setText(document.getElementById(id), String(text));
+      }
+
       function showTaskRow(task) {
         var key = taskKey(task);
         var row = document.querySelector('#activityTasks [data-task="' + key + '"]');
@@ -153,11 +168,10 @@
           row.append(name, cycles);
           document.getElementById("activityTasks").append(row);
         }
-        row.querySelector(".cycles").textContent = task.cycles.toLocaleString("en-US");
+        setText(row.lastChild, grouped(task.cycles));
       }
 
-      function showTaskBar(activity) {
-        var bar = document.getElementById("activityBar");
+      function groupCycles(activity) {
         var groups = [];
         activity.tasks.forEach(function(task) {
           var group = groupOf(task);
@@ -168,14 +182,29 @@
           }
           shown.cycles += task.cycles;
         });
-        bar.replaceChildren.apply(bar, groups.filter(function(shown) { return shown.cycles > 0; }).map(function(shown) {
-          var segment = document.createElement("span");
+        return groups;
+      }
+
+      function segmentOf(group) {
+        var bar = document.getElementById("activityBar");
+        var segment = bar.querySelector('[data-group="' + group.name + '"]');
+        if (segment === null) {
+          segment = document.createElement("span");
+          segment.dataset.group = group.name;
+          segment.style.background = group.colour;
+          bar.append(segment);
+        }
+        return segment;
+      }
+
+      function showTaskBar(activity) {
+        groupCycles(activity).forEach(function(shown) {
+          var segment = segmentOf(shown.group);
           var share = activity.cycles > 0 ? shown.cycles / activity.cycles : 0;
-          segment.style.width = (100 * share).toFixed(2) + "%";
-          segment.style.background = shown.group.colour;
-          segment.title = shown.group.name + ": " + shown.cycles.toLocaleString("en-US") + " cycles, " + (100 * share).toFixed(1) + "%";
-          return segment;
-        }));
+          segment.hidden = shown.cycles === 0;
+          segment.style.width = (100 * share).toFixed(1) + "%";
+          segment.title = shown.group.name + ": " + grouped(shown.cycles) + " cycles, " + (100 * share).toFixed(1) + "%";
+        });
       }
 
       function light(id, lit) {
@@ -197,18 +226,18 @@
         light(id + "Read", drive.read);
         light(id + "Write", drive.write);
         light(id + "Seek", drive.seek);
-        document.getElementById(id + "Place").textContent = placeOf(drive);
+        showText(id + "Place", placeOf(drive));
       }
 
       function showActivity(activity) {
-        document.getElementById("activityState").textContent = activity.halted ? "Halted" : "Running";
+        showText("activityState", activity.halted ? "Halted" : "Running");
         activity.tasks.forEach(showTaskRow);
         showTaskBar(activity);
-        document.getElementById("activityMPC").textContent = activity.mpc;
-        document.getElementById("activityPC").textContent = activity.pc;
+        showText("activityMPC", activity.mpc);
+        showText("activityPC", activity.pc);
         light("activityPCMoving", activity.pcMoving);
         activity.drives.forEach(showDrive);
-        document.getElementById("activityDAC").textContent = activity.dac;
+        showText("activityDAC", activity.dac);
       }
 
       var Module = {

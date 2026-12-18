@@ -324,7 +324,7 @@ async function checkActivityPanel(page) {
   check('app: the activity panel lights DP0\'s read and seek lights while xmsmall.dsk boots, and none of DP1, which has no pack', seen.lights.dp0Read && seen.lights.dp0Seek && !seen.lights.dp1Read && !seen.lights.dp1Write && !seen.lights.dp1Seek, JSON.stringify(seen.lights));
   check('app: the activity panel shows where DP0\'s heads are, and that DP1 has no pack', /^cylinder \d+ · head [01] · sector \d+$/.test(seen.places.dp0) && seen.places.dp1 === 'no pack', JSON.stringify(seen.places));
   check('app: the activity panel says the Alto is running', seen.states[seen.states.length - 1] === 'Running', JSON.stringify(seen.states));
-  const bar = await page.evaluate(() => Array.from(document.querySelectorAll('#activityBar span')).map(segment => segment.style.background));
+  const bar = await page.evaluate(() => Array.from(document.querySelectorAll('#activityBar span:not([hidden])')).map(segment => segment.style.background));
   check('app: the activity panel\'s bar has one segment per group of tasks that ran (emulator, disk, Ethernet, memory refresh, display, other), each its own colour', bar.length > 1 && bar.length <= 6 && new Set(bar).size === bar.length, JSON.stringify(bar));
   check('app: the activity panel shows the DAC\'s samples per frame, none from the Executive', seen.dac.length > 0 && seen.dac.every(samples => samples === '0'), JSON.stringify(seen.dac));
 }
