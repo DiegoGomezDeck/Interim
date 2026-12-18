@@ -16,12 +16,14 @@ private:
   bool          _halted;
   std::string   _haltReason;
 
-  void cycleFrame();
+  void cycleTheAlto(int cycles);
 
 public:
   explicit AltoIIRunner(AltoII* alto);
 
   void runFrame();
+
+  void run(int cycles);
 
   long long cycles() const;
 

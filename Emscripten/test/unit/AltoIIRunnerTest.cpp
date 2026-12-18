@@ -101,6 +101,21 @@ TEST_CASE("AltoIIRunner cycles the AltoII CYCLES_PER_FRAME times each frame") {
   CHECK(!runner.isHalted());
 }
 
+TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
+  const NOPMicroInstructionMemoryFake microcode;
+  const ZeroConstantMemoryFake        constants;
+  InputDevices                        devices;
+  AltoII                              alto(&microcode, &constants, &devices);
+  AltoIIRunner                        runner(&alto);
+  runner.run(1000);
+  CHECK(runner.cycles() == 1000);
+  runner.run(49019);
+  CHECK(runner.cycles() == 50019);
+  runner.run(0);
+  CHECK(runner.cycles() == 50019);
+  CHECK(!runner.isHalted());
+}
+
 TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, keeps why, and runs no more cycles") {
   const FailingMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake            constants;

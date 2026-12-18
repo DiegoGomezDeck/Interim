@@ -12,11 +12,15 @@ AltoIIRunner::AltoIIRunner(AltoII* alto) :
 }
 
 void AltoIIRunner::runFrame() {
+  run(CYCLES_PER_FRAME);
+}
+
+void AltoIIRunner::run(int cycles) {
   if (_halted) {
     return;
   }
   try {
-    cycleFrame();
+    cycleTheAlto(cycles);
   }
   catch (const std::logic_error& notEmulated) {
     _halted     = true;
@@ -24,8 +28,8 @@ void AltoIIRunner::runFrame() {
   }
 }
 
-void AltoIIRunner::cycleFrame() {
-  for (int cycle = 0; cycle < CYCLES_PER_FRAME; cycle++) {
+void AltoIIRunner::cycleTheAlto(int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
     _alto->cycle();
     _cycles++;
   }
