@@ -735,6 +735,19 @@ TEST_CASE("Processor completes a software boot by resetting the extended memory 
   CHECK(mainMemory.read(ksecBank) == cleared);
 }
 
+TEST_CASE("Processor completes a software boot by waking the disk sector task and removing the disk word task's wakeup, as ContrAlto 2 does so that KSEC initializes itself as soon as the emulator yields (ContrAlto 2 CPU.SoftReset)") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.assertWakeup(Task::KWD);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.priorityEncoder()->hasWakeup(Task::KSEC));
+  CHECK_FALSE(processor.priorityEncoder()->hasWakeup(Task::KWD));
+}
+
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
   const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
