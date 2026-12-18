@@ -59,14 +59,15 @@
     </div>
 
     <script>
-      var PROMS             = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
-      var DISPATCH_PROM     = "ACSOURCE.NEW";
-      var PROM_FOLDER       = "/proms";
-      var DEFAULT_RESOURCES = "restricted/contralto2";
-      var NO_PACK           = "none";
-      var CHOOSE_A_FILE     = "choose";
-      var LOCAL_FILE        = "file";
-      var DRIVES            = [
+      var PROMS              = ["U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3"];
+      var DISPATCH_PROM      = "ACSOURCE.NEW";
+      var PROM_FOLDER        = "/proms";
+      var DEFAULT_RESOURCES  = "restricted/contralto2";
+      var NO_PACK            = "none";
+      var CHOOSE_A_FILE      = "choose";
+      var LOCAL_FILE         = "file";
+      var FROM_YOUR_COMPUTER = " (from your computer)";
+      var DRIVES             = [
         { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", select: "altoDrive0", file: "altoDriveFile0" },
         { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", select: "altoDrive1", file: "altoDriveFile1" }
       ];
@@ -91,7 +92,7 @@
         if (!pack) {
           return NO_PACK;
         }
-        return pack.local ? pack.name + " (from your computer)" : pack.name;
+        return pack.local ? pack.name + FROM_YOUR_COMPUTER : pack.name;
       }
 
       function drivesText(packs) {
@@ -325,7 +326,7 @@
       function showLocalFile(select, name) {
         var shown  = Array.from(select.options).filter(function(option) { return option.value === LOCAL_FILE; });
         var option = shown.length > 0 ? shown[0] : addOption(select, LOCAL_FILE, "");
-        option.textContent = name + " (from your computer)";
+        option.textContent = name + FROM_YOUR_COMPUTER;
         select.value       = LOCAL_FILE;
       }
 
