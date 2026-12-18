@@ -44,11 +44,7 @@ installSandboxedScript() {
 
 runPlaceBitsaversDocuments() {
    rm -f "${RECORDED_DOWNLOADS}"
-   (
-      export PATH="${FAKE_BIN}:${PATH}"
-      source "${SANDBOX}/tools/fetch-resources.sh"
-      place_bitsavers_documents
-   )
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; place_bitsavers_documents' runPlaceBitsaversDocuments "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 report() {
