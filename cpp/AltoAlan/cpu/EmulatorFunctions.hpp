@@ -160,6 +160,8 @@ public:
 
   void clearSoftwareBootRequest();
 
+  void resetSRegisterBank();
+
 };
 
 

@@ -300,3 +300,7 @@ bool EmulatorFunctions::isSoftwareBootRequested() const {
 void EmulatorFunctions::clearSoftwareBootRequest() {
   _softwareBootRequested = false;
 }
+
+void EmulatorFunctions::resetSRegisterBank() {
+  _sRegisterBank = 0;
+}

@@ -73,6 +73,18 @@ TEST_CASE("EmulatorFunctions starts on S register bank 0, and ESRB<- in the 3K R
   CHECK(functions.executeBS(sInstruction(EmulatorFunctions::READ_SLOCATION), &registers) == bank0Word);
 }
 
+TEST_CASE("EmulatorFunctions resets its S register bank to 0, as a reset does, the boot button or the STARTF software boot (manual 8.7, 9.2.2)") {
+  const unsigned short bank0Word = 0111111;
+  const unsigned short bank7Word = 0177777;
+  EmulatorFunctions    functions(&THREE_K_RAM);
+  Registers            registers;
+  registers.loadS(0, S5, bank0Word);
+  registers.loadS(7, S5, bank7Word);
+  functions.executeF1(EmulatorFunctions::ESRB, BANK_7);
+  functions.resetSRegisterBank();
+  CHECK(functions.executeBS(sInstruction(EmulatorFunctions::READ_SLOCATION), &registers) == bank0Word);
+}
+
 TEST_CASE("EmulatorFunctions ESRB<- in the 1K RAM configuration keeps the emulator on S register bank 0, its only bank, as ContrAlto 2 does (manual 8.0, 8.7)") {
   const unsigned short word = 0123456;
   EmulatorFunctions    functions(&ONE_K_RAM);
