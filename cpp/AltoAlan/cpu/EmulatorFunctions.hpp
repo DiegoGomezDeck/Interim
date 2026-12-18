@@ -39,7 +39,6 @@ private:
   static const int            SBN               = 7;
   static const unsigned short ALL_ONES          = 0177777;
   static const unsigned short SOFTWARE_BOOT     = 0100000;
-  static const unsigned short ORBIT             = 4;
   static const unsigned short ETHERNET_COMMANDS = 3;
   static const int            LREG              = 0;
   static const Word16Field    BUS_0;
