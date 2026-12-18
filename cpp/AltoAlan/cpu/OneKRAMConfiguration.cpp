@@ -8,3 +8,7 @@ MicroInstructionBank OneKRAMConfiguration::switchMode(MicroInstructionBank bank,
 int OneKRAMConfiguration::banksel(unsigned short aluOutput) const {
   return 0;
 }
+
+int OneKRAMConfiguration::sRegisterBank(unsigned short bus) const {
+  return 0;
+}

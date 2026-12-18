@@ -24,11 +24,13 @@ const Word16Field EmulatorFunctions::IR_10_TO_11 = Word16Field( 4, 2);
 const Word16Field EmulatorFunctions::IR_12       = Word16Field( 3, 1);
 const Word16Field EmulatorFunctions::IR_13_TO_15 = Word16Field( 0, 3);
 
-EmulatorFunctions::EmulatorFunctions() :
+EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configuration) :
+  _configuration(configuration),
   _shifter(),
   _noEthernet(),
   _ethernet(&_noEthernet),
-  _softwareBootRequested(false)
+  _softwareBootRequested(false),
+  _sRegisterBank(0)
 {
 }
 
@@ -42,7 +44,7 @@ bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
 }
 
 bool EmulatorFunctions::isEmulated(SpecialFunction1 f1) const {
-  return f1 == RSNF || f1 == STARTF || RAMRelatedFunctions::isRAMRelated(f1);
+  return f1 == ESRB || f1 == RSNF || f1 == STARTF || RAMRelatedFunctions::isRAMRelated(f1);
 }
 
 int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
@@ -61,13 +63,13 @@ int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irFi
 
 unsigned short EmulatorFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   if (instruction.bs() == LOAD_SLOCATION) {
-    loadableRegisters->loadS(S_BANK, instruction.rsel(), loadableRegisters->m());
+    loadableRegisters->loadS(_sRegisterBank, instruction.rsel(), loadableRegisters->m());
     return ALL_ONES;
   }
   if (instruction.rsel() == LREG) {
     return loadableRegisters->m();
   }
-  return loadableRegisters->s(S_BANK, instruction.rsel());
+  return loadableRegisters->s(_sRegisterBank, instruction.rsel());
 }
 
 unsigned short EmulatorFunctions::f1BusSource(const MicroInstruction& instruction) const {
@@ -75,6 +77,9 @@ unsigned short EmulatorFunctions::f1BusSource(const MicroInstruction& instructio
 }
 
 void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+  if (f1 == ESRB) {
+    _sRegisterBank = _configuration->sRegisterBank(bus);
+  }
   if (f1 == STARTF) {
     startf(bus);
   }

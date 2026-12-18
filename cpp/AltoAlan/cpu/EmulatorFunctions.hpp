@@ -2,6 +2,7 @@
 #define EmulatorFunctions_hpp
 
 #include "cpu/BusSource.hpp"
+#include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/NoEthernetInterface.hpp"
@@ -50,7 +51,6 @@ private:
   static const int            SEZ               = 6;
   static const int            SBN               = 7;
   static const unsigned short ALL_ONES          = 0177777;
-  static const int            S_BANK            = 0;
   static const unsigned short SOFTWARE_BOOT     = 0100000;
   static const unsigned short ORBIT             = 4;
   static const unsigned short TRIDENT_OUTPUT    = 020;
@@ -75,10 +75,12 @@ private:
   static const Word16Field    IR_12;
   static const Word16Field    IR_13_TO_15;
 
-  const Shifter       _shifter;
-  NoEthernetInterface _noEthernet;
-  EthernetInterface*  _ethernet;
-  bool                _softwareBootRequested;
+  const ControlMemoryConfiguration* const _configuration;
+  const Shifter                           _shifter;
+  NoEthernetInterface                     _noEthernet;
+  EthernetInterface*                      _ethernet;
+  bool                                    _softwareBootRequested;
+  int                                     _sRegisterBank;
 
   bool isEmulated(SpecialFunction1 f1) const;
 
@@ -113,6 +115,7 @@ private:
   void startf(unsigned short bus);
 
 public:
+  static const SpecialFunction1 ESRB           = SpecialFunction1::TASK_SPECIFIC_15;
   static const SpecialFunction1 RSNF           = SpecialFunction1::TASK_SPECIFIC_16;
   static const SpecialFunction1 STARTF         = SpecialFunction1::TASK_SPECIFIC_17;
   static const BusSource        READ_SLOCATION = BusSource::TASK_SPECIFIC_3;
@@ -125,7 +128,7 @@ public:
   static const SpecialFunction2 IDISP          = SpecialFunction2::TASK_SPECIFIC_15;
   static const SpecialFunction2 ACSOURCE       = SpecialFunction2::TASK_SPECIFIC_16;
 
-  EmulatorFunctions();
+  explicit EmulatorFunctions(const ControlMemoryConfiguration* configuration);
 
   void connectEthernet(EthernetInterface* ethernet);
 

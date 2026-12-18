@@ -563,19 +563,13 @@ TEST_CASE("Processor _MOUSE puts the MOUSE bits of the connected mouse on BUS[12
   CHECK(mouse.reads() == 1);
 }
 
-TEST_CASE("Processor refuses the emulator's task-specific F1s 14B and ESRB_, 10B to 15B but the RAM-related ones, until the RAM board is emulated (manual 2.1, 8.1, 8.7, appendix A)") {
-  const int firstTaskSpecific = 010;
-  const int rsnf              = 016;
-  for (int f1 = firstTaskSpecific; f1 < rsnf; f1++) {
-    if (RAMRelatedFunctions::isRAMRelated((SpecialFunction1) f1)) {
-      continue;
-    }
-    MicroInstructionMemoryFake memory;
-    memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, (SpecialFunction1) f1, SpecialFunction2::NONE, KEEP, KEEP));
-    XMMainMemory mainMemory(&NO_DEVICES);
-    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
-  }
+TEST_CASE("Processor refuses the emulator's task-specific F1 14B, which no RAM configuration defines (manual 8.7, appendix A)") {
+  const SpecialFunction1     f1 = SpecialFunction1::TASK_SPECIFIC_14;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, f1, SpecialFunction2::NONE, KEEP, KEEP));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  CHECK_THROWS_AS(processor.cycle(), std::logic_error);
 }
 
 TEST_CASE("Processor RSNF ANDs onto the BUS, before the ALU, the word the Ethernet interface drives: its host address on BUS[8-15], ones on BUS[0-7] (manual 3.4)") {

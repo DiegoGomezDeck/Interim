@@ -11,6 +11,8 @@ public:
 
   int banksel(unsigned short aluOutput) const;
 
+  int sRegisterBank(unsigned short bus) const;
+
 };
 
 

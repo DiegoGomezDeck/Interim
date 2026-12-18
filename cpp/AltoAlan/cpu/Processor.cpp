@@ -16,7 +16,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _alu(),
   _shifter(),
   _addressModifier(),
-  _emulatorFunctions(),
+  _emulatorFunctions(&_oneKRAMConfiguration),
   _unemulatedFunctions(),
   _mainMemory(mainMemory),
   _memoryInterface(mainMemory),

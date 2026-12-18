@@ -13,6 +13,8 @@ public:
 
   virtual int banksel(unsigned short aluOutput) const = 0;
 
+  virtual int sRegisterBank(unsigned short bus) const = 0;
+
 };
 
 
