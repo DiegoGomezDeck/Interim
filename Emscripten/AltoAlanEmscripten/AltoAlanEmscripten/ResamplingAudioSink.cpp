@@ -13,7 +13,7 @@ ResamplingAudioSink::ResamplingAudioSink(int framesPerSecond) :
 {
 }
 
-void ResamplingAudioSink::writeSample(unsigned short sample) {
+void ResamplingAudioSink::writeSample(long long cycle, unsigned short sample) {
   _queue.add(sample);
 }
 

@@ -26,7 +26,7 @@ public:
 
   explicit ResamplingAudioSink(int framesPerSecond);
 
-  void writeSample(unsigned short sample) override;
+  void writeSample(long long cycle, unsigned short sample) override;
 
   float nextLevel();
 

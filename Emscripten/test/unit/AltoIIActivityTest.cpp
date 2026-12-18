@@ -115,9 +115,10 @@ TEST_CASE("AltoIIActivity loads a pack into the Alto through a counter, so the d
   CHECK(!activity.lights(DiskUnit::DP1).isLoaded());
 }
 
-TEST_CASE("AltoIIActivity connects an AudioSink to the Alto through a counter, so the DAC's samples reach it and are counted for the frame") {
+TEST_CASE("AltoIIActivity connects an AudioSink to the Alto through a counter, so the DAC's samples reach it stamped with the Alto's cycle and are counted for the frame") {
   const int                           dacAddress = 0177776;
   const unsigned short                sample     = 0100000;
+  const int                           cycles     = 5;
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
   InputDevices                        devices;
@@ -128,7 +129,9 @@ TEST_CASE("AltoIIActivity connects an AudioSink to the Alto through a counter, s
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   activity.connectAudioSink(&dac, &sink);
+  runner.run(cycles);
   mainMemory.write(dacAddress, sample);
+  CHECK(sink.cycles() == std::vector<long long>({cycles}));
   CHECK(sink.samples() == std::vector<unsigned short>({sample}));
   CHECK(activity.dacSamples() == 1);
   activity.startFrame();

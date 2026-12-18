@@ -1,5 +1,5 @@
 #include "NoAudioSink.hpp"
 
 
-void NoAudioSink::writeSample(unsigned short sample) {
+void NoAudioSink::writeSample(long long cycle, unsigned short sample) {
 }

@@ -124,7 +124,7 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
-  dac.connect(&sink);
+  dac.connect(&sink, alto.clock());
   for (int cycle = 0; cycle < totalCycles; cycle++) {
     if (cycle == bootCycles) {
       storeSawtooth(mainMemory);

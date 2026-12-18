@@ -13,7 +13,7 @@ private:
 public:
   CountingAudioSink(AudioSink* sink, AudioActivity* activity);
 
-  void writeSample(unsigned short sample);
+  void writeSample(long long cycle, unsigned short sample);
 
 };
 

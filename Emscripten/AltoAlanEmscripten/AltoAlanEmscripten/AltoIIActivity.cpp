@@ -47,7 +47,7 @@ void AltoIIActivity::loadPack(DiskUnit unit, DiskPack* pack) {
 void AltoIIActivity::connectAudioSink(AudioDAC* dac, AudioSink* sink) {
   delete _countingSink;
   _countingSink = new CountingAudioSink(sink, &_audio);
-  dac->connect(_countingSink);
+  dac->connect(_countingSink, _alto->clock());
 }
 
 int AltoIIActivity::frameCycles() const {

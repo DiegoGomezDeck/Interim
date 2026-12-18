@@ -6,7 +6,7 @@
 
 class NoAudioSink : public AudioSink {
 public:
-  void writeSample(unsigned short sample);
+  void writeSample(long long cycle, unsigned short sample);
 
 };
 

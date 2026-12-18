@@ -83,8 +83,8 @@ static void checkSilence() {
 
 static void checkSamples() {
   AudioOutput_Emscripten output;
-  output.sink()->writeSample(HALF_UP);
-  output.sink()->writeSample(HALF_DOWN);
+  output.sink()->writeSample(0, HALF_UP);
+  output.sink()->writeSample(0, HALF_DOWN);
   val       processor  = lastProcessor();
   const int rate       = processor["context"]["sampleRate"].as<int>();
   const int held       = (int) std::ceil((double) rate / ResamplingAudioSink::SAMPLES_PER_SECOND);

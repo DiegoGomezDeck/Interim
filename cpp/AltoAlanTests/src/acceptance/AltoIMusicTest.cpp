@@ -134,7 +134,7 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlt
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
-  dac.connect(&sink);
+  dac.connect(&sink, alto.clock());
   for (int cycle = 0; cycle < cycles; cycle++) {
     for (; nextStroke < strokes.size() && strokes[nextStroke].cycle <= cycle; nextStroke++) {
       const KeyStroke& stroke = strokes[nextStroke];

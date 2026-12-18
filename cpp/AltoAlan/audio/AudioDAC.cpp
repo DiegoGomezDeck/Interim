@@ -4,7 +4,9 @@
 AudioDAC::AudioDAC(IOArea* devices) :
   _devices(devices),
   _noAudioSink(),
-  _audioSink(&_noAudioSink)
+  _noCycleClock(),
+  _audioSink(&_noAudioSink),
+  _clock(&_noCycleClock)
 {
 }
 
@@ -12,8 +14,9 @@ bool AudioDAC::isDAC(int address) {
   return address == ADDRESS;
 }
 
-void AudioDAC::connect(AudioSink* audioSink) {
+void AudioDAC::connect(AudioSink* audioSink, const CycleClock* clock) {
   _audioSink = audioSink;
+  _clock     = clock;
 }
 
 unsigned short AudioDAC::read(int address) const {
@@ -22,7 +25,7 @@ unsigned short AudioDAC::read(int address) const {
 
 void AudioDAC::write(int address, unsigned short word) {
   if (isDAC(address)) {
-    _audioSink->writeSample(word);
+    _audioSink->writeSample(_clock->cycles(), word);
   } else {
     _devices->write(address, word);
   }

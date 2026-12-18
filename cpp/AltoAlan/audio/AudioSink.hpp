@@ -7,7 +7,7 @@ public:
   virtual ~AudioSink() {
   }
 
-  virtual void writeSample(unsigned short sample) = 0;
+  virtual void writeSample(long long cycle, unsigned short sample) = 0;
 
 };
 
