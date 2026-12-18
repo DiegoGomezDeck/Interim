@@ -730,6 +730,34 @@ TEST_CASE("Processor completes a software boot by resetting the extended memory 
   CHECK(mainMemory.read(ksecBank) == cleared);
 }
 
+TEST_CASE("Processor completes a software boot by resetting the emulator's S register bank to 0, as manual 8.7 says a reset does, where ContrAlto 2 CPU.SoftReset keeps it (manual 8.7, 9.2.2)") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const int                    r6        = 6;
+  const int                    s5        = 5;
+  const int                    esrb      = 1;
+  const unsigned short         bank7     = 016;
+  const unsigned short         bank0Word = 0111111;
+  const unsigned short         bank7Word = 0177777;
+  MicroInstructionMemoryFake   memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), esrb));
+  memory.store(esrb, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), BOOTING));
+  memory.store(BOOTING, withNext(STARTF_FROM_R5, AFTER_BOOTING));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.configureControlMemory(&threeKRAM);
+  processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.loadableRegisters().loadR(r6, bank7);
+  processor.loadableRegisters().loadS(0, s5, bank0Word);
+  processor.loadableRegisters().loadS(7, s5, bank7Word);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == EMULATOR_START);
+  processor.cycle();
+  CHECK(processor.registers().l() == bank0Word);
+}
+
 TEST_CASE("Processor completes a software boot by waking the disk sector task and removing the disk word task's wakeup, as ContrAlto 2 does so that KSEC initializes itself as soon as the emulator yields (ContrAlto 2 CPU.SoftReset)") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));

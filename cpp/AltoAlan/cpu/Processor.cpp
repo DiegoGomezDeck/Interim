@@ -187,6 +187,7 @@ bool Processor::takesSoftwareBoot(Task task) {
 void Processor::silentBoot() {
   startTasksAtTheirNumbers();
   _microInstructionBanks.reset();
+  _emulatorFunctions.resetSRegisterBank();
   _mainMemory->resetBankRegisters();
   _priorityEncoder.assertWakeup(Task::KSEC);
   _priorityEncoder.removeWakeup(Task::KWD);
