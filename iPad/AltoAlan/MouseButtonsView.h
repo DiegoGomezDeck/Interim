@@ -1,13 +1,17 @@
 #import <UIKit/UIKit.h>
 
-class InputDevices_iPad;
+class MouseButtonListener;
 
-@interface MouseButtonsView : UIStackView
+@interface MouseButtonsView : UIView
 
-- (instancetype)initWithInput:(InputDevices_iPad*)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithListener:(MouseButtonListener*)listener NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
+
+- (void)touch:(id)touch beganAt:(CGPoint)point;
+
+- (void)touchEnded:(id)touch;
 
 @end

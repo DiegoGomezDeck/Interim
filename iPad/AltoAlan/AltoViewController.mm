@@ -22,7 +22,7 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
-    _mouseButtons = [[MouseButtonsView alloc] initWithInput:input];
+    _mouseButtons = [[MouseButtonsView alloc] initWithListener:input];
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
     [self lockPointerAgainOn:UISceneDidActivateNotification];
   }

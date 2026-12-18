@@ -1,7 +1,6 @@
 #import "AltoScreenView.h"
 #import "InputDevicesComparison.hpp"
 #import "InputDevices_iPad.hpp"
-#import "MouseButtonsView.h"
 #import "TouchMouse.h"
 
 #import <XCTest/XCTest.h>
@@ -112,24 +111,6 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   XCTAssertEqual(_screenView.gestureRecognizers.count, 3u);
   for (UIGestureRecognizer* recognizer in _screenView.gestureRecognizers) {
     XCTAssertEqualObjects(recognizer.allowedTouchTypes, @[ @(UITouchTypeDirect) ]);
-  }
-}
-
-- (void)testHoldsEachMouseButtonWhileItsButtonOnTheScreenIsTouched {
-  const InputDevices idle;
-  MouseButtonsView*  buttons  = [[MouseButtonsView alloc] initWithInput:_input.get()];
-  const MouseButton  inOrder[] = { MouseButton::RED, MouseButton::YELLOW, MouseButton::BLUE };
-  XCTAssertEqual(buttons.arrangedSubviews.count, 3u);
-  for (NSUInteger index = 0; index < buttons.arrangedSubviews.count; index++) {
-    UIButton*    button = (UIButton*) buttons.arrangedSubviews[index];
-    InputDevices buttonDown;
-    buttonDown.mouseButtonDown(inOrder[index]);
-    [button sendActionsForControlEvents:UIControlEventTouchDown];
-    XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, buttonDown), @"%@", button.configuration.title);
-    _paced->elapse((int) InputPacer::HOLD_CYCLES);
-    [button sendActionsForControlEvents:UIControlEventTouchCancel];
-    XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle), @"%@", button.configuration.title);
-    _paced->elapse((int) InputPacer::HOLD_CYCLES);
   }
 }
 

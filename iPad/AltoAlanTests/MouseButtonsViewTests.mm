@@ -1,19 +1,22 @@
-#import "InputDevicesComparison.hpp"
-#import "InputDevices_iPad.hpp"
+#import "MouseButtonListenerSpy.hpp"
 #import "MouseButtonsView.h"
 
 #import <XCTest/XCTest.h>
 
-#include "PacedInput.hpp"
-#include "input/InputDevices.hpp"
-#include "input/MouseButton.hpp"
+#include <string>
+#include <vector>
 
-#include <memory>
+static const CGRect  BUTTONS_PANEL = { { 0, 0 }, { 176, 1000 } };
+static const CGPoint ON_RED        = { 10, 500 };
+static const CGPoint ON_YELLOW     = { 88, 500 };
+static const CGPoint ON_BLUE       = { 160, 500 };
+static const CGPoint BETWEEN       = { 60, 500 };
 
-static const NSUInteger YELLOW_INDEX = 1;
+using Events = std::vector<std::string>;
 
 @interface TypedTouchFake : UITouch
 @property(nonatomic) UITouchType touchType;
+@property(nonatomic) CGPoint     location;
 @end
 
 @implementation TypedTouchFake
@@ -22,16 +25,8 @@ static const NSUInteger YELLOW_INDEX = 1;
   return self.touchType;
 }
 
-@end
-
-@interface SingleTouchEventFake : UIEvent
-@property(nonatomic) UITouch* touch;
-@end
-
-@implementation SingleTouchEventFake
-
-- (UITouch*)_firstTouchForView:(UIView*)view {
-  return self.touch;
+- (CGPoint)locationInView:(UIView*)view {
+  return self.location;
 }
 
 @end
@@ -40,37 +35,71 @@ static const NSUInteger YELLOW_INDEX = 1;
 @end
 
 @implementation MouseButtonsViewTests {
-  InputDevices                       _devices;
-  std::unique_ptr<PacedInput>        _paced;
-  std::unique_ptr<InputDevices_iPad> _input;
-  MouseButtonsView*                  _buttons;
+  MouseButtonListenerSpy _listener;
+  MouseButtonsView*      _view;
 }
 
 - (void)setUp {
-  _paced   = std::make_unique<PacedInput>(&_devices);
-  _input   = std::make_unique<InputDevices_iPad>(_paced.get());
-  _buttons = [[MouseButtonsView alloc] initWithInput:_input.get()];
+  _view       = [[MouseButtonsView alloc] initWithListener:&_listener];
+  _view.frame = BUTTONS_PANEL;
+  [_view layoutIfNeeded];
+}
+
+- (void)testShowsRedYellowAndBlueFromLeftToRight {
+  NSArray<UIView*>*         buttons = [_view.subviews sortedArrayUsingComparator:^NSComparisonResult(UIView* one, UIView* other) {
+    return [@(one.frame.origin.x) compare:@(other.frame.origin.x)];
+  }];
+  NSMutableArray<NSString*>* titles  = [NSMutableArray array];
+  for (UIView* button in buttons) {
+    [titles addObject:((UILabel*) button).text];
+  }
+  XCTAssertEqualObjects(titles, (@[ @"RED", @"YELLOW", @"BLUE" ]));
+}
+
+- (void)testListensToEveryFingerOnIt {
+  XCTAssertTrue(_view.multipleTouchEnabled);
+}
+
+- (void)testHoldsTheButtonAFingerTouchesUntilItLifts {
+  NSObject* finger = [[NSObject alloc] init];
+  [_view touch:finger beganAt:ON_RED];
+  XCTAssertTrue(_listener.events() == Events{ "RED down" });
+  [_view touchEnded:finger];
+  XCTAssertTrue(_listener.events() == (Events{ "RED down", "RED up" }));
+}
+
+- (void)testHoldsTwoButtonsTouchedByTwoFingersAtOnce {
+  NSObject* first  = [[NSObject alloc] init];
+  NSObject* second = [[NSObject alloc] init];
+  [_view touch:first beganAt:ON_RED];
+  [_view touch:second beganAt:ON_BLUE];
+  [_view touchEnded:second];
+  [_view touchEnded:first];
+  XCTAssertTrue(_listener.events() == (Events{ "RED down", "BLUE down", "BLUE up", "RED up" }));
 }
 
 - (void)testHoldsTheButtonAFingerTouches {
-  InputDevices yellowDown;
-  yellowDown.mouseButtonDown(MouseButton::YELLOW);
   [self touchYellowWith:UITouchTypeDirect];
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, yellowDown));
+  XCTAssertTrue(_listener.events() == Events{ "YELLOW down" });
 }
 
 - (void)testLeavesAClickOfTheMouseToItsOwnButtons {
-  const InputDevices idle;
   [self touchYellowWith:UITouchTypeIndirectPointer];
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
+  XCTAssertTrue(_listener.events().empty());
+}
+
+- (void)testHoldsNothingForAFingerBetweenTheButtons {
+  NSObject* finger = [[NSObject alloc] init];
+  [_view touch:finger beganAt:BETWEEN];
+  [_view touchEnded:finger];
+  XCTAssertTrue(_listener.events().empty());
 }
 
 - (void)touchYellowWith:(UITouchType)type {
   TypedTouchFake* touch = [[TypedTouchFake alloc] init];
   touch.touchType = type;
-  SingleTouchEventFake* event = [[SingleTouchEventFake alloc] init];
-  event.touch = touch;
-  [_buttons.arrangedSubviews[YELLOW_INDEX] touchesBegan:[NSSet setWithObject:touch] withEvent:event];
+  touch.location  = ON_YELLOW;
+  [_view touchesBegan:[NSSet setWithObject:touch] withEvent:nil];
 }
 
 @end
