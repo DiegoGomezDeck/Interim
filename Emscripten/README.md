@@ -54,6 +54,13 @@ make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit
 A click on the canvas locks the pointer to it (Escape unlocks it): the Alto takes the mouse's relative motion, so only
 with the pointer locked does the Alto cursor follow it to every edge of the screen.
 
+`InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, which
+`AltoAlan_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
+and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
+So the `InputPacer` applies one change at a time, each held two fields (196078 cycles) before the next; a change after
+a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
+keydown and keyup in one JavaScript task) reach the Alto. `run-tests.js` types a `?` in the Executive that way.
+
 The page and the test programs link with `-sDYNAMIC_EXECUTION=0`: embind and emval build their invokers as closures,
 not with `new Function`, so the page compiles no JavaScript at run time and all of it is in its files, where Safari
 shows each error with its file and line; `run-tests.js` checks it in Chrome and in WebKit.
