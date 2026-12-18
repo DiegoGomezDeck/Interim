@@ -96,6 +96,8 @@ BROWSER_TEST_OBJECTS := $(foreach s,$(BROWSER_TEST_SOURCES),$(call wasmObject,$(
 APP_OBJECTS          := $(foreach s,$(APP_SOURCES),$(call wasmObject,$(s)))
 APP_JS               := $(BUILD_DIR)/app/AltoAlanAppEmscripten.js
 APP_FILES            := $(patsubst $(APP_DIR)/html/%,$(BUILD_DIR)/app/%,$(shell find $(APP_DIR)/html -type f))
+RUN_FILES            := $(wildcard $(APP_DIR)/html/runs/*.json)
+RUN_LIST             := $(BUILD_DIR)/app/runs/index.json
 APP_LDFLAGS          := -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS
 LIB                  := $(BUILD_DIR)/libAltoAlanEmscripten.a
 BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
@@ -114,7 +116,7 @@ endif
 
 .PHONY: app lib tests unit-test
 
-app: $(APP_JS) $(APP_FILES)
+app: $(APP_JS) $(APP_FILES) $(RUN_LIST)
 
 lib: $(LIB)
 
@@ -127,6 +129,10 @@ $(APP_JS): $(APP_OBJECTS) $(LIB) $(WASM_FLAGS_STAMP) Makefile
 $(BUILD_DIR)/app/%: $(APP_DIR)/html/%
 	@mkdir -p $(@D)
 	cp $< $@
+
+$(RUN_LIST): $(RUN_FILES) $(REPO_DIR)/tools/list-runs.sh
+	@mkdir -p $(@D)
+	$(REPO_DIR)/tools/list-runs.sh $(APP_DIR)/html/runs > $@
 
 $(LIB): $(LIB_OBJECTS)
 	@mkdir -p $(@D)

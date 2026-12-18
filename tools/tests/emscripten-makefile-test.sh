@@ -60,6 +60,8 @@ assertEquals "-sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100 -sMIN_SAFARI_VER
 planMake MODE=release app
 assertEquals "cp AltoAlanAppEmscripten/html/runs/xmsmall.json ${BUILD}/app/runs/xmsmall.json" "$(grep -e '^cp .*runs/xmsmall.json' "${FAKES}/plan")" \
    "app copies the page's folders too, as its runs/"
+assertEquals "../tools/list-runs.sh AltoAlanAppEmscripten/html/runs > ${BUILD}/app/runs/index.json" "$(grep -e 'list-runs.sh' "${FAKES}/plan")" \
+   "app lists the page's run files in runs/index.json, for the launcher, with tools/list-runs.sh"
 
 planMake MODE=release unit-test PLATFORM=native
 assertEquals "${BUILD}/unit-native/AltoAlanEmscriptenUnitTests" "$(linkCommands | tail -1)" \
