@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "AltoKeyboardLayout.hpp"
+#include "GeometryPrinting.hpp"
 
 #include <set>
 #include <vector>
@@ -8,7 +9,8 @@
 
 using Keys = std::vector<AltoKey>;
 
-static const int ALTO_KEYS = 61;
+static const int      ALTO_KEYS = 61;
+static const PageRect KEYBOARD(0, 0, 684, 204);
 
 static Keys rowOf(int row) {
   Keys keys;
@@ -86,4 +88,19 @@ TEST_CASE("AltoKeyboardLayout fills the four upper rows to the right edge of the
       }
     }
   }
+}
+
+TEST_CASE("AltoKeyboardLayout spreads the keys over the whole area, a key width the area's width over 17, a row a fifth of its height, with a gap between keys") {
+  const AltoKeyboardLayout layout(KEYBOARD);
+  CHECK(layout.frameOf(AltoKey::ESC) == PageRect(4, 4, 36, 36));
+  CHECK(layout.frameOf(AltoKey::BLANK_TOP) == PageRect(644, 4, 36, 36));
+  CHECK(layout.frameOf(AltoKey::Q) == PageRect(84, 44, 36, 36));
+  CHECK(layout.frameOf(AltoKey::RETURN) == PageRect(524, 84, 116, 36));
+  CHECK(layout.frameOf(AltoKey::SHIFT_LEFT) == PageRect(4, 124, 96, 36));
+  CHECK(layout.frameOf(AltoKey::SPACE) == PageRect(164, 164, 356, 36));
+}
+
+TEST_CASE("AltoKeyboardLayout places the keys from the corner of its area") {
+  const AltoKeyboardLayout layout(PageRect(100, 300, 684, 204));
+  CHECK(layout.frameOf(AltoKey::ESC) == PageRect(104, 304, 36, 36));
 }

@@ -55,3 +55,35 @@ const std::vector<AltoKeyCap>& AltoKeyboardLayout::keyCaps() {
   static const std::vector<AltoKeyCap> KEY_CAPS = microswitchKeyCaps();
   return KEY_CAPS;
 }
+
+AltoKeyboardLayout::AltoKeyboardLayout(const PageRect& area) :
+  _area(area)
+{
+}
+
+const AltoKeyCap& AltoKeyboardLayout::keyCapOf(AltoKey key) {
+  for (const AltoKeyCap& keyCap : keyCaps()) {
+    if (keyCap.key == key) {
+      return keyCap;
+    }
+  }
+  return keyCaps().front();
+}
+
+double AltoKeyboardLayout::keyWidth() const {
+  return (_area.width() - SPACING) / COLUMNS;
+}
+
+double AltoKeyboardLayout::rowHeight() const {
+  return (_area.height() - SPACING) / ROWS;
+}
+
+PageRect AltoKeyboardLayout::frameOf(AltoKey key) const {
+  const AltoKeyCap& keyCap = keyCapOf(key);
+  return PageRect(
+    _area.minX() + SPACING + keyCap.column * keyWidth(),
+    _area.minY() + SPACING + keyCap.row * rowHeight(),
+    keyCap.width * keyWidth() - SPACING,
+    rowHeight() - SPACING
+  );
+}
