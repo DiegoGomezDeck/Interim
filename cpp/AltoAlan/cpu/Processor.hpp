@@ -43,6 +43,7 @@ private:
   EmulatorFunctions                   _emulatorFunctions;
   UnemulatedFunctions                 _unemulatedFunctions;
   TaskSpecificFunctions*              _taskSpecificFunctions[PriorityEncoder::TASK_COUNT];
+  MainMemory* const                   _mainMemory;
   MemoryInterface                     _memoryInterface;
   Registers                           _registers;
   const MicroInstruction*             _onDeck;

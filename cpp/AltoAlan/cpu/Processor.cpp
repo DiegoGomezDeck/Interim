@@ -17,6 +17,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _addressModifier(),
   _emulatorFunctions(),
   _unemulatedFunctions(),
+  _mainMemory(mainMemory),
   _memoryInterface(mainMemory),
   _registers(),
   _onDeck(NULL),
@@ -171,6 +172,7 @@ bool Processor::takesSoftwareBoot() {
 void Processor::silentBoot() {
   startTasksAtTheirNumbers();
   _microInstructionBanks.reset();
+  _mainMemory->resetBankRegisters();
   fetch();
 }
 

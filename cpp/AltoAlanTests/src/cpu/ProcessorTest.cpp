@@ -718,6 +718,23 @@ TEST_CASE("Processor completes a software boot by starting each task in the bank
   CHECK(memory.lastRead() == AFTER_BOOTING);
 }
 
+TEST_CASE("Processor completes a software boot by resetting the extended memory bank registers to 0 (manual 2.3 EXTENDED MEMORY, 9.2.2; ContrAlto 2 Memory.SoftReset)") {
+  const int                  emulatorBank = 0177740;
+  const int                  ksecBank     = 0177744;
+  const unsigned short       cleared      = 0177760;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  mainMemory.write(emulatorBank, 017);
+  mainMemory.write(ksecBank, 017);
+  processor.cycle();
+  processor.cycle();
+  CHECK(mainMemory.read(emulatorBank) == cleared);
+  CHECK(mainMemory.read(ksecBank) == cleared);
+}
+
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
   const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
