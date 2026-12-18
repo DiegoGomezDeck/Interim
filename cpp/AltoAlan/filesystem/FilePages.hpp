@@ -8,9 +8,11 @@
 class FilePages {
 private:
   const DiskPack* _pack;
-  DiskAddress     _current;
+  int             _currentVDA;
   bool            _hasNext;
   int             _pagesLeft;
+
+  DiskAddress current() const;
 
 public:
   FilePages(const DiskPack* pack, const DiskAddress& leader);

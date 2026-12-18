@@ -5,10 +5,14 @@
 
 FilePages::FilePages(const DiskPack* pack, const DiskAddress& leader) :
   _pack(pack),
-  _current(leader),
+  _currentVDA(leader.vda()),
   _hasNext(!PageLabel(pack, leader).isLast()),
   _pagesLeft(pack->cylinders() * DiskAddress::CYLINDER_PAGES)
 {
+}
+
+DiskAddress FilePages::current() const {
+  return DiskAddress::fromVDA(_currentVDA);
 }
 
 bool FilePages::hasNext() const {
@@ -16,8 +20,8 @@ bool FilePages::hasNext() const {
 }
 
 DiskAddress FilePages::next() {
-  _current = PageLabel(_pack, _current).next();
-  _hasNext = !PageLabel(_pack, _current).isLast();
+  _currentVDA = PageLabel(_pack, current()).next().vda();
+  _hasNext    = !PageLabel(_pack, current()).isLast();
   _pagesLeft--;
-  return _current;
+  return current();
 }
