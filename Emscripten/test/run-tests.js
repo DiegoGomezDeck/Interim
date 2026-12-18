@@ -452,6 +452,19 @@ async function testAppBootsWithThePackOfTheURLInDrive1(browser, origin) {
   await context.close();
 }
 
+async function testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: says the screen stays blank with no pack in drive 0 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [], '?disk0=none');
+  const status = await statusOnceSettled(page);
+  const packs  = log.requests.filter(request => request.endsWith('.dsk'));
+  check('app: ?disk0=none runs the Alto with no pack and says its screen stays blank', status === 'Running. Drive 0: none. Drive 1: none. With no pack in drive 0 the Alto boots nothing: its screen stays blank.' && packs.length === 0, JSON.stringify({ status, packs }));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppSaysItCannotFetchThePack(browser, origin) {
   if (!resourcesPresent()) {
     console.log('SKIP app: says it cannot fetch a pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -811,6 +824,7 @@ function launchOptions() {
     await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
     await testAppBootsThePackOfTheURLInDrive0(browser, origin);
     await testAppBootsWithThePackOfTheURLInDrive1(browser, origin);
+    await testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin);
     await testAppSaysItCannotFetchThePack(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {

@@ -62,6 +62,7 @@
       var DISPATCH_PROM     = "ACSOURCE.NEW";
       var PROM_FOLDER       = "/proms";
       var DEFAULT_RESOURCES = "restricted/contralto2";
+      var NO_PACK           = "none";
       var DRIVES            = [
         { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk" },
         { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk" }
@@ -84,7 +85,11 @@
       }
 
       function drivesText(packs) {
-        return packs.map(function(pack, unit) { return " Drive " + unit + ": " + (pack ? pack.name : "none") + "."; }).join("");
+        return packs.map(function(pack, unit) { return " Drive " + unit + ": " + (pack ? pack.name : NO_PACK) + "."; }).join("");
+      }
+
+      function blankScreenText(packs) {
+        return packs[0] ? "" : " With no pack in drive 0 the Alto boots nothing: its screen stays blank.";
       }
 
       function start(proms, packs) {
@@ -92,7 +97,7 @@
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var paths   = packs.map(writePack);
         var failure = Module.startAlto(PROM_FOLDER, paths[0], paths[1]);
-        showStatus(failure === "" ? "Running." + drivesText(packs) : "Not started: " + failure);
+        showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) : "Not started: " + failure);
         document.getElementById("altoScreen").focus();
       }
 
@@ -142,11 +147,12 @@
 
       function packNameOf(drive, parameters) {
         var named = drive.parameters.filter(function(parameter) { return parameters.has(parameter); });
-        return named.length > 0 ? parameters.get(named[0]) : drive.fallback;
+        var name  = named.length > 0 ? parameters.get(named[0]) : drive.fallback;
+        return name === NO_PACK ? "" : name;
       }
 
       function fetchFromDevelopmentServer(resources, names) {
-        showStatus("Fetching the PROMs and " + names.filter(Boolean).join(", ") + " from " + resources + " ...");
+        showStatus("Fetching " + ["the PROMs"].concat(names.filter(Boolean)).join(", ") + " from " + resources + " ...");
         fetchPROMs(resources)
           .then(function(proms) { return fetchPacks(resources, names).then(function(packs) { start(proms, packs); }); })
           .catch(function(failure) { showStatus("Not started: " + failure.message); });
