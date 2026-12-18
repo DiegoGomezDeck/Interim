@@ -23,7 +23,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in a panel and finds the button under a point;
   `MouseButtonTouches` holds the button each finger touches and tells its `MouseButtonListener`. `RightPanelLayout`
-  puts the Runs button in a strip across the top of the right panel and the mouse buttons below it.
+  puts the Runs button in a strip across the top of the right panel, the mouse buttons in a strip of 80 points across
+  its bottom, and the info of the run between them.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard (Alto Hardware Manual, figure 6)
   out in its five rows and finds the key under a point; `AltoKeyTouches` holds the key each finger touches and tells its
   `AltoKeyListener`.

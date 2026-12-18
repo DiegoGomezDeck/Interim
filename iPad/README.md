@@ -11,9 +11,10 @@ Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePa
 `cpp/AltoAlanHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip with
 the handle that faces the screen) back towards the edge hides it, and several may be open at once. While a panel is
 open, the antialiased screen shrinks, in its proportions, into the page the panels leave free, and the pixel perfect one
-keeps its size and moves to the middle of that page, never off the page. The right edge has the Runs button at its top
-and the mouse buttons below it (`RightPanelView`, laid out by `RightPanelLayout`), and the bottom edge the Alto
-keyboard; the keyset (left) will follow.
+keeps its size and moves to the middle of that page, never off the page. The right edge, 360 points wide, has the Runs button at
+its top, the info of the run below it and the mouse buttons, keys of 64 points side by side, at its bottom
+(`RightPanelView`, laid out by `RightPanelLayout`), and the bottom edge the Alto keyboard; the keyset (left) will
+follow. When the Alto halts, the right panel opens by itself to show why.
 
 ## Info
 
@@ -24,7 +25,9 @@ at its speed once a second (in red below real time), or where it halted. It take
 the page the panels leave free (`InfoArea`): beside it when the iPad's window is wider than tall, and below or above a
 pixel perfect screen in portrait. A room narrower than 240 points or shorter than 120 is not worth using, so the info
 hides: with the antialiased screen in portrait, which fills the width, or when an open panel takes the room. It moves
-and fades along with the panels, and scrolls when longer than its room.
+and fades along with the panels, and scrolls when longer than its room. The right panel always shows the same info, in
+an `InfoView` of its own that `AltoAlan_iPad` keeps up to date along with the other, so it can be read whatever room
+the screen leaves.
 
 ## Build
 
@@ -67,9 +70,9 @@ iPadOS shows its pointer, the Alto's mouse follows it by moves of its own (`Poin
 the pointer is hidden over the screen; if iPadOS locks the pointer, as the app asks, the mouse moves by its motion.
 
 The fingers move it too: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the buttons
-of the right panel (`MouseButtonsView`, laid out by `MouseButtonsLayout`), RED, YELLOW and BLUE from left to right, hold
+at the bottom of the right panel (`MouseButtonsView`, laid out by `MouseButtonsLayout`), RED, YELLOW and BLUE from left to right, hold
 each button while a finger touches it, several at once (`MouseButtonTouches`), while another finger drags. They are for
-fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons of its own. Runs, above them, takes
+fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons of its own. Runs, at the top of the panel, takes
 a click of the pointer too, as it presses none of the Alto's buttons. The Alto has one mouse:
 the USB one goes on from where a finger left the cursor, and is under the pointer again once it reaches an edge.
 
@@ -80,6 +83,6 @@ the USB one goes on from where a finger left the cursor, and is under the pointe
   it stops it and shows the list again when Runs is confirmed. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an
   `AltoAlanSession` (`cpp/AltoAlanHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
-  room around it, and hands
+  room around it and another in the right panel, which it opens when the Alto halts, and hands
   the key presses to `InputDevices_iPad`, and `AltoAlanBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `AltoAlanTests/`: XCTest tests, run inside the app.
