@@ -1,0 +1,34 @@
+#ifndef AltoIMainMemory_hpp
+#define AltoIMainMemory_hpp
+
+#include "cpu/Task.hpp"
+#include "memory/IOArea.hpp"
+#include "memory/MainMemory.hpp"
+
+
+class AltoIMainMemory : public MainMemory {
+private:
+  static const int FIRST_IO_ADDRESS = 0177000;
+
+  IOArea* const  _ioArea;
+  unsigned short _words[FIRST_IO_ADDRESS];
+
+  static bool isIOArea(int address);
+
+public:
+  explicit AltoIMainMemory(IOArea* ioArea);
+
+  unsigned short read(int address) const;
+
+  void write(int address, unsigned short word);
+
+  unsigned short read(int address, Task task, bool extended) const;
+
+  void write(int address, unsigned short word, Task task, bool extended);
+
+  void resetBankRegisters();
+
+};
+
+
+#endif

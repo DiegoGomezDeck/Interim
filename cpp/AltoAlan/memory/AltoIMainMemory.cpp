@@ -1,0 +1,40 @@
+#include "AltoIMainMemory.hpp"
+
+
+AltoIMainMemory::AltoIMainMemory(IOArea* ioArea) :
+  _ioArea(ioArea)
+{
+  for (int address = 0; address < FIRST_IO_ADDRESS; address++) {
+    _words[address] = 0;
+  }
+}
+
+bool AltoIMainMemory::isIOArea(int address) {
+  return address >= FIRST_IO_ADDRESS;
+}
+
+unsigned short AltoIMainMemory::read(int address) const {
+  if (isIOArea(address)) {
+    return _ioArea->read(address);
+  }
+  return _words[address];
+}
+
+void AltoIMainMemory::write(int address, unsigned short word) {
+  if (isIOArea(address)) {
+    _ioArea->write(address, word);
+  } else {
+    _words[address] = word;
+  }
+}
+
+unsigned short AltoIMainMemory::read(int address, Task task, bool extended) const {
+  return read(address);
+}
+
+void AltoIMainMemory::write(int address, unsigned short word, Task task, bool extended) {
+  write(address, word);
+}
+
+void AltoIMainMemory::resetBankRegisters() {
+}
