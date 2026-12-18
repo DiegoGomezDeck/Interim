@@ -20,6 +20,8 @@
 #include <string>
 
 
+static const int SIXTY_HERTZ_FRAME_CYCLES = 98039;
+
 class NOPMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   const MicroInstruction _nop;
@@ -80,27 +82,6 @@ public:
 
 };
 
-TEST_CASE("AltoIIRunner runs a frame of the browser's animation, 1/60 s, as 98039 microcycles of 170 ns") {
-  const double nanoseconds      = 1e9;
-  const double framesPerSecond  = 60;
-  const double cycleNanoseconds = 170;
-  CHECK(AltoIIRunner::CYCLES_PER_FRAME == (int) (nanoseconds / framesPerSecond / cycleNanoseconds));
-}
-
-TEST_CASE("AltoIIRunner cycles the AltoII CYCLES_PER_FRAME times each frame") {
-  const NOPMicroInstructionMemoryFake microcode;
-  const ZeroConstantMemoryFake        constants;
-  InputDevices                        devices;
-  AltoII                              alto(&microcode, &constants, &devices);
-  AltoIIRunner                        runner(&alto);
-  CHECK(runner.cycles() == 0);
-  runner.runFrame();
-  CHECK(runner.cycles() == AltoIIRunner::CYCLES_PER_FRAME);
-  runner.runFrame();
-  CHECK(runner.cycles() == 2 * AltoIIRunner::CYCLES_PER_FRAME);
-  CHECK(!runner.isHalted());
-}
-
 TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
@@ -122,17 +103,17 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
   InputDevices                            devices;
   AltoII                                  alto(&microcode, &constants, &devices);
   AltoIIRunner                            runner(&alto);
-  runner.runFrame();
+  runner.run(SIXTY_HERTZ_FRAME_CYCLES);
   CHECK(runner.isHalted());
   CHECK(runner.haltReason() == std::string(FailingMicroInstructionMemoryFake::FAILURE));
   const long long haltedAt = runner.cycles();
-  runner.runFrame();
+  runner.run(SIXTY_HERTZ_FRAME_CYCLES);
   CHECK(runner.cycles() == haltedAt);
 }
 
 TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer equals ContrAlto 2's at 60000000, banner, prompt and cursor, as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
   const long long           executiveCycle = 60000000;
-  const int                 frames         = (int) (executiveCycle / AltoIIRunner::CYCLES_PER_FRAME) + 1;
+  const int                 frames         = (int) (executiveCycle / SIXTY_HERTZ_FRAME_CYCLES) + 1;
   const unsigned int        contrAltoFrame = 0x10F28894u;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -143,10 +124,10 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   AltoIIRunner              runner(&alto);
   alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {
-    runner.runFrame();
+    runner.run(SIXTY_HERTZ_FRAME_CYCLES);
   }
   CHECK(!runner.isHalted());
   CHECK(runner.haltReason() == "");
-  CHECK(runner.cycles() == (long long) frames * AltoIIRunner::CYCLES_PER_FRAME);
+  CHECK(runner.cycles() == (long long) frames * SIXTY_HERTZ_FRAME_CYCLES);
   CHECK(frameHash(alto.frameBuffer()) == contrAltoFrame);
 }

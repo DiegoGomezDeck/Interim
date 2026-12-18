@@ -11,10 +11,6 @@ AltoIIRunner::AltoIIRunner(AltoII* alto) :
 {
 }
 
-void AltoIIRunner::runFrame() {
-  run(CYCLES_PER_FRAME);
-}
-
 void AltoIIRunner::run(int cycles) {
   if (_halted) {
     return;
