@@ -641,7 +641,7 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   await context.close();
 }
 
-function testCommittedRunsSayWhatTheyAreAndWhatToDo() {
+function testCommittedRunsSayWhatTheyAreAndWhatToDo(report) {
   const runs        = committedRuns();
   const unexplained = runs.filter(({ run }) => typeof run.description !== 'string' || run.description === '' || typeof run.help !== 'string' || run.help === '').map(({ file }) => file);
   report.check('runs: each committed run has a description, what it is, and a help, what the user can type at the Executive', unexplained.length === 0, JSON.stringify(unexplained));
@@ -651,7 +651,7 @@ function testCommittedRunsSayWhatTheyAreAndWhatToDo() {
   report.check('runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons', smalltalk.length === 3 && wrong.length === 0, JSON.stringify(wrong));
 }
 
-function testCommittedRunsNameTheirScreenshots() {
+function testCommittedRunsNameTheirScreenshots(report) {
   const runs    = committedRuns();
   const unnamed = runs.filter(({ file, run }) => run.screenshot !== 'screenshots/' + file.replace(/\.json$/, '.png')).map(({ file, run }) => ({ file, screenshot: run.screenshot }));
   report.check('runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it', runs.length === 11 && unnamed.length === 0, JSON.stringify(unnamed));
@@ -1442,6 +1442,8 @@ function independentChecks(browser, origin, long) {
     report => testAppTypesTheTextPastedWithTheShortcut(report, browser, origin),
     report => testAppWithNoRunBootsNothing(report, browser, origin),
     report => testAppSaysItCannotFetchTheRun(report, browser, origin),
+    report => testCommittedRunsSayWhatTheyAreAndWhatToDo(report),
+    report => testCommittedRunsNameTheirScreenshots(report),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
     report => testLauncherShowsTheScreenshotOfARun(report, browser, origin),
