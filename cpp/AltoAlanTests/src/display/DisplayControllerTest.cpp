@@ -247,6 +247,17 @@ TEST_CASE("DisplayController ends the field after scanline 807 or 806: it wakes 
   CHECK(rig.wakeups.hasWakeup(Task::DHT));
 }
 
+TEST_CASE("DisplayController wakes DVT after an even field of 438 scanlines and an odd one of 439, 98113 and 98337 microcycles: 34 or 35 vertical blank scanlines and 404 visible, as ContrAlto 2 counts them, and the skew of the last word, which the vertical blank drops; that is 875 + 2 scanlines a frame, not the manual's 875, 98000 microcycles a field (manual 4.1, appendix D DVT every 16.666 ms; PROM DISPL.A66 blanks 33 and 34 scanlines)") {
+  const int  evenFieldCycles = 98113;
+  const int  oddFieldCycles  = 98337;
+  DisplayRig rig;
+  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.wakeups.removeWakeup(Task::DVT);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
+  rig.wakeups.removeWakeup(Task::DVT);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == oddFieldCycles);
+}
+
 TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT, CURT and DVT and their first instruction does for DHT, DVT and CURT") {
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
