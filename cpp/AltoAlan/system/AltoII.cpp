@@ -37,6 +37,10 @@ void AltoII::connectDevices() {
   _displayController.reset();
 }
 
+void AltoII::configureControlMemory(const ControlMemoryConfiguration* configuration) {
+  _processor.configureControlMemory(configuration);
+}
+
 const Processor& AltoII::processor() const {
   return _processor;
 }

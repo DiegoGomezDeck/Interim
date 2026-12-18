@@ -2,6 +2,7 @@
 #define AltoII_hpp
 
 #include "cpu/ConstantMemory.hpp"
+#include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
 #include "cpu/Processor.hpp"
@@ -48,6 +49,8 @@ public:
   static const int DEFAULT_HOST_ADDRESS = 042;
 
   AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress);
+
+  void configureControlMemory(const ControlMemoryConfiguration* configuration);
 
   const Processor& processor() const;
 

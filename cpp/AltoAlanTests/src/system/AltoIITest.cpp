@@ -5,6 +5,7 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Task.hpp"
+#include "cpu/ThreeKRAMConfiguration.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "input/AltoKey.hpp"
@@ -54,6 +55,26 @@ class AllOnesConstantMemoryFake : public ConstantMemory {
 public:
   unsigned short read(int address) const override {
     return 0177777;
+  }
+};
+
+class SRegisterBankMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const unsigned int ESRB_FROM_ALL_ONES = 2u << 20 | 015u << 16 | 1u;
+  static const unsigned int L_FROM_S5          = 5u << 27 | 3u << 20 | 1u << 10;
+
+  const MicroInstruction _esrb;
+  const MicroInstruction _readS5;
+
+public:
+  SRegisterBankMicroInstructionMemoryFake() :
+  _esrb(ESRB_FROM_ALL_ONES),
+  _readS5(L_FROM_S5)
+  {
+  }
+
+  const MicroInstruction& read(int address) const override {
+    return address == 0 ? _esrb : _readS5;
   }
 };
 
@@ -138,4 +159,21 @@ TEST_CASE("AltoII's main memory reads the I/O area, 177000B to 177777B, without 
     const unsigned short first = memory.read(address, Task::EMULATOR, false);
     CHECK(memory.read(address, Task::EMULATOR, false) == first);
   }
+}
+
+TEST_CASE("AltoII passes its processor the control memory configuration: with 3K RAM, ESRB<- from a BUS of all ones selects S register bank 7 (manual 8.7)") {
+  const int                                     s5    = 5;
+  const int                                     bank7 = 7;
+  const unsigned short                          word  = 0123456;
+  const SRegisterBankMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake               constants;
+  const ThreeKRAMConfiguration                  threeKRAM;
+  IOAreaFake                                    devices;
+  XMMainMemory                                  mainMemory(&devices);
+  AltoII                                        alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.configureControlMemory(&threeKRAM);
+  alto.loadableRegisters().loadS(bank7, s5, word);
+  alto.cycle();
+  alto.cycle();
+  CHECK(alto.processor().registers().l() == word);
 }
