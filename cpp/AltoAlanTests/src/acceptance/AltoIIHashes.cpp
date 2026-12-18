@@ -1,5 +1,6 @@
 #include "AltoIIHashes.hpp"
 
+#include "cpu/Task.hpp"
 #include "words/Word16.hpp"
 
 
@@ -32,10 +33,10 @@ unsigned int AltoIIHashes::s(const Processor& processor) {
   return hash.hash();
 }
 
-unsigned int AltoIIHashes::memory(const XMMainMemory& mainMemory) {
+unsigned int AltoIIHashes::memory(const MainMemory& mainMemory) {
   FNV1a hash;
   for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
-    hash.addWord16(mainMemory.read(address));
+    hash.addWord16(mainMemory.read(address, Task::EMULATOR, false));
   }
   return hash.hash();
 }
