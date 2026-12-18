@@ -8,6 +8,8 @@
 
 class LeaderPage {
 private:
+  static const int CREATED_HIGH = 0;
+  static const int CREATED_LOW  = 1;
   static const int WRITTEN_HIGH = 2;
   static const int WRITTEN_LOW  = 3;
   static const int NAME         = 6;
@@ -28,6 +30,8 @@ private:
 
 public:
   LeaderPage(const DiskPack* pack, const DiskAddress& address);
+
+  AltoTime created() const;
 
   AltoTime written() const;
 

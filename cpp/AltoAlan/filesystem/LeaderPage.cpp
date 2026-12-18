@@ -29,6 +29,10 @@ bool LeaderPage::endsInDot() const {
   return bcplLength() > 0 && nameByte(bcplLength()) == DOT;
 }
 
+AltoTime LeaderPage::created() const {
+  return AltoTime(dataWord(CREATED_HIGH), dataWord(CREATED_LOW));
+}
+
 AltoTime LeaderPage::written() const {
   return AltoTime(dataWord(WRITTEN_HIGH), dataWord(WRITTEN_LOW));
 }

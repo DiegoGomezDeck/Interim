@@ -8,6 +8,8 @@
 #include <string>
 
 
+static const int CREATED_HIGH = 0;
+static const int CREATED_LOW  = 1;
 static const int WRITTEN_HIGH = 2;
 static const int WRITTEN_LOW  = 3;
 static const int NAME         = 6;
@@ -26,6 +28,14 @@ static std::string nameOf(const LeaderPage& leader) {
     name += (char) leader.nameCharacter(index);
   }
   return name;
+}
+
+TEST_CASE("LeaderPage reads the created time of a file from words 0 and 1 of its leader page, as the structure LD of AltoFileSys.D lays it out") {
+  DiskPackFake      pack;
+  const DiskAddress address(3, 1, 7);
+  pack.write(3, 1, 7, DiskRecord::DATA, CREATED_HIGH, 0x1C6B);
+  pack.write(3, 1, 7, DiskRecord::DATA, CREATED_LOW, 0x9833);
+  CHECK(LeaderPage(&pack, address).created().iso8601() == "1916-02-10T16:09:23");
 }
 
 TEST_CASE("LeaderPage reads the written time of a file from words 2 and 3 of its leader page, as the structure LD of AltoFileSys.D lays it out") {
