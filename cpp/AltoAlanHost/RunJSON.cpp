@@ -40,11 +40,21 @@ std::string RunJSON::choice(const std::string& file, const FlatJSONObject& run, 
   if (!run.has(key)) {
     return standard;
   }
-  const std::string said = run.isNull(key) ? "null" : quoted(run.text(key));
+  const std::string said = saidOf(run, key);
   if (said != quoted(first) && said != quoted(second)) {
     throw std::invalid_argument("the run " + file + " says " + key + " " + said + ": it is " + quoted(first) + " or " + quoted(second));
   }
   return run.text(key);
+}
+
+std::string RunJSON::saidOf(const FlatJSONObject& run, const std::string& key) {
+  if (run.isNull(key)) {
+    return "null";
+  }
+  if (run.isBoolean(key)) {
+    return run.boolean(key) ? "true" : "false";
+  }
+  return quoted(run.text(key));
 }
 
 std::string RunJSON::quoted(const std::string& text) {

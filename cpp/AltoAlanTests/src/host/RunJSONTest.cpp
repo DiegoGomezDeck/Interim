@@ -79,6 +79,13 @@ TEST_CASE("RunJSON refuses a system it does not know, null or empty, as alto.htm
                        "the run x.json says system \"\": it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON refuses a system or a control RAM that is a boolean, as alto.html does") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": true, \"drive0\": null}"),
+                       "the run x.json says system true: it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"controlRAM\": false, \"drive0\": null}"),
+                       "the run x.json says controlRAM false: it is \"1K\" or \"3K\"", std::invalid_argument);
+}
+
 TEST_CASE("RunJSON refuses a control RAM it does not know, as alto.html does") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"controlRAM\": \"2K\", \"drive0\": null}"),
                        "the run x.json says controlRAM \"2K\": it is \"1K\" or \"3K\"", std::invalid_argument);
