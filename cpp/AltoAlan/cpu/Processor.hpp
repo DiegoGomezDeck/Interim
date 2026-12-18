@@ -77,7 +77,7 @@ private:
 
   void completeSWMODE(Task task);
 
-  unsigned short completeRDRAM(unsigned short busWord, Task task);
+  unsigned short completeRDRAM(unsigned short busWord, Task task, int address);
 
   void completeWRTRAM(unsigned short aluWord, Task task);
 
@@ -108,7 +108,7 @@ private:
 
   int nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput, Task task);
 
-  int execute(const MicroInstruction& instruction, Task task);
+  int execute(const MicroInstruction& instruction, Task task, int address);
 
   bool takesSoftwareBoot(Task task);
 

@@ -20,6 +20,8 @@ private:
 public:
   MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram0);
 
+  const MicroInstructionMemory* rom0() const;
+
   MicroInstructionBank bank(Task task) const;
 
   unsigned short resetModeRegister() const;

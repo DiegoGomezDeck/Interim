@@ -1692,6 +1692,30 @@ TEST_CASE("Processor RDRAM ANDs the addressed control RAM halfword onto the BUS 
   CHECK(processor.registers().l() == (emptyLow & mask));
 }
 
+TEST_CASE("Processor RDRAM with RAM/ROM set reads the control ROM, ROM0, at the address of the following microinstruction, in which the read takes place, as the manual 8.8 caveat 2 example T_AC1, RDRAM, :X does; ContrAlto 2 throws NotImplementedException instead") {
+  const int                  ac1             = 2;
+  const unsigned short       romLowAddress   = 04777;
+  const unsigned short       romHighAddress  = 06777;
+  const unsigned int         invertedBits    = 0x00088400u;
+  const int                  halfwordBits    = 16;
+  const unsigned int         readInstruction = withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B);
+  const unsigned int         halfwords       = readInstruction ^ invertedBits;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  memory.store(MI_100B, readInstruction);
+  memory.store(MI_101B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  MainMemory mainMemory(&NO_DEVICES);
+  Processor  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(ac1, romLowAddress);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.registers().l() == Word16::fromUnsignedInt(halfwords));
+  processor.registers().loadR(ac1, romHighAddress);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.registers().l() == Word16::fromUnsignedInt(halfwords >> halfwordBits));
+}
+
 TEST_CASE("Processor SWMODE moves the emulator to RAM0 after the following microinstruction, whose NEXT, modified as JMPRAM's BUS does, addresses the first RAM microinstruction: a microinstruction written with WRTRAM runs (manual 8.4, 8.5)") {
   const int                  ac0              = 3;
   const int                  ac1              = 2;

@@ -6,8 +6,9 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 
-#include <stdexcept>
 
+static const ControlRAM ROM0;
+static const int        MPC = 0;
 
 TEST_CASE("ControlRAM decodes the manual 8.3 example L_MD, TASK, :LOCA written as 132B high and 100325B low: F1, F2 and LOAD L have their high-order bit inverted") {
   const unsigned short high = 0132;
@@ -46,9 +47,9 @@ TEST_CASE("ControlRAM reads the low-order half of the addressed word when HALFSE
   ControlRAM           ram;
   ram.loadAddress(lowAddress);
   ram.write(high, low);
-  CHECK(ram.readHalfword() == low);
+  CHECK(ram.readHalfword(&ROM0, MPC) == low);
   ram.loadAddress(highAddress);
-  CHECK(ram.readHalfword() == high);
+  CHECK(ram.readHalfword(&ROM0, MPC) == high);
 }
 
 TEST_CASE("ControlRAM starts with words of zeros in the microinstruction representation, as ContrAlto 2 does, so it reads back with F1, F2 and LOAD L high-order bits set") {
@@ -60,9 +61,9 @@ TEST_CASE("ControlRAM starts with words of zeros in the microinstruction represe
   CHECK(ram.read(0).next() == 0);
   CHECK(ram.read(0).f1() == SpecialFunction1::NONE);
   ram.loadAddress(lowAddress);
-  CHECK(ram.readHalfword() == f2AndLoadLBits);
+  CHECK(ram.readHalfword(&ROM0, MPC) == f2AndLoadLBits);
   ram.loadAddress(highAddress);
-  CHECK(ram.readHalfword() == f1HighOrderBit);
+  CHECK(ram.readHalfword(&ROM0, MPC) == f1HighOrderBit);
 }
 
 TEST_CASE("ControlRAM ignores a write when RAM/ROM, ALU output bit 4, selects the control ROM, which cannot be written, as ContrAlto 2 does (manual 8.2)") {
@@ -75,11 +76,20 @@ TEST_CASE("ControlRAM ignores a write when RAM/ROM, ALU output bit 4, selects th
   CHECK(ram.read(0).f1() == SpecialFunction1::NONE);
 }
 
-TEST_CASE("ControlRAM refuses to read the control ROM, selected by ALU output bit 4: the ROM is addressed by the MPC instead (manual 8.8 caveat 2), which ContrAlto 2 does not emulate either") {
-  const unsigned short romAddress = 04000;
+TEST_CASE("ControlRAM reads, when RAM/ROM, ALU output bit 4, selects the control ROM, the HALFSEL half of the ROM0 word at the MPC, the address of the microinstruction the read takes place in: the ROM gets its address only from the MPC, so bits 6-15 do not count (manual 8.2, 8.8 caveat 2)") {
+  const unsigned short high           = 0132;
+  const unsigned short low            = 0100325;
+  const int            mpc            = 0525;
+  const unsigned short romLowAddress  = 04777;
+  const unsigned short romHighAddress = 06000;
+  ControlRAM           rom0;
   ControlRAM           ram;
-  ram.loadAddress(romAddress);
-  CHECK_THROWS_AS(ram.readHalfword(), std::logic_error);
+  rom0.loadAddress(mpc);
+  rom0.write(high, low);
+  ram.loadAddress(romLowAddress);
+  CHECK(ram.readHalfword(&rom0, mpc) == low);
+  ram.loadAddress(romHighAddress);
+  CHECK(ram.readHalfword(&rom0, mpc) == high);
 }
 
 TEST_CASE("ControlRAM ignores BANKSEL, ALU output bits 2-3, which selects a RAM bank only in the 3K RAM configuration (manual 8.2)") {

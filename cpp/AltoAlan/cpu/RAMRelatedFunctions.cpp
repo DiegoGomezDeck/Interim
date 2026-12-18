@@ -32,12 +32,12 @@ void RAMRelatedFunctions::completeSWMODE(Task task) {
   }
 }
 
-unsigned short RAMRelatedFunctions::completeRDRAM(unsigned short bus) {
+unsigned short RAMRelatedFunctions::completeRDRAM(unsigned short bus, int mpc) {
   if (!_readsRAM) {
     return bus;
   }
   _readsRAM = false;
-  return Word16::fromInt(bus & _controlRAM->readHalfword());
+  return Word16::fromInt(bus & _controlRAM->readHalfword(_microInstructionBanks->rom0(), mpc));
 }
 
 void RAMRelatedFunctions::completeWRTRAM(unsigned short m, unsigned short aluOutput) {

@@ -2,8 +2,6 @@
 
 #include "words/Word16.hpp"
 
-#include <stdexcept>
-
 
 const Word16Field ControlRAM::RAM_OR_ROM   = Word16Field(11, 1);
 const Word16Field ControlRAM::HALFSEL      = Word16Field(10, 1);
@@ -32,11 +30,9 @@ void ControlRAM::loadAddress(unsigned short aluOutput) {
   _readsHighHalf = HALFSEL.isSetIn(aluOutput);
 }
 
-unsigned short ControlRAM::readHalfword() const {
-  if (_selectsROM) {
-    throw std::logic_error("reading the control ROM not emulated yet");
-  }
-  const unsigned int halfwords = _words[_address] ^ INVERTED_BITS;
+unsigned short ControlRAM::readHalfword(const MicroInstructionMemory* rom0, int mpc) const {
+  const unsigned int word      = _selectsROM ? rom0->read(mpc).word() : _words[_address];
+  const unsigned int halfwords = word ^ INVERTED_BITS;
   return Word16::fromUnsignedInt(_readsHighHalf ? halfwords >> HALFWORD_BITS : halfwords);
 }
 

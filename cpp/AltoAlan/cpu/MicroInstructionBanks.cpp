@@ -9,6 +9,10 @@ MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0,
   reset();
 }
 
+const MicroInstructionMemory* MicroInstructionBanks::rom0() const {
+  return _rom0;
+}
+
 MicroInstructionBank MicroInstructionBanks::bank(Task task) const {
   return _banks[(int) task];
 }

@@ -29,7 +29,7 @@ public:
 
   void completeSWMODE(Task task);
 
-  unsigned short completeRDRAM(unsigned short bus);
+  unsigned short completeRDRAM(unsigned short bus, int mpc);
 
   void completeWRTRAM(unsigned short m, unsigned short aluOutput);
 

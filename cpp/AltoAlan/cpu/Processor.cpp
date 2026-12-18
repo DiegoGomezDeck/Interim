@@ -96,9 +96,10 @@ void Processor::removeWakeup(Task task) {
 }
 
 void Processor::cycle() {
-  const MicroInstruction& instruction   = *_onDeck;
-  const Task              executingTask = _onDeckTask;
-  const Task              fetchingTask  = _currentTask;
+  const MicroInstruction& instruction      = *_onDeck;
+  const Task              executingTask    = _onDeckTask;
+  const int               executingAddress = _onDeckAddress;
+  const Task              fetchingTask     = _currentTask;
   _memoryInterface.cycle();
   refuseUnemulated(instruction, executingTask);
   taskSpecificFunctions(executingTask)->executing();
@@ -108,7 +109,7 @@ void Processor::cycle() {
   completeSWMODE(executingTask);
   const bool softwareBoot = takesSoftwareBoot(executingTask);
   fetch();
-  const int modifier = execute(instruction, executingTask);
+  const int modifier = execute(instruction, executingTask, executingAddress);
   if (softwareBoot) {
     silentBoot();
   }
@@ -195,8 +196,8 @@ bool Processor::isRAMRelated(Task task) const {
   return task == Task::EMULATOR;
 }
 
-int Processor::execute(const MicroInstruction& instruction, Task task) {
-  const unsigned short busWord       = completeRDRAM(bus(instruction, task), task);
+int Processor::execute(const MicroInstruction& instruction, Task task, int address) {
+  const unsigned short busWord       = completeRDRAM(bus(instruction, task), task, address);
   const ALUOutput      aluOutput     = alu(instruction, busWord);
   const unsigned short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
   completeWRTRAM(aluOutput.word(), task);
@@ -217,11 +218,11 @@ void Processor::completeSWMODE(Task task) {
   }
 }
 
-unsigned short Processor::completeRDRAM(unsigned short busWord, Task task) {
+unsigned short Processor::completeRDRAM(unsigned short busWord, Task task, int address) {
   if (!isRAMRelated(task)) {
     return busWord;
   }
-  return _ramRelatedFunctions.completeRDRAM(busWord);
+  return _ramRelatedFunctions.completeRDRAM(busWord, address);
 }
 
 void Processor::completeWRTRAM(unsigned short aluWord, Task task) {
