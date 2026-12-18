@@ -333,6 +333,10 @@ public class Processor {
       _emulatorFunctions.connectEthernet(ethernet);
    }
 
+   public final void configureDispatchPROM(DispatchMemory dispatch) {
+      _emulatorFunctions.configureDispatchPROM(dispatch);
+   }
+
    public final void connectMouse(Mouse mouse) {
       _bus.connectMouse(mouse);
    }

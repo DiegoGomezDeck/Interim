@@ -9,23 +9,8 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final int         ACCUMULATOR_BITS  = 3;
    private static final int         NONE              = 0;
    private static final int         NEXT_6            = 010;
+   private static final int         IDISP_PAGE        = 0200;
    private static final int         SH_COMPLEMENT     = 3;
-   private static final int         JUMP_GROUP        = 0;
-   private static final int         LDA               = 1;
-   private static final int         STA               = 2;
-   private static final int         LDA_DISPATCH      = 4;
-   private static final int         STA_DISPATCH      = 5;
-   private static final int         CONVERT_IR_4_TO_7 = 6;
-   private static final int         CONVERT_DISPATCH  = 016;
-   private static final int         CONVERT_IR_3_TO_7 = 016;
-   private static final int         AUGMENTED         = 3;
-   private static final int         CYCLE             = 0;
-   private static final int         NOPAR             = 2;
-   private static final int         JSRII             = 011;
-   private static final int         JSRIS             = 012;
-   private static final int         SWAT              = 037;
-   private static final int         SWAT_DISPATCH     = 017;
-   private static final int         TRAP_DISPATCH     = 016;
    private static final int         COM               = 0;
    private static final int         MOV               = 2;
    private static final int         AND               = 7;
@@ -51,10 +36,8 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final Word16Field BUS_15            = new Word16Field(0, 1);
    private static final Word16Field IR_0              = new Word16Field(15, 1);
    private static final Word16Field IR_1_TO_2         = new Word16Field(13, 2);
+   private static final Word16Field IR_1_TO_7         = new Word16Field(8, 7);
    private static final Word16Field IR_3_TO_4         = new Word16Field(11, 2);
-   private static final Word16Field IR_3_TO_7         = new Word16Field(8, 5);
-   private static final Word16Field IR_4_TO_7         = new Word16Field(8, 4);
-   private static final Word16Field IR_5              = new Word16Field(10, 1);
    private static final Word16Field IR_5_TO_7         = new Word16Field(8, 3);
    private static final Word16Field IR_6_TO_7         = new Word16Field(8, 2);
    private static final Word16Field IR_8              = new Word16Field(7, 1);
@@ -66,6 +49,8 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    private ControlMemoryConfiguration _configuration;
    private final Shifter              _shifter;
+   private NoDispatchPROM             _noDispatchPROM;
+   private DispatchMemory             _dispatch;
    private NoEthernetInterface        _noEthernet;
    private EthernetInterface          _ethernet;
    private boolean                    _softwareBootRequested;
@@ -171,31 +156,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       if (EmulatorFunctions.IR_0.isSetIn(ir)) {
          return shComplement(ir);
       }
-      switch (EmulatorFunctions.IR_1_TO_2.extractFrom(ir)) {
-      case EmulatorFunctions.JUMP_GROUP:
-         return EmulatorFunctions.IR_3_TO_4.extractFrom(ir);
-      case EmulatorFunctions.LDA:
-         return EmulatorFunctions.LDA_DISPATCH;
-      case EmulatorFunctions.STA:
-         return EmulatorFunctions.STA_DISPATCH;
-      default:
-         return idispOfIR4To7(EmulatorFunctions.IR_4_TO_7.extractFrom(ir));
-      }
-   }
-
-   private int idispOfIR4To7(int ir4To7) {
-      switch (ir4To7) {
-      case 0:
-         return 1;
-      case 1:
-         return 0;
-      case EmulatorFunctions.CONVERT_IR_4_TO_7:
-         return EmulatorFunctions.CONVERT_DISPATCH;
-      case EmulatorFunctions.CONVERT_DISPATCH:
-         return EmulatorFunctions.CONVERT_IR_4_TO_7;
-      default:
-         return ir4To7;
-      }
+      return _dispatch.read(EmulatorFunctions.IDISP_PAGE + EmulatorFunctions.IR_1_TO_7.extractFrom(ir));
    }
 
    private int shComplement(short ir) {
@@ -206,34 +167,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       if (EmulatorFunctions.IR_0.isSetIn(ir)) {
          return shComplement(ir);
       }
-      if (EmulatorFunctions.IR_1_TO_2.extractFrom(ir) != EmulatorFunctions.AUGMENTED) {
-         return EmulatorFunctions.IR_5.extractFrom(ir);
-      }
-      return acsourceOfIR3To7(EmulatorFunctions.IR_3_TO_7.extractFrom(ir));
-   }
-
-   private int acsourceOfIR3To7(int ir3To7) {
-      switch (ir3To7) {
-      case EmulatorFunctions.CYCLE:
-         return 2;
-      case 1:
-         return 5;
-      case EmulatorFunctions.NOPAR:
-         return 3;
-      case 3:
-         return 6;
-      case 4:
-         return 7;
-      case EmulatorFunctions.JSRII:
-      case EmulatorFunctions.JSRIS:
-         return 4;
-      case EmulatorFunctions.CONVERT_IR_3_TO_7:
-         return 1;
-      case EmulatorFunctions.SWAT:
-         return EmulatorFunctions.SWAT_DISPATCH;
-      default:
-         return EmulatorFunctions.TRAP_DISPATCH;
-      }
+      return _dispatch.read(EmulatorFunctions.IR_1_TO_7.extractFrom(ir));
    }
 
    private void startf(short bus) {
@@ -265,6 +199,8 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    public EmulatorFunctions(ControlMemoryConfiguration configuration) {
       _configuration         = configuration;
       _shifter               = new Shifter();
+      _noDispatchPROM        = new NoDispatchPROM();
+      _dispatch              = _noDispatchPROM;
       _noEthernet            = new NoEthernetInterface();
       _ethernet              = _noEthernet;
       _softwareBootRequested = false;
@@ -277,6 +213,10 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    public final void connectEthernet(EthernetInterface ethernet) {
       _ethernet = ethernet;
+   }
+
+   public final void configureDispatchPROM(DispatchMemory dispatch) {
+      _dispatch = dispatch;
    }
 
    @Override

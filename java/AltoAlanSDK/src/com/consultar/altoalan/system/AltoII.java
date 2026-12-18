@@ -2,6 +2,7 @@ package com.consultar.altoalan.system;
 
 import com.consultar.altoalan.cpu.ConstantMemory;
 import com.consultar.altoalan.cpu.ControlMemoryConfiguration;
+import com.consultar.altoalan.cpu.DispatchMemory;
 import com.consultar.altoalan.cpu.MicroInstructionMemory;
 import com.consultar.altoalan.cpu.Mouse;
 import com.consultar.altoalan.cpu.Processor;
@@ -104,6 +105,10 @@ public class AltoII {
 
    public final TaskSpecificFunctions taskSpecificFunctions(Task task) {
       return _processor.taskSpecificFunctions(task);
+   }
+
+   public final void configureDispatchPROM(DispatchMemory dispatch) {
+      _processor.configureDispatchPROM(dispatch);
    }
 
    public final void connect(Task task, TaskSpecificFunctions functions) {
