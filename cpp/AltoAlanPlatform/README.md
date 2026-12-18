@@ -5,7 +5,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder, and the code h
 (files, exceptions).
 
 - `files/`: `PROMImageFiles` reads the PROM images that `PROMImages` gives to the core; `DiskPackFile` reads a `.dsk`
-  into the `DiskPack` the drives read and write (in memory only, nothing is written back).
+  into the `DiskPack` the drives read and write (in memory only, nothing is written back; `bytes()` gives that copy,
+  as a `.dsk`).
 - `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames).
 - `network/`: `UDPEncapsulation`, the `PacketEncapsulation` Adapter over a POSIX UDP socket: it sends the
   `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls

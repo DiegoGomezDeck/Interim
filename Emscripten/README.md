@@ -31,8 +31,6 @@ This folder is outside `cpp/`, so Babel never converts it.
     that keeps its columns.
   - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
-  - `DiskPackImage`: a `DiskPack` as the `.dsk` image `DiskPackFile` reads, with what the Alto wrote into it (see
-    "Download pack" below).
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
     page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
@@ -126,10 +124,10 @@ cannot be fetched, the status says which and from where.
 Each drive has a Download pack button, enabled while an Alto runs with a pack in that drive. It downloads the pack as
 the Alto has it then, what it wrote included, named as the pack (`xmsmall.dsk`, or the name of the file from the
 computer): `DiskPackFile` keeps the Alto's writes in its copy of the image, never in its file, so `packImage(unit)`
-(embind) asks `DiskPackImage` for that copy in the `.dsk` format (per sector one zero word, then the header, label and
-data words, low byte first), and the page saves it with a `Blob` and an `<a download>`. Nothing is kept in the browser:
-a reset or a reload goes back to the served or chosen pack, and the downloaded one boots again through From my
-computer…. While the canvas holds the pointer, Esc frees it to reach the button.
+(embind) asks it for that copy, `bytes()`, already in the `.dsk` format, and the page saves it with a `Blob` and an
+`<a download>`. Nothing is kept in the browser: a reset or a reload goes back to the served or chosen pack, and the
+downloaded one boots again through From my computer…. While the canvas holds the pointer, Esc frees it to reach the
+button.
 
 ## Hardware activity
 
