@@ -129,6 +129,16 @@ assertEquals "${FAKE_RESOURCES}/restricted" "$(readlink "${FAKE_BUILD}/release/a
 assertOutput "AltoAlan: http://127.0.0.1:8000/" \
    "serveWasm prints the page's address, which boots xmsmall.dsk from the served resources with no parameters"
 
+FAKE_DISKS="${FAKE_RESOURCES}/restricted/contralto2/Disks"
+mkdir -p "${FAKE_DISKS}" "${FAKE_RESOURCES}/restricted/empty/Disks"
+touch "${FAKE_DISKS}/xmsmall.dsk" "${FAKE_DISKS}/games.dsk" "${FAKE_DISKS}/LICENSE"
+
+WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+assertEquals '["games.dsk","xmsmall.dsk"]' "$(cat "${FAKE_DISKS}/index.json")" \
+   "serveWasm lists the packs of each served Disks/ folder in its index.json, which the page's drives offer"
+assertEquals '[]' "$(cat "${FAKE_RESOURCES}/restricted/empty/Disks/index.json")" \
+   "serveWasm lists no pack for a Disks/ folder with none"
+
 WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm debug 9000
 assertRecorded "python3 -m http.server 9000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/debug/app" \
    "serveWasm debug 9000 serves the debug page on port 9000"
