@@ -13,9 +13,9 @@ private:
   static const Word16Field CYLINDER;
   static const Word16Field HEAD;
 
-  const int _cylinder;
-  const int _head;
-  const int _sector;
+  int _cylinder;
+  int _head;
+  int _sector;
 
 public:
   DiskAddress(int cylinder, int head, int sector);
