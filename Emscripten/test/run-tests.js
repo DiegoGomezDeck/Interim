@@ -57,7 +57,7 @@ const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/
 
 const SHOWN_RATIO = /(\d+\.\d\d)× real time/;
 
-const RED = 'rgb(255, 0, 0)';
+const LIGHT_RED = 'rgb(255, 102, 102)';
 
 const SLOW_DISPLAY_HERTZ = 10;
 
@@ -459,7 +459,7 @@ async function shownSpeed(page) {
 
 async function checkSpeedColourAgreesWithItsRatio(page) {
   const shown = await shownSpeed(page);
-  check('app: shows its speed in red only when the ratio it shows is below 1.00× real time', shown.ratio !== null && (shown.colour === RED) === (shown.ratio < 1), JSON.stringify(shown));
+  check('app: shows its speed in red only when the ratio it shows is below 1.00× real time', shown.ratio !== null && (shown.colour === LIGHT_RED) === (shown.ratio < 1), JSON.stringify(shown));
 }
 
 async function testAppShowsItsSpeedInRedBelowRealTime(browser, origin) {
@@ -471,7 +471,7 @@ async function testAppShowsItsSpeedInRedBelowRealTime(browser, origin) {
   await startXMSMALL(page);
   await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SLOW_SPEED_TIMEOUT_MILLIS }).catch(() => null);
   const shown = await shownSpeed(page);
-  check('app: shows its speed in red when it runs below real time, as on a ' + SLOW_DISPLAY_HERTZ + ' Hz display, where a frame runs at most 50 ms of cycles', shown.ratio !== null && shown.ratio < 1 && shown.colour === RED, JSON.stringify(shown));
+  check('app: shows its speed in red when it runs below real time, as on a ' + SLOW_DISPLAY_HERTZ + ' Hz display, where a frame runs at most 50 ms of cycles', shown.ratio !== null && shown.ratio < 1 && shown.colour === LIGHT_RED, JSON.stringify(shown));
   await page.screenshot({ path: path.join(buildDir, 'speed-red.png'), fullPage: true });
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
