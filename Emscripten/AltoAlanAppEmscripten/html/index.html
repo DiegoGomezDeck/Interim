@@ -63,6 +63,7 @@
       var PROM_FOLDER = "/proms";
       var DISK_PATH = "/drive0.dsk";
       var DEFAULT_RESOURCES = "restricted/contralto2";
+      var DEFAULT_DISK0 = "xmsmall.dsk";
 
       function showStatus(text) {
         document.getElementById("altoStatus").textContent = text;
@@ -72,16 +73,16 @@
         Module.FS.writeFile(path, new Uint8Array(buffer));
       }
 
-      function start(proms, disk) {
+      function start(proms, pack) {
         Module.FS.mkdirTree(PROM_FOLDER);
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var diskPath = "";
-        if (disk) {
-          writeFile(DISK_PATH, disk);
+        if (pack) {
+          writeFile(DISK_PATH, pack.buffer);
           diskPath = DISK_PATH;
         }
         var failure = Module.startAlto(PROM_FOLDER, diskPath);
-        showStatus(failure === "" ? "Running." : "Not started: " + failure);
+        showStatus(failure === "" ? "Running. Drive 0: " + (pack ? pack.name : "none") + "." : "Not started: " + failure);
         document.getElementById("altoScreen").focus();
       }
 
@@ -91,7 +92,7 @@
         var proms = Promise.all(promFiles.map(function(file) {
           return file.arrayBuffer().then(function(buffer) { return { name: file.name, buffer: buffer }; });
         }));
-        var disk = diskFile ? diskFile.arrayBuffer() : Promise.resolve(null);
+        var disk = diskFile ? diskFile.arrayBuffer().then(function(buffer) { return { name: diskFile.name, buffer: buffer }; }) : Promise.resolve(null);
         Promise.all([proms, disk]).then(function(files) { start(files[0], files[1]); });
       }
 
@@ -120,7 +121,7 @@
       function fetchFromDevelopmentServer(resources, disk) {
         showStatus("Fetching the PROMs and " + disk + " from " + resources + " ...");
         fetchPROMs(resources)
-          .then(function(proms) { return fetchBuffer(resources + "/Disks/" + disk).then(function(pack) { start(proms, pack); }); })
+          .then(function(proms) { return fetchBuffer(resources + "/Disks/" + disk).then(function(buffer) { start(proms, { name: disk, buffer: buffer }); }); })
           .catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 
@@ -256,7 +257,7 @@
         onRuntimeInitialized: function() {
           window.altoAlanReady = true;
           var parameters = new URLSearchParams(location.search);
-          fetchFromDevelopmentServer(parameters.get("resources") || DEFAULT_RESOURCES, parameters.get("disk") || "xmsmall.dsk");
+          fetchFromDevelopmentServer(parameters.get("resources") || DEFAULT_RESOURCES, parameters.get("disk0") || parameters.get("disk") || DEFAULT_DISK0);
         },
         onAltoSpeed: function(text, belowRealTime) {
           var speed = document.getElementById("altoSpeed");

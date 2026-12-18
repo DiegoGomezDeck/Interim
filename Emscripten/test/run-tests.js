@@ -191,8 +191,9 @@ function startServer() {
 }
 
 function watch(page) {
-  const log = { errors: [], console: [] };
+  const log = { errors: [], console: [], requests: [] };
   page.on('pageerror', error => log.errors.push(error.message.split('\n')[0]));
+  page.on('request', request => log.requests.push(new URL(request.url()).pathname));
   page.on('console', message => log.console.push({ type: message.type(), text: message.text(), args: message.args() }));
   return log;
 }
@@ -418,6 +419,21 @@ async function testAppSaysItCannotFetchThePROMs(browser, origin) {
   check('app: says it cannot fetch the Alto II PROMs from <resources>/ROM/AltoII/ when they are not there', status.startsWith('Not started: cannot fetch the Alto II PROMs from nowhere/ROM/AltoII/ ('), JSON.stringify(status));
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
+}
+
+async function testAppBootsThePackOfTheURLInDrive0(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: boots the pack of disk0, or of its alias disk, in drive 0 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  for (const query of ['?disk0=games.dsk', '?disk=games.dsk']) {
+    const { context, page, log } = await openApp(browser, origin, [], query);
+    const status = await statusOnceSettled(page);
+    const packs  = log.requests.filter(request => request.endsWith('.dsk'));
+    check('app: ' + query + ' fetches games.dsk from restricted/contralto2/Disks/ and runs it in drive 0', status.startsWith('Running. Drive 0: games.dsk.') && JSON.stringify(packs) === '["/app/restricted/contralto2/Disks/games.dsk"]', JSON.stringify({ status, packs }));
+    check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
 }
 
 async function checkBanner(page, log) {
@@ -765,6 +781,7 @@ function launchOptions() {
     await testAppBootsXMSMALL(browser, origin);
     await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
     await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
+    await testAppBootsThePackOfTheURLInDrive0(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);
