@@ -119,7 +119,7 @@ public:
     MESSAGE("the screen at microcycle " << _cycle << " is in " << path);
     CHECK(_screen.hasSettled());
     for (int result = 0; result < resultCount; result++) {
-      INFO("oracle: " << results[result].oracle);
+      INFO("oracle: " << std::string(results[result].oracle));
       CHECK(_screen.frame() == results[result].frame);
       CHECK(AltoIIHashes::controlRAM(_alto.processor().controlRAM()) == results[result].controlRAM);
     }
