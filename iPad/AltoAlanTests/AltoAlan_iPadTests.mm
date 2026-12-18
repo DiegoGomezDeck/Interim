@@ -4,9 +4,13 @@
 
 #import <XCTest/XCTest.h>
 
+#include "Run.hpp"
+#include "RunJSON.hpp"
+#include "files/RunFolderFiles.hpp"
 #include "hashing/FNV1a.hpp"
 
 #include <set>
+#include <string>
 
 static const double       STEP_MILLIS           = 50;
 static const int          STEPS_TO_EXECUTIVE    = 204;
@@ -16,6 +20,16 @@ static const unsigned int CONTRALTO_2_EXECUTIVE = 0xF18CF414u;
 
 static const int          IDLE_STEPS            = 40;
 static const int          TYPING_STEPS          = 20;
+static const int          STEPS_WITH_NO_PACK    = 20;
+static const char* const  XMSMALL_RUN           = "xmsmall.json";
+
+static Run xmsmallRun() {
+  return RunJSON::read(XMSMALL_RUN, RunFolderFiles(AltoAlanBundle::runFolder()).text(XMSMALL_RUN));
+}
+
+static Run runWithNoPack() {
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "");
+}
 
 static const int          SMALL_MOVES           = 50;
 static const int          MOUSE_STEPS           = 4;
@@ -25,8 +39,8 @@ private:
   double _nowMillis;
 
 public:
-  SteppedAltoAlan_iPad() :
-    AltoAlan_iPad(AltoAlanBundle::promFolder(), AltoAlanBundle::diskPath("xmsmall.dsk")),
+  explicit SteppedAltoAlan_iPad(const Run& run) :
+    AltoAlan_iPad(AltoAlanBundle::promFolder(), run, AltoAlanBundle::restrictedFolder()),
     _nowMillis(0)
   {
   }
@@ -58,14 +72,14 @@ static unsigned int frameHash(const AltoScreen* screen) {
 @implementation AltoAlan_iPadTests
 
 - (void)testShowsTheFrameInItsScreenViewAtEachStep {
-  SteppedAltoAlan_iPad altoAlan;
+  SteppedAltoAlan_iPad altoAlan(xmsmallRun());
   XCTAssertNil(altoAlan.screenView().screenLayer.contents);
   altoAlan.step();
   XCTAssertNotNil(altoAlan.screenView().screenLayer.contents);
 }
 
 - (void)testBootsXmsmallToTheSameExecutiveFrameAsContrAlto2 {
-  SteppedAltoAlan_iPad altoAlan;
+  SteppedAltoAlan_iPad altoAlan(xmsmallRun());
   altoAlan.step();
   for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
     altoAlan.stepAfter(STEP_MILLIS);
@@ -75,8 +89,8 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testMovesTheCursorAsFarWithManySmallMovesAsWithALongOneInTheSameTime {
-  SteppedAltoAlan_iPad longMove;
-  SteppedAltoAlan_iPad smallMoves;
+  SteppedAltoAlan_iPad longMove(xmsmallRun());
+  SteppedAltoAlan_iPad smallMoves(xmsmallRun());
   for (SteppedAltoAlan_iPad* altoAlan : { &longMove, &smallMoves }) {
     altoAlan->step();
     for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
@@ -96,7 +110,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testTypesTheKeysOfTheIPadAtTheExecutive {
-  SteppedAltoAlan_iPad   altoAlan;
+  SteppedAltoAlan_iPad   altoAlan(xmsmallRun());
   std::set<unsigned int> idleFrames;
   altoAlan.step();
   for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
@@ -118,6 +132,16 @@ static unsigned int frameHash(const AltoScreen* screen) {
   typed.name     = @"typed-at-the-executive";
   typed.lifetime = XCTAttachmentLifetimeKeepAlways;
   [self addAttachment:typed];
+}
+
+
+- (void)testRunsARunWithNoPackThoughTheAltoBootsNothing {
+  SteppedAltoAlan_iPad altoAlan(runWithNoPack());
+  altoAlan.step();
+  for (int step = 0; step < STEPS_WITH_NO_PACK; step++) {
+    altoAlan.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertGreaterThan(altoAlan.cycles(), 0);
 }
 
 @end

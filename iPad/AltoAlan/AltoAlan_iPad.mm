@@ -4,22 +4,29 @@
 
 #import <QuartzCore/QuartzCore.h>
 
-#include "AltoIIXMSystem.hpp"
-#include "disk/DiskUnit.hpp"
 
+static const double MILLIS_PER_SECOND = 1000;
 
-static const double         MILLIS_PER_SECOND = 1000;
-static const AltoIIXMSystem ALTO_II_XM;
-
-AltoAlan_iPad::AltoAlan_iPad(const std::string& promFolder, const std::string& diskPath) :
+AltoAlan_iPad::AltoAlan_iPad(const std::string& promFolder, const Run& run, const std::string& restricted) :
   _proms(promFolder),
-  _controlMemory(),
-  _pack(diskPath),
-  _session(&_proms, &ALTO_II_XM, &_controlMemory, this),
+  _pack0(packAt(run.drive0In(restricted))),
+  _pack1(packAt(run.drive1In(restricted))),
+  _session(&_proms, &run.system(), &run.controlMemory(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
   _input(_session.input())
 {
-  _session.loadPack(DiskUnit::DP0, &_pack);
+  load(DiskUnit::DP0, _pack0.get());
+  load(DiskUnit::DP1, _pack1.get());
+}
+
+std::unique_ptr<DiskPackFile> AltoAlan_iPad::packAt(const std::string& path) {
+  return path.empty() ? nullptr : std::make_unique<DiskPackFile>(path);
+}
+
+void AltoAlan_iPad::load(DiskUnit unit, DiskPackFile* pack) {
+  if (pack != nullptr) {
+    _session.loadPack(unit, pack);
+  }
 }
 
 void AltoAlan_iPad::step() {
