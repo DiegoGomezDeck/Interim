@@ -52,7 +52,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   drive change, a pack and a run from the computer through the file chooser, Smalltalk-80 with the 3K control RAM (and
   not with 1K) when `restricted/disks/diablo/good/` has the packs; with or without them, no run, a missing or wrong run, missing
   PROMs or `ROM/ACSOURCE.NEW` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
-  launcher and its Open run…, Download pack (see "Download pack").
+  launcher and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  thumbnail is a PNG served by a route).
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks four at a time, each in its own browser context (`ALTOALAN_CONCURRENT_CHECKS` sets
   how many), the Smalltalk-80 runs, the longest, first, then alone those that measure the page's speed, and writes every
@@ -114,13 +115,17 @@ build folder as `restricted/`.
 A run names what the Alto runs. It is a JSON file:
 
 ```
-{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: altost80 altost80feb8.im · Mouse: left RED, middle YELLOW, right BLUE.", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
+{"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: altost80 altost80feb8.im · Mouse: left RED, middle YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
 ```
 
 - `name`: shown next to Run: and in the launcher.
 - `description`, `help`: optional, one line each: what the run is, and what the user can type at the Executive. Shown
   next to the name in `alto.html` and under the run's link in the launcher; nothing is shown when absent. The page
   never types the help: the user does.
+- `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The launcher shows it as a
+  thumbnail in the run's link; nothing is shown when absent or when it cannot be fetched. A screenshot of Xerox
+  software is restricted material, so it is never committed: it lives in `resources/restricted/`, which git ignores.
+  Each committed run names `screenshots/<run>.png`.
 - `controlRAM`: `"1K"`, the Alto II's standard control RAM and the default when absent, or `"3K"`, the 3K RAM option
   Smalltalk-80 needs. Explicit, never guessed from the pack.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
@@ -158,9 +163,9 @@ else is fetched; a missing PROM or pack is named with its folder.
 
 `index.html`, the root of the site (`http://127.0.0.1:8000/`), lists every run with a link to
 `alto.html?run=runs/<file>`, its name, its control RAM, its drives, its description and its help, and links to
-`alto.html` with no run as Open run…; `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files
-as a JSON array, which the build writes with `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at
-the next build, with any server.
+`alto.html` with no run as Open run…; `alto.html` links back to it as Runs…. A run's `screenshot`, once saved, shows
+as a thumbnail in its link. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
+`tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
 
 ### Open run…, From my computer… and resets
 
@@ -180,6 +185,13 @@ computer): `DiskPackFile` keeps the Alto's writes in its copy of the image, neve
 `<a download>`. Nothing is kept in the browser: a reset or a reload goes back to the served or chosen pack, and the
 downloaded one boots again through From my computer…. While the canvas holds the pointer, Esc frees it to reach the
 button.
+
+### Screenshot
+
+The Screenshot button, enabled while an Alto runs, downloads the Alto screen (the canvas, 606x808) as a PNG named
+after the run file (`st80-maststlk.png`, `alto.png` with no run). Like Download pack it is outside the canvas: Esc
+frees the pointer to reach it. To add a run's screenshot, press Screenshot when the screen shows what you want and save
+the PNG as `resources/restricted/screenshots/<run>.png`; the launcher shows it at the next reload, no build needed.
 
 ## Hardware activity
 
