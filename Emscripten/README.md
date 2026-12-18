@@ -31,10 +31,14 @@ This folder is outside `cpp/`, so Babel never converts it.
     that keeps its columns.
   - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
+  - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
+    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `AltoAlan_Emscripten` configures in its `AltoII`;
+    any other size is refused with the sizes it knows.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
     page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
-  in `<pre id="altoBanner">` next to the canvas) and `html/index.html`.
+  in `<pre id="altoBanner">` next to the canvas), `html/index.html` and `html/runs/`: the run files and the launcher,
+  `index.html`; the build writes `runs/index.json` with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
@@ -42,10 +46,12 @@ This folder is outside `cpp/`, so Babel never converts it.
   it runs at real time, 0.85..1.05× a real Alto's cycles per second (a debug build, too slow for real time, only no
   faster than 1.05×). It checks that the speed line is light red, `rgb(255, 102, 102)`, only when the ratio it shows is
   below 1.00×, and that it is light red on a 10 Hz display, where a frame runs at most 50 ms of cycles, so the Alto runs
-  at half speed. It checks the page's URL and drives (see "The page and its URL"), the pack lists served by a route: with
-  the resources, `disk0`/`disk`, `disk1`, `none`, a missing pack, a reset per drive change, a pack from the computer
-  through the file chooser; with or without them, a missing `resources` or `ROM/ACSOURCE.NEW`, the dropdowns, the URL written with
-  `replaceState`, the dropdowns disabled until the runtime is ready, Download pack (see "Download pack").
+  at half speed. It checks the page's runs and drives (see "Runs"), runs served by a route when no committed one fits:
+  with the resources, the default run, `run`, a run with drive1, with no pack in drive 0, a missing pack, a reset per
+  drive change, a pack and a run from the computer through the file chooser, Smalltalk-80 with the 3K control RAM (and
+  not with 1K) when `restricted/disks/diablo/good/` has the packs; with or without them, a missing or wrong run, missing
+  PROMs or `ROM/ACSOURCE.NEW` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
+  launcher, Download pack (see "Download pack").
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
 
 ## Build, test, run
@@ -57,7 +63,7 @@ Chromium):
 ```
 ./build-wasm.sh MODE=release        # build/AltoAlanEmscripten/release/app/
 ./test-wasm.sh                      # unit and browser tests in headless Chrome (release; or debug)
-./serve-wasm.sh                     # http://127.0.0.1:8000/ boots xmsmall.dsk
+./serve-wasm.sh                     # http://127.0.0.1:8000/ boots runs/xmsmall.json
 make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit tests with clang++
 ```
 
@@ -92,32 +98,66 @@ shows each error with its file and line; `run-tests.js` checks it in Chrome and 
 with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
 (`JSC_EXECUTABLE` names another; on Linux `apt-get install libjavascriptcoregtk-bin`); without it the check is skipped.
 
-It also opens the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boots xmsmall.dsk there
+It also opens the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boots its default run there
 and fails on any error the page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
 `WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` it starts `Xvfb`); otherwise it is skipped.
 
 The ROMs and disks are never built in: `serve-wasm.sh` links the checkout's `resources/restricted` into the served
-build folder, and writes in each `restricted/*/Disks/` an `index.json` with the names of its `.dsk` packs.
+build folder as `restricted/`.
 
-## The page and its URL
+## Runs
 
-The URL says what the Alto runs; the page reads it once and boots by itself, with no Start button:
+A run names what the Alto runs. It is a JSON file:
 
-| Parameter | Default | Meaning |
-|---|---|---|
-| `resources` | `restricted/contralto2` | Folder of the PROMs (`ROM/AltoII/U55`... `C3` and the dispatch PROM `ROM/ACSOURCE.NEW`, always fetched from it) and of the packs (`Disks/`) |
-| `disk0` (alias `disk`) | `xmsmall.dsk` | Pack in drive 0, DP0, from `<resources>/Disks/`; `none` for no pack (the screen stays blank) |
-| `disk1` | none | Pack in drive 1, DP1, the second Diablo |
+```
+{"name": "Smalltalk-80 (maststlk)", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
+```
 
-`http://127.0.0.1:8000/?disk0=games.dsk&disk1=xmsmall.dsk` boots games.dsk with xmsmall.dsk in drive 1.
+- `name`: shown next to Run: and in the launcher.
+- `controlRAM`: `"1K"`, the Alto II's standard control RAM and the default when absent, or `"3K"`, the 3K RAM option
+  Smalltalk-80 needs. Explicit, never guessed from the pack.
+- `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
+  to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
 
-Each drive has a dropdown: the packs of `<resources>/Disks/index.json` (with none, only the pack of the URL), None and
-From my computer…, which opens a file chooser for a `.dsk`. Choosing a pack resets the Alto: the page deletes the
-running `AltoAlan_Emscripten` (its main loop, `AudioContext` and listeners stop) and starts a new one with the PROMs
-and both drives' packs, as they were fetched, so what the Alto wrote on them is lost. Choosing a server pack writes it
-in the URL with `history.replaceState`, so the link boots the same packs; a pack from the computer cannot go in the
-URL, and the status says so. The dropdowns cannot be changed until the runtime is ready. When the PROMs or a pack
-cannot be fetched, the status says which and from where.
+A run file only names files, so the runs are committed in `AltoAlanAppEmscripten/html/runs/`:
+
+| Run | Control RAM | Drive 0 | At the Executive |
+|---|---|---|---|
+| `xmsmall.json` (the default) | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76 |
+| `games.json`, `diag.json`, `bcpl.json`, `animation.json`, `music.json`, `nonprog.json`, `bravox54.json` | 1K | `contralto2/Disks/<name>.dsk` | |
+| `st80-maststlk.json` | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
+| `st80-asprstlk.json` | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
+| `st80-st80src.json` | 3K | `disks/diablo/good/st80src.dsk` | `fillram;alto80load alto.im` |
+
+The PROMs always come from `restricted/contralto2/ROM/` (`AltoII/U55`... `C3` and the dispatch PROM `ACSOURCE.NEW`).
+
+### The URL
+
+The page reads its URL once and boots by itself, with no Start button. Its only parameter is `run`, the run file
+relative to the page; with none it boots `runs/xmsmall.json`:
+
+```
+http://127.0.0.1:8000/?run=runs/st80-maststlk.json
+```
+
+The page fetches the run, then the PROMs, then the packs, and starts the Alto with the run's control RAM. A run that
+cannot be fetched, is not JSON, has no `drive0` or names a control RAM other than 1K or 3K is refused before anything
+else is fetched; a missing PROM or pack is named with its folder.
+
+### The launcher
+
+`runs/index.html` lists every run with a link to `../index.html?run=runs/<file>`, its name, its control RAM and its
+drives; the page links to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build
+writes with `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
+
+### Open run…, From my computer… and resets
+
+Open run… opens a file chooser for a run `.json` from the computer and boots it; its packs still come from the server.
+Each drive shows its pack and has From my computer…, which opens a file chooser for a `.dsk` and boots it in that
+drive. Neither can go in the URL, and the status says so. Each boots by resetting the Alto: the page deletes the
+running `AltoAlan_Emscripten` (its main loop, `AudioContext` and listeners stop) and starts a new one with the run's
+control RAM, the PROMs and both drives' packs, as they were fetched, so what the Alto wrote on them is lost. The
+buttons cannot be used until the runtime is ready.
 
 ### Download pack
 
