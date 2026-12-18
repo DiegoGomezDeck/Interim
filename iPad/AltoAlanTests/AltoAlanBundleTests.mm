@@ -3,12 +3,15 @@
 #import <XCTest/XCTest.h>
 
 #include "RunCatalogue.hpp"
+#include "SystemName.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 
-static const char* const ALTO_II_PROMS[]     = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3" };
+#include <string>
+
+static const char* const ALTOS[]             = { "Alto I", "Alto II XM" };
 static const char* const DISPATCH_PROM       = "ACSOURCE.NEW";
 static const int         DIABLO_31_CYLINDERS = 203;
 static const char* const XMSMALL_RUN         = "xmsmall.json";
@@ -18,10 +21,12 @@ static const char* const XMSMALL_RUN         = "xmsmall.json";
 
 @implementation AltoAlanBundleTests
 
-- (void)testHoldsTheAltoIIPROMsAndTheDispatchPROMInOneFolder {
+- (void)testHoldsThePROMsOfBothAltosAndTheDispatchPROMInOneFolder {
   const PROMImageFiles proms(AltoAlanBundle::promFolder());
-  for (const char* prom : ALTO_II_PROMS) {
-    XCTAssertGreaterThan(proms.size(prom), 0, @"%s", prom);
+  for (const char* alto : ALTOS) {
+    for (const std::string& prom : SystemName::named(alto).promNames()) {
+      XCTAssertGreaterThan(proms.size(prom), 0, @"%s", prom.c_str());
+    }
   }
   XCTAssertGreaterThan(proms.size(DISPATCH_PROM), 0);
 }

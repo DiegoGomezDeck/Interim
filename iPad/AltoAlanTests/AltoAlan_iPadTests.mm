@@ -22,9 +22,14 @@ static const int          IDLE_STEPS            = 40;
 static const int          TYPING_STEPS          = 20;
 static const int          STEPS_WITH_NO_PACK    = 20;
 static const char* const  XMSMALL_RUN           = "xmsmall.json";
+static const char* const  MUSIC_RUN             = "music.json";
+
+static Run bundledRun(const std::string& file) {
+  return RunJSON::read(file, RunFolderFiles(AltoAlanBundle::runFolder()).text(file));
+}
 
 static Run xmsmallRun() {
-  return RunJSON::read(XMSMALL_RUN, RunFolderFiles(AltoAlanBundle::runFolder()).text(XMSMALL_RUN));
+  return bundledRun(XMSMALL_RUN);
 }
 
 static Run runWithNoPack() {
@@ -132,12 +137,21 @@ static unsigned int frameHash(const AltoScreen* screen) {
     altoAlan.stepAfter(STEP_MILLIS);
   }
   XCTAssertEqual(idleFrames.count(frameHash(altoAlan.screen())), 0u);
-  XCTAttachment* typed = [XCTAttachment attachmentWithImage:[UIImage imageWithCGImage:(__bridge CGImageRef) altoAlan.screenView().screenLayer.contents]];
-  typed.name     = @"typed-at-the-executive";
-  typed.lifetime = XCTAttachmentLifetimeKeepAlways;
-  [self addAttachment:typed];
+  [self attachScreenOf:altoAlan named:@"typed-at-the-executive"];
 }
 
+
+- (void)testBootsTheMusicRunOnTheAltoI {
+  SteppedAltoAlan_iPad altoAlan(bundledRun(MUSIC_RUN));
+  altoAlan.step();
+  const unsigned int blank = frameHash(altoAlan.screen());
+  for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
+    altoAlan.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertEqualWithAccuracy(altoAlan.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
+  XCTAssertNotEqual(frameHash(altoAlan.screen()), blank);
+  [self attachScreenOf:altoAlan named:@"music-on-the-alto-i"];
+}
 
 - (void)testRunsARunWithNoPackThoughTheAltoBootsNothing {
   SteppedAltoAlan_iPad altoAlan(runWithNoPack());
@@ -146,6 +160,13 @@ static unsigned int frameHash(const AltoScreen* screen) {
     altoAlan.stepAfter(STEP_MILLIS);
   }
   XCTAssertGreaterThan(altoAlan.cycles(), 0);
+}
+
+- (void)attachScreenOf:(const AltoAlan_iPad&)altoAlan named:(NSString*)name {
+  XCTAttachment* attachment = [XCTAttachment attachmentWithImage:[UIImage imageWithCGImage:(__bridge CGImageRef) altoAlan.screenView().screenLayer.contents]];
+  attachment.name     = name;
+  attachment.lifetime = XCTAttachmentLifetimeKeepAlways;
+  [self addAttachment:attachment];
 }
 
 @end

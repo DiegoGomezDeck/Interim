@@ -79,6 +79,78 @@
 		A170A1A0000000000000020A /* C2 in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000010A; };
 		A170A1A0000000000000010B /* C3 */ = {isa = PBXFileReference; lastKnownFileType = file; name = C3; path = ../resources/restricted/contralto2/ROM/AltoII/C3; sourceTree = "<group>"; };
 		A170A1A0000000000000020B /* C3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000010B; };
+		A170A1A00000000000001010 /* 00_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 00_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/00_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002010 /* 00_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001010; };
+		A170A1A00000000000001011 /* 01_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 01_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/01_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002011 /* 01_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001011; };
+		A170A1A00000000000001012 /* 02_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 02_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/02_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002012 /* 02_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001012; };
+		A170A1A00000000000001013 /* 03_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 03_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/03_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002013 /* 03_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001013; };
+		A170A1A00000000000001014 /* 04_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 04_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/04_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002014 /* 04_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001014; };
+		A170A1A00000000000001015 /* 05_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 05_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/05_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002015 /* 05_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001015; };
+		A170A1A00000000000001016 /* 06_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 06_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/06_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002016 /* 06_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001016; };
+		A170A1A00000000000001017 /* 07_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 07_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/07_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002017 /* 07_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001017; };
+		A170A1A00000000000001018 /* 10_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 10_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/10_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002018 /* 10_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001018; };
+		A170A1A00000000000001019 /* 11_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 11_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/11_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002019 /* 11_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001019; };
+		A170A1A0000000000000101A /* 12_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 12_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/12_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000201A /* 12_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000101A; };
+		A170A1A0000000000000101B /* 13_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 13_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/13_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000201B /* 13_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000101B; };
+		A170A1A0000000000000101C /* 14_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 14_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/14_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000201C /* 14_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000101C; };
+		A170A1A0000000000000101D /* 15_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 15_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/15_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000201D /* 15_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000101D; };
+		A170A1A0000000000000101E /* 16_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 16_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/16_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000201E /* 16_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000101E; };
+		A170A1A0000000000000101F /* 17_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 17_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/17_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000201F /* 17_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000101F; };
+		A170A1A00000000000001020 /* 20_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 20_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/20_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002020 /* 20_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001020; };
+		A170A1A00000000000001021 /* 21_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 21_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/21_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002021 /* 21_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001021; };
+		A170A1A00000000000001022 /* 22_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 22_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/22_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002022 /* 22_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001022; };
+		A170A1A00000000000001023 /* 23_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 23_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/23_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002023 /* 23_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001023; };
+		A170A1A00000000000001024 /* 24_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 24_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/24_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002024 /* 24_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001024; };
+		A170A1A00000000000001025 /* 25_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 25_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/25_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002025 /* 25_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001025; };
+		A170A1A00000000000001026 /* 26_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 26_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/26_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002026 /* 26_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001026; };
+		A170A1A00000000000001027 /* 27_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 27_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/27_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002027 /* 27_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001027; };
+		A170A1A00000000000001028 /* 30_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 30_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/30_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002028 /* 30_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001028; };
+		A170A1A00000000000001029 /* 31_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 31_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/31_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002029 /* 31_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001029; };
+		A170A1A0000000000000102A /* 32_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 32_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/32_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000202A /* 32_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000102A; };
+		A170A1A0000000000000102B /* 33_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 33_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/33_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000202B /* 33_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000102B; };
+		A170A1A0000000000000102C /* 34_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 34_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/34_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000202C /* 34_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000102C; };
+		A170A1A0000000000000102D /* 35_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 35_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/35_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000202D /* 35_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000102D; };
+		A170A1A0000000000000102E /* 36_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 36_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/36_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000202E /* 36_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000102E; };
+		A170A1A0000000000000102F /* 37_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = 37_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/37_23.BIN; sourceTree = "<group>"; };
+		A170A1A0000000000000202F /* 37_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000102F; };
+		A170A1A00000000000001030 /* C0_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = C0_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/C0_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002030 /* C0_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001030; };
+		A170A1A00000000000001031 /* C1_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = C1_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/C1_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002031 /* C1_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001031; };
+		A170A1A00000000000001032 /* C2_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = C2_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/C2_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002032 /* C2_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001032; };
+		A170A1A00000000000001033 /* C3_23.BIN */ = {isa = PBXFileReference; lastKnownFileType = file; name = C3_23.BIN; path = ../resources/restricted/contralto2/ROM/AltoI/C3_23.BIN; sourceTree = "<group>"; };
+		A170A1A00000000000002033 /* C3_23.BIN in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A00000000000001033; };
 		A170A1A0000000000000010C /* ACSOURCE.NEW */ = {isa = PBXFileReference; lastKnownFileType = file; name = ACSOURCE.NEW; path = ../resources/restricted/contralto2/ROM/ACSOURCE.NEW; sourceTree = "<group>"; };
 		A170A1A0000000000000020C /* ACSOURCE.NEW in CopyFiles */ = {isa = PBXBuildFile; fileRef = A170A1A0000000000000010C; };
 		A170A1A00000000000000036 /* Copy proms */ = {
@@ -100,6 +172,42 @@
 				A170A1A0000000000000020A,
 				A170A1A0000000000000020B,
 				A170A1A0000000000000020C,
+				A170A1A00000000000002010,
+				A170A1A00000000000002011,
+				A170A1A00000000000002012,
+				A170A1A00000000000002013,
+				A170A1A00000000000002014,
+				A170A1A00000000000002015,
+				A170A1A00000000000002016,
+				A170A1A00000000000002017,
+				A170A1A00000000000002018,
+				A170A1A00000000000002019,
+				A170A1A0000000000000201A,
+				A170A1A0000000000000201B,
+				A170A1A0000000000000201C,
+				A170A1A0000000000000201D,
+				A170A1A0000000000000201E,
+				A170A1A0000000000000201F,
+				A170A1A00000000000002020,
+				A170A1A00000000000002021,
+				A170A1A00000000000002022,
+				A170A1A00000000000002023,
+				A170A1A00000000000002024,
+				A170A1A00000000000002025,
+				A170A1A00000000000002026,
+				A170A1A00000000000002027,
+				A170A1A00000000000002028,
+				A170A1A00000000000002029,
+				A170A1A0000000000000202A,
+				A170A1A0000000000000202B,
+				A170A1A0000000000000202C,
+				A170A1A0000000000000202D,
+				A170A1A0000000000000202E,
+				A170A1A0000000000000202F,
+				A170A1A00000000000002030,
+				A170A1A00000000000002031,
+				A170A1A00000000000002032,
+				A170A1A00000000000002033,
 			);
 			name = "Copy proms";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -152,6 +260,42 @@
 				A170A1A0000000000000010A,
 				A170A1A0000000000000010B,
 				A170A1A0000000000000010C,
+				A170A1A00000000000001010,
+				A170A1A00000000000001011,
+				A170A1A00000000000001012,
+				A170A1A00000000000001013,
+				A170A1A00000000000001014,
+				A170A1A00000000000001015,
+				A170A1A00000000000001016,
+				A170A1A00000000000001017,
+				A170A1A00000000000001018,
+				A170A1A00000000000001019,
+				A170A1A0000000000000101A,
+				A170A1A0000000000000101B,
+				A170A1A0000000000000101C,
+				A170A1A0000000000000101D,
+				A170A1A0000000000000101E,
+				A170A1A0000000000000101F,
+				A170A1A00000000000001020,
+				A170A1A00000000000001021,
+				A170A1A00000000000001022,
+				A170A1A00000000000001023,
+				A170A1A00000000000001024,
+				A170A1A00000000000001025,
+				A170A1A00000000000001026,
+				A170A1A00000000000001027,
+				A170A1A00000000000001028,
+				A170A1A00000000000001029,
+				A170A1A0000000000000102A,
+				A170A1A0000000000000102B,
+				A170A1A0000000000000102C,
+				A170A1A0000000000000102D,
+				A170A1A0000000000000102E,
+				A170A1A0000000000000102F,
+				A170A1A00000000000001030,
+				A170A1A00000000000001031,
+				A170A1A00000000000001032,
+				A170A1A00000000000001033,
 			);
 			name = Restricted;
 			sourceTree = "<group>";
