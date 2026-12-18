@@ -6,6 +6,8 @@ TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 FAILURES=0
+LATER_THAN_ANY_FLAGS_STAMP=203001010000
+BEFORE_ANY_FLAGS_STAMP=200001010000
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -20,7 +22,7 @@ while [ \$# -gt 0 ]; do
    shift
 done
 mkdir -p "\$(dirname "\${output}")"
-touch "\${output}"
+touch -t ${LATER_THAN_ANY_FLAGS_STAMP} "\${output}"
 SCRIPT
    chmod +x "${SANDBOX}/${name}"
 }
@@ -57,10 +59,15 @@ SCRIPT
    chmod +x "${SANDBOX}/emar"
 }
 
+ageTheBuiltTree() {
+   find "${SANDBOX}/repo" -exec touch -t "${BEFORE_ANY_FLAGS_STAMP}" {} +
+}
+
 emscriptenCompilationsBuilding() {
    local target="$1"
    shift
    rm -f "${SANDBOX}/compilations"
+   ageTheBuiltTree
    PATH="${SANDBOX}:${PATH}" make -s -C "${SANDBOX}/repo/Emscripten" MODE=release "$@" "${target}" > /dev/null 2>&1
    grep -c -e ' -c ' "${SANDBOX}/compilations" 2> /dev/null || echo 0
 }
@@ -71,6 +78,7 @@ compiled() {
 
 compilationsBuilding() {
    rm -f "${SANDBOX}/compilations"
+   ageTheBuiltTree
    make -s -C "${SANDBOX}/repo/cpp/AltoAlanTests" MODE=release "$@" build > /dev/null 2>&1
    grep -c -e ' -c ' "${SANDBOX}/compilations" 2> /dev/null || echo 0
 }
