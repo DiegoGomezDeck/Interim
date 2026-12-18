@@ -139,6 +139,14 @@ TEST_CASE("AltoKeyboardLayout finds no key in the gaps between keys, beside the 
   CHECK_FALSE(layout.keyAt(PagePoint(20, 300)).has_value());
 }
 
+TEST_CASE("AltoKeyboardLayout tells the keys a touch holds: the key under it, or left shift and SWAT together on Abort, as the Alto OS reads an abort") {
+  const AltoKeyboardLayout layout(KEYBOARD);
+  CHECK(layout.keysAt(PagePoint(20, 20)) == Keys{ AltoKey::ESC });
+  CHECK(layout.keysAt(PagePoint(600, 180)) == Keys{ AltoKey::SHIFT_LEFT, AltoKey::BLANK_BOTTOM });
+  CHECK(layout.keysAt(PagePoint(540, 180)).empty());
+  CHECK(layout.keysAt(PagePoint(42, 20)).empty());
+}
+
 TEST_CASE("AltoKeyboardLayout labels the letter keys with their capital") {
   CHECK(labelOf(AltoKey::A) == "A");
   CHECK(labelOf(AltoKey::Q) == "Q");

@@ -39,6 +39,8 @@ public:
 
   std::optional<AltoKey> keyAt(const PagePoint& point) const;
 
+  std::vector<AltoKey> keysAt(const PagePoint& point) const;
+
 };
 
 

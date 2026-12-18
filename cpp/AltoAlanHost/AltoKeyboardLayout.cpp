@@ -16,6 +16,8 @@ namespace {
   const double ABORT_COLUMN = 13.5;
   const double ABORT_WIDTH  = 3.5;
 
+  const std::vector<AltoKey> ABORT_CHORD = { AltoKey::SHIFT_LEFT, AltoKey::BLANK_BOTTOM };
+
   void addKeys(std::vector<AltoKeyCap>* keyCaps, int row, double column, std::initializer_list<LabelledKey> keys) {
     for (const LabelledKey& key : keys) {
       keyCaps->push_back(AltoKeyCap{ key.key, key.label, row, column, key.width });
@@ -118,4 +120,15 @@ std::optional<AltoKey> AltoKeyboardLayout::keyAt(const PagePoint& point) const {
     }
   }
   return std::nullopt;
+}
+
+std::vector<AltoKey> AltoKeyboardLayout::keysAt(const PagePoint& point) const {
+  if (abortFrame().contains(point)) {
+    return ABORT_CHORD;
+  }
+  const std::optional<AltoKey> key = keyAt(point);
+  if (!key.has_value()) {
+    return {};
+  }
+  return { *key };
 }
