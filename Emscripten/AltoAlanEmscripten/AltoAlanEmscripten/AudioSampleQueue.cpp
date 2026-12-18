@@ -1,0 +1,29 @@
+#include "AudioSampleQueue.hpp"
+
+
+AudioSampleQueue::AudioSampleQueue(int capacity) :
+  _samples((size_t) capacity),
+  _first(0),
+  _size(0)
+{
+}
+
+bool AudioSampleQueue::isEmpty() const {
+  return _size == 0;
+}
+
+void AudioSampleQueue::add(unsigned short sample) {
+  _samples[(size_t) indexAt(_size)] = sample;
+  _size++;
+}
+
+unsigned short AudioSampleQueue::remove() {
+  const unsigned short sample = _samples[(size_t) _first];
+  _first = indexAt(1);
+  _size--;
+  return sample;
+}
+
+int AudioSampleQueue::indexAt(int position) const {
+  return (_first + position) % (int) _samples.size();
+}

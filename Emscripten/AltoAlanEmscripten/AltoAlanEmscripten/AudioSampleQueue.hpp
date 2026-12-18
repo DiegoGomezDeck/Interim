@@ -1,0 +1,27 @@
+#ifndef AudioSampleQueue_hpp
+#define AudioSampleQueue_hpp
+
+#include <vector>
+
+
+class AudioSampleQueue {
+private:
+  std::vector<unsigned short> _samples;
+  int                         _first;
+  int                         _size;
+
+  int indexAt(int position) const;
+
+public:
+  explicit AudioSampleQueue(int capacity);
+
+  bool isEmpty() const;
+
+  void add(unsigned short sample);
+
+  unsigned short remove();
+
+};
+
+
+#endif
