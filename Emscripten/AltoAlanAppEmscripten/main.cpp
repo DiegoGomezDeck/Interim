@@ -50,9 +50,7 @@ static void createAlto(const std::string& promFolder, const std::string& disk0Pa
 }
 
 static std::string startAlto(const std::string& promFolder, const std::string& disk0Path, const std::string& disk1Path) {
-  if (alto != NULL) {
-    return "the Alto is already running";
-  }
+  forgetAlto();
   try {
     createAlto(promFolder, disk0Path, disk1Path);
   }

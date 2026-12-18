@@ -92,6 +92,7 @@ const DISPATCH_PROMS = ['ACSOURCE.NEW', 'ACSOURCE.OLD'];
 const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
 
 const EXECUTIVE_CYCLE = 60000000;
+const RESET_CYCLE = 5000000;
 const BANNER = { top: 75, bottom: 110 };
 const ABOVE_PROMPT = { top: 160, bottom: 280 };
 const LAST_PROMPT_TOP = 296;
@@ -464,6 +465,34 @@ async function testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin) {
   const status = await statusOnceSettled(page);
   const packs  = log.requests.filter(request => request.endsWith('.dsk'));
   check('app: ?disk0=none runs the Alto with no pack and says its screen stays blank', status === 'Running. Drive 0: none. Drive 1: none. With no pack in drive 0 the Alto boots nothing: its screen stays blank.' && packs.length === 0, JSON.stringify({ status, packs }));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function runningAudioContexts(page) {
+  return page.evaluate(() => window.altoAlanAudioContexts.filter(context => context.state !== 'closed').length);
+}
+
+async function testAppResetsTheAltoWhenADriveChanges(browser, origin) {
+  if (!resourcesPresent()) {
+    console.log('SKIP app: choosing a pack in a drive resets the Alto with it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [recordAudioContexts], '', [['**/Disks/index.json', servePackList(['games.dsk', 'xmsmall.dsk'])]]);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  const before = await page.evaluate(() => Module.altoCycles());
+  await page.selectOption('#altoDrive1', 'games.dsk');
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('Drive 1: games.dsk'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const status = await page.textContent('#altoStatus');
+  const after  = await page.evaluate(() => Module.altoCycles());
+  check('app: choosing games.dsk in drive 1 resets the Alto with xmsmall.dsk in drive 0 and games.dsk in drive 1: it runs again from cycle 0', status === 'Running. Drive 0: xmsmall.dsk. Drive 1: games.dsk.' && before > RESET_CYCLE && after < before, JSON.stringify({ status, before, after }));
+  await page.selectOption('#altoDrive0', 'games.dsk');
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const reset     = await page.evaluate(() => ({ status: document.getElementById('altoStatus').textContent, halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }));
+  check('app: choosing games.dsk in drive 0 too resets the Alto again and runs games.dsk past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && reset.status === 'Running. Drive 0: games.dsk. Drive 1: games.dsk.' && reset.halt === null, JSON.stringify(reset));
+  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'games-screen.png') });
+  const running = await runningAudioContexts(page);
+  check('app: after two resets only one Alto runs: one AudioContext left open, the others closed', running === 1, running);
   check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -890,6 +919,7 @@ function launchOptions() {
     await testAppBootsWithThePackOfTheURLInDrive1(browser, origin);
     await testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin);
     await testAppSaysItCannotFetchThePack(browser, origin);
+    await testAppResetsTheAltoWhenADriveChanges(browser, origin);
     await testAppInWebKit(origin);
     for (const hertz of DISPLAY_REFRESH_RATES) {
       await testAppRunsAtRealTime(browser, origin, hertz);

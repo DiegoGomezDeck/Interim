@@ -148,11 +148,18 @@
       }
 
       function boot() {
-        var names = packSources.map(function(source) { return source.name; }).filter(Boolean);
+        var attempt = ++boots;
+        var latest  = function() { return attempt === boots; };
+        var names   = packSources.map(function(source) { return source.name; }).filter(Boolean);
         showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " from " + RESOURCES + " ...");
         fetchPROMs(RESOURCES)
-          .then(function(proms) { return loadPacks(packSources).then(function(packs) { start(proms, packs); }); })
-          .catch(function(failure) { showStatus("Not started: " + failure.message); });
+          .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
+          .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
+      }
+
+      function changeDrive(unit, value) {
+        packSources[unit] = serverPack(value === NO_PACK ? "" : value);
+        boot();
       }
 
       var EMULATOR_GROUP = { name: "emulator", colour: "#338ced" };
@@ -306,7 +313,11 @@
       }
 
       function enableDrives() {
-        DRIVES.forEach(function(drive) { document.getElementById(drive.select).disabled = false; });
+        DRIVES.forEach(function(drive, unit) {
+          var select = document.getElementById(drive.select);
+          select.disabled = false;
+          select.addEventListener("change", function() { changeDrive(unit, select.value); });
+        });
       }
 
       function showDrives(list) {
@@ -316,6 +327,7 @@
       var PARAMETERS  = new URLSearchParams(location.search);
       var RESOURCES   = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
       var packSources = DRIVES.map(function(drive) { return serverPack(packNameOf(drive, PARAMETERS)); });
+      var boots       = 0;
 
       var Module = {
         onRuntimeInitialized: function() {
