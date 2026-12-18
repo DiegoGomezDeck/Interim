@@ -8,7 +8,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder, and the code h
   into the `DiskPack` the drives read and write (in memory only, nothing is written back; `bytes()` gives that copy,
   as a `.dsk`).
 - `listing/`: `AltoFileListing` writes the files of an `AltoFileSystem` (`cpp/AltoAlan/filesystem/`) one per line,
-  `name,bytes,written`, the written time as ISO 8601 or empty when never set, in SysDir's order.
+  `name,bytes,written`, the written time as ISO 8601 or empty when never set, in SysDir's order. `DskLs` is the
+  `dsk-ls` command: it lists the `.dsk` it is given, or tells on its error stream how to use it or why it cannot.
 - `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames).
 - `network/`: `UDPEncapsulation`, the `PacketEncapsulation` Adapter over a POSIX UDP socket: it sends the
   `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
