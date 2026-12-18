@@ -20,7 +20,7 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   (`FlatJSONObject`: an object of strings or null) into a `Run` with the web's defaults (`Alto II XM`, `1K`) and refuses
   with alto.html's words one that is not JSON, has no `drive0` or names an unknown `system` or `controlRAM`. A `Run`
   finds its packs and screenshot in the restricted resources folder (`drive0In`, `screenshotIn`) and asks
-  `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device) whether it is available. A run's `system` is
+  `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device) whether it is available. `RunText` details a run as the web launcher's chips do. A run's `system` is
   kept as a name: the session builds an Alto II XM for every run.
 
 Used by `cpp/AltoAlanTests` (its tests are in `src/host/`) and by the Emscripten host. The folder is flat, and so is its
