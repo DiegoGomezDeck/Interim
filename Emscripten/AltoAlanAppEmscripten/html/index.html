@@ -22,8 +22,10 @@
       #runs .help { color: var(--muted); font-size: 13px; }
       #runs .details { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
       #runs .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
+      .toggle { display: flex; justify-content: center; margin: 20px 0 0; }
+      #runsToggle[hidden] { display: none; }
       #runsStatus:empty { display: none; }
-      #runsStatus { color: var(--danger); }
+      #runsStatus { color: var(--danger); white-space: pre-line; }
     </style>
   </head>
   <body>
@@ -35,10 +37,12 @@
     <main>
       <p class="intro">Choose a run: an Alto with its packs and its control RAM.</p>
       <ul id="runs"></ul>
+      <p class="toggle"><button id="runsToggle" type="button" hidden></button></p>
       <p id="runsStatus"></p>
     </main>
 
     <script src="MarkedText.js"></script>
+    <script src="RunSelection.js"></script>
     <script>
       var RUN_FOLDER      = "runs/";
       var RUN_LIST        = RUN_FOLDER + "index.json";
@@ -126,22 +130,48 @@
         }
       }
 
-      function fetchRunCard(file, saved) {
-        return fetchJSON(RUN_FOLDER + file).then(function(run) { return runCard(file, run, saved); });
+      function fetchRun(file) {
+        return fetchJSON(RUN_FOLDER + file).then(function(run) { return { file: file, run: run }; });
       }
 
       function fetchSavedScreenshots() {
         return fetchJSON(SCREENSHOTS).catch(function() { return NONE_SAVED; });
       }
 
-      function showRuns(cards) {
-        var list = document.getElementById("runs");
-        cards.forEach(function(card) { list.append(card); });
+      function selectable(fetched, saved, problems) {
+        var entries = [];
+        fetched.forEach(function(entry) {
+          try {
+            entries.push({ featured: isFeatured(RUN_FOLDER + entry.file, entry.run), card: runCard(entry.file, entry.run, saved) });
+          }
+          catch (problem) {
+            problems.push(problem.message);
+          }
+        });
+        return entries;
+      }
+
+      function showSelection(selection) {
+        var list   = document.getElementById("runs");
+        var toggle = document.getElementById("runsToggle");
+        list.replaceChildren.apply(list, selection.shown().map(function(entry) { return entry.card; }));
+        toggle.hidden      = !selection.canToggle();
+        toggle.textContent = selection.toggleTitle();
+      }
+
+      function showRuns(fetched, saved) {
+        var problems  = [];
+        var selection = new RunSelection(selectable(fetched, saved, problems));
+        document.getElementById("runsToggle").addEventListener("click", function() {
+          selection.toggle();
+          showSelection(selection);
+        });
+        showSelection(selection);
+        document.getElementById("runsStatus").textContent = problems.join("\n");
       }
 
       Promise.all([fetchJSON(RUN_LIST), fetchSavedScreenshots()])
-        .then(function(lists) { return Promise.all(lists[0].map(function(file) { return fetchRunCard(file, lists[1]); })); })
-        .then(showRuns)
+        .then(function(lists) { return Promise.all(lists[0].map(fetchRun)).then(function(fetched) { showRuns(fetched, lists[1]); }); })
         .catch(function(failure) { document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message; });
     </script>
   </body>

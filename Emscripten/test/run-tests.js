@@ -665,17 +665,36 @@ function launcherCards(page) {
   }));
 }
 
+function runsToggle(page) {
+  return page.evaluate(() => { const toggle = document.getElementById('runsToggle'); return toggle === null ? null : { visible: toggle.offsetParent !== null, text: toggle.textContent }; });
+}
+
+async function showAllRuns(page, count) {
+  const toggle = await runsToggle(page);
+  if (toggle !== null && toggle.visible) {
+    await page.click('#runsToggle');
+  }
+  await page.waitForFunction(count => document.querySelectorAll('#runs > li').length >= count, count, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+}
+
 async function testLauncherListsTheRuns(report, browser, origin) {
-  const runs    = committedRuns();
-  const context = await browser.newContext();
-  const page    = await context.newPage();
-  const log     = watch(page);
+  const runs     = committedRuns();
+  const featured = runs.filter(({ run }) => run.featured === true);
+  const first    = featured.length > 0 ? featured : runs;
+  const context  = await browser.newContext();
+  const page     = await context.newPage();
+  const log      = watch(page);
   await page.route(...WITHOUT_PROMS);
   await page.goto(origin + '/app/');
-  await page.waitForFunction(count => document.querySelectorAll('#runs > li').length >= count, runs.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  await page.waitForFunction(count => document.querySelectorAll('#runs > li').length >= count, first.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shownFirst = await launcherCards(page);
+  report.check('app: the launcher, the root page of the site, shows first the committed runs that say featured, in order, or every run when none does',
+        JSON.stringify(shownFirst) === JSON.stringify(first.map(launcherCard)), JSON.stringify(shownFirst.map(card => card.href)));
+  await showAllRuns(page, runs.length);
   const shown = await launcherCards(page);
-  report.check('app: the launcher, the root page of the site, shows a card for each run file of runs/, in order, titled with its name linked to the page with run=runs/<file>, its description, its help, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one',
+  report.check('app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to the page with run=runs/<file>, its description, its help, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one',
         JSON.stringify(shown) === JSON.stringify(runs.map(launcherCard)), JSON.stringify(shown));
+  await page.locator('#runs > li .thumbnail >> nth=0').scrollIntoViewIfNeeded();
   const thumbnail = await page.locator('#runs > li .thumbnail >> nth=0').boundingBox();
   await page.mouse.click(thumbnail.x + thumbnail.width / 2, thumbnail.y + thumbnail.height / 2);
   await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== 'none', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
@@ -755,6 +774,73 @@ function testCommittedRunsNameTheirScreenshots(report) {
   const runs    = committedRuns();
   const unnamed = runs.filter(({ file, run }) => run.screenshot !== 'screenshots/' + file.replace(/\.json$/, '.png')).map(({ file, run }) => ({ file, screenshot: run.screenshot }));
   report.check('runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it', runs.length === 40 && unnamed.length === 0, JSON.stringify(unnamed));
+}
+
+async function openLauncherWithRuns(browser, origin, runs) {
+  const context = await browser.newContext();
+  const page    = await context.newPage();
+  const log     = watch(page);
+  await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.keys(runs)) }));
+  for (const file of Object.keys(runs)) {
+    await page.route('**/runs/' + file, servedRun(runs[file]));
+  }
+  await page.goto(origin + '/app/');
+  await page.waitForFunction(() => document.querySelectorAll('#runs > li').length > 0 || document.getElementById('runsStatus').textContent !== '', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  return { context, page, log };
+}
+
+async function launcherNames(page) {
+  return (await launcherCards(page)).map(card => card.name);
+}
+
+const FEATURED_RUNS = {
+  'animation.json': { name: 'Animation', featured: false, drive0: null },
+  'games.json':     { name: 'Games', featured: true, drive0: null },
+  'josh.json':      { name: 'Josh', drive0: null },
+  'xmsmall.json':   { name: 'Smalltalk-76', featured: true, drive0: null }
+};
+
+async function testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin) {
+  const { context, page, log } = await openLauncherWithRuns(browser, origin, FEATURED_RUNS);
+  const featured = { names: await launcherNames(page), toggle: await runsToggle(page) };
+  report.check('app: the launcher shows only the runs that say featured true, in the order of runs/index.json, and a Show all runs button that counts every run',
+        JSON.stringify(featured) === JSON.stringify({ names: ['Games', 'Smalltalk-76'], toggle: { visible: true, text: 'Show all runs (4)' } }), JSON.stringify(featured));
+  await page.click('#runsToggle');
+  const all = { names: await launcherNames(page), toggle: await runsToggle(page) };
+  report.check('app: Show all runs shows every run in order, and the button turns into Show featured runs',
+        JSON.stringify(all) === JSON.stringify({ names: ['Animation', 'Games', 'Josh', 'Smalltalk-76'], toggle: { visible: true, text: 'Show featured runs' } }), JSON.stringify(all));
+  await page.click('#runsToggle');
+  const again = { names: await launcherNames(page), toggle: await runsToggle(page) };
+  report.check('app: Show featured runs shows only the featured runs again',
+        JSON.stringify(again) === JSON.stringify(featured), JSON.stringify(again));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testLauncherShowsEveryRunWhenNoneIsFeatured(report, browser, origin) {
+  const { context, page, log } = await openLauncherWithRuns(browser, origin, { 'games.json': { name: 'Games', drive0: null }, 'josh.json': { name: 'Josh', featured: false, drive0: null } });
+  const shown = { names: await launcherNames(page), toggle: await runsToggle(page) };
+  report.check('app: the launcher shows every run, and no Show all runs button, when no run says featured true',
+        JSON.stringify(shown.names) === JSON.stringify(['Games', 'Josh']) && shown.toggle !== null && !shown.toggle.visible, JSON.stringify(shown));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testLauncherSaysWhatIsWrongWithAFeatured(report, browser, origin) {
+  const { context, page, log } = await openLauncherWithRuns(browser, origin, {
+    'games.json':  { name: 'Games', featured: true, drive0: null },
+    'josh.json':   { name: 'Josh', drive0: null },
+    'nulled.json': { name: 'Nulled', featured: null, drive0: null },
+    'said.json':   { name: 'Said', featured: 'yes', drive0: null }
+  });
+  const shown = { names: await launcherNames(page), toggle: await runsToggle(page), status: await page.textContent('#runsStatus') };
+  report.check('app: the launcher leaves out a run whose featured is not true or false and says why, as alto.html says what is wrong with a run, one line a run',
+        JSON.stringify(shown) === JSON.stringify({ names: ['Games'], toggle: { visible: true, text: 'Show all runs (2)' }, status: 'the run runs/nulled.json says featured null: it is true or false\nthe run runs/said.json says featured "yes": it is true or false' }),
+        JSON.stringify(shown));
+  const lines = await page.evaluate(() => getComputedStyle(document.getElementById('runsStatus')).whiteSpace);
+  report.check('app: the launcher shows each problem on a line of its own', lines === 'pre-line', JSON.stringify(lines));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
 }
 
 async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin) {
@@ -1718,6 +1804,9 @@ function independentChecks(browser, origin, long) {
     report => testCommittedRunsMarkTheirCommands(report),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
+    report => testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin),
+    report => testLauncherShowsEveryRunWhenNoneIsFeatured(report, browser, origin),
+    report => testLauncherSaysWhatIsWrongWithAFeatured(report, browser, origin),
     report => testLauncherShowsTheScreenshotOfARun(report, browser, origin),
     report => testLauncherShowsTheRunsAsAGridOfCards(report, browser, origin),
     report => testLauncherShowsTheCommandsOfARunInMonospace(report, browser, origin),
