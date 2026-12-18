@@ -26,10 +26,10 @@ bool SpeedMeter::frameRan(long long cycles, double startMillis, double endMillis
   return true;
 }
 
-void SpeedMeter::startWindow(long long cycles, double nowMillis) {
+void SpeedMeter::startWindow(long long cycles, double startMillis) {
   _started     = true;
   _startCycles = cycles;
-  _startMillis = nowMillis;
+  _startMillis = startMillis;
   _frames      = 0;
   _frameMillis = 0;
 }
@@ -39,8 +39,8 @@ void SpeedMeter::countFrame(double startMillis, double endMillis) {
   _frameMillis += endMillis - startMillis;
 }
 
-bool SpeedMeter::windowIsOver(double nowMillis) const {
-  return nowMillis - _startMillis >= _windowMillis;
+bool SpeedMeter::windowIsOver(double startMillis) const {
+  return startMillis - _startMillis >= _windowMillis;
 }
 
 const Speed& SpeedMeter::speed() const {

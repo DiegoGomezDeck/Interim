@@ -14,11 +14,11 @@ private:
   double       _frameMillis;
   Speed        _speed;
 
-  void startWindow(long long cycles, double nowMillis);
+  void startWindow(long long cycles, double startMillis);
 
   void countFrame(double startMillis, double endMillis);
 
-  bool windowIsOver(double nowMillis) const;
+  bool windowIsOver(double startMillis) const;
 
 public:
   explicit SpeedMeter(double windowMillis);
