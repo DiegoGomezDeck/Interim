@@ -40,9 +40,13 @@ static const char CONTRALTO_2[]      = "ContrAlto 2";
 static const int  MOUSEX             = 0424;
 static const int  MOUSEY             = 0425;
 
-struct OracleResult {
+struct OracleScreen {
   const char*  oracle;
   unsigned int frame;
+};
+
+struct OracleControlRAM {
+  const char*  oracle;
   unsigned int controlRAM;
 };
 
@@ -113,15 +117,18 @@ public:
     }
   }
 
-  void checkResult(const std::string& png, const OracleResult* results, int resultCount) {
+  void checkResult(const std::string& png, const OracleScreen* screens, int screenCount, const OracleControlRAM* controlRAMs, int controlRAMCount) {
     const std::string path = AltoAlanOutputs::path(png);
     FrameBufferPNGFile::write(path, _alto.frameBuffer());
     MESSAGE("the screen at microcycle " << _cycle << " is in " << path);
     CHECK(_screen.hasSettled());
-    for (int result = 0; result < resultCount; result++) {
-      INFO("oracle: " << std::string(results[result].oracle));
-      CHECK(_screen.frame() == results[result].frame);
-      CHECK(AltoIIHashes::controlRAM(_alto.processor().controlRAM()) == results[result].controlRAM);
+    for (int screen = 0; screen < screenCount; screen++) {
+      INFO("oracle: " << std::string(screens[screen].oracle));
+      CHECK(_screen.frame() == screens[screen].frame);
+    }
+    for (int controlRAM = 0; controlRAM < controlRAMCount; controlRAM++) {
+      INFO("oracle: " << std::string(controlRAMs[controlRAM].oracle));
+      CHECK(AltoIIHashes::controlRAM(_alto.processor().controlRAM()) == controlRAMs[controlRAM].controlRAM);
     }
   }
 
@@ -154,13 +161,16 @@ static const AltoKey NAKED_LADY[] = { AltoKey::N, AltoKey::A, AltoKey::K, AltoKe
 static const AltoKey PACMAN7[] = { AltoKey::P, AltoKey::A, AltoKey::C, AltoKey::M, AltoKey::A, AltoKey::N, AltoKey::DIGIT_7,
                                    AltoKey::RETURN };
 
-static const OracleResult SMALLTALK_76_BOOTED[]     = { { CONTRALTO_2, 0xC5F1B996u, 0xDE6DC400u } };
-static const OracleResult SMALLTALK_76_MOVED[]      = { { CONTRALTO_2, 0x80EC6EF3u, 0xDE6DC400u } };
-static const OracleResult SMALLTALK_76_CLICKED[]    = { { CONTRALTO_2, 0xB2E4EF13u, 0xDE6DC400u } };
-static const OracleResult SMALLTALK_76_CATEGORIES[] = { { CONTRALTO_2, 0x0528310Cu, 0xDE6DC400u } };
-static const OracleResult SMALLTALK_76_CLASSES[]    = { { CONTRALTO_2, 0x9AD4ABD5u, 0xDE6DC400u } };
-static const OracleResult NAKED_LADY_RUNNING[]      = { { CONTRALTO_2, 0x5951ECEFu, 0x785FB14Fu } };
-static const OracleResult PACMAN7_LOADED[]          = { { CONTRALTO_2, 0x5951ECEFu, 0x2DB27204u } };
+static const OracleScreen     SMALLTALK_76_BOOTED[]      = { { CONTRALTO_2, 0xC5F1B996u } };
+static const OracleScreen     SMALLTALK_76_MOVED[]       = { { CONTRALTO_2, 0x80EC6EF3u } };
+static const OracleScreen     SMALLTALK_76_CLICKED[]     = { { CONTRALTO_2, 0xB2E4EF13u } };
+static const OracleScreen     SMALLTALK_76_CATEGORIES[]  = { { CONTRALTO_2, 0x0528310Cu } };
+static const OracleScreen     SMALLTALK_76_CLASSES[]     = { { CONTRALTO_2, 0x9AD4ABD5u } };
+static const OracleControlRAM SMALLTALK_76_CONTROL_RAM[] = { { CONTRALTO_2, 0xDE6DC400u } };
+static const OracleScreen     NAKED_LADY_RUNNING[]       = { { CONTRALTO_2, 0x5951ECEFu } };
+static const OracleControlRAM NAKED_LADY_CONTROL_RAM[]   = { { CONTRALTO_2, 0x785FB14Fu } };
+static const OracleScreen     PACMAN7_LOADED[]           = { { CONTRALTO_2, 0x5951ECEFu } };
+static const OracleControlRAM PACMAN7_CONTROL_RAM[]      = { { CONTRALTO_2, 0x2DB27204u } };
 
 TEST_CASE("Alto II runs Smalltalk-76 from xmsmall.dsk, whose emulator microcode the Alto loads into the control RAM with WRTRAM, to the same results as ContrAlto 2, whatever the cycles they take: with \"resume xmsmall.boot\" typed from microcycle 60000000 and the mouse moves and clicks of the cycle-exact test, the screen at 140000000, 165000000, 173000000, 196000000 and 215000000 microcycles has settled, 8 of the 10 fields before showing it, and equals the screen ContrAlto 2 rests on there, the control RAM equals ContrAlto 2's, and so do the mouse coordinates MOUSEX and MOUSEY (build/AltoAlanTests/smalltalk-76-result-*.png)" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 categoriesCycle  = 196000000;
@@ -187,21 +197,21 @@ TEST_CASE("Alto II runs Smalltalk-76 from xmsmall.dsk, whose emulator microcode 
   alto.connectMouse(devices.mouse());
   type(keys, RESUME_XMSMALL_BOOT, std::size(RESUME_XMSMALL_BOOT));
   run.runUntil(140000000);
-  run.checkResult("smalltalk-76-result-booted.png", SMALLTALK_76_BOOTED, std::size(SMALLTALK_76_BOOTED));
+  run.checkResult("smalltalk-76-result-booted.png", SMALLTALK_76_BOOTED, std::size(SMALLTALK_76_BOOTED), SMALLTALK_76_CONTROL_RAM, std::size(SMALLTALK_76_CONTROL_RAM));
   run.runUntil(165000000);
-  run.checkResult("smalltalk-76-result-moved.png", SMALLTALK_76_MOVED, std::size(SMALLTALK_76_MOVED));
+  run.checkResult("smalltalk-76-result-moved.png", SMALLTALK_76_MOVED, std::size(SMALLTALK_76_MOVED), SMALLTALK_76_CONTROL_RAM, std::size(SMALLTALK_76_CONTROL_RAM));
   CHECK(mainMemory.read(MOUSEX) == movedMouseX);
   CHECK(mainMemory.read(MOUSEY) == movedMouseY);
   run.runUntil(173000000);
-  run.checkResult("smalltalk-76-result-clicked.png", SMALLTALK_76_CLICKED, std::size(SMALLTALK_76_CLICKED));
+  run.checkResult("smalltalk-76-result-clicked.png", SMALLTALK_76_CLICKED, std::size(SMALLTALK_76_CLICKED), SMALLTALK_76_CONTROL_RAM, std::size(SMALLTALK_76_CONTROL_RAM));
   CHECK(mainMemory.read(MOUSEX) == movedMouseX);
   CHECK(mainMemory.read(MOUSEY) == clickedMouseY);
   run.runUntil(categoriesCycle);
-  run.checkResult("smalltalk-76-result-class-categories.png", SMALLTALK_76_CATEGORIES, std::size(SMALLTALK_76_CATEGORIES));
+  run.checkResult("smalltalk-76-result-class-categories.png", SMALLTALK_76_CATEGORIES, std::size(SMALLTALK_76_CATEGORIES), SMALLTALK_76_CONTROL_RAM, std::size(SMALLTALK_76_CONTROL_RAM));
   CHECK(mainMemory.read(MOUSEX) == classesMouseX);
   CHECK(mainMemory.read(MOUSEY) == categoriesMouseY);
   run.runUntil(classesCycle);
-  run.checkResult("smalltalk-76-result-classes.png", SMALLTALK_76_CLASSES, std::size(SMALLTALK_76_CLASSES));
+  run.checkResult("smalltalk-76-result-classes.png", SMALLTALK_76_CLASSES, std::size(SMALLTALK_76_CLASSES), SMALLTALK_76_CONTROL_RAM, std::size(SMALLTALK_76_CONTROL_RAM));
   CHECK(mainMemory.read(MOUSEX) == classesMouseX);
   CHECK(mainMemory.read(MOUSEY) == classesMouseY);
 }
@@ -224,7 +234,7 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   alto.connectMouse(devices.mouse());
   type(keys, NAKED_LADY, std::size(NAKED_LADY));
   run.runUntil(cycles);
-  run.checkResult("nakedlady-result.png", NAKED_LADY_RUNNING, std::size(NAKED_LADY_RUNNING));
+  run.checkResult("nakedlady-result.png", NAKED_LADY_RUNNING, std::size(NAKED_LADY_RUNNING), NAKED_LADY_CONTROL_RAM, std::size(NAKED_LADY_CONTROL_RAM));
 }
 
 TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM, to the same result as ContrAlto 2, whatever the cycles it takes: with \"pacman7\" and RETURN typed from microcycle 80000000, the screen at 100000000, cleared after the control RAM is loaded, has settled, 8 of the 10 fields before showing it, and equals ContrAlto 2's, and the control RAM equals ContrAlto 2's (build/AltoAlanTests/pacman7-result.png); its \"SKILL LEVEL?\" screen, from 107800000, keeps changing with a field of 98000 microcycles, in ContrAlto 2 too, so it does not settle" * doctest::skip(WITHOUT_GAMES)) {
@@ -245,5 +255,5 @@ TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcod
   alto.connectMouse(devices.mouse());
   type(keys, PACMAN7, std::size(PACMAN7));
   run.runUntil(cycles);
-  run.checkResult("pacman7-result.png", PACMAN7_LOADED, std::size(PACMAN7_LOADED));
+  run.checkResult("pacman7-result.png", PACMAN7_LOADED, std::size(PACMAN7_LOADED), PACMAN7_CONTROL_RAM, std::size(PACMAN7_CONTROL_RAM));
 }
