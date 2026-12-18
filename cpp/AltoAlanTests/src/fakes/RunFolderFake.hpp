@@ -13,12 +13,18 @@ class RunFolderFake : public RunFolder {
 private:
   std::vector<std::string>           _fileNames;
   std::map<std::string, std::string> _texts;
+  std::string                        _listFailure;
 
 public:
   RunFolderFake() :
     _fileNames(),
-    _texts()
+    _texts(),
+    _listFailure()
   {
+  }
+
+  void failToList(const std::string& failure) {
+    _listFailure = failure;
   }
 
   void add(const std::string& fileName, const std::string& text) {
@@ -31,6 +37,9 @@ public:
   }
 
   std::vector<std::string> fileNames() const override {
+    if (!_listFailure.empty()) {
+      throw std::runtime_error(_listFailure);
+    }
     return _fileNames;
   }
 

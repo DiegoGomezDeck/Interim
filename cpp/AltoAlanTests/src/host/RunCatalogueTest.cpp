@@ -65,3 +65,12 @@ TEST_CASE("RunCatalogue of a folder with no run is empty") {
   CHECK(catalogue.size() == 0);
   CHECK(catalogue.problems().empty());
 }
+
+TEST_CASE("RunCatalogue of a folder it cannot list is empty and tells why") {
+  RunFolderFake folder;
+  folder.failToList("no run folder /app/runs");
+  const RunCatalogue catalogue(&folder);
+  CHECK(catalogue.size() == 0);
+  REQUIRE(catalogue.problems().size() == 1);
+  CHECK(catalogue.problems()[0] == "no run folder /app/runs");
+}

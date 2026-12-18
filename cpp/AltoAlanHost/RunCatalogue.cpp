@@ -13,7 +13,15 @@ RunCatalogue::RunCatalogue(const RunFolder* folder) :
   _runs(),
   _problems()
 {
-  const std::vector<std::string> fileNames = runFiles(folder);
+  try {
+    addAll(folder, runFiles(folder));
+  }
+  catch (const std::exception& unlisted) {
+    _problems.push_back(unlisted.what());
+  }
+}
+
+void RunCatalogue::addAll(const RunFolder* folder, const std::vector<std::string>& fileNames) {
   for (size_t index = 0; index < fileNames.size(); index++) {
     add(folder, fileNames[index]);
   }

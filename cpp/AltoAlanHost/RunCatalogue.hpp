@@ -17,6 +17,8 @@ private:
 
   static bool isRunFile(const std::string& fileName);
 
+  void addAll(const RunFolder* folder, const std::vector<std::string>& fileNames);
+
   void add(const RunFolder* folder, const std::string& fileName);
 
 public:
