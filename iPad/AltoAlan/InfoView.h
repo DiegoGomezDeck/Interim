@@ -2,13 +2,22 @@
 
 #include <string>
 
+@class InfoView;
+
 class Run;
 class Speed;
 
+@protocol InfoViewDelegate <NSObject>
+
+- (void)infoViewDidShowHalt:(InfoView*)infoView;
+
+@end
+
 @interface InfoView : UIView
 
-@property(nonatomic, readonly) UILabel*    statusLabel;
-@property(nonatomic, readonly) UITextView* textView;
+@property(nonatomic, readonly) UILabel*         statusLabel;
+@property(nonatomic, readonly) UITextView*      textView;
+@property(nonatomic, weak) id<InfoViewDelegate> delegate;
 
 - (instancetype)initWithRun:(const Run&)run NS_DESIGNATED_INITIALIZER;
 

@@ -11,6 +11,20 @@ static Run pinballRun() {
   return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", "contralto2/Disks/games.dsk", "", false);
 }
 
+@interface HaltCounter : NSObject <InfoViewDelegate>
+
+@property(nonatomic) int halts;
+
+@end
+
+@implementation HaltCounter
+
+- (void)infoViewDidShowHalt:(InfoView*)infoView {
+  self.halts++;
+}
+
+@end
+
 @interface InfoViewTests : XCTestCase
 @end
 
@@ -66,6 +80,15 @@ static Run pinballRun() {
 - (void)testShowsWhereTheAltoHalted {
   [_view showHalt:"the microcode jumped to 0" atCycle:1234];
   XCTAssertEqualObjects(_view.statusLabel.text, @"Halted at cycle 1234: the microcode jumped to 0");
+}
+
+- (void)testTellsItsDelegateWhenItShowsWhereTheAltoHalted {
+  HaltCounter* counter = [[HaltCounter alloc] init];
+  _view.delegate = counter;
+  [_view showSpeed:Speed(5870000, 1000, 60, 600)];
+  XCTAssertEqual(counter.halts, 0);
+  [_view showHalt:"the microcode jumped to 0" atCycle:1234];
+  XCTAssertEqual(counter.halts, 1);
 }
 
 - (void)testKeepsShowingWhereTheAltoHaltedWhenItsSpeedComesAfter {

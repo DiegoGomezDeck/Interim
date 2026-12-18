@@ -178,6 +178,7 @@ static NSString* stringOf(const std::string& text) {
 - (void)showHalt:(const std::string&)reason atCycle:(long long)cycles {
   _status.showHalt(reason, cycles);
   [self showStatus];
+  [self.delegate infoViewDidShowHalt:self];
 }
 
 - (void)showStatus {
