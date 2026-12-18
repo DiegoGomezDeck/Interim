@@ -6,7 +6,6 @@ import com.consultar.altoalan.words.Word16;
 public class MainMemory {
 
    private static final int   FIRST_IO_ADDRESS   = 0177000;
-   private static final int   TRUE_MEMORY_WORDS  = MainMemory.FIRST_IO_ADDRESS;
    private static final int   BANKS              = 4;
    private static final int   BANK_WORDS         = 0200000;
    private static final int   TASKS              = 16;

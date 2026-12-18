@@ -12,11 +12,11 @@ public class Word16 {
    }
 
    public static short fromInt(int value) {
-      return (short) (value & Word16.MASK);
+      return Conversions.toUnsignedShort(value);
    }
 
    public static short fromUnsignedInt(int value) {
-      return (short) (value & Word16.MASK);
+      return Word16.fromInt(Conversions.toInt(value));
    }
 
    public static short add(short a, short b) {

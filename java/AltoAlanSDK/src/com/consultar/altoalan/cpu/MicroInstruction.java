@@ -101,6 +101,18 @@ public class MicroInstruction {
       return (rsel() << MicroInstruction.BS_WIDTH) | bs().getValue();
    }
 
+   public final MicroInstruction bsAlone() {
+      return new MicroInstruction(MicroInstruction.BS.wordOf(_bs.getValue()));
+   }
+
+   public final MicroInstruction f1Alone() {
+      return new MicroInstruction(MicroInstruction.F1.wordOf(_f1.getValue()));
+   }
+
+   public final MicroInstruction f2Alone() {
+      return new MicroInstruction(MicroInstruction.F2.wordOf(_f2.getValue()));
+   }
+
    public void dispose() {
    }
 

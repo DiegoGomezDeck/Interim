@@ -13,6 +13,7 @@ public class RAMRelatedFunctions {
    public static final SpecialFunction1 SWMODE = SpecialFunction1.TASK_SPECIFIC_10;
    public static final SpecialFunction1 WRTRAM = SpecialFunction1.TASK_SPECIFIC_11;
    public static final SpecialFunction1 RDRAM  = SpecialFunction1.TASK_SPECIFIC_12;
+   public static final SpecialFunction1 RMR    = SpecialFunction1.TASK_SPECIFIC_13;
 
    public RAMRelatedFunctions(ControlRAM controlRAM, MicroInstructionBanks microInstructionBanks) {
       _controlRAM            = controlRAM;
@@ -23,13 +24,16 @@ public class RAMRelatedFunctions {
    }
 
    public static boolean isRAMRelated(SpecialFunction1 f1) {
-      return f1 == RAMRelatedFunctions.SWMODE || f1 == RAMRelatedFunctions.WRTRAM || f1 == RAMRelatedFunctions.RDRAM;
+      return f1 == RAMRelatedFunctions.SWMODE || f1 == RAMRelatedFunctions.WRTRAM || f1 == RAMRelatedFunctions.RDRAM || f1 == RAMRelatedFunctions.RMR;
    }
 
-   public final void executeF1(SpecialFunction1 f1) {
+   public final void executeF1(SpecialFunction1 f1, short bus) {
       _switchesMode = f1 == RAMRelatedFunctions.SWMODE;
       _writesRAM    = f1 == RAMRelatedFunctions.WRTRAM;
       _readsRAM     = f1 == RAMRelatedFunctions.RDRAM;
+      if (f1 == RAMRelatedFunctions.RMR) {
+         _microInstructionBanks.loadResetModeRegister(bus);
+      }
    }
 
    public final void completeSWMODE(Task task) {

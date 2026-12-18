@@ -31,7 +31,7 @@ public class Processor {
 
    private void refuseUnemulated(final MicroInstruction instruction, Task task) {
       if (!taskSpecificFunctions(task).isEmulated(instruction)) {
-         throw new RuntimeException("task-specific function not emulated yet");
+         throw new RuntimeException(new UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
       }
    }
 
@@ -43,7 +43,7 @@ public class Processor {
       if (instruction.f1() == SpecialFunction1.LOAD_MAR) {
          return !_memoryInterface.isReadyForMAR();
       }
-      if (readsMD(instruction)) {
+      if (waitsForReadMD(instruction)) {
          return !_memoryInterface.isReadyForReadMD();
       }
       if (loadsMD(instruction)) {
@@ -54,6 +54,10 @@ public class Processor {
 
    private boolean readsMD(final MicroInstruction instruction) {
       return instruction.bs() == BusSource.READ_MD && !instruction.readsConstant();
+   }
+
+   private boolean waitsForReadMD(final MicroInstruction instruction) {
+      return readsMD(instruction) || (loadsMD(instruction) && instruction.bs() == BusSource.READ_MD);
    }
 
    private boolean loadsMD(final MicroInstruction instruction) {
@@ -181,7 +185,7 @@ public class Processor {
 
    private void executeF1(final MicroInstruction instruction, short busWord, Task task) {
       if (isRAMRelated(task) && RAMRelatedFunctions.isRAMRelated(instruction.f1())) {
-         _ramRelatedFunctions.executeF1(instruction.f1());
+         _ramRelatedFunctions.executeF1(instruction.f1(), busWord);
          return;
       }
       executeTaskSpecificF1(instruction, busWord, task);
@@ -253,6 +257,10 @@ public class Processor {
 
    public final MicroInstructionBank bank(Task task) {
       return _microInstructionBanks.bank(task);
+   }
+
+   public final short resetModeRegister() {
+      return _microInstructionBanks.resetModeRegister();
    }
 
    public final MemoryInterface memoryInterface() {

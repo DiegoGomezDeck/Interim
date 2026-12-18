@@ -5,66 +5,68 @@ import com.consultar.altoalan.cpu.Mouse;
 public class MouseMotion implements Mouse {
 
    private static final int NO_MOTION = 0;
-   private static final int Y_MINUS   = 1;
-   private static final int Y_PLUS    = 2;
-   private static final int X_MINUS   = 3;
-   private static final int X_PLUS    = 6;
 
-   private int     _dx;
-   private int     _dy;
-   private boolean _yTurn;
+   private MouseMoves    _moves;
+   private MouseMovement _currentMove;
+   private boolean       _hasCurrentMove;
+   private boolean       _yTurn;
+   private int           _pollCounter;
 
-   private boolean isDiagonal() {
-      return _dx != 0 && _dy != 0;
+   private void startNextMove() {
+      _currentMove.start(_moves.firstDX(), _moves.firstDY());
+      _moves.removeFirst();
+      _hasCurrentMove = true;
+   }
+
+   private boolean isStepDue() {
+      return _pollCounter % _currentMove.pollRate() == 0;
    }
 
    private int alternateStep() {
       final boolean stepsY = _yTurn;
       _yTurn = !_yTurn;
-      return stepsY ? stepY() : stepX();
+      return stepsY ? _currentMove.stepY() : _currentMove.stepX();
    }
 
-   private int stepX() {
-      if (_dx > 0) {
-         _dx--;
-         return MouseMotion.X_PLUS;
+   private int step() {
+      if (_currentMove.isDiagonal()) {
+         return alternateStep();
       }
-      _dx++;
-      return MouseMotion.X_MINUS;
+      if (_currentMove.movesX()) {
+         return _currentMove.stepX();
+      }
+      if (_currentMove.movesY()) {
+         return _currentMove.stepY();
+      }
+      return MouseMotion.NO_MOTION;
    }
 
-   private int stepY() {
-      if (_dy > 0) {
-         _dy--;
-         return MouseMotion.Y_PLUS;
-      }
-      _dy++;
-      return MouseMotion.Y_MINUS;
+   private int stepCurrentMove() {
+      final int bits = step();
+      _hasCurrentMove = !_currentMove.isDone();
+      return bits;
    }
 
    public MouseMotion() {
-      _dx    = 0;
-      _dy    = 0;
-      _yTurn = false;
+      _moves          = new MouseMoves();
+      _currentMove    = new MouseMovement();
+      _hasCurrentMove = false;
+      _yTurn          = false;
+      _pollCounter    = 0;
    }
 
    public final void move(int dx, int dy) {
-      _dx += dx;
-      _dy += dy;
+      _moves.add(dx, dy);
    }
 
    @Override
    public int readMouse() {
-      if (isDiagonal()) {
-         return alternateStep();
+      if (!_hasCurrentMove && !_moves.isEmpty()) {
+         startNextMove();
       }
-      if (_dx != 0) {
-         return stepX();
-      }
-      if (_dy != 0) {
-         return stepY();
-      }
-      return MouseMotion.NO_MOTION;
+      final int bits = _hasCurrentMove && isStepDue() ? stepCurrentMove() : MouseMotion.NO_MOTION;
+      _pollCounter++;
+      return bits;
    }
 
    public void dispose() {

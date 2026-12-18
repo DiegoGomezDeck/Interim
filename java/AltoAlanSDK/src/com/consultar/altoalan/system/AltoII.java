@@ -21,13 +21,14 @@ import com.consultar.altoalan.display.FrameBuffer;
 import com.consultar.altoalan.display.MRTFunctions;
 import com.consultar.altoalan.ethernet.EthernetController;
 import com.consultar.altoalan.ethernet.EthernetFunctions;
+import com.consultar.altoalan.ethernet.PacketEncapsulation;
 import com.consultar.altoalan.memory.IOArea;
 import com.consultar.altoalan.memory.MainMemory;
 import com.consultar.altoalan.timing.Scheduler;
 
 public class AltoII {
 
-   private static final int HOST_ADDRESS = 042;
+   private static final int DEFAULT_HOST_ADDRESS = 042;
 
    private AudioDAC           _audioDAC;
    private MainMemory         _mainMemory;
@@ -45,22 +46,7 @@ public class AltoII {
    private CURTFunctions      _curtFunctions;
    private MRTFunctions       _mrtFunctions;
 
-   public AltoII(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, IOArea ioArea) {
-      _audioDAC           = new AudioDAC(ioArea);
-      _mainMemory         = new MainMemory(_audioDAC);
-      _processor          = new Processor(microInstructionMemory, constantMemory, _mainMemory);
-      _scheduler          = new Scheduler();
-      _diskController     = new DiskController(_scheduler, _processor.priorityEncoder());
-      _ksecFunctions      = new KSECFunctions(_diskController);
-      _kwdFunctions       = new KWDFunctions(_diskController);
-      _ethernetController = new EthernetController(_scheduler, _processor.priorityEncoder(), AltoII.HOST_ADDRESS);
-      _ethernetFunctions  = new EthernetFunctions(_ethernetController);
-      _displayController  = new DisplayController(_scheduler, _processor.priorityEncoder());
-      _dwtFunctions       = new DWTFunctions(_displayController);
-      _dhtFunctions       = new DHTFunctions(_displayController);
-      _dvtFunctions       = new DVTFunctions(_displayController);
-      _curtFunctions      = new CURTFunctions(_displayController);
-      _mrtFunctions       = new MRTFunctions(_displayController);
+   private void connectDevices() {
       _processor.connectEthernet(_ethernetController);
       _processor.connect(Task.KSEC, _ksecFunctions);
       _processor.connect(Task.KWD, _kwdFunctions);
@@ -73,6 +59,44 @@ public class AltoII {
       _diskController.reset();
       _ethernetController.reset();
       _displayController.reset();
+   }
+
+   public AltoII(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, IOArea ioArea) {
+      _audioDAC           = new AudioDAC(ioArea);
+      _mainMemory         = new MainMemory(_audioDAC);
+      _processor          = new Processor(microInstructionMemory, constantMemory, _mainMemory);
+      _scheduler          = new Scheduler();
+      _diskController     = new DiskController(_scheduler, _processor.priorityEncoder());
+      _ksecFunctions      = new KSECFunctions(_diskController);
+      _kwdFunctions       = new KWDFunctions(_diskController);
+      _ethernetController = new EthernetController(_scheduler, _processor.priorityEncoder(), AltoII.DEFAULT_HOST_ADDRESS);
+      _ethernetFunctions  = new EthernetFunctions(_ethernetController);
+      _displayController  = new DisplayController(_scheduler, _processor.priorityEncoder());
+      _dwtFunctions       = new DWTFunctions(_displayController);
+      _dhtFunctions       = new DHTFunctions(_displayController);
+      _dvtFunctions       = new DVTFunctions(_displayController);
+      _curtFunctions      = new CURTFunctions(_displayController);
+      _mrtFunctions       = new MRTFunctions(_displayController);
+      connectDevices();
+   }
+
+   public AltoII(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, IOArea ioArea, int hostAddress) {
+      _audioDAC           = new AudioDAC(ioArea);
+      _mainMemory         = new MainMemory(_audioDAC);
+      _processor          = new Processor(microInstructionMemory, constantMemory, _mainMemory);
+      _scheduler          = new Scheduler();
+      _diskController     = new DiskController(_scheduler, _processor.priorityEncoder());
+      _ksecFunctions      = new KSECFunctions(_diskController);
+      _kwdFunctions       = new KWDFunctions(_diskController);
+      _ethernetController = new EthernetController(_scheduler, _processor.priorityEncoder(), hostAddress);
+      _ethernetFunctions  = new EthernetFunctions(_ethernetController);
+      _displayController  = new DisplayController(_scheduler, _processor.priorityEncoder());
+      _dwtFunctions       = new DWTFunctions(_displayController);
+      _dhtFunctions       = new DHTFunctions(_displayController);
+      _dvtFunctions       = new DVTFunctions(_displayController);
+      _curtFunctions      = new CURTFunctions(_displayController);
+      _mrtFunctions       = new MRTFunctions(_displayController);
+      connectDevices();
    }
 
    public final Processor processor() {
@@ -97,6 +121,10 @@ public class AltoII {
 
    public final void connectAudioSink(AudioSink audioSink) {
       _audioDAC.connect(audioSink);
+   }
+
+   public final void attachHostInterface(PacketEncapsulation hostInterface) {
+      _ethernetController.attachHostInterface(hostInterface);
    }
 
    public final void cycle() {

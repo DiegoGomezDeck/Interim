@@ -7,14 +7,16 @@ public class InputDevices implements IOArea {
 
    private static final short UNMAPPED = (short) 0;
 
-   private Keyboard    _keyboard;
-   private UTILIN      _utilin;
-   private MouseMotion _mouseMotion;
+   private Keyboard      _keyboard;
+   private UTILIN        _utilin;
+   private OrganKeyboard _organKeyboard;
+   private MouseMotion   _mouseMotion;
 
    public InputDevices() {
-      _keyboard    = new Keyboard();
-      _utilin      = new UTILIN();
-      _mouseMotion = new MouseMotion();
+      _keyboard      = new Keyboard();
+      _utilin        = new UTILIN();
+      _organKeyboard = new OrganKeyboard();
+      _mouseMotion   = new MouseMotion();
    }
 
    @Override
@@ -24,6 +26,9 @@ public class InputDevices implements IOArea {
       }
       if (UTILIN.isUTILIN(address)) {
          return _utilin.read();
+      }
+      if (OrganKeyboard.isOrganKeyboard(address)) {
+         return _organKeyboard.read();
       }
       return InputDevices.UNMAPPED;
    }

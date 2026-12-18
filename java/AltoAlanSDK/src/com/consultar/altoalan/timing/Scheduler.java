@@ -30,6 +30,20 @@ public class Scheduler {
       previous.setNext(event);
    }
 
+   private void remove(ScheduledEvent event) {
+      if (_first == event) {
+         _first = event.next();
+      }
+      else {
+         ScheduledEvent previous = _first;
+         while (previous.next() != event) {
+            previous = previous.next();
+         }
+         previous.setNext(event.next());
+      }
+      event.setNext(null);
+   }
+
    private boolean isDue(ScheduledEvent event) {
       return event != null && _now >= event.time();
    }
@@ -45,6 +59,13 @@ public class Scheduler {
       }
       event.setTime(_now + delay);
       insert(event);
+   }
+
+   public final void reschedule(ScheduledEvent event, long delay) {
+      if (isWaiting(event)) {
+         remove(event);
+      }
+      schedule(event, delay);
    }
 
    public final void cycle() {

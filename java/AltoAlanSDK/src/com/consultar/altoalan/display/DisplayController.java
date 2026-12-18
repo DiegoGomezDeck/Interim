@@ -212,7 +212,7 @@ public class DisplayController {
       }
    }
 
-   public final void horizontalBlankEnd(long skew) {
+   public final void horizontalBlankEnd() {
       _word = 0;
       if (_csrLoaded) {
          _cursor    = _csr;

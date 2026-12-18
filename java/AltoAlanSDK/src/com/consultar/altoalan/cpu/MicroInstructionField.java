@@ -1,5 +1,6 @@
 package com.consultar.altoalan.cpu;
 
+import com.consultar.altoalan.words.Conversions;
 import com.consultar.altoalan.words.Word16;
 
 public class MicroInstructionField {
@@ -18,6 +19,10 @@ public class MicroInstructionField {
 
    public final boolean isSetIn(int microInstructionWord) {
       return extractFrom(microInstructionWord) != 0;
+   }
+
+   public final int wordOf(int value) {
+      return Conversions.toUnsignedInt(value) << _offset;
    }
 
    public void dispose() {
