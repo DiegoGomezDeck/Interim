@@ -26,6 +26,12 @@
 			path = ../src;
 			sourceTree = "<group>";
 		};
+		5A1C0B57D4E3F2A6B8C9D0E1 /* AltoAlanHost */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = AltoAlanHost;
+			path = ../../AltoAlanHost;
+			sourceTree = "<group>";
+		};
 		BA88666D77808089FC967B37 /* AltoAlanPlatform */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			name = AltoAlanPlatform;
@@ -58,6 +64,7 @@
 				93F6642ED85005FDD62E8084 /* src */,
 				F278071ACCF9A4B304E57EB4 /* AltoAlan */,
 				BA88666D77808089FC967B37 /* AltoAlanPlatform */,
+				5A1C0B57D4E3F2A6B8C9D0E1 /* AltoAlanHost */,
 				4340972D21D5E09AAEF6D1FB /* Support */,
 				C4DCFAC6F8F57BC3732737D1 /* Products */,
 			);
@@ -101,6 +108,7 @@
 				7CA99017A37425C6762A2BC2 /* adapter */,
 				93F6642ED85005FDD62E8084 /* src */,
 				BA88666D77808089FC967B37 /* AltoAlanPlatform */,
+				5A1C0B57D4E3F2A6B8C9D0E1 /* AltoAlanHost */,
 				F278071ACCF9A4B304E57EB4 /* AltoAlan */,
 			);
 			name = AltoAlanTests;
@@ -219,6 +227,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(PROJECT_DIR)/../../AltoAlan",
 					"$(PROJECT_DIR)/../../AltoAlanPlatform",
+					"$(PROJECT_DIR)/../../AltoAlanHost",
 					"$(PROJECT_DIR)/../src",
 					"$(PROJECT_DIR)/adapter",
 				);
@@ -289,6 +298,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(PROJECT_DIR)/../../AltoAlan",
 					"$(PROJECT_DIR)/../../AltoAlanPlatform",
+					"$(PROJECT_DIR)/../../AltoAlanHost",
 					"$(PROJECT_DIR)/../src",
 					"$(PROJECT_DIR)/adapter",
 				);

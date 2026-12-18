@@ -1,6 +1,6 @@
-#include "AltoScreenFake.hpp"
 #include "Display_Emscripten.hpp"
 #include "TestReport.hpp"
+#include "fakes/AltoScreenFake.hpp"
 
 #include <emscripten/val.h>
 
