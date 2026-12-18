@@ -675,21 +675,19 @@ async function testAppOpensARunFromTheUsersComputer(report, browser, origin) {
   await context.close();
 }
 
-async function testAppRunsSmalltalk80OfEachRun(report, browser, origin) {
-  for (const smalltalk80 of SMALLTALK_80_RUNS) {
-    const pack = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', smalltalk80.pack);
-    if (!resourcesPresent() || !fs.existsSync(pack)) {
-      report.log('SKIP app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 (no PROMs or no ' + pack + ')');
-      continue;
-    }
-    const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + smalltalk80.file);
-    const loaded = await loadSmalltalk80(page, smalltalk80.command, smalltalk80.cycle);
-    await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, smalltalk80.file.replace('.json', '-screen.png')) });
-    report.check('app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 at cycle ' + smalltalk80.cycle + ' with "' + smalltalk80.command + '" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
-          loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
-    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-    await context.close();
+async function testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80) {
+  const pack = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', smalltalk80.pack);
+  if (!resourcesPresent() || !fs.existsSync(pack)) {
+    report.log('SKIP app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 (no PROMs or no ' + pack + ')');
+    return;
   }
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + smalltalk80.file);
+  const loaded = await loadSmalltalk80(page, smalltalk80.command, smalltalk80.cycle);
+  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, smalltalk80.file.replace('.json', '-screen.png')) });
+  report.check('app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 at cycle ' + smalltalk80.cycle + ' with "' + smalltalk80.command + '" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
+        loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
 }
 
 async function runningAudioContexts(page) {
@@ -1264,7 +1262,7 @@ function independentChecks(browser, origin) {
     report => testAppDownloadsThePackOfADrive(report, browser, origin),
     report => testAppOpensARunFromTheUsersComputer(report, browser, origin),
     report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
-    report => testAppRunsSmalltalk80OfEachRun(report, browser, origin),
+    ...SMALLTALK_80_RUNS.map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
     report => testAppInWebKit(report, origin)
   ];
 }
