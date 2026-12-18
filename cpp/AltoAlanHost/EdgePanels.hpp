@@ -1,0 +1,42 @@
+#ifndef EdgePanels_hpp
+#define EdgePanels_hpp
+
+#include "Edge.hpp"
+#include "PageRect.hpp"
+
+#include <map>
+#include <set>
+
+
+class EdgePanels {
+private:
+  std::map<Edge, double> _thickness;
+  std::set<Edge>         _open;
+
+  PageRect roomFor(Edge edge, const PageRect& page) const;
+
+public:
+  static constexpr double GRIP = 24;
+
+  void add(Edge edge, double thickness);
+
+  bool has(Edge edge) const;
+
+  bool isOpen(Edge edge) const;
+
+  void open(Edge edge);
+
+  void close(Edge edge);
+
+  PageRect frameIn(Edge edge, const PageRect& page) const;
+
+  PageRect freeIn(const PageRect& page) const;
+
+  PageRect gripIn(Edge edge, const PageRect& bounds) const;
+
+  PageRect contentIn(Edge edge, const PageRect& bounds) const;
+
+};
+
+
+#endif
