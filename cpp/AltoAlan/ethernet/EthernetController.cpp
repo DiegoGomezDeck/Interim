@@ -50,7 +50,9 @@ void EthernetController::connectHostInterface(PacketEncapsulation* hostInterface
 }
 
 void EthernetController::hostPacketReceived(const EthernetPacket& packet) {
-  _nextPackets.enqueue(packet);
+  if (_inputState == EthernetInputState::RECEIVER_WAITING) {
+    _nextPackets.enqueue(packet);
+  }
 }
 
 unsigned short EthernetController::rsnf() const {

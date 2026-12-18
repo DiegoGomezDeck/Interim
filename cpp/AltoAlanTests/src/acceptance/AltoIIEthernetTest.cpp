@@ -21,6 +21,7 @@
 
 static const bool           WITHOUT_PROMS           = !AltoIIPROMs::present();
 static const int            BOOT_CYCLES             = 200000;
+static const int            RECEIVER_STARTED_CYCLES = 1000;
 static const unsigned short BREATH_OF_LIFE          = 0602;
 static const unsigned short TO_BOOT_FROM_HOST_1     = 0177401;
 static const unsigned short TO_BOOT_FROM_HOST_2     = 0177402;
@@ -165,7 +166,7 @@ static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSe
   return program;
 }
 
-TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath-of-Life packet a host interface delivers, destination 377B and 602B in its second word, into locations 1 on, and posts input done with good status in EPLOC (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath-of-Life packet a host interface delivers once it has started the receiver, destination 377B and 602B in its second word, into locations 1 on, and posts input done with good status in EPLOC (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned short      mark = 0135246;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -177,6 +178,9 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
   BreathOfLifeProgram       program = looping(TO_BOOT_FROM_HOST_1, mark);
   hub.plug(&bootServer);
   hub.plug(alto.port());
+  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
+    alto.cycle();
+  }
   bootServer.send(program.packet());
   for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
     alto.cycle();
@@ -185,7 +189,7 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
   CHECK(alto.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
 }
 
-TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boots starts its transmitter with SIO, and the Ethernet microcode sends the Breath-of-Life packet it points EOPLOC at, which the second one Ethernet-boots from (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boots, from a packet sent once its receiver is started, starts its transmitter with SIO, and the Ethernet microcode sends the Breath-of-Life packet it points EOPLOC at, which the second one Ethernet-boots from (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned short      mark = 0135246;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -201,6 +205,10 @@ TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boot
   bootServer.registerReceiver(&bootServerReceiver);
   hub.plug(&bootServer);
   hub.plug(sender.port());
+  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
+    sender.cycle();
+    receiver.cycle();
+  }
   bootServer.send(program.packet());
   hub.plug(receiver.port());
   for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
