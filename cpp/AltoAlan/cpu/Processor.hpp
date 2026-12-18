@@ -129,6 +129,8 @@ public:
 
   ~Processor();
 
+  void configureSystemType(const SystemType* systemType);
+
   void configureControlMemory(const ControlMemoryConfiguration* configuration);
 
   const Registers& registers() const;

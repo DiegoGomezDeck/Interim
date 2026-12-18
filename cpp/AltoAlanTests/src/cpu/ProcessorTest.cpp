@@ -2,6 +2,7 @@
 
 #include "cpu/ALUFunction.hpp"
 #include "cpu/AddressModifier.hpp"
+#include "cpu/AltoISystemType.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/EmulatorFunctions.hpp"
@@ -17,6 +18,7 @@
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/MouseSpy.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
+#include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "words/Word16.hpp"
 
@@ -455,6 +457,33 @@ TEST_CASE("Processor suspends MAR_ until cycle 6 of the reference before: the Al
   for (int cycle = 0; cycle < suspended; cycle++) {
     processor.cycle();
   }
+  CHECK(processor.memoryInterface().mar() == first);
+  processor.cycle();
+  CHECK(processor.memoryInterface().mar() == second);
+}
+
+TEST_CASE("Processor configured as an Alto I suspends MAR_ until cycle 7 of the reference before, as ContrAlto 2 ends an Alto I reference, and stores in cycle 5: the Alto I simple store MAR_, REQUIRED, SUSPEND, SUSPEND, MD_ (manual 2.3)") {
+  const int                  r5        = 5;
+  const int                  r7        = 7;
+  const unsigned short       first     = 01234;
+  const unsigned short       second    = 04321;
+  const int                  suspended = 6;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(r7, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, KEEP), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(r7, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_103B));
+  memory.store(MI_103B, withNext(NO_OPERATION, MI_103B));
+  AltoIMainMemory            mainMemory(&NO_DEVICES);
+  const AltoISystemType      altoI;
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.configureSystemType(&altoI);
+  processor.loadableRegisters().loadR(r5, first);
+  processor.loadableRegisters().loadR(r7, second);
+  for (int cycle = 0; cycle < suspended; cycle++) {
+    processor.cycle();
+  }
+  CHECK(mainMemory.read(first) == second);
   CHECK(processor.memoryInterface().mar() == first);
   processor.cycle();
   CHECK(processor.memoryInterface().mar() == second);
@@ -1579,6 +1608,32 @@ TEST_CASE("Processor signals BLOCK to the running task's functions: its device r
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
   runFirstKSECInstruction(processor);
+  CHECK(functions.blocks() == 1);
+}
+
+TEST_CASE("Processor configured as an Alto I signals BLOCK to the memory refresh task's functions on MAR_ R37, which clears the MRT request on the Alto I; the Alto II XM, the default, needs a BLOCK") {
+  const int                  mrtStart = 010;
+  const int                  r37      = 037;
+  const int                  cycles   = 3;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(mrtStart, microInstructionWord(r37, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP));
+  AltoIMainMemory          mainMemory(&NO_DEVICES);
+  const AltoISystemType    altoI;
+  Processor                altoIIXM(&memory, &NO_CONSTANTS, &mainMemory);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
+  TaskSpecificFunctionsSpy altoIIXMFunctions(0);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.configureSystemType(&altoI);
+  altoIIXM.connect(Task::MRT, &altoIIXMFunctions);
+  processor.connect(Task::MRT, &functions);
+  altoIIXM.assertWakeup(Task::MRT);
+  processor.assertWakeup(Task::MRT);
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    altoIIXM.cycle();
+    processor.cycle();
+  }
+  CHECK(altoIIXMFunctions.blocks() == 0);
   CHECK(functions.blocks() == 1);
 }
 

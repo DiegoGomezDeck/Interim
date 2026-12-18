@@ -48,6 +48,12 @@ Processor::~Processor() {
   delete _memoryInterface;
 }
 
+void Processor::configureSystemType(const SystemType* systemType) {
+  delete _memoryInterface;
+  _memoryInterface = systemType->newMemoryInterface(_mainMemory);
+  _systemType      = systemType;
+}
+
 const Registers& Processor::registers() const {
   return _registers;
 }
