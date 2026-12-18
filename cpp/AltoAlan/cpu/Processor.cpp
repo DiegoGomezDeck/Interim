@@ -192,7 +192,7 @@ bool Processor::switchesTask(const MicroInstruction& instruction, Task task) con
   return instruction.f1() == SpecialFunction1::TASK && task == _lastExecutedTask;
 }
 
-bool Processor::isRAMRelated(Task task) const {
+bool Processor::usesRAMRelatedFunctions(Task task) const {
   return task == Task::EMULATOR;
 }
 
@@ -213,26 +213,26 @@ int Processor::execute(const MicroInstruction& instruction, Task task, int addre
 }
 
 void Processor::completeSWMODE(Task task) {
-  if (isRAMRelated(task)) {
+  if (usesRAMRelatedFunctions(task)) {
     _ramRelatedFunctions.completeSWMODE(task);
   }
 }
 
 unsigned short Processor::completeRDRAM(unsigned short busWord, Task task, int address) {
-  if (!isRAMRelated(task)) {
+  if (!usesRAMRelatedFunctions(task)) {
     return busWord;
   }
   return _ramRelatedFunctions.completeRDRAM(busWord, address);
 }
 
 void Processor::completeWRTRAM(unsigned short aluWord, Task task) {
-  if (isRAMRelated(task)) {
+  if (usesRAMRelatedFunctions(task)) {
     _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluWord);
   }
 }
 
 void Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
-  if (isRAMRelated(task) && RAMRelatedFunctions::isRAMRelated(instruction.f1())) {
+  if (usesRAMRelatedFunctions(task) && RAMRelatedFunctions::isRAMRelated(instruction.f1())) {
     _ramRelatedFunctions.executeF1(instruction.f1(), busWord);
     return;
   }
@@ -305,14 +305,18 @@ void Processor::loadR(const MicroInstruction& instruction, unsigned short shifte
 void Processor::loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord) {
   if (instruction.loadT()) {
     _registers.loadT(instruction.loadTFromALU() ? aluWord : busWord);
-    _controlRAM.loadAddress(aluWord);
+    loadControlRAMAddressRegister(aluWord);
   }
+}
+
+void Processor::loadControlRAMAddressRegister(unsigned short aluWord) {
+  _controlRAM.loadAddress(aluWord);
 }
 
 void Processor::loadL(const MicroInstruction& instruction, const ALUOutput& aluOutput, Task task) {
   if (instruction.loadL()) {
     _registers.loadL(aluOutput.word());
-    if (isRAMRelated(task)) {
+    if (usesRAMRelatedFunctions(task)) {
       _registers.loadM(aluOutput.word());
     }
     _registers.loadALUC0(aluOutput.carry());

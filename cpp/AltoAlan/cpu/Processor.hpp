@@ -69,7 +69,7 @@ private:
 
   bool switchesTask(const MicroInstruction& instruction, Task task) const;
 
-  bool isRAMRelated(Task task) const;
+  bool usesRAMRelatedFunctions(Task task) const;
 
   unsigned short bus(const MicroInstruction& instruction, Task task);
 
@@ -93,6 +93,8 @@ private:
   void loadR(const MicroInstruction& instruction, unsigned short shifterOutput, Task task);
 
   void loadT(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord);
+
+  void loadControlRAMAddressRegister(unsigned short aluWord);
 
   void loadL(const MicroInstruction& instruction, const ALUOutput& aluOutput, Task task);
 
