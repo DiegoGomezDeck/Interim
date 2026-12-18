@@ -1,3 +1,4 @@
+#import "AltoKeyboardView.h"
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
@@ -19,6 +20,8 @@
 static const CGRect  IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
 static const CGPoint AT_RIGHT_EDGE    = { 830, 600 };
 static const CGPoint LEFTWARDS        = { -100, 0 };
+static const CGPoint AT_BOTTOM_EDGE   = { 417, 1190 };
+static const CGPoint UPWARDS          = { 0, -100 };
 static const CGFloat HALF_POINT       = 0.5;
 
 @interface PointerLockCounter : AltoViewController
@@ -166,6 +169,30 @@ static const CGFloat HALF_POINT       = 0.5;
   XCTAssertEqualWithAccuracy(CGRectGetMidX(_screenView.frame), 317, HALF_POINT);
 }
 
+- (void)testShowsTheAltoKeyboardInThePanelOfTheBottomEdge {
+  [self layOutThePage];
+  XCTAssertNotNil([self keyboard]);
+}
+
+- (void)testShrinksTheScreenIntoThePageTheKeyboardLeavesFree {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_BOTTOM_EDGE by:UPWARDS];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 914)), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
+- (void)testPressesTheAltoKeysTouchedOnTheKeyboard {
+  [self layOutThePage];
+  [_controller.panels swipeFrom:AT_BOTTOM_EDGE by:UPWARDS];
+  [_controller.view layoutIfNeeded];
+  AltoKeyboardView* keyboard = [self keyboard];
+  NSObject*         finger   = [[NSObject alloc] init];
+  [keyboard touch:finger beganAt:CGPointMake(CGRectGetMidX(keyboard.bounds), CGRectGetMaxY(keyboard.bounds) - 20)];
+  XCTAssertTrue(_paced->pacer()->isAnyKeyDown());
+  [keyboard touchEnded:finger];
+  XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
+}
+
 - (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFrom {
   XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
 }
@@ -212,6 +239,15 @@ static const CGFloat HALF_POINT       = 0.5;
   for (UIView* view in [controller.panels panelAtEdge:Edge::RIGHT].subviews) {
     if ([view isKindOfClass:RightPanelView.class]) {
       return (RightPanelView*) view;
+    }
+  }
+  return nil;
+}
+
+- (AltoKeyboardView*)keyboard {
+  for (UIView* view in [_controller.panels panelAtEdge:Edge::BOTTOM].subviews) {
+    if ([view isKindOfClass:AltoKeyboardView.class]) {
+      return (AltoKeyboardView*) view;
     }
   }
   return nil;

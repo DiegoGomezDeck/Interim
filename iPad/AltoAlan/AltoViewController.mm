@@ -1,5 +1,6 @@
 #import "AltoViewController.h"
 
+#import "AltoKeyboardView.h"
 #import "AltoScreenView.h"
 #import "EdgePanelsController.h"
 #import "InputDevices_iPad.hpp"
@@ -8,8 +9,9 @@
 
 #include "Edge.hpp"
 
-static const CGFloat   RIGHT_PANEL   = 200;
-static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever it had in memory is lost.";
+static const CGFloat   RIGHT_PANEL    = 200;
+static const CGFloat   KEYBOARD_PANEL = 280;
+static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever it had in memory is lost.";
 
 @implementation AltoViewController {
   AltoScreenView*    _screenView;
@@ -17,6 +19,7 @@ static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever 
   HardwareMouse*     _mouse;
   TouchMouse*        _touchMouse;
   RightPanelView*    _rightPanel;
+  AltoKeyboardView*  _keyboard;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input {
@@ -27,6 +30,7 @@ static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever 
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
     _rightPanel   = [[RightPanelView alloc] initWithListener:input];
+    _keyboard     = [[AltoKeyboardView alloc] initWithListener:input];
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
     [self lockPointerAgainOn:UISceneDidActivateNotification];
@@ -40,6 +44,7 @@ static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever 
   [self.view addSubview:_screenView];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
   [_panels addPanel:_rightPanel atEdge:Edge::RIGHT thickness:RIGHT_PANEL];
+  [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:KEYBOARD_PANEL];
 }
 
 - (void)viewDidLayoutSubviews {
