@@ -33,7 +33,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
   (`requestAnimationFrame` at the next refresh of an emulated display; 60 Hz is headless Chrome's own) and checks that
-  it runs at real time, 0.85..1.05× a real Alto's cycles per second.
+  it runs at real time, 0.85..1.05× a real Alto's cycles per second (a debug build, too slow for real time, only no
+  faster than 1.05×).
 
 ## Build, test, run
 
