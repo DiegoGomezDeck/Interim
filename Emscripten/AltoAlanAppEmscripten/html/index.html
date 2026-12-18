@@ -13,6 +13,20 @@
       #altoBanner { margin: 0; font: 12px/1.2 monospace; color: #ccc; }
       #altoSpeed { margin-top: 8px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: #ccc; }
       #altoSpeed.slow { color: #f66; }
+      #altoActivity { margin-top: 10px; width: 606px; box-sizing: border-box; padding: 8px 10px; background: #191919; color: #efefef; font: 12px sans-serif; font-variant-numeric: tabular-nums; border-radius: 4px; }
+      #altoActivity .heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+      #altoActivity .note { color: #9c9c9c; }
+      #activityState { font-weight: bold; }
+      #activityBar { display: flex; gap: 2px; height: 12px; margin-bottom: 6px; background: #2a2a2a; border-radius: 4px; overflow: hidden; }
+      #activityBar span { display: block; height: 100%; min-width: 0; }
+      #activityTasks { display: grid; grid-template-columns: repeat(4, auto auto); gap: 2px 10px; margin-bottom: 6px; justify-content: start; }
+      #activityTasks [data-task] { display: contents; }
+      #activityTasks .name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: var(--group); }
+      #activityTasks .cycles { text-align: right; color: #9c9c9c; }
+      #altoActivity .row { margin-top: 4px; }
+      #altoActivity .light { display: inline-block; padding: 0 4px; margin-left: 4px; border-radius: 3px; background: #2a2a2a; color: #6c6c6c; }
+      #altoActivity .light.lit { background: #efefef; color: #191919; }
+      #altoActivity code { font: 12px monospace; }
     </style>
   </head>
   <body>
@@ -26,6 +40,18 @@
       <div>
         <canvas id="altoScreen" width="606" height="808"></canvas>
         <div id="altoSpeed"></div>
+        <section id="altoActivity" aria-label="Hardware activity">
+          <div class="heading">
+            <span>Hardware activity, per frame <span class="note">(emulator aid: a real Alto has no such lamps)</span></span>
+            <span id="activityState">Idle</span>
+          </div>
+          <div id="activityBar" role="img" aria-label="Cycles of each task in the last frame"></div>
+          <div id="activityTasks"></div>
+          <div class="row">Emulator MPC <code id="activityMPC">-</code> · Nova PC <code id="activityPC">-</code><span id="activityPCMoving" class="light">moving</span></div>
+          <div class="row">DP0<span id="dp0Read" class="light">read</span><span id="dp0Write" class="light">write</span><span id="dp0Seek" class="light">seek</span> <span id="dp0Place">no pack</span></div>
+          <div class="row">DP1<span id="dp1Read" class="light">read</span><span id="dp1Write" class="light">write</span><span id="dp1Seek" class="light">seek</span> <span id="dp1Place">no pack</span></div>
+          <div class="row">DAC <span id="activityDAC">0</span> samples/frame</div>
+        </section>
       </div>
       <pre id="altoBanner"></pre>
     </div>
@@ -85,6 +111,106 @@
           .catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 
+      var EMULATOR_GROUP = { name: "emulator", colour: "#338ced" };
+      var DISK_GROUP     = { name: "disk", colour: "#e76624" };
+      var ETHERNET_GROUP = { name: "Ethernet", colour: "#00a888" };
+      var REFRESH_GROUP  = { name: "memory refresh", colour: "#d28e05" };
+      var DISPLAY_GROUP  = { name: "display", colour: "#e24d8b" };
+      var OTHER_GROUP    = { name: "other", colour: "#9887ef" };
+      var TASK_GROUPS    = {
+        emulator: EMULATOR_GROUP,
+        KSEC: DISK_GROUP,
+        KWD: DISK_GROUP,
+        ETHER: ETHERNET_GROUP,
+        MRT: REFRESH_GROUP,
+        DWT: DISPLAY_GROUP,
+        DHT: DISPLAY_GROUP,
+        DVT: DISPLAY_GROUP,
+        CURT: DISPLAY_GROUP
+      };
+
+      function groupOf(task) {
+        return TASK_GROUPS[task.name] || OTHER_GROUP;
+      }
+
+      function taskKey(task) {
+        return task.name === "unused" ? task.title : task.name;
+      }
+
+      function showTaskRow(task) {
+        var key = taskKey(task);
+        var row = document.querySelector('#activityTasks [data-task="' + key + '"]');
+        if (row === null) {
+          row = document.createElement("div");
+          row.dataset.task = key;
+          row.style.setProperty("--group", groupOf(task).colour);
+          var name = document.createElement("span");
+          name.className = "name";
+          name.textContent = task.name === "unused" ? task.title : task.name;
+          name.title = task.title + " task (" + groupOf(task).name + ")";
+          var cycles = document.createElement("span");
+          cycles.className = "cycles";
+          row.append(name, cycles);
+          document.getElementById("activityTasks").append(row);
+        }
+        row.querySelector(".cycles").textContent = task.cycles.toLocaleString("en-US");
+      }
+
+      function showTaskBar(activity) {
+        var bar = document.getElementById("activityBar");
+        var groups = [];
+        activity.tasks.forEach(function(task) {
+          var group = groupOf(task);
+          var shown = groups.find(function(other) { return other.group === group; });
+          if (shown === undefined) {
+            shown = { group: group, cycles: 0 };
+            groups.push(shown);
+          }
+          shown.cycles += task.cycles;
+        });
+        bar.replaceChildren.apply(bar, groups.filter(function(shown) { return shown.cycles > 0; }).map(function(shown) {
+          var segment = document.createElement("span");
+          var share = activity.cycles > 0 ? shown.cycles / activity.cycles : 0;
+          segment.style.width = (100 * share).toFixed(2) + "%";
+          segment.style.background = shown.group.colour;
+          segment.title = shown.group.name + ": " + shown.cycles.toLocaleString("en-US") + " cycles, " + (100 * share).toFixed(1) + "%";
+          return segment;
+        }));
+      }
+
+      function light(id, lit) {
+        document.getElementById(id).classList.toggle("lit", lit);
+      }
+
+      function placeOf(drive) {
+        if (!drive.loaded) {
+          return "no pack";
+        }
+        if (drive.cylinder < 0) {
+          return "loaded";
+        }
+        return "cylinder " + drive.cylinder + " · head " + drive.head + " · sector " + drive.sector;
+      }
+
+      function showDrive(drive) {
+        var id = drive.name.toLowerCase();
+        light(id + "Read", drive.read);
+        light(id + "Write", drive.write);
+        light(id + "Seek", drive.seek);
+        document.getElementById(id + "Place").textContent = placeOf(drive);
+      }
+
+      function showActivity(activity) {
+        document.getElementById("activityState").textContent = activity.halted ? "Halted" : "Running";
+        activity.tasks.forEach(showTaskRow);
+        showTaskBar(activity);
+        document.getElementById("activityMPC").textContent = activity.mpc;
+        document.getElementById("activityPC").textContent = activity.pc;
+        light("activityPCMoving", activity.pcMoving);
+        activity.drives.forEach(showDrive);
+        document.getElementById("activityDAC").textContent = activity.dac;
+      }
+
       var Module = {
         onRuntimeInitialized: function() {
           window.altoAlanReady = true;
@@ -97,6 +223,9 @@
           var speed = document.getElementById("altoSpeed");
           speed.textContent = text;
           speed.classList.toggle("slow", belowRealTime);
+        },
+        onAltoActivity: function(json) {
+          showActivity(JSON.parse(json));
         },
         onAltoHalted: function(reason, cycles) {
           window.altoAlanHalt = { reason: reason, cycles: cycles };

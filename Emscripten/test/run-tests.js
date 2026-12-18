@@ -59,6 +59,8 @@ const SHOWN_RATIO = /(\d+\.\d\d)× real time/;
 
 const LIGHT_RED = 'rgb(255, 102, 102)';
 
+const ACTIVITY_SAMPLE_MILLIS = 20;
+
 const SLOW_DISPLAY_HERTZ = 10;
 
 const SLOW_SPEED_TIMEOUT_MILLIS = 5000;
@@ -280,6 +282,64 @@ function recordAudioContexts() {
   };
 }
 
+function recordActivityPanel(sampleMillis) {
+  window.altoAlanActivity = { samples: 0, emulator: 0, tasks: {}, pcs: [], pcMoving: false, lights: {}, places: {}, states: [], dac: [] };
+  const text = id => { const element = document.getElementById(id); return element === null ? null : element.textContent; };
+  const lit = id => { const element = document.getElementById(id); return element !== null && element.classList.contains('lit'); };
+  setInterval(() => {
+    const seen = window.altoAlanActivity;
+    if (document.getElementById('altoActivity') === null) {
+      return;
+    }
+    seen.samples++;
+    for (const row of document.querySelectorAll('#activityTasks [data-task]')) {
+      const cycles = Number(row.querySelector('.cycles').textContent.replace(/,/g, ''));
+      seen.tasks[row.dataset.task] = Math.max(seen.tasks[row.dataset.task] || 0, cycles);
+    }
+    const pc = text('activityPC');
+    if (seen.pcs[seen.pcs.length - 1] !== pc) {
+      seen.pcs.push(pc);
+    }
+    seen.pcMoving = seen.pcMoving || lit('activityPCMoving');
+    for (const light of ['dp0Read', 'dp0Write', 'dp0Seek', 'dp1Read', 'dp1Write', 'dp1Seek']) {
+      seen.lights[light] = seen.lights[light] || lit(light);
+    }
+    seen.places.dp0 = text('dp0Place');
+    seen.places.dp1 = text('dp1Place');
+    const state = text('activityState');
+    if (seen.states[seen.states.length - 1] !== state) {
+      seen.states.push(state);
+    }
+    seen.dac.push(text('activityDAC'));
+    seen.dac = seen.dac.slice(-5);
+  }, sampleMillis);
+}
+
+async function checkActivityPanel(page) {
+  const seen = await page.evaluate(() => window.altoAlanActivity);
+  const pcs  = seen.pcs.filter(pc => pc !== null && pc !== '-');
+  check('app: the activity panel shows the emulator\'s cycles each frame while xmsmall.dsk boots', seen.samples > 0 && seen.tasks.emulator > 0, JSON.stringify({ samples: seen.samples, emulator: seen.tasks.emulator }));
+  check('app: the activity panel shows the disk sector, memory refresh, cursor, display and disk word tasks running', ['KSEC', 'MRT', 'CURT', 'DWT', 'DHT', 'DVT', 'KWD'].every(task => seen.tasks[task] > 0), JSON.stringify(seen.tasks));
+  check('app: the activity panel shows the Nova PC in octal, changing, with its moving light lit', pcs.length > 1 && pcs.every(pc => /^[0-7]+$/.test(pc)) && seen.pcMoving, JSON.stringify({ pcs: pcs.slice(0, 5), moving: seen.pcMoving }));
+  check('app: the activity panel lights DP0\'s read and seek lights while xmsmall.dsk boots, and none of DP1, which has no pack', seen.lights.dp0Read && seen.lights.dp0Seek && !seen.lights.dp1Read && !seen.lights.dp1Write && !seen.lights.dp1Seek, JSON.stringify(seen.lights));
+  check('app: the activity panel shows where DP0\'s heads are, and that DP1 has no pack', /^cylinder \d+ · head [01] · sector \d+$/.test(seen.places.dp0) && seen.places.dp1 === 'no pack', JSON.stringify(seen.places));
+  check('app: the activity panel says the Alto is running', seen.states[seen.states.length - 1] === 'Running', JSON.stringify(seen.states));
+  const bar = await page.evaluate(() => Array.from(document.querySelectorAll('#activityBar span')).map(segment => segment.style.background));
+  check('app: the activity panel\'s bar has one segment per group of tasks that ran (emulator, disk, Ethernet, memory refresh, display, other), each its own colour', bar.length > 1 && bar.length <= 6 && new Set(bar).size === bar.length, JSON.stringify(bar));
+  check('app: the activity panel shows the DAC\'s samples per frame, none from the Executive', seen.dac.length > 0 && seen.dac.every(samples => samples === '0'), JSON.stringify(seen.dac));
+}
+
+async function testAppShowsAnIdleActivityPanel(browser, origin) {
+  const { context, page, log } = await openApp(browser, origin);
+  const panel = await page.evaluate(() => {
+    const element = document.getElementById('altoActivity');
+    return element === null ? null : { note: element.textContent.includes('emulator aid'), state: document.getElementById('activityState').textContent };
+  });
+  check('app: shows a hardware activity panel before Start, idle, marked as an emulator aid that a real Alto does not have', panel !== null && panel.note && panel.state === 'Idle', JSON.stringify(panel));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function audioContexts(page) {
   return page.evaluate(() => window.altoAlanAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime })));
 }
@@ -381,7 +441,7 @@ async function testAppBootsXMSMALL(browser, origin) {
     console.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
-  const { context, page, log } = await openApp(browser, origin, [recordAudioContexts]);
+  const { context, page, log } = await openApp(browser, origin, [recordAudioContexts, [recordActivityPanel, ACTIVITY_SAMPLE_MILLIS]]);
   await startXMSMALL(page);
   const started = Date.now();
   const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
@@ -396,6 +456,7 @@ async function testAppBootsXMSMALL(browser, origin) {
   const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
   check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
   await checkSpeedColourAgreesWithItsRatio(page);
+  await checkActivityPanel(page);
   const cursorTip = await pointAt(page, 0, 0);
   const middle = await pointAt(page, 303, 404);
   check('app: shows the cursor arrow at 0,0', cursorTip === BLACK, cursorTip);
@@ -608,6 +669,7 @@ function launchOptions() {
     }
     await testAppWaitsForPROMs(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
+    await testAppShowsAnIdleActivityPanel(browser, origin);
     await testAppBootsXMSMALL(browser, origin);
     await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
     await testAppInWebKit(origin);

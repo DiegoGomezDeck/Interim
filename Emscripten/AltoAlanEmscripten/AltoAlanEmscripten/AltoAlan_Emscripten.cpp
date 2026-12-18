@@ -1,5 +1,6 @@
 #include "AltoAlan_Emscripten.hpp"
 
+#include "ActivityJSON.hpp"
 #include "SpeedText.hpp"
 
 #include <emscripten/emscripten.h>
@@ -23,6 +24,7 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _alto(&_microcode, &_constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
+  _activity(&_alto, &_runner),
   _pacer(),
   _display(canvasID, &_screen),
   _input(canvasID, &_devices),
@@ -30,11 +32,11 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _audioOutput()
 {
   _alto.connectMouse(_devices.mouse());
-  _dac.connect(_audioOutput.sink());
+  _activity.connectAudioSink(&_dac, _audioOutput.sink());
 }
 
 void AltoAlan_Emscripten::loadPack(DiskUnit unit, DiskPack* pack) {
-  _alto.loadPack(unit, pack);
+  _activity.loadPack(unit, pack);
 }
 
 void AltoAlan_Emscripten::start() {
@@ -50,6 +52,8 @@ void AltoAlan_Emscripten::step() {
   _input.elapse(cycles);
   _display.show();
   measureSpeed(startMillis);
+  reportActivity();
+  _activity.startFrame();
   if (_runner.isHalted()) {
     emscripten_cancel_main_loop();
     reportHalt();
@@ -77,5 +81,12 @@ void AltoAlan_Emscripten::reportSpeed() const {
   val onSpeed = val::module_property("onAltoSpeed");
   if (!onSpeed.isUndefined()) {
     onSpeed(SpeedText::withFrameTime(_speedMeter.speed()), _speedMeter.speed().isBelowRealTime());
+  }
+}
+
+void AltoAlan_Emscripten::reportActivity() const {
+  val onActivity = val::module_property("onAltoActivity");
+  if (!onActivity.isUndefined()) {
+    onActivity(ActivityJSON::of(_activity, _runner.isHalted()));
   }
 }

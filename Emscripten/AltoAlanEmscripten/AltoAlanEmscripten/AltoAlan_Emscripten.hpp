@@ -1,6 +1,7 @@
 #ifndef AltoAlan_Emscripten_hpp
 #define AltoAlan_Emscripten_hpp
 
+#include "AltoIIActivity.hpp"
 #include "AltoIIRunner.hpp"
 #include "AudioOutput_Emscripten.hpp"
 #include "Display_Emscripten.hpp"
@@ -31,6 +32,7 @@ private:
   AltoII                    _alto;
   FrameBufferScreen         _screen;
   AltoIIRunner              _runner;
+  AltoIIActivity            _activity;
   RealTimePacer             _pacer;
   Display_Emscripten        _display;
   InputDevices_Emscripten   _input;
@@ -42,6 +44,8 @@ private:
   void measureSpeed(double startMillis);
 
   void reportSpeed() const;
+
+  void reportActivity() const;
 
 public:
   AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms);
