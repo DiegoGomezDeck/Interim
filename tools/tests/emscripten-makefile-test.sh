@@ -57,6 +57,10 @@ assertEquals "-sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100 -sMIN_SAFARI_VER
    "$(linkCommands | grep -o -E -e '-sMIN_[A-Z]+_VERSION=[0-9]+' | sort -u | tr '\n' ' ' | sed 's/ $//')" \
    "tests links for Safari 15.2, Chrome 95 and Firefox 100, the first with WebAssembly exception handling"
 
+planMake MODE=release app
+assertEquals "cp AltoAlanAppEmscripten/html/runs/xmsmall.json ${BUILD}/app/runs/xmsmall.json" "$(grep -e '^cp .*runs/xmsmall.json' "${FAKES}/plan")" \
+   "app copies the page's folders too, as its runs/"
+
 planMake MODE=release unit-test PLATFORM=native
 assertEquals "${BUILD}/unit-native/AltoAlanEmscriptenUnitTests" "$(linkCommands | tail -1)" \
    "unit-test PLATFORM=native builds the host's doctest suite with clang++ and runs it"

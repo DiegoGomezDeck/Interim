@@ -95,7 +95,7 @@ LIB_OBJECTS          := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(H
 BROWSER_TEST_OBJECTS := $(foreach s,$(BROWSER_TEST_SOURCES),$(call wasmObject,$(s)))
 APP_OBJECTS          := $(foreach s,$(APP_SOURCES),$(call wasmObject,$(s)))
 APP_JS               := $(BUILD_DIR)/app/AltoAlanAppEmscripten.js
-APP_FILES            := $(patsubst $(APP_DIR)/html/%,$(BUILD_DIR)/app/%,$(wildcard $(APP_DIR)/html/*))
+APP_FILES            := $(patsubst $(APP_DIR)/html/%,$(BUILD_DIR)/app/%,$(shell find $(APP_DIR)/html -type f))
 APP_LDFLAGS          := -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS
 LIB                  := $(BUILD_DIR)/libAltoAlanEmscripten.a
 BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
