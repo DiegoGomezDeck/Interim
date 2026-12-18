@@ -161,5 +161,10 @@ commitRegeneratedJava() {
 }
 
 clean() {
+   local attempt
+   for attempt in 1 2 3 4 5; do
+      rm -rf "${ROOT}/build" 2> /dev/null && return 0
+      sleep 1
+   done
    rm -rf "${ROOT}/build"
 }
