@@ -3,6 +3,9 @@
 
 
 class RealTimePacer {
+public:
+  static constexpr double MAX_FRAME_MILLIS = 50;
+
 private:
   bool   _started;
   double _previousMillis;

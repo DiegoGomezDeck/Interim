@@ -42,3 +42,12 @@ TEST_CASE("RealTimePacer carries the fraction of a cycle to the next frame, so a
   CHECK(isOneSecondOfCycles(cyclesInOneSecondOfFrames(33)));
   CHECK(isOneSecondOfCycles(cyclesInOneSecondOfFrames(241)));
 }
+
+TEST_CASE("RealTimePacer runs at most MAX_FRAME_MILLIS, 50 ms, three 60 Hz frames, after a slow frame or a hidden tab, and owes nothing for the rest") {
+  RealTimePacer pacer;
+  pacer.cyclesFor(5000);
+
+  CHECK(RealTimePacer::MAX_FRAME_MILLIS == 50);
+  CHECK(pacer.cyclesFor(10000) == 294117);
+  CHECK(pacer.cyclesFor(10000 + SIXTY_HERTZ_FRAME_MILLIS) == 98039);
+}

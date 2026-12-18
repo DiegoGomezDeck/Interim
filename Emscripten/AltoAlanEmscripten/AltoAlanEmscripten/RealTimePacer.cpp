@@ -2,6 +2,8 @@
 
 #include "timing/Scheduler.hpp"
 
+#include <algorithm>
+
 
 static const double NANOSECONDS_PER_MILLI = 1000000;
 static const double CYCLES_PER_MILLI      = NANOSECONDS_PER_MILLI / Scheduler::CYCLE_NANOSECONDS;
@@ -14,7 +16,7 @@ RealTimePacer::RealTimePacer() :
 }
 
 int RealTimePacer::cyclesFor(double nowMillis) {
-  _owedCycles += CYCLES_PER_MILLI * millisSincePreviousFrame(nowMillis);
+  _owedCycles += CYCLES_PER_MILLI * std::min(millisSincePreviousFrame(nowMillis), MAX_FRAME_MILLIS);
   return takeWholeOwedCycles();
 }
 
