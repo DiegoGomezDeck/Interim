@@ -107,7 +107,7 @@ void DisplayController::verticalBlankScanline(long long skew) {
   if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
     endVerticalBlank(skew);
   } else {
-    _scheduler->schedule(&_verticalBlankScanline, VERTICAL_BLANK_SCANLINE_NANOSECONDS);
+    _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS);
   }
 }
 
@@ -188,7 +188,7 @@ void DisplayController::startField() {
   _scanline       = _evenField ? 0 : 1;
   _blankScanlines = 0;
   _fifo.clear();
-  _scheduler->schedule(&_verticalBlankScanline, VERTICAL_BLANK_SCANLINE_NANOSECONDS);
+  _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS);
 }
 
 int DisplayController::scanlineWords() const {
