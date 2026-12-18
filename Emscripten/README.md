@@ -31,9 +31,11 @@ This folder is outside `cpp/`, so Babel never converts it.
     that keeps its columns.
   - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
+  - `DiskPackImage`: a `DiskPack` as the `.dsk` image `DiskPackFile` reads, with what the Alto wrote into it (see
+    "Download pack" below).
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
     page starts).
-- `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`; logs the `AltoBanner` as one monospace message and shows it
+- `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas) and `html/index.html`.
 - `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
@@ -45,8 +47,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   at half speed. It checks the page's URL and drives (see "The page and its URL"), the pack lists served by a route: with
   the resources, `disk0`/`disk`, `disk1`, `none`, a missing pack, a reset per drive change, a pack from the computer
   through the file chooser; with or without them, a missing `resources`, the dropdowns, the URL written with
-  `replaceState`, the dropdowns disabled until the runtime is ready. `run-tests.js` serves the checkout's `restricted/`
-  under the page, as `serve-wasm.sh` does.
+  `replaceState`, the dropdowns disabled until the runtime is ready, Download pack (see "Download pack").
+  `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
 
 ## Build, test, run
 
@@ -118,6 +120,16 @@ and both drives' packs, as they were fetched, so what the Alto wrote on them is 
 in the URL with `history.replaceState`, so the link boots the same packs; a pack from the computer cannot go in the
 URL, and the status says so. The dropdowns cannot be changed until the runtime is ready. When the PROMs or a pack
 cannot be fetched, the status says which and from where.
+
+### Download pack
+
+Each drive has a Download pack button, enabled while an Alto runs with a pack in that drive. It downloads the pack as
+the Alto has it then, what it wrote included, named as the pack (`xmsmall.dsk`, or the name of the file from the
+computer): `DiskPackFile` keeps the Alto's writes in its copy of the image, never in its file, so `packImage(unit)`
+(embind) asks `DiskPackImage` for that copy in the `.dsk` format (per sector one zero word, then the header, label and
+data words, low byte first), and the page saves it with a `Blob` and an `<a download>`. Nothing is kept in the browser:
+a reset or a reload goes back to the served or chosen pack, and the downloaded one boots again through From my
+computer…. While the canvas holds the pointer, Esc frees it to reach the button.
 
 ## Hardware activity
 
