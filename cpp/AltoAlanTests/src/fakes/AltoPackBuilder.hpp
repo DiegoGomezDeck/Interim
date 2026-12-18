@@ -18,6 +18,10 @@ private:
   static const int WRITTEN_HIGH  = 2;
   static const int WRITTEN_LOW   = 3;
   static const int NAME          = 6;
+  static const int SYSDIR_VDA    = 1;
+  static const int FILE_ENTRY    = 1 << 10;
+  static const int ENTRY_WORDS   = 6;
+  static const int LEADER_WORD   = 5;
 
   DiskPackFake& _pack;
 
@@ -64,6 +68,15 @@ public:
       const bool isLast = index + 1 == vdas.size();
       writeLabel(vdas[index], NEXT_RDA, isLast ? 0 : rdaOf(vdas[index + 1]));
       writeByteCount(vdas[index], isLast ? lastPageBytes : PAGE_BYTES);
+    }
+  }
+
+  void writeSysDir(int dataVDA, const std::vector<int>& leaderVDAs) {
+    chainPages({SYSDIR_VDA, dataVDA}, (int) leaderVDAs.size() * ENTRY_WORDS * 2);
+    for (size_t index = 0; index < leaderVDAs.size(); index++) {
+      const int entry = (int) index * ENTRY_WORDS;
+      writeData(dataVDA, entry, FILE_ENTRY | ENTRY_WORDS);
+      writeData(dataVDA, entry + LEADER_WORD, (unsigned short) leaderVDAs[index]);
     }
   }
 
