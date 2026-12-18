@@ -14,15 +14,15 @@ SpeedMeter::SpeedMeter(double windowMillis) :
 
 bool SpeedMeter::frameRan(long long cycles, double startMillis, double endMillis) {
   if (!_started) {
-    startWindow(cycles, endMillis);
+    startWindow(cycles, startMillis);
     return false;
   }
   countFrame(startMillis, endMillis);
-  if (!windowIsOver(endMillis)) {
+  if (!windowIsOver(startMillis)) {
     return false;
   }
-  _speed = Speed(cycles - _startCycles, endMillis - _startMillis, _frames, _frameMillis);
-  startWindow(cycles, endMillis);
+  _speed = Speed(cycles - _startCycles, startMillis - _startMillis, _frames, _frameMillis);
+  startWindow(cycles, startMillis);
   return true;
 }
 
