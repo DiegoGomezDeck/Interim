@@ -12,9 +12,8 @@ Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePa
 the handle that faces the screen) back towards the edge hides it, and several may be open at once. While a panel is
 open, the antialiased screen shrinks, in its proportions, into the page the panels leave free, and the pixel perfect one
 keeps its size and moves to the middle of that page, never off the page. The right edge, 360 points wide, has the Runs button at
-its top, the info of the run below it and the mouse buttons, keys of 64 points side by side, at its bottom
-(`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard and the left edge the Alto's
-keyset. When the Alto halts, the right panel opens by itself to show why.
+its top and the info of the run below it, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the
+bottom edge the Alto keyboard with Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When the Alto halts, the right panel opens by itself to show why.
 
 ## Info
 
@@ -62,12 +61,17 @@ hands it to `PacedInput`, whose `PastedText` types it on the Alto as the web doe
 waits or is held, a line break as RETURN, skipping what the Alto keyboard cannot type, up to 16384 keystrokes. An
 empty clipboard types nothing.
 
-With none, the bottom panel (280 points) draws the Alto's own keyboard (`AltoKeyboardView`, laid out by
-`AltoKeyboardLayout`): the 61 keys of the Microswitch keyboard in its five rows, the three blank keys too, at the right
-end of the top, RETURN and right shift rows. A key is held while a finger touches it, several at once, as shift and a
-letter (`AltoKeyTouches`), and is released when the last finger on it lifts; a finger that slides keeps the key it
-touched first, as a finger resting on a real key would. Its keys go through the same `InputPacer` as those of a
-hardware keyboard.
+With none, the bottom panel (280 points: its grip and 256 for `KeyboardPanelView`, laid out by `KeyboardPanelLayout`)
+has a row of 52 points with Paste at its left, as wide as the left shift, and RED, YELLOW and BLUE in the rest, and under
+it the Alto's own keyboard (`AltoKeyboardView`, laid out by `AltoKeyboardLayout`): the 61 keys of the Microswitch
+keyboard in its five rows, the three blank keys too, at the right end of the top, RETURN and right shift rows. The keys
+keep the width they had without the row, 44.8 points on an 11-inch iPad, and are 36 points tall. The bottom blank key is
+SWAT, labelled in red: the Alto OS aborts the running program when it is pressed with left shift, and enters the Swat
+debugger with CTRL and left shift too. Abort, in red right of the space bar, holds left shift and SWAT together while a
+finger touches it. A key is held while a finger touches it, several at once, as shift and a letter (`AltoKeyTouches`),
+and is released when the last finger on it lifts; a finger that slides keeps the key it touched first, as a finger
+resting on a real key would. Its keys go through the same `InputPacer` as those of a hardware keyboard. Paste does what
+Command-V does.
 
 ## Keyset
 
@@ -87,10 +91,10 @@ the pointer, as the app asks, the mouse moves by its motion. Only fingers swipe 
 of the mouse from an edge is the Alto's.
 
 The fingers move it too: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the buttons
-at the bottom of the right panel (`MouseButtonsView`, laid out by `MouseButtonsLayout`), RED, YELLOW and BLUE from left to right, hold
-each button while a finger touches it, several at once (`MouseButtonTouches`), while another finger drags. They are for
-fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons of its own. Runs, at the top of the panel, takes
-a click of the pointer too, as it presses none of the Alto's buttons. The Alto has one mouse:
+in the row above the keyboard (`MouseButtonsView`, laid out by `MouseButtonsLayout`), RED, YELLOW and BLUE from left to
+right as on the Alto's mouse, hold each button while a finger touches it, several at once (`MouseButtonTouches`), while
+another finger drags. They are for fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons
+of its own. Paste and Runs take a click of the pointer too, as they press none of the Alto's buttons. The Alto has one mouse:
 the USB one goes on from where a finger left the cursor, and is under the pointer again once it reaches an edge.
 
 ## Layout

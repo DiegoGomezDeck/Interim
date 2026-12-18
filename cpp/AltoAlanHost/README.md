@@ -21,13 +21,16 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
-  `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in a panel and finds the button under a point;
-  `MouseButtonTouches` holds the button each finger touches and tells its `MouseButtonListener`. `RightPanelLayout`
-  puts the Runs button in a strip across the top of the right panel, the mouse buttons in a strip of 80 points across
-  its bottom, and the info of the run between them.
+  `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
+  finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
+  `MouseButtonListener`. `RightPanelLayout` puts the Runs button in a strip across the top of the right panel and the
+  info of the run under it, down to the bottom.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard (Alto Hardware Manual, figure 6)
-  out in its five rows and finds the key under a point; `AltoKeyTouches` holds the key each finger touches and tells its
-  `AltoKeyListener`.
+  out in its five rows, the bottom blank key labelled SWAT, frames Abort right of the space bar and tells the keys a
+  point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.
+  `AltoKeyTouches` holds the keys each finger touches, releases them when it lifts unless another finger holds them,
+  and tells its `AltoKeyListener`. `KeyboardPanelLayout` lays the bottom panel out as a row of Paste and the mouse
+  buttons above the keys, which keep their width.
   `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
