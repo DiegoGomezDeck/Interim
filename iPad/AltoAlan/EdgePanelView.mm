@@ -8,6 +8,8 @@
 static const CGFloat HANDLE_THICKNESS = 5;
 static const CGFloat HANDLE_LENGTH    = 44;
 static const CGFloat PANEL_WHITE      = 0.12;
+static const CGFloat OPAQUE           = 1;
+static const CGFloat OVERLAY_ALPHA    = 0.8;
 
 @implementation EdgePanelView {
   Edge              _edge;
@@ -26,7 +28,7 @@ static const CGFloat PANEL_WHITE      = 0.12;
     _handle                     = [[UIView alloc] initWithFrame:CGRectZero];
     _handle.backgroundColor     = UIColor.systemGrayColor;
     _handle.layer.cornerRadius  = HANDLE_THICKNESS / 2;
-    self.backgroundColor        = [UIColor colorWithWhite:PANEL_WHITE alpha:1];
+    self.backgroundColor        = [UIColor colorWithWhite:PANEL_WHITE alpha:panels->isOverlay(edge) ? OVERLAY_ALPHA : OPAQUE];
     [_grip addSubview:_handle];
     [self addSubview:_grip];
     [self addSubview:_content];

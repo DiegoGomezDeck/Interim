@@ -108,6 +108,23 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   window.hidden = YES;
 }
 
+- (void)testShowsAnOverlayPanelOverThePageItLeavesFree {
+  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
+  EdgePanelsController* panels = [[EdgePanelsController alloc] initWithPage:page];
+  [panels addOverlayPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::RIGHT thickness:BUTTONS];
+  [panels openAtEdge:Edge::RIGHT];
+  [self checkRect:[panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(634, 0, 200, 1194)];
+  [self checkRect:panels.freeRect is:IPAD_11_PRO_PAGE];
+}
+
+- (void)testShowsTheScreenThroughAnOverlayPanelButNotThroughADockedOne {
+  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
+  EdgePanelsController* panels = [[EdgePanelsController alloc] initWithPage:page];
+  [panels addOverlayPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::LEFT thickness:BUTTONS];
+  XCTAssertEqualWithAccuracy(CGColorGetAlpha([panels panelAtEdge:Edge::LEFT].backgroundColor.CGColor), 0.8, 0.001);
+  XCTAssertEqual(CGColorGetAlpha([_panels panelAtEdge:Edge::RIGHT].backgroundColor.CGColor), 1);
+}
+
 - (UIScreenEdgePanGestureRecognizer*)edgeSwipe {
   for (UIGestureRecognizer* recognizer in _page.gestureRecognizers) {
     if ([recognizer isKindOfClass:UIScreenEdgePanGestureRecognizer.class]) {
