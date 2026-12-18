@@ -8,7 +8,7 @@ unsigned short Word16::fromInt(int value) {
 }
 
 unsigned short Word16::fromUnsignedInt(unsigned int value) {
-  return (unsigned short) (value & MASK);
+  return fromInt(Conversions::toInt(value));
 }
 
 unsigned short Word16::add(unsigned short a, unsigned short b) {
