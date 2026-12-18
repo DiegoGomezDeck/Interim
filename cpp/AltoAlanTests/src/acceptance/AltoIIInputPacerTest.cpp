@@ -93,7 +93,7 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   InputPacer                pacer(&devices);
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   PacedRun                  paced(alto, pacer);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());

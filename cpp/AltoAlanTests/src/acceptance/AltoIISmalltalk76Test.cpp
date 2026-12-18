@@ -166,7 +166,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   TypedRun                  run(alto, schedule, classesCycle);
   alto.loadPack(DiskUnit::DP0, &pack);

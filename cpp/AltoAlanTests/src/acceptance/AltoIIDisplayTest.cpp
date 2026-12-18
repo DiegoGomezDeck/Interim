@@ -42,7 +42,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   alto.loadPack(DiskUnit::DP0, &pack);

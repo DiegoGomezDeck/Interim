@@ -18,7 +18,7 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _microcode(proms),
   _constants(proms),
   _devices(),
-  _alto(&_microcode, &_constants, &_devices),
+  _alto(&_microcode, &_constants, &_devices, AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
   _pacer(),

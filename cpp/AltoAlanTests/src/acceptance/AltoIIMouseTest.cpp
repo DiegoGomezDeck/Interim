@@ -26,7 +26,7 @@ TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 whil
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   alto.connectMouse(devices.mouse());
   run(alto, WARMUP + MOVE_CYCLES);
   CHECK(alto.mainMemory().read(MOUSEX) == origin);
@@ -44,7 +44,7 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY
   const ConstantROM         constants(&proms);
   for (int move = 0; move < moves; move++) {
     InputDevices devices;
-    AltoII       alto(&rom, &constants, &devices);
+    AltoII       alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
     alto.connectMouse(devices.mouse());
     run(alto, WARMUP);
     devices.mouseMoved(dxs[move], dys[move]);

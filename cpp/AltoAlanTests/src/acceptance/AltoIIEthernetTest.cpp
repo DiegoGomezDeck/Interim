@@ -47,7 +47,7 @@ private:
 public:
   AltoIIOnEthernet(const MicroInstructionROM* rom, const ConstantROM* constants, EthernetHub* hub) :
   _devices(),
-  _alto(rom, constants, &_devices),
+  _alto(rom, constants, &_devices, AltoII::DEFAULT_HOST_ADDRESS),
   _port(hub)
   {
     _alto.connectMouse(_devices.mouse());

@@ -86,7 +86,7 @@ TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
   InputDevices                        devices;
-  AltoII                              alto(&microcode, &constants, &devices);
+  AltoII                              alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   runner.run(1000);
   CHECK(runner.cycles() == 1000);
@@ -101,7 +101,7 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
   const FailingMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake            constants;
   InputDevices                            devices;
-  AltoII                                  alto(&microcode, &constants, &devices);
+  AltoII                                  alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                            runner(&alto);
   runner.run(SIXTY_HERTZ_FRAME_CYCLES);
   CHECK(runner.isHalted());
@@ -120,7 +120,7 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner              runner(&alto);
   alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {

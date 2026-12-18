@@ -58,7 +58,7 @@ TEST_CASE("AltoII connects the disk controller: its first sector pulse, at the e
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
-  AltoII                                  alto(&microcode, &constants, &devices);
+  AltoII                                  alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   alto.cycle();
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::EMULATOR);
@@ -71,7 +71,7 @@ TEST_CASE("AltoII connects the display controller: its first vertical blank scan
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
-  AltoII                                  alto(&microcode, &constants, &devices);
+  AltoII                                  alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   for (int cycle = 0; cycle < firstVerticalBlankScanline + 1; cycle++) {
     alto.cycle();
   }
@@ -91,7 +91,7 @@ TEST_CASE("AltoII connects an AudioSink to the Digital-Analog Converter: the wor
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   AudioSinkSpy                            sink;
-  AltoII                                  alto(&microcode, &constants, &devices);
+  AltoII                                  alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   alto.connectAudioSink(&sink);
   alto.mainMemory().write(dac, sample);
   alto.mainMemory().write(keyboardWord, keys);
@@ -106,7 +106,7 @@ TEST_CASE("AltoII reads 0 at 177776B with the host's InputDevices, as ContrAlto 
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   InputDevices                            devices;
-  AltoII                                  alto(&microcode, &constants, &devices);
+  AltoII                                  alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   alto.mainMemory().write(dac, fullScale);
   CHECK(alto.mainMemory().read(dac) == zero);
 }
@@ -115,7 +115,7 @@ TEST_CASE("AltoII attaches a host interface to its Ethernet controller, which re
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
-  AltoII                                  alto(&microcode, &constants, &devices);
+  AltoII                                  alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   PacketEncapsulationSpy                  hostInterface;
   alto.attachHostInterface(&hostInterface);
   CHECK(hostInterface.hasReceiver());
@@ -132,12 +132,12 @@ TEST_CASE("AltoII is built with its Ethernet host address, a jumper on the backp
   CHECK(alto.processor().registers().l() == bus);
 }
 
-TEST_CASE("AltoII is built with Ethernet host address 42B unless given another, which RSNF reads onto BUS[8-15] (manual 3.4)") {
+TEST_CASE("AltoII's default Ethernet host address is 42B, which RSNF reads onto BUS[8-15] (manual 3.4)") {
   const unsigned short                 bus = 0177442;
   const RSNFMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake      constants;
   IOAreaFake                           devices;
-  AltoII                               alto(&microcode, &constants, &devices);
+  AltoII                               alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   alto.cycle();
   CHECK(alto.processor().registers().l() == bus);
 }

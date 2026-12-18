@@ -64,7 +64,7 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path(disk));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   checkRun(alto, cycles, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
@@ -81,7 +81,7 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive
   DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
@@ -145,7 +145,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   FNV1a                     trace;
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
@@ -175,7 +175,7 @@ TEST_CASE("Alto II with no pack in its drives, the display running: 300000 micro
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices);
+  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
   FNV1a                     trace;
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {

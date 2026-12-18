@@ -29,8 +29,6 @@
 
 class AltoII {
 private:
-  static const int DEFAULT_HOST_ADDRESS = 042;
-
   AudioDAC           _audioDAC;
   MainMemory         _mainMemory;
   Processor          _processor;
@@ -50,7 +48,7 @@ private:
   void connectDevices();
 
 public:
-  AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea);
+  static const int DEFAULT_HOST_ADDRESS = 042;
 
   AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea, int hostAddress);
 
