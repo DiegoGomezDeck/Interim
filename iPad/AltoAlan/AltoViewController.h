@@ -3,13 +3,21 @@
 #import <UIKit/UIKit.h>
 
 @class AltoScreenView;
+@class AltoViewController;
 @class EdgePanelsController;
 
 class InputDevices_iPad;
 
+@protocol AltoViewControllerDelegate <NSObject>
+
+- (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller;
+
+@end
+
 @interface AltoViewController : UIViewController <HardwareMouseListener>
 
-@property(nonatomic, readonly) EdgePanelsController* panels;
+@property(nonatomic, readonly) EdgePanelsController*     panels;
+@property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input NS_DESIGNATED_INITIALIZER;
 

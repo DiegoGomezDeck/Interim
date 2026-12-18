@@ -8,7 +8,8 @@
 
 #include "Edge.hpp"
 
-static const CGFloat RIGHT_PANEL = 200;
+static const CGFloat   RIGHT_PANEL   = 200;
+static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever it had in memory is lost.";
 
 @implementation AltoViewController {
   AltoScreenView*    _screenView;
@@ -26,6 +27,7 @@ static const CGFloat RIGHT_PANEL = 200;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
     _rightPanel   = [[RightPanelView alloc] initWithListener:input];
+    [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
     [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
     [self lockPointerAgainOn:UISceneDidActivateNotification];
   }
@@ -114,6 +116,16 @@ static const CGFloat RIGHT_PANEL = 200;
   else {
     _input->mouseButtonUp(button);
   }
+}
+
+- (void)askToGoBackToRuns {
+  UIAlertController*         alert    = [UIAlertController alertControllerWithTitle:@"Back to the runs?" message:SWITCHING_OFF preferredStyle:UIAlertControllerStyleAlert];
+  __weak AltoViewController* weakSelf = self;
+  [alert addAction:[UIAlertAction actionWithTitle:@"Back to runs" style:UIAlertActionStyleDestructive handler:^(UIAlertAction* action) {
+    [weakSelf.delegate altoViewControllerDidAskForRuns:weakSelf];
+  }]];
+  [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+  [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)lockPointerAgainOn:(NSNotificationName)notificationName {

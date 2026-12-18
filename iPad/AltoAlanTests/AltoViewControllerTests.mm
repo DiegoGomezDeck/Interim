@@ -38,6 +38,30 @@ static const CGFloat HALF_POINT       = 0.5;
 
 @end
 
+@interface PresentationRecorder : AltoViewController
+@property(nonatomic) UIViewController* presented;
+@end
+
+@implementation PresentationRecorder
+
+- (void)presentViewController:(UIViewController*)controller animated:(BOOL)animated completion:(void (^)(void))completion {
+  self.presented = controller;
+}
+
+@end
+
+@interface RunsRequestCounter : NSObject <AltoViewControllerDelegate>
+@property(nonatomic) int requests;
+@end
+
+@implementation RunsRequestCounter
+
+- (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {
+  self.requests++;
+}
+
+@end
+
 @interface AltoViewControllerTests : XCTestCase
 @end
 
@@ -49,6 +73,8 @@ static const CGFloat HALF_POINT       = 0.5;
   AltoScreenView*                    _screenView;
   AltoViewController*                _controller;
   NSSet<UIPress*>*                   _pressesOfA;
+  PresentationRecorder*              _recorder;
+  RunsRequestCounter*                _runsRequests;
 }
 
 - (void)setUp {
@@ -142,6 +168,44 @@ static const CGFloat HALF_POINT       = 0.5;
 
 - (void)testDefersTheSystemGesturesAtTheEdgesThePanelsComeInFrom {
   XCTAssertEqual((NSUInteger) _controller.preferredScreenEdgesDeferringSystemGestures, (NSUInteger) (UIRectEdgeBottom | UIRectEdgeLeft | UIRectEdgeRight));
+}
+
+- (void)testTappingRunsAsksBeforeSwitchingTheAltoOff {
+  UIAlertController* alert = [self tapRuns];
+  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
+  XCTAssertEqual(alert.preferredStyle, UIAlertControllerStyleAlert);
+  XCTAssertEqualObjects([alert.actions valueForKey:@"title"], (@[ @"Back to runs", @"Cancel" ]));
+  XCTAssertEqual(alert.actions[0].style, UIAlertActionStyleDestructive);
+  XCTAssertEqual(alert.actions[1].style, UIAlertActionStyleCancel);
+}
+
+- (void)testConfirmingTellsTheDelegateToGoBackToTheRuns {
+  [self choose:@"Back to runs" in:[self tapRuns]];
+  XCTAssertEqual(_runsRequests.requests, 1);
+}
+
+- (void)testCancellingKeepsTheAltoRunning {
+  [self choose:@"Cancel" in:[self tapRuns]];
+  XCTAssertEqual(_runsRequests.requests, 0);
+}
+
+- (UIAlertController*)tapRuns {
+  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView input:_input.get()];
+  _runsRequests        = [[RunsRequestCounter alloc] init];
+  _recorder.delegate   = _runsRequests;
+  _recorder.view.frame = IPAD_11_PRO_PAGE;
+  [_recorder.view layoutIfNeeded];
+  [[self rightPanelOf:_recorder].runsButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  return (UIAlertController*) _recorder.presented;
+}
+
+- (void)choose:(NSString*)title in:(UIAlertController*)alert {
+  for (UIAlertAction* action in alert.actions) {
+    void (^handler)(UIAlertAction*) = [action valueForKey:@"handler"];
+    if ([action.title isEqualToString:title] && handler != nil) {
+      handler(action);
+    }
+  }
 }
 
 - (RightPanelView*)rightPanelOf:(AltoViewController*)controller {
