@@ -15,7 +15,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
 - Screen: `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
   `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives
   every Alto point the same whole number of pixels. Each also places the screen's view in the page that panels leave
-  free: the first fills it, the second keeps the size it has on the whole page, centred in the free page.
+  free: the first fills it, the second keeps the size it has on the whole page, centred in the free page; `screenIn`
+  tells where the screen itself is, so a host can use the room around it.
 - Panels: `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
@@ -26,6 +27,12 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard (Alto Hardware Manual, figure 6)
   out in its five rows and finds the key under a point; `AltoKeyTouches` holds the key each finger touches and tells its
   `AltoKeyListener`.
+- Info: `InfoArea` finds the largest room the screen leaves in the free page, beside it, below or above it, within a
+  margin of 16 points, if it is at least 240 points wide and 120 tall. `InfoText` gives the `InfoLine`s a host shows
+  there, as alto.html's header and side panel do: the run's name, its Alto and control RAM, its description and help
+  (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, as `MarkedText.js`
+  does), its drives, and how the iPad's fingers, mouse and keyboard work the Alto. `AltoStatus` keeps the status of the
+  Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
 - Running: `AltoIIRunner` (the cycles of a frame; halts at what is not emulated yet), `RealTimePacer` (the cycles a
   real Alto runs in the time since the previous frame).
 - Runs: `SystemName` and `AltoSystem` (`AltoISystem`, `AltoIIXMSystem`: the Alto a run names, with its PROMs, system

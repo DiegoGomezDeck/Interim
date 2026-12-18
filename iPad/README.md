@@ -15,6 +15,17 @@ keeps its size and moves to the middle of that page, never off the page. The rig
 and the mouse buttons below it (`RightPanelView`, laid out by `RightPanelLayout`), and the bottom edge the Alto
 keyboard; the keyset (left) will follow.
 
+## Info
+
+The black room the screen leaves shows what alto.html's header and side panel show (`InfoView`): the run's name, its
+Alto and control RAM, its description and help, with the commands between backticks in a monospaced font, the packs in
+its drives, and how the fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
+at its speed once a second (in red below real time), or where it halted. It takes the largest room around the screen in
+the page the panels leave free (`InfoArea`): beside it when the iPad's window is wider than tall, and below or above a
+pixel perfect screen in portrait. A room narrower than 240 points or shorter than 120 is not worth using, so the info
+hides: with the antialiased screen in portrait, which fills the width, or when an open panel takes the room. It moves
+and fades along with the panels, and scrolls when longer than its room.
+
 ## Build
 
 1. `./fetch-resources.sh`: the app bundles the Alto II PROMs and the dispatch PROM from
@@ -68,6 +79,7 @@ the USB one goes on from where a finger left the cursor, and is under the pointe
   (`cpp/AltoAlanHost`) a `RunSelection` chooses, and, when one is chosen, starts it; as the `AltoViewControllerDelegate`
   it stops it and shows the list again when Runs is confirmed. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an
   `AltoAlanSession` (`cpp/AltoAlanHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
-  `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and hands
+  `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
+  room around it, and hands
   the key presses to `InputDevices_iPad`, and `AltoAlanBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `AltoAlanTests/`: XCTest tests, run inside the app.
