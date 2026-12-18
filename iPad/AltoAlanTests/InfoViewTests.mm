@@ -68,6 +68,12 @@ static Run pinballRun() {
   XCTAssertEqualObjects(_view.statusLabel.text, @"Halted at cycle 1234: the microcode jumped to 0");
 }
 
+- (void)testKeepsShowingWhereTheAltoHaltedWhenItsSpeedComesAfter {
+  [_view showHalt:"the microcode jumped to 0" atCycle:1234];
+  [_view showSpeed:Speed(0, 1000, 60, 600)];
+  XCTAssertEqualObjects(_view.statusLabel.text, @"Halted at cycle 1234: the microcode jumped to 0");
+}
+
 - (BOOL)isMonospacedAt:(NSString*)text {
   const NSRange range = [_view.textView.text rangeOfString:text];
   UIFont*       font  = [_view.textView.attributedText attribute:NSFontAttributeName atIndex:range.location effectiveRange:nil];

@@ -28,7 +28,9 @@ static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
-@implementation InfoView
+@implementation InfoView {
+  BOOL _halted;
+}
 
 - (instancetype)initWithRun:(const Run&)run {
   self = [super initWithFrame:CGRectZero];
@@ -168,10 +170,14 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)showSpeed:(const Speed&)speed {
+  if (_halted) {
+    return;
+  }
   [self showStatus:InfoText::runningAt(speed) warning:speed.isBelowRealTime()];
 }
 
 - (void)showHalt:(const std::string&)reason atCycle:(long long)cycles {
+  _halted = YES;
   [self showStatus:InfoText::halted(reason, cycles) warning:YES];
 }
 
