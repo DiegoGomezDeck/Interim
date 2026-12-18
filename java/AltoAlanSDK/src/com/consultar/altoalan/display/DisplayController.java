@@ -8,21 +8,27 @@ import com.consultar.altoalan.words.Word16Field;
 
 public class DisplayController {
 
-   private static final long        VERTICAL_BLANK_NANOSECONDS          = 665000;
-   private static final long        VERTICAL_BLANK_SCANLINE_NANOSECONDS = 38080;
-   private static final long        HORIZONTAL_BLANK_NANOSECONDS        = 6084;
-   private static final long        WORD_NANOSECONDS                    = 842;
-   private static final int         FIRST_WORD_TIMES                    = 3;
-   private static final int         LOW_RES_WORD_TIMES                  = 2;
-   private static final int         ODD_FIELD_BLANK_SCANLINES           = 35;
-   private static final int         EVEN_FIELD_BLANK_SCANLINES          = 34;
-   private static final int         FIELD_SCANLINE_STEP                 = 2;
-   private static final Word16Field LOW_RES                             = new Word16Field(15, 1);
-   private static final Word16Field WHITE_ON_BLACK                      = new Word16Field(14, 1);
+   private static final long        VERTICAL_BLANK_NANOSECONDS         = 665000;
+   private static final long        SCANLINE_NANOSECONDS               = 38080;
+   private static final int         SCANLINE_HALVES                    = 2;
+   private static final long        HALF_SCANLINE_NANOSECONDS          = DisplayController.SCANLINE_NANOSECONDS / DisplayController.SCANLINE_HALVES;
+   private static final long        WORD_NANOSECONDS                   = 793;
+   private static final long        HORIZONTAL_BLANK_NANOSECONDS       = DisplayController.SCANLINE_NANOSECONDS
+         - FrameBuffer.SCANLINE_WORDS * DisplayController.WORD_NANOSECONDS;
+   private static final int         LOW_RES_WORD_TIMES                 = 2;
+   private static final int         EVEN_FIELD_BLANK_SCANLINES         = 33;
+   private static final int         ODD_FIELD_BLANK_SCANLINES          = 34;
+   private static final int         VERTICAL_BLANK_LEAD_HALF_SCANLINES = 1;
+   private static final int         EVEN_FIELD_VSYNC_HALF_SCANLINES    = 4;
+   private static final int         ODD_FIELD_VSYNC_HALF_SCANLINES     = 5;
+   private static final int         FIELD_SCANLINE_STEP                = 2;
+   private static final Word16Field LOW_RES                            = new Word16Field(15, 1);
+   private static final Word16Field WHITE_ON_BLACK                     = new Word16Field(14, 1);
 
    private final Scheduler              _scheduler;
    private final PriorityEncoder        _wakeups;
    private DisplayVerticalBlankScanline _verticalBlankScanline;
+   private DisplayVerticalSync          _verticalSync;
    private DisplayHorizontalBlank       _horizontalBlank;
    private DisplayWordTime              _wordTime;
    private DisplayFIFO                  _fifo;
@@ -54,15 +60,21 @@ public class DisplayController {
       }
    }
 
-   private void startField() {
+   private void startField(long skew) {
       _evenField = !_evenField;
-      _wakeups.assertWakeup(Task.DVT);
+      _scheduler.schedule(_verticalSync, verticalSyncNanoseconds() - skew);
       _wakeups.removeWakeup(Task.DHT);
       _wakeups.removeWakeup(Task.DWT);
       _scanline       = _evenField ? 0 : 1;
       _blankScanlines = 0;
       _fifo.clear();
-      _scheduler.schedule(_verticalBlankScanline, DisplayController.VERTICAL_BLANK_SCANLINE_NANOSECONDS);
+      _scheduler.schedule(_verticalBlankScanline, DisplayController.SCANLINE_NANOSECONDS - skew);
+   }
+
+   private long verticalSyncNanoseconds() {
+      final int vsyncHalfScanlines = _evenField ? DisplayController.EVEN_FIELD_VSYNC_HALF_SCANLINES
+            : DisplayController.ODD_FIELD_VSYNC_HALF_SCANLINES;
+      return (vsyncHalfScanlines - DisplayController.VERTICAL_BLANK_LEAD_HALF_SCANLINES) * DisplayController.HALF_SCANLINE_NANOSECONDS;
    }
 
    private void endVerticalBlank(long skew) {
@@ -81,7 +93,7 @@ public class DisplayController {
       }
       _scanline += DisplayController.FIELD_SCANLINE_STEP;
       if (_scanline >= FrameBuffer.HEIGHT) {
-         startField();
+         startField(skew);
          return;
       }
       _wakeups.assertWakeup(Task.CURT);
@@ -119,6 +131,7 @@ public class DisplayController {
       _scheduler             = scheduler;
       _wakeups               = wakeups;
       _verticalBlankScanline = new DisplayVerticalBlankScanline();
+      _verticalSync          = new DisplayVerticalSync();
       _horizontalBlank       = new DisplayHorizontalBlank();
       _wordTime              = new DisplayWordTime();
       _fifo                  = new DisplayFIFO();
@@ -144,6 +157,7 @@ public class DisplayController {
 
    public final void reset() {
       _verticalBlankScanline.connect(this);
+      _verticalSync.connect(this);
       _horizontalBlank.connect(this);
       _wordTime.connect(this);
       checkDWTWakeup();
@@ -208,8 +222,12 @@ public class DisplayController {
          endVerticalBlank(skew);
       }
       else {
-         _scheduler.schedule(_verticalBlankScanline, DisplayController.VERTICAL_BLANK_SCANLINE_NANOSECONDS);
+         _scheduler.schedule(_verticalBlankScanline, DisplayController.SCANLINE_NANOSECONDS - skew);
       }
+   }
+
+   public final void verticalSync() {
+      _wakeups.assertWakeup(Task.DVT);
    }
 
    public final void horizontalBlankEnd() {
@@ -222,7 +240,7 @@ public class DisplayController {
          _cursorX     = Word16.complement(_xpreg) & 0xFFFF;
          _xpregLoaded = false;
       }
-      _scheduler.schedule(_wordTime, _lowRes ? 0 : DisplayController.FIRST_WORD_TIMES * DisplayController.WORD_NANOSECONDS);
+      _scheduler.schedule(_wordTime, wordNanoseconds());
    }
 
    public final void wordTime(long skew) {
