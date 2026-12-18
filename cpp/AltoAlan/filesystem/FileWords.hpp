@@ -10,9 +10,11 @@ class FileWords {
 private:
   const DiskPack* _pack;
   FilePages       _pages;
-  DiskAddress     _page;
+  int             _pageVDA;
   int             _pageWords;
   int             _word;
+
+  DiskAddress page() const;
 
   void skipReadPages();
 

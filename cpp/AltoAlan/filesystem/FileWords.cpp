@@ -7,17 +7,21 @@
 FileWords::FileWords(const DiskPack* pack, const DiskAddress& leader) :
   _pack(pack),
   _pages(pack, leader),
-  _page(leader),
+  _pageVDA(leader.vda()),
   _pageWords(0),
   _word(0)
 {
   skipReadPages();
 }
 
+DiskAddress FileWords::page() const {
+  return DiskAddress::fromVDA(_pageVDA);
+}
+
 void FileWords::skipReadPages() {
   while (_word >= _pageWords && _pages.hasNext()) {
-    _page      = _pages.next();
-    _pageWords = (PageLabel(_pack, _page).nbytes() + 1) / 2;
+    _pageVDA   = _pages.next().vda();
+    _pageWords = (PageLabel(_pack, page()).nbytes() + 1) / 2;
     _word      = 0;
   }
 }
@@ -27,7 +31,8 @@ bool FileWords::hasNext() const {
 }
 
 unsigned short FileWords::next() {
-  const unsigned short word = _pack->read(_page.cylinder(), _page.head(), _page.sector(), DiskRecord::DATA, _word);
+  const DiskAddress    address = page();
+  const unsigned short word    = _pack->read(address.cylinder(), address.head(), address.sector(), DiskRecord::DATA, _word);
   _word++;
   skipReadPages();
   return word;
