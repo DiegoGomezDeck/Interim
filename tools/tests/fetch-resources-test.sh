@@ -328,4 +328,10 @@ assertFails "${STATUS}" "place_github_disks fails when a disk does not have its 
 assertContains "${OUTPUT}" "fetch-resources: ${XMST76_URL} does not have the pinned sha256 $(grep -F " xmst76.dsk44 " "${SANDBOX}/tools/github-disks" | cut -d ' ' -f 3)" "place_github_disks names the disk that does not have its pinned sha256"
 rm -f "${DIFFERENT_URLS}"
 
+mkdir -p "${RESTRICTED}/screenshots"
+echo "a screenshot the user saved" > "${RESTRICTED}/screenshots/games.png"
+runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
+assertEquals "$(cat "${RESTRICTED}/screenshots/games.png" 2>&1)" "a screenshot the user saved" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
+assertEquals "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the run screenshots, which differ on each computer"
+
 [ "${FAILURES}" -eq 0 ]
