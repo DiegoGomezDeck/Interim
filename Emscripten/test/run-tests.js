@@ -736,6 +736,15 @@ async function testTheMusicRunIsAnAltoIAndSaysWhatToType(report) {
         music.system === 'Alto I' && music.description.includes('Alto I') && missed.length === 0, JSON.stringify({ system: music.system, description: music.description, missed }));
 }
 
+const ANIMATION_TYPED = ['12/18 1200', '@a', 'resume asmall.sv', '3+4'];
+
+async function testTheAnimationRunIsAnAltoIAndSaysWhatToType(report) {
+  const animation = committedRuns().find(({ file }) => file === 'animation.json').run;
+  const missed    = ANIMATION_TYPED.concat(['LF', 'Down arrow', 'Return', 'no music', 'music.json']).filter(text => !animation.help.includes(text));
+  report.check('runs: animation.json, the Smalltalk-72 Animation System, runs on the Alto I, says so in its description, and its help names what to type: ' + ANIMATION_TYPED.join(', ') + ', the LF key (Down arrow) and Return, and that its music is on music.json',
+        animation.system === 'Alto I' && animation.description.includes('Alto I') && missed.length === 0, JSON.stringify({ system: animation.system, description: animation.description, missed }));
+}
+
 async function testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin) {
   if (!altoIResourcesPresent()) {
     report.log('SKIP app: the run music.json plays Smalltalk-72 music on the Alto I when typed what its help says (no Alto I PROMs or no music.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -1794,6 +1803,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysItCannotFetchTheAltoIPROMs(report, browser, origin),
     report => testAppBootsARunOfTheAltoI(report, browser, origin),
     report => testTheMusicRunIsAnAltoIAndSaysWhatToType(report),
+    report => testTheAnimationRunIsAnAltoIAndSaysWhatToType(report),
     report => testAppShowsThePackOfEachDrive(report, browser, origin),
     report => testAppGroupsItsControls(report, browser, origin),
     report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
