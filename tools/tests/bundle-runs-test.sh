@@ -1,0 +1,71 @@
+#!/bin/bash
+
+set -euo pipefail
+
+TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
+FAKES="$(mktemp -d)"
+FAILURES=0
+
+trap 'rm -rf "${FAKES}"' EXIT
+
+assertEquals() {
+   local expected="$1" actual="$2" test="$3"
+   if [ "${actual}" == "${expected}" ]; then
+      echo "ok: ${test}"
+   else
+      echo "FAILED: ${test}"
+      echo "   expected: ${expected}"
+      echo "   actual:   ${actual}"
+      FAILURES=$((FAILURES + 1))
+   fi
+}
+
+RUNS="${FAKES}/runs"
+RESTRICTED="${FAKES}/restricted"
+APP="${FAKES}/AltoAlan.app"
+
+bundledFiles() {
+   (cd "${APP}" && find . -type f | sed -e 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
+}
+
+bundle() {
+   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" 2> "${FAKES}/warnings"
+}
+
+mkdir -p "${RUNS}" "${RESTRICTED}/contralto2/Disks" "${RESTRICTED}/disks" "${RESTRICTED}/screenshots" "${APP}"
+echo '{"name": "Games", "screenshot": "screenshots/games.png", "drive0": "disks/games.dsk", "drive1": null}' > "${RUNS}/games.json"
+echo '{"name": "xmsmall", "drive0": "contralto2/Disks/xmsmall.dsk", "drive1": "disks/st80src.dsk"}' > "${RUNS}/xmsmall.json"
+echo '{"name":"Missing","drive0":"disks/missing.dsk","screenshot":"screenshots/missing.png"}' > "${RUNS}/missing.json"
+echo '["games.json"]' > "${RUNS}/index.json"
+echo 'runs' > "${RUNS}/README"
+echo 'games' > "${RESTRICTED}/disks/games.dsk"
+echo 'xmsmall' > "${RESTRICTED}/contralto2/Disks/xmsmall.dsk"
+echo 'st80src' > "${RESTRICTED}/disks/st80src.dsk"
+echo 'png' > "${RESTRICTED}/screenshots/games.png"
+echo 'unnamed' > "${RESTRICTED}/disks/unnamed.dsk"
+
+STATUS=0
+bundle || STATUS=$?
+assertEquals "0" "${STATUS}" \
+   "bundle-runs.sh succeeds when a pack a run names is missing"
+assertEquals "restricted/contralto2/Disks/xmsmall.dsk restricted/disks/games.dsk restricted/disks/st80src.dsk restricted/screenshots/games.png runs/games.json runs/missing.json runs/xmsmall.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the run files, not index.json nor others, and the packs and screenshots they name, in their folders under restricted"
+assertEquals "games" "$(cat "${APP}/restricted/disks/games.dsk")" \
+   "bundle-runs.sh bundles a pack as it is"
+assertEquals "warning: the run missing.json names disks/missing.dsk, which is not in ${RESTRICTED}: the iPad shows it as unavailable (./fetch-resources.sh)" "$(cat "${FAKES}/warnings")" \
+   "bundle-runs.sh warns, as Xcode shows it, of each pack it does not find, not of a missing screenshot"
+
+echo '{"name": "Spaced", "drive0": "disks/two words.dsk"}' > "${RUNS}/spaced.json"
+echo 'spaced' > "${RESTRICTED}/disks/two words.dsk"
+bundle || true
+assertEquals "spaced" "$(cat "${APP}/restricted/disks/two words.dsk" 2> /dev/null || true)" \
+   "bundle-runs.sh bundles a pack whose path has a space"
+rm "${RUNS}/spaced.json"
+
+rm "${RUNS}/xmsmall.json"
+bundle || true
+assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png runs/games.json runs/missing.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles again from nothing, leaving out what a previous build bundled"
+
+[ "${FAILURES}" -eq 0 ]
