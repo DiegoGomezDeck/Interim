@@ -32,9 +32,11 @@
   </head>
   <body>
     <div id="altoControls">
-      <label>Drive 0 <select id="altoDrive0" disabled></select></label>
+      <span>Drive 0: <span id="altoPack0"></span></span>
+      <button type="button" id="altoChoose0" disabled>From my computer…</button>
       <button type="button" id="altoDownload0" disabled>Download pack</button>
-      <label>Drive 1 <select id="altoDrive1" disabled></select></label>
+      <span>Drive 1: <span id="altoPack1"></span></span>
+      <button type="button" id="altoChoose1" disabled>From my computer…</button>
       <button type="button" id="altoDownload1" disabled>Download pack</button>
       <input type="file" id="altoDriveFile0" accept=".dsk" hidden>
       <input type="file" id="altoDriveFile1" accept=".dsk" hidden>
@@ -66,14 +68,12 @@
       var PROM_FOLDER        = "/proms";
       var DEFAULT_RESOURCES  = "restricted/contralto2";
       var NO_PACK            = "none";
-      var CHOOSE_A_FILE      = "choose";
-      var LOCAL_FILE         = "file";
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var CONTROL_RAM        = "1K";
       var REVOKE_MILLIS      = 60000;
       var DRIVES             = [
-        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", select: "altoDrive0", file: "altoDriveFile0", download: "altoDownload0" },
-        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", select: "altoDrive1", file: "altoDriveFile1", download: "altoDownload1" }
+        { parameters: ["disk0", "disk"], fallback: "xmsmall.dsk", path: "/drive0.dsk", pack: "altoPack0", choose: "altoChoose0", file: "altoDriveFile0", download: "altoDownload0" },
+        { parameters: ["disk1"],         fallback: "",            path: "/drive1.dsk", pack: "altoPack1", choose: "altoChoose1", file: "altoDriveFile1", download: "altoDownload1" }
       ];
 
       function showStatus(text) {
@@ -93,7 +93,7 @@
       }
 
       function packText(pack) {
-        if (!pack) {
+        if (!pack || !pack.name) {
           return NO_PACK;
         }
         return pack.local ? pack.name + FROM_YOUR_COMPUTER : pack.name;
@@ -207,19 +207,6 @@
         fetchPROMs(RESOURCES)
           .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
           .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
-      }
-
-      function writeInTheURL(drive, value) {
-        var url = new URL(location.href);
-        drive.parameters.forEach(function(parameter) { url.searchParams.delete(parameter); });
-        url.searchParams.set(drive.parameters[0], value);
-        history.replaceState(history.state, "", url);
-      }
-
-      function changeDrive(unit, value) {
-        packSources[unit] = serverPack(value === NO_PACK ? "" : value);
-        writeInTheURL(DRIVES[unit], value);
-        boot();
       }
 
       var EMULATOR_GROUP = { name: "emulator", colour: "#338ced" };
@@ -350,22 +337,8 @@
         showText("activityDAC", activity.dac);
       }
 
-      function showLocalFile(select, name) {
-        var shown  = Array.from(select.options).filter(function(option) { return option.value === LOCAL_FILE; });
-        var option = shown.length > 0 ? shown[0] : addOption(select, LOCAL_FILE, "");
-        option.textContent = name + FROM_YOUR_COMPUTER;
-        select.value       = LOCAL_FILE;
-      }
-
-      function bootTheLocalFile(unit) {
-        packSources[unit] = localPack(localFiles[unit]);
-        boot();
-      }
-
-      function chooseALocalFile(unit, select) {
-        var chosen = packSources[unit];
-        select.value = chosen.local ? LOCAL_FILE : chosen.name || NO_PACK;
-        document.getElementById(DRIVES[unit].file).click();
+      function showDrive(drive, unit) {
+        document.getElementById(drive.pack).textContent = packText(packSources[unit]);
       }
 
       function loadTheChosenFile(unit, input) {
@@ -374,68 +347,24 @@
         if (!file) {
           return;
         }
-        localFiles[unit] = file;
-        showLocalFile(document.getElementById(DRIVES[unit].select), file.name);
-        bootTheLocalFile(unit);
-      }
-
-      function listenToDrive(drive, unit) {
-        var select = document.getElementById(drive.select);
-        var input  = document.getElementById(drive.file);
-        select.addEventListener("change", function() {
-          if (select.value === CHOOSE_A_FILE) {
-            chooseALocalFile(unit, select);
-            return;
-          }
-          if (select.value === LOCAL_FILE) {
-            bootTheLocalFile(unit);
-            return;
-          }
-          changeDrive(unit, select.value);
-        });
-        input.addEventListener("change", function() { loadTheChosenFile(unit, input); });
-      }
-
-      function fetchPackList(resources) {
-        return fetch(resources + "/Disks/index.json")
-          .then(function(response) { return response.ok ? response.json() : []; })
-          .then(function(list) { return Array.isArray(list) ? list : []; })
-          .catch(function() { return []; });
-      }
-
-      function addOption(select, value, text) {
-        var option = document.createElement("option");
-        option.value       = value;
-        option.textContent = text;
-        select.appendChild(option);
-        return option;
-      }
-
-      function showDrive(drive, list, name) {
-        var select = document.getElementById(drive.select);
-        var packs  = name && list.indexOf(name) < 0 ? list.concat([name]) : list;
-        packs.forEach(function(pack) { addOption(select, pack, pack); });
-        addOption(select, NO_PACK, "None");
-        addOption(select, CHOOSE_A_FILE, "From my computer…");
-        select.value = name || NO_PACK;
+        packSources[unit] = localPack(file);
+        showDrive(DRIVES[unit], unit);
+        boot();
       }
 
       function enableDrives() {
         DRIVES.forEach(function(drive, unit) {
-          document.getElementById(drive.select).disabled = false;
-          listenToDrive(drive, unit);
+          var input = document.getElementById(drive.file);
+          document.getElementById(drive.choose).disabled = false;
+          document.getElementById(drive.choose).addEventListener("click", function() { input.click(); });
+          input.addEventListener("change", function() { loadTheChosenFile(unit, input); });
           document.getElementById(drive.download).addEventListener("click", function() { downloadPack(unit); });
         });
-      }
-
-      function showDrives(list) {
-        DRIVES.forEach(function(drive, unit) { showDrive(drive, list, packSources[unit].name); });
       }
 
       var PARAMETERS   = new URLSearchParams(location.search);
       var RESOURCES    = PARAMETERS.get("resources") || DEFAULT_RESOURCES;
       var packSources  = DRIVES.map(function(drive) { return serverPack(packNameOf(drive, PARAMETERS)); });
-      var localFiles   = DRIVES.map(function() { return null; });
       var runningPacks = [];
       var boots        = 0;
 
@@ -466,7 +395,7 @@
         });
       }
 
-      fetchPackList(RESOURCES).then(showDrives);
+      DRIVES.forEach(showDrive);
       focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
     </script>
     <script src="AltoAlanAppEmscripten.js"></script>
