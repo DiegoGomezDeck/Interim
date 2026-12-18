@@ -15,6 +15,7 @@ private:
   static const int            ODD_WORD_FETCHED   = 5;
   static const int            FIRST_WORD_MD      = 5;
   static const int            ODD_WORD_MD        = 6;
+  static const int            NEXT_REFERENCE     = 6;
   static const int            REFERENCE_ENDED    = 7;
 
   MainMemory* const _mainMemory;

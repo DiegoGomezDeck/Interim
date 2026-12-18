@@ -24,9 +24,9 @@ static MicroInstruction microInstruction(int rsel, SpecialFunction1 f1) {
                           ((unsigned int) BusSource::READ_R << BS_OFFSET) | ((unsigned int) f1 << F1_OFFSET));
 }
 
-TEST_CASE("AltoISystemType makes the Alto I memory interface: MAR_ waits for cycle 7 and _MD outside a reference reads all ones") {
+TEST_CASE("AltoISystemType makes the Alto I memory interface: MAR_ waits for cycle 6 and _MD outside a reference reads all ones") {
   const unsigned short   allOnes         = 0177777;
-  const int              ended           = 7;
+  const int              ended           = 6;
   IOAreaFake             devices;
   AltoIMainMemory        mainMemory(&devices);
   const AltoISystemType  altoI;

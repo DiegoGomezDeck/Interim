@@ -103,14 +103,14 @@ static unsigned int samplesHash(const std::vector<unsigned short>& samples) {
   return hash.hash();
 }
 
-TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlto 2's Alto I does: the date typed at 30000000, \"@hh\" at 60000000 RAMLOADs Saunders' FM microcode with its own memory refresh task and silent-boots, \"resume hh.sv2\" at 200000000 and \"hh p\" with LF at 420000000 play; the first sample reaches the DAC at cycle 460855042, and at 470000000 the 20342 samples, the processor, the S registers, the memory and the screen equal ContrAlto 2's, patched to the manual's 224-microcycle scanline and 98000-microcycle field (contralto-video-timing.patch; alto-i/oracle ref/music-AltoI-video-timing-contralto-mar)" * doctest::skip(WITHOUT_MUSIC)) {
+TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlto 2's Alto I does with the manual's MAR_ in cycle 6: the date typed at 30000000, \"@hh\" at 60000000 RAMLOADs Saunders' FM microcode with its own memory refresh task and silent-boots, \"resume hh.sv2\" at 200000000 and \"hh p\" with LF at 420000000 play; the first sample reaches the DAC at cycle 460070146, and at 470000000 the 22115 samples, the processor, the S registers, the memory and the screen equal ContrAlto 2's, patched to let an Alto I MAR_ in cycle 6 and to the manual's 224-microcycle scanline and 98000-microcycle field (alto-i harness contralto-alto-i-manual-mar.patch, contralto-video-timing.patch; alto-i/oracle ref/music-AltoI-video-timing)" * doctest::skip(WITHOUT_MUSIC)) {
   const int                    cycles               = 470000000;
-  const int                    firstSample          = 460855042;
-  const size_t                 contrAltoSamples     = 20342;
-  const unsigned int           contrAltoSamplesHash = 0xFD54908Au;
-  const unsigned int           contrAltoState       = 0x6C3D53E3u;
-  const unsigned int           contrAltoS           = 0xA823DE9Bu;
-  const unsigned int           contrAltoMemory      = 0x5E574048u;
+  const int                    firstSample          = 460070146;
+  const size_t                 contrAltoSamples     = 22115;
+  const unsigned int           contrAltoSamplesHash = 0x10650561u;
+  const unsigned int           contrAltoState       = 0xF720F8A6u;
+  const unsigned int           contrAltoS           = 0x6AEC8AF0u;
+  const unsigned int           contrAltoMemory      = 0xE3BFFD06u;
   const unsigned int           contrAltoFrame       = 0x2C8B5D89u;
   const PROMImageFiles         proms(AltoIPROMs::folder());
   const AltoIMicrocodePROMs    microcodePROMs;

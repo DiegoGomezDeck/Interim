@@ -120,9 +120,9 @@ TEST_CASE("AltoIMemoryInterface is not ready for _MD in cycles 1 to 4 of a refer
   CHECK(memoryInterface.isReadyForReadMD());
 }
 
-TEST_CASE("AltoIMemoryInterface is not ready for MAR_ until cycle 7 of the reference before, as ContrAlto 2 ends an Alto I reference (MemoryBus.ClockAltoI)") {
+TEST_CASE("AltoIMemoryInterface is not ready for MAR_ until cycle 6 of the reference before, as manual 2.3 rule b gives memory cycles of 5 microcycles and the Alto I \"simple store, followed immediately by another memory cycle\" runs MAR_ in cycle 6; ContrAlto 2 waits for cycle 7 (MemoryBus.ClockAltoI)") {
   const unsigned short address = 01234;
-  const int            ready   = 7;
+  const int            ready   = 6;
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForMAR());
@@ -134,6 +134,22 @@ TEST_CASE("AltoIMemoryInterface is not ready for MAR_ until cycle 7 of the refer
   memoryInterface.cycle();
   CHECK(memoryInterface.isReadyForMAR());
   CHECK(memoryInterface.mar() == address);
+}
+
+TEST_CASE("AltoIMemoryInterface MAR_ in cycle 6 starts the next reference: its _MD in cycle 5 delivers the word at the new MAR (manual 2.3, the Alto I simple store followed immediately by another memory cycle)") {
+  const unsigned short first  = 01234;
+  const unsigned short second = 04321;
+  const unsigned short word   = 0123456;
+  const int            next   = 6;
+  const int            fetch  = 5;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  memory.write(second, word);
+  memoryInterface.loadMAR(first, Task::EMULATOR, NORMAL);
+  cycleTo(memoryInterface, next);
+  memoryInterface.loadMAR(second, Task::EMULATOR, NORMAL);
+  cycleTo(memoryInterface, fetch);
+  CHECK(memoryInterface.readMD() == word);
 }
 
 TEST_CASE("AltoIMemoryInterface does not latch the fetched words: _MD outside a reference delivers all ones, as ContrAlto 2 reads its undefined value (manual 2.3 rule h latches on the Alto II only; MemoryBus.ReadMDAltoI)") {

@@ -20,7 +20,7 @@ unsigned short AltoIMemoryInterface::mar() const {
 }
 
 bool AltoIMemoryInterface::isReadyForMAR() const {
-  return !_referencing;
+  return !_referencing || _cycle >= NEXT_REFERENCE;
 }
 
 bool AltoIMemoryInterface::isReadyForReadMD() const {

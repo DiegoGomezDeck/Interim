@@ -462,12 +462,12 @@ TEST_CASE("Processor suspends MAR_ until cycle 6 of the reference before: the Al
   CHECK(processor.memoryInterface().mar() == second);
 }
 
-TEST_CASE("Processor configured as an Alto I suspends MAR_ until cycle 7 of the reference before, as ContrAlto 2 ends an Alto I reference, and stores in cycle 5: the Alto I simple store MAR_, REQUIRED, SUSPEND, SUSPEND, MD_ (manual 2.3)") {
+TEST_CASE("Processor configured as an Alto I stores in cycle 5 and runs the next MAR_ in cycle 6: the Alto I simple store, followed immediately by another memory cycle, MAR_, REQUIRED, SUSPEND, SUSPEND, MD_, MAR_ (manual 2.3)") {
   const int                  r5        = 5;
   const int                  r7        = 7;
   const unsigned short       first     = 01234;
   const unsigned short       second    = 04321;
-  const int                  suspended = 6;
+  const int                  suspended = 5;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
   memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
