@@ -106,3 +106,25 @@ TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag
   CHECK(screen.shows(" during 1 \"test\" of the disk.  No errors found."));
   CHECK(std::filesystem::is_regular_file(png));
 }
+
+TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of diag.dsk from microcycle 75000000, answered Y to use DP0 at 380000000, N to erase it at 420000000 and 1 pass at 460000000, exercises the file system for one pass and by 900000000 prints its own verdict in Gacha10: \"There were 0 errors.\" (bfs.tty 11: Exercise; a reduced form of its acceptance test, which asks for 100 Certify passes, Erase and 10 Exercise passes); written to build/AltoAlanTests/bfstest.png" * doctest::skip(WITHOUT_DIAG)) {
+  const int           useDP0Cycle  = 380000000;
+  const int           noEraseCycle = 420000000;
+  const int           passesCycle  = 460000000;
+  const int           verdictCycle = 900000000;
+  const ALFont        gacha10      = ALFontFile::read(AltoFonts::gacha10());
+  AltoIIDiagnosticRun run("diag.dsk", verdictCycle);
+  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::F, AltoKey::S, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
+  run.typeAt(useDP0Cycle, { AltoKey::Y });
+  run.typeAt(noEraseCycle, { AltoKey::N });
+  run.typeAt(passesCycle, { AltoKey::DIGIT_1, AltoKey::RETURN });
+  run.runUntil(verdictCycle);
+  const std::string png = run.writeScreen("bfstest.png");
+  MESSAGE("BFSTest's screen after one Exercise pass is in " << png);
+  const ScreenText screen(run.frameBuffer(), gacha10);
+  CHECK(screen.showsInverse("BFSTest of December 31, 1979"));
+  CHECK(screen.shows("How many passes? 1"));
+  CHECK(screen.shows("DP0, pass 1:"));
+  CHECK(screen.shows("There were 0 errors."));
+  CHECK(std::filesystem::is_regular_file(png));
+}
