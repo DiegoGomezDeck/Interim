@@ -101,7 +101,7 @@ static void storeSawtooth(XMMainMemory& memory) {
   }
 }
 
-TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177776B once xmsmall.dsk has booted: the AudioSink hears 1024 samples, the first at cycle 60000055 and the last at 60082500, and 61000000 microcycles match ContrAlto 2's, cycle by cycle" * doctest::skip(WITHOUT_XMSMALL)) {
+TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177776B once xmsmall.dsk has booted: the AudioSink hears 1024 samples, stamped with their cycles, the first at cycle 60000055 and the last at 60082500, and 61000000 microcycles match ContrAlto 2's, cycle by cycle" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 bootCycles  = 60000000;
   const int                 soundCycles = 1000000;
   const int                 totalCycles = bootCycles + soundCycles;
@@ -120,7 +120,6 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   FNV1a                     trace;
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);
-  std::vector<int>          sampleCycles;
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
@@ -133,16 +132,13 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
     addState(trace, alto.processor());
     alto.cycle();
     progress.cycled();
-    if (sink.samples().size() > sampleCycles.size()) {
-      sampleCycles.push_back(cycle);
-    }
   }
   addState(trace, alto.processor());
   CHECK(sink.samples() == sawtooth());
   CHECK(samplesHash(sink.samples()) == 0x7AC7F321u);
-  REQUIRE(sampleCycles.size() == SAMPLES);
-  CHECK(sampleCycles.front() == firstSample);
-  CHECK(sampleCycles.back() == lastSample);
+  REQUIRE(sink.cycles().size() == SAMPLES);
+  CHECK(sink.cycles().front() == firstSample);
+  CHECK(sink.cycles().back() == lastSample);
   CHECK(trace.hash() == 0x87294294u);
   CHECK(memoryHash(mainMemory) == 0xEA71F635u);
 }

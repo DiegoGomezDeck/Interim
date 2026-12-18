@@ -22,6 +22,8 @@
 #include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
 
+#include <algorithm>
+#include <functional>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -103,9 +105,10 @@ static unsigned int samplesHash(const std::vector<unsigned short>& samples) {
   return hash.hash();
 }
 
-TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlto 2's Alto I does with the manual's MAR_ in cycle 6: the date typed at 30000000, \"@hh\" at 60000000 RAMLOADs Saunders' FM microcode with its own memory refresh task and silent-boots, \"resume hh.sv2\" at 200000000 and \"hh p\" with LF at 420000000 play; the first sample reaches the DAC at cycle 460070146, and at 470000000 the 22115 samples, the processor, the S registers, the memory and the screen equal ContrAlto 2's, patched to let an Alto I MAR_ in cycle 6 and to the manual's 224-microcycle scanline and 98000-microcycle field (alto-i harness contralto-alto-i-manual-mar.patch, contralto-video-timing.patch; alto-i/oracle ref/music-AltoI-video-timing)" * doctest::skip(WITHOUT_MUSIC)) {
+TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlto 2's Alto I does with the manual's MAR_ in cycle 6: the date typed at 30000000, \"@hh\" at 60000000 RAMLOADs Saunders' FM microcode with its own memory refresh task and silent-boots, \"resume hh.sv2\" at 200000000 and \"hh p\" with LF at 420000000 play; the first sample reaches the DAC at cycle 460070146, the last one before 470000000 at 469999840 (AltoAlan's stamp), each in a later cycle than the one before, and at 470000000 the 22115 samples, the processor, the S registers, the memory and the screen equal ContrAlto 2's, patched to let an Alto I MAR_ in cycle 6 and to the manual's 224-microcycle scanline and 98000-microcycle field (alto-i harness contralto-alto-i-manual-mar.patch, contralto-video-timing.patch; alto-i/oracle ref/music-AltoI-video-timing)" * doctest::skip(WITHOUT_MUSIC)) {
   const int                    cycles               = 470000000;
   const int                    firstSample          = 460070146;
+  const int                    lastSample           = 469999840;
   const size_t                 contrAltoSamples     = 22115;
   const unsigned int           contrAltoSamplesHash = 0x10650561u;
   const unsigned int           contrAltoState       = 0xF720F8A6u;
@@ -129,7 +132,6 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlt
   SteadyClock                  clock;
   CycleProgress                progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   size_t                       nextStroke           = 0;
-  int                          sampleCycle          = -1;
   alto.configureSystemType(&altoI);
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
@@ -146,11 +148,11 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlt
     }
     alto.cycle();
     progress.cycled();
-    if (sampleCycle < 0 && !sink.samples().empty()) {
-      sampleCycle = cycle;
-    }
   }
-  CHECK(sampleCycle == firstSample);
+  REQUIRE(!sink.cycles().empty());
+  CHECK(sink.cycles().front() == firstSample);
+  CHECK(sink.cycles().back() == lastSample);
+  CHECK(std::adjacent_find(sink.cycles().begin(), sink.cycles().end(), std::greater_equal<long long>()) == sink.cycles().end());
   CHECK(sink.samples().size() == contrAltoSamples);
   CHECK(samplesHash(sink.samples()) == contrAltoSamplesHash);
   CHECK(AltoIIHashes::state(alto.processor()) == contrAltoState);
