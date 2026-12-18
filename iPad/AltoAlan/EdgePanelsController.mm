@@ -94,12 +94,16 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
     return NO;
   }
   change.applyTo(&_panels);
+  [self slide];
+  return YES;
+}
+
+- (void)slide {
   [UIView animateWithDuration:SLIDE_SECONDS animations:^{
     [self layOutPanels];
     [self->_page setNeedsLayout];
     [self->_page layoutIfNeeded];
   }];
-  return YES;
 }
 
 - (void)swiped:(UIPanGestureRecognizer*)pan {
