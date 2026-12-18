@@ -140,6 +140,10 @@ place_disks() {
 
 download() {
   local url="$1" target="$2"
+  if [ -f "$target" ]; then
+    log "$url already downloaded"
+    return
+  fi
   log "downloading $url"
   mkdir -p "$(dirname "$target")"
   curl -f -s -S -L --retry 3 --retry-delay 5 -o "$target" "$url"

@@ -122,4 +122,9 @@ while read -r manual; do
    assertPlaced "bitsavers/manuals/$(basename "${manual}")" "${manual}" "place_bitsavers_documents places $(basename "${manual}") in restricted/bitsavers/manuals"
 done <<< "${EXPECTED_MANUALS}"
 
+rm -rf "${RESTRICTED}"
+runPlaceBitsaversDocuments > /dev/null
+assertEquals "$(downloadedUrls)" "" "place_bitsavers_documents does not download again the documents it already downloaded"
+assertPlaced "bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "${SCHEMATICS}/AltoIIMaintSchem_1978.pdf" "place_bitsavers_documents places the documents it already downloaded"
+
 [ "${FAILURES}" -eq 0 ]
