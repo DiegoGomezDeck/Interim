@@ -23,7 +23,7 @@ runToolsTests() {
 
 runTests() {
    local mode="${1:-debug}"
-   make -C "${TESTS_DIR}" MODE="${mode}" build
+   make -C "${TESTS_DIR}" -j"$(processorCount)" MODE="${mode}" build
    (cd "${TESTS_DIR}" && runTestCasesInParallel "${ROOT}/build/AltoAlanTests/native-${mode}/AltoAlanTests")
 }
 

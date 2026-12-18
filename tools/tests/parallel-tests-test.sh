@@ -89,7 +89,7 @@ rm -f "${RAN}"
 ) > /dev/null 2>&1 || true
 [ "$(cat "${SANDBOX}/directory")" == "${SANDBOX}/repo/cpp/AltoAlanTests" ] && passed=yes || passed=no
 report "${passed}" "runTests runs the test cases from cpp/AltoAlanTests, where their resources paths start" "ran in: $(cat "${SANDBOX}/directory")"
-[ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/AltoAlanTests MODE=release build" ] && [ "$(wc -l < "${RAN}" | tr -d ' ')" == "3" ] && passed=yes || passed=no
-report "${passed}" "runTests builds the unit tests with make, then runs their test cases in parallel" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+[ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/AltoAlanTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && [ "$(wc -l < "${RAN}" | tr -d ' ')" == "3" ] && passed=yes || passed=no
+report "${passed}" "runTests builds the unit tests with make on every core, then runs their test cases in parallel" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
 
 exit "${FAILURES}"
