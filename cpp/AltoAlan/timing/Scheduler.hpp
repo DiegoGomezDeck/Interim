@@ -1,10 +1,11 @@
 #ifndef Scheduler_hpp
 #define Scheduler_hpp
 
+#include "timing/CycleClock.hpp"
 #include "timing/ScheduledEvent.hpp"
 
 
-class Scheduler {
+class Scheduler : public CycleClock {
 public:
   static const long long CYCLE_NANOSECONDS = 170;
 
