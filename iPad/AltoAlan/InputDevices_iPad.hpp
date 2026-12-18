@@ -19,6 +19,7 @@ private:
   PacedInput* const _input;
   const HIDKeyCodes _codes;
   std::set<int>     _optionsDown;
+  std::set<int>     _commandsDown;
   MouseButton       _leftButton;
   double            _owedX;
   double            _owedY;

@@ -65,4 +65,15 @@
   XCTAssertFalse(input.keyUp(UIKeyboardHIDUsageKeyboardLeftGUI));
 }
 
+- (void)testLeavesTheKeysPressedWhileCommandIsHeldToTheSystemForItsShortcuts {
+  InputDevices      devices;
+  PacedInput        paced(&devices);
+  InputDevices_iPad input(&paced);
+  input.keyDown(UIKeyboardHIDUsageKeyboardRightGUI);
+  XCTAssertFalse(input.keyDown(UIKeyboardHIDUsageKeyboardV));
+  XCTAssertFalse(paced.pacer()->isAnyKeyDown());
+  input.keyUp(UIKeyboardHIDUsageKeyboardRightGUI);
+  XCTAssertTrue(input.keyDown(UIKeyboardHIDUsageKeyboardV));
+}
+
 @end

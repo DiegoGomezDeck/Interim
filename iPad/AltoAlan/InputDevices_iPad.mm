@@ -5,6 +5,7 @@ InputDevices_iPad::InputDevices_iPad(PacedInput* input) :
   _input(input),
   _codes(),
   _optionsDown(),
+  _commandsDown(),
   _leftButton(MouseButton::RED),
   _owedX(0),
   _owedY(0)
@@ -19,6 +20,12 @@ bool InputDevices_iPad::keyDown(int usage) {
   if (isOption(usage)) {
     _optionsDown.insert(usage);
   }
+  if (_codes.isCommand(usage)) {
+    _commandsDown.insert(usage);
+  }
+  if (!_commandsDown.empty()) {
+    return false;
+  }
   if (_codes.isAltoKey(usage)) {
     altoKeyDown(_codes.altoKey(usage));
     return true;
@@ -32,6 +39,7 @@ bool InputDevices_iPad::keyDown(int usage) {
 
 bool InputDevices_iPad::keyUp(int usage) {
   _optionsDown.erase(usage);
+  _commandsDown.erase(usage);
   if (_codes.isAltoKey(usage)) {
     altoKeyUp(_codes.altoKey(usage));
     return true;
