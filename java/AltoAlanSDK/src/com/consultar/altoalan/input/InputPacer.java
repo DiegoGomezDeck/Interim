@@ -119,6 +119,19 @@ public class InputPacer {
       applyDueChange();
    }
 
+   public final boolean hasWaitingChanges() {
+      return !_changes.isEmpty();
+   }
+
+   public final boolean isAnyKeyDown() {
+      for (int key = 0; key < Keyboard.KEY_COUNT; key++) {
+         if (_keysDown[key]) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    public void dispose() {
    }
 
