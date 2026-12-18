@@ -54,7 +54,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   launcher, Download pack (see "Download pack").
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks four at a time, each in its own browser context (`ALTOALAN_CONCURRENT_CHECKS` sets
-  how many), then alone those that measure the page's speed, and writes every line in the same order either way.
+  how many), the Smalltalk-80 runs, the longest, first, then alone those that measure the page's speed, and writes every
+  line in the same order either way.
 
 ## Build, test, run
 

@@ -1232,7 +1232,14 @@ function launchOptions() {
   return process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {};
 }
 
-function independentChecks(browser, origin) {
+function longChecks(browser, origin) {
+  return [
+    report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
+    ...SMALLTALK_80_RUNS.map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80))
+  ];
+}
+
+function independentChecks(browser, origin, long) {
   return [
     report => testUnitTests(report, browser, origin),
     ...PROGRAM_TESTS.map(name => report => runProgramTest(report, browser, origin, name)),
@@ -1261,8 +1268,7 @@ function independentChecks(browser, origin) {
     report => testAppBootsAPackFromTheUsersComputer(report, browser, origin),
     report => testAppDownloadsThePackOfADrive(report, browser, origin),
     report => testAppOpensARunFromTheUsersComputer(report, browser, origin),
-    report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
-    ...SMALLTALK_80_RUNS.map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
+    ...long,
     report => testAppInWebKit(report, origin)
   ];
 }
@@ -1279,7 +1285,8 @@ function speedChecks(browser, origin) {
   const origin   = 'http://127.0.0.1:' + server.address().port;
   const browser  = await chromium.launch(launchOptions());
   const write    = line => console.log(line);
-  const failures = await new ParallelChecks(CONCURRENT_CHECKS, write).run(independentChecks(browser, origin))
+  const long     = longChecks(browser, origin);
+  const failures = await new ParallelChecks(CONCURRENT_CHECKS, write).run(independentChecks(browser, origin, long), long)
                  + await new ParallelChecks(1, write).run(speedChecks(browser, origin));
   await browser.close();
   server.close();
