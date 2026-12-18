@@ -14,4 +14,6 @@ class InputDevices_iPad;
 
 - (void)fingerTapped:(UITapGestureRecognizer*)tap;
 
+- (void)fingersPinched:(UIPinchGestureRecognizer*)pinch;
+
 @end

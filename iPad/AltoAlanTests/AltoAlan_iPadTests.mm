@@ -56,9 +56,9 @@ static unsigned int frameHash(const AltoScreen* screen) {
 
 - (void)testShowsTheFrameInItsScreenViewAtEachStep {
   SteppedAltoAlan_iPad altoAlan;
-  XCTAssertNil(altoAlan.screenView().layer.contents);
+  XCTAssertNil(altoAlan.screenView().screenLayer.contents);
   altoAlan.step();
-  XCTAssertNotNil(altoAlan.screenView().layer.contents);
+  XCTAssertNotNil(altoAlan.screenView().screenLayer.contents);
 }
 
 - (void)testBootsXmsmallToTheSameExecutiveFrameAsContrAlto2 {
@@ -90,7 +90,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
     altoAlan.stepAfter(STEP_MILLIS);
   }
   XCTAssertEqual(idleFrames.count(frameHash(altoAlan.screen())), 0u);
-  XCTAttachment* typed = [XCTAttachment attachmentWithImage:[UIImage imageWithCGImage:(__bridge CGImageRef) altoAlan.screenView().layer.contents]];
+  XCTAttachment* typed = [XCTAttachment attachmentWithImage:[UIImage imageWithCGImage:(__bridge CGImageRef) altoAlan.screenView().screenLayer.contents]];
   typed.name     = @"typed-at-the-executive";
   typed.lifetime = XCTAttachmentLifetimeKeepAlways;
   [self addAttachment:typed];

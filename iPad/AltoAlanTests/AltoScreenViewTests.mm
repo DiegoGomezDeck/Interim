@@ -7,56 +7,132 @@
 #include "FrameBufferScreen.hpp"
 #include "display/FrameBuffer.hpp"
 
-static const CGFloat ALTO_WIDTH  = 606;
-static const CGFloat ALTO_HEIGHT = 808;
-static const CGFloat HALF_POINT  = 0.5;
+#include <memory>
+#include <vector>
+
+static const CGFloat        ALTO_WIDTH       = 606;
+static const CGFloat        ALTO_HEIGHT      = 808;
+static const CGFloat        ALTO_POINT_ROOM  = 834 / ALTO_WIDTH;
+static const CGFloat        HALF_POINT       = 0.5;
+static const CGRect         IPAD_11_PAGE     = { { 0, 0 }, { 834, 1134 } };
+static const unsigned char  BLACK            = 0;
+static const unsigned char  WHITE            = 255;
+static const unsigned short ALTERNATE_POINTS = 0125252;
 
 @interface AltoScreenViewTests : XCTestCase
 @end
 
-@implementation AltoScreenViewTests
-
-- (void)testHasTheSizeOfTheAltoScreenAsItsIntrinsicContentSize {
-  const FrameBuffer       frame;
-  const FrameBufferScreen screen(&frame);
-  AltoScreenView*         view = [[AltoScreenView alloc] initWithScreen:&screen];
-  XCTAssertEqual(view.intrinsicContentSize.width, ALTO_WIDTH);
-  XCTAssertEqual(view.intrinsicContentSize.height, ALTO_HEIGHT);
+@implementation AltoScreenViewTests {
+  FrameBuffer                        _frame;
+  std::unique_ptr<FrameBufferScreen> _screen;
+  AltoScreenView*                    _view;
 }
 
-- (void)testMagnifiesWithTheNearestPixel {
-  const AltoScreenFake screen;
-  AltoScreenView*      view = [[AltoScreenView alloc] initWithScreen:&screen];
-  XCTAssertEqualObjects(view.layer.magnificationFilter, kCAFilterNearest);
+- (void)setUp {
+  for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
+    for (int word = 0; word < FrameBuffer::SCANLINE_WORDS; word++) {
+      _frame.drawWord(scanline, word, ALTERNATE_POINTS);
+    }
+  }
+  _screen     = std::make_unique<FrameBufferScreen>(&_frame);
+  _view       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
+  _view.frame = IPAD_11_PAGE;
 }
 
 - (void)testShowsNothingUntilAskedToShowTheFrame {
   const AltoScreenFake screen;
   AltoScreenView*      view = [[AltoScreenView alloc] initWithScreen:&screen];
-  XCTAssertNil(view.layer.contents);
+  XCTAssertNil(view.screenLayer.contents);
   [view showFrame];
-  XCTAssertEqual(CGImageGetWidth((__bridge CGImageRef) view.layer.contents), (size_t) AltoScreenFake::WIDTH);
+  XCTAssertEqual(CGImageGetWidth((__bridge CGImageRef) view.screenLayer.contents), (size_t) AltoScreenFake::WIDTH);
 }
 
-- (void)testFillsTheWidthOfAnIPadFromTheTopAndLeavesTheRestToTheMouseButtons {
-  [self checkFrameOnPageOfWidth:834 height:1194 is:CGRectMake(0, 0, 834, 1112)];
+- (void)testFillsItsWidthAtFirstInTheProportionsOfTheAltoScreen {
+  [_view layoutIfNeeded];
+  [self checkScreenFrameIs:CGRectMake(0, 11, 834, 1112)];
 }
 
-- (void)testLeavesRoomForTheMouseButtonsOnAPageWithTheProportionsOfTheAltoScreen {
-  [self checkFrameOnPageOfWidth:1212 height:1616 is:CGRectMake(22.5, 0, 1167, 1556)];
+- (void)testShowsEachAltoPointAsWholePixelsCenteredWhenPixelPerfect {
+  [_view showPixelPerfect];
+  [_view layoutIfNeeded];
+  const CGFloat side = floor(ALTO_POINT_ROOM * _view.traitCollection.displayScale) / _view.traitCollection.displayScale;
+  [self checkScreenFrameIs:CGRectMake((834 - ALTO_WIDTH * side) / 2, (1134 - ALTO_HEIGHT * side) / 2, ALTO_WIDTH * side, ALTO_HEIGHT * side)];
 }
 
-- (void)checkFrameOnPageOfWidth:(CGFloat)width height:(CGFloat)height is:(CGRect)expected {
-  const FrameBuffer       frame;
-  const FrameBufferScreen screen(&frame);
-  AltoScreenView*         view       = [[AltoScreenView alloc] initWithScreen:&screen];
-  AltoViewController*     controller = [[AltoViewController alloc] initWithScreenView:view input:nullptr];
-  controller.view.frame = CGRectMake(0, 0, width, height);
+- (void)testFillsItsWidthAgainAfterPixelPerfect {
+  [_view showPixelPerfect];
+  [_view layoutIfNeeded];
+  [_view showAntialiased];
+  [_view layoutIfNeeded];
+  [self checkScreenFrameIs:CGRectMake(0, 11, 834, 1112)];
+}
+
+- (void)testDrawsOnlyBlackAndWhitePixelsWhenPixelPerfect {
+  [_view showPixelPerfect];
+  XCTAssertEqual([self grayPixelsOnTheDisplay:@"pixel-perfect"], 0);
+}
+
+- (void)testSmoothsTheEdgesOfTheAltoPointsWhenAntialiased {
+  [_view showAntialiased];
+  XCTAssertGreaterThan([self grayPixelsOnTheDisplay:@"antialiased"], 0);
+}
+
+- (void)testTellsHowManyAltoPointsAPointOfTheIPadIs {
+  [_view layoutIfNeeded];
+  XCTAssertEqualWithAccuracy(_view.altoPointsPerPoint, ALTO_WIDTH / 834, 0.001);
+}
+
+- (void)testLeavesRoomForTheMouseButtonsUnderTheScreen {
+  AltoViewController* controller = [[AltoViewController alloc] initWithScreenView:_view input:nullptr];
+  controller.view.frame = CGRectMake(0, 0, 834, 1194);
   [controller.view layoutIfNeeded];
-  XCTAssertEqualWithAccuracy(CGRectGetMinX(view.frame), CGRectGetMinX(expected), HALF_POINT);
-  XCTAssertEqualWithAccuracy(CGRectGetMinY(view.frame), CGRectGetMinY(expected), HALF_POINT);
-  XCTAssertEqualWithAccuracy(CGRectGetWidth(view.frame), CGRectGetWidth(expected), HALF_POINT);
-  XCTAssertEqualWithAccuracy(CGRectGetHeight(view.frame), CGRectGetHeight(expected), HALF_POINT);
+  XCTAssertTrue(CGRectEqualToRect(_view.frame, IPAD_11_PAGE), @"%@", NSStringFromCGRect(_view.frame));
+}
+
+- (void)checkScreenFrameIs:(CGRect)expected {
+  const CGRect frame = _view.screenLayer.frame;
+  XCTAssertEqualWithAccuracy(CGRectGetMinX(frame), CGRectGetMinX(expected), HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(frame), CGRectGetMinY(expected), HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(frame), CGRectGetWidth(expected), HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(frame), CGRectGetHeight(expected), HALF_POINT);
+}
+
+- (int)grayPixelsOnTheDisplay:(NSString*)name {
+  UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];
+  window.hidden = NO;
+  [window addSubview:_view];
+  [_view showFrame];
+  [_view layoutIfNeeded];
+  UIGraphicsImageRenderer* renderer = [[UIGraphicsImageRenderer alloc] initWithBounds:_view.bounds];
+  UIImage*                 display  = [renderer imageWithActions:^(UIGraphicsImageRendererContext* context) {
+    [self->_view drawViewHierarchyInRect:self->_view.bounds afterScreenUpdates:YES];
+  }];
+  XCTAttachment* attachment = [XCTAttachment attachmentWithImage:display];
+  attachment.name     = name;
+  attachment.lifetime = XCTAttachmentLifetimeKeepAlways;
+  [self addAttachment:attachment];
+  return [self grayPixelsOfTheMiddleRowOf:display.CGImage];
+}
+
+- (int)grayPixelsOfTheMiddleRowOf:(CGImageRef)image {
+  const size_t               width   = CGImageGetWidth(image);
+  const size_t               height  = CGImageGetHeight(image);
+  std::vector<unsigned char> pixels(width * height);
+  CGColorSpaceRef            gray    = CGColorSpaceCreateDeviceGray();
+  CGContextRef               context = CGBitmapContextCreate(pixels.data(), width, height, 8, width, gray, (CGBitmapInfo) kCGImageAlphaNone);
+  CGContextDrawImage(context, CGRectMake(0, 0, (CGFloat) width, (CGFloat) height), image);
+  CGContextRelease(context);
+  CGColorSpaceRelease(gray);
+  int grays  = 0;
+  int blacks = 0;
+  for (size_t x = 0; x < width; x++) {
+    const unsigned char pixel = pixels[width * (height / 2) + x];
+    grays  += pixel != BLACK && pixel != WHITE ? 1 : 0;
+    blacks += pixel == BLACK ? 1 : 0;
+  }
+  XCTAssertGreaterThan(blacks, 0);
+  return grays;
 }
 
 @end

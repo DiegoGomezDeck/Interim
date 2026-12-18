@@ -33,6 +33,22 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
 
 @end
 
+@interface PinchFake : UIPinchGestureRecognizer
+@property(nonatomic) CGFloat finalScale;
+@end
+
+@implementation PinchFake
+
+- (CGFloat)scale {
+  return self.finalScale;
+}
+
+- (UIGestureRecognizerState)state {
+  return UIGestureRecognizerStateEnded;
+}
+
+@end
+
 @interface TouchMouseTests : XCTestCase
 @end
 
@@ -52,6 +68,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   _input            = std::make_unique<InputDevices_iPad>(_paced.get());
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _screenView.frame = TWICE_THE_ALTO_SCREEN;
+  [_screenView layoutIfNeeded];
   _mouse            = [[TouchMouse alloc] initWithScreenView:_screenView input:_input.get()];
 }
 
@@ -75,8 +92,23 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
 }
 
+- (void)testSpreadingTwoFingersFillsTheScreenAndPinchingThemShowsItPixelPerfect {
+  PinchFake*    pinch   = [[PinchFake alloc] init];
+  const CGFloat filling = _screenView.bounds.size.width;
+  _screenView.frame = CGRectInset(_screenView.frame, 100, 100);
+  pinch.finalScale  = 0.5;
+  [_mouse fingersPinched:pinch];
+  [_screenView layoutIfNeeded];
+  const CGFloat pixelPerfect = _screenView.screenLayer.frame.size.width;
+  pinch.finalScale = 2;
+  [_mouse fingersPinched:pinch];
+  [_screenView layoutIfNeeded];
+  XCTAssertGreaterThan(filling, pixelPerfect);
+  XCTAssertGreaterThan(_screenView.screenLayer.frame.size.width, pixelPerfect);
+}
+
 - (void)testListensToFingersOnTheScreenAndNotToTheMousePointer {
-  XCTAssertEqual(_screenView.gestureRecognizers.count, 2u);
+  XCTAssertEqual(_screenView.gestureRecognizers.count, 3u);
   for (UIGestureRecognizer* recognizer in _screenView.gestureRecognizers) {
     XCTAssertEqualObjects(recognizer.allowedTouchTypes, @[ @(UITouchTypeDirect) ]);
   }

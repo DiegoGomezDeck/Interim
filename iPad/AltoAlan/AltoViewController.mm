@@ -32,21 +32,17 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
   self.view.backgroundColor = UIColor.blackColor;
   [self.view addSubview:_screenView];
   [self.view addSubview:_mouseButtons];
-  [self fitScreenView];
+  [self placeScreenView];
   [self placeMouseButtons];
 }
 
-- (void)fitScreenView {
-  const CGSize        size      = _screenView.intrinsicContentSize;
-  NSLayoutConstraint* fillWidth = [_screenView.widthAnchor constraintEqualToAnchor:self.view.widthAnchor];
-  fillWidth.priority                                    = UILayoutPriorityRequired - 1;
+- (void)placeScreenView {
   _screenView.translatesAutoresizingMaskIntoConstraints = NO;
   [NSLayoutConstraint activateConstraints:@[
-    fillWidth,
-    [_screenView.widthAnchor constraintEqualToAnchor:_screenView.heightAnchor multiplier:size.width / size.height],
-    [_screenView.widthAnchor constraintLessThanOrEqualToAnchor:self.view.widthAnchor],
-    [_screenView.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
     [_screenView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+    [_screenView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+    [_screenView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+    [_screenView.bottomAnchor constraintEqualToAnchor:_mouseButtons.topAnchor],
   ]];
 }
 
@@ -54,11 +50,10 @@ static const CGFloat MOUSE_BUTTONS_HEIGHT = 60;
   UILayoutGuide* safeArea = self.view.safeAreaLayoutGuide;
   _mouseButtons.translatesAutoresizingMaskIntoConstraints = NO;
   [NSLayoutConstraint activateConstraints:@[
-    [_mouseButtons.topAnchor constraintEqualToAnchor:_screenView.bottomAnchor],
     [_mouseButtons.bottomAnchor constraintEqualToAnchor:safeArea.bottomAnchor],
     [_mouseButtons.leadingAnchor constraintEqualToAnchor:safeArea.leadingAnchor],
     [_mouseButtons.trailingAnchor constraintEqualToAnchor:safeArea.trailingAnchor],
-    [_mouseButtons.heightAnchor constraintGreaterThanOrEqualToConstant:MOUSE_BUTTONS_HEIGHT],
+    [_mouseButtons.heightAnchor constraintEqualToConstant:MOUSE_BUTTONS_HEIGHT],
   ]];
 }
 
