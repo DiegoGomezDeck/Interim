@@ -17,10 +17,14 @@ bool PastedText::isEmpty() const {
   return _count == 0;
 }
 
+bool PastedText::isFull() const {
+  return _count == CAPACITY;
+}
+
 void PastedText::add(int character) {
   const bool lineFeedAfterCarriageReturn = _afterCarriageReturn && character == LINE_FEED;
   _afterCarriageReturn                   = character == CARRIAGE_RETURN;
-  if (lineFeedAfterCarriageReturn || !_characters.isTypable(character)) {
+  if (lineFeedAfterCarriageReturn || isFull() || !_characters.isTypable(character)) {
     return;
   }
   addKeystroke(_characters.keyOf(character), _characters.isShifted(character));

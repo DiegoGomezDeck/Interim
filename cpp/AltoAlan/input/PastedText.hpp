@@ -24,6 +24,8 @@ private:
 
   int slot(int index) const;
 
+  bool isFull() const;
+
   void addKeystroke(AltoKey key, bool shifted);
 
   void typeFirstOn(InputPacer* pacer) const;

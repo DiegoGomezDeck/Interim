@@ -186,3 +186,14 @@ TEST_CASE("PastedText types one RETURN for each line end, whether the text ends 
                                                           .type(AltoKey::RETURN).type(AltoKey::E).keyboards();
   CHECK(typing.typeAll() == expected);
 }
+
+TEST_CASE("PastedText keeps the keystrokes of 16384 characters waiting, about 18 minutes of typing, and drops the characters pasted past them") {
+  PastedTyping typing;
+  Keystrokes   expected;
+  for (int character = 0; character < PastedText::CAPACITY; character++) {
+    typing.paste("a");
+    expected.type(AltoKey::A);
+  }
+  typing.paste("b");
+  CHECK(typing.typeAll() == expected.keyboards());
+}
