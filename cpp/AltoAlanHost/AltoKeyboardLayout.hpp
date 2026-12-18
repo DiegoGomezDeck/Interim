@@ -35,6 +35,8 @@ public:
 
   PageRect frameOf(AltoKey key) const;
 
+  PageRect abortFrame() const;
+
   std::optional<AltoKey> keyAt(const PagePoint& point) const;
 
 };

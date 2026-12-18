@@ -110,6 +110,13 @@ TEST_CASE("AltoKeyboardLayout spreads the keys over the whole area, a key width 
   CHECK(layout.frameOf(AltoKey::SPACE) == PageRect(164, 164, 356, 36));
 }
 
+TEST_CASE("AltoKeyboardLayout puts Abort in the bottom row, right of the space bar, as wide as the right shift and against the right edge under SWAT") {
+  const AltoKeyboardLayout layout(KEYBOARD);
+  CHECK(layout.abortFrame() == PageRect(544, 164, 136, 36));
+  CHECK(layout.abortFrame().width() == layout.frameOf(AltoKey::SHIFT_RIGHT).width());
+  CHECK(layout.abortFrame().maxX() == layout.frameOf(AltoKey::BLANK_BOTTOM).maxX());
+}
+
 TEST_CASE("AltoKeyboardLayout places the keys from the corner of its area") {
   const AltoKeyboardLayout layout(PageRect(100, 300, 684, 204));
   CHECK(layout.frameOf(AltoKey::ESC) == PageRect(104, 304, 36, 36));

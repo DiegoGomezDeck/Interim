@@ -11,7 +11,10 @@ namespace {
     double      width;
   };
 
-  const double KEY = 1;
+  const double KEY          = 1;
+  const int    ABORT_ROW    = 4;
+  const double ABORT_COLUMN = 13.5;
+  const double ABORT_WIDTH  = 3.5;
 
   void addKeys(std::vector<AltoKeyCap>* keyCaps, int row, double column, std::initializer_list<LabelledKey> keys) {
     for (const LabelledKey& key : keys) {
@@ -89,6 +92,10 @@ double AltoKeyboardLayout::rowHeight() const {
 
 PageRect AltoKeyboardLayout::frameOf(AltoKey key) const {
   return frameOf(keyCapOf(key));
+}
+
+PageRect AltoKeyboardLayout::abortFrame() const {
+  return frameAt(ABORT_ROW, ABORT_COLUMN, ABORT_WIDTH);
 }
 
 PageRect AltoKeyboardLayout::frameOf(const AltoKeyCap& keyCap) const {
