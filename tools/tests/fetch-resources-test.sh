@@ -266,10 +266,11 @@ STATUS=0
 runMainWithoutMirrors > /dev/null 2>&1 || STATUS=$?
 assertFails "${STATUS}" "fetch-resources fails when a bitsavers document differs from the manifest"
 
-EXPECTED_GITHUB_DISKS="https://raw.githubusercontent.com/livingcomputermuseum/ContrAlto/4cbb74c03352b70b83069d7490587f09022f9835/Contralto/Disk/st76new.dsk st76new.dsk 00a2730b7df8bf2da6302bc0bbfbc52696491fe52fd4ec07390e62b8b04ae35b
+EXPECTED_GITHUB_DISKS="https://raw.githubusercontent.com/livingcomputermuseum/ContrAlto/9d1cd933382458c38ab19830fcf66efb6d4fc5bf/Contralto/Disk/xmst76.dsk44 xmst76.dsk44 cfb9562a73b6ba084bde2b7571caf791f5f61dbf42ce58fff1ceb6eebe1f38cd
+https://raw.githubusercontent.com/livingcomputermuseum/ContrAlto/9d1cd933382458c38ab19830fcf66efb6d4fc5bf/Contralto/Disk/diablo44-blank.dsk44 diablo44-blank.dsk44 4956a76ccc61b020e78bbfdf19dce72fb5a9b7c516c307fefed143564858a338
 https://raw.githubusercontent.com/jdersch/Contralto2/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk spruce-server.dsk 53c25b60922e3b68e00229cd3a563d57903060f24444627ed0014fc2221c4a07"
 GITHUB_DISK_URLS="$(cut -d ' ' -f 1 <<< "${EXPECTED_GITHUB_DISKS}" | LC_ALL=C sort)"
-ST76NEW_URL="$(grep -F " st76new.dsk " <<< "${EXPECTED_GITHUB_DISKS}" | cut -d ' ' -f 1)"
+XMST76_URL="$(grep -F " xmst76.dsk44 " <<< "${EXPECTED_GITHUB_DISKS}" | cut -d ' ' -f 1)"
 
 assertEquals "$(cat "${ROOT}/tools/github-disks" 2>&1)" "${EXPECTED_GITHUB_DISKS}" "tools/github-disks pins each disk deleted from a GitHub repository to a commit and a sha256"
 
@@ -282,7 +283,7 @@ done <<< "${EXPECTED_GITHUB_DISKS}"
 
 rm -rf "${RESTRICTED}"
 runPlaceDisksWithoutMirrors > /dev/null 2>&1 || true
-assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/st76new.dsk" 2>&1)" "document at ${ST76NEW_URL}" "place_disks places the GitHub disks"
+assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/xmst76.dsk44" 2>&1)" "document at ${XMST76_URL}" "place_disks places the GitHub disks"
 
 CACHE="${SANDBOX}/resources/.cache"
 assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/converted-disks good chm" "place_disks places the disks converted from CHM copydisks with the good Diablo disks"
@@ -319,12 +320,12 @@ OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "convert_copydisks fails when a converted disk does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: Indigo/BasicDisks/NonProg.BFS!16 does not convert to the pinned sha256 $(grep -F " NonProg.dsk " "${SANDBOX}/tools/chm-copydisks" | cut -d ' ' -f 3)" "convert_copydisks names the copydisk that does not convert to its pinned sha256"
 
-echo "${ST76NEW_URL}" > "${DIFFERENT_URLS}"
-rm -f "${DOWNLOADS}/github/st76new.dsk"
+echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
+rm -f "${DOWNLOADS}/github/xmst76.dsk44"
 STATUS=0
 OUTPUT="$(runPlaceGitHubDisks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "place_github_disks fails when a disk does not have its pinned sha256"
-assertContains "${OUTPUT}" "fetch-resources: ${ST76NEW_URL} does not have the pinned sha256 $(grep -F " st76new.dsk " "${SANDBOX}/tools/github-disks" | cut -d ' ' -f 3)" "place_github_disks names the disk that does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: ${XMST76_URL} does not have the pinned sha256 $(grep -F " xmst76.dsk44 " "${SANDBOX}/tools/github-disks" | cut -d ' ' -f 3)" "place_github_disks names the disk that does not have its pinned sha256"
 rm -f "${DIFFERENT_URLS}"
 
 [ "${FAILURES}" -eq 0 ]
