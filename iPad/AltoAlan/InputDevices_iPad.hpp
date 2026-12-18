@@ -2,13 +2,14 @@
 #define InputDevices_iPad_hpp
 
 #include "HIDKeyCodes.hpp"
+#include "MouseButtonListener.hpp"
 #include "PacedInput.hpp"
 #include "input/MouseButton.hpp"
 
 #include <set>
 
 
-class InputDevices_iPad {
+class InputDevices_iPad : public MouseButtonListener {
 private:
   static const int LEFT_OPTION  = 0xE2;
   static const int RIGHT_OPTION = 0xE6;
@@ -37,9 +38,9 @@ public:
 
   void handOverMotion();
 
-  void mouseButtonDown(MouseButton button);
+  void mouseButtonDown(MouseButton button) override;
 
-  void mouseButtonUp(MouseButton button);
+  void mouseButtonUp(MouseButton button) override;
 
   void leftButtonDown();
 
