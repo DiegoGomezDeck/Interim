@@ -109,6 +109,10 @@ private:
 
   int execute(const MicroInstruction& instruction, Task task);
 
+  bool takesSoftwareBoot();
+
+  void silentBoot();
+
 public:
   Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory);
 

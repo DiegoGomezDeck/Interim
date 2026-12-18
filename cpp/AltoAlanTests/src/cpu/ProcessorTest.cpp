@@ -621,10 +621,10 @@ TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface for its I/O 
   }
 }
 
-TEST_CASE("Processor refuses STARTF with BUS[0] set, a software boot, and STARTF for the Orbit (4) and the Trident (20B, 40B), not emulated yet (manual 3.4, ContrAlto 2)") {
+TEST_CASE("Processor refuses STARTF for the Orbit (4) and the Trident (20B, 40B), not emulated yet (manual 3.4, ContrAlto 2)") {
   const int                  r5          = 5;
-  const int                  rows        = 4;
-  const unsigned short       buses[rows] = {0100000, 4, 020, 040};
+  const int                  rows        = 3;
+  const unsigned short       buses[rows] = {4, 020, 040};
   for (int row = 0; row < rows; row++) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
@@ -633,6 +633,31 @@ TEST_CASE("Processor refuses STARTF with BUS[0] set, a software boot, and STARTF
     processor.registers().loadR(r5, buses[row]);
     CHECK_THROWS_AS(processor.cycle(), std::logic_error);
   }
+}
+
+static const unsigned short SOFTWARE_BOOT    = 0100000;
+static const int            BOOTING          = 010;
+static const int            AFTER_BOOTING    = 011;
+static const int            R_SOFTWARE_BOOT  = 5;
+static const unsigned int   STARTF_FROM_R5   = microInstructionWord(R_SOFTWARE_BOOT, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, KEEP);
+
+TEST_CASE("Processor STARTF with BUS[0] set, a software boot, starts the emulator again at its task number, 0, once the emulator's next microinstruction has run, whose NEXT it does not follow (manual 9.2.2 silent boot; ContrAlto 2 EmulatorTask STARTF, CPU.SoftReset)") {
+  const int                  r6     = 6;
+  const unsigned short       marker = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
+  memory.store(BOOTING, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), AFTER_BOOTING));
+  MainMemory                 mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
+  processor.registers().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.registers().loadR(r6, marker);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == BOOTING);
+  processor.cycle();
+  CHECK(processor.registers().l() == marker);
+  CHECK(processor.onDeckTask() == Task::EMULATOR);
+  CHECK(processor.onDeckAddress() == EMULATOR_START);
+  CHECK(processor.mpc(Task::EMULATOR) == BOOTING);
 }
 
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {

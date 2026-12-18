@@ -78,6 +78,7 @@ private:
   const Shifter       _shifter;
   NoEthernetInterface _noEthernet;
   EthernetInterface*  _ethernet;
+  bool                _softwareBootRequested;
 
   bool isEmulated(SpecialFunction1 f1) const;
 
@@ -149,6 +150,10 @@ public:
   void executing();
 
   unsigned short disp(unsigned short ir) const;
+
+  bool isSoftwareBootRequested() const;
+
+  void clearSoftwareBootRequest();
 
 };
 

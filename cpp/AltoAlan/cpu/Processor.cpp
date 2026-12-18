@@ -105,8 +105,12 @@ void Processor::cycle() {
     return;
   }
   completeSWMODE(executingTask);
+  const bool softwareBoot = takesSoftwareBoot();
   fetch();
   _mpc[(int) fetchingTask] |= execute(instruction, executingTask);
+  if (softwareBoot) {
+    silentBoot();
+  }
   if (_onDeckTask != executingTask) {
     taskSpecificFunctions(_onDeckTask)->switchedTo();
   }
@@ -156,6 +160,17 @@ void Processor::fetch() {
   _onDeck                  = &_microInstructionBanks.read(_currentTask, _onDeckAddress);
   _onDeckTask              = _currentTask;
   _mpc[(int) _currentTask] = _onDeck->next();
+}
+
+bool Processor::takesSoftwareBoot() {
+  const bool requested = _emulatorFunctions.isSoftwareBootRequested();
+  _emulatorFunctions.clearSoftwareBootRequest();
+  return requested;
+}
+
+void Processor::silentBoot() {
+  _mpc[(int) Task::EMULATOR] = (int) Task::EMULATOR;
+  fetch();
 }
 
 bool Processor::switchesTask(const MicroInstruction& instruction, Task task) const {

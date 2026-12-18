@@ -27,7 +27,8 @@ const Word16Field EmulatorFunctions::IR_13_TO_15 = Word16Field( 0, 3);
 EmulatorFunctions::EmulatorFunctions() :
   _shifter(),
   _noEthernet(),
-  _ethernet(&_noEthernet)
+  _ethernet(&_noEthernet),
+  _softwareBootRequested(false)
 {
 }
 
@@ -81,7 +82,7 @@ void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
 
 void EmulatorFunctions::startf(unsigned short bus) {
   if ((bus & SOFTWARE_BOOT) != 0) {
-    throw std::logic_error("STARTF software boot not emulated yet");
+    _softwareBootRequested = true;
   }
   if (bus == ORBIT || bus == TRIDENT_OUTPUT || bus == TRIDENT_INPUT) {
     throw std::logic_error("STARTF for the Orbit and the Trident not emulated yet");
@@ -281,4 +282,12 @@ int EmulatorFunctions::acsourceOfIR3To7(int ir3To7) const {
 }
 
 void EmulatorFunctions::executing() {
+}
+
+bool EmulatorFunctions::isSoftwareBootRequested() const {
+  return _softwareBootRequested;
+}
+
+void EmulatorFunctions::clearSoftwareBootRequest() {
+  _softwareBootRequested = false;
 }
