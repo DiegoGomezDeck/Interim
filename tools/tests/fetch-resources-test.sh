@@ -54,16 +54,59 @@ installSandboxedScript() {
    while read -r url name sha256; do
       echo "${url} ${name} $(echo "document at ${url}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/github-disks" > "${SANDBOX}/tools/github-disks"
+   while read -r copydisk name sha256; do
+      echo "${copydisk} ${name} $(printf 'copydisk %s\nconverted\n' "${copydisk}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/chm-copydisks" > "${SANDBOX}/tools/chm-copydisks"
+}
+
+installFakePar() {
+   mkdir -p "${SANDBOX}/resources/.cache"
+   cat > "${SANDBOX}/resources/.cache/par" <<SCRIPT
+#!/bin/bash
+echo "\$*" >> "${SANDBOX}/par-calls"
+echo converted >> "\$2"
+SCRIPT
+   chmod +x "${SANDBOX}/resources/.cache/par"
+}
+
+installFakeCopydisks() {
+   local copydisk name sha256
+   while read -r copydisk name sha256; do
+      mkdir -p "$(dirname "${RESTRICTED}/chm/${copydisk}")"
+      echo "copydisk ${copydisk}" > "${RESTRICTED}/chm/${copydisk}"
+   done < "${SANDBOX}/tools/chm-copydisks"
+}
+
+runConvertCopydisks() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks' runConvertCopydisks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runBuildPar() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c '
+      source "$1"
+      readonly RECORDS="$2"
+      fetch_repository() { echo "$*" >> "$RECORDS/fetched-repositories"; }
+      build_par
+   ' runBuildPar "${SANDBOX}/tools/fetch-resources.sh" "${SANDBOX}"
+}
+
+installRecordingCompiler() {
+   cat > "${FAKE_BIN}/cc" <<SCRIPT
+#!/bin/bash
+echo "\$*" >> "${SANDBOX}/compilations"
+SCRIPT
+   chmod +x "${FAKE_BIN}/cc"
 }
 
 runPlaceDisksWithoutMirrors() {
    rm -f "${RECORDED_DOWNLOADS}"
    PATH="${FAKE_BIN}:${PATH}" bash -c '
       source "$1"
-      place_disks_from() { :; }
+      readonly RECORDS="$2"
+      place_disks_from() { echo "$*" >> "$RECORDS/placed-from"; }
       mkdir -p "$CACHE/unpacked-disks/contralto2"
       place_disks
-   ' runPlaceDisksWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh"
+   ' runPlaceDisksWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "${SANDBOX}"
 }
 
 runPlaceGitHubDisks() {
@@ -86,6 +129,8 @@ runMainWithoutMirrors() {
       place_roms() { :; }
       unpack_compressed_disks() { :; }
       place_disks() { :; }
+      build_par() { :; }
+      convert_copydisks() { :; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
 }
@@ -238,6 +283,41 @@ done <<< "${EXPECTED_GITHUB_DISKS}"
 rm -rf "${RESTRICTED}"
 runPlaceDisksWithoutMirrors > /dev/null 2>&1 || true
 assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/st76new.dsk" 2>&1)" "document at ${ST76NEW_URL}" "place_disks places the GitHub disks"
+
+CACHE="${SANDBOX}/resources/.cache"
+assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/converted-disks good chm" "place_disks places the disks converted from CHM copydisks with the good Diablo disks"
+
+EXPECTED_COPYDISKS="Indigo/BasicDisks/BcplProg.BFS!13 BcplProg.dsk 3f26dbf6e5404a36618dd34586778c20775793b4b43648b2413fc8814dd52742
+Indigo/BasicDisks/NonProg.BFS!16 NonProg.dsk 7643d128e6fa74ef7b7d2689cf59d98ea4ccffe3b839ad4882f0e03d7e349bf6
+Indigo/BasicDisks/BravoX.BFS!2 BravoX.dsk 1246017b2e67e2e838eb366fb6943a9339b902c05a58ff85feeb91c24c662434
+Indigo/BasicDisks/MesaProg.BFS!12 MesaProg.dsk 6b7d44dcddb3b1bcbd4838ba798e5e3c938d21ba5ffc1e26cd9a099f090d2aa1
+Indigo/BasicDisks/ProofReader.BFS!12 ProofReader.dsk 3a99fec6e7855a17ed771c82e570d2ec3213c831aa4bc12f081e1d858ac5e4b4
+Indigo/BasicDisks/IFS.BFS!3 IFS.dsk edc867a3442927baa23add347795526aab1593a94c6babd3fd971d8e2c69ca8b
+Indigo/IFS/BoggsIFSScavDisk.copydisk!1 BoggsIFSScavDisk.dsk 9e62f5af36d3019169995d69078530ad75e2da8a2aedaae4c40b7957a4fbcd07
+_cd8_/grapevine/onedisklily.bfs!1 OneDiskLily.dsk 3cb201aab69b012d5b774909dcc37acf114b6e66c66652e312a7fa8ae90e7d30"
+
+assertEquals "$(cat "${ROOT}/tools/chm-copydisks" 2>&1)" "${EXPECTED_COPYDISKS}" "tools/chm-copydisks pins the sha256 of each Diablo disk that par converts from a CHM copydisk"
+
+installRecordingCompiler
+rm -f "${SANDBOX}/fetched-repositories" "${SANDBOX}/compilations"
+runBuildPar > /dev/null 2>&1 || true
+PALO="${CACHE}/palo/src"
+assertEquals "$(cat "${SANDBOX}/fetched-repositories" 2>&1)" "https://github.com/hsnaves/palo.git 5998a08186660786566d16b57f386d90083012d9 ${CACHE}/palo" "build_par fetches palo at a pinned commit"
+assertEquals "$(cat "${SANDBOX}/compilations" 2>&1)" "-O2 -I${PALO} -o ${CACHE}/par ${PALO}/par.c ${PALO}/fs/*.c ${PALO}/common/utils.c" "build_par compiles par from palo"
+
+installFakePar
+installFakeCopydisks
+rm -f "${SANDBOX}/par-calls"
+runConvertCopydisks > /dev/null 2>&1 || true
+assertEquals "$(cat "${CACHE}/converted-disks/BcplProg.dsk" 2>&1)" "copydisk Indigo/BasicDisks/BcplProg.BFS!13
+converted" "convert_copydisks converts each pinned CHM copydisk with par"
+assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/OneDiskLily.dsk -ibfs -wfp -rw" "convert_copydisks asks par to read a copydisk into a Diablo 31 disk, wipe its free pages and write it"
+
+echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/NonProg.BFS!16"
+STATUS=0
+OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "convert_copydisks fails when a converted disk does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: Indigo/BasicDisks/NonProg.BFS!16 does not convert to the pinned sha256 $(grep -F " NonProg.dsk " "${SANDBOX}/tools/chm-copydisks" | cut -d ' ' -f 3)" "convert_copydisks names the copydisk that does not convert to its pinned sha256"
 
 echo "${ST76NEW_URL}" > "${DIFFERENT_URLS}"
 rm -f "${DOWNLOADS}/github/st76new.dsk"

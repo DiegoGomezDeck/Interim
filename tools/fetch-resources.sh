@@ -14,12 +14,18 @@ readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
 readonly CONTRALTO2_URL="https://github.com/jdersch/Contralto2.git"
 readonly CONTRALTO2_COMMIT="e3681fbc30d129172b4c306aaee8c4e71ae1a458"
+readonly PALO_URL="https://github.com/hsnaves/palo.git"
+readonly PALO_COMMIT="5998a08186660786566d16b57f386d90083012d9"
 
 readonly ALTO_FILES="$CACHE/alto_files"
 readonly CONTRALTO2="$CACHE/Contralto2"
+readonly PALO="$CACHE/palo"
+readonly PAR="$CACHE/par"
+readonly CONVERTED_DISKS="$CACHE/converted-disks"
 
 readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
 readonly GITHUB_DISKS="$ROOT/tools/github-disks"
+readonly CHM_COPYDISKS="$ROOT/tools/chm-copydisks"
 readonly DOWNLOADS="$CACHE/downloads"
 
 log() {
@@ -100,6 +106,26 @@ unpack_compressed_disks() {
   unzip -q -o -j "$CONTRALTO2/Contralto/Disks/spruce-server-t300.zip" -d "$unpacked/contralto2"
 }
 
+build_par() {
+  fetch_repository "$PALO_URL" "$PALO_COMMIT" "$PALO"
+  cc -O2 -I"$PALO/src" -o "$PAR" "$PALO/src/par.c" "$PALO"/src/fs/*.c "$PALO/src/common/utils.c"
+}
+
+convert_copydisks() {
+  local copydisk name sha256 image
+  rm -rf "$CONVERTED_DISKS"
+  mkdir -p "$CONVERTED_DISKS"
+  while read -r copydisk name sha256; do
+    image="$CONVERTED_DISKS/$name"
+    cp "$RESTRICTED/chm/$copydisk" "$image"
+    "$PAR" -1 "$image" -ibfs -wfp -rw > "$image.log"
+    if [ "$(sha256_of "$image")" != "$sha256" ]; then
+      log "$copydisk does not convert to the pinned sha256 $sha256" >&2
+      return 1
+    fi
+  done < "$CHM_COPYDISKS"
+}
+
 place_disk() {
   local image="$1" state="$2" origin="$3"
   local digest name target
@@ -136,6 +162,7 @@ place_disks() {
   place_disks_from "$unpacked/bitsavers-chm" good bitsavers-chm
   place_disks_from "$unpacked/bitsavers-lcm" good bitsavers-lcm
   place_github_disks
+  place_disks_from "$CONVERTED_DISKS" good chm
   place_disks_from "$ALTO_FILES/disks/fixed" repaired alto-files
   place_disks_from "$ALTO_FILES/disks/other/fixed" repaired alto-files-other
   place_disks_from "$ALTO_FILES/disks/bad" damaged alto-files
@@ -204,6 +231,8 @@ main() {
   place_mirrors
   place_roms
   unpack_compressed_disks
+  build_par
+  convert_copydisks
   place_disks
   place_bitsavers_documents
   remove_finder_files "$RESTRICTED"
