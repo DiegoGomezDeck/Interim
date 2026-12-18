@@ -47,7 +47,8 @@ This folder is outside `cpp/`, so Babel never converts it.
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas), `html/index.html` (the launcher, the root of the site),
   `html/alto.html` (the page that runs the Alto), `html/altoalan.css` (the dark look both pages share),
-  `html/MarkedText.js` (shows the commands of a run's description and help in monospace) and `html/runs/` (the run
+  `html/MarkedText.js` (shows the commands of a run's description and help in monospace), `html/RunSelection.js` (the
+  runs the launcher shows, featured or all, as `RunSelection` in `cpp/AltoAlanHost`) and `html/runs/` (the run
   files); the build writes `runs/index.json`
   with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/AltoAlanTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
@@ -64,7 +65,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   Alto I fetches `ROM/AltoI/` and boots, and `runs/music.json` plays its music (DAC samples) when the test types what
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.NEW` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
-  launcher and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  launcher, its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks four at a time, each in its own browser context (`ALTOALAN_CONCURRENT_CHECKS` sets
@@ -152,6 +153,9 @@ A run names what the Alto runs. It is a JSON file:
   Smalltalk-80 needs. Explicit, never guessed from the pack.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
+- `featured`: optional, `true` for a run the launcher and the iPad list show before the user asks for all of them;
+  `false` when absent. Any other value is a problem: the launcher and the iPad leave the run out and say
+  `the run runs/x.json says featured "yes": it is true or false`. `alto.html` ignores it.
 
 A run file only names files, so the runs are committed in `AltoAlanAppEmscripten/html/runs/`:
 
@@ -195,9 +199,11 @@ else is fetched; a missing PROM or pack is named with its folder.
 
 ### The launcher
 
-`index.html`, the root of the site (`http://127.0.0.1:8000/`), shows every run as a card in a grid (one column on a
-phone): its screenshot on top (No screenshot until one is saved), its name, its description, its help, and small
-details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
+`index.html`, the root of the site (`http://127.0.0.1:8000/`), shows the featured runs (`"featured": true`) as cards
+in a grid (one column on a phone), then a Show all runs (N) button (`#runsToggle`) that shows every run, and Show
+featured runs to go back; with no featured run it shows every run and no button. A run whose `featured` is not true or
+false is left out and its problem shown under the grid (`#runsStatus`), one line a run. Each card shows its screenshot
+on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header opens `alto.html` with no run;
 `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
 `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.

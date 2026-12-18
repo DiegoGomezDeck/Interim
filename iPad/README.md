@@ -29,7 +29,9 @@ keyboard; the keyset (left) will follow.
 ## Runs
 
 The app starts on the list of runs, sorted by file name as the web launcher sorts them: screenshot (or "No screenshot"),
-name, description, Alto, control RAM and packs. Choosing one boots it with its packs in drives 0 and 1 and its control
+name, description, Alto, control RAM and packs. Like the launcher, it lists only the runs that say `"featured": true`,
+then a last row, Show all runs (N), that lists them all, and Show featured runs to go back (`RunSelection`); with no
+featured run it lists them all, with no such row. Choosing one boots it with its packs in drives 0 and 1 and its control
 RAM. To choose another, tap Runs, at the top of the right panel, and confirm: the Alto is switched off, whatever it had
 in memory is lost, and the list shows again. A run that names the Alto I boots an Alto II XM until the host builds the
 Alto I.
@@ -63,8 +65,8 @@ the USB one goes on from where a finger left the cursor, and is under the pointe
 ## Layout
 
 - `AltoAlan/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
-  (`cpp/AltoAlanHost`), and, when one is chosen, starts it; as the `AltoViewControllerDelegate` it stops it and shows the
-  list again when Runs is confirmed. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an
+  (`cpp/AltoAlanHost`) a `RunSelection` chooses, and, when one is chosen, starts it; as the `AltoViewControllerDelegate`
+  it stops it and shows the list again when Runs is confirmed. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an
   `AltoAlanSession` (`cpp/AltoAlanHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and hands
   the key presses to `InputDevices_iPad`, and `AltoAlanBundle` finds the PROMs, the runs and their restricted resources in the app.
