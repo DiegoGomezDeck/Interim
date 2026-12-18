@@ -22,6 +22,9 @@ A USB or Bluetooth mouse (`HardwareMouse`, over GameController) moves the Alto's
 YELLOW and the right one BLUE; Option and the left button is YELLOW too, for a mouse with no middle button. The app asks
 iPadOS to lock the pointer, which it grants only to a full-screen app.
 
+With no mouse, the fingers move it: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the
+buttons under the screen (`MouseButtonsView`) hold RED, YELLOW or BLUE while another finger drags.
+
 ## Layout
 
 - `AltoAlan/`: the app. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an `AltoAlanSession`
