@@ -31,6 +31,10 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
 
 - (void)addPanel:(UIView*)content atEdge:(Edge)edge thickness:(CGFloat)thickness {
   _panels.add(edge, thickness);
+  [self showPanel:content atEdge:edge];
+}
+
+- (void)showPanel:(UIView*)content atEdge:(Edge)edge {
   EdgePanelView* panel = [[EdgePanelView alloc] initWithEdge:edge content:content panels:&_panels];
   _views[[self keyOf:edge]] = panel;
   [_page addSubview:panel];
