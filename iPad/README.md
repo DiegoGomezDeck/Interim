@@ -11,9 +11,9 @@ Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePa
 `cpp/AltoAlanHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip with
 the handle that faces the screen) back towards the edge hides it, and several may be open at once. While a panel is
 open, the antialiased screen shrinks, in its proportions, into the page the panels leave free, and the pixel perfect one
-keeps its size and moves to the middle of that page, never off the page. Today only the right edge has a panel
-(`RightPanelView`, laid out by `RightPanelLayout`): the Runs button at its top and the mouse buttons below it; the Alto
-keyboard (bottom) and the keyset (left) will follow.
+keeps its size and moves to the middle of that page, never off the page. The right edge has the Runs button at its top
+and the mouse buttons below it (`RightPanelView`, laid out by `RightPanelLayout`), and the bottom edge the Alto
+keyboard; the keyset (left) will follow.
 
 ## Build
 
@@ -38,6 +38,13 @@ Alto I.
 
 A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/AltoAlanHost`): the left arrow is ←, the
 down arrow LF, F1-F3 the blank keys, F4 LOCK and F5-F9 the keyset. The keys the Alto lacks, as Command, go to iPadOS.
+
+With none, the bottom panel (280 points) draws the Alto's own keyboard (`AltoKeyboardView`, laid out by
+`AltoKeyboardLayout`): the 61 keys of the Microswitch keyboard in its five rows, the three blank keys too, at the right
+end of the top, RETURN and right shift rows. A key is held while a finger touches it, several at once, as shift and a
+letter (`AltoKeyTouches`), and is released when the last finger on it lifts; a finger that slides keeps the key it
+touched first, as a finger resting on a real key would. Its keys go through the same `InputPacer` as those of a
+hardware keyboard.
 
 ## Mouse
 

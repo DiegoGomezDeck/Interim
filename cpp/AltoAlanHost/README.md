@@ -23,6 +23,9 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in a panel and finds the button under a point;
   `MouseButtonTouches` holds the button each finger touches and tells its `MouseButtonListener`. `RightPanelLayout`
   puts the Runs button in a strip across the top of the right panel and the mouse buttons below it.
+  `AltoKeyboardLayout` lays the 61 `AltoKeyCap`s of the Alto's Microswitch keyboard (Alto Hardware Manual, figure 6)
+  out in its five rows and finds the key under a point; `AltoKeyTouches` holds the key each finger touches and tells its
+  `AltoKeyListener`.
 - Running: `AltoIIRunner` (the cycles of a frame; halts at what is not emulated yet), `RealTimePacer` (the cycles a
   real Alto runs in the time since the previous frame).
 - Runs: `SystemName` and `AltoSystem` (`AltoISystem`, `AltoIIXMSystem`: the Alto a run names, with its PROMs, system
