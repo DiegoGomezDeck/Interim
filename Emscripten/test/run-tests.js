@@ -528,6 +528,31 @@ async function testAppOffersThePackOfTheURLWithNoPackList(browser, origin) {
   await context.close();
 }
 
+async function drivesDisabled(page) {
+  return page.evaluate(() => ['altoDrive0', 'altoDrive1'].map(id => document.getElementById(id).disabled));
+}
+
+async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin) {
+  const context = await browser.newContext();
+  const page    = await context.newPage();
+  const log     = watch(page);
+  let releaseTheRuntime;
+  const runtimeHeld = new Promise(resolve => releaseTheRuntime = resolve);
+  await page.route('**/AltoAlanAppEmscripten.js', async route => {
+    await runtimeHeld;
+    await route.continue();
+  });
+  await page.goto(origin + '/app/?resources=nowhere', { waitUntil: 'commit' });
+  await page.waitForSelector('#altoDrive1', { state: 'attached' });
+  const before = await drivesDisabled(page);
+  releaseTheRuntime();
+  await page.waitForFunction(() => window.altoAlanReady === true);
+  const after = await drivesDisabled(page);
+  check('app: the drives cannot be changed until the runtime is ready, then they can', JSON.stringify(before) === '[true,true]' && JSON.stringify(after) === '[false,false]', JSON.stringify({ before, after }));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppLocksThePointerOnTheCanvas(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [recordPointerLockRequests]);
   await page.click('#altoScreen');
@@ -855,6 +880,7 @@ function launchOptions() {
     await testAppSaysItCannotFetchThePROMs(browser, origin);
     await testAppOffersTheServerPacksInEachDrive(browser, origin);
     await testAppOffersThePackOfTheURLWithNoPackList(browser, origin);
+    await testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin);
     await testAppLocksThePointerOnTheCanvas(browser, origin);
     await testAppShowsAnIdleActivityPanel(browser, origin);
     await testAppBootsXMSMALL(browser, origin);

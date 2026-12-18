@@ -32,8 +32,8 @@
   </head>
   <body>
     <div id="altoControls">
-      <label>Drive 0 <select id="altoDrive0"></select></label>
-      <label>Drive 1 <select id="altoDrive1"></select></label>
+      <label>Drive 0 <select id="altoDrive0" disabled></select></label>
+      <label>Drive 1 <select id="altoDrive1" disabled></select></label>
       <span id="altoStatus">Loading AltoAlan ...</span>
     </div>
     <div id="altoDesk">
@@ -297,6 +297,10 @@
         select.value = name || NO_PACK;
       }
 
+      function enableDrives() {
+        DRIVES.forEach(function(drive) { document.getElementById(drive.select).disabled = false; });
+      }
+
       function showDrives(list) {
         DRIVES.forEach(function(drive, unit) { showDrive(drive, list, PACK_NAMES[unit]); });
       }
@@ -308,6 +312,7 @@
       var Module = {
         onRuntimeInitialized: function() {
           window.altoAlanReady = true;
+          enableDrives();
           fetchFromDevelopmentServer(RESOURCES, PACK_NAMES);
         },
         onAltoSpeed: function(text, belowRealTime) {
