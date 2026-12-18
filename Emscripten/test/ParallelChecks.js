@@ -6,9 +6,10 @@ class ParallelChecks {
     this.write       = write;
   }
 
-  async run(checks) {
+  async run(checks, first = []) {
     const outputs = checks.map(() => ({ lines: [], ended: false }));
     const reports = outputs.map(output => new Report(line => output.lines.push(line)));
+    const order   = startOrder(checks, first);
     let next      = 0;
     let written   = 0;
     const writeTheEnded = () => {
@@ -17,8 +18,8 @@ class ParallelChecks {
       }
     };
     const runner = async () => {
-      while (next < checks.length) {
-        const index = next++;
+      while (next < order.length) {
+        const index = order[next++];
         await runToTheEnd(checks[index], reports[index]);
         outputs[index].ended = true;
         writeTheEnded();
@@ -27,6 +28,12 @@ class ParallelChecks {
     await Promise.all(Array.from({ length: Math.min(this.concurrency, checks.length) }, runner));
     return reports.reduce((failures, report) => failures + report.failures, 0);
   }
+}
+
+function startOrder(checks, first) {
+  const indexes = checks.map((check, index) => index);
+  const isFirst = index => first.includes(checks[index]);
+  return indexes.filter(isFirst).concat(indexes.filter(index => !isFirst(index)));
 }
 
 async function runToTheEnd(check, report) {

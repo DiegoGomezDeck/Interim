@@ -81,3 +81,16 @@ test('fails a check that throws as a test that did not run to the end, and runs 
   assert.deepStrictEqual(lines, ['PASS before (got it)', 'FAIL tests run to the end (got page closed)', 'PASS after (got it)']);
   assert.strictEqual(failures, 1);
 });
+
+test('starts the checks it is told to start first before the others, and still writes the lines in the order of the checks', async () => {
+  const started = [];
+  const lines   = [];
+  const check   = name => async report => {
+    started.push(name);
+    report.check(name, true, 'it');
+  };
+  const long    = check('long');
+  await new ParallelChecks(1, line => lines.push(line)).run([check('short'), long, check('other')], [long]);
+  assert.deepStrictEqual(started, ['long', 'short', 'other']);
+  assert.deepStrictEqual(lines, ['PASS short (got it)', 'PASS long (got it)', 'PASS other (got it)']);
+});
