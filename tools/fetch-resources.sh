@@ -18,6 +18,9 @@ readonly CONTRALTO2_COMMIT="e3681fbc30d129172b4c306aaee8c4e71ae1a458"
 readonly ALTO_FILES="$CACHE/alto_files"
 readonly CONTRALTO2="$CACHE/Contralto2"
 
+readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
+readonly DOWNLOADS="$CACHE/downloads"
+
 log() {
   echo "fetch-resources: $*"
 }
@@ -133,6 +136,22 @@ place_disks() {
   place_disks_from "$ALTO_FILES/disks/other/bad" damaged alto-files-other
   mkdir -p "$RESTRICTED/disks/trident"
   cp "$unpacked/contralto2"/* "$RESTRICTED/disks/trident/"
+}
+
+download() {
+  local url="$1" target="$2"
+  log "downloading $url"
+  mkdir -p "$(dirname "$target")"
+  curl -f -s -S -L --retry 3 --retry-delay 5 -o "$target" "$url"
+}
+
+place_bitsavers_documents() {
+  local url path
+  while read -r url path; do
+    download "$url" "$DOWNLOADS/$path"
+    mkdir -p "$(dirname "$RESTRICTED/$path")"
+    cp "$DOWNLOADS/$path" "$RESTRICTED/$path"
+  done < "$BITSAVERS_DOCUMENTS"
 }
 
 write_manifest() {
