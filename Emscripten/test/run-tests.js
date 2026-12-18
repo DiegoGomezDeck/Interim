@@ -5,6 +5,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { WebKitDriver } = require('./WebKitDriver');
+const { Report } = require('./Report');
 
 const buildDir = process.argv[2];
 if (!buildDir) {
@@ -109,14 +110,7 @@ const MONOSPACE = 'font-family: monospace; white-space: pre';
 const BLACK = '0,0,0,255';
 const WHITE = '255,255,255,255';
 
-let failures = 0;
-
-function check(name, ok, got) {
-  if (!ok) {
-    failures++;
-  }
-  console.log((ok ? 'PASS ' : 'FAIL ') + name + ' (got ' + got + ')');
-}
+const report = new Report(line => console.log(line));
 
 function programPage(name) {
   return '<!doctype html><html><head><meta charset="utf-8"></head><body><script src="' + name + '.js"></script></body></html>';
@@ -217,7 +211,7 @@ async function waitFor(condition, timeoutMillis) {
 function reportProgramChecks(name, log) {
   for (const line of log.console) {
     if (line.text.startsWith('PASS ') || line.text.startsWith('FAIL ')) {
-      check(name + ': ' + line.text.substring(5).replace(/ \(got .*\)$/s, ''), line.text.startsWith('PASS '),
+      report.check(name + ': ' + line.text.substring(5).replace(/ \(got .*\)$/s, ''), line.text.startsWith('PASS '),
             line.text.replace(/^.* \(got (.*)\)$/s, '$1'));
     }
   }
@@ -231,8 +225,8 @@ async function runProgramTest(browser, origin, name) {
   const isDone = () => log.console.some(line => line.text.startsWith('DONE '));
   const done = await waitFor(() => isDone() || log.errors.length > 0, PROGRAM_TIMEOUT_MILLIS);
   reportProgramChecks(name, log);
-  check(name + ': reaches DONE', done && isDone(), done ? 'DONE' : 'timeout');
-  check(name + ': no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check(name + ': reaches DONE', done && isDone(), done ? 'DONE' : 'timeout');
+  report.check(name + ': no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -259,7 +253,7 @@ function runDoctestUncoloredWithTheResources([resourcesPath, resources]) {
 
 async function testUnitTests(browser, origin) {
   const built = fs.existsSync(path.join(buildDir, 'test', UNIT_TESTS + '.js'));
-  check('unit tests: the host\'s doctest suite is built for the browser (make tests)', built, built ? UNIT_TESTS + '.js' : 'none');
+  report.check('unit tests: the host\'s doctest suite is built for the browser (make tests)', built, built ? UNIT_TESTS + '.js' : 'none');
   if (!built) {
     return;
   }
@@ -273,21 +267,21 @@ async function testUnitTests(browser, origin) {
   const status = exitLine() === undefined ? null : Number(exitLine().text.substring('EXIT '.length));
   const summary = log.console.filter(line => DOCTEST_SUMMARY.test(line.text)).map(line => line.text.replace(/\s+/g, ' '));
   if (status !== 0) {
-    log.console.forEach(line => console.log('   ' + line.text));
+    log.console.forEach(line => report.log('   ' + line.text));
   }
-  check('unit tests: the host\'s doctest suite passes in Chrome', status === 0, JSON.stringify({ status, summary }));
+  report.check('unit tests: the host\'s doctest suite passes in Chrome', status === 0, JSON.stringify({ status, summary }));
   checkNoUnitTestSkipped(summary);
-  check('unit tests: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('unit tests: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
 function checkNoUnitTestSkipped(summary) {
   if (!resourcesPresent()) {
-    console.log('SKIP unit tests: those that boot xmsmall.dsk run (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP unit tests: those that boot xmsmall.dsk run (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const skipped = summary.map(line => line.match(/(\d+) skipped/)).filter(match => match !== null).map(match => Number(match[1]));
-  check('unit tests: every test case runs, those that boot xmsmall.dsk too, its PROMs and disk fetched into the MEMFS', skipped.length === 1 && skipped[0] === 0, JSON.stringify(summary));
+  report.check('unit tests: every test case runs, those that boot xmsmall.dsk too, its PROMs and disk fetched into the MEMFS', skipped.length === 1 && skipped[0] === 0, JSON.stringify(summary));
 }
 
 function recordCompiledFunctions() {
@@ -354,15 +348,15 @@ function recordActivityPanel(sampleMillis) {
 async function checkActivityPanel(page) {
   const seen = await page.evaluate(() => window.altoAlanActivity);
   const pcs  = seen.pcs.filter(pc => pc !== null && pc !== '-');
-  check('app: the activity panel shows the emulator\'s cycles each frame while xmsmall.dsk boots', seen.samples > 0 && seen.tasks.emulator > 0, JSON.stringify({ samples: seen.samples, emulator: seen.tasks.emulator }));
-  check('app: the activity panel shows the disk sector, memory refresh, cursor, display and disk word tasks running', ['KSEC', 'MRT', 'CURT', 'DWT', 'DHT', 'DVT', 'KWD'].every(task => seen.tasks[task] > 0), JSON.stringify(seen.tasks));
-  check('app: the activity panel shows the Nova PC in octal, changing, with its moving light lit', pcs.length > 1 && pcs.every(pc => /^[0-7]+$/.test(pc)) && seen.pcMoving, JSON.stringify({ pcs: pcs.slice(0, 5), moving: seen.pcMoving }));
-  check('app: the activity panel lights DP0\'s read and seek lights while xmsmall.dsk boots, and none of DP1, which has no pack', seen.lights.dp0Read && seen.lights.dp0Seek && !seen.lights.dp1Read && !seen.lights.dp1Write && !seen.lights.dp1Seek, JSON.stringify(seen.lights));
-  check('app: the activity panel shows where DP0\'s heads are, and that DP1 has no pack', /^cylinder \d+ · head [01] · sector \d+$/.test(seen.places.dp0) && seen.places.dp1 === 'no pack', JSON.stringify(seen.places));
-  check('app: the activity panel says the Alto is running', seen.states[seen.states.length - 1] === 'Running', JSON.stringify(seen.states));
+  report.check('app: the activity panel shows the emulator\'s cycles each frame while xmsmall.dsk boots', seen.samples > 0 && seen.tasks.emulator > 0, JSON.stringify({ samples: seen.samples, emulator: seen.tasks.emulator }));
+  report.check('app: the activity panel shows the disk sector, memory refresh, cursor, display and disk word tasks running', ['KSEC', 'MRT', 'CURT', 'DWT', 'DHT', 'DVT', 'KWD'].every(task => seen.tasks[task] > 0), JSON.stringify(seen.tasks));
+  report.check('app: the activity panel shows the Nova PC in octal, changing, with its moving light lit', pcs.length > 1 && pcs.every(pc => /^[0-7]+$/.test(pc)) && seen.pcMoving, JSON.stringify({ pcs: pcs.slice(0, 5), moving: seen.pcMoving }));
+  report.check('app: the activity panel lights DP0\'s read and seek lights while xmsmall.dsk boots, and none of DP1, which has no pack', seen.lights.dp0Read && seen.lights.dp0Seek && !seen.lights.dp1Read && !seen.lights.dp1Write && !seen.lights.dp1Seek, JSON.stringify(seen.lights));
+  report.check('app: the activity panel shows where DP0\'s heads are, and that DP1 has no pack', /^cylinder \d+ · head [01] · sector \d+$/.test(seen.places.dp0) && seen.places.dp1 === 'no pack', JSON.stringify(seen.places));
+  report.check('app: the activity panel says the Alto is running', seen.states[seen.states.length - 1] === 'Running', JSON.stringify(seen.states));
   const bar = await page.evaluate(() => Array.from(document.querySelectorAll('#activityBar span:not([hidden])')).map(segment => segment.style.background));
-  check('app: the activity panel\'s bar has one segment per group of tasks that ran (emulator, disk, Ethernet, memory refresh, display, other), each its own colour', bar.length > 1 && bar.length <= 6 && new Set(bar).size === bar.length, JSON.stringify(bar));
-  check('app: the activity panel shows the DAC\'s samples per frame, none from the Executive', seen.dac.length > 0 && seen.dac.every(samples => samples === '0'), JSON.stringify(seen.dac));
+  report.check('app: the activity panel\'s bar has one segment per group of tasks that ran (emulator, disk, Ethernet, memory refresh, display, other), each its own colour', bar.length > 1 && bar.length <= 6 && new Set(bar).size === bar.length, JSON.stringify(bar));
+  report.check('app: the activity panel shows the DAC\'s samples per frame, none from the Executive', seen.dac.length > 0 && seen.dac.every(samples => samples === '0'), JSON.stringify(seen.dac));
 }
 
 async function testAppShowsAnIdleActivityPanel(browser, origin) {
@@ -371,8 +365,8 @@ async function testAppShowsAnIdleActivityPanel(browser, origin) {
     const element = document.getElementById('altoActivity');
     return element === null ? null : { note: element.textContent.includes('emulator aid'), state: document.getElementById('activityState').textContent };
   });
-  check('app: shows a hardware activity panel idle while no Alto runs, as when the PROMs cannot be fetched, marked as an emulator aid that a real Alto does not have', panel !== null && panel.note && panel.state === 'Idle', JSON.stringify(panel));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: shows a hardware activity panel idle while no Alto runs, as when the PROMs cannot be fetched, marked as an emulator aid that a real Alto does not have', panel !== null && panel.note && panel.state === 'Idle', JSON.stringify(panel));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -385,7 +379,7 @@ async function checkAudio(page) {
   await page.waitForTimeout(AUDIO_MILLIS);
   const after = await audioContexts(page);
   const playing = before.length === 1 && after.length === 1 && after[0].state === 'running' && after[0].seconds > before[0].seconds;
-  check('app: plays the Alto\'s DAC through one AudioContext, running and advancing after the user\'s gestures', playing, JSON.stringify({ before, after }));
+  report.check('app: plays the Alto\'s DAC through one AudioContext, running and advancing after the user\'s gestures', playing, JSON.stringify({ before, after }));
 }
 
 function scriptAndArgument(initScript) {
@@ -410,9 +404,9 @@ async function openApp(browser, origin, initScripts = [], query = '', routes = [
 async function testAppShowsTheScreenAndTheBanner(browser, origin) {
   const { context, page, log } = await openApp(browser, origin);
   const size = await page.evaluate(() => { const c = document.getElementById('altoScreen'); return c.width + 'x' + c.height; });
-  check('app: the canvas is the Alto screen, 606x808', size === '606x808', size);
+  report.check('app: the canvas is the Alto screen, 606x808', size === '606x808', size);
   await checkBanner(page, log);
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -424,8 +418,8 @@ async function statusOnceSettled(page) {
 async function testAppSaysItCannotFetchThePROMs(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?resources=nowhere', [WITHOUT_PROMS]);
   const status = await statusOnceSettled(page);
-  check('app: says it cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ when they are not there, whatever a resources parameter says', status.startsWith('Not started: cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ ('), JSON.stringify(status));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: says it cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ when they are not there, whatever a resources parameter says', status.startsWith('Not started: cannot fetch the Alto II PROMs from restricted/contralto2/ROM/AltoII/ ('), JSON.stringify(status));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -442,8 +436,8 @@ async function servedAsAPROM(route) {
 async function testAppSaysItCannotFetchTheDispatchPROM(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.NEW', notFound]]);
   const status = await statusOnceSettled(page);
-  check('app: says it cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ ('), JSON.stringify(status));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: says it cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ ('), JSON.stringify(status));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -457,58 +451,58 @@ function runWith(drive0, drive1) {
 
 async function testAppBootsTheRunOfTheURL(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: boots the run of the URL (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: boots the run of the URL (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/games.json');
   const status = await statusOnceSettled(page);
   const fetched = log.requests.filter(request => request.endsWith('.dsk') || request.endsWith('.json'));
   const run     = await page.textContent('#altoRun');
-  check('app: ?run=runs/games.json fetches the run, then games.dsk from restricted/, the path of its drive0, and runs it in drive 0', status === 'Running. Drive 0: contralto2/Disks/games.dsk. Drive 1: none.' && JSON.stringify(fetched) === '["/app/runs/games.json","/app/restricted/contralto2/Disks/games.dsk"]', JSON.stringify({ status, fetched }));
-  check('app: shows the name of the run and its control RAM', run === 'Games (games), 1K control RAM', JSON.stringify(run));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: ?run=runs/games.json fetches the run, then games.dsk from restricted/, the path of its drive0, and runs it in drive 0', status === 'Running. Drive 0: contralto2/Disks/games.dsk. Drive 1: none.' && JSON.stringify(fetched) === '["/app/runs/games.json","/app/restricted/contralto2/Disks/games.dsk"]', JSON.stringify({ status, fetched }));
+  report.check('app: shows the name of the run and its control RAM', run === 'Games (games), 1K control RAM', JSON.stringify(run));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
 async function testAppIgnoresTheOldDiskParameters(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: ignores disk0, disk and disk1, which a run replaces (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: ignores disk0, disk and disk1, which a run replaces (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [], '?disk0=games.dsk&disk=games.dsk&disk1=games.dsk');
   const status = await statusOnceSettled(page);
   const fetched = log.requests.filter(request => request.endsWith('.dsk') || request.endsWith('.json'));
-  check('app: ignores disk0, disk and disk1: a run names the packs, runs/xmsmall.json with no run in the URL', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: none.' && JSON.stringify(fetched) === '["/app/runs/xmsmall.json","/app/restricted/contralto2/Disks/xmsmall.dsk"]', JSON.stringify({ status, fetched }));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: ignores disk0, disk and disk1: a run names the packs, runs/xmsmall.json with no run in the URL', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: none.' && JSON.stringify(fetched) === '["/app/runs/xmsmall.json","/app/restricted/contralto2/Disks/xmsmall.dsk"]', JSON.stringify({ status, fetched }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
 async function testAppBootsARunWithAPackInDrive1(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: puts the pack of the run\'s drive1 in drive 1 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: puts the pack of the run\'s drive1 in drive 1 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [['**/runs/two-drives.json', servedRun(runWith('contralto2/Disks/xmsmall.dsk', 'contralto2/Disks/games.dsk'))]]);
   const status = await statusOnceSettled(page);
   const packs  = log.requests.filter(request => request.endsWith('.dsk')).sort();
-  check('app: a run with drive1 fetches its pack too and runs xmsmall.dsk in drive 0, games.dsk in drive 1', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: contralto2/Disks/games.dsk.' && JSON.stringify(packs) === '["/app/restricted/contralto2/Disks/games.dsk","/app/restricted/contralto2/Disks/xmsmall.dsk"]', JSON.stringify({ status, packs }));
+  report.check('app: a run with drive1 fetches its pack too and runs xmsmall.dsk in drive 0, games.dsk in drive 1', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: contralto2/Disks/games.dsk.' && JSON.stringify(packs) === '["/app/restricted/contralto2/Disks/games.dsk","/app/restricted/contralto2/Disks/xmsmall.dsk"]', JSON.stringify({ status, packs }));
   const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
   const halt      = await page.evaluate(() => window.altoAlanHalt);
-  check('app: with a pack in drive 1 too, runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify(halt));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: with a pack in drive 1 too, runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify(halt));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
 async function testAppSaysItBootsNothingWithNoPackInDrive0(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: says the screen stays blank with no pack in drive 0 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: says the screen stays blank with no pack in drive 0 (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/empty.json', [['**/runs/empty.json', servedRun(runWith(null, null))]]);
   const status = await statusOnceSettled(page);
   const packs  = log.requests.filter(request => request.endsWith('.dsk'));
-  check('app: a run with null in drive0 runs the Alto with no pack and says its screen stays blank', status === 'Running. Drive 0: none. Drive 1: none. With no pack in drive 0 the Alto boots nothing: its screen stays blank.' && packs.length === 0, JSON.stringify({ status, packs }));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: a run with null in drive0 runs the Alto with no pack and says its screen stays blank', status === 'Running. Drive 0: none. Drive 1: none. With no pack in drive 0 the Alto boots nothing: its screen stays blank.' && packs.length === 0, JSON.stringify({ status, packs }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -524,8 +518,8 @@ async function testAppSaysWhatIsWrongWithARun(browser, origin) {
     const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + wrong.file, [['**/runs/' + wrong.file, served]]);
     const status  = await statusOnceSettled(page);
     const fetched = log.requests.filter(request => request.includes('/ROM/') || request.endsWith('.dsk'));
-    check('app: says what is wrong with a run with ' + wrong.what + ', and fetches no PROM nor pack', status.startsWith(wrong.status) && fetched.length === 0, JSON.stringify({ status, fetched }));
-    check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    report.check('app: says what is wrong with a run with ' + wrong.what + ', and fetches no PROM nor pack', status.startsWith(wrong.status) && fetched.length === 0, JSON.stringify({ status, fetched }));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
     await context.close();
   }
 }
@@ -533,8 +527,8 @@ async function testAppSaysWhatIsWrongWithARun(browser, origin) {
 async function testAppSaysItCannotFetchTheRun(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/nope.json');
   const status = await statusOnceSettled(page);
-  check('app: says it cannot fetch the run of the URL when it is not on the server', status === 'Not started: cannot fetch the run runs/nope.json (runs/nope.json: 404)', JSON.stringify(status));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: says it cannot fetch the run of the URL when it is not on the server', status === 'Not started: cannot fetch the run runs/nope.json (runs/nope.json: 404)', JSON.stringify(status));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -574,27 +568,27 @@ async function loadSmalltalk80(page, command, cycle) {
 
 async function testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin) {
   if (!resourcesPresent() || !fs.existsSync(MASTSTLK)) {
-    console.log('SKIP app: the run st80-maststlk.json, with the 3K control RAM, loads Smalltalk-80, also after a reset; with 1K it does not (no PROMs or no ' + MASTSTLK + ')');
+    report.log('SKIP app: the run st80-maststlk.json, with the 3K control RAM, loads Smalltalk-80, also after a reset; with 1K it does not (no PROMs or no ' + MASTSTLK + ')');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/st80-maststlk.json');
   const run = await page.textContent('#altoRun');
-  check('app: ?run=runs/st80-maststlk.json shows Smalltalk-80 (maststlk) with the 3K control RAM', run === 'Smalltalk-80 (maststlk), 3K control RAM', JSON.stringify(run));
+  report.check('app: ?run=runs/st80-maststlk.json shows Smalltalk-80 (maststlk) with the 3K control RAM', run === 'Smalltalk-80 (maststlk), 3K control RAM', JSON.stringify(run));
   await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
   await chooseFromMyComputer(page, 0, MASTSTLK);
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const loaded = await loadSmalltalk80(page, MASTSTLK_COMMAND, ST80_CYCLE);
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'smalltalk-80-screen.png') });
-  check('app: after a reset with maststlk.dsk from the computer, the 3K control RAM of the run runs Smalltalk-80 at cycle ' + ST80_CYCLE + ' with "altost80 altost80feb8.im" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
+  report.check('app: after a reset with maststlk.dsk from the computer, the 3K control RAM of the run runs Smalltalk-80 at cycle ' + ST80_CYCLE + ' with "altost80 altost80feb8.im" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
         loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
   const oneK = { name: 'Smalltalk-80 (maststlk) with 1K', controlRAM: '1K', drive0: 'disks/diablo/good/maststlk.dsk', drive1: null };
   const withOneK = await openApp(browser, origin, [], '?run=runs/st80-1k.json', [['**/runs/st80-1k.json', servedRun(oneK)]]);
   const failed = await loadSmalltalk80(withOneK.page, MASTSTLK_COMMAND, ST80_CYCLE);
   await withOneK.page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'smalltalk-80-1k-screen.png') });
-  check('app: the same pack in a run with the 1K control RAM does not run Smalltalk-80 at cycle ' + ST80_CYCLE + ': the run\'s control RAM reaches the Alto', !failed.smalltalk80, JSON.stringify(failed));
-  check('app: no page errors', withOneK.log.errors.length === 0, JSON.stringify(withOneK.log.errors));
+  report.check('app: the same pack in a run with the 1K control RAM does not run Smalltalk-80 at cycle ' + ST80_CYCLE + ': the run\'s control RAM reaches the Alto', !failed.smalltalk80, JSON.stringify(failed));
+  report.check('app: no page errors', withOneK.log.errors.length === 0, JSON.stringify(withOneK.log.errors));
   await withOneK.context.close();
 }
 
@@ -617,25 +611,25 @@ async function testLauncherListsTheRuns(browser, origin) {
   await page.goto(origin + '/app/runs/index.html');
   await page.waitForFunction(count => document.querySelectorAll('#runs li').length >= count, runs.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => ({ href: item.querySelector('a').getAttribute('href'), text: item.textContent })));
-  check('app: the launcher, runs/index.html, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its control RAM and its drives', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
+  report.check('app: the launcher, runs/index.html, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its control RAM and its drives', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
   await page.click('#runs li a >> nth=0');
   await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== '', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const opened = await page.evaluate(() => ({ search: location.search, run: document.getElementById('altoRun') === null ? null : document.getElementById('altoRun').textContent }));
-  check('app: a link of the launcher opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + (runs[0].run.controlRAM || '1K') + ' control RAM', JSON.stringify(opened));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: a link of the launcher opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + (runs[0].run.controlRAM || '1K') + ' control RAM', JSON.stringify(opened));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
 async function testAppLinksToTheLauncher(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   const link = await page.evaluate(() => { const runs = document.getElementById('altoRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; });
-  check('app: links to the launcher of runs, runs/index.html', link !== null && link.href === 'runs/index.html' && link.text === 'Runs…', JSON.stringify(link));
+  report.check('app: links to the launcher of runs, runs/index.html', link !== null && link.href === 'runs/index.html' && link.text === 'Runs…', JSON.stringify(link));
   if (link !== null) {
     await page.click('#altoRuns');
     await page.waitForLoadState();
   }
-  check('app: the link opens the launcher', await page.title() === 'AltoAlan runs', JSON.stringify(await page.title()));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: the link opens the launcher', await page.title() === 'AltoAlan runs', JSON.stringify(await page.title()));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -652,17 +646,17 @@ async function testAppSaysWhatIsWrongWithARunFromTheUsersComputer(browser, origi
   const file    = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-run-')), 'two-k.json');
   fs.writeFileSync(file, JSON.stringify({ name: 'Two K', controlRAM: '2K', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }));
   const chooser = await openARunFromMyComputer(page, file);
-  check('app: Open run… opens a file chooser for one .json', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.json', await chooser.element().getAttribute('accept'));
+  report.check('app: Open run… opens a file chooser for one .json', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.json', await chooser.element().getAttribute('accept'));
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('two-k.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const status = await page.textContent('#altoStatus');
-  check('app: says what is wrong with a run opened from the computer', status === 'Not started: the run two-k.json says controlRAM "2K": it is "1K" or "3K"', JSON.stringify(status));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: says what is wrong with a run opened from the computer', status === 'Not started: the run two-k.json says controlRAM "2K": it is "1K" or "3K"', JSON.stringify(status));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
 async function testAppOpensARunFromTheUsersComputer(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: opens a run from the user\'s computer and boots it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: opens a run from the user\'s computer and boots it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin);
@@ -671,13 +665,13 @@ async function testAppOpensARunFromTheUsersComputer(browser, origin) {
   await openARunFromMyComputer(page, path.join(buildDir, 'app', 'runs', 'games.json'));
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('a run from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const opened = await page.evaluate(() => ({ status: document.getElementById('altoStatus').textContent, run: document.getElementById('altoRun').textContent, cycles: Module.altoCycles() }));
-  check('app: Open run… boots the run chosen on the computer, its packs from the server, and says the URL cannot hold it',
+  report.check('app: Open run… boots the run chosen on the computer, its packs from the server, and says the URL cannot hold it',
         opened.status === 'Running. Drive 0: contralto2/Disks/games.dsk. Drive 1: none. The URL cannot hold a run from your computer.' && opened.run === 'Games (games), 1K control RAM' && opened.cycles < before, JSON.stringify({ before, opened }));
   const url = await urlParameters(page);
-  check('app: the URL keeps the run it had, none', url.parameters === '', JSON.stringify(url));
+  report.check('app: the URL keeps the run it had, none', url.parameters === '', JSON.stringify(url));
   const executive = await runsPastTheExecutive(page);
-  check('app: runs the run opened from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive, executive);
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: runs the run opened from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive, executive);
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -685,15 +679,15 @@ async function testAppRunsSmalltalk80OfEachRun(browser, origin) {
   for (const smalltalk80 of SMALLTALK_80_RUNS) {
     const pack = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', smalltalk80.pack);
     if (!resourcesPresent() || !fs.existsSync(pack)) {
-      console.log('SKIP app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 (no PROMs or no ' + pack + ')');
+      report.log('SKIP app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 (no PROMs or no ' + pack + ')');
       continue;
     }
     const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + smalltalk80.file);
     const loaded = await loadSmalltalk80(page, smalltalk80.command, smalltalk80.cycle);
     await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, smalltalk80.file.replace('.json', '-screen.png')) });
-    check('app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 at cycle ' + smalltalk80.cycle + ' with "' + smalltalk80.command + '" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
+    report.check('app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 at cycle ' + smalltalk80.cycle + ' with "' + smalltalk80.command + '" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
           loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
-    check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
     await context.close();
   }
 }
@@ -704,7 +698,7 @@ async function runningAudioContexts(page) {
 
 async function testAppResetsTheAltoWhenADriveChanges(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: choosing a pack in a drive resets the Alto with it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: choosing a pack in a drive resets the Alto with it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [recordAudioContexts]);
@@ -715,60 +709,60 @@ async function testAppResetsTheAltoWhenADriveChanges(browser, origin) {
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('Drive 1: games.dsk'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const status = await page.textContent('#altoStatus');
   const after  = await page.evaluate(() => Module.altoCycles());
-  check('app: choosing games.dsk from the computer in drive 1 resets the Alto with xmsmall.dsk in drive 0 and games.dsk in drive 1: it runs again from cycle 0', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer.' && before > RESET_CYCLE && after < before, JSON.stringify({ status, before, after }));
+  report.check('app: choosing games.dsk from the computer in drive 1 resets the Alto with xmsmall.dsk in drive 0 and games.dsk in drive 1: it runs again from cycle 0', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer.' && before > RESET_CYCLE && after < before, JSON.stringify({ status, before, after }));
   await chooseFromMyComputer(page, 0, GAMES);
   const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
   const reset     = await page.evaluate(() => ({ status: document.getElementById('altoStatus').textContent, halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }));
-  check('app: choosing games.dsk in drive 0 too resets the Alto again and runs games.dsk past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && reset.status === 'Running. Drive 0: games.dsk (from your computer). Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer.' && reset.halt === null, JSON.stringify(reset));
+  report.check('app: choosing games.dsk in drive 0 too resets the Alto again and runs games.dsk past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && reset.status === 'Running. Drive 0: games.dsk (from your computer). Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer.' && reset.halt === null, JSON.stringify(reset));
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'games-screen.png') });
   const running = await runningAudioContexts(page);
-  check('app: after two resets only one Alto runs: one AudioContext left open, the others closed', running === 1, running);
+  report.check('app: after two resets only one Alto runs: one AudioContext left open, the others closed', running === 1, running);
   const panel = await page.evaluate(() => ({ state: document.getElementById('activityState').textContent, dp1: document.getElementById('dp1Place').textContent }));
-  check('app: after the resets the activity panel shows the new Alto running, with a pack in DP1, which had none before', dp1Before === 'no pack' && panel.state === 'Running' && panel.dp1 !== 'no pack', JSON.stringify({ dp1Before, panel }));
+  report.check('app: after the resets the activity panel shows the new Alto running, with a pack in DP1, which had none before', dp1Before === 'no pack' && panel.state === 'Running' && panel.dp1 !== 'no pack', JSON.stringify({ dp1Before, panel }));
   const screen = { top: 0, bottom: 808 };
   const quiet  = await blackPoints(page, screen);
   await page.click('#altoScreen');
   await typeShifted(page, 'Slash');
   await page.waitForTimeout(ANSWER_MILLIS);
   const answered = await blackPoints(page, screen);
-  check('app: after the resets the new Alto takes the keys: the Executive of games.dsk answers a ? typed on the canvas', answered !== quiet, JSON.stringify({ quiet, answered }));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: after the resets the new Alto takes the keys: the Executive of games.dsk answers a ? typed on the canvas', answered !== quiet, JSON.stringify({ quiet, answered }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
 async function testAppBootsAPackFromTheUsersComputer(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: boots a pack from the user\'s computer (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: boots a pack from the user\'s computer (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/xmsmall.json');
   await statusOnceSettled(page);
   const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoChoose0')]);
-  check('app: From my computer… opens a file chooser for one .dsk', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.dsk', await chooser.element().getAttribute('accept'));
+  report.check('app: From my computer… opens a file chooser for one .dsk', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.dsk', await chooser.element().getAttribute('accept'));
   await chooser.setFiles(GAMES);
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const status = await page.textContent('#altoStatus');
-  check('app: boots the pack chosen from the computer and says the URL cannot hold it', status === 'Running. Drive 0: games.dsk (from your computer). Drive 1: none. The URL cannot hold a pack from your computer.', JSON.stringify(status));
+  report.check('app: boots the pack chosen from the computer and says the URL cannot hold it', status === 'Running. Drive 0: games.dsk (from your computer). Drive 1: none. The URL cannot hold a pack from your computer.', JSON.stringify(status));
   const shown = (await drives(page))[0].pack;
-  check('app: drive 0 shows the pack chosen from the computer', shown === 'games.dsk (from your computer)', JSON.stringify(shown));
+  report.check('app: drive 0 shows the pack chosen from the computer', shown === 'games.dsk (from your computer)', JSON.stringify(shown));
   const url = await urlParameters(page);
-  check('app: the URL keeps its run', url.parameters === 'run=runs/xmsmall.json', JSON.stringify(url));
+  report.check('app: the URL keeps its run', url.parameters === 'run=runs/xmsmall.json', JSON.stringify(url));
   const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
   const halt      = await page.evaluate(() => window.altoAlanHalt);
-  check('app: runs the pack from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && halt === undefined, JSON.stringify(halt));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: runs the pack from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && halt === undefined, JSON.stringify(halt));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
 async function testAppSaysItCannotFetchThePack(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: says it cannot fetch a pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: says it cannot fetch a pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/nope.json', [['**/runs/nope.json', servedRun(runWith('contralto2/Disks/nope.dsk', null))]]);
   const status = await statusOnceSettled(page);
-  check('app: says it cannot fetch the pack of the run from its folder under restricted/ when it is not there', status.startsWith('Not started: cannot fetch the pack nope.dsk from restricted/contralto2/Disks/ ('), JSON.stringify(status));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: says it cannot fetch the pack of the run from its folder under restricted/ when it is not there', status.startsWith('Not started: cannot fetch the pack nope.dsk from restricted/contralto2/Disks/ ('), JSON.stringify(status));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -777,14 +771,14 @@ async function checkBanner(page, log) {
   await waitFor(() => bannerMessages().length > 0, BANNER_WAIT_MILLIS);
   const messages = bannerMessages();
   const lines = log.console.filter(line => line.text.includes('Workspace') || line.text.includes(BANNER_MARK));
-  check('app: prints the AltoBanner to the console as one message', messages.length === 1 && lines.length === 1, JSON.stringify(lines.map(line => line.text)));
+  report.check('app: prints the AltoBanner to the console as one message', messages.length === 1 && lines.length === 1, JSON.stringify(lines.map(line => line.text)));
   if (messages.length === 0) {
     return;
   }
   const args = await Promise.all(messages[0].args.map(arg => arg.jsonValue()));
-  check('app: prints the banner monospace, its spaces kept: "%c" and "' + MONOSPACE + '"', args.length === 2 && args[0].startsWith('%c') && args[1] === MONOSPACE, JSON.stringify(args.slice(1)));
+  report.check('app: prints the banner monospace, its spaces kept: "%c" and "' + MONOSPACE + '"', args.length === 2 && args[0].startsWith('%c') && args[1] === MONOSPACE, JSON.stringify(args.slice(1)));
   const shown = await page.evaluate(() => { const element = document.getElementById('altoBanner'); return element === null ? null : element.tagName + ':' + element.textContent; });
-  check('app: shows the banner on the page in a <pre>', shown === 'PRE:' + args[0].substring(2), JSON.stringify(shown === null ? null : shown.substring(0, 60)));
+  report.check('app: shows the banner on the page in a <pre>', shown === 'PRE:' + args[0].substring(2), JSON.stringify(shown === null ? null : shown.substring(0, 60)));
 }
 
 async function drives(page) {
@@ -806,13 +800,13 @@ async function testAppShowsThePackOfEachDrive(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [WITHOUT_PROMS, ['**/runs/two-drives.json', servedRun(twoDrives)]]);
   await statusOnceSettled(page);
   const run = await page.textContent('#altoRun');
-  check('app: a run with no controlRAM has the Alto II\'s standard 1K control RAM', run === 'Two drives, 1K control RAM', JSON.stringify(run));
+  report.check('app: a run with no controlRAM has the Alto II\'s standard 1K control RAM', run === 'Two drives, 1K control RAM', JSON.stringify(run));
   const shown = await drives(page);
-  check('app: shows each drive, Drive 0 and Drive 1, with the pack its run names and a From my computer… button',
+  report.check('app: shows each drive, Drive 0 and Drive 1, with the pack its run names and a From my computer… button',
         JSON.stringify(shown) === JSON.stringify([{ label: 'Drive 0:', pack: 'contralto2/Disks/xmsmall.dsk', choose: 'From my computer…' }, { label: 'Drive 1:', pack: 'contralto2/Disks/games.dsk', choose: 'From my computer…' }]), JSON.stringify(shown));
   const pickers = await page.evaluate(() => ['altoPROMs', 'altoDisk', 'altoStart', 'altoDrive0', 'altoDrive1'].filter(id => document.getElementById(id) !== null).concat(Array.from(document.querySelectorAll('select')).map(select => select.id)));
-  check('app: has no PROM file picker, no disk file picker, no Start button and no dropdown of server packs: the URL names what the Alto runs and it starts by itself', pickers.length === 0, JSON.stringify(pickers));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: has no PROM file picker, no disk file picker, no Start button and no dropdown of server packs: the URL names what the Alto runs and it starts by itself', pickers.length === 0, JSON.stringify(pickers));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -841,8 +835,8 @@ async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(browser, origin) {
   releaseTheRuntime();
   await page.waitForFunction(() => window.altoAlanReady === true);
   const after = await drivesDisabled(page);
-  check('app: the drives cannot be changed nor a run opened until the runtime is ready, then they can', JSON.stringify(before) === '[true,true,true]' && JSON.stringify(after) === '[false,false,false]', JSON.stringify({ before, after }));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: the drives cannot be changed nor a run opened until the runtime is ready, then they can', JSON.stringify(before) === '[true,true,true]' && JSON.stringify(after) === '[false,false,false]', JSON.stringify({ before, after }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -860,8 +854,8 @@ async function testAppCannotDownloadAPackWithNoAltoRunning(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await statusOnceSettled(page);
   const buttons = await downloadButtons(page);
-  check('app: each drive has a Download pack button, disabled while no Alto runs', JSON.stringify(buttons) === JSON.stringify([{ text: 'Download pack', disabled: true }, { text: 'Download pack', disabled: true }]), JSON.stringify(buttons));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: each drive has a Download pack button, disabled while no Alto runs', JSON.stringify(buttons) === JSON.stringify([{ text: 'Download pack', disabled: true }, { text: 'Download pack', disabled: true }]), JSON.stringify(buttons));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -898,29 +892,29 @@ async function runsPastTheExecutive(page) {
 
 async function testAppDownloadsThePackOfADrive(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: downloads the pack of a drive, with what the Alto wrote into it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: downloads the pack of a drive, with what the Alto wrote into it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin);
   await statusOnceSettled(page);
   const buttons = await downloadButtons(page);
-  check('app: Download pack is enabled in drive 0, which holds xmsmall.dsk, and disabled in drive 1, which holds none', JSON.stringify(buttons.map(button => button && button.disabled)) === '[false,true]', JSON.stringify(buttons));
+  report.check('app: Download pack is enabled in drive 0, which holds xmsmall.dsk, and disabled in drive 1, which holds none', JSON.stringify(buttons.map(button => button && button.disabled)) === '[false,true]', JSON.stringify(buttons));
   await runsPastTheExecutive(page);
   await page.click('#altoScreen');
   await typeOnTheAlto(page, COMMAND_KEYS);
   await page.waitForTimeout(ANSWER_MILLIS);
   const original = fs.readFileSync(XMSMALL);
   const pack     = await downloadedPack(page, 0);
-  check('app: Download pack downloads the pack of drive 0 as xmsmall.dsk, the size of the pack', pack.name === 'xmsmall.dsk' && pack.bytes.length === original.length, JSON.stringify({ name: pack.name, size: pack.bytes.length }));
-  check('app: the downloaded pack holds what the Alto wrote into it: the command line the Executive wrote into Com.cm, which the served pack does not hold',
+  report.check('app: Download pack downloads the pack of drive 0 as xmsmall.dsk, the size of the pack', pack.name === 'xmsmall.dsk' && pack.bytes.length === original.length, JSON.stringify({ name: pack.name, size: pack.bytes.length }));
+  report.check('app: the downloaded pack holds what the Alto wrote into it: the command line the Executive wrote into Com.cm, which the served pack does not hold',
         packText(pack.bytes).includes(COMMAND_LINE) && !packText(original).includes(COMMAND_LINE), JSON.stringify({ downloaded: packText(pack.bytes).includes(COMMAND_LINE), served: packText(original).includes(COMMAND_LINE) }));
   await chooseFromMyComputer(page, 0, pack.file);
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const rebooted = await runsPastTheExecutive(page);
   const again    = await downloadedPack(page, 0);
-  check('app: the downloaded pack, chosen From my computer…, boots past cycle ' + EXECUTIVE_CYCLE + ' with no halt and still holds the command line',
+  report.check('app: the downloaded pack, chosen From my computer…, boots past cycle ' + EXECUTIVE_CYCLE + ' with no halt and still holds the command line',
         rebooted && packText(again.bytes).includes(COMMAND_LINE), JSON.stringify({ rebooted, holds: packText(again.bytes).includes(COMMAND_LINE) }));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -928,8 +922,8 @@ async function testAppLocksThePointerOnTheCanvas(browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [recordPointerLockRequests]);
   await page.click('#altoScreen');
   const requests = await page.evaluate(() => window.altoAlanPointerLockRequests);
-  check('app: a click on the canvas locks the pointer to it, so the Alto cursor reaches every edge', JSON.stringify(requests) === '["altoScreen"]', JSON.stringify(requests));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: a click on the canvas locks the pointer to it, so the Alto cursor reaches every edge', JSON.stringify(requests) === '["altoScreen"]', JSON.stringify(requests));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -962,7 +956,7 @@ async function typeShifted(page, key) {
 
 async function testAppBootsXMSMALL(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [recordAudioContexts, [recordActivityPanel, ACTIVITY_SAMPLE_MILLIS]]);
@@ -971,24 +965,24 @@ async function testAppBootsXMSMALL(browser, origin) {
   const seconds = (Date.now() - started) / 1000;
   const cycles = await page.evaluate(() => Module.altoCycles());
   const halt = await page.evaluate(() => window.altoAlanHalt);
-  check('app: boots xmsmall.dsk by itself, with no URL parameters, from the restricted/contralto2 served next to the page, and runs it past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
-  console.log('INFO app: ' + cycles + ' cycles in ' + seconds.toFixed(1) + ' s, ' + (cycles / seconds / 1e6).toFixed(2) + ' M cycles/s (an Alto runs 5.88 M)');
+  report.check('app: boots xmsmall.dsk by itself, with no URL parameters, from the restricted/contralto2 served next to the page, and runs it past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
+  report.log('INFO app: ' + cycles + ' cycles in ' + seconds.toFixed(1) + ' s, ' + (cycles / seconds / 1e6).toFixed(2) + ' M cycles/s (an Alto runs 5.88 M)');
   const status = await page.textContent('#altoStatus');
-  check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
+  report.check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
   const run = await page.textContent('#altoRun');
-  check('app: with no URL parameters runs runs/xmsmall.json, the Executive, with Smalltalk-76 a resume away', run === 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), 1K control RAM' && log.requests.includes('/app/runs/xmsmall.json'), JSON.stringify(run));
+  report.check('app: with no URL parameters runs runs/xmsmall.json, the Executive, with Smalltalk-76 a resume away', run === 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), 1K control RAM' && log.requests.includes('/app/runs/xmsmall.json'), JSON.stringify(run));
   const speed = await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).then(() => true, () => false);
   const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
-  check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
+  report.check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
   await checkSpeedColourAgreesWithItsRatio(page);
   await checkActivityPanel(page);
   const aboveCursor = await blackPoints(page, ABOVE_CURSOR);
   const cursorTip = await pointAt(page, 0, CURSOR_TOP);
   const middle = await pointAt(page, 303, 404);
-  check('app: shows the cursor arrow, at Y 0, ' + CURSOR_TOP + ' scanlines down, at 0,' + CURSOR_TOP + ', with nothing above it, as the Alto does: DVT sets YPOS to BIAS-Y, BIAS 177700 (AltoIICode3.mu, AltoConsts23.mu), at VSYNC, and MRT adds 2 once a scanline, 31 times before the even field\'s first visible scanline (PROM DISPL.A66: VSYNC at HLC 154, the first visible scanline at 217), so YPOS reaches 0, row 0 of the cursor, 2 scanlines of the field later', aboveCursor === 0 && cursorTip === BLACK, JSON.stringify({ aboveCursor, cursorTip }));
-  check('app: shows the middle of the screen white', middle === WHITE, middle);
+  report.check('app: shows the cursor arrow, at Y 0, ' + CURSOR_TOP + ' scanlines down, at 0,' + CURSOR_TOP + ', with nothing above it, as the Alto does: DVT sets YPOS to BIAS-Y, BIAS 177700 (AltoIICode3.mu, AltoConsts23.mu), at VSYNC, and MRT adds 2 once a scanline, 31 times before the even field\'s first visible scanline (PROM DISPL.A66: VSYNC at HLC 154, the first visible scanline at 217), so YPOS reaches 0, row 0 of the cursor, 2 scanlines of the field later', aboveCursor === 0 && cursorTip === BLACK, JSON.stringify({ aboveCursor, cursorTip }));
+  report.check('app: shows the middle of the screen white', middle === WHITE, middle);
   const banner = await blackPoints(page, BANNER);
-  check('app: shows the Executive\'s banner', banner > 0, banner);
+  report.check('app: shows the Executive\'s banner', banner > 0, banner);
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-screen.png') });
   await page.screenshot({ path: path.join(buildDir, 'xmsmall-page.png'), fullPage: true });
   const before = await blackPoints(page, ABOVE_PROMPT);
@@ -997,13 +991,13 @@ async function testAppBootsXMSMALL(browser, origin) {
   await typeShifted(page, 'Slash');
   await page.waitForTimeout(ANSWER_MILLIS);
   const after = await blackPoints(page, ABOVE_PROMPT);
-  check('app: the Executive answers a ? typed after clicking back on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
+  report.check('app: the Executive answers a ? typed after clicking back on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
   const compiled = await page.evaluate(() => window.altoAlanCompiledFunctions.length);
-  check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);
+  report.check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);
   await checkAudio(page);
   await checkScriptsParseInJavaScriptCore(page);
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -1020,7 +1014,7 @@ async function typeShiftedWithinOneTask(page, code) {
 
 async function testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: answers a key typed between two frames (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: answers a key typed between two frames (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin);
@@ -1030,8 +1024,8 @@ async function testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin) {
   await typeShiftedWithinOneTask(page, 'Slash');
   await page.waitForTimeout(ANSWER_MILLIS);
   const after = await blackPoints(page, ABOVE_PROMPT);
-  check('app: the Executive answers a ? whose shift and slash go down and up between two frames, in one JavaScript task', before === 0 && after > 0, JSON.stringify({ before, after }));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: the Executive answers a ? whose shift and slash go down and up between two frames, in one JavaScript task', before === 0 && after > 0, JSON.stringify({ before, after }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -1074,7 +1068,7 @@ async function differingPointsOnceSettled(page, rows, expectedRows, timeoutMilli
 
 async function testAppTypesTheTextPastedWithTheShortcut(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: types a text pasted with Ctrl+V or Cmd+V (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: types a text pasted with Ctrl+V or Cmd+V (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin);
@@ -1090,8 +1084,8 @@ async function testAppTypesTheTextPastedWithTheShortcut(browser, origin) {
   const differing = await differingPointsOnceSettled(page, PASTED_LINES, TYPED_LINES, PASTE_TIMEOUT_MILLIS);
   const pasted = await blackPoints(page, PASTED_LINES);
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-pasted.png') });
-  check('app: the Executive takes a line pasted with ' + (process.platform === 'darwin' ? 'Cmd+V' : 'Ctrl+V') + ' after clicking back on the canvas as it takes the line typed key by key before it: the two commands and answers show alike, shift, upper case, symbols and RETURN, no V and no CTRL', typed > 0 && pasted > 0 && differing === 0, JSON.stringify({ typed, pasted, differing }));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: the Executive takes a line pasted with ' + (process.platform === 'darwin' ? 'Cmd+V' : 'Ctrl+V') + ' after clicking back on the canvas as it takes the line typed key by key before it: the two commands and answers show alike, shift, upper case, symbols and RETURN, no V and no CTRL', typed > 0 && pasted > 0 && differing === 0, JSON.stringify({ typed, pasted, differing }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -1105,20 +1099,20 @@ async function shownSpeed(page) {
 
 async function checkSpeedColourAgreesWithItsRatio(page) {
   const shown = await shownSpeed(page);
-  check('app: shows its speed in red only when the ratio it shows is below 1.00× real time', shown.ratio !== null && (shown.colour === LIGHT_RED) === (shown.ratio < 1), JSON.stringify(shown));
+  report.check('app: shows its speed in red only when the ratio it shows is below 1.00× real time', shown.ratio !== null && (shown.colour === LIGHT_RED) === (shown.ratio < 1), JSON.stringify(shown));
 }
 
 async function testAppShowsItsSpeedInRedBelowRealTime(browser, origin) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: shows its speed in red below real time (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: shows its speed in red below real time (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, [[refreshAt, SLOW_DISPLAY_HERTZ]]);
   await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SLOW_SPEED_TIMEOUT_MILLIS }).catch(() => null);
   const shown = await shownSpeed(page);
-  check('app: shows its speed in red when it runs below real time, as on a ' + SLOW_DISPLAY_HERTZ + ' Hz display, where a frame runs at most 50 ms of cycles', shown.ratio !== null && shown.ratio < 1 && shown.colour === LIGHT_RED, JSON.stringify(shown));
+  report.check('app: shows its speed in red when it runs below real time, as on a ' + SLOW_DISPLAY_HERTZ + ' Hz display, where a frame runs at most 50 ms of cycles', shown.ratio !== null && shown.ratio < 1 && shown.colour === LIGHT_RED, JSON.stringify(shown));
   await page.screenshot({ path: path.join(buildDir, 'speed-red.png'), fullPage: true });
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -1141,16 +1135,16 @@ async function cyclesPerSecond(page, millis) {
 
 async function testAppRunsAtRealTime(browser, origin, hertz) {
   if (!resourcesPresent()) {
-    console.log('SKIP app: runs xmsmall.dsk ' + REAL_TIME_RATIOS.pace + ' on a ' + hertz + ' Hz display (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP app: runs xmsmall.dsk ' + REAL_TIME_RATIOS.pace + ' on a ' + hertz + ' Hz display (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
     return;
   }
   const { context, page, log } = await openApp(browser, origin, hertz === BROWSER_REFRESH_RATE ? [] : [[refreshAt, hertz]]);
   await page.waitForTimeout(REAL_TIME_WARM_UP_MILLIS);
   const ratio = await cyclesPerSecond(page, REAL_TIME_MEASURE_MILLIS) / REAL_CYCLES_PER_SECOND;
   const halt = await page.evaluate(() => window.altoAlanHalt);
-  check('app: runs xmsmall.dsk ' + REAL_TIME_RATIOS.pace + ' on a ' + hertz + ' Hz display, ' + REAL_TIME_RATIOS.lowest + '..' + REAL_TIME_RATIOS.highest + '× an Alto\'s 5.88 M cycles/s, with no halt',
+  report.check('app: runs xmsmall.dsk ' + REAL_TIME_RATIOS.pace + ' on a ' + hertz + ' Hz display, ' + REAL_TIME_RATIOS.lowest + '..' + REAL_TIME_RATIOS.highest + '× an Alto\'s 5.88 M cycles/s, with no halt',
         ratio >= REAL_TIME_RATIOS.lowest && ratio <= REAL_TIME_RATIOS.highest && halt === undefined, JSON.stringify({ ratio: Number(ratio.toFixed(3)), halt }));
-  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
 
@@ -1182,12 +1176,12 @@ function javaScriptCoreSyntaxErrors(scripts) {
 
 async function checkScriptsParseInJavaScriptCore(page) {
   if (!javaScriptCoreAvailable()) {
-    console.log('SKIP app: every script the page compiled parses in JavaScriptCore, Safari\'s engine (no ' + JSC + '; set JSC_EXECUTABLE)');
+    report.log('SKIP app: every script the page compiled parses in JavaScriptCore, Safari\'s engine (no ' + JSC + '; set JSC_EXECUTABLE)');
     return;
   }
   const scripts = (await scriptsThePageCompiled(page)).concat([fs.readFileSync(path.join(buildDir, 'app', 'AltoAlanAppEmscripten.js'), 'utf8')]);
   const errors = javaScriptCoreSyntaxErrors(scripts);
-  check('app: every script the page compiled (' + scripts.length + ') parses in JavaScriptCore, Safari\'s engine', errors.length === 0, JSON.stringify(errors));
+  report.check('app: every script the page compiled (' + scripts.length + ') parses in JavaScriptCore, Safari\'s engine', errors.length === 0, JSON.stringify(errors));
 }
 
 async function waitInWebKit(webKit, expression, timeoutMillis) {
@@ -1204,7 +1198,7 @@ async function waitInWebKit(webKit, expression, timeoutMillis) {
 async function testAppInWebKit(origin) {
   const missing = WebKitDriver.missing();
   if (missing !== null) {
-    console.log('SKIP webkit: the page runs in WebKit, Safari\'s engine, with no errors and no JavaScript compiled at run time (' + missing + ')');
+    report.log('SKIP webkit: the page runs in WebKit, Safari\'s engine, with no errors and no JavaScript compiled at run time (' + missing + ')');
     return;
   }
   const webKit = await WebKitDriver.start();
@@ -1220,20 +1214,20 @@ async function checkAppInWebKit(webKit, origin) {
   const boots = resourcesPresent();
   await webKit.goTo(origin + WEBKIT_PAGE);
   const started = await waitInWebKit(webKit, 'window.altoAlanReady === true', PROGRAM_TIMEOUT_MILLIS);
-  check('webkit: the page starts in WebKit, Safari\'s engine', started, started);
+  report.check('webkit: the page starts in WebKit, Safari\'s engine', started, started);
   if (boots && started) {
     const past      = 'Module.altoCycles() > ' + EXECUTIVE_CYCLE + ' || window.altoAlanHalt !== undefined';
     const executive = await waitInWebKit(webKit, past, EXECUTIVE_TIMEOUT_MILLIS);
     const state     = await webKit.evaluate('{ cycles: Module.altoCycles(), halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }');
-    check('webkit: runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && state.halt === null, JSON.stringify(state));
+    report.check('webkit: runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && state.halt === null, JSON.stringify(state));
   }
   if (!boots) {
-    console.log('SKIP webkit: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    report.log('SKIP webkit: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
   }
   const errors = await webKit.evaluate('window.altoAlanErrors');
-  check('webkit: no page errors', errors.length === 0, JSON.stringify(errors));
+  report.check('webkit: no page errors', errors.length === 0, JSON.stringify(errors));
   const compiled = await webKit.evaluate('window.altoAlanCompiled');
-  check('webkit: the page compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files', compiled.length === 0, JSON.stringify(compiled));
+  report.check('webkit: the page compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files', compiled.length === 0, JSON.stringify(compiled));
 }
 
 function launchOptions() {
@@ -1283,10 +1277,10 @@ function launchOptions() {
     await testAppShowsItsSpeedInRedBelowRealTime(browser, origin);
   }
   catch (error) {
-    check('tests run to the end', false, error.message);
+    report.check('tests run to the end', false, error.message);
   }
   await browser.close();
   server.close();
-  console.log(failures === 0 ? 'ALL PASSED' : failures + ' FAILED');
-  process.exit(failures === 0 ? 0 : 1);
+  console.log(report.failures === 0 ? 'ALL PASSED' : report.failures + ' FAILED');
+  process.exit(report.failures === 0 ? 0 : 1);
 })();
