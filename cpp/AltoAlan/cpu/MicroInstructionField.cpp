@@ -1,5 +1,6 @@
 #include "MicroInstructionField.hpp"
 
+#include "words/Conversions.hpp"
 #include "words/Word16.hpp"
 
 
@@ -18,5 +19,5 @@ bool MicroInstructionField::isSetIn(unsigned int microInstructionWord) const {
 }
 
 unsigned int MicroInstructionField::wordOf(int value) const {
-  return (unsigned int) value << _offset;
+  return Conversions::toUnsignedInt(value) << _offset;
 }
