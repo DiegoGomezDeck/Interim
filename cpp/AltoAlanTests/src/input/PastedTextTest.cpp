@@ -1,0 +1,151 @@
+#include "doctest.h"
+
+#include "input/AltoKey.hpp"
+#include "input/InputDevices.hpp"
+#include "input/InputPacer.hpp"
+#include "input/Keyboard.hpp"
+#include "input/PastedText.hpp"
+
+#include <string>
+#include <vector>
+
+
+static const int KBDAD       = 0177034;
+static const int HOLD_CYCLES = 196078;
+static const int MOST_HOLDS  = 100000;
+
+typedef std::vector<unsigned short> KeyboardWords;
+
+static KeyboardWords keyboardOf(const InputDevices& devices) {
+  KeyboardWords words;
+  for (int word = 0; word < Keyboard::WORDS; word++) {
+    words.push_back(devices.read(KBDAD + word));
+  }
+  return words;
+}
+
+class Keystrokes {
+private:
+  InputDevices               _devices;
+  std::vector<KeyboardWords> _keyboards;
+
+public:
+  Keystrokes& press(AltoKey key) {
+    _devices.keyDown(key);
+    _keyboards.push_back(keyboardOf(_devices));
+    return *this;
+  }
+
+  Keystrokes& release(AltoKey key) {
+    _devices.keyUp(key);
+    _keyboards.push_back(keyboardOf(_devices));
+    return *this;
+  }
+
+  Keystrokes& type(AltoKey key) {
+    return press(key).release(key);
+  }
+
+  Keystrokes& typeShifted(AltoKey key) {
+    return press(AltoKey::SHIFT_RIGHT).type(key).release(AltoKey::SHIFT_RIGHT);
+  }
+
+  const std::vector<KeyboardWords>& keyboards() const {
+    return _keyboards;
+  }
+
+};
+
+class PastedTyping {
+private:
+  InputDevices _devices;
+  InputPacer   _pacer;
+  PastedText   _text;
+
+public:
+  PastedTyping() :
+    _devices(),
+    _pacer(&_devices),
+    _text()
+  {
+  }
+
+  InputPacer& pacer() {
+    return _pacer;
+  }
+
+  PastedText& text() {
+    return _text;
+  }
+
+  void paste(const std::string& characters) {
+    for (const char character : characters) {
+      _text.add((unsigned char) character);
+    }
+  }
+
+  KeyboardWords keyboard() const {
+    return keyboardOf(_devices);
+  }
+
+  KeyboardWords hold() {
+    _pacer.elapse(HOLD_CYCLES);
+    _text.typeOn(&_pacer);
+    return keyboard();
+  }
+
+  std::vector<KeyboardWords> typeAll() {
+    std::vector<KeyboardWords> keyboards;
+    _text.typeOn(&_pacer);
+    keyboards.push_back(keyboard());
+    for (int holds = 0; holds < MOST_HOLDS && (!_text.isEmpty() || _pacer.hasWaitingChanges()); holds++) {
+      keyboards.push_back(hold());
+    }
+    return keyboards;
+  }
+
+};
+
+TEST_CASE("PastedText types a lower case letter as its key's press and release, one change each two fields as InputPacer holds it") {
+  PastedTyping typing;
+  typing.paste("a");
+  CHECK(typing.typeAll() == Keystrokes().type(AltoKey::A).keyboards());
+}
+
+TEST_CASE("PastedText types an upper case letter or a shifted symbol with SHIFT_RIGHT down around its key, as ContrAlto 2's TypeAction does, and the next character after SHIFT_RIGHT is up again") {
+  PastedTyping typing;
+  typing.paste("A?b");
+  CHECK(typing.typeAll() == Keystrokes().typeShifted(AltoKey::A).typeShifted(AltoKey::SLASH).type(AltoKey::B).keyboards());
+}
+
+TEST_CASE("PastedText skips the characters the Alto keyboard cannot type: other control characters, DEL, every byte of a character outside ASCII") {
+  PastedTyping typing;
+  typing.paste("\x01" "caf\xC3\xA9\x7F" "!");
+  CHECK(typing.typeAll() == Keystrokes().type(AltoKey::C).type(AltoKey::A).type(AltoKey::F).typeShifted(AltoKey::DIGIT_1).keyboards());
+}
+
+TEST_CASE("PastedText types a text added while it types after the text it is typing") {
+  PastedTyping               typing;
+  std::vector<KeyboardWords> keyboards;
+  typing.paste("ab");
+  typing.text().typeOn(&typing.pacer());
+  keyboards.push_back(typing.keyboard());
+  keyboards.push_back(typing.hold());
+  typing.paste("C");
+  for (const KeyboardWords& keyboard : typing.typeAll()) {
+    keyboards.push_back(keyboard);
+  }
+  const std::vector<KeyboardWords> expected = Keystrokes().type(AltoKey::A).release(AltoKey::A).type(AltoKey::B).typeShifted(AltoKey::C).keyboards();
+  CHECK(keyboards == expected);
+}
+
+TEST_CASE("PastedText hands InputPacer one character's changes only when it has none waiting, so a text longer than InputChanges' 64 slots never overflows them and every change is held its two fields") {
+  const int    characters = 100;
+  PastedTyping typing;
+  Keystrokes   expected;
+  for (int character = 0; character < characters; character++) {
+    typing.paste("Z");
+    expected.typeShifted(AltoKey::Z);
+  }
+  CHECK(typing.typeAll() == expected.keyboards());
+}
