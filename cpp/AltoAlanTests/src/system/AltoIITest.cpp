@@ -86,14 +86,14 @@ TEST_CASE("AltoII connects the display controller: its first vertical blank scan
   CHECK(alto.frameBuffer().isBlack(0, 0));
 }
 
-TEST_CASE("AltoII attaches a host interface to its Ethernet controller, which registers as the interface's receiver") {
+TEST_CASE("AltoII connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
   AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   PacketEncapsulationSpy                  hostInterface;
-  alto.attachHostInterface(&hostInterface);
+  alto.connectHostInterface(&hostInterface);
   CHECK(hostInterface.hasReceiver());
 }
 

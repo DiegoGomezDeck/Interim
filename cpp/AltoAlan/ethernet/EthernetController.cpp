@@ -44,7 +44,7 @@ void EthernetController::reset() {
   resetInterface();
 }
 
-void EthernetController::attachHostInterface(PacketEncapsulation* hostInterface) {
+void EthernetController::connectHostInterface(PacketEncapsulation* hostInterface) {
   _hostInterface = hostInterface;
   _hostInterface->registerReceiver(&_packetArrival);
 }

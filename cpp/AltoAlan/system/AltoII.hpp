@@ -61,7 +61,7 @@ public:
 
   void connectMouse(Mouse* mouse);
 
-  void attachHostInterface(PacketEncapsulation* hostInterface);
+  void connectHostInterface(PacketEncapsulation* hostInterface);
 
   void cycle();
 

@@ -94,8 +94,8 @@ TEST_CASE("EthernetHub carries a packet one EthernetController sends into the in
   hub.plug(&receiverPort);
   sender.reset();
   receiver.reset();
-  sender.attachHostInterface(&senderPort);
-  receiver.attachHostInterface(&receiverPort);
+  sender.connectHostInterface(&senderPort);
+  receiver.connectHostInterface(&receiverPort);
   receiver.startInput();
   sender.startOutput();
   for (unsigned short word : words) {

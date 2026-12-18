@@ -61,8 +61,8 @@ void AltoII::connectMouse(Mouse* mouse) {
   _processor.connectMouse(mouse);
 }
 
-void AltoII::attachHostInterface(PacketEncapsulation* hostInterface) {
-  _ethernetController.attachHostInterface(hostInterface);
+void AltoII::connectHostInterface(PacketEncapsulation* hostInterface) {
+  _ethernetController.connectHostInterface(hostInterface);
 }
 
 void AltoII::cycle() {

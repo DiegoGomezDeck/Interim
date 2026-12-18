@@ -161,7 +161,7 @@ TEST_CASE("EthernetController resetInterface (EPFCT) stops the transmitter in th
   EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
   PacketEncapsulationSpy            hostInterface;
   controller.reset();
-  controller.attachHostInterface(&hostInterface);
+  controller.connectHostInterface(&hostInterface);
   controller.startOutput();
   for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
     controller.writeOutputFIFO(0777);
@@ -207,14 +207,14 @@ TEST_CASE("EthernetController's countdown wakeup, set by EWFCT, is cleared with 
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
-TEST_CASE("EthernetController sends the words of a packet, once its last FIFO is transmitted, through the attached host interface, as ContrAlto 2's EthernetController") {
+TEST_CASE("EthernetController sends the words of a packet, once its last FIFO is transmitted, through the connected host interface, as ContrAlto 2's EthernetController") {
   const std::vector<unsigned short> words = {0001042, 0000602, 0123456};
   Scheduler                         scheduler;
   PriorityEncoder                   wakeups;
   EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
   PacketEncapsulationSpy            hostInterface;
   controller.reset();
-  controller.attachHostInterface(&hostInterface);
+  controller.connectHostInterface(&hostInterface);
   controller.startOutput();
   for (unsigned short word : words) {
     controller.writeOutputFIFO(word);
@@ -235,7 +235,7 @@ TEST_CASE("EthernetController sends a packet longer than the FIFO whole, its FIF
   PacketEncapsulationSpy      hostInterface;
   std::vector<unsigned short> words;
   controller.reset();
-  controller.attachHostInterface(&hostInterface);
+  controller.connectHostInterface(&hostInterface);
   controller.startOutput();
   for (int word = 0; word < FIFO_FULL_FOR_OUTPUT + lastFIFOWords; word++) {
     words.push_back((unsigned short) (0100 + word));
@@ -261,7 +261,7 @@ TEST_CASE("EthernetController EEFCT, while the FIFO EODFCT filled is still being
   PacketEncapsulationSpy      hostInterface;
   std::vector<unsigned short> words;
   controller.reset();
-  controller.attachHostInterface(&hostInterface);
+  controller.connectHostInterface(&hostInterface);
   controller.startOutput();
   for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
     words.push_back((unsigned short) (0200 + word));
@@ -288,7 +288,7 @@ TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet 
   EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
   PacketEncapsulationSpy            hostInterface;
   controller.reset();
-  controller.attachHostInterface(&hostInterface);
+  controller.connectHostInterface(&hostInterface);
   hostInterface.deliver(words);
   controller.startInput();
   run(scheduler, cyclesUntilInputPoll(2));
@@ -308,7 +308,7 @@ TEST_CASE("EthernetController's receiver ends a packet with the checksum word Co
   EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
   PacketEncapsulationSpy            hostInterface;
   controller.reset();
-  controller.attachHostInterface(&hostInterface);
+  controller.connectHostInterface(&hostInterface);
   hostInterface.deliver(words);
   controller.startInput();
   run(scheduler, cyclesUntilInputPoll(1 + wordsAndChecksum));
@@ -329,7 +329,7 @@ TEST_CASE("EthernetController keeps a packet delivered while its receiver is off
   EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
   PacketEncapsulationSpy            hostInterface;
   controller.reset();
-  controller.attachHostInterface(&hostInterface);
+  controller.connectHostInterface(&hostInterface);
   hostInterface.deliver(words);
   run(scheduler, cyclesUntilInputPoll(10));
   controller.startInput();
@@ -344,7 +344,7 @@ TEST_CASE("EthernetController drops the packets waiting for its receiver when th
   EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
   PacketEncapsulationSpy            hostInterface;
   controller.reset();
-  controller.attachHostInterface(&hostInterface);
+  controller.connectHostInterface(&hostInterface);
   controller.startInput();
   controller.resetInterface();
   hostInterface.deliver(words);

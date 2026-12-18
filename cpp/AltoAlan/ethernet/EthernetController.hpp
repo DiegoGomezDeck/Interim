@@ -83,7 +83,7 @@ public:
 
   void reset();
 
-  void attachHostInterface(PacketEncapsulation* hostInterface);
+  void connectHostInterface(PacketEncapsulation* hostInterface);
 
   void hostPacketReceived(const EthernetPacket& packet);
 

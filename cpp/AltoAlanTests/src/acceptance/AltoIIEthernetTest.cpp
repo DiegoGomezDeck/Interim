@@ -56,7 +56,7 @@ public:
   _port(hub)
   {
     _alto.connectMouse(_devices.mouse());
-    _alto.attachHostInterface(&_port);
+    _alto.connectHostInterface(&_port);
     _devices.keyDown(AltoKey::BS);
   }
 
