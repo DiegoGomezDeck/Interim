@@ -586,6 +586,34 @@ async function testAppRunsSmalltalk80WithThe3KControlRAM(browser, origin) {
   await withOneK.context.close();
 }
 
+function committedRuns() {
+  const folder = path.join(buildDir, 'app', 'runs');
+  return fs.readdirSync(folder).filter(file => file.endsWith('.json') && file !== 'index.json').sort()
+    .map(file => ({ file, run: JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8')) }));
+}
+
+function launcherLine({ file, run }) {
+  return { href: '../index.html?run=runs/' + file, text: run.name + ' · ' + (run.controlRAM || '1K') + ' control RAM · drive 0: ' + (run.drive0 || 'none') + ' · drive 1: ' + (run.drive1 || 'none') };
+}
+
+async function testLauncherListsTheRuns(browser, origin) {
+  const runs    = committedRuns();
+  const context = await browser.newContext();
+  const page    = await context.newPage();
+  const log     = watch(page);
+  await page.route(...WITHOUT_PROMS);
+  await page.goto(origin + '/app/runs/index.html');
+  await page.waitForFunction(count => document.querySelectorAll('#runs li').length >= count, runs.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#runs li')).map(item => ({ href: item.querySelector('a').getAttribute('href'), text: item.textContent })));
+  check('app: the launcher, runs/index.html, links each run file of runs/, in order, to the page with run=runs/<file>, with its name, its control RAM and its drives', JSON.stringify(shown) === JSON.stringify(runs.map(launcherLine)), JSON.stringify(shown));
+  await page.click('#runs li a >> nth=0');
+  await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== '', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const opened = await page.evaluate(() => ({ search: location.search, run: document.getElementById('altoRun') === null ? null : document.getElementById('altoRun').textContent }));
+  check('app: a link of the launcher opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + (runs[0].run.controlRAM || '1K') + ' control RAM', JSON.stringify(opened));
+  check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function runningAudioContexts(page) {
   return page.evaluate(() => window.altoAlanAudioContexts.filter(context => context.state !== 'closed').length);
 }
@@ -1148,6 +1176,7 @@ function launchOptions() {
     await testAppAnswersAKeyTypedBetweenTwoFrames(browser, origin);
     await testAppTypesTheTextPastedWithTheShortcut(browser, origin);
     await testAppSaysItCannotFetchTheRun(browser, origin);
+    await testLauncherListsTheRuns(browser, origin);
     await testAppSaysWhatIsWrongWithARun(browser, origin);
     await testAppBootsTheRunOfTheURL(browser, origin);
     await testAppIgnoresTheOldDiskParameters(browser, origin);

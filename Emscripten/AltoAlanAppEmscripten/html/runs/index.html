@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>AltoAlan runs</title>
+    <link rel="icon" href="data:,">
+    <style>
+      body { margin: 16px; font: 14px sans-serif; background: #444; color: #eee; }
+      a { color: #9cf; }
+      #runs li { margin: 6px 0; }
+      #runs .details { color: #ccc; }
+    </style>
+  </head>
+  <body>
+    <h1>AltoAlan runs</h1>
+    <ul id="runs"></ul>
+    <p id="runsStatus"></p>
+
+    <script>
+      var RUN_LIST      = "index.json";
+      var PAGE          = "../index.html?run=runs/";
+      var STANDARD_CRAM = "1K";
+
+      function fetchJSON(url) {
+        return fetch(url).then(function(response) {
+          if (!response.ok) {
+            throw new Error(url + ": " + response.status);
+          }
+          return response.json();
+        });
+      }
+
+      function packText(path) {
+        return path || "none";
+      }
+
+      function runItem(file, run) {
+        var item    = document.createElement("li");
+        var link    = document.createElement("a");
+        var details = document.createElement("span");
+        link.href           = PAGE + file;
+        link.textContent    = run.name;
+        details.className   = "details";
+        details.textContent = " · " + (run.controlRAM || STANDARD_CRAM) + " control RAM · drive 0: " + packText(run.drive0) + " · drive 1: " + packText(run.drive1);
+        item.append(link, details);
+        return item;
+      }
+
+      function fetchRunItem(file) {
+        return fetchJSON(file).then(function(run) { return runItem(file, run); });
+      }
+
+      function showRuns(items) {
+        var list = document.getElementById("runs");
+        items.forEach(function(item) { list.append(item); });
+      }
+
+      fetchJSON(RUN_LIST)
+        .then(function(files) { return Promise.all(files.map(fetchRunItem)); })
+        .then(showRuns)
+        .catch(function(failure) { document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message; });
+    </script>
+  </body>
+</html>
