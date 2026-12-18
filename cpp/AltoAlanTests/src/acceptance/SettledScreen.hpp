@@ -3,19 +3,25 @@
 
 
 class SettledScreen {
+public:
+  static const int CAPACITY = 64;
+
 private:
-  bool         _sampled;
-  unsigned int _frame;
-  int          _firstCycle;
+  const int    _window;
+  const int    _majority;
+  unsigned int _frames[CAPACITY];
+  int          _sampled;
+
+  int samplesShowing(unsigned int frame) const;
 
 public:
-  SettledScreen();
+  SettledScreen(int window, int majority);
 
-  void sample(int cycle, unsigned int frame);
+  void sample(unsigned int frame);
 
   unsigned int frame() const;
 
-  int settledCycles(int cycle) const;
+  bool hasSettled() const;
 
 };
 

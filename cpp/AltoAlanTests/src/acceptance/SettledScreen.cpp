@@ -1,25 +1,39 @@
 #include "SettledScreen.hpp"
 
 
-SettledScreen::SettledScreen() :
-  _sampled(false),
-  _frame(0),
-  _firstCycle(0)
+SettledScreen::SettledScreen(int window, int majority) :
+  _window(window),
+  _majority(majority),
+  _sampled(0)
 {
-}
-
-void SettledScreen::sample(int cycle, unsigned int frame) {
-  if (!_sampled || frame != _frame) {
-    _sampled    = true;
-    _frame      = frame;
-    _firstCycle = cycle;
+  for (int sample = 0; sample < CAPACITY; sample++) {
+    _frames[sample] = 0;
   }
 }
 
-unsigned int SettledScreen::frame() const {
-  return _frame;
+int SettledScreen::samplesShowing(unsigned int frame) const {
+  int samples = 0;
+  for (int sample = 0; sample < _window; sample++) {
+    samples += _frames[sample] == frame ? 1 : 0;
+  }
+  return samples;
 }
 
-int SettledScreen::settledCycles(int cycle) const {
-  return _sampled ? cycle - _firstCycle : 0;
+void SettledScreen::sample(unsigned int frame) {
+  _frames[_sampled % _window] = frame;
+  _sampled++;
+}
+
+unsigned int SettledScreen::frame() const {
+  unsigned int mostShown = _frames[0];
+  for (int sample = 1; sample < _window; sample++) {
+    if (samplesShowing(_frames[sample]) > samplesShowing(mostShown)) {
+      mostShown = _frames[sample];
+    }
+  }
+  return mostShown;
+}
+
+bool SettledScreen::hasSettled() const {
+  return _sampled >= _window && samplesShowing(frame()) >= _majority;
 }
