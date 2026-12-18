@@ -15,5 +15,5 @@ void DisplayHorizontalBlank::connect(DisplayController* controller) {
 }
 
 void DisplayHorizontalBlank::fire(long long skew) {
-  _controller->horizontalBlankEnd(skew);
+  _controller->horizontalBlankEnd();
 }

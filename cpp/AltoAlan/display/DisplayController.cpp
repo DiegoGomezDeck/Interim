@@ -121,7 +121,7 @@ void DisplayController::endVerticalBlank(long long skew) {
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
 }
 
-void DisplayController::horizontalBlankEnd(long long skew) {
+void DisplayController::horizontalBlankEnd() {
   _word = 0;
   if (_csrLoaded) {
     _cursor    = _csr;

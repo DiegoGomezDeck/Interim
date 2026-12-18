@@ -91,7 +91,7 @@ public:
 
   void verticalBlankScanline(long long skew);
 
-  void horizontalBlankEnd(long long skew);
+  void horizontalBlankEnd();
 
   void wordTime(long long skew);
 
