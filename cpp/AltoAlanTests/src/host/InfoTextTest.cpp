@@ -50,3 +50,26 @@ TEST_CASE("InfoText shows the pack in each drive, or none, under a heading, as t
   CHECK(lines[5] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 0: contralto2/Disks/games.dsk", false) }));
   CHECK(lines[6] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 1: none", false) }));
 }
+
+static std::vector<std::string> textsFrom(const std::vector<InfoLine>& lines, size_t first) {
+  std::vector<std::string> texts;
+  for (size_t index = first; index < lines.size(); index++) {
+    texts.push_back(lines[index].text());
+  }
+  return texts;
+}
+
+TEST_CASE("InfoText ends with how the iPad's fingers, mouse and keyboard work the Alto, as the web's Mouse panel does for its mouse") {
+  const std::vector<std::string> help = {
+    "Mouse",
+    "Drag a finger on the screen to move the mouse; a tap clicks RED.",
+    "Swipe in from the right edge for RED, YELLOW and BLUE: a finger holds each one, several at once, while another drags.",
+    "A USB or Bluetooth mouse moves it too: left button RED, middle YELLOW, right BLUE, and Option with the left button YELLOW.",
+    "Keyboard",
+    "Swipe up from the bottom edge for the Alto's keyboard, or type on a hardware one.",
+    "Screen",
+    "Pinch it for whole pixels, spread two fingers to fill the page."
+  };
+  CHECK(textsFrom(InfoText::of(PINBALL), 7) == help);
+  CHECK(linesOf(PINBALL, InfoStyle::HEADING).size() == 4);
+}
