@@ -24,7 +24,7 @@ bool InputDevices_iPad::keyDown(int usage) {
     return true;
   }
   if (_codes.isKeysetKey(usage)) {
-    _input->pacer()->keysetKeyDown(_codes.keysetKey(usage));
+    keysetKeyDown(_codes.keysetKey(usage));
     return true;
   }
   return false;
@@ -37,7 +37,7 @@ bool InputDevices_iPad::keyUp(int usage) {
     return true;
   }
   if (_codes.isKeysetKey(usage)) {
-    _input->pacer()->keysetKeyUp(_codes.keysetKey(usage));
+    keysetKeyUp(_codes.keysetKey(usage));
     return true;
   }
   return false;
@@ -49,6 +49,14 @@ void InputDevices_iPad::altoKeyDown(AltoKey key) {
 
 void InputDevices_iPad::altoKeyUp(AltoKey key) {
   _input->pacer()->keyUp(key);
+}
+
+void InputDevices_iPad::keysetKeyDown(KeysetKey key) {
+  _input->pacer()->keysetKeyDown(key);
+}
+
+void InputDevices_iPad::keysetKeyUp(KeysetKey key) {
+  _input->pacer()->keysetKeyUp(key);
 }
 
 int InputDevices_iPad::takeWholePoints(double* owed) {

@@ -1,4 +1,5 @@
 #import "InputDevices_iPad.hpp"
+#import "InputDevicesComparison.hpp"
 
 #import <UIKit/UIKit.h>
 #import <XCTest/XCTest.h>
@@ -30,6 +31,22 @@
   XCTAssertTrue(paced.pacer()->isAnyKeyDown());
   listener->altoKeyUp(AltoKey::BLANK_TOP);
   XCTAssertFalse(paced.pacer()->isAnyKeyDown());
+}
+
+- (void)testHoldsAKeysetKeyItsListenerIsToldIsDownUntilItIsToldItIsUp {
+  InputDevices      devices;
+  InputDevices      keyDown;
+  InputDevices      allUp;
+  PacedInput        paced(&devices);
+  InputDevices_iPad input(&paced);
+  KeysetListener*   listener = &input;
+  keyDown.keysetKeyDown(KeysetKey::KEY_2);
+  listener->keysetKeyDown(KeysetKey::KEY_2);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, keyDown));
+  paced.elapse((int) InputPacer::HOLD_CYCLES);
+  listener->keysetKeyUp(KeysetKey::KEY_2);
+  paced.elapse((int) InputPacer::HOLD_CYCLES);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, allUp));
 }
 
 - (void)testTakesTheKeysetKeys {
