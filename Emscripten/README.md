@@ -28,6 +28,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
   - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
+  - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
     page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`; logs the `AltoBanner` as one monospace message and shows it
@@ -78,6 +79,37 @@ and fails on any error the page throws, when they are installed (on Linux `apt-g
 
 The ROMs and disks are never built in: the page takes them from file inputs, or `serve-wasm.sh` links the
 checkout's `resources/restricted` into the served build folder.
+
+## Hardware activity
+
+Under the speed line the page shows, once a frame, what the hardware did in that frame. It answers "is it running or
+hung?" when the screen shows nothing new. Its lights are an emulator aid: a real Alto has no such lamps.
+
+- **Counting in the core, by Decorators** (`cpp/AltoAlan/activity/`): `CountingTaskSpecificFunctions`,
+  `CountingDiskPack` and `CountingAudioSink` implement every method of their interface, pass each call through, and
+  count into plain values (`TaskActivity`, `DiskActivity`, `AudioActivity`). No Observer interface, and no call into
+  JavaScript per event.
+- **Wiring, in the host** (`AltoIIActivity`): it connects a `CountingTaskSpecificFunctions` in place of every task's
+  functions but the emulator's (`AltoII::taskSpecificFunctions` answers the connected ones, `AltoII::connect` puts the counter in their place), and loads packs and
+  connects the audio sink to the host's `AudioDAC` through their counters. The emulator's functions are built inside `Processor`, so the
+  emulator's cycles are the frame's cycles minus the other tasks' counted ones; Processor calls `executing()` once a
+  cycle for the executing task, so that is exact (the core acceptance test `AltoIIActivityTest` counts all 16 and gets
+  every cycle once). After each frame `AltoAlan_Emscripten` hands `ActivityJSON` to `Module.onAltoActivity` (one call
+  a frame) and calls `startFrame()`, the one modifier: every other method is a query.
+- **What it shows:**
+  - Running / Halted (`AltoIIRunner`).
+  - A bar of the frame's cycles by group (emulator, disk = KSEC + KWD, Ethernet, memory refresh = MRT, display = DWT +
+    DHT + DVT + CURT, other) and each task's cycles by its microcode name (`MicrocodeNames::task`), the manual's title on
+    hover. An unused task appears only when it ran.
+  - The emulator's MPC (`Processor::mpc`) and the Nova PC, R6 (`$PC $R6` in AltoCode24.mu; ContrAlto 2's debugger reads
+    `R[6]`), in octal; "moving" lights when the PC changed during the frame. Microcode loaded in the control RAM may use
+    R6 for something else.
+  - DP0 and DP1: read, write and seek lights for the frame, and the cylinder, head and sector of the last word, or
+    "no pack". The drive reads every sector that passes under its heads from the pack, so the read light needs the disk
+    word task (KWD) to have run too; KWD runs only while the controller transfers words (0 cycles a frame at the idle
+    Executive). Write: the drive wrote back a sector. Seek: the heads changed cylinder (a seek reads the sector under
+    them at every cylinder it steps through).
+  - The DAC's samples per frame.
 
 ## Sound
 

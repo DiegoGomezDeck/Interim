@@ -32,7 +32,8 @@ C++ unit tests of AltoAlan (`cpp/AltoAlan`) and of its platform code (`cpp/AltoA
   the speed since the boot started (`EmulationSpeed`, timed by `SteadyClock`), against a real Alto's 170 ns microcycle.
   Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the Executive boot.
   `AltoIIEthernetTest` puts two Alto IIs on an `EthernetHub` and Ethernet-boots one from a packet the other's microcode
-  sends (manual 3.3, 7.1).
+  sends (manual 3.3, 7.1). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
+  the activity counters (`cpp/AltoAlan/activity/`) and checks the state is ContrAlto 2's and every cycle is counted once.
 - `src/acceptance/AltoIIDiagnosticsTest.cpp`: Xerox diagnostics run from `diag.dsk` (DMT, DiEx, MADTEST, BFSTest), each
   judged by its own verdict on the screen, not by an emulator: `ScreenText` (`src/screen/`) draws the expected words with
   the diagnostic's .AL font (`ALFont`, the format of the manual's CONVERT instruction, read from the CHM font files under
