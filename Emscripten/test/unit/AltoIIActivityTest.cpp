@@ -12,6 +12,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PriorityEncoder.hpp"
+#include "display/DisplayController.hpp"
 #include "cpu/Task.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
@@ -25,8 +26,8 @@
 #include <vector>
 
 
-static const int SIXTY_HERTZ_FRAME_CYCLES = 98039;
-static const int NOVA_PC                  = 6;
+static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
+static const int NOVA_PC      = 6;
 
 TEST_CASE("AltoIIActivity counts every cycle of an Alto whose microcode only loops in the emulator as the emulator's, the frame's cycles minus the other tasks' counted ones") {
   const int                           cycles = 1000;
@@ -73,7 +74,7 @@ TEST_CASE("AltoIIActivity shows the Nova PC, R6 of the emulator microcode ($PC i
   AltoII                              alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
-  runner.run(SIXTY_HERTZ_FRAME_CYCLES);
+  runner.run(FIELD_CYCLES);
   CHECK(activity.novaPC() == 0);
   CHECK(!activity.isNovaPCMoving());
   alto.loadableRegisters().loadR(NOVA_PC, pc);
@@ -92,7 +93,7 @@ TEST_CASE("AltoIIActivity shows the emulator's MPC, the address of its next micr
   AltoII                              alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
-  runner.run(SIXTY_HERTZ_FRAME_CYCLES);
+  runner.run(FIELD_CYCLES);
   CHECK(activity.emulatorMPC() == alto.processor().mpc(Task::EMULATOR));
 }
 
@@ -107,7 +108,7 @@ TEST_CASE("AltoIIActivity loads a pack into the Alto through a counter, so the d
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   activity.loadPack(DiskUnit::DP0, &pack);
-  runner.run(SIXTY_HERTZ_FRAME_CYCLES);
+  runner.run(FIELD_CYCLES);
   CHECK(activity.lights(DiskUnit::DP0).isLoaded());
   CHECK(activity.lights(DiskUnit::DP0).cylinder() == 0);
   CHECK(!activity.lights(DiskUnit::DP0).isReading());
@@ -154,12 +155,12 @@ TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up 
   bool moving  = false;
   for (int frame = 0; frame < frames; frame++) {
     activity.startFrame();
-    runner.run(SIXTY_HERTZ_FRAME_CYCLES);
+    runner.run(FIELD_CYCLES);
     int cycles = 0;
     for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
       cycles += activity.taskCycles((Task) task);
     }
-    added   = added && cycles == SIXTY_HERTZ_FRAME_CYCLES;
+    added   = added && cycles == FIELD_CYCLES;
     reading = reading || activity.lights(DiskUnit::DP0).isReading();
     moving  = moving || activity.isNovaPCMoving();
   }

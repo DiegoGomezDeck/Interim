@@ -6,6 +6,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
+#include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -19,7 +20,7 @@
 
 static const bool           WITHOUT_XMSMALL  = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int            EXECUTIVE_CYCLE  = 60000000;
-static const int            FRAME_CYCLES     = 98039;
+static const int            FIELD_CYCLES     = (int) DisplayController::FIELD_CYCLES;
 static const int            ANSWER_FRAMES    = 120;
 static const int            ABOVE_PROMPT_TOP = 160;
 static const int            ABOVE_PROMPT_END = 280;
@@ -73,10 +74,10 @@ public:
   }
 
   void runFrame() {
-    for (int cycle = 0; cycle < FRAME_CYCLES; cycle++) {
+    for (int cycle = 0; cycle < FIELD_CYCLES; cycle++) {
       _alto.cycle();
     }
-    _pacer.elapse(FRAME_CYCLES);
+    _pacer.elapse(FIELD_CYCLES);
   }
 
   void run(int cycles) {

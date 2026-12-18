@@ -7,6 +7,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
+#include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -23,8 +24,8 @@
 
 static const bool        WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int         EXECUTIVE_CYCLE   = 60000000;
-static const int         FRAME_CYCLES      = 98039;
-static const int         TYPIST_HOLD       = 294118;
+static const int         FIELD_CYCLES      = (int) DisplayController::FIELD_CYCLES;
+static const int         TYPIST_HOLD       = 3 * FIELD_CYCLES;
 static const int         TYPED_CYCLE       = 100000000;
 static const int         BELOW_BANNER      = 110;
 static const int         LAST_PROMPT_TOP   = 296;
@@ -123,8 +124,8 @@ public:
   }
 
   void runFrame() {
-    _run.run(FRAME_CYCLES);
-    _pacer.elapse(FRAME_CYCLES);
+    _run.run(FIELD_CYCLES);
+    _pacer.elapse(FIELD_CYCLES);
     _text.typeOn(&_pacer);
   }
 

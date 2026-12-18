@@ -11,6 +11,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
+#include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -23,7 +24,7 @@
 #include <string>
 
 
-static const int SIXTY_HERTZ_FRAME_CYCLES = 98039;
+static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
 
 class FailingMicroInstructionMemoryFake : public NOPMicroInstructionMemoryFake {
 private:
@@ -86,17 +87,17 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
   XMMainMemory                            mainMemory(&dac);
   AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                            runner(&alto);
-  runner.run(SIXTY_HERTZ_FRAME_CYCLES);
+  runner.run(FIELD_CYCLES);
   CHECK(runner.isHalted());
   CHECK(runner.haltReason() == std::string(FailingMicroInstructionMemoryFake::FAILURE));
   const long long haltedAt = runner.cycles();
-  runner.run(SIXTY_HERTZ_FRAME_CYCLES);
+  runner.run(FIELD_CYCLES);
   CHECK(runner.cycles() == haltedAt);
 }
 
 TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer equals ContrAlto 2's at 60000000, banner, prompt and cursor, as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
   const long long           executiveCycle = 60000000;
-  const int                 frames         = (int) (executiveCycle / SIXTY_HERTZ_FRAME_CYCLES) + 1;
+  const int                 frames         = (int) (executiveCycle / FIELD_CYCLES) + 1;
   const unsigned int        contrAltoFrame = 0xF18CF414u;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -111,10 +112,10 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {
-    runner.run(SIXTY_HERTZ_FRAME_CYCLES);
+    runner.run(FIELD_CYCLES);
   }
   CHECK(!runner.isHalted());
   CHECK(runner.haltReason() == "");
-  CHECK(runner.cycles() == (long long) frames * SIXTY_HERTZ_FRAME_CYCLES);
+  CHECK(runner.cycles() == (long long) frames * FIELD_CYCLES);
   CHECK(frameHash(alto.frameBuffer()) == contrAltoFrame);
 }
