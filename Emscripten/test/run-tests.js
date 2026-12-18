@@ -85,6 +85,8 @@ const SLOW_SPEED_TIMEOUT_MILLIS = 5000;
 
 const JSC = process.env.JSC_EXECUTABLE || 'jsc';
 
+const CONCURRENT_CHECKS = Number(process.env.ALTOALAN_CONCURRENT_CHECKS) || 4;
+
 const RESOURCES = process.env.ALTOALAN_RESOURCES || path.join(__dirname, '..', '..', 'resources');
 const ROM_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM');
 const PROMS_FOLDER = path.join(ROM_FOLDER, 'AltoII');
@@ -1279,7 +1281,7 @@ function speedChecks(browser, origin) {
   const origin   = 'http://127.0.0.1:' + server.address().port;
   const browser  = await chromium.launch(launchOptions());
   const write    = line => console.log(line);
-  const failures = await new ParallelChecks(1, write).run(independentChecks(browser, origin))
+  const failures = await new ParallelChecks(CONCURRENT_CHECKS, write).run(independentChecks(browser, origin))
                  + await new ParallelChecks(1, write).run(speedChecks(browser, origin));
   await browser.close();
   server.close();
