@@ -1,8 +1,10 @@
 #include "Word16.hpp"
 
+#include "words/Conversions.hpp"
+
 
 unsigned short Word16::fromInt(int value) {
-  return (unsigned short) (value & MASK);
+  return Conversions::toUnsignedShort(value);
 }
 
 unsigned short Word16::fromUnsignedInt(unsigned int value) {
