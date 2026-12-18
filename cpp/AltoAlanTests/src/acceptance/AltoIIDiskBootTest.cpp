@@ -3,6 +3,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/Processor.hpp"
@@ -44,18 +45,18 @@ static void run(AltoII& alto, FNV1a& trace, int cycles) {
   }
 }
 
-static void checkState(AltoII& alto, FNV1a& trace, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
+static void checkState(AltoII& alto, const XMMainMemory& mainMemory, FNV1a& trace, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
   AltoIIHashes::addState(trace, alto.processor());
   CHECK(trace.hash() == contrAltoTrace);
   CHECK(AltoIIHashes::state(alto.processor()) == contrAltoFinal);
-  CHECK(AltoIIHashes::memory(alto.mainMemory()) == contrAltoMemory);
+  CHECK(AltoIIHashes::memory(mainMemory) == contrAltoMemory);
   CHECK(AltoIIHashes::s(alto.processor()) == contrAltoS);
 }
 
-static void checkRun(AltoII& alto, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
+static void checkRun(AltoII& alto, const XMMainMemory& mainMemory, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
   FNV1a trace;
   run(alto, trace, cycles);
-  checkState(alto, trace, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
+  checkState(alto, mainMemory, trace, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
 }
 
 static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
@@ -64,10 +65,12 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path(disk));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
-  checkRun(alto, cycles, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
+  checkRun(alto, mainMemory, cycles, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
 }
 
 TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included, the Executive's banner in memory" * doctest::skip(WITHOUT_XMSMALL)) {
@@ -81,11 +84,13 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive
   DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
-  checkRun(alto, 40000000, 0xDEBC7A8Bu, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
+  checkRun(alto, mainMemory, 40000000, 0xDEBC7A8Bu, 0x74D53EEFu, 0x0F093071u, 0xC4560C2Au);
 }
 
 static const int            KBLK         = 0521;
@@ -145,21 +150,23 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   FNV1a                     trace;
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
   run(alto, trace, bootCycles);
-  storeRead(alto.mainMemory(), dp1KCB, dp0KCB, diskAddress(DiskUnit::DP1, dp1Cylinder, dp1Head, dp1Sector), dp1Header);
-  storeRead(alto.mainMemory(), dp0KCB, noNext, diskAddress(DiskUnit::DP0, dp0Cylinder, dp0Head, dp0Sector), dp0Header);
-  alto.mainMemory().write(KBLK, Word16::fromInt(dp1KCB));
+  storeRead(mainMemory, dp1KCB, dp0KCB, diskAddress(DiskUnit::DP1, dp1Cylinder, dp1Head, dp1Sector), dp1Header);
+  storeRead(mainMemory, dp0KCB, noNext, diskAddress(DiskUnit::DP0, dp0Cylinder, dp0Head, dp0Sector), dp0Header);
+  mainMemory.write(KBLK, Word16::fromInt(dp1KCB));
   run(alto, trace, readCycles);
-  checkState(alto, trace, 0xD07F1077u, 0xF98508EDu, 0x0B5A130Bu, 0xE2CEEDE2u);
-  CHECK((alto.mainMemory().read(dp1KCB + KCB_STATUS) & COMPLETION) == 0);
-  CHECK((alto.mainMemory().read(dp0KCB + KCB_STATUS) & COMPLETION) == 0);
-  checkData(alto.mainMemory(), dp1Header, pack1, dp1Cylinder, dp1Head, dp1Sector);
-  checkData(alto.mainMemory(), dp0Header, pack0, dp0Cylinder, dp0Head, dp0Sector);
+  checkState(alto, mainMemory, trace, 0xD07F1077u, 0xF98508EDu, 0x0B5A130Bu, 0xE2CEEDE2u);
+  CHECK((mainMemory.read(dp1KCB + KCB_STATUS) & COMPLETION) == 0);
+  CHECK((mainMemory.read(dp0KCB + KCB_STATUS) & COMPLETION) == 0);
+  checkData(mainMemory, dp1Header, pack1, dp1Cylinder, dp1Head, dp1Sector);
+  checkData(mainMemory, dp0Header, pack0, dp0Cylinder, dp0Head, dp0Sector);
 }
 
 TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included" * doctest::skip(WITHOUT_DIAG)) {
@@ -175,7 +182,9 @@ TEST_CASE("Alto II with no pack in its drives, the display running: 300000 micro
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   FNV1a                     trace;
   alto.connectMouse(devices.mouse());
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -184,5 +193,5 @@ TEST_CASE("Alto II with no pack in its drives, the display running: 300000 micro
   }
   CHECK(trace.hash() == contrAltoTrace);
   CHECK(AltoIIHashes::state(alto.processor()) == contrAltoFinal);
-  CHECK(AltoIIHashes::memory(alto.mainMemory()) == contrAltoMemory);
+  CHECK(AltoIIHashes::memory(mainMemory) == contrAltoMemory);
 }

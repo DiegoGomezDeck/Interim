@@ -18,7 +18,9 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _microcode(proms),
   _constants(proms),
   _devices(),
-  _alto(&_microcode, &_constants, &_devices, AltoII::DEFAULT_HOST_ADDRESS),
+  _dac(&_devices),
+  _mainMemory(&_dac),
+  _alto(&_microcode, &_constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
   _pacer(),
@@ -28,7 +30,7 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _audioOutput()
 {
   _alto.connectMouse(_devices.mouse());
-  _alto.connectAudioSink(_audioOutput.sink());
+  _dac.connect(_audioOutput.sink());
 }
 
 void AltoAlan_Emscripten::loadPack(DiskUnit unit, DiskPack* pack) {

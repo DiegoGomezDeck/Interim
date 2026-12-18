@@ -1,8 +1,6 @@
 #ifndef AltoII_hpp
 #define AltoII_hpp
 
-#include "audio/AudioDAC.hpp"
-#include "audio/AudioSink.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
@@ -22,15 +20,12 @@
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
-#include "memory/IOArea.hpp"
-#include "memory/XMMainMemory.hpp"
+#include "memory/MainMemory.hpp"
 #include "timing/Scheduler.hpp"
 
 
 class AltoII {
 private:
-  AudioDAC           _audioDAC;
-  XMMainMemory       _mainMemory;
   Processor          _processor;
   Scheduler          _scheduler;
   DiskController     _diskController;
@@ -50,19 +45,15 @@ private:
 public:
   static const int DEFAULT_HOST_ADDRESS = 042;
 
-  AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea, int hostAddress);
+  AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress);
 
   Processor& processor();
-
-  XMMainMemory& mainMemory();
 
   const FrameBuffer& frameBuffer() const;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   void connectMouse(Mouse* mouse);
-
-  void connectAudioSink(AudioSink* audioSink);
 
   void attachHostInterface(PacketEncapsulation* hostInterface);
 

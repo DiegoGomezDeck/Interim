@@ -2,6 +2,7 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/Processor.hpp"
@@ -11,6 +12,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
@@ -110,17 +112,19 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   AudioSinkSpy              sink;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   FNV1a                     trace;
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);
   std::vector<int>          sampleCycles;
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
-  alto.connectAudioSink(&sink);
+  dac.connect(&sink);
   for (int cycle = 0; cycle < totalCycles; cycle++) {
     if (cycle == bootCycles) {
-      storeSawtooth(alto.mainMemory());
+      storeSawtooth(mainMemory);
       alto.processor().registers().loadR(PC, SAWTOOTH);
     }
     addState(trace, alto.processor());
@@ -137,5 +141,5 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   CHECK(sampleCycles.front() == firstSample);
   CHECK(sampleCycles.back() == lastSample);
   CHECK(trace.hash() == 0x4B8978EDu);
-  CHECK(memoryHash(alto.mainMemory()) == 0xF4CE5F97u);
+  CHECK(memoryHash(mainMemory) == 0xF4CE5F97u);
 }

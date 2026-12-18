@@ -93,12 +93,13 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   InputPacer                pacer(&devices);
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  XMMainMemory              mainMemory(&devices);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   PacedRun                  paced(alto, pacer);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   paced.run(EXECUTIVE_CYCLE);
-  const int utilinState = keyboardHandlerUTILINState(alto.mainMemory());
+  const int utilinState = keyboardHandlerUTILINState(mainMemory);
   REQUIRE(utilinState >= 0);
   CHECK(blackPixelsAbovePrompt(alto.frameBuffer()) == 0);
   pacer.keyDown(AltoKey::SHIFT_LEFT);
@@ -110,9 +111,9 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   bool redDown = false;
   for (int frame = 0; frame < ANSWER_FRAMES; frame++) {
     paced.runFrame();
-    redDown = redDown || (alto.mainMemory().read(utilinState) & RED_STATE) != 0;
+    redDown = redDown || (mainMemory.read(utilinState) & RED_STATE) != 0;
   }
   CHECK(blackPixelsAbovePrompt(alto.frameBuffer()) > 0);
   CHECK(redDown);
-  CHECK((alto.mainMemory().read(utilinState) & RED_STATE) == 0);
+  CHECK((mainMemory.read(utilinState) & RED_STATE) == 0);
 }

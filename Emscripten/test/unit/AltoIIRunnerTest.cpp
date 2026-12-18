@@ -3,6 +3,7 @@
 #include "AltoIIRunner.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstruction.hpp"
@@ -14,6 +15,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
 
 #include <stdexcept>
@@ -86,7 +88,9 @@ TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
   InputDevices                        devices;
-  AltoII                              alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                            dac(&devices);
+  XMMainMemory                        mainMemory(&dac);
+  AltoII                              alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   runner.run(1000);
   CHECK(runner.cycles() == 1000);
@@ -101,7 +105,9 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
   const FailingMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake            constants;
   InputDevices                            devices;
-  AltoII                                  alto(&microcode, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                                dac(&devices);
+  XMMainMemory                            mainMemory(&dac);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                            runner(&alto);
   runner.run(SIXTY_HERTZ_FRAME_CYCLES);
   CHECK(runner.isHalted());
@@ -120,7 +126,9 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner              runner(&alto);
   alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {

@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
@@ -11,6 +12,7 @@
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
@@ -42,7 +44,9 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   alto.loadPack(DiskUnit::DP0, &pack);

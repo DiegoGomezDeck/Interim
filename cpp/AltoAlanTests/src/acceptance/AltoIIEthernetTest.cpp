@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "ethernet/EthernetHub.hpp"
@@ -41,13 +42,17 @@ static const int            PACKET_TO_SEND          = 0100;
 class AltoIIOnEthernet {
 private:
   InputDevices    _devices;
+  AudioDAC        _dac;
+  XMMainMemory    _mainMemory;
   AltoII          _alto;
   EthernetHubPort _port;
 
 public:
   AltoIIOnEthernet(const MicroInstructionROM* rom, const ConstantROM* constants, EthernetHub* hub) :
   _devices(),
-  _alto(rom, constants, &_devices, AltoII::DEFAULT_HOST_ADDRESS),
+  _dac(&_devices),
+  _mainMemory(&_dac),
+  _alto(rom, constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS),
   _port(hub)
   {
     _alto.connectMouse(_devices.mouse());
@@ -60,7 +65,7 @@ public:
   }
 
   XMMainMemory& memory() {
-    return _alto.mainMemory();
+    return _mainMemory;
   }
 
   void cycle() {

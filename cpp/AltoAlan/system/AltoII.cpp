@@ -3,10 +3,8 @@
 #include "cpu/Task.hpp"
 
 
-AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, IOArea* ioArea, int hostAddress) :
-  _audioDAC(ioArea),
-  _mainMemory(&_audioDAC),
-  _processor(microInstructionMemory, constantMemory, &_mainMemory),
+AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress) :
+  _processor(microInstructionMemory, constantMemory, mainMemory),
   _scheduler(),
   _diskController(&_scheduler, _processor.priorityEncoder()),
   _ksecFunctions(&_diskController),
@@ -42,10 +40,6 @@ Processor& AltoII::processor() {
   return _processor;
 }
 
-XMMainMemory& AltoII::mainMemory() {
-  return _mainMemory;
-}
-
 const FrameBuffer& AltoII::frameBuffer() const {
   return _displayController.frameBuffer();
 }
@@ -56,10 +50,6 @@ void AltoII::loadPack(DiskUnit unit, DiskPack* pack) {
 
 void AltoII::connectMouse(Mouse* mouse) {
   _processor.connectMouse(mouse);
-}
-
-void AltoII::connectAudioSink(AudioSink* audioSink) {
-  _audioDAC.connect(audioSink);
 }
 
 void AltoII::attachHostInterface(PacketEncapsulation* hostInterface) {

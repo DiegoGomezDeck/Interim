@@ -1,10 +1,12 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
 
 
@@ -26,11 +28,13 @@ TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 whil
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   alto.connectMouse(devices.mouse());
   run(alto, WARMUP + MOVE_CYCLES);
-  CHECK(alto.mainMemory().read(MOUSEX) == origin);
-  CHECK(alto.mainMemory().read(MOUSEY) == origin);
+  CHECK(mainMemory.read(MOUSEX) == origin);
+  CHECK(mainMemory.read(MOUSEY) == origin);
 }
 
 TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY (424B, 425B): (+2,+2) gives 2, 2 and (-1,+1) gives 177777, 1, as in ContrAlto 2 with the CPU running" * doctest::skip(WITHOUT_PROMS)) {
@@ -44,12 +48,14 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY
   const ConstantROM         constants(&proms);
   for (int move = 0; move < moves; move++) {
     InputDevices devices;
-    AltoII       alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+    AudioDAC     dac(&devices);
+    XMMainMemory mainMemory(&dac);
+    AltoII       alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
     alto.connectMouse(devices.mouse());
     run(alto, WARMUP);
     devices.mouseMoved(dxs[move], dys[move]);
     run(alto, MOVE_CYCLES);
-    CHECK(alto.mainMemory().read(MOUSEX) == mouseXs[move]);
-    CHECK(alto.mainMemory().read(MOUSEY) == mouseYs[move]);
+    CHECK(mainMemory.read(MOUSEX) == mouseXs[move]);
+    CHECK(mainMemory.read(MOUSEY) == mouseYs[move]);
   }
 }

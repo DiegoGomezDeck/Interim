@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -18,6 +19,7 @@
 #include "input/InputDevices.hpp"
 #include "input/KeySchedule.hpp"
 #include "input/MouseButton.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
@@ -45,21 +47,23 @@ static void typeResumeXMSmallBoot(KeySchedule& schedule) {
 
 class TypedRun {
 private:
-  AltoII&       _alto;
-  KeySchedule&  _schedule;
-  SteadyClock   _clock;
-  CycleProgress _progress;
-  FNV1a         _trace;
-  int           _cycle;
-  int           _emulatorCyclesInRAM0;
+  AltoII&             _alto;
+  const XMMainMemory& _mainMemory;
+  KeySchedule&        _schedule;
+  SteadyClock         _clock;
+  CycleProgress       _progress;
+  FNV1a               _trace;
+  int                 _cycle;
+  int                 _emulatorCyclesInRAM0;
 
   bool emulatorRunsFromRAM0() {
     return _alto.processor().onDeckTask() == Task::EMULATOR && _alto.processor().bank(Task::EMULATOR) == MicroInstructionBank::RAM0;
   }
 
 public:
-  TypedRun(AltoII& alto, KeySchedule& schedule, int cycles) :
+  TypedRun(AltoII& alto, const XMMainMemory& mainMemory, KeySchedule& schedule, int cycles) :
     _alto(alto),
+    _mainMemory(mainMemory),
     _schedule(schedule),
     _clock(),
     _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
@@ -90,7 +94,7 @@ public:
     CHECK(trace.hash() == contrAltoTrace);
     CHECK(AltoIIHashes::state(_alto.processor()) == contrAltoFinal);
     CHECK(AltoIIHashes::s(_alto.processor()) == contrAltoS);
-    CHECK(AltoIIHashes::memory(_alto.mainMemory()) == contrAltoMemory);
+    CHECK(AltoIIHashes::memory(_mainMemory) == contrAltoMemory);
     CHECK(AltoIIHashes::frame(_alto.frameBuffer()) == contrAltoFrame);
   }
 
@@ -166,9 +170,11 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   const ConstantROM         constants(&proms);
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
-  AltoII                    alto(&rom, &constants, &devices, AltoII::DEFAULT_HOST_ADDRESS);
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  TypedRun                  run(alto, schedule, classesCycle);
+  TypedRun                  run(alto, mainMemory, schedule, classesCycle);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   typeResumeXMSmallBoot(schedule);
@@ -198,16 +204,16 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   moveTheMouseEveryWay(run, devices);
   run.runUntil(movedCycle);
   run.checkState(0xC5C4C455u, 0x982687D1u, 0x0D9F5D5Au, 0x1D06D891u, 0x3F4963EFu);
-  CHECK(alto.mainMemory().read(MOUSEX) == movedMouseX);
-  CHECK(alto.mainMemory().read(MOUSEY) == movedMouseY);
+  CHECK(mainMemory.read(MOUSEX) == movedMouseX);
+  CHECK(mainMemory.read(MOUSEY) == movedMouseY);
   clickRedThenHoldYellowAndMove(run, devices);
   run.runUntil(clickedCycle);
   const std::string mousePNG = AltoAlanOutputs::path("smalltalk-76-mouse.png");
   FrameBufferPNGFile::write(mousePNG, alto.frameBuffer());
   MESSAGE("the Smalltalk-76 screen after the mouse moves is in " << mousePNG);
   run.checkState(0xFAAA96E3u, 0x62095217u, 0xEA12C595u, 0xEACF887Bu, 0x9FB879F3u);
-  CHECK(alto.mainMemory().read(MOUSEX) == movedMouseX);
-  CHECK(alto.mainMemory().read(MOUSEY) == clickedMouseY);
+  CHECK(mainMemory.read(MOUSEX) == movedMouseX);
+  CHECK(mainMemory.read(MOUSEY) == clickedMouseY);
   CHECK(std::filesystem::is_regular_file(mousePNG));
   clickRedOnTheClassCategories(run, devices);
   run.runUntil(categoriesCycle);
@@ -215,8 +221,8 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   FrameBufferPNGFile::write(categoriesPNG, alto.frameBuffer());
   MESSAGE("the Smalltalk-76 class categories are in " << categoriesPNG);
   run.checkState(0xD6E5DB5Du, 0xC6292BB0u, 0xEAD89C9Fu, 0x0B98F590u, 0xE71B9758u);
-  CHECK(alto.mainMemory().read(MOUSEX) == classesMouseX);
-  CHECK(alto.mainMemory().read(MOUSEY) == categoriesMouseY);
+  CHECK(mainMemory.read(MOUSEX) == classesMouseX);
+  CHECK(mainMemory.read(MOUSEY) == categoriesMouseY);
   CHECK(std::filesystem::is_regular_file(categoriesPNG));
   clickRedOnNumbers(run, devices);
   run.runUntil(classesCycle);
@@ -224,7 +230,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   FrameBufferPNGFile::write(classesPNG, alto.frameBuffer());
   MESSAGE("the Smalltalk-76 classes of 'Numbers' are in " << classesPNG);
   run.checkState(0x38AC48A0u, 0x08FD40EDu, 0xF091815Du, 0xBCCFB900u, 0x5CD6D0BEu);
-  CHECK(alto.mainMemory().read(MOUSEX) == classesMouseX);
-  CHECK(alto.mainMemory().read(MOUSEY) == classesMouseY);
+  CHECK(mainMemory.read(MOUSEX) == classesMouseX);
+  CHECK(mainMemory.read(MOUSEY) == classesMouseY);
   CHECK(std::filesystem::is_regular_file(classesPNG));
 }

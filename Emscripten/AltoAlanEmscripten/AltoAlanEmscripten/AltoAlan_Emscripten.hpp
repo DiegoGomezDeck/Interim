@@ -8,12 +8,14 @@
 #include "InputDevices_Emscripten.hpp"
 #include "RealTimePacer.hpp"
 #include "SpeedMeter.hpp"
+#include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
 #include "input/InputDevices.hpp"
+#include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
 
 #include <string>
@@ -24,6 +26,8 @@ private:
   const MicroInstructionROM _microcode;
   const ConstantROM         _constants;
   InputDevices              _devices;
+  AudioDAC                  _dac;
+  XMMainMemory              _mainMemory;
   AltoII                    _alto;
   FrameBufferScreen         _screen;
   AltoIIRunner              _runner;

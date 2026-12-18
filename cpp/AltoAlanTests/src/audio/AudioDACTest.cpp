@@ -3,6 +3,8 @@
 #include "audio/AudioDAC.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "input/InputDevices.hpp"
+#include "memory/XMMainMemory.hpp"
 
 #include <vector>
 
@@ -58,4 +60,30 @@ TEST_CASE("AudioDAC leaves the reads of 177776B to the devices it decorates: the
   devices.write(DAC, joystick);
   const AudioDAC dac(&devices);
   CHECK(dac.read(DAC) == joystick);
+}
+
+TEST_CASE("AudioDAC between an XMMainMemory and the host's devices: the words the memory stores at 177776B are samples, and the rest of the I/O area still goes to the devices") {
+  const int                         keyboardWord = 0177034;
+  const unsigned short              sample       = 0123456;
+  const unsigned short              keys         = 0054321;
+  const std::vector<unsigned short> samples      = {sample};
+  IOAreaFake                        devices;
+  AudioSinkSpy                      sink;
+  AudioDAC                          dac(&devices);
+  XMMainMemory                      mainMemory(&dac);
+  dac.connect(&sink);
+  mainMemory.write(DAC, sample);
+  mainMemory.write(keyboardWord, keys);
+  CHECK(sink.samples() == samples);
+  CHECK(devices.read(keyboardWord) == keys);
+}
+
+TEST_CASE("AudioDAC between an XMMainMemory and the host's InputDevices reads 0 at 177776B, as ContrAlto 2 reads its write-only DAC") {
+  const unsigned short fullScale = 0177777;
+  const unsigned short zero      = 0;
+  InputDevices         devices;
+  AudioDAC             dac(&devices);
+  XMMainMemory         mainMemory(&dac);
+  mainMemory.write(DAC, fullScale);
+  CHECK(mainMemory.read(DAC) == zero);
 }
