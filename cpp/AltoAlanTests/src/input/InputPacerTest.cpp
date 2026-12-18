@@ -80,3 +80,45 @@ TEST_CASE("InputPacer applies a change at once when the previous one has been he
   pacer.keyUp(AltoKey::A);
   CHECK(readsAlike(devices, idle));
 }
+
+TEST_CASE("InputPacer holds a mouse button's release two fields after its press, as it does a key's, so a click between two browser frames reaches UTILIN's next reader: RED") {
+  const InputDevices idle;
+  InputDevices       redDown;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  redDown.mouseButtonDown(MouseButton::RED);
+  pacer.mouseButtonDown(MouseButton::RED);
+  pacer.mouseButtonUp(MouseButton::RED);
+  CHECK(readsAlike(devices, redDown));
+  pacer.elapse(HOLD_CYCLES);
+  CHECK(readsAlike(devices, idle));
+}
+
+TEST_CASE("InputPacer holds a keyset key's release two fields after its press, as it does a key's: KEY_2") {
+  const InputDevices idle;
+  InputDevices       keyDown;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  keyDown.keysetKeyDown(KeysetKey::KEY_2);
+  pacer.keysetKeyDown(KeysetKey::KEY_2);
+  pacer.keysetKeyUp(KeysetKey::KEY_2);
+  CHECK(readsAlike(devices, keyDown));
+  pacer.elapse(HOLD_CYCLES);
+  CHECK(readsAlike(devices, idle));
+}
+
+TEST_CASE("InputPacer keeps a key, a mouse button and a keyset key in one line, in the order the host changed them") {
+  InputDevices aDown;
+  InputDevices aAndRedDown;
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  aDown.keyDown(AltoKey::A);
+  aAndRedDown.keyDown(AltoKey::A);
+  aAndRedDown.mouseButtonDown(MouseButton::RED);
+  pacer.keyDown(AltoKey::A);
+  pacer.mouseButtonDown(MouseButton::RED);
+  pacer.keysetKeyDown(KeysetKey::KEY_0);
+  CHECK(readsAlike(devices, aDown));
+  pacer.elapse(HOLD_CYCLES);
+  CHECK(readsAlike(devices, aAndRedDown));
+}

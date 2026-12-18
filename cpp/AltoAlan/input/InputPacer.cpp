@@ -30,6 +30,26 @@ void InputPacer::keyUp(AltoKey key) {
   applyDueChange();
 }
 
+void InputPacer::mouseButtonDown(MouseButton button) {
+  _changes.addMouseButton(button, true);
+  applyDueChange();
+}
+
+void InputPacer::mouseButtonUp(MouseButton button) {
+  _changes.addMouseButton(button, false);
+  applyDueChange();
+}
+
+void InputPacer::keysetKeyDown(KeysetKey key) {
+  _changes.addKeysetKey(key, true);
+  applyDueChange();
+}
+
+void InputPacer::keysetKeyUp(KeysetKey key) {
+  _changes.addKeysetKey(key, false);
+  applyDueChange();
+}
+
 void InputPacer::elapse(int cycles) {
   _heldCycles = _heldCycles + cycles;
   applyDueChange();

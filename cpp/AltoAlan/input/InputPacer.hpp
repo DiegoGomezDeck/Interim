@@ -4,6 +4,8 @@
 #include "input/AltoKey.hpp"
 #include "input/InputChanges.hpp"
 #include "input/InputDevices.hpp"
+#include "input/KeysetKey.hpp"
+#include "input/MouseButton.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -32,6 +34,14 @@ public:
   void keyDown(AltoKey key);
 
   void keyUp(AltoKey key);
+
+  void mouseButtonDown(MouseButton button);
+
+  void mouseButtonUp(MouseButton button);
+
+  void keysetKeyDown(KeysetKey key);
+
+  void keysetKeyUp(KeysetKey key);
 
   void elapse(int cycles);
 
