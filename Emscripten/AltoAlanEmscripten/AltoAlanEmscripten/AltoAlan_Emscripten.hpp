@@ -54,6 +54,12 @@ private:
 public:
   AltoAlan_Emscripten(const std::string& canvasID, const PROMImages* proms);
 
+  AltoAlan_Emscripten(const AltoAlan_Emscripten&) = delete;
+
+  AltoAlan_Emscripten& operator=(const AltoAlan_Emscripten&) = delete;
+
+  ~AltoAlan_Emscripten();
+
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   void start();

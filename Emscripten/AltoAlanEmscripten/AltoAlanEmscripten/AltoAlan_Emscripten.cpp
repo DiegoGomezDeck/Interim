@@ -38,6 +38,10 @@ AltoAlan_Emscripten::AltoAlan_Emscripten(const std::string& canvasID, const PROM
   _activity.connectAudioSink(&_dac, _audioOutput.sink());
 }
 
+AltoAlan_Emscripten::~AltoAlan_Emscripten() {
+  emscripten_cancel_main_loop();
+}
+
 void AltoAlan_Emscripten::loadPack(DiskUnit unit, DiskPack* pack) {
   _activity.loadPack(unit, pack);
 }
