@@ -71,6 +71,12 @@
   return PageGeometry::cgRectOf(frame);
 }
 
+- (CGRect)screenInPage:(CGRect)page free:(CGRect)free {
+  const PageSize alto(_size.width, _size.height);
+  const PageRect screen = _scaling->screenIn(PageGeometry::rectOf(page), PageGeometry::rectOf(free), alto, self.traitCollection.displayScale);
+  return PageGeometry::cgRectOf(screen);
+}
+
 - (void)layoutSubviews {
   [super layoutSubviews];
   const CGFloat pixelsPerPoint = self.traitCollection.displayScale;
