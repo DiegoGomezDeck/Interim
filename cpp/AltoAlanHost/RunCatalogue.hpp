@@ -1,0 +1,34 @@
+#ifndef RunCatalogue_hpp
+#define RunCatalogue_hpp
+
+#include "Run.hpp"
+#include "RunFolder.hpp"
+
+#include <string>
+#include <vector>
+
+
+class RunCatalogue {
+private:
+  std::vector<Run>         _runs;
+  std::vector<std::string> _problems;
+
+  static std::vector<std::string> runFiles(const RunFolder* folder);
+
+  static bool isRunFile(const std::string& fileName);
+
+  void add(const RunFolder* folder, const std::string& fileName);
+
+public:
+  explicit RunCatalogue(const RunFolder* folder);
+
+  int size() const;
+
+  const Run& run(int index) const;
+
+  const std::vector<std::string>& problems() const;
+
+};
+
+
+#endif
