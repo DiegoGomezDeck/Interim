@@ -35,8 +35,9 @@ iPadOS shows its pointer, the Alto's mouse follows it by moves of its own (`Poin
 the pointer is hidden over the screen; if iPadOS locks the pointer, as the app asks, the mouse moves by its motion.
 
 The fingers move it too: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the buttons
-under the screen (`MouseButtonsView`) hold RED, YELLOW or BLUE while another finger drags. The Alto has one mouse: the
-USB one goes on from where a finger left the cursor, and is under the pointer again once it reaches an edge.
+under the screen (`MouseButtonsView`) hold RED, YELLOW or BLUE while another finger drags. They are for fingers only
+(`FingerButton`): the mouse has buttons of its own. The Alto has one mouse: the USB one goes on from where a finger left
+the cursor, and is under the pointer again once it reaches an edge.
 
 ## Layout
 

@@ -1,5 +1,6 @@
 #import "MouseButtonsView.h"
 
+#import "FingerButton.h"
 #import "InputDevices_iPad.hpp"
 
 static const CGFloat SPACING = 8;
@@ -27,7 +28,7 @@ static const CGFloat SPACING = 8;
   configuration.title               = title;
   configuration.baseForegroundColor = color;
   configuration.baseBackgroundColor = color;
-  UIButton* button  = [UIButton buttonWithConfiguration:configuration primaryAction:nil];
+  UIButton* button  = [FingerButton buttonWithConfiguration:configuration primaryAction:nil];
   UIAction* press   = [UIAction actionWithHandler:^(UIAction* action) {
     input->mouseButtonDown(mouseButton);
   }];
