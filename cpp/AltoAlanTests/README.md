@@ -1,13 +1,14 @@
 # AltoAlanTests
 
-C++ unit tests of AltoAlan (`cpp/AltoAlan`) and of its platform code (`cpp/AltoAlanPlatform`), with
+C++ unit tests of AltoAlan (`cpp/AltoAlan`), of its platform code (`cpp/AltoAlanPlatform`) and of the host code every
+host shares (`cpp/AltoAlanHost`), with
 [doctest](third-party/doctest/VERSION.txt). This folder is a sibling of `cpp/AltoAlan`, so Babel never sees it.
 
 ## Run
 
 - Xcode: open `xcode/AltoAlanTests.xcodeproj`, Product > Test (⌘U). The test scheme has Address and Undefined
   Behavior sanitizers on. Failures appear at their line; the full report is in the console.
-  `cpp/AltoAlan`, `cpp/AltoAlanPlatform`, `src/` and `xcode/adapter/` are synchronized folders: new files appear and
+  `cpp/AltoAlan`, `cpp/AltoAlanPlatform`, `cpp/AltoAlanHost`, `src/` and `xcode/adapter/` are synchronized folders: new files appear and
   build with no project change.
 - Command line (macOS, Linux): `make` (debug, AddressSanitizer and UndefinedBehaviorSanitizer on),
   `make MODE=release`, `make test ARGS='-tc="Word16*"'` for a subset (`ARGS=--help` lists doctest's options).
@@ -20,6 +21,8 @@ C++ unit tests of AltoAlan (`cpp/AltoAlan`) and of its platform code (`cpp/AltoA
 - `src/<folder>/<Class>Test.cpp`: the tests, mirroring the folders of `cpp/AltoAlan`.
 - `src/fakes/`: test doubles shared by several tests. `src/platform/`: the tests of `cpp/AltoAlanPlatform`
   (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1), and the PNG writer the acceptance tests use (`FrameBufferPNGFile`, `PNGEncoder`).
+- `src/host/`: the tests of `cpp/AltoAlanHost`. The Emscripten host's doctest suite builds them too, so they also run
+  in Chrome (`./test-wasm.sh`).
 - `src/acceptance/`: tests on the real Alto II PROM images. They look for them in `resources/` at the repository root
   (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `ALTOALAN_RESOURCES` environment variable) and are
   skipped, with a message, when the images are absent. `AltoIIDisplayTest` writes the Alto screen it boots to as

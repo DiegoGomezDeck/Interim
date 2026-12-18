@@ -7,14 +7,10 @@ This folder is outside `cpp/`, so Babel never converts it.
 
 ## Layout (after g3m's `Emscripten/`)
 
-- `AltoAlanEmscripten/AltoAlanEmscripten/`: the host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the rest is
-  plain C++, tested natively.
+- `../cpp/AltoAlanHost/`: the host code every host shares (web, iPad, Java), plain C++ with no browser API, tested
+  natively by `cpp/AltoAlanTests` (`src/host/`) and in Chrome by this folder's doctest suite (see its README):
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
-  - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
-    `MouseEventButtons` remembers the `MouseButton` each press chose, so the release lets go of that same button.
-  - `PasteShortcut`: whether a keydown is the paste shortcut, Cmd+V on an Apple platform (`navigator.platform`),
-    Ctrl+V elsewhere, by the V the key types in the user's layout.
   - `AltoIIRunner`: runs the `AltoII` the cycles of a browser frame; halts at what is not emulated yet.
   - `RealTimePacer`: the cycles of a browser frame, those a real Alto runs (one every 170 ns) in the time since the
     previous frame, so the Alto runs at real time whatever the display's refresh rate (60, 120, 144 Hz...). It carries
@@ -28,8 +24,6 @@ This folder is outside `cpp/`, so Babel never converts it.
     (`#f66`) when the emulator runs below real time: when the ratio it shows, to two decimals, is below 1.00×
     (`Speed::isBelowRealTime`). The second runs from frame start to frame start, the clock `RealTimePacer` paces by,
     so a frame taking longer than another never reads below real time.
-  - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
-    that keeps its columns.
   - `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
   - `SystemName`, `AltoSystem`, `AltoISystem`, `AltoIIXMSystem`: the Alto a run names, `Alto I` or `Alto II XM`, as
@@ -40,6 +34,14 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
     Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `AltoAlan_Emscripten` configures in its `AltoII`;
     any other size is refused with the sizes it knows.
+- `AltoAlanEmscripten/AltoAlanEmscripten/`: the browser host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the
+  rest is plain C++ in the browser's own terms, tested natively and in Chrome (`test/unit/`).
+  - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
+    `MouseEventButtons` remembers the `MouseButton` each press chose, so the release lets go of that same button.
+  - `PasteShortcut`: whether a keydown is the paste shortcut, Cmd+V on an Apple platform (`navigator.platform`),
+    Ctrl+V elsewhere, by the V the key types in the user's layout.
+  - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
+    that keeps its columns.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
     page starts).
 - `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
@@ -48,7 +50,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `html/MarkedText.js` (shows the commands of a run's description and help in monospace) and `html/runs/` (the run
   files); the build writes `runs/index.json`
   with `tools/list-runs.sh` (see "Runs").
-- `test/unit/`: doctest suite of the plain C++ host. `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
+- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/AltoAlanTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
   (`requestAnimationFrame` at the next refresh of an emulated display; 60 Hz is headless Chrome's own) and checks that
@@ -296,5 +298,4 @@ the DAC to an `AudioOutput_Emscripten` through its counter and with the Alto's c
 Why the queue and the resampling are in the host, not in the core (`cpp/AltoAlan/audio`): the core emulates the Alto
 and stamps each sample with its cycle; a device rate and a jitter buffer exist only on the host. `AudioSampleQueue`,
 `StampedSample`, `PlaybackClock` and `ResamplingAudioSink` are plain C++ (no Emscripten API), tested natively and in
-Chrome, so they can move to a host library shared with other hosts (the iPad host work moves the portable host
-classes to `cpp/AltoAlanHost`) as they are.
+Chrome, so they are in `cpp/AltoAlanHost`, the host code every host shares.
