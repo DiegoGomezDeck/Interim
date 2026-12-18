@@ -8,13 +8,25 @@ static const double CYCLES_PER_MILLI      = NANOSECONDS_PER_MILLI / Scheduler::C
 
 RealTimePacer::RealTimePacer() :
   _started(false),
-  _previousMillis(0)
+  _previousMillis(0),
+  _owedCycles(0)
 {
 }
 
 int RealTimePacer::cyclesFor(double nowMillis) {
+  _owedCycles += CYCLES_PER_MILLI * millisSincePreviousFrame(nowMillis);
+  return takeWholeOwedCycles();
+}
+
+double RealTimePacer::millisSincePreviousFrame(double nowMillis) {
   const double elapsedMillis = _started ? nowMillis - _previousMillis : 0;
   _started        = true;
   _previousMillis = nowMillis;
-  return (int) (elapsedMillis * CYCLES_PER_MILLI);
+  return elapsedMillis;
+}
+
+int RealTimePacer::takeWholeOwedCycles() {
+  const int wholeCycles = (int) _owedCycles;
+  _owedCycles          -= wholeCycles;
+  return wholeCycles;
 }

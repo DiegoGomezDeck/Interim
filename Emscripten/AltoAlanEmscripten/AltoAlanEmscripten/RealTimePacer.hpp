@@ -6,6 +6,11 @@ class RealTimePacer {
 private:
   bool   _started;
   double _previousMillis;
+  double _owedCycles;
+
+  double millisSincePreviousFrame(double nowMillis);
+
+  int takeWholeOwedCycles();
 
 public:
   RealTimePacer();

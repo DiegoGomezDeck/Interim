@@ -19,3 +19,26 @@ TEST_CASE("RealTimePacer runs the cycles a real Alto runs in the time since the 
   CHECK(pacer.cyclesFor(5000 + SIXTY_HERTZ_FRAME_MILLIS) == 98039);
   CHECK(pacer.cyclesFor(5000 + SIXTY_HERTZ_FRAME_MILLIS + ONE_TWENTY_HERTZ_FRAME_MILLIS) == 49019);
 }
+
+static long long cyclesInOneSecondOfFrames(int framesPerSecond) {
+  const double startMillis = 5000;
+  RealTimePacer pacer;
+  long long     cycles = pacer.cyclesFor(startMillis);
+  for (int frame = 1; frame <= framesPerSecond; frame++) {
+    cycles += pacer.cyclesFor(startMillis + 1000.0 * frame / framesPerSecond);
+  }
+  return cycles;
+}
+
+static bool isOneSecondOfCycles(long long cycles) {
+  return cycles == 5882352 || cycles == 5882353;
+}
+
+TEST_CASE("RealTimePacer carries the fraction of a cycle to the next frame, so a second of frames at any rate runs a second of cycles, 5882352.9") {
+  CHECK(isOneSecondOfCycles(cyclesInOneSecondOfFrames(60)));
+  CHECK(isOneSecondOfCycles(cyclesInOneSecondOfFrames(120)));
+  CHECK(isOneSecondOfCycles(cyclesInOneSecondOfFrames(144)));
+  CHECK(isOneSecondOfCycles(cyclesInOneSecondOfFrames(75)));
+  CHECK(isOneSecondOfCycles(cyclesInOneSecondOfFrames(33)));
+  CHECK(isOneSecondOfCycles(cyclesInOneSecondOfFrames(241)));
+}
