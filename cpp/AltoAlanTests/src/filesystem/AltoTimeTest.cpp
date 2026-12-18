@@ -23,7 +23,7 @@ TEST_CASE("AltoTime counts February 29 in leap years") {
   CHECK(timeOf((daysBeforeFebruary29Of1904 + 1) * SECONDS_PER_DAY).iso8601() == "1904-03-01T00:00:00");
 }
 
-TEST_CASE("AltoTime reads the written time of aclock.run on games.dsk as the Executive shows it, 15-Feb-88 16:22:13, beyond the 31 bits of a signed int") {
+TEST_CASE("AltoTime reads the written time of aclock.run on games.dsk, 15-Feb-88 16:22:13 GMT, beyond the 31 bits of a signed int") {
   CHECK(AltoTime(0xA3E0, 0x69B5).iso8601() == "1988-02-15T16:22:13");
 }
 
