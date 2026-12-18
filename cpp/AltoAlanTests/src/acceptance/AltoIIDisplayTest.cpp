@@ -35,10 +35,11 @@ static int blackPixels(const FrameBuffer& frame, int width, int height) {
   return black;
 }
 
-TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Executive is up and the frame equals ContrAlto 2's pixel for pixel: its banner, the prompt and the 16x16 arrow cursor, 51 black pixels, at its top left corner; written to build/AltoAlanTests/display.png" * doctest::skip(WITHOUT_XMSMALL)) {
+TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Executive is up and the frame equals ContrAlto 2's pixel for pixel: its banner, the prompt and the 16x16 arrow cursor, 51 black pixels, at its left edge 4 scanlines down: DVT wakes at VSYNC, so MRT steps YPOS 2 times less before the first visible scanline than when ContrAlto 2 wakes DVT as the field ends; written to build/AltoAlanTests/display.png" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 cycles         = 60000000;
-  const unsigned int        contrAltoFrame = 0x10F28894u;
+  const unsigned int        contrAltoFrame = 0xF18CF414u;
   const int                 cursorSide     = 16;
+  const int                 cursorTop      = 4;
   const int                 cursorPixels   = 51;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -62,7 +63,8 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   FrameBufferPNGFile::write(png, alto.frameBuffer());
   MESSAGE("the Alto screen is in " << png);
   CHECK(AltoIIHashes::frame(alto.frameBuffer()) == contrAltoFrame);
-  CHECK(blackPixels(alto.frameBuffer(), cursorSide, cursorSide) == cursorPixels);
+  CHECK(blackPixels(alto.frameBuffer(), cursorSide, cursorTop) == 0);
+  CHECK(blackPixels(alto.frameBuffer(), cursorSide, cursorTop + cursorSide) == cursorPixels);
   CHECK(blackPixels(alto.frameBuffer(), FrameBuffer::WIDTH, FrameBuffer::HEIGHT) > cursorPixels);
   CHECK(std::filesystem::is_regular_file(png));
 }

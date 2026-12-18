@@ -78,14 +78,14 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
 }
 
 static void clickRed(AltoIIDiagnosticRun& run, int cycle) {
-  const int clickCycles = 200000;
+  const int clickCycles = 50000;
   run.runUntil(cycle);
   run.devices().mouseButtonDown(MouseButton::RED);
   run.runUntil(cycle + clickCycles);
   run.devices().mouseButtonUp(MouseButton::RED);
 }
 
-TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag.dsk from microcycle 75000000 with writing left disabled, reads the whole pack once after a RED click on 'Do Test' at 260000000; a RED click on 'List E.T.' at 490000000 lists its error table, and by 520000000 it prints its own verdict in its system font, after the bits it read: \" during 1 \\\"test\\\" of the disk.  No errors found.\" (Alto User's Primer, The disk drive; DIEX.DM, ListET); written to build/AltoAlanTests/diex.png" * doctest::skip(WITHOUT_DIAG)) {
+TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag.dsk from microcycle 75000000 with writing left disabled, reads the whole pack once after a RED click on 'Do Test' at 260000000, each RED click held 50000 microcycles, since DiEx suspends the test when the button is still down as testing starts; a RED click on 'List E.T.' at 490000000 lists its error table, and by 520000000 it prints its own verdict in its system font, after the bits it read: \" during 1 \\\"test\\\" of the disk.  No errors found.\" (Alto User's Primer, The disk drive; DIEX.DM, ListET); written to build/AltoAlanTests/diex.png" * doctest::skip(WITHOUT_DIAG)) {
   const int           keepWritingDisabledCycle = 180000000;
   const int           pointAtDoTestCycle       = 250000000;
   const int           doTestCycle              = 260000000;

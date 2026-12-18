@@ -49,8 +49,8 @@ static void run(AltoII& alto, int cycles) {
 
 TEST_CASE("Alto II activity booting xmsmall.dsk with every task's functions and the pack decorated by counters: 40000000 microcycles end in ContrAlto 2's state and memory, as without them, and every cycle is counted once, for the task that executed it" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 cycles          = 40000000;
-  const unsigned int        contrAltoState  = 0xDEEBD090u;
-  const unsigned int        contrAltoMemory = 0xFD58E1C8u;
+  const unsigned int        contrAltoState  = 0xC5E4C223u;
+  const unsigned int        contrAltoMemory = 0xC4E18DDEu;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);

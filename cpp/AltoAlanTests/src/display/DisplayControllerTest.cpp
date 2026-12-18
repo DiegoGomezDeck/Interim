@@ -9,11 +9,13 @@
 
 static const int FIRST_VERTICAL_SCANLINE_CYCLE = 3912;
 static const int SCANLINE_CYCLES               = 224;
-static const int FIRST_VISIBLE_CYCLE           = 11528;
-static const int FIRST_WORD_CYCLE              = 11580;
-static const int SECOND_WORD_CYCLE             = 11585;
-static const int FIRST_FIELD_END_CYCLE         = 102025;
-static const int SECOND_FIELD_VISIBLE_CYCLE    = 109641;
+static const int FIRST_VISIBLE_CYCLE           = 11304;
+static const int FIRST_WORD_CYCLE              = 11356;
+static const int SECOND_WORD_CYCLE             = 11361;
+static const int FIRST_FIELD_END_CYCLE         = 101801;
+static const int FIRST_VERTICAL_SYNC_CYCLE     = 102137;
+static const int SECOND_FIELD_VISIBLE_CYCLE    = 109193;
+static const int SECOND_VERTICAL_SYNC_CYCLE    = 200137;
 static const int CYCLE_LIMIT                   = 1000000;
 
 static void run(Scheduler& scheduler, int cycles) {
@@ -88,7 +90,7 @@ TEST_CASE("DisplayController's first vertical blank scanline comes 665 us after 
   CHECK(rig.wakeups.hasWakeup(Task::MRT));
 }
 
-TEST_CASE("DisplayController ends the vertical blank of an odd field after 35 scanlines: it wakes DHT, DWT and CURT (ContrAlto 2: cycle 11528)") {
+TEST_CASE("DisplayController ends the vertical blank of an odd field after 34 scanlines, as PROM DISPL.A66 blanks the odd field, HLC1024 1, from HLC 1024 to 1091, 68 half scanlines: it wakes DHT, DWT and CURT (cycle 11304; ContrAlto 2 blanks 35)") {
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
@@ -131,7 +133,7 @@ TEST_CASE("DisplayController DHT's BLOCK sets DHTBLOCK: DHT and DWT lose their w
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
 }
 
-TEST_CASE("DisplayController shows the FIFO's words from one word time after the horizontal blank ends; an empty FIFO shows white (cycles 11580 and 11585)") {
+TEST_CASE("DisplayController shows the FIFO's words from one word time after the horizontal blank ends; an empty FIFO shows white (cycles 11356 and 11361)") {
   const int            firstScanline = 0;
   const unsigned short leftmostBlack = 0100000;
   const unsigned short white         = 0;
@@ -230,32 +232,49 @@ TEST_CASE("DisplayController draws the cursor at the end of the scanline: CSR_ b
   CHECK(rig.frame().word(secondLine, 2) == 0377);
 }
 
-TEST_CASE("DisplayController ends the field after scanline 807 or 806: it wakes DVT, removes DHT's and DWT's wakeups, and EVENFIELD flips; the even field ends its vertical blank after 34 scanlines (cycles 102025 and 109641)") {
+TEST_CASE("DisplayController ends the field after scanline 807 or 806: it removes DHT's and DWT's wakeups and EVENFIELD flips; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines (cycles 101801 and 109193)") {
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
-  CHECK(!rig.wakeups.hasWakeup(Task::DVT));
   CHECK(!rig.controller.evenfield());
   rig.runTo(1);
-  CHECK(rig.wakeups.hasWakeup(Task::DVT));
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   CHECK(rig.controller.evenfield());
-  rig.wakeups.removeWakeup(Task::DVT);
   rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_FIELD_END_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DHT));
 }
 
-TEST_CASE("DisplayController wakes DVT after an even field of 438 scanlines and an odd one of 439, 98113 and 98337 microcycles: 34 or 35 vertical blank scanlines and 404 visible, as ContrAlto 2 counts them, and the skew of the last word, which the vertical blank drops; that is 875 + 2 scanlines a frame, not the manual's 875, 98000 microcycles a field (manual 4.1, appendix D DVT every 16.666 ms; PROM DISPL.A66 blanks 33 and 34 scanlines)") {
-  const int  evenFieldCycles = 98113;
-  const int  oddFieldCycles  = 98337;
+TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2), as PROM DISPL.A66 starts VSYNC 4 half scanlines into the even field's vertical blank, which starts at the HLC count in the middle of the last visible scanline: 3 half scanlines, 336 microcycles, after the field ends (cycle 102137)") {
   DisplayRig rig;
-  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.runTo(FIRST_VERTICAL_SYNC_CYCLE - 1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DVT));
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::DVT));
+}
+
+TEST_CASE("DisplayController wakes DVT with the MRT of the odd field's second vertical blank scanline, as PROM DISPL.A66 starts VSYNC 5 half scanlines into the odd field's vertical blank: MRT steps YPOS once more after DVT than in the even field, as DVT's YPOS of BIAS-Y-1 in the odd field needs (cycle 200137)") {
+  DisplayRig rig;
+  rig.runTo(SECOND_VERTICAL_SYNC_CYCLE - 1);
   rig.wakeups.removeWakeup(Task::DVT);
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
+  rig.wakeups.removeWakeup(Task::MRT);
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::DVT));
+  CHECK(rig.wakeups.hasWakeup(Task::MRT));
+  CHECK(!rig.controller.evenfield());
+}
+
+TEST_CASE("DisplayController wakes DVT every 98000 microcycles, 16.66 ms, 875 half scanlines, as PROM DISPL.A66 starts VSYNC 4 half scanlines into the even field's vertical blank of 33 scanlines and 5 into the odd field's of 34, so the 875 scanlines of a frame interlace two fields of 437.5 (manual 4.1, appendix D DVT every 16.666 ms)") {
+  const int  fieldCycles = 98000;
+  DisplayRig rig;
+  rig.runTo(FIRST_VERTICAL_SYNC_CYCLE);
   rig.wakeups.removeWakeup(Task::DVT);
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == oddFieldCycles);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == fieldCycles);
+  rig.wakeups.removeWakeup(Task::DVT);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == fieldCycles);
+  rig.wakeups.removeWakeup(Task::DVT);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == fieldCycles);
 }
 
 TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT, CURT and DVT and their first instruction does for DHT, DVT and CURT") {

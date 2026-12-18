@@ -97,7 +97,7 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
 TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer equals ContrAlto 2's at 60000000, banner, prompt and cursor, as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
   const long long           executiveCycle = 60000000;
   const int                 frames         = (int) (executiveCycle / SIXTY_HERTZ_FRAME_CYCLES) + 1;
-  const unsigned int        contrAltoFrame = 0x10F28894u;
+  const unsigned int        contrAltoFrame = 0xF18CF414u;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);

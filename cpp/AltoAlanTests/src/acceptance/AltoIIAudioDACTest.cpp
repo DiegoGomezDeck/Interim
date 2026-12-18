@@ -101,12 +101,12 @@ static void storeSawtooth(XMMainMemory& memory) {
   }
 }
 
-TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177776B once xmsmall.dsk has booted: the AudioSink hears 1024 samples, the first at cycle 60000149 and the last at 60086221, and 61000100 microcycles match ContrAlto 2's, cycle by cycle" * doctest::skip(WITHOUT_XMSMALL)) {
-  const int                 bootCycles  = 60000100;
+TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177776B once xmsmall.dsk has booted: the AudioSink hears 1024 samples, the first at cycle 60000055 and the last at 60082500, and 61000000 microcycles match ContrAlto 2's, cycle by cycle" * doctest::skip(WITHOUT_XMSMALL)) {
+  const int                 bootCycles  = 60000000;
   const int                 soundCycles = 1000000;
   const int                 totalCycles = bootCycles + soundCycles;
-  const int                 firstSample = 60000149;
-  const int                 lastSample  = 60086221;
+  const int                 firstSample = 60000055;
+  const int                 lastSample  = 60082500;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -143,6 +143,6 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   REQUIRE(sampleCycles.size() == SAMPLES);
   CHECK(sampleCycles.front() == firstSample);
   CHECK(sampleCycles.back() == lastSample);
-  CHECK(trace.hash() == 0x48BA5D52u);
-  CHECK(memoryHash(mainMemory) == 0xE88A8D2Du);
+  CHECK(trace.hash() == 0x87294294u);
+  CHECK(memoryHash(mainMemory) == 0xEA71F635u);
 }

@@ -10,6 +10,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _scheduler(scheduler),
   _wakeups(wakeups),
   _verticalBlankScanline(),
+  _verticalSync(),
   _horizontalBlank(),
   _wordTime(),
   _fifo(),
@@ -36,6 +37,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
 
 void DisplayController::reset() {
   _verticalBlankScanline.connect(this);
+  _verticalSync.connect(this);
   _horizontalBlank.connect(this);
   _wordTime.connect(this);
   checkDWTWakeup();
@@ -107,8 +109,12 @@ void DisplayController::verticalBlankScanline(long long skew) {
   if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
     endVerticalBlank(skew);
   } else {
-    _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS);
+    _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS - skew);
   }
+}
+
+void DisplayController::verticalSync() {
+  _wakeups->assertWakeup(Task::DVT);
 }
 
 void DisplayController::endVerticalBlank(long long skew) {
@@ -164,7 +170,7 @@ void DisplayController::endScanline(long long skew) {
   }
   _scanline += FIELD_SCANLINE_STEP;
   if (_scanline >= FrameBuffer::HEIGHT) {
-    startField();
+    startField(skew);
     return;
   }
   _wakeups->assertWakeup(Task::CURT);
@@ -180,15 +186,20 @@ void DisplayController::endScanline(long long skew) {
   }
 }
 
-void DisplayController::startField() {
+void DisplayController::startField(long long skew) {
   _evenField = !_evenField;
-  _wakeups->assertWakeup(Task::DVT);
+  _scheduler->schedule(&_verticalSync, verticalSyncNanoseconds() - skew);
   _wakeups->removeWakeup(Task::DHT);
   _wakeups->removeWakeup(Task::DWT);
   _scanline       = _evenField ? 0 : 1;
   _blankScanlines = 0;
   _fifo.clear();
-  _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS);
+  _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS - skew);
+}
+
+long long DisplayController::verticalSyncNanoseconds() const {
+  const int vsyncHalfScanlines = _evenField ? EVEN_FIELD_VSYNC_HALF_SCANLINES : ODD_FIELD_VSYNC_HALF_SCANLINES;
+  return (vsyncHalfScanlines - VERTICAL_BLANK_LEAD_HALF_SCANLINES) * HALF_SCANLINE_NANOSECONDS;
 }
 
 int DisplayController::scanlineWords() const {

@@ -16,7 +16,7 @@
 #include "timing/Scheduler.hpp"
 
 
-static const int FIRST_VISIBLE_CYCLE = 11528;
+static const int FIRST_VISIBLE_CYCLE = 11304;
 static const int NO_MODIFIER         = 0;
 
 class DisplayFunctionsRig {
