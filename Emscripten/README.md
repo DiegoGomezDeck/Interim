@@ -30,7 +30,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     so a frame taking longer than another never reads below real time.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
-  - `AudioSampleQueue`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
+  - `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
   - `SystemName`, `AltoSystem`, `AltoISystem`, `AltoIIXMSystem`: the Alto a run names, `Alto I` or `Alto II XM`, as
     an `AltoSystem`, the Abstract Factory of its parts: its microcode and constant PROMs (`AltoIMicrocodePROMs`, the
@@ -256,28 +256,41 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
 
 ## Sound
 
-The core's `AudioDAC` hands every word the Alto stores at 177776B to an `AudioSink` (Observer), with no time attached.
-`AltoAlan_Emscripten` connects it to an `AudioOutput_Emscripten`, which plays it through Web Audio:
+The core's `AudioDAC` hands every word the Alto stores at 177776B to an `AudioSink` (Observer) with the cycle of the
+store (`writeSample(cycle, sample)`), read from the `CycleClock` of its `AltoII` (`AltoII::clock()`, the Scheduler's
+cycles, 170 ns each). The page plays each sample at the time the Alto wrote it, as the hardware does, instead of
+assuming a steady 13 kHz as ContrAlto 2's `SDLAudioSink` does. ST-72 Music's FM microcode (music.dsk on the Alto I),
+for instance, stores a sample every 449 cycles on average (13.1 kHz, not 13), from 350 to 8064 cycles apart; played at
+13 kHz it would sound 13 cents flat and drift 77 ms every 10 s. `AltoIIActivity` connects
+the DAC to an `AudioOutput_Emscripten` through its counter and with the Alto's clock; it plays through Web Audio:
 
-- `ResamplingAudioSink` (Adapter: `AudioSink` -> levels for the audio device) queues the samples in an
-  `AudioSampleQueue` and plays them as ContrAlto 2's `SDLAudioSink` does: unsigned 16-bit mono at 13 kHz
-  (`SAMPLES_PER_SECOND`), 100000B is silence; when the Alto has written no more, it repeats the last sample (silence
-  before the first). `nextLevel()` gives one frame of the device, a float in [-1, 1): it holds each sample for as
-  many of the device's frames as 13 kHz takes (13 samples in 48 frames at 48 kHz). A sample-and-hold, as a DAC holds
-  its word, with an integer phase, so it never drifts.
-- The queue keeps the newest half second (6500 samples): when the Alto writes faster than the device plays, the oldest
-  sample is dropped, so the sound never lags more than 0.5 s.
+- `ResamplingAudioSink` (Adapter: `AudioSink` -> levels for the audio device) queues `StampedSample`s (cycle and word)
+  in an `AudioSampleQueue`. Unsigned 16-bit mono, 100000B is silence, as ContrAlto 2. `nextLevel()` gives one frame
+  of the device, a float in [-1, 1): the newest sample stored by the frame's cycle, held until a later frame reaches
+  the next sample's cycle. A sample-and-hold in time, as the DAC holds its word until the next store: samples stored
+  between two frames are skipped, silence before the first sample, the last sample while the Alto stores no more.
+- `PlaybackClock` gives the Alto cycle of each device frame: it counts in nanoseconds times the device's rate, so a
+  frame adds exactly 10^9 and a cycle is 170 times the rate (`Scheduler::CYCLE_NANOSECONDS`, no copy of the Alto's
+  5.88 MHz). It never drifts: 17 s at 48 kHz are exactly 100,000,000 cycles.
+- Playback trails the emulated time, a jitter buffer: the emulator runs in bursts, one per animation frame (up to
+  `RealTimePacer::MAX_FRAME_MILLIS`), and the device pulls blocks of 2048 frames (about 43 ms). A sample stored in a
+  cycle playback has already passed (the emulator fell behind real time, or the tab slept) moves playback back to
+  0.1 s (`LATENCY_CYCLES`) before it. A sample more than 0.25 s ahead of playback (`MAX_LEAD_CYCLES`: the first sample
+  of a program that starts long after the page, or the Alto running while the `AudioContext` waits for a gesture)
+  moves playback forward to 0.1 s before it; the samples it skips are dropped, the newest of them held. So the sound
+  trails the Alto by 0.1 to 0.25 s, plus the node's block.
+- The queue holds 32768 samples, the 0.25 s playback may trail at one store every 45 cycles (131 kHz; the Nova
+  sawtooth stores one every 80 cycles). When it is full, the oldest sample is dropped, so memory stays bounded.
 - `AudioOutput_Emscripten` opens an `AudioContext` at the device's rate and a `ScriptProcessorNode` of 2048 frames,
   one channel, connected to its destination; its `onaudioprocess` (`EM_JS`) asks the wasm for each block
   (`render(frames)`) and copies it from `HEAPF32`. Browsers start an `AudioContext` only after a user gesture: the
   page starts the Alto by itself, so a `pointerdown` or `keydown` anywhere in the page resumes it.
 - The node runs on the main thread, with the emulator, between its frames: no shared memory, no locks, no
   cross-origin isolation headers. An `AudioWorklet` would run on the audio thread and need a `SharedArrayBuffer` ring
-  (COOP/COEP headers) or messages; `ScriptProcessorNode` is deprecated but every browser still plays it. The emulator
-  runs at the same speed with it (about 5.8 Mcycles/s in headless Chrome, before and after).
+  (COOP/COEP headers) or messages; `ScriptProcessorNode` is deprecated but every browser still plays it.
 
-Why the queue and the resampling are in the host, not in the core (`cpp/AltoAlan/audio`): the core emulates the Alto,
-and the DAC's samples are all of its sound; a device rate exists only on the host. Web Audio is the only host that
-must convert the rate itself: an SDL host opens its device at 13 kHz and lets SDL convert, as ContrAlto 2 does, and
-Java Sound plays 13 kHz lines. In the host they are plain C++, tested natively and in Chrome, free of Babel's limits.
-If an SDL or Java host needs the bounded queue, `AudioSampleQueue` can move to the core then.
+Why the queue and the resampling are in the host, not in the core (`cpp/AltoAlan/audio`): the core emulates the Alto
+and stamps each sample with its cycle; a device rate and a jitter buffer exist only on the host. `AudioSampleQueue`,
+`StampedSample`, `PlaybackClock` and `ResamplingAudioSink` are plain C++ (no Emscripten API), tested natively and in
+Chrome, so they can move to a host library shared with other hosts (the iPad host work moves the portable host
+classes to `cpp/AltoAlanHost`) as they are.
