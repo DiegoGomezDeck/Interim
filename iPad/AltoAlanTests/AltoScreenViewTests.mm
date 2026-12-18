@@ -9,13 +9,14 @@
 
 static const CGFloat ALTO_WIDTH  = 606;
 static const CGFloat ALTO_HEIGHT = 808;
+static const CGFloat HALF_POINT  = 0.5;
 
 @interface AltoScreenViewTests : XCTestCase
 @end
 
 @implementation AltoScreenViewTests
 
-- (void)testIsOnePointForEachPointOfTheAltoScreen {
+- (void)testHasTheSizeOfTheAltoScreenAsItsIntrinsicContentSize {
   const FrameBuffer       frame;
   const FrameBufferScreen screen(&frame);
   AltoScreenView*         view = [[AltoScreenView alloc] initWithScreen:&screen];
@@ -37,16 +38,25 @@ static const CGFloat ALTO_HEIGHT = 808;
   XCTAssertEqual(CGImageGetWidth((__bridge CGImageRef) view.layer.contents), (size_t) AltoScreenFake::WIDTH);
 }
 
-- (void)testIsCenteredOnThePortraitPageOnWholePoints {
-  const CGRect            portrait = CGRectMake(0, 0, 834, 1210);
-  const CGRect            centered = CGRectMake(114, 201, ALTO_WIDTH, ALTO_HEIGHT);
+- (void)testFillsTheWidthOfAnIPadTallerThanTheAltoScreenAndKeepsItsProportions {
+  [self checkFrameOnPageOfWidth:834 height:1194 is:CGRectMake(0, 41, 834, 1112)];
+}
+
+- (void)testFillsTheHeightOfAPageWiderThanTheAltoScreenAndKeepsItsProportions {
+  [self checkFrameOnPageOfWidth:1194 height:808 is:CGRectMake(294, 0, ALTO_WIDTH, ALTO_HEIGHT)];
+}
+
+- (void)checkFrameOnPageOfWidth:(CGFloat)width height:(CGFloat)height is:(CGRect)expected {
   const FrameBuffer       frame;
   const FrameBufferScreen screen(&frame);
   AltoScreenView*         view       = [[AltoScreenView alloc] initWithScreen:&screen];
   AltoViewController*     controller = [[AltoViewController alloc] initWithScreenView:view];
-  controller.view.frame = portrait;
+  controller.view.frame = CGRectMake(0, 0, width, height);
   [controller.view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(view.frame, centered), @"%@", NSStringFromCGRect(view.frame));
+  XCTAssertEqualWithAccuracy(CGRectGetMinX(view.frame), CGRectGetMinX(expected), HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(view.frame), CGRectGetMinY(expected), HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetWidth(view.frame), CGRectGetWidth(expected), HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetHeight(view.frame), CGRectGetHeight(expected), HALF_POINT);
 }
 
 @end
