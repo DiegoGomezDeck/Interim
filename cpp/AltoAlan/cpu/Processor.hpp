@@ -27,6 +27,7 @@
 #include "cpu/Task.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "cpu/UnemulatedFunctions.hpp"
+#include "memory/AltoIIMemoryInterface.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 
@@ -48,7 +49,7 @@ private:
   UnemulatedFunctions                 _unemulatedFunctions;
   TaskSpecificFunctions*              _taskSpecificFunctions[PriorityEncoder::TASK_COUNT];
   MainMemory* const                   _mainMemory;
-  MemoryInterface                     _memoryInterface;
+  AltoIIMemoryInterface               _memoryInterface;
   Registers                           _registers;
   const MicroInstruction*             _onDeck;
   int                                 _mpc[PriorityEncoder::TASK_COUNT];

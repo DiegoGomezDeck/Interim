@@ -1,9 +1,9 @@
-#include "MemoryInterface.hpp"
+#include "AltoIIMemoryInterface.hpp"
 
 #include "words/Word16.hpp"
 
 
-MemoryInterface::MemoryInterface(MainMemory* mainMemory) :
+AltoIIMemoryInterface::AltoIIMemoryInterface(MainMemory* mainMemory) :
   _mainMemory(mainMemory),
   _mar(0),
   _task(Task::EMULATOR),
@@ -16,23 +16,23 @@ MemoryInterface::MemoryInterface(MainMemory* mainMemory) :
 {
 }
 
-unsigned short MemoryInterface::mar() const {
+unsigned short AltoIIMemoryInterface::mar() const {
   return _mar;
 }
 
-bool MemoryInterface::isReadyForMAR() const {
+bool AltoIIMemoryInterface::isReadyForMAR() const {
   return !_referencing;
 }
 
-bool MemoryInterface::isReadyForReadMD() const {
+bool AltoIIMemoryInterface::isReadyForReadMD() const {
   return !_referencing || _cycle >= FIRST_READ_MD;
 }
 
-bool MemoryInterface::isReadyForLoadMD() const {
+bool AltoIIMemoryInterface::isReadyForLoadMD() const {
   return !_referencing || _cycle >= FIRST_LOAD_MD;
 }
 
-void MemoryInterface::loadMAR(unsigned short address, Task task, bool extended) {
+void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool extended) {
   _mar             = address;
   _task            = task;
   _extended        = extended;
@@ -41,7 +41,7 @@ void MemoryInterface::loadMAR(unsigned short address, Task task, bool extended) 
   _nextIsOtherWord = false;
 }
 
-void MemoryInterface::cycle() {
+void AltoIIMemoryInterface::cycle() {
   if (!_referencing) {
     return;
   }
@@ -55,21 +55,21 @@ void MemoryInterface::cycle() {
   }
 }
 
-unsigned short MemoryInterface::otherAddress() const {
+unsigned short AltoIIMemoryInterface::otherAddress() const {
   return Word16::fromInt(_mar ^ OTHER_WORD);
 }
 
-bool MemoryInterface::takeOtherWord() {
+bool AltoIIMemoryInterface::takeOtherWord() {
   const bool other = _nextIsOtherWord;
   _nextIsOtherWord = !_nextIsOtherWord;
   return other;
 }
 
-unsigned short MemoryInterface::readMD() {
+unsigned short AltoIIMemoryInterface::readMD() {
   return takeOtherWord() ? _otherWord : _firstWord;
 }
 
-void MemoryInterface::loadMD(unsigned short word) {
+void AltoIIMemoryInterface::loadMD(unsigned short word) {
   if (!_referencing || _cycle > LAST_LOAD_MD) {
     return;
   }

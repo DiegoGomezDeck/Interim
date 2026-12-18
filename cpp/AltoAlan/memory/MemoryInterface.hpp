@@ -2,52 +2,28 @@
 #define MemoryInterface_hpp
 
 #include "cpu/Task.hpp"
-#include "memory/MainMemory.hpp"
 
 
 class MemoryInterface {
-private:
-  static const unsigned short OTHER_WORD         = 1;
-  static const int            MAR_CYCLE          = 1;
-  static const int            FIRST_LOAD_MD      = 3;
-  static const int            FIRST_WORD_FETCHED = 3;
-  static const int            LAST_LOAD_MD       = 4;
-  static const int            OTHER_WORD_FETCHED = 4;
-  static const int            FIRST_READ_MD      = 5;
-  static const int            REFERENCE_ENDED    = 6;
-
-  MainMemory* const _mainMemory;
-  unsigned short    _mar;
-  Task              _task;
-  bool              _extended;
-  bool              _referencing;
-  int               _cycle;
-  unsigned short    _firstWord;
-  unsigned short    _otherWord;
-  bool              _nextIsOtherWord;
-
-  unsigned short otherAddress() const;
-
-  bool takeOtherWord();
-
 public:
-  explicit MemoryInterface(MainMemory* mainMemory);
+  virtual ~MemoryInterface() {
+  }
 
-  unsigned short mar() const;
+  virtual unsigned short mar() const = 0;
 
-  bool isReadyForMAR() const;
+  virtual bool isReadyForMAR() const = 0;
 
-  bool isReadyForReadMD() const;
+  virtual bool isReadyForReadMD() const = 0;
 
-  bool isReadyForLoadMD() const;
+  virtual bool isReadyForLoadMD() const = 0;
 
-  void loadMAR(unsigned short address, Task task, bool extended);
+  virtual void loadMAR(unsigned short address, Task task, bool extended) = 0;
 
-  void cycle();
+  virtual void cycle() = 0;
 
-  unsigned short readMD();
+  virtual unsigned short readMD() = 0;
 
-  void loadMD(unsigned short word);
+  virtual void loadMD(unsigned short word) = 0;
 
 };
 
