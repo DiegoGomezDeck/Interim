@@ -168,9 +168,12 @@ TEST_CASE("AltoKeyboardLayout labels the control keys with their names") {
   CHECK(labelOf(AltoKey::DEL) == "DEL");
 }
 
-TEST_CASE("AltoKeyboardLayout leaves the three blank keys and the space bar unlabelled") {
+TEST_CASE("AltoKeyboardLayout leaves the top and middle blank keys and the space bar unlabelled") {
   CHECK(labelOf(AltoKey::BLANK_TOP).empty());
   CHECK(labelOf(AltoKey::BLANK_MIDDLE).empty());
-  CHECK(labelOf(AltoKey::BLANK_BOTTOM).empty());
   CHECK(labelOf(AltoKey::SPACE).empty());
+}
+
+TEST_CASE("AltoKeyboardLayout labels the bottom blank key SWAT, the key the Alto OS reads to abort a program or enter its debugger") {
+  CHECK(labelOf(AltoKey::BLANK_BOTTOM) == "SWAT");
 }

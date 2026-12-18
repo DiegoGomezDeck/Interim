@@ -47,7 +47,7 @@ namespace {
       { AltoKey::SHIFT_LEFT, "SHIFT", 2.5 }, { AltoKey::Z, "Z", KEY }, { AltoKey::X, "X", KEY },
       { AltoKey::C, "C", KEY }, { AltoKey::V, "V", KEY }, { AltoKey::B, "B", KEY }, { AltoKey::N, "N", KEY },
       { AltoKey::M, "M", KEY }, { AltoKey::COMMA, "<\n,", KEY }, { AltoKey::PERIOD, ">\n.", KEY },
-      { AltoKey::SLASH, "?\n/", KEY }, { AltoKey::SHIFT_RIGHT, "SHIFT", 3.5 }, { AltoKey::BLANK_BOTTOM, "", KEY }
+      { AltoKey::SLASH, "?\n/", KEY }, { AltoKey::SHIFT_RIGHT, "SHIFT", 3.5 }, { AltoKey::BLANK_BOTTOM, "SWAT", KEY }
     });
     addKeys(&keyCaps, 4, 0, {
       { AltoKey::LOCK, "LOCK", 2.5 }
