@@ -42,6 +42,10 @@ private:
 public:
   DiabloDrive();
 
+  static int syncWordTime(DiskRecord record);
+
+  static int wordsOf(DiskRecord record);
+
   void loadPack(DiskPack* pack);
 
   bool isLoaded() const;

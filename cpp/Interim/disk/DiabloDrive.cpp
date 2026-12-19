@@ -17,6 +17,26 @@ DiabloDrive::DiabloDrive() :
   }
 }
 
+int DiabloDrive::syncWordTime(DiskRecord record) {
+  if (record == DiskRecord::HEADER) {
+    return HEADER_SYNC;
+  }
+  if (record == DiskRecord::LABEL) {
+    return LABEL_SYNC;
+  }
+  return DATA_SYNC;
+}
+
+int DiabloDrive::wordsOf(DiskRecord record) {
+  if (record == DiskRecord::HEADER) {
+    return HEADER_WORDS;
+  }
+  if (record == DiskRecord::LABEL) {
+    return LABEL_WORDS;
+  }
+  return DATA_WORDS;
+}
+
 void DiabloDrive::loadPack(DiskPack* pack) {
   commitSector();
   _pack     = pack;

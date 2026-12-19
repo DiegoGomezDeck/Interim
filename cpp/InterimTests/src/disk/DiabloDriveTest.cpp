@@ -16,6 +16,18 @@ TEST_CASE("DiabloDrive without a pack is not loaded and reads 0 in every word ti
   }
 }
 
+TEST_CASE("DiabloDrive presents the sync word of the header at word time 44, of the label at 58 and of the data at 78 (ContrAlto's sector layout)") {
+  CHECK(DiabloDrive::syncWordTime(DiskRecord::HEADER) == 44);
+  CHECK(DiabloDrive::syncWordTime(DiskRecord::LABEL)  == 58);
+  CHECK(DiabloDrive::syncWordTime(DiskRecord::DATA)   == 78);
+}
+
+TEST_CASE("DiabloDrive records hold 2 header words, 8 label words and 256 data words") {
+  CHECK(DiabloDrive::wordsOf(DiskRecord::HEADER) == 2);
+  CHECK(DiabloDrive::wordsOf(DiskRecord::LABEL)  == 8);
+  CHECK(DiabloDrive::wordsOf(DiskRecord::DATA)   == 256);
+}
+
 TEST_CASE("DiabloDrive with a pack presents the header of cylinder 0, head 0, sector 0 after its gap: the sync word 1, the 2 words last first, and their checksum, 521B XOR the words (ContrAlto's sector layout)") {
   const int            sync     = 44;
   const unsigned short syncWord = 1;
