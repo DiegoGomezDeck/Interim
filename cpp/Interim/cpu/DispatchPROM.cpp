@@ -1,5 +1,6 @@
 #include "DispatchPROM.hpp"
 
+#include "words/Bits.hpp"
 #include "words/Conversions.hpp"
 
 #include <stdexcept>
@@ -18,11 +19,7 @@ DispatchPROM::DispatchPROM(const PROMImages* proms, const DispatchPROMChip* chip
 }
 
 int DispatchPROM::promAddress(int address) {
-  int reversed = 0;
-  for (int bit = 0; bit < ADDRESS_LINES; bit++) {
-    reversed |= ((address >> bit) & 1) << (ADDRESS_LINES - 1 - bit);
-  }
-  return reversed ^ ALL_ADDRESS_LINES;
+  return Conversions::toInt(Bits::reversed(Conversions::toUnsignedInt(address), ADDRESS_LINES)) ^ ALL_ADDRESS_LINES;
 }
 
 int DispatchPROM::read(int address) const {
