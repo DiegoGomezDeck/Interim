@@ -46,7 +46,11 @@ fetch_file() {
   local url="$1" target="$2" bytes="$3" sha1="$4" md5="$5"
   log "downloading $url"
   mkdir -p "$(dirname "$target")"
-  curl -f -L --retry 3 -C - -o "$target.part" "$url"
+  if ! curl -f -L --retry 3 -C - -o "$target.part" "$url"; then
+    log "could not download $url" >&2
+    failed=$((failed + 1))
+    return
+  fi
   verifies "$target.part" "$bytes" "$sha1" "$md5"
   mv "$target.part" "$target"
   downloaded=$((downloaded + 1))
@@ -68,6 +72,7 @@ main() {
     fetch_row "$row"
   done < "$PRESERVATION_FILES"
   summarize
+  [ "$failed" -eq 0 ]
 }
 
 main "$@"

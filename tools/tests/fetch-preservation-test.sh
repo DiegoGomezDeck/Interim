@@ -7,6 +7,7 @@ ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 RECORDED_DOWNLOADS="${SANDBOX}/downloads"
+INTERRUPTED_URLS="${SANDBOX}/interrupted-urls"
 PRESERVATION="${SANDBOX}/resources/restricted/preservation"
 DATA="${SANDBOX}/tools/preservation-files"
 FAILURES=0
@@ -29,7 +30,16 @@ while [ "\$#" -gt 1 ]; do
 done
 url="\$1"
 echo "\${url} \${options[*]}" >> "${RECORDED_DOWNLOADS}"
-printf 'file at %s\n' "\${url}" > "\${target}"
+offset=0
+if [[ " \${options[*]} " == *" -C - "* ]] && [ -f "\${target}" ]; then
+   offset="\$(wc -c < "\${target}" | tr -d ' ')"
+fi
+remainder="\$(printf 'file at %s\n' "\${url}" | tail -c "+\$((offset + 1))")"
+if grep -qxF -- "\${url}" "${INTERRUPTED_URLS}" 2>/dev/null; then
+   printf '%s' "\${remainder:0:10}" >> "\${target}"
+   exit 18
+fi
+printf '%s\n' "\${remainder}" >> "\${target}"
 SCRIPT
    chmod +x "${FAKE_BIN}/curl"
 }
@@ -123,5 +133,24 @@ assertEquals "$(cat "${PRESERVATION}/schematics-manuals/${MANUAL_PATH}" 2>&1)" "
 assertContains "$(cat "${RECORDED_DOWNLOADS}" 2>&1)" "${MANUAL_URL} -f -L --retry 3 -C -" "fetch-preservation fails on HTTP errors, follows redirects, retries and resumes"
 assertMissing "${PRESERVATION}/schematics-manuals/${MANUAL_PATH}.part" "fetch-preservation keeps no .part of a verified download"
 assertContains "${OUTPUT}" "fetch-preservation: 1 downloaded, 0 already present, 0 failed" "fetch-preservation sums up what it did"
+
+SMALLTALK_URL="https://xeroxalto.computerhistory.org/Indigo/BasicDisks/Smalltalk14.bfs!1_/st80dec16.im"
+SMALLTALK_PATH="chm-expanded/Indigo/BasicDisks/Smalltalk14.bfs!1_/st80dec16.im"
+SMALLTALK_TARGET="${PRESERVATION}/software-smalltalk/${SMALLTALK_PATH}"
+: > "${DATA}"
+addRow software-smalltalk "${SMALLTALK_URL}" "${SMALLTALK_PATH}"
+echo "${SMALLTALK_URL}" > "${INTERRUPTED_URLS}"
+STATUS=0
+OUTPUT="$(runFetch 2>&1)" || STATUS=$?
+assertEquals "${STATUS}" "1" "fetch-preservation fails when a download is interrupted"
+assertEquals "$(cat "${SMALLTALK_TARGET}.part" 2>&1)" "file at ht" "fetch-preservation keeps the .part of an interrupted download"
+assertContains "${OUTPUT}" "fetch-preservation: could not download ${SMALLTALK_URL}" "fetch-preservation names the URL it could not download"
+assertContains "${OUTPUT}" "fetch-preservation: 0 downloaded, 0 already present, 1 failed" "fetch-preservation counts an interrupted download as failed"
+rm -f "${INTERRUPTED_URLS}"
+
+STATUS=0
+runFetch > /dev/null 2>&1 || STATUS=$?
+assertEquals "${STATUS}" "0" "fetch-preservation succeeds when it resumes an interrupted download"
+assertEquals "$(cat "${SMALLTALK_TARGET}" 2>&1)" "$(contentOf "${SMALLTALK_URL}")" "fetch-preservation resumes the .part of an interrupted download"
 
 [ "${FAILURES}" -eq 0 ]
