@@ -30,6 +30,10 @@ std::string MicrocodeNames::task(Task task) {
   }
 }
 
+std::string MicrocodeNames::location(Task task, int mpc) {
+  return "task " + Octal::text((int) task) + " (" + MicrocodeNames::task(task) + ") mpc " + Octal::text(mpc);
+}
+
 std::string MicrocodeNames::bs(Task task, BusSource bs) {
   if (task == Task::EMULATOR) {
     return emulatorBS(bs);

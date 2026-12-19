@@ -42,6 +42,8 @@ private:
 public:
   static std::string task(Task task);
 
+  static std::string location(Task task, int mpc);
+
   static std::string bs(Task task, BusSource bs);
 
   static std::string f1(Task task, SpecialFunction1 f1);

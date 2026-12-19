@@ -1,7 +1,6 @@
 #include "UnemulatedFunctionRefusal.hpp"
 
 #include "cpu/MicrocodeNames.hpp"
-#include "words/Octal.hpp"
 
 
 UnemulatedFunctionRefusal::UnemulatedFunctionRefusal(const TaskSpecificFunctions* functions, Task task, int mpc) :
@@ -12,8 +11,7 @@ UnemulatedFunctionRefusal::UnemulatedFunctionRefusal(const TaskSpecificFunctions
 }
 
 std::string UnemulatedFunctionRefusal::message(const MicroInstruction& instruction) const {
-  return "task " + Octal::text((int) _task) + " (" + MicrocodeNames::task(_task) + ") mpc " + Octal::text(_mpc) + ": " +
-         refusedFields(instruction) + " not emulated yet";
+  return MicrocodeNames::location(_task, _mpc) + ": " + refusedFields(instruction) + " not emulated yet";
 }
 
 std::string UnemulatedFunctionRefusal::refusedFields(const MicroInstruction& instruction) const {

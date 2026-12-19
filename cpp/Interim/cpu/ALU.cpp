@@ -5,6 +5,10 @@
 #include <stdexcept>
 
 
+bool ALU::defines(ALUFunction aluf) const {
+  return aluf != ALUFunction::UNDEFINED_16 && aluf != ALUFunction::UNDEFINED_17;
+}
+
 ALUOutput ALU::execute(ALUFunction aluf, unsigned short bus, unsigned short t, bool skip) const {
   switch (aluf) {
     case ALUFunction::BUS:

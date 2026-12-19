@@ -1,7 +1,9 @@
 #include "Processor.hpp"
 
+#include "cpu/MicrocodeNames.hpp"
 #include "cpu/NovaInstruction.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
+#include "words/Octal.hpp"
 #include "words/Word16.hpp"
 
 
@@ -128,8 +130,7 @@ void Processor::cycle() {
     reportMemoryWaitDuringClockStop(instruction, executingTask);
     return;
   }
-  if (refuses(instruction, executingTask)) {
-    halt(instruction, executingTask);
+  if (haltsAt(instruction, executingTask)) {
     return;
   }
   taskSpecificFunctions(executingTask)->executing();
@@ -153,13 +154,22 @@ void Processor::cycle() {
   _lastExecutedTask = executingTask;
 }
 
+bool Processor::haltsAt(const MicroInstruction& instruction, Task task) {
+  if (refuses(instruction, task)) {
+    halt(UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
+  } else if (!_alu.defines(instruction.aluf())) {
+    halt(MicrocodeNames::location(task, _onDeckAddress) + ": ALUF " + Octal::text((int) instruction.aluf()) + " undefined");
+  }
+  return _halted;
+}
+
 bool Processor::refuses(const MicroInstruction& instruction, Task task) const {
   return !taskSpecificFunctions(task)->isEmulated(instruction);
 }
 
-void Processor::halt(const MicroInstruction& instruction, Task task) {
+void Processor::halt(const std::string& reason) {
   _halted     = true;
-  _haltReason = UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction);
+  _haltReason = reason;
 }
 
 TaskSpecificFunctions* Processor::taskSpecificFunctions(Task task) const {

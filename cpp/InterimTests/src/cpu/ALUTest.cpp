@@ -219,6 +219,14 @@ TEST_CASE("ALU refuses ALUF 16B and 17B, undefined in the Alto Hardware Manual a
   CHECK_THROWS_AS(execute(ALUFunction::UNDEFINED_17, bus, t), std::logic_error);
 }
 
+TEST_CASE("ALU defines every ALUF but 16B and 17B, so that the processor can halt before executing them") {
+  const int undefined16 = 016;
+  const int functions   = 020;
+  for (int aluf = 0; aluf < functions; aluf++) {
+    CHECK(ALU().defines((ALUFunction) aluf) == (aluf < undefined16));
+  }
+}
+
 TEST_CASE("ALU sums carry out exactly when the unbounded sum is past 0xFFFF") {
   const int largestWord = 0xFFFF;
   for (const unsigned short bus : EDGE_WORDS) {

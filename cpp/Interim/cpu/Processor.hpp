@@ -66,9 +66,11 @@ private:
   bool                                _halted;
   std::string                         _haltReason;
 
+  bool haltsAt(const MicroInstruction& instruction, Task task);
+
   bool refuses(const MicroInstruction& instruction, Task task) const;
 
-  void halt(const MicroInstruction& instruction, Task task);
+  void halt(const std::string& reason);
 
   bool isSuspended(const MicroInstruction& instruction) const;
 
