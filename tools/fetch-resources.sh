@@ -28,6 +28,7 @@ readonly CONVERTED_DISKS="$CACHE/converted-disks"
 readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
 readonly GITHUB_DISKS="$ROOT/tools/github-disks"
 readonly CHM_COPYDISKS="$ROOT/tools/chm-copydisks"
+readonly CHM_COPYDISK_PAIRS="$ROOT/tools/chm-copydisk-pairs"
 readonly CHM_ORPHAN_PAGES="$ROOT/tools/chm-copydisk-orphan-pages"
 readonly DOWNLOADS="$CACHE/downloads"
 
@@ -118,6 +119,7 @@ convert_copydisks() {
   rm -rf "$CONVERTED_DISKS"
   mkdir -p "$CONVERTED_DISKS"
   convert_single_copydisks
+  convert_copydisk_pairs
 }
 
 convert_single_copydisks() {
@@ -128,6 +130,19 @@ convert_single_copydisks() {
     "$PAR" -1 "$image" -ibfs -wfp -rw > "$image.log"
     verify_conversion "$copydisk" "$image" "$sha256" || return 1
   done < "$CHM_COPYDISKS"
+}
+
+convert_copydisk_pairs() {
+  local copydisk0 name0 sha0 copydisk1 name1 sha1 image0 image1
+  while read -r copydisk0 name0 sha0 copydisk1 name1 sha1; do
+    image0="$CONVERTED_DISKS/$name0"
+    image1="$CONVERTED_DISKS/$name1"
+    copy_copydisk "$copydisk0" "$image0"
+    copy_copydisk "$copydisk1" "$image1"
+    "$PAR" -1 "$image0" -2 "$image1" -ibfs -wfp -rw > "$image0.log"
+    verify_conversion "$copydisk0" "$image0" "$sha0" || return 1
+    verify_conversion "$copydisk1" "$image1" "$sha1" || return 1
+  done < "$CHM_COPYDISK_PAIRS"
 }
 
 copy_copydisk() {

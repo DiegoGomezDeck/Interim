@@ -57,6 +57,9 @@ installSandboxedScript() {
    while read -r copydisk name sha256; do
       echo "${copydisk} ${name} $(printf 'copydisk %s\nconverted\n' "${copydisk}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/chm-copydisks" > "${SANDBOX}/tools/chm-copydisks"
+   while read -r copydisk0 name0 sha0 copydisk1 name1 sha1; do
+      echo "${copydisk0} ${name0} $(printf 'copydisk %s\nconverted\n' "${copydisk0}" | shasum -a 256 | cut -d ' ' -f 1) ${copydisk1} ${name1} $(printf 'copydisk %s\nconverted\n' "${copydisk1}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/chm-copydisk-pairs" > "${SANDBOX}/tools/chm-copydisk-pairs"
    touch "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 }
 
@@ -66,6 +69,9 @@ installFakePar() {
 #!/bin/bash
 echo "\$*" >> "${SANDBOX}/par-calls"
 echo converted >> "\$2"
+if [ "\$3" == "-2" ]; then
+   echo converted >> "\$4"
+fi
 SCRIPT
    chmod +x "${SANDBOX}/resources/.cache/par"
 }
@@ -76,6 +82,11 @@ installFakeCopydisks() {
       mkdir -p "$(dirname "${RESTRICTED}/chm/${copydisk}")"
       echo "copydisk ${copydisk}" > "${RESTRICTED}/chm/${copydisk}"
    done < "${SANDBOX}/tools/chm-copydisks"
+   while read -r copydisk0 name0 sha0 copydisk1 name1 sha1; do
+      mkdir -p "$(dirname "${RESTRICTED}/chm/${copydisk0}")"
+      echo "copydisk ${copydisk0}" > "${RESTRICTED}/chm/${copydisk0}"
+      echo "copydisk ${copydisk1}" > "${RESTRICTED}/chm/${copydisk1}"
+   done < "${SANDBOX}/tools/chm-copydisk-pairs"
 }
 
 runConvertCopydisks() {
@@ -342,6 +353,20 @@ assertEquals "$(cat "${CACHE}/converted-disks/BcplProg.dsk" 2>&1)" "copydisk Ind
 converted" "convert_copydisks converts each pinned CHM copydisk with par"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/OneDiskLily.dsk -ibfs -wfp -rw" "convert_copydisks asks par to read a copydisk into a Diablo 31 disk, wipe its free pages and write it"
 
+EXPECTED_COPYDISK_PAIRS="Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP0.altodisk!1 Johnsson-3KRamTest-DP0.dsk 43584c65754a2ba1d6a66ee3e4e161fe95ce9d8a4326dadc6816e507b25f4bd6 Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 Johnsson-3KRamTest-DP1.dsk 7accec74d1be25e05be313b9f07a39c8a4918caf4981d1e04a7b7896d70fceba"
+
+assertEquals "$(cat "${ROOT}/tools/chm-copydisk-pairs" 2>&1)" "${EXPECTED_COPYDISK_PAIRS}" "tools/chm-copydisk-pairs pins the sha256 of the two Diablo disks that par converts from each pair of CHM copydisks of one file system on two drives"
+assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/Johnsson-3KRamTest-DP0.dsk -2 ${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk -ibfs -wfp -rw" "convert_copydisks asks par to read a pair of copydisks into the Diablo disks of drives 0 and 1 together, wipe their free pages and write them"
+assertEquals "$(cat "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" 2>&1)" "copydisk Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1
+converted" "convert_copydisks converts the copydisk of drive 1 of a pair"
+
+echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1"
+STATUS=0
+OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "convert_copydisks fails when the converted disk of drive 1 of a pair does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 does not convert to the pinned sha256 $(cut -d ' ' -f 6 "${SANDBOX}/tools/chm-copydisk-pairs")" "convert_copydisks names the copydisk of a pair that does not convert to its pinned sha256"
+installFakeCopydisks
+
 echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/NonProg.BFS!16"
 STATUS=0
 OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
@@ -374,6 +399,12 @@ echo "Indigo/BasicDisks/BcplProg.BFS!13 9" > "${SANDBOX}/tools/chm-copydisk-orph
 runConvertCopydisks > /dev/null 2>&1 || true
 { printf 'copydisk \377\377\377\377\377\377'; printf 'Indigo/BasicDisks/BcplProg.BFS!13\nconverted\n' | tail -c +7; } > "${SANDBOX}/freed-copydisk"
 assertEquals "$(cmp "${CACHE}/converted-disks/BcplProg.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "" "convert_copydisks frees the orphan pages of a copydisk before par converts it: it sets the version and the serial number of their labels to all ones, as a free page has"
+
+installFakeCopydisks
+echo "Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 9" > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
+runConvertCopydisks > /dev/null 2>&1 || true
+{ printf 'copydisk \377\377\377\377\377\377'; printf 'Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1\nconverted\n' | tail -c +7; } > "${SANDBOX}/freed-copydisk"
+assertEquals "$(cmp "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "" "convert_copydisks frees the orphan pages of the copydisks of a pair too"
 : > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
