@@ -349,10 +349,16 @@ assertEquals "$(cat "${ROOT}/tools/chm-copydisks" 2>&1)" "${EXPECTED_COPYDISKS}"
 
 installRecordingCompiler
 rm -f "${SANDBOX}/fetched-repositories" "${SANDBOX}/compilations"
-runBuildPar > /dev/null 2>&1 || true
 PALO="${CACHE}/palo/src"
+mkdir -p "${PALO}"
+printf '    dg.num_disks = 1;\n    dg.num_cylinders = 203;\n    dg.num_heads = 2;\n' > "${PALO}/par.c"
+runBuildPar > /dev/null 2>&1 || true
 assertEquals "$(cat "${SANDBOX}/fetched-repositories" 2>&1)" "https://github.com/hsnaves/palo.git 5998a08186660786566d16b57f386d90083012d9 ${CACHE}/palo" "build_par fetches palo at a pinned commit"
-assertEquals "$(cat "${SANDBOX}/compilations" 2>&1)" "-O2 -I${PALO} -o ${CACHE}/par ${PALO}/par.c ${PALO}/fs/*.c ${PALO}/common/utils.c" "build_par compiles par from palo"
+assertEquals "$(cat "${SANDBOX}/compilations" 2>&1)" "-O2 -I${PALO} -o ${CACHE}/par ${PALO}/par.c ${PALO}/fs/*.c ${PALO}/common/utils.c
+-O2 -I${PALO} -o ${CACHE}/par-diablo44 ${CACHE}/par-diablo44.c ${PALO}/fs/*.c ${PALO}/common/utils.c" "build_par compiles par from palo, and a par for the Diablo 44 from a copy of its main"
+assertEquals "$(cat "${CACHE}/par-diablo44.c" 2>&1)" "    dg.num_disks = 1;
+    dg.num_cylinders = 406;
+    dg.num_heads = 2;" "build_par copies the main of par for the Diablo 44 with its 406 cylinders instead of the 203 of the Diablo 31"
 
 installFakePar
 installFakeCopydisks

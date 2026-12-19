@@ -23,6 +23,7 @@ readonly ALTO_FILES="$CACHE/alto_files"
 readonly CONTRALTO2="$CACHE/Contralto2"
 readonly PALO="$CACHE/palo"
 readonly PAR="$CACHE/par"
+readonly PAR_DIABLO44="$CACHE/par-diablo44"
 readonly CONVERTED_DISKS="$CACHE/converted-disks"
 
 readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
@@ -113,6 +114,8 @@ unpack_compressed_disks() {
 build_par() {
   fetch_repository "$PALO_URL" "$PALO_COMMIT" "$PALO"
   compile_par "$PALO/src/par.c" "$PAR"
+  sed 's/dg.num_cylinders = 203;/dg.num_cylinders = 406;/' "$PALO/src/par.c" > "$PAR_DIABLO44.c"
+  compile_par "$PAR_DIABLO44.c" "$PAR_DIABLO44"
 }
 
 compile_par() {
