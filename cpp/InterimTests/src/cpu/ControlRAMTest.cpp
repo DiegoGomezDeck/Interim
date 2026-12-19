@@ -3,6 +3,7 @@
 #include "cpu/BusSource.hpp"
 #include "cpu/ControlRAM.hpp"
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/MicroInstructionBank.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
@@ -136,6 +137,30 @@ TEST_CASE("ControlRAM in the 3K RAM configuration writes and reads the RAM bank 
   CHECK(ram.readHalfword(&ROM0, MPC) == ram1Low);
   ram.loadAddress(ram0Address);
   CHECK(ram.readHalfword(&ROM0, MPC) == ram0Low);
+}
+
+TEST_CASE("ControlRAM in the 3K RAM configuration reads a word by its RAM bank and its address in the bank, as SWMODE leaves a task in RAM0, RAM1 or RAM2 (manual 8.2, 8.4)") {
+  const unsigned short high        = 0132;
+  const unsigned short ram0Low     = 0100100;
+  const unsigned short ram1Low     = 0100101;
+  const unsigned short ram2Low     = 0100102;
+  const int            ram0Next    = 0100;
+  const int            ram1Next    = 0101;
+  const int            ram2Next    = 0102;
+  const unsigned short ram0Address = 000123;
+  const unsigned short ram1Address = 010123;
+  const unsigned short ram2Address = 020123;
+  const int            word        = 0123;
+  ControlRAM           ram(&THREE_K_RAM);
+  ram.loadAddress(ram0Address);
+  ram.write(high, ram0Low);
+  ram.loadAddress(ram1Address);
+  ram.write(high, ram1Low);
+  ram.loadAddress(ram2Address);
+  ram.write(high, ram2Low);
+  CHECK(ram.read(MicroInstructionBank::RAM0, word).next() == ram0Next);
+  CHECK(ram.read(MicroInstructionBank::RAM1, word).next() == ram1Next);
+  CHECK(ram.read(MicroInstructionBank::RAM2, word).next() == ram2Next);
 }
 
 TEST_CASE("ControlRAM in the 3K RAM configuration refuses to read or write with BANKSEL 3, which the manual leaves undefined and ContrAlto 2 cannot address either (manual 8.2)") {

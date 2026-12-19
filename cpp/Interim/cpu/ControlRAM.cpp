@@ -66,3 +66,7 @@ int ControlRAM::selectedAddress() const {
 const MicroInstruction& ControlRAM::read(int address) const {
   return *_instructions[address];
 }
+
+const MicroInstruction& ControlRAM::read(MicroInstructionBank bank, int address) const {
+  return read(((int) bank - (int) MicroInstructionBank::RAM0) * BANK_WORDS + address);
+}

@@ -3,6 +3,7 @@
 
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "words/Word16Field.hpp"
 
@@ -41,6 +42,8 @@ public:
   void write(unsigned short high, unsigned short low);
 
   const MicroInstruction& read(int address) const;
+
+  const MicroInstruction& read(MicroInstructionBank bank, int address) const;
 
 };
 
