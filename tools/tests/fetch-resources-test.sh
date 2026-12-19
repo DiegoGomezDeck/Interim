@@ -121,6 +121,10 @@ runPlaceDisksWithoutMirrors() {
    ' runPlaceDisksWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "${SANDBOX}"
 }
 
+runPlaceDisksFrom() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CACHE"; place_disks_from "$2" good chm' runPlaceDisksFrom "${SANDBOX}/tools/fetch-resources.sh" "$1"
+}
+
 runPlaceGitHubDisks() {
    rm -f "${RECORDED_DOWNLOADS}"
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; mkdir -p "$CACHE"; place_github_disks' runPlaceGitHubDisks "${SANDBOX}/tools/fetch-resources.sh"
@@ -323,6 +327,11 @@ done <<< "${EXPECTED_GITHUB_DISKS}"
 rm -rf "${RESTRICTED}"
 runPlaceDisksWithoutMirrors > /dev/null 2>&1 || true
 assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/xmst76.dsk44" 2>&1)" "document at ${XMST76_URL}" "place_disks places the GitHub disks"
+
+mkdir -p "${SANDBOX}/disks-to-place"
+echo "a Diablo 44 disk" > "${SANDBOX}/disks-to-place/Mesa5-DP0.dsk44"
+runPlaceDisksFrom "${SANDBOX}/disks-to-place" > /dev/null 2>&1 || true
+assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/Mesa5-DP0.dsk44" 2>&1)" "a Diablo 44 disk" "place_disks_from places the Diablo 44 disks of a directory too"
 
 CACHE="${SANDBOX}/resources/.cache"
 assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/converted-disks good chm" "place_disks places the disks converted from CHM copydisks with the good Diablo disks"

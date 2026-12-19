@@ -190,7 +190,7 @@ place_disk() {
 place_disks_from() {
   local directory="$1" state="$2" origin="$3"
   local image
-  for image in "$directory"/*.dsk; do
+  for image in "$directory"/*.dsk "$directory"/*.dsk44; do
     [ -e "$image" ] && place_disk "$image" "$state" "$origin"
   done
 }
