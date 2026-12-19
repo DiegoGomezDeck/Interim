@@ -2,24 +2,18 @@
 
 
 KeysetLayout::KeysetLayout(const PageRect& area) :
-  _area(area)
+  _row(area, KEYS, SPACING)
 {
 }
 
 PageRect KeysetLayout::frameOf(KeysetKey key) const {
-  const double left = _area.minX() + SPACING + (int) key * (keyWidth() + SPACING);
-  return PageRect(left, _area.minY() + SPACING, keyWidth(), _area.height() - 2 * SPACING);
-}
-
-double KeysetLayout::keyWidth() const {
-  return (_area.width() - (KEYS + 1) * SPACING) / KEYS;
+  return _row.frameOf((int) key);
 }
 
 std::optional<KeysetKey> KeysetLayout::keyAt(const PagePoint& point) const {
-  for (int key = 0; key < KEYS; key++) {
-    if (frameOf((KeysetKey) key).contains(point)) {
-      return (KeysetKey) key;
-    }
+  const std::optional<int> column = _row.columnAt(point);
+  if (!column.has_value()) {
+    return std::nullopt;
   }
-  return std::nullopt;
+  return (KeysetKey) *column;
 }

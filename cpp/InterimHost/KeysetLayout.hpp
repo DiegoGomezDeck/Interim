@@ -1,6 +1,7 @@
 #ifndef KeysetLayout_hpp
 #define KeysetLayout_hpp
 
+#include "ButtonRowLayout.hpp"
 #include "PagePoint.hpp"
 #include "PageRect.hpp"
 #include "input/KeysetKey.hpp"
@@ -12,9 +13,7 @@ class KeysetLayout {
 private:
   static constexpr double SPACING = 8;
 
-  const PageRect _area;
-
-  double keyWidth() const;
+  const ButtonRowLayout _row;
 
 public:
   static constexpr int KEYS = 5;
