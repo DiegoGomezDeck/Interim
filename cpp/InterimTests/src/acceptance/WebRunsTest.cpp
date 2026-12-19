@@ -84,6 +84,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"xmsmall.json", {"resume xmsmall.boot"}},
   {"xmst76.json", {"resume xmsmall.boot"}},
   {"diablo44-blank.json", {"resume xmsmall.boot"}},
+  {"st76.json", {"resume release.boot"}},
   {"st80.json", {"resume small.boot"}},
   {"st80-asprstlk.json", {"fillram;d80load alto.im"}},
   {"st80-maststlk.json", {"altost80 altost80feb8.im"}},
