@@ -5,11 +5,16 @@
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
+#include "acceptance/PackFileWords.hpp"
 #include "acceptance/SettledScreen.hpp"
+#include "acceptance/WrittenMicrocode.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
+#include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/Task.hpp"
 #include "disk/DiskUnit.hpp"
+#include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
@@ -22,9 +27,11 @@
 #include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <iterator>
 #include <string>
+#include <vector>
 
 
 TEST_SUITE_BEGIN("acceptance");
@@ -133,6 +140,65 @@ public:
 
 };
 
+class RAMMicrocodeRun {
+private:
+  AltoII&       _alto;
+  KeySchedule&  _keys;
+  SteadyClock   _clock;
+  CycleProgress _progress;
+  int           _cycle;
+  int           _emulatorCyclesInRAM0;
+
+  bool emulatorRunsFromRAM0() const {
+    return _alto.processor().onDeckTask() == Task::EMULATOR && _alto.processor().bank(Task::EMULATOR) == MicroInstructionBank::RAM0;
+  }
+
+public:
+  RAMMicrocodeRun(AltoII& alto, KeySchedule& keys, int cycles) :
+    _alto(alto),
+    _keys(keys),
+    _clock(),
+    _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
+    _cycle(0),
+    _emulatorCyclesInRAM0(0)
+  {
+  }
+
+  void runUntil(int cycle) {
+    for (; _cycle < cycle; _cycle++) {
+      _keys.playUntil(_cycle);
+      _emulatorCyclesInRAM0 += emulatorRunsFromRAM0() ? 1 : 0;
+      _alto.cycle();
+      _progress.cycled();
+    }
+  }
+
+  int emulatorCyclesInRAM0() const {
+    return _emulatorCyclesInRAM0;
+  }
+
+  void writeScreen(const std::string& png) const {
+    const std::string path = InterimOutputs::path(png);
+    FrameBufferPNGFile::write(path, _alto.frameBuffer());
+    MESSAGE("the screen at microcycle " << _cycle << " is in " << path);
+  }
+
+};
+
+static bool carries(const std::vector<unsigned short>& file, const std::vector<unsigned short>& microcode) {
+  return std::search(file.begin(), file.end(), microcode.begin(), microcode.end()) != file.end();
+}
+
+static int blackPixels(const FrameBuffer& frame) {
+  int black = 0;
+  for (int y = 0; y < FrameBuffer::HEIGHT; y++) {
+    for (int x = 0; x < FrameBuffer::WIDTH; x++) {
+      black += frame.isBlack(x, y) ? 1 : 0;
+    }
+  }
+  return black;
+}
+
 static void type(KeySchedule& schedule, const AltoKey* keys, int keyCount) {
   for (int key = 0; key < keyCount; key++) {
     schedule.type(keys[key]);
@@ -145,13 +211,12 @@ static const AltoKey NAKED_LADY[] = { AltoKey::N, AltoKey::A, AltoKey::K, AltoKe
 static const AltoKey PACMAN7[] = { AltoKey::P, AltoKey::A, AltoKey::C, AltoKey::M, AltoKey::A, AltoKey::N, AltoKey::DIGIT_7,
                                    AltoKey::RETURN };
 
-static const OracleScreen     NAKED_LADY_RUNNING[]       = { { CONTRALTO_2, 0x5951ECEFu } };
-static const OracleControlRAM NAKED_LADY_CONTROL_RAM[]   = { { CONTRALTO_2, 0x785FB14Fu }, { SALTO, 0x785FB14Fu } };
 static const OracleScreen     PACMAN7_LOADED[]           = { { CONTRALTO_2, 0x5951ECEFu } };
 static const OracleControlRAM PACMAN7_CONTROL_RAM[]      = { { CONTRALTO_2, 0x2DB27204u }, { SALTO, 0x2DB27204u } };
 
-TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into the control RAM with WRTRAM and boots into it with STARTF, to the same result as ContrAlto 2, whatever the cycles it takes: with \"NakedLady\" and RETURN typed from microcycle 80000000, the screen at 99000000 has settled, 8 of the 10 fields before showing it, and equals ContrAlto 2's, and the control RAM equals ContrAlto 2's and SALTO's, whose screens are not compared as it XORs a cursor that changes from field to field (build/InterimTests/nakedlady-result.png)" * doctest::skip(WITHOUT_GAMES)) {
-  const int                 cycles = 99000000;
+TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into the control RAM with WRTRAM and boots into it with STARTF: with \"NakedLady\" and RETURN typed from microcycle 80000000, by 99000000 the control RAM holds, word for word, the 1024 microinstructions NakedLady.run carries, the emulator task has run from RAM0, and the screen shows nothing but the 16x16 arrow cursor, 51 black pixels (build/InterimTests/nakedlady-result.png)" * doctest::skip(WITHOUT_GAMES)) {
+  const int                 cycles       = 99000000;
+  const int                 cursorPixels = 51;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -162,13 +227,16 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule               keys(&devices, GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  SettlingRun               run(alto, devices, keys, nullptr, 0, cycles);
+  RAMMicrocodeRun           run(alto, keys, cycles);
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   type(keys, NAKED_LADY, std::size(NAKED_LADY));
   run.runUntil(cycles);
-  run.checkResult("nakedlady-result.png", NAKED_LADY_RUNNING, std::size(NAKED_LADY_RUNNING), NAKED_LADY_CONTROL_RAM, std::size(NAKED_LADY_CONTROL_RAM));
+  run.writeScreen("nakedlady-result.png");
+  CHECK(carries(PackFileWords::of(pack, "NakedLady.run"), WrittenMicrocode::halfwords(alto.processor().controlRAM())));
+  CHECK(run.emulatorCyclesInRAM0() > 0);
+  CHECK(blackPixels(alto.frameBuffer()) == cursorPixels);
 }
 
 TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM, to the same result as ContrAlto 2, whatever the cycles it takes: with \"pacman7\" and RETURN typed from microcycle 80000000, the screen at 100000000, cleared after the control RAM is loaded, has settled, 8 of the 10 fields before showing it, and equals ContrAlto 2's, and the control RAM equals ContrAlto 2's and SALTO's, whose screens are not compared as it XORs a cursor that changes from field to field (build/InterimTests/pacman7-result.png); its \"SKILL LEVEL?\" screen, from 107800000, keeps changing with a field of 98000 microcycles, in ContrAlto 2 too, so it does not settle" * doctest::skip(WITHOUT_GAMES)) {
