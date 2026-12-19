@@ -200,13 +200,17 @@ void DiskController::seek(int cylinder) {
     return;
   }
   clearKSTAT(SEEKFAIL);
-  _strobon = true;
-  _scheduler->reschedule(&_strobonTime, ADDRACK_NANOSECONDS);
+  acknowledgeAddress();
   if (cylinder == _selectedDrive->cylinder()) {
     return;
   }
   _scheduler->schedule(seekEndOf(_selectedDrive), DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder())));
   _selectedDrive->startSeek(cylinder);
+}
+
+void DiskController::acknowledgeAddress() {
+  _strobon = true;
+  _scheduler->reschedule(&_strobonTime, ADDRACK_NANOSECONDS);
 }
 
 bool DiskController::canSeek(int cylinder) const {

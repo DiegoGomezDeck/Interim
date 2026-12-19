@@ -105,6 +105,8 @@ private:
 
   void seek(int cylinder);
 
+  void acknowledgeAddress();
+
   bool canSeek(int cylinder) const;
 
   DiabloDrive* drive(DiskUnit unit);
