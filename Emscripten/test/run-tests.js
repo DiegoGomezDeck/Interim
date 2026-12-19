@@ -1340,8 +1340,8 @@ async function checkBanner(report, page, log) {
   }
   const args = await Promise.all(messages[0].args.map(arg => arg.jsonValue()));
   report.check('app: prints the banner monospace, its spaces kept: "%c" and "' + MONOSPACE + '"', args.length === 2 && args[0].startsWith('%c') && args[1] === MONOSPACE, JSON.stringify(args.slice(1)));
-  const shown = await page.evaluate(() => { const element = document.getElementById('altoBanner'); return element === null ? null : element.tagName + ':' + element.textContent; });
-  report.check('app: shows the banner on the page in a <pre>', shown === 'PRE:' + args[0].substring(2), JSON.stringify(shown === null ? null : shown.substring(0, 60)));
+  const shown = await page.evaluate(mark => document.body.innerText.includes(mark), BANNER_MARK);
+  report.check('app: keeps the banner off the page, on the console only', !shown, shown);
 }
 
 async function drives(page) {

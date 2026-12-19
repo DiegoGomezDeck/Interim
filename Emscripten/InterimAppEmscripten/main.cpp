@@ -18,7 +18,6 @@ using emscripten::val;
 
 
 static const char* const CANVAS_ID = "altoScreen";
-static const char* const BANNER_ID = "altoBanner";
 
 static PROMImageFiles*     proms = NULL;
 static DiskPackFile*       pack0 = NULL;
@@ -97,15 +96,11 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("packImage", &packImage);
 }
 
-static void showBanner(const std::string& banner) {
+static void logBanner(const std::string& banner) {
   val::global("console").call<void>("log", MonospaceConsoleText::format(banner), MonospaceConsoleText::STYLE);
-  val element = val::global("document").call<val>("getElementById", std::string(BANNER_ID));
-  if (!element.isNull()) {
-    element.set("textContent", banner);
-  }
 }
 
 int main() {
-  showBanner(AltoBanner::text());
+  logBanner(AltoBanner::text());
   return 0;
 }

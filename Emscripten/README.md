@@ -44,8 +44,8 @@ This folder is outside `cpp/`, so Babel never converts it.
     that keeps its columns.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `Interim_Emscripten` (the Facade the
     page starts).
-- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
-  in `<pre id="altoBanner">` next to the canvas), `html/index.html` (the launcher, the root of the site),
+- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message
+  to the console), `html/index.html` (the launcher, the root of the site),
   `html/alto.html` (the page that runs the Alto), `html/interim.css` (the dark look both pages share, on the
   Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
   size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
