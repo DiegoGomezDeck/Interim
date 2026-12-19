@@ -26,6 +26,9 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   360 points, and narrows them with a page narrower than an iPad mini's 744 points, as an iPhone's; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
+  `ButtonRowLayout` puts equal buttons side by side in an area, spacing apart, and finds the column under a point;
+  `HeldTouches` holds the button each finger touches and tells its `ButtonListener` when the first finger touches a
+  button and when the last lifts.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
   finds the button under a point; `MouseButtonTouches` holds the button each finger touches and tells its
   `MouseButtonListener`. `RightPanelLayout` puts the Runs button in a strip across the top of the right panel and the
