@@ -18,10 +18,13 @@ static const CGFloat TINT_ALPHA    = 0.18;
 - (instancetype)initWithKeyListener:(AltoKeyListener*)keyListener mouseButtonListener:(MouseButtonListener*)mouseButtonListener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _pasteButton  = [self buttonTitled:@"Paste" detail:@"text → Alto" tinted:[UIColor colorWithRed:0.54 green:0.71 blue:1 alpha:1]];
-    _mouseButtons = [[MouseButtonsView alloc] initWithListener:mouseButtonListener];
-    _keyboard     = [[AltoKeyboardView alloc] initWithListener:keyListener];
+    _pasteButton       = [self buttonTitled:@"Paste" detail:@"text → Alto" tinted:[UIColor colorWithRed:0.54 green:0.71 blue:1 alpha:1]];
+    _typeButton        = [self buttonTitled:@"" detail:@"" tinted:[self typeColor]];
+    _typeButton.hidden = YES;
+    _mouseButtons      = [[MouseButtonsView alloc] initWithListener:mouseButtonListener];
+    _keyboard          = [[AltoKeyboardView alloc] initWithListener:keyListener];
     [self addSubview:_pasteButton];
+    [self addSubview:_typeButton];
     [self addSubview:_mouseButtons];
     [self addSubview:_keyboard];
   }
@@ -40,6 +43,15 @@ static const CGFloat TINT_ALPHA    = 0.18;
   return button;
 }
 
+- (UIColor*)typeColor {
+  return [UIColor colorWithRed:0.55 green:0.85 blue:0.6 alpha:1];
+}
+
+- (void)offerTypeTitled:(NSString*)title detail:(NSString*)detail {
+  [self caption:_typeButton title:title detail:detail tinted:[self typeColor]];
+  _typeButton.hidden = NO;
+}
+
 - (void)caption:(UIButton*)button title:(NSString*)title detail:(NSString*)detail tinted:(UIColor*)color {
   UIColor* muted = [UIColor colorWithRed:0.6 green:0.63 blue:0.67 alpha:1];
   [button setAttributedTitle:[KeyCapCaption captionWithTitle:title detail:detail color:color detailColor:muted] forState:UIControlStateNormal];
@@ -49,6 +61,7 @@ static const CGFloat TINT_ALPHA    = 0.18;
   [super layoutSubviews];
   const KeyboardPanelLayout layout = KeyboardPanelLayout(PageGeometry::rectOf(self.bounds));
   _pasteButton.frame  = PageGeometry::cgRectOf(layout.pasteFrame());
+  _typeButton.frame   = PageGeometry::cgRectOf(layout.commandFrame());
   _mouseButtons.frame = PageGeometry::cgRectOf(layout.mouseButtonsArea());
   _keyboard.frame     = PageGeometry::cgRectOf(layout.keysArea());
 }

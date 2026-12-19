@@ -14,16 +14,22 @@
 #include "Edge.hpp"
 #include "PacedInput.hpp"
 #include "Run.hpp"
+#include "RunCommand.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 
 #include <memory>
+#include <vector>
 
 static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 
 static Run blankRun() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false, {});
+}
+
+static Run runCommanding(const std::vector<RunCommand>& commands) {
+  return Run("typed.json", "Typed", "", "", "", "Alto II XM", "1K", "", "", false, commands);
 }
 
 @interface AltoViewControllerPasteTests : XCTestCase
@@ -109,6 +115,40 @@ static Run blankRun() {
     }
   }
   return nil;
+}
+
+- (void)testHidesTypeForARunWithNoCommands {
+  [_controller offerCommandsOf:blankRun()];
+  XCTAssertTrue([self keyboardPanel].typeButton.hidden);
+}
+
+- (void)testTypeInTheKeyboardPanelTypesTheOneCommandOfTheRunAndReturnOnTheAlto {
+  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer", "a") })];
+  UIButton* type = [self keyboardPanel].typeButton;
+  XCTAssertFalse(type.hidden);
+  XCTAssertEqualObjects([type attributedTitleForState:UIControlStateNormal].string, @"Type\na");
+  [type sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  _paced->elapse(HOLD);
+  _expected.keyDown(AltoKey::A);
+  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
+}
+
+- (void)testTypeOffersTheCommandsOfTheRunAsAMenuByLabelWithTheirTexts {
+  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
+  UIButton* type = [self keyboardPanel].typeButton;
+  XCTAssertEqualObjects([type attributedTitleForState:UIControlStateNormal].string, @"Type\n2 commands");
+  XCTAssertTrue(type.showsMenuAsPrimaryAction);
+  XCTAssertEqual(type.menu.children.count, 2u);
+  XCTAssertEqualObjects(type.menu.children[1].title, @"Load the microcode");
+  XCTAssertEqualObjects(((UIAction*) type.menu.children[1]).subtitle, @"@a");
+}
+
+- (void)testTypesTheCommandChosenAndReturnOnTheAlto {
+  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Answer", "a") })];
+  [_controller typeCommandAt:1];
+  _paced->elapse(HOLD);
+  _expected.keyDown(AltoKey::A);
+  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
 }
 
 - (void)testCanPerformThePasteActionForTheMenuOfIPadOS {

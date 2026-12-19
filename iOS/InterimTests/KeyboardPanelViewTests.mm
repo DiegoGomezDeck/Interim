@@ -36,6 +36,19 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
   XCTAssertTrue(_view.pasteButton.titleLabel.adjustsFontSizeToFitWidth);
 }
 
+- (void)testHidesTypeRightOfPasteUntilARunOffersCommands {
+  XCTAssertTrue([_view.subviews containsObject:_view.typeButton]);
+  XCTAssertTrue(_view.typeButton.hidden);
+  XCTAssertTrue(CGRectEqualToRect(_view.typeButton.frame, CGRectMake(124, 4, 96, 44)), @"%@", NSStringFromCGRect(_view.typeButton.frame));
+}
+
+- (void)testShowsTypeCaptionedWithWhatItTypesOnceOffered {
+  [_view offerTypeTitled:@"Type" detail:@"resume xmsmall.boot"];
+  XCTAssertFalse(_view.typeButton.hidden);
+  XCTAssertEqualObjects([_view.typeButton attributedTitleForState:UIControlStateNormal].string, @"Type\nresume xmsmall.boot");
+  XCTAssertTrue(_view.typeButton.titleLabel.adjustsFontSizeToFitWidth);
+}
+
 - (void)testShowsRedYellowAndBlueInTheRestOfTheRow {
   UIView* mouseButtons = [self subviewOfClass:MouseButtonsView.class];
   XCTAssertTrue(CGRectEqualToRect(mouseButtons.frame, CGRectMake(240, 0, 444, 52)), @"%@", NSStringFromCGRect(mouseButtons.frame));

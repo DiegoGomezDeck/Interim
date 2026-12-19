@@ -9,6 +9,7 @@
 @class InfoView;
 
 class InputDevices_iOS;
+class Run;
 
 @protocol AltoViewControllerDelegate <NSObject>
 
@@ -29,5 +30,9 @@ class InputDevices_iOS;
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 - (void)pasteFromClipboard;
+
+- (void)offerCommandsOf:(const Run&)run;
+
+- (void)typeCommandAt:(NSInteger)index;
 
 @end

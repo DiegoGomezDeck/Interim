@@ -15,25 +15,34 @@
 #include "Edge.hpp"
 #include "InfoArea.hpp"
 #include "PanelThicknesses.hpp"
+#include "Run.hpp"
+#include "RunCommand.hpp"
+#include "RunCommandsCaption.hpp"
 
 #include <optional>
+#include <vector>
 
 static const CGFloat   SHOWN         = 1;
 static const CGFloat   HIDDEN        = 0;
 static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever it had in memory is lost.";
 
+static NSString* stringOf(const std::string& text) {
+  return [NSString stringWithUTF8String:text.c_str()];
+}
+
 @interface AltoViewController () <InfoViewDelegate>
 @end
 
 @implementation AltoViewController {
-  AltoScreenView*    _screenView;
-  InfoView*          _infoView;
-  InputDevices_iOS*  _input;
-  HardwareMouse*     _mouse;
-  TouchMouse*        _touchMouse;
-  RightPanelView*    _rightPanel;
-  KeyboardPanelView* _keyboard;
-  KeysetView*        _keyset;
+  AltoScreenView*         _screenView;
+  InfoView*               _infoView;
+  InputDevices_iOS*       _input;
+  HardwareMouse*          _mouse;
+  TouchMouse*             _touchMouse;
+  RightPanelView*         _rightPanel;
+  KeyboardPanelView*      _keyboard;
+  KeysetView*             _keyset;
+  std::vector<RunCommand> _commands;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input {
@@ -154,6 +163,42 @@ static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever 
   if (text.length > 0) {
     _input->paste(text.UTF8String);
   }
+}
+
+- (void)offerCommandsOf:(const Run&)run {
+  _commands = run.commands();
+  if (_commands.empty()) {
+    return;
+  }
+  [_keyboard offerTypeTitled:stringOf(RunCommandsCaption::title()) detail:stringOf(RunCommandsCaption::detail(_commands))];
+  if (RunCommandsCaption::isMenu(_commands)) {
+    _keyboard.typeButton.menu                     = [self commandsMenu];
+    _keyboard.typeButton.showsMenuAsPrimaryAction = YES;
+  }
+  else {
+    [_keyboard.typeButton addTarget:self action:@selector(typeTheCommand) forControlEvents:UIControlEventPrimaryActionTriggered];
+  }
+}
+
+- (UIMenu*)commandsMenu {
+  NSMutableArray<UIAction*>* actions  = [NSMutableArray array];
+  __weak AltoViewController* weakSelf = self;
+  for (size_t index = 0; index < _commands.size(); index++) {
+    UIAction* action = [UIAction actionWithTitle:stringOf(_commands[index].label()) image:nil identifier:nil handler:^(UIAction* chosen) {
+      [weakSelf typeCommandAt:(NSInteger) index];
+    }];
+    action.subtitle = stringOf(_commands[index].text());
+    [actions addObject:action];
+  }
+  return [UIMenu menuWithChildren:actions];
+}
+
+- (void)typeTheCommand {
+  [self typeCommandAt:0];
+}
+
+- (void)typeCommandAt:(NSInteger)index {
+  _input->paste(_commands.at((size_t) index).typed());
 }
 
 - (void)mouseLeftButtonPressed:(BOOL)pressed {

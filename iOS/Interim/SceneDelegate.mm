@@ -50,6 +50,7 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
   _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), _catalogue->run(index), InterimBundle::restrictedFolder());
   AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_interim->screenView() infoView:_interim->infoView() panelInfoView:_interim->panelInfoView() input:_interim->input()];
   alto.delegate                  = self;
+  [alto offerCommandsOf:_catalogue->run(index)];
   self.window.rootViewController = alto;
   _pointerMouse                  = [[PointerMouse alloc] initWithPage:alto.view screenView:_interim->screenView() pointer:_interim->pointer()];
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];

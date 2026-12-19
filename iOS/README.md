@@ -103,7 +103,10 @@ debugger with CTRL and left shift too. Abort, in red right of the space bar, hol
 finger touches it. A key is held while a finger touches it, several at once, as shift and a letter (`AltoKeyTouches`),
 and is released when the last finger on it lifts; a finger that slides keeps the key it touched first, as a finger
 resting on a real key would. Its keys go through the same `InputPacer` as those of a hardware keyboard. Paste does what
-Command-V does.
+Command-V does. Type shows only for a run with `commands` (see the web's README): captioned by `RunCommandsCaption`, it
+types the one command's text and RETURN through the same paste, or offers several as a menu, each by its label with its
+text under it, and types the one chosen. The user presses it when the Alto is ready for it: the app never types by
+itself.
 
 ## Keyset
 
