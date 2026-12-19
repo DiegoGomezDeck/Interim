@@ -66,7 +66,10 @@ sockaddr_in UDPEncapsulation::endpointOf(const std::string& address, int port) {
 int UDPEncapsulation::boundPortOf(const SocketCalls& calls, int socket) {
   sockaddr_in bound  = {};
   socklen_t   length = sizeof(bound);
-  calls.getsockname(socket, reinterpret_cast<sockaddr*>(&bound), &length);
+  if (calls.getsockname(socket, reinterpret_cast<sockaddr*>(&bound), &length) < 0) {
+    close(socket);
+    throw std::runtime_error("no UDP socket port");
+  }
   return ntohs(bound.sin_port);
 }
 

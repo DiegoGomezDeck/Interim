@@ -29,6 +29,10 @@ public:
     return fails(command == F_GETFL ? "fcntl F_GETFL" : "fcntl F_SETFL") ? -1 : SocketCalls::fcntl(socket, command, argument);
   }
 
+  int getsockname(int socket, sockaddr* address, socklen_t* length) const override {
+    return fails("getsockname") ? -1 : SocketCalls::getsockname(socket, address, length);
+  }
+
 };
 
 

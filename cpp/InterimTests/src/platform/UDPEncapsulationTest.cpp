@@ -86,3 +86,8 @@ TEST_CASE("UDPEncapsulation refuses a socket whose flags it cannot read, instead
   const UnreadableFlagsSocketCalls calls;
   CHECK_THROWS_WITH_AS(UDPEncapsulation(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT), "no non-blocking UDP socket", std::runtime_error);
 }
+
+TEST_CASE("UDPEncapsulation refuses a socket whose bound port it cannot learn, as it would not tell its own datagrams") {
+  const FailingSocketCalls calls("getsockname");
+  CHECK_THROWS_WITH_AS(UDPEncapsulation(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT), "no UDP socket port", std::runtime_error);
+}
