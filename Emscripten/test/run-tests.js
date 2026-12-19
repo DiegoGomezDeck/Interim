@@ -827,6 +827,8 @@ function testCommittedRunsMarkTheirCommands(report) {
   report.check('runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace', unmarked.length === 0, JSON.stringify(unmarked));
 }
 
+const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'BlackJack', 'breakout', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball-easy', 'Pinball', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
+
 const TYPED_COMMANDS = {
   'xmsmall.json': ['resume xmsmall.boot'],
   'xmst76.json': ['resume xmsmall.boot'],
@@ -837,7 +839,9 @@ const TYPED_COMMANDS = {
   'st80-st80src.json': ['fillram;alto80load alto.im'],
   'animation.json': ['12/18 1200', '@a', 'resume asmall.sv'],
   'music.json': ['12/18 1200', '@hh', 'resume hh.sv2'],
-  'animbkup.json': ['12/18 1300', '?']
+  'animbkup.json': ['12/18 1300', '?'],
+  'games.json': GAMES_PACK_COMMANDS,
+  'allgames.json': GAMES_PACK_COMMANDS
 };
 
 function testCommittedRunsGiveTheCommandsTheirHelpNames(report) {

@@ -76,6 +76,8 @@ TEST_CASE("RunCatalogue reads the web's xmsmall run as the iOS app boots it: the
   CHECK(found);
 }
 
+static const std::vector<std::string> GAMES_PACK_COMMANDS = {"aclock", "BootFrom AstroRoids.boot", "BattleShip", "BlackJack", "breakout", "Chess", "clock", "cutie", "dali", "dance", "equinox", "Fly", "BootFrom galaxian.boot", "Go9", "Invaders", "kal", "kal60", "kinetic4", "Life", "Life64", "MasterMind", "maze", "mazewar", "missile", "MugShot", "othello", "pacman7", "BootFrom Petal.Boot", "Pinball-easy", "Pinball", "polygons", "pool", "ppong", "rubic", "SpaceWar", "StarWars", "Trek"};
+
 static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"xmsmall.json", {"resume xmsmall.boot"}},
   {"xmst76.json", {"resume xmsmall.boot"}},
@@ -86,7 +88,9 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"st80-st80src.json", {"fillram;alto80load alto.im"}},
   {"animation.json", {"12/18 1200", "@a", "resume asmall.sv"}},
   {"music.json", {"12/18 1200", "@hh", "resume hh.sv2"}},
-  {"animbkup.json", {"12/18 1300", "?"}}
+  {"animbkup.json", {"12/18 1300", "?"}},
+  {"games.json", GAMES_PACK_COMMANDS},
+  {"allgames.json", GAMES_PACK_COMMANDS}
 };
 
 static std::vector<std::string> textsOf(const std::vector<RunCommand>& commands) {
