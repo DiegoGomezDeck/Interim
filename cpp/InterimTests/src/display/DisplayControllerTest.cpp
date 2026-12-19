@@ -4,6 +4,7 @@
 #include "cpu/Task.hpp"
 #include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
+#include "fakes/MRTWakeupObserverSpy.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -88,6 +89,25 @@ TEST_CASE("DisplayController's first vertical blank scanline comes 665 us after 
   CHECK(!rig.wakeups.hasWakeup(Task::MRT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::MRT));
+}
+
+TEST_CASE("DisplayController tells its MRT wakeup observer of every MRT wakeup, the SWAKMRT tick the Ethernet countdown wakeup EWFCT waits for (manual 7.2, 7.3 EWFCT)") {
+  const int            frameCycles = 2 * DisplayController::FIELD_CYCLES;
+  int                  mrtWakeups  = 0;
+  DisplayRig           rig;
+  MRTWakeupObserverSpy observer;
+  rig.controller.connectMRTWakeupObserver(&observer);
+  rig.runTo(FIRST_VERTICAL_SCANLINE_CYCLE - 1);
+  CHECK(observer.wakeups() == 0);
+  for (int cycle = 0; cycle < frameCycles; cycle++) {
+    rig.runTo(1);
+    if (rig.wakeups.hasWakeup(Task::MRT)) {
+      mrtWakeups++;
+      rig.wakeups.removeWakeup(Task::MRT);
+    }
+  }
+  CHECK(mrtWakeups > 0);
+  CHECK(observer.wakeups() == mrtWakeups);
 }
 
 TEST_CASE("DisplayController ends the vertical blank of an odd field after 34 scanlines, as PROM DISPL.A66 blanks the odd field, HLC1024 1, from HLC 1024 to 1091, 68 half scanlines: it wakes DHT, DWT and CURT (cycle 11304; ContrAlto 2 blanks 35)") {

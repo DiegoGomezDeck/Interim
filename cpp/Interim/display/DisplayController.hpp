@@ -9,6 +9,8 @@
 #include "display/DisplayVerticalSync.hpp"
 #include "display/DisplayWordTime.hpp"
 #include "display/FrameBuffer.hpp"
+#include "display/MRTWakeupObserver.hpp"
+#include "display/NoMRTWakeupObserver.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
@@ -63,6 +65,8 @@ private:
   bool                         _csrLoaded;
   unsigned short               _csr;
   unsigned short               _cursor;
+  NoMRTWakeupObserver          _noMRTWakeupObserver;
+  MRTWakeupObserver*           _mrtWakeupObserver;
 
   void checkDWTWakeup();
 
@@ -86,6 +90,8 @@ public:
   DisplayController(Scheduler* scheduler, PriorityEncoder* wakeups);
 
   void reset();
+
+  void connectMRTWakeupObserver(MRTWakeupObserver* observer);
 
   const FrameBuffer& frameBuffer() const;
 

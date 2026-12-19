@@ -31,7 +31,9 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _cursorX(0),
   _csrLoaded(false),
   _csr(0),
-  _cursor(0)
+  _cursor(0),
+  _noMRTWakeupObserver(),
+  _mrtWakeupObserver(&_noMRTWakeupObserver)
 {
 }
 
@@ -42,6 +44,10 @@ void DisplayController::reset() {
   _wordTime.connect(this);
   checkDWTWakeup();
   _scheduler->schedule(&_verticalBlankScanline, VERTICAL_BLANK_NANOSECONDS);
+}
+
+void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
+  _mrtWakeupObserver = observer;
 }
 
 const FrameBuffer& DisplayController::frameBuffer() const {
@@ -105,6 +111,7 @@ void DisplayController::checkDWTWakeup() {
 
 void DisplayController::wakeMRT() {
   _wakeups->assertWakeup(Task::MRT);
+  _mrtWakeupObserver->mrtWakeup();
 }
 
 void DisplayController::verticalBlankScanline(long long skew) {
