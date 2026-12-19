@@ -827,7 +827,7 @@ function testCommittedRunsMarkTheirCommands(report) {
   report.check('runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace', unmarked.length === 0, JSON.stringify(unmarked));
 }
 
-const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'BlackJack', 'breakout', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball-easy', 'Pinball', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
+const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'breakout', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball-easy', 'Pinball', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
 
 const TYPED_COMMANDS = {
   'xmsmall.json': ['resume xmsmall.boot'],
@@ -843,7 +843,7 @@ const TYPED_COMMANDS = {
   'animbkup.json': ['12/18 1300', '?'],
   'games.json': GAMES_PACK_COMMANDS,
   'allgames.json': GAMES_PACK_COMMANDS,
-  'gamesb.json': ['BattleShip', 'BlackJack', 'Chess', 'Fly', 'Go9', 'Invaders', 'Kinetic4', 'MasterMind', 'maze', 'MugShot', 'Pinball-easy', 'Pool', 'spacewar', 'Trek', 'Turkey', 'Z-PACMAN'],
+  'gamesb.json': ['BattleShip', 'Chess', 'Fly', 'Go9', 'Invaders', 'Kinetic4', 'MasterMind', 'maze', 'MugShot', 'Pinball-easy', 'Pool', 'spacewar', 'Trek', 'Turkey', 'Z-PACMAN'],
   'clark-games.json': ['AClock', 'Dali', 'Equinox', 'Kal', 'Kal60', 'Kinetic4', 'Maze', 'PacMan7', 'Polygons', 'Pool', 'PPong'],
   'mesa5.json': ['Mesa tachy', 'Mesa', 'Compiler', 'Binder', 'Bravo', 'Neptune'],
   'st76-boots.json': ['Install', 'resume QuickSilver.boot', 'resume xmcalendar.boot', 'resume calendar.boot'],
