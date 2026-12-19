@@ -22,10 +22,13 @@ static const CGRect PAGE_AROUND_THE_SCREEN      = { { 0, 0 }, { 1300, 1800 } };
 static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
 
 @interface HoverFake : UIHoverGestureRecognizer
-@property(nonatomic) CGPoint location;
+@property(nonatomic) CGPoint                  location;
+@property(nonatomic) UIGestureRecognizerState state;
 @end
 
 @implementation HoverFake
+
+@synthesize state = _state;
 
 - (CGPoint)locationInView:(UIView*)view {
   return self.location;
@@ -84,6 +87,15 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
   [self checkAltoMouseIsAtX:100 y:150];
 }
 
+- (void)testLeavesTheAltoMouseWhereItIsWhenIPadOSStopsFollowingThePointerAndPlacesItAtZero {
+  [self hoverAt:CGPointMake(200, 50 + 300)];
+  [self checkAltoMouseIsAtX:100 y:150];
+  [self hoverAt:CGPointZero state:UIGestureRecognizerStateCancelled];
+  [self checkAltoMouseIsAtX:100 y:150];
+  [self hoverAt:CGPointZero state:UIGestureRecognizerStateEnded];
+  [self checkAltoMouseIsAtX:100 y:150];
+}
+
 - (void)testFollowsThePointerWhileAMouseButtonIsDown {
   TouchFake* touch = [[TouchFake alloc] init];
   touch.location = CGPointMake(20, 50 + 40);
@@ -122,8 +134,13 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
 }
 
 - (void)hoverAt:(CGPoint)location {
+  [self hoverAt:location state:UIGestureRecognizerStateChanged];
+}
+
+- (void)hoverAt:(CGPoint)location state:(UIGestureRecognizerState)state {
   HoverFake* hover = [[HoverFake alloc] init];
   hover.location = location;
+  hover.state    = state;
   [_mouse pointerHovered:hover];
 }
 

@@ -28,7 +28,13 @@
 }
 
 - (void)pointerHovered:(UIHoverGestureRecognizer*)hover {
-  [self moveMouseTo:[hover locationInView:_screenView]];
+  if ([self isFollowing:hover]) {
+    [self moveMouseTo:[hover locationInView:_screenView]];
+  }
+}
+
+- (BOOL)isFollowing:(UIHoverGestureRecognizer*)hover {
+  return hover.state == UIGestureRecognizerStateBegan || hover.state == UIGestureRecognizerStateChanged;
 }
 
 - (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
