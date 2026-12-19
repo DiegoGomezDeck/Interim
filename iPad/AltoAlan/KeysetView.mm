@@ -50,9 +50,9 @@ static const CGFloat HELD_WHITE    = 0.6;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const KeysetLayout layout = [self layout];
-  for (int key = 0; key < KeysetLayout::KEYS; key++) {
-    _keys[key].frame = PageGeometry::cgRectOf(layout.frameOf((KeysetKey) key));
-  }
+  [self forEachKey:^(KeysetKey key, UILabel* label) {
+    label.frame = PageGeometry::cgRectOf(layout.frameOf(key));
+  }];
 }
 
 - (KeysetLayout)layout {
@@ -90,9 +90,15 @@ static const CGFloat HELD_WHITE    = 0.6;
 }
 
 - (void)showHeldKeys {
-  for (int key = 0; key < KeysetLayout::KEYS; key++) {
-    _keys[key].backgroundColor = _touches->isHeld((KeysetKey) key) ? _heldColor : _idleColor;
-  }
+  [self forEachKey:^(KeysetKey key, UILabel* label) {
+    label.backgroundColor = self->_touches->isHeld(key) ? self->_heldColor : self->_idleColor;
+  }];
+}
+
+- (void)forEachKey:(void (^)(KeysetKey key, UILabel* label))action {
+  [_keys enumerateObjectsUsingBlock:^(UILabel* label, NSUInteger index, BOOL* stop) {
+    action((KeysetKey) index, label);
+  }];
 }
 
 - (uintptr_t)keyOf:(id)touch {
