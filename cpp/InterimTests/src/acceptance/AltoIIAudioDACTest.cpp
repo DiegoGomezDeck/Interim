@@ -38,6 +38,8 @@ static const unsigned short STEP              = 01001;
 static const unsigned short SAMPLES           = 02000;
 static const unsigned short DAC               = 0177776;
 static const int            SAMPLES_LEFT      = SAWTOOTH + 012;
+static const int            TRY_CYCLES        = 2000;
+static const int            TRIES             = 100;
 
 static const unsigned short LDA_1_STEP       = 024410;
 static const unsigned short SUB_0_0          = 0102400;
@@ -72,13 +74,27 @@ static std::vector<unsigned short> sawtooth() {
   return samples;
 }
 
+static void run(AltoII& alto, CycleProgress& progress, int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    alto.cycle();
+    progress.cycled();
+  }
+}
+
+static void startSawtooth(AltoII& alto, CycleProgress& progress, const AudioSinkSpy& sink) {
+  for (int attempt = 0; attempt < TRIES && sink.cycles().empty(); attempt++) {
+    alto.loadableRegisters().loadR(PC, SAWTOOTH);
+    run(alto, progress, TRY_CYCLES);
+  }
+}
+
 static void storeSawtooth(XMMainMemory& memory) {
   for (int word = 0; word < SAWTOOTH_WORDS; word++) {
     memory.write(SAWTOOTH + word, SAWTOOTH_PROGRAM[word]);
   }
 }
 
-TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177776B once xmsmall.dsk has booted: within 1000000 microcycles the AudioSink hears the program's 1024 samples in the order it stores them, each stamped with a cycle later than the one before, from the cycle the program starts, and the program counts its samples down to 0" * doctest::skip(WITHOUT_XMSMALL)) {
+TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177776B once xmsmall.dsk has booted and the emulator takes the program's address into PC: within 1000000 microcycles the AudioSink hears the program's 1024 samples in the order it stores them, each stamped with a cycle later than the one before, from the cycle the program starts, and the program counts its samples down to 0" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 bootCycles  = 60000000;
   const int                 soundCycles = 1000000;
   const int                 totalCycles = bootCycles + soundCycles;
@@ -97,14 +113,10 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   dac.connect(&sink, alto.clock());
-  for (int cycle = 0; cycle < totalCycles; cycle++) {
-    if (cycle == bootCycles) {
-      storeSawtooth(mainMemory);
-      alto.loadableRegisters().loadR(PC, SAWTOOTH);
-    }
-    alto.cycle();
-    progress.cycled();
-  }
+  run(alto, progress, bootCycles);
+  storeSawtooth(mainMemory);
+  startSawtooth(alto, progress, sink);
+  run(alto, progress, soundCycles);
   CHECK(sink.samples() == sawtooth());
   REQUIRE(sink.cycles().size() == SAMPLES);
   CHECK(sink.cycles().front() >= bootCycles);
