@@ -33,7 +33,7 @@ host shares (`cpp/InterimHost`), with
   `build/InterimTests/display.png` (`FrameBufferPNGFile` in `src/platform/`). `AltoIISmalltalk76Test` types
   `resume xmsmall.boot` at that Executive through `InputDevices` with a `KeySchedule`, boots Smalltalk-76 and writes
   its screen as `build/InterimTests/smalltalk-76.png`; then it moves the mouse every way and clicks RED and YELLOW,
-  and writes the screen as `build/InterimTests/smalltalk-76-mouse.png`. `AltoIIHashes` gives the state, S, memory and frame hashes that
+  and writes the screen as `build/InterimTests/smalltalk-76-mouse.png`. `AltoIIHashes` gives the state, memory and frame hashes that
   ContrAlto 2's oracle prints for the same cycles. The boots of tens of millions of microcycles
   print "  20M/60M cycles · 7.1 Mcycles/s · 1.21× real time" every 10 million (`CycleProgress` in `src/progress/`):
   the speed since the boot started (`EmulationSpeed`, timed by `SteadyClock`), against a real Alto's 170 ns microcycle.

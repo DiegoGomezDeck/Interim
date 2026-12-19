@@ -17,22 +17,6 @@ void AltoIIHashes::addState(FNV1a& hash, const Processor& processor) {
   }
 }
 
-unsigned int AltoIIHashes::state(const Processor& processor) {
-  FNV1a hash;
-  addState(hash, processor);
-  return hash.hash();
-}
-
-unsigned int AltoIIHashes::s(const Processor& processor) {
-  FNV1a hash;
-  for (int bank = 0; bank < S_BANKS; bank++) {
-    for (int rsel = 0; rsel < R_COUNT; rsel++) {
-      hash.addWord16(processor.registers().s(bank, rsel));
-    }
-  }
-  return hash.hash();
-}
-
 unsigned int AltoIIHashes::memory(const MainMemory& mainMemory) {
   FNV1a hash;
   for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {

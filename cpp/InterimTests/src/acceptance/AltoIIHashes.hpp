@@ -12,7 +12,6 @@
 class AltoIIHashes {
 private:
   static const int R_COUNT           = 32;
-  static const int S_BANKS           = 8;
   static const int TRUE_MEMORY_WORDS = 0177000;
   static const int CONTROL_RAM_WORDS = 1024;
   static const int WORD_BYTES        = 4;
@@ -28,10 +27,6 @@ private:
 
 public:
   static void addState(FNV1a& hash, const Processor& processor);
-
-  static unsigned int state(const Processor& processor);
-
-  static unsigned int s(const Processor& processor);
 
   static unsigned int memory(const MainMemory& mainMemory);
 
