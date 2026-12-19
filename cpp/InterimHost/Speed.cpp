@@ -6,8 +6,7 @@
 
 
 static const double MILLIS_PER_SECOND      = 1000;
-static const double NANOSECONDS_PER_SECOND = 1000000000;
-static const double REAL_CYCLES_PER_SECOND = NANOSECONDS_PER_SECOND / AltoTiming::CYCLE_NANOSECONDS;
+static const double REAL_CYCLES_PER_SECOND = static_cast<double>(AltoTiming::NANOSECONDS_PER_SECOND) / AltoTiming::CYCLE_NANOSECONDS;
 static const double SHOWN_RATIO_STEPS      = 100;
 
 Speed::Speed(long long cycles, double millis, int frames, double frameMillis) :

@@ -3,9 +3,6 @@
 
 
 class PlaybackClock {
-public:
-  static constexpr long long NANOSECONDS_PER_SECOND = 1000000000;
-
 private:
   const long long _cycleUnits;
   long long       _cycle;

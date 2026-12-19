@@ -15,7 +15,7 @@ long long PlaybackClock::cycle() const {
 }
 
 void PlaybackClock::advance() {
-  _units += NANOSECONDS_PER_SECOND;
+  _units += AltoTiming::NANOSECONDS_PER_SECOND;
   _cycle += _units / _cycleUnits;
   _units %= _cycleUnits;
 }

@@ -5,9 +5,8 @@
 #include <algorithm>
 
 
-static const double NANOSECONDS_PER_MILLI = 1000000;
-static const double CYCLES_PER_MILLI      = NANOSECONDS_PER_MILLI / AltoTiming::CYCLE_NANOSECONDS;
-static const double NO_MILLIS             = 0;
+static const double CYCLES_PER_MILLI = static_cast<double>(AltoTiming::NANOSECONDS_PER_MILLI) / AltoTiming::CYCLE_NANOSECONDS;
+static const double NO_MILLIS        = 0;
 
 RealTimePacer::RealTimePacer() :
   _started(false),
