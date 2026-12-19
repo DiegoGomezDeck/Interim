@@ -12,6 +12,8 @@ public:
 
   static std::string diExSysFont();
 
+  static std::string cream10();
+
   static bool present();
 
 };

@@ -17,6 +17,10 @@ std::string AltoFonts::diExSysFont() {
   return InterimResources::folder() + "/restricted/chm/_cd8_/alto/sysfont.al!2";
 }
 
+std::string AltoFonts::cream10() {
+  return InterimResources::folder() + "/restricted/chm/Indigo/AltoFonts/Cream10.al!2";
+}
+
 bool AltoFonts::present() {
-  return std::filesystem::is_regular_file(gacha10()) && std::filesystem::is_regular_file(gacha12VeryThin()) && std::filesystem::is_regular_file(diExSysFont());
+  return std::filesystem::is_regular_file(gacha10()) && std::filesystem::is_regular_file(gacha12VeryThin()) && std::filesystem::is_regular_file(diExSysFont()) && std::filesystem::is_regular_file(cream10());
 }
