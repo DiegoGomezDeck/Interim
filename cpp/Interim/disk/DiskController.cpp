@@ -229,16 +229,16 @@ void DiskController::disableSeclate() {
 
 void DiskController::sectorPulse(long long skew) {
   nextSector();
+  _scheduler->schedule(&_sectorPulse, SECTOR_NANOSECONDS - skew);
   if (strobon()) {
-    _scheduler->schedule(&_sectorPulse, SECTOR_NANOSECONDS - skew);
     return;
   }
   setSTSKENA();
   _seclate        = false;
   _seclateEnabled = true;
   clearKSTAT(DATALATE);
-  _scheduler->schedule(&_wordTime, WORD_NANOSECONDS);
-  _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS);
+  _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
+  _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS - skew);
 }
 
 void DiskController::setSTSKENA() {
@@ -264,8 +264,6 @@ void DiskController::wordTime(long long skew) {
   _sectorWordTime++;
   if (_sectorWordTime < DiabloDrive::WORD_TIMES) {
     _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
-  } else {
-    _scheduler->schedule(&_sectorPulse, skew);
   }
 }
 

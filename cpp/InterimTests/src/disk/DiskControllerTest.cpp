@@ -52,9 +52,9 @@ static void run(Scheduler& scheduler, int cycles) {
   }
 }
 
-TEST_CASE("DiskController's next sector pulse comes after the 347 word times of the sector, 9606 ns each, as ContrAlto 2 times it: sector 2 at the end of cycle 19610, sector 3 at the end of cycle 39219") {
-  const int            sector2Cycle = 19610;
-  const int            sector3Cycle = 39219;
+TEST_CASE("DiskController's next sector pulse follows the fixed 3333333 ns sector period: sector 2 at the end of cycle 19608, sector 3 at the end of cycle 39216, diverging from ContrAlto 2's 19610 and 39219") {
+  const int            sector2Cycle = 19608;
+  const int            sector3Cycle = 39216;
   const int            sector1      = 1;
   const int            sector2      = 2;
   const int            sector3      = 3;
@@ -72,8 +72,22 @@ TEST_CASE("DiskController's next sector pulse comes after the 347 word times of 
   CHECK(sectorOf(controller) == sector3);
 }
 
-TEST_CASE("DiskController sets KSTAT's DATALATE (S[11]) 86 us after a sector pulse when KSEC has not run: SECLATE, ContrAlto 2's 74123 delay (KSTAT 17460B after cycle 507)") {
-  const int            seclateCycle = 507;
+TEST_CASE("DiskController's sector pulses keep the drive's fixed sector period, 12 sectors in 40 ms as manual §6.0 gives it, whatever the rounding of word times to cycles: the 120th pulse after the first lands in cycle 2352941, on the 3.333 ms grid") {
+  const int       pulse120Cycle = 2352941;
+  const int       sector0       = 0;
+  const int       sector1       = 1;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  controller.reset();
+  run(scheduler, pulse120Cycle - 1);
+  CHECK(sectorOf(controller) == sector0);
+  scheduler.cycle();
+  CHECK(sectorOf(controller) == sector1);
+}
+
+TEST_CASE("DiskController sets KSTAT's DATALATE (S[11]) 86 us after a sector pulse when KSEC has not run: SECLATE, ContrAlto 2's 74123 delay counted from the fixed sector period: KSTAT 17460B after cycle 506, diverging from ContrAlto 2's cycle 507") {
+  const int            seclateCycle = 506;
   const unsigned short dataLate     = 020;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -98,8 +112,8 @@ TEST_CASE("DiskController keeps DATALATE clear when KSEC runs within 86 us of th
   CHECK((controller.kstat() & dataLate) == 0);
 }
 
-TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB with the crystal clock (BCLKSRC 0): the first word time ends cycle 58") {
-  const int            firstWordCycle = 58;
+TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB with the crystal clock (BCLKSRC 0): the first word time, counted from the fixed sector period, ends cycle 57, diverging from ContrAlto 2's cycle 58") {
+  const int            firstWordCycle = 57;
   const unsigned short allClear       = 0;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
