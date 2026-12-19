@@ -10,16 +10,24 @@ A Xerox Alto emulator, named for Alan Kay, aiming to run all Alto software and e
 
 ## Status
 
-Starting. Nothing runs yet.
+Interim boots the Alto OS and its Executive from Diablo packs and runs:
 
-## Emulated hardware (planned)
+- Smalltalk-72: the Music System (FM synthesis in microcode, through the audio DAC) and the Animation System, on the Alto I.
+- Smalltalk-76 (`resume xmsmall.boot`) and Smalltalk-80 (with the 3K control RAM), on the Alto II XM.
+- The packs of Bravo X, Laurel and Draw, Mesa, BCPL and the games (`aclock`, Fly, Invaders, Pinball, Trek...).
+- The Xerox diagnostics DMT, MADTEST, DiEx and BFSTest, which pass.
 
-- Alto I and Alto II XM CPU, microcode ROM and control RAM
-- 256 KW of main memory in 64 KW banks
-- Two Diablo 31/44 drives
+The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see [Hosts](#hosts)).
+
+## Emulated hardware
+
+- Alto I and Alto II XM: CPU, microcode PROMs (with the dispatch PROM) and control RAM of 1K or 3K
+- Main memory: one bank on the Alto I, 256 KW in four 64 KW banks on the Alto II XM
+- Two Diablo 31 or 44 drives
 - Display, cursor, keyboard, mouse and keyset
-- Audio DAC (Smalltalk-72 Music System)
-- Ethernet (later)
+- Audio DAC at 177776B (the Smalltalk-72 Music System)
+- Ethernet controller, with an in-process hub and ContrAlto's UDP encapsulation; no host connects it to a network yet
+- Trident and Orbit: a STARTF to them answers as an Alto with no such device attached
 
 ## Design
 
@@ -27,9 +35,75 @@ Starting. Nothing runs yet.
 - Each platform supplies a thin host behind small pure interfaces (display, input, storage, timer, audio) and drives the emulation loop.
 - Test-driven, in small steps, with the simplest design that works.
 
-## Disk images and ROMs
+## Layout
 
-Not included. Alto disk images and PROM contents are available from bitsavers.org and the Computer History Museum's Xerox Alto archive.
+| Folder | What |
+|---|---|
+| `cpp/Interim` | The core, the only code Babel converts |
+| [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
+| [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, runs, input pacing, activity, panel layout |
+| [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
+| `cpp/InterimTools` | Native tools (`dsk-ls`) |
+| [`Emscripten`](Emscripten/README.md) | The web host and its run files |
+| [`iOS`](iOS/README.md) | The iPad and iPhone app |
+| `java/InterimSDK` | The core converted to Java by Babel (`com.consultar.interim`) |
+| `java/InterimBabel` | The Babel conversion for Interim |
+| [`resources`](resources/README.md) | ROMs, disks and archives, fetched locally, never in git |
+| `tools` | Download, run-list and bundling scripts, and the tests of every script |
+
+## Hosts
+
+- **Web** ([Emscripten/README.md](Emscripten/README.md)): the core in WebAssembly drawing on a canvas. The launcher at
+  the site's root shows the featured runs as cards, with Show all runs for the rest; `alto.html?run=...` boots one,
+  shows a splash until the first frame, and has the Drives, Status and Mouse panels, the hardware activity panel, the
+  run's help and a button that types its `commands`. A run is a JSON file in
+  `Emscripten/InterimAppEmscripten/html/runs/` naming the system (Alto I or Alto II XM), the control RAM and the packs.
+- **iPad and iPhone** ([iOS/README.md](iOS/README.md)): one UIKit app, `iOS/Interim.xcodeproj`, that lists the same
+  runs and bundles their packs locally, with edge panels for the Alto keyboard, the keyset, the mouse buttons and the
+  run's info, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad.
+- **InterimHost** ([cpp/InterimHost/README.md](cpp/InterimHost/README.md)): the portable C++ both hosts share, tested
+  with the rest.
+- **Java**: only the SDK for now. `./convert.sh` regenerates `java/InterimSDK` from the core and `./java-compile.sh`
+  compiles it; there is no Java host yet.
+
+## Disk images, ROMs and documents
+
+None are in git (see [resources/README.md](resources/README.md)).
+
+- `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
+  into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
+- `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
+  schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
+  checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.
+
+## Build and test
+
+Run from the repository root:
+
+| Script | What |
+|---|---|
+| `./test.sh [debug\|release]` | Builds and runs the C++ tests in parallel (debug by default, with sanitizers) |
+| `./verify.sh` | Runs the tests of the scripts (`tools/tests/*-test.sh`) |
+| `./benchmark.sh` | Boots xmsmall.dsk for 60M microcycles in release and prints the speed |
+| `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |
+| `./test-wasm.sh [release\|debug]` | Builds and runs the web host's unit and browser tests |
+| `./serve-wasm.sh [release\|debug] [port]` | Serves the page at `http://127.0.0.1:8000/` with the local `resources/restricted` |
+| `./convert.sh` | Converts the core to Java with Babel and formats it |
+| `./java-compile.sh` | Compiles the Java SDK with `-Xlint:all -Werror` |
+| `./format-java.sh [--check]` | Formats the handwritten Java with the project's Eclipse formatter |
+| `./apply-patches.sh tmp/<name>.mbox "<message>"` | Applies an mbox, runs only the checks its changes need, commits the regenerated Java SDK and pushes |
+| `./clean.sh` | Removes `build/` |
+
+Environment variables:
+
+- `CONTAINER_RUNTIME=docker` (or `podman`): the wasm build and browser tests run in the emscripten/emsdk and Playwright
+  images; without it they need `em++`, `node` and playwright-core locally. `apply-patches.sh` uses docker by default.
+- `INTERIM_RESOURCES`: where the tests and `serve-wasm.sh` find `resources/` (by default the checkout's).
+- `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest).
+- `INTERIM_CONCURRENT_CHECKS`: how many browser checks run at once (4 by default).
+- `BABEL_HOME` and `BROWNIELIBS_HOME`: Babel and the Java formatter, by default next to the checkout.
+
+Tests that need the ROMs or disks are skipped, with a message, when `resources/` lacks them.
 
 ## Tools
 
@@ -38,13 +112,25 @@ Not included. Alto disk images and PROM contents are available from bitsavers.or
   the leader page, ISO 8601 in UTC, as the Alto counts them from 1901 in GMT; an Alto whose clock was never set
   counts from 0 at boot, hence the times early in 1901; empty when never set; Alto file names hold only letters,
   digits and `+-.!$`, never a comma). It builds the native tool (`cpp/InterimTools`) when needed.
+- `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
+- `tools/list-runs.sh runs/` prints the run files of a folder as a JSON list, the web launcher's `runs/index.json`.
+- `tools/bundle-runs.sh runs/ restricted/ bundle/` copies the runs and the packs and screenshots they name into the
+  iOS app's bundle.
 
 ## References
 
-- [ContrAlto 2](https://github.com/jdersch/Contralto2) by Josh Dersch, the reference emulator (BSD-3-Clause)
-- [MAME alto2](https://github.com/mamedev/mame/tree/master/src/devices/cpu/alto2), for the hardware structure
-- [Bitsavers Alto documentation](http://www.bitsavers.org/pdf/xerox/alto/)
-- [CHM Xerox Alto file system archive](https://xeroxalto.computerhistory.org/)
+In order of authority, when they disagree:
+
+1. The original ROMs and PROMs, and the original disk packs with their software and diagnostics:
+   [bitsavers Alto firmware and disk images](http://www.bitsavers.org/bits/Xerox/Alto/),
+   [CHM Xerox Alto file system archive](https://xeroxalto.computerhistory.org/),
+   [alto_files](https://github.com/hsnaves/alto_files) (a mirror of both).
+2. The original documentation: the Alto Hardware Manual, schematics and microcode sources
+   ([bitsavers Alto documentation](http://www.bitsavers.org/pdf/xerox/alto/)).
+3. Other emulators, none above the others:
+   - [ContrAlto 2](https://github.com/jdersch/Contralto2) by Josh Dersch (BSD-3-Clause), the cycle-exact regression oracle
+   - SALTO, the simulator built from the PROMs and schematics (in alto_files, `bitsavers/simulator/salto`; GPL, read only)
+   - [MAME alto2](https://github.com/mamedev/mame/tree/master/src/devices/cpu/alto2), derived from SALTO
 
 ## License
 
