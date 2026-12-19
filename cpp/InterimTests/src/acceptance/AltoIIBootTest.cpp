@@ -86,7 +86,7 @@ TEST_CASE("Alto II boot with the disk sector task's wakeup as ContrAlto raises i
   processor.configureDispatchPROM(dispatch.prom());
   addState(trace, processor);
   processor.cycle();
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   for (int cycle = 1; cycle < cycles; cycle++) {
     addState(trace, processor);
     processor.cycle();

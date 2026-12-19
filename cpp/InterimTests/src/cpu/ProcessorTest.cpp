@@ -543,7 +543,7 @@ TEST_CASE("Processor MAR_ in a task other than the emulator starts a reference i
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
   TaskSpecificFunctionsSpy   ksec(0);
   processor.connect(Task::KSEC, &ksec);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   mainMemory.write(ksecBank, banks);
   processor.loadableRegisters().loadR(r5, address);
   for (int cycle = 0; cycle < 5; cycle++) {
@@ -723,10 +723,10 @@ TEST_CASE("Processor completes a software boot by starting every task again at i
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
-  processor.removeWakeup(Task::KSEC);
+  processor.priorityEncoder()->removeWakeup(Task::KSEC);
   for (int cycle = 0; cycle < ksecCycles; cycle++) {
     processor.cycle();
   }
@@ -825,7 +825,7 @@ TEST_CASE("Processor completes a software boot leaving the disk word task's wake
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
-  processor.assertWakeup(Task::KWD);
+  processor.priorityEncoder()->assertWakeup(Task::KWD);
   processor.cycle();
   processor.cycle();
   CHECK(processor.priorityEncoder()->hasWakeup(Task::KWD));
@@ -859,10 +859,10 @@ TEST_CASE("Processor completes a software boot after the emulator's next microin
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
-  processor.removeWakeup(Task::KSEC);
+  processor.priorityEncoder()->removeWakeup(Task::KSEC);
   processor.cycle();
   CHECK(processor.onDeckTask() == Task::KSEC);
   CHECK(processor.onDeckAddress() == ksecTask);
@@ -891,7 +891,7 @@ TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F
     memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
     XMMainMemory mainMemory(&NO_DEVICES);
     Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-    processor.assertWakeup(Task::KSEC);
+    processor.priorityEncoder()->assertWakeup(Task::KSEC);
     processor.cycle();
     processor.cycle();
     CHECK_THROWS_AS(processor.cycle(), std::logic_error);
@@ -1374,7 +1374,7 @@ TEST_CASE("Processor TASK loads the current task register, at the end of the mic
   memory.store(EMULATOR_START, TASK_SWITCH);
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   CHECK(processor.currentTask() == Task::EMULATOR);
   processor.cycle();
   CHECK(processor.currentTask() == Task::KSEC);
@@ -1385,9 +1385,9 @@ TEST_CASE("Processor TASK switches to the highest-priority task requesting a wak
   memory.store(EMULATOR_START, TASK_SWITCH);
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
-  processor.assertWakeup(Task::DWT);
-  processor.assertWakeup(Task::MRT);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::DWT);
+  processor.priorityEncoder()->assertWakeup(Task::MRT);
   processor.cycle();
   CHECK(processor.currentTask() == Task::DWT);
 }
@@ -1405,7 +1405,7 @@ TEST_CASE("Processor keeps the current task without TASK, even when a higher-pri
   MicroInstructionMemoryFake memory;
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   CHECK(processor.currentTask() == Task::EMULATOR);
 }
@@ -1415,9 +1415,9 @@ TEST_CASE("Processor TASK goes to a lower-priority task once the higher one remo
   memory.store(EMULATOR_START, TASK_SWITCH);
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
-  processor.assertWakeup(Task::DWT);
-  processor.removeWakeup(Task::DWT);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::DWT);
+  processor.priorityEncoder()->removeWakeup(Task::DWT);
   processor.cycle();
   CHECK(processor.currentTask() == Task::KSEC);
 }
@@ -1426,7 +1426,7 @@ TEST_CASE("Processor refuses to remove the emulator's wakeup: the emulator is al
   MicroInstructionMemoryFake memory;
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory);
-  CHECK_THROWS_AS(processor.removeWakeup(Task::EMULATOR), std::logic_error);
+  CHECK_THROWS_AS(processor.priorityEncoder()->removeWakeup(Task::EMULATOR), std::logic_error);
 }
 
 TEST_CASE("Processor runs one more microinstruction of the old task after TASK, as the manual's A-F and J-M table shows") {
@@ -1459,14 +1459,14 @@ TEST_CASE("Processor runs one more microinstruction of the old task after TASK, 
   memory.store(l, withNext(NO_OPERATION, m));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   for (int row = 0; row < rows; row++) {
     CHECK(memory.lastRead() == executing[row]);
     processor.cycle();
     CHECK(memory.lastRead() == fetching[row]);
     CHECK(processor.mpc(mpcTask[row]) == mpc[row]);
     if (row == jRow) {
-      processor.removeWakeup(Task::KSEC);
+      processor.priorityEncoder()->removeWakeup(Task::KSEC);
     }
   }
 }
@@ -1484,7 +1484,7 @@ TEST_CASE("Processor lets a NEXT modification in the microinstruction after TASK
   memory.store(j, withNext(NO_OPERATION, k));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
   CHECK(processor.mpc(Task::KSEC) == modified);
@@ -1510,7 +1510,7 @@ TEST_CASE("Processor keeps M when a task that is not RAM-related loads L") {
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
   processor.cycle();
@@ -1526,7 +1526,7 @@ TEST_CASE("Processor runs the microinstruction after TASK as the old task: it lo
   memory.store(d, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
   CHECK(processor.currentTask() == Task::KSEC);
@@ -1555,16 +1555,16 @@ TEST_CASE("Processor ignores TASK in the first microinstruction of a task after 
   memory.store(KSEC_START, withNext(TASK_SWITCH, k));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
-  processor.assertWakeup(Task::DWT);
+  processor.priorityEncoder()->assertWakeup(Task::DWT);
   processor.cycle();
   CHECK(processor.currentTask() == Task::KSEC);
 }
 
 static void runFirstKSECInstruction(Processor& processor) {
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
   processor.cycle();
@@ -1647,8 +1647,8 @@ TEST_CASE("Processor configured as an Alto I signals BLOCK to the memory refresh
   processor.configureSystemType(&altoI);
   altoIIXM.connect(Task::MRT, &altoIIXMFunctions);
   processor.connect(Task::MRT, &functions);
-  altoIIXM.assertWakeup(Task::MRT);
-  processor.assertWakeup(Task::MRT);
+  altoIIXM.priorityEncoder()->assertWakeup(Task::MRT);
+  processor.priorityEncoder()->assertWakeup(Task::MRT);
   for (int cycle = 0; cycle < cycles; cycle++) {
     altoIIXM.cycle();
     processor.cycle();
@@ -1680,7 +1680,7 @@ TEST_CASE("Processor refuses the task-specific bus sources of tasks whose device
     memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, bs, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
     XMMainMemory mainMemory(&NO_DEVICES);
     Processor    processor(&memory, &NO_CONSTANTS, &mainMemory);
-    processor.assertWakeup(Task::KSEC);
+    processor.priorityEncoder()->assertWakeup(Task::KSEC);
     processor.cycle();
     processor.cycle();
     CHECK_THROWS_AS(processor.cycle(), std::logic_error);
@@ -1756,7 +1756,7 @@ TEST_CASE("Processor tells a task's functions when the processor switches to the
   Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   CHECK(functions.switches() == 0);
   processor.cycle();
@@ -1783,7 +1783,7 @@ TEST_CASE("Processor tells the executing task's functions every cycle it execute
   Processor                processor(&memory, &NO_CONSTANTS, &mainMemory);
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
   CHECK(functions.executions() == 0);
@@ -2028,7 +2028,7 @@ TEST_CASE("Processor leaves F1s 10B to 13B to the task-specific functions of tas
     TaskSpecificFunctionsSpy functions(0);
     processor.connect(Task::KSEC, &functions);
     processor.loadableRegisters().loadR(R0, word);
-    processor.assertWakeup(Task::KSEC);
+    processor.priorityEncoder()->assertWakeup(Task::KSEC);
     for (int cycle = 0; cycle < cycles; cycle++) {
       processor.cycle();
     }
@@ -2055,13 +2055,13 @@ TEST_CASE("Processor keeps the emulator's RDRAM for the emulator's following mic
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
   processor.loadableRegisters().loadR(ac1, highHalfAddress);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
   processor.cycle();
   processor.cycle();
   CHECK(processor.registers().l() == allOnes);
-  processor.removeWakeup(Task::KSEC);
+  processor.priorityEncoder()->removeWakeup(Task::KSEC);
   while (processor.onDeckTask() != Task::EMULATOR) {
     processor.cycle();
   }
@@ -2090,11 +2090,11 @@ TEST_CASE("Processor loads the control RAM address register whenever any task lo
   processor.loadableRegisters().loadR(ac0, high);
   processor.loadableRegisters().loadR(ac1, loca);
   processor.loadableRegisters().loadR(ac3, low);
-  processor.assertWakeup(Task::KSEC);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
   processor.cycle();
-  processor.removeWakeup(Task::KSEC);
+  processor.priorityEncoder()->removeWakeup(Task::KSEC);
   while (processor.onDeckTask() != Task::EMULATOR) {
     processor.cycle();
   }
@@ -2156,7 +2156,7 @@ TEST_CASE("Processor keeps the system clock running after F1s 11B and 12B of a t
     TaskSpecificFunctionsSpy functions(0);
     processor.connect(Task::KSEC, &functions);
     processor.loadableRegisters().loadR(R0, word);
-    processor.assertWakeup(Task::KSEC);
+    processor.priorityEncoder()->assertWakeup(Task::KSEC);
     processor.cycle();
     processor.cycle();
     processor.cycle();
