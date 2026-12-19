@@ -55,7 +55,9 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   does), its drives, and how the iPad's fingers, mouse and keyboard work the Alto. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
 - Running: `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
-  the `Alto` to run; the `Alto` halts at what is not emulated yet and keeps why.
+  the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
+  ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws
+  nothing.
 - Runs: `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
   type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it).
 - Speed: `Speed`, `SpeedMeter`, `SpeedText`.
