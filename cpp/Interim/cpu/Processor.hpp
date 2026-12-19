@@ -72,7 +72,6 @@ private:
 
   void reportMemoryWaitDuringClockStop(const MicroInstruction& instruction, Task task) const;
 
-  bool readsMD(const MicroInstruction& instruction) const;
   bool waitsForReadMD(const MicroInstruction& instruction) const;
 
   bool loadsMD(const MicroInstruction& instruction) const;

@@ -148,3 +148,14 @@ TEST_CASE("MicroInstruction loads R for BS LoadR, unless F1 or F2 is CONSTANT: t
   CHECK_FALSE(MicroInstruction(loadRConstantF2).loadsR());
   CHECK_FALSE(MicroInstruction(readR).loadsR());
 }
+
+TEST_CASE("MicroInstruction reads MD for BS ReadMD, unless F1 or F2 is CONSTANT: then the bus source is not decoded (manual 2.1)") {
+  const unsigned int readMD           = 0x00500000u;
+  const unsigned int readMDConstantF1 = 0x00570000u;
+  const unsigned int readMDConstantF2 = 0x00507000u;
+  const unsigned int loadR            = 0x00100000u;
+  CHECK(MicroInstruction(readMD).readsMD());
+  CHECK_FALSE(MicroInstruction(readMDConstantF1).readsMD());
+  CHECK_FALSE(MicroInstruction(readMDConstantF2).readsMD());
+  CHECK_FALSE(MicroInstruction(loadR).readsMD());
+}

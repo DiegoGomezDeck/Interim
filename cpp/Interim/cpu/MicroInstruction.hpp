@@ -71,6 +71,8 @@ public:
 
   bool loadsR() const;
 
+  bool readsMD() const;
+
   bool loadTFromALU() const;
 
   int constantAddress() const;

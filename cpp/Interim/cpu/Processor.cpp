@@ -193,12 +193,8 @@ void Processor::reportMemoryWaitDuringClockStop(const MicroInstruction& instruct
   }
 }
 
-bool Processor::readsMD(const MicroInstruction& instruction) const {
-  return instruction.bs() == BusSource::READ_MD && !instruction.readsConstant();
-}
-
 bool Processor::waitsForReadMD(const MicroInstruction& instruction) const {
-  return readsMD(instruction) || (loadsMD(instruction) && instruction.bs() == BusSource::READ_MD);
+  return instruction.readsMD() || (loadsMD(instruction) && instruction.bs() == BusSource::READ_MD);
 }
 
 bool Processor::loadsMD(const MicroInstruction& instruction) const {
@@ -327,7 +323,7 @@ unsigned short Processor::constant(const MicroInstruction& instruction) const {
 }
 
 unsigned short Processor::busSource(const MicroInstruction& instruction, Task task) {
-  if (readsMD(instruction)) {
+  if (instruction.readsMD()) {
     return _memoryInterface->readMD();
   }
   if (instruction.hasTaskSpecificBS()) {
