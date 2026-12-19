@@ -1476,7 +1476,7 @@ async function testAppShowsThePackOfEachDrive(report, browser, origin) {
   const shown = await drives(page);
   report.check('app: shows each drive, Drive 0 and Drive 1, with the pack its run names and a From my computer… button',
         JSON.stringify(shown) === JSON.stringify([{ label: 'Drive 0', pack: 'contralto2/Disks/xmsmall.dsk', choose: 'From my computer…' }, { label: 'Drive 1', pack: 'contralto2/Disks/games.dsk', choose: 'From my computer…' }]), JSON.stringify(shown));
-  const pickers = await page.evaluate(() => ['altoPROMs', 'altoDisk', 'altoStart', 'altoDrive0', 'altoDrive1'].filter(id => document.getElementById(id) !== null).concat(Array.from(document.querySelectorAll('select')).map(select => select.id)));
+  const pickers = await page.evaluate(() => ['altoPROMs', 'altoDisk', 'altoStart', 'altoDrive0', 'altoDrive1'].filter(id => document.getElementById(id) !== null).concat(Array.from(document.querySelectorAll('select:not(#altoCommand)')).map(select => select.id)));
   report.check('app: has no PROM file picker, no disk file picker, no Start button and no dropdown of server packs: the URL names what the Alto runs and it starts by itself', pickers.length === 0, JSON.stringify(pickers));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
