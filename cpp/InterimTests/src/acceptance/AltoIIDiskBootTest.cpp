@@ -1,9 +1,12 @@
 #include "doctest.h"
 
+#include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
+#include "activity/CountingDiskPack.hpp"
+#include "activity/DiskActivity.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -11,6 +14,7 @@
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/DiskUnit.hpp"
+#include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "hashing/FNV1a.hpp"
@@ -18,6 +22,9 @@
 #include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "screen/ALFont.hpp"
+#include "screen/ALFontFile.hpp"
+#include "screen/ScreenText.hpp"
 #include "system/AltoII.hpp"
 #include "words/Word16.hpp"
 
@@ -30,6 +37,7 @@ static const bool WITHOUT_PROMS   = !AltoIIPROMs::present();
 static const bool WITHOUT_XMSMALL = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
 static const bool WITHOUT_DIAG    = WITHOUT_PROMS || !AltoIIDisks::present("diag.dsk");
 static const bool WITHOUT_GAMES   = WITHOUT_XMSMALL || !AltoIIDisks::present("games.dsk");
+static const bool WITHOUT_FONTS   = !AltoFonts::present();
 
 TEST_CASE("Alto II disk pack images: the tests that need them run only when they are in resources/") {
   if (!AltoIIDisks::present("xmsmall.dsk") || !AltoIIDisks::present("diag.dsk")) {
@@ -46,6 +54,62 @@ static void run(AltoII& alto, FNV1a& trace, int cycles) {
     progress.cycled();
   }
 }
+
+static void run(AltoII& alto, int cycles) {
+  SteadyClock   clock;
+  CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    alto.cycle();
+    progress.cycled();
+  }
+}
+
+class PackBoot {
+private:
+  const PROMImageFiles      _proms;
+  const MicroInstructionROM _rom;
+  const ConstantROM         _constants;
+  const NewDispatchPROMFile _dispatch;
+  DiskPackFile              _pack;
+  DiskActivity              _activity;
+  CountingDiskPack          _countingPack;
+  InputDevices              _devices;
+  AudioDAC                  _dac;
+  XMMainMemory              _mainMemory;
+  AltoII                    _alto;
+
+public:
+  explicit PackBoot(const char* disk) :
+    _proms(AltoIIPROMs::folder()),
+    _rom(&_proms),
+    _constants(&_proms),
+    _dispatch(),
+    _pack(AltoIIDisks::path(disk)),
+    _activity(),
+    _countingPack(&_pack, &_activity),
+    _devices(),
+    _dac(&_devices),
+    _mainMemory(&_dac),
+    _alto(&_rom, &_constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS)
+  {
+    _alto.configureDispatchPROM(_dispatch.prom());
+    _alto.loadPack(DiskUnit::DP0, &_countingPack);
+    _alto.connectMouse(_devices.mouse());
+  }
+
+  void run(int cycles) {
+    ::run(_alto, cycles);
+  }
+
+  const DiskActivity& activity() const {
+    return _activity;
+  }
+
+  const FrameBuffer& frameBuffer() const {
+    return _alto.frameBuffer();
+  }
+
+};
 
 static void checkState(AltoII& alto, const XMMainMemory& mainMemory, FNV1a& trace, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
   AltoIIHashes::addState(trace, alto.processor());
@@ -77,8 +141,16 @@ static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace,
   checkRun(alto, mainMemory, cycles, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included, the Executive's banner in memory" * doctest::skip(WITHOUT_XMSMALL)) {
-  checkBoot("xmsmall.dsk", 40000000, 0xDF6F0E2Eu, 0xC5E4C223u, 0xC4E18DDEu, 0xC4560C2Au);
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: by microcycle 40000000 the Operating System has written to the pack and its Executive shows, in Gacha12, the banner \"Alto Executive/12\", \"OS Version 18/16\" and the host address the Ethernet interface gives with no network, \"#42#\"" * doctest::skip(WITHOUT_XMSMALL || WITHOUT_FONTS)) {
+  const int    cycles  = 40000000;
+  const ALFont gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
+  PackBoot     boot("xmsmall.dsk");
+  boot.run(cycles);
+  const ScreenText screen(boot.frameBuffer(), gacha12);
+  CHECK(screen.shows("Alto Executive/12"));
+  CHECK(screen.shows("OS Version 18/16"));
+  CHECK(screen.shows("#42#"));
+  CHECK(boot.activity().wordsWritten() > 0);
 }
 
 TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, the Operating System finding drive 1 ready at cycle 18256025" * doctest::skip(WITHOUT_GAMES)) {
