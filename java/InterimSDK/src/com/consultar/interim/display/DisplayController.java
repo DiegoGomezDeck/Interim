@@ -105,8 +105,8 @@ public class DisplayController {
       _wakeups.assertWakeup(Task.MRT);
       _scheduler.schedule(_horizontalBlank, DisplayController.HORIZONTAL_BLANK_NANOSECONDS - skew);
       _dwtBlock = false;
-      checkDWTWakeup();
       _fifo.clear();
+      checkDWTWakeup();
       if (_modeLoaded) {
          _lowRes       = _lowResLoaded;
          _whiteOnBlack = _whiteOnBlackLoaded;
