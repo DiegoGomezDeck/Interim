@@ -27,6 +27,8 @@ readonly PAR_DIABLO44="$CACHE/par-diablo44"
 readonly PAR_FS="$CACHE/par-fs"
 readonly PAR_CREATION_TIME="315532800"
 readonly CONVERTED_DISKS="$CACHE/converted-disks"
+readonly OS_FILES="$CACHE/os-files"
+readonly OS_FILE_NAMES="Sys.Boot. Executive.Run. SysFont.Al. Swat. Swatee. SYS.ERRORS. user.cm."
 
 readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
 readonly GITHUB_DISKS="$ROOT/tools/github-disks"
@@ -35,6 +37,7 @@ readonly CHM_COPYDISK_PAIRS="$ROOT/tools/chm-copydisk-pairs"
 readonly CHM_ORPHAN_PAGES="$ROOT/tools/chm-copydisk-orphan-pages"
 readonly CHM_TWO_DRIVE_COPYDISKS="$ROOT/tools/chm-two-drive-copydisks"
 readonly SPLIT_TWO_DRIVE_COPYDISK="$ROOT/tools/split-two-drive-copydisk"
+readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
 readonly DOWNLOADS="$CACHE/downloads"
 
 log() {
@@ -170,6 +173,39 @@ convert_two_drive_copydisks() {
     verify_conversion "$copydisk" "$image0" "$sha0" || return 1
     verify_conversion "$copydisk" "$image1" "$sha1" || return 1
   done < "$CHM_TWO_DRIVE_COPYDISKS"
+}
+
+assemble_boot_file_packs() {
+  local name sha256 os_disk boot_files image
+  while read -r name sha256 os_disk boot_files; do
+    image="$CONVERTED_DISKS/$name"
+    format_pack_with_os "$ALTO_FILES/$os_disk" "$image"
+    insert_boot_files "$image" $boot_files
+    verify_conversion "$name" "$image" "$sha256" || return 1
+  done < "$CHM_BOOT_FILE_PACKS"
+}
+
+format_pack_with_os() {
+  local os_disk="$1" image="$2"
+  local file
+  rm -rf "$OS_FILES"
+  mkdir -p "$OS_FILES"
+  "$PAR_DIABLO44" -1 "$image" -f -rw > "$image.log"
+  for file in $OS_FILE_NAMES; do
+    "$PAR" -1 "$os_disk" -e "$file" "$OS_FILES/$file" >> "$image.log"
+    "$PAR_DIABLO44" -1 "$image" -i "$OS_FILES/$file" "$file" -rw >> "$image.log"
+  done
+  "$PAR_DIABLO44" -1 "$image" -b Sys.Boot. -rw >> "$image.log"
+}
+
+insert_boot_files() {
+  local image="$1"
+  local boot_file name
+  shift
+  for boot_file in "$@"; do
+    name="$(basename "$boot_file")"
+    "$PAR_DIABLO44" -1 "$image" -i "$RESTRICTED/chm/$boot_file" "${name%!*}." -rw >> "$image.log"
+  done
 }
 
 copy_copydisk() {
@@ -319,6 +355,7 @@ main() {
   unpack_compressed_disks
   build_par
   convert_copydisks
+  assemble_boot_file_packs
   place_disks
   place_bitsavers_documents
   remove_finder_files "$RESTRICTED"

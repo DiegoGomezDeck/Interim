@@ -63,6 +63,9 @@ installSandboxedScript() {
    while read -r copydisk name0 sha0 name1 sha1; do
       echo "${copydisk} ${name0} $(printf 'drive 0 of copydisk %s\nconverted\n' "${copydisk}" | shasum -a 256 | cut -d ' ' -f 1) ${name1} $(printf 'drive 1 of copydisk %s\nconverted\n' "${copydisk}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/chm-two-drive-copydisks" > "${SANDBOX}/tools/chm-two-drive-copydisks"
+   while read -r name sha256 os_disk boot_files; do
+      echo "${name} $(fakeBootFilePack "${os_disk}" ${boot_files} | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${boot_files}"
+   done < "${ROOT}/tools/chm-boot-file-packs" > "${SANDBOX}/tools/chm-boot-file-packs"
    touch "${SANDBOX}/tools/chm-copydisk-orphan-pages"
    cat > "${SANDBOX}/tools/split-two-drive-copydisk" <<'SCRIPT'
 #!/bin/bash
@@ -72,11 +75,33 @@ SCRIPT
    chmod +x "${SANDBOX}/tools/split-two-drive-copydisk"
 }
 
+fakeBootFilePack() {
+   local os_disk="$1" os_file boot_file name
+   shift
+   echo converted
+   for os_file in Sys.Boot. Executive.Run. SysFont.Al. Swat. Swatee. SYS.ERRORS. user.cm.; do
+      echo "${os_file} from ${os_file} of ${SANDBOX}/resources/.cache/alto_files/${os_disk}"
+   done
+   echo converted
+   for boot_file in "$@"; do
+      name="$(basename "${boot_file}")"
+      echo "${name%!*}. from copydisk ${boot_file}"
+   done
+}
+
 installFakePar() {
    mkdir -p "${SANDBOX}/resources/.cache"
    cat > "${SANDBOX}/resources/.cache/par" <<SCRIPT
 #!/bin/bash
 echo "\$*" >> "${SANDBOX}/par-calls"
+if [ "\$3" == "-e" ]; then
+   echo "\$4 of \$2" > "\$5"
+   exit 0
+fi
+if [ "\$3" == "-i" ]; then
+   echo "\$5 from \$(cat "\$4")" >> "\$2"
+   exit 0
+fi
 echo converted >> "\$2"
 if [ "\$3" == "-2" ]; then
    echo converted >> "\$4"
@@ -102,10 +127,22 @@ installFakeCopydisks() {
       mkdir -p "$(dirname "${RESTRICTED}/chm/${copydisk}")"
       echo "copydisk ${copydisk}" > "${RESTRICTED}/chm/${copydisk}"
    done < "${SANDBOX}/tools/chm-two-drive-copydisks"
+   while read -r name sha256 os_disk boot_files; do
+      mkdir -p "$(dirname "${SANDBOX}/resources/.cache/alto_files/${os_disk}")"
+      echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
+      for boot_file in ${boot_files}; do
+         mkdir -p "$(dirname "${RESTRICTED}/chm/${boot_file}")"
+         echo "copydisk ${boot_file}" > "${RESTRICTED}/chm/${boot_file}"
+      done
+   done < "${SANDBOX}/tools/chm-boot-file-packs"
 }
 
 runConvertCopydisks() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks' runConvertCopydisks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runAssembleBootFilePacks() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; assemble_boot_file_packs' runAssembleBootFilePacks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runBuildPar() {
@@ -188,6 +225,7 @@ runMainWithoutMirrors() {
       place_disks() { :; }
       build_par() { :; }
       convert_copydisks() { :; }
+      assemble_boot_file_packs() { :; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
 }
@@ -465,6 +503,44 @@ runConvertCopydisks > /dev/null 2>&1 || true
 { printf 'copydisk \377\377\377\377\377\377'; printf 'Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1\nconverted\n' | tail -c +7; } > "${SANDBOX}/freed-copydisk"
 assertEquals "$(cmp "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "" "convert_copydisks frees the orphan pages of the copydisks of a pair too"
 : > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
+
+EXPECTED_BOOT_FILE_PACKS="st76-boots.dsk44 783b966c052db7bcf61d90024ca4a89bcd8e6be66a03e67a5c65f10469db6834 disks/good/os20.16.empty.dsk Filene/Smalltalk-76/QuickSilver.boot!1 _cd8_/alto/calendar.boot!2 _cd8_/alto/xmcalendar.boot!2"
+
+assertEquals "$(cat "${ROOT}/tools/chm-boot-file-packs" 2>&1)" "${EXPECTED_BOOT_FILE_PACKS}" "tools/chm-boot-file-packs pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and some CHM boot files"
+
+installFakeCopydisks
+rm -f "${SANDBOX}/par-diablo44-calls" "${SANDBOX}/par-calls"
+runAssembleBootFilePacks > /dev/null 2>&1 || true
+OS_DISK="${CACHE}/alto_files/disks/good/os20.16.empty.dsk"
+PACK="${CACHE}/converted-disks/st76-boots.dsk44"
+OS_FILES="${CACHE}/os-files"
+assertEquals "$(grep -F -- "${OS_DISK}" "${SANDBOX}/par-calls" 2>&1)" "-1 ${OS_DISK} -e Sys.Boot. ${OS_FILES}/Sys.Boot.
+-1 ${OS_DISK} -e Executive.Run. ${OS_FILES}/Executive.Run.
+-1 ${OS_DISK} -e SysFont.Al. ${OS_FILES}/SysFont.Al.
+-1 ${OS_DISK} -e Swat. ${OS_FILES}/Swat.
+-1 ${OS_DISK} -e Swatee. ${OS_FILES}/Swatee.
+-1 ${OS_DISK} -e SYS.ERRORS. ${OS_FILES}/SYS.ERRORS.
+-1 ${OS_DISK} -e user.cm. ${OS_FILES}/user.cm." "assemble_boot_file_packs asks par to extract the files that the Alto OS needs to boot the Executive from the OS disk of a pack"
+assertEquals "$(grep -F "${PACK}" "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -f -rw
+-1 ${PACK} -i ${OS_FILES}/Sys.Boot. Sys.Boot. -rw
+-1 ${PACK} -i ${OS_FILES}/Executive.Run. Executive.Run. -rw
+-1 ${PACK} -i ${OS_FILES}/SysFont.Al. SysFont.Al. -rw
+-1 ${PACK} -i ${OS_FILES}/Swat. Swat. -rw
+-1 ${PACK} -i ${OS_FILES}/Swatee. Swatee. -rw
+-1 ${PACK} -i ${OS_FILES}/SYS.ERRORS. SYS.ERRORS. -rw
+-1 ${PACK} -i ${OS_FILES}/user.cm. user.cm. -rw
+-1 ${PACK} -b Sys.Boot. -rw
+-1 ${PACK} -i ${RESTRICTED}/chm/Filene/Smalltalk-76/QuickSilver.boot!1 QuickSilver.boot. -rw
+-1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/alto/calendar.boot!2 calendar.boot. -rw
+-1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/alto/xmcalendar.boot!2 xmcalendar.boot. -rw" "assemble_boot_file_packs asks the par for the Diablo 44 to format a pack, insert the files of the OS, install Sys.Boot as its boot file and insert each CHM boot file without its version"
+assertEquals "$(cat "${PACK}" 2>&1)" "$(fakeBootFilePack disks/good/os20.16.empty.dsk 'Filene/Smalltalk-76/QuickSilver.boot!1' '_cd8_/alto/calendar.boot!2' '_cd8_/alto/xmcalendar.boot!2')" "assemble_boot_file_packs builds the pack in the converted disks, from the files that par extracts from the OS disk and the CHM boot files"
+
+echo "a different boot file" > "${RESTRICTED}/chm/_cd8_/alto/calendar.boot!2"
+STATUS=0
+OUTPUT="$(runAssembleBootFilePacks 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "assemble_boot_file_packs fails when a pack does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: st76-boots.dsk44 does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/chm-boot-file-packs")" "assemble_boot_file_packs names the pack that does not have its pinned sha256"
+installFakeCopydisks
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
