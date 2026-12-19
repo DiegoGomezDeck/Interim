@@ -40,11 +40,16 @@ static const unsigned short LDA_0                   = 020000;
 static const unsigned short STA_0                   = 040000;
 static const unsigned short INDIRECT                = 002000;
 static const unsigned short SIO                     = 061004;
+static const unsigned short SIT                     = 061007;
 static const unsigned short JMP_TO_ITSELF           = 000400;
 static const int            CONSTANTS               = 040;
 static const int            PACKET_TO_SEND          = 0100;
 static const unsigned short ZEROED_LOAD             = 0;
 static const unsigned short NO_INPUT_BUFFER         = 0;
+static const unsigned short STOPPED_CLOCK           = 0;
+static const unsigned short CLOCK_OF_RANDOM_077     = 0374;
+static const unsigned short LOAD_OF_7_TICKS         = 07;
+static const unsigned short INPUT_BUFFER_WORDS      = 0100;
 
 class AltoIIOnEthernet {
 private:
@@ -140,7 +145,7 @@ static BreathOfLifeProgram looping(unsigned short destinationAndSource, unsigned
   return program;
 }
 
-static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend, unsigned short load, unsigned short inputBufferCount) {
+static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend, unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
   const int           zero             = CONSTANTS;
   const int           startTransmitter = CONSTANTS + 1;
   const int           elloc            = CONSTANTS + 2;
@@ -152,8 +157,11 @@ static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSe
   const int           packetAddress    = CONSTANTS + 8;
   const int           loadValue        = CONSTANTS + 9;
   const int           inputCountValue  = CONSTANTS + 10;
+  const int           clockValue       = CONSTANTS + 11;
   BreathOfLifeProgram program(TO_BOOT_FROM_HOST_1);
   program.code({
+    (unsigned short) (LDA_0 | clockValue),
+    SIT,
     (unsigned short) (LDA_0 | loadValue),
     (unsigned short) (STA_0 | INDIRECT | elloc),
     (unsigned short) (LDA_0 | inputCountValue),
@@ -169,7 +177,7 @@ static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSe
     JMP_TO_ITSELF
   });
   program.data(CONSTANTS, {0, START_TRANSMITTER, ELLOC, EICLOC, EBLOC, EOCLOC, EOPLOC,
-                           (unsigned short) packetToSend.size(), PACKET_TO_SEND, load, inputBufferCount});
+                           (unsigned short) packetToSend.size(), PACKET_TO_SEND, load, inputBufferCount, clock});
   program.data(PACKET_TO_SEND, packetToSend);
   return program;
 }
@@ -197,7 +205,7 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
   CHECK(alto.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
 }
 
-static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short load, unsigned short inputBufferCount) {
+static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
   const unsigned short      mark = 0135246;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -209,7 +217,7 @@ static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short l
   AltoIIOnEthernet          sender(&rom, &constants, dispatch.prom(), &hub);
   AltoIIOnEthernet          receiver(&rom, &constants, dispatch.prom(), &hub);
   BreathOfLifeProgram       packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
-  BreathOfLifeProgram       program      = sending(packetToSend.words(), load, inputBufferCount);
+  BreathOfLifeProgram       program      = sending(packetToSend.words(), clock, load, inputBufferCount);
   bootServer.registerReceiver(&bootServerReceiver);
   hub.plug(&bootServer);
   hub.plug(sender.port());
@@ -231,7 +239,15 @@ static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short l
 }
 
 TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boots, from a packet sent once its receiver is started, starts its transmitter with SIO, and the Ethernet microcode sends the Breath-of-Life packet it points EOPLOC at, which the second one Ethernet-boots from (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
-  checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(ZEROED_LOAD, NO_INPUT_BUFFER);
+  checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(STOPPED_CLOCK, ZEROED_LOAD, NO_INPUT_BUFFER);
+}
+
+TEST_CASE("Two Alto IIs on an EthernetHub: with a load of 7 in ELLOC, the clock R37 at 374B (SIT), and no input buffer, EICLOC zero, the Ethernet microcode counts the random interval, R37[6-13] AND ELLOC = 7, down, one tick each MRT wakeup after EWFCT, then sends the packet and posts output done (manual 7.1, 7.2, 7.3 EWFCT and EBFCT; AltoIICode3.mu EOREST, EORST2, EOINPN, EOCDWT)" * doctest::skip(WITHOUT_PROMS)) {
+  checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(CLOCK_OF_RANDOM_077, LOAD_OF_7_TICKS, NO_INPUT_BUFFER);
+}
+
+TEST_CASE("Two Alto IIs on an EthernetHub: with a load of 7 in ELLOC, the clock R37 at 374B (SIT), and an input buffer, EICLOC not zero, the Ethernet microcode counts the random interval, R37[6-13] AND ELLOC = 7, down with the receiver on under the transmitter, one tick each MRT wakeup after EWFCT, then sends the packet and posts output done (manual 7.1, 7.2, 7.3 EWFCT and EBFCT; AltoIICode3.mu EOREST, EORST2, EOINPR, EOCDWT)" * doctest::skip(WITHOUT_PROMS)) {
+  checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(CLOCK_OF_RANDOM_077, LOAD_OF_7_TICKS, INPUT_BUFFER_WORDS);
 }
 
 TEST_SUITE_END();
