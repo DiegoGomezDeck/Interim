@@ -1,6 +1,7 @@
 #ifndef MouseButtonsLayout_hpp
 #define MouseButtonsLayout_hpp
 
+#include "ButtonRowLayout.hpp"
 #include "PagePoint.hpp"
 #include "PageRect.hpp"
 #include "input/MouseButton.hpp"
@@ -12,11 +13,9 @@ class MouseButtonsLayout {
 private:
   static constexpr double SPACING = 4;
 
-  const PageRect _area;
+  const ButtonRowLayout _row;
 
   static int columnOf(MouseButton button);
-
-  double buttonWidth() const;
 
 public:
   explicit MouseButtonsLayout(const PageRect& area);

@@ -5,13 +5,12 @@ static const MouseButton LEFT_TO_RIGHT[] = { MouseButton::RED, MouseButton::YELL
 static const int         BUTTONS         = 3;
 
 MouseButtonsLayout::MouseButtonsLayout(const PageRect& area) :
-  _area(area)
+  _row(area, BUTTONS, SPACING)
 {
 }
 
 PageRect MouseButtonsLayout::frameOf(MouseButton button) const {
-  const double left = _area.minX() + SPACING + columnOf(button) * (buttonWidth() + SPACING);
-  return PageRect(left, _area.minY() + SPACING, buttonWidth(), _area.height() - 2 * SPACING);
+  return _row.frameOf(columnOf(button));
 }
 
 int MouseButtonsLayout::columnOf(MouseButton button) {
@@ -26,15 +25,10 @@ int MouseButtonsLayout::columnOf(MouseButton button) {
   return 0;
 }
 
-double MouseButtonsLayout::buttonWidth() const {
-  return (_area.width() - (BUTTONS + 1) * SPACING) / BUTTONS;
-}
-
 std::optional<MouseButton> MouseButtonsLayout::buttonAt(const PagePoint& point) const {
-  for (const MouseButton button : LEFT_TO_RIGHT) {
-    if (frameOf(button).contains(point)) {
-      return button;
-    }
+  const std::optional<int> column = _row.columnAt(point);
+  if (!column.has_value()) {
+    return std::nullopt;
   }
-  return std::nullopt;
+  return LEFT_TO_RIGHT[*column];
 }
