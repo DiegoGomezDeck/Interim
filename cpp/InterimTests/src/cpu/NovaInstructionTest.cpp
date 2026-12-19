@@ -51,3 +51,15 @@ TEST_CASE("NovaInstruction carry of the carry field IR[10-11] of an arithmetic i
     CHECK(NovaInstruction::carryOfCY(irs[cy], true)  == fromSetCarry[cy]);
   }
 }
+
+TEST_CASE("NovaInstruction carry of the function field IR[5-7] of an arithmetic instruction: COM, MOV and AND keep the carry, NEG, INC, ADC, SUB and ADD complement it when ALUC0 is set (manual 3.1, ContrAlto 2)") {
+  const int            functions            = 8;
+  const unsigned short irs[functions]       = {0100000, 0100400, 0101000, 0101400, 0102000, 0102400, 0103000, 0103400};
+  const bool           withALUC0[functions] = {false, true, false, true, true, true, true, false};
+  for (int function = 0; function < functions; function++) {
+    CHECK_FALSE(NovaInstruction::carryOfFunction(irs[function], false, false));
+    CHECK(NovaInstruction::carryOfFunction(irs[function], true, false));
+    CHECK(NovaInstruction::carryOfFunction(irs[function], false, true) == withALUC0[function]);
+    CHECK(NovaInstruction::carryOfFunction(irs[function], true, true)  == !withALUC0[function]);
+  }
+}
