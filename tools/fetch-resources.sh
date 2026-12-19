@@ -31,6 +31,8 @@ readonly GITHUB_DISKS="$ROOT/tools/github-disks"
 readonly CHM_COPYDISKS="$ROOT/tools/chm-copydisks"
 readonly CHM_COPYDISK_PAIRS="$ROOT/tools/chm-copydisk-pairs"
 readonly CHM_ORPHAN_PAGES="$ROOT/tools/chm-copydisk-orphan-pages"
+readonly CHM_TWO_DRIVE_COPYDISKS="$ROOT/tools/chm-two-drive-copydisks"
+readonly SPLIT_TWO_DRIVE_COPYDISK="$ROOT/tools/split-two-drive-copydisk"
 readonly DOWNLOADS="$CACHE/downloads"
 
 log() {
@@ -128,6 +130,7 @@ convert_copydisks() {
   mkdir -p "$CONVERTED_DISKS"
   convert_single_copydisks
   convert_copydisk_pairs
+  convert_two_drive_copydisks
 }
 
 convert_single_copydisks() {
@@ -151,6 +154,18 @@ convert_copydisk_pairs() {
     verify_conversion "$copydisk0" "$image0" "$sha0" || return 1
     verify_conversion "$copydisk1" "$image1" "$sha1" || return 1
   done < "$CHM_COPYDISK_PAIRS"
+}
+
+convert_two_drive_copydisks() {
+  local copydisk name0 sha0 name1 sha1 image0 image1
+  while read -r copydisk name0 sha0 name1 sha1; do
+    image0="$CONVERTED_DISKS/$name0"
+    image1="$CONVERTED_DISKS/$name1"
+    "$SPLIT_TWO_DRIVE_COPYDISK" "$RESTRICTED/chm/$copydisk" "$image0" "$image1"
+    "$PAR_DIABLO44" -1 "$image0" -2 "$image1" -ibfs -wfp -rw > "$image0.log"
+    verify_conversion "$copydisk" "$image0" "$sha0" || return 1
+    verify_conversion "$copydisk" "$image1" "$sha1" || return 1
+  done < "$CHM_TWO_DRIVE_COPYDISKS"
 }
 
 copy_copydisk() {

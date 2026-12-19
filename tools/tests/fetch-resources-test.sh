@@ -60,7 +60,16 @@ installSandboxedScript() {
    while read -r copydisk0 name0 sha0 copydisk1 name1 sha1; do
       echo "${copydisk0} ${name0} $(printf 'copydisk %s\nconverted\n' "${copydisk0}" | shasum -a 256 | cut -d ' ' -f 1) ${copydisk1} ${name1} $(printf 'copydisk %s\nconverted\n' "${copydisk1}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/chm-copydisk-pairs" > "${SANDBOX}/tools/chm-copydisk-pairs"
+   while read -r copydisk name0 sha0 name1 sha1; do
+      echo "${copydisk} ${name0} $(printf 'drive 0 of copydisk %s\nconverted\n' "${copydisk}" | shasum -a 256 | cut -d ' ' -f 1) ${name1} $(printf 'drive 1 of copydisk %s\nconverted\n' "${copydisk}" | shasum -a 256 | cut -d ' ' -f 1)"
+   done < "${ROOT}/tools/chm-two-drive-copydisks" > "${SANDBOX}/tools/chm-two-drive-copydisks"
    touch "${SANDBOX}/tools/chm-copydisk-orphan-pages"
+   cat > "${SANDBOX}/tools/split-two-drive-copydisk" <<'SCRIPT'
+#!/bin/bash
+echo "drive 0 of $(cat "$1")" > "$2"
+echo "drive 1 of $(cat "$1")" > "$3"
+SCRIPT
+   chmod +x "${SANDBOX}/tools/split-two-drive-copydisk"
 }
 
 installFakePar() {
@@ -74,6 +83,8 @@ if [ "\$3" == "-2" ]; then
 fi
 SCRIPT
    chmod +x "${SANDBOX}/resources/.cache/par"
+   sed "s|/par-calls|/par-diablo44-calls|" "${SANDBOX}/resources/.cache/par" > "${SANDBOX}/resources/.cache/par-diablo44"
+   chmod +x "${SANDBOX}/resources/.cache/par-diablo44"
 }
 
 installFakeCopydisks() {
@@ -87,6 +98,10 @@ installFakeCopydisks() {
       echo "copydisk ${copydisk0}" > "${RESTRICTED}/chm/${copydisk0}"
       echo "copydisk ${copydisk1}" > "${RESTRICTED}/chm/${copydisk1}"
    done < "${SANDBOX}/tools/chm-copydisk-pairs"
+   while read -r copydisk name0 sha0 name1 sha1; do
+      mkdir -p "$(dirname "${RESTRICTED}/chm/${copydisk}")"
+      echo "copydisk ${copydisk}" > "${RESTRICTED}/chm/${copydisk}"
+   done < "${SANDBOX}/tools/chm-two-drive-copydisks"
 }
 
 runConvertCopydisks() {
@@ -380,6 +395,24 @@ STATUS=0
 OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "convert_copydisks fails when the converted disk of drive 1 of a pair does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 does not convert to the pinned sha256 $(cut -d ' ' -f 6 "${SANDBOX}/tools/chm-copydisk-pairs")" "convert_copydisks names the copydisk of a pair that does not convert to its pinned sha256"
+installFakeCopydisks
+
+EXPECTED_TWO_DRIVE_COPYDISKS="Indigo/BasicDisks/Mesa5.bfs!1 Mesa5-DP0.dsk44 dd939a44330f758e5a2f3c25e7a9dbe9ce8958443e6fbcc8374da037160059c9 Mesa5-DP1.dsk44 391225f78d3d2aa95000d0067e7e534b1d3b03bcac0f123d1247ad32d8c63902"
+
+assertEquals "$(cat "${ROOT}/tools/chm-two-drive-copydisks" 2>&1)" "${EXPECTED_TWO_DRIVE_COPYDISKS}" "tools/chm-two-drive-copydisks pins the sha256 of the two Diablo 44 disks that par converts from each CHM copydisk of one file system on two drives"
+rm -f "${SANDBOX}/par-diablo44-calls"
+runConvertCopydisks > /dev/null 2>&1 || true
+assertEquals "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${CACHE}/converted-disks/Mesa5-DP0.dsk44 -2 ${CACHE}/converted-disks/Mesa5-DP1.dsk44 -ibfs -wfp -rw" "convert_copydisks splits a copydisk of two drives and asks the par for the Diablo 44 to read the halves into the disks of drives 0 and 1 together, wipe their free pages and write them"
+assertEquals "$(cat "${CACHE}/converted-disks/Mesa5-DP0.dsk44" 2>&1)" "drive 0 of copydisk Indigo/BasicDisks/Mesa5.bfs!1
+converted" "convert_copydisks converts the drive 0 half of a copydisk of two drives"
+assertEquals "$(cat "${CACHE}/converted-disks/Mesa5-DP1.dsk44" 2>&1)" "drive 1 of copydisk Indigo/BasicDisks/Mesa5.bfs!1
+converted" "convert_copydisks converts the drive 1 half of a copydisk of two drives"
+
+echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/Mesa5.bfs!1"
+STATUS=0
+OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "convert_copydisks fails when a disk converted from a copydisk of two drives does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: Indigo/BasicDisks/Mesa5.bfs!1 does not convert to the pinned sha256 $(cut -d ' ' -f 3 "${SANDBOX}/tools/chm-two-drive-copydisks")" "convert_copydisks names the copydisk of two drives that does not convert to its pinned sha256"
 installFakeCopydisks
 
 echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/NonProg.BFS!16"
