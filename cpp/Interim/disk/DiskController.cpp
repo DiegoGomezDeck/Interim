@@ -4,7 +4,6 @@
 #include "disk/DiskRecord.hpp"
 #include "words/Word16.hpp"
 
-#include <stdexcept>
 #include <stdlib.h>
 
 
@@ -156,7 +155,8 @@ int DiskController::recno() const {
 
 void DiskController::increcno() {
   if (_record == LAST_RECORD) {
-    throw std::logic_error("INCRECNO past the last record");
+    _fault = "INCRECNO past the last record";
+    return;
   }
   _kadr = Word16::shiftLeft(_kadr, RECORD_SHIFT);
   _record++;

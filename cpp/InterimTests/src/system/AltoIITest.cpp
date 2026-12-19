@@ -6,7 +6,9 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
+#include "cpu/SpecialFunction1.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "disk/DiskFunctions.hpp"
 #include "fakes/ClockStopObserverSpy.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/IOAreaFake.hpp"
@@ -105,24 +107,24 @@ public:
   }
 };
 
-class StrobeMicroInstructionMemoryFake : public MicroInstructionMemory {
+class DiskSectorTaskMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   static const int          KSEC_START = 4;
-  static const unsigned int TASK       = 2u << 16;
-  static const unsigned int STROBE     = 011u << 16;
+  static const int          F1_OFFSET  = 16;
+  static const unsigned int TASK       = 2u << F1_OFFSET;
 
   const MicroInstruction _task;
-  const MicroInstruction _strobe;
+  const MicroInstruction _ksec;
 
 public:
-  StrobeMicroInstructionMemoryFake() :
+  explicit DiskSectorTaskMicroInstructionMemoryFake(SpecialFunction1 f1) :
   _task(TASK),
-  _strobe(STROBE)
+  _ksec(((unsigned int) f1 << F1_OFFSET) | (unsigned int) KSEC_START)
   {
   }
 
   const MicroInstruction& read(int address) const override {
-    return address == KSEC_START ? _strobe : _task;
+    return address == KSEC_START ? _ksec : _task;
   }
 };
 
@@ -473,11 +475,11 @@ TEST_CASE("AltoII runs no more cycles once halted, at what is not emulated yet")
 }
 
 TEST_CASE("AltoII halts, instead of throwing, when the disk sector task STROBEs without KCOMM_ having set SENDADR: it tells why, and its clock stops at the cycles it ran before") {
-  const StrobeMicroInstructionMemoryFake microcode;
-  const AllOnesConstantMemoryFake        constants;
-  IOAreaFake                             devices;
-  XMMainMemory                           mainMemory(&devices);
-  AltoII                                 alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  const DiskSectorTaskMicroInstructionMemoryFake microcode(DiskFunctions::STROBE);
+  const AllOnesConstantMemoryFake                constants;
+  IOAreaFake                                     devices;
+  XMMainMemory                                   mainMemory(&devices);
+  AltoII                                         alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
   alto.cycle();
   alto.cycle();
   CHECK(!alto.isHalted());
@@ -487,4 +489,20 @@ TEST_CASE("AltoII halts, instead of throwing, when the disk sector task STROBEs 
   CHECK(alto.clock()->cycles() == 2);
   alto.run(1000);
   CHECK(alto.clock()->cycles() == 2);
+}
+
+TEST_CASE("AltoII halts, instead of throwing, when the disk sector task INCRECNOs past the data record: it tells why, and its clock stops at the cycles it ran before") {
+  const DiskSectorTaskMicroInstructionMemoryFake microcode(DiskFunctions::INCRECNO);
+  const AllOnesConstantMemoryFake                constants;
+  IOAreaFake                                     devices;
+  XMMainMemory                                   mainMemory(&devices);
+  AltoII                                         alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.run(5);
+  CHECK(!alto.isHalted());
+  alto.cycle();
+  CHECK(alto.isHalted());
+  CHECK(alto.haltReason() == "INCRECNO past the last record");
+  CHECK(alto.clock()->cycles() == 5);
+  alto.run(1000);
+  CHECK(alto.clock()->cycles() == 5);
 }

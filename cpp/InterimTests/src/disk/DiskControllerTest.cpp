@@ -7,8 +7,6 @@
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
 
-#include <stdexcept>
-
 
 TEST_CASE("DiskController reset wakes KSEC before any sector pulse, as RESET' sets STSKENA, the sector task's wakeup flip-flop 22b (schematic as SALTO disk.c and MAME a2disk.cpp give it), so KSEC's code at 4 clears KBLK before the emulator's boot sets it (AltoIICode3.mu KSEC, DiskBoot)") {
   Scheduler       scheduler;
@@ -245,7 +243,8 @@ TEST_CASE("DiskController XFRDAT keeps the C[14] that KADR_ loaded while INCRECN
   CHECK_FALSE(controller.xfrdat());
 }
 
-TEST_CASE("DiskController refuses INCRECNO past the data record, as ContrAlto 2 does") {
+TEST_CASE("DiskController faults at INCRECNO past the data record, as ContrAlto 2 refuses it: it tells why, for the machine to halt, and stays at the data record") {
+  const int       dataRecno = 1;
   Scheduler       scheduler;
   PriorityEncoder wakeups;
   DiskController  controller(&scheduler, &wakeups);
@@ -253,7 +252,11 @@ TEST_CASE("DiskController refuses INCRECNO past the data record, as ContrAlto 2 
   controller.increcno();
   controller.increcno();
   controller.increcno();
-  CHECK_THROWS_AS(controller.increcno(), std::logic_error);
+  CHECK(!controller.hasFault());
+  controller.increcno();
+  CHECK(controller.hasFault());
+  CHECK(controller.fault() == "INCRECNO past the last record");
+  CHECK(controller.recno() == dataRecno);
 }
 
 TEST_CASE("DiskController SWRNRDY tells the selected drive is not ready to accept a command: no pack in it; KADR_ selects the drive KDATA[14] holds") {
