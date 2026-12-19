@@ -189,4 +189,18 @@ assertEquals "$(cat "${PRESERVATION}/schematics-manuals/${HARDWARE_MANUAL_PATH}"
 assertContains "${OUTPUT}" "fetch-preservation: 1 downloaded, 0 already present, 1 failed" "fetch-preservation counts a file that does not verify as failed"
 rm -f "${DIFFERENT_URLS}"
 
+KEYSET_URL="https://archive.decromancer.ca/bitsavers.org/pdf/xerox/alto/Alto_5-Key_Keyset/alto_keyset_01.JPG"
+KEYSET_PATH="bitsavers/pdf/Alto_5-Key_Keyset/alto_keyset_01.JPG"
+FONT_URL="https://xeroxalto.computerhistory.org/Indigo/BasicDisks/Smalltalk14.bfs!1_/GACHA10.AL"
+FONT_PATH="chm-expanded/Indigo/BasicDisks/Smalltalk14.bfs!1_/GACHA10.AL"
+: > "${DATA}"
+printf '%s\t%s\t%s\t\t\t\n' schematics-manuals "${KEYSET_URL}" "${KEYSET_PATH}" >> "${DATA}"
+printf '%s\t%s\t%s\t%s\t\t%s\n' software-smalltalk "${FONT_URL}" "${FONT_PATH}" \
+   "$(contentOf "${FONT_URL}" | wc -c | tr -d ' ')" "$(contentOf "${FONT_URL}" | md5Of)" >> "${DATA}"
+STATUS=0
+OUTPUT="$(runFetch 2>&1)" || STATUS=$?
+assertEquals "${STATUS}" "0" "fetch-preservation verifies only the bytes, sha1 and md5 a row gives"
+assertEquals "$(cat "${PRESERVATION}/schematics-manuals/${KEYSET_PATH}" 2>&1)" "$(contentOf "${KEYSET_URL}")" "fetch-preservation places a file whose row gives no bytes, sha1 or md5"
+assertEquals "$(cat "${PRESERVATION}/software-smalltalk/${FONT_PATH}" 2>&1)" "$(contentOf "${FONT_URL}")" "fetch-preservation places a file whose row gives its bytes and md5 but no sha1"
+
 [ "${FAILURES}" -eq 0 ]

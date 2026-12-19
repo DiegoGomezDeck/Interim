@@ -65,9 +65,8 @@ fetch_file() {
 }
 
 fetch_row() {
-  local group url path bytes sha1 md5 target
-  IFS=$'\t' read -r group url path bytes sha1 md5 <<< "$1"
-  target="$PRESERVATION/$group/$path"
+  local group="$1" url="$2" path="$3" bytes="$4" sha1="$5" md5="$6"
+  local target="$PRESERVATION/$group/$path"
   if [ -f "$target" ] && verifies "$target" "$bytes" "$sha1" "$md5"; then
     already_present=$((already_present + 1))
     return
@@ -75,15 +74,19 @@ fetch_row() {
   fetch_file "$url" "$target" "$bytes" "$sha1" "$md5"
 }
 
+rows_separated_by_unit_separators() {
+  tr '\t' '\037' < "$PRESERVATION_FILES"
+}
+
 summarize() {
   log "$downloaded downloaded, $already_present already present, $failed failed"
 }
 
 main() {
-  local row
-  while IFS= read -r row; do
-    fetch_row "$row"
-  done < "$PRESERVATION_FILES"
+  local group url path bytes sha1 md5
+  while IFS=$'\037' read -r group url path bytes sha1 md5; do
+    fetch_row "$group" "$url" "$path" "$bytes" "$sha1" "$md5"
+  done < <(rows_separated_by_unit_separators)
   summarize
   [ "$failed" -eq 0 ]
 }
