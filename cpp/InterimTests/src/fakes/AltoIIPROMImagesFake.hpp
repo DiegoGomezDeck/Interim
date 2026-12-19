@@ -1,0 +1,48 @@
+#ifndef AltoIIPROMImagesFake_hpp
+#define AltoIIPROMImagesFake_hpp
+
+#include "fakes/PROMImagesFake.hpp"
+
+
+class AltoIIPROMImagesFake {
+private:
+  static const int          MICROCODE_WORDS = 1024;
+  static const int          CONSTANT_WORDS  = 256;
+  static const int          DISPATCH_WORDS  = 256;
+  static const unsigned int ERASED          = 0;
+  static const unsigned int ALL_NIBBLE_BITS = 017;
+  static const int          WORD_ZERO       = MICROCODE_WORDS - 1;
+  static const unsigned int ERASED_F1_TO_14 = 013;
+
+  static PROMImagesFake withMicrocodeNibbles(unsigned int nibble) {
+    const char* const microcodePROMs[] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
+    const char* const constantPROMs[]  = { "C0", "C1", "C2", "C3" };
+    PROMImagesFake    proms;
+    for (const char* prom : microcodePROMs) {
+      proms.erase(prom, MICROCODE_WORDS);
+      for (int address = 0; address < MICROCODE_WORDS; address++) {
+        proms.store(prom, address, nibble);
+      }
+    }
+    for (const char* prom : constantPROMs) {
+      proms.erase(prom, CONSTANT_WORDS);
+    }
+    proms.erase("ACSOURCE.NEW", DISPATCH_WORDS);
+    return proms;
+  }
+
+public:
+  static PROMImagesFake running() {
+    return withMicrocodeNibbles(ALL_NIBBLE_BITS);
+  }
+
+  static PROMImagesFake refusing() {
+    PROMImagesFake proms = withMicrocodeNibbles(ERASED);
+    proms.store("U63", WORD_ZERO, ERASED_F1_TO_14);
+    return proms;
+  }
+
+};
+
+
+#endif
