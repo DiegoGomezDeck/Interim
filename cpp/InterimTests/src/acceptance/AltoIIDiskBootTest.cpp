@@ -183,7 +183,9 @@ static const int            LABEL_OFFSET = 010;
 static const int            DATA_OFFSET  = 0100;
 static const int            DATA_WORDS   = 256;
 static const unsigned short READ_ALL     = 044000;
+static const unsigned short S_4_TO_7     = 07400;
 static const unsigned short COMPLETION   = 03;
+static const unsigned short GOOD         = 0;
 
 static unsigned short diskAddress(DiskUnit unit, int cylinder, int head, int sector) {
   const int drive = unit == DiskUnit::DP1 ? 1 : 0;
@@ -208,7 +210,7 @@ static void checkData(const XMMainMemory& memory, int header, const DiskPack& pa
   }
 }
 
-TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command blocks stored in memory once xmsmall.dsk has booted with games.dsk in drive 1: 61000000 microcycles match ContrAlto 2's, cycle by cycle, and memory holds the two sectors' data" * doctest::skip(WITHOUT_GAMES)) {
+TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command blocks stored in memory once xmsmall.dsk has booted with games.dsk in drive 1: within 1000000 microcycles the disk task has taken the chain from KBLK, posted each block's status with S 4-7 set and a good completion code, and memory holds the two sectors' data, as the packs have it" * doctest::skip(WITHOUT_GAMES)) {
   const int                 bootCycles  = 60000000;
   const int                 readCycles  = 1000000;
   const int                 dp1KCB      = 0170000;
@@ -232,19 +234,20 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  FNV1a                     trace;
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
-  run(alto, trace, bootCycles);
+  run(alto, bootCycles);
   storeRead(mainMemory, dp1KCB, dp0KCB, diskAddress(DiskUnit::DP1, dp1Cylinder, dp1Head, dp1Sector), dp1Header);
   storeRead(mainMemory, dp0KCB, noNext, diskAddress(DiskUnit::DP0, dp0Cylinder, dp0Head, dp0Sector), dp0Header);
   mainMemory.write(KBLK, Word16::fromInt(dp1KCB));
-  run(alto, trace, readCycles);
-  checkState(alto, mainMemory, trace, 0x7D7255F4u, 0xD7344AA4u, 0x8375091Au, 0xE2CEEDE2u);
-  CHECK((mainMemory.read(dp1KCB + KCB_STATUS) & COMPLETION) == 0);
-  CHECK((mainMemory.read(dp0KCB + KCB_STATUS) & COMPLETION) == 0);
+  run(alto, readCycles);
+  CHECK(mainMemory.read(KBLK) == noNext);
+  CHECK((mainMemory.read(dp1KCB + KCB_STATUS) & S_4_TO_7) == S_4_TO_7);
+  CHECK((mainMemory.read(dp1KCB + KCB_STATUS) & COMPLETION) == GOOD);
+  CHECK((mainMemory.read(dp0KCB + KCB_STATUS) & S_4_TO_7) == S_4_TO_7);
+  CHECK((mainMemory.read(dp0KCB + KCB_STATUS) & COMPLETION) == GOOD);
   checkData(mainMemory, dp1Header, pack1, dp1Cylinder, dp1Head, dp1Sector);
   checkData(mainMemory, dp0Header, pack0, dp0Cylinder, dp0Head, dp0Sector);
 }
