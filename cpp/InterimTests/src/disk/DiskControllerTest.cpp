@@ -376,12 +376,13 @@ TEST_CASE("DiskController STROBE to the cylinder the arm is on still turns STROB
   CHECK_FALSE(controller.strobon());
 }
 
-TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the seek: KSTAT's SEEKFAIL (S[8]), no STROBON; a later seek to where the arm is clears SEEKFAIL") {
-  const unsigned short cylinder203   = 203 << 3;
-  const unsigned short cylinder0     = 0;
-  const unsigned short sendadr       = 02000;
-  const unsigned short seekFail      = 0200;
-  const unsigned short seek          = 0100;
+TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the seek: KSTAT's SEEKFAIL (S[8]), no seek in progress (S[9]), and STROBON until the drive gives Logical Address Interlock instead of ADDRACK, with ADDRACK's timing (Diablo Series 30 Maintenance 81503-03 p.3-1, p.3-2, Fig. 3-1); a later seek to where the arm is clears SEEKFAIL") {
+  const unsigned short cylinder203    = 203 << 3;
+  const unsigned short cylinder0      = 0;
+  const unsigned short sendadr        = 02000;
+  const unsigned short seekFail       = 0200;
+  const unsigned short seek           = 0100;
+  const int            strobeEndCycle = 206;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -392,6 +393,10 @@ TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the 
   controller.loadKDATA(cylinder203);
   controller.strobe();
   CHECK((controller.kstat() & seekFail) == seekFail);
+  CHECK((controller.kstat() & seek) == 0);
+  run(scheduler, strobeEndCycle - 1);
+  CHECK(controller.strobon());
+  scheduler.cycle();
   CHECK_FALSE(controller.strobon());
   controller.loadKDATA(cylinder0);
   controller.strobe();
@@ -399,7 +404,7 @@ TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the 
   CHECK((controller.kstat() & seek) == 0);
 }
 
-TEST_CASE("DiskController STROBE fails the seek when the selected drive has no pack") {
+TEST_CASE("DiskController STROBE fails the seek when the selected drive has no pack, and turns no STROBON on, with no drive ready to give ADDRACK or Logical Address Interlock") {
   const unsigned short sendadr  = 02000;
   const unsigned short seekFail = 0200;
   Scheduler            scheduler;
@@ -409,6 +414,7 @@ TEST_CASE("DiskController STROBE fails the seek when the selected drive has no p
   controller.loadKCOMM(sendadr);
   controller.strobe();
   CHECK((controller.kstat() & seekFail) == seekFail);
+  CHECK_FALSE(controller.strobon());
 }
 
 TEST_CASE("DiskController KADR_ with KDATA[15] asks for a restore: STROBE then seeks cylinder 0 whatever KDATA[4-12] holds, so with the arm at cylinder 0 nothing moves") {

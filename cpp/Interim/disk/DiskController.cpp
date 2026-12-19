@@ -195,12 +195,16 @@ bool DiskController::isWrite() const {
 }
 
 void DiskController::seek(int cylinder) {
-  if (!canSeek(cylinder)) {
+  if (!_selectedDrive->isLoaded()) {
+    setKSTAT(SEEKFAIL);
+    return;
+  }
+  acknowledgeAddress();
+  if (cylinder >= _selectedDrive->cylinders()) {
     setKSTAT(SEEKFAIL);
     return;
   }
   clearKSTAT(SEEKFAIL);
-  acknowledgeAddress();
   if (cylinder == _selectedDrive->cylinder()) {
     return;
   }
@@ -211,10 +215,6 @@ void DiskController::seek(int cylinder) {
 void DiskController::acknowledgeAddress() {
   _strobon = true;
   _scheduler->reschedule(&_strobonTime, ADDRACK_NANOSECONDS);
-}
-
-bool DiskController::canSeek(int cylinder) const {
-  return _selectedDrive->isLoaded() && cylinder < _selectedDrive->cylinders();
 }
 
 bool DiskController::strobon() const {

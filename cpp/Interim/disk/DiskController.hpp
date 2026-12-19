@@ -107,8 +107,6 @@ private:
 
   void acknowledgeAddress();
 
-  bool canSeek(int cylinder) const;
-
   DiabloDrive* drive(DiskUnit unit);
 
   DiskSeekEnd* seekEndOf(const DiabloDrive* seekingDrive);
