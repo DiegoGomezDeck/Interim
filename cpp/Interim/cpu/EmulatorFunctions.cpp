@@ -1,5 +1,6 @@
 #include "EmulatorFunctions.hpp"
 
+#include "cpu/Bus.hpp"
 #include "cpu/NovaInstruction.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
 #include "words/Word16.hpp"
@@ -67,7 +68,7 @@ int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irFi
 unsigned short EmulatorFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
   if (instruction.bs() == LOAD_SLOCATION) {
     loadableRegisters->loadS(_sRegisterBank, instruction.rsel(), loadableRegisters->m());
-    return ALL_ONES;
+    return Bus::UNDRIVEN;
   }
   if (instruction.rsel() == LREG) {
     return loadableRegisters->m();
@@ -76,7 +77,7 @@ unsigned short EmulatorFunctions::executeBS(const MicroInstruction& instruction,
 }
 
 unsigned short EmulatorFunctions::f1BusSource(const MicroInstruction& instruction) const {
-  return instruction.f1() == RSNF ? _ethernet->rsnf() : ALL_ONES;
+  return instruction.f1() == RSNF ? _ethernet->rsnf() : Bus::UNDRIVEN;
 }
 
 void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
