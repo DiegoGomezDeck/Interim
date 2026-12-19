@@ -1,6 +1,6 @@
-# AltoAlan for iPad
+# AltoAlan for iPad and iPhone
 
-A UIKit app in Objective-C++ (iPadOS 17, portrait) that lists the web's runs, boots the one chosen and shows its screen, 606 by 808 Alto
+A UIKit app in Objective-C++ (iPadOS and iOS 17, portrait, one app for both) that lists the web's runs, boots the one chosen and shows its screen, 606 by 808 Alto
 points, in one of two scales: antialiased, as large as the page allows (`AntialiasedScaling`), or pixel perfect, with
 the same whole number of pixels for every Alto point (`PixelPerfectScaling`). Spreading two fingers shows the first,
 pinching them the second.
@@ -19,6 +19,14 @@ or not; docked, the right panel left it 174, about a fifth of the page. The righ
 button at its top and the info of the run below it, down to the bottom (`RightPanelView`, laid out by
 `RightPanelLayout`), the bottom edge the Alto keyboard with Paste and the mouse buttons in a row above it, and the left
 edge the Alto's keyset. When the Alto halts, the right panel opens by itself to show why.
+
+The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
+they keep the thicknesses told here, 280 points for the keyboard, 300 for the keyset and 360 for the right panel; on a
+narrower page, as an iPhone's, each takes the share of the width it takes on the iPad mini, at most: the keyboard 0.6
+of it, the keyset 0.45 and the right panel 0.9. On an iPhone SE (375 by 667 points) they are 225, 168.75 and 337.5
+points, and the keyboard leaves the antialiased screen 331.5 points of its 375; on an iPhone 15 (393 points wide)
+235.8, 176.85 and 353.7. The row of Paste and the mouse buttons keeps its share of the keyboard panel, 52 of 256
+points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
 
 ## Info
 
@@ -41,13 +49,14 @@ the screen leaves; while it is open the info around the screen hides, so the run
    screenshots they name from `resources/restricted/`; it warns of each pack it lacks, and the list shows that run as
    unavailable (the app target turns user script sandboxing off for it, as the files it copies vary). None of them go
    into git, and an app that bundles them must not be distributed.
-2. Open `AltoAlan.xcodeproj`, choose an iPad and Product > Run (⌘R) or Test (⌘U). To run on a real iPad, choose your
-   Personal Team in Signing & Capabilities; its profile expires after 7 days, then run it from Xcode again.
+2. Open `AltoAlan.xcodeproj`, choose an iPad or an iPhone, a simulator or a real one, and Product > Run (⌘R) or Test
+   (⌘U). To run on a real iPad or iPhone, choose your Personal Team in Signing & Capabilities; its profile expires after 7 days, then run it from Xcode again.
 
 ## Runs
 
 The app starts on the list of runs, sorted by file name as the web launcher sorts them: screenshot (or "No screenshot"),
-name, description, Alto, control RAM and packs. Like the launcher, it lists only the runs that say `"featured": true`,
+name, description, Alto, control RAM and packs. The screenshots are 160 by 120 points, and 96 by 72 in the compact width of an
+iPhone, so the name and details keep most of the row. Like the launcher, it lists only the runs that say `"featured": true`,
 then a last row, Show all runs (N), that lists them all, and Show featured runs to go back (`RunSelection`); with no
 featured run it lists them all, with no such row. Choosing one boots it with its packs in drives 0 and 1 and its control
 RAM. To choose another, tap Runs, at the top of the right panel, and confirm: the Alto is switched off, whatever it had

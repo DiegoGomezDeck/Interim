@@ -19,7 +19,9 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   tells where the screen itself is, so a host can use the room around it.
 - Panels: `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free, which an
-  overlay panel, laid over the page, leaves as it is and a docked one takes from; `PanelEdge`
+  overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;
+  `PanelThicknesses` gives the keyboard, keyset and right panels the thicknesses they have on every iPad, 280, 300 and
+  360 points, and narrows them with a page narrower than an iPad mini's 744 points, as an iPhone's; `PanelEdge`
   (Strategy, one per edge) does the geometry. `EdgeSwipe` tells the `PanelChange` (Command) a swipe makes: one from an
   edge towards the middle shows its panel, one on an open panel back towards its edge hides it.
   `MouseButtonsLayout` puts RED, YELLOW and BLUE side by side in an area, apart by the gaps of the keyboard's keys, and
@@ -31,7 +33,8 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   point holds: the key under it, or left shift and SWAT together on Abort, the chord the Alto OS reads as an abort.
   `AltoKeyTouches` holds the keys each finger touches, releases them when it lifts unless another finger holds them,
   and tells its `AltoKeyListener`. `KeyboardPanelLayout` lays the bottom panel out as a row of Paste and the mouse
-  buttons above the keys, which keep their width.
+  buttons above the keys, which keep their width; the row keeps the share of the panel it has on the iPad, 52 of 256
+  points.
   `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
