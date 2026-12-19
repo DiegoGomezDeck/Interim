@@ -1,6 +1,7 @@
 #include "DiskController.hpp"
 
 #include "disk/DiskAddress.hpp"
+#include "disk/DiskRecord.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -305,19 +306,8 @@ void DiskController::writeWord() {
 
 void DiskController::startRecordWrite() {
   _syncWordWritten = true;
-  _sectorWordTime  = recordSyncWordTime();
-}
-
-int DiskController::recordSyncWordTime() const {
-  switch (_record) {
-    case 0:
-      return DiabloDrive::HEADER_SYNC;
-    case 1:
-      return DiabloDrive::LABEL_SYNC;
-    case 2:
-      return DiabloDrive::DATA_SYNC;
-    default:
-      return _sectorWordTime;
+  if (_record != LAST_RECORD) {
+    _sectorWordTime = DiabloDrive::syncWordTime((DiskRecord) _record);
   }
 }
 

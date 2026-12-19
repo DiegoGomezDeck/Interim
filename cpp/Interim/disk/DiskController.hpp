@@ -97,8 +97,6 @@ private:
 
   void startRecordWrite();
 
-  int recordSyncWordTime() const;
-
   bool isWrite() const;
 
   void seek(int cylinder);
