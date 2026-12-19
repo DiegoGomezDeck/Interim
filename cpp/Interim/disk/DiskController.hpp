@@ -12,6 +12,8 @@
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
+#include <string>
+
 
 class DiskController {
 private:
@@ -82,6 +84,7 @@ private:
   bool                   _restore;
   int                    _destinationCylinder;
   long long              _seekStepNanoseconds;
+  std::string            _fault;
 
   void setKSTAT(unsigned short bits);
 
@@ -147,6 +150,10 @@ public:
   bool nfer() const;
 
   void strobe();
+
+  bool hasFault() const;
+
+  const std::string& fault() const;
 
   bool strobon() const;
 

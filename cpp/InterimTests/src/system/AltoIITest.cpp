@@ -105,6 +105,27 @@ public:
   }
 };
 
+class StrobeMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const int          KSEC_START = 4;
+  static const unsigned int TASK       = 2u << 16;
+  static const unsigned int STROBE     = 011u << 16;
+
+  const MicroInstruction _task;
+  const MicroInstruction _strobe;
+
+public:
+  StrobeMicroInstructionMemoryFake() :
+  _task(TASK),
+  _strobe(STROBE)
+  {
+  }
+
+  const MicroInstruction& read(int address) const override {
+    return address == KSEC_START ? _strobe : _task;
+  }
+};
+
 class StoringMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   static const int          WORDS    = 1024;
@@ -449,4 +470,21 @@ TEST_CASE("AltoII runs no more cycles once halted, at what is not emulated yet")
   CHECK(alto.clock()->cycles() == 1);
   alto.run(1000);
   CHECK(alto.clock()->cycles() == 1);
+}
+
+TEST_CASE("AltoII halts, instead of throwing, when the disk sector task STROBEs without KCOMM_ having set SENDADR: it tells why, and its clock stops at the cycles it ran before") {
+  const StrobeMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake        constants;
+  IOAreaFake                             devices;
+  XMMainMemory                           mainMemory(&devices);
+  AltoII                                 alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.cycle();
+  alto.cycle();
+  CHECK(!alto.isHalted());
+  alto.cycle();
+  CHECK(alto.isHalted());
+  CHECK(alto.haltReason() == "STROBE without SENDADR");
+  CHECK(alto.clock()->cycles() == 2);
+  alto.run(1000);
+  CHECK(alto.clock()->cycles() == 2);
 }

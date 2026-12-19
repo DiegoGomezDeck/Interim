@@ -50,7 +50,8 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _seeking(false),
   _restore(false),
   _destinationCylinder(0),
-  _seekStepNanoseconds(0)
+  _seekStepNanoseconds(0),
+  _fault()
 {
 }
 
@@ -176,9 +177,18 @@ bool DiskController::isReady() const {
 
 void DiskController::strobe() {
   if (!_sendadr) {
-    throw std::logic_error("STROBE without SENDADR");
+    _fault = "STROBE without SENDADR";
+    return;
   }
   seek(_restore ? 0 : DiskAddress::fromRDA(_kdata).cylinder());
+}
+
+bool DiskController::hasFault() const {
+  return !_fault.empty();
+}
+
+const std::string& DiskController::fault() const {
+  return _fault;
 }
 
 bool DiskController::isWrite() const {

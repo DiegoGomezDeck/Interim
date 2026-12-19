@@ -270,11 +270,15 @@ TEST_CASE("DiskController SWRNRDY tells the selected drive is not ready to accep
   CHECK(controller.swrnrdy());
 }
 
-TEST_CASE("DiskController refuses STROBE unless KCOMM_ set SENDADR, as the manual requires and ContrAlto 2 checks") {
+TEST_CASE("DiskController faults at STROBE unless KCOMM_ set SENDADR, as the manual requires and ContrAlto 2 checks: it tells why, for the machine to halt, and seeks nowhere") {
   Scheduler       scheduler;
   PriorityEncoder wakeups;
   DiskController  controller(&scheduler, &wakeups);
-  CHECK_THROWS_AS(controller.strobe(), std::logic_error);
+  CHECK(!controller.hasFault());
+  controller.strobe();
+  CHECK(controller.hasFault());
+  CHECK(controller.fault() == "STROBE without SENDADR");
+  CHECK(!controller.strobon());
 }
 
 TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12]: STROBON and SWRNRDY until the arm arrives, one step per 1 ms / (cylinders to go + 1), ContrAlto 2's fast seek (2 steps of 333333 ns end in cycle 3922)") {

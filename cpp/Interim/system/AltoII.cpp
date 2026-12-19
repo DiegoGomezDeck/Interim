@@ -83,14 +83,17 @@ void AltoII::connectHostInterface(PacketEncapsulation* hostInterface) {
 }
 
 bool AltoII::isHalted() const {
-  return _processor.isHalted();
+  return _processor.isHalted() || _diskController.hasFault();
 }
 
 const std::string& AltoII::haltReason() const {
-  return _processor.haltReason();
+  return _diskController.hasFault() ? _diskController.fault() : _processor.haltReason();
 }
 
 void AltoII::cycle() {
+  if (isHalted()) {
+    return;
+  }
   _processor.cycle();
   if (!isHalted()) {
     _scheduler.cycle();
