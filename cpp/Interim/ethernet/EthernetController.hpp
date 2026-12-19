@@ -3,6 +3,8 @@
 
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/PriorityEncoder.hpp"
+#include "display/MRTWakeupObserver.hpp"
+#include "ethernet/EthernetCountdownWakeup.hpp"
 #include "ethernet/EthernetFIFOTransmission.hpp"
 #include "ethernet/EthernetInputPoll.hpp"
 #include "ethernet/EthernetInputState.hpp"
@@ -39,6 +41,7 @@ private:
   EthernetPacket           _outgoingPacket;
   EthernetPacketArrival    _packetArrival;
   EthernetInputPoll        _inputPoll;
+  EthernetCountdownWakeup  _countdownWakeupObserver;
   EthernetInputState       _inputState;
   EthernetPacket           _incomingPacket;
   int                      _incomingWord;
@@ -119,6 +122,10 @@ public:
   void startInput();
 
   void enableCountdownWakeup();
+
+  MRTWakeupObserver* mrtWakeupObserver();
+
+  void mrtWakeup();
 
   void etherRunning();
 

@@ -14,6 +14,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _outgoingPacket(),
   _packetArrival(),
   _inputPoll(),
+  _countdownWakeupObserver(),
   _inputState(EthernetInputState::RECEIVER_OFF),
   _incomingPacket(),
   _incomingWord(0),
@@ -38,6 +39,7 @@ void EthernetController::reset() {
   _transmission.connect(this);
   _inputPoll.connect(this);
   _packetArrival.connect(this);
+  _countdownWakeupObserver.connect(this);
   _inputPollActive = false;
   _countdownWakeup = false;
   resetInterface();
@@ -234,6 +236,16 @@ void EthernetController::endInput() {
 
 void EthernetController::enableCountdownWakeup() {
   _countdownWakeup = true;
+}
+
+MRTWakeupObserver* EthernetController::mrtWakeupObserver() {
+  return &_countdownWakeupObserver;
+}
+
+void EthernetController::mrtWakeup() {
+  if (_countdownWakeup) {
+    wakeEther();
+  }
 }
 
 void EthernetController::etherRunning() {

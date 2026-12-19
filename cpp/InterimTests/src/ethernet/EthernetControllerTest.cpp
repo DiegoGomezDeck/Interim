@@ -2,6 +2,7 @@
 
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/Task.hpp"
+#include "display/MRTWakeupObserver.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "timing/Scheduler.hpp"
@@ -205,6 +206,24 @@ TEST_CASE("EthernetController's countdown wakeup, set by EWFCT, is cleared with 
   controller.startf(1);
   controller.etherRunning();
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController's countdown wakeup, set by EWFCT, wakes the Ethernet task at the next MRT wakeup it observes, once: the wakeup is cleared when the task next runs (manual 7.2, 7.3 EWFCT; AltoIICode3.mu EOCDWT, EOCDW1)") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  MRTWakeupObserver* mrt = controller.mrtWakeupObserver();
+  controller.reset();
+  mrt->mrtWakeup();
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  controller.enableCountdownWakeup();
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  mrt->mrtWakeup();
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  controller.etherRunning();
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  mrt->mrtWakeup();
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
 TEST_CASE("EthernetController sends the words of a packet, once its last FIFO is transmitted, through the connected host interface, as ContrAlto 2's EthernetController") {
