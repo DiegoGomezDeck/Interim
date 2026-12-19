@@ -15,6 +15,8 @@ enum class Edge;
 
 - (void)addOverlayPanel:(UIView*)content atEdge:(Edge)edge thickness:(CGFloat)thickness;
 
+- (void)resizePanelAtEdge:(Edge)edge thickness:(CGFloat)thickness;
+
 - (BOOL)isOpenAtEdge:(Edge)edge;
 
 - (UIView*)panelAtEdge:(Edge)edge;

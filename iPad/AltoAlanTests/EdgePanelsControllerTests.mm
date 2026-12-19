@@ -61,6 +61,14 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   XCTAssertFalse([_panels isOpenAtEdge:Edge::RIGHT]);
 }
 
+- (void)testResizesAPanelAndLaysItOutAgainInThePage {
+  [_panels openAtEdge:Edge::RIGHT];
+  [_panels resizePanelAtEdge:Edge::RIGHT thickness:150];
+  XCTAssertTrue([_panels isOpenAtEdge:Edge::RIGHT]);
+  [self checkRect:[_panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(684, 0, 150, 1194)];
+  [self checkRect:_panels.freeRect is:CGRectMake(0, 0, 684, 1194)];
+}
+
 - (void)testPutsThePanelContentBesideItsGrip {
   [_panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
   UIView* panel = [_panels panelAtEdge:Edge::RIGHT];

@@ -72,6 +72,11 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
   return UIRectEdgeNone;
 }
 
+- (void)resizePanelAtEdge:(Edge)edge thickness:(CGFloat)thickness {
+  _panels.resize(edge, thickness);
+  [self layOutPanels];
+}
+
 - (BOOL)isOpenAtEdge:(Edge)edge {
   return _panels.isOpen(edge);
 }
