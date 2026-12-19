@@ -18,6 +18,7 @@
 
 static const CGRect  IPAD_11_PRO_TALL = { { 0, 0 }, { 834, 1194 } };
 static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
+static const CGFloat RIGHT_PANEL      = 360;
 static const CGFloat ALTO_WIDTH       = 606;
 static const CGFloat ALTO_HEIGHT      = 808;
 static const CGFloat MARGIN           = 16;
@@ -52,12 +53,19 @@ static Run blankRun() {
   _controller    = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView panelInfoView:_panelInfoView input:_input.get()];
 }
 
-- (void)testShowsTheInfoBesideTheScreenInLandscape {
+- (void)testShowsTheRightPanelBesideTheScreenInLandscapeAndNoInfoAroundIt {
   [self layOutThePage:IPAD_11_PRO_WIDE];
-  const CGFloat width = ALTO_WIDTH * 834 / ALTO_HEIGHT;
-  const CGFloat left  = [self wholePixels:(1194 - width) / 2];
-  XCTAssertEqual(_infoView.alpha, 1);
-  [self checkInfoFrameIs:CGRectMake(left + width + MARGIN, MARGIN, 1194 - left - width - 2 * MARGIN, 834 - 2 * MARGIN)];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertTrue(CGRectEqualToRect([_controller.panels panelAtEdge:Edge::RIGHT].frame, CGRectMake(834, 0, RIGHT_PANEL, 834)));
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 834)), @"%@", NSStringFromCGRect(_screenView.frame));
+  XCTAssertEqual(_infoView.alpha, 0);
+}
+
+- (void)testGivesTheRightPanelBackOverTheScreenWhenTurnedToPortrait {
+  [self layOutThePage:IPAD_11_PRO_WIDE];
+  [self layOutThePage:IPAD_11_PRO_TALL];
+  XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_TALL), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
 - (void)testShowsTheInfoBelowThePixelPerfectScreenInPortrait {
@@ -76,9 +84,10 @@ static Run blankRun() {
   XCTAssertEqual(_infoView.alpha, 0);
 }
 
-- (void)testHidesTheInfoWhenAPanelTakesTheRoomBesideTheScreen {
-  [self layOutThePage:IPAD_11_PRO_WIDE];
-  [_controller.panels openAtEdge:Edge::LEFT];
+- (void)testHidesTheInfoWhenAPanelTakesTheRoomBelowTheScreen {
+  [self layOutThePage:IPAD_11_PRO_TALL];
+  [_screenView showPixelPerfect];
+  [_controller.panels openAtEdge:Edge::BOTTOM];
   [_controller.view layoutIfNeeded];
   XCTAssertEqual(_infoView.alpha, 0);
 }

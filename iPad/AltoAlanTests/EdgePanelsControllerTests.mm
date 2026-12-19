@@ -6,7 +6,10 @@
 #include "EdgePanels.hpp"
 
 static const CGRect  IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
+static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
 static const CGFloat BUTTONS          = 200;
+static const CGFloat INFO             = 360;
+static const CGPoint ON_PINNED_PANEL  = { 900, 400 };
 static const CGPoint AT_RIGHT_EDGE    = { 830, 600 };
 static const CGPoint ON_THE_PANEL     = { 650, 600 };
 static const CGPoint MID_PAGE         = { 400, 600 };
@@ -131,6 +134,41 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   [panels addOverlayPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::LEFT thickness:BUTTONS];
   XCTAssertEqualWithAccuracy(CGColorGetAlpha([panels panelAtEdge:Edge::LEFT].backgroundColor.CGColor), 0.8, 0.001);
   XCTAssertEqual(CGColorGetAlpha([_panels panelAtEdge:Edge::RIGHT].backgroundColor.CGColor), 1);
+}
+
+- (void)testPinsTheRightPanelOpaqueBesideTheFreePageWhenThePageIsWiderThanTall {
+  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_WIDE];
+  EdgePanelsController* panels = [self overlayInfoPanelOn:page];
+  XCTAssertTrue([panels isOpenAtEdge:Edge::RIGHT]);
+  [self checkRect:[panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(834, 0, INFO, 834)];
+  [self checkRect:panels.freeRect is:CGRectMake(0, 0, 834, 834)];
+  [[panels panelAtEdge:Edge::RIGHT] layoutIfNeeded];
+  XCTAssertEqual(CGColorGetAlpha([panels panelAtEdge:Edge::RIGHT].backgroundColor.CGColor), 1);
+}
+
+- (void)testKeepsThePinnedRightPanelWhenSwipedBackTowardsItsEdge {
+  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_WIDE];
+  EdgePanelsController* panels = [self overlayInfoPanelOn:page];
+  XCTAssertFalse([panels swipeFrom:ON_PINNED_PANEL by:RIGHTWARDS]);
+  XCTAssertTrue([panels isOpenAtEdge:Edge::RIGHT]);
+}
+
+- (void)testGivesTheRightPanelBackOverThePageWhenThePageTurnsTallerThanWide {
+  UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_WIDE];
+  EdgePanelsController* panels = [self overlayInfoPanelOn:page];
+  page.frame = IPAD_11_PRO_PAGE;
+  [panels layOutPanels];
+  XCTAssertFalse([panels isOpenAtEdge:Edge::RIGHT]);
+  [self checkRect:[panels panelAtEdge:Edge::RIGHT].frame is:CGRectMake(834, 0, INFO, 1194)];
+  [self checkRect:panels.freeRect is:IPAD_11_PRO_PAGE];
+  [[panels panelAtEdge:Edge::RIGHT] layoutIfNeeded];
+  XCTAssertEqualWithAccuracy(CGColorGetAlpha([panels panelAtEdge:Edge::RIGHT].backgroundColor.CGColor), 0.8, 0.001);
+}
+
+- (EdgePanelsController*)overlayInfoPanelOn:(UIView*)page {
+  EdgePanelsController* panels = [[EdgePanelsController alloc] initWithPage:page];
+  [panels addOverlayPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::RIGHT thickness:INFO];
+  return panels;
 }
 
 - (UIScreenEdgePanGestureRecognizer*)edgeSwipe {

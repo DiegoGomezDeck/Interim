@@ -28,7 +28,7 @@ static const CGFloat OVERLAY_ALPHA    = 0.8;
     _handle                     = [[UIView alloc] initWithFrame:CGRectZero];
     _handle.backgroundColor     = UIColor.systemGrayColor;
     _handle.layer.cornerRadius  = HANDLE_THICKNESS / 2;
-    self.backgroundColor        = [UIColor colorWithWhite:PANEL_WHITE alpha:panels->isOverlay(edge) ? OVERLAY_ALPHA : OPAQUE];
+    self.backgroundColor        = self.panelColor;
     [_grip addSubview:_handle];
     [self addSubview:_grip];
     [self addSubview:_content];
@@ -39,9 +39,15 @@ static const CGFloat OVERLAY_ALPHA    = 0.8;
 - (void)layoutSubviews {
   [super layoutSubviews];
   const PageRect bounds = PageGeometry::rectOf(self.bounds);
-  _grip.frame    = PageGeometry::cgRectOf(_panels->gripIn(_edge, bounds));
-  _content.frame = PageGeometry::cgRectOf(_panels->contentIn(_edge, bounds));
-  _handle.frame  = [self handleIn:_grip.bounds];
+  _grip.frame          = PageGeometry::cgRectOf(_panels->gripIn(_edge, bounds));
+  _content.frame       = PageGeometry::cgRectOf(_panels->contentIn(_edge, bounds));
+  _handle.frame        = [self handleIn:_grip.bounds];
+  _handle.hidden       = _panels->isPinned(_edge);
+  self.backgroundColor = self.panelColor;
+}
+
+- (UIColor*)panelColor {
+  return [UIColor colorWithWhite:PANEL_WHITE alpha:_panels->isOverlay(_edge) ? OVERLAY_ALPHA : OPAQUE];
 }
 
 - (CGRect)handleIn:(CGRect)grip {
