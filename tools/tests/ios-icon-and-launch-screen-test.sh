@@ -6,6 +6,7 @@ TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 PROJECT="${ROOT}/iOS/Interim.xcodeproj/project.pbxproj"
 ASSETS="${ROOT}/iOS/Interim/Assets.xcassets"
+LAUNCH_SCREEN="${ROOT}/iOS/Interim/LaunchScreen.storyboard"
 FAILURES=0
 
 assertEquals() {
@@ -56,6 +57,17 @@ appConfigurations() {
    blockOf "${list}" | sed -n 's/^[[:space:]]*\([0-9A-F]\{24\}\) \/\* \(.*\) \*\/,$/\1 \2/p'
 }
 
+launchScreenImage() {
+   [ -f "${LAUNCH_SCREEN}" ] || return 0
+   sed -n 's/.*<imageView .* image="\([^"]*\)".*/\1/p' "${LAUNCH_SCREEN}"
+}
+
+launchScreenAttribute() {
+   local pattern="$1"
+   [ -f "${LAUNCH_SCREEN}" ] || return 0
+   grep -c -e "${pattern}" "${LAUNCH_SCREEN}" || true
+}
+
 settingOf() {
    local configuration="$1" key="$2"
    blockOf "${configuration}" | sed -n "s/^[[:space:]]*${key} = \(.*\);$/\1/p"
@@ -73,6 +85,21 @@ assertEquals "Debug Release " "$(appConfigurations | cut -d ' ' -f 2 | tr '\n' '
 while read -r configuration name; do
    assertEquals "AppIcon" "$(settingOf "${configuration}" ASSETCATALOG_COMPILER_APPICON_NAME)" \
       "the app, ${name}, takes its icon from the AppIcon set"
+   assertEquals "LaunchScreen" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchStoryboardName)" \
+      "the app, ${name}, shows LaunchScreen.storyboard while it launches"
+   assertEquals "" "$(settingOf "${configuration}" INFOPLIST_KEY_UILaunchScreen_Generation)" \
+      "the app, ${name}, asks for no generated, empty, launch screen"
 done < <(appConfigurations)
+
+SPLASH_NAME="$(launchScreenImage)"
+SPLASH="${ASSETS}/${SPLASH_NAME}.imageset/$(imageNamed "${ASSETS}/${SPLASH_NAME}.imageset/Contents.json" '{"idiom": "universal"}')"
+assertEquals "LaunchSplash" "${SPLASH_NAME}" \
+   "the launch screen shows the LaunchSplash image"
+assertEquals "768x1024" "$(pngSize "${SPLASH}")" \
+   "the LaunchSplash set of the app's asset catalog names the 768 by 1024 splash, the Alto and Interim on a white page"
+assertEquals "1" "$(launchScreenAttribute '<imageView .*contentMode="scaleAspectFit"')" \
+   "the launch screen fits the splash in the page, in its proportions"
+assertEquals "1" "$(launchScreenAttribute '<color key="backgroundColor" white="1" alpha="1"')" \
+   "the launch screen is white around the splash, as the splash's page"
 
 [ "${FAILURES}" -eq 0 ]

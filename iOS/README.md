@@ -137,4 +137,7 @@ the USB one goes on from where a finger left the cursor, and is under the pointe
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
   room around it and another in the right panel, which it opens when the Alto halts, and hands
   the key presses to `InputDevices_iOS`, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
+- `Interim/Assets.xcassets`: the app's icon, `AppIcon`, one 1024 by 1024 PNG that Xcode scales to each size, and
+  `LaunchSplash`, the Alto and Interim on a white page, which `LaunchScreen.storyboard` fits in the page, white around
+  it, while the app launches.
 - `InterimTests/`: XCTest tests, run inside the app.
