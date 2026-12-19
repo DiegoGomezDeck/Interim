@@ -509,7 +509,8 @@ runConvertCopydisks > /dev/null 2>&1 || true
 assertEquals "$(cmp "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "" "convert_copydisks frees the orphan pages of the copydisks of a pair too"
 : > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 
-EXPECTED_BOOT_FILE_PACKS="st76-boots.dsk44 783b966c052db7bcf61d90024ca4a89bcd8e6be66a03e67a5c65f10469db6834 disks/good/os20.16.empty.dsk Filene/Smalltalk-76/QuickSilver.boot!1 _cd8_/alto/calendar.boot!2 _cd8_/alto/xmcalendar.boot!2"
+EXPECTED_BOOT_FILE_PACKS="st76-boots.dsk44 783b966c052db7bcf61d90024ca4a89bcd8e6be66a03e67a5c65f10469db6834 disks/good/os20.16.empty.dsk Filene/Smalltalk-76/QuickSilver.boot!1 _cd8_/alto/calendar.boot!2 _cd8_/alto/xmcalendar.boot!2
+alto-boots.dsk44 c84eb5a68aa191c20f78fa84300fb62c4d2b1d0da211fefecf144b634d9c22e7 disks/good/os20.16.empty.dsk Io/Murray/AlphaMesaMesaNetExec.boot!1 Io/Murray/BFSTest.boot!1 Io/Murray/Boggs.boot!1 Io/Murray/CRTTest.boot!1 Io/Murray/Chat.boot!1 Io/Murray/CopyDisk.boot!1 Io/Murray/DMT.boot!1 Io/Murray/DiEx.boot!1 Io/Murray/EDP.boot!1 Io/Murray/EtherLoad.boot!1 Io/Murray/FTP.boot!1 Io/Murray/Fly.boot!1 Io/Murray/GateControl.boot!1 Io/Murray/Invaders.boot!1 Io/Murray/Johnsson.boot!1 Io/Murray/Kal.boot!1 Io/Murray/KeyTest.boot!1 Io/Murray/MadTest.boot!1 Io/Murray/MazeWar.boot!1 Io/Murray/MesaNetExec.boot!1 Io/Murray/Messenger.boot!1 Io/Murray/MissileCommand.boot!1 Io/Murray/Murray.boot!1 Io/Murray/Neptune.boot!1 Io/Murray/NetExec.boot!1 Io/Murray/NewOs.boot!1 Io/Murray/PPong.boot!1 Io/Murray/PinBall.boot!1 Io/Murray/Pool.boot!1 Io/Murray/PupTest.boot!1 Io/Murray/Pupwatch.boot!1 Io/Murray/Reversi.boot!1 Io/Murray/Scavenger.boot!1 Io/Murray/ShowAIS.boot!1 Io/Murray/StarWars.boot!1 Io/Murray/Trek.boot!1 Io/Murray/TriEx.boot!1 Io/Murray/What.boot!1 _cd8_/bootfiles/dmt.boot!22=DMT-bootfiles.boot _cd8_/bootfiles/ftp.boot!58=FTP-bootfiles.boot _cd8_/bootfiles/what.boot!1=What-bootfiles.boot _cd8_/alto/newos.boot!21=NewOs-alto.boot _cd8_/alto/newosv.boot!21 Indigo/BravoX/OS18/OS18.boot!2 Indigo/Alto-1822/Comm/PupTest.boot!1=PupTest-1822.boot"
 
 assertEquals "$(cat "${ROOT}/tools/chm-boot-file-packs" 2>&1)" "${EXPECTED_BOOT_FILE_PACKS}" "tools/chm-boot-file-packs pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and some CHM boot files"
 
@@ -519,7 +520,7 @@ runAssembleBootFilePacks > /dev/null 2>&1 || true
 OS_DISK="${CACHE}/alto_files/disks/good/os20.16.empty.dsk"
 PACK="${CACHE}/converted-disks/st76-boots.dsk44"
 OS_FILES="${CACHE}/os-files"
-assertEquals "$(grep -F -- "${OS_DISK}" "${SANDBOX}/par-calls" 2>&1)" "-1 ${OS_DISK} -e Sys.Boot. ${OS_FILES}/Sys.Boot.
+assertEquals "$(grep -F -- "${OS_DISK}" "${SANDBOX}/par-calls" 2>&1 | head -7)" "-1 ${OS_DISK} -e Sys.Boot. ${OS_FILES}/Sys.Boot.
 -1 ${OS_DISK} -e Executive.Run. ${OS_FILES}/Executive.Run.
 -1 ${OS_DISK} -e SysFont.Al. ${OS_FILES}/SysFont.Al.
 -1 ${OS_DISK} -e Swat. ${OS_FILES}/Swat.
@@ -544,7 +545,7 @@ echo "a different boot file" > "${RESTRICTED}/chm/_cd8_/alto/calendar.boot!2"
 STATUS=0
 OUTPUT="$(runAssembleBootFilePacks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "assemble_boot_file_packs fails when a pack does not have its pinned sha256"
-assertContains "${OUTPUT}" "fetch-resources: st76-boots.dsk44 does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/chm-boot-file-packs")" "assemble_boot_file_packs names the pack that does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: st76-boots.dsk44 does not convert to the pinned sha256 $(head -1 "${SANDBOX}/tools/chm-boot-file-packs" | cut -d ' ' -f 2)" "assemble_boot_file_packs names the pack that does not have its pinned sha256"
 installFakeCopydisks
 
 cp "${SANDBOX}/tools/chm-boot-file-packs" "${SANDBOX}/boot-file-packs"
