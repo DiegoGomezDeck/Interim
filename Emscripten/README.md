@@ -28,11 +28,11 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
   - `SystemName`, `AltoSystem`, `AltoISystem`, `AltoIIXMSystem`: the Alto a run names, `Alto I` or `Alto II XM`, as
     an `AltoSystem`, the Abstract Factory of its parts: its microcode and constant PROMs (`AltoIMicrocodePROMs`, the
-    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that `Interim_Emscripten` configures in its `AltoII`, a
+    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that `Interim_Emscripten` builds its `AltoII` with, a
     new main memory (`AltoIMainMemory`, 64K, or `XMMainMemory`) and the ContrAlto 2 ROM folder of its PROM files
     (`AltoI` or `AltoII`); any other system is refused with the systems it knows.
   - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
-    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `Interim_Emscripten` configures in its `AltoII`;
+    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `Interim_Emscripten` builds its `AltoII` with;
     any other size is refused with the sizes it knows.
 - `InterimEmscripten/InterimEmscripten/`: the browser host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the
   rest is plain C++ in the browser's own terms, tested natively and in Chrome (`test/unit/`).

@@ -81,7 +81,7 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   nothing to toggle. A `Run`
   finds its packs and screenshot in the restricted resources folder (`drive0In`, `screenshotIn`) and asks
   `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device) whether it is available. `RunText` details a run as the web launcher's chips do. A run's `system` is
-  kept as a name: the session builds an Alto II XM for every run.
+  kept as a name, which `SystemName` turns into the `AltoSystem` the session builds its `AltoII` from.
 
 Used by `cpp/InterimTests` (its tests are in `src/host/`) and by the Emscripten host. The folder is flat, and so is its
 include root (`-I cpp/InterimHost`): `#include "AltoIIRunner.hpp"`.
