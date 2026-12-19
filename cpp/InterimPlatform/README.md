@@ -15,6 +15,7 @@ Babel converts only `cpp/Interim`, so it never sees this folder, and the code he
 - `network/`: `UDPEncapsulation`, the `PacketEncapsulation` Adapter over a POSIX UDP socket: it sends the
   `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
   `receivePending()` between cycles, delivers the packets waiting on the socket, without threads, dropping its own.
+  It makes its socket calls through `SocketCalls` (the POSIX ones), so a test can give it calls that fail.
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`) and by the Emscripten host. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the

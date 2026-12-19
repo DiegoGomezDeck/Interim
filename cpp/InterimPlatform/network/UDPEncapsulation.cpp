@@ -7,9 +7,17 @@
 #include <unistd.h>
 
 
+static const SocketCalls SYSTEM_SOCKET_CALLS;
+
 UDPEncapsulation::UDPEncapsulation(int localPort, const std::string& ownAddress, const std::string& destinationAddress, int destinationPort) :
-  _socket(openSocket(localPort)),
-  _ownEndpoint(endpointOf(ownAddress, boundPortOf(_socket))),
+  UDPEncapsulation(SYSTEM_SOCKET_CALLS, localPort, ownAddress, destinationAddress, destinationPort)
+{
+}
+
+UDPEncapsulation::UDPEncapsulation(const SocketCalls& calls, int localPort, const std::string& ownAddress, const std::string& destinationAddress, int destinationPort) :
+  _calls(calls),
+  _socket(openSocket(calls, localPort)),
+  _ownEndpoint(endpointOf(ownAddress, boundPortOf(calls, _socket))),
   _destination(endpointOf(destinationAddress, destinationPort)),
   _receiver(nullptr),
   _frame(),
@@ -22,19 +30,19 @@ UDPEncapsulation::~UDPEncapsulation() {
   close(_socket);
 }
 
-int UDPEncapsulation::openSocket(int localPort) {
+int UDPEncapsulation::openSocket(const SocketCalls& calls, int localPort) {
   const int socket = ::socket(AF_INET, SOCK_DGRAM, 0);
   if (socket < 0) {
     throw std::runtime_error("no UDP socket");
   }
   const int enabled = 1;
-  setsockopt(socket, SOL_SOCKET, SO_BROADCAST, &enabled, sizeof(enabled));
+  calls.setsockopt(socket, SOL_SOCKET, SO_BROADCAST, &enabled, sizeof(enabled));
   sockaddr_in any = endpointOf("0.0.0.0", localPort);
   if (bind(socket, reinterpret_cast<const sockaddr*>(&any), sizeof(any)) < 0) {
     close(socket);
     throw std::runtime_error("UDP port " + std::to_string(localPort) + " in use");
   }
-  fcntl(socket, F_SETFL, fcntl(socket, F_GETFL) | O_NONBLOCK);
+  calls.fcntl(socket, F_SETFL, calls.fcntl(socket, F_GETFL, 0) | O_NONBLOCK);
   return socket;
 }
 
@@ -48,10 +56,10 @@ sockaddr_in UDPEncapsulation::endpointOf(const std::string& address, int port) {
   return endpoint;
 }
 
-int UDPEncapsulation::boundPortOf(int socket) {
+int UDPEncapsulation::boundPortOf(const SocketCalls& calls, int socket) {
   sockaddr_in bound  = {};
   socklen_t   length = sizeof(bound);
-  getsockname(socket, reinterpret_cast<sockaddr*>(&bound), &length);
+  calls.getsockname(socket, reinterpret_cast<sockaddr*>(&bound), &length);
   return ntohs(bound.sin_port);
 }
 
@@ -69,7 +77,7 @@ void UDPEncapsulation::send(const EthernetPacket& packet) {
   for (int index = 0; index < _frame.length(); index++) {
     datagram.push_back((unsigned char) _frame.byteAt(index));
   }
-  sendto(_socket, datagram.data(), datagram.size(), 0, reinterpret_cast<const sockaddr*>(&_destination), sizeof(_destination));
+  _calls.sendto(_socket, datagram.data(), datagram.size(), 0, reinterpret_cast<const sockaddr*>(&_destination), sizeof(_destination));
 }
 
 void UDPEncapsulation::receivePending() {
