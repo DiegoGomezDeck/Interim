@@ -354,6 +354,28 @@ TEST_CASE("DiskController STROBON tells the seek strobe is still on (Alto Hardwa
   CHECK(controller.swrnrdy());
 }
 
+TEST_CASE("DiskController STROBE to the cylinder the arm is on still turns STROBON on until ADDRACK, as the drive acknowledges the address even if there is no change from the previous address (Diablo Series 30 Maintenance 81503-03 p.3-2), with no seek in progress (S[9]) and SWRNRDY off, as Ready to S/R/W stays true for the present address (p.3-2)") {
+  const unsigned short cylinder0      = 0;
+  const unsigned short sendadr        = 02000;
+  const unsigned short seek           = 0100;
+  const int            strobeEndCycle = 206;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.loadKDATA(cylinder0);
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  CHECK((controller.kstat() & seek) == 0);
+  CHECK_FALSE(controller.swrnrdy());
+  run(scheduler, strobeEndCycle - 1);
+  CHECK(controller.strobon());
+  scheduler.cycle();
+  CHECK_FALSE(controller.strobon());
+}
+
 TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the seek: KSTAT's SEEKFAIL (S[8]), no STROBON; a later seek to where the arm is clears SEEKFAIL") {
   const unsigned short cylinder203   = 203 << 3;
   const unsigned short cylinder0     = 0;
