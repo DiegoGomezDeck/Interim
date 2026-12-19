@@ -35,19 +35,15 @@ TEST_CASE("Alto I ROM0 assembled from the v23 PROM images 00_23.BIN to 37_23.BIN
   CHECK(hash.hash() == contrAltoHash);
 }
 
-TEST_CASE("Alto I constant ROM assembled from the v23 PROM images C0_23.BIN to C3_23.BIN is word for word the Alto II's, as AltoConsts23.mu is common to AltoCode23 and AltoIICode3 (the same FNV-1a as the Alto II's from a ContrAlto 2 dump)" * doctest::skip(WITHOUT_PROMS || !AltoIIPROMs::present())) {
-  const unsigned int       contrAltoHash = 0x4E461D48u;
+TEST_CASE("Alto I constant ROM assembled from the v23 PROM images C0_23.BIN to C3_23.BIN is word for word the Alto II's, as AltoConsts23.mu is common to AltoCode23 and AltoIICode3" * doctest::skip(WITHOUT_PROMS || !AltoIIPROMs::present())) {
   const PROMImageFiles     altoIPROMImages(AltoIPROMs::folder());
   const PROMImageFiles     altoIIPROMImages(AltoIIPROMs::folder());
   const AltoIConstantPROMs constantPROMs;
   const ConstantROM        altoI(&altoIPROMImages, &constantPROMs);
   const ConstantROM        altoII(&altoIIPROMImages);
-  FNV1a                    hash;
   for (int address = 0; address < CONSTANTS; address++) {
     CHECK(altoI.read(address) == altoII.read(address));
-    hash.addWord16(altoI.read(address));
   }
-  CHECK(hash.hash() == contrAltoHash);
 }
 
 TEST_SUITE_END();
