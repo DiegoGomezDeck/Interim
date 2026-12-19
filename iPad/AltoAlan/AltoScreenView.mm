@@ -89,12 +89,10 @@
 }
 
 - (void)placeScreenLayerOnWholePixels:(CGFloat)pixelsPerPoint {
-  const CGFloat width  = _size.width * _pointsPerAltoPoint;
-  const CGFloat height = _size.height * _pointsPerAltoPoint;
-  const CGFloat left   = std::floor((self.bounds.size.width - width) / 2 * pixelsPerPoint) / pixelsPerPoint;
-  const CGFloat top    = std::floor((self.bounds.size.height - height) / 2 * pixelsPerPoint) / pixelsPerPoint;
+  const PageSize alto(_size.width, _size.height);
+  const PageRect screen = _scaling->screenInView(PageGeometry::rectOf(self.bounds), alto, pixelsPerPoint);
   _screenLayer.affineTransform = CGAffineTransformMakeScale(_pointsPerAltoPoint, _pointsPerAltoPoint);
-  _screenLayer.position        = CGPointMake(left + width / 2, top + height / 2);
+  _screenLayer.position        = CGPointMake(screen.midX(), screen.midY());
 }
 
 - (void)rasterizeScreenLayerAt:(CGFloat)pixelsPerAltoPoint {
