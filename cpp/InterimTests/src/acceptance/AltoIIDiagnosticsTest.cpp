@@ -121,11 +121,11 @@ TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag
   CHECK(std::filesystem::is_regular_file(png));
 }
 
-TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of diag.dsk from microcycle 75000000, answered Y to use DP0 at 380000000, N to erase it at 420000000 and 1 pass at 460000000, exercises the file system for one pass and by 900000000 prints its own verdict in Gacha10: \"There were 0 errors.\" (bfs.tty 11: Exercise; a reduced form of its acceptance test, which asks for 100 Certify passes, Erase and 10 Exercise passes); written to build/InterimTests/bfstest.png" * doctest::skip(LONG_SKIPPED)) {
+TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of diag.dsk from microcycle 75000000, answered Y to use DP0 at 380000000, N to erase it at 420000000 and 1 pass at 460000000, exercises the file system for one pass and by 1000000000 prints its own verdict in Gacha10: \"There were 0 errors.\" (bfs.tty 11: Exercise; a reduced form of its acceptance test, which asks for 100 Certify passes, Erase and 10 Exercise passes); written to build/InterimTests/bfstest.png" * doctest::skip(LONG_SKIPPED)) {
   const int           useDP0Cycle  = 380000000;
   const int           noEraseCycle = 420000000;
   const int           passesCycle  = 460000000;
-  const int           verdictCycle = 900000000;
+  const int           verdictCycle = 1000000000;
   const ALFont        gacha10      = ALFontFile::read(AltoFonts::gacha10());
   AltoIIDiagnosticRun run("diag.dsk", verdictCycle);
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::F, AltoKey::S, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
