@@ -231,7 +231,7 @@ copy_14_sector_copydisks() {
   local name sha256 os_disk copydisk drives image
   while read -r name sha256 os_disk copydisk drives; do
     image="$CONVERTED_DISKS/$name"
-    read_14_sector_copydisk "$copydisk"
+    read_14_sector_copydisk "$copydisk" "$drives"
     format_pack_with_os "$ALTO_FILES/$os_disk" "$image"
     copy_14_sector_files "$image"
     verify_conversion "$name" "$image" "$sha256" || return 1
@@ -239,15 +239,23 @@ copy_14_sector_copydisks() {
 }
 
 read_14_sector_copydisk() {
-  local copydisk="$1"
+  local copydisk="$1" drives="$2"
   rm -rf "$FOURTEEN_SECTOR_DISKS"
   mkdir -p "$FOURTEEN_SECTOR_DISKS"
-  "$SPLIT_TWO_DRIVE_COPYDISK" "$RESTRICTED/chm/$copydisk" "$FOURTEEN_SECTOR_DRIVE0" "$FOURTEEN_SECTOR_DRIVE1"
+  if [ "$drives" = 2 ]; then
+    "$SPLIT_TWO_DRIVE_COPYDISK" "$RESTRICTED/chm/$copydisk" "$FOURTEEN_SECTOR_DRIVE0" "$FOURTEEN_SECTOR_DRIVE1"
+  else
+    cp "$RESTRICTED/chm/$copydisk" "$FOURTEEN_SECTOR_DRIVE0"
+  fi
   par_14_sectors -ibfs -wfp -rw > "$FOURTEEN_SECTOR_DISKS/read.log"
 }
 
 par_14_sectors() {
-  "$PAR_14_SECTORS" -1 "$FOURTEEN_SECTOR_DRIVE0" -2 "$FOURTEEN_SECTOR_DRIVE1" "$@"
+  if [ -e "$FOURTEEN_SECTOR_DRIVE1" ]; then
+    "$PAR_14_SECTORS" -1 "$FOURTEEN_SECTOR_DRIVE0" -2 "$FOURTEEN_SECTOR_DRIVE1" "$@"
+  else
+    "$PAR_14_SECTORS" -1 "$FOURTEEN_SECTOR_DRIVE0" "$@"
+  fi
 }
 
 copy_14_sector_files() {

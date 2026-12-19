@@ -618,7 +618,8 @@ assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a rena
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
-EXPECTED_14_SECTOR_COPYDISKS="st80-dec80.dsk44 bb7c78d8a30b8bfd376365225f8d8b5982901380cfe632925876e7925754b766 disks/good/os20.16.empty.dsk Indigo/BasicDisks/Smalltalk14.bfs!1 2"
+EXPECTED_14_SECTOR_COPYDISKS="st80-dec80.dsk44 bb7c78d8a30b8bfd376365225f8d8b5982901380cfe632925876e7925754b766 disks/good/os20.16.empty.dsk Indigo/BasicDisks/Smalltalk14.bfs!1 2
+mesa6.dsk44 83f2b7ea93f2f52b73c0e682f7c0a0ff861ef7ea9369c4e4d359821f536b1e88 disks/good/os20.16.empty.dsk Indigo/BasicDisks/Mesa6-14.bfs!4 1"
 
 assertEquals "$(cat "${ROOT}/tools/chm-14-sector-copydisks" 2>&1)" "${EXPECTED_14_SECTOR_COPYDISKS}" "tools/chm-14-sector-copydisks pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and the files of a CHM copydisk of a 14-sector pack on one or two drives"
 
@@ -632,11 +633,16 @@ PACK="${CACHE}/converted-disks/st80-dec80.dsk44"
 assertEquals "$(cat "${SANDBOX}/par-14-sectors-calls" 2>&1)" "-1 ${DRIVE0} -2 ${DRIVE1} -ibfs -wfp -rw
 -1 ${DRIVE0} -2 ${DRIVE1} -d <SysDir.
 -1 ${DRIVE0} -2 ${DRIVE1} -e Executive.Run. ${FILES}/Executive.Run.
--1 ${DRIVE0} -2 ${DRIVE1} -e small.boot. ${FILES}/small.boot." "copy_14_sector_copydisks splits a copydisk of two drives, asks the par for the 14-sector packs to read the halves together, list their files and extract each one but the file system and the OS of the pack"
+-1 ${DRIVE0} -2 ${DRIVE1} -e small.boot. ${FILES}/small.boot.
+-1 ${DRIVE0} -ibfs -wfp -rw
+-1 ${DRIVE0} -d <SysDir.
+-1 ${DRIVE0} -e Executive.Run. ${FILES}/Executive.Run.
+-1 ${DRIVE0} -e small.boot. ${FILES}/small.boot." "copy_14_sector_copydisks splits a copydisk of two drives and copies a copydisk of one drive, asks the par for the 14-sector packs to read the drives together, list their files and extract each one but the file system and the OS of the pack"
 assertEquals "$(grep -F "${PACK}" "${SANDBOX}/par-diablo44-calls" 2>&1 | tail -3)" "-1 ${PACK} -b Sys.Boot. -rw
 -1 ${PACK} -i ${FILES}/Executive.Run. Executive.Run. -rw
 -1 ${PACK} -i ${FILES}/small.boot. small.boot. -rw" "copy_14_sector_copydisks asks the par for the Diablo 44 to insert each extracted file, after the files of the Alto OS, into a pack with 12 sectors"
 assertEquals "$(cat "${PACK}" 2>&1)" "$(fake14SectorPack disks/good/os20.16.empty.dsk 'Indigo/BasicDisks/Smalltalk14.bfs!1' 2)" "copy_14_sector_copydisks builds the pack in the converted disks, from the files of the OS disk and the files of the copydisk"
+assertEquals "$(cat "${CACHE}/converted-disks/mesa6.dsk44" 2>&1)" "$(fake14SectorPack disks/good/os20.16.empty.dsk 'Indigo/BasicDisks/Mesa6-14.bfs!4' 1)" "copy_14_sector_copydisks builds a pack from a copydisk of one drive, which par reads without splitting it"
 
 echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/Smalltalk14.bfs!1"
 STATUS=0
