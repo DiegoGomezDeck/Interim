@@ -132,7 +132,8 @@ the USB one goes on from where a finger left the cursor, and is under the pointe
 ## Layout
 
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
-  (`cpp/InterimHost`) a `RunSelection` chooses, and, when one is chosen, starts it; as the `AltoViewControllerDelegate`
+  (`cpp/InterimHost`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
+  starts it; as the `AltoViewControllerDelegate`
   it stops it and shows the list again when Runs is confirmed. `Interim_iOS` is the `InterimSessionHost` that runs an
   `InterimSession` (`cpp/InterimHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the

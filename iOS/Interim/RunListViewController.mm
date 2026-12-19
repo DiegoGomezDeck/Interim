@@ -1,5 +1,7 @@
 #import "RunListViewController.h"
 
+#import "DesktopDither.h"
+
 #include "ResourceFiles.hpp"
 #include "Run.hpp"
 #include "RunCatalogue.hpp"
@@ -50,6 +52,14 @@ static NSString* textOf(const std::string& text) {
   [super viewDidLoad];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:TOGGLE_CELL];
+  UINavigationBarAppearance* bar = [[UINavigationBarAppearance alloc] init];
+  [bar configureWithOpaqueBackground];
+  self.navigationItem.scrollEdgeAppearance = bar;
+}
+
+- (void)viewIsAppearing:(BOOL)animated {
+  [super viewIsAppearing:animated];
+  self.tableView.backgroundColor = [DesktopDither colorAtScale:self.traitCollection.displayScale];
 }
 
 - (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {

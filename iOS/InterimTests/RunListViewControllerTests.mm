@@ -73,6 +73,15 @@ static const CGSize      SCREENSHOT             = {4, 3};
   [self listTheFolder];
 }
 
+- (UIWindow*)windowShowingTheList {
+  UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];
+  window.rootViewController = [[UINavigationController alloc] initWithRootViewController:_controller];
+  window.hidden             = NO;
+  [window layoutIfNeeded];
+  return window;
+}
+
 - (NSInteger)rows {
   return [_controller tableView:_controller.tableView numberOfRowsInSection:0];
 }
@@ -84,6 +93,18 @@ static const CGSize      SCREENSHOT             = {4, 3};
 - (UIListContentConfiguration*)contentOfRow:(NSInteger)row {
   UITableViewCell* cell = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:0]];
   return (UIListContentConfiguration*) cell.contentConfiguration;
+}
+
+- (void)testListsTheRunsOnTheSmalltalkDesktop {
+  UIWindow* window = [self windowShowingTheList];
+  XCTAssertTrue(CGColorGetPattern(_controller.tableView.backgroundColor.CGColor) != NULL);
+  window.hidden = YES;
+}
+
+- (void)testKeepsItsTitleOnAnOpaqueBarOverTheDesktop {
+  UINavigationBarAppearance* bar = _controller.navigationItem.scrollEdgeAppearance;
+  XCTAssertNotNil(bar.backgroundColor);
+  XCTAssertEqual(CGColorGetAlpha(bar.backgroundColor.CGColor), 1);
 }
 
 - (void)testListsTheRunsOfTheCatalogueInItsOrder {
