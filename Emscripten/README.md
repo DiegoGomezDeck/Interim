@@ -201,6 +201,7 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 | `st76-boots.json` | Alto II XM | 1K | `disks/diablo/good/st76-boots.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the CHM boot files `QuickSilver.boot`, `calendar.boot` and `xmcalendar.boot` | |
 | `alto-boots.json` | Alto II XM | 1K | `disks/diablo/good/alto-boots.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the 45 loose CHM Alto boot files that no other pack has, most of them from `Io/Murray` | |
 | `st80-dec80.json` | Alto II XM | 1K | `disks/diablo/good/st80-dec80.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the files of the CHM copydisk `Smalltalk14.bfs`, a 14-sector pack on two drives | |
+| `mesa6.json` | Alto II XM | 1K | `disks/diablo/good/mesa6.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the files of the CHM copydisk `Mesa6-14.bfs`, a 14-sector pack on one drive | |
 
 The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
 `AltoI/00_23.BIN`... `37_23.BIN` and `C0_23.BIN`... `C3_23.BIN`, as `Module.systemPROMs` names them) and the dispatch
