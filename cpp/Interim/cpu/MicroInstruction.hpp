@@ -10,6 +10,14 @@
 
 class MicroInstruction {
 private:
+  static const unsigned int F1_HIGH_ORDER_BIT = 0x00080000u;
+  static const unsigned int F2_HIGH_ORDER_BIT = 0x00008000u;
+  static const unsigned int LOAD_L_BIT        = 0x00000400u;
+
+public:
+  static const unsigned int INVERTED_BITS = F1_HIGH_ORDER_BIT | F2_HIGH_ORDER_BIT | LOAD_L_BIT;
+
+private:
   static const int                   BS_WIDTH               = 3;
   static const SpecialFunction1      FIRST_TASK_SPECIFIC_F1 = SpecialFunction1::TASK_SPECIFIC_10;
   static const SpecialFunction2      FIRST_TASK_SPECIFIC_F2 = SpecialFunction2::TASK_SPECIFIC_10;

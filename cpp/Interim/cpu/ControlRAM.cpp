@@ -41,7 +41,7 @@ void ControlRAM::loadAddress(unsigned short aluOutput) {
 
 unsigned short ControlRAM::readHalfword(const MicroInstructionMemory* rom0, int mpc) const {
   const unsigned int word      = _selectsROM ? rom0->read(mpc).word() : _words[selectedAddress()];
-  const unsigned int halfwords = word ^ INVERTED_BITS;
+  const unsigned int halfwords = word ^ MicroInstruction::INVERTED_BITS;
   return Word16::fromUnsignedInt(_readsHighHalf ? halfwords >> HALFWORD_BITS : halfwords);
 }
 
@@ -52,7 +52,7 @@ void ControlRAM::write(unsigned short high, unsigned short low) {
   const unsigned int highHalf = high;
   const int          address  = selectedAddress();
   delete _instructions[address];
-  _words[address]        = ((highHalf << HALFWORD_BITS) | low) ^ INVERTED_BITS;
+  _words[address]        = ((highHalf << HALFWORD_BITS) | low) ^ MicroInstruction::INVERTED_BITS;
   _instructions[address] = new MicroInstruction(_words[address]);
 }
 

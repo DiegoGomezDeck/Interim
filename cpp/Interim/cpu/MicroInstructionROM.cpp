@@ -17,7 +17,7 @@ MicroInstructionROM::MicroInstructionROM(const PROMImages* proms, const Microcod
 }
 
 void MicroInstructionROM::assemble(const PROMImages* proms, const MicrocodePROMs* microcodePROMs) {
-  const unsigned int fromErasedPROMs = ~(F1_HIGH_ORDER_BIT | F2_HIGH_ORDER_BIT | LOAD_L_BIT);
+  const unsigned int fromErasedPROMs = ~MicroInstruction::INVERTED_BITS;
   for (int address = 0; address < WORDS; address++) {
     _words[address] = fromErasedPROMs;
   }
