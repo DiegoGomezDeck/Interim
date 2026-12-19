@@ -13,15 +13,13 @@
 
 #include "Edge.hpp"
 #include "InfoArea.hpp"
+#include "PanelThicknesses.hpp"
 
 #include <optional>
 
-static const CGFloat   RIGHT_PANEL    = 360;
-static const CGFloat   KEYBOARD_PANEL = 280;
-static const CGFloat   KEYSET_PANEL   = 300;
-static const CGFloat   SHOWN          = 1;
-static const CGFloat   HIDDEN         = 0;
-static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever it had in memory is lost.";
+static const CGFloat   SHOWN         = 1;
+static const CGFloat   HIDDEN        = 0;
+static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever it had in memory is lost.";
 
 @interface AltoViewController () <InfoViewDelegate>
 @end
@@ -62,16 +60,28 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   [self.view addSubview:_screenView];
   [self.view addSubview:_infoView];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
-  [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:RIGHT_PANEL];
-  [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:KEYBOARD_PANEL];
-  [_panels addPanel:_keyset atEdge:Edge::LEFT thickness:KEYSET_PANEL];
+  const PanelThicknesses thicknesses = [self panelThicknesses];
+  [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
+  [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
+  [_panels addPanel:_keyset atEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
+}
+
+- (PanelThicknesses)panelThicknesses {
+  return PanelThicknesses(PageGeometry::sizeOf(_panels.pageRect.size));
 }
 
 - (void)viewDidLayoutSubviews {
   [super viewDidLayoutSubviews];
-  [_panels layOutPanels];
+  [self fitThePanelsToThePage];
   _screenView.frame = [_screenView frameInPage:_panels.pageRect free:_panels.freeRect];
   [self placeInfo];
+}
+
+- (void)fitThePanelsToThePage {
+  const PanelThicknesses thicknesses = [self panelThicknesses];
+  [_panels resizePanelAtEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
+  [_panels resizePanelAtEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
+  [_panels resizePanelAtEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
 }
 
 - (void)placeInfo {

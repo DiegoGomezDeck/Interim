@@ -25,6 +25,7 @@
 #include <memory>
 
 static const CGRect  IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
+static const CGRect  IPHONE_SE_PAGE   = { { 0, 0 }, { 375, 667 } };
 static const CGPoint AT_RIGHT_EDGE    = { 830, 600 };
 static const CGPoint LEFTWARDS        = { -100, 0 };
 static const CGPoint AT_BOTTOM_EDGE   = { 417, 1190 };
@@ -151,6 +152,22 @@ static Run blankRun() {
   XCTAssertEqual(CGRectGetWidth(_panelInfoView.frame), 320);
 }
 
+- (void)testNarrowsTheRightPanelOnAnIPhoneAndLeavesTheScreenShowingBesideIt {
+  [self layOutThePage:IPHONE_SE_PAGE];
+  [_controller.panels openAtEdge:Edge::RIGHT];
+  [_controller.view layoutIfNeeded];
+  XCTAssertEqual(CGRectGetMinX([_controller.panels panelAtEdge:Edge::RIGHT].frame), 37.5);
+  XCTAssertEqual(CGRectGetWidth([self rightPanelOf:_controller].frame), 313.5);
+}
+
+- (void)testFitsThePanelsToThePageWhenItChanges {
+  [self layOutThePage:IPHONE_SE_PAGE];
+  [self layOutThePage];
+  [_controller.panels openAtEdge:Edge::BOTTOM];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 914)), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
 - (void)testKeepsTheScreenOnTheWholePageUnderTheRightPanel {
   [self layOutThePage];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
@@ -180,6 +197,13 @@ static Run blankRun() {
   [_controller.panels swipeFrom:AT_BOTTOM_EDGE by:UPWARDS];
   [_controller.view layoutIfNeeded];
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 914)), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
+- (void)testShrinksTheScreenIntoThePageTheNarrowerKeyboardOfAnIPhoneLeavesFree {
+  [self layOutThePage:IPHONE_SE_PAGE];
+  [_controller.panels openAtEdge:Edge::BOTTOM];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 375, 442)), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
 - (void)testPressesTheAltoKeysTouchedOnTheKeyboard {
@@ -234,6 +258,13 @@ static Run blankRun() {
   [_controller.panels swipeFrom:AT_LEFT_EDGE by:RIGHTWARDS];
   [_controller.view layoutIfNeeded];
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(300, 0, 534, 1194)), @"%@", NSStringFromCGRect(_screenView.frame));
+}
+
+- (void)testShrinksTheScreenIntoThePageTheNarrowerKeysetOfAnIPhoneLeavesFree {
+  [self layOutThePage:IPHONE_SE_PAGE];
+  [_controller.panels openAtEdge:Edge::LEFT];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(168.75, 0, 206.25, 667)), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
 - (void)testPressesTheKeysetKeysTouchedInTheKeyset {

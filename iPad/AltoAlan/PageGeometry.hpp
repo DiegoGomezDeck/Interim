@@ -5,6 +5,7 @@
 
 #include "PagePoint.hpp"
 #include "PageRect.hpp"
+#include "PageSize.hpp"
 
 
 class PageGeometry {
@@ -19,6 +20,10 @@ public:
 
   static PagePoint pointOf(CGPoint point) {
     return PagePoint(point.x, point.y);
+  }
+
+  static PageSize sizeOf(CGSize size) {
+    return PageSize(size.width, size.height);
   }
 
 };
