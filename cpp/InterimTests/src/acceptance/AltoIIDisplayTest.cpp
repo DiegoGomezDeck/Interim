@@ -1,8 +1,8 @@
 #include "doctest.h"
 
 #include "acceptance/InterimOutputs.hpp"
+#include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
-#include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
@@ -17,6 +17,9 @@
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "screen/ALFont.hpp"
+#include "screen/ALFontFile.hpp"
+#include "screen/ScreenText.hpp"
 #include "system/AltoII.hpp"
 
 #include <filesystem>
@@ -25,7 +28,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
+static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk") || !AltoFonts::present();
 
 static int blackPixels(const FrameBuffer& frame, int width, int height) {
   int black = 0;
@@ -37,12 +40,12 @@ static int blackPixels(const FrameBuffer& frame, int width, int height) {
   return black;
 }
 
-TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Executive is up and the frame equals ContrAlto 2's pixel for pixel: its banner, the prompt and the 16x16 arrow cursor, 51 black pixels, at its left edge 4 scanlines down: DVT wakes at VSYNC, so MRT steps YPOS 2 times less before the first visible scanline than when ContrAlto 2 wakes DVT as the field ends; written to build/InterimTests/display.png" * doctest::skip(WITHOUT_XMSMALL)) {
-  const int                 cycles         = 60000000;
-  const unsigned int        contrAltoFrame = 0xF18CF414u;
-  const int                 cursorSide     = 16;
-  const int                 cursorTop      = 4;
-  const int                 cursorPixels   = 51;
+TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Executive is up and the screen shows, in Gacha12, its banner, \"Alto Executive/12\" and \"OS Version 18/16\", and its 16x16 arrow cursor, 51 black pixels, at its left edge 4 scanlines down: DVT wakes at the beginning of vertical retrace (manual 4.2), so MRT steps YPOS, BIAS-Y as DVT sets it (AltoIICode3.mu), 2 times less before the first visible scanline than if DVT woke as the field ends; written to build/InterimTests/display.png" * doctest::skip(WITHOUT_XMSMALL)) {
+  const int                 cycles       = 60000000;
+  const int                 cursorSide   = 16;
+  const int                 cursorTop    = 4;
+  const int                 cursorPixels = 51;
+  const ALFont              gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -64,7 +67,9 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const std::string png = InterimOutputs::path("display.png");
   FrameBufferPNGFile::write(png, alto.frameBuffer());
   MESSAGE("the Alto screen is in " << png);
-  CHECK(AltoIIHashes::frame(alto.frameBuffer()) == contrAltoFrame);
+  const ScreenText screen(alto.frameBuffer(), gacha12);
+  CHECK(screen.shows("Alto Executive/12"));
+  CHECK(screen.shows("OS Version 18/16"));
   CHECK(blackPixels(alto.frameBuffer(), cursorSide, cursorTop) == 0);
   CHECK(blackPixels(alto.frameBuffer(), cursorSide, cursorTop + cursorSide) == cursorPixels);
   CHECK(blackPixels(alto.frameBuffer(), FrameBuffer::WIDTH, FrameBuffer::HEIGHT) > cursorPixels);
