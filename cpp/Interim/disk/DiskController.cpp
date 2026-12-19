@@ -23,7 +23,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _sectorPulse(),
   _wordTime(),
   _seclateTime(),
-  _seekStep(),
+  _seekEnd(),
   _strobonTime(),
   _drive0(),
   _drive1(),
@@ -63,7 +63,7 @@ void DiskController::reset() {
   _sectorPulse.connect(this);
   _wordTime.connect(this);
   _seclateTime.connect(this);
-  _seekStep.connect(this);
+  _seekEnd.connect(this);
   _strobonTime.connect(this);
   setSTSKENA();
   _scheduler->schedule(&_sectorPulse, 0);
@@ -209,7 +209,7 @@ void DiskController::seek(int cylinder) {
   _seeking             = true;
   _strobon             = true;
   _scheduler->reschedule(&_strobonTime, STROBON_NANOSECONDS);
-  _scheduler->schedule(&_seekStep, DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder())));
+  _scheduler->schedule(&_seekEnd, DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder())));
 }
 
 bool DiskController::canSeek(int cylinder) const {
@@ -224,7 +224,7 @@ void DiskController::endStrobe() {
   _strobon = false;
 }
 
-void DiskController::seekStep(long long skew) {
+void DiskController::endSeek() {
   _selectedDrive->moveArmTo(_destinationCylinder);
   clearKSTAT(SEEK);
   _seeking = false;

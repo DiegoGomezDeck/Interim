@@ -1,17 +1,17 @@
-#ifndef DiskSeekStep_hpp
-#define DiskSeekStep_hpp
+#ifndef DiskSeekEnd_hpp
+#define DiskSeekEnd_hpp
 
 #include "timing/ScheduledEvent.hpp"
 
 class DiskController;
 
 
-class DiskSeekStep : public ScheduledEvent {
+class DiskSeekEnd : public ScheduledEvent {
 private:
   DiskController* _controller;
 
 public:
-  DiskSeekStep();
+  DiskSeekEnd();
 
   void connect(DiskController* controller);
 

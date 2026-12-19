@@ -6,7 +6,7 @@
 #include "disk/DiskPack.hpp"
 #include "disk/DiskSeclate.hpp"
 #include "disk/DiskSectorPulse.hpp"
-#include "disk/DiskSeekStep.hpp"
+#include "disk/DiskSeekEnd.hpp"
 #include "disk/DiskStrobon.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/DiskWordTime.hpp"
@@ -58,7 +58,7 @@ private:
   DiskSectorPulse        _sectorPulse;
   DiskWordTime           _wordTime;
   DiskSeclate            _seclateTime;
-  DiskSeekStep           _seekStep;
+  DiskSeekEnd            _seekEnd;
   DiskStrobon            _strobonTime;
   DiabloDrive            _drive0;
   DiabloDrive            _drive1;
@@ -169,7 +169,7 @@ public:
 
   void seclate();
 
-  void seekStep(long long skew);
+  void endSeek();
 
 };
 
