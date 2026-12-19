@@ -2,10 +2,20 @@
 
 #import <XCTest/XCTest.h>
 
+#include "InfoLine.hpp"
+#include "MarkedRun.hpp"
 #include "Run.hpp"
 #include "Speed.hpp"
 
 static const CGRect INFO_AREA = { { 0, 0 }, { 300, 600 } };
+
+static std::vector<InfoLine> activityLines() {
+  return {
+    InfoLine(InfoStyle::HEADING, { MarkedRun("Hardware activity, per frame", false) }),
+    InfoLine(InfoStyle::TEXT, { MarkedRun("Running", false) }),
+    InfoLine(InfoStyle::TEXT, { MarkedRun("DP0: no pack", false) })
+  };
+}
 
 static Run pinballRun() {
   return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", "contralto2/Disks/games.dsk", "", false, {});
@@ -95,6 +105,24 @@ static Run pinballRun() {
   [_view showHalt:"the microcode jumped to 0" atCycle:1234];
   [_view showSpeed:Speed(0, 1000, 60, 600)];
   XCTAssertEqualObjects(_view.statusLabel.text, @"Halted at cycle 1234: the microcode jumped to 0");
+}
+
+- (void)testShowsNoActivityBeforeTheFirstFrame {
+  XCTAssertEqual(_view.activityLabel.text.length, (NSUInteger) 0);
+}
+
+- (void)testShowsTheActivityOfTheFrameWithItsHeadingInCapitals {
+  [_view showActivity:activityLines()];
+  XCTAssertEqualObjects(_view.activityLabel.text, @"HARDWARE ACTIVITY, PER FRAME\nRunning\nDP0: no pack");
+}
+
+- (void)testShowsTheActivityBetweenTheStatusAndTheText {
+  [_view showActivity:activityLines()];
+  [_view layoutIfNeeded];
+  XCTAssertGreaterThan(CGRectGetHeight(_view.activityLabel.frame), 0);
+  XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.statusLabel.frame), CGRectGetMinY(_view.activityLabel.frame));
+  XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.activityLabel.frame), CGRectGetMinY(_view.textView.frame));
+  XCTAssertTrue(CGRectContainsRect(_view.bounds, _view.textView.frame));
 }
 
 - (BOOL)isMonospacedAt:(NSString*)text {

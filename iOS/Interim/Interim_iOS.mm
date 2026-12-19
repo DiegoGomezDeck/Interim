@@ -5,6 +5,11 @@
 
 #import <QuartzCore/QuartzCore.h>
 
+#include "ActivityText.hpp"
+#include "InfoLine.hpp"
+
+#include <vector>
+
 
 static const double MILLIS_PER_SECOND = 1000;
 
@@ -82,6 +87,9 @@ void Interim_iOS::showSpeed(const Speed& speed) {
 }
 
 void Interim_iOS::showActivity(const AltoIIActivity& activity, bool halted) {
+  const std::vector<InfoLine> lines = ActivityText::of(activity, halted);
+  [_infoView showActivity:lines];
+  [_panelInfoView showActivity:lines];
 }
 
 void Interim_iOS::showHalt(const std::string& reason, long long cycles) {

@@ -116,6 +116,15 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertEqualObjects(interim.panelInfoView().statusLabel.text, interim.infoView().statusLabel.text);
 }
 
+- (void)testShowsTheActivityOfEachFrameInBothInfoViews {
+  SteppedInterim_iOS interim(xmsmallRun());
+  interim.step();
+  interim.stepAfter(STEP_MILLIS);
+  XCTAssertTrue([interim.infoView().activityLabel.text containsString:@"\nRunning\nemulator "], @"%@", interim.infoView().activityLabel.text);
+  XCTAssertTrue([interim.infoView().activityLabel.text containsString:@"\nDP0"], @"%@", interim.infoView().activityLabel.text);
+  XCTAssertEqualObjects(interim.panelInfoView().activityLabel.text, interim.infoView().activityLabel.text);
+}
+
 - (void)testShowsWhereTheAltoHaltedInBothInfoViews {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.showHalt("Unimplemented task", 1234);

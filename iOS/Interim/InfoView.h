@@ -1,6 +1,9 @@
 #import <UIKit/UIKit.h>
 
+#include "InfoLine.hpp"
+
 #include <string>
+#include <vector>
 
 @class InfoView;
 
@@ -16,6 +19,7 @@ class Speed;
 @interface InfoView : UIView
 
 @property(nonatomic, readonly) UILabel*         statusLabel;
+@property(nonatomic, readonly) UILabel*         activityLabel;
 @property(nonatomic, readonly) UITextView*      textView;
 @property(nonatomic, weak) id<InfoViewDelegate> delegate;
 
@@ -28,5 +32,7 @@ class Speed;
 - (void)showSpeed:(const Speed&)speed;
 
 - (void)showHalt:(const std::string&)reason atCycle:(long long)cycles;
+
+- (void)showActivity:(const std::vector<InfoLine>&)lines;
 
 @end

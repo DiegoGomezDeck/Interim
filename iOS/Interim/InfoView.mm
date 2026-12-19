@@ -30,20 +30,24 @@ static NSString* stringOf(const std::string& text) {
 }
 
 @implementation InfoView {
-  AltoStatus _status;
+  AltoStatus            _status;
+  std::vector<InfoLine> _activity;
 }
 
 - (instancetype)initWithRun:(const Run&)run {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _statusLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    _textView    = [[UITextView alloc] initWithFrame:CGRectZero textContainer:nil];
+    _statusLabel   = [[UILabel alloc] initWithFrame:CGRectZero];
+    _activityLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    _textView      = [[UITextView alloc] initWithFrame:CGRectZero textContainer:nil];
     [self styleAsTheWebPanels];
     [self styleTheStatus];
+    [self styleTheActivity];
     [self styleTheText];
     _textView.attributedText = [self textOf:InfoText::of(run)];
     [self showStatus];
     [self addSubview:_statusLabel];
+    [self addSubview:_activityLabel];
     [self addSubview:_textView];
   }
   return self;
@@ -84,6 +88,10 @@ static NSString* stringOf(const std::string& text) {
 - (void)styleTheStatus {
   _statusLabel.font                      = [UIFont monospacedDigitSystemFontOfSize:SMALL_SIZE weight:UIFontWeightRegular];
   _statusLabel.adjustsFontSizeToFitWidth = YES;
+}
+
+- (void)styleTheActivity {
+  _activityLabel.numberOfLines = 0;
 }
 
 - (void)styleTheText {
@@ -181,6 +189,17 @@ static NSString* stringOf(const std::string& text) {
   [self.delegate infoViewDidShowHalt:self];
 }
 
+- (void)showActivity:(const std::vector<InfoLine>&)lines {
+  if (lines == _activity) {
+    return;
+  }
+  if (lines.size() != _activity.size()) {
+    [self setNeedsLayout];
+  }
+  _activity                     = lines;
+  _activityLabel.attributedText = [self textOf:lines];
+}
+
 - (void)showStatus {
   _statusLabel.text      = stringOf(_status.text());
   _statusLabel.textColor = _status.isWarning() ? InfoView.danger : InfoView.muted;
@@ -189,10 +208,21 @@ static NSString* stringOf(const std::string& text) {
 - (void)layoutSubviews {
   [super layoutSubviews];
   CGRect status;
+  CGRect belowStatus;
+  CGRect activity;
   CGRect text;
-  CGRectDivide(CGRectInset(self.bounds, PADDING, PADDING), &status, &text, STATUS_HEIGHT + STATUS_SPACING, CGRectMinYEdge);
-  _statusLabel.frame = CGRectMake(status.origin.x, status.origin.y, status.size.width, STATUS_HEIGHT);
-  _textView.frame    = text;
+  CGRectDivide(CGRectInset(self.bounds, PADDING, PADDING), &status, &belowStatus, STATUS_HEIGHT + STATUS_SPACING, CGRectMinYEdge);
+  CGRectDivide(belowStatus, &activity, &text, [self activityHeightIn:belowStatus.size.width], CGRectMinYEdge);
+  _statusLabel.frame   = CGRectMake(status.origin.x, status.origin.y, status.size.width, STATUS_HEIGHT);
+  _activityLabel.frame = CGRectMake(activity.origin.x, activity.origin.y, activity.size.width, MAX(0, activity.size.height - STATUS_SPACING));
+  _textView.frame      = text;
+}
+
+- (CGFloat)activityHeightIn:(CGFloat)width {
+  if (_activity.empty()) {
+    return 0;
+  }
+  return ceil([_activityLabel sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height) + STATUS_SPACING;
 }
 
 @end
