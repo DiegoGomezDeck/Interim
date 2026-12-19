@@ -24,6 +24,8 @@ readonly CONTRALTO2="$CACHE/Contralto2"
 readonly PALO="$CACHE/palo"
 readonly PAR="$CACHE/par"
 readonly PAR_DIABLO44="$CACHE/par-diablo44"
+readonly PAR_FS="$CACHE/par-fs"
+readonly PAR_CREATION_TIME="315532800"
 readonly CONVERTED_DISKS="$CACHE/converted-disks"
 
 readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
@@ -115,6 +117,8 @@ unpack_compressed_disks() {
 
 build_par() {
   fetch_repository "$PALO_URL" "$PALO_COMMIT" "$PALO"
+  copy_tree "$PALO/src/fs" "$PAR_FS"
+  sed "s/time(&finfo.created);/finfo.created = $PAR_CREATION_TIME;/" "$PALO/src/fs/file.c" > "$PAR_FS/file.c"
   compile_par "$PALO/src/par.c" "$PAR"
   sed 's/dg.num_cylinders = 203;/dg.num_cylinders = 406;/' "$PALO/src/par.c" > "$PAR_DIABLO44.c"
   compile_par "$PAR_DIABLO44.c" "$PAR_DIABLO44"
@@ -122,7 +126,7 @@ build_par() {
 
 compile_par() {
   local main="$1" binary="$2"
-  cc -O2 -I"$PALO/src" -o "$binary" "$main" "$PALO"/src/fs/*.c "$PALO/src/common/utils.c"
+  cc -O2 -I"$PALO/src" -o "$binary" "$main" "$PAR_FS"/*.c "$PALO/src/common/utils.c"
 }
 
 convert_copydisks() {

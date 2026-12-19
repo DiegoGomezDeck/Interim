@@ -370,12 +370,18 @@ assertEquals "$(cat "${ROOT}/tools/chm-copydisks" 2>&1)" "${EXPECTED_COPYDISKS}"
 installRecordingCompiler
 rm -f "${SANDBOX}/fetched-repositories" "${SANDBOX}/compilations"
 PALO="${CACHE}/palo/src"
-mkdir -p "${PALO}"
+mkdir -p "${PALO}/fs"
 printf '    dg.num_disks = 1;\n    dg.num_cylinders = 203;\n    dg.num_heads = 2;\n' > "${PALO}/par.c"
+printf '    increment_serial_number(fs);\n    time(&finfo.created);\n    finfo.written = finfo.created;\n' > "${PALO}/fs/file.c"
+printf 'int fs_format(void);\n' > "${PALO}/fs/disk.c"
 runBuildPar > /dev/null 2>&1 || true
 assertEquals "$(cat "${SANDBOX}/fetched-repositories" 2>&1)" "https://github.com/hsnaves/palo.git 5998a08186660786566d16b57f386d90083012d9 ${CACHE}/palo" "build_par fetches palo at a pinned commit"
-assertEquals "$(cat "${SANDBOX}/compilations" 2>&1)" "-O2 -I${PALO} -o ${CACHE}/par ${PALO}/par.c ${PALO}/fs/*.c ${PALO}/common/utils.c
--O2 -I${PALO} -o ${CACHE}/par-diablo44 ${CACHE}/par-diablo44.c ${PALO}/fs/*.c ${PALO}/common/utils.c" "build_par compiles par from palo, and a par for the Diablo 44 from a copy of its main"
+assertEquals "$(cat "${SANDBOX}/compilations" 2>&1)" "-O2 -I${PALO} -o ${CACHE}/par ${PALO}/par.c ${CACHE}/par-fs/disk.c ${CACHE}/par-fs/file.c ${PALO}/common/utils.c
+-O2 -I${PALO} -o ${CACHE}/par-diablo44 ${CACHE}/par-diablo44.c ${CACHE}/par-fs/disk.c ${CACHE}/par-fs/file.c ${PALO}/common/utils.c" "build_par compiles par from palo, and a par for the Diablo 44 from a copy of its main, both from a copy of its file system"
+assertEquals "$(cat "${CACHE}/par-fs/disk.c" 2>&1)" "int fs_format(void);" "build_par copies the file system of palo"
+assertEquals "$(cat "${CACHE}/par-fs/file.c" 2>&1)" "    increment_serial_number(fs);
+    finfo.created = 315532800;
+    finfo.written = finfo.created;" "build_par copies the file system of palo with a fixed creation time, 1 January 1980, for the files that par inserts, so that a pack that par builds always has the same sha256"
 assertEquals "$(cat "${CACHE}/par-diablo44.c" 2>&1)" "    dg.num_disks = 1;
     dg.num_cylinders = 406;
     dg.num_heads = 2;" "build_par copies the main of par for the Diablo 44 with its 406 cylinders instead of the 203 of the Diablo 31"
