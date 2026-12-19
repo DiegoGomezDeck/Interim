@@ -1,18 +1,16 @@
 #include "DispatchPROM.hpp"
 
+#include "cpu/PROMNibbles.hpp"
 #include "words/Bits.hpp"
 #include "words/Conversions.hpp"
 
-#include <stdexcept>
 #include <string>
 
 
 DispatchPROM::DispatchPROM(const PROMImages* proms, const DispatchPROMChip* chip)
 {
   const std::string prom = chip->prom();
-  if (proms->size(prom) != DISPATCHES) {
-    throw std::logic_error("a dispatch PROM holds 256 nibbles");
-  }
+  PROMNibbles::require(proms, prom, DISPATCHES, "dispatch");
   for (int address = 0; address < DISPATCHES; address++) {
     _dispatches[address] = Conversions::toInt(chip->dispatchOf(proms->read(prom, promAddress(address)) & NIBBLE));
   }
