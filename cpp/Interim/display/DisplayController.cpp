@@ -180,12 +180,12 @@ void DisplayController::endScanline(long long skew) {
     _frameBuffer.drawCursor(_scanline, _cursorX, _cursor, _whiteOnBlack);
   }
   _scanline += FIELD_SCANLINE_STEP;
+  wakeMRT();
   if (_scanline >= FrameBuffer::HEIGHT) {
     startField(skew);
     return;
   }
   _wakeups->assertWakeup(Task::CURT);
-  wakeMRT();
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
   _dwtBlock = false;
   _fifo.clear();

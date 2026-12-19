@@ -66,6 +66,19 @@ public:
     acknowledgeScanlineWakeups();
     runUntilWakeup(scheduler, wakeups, Task::CURT);
   }
+
+  int countMRTWakeupsToFieldEnd() {
+    const bool field      = controller.evenfield();
+    int        mrtWakeups = 0;
+    while (controller.evenfield() == field) {
+      scheduler.cycle();
+      if (wakeups.hasWakeup(Task::MRT)) {
+        wakeups.removeWakeup(Task::MRT);
+        mrtWakeups++;
+      }
+    }
+    return mrtWakeups;
+  }
 };
 
 TEST_CASE("DisplayController wakes no display task after reset, and the field is odd (EVENFIELD 0), as ContrAlto 2 resets it") {
@@ -278,6 +291,20 @@ TEST_CASE("DisplayController ends the field after scanline 807 or 806: it remove
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DHT));
+}
+
+TEST_CASE("DisplayController wakes MRT once every scanline, the last visible scanline of the field too: RCLK wakes MRT every 38.08 us (manual 3.1, appendix D) and PROM DISPL.A63 never stops at the field end, so the even field wakes it 33 + 404 times, the odd field 34 + 404, the 875 scanlines of a frame") {
+  const int  evenFieldScanlines = 33 + 404;
+  const int  oddFieldScanlines  = 34 + 404;
+  const int  frameScanlines     = 875;
+  DisplayRig rig;
+  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.wakeups.removeWakeup(Task::MRT);
+  const int  evenFieldWakeups   = rig.countMRTWakeupsToFieldEnd();
+  const int  oddFieldWakeups    = rig.countMRTWakeupsToFieldEnd();
+  CHECK(evenFieldWakeups == evenFieldScanlines);
+  CHECK(oddFieldWakeups == oddFieldScanlines);
+  CHECK(evenFieldWakeups + oddFieldWakeups == frameScanlines);
 }
 
 TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2), as PROM DISPL.A66 starts VSYNC 4 half scanlines into the even field's vertical blank, which starts at the HLC count in the middle of the last visible scanline: 3 half scanlines, 336 microcycles, after the field ends (cycle 102137)") {
