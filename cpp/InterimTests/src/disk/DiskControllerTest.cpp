@@ -332,11 +332,11 @@ TEST_CASE("DiskController restores in the time of a seek to cylinder 0, as no Al
   CHECK_FALSE(controller.swrnrdy());
 }
 
-TEST_CASE("DiskController STROBON tells the seek strobe is still on (Alto Hardware Manual p.48), apart from the seek in progress (S[9], p.45): it ends with the 57.96 us of one-shot 52b, as the drive acknowledges the address (MAME a2disk.cpp, R 20 kOhm, C 0.01 uF), at the end of cycle 341, while S[9] and SWRNRDY last until the arm arrives") {
+TEST_CASE("DiskController STROBON tells the seek strobe is still on (Alto Hardware Manual p.48), apart from the seek in progress (S[9], p.45): it ends when the drive gives ADDRACK, 22.5 to 47.5 us after STROBE at the start of the seek (Diablo Series 30 Maintenance 81503-03 p.3-1, p.3-2, Fig. 3-1), taken as 35 us, at the end of cycle 206, while S[9] and SWRNRDY last until the arm arrives") {
   const unsigned short cylinder2      = 2 << 3;
   const unsigned short sendadr        = 02000;
   const unsigned short seek           = 0100;
-  const int            strobeEndCycle = 341;
+  const int            strobeEndCycle = 206;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;

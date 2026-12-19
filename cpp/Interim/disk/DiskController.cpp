@@ -204,7 +204,7 @@ void DiskController::seek(int cylinder) {
     return;
   }
   _strobon = true;
-  _scheduler->reschedule(&_strobonTime, STROBON_NANOSECONDS);
+  _scheduler->reschedule(&_strobonTime, ADDRACK_NANOSECONDS);
   _scheduler->schedule(seekEndOf(_selectedDrive), DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder())));
   _selectedDrive->startSeek(cylinder);
 }
