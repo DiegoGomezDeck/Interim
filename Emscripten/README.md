@@ -174,6 +174,9 @@ A run names what the Alto runs. It is a JSON file:
   `the run runs/x.json has command 2 without a label or a text: a command has both, as strings`. A key of a command
   other than `label` and `text` is ignored. Each committed run whose help names the commands that start its program
   gives them, and only them.
+  The games runs (`games`, `allgames`, `gamesb`, `clark-games`) give one command per game or demo on their pack, as
+  `dsk-ls.sh` lists it: its name, as `Chess`, or `BootFrom AstroRoids.boot` for a `.boot` file (Executive User's
+  Guide, `BootFrom.~`).
 
 A run file only names files, so the runs are committed in `InterimAppEmscripten/html/runs/`:
 
