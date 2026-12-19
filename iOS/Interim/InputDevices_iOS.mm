@@ -1,7 +1,7 @@
-#import "InputDevices_iPad.hpp"
+#import "InputDevices_iOS.hpp"
 
 
-InputDevices_iPad::InputDevices_iPad(PacedInput* input) :
+InputDevices_iOS::InputDevices_iOS(PacedInput* input) :
   _input(input),
   _codes(),
   _optionsDown(),
@@ -12,11 +12,11 @@ InputDevices_iPad::InputDevices_iPad(PacedInput* input) :
 {
 }
 
-bool InputDevices_iPad::isOption(int usage) {
+bool InputDevices_iOS::isOption(int usage) {
   return usage == LEFT_OPTION || usage == RIGHT_OPTION;
 }
 
-bool InputDevices_iPad::keyDown(int usage) {
+bool InputDevices_iOS::keyDown(int usage) {
   if (isOption(usage)) {
     _optionsDown.insert(usage);
   }
@@ -37,7 +37,7 @@ bool InputDevices_iPad::keyDown(int usage) {
   return false;
 }
 
-bool InputDevices_iPad::keyUp(int usage) {
+bool InputDevices_iOS::keyUp(int usage) {
   _optionsDown.erase(usage);
   _commandsDown.erase(usage);
   if (_codes.isAltoKey(usage)) {
@@ -51,38 +51,38 @@ bool InputDevices_iPad::keyUp(int usage) {
   return false;
 }
 
-void InputDevices_iPad::altoKeyDown(AltoKey key) {
+void InputDevices_iOS::altoKeyDown(AltoKey key) {
   _input->pacer()->keyDown(key);
 }
 
-void InputDevices_iPad::altoKeyUp(AltoKey key) {
+void InputDevices_iOS::altoKeyUp(AltoKey key) {
   _input->pacer()->keyUp(key);
 }
 
-void InputDevices_iPad::keysetKeyDown(KeysetKey key) {
+void InputDevices_iOS::keysetKeyDown(KeysetKey key) {
   _input->pacer()->keysetKeyDown(key);
 }
 
-void InputDevices_iPad::keysetKeyUp(KeysetKey key) {
+void InputDevices_iOS::keysetKeyUp(KeysetKey key) {
   _input->pacer()->keysetKeyUp(key);
 }
 
-int InputDevices_iPad::takeWholePoints(double* owed) {
+int InputDevices_iOS::takeWholePoints(double* owed) {
   const int wholePoints = (int) *owed;
   *owed -= wholePoints;
   return wholePoints;
 }
 
-void InputDevices_iPad::mouseMoved(double dx, double dy) {
+void InputDevices_iOS::mouseMoved(double dx, double dy) {
   _owedX += dx;
   _owedY += dy;
 }
 
-bool InputDevices_iPad::hasMotion() const {
+bool InputDevices_iOS::hasMotion() const {
   return (int) _owedX != 0 || (int) _owedY != 0;
 }
 
-void InputDevices_iPad::handOverMotion() {
+void InputDevices_iOS::handOverMotion() {
   const int x = takeWholePoints(&_owedX);
   const int y = takeWholePoints(&_owedY);
   if (x != 0 || y != 0) {
@@ -90,23 +90,23 @@ void InputDevices_iPad::handOverMotion() {
   }
 }
 
-void InputDevices_iPad::mouseButtonDown(MouseButton button) {
+void InputDevices_iOS::mouseButtonDown(MouseButton button) {
   _input->pacer()->mouseButtonDown(button);
 }
 
-void InputDevices_iPad::mouseButtonUp(MouseButton button) {
+void InputDevices_iOS::mouseButtonUp(MouseButton button) {
   _input->pacer()->mouseButtonUp(button);
 }
 
-void InputDevices_iPad::leftButtonDown() {
+void InputDevices_iOS::leftButtonDown() {
   _leftButton = _optionsDown.empty() ? MouseButton::RED : MouseButton::YELLOW;
   mouseButtonDown(_leftButton);
 }
 
-void InputDevices_iPad::leftButtonUp() {
+void InputDevices_iOS::leftButtonUp() {
   mouseButtonUp(_leftButton);
 }
 
-void InputDevices_iPad::paste(const std::string& text) {
+void InputDevices_iOS::paste(const std::string& text) {
   _input->paste(text);
 }

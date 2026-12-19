@@ -2,7 +2,7 @@
 #import "AltoViewController.h"
 #import "EdgePanelsController.h"
 #import "InfoView.h"
-#import "InputDevices_iPad.hpp"
+#import "InputDevices_iOS.hpp"
 
 #import <XCTest/XCTest.h>
 
@@ -36,7 +36,7 @@ static Run blankRun() {
   std::unique_ptr<FrameBufferScreen> _screen;
   InputDevices                       _devices;
   std::unique_ptr<PacedInput>        _paced;
-  std::unique_ptr<InputDevices_iPad> _input;
+  std::unique_ptr<InputDevices_iOS>  _input;
   AltoScreenView*                    _screenView;
   InfoView*                          _infoView;
   InfoView*                          _panelInfoView;
@@ -46,7 +46,7 @@ static Run blankRun() {
 - (void)setUp {
   _screen        = std::make_unique<FrameBufferScreen>(&_frame);
   _paced         = std::make_unique<PacedInput>(&_devices);
-  _input         = std::make_unique<InputDevices_iPad>(_paced.get());
+  _input         = std::make_unique<InputDevices_iOS>(_paced.get());
   _screenView    = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _infoView      = [[InfoView alloc] initWithRun:blankRun()];
   _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];

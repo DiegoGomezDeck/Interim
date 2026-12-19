@@ -2,11 +2,11 @@
 
 @class AltoScreenView;
 
-class InputDevices_iPad;
+class InputDevices_iOS;
 
 @interface TouchMouse : NSObject
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iOS*)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)init NS_UNAVAILABLE;
 

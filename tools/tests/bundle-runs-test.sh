@@ -53,7 +53,7 @@ assertEquals "restricted/contralto2/Disks/xmsmall.dsk restricted/disks/games.dsk
    "bundle-runs.sh bundles the run files, not index.json nor others, and the packs and screenshots they name, in their folders under restricted"
 assertEquals "games" "$(cat "${APP}/restricted/disks/games.dsk")" \
    "bundle-runs.sh bundles a pack as it is"
-assertEquals "warning: the run missing.json names disks/missing.dsk, which is not in ${RESTRICTED}: the iPad shows it as unavailable (./fetch-resources.sh)" "$(cat "${FAKES}/warnings")" \
+assertEquals "warning: the run missing.json names disks/missing.dsk, which is not in ${RESTRICTED}: the iOS app shows it as unavailable (./fetch-resources.sh)" "$(cat "${FAKES}/warnings")" \
    "bundle-runs.sh warns, as Xcode shows it, of each pack it does not find, not of a missing screenshot"
 
 echo '{"name": "Spaced", "drive0": "disks/two words.dsk"}' > "${RUNS}/spaced.json"

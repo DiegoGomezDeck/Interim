@@ -44,7 +44,7 @@ TEST_CASE("Every web run that boots into the Alto Executive ends its help with t
   CHECK(found == elsewhere.size());
 }
 
-TEST_CASE("RunCatalogue features some of the web's runs, not all, so the iPad's list starts on a few") {
+TEST_CASE("RunCatalogue features some of the web's runs, not all, so the iOS app's list starts on a few") {
   const RunFolderFiles folder(webRunFolder());
   const RunCatalogue   catalogue(&folder);
   int                  featured = 0;
@@ -57,7 +57,7 @@ TEST_CASE("RunCatalogue features some of the web's runs, not all, so the iPad's 
   CHECK(featured < catalogue.size());
 }
 
-TEST_CASE("RunCatalogue reads the web's xmsmall run as the iPad boots it: the Executive and Smalltalk-76 from xmsmall.dsk on the 1K control RAM") {
+TEST_CASE("RunCatalogue reads the web's xmsmall run as the iOS app boots it: the Executive and Smalltalk-76 from xmsmall.dsk on the 1K control RAM") {
   const RunFolderFiles folder(webRunFolder());
   const RunCatalogue   catalogue(&folder);
   bool                 found = false;

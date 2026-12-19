@@ -2,7 +2,7 @@
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
 #import "InfoView.h"
-#import "InputDevices_iPad.hpp"
+#import "InputDevices_iOS.hpp"
 #import "EdgePanelsController.h"
 #import "InputDevicesComparison.hpp"
 #import "KeyboardPanelView.h"
@@ -30,18 +30,18 @@ static Run blankRun() {
 @end
 
 @implementation AltoViewControllerPasteTests {
-  AltoScreenFake                     _screen;
-  InputDevices                       _devices;
-  InputDevices                       _expected;
-  std::unique_ptr<PacedInput>        _paced;
-  std::unique_ptr<InputDevices_iPad> _input;
-  AltoViewController*                _controller;
-  TextSourceFake*                    _clipboard;
+  AltoScreenFake                    _screen;
+  InputDevices                      _devices;
+  InputDevices                      _expected;
+  std::unique_ptr<PacedInput>       _paced;
+  std::unique_ptr<InputDevices_iOS> _input;
+  AltoViewController*               _controller;
+  TextSourceFake*                   _clipboard;
 }
 
 - (void)setUp {
   _paced                = std::make_unique<PacedInput>(&_devices);
-  _input                = std::make_unique<InputDevices_iPad>(_paced.get());
+  _input                = std::make_unique<InputDevices_iOS>(_paced.get());
   _controller           = [self makeController];
   _clipboard            = [[TextSourceFake alloc] init];
   _controller.clipboard = _clipboard;

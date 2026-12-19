@@ -1,4 +1,4 @@
-#import "Interim_iPad.hpp"
+#import "Interim_iOS.hpp"
 
 #import "AltoScreenView.h"
 #import "InfoView.h"
@@ -8,7 +8,7 @@
 
 static const double MILLIS_PER_SECOND = 1000;
 
-Interim_iPad::Interim_iPad(const std::string& promFolder, const Run& run, const std::string& restricted) :
+Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const std::string& restricted) :
   _proms(promFolder),
   _pack0(packAt(run.drive0In(restricted))),
   _pack1(packAt(run.drive1In(restricted))),
@@ -22,17 +22,17 @@ Interim_iPad::Interim_iPad(const std::string& promFolder, const Run& run, const 
   load(DiskUnit::DP1, _pack1.get());
 }
 
-std::unique_ptr<DiskPackFile> Interim_iPad::packAt(const std::string& path) {
+std::unique_ptr<DiskPackFile> Interim_iOS::packAt(const std::string& path) {
   return path.empty() ? nullptr : std::make_unique<DiskPackFile>(path);
 }
 
-void Interim_iPad::load(DiskUnit unit, DiskPackFile* pack) {
+void Interim_iOS::load(DiskUnit unit, DiskPackFile* pack) {
   if (pack != nullptr) {
     _session.loadPack(unit, pack);
   }
 }
 
-void Interim_iPad::step() {
+void Interim_iOS::step() {
   if (_input.hasMotion()) {
     _session.pointer()->yieldMouse();
   }
@@ -40,51 +40,51 @@ void Interim_iPad::step() {
   _session.step();
 }
 
-AltoScreenView* Interim_iPad::screenView() const {
+AltoScreenView* Interim_iOS::screenView() const {
   return _screenView;
 }
 
-InfoView* Interim_iPad::infoView() const {
+InfoView* Interim_iOS::infoView() const {
   return _infoView;
 }
 
-InfoView* Interim_iPad::panelInfoView() const {
+InfoView* Interim_iOS::panelInfoView() const {
   return _panelInfoView;
 }
 
-InputDevices_iPad* Interim_iPad::input() {
+InputDevices_iOS* Interim_iOS::input() {
   return &_input;
 }
 
-HostPointer* Interim_iPad::pointer() {
+HostPointer* Interim_iOS::pointer() {
   return _session.pointer();
 }
 
-const AltoScreen* Interim_iPad::screen() const {
+const AltoScreen* Interim_iOS::screen() const {
   return _session.screen();
 }
 
-long long Interim_iPad::cycles() const {
+long long Interim_iOS::cycles() const {
   return _session.cycles();
 }
 
-double Interim_iPad::nowMillis() {
+double Interim_iOS::nowMillis() {
   return CACurrentMediaTime() * MILLIS_PER_SECOND;
 }
 
-void Interim_iPad::showFrame() {
+void Interim_iOS::showFrame() {
   [_screenView showFrame];
 }
 
-void Interim_iPad::showSpeed(const Speed& speed) {
+void Interim_iOS::showSpeed(const Speed& speed) {
   [_infoView showSpeed:speed];
   [_panelInfoView showSpeed:speed];
 }
 
-void Interim_iPad::showActivity(const AltoIIActivity& activity, bool halted) {
+void Interim_iOS::showActivity(const AltoIIActivity& activity, bool halted) {
 }
 
-void Interim_iPad::showHalt(const std::string& reason, long long cycles) {
+void Interim_iOS::showHalt(const std::string& reason, long long cycles) {
   NSLog(@"The Alto halted at cycle %lld: %s", cycles, reason.c_str());
   [_infoView showHalt:reason atCycle:cycles];
   [_panelInfoView showHalt:reason atCycle:cycles];

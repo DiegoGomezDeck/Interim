@@ -1,5 +1,5 @@
 #import "InterimBundle.hpp"
-#import "Interim_iPad.hpp"
+#import "Interim_iOS.hpp"
 #import "AltoScreenView.h"
 #import "InfoView.h"
 
@@ -41,13 +41,13 @@ static const int          STEPS_TO_MEASURE      = 21;
 static const int          SMALL_MOVES           = 50;
 static const int          MOUSE_STEPS           = 4;
 
-class SteppedInterim_iPad : public Interim_iPad {
+class SteppedInterim_iOS : public Interim_iOS {
 private:
   double _nowMillis;
 
 public:
-  explicit SteppedInterim_iPad(const Run& run) :
-    Interim_iPad(InterimBundle::promFolder(), run, InterimBundle::restrictedFolder()),
+  explicit SteppedInterim_iOS(const Run& run) :
+    Interim_iOS(InterimBundle::promFolder(), run, InterimBundle::restrictedFolder()),
     _nowMillis(0)
   {
   }
@@ -73,26 +73,26 @@ static unsigned int frameHash(const AltoScreen* screen) {
   return hash.hash();
 }
 
-@interface Interim_iPadTests : XCTestCase
+@interface Interim_iOSTests : XCTestCase
 @end
 
-@implementation Interim_iPadTests
+@implementation Interim_iOSTests
 
 - (void)testShowsTheFrameInItsScreenViewAtEachStep {
-  SteppedInterim_iPad interim(xmsmallRun());
+  SteppedInterim_iOS interim(xmsmallRun());
   XCTAssertNil(interim.screenView().screenLayer.contents);
   interim.step();
   XCTAssertNotNil(interim.screenView().screenLayer.contents);
 }
 
 - (void)testShowsItsRunInItsInfoView {
-  SteppedInterim_iPad interim(xmsmallRun());
+  SteppedInterim_iOS interim(xmsmallRun());
   XCTAssertTrue([interim.infoView().textView.text hasPrefix:[NSString stringWithUTF8String:xmsmallRun().name().c_str()]]);
   XCTAssertEqualObjects(interim.infoView().statusLabel.text, @"Running.");
 }
 
 - (void)testShowsTheSpeedOfTheAltoInItsInfoViewOnceItIsMeasured {
-  SteppedInterim_iPad interim(xmsmallRun());
+  SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   for (int step = 0; step < STEPS_TO_MEASURE; step++) {
     interim.stepAfter(STEP_MILLIS);
@@ -101,14 +101,14 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testShowsItsRunInTheInfoViewOfThePanelToo {
-  SteppedInterim_iPad interim(xmsmallRun());
+  SteppedInterim_iOS interim(xmsmallRun());
   XCTAssertNotEqual(interim.panelInfoView(), interim.infoView());
   XCTAssertEqualObjects(interim.panelInfoView().textView.text, interim.infoView().textView.text);
   XCTAssertEqualObjects(interim.panelInfoView().statusLabel.text, @"Running.");
 }
 
 - (void)testShowsTheSpeedOfTheAltoInTheInfoViewOfThePanelToo {
-  SteppedInterim_iPad interim(xmsmallRun());
+  SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   for (int step = 0; step < STEPS_TO_MEASURE; step++) {
     interim.stepAfter(STEP_MILLIS);
@@ -117,14 +117,14 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testShowsWhereTheAltoHaltedInBothInfoViews {
-  SteppedInterim_iPad interim(xmsmallRun());
+  SteppedInterim_iOS interim(xmsmallRun());
   interim.showHalt("Unimplemented task", 1234);
   XCTAssertTrue([interim.infoView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.infoView().statusLabel.text);
   XCTAssertEqualObjects(interim.panelInfoView().statusLabel.text, interim.infoView().statusLabel.text);
 }
 
 - (void)testBootsXmsmallToTheSameExecutiveFrameAsContrAlto2 {
-  SteppedInterim_iPad interim(xmsmallRun());
+  SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
     interim.stepAfter(STEP_MILLIS);
@@ -134,10 +134,10 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testShowsTheCursorAtTheSamePlaceAfterALongMoveOrManySmallOnesOrFollowingAPointThere {
-  SteppedInterim_iPad longMove(xmsmallRun());
-  SteppedInterim_iPad smallMoves(xmsmallRun());
-  SteppedInterim_iPad followed(xmsmallRun());
-  for (SteppedInterim_iPad* interim : { &longMove, &smallMoves, &followed }) {
+  SteppedInterim_iOS longMove(xmsmallRun());
+  SteppedInterim_iOS smallMoves(xmsmallRun());
+  SteppedInterim_iOS followed(xmsmallRun());
+  for (SteppedInterim_iOS* interim : { &longMove, &smallMoves, &followed }) {
     interim->step();
     for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
       interim->stepAfter(STEP_MILLIS);
@@ -159,9 +159,9 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testMovesTheAltoMouseWithAFingerFromWhereThePointerLeftItAndNotBack {
-  SteppedInterim_iPad pointed(xmsmallRun());
-  SteppedInterim_iPad dragged(xmsmallRun());
-  for (SteppedInterim_iPad* interim : { &pointed, &dragged }) {
+  SteppedInterim_iOS pointed(xmsmallRun());
+  SteppedInterim_iOS dragged(xmsmallRun());
+  for (SteppedInterim_iOS* interim : { &pointed, &dragged }) {
     interim->step();
     for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
       interim->stepAfter(STEP_MILLIS);
@@ -183,7 +183,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testTypesTheKeysOfTheIPadAtTheExecutive {
-  SteppedInterim_iPad    interim(xmsmallRun());
+  SteppedInterim_iOS     interim(xmsmallRun());
   std::set<unsigned int> idleFrames;
   interim.step();
   for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
@@ -206,7 +206,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
 
 
 - (void)testBootsTheMusicRunOnTheAltoI {
-  SteppedInterim_iPad interim(bundledRun(MUSIC_RUN));
+  SteppedInterim_iOS interim(bundledRun(MUSIC_RUN));
   interim.step();
   const unsigned int blank = frameHash(interim.screen());
   for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
@@ -218,7 +218,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testRunsARunWithNoPackThoughTheAltoBootsNothing {
-  SteppedInterim_iPad interim(runWithNoPack());
+  SteppedInterim_iOS interim(runWithNoPack());
   interim.step();
   for (int step = 0; step < STEPS_WITH_NO_PACK; step++) {
     interim.stepAfter(STEP_MILLIS);
@@ -226,7 +226,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertGreaterThan(interim.cycles(), 0);
 }
 
-- (void)attachScreenOf:(const Interim_iPad&)interim named:(NSString*)name {
+- (void)attachScreenOf:(const Interim_iOS&)interim named:(NSString*)name {
   XCTAttachment* attachment = [XCTAttachment attachmentWithImage:[UIImage imageWithCGImage:(__bridge CGImageRef) interim.screenView().screenLayer.contents]];
   attachment.name     = name;
   attachment.lifetime = XCTAttachmentLifetimeKeepAlways;

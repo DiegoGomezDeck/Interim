@@ -1,9 +1,9 @@
-#ifndef Interim_iPad_hpp
-#define Interim_iPad_hpp
+#ifndef Interim_iOS_hpp
+#define Interim_iOS_hpp
 
 #include "InterimSession.hpp"
 #include "InterimSessionHost.hpp"
-#include "InputDevices_iPad.hpp"
+#include "InputDevices_iOS.hpp"
 #include "HostPointer.hpp"
 #include "Run.hpp"
 #include "disk/DiskUnit.hpp"
@@ -17,7 +17,7 @@
 @class InfoView;
 
 
-class Interim_iPad : public InterimSessionHost {
+class Interim_iOS : public InterimSessionHost {
 private:
   const PROMImageFiles                _proms;
   const std::unique_ptr<DiskPackFile> _pack0;
@@ -26,18 +26,18 @@ private:
   AltoScreenView* const               _screenView;
   InfoView* const                     _infoView;
   InfoView* const                     _panelInfoView;
-  InputDevices_iPad                   _input;
+  InputDevices_iOS                    _input;
 
   static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
 
   void load(DiskUnit unit, DiskPackFile* pack);
 
 public:
-  Interim_iPad(const std::string& promFolder, const Run& run, const std::string& restricted);
+  Interim_iOS(const std::string& promFolder, const Run& run, const std::string& restricted);
 
-  Interim_iPad(const Interim_iPad&) = delete;
+  Interim_iOS(const Interim_iOS&) = delete;
 
-  Interim_iPad& operator=(const Interim_iPad&) = delete;
+  Interim_iOS& operator=(const Interim_iOS&) = delete;
 
   void step();
 
@@ -47,7 +47,7 @@ public:
 
   InfoView* panelInfoView() const;
 
-  InputDevices_iPad* input();
+  InputDevices_iOS* input();
 
   HostPointer* pointer();
 

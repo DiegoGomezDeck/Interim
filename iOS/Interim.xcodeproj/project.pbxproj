@@ -425,7 +425,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iPad;
+				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iOS;
 				PRODUCT_NAME = Interim;
 			};
 			name = Debug;
@@ -444,7 +444,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iPad;
+				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iOS;
 				PRODUCT_NAME = Interim;
 			};
 			name = Release;
@@ -475,7 +475,7 @@
 					"-framework",
 					UIKit,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iPadTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iOSTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Interim.app/Interim";
 			};
@@ -498,7 +498,7 @@
 					"-framework",
 					UIKit,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iPadTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.iOSTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Interim.app/Interim";
 			};

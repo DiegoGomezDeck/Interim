@@ -5,13 +5,13 @@ set -euo pipefail
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
-PROJECT="${SANDBOX}/iPad/Interim.xcodeproj"
+PROJECT="${SANDBOX}/iOS/Interim.xcodeproj"
 FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
 if ! command -v xcodebuild > /dev/null; then
-   echo "skipped: the signing team of the iPad project, there is no Xcode here"
+   echo "skipped: the signing team of the iOS project, there is no Xcode here"
    exit 0
 fi
 
@@ -29,9 +29,9 @@ assertEquals() {
 
 copyProject() {
    mkdir -p "${PROJECT}"
-   cp "${ROOT}/iPad/Interim.xcodeproj/project.pbxproj" "${PROJECT}/"
-   cp "${ROOT}"/iPad/*.xcconfig "${SANDBOX}/iPad/"
-   rm -f "${SANDBOX}/iPad/Team.xcconfig"
+   cp "${ROOT}/iOS/Interim.xcodeproj/project.pbxproj" "${PROJECT}/"
+   cp "${ROOT}"/iOS/*.xcconfig "${SANDBOX}/iOS/"
+   rm -f "${SANDBOX}/iOS/Team.xcconfig"
 }
 
 teamOf() {
@@ -41,16 +41,16 @@ teamOf() {
 }
 
 copyProject
-assertEquals "" "$(teamOf Interim Release)" "without iPad/Team.xcconfig the app has no signing team"
+assertEquals "" "$(teamOf Interim Release)" "without iOS/Team.xcconfig the app has no signing team"
 
-echo "DEVELOPMENT_TEAM = ATEAM12345" > "${SANDBOX}/iPad/Team.xcconfig"
+echo "DEVELOPMENT_TEAM = ATEAM12345" > "${SANDBOX}/iOS/Team.xcconfig"
 for target in Interim InterimTests; do
    for configuration in Debug Release; do
       assertEquals "ATEAM12345" "$(teamOf "${target}" "${configuration}")" \
-         "${target}, ${configuration}, is signed by the team iPad/Team.xcconfig names"
+         "${target}, ${configuration}, is signed by the team iOS/Team.xcconfig names"
    done
 done
 
-assertEquals "iPad/Team.xcconfig" "$(git -C "${ROOT}" check-ignore iPad/Team.xcconfig)" "git ignores iPad/Team.xcconfig"
+assertEquals "iOS/Team.xcconfig" "$(git -C "${ROOT}" check-ignore iOS/Team.xcconfig)" "git ignores iOS/Team.xcconfig"
 
 [ "${FAILURES}" -eq 0 ]

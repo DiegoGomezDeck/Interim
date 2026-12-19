@@ -3,7 +3,7 @@
 #import "AltoScreenView.h"
 #import "EdgePanelsController.h"
 #import "InfoView.h"
-#import "InputDevices_iPad.hpp"
+#import "InputDevices_iOS.hpp"
 #import "KeyboardPanelView.h"
 #import "KeysetView.h"
 #import "PageGeometry.hpp"
@@ -27,7 +27,7 @@ static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever 
 @implementation AltoViewController {
   AltoScreenView*    _screenView;
   InfoView*          _infoView;
-  InputDevices_iPad* _input;
+  InputDevices_iOS*  _input;
   HardwareMouse*     _mouse;
   TouchMouse*        _touchMouse;
   RightPanelView*    _rightPanel;
@@ -35,7 +35,7 @@ static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever 
   KeysetView*        _keyset;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iPad*)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screenView   = screenView;

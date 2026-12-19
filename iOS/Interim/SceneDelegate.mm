@@ -1,7 +1,7 @@
 #import "SceneDelegate.h"
 
 #import "InterimBundle.hpp"
-#import "Interim_iPad.hpp"
+#import "Interim_iOS.hpp"
 #import "AltoViewController.h"
 #import "PointerMouse.h"
 #import "RunListViewController.h"
@@ -21,7 +21,7 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
   std::unique_ptr<RunFolderFiles> _runFolder;
   std::unique_ptr<RunCatalogue>   _catalogue;
   LocalResourceFiles              _files;
-  std::unique_ptr<Interim_iPad>   _interim;
+  std::unique_ptr<Interim_iOS>    _interim;
   PointerMouse*                   _pointerMouse;
   CADisplayLink*                  _displayLink;
 }
@@ -47,7 +47,7 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 }
 
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
-  _interim                       = std::make_unique<Interim_iPad>(InterimBundle::promFolder(), _catalogue->run(index), InterimBundle::restrictedFolder());
+  _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), _catalogue->run(index), InterimBundle::restrictedFolder());
   AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_interim->screenView() infoView:_interim->infoView() panelInfoView:_interim->panelInfoView() input:_interim->input()];
   alto.delegate                  = self;
   self.window.rootViewController = alto;

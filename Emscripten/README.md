@@ -7,7 +7,7 @@ This folder is outside `cpp/`, so Babel never converts it.
 
 ## Layout (after g3m's `Emscripten/`)
 
-- `../cpp/InterimHost/`: the host code every host shares (web, iPad, Java), plain C++ with no browser API, tested
+- `../cpp/InterimHost/`: the host code every host shares (web, iOS, Java), plain C++ with no browser API, tested
   natively by `cpp/InterimTests` (`src/host/`) and in Chrome by this folder's doctest suite (see its README):
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
@@ -153,8 +153,8 @@ A run names what the Alto runs. It is a JSON file:
   Smalltalk-80 needs. Explicit, never guessed from the pack.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
-- `featured`: optional, `true` for a run the launcher and the iPad list show before the user asks for all of them;
-  `false` when absent. Any other value is a problem: the launcher and the iPad leave the run out and say
+- `featured`: optional, `true` for a run the launcher and the iOS app's list show before the user asks for all of them;
+  `false` when absent. Any other value is a problem: the launcher and the iOS app leave the run out and say
   `the run runs/x.json says featured "yes": it is true or false`. `alto.html` ignores it.
 
 A run file only names files, so the runs are committed in `InterimAppEmscripten/html/runs/`:

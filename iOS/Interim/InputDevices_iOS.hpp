@@ -1,5 +1,5 @@
-#ifndef InputDevices_iPad_hpp
-#define InputDevices_iPad_hpp
+#ifndef InputDevices_iOS_hpp
+#define InputDevices_iOS_hpp
 
 #include "AltoKeyListener.hpp"
 #include "HIDKeyCodes.hpp"
@@ -12,7 +12,7 @@
 #include <string>
 
 
-class InputDevices_iPad : public AltoKeyListener, public KeysetListener, public MouseButtonListener {
+class InputDevices_iOS : public AltoKeyListener, public KeysetListener, public MouseButtonListener {
 private:
   static const int LEFT_OPTION  = 0xE2;
   static const int RIGHT_OPTION = 0xE6;
@@ -30,7 +30,7 @@ private:
   static int takeWholePoints(double* owed);
 
 public:
-  explicit InputDevices_iPad(PacedInput* input);
+  explicit InputDevices_iOS(PacedInput* input);
 
   bool keyDown(int usage);
 

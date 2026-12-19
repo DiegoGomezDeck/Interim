@@ -4,7 +4,7 @@
 #import "AltoViewController.h"
 #import "EdgePanelsController.h"
 #import "InfoView.h"
-#import "InputDevices_iPad.hpp"
+#import "InputDevices_iOS.hpp"
 #import "InputDevicesComparison.hpp"
 #import "KeyPressFake.h"
 #import "KeyboardPanelView.h"
@@ -65,22 +65,22 @@ static Run blankRun() {
 @end
 
 @implementation AltoViewControllerTests {
-  AltoScreenFake                     _screen;
-  InputDevices                       _devices;
-  std::unique_ptr<PacedInput>        _paced;
-  std::unique_ptr<InputDevices_iPad> _input;
-  AltoScreenView*                    _screenView;
-  InfoView*                          _infoView;
-  InfoView*                          _panelInfoView;
-  AltoViewController*                _controller;
-  NSSet<UIPress*>*                   _pressesOfA;
-  PresentationRecorder*              _recorder;
-  RunsRequestCounter*                _runsRequests;
+  AltoScreenFake                    _screen;
+  InputDevices                      _devices;
+  std::unique_ptr<PacedInput>       _paced;
+  std::unique_ptr<InputDevices_iOS> _input;
+  AltoScreenView*                   _screenView;
+  InfoView*                         _infoView;
+  InfoView*                         _panelInfoView;
+  AltoViewController*               _controller;
+  NSSet<UIPress*>*                  _pressesOfA;
+  PresentationRecorder*             _recorder;
+  RunsRequestCounter*               _runsRequests;
 }
 
 - (void)setUp {
   _paced         = std::make_unique<PacedInput>(&_devices);
-  _input         = std::make_unique<InputDevices_iPad>(_paced.get());
+  _input         = std::make_unique<InputDevices_iOS>(_paced.get());
   _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
   _infoView      = [[InfoView alloc] initWithRun:blankRun()];
   _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];

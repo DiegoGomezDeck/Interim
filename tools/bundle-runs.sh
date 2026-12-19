@@ -22,7 +22,7 @@ bundlePack() {
    if [ -f "${restricted}/${path}" ]; then
       bundleResource "${path}"
    else
-      echo "warning: the run $(basename "${run}") names ${path}, which is not in ${restricted}: the iPad shows it as unavailable (./fetch-resources.sh)" >&2
+      echo "warning: the run $(basename "${run}") names ${path}, which is not in ${restricted}: the iOS app shows it as unavailable (./fetch-resources.sh)" >&2
    fi
 }
 

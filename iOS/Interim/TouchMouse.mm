@@ -1,14 +1,14 @@
 #import "TouchMouse.h"
 
 #import "AltoScreenView.h"
-#import "InputDevices_iPad.hpp"
+#import "InputDevices_iOS.hpp"
 
 @implementation TouchMouse {
   __weak AltoScreenView* _screenView;
-  InputDevices_iPad*     _input;
+  InputDevices_iOS*      _input;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iPad*)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iOS*)input {
   self = [super init];
   if (self) {
     _screenView = screenView;

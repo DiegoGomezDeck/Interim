@@ -1,4 +1,4 @@
-#import "InputDevices_iPad.hpp"
+#import "InputDevices_iOS.hpp"
 
 #import "InputDevicesComparison.hpp"
 
@@ -10,16 +10,16 @@
 #include "input/InputPacer.hpp"
 #include "input/MouseButton.hpp"
 
-@interface InputDevices_iPadMouseTests : XCTestCase
+@interface InputDevices_iOSMouseTests : XCTestCase
 @end
 
-@implementation InputDevices_iPadMouseTests
+@implementation InputDevices_iOSMouseTests
 
 - (void)testMovesTheAltoMouse {
-  InputDevices      expected;
-  InputDevices      devices;
-  PacedInput        paced(&devices);
-  InputDevices_iPad input(&paced);
+  InputDevices     expected;
+  InputDevices     devices;
+  PacedInput       paced(&devices);
+  InputDevices_iOS input(&paced);
   expected.mouseMoved(3, -2);
   input.mouseMoved(3, -2);
   input.handOverMotion();
@@ -27,10 +27,10 @@
 }
 
 - (void)testCarriesTheFractionsOfAPointToTheNextMove {
-  InputDevices      expected;
-  InputDevices      devices;
-  PacedInput        paced(&devices);
-  InputDevices_iPad input(&paced);
+  InputDevices     expected;
+  InputDevices     devices;
+  PacedInput       paced(&devices);
+  InputDevices_iOS input(&paced);
   expected.mouseMoved(1, -1);
   input.mouseMoved(0.5, -0.5);
   input.handOverMotion();
@@ -40,10 +40,10 @@
 }
 
 - (void)testHandsOverTheMovesOfAFrameAsOneBecauseAMouseSendsThemFasterThanTheAltoTakesThem {
-  InputDevices      expected;
-  InputDevices      devices;
-  PacedInput        paced(&devices);
-  InputDevices_iPad input(&paced);
+  InputDevices     expected;
+  InputDevices     devices;
+  PacedInput       paced(&devices);
+  InputDevices_iOS input(&paced);
   expected.mouseMoved(5, 3);
   for (int move = 0; move < 5; move++) {
     input.mouseMoved(1, 0.6);
@@ -57,7 +57,7 @@
   InputDevices       blueDown;
   InputDevices       devices;
   PacedInput         paced(&devices);
-  InputDevices_iPad  input(&paced);
+  InputDevices_iOS   input(&paced);
   blueDown.mouseButtonDown(MouseButton::BLUE);
   input.mouseButtonDown(MouseButton::BLUE);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, blueDown));
@@ -67,10 +67,10 @@
 }
 
 - (void)testPressesRedWithTheLeftButton {
-  InputDevices      redDown;
-  InputDevices      devices;
-  PacedInput        paced(&devices);
-  InputDevices_iPad input(&paced);
+  InputDevices     redDown;
+  InputDevices     devices;
+  PacedInput       paced(&devices);
+  InputDevices_iOS input(&paced);
   redDown.mouseButtonDown(MouseButton::RED);
   input.leftButtonDown();
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, redDown));
@@ -81,7 +81,7 @@
   InputDevices       yellowDown;
   InputDevices       devices;
   PacedInput         paced(&devices);
-  InputDevices_iPad  input(&paced);
+  InputDevices_iOS   input(&paced);
   yellowDown.mouseButtonDown(MouseButton::YELLOW);
   XCTAssertFalse(input.keyDown(UIKeyboardHIDUsageKeyboardLeftAlt));
   input.leftButtonDown();
