@@ -115,16 +115,25 @@ build_par() {
 }
 
 convert_copydisks() {
-  local copydisk name sha256 image
   rm -rf "$CONVERTED_DISKS"
   mkdir -p "$CONVERTED_DISKS"
+  convert_single_copydisks
+}
+
+convert_single_copydisks() {
+  local copydisk name sha256 image
   while read -r copydisk name sha256; do
     image="$CONVERTED_DISKS/$name"
-    cp "$RESTRICTED/chm/$copydisk" "$image"
-    free_orphan_pages "$copydisk" "$image"
+    copy_copydisk "$copydisk" "$image"
     "$PAR" -1 "$image" -ibfs -wfp -rw > "$image.log"
     verify_conversion "$copydisk" "$image" "$sha256" || return 1
   done < "$CHM_COPYDISKS"
+}
+
+copy_copydisk() {
+  local copydisk="$1" image="$2"
+  cp "$RESTRICTED/chm/$copydisk" "$image"
+  free_orphan_pages "$copydisk" "$image"
 }
 
 free_orphan_pages() {
