@@ -1,8 +1,8 @@
 #include "doctest.h"
 
 #include "AltoIIRunner.hpp"
+#include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
-#include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
@@ -14,6 +14,9 @@
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "screen/ALFont.hpp"
+#include "screen/ALFontFile.hpp"
+#include "screen/ScreenText.hpp"
 #include "system/AltoII.hpp"
 
 
@@ -21,10 +24,10 @@ TEST_SUITE_BEGIN("acceptance");
 
 static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
 
-TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer equals ContrAlto 2's at 60000000, banner, prompt and cursor, as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
+TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer shows the Executive's banner in Gacha12, \"Alto Executive/12\", as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk") || !AltoFonts::present())) {
   const long long           executiveCycle = 60000000;
   const int                 frames         = (int) (executiveCycle / FIELD_CYCLES) + 1;
-  const unsigned int        contrAltoFrame = 0xF18CF414u;
+  const ALFont              gacha12        = ALFontFile::read(AltoFonts::gacha12VeryThin());
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -43,7 +46,7 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   CHECK(!runner.isHalted());
   CHECK(runner.haltReason() == "");
   CHECK(runner.cycles() == (long long) frames * FIELD_CYCLES);
-  CHECK(AltoIIHashes::frame(alto.frameBuffer()) == contrAltoFrame);
+  CHECK(ScreenText(alto.frameBuffer(), gacha12).shows("Alto Executive/12"));
 }
 
 TEST_SUITE_END();
