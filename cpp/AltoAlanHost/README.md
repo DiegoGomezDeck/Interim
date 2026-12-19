@@ -15,8 +15,10 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
 - Screen: `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
   `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives
   every Alto point the same whole number of pixels. Each also places the screen's view in the page that panels leave
-  free: the first fills it, the second keeps the size it has on the whole page, centred in the free page; `screenIn`
-  tells where the screen itself is, so a host can use the room around it.
+  free: the first fills it, the second keeps the size it has on the whole page, centred across the free page and at its
+  top, never off the page; `screenIn` tells where the screen itself is, at the top of its view and centred across it, so
+  the room it leaves up and down is all below, where a host can use it, and `screenInView` where it is in a view a host
+  already has.
 - Panels: `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free, which an
   overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;

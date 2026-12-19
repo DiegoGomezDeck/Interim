@@ -8,17 +8,22 @@ pinching them the second.
 ## Panels
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
-`cpp/AltoAlanHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip with
-the handle that faces the screen) back towards the edge hides it, and several may be open at once. The bottom and left
-panels are docked: while one is open, the antialiased screen shrinks, in its proportions, into the page they leave free,
-and the pixel perfect one keeps its size and moves to the middle of that page, never off the page. The right panel is an
-overlay: it lies over the screen, which keeps its size and shows through the panel's dark background at 0.8 alpha, so
-reading the info never makes the display smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait
-(834 by 1194 points) the antialiased screen is 534 points wide, the page the keyset leaves, with the right panel open
-or not; docked, the right panel left it 174, about a fifth of the page. The right edge, 360 points wide, has the Runs
-button at its top and the info of the run below it, down to the bottom (`RightPanelView`, laid out by
-`RightPanelLayout`), the bottom edge the Alto keyboard with Paste and the mouse buttons in a row above it, and the left
-edge the Alto's keyset. When the Alto halts, the right panel opens by itself to show why.
+`cpp/AltoAlanHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
+with the handle that faces the screen) back towards the edge hides it, and several may be open at once. The bottom and
+left panels are docked: the screen sits at the top of the page they leave free, below the status bar or the Dynamic
+Island, centred across, and all the black room goes below it, so the keyboard opens below the screen without moving it
+while it fits; when it does not, the antialiased screen shrinks, in its proportions, into the page left free, still at
+its top, and the pixel perfect one keeps its size, at the top, under the keyboard. On an iPhone 16 Pro Max (440 by 956
+points, 62 above the page and 34 below) the antialiased screen is 440 by 587 points at the top of the page, 62 points
+down, and the 264 point keyboard opens below it; on an 11-inch iPad the pixel perfect screen is 606 by 808 points at the
+top, and the 280 point keyboard opens below it too. The right panel is an overlay: it lies over the screen, which keeps
+its size and shows through the panel's dark background at 0.8 alpha, so reading the info never makes the display
+smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
+screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
+174, about a fifth of the page. The right edge, 360 points wide, has the Runs button at its top and the info of the run
+below it, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
+Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When the Alto halts, the right panel
+opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
 they keep the thicknesses told here, 280 points for the keyboard, 300 for the keyset and 360 for the right panel; on a
@@ -34,20 +39,20 @@ The black room the screen leaves shows what alto.html's header and side panel sh
 Alto and control RAM, its description and help, with the commands between backticks in a monospaced font, the packs in
 its drives, and how the fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
 at its speed once a second (in red below real time), or where it halted. It takes the largest room around the screen in
-the page the panels leave free (`InfoArea`): below or above a pixel perfect screen in portrait; in landscape the
-pinned right panel shows it. A room narrower than 240 points or shorter than 120 is not worth using, so the info
-hides: with the antialiased screen in portrait, which fills the width, or when an open panel takes the room. It moves
-and fades along with the panels, and scrolls when longer than its room. The right panel always shows the same info, in
-an `InfoView` of its own that `AltoAlan_iPad` keeps up to date along with the other, so it can be read whatever room
-the screen leaves; while it is open the info around the screen hides, so the run's info shows only once.
+the page the panels leave free (`InfoArea`): below the screen in portrait; in landscape the pinned right panel shows it.
+A room narrower than 240 points or shorter than 120 is not worth using, so the info hides: with the antialiased screen
+on an iPad in portrait, which fills the width and leaves less than 120 below, or when an open panel takes the room. It
+moves and fades along with the panels, and scrolls when longer than its room. The right panel always shows the same
+info, in an `InfoView` of its own that `AltoAlan_iPad` keeps up to date along with the other, so it can be read whatever
+room the screen leaves; while it is open the info around the screen hides, so the run's info shows only once.
 
 ## Landscape
 
-In landscape the right panel is pinned (`PageOrientation`, in `cpp/AltoAlanHost`, pins it on a page wider than tall):
-it stays open beside the screen, opaque and with no handle, a swipe never hides it, and the screen fits the height of
-the page left of it, 834 by 834 points on an 11-inch iPad (1194 by 834). The keyboard and the keyset slide in as in
-portrait, the right panel above the keyboard. Turned back to portrait, the right panel lies over the screen again,
-open or closed as it was before.
+In landscape the right panel is pinned (`PageOrientation`, in `cpp/AltoAlanHost`, pins it on a page wider than tall): it
+stays open beside the screen, opaque and with no handle, a swipe never hides it, and the screen fits the height of the
+page left of it, 834 by 834 points on an 11-inch iPad (1194 by 834); the pixel perfect screen, shorter than that, sits
+at its top as in portrait. The keyboard and the keyset slide in as in portrait, the right panel above the keyboard.
+Turned back to portrait, the right panel lies over the screen again, open or closed as it was before.
 
 ## Build
 
