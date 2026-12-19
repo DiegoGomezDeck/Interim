@@ -2,49 +2,38 @@
 
 
 MouseMoves::MouseMoves() :
-  _first(0),
-  _count(0)
+  _ring(CAPACITY)
 {
 }
 
 bool MouseMoves::isEmpty() const {
-  return _count == 0;
-}
-
-int MouseMoves::slot(int index) const {
-  return (_first + index) % CAPACITY;
-}
-
-bool MouseMoves::isFull() const {
-  return _count == CAPACITY;
+  return _ring.isEmpty();
 }
 
 void MouseMoves::addToLast(int dx, int dy) {
-  const int last = slot(_count - 1);
+  const int last = _ring.lastSlot();
   _dxs[last]     = _dxs[last] + dx;
   _dys[last]     = _dys[last] + dy;
 }
 
 void MouseMoves::add(int dx, int dy) {
-  if (isFull()) {
+  if (_ring.isFull()) {
     addToLast(dx, dy);
     return;
   }
-  const int last = slot(_count);
+  const int last = _ring.addSlot();
   _dxs[last]     = dx;
   _dys[last]     = dy;
-  _count++;
 }
 
 int MouseMoves::firstDX() const {
-  return _dxs[_first];
+  return _dxs[_ring.firstSlot()];
 }
 
 int MouseMoves::firstDY() const {
-  return _dys[_first];
+  return _dys[_ring.firstSlot()];
 }
 
 void MouseMoves::removeFirst() {
-  _first = slot(1);
-  _count--;
+  _ring.removeFirst();
 }
