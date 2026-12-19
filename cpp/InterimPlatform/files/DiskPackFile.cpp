@@ -1,5 +1,7 @@
 #include "DiskPackFile.hpp"
 
+#include "disk/DiskAddress.hpp"
+
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
@@ -19,11 +21,11 @@ std::vector<unsigned char> DiskPackFile::bytesOf(const std::string& path) {
 }
 
 int DiskPackFile::cylinders() const {
-  return (int) _bytes.size() / (HEADS * TRACK_SECTORS * SECTOR_BYTES);
+  return (int) _bytes.size() / (DiskAddress::CYLINDER_PAGES * SECTOR_BYTES);
 }
 
 size_t DiskPackFile::offset(int cylinder, int head, int sector, DiskRecord record, int word) {
-  const int sectorOffset = ((cylinder * HEADS + head) * TRACK_SECTORS + sector) * SECTOR_BYTES;
+  const int sectorOffset = DiskAddress(cylinder, head, sector).vda() * SECTOR_BYTES;
   return (size_t) (sectorOffset + SKIPPED_BYTES + recordOffset(record) + 2 * word);
 }
 

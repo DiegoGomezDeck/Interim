@@ -10,8 +10,6 @@
 
 class DiskPackFile : public DiskPack {
 private:
-  static const int HEADS         = 2;
-  static const int TRACK_SECTORS = 12;
   static const int SECTOR_BYTES  = 534;
   static const int SKIPPED_BYTES = 2;
   static const int HEADER_BYTES  = 4;
