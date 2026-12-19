@@ -85,7 +85,11 @@ fakeBootFilePack() {
    echo converted
    for boot_file in "$@"; do
       name="$(basename "${boot_file}")"
-      echo "${name%!*}. from copydisk ${boot_file}"
+      name="${name%!*}"
+      if [[ "${boot_file}" == *=* ]]; then
+         name="${boot_file#*=}"
+      fi
+      echo "${name}. from copydisk ${boot_file%%=*}"
    done
 }
 
@@ -131,6 +135,7 @@ installFakeCopydisks() {
       mkdir -p "$(dirname "${SANDBOX}/resources/.cache/alto_files/${os_disk}")"
       echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
       for boot_file in ${boot_files}; do
+         boot_file="${boot_file%%=*}"
          mkdir -p "$(dirname "${RESTRICTED}/chm/${boot_file}")"
          echo "copydisk ${boot_file}" > "${RESTRICTED}/chm/${boot_file}"
       done
@@ -540,6 +545,18 @@ STATUS=0
 OUTPUT="$(runAssembleBootFilePacks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "assemble_boot_file_packs fails when a pack does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: st76-boots.dsk44 does not convert to the pinned sha256 $(cut -d ' ' -f 2 "${SANDBOX}/tools/chm-boot-file-packs")" "assemble_boot_file_packs names the pack that does not have its pinned sha256"
+installFakeCopydisks
+
+cp "${SANDBOX}/tools/chm-boot-file-packs" "${SANDBOX}/boot-file-packs"
+echo "renamed-boots.dsk44 $(fakeBootFilePack disks/good/os20.16.empty.dsk '_cd8_/bootfiles/dmt.boot!22=DMT-bootfiles.boot' | shasum -a 256 | cut -d ' ' -f 1) disks/good/os20.16.empty.dsk _cd8_/bootfiles/dmt.boot!22=DMT-bootfiles.boot" > "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+rm -f "${SANDBOX}/par-diablo44-calls"
+STATUS=0
+runAssembleBootFilePacks > /dev/null 2>&1 || STATUS=$?
+PACK="${CACHE}/converted-disks/renamed-boots.dsk44"
+assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/bootfiles/dmt.boot!22 DMT-bootfiles.boot. -rw" "assemble_boot_file_packs inserts a CHM boot file followed by = and a name with that name, so that two boot files with the same name can share a pack"
+assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a renamed boot file to its pinned sha256"
+cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"

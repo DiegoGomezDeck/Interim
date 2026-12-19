@@ -203,13 +203,18 @@ insert_boot_files() {
   local boot_file
   shift
   for boot_file in "$@"; do
-    "$PAR_DIABLO44" -1 "$image" -i "$RESTRICTED/chm/$boot_file" "$(boot_file_name "$boot_file")." -rw >> "$image.log"
+    "$PAR_DIABLO44" -1 "$image" -i "$RESTRICTED/chm/${boot_file%%=*}" "$(boot_file_name "$boot_file")." -rw >> "$image.log"
   done
 }
 
 boot_file_name() {
+  local boot_file="$1"
   local name
-  name="$(basename "$1")"
+  if [[ "$boot_file" == *=* ]]; then
+    echo "${boot_file#*=}"
+    return
+  fi
+  name="$(basename "$boot_file")"
   echo "${name%!*}"
 }
 
