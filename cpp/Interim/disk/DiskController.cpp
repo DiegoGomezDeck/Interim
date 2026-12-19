@@ -100,9 +100,6 @@ void DiskController::loadKCOMM(unsigned short bus) {
   if (_wdinhib) {
     _wdinit = true;
   }
-  if (_sendadr && A_14.isSetIn(_kdata)) {
-    _seeking = false;
-  }
 }
 
 void DiskController::clrstat() {

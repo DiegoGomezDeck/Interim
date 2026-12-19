@@ -423,7 +423,7 @@ TEST_CASE("DiskController wakes KSEC at the sector pulse that comes while the ar
   CHECK(wakeups.highestPriorityTask() == Task::KSEC);
 }
 
-TEST_CASE("DiskController KCOMM_ with SENDADR while KDATA[14] is set makes the drive ready again during a seek, as ContrAlto 2 does") {
+TEST_CASE("DiskController KCOMM_ with SENDADR while KDATA[14] is set leaves the seek in progress, as KCOM_ only loads XFEROFF, WDINHIB, BCLKSRC, WFFO and SENDADR (Alto Hardware Manual p.47), instead of ContrAlto 2's drive made ready again") {
   const unsigned short cylinder2 = 2 << 3;
   const unsigned short a14       = 02;
   const unsigned short sendadr   = 022000;
@@ -439,7 +439,7 @@ TEST_CASE("DiskController KCOMM_ with SENDADR while KDATA[14] is set makes the d
   CHECK(controller.swrnrdy());
   controller.loadKDATA(a14);
   controller.loadKCOMM(sendadr);
-  CHECK_FALSE(controller.swrnrdy());
+  CHECK(controller.swrnrdy());
   CHECK(controller.strobon());
 }
 
