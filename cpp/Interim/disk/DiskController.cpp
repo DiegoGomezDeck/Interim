@@ -7,17 +7,15 @@
 #include <stdlib.h>
 
 
-const Word16Field DiskController::A_4_TO_12 = Word16Field( 3, 9);
-const Word16Field DiskController::A_13      = Word16Field( 2, 1);
-const Word16Field DiskController::A_14      = Word16Field( 1, 1);
-const Word16Field DiskController::A_15      = Word16Field( 0, 1);
-const Word16Field DiskController::C_8_TO_9  = Word16Field( 6, 2);
-const Word16Field DiskController::C_14      = Word16Field( 1, 1);
-const Word16Field DiskController::XFEROFF   = Word16Field(14, 1);
-const Word16Field DiskController::WDINHIB   = Word16Field(13, 1);
-const Word16Field DiskController::BCLKSRC   = Word16Field(12, 1);
-const Word16Field DiskController::WFFO      = Word16Field(11, 1);
-const Word16Field DiskController::SENDADR   = Word16Field(10, 1);
+const Word16Field DiskController::A_14     = Word16Field( 1, 1);
+const Word16Field DiskController::A_15     = Word16Field( 0, 1);
+const Word16Field DiskController::C_8_TO_9 = Word16Field( 6, 2);
+const Word16Field DiskController::C_14     = Word16Field( 1, 1);
+const Word16Field DiskController::XFEROFF  = Word16Field(14, 1);
+const Word16Field DiskController::WDINHIB  = Word16Field(13, 1);
+const Word16Field DiskController::BCLKSRC  = Word16Field(12, 1);
+const Word16Field DiskController::WFFO     = Word16Field(11, 1);
+const Word16Field DiskController::SENDADR  = Word16Field(10, 1);
 
 DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _scheduler(scheduler),
@@ -87,7 +85,7 @@ void DiskController::loadKADR(unsigned short bus) {
   _syncWordWritten = false;
   _dataTransfer    = !C_14.isSetIn(_kadr);
   _selectedDrive   = drive(A_14.isSetIn(_kdata) ? DiskUnit::DP1 : DiskUnit::DP0);
-  _selectedDrive->selectHead(A_13.extractFrom(_kdata));
+  _selectedDrive->selectHead(DiskAddress::fromRDA(_kdata).head());
   if (A_15.isSetIn(_kdata)) {
     _restore = true;
   }
@@ -181,7 +179,7 @@ void DiskController::strobe() {
   if (!_sendadr) {
     throw std::logic_error("STROBE without SENDADR");
   }
-  seek(_restore ? 0 : A_4_TO_12.extractFrom(_kdata));
+  seek(_restore ? 0 : DiskAddress::fromRDA(_kdata).cylinder());
 }
 
 bool DiskController::isWrite() const {

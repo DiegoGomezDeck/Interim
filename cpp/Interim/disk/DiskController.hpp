@@ -40,8 +40,6 @@ private:
   static const int            RECORD_SHIFT        = 2;
   static const int            LAST_RECORD         = 3;
 
-  static const Word16Field A_4_TO_12;
-  static const Word16Field A_13;
   static const Word16Field A_14;
   static const Word16Field A_15;
   static const Word16Field C_8_TO_9;
