@@ -1,5 +1,6 @@
 #include "Processor.hpp"
 
+#include "cpu/NovaInstruction.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
 #include "words/Word16.hpp"
 
@@ -322,7 +323,7 @@ unsigned short Processor::busSource(const MicroInstruction& instruction, Task ta
     return taskSpecificFunctions(task)->executeBS(instruction, &_registers);
   }
   if (instruction.bs() == BusSource::READ_DISP) {
-    return _emulatorFunctions.disp(_registers.ir());
+    return NovaInstruction::disp(_registers.ir());
   }
   return _bus.drive(instruction.bs(), _registers.r(rsel(instruction, task)));
 }

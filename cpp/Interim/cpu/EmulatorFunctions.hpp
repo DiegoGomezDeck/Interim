@@ -18,7 +18,6 @@
 
 class EmulatorFunctions : public TaskSpecificFunctions {
 private:
-  static const int            BUS_0_TO_7        = 0177400;
   static const int            ACCUMULATOR_BITS  = 3;
   static const int            NONE              = 0;
   static const int            NEXT_6            = 010;
@@ -49,10 +48,7 @@ private:
   static const Word16Field    IR_1_TO_7;
   static const Word16Field    IR_3_TO_4;
   static const Word16Field    IR_5_TO_7;
-  static const Word16Field    IR_6_TO_7;
-  static const Word16Field    IR_8;
   static const Word16Field    IR_8_TO_9;
-  static const Word16Field    IR_8_TO_15;
   static const Word16Field    IR_10_TO_11;
   static const Word16Field    IR_12;
   static const Word16Field    IR_13_TO_15;
@@ -135,8 +131,6 @@ public:
   void switchedTo();
 
   void executing();
-
-  unsigned short disp(unsigned short ir) const;
 
   bool isSoftwareBootRequested() const;
 
