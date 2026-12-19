@@ -11,6 +11,8 @@
 #include "system/AltoII.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_PROMS = !AltoIIPROMs::present();
 static const int  MOUSEX        = 0424;
 static const int  MOUSEY        = 0425;
@@ -64,3 +66,5 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY
     CHECK(mainMemory.read(MOUSEY) == mouseYs[move]);
   }
 }
+
+TEST_SUITE_END();

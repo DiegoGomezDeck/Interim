@@ -3,6 +3,8 @@
 #include "acceptance/SettledScreen.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const unsigned int WHITE_SCREEN = 0xC8ECFF6Fu;
 static const unsigned int PROMPT       = 0x6DBE04BBu;
 static const unsigned int BLINK        = 0x27D403EBu;
@@ -44,3 +46,5 @@ TEST_CASE("SettledScreen has not settled while no screen fills the majority of i
   sample(screen, PROMPT, 2);
   CHECK_FALSE(screen.hasSettled());
 }
+
+TEST_SUITE_END();

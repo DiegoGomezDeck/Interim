@@ -6,6 +6,8 @@
 #include "hashing/FNV1a.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const int                  CONTROL_RAM_WORDS       = 1024;
 static const int                  WORD_BYTES              = 4;
 static const unsigned int         CONTRALTO_EMPTY_RAM     = 0x76EFDDC5u;
@@ -31,3 +33,5 @@ TEST_CASE("AltoIIHashes hashes the control RAM as ContrAlto 2's oracle hashes UC
   }
   CHECK(AltoIIHashes::controlRAM(ram) == expected.hash());
 }
+
+TEST_SUITE_END();

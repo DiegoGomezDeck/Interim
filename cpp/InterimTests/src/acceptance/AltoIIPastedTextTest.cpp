@@ -22,6 +22,8 @@
 #include <string>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool        WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int         EXECUTIVE_CYCLE   = 60000000;
 static const int         FIELD_CYCLES      = (int) DisplayController::FIELD_CYCLES;
@@ -200,3 +202,5 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
   CHECK(blackPixels(pasted.frameBuffer(), BELOW_BANNER) > executiveBlack);
   CHECK(differingPixels(pasted.frameBuffer(), typed.frameBuffer(), BELOW_BANNER, LAST_PROMPT_TOP) == 0);
 }
+
+TEST_SUITE_END();

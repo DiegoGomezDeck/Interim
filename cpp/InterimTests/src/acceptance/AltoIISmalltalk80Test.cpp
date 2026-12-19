@@ -27,6 +27,8 @@
 #include <iostream>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_MASTSTLK          = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("maststlk.dsk");
 static const int  SMALLTALK_80_TYPING_CYCLE = 80000000;
 static const int  SMALLTALK_80_KEY_DOWN     = 200000;
@@ -160,3 +162,5 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk c
   CHECK(run.firstEmulatorCycle(MicroInstructionBank::RAM2) == firstRAM2Cycle);
   CHECK(std::filesystem::is_regular_file(png));
 }
+
+TEST_SUITE_END();

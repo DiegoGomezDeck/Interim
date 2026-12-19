@@ -30,6 +30,8 @@
 #include <iostream>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int  TYPING_CYCLE    = 60000000;
 static const int  KEY_DOWN_CYCLES = 200000;
@@ -237,3 +239,5 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk cycle-exact against Contr
   CHECK(mainMemory.read(MOUSEY) == classesMouseY);
   CHECK(std::filesystem::is_regular_file(classesPNG));
 }
+
+TEST_SUITE_END();

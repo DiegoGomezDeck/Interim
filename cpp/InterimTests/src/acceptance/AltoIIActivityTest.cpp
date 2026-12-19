@@ -26,6 +26,8 @@
 #include <vector>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 
 static std::vector<CountingTaskSpecificFunctions*> countEveryTask(AltoII& alto, TaskActivity* activity) {
@@ -84,3 +86,5 @@ TEST_CASE("Alto II activity booting xmsmall.dsk with every task's functions and 
     delete functions;
   }
 }
+
+TEST_SUITE_END();

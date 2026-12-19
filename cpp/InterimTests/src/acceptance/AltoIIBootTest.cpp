@@ -15,6 +15,8 @@
 #include <stdexcept>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
 static const int  R_COUNT           = 32;
 static const int  TRUE_MEMORY_WORDS = 0177000;
@@ -93,3 +95,5 @@ TEST_CASE("Alto II boot with the disk sector task's wakeup as ContrAlto raises i
   CHECK(stateHash(processor) == contrAltoFinal);
   CHECK_THROWS_AS(processor.cycle(), std::logic_error);
 }
+
+TEST_SUITE_END();

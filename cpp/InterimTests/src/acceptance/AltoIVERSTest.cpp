@@ -19,6 +19,8 @@
 #include "system/AltoII.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool           WITHOUT_MUSIC  = !AltoIPROMs::present() || !AltoIIPROMs::present() || !AltoIIDisks::present("music.dsk");
 static const int            BOOT_CYCLES    = 30000000;
 static const int            TRY_CYCLES     = 10000;
@@ -89,3 +91,5 @@ TEST_CASE("Alto I VERS loads AC0 with 000001, \"engineering number 0, microcode 
   CHECK(versAfterBoot(altoI, altoIMainMemory) == altoIVersion);
   CHECK(versAfterBoot(altoIIXM, altoIIMainMemory) == altoIIXMVersion);
 }
+
+TEST_SUITE_END();

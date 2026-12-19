@@ -10,6 +10,8 @@
 #include "hashing/FNV1a.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_PROMS          = !AltoIPROMs::present();
 static const int  ROM0_WORDS             = 1024;
 static const int  CONSTANTS              = 256;
@@ -47,3 +49,5 @@ TEST_CASE("Alto I constant ROM assembled from the v23 PROM images C0_23.BIN to C
   }
   CHECK(hash.hash() == contrAltoHash);
 }
+
+TEST_SUITE_END();

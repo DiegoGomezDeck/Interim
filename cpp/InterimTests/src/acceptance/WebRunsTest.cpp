@@ -10,6 +10,8 @@
 #include <vector>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static std::string webRunFolder() {
   return (std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "Emscripten" / "InterimAppEmscripten" / "html" / "runs").string();
 }
@@ -119,3 +121,5 @@ TEST_CASE("The web runs whose help names the commands that start their program g
     }
   }
 }
+
+TEST_SUITE_END();

@@ -33,6 +33,8 @@
 #include <vector>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_MUSIC   = !AltoIPROMs::present() || !AltoIIDisks::present("music.dsk");
 static const int  KEY_DOWN_CYCLES = 200000;
 static const int  KEY_UP_CYCLES   = 200000;
@@ -169,3 +171,5 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk as ContrAlt
   CHECK(AltoIIHashes::memory(mainMemory) == contrAltoMemory);
   CHECK(AltoIIHashes::frame(alto.frameBuffer()) == contrAltoFrame);
 }
+
+TEST_SUITE_END();

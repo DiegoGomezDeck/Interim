@@ -24,6 +24,7 @@
 #include <iostream>
 
 
+TEST_SUITE_BEGIN("acceptance");
 
 static const bool WITHOUT_PROMS   = !AltoIIPROMs::present();
 static const bool WITHOUT_XMSMALL = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
@@ -204,3 +205,5 @@ TEST_CASE("Alto II with no pack in its drives, the display running: 300000 micro
   CHECK(AltoIIHashes::state(alto.processor()) == contrAltoFinal);
   CHECK(AltoIIHashes::memory(mainMemory) == contrAltoMemory);
 }
+
+TEST_SUITE_END();

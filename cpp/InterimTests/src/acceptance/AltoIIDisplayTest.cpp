@@ -23,6 +23,8 @@
 #include <iostream>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 
 static int blackPixels(const FrameBuffer& frame, int width, int height) {
@@ -68,3 +70,5 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   CHECK(blackPixels(alto.frameBuffer(), FrameBuffer::WIDTH, FrameBuffer::HEIGHT) > cursorPixels);
   CHECK(std::filesystem::is_regular_file(png));
 }
+
+TEST_SUITE_END();

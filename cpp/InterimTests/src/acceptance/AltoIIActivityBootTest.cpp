@@ -20,6 +20,8 @@
 #include "system/AltoII.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
 
 TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up to the frame's, the sector, refresh and cursor tasks run, the disk word task reads drive 0 and the Nova PC moves" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
@@ -59,3 +61,5 @@ TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up 
   CHECK(reading);
   CHECK(moving);
 }
+
+TEST_SUITE_END();

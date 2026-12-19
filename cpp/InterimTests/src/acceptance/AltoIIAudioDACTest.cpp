@@ -23,6 +23,8 @@
 #include <vector>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool           WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int            R_COUNT           = 32;
 static const int            TRUE_MEMORY_WORDS = 0177000;
@@ -142,3 +144,5 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   CHECK(trace.hash() == 0x87294294u);
   CHECK(memoryHash(mainMemory) == 0xEA71F635u);
 }
+
+TEST_SUITE_END();

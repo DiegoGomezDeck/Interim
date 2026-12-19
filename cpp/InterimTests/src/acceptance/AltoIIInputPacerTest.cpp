@@ -18,6 +18,8 @@
 #include "system/AltoII.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool           WITHOUT_XMSMALL  = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int            EXECUTIVE_CYCLE  = 60000000;
 static const int            FIELD_CYCLES     = (int) DisplayController::FIELD_CYCLES;
@@ -121,3 +123,5 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   CHECK(redDown);
   CHECK((mainMemory.read(utilinState) & RED_STATE) == 0);
 }
+
+TEST_SUITE_END();

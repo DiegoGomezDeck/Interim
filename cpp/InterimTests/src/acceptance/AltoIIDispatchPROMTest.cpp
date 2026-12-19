@@ -7,6 +7,8 @@
 #include "files/PROMImageFiles.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_PROMS   = !AltoIIPROMs::present();
 static const int  IR_1_TO_7_COUNT = 0200;
 static const int  IDISP_PAGE      = 0200;
@@ -98,3 +100,5 @@ TEST_CASE("ACSOURCE.OLD, the Alto II 2KCTL.U3 dump SALTO loads, dispatches as AC
   CHECK(newDispatch.read(0143) == 6);
   CHECK(newDispatch.read(0144) == 7);
 }
+
+TEST_SUITE_END();

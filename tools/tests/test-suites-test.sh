@@ -22,4 +22,19 @@ assertEquals() {
 assertEquals "" "$(grep -rl -e '#include "acceptance/' "${TESTS_SOURCES}/host" || true)" \
    "the host's unit tests include nothing from the acceptance tests, so they run on fakes and no real PROM"
 
+acceptanceTestFilesOutOfTheSuite() {
+   local file
+   for file in $(grep -rl -e '^TEST_CASE(' "${TESTS_SOURCES}/acceptance"); do
+      if ! grep -qx -e 'TEST_SUITE_BEGIN("acceptance");' "${file}" || ! grep -qx -e 'TEST_SUITE_END();' "${file}"; then
+         echo "${file}"
+      fi
+   done
+}
+
+assertEquals "" "$(acceptanceTestFilesOutOfTheSuite)" \
+   "every acceptance test file puts its test cases in doctest's acceptance suite"
+
+assertEquals "" "$(grep -rl --exclude-dir=acceptance -e 'TEST_SUITE' "${TESTS_SOURCES}" || true)" \
+   "the unit test files declare no suite, so they are what the acceptance suite excludes"
+
 [ "${FAILURES}" -eq 0 ]

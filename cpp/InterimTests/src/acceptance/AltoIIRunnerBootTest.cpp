@@ -17,6 +17,8 @@
 #include "system/AltoII.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
 
 TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer equals ContrAlto 2's at 60000000, banner, prompt and cursor, as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
@@ -43,3 +45,5 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   CHECK(runner.cycles() == (long long) frames * FIELD_CYCLES);
   CHECK(AltoIIHashes::frame(alto.frameBuffer()) == contrAltoFrame);
 }
+
+TEST_SUITE_END();

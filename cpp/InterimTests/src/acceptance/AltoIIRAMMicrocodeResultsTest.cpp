@@ -27,6 +27,8 @@
 #include <string>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_XMSMALL    = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const bool WITHOUT_GAMES      = !AltoIIPROMs::present() || !AltoIIDisks::present("games.dsk");
 static const int  FIELD_CYCLES       = 98039;
@@ -258,3 +260,5 @@ TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcod
   run.runUntil(cycles);
   run.checkResult("pacman7-result.png", PACMAN7_LOADED, std::size(PACMAN7_LOADED), PACMAN7_CONTROL_RAM, std::size(PACMAN7_CONTROL_RAM));
 }
+
+TEST_SUITE_END();

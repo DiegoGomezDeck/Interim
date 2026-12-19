@@ -7,6 +7,8 @@
 #include "hashing/FNV1a.hpp"
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_PROMS          = !AltoIIPROMs::present();
 static const int  ROM0_WORDS             = 1024;
 static const int  CONSTANTS              = 256;
@@ -39,3 +41,5 @@ TEST_CASE("Alto II constant ROM assembled from the PROM images C0 to C3 is word 
   }
   CHECK(hash.hash() == contrAltoHash);
 }
+
+TEST_SUITE_END();

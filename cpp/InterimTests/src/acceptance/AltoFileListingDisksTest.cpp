@@ -9,6 +9,8 @@
 #include <string>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_XMSMALL = !AltoIIDisks::present("xmsmall.dsk");
 static const bool WITHOUT_GAMES   = !AltoIIDisks::present("games.dsk");
 
@@ -45,3 +47,5 @@ TEST_CASE("AltoFileListing lists aclock.run first on games.dsk, created 10-Feb-1
   const std::string firstLine = "aclock.run,12622,1916-02-10T16:09:23Z,1988-02-15T16:22:13Z\n";
   CHECK(listingOf("games.dsk").substr(0, firstLine.size()) == firstLine);
 }
+
+TEST_SUITE_END();

@@ -19,6 +19,8 @@
 #include <vector>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool           WITHOUT_PROMS           = !AltoIIPROMs::present();
 static const int            BOOT_CYCLES             = 200000;
 static const int            RECEIVER_STARTED_CYCLES = 1000;
@@ -221,3 +223,5 @@ TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boot
   CHECK(readMemory(receiver.memory(), 1, packetToSend.words().size()) == packetToSend.words());
   CHECK(receiver.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
 }
+
+TEST_SUITE_END();

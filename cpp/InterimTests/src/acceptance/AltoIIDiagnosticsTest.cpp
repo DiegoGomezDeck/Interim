@@ -18,6 +18,8 @@
 #include <vector>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool         WITHOUT_DIAG      = !AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk") || !AltoFonts::present();
 static const bool         LONG_SKIPPED      = WITHOUT_DIAG || !LongAcceptanceTests::requested();
 static const int          EXECUTIVE_CYCLE   = 75000000;
@@ -141,3 +143,5 @@ TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of 
   CHECK(screen.shows("There were 0 errors."));
   CHECK(std::filesystem::is_regular_file(png));
 }
+
+TEST_SUITE_END();
