@@ -24,6 +24,7 @@ readonly CONTRALTO2="$CACHE/Contralto2"
 readonly PALO="$CACHE/palo"
 readonly PAR="$CACHE/par"
 readonly PAR_DIABLO44="$CACHE/par-diablo44"
+readonly PAR_14_SECTORS="$CACHE/par-14-sectors"
 readonly PAR_FS="$CACHE/par-fs"
 readonly PAR_CREATION_TIME="315532800"
 readonly CONVERTED_DISKS="$CACHE/converted-disks"
@@ -125,6 +126,8 @@ build_par() {
   compile_par "$PALO/src/par.c" "$PAR"
   sed 's/dg.num_cylinders = 203;/dg.num_cylinders = 406;/' "$PALO/src/par.c" > "$PAR_DIABLO44.c"
   compile_par "$PAR_DIABLO44.c" "$PAR_DIABLO44"
+  sed 's/dg.num_sectors = 12;/dg.num_sectors = 14;/' "$PAR_DIABLO44.c" > "$PAR_14_SECTORS.c"
+  compile_par "$PAR_14_SECTORS.c" "$PAR_14_SECTORS"
 }
 
 compile_par() {
