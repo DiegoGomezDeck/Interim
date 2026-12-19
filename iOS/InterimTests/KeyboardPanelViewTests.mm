@@ -38,7 +38,7 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
 
 - (void)testShowsRedYellowAndBlueInTheRestOfTheRow {
   UIView* mouseButtons = [self subviewOfClass:MouseButtonsView.class];
-  XCTAssertTrue(CGRectEqualToRect(mouseButtons.frame, CGRectMake(120, 0, 564, 52)), @"%@", NSStringFromCGRect(mouseButtons.frame));
+  XCTAssertTrue(CGRectEqualToRect(mouseButtons.frame, CGRectMake(240, 0, 444, 52)), @"%@", NSStringFromCGRect(mouseButtons.frame));
 }
 
 - (void)testShowsTheAltoKeyboardUnderTheRow {

@@ -93,7 +93,8 @@ waits or is held, a line break as RETURN, skipping what the Alto keyboard cannot
 empty clipboard types nothing.
 
 With none, the bottom panel (280 points: its grip and 256 for `KeyboardPanelView`, laid out by `KeyboardPanelLayout`)
-has a row of 52 points with Paste at its left, as wide as the left shift, and RED, YELLOW and BLUE in the rest, and under
+has a row of 52 points with Paste at its left, as wide as the left shift, Type half a key right of it, as wide, and RED,
+YELLOW and BLUE in the rest, and under
 it the Alto's own keyboard (`AltoKeyboardView`, laid out by `AltoKeyboardLayout`): the 61 keys of the Microswitch
 keyboard in its five rows, the three blank keys too, at the right end of the top, RETURN and right shift rows. The keys
 keep the width they had without the row, 44.8 points on an 11-inch iPad, and are 36 points tall. The bottom blank key is

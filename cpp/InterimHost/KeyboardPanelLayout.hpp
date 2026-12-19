@@ -9,7 +9,8 @@ private:
   static constexpr double SPACING        = 4;
   static constexpr double ROW_SHARE      = 52.0 / 256;
   static constexpr double BUTTON_COLUMNS = 2.5;
-  static constexpr double MOUSE_COLUMN   = 3;
+  static constexpr double COMMAND_COLUMN = 3;
+  static constexpr double MOUSE_COLUMN   = 6;
 
   const PageRect _area;
 
@@ -25,6 +26,8 @@ public:
   PageRect keysArea() const;
 
   PageRect pasteFrame() const;
+
+  PageRect commandFrame() const;
 
   PageRect mouseButtonsArea() const;
 
