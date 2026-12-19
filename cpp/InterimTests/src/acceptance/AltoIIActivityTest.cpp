@@ -13,9 +13,11 @@
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/Task.hpp"
+#include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
@@ -40,38 +42,73 @@ static std::vector<CountingTaskSpecificFunctions*> countEveryTask(AltoII& alto, 
   return counting;
 }
 
-static void run(AltoII& alto, int cycles) {
-  SteadyClock   clock;
-  CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
-  for (int cycle = 0; cycle < cycles; cycle++) {
-    alto.cycle();
-    progress.cycled();
-  }
-}
+class XMSmallBoot {
+private:
+  const PROMImageFiles      _proms;
+  const MicroInstructionROM _rom;
+  const ConstantROM         _constants;
+  const NewDispatchPROMFile _dispatch;
+  DiskPackFile              _pack;
+  InputDevices              _devices;
+  AudioDAC                  _dac;
+  XMMainMemory              _mainMemory;
+  AltoII                    _alto;
 
-TEST_CASE("Alto II activity booting xmsmall.dsk with every task's functions and the pack decorated by counters: 40000000 microcycles end in ContrAlto 2's state and memory, as without them, and every cycle is counted once, for the task that executed it" * doctest::skip(WITHOUT_XMSMALL)) {
-  const int                 cycles          = 40000000;
-  const unsigned int        contrAltoState  = 0xC5E4C223u;
-  const unsigned int        contrAltoMemory = 0xC4E18DDEu;
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
-  DiskActivity              diskActivity;
-  CountingDiskPack          countingPack(&pack, &diskActivity);
-  InputDevices              devices;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  TaskActivity              taskActivity;
-  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  alto.configureDispatchPROM(dispatch.prom());
-  alto.loadPack(DiskUnit::DP0, &countingPack);
-  alto.connectMouse(devices.mouse());
-  const std::vector<CountingTaskSpecificFunctions*> counting = countEveryTask(alto, &taskActivity);
-  run(alto, cycles);
-  CHECK(AltoIIHashes::state(alto.processor()) == contrAltoState);
-  CHECK(AltoIIHashes::memory(mainMemory) == contrAltoMemory);
+public:
+  XMSmallBoot() :
+    _proms(AltoIIPROMs::folder()),
+    _rom(&_proms),
+    _constants(&_proms),
+    _dispatch(),
+    _pack(AltoIIDisks::path("xmsmall.dsk")),
+    _devices(),
+    _dac(&_devices),
+    _mainMemory(&_dac),
+    _alto(&_rom, &_constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS)
+  {
+    _alto.configureDispatchPROM(_dispatch.prom());
+    _alto.loadPack(DiskUnit::DP0, &_pack);
+    _alto.connectMouse(_devices.mouse());
+  }
+
+  AltoII& alto() {
+    return _alto;
+  }
+
+  DiskPack& pack() {
+    return _pack;
+  }
+
+  unsigned int run(int cycles) {
+    SteadyClock   clock;
+    CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
+    FNV1a         trace;
+    for (int cycle = 0; cycle < cycles; cycle++) {
+      AltoIIHashes::addState(trace, _alto.processor());
+      _alto.cycle();
+      progress.cycled();
+    }
+    AltoIIHashes::addState(trace, _alto.processor());
+    return trace.hash();
+  }
+
+  unsigned int memory() const {
+    return AltoIIHashes::memory(_mainMemory);
+  }
+
+};
+
+TEST_CASE("Alto II activity booting xmsmall.dsk with every task's functions and the pack decorated by counters: 40000000 microcycles run as they run without them, the processor in the same state at every cycle and the memory the same at the end, and every cycle is counted once, for the task that executed it" * doctest::skip(WITHOUT_XMSMALL)) {
+  const int        cycles = 40000000;
+  XMSmallBoot      undecorated;
+  XMSmallBoot      decorated;
+  DiskActivity     diskActivity;
+  CountingDiskPack countingPack(&decorated.pack(), &diskActivity);
+  TaskActivity     taskActivity;
+  decorated.alto().loadPack(DiskUnit::DP0, &countingPack);
+  const std::vector<CountingTaskSpecificFunctions*> counting = countEveryTask(decorated.alto(), &taskActivity);
+  CHECK(decorated.run(cycles) == undecorated.run(cycles));
+  CHECK(decorated.memory() == undecorated.memory());
   CHECK(taskActivity.countedCycles() == cycles);
   CHECK(taskActivity.cycles(Task::EMULATOR) > 0);
   CHECK(taskActivity.cycles(Task::KSEC) > 0);
