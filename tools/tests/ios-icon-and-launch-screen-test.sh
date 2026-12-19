@@ -53,7 +53,7 @@ appTarget() {
 
 appConfigurations() {
    local list
-   list="$(blockOf "$(appTarget)" | sed -n 's/^[[:space:]]*buildConfigurationList = \([0-9A-F]*\);$/\1/p')"
+   list="$(blockOf "$(appTarget)" | sed -n 's/^[[:space:]]*buildConfigurationList = \([0-9A-F]*\)[^;]*;$/\1/p')"
    blockOf "${list}" | sed -n 's/^[[:space:]]*\([0-9A-F]\{24\}\) \/\* \(.*\) \*\/,$/\1 \2/p'
 }
 
