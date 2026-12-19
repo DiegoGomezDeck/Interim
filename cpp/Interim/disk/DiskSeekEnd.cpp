@@ -6,14 +6,16 @@
 
 
 DiskSeekEnd::DiskSeekEnd() :
-  _controller(NULL)
+  _controller(NULL),
+  _unit(DiskUnit::DP0)
 {
 }
 
-void DiskSeekEnd::connect(DiskController* controller) {
+void DiskSeekEnd::connect(DiskController* controller, DiskUnit unit) {
   _controller = controller;
+  _unit       = unit;
 }
 
 void DiskSeekEnd::fire(long long skew) {
-  _controller->endSeek();
+  _controller->endSeek(_unit);
 }

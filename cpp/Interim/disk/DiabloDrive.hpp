@@ -24,6 +24,8 @@ private:
 
   DiskPack*       _pack;
   int             _cylinder;
+  int             _destinationCylinder;
+  bool            _seeking;
   int             _head;
   int             _sector;
   bool            _modified;
@@ -61,6 +63,12 @@ public:
   int cylinder() const;
 
   void moveArmTo(int cylinder);
+
+  void startSeek(int cylinder);
+
+  bool isSeeking() const;
+
+  void endSeek();
 
   void selectHead(int head);
 

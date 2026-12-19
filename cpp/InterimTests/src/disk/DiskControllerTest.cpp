@@ -706,6 +706,67 @@ TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 se
   CHECK_FALSE(controller.strobon());
 }
 
+TEST_CASE("DiskController lets each drive seek on its own after its STROBE, as each Diablo moves its arm by itself once it has the address (Alto Hardware Manual p.47 SENDADR; S[9] is the selected drive's seek in progress, p.45): KADR_ selecting DP1 while DP0 seeks shows DP1 ready and leaves its arm alone, and DP0's arm still arrives where its STROBE sent it") {
+  const unsigned short dp0Cylinder2    = 2 << 3;
+  const unsigned short dp1Cylinder0    = 02;
+  const unsigned short sendadr         = 02000;
+  const unsigned short seek            = 0100;
+  const int            twoTracksCycles = 159778;
+  DiskPackFake         pack0;
+  DiskPackFake         pack1;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack0);
+  controller.loadPack(DiskUnit::DP1, &pack1);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(dp0Cylinder2);
+  controller.loadKADR(0);
+  controller.strobe();
+  controller.loadKDATA(dp1Cylinder0);
+  controller.loadKADR(0);
+  CHECK_FALSE(controller.swrnrdy());
+  CHECK((controller.kstat() & seek) == 0);
+  run(scheduler, twoTracksCycles);
+  controller.strobe();
+  CHECK_FALSE(controller.strobon());
+  controller.loadKDATA(dp0Cylinder2);
+  controller.loadKADR(0);
+  controller.strobe();
+  CHECK_FALSE(controller.strobon());
+}
+
+TEST_CASE("DiskController lets both drives seek at once: a STROBE to DP1 while DP0 seeks starts DP1's seek, and each arm arrives in its own seek time (Alto Hardware Manual Fig. 7)") {
+  const unsigned short dp0Cylinder4     = 4 << 3;
+  const unsigned short dp1Cylinder2     = (2 << 3) | 02;
+  const unsigned short sendadr          = 02000;
+  const int            twoTracksCycles  = 159778;
+  const int            fourTracksCycles = 189412;
+  DiskPackFake         pack0;
+  DiskPackFake         pack1;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack0);
+  controller.loadPack(DiskUnit::DP1, &pack1);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(dp0Cylinder4);
+  controller.loadKADR(0);
+  controller.strobe();
+  controller.loadKDATA(dp1Cylinder2);
+  controller.loadKADR(0);
+  controller.strobe();
+  run(scheduler, twoTracksCycles);
+  CHECK_FALSE(controller.swrnrdy());
+  controller.loadKDATA(dp0Cylinder4);
+  controller.loadKADR(0);
+  CHECK(controller.swrnrdy());
+  run(scheduler, fourTracksCycles - twoTracksCycles);
+  CHECK_FALSE(controller.swrnrdy());
+}
+
 TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it selects with KDATA[14], as the manual's KADR_ loads both at once (ContrAlto 2 gives it to the drive selected before; the disk microcode cannot tell, since it always seeks after changing drives)") {
   const unsigned short a13a14       = 06;
   const int            head1        = 1;

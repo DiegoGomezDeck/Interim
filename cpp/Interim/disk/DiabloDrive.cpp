@@ -8,6 +8,8 @@
 DiabloDrive::DiabloDrive() :
   _pack(NULL),
   _cylinder(0),
+  _destinationCylinder(0),
+  _seeking(false),
   _head(0),
   _sector(0),
   _modified(false)
@@ -79,6 +81,20 @@ void DiabloDrive::moveArmTo(int cylinder) {
   commitSector();
   _cylinder = cylinder;
   loadSector();
+}
+
+void DiabloDrive::startSeek(int cylinder) {
+  _destinationCylinder = cylinder;
+  _seeking             = true;
+}
+
+bool DiabloDrive::isSeeking() const {
+  return _seeking;
+}
+
+void DiabloDrive::endSeek() {
+  moveArmTo(_destinationCylinder);
+  _seeking = false;
 }
 
 void DiabloDrive::selectHead(int head) {

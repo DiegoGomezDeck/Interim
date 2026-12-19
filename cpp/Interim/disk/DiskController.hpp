@@ -58,7 +58,8 @@ private:
   DiskSectorPulse        _sectorPulse;
   DiskWordTime           _wordTime;
   DiskSeclate            _seclateTime;
-  DiskSeekEnd            _seekEnd;
+  DiskSeekEnd            _drive0SeekEnd;
+  DiskSeekEnd            _drive1SeekEnd;
   DiskStrobon            _strobonTime;
   DiabloDrive            _drive0;
   DiabloDrive            _drive1;
@@ -82,10 +83,8 @@ private:
   unsigned short         _kadr;
   int                    _record;
   bool                   _dataTransfer;
-  bool                   _seeking;
   bool                   _strobon;
   bool                   _restore;
-  int                    _destinationCylinder;
   std::string            _fault;
 
   void setKSTAT(unsigned short bits);
@@ -109,6 +108,8 @@ private:
   bool canSeek(int cylinder) const;
 
   DiabloDrive* drive(DiskUnit unit);
+
+  DiskSeekEnd* seekEndOf(const DiabloDrive* seekingDrive);
 
   bool isReady() const;
 
@@ -169,7 +170,7 @@ public:
 
   void seclate();
 
-  void endSeek();
+  void endSeek(DiskUnit unit);
 
 };
 

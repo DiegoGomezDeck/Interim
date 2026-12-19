@@ -23,7 +23,8 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _sectorPulse(),
   _wordTime(),
   _seclateTime(),
-  _seekEnd(),
+  _drive0SeekEnd(),
+  _drive1SeekEnd(),
   _strobonTime(),
   _drive0(),
   _drive1(),
@@ -47,10 +48,8 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _kadr(0),
   _record(0),
   _dataTransfer(false),
-  _seeking(false),
   _strobon(false),
   _restore(false),
-  _destinationCylinder(0),
   _fault()
 {
 }
@@ -63,14 +62,15 @@ void DiskController::reset() {
   _sectorPulse.connect(this);
   _wordTime.connect(this);
   _seclateTime.connect(this);
-  _seekEnd.connect(this);
+  _drive0SeekEnd.connect(this, DiskUnit::DP0);
+  _drive1SeekEnd.connect(this, DiskUnit::DP1);
   _strobonTime.connect(this);
   setSTSKENA();
   _scheduler->schedule(&_sectorPulse, 0);
 }
 
 unsigned short DiskController::kstat() const {
-  return Word16::fromInt(_kstat | S_4_TO_7);
+  return Word16::fromInt(_kstat | S_4_TO_7 | (_selectedDrive->isSeeking() ? SEEK : 0));
 }
 
 unsigned short DiskController::kdata() const {
@@ -171,7 +171,7 @@ bool DiskController::nfer() const {
 }
 
 bool DiskController::isReady() const {
-  return _selectedDrive->isLoaded() && !_seeking;
+  return _selectedDrive->isLoaded() && !_selectedDrive->isSeeking();
 }
 
 void DiskController::strobe() {
@@ -197,19 +197,16 @@ bool DiskController::isWrite() const {
 void DiskController::seek(int cylinder) {
   if (!canSeek(cylinder)) {
     setKSTAT(SEEKFAIL);
-    _seeking = false;
     return;
   }
   clearKSTAT(SEEKFAIL);
   if (cylinder == _selectedDrive->cylinder()) {
     return;
   }
-  setKSTAT(SEEK);
-  _destinationCylinder = cylinder;
-  _seeking             = true;
-  _strobon             = true;
+  _strobon = true;
   _scheduler->reschedule(&_strobonTime, STROBON_NANOSECONDS);
-  _scheduler->schedule(&_seekEnd, DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder())));
+  _scheduler->schedule(seekEndOf(_selectedDrive), DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder())));
+  _selectedDrive->startSeek(cylinder);
 }
 
 bool DiskController::canSeek(int cylinder) const {
@@ -224,10 +221,8 @@ void DiskController::endStrobe() {
   _strobon = false;
 }
 
-void DiskController::endSeek() {
-  _selectedDrive->moveArmTo(_destinationCylinder);
-  clearKSTAT(SEEK);
-  _seeking = false;
+void DiskController::endSeek(DiskUnit unit) {
+  drive(unit)->endSeek();
   _restore = false;
 }
 
@@ -274,6 +269,10 @@ void DiskController::wordTime(long long skew) {
 
 DiabloDrive* DiskController::drive(DiskUnit unit) {
   return unit == DiskUnit::DP0 ? &_drive0 : &_drive1;
+}
+
+DiskSeekEnd* DiskController::seekEndOf(const DiabloDrive* seekingDrive) {
+  return seekingDrive == &_drive0 ? &_drive0SeekEnd : &_drive1SeekEnd;
 }
 
 void DiskController::spinDisk() {
