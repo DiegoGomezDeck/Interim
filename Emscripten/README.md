@@ -11,7 +11,6 @@ This folder is outside `cpp/`, so Babel never converts it.
   natively by `cpp/InterimTests` (`src/host/`) and in Chrome by this folder's doctest suite (see its README):
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
-  - `AltoIIRunner`: runs the `AltoII` the cycles of a browser frame; halts at what is not emulated yet.
   - `RealTimePacer`: the cycles of a browser frame, those a real Alto runs (one every 170 ns) in the time since the
     previous frame, so the Alto runs at real time whatever the display's refresh rate (60, 120, 144 Hz...). It carries
     the fraction of a cycle to the next frame, so it never drifts. The first frame starts the clock and runs no cycles.
@@ -26,13 +25,13 @@ This folder is outside `cpp/`, so Babel never converts it.
     so a frame taking longer than another never reads below real time.
   - `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
-  - `SystemName`, `AltoSystem`, `AltoISystem`, `AltoIIXMSystem`: the Alto a run names, `Alto I` or `Alto II XM`, as
-    an `AltoSystem`, the Abstract Factory of its parts: its microcode and constant PROMs (`AltoIMicrocodePROMs`, the
-    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that `Interim_Emscripten` builds its `AltoII` with, a
+  - `SystemName`: the Alto a run names, `Alto I` or `Alto II XM`, as the core's `AltoSystem` (`AltoISystem`,
+    `AltoIIXMSystem`), the Abstract Factory of its parts: its microcode and constant PROMs (`AltoIMicrocodePROMs`, the
+    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that the core's `Alto` builds its `AltoII` with, a
     new main memory (`AltoIMainMemory`, 64K, or `XMMainMemory`) and the ContrAlto 2 ROM folder of its PROM files
     (`AltoI` or `AltoII`); any other system is refused with the systems it knows.
   - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
-    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `Interim_Emscripten` builds its `AltoII` with;
+    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `Interim_Emscripten` builds its `Alto` with;
     any other size is refused with the sizes it knows.
 - `InterimEmscripten/InterimEmscripten/`: the browser host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the
   rest is plain C++ in the browser's own terms, tested natively and in Chrome (`test/unit/`).
@@ -279,7 +278,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   every cycle once). After each frame `Interim_Emscripten` hands `ActivityJSON` to `Module.onAltoActivity` (one call
   a frame) and calls `startFrame()`, the one modifier: every other method is a query.
 - **What it shows:**
-  - Running / Halted (`AltoIIRunner`).
+  - Running / Halted (`Alto::isHalted`).
   - A bar of the frame's cycles by group (emulator, disk = KSEC + KWD, Ethernet, memory refresh = MRT, display = DWT +
     DHT + DVT + CURT, other) and each task's cycles by its microcode name (`MicrocodeNames::task`), the manual's title on
     hover. An unused task appears only when it ran.

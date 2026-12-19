@@ -1,13 +1,14 @@
 # InterimHost
 
-Native C++ every host shares: the web page (`Emscripten/`), the iOS app and a Java host to come. It runs an `AltoII`
-at real time, measures its speed, takes its screen to RGBA pixels, its sound to an audio output's levels and its
+Native C++ every host shares: the web page (`Emscripten/`), the iOS app and a Java host to come. It runs the core's
+`Alto` at real time, measures its speed, takes its screen to RGBA pixels, its sound to an audio output's levels and its
 activity to a panel, with no browser, UIKit or Java API: what is particular to a platform stays in its host
 (`Emscripten/InterimEmscripten/InterimEmscripten/` for the browser).
 Babel converts only `cpp/Interim`, so it never sees this folder.
 
-- Session: `InterimSession` (Facade) wires the PROMs and main memory of an `AltoSystem`, `InputDevices`, `AudioDAC` and
-  `AltoII` with the classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, runs the cycles a
+- Session: `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem` and control RAM
+  of a run (it holds the ROMs, `InputDevices`, `AudioDAC`, main memory and `AltoII`, and runs until it halts), with the
+  classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, runs the cycles a
   real Alto runs in the time since the previous step, elapses the `PacedInput` by them, then shows the host the frame,
   the speed once a second, the frame's activity and, once, the halt. A host is an Adapter: it calls `step()` from its
   frame loop (`CADisplayLink`), draws `screen()`, feeds `input()` and connects its audio output with
@@ -53,9 +54,9 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, as `MarkedText.js`
   does), its drives, and how the iPad's fingers, mouse and keyboard work the Alto. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
-- Running: `AltoIIRunner` (the cycles of a frame; halts at what is not emulated yet), `RealTimePacer` (the cycles a
-  real Alto runs in the time since the previous frame).
-- Runs: `SystemName` and `AltoSystem` (`AltoISystem`, `AltoIIXMSystem`: the Alto a run names, with its PROMs, system
+- Running: `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
+  the `Alto` to run; the `Alto` halts at what is not emulated yet and keeps why.
+- Runs: `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
   type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it).
 - Speed: `Speed`, `SpeedMeter`, `SpeedText`.
 - Input: `PacedInput` (the core's `InputPacer` and `PastedText`), `HIDKeyCodes` (USB HID usages of the keyboard page
@@ -81,7 +82,7 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   nothing to toggle. A `Run`
   finds its packs and screenshot in the restricted resources folder (`drive0In`, `screenshotIn`) and asks
   `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device) whether it is available. `RunText` details a run as the web launcher's chips do. A run's `system` is
-  kept as a name, which `SystemName` turns into the `AltoSystem` the session builds its `AltoII` from.
+  kept as a name, which `SystemName` turns into the `AltoSystem` the session builds its `Alto` from.
 
 Used by `cpp/InterimTests` (its tests are in `src/host/`) and by the Emscripten host. The folder is flat, and so is its
-include root (`-I cpp/InterimHost`): `#include "AltoIIRunner.hpp"`.
+include root (`-I cpp/InterimHost`): `#include "RealTimePacer.hpp"`.
