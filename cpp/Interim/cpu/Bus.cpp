@@ -22,7 +22,7 @@ unsigned short Bus::drive(BusSource bs, unsigned short r) {
     case BusSource::LOAD_R:
       return ZERO;
     case BusSource::NONE:
-      return ALL_ONES;
+      return UNDRIVEN;
     case BusSource::READ_MOUSE:
       return Word16::fromInt(IDLE_MOUSE | _mouse->readMouse());
     default:

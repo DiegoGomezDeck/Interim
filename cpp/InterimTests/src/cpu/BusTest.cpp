@@ -24,6 +24,12 @@ TEST_CASE("Bus BS NONE drives nothing, leaving the BUS all ones (177777 octal), 
   CHECK(Bus().drive(BusSource::NONE, r) == allOnes);
 }
 
+TEST_CASE("Bus UNDRIVEN is all ones (177777 octal), what a source that drives nothing leaves on the BUS, as the bus ANDs its sources") {
+  const unsigned short allOnes  = 0177777;
+  const unsigned short undriven = Bus::UNDRIVEN;
+  CHECK(undriven == allOnes);
+}
+
 TEST_CASE("Bus BS READ_MOUSE drives BUS[12-15] with the mouse's motion and BUS[0-11] with ones: a mouse that never moves gives 177760 octal (ContrAlto 2's idle mouse)") {
   const unsigned short r         = 0x1234;
   const unsigned short idleMouse = 0177760;
