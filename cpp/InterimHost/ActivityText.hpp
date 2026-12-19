@@ -2,6 +2,7 @@
 #define ActivityText_hpp
 
 #include "AltoIIActivity.hpp"
+#include "DiabloLights.hpp"
 #include "InfoLine.hpp"
 #include "cpu/Task.hpp"
 
@@ -23,7 +24,13 @@ private:
 
   static std::string grouped(int number);
 
+  static std::string light(const std::string& name, bool lit);
+
+  static std::string place(const DiabloLights& lights);
+
 public:
+  static std::string drive(const std::string& name, const DiabloLights& lights);
+
   static std::vector<InfoLine> of(const AltoIIActivity& activity, bool halted);
 
 };

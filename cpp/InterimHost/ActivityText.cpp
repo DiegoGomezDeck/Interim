@@ -1,8 +1,10 @@
 #include "ActivityText.hpp"
 
 #include "TaskTitle.hpp"
+#include "activity/DiskActivity.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
+#include "disk/DiskUnit.hpp"
 #include "words/Octal.hpp"
 
 
@@ -17,6 +19,8 @@ std::vector<InfoLine> ActivityText::of(const AltoIIActivity& activity, bool halt
   };
   addTasks(&lines, activity);
   lines.push_back(plain(InfoStyle::TEXT, "Emulator MPC " + Octal::text(activity.emulatorMPC()) + SEPARATOR + "Nova PC " + Octal::text(activity.novaPC()) + (activity.isNovaPCMoving() ? " moving" : "")));
+  lines.push_back(plain(InfoStyle::TEXT, drive("DP0", activity.lights(DiskUnit::DP0))));
+  lines.push_back(plain(InfoStyle::TEXT, drive("DP1", activity.lights(DiskUnit::DP1))));
   return lines;
 }
 
@@ -44,6 +48,24 @@ std::vector<std::string> ActivityText::tasks(const AltoIIActivity& activity) {
 
 std::string ActivityText::name(Task task) {
   return TaskTitle::isNamed(task) ? MicrocodeNames::task(task) : TaskTitle::of(task);
+}
+
+std::string ActivityText::drive(const std::string& name, const DiabloLights& lights) {
+  return name + light(" read", lights.isReading()) + light(" write", lights.isWriting()) + light(" seek", lights.isSeeking()) + ": " + place(lights);
+}
+
+std::string ActivityText::light(const std::string& name, bool lit) {
+  return lit ? name : "";
+}
+
+std::string ActivityText::place(const DiabloLights& lights) {
+  if (!lights.isLoaded()) {
+    return "no pack";
+  }
+  if (lights.cylinder() == DiskActivity::UNKNOWN) {
+    return "loaded";
+  }
+  return "cylinder " + std::to_string(lights.cylinder()) + SEPARATOR + "head " + std::to_string(lights.head()) + SEPARATOR + "sector " + std::to_string(lights.sector());
 }
 
 std::string ActivityText::grouped(int number) {
