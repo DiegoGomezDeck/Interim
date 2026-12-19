@@ -66,6 +66,8 @@ private:
 
   void checkDWTWakeup();
 
+  void wakeMRT();
+
   void startField(long long skew);
 
   long long verticalSyncNanoseconds() const;

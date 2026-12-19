@@ -103,9 +103,13 @@ void DisplayController::checkDWTWakeup() {
   }
 }
 
+void DisplayController::wakeMRT() {
+  _wakeups->assertWakeup(Task::MRT);
+}
+
 void DisplayController::verticalBlankScanline(long long skew) {
   _blankScanlines++;
-  _wakeups->assertWakeup(Task::MRT);
+  wakeMRT();
   if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
     endVerticalBlank(skew);
   } else {
@@ -174,7 +178,7 @@ void DisplayController::endScanline(long long skew) {
     return;
   }
   _wakeups->assertWakeup(Task::CURT);
-  _wakeups->assertWakeup(Task::MRT);
+  wakeMRT();
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
   _dwtBlock = false;
   _fifo.clear();
