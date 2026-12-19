@@ -2,6 +2,7 @@
 #define MicroInstructionBanks_hpp
 
 #include "cpu/ControlMemoryConfiguration.hpp"
+#include "cpu/ControlRAM.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
@@ -11,17 +12,16 @@
 
 class MicroInstructionBanks {
 private:
-  static const unsigned short         ALL_ONES       = 0177777;
-  static const int                    RAM_BANK_WORDS = 1024;
+  static const unsigned short         ALL_ONES = 0177777;
 
   const MicroInstructionMemory* const _rom0;
-  const MicroInstructionMemory* const _ram;
+  const ControlRAM* const             _ram;
   const ControlMemoryConfiguration*   _configuration;
   MicroInstructionBank                _banks[PriorityEncoder::TASK_COUNT];
   unsigned short                      _resetModeRegister;
 
 public:
-  MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram, const ControlMemoryConfiguration* configuration);
+  MicroInstructionBanks(const MicroInstructionMemory* rom0, const ControlRAM* ram, const ControlMemoryConfiguration* configuration);
 
   void configure(const ControlMemoryConfiguration* configuration);
 

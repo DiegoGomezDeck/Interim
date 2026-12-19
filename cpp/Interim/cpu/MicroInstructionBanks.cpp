@@ -1,7 +1,7 @@
 #include "MicroInstructionBanks.hpp"
 
 
-MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0, const MicroInstructionMemory* ram, const ControlMemoryConfiguration* configuration) :
+MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0, const ControlRAM* ram, const ControlMemoryConfiguration* configuration) :
   _rom0(rom0),
   _ram(ram),
   _configuration(configuration),
@@ -34,7 +34,7 @@ const MicroInstruction& MicroInstructionBanks::read(Task task, int address) cons
   if (bank(task) == MicroInstructionBank::ROM0) {
     return _rom0->read(address);
   }
-  return _ram->read(((int) bank(task) - (int) MicroInstructionBank::RAM0) * RAM_BANK_WORDS + address);
+  return _ram->read(bank(task), address);
 }
 
 void MicroInstructionBanks::switchMode(Task task, int next) {
