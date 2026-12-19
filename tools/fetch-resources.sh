@@ -62,6 +62,8 @@ digest_of() {
 fetch_repository() {
   local url="$1" commit="$2" directory="$3"
   if [ -d "$directory/.git" ] && [ "$(git -C "$directory" rev-parse HEAD)" = "$commit" ]; then
+    git -C "$directory" reset -q --hard
+    git -C "$directory" clean -q -f -d -x
     log "$url already at $commit"
     return
   fi

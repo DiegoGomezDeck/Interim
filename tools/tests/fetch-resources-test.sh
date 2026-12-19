@@ -287,6 +287,19 @@ runMainWithoutMirrors() {
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
 }
 
+runFetchRepository() {
+   bash -c 'source "$1"; fetch_repository "$2" "$3" "$4"' runFetchRepository "${SANDBOX}/tools/fetch-resources.sh" "$@"
+}
+
+installPinnedRepository() {
+   local repository="$1"
+   git init -q "${repository}"
+   echo "the pinned source" > "${repository}/CPU.cs"
+   git -C "${repository}" add CPU.cs
+   git -C "${repository}" -c user.name=pinned -c user.email=pinned@example.com commit -q -m pinned
+   git -C "${repository}" rev-parse HEAD
+}
+
 report() {
    local passed="$1" test="$2" detail="$3"
    if [ "${passed}" == "yes" ]; then
@@ -682,5 +695,15 @@ installFinderWritingWhileRemoving
 runRemoveFetchedResourcesWhileFinderWrites > /dev/null 2>&1 && status=0 || status=$?
 assertEquals "${status}" "0" "fetch-resources goes on when Finder writes a .DS_Store in a folder it is removing"
 assertMissing "${RESTRICTED}/chm" "fetch-resources removes a folder in which Finder wrote a .DS_Store while it was removing it"
+
+PINNED_REPOSITORY="${SANDBOX}/pinned-repository"
+PINNED_COMMIT="$(installPinnedRepository "${PINNED_REPOSITORY}")"
+CHECKOUT="${SANDBOX}/resources/.cache/Contralto2"
+runFetchRepository "file://${PINNED_REPOSITORY}" "${PINNED_COMMIT}" "${CHECKOUT}" > /dev/null 2>&1 || true
+echo "a local patch" > "${CHECKOUT}/CPU.cs"
+echo "a file the patch added" > "${CHECKOUT}/Patched.cs"
+runFetchRepository "file://${PINNED_REPOSITORY}" "${PINNED_COMMIT}" "${CHECKOUT}" > /dev/null 2>&1 || true
+assertEquals "$(cat "${CHECKOUT}/CPU.cs" 2>&1)" "the pinned source" "fetch_repository restores a checkout at its pinned commit whose files were changed by hand"
+assertMissing "${CHECKOUT}/Patched.cs" "fetch_repository removes the files added by hand to a checkout at its pinned commit"
 
 [ "${FAILURES}" -eq 0 ]
