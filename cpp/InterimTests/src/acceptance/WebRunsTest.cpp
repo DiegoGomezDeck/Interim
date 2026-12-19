@@ -90,7 +90,9 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"music.json", {"12/18 1200", "@hh", "resume hh.sv2"}},
   {"animbkup.json", {"12/18 1300", "?"}},
   {"games.json", GAMES_PACK_COMMANDS},
-  {"allgames.json", GAMES_PACK_COMMANDS}
+  {"allgames.json", GAMES_PACK_COMMANDS},
+  {"gamesb.json", {"BattleShip", "BlackJack", "Chess", "Fly", "Go9", "Invaders", "Kinetic4", "MasterMind", "maze", "MugShot", "Pinball-easy", "Pool", "spacewar", "Trek", "Turkey", "Z-PACMAN"}},
+  {"clark-games.json", {"AClock", "Dali", "Equinox", "Kal", "Kal60", "Kinetic4", "Maze", "PacMan7", "Polygons", "Pool", "PPong"}}
 };
 
 static std::vector<std::string> textsOf(const std::vector<RunCommand>& commands) {
