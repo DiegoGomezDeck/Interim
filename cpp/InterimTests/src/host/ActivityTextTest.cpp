@@ -2,7 +2,6 @@
 
 #include "ActivityText.hpp"
 #include "AltoIIActivity.hpp"
-#include "AltoIIRunner.hpp"
 #include "DiabloLights.hpp"
 #include "InfoLine.hpp"
 #include "activity/DiskActivity.hpp"
@@ -41,7 +40,6 @@ struct ActivityTextAlto {
   AudioDAC                            dac;
   XMMainMemory                        mainMemory;
   AltoII                              alto;
-  AltoIIRunner                        runner;
   AltoIIActivity                      activity;
 
   ActivityTextAlto() :
@@ -51,8 +49,7 @@ struct ActivityTextAlto {
     dac(&devices),
     mainMemory(&dac),
     alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS),
-    runner(&alto),
-    activity(&alto, &runner)
+    activity(&alto)
   {
   }
 };
@@ -76,7 +73,7 @@ TEST_CASE("ActivityText heads the frame's activity as the web panel does, an emu
 TEST_CASE("ActivityText shows the cycles each named task ran in the frame, four tasks a line in task order, with their digits grouped as the web panel groups them") {
   const int        cycles = 1234567;
   ActivityTextAlto alto;
-  alto.runner.run(cycles);
+  alto.alto.run(cycles);
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() >= 6);
   CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator 1,234,567 · KSEC 0 · ETHER 0 · MRT 0"));
@@ -87,7 +84,7 @@ TEST_CASE("ActivityText shows the cycles each named task ran in the frame, four 
 TEST_CASE("ActivityText shows an unused task by its title only when it ran, as microcode in the control RAM may give it work") {
   const int        cycles = 1000;
   ActivityTextAlto alto;
-  alto.runner.run(cycles);
+  alto.alto.run(cycles);
   alto.alto.taskSpecificFunctions(Task::UNUSED_17)->executing();
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() >= 6);
@@ -99,7 +96,7 @@ TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after 
   const unsigned short pc     = 0123456;
   const int            novaPC = 6;
   ActivityTextAlto     alto;
-  alto.runner.run(1);
+  alto.alto.run(1);
   REQUIRE(ActivityText::of(alto.activity, RUNNING).size() >= 7);
   CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC 0 · Nova PC 0"));
   alto.alto.loadableRegisters().loadR(novaPC, pc);

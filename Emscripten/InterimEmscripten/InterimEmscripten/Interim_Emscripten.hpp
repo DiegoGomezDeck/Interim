@@ -2,7 +2,6 @@
 #define Interim_Emscripten_hpp
 
 #include "AltoIIActivity.hpp"
-#include "AltoIIRunner.hpp"
 #include "AudioOutput_Emscripten.hpp"
 #include "Display_Emscripten.hpp"
 #include "FrameBufferScreen.hpp"
@@ -38,7 +37,6 @@ private:
   const std::unique_ptr<MainMemory> _mainMemory;
   AltoII                            _alto;
   FrameBufferScreen                 _screen;
-  AltoIIRunner                      _runner;
   AltoIIActivity                    _activity;
   RealTimePacer                     _pacer;
   Display_Emscripten                _display;

@@ -3,9 +3,8 @@
 #include "cpu/PriorityEncoder.hpp"
 
 
-AltoIIActivity::AltoIIActivity(AltoII* alto, const AltoIIRunner* runner) :
+AltoIIActivity::AltoIIActivity(AltoII* alto) :
   _alto(alto),
-  _runner(runner),
   _tasks(),
   _disks(),
   _audio(),
@@ -51,7 +50,7 @@ void AltoIIActivity::connectAudioSink(AudioDAC* dac, AudioSink* sink) {
 }
 
 int AltoIIActivity::frameCycles() const {
-  return (int) (_runner->cycles() - _frameStartCycles);
+  return (int) (_alto->clock()->cycles() - _frameStartCycles);
 }
 
 int AltoIIActivity::taskCycles(Task task) const {
@@ -88,6 +87,6 @@ void AltoIIActivity::startFrame() {
     disk.clear();
   }
   _audio.clear();
-  _frameStartCycles = _runner->cycles();
+  _frameStartCycles = _alto->clock()->cycles();
   _frameStartNovaPC = novaPC();
 }

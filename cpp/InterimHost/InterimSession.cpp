@@ -14,8 +14,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _mouseLocation(_mainMemory.get()),
   _alto(&_microcode, &_constants, _mainMemory.get(), &system->systemType(), controlMemory, &_dispatch, AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
-  _runner(&_alto),
-  _activity(&_alto, &_runner),
+  _activity(&_alto),
   _pacer(),
   _input(&_devices),
   _mouseFollower(&_mouseLocation, &_input),
@@ -47,12 +46,12 @@ HostPointer* InterimSession::pointer() {
 }
 
 void InterimSession::step() {
-  const bool   wasHalted   = _runner.isHalted();
+  const bool   wasHalted   = _alto.isHalted();
   const double startMillis = _host->nowMillis();
   runFrame(startMillis);
   _host->showFrame();
   measureSpeed(startMillis);
-  _host->showActivity(_activity, _runner.isHalted());
+  _host->showActivity(_activity, _alto.isHalted());
   _activity.startFrame();
   showHaltOnce(wasHalted);
 }
@@ -60,30 +59,30 @@ void InterimSession::step() {
 void InterimSession::runFrame(double startMillis) {
   const int cycles = _pacer.cyclesFor(startMillis);
   _mouseFollower.step();
-  _runner.run(cycles);
+  _alto.run(cycles);
   _input.elapse(cycles);
 }
 
 void InterimSession::measureSpeed(double startMillis) {
-  if (_speedMeter.frameRan(_runner.cycles(), startMillis, _host->nowMillis())) {
+  if (_speedMeter.frameRan(_alto.clock()->cycles(), startMillis, _host->nowMillis())) {
     _host->showSpeed(_speedMeter.speed());
   }
 }
 
 void InterimSession::showHaltOnce(bool wasHalted) {
-  if (!wasHalted && _runner.isHalted()) {
-    _host->showHalt(_runner.haltReason(), _runner.cycles());
+  if (!wasHalted && _alto.isHalted()) {
+    _host->showHalt(_alto.haltReason(), _alto.clock()->cycles());
   }
 }
 
 long long InterimSession::cycles() const {
-  return _runner.cycles();
+  return _alto.clock()->cycles();
 }
 
 bool InterimSession::isHalted() const {
-  return _runner.isHalted();
+  return _alto.isHalted();
 }
 
 const std::string& InterimSession::haltReason() const {
-  return _runner.haltReason();
+  return _alto.haltReason();
 }

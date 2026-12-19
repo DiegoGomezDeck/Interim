@@ -1,7 +1,6 @@
 #include "doctest.h"
 
 #include "AltoIIActivity.hpp"
-#include "AltoIIRunner.hpp"
 #include "DiabloLights.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -40,15 +39,14 @@ TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up 
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
-  AltoIIRunner              runner(&alto);
-  AltoIIActivity            activity(&alto, &runner);
+  AltoIIActivity            activity(&alto);
   activity.loadPack(DiskUnit::DP0, &pack);
   bool added   = true;
   bool reading = false;
   bool moving  = false;
   for (int frame = 0; frame < frames; frame++) {
     activity.startFrame();
-    runner.run(FIELD_CYCLES);
+    alto.run(FIELD_CYCLES);
     int cycles = 0;
     for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
       cycles += activity.taskCycles((Task) task);

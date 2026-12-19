@@ -25,8 +25,7 @@ Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const PROMIm
   _mainMemory(system->newMainMemory(&_dac)),
   _alto(&_microcode, &_constants, _mainMemory.get(), &system->systemType(), controlMemory, &_dispatch, AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
-  _runner(&_alto),
-  _activity(&_alto, &_runner),
+  _activity(&_alto),
   _pacer(),
   _display(canvasID, &_screen),
   _input(canvasID, &_devices),
@@ -54,20 +53,20 @@ void Interim_Emscripten::start() {
 void Interim_Emscripten::step() {
   const double startMillis = emscripten_get_now();
   const int    cycles      = _pacer.cyclesFor(startMillis);
-  _runner.run(cycles);
+  _alto.run(cycles);
   _input.elapse(cycles);
   _display.show();
   measureSpeed(startMillis);
   reportActivity();
   _activity.startFrame();
-  if (_runner.isHalted()) {
+  if (_alto.isHalted()) {
     emscripten_cancel_main_loop();
     reportHalt();
   }
 }
 
 long long Interim_Emscripten::cycles() const {
-  return _runner.cycles();
+  return _alto.clock()->cycles();
 }
 
 void Interim_Emscripten::paste(const std::string& text) {
@@ -77,12 +76,12 @@ void Interim_Emscripten::paste(const std::string& text) {
 void Interim_Emscripten::reportHalt() const {
   val onHalted = val::module_property("onAltoHalted");
   if (!onHalted.isUndefined()) {
-    onHalted(_runner.haltReason(), (double) _runner.cycles());
+    onHalted(_alto.haltReason(), (double) _alto.clock()->cycles());
   }
 }
 
 void Interim_Emscripten::measureSpeed(double startMillis) {
-  if (_speedMeter.frameRan(_runner.cycles(), startMillis, emscripten_get_now())) {
+  if (_speedMeter.frameRan(_alto.clock()->cycles(), startMillis, emscripten_get_now())) {
     reportSpeed();
   }
 }
@@ -97,6 +96,6 @@ void Interim_Emscripten::reportSpeed() const {
 void Interim_Emscripten::reportActivity() const {
   val onActivity = val::module_property("onAltoActivity");
   if (!onActivity.isUndefined()) {
-    onActivity(ActivityJSON::of(_activity, _runner.isHalted()));
+    onActivity(ActivityJSON::of(_activity, _alto.isHalted()));
   }
 }

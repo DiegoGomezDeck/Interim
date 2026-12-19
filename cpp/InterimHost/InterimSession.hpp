@@ -2,7 +2,6 @@
 #define InterimSession_hpp
 
 #include "AltoIIActivity.hpp"
-#include "AltoIIRunner.hpp"
 #include "AltoScreen.hpp"
 #include "FrameBufferScreen.hpp"
 #include "HostPointer.hpp"
@@ -43,7 +42,6 @@ private:
   const MouseLocation               _mouseLocation;
   AltoII                            _alto;
   FrameBufferScreen                 _screen;
-  AltoIIRunner                      _runner;
   AltoIIActivity                    _activity;
   RealTimePacer                     _pacer;
   PacedInput                        _input;

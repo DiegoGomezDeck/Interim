@@ -1,7 +1,6 @@
 #ifndef AltoIIActivity_hpp
 #define AltoIIActivity_hpp
 
-#include "AltoIIRunner.hpp"
 #include "DiabloLights.hpp"
 #include "activity/AudioActivity.hpp"
 #include "activity/CountingAudioSink.hpp"
@@ -25,7 +24,6 @@ private:
   static const int NOVA_PC = 6;
 
   AltoII* const                               _alto;
-  const AltoIIRunner* const                   _runner;
   TaskActivity                                _tasks;
   DiskActivity                                _disks[DRIVES];
   AudioActivity                               _audio;
@@ -38,7 +36,7 @@ private:
   void countEveryTaskButTheEmulator();
 
 public:
-  AltoIIActivity(AltoII* alto, const AltoIIRunner* runner);
+  explicit AltoIIActivity(AltoII* alto);
 
   ~AltoIIActivity();
 

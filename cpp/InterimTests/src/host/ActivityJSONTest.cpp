@@ -2,7 +2,6 @@
 
 #include "ActivityJSON.hpp"
 #include "AltoIIActivity.hpp"
-#include "AltoIIRunner.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
@@ -44,9 +43,8 @@ TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the 
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoIIRunner                        runner(&alto);
-  AltoIIActivity                      activity(&alto, &runner);
-  runner.run(CYCLES);
+  AltoIIActivity                      activity(&alto);
+  alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING) ==
         "{\"halted\":false,\"cycles\":1000,"
         "\"tasks\":[{\"name\":\"emulator\",\"title\":\"emulator\",\"cycles\":1000}," + IDLE_TASKS + "],"
@@ -66,10 +64,9 @@ TEST_CASE("ActivityJSON writes the halt, a moving Nova PC in octal and a loaded 
   XMMainMemory                        mainMemory(&dac);
   DiskPackFake                        pack;
   AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoIIRunner                        runner(&alto);
-  AltoIIActivity                      activity(&alto, &runner);
+  AltoIIActivity                      activity(&alto);
   activity.loadPack(DiskUnit::DP1, &pack);
-  runner.run(CYCLES);
+  alto.run(CYCLES);
   alto.loadableRegisters().loadR(novaPC, pc);
   const std::string json = ActivityJSON::of(activity, HALTED);
   CHECK(json.find("{\"halted\":true,") == 0);
@@ -84,9 +81,8 @@ TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in 
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoIIRunner                        runner(&alto);
-  AltoIIActivity                      activity(&alto, &runner);
-  runner.run(CYCLES);
+  AltoIIActivity                      activity(&alto);
+  alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING).find("unused") == std::string::npos);
   alto.taskSpecificFunctions(Task::UNUSED_17)->executing();
   CHECK(ActivityJSON::of(activity, RUNNING).find("{\"name\":\"KWD\",\"title\":\"disk word\",\"cycles\":0},{\"name\":\"unused\",\"title\":\"task 17\",\"cycles\":1}]") != std::string::npos);

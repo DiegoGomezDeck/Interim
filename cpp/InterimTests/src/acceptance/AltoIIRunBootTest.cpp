@@ -1,6 +1,5 @@
 #include "doctest.h"
 
-#include "AltoIIRunner.hpp"
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -29,7 +28,7 @@ static const OneKRAMConfiguration ONE_K_RAM;
 
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
-TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer shows the Executive's banner in Gacha12, \"Alto Executive/12\", as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk") || !AltoFonts::present())) {
+TEST_CASE("AltoII runs xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer shows the Executive's banner in Gacha12, \"Alto Executive/12\", as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk") || !AltoFonts::present())) {
   const long long           executiveCycle = 60000000;
   const int                 frames         = (int) (executiveCycle / FIELD_CYCLES) + 1;
   const ALFont              gacha12        = ALFontFile::read(AltoFonts::gacha12VeryThin());
@@ -42,14 +41,13 @@ TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Execut
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
-  AltoIIRunner              runner(&alto);
   alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {
-    runner.run(FIELD_CYCLES);
+    alto.run(FIELD_CYCLES);
   }
-  CHECK(!runner.isHalted());
-  CHECK(runner.haltReason() == "");
-  CHECK(runner.cycles() == (long long) frames * FIELD_CYCLES);
+  CHECK(!alto.isHalted());
+  CHECK(alto.haltReason() == "");
+  CHECK(alto.clock()->cycles() == (long long) frames * FIELD_CYCLES);
   CHECK(ScreenText(alto.frameBuffer(), gacha12).shows("Alto Executive/12"));
 }
 
