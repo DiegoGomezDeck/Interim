@@ -7,6 +7,7 @@
 	objects = {
 		A170A1A00000000000000001 /* AltoAlan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AltoAlan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A170A1A00000000000000002 /* AltoAlanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AltoAlanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A170A1A00000000000000003 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		A170A1A00000000000000010 /* AltoAlan */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = AltoAlan;
@@ -234,6 +235,7 @@
 		A170A1A00000000000000020 = {
 			isa = PBXGroup;
 			children = (
+				A170A1A00000000000000003 /* Signing.xcconfig */,
 				A170A1A00000000000000010,
 				A170A1A00000000000000011,
 				A170A1A00000000000000012,
@@ -513,6 +515,7 @@
 		};
 		A170A1A00000000000000066 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A170A1A00000000000000003 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
@@ -546,6 +549,7 @@
 		};
 		A170A1A00000000000000067 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A170A1A00000000000000003 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
