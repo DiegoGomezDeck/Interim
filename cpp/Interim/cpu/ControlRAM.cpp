@@ -35,6 +35,10 @@ void ControlRAM::loadAddress(unsigned short aluOutput) {
   _readsHighHalf = HALFSEL.isSetIn(aluOutput);
 }
 
+bool ControlRAM::selectsUndefinedBank() const {
+  return !_selectsROM && _bank >= BANKS;
+}
+
 unsigned short ControlRAM::readHalfword(const MicroInstructionMemory* rom0, int mpc) const {
   const unsigned int word      = _selectsROM ? rom0->read(mpc).word() : _words[selectedAddress()];
   const unsigned int halfwords = word ^ MicroInstruction::INVERTED_BITS;

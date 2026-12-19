@@ -172,3 +172,16 @@ TEST_CASE("ControlRAM in the 3K RAM configuration refuses to read or write with 
   CHECK_THROWS_AS(ram.readHalfword(&ROM0, MPC), std::logic_error);
   CHECK_THROWS_AS(ram.write(high, low), std::logic_error);
 }
+
+TEST_CASE("ControlRAM in the 3K RAM configuration tells when BANKSEL selects 3, undefined, so that the processor can halt before reading or writing with it; when RAM/ROM selects the control ROM, BANKSEL does not count (manual 8.2)") {
+  const unsigned short bankSel2      = 020123;
+  const unsigned short bankSel3      = 030123;
+  const unsigned short bankSel3InROM = 034123;
+  ControlRAM           ram(&THREE_K_RAM);
+  ram.loadAddress(bankSel2);
+  CHECK(!ram.selectsUndefinedBank());
+  ram.loadAddress(bankSel3);
+  CHECK(ram.selectsUndefinedBank());
+  ram.loadAddress(bankSel3InROM);
+  CHECK(!ram.selectsUndefinedBank());
+}

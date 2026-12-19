@@ -35,6 +35,8 @@ public:
 
   void loadAddress(unsigned short aluOutput);
 
+  bool selectsUndefinedBank() const;
+
   unsigned short readHalfword(const MicroInstructionMemory* rom0, int mpc) const;
 
   void write(unsigned short high, unsigned short low);

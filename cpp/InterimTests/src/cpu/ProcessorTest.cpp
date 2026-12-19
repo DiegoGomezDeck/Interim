@@ -2232,6 +2232,29 @@ TEST_CASE("Processor WRTRAM stops the system clock for one cycle: the following 
   CHECK(processor.registers().l() == low);
 }
 
+TEST_CASE("Processor in the 3K RAM configuration halts at the microinstruction that would complete an RDRAM or WRTRAM with BANKSEL 3, undefined, instead of throwing: it tells where, its registers left as they were (manual 8.2)") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const SpecialFunction1       accesses[2] = {RAMRelatedFunctions::RDRAM, RAMRelatedFunctions::WRTRAM};
+  const int                    ac1         = 2;
+  const unsigned short         bankSel3    = 030123;
+  const unsigned short         zero        = 0;
+  for (const SpecialFunction1 access : accesses) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, access, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+    memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+    XMMainMemory mainMemory(&NO_DEVICES);
+    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
+    processor.loadableRegisters().loadR(ac1, bankSel3);
+    processor.cycle();
+    processor.cycle();
+    CHECK(!processor.isHalted());
+    processor.cycle();
+    CHECK(processor.isHalted());
+    CHECK(processor.haltReason() == "task 0 (emulator) mpc 100: BANKSEL 3 undefined");
+    CHECK(processor.registers().l() == zero);
+  }
+}
+
 TEST_CASE("Processor in the 3K RAM configuration WRTRAM into RAM1 or RAM2 stops the system clock for one cycle too: the following microinstruction takes 2 cycles (manual 8.8 caveat 1)") {
   const ThreeKRAMConfiguration threeKRAM;
   const unsigned short         ramAddresses[2] = {010525, 020525};
