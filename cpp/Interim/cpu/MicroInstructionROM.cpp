@@ -1,8 +1,7 @@
 #include "MicroInstructionROM.hpp"
 
 #include "cpu/AltoIIMicrocodePROMs.hpp"
-
-#include <stdexcept>
+#include "cpu/PROMNibbles.hpp"
 
 
 MicroInstructionROM::MicroInstructionROM(const PROMImages* proms)
@@ -40,9 +39,7 @@ void MicroInstructionROM::load(const PROMImages* proms, const MicrocodePROMs* mi
   const int         nibbles = microcodePROMs->nibbles();
   const int         first   = microcodePROMs->firstAddress(prom);
   const int         shift   = WORD_BITS - NIBBLE_BITS - microcodePROMs->firstBit(prom);
-  if (proms->size(name) != nibbles) {
-    throw std::logic_error("a microcode PROM holds " + std::to_string(nibbles) + " nibbles");
-  }
+  PROMNibbles::require(proms, name, nibbles, "microcode");
   for (int address = 0; address < nibbles; address++) {
     const unsigned int nibble = proms->read(name, ~address & (nibbles - 1)) & NIBBLE;
     _words[first + address] ^= nibble << shift;
