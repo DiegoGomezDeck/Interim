@@ -119,9 +119,11 @@ UNIT_TESTS="../build/InterimEmscripten/release/unit-native/InterimEmscriptenUnit
 emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler" > /dev/null
 assertEquals "0" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler")" \
    "the host's native unit tests compile nothing again when no source and no flag changed"
-assertEquals "10" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/otherCompiler")" \
+assertEquals "6" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/otherCompiler")" \
    "the host's native unit tests compile every source again when the compiler or its flags changed, with no ./clean.sh"
 assertEquals "1 1" "$(compiled InterimHost/SharedHost.cpp) $(compiled src/host/SharedHostTest.cpp)" \
    "the host's unit tests compile the shared host code, cpp/InterimHost, and its tests, cpp/InterimTests/src/host"
+assertEquals "0" "$(compiled src/acceptance/)" \
+   "the host's unit tests compile nothing from the acceptance tests, cpp/InterimTests/src/acceptance"
 
 [ "${FAILURES}" -eq 0 ]

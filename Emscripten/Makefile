@@ -77,7 +77,6 @@ HOST_SOURCES          := $(wildcard $(HOST_DIR)/*.cpp)
 PLAIN_SOURCES         := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
 PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
 HOST_CODE_SOURCES     := $(wildcard $(HOST_CODE_DIR)/*.cpp)
-RESOURCES_SOURCES     := $(addprefix $(CORE_TESTS_DIR)/acceptance/,InterimResources.cpp AltoIIPROMs.cpp AltoIIDisks.cpp NewDispatchPROMFile.cpp)
 UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(wildcard $(HOST_TESTS_DIR)/*.cpp)
 
 OBJ_DIR := $(BUILD_DIR)/obj
@@ -110,7 +109,7 @@ BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%
 
 unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
 
-UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_CODE_SOURCES) $(RESOURCES_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
+UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_CODE_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
 ifeq ($(PLATFORM),wasm)
   ifneq ($(filter unit-test,$(MAKECMDGOALS)),)
     $(error The wasm unit tests run in Chrome: ./test-wasm.sh (unit-test needs PLATFORM=native))
