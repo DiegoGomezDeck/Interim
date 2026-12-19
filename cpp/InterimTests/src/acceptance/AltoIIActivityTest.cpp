@@ -23,12 +23,15 @@
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 
 #include <iostream>
 #include <vector>
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 
@@ -64,7 +67,7 @@ public:
     _devices(),
     _dac(&_devices),
     _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS)
+    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS)
   {
     _alto.configureDispatchPROM(_dispatch.prom());
     _alto.loadPack(DiskUnit::DP0, &_pack);

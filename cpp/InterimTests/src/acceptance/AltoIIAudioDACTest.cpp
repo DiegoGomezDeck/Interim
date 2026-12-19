@@ -15,6 +15,7 @@
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 #include "words/Word16.hpp"
 
 #include <algorithm>
@@ -24,6 +25,8 @@
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const bool           WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int            PC                = 6;
@@ -86,7 +89,7 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   AudioSinkSpy              sink;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);
   alto.configureDispatchPROM(dispatch.prom());

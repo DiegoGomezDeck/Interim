@@ -24,12 +24,15 @@
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 
 #include <filesystem>
 #include <iostream>
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const bool WITHOUT_MASTSTLK          = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("maststlk.dsk") || !AltoFonts::present();
 static const int  SMALLTALK_80_TYPING_CYCLE = 80000000;
@@ -115,7 +118,7 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   DiskPackFile                 pack(AltoIIDisks::goodDiabloPath("maststlk.dsk"));
   InputDevices                 devices;
   XMMainMemory                 mainMemory(&devices);
-  AltoII                       alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                       alto(&rom, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule                  schedule(&devices, SMALLTALK_80_TYPING_CYCLE, SMALLTALK_80_KEY_DOWN, SMALLTALK_80_KEY_UP);
   ThreeKRAMRun                 run(alto, schedule, cycles);
   const ScreenText             executive(alto.frameBuffer(), gacha10);

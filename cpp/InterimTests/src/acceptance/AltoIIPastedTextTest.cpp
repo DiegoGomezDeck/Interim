@@ -17,12 +17,15 @@
 #include "memory/XMMainMemory.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
 #include <string>
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const bool        WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int         EXECUTIVE_CYCLE   = 60000000;
@@ -166,8 +169,8 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
   PastedText                text;
   XMMainMemory              typedMemory(&typedDevices);
   XMMainMemory              pastedMemory(&pastedDevices);
-  AltoII                    typed(&rom, &constants, &typedMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                    pasted(&rom, &constants, &pastedMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    typed(&rom, &constants, &typedMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    pasted(&rom, &constants, &pastedMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   CountedRun                typedRun(typed);
   CountedRun                pastedRun(pasted);
   Typist                    typist(typedRun, typedDevices);

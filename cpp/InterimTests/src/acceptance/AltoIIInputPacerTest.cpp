@@ -15,10 +15,13 @@
 #include "input/MouseButton.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const bool           WITHOUT_XMSMALL  = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int            EXECUTIVE_CYCLE  = 60000000;
@@ -99,7 +102,7 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   InputDevices              devices;
   InputPacer                pacer(&devices);
   XMMainMemory              mainMemory(&devices);
-  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   PacedRun                  paced(alto, pacer);
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);

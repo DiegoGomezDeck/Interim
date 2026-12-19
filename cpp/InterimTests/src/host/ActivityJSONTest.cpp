@@ -12,9 +12,12 @@
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 
 #include <string>
 
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const bool RUNNING = false;
 static const bool HALTED  = true;
@@ -36,7 +39,7 @@ TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the 
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   runner.run(CYCLES);
@@ -58,7 +61,7 @@ TEST_CASE("ActivityJSON writes the halt, a moving Nova PC in octal and a loaded 
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   DiskPackFake                        pack;
-  AltoII                              alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   activity.loadPack(DiskUnit::DP1, &pack);
@@ -76,7 +79,7 @@ TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in 
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   runner.run(CYCLES);

@@ -7,7 +7,7 @@
 #include <stdexcept>
 
 
-Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory) :
+Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType) :
   _oneKRAMConfiguration(),
   _controlRAM(&_oneKRAMConfiguration),
   _microInstructionBanks(microInstructionMemory, &_controlRAM, &_oneKRAMConfiguration),
@@ -20,9 +20,8 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _emulatorFunctions(&_oneKRAMConfiguration),
   _unemulatedFunctions(),
   _mainMemory(mainMemory),
-  _altoIIXM(),
-  _systemType(&_altoIIXM),
-  _memoryInterface(_altoIIXM.newMemoryInterface(mainMemory)),
+  _systemType(systemType),
+  _memoryInterface(systemType->newMemoryInterface(mainMemory)),
   _registers(),
   _onDeck(NULL),
   _priorityEncoder(),
@@ -49,12 +48,6 @@ void Processor::configureControlMemory(const ControlMemoryConfiguration* configu
 
 Processor::~Processor() {
   delete _memoryInterface;
-}
-
-void Processor::configureSystemType(const SystemType* systemType) {
-  delete _memoryInterface;
-  _memoryInterface = systemType->newMemoryInterface(_mainMemory);
-  _systemType      = systemType;
 }
 
 const Registers& Processor::registers() const {

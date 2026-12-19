@@ -15,11 +15,14 @@
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 
 #include <vector>
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const bool           WITHOUT_PROMS           = !AltoIIPROMs::present();
 static const int            BOOT_CYCLES             = 200000;
@@ -64,7 +67,7 @@ public:
   _devices(),
   _dac(&_devices),
   _mainMemory(&_dac),
-  _alto(rom, constants, &_mainMemory, AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(rom, constants, &_mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS),
   _port(hub)
   {
     _alto.configureDispatchPROM(dispatch);

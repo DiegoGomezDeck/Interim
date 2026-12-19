@@ -17,10 +17,13 @@
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
@@ -34,7 +37,7 @@ TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up 
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner              runner(&alto);
   AltoIIActivity            activity(&alto, &runner);
   alto.configureDispatchPROM(dispatch.prom());

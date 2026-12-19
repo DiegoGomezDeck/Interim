@@ -7,11 +7,14 @@
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
 #include <stdexcept>
 #include <string>
 
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
@@ -47,7 +50,7 @@ TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   runner.run(1000);
   CHECK(runner.cycles() == 1000);
@@ -64,7 +67,7 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
   InputDevices                            devices;
   AudioDAC                                dac(&devices);
   XMMainMemory                            mainMemory(&dac);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                            runner(&alto);
   runner.run(FIELD_CYCLES);
   CHECK(runner.isHalted());

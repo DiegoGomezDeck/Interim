@@ -119,12 +119,11 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date t
   AudioSinkSpy                 sink;
   AudioDAC                     dac(&devices);
   AltoIMainMemory              mainMemory(&dac);
-  AltoII                       alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                       alto(&rom, &constants, &mainMemory, &altoI, AltoII::DEFAULT_HOST_ADDRESS);
   SteadyClock                  clock;
   CycleProgress                progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   size_t                       nextStroke           = 0;
   int                          emulatorCyclesInRAM0 = 0;
-  alto.configureSystemType(&altoI);
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());

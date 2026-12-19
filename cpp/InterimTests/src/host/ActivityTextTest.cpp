@@ -14,11 +14,14 @@
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 
 #include <ostream>
 #include <string>
 #include <vector>
 
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static std::ostream& operator<<(std::ostream& stream, const InfoLine& line) {
   return stream << (int) line.style() << " \"" << line.text() << "\"";
@@ -43,7 +46,7 @@ struct ActivityTextAlto {
     devices(),
     dac(&devices),
     mainMemory(&dac),
-    alto(&microcode, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS),
+    alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS),
     runner(&alto),
     activity(&alto, &runner)
   {

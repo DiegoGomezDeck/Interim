@@ -16,10 +16,13 @@
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const AltoIIXMSystemType ALTO_II_XM;
 
 static const bool           WITHOUT_MUSIC  = !AltoIPROMs::present() || !AltoIIPROMs::present() || !AltoIIDisks::present("music.dsk");
 static const int            BOOT_CYCLES    = 30000000;
@@ -83,9 +86,8 @@ TEST_CASE("Alto I VERS loads AC0 with 000001, \"engineering number 0, microcode 
   InputDevices              devices;
   AltoIMainMemory           altoIMainMemory(&devices);
   XMMainMemory              altoIIMainMemory(&devices);
-  AltoII                    altoI(&altoIROM, &altoIConstants, &altoIMainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                    altoIIXM(&altoIIROM, &altoIIConstants, &altoIIMainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  altoI.configureSystemType(&altoISystemType);
+  AltoII                    altoI(&altoIROM, &altoIConstants, &altoIMainMemory, &altoISystemType, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    altoIIXM(&altoIIROM, &altoIIConstants, &altoIIMainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
   altoI.configureDispatchPROM(dispatch.prom());
   altoIIXM.configureDispatchPROM(dispatch.prom());
   CHECK(versAfterBoot(altoI, altoIMainMemory) == altoIVersion);

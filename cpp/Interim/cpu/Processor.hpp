@@ -32,7 +32,6 @@
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 #include "microcode/Task.hpp"
-#include "system/AltoIIXMSystemType.hpp"
 
 
 class Processor {
@@ -52,9 +51,8 @@ private:
   UnemulatedFunctions                 _unemulatedFunctions;
   TaskSpecificFunctions*              _taskSpecificFunctions[PriorityEncoder::TASK_COUNT];
   MainMemory* const                   _mainMemory;
-  const AltoIIXMSystemType            _altoIIXM;
-  const SystemType*                   _systemType;
-  MemoryInterface*                    _memoryInterface;
+  const SystemType* const             _systemType;
+  MemoryInterface* const              _memoryInterface;
   Registers                           _registers;
   const MicroInstruction*             _onDeck;
   int                                 _mpc[PriorityEncoder::TASK_COUNT];
@@ -130,11 +128,9 @@ private:
   void startTasksAtTheirNumbers();
 
 public:
-  Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory);
+  Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType);
 
   ~Processor();
-
-  void configureSystemType(const SystemType* systemType);
 
   void configureControlMemory(const ControlMemoryConfiguration* configuration);
 

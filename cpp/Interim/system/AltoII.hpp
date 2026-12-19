@@ -54,11 +54,9 @@ private:
 public:
   static const int DEFAULT_HOST_ADDRESS = 042;
 
-  AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress);
+  AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, int hostAddress);
 
   void configureControlMemory(const ControlMemoryConfiguration* configuration);
-
-  void configureSystemType(const SystemType* systemType);
 
   const Processor& processor() const;
 

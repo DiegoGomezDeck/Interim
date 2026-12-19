@@ -12,7 +12,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _dac(&_devices),
   _mainMemory(system->newMainMemory(&_dac)),
   _mouseLocation(_mainMemory.get()),
-  _alto(&_microcode, &_constants, _mainMemory.get(), AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(&_microcode, &_constants, _mainMemory.get(), &system->systemType(), AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
   _activity(&_alto, &_runner),
@@ -23,7 +23,6 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _speedMeter(ONE_SECOND_MILLIS),
   _host(host)
 {
-  _alto.configureSystemType(&system->systemType());
   _alto.configureDispatchPROM(&_dispatch);
   _alto.configureControlMemory(controlMemory);
   _alto.connectMouse(_devices.mouse());
