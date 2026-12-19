@@ -177,6 +177,20 @@ TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT a
   CHECK(rig.frame().word(nextScanline, 0) == 0);
 }
 
+TEST_CASE("DisplayController empties the FIFO before it decides DWT's wakeup at the end of a scanline, so a FIFO full at the 38th word still wakes DWT: the hardware sets the buffer empty and clears the DWT block flip-flop at the beginning of horizontal retrace (manual 4.2), as PROM DISPL.A63 empties it in state 37 and DWT wakes from state 0 (ContrAlto 2 checks the wakeup before it clears the buffer)") {
+  const int  lastWordCycle = FIRST_WORD_CYCLE + 173;
+  const int  fullWords     = 16;
+  DisplayRig rig;
+  rig.runTo(lastWordCycle - 1);
+  for (int word = 0; word < fullWords; word++) {
+    rig.controller.loadDDR(0);
+  }
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::CURT));
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+}
+
 TEST_CASE("DisplayController times every visible scanline in 224 microcycles, as the vertical blank scanlines: the manual's scanline of 38.08 us (manual 3.1 RCLK, 4.1), PROM DISPL.A63's 32 states of 24 bit clocks, 7 microcycles each") {
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
