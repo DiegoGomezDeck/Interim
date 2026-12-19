@@ -8,6 +8,7 @@ SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 REPO="${SANDBOX}/repo"
 RUNS="${SANDBOX}/runs"
+STARTED_TOGETHER="${SANDBOX}/started-together"
 SDK_CPU="${REPO}/java/InterimSDK/src/com/consultar/interim/cpu"
 FAILURES=0
 
@@ -27,11 +28,19 @@ installFakeJava() {
 #!/bin/bash
 echo javac >> "${RUNS}"
 SCRIPT
+   mkfifo "${STARTED_TOGETHER}"
    cat > "${FAKE_BIN}/java" <<SCRIPT
 #!/bin/bash
 folder="\${@: -1}"
+exec 3<> "${STARTED_TOGETHER}"
 echo "start \${folder}" >> "${RUNS}"
-sleep 1
+if [ "\$(grep -c '^start ' "${RUNS}")" -lt "\${CONVERSION_JOBS}" ]; then
+   read -t 10 -u 3
+else
+   for ((others = 1; others < CONVERSION_JOBS; others++)); do
+      echo go >&3
+   done
+fi
 echo "converted \${folder}"
 echo "end \${folder}" >> "${RUNS}"
 if [ "\${folder}" == "\${FAILING_FOLDER:-}" ]; then
