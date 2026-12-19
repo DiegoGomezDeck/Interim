@@ -45,4 +45,4 @@ removeJavaWithoutCoreHeader
 
 export CLASSES BABEL_CP ROOT
 export -f convertFolder
-coreFoldersWithSources | xargs -n 1 -P "$(getconf _NPROCESSORS_ONLN)" bash -c 'convertFolder "$1"' convertFolder
+coreFoldersWithSources | xargs -n 1 -P "${CONVERSION_JOBS:-$(getconf _NPROCESSORS_ONLN)}" bash -c 'convertFolder "$1"' convertFolder

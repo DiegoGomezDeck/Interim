@@ -42,9 +42,17 @@ SCRIPT
    chmod +x "${FAKE_BIN}/javac" "${FAKE_BIN}/java"
 }
 
+installFakeTwoCoreMachine() {
+   cat > "${FAKE_BIN}/getconf" <<SCRIPT
+#!/bin/bash
+echo 2
+SCRIPT
+   chmod +x "${FAKE_BIN}/getconf"
+}
+
 runConvert() {
    rm -f "${RUNS}"
-   PATH="${FAKE_BIN}:${PATH}" BABEL_HOME="${SANDBOX}/babel" "${REPO}/java/InterimBabel/convert.sh" 2>&1
+   PATH="${FAKE_BIN}:${PATH}" BABEL_HOME="${SANDBOX}/babel" CONVERSION_JOBS=3 "${REPO}/java/InterimBabel/convert.sh" 2>&1
 }
 
 report() {
@@ -60,6 +68,7 @@ report() {
 
 buildRepo
 installFakeJava
+installFakeTwoCoreMachine
 
 status=0
 output="$(runConvert)" || status=$?
@@ -70,7 +79,7 @@ report "${passed}" "compiles InterimBabel once" "status ${status}, runs: $(cat "
 report "${passed}" "converts every core folder, each in its own Babel run" "runs: $(cat "${RUNS}")"
 
 [ "$(sed -n 2,4p "${RUNS}" | grep -c '^start ')" == "3" ] && passed=yes || passed=no
-report "${passed}" "runs the folders' conversions at the same time" "runs: $(cat "${RUNS}")"
+report "${passed}" "runs as many folders' conversions at the same time as CONVERSION_JOBS says, whatever the cores" "runs: $(cat "${RUNS}")"
 
 grep -qx "converted cpp/Interim/disk" <<< "${output}" && passed=yes || passed=no
 report "${passed}" "shows each folder's Babel output" "${output}"
