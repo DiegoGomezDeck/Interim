@@ -96,3 +96,9 @@ void AltoII::cycle() {
     _scheduler.cycle();
   }
 }
+
+void AltoII::run(int cycles) {
+  for (int ran = 0; ran < cycles && !isHalted(); ran++) {
+    cycle();
+  }
+}

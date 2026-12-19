@@ -10,6 +10,7 @@
 #include "fakes/ClockStopObserverSpy.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "input/AltoKey.hpp"
@@ -419,5 +420,33 @@ TEST_CASE("AltoII halts when its processor refuses a microinstruction not emulat
   CHECK(alto.haltReason() == "task 0 (emulator) mpc 1: F1 14 not emulated yet");
   CHECK(alto.clock()->cycles() == 1);
   alto.cycle();
+  CHECK(alto.clock()->cycles() == 1);
+}
+
+TEST_CASE("AltoII runs the cycles it is asked to, which its clock counts") {
+  const NOPMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake     constants;
+  IOAreaFake                          devices;
+  XMMainMemory                        mainMemory(&devices);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.run(1000);
+  CHECK(alto.clock()->cycles() == 1000);
+  alto.run(49019);
+  CHECK(alto.clock()->cycles() == 50019);
+  alto.run(0);
+  CHECK(alto.clock()->cycles() == 50019);
+  CHECK(!alto.isHalted());
+}
+
+TEST_CASE("AltoII runs no more cycles once halted, at what is not emulated yet") {
+  const UnemulatedF1MicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake              constants;
+  IOAreaFake                                   devices;
+  XMMainMemory                                 mainMemory(&devices);
+  AltoII                                       alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.run(1000);
+  CHECK(alto.isHalted());
+  CHECK(alto.clock()->cycles() == 1);
+  alto.run(1000);
   CHECK(alto.clock()->cycles() == 1);
 }

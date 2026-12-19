@@ -86,6 +86,8 @@ public:
 
   void cycle();
 
+  void run(int cycles);
+
 };
 
 
