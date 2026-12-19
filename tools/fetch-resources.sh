@@ -30,6 +30,11 @@ readonly PAR_CREATION_TIME="315532800"
 readonly CONVERTED_DISKS="$CACHE/converted-disks"
 readonly OS_FILES="$CACHE/os-files"
 readonly OS_FILE_NAMES="Sys.Boot. Executive.Run. SysFont.Al. Swat. Swatee. SYS.ERRORS. user.cm."
+readonly FOURTEEN_SECTOR_DISKS="$CACHE/14-sector-disks"
+readonly FOURTEEN_SECTOR_DRIVE0="$FOURTEEN_SECTOR_DISKS/drive0"
+readonly FOURTEEN_SECTOR_DRIVE1="$FOURTEEN_SECTOR_DISKS/drive1"
+readonly FOURTEEN_SECTOR_FILES="$CACHE/14-sector-files"
+readonly UNCOPIED_FILE_NAMES=">SysDir. DiskDescriptor. Sys.Boot. Swat. Swatee."
 
 readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
 readonly GITHUB_DISKS="$ROOT/tools/github-disks"
@@ -39,6 +44,7 @@ readonly CHM_ORPHAN_PAGES="$ROOT/tools/chm-copydisk-orphan-pages"
 readonly CHM_TWO_DRIVE_COPYDISKS="$ROOT/tools/chm-two-drive-copydisks"
 readonly SPLIT_TWO_DRIVE_COPYDISK="$ROOT/tools/split-two-drive-copydisk"
 readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
+readonly CHM_14_SECTOR_COPYDISKS="$ROOT/tools/chm-14-sector-copydisks"
 readonly DOWNLOADS="$CACHE/downloads"
 
 log() {
@@ -221,6 +227,47 @@ boot_file_name() {
   echo "${name%!*}"
 }
 
+copy_14_sector_copydisks() {
+  local name sha256 os_disk copydisk drives image
+  while read -r name sha256 os_disk copydisk drives; do
+    image="$CONVERTED_DISKS/$name"
+    read_14_sector_copydisk "$copydisk"
+    format_pack_with_os "$ALTO_FILES/$os_disk" "$image"
+    copy_14_sector_files "$image"
+    verify_conversion "$name" "$image" "$sha256" || return 1
+  done < "$CHM_14_SECTOR_COPYDISKS"
+}
+
+read_14_sector_copydisk() {
+  local copydisk="$1"
+  rm -rf "$FOURTEEN_SECTOR_DISKS"
+  mkdir -p "$FOURTEEN_SECTOR_DISKS"
+  "$SPLIT_TWO_DRIVE_COPYDISK" "$RESTRICTED/chm/$copydisk" "$FOURTEEN_SECTOR_DRIVE0" "$FOURTEEN_SECTOR_DRIVE1"
+  par_14_sectors -ibfs -wfp -rw > "$FOURTEEN_SECTOR_DISKS/read.log"
+}
+
+par_14_sectors() {
+  "$PAR_14_SECTORS" -1 "$FOURTEEN_SECTOR_DRIVE0" -2 "$FOURTEEN_SECTOR_DRIVE1" "$@"
+}
+
+copy_14_sector_files() {
+  local image="$1"
+  local file
+  rm -rf "$FOURTEEN_SECTOR_FILES"
+  mkdir -p "$FOURTEEN_SECTOR_FILES"
+  for file in $(files_to_copy_from_14_sector_disks); do
+    par_14_sectors -e "$file" "$FOURTEEN_SECTOR_FILES/$file" >> "$image.log"
+    "$PAR_DIABLO44" -1 "$image" -i "$FOURTEEN_SECTOR_FILES/$file" "$file" -rw >> "$image.log"
+  done
+}
+
+files_to_copy_from_14_sector_disks() {
+  par_14_sectors -d '<SysDir.' | awk -v uncopied="$UNCOPIED_FILE_NAMES" '
+    BEGIN { split(uncopied, names, " "); for (i in names) skipped[names[i]] = 1 }
+    $1 ~ /^[0-9]+$/ && !($6 in skipped) { print $6 }
+  '
+}
+
 copy_copydisk() {
   local copydisk="$1" image="$2"
   cp "$RESTRICTED/chm/$copydisk" "$image"
@@ -369,6 +416,7 @@ main() {
   build_par
   convert_copydisks
   assemble_boot_file_packs
+  copy_14_sector_copydisks
   place_disks
   place_bitsavers_documents
   remove_finder_files "$RESTRICTED"

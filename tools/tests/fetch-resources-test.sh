@@ -66,6 +66,9 @@ installSandboxedScript() {
    while read -r name sha256 os_disk boot_files; do
       echo "${name} $(fakeBootFilePack "${os_disk}" ${boot_files} | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${boot_files}"
    done < "${ROOT}/tools/chm-boot-file-packs" > "${SANDBOX}/tools/chm-boot-file-packs"
+   while read -r name sha256 os_disk copydisk drives; do
+      echo "${name} $(fake14SectorPack "${os_disk}" "${copydisk}" "${drives}" | shasum -a 256 | cut -d ' ' -f 1) ${os_disk} ${copydisk} ${drives}"
+   done < "${ROOT}/tools/chm-14-sector-copydisks" > "${SANDBOX}/tools/chm-14-sector-copydisks"
    touch "${SANDBOX}/tools/chm-copydisk-orphan-pages"
    cat > "${SANDBOX}/tools/split-two-drive-copydisk" <<'SCRIPT'
 #!/bin/bash
@@ -93,6 +96,23 @@ fakeBootFilePack() {
    done
 }
 
+fake14SectorPack() {
+   local os_disk="$1" copydisk="$2" drives="$3" file
+   fakeBootFilePack "${os_disk}"
+   for file in Executive.Run. small.boot.; do
+      echo "${file} from ${file} of $(fake14SectorDrives "${copydisk}" "${drives}")"
+   done
+}
+
+fake14SectorDrives() {
+   local copydisk="$1" drives="$2"
+   if [ "${drives}" == "2" ]; then
+      printf 'drive 0 of copydisk %s\nconverted\ndrive 1 of copydisk %s\nconverted' "${copydisk}" "${copydisk}"
+   else
+      printf 'copydisk %s\nconverted' "${copydisk}"
+   fi
+}
+
 installFakePar() {
    mkdir -p "${SANDBOX}/resources/.cache"
    cat > "${SANDBOX}/resources/.cache/par" <<SCRIPT
@@ -114,6 +134,28 @@ SCRIPT
    chmod +x "${SANDBOX}/resources/.cache/par"
    sed "s|/par-calls|/par-diablo44-calls|" "${SANDBOX}/resources/.cache/par" > "${SANDBOX}/resources/.cache/par-diablo44"
    chmod +x "${SANDBOX}/resources/.cache/par-diablo44"
+   cat > "${SANDBOX}/resources/.cache/par-14-sectors" <<SCRIPT
+#!/bin/bash
+echo "\$*" >> "${SANDBOX}/par-14-sectors-calls"
+drives=("\$2")
+if [ "\$3" == "-2" ]; then
+   drives+=("\$4")
+   shift 2
+fi
+if [ "\$3" == "-d" ]; then
+   printf 'loading disk image\nfilesystem checked: 9 free pages\nN      VDA    SN     VER    SIZE         FILENAME\n'
+   printf '%s      %s      %s    1      1            %s\n' 1 1 100 '>SysDir.' 2 42 101 DiskDescriptor. 3 46 102 Sys.Boot. 4 303 103 Executive.Run. 5 414 105 Swat. 6 671 106 Swatee. 7 928 107 small.boot.
+   exit 0
+fi
+if [ "\$3" == "-e" ]; then
+   echo "\$4 of \$(cat "\${drives[@]}")" > "\$5"
+   exit 0
+fi
+for drive in "\${drives[@]}"; do
+   echo converted >> "\${drive}"
+done
+SCRIPT
+   chmod +x "${SANDBOX}/resources/.cache/par-14-sectors"
 }
 
 installFakeCopydisks() {
@@ -140,6 +182,11 @@ installFakeCopydisks() {
          echo "copydisk ${boot_file}" > "${RESTRICTED}/chm/${boot_file}"
       done
    done < "${SANDBOX}/tools/chm-boot-file-packs"
+   while read -r name sha256 os_disk copydisk drives; do
+      mkdir -p "$(dirname "${SANDBOX}/resources/.cache/alto_files/${os_disk}")" "$(dirname "${RESTRICTED}/chm/${copydisk}")"
+      echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
+      echo "copydisk ${copydisk}" > "${RESTRICTED}/chm/${copydisk}"
+   done < "${SANDBOX}/tools/chm-14-sector-copydisks"
 }
 
 runConvertCopydisks() {
@@ -148,6 +195,10 @@ runConvertCopydisks() {
 
 runAssembleBootFilePacks() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; assemble_boot_file_packs' runAssembleBootFilePacks "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+runCopy14SectorCopydisks() {
+   PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; convert_copydisks; copy_14_sector_copydisks' runCopy14SectorCopydisks "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runBuildPar() {
@@ -231,6 +282,7 @@ runMainWithoutMirrors() {
       build_par() { :; }
       convert_copydisks() { :; }
       assemble_boot_file_packs() { :; }
+      copy_14_sector_copydisks() { :; }
       main "$@"
    ' runMainWithoutMirrors "${SANDBOX}/tools/fetch-resources.sh" "$@"
 }
@@ -564,6 +616,33 @@ PACK="${CACHE}/converted-disks/renamed-boots.dsk44"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/bootfiles/dmt.boot!22 DMT-bootfiles.boot. -rw" "assemble_boot_file_packs inserts a CHM boot file followed by = and a name with that name, so that two boot files with the same name can share a pack"
 assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a renamed boot file to its pinned sha256"
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+
+EXPECTED_14_SECTOR_COPYDISKS="st80-dec80.dsk44 bb7c78d8a30b8bfd376365225f8d8b5982901380cfe632925876e7925754b766 disks/good/os20.16.empty.dsk Indigo/BasicDisks/Smalltalk14.bfs!1 2"
+
+assertEquals "$(cat "${ROOT}/tools/chm-14-sector-copydisks" 2>&1)" "${EXPECTED_14_SECTOR_COPYDISKS}" "tools/chm-14-sector-copydisks pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and the files of a CHM copydisk of a 14-sector pack on one or two drives"
+
+installFakeCopydisks
+rm -f "${SANDBOX}/par-14-sectors-calls" "${SANDBOX}/par-diablo44-calls"
+runCopy14SectorCopydisks > /dev/null 2>&1 || true
+DRIVE0="${CACHE}/14-sector-disks/drive0"
+DRIVE1="${CACHE}/14-sector-disks/drive1"
+FILES="${CACHE}/14-sector-files"
+PACK="${CACHE}/converted-disks/st80-dec80.dsk44"
+assertEquals "$(cat "${SANDBOX}/par-14-sectors-calls" 2>&1)" "-1 ${DRIVE0} -2 ${DRIVE1} -ibfs -wfp -rw
+-1 ${DRIVE0} -2 ${DRIVE1} -d <SysDir.
+-1 ${DRIVE0} -2 ${DRIVE1} -e Executive.Run. ${FILES}/Executive.Run.
+-1 ${DRIVE0} -2 ${DRIVE1} -e small.boot. ${FILES}/small.boot." "copy_14_sector_copydisks splits a copydisk of two drives, asks the par for the 14-sector packs to read the halves together, list their files and extract each one but the file system and the OS of the pack"
+assertEquals "$(grep -F "${PACK}" "${SANDBOX}/par-diablo44-calls" 2>&1 | tail -3)" "-1 ${PACK} -b Sys.Boot. -rw
+-1 ${PACK} -i ${FILES}/Executive.Run. Executive.Run. -rw
+-1 ${PACK} -i ${FILES}/small.boot. small.boot. -rw" "copy_14_sector_copydisks asks the par for the Diablo 44 to insert each extracted file, after the files of the Alto OS, into a pack with 12 sectors"
+assertEquals "$(cat "${PACK}" 2>&1)" "$(fake14SectorPack disks/good/os20.16.empty.dsk 'Indigo/BasicDisks/Smalltalk14.bfs!1' 2)" "copy_14_sector_copydisks builds the pack in the converted disks, from the files of the OS disk and the files of the copydisk"
+
+echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/Smalltalk14.bfs!1"
+STATUS=0
+OUTPUT="$(runCopy14SectorCopydisks 2>&1)" || STATUS=$?
+assertFails "${STATUS}" "copy_14_sector_copydisks fails when a pack does not have its pinned sha256"
+assertContains "${OUTPUT}" "fetch-resources: st80-dec80.dsk44 does not convert to the pinned sha256 $(head -1 "${SANDBOX}/tools/chm-14-sector-copydisks" | cut -d ' ' -f 2)" "copy_14_sector_copydisks names the pack that does not have its pinned sha256"
 installFakeCopydisks
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
