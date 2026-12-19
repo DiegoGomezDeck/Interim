@@ -10,6 +10,7 @@ readonly GPL="$RESOURCES/gpl"
 readonly CACHE="$RESOURCES/.cache"
 readonly MANIFEST="$RESOURCES/MANIFEST.sha256"
 readonly SCREENSHOTS="screenshots"
+readonly PRESERVATION="preservation"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -212,12 +213,12 @@ place_github_disks() {
 
 remove_fetched_resources() {
   mkdir -p "$RESTRICTED"
-  find "$RESTRICTED" -mindepth 1 -maxdepth 1 ! -name "$SCREENSHOTS" -exec rm -rf {} +
+  find "$RESTRICTED" -mindepth 1 -maxdepth 1 ! -name "$SCREENSHOTS" ! -name "$PRESERVATION" -exec rm -rf {} +
   rm -rf "$GPL"
 }
 
 write_manifest() {
-  (cd "$RESOURCES" && find restricted gpl -type f ! -path "restricted/$SCREENSHOTS/*" | LC_ALL=C sort | xargs shasum -a 256) > "$MANIFEST"
+  (cd "$RESOURCES" && find restricted gpl -type f ! -path "restricted/$SCREENSHOTS/*" ! -path "restricted/$PRESERVATION/*" -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256) > "$MANIFEST"
   log "wrote $(wc -l < "$MANIFEST" | tr -d ' ') entries to $MANIFEST"
 }
 

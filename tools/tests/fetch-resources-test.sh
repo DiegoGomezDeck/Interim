@@ -119,6 +119,10 @@ runPlaceBitsaversDocuments() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; place_bitsavers_documents' runPlaceBitsaversDocuments "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runWriteManifest() {
+   bash -c 'source "$1"; write_manifest' runWriteManifest "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runMainWithoutMirrors() {
    rm -f "${RECORDED_DOWNLOADS}"
    PATH="${FAKE_BIN}:${PATH}" bash -c '
@@ -333,5 +337,16 @@ echo "a screenshot the user saved" > "${RESTRICTED}/screenshots/games.png"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
 assertEquals "$(cat "${RESTRICTED}/screenshots/games.png" 2>&1)" "a screenshot the user saved" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
 assertEquals "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the run screenshots, which differ on each computer"
+
+mkdir -p "${RESTRICTED}/preservation/byte"
+echo "a magazine the user preserved" > "${RESTRICTED}/preservation/byte/BYTE April 1982.pdf"
+runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
+assertEquals "$(cat "${RESTRICTED}/preservation/byte/BYTE April 1982.pdf" 2>&1)" "a magazine the user preserved" "fetch-resources keeps the preservation downloads in restricted/preservation/: fetch-preservation fetches them"
+assertEquals "$(grep -c " restricted/preservation/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the preservation downloads, which fetch-preservation verifies"
+
+mkdir -p "${RESTRICTED}/chm"
+echo "a disk with a space in its name" > "${RESTRICTED}/chm/Alto Disk.dsk"
+runWriteManifest > /dev/null 2>&1 || true
+assertContains "$(cat "${MANIFEST}" 2>&1)" "$(echo "a disk with a space in its name" | shasum -a 256 | cut -d ' ' -f 1)  restricted/chm/Alto Disk.dsk" "fetch-resources --write-manifest records a file with a space in its path"
 
 [ "${FAILURES}" -eq 0 ]
