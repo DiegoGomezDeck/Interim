@@ -1,6 +1,7 @@
 #ifndef AltoIIDiagnosticRun_hpp
 #define AltoIIDiagnosticRun_hpp
 
+#include "acceptance/KeySchedule.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/ControlRAM.hpp"
@@ -10,7 +11,6 @@
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
-#include "input/KeySchedule.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"

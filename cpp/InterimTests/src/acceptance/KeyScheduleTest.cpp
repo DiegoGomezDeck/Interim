@@ -1,11 +1,13 @@
 #include "doctest.h"
 
+#include "acceptance/KeySchedule.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
-#include "input/KeySchedule.hpp"
 
 #include <stdexcept>
 
+
+TEST_SUITE_BEGIN("acceptance");
 
 static const int KBDAD          = 0177034;
 static const int KEYBOARD_WORDS = 4;
@@ -72,3 +74,5 @@ TEST_CASE("KeySchedule refuses a key past its capacity") {
   }
   CHECK_THROWS_AS(schedule.type(AltoKey::A), std::logic_error);
 }
+
+TEST_SUITE_END();
