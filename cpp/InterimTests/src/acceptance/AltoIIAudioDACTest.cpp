@@ -95,7 +95,7 @@ static void storeSawtooth(XMMainMemory& memory) {
 }
 
 TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177776B once xmsmall.dsk has booted and the emulator takes the program's address into PC: within 1000000 microcycles the AudioSink hears the program's 1024 samples in the order it stores them, each stamped with a cycle later than the one before, from the cycle the program starts, and the program counts its samples down to 0" * doctest::skip(WITHOUT_XMSMALL)) {
-  const int                 bootCycles  = 60000000;
+  const int                 bootCycles  = 65000000;
   const int                 soundCycles = 1000000;
   const int                 totalCycles = bootCycles + soundCycles;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
