@@ -349,7 +349,11 @@ static Run blankRun() {
 }
 
 - (void)layOutThePage {
-  _controller.view.frame = IPAD_11_PRO_PAGE;
+  [self layOutThePage:IPAD_11_PRO_PAGE];
+}
+
+- (void)layOutThePage:(CGRect)page {
+  _controller.view.frame = page;
   [_controller.view layoutIfNeeded];
 }
 
