@@ -1,0 +1,36 @@
+#include "TaskTitle.hpp"
+
+#include "cpu/MicrocodeNames.hpp"
+#include "words/Octal.hpp"
+
+
+bool TaskTitle::isNamed(Task task) {
+  return MicrocodeNames::task(task) != "unused";
+}
+
+std::string TaskTitle::of(Task task) {
+  switch (task) {
+    case Task::EMULATOR:
+      return "emulator";
+    case Task::KSEC:
+      return "disk sector";
+    case Task::ETHER:
+      return "Ethernet";
+    case Task::MRT:
+      return "memory refresh";
+    case Task::DWT:
+      return "display word";
+    case Task::CURT:
+      return "cursor";
+    case Task::DHT:
+      return "display horizontal";
+    case Task::DVT:
+      return "display vertical";
+    case Task::PART:
+      return "parity";
+    case Task::KWD:
+      return "disk word";
+    default:
+      return "task " + Octal::text((int) task);
+  }
+}

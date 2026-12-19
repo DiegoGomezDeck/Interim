@@ -1,5 +1,6 @@
 #include "ActivityJSON.hpp"
 
+#include "TaskTitle.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "words/Octal.hpp"
@@ -20,7 +21,7 @@ std::string ActivityJSON::tasks(const AltoIIActivity& activity) {
   std::string json;
   for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
     const Task task = (Task) number;
-    if (isNamed(task) || activity.taskCycles(task) > 0) {
+    if (TaskTitle::isNamed(task) || activity.taskCycles(task) > 0) {
       json += (json.empty() ? "" : ",") + ActivityJSON::task(activity, task);
     }
   }
@@ -28,38 +29,7 @@ std::string ActivityJSON::tasks(const AltoIIActivity& activity) {
 }
 
 std::string ActivityJSON::task(const AltoIIActivity& activity, Task task) {
-  return "{\"name\":" + text(MicrocodeNames::task(task)) + ",\"title\":" + text(title(task)) + ",\"cycles\":" + std::to_string(activity.taskCycles(task)) + "}";
-}
-
-bool ActivityJSON::isNamed(Task task) {
-  return MicrocodeNames::task(task) != "unused";
-}
-
-std::string ActivityJSON::title(Task task) {
-  switch (task) {
-    case Task::EMULATOR:
-      return "emulator";
-    case Task::KSEC:
-      return "disk sector";
-    case Task::ETHER:
-      return "Ethernet";
-    case Task::MRT:
-      return "memory refresh";
-    case Task::DWT:
-      return "display word";
-    case Task::CURT:
-      return "cursor";
-    case Task::DHT:
-      return "display horizontal";
-    case Task::DVT:
-      return "display vertical";
-    case Task::PART:
-      return "parity";
-    case Task::KWD:
-      return "disk word";
-    default:
-      return "task " + Octal::text((int) task);
-  }
+  return "{\"name\":" + text(MicrocodeNames::task(task)) + ",\"title\":" + text(TaskTitle::of(task)) + ",\"cycles\":" + std::to_string(activity.taskCycles(task)) + "}";
 }
 
 std::string ActivityJSON::drive(const std::string& name, const DiabloLights& lights) {

@@ -15,10 +15,6 @@ private:
 
   static std::string text(const std::string& value);
 
-  static std::string title(Task task);
-
-  static bool isNamed(Task task);
-
   static std::string task(const AltoIIActivity& activity, Task task);
 
   static std::string tasks(const AltoIIActivity& activity);
