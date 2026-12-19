@@ -123,6 +123,28 @@ runWriteManifest() {
    bash -c 'source "$1"; write_manifest' runWriteManifest "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+installFinderWritingWhileRemoving() {
+   mkdir -p "${SANDBOX}/finder-bin"
+   cat > "${SANDBOX}/finder-bin/rm" <<SCRIPT
+#!/bin/bash
+/bin/rm "\$@"
+for path in "\$@"; do
+   if [ "\${path}" == "${RESTRICTED}/chm" ] && [ ! -e "${SANDBOX}/finder-wrote" ]; then
+      touch "${SANDBOX}/finder-wrote"
+      mkdir -p "\${path}"
+      touch "\${path}/.DS_Store"
+      echo "rm: \${path}: Directory not empty" >&2
+      exit 1
+   fi
+done
+SCRIPT
+   chmod +x "${SANDBOX}/finder-bin/rm"
+}
+
+runRemoveFetchedResourcesWhileFinderWrites() {
+   PATH="${SANDBOX}/finder-bin:${PATH}" bash -c 'set -euo pipefail; source "$1"; remove_fetched_resources' runRemoveFetchedResourcesWhileFinderWrites "${SANDBOX}/tools/fetch-resources.sh"
+}
+
 runMainWithoutMirrors() {
    rm -f "${RECORDED_DOWNLOADS}"
    PATH="${FAKE_BIN}:${PATH}" bash -c '
@@ -349,5 +371,12 @@ mkdir -p "${RESTRICTED}/chm"
 echo "a disk with a space in its name" > "${RESTRICTED}/chm/Alto Disk.dsk"
 runWriteManifest > /dev/null 2>&1 || true
 assertContains "$(cat "${MANIFEST}" 2>&1)" "$(echo "a disk with a space in its name" | shasum -a 256 | cut -d ' ' -f 1)  restricted/chm/Alto Disk.dsk" "fetch-resources --write-manifest records a file with a space in its path"
+
+mkdir -p "${RESTRICTED}/chm"
+echo "a disk Finder shows" > "${RESTRICTED}/chm/xmsmall.dsk"
+installFinderWritingWhileRemoving
+runRemoveFetchedResourcesWhileFinderWrites > /dev/null 2>&1 && status=0 || status=$?
+assertEquals "${status}" "0" "fetch-resources goes on when Finder writes a .DS_Store in a folder it is removing"
+assertMissing "${RESTRICTED}/chm" "fetch-resources removes a folder in which Finder wrote a .DS_Store while it was removing it"
 
 [ "${FAILURES}" -eq 0 ]

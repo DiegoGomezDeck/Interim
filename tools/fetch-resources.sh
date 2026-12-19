@@ -211,10 +211,18 @@ place_github_disks() {
   done < "$GITHUB_DISKS"
 }
 
+again_if_finder_writes_meanwhile() {
+  "$@" 2>/dev/null || "$@"
+}
+
+remove_restricted_entries() {
+  find "$RESTRICTED" -mindepth 1 -maxdepth 1 ! -name "$SCREENSHOTS" ! -name "$PRESERVATION" -exec rm -rf {} +
+}
+
 remove_fetched_resources() {
   mkdir -p "$RESTRICTED"
-  find "$RESTRICTED" -mindepth 1 -maxdepth 1 ! -name "$SCREENSHOTS" ! -name "$PRESERVATION" -exec rm -rf {} +
-  rm -rf "$GPL"
+  again_if_finder_writes_meanwhile remove_restricted_entries
+  again_if_finder_writes_meanwhile rm -rf "$GPL"
 }
 
 write_manifest() {
