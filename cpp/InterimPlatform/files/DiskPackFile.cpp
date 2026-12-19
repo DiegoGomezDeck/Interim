@@ -26,7 +26,7 @@ int DiskPackFile::cylinders() const {
 
 size_t DiskPackFile::offset(int cylinder, int head, int sector, DiskRecord record, int word) {
   const int sectorOffset = DiskAddress(cylinder, head, sector).vda() * SECTOR_BYTES;
-  return (size_t) (sectorOffset + SKIPPED_BYTES + recordOffset(record) + 2 * word);
+  return (size_t) (sectorOffset + SKIPPED_BYTES + recordOffset(record) + WORD_BYTES * word);
 }
 
 unsigned short DiskPackFile::read(int cylinder, int head, int sector, DiskRecord record, int word) const {
