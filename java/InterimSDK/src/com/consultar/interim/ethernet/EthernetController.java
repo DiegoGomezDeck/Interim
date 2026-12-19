@@ -3,6 +3,7 @@ package com.consultar.interim.ethernet;
 import com.consultar.interim.cpu.EthernetInterface;
 import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.cpu.Task;
+import com.consultar.interim.display.MRTWakeupObserver;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 
@@ -32,11 +33,13 @@ public class EthernetController implements EthernetInterface {
    private EthernetPacket           _outgoingPacket;
    private EthernetPacketArrival    _packetArrival;
    private EthernetInputPoll        _inputPoll;
+   private EthernetCountdownWakeup  _countdownWakeupObserver;
    private EthernetInputState       _inputState;
    private EthernetPacket           _incomingPacket;
    private int                      _incomingWord;
    private boolean                  _inputPollActive;
    private boolean                  _inGone;
+   private boolean                  _outGone;
    private int                      _iocmd;
    private short                    _status;
    private boolean                  _outputBusy;
@@ -109,28 +112,30 @@ public class EthernetController implements EthernetInterface {
    }
 
    public EthernetController(Scheduler scheduler, PriorityEncoder wakeups, int hostAddress) {
-      _scheduler         = scheduler;
-      _wakeups           = wakeups;
-      _hostAddress       = hostAddress;
-      _transmission      = new EthernetFIFOTransmission();
-      _noHostInterface   = new NoPacketEncapsulation();
-      _hostInterface     = _noHostInterface;
-      _outgoingPacket    = new EthernetPacket();
-      _packetArrival     = new EthernetPacketArrival();
-      _inputPoll         = new EthernetInputPoll();
-      _inputState        = EthernetInputState.RECEIVER_OFF;
-      _incomingPacket    = new EthernetPacket();
-      _incomingWord      = 0;
-      _inputPollActive   = false;
-      _inGone            = false;
-      _iocmd             = 0;
-      _status            = (short) 0;
-      _outputBusy        = false;
-      _inputBusy         = false;
-      _countdownWakeup   = false;
-      _endOfTransmission = false;
-      _fifoFirst         = 0;
-      _fifoCount         = 0;
+      _scheduler               = scheduler;
+      _wakeups                 = wakeups;
+      _hostAddress             = hostAddress;
+      _transmission            = new EthernetFIFOTransmission();
+      _noHostInterface         = new NoPacketEncapsulation();
+      _hostInterface           = _noHostInterface;
+      _outgoingPacket          = new EthernetPacket();
+      _packetArrival           = new EthernetPacketArrival();
+      _inputPoll               = new EthernetInputPoll();
+      _countdownWakeupObserver = new EthernetCountdownWakeup();
+      _inputState              = EthernetInputState.RECEIVER_OFF;
+      _incomingPacket          = new EthernetPacket();
+      _incomingWord            = 0;
+      _inputPollActive         = false;
+      _inGone                  = false;
+      _outGone                 = false;
+      _iocmd                   = 0;
+      _status                  = (short) 0;
+      _outputBusy              = false;
+      _inputBusy               = false;
+      _countdownWakeup         = false;
+      _endOfTransmission       = false;
+      _fifoFirst               = 0;
+      _fifoCount               = 0;
       for (int word = 0; word < EthernetController.FIFO_WORDS; word++) {
          _fifo[word] = (short) 0;
       }
@@ -140,6 +145,7 @@ public class EthernetController implements EthernetInterface {
       _transmission.connect(this);
       _inputPoll.connect(this);
       _packetArrival.connect(this);
+      _countdownWakeupObserver.connect(this);
       _inputPollActive = false;
       _countdownWakeup = false;
       resetInterface();
@@ -198,7 +204,7 @@ public class EthernetController implements EthernetInterface {
    }
 
    public final boolean operationDone() {
-      return !_outputBusy && !_inputBusy;
+      return _outGone || (_inGone && !_inputBusy);
    }
 
    public final boolean fifoEmpty() {
@@ -213,6 +219,7 @@ public class EthernetController implements EthernetInterface {
       _outputBusy = false;
       _inputBusy  = false;
       _inGone     = false;
+      _outGone    = false;
       _inputState = EthernetInputState.RECEIVER_OFF;
       _outgoingPacket.clear();
       _incomingPacket.clear();
@@ -275,6 +282,7 @@ public class EthernetController implements EthernetInterface {
       clearFIFO();
       if (_endOfTransmission) {
          _outputBusy = false;
+         _outGone    = true;
          sendOutgoingPacket();
       }
       wakeEther();
@@ -293,6 +301,16 @@ public class EthernetController implements EthernetInterface {
 
    public final void enableCountdownWakeup() {
       _countdownWakeup = true;
+   }
+
+   public final MRTWakeupObserver mrtWakeupObserver() {
+      return _countdownWakeupObserver;
+   }
+
+   public final void mrtWakeup() {
+      if (_countdownWakeup) {
+         wakeEther();
+      }
    }
 
    public final void etherRunning() {

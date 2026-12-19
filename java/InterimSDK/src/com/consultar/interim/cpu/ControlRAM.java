@@ -5,17 +5,13 @@ import com.consultar.interim.words.Word16Field;
 
 public class ControlRAM implements MicroInstructionMemory {
 
-   private static final int         BANK_WORDS        = 1024;
-   private static final int         BANKS             = 3;
-   private static final int         WORDS             = ControlRAM.BANKS * ControlRAM.BANK_WORDS;
-   private static final int         HALFWORD_BITS     = 16;
-   private static final int         F1_HIGH_ORDER_BIT = 0x00080000;
-   private static final int         F2_HIGH_ORDER_BIT = 0x00008000;
-   private static final int         LOAD_L_BIT        = 0x00000400;
-   private static final int         INVERTED_BITS     = ControlRAM.F1_HIGH_ORDER_BIT | ControlRAM.F2_HIGH_ORDER_BIT | ControlRAM.LOAD_L_BIT;
-   private static final Word16Field RAM_OR_ROM        = new Word16Field(11, 1);
-   private static final Word16Field HALFSEL           = new Word16Field(10, 1);
-   private static final Word16Field WORD_ADDRESS      = new Word16Field(0, 10);
+   private static final int         BANK_WORDS    = 1024;
+   private static final int         BANKS         = 3;
+   private static final int         WORDS         = ControlRAM.BANKS * ControlRAM.BANK_WORDS;
+   private static final int         HALFWORD_BITS = 16;
+   private static final Word16Field RAM_OR_ROM    = new Word16Field(11, 1);
+   private static final Word16Field HALFSEL       = new Word16Field(10, 1);
+   private static final Word16Field WORD_ADDRESS  = new Word16Field(0, 10);
 
    private ControlMemoryConfiguration _configuration;
    private int[]                      _words        = new int[3072];
@@ -65,7 +61,7 @@ public class ControlRAM implements MicroInstructionMemory {
 
    public final short readHalfword(MicroInstructionMemory rom0, int mpc) {
       final int word      = _selectsROM ? rom0.read(mpc).word() : _words[selectedAddress()];
-      final int halfwords = word ^ ControlRAM.INVERTED_BITS;
+      final int halfwords = word ^ MicroInstruction.INVERTED_BITS;
       return Word16.fromUnsignedInt(_readsHighHalf ? halfwords >>> ControlRAM.HALFWORD_BITS : halfwords);
    }
 
@@ -78,13 +74,17 @@ public class ControlRAM implements MicroInstructionMemory {
       if (_instructions[address] != null) {
          _instructions[address].dispose();
       }
-      _words[address]        = ((highHalf << ControlRAM.HALFWORD_BITS) | low & 0xFFFF) ^ ControlRAM.INVERTED_BITS;
+      _words[address]        = ((highHalf << ControlRAM.HALFWORD_BITS) | low & 0xFFFF) ^ MicroInstruction.INVERTED_BITS;
       _instructions[address] = new MicroInstruction(_words[address]);
    }
 
    @Override
    public MicroInstruction read(int address) {
       return _instructions[address];
+   }
+
+   public final MicroInstruction read(MicroInstructionBank bank, int address) {
+      return read((bank.getValue() - MicroInstructionBank.RAM0.getValue()) * ControlRAM.BANK_WORDS + address);
    }
 
 }

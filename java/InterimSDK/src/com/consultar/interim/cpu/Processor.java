@@ -60,12 +60,8 @@ public class Processor {
       }
    }
 
-   private boolean readsMD(final MicroInstruction instruction) {
-      return instruction.bs() == BusSource.READ_MD && !instruction.readsConstant();
-   }
-
    private boolean waitsForReadMD(final MicroInstruction instruction) {
-      return readsMD(instruction) || (loadsMD(instruction) && instruction.bs() == BusSource.READ_MD);
+      return instruction.readsMD() || (loadsMD(instruction) && instruction.bs() == BusSource.READ_MD);
    }
 
    private boolean loadsMD(final MicroInstruction instruction) {
@@ -126,14 +122,14 @@ public class Processor {
    }
 
    private short busSource(final MicroInstruction instruction, Task task) {
-      if (readsMD(instruction)) {
+      if (instruction.readsMD()) {
          return _memoryInterface.readMD();
       }
       if (instruction.hasTaskSpecificBS()) {
          return taskSpecificFunctions(task).executeBS(instruction, _registers);
       }
       if (instruction.bs() == BusSource.READ_DISP) {
-         return _emulatorFunctions.disp(_registers.ir());
+         return NovaInstruction.disp(_registers.ir());
       }
       return _bus.drive(instruction.bs(), _registers.r(rsel(instruction, task)));
    }
@@ -151,7 +147,7 @@ public class Processor {
    }
 
    private void loadR(final MicroInstruction instruction, short shifterOutput, Task task) {
-      if (instruction.bs() == BusSource.LOAD_R && !instruction.readsConstant() && !taskSpecificFunctions(task).replacesLoadR(instruction)) {
+      if (instruction.loadsR() && !taskSpecificFunctions(task).replacesLoadR(instruction)) {
          _registers.loadR(rsel(instruction, task), shifterOutput);
       }
    }
@@ -378,14 +374,6 @@ public class Processor {
 
    public final PriorityEncoder priorityEncoder() {
       return _priorityEncoder;
-   }
-
-   public final void assertWakeup(Task task) {
-      _priorityEncoder.assertWakeup(task);
-   }
-
-   public final void removeWakeup(Task task) {
-      _priorityEncoder.removeWakeup(task);
    }
 
    public final void cycle() {

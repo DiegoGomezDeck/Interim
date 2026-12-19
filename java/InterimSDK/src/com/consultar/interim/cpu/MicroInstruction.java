@@ -2,6 +2,11 @@ package com.consultar.interim.cpu;
 
 public class MicroInstruction {
 
+   private static final int                   F1_HIGH_ORDER_BIT      = 0x00080000;
+   private static final int                   F2_HIGH_ORDER_BIT      = 0x00008000;
+   private static final int                   LOAD_L_BIT             = 0x00000400;
+   public static final int                    INVERTED_BITS          = MicroInstruction.F1_HIGH_ORDER_BIT | MicroInstruction.F2_HIGH_ORDER_BIT
+         | MicroInstruction.LOAD_L_BIT;
    private static final int                   BS_WIDTH               = 3;
    private static final SpecialFunction1      FIRST_TASK_SPECIFIC_F1 = SpecialFunction1.TASK_SPECIFIC_10;
    private static final SpecialFunction2      FIRST_TASK_SPECIFIC_F2 = SpecialFunction2.TASK_SPECIFIC_10;
@@ -86,6 +91,14 @@ public class MicroInstruction {
 
    public final boolean hasTaskSpecificBS() {
       return !readsConstant() && (_bs == BusSource.TASK_SPECIFIC_3 || _bs == BusSource.TASK_SPECIFIC_4);
+   }
+
+   public final boolean loadsR() {
+      return !readsConstant() && _bs == BusSource.LOAD_R;
+   }
+
+   public final boolean readsMD() {
+      return !readsConstant() && _bs == BusSource.READ_MD;
    }
 
    public final boolean loadTFromALU() {

@@ -1,29 +1,14 @@
 package com.consultar.interim.cpu;
 
-import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.Word16Field;
 
 public class EmulatorFunctions implements TaskSpecificFunctions {
 
-   private static final int         BUS_0_TO_7        = 0177400;
    private static final int         ACCUMULATOR_BITS  = 3;
    private static final int         NONE              = 0;
    private static final int         NEXT_6            = 010;
    private static final int         IDISP_PAGE        = 0200;
    private static final int         SH_COMPLEMENT     = 3;
-   private static final int         COM               = 0;
-   private static final int         MOV               = 2;
-   private static final int         AND               = 7;
-   private static final int         CY_Z              = 1;
-   private static final int         CY_O              = 2;
-   private static final int         CY_C              = 3;
-   private static final int         SKP               = 1;
-   private static final int         SZC               = 2;
-   private static final int         SNC               = 3;
-   private static final int         SZR               = 4;
-   private static final int         SNR               = 5;
-   private static final int         SEZ               = 6;
-   private static final int         SBN               = 7;
    private static final short       ALL_ONES          = (short) 0177777;
    private static final short       SOFTWARE_BOOT     = (short) 0100000;
    private static final short       ETHERNET_COMMANDS = (short) 3;
@@ -35,14 +20,8 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final Word16Field IR_1_TO_2         = new Word16Field(13, 2);
    private static final Word16Field IR_1_TO_7         = new Word16Field(8, 7);
    private static final Word16Field IR_3_TO_4         = new Word16Field(11, 2);
-   private static final Word16Field IR_5_TO_7         = new Word16Field(8, 3);
-   private static final Word16Field IR_6_TO_7         = new Word16Field(8, 2);
-   private static final Word16Field IR_8              = new Word16Field(7, 1);
    private static final Word16Field IR_8_TO_9         = new Word16Field(6, 2);
-   private static final Word16Field IR_8_TO_15        = new Word16Field(0, 8);
-   private static final Word16Field IR_10_TO_11       = new Word16Field(4, 2);
    private static final Word16Field IR_12             = new Word16Field(3, 1);
-   private static final Word16Field IR_13_TO_15       = new Word16Field(0, 3);
 
    private ControlMemoryConfiguration _configuration;
    private final Shifter              _shifter;
@@ -67,10 +46,11 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    }
 
    private void doNovelShifts(final MicroInstruction instruction, Registers registers) {
-      final boolean carryIn = carryOfFunction(registers.ir(), carryOfCY(registers.ir(), registers.carry()), registers.aluc0());
+      final boolean carryIn = NovaInstruction.carryOfFunction(registers.ir(), NovaInstruction.carryOfCY(registers.ir(), registers.carry()),
+                                                              registers.aluc0());
       final short   result  = _shifter.rotate(instruction.f1(), registers.l(), carryIn);
       final boolean carry   = _shifter.rotatedCarry(instruction.f1(), registers.l(), carryIn);
-      registers.loadSKIP(skips(registers.ir(), result, carry));
+      registers.loadSKIP(NovaInstruction.skips(registers.ir(), result, carry));
       if (!EmulatorFunctions.IR_12.isSetIn(registers.ir())) {
          registers.loadR(rsel(instruction, registers), result);
          registers.loadCARRY(carry);
@@ -78,53 +58,8 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    }
 
    private void doMagicShifts(final MicroInstruction instruction, Registers registers) {
-      if (instruction.bs() == BusSource.LOAD_R && !instruction.readsConstant()) {
+      if (instruction.loadsR()) {
          registers.loadR(rsel(instruction, registers), _shifter.magic(instruction.f1(), registers.l(), registers.t()));
-      }
-   }
-
-   private boolean skips(short ir, short result, boolean carry) {
-      switch (EmulatorFunctions.IR_13_TO_15.extractFrom(ir)) {
-      case EmulatorFunctions.SKP:
-         return true;
-      case EmulatorFunctions.SZC:
-         return !carry;
-      case EmulatorFunctions.SNC:
-         return carry;
-      case EmulatorFunctions.SZR:
-         return (result & 0xFFFF) == 0;
-      case EmulatorFunctions.SNR:
-         return (result & 0xFFFF) != 0;
-      case EmulatorFunctions.SEZ:
-         return (result & 0xFFFF) == 0 || !carry;
-      case EmulatorFunctions.SBN:
-         return (result & 0xFFFF) != 0 && carry;
-      default:
-         return false;
-      }
-   }
-
-   private boolean carryOfCY(short ir, boolean carry) {
-      switch (EmulatorFunctions.IR_10_TO_11.extractFrom(ir)) {
-      case EmulatorFunctions.CY_Z:
-         return false;
-      case EmulatorFunctions.CY_O:
-         return true;
-      case EmulatorFunctions.CY_C:
-         return !carry;
-      default:
-         return carry;
-      }
-   }
-
-   private boolean carryOfFunction(short ir, boolean carry, boolean aluc0) {
-      switch (EmulatorFunctions.IR_5_TO_7.extractFrom(ir)) {
-      case EmulatorFunctions.COM:
-      case EmulatorFunctions.MOV:
-      case EmulatorFunctions.AND:
-         return carry;
-      default:
-         return carry != aluc0;
       }
    }
 
@@ -288,14 +223,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    @Override
    public void executing() {
-   }
-
-   public final short disp(short ir) {
-      final int displacement = EmulatorFunctions.IR_8_TO_15.extractFrom(ir);
-      if (EmulatorFunctions.IR_6_TO_7.extractFrom(ir) == 0 || !EmulatorFunctions.IR_8.isSetIn(ir)) {
-         return Word16.fromInt(displacement);
-      }
-      return Word16.fromInt(EmulatorFunctions.BUS_0_TO_7 | displacement);
    }
 
    public final boolean isSoftwareBootRequested() {

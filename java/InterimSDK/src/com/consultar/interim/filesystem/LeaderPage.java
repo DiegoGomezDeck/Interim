@@ -1,5 +1,6 @@
 package com.consultar.interim.filesystem;
 
+import com.consultar.interim.disk.DiskAddress;
 import com.consultar.interim.disk.DiskPack;
 import com.consultar.interim.disk.DiskRecord;
 

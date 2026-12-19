@@ -55,6 +55,8 @@ public class DisplayController {
    private boolean                      _csrLoaded;
    private short                        _csr;
    private short                        _cursor;
+   private NoMRTWakeupObserver          _noMRTWakeupObserver;
+   private MRTWakeupObserver            _mrtWakeupObserver;
 
    private void checkDWTWakeup() {
       if (!_fifo.isFull() && !_dhtBlock && !_dwtBlock) {
@@ -63,6 +65,11 @@ public class DisplayController {
       else {
          _wakeups.removeWakeup(Task.DWT);
       }
+   }
+
+   private void wakeMRT() {
+      _wakeups.assertWakeup(Task.MRT);
+      _mrtWakeupObserver.mrtWakeup();
    }
 
    private void startField(long skew) {
@@ -102,7 +109,7 @@ public class DisplayController {
          return;
       }
       _wakeups.assertWakeup(Task.CURT);
-      _wakeups.assertWakeup(Task.MRT);
+      wakeMRT();
       _scheduler.schedule(_horizontalBlank, DisplayController.HORIZONTAL_BLANK_NANOSECONDS - skew);
       _dwtBlock = false;
       _fifo.clear();
@@ -158,6 +165,8 @@ public class DisplayController {
       _csrLoaded             = false;
       _csr                   = (short) 0;
       _cursor                = (short) 0;
+      _noMRTWakeupObserver   = new NoMRTWakeupObserver();
+      _mrtWakeupObserver     = _noMRTWakeupObserver;
    }
 
    public final void reset() {
@@ -167,6 +176,10 @@ public class DisplayController {
       _wordTime.connect(this);
       checkDWTWakeup();
       _scheduler.schedule(_verticalBlankScanline, DisplayController.VERTICAL_BLANK_NANOSECONDS);
+   }
+
+   public final void connectMRTWakeupObserver(MRTWakeupObserver observer) {
+      _mrtWakeupObserver = observer;
    }
 
    public final FrameBuffer frameBuffer() {
@@ -222,7 +235,7 @@ public class DisplayController {
 
    public final void verticalBlankScanline(long skew) {
       _blankScanlines++;
-      _wakeups.assertWakeup(Task.MRT);
+      wakeMRT();
       if (_blankScanlines >= (_evenField ? DisplayController.EVEN_FIELD_BLANK_SCANLINES : DisplayController.ODD_FIELD_BLANK_SCANLINES)) {
          endVerticalBlank(skew);
       }

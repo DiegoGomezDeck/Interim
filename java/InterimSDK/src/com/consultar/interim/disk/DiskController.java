@@ -12,7 +12,6 @@ public class DiskController {
    private static final long        WORD_NANOSECONDS    = DiskController.SECTOR_NANOSECONDS / DiabloDrive.WORD_TIMES;
    private static final long        SECLATE_NANOSECONDS = 86000;
    private static final long        SEEK_NANOSECONDS    = 1000000;
-   private static final int         SECTORS             = 12;
    private static final int         SECTOR_SHIFT        = 12;
    private static final short       SECTOR_BITS         = (short) 0170000;
    private static final short       S_4_TO_7            = (short) 07400;
@@ -35,8 +34,6 @@ public class DiskController {
    private static final int         RWC_WRITE           = 3;
    private static final int         RECORD_SHIFT        = 2;
    private static final int         LAST_RECORD         = 3;
-   private static final Word16Field A_4_TO_12           = new Word16Field(3, 9);
-   private static final Word16Field A_13                = new Word16Field(2, 1);
    private static final Word16Field A_14                = new Word16Field(1, 1);
    private static final Word16Field A_15                = new Word16Field(0, 1);
    private static final Word16Field C_8_TO_9            = new Word16Field(6, 2);
@@ -93,7 +90,7 @@ public class DiskController {
    }
 
    private void nextSector() {
-      _sector          = (_sector + 1) % DiskController.SECTORS;
+      _sector          = (_sector + 1) % DiskAddress.TRACK_SECTORS;
       _kstat           = Word16.fromInt((_kstat & 0xFFFF & ~(DiskController.SECTOR_BITS & 0xFFFF)) | (_sector << DiskController.SECTOR_SHIFT));
       _sectorWordTime  = 0;
       _syncWordWritten = false;
@@ -142,19 +139,8 @@ public class DiskController {
 
    private void startRecordWrite() {
       _syncWordWritten = true;
-      _sectorWordTime  = recordSyncWordTime();
-   }
-
-   private int recordSyncWordTime() {
-      switch (_record) {
-      case 0:
-         return DiabloDrive.HEADER_SYNC;
-      case 1:
-         return DiabloDrive.LABEL_SYNC;
-      case 2:
-         return DiabloDrive.DATA_SYNC;
-      default:
-         return _sectorWordTime;
+      if (_record != DiskController.LAST_RECORD) {
+         _sectorWordTime = DiabloDrive.syncWordTime(DiskRecord.forValue(_record));
       }
    }
 
@@ -258,7 +244,7 @@ public class DiskController {
       _syncWordWritten = false;
       _dataTransfer    = !DiskController.C_14.isSetIn(_kadr);
       _selectedDrive   = drive(DiskController.A_14.isSetIn(_kdata) ? DiskUnit.DP1 : DiskUnit.DP0);
-      _selectedDrive.selectHead(DiskController.A_13.extractFrom(_kdata));
+      _selectedDrive.selectHead(DiskAddress.fromRDA(_kdata).head());
       if (DiskController.A_15.isSetIn(_kdata)) {
          _restore = true;
       }
@@ -348,7 +334,7 @@ public class DiskController {
       if (!_sendadr) {
          throw new RuntimeException("STROBE without SENDADR");
       }
-      seek(_restore ? 0 : DiskController.A_4_TO_12.extractFrom(_kdata));
+      seek(_restore ? 0 : DiskAddress.fromRDA(_kdata).cylinder());
    }
 
    public final boolean strobon() {

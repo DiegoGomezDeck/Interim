@@ -2,16 +2,15 @@ package com.consultar.interim.cpu;
 
 public class MicroInstructionBanks {
 
-   private static final short ALL_ONES       = (short) 0177777;
-   private static final int   RAM_BANK_WORDS = 1024;
+   private static final short ALL_ONES = (short) 0177777;
 
    private final MicroInstructionMemory _rom0;
-   private final MicroInstructionMemory _ram;
+   private final ControlRAM             _ram;
    private ControlMemoryConfiguration   _configuration;
    private MicroInstructionBank[]       _banks = new MicroInstructionBank[16];
    private short                        _resetModeRegister;
 
-   public MicroInstructionBanks(MicroInstructionMemory rom0, MicroInstructionMemory ram, ControlMemoryConfiguration configuration) {
+   public MicroInstructionBanks(MicroInstructionMemory rom0, ControlRAM ram, ControlMemoryConfiguration configuration) {
       _rom0              = rom0;
       _ram               = ram;
       _configuration     = configuration;
@@ -43,7 +42,7 @@ public class MicroInstructionBanks {
       if (bank(task) == MicroInstructionBank.ROM0) {
          return _rom0.read(address);
       }
-      return _ram.read((bank(task).getValue() - MicroInstructionBank.RAM0.getValue()) * MicroInstructionBanks.RAM_BANK_WORDS + address);
+      return _ram.read(bank(task), address);
    }
 
    public final void switchMode(Task task, int next) {

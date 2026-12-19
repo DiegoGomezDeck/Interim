@@ -57,6 +57,7 @@ public class AltoII {
       _processor.connect(Task.DVT, _dvtFunctions);
       _processor.connect(Task.CURT, _curtFunctions);
       _processor.connect(Task.MRT, _mrtFunctions);
+      _displayController.connectMRTWakeupObserver(_ethernetController.mrtWakeupObserver());
       _diskController.reset();
       _ethernetController.reset();
       _displayController.reset();

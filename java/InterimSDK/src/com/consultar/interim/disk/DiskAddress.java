@@ -1,11 +1,11 @@
-package com.consultar.interim.filesystem;
+package com.consultar.interim.disk;
 
 import com.consultar.interim.words.Word16Field;
 
 public class DiskAddress {
 
-   private static final int         HEADS          = 2;
-   private static final int         TRACK_SECTORS  = 12;
+   public static final int          HEADS          = 2;
+   public static final int          TRACK_SECTORS  = 12;
    public static final int          CYLINDER_PAGES = DiskAddress.HEADS * DiskAddress.TRACK_SECTORS;
    private static final Word16Field SECTOR         = new Word16Field(12, 4);
    private static final Word16Field CYLINDER       = new Word16Field(3, 9);
