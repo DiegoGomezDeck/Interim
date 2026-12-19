@@ -200,12 +200,17 @@ format_pack_with_os() {
 
 insert_boot_files() {
   local image="$1"
-  local boot_file name
+  local boot_file
   shift
   for boot_file in "$@"; do
-    name="$(basename "$boot_file")"
-    "$PAR_DIABLO44" -1 "$image" -i "$RESTRICTED/chm/$boot_file" "${name%!*}." -rw >> "$image.log"
+    "$PAR_DIABLO44" -1 "$image" -i "$RESTRICTED/chm/$boot_file" "$(boot_file_name "$boot_file")." -rw >> "$image.log"
   done
+}
+
+boot_file_name() {
+  local name
+  name="$(basename "$1")"
+  echo "${name%!*}"
 }
 
 copy_copydisk() {
