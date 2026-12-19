@@ -5,6 +5,7 @@
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
@@ -21,7 +22,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool           WITHOUT_XMSMALL  = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int            EXECUTIVE_CYCLE  = 60000000;
@@ -102,7 +104,7 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   InputDevices              devices;
   InputPacer                pacer(&devices);
   XMMainMemory              mainMemory(&devices);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   PacedRun                  paced(alto, pacer);
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);

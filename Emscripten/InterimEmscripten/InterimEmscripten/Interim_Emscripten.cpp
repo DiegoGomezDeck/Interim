@@ -23,7 +23,7 @@ Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const PROMIm
   _devices(),
   _dac(&_devices),
   _mainMemory(system->newMainMemory(&_dac)),
-  _alto(&_microcode, &_constants, _mainMemory.get(), &system->systemType(), AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(&_microcode, &_constants, _mainMemory.get(), &system->systemType(), controlMemory, AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
   _runner(&_alto),
   _activity(&_alto, &_runner),
@@ -34,7 +34,6 @@ Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const PROMIm
   _audioOutput()
 {
   _alto.configureDispatchPROM(&_dispatch);
-  _alto.configureControlMemory(controlMemory);
   _alto.connectMouse(_devices.mouse());
   _activity.connectAudioSink(&_dac, _audioOutput.sink());
 }

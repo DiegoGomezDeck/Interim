@@ -4,6 +4,7 @@
 #include "AltoIIRunner.hpp"
 #include "DiabloLights.hpp"
 #include "audio/AudioDAC.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
@@ -19,7 +20,8 @@
 #include <vector>
 
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 static const int NOVA_PC      = 6;
@@ -31,7 +33,7 @@ TEST_CASE("AltoIIActivity counts every cycle of an Alto whose microcode only loo
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   runner.run(cycles);
@@ -49,7 +51,7 @@ TEST_CASE("AltoIIActivity starts counting again for each frame") {
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   runner.run(firstFrame);
@@ -66,7 +68,7 @@ TEST_CASE("AltoIIActivity shows the Nova PC, R6 of the emulator microcode ($PC i
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   runner.run(FIELD_CYCLES);
@@ -85,7 +87,7 @@ TEST_CASE("AltoIIActivity shows the emulator's MPC, the address of its next micr
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   runner.run(FIELD_CYCLES);
@@ -99,7 +101,7 @@ TEST_CASE("AltoIIActivity loads a pack into the Alto through a counter, so the d
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   DiskPackFake                        pack;
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   activity.loadPack(DiskUnit::DP0, &pack);
@@ -120,7 +122,7 @@ TEST_CASE("AltoIIActivity connects an AudioSink to the Alto through a counter, s
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AudioSinkSpy                        sink;
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   AltoIIActivity                      activity(&alto, &runner);
   activity.connectAudioSink(&dac, &sink);

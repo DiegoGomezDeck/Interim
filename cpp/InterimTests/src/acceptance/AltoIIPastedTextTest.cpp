@@ -6,6 +6,7 @@
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
@@ -25,7 +26,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool        WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int         EXECUTIVE_CYCLE   = 60000000;
@@ -169,8 +171,8 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
   PastedText                text;
   XMMainMemory              typedMemory(&typedDevices);
   XMMainMemory              pastedMemory(&pastedDevices);
-  AltoII                    typed(&rom, &constants, &typedMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                    pasted(&rom, &constants, &pastedMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    typed(&rom, &constants, &typedMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    pasted(&rom, &constants, &pastedMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   CountedRun                typedRun(typed);
   CountedRun                pastedRun(pasted);
   Typist                    typist(typedRun, typedDevices);

@@ -10,10 +10,6 @@ MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0,
   reset();
 }
 
-void MicroInstructionBanks::configure(const ControlMemoryConfiguration* configuration) {
-  _configuration = configuration;
-}
-
 const MicroInstructionMemory* MicroInstructionBanks::rom0() const {
   return _rom0;
 }

@@ -3,9 +3,9 @@
 #include "microcode/Task.hpp"
 
 
-AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, int hostAddress) :
+AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, int hostAddress) :
   _mainMemory(mainMemory),
-  _processor(microInstructionMemory, constantMemory, mainMemory, systemType),
+  _processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory),
   _scheduler(),
   _diskController(&_scheduler, _processor.priorityEncoder()),
   _ksecFunctions(&_diskController),
@@ -36,10 +36,6 @@ void AltoII::connectDevices() {
   _diskController.reset();
   _ethernetController.reset();
   _displayController.reset();
-}
-
-void AltoII::configureControlMemory(const ControlMemoryConfiguration* configuration) {
-  _processor.configureControlMemory(configuration);
 }
 
 const Processor& AltoII::processor() const {

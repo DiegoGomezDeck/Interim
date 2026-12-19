@@ -3,6 +3,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "system/AltoIIXMSystemType.hpp"
@@ -10,7 +11,8 @@
 #include <iostream>
 
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& disk, int cycles) :
   _proms(AltoIIPROMs::folder()),
@@ -20,7 +22,7 @@ AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& disk, int cycles) :
   _pack(AltoIIDisks::path(disk)),
   _devices(),
   _mainMemory(&_devices),
-  _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS),
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
   _schedules(),

@@ -4,6 +4,7 @@
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/Processor.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
@@ -18,7 +19,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
 static const int  TRUE_MEMORY_WORDS = 0177000;
@@ -35,7 +37,7 @@ TEST_CASE("Alto II boot with no device wakeups: within 100000 microcycles from r
   const NewDispatchPROMFile dispatch;
   InputDevices              devices;
   XMMainMemory              mainMemory(&devices);
-  Processor                 processor(&rom, &constants, &mainMemory, &ALTO_II_XM);
+  Processor                 processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
   std::map<int, int>        nonZero;
   int                       cyclesAway    = 0;
   int                       otherTasks    = 0;
@@ -74,7 +76,7 @@ TEST_CASE("Alto II boot with the disk sector task's wakeup raised after the firs
   const NewDispatchPROMFile      dispatch;
   InputDevices                   devices;
   XMMainMemory                   mainMemory(&devices);
-  Processor                      processor(&rom, &constants, &mainMemory, &ALTO_II_XM);
+  Processor                      processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
   std::vector<TaskAddress>       run;
   bool                           stopped  = false;
   processor.configureDispatchPROM(dispatch.prom());

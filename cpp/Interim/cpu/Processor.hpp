@@ -19,7 +19,6 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
 #include "cpu/NoClockStopObserver.hpp"
-#include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
 #include "cpu/Registers.hpp"
@@ -38,7 +37,6 @@ class Processor {
 private:
   static const BusSource FIRST_MASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
 
-  const OneKRAMConfiguration          _oneKRAMConfiguration;
   ControlRAM                          _controlRAM;
   MicroInstructionBanks               _microInstructionBanks;
   RAMRelatedFunctions                 _ramRelatedFunctions;
@@ -128,11 +126,9 @@ private:
   void startTasksAtTheirNumbers();
 
 public:
-  Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType);
+  Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory);
 
   ~Processor();
-
-  void configureControlMemory(const ControlMemoryConfiguration* configuration);
 
   const Registers& registers() const;
 

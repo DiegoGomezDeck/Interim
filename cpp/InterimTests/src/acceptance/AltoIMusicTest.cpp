@@ -9,6 +9,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "files/DiskPackFile.hpp"
@@ -31,6 +32,8 @@
 
 
 TEST_SUITE_BEGIN("acceptance");
+
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_MUSIC   = !AltoIPROMs::present() || !AltoIIDisks::present("music.dsk");
 static const int  KEY_DOWN_CYCLES = 200000;
@@ -119,7 +122,7 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date t
   AudioSinkSpy                 sink;
   AudioDAC                     dac(&devices);
   AltoIMainMemory              mainMemory(&dac);
-  AltoII                       alto(&rom, &constants, &mainMemory, &altoI, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                       alto(&rom, &constants, &mainMemory, &altoI, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   SteadyClock                  clock;
   CycleProgress                progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   size_t                       nextStroke           = 0;

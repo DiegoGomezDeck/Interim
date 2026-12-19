@@ -9,6 +9,7 @@
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/Processor.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
@@ -32,7 +33,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_PROMS   = !AltoIIPROMs::present();
 static const bool WITHOUT_XMSMALL = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
@@ -81,7 +83,7 @@ public:
     _devices(),
     _dac(&_devices),
     _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS)
+    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS)
   {
     _alto.configureDispatchPROM(_dispatch.prom());
     _alto.loadPack(DiskUnit::DP0, &_countingPack);
@@ -194,7 +196,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
@@ -241,7 +243,7 @@ TEST_CASE("Alto II with no pack in its drives, the display running: by microcycl
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   int                       cyclesAway    = 0;
   alto.configureDispatchPROM(dispatch.prom());
   alto.connectMouse(devices.mouse());

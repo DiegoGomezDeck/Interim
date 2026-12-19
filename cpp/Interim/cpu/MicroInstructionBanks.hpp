@@ -12,18 +12,16 @@
 
 class MicroInstructionBanks {
 private:
-  static const unsigned short         ALL_ONES = 0177777;
+  static const unsigned short             ALL_ONES = 0177777;
 
-  const MicroInstructionMemory* const _rom0;
-  const ControlRAM* const             _ram;
-  const ControlMemoryConfiguration*   _configuration;
-  MicroInstructionBank                _banks[PriorityEncoder::TASK_COUNT];
-  unsigned short                      _resetModeRegister;
+  const MicroInstructionMemory* const     _rom0;
+  const ControlRAM* const                 _ram;
+  const ControlMemoryConfiguration* const _configuration;
+  MicroInstructionBank                    _banks[PriorityEncoder::TASK_COUNT];
+  unsigned short                          _resetModeRegister;
 
 public:
   MicroInstructionBanks(const MicroInstructionMemory* rom0, const ControlRAM* ram, const ControlMemoryConfiguration* configuration);
-
-  void configure(const ControlMemoryConfiguration* configuration);
 
   const MicroInstructionMemory* rom0() const;
 

@@ -11,6 +11,7 @@
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
@@ -31,7 +32,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 
@@ -67,7 +69,7 @@ public:
     _devices(),
     _dac(&_devices),
     _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS)
+    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS)
   {
     _alto.configureDispatchPROM(_dispatch.prom());
     _alto.loadPack(DiskUnit::DP0, &_pack);

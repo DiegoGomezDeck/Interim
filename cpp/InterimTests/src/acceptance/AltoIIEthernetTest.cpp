@@ -6,6 +6,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/DispatchMemory.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "ethernet/EthernetHub.hpp"
 #include "ethernet/EthernetHubPort.hpp"
 #include "ethernet/EthernetPacket.hpp"
@@ -22,7 +23,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool           WITHOUT_PROMS           = !AltoIIPROMs::present();
 static const int            BOOT_CYCLES             = 200000;
@@ -67,7 +69,7 @@ public:
   _devices(),
   _dac(&_devices),
   _mainMemory(&_dac),
-  _alto(rom, constants, &_mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(rom, constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS),
   _port(hub)
   {
     _alto.configureDispatchPROM(dispatch);

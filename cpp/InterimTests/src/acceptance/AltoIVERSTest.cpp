@@ -8,6 +8,7 @@
 #include "cpu/AltoIMicrocodePROMs.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -22,7 +23,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystemType   ALTO_II_XM;
+static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool           WITHOUT_MUSIC  = !AltoIPROMs::present() || !AltoIIPROMs::present() || !AltoIIDisks::present("music.dsk");
 static const int            BOOT_CYCLES    = 30000000;
@@ -86,8 +88,8 @@ TEST_CASE("Alto I VERS loads AC0 with 000001, \"engineering number 0, microcode 
   InputDevices              devices;
   AltoIMainMemory           altoIMainMemory(&devices);
   XMMainMemory              altoIIMainMemory(&devices);
-  AltoII                    altoI(&altoIROM, &altoIConstants, &altoIMainMemory, &altoISystemType, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                    altoIIXM(&altoIIROM, &altoIIConstants, &altoIIMainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    altoI(&altoIROM, &altoIConstants, &altoIMainMemory, &altoISystemType, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    altoIIXM(&altoIIROM, &altoIIConstants, &altoIIMainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
   altoI.configureDispatchPROM(dispatch.prom());
   altoIIXM.configureDispatchPROM(dispatch.prom());
   CHECK(versAfterBoot(altoI, altoIMainMemory) == altoIVersion);

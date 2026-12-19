@@ -118,13 +118,12 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   DiskPackFile                 pack(AltoIIDisks::goodDiabloPath("maststlk.dsk"));
   InputDevices                 devices;
   XMMainMemory                 mainMemory(&devices);
-  AltoII                       alto(&rom, &constants, &mainMemory, &ALTO_II_XM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                       alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &threeKRAM, AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule                  schedule(&devices, SMALLTALK_80_TYPING_CYCLE, SMALLTALK_80_KEY_DOWN, SMALLTALK_80_KEY_UP);
   ThreeKRAMRun                 run(alto, schedule, cycles);
   const ScreenText             executive(alto.frameBuffer(), gacha10);
   const ScreenText             smalltalk(alto.frameBuffer(), cream10);
   alto.configureDispatchPROM(dispatch.prom());
-  alto.configureControlMemory(&threeKRAM);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   typeAltoST80(schedule);

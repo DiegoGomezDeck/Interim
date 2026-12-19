@@ -7,17 +7,16 @@
 #include <stdexcept>
 
 
-Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType) :
-  _oneKRAMConfiguration(),
-  _controlRAM(&_oneKRAMConfiguration),
-  _microInstructionBanks(microInstructionMemory, &_controlRAM, &_oneKRAMConfiguration),
+Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory) :
+  _controlRAM(controlMemory),
+  _microInstructionBanks(microInstructionMemory, &_controlRAM, controlMemory),
   _ramRelatedFunctions(&_controlRAM, &_microInstructionBanks),
   _constantMemory(constantMemory),
   _bus(),
   _alu(),
   _shifter(),
   _addressModifier(),
-  _emulatorFunctions(&_oneKRAMConfiguration),
+  _emulatorFunctions(controlMemory),
   _unemulatedFunctions(),
   _mainMemory(mainMemory),
   _systemType(systemType),
@@ -38,12 +37,6 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _taskSpecificFunctions[(int) Task::EMULATOR] = &_emulatorFunctions;
   startTasksAtTheirNumbers();
   fetch();
-}
-
-void Processor::configureControlMemory(const ControlMemoryConfiguration* configuration) {
-  _controlRAM.configure(configuration);
-  _microInstructionBanks.configure(configuration);
-  _emulatorFunctions.configure(configuration);
 }
 
 Processor::~Processor() {
