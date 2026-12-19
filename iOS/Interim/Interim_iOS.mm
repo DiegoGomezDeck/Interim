@@ -17,6 +17,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const st
   _proms(promFolder),
   _pack0(packAt(run.drive0In(restricted))),
   _pack1(packAt(run.drive1In(restricted))),
+  _audioOutput(),
   _session(&_proms, &run.system(), &run.controlMemory(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
   _infoView([[InfoView alloc] initWithRun:run]),
@@ -25,6 +26,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const st
 {
   load(DiskUnit::DP0, _pack0.get());
   load(DiskUnit::DP1, _pack1.get());
+  _session.connectAudioSink(_audioOutput.sink());
 }
 
 std::unique_ptr<DiskPackFile> Interim_iOS::packAt(const std::string& path) {

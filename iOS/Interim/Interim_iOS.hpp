@@ -1,6 +1,7 @@
 #ifndef Interim_iOS_hpp
 #define Interim_iOS_hpp
 
+#include "AudioOutput_iOS.hpp"
 #include "InterimSession.hpp"
 #include "InterimSessionHost.hpp"
 #include "InputDevices_iOS.hpp"
@@ -22,6 +23,7 @@ private:
   const PROMImageFiles                _proms;
   const std::unique_ptr<DiskPackFile> _pack0;
   const std::unique_ptr<DiskPackFile> _pack1;
+  AudioOutput_iOS                     _audioOutput;
   InterimSession                      _session;
   AltoScreenView* const               _screenView;
   InfoView* const                     _infoView;
