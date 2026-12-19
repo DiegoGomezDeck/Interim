@@ -18,10 +18,10 @@ PageRect PixelPerfectScaling::screenViewFrame(const PageRect& page, const PageRe
   const double fitting         = std::min(page.width() / alto.width(), page.height() / alto.height());
   const double points          = pointsPerAltoPoint(fitting, pixelsPerPoint);
   const double halfWidth       = alto.width() * points / 2;
-  const double halfHeight      = alto.height() * points / 2;
+  const double height          = alto.height() * points;
   const double middleX         = std::clamp(free.midX(), page.minX() + halfWidth, page.maxX() - halfWidth);
-  const double middleY         = std::clamp(free.midY(), page.minY() + halfHeight, page.maxY() - halfHeight);
+  const double top             = std::clamp(free.minY(), page.minY(), page.maxY() - height);
   const double wholePixelLeft  = std::round((middleX - page.width() / 2) * pixelsPerPoint) / pixelsPerPoint;
-  const double wholePixelTop   = std::round((middleY - page.height() / 2) * pixelsPerPoint) / pixelsPerPoint;
+  const double wholePixelTop   = std::round(top * pixelsPerPoint) / pixelsPerPoint;
   return PageRect(PagePoint(wholePixelLeft, wholePixelTop), page.size());
 }

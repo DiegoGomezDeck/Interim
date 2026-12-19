@@ -68,13 +68,12 @@ static Run blankRun() {
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_TALL), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
-- (void)testShowsTheInfoBelowThePixelPerfectScreenInPortrait {
+- (void)testShowsTheInfoBelowThePixelPerfectScreenAtTheTopInPortrait {
   [self layOutThePage:IPAD_11_PRO_TALL];
   [_screenView showPixelPerfect];
   [_controller.view layoutIfNeeded];
   const CGFloat side   = [self wholePixels:834 / ALTO_WIDTH];
-  const CGFloat height = ALTO_HEIGHT * side;
-  const CGFloat bottom = [self wholePixels:(1194 - height) / 2] + height;
+  const CGFloat bottom = ALTO_HEIGHT * side;
   XCTAssertEqual(_infoView.alpha, 1);
   [self checkInfoFrameIs:CGRectMake(MARGIN, bottom + MARGIN, 834 - 2 * MARGIN, 1194 - bottom - 2 * MARGIN)];
 }

@@ -14,6 +14,5 @@ PageRect ScreenScaling::screenInView(const PageRect& view, const PageSize& alto,
   const double width   = alto.width() * points;
   const double height  = alto.height() * points;
   const double left    = std::floor((view.width() - width) / 2 * pixelsPerPoint) / pixelsPerPoint;
-  const double top     = std::floor((view.height() - height) / 2 * pixelsPerPoint) / pixelsPerPoint;
-  return PageRect(view.minX() + left, view.minY() + top, width, height);
+  return PageRect(view.minX() + left, view.minY(), width, height);
 }
