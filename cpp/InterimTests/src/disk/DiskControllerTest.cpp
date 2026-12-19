@@ -402,7 +402,7 @@ TEST_CASE("DiskController forgets the restore once a seek arrives") {
   CHECK(controller.strobon());
 }
 
-TEST_CASE("DiskController counts the sector pulse that comes while the arm moves but does not wake KSEC (ContrAlto 2)") {
+TEST_CASE("DiskController wakes KSEC at the sector pulse that comes while the arm moves, as the sector task is awakened by every sector signal from the disk (Alto Hardware Manual p.46) and its COMM goes to IDLE1 on STROBON (AltoIICode3.mu)") {
   const unsigned short cylinder200 = 200 << 3;
   const unsigned short sendadr     = 022000;
   const int            strobeCycle = 19000;
@@ -420,7 +420,7 @@ TEST_CASE("DiskController counts the sector pulse that comes while the arm moves
   controller.strobe();
   run(scheduler, sector2 - strobeCycle);
   CHECK(sectorOf(controller) == 2);
-  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
 }
 
 TEST_CASE("DiskController KCOMM_ with SENDADR while KDATA[14] is set makes the drive ready again during a seek, as ContrAlto 2 does") {

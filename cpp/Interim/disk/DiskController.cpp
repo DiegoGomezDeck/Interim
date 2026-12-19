@@ -238,9 +238,6 @@ void DiskController::disableSeclate() {
 void DiskController::sectorPulse(long long skew) {
   nextSector();
   _scheduler->schedule(&_sectorPulse, SECTOR_NANOSECONDS - skew);
-  if (strobon()) {
-    return;
-  }
   setSTSKENA();
   _seclate        = false;
   _seclateEnabled = true;
