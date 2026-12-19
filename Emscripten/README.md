@@ -46,7 +46,11 @@ This folder is outside `cpp/`, so Babel never converts it.
     page starts).
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas), `html/index.html` (the launcher, the root of the site),
-  `html/alto.html` (the page that runs the Alto), `html/interim.css` (the dark look both pages share),
+  `html/alto.html` (the page that runs the Alto), `html/interim.css` (the dark look both pages share, on the
+  Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
+  size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
+  checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
+  images smooth, and texts outside a panel sit on a `.caption`),
   `html/MarkedText.js` (shows the commands of a run's description and help in monospace), `html/RunSelection.js` (the
   runs the launcher shows, featured or all, as `RunSelection` in `cpp/InterimHost`), `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel

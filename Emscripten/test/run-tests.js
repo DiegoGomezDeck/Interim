@@ -1090,6 +1090,62 @@ async function testEveryPageLinksTheInterimIcons(report, browser, origin) {
   await context.close();
 }
 
+const DESKTOP_CORNER = { x: 0, y: 792, width: 8, height: 8 };
+
+const DEVICE_PIXEL_RATIOS = [1, 1.25, 2];
+
+async function desktopCornerPixels(page, deviceScaleFactor) {
+  const bytes = await page.screenshot({ clip: DESKTOP_CORNER });
+  return page.evaluate(async ([base64, ratio]) => {
+    const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + base64)).blob());
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    const data  = canvas.getContext('2d').getImageData(0, 0, bitmap.width, bitmap.height).data;
+    const first = data[0];
+    const wrong = [];
+    for (let y = 0; y < bitmap.height; y++) {
+      for (let x = 0; x < bitmap.width; x++) {
+        const at       = 4 * (y * bitmap.width + x);
+        const checker  = (Math.floor(x / ratio) + Math.floor(y / ratio)) % 2;
+        const expected = Number.isInteger(ratio) ? [checker === 0 ? first : 255 - first] : [0, 255];
+        if (!expected.includes(data[at]) || data[at + 1] !== data[at] || data[at + 2] !== data[at]) {
+          wrong.push(x + ',' + y + '=' + Array.from(data.subarray(at, at + 3)).join('/'));
+        }
+      }
+    }
+    return { size: bitmap.width + 'x' + bitmap.height, wrong: wrong.slice(0, 4) };
+  }, [bytes.toString('base64'), deviceScaleFactor]);
+}
+
+async function testEveryPageShowsTheSmalltalkDesktopDither(report, browser, origin) {
+  for (const deviceScaleFactor of DEVICE_PIXEL_RATIOS) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor });
+    for (const sitePage of SITE_PAGES) {
+      const page = await context.newPage();
+      await page.route(...WITHOUT_PROMS);
+      await page.goto(origin + sitePage);
+      const pixels = await desktopCornerPixels(page, deviceScaleFactor);
+      report.check('app: ' + sitePage + ' at ' + deviceScaleFactor + 'x shows the Smalltalk desktop around its panels, crisp black and white checks of one CSS pixel',
+            pixels.wrong.length === 0, JSON.stringify(pixels));
+      await page.close();
+    }
+    await context.close();
+  }
+}
+
+async function testEveryPageSmoothsItsImagesOnTheDesktop(report, browser, origin) {
+  const context = await browser.newContext();
+  for (const sitePage of SITE_PAGES) {
+    const page = await context.newPage();
+    await page.route(...WITHOUT_PROMS);
+    await page.goto(origin + sitePage);
+    const rendering = await page.evaluate(() => getComputedStyle(document.body).imageRendering);
+    report.check('app: ' + sitePage + ' keeps the pixelated rendering of the desktop off the images of its body', rendering === 'auto', rendering);
+    await page.close();
+  }
+  await context.close();
+}
+
 async function textsOnTheDesktop(page) {
   return page.evaluate(() => {
     const opaque = element => !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(element).backgroundColor);
@@ -1925,6 +1981,8 @@ function independentChecks(browser, origin, long) {
     report => testLauncherLinksToOpenRun(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
     report => testEveryPageLinksTheInterimIcons(report, browser, origin),
+    report => testEveryPageShowsTheSmalltalkDesktopDither(report, browser, origin),
+    report => testEveryPageSmoothsItsImagesOnTheDesktop(report, browser, origin),
     report => testEveryPageKeepsItsTextsOffTheDesktop(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
