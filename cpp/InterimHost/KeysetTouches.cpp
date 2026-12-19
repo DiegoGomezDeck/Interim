@@ -3,38 +3,29 @@
 
 KeysetTouches::KeysetTouches(KeysetListener* listener) :
   _listener(listener),
-  _held()
+  _held(this)
 {
 }
 
 void KeysetTouches::began(uintptr_t touch, const PagePoint& point, const KeysetLayout& layout) {
   const std::optional<KeysetKey> key = layout.keyAt(point);
-  if (!key.has_value()) {
-    return;
+  if (key.has_value()) {
+    _held.began(touch, (int) *key);
   }
-  if (!isHeld(*key)) {
-    _listener->keysetKeyDown(*key);
-  }
-  _held[touch] = *key;
 }
 
 void KeysetTouches::ended(uintptr_t touch) {
-  const auto held = _held.find(touch);
-  if (held == _held.end()) {
-    return;
-  }
-  const KeysetKey key = held->second;
-  _held.erase(held);
-  if (!isHeld(key)) {
-    _listener->keysetKeyUp(key);
-  }
+  _held.ended(touch);
 }
 
 bool KeysetTouches::isHeld(KeysetKey key) const {
-  for (const auto& touch : _held) {
-    if (touch.second == key) {
-      return true;
-    }
-  }
-  return false;
+  return _held.isHeld((int) key);
+}
+
+void KeysetTouches::buttonDown(int button) {
+  _listener->keysetKeyDown((KeysetKey) button);
+}
+
+void KeysetTouches::buttonUp(int button) {
+  _listener->keysetKeyUp((KeysetKey) button);
 }

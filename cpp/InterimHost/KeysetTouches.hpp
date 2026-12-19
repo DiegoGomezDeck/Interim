@@ -1,18 +1,23 @@
 #ifndef KeysetTouches_hpp
 #define KeysetTouches_hpp
 
+#include "ButtonListener.hpp"
+#include "HeldTouches.hpp"
 #include "KeysetLayout.hpp"
 #include "KeysetListener.hpp"
 #include "PagePoint.hpp"
 
 #include <cstdint>
-#include <map>
 
 
-class KeysetTouches {
+class KeysetTouches : private ButtonListener {
 private:
-  KeysetListener* const          _listener;
-  std::map<uintptr_t, KeysetKey> _held;
+  KeysetListener* const _listener;
+  HeldTouches           _held;
+
+  void buttonDown(int button) override;
+
+  void buttonUp(int button) override;
 
 public:
   explicit KeysetTouches(KeysetListener* listener);
