@@ -9,6 +9,7 @@ readonly PRESERVATION_FILES="$ROOT/tools/preservation-files"
 downloaded=0
 already_present=0
 failed=0
+selected_groups=""
 
 log() {
   echo "fetch-preservation: $*"
@@ -78,14 +79,33 @@ rows_separated_by_unit_separators() {
   tr '\t' '\037' < "$PRESERVATION_FILES"
 }
 
+selected() {
+  local group="$1"
+  [ -z "$selected_groups" ] || [[ " $selected_groups " == *" $group "* ]]
+}
+
+check_groups_exist() {
+  local group
+  for group in "$@"; do
+    if ! cut -f 1 "$PRESERVATION_FILES" | grep -xF -- "$group" > /dev/null; then
+      log "no files in group $group" >&2
+      return 1
+    fi
+  done
+}
+
 summarize() {
   log "$downloaded downloaded, $already_present already present, $failed failed"
 }
 
 main() {
   local group url path bytes sha1 md5
+  check_groups_exist "$@"
+  selected_groups="$*"
   while IFS=$'\037' read -r group url path bytes sha1 md5; do
-    fetch_row "$group" "$url" "$path" "$bytes" "$sha1" "$md5"
+    if selected "$group"; then
+      fetch_row "$group" "$url" "$path" "$bytes" "$sha1" "$md5"
+    fi
   done < <(rows_separated_by_unit_separators)
   summarize
   [ "$failed" -eq 0 ]

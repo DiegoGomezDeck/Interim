@@ -203,4 +203,15 @@ assertEquals "${STATUS}" "0" "fetch-preservation verifies only the bytes, sha1 a
 assertEquals "$(cat "${PRESERVATION}/schematics-manuals/${KEYSET_PATH}" 2>&1)" "$(contentOf "${KEYSET_URL}")" "fetch-preservation places a file whose row gives no bytes, sha1 or md5"
 assertEquals "$(cat "${PRESERVATION}/software-smalltalk/${FONT_PATH}" 2>&1)" "$(contentOf "${FONT_URL}")" "fetch-preservation places a file whose row gives its bytes and md5 but no sha1"
 
+rm -rf "${PRESERVATION}"
+runFetch software-smalltalk > /dev/null 2>&1 || true
+assertEquals "$(recordedDownloads)" "${FONT_URL} -f -L --retry 3 -C -" "fetch-preservation downloads only the groups it is given"
+assertMissing "${PRESERVATION}/schematics-manuals" "fetch-preservation leaves alone the groups it is not given"
+
+STATUS=0
+OUTPUT="$(runFetch software-smalltalk videos 2>&1)" || STATUS=$?
+assertEquals "${STATUS}" "1" "fetch-preservation fails when it is given a group the data file does not have"
+assertContains "${OUTPUT}" "fetch-preservation: no files in group videos" "fetch-preservation names the group the data file does not have"
+assertEquals "$(recordedDownloads)" "" "fetch-preservation downloads nothing when it is given a group the data file does not have"
+
 [ "${FAILURES}" -eq 0 ]
