@@ -432,6 +432,50 @@ async function testAppSaysItCannotFetchThePROMs(report, browser, origin) {
   await context.close();
 }
 
+const SCREEN_CORNER_ROWS = 4;
+
+const FIRST_FRAME_ACTIVITY = { halted: false, cycles: 0, tasks: [], mpc: '0', pc: '0', pcMoving: false, drives: [], dac: 0 };
+
+async function inkOnTheScreen(page) {
+  const screen = page.locator('#altoScreen');
+  const height = (await screen.boundingBox()).height;
+  return blackPointsOfThePNG(page, await screen.screenshot(), { top: SCREEN_CORNER_ROWS, bottom: height - SCREEN_CORNER_ROWS });
+}
+
+async function inkOnTheScreenOnceDrawn(page) {
+  const start = Date.now();
+  let ink = await inkOnTheScreen(page);
+  while (ink === 0 && Date.now() - start < STATUS_TIMEOUT_MILLIS) {
+    await page.waitForTimeout(100);
+    ink = await inkOnTheScreen(page);
+  }
+  return ink;
+}
+
+async function never() {
+}
+
+async function testAppShowsTheSplashWhileItLoads(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [['**/ROM/AltoII/*', never]]);
+  const ink    = await inkOnTheScreenOnceDrawn(page);
+  const status = await page.textContent('#altoStatus');
+  report.check('app: shows the Interim splash on the Alto screen while it fetches the PROMs', ink > 0 && status.startsWith('Fetching'), JSON.stringify({ ink, status }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testAppHidesTheSplashOnTheFirstFrame(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [WITHOUT_PROMS]);
+  const status = await statusOnceSettled(page);
+  const ink    = await inkOnTheScreenOnceDrawn(page);
+  report.check('app: keeps the Interim splash on the Alto screen when the Alto cannot start, the status saying why', ink > 0 && status.startsWith('Not started: '), JSON.stringify({ ink, status }));
+  await page.evaluate(activity => Module.onAltoActivity(JSON.stringify(activity)), FIRST_FRAME_ACTIVITY);
+  const drawn = await inkOnTheScreen(page);
+  report.check('app: hides the splash as soon as the Alto draws its first frame', ink > 0 && drawn === 0, JSON.stringify({ ink, drawn }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 const ALTO_I_MUSIC = { name: 'Music on an Alto I', system: 'Alto I', controlRAM: '1K', drive0: 'contralto2/Disks/music.dsk', drive1: null };
 
 async function testAppSaysItCannotFetchTheAltoIPROMs(report, browser, origin) {
@@ -2040,6 +2084,8 @@ function independentChecks(browser, origin, long) {
     ...PROGRAM_TESTS.map(name => report => runProgramTest(report, browser, origin, name)),
     report => testAppShowsTheScreenAndTheBanner(report, browser, origin),
     report => testAppSaysItCannotFetchThePROMs(report, browser, origin),
+    report => testAppShowsTheSplashWhileItLoads(report, browser, origin),
+    report => testAppHidesTheSplashOnTheFirstFrame(report, browser, origin),
     report => testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin),
     report => testAppSaysItCannotFetchTheAltoIPROMs(report, browser, origin),
     report => testAppBootsARunOfTheAltoI(report, browser, origin),

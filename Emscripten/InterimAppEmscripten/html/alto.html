@@ -21,6 +21,7 @@
       #altoHelp { color: var(--muted); }
       #altoDesk { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: 16px 24px 24px; }
       #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
+      #altoScreen.splash { background: #fff url(splash.png) center / contain no-repeat; }
       #altoScreen:focus { box-shadow: 0 0 0 2px var(--accent), 0 8px 30px rgba(0, 0, 0, 0.5); }
       #altoSpeed { margin-top: 10px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
       #altoSpeed.slow { color: var(--danger); }
@@ -67,7 +68,7 @@
     <div id="altoRunInfo"><span id="altoDescription" class="caption"></span><span id="altoHelp" class="caption"></span></div>
     <div id="altoDesk">
       <div>
-        <canvas id="altoScreen" width="606" height="808"></canvas>
+        <canvas id="altoScreen" class="splash" width="606" height="808"></canvas>
         <div id="altoSpeed" class="caption"></div>
         <section id="altoActivity" aria-label="Hardware activity">
           <div class="heading">
@@ -604,6 +605,7 @@
           speed.classList.toggle("slow", belowRealTime);
         },
         onAltoActivity: function(json) {
+          document.getElementById("altoScreen").classList.remove("splash");
           showActivity(JSON.parse(json));
         },
         onAltoHalted: function(reason, cycles) {
