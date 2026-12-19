@@ -43,6 +43,8 @@ static const unsigned short SIO                     = 061004;
 static const unsigned short JMP_TO_ITSELF           = 000400;
 static const int            CONSTANTS               = 040;
 static const int            PACKET_TO_SEND          = 0100;
+static const unsigned short ZEROED_LOAD             = 0;
+static const unsigned short NO_INPUT_BUFFER         = 0;
 
 class AltoIIOnEthernet {
 private:
@@ -138,7 +140,7 @@ static BreathOfLifeProgram looping(unsigned short destinationAndSource, unsigned
   return program;
 }
 
-static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend) {
+static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend, unsigned short load, unsigned short inputBufferCount) {
   const int           zero             = CONSTANTS;
   const int           startTransmitter = CONSTANTS + 1;
   const int           elloc            = CONSTANTS + 2;
@@ -148,11 +150,15 @@ static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSe
   const int           eoploc           = CONSTANTS + 6;
   const int           packetLength     = CONSTANTS + 7;
   const int           packetAddress    = CONSTANTS + 8;
+  const int           loadValue        = CONSTANTS + 9;
+  const int           inputCountValue  = CONSTANTS + 10;
   BreathOfLifeProgram program(TO_BOOT_FROM_HOST_1);
   program.code({
-    (unsigned short) (LDA_0 | zero),
+    (unsigned short) (LDA_0 | loadValue),
     (unsigned short) (STA_0 | INDIRECT | elloc),
+    (unsigned short) (LDA_0 | inputCountValue),
     (unsigned short) (STA_0 | INDIRECT | eicloc),
+    (unsigned short) (LDA_0 | zero),
     (unsigned short) (STA_0 | INDIRECT | ebloc),
     (unsigned short) (LDA_0 | packetLength),
     (unsigned short) (STA_0 | INDIRECT | eocloc),
@@ -163,7 +169,7 @@ static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSe
     JMP_TO_ITSELF
   });
   program.data(CONSTANTS, {0, START_TRANSMITTER, ELLOC, EICLOC, EBLOC, EOCLOC, EOPLOC,
-                           (unsigned short) packetToSend.size(), PACKET_TO_SEND});
+                           (unsigned short) packetToSend.size(), PACKET_TO_SEND, load, inputBufferCount});
   program.data(PACKET_TO_SEND, packetToSend);
   return program;
 }
@@ -191,7 +197,7 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
   CHECK(alto.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
 }
 
-TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boots, from a packet sent once its receiver is started, starts its transmitter with SIO, and the Ethernet microcode sends the Breath-of-Life packet it points EOPLOC at, which the second one Ethernet-boots from (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
+static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short load, unsigned short inputBufferCount) {
   const unsigned short      mark = 0135246;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -203,7 +209,7 @@ TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boot
   AltoIIOnEthernet          sender(&rom, &constants, dispatch.prom(), &hub);
   AltoIIOnEthernet          receiver(&rom, &constants, dispatch.prom(), &hub);
   BreathOfLifeProgram       packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
-  BreathOfLifeProgram       program      = sending(packetToSend.words());
+  BreathOfLifeProgram       program      = sending(packetToSend.words(), load, inputBufferCount);
   bootServer.registerReceiver(&bootServerReceiver);
   hub.plug(&bootServer);
   hub.plug(sender.port());
@@ -222,6 +228,10 @@ TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boot
   CHECK(bootServerReceiver.received()[0] == packetToSend.words());
   CHECK(readMemory(receiver.memory(), 1, packetToSend.words().size()) == packetToSend.words());
   CHECK(receiver.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
+}
+
+TEST_CASE("Two Alto IIs on an EthernetHub: a program the first one Ethernet-boots, from a packet sent once its receiver is started, starts its transmitter with SIO, and the Ethernet microcode sends the Breath-of-Life packet it points EOPLOC at, which the second one Ethernet-boots from (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
+  checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(ZEROED_LOAD, NO_INPUT_BUFFER);
 }
 
 TEST_SUITE_END();
