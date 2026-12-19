@@ -11,7 +11,6 @@
 #include "display/FrameBuffer.hpp"
 #include "display/MRTWakeupObserver.hpp"
 #include "display/NoMRTWakeupObserver.hpp"
-#include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
@@ -31,13 +30,7 @@ private:
   static const int       EVEN_FIELD_VSYNC_HALF_SCANLINES    = 4;
   static const int       ODD_FIELD_VSYNC_HALF_SCANLINES     = 5;
   static const int       FIELD_SCANLINE_STEP                = 2;
-  static const int       FRAME_SCANLINES                    = FrameBuffer::HEIGHT + EVEN_FIELD_BLANK_SCANLINES + ODD_FIELD_BLANK_SCANLINES;
-  static const long long FIELD_NANOSECONDS                  = FRAME_SCANLINES * HALF_SCANLINE_NANOSECONDS;
 
-public:
-  static const long long FIELD_CYCLES = FIELD_NANOSECONDS / AltoTiming::CYCLE_NANOSECONDS;
-
-private:
   static const Word16Field LOW_RES;
   static const Word16Field WHITE_ON_BLACK;
 

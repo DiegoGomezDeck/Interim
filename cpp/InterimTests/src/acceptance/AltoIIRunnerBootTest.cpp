@@ -9,7 +9,6 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
-#include "display/DisplayController.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
@@ -18,11 +17,12 @@
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
 #include "system/AltoII.hpp"
+#include "timing/AltoTiming.hpp"
 
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
+static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
 TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer shows the Executive's banner in Gacha12, \"Alto Executive/12\", as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk") || !AltoFonts::present())) {
   const long long           executiveCycle = 60000000;

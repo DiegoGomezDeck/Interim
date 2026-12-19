@@ -7,7 +7,6 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
-#include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -18,6 +17,7 @@
 #include "memory/XMMainMemory.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "system/AltoII.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <string>
 
@@ -26,7 +26,7 @@ TEST_SUITE_BEGIN("acceptance");
 
 static const bool        WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int         EXECUTIVE_CYCLE   = 60000000;
-static const int         FIELD_CYCLES      = (int) DisplayController::FIELD_CYCLES;
+static const int         FIELD_CYCLES      = (int) AltoTiming::FIELD_CYCLES;
 static const int         TYPIST_HOLD       = 3 * FIELD_CYCLES;
 static const int         TYPED_CYCLE       = 100000000;
 static const int         BELOW_BANNER      = 110;

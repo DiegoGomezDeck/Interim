@@ -2,18 +2,18 @@
 
 #include "AltoIIRunner.hpp"
 #include "audio/AudioDAC.hpp"
-#include "display/DisplayController.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <stdexcept>
 #include <string>
 
 
-static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
+static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
 class FailingMicroInstructionMemoryFake : public NOPMicroInstructionMemoryFake {
 private:

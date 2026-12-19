@@ -4,7 +4,6 @@
 #include "AltoIIRunner.hpp"
 #include "DiabloLights.hpp"
 #include "audio/AudioDAC.hpp"
-#include "display/DisplayController.hpp"
 #include "cpu/Task.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
@@ -14,11 +13,12 @@
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <vector>
 
 
-static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
+static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 static const int NOVA_PC      = 6;
 
 TEST_CASE("AltoIIActivity counts every cycle of an Alto whose microcode only loops in the emulator as the emulator's, the frame's cycles minus the other tasks' counted ones") {

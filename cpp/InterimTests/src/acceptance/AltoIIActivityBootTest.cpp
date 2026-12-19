@@ -12,17 +12,17 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/Task.hpp"
 #include "disk/DiskUnit.hpp"
-#include "display/DisplayController.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "timing/AltoTiming.hpp"
 
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const int FIELD_CYCLES = (int) DisplayController::FIELD_CYCLES;
+static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
 TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up to the frame's, the sector, refresh and cursor tasks run, the disk word task reads drive 0 and the Nova PC moves" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
   const int                 frames = 30;

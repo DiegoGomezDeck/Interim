@@ -5,6 +5,7 @@
 #include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
 #include "fakes/MRTWakeupObserverSpy.hpp"
+#include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -105,7 +106,7 @@ TEST_CASE("DisplayController's first vertical blank scanline comes 665 us after 
 }
 
 TEST_CASE("DisplayController tells its MRT wakeup observer of every MRT wakeup, the SWAKMRT tick the Ethernet countdown wakeup EWFCT waits for (manual 7.2, 7.3 EWFCT)") {
-  const int            frameCycles = 2 * DisplayController::FIELD_CYCLES;
+  const int            frameCycles = 2 * AltoTiming::FIELD_CYCLES;
   int                  mrtWakeups  = 0;
   DisplayRig           rig;
   MRTWakeupObserverSpy observer;
@@ -336,11 +337,6 @@ TEST_CASE("DisplayController wakes DVT every 98000 microcycles, 16.66 ms, 875 ha
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == fieldCycles);
   rig.wakeups.removeWakeup(Task::DVT);
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == fieldCycles);
-}
-
-TEST_CASE("DisplayController::FIELD_CYCLES is the 98000 microcycles of a field between two DVT wakeups, 875 half scanlines of 112 microcycles") {
-  const long long fieldCycles = DisplayController::FIELD_CYCLES;
-  CHECK(fieldCycles == 98000);
 }
 
 TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT, CURT and DVT and their first instruction does for DHT, DVT and CURT") {
