@@ -18,7 +18,7 @@ static const CGFloat TINT_ALPHA    = 0.18;
 - (instancetype)initWithKeyListener:(AltoKeyListener*)keyListener mouseButtonListener:(MouseButtonListener*)mouseButtonListener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _pasteButton  = [self pasteButtonTinted:[UIColor colorWithRed:0.54 green:0.71 blue:1 alpha:1]];
+    _pasteButton  = [self buttonTitled:@"Paste" detail:@"text → Alto" tinted:[UIColor colorWithRed:0.54 green:0.71 blue:1 alpha:1]];
     _mouseButtons = [[MouseButtonsView alloc] initWithListener:mouseButtonListener];
     _keyboard     = [[AltoKeyboardView alloc] initWithListener:keyListener];
     [self addSubview:_pasteButton];
@@ -28,17 +28,21 @@ static const CGFloat TINT_ALPHA    = 0.18;
   return self;
 }
 
-- (UIButton*)pasteButtonTinted:(UIColor*)color {
-  UIButton* paste = [UIButton buttonWithType:UIButtonTypeSystem];
-  UIColor*  muted = [UIColor colorWithRed:0.6 green:0.63 blue:0.67 alpha:1];
-  [paste setAttributedTitle:[KeyCapCaption captionWithTitle:@"Paste" detail:@"text → Alto" color:color detailColor:muted] forState:UIControlStateNormal];
-  paste.titleLabel.numberOfLines             = 2;
-  paste.titleLabel.textAlignment             = NSTextAlignmentCenter;
-  paste.titleLabel.adjustsFontSizeToFitWidth = YES;
-  paste.backgroundColor                      = [color colorWithAlphaComponent:TINT_ALPHA];
-  paste.layer.cornerRadius                   = CORNER_RADIUS;
-  paste.layer.masksToBounds                  = YES;
-  return paste;
+- (UIButton*)buttonTitled:(NSString*)title detail:(NSString*)detail tinted:(UIColor*)color {
+  UIButton* button = [UIButton buttonWithType:UIButtonTypeSystem];
+  [self caption:button title:title detail:detail tinted:color];
+  button.titleLabel.numberOfLines             = 2;
+  button.titleLabel.textAlignment             = NSTextAlignmentCenter;
+  button.titleLabel.adjustsFontSizeToFitWidth = YES;
+  button.backgroundColor                      = [color colorWithAlphaComponent:TINT_ALPHA];
+  button.layer.cornerRadius                   = CORNER_RADIUS;
+  button.layer.masksToBounds                  = YES;
+  return button;
+}
+
+- (void)caption:(UIButton*)button title:(NSString*)title detail:(NSString*)detail tinted:(UIColor*)color {
+  UIColor* muted = [UIColor colorWithRed:0.6 green:0.63 blue:0.67 alpha:1];
+  [button setAttributedTitle:[KeyCapCaption captionWithTitle:title detail:detail color:color detailColor:muted] forState:UIControlStateNormal];
 }
 
 - (void)layoutSubviews {
