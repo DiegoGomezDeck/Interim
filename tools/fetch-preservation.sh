@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly PRESERVATION="$ROOT/resources/restricted/preservation"
+readonly PRESERVATION_FILES="$ROOT/tools/preservation-files"
+
+downloaded=0
+already_present=0
+failed=0
+
+log() {
+  echo "fetch-preservation: $*"
+}
+
+size_of() {
+  wc -c < "$1" | tr -d ' '
+}
+
+sha1_of() {
+  shasum -a 1 "$1" | cut -d ' ' -f 1
+}
+
+md5_of() {
+  if command -v md5 > /dev/null; then
+    md5 -q "$1"
+  else
+    md5sum "$1" | cut -d ' ' -f 1
+  fi
+}
+
+matches() {
+  local expected="$1" actual="$2"
+  [ -z "$expected" ] || [ "$expected" = "$actual" ]
+}
+
+verifies() {
+  local file="$1" bytes="$2" sha1="$3" md5="$4"
+  matches "$bytes" "$(size_of "$file")" &&
+    matches "$sha1" "$(sha1_of "$file")" &&
+    matches "$md5" "$(md5_of "$file")"
+}
+
+fetch_file() {
+  local url="$1" target="$2" bytes="$3" sha1="$4" md5="$5"
+  log "downloading $url"
+  mkdir -p "$(dirname "$target")"
+  curl -f -L --retry 3 -C - -o "$target.part" "$url"
+  verifies "$target.part" "$bytes" "$sha1" "$md5"
+  mv "$target.part" "$target"
+  downloaded=$((downloaded + 1))
+}
+
+fetch_row() {
+  local group url path bytes sha1 md5
+  IFS=$'\t' read -r group url path bytes sha1 md5 <<< "$1"
+  fetch_file "$url" "$PRESERVATION/$group/$path" "$bytes" "$sha1" "$md5"
+}
+
+summarize() {
+  log "$downloaded downloaded, $already_present already present, $failed failed"
+}
+
+main() {
+  local row
+  while IFS= read -r row; do
+    fetch_row "$row"
+  done < "$PRESERVATION_FILES"
+  summarize
+}
+
+main "$@"

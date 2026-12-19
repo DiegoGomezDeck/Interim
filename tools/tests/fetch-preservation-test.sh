@@ -1,0 +1,127 @@
+#!/bin/bash
+
+set -euo pipefail
+
+TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
+SANDBOX="$(mktemp -d)"
+FAKE_BIN="${SANDBOX}/bin"
+RECORDED_DOWNLOADS="${SANDBOX}/downloads"
+PRESERVATION="${SANDBOX}/resources/restricted/preservation"
+DATA="${SANDBOX}/tools/preservation-files"
+FAILURES=0
+
+trap 'rm -rf "${SANDBOX}"' EXIT
+
+installRecordingCurl() {
+   mkdir -p "${FAKE_BIN}"
+   cat > "${FAKE_BIN}/curl" <<SCRIPT
+#!/bin/bash
+options=()
+while [ "\$#" -gt 1 ]; do
+   if [ "\$1" == "-o" ]; then
+      target="\$2"
+      shift 2
+   else
+      options+=("\$1")
+      shift
+   fi
+done
+url="\$1"
+echo "\${url} \${options[*]}" >> "${RECORDED_DOWNLOADS}"
+printf 'file at %s\n' "\${url}" > "\${target}"
+SCRIPT
+   chmod +x "${FAKE_BIN}/curl"
+}
+
+installSandboxedScript() {
+   mkdir -p "${SANDBOX}/tools"
+   cp "${ROOT}/tools/fetch-preservation.sh" "${SANDBOX}/tools/"
+   : > "${DATA}"
+}
+
+contentOf() {
+   printf 'file at %s\n' "$1"
+}
+
+sha1Of() {
+   shasum -a 1 | cut -d ' ' -f 1
+}
+
+md5Of() {
+   if command -v md5 > /dev/null; then
+      md5 -q
+   else
+      md5sum | cut -d ' ' -f 1
+   fi
+}
+
+addRow() {
+   local group="$1" url="$2" path="$3"
+   local content
+   content="$(contentOf "${url}")"
+   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${group}" "${url}" "${path}" \
+      "$(printf '%s\n' "${content}" | wc -c | tr -d ' ')" \
+      "$(printf '%s\n' "${content}" | sha1Of)" \
+      "$(printf '%s\n' "${content}" | md5Of)" >> "${DATA}"
+}
+
+runFetch() {
+   rm -f "${RECORDED_DOWNLOADS}"
+   PATH="${FAKE_BIN}:${PATH}" bash "${SANDBOX}/tools/fetch-preservation.sh" "$@"
+}
+
+report() {
+   local passed="$1" test="$2" detail="$3"
+   if [ "${passed}" == "yes" ]; then
+      echo "ok: ${test}"
+   else
+      echo "FAILED: ${test}"
+      echo "   ${detail}"
+      FAILURES=$((FAILURES + 1))
+   fi
+}
+
+assertEquals() {
+   local actual="$1" expected="$2" test="$3"
+   if [ "${actual}" == "${expected}" ]; then
+      report yes "${test}" ""
+   else
+      report no "${test}" "expected \"${expected}\", got \"${actual}\""
+   fi
+}
+
+assertContains() {
+   local text="$1" expected="$2" test="$3"
+   if grep -qxF -- "${expected}" <<< "${text}"; then
+      report yes "${test}" ""
+   else
+      report no "${test}" "expected the line \"${expected}\" in: ${text}"
+   fi
+}
+
+assertMissing() {
+   local file="$1" test="$2"
+   if [ ! -e "${file}" ]; then
+      report yes "${test}" ""
+   else
+      report no "${test}" "expected no ${file}"
+   fi
+}
+
+MANUAL_URL="https://archive.org/download/item/Alto Manual!1.pdf"
+MANUAL_PATH="bitsavers/pdf/Alto Manual!1.pdf"
+
+installRecordingCurl
+installSandboxedScript
+addRow schematics-manuals "${MANUAL_URL}" "${MANUAL_PATH}"
+
+STATUS=0
+OUTPUT="$(runFetch 2>&1)" || STATUS=$?
+assertEquals "${STATUS}" "0" "fetch-preservation succeeds when every file downloads and verifies"
+assertEquals "$(cat "${PRESERVATION}/schematics-manuals/${MANUAL_PATH}" 2>&1)" "$(contentOf "${MANUAL_URL}")" "fetch-preservation places a file with spaces and ! in restricted/preservation/<group>/<path>"
+assertContains "$(cat "${RECORDED_DOWNLOADS}" 2>&1)" "${MANUAL_URL} -f -L --retry 3 -C -" "fetch-preservation fails on HTTP errors, follows redirects, retries and resumes"
+assertMissing "${PRESERVATION}/schematics-manuals/${MANUAL_PATH}.part" "fetch-preservation keeps no .part of a verified download"
+assertContains "${OUTPUT}" "fetch-preservation: 1 downloaded, 0 already present, 0 failed" "fetch-preservation sums up what it did"
+
+[ "${FAILURES}" -eq 0 ]
