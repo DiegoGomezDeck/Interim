@@ -349,6 +349,26 @@ TEST_CASE("DiskController KADR_ with KDATA[15] asks for a restore: STROBE then s
   CHECK_FALSE(controller.strobon());
 }
 
+TEST_CASE("DiskController takes the restore from the address of each command, as SENDADR transmits KDATA[4-12] and KDATA[15] with every STROBE (Alto Hardware Manual p.47): after a restore with the arm at cylinder 0, the next KADR_ without KDATA[15] seeks its own cylinder") {
+  const unsigned short restore   = 1;
+  const unsigned short cylinder5 = 5 << 3;
+  const unsigned short sendadr   = 02000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(restore);
+  controller.loadKADR(0);
+  controller.strobe();
+  controller.loadKDATA(cylinder5);
+  controller.loadKADR(0);
+  controller.strobe();
+  CHECK(controller.strobon());
+}
+
 TEST_CASE("DiskController forgets the restore once a seek arrives") {
   const unsigned short cylinder2       = 2 << 3;
   const unsigned short restore         = 1;

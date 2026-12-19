@@ -87,9 +87,7 @@ void DiskController::loadKADR(unsigned short bus) {
   _dataTransfer    = !C_14.isSetIn(_kadr);
   _selectedDrive   = drive(A_14.isSetIn(_kdata) ? DiskUnit::DP1 : DiskUnit::DP0);
   _selectedDrive->selectHead(DiskAddress::fromRDA(_kdata).head());
-  if (A_15.isSetIn(_kdata)) {
-    _restore = true;
-  }
+  _restore         = A_15.isSetIn(_kdata);
 }
 
 void DiskController::loadKCOMM(unsigned short bus) {
