@@ -1,0 +1,58 @@
+#include "doctest.h"
+
+#include "AntialiasedScaling.hpp"
+#include "EdgePanels.hpp"
+#include "PanelThicknesses.hpp"
+
+
+static const PageSize IPAD_11(834, 1194);
+static const PageSize IPAD_MINI(744, 1133);
+static const PageSize IPAD_9TH(768, 1024);
+static const PageSize IPAD_13(1024, 1366);
+static const PageSize IPAD_11_WIDE(1194, 834);
+static const PageSize IPHONE_SE(375, 667);
+static const PageSize IPHONE_15(393, 759);
+
+static void checkIPadThicknesses(const PageSize& page) {
+  const PanelThicknesses thicknesses(page);
+  CHECK(thicknesses.keyboardPanel() == doctest::Approx(280));
+  CHECK(thicknesses.keysetPanel() == doctest::Approx(300));
+  CHECK(thicknesses.rightPanel() == doctest::Approx(360));
+}
+
+TEST_CASE("PanelThicknesses gives an 11-inch iPad in portrait the panels it always had: 280 points for the keyboard, 300 for the keyset and 360 for the right panel") {
+  checkIPadThicknesses(IPAD_11);
+}
+
+TEST_CASE("PanelThicknesses gives every iPad the same panels, from the iPad mini, the narrowest, to the 13-inch iPad, and in landscape too") {
+  checkIPadThicknesses(IPAD_MINI);
+  checkIPadThicknesses(IPAD_9TH);
+  checkIPadThicknesses(IPAD_13);
+  checkIPadThicknesses(IPAD_11_WIDE);
+}
+
+TEST_CASE("PanelThicknesses narrows the panels with the page on a page narrower than an iPad mini, as an iPhone SE's") {
+  const PanelThicknesses thicknesses(IPHONE_SE);
+  CHECK(thicknesses.keyboardPanel() == doctest::Approx(225));
+  CHECK(thicknesses.keysetPanel() == doctest::Approx(168.75));
+  CHECK(thicknesses.rightPanel() == doctest::Approx(337.5));
+}
+
+TEST_CASE("PanelThicknesses narrows the panels of an iPhone 15 by its width") {
+  const PanelThicknesses thicknesses(IPHONE_15);
+  CHECK(thicknesses.keyboardPanel() == doctest::Approx(235.8));
+  CHECK(thicknesses.keysetPanel() == doctest::Approx(176.85));
+  CHECK(thicknesses.rightPanel() == doctest::Approx(353.7));
+}
+
+TEST_CASE("PanelThicknesses leaves the antialiased screen of an iPhone SE most of the page's width with the keyboard open") {
+  const PanelThicknesses   thicknesses(IPHONE_SE);
+  const PageRect           page(0, 0, IPHONE_SE.width(), IPHONE_SE.height());
+  const AntialiasedScaling scaling;
+  EdgePanels               panels;
+  panels.add(Edge::BOTTOM, thicknesses.keyboardPanel());
+  panels.open(Edge::BOTTOM);
+  const PageRect screen = scaling.screenIn(page, panels.freeIn(page), PageSize(606, 808), 2);
+  CHECK(screen.width() == doctest::Approx(331.5));
+  CHECK(screen.height() == doctest::Approx(442));
+}
