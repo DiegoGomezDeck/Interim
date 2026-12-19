@@ -112,7 +112,12 @@ unpack_compressed_disks() {
 
 build_par() {
   fetch_repository "$PALO_URL" "$PALO_COMMIT" "$PALO"
-  cc -O2 -I"$PALO/src" -o "$PAR" "$PALO/src/par.c" "$PALO"/src/fs/*.c "$PALO/src/common/utils.c"
+  compile_par "$PALO/src/par.c" "$PAR"
+}
+
+compile_par() {
+  local main="$1" binary="$2"
+  cc -O2 -I"$PALO/src" -o "$binary" "$main" "$PALO"/src/fs/*.c "$PALO/src/common/utils.c"
 }
 
 convert_copydisks() {
