@@ -28,6 +28,7 @@ readonly CONVERTED_DISKS="$CACHE/converted-disks"
 readonly BITSAVERS_DOCUMENTS="$ROOT/tools/bitsavers-documents"
 readonly GITHUB_DISKS="$ROOT/tools/github-disks"
 readonly CHM_COPYDISKS="$ROOT/tools/chm-copydisks"
+readonly CHM_ORPHAN_PAGES="$ROOT/tools/chm-copydisk-orphan-pages"
 readonly DOWNLOADS="$CACHE/downloads"
 
 log() {
@@ -120,9 +121,20 @@ convert_copydisks() {
   while read -r copydisk name sha256; do
     image="$CONVERTED_DISKS/$name"
     cp "$RESTRICTED/chm/$copydisk" "$image"
+    free_orphan_pages "$copydisk" "$image"
     "$PAR" -1 "$image" -ibfs -wfp -rw > "$image.log"
     verify_conversion "$copydisk" "$image" "$sha256" || return 1
   done < "$CHM_COPYDISKS"
+}
+
+free_orphan_pages() {
+  local copydisk="$1" image="$2"
+  local listed offset
+  while read -r listed offset; do
+    if [ "$listed" = "$copydisk" ]; then
+      printf '\377\377\377\377\377\377' | dd of="$image" bs=1 seek="$offset" conv=notrunc 2> /dev/null
+    fi
+  done < "$CHM_ORPHAN_PAGES"
 }
 
 verify_conversion() {

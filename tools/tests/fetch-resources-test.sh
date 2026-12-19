@@ -57,6 +57,7 @@ installSandboxedScript() {
    while read -r copydisk name sha256; do
       echo "${copydisk} ${name} $(printf 'copydisk %s\nconverted\n' "${copydisk}" | shasum -a 256 | cut -d ' ' -f 1)"
    done < "${ROOT}/tools/chm-copydisks" > "${SANDBOX}/tools/chm-copydisks"
+   touch "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 }
 
 installFakePar() {
@@ -346,6 +347,34 @@ STATUS=0
 OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "convert_copydisks fails when a converted disk does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: Indigo/BasicDisks/NonProg.BFS!16 does not convert to the pinned sha256 $(grep -F " NonProg-BFS.dsk " "${SANDBOX}/tools/chm-copydisks" | cut -d ' ' -f 3)" "convert_copydisks names the copydisk that does not convert to its pinned sha256"
+
+EXPECTED_ORPHAN_PAGES="Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1043640
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1061328
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1080624
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1106352
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1118144
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1135832
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1151912
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1176568
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1194792
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1202296
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1210872
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1218376
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1230704
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1245176
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1251072
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1255896
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1256432
+Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1258040"
+
+assertEquals "$(cat "${ROOT}/tools/chm-copydisk-orphan-pages" 2>&1)" "${EXPECTED_ORPHAN_PAGES}" "tools/chm-copydisk-orphan-pages pins the offset of the label of each page that a CHM copydisk keeps in a file it no longer reaches"
+
+installFakeCopydisks
+echo "Indigo/BasicDisks/BcplProg.BFS!13 9" > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
+runConvertCopydisks > /dev/null 2>&1 || true
+{ printf 'copydisk \377\377\377\377\377\377'; printf 'Indigo/BasicDisks/BcplProg.BFS!13\nconverted\n' | tail -c +7; } > "${SANDBOX}/freed-copydisk"
+assertEquals "$(cmp "${CACHE}/converted-disks/BcplProg.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "" "convert_copydisks frees the orphan pages of a copydisk before par converts it: it sets the version and the serial number of their labels to all ones, as a free page has"
+: > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 
 echo "${XMST76_URL}" > "${DIFFERENT_URLS}"
 rm -f "${DOWNLOADS}/github/xmst76.dsk44"
