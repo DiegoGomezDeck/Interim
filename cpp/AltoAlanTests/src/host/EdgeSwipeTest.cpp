@@ -60,3 +60,9 @@ TEST_CASE("EdgeSwipe from the edge of an open panel changes nothing, as it is al
   panels.open(Edge::RIGHT);
   CHECK(changeOf(EdgeSwipe(PagePoint(790, 500), PagePoint(-60, 0)), panels).isNone());
 }
+
+TEST_CASE("EdgeSwipe on a pinned panel back towards its edge changes nothing, as a pinned panel stays open") {
+  EdgePanels panels = threePanels();
+  panels.pin(Edge::RIGHT);
+  CHECK(changeOf(EdgeSwipe(PagePoint(610, 500), PagePoint(60, 0)), panels).isNone());
+}
