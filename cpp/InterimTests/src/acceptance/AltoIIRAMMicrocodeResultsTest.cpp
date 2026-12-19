@@ -2,11 +2,9 @@
 
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/AltoIIDisks.hpp"
-#include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "acceptance/PackFileWords.hpp"
-#include "acceptance/SettledScreen.hpp"
 #include "acceptance/WrittenMicrocode.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
@@ -20,7 +18,6 @@
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/KeySchedule.hpp"
-#include "input/MouseButton.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
@@ -36,109 +33,10 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const bool WITHOUT_GAMES      = !AltoIIPROMs::present() || !AltoIIDisks::present("games.dsk");
-static const int  FIELD_CYCLES       = 98039;
-static const int  SETTLING_FIELDS    = 10;
-static const int  SETTLED_FIELDS     = 8;
-static const int  KEY_DOWN_CYCLES    = 200000;
-static const int  KEY_UP_CYCLES      = 200000;
-static const int  GAMES_TYPING       = 80000000;
-static const char CONTRALTO_2[]      = "ContrAlto 2";
-static const char SALTO[]            = "SALTO";
-
-struct OracleScreen {
-  const char*  oracle;
-  unsigned int frame;
-};
-
-struct OracleControlRAM {
-  const char*  oracle;
-  unsigned int controlRAM;
-};
-
-enum class MouseAction {
-  MOVE,
-  PRESS,
-  RELEASE
-};
-
-struct MouseEvent {
-  int         cycle;
-  MouseAction action;
-  int         dx;
-  int         dy;
-  MouseButton button;
-};
-
-class SettlingRun {
-private:
-  AltoII&           _alto;
-  InputDevices&     _devices;
-  KeySchedule&      _keys;
-  const MouseEvent* _mouseEvents;
-  const int         _mouseEventCount;
-  SteadyClock       _clock;
-  CycleProgress     _progress;
-  SettledScreen     _screen;
-  int               _cycle;
-  int               _nextMouseEvent;
-
-  void playMouseUntil(int cycle) {
-    for (; _nextMouseEvent < _mouseEventCount && _mouseEvents[_nextMouseEvent].cycle <= cycle; _nextMouseEvent++) {
-      const MouseEvent& event = _mouseEvents[_nextMouseEvent];
-      if (event.action == MouseAction::MOVE) {
-        _devices.mouseMoved(event.dx, event.dy);
-      } else if (event.action == MouseAction::PRESS) {
-        _devices.mouseButtonDown(event.button);
-      } else {
-        _devices.mouseButtonUp(event.button);
-      }
-    }
-  }
-
-public:
-  SettlingRun(AltoII& alto, InputDevices& devices, KeySchedule& keys, const MouseEvent* mouseEvents, int mouseEventCount, int cycles) :
-    _alto(alto),
-    _devices(devices),
-    _keys(keys),
-    _mouseEvents(mouseEvents),
-    _mouseEventCount(mouseEventCount),
-    _clock(),
-    _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
-    _screen(SETTLING_FIELDS, SETTLED_FIELDS),
-    _cycle(0),
-    _nextMouseEvent(0)
-  {
-  }
-
-  void runUntil(int cycle) {
-    for (; _cycle < cycle; _cycle++) {
-      _keys.playUntil(_cycle);
-      playMouseUntil(_cycle);
-      if (_cycle % FIELD_CYCLES == 0) {
-        _screen.sample(AltoIIHashes::frame(_alto.frameBuffer()));
-      }
-      _alto.cycle();
-      _progress.cycled();
-    }
-  }
-
-  void checkResult(const std::string& png, const OracleScreen* screens, int screenCount, const OracleControlRAM* controlRAMs, int controlRAMCount) {
-    const std::string path = InterimOutputs::path(png);
-    FrameBufferPNGFile::write(path, _alto.frameBuffer());
-    MESSAGE("the screen at microcycle " << _cycle << " is in " << path);
-    CHECK(_screen.hasSettled());
-    for (int screen = 0; screen < screenCount; screen++) {
-      INFO("oracle: " << std::string(screens[screen].oracle));
-      CHECK(_screen.frame() == screens[screen].frame);
-    }
-    for (int controlRAM = 0; controlRAM < controlRAMCount; controlRAM++) {
-      INFO("oracle: " << std::string(controlRAMs[controlRAM].oracle));
-      CHECK(AltoIIHashes::controlRAM(_alto.processor().controlRAM()) == controlRAMs[controlRAM].controlRAM);
-    }
-  }
-
-};
+static const bool WITHOUT_GAMES   = !AltoIIPROMs::present() || !AltoIIDisks::present("games.dsk");
+static const int  KEY_DOWN_CYCLES = 200000;
+static const int  KEY_UP_CYCLES   = 200000;
+static const int  GAMES_TYPING    = 80000000;
 
 class RAMMicrocodeRun {
 private:
