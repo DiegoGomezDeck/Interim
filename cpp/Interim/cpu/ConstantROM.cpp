@@ -1,10 +1,9 @@
 #include "ConstantROM.hpp"
 
 #include "cpu/AltoIIConstantPROMs.hpp"
+#include "cpu/PROMNibbles.hpp"
 #include "words/Bits.hpp"
 #include "words/Word16.hpp"
-
-#include <stdexcept>
 
 
 ConstantROM::ConstantROM(const PROMImages* proms)
@@ -30,9 +29,7 @@ void ConstantROM::assemble(const PROMImages* proms, const ConstantPROMs* constan
 void ConstantROM::load(const PROMImages* proms, const ConstantPROMs* constantPROMs, int prom) {
   const std::string name  = constantPROMs->prom(prom);
   const int         shift = Word16::BITS - NIBBLE_BITS - NIBBLE_BITS * prom;
-  if (proms->size(name) != CONSTANTS) {
-    throw std::logic_error("a constant PROM holds 256 nibbles");
-  }
+  PROMNibbles::require(proms, name, CONSTANTS, "constant");
   for (int address = 0; address < CONSTANTS; address++) {
     const unsigned int nibble = Bits::reversed(constantPROMs->bits(proms->read(name, promAddress(address)) & NIBBLE), NIBBLE_BITS);
     _constants[address] = Word16::fromUnsignedInt(_constants[address] | (nibble << shift));
