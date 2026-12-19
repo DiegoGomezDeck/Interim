@@ -1557,7 +1557,7 @@ TEST_CASE("Processor BUS+SKIP adds the emulator's SKIP flip flop to the BUS (man
   CHECK(processor.registers().l() == incremented);
 }
 
-TEST_CASE("Processor ignores TASK in the first microinstruction of a task after a switch, as ContrAlto observed on the hardware") {
+TEST_CASE("Processor honours TASK in the first microinstruction of a task after a switch, as CURT's XPREG_ CURX, TASK; CSR_ CURDATA, :CURT expects (manual 2.4: only two consecutive TASKs are illegal)") {
   const int                  d = 010;
   const int                  k = 020;
   MicroInstructionMemoryFake memory;
@@ -1570,7 +1570,7 @@ TEST_CASE("Processor ignores TASK in the first microinstruction of a task after 
   processor.cycle();
   processor.priorityEncoder()->assertWakeup(Task::DWT);
   processor.cycle();
-  CHECK(processor.currentTask() == Task::KSEC);
+  CHECK(processor.currentTask() == Task::DWT);
 }
 
 static void runFirstKSECInstruction(Processor& processor) {

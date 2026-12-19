@@ -60,7 +60,6 @@ private:
   Task                                _currentTask;
   Task                                _onDeckTask;
   int                                 _onDeckAddress;
-  Task                                _lastExecutedTask;
   NoClockStopObserver                 _noClockStopObserver;
   ClockStopObserver*                  _clockStopObserver;
   bool                                _halted;
@@ -79,8 +78,6 @@ private:
   bool loadsMD(const MicroInstruction& instruction) const;
 
   void fetch();
-
-  bool switchesTask(const MicroInstruction& instruction, Task task) const;
 
   bool usesRAMRelatedFunctions(Task task) const;
 

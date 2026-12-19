@@ -27,7 +27,6 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _currentTask(Task::EMULATOR),
   _onDeckTask(Task::EMULATOR),
   _onDeckAddress(0),
-  _lastExecutedTask(Task::EMULATOR),
   _noClockStopObserver(),
   _clockStopObserver(&_noClockStopObserver),
   _halted(false),
@@ -148,10 +147,9 @@ void Processor::cycle() {
   if (_onDeckTask != executingTask) {
     taskSpecificFunctions(_onDeckTask)->switchedTo();
   }
-  if (switchesTask(instruction, executingTask)) {
+  if (instruction.f1() == SpecialFunction1::TASK) {
     _currentTask = _priorityEncoder.highestPriorityTask();
   }
-  _lastExecutedTask = executingTask;
 }
 
 bool Processor::haltsAt(const MicroInstruction& instruction, Task task) {
@@ -229,10 +227,6 @@ void Processor::startTasksAtTheirNumbers() {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
     _mpc[task] = task;
   }
-}
-
-bool Processor::switchesTask(const MicroInstruction& instruction, Task task) const {
-  return instruction.f1() == SpecialFunction1::TASK && task == _lastExecutedTask;
 }
 
 bool Processor::usesRAMRelatedFunctions(Task task) const {
