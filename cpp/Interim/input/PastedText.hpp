@@ -4,6 +4,7 @@
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
 #include "input/KeyboardCharacters.hpp"
+#include "input/RingIndex.hpp"
 
 
 class PastedText {
@@ -18,19 +19,12 @@ private:
   const KeyboardCharacters _characters;
   AltoKey                  _keys[CAPACITY];
   bool                     _shifted[CAPACITY];
-  int                      _first;
-  int                      _count;
+  RingIndex                _ring;
   bool                     _afterCarriageReturn;
-
-  int slot(int index) const;
-
-  bool isFull() const;
 
   void addKeystroke(AltoKey key, bool shifted);
 
   void typeFirstOn(InputPacer* pacer) const;
-
-  void removeFirst();
 
 public:
   PastedText();
