@@ -121,11 +121,16 @@ convert_copydisks() {
     image="$CONVERTED_DISKS/$name"
     cp "$RESTRICTED/chm/$copydisk" "$image"
     "$PAR" -1 "$image" -ibfs -wfp -rw > "$image.log"
-    if [ "$(sha256_of "$image")" != "$sha256" ]; then
-      log "$copydisk does not convert to the pinned sha256 $sha256" >&2
-      return 1
-    fi
+    verify_conversion "$copydisk" "$image" "$sha256" || return 1
   done < "$CHM_COPYDISKS"
+}
+
+verify_conversion() {
+  local copydisk="$1" image="$2" sha256="$3"
+  if [ "$(sha256_of "$image")" != "$sha256" ]; then
+    log "$copydisk does not convert to the pinned sha256 $sha256" >&2
+    return 1
+  fi
 }
 
 place_disk() {
