@@ -501,7 +501,7 @@ TEST_CASE("DiskController KSTAT_ loads KSTAT[12-15] from BUS[12-15], but ORs BUS
   CHECK((controller.kstat() & lowBits) == chsmAndRest);
 }
 
-TEST_CASE("DiskController NFER tells there is no fatal error in the latches: none of SEEKFAIL, NOTRDY, DATALATE, and the drive ready (ContrAlto 2's simplification)") {
+TEST_CASE("DiskController NFER tells there is no fatal error in the latches: none of SEEKFAIL, NOTRDY, DATALATE, and a pack in the selected drive (ContrAlto 2)") {
   const int            seclateCycle = 507;
   DiskPackFake         pack;
   Scheduler            scheduler;
@@ -515,6 +515,23 @@ TEST_CASE("DiskController NFER tells there is no fatal error in the latches: non
   run(scheduler, seclateCycle);
   CHECK_FALSE(controller.nfer());
   controller.clrstat();
+  CHECK(controller.nfer());
+}
+
+TEST_CASE("DiskController NFER does not take a seek in progress for a fatal error: the drive is not ready to accept a command (SWRNRDY) but no latch holds an error, as the hardware's KFER is RDYLAT, SEQERR or not SEEKOK (MAME a2disk.cpp) and the microcode's WHYNRDY waits for the next sector on NFER (AltoIICode3.mu; Alto Hardware Manual p.48 NFER: fatal error in latches)") {
+  const unsigned short cylinder2 = 2 << 3;
+  const unsigned short sendadr   = 02000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(cylinder2);
+  controller.strobe();
+  CHECK(controller.swrnrdy());
   CHECK(controller.nfer());
 }
 

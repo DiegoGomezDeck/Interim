@@ -168,7 +168,7 @@ bool DiskController::swrnrdy() const {
 }
 
 bool DiskController::nfer() const {
-  return (_kstat & FATAL_ERRORS) == 0 && isReady();
+  return (_kstat & FATAL_ERRORS) == 0 && _selectedDrive->isLoaded();
 }
 
 bool DiskController::isReady() const {
