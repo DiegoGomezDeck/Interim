@@ -65,7 +65,7 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
 - Runs: `RunCatalogue`, the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/InterimPlatform` reads a
   folder on the device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without
   `index.json`; a run it cannot read is left out and its reason is in `problems()`. `RunJSON` reads a run file
-  (`FlatJSONObject`: an object of strings, booleans or null) into a `Run` with the web's defaults (`Alto II XM`, `1K`,
+  (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, flat) into a `Run` with the web's defaults (`Alto II XM`, `1K`,
   not featured) and refuses with alto.html's words one that is not JSON, has no `drive0`, names an unknown `system` or
   `controlRAM`, or says a `featured` other than true or false. `RunSelection` is the rows a list of runs shows: the
   featured runs of a `RunCatalogue`, in its order, or all of them once toggled (`toggleTitle()`: `Show all runs (N)`,

@@ -4,15 +4,20 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 
 class FlatJSONObject {
 private:
-  const std::string                  _json;
-  size_t                             _at;
-  std::map<std::string, std::string> _texts;
-  std::set<std::string>              _nulls;
-  std::map<std::string, bool>        _booleans;
+  const std::string                                  _json;
+  const bool                                         _element;
+  size_t                                             _at;
+  std::map<std::string, std::string>                 _texts;
+  std::set<std::string>                              _nulls;
+  std::map<std::string, bool>                        _booleans;
+  std::map<std::string, std::vector<FlatJSONObject>> _lists;
+
+  FlatJSONObject(const std::string& json, size_t at);
 
   void readObject();
 
@@ -21,6 +26,10 @@ private:
   void readMember();
 
   void readValue(const std::string& key);
+
+  void readList(const std::string& key);
+
+  void readElement(std::vector<FlatJSONObject>& list);
 
   void forget(const std::string& key);
 
@@ -60,6 +69,10 @@ public:
   const std::string& text(const std::string& key) const;
 
   std::string textOr(const std::string& key, const std::string& otherwise) const;
+
+  bool isList(const std::string& key) const;
+
+  const std::vector<FlatJSONObject>& list(const std::string& key) const;
 
 };
 

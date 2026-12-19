@@ -3,6 +3,7 @@
 #include "FlatJSONObject.hpp"
 
 #include <stdexcept>
+#include <vector>
 
 
 TEST_CASE("FlatJSONObject reads the text of each key of an object of strings") {
@@ -119,11 +120,68 @@ TEST_CASE("FlatJSONObject refuses a key that is not a string and a missing colon
   CHECK_THROWS_WITH_AS(FlatJSONObject("{\"name\" \"Games\"}"), "expected : at character 9", std::invalid_argument);
 }
 
-TEST_CASE("FlatJSONObject refuses a value that is not a string, a boolean or null, as numbers and nested objects") {
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"cylinders\": 203}"), "expected a string, true, false or null at character 15", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"on\": True}"), "expected a string, true, false or null at character 8", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"run\": {}}"), "expected a string, true, false or null at character 9", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"drive1\": nul}"), "expected a string, true, false or null at character 12", std::invalid_argument);
+TEST_CASE("FlatJSONObject refuses a value that is not a string, a boolean, null or a list of objects, as numbers and nested objects") {
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"cylinders\": 203}"), "expected a string, true, false, null or a list at character 15", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"on\": True}"), "expected a string, true, false, null or a list at character 8", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"run\": {}}"), "expected a string, true, false, null or a list at character 9", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"drive1\": nul}"), "expected a string, true, false, null or a list at character 12", std::invalid_argument);
+}
+
+TEST_CASE("FlatJSONObject reads a list of flat objects, in order") {
+  const FlatJSONObject                object("{\"commands\": [{\"label\": \"Help\", \"text\": \"?\"}, {\"label\": \"Smalltalk\", \"text\": \"resume xmsmall.boot\", \"shown\": true}]}");
+  const std::vector<FlatJSONObject>& commands = object.list("commands");
+  REQUIRE(commands.size() == 2);
+  CHECK(commands[0].text("label") == "Help");
+  CHECK(commands[0].text("text") == "?");
+  CHECK(commands[1].text("text") == "resume xmsmall.boot");
+  CHECK(commands[1].boolean("shown"));
+}
+
+TEST_CASE("FlatJSONObject reads an empty list, with the whitespace JSON allows") {
+  const FlatJSONObject object("{\"commands\": [ \n ], \"name\": \"Games\"}");
+  CHECK(object.list("commands").empty());
+  CHECK(object.text("name") == "Games");
+  const FlatJSONObject spaced("{\"commands\": [ {} ,\n\t{\"text\": \"?\"} ]}");
+  CHECK(spaced.list("commands").size() == 2);
+}
+
+TEST_CASE("FlatJSONObject knows the keys whose value is a list, and tells them from a text, a boolean or null") {
+  const FlatJSONObject object("{\"commands\": [], \"name\": \"Games\", \"featured\": true, \"drive1\": null}");
+  CHECK(object.has("commands"));
+  CHECK(object.isList("commands"));
+  CHECK_FALSE(object.isNull("commands"));
+  CHECK_FALSE(object.isBoolean("commands"));
+  CHECK_FALSE(object.isList("name"));
+  CHECK_FALSE(object.isList("featured"));
+  CHECK_FALSE(object.isList("drive1"));
+  CHECK_FALSE(object.isList("help"));
+}
+
+TEST_CASE("FlatJSONObject keeps the last value of a key given twice, a list or not") {
+  const FlatJSONObject toText("{\"commands\": [], \"commands\": \"?\"}");
+  CHECK_FALSE(toText.isList("commands"));
+  CHECK(toText.text("commands") == "?");
+  const FlatJSONObject toList("{\"commands\": null, \"commands\": [{}]}");
+  CHECK(toList.isList("commands"));
+  CHECK_FALSE(toList.isNull("commands"));
+}
+
+TEST_CASE("FlatJSONObject refuses the list of a key whose value is not one") {
+  const FlatJSONObject object("{\"name\": \"Games\"}");
+  CHECK_THROWS_AS(object.list("name"), std::out_of_range);
+  CHECK_THROWS_AS(object.list("commands"), std::out_of_range);
+}
+
+TEST_CASE("FlatJSONObject refuses a list of anything but flat objects, saying where it stopped") {
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [\"?\"]}"), "expected { at character 15", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{\"steps\": []}]}"), "expected a string, true, false or null at character 25", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{\"text\": 1}]}"), "expected a string, true, false or null at character 24", std::invalid_argument);
+}
+
+TEST_CASE("FlatJSONObject refuses a list that does not end or ends in a comma") {
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{}"), "expected , or ] at character 17", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{} {}]}"), "expected , or ] at character 18", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{},]}"), "expected { at character 18", std::invalid_argument);
 }
 
 TEST_CASE("FlatJSONObject refuses a trailing comma, as JSON does") {

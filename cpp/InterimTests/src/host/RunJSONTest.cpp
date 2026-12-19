@@ -80,7 +80,7 @@ TEST_CASE("Run gives the control memory its control RAM names") {
 
 TEST_CASE("RunJSON refuses a run that is not JSON, as alto.html does, saying why") {
   CHECK_THROWS_WITH_AS(RunJSON::read("broken.json", "{\"drive0\": "),
-                       "the run broken.json is not JSON (expected a string, true, false or null at character 12)", std::invalid_argument);
+                       "the run broken.json is not JSON (expected a string, true, false, null or a list at character 12)", std::invalid_argument);
 }
 
 TEST_CASE("RunJSON refuses a run with no drive0, as alto.html does") {
