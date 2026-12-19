@@ -124,14 +124,6 @@ PriorityEncoder* Processor::priorityEncoder() {
   return &_priorityEncoder;
 }
 
-void Processor::assertWakeup(Task task) {
-  _priorityEncoder.assertWakeup(task);
-}
-
-void Processor::removeWakeup(Task task) {
-  _priorityEncoder.removeWakeup(task);
-}
-
 void Processor::cycle() {
   const MicroInstruction& instruction      = *_onDeck;
   const Task              executingTask    = _onDeckTask;

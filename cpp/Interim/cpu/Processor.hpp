@@ -174,10 +174,6 @@ public:
 
   PriorityEncoder* priorityEncoder();
 
-  void assertWakeup(Task task);
-
-  void removeWakeup(Task task);
-
   void cycle();
 
 };
