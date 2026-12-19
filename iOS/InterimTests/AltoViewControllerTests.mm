@@ -123,6 +123,12 @@ static Run blankRun() {
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, blueDown));
 }
 
+- (void)testShowsTheSmalltalkDesktopAroundTheScreen {
+  UIWindow* window = [self windowShowingTheController];
+  XCTAssertTrue(CGColorGetPattern(_controller.view.backgroundColor.CGColor) != NULL);
+  window.hidden = YES;
+}
+
 - (void)testShowsTheScreenOnTheWholePageWhileThePanelsAreClosed {
   [self layOutThePage];
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(_screenView.frame));
@@ -377,6 +383,15 @@ static Run blankRun() {
     }
   }
   return nil;
+}
+
+- (UIWindow*)windowShowingTheController {
+  UIWindowScene* scene  = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
+  UIWindow*      window = [[UIWindow alloc] initWithWindowScene:scene];
+  window.rootViewController = _controller;
+  window.hidden             = NO;
+  [window layoutIfNeeded];
+  return window;
 }
 
 - (void)layOutThePage {

@@ -11,7 +11,7 @@ Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePa
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
 with the handle that faces the screen) back towards the edge hides it, and several may be open at once. The bottom and
 left panels are docked: the screen sits at the top of the page they leave free, below the status bar or the Dynamic
-Island, centred across, and all the black room goes below it, so the keyboard opens below the screen without moving it
+Island, centred across, and all the room left goes below it, so the keyboard opens below the screen without moving it
 while it fits; when it does not, the antialiased screen shrinks, in its proportions, into the page left free, still at
 its top, and the pixel perfect one keeps its size, at the top, under the keyboard. On an iPhone 16 Pro Max (440 by 956
 points, 62 above the page and 34 below) the antialiased screen is 440 by 587 points at the top of the page, 62 points
@@ -35,9 +35,10 @@ points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
 
 ## Info
 
-The black room the screen leaves shows what alto.html's header and side panel show (`InfoView`): the run's name, its
-Alto and control RAM, its description and help, with the commands between backticks in a monospaced font, the packs in
-its drives, and how the fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
+The room the screen leaves, the Smalltalk desktop (`DesktopDither`: black and white checks of one point, as the web
+pages), shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
+description and help, with the commands between backticks in a monospaced font, the packs in its drives, and how the
+fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
 at its speed once a second (in red below real time), or where it halted. It takes the largest room around the screen in
 the page the panels leave free (`InfoArea`): below the screen in portrait; in landscape the pinned right panel shows it.
 A room narrower than 240 points or shorter than 120 is not worth using, so the info hides: with the antialiased screen
