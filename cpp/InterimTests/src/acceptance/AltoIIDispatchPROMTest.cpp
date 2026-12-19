@@ -72,7 +72,7 @@ static int manualIDISP(int ir1To7) {
   }
 }
 
-TEST_CASE("ACSOURCE.NEW, the Alto I DP14 dump ContrAlto 2 loads, dispatches ACSOURCE and IDISP for every IR[1-7] as the tables of manual 3.4 do" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("ACSOURCE.NEW, the Alto I DP14 dump (alto_firmware DP14.BIN), dispatches ACSOURCE and IDISP for every IR[1-7] as the tables of manual 3.4 do" * doctest::skip(WITHOUT_PROMS)) {
   const PROMImageFiles      proms(AltoIIPROMs::dispatchFolder());
   const NewDispatchPROMChip chip;
   const DispatchPROM        dispatch(&proms, &chip);
@@ -82,7 +82,7 @@ TEST_CASE("ACSOURCE.NEW, the Alto I DP14 dump ContrAlto 2 loads, dispatches ACSO
   }
 }
 
-TEST_CASE("ACSOURCE.OLD, the Alto II 2KCTL.U3 dump SALTO loads, dispatches as ACSOURCE.NEW but for ACSOURCE of IR[1-7] 141B, 143B and 144B (opcodes 60400B-60777B, 61400B-61777B, 62000B-62377B), which go to RAMTRAP, 16B, not to 5, 6 and 7 (AltoIICode3.mu U5-U7: RAMTRAP)" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("ACSOURCE.OLD, the Alto II 2KCTL.U3 dump (alto_firmware AltoPROMs_20070612), dispatches as ACSOURCE.NEW but for ACSOURCE of IR[1-7] 141B, 143B and 144B (opcodes 60400B-60777B, 61400B-61777B, 62000B-62377B), which go to RAMTRAP, 16B, not to 5, 6 and 7 (AltoIICode3.mu U5-U7: RAMTRAP)" * doctest::skip(WITHOUT_PROMS)) {
   const PROMImageFiles      proms(AltoIIPROMs::dispatchFolder());
   const NewDispatchPROMChip newChip;
   const OldDispatchPROMChip oldChip;
