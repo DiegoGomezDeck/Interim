@@ -1,6 +1,6 @@
 # AltoAlan for iPad and iPhone
 
-A UIKit app in Objective-C++ (iPadOS and iOS 17, portrait, one app for both) that lists the web's runs, boots the one chosen and shows its screen, 606 by 808 Alto
+A UIKit app in Objective-C++ (iPadOS and iOS 17, one app for both; portrait, and landscape on iPad) that lists the web's runs, boots the one chosen and shows its screen, 606 by 808 Alto
 points, in one of two scales: antialiased, as large as the page allows (`AntialiasedScaling`), or pixel perfect, with
 the same whole number of pixels for every Alto point (`PixelPerfectScaling`). Spreading two fingers shows the first,
 pinching them the second.
@@ -34,12 +34,20 @@ The black room the screen leaves shows what alto.html's header and side panel sh
 Alto and control RAM, its description and help, with the commands between backticks in a monospaced font, the packs in
 its drives, and how the fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
 at its speed once a second (in red below real time), or where it halted. It takes the largest room around the screen in
-the page the panels leave free (`InfoArea`): beside it when the iPad's window is wider than tall, and below or above a
-pixel perfect screen in portrait. A room narrower than 240 points or shorter than 120 is not worth using, so the info
+the page the panels leave free (`InfoArea`): below or above a pixel perfect screen in portrait; in landscape the
+pinned right panel shows it. A room narrower than 240 points or shorter than 120 is not worth using, so the info
 hides: with the antialiased screen in portrait, which fills the width, or when an open panel takes the room. It moves
 and fades along with the panels, and scrolls when longer than its room. The right panel always shows the same info, in
 an `InfoView` of its own that `AltoAlan_iPad` keeps up to date along with the other, so it can be read whatever room
 the screen leaves; while it is open the info around the screen hides, so the run's info shows only once.
+
+## Landscape
+
+In landscape the right panel is pinned (`PageOrientation`, in `cpp/AltoAlanHost`, pins it on a page wider than tall):
+it stays open beside the screen, opaque and with no handle, a swipe never hides it, and the screen fits the height of
+the page left of it, 834 by 834 points on an 11-inch iPad (1194 by 834). The keyboard and the keyset slide in as in
+portrait, the right panel above the keyboard. Turned back to portrait, the right panel lies over the screen again,
+open or closed as it was before.
 
 ## Build
 

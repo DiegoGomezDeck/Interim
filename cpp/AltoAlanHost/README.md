@@ -38,6 +38,10 @@ Babel converts only `cpp/AltoAlan`, so it never sees this folder.
   `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
+- Orientation: `EdgePanels` pins a panel, open and docked, even an overlay, until unpinned, which gives it back as it
+  was, and `EdgeSwipe` never hides a pinned one. `PageOrientation` (Strategy, `PortraitOrientation` or
+  `LandscapeOrientation` by the page's proportions) arranges the panels: on a page wider than tall it pins the right
+  one beside the screen, taller than wide it unpins it.
 - Info: `InfoArea` finds the largest room the screen leaves in the free page, beside it, below or above it, within a
   margin of 16 points, if it is at least 240 points wide and 120 tall. `InfoText` gives the `InfoLine`s a host shows
   there, as alto.html's header and side panel do: the run's name, its Alto and control RAM, its description and help
