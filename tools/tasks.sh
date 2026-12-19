@@ -217,6 +217,7 @@ landPatches() {
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" git -C "${ROOT}" am "${mbox}" \
       && changedFiles="$(git -C "${ROOT}" diff --name-only "${commitBeforeThePatches}" HEAD)" \
+      && testToolsIfChanged "${changedFiles}" \
       && testReleaseIfChanged "${changedFiles}" \
       && regenerateJavaIfChanged "${changedFiles}" "${javaCommitMessage}" \
       && testWasmIfChanged "${changedFiles}" \
@@ -248,6 +249,14 @@ reportStepEnd() {
 
 durationText() {
    printf '%d s (%dm%02ds)' "$1" $(($1 / 60)) $(($1 % 60))
+}
+
+testToolsIfChanged() {
+   if changesAny "$1" tools/ iOS/ '[^/]*\.sh$'; then
+      timedStep "tools tests" runToolsTests
+   else
+      echo "No change in tools/, iOS/ nor the root scripts: the tools tests are skipped."
+   fi
 }
 
 testReleaseIfChanged() {
