@@ -16,6 +16,8 @@ private:
 
   void readObject();
 
+  void expectTheEnd();
+
   void readMember();
 
   void readValue(const std::string& key);

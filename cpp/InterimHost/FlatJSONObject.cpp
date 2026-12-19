@@ -19,6 +19,7 @@ FlatJSONObject::FlatJSONObject(const std::string& json) :
   _booleans()
 {
   readObject();
+  expectTheEnd();
 }
 
 void FlatJSONObject::readObject() {
@@ -31,6 +32,9 @@ void FlatJSONObject::readObject() {
   else {
     readMember();
   }
+}
+
+void FlatJSONObject::expectTheEnd() {
   skipWhitespace();
   if (!isAtEnd()) {
     refuse("expected the end");
