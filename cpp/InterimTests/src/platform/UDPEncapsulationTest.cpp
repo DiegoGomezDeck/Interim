@@ -91,3 +91,9 @@ TEST_CASE("UDPEncapsulation refuses a socket whose bound port it cannot learn, a
   const FailingSocketCalls calls("getsockname");
   CHECK_THROWS_WITH_AS(UDPEncapsulation(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT), "no UDP socket port", std::runtime_error);
 }
+
+TEST_CASE("UDPEncapsulation tells when the socket does not send a packet's datagram") {
+  const FailingSocketCalls calls("sendto");
+  UDPEncapsulation         sending(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
+  CHECK_THROWS_WITH_AS(sending.send(packetOf({0001042})), "UDP datagram not sent", std::runtime_error);
+}

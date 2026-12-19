@@ -33,6 +33,10 @@ public:
     return fails("getsockname") ? -1 : SocketCalls::getsockname(socket, address, length);
   }
 
+  ssize_t sendto(int socket, const void* bytes, size_t length, int flags, const sockaddr* destination, socklen_t destinationLength) const override {
+    return fails("sendto") ? -1 : SocketCalls::sendto(socket, bytes, length, flags, destination, destinationLength);
+  }
+
 };
 
 

@@ -87,7 +87,9 @@ void UDPEncapsulation::send(const EthernetPacket& packet) {
   for (int index = 0; index < _frame.length(); index++) {
     datagram.push_back((unsigned char) _frame.byteAt(index));
   }
-  _calls.sendto(_socket, datagram.data(), datagram.size(), 0, reinterpret_cast<const sockaddr*>(&_destination), sizeof(_destination));
+  if (_calls.sendto(_socket, datagram.data(), datagram.size(), 0, reinterpret_cast<const sockaddr*>(&_destination), sizeof(_destination)) < 0) {
+    throw std::runtime_error("UDP datagram not sent");
+  }
 }
 
 void UDPEncapsulation::receivePending() {
