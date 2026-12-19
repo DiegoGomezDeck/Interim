@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "filesystem/DiskAddress.hpp"
+#include "disk/DiskAddress.hpp"
 
 
 TEST_CASE("DiskAddress reads a real disk address (RDA) as the Alto hardware manual lays it out: sector in bits 0-3, cylinder in bits 4-12, head in bit 13") {

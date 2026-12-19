@@ -1,8 +1,8 @@
 #include "doctest.h"
 
+#include "disk/DiskAddress.hpp"
 #include "fakes/AltoPackBuilder.hpp"
 #include "fakes/DiskPackFake.hpp"
-#include "filesystem/DiskAddress.hpp"
 #include "filesystem/FilePages.hpp"
 
 #include <vector>

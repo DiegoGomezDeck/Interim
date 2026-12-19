@@ -1,8 +1,8 @@
 #ifndef AltoFile_hpp
 #define AltoFile_hpp
 
+#include "disk/DiskAddress.hpp"
 #include "disk/DiskPack.hpp"
-#include "filesystem/DiskAddress.hpp"
 #include "filesystem/LeaderPage.hpp"
 
 

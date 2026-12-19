@@ -1,8 +1,8 @@
 #include "doctest.h"
 
+#include "disk/DiskAddress.hpp"
 #include "disk/DiskRecord.hpp"
 #include "fakes/DiskPackFake.hpp"
-#include "filesystem/DiskAddress.hpp"
 #include "filesystem/LeaderPage.hpp"
 
 #include <string>

@@ -1,6 +1,6 @@
 #include "SysDir.hpp"
 
-#include "filesystem/DiskAddress.hpp"
+#include "disk/DiskAddress.hpp"
 
 
 const Word16Field SysDir::TYPE   = Word16Field(10, 6);

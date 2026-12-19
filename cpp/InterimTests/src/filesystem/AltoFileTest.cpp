@@ -1,9 +1,9 @@
 #include "doctest.h"
 
+#include "disk/DiskAddress.hpp"
 #include "fakes/AltoPackBuilder.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "filesystem/AltoFile.hpp"
-#include "filesystem/DiskAddress.hpp"
 
 
 static const int PAGE_BYTES = 512;

@@ -1,8 +1,8 @@
 #ifndef PageLabel_hpp
 #define PageLabel_hpp
 
+#include "disk/DiskAddress.hpp"
 #include "disk/DiskPack.hpp"
-#include "filesystem/DiskAddress.hpp"
 
 
 class PageLabel {

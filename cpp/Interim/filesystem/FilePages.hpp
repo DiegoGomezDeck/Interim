@@ -1,8 +1,8 @@
 #ifndef FilePages_hpp
 #define FilePages_hpp
 
+#include "disk/DiskAddress.hpp"
 #include "disk/DiskPack.hpp"
-#include "filesystem/DiskAddress.hpp"
 
 
 class FilePages {

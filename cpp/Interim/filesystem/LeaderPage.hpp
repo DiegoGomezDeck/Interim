@@ -1,9 +1,9 @@
 #ifndef LeaderPage_hpp
 #define LeaderPage_hpp
 
+#include "disk/DiskAddress.hpp"
 #include "disk/DiskPack.hpp"
 #include "filesystem/AltoTime.hpp"
-#include "filesystem/DiskAddress.hpp"
 
 
 class LeaderPage {
