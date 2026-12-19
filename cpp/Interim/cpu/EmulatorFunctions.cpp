@@ -1,5 +1,6 @@
 #include "EmulatorFunctions.hpp"
 
+#include "cpu/NovaInstruction.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
 #include "words/Word16.hpp"
 
@@ -17,7 +18,6 @@ const Word16Field EmulatorFunctions::IR_5_TO_7   = Word16Field( 8, 3);
 const Word16Field EmulatorFunctions::IR_8_TO_9   = Word16Field( 6, 2);
 const Word16Field EmulatorFunctions::IR_10_TO_11 = Word16Field( 4, 2);
 const Word16Field EmulatorFunctions::IR_12       = Word16Field( 3, 1);
-const Word16Field EmulatorFunctions::IR_13_TO_15 = Word16Field( 0, 3);
 
 EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configuration) :
   _configuration(configuration),
@@ -122,7 +122,7 @@ void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Regis
   const bool           carryIn = carryOfFunction(registers->ir(), carryOfCY(registers->ir(), registers->carry()), registers->aluc0());
   const unsigned short result  = _shifter.rotate(instruction.f1(), registers->l(), carryIn);
   const bool           carry   = _shifter.rotatedCarry(instruction.f1(), registers->l(), carryIn);
-  registers->loadSKIP(skips(registers->ir(), result, carry));
+  registers->loadSKIP(NovaInstruction::skips(registers->ir(), result, carry));
   if (!IR_12.isSetIn(registers->ir())) {
     registers->loadR(rsel(instruction, *registers), result);
     registers->loadCARRY(carry);
@@ -132,27 +132,6 @@ void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Regis
 void EmulatorFunctions::doMagicShifts(const MicroInstruction& instruction, Registers* registers) const {
   if (instruction.loadsR()) {
     registers->loadR(rsel(instruction, *registers), _shifter.magic(instruction.f1(), registers->l(), registers->t()));
-  }
-}
-
-bool EmulatorFunctions::skips(unsigned short ir, unsigned short result, bool carry) const {
-  switch (IR_13_TO_15.extractFrom(ir)) {
-    case SKP:
-      return true;
-    case SZC:
-      return !carry;
-    case SNC:
-      return carry;
-    case SZR:
-      return result == 0;
-    case SNR:
-      return result != 0;
-    case SEZ:
-      return result == 0 || !carry;
-    case SBN:
-      return result != 0 && carry;
-    default:
-      return false;
   }
 }
 
