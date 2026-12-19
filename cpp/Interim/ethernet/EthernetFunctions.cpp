@@ -9,7 +9,7 @@ EthernetFunctions::EthernetFunctions(EthernetController* controller) :
 bool EthernetFunctions::isEmulated(const MicroInstruction& instruction) const {
   const bool bsEmulated = !instruction.hasTaskSpecificBS() || instruction.bs() == EIDFCT;
   const bool f1Emulated = !instruction.hasTaskSpecificF1() || instruction.f1() == EILFCT || instruction.f1() == EPFCT || instruction.f1() == EWFCT;
-  const bool f2Emulated = !instruction.hasTaskSpecificF2() || instruction.f2() != SpecialFunction2::TASK_SPECIFIC_17;
+  const bool f2Emulated = !instruction.hasTaskSpecificF2() || instruction.f2() != UNDECODED_F2;
   return bsEmulated && f1Emulated && f2Emulated;
 }
 
