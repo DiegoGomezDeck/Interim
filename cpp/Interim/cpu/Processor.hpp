@@ -126,7 +126,7 @@ private:
   void startTasksAtTheirNumbers();
 
 public:
-  Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory);
+  Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch);
 
   ~Processor();
 
@@ -157,8 +157,6 @@ public:
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 
   void connectEthernet(EthernetInterface* ethernet);
-
-  void configureDispatchPROM(const DispatchMemory* dispatch);
 
   void connectMouse(Mouse* mouse);
 

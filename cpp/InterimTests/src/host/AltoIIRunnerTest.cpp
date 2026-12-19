@@ -2,6 +2,7 @@
 
 #include "AltoIIRunner.hpp"
 #include "audio/AudioDAC.hpp"
+#include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
@@ -17,6 +18,7 @@
 
 static const AltoIIXMSystemType   ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
+static const NoDispatchPROM       NO_DISPATCH_PROM;
 
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
@@ -52,7 +54,7 @@ TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                        runner(&alto);
   runner.run(1000);
   CHECK(runner.cycles() == 1000);
@@ -69,7 +71,7 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
   InputDevices                            devices;
   AudioDAC                                dac(&devices);
   XMMainMemory                            mainMemory(&dac);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
   AltoIIRunner                            runner(&alto);
   runner.run(FIELD_CYCLES);
   CHECK(runner.isHalted());

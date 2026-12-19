@@ -69,10 +69,9 @@ public:
   _devices(),
   _dac(&_devices),
   _mainMemory(&_dac),
-  _alto(rom, constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(rom, constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch, AltoII::DEFAULT_HOST_ADDRESS),
   _port(hub)
   {
-    _alto.configureDispatchPROM(dispatch);
     _alto.connectMouse(_devices.mouse());
     _alto.connectHostInterface(&_port);
     _devices.keyDown(AltoKey::BS);

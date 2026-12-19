@@ -91,10 +91,9 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   AudioSinkSpy              sink;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);
-  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   dac.connect(&sink, alto.clock());

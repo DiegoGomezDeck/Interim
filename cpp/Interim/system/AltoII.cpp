@@ -3,9 +3,9 @@
 #include "microcode/Task.hpp"
 
 
-AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, int hostAddress) :
+AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress) :
   _mainMemory(mainMemory),
-  _processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory),
+  _processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch),
   _scheduler(),
   _diskController(&_scheduler, _processor.priorityEncoder()),
   _ksecFunctions(&_diskController),
@@ -68,10 +68,6 @@ TaskSpecificFunctions* AltoII::taskSpecificFunctions(Task task) const {
 
 void AltoII::connect(Task task, TaskSpecificFunctions* functions) {
   _processor.connect(task, functions);
-}
-
-void AltoII::configureDispatchPROM(const DispatchMemory* dispatch) {
-  _processor.configureDispatchPROM(dispatch);
 }
 
 void AltoII::connectMouse(Mouse* mouse) {

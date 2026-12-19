@@ -6,7 +6,6 @@
 #include "cpu/DispatchMemory.hpp"
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
-#include "cpu/NoDispatchPROM.hpp"
 #include "cpu/NoEthernetInterface.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/Shifter.hpp"
@@ -38,8 +37,7 @@ private:
 
   const ControlMemoryConfiguration* const _configuration;
   const Shifter                           _shifter;
-  NoDispatchPROM                          _noDispatchPROM;
-  const DispatchMemory*                   _dispatch;
+  const DispatchMemory* const             _dispatch;
   NoEthernetInterface                     _noEthernet;
   EthernetInterface*                      _ethernet;
   bool                                    _softwareBootRequested;
@@ -81,11 +79,9 @@ public:
   static const SpecialFunction2 IDISP          = SpecialFunction2::TASK_SPECIFIC_15;
   static const SpecialFunction2 ACSOURCE       = SpecialFunction2::TASK_SPECIFIC_16;
 
-  explicit EmulatorFunctions(const ControlMemoryConfiguration* configuration);
+  EmulatorFunctions(const ControlMemoryConfiguration* configuration, const DispatchMemory* dispatch);
 
   void connectEthernet(EthernetInterface* ethernet);
-
-  void configureDispatchPROM(const DispatchMemory* dispatch);
 
   bool isEmulated(const MicroInstruction& instruction) const;
 

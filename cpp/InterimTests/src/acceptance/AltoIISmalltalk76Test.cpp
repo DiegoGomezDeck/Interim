@@ -152,12 +152,11 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   TypedRun                  run(alto, schedule, classesCycle);
   const ScreenText          executive(alto.frameBuffer(), gacha12);
   const ScreenText          smalltalk(alto.frameBuffer(), cream10);
-  alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   typeResumeXMSmallBoot(schedule);

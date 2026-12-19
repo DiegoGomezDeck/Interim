@@ -54,7 +54,7 @@ private:
 public:
   static const int DEFAULT_HOST_ADDRESS = 042;
 
-  AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, int hostAddress);
+  AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress);
 
   const Processor& processor() const;
 
@@ -69,8 +69,6 @@ public:
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
-
-  void configureDispatchPROM(const DispatchMemory* dispatch);
 
   void connect(Task task, TaskSpecificFunctions* functions);
 

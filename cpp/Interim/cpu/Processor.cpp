@@ -7,7 +7,7 @@
 #include <stdexcept>
 
 
-Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory) :
+Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch) :
   _controlRAM(controlMemory),
   _microInstructionBanks(microInstructionMemory, &_controlRAM, controlMemory),
   _ramRelatedFunctions(&_controlRAM, &_microInstructionBanks),
@@ -16,7 +16,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _alu(),
   _shifter(),
   _addressModifier(),
-  _emulatorFunctions(controlMemory),
+  _emulatorFunctions(controlMemory, dispatch),
   _unemulatedFunctions(),
   _mainMemory(mainMemory),
   _systemType(systemType),
@@ -85,10 +85,6 @@ int Processor::onDeckAddress() const {
 
 void Processor::connect(Task task, TaskSpecificFunctions* functions) {
   _taskSpecificFunctions[(int) task] = functions;
-}
-
-void Processor::configureDispatchPROM(const DispatchMemory* dispatch) {
-  _emulatorFunctions.configureDispatchPROM(dispatch);
 }
 
 void Processor::connectEthernet(EthernetInterface* ethernet) {

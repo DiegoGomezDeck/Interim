@@ -7,6 +7,7 @@
 #include "InfoLine.hpp"
 #include "activity/DiskActivity.hpp"
 #include "audio/AudioDAC.hpp"
+#include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
@@ -24,6 +25,7 @@
 
 static const AltoIIXMSystemType   ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
+static const NoDispatchPROM       NO_DISPATCH_PROM;
 
 static std::ostream& operator<<(std::ostream& stream, const InfoLine& line) {
   return stream << (int) line.style() << " \"" << line.text() << "\"";
@@ -48,7 +50,7 @@ struct ActivityTextAlto {
     devices(),
     dac(&devices),
     mainMemory(&dac),
-    alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS),
+    alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS),
     runner(&alto),
     activity(&alto, &runner)
   {

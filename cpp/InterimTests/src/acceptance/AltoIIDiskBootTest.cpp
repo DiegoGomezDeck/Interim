@@ -83,9 +83,8 @@ public:
     _devices(),
     _dac(&_devices),
     _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS)
+    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS)
   {
-    _alto.configureDispatchPROM(_dispatch.prom());
     _alto.loadPack(DiskUnit::DP0, &_countingPack);
     _alto.connectMouse(_devices.mouse());
   }
@@ -196,8 +195,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
-  alto.configureDispatchPROM(dispatch.prom());
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
@@ -243,9 +241,8 @@ TEST_CASE("Alto II with no pack in its drives, the display running: by microcycl
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
   int                       cyclesAway    = 0;
-  alto.configureDispatchPROM(dispatch.prom());
   alto.connectMouse(devices.mouse());
   run(alto, cycles - loopingCycles);
   for (int cycle = 0; cycle < loopingCycles; cycle++) {

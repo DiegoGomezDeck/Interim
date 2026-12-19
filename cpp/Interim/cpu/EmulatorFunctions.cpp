@@ -18,11 +18,10 @@ const Word16Field EmulatorFunctions::IR_3_TO_4  = Word16Field(11, 2);
 const Word16Field EmulatorFunctions::IR_8_TO_9  = Word16Field( 6, 2);
 const Word16Field EmulatorFunctions::IR_12      = Word16Field( 3, 1);
 
-EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configuration) :
+EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configuration, const DispatchMemory* dispatch) :
   _configuration(configuration),
   _shifter(),
-  _noDispatchPROM(),
-  _dispatch(&_noDispatchPROM),
+  _dispatch(dispatch),
   _noEthernet(),
   _ethernet(&_noEthernet),
   _softwareBootRequested(false),
@@ -32,10 +31,6 @@ EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configura
 
 void EmulatorFunctions::connectEthernet(EthernetInterface* ethernet) {
   _ethernet = ethernet;
-}
-
-void EmulatorFunctions::configureDispatchPROM(const DispatchMemory* dispatch) {
-  _dispatch = dispatch;
 }
 
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {

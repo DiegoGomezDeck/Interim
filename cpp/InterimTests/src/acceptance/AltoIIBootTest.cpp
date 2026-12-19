@@ -37,11 +37,10 @@ TEST_CASE("Alto II boot with no device wakeups: within 100000 microcycles from r
   const NewDispatchPROMFile dispatch;
   InputDevices              devices;
   XMMainMemory              mainMemory(&devices);
-  Processor                 processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                 processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom());
   std::map<int, int>        nonZero;
   int                       cyclesAway    = 0;
   int                       otherTasks    = 0;
-  processor.configureDispatchPROM(dispatch.prom());
   for (int cycle = 0; cycle < cycles; cycle++) {
     const unsigned short address = processor.registers().r(pc);
     cyclesAway += cycle >= cycles - loopingCycles && address != bootLoop && address != bootLoop + 1 ? 1 : 0;
@@ -76,10 +75,9 @@ TEST_CASE("Alto II boot with the disk sector task's wakeup raised after the firs
   const NewDispatchPROMFile      dispatch;
   InputDevices                   devices;
   XMMainMemory                   mainMemory(&devices);
-  Processor                      processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                      processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom());
   std::vector<TaskAddress>       run;
   bool                           stopped  = false;
-  processor.configureDispatchPROM(dispatch.prom());
   for (int cycle = 0; !stopped && run.size() <= expected.size(); cycle++) {
     const TaskAddress onDeck = { processor.onDeckTask(), processor.onDeckAddress() };
     if (run.empty() || !(run.back() == onDeck)) {

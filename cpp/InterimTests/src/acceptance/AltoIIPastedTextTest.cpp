@@ -171,14 +171,12 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
   PastedText                text;
   XMMainMemory              typedMemory(&typedDevices);
   XMMainMemory              pastedMemory(&pastedDevices);
-  AltoII                    typed(&rom, &constants, &typedMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                    pasted(&rom, &constants, &pastedMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    typed(&rom, &constants, &typedMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    pasted(&rom, &constants, &pastedMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
   CountedRun                typedRun(typed);
   CountedRun                pastedRun(pasted);
   Typist                    typist(typedRun, typedDevices);
   PastingHost               host(pastedRun, pacer, text);
-  typed.configureDispatchPROM(dispatch.prom());
-  pasted.configureDispatchPROM(dispatch.prom());
   typed.loadPack(DiskUnit::DP0, &typedPack);
   pasted.loadPack(DiskUnit::DP0, &pastedPack);
   typed.connectMouse(typedDevices.mouse());

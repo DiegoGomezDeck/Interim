@@ -6,6 +6,7 @@
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/EmulatorFunctions.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
+#include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/Processor.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
@@ -31,6 +32,7 @@
 
 static const AltoIIXMSystemType   ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
+static const NoDispatchPROM       NO_DISPATCH_PROM;
 
 static const int          RSEL_OFFSET    = 27;
 static const int          ALUF_OFFSET    = 23;
@@ -141,7 +143,7 @@ TEST_CASE("Processor L<-R5 reads R5 onto the BUS and loads L with it through ALU
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, word);
   processor.cycle();
   CHECK(processor.registers().l() == word);
@@ -154,7 +156,7 @@ TEST_CASE("Processor L<-BUS with BS NONE loads L with the idle BUS, all ones") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, word);
   processor.cycle();
   CHECK(processor.registers().l() == allOnes);
@@ -168,7 +170,7 @@ TEST_CASE("Processor L<-R5+T loads L with the ALU sum of the BUS and T") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_T, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.loadableRegisters().loadT(t);
   processor.cycle();
@@ -182,7 +184,7 @@ TEST_CASE("Processor keeps L when LoadL is clear") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.loadableRegisters().loadL(l);
   processor.cycle();
@@ -196,7 +198,7 @@ TEST_CASE("Processor T<-R5+1 loads T from the ALU, because ALUF BUS+1 loads T fr
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_1, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.cycle();
   CHECK(processor.registers().t() == incremented);
@@ -210,7 +212,7 @@ TEST_CASE("Processor T<-R5 with ALUF BUS+T loads T from the BUS, while L gets th
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_T, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.loadableRegisters().loadT(t);
   processor.cycle();
@@ -224,7 +226,7 @@ TEST_CASE("Processor R5<-L with BS LOAD_R loads R5 with L through the shifter") 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadL(l);
   processor.cycle();
   CHECK(processor.registers().r(r5) == l);
@@ -237,7 +239,7 @@ TEST_CASE("Processor R5<-L LSH 1 loads R5 with L shifted left by the F1 shift") 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::L_LSH_1, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadL(l);
   processor.cycle();
   CHECK(processor.registers().r(r5) == shifted);
@@ -251,7 +253,7 @@ TEST_CASE("Processor shifts the L the instruction begins with, even when the sam
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::T, BusSource::LOAD_R, SpecialFunction1::L_LSH_1, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadL(l);
   processor.loadableRegisters().loadT(t);
   processor.cycle();
@@ -269,7 +271,7 @@ TEST_CASE("Processor F1 CONSTANT puts on the BUS the constant ROM word addressed
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::CONSTANT, SpecialFunction2::NONE, KEEP, LOAD));
   constants.store(r5None, constant);
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.cycle();
   CHECK(processor.registers().l() == constant);
@@ -285,7 +287,7 @@ TEST_CASE("Processor F2 CONSTANT puts on the BUS the constant ROM word addressed
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::CONSTANT, KEEP, LOAD));
   constants.store(r5ReadR, constant);
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.cycle();
   CHECK(processor.registers().l() == constant);
@@ -298,7 +300,7 @@ TEST_CASE("Processor F1 CONSTANT with BS RName_ loads no R: bus source decoding 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::CONSTANT, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.loadableRegisters().loadL(l);
   processor.cycle();
@@ -316,7 +318,7 @@ TEST_CASE("Processor F1 CONSTANT uses BS 3 to 7 only as part of the constant ROM
     memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, (BusSource) bs, SpecialFunction1::CONSTANT, SpecialFunction2::NONE, KEEP, LOAD));
     constants.store((r5 << 3) | bs, constant);
     XMMainMemory mainMemory(&NO_DEVICES);
-    Processor    processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor    processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.cycle();
     CHECK(processor.registers().l() == constant);
   }
@@ -329,7 +331,7 @@ TEST_CASE("Processor MAR_ loads MAR from the ALU output, starting a main memory 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_1, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.cycle();
   CHECK(processor.memoryInterface().mar() == incremented);
@@ -347,7 +349,7 @@ TEST_CASE("Processor _MD in cycle 5 of a reference puts the fetched word on the 
   memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
   memory.store(MI_103B, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   mainMemory.write(address, word);
   processor.loadableRegisters().loadR(r5, address);
   for (int cycle = 0; cycle < fetch; cycle++) {
@@ -368,7 +370,7 @@ TEST_CASE("Processor suspends _MD in cycles 3 and 4 of a reference, repeating it
   memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
   memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   mainMemory.write(address, word);
   processor.loadableRegisters().loadR(r5, address);
   for (int cycle = 0; cycle < suspended; cycle++) {
@@ -393,7 +395,7 @@ TEST_CASE("Processor MD_ in cycle 4 of a reference stores the BUS into the word 
   memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
   memory.store(MI_102B, microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, address);
   processor.loadableRegisters().loadR(r6, word);
   for (int cycle = 0; cycle < store; cycle++) {
@@ -413,7 +415,7 @@ TEST_CASE("Processor suspends MD_ in cycle 2 of a reference and stores in cycle 
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
   memory.store(MI_100B, microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, address);
   processor.loadableRegisters().loadR(r6, word);
   for (int cycle = 0; cycle < suspends; cycle++) {
@@ -434,7 +436,7 @@ TEST_CASE("Processor suspends MD_ with BS _MD and F1 CONSTANT until cycle 5, as 
   memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::CONSTANT, SpecialFunction2::LOAD_MD, KEEP, KEEP), MI_102B));
   memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, address);
   for (int cycle = 0; cycle < suspended; cycle++) {
     processor.cycle();
@@ -457,7 +459,7 @@ TEST_CASE("Processor suspends MAR_ until cycle 6 of the reference before: the Al
   memory.store(MI_102B, withNext(microInstructionWord(r7, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_103B));
   memory.store(MI_103B, withNext(NO_OPERATION, MI_103B));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, first);
   processor.loadableRegisters().loadR(r7, second);
   for (int cycle = 0; cycle < suspended; cycle++) {
@@ -482,7 +484,7 @@ TEST_CASE("Processor built as an Alto I stores in cycle 5 and runs the next MAR_
   memory.store(MI_103B, withNext(NO_OPERATION, MI_103B));
   AltoIMainMemory            mainMemory(&NO_DEVICES);
   const AltoISystemType      altoI;
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &altoI, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &altoI, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, first);
   processor.loadableRegisters().loadR(r7, second);
   for (int cycle = 0; cycle < suspended; cycle++) {
@@ -501,7 +503,7 @@ TEST_CASE("Processor XMAR_, MAR_ with MD_, starts an extended memory reference a
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::LOAD_MD, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, address);
   processor.cycle();
   CHECK(processor.memoryInterface().mar() == address);
@@ -522,7 +524,7 @@ TEST_CASE("Processor XMAR_ starts a reference in the alternate bank of the emula
   memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
   memory.store(MI_103B, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   mainMemory.write(emulatorBank, banks);
   mainMemory.write(address, normal);
   mainMemory.write(address, alternate, Task::EMULATOR, true);
@@ -544,7 +546,7 @@ TEST_CASE("Processor MAR_ in a task other than the emulator starts a reference i
   memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
   memory.store(MI_102B, microInstructionWord(r5, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy   ksec(0);
   processor.connect(Task::KSEC, &ksec);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
@@ -571,7 +573,7 @@ TEST_CASE("Processor _MD ANDs onto the BUS the constant ROM word addressed by RS
   memory.store(MI_100B, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   constants.store(r5ReadMD, mask);
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   mainMemory.write(address, word);
   processor.loadableRegisters().loadR(r5, address);
   for (int cycle = 0; cycle < fetch; cycle++) {
@@ -592,7 +594,7 @@ TEST_CASE("Processor _MOUSE puts the MOUSE bits of the connected mouse on BUS[12
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_MOUSE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   constants.store(r5Mouse, m17);
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.connectMouse(&mouse);
   processor.cycle();
   CHECK(processor.registers().l() == movedLeft);
@@ -604,7 +606,7 @@ TEST_CASE("Processor refuses the emulator's task-specific F1 14B, which no RAM c
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, f1, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   CHECK_THROWS_AS(processor.cycle(), std::logic_error);
 }
 
@@ -613,7 +615,7 @@ TEST_CASE("Processor RSNF ANDs onto the BUS, before the ALU, the word the Ethern
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, EmulatorFunctions::RSNF, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   EthernetInterfaceSpy       ethernet(hostAddress);
   processor.connectEthernet(&ethernet);
   processor.cycle();
@@ -626,7 +628,7 @@ TEST_CASE("Processor RSNF leaves the BUS all ones without an Ethernet interface 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::RSNF, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, word);
   processor.cycle();
   CHECK(processor.registers().l() == word);
@@ -641,7 +643,7 @@ TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface for its I/O 
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     EthernetInterfaceSpy       ethernet(0);
     processor.connectEthernet(&ethernet);
     processor.loadableRegisters().loadR(r5, buses[row]);
@@ -657,7 +659,7 @@ TEST_CASE("Processor STARTF for the Orbit (4) signals no device, as on an Alto w
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   EthernetInterfaceSpy       ethernet(0);
   processor.connectEthernet(&ethernet);
   processor.loadableRegisters().loadR(r5, orbit);
@@ -674,7 +676,7 @@ TEST_CASE("Processor STARTF for the Trident (20B resets Run-Enable, 40B sets it)
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     EthernetInterfaceSpy       ethernet(0);
     processor.connectEthernet(&ethernet);
     processor.loadableRegisters().loadR(r5, buses[row]);
@@ -697,7 +699,7 @@ TEST_CASE("Processor STARTF with BUS[0] set, a software boot, starts the emulato
   memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
   memory.store(BOOTING, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), AFTER_BOOTING));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   processor.loadableRegisters().loadR(r6, marker);
   processor.cycle();
@@ -725,7 +727,7 @@ TEST_CASE("Processor completes a software boot by starting every task again at i
   memory.store(sio, withNext(STARTF_FROM_R5, BOOTING));
   memory.store(BOOTING, withNext(NO_OPERATION, AFTER_BOOTING));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
@@ -754,7 +756,7 @@ TEST_CASE("Processor completes a software boot by starting each task in the bank
   memory.store(sio, withNext(STARTF_FROM_R5, BOOTING));
   memory.store(BOOTING, withNext(NO_OPERATION, AFTER_BOOTING));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   processor.loadableRegisters().loadR(r7, emulatorInRAM0);
   processor.cycle();
@@ -774,7 +776,7 @@ TEST_CASE("Processor completes a software boot by resetting the extended memory 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   mainMemory.write(emulatorBank, 017);
   mainMemory.write(ksecBank, 017);
@@ -797,7 +799,7 @@ TEST_CASE("Processor completes a software boot by resetting the emulator's S reg
   memory.store(esrb, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), BOOTING));
   memory.store(BOOTING, withNext(STARTF_FROM_R5, AFTER_BOOTING));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   processor.loadableRegisters().loadR(r6, bank7);
   processor.loadableRegisters().loadS(0, s5, bank0Word);
@@ -815,7 +817,7 @@ TEST_CASE("Processor completes a software boot by waking the disk sector task, a
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   processor.cycle();
   processor.cycle();
@@ -826,7 +828,7 @@ TEST_CASE("Processor completes a software boot leaving the disk word task's wake
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   processor.priorityEncoder()->assertWakeup(Task::KWD);
   processor.cycle();
@@ -841,7 +843,7 @@ TEST_CASE("Processor lets the NEXT modification of the microinstruction that com
   memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
   memory.store(BOOTING, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::BUS_EQUALS_ZERO, KEEP, KEEP), AFTER_BOOTING));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   processor.cycle();
   processor.cycle();
@@ -860,7 +862,7 @@ TEST_CASE("Processor completes a software boot after the emulator's next microin
   memory.store(KSEC_START, withNext(NO_OPERATION, ksecTask));
   memory.store(ksecTask, withNext(TASK_SWITCH, ksecAfter));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
@@ -885,7 +887,7 @@ TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
     XMMainMemory mainMemory(&NO_DEVICES);
-    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     CHECK_THROWS_AS(processor.cycle(), std::logic_error);
   }
   for (const SpecialFunction2 f2 : emulatorF2s) {
@@ -893,7 +895,7 @@ TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F
     memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
     memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
     XMMainMemory mainMemory(&NO_DEVICES);
-    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.priorityEncoder()->assertWakeup(Task::KSEC);
     processor.cycle();
     processor.cycle();
@@ -907,7 +909,7 @@ TEST_CASE("Processor IR_ loads the emulator's IR from the BUS (manual 3.4)") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_IR, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, word);
   processor.cycle();
   CHECK(processor.registers().ir() == word);
@@ -923,7 +925,7 @@ TEST_CASE("Processor BUSODD merges BUS[15] into NEXT[9] of the on-deck microinst
     memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::BUSODD, KEEP, KEEP), MI_102B));
     memory.store(MI_102B, withNext(NO_OPERATION, MI_100B));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadR(r5, buses[row]);
     processor.cycle();
     CHECK(processor.mpc(Task::EMULATOR) == mpcs[row]);
@@ -939,7 +941,7 @@ TEST_CASE("Processor IDISP of an IR with IR[0] set, an arithmetic instruction, O
     memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, EmulatorFunctions::IDISP, KEEP, KEEP), MI_102B));
     memory.store(MI_102B, withNext(NO_OPERATION, MI_100B));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadIR(irs[row]);
     processor.cycle();
     CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
@@ -955,7 +957,7 @@ TEST_CASE("Processor ACSOURCE of an IR with IR[0] set, an arithmetic instruction
     memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, KEEP), MI_102B));
     memory.store(MI_102B, withNext(NO_OPERATION, MI_100B));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadIR(irs[row]);
     processor.cycle();
     CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
@@ -969,13 +971,13 @@ TEST_CASE("Processor refuses ACSOURCE and IDISP of an IR with IR[0] clear while 
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP), MI_102B));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadIR(ir);
     CHECK_THROWS_WITH_AS(processor.cycle(), "no dispatch PROM: ACSOURCE and IDISP need ACSOURCE.NEW or ACSOURCE.OLD", std::logic_error);
   }
 }
 
-TEST_CASE("Processor configured with a dispatch PROM ORs onto NEXT of the on-deck microinstruction what the PROM holds at IR[1-7] for ACSOURCE and at 200B+IR[1-7] for IDISP (manual 3.4)") {
+TEST_CASE("Processor built with a dispatch PROM ORs onto NEXT of the on-deck microinstruction what the PROM holds at IR[1-7] for ACSOURCE and at 200B+IR[1-7] for IDISP (manual 3.4)") {
   const unsigned short       ir                  = 0060400;
   const int                  acsourceOfIR1To7141 = 013;
   const int                  idispOfIR1To7141    = 012;
@@ -989,8 +991,7 @@ TEST_CASE("Processor configured with a dispatch PROM ORs onto NEXT of the on-dec
     memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2s[row], KEEP, KEEP), MI_102B));
     memory.store(MI_102B, withNext(NO_OPERATION, MI_100B));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
-    processor.configureDispatchPROM(&dispatch);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &dispatch);
     processor.loadableRegisters().loadIR(ir);
     processor.cycle();
     CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | dispatches[row]));
@@ -1008,8 +1009,7 @@ TEST_CASE("Processor ACSOURCE replaces the two low-order bits of RSELECT with IR
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, LOAD), MI_100B));
   memory.store(MI_100B, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::ACSOURCE, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
-  processor.configureDispatchPROM(&dispatch);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &dispatch);
   processor.loadableRegisters().loadIR(ir);
   processor.loadableRegisters().loadR(r6, accumulator);
   processor.cycle();
@@ -1029,7 +1029,7 @@ TEST_CASE("Processor ACDEST replaces the two low-order bits of RSELECT with IR[3
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::ACDEST, KEEP, LOAD), MI_100B));
   memory.store(MI_100B, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::ACDEST, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadIR(ir);
   processor.loadableRegisters().loadR(r6, accumulator);
   processor.cycle();
@@ -1052,7 +1052,7 @@ TEST_CASE("Processor MAGIC loads R with L shifted by the F1 and filled from the 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::L_RSH_1, EmulatorFunctions::MAGIC, LOAD, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadL(l);
   processor.loadableRegisters().loadT(t);
   processor.cycle();
@@ -1066,7 +1066,7 @@ TEST_CASE("Processor MAGIC loads no R without BS LOAD_R (manual 3.4)") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::L_LSH_1, EmulatorFunctions::MAGIC, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, word);
   processor.loadableRegisters().loadT(0177777);
   processor.cycle();
@@ -1087,7 +1087,7 @@ TEST_CASE("Processor DNS_ stores the shifter output into the accumulator DestAC,
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_DNS, KEEP, KEEP), MI_100B));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadIR(arithmeticInstruction(ac1, mov, none, noLoad, none));
     processor.loadableRegisters().loadR(r6, accumulator);
     processor.loadableRegisters().loadL(l);
@@ -1109,7 +1109,7 @@ TEST_CASE("Processor DNS_ loads CARRY from the carry of the instruction in IR: C
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_DNS, KEEP, KEEP));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadIR(arithmeticInstruction(ac0, aFuncs[row], carries[row], false, none));
     processor.loadableRegisters().loadCARRY(true);
     processor.loadableRegisters().loadALUC0(aluc0s[row]);
@@ -1131,7 +1131,7 @@ TEST_CASE("Processor DNS_ rotates L through the carry and stores the carry out i
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::L_LSH_1, EmulatorFunctions::LOAD_DNS, KEEP, KEEP));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadIR(arithmeticInstruction(ac0, mov, one, noLoad, none));
     processor.loadableRegisters().loadL(l);
     processor.cycle();
@@ -1164,7 +1164,7 @@ TEST_CASE("Processor DNS_ sets SKIP from the skip field IR[13-15] of the result 
         MicroInstructionMemoryFake memory;
         memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::LOAD_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_DNS, KEEP, KEEP));
         XMMainMemory               mainMemory(&NO_DEVICES);
-        Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+        Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
         processor.loadableRegisters().loadIR(arithmeticInstruction(ac0, mov, cys[combination], noLoad, skip));
         processor.loadableRegisters().loadL(ls[combination]);
         processor.loadableRegisters().loadSKIP(!expected[skip][combination]);
@@ -1179,7 +1179,7 @@ TEST_CASE("Processor IR_ clears the emulator's SKIP flip flop (manual 3.4)") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_IR, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadSKIP(true);
   processor.cycle();
   CHECK_FALSE(processor.registers().skip());
@@ -1195,7 +1195,7 @@ TEST_CASE("Processor IR_ merges BUS[0] and BUS[5-7] into NEXT[6-9] of the on-dec
     memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, EmulatorFunctions::LOAD_IR, KEEP, KEEP), MI_101B));
     memory.store(MI_101B, withNext(NO_OPERATION, MI_100B));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadR(r5, buses[row]);
     processor.cycle();
     CHECK(processor.mpc(Task::EMULATOR) == mpcs[row]);
@@ -1208,7 +1208,7 @@ TEST_CASE("Processor _DISP puts IR[8-15] on BUS[8-15] and zeros BUS[0-7] when IR
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_DISP, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadIR(ir);
   processor.cycle();
   CHECK(processor.registers().l() == pageZero);
@@ -1222,7 +1222,7 @@ TEST_CASE("Processor _DISP sign-extends IR[8-15] onto the BUS when IR[6-7] is no
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_DISP, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
     XMMainMemory               mainMemory(&NO_DEVICES);
-    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadIR(irs[row]);
     processor.cycle();
     CHECK(processor.registers().l() == displacements[row]);
@@ -1234,7 +1234,7 @@ TEST_CASE("Processor executes first the emulator task's microinstruction at MPC 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   CHECK(processor.registers().l() == allOnes);
 }
@@ -1247,7 +1247,7 @@ TEST_CASE("Processor executes next the microinstruction at the NEXT of the one b
   memory.store(EMULATOR_START, withNext(NO_OPERATION, next));
   memory.store(next, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   CHECK(processor.registers().l() == zero);
   processor.cycle();
@@ -1259,7 +1259,7 @@ TEST_CASE("Processor shows the task and address of the on-deck microinstruction,
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(NO_OPERATION, onDeck));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   CHECK(processor.onDeckTask() == Task::EMULATOR);
   CHECK(processor.onDeckAddress() == EMULATOR_START);
   processor.cycle();
@@ -1274,7 +1274,7 @@ TEST_CASE("Processor stores in the MPC, at the end of the cycle, the NEXT of the
   memory.store(EMULATOR_START, withNext(NO_OPERATION, onDeck));
   memory.store(onDeck, withNext(NO_OPERATION, afterwards));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   CHECK(processor.mpc(Task::EMULATOR) == afterwards);
 }
@@ -1282,7 +1282,7 @@ TEST_CASE("Processor stores in the MPC, at the end of the cycle, the NEXT of the
 TEST_CASE("Processor starts every task other than the emulator at the location which is its task number (manual INITIALIZATION)") {
   MicroInstructionMemoryFake memory;
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   for (int task = (int) Task::EMULATOR + 1; task < TASK_COUNT; task++) {
     CHECK(processor.mpc((Task) task) == task);
   }
@@ -1294,7 +1294,7 @@ TEST_CASE("Processor SH<0 modifies the NEXT of the on-deck microinstruction: 100
   MicroInstructionMemoryFake memory;
   storeManualBranchingExample(memory, SpecialFunction2::SH_LESS_THAN_ZERO);
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadL(negative);
   processor.cycle();
   processor.cycle();
@@ -1310,7 +1310,7 @@ TEST_CASE("Processor SH<0 leaves the NEXT of the on-deck microinstruction: 100B,
   MicroInstructionMemoryFake memory;
   storeManualBranchingExample(memory, SpecialFunction2::SH_LESS_THAN_ZERO);
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadL(positive);
   processor.cycle();
   processor.cycle();
@@ -1325,7 +1325,7 @@ TEST_CASE("Processor ALUCY ORs ALUC0, the carry of the most recent microinstruct
   storeManualBranchingExample(memory, SpecialFunction2::ALUCY);
   memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   processor.cycle();
   CHECK(processor.mpc(Task::EMULATOR) == MI_103B);
@@ -1336,7 +1336,7 @@ TEST_CASE("Processor ALUCY ORs the ALUC0 the microinstruction begins with, not t
   storeManualBranchingExample(memory, SpecialFunction2::ALUCY);
   memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::ALUCY, KEEP, LOAD), MI_101B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   processor.cycle();
   CHECK(processor.mpc(Task::EMULATOR) == MI_102B);
@@ -1349,7 +1349,7 @@ TEST_CASE("Processor keeps ALUC0 through a microinstruction that does not load L
   memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), between));
   memory.store(between, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   processor.cycle();
   processor.cycle();
@@ -1366,7 +1366,7 @@ TEST_CASE("Processor BUS ORs BUS[6-15] of the microinstruction's BUS onto the on
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::BUS, KEEP, KEEP), onDeck));
   memory.store(onDeck, withNext(NO_OPERATION, onDeckNext));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, bus);
   processor.cycle();
   CHECK(processor.mpc(Task::EMULATOR) == modified);
@@ -1376,7 +1376,7 @@ TEST_CASE("Processor TASK loads the current task register, at the end of the mic
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, TASK_SWITCH);
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   CHECK(processor.currentTask() == Task::EMULATOR);
   processor.cycle();
@@ -1387,7 +1387,7 @@ TEST_CASE("Processor TASK switches to the highest-priority task requesting a wak
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, TASK_SWITCH);
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.priorityEncoder()->assertWakeup(Task::DWT);
   processor.priorityEncoder()->assertWakeup(Task::MRT);
@@ -1399,7 +1399,7 @@ TEST_CASE("Processor TASK keeps the emulator when no other task requests a wakeu
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, TASK_SWITCH);
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   CHECK(processor.currentTask() == Task::EMULATOR);
 }
@@ -1407,7 +1407,7 @@ TEST_CASE("Processor TASK keeps the emulator when no other task requests a wakeu
 TEST_CASE("Processor keeps the current task without TASK, even when a higher-priority task requests a wakeup") {
   MicroInstructionMemoryFake memory;
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   CHECK(processor.currentTask() == Task::EMULATOR);
@@ -1417,7 +1417,7 @@ TEST_CASE("Processor TASK goes to a lower-priority task once the higher one remo
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, TASK_SWITCH);
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.priorityEncoder()->assertWakeup(Task::DWT);
   processor.priorityEncoder()->removeWakeup(Task::DWT);
@@ -1428,7 +1428,7 @@ TEST_CASE("Processor TASK goes to a lower-priority task once the higher one remo
 TEST_CASE("Processor refuses to remove the emulator's wakeup: the emulator is always requesting wakeup") {
   MicroInstructionMemoryFake memory;
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   CHECK_THROWS_AS(processor.priorityEncoder()->removeWakeup(Task::EMULATOR), std::logic_error);
 }
 
@@ -1461,7 +1461,7 @@ TEST_CASE("Processor runs one more microinstruction of the old task after TASK, 
   memory.store(k, withNext(TASK_SWITCH, l));
   memory.store(l, withNext(NO_OPERATION, m));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   for (int row = 0; row < rows; row++) {
     CHECK(memory.lastRead() == executing[row]);
@@ -1486,7 +1486,7 @@ TEST_CASE("Processor lets a NEXT modification in the microinstruction after TASK
   memory.store(d, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::BUS_EQUALS_ZERO, KEEP, KEEP), e));
   memory.store(j, withNext(NO_OPERATION, k));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
@@ -1499,7 +1499,7 @@ TEST_CASE("Processor loads M with L in the emulator task, the only RAM-related t
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   CHECK(processor.registers().m() == allOnes);
 }
@@ -1512,7 +1512,7 @@ TEST_CASE("Processor keeps M when a task that is not RAM-related loads L") {
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, d));
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
@@ -1528,7 +1528,7 @@ TEST_CASE("Processor runs the microinstruction after TASK as the old task: it lo
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, d));
   memory.store(d, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
@@ -1543,7 +1543,7 @@ TEST_CASE("Processor BUS+SKIP adds the emulator's SKIP flip flop to the BUS (man
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS_PLUS_SKIP, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, r);
   processor.loadableRegisters().loadSKIP(true);
   processor.cycle();
@@ -1557,7 +1557,7 @@ TEST_CASE("Processor ignores TASK in the first microinstruction of a task after 
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, d));
   memory.store(KSEC_START, withNext(TASK_SWITCH, k));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
   processor.cycle();
@@ -1579,7 +1579,7 @@ TEST_CASE("Processor puts on the BUS the task-specific BS 3 of the running task'
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy functions(kstat);
   processor.connect(Task::KSEC, &functions);
   runFirstKSECInstruction(processor);
@@ -1598,7 +1598,7 @@ TEST_CASE("Processor ANDs the constant ROM word addressed by RSELECT.BS onto a t
   memory.store(KSEC_START, microInstructionWord(r1, ALUFunction::BUS, BusSource::TASK_SPECIFIC_4, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   constants.store(r1BS4, mask);
   XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                processor(&memory, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy functions(kdata);
   processor.connect(Task::KSEC, &functions);
   runFirstKSECInstruction(processor);
@@ -1613,7 +1613,7 @@ TEST_CASE("Processor gives a task-specific F1 and the BUS to the running task's 
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   memory.store(KSEC_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, kdata, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
   processor.loadableRegisters().loadR(r5, word);
@@ -1627,7 +1627,7 @@ TEST_CASE("Processor signals BLOCK to the running task's functions: its device r
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
   runFirstKSECInstruction(processor);
@@ -1643,8 +1643,8 @@ TEST_CASE("Processor built as an Alto I signals BLOCK to the memory refresh task
   memory.store(mrtStart, microInstructionWord(r37, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP));
   AltoIMainMemory          mainMemory(&NO_DEVICES);
   const AltoISystemType    altoI;
-  Processor                altoIIXM(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &altoI, &ONE_K_RAM);
+  Processor                altoIIXM(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &altoI, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy altoIIXMFunctions(0);
   TaskSpecificFunctionsSpy functions(0);
   altoIIXM.connect(Task::MRT, &altoIIXMFunctions);
@@ -1665,11 +1665,11 @@ TEST_CASE("Processor refuses BLOCK in the emulator task, which is always request
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD));
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    emulator(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    emulator(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   CHECK_THROWS_AS(emulator.cycle(), std::logic_error);
   CHECK(emulator.registers().l() == zero);
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
-  Processor  ksec(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor  ksec(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   CHECK_THROWS_AS(runFirstKSECInstruction(ksec), std::logic_error);
   CHECK(ksec.registers().l() == zero);
 }
@@ -1681,7 +1681,7 @@ TEST_CASE("Processor refuses the task-specific bus sources of tasks whose device
     memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
     memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, bs, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
     XMMainMemory mainMemory(&NO_DEVICES);
-    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     processor.priorityEncoder()->assertWakeup(Task::KSEC);
     processor.cycle();
     processor.cycle();
@@ -1696,7 +1696,7 @@ TEST_CASE("Processor tells, when it refuses a microinstruction, the task in octa
   memory.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
   memory.store(mi1061B, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   CHECK_THROWS_WITH_AS(processor.cycle(), "task 0 (emulator) mpc 1061: F1 14 not emulated yet", std::logic_error);
 }
@@ -1706,7 +1706,7 @@ TEST_CASE("Processor tells the refused task-specific bus source of a task whose 
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   CHECK_THROWS_WITH_AS(runFirstKSECInstruction(processor), "task 4 (KSEC) mpc 4: BS <-KSTAT not emulated yet", std::logic_error);
 }
 
@@ -1716,7 +1716,7 @@ TEST_CASE("Processor _SLOCATION puts on the BUS the S register addressed by RSEL
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadS(0, r5, word);
   processor.cycle();
   CHECK(processor.registers().l() == word);
@@ -1728,7 +1728,7 @@ TEST_CASE("Processor _SLOCATION with RSELECT 0 puts M on the BUS instead of S re
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadM(m);
   processor.loadableRegisters().loadS(0, R0, word);
   processor.cycle();
@@ -1742,7 +1742,7 @@ TEST_CASE("Processor SLOCATION_ loads the S register addressed by RSELECT with t
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, EmulatorFunctions::LOAD_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadM(m);
   processor.cycle();
   CHECK(processor.registers().s(0, r5) == m);
@@ -1755,7 +1755,7 @@ TEST_CASE("Processor tells a task's functions when the processor switches to the
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
@@ -1770,7 +1770,7 @@ TEST_CASE("Processor tells a task's functions when the processor switches to the
 TEST_CASE("Processor answers the functions connected to a task, so that a host can decorate them and connect the decorator in their place") {
   MicroInstructionMemoryFake memory;
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy   functions(0);
   processor.connect(Task::KSEC, &functions);
   CHECK(processor.taskSpecificFunctions(Task::KSEC) == &functions);
@@ -1782,7 +1782,7 @@ TEST_CASE("Processor tells the executing task's functions every cycle it execute
   memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_101B));
   memory.store(MI_101B, microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
   processor.priorityEncoder()->assertWakeup(Task::KSEC);
@@ -1809,7 +1809,7 @@ TEST_CASE("Processor WRTRAM writes M into the high-order half and the ALU output
   memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
   memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac0, high);
   processor.loadableRegisters().loadR(ac1, loca);
   processor.loadableRegisters().loadR(ac3, low);
@@ -1838,7 +1838,7 @@ TEST_CASE("Processor RDRAM ANDs the addressed control RAM halfword onto the BUS 
   memory.store(MI_101B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_102B));
   memory.store(MI_102B, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_103B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac1, highHalfAddress);
   processor.loadableRegisters().loadR(r5, mask);
   processor.cycle();
@@ -1865,7 +1865,7 @@ TEST_CASE("Processor RDRAM with RAM/ROM set reads the control ROM, ROM0, at the 
   memory.store(MI_100B, readInstruction);
   memory.store(MI_101B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac1, romLowAddress);
   processor.cycle();
   processor.cycle();
@@ -1896,7 +1896,7 @@ TEST_CASE("Processor SWMODE moves the emulator to RAM0 after the following micro
   memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
   memory.store(MI_102B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::SWMODE, SpecialFunction2::BUS, LOAD, KEEP), novem));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac0, Word16::fromUnsignedInt(ramMicroword >> halfwordBits));
   processor.loadableRegisters().loadR(ac1, ramStart);
   processor.loadableRegisters().loadR(ac3, Word16::fromUnsignedInt(ramMicroword));
@@ -1930,7 +1930,7 @@ TEST_CASE("Processor in the 3K RAM configuration writes with WRTRAM into the RAM
   memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
   memory.store(MI_102B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::SWMODE, SpecialFunction2::BUS, LOAD, KEEP), novem));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac0, Word16::fromUnsignedInt(ramMicroword >> halfwordBits));
   processor.loadableRegisters().loadR(ac1, ram1Address);
   processor.loadableRegisters().loadR(ac3, Word16::fromUnsignedInt(ramMicroword));
@@ -1954,7 +1954,7 @@ TEST_CASE("Processor in the 3K RAM configuration lets ESRB<- choose the emulator
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
   memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, bank3);
   processor.loadableRegisters().loadS(3, s5, word);
   processor.cycle();
@@ -1971,7 +1971,7 @@ TEST_CASE("Processor in the 3K RAM configuration lets SLOCATION_ load the S regi
   memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::LOAD_SLOCATION, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
   memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadM(m);
   processor.loadableRegisters().loadS(7, s5, bank7Word);
   processor.cycle();
@@ -1990,7 +1990,7 @@ TEST_CASE("Processor in the 3K RAM configuration lets _SLOCATION read the S regi
   memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
   memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadS(0, s5, bank3);
   processor.loadableRegisters().loadS(3, s5, bank3Word);
   processor.cycle();
@@ -2005,7 +2005,7 @@ TEST_CASE("Processor RMR<- loads the reset mode register from the emulator's BUS
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RMR, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
-  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, emulatorInRAM0);
   processor.cycle();
   CHECK(processor.resetModeRegister() == emulatorInRAM0);
@@ -2022,7 +2022,7 @@ TEST_CASE("Processor leaves F1s 10B to 13B to the task-specific functions of tas
     memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
     memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, f1, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
     XMMainMemory             mainMemory(&NO_DEVICES);
-    Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     TaskSpecificFunctionsSpy functions(0);
     processor.connect(Task::KSEC, &functions);
     processor.loadableRegisters().loadR(R0, word);
@@ -2049,7 +2049,7 @@ TEST_CASE("Processor keeps the emulator's RDRAM for the emulator's following mic
   memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), kStart));
   memory.store(kStart, withNext(TASK_SWITCH, kStart + 1));
   XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
   processor.loadableRegisters().loadR(ac1, highHalfAddress);
@@ -2082,7 +2082,7 @@ TEST_CASE("Processor loads the control RAM address register whenever any task lo
   memory.store(KSEC_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), kStart));
   memory.store(kStart, withNext(TASK_SWITCH, kStart + 1));
   XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   TaskSpecificFunctionsSpy functions(0);
   processor.connect(Task::KSEC, &functions);
   processor.loadableRegisters().loadR(ac0, high);
@@ -2110,7 +2110,7 @@ TEST_CASE("Processor WRTRAM writes where the T load of the WRTRAM microinstructi
   memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, LOAD, LOAD), MI_100B));
   memory.store(MI_100B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, LOAD), MI_101B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac1, loca);
   processor.loadableRegisters().loadR(ac3, low);
   processor.cycle();
@@ -2129,7 +2129,7 @@ TEST_CASE("Processor RDRAM stops the system clock for one cycle: the following m
   memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
   memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac1, highHalfAddress);
   processor.cycle();
   processor.cycle();
@@ -2150,7 +2150,7 @@ TEST_CASE("Processor keeps the system clock running after F1s 11B and 12B of a t
     memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, f1, SpecialFunction2::NONE, KEEP, KEEP), kNext));
     memory.store(kNext, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), kNext + 1));
     XMMainMemory             mainMemory(&NO_DEVICES);
-    Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+    Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
     TaskSpecificFunctionsSpy functions(0);
     processor.connect(Task::KSEC, &functions);
     processor.loadableRegisters().loadR(R0, word);
@@ -2173,7 +2173,7 @@ TEST_CASE("Processor WRTRAM stops the system clock for one cycle: the following 
   memory.store(EMULATOR_START, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
   memory.store(MI_100B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac0, high);
   processor.loadableRegisters().loadR(ac3, low);
   processor.cycle();
@@ -2202,7 +2202,7 @@ TEST_CASE("Processor in the 3K RAM configuration WRTRAM into RAM1 or RAM2 stops 
     memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
     memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
     XMMainMemory mainMemory(&NO_DEVICES);
-    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM);
+    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadR(ac1, ramAddresses[bank]);
     processor.loadableRegisters().loadR(ac0, high);
     processor.loadableRegisters().loadR(ac3, low);
@@ -2230,7 +2230,7 @@ TEST_CASE("Processor lets the memory run while the system clock is stopped: the 
   memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
   memory.store(MI_102B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_103B));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   mainMemory.write(address, word);
   processor.loadableRegisters().loadR(r5, address);
   for (int cycle = 0; cycle < fetch; cycle++) {
@@ -2251,7 +2251,7 @@ TEST_CASE("Processor reports to its ClockStopObserver an RDRAM or WRTRAM whose s
   memory.store(MI_100B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
   memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
   XMMainMemory         mainMemory(&NO_DEVICES);
-  Processor            processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor            processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   ClockStopObserverSpy observer;
   processor.connectClockStopObserver(&observer);
   mainMemory.write(address, word);
@@ -2277,7 +2277,7 @@ TEST_CASE("Processor reports nothing to its ClockStopObserver when the microinst
   memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
   memory.store(MI_102B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_103B));
   XMMainMemory         mainMemory(&NO_DEVICES);
-  Processor            processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM);
+  Processor            processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   ClockStopObserverSpy observer;
   processor.connectClockStopObserver(&observer);
   processor.loadableRegisters().loadR(r5, address);

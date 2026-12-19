@@ -88,10 +88,8 @@ TEST_CASE("Alto I VERS loads AC0 with 000001, \"engineering number 0, microcode 
   InputDevices              devices;
   AltoIMainMemory           altoIMainMemory(&devices);
   XMMainMemory              altoIIMainMemory(&devices);
-  AltoII                    altoI(&altoIROM, &altoIConstants, &altoIMainMemory, &altoISystemType, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                    altoIIXM(&altoIIROM, &altoIIConstants, &altoIIMainMemory, &ALTO_II_XM, &ONE_K_RAM, AltoII::DEFAULT_HOST_ADDRESS);
-  altoI.configureDispatchPROM(dispatch.prom());
-  altoIIXM.configureDispatchPROM(dispatch.prom());
+  AltoII                    altoI(&altoIROM, &altoIConstants, &altoIMainMemory, &altoISystemType, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                    altoIIXM(&altoIIROM, &altoIIConstants, &altoIIMainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
   CHECK(versAfterBoot(altoI, altoIMainMemory) == altoIVersion);
   CHECK(versAfterBoot(altoIIXM, altoIIMainMemory) == altoIIXMVersion);
 }
