@@ -17,10 +17,16 @@ BENCHMARK_TEST_CASE="Alto II screen booting xmsmall.dsk*"
 BENCHMARK_CYCLES="60M"
 
 runToolsTests() {
-   local test
+   local test run=0 failed=0 failedTests=""
    for test in "${ROOT}"/tools/tests/*-test.sh; do
-      "${test}"
+      run=$((run + 1))
+      if ! "${test}"; then
+         failed=$((failed + 1))
+         failedTests="${failedTests} ${test##*/}"
+      fi
    done
+   echo "tools tests: ${run} run, ${failed} failed${failedTests:+:${failedTests}}"
+   [ "${failed}" -eq 0 ]
 }
 
 runTests() {

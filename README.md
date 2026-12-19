@@ -83,7 +83,7 @@ Run from the repository root:
 | Script | What |
 |---|---|
 | `./test.sh [debug\|release]` | Builds and runs the C++ tests in parallel (debug by default, with sanitizers) |
-| `./verify.sh` | Runs the tests of the scripts (`tools/tests/*-test.sh`) |
+| `./verify.sh` | Runs all the tests of the scripts (`tools/tests/*-test.sh`, naming the failing ones at the end) and the debug and release C++ tests, then converts, format-checks and compiles the Java SDK and fails if the committed SDK is stale |
 | `./benchmark.sh` | Boots xmsmall.dsk for 60M microcycles in release and prints the speed |
 | `./build-wasm.sh MODE=release` | Builds the web page into `build/InterimEmscripten/release/app/` |
 | `./test-wasm.sh [release\|debug]` | Builds and runs the web host's unit and browser tests |
