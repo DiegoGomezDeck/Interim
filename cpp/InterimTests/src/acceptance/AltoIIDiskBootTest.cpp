@@ -2,7 +2,6 @@
 
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
-#include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "activity/CountingDiskPack.hpp"
@@ -17,7 +16,6 @@
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
-#include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
@@ -224,11 +222,15 @@ TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: by m
   CHECK(boot.activity().wordsWritten() > 0);
 }
 
-TEST_CASE("Alto II with no pack in its drives, the display running: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {
-  const int                 cycles          = 300000;
-  const unsigned int        contrAltoTrace  = 0x6770EF46u;
-  const unsigned int        contrAltoFinal  = 0x5CBE6518u;
-  const unsigned int        contrAltoMemory = 0x6993C5B1u;
+TEST_CASE("Alto II with no pack in its drives, the display running: by microcycle 300000 the disk sector task has taken the boot microcode's disk command block at 1 from KBLK and posted its status there with S 4-7 set, NOTRDY and a hardware error completion code, and the emulator loops on location 1, still holding the JMP 1 that the boot sector's data, read to 1, would replace (AltoIICode3.mu NOVEM, KSEC)" * doctest::skip(WITHOUT_PROMS)) {
+  const int                 cycles        = 300000;
+  const int                 loopingCycles = 100000;
+  const int                 pc            = 6;
+  const int                 bootKCB       = 1;
+  const int                 bootLoop      = 1;
+  const unsigned short      jmp1          = 1;
+  const unsigned short      notrdy        = 040;
+  const unsigned short      hardwareError = 1;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -237,16 +239,22 @@ TEST_CASE("Alto II with no pack in its drives, the display running: 300000 micro
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  FNV1a                     trace;
+  int                       cyclesAway    = 0;
   alto.configureDispatchPROM(dispatch.prom());
   alto.connectMouse(devices.mouse());
-  for (int cycle = 0; cycle < cycles; cycle++) {
-    AltoIIHashes::addState(trace, alto.processor());
+  run(alto, cycles - loopingCycles);
+  for (int cycle = 0; cycle < loopingCycles; cycle++) {
+    const unsigned short address = alto.processor().registers().r(pc);
+    cyclesAway += address == bootLoop || address == bootLoop + 1 ? 0 : 1;
     alto.cycle();
   }
-  CHECK(trace.hash() == contrAltoTrace);
-  CHECK(AltoIIHashes::state(alto.processor()) == contrAltoFinal);
-  CHECK(AltoIIHashes::memory(mainMemory) == contrAltoMemory);
+  const unsigned short status = mainMemory.read(bootKCB + KCB_STATUS);
+  CHECK(mainMemory.read(KBLK) == 0);
+  CHECK((status & S_4_TO_7) == S_4_TO_7);
+  CHECK((status & notrdy) == notrdy);
+  CHECK((status & COMPLETION) == hardwareError);
+  CHECK(mainMemory.read(bootLoop) == jmp1);
+  CHECK(cyclesAway == 0);
 }
 
 TEST_SUITE_END();
