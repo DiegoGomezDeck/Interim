@@ -75,6 +75,10 @@ bool MicroInstruction::hasTaskSpecificBS() const {
   return !readsConstant() && (_bs == BusSource::TASK_SPECIFIC_3 || _bs == BusSource::TASK_SPECIFIC_4);
 }
 
+bool MicroInstruction::loadsR() const {
+  return !readsConstant() && _bs == BusSource::LOAD_R;
+}
+
 bool MicroInstruction::loadTFromALU() const {
   switch (aluf()) {
     case ALUFunction::BUS:

@@ -69,6 +69,8 @@ public:
 
   bool hasTaskSpecificBS() const;
 
+  bool loadsR() const;
+
   bool loadTFromALU() const;
 
   int constantAddress() const;

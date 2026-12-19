@@ -137,3 +137,14 @@ TEST_CASE("MicroInstruction bsAlone, f1Alone and f2Alone keep one of its fields 
   CHECK(instruction.f2Alone().f1() == SpecialFunction1::NONE);
   CHECK(instruction.f2Alone().f2() == SpecialFunction2::TASK_SPECIFIC_17);
 }
+
+TEST_CASE("MicroInstruction loads R for BS LoadR, unless F1 or F2 is CONSTANT: then the bus source is not decoded (manual 2.1)") {
+  const unsigned int loadR           = 0x00100000u;
+  const unsigned int loadRConstantF1 = 0x00170000u;
+  const unsigned int loadRConstantF2 = 0x00107000u;
+  const unsigned int readR           = 0x00000000u;
+  CHECK(MicroInstruction(loadR).loadsR());
+  CHECK_FALSE(MicroInstruction(loadRConstantF1).loadsR());
+  CHECK_FALSE(MicroInstruction(loadRConstantF2).loadsR());
+  CHECK_FALSE(MicroInstruction(readR).loadsR());
+}

@@ -344,7 +344,7 @@ ALUOutput Processor::alu(const MicroInstruction& instruction, unsigned short bus
 }
 
 void Processor::loadR(const MicroInstruction& instruction, unsigned short shifterOutput, Task task) {
-  if (instruction.bs() == BusSource::LOAD_R && !instruction.readsConstant() && !taskSpecificFunctions(task)->replacesLoadR(instruction)) {
+  if (instruction.loadsR() && !taskSpecificFunctions(task)->replacesLoadR(instruction)) {
     _registers.loadR(rsel(instruction, task), shifterOutput);
   }
 }

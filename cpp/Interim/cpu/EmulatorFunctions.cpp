@@ -133,7 +133,7 @@ void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Regis
 }
 
 void EmulatorFunctions::doMagicShifts(const MicroInstruction& instruction, Registers* registers) const {
-  if (instruction.bs() == BusSource::LOAD_R && !instruction.readsConstant()) {
+  if (instruction.loadsR()) {
     registers->loadR(rsel(instruction, *registers), _shifter.magic(instruction.f1(), registers->l(), registers->t()));
   }
 }
