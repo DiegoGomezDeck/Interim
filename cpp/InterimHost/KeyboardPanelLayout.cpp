@@ -13,7 +13,11 @@ PageRect KeyboardPanelLayout::keysArea() const {
 }
 
 PageRect KeyboardPanelLayout::pasteFrame() const {
-  return PageRect(_area.minX() + SPACING, _area.minY() + SPACING, PASTE_COLUMNS * keyWidth() - SPACING, rowHeight() - 2 * SPACING);
+  return buttonFrame(0);
+}
+
+PageRect KeyboardPanelLayout::buttonFrame(double column) const {
+  return PageRect(_area.minX() + column * keyWidth() + SPACING, _area.minY() + SPACING, BUTTON_COLUMNS * keyWidth() - SPACING, rowHeight() - 2 * SPACING);
 }
 
 PageRect KeyboardPanelLayout::mouseButtonsArea() const {
