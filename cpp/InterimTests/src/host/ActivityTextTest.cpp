@@ -5,6 +5,7 @@
 #include "AltoIIRunner.hpp"
 #include "InfoLine.hpp"
 #include "audio/AudioDAC.hpp"
+#include "cpu/Task.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
@@ -60,4 +61,26 @@ TEST_CASE("ActivityText heads the frame's activity as the web panel does, an emu
   CHECK(running[1] == plain(InfoStyle::DETAILS, "Emulator aid: a real Alto has no such lamps"));
   CHECK(running[2] == plain(InfoStyle::TEXT, "Running"));
   CHECK(halted[2] == plain(InfoStyle::TEXT, "Halted"));
+}
+
+TEST_CASE("ActivityText shows the cycles each named task ran in the frame, four tasks a line in task order, with their digits grouped as the web panel groups them") {
+  const int        cycles = 1234567;
+  ActivityTextAlto alto;
+  alto.runner.run(cycles);
+  const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
+  REQUIRE(lines.size() >= 6);
+  CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator 1,234,567 · KSEC 0 · ETHER 0 · MRT 0"));
+  CHECK(lines[4] == plain(InfoStyle::TEXT, "DWT 0 · CURT 0 · DHT 0 · DVT 0"));
+  CHECK(lines[5] == plain(InfoStyle::TEXT, "PART 0 · KWD 0"));
+}
+
+TEST_CASE("ActivityText shows an unused task by its title only when it ran, as microcode in the control RAM may give it work") {
+  const int        cycles = 1000;
+  ActivityTextAlto alto;
+  alto.runner.run(cycles);
+  alto.alto.taskSpecificFunctions(Task::UNUSED_17)->executing();
+  const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
+  REQUIRE(lines.size() >= 6);
+  CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator 999 · KSEC 0 · ETHER 0 · MRT 0"));
+  CHECK(lines[5] == plain(InfoStyle::TEXT, "PART 0 · KWD 0 · task 17 1"));
 }

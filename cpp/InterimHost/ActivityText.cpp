@@ -1,13 +1,60 @@
 #include "ActivityText.hpp"
 
+#include "TaskTitle.hpp"
+#include "cpu/MicrocodeNames.hpp"
+#include "cpu/PriorityEncoder.hpp"
+
+
+static const std::string SEPARATOR = " · ";
+static const int         GROUP     = 3;
 
 std::vector<InfoLine> ActivityText::of(const AltoIIActivity& activity, bool halted) {
-  (void) activity;
-  return {
+  std::vector<InfoLine> lines = {
     plain(InfoStyle::HEADING, "Hardware activity, per frame"),
     plain(InfoStyle::DETAILS, "Emulator aid: a real Alto has no such lamps"),
     plain(InfoStyle::TEXT, halted ? "Halted" : "Running")
   };
+  addTasks(&lines, activity);
+  return lines;
+}
+
+void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoIIActivity& activity) {
+  const std::vector<std::string> shown = tasks(activity);
+  for (size_t first = 0; first < shown.size(); first += TASKS_PER_LINE) {
+    std::string line;
+    for (size_t index = first; index < shown.size() && index < first + TASKS_PER_LINE; index++) {
+      line += (line.empty() ? "" : SEPARATOR) + shown[index];
+    }
+    lines->push_back(plain(InfoStyle::TEXT, line));
+  }
+}
+
+std::vector<std::string> ActivityText::tasks(const AltoIIActivity& activity) {
+  std::vector<std::string> shown;
+  for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
+    const Task task = (Task) number;
+    if (TaskTitle::isNamed(task) || activity.taskCycles(task) > 0) {
+      shown.push_back(name(task) + " " + grouped(activity.taskCycles(task)));
+    }
+  }
+  return shown;
+}
+
+std::string ActivityText::name(Task task) {
+  return TaskTitle::isNamed(task) ? MicrocodeNames::task(task) : TaskTitle::of(task);
+}
+
+std::string ActivityText::grouped(int number) {
+  const std::string digits = std::to_string(number);
+  std::string       text;
+  for (size_t index = 0; index < digits.size(); index++) {
+    const size_t left = digits.size() - index;
+    if (index > 0 && left % GROUP == 0) {
+      text += ',';
+    }
+    text += digits[index];
+  }
+  return text;
 }
 
 InfoLine ActivityText::plain(InfoStyle style, const std::string& text) {
