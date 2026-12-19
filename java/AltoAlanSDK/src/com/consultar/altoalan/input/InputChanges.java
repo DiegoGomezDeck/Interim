@@ -66,6 +66,14 @@ public class InputChanges {
       return _count == InputChanges.CAPACITY;
    }
 
+   public final boolean isFirstMouseButton() {
+      return _kinds[_first] == InputChangeKind.MOUSE_BUTTON;
+   }
+
+   public final boolean isFirstKeysetKey() {
+      return _kinds[_first] == InputChangeKind.KEYSET_KEY;
+   }
+
    public final void addKey(AltoKey key, boolean down) {
       _keys[addSlot(InputChangeKind.KEY, down)] = key;
    }

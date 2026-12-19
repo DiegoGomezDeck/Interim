@@ -4,25 +4,38 @@ import com.consultar.altoalan.display.DisplayController;
 
 public class InputPacer {
 
-   private static final long HOLD_FIELDS   = 2;
-   private static final int  MOUSE_BUTTONS = 3;
-   private static final int  KEYSET_KEYS   = 5;
-   public static final long  HOLD_CYCLES   = InputPacer.HOLD_FIELDS * DisplayController.FIELD_CYCLES;
+   private static final long HOLD_FIELDS              = 2;
+   private static final long MOUSE_BUTTON_HOLD_FIELDS = 6;
+   private static final long KEYSET_KEY_HOLD_FIELDS   = 6;
+   private static final int  MOUSE_BUTTONS            = 3;
+   private static final int  KEYSET_KEYS              = 5;
+   public static final long  HOLD_CYCLES              = InputPacer.HOLD_FIELDS * DisplayController.FIELD_CYCLES;
+   public static final long  MOUSE_BUTTON_HOLD_CYCLES = InputPacer.MOUSE_BUTTON_HOLD_FIELDS * DisplayController.FIELD_CYCLES;
+   public static final long  KEYSET_KEY_HOLD_CYCLES   = InputPacer.KEYSET_KEY_HOLD_FIELDS * DisplayController.FIELD_CYCLES;
 
    private final InputDevices _devices;
    private InputChanges       _changes;
+   private long               _holdCycles;
    private long               _heldCycles;
    private boolean[]          _keysDown         = new boolean[61];
    private boolean[]          _mouseButtonsDown = new boolean[3];
    private boolean[]          _keysetKeysDown   = new boolean[5];
 
    private boolean isHolding() {
-      return _heldCycles < InputPacer.HOLD_CYCLES;
+      return _heldCycles < _holdCycles;
+   }
+
+   private long firstChangeHoldCycles() {
+      if (_changes.isFirstMouseButton()) {
+         return InputPacer.MOUSE_BUTTON_HOLD_CYCLES;
+      }
+      return _changes.isFirstKeysetKey() ? InputPacer.KEYSET_KEY_HOLD_CYCLES : InputPacer.HOLD_CYCLES;
    }
 
    private void applyFirstChange() {
-      _changes.applyFirstTo(_devices);
+      _holdCycles = firstChangeHoldCycles();
       _heldCycles = 0;
+      _changes.applyFirstTo(_devices);
    }
 
    private void applyDueChange() {
@@ -71,6 +84,7 @@ public class InputPacer {
    public InputPacer(InputDevices devices) {
       _devices    = devices;
       _changes    = new InputChanges();
+      _holdCycles = InputPacer.HOLD_CYCLES;
       _heldCycles = InputPacer.HOLD_CYCLES;
       for (int key = 0; key < Keyboard.KEY_COUNT; key++) {
          _keysDown[key] = false;
