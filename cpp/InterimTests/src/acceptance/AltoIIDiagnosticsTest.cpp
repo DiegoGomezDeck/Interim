@@ -30,9 +30,9 @@ TEST_CASE("Xerox diagnostics on diag.dsk: the runs of about a billion microcycle
   }
 }
 
-TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk with \"bootfrom dmt.boot\" typed at the Executive from microcycle 75000000, holding S from 200000000 shows by 210000000, white on black in Gacha10, under its banner and \"Pass    14\" its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\" (dmt.tty 3.1; Alto User's Primer: the second and third lines should begin with 0), a verdict on the control RAM it wrote with WRTRAM and read back with RDRAM, each stopping the system clock for one cycle (manual 8.8 caveat 1); written to build/InterimTests/dmt-statistics.png" * doctest::skip(WITHOUT_DIAG)) {
-  const int           holdSCycle      = 200000000;
-  const int           statisticsCycle = 210000000;
+TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk with \"bootfrom dmt.boot\" typed at the Executive from microcycle 75000000, holding S from 208000000 shows by 218000000, white on black in Gacha10, under its banner and \"Pass    14\" its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\" (dmt.tty 3.1; Alto User's Primer: the second and third lines should begin with 0), a verdict on the control RAM it wrote with WRTRAM and read back with RDRAM, each stopping the system clock for one cycle (manual 8.8 caveat 1); written to build/InterimTests/dmt-statistics.png" * doctest::skip(WITHOUT_DIAG)) {
+  const int           holdSCycle      = 208000000;
+  const int           statisticsCycle = 218000000;
   const ALFont        gacha10         = ALFontFile::read(AltoFonts::gacha10());
   AltoIIDiagnosticRun run("diag.dsk", statisticsCycle);
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::O, AltoKey::O, AltoKey::T, AltoKey::F, AltoKey::R, AltoKey::O, AltoKey::M, AltoKey::SPACE,

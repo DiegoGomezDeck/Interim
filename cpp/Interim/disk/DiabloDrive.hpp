@@ -60,7 +60,7 @@ public:
 
   int cylinder() const;
 
-  void stepTowards(int cylinder);
+  void moveArmTo(int cylinder);
 
   void selectHead(int head);
 

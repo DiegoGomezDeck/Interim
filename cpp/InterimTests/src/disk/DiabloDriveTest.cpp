@@ -99,17 +99,17 @@ TEST_CASE("DiabloDrive without a pack keeps reading 0 after a sector is selected
   CHECK(drive.read(44) == zero);
 }
 
-TEST_CASE("DiabloDrive moves its arm one cylinder per step towards the destination, and presents the sector of the new cylinder") {
+TEST_CASE("DiabloDrive moves its arm to the destination cylinder, and presents the sector of the new cylinder") {
   const int          headerSync  = 44;
   const int          destination = 2;
   const int          home        = 0;
   DiskPackFake       pack;
   DiabloDrive        drive;
   drive.loadPack(&pack);
-  drive.stepTowards(destination);
-  CHECK(drive.cylinder() == 1);
-  CHECK(drive.read(headerSync + 2) == DiskPackFake::word(1, 0, 0, DiskRecord::HEADER, 0));
-  drive.stepTowards(home);
+  drive.moveArmTo(destination);
+  CHECK(drive.cylinder() == destination);
+  CHECK(drive.read(headerSync + 2) == DiskPackFake::word(destination, 0, 0, DiskRecord::HEADER, 0));
+  drive.moveArmTo(home);
   CHECK(drive.cylinder() == home);
 }
 
@@ -162,7 +162,7 @@ TEST_CASE("DiabloDrive commits the written record words to the pack, last word f
   CHECK(drive.read(labelSync + 9) != 0);
 }
 
-TEST_CASE("DiabloDrive commits the written sector when the arm steps or another head is selected, and keeps it unread while the same head is selected again (ContrAlto 2)") {
+TEST_CASE("DiabloDrive commits the written sector when the arm moves or another head is selected, and keeps it unread while the same head is selected again (ContrAlto 2)") {
   const int            headerSync = 44;
   const unsigned short word       = 0123456;
   DiskPackFake         pack;
@@ -175,7 +175,7 @@ TEST_CASE("DiabloDrive commits the written sector when the arm steps or another 
   drive.selectHead(1);
   CHECK(pack.read(0, 0, 0, DiskRecord::HEADER, 1) == word);
   drive.write(headerSync + 2, word);
-  drive.stepTowards(1);
+  drive.moveArmTo(1);
   CHECK(pack.read(0, 1, 0, DiskRecord::HEADER, 0) == word);
 }
 
@@ -189,8 +189,7 @@ TEST_CASE("DiabloDrive loading another pack brings the arm home: cylinder 0, hea
   DiskPackFake       otherPack;
   DiabloDrive        drive;
   drive.loadPack(&pack);
-  drive.stepTowards(cylinder);
-  drive.stepTowards(cylinder);
+  drive.moveArmTo(cylinder);
   drive.selectHead(head);
   drive.selectSector(sector);
   drive.loadPack(&otherPack);

@@ -284,18 +284,18 @@ TEST_CASE("DiskController faults at STROBE unless KCOMM_ set SENDADR, as the man
   CHECK(!controller.strobon());
 }
 
-TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12]: seek in progress (S[9]) and SWRNRDY until the arm arrives, one step per 1 ms / (cylinders to go + 1), ContrAlto 2's fast seek (2 steps of 333333 ns end in cycle 3922)") {
-  const unsigned short cylinder2    = 2 << 3;
+TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12] in the Diablo 31's seek time, 15 + 8.6 * sqrt(dt) ms (Alto Hardware Manual Fig. 7): seek in progress (S[9]) and SWRNRDY for the 32.2 ms of 4 tracks, until the arm arrives at the end of cycle 189412") {
+  const unsigned short cylinder4    = 4 << 3;
   const unsigned short sendadr      = 02000;
   const unsigned short seek         = 0100;
-  const int            arrivalCycle = 3922;
+  const int            arrivalCycle = 189412;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  controller.loadKDATA(cylinder2);
+  controller.loadKDATA(cylinder4);
   controller.loadKCOMM(sendadr);
   controller.strobe();
   CHECK((controller.kstat() & seek) == seek);
@@ -305,6 +305,30 @@ TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12]: seek in p
   CHECK(controller.swrnrdy());
   scheduler.cycle();
   CHECK((controller.kstat() & seek) == 0);
+  CHECK_FALSE(controller.swrnrdy());
+}
+
+TEST_CASE("DiskController restores in the time of a seek to cylinder 0, as no Alto document gives the restore a time of its own: 32.2 ms from cylinder 4 (Alto Hardware Manual Fig. 7)") {
+  const unsigned short cylinder4    = 4 << 3;
+  const unsigned short restore      = 1;
+  const unsigned short sendadr      = 02000;
+  const int            arrivalCycle = 189412;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(cylinder4);
+  controller.strobe();
+  run(scheduler, arrivalCycle);
+  controller.loadKDATA(restore);
+  controller.loadKADR(0);
+  controller.strobe();
+  run(scheduler, arrivalCycle - 1);
+  CHECK(controller.swrnrdy());
+  scheduler.cycle();
   CHECK_FALSE(controller.swrnrdy());
 }
 
@@ -405,7 +429,7 @@ TEST_CASE("DiskController forgets the restore once a seek arrives") {
   const unsigned short restore         = 1;
   const unsigned short cylinder5       = 5 << 3;
   const unsigned short sendadr         = 02000;
-  const int            twoStepsCycles  = 3922;
+  const int            twoTracksCycles = 159778;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -415,11 +439,11 @@ TEST_CASE("DiskController forgets the restore once a seek arrives") {
   controller.loadKCOMM(sendadr);
   controller.loadKDATA(cylinder2);
   controller.strobe();
-  run(scheduler, twoStepsCycles);
+  run(scheduler, twoTracksCycles);
   controller.loadKDATA(restore);
   controller.loadKADR(0);
   controller.strobe();
-  run(scheduler, twoStepsCycles);
+  run(scheduler, twoTracksCycles);
   CHECK_FALSE(controller.strobon());
   controller.loadKDATA(cylinder5);
   controller.strobe();
@@ -657,10 +681,10 @@ TEST_CASE("DiskController reads the pack in DP1 once KADR_ selects it with KDATA
 }
 
 TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 seeks cylinder 2, DP0's arm is still at cylinder 0") {
-  const unsigned short dp1Cylinder2   = (2 << 3) | 02;
-  const unsigned short dp0Cylinder0   = 0;
-  const unsigned short sendadr        = 02000;
-  const int            twoStepsCycles = 3922;
+  const unsigned short dp1Cylinder2    = (2 << 3) | 02;
+  const unsigned short dp0Cylinder0    = 0;
+  const unsigned short sendadr         = 02000;
+  const int            twoTracksCycles = 159778;
   DiskPackFake         pack0;
   DiskPackFake         pack1;
   Scheduler            scheduler;
@@ -674,7 +698,7 @@ TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 se
   controller.loadKADR(0);
   controller.strobe();
   CHECK(controller.strobon());
-  run(scheduler, twoStepsCycles);
+  run(scheduler, twoTracksCycles);
   CHECK_FALSE(controller.strobon());
   controller.loadKDATA(dp0Cylinder0);
   controller.loadKADR(0);

@@ -22,7 +22,6 @@ private:
   static const long long      WORD_NANOSECONDS    = SECTOR_NANOSECONDS / DiabloDrive::WORD_TIMES;
   static const long long      SECLATE_NANOSECONDS = 86000;
   static const long long      STROBON_NANOSECONDS = 57960;
-  static const long long      SEEK_NANOSECONDS    = 1000000;
   static const int            SECTOR_SHIFT        = 12;
   static const unsigned short SECTOR_BITS         = 0170000;
   static const unsigned short S_4_TO_7            = 07400;
@@ -87,7 +86,6 @@ private:
   bool                   _strobon;
   bool                   _restore;
   int                    _destinationCylinder;
-  long long              _seekStepNanoseconds;
   std::string            _fault;
 
   void setKSTAT(unsigned short bits);

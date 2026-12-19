@@ -51,7 +51,6 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _strobon(false),
   _restore(false),
   _destinationCylinder(0),
-  _seekStepNanoseconds(0),
   _fault()
 {
 }
@@ -210,8 +209,7 @@ void DiskController::seek(int cylinder) {
   _seeking             = true;
   _strobon             = true;
   _scheduler->reschedule(&_strobonTime, STROBON_NANOSECONDS);
-  _seekStepNanoseconds = SEEK_NANOSECONDS / (abs(cylinder - _selectedDrive->cylinder()) + 1);
-  _scheduler->schedule(&_seekStep, _seekStepNanoseconds);
+  _scheduler->schedule(&_seekStep, DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder())));
 }
 
 bool DiskController::canSeek(int cylinder) const {
@@ -227,14 +225,10 @@ void DiskController::endStrobe() {
 }
 
 void DiskController::seekStep(long long skew) {
-  _selectedDrive->stepTowards(_destinationCylinder);
-  if (_selectedDrive->cylinder() == _destinationCylinder) {
-    clearKSTAT(SEEK);
-    _seeking = false;
-    _restore = false;
-    return;
-  }
-  _scheduler->schedule(&_seekStep, _seekStepNanoseconds - skew);
+  _selectedDrive->moveArmTo(_destinationCylinder);
+  clearKSTAT(SEEK);
+  _seeking = false;
+  _restore = false;
 }
 
 void DiskController::disableSeclate() {

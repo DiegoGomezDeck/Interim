@@ -72,12 +72,12 @@ int DiabloDrive::cylinder() const {
   return _cylinder;
 }
 
-void DiabloDrive::stepTowards(int cylinder) {
+void DiabloDrive::moveArmTo(int cylinder) {
   if (_cylinder == cylinder) {
     return;
   }
   commitSector();
-  _cylinder += _cylinder < cylinder ? 1 : -1;
+  _cylinder = cylinder;
   loadSector();
 }
 
