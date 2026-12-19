@@ -14,6 +14,11 @@ log() {
   echo "fetch-preservation: $*"
 }
 
+fail() {
+  log "$*" >&2
+  failed=$((failed + 1))
+}
+
 size_of() {
   wc -c < "$1" | tr -d ' '
 }
@@ -47,11 +52,14 @@ fetch_file() {
   log "downloading $url"
   mkdir -p "$(dirname "$target")"
   if ! curl -f -L --retry 3 -C - -o "$target.part" "$url"; then
-    log "could not download $url" >&2
-    failed=$((failed + 1))
+    fail "could not download $url"
     return
   fi
-  verifies "$target.part" "$bytes" "$sha1" "$md5"
+  if ! verifies "$target.part" "$bytes" "$sha1" "$md5"; then
+    rm -f "$target.part"
+    fail "${target#"$PRESERVATION/"} from $url does not have its bytes, sha1 and md5"
+    return
+  fi
   mv "$target.part" "$target"
   downloaded=$((downloaded + 1))
 }

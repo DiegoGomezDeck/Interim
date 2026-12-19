@@ -8,6 +8,7 @@ SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 RECORDED_DOWNLOADS="${SANDBOX}/downloads"
 INTERRUPTED_URLS="${SANDBOX}/interrupted-urls"
+DIFFERENT_URLS="${SANDBOX}/different-urls"
 PRESERVATION="${SANDBOX}/resources/restricted/preservation"
 DATA="${SANDBOX}/tools/preservation-files"
 FAILURES=0
@@ -38,6 +39,9 @@ remainder="\$(printf 'file at %s\n' "\${url}" | tail -c "+\$((offset + 1))")"
 if grep -qxF -- "\${url}" "${INTERRUPTED_URLS}" 2>/dev/null; then
    printf '%s' "\${remainder:0:10}" >> "\${target}"
    exit 18
+fi
+if grep -qxF -- "\${url}" "${DIFFERENT_URLS}" 2>/dev/null; then
+   remainder="a different copy of \${url}"
 fi
 printf '%s\n' "\${remainder}" >> "\${target}"
 SCRIPT
@@ -165,5 +169,24 @@ echo "a damaged copy" > "${SMALLTALK_TARGET}"
 OUTPUT="$(runFetch 2>&1)"
 assertEquals "$(cat "${SMALLTALK_TARGET}" 2>&1)" "$(contentOf "${SMALLTALK_URL}")" "fetch-preservation downloads again a present file that does not verify"
 assertContains "${OUTPUT}" "fetch-preservation: 1 downloaded, 0 already present, 0 failed" "fetch-preservation counts a file downloaded again as downloaded"
+
+SCHEMATIC_URL="https://archive.org/download/item/AltoII_nonXM_Schematics.pdf"
+SCHEMATIC_PATH="bitsavers/pdf/AltoII_nonXM_Schematics.pdf"
+SCHEMATIC_TARGET="${PRESERVATION}/schematics-manuals/${SCHEMATIC_PATH}"
+HARDWARE_MANUAL_URL="https://archive.org/download/item/Alto_Hardware_Manual_May79.pdf"
+HARDWARE_MANUAL_PATH="bitsavers/pdf/Alto_Hardware_Manual_May79.pdf"
+: > "${DATA}"
+addRow schematics-manuals "${SCHEMATIC_URL}" "${SCHEMATIC_PATH}"
+addRow schematics-manuals "${HARDWARE_MANUAL_URL}" "${HARDWARE_MANUAL_PATH}"
+echo "${SCHEMATIC_URL}" > "${DIFFERENT_URLS}"
+STATUS=0
+OUTPUT="$(runFetch 2>&1)" || STATUS=$?
+assertEquals "${STATUS}" "1" "fetch-preservation fails when a downloaded file does not verify"
+assertContains "${OUTPUT}" "fetch-preservation: schematics-manuals/${SCHEMATIC_PATH} from ${SCHEMATIC_URL} does not have its bytes, sha1 and md5" "fetch-preservation names the file that does not verify"
+assertMissing "${SCHEMATIC_TARGET}" "fetch-preservation does not place a file that does not verify"
+assertMissing "${SCHEMATIC_TARGET}.part" "fetch-preservation keeps no .part of a file that does not verify, so the next run downloads it whole"
+assertEquals "$(cat "${PRESERVATION}/schematics-manuals/${HARDWARE_MANUAL_PATH}" 2>&1)" "$(contentOf "${HARDWARE_MANUAL_URL}")" "fetch-preservation goes on with the next file after one that does not verify"
+assertContains "${OUTPUT}" "fetch-preservation: 1 downloaded, 0 already present, 1 failed" "fetch-preservation counts a file that does not verify as failed"
+rm -f "${DIFFERENT_URLS}"
 
 [ "${FAILURES}" -eq 0 ]
