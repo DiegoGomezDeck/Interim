@@ -45,7 +45,11 @@ int UDPEncapsulation::openSocket(const SocketCalls& calls, int localPort) {
     close(socket);
     throw std::runtime_error("UDP port " + std::to_string(localPort) + " in use");
   }
-  calls.fcntl(socket, F_SETFL, calls.fcntl(socket, F_GETFL, 0) | O_NONBLOCK);
+  const int flags = calls.fcntl(socket, F_GETFL, 0);
+  if (flags < 0 || calls.fcntl(socket, F_SETFL, flags | O_NONBLOCK) < 0) {
+    close(socket);
+    throw std::runtime_error("no non-blocking UDP socket");
+  }
   return socket;
 }
 

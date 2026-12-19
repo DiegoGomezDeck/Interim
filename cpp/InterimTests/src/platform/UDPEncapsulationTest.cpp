@@ -6,6 +6,7 @@
 #include "network/UDPEncapsulation.hpp"
 
 #include <chrono>
+#include <fcntl.h>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -23,6 +24,14 @@ static EthernetPacket packetOf(const std::vector<unsigned short>& words) {
   }
   return packet;
 }
+
+class UnreadableFlagsSocketCalls : public SocketCalls {
+public:
+  int fcntl(int, int command, int) const override {
+    return command == F_GETFL ? -1 : 0;
+  }
+
+};
 
 static int freePort() {
   const UDPEncapsulation probe(ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
@@ -66,4 +75,14 @@ TEST_CASE("UDPEncapsulation drops the datagrams it sent itself, as ContrAlto 2 d
 TEST_CASE("UDPEncapsulation refuses a socket that cannot broadcast, as every datagram it sends is a broadcast for ContrAlto 2") {
   const FailingSocketCalls calls("setsockopt");
   CHECK_THROWS_WITH_AS(UDPEncapsulation(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT), "no UDP broadcast", std::runtime_error);
+}
+
+TEST_CASE("UDPEncapsulation refuses a socket it cannot make non-blocking, as receivePending would then stop the frame loop") {
+  const FailingSocketCalls calls("fcntl F_SETFL");
+  CHECK_THROWS_WITH_AS(UDPEncapsulation(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT), "no non-blocking UDP socket", std::runtime_error);
+}
+
+TEST_CASE("UDPEncapsulation refuses a socket whose flags it cannot read, instead of setting them from the error") {
+  const UnreadableFlagsSocketCalls calls;
+  CHECK_THROWS_WITH_AS(UDPEncapsulation(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT), "no non-blocking UDP socket", std::runtime_error);
 }

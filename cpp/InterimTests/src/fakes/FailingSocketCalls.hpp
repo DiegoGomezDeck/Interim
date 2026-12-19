@@ -25,6 +25,10 @@ public:
     return fails("setsockopt") ? -1 : SocketCalls::setsockopt(socket, level, option, value, length);
   }
 
+  int fcntl(int socket, int command, int argument) const override {
+    return fails(command == F_GETFL ? "fcntl F_GETFL" : "fcntl F_SETFL") ? -1 : SocketCalls::fcntl(socket, command, argument);
+  }
+
 };
 
 
