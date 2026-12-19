@@ -2,7 +2,6 @@
 
 #include "cpu/ALUFunction.hpp"
 #include "cpu/AddressModifier.hpp"
-#include "cpu/AltoISystemType.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/EmulatorFunctions.hpp"
@@ -21,6 +20,7 @@
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "system/AltoISystemType.hpp"
 #include "words/Word16.hpp"
 
 #include <map>

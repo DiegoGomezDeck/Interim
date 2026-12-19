@@ -1,7 +1,6 @@
 #include "doctest.h"
 
 #include "cpu/ALUFunction.hpp"
-#include "cpu/AltoISystemType.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/SpecialFunction1.hpp"
@@ -10,6 +9,7 @@
 #include "fakes/IOAreaFake.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
+#include "system/AltoISystemType.hpp"
 
 
 static const int RSEL_OFFSET = 27;

@@ -4,7 +4,6 @@
 #include "cpu/ALU.hpp"
 #include "cpu/ALUOutput.hpp"
 #include "cpu/AddressModifier.hpp"
-#include "cpu/AltoIIXMSystemType.hpp"
 #include "cpu/Bus.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/ClockStopObserver.hpp"
@@ -33,6 +32,7 @@
 #include "cpu/UnemulatedFunctions.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
+#include "system/AltoIIXMSystemType.hpp"
 
 
 class Processor {

@@ -1,7 +1,6 @@
 #include "doctest.h"
 
 #include "audio/AudioDAC.hpp"
-#include "cpu/AltoISystemType.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
@@ -20,6 +19,7 @@
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoISystemType.hpp"
 #include "timing/CycleClock.hpp"
 
 

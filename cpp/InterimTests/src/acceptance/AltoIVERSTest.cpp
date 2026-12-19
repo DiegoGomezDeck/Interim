@@ -6,7 +6,6 @@
 #include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/AltoIConstantPROMs.hpp"
 #include "cpu/AltoIMicrocodePROMs.hpp"
-#include "cpu/AltoISystemType.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskUnit.hpp"
@@ -17,6 +16,7 @@
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoISystemType.hpp"
 
 
 TEST_SUITE_BEGIN("acceptance");

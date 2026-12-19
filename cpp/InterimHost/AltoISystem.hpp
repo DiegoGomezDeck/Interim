@@ -4,7 +4,7 @@
 #include "AltoSystem.hpp"
 #include "cpu/AltoIConstantPROMs.hpp"
 #include "cpu/AltoIMicrocodePROMs.hpp"
-#include "cpu/AltoISystemType.hpp"
+#include "system/AltoISystemType.hpp"
 
 
 class AltoISystem : public AltoSystem {

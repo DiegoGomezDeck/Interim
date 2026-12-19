@@ -3,14 +3,14 @@
 #include "SystemName.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/AltoIConstantPROMs.hpp"
-#include "cpu/AltoIMicrocodePROMs.hpp"
-#include "cpu/AltoISystemType.hpp"
 #include "cpu/AltoIIConstantPROMs.hpp"
 #include "cpu/AltoIIMicrocodePROMs.hpp"
-#include "cpu/AltoIIXMSystemType.hpp"
+#include "cpu/AltoIMicrocodePROMs.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoISystemType.hpp"
 
 #include <memory>
 #include <stdexcept>

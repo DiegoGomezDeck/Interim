@@ -6,7 +6,6 @@
 #include "audio/AudioDAC.hpp"
 #include "cpu/AltoIConstantPROMs.hpp"
 #include "cpu/AltoIMicrocodePROMs.hpp"
-#include "cpu/AltoISystemType.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionROM.hpp"
@@ -21,6 +20,7 @@
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoISystemType.hpp"
 
 #include <algorithm>
 #include <functional>
