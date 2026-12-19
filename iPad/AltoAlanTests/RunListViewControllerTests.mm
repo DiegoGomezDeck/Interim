@@ -9,12 +9,13 @@
 #include <memory>
 #include <string>
 
-static const char* const GAMES          = "{\"name\": \"Games\", \"description\": \"Alto games\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}";
-static const char* const SMALLTALK_80   = "{\"name\": \"Smalltalk-80\", \"controlRAM\": \"3K\", \"drive0\": \"disks/maststlk.dsk\"}";
-static const char* const BROKEN         = "{\"name\": ";
-static const char* const SMALLTALK_76   = "{\"name\": \"Smalltalk-76\", \"featured\": true, \"drive0\": \"disks/xmsmall.dsk\"}";
-static const CGSize      THUMBNAIL_SIZE = {160, 120};
-static const CGSize      SCREENSHOT     = {4, 3};
+static const char* const GAMES                  = "{\"name\": \"Games\", \"description\": \"Alto games\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}";
+static const char* const SMALLTALK_80           = "{\"name\": \"Smalltalk-80\", \"controlRAM\": \"3K\", \"drive0\": \"disks/maststlk.dsk\"}";
+static const char* const BROKEN                 = "{\"name\": ";
+static const char* const SMALLTALK_76           = "{\"name\": \"Smalltalk-76\", \"featured\": true, \"drive0\": \"disks/xmsmall.dsk\"}";
+static const CGSize      THUMBNAIL_SIZE         = {160, 120};
+static const CGSize      COMPACT_THUMBNAIL_SIZE = {96, 72};
+static const CGSize      SCREENSHOT             = {4, 3};
 
 @interface RunListDelegateSpy : NSObject <RunListDelegate>
 
@@ -110,6 +111,20 @@ static const CGSize      SCREENSHOT     = {4, 3};
 - (void)testShowsTheNoScreenshotPlaceholderWhenTheAppLacksTheScreenshot {
   XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].image.size, THUMBNAIL_SIZE));
   XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:1].image.size, THUMBNAIL_SIZE));
+}
+
+- (void)testShowsTheThumbnailsSmallerInTheCompactWidthOfAnIPhone {
+  _controller.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassCompact;
+  [_controller updateTraitsIfNeeded];
+  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.maximumSize, COMPACT_THUMBNAIL_SIZE));
+  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.reservedLayoutSize, COMPACT_THUMBNAIL_SIZE));
+}
+
+- (void)testShowsTheThumbnailsWholeInTheRegularWidthOfAnIPad {
+  _controller.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassRegular;
+  [_controller updateTraitsIfNeeded];
+  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.maximumSize, THUMBNAIL_SIZE));
+  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.reservedLayoutSize, THUMBNAIL_SIZE));
 }
 
 - (void)testShowsTheScreenshotOfARunWhenTheAppHasIt {

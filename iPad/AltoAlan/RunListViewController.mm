@@ -8,13 +8,14 @@
 
 #include <memory>
 
-static NSString* const CELL           = @"Run";
-static NSString* const TOGGLE_CELL    = @"Toggle";
-static NSString* const TITLE          = @"AltoAlan";
-static NSString* const NO_SCREENSHOT  = @"No screenshot";
-static NSString* const UNAVAILABLE    = @"Not in the app: ./fetch-resources.sh, then build again";
-static NSString* const LINE           = @"\n";
-static const CGSize    THUMBNAIL_SIZE = {160, 120};
+static NSString* const CELL                   = @"Run";
+static NSString* const TOGGLE_CELL            = @"Toggle";
+static NSString* const TITLE                  = @"AltoAlan";
+static NSString* const NO_SCREENSHOT          = @"No screenshot";
+static NSString* const UNAVAILABLE            = @"Not in the app: ./fetch-resources.sh, then build again";
+static NSString* const LINE                   = @"\n";
+static const CGSize    THUMBNAIL_SIZE         = {160, 120};
+static const CGSize    COMPACT_THUMBNAIL_SIZE = {96, 72};
 
 static NSString* textOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -80,13 +81,17 @@ static NSString* textOf(const std::string& text) {
   content.text                               = textOf(run.name());
   content.secondaryText                      = [self detailsOf:run available:available];
   content.image                              = [self thumbnailOf:run];
-  content.imageProperties.maximumSize        = THUMBNAIL_SIZE;
-  content.imageProperties.reservedLayoutSize = THUMBNAIL_SIZE;
+  content.imageProperties.maximumSize        = [self thumbnailSize];
+  content.imageProperties.reservedLayoutSize = [self thumbnailSize];
   content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
   cell.contentConfiguration                  = content;
   cell.selectionStyle                        = available ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
   cell.accessoryType                         = available ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
   return cell;
+}
+
+- (CGSize)thumbnailSize {
+  return self.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact ? COMPACT_THUMBNAIL_SIZE : THUMBNAIL_SIZE;
 }
 
 - (NSString*)detailsOf:(const Run&)run available:(bool)available {
