@@ -846,9 +846,9 @@ const TYPED_COMMANDS = {
   'gamesb.json': ['BattleShip', 'BlackJack', 'Chess', 'Fly', 'Go9', 'Invaders', 'Kinetic4', 'MasterMind', 'maze', 'MugShot', 'Pinball-easy', 'Pool', 'spacewar', 'Trek', 'Turkey', 'Z-PACMAN'],
   'clark-games.json': ['AClock', 'Dali', 'Equinox', 'Kal', 'Kal60', 'Kinetic4', 'Maze', 'PacMan7', 'Polygons', 'Pool', 'PPong'],
   'mesa5.json': ['Mesa tachy', 'Mesa', 'Compiler', 'Binder', 'Bravo', 'Neptune'],
-  'st76-boots.json': ['resume QuickSilver.boot', 'resume xmcalendar.boot', 'resume calendar.boot'],
-  'alto-boots.json': ['BootFrom Invaders.boot', 'BootFrom MissileCommand.boot', 'BootFrom PinBall.boot', 'BootFrom Pool.boot', 'BootFrom Reversi.boot', 'BootFrom StarWars.boot', 'BootFrom Trek.boot', 'BootFrom Kal.boot', 'BootFrom Boggs.boot', 'BootFrom Neptune.boot', 'BootFrom EDP.boot', 'BootFrom EtherLoad.boot', 'BootFrom KeyTest.boot', 'BootFrom CRTTest.boot', 'BootFrom MadTest.boot', 'BootFrom DMT.boot', 'BootFrom What.boot', 'BootFrom NetExec.boot', 'BootFrom FTP.boot'],
-  'st80-dec80.json': ['resume small.boot'],
+  'st76-boots.json': ['Install', 'resume QuickSilver.boot', 'resume xmcalendar.boot', 'resume calendar.boot'],
+  'alto-boots.json': ['Install', 'BootFrom Invaders.boot', 'BootFrom MissileCommand.boot', 'BootFrom PinBall.boot', 'BootFrom Pool.boot', 'BootFrom Reversi.boot', 'BootFrom StarWars.boot', 'BootFrom Trek.boot', 'BootFrom Kal.boot', 'BootFrom Boggs.boot', 'BootFrom Neptune.boot', 'BootFrom EDP.boot', 'BootFrom EtherLoad.boot', 'BootFrom KeyTest.boot', 'BootFrom CRTTest.boot', 'BootFrom MadTest.boot', 'BootFrom DMT.boot', 'BootFrom What.boot', 'BootFrom NetExec.boot', 'BootFrom FTP.boot'],
+  'st80-dec80.json': ['Install', 'resume small.boot'],
   'mesa6.json': ['Install', 'Mesa PressOut triarithimpl triangles', 'Neptune', 'Draw']
 };
 
