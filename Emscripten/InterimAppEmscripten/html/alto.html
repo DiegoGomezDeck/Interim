@@ -63,11 +63,11 @@
       <button type="button" id="altoScreenshot" disabled>Screenshot</button>
       <input type="file" id="altoRunFile" accept=".json" hidden>
     </header>
-    <div id="altoRunInfo"><span id="altoDescription"></span><span id="altoHelp"></span></div>
+    <div id="altoRunInfo"><span id="altoDescription" class="caption"></span><span id="altoHelp" class="caption"></span></div>
     <div id="altoDesk">
       <div>
         <canvas id="altoScreen" width="606" height="808"></canvas>
-        <div id="altoSpeed"></div>
+        <div id="altoSpeed" class="caption"></div>
         <section id="altoActivity" aria-label="Hardware activity">
           <div class="heading">
             <span>Hardware activity, per frame <span class="note">(emulator aid: a real Alto has no such lamps)</span></span>
@@ -116,7 +116,7 @@
             <li>Right button or two-finger click: BLUE</li>
           </ul>
         </section>
-        <pre id="altoBanner"></pre>
+        <pre id="altoBanner" class="caption"></pre>
       </aside>
     </div>
 

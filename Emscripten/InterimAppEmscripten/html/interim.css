@@ -49,6 +49,15 @@ button, .button {
 button:hover:not(:disabled), .button:hover { border-color: var(--accent); text-decoration: none; }
 button:disabled { color: var(--faint); cursor: default; }
 
+.caption {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--background);
+}
+.caption:empty { visibility: hidden; }
+
 .masthead {
   display: flex;
   align-items: center;

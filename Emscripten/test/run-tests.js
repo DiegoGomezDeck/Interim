@@ -1090,6 +1090,45 @@ async function testEveryPageLinksTheInterimIcons(report, browser, origin) {
   await context.close();
 }
 
+async function textsOnTheDesktop(page) {
+  return page.evaluate(() => {
+    const opaque = element => !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(element).backgroundColor);
+    const texts  = Array.from(document.body.querySelectorAll('*')).filter(element =>
+      element.getClientRects().length > 0 && Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== ''));
+    return texts.filter(element => {
+      let backing = element;
+      while (backing !== document.body && !opaque(backing)) {
+        backing = backing.parentElement;
+      }
+      return backing === document.body;
+    }).map(element => (element.id || element.className || element.tagName) + ': ' + element.textContent.trim().slice(0, 30));
+  });
+}
+
+const PAGES_WITH_EVERY_TEXT = [
+  { name: 'the launcher', sitePage: '/app/', routes: [WITHOUT_PROMS] },
+  { name: 'the launcher that cannot fetch the runs', sitePage: '/app/', routes: [WITHOUT_PROMS, ['**/runs/index.json', notFound]] },
+  { name: 'the app showing a run and its speed', sitePage: '/app/alto.html?run=runs/described.json', routes: [WITHOUT_PROMS, ['**/runs/described.json', servedRun({ name: 'Described', description: 'What this run is', help: 'Type ? at the Executive.', drive0: null })]] }
+];
+
+async function testEveryPageKeepsItsTextsOffTheDesktop(report, browser, origin) {
+  const context = await browser.newContext();
+  for (const { name, sitePage, routes } of PAGES_WITH_EVERY_TEXT) {
+    const page = await context.newPage();
+    for (const route of routes) {
+      await page.route(...route);
+    }
+    await page.goto(origin + sitePage);
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(() => window.Module && Module.onAltoSpeed && Module.onAltoSpeed('1.00x real time', false));
+    const bare = await textsOnTheDesktop(page);
+    report.check('app: ' + name + ' sets every text on a solid background, never on the desktop dither',
+          bare.length === 0, JSON.stringify(bare));
+    await page.close();
+  }
+  await context.close();
+}
+
 async function testAppLinksToTheLauncher(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   const link = await page.evaluate(() => { const runs = document.getElementById('altoRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; });
@@ -1886,6 +1925,7 @@ function independentChecks(browser, origin, long) {
     report => testLauncherLinksToOpenRun(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
     report => testEveryPageLinksTheInterimIcons(report, browser, origin),
+    report => testEveryPageKeepsItsTextsOffTheDesktop(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
     report => testAppBootsTheRunOfTheURL(report, browser, origin),
