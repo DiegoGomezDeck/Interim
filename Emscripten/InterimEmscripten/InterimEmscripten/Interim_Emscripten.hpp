@@ -8,41 +8,26 @@
 #include "InputDevices_Emscripten.hpp"
 #include "RealTimePacer.hpp"
 #include "SpeedMeter.hpp"
-#include "audio/AudioDAC.hpp"
-#include "cpu/ConstantROM.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
-#include "cpu/DispatchPROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
-#include "cpu/NewDispatchPROMChip.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
-#include "input/InputDevices.hpp"
-#include "memory/MainMemory.hpp"
-#include "system/AltoII.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoSystem.hpp"
 
-#include <memory>
 #include <string>
 
 
 class Interim_Emscripten {
 private:
-  const MicroInstructionROM         _microcode;
-  const ConstantROM                 _constants;
-  const NewDispatchPROMChip         _dispatchChip;
-  const DispatchPROM                _dispatch;
-  InputDevices                      _devices;
-  AudioDAC                          _dac;
-  const std::unique_ptr<MainMemory> _mainMemory;
-  AltoII                            _alto;
-  FrameBufferScreen                 _screen;
-  AltoIIActivity                    _activity;
-  RealTimePacer                     _pacer;
-  Display_Emscripten                _display;
-  InputDevices_Emscripten           _input;
-  SpeedMeter                        _speedMeter;
-  AudioOutput_Emscripten            _audioOutput;
+  Alto                    _alto;
+  FrameBufferScreen       _screen;
+  AltoIIActivity          _activity;
+  RealTimePacer           _pacer;
+  Display_Emscripten      _display;
+  InputDevices_Emscripten _input;
+  SpeedMeter              _speedMeter;
+  AudioOutput_Emscripten  _audioOutput;
 
   void reportHalt() const;
 

@@ -16,24 +16,16 @@ static void Interim_Emscripten_step(void* userData) {
 }
 
 Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory) :
-  _microcode(proms, &system->microcodePROMs()),
-  _constants(proms, &system->constantPROMs()),
-  _dispatchChip(),
-  _dispatch(proms, &_dispatchChip),
-  _devices(),
-  _dac(&_devices),
-  _mainMemory(system->newMainMemory(&_dac)),
-  _alto(&_microcode, &_constants, _mainMemory.get(), &system->systemType(), controlMemory, &_dispatch, AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(proms, system, controlMemory),
   _screen(&_alto.frameBuffer()),
-  _activity(&_alto),
+  _activity(_alto.machine()),
   _pacer(),
   _display(canvasID, &_screen),
-  _input(canvasID, &_devices),
+  _input(canvasID, _alto.devices()),
   _speedMeter(ONE_SECOND_MILLIS),
   _audioOutput()
 {
-  _alto.connectMouse(_devices.mouse());
-  _activity.connectAudioSink(&_dac, _audioOutput.sink());
+  _activity.connectAudioSink(_alto.dac(), _audioOutput.sink());
 }
 
 Interim_Emscripten::~Interim_Emscripten() {
@@ -66,7 +58,7 @@ void Interim_Emscripten::step() {
 }
 
 long long Interim_Emscripten::cycles() const {
-  return _alto.clock()->cycles();
+  return _alto.cycles();
 }
 
 void Interim_Emscripten::paste(const std::string& text) {
@@ -76,12 +68,12 @@ void Interim_Emscripten::paste(const std::string& text) {
 void Interim_Emscripten::reportHalt() const {
   val onHalted = val::module_property("onAltoHalted");
   if (!onHalted.isUndefined()) {
-    onHalted(_alto.haltReason(), (double) _alto.clock()->cycles());
+    onHalted(_alto.haltReason(), (double) _alto.cycles());
   }
 }
 
 void Interim_Emscripten::measureSpeed(double startMillis) {
-  if (_speedMeter.frameRan(_alto.clock()->cycles(), startMillis, emscripten_get_now())) {
+  if (_speedMeter.frameRan(_alto.cycles(), startMillis, emscripten_get_now())) {
     reportSpeed();
   }
 }
