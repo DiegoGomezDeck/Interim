@@ -84,3 +84,14 @@ TEST_CASE("ActivityText shows an unused task by its title only when it ran, as m
   CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator 999 · KSEC 0 · ETHER 0 · MRT 0"));
   CHECK(lines[5] == plain(InfoStyle::TEXT, "PART 0 · KWD 0 · task 17 1"));
 }
+
+TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after the tasks, and whether the Nova PC moved in the frame") {
+  const unsigned short pc     = 0123456;
+  const int            novaPC = 6;
+  ActivityTextAlto     alto;
+  alto.runner.run(1);
+  REQUIRE(ActivityText::of(alto.activity, RUNNING).size() >= 7);
+  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC 0 · Nova PC 0"));
+  alto.alto.loadableRegisters().loadR(novaPC, pc);
+  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC 0 · Nova PC 123456 moving"));
+}

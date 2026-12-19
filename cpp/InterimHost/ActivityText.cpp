@@ -3,6 +3,7 @@
 #include "TaskTitle.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
+#include "words/Octal.hpp"
 
 
 static const std::string SEPARATOR = " · ";
@@ -15,6 +16,7 @@ std::vector<InfoLine> ActivityText::of(const AltoIIActivity& activity, bool halt
     plain(InfoStyle::TEXT, halted ? "Halted" : "Running")
   };
   addTasks(&lines, activity);
+  lines.push_back(plain(InfoStyle::TEXT, "Emulator MPC " + Octal::text(activity.emulatorMPC()) + SEPARATOR + "Nova PC " + Octal::text(activity.novaPC()) + (activity.isNovaPCMoving() ? " moving" : "")));
   return lines;
 }
 
