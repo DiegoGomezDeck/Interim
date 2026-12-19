@@ -8,6 +8,7 @@
 
 static const PageRect PANEL(0, 0, 684, 256);
 static const PageRect IPAD_11_PANEL(0, 0, 834, 256);
+static const PageRect IPHONE_SE_PANEL(0, 0, 375, 201);
 
 TEST_CASE("KeyboardPanelLayout gives the keys the panel under a row for Paste and the mouse buttons") {
   CHECK(KeyboardPanelLayout(PANEL).keysArea() == PageRect(0, 52, 684, 204));
@@ -36,4 +37,17 @@ TEST_CASE("KeyboardPanelLayout keeps the keys of the 11-inch iPad's panel as wid
   const PageRect key = AltoKeyboardLayout(KeyboardPanelLayout(IPAD_11_PANEL).keysArea()).frameOf(AltoKey::A);
   CHECK(key.width() == doctest::Approx(AltoKeyboardLayout(IPAD_11_PANEL).frameOf(AltoKey::A).width()));
   CHECK(key.height() == doctest::Approx(36));
+}
+
+TEST_CASE("KeyboardPanelLayout gives the row the same share of a shorter panel as of the iPad's, so Paste, the mouse buttons and the keys shrink together") {
+  const KeyboardPanelLayout layout(PageRect(0, 0, 341, 128));
+  CHECK(layout.mouseButtonsArea().height() == doctest::Approx(26));
+  CHECK(layout.pasteFrame().height() == doctest::Approx(18));
+  CHECK(layout.keysArea() == PageRect(0, 26, 341, 102));
+}
+
+TEST_CASE("KeyboardPanelLayout keeps the keys of an iPhone SE's panel 27 points tall, under a row of 41") {
+  const KeyboardPanelLayout layout(IPHONE_SE_PANEL);
+  CHECK(layout.mouseButtonsArea().height() == doctest::Approx(41).epsilon(0.01));
+  CHECK(AltoKeyboardLayout(layout.keysArea()).frameOf(AltoKey::A).height() == doctest::Approx(27).epsilon(0.01));
 }
