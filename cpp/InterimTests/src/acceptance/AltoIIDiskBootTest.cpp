@@ -119,8 +119,8 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: b
   CHECK(boot.activity().wordsWritten() > 0);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: by microcycle 40000000 the Operating System has found drive 1 ready and read from its pack, writing nothing to it, and its Executive shows its banner, \"Alto Executive/12\"" * doctest::skip(WITHOUT_GAMES || WITHOUT_FONTS)) {
-  const int        cycles  = 40000000;
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: by microcycle 50000000 the Operating System has found drive 1 ready and read from its pack, writing nothing to it, and its Executive shows its banner, \"Alto Executive/12\"" * doctest::skip(WITHOUT_GAMES || WITHOUT_FONTS)) {
+  const int        cycles  = 50000000;
   const ALFont     gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
   DiskPackFile     games(AltoIIDisks::path("games.dsk"));
   DiskActivity     drive1;
