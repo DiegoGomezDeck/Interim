@@ -1,21 +1,10 @@
 #include "doctest.h"
 
 #include "AltoIIRunner.hpp"
-#include "acceptance/AltoIIDisks.hpp"
-#include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
-#include "cpu/ConstantMemory.hpp"
-#include "cpu/ConstantROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
-#include "disk/DiskUnit.hpp"
 #include "display/DisplayController.hpp"
-#include "display/FrameBuffer.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
-#include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
-#include "hashing/FNV1a.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoII.hpp"
@@ -52,16 +41,6 @@ public:
 
 const char* const FailingMicroInstructionMemoryFake::FAILURE = "not emulated yet";
 
-static unsigned int frameHash(const FrameBuffer& frame) {
-  FNV1a hash;
-  for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
-    for (int word = 0; word < FrameBuffer::SCANLINE_WORDS; word++) {
-      hash.addWord16(frame.word(scanline, word));
-    }
-  }
-  return hash.hash();
-}
-
 TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
@@ -93,29 +72,4 @@ TEST_CASE("AltoIIRunner halts when the AltoII meets what is not emulated yet, ke
   const long long haltedAt = runner.cycles();
   runner.run(FIELD_CYCLES);
   CHECK(runner.cycles() == haltedAt);
-}
-
-TEST_CASE("AltoIIRunner boots xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer equals ContrAlto 2's at 60000000, banner, prompt and cursor, as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
-  const long long           executiveCycle = 60000000;
-  const int                 frames         = (int) (executiveCycle / FIELD_CYCLES) + 1;
-  const unsigned int        contrAltoFrame = 0xF18CF414u;
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
-  InputDevices              devices;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoIIRunner              runner(&alto);
-  alto.configureDispatchPROM(dispatch.prom());
-  alto.loadPack(DiskUnit::DP0, &pack);
-  for (int frame = 0; frame < frames; frame++) {
-    runner.run(FIELD_CYCLES);
-  }
-  CHECK(!runner.isHalted());
-  CHECK(runner.haltReason() == "");
-  CHECK(runner.cycles() == (long long) frames * FIELD_CYCLES);
-  CHECK(frameHash(alto.frameBuffer()) == contrAltoFrame);
 }
