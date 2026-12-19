@@ -23,6 +23,8 @@ public:
 
   void addOverlay(Edge edge, double thickness);
 
+  void resize(Edge edge, double thickness);
+
   bool has(Edge edge) const;
 
   bool isOverlay(Edge edge) const;

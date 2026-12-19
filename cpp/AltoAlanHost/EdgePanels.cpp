@@ -12,6 +12,12 @@ void EdgePanels::addOverlay(Edge edge, double thickness) {
   _overlays.insert(edge);
 }
 
+void EdgePanels::resize(Edge edge, double thickness) {
+  if (has(edge)) {
+    _thickness[edge] = thickness;
+  }
+}
+
 bool EdgePanels::has(Edge edge) const {
   return _thickness.count(edge) > 0;
 }

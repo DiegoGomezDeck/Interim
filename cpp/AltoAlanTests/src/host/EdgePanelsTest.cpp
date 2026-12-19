@@ -106,3 +106,29 @@ TEST_CASE("EdgePanels leaves free what the docked panels leave, whether an overl
   CHECK(panels.freeIn(PAGE) == PageRect(120, 0, 680, 700));
   CHECK(panels.frameIn(Edge::RIGHT, PAGE) == PageRect(600, 0, 200, 700));
 }
+
+TEST_CASE("EdgePanels resizes a panel it has, which stays open and docked or laid over the page as it was") {
+  EdgePanels panels = threePanels();
+  panels.open(Edge::LEFT);
+  panels.resize(Edge::LEFT, 80);
+  panels.resize(Edge::RIGHT, 150);
+  CHECK(panels.isOpen(Edge::LEFT));
+  CHECK(panels.freeIn(PAGE) == PageRect(80, 0, 720, 1000));
+  CHECK(panels.frameIn(Edge::RIGHT, PAGE) == PageRect(800, 0, 150, 1000));
+}
+
+TEST_CASE("EdgePanels resizes an overlay panel, which leaves the page under it free") {
+  EdgePanels panels;
+  panels.addOverlay(Edge::RIGHT, BUTTONS);
+  panels.open(Edge::RIGHT);
+  panels.resize(Edge::RIGHT, 150);
+  CHECK(panels.isOverlay(Edge::RIGHT));
+  CHECK(panels.frameIn(Edge::RIGHT, PAGE) == PageRect(650, 0, 150, 1000));
+  CHECK(panels.freeIn(PAGE) == PAGE);
+}
+
+TEST_CASE("EdgePanels never adds a panel by resizing it") {
+  EdgePanels panels;
+  panels.resize(Edge::LEFT, 80);
+  CHECK_FALSE(panels.has(Edge::LEFT));
+}
