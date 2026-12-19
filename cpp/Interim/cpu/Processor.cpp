@@ -182,7 +182,7 @@ bool Processor::isSuspended(const MicroInstruction& instruction) const {
   if (instruction.f1() == SpecialFunction1::LOAD_MAR) {
     return !_memoryInterface->isReadyForMAR();
   }
-  if (waitsForReadMD(instruction)) {
+  if (instruction.readsMD()) {
     return !_memoryInterface->isReadyForReadMD();
   }
   if (loadsMD(instruction)) {
@@ -195,10 +195,6 @@ void Processor::reportMemoryWaitDuringClockStop(const MicroInstruction& instruct
   if (isSuspended(instruction)) {
     _clockStopObserver->clockStopCoincidesWithMemoryWait(task, _onDeckAddress);
   }
-}
-
-bool Processor::waitsForReadMD(const MicroInstruction& instruction) const {
-  return instruction.readsMD() || (loadsMD(instruction) && instruction.bs() == BusSource::READ_MD);
 }
 
 bool Processor::loadsMD(const MicroInstruction& instruction) const {
