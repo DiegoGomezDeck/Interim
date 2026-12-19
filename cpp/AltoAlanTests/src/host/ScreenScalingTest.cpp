@@ -81,6 +81,11 @@ TEST_CASE("ScreenScaling tells where the pixel perfect screen is in the page, th
   CHECK(scaling.screenIn(IPAD_11_PAGE, PageRect(0, 0, 634, 1194), ALTO, PIXELS_PER_POINT) == PageRect(14, 193, 606, 808));
 }
 
+TEST_CASE("ScreenScaling tells where the screen is in the view it is given, wherever the view is on the page") {
+  const AntialiasedScaling scaling;
+  CHECK(scaling.screenInView(PageRect(10, 20, 606, 1000), ALTO, PIXELS_PER_POINT) == PageRect(10, 116, 606, 808));
+}
+
 TEST_CASE("AntialiasedScaling fits the screen to the 534 points the keyboard and the keyset leave free on an 11-inch iPad in portrait, as wide with the info panel open over it as without, where docked it left 174, a fifth of the page") {
   const AntialiasedScaling scaling;
   EdgePanels               panels;

@@ -18,6 +18,8 @@ public:
 
   PageRect screenIn(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const;
 
+  PageRect screenInView(const PageRect& view, const PageSize& alto, double pixelsPerPoint) const;
+
 };
 
 
