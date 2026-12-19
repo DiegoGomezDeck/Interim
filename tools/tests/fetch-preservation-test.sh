@@ -76,6 +76,10 @@ addRow() {
       "$(printf '%s\n' "${content}" | md5Of)" >> "${DATA}"
 }
 
+recordedDownloads() {
+   cat "${RECORDED_DOWNLOADS}" 2>/dev/null || true
+}
+
 runFetch() {
    rm -f "${RECORDED_DOWNLOADS}"
    PATH="${FAKE_BIN}:${PATH}" bash "${SANDBOX}/tools/fetch-preservation.sh" "$@"
@@ -152,5 +156,14 @@ STATUS=0
 runFetch > /dev/null 2>&1 || STATUS=$?
 assertEquals "${STATUS}" "0" "fetch-preservation succeeds when it resumes an interrupted download"
 assertEquals "$(cat "${SMALLTALK_TARGET}" 2>&1)" "$(contentOf "${SMALLTALK_URL}")" "fetch-preservation resumes the .part of an interrupted download"
+
+OUTPUT="$(runFetch 2>&1)"
+assertEquals "$(recordedDownloads)" "" "fetch-preservation does not download again a file that is present and verifies"
+assertContains "${OUTPUT}" "fetch-preservation: 0 downloaded, 1 already present, 0 failed" "fetch-preservation counts a verified file as already present"
+
+echo "a damaged copy" > "${SMALLTALK_TARGET}"
+OUTPUT="$(runFetch 2>&1)"
+assertEquals "$(cat "${SMALLTALK_TARGET}" 2>&1)" "$(contentOf "${SMALLTALK_URL}")" "fetch-preservation downloads again a present file that does not verify"
+assertContains "${OUTPUT}" "fetch-preservation: 1 downloaded, 0 already present, 0 failed" "fetch-preservation counts a file downloaded again as downloaded"
 
 [ "${FAILURES}" -eq 0 ]

@@ -57,9 +57,14 @@ fetch_file() {
 }
 
 fetch_row() {
-  local group url path bytes sha1 md5
+  local group url path bytes sha1 md5 target
   IFS=$'\t' read -r group url path bytes sha1 md5 <<< "$1"
-  fetch_file "$url" "$PRESERVATION/$group/$path" "$bytes" "$sha1" "$md5"
+  target="$PRESERVATION/$group/$path"
+  if [ -f "$target" ] && verifies "$target" "$bytes" "$sha1" "$md5"; then
+    already_present=$((already_present + 1))
+    return
+  fi
+  fetch_file "$url" "$target" "$bytes" "$sha1" "$md5"
 }
 
 summarize() {
