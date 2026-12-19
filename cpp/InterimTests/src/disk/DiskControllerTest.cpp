@@ -359,6 +359,7 @@ TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the 
   const unsigned short cylinder0     = 0;
   const unsigned short sendadr       = 02000;
   const unsigned short seekFail      = 0200;
+  const unsigned short seek          = 0100;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -373,7 +374,7 @@ TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the 
   controller.loadKDATA(cylinder0);
   controller.strobe();
   CHECK((controller.kstat() & seekFail) == 0);
-  CHECK_FALSE(controller.strobon());
+  CHECK((controller.kstat() & seek) == 0);
 }
 
 TEST_CASE("DiskController STROBE fails the seek when the selected drive has no pack") {
@@ -391,6 +392,7 @@ TEST_CASE("DiskController STROBE fails the seek when the selected drive has no p
 TEST_CASE("DiskController KADR_ with KDATA[15] asks for a restore: STROBE then seeks cylinder 0 whatever KDATA[4-12] holds, so with the arm at cylinder 0 nothing moves") {
   const unsigned short cylinder5Restore = (5 << 3) | 1;
   const unsigned short sendadr          = 02000;
+  const unsigned short seek             = 0100;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -401,7 +403,8 @@ TEST_CASE("DiskController KADR_ with KDATA[15] asks for a restore: STROBE then s
   controller.loadKADR(0);
   controller.loadKCOMM(sendadr);
   controller.strobe();
-  CHECK_FALSE(controller.strobon());
+  CHECK((controller.kstat() & seek) == 0);
+  CHECK_FALSE(controller.swrnrdy());
 }
 
 TEST_CASE("DiskController takes the restore from the address of each command, as SENDADR transmits KDATA[4-12] and KDATA[15] with every STROBE (Alto Hardware Manual p.47): after a restore with the arm at cylinder 0, the next KADR_ without KDATA[15] seeks its own cylinder") {
@@ -684,6 +687,7 @@ TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 se
   const unsigned short dp1Cylinder2    = (2 << 3) | 02;
   const unsigned short dp0Cylinder0    = 0;
   const unsigned short sendadr         = 02000;
+  const unsigned short seek            = 0100;
   const int            twoTracksCycles = 159778;
   DiskPackFake         pack0;
   DiskPackFake         pack1;
@@ -703,7 +707,8 @@ TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 se
   controller.loadKDATA(dp0Cylinder0);
   controller.loadKADR(0);
   controller.strobe();
-  CHECK_FALSE(controller.strobon());
+  CHECK((controller.kstat() & seek) == 0);
+  CHECK_FALSE(controller.swrnrdy());
 }
 
 TEST_CASE("DiskController lets each drive seek on its own after its STROBE, as each Diablo moves its arm by itself once it has the address (Alto Hardware Manual p.47 SENDADR; S[9] is the selected drive's seek in progress, p.45): KADR_ selecting DP1 while DP0 seeks shows DP1 ready and leaves its arm alone, and DP0's arm still arrives where its STROBE sent it") {
@@ -730,11 +735,13 @@ TEST_CASE("DiskController lets each drive seek on its own after its STROBE, as e
   CHECK((controller.kstat() & seek) == 0);
   run(scheduler, twoTracksCycles);
   controller.strobe();
-  CHECK_FALSE(controller.strobon());
+  CHECK((controller.kstat() & seek) == 0);
+  CHECK_FALSE(controller.swrnrdy());
   controller.loadKDATA(dp0Cylinder2);
   controller.loadKADR(0);
   controller.strobe();
-  CHECK_FALSE(controller.strobon());
+  CHECK((controller.kstat() & seek) == 0);
+  CHECK_FALSE(controller.swrnrdy());
 }
 
 TEST_CASE("DiskController lets both drives seek at once: a STROBE to DP1 while DP0 seeks starts DP1's seek, and each arm arrives in its own seek time (Alto Hardware Manual Fig. 7)") {
