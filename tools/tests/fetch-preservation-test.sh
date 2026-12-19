@@ -127,6 +127,14 @@ assertMissing() {
    fi
 }
 
+PRESERVATION_FILES="${ROOT}/tools/preservation-files"
+assertEquals "$(cut -f 1 "${PRESERVATION_FILES}" 2>&1 | LC_ALL=C sort | uniq -c | tr -s ' ')" " 259 schematics-manuals
+ 145 software-smalltalk" "tools/preservation-files lists only the approved groups, the Smalltalk software without emulator disk copies and the schematics and manuals"
+assertEquals "$(awk -F '\t' 'NF < 3 || NF > 6' "${PRESERVATION_FILES}" 2>&1)" "" "tools/preservation-files gives each file its group, url and path, then the bytes, sha1 and md5 it knows"
+assertEquals "$(grep -c '[[:space:]]$' "${PRESERVATION_FILES}" 2>&1)" "0" "tools/preservation-files ends no row with whitespace"
+assertEquals "$(cut -f 1,3 "${PRESERVATION_FILES}" 2>&1 | LC_ALL=C sort | uniq -d)" "" "tools/preservation-files gives each file its own path"
+assertEquals "$(awk -F '\t' '$2 ~ /decromancer/ && $4 != ""' "${PRESERVATION_FILES}" 2>&1)" "" "tools/preservation-files gives no bytes for the bitsavers mirror files, whose listing gives only an estimate"
+
 MANUAL_URL="https://archive.org/download/item/Alto Manual!1.pdf"
 MANUAL_PATH="bitsavers/pdf/Alto Manual!1.pdf"
 
@@ -194,7 +202,7 @@ KEYSET_PATH="bitsavers/pdf/Alto_5-Key_Keyset/alto_keyset_01.JPG"
 FONT_URL="https://xeroxalto.computerhistory.org/Indigo/BasicDisks/Smalltalk14.bfs!1_/GACHA10.AL"
 FONT_PATH="chm-expanded/Indigo/BasicDisks/Smalltalk14.bfs!1_/GACHA10.AL"
 : > "${DATA}"
-printf '%s\t%s\t%s\t\t\t\n' schematics-manuals "${KEYSET_URL}" "${KEYSET_PATH}" >> "${DATA}"
+printf '%s\t%s\t%s\n' schematics-manuals "${KEYSET_URL}" "${KEYSET_PATH}" >> "${DATA}"
 printf '%s\t%s\t%s\t%s\t\t%s\n' software-smalltalk "${FONT_URL}" "${FONT_PATH}" \
    "$(contentOf "${FONT_URL}" | wc -c | tr -d ' ')" "$(contentOf "${FONT_URL}" | md5Of)" >> "${DATA}"
 STATUS=0
