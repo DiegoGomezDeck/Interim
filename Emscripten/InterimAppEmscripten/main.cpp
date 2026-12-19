@@ -80,6 +80,12 @@ static double altoCycles() {
   return alto == NULL ? 0 : (double) alto->cycles();
 }
 
+static void typeOnAlto(const std::string& text) {
+  if (alto != NULL) {
+    alto->paste(text);
+  }
+}
+
 static val packImage(int unit) {
   const DiskPackFile* pack = unit == 0 ? pack0 : pack1;
   if (pack == NULL) {
@@ -94,6 +100,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("systemPROMs", &systemPROMs);
   emscripten::function("altoCycles", &altoCycles);
   emscripten::function("packImage", &packImage);
+  emscripten::function("typeOnAlto", &typeOnAlto);
 }
 
 static void logBanner(const std::string& banner) {

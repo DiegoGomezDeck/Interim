@@ -549,7 +549,11 @@ const WRONG_RUNS = [
   { file: 'two-k.json', body: JSON.stringify({ name: 'Two K', controlRAM: '2K', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }), status: 'Not started: the run runs/two-k.json says controlRAM "2K": it is "1K" or "3K"', what: 'a control RAM other than 1K or 3K' },
   { file: 'alto-iii.json', body: JSON.stringify({ name: 'Alto III', system: 'Alto III', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }), status: 'Not started: the run runs/alto-iii.json says system "Alto III": it is "Alto I" or "Alto II XM"', what: 'a system other than the Alto I or the Alto II XM' },
   { file: 'no-drive0.json', body: JSON.stringify({ name: 'No drive 0', controlRAM: '1K', drive1: null }), status: 'Not started: the run runs/no-drive0.json has no drive0: it names the pack of drive 0, or null', what: 'no drive0' },
-  { file: 'not-json.json', body: '{ "name": ', status: 'Not started: the run runs/not-json.json is not JSON (', what: 'text that is not JSON' }
+  { file: 'not-json.json', body: '{ "name": ', status: 'Not started: the run runs/not-json.json is not JSON (', what: 'text that is not JSON' },
+  { file: 'typed.json', body: JSON.stringify({ name: 'Typed', drive0: null, commands: '?' }), status: 'Not started: the run runs/typed.json says commands "?": it is a list of commands, each with a label and a text', what: 'commands that are not a list' },
+  { file: 'unlabelled.json', body: JSON.stringify({ name: 'Unlabelled', drive0: null, commands: [{ label: 'Help', text: '?' }, { text: '?' }] }), status: 'Not started: the run runs/unlabelled.json has command 2 without a label or a text: a command has both, as strings', what: 'a command with no label' },
+  { file: 'untyped.json', body: JSON.stringify({ name: 'Untyped', drive0: null, commands: [{ label: 'Help', text: '' }] }), status: 'Not started: the run runs/untyped.json has command 1 without a label or a text: a command has both, as strings', what: 'a command with an empty text' },
+  { file: 'listed.json', body: JSON.stringify({ name: 'Listed', drive0: null, commands: ['?'] }), status: 'Not started: the run runs/listed.json has command 1 without a label or a text: a command has both, as strings', what: 'a command that is not an object' }
 ];
 
 async function testAppSaysWhatIsWrongWithARun(report, browser, origin) {
@@ -1396,6 +1400,73 @@ async function testAppShowsTheDescriptionAndHelpOfTheRun(report, browser, origin
         JSON.stringify(shown) === JSON.stringify([{ run: 'Described, Alto II XM, 1K control RAM', description: described.description, help: described.help }, { run: 'Plain, Alto II XM, 1K control RAM', description: '', help: '' }]), JSON.stringify(shown));
 }
 
+const ONE_COMMAND  = [{ label: 'Start Smalltalk-76', text: 'resume xmsmall.boot' }];
+const TWO_COMMANDS = [{ label: 'Set the date', text: '12/18 1200' }, { label: 'Load the microcode', text: '@a' }];
+
+function shownCommands() {
+  const panel  = document.getElementById('altoCommands');
+  const select = document.getElementById('altoCommand');
+  const button = document.getElementById('altoTypeCommand');
+  return {
+    shown: !panel.hidden,
+    label: document.getElementById('altoCommandLabel').hidden ? null : document.getElementById('altoCommandLabel').textContent,
+    choices: select.hidden ? null : Array.from(select.options).map(option => option.textContent),
+    button: button.textContent,
+    code: Array.from(button.querySelectorAll('code')).map(code => code.textContent),
+    disabled: button.disabled
+  };
+}
+
+async function testAppShowsTheCommandsOfTheRun(report, browser, origin) {
+  const shown = [];
+  for (const [file, commands] of [['none.json', undefined], ['empty.json', []], ['one.json', ONE_COMMAND], ['two.json', TWO_COMMANDS]]) {
+    const run = Object.assign({ name: 'Commands', drive0: null }, commands === undefined ? {} : { commands });
+    const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + file, [WITHOUT_PROMS, ['**/runs/' + file, servedRun(run)]]);
+    await statusOnceSettled(page);
+    shown.push(await page.evaluate(shownCommands));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+  const hidden = { shown: false, label: null, choices: null, button: 'Type ', code: [''], disabled: true };
+  report.check('app: shows no Commands panel for a run with no commands or an empty list of them',
+        JSON.stringify(shown.slice(0, 2)) === JSON.stringify([hidden, hidden]), JSON.stringify(shown.slice(0, 2)));
+  report.check('app: shows the one command of a run as its label and a button Type with its text in monospace, disabled while no Alto runs',
+        JSON.stringify(shown[2]) === JSON.stringify({ shown: true, label: 'Start Smalltalk-76', choices: null, button: 'Type resume xmsmall.boot', code: ['resume xmsmall.boot'], disabled: true }), JSON.stringify(shown[2]));
+  report.check('app: shows the commands of a run with several to choose one from, by label, and a button Type with the text of the first in monospace',
+        JSON.stringify(shown[3]) === JSON.stringify({ shown: true, label: null, choices: ['Set the date', 'Load the microcode'], button: 'Type 12/18 1200', code: ['12/18 1200'], disabled: true }), JSON.stringify(shown[3]));
+}
+
+async function testAppTypesTheTextOfTheCommandChosen(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two.json', [WITHOUT_PROMS, ['**/runs/two.json', servedRun({ name: 'Commands', drive0: null, commands: TWO_COMMANDS })]]);
+  await statusOnceSettled(page);
+  await page.selectOption('#altoCommand', { index: 1 });
+  const chosen = await page.evaluate(shownCommands);
+  report.check('app: choosing another command shows its text in the button Type',
+        chosen.button === 'Type @a' && JSON.stringify(chosen.code) === '["@a"]', JSON.stringify(chosen));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testAppTypesTheCommandOnTheAlto(report, browser, origin) {
+  if (!resourcesPresent()) {
+    report.log('SKIP app: types the command of the run on the Alto (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const run = Object.assign(runWith('contralto2/Disks/xmsmall.dsk', null), { commands: [{ label: 'List the files', text: '?' }] });
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/listing.json', [['**/runs/listing.json', servedRun(run)]]);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
+  const enabled = await page.evaluate(() => !document.getElementById('altoTypeCommand').disabled);
+  const before  = await blackPoints(page, ABOVE_PROMPT);
+  await page.click('#altoTypeCommand');
+  await page.waitForTimeout(ANSWER_MILLIS);
+  const after   = await blackPoints(page, ABOVE_PROMPT);
+  const focused = await page.evaluate(() => document.activeElement.id);
+  report.check('app: the button Type, enabled once the Alto runs, types the text of the command and RETURN on the Alto as a paste does, and gives the screen back the keyboard: the Executive answers ?',
+        enabled && before === 0 && after > 0 && focused === 'altoScreen', JSON.stringify({ enabled, before, after, focused }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppShowsThePackOfEachDrive(report, browser, origin) {
   const twoDrives = { name: 'Two drives', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: 'contralto2/Disks/games.dsk' };
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [WITHOUT_PROMS, ['**/runs/two-drives.json', servedRun(twoDrives)]]);
@@ -2011,6 +2082,9 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
     report => testAppBootsTheRunOfTheURL(report, browser, origin),
     report => testAppShowsTheDescriptionAndHelpOfTheRun(report, browser, origin),
+    report => testAppShowsTheCommandsOfTheRun(report, browser, origin),
+    report => testAppTypesTheTextOfTheCommandChosen(report, browser, origin),
+    report => testAppTypesTheCommandOnTheAlto(report, browser, origin),
     report => testAppIgnoresTheOldDiskParameters(report, browser, origin),
     report => testAppBootsARunWithAPackInDrive1(report, browser, origin),
     report => testAppSaysItBootsNothingWithNoPackInDrive0(report, browser, origin),

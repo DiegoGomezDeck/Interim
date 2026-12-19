@@ -71,6 +71,8 @@ public:
 
   long long cycles() const;
 
+  void paste(const std::string& text);
+
 };
 
 

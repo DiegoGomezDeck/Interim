@@ -32,6 +32,8 @@
       .drive .pack { display: block; margin: 2px 0 8px; overflow-wrap: anywhere; }
       .drive .actions { display: flex; flex-wrap: wrap; gap: 8px; }
       #altoStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+      #altoCommands p { margin: 0 0 8px; }
+      #altoCommands select { width: 100%; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); color: var(--text); font: inherit; }
       #altoMouseHelp p { margin: 0 0 6px; color: var(--muted); }
       #altoMouseHelp ul { margin: 0; padding: 0; list-style: none; }
       #altoMouseHelp li { padding: 2px 0; }
@@ -106,6 +108,12 @@
           <h2>Status</h2>
           <p id="altoStatus">Loading Interim ...</p>
         </section>
+        <section class="panel" id="altoCommands" aria-label="Commands" hidden>
+          <h2>Commands</h2>
+          <p id="altoCommandLabel" hidden></p>
+          <select id="altoCommand" aria-label="Command" hidden></select>
+          <button type="button" id="altoTypeCommand" disabled>Type <code></code></button>
+        </section>
         <section class="panel" id="altoMouseHelp" aria-label="Mouse">
           <h2>Mouse</h2>
           <p>Click the screen to capture the mouse; Esc releases it.</p>
@@ -128,12 +136,13 @@
       var STANDARD_SYSTEM    = "Alto II XM";
       var CONTROL_RAMS       = ["1K", "3K"];
       var STANDARD_CRAM      = "1K";
-      var NO_RUN             = { system: STANDARD_SYSTEM, controlRAM: STANDARD_CRAM };
+      var NO_RUN             = { system: STANDARD_SYSTEM, controlRAM: STANDARD_CRAM, commands: [] };
       var NO_RUN_TEXT        = "No run: choose one in Runs…, or open one from your computer with Open run….";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var REVOKE_MILLIS      = 60000;
       var NO_RUN_SCREENSHOT  = "alto.png";
+      var RETURN             = "\r";
       var DRIVES             = [
         { path: "/drive0.dsk", pack: "altoPack0", choose: "altoChoose0", file: "altoDriveFile0", download: "altoDownload0" },
         { path: "/drive1.dsk", pack: "altoPack1", choose: "altoChoose1", file: "altoDriveFile1", download: "altoDownload1" }
@@ -208,6 +217,42 @@
         document.getElementById("altoScreenshot").disabled = !running;
       }
 
+      function showCommands(running) {
+        document.getElementById("altoTypeCommand").disabled = !running;
+      }
+
+      function chosenCommand() {
+        return chosenRun.commands[document.getElementById("altoCommand").selectedIndex] || chosenRun.commands[0];
+      }
+
+      function showChosenCommand() {
+        showMarkedText(document.getElementById("altoTypeCommand"), "Type `" + chosenCommand().text + "`");
+      }
+
+      function commandOption(command) {
+        var option         = document.createElement("option");
+        option.textContent = command.label;
+        return option;
+      }
+
+      function useCommands(commands) {
+        var label  = document.getElementById("altoCommandLabel");
+        var select = document.getElementById("altoCommand");
+        document.getElementById("altoCommands").hidden = commands.length === 0;
+        label.hidden      = commands.length !== 1;
+        label.textContent = commands.length === 1 ? commands[0].label : "";
+        select.hidden     = commands.length < 2;
+        select.replaceChildren.apply(select, commands.map(commandOption));
+        if (commands.length > 0) {
+          showChosenCommand();
+        }
+      }
+
+      function typeTheChosenCommand() {
+        Module.typeOnAlto(chosenCommand().text + RETURN);
+        document.getElementById("altoScreen").focus();
+      }
+
       function start(proms, packs) {
         Module.FS.mkdirTree(PROM_FOLDER);
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
@@ -216,6 +261,7 @@
         showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
         showDownloads(failure === "" ? packs : []);
         showScreenshot(failure === "");
+        showCommands(failure === "");
         document.getElementById("altoScreen").focus();
       }
 
@@ -241,6 +287,25 @@
         }
       }
 
+      function isText(value) {
+        return typeof value === "string" && value !== "";
+      }
+
+      function commandsOf(json, source) {
+        if (json.commands === undefined) {
+          return [];
+        }
+        if (!Array.isArray(json.commands)) {
+          throw new Error("the run " + source + " says commands " + JSON.stringify(json.commands) + ": it is a list of commands, each with a label and a text");
+        }
+        return json.commands.map(function(command, index) {
+          if (!command || !isText(command.label) || !isText(command.text)) {
+            throw new Error("the run " + source + " has command " + (index + 1) + " without a label or a text: a command has both, as strings");
+          }
+          return { label: command.label, text: command.text };
+        });
+      }
+
       function runOf(text, source) {
         var json = parsedRun(text, source);
         if (!json || !json.hasOwnProperty("drive0")) {
@@ -252,7 +317,8 @@
         if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
           throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
         }
-        return { name: json.name, description: json.description || "", help: json.help || "", system: json.system || STANDARD_SYSTEM, controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1], file: source.split("/").pop() };
+        var commands = commandsOf(json, source);
+        return { name: json.name, description: json.description || "", help: json.help || "", system: json.system || STANDARD_SYSTEM, controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1], commands: commands, file: source.split("/").pop() };
       }
 
       function fetchRun(url) {
@@ -318,6 +384,7 @@
         var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean);
         showDownloads([]);
         showScreenshot(false);
+        showCommands(false);
         showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " ...");
         fetchPROMs(chosenRun.system)
           .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
@@ -472,6 +539,7 @@
         document.getElementById("altoRun").textContent         = run.name + ", " + run.system + ", " + run.controlRAM + " control RAM";
         showMarkedText(document.getElementById("altoDescription"), run.description);
         showMarkedText(document.getElementById("altoHelp"), run.help);
+        useCommands(run.commands);
         packSources = run.drives.map(serverPack);
         DRIVES.forEach(showDrive);
       }
@@ -553,6 +621,8 @@
 
       focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
       document.getElementById("altoScreenshot").addEventListener("click", downloadScreenshot);
+      document.getElementById("altoCommand").addEventListener("change", showChosenCommand);
+      document.getElementById("altoTypeCommand").addEventListener("click", typeTheChosenCommand);
     </script>
     <script src="InterimAppEmscripten.js"></script>
   </body>

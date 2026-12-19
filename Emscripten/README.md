@@ -44,7 +44,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     that keeps its columns.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `Interim_Emscripten` (the Facade the
     page starts).
-- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message
+- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto; logs the `AltoBanner` as one monospace message
   to the console), `html/index.html` (the launcher, the root of the site),
   `html/alto.html` (the page that runs the Alto), `html/interim.css` (the dark look both pages share, on the
   Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
@@ -162,6 +162,17 @@ A run names what the Alto runs. It is a JSON file:
 - `featured`: optional, `true` for a run the launcher and the iOS app's list show before the user asks for all of them;
   `false` when absent. Any other value is a problem: the launcher and the iOS app leave the run out and say
   `the run runs/x.json says featured "yes": it is true or false`. `alto.html` ignores it.
+- `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":
+  "resume xmsmall.boot"}`, both strings and not empty; none when absent. `alto.html` shows them in a Commands panel
+  beside the screen: one as its label and a button `Type resume xmsmall.boot`, several as a list to choose one from, by
+  label, and the button with the text of the one chosen. The button, enabled while an Alto runs, types the text and
+  RETURN through the paste (`typeOnAlto`, `PastedText`) and gives the screen the keyboard back. The user presses it
+  when the Alto is ready for it: the page never types by itself, nor tells whether the Alto is ready. Other values are a
+  problem, which `alto.html` and the iOS app say as for the other fields:
+  `the run runs/x.json says commands "?": it is a list of commands, each with a label and a text` or
+  `the run runs/x.json has command 2 without a label or a text: a command has both, as strings`. A key of a command
+  other than `label` and `text` is ignored. Each committed run whose help names the commands that start its program
+  gives them, and only them.
 
 A run file only names files, so the runs are committed in `InterimAppEmscripten/html/runs/`:
 

@@ -73,6 +73,10 @@ long long Interim_Emscripten::cycles() const {
   return _runner.cycles();
 }
 
+void Interim_Emscripten::paste(const std::string& text) {
+  _input.paste(text);
+}
+
 void Interim_Emscripten::reportHalt() const {
   val onHalted = val::module_property("onAltoHalted");
   if (!onHalted.isUndefined()) {
