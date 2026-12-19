@@ -45,7 +45,7 @@ assertPlanned() {
 }
 
 planMake MODE=release tests
-assertPlanned "-o ${BUILD}/test/AltoAlanEmscriptenUnitTests.js" \
+assertPlanned "-o ${BUILD}/test/InterimEmscriptenUnitTests.js" \
    "tests links the host's doctest suite as a browser test program, for run-tests.js"
 assertEquals "" "$(grep -w node "${FAKES}/plan" || true)" \
    "tests runs no node"
@@ -58,13 +58,13 @@ assertEquals "-sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100 -sMIN_SAFARI_VER
    "tests links for Safari 15.2, Chrome 95 and Firefox 100, the first with WebAssembly exception handling"
 
 planMake MODE=release app
-assertEquals "cp AltoAlanAppEmscripten/html/runs/xmsmall.json ${BUILD}/app/runs/xmsmall.json" "$(grep -e '^cp .*runs/xmsmall.json' "${FAKES}/plan")" \
+assertEquals "cp InterimAppEmscripten/html/runs/xmsmall.json ${BUILD}/app/runs/xmsmall.json" "$(grep -e '^cp .*runs/xmsmall.json' "${FAKES}/plan")" \
    "app copies the page's folders too, as its runs/"
-assertEquals "../tools/list-runs.sh AltoAlanAppEmscripten/html/runs > ${BUILD}/app/runs/index.json" "$(grep -e 'list-runs.sh' "${FAKES}/plan")" \
+assertEquals "../tools/list-runs.sh InterimAppEmscripten/html/runs > ${BUILD}/app/runs/index.json" "$(grep -e 'list-runs.sh' "${FAKES}/plan")" \
    "app lists the page's run files in runs/index.json, for the launcher, with tools/list-runs.sh"
 
 planMake MODE=release unit-test PLATFORM=native
-assertEquals "${BUILD}/unit-native/AltoAlanEmscriptenUnitTests" "$(linkCommands | tail -1)" \
+assertEquals "${BUILD}/unit-native/InterimEmscriptenUnitTests" "$(linkCommands | tail -1)" \
    "unit-test PLATFORM=native builds the host's doctest suite with clang++ and runs it"
 assertEquals "0" "$(countMatching 'wasm-exceptions' < "${FAKES}/plan")" \
    "unit-test PLATFORM=native keeps clang++'s native C++ exceptions"

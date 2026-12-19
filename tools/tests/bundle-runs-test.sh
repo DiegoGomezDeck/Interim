@@ -23,7 +23,7 @@ assertEquals() {
 
 RUNS="${FAKES}/runs"
 RESTRICTED="${FAKES}/restricted"
-APP="${FAKES}/AltoAlan.app"
+APP="${FAKES}/Interim.app"
 
 bundledFiles() {
    (cd "${APP}" && find . -type f | sed -e 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')

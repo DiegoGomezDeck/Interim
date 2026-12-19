@@ -81,12 +81,12 @@ assertRecordedLine 1 "docker run --rm -v ${ROOT}:/src -v emsdk-cache-6.0.12:/ems
    "testWasm builds the browser tests, the unit tests among them, release by default, in the emsdk image"
 assertRecordedLineStartsWith 2 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -v playwright-core-1.56.1:/dependencies -w /src/Emscripten mcr.microsoft.com/playwright:v1.56.1-noble bash -c " \
    "testWasm then runs the browser tests in the Playwright 1.56.1 image, the repository read-only and build/ writable for the screenshots"
-assertRecordedLineContains 2 "NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/AltoAlanEmscripten/release" \
+assertRecordedLineContains 2 "NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/InterimEmscripten/release" \
    "testWasm runs run-tests.js on the build of its mode with the playwright-core of the volume"
 
 CONTAINER_RUNTIME=docker runTask testWasm debug
 assertRecordedLineContains 1 "MODE=debug tests" "testWasm debug builds the debug mode"
-assertRecordedLineContains 2 "node test/run-tests.js ../build/AltoAlanEmscripten/debug" "testWasm debug tests the debug build"
+assertRecordedLineContains 2 "node test/run-tests.js ../build/InterimEmscripten/debug" "testWasm debug tests the debug build"
 
 installRecordingCommand make
 
@@ -106,7 +106,7 @@ installRecordingCommand node
 
 CONTAINER_RUNTIME= runTask testWasm
 assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=release tests
-node ${ROOT}/Emscripten/test/run-tests.js ${ROOT}/build/AltoAlanEmscripten/release" \
+node ${ROOT}/Emscripten/test/run-tests.js ${ROOT}/build/InterimEmscripten/release" \
    "testWasm without a CONTAINER_RUNTIME builds with the local em++ and runs run-tests.js with the local node"
 
 installRecordingCommand python3
@@ -121,30 +121,30 @@ assertOutput "- No page in ${FAKE_BUILD}/release/app: run ./build-wasm.sh MODE=r
 
 mkdir -p "${FAKE_BUILD}/release/app" "${FAKE_BUILD}/debug/app" "${FAKE_RESOURCES}/restricted"
 
-WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
 assertRecorded "python3 -m http.server 8000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/release/app" \
    "serveWasm serves the release page on 127.0.0.1:8000 with python3"
 assertEquals "${FAKE_RESOURCES}/restricted" "$(readlink "${FAKE_BUILD}/release/app/restricted")" \
    "serveWasm links the page's restricted/ to the checkout's resources/restricted, never copied"
-assertOutput "AltoAlan: http://127.0.0.1:8000/" \
+assertOutput "Interim: http://127.0.0.1:8000/" \
    "serveWasm prints the page's address, which boots xmsmall.dsk from the served resources with no parameters"
 
 FAKE_DISKS="${FAKE_RESOURCES}/restricted/contralto2/Disks"
 mkdir -p "${FAKE_DISKS}"
 touch "${FAKE_DISKS}/xmsmall.dsk" "${FAKE_DISKS}/games.dsk"
 
-WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
 assertEquals "" "$(find "${FAKE_RESOURCES}" -name index.json)" \
    "serveWasm writes no index.json of packs into the served resources: the page offers no server packs, its run names them"
 
-WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm debug 9000
+WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm debug 9000
 assertRecorded "python3 -m http.server 9000 --bind 127.0.0.1 --directory ${FAKE_BUILD}/debug/app" \
    "serveWasm debug 9000 serves the debug page on port 9000"
 
 mkdir -p "${FAKE_RESOURCES}/restricted/screenshots"
 touch "${FAKE_RESOURCES}/restricted/screenshots/games.png"
 
-WASM_BUILD="${FAKE_BUILD}" ALTOALAN_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
 assertEquals '["screenshots/games.png"]' "$(cat "${FAKE_BUILD}/release/app/screenshots.json" 2>&1)" \
    "serveWasm writes the page's screenshots.json, the screenshots saved in resources/restricted/screenshots/, so the launcher asks only for those"
 

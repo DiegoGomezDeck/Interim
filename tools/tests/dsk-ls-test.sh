@@ -67,7 +67,7 @@ installFakes
 
 answer 0 0
 OUTPUT="$(runDskLs path/to/pack.dsk 2> /dev/null)" || true
-assertEquals "$(printf '%s\n' -s -C "${ROOT}/cpp/AltoAlanTools")" "$(cat "${SANDBOX}/make-arguments" 2> /dev/null)" \
+assertEquals "$(printf '%s\n' -s -C "${ROOT}/cpp/InterimTools")" "$(cat "${SANDBOX}/make-arguments" 2> /dev/null)" \
    "dsk-ls builds the native tools first, quietly"
 assertEquals "path/to/pack.dsk" "$(cat "${SANDBOX}/dsk-ls-arguments" 2> /dev/null)" \
    "dsk-ls runs the native dsk-ls on the pack it is given"

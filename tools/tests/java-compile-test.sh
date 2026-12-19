@@ -31,9 +31,9 @@ runCompileJava() {
 
 runConvertToJava() {
    local status=0
-   mkdir -p "${FAKES}/root/java/AltoAlanBabel"
-   printf '#!/bin/bash\necho "ConversionFailed in cpp/AltoAlan/filesystem"\nexit 1\n' > "${FAKES}/root/java/AltoAlanBabel/convert.sh"
-   chmod +x "${FAKES}/root/java/AltoAlanBabel/convert.sh"
+   mkdir -p "${FAKES}/root/java/InterimBabel"
+   printf '#!/bin/bash\necho "ConversionFailed in cpp/Interim/filesystem"\nexit 1\n' > "${FAKES}/root/java/InterimBabel/convert.sh"
+   chmod +x "${FAKES}/root/java/InterimBabel/convert.sh"
    (
       source "${TESTS_HOME}/../tasks.sh"
       ROOT="${FAKES}/root"

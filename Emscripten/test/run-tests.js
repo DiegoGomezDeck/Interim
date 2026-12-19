@@ -19,7 +19,7 @@ const PROGRAM_TESTS = ['display-test', 'input-test', 'audio-test', 'alto-test'];
 
 const PROGRAM_TIMEOUT_MILLIS = 10000;
 
-const UNIT_TESTS = 'AltoAlanEmscriptenUnitTests';
+const UNIT_TESTS = 'InterimEmscriptenUnitTests';
 
 const UNIT_TESTS_TIMEOUT_MILLIS = 600000;
 
@@ -89,9 +89,9 @@ const SLOW_SPEED_TIMEOUT_MILLIS = 5000;
 
 const JSC = process.env.JSC_EXECUTABLE || 'jsc';
 
-const CONCURRENT_CHECKS = Number(process.env.ALTOALAN_CONCURRENT_CHECKS) || 4;
+const CONCURRENT_CHECKS = Number(process.env.INTERIM_CONCURRENT_CHECKS) || 4;
 
-const RESOURCES = process.env.ALTOALAN_RESOURCES || path.join(__dirname, '..', '..', 'resources');
+const RESOURCES = process.env.INTERIM_RESOURCES || path.join(__dirname, '..', '..', 'resources');
 const ROM_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM');
 const PROMS_FOLDER = path.join(ROM_FOLDER, 'AltoII');
 const PROMS = ['U55', 'U64', 'U65', 'U63', 'U53', 'U60', 'U61', 'U62', 'C0', 'C1', 'C2', 'C3'];
@@ -161,11 +161,11 @@ function serve(request, response) {
 }
 
 function recordWhatThePageThrowsAndCompiles() {
-  window.altoAlanErrors   = [];
-  window.altoAlanCompiled = [];
-  window.addEventListener('error', event => window.altoAlanErrors.push(event.message + ' at ' + event.filename + ':' + event.lineno + ':' + event.colno));
-  window.addEventListener('unhandledrejection', event => window.altoAlanErrors.push(String(event.reason)));
-  const compiled = (how, source) => window.altoAlanCompiled.push(how + ': ' + String(source).substring(0, 200));
+  window.interimErrors   = [];
+  window.interimCompiled = [];
+  window.addEventListener('error', event => window.interimErrors.push(event.message + ' at ' + event.filename + ':' + event.lineno + ':' + event.colno));
+  window.addEventListener('unhandledrejection', event => window.interimErrors.push(String(event.reason)));
+  const compiled = (how, source) => window.interimCompiled.push(how + ': ' + String(source).substring(0, 200));
   const NativeFunction = Function;
   window.Function = function(...parameterAndBody) {
     compiled('new Function', parameterAndBody.join(', '));
@@ -249,7 +249,7 @@ function unitTestResources() {
 
 function runDoctestUncoloredWithTheResources([resourcesPath, resources]) {
   const preloadResources = () => {
-    Module.ENV.ALTOALAN_RESOURCES = resourcesPath;
+    Module.ENV.INTERIM_RESOURCES = resourcesPath;
     for (const resource of resources) {
       const file   = resourcesPath + resource;
       const folder = file.substring(0, file.lastIndexOf('/'));
@@ -294,39 +294,39 @@ function checkNoUnitTestSkipped(report, summary) {
 }
 
 function recordCompiledFunctions() {
-  window.altoAlanCompiledFunctions = [];
+  window.interimCompiledFunctions = [];
   const NativeFunction = Function;
   window.Function = function(...parameterAndBody) {
-    window.altoAlanCompiledFunctions.push({ parameters: parameterAndBody.slice(0, -1).join(','), body: parameterAndBody[parameterAndBody.length - 1] });
+    window.interimCompiledFunctions.push({ parameters: parameterAndBody.slice(0, -1).join(','), body: parameterAndBody[parameterAndBody.length - 1] });
     return NativeFunction(...parameterAndBody);
   };
   window.Function.prototype = NativeFunction.prototype;
 }
 
 function recordPointerLockRequests() {
-  window.altoAlanPointerLockRequests = [];
+  window.interimPointerLockRequests = [];
   HTMLCanvasElement.prototype.requestPointerLock = function() {
-    window.altoAlanPointerLockRequests.push(this.id);
+    window.interimPointerLockRequests.push(this.id);
   };
 }
 
 function recordAudioContexts() {
-  window.altoAlanAudioContexts = [];
+  window.interimAudioContexts = [];
   const NativeAudioContext = window.AudioContext;
   window.AudioContext = class extends NativeAudioContext {
     constructor(...options) {
       super(...options);
-      window.altoAlanAudioContexts.push(this);
+      window.interimAudioContexts.push(this);
     }
   };
 }
 
 function recordActivityPanel(sampleMillis) {
-  window.altoAlanActivity = { samples: 0, emulator: 0, tasks: {}, pcs: [], pcMoving: false, lights: {}, places: {}, states: [], dac: [] };
+  window.interimActivity = { samples: 0, emulator: 0, tasks: {}, pcs: [], pcMoving: false, lights: {}, places: {}, states: [], dac: [] };
   const text = id => { const element = document.getElementById(id); return element === null ? null : element.textContent; };
   const lit = id => { const element = document.getElementById(id); return element !== null && element.classList.contains('lit'); };
   setInterval(() => {
-    const seen = window.altoAlanActivity;
+    const seen = window.interimActivity;
     if (document.getElementById('altoActivity') === null) {
       return;
     }
@@ -355,7 +355,7 @@ function recordActivityPanel(sampleMillis) {
 }
 
 async function checkActivityPanel(report, page) {
-  const seen = await page.evaluate(() => window.altoAlanActivity);
+  const seen = await page.evaluate(() => window.interimActivity);
   const pcs  = seen.pcs.filter(pc => pc !== null && pc !== '-');
   report.check('app: the activity panel shows the emulator\'s cycles each frame while xmsmall.dsk boots', seen.samples > 0 && seen.tasks.emulator > 0, JSON.stringify({ samples: seen.samples, emulator: seen.tasks.emulator }));
   report.check('app: the activity panel shows the disk sector, memory refresh, cursor, display and disk word tasks running', ['KSEC', 'MRT', 'CURT', 'DWT', 'DHT', 'DVT', 'KWD'].every(task => seen.tasks[task] > 0), JSON.stringify(seen.tasks));
@@ -380,7 +380,7 @@ async function testAppShowsAnIdleActivityPanel(report, browser, origin) {
 }
 
 async function audioContexts(page) {
-  return page.evaluate(() => window.altoAlanAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime })));
+  return page.evaluate(() => window.interimAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime })));
 }
 
 async function checkAudio(report, page) {
@@ -406,7 +406,7 @@ async function openApp(browser, origin, initScripts = [], query = XMSMALL_RUN, r
     await page.addInitScript(...scriptAndArgument(initScript));
   }
   await page.goto(origin + APP_PAGE + query);
-  await page.waitForFunction(() => window.altoAlanReady === true);
+  await page.waitForFunction(() => window.interimReady === true);
   return { context, page, log };
 }
 
@@ -454,8 +454,8 @@ async function testAppBootsARunOfTheAltoI(report, browser, origin) {
   const wanted  = ALTO_I_PROMS.map(prom => '/app/restricted/contralto2/ROM/AltoI/' + prom).concat(['/app/restricted/contralto2/ROM/ACSOURCE.NEW']);
   report.check('app: a run whose system is the Alto I shows it, and fetches the 36 Alto I PROMs of restricted/contralto2/ROM/AltoI/ and the dispatch PROM ACSOURCE.NEW, the Alto I\'s DP14, and no Alto II PROM',
         run === 'Music on an Alto I, Alto I, 1K control RAM' && status === 'Running. Drive 0: contralto2/Disks/music.dsk. Drive 1: none.' && JSON.stringify(fetched) === JSON.stringify(wanted), JSON.stringify({ run, status, fetched }));
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, ALTO_I_DATE_PROMPT_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = await page.evaluate(() => ({ cycles: Module.altoCycles(), halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }));
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, ALTO_I_DATE_PROMPT_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = await page.evaluate(() => ({ cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt }));
   const ink   = await blackPoints(page, ALTO_I_DATE_PROMPT_ROWS);
   report.check('app: the Alto I boots music.dsk past cycle ' + ALTO_I_DATE_PROMPT_CYCLE + ' with no halt, its screen showing the OS\'s text (the date prompt)', shown.cycles > ALTO_I_DATE_PROMPT_CYCLE && shown.halt === null && ink > 0, JSON.stringify({ shown, ink }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -525,8 +525,8 @@ async function testAppBootsARunWithAPackInDrive1(report, browser, origin) {
   const status = await statusOnceSettled(page);
   const packs  = log.requests.filter(request => request.endsWith('.dsk')).sort();
   report.check('app: a run with drive1 fetches its pack too and runs xmsmall.dsk in drive 0, games.dsk in drive 1', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: contralto2/Disks/games.dsk.' && JSON.stringify(packs) === '["/app/restricted/contralto2/Disks/games.dsk","/app/restricted/contralto2/Disks/xmsmall.dsk"]', JSON.stringify({ status, packs }));
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const halt      = await page.evaluate(() => window.altoAlanHalt);
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const halt      = await page.evaluate(() => window.interimHalt);
   report.check('app: with a pack in drive 1 too, runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify(halt));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
@@ -605,15 +605,15 @@ async function smalltalk80State(page) {
     for (let i = 0; i < data.length; i += 4) {
       black += data[i] === 0 ? 1 : 0;
     }
-    return { smalltalk80: black >= 0.99 * data.length / 4, cycles: Module.altoCycles(), halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt };
+    return { smalltalk80: black >= 0.99 * data.length / 4, cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt };
   }, BELOW_SMALLTALK_80);
 }
 
 async function loadSmalltalk80(page, command, cycle) {
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
   await page.click('#altoScreen');
   await typeOnTheAlto(page, keysOf(command));
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
   return smalltalk80State(page);
 }
 
@@ -754,7 +754,7 @@ async function testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin) {
   const run = await page.textContent('#altoRun');
   report.check('app: ?run=runs/music.json shows the Smalltalk-72 Music System on the Alto I with the 1K control RAM', run === committedMusicRun().name + ', Alto I, 1K control RAM', JSON.stringify(run));
   for (const step of MUSIC_STEPS) {
-    await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, step.cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+    await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, step.cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
     if (step === MUSIC_STEPS[0]) {
       await page.click('#altoScreen');
     }
@@ -763,8 +763,8 @@ async function testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin) {
     }
     await typeOnTheAlto(page, step.keys);
   }
-  await page.waitForFunction(cycles => Number(document.getElementById('activityDAC').textContent) > 0 || Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, MUSIC_SILENCE_CYCLE, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
-  const played = await page.evaluate(() => ({ samples: Number(document.getElementById('activityDAC').textContent), cycles: Module.altoCycles(), halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }));
+  await page.waitForFunction(cycles => Number(document.getElementById('activityDAC').textContent) > 0 || Module.altoCycles() > cycles || window.interimHalt !== undefined, MUSIC_SILENCE_CYCLE, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+  const played = await page.evaluate(() => ({ samples: Number(document.getElementById('activityDAC').textContent), cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt }));
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'music-screen.png') });
   report.check('app: the run music.json plays: typed what its help says (' + MUSIC_TYPED.join(', ') + ', then LF), the Alto I sends samples to the DAC before cycle ' + MUSIC_SILENCE_CYCLE + ', with no halt',
         played.samples > 0 && played.cycles <= MUSIC_SILENCE_CYCLE + 1000000 && played.halt === null, JSON.stringify(played));
@@ -1029,7 +1029,7 @@ async function testLauncherLinksToOpenRun(report, browser, origin) {
   report.check('app: the launcher links to alto.html with no run, as Open run…, to open a run from the computer', link !== null && link.href === 'alto.html' && link.text === 'Open run…', JSON.stringify(link));
   if (link !== null) {
     await page.click('#openRun');
-    await page.waitForFunction(() => window.altoAlanReady === true, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+    await page.waitForFunction(() => window.interimReady === true, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   }
   const opened = await page.evaluate(() => ({ path: location.pathname + location.search, openRun: document.getElementById('altoOpenRun') !== null && !document.getElementById('altoOpenRun').disabled }));
   report.check('app: the link opens alto.html with no run, its Open run… ready', opened.path === '/app/alto.html' && opened.openRun, JSON.stringify(opened));
@@ -1045,7 +1045,7 @@ async function testAppLinksToTheLauncher(report, browser, origin) {
     await page.click('#altoRuns');
     await page.waitForLoadState();
   }
-  report.check('app: the link opens the launcher', await page.title() === 'AltoAlan runs', JSON.stringify(await page.title()));
+  report.check('app: the link opens the launcher', await page.title() === 'Interim runs', JSON.stringify(await page.title()));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1060,7 +1060,7 @@ async function openARunFromMyComputer(page, file) {
 async function testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await statusOnceSettled(page);
-  const file    = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-run-')), 'two-k.json');
+  const file    = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'two-k.json');
   fs.writeFileSync(file, JSON.stringify({ name: 'Two K', controlRAM: '2K', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }));
   const chooser = await openARunFromMyComputer(page, file);
   report.check('app: Open run… opens a file chooser for one .json', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.json', await chooser.element().getAttribute('accept'));
@@ -1108,7 +1108,7 @@ async function testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk
 }
 
 async function runningAudioContexts(page) {
-  return page.evaluate(() => window.altoAlanAudioContexts.filter(context => context.state !== 'closed').length);
+  return page.evaluate(() => window.interimAudioContexts.filter(context => context.state !== 'closed').length);
 }
 
 async function testAppResetsTheAltoWhenADriveChanges(report, browser, origin) {
@@ -1126,8 +1126,8 @@ async function testAppResetsTheAltoWhenADriveChanges(report, browser, origin) {
   const after  = await page.evaluate(() => Module.altoCycles());
   report.check('app: choosing games.dsk from the computer in drive 1 resets the Alto with xmsmall.dsk in drive 0 and games.dsk in drive 1: it runs again from cycle 0', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer.' && before > RESET_CYCLE && after < before, JSON.stringify({ status, before, after }));
   await chooseFromMyComputer(page, 0, GAMES);
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const reset     = await page.evaluate(() => ({ status: document.getElementById('altoStatus').textContent, halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }));
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const reset     = await page.evaluate(() => ({ status: document.getElementById('altoStatus').textContent, halt: window.interimHalt === undefined ? null : window.interimHalt }));
   report.check('app: choosing games.dsk in drive 0 too resets the Alto again and runs games.dsk past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && reset.status === 'Running. Drive 0: games.dsk (from your computer). Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer.' && reset.halt === null, JSON.stringify(reset));
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'games-screen.png') });
   const running = await runningAudioContexts(page);
@@ -1162,8 +1162,8 @@ async function testAppBootsAPackFromTheUsersComputer(report, browser, origin) {
   report.check('app: drive 0 shows the pack chosen from the computer', shown === 'games.dsk (from your computer)', JSON.stringify(shown));
   const url = await urlParameters(page);
   report.check('app: the URL keeps its run', url.parameters === 'run=runs/xmsmall.json', JSON.stringify(url));
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const halt      = await page.evaluate(() => window.altoAlanHalt);
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const halt      = await page.evaluate(() => window.interimHalt);
   report.check('app: runs the pack from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && halt === undefined, JSON.stringify(halt));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
@@ -1304,7 +1304,7 @@ async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, o
   const log     = watch(page);
   let releaseTheRuntime;
   const runtimeHeld = new Promise(resolve => releaseTheRuntime = resolve);
-  await page.route('**/AltoAlanAppEmscripten.js', async route => {
+  await page.route('**/InterimAppEmscripten.js', async route => {
     await runtimeHeld;
     await route.continue();
   });
@@ -1313,7 +1313,7 @@ async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, o
   await page.waitForSelector('#altoChoose1', { state: 'attached' });
   const before = await drivesDisabled(page);
   releaseTheRuntime();
-  await page.waitForFunction(() => window.altoAlanReady === true);
+  await page.waitForFunction(() => window.interimReady === true);
   const after = await drivesDisabled(page);
   report.check('app: the drives cannot be changed nor a run opened until the runtime is ready, then they can', JSON.stringify(before) === '[true,true,true]' && JSON.stringify(after) === '[false,false,false]', JSON.stringify({ before, after }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -1342,7 +1342,7 @@ async function testAppCannotDownloadAPackWithNoAltoRunning(report, browser, orig
 async function downloadedPack(page, unit) {
   await page.evaluate(() => document.exitPointerLock());
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoDownload' + unit)]);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-download-')), download.suggestedFilename());
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-download-')), download.suggestedFilename());
   await download.saveAs(file);
   return { name: download.suggestedFilename(), file, bytes: fs.readFileSync(file) };
 }
@@ -1366,7 +1366,7 @@ async function downloadedScreenshot(page) {
   await page.evaluate(() => document.exitPointerLock());
   await page.waitForFunction(() => !document.getElementById('altoScreenshot').disabled, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoScreenshot')]);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-screenshot-')), download.suggestedFilename());
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-screenshot-')), download.suggestedFilename());
   await download.saveAs(file);
   const bytes = fs.readFileSync(file);
   return { name: download.suggestedFilename(), size: pngSize(bytes), bytes };
@@ -1432,8 +1432,8 @@ function packText(bytes) {
 }
 
 async function runsPastTheExecutive(page) {
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const halt      = await page.evaluate(() => window.altoAlanHalt);
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const halt      = await page.evaluate(() => window.interimHalt);
   return executive && halt === undefined;
 }
 
@@ -1468,7 +1468,7 @@ async function testAppDownloadsThePackOfADrive(report, browser, origin) {
 async function testAppLocksThePointerOnTheCanvas(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [recordPointerLockRequests]);
   await page.click('#altoScreen');
-  const requests = await page.evaluate(() => window.altoAlanPointerLockRequests);
+  const requests = await page.evaluate(() => window.interimPointerLockRequests);
   report.check('app: a click on the canvas locks the pointer to it, so the Alto cursor reaches every edge', JSON.stringify(requests) === '["altoScreen"]', JSON.stringify(requests));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
@@ -1512,10 +1512,10 @@ async function testAppBootsXMSMALL(report, browser, origin) {
   }
   const { context, page, log } = await openApp(browser, origin, [recordAudioContexts, [recordActivityPanel, ACTIVITY_SAMPLE_MILLIS]]);
   const started = Date.now();
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
   const seconds = (Date.now() - started) / 1000;
   const cycles = await page.evaluate(() => Module.altoCycles());
-  const halt = await page.evaluate(() => window.altoAlanHalt);
+  const halt = await page.evaluate(() => window.interimHalt);
   report.check('app: boots xmsmall.dsk by itself, with run=runs/xmsmall.json, from the restricted/contralto2 served next to the page, and runs it past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
   report.log('INFO app: ' + cycles + ' cycles in ' + seconds.toFixed(1) + ' s, ' + (cycles / seconds / 1e6).toFixed(2) + ' M cycles/s (an Alto runs 5.88 M)');
   const status = await page.textContent('#altoStatus');
@@ -1544,7 +1544,7 @@ async function testAppBootsXMSMALL(report, browser, origin) {
   const after = await blackPoints(page, ABOVE_PROMPT);
   report.check('app: the Executive answers a ? typed after clicking back on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
-  const compiled = await page.evaluate(() => window.altoAlanCompiledFunctions.length);
+  const compiled = await page.evaluate(() => window.interimCompiledFunctions.length);
   report.check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);
   await checkAudio(report, page);
   await checkScriptsParseInJavaScriptCore(report, page);
@@ -1569,7 +1569,7 @@ async function testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin) 
     return;
   }
   const { context, page, log } = await openApp(browser, origin);
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
   const before = await blackPoints(page, ABOVE_PROMPT);
   await page.click('#altoScreen');
   await typeShiftedWithinOneTask(page, 'Slash');
@@ -1624,7 +1624,7 @@ async function testAppTypesTheTextPastedWithTheShortcut(report, browser, origin)
   }
   const { context, page, log } = await openApp(browser, origin);
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.altoAlanHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
   await page.focus('#altoChoose1');
   await page.click('#altoScreen');
   await typeKeys(page, PASTED_TEXT_KEYS);
@@ -1692,7 +1692,7 @@ async function testAppRunsAtRealTime(report, browser, origin, hertz) {
   const { context, page, log } = await openApp(browser, origin, hertz === BROWSER_REFRESH_RATE ? [] : [[refreshAt, hertz]]);
   await page.waitForTimeout(REAL_TIME_WARM_UP_MILLIS);
   const ratio = await cyclesPerSecond(page, REAL_TIME_MEASURE_MILLIS) / REAL_CYCLES_PER_SECOND;
-  const halt = await page.evaluate(() => window.altoAlanHalt);
+  const halt = await page.evaluate(() => window.interimHalt);
   report.check('app: runs xmsmall.dsk ' + REAL_TIME_RATIOS.pace + ' on a ' + hertz + ' Hz display, ' + REAL_TIME_RATIOS.lowest + '..' + REAL_TIME_RATIOS.highest + '× an Alto\'s 5.88 M cycles/s, with no halt',
         ratio >= REAL_TIME_RATIOS.lowest && ratio <= REAL_TIME_RATIOS.highest && halt === undefined, JSON.stringify({ ratio: Number(ratio.toFixed(3)), halt }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -1708,13 +1708,13 @@ async function scriptsThePageCompiled(page) {
     const inlineScripts = Array.from(document.querySelectorAll('script:not([src])')).map(script => script.textContent);
     const handlers = Array.from(document.querySelectorAll('*')).flatMap(element => Array.from(element.attributes))
       .filter(attribute => attribute.name.startsWith('on')).map(attribute => '(function (event) {\n' + attribute.value + '\n})');
-    const functions = window.altoAlanCompiledFunctions.map(compiled => '(function anonymous(' + compiled.parameters + '\n) {\n' + compiled.body + '\n})');
+    const functions = window.interimCompiledFunctions.map(compiled => '(function anonymous(' + compiled.parameters + '\n) {\n' + compiled.body + '\n})');
     return inlineScripts.concat(handlers, functions);
   });
 }
 
 function javaScriptCoreSyntaxErrors(scripts) {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'altoalan-jsc-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'interim-jsc-'));
   const errors = scripts.map((script, index) => {
     const file = path.join(folder, index + '.js');
     fs.writeFileSync(file, script);
@@ -1730,7 +1730,7 @@ async function checkScriptsParseInJavaScriptCore(report, page) {
     report.log('SKIP app: every script the page compiled parses in JavaScriptCore, Safari\'s engine (no ' + JSC + '; set JSC_EXECUTABLE)');
     return;
   }
-  const scripts = (await scriptsThePageCompiled(page)).concat([fs.readFileSync(path.join(buildDir, 'app', 'AltoAlanAppEmscripten.js'), 'utf8')]);
+  const scripts = (await scriptsThePageCompiled(page)).concat([fs.readFileSync(path.join(buildDir, 'app', 'InterimAppEmscripten.js'), 'utf8')]);
   const errors = javaScriptCoreSyntaxErrors(scripts);
   report.check('app: every script the page compiled (' + scripts.length + ') parses in JavaScriptCore, Safari\'s engine', errors.length === 0, JSON.stringify(errors));
 }
@@ -1764,20 +1764,20 @@ async function testAppInWebKit(report, origin) {
 async function checkAppInWebKit(report, webKit, origin) {
   const boots = resourcesPresent();
   await webKit.goTo(origin + WEBKIT_PAGE + XMSMALL_RUN);
-  const started = await waitInWebKit(webKit, 'window.altoAlanReady === true', PROGRAM_TIMEOUT_MILLIS);
+  const started = await waitInWebKit(webKit, 'window.interimReady === true', PROGRAM_TIMEOUT_MILLIS);
   report.check('webkit: the page starts in WebKit, Safari\'s engine', started, started);
   if (boots && started) {
-    const past      = 'Module.altoCycles() > ' + EXECUTIVE_CYCLE + ' || window.altoAlanHalt !== undefined';
+    const past      = 'Module.altoCycles() > ' + EXECUTIVE_CYCLE + ' || window.interimHalt !== undefined';
     const executive = await waitInWebKit(webKit, past, EXECUTIVE_TIMEOUT_MILLIS);
-    const state     = await webKit.evaluate('{ cycles: Module.altoCycles(), halt: window.altoAlanHalt === undefined ? null : window.altoAlanHalt }');
+    const state     = await webKit.evaluate('{ cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt }');
     report.check('webkit: runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && state.halt === null, JSON.stringify(state));
   }
   if (!boots) {
     report.log('SKIP webkit: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
   }
-  const errors = await webKit.evaluate('window.altoAlanErrors');
+  const errors = await webKit.evaluate('window.interimErrors');
   report.check('webkit: no page errors', errors.length === 0, JSON.stringify(errors));
-  const compiled = await webKit.evaluate('window.altoAlanCompiled');
+  const compiled = await webKit.evaluate('window.interimCompiled');
   report.check('webkit: the page compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files', compiled.length === 0, JSON.stringify(compiled));
 }
 

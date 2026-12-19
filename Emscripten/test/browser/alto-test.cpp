@@ -1,4 +1,4 @@
-#include "AltoAlan_Emscripten.hpp"
+#include "Interim_Emscripten.hpp"
 #include "ControlRAMSize.hpp"
 #include "SystemName.hpp"
 #include "TestReport.hpp"
@@ -26,16 +26,16 @@ static PROMImagesFake erasedPROMs;
 static int            framesRequestedBefore = 0;
 
 EM_JS(void, countFramesRequested, (), {
-  window.altoAlanFramesRequested = 0;
+  window.interimFramesRequested = 0;
   const requestAnimationFrame = window.requestAnimationFrame;
   window.requestAnimationFrame = function(...parameters) {
-    window.altoAlanFramesRequested++;
+    window.interimFramesRequested++;
     return requestAnimationFrame.apply(window, parameters);
   };
 });
 
 static int framesRequested() {
-  return val::global("altoAlanFramesRequested").as<int>();
+  return val::global("interimFramesRequested").as<int>();
 }
 
 static void createCanvas() {
@@ -57,7 +57,7 @@ static void erasePROMs() {
 
 static void checkNoMoreFramesRequested(void*) {
   const int requested = framesRequested() - framesRequestedBefore;
-  TestReport::check("AltoAlan_Emscripten stops its main loop when it is deleted: no frame requested once it is gone, so a new Alto can run alone", requested == 0, std::to_string(requested));
+  TestReport::check("Interim_Emscripten stops its main loop when it is deleted: no frame requested once it is gone, so a new Alto can run alone", requested == 0, std::to_string(requested));
   TestReport::done();
 }
 
@@ -70,7 +70,7 @@ int main() {
   countFramesRequested();
   createCanvas();
   erasePROMs();
-  AltoAlan_Emscripten* alto = new AltoAlan_Emscripten(CANVAS_ID, &erasedPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"));
+  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, &erasedPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"));
   alto->start();
   delete alto;
   emscripten_async_call(countFramesAfterTheDeletion, NULL, WAIT_MILLIS);

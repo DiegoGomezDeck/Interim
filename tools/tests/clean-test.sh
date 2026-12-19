@@ -42,8 +42,8 @@ report() {
    fi
 }
 
-mkdir -p "${SANDBOX}/repo/build/AltoAlanTests/native-release"
-touch "${SANDBOX}/repo/build/AltoAlanTests/.DS_Store"
+mkdir -p "${SANDBOX}/repo/build/InterimTests/native-release"
+touch "${SANDBOX}/repo/build/InterimTests/.DS_Store"
 installRmThatFinderRacesFirst
 status=0
 runClean 2> /dev/null || status=$?

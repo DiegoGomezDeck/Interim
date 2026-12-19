@@ -1,0 +1,66 @@
+# InterimTests
+
+C++ unit tests of Interim (`cpp/Interim`), of its platform code (`cpp/InterimPlatform`) and of the host code every
+host shares (`cpp/InterimHost`), with
+[doctest](third-party/doctest/VERSION.txt). This folder is a sibling of `cpp/Interim`, so Babel never sees it.
+
+## Run
+
+- Xcode: open `xcode/InterimTests.xcodeproj`, Product > Test (⌘U). The test scheme has Address and Undefined
+  Behavior sanitizers on. Failures appear at their line; the full report is in the console.
+  `cpp/Interim`, `cpp/InterimPlatform`, `cpp/InterimHost`, `src/` and `xcode/adapter/` are synchronized folders: new files appear and
+  build with no project change.
+- Command line (macOS, Linux): `make` (debug, AddressSanitizer and UndefinedBehaviorSanitizer on),
+  `make MODE=release`, `make test ARGS='-tc="Word16*"'` for a subset (`ARGS=--help` lists doctest's options).
+  `make PLATFORM=wasm` builds with em++ and runs in node.
+  Linux needs clang with libc++ (Ubuntu: `clang libc++-dev libc++abi-dev libclang-rt-dev`).
+- Outputs go to `build/InterimTests/<platform>-<mode>/` at the repository root.
+
+## Layout
+
+- `src/<folder>/<Class>Test.cpp`: the tests, mirroring the folders of `cpp/Interim`.
+- `src/fakes/`: test doubles shared by several tests. `src/platform/`: the tests of `cpp/InterimPlatform`
+  (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1), and the PNG writer the acceptance tests use (`FrameBufferPNGFile`, `PNGEncoder`).
+- `src/host/`: the tests of `cpp/InterimHost`. The Emscripten host's doctest suite builds them too, so they also run
+  in Chrome (`./test-wasm.sh`).
+- `src/acceptance/`: tests on the real Alto II PROM images. They look for them in `resources/` at the repository root
+  (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `INTERIM_RESOURCES` environment variable) and are
+  skipped, with a message, when the images are absent. `AltoIIDisplayTest` writes the Alto screen it boots to as
+  `build/InterimTests/display.png` (`FrameBufferPNGFile` in `src/platform/`). `AltoIISmalltalk76Test` types
+  `resume xmsmall.boot` at that Executive through `InputDevices` with a `KeySchedule`, boots Smalltalk-76 and writes
+  its screen as `build/InterimTests/smalltalk-76.png`; then it moves the mouse every way and clicks RED and YELLOW,
+  and writes the screen as `build/InterimTests/smalltalk-76-mouse.png`. `AltoIIHashes` gives the state, S, memory and frame hashes that
+  ContrAlto 2's oracle prints for the same cycles. The boots of tens of millions of microcycles
+  print "  20M/60M cycles · 7.1 Mcycles/s · 1.21× real time" every 10 million (`CycleProgress` in `src/progress/`):
+  the speed since the boot started (`EmulationSpeed`, timed by `SteadyClock`), against a real Alto's 170 ns microcycle.
+  Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the Executive boot.
+  `AltoIIPastedTextTest` pastes a line into the Executive through `PastedText` and `InputPacer` and compares the
+  screen with a typist's who presses each key 50 ms; it writes `build/InterimTests/pasted.png`.
+  `AltoIIRAMMicrocodeResultsTest` checks the programs that run microcode they load into the control RAM with WRTRAM
+  (Smalltalk-76, NakedLady, Pac-Man) by results, not cycles: at each milestone, the screen most of the last 10 fields
+  show (`SettledScreen`, 8 of them at least) equals each `OracleScreen` (ContrAlto 2) and the control RAM
+  (`AltoIIHashes::controlRAM`) each `OracleControlRAM` (ContrAlto 2 and SALTO, run with a copy of the disk in DP1, which
+  SALTO needs), so the checks hold whatever cycles RDRAM and WRTRAM take. SALTO's screens are not compared: it XORs a
+  cursor that changes from field to field and never paints scanlines 0 and 1. Each milestone sits in the middle of a
+  stretch where ContrAlto 2's screen rests. The verdicts of DMT and MADTEST in `AltoIIDiagnosticsTest`, which test the
+  control RAM with WRTRAM and RDRAM, are the Xerox diagnostics' own result checks of the same clock stop.
+  `AltoIIEthernetTest` puts two Alto IIs on an `EthernetHub` and Ethernet-boots one from a packet the other's microcode
+  sends (manual 3.3, 7.1). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
+  the activity counters (`cpp/Interim/activity/`) and checks the state is ContrAlto 2's and every cycle is counted once.
+- `src/acceptance/WebRunsTest.cpp`: `RunCatalogue` reads every run of `Emscripten/InterimAppEmscripten/html/runs/`.
+- `src/acceptance/AltoFileListingDisksTest.cpp`: lists the files of xmsmall.dsk and games.dsk as `./dsk-ls.sh` does
+  (`AltoFileListing` over `cpp/Interim/filesystem/`), skipped when the packs are absent.
+- `src/acceptance/AltoIIDiagnosticsTest.cpp`: Xerox diagnostics run from `diag.dsk` (DMT, DiEx, MADTEST, BFSTest), each
+  judged by its own verdict on the screen, not by an emulator: `ScreenText` (`src/screen/`) draws the expected words with
+  the diagnostic's .AL font (`ALFont`, the format of the manual's CONVERT instruction, read from the CHM font files under
+  `resources/`) and looks for them in the frame buffer. MADTEST (1.4 billion microcycles) and BFSTest (0.9 billion) run
+  only with `INTERIM_LONG_TESTS` set: `INTERIM_LONG_TESTS=1 make MODE=release test ARGS='-sf="*Diagnostics*"'`.
+- `main.cpp`: command line runner. Its listener `TestCaseProgress` (`src/progress/`) names each test case as it
+  starts and tells how long the ones that take a second or more took, so a long run shows it has not hung.
+- `xcode/adapter/`: the XCTest runner (`InterimTestsAdapter.mm`) and `XCTestListener`, which reports doctest failures
+  to Xcode.
+
+## Writing a test
+
+Copy an existing file in `src/`. Name constants (no bare literals), say where expected values come from,
+and check invariants rather than values copied from the code's own output.

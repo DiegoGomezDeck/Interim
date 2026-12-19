@@ -27,29 +27,29 @@ SCRIPT
    chmod +x "${SANDBOX}/${name}"
 }
 
-buildAltoAlanTestsTree() {
-   local tests="${SANDBOX}/repo/cpp/AltoAlanTests"
-   mkdir -p "${tests}/src" "${tests}/third-party/doctest" "${SANDBOX}/repo/cpp/AltoAlan" "${SANDBOX}/repo/cpp/AltoAlanPlatform" \
-      "${SANDBOX}/repo/cpp/AltoAlanHost"
-   cp "${ROOT}/cpp/AltoAlanTests/Makefile" "${tests}/"
+buildInterimTestsTree() {
+   local tests="${SANDBOX}/repo/cpp/InterimTests"
+   mkdir -p "${tests}/src" "${tests}/third-party/doctest" "${SANDBOX}/repo/cpp/Interim" "${SANDBOX}/repo/cpp/InterimPlatform" \
+      "${SANDBOX}/repo/cpp/InterimHost"
+   cp "${ROOT}/cpp/InterimTests/Makefile" "${tests}/"
    : > "${SANDBOX}/repo/cpp/warning-flags.rsp"
-   echo 'int core() { return 0; }' > "${SANDBOX}/repo/cpp/AltoAlan/Core.cpp"
-   echo 'int platform() { return 0; }' > "${SANDBOX}/repo/cpp/AltoAlanPlatform/Platform.cpp"
-   echo 'int sharedHost() { return 0; }' > "${SANDBOX}/repo/cpp/AltoAlanHost/SharedHost.cpp"
+   echo 'int core() { return 0; }' > "${SANDBOX}/repo/cpp/Interim/Core.cpp"
+   echo 'int platform() { return 0; }' > "${SANDBOX}/repo/cpp/InterimPlatform/Platform.cpp"
+   echo 'int sharedHost() { return 0; }' > "${SANDBOX}/repo/cpp/InterimHost/SharedHost.cpp"
    echo 'int main() { return 0; }' > "${tests}/main.cpp"
    echo 'int test() { return 0; }' > "${tests}/src/Test.cpp"
 }
 
 buildEmscriptenTree() {
    local emscripten="${SANDBOX}/repo/Emscripten"
-   local acceptance="${SANDBOX}/repo/cpp/AltoAlanTests/src/acceptance"
-   local hostTests="${SANDBOX}/repo/cpp/AltoAlanTests/src/host"
-   mkdir -p "${emscripten}/AltoAlanEmscripten/AltoAlanEmscripten" "${emscripten}/test/unit" "${acceptance}" "${hostTests}"
+   local acceptance="${SANDBOX}/repo/cpp/InterimTests/src/acceptance"
+   local hostTests="${SANDBOX}/repo/cpp/InterimTests/src/host"
+   mkdir -p "${emscripten}/InterimEmscripten/InterimEmscripten" "${emscripten}/test/unit" "${acceptance}" "${hostTests}"
    cp "${ROOT}/Emscripten/Makefile" "${emscripten}/"
-   echo 'int host() { return 0; }' > "${emscripten}/AltoAlanEmscripten/AltoAlanEmscripten/Host.cpp"
+   echo 'int host() { return 0; }' > "${emscripten}/InterimEmscripten/InterimEmscripten/Host.cpp"
    echo 'int unit() { return 0; }' > "${emscripten}/test/unit/UnitTest.cpp"
    echo 'int sharedHostTest() { return 0; }' > "${hostTests}/SharedHostTest.cpp"
-   for resources in AltoAlanResources AltoIIPROMs AltoIIDisks NewDispatchPROMFile; do
+   for resources in InterimResources AltoIIPROMs AltoIIDisks NewDispatchPROMFile; do
       echo "int ${resources}() { return 0; }" > "${acceptance}/${resources}.cpp"
    done
    cat > "${SANDBOX}/emar" <<SCRIPT
@@ -79,7 +79,7 @@ compiled() {
 compilationsBuilding() {
    rm -f "${SANDBOX}/compilations"
    ageTheBuiltTree
-   make -s -C "${SANDBOX}/repo/cpp/AltoAlanTests" MODE=release "$@" build > /dev/null 2>&1
+   make -s -C "${SANDBOX}/repo/cpp/InterimTests" MODE=release "$@" build > /dev/null 2>&1
    grep -c -e ' -c ' "${SANDBOX}/compilations" 2> /dev/null || echo 0
 }
 
@@ -97,14 +97,14 @@ assertEquals() {
 
 installFakeCompiler compiler
 installFakeCompiler otherCompiler
-buildAltoAlanTestsTree
+buildInterimTestsTree
 compilationsBuilding CXX="${SANDBOX}/compiler" > /dev/null
 assertEquals "0" "$(compilationsBuilding CXX="${SANDBOX}/compiler")" \
-   "AltoAlanTests compiles nothing again when no source and no flag changed"
+   "InterimTests compiles nothing again when no source and no flag changed"
 assertEquals "5" "$(compilationsBuilding CXX="${SANDBOX}/otherCompiler")" \
-   "AltoAlanTests compiles every source again when the compiler or its flags changed, with no ./clean.sh"
-assertEquals "1" "$(compiled AltoAlanHost/SharedHost.cpp)" \
-   "AltoAlanTests compiles the host code shared by every host, cpp/AltoAlanHost"
+   "InterimTests compiles every source again when the compiler or its flags changed, with no ./clean.sh"
+assertEquals "1" "$(compiled InterimHost/SharedHost.cpp)" \
+   "InterimTests compiles the host code shared by every host, cpp/InterimHost"
 
 buildEmscriptenTree
 emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler" > /dev/null
@@ -112,16 +112,16 @@ assertEquals "0" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler"
    "the Emscripten library compiles nothing again when no source and no flag changed"
 assertEquals "4" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/otherCompiler")" \
    "the Emscripten library compiles every source again when em++ or its flags changed, with no ./clean.sh"
-assertEquals "1" "$(compiled AltoAlanHost/SharedHost.cpp)" \
-   "the Emscripten library compiles the host code shared by every host, cpp/AltoAlanHost"
+assertEquals "1" "$(compiled InterimHost/SharedHost.cpp)" \
+   "the Emscripten library compiles the host code shared by every host, cpp/InterimHost"
 
-UNIT_TESTS="../build/AltoAlanEmscripten/release/unit-native/AltoAlanEmscriptenUnitTests"
+UNIT_TESTS="../build/InterimEmscripten/release/unit-native/InterimEmscriptenUnitTests"
 emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler" > /dev/null
 assertEquals "0" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler")" \
    "the host's native unit tests compile nothing again when no source and no flag changed"
 assertEquals "10" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/otherCompiler")" \
    "the host's native unit tests compile every source again when the compiler or its flags changed, with no ./clean.sh"
-assertEquals "1 1" "$(compiled AltoAlanHost/SharedHost.cpp) $(compiled src/host/SharedHostTest.cpp)" \
-   "the host's unit tests compile the shared host code, cpp/AltoAlanHost, and its tests, cpp/AltoAlanTests/src/host"
+assertEquals "1 1" "$(compiled InterimHost/SharedHost.cpp) $(compiled src/host/SharedHostTest.cpp)" \
+   "the host's unit tests compile the shared host code, cpp/InterimHost, and its tests, cpp/InterimTests/src/host"
 
 [ "${FAILURES}" -eq 0 ]

@@ -17,32 +17,32 @@ static const unsigned short HALF_DOWN              = 0040000;
 static const long long      TEN_MILLISECOND_CYCLES = PlaybackClock::NANOSECONDS_PER_SECOND / 100 / Scheduler::CYCLE_NANOSECONDS;
 
 EM_JS(void, recordAudioNodes, (), {
-  window.altoAlanAudio = { processors: [], connections: [], resumes: 0, closes: 0 };
+  window.interimAudio = { processors: [], connections: [], resumes: 0, closes: 0 };
   const createScriptProcessor = AudioContext.prototype.createScriptProcessor;
   AudioContext.prototype.createScriptProcessor = function(...parameters) {
     const processor = createScriptProcessor.apply(this, parameters);
-    window.altoAlanAudio.processors.push(processor);
+    window.interimAudio.processors.push(processor);
     return processor;
   };
   const connect = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function(destination, ...rest) {
-    window.altoAlanAudio.connections.push(destination === this.context.destination ? 'destination' : 'node');
+    window.interimAudio.connections.push(destination === this.context.destination ? 'destination' : 'node');
     return connect.call(this, destination, ...rest);
   };
   const resume = AudioContext.prototype.resume;
   AudioContext.prototype.resume = function() {
-    window.altoAlanAudio.resumes++;
+    window.interimAudio.resumes++;
     return resume.call(this);
   };
   const close = AudioContext.prototype.close;
   AudioContext.prototype.close = function() {
-    window.altoAlanAudio.closes++;
+    window.interimAudio.closes++;
     return close.call(this);
   };
 });
 
 static val recorded() {
-  return val::global("altoAlanAudio");
+  return val::global("interimAudio");
 }
 
 static val lastProcessor() {

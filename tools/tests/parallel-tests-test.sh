@@ -10,7 +10,7 @@ FAILURES=0
 trap 'rm -rf "${SANDBOX}"' EXIT
 
 installFakeTestExecutable() {
-   cat > "${SANDBOX}/AltoAlanTests" <<SCRIPT
+   cat > "${SANDBOX}/InterimTests" <<SCRIPT
 #!/bin/bash
 if [ "\$1" == "-ltc" ]; then
    echo "[doctest] listing all test case names"
@@ -29,7 +29,7 @@ if [ "\${name}" == "ALU fails on purpose" ]; then
 fi
 echo "[doctest] test cases: 1 | 1 passed | 0 failed | 0 skipped"
 SCRIPT
-   chmod +x "${SANDBOX}/AltoAlanTests"
+   chmod +x "${SANDBOX}/InterimTests"
 }
 
 runParallel() {
@@ -37,7 +37,7 @@ runParallel() {
    rm -f "${RAN}"
    (
       source "${TESTS_HOME}/../tasks.sh"
-      runTestCasesInParallel "${SANDBOX}/AltoAlanTests" "${jobs}"
+      runTestCasesInParallel "${SANDBOX}/InterimTests" "${jobs}"
    )
 }
 
@@ -72,8 +72,8 @@ runParallel 1 > /dev/null 2>&1 || true
 [ "$(head -1 "${RAN}")" == "Alto II boots xmsmall.dsk\\, the Executive's banner" ] && passed=yes || passed=no
 report "${passed}" "starts the long Alto II acceptance test cases first, so they do not end the run alone" "first: $(head -1 "${RAN}")"
 
-mkdir -p "${SANDBOX}/bin" "${SANDBOX}/repo/build/AltoAlanTests/native-release" "${SANDBOX}/repo/cpp/AltoAlanTests"
-cp "${SANDBOX}/AltoAlanTests" "${SANDBOX}/repo/build/AltoAlanTests/native-release/AltoAlanTests"
+mkdir -p "${SANDBOX}/bin" "${SANDBOX}/repo/build/InterimTests/native-release" "${SANDBOX}/repo/cpp/InterimTests"
+cp "${SANDBOX}/InterimTests" "${SANDBOX}/repo/build/InterimTests/native-release/InterimTests"
 cat > "${SANDBOX}/bin/make" <<SCRIPT
 #!/bin/bash
 echo "\$*" > "${SANDBOX}/make"
@@ -84,12 +84,12 @@ rm -f "${RAN}"
    export PATH="${SANDBOX}/bin:${PATH}"
    source "${TESTS_HOME}/../tasks.sh"
    ROOT="${SANDBOX}/repo"
-   TESTS_DIR="${ROOT}/cpp/AltoAlanTests"
+   TESTS_DIR="${ROOT}/cpp/InterimTests"
    runTests release
 ) > /dev/null 2>&1 || true
-[ "$(cat "${SANDBOX}/directory")" == "${SANDBOX}/repo/cpp/AltoAlanTests" ] && passed=yes || passed=no
-report "${passed}" "runTests runs the test cases from cpp/AltoAlanTests, where their resources paths start" "ran in: $(cat "${SANDBOX}/directory")"
-[ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/AltoAlanTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && [ "$(wc -l < "${RAN}" | tr -d ' ')" == "3" ] && passed=yes || passed=no
+[ "$(cat "${SANDBOX}/directory")" == "${SANDBOX}/repo/cpp/InterimTests" ] && passed=yes || passed=no
+report "${passed}" "runTests runs the test cases from cpp/InterimTests, where their resources paths start" "ran in: $(cat "${SANDBOX}/directory")"
+[ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && [ "$(wc -l < "${RAN}" | tr -d ' ')" == "3" ] && passed=yes || passed=no
 report "${passed}" "runTests builds the unit tests with make on every core, then runs their test cases in parallel" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
 
 exit "${FAILURES}"

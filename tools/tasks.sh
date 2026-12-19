@@ -1,13 +1,13 @@
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TESTS_DIR="${ROOT}/cpp/AltoAlanTests"
-TOOLS_DIR="${ROOT}/cpp/AltoAlanTools"
-TOOLS_BUILD="${TOOLS_BUILD:-${ROOT}/build/AltoAlanTools}"
-SDK_SOURCES="${ROOT}/java/AltoAlanSDK/src"
-SDK_CLASSES="${ROOT}/build/java/AltoAlanSDK"
-HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/AltoAlanBabel/src"
+TESTS_DIR="${ROOT}/cpp/InterimTests"
+TOOLS_DIR="${ROOT}/cpp/InterimTools"
+TOOLS_BUILD="${TOOLS_BUILD:-${ROOT}/build/InterimTools}"
+SDK_SOURCES="${ROOT}/java/InterimSDK/src"
+SDK_CLASSES="${ROOT}/build/java/InterimSDK"
+HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/InterimBabel/src"
 BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
-WASM_BUILD="${WASM_BUILD:-${ROOT}/build/AltoAlanEmscripten}"
-RESOURCES="${ALTOALAN_RESOURCES:-${ROOT}/resources}"
+WASM_BUILD="${WASM_BUILD:-${ROOT}/build/InterimEmscripten}"
+RESOURCES="${INTERIM_RESOURCES:-${ROOT}/resources}"
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
 EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
 PLAYWRIGHT_VERSION="1.56.1"
@@ -26,7 +26,7 @@ runToolsTests() {
 runTests() {
    local mode="${1:-debug}"
    make -C "${TESTS_DIR}" -j"$(processorCount)" MODE="${mode}" build
-   (cd "${TESTS_DIR}" && runTestCasesInParallel "${ROOT}/build/AltoAlanTests/native-${mode}/AltoAlanTests")
+   (cd "${TESTS_DIR}" && runTestCasesInParallel "${ROOT}/build/InterimTests/native-${mode}/InterimTests")
 }
 
 processorCount() {
@@ -104,7 +104,7 @@ listDiskPackFiles() {
 }
 
 convertToJava() {
-   "${ROOT}/java/AltoAlanBabel/convert.sh" || return
+   "${ROOT}/java/InterimBabel/convert.sh" || return
    formatJava "${SDK_SOURCES}"
 }
 
@@ -128,8 +128,8 @@ compileJava() {
 }
 
 failIfSdkIsStale() {
-   if [ -n "$(git -C "${ROOT}" status --porcelain -- java/AltoAlanSDK)" ]; then
-      git -C "${ROOT}" status --short -- java/AltoAlanSDK
+   if [ -n "$(git -C "${ROOT}" status --porcelain -- java/InterimSDK)" ]; then
+      git -C "${ROOT}" status --short -- java/InterimSDK
       echo "Java SDK changed after conversion: review and commit it."
       exit 1
    fi
@@ -167,7 +167,7 @@ testWasm() {
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       runBrowserTestsInContainer "${mode}"
    else
-      node "${ROOT}/Emscripten/test/run-tests.js" "${ROOT}/build/AltoAlanEmscripten/${mode}"
+      node "${ROOT}/Emscripten/test/run-tests.js" "${ROOT}/build/InterimEmscripten/${mode}"
    fi
 }
 
@@ -178,7 +178,7 @@ runBrowserTestsInContainer() {
       -v "${PLAYWRIGHT_VOLUME}":/dependencies \
       -w /src/Emscripten \
       "${PLAYWRIGHT_IMAGE}" \
-      bash -c "set -e; $(installPlaywrightCore); NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/AltoAlanEmscripten/$1"
+      bash -c "set -e; $(installPlaywrightCore); NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/InterimEmscripten/$1"
 }
 
 installPlaywrightCore() {
@@ -194,7 +194,7 @@ serveWasm() {
    fi
    ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
    "${ROOT}/tools/list-screenshots.sh" "${RESOURCES}/restricted" > "${page}/screenshots.json"
-   echo "AltoAlan: http://127.0.0.1:${port}/"
+   echo "Interim: http://127.0.0.1:${port}/"
    python3 -m http.server "${port}" --bind 127.0.0.1 --directory "${page}"
 }
 
@@ -259,12 +259,12 @@ testReleaseIfChanged() {
 }
 
 regenerateJavaIfChanged() {
-   if changesAny "$1" cpp/AltoAlan/ java/; then
+   if changesAny "$1" cpp/Interim/ java/; then
       timedStep "Java conversion" convertToJava \
          && timedStep "Java compile" compileJava \
          && timedStep "Java SDK commit" commitRegeneratedJava "$2"
    else
-      echo "No change in cpp/AltoAlan/ nor java/: the Java SDK is not regenerated."
+      echo "No change in cpp/Interim/ nor java/: the Java SDK is not regenerated."
    fi
 }
 

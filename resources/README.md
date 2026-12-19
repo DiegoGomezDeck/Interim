@@ -6,7 +6,7 @@ against `MANIFEST.sha256`.
 
 ## What may be published
 
-AltoAlan is MIT. Only what we write is published under that license: the code, the tools, this README and
+Interim is MIT. Only what we write is published under that license: the code, the tools, this README and
 `MANIFEST.sha256`. The rest is fetched on each machine and stays out of git, so the repository can be made
 public at any time.
 
@@ -18,13 +18,13 @@ public at any time.
 | `restricted/chm/` | Computer History Museum Xerox Alto file system archive, via alto_files | CHM terms: private individuals and non-profit institutions only |
 | `restricted/bitsavers/` | bitsavers.org originals, via alto_files | no license stated: private use |
 | `restricted/contralto2/` | ROMs and disks bundled with ContrAlto 2 | the BSD-3 license covers ContrAlto's code, not the Xerox material it bundles |
-| `gpl/salto/` | SALTO simulator | GPL: reading only; no code from it goes into AltoAlan |
+| `gpl/salto/` | SALTO simulator | GPL: reading only; no code from it goes into Interim |
 
 ## Rules
 
-- No file under `restricted/` or `gpl/` is compiled into AltoAlan: ROMs and disks are loaded from files at run time.
+- No file under `restricted/` or `gpl/` is compiled into Interim: ROMs and disks are loaded from files at run time.
 - Tests that need them look for them under `resources/` and are skipped when they are absent.
-- Code from `gpl/` is never copied or translated into AltoAlan.
+- Code from `gpl/` is never copied or translated into Interim.
 
 ## Disks
 

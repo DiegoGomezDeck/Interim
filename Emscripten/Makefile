@@ -1,11 +1,11 @@
-# Builds the AltoAlan Emscripten port: the core (cpp/AltoAlan), the platform code (cpp/AltoAlanPlatform), the host code
-# every host shares (cpp/AltoAlanHost), the browser host (AltoAlanEmscripten) and the page.
+# Builds the Interim Emscripten port: the core (cpp/Interim), the platform code (cpp/InterimPlatform), the host code
+# every host shares (cpp/InterimHost), the browser host (InterimEmscripten) and the page.
 #
-#   make MODE=release                              the page, in build/AltoAlanEmscripten/release/app/ (alto.html, and
+#   make MODE=release                              the page, in build/InterimEmscripten/release/app/ (alto.html, and
 #                                                  index.html, the launcher)
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
 #                                                  doctest suite (test/unit and the shared host's tests,
-#                                                  cpp/AltoAlanTests/src/host), for test/run-tests.js in Chrome
+#                                                  cpp/InterimTests/src/host), for test/run-tests.js in Chrome
 #   make MODE=release unit-test PLATFORM=native    the host's doctest suite, with clang++
 #
 # build-wasm.sh runs it in the emscripten/emsdk image, or with a local emsdk.
@@ -31,7 +31,7 @@ endif
 ifeq ($(PLATFORM),wasm)
   UNIT_CXX     := em++
   UNIT_RUN     := node
-  UNIT_NAME    := AltoAlanEmscriptenUnitTests.js
+  UNIT_NAME    := InterimEmscriptenUnitTests.js
   UNIT_FLAGS   := -fwasm-exceptions
   UNIT_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB -sFORCE_FILESYSTEM=1 \
                   -sEXPORTED_RUNTIME_METHODS=FS,ENV $(BROWSER_FLAGS)
@@ -54,18 +54,18 @@ CXX := em++
 
 REPO_DIR          := ..
 CPP_DIR           := ../cpp
-CORE_DIR          := ../cpp/AltoAlan
-PLATFORM_CODE_DIR := ../cpp/AltoAlanPlatform
-HOST_CODE_DIR     := ../cpp/AltoAlanHost
-CORE_TESTS_DIR    := ../cpp/AltoAlanTests/src
+CORE_DIR          := ../cpp/Interim
+PLATFORM_CODE_DIR := ../cpp/InterimPlatform
+HOST_CODE_DIR     := ../cpp/InterimHost
+CORE_TESTS_DIR    := ../cpp/InterimTests/src
 HOST_TESTS_DIR    := $(CORE_TESTS_DIR)/host
-DOCTEST_DIR       := ../cpp/AltoAlanTests/third-party/doctest
-HOST_DIR          := AltoAlanEmscripten/AltoAlanEmscripten
+DOCTEST_DIR       := ../cpp/InterimTests/third-party/doctest
+HOST_DIR          := InterimEmscripten/InterimEmscripten
 UNIT_TEST_DIR     := test/unit
 BROWSER_TEST_DIR  := test/browser
-APP_DIR           := AltoAlanAppEmscripten
+APP_DIR           := InterimAppEmscripten
 
-BUILD_DIR      := $(REPO_DIR)/build/AltoAlanEmscripten/$(MODE)
+BUILD_DIR      := $(REPO_DIR)/build/InterimEmscripten/$(MODE)
 UNIT_BUILD_DIR := $(BUILD_DIR)/unit-$(PLATFORM)
 
 COMMON_FLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
@@ -77,7 +77,7 @@ HOST_SOURCES          := $(wildcard $(HOST_DIR)/*.cpp)
 PLAIN_SOURCES         := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
 PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
 HOST_CODE_SOURCES     := $(wildcard $(HOST_CODE_DIR)/*.cpp)
-RESOURCES_SOURCES     := $(addprefix $(CORE_TESTS_DIR)/acceptance/,AltoAlanResources.cpp AltoIIPROMs.cpp AltoIIDisks.cpp NewDispatchPROMFile.cpp)
+RESOURCES_SOURCES     := $(addprefix $(CORE_TESTS_DIR)/acceptance/,InterimResources.cpp AltoIIPROMs.cpp AltoIIDisks.cpp NewDispatchPROMFile.cpp)
 UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(wildcard $(HOST_TESTS_DIR)/*.cpp)
 
 OBJ_DIR := $(BUILD_DIR)/obj
@@ -100,12 +100,12 @@ wasmObject = $(OBJ_DIR)/$(patsubst ../%,%,$(1:.cpp=.o))
 LIB_OBJECTS          := $(foreach s,$(CORE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_CODE_SOURCES) $(HOST_SOURCES),$(call wasmObject,$(s)))
 BROWSER_TEST_OBJECTS := $(foreach s,$(BROWSER_TEST_SOURCES),$(call wasmObject,$(s)))
 APP_OBJECTS          := $(foreach s,$(APP_SOURCES),$(call wasmObject,$(s)))
-APP_JS               := $(BUILD_DIR)/app/AltoAlanAppEmscripten.js
+APP_JS               := $(BUILD_DIR)/app/InterimAppEmscripten.js
 APP_FILES            := $(patsubst $(APP_DIR)/html/%,$(BUILD_DIR)/app/%,$(shell find $(APP_DIR)/html -type f))
 RUN_FILES            := $(wildcard $(APP_DIR)/html/runs/*.json)
 RUN_LIST             := $(BUILD_DIR)/app/runs/index.json
 APP_LDFLAGS          := -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS
-LIB                  := $(BUILD_DIR)/libAltoAlanEmscripten.a
+LIB                  := $(BUILD_DIR)/libInterimEmscripten.a
 BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
 
 unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
@@ -115,9 +115,9 @@ ifeq ($(PLATFORM),wasm)
   ifneq ($(filter unit-test,$(MAKECMDGOALS)),)
     $(error The wasm unit tests run in Chrome: ./test-wasm.sh (unit-test needs PLATFORM=native))
   endif
-  UNIT_TESTS := $(BUILD_DIR)/test/AltoAlanEmscriptenUnitTests.js
+  UNIT_TESTS := $(BUILD_DIR)/test/InterimEmscriptenUnitTests.js
 else
-  UNIT_TESTS := $(UNIT_BUILD_DIR)/AltoAlanEmscriptenUnitTests
+  UNIT_TESTS := $(UNIT_BUILD_DIR)/InterimEmscriptenUnitTests
 endif
 
 .PHONY: app lib tests unit-test
@@ -171,7 +171,7 @@ $(UNIT_TESTS): $(UNIT_OBJECTS) $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(filter %.o,$^) $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
 
-$(UNIT_BUILD_DIR)/obj/cpp/AltoAlanTests/src/host/%.o: $(HOST_TESTS_DIR)/%.cpp $(UNIT_FLAGS_STAMP)
+$(UNIT_BUILD_DIR)/obj/cpp/InterimTests/src/host/%.o: $(HOST_TESTS_DIR)/%.cpp $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
 

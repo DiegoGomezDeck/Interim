@@ -5,7 +5,7 @@ set -euo pipefail
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
-PROJECT="${SANDBOX}/iPad/AltoAlan.xcodeproj"
+PROJECT="${SANDBOX}/iPad/Interim.xcodeproj"
 FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
@@ -29,7 +29,7 @@ assertEquals() {
 
 copyProject() {
    mkdir -p "${PROJECT}"
-   cp "${ROOT}/iPad/AltoAlan.xcodeproj/project.pbxproj" "${PROJECT}/"
+   cp "${ROOT}/iPad/Interim.xcodeproj/project.pbxproj" "${PROJECT}/"
    cp "${ROOT}"/iPad/*.xcconfig "${SANDBOX}/iPad/"
    rm -f "${SANDBOX}/iPad/Team.xcconfig"
 }
@@ -41,10 +41,10 @@ teamOf() {
 }
 
 copyProject
-assertEquals "" "$(teamOf AltoAlan Release)" "without iPad/Team.xcconfig the app has no signing team"
+assertEquals "" "$(teamOf Interim Release)" "without iPad/Team.xcconfig the app has no signing team"
 
 echo "DEVELOPMENT_TEAM = ATEAM12345" > "${SANDBOX}/iPad/Team.xcconfig"
-for target in AltoAlan AltoAlanTests; do
+for target in Interim InterimTests; do
    for configuration in Debug Release; do
       assertEquals "ATEAM12345" "$(teamOf "${target}" "${configuration}")" \
          "${target}, ${configuration}, is signed by the team iPad/Team.xcconfig names"

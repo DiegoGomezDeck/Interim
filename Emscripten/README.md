@@ -1,14 +1,14 @@
-# AltoAlan for the browser (Emscripten)
+# Interim for the browser (Emscripten)
 
-The AltoAlan core (`cpp/AltoAlan`) and its file Adapters (`cpp/AltoAlanPlatform`) compiled to WebAssembly with a host
+The Interim core (`cpp/Interim`) and its file Adapters (`cpp/InterimPlatform`) compiled to WebAssembly with a host
 that draws the Alto screen on a plain HTML `<canvas>` and feeds the browser's keyboard and mouse to the core's
 `InputDevices`. No SDL, no WebGL.
 This folder is outside `cpp/`, so Babel never converts it.
 
 ## Layout (after g3m's `Emscripten/`)
 
-- `../cpp/AltoAlanHost/`: the host code every host shares (web, iPad, Java), plain C++ with no browser API, tested
-  natively by `cpp/AltoAlanTests` (`src/host/`) and in Chrome by this folder's doctest suite (see its README):
+- `../cpp/InterimHost/`: the host code every host shares (web, iPad, Java), plain C++ with no browser API, tested
+  natively by `cpp/InterimTests` (`src/host/`) and in Chrome by this folder's doctest suite (see its README):
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
   - `AltoIIRunner`: runs the `AltoII` the cycles of a browser frame; halts at what is not emulated yet.
@@ -28,13 +28,13 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
   - `SystemName`, `AltoSystem`, `AltoISystem`, `AltoIIXMSystem`: the Alto a run names, `Alto I` or `Alto II XM`, as
     an `AltoSystem`, the Abstract Factory of its parts: its microcode and constant PROMs (`AltoIMicrocodePROMs`, the
-    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that `AltoAlan_Emscripten` configures in its `AltoII`, a
+    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that `Interim_Emscripten` configures in its `AltoII`, a
     new main memory (`AltoIMainMemory`, 64K, or `XMMainMemory`) and the ContrAlto 2 ROM folder of its PROM files
     (`AltoI` or `AltoII`); any other system is refused with the systems it knows.
   - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
-    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `AltoAlan_Emscripten` configures in its `AltoII`;
+    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `Interim_Emscripten` configures in its `AltoII`;
     any other size is refused with the sizes it knows.
-- `AltoAlanEmscripten/AltoAlanEmscripten/`: the browser host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the
+- `InterimEmscripten/InterimEmscripten/`: the browser host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the
   rest is plain C++ in the browser's own terms, tested natively and in Chrome (`test/unit/`).
   - `KeyboardEventCodes`, `MouseEventButtons`: browser codes to `AltoKey`, `KeysetKey` and `MouseButton`.
     `MouseEventButtons` remembers the `MouseButton` each press chose, so the release lets go of that same button.
@@ -42,16 +42,16 @@ This folder is outside `cpp/`, so Babel never converts it.
     Ctrl+V elsewhere, by the V the key types in the user's layout.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
-  - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `AltoAlan_Emscripten` (the Facade the
+  - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `Interim_Emscripten` (the Facade the
     page starts).
-- `AltoAlanAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
+- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`; logs the `AltoBanner` as one monospace message and shows it
   in `<pre id="altoBanner">` next to the canvas), `html/index.html` (the launcher, the root of the site),
-  `html/alto.html` (the page that runs the Alto), `html/altoalan.css` (the dark look both pages share),
+  `html/alto.html` (the page that runs the Alto), `html/interim.css` (the dark look both pages share),
   `html/MarkedText.js` (shows the commands of a run's description and help in monospace), `html/RunSelection.js` (the
-  runs the launcher shows, featured or all, as `RunSelection` in `cpp/AltoAlanHost`) and `html/runs/` (the run
+  runs the launcher shows, featured or all, as `RunSelection` in `cpp/InterimHost`) and `html/runs/` (the run
   files); the build writes `runs/index.json`
   with `tools/list-runs.sh` (see "Runs").
-- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/AltoAlanTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `AltoAlan_Emscripten` requests no more frames). `test/run-tests.js` runs both in
+- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
   (`requestAnimationFrame` at the next refresh of an emulated display; 60 Hz is headless Chrome's own) and checks that
@@ -68,7 +68,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   launcher, its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
-  It runs its independent checks four at a time, each in its own browser context (`ALTOALAN_CONCURRENT_CHECKS` sets
+  It runs its independent checks four at a time, each in its own browser context (`INTERIM_CONCURRENT_CHECKS` sets
   how many), the Smalltalk-80 runs and the music run, the longest, first, then alone those that measure the page's speed, and writes every
   line in the same order either way.
 
@@ -79,7 +79,7 @@ with a local emsdk (`em++` on the PATH; `node` with playwright-core on `NODE_PAT
 Chromium):
 
 ```
-./build-wasm.sh MODE=release        # build/AltoAlanEmscripten/release/app/
+./build-wasm.sh MODE=release        # build/InterimEmscripten/release/app/
 ./test-wasm.sh                      # unit and browser tests in headless Chrome (release; or debug)
 ./serve-wasm.sh                     # http://127.0.0.1:8000/ lists the runs
 make -C Emscripten unit-test PLATFORM=native MODE=release      # the host's unit tests with clang++
@@ -93,7 +93,7 @@ the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all
 the click's release, even when Option is let go first. The Mouse panel beside the screen says so for every run.
 
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, which
-`AltoAlan_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
+`Interim_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
 button or a keyset key six, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
@@ -157,7 +157,7 @@ A run names what the Alto runs. It is a JSON file:
   `false` when absent. Any other value is a problem: the launcher and the iPad leave the run out and say
   `the run runs/x.json says featured "yes": it is true or false`. `alto.html` ignores it.
 
-A run file only names files, so the runs are committed in `AltoAlanAppEmscripten/html/runs/`:
+A run file only names files, so the runs are committed in `InterimAppEmscripten/html/runs/`:
 
 | Run | System | Control RAM | Drive 0 | At the Executive |
 |---|---|---|---|---|
@@ -213,7 +213,7 @@ anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header 
 Open run… opens a file chooser for a run `.json` from the computer and boots it; its packs still come from the server.
 Each drive shows its pack and has From my computer…, which opens a file chooser for a `.dsk` and boots it in that
 drive. Neither can go in the URL, and the status says so. Each boots by resetting the Alto: the page deletes the
-running `AltoAlan_Emscripten` (its main loop, `AudioContext` and listeners stop) and starts a new one with the run's
+running `Interim_Emscripten` (its main loop, `AudioContext` and listeners stop) and starts a new one with the run's
 control RAM, the PROMs and both drives' packs, as they were fetched, so what the Alto wrote on them is lost. The
 buttons cannot be used until the runtime is ready.
 
@@ -240,7 +240,7 @@ screenshots) and reload; no build needed.
 Under the speed line the page shows, once a frame, what the hardware did in that frame. It answers "is it running or
 hung?" when the screen shows nothing new. Its lights are an emulator aid: a real Alto has no such lamps.
 
-- **Counting in the core, by Decorators** (`cpp/AltoAlan/activity/`): `CountingTaskSpecificFunctions`,
+- **Counting in the core, by Decorators** (`cpp/Interim/activity/`): `CountingTaskSpecificFunctions`,
   `CountingDiskPack` and `CountingAudioSink` implement every method of their interface, pass each call through, and
   count into plain values (`TaskActivity`, `DiskActivity`, `AudioActivity`). No Observer interface, and no call into
   JavaScript per event.
@@ -249,7 +249,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   connects the audio sink to the host's `AudioDAC` through their counters. The emulator's functions are built inside `Processor`, so the
   emulator's cycles are the frame's cycles minus the other tasks' counted ones; Processor calls `executing()` once a
   cycle for the executing task, so that is exact (the core acceptance test `AltoIIActivityTest` counts all 16 and gets
-  every cycle once). After each frame `AltoAlan_Emscripten` hands `ActivityJSON` to `Module.onAltoActivity` (one call
+  every cycle once). After each frame `Interim_Emscripten` hands `ActivityJSON` to `Module.onAltoActivity` (one call
   a frame) and calls `startFrame()`, the one modifier: every other method is a query.
 - **What it shows:**
   - Running / Halted (`AltoIIRunner`).
@@ -301,7 +301,7 @@ the DAC to an `AudioOutput_Emscripten` through its counter and with the Alto's c
   cross-origin isolation headers. An `AudioWorklet` would run on the audio thread and need a `SharedArrayBuffer` ring
   (COOP/COEP headers) or messages; `ScriptProcessorNode` is deprecated but every browser still plays it.
 
-Why the queue and the resampling are in the host, not in the core (`cpp/AltoAlan/audio`): the core emulates the Alto
+Why the queue and the resampling are in the host, not in the core (`cpp/Interim/audio`): the core emulates the Alto
 and stamps each sample with its cycle; a device rate and a jitter buffer exist only on the host. `AudioSampleQueue`,
 `StampedSample`, `PlaybackClock` and `ResamplingAudioSink` are plain C++ (no Emscripten API), tested natively and in
-Chrome, so they are in `cpp/AltoAlanHost`, the host code every host shares.
+Chrome, so they are in `cpp/InterimHost`, the host code every host shares.

@@ -45,10 +45,10 @@ installRecordingFormatter
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 
 runTask formatJava
-assertFormatterCalledWith "${ROOT}/java/AltoAlanBabel/src" "formatJava without targets formats the hand-written Java"
+assertFormatterCalledWith "${ROOT}/java/InterimBabel/src" "formatJava without targets formats the hand-written Java"
 
 runTask formatJava --check
-assertFormatterCalledWith "--check ${ROOT}/java/AltoAlanBabel/src" "formatJava --check without targets checks the hand-written Java"
+assertFormatterCalledWith "--check ${ROOT}/java/InterimBabel/src" "formatJava --check without targets checks the hand-written Java"
 
 runTask formatJava some/File.java
 assertFormatterCalledWith "some/File.java" "formatJava with targets formats only those targets"
@@ -57,6 +57,6 @@ runTask formatJava --check some/folder
 assertFormatterCalledWith "--check some/folder" "formatJava --check with targets checks only those targets"
 
 runTask failIfJavaIsNotFormatted
-assertFormatterCalledWith "--check ${ROOT}/java/AltoAlanBabel/src" "failIfJavaIsNotFormatted checks the hand-written Java"
+assertFormatterCalledWith "--check ${ROOT}/java/InterimBabel/src" "failIfJavaIsNotFormatted checks the hand-written Java"
 
 [ "${FAILURES}" -eq 0 ]

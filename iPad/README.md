@@ -1,4 +1,4 @@
-# AltoAlan for iPad and iPhone
+# Interim for iPad and iPhone
 
 A UIKit app in Objective-C++ (iPadOS and iOS 17, one app for both; portrait, and landscape on iPad) that lists the web's runs, boots the one chosen and shows its screen, 606 by 808 Alto
 points, in one of two scales: antialiased, as large as the page allows (`AntialiasedScaling`), or pixel perfect, with
@@ -8,7 +8,7 @@ pinching them the second.
 ## Panels
 
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
-`cpp/AltoAlanHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
+`cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
 with the handle that faces the screen) back towards the edge hides it, and several may be open at once. The bottom and
 left panels are docked: the screen sits at the top of the page they leave free, below the status bar or the Dynamic
 Island, centred across, and all the black room goes below it, so the keyboard opens below the screen without moving it
@@ -43,12 +43,12 @@ the page the panels leave free (`InfoArea`): below the screen in portrait; in la
 A room narrower than 240 points or shorter than 120 is not worth using, so the info hides: with the antialiased screen
 on an iPad in portrait, which fills the width and leaves less than 120 below, or when an open panel takes the room. It
 moves and fades along with the panels, and scrolls when longer than its room. The right panel always shows the same
-info, in an `InfoView` of its own that `AltoAlan_iPad` keeps up to date along with the other, so it can be read whatever
+info, in an `InfoView` of its own that `Interim_iPad` keeps up to date along with the other, so it can be read whatever
 room the screen leaves; while it is open the info around the screen hides, so the run's info shows only once.
 
 ## Landscape
 
-In landscape the right panel is pinned (`PageOrientation`, in `cpp/AltoAlanHost`, pins it on a page wider than tall): it
+In landscape the right panel is pinned (`PageOrientation`, in `cpp/InterimHost`, pins it on a page wider than tall): it
 stays open beside the screen, opaque and with no handle, a swipe never hides it, and the screen fits the height of the
 page left of it, 834 by 834 points on an 11-inch iPad (1194 by 834); the pixel perfect screen, shorter than that, sits
 at its top as in portrait. The keyboard and the keyset slide in as in portrait, the right panel above the keyboard.
@@ -58,11 +58,11 @@ Turned back to portrait, the right panel lies over the screen again, open or clo
 
 1. `./fetch-resources.sh`: the app bundles the Alto II PROMs and the dispatch PROM from
    `resources/restricted/contralto2/`; the build fails when they are missing. Its "Bundle runs" phase runs
-   `tools/bundle-runs.sh`, which bundles the run files of `Emscripten/AltoAlanAppEmscripten/html/runs/` and the packs and
+   `tools/bundle-runs.sh`, which bundles the run files of `Emscripten/InterimAppEmscripten/html/runs/` and the packs and
    screenshots they name from `resources/restricted/`; it warns of each pack it lacks, and the list shows that run as
    unavailable (the app target turns user script sandboxing off for it, as the files it copies vary). None of them go
    into git, and an app that bundles them must not be distributed.
-2. Open `AltoAlan.xcodeproj`, choose an iPad or an iPhone, a simulator or a real one, and Product > Run (⌘R) or Test
+2. Open `Interim.xcodeproj`, choose an iPad or an iPhone, a simulator or a real one, and Product > Run (⌘R) or Test
    (⌘U). To run on a real iPad or iPhone, or on a Mac as an iPad app (My Mac, Designed for iPad), name your team
    in `iPad/Team.xcconfig`, which git ignores and `Signing.xcconfig` includes: `DEVELOPMENT_TEAM = <team id>`. Leave the
    team of Signing & Capabilities as it is, as choosing one there writes it in the project. A Personal Team's profile
@@ -81,7 +81,7 @@ Alto I.
 
 ## Keyboard
 
-A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/AltoAlanHost`): the left arrow is ←, the
+A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/InterimHost`): the left arrow is ←, the
 down arrow LF, F1-F3 the blank keys, F4 LOCK and F5-F9 the keyset. The keys the Alto lacks, as Command, go to iPadOS,
 and so do the keys pressed while Command is held, for its shortcuts.
 
@@ -130,11 +130,11 @@ the USB one goes on from where a finger left the cursor, and is under the pointe
 
 ## Layout
 
-- `AltoAlan/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
-  (`cpp/AltoAlanHost`) a `RunSelection` chooses, and, when one is chosen, starts it; as the `AltoViewControllerDelegate`
-  it stops it and shows the list again when Runs is confirmed. `AltoAlan_iPad` is the `AltoAlanSessionHost` that runs an
-  `AltoAlanSession` (`cpp/AltoAlanHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
+- `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
+  (`cpp/InterimHost`) a `RunSelection` chooses, and, when one is chosen, starts it; as the `AltoViewControllerDelegate`
+  it stops it and shows the list again when Runs is confirmed. `Interim_iPad` is the `InterimSessionHost` that runs an
+  `InterimSession` (`cpp/InterimHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
   room around it and another in the right panel, which it opens when the Alto halts, and hands
-  the key presses to `InputDevices_iPad`, and `AltoAlanBundle` finds the PROMs, the runs and their restricted resources in the app.
-- `AltoAlanTests/`: XCTest tests, run inside the app.
+  the key presses to `InputDevices_iPad`, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
+- `InterimTests/`: XCTest tests, run inside the app.
