@@ -11,44 +11,29 @@
 #include "PacedInput.hpp"
 #include "RealTimePacer.hpp"
 #include "SpeedMeter.hpp"
-#include "audio/AudioDAC.hpp"
 #include "audio/AudioSink.hpp"
-#include "cpu/ConstantROM.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
-#include "cpu/DispatchPROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
-#include "cpu/NewDispatchPROMChip.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
-#include "input/InputDevices.hpp"
-#include "memory/MainMemory.hpp"
-#include "system/AltoII.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoSystem.hpp"
 
-#include <memory>
 #include <string>
 
 
 class InterimSession {
 private:
-  const MicroInstructionROM         _microcode;
-  const ConstantROM                 _constants;
-  const NewDispatchPROMChip         _dispatchChip;
-  const DispatchPROM                _dispatch;
-  InputDevices                      _devices;
-  AudioDAC                          _dac;
-  const std::unique_ptr<MainMemory> _mainMemory;
-  const MouseLocation               _mouseLocation;
-  AltoII                            _alto;
-  FrameBufferScreen                 _screen;
-  AltoIIActivity                    _activity;
-  RealTimePacer                     _pacer;
-  PacedInput                        _input;
-  MouseFollower                     _mouseFollower;
-  HostPointer                       _pointer;
-  SpeedMeter                        _speedMeter;
-  InterimSessionHost* const         _host;
+  Alto                      _alto;
+  const MouseLocation       _mouseLocation;
+  FrameBufferScreen         _screen;
+  AltoIIActivity            _activity;
+  RealTimePacer             _pacer;
+  PacedInput                _input;
+  MouseFollower             _mouseFollower;
+  HostPointer               _pointer;
+  SpeedMeter                _speedMeter;
+  InterimSessionHost* const _host;
 
   void runFrame(double startMillis);
 

@@ -4,25 +4,17 @@
 static const double ONE_SECOND_MILLIS = 1000;
 
 InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, InterimSessionHost* host) :
-  _microcode(proms, &system->microcodePROMs()),
-  _constants(proms, &system->constantPROMs()),
-  _dispatchChip(),
-  _dispatch(proms, &_dispatchChip),
-  _devices(),
-  _dac(&_devices),
-  _mainMemory(system->newMainMemory(&_dac)),
-  _mouseLocation(_mainMemory.get()),
-  _alto(&_microcode, &_constants, _mainMemory.get(), &system->systemType(), controlMemory, &_dispatch, AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(proms, system, controlMemory),
+  _mouseLocation(_alto.mainMemory()),
   _screen(&_alto.frameBuffer()),
-  _activity(&_alto),
+  _activity(_alto.machine()),
   _pacer(),
-  _input(&_devices),
+  _input(_alto.devices()),
   _mouseFollower(&_mouseLocation, &_input),
   _pointer(&_mouseLocation, &_mouseFollower, _screen.width(), _screen.height()),
   _speedMeter(ONE_SECOND_MILLIS),
   _host(host)
 {
-  _alto.connectMouse(_devices.mouse());
 }
 
 void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {
@@ -30,7 +22,7 @@ void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {
 }
 
 void InterimSession::connectAudioSink(AudioSink* sink) {
-  _activity.connectAudioSink(&_dac, sink);
+  _activity.connectAudioSink(_alto.dac(), sink);
 }
 
 const AltoScreen* InterimSession::screen() const {
@@ -64,19 +56,19 @@ void InterimSession::runFrame(double startMillis) {
 }
 
 void InterimSession::measureSpeed(double startMillis) {
-  if (_speedMeter.frameRan(_alto.clock()->cycles(), startMillis, _host->nowMillis())) {
+  if (_speedMeter.frameRan(_alto.cycles(), startMillis, _host->nowMillis())) {
     _host->showSpeed(_speedMeter.speed());
   }
 }
 
 void InterimSession::showHaltOnce(bool wasHalted) {
   if (!wasHalted && _alto.isHalted()) {
-    _host->showHalt(_alto.haltReason(), _alto.clock()->cycles());
+    _host->showHalt(_alto.haltReason(), _alto.cycles());
   }
 }
 
 long long InterimSession::cycles() const {
-  return _alto.clock()->cycles();
+  return _alto.cycles();
 }
 
 bool InterimSession::isHalted() const {
