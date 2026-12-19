@@ -49,6 +49,17 @@ moves and fades along with the panels, and scrolls when longer than its room. Th
 info, in an `InfoView` of its own that `Interim_iOS` keeps up to date along with the other, so it can be read whatever
 room the screen leaves; while it is open the info around the screen hides, so the run's info shows only once.
 
+## Sound
+
+The app plays what the Alto stores at 177776B, the audio DAC, as the web page does: `Interim_iOS` connects an
+`AudioOutput_iOS` (Adapter over `AVAudioEngine`) to its `InterimSession`, so the session's `AltoIIActivity` hands it
+every sample stamped with the cycle the Alto stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the
+web plays) runs at the rate of the engine's output, and an `AVAudioSourceNode` renders it, through a `LockedAudioSink`,
+on the engine's thread while the display link's steps write to it. The audio session is ambient: the Alto's sound
+mixes with other apps' and the silent switch silences it. The acceptance test `AltoIMusicSessionTest`
+(`cpp/InterimTests`) plays the Smalltalk-72 Music System from music.dsk through a session and checks that the iOS
+output and the web's get the same stamped samples and render the same levels.
+
 ## Landscape
 
 In landscape the right panel is pinned (`PageOrientation`, in `cpp/InterimHost`, pins it on a page wider than tall): it
