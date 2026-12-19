@@ -133,14 +133,14 @@ TEST_CASE("EthernetFunctions ERBFCT ORs the I/O command ICMD, OCMD into NEXT[6-7
   CHECK(functions.executeF2(withF2(EthernetFunctions::ERBFCT), 0, &registers) == 004);
 }
 
-TEST_CASE("EthernetFunctions EBFCT ORs a one into NEXT[7] for an I/O command or an operation done, and NEXT[6] would show a collision; ECBFCT ORs a one into NEXT[7] while the FIFO is not empty") {
+TEST_CASE("EthernetFunctions EBFCT ORs a one into NEXT[7] for an I/O command, none after a reset, and NEXT[6] would show a collision; ECBFCT ORs a one into NEXT[7] while the FIFO is not empty") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
   EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
   EthernetFunctions  functions(&controller);
   Registers          registers;
   controller.reset();
-  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 4);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 0);
   controller.startOutput();
   CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 0);
   controller.startf(2);
@@ -148,6 +148,38 @@ TEST_CASE("EthernetFunctions EBFCT ORs a one into NEXT[7] for an I/O command or 
   CHECK(functions.executeF2(withF2(EthernetFunctions::ECBFCT), 0, &registers) == 0);
   controller.writeOutputFIFO(1);
   CHECK(functions.executeF2(withF2(EthernetFunctions::ECBFCT), 0, &registers) == 4);
+}
+
+TEST_CASE("EthernetFunctions EBFCT ORs no one into NEXT[7] after EPFCT with nothing pending, as NEXT7 = IDL % OCMD % ICMD % OUTGONE % INGONE, so the output countdown wait loop EOCDWT counts down (AltoIICode3.mu EBFCT, EORST2, EOCDWT)") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions  functions(&controller);
+  Registers          registers;
+  controller.reset();
+  controller.startf(1);
+  functions.executeF2(withF2(EthernetFunctions::EOSFCT), 0, &registers);
+  functions.executeF1(EthernetFunctions::EPFCT, 0);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 0);
+}
+
+TEST_CASE("EthernetFunctions EBFCT ORs a one into NEXT[7] once the transmitter goes done, OUTGONE, until EPFCT resets the interface (manual 7.3 EBFCT, AltoIICode3.mu EOEOT)") {
+  const int          transmissionCycles = 513;
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions  functions(&controller);
+  Registers          registers;
+  controller.reset();
+  functions.executeF2(withF2(EthernetFunctions::EOSFCT), 0, &registers);
+  functions.executeF2(withF2(EthernetFunctions::EODFCT), 0123, &registers);
+  functions.executeF2(withF2(EthernetFunctions::EEFCT), 0, &registers);
+  for (int cycle = 0; cycle < transmissionCycles; cycle++) {
+    scheduler.cycle();
+  }
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 4);
+  functions.executeF1(EthernetFunctions::EPFCT, 0);
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 0);
 }
 
 TEST_CASE("EthernetFunctions EISFCT starts the receiver; BLOCK removes the Ethernet task's wakeup") {

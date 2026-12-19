@@ -19,6 +19,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _incomingWord(0),
   _inputPollActive(false),
   _inGone(false),
+  _outGone(false),
   _iocmd(0),
   _status(0),
   _outputBusy(false),
@@ -81,7 +82,7 @@ bool EthernetController::collision() const {
 }
 
 bool EthernetController::operationDone() const {
-  return !_outputBusy && !_inputBusy;
+  return _outGone || (_inGone && !_inputBusy);
 }
 
 bool EthernetController::fifoEmpty() const {
@@ -94,6 +95,7 @@ void EthernetController::resetInterface() {
   _outputBusy = false;
   _inputBusy  = false;
   _inGone     = false;
+  _outGone    = false;
   _inputState = EthernetInputState::RECEIVER_OFF;
   _outgoingPacket.clear();
   _incomingPacket.clear();
@@ -160,6 +162,7 @@ void EthernetController::fifoTransmitted() {
   clearFIFO();
   if (_endOfTransmission) {
     _outputBusy = false;
+    _outGone    = true;
     sendOutgoingPacket();
   }
   wakeEther();

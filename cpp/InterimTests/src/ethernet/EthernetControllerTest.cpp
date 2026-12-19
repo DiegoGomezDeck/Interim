@@ -57,7 +57,7 @@ TEST_CASE("EthernetController's status reads all ones without a network: no data
   CHECK_FALSE(controller.collision());
 }
 
-TEST_CASE("EthernetController resetInterface (EPFCT) clears the I/O command, the busy flip flops and the FIFO, and removes the Ethernet task's wakeup (manual Ethernet microcode, ContrAlto 2)") {
+TEST_CASE("EthernetController resetInterface (EPFCT) clears the I/O command, the busy and gone flip flops and the FIFO, so no operation is done, and removes the Ethernet task's wakeup (manual Ethernet microcode, ContrAlto 2)") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
   EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
@@ -68,7 +68,7 @@ TEST_CASE("EthernetController resetInterface (EPFCT) clears the I/O command, the
   CHECK_FALSE(controller.operationDone());
   controller.resetInterface();
   CHECK(controller.iocmd() == 0);
-  CHECK(controller.operationDone());
+  CHECK_FALSE(controller.operationDone());
   CHECK(controller.fifoEmpty());
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }

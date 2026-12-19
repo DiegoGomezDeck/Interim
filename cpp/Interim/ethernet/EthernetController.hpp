@@ -44,6 +44,7 @@ private:
   int                      _incomingWord;
   bool                     _inputPollActive;
   bool                     _inGone;
+  bool                     _outGone;
   int                      _iocmd;
   unsigned short           _status;
   bool                     _outputBusy;
