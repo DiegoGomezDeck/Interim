@@ -7,17 +7,16 @@
 #include <stdexcept>
 
 
-const Word16Field EmulatorFunctions::BUS_0       = Word16Field(15, 1);
-const Word16Field EmulatorFunctions::BUS_5_TO_7  = Word16Field( 8, 3);
-const Word16Field EmulatorFunctions::BUS_15      = Word16Field( 0, 1);
-const Word16Field EmulatorFunctions::IR_0        = Word16Field(15, 1);
-const Word16Field EmulatorFunctions::IR_1_TO_2   = Word16Field(13, 2);
-const Word16Field EmulatorFunctions::IR_1_TO_7   = Word16Field( 8, 7);
-const Word16Field EmulatorFunctions::IR_3_TO_4   = Word16Field(11, 2);
-const Word16Field EmulatorFunctions::IR_5_TO_7   = Word16Field( 8, 3);
-const Word16Field EmulatorFunctions::IR_8_TO_9   = Word16Field( 6, 2);
-const Word16Field EmulatorFunctions::IR_10_TO_11 = Word16Field( 4, 2);
-const Word16Field EmulatorFunctions::IR_12       = Word16Field( 3, 1);
+const Word16Field EmulatorFunctions::BUS_0      = Word16Field(15, 1);
+const Word16Field EmulatorFunctions::BUS_5_TO_7 = Word16Field( 8, 3);
+const Word16Field EmulatorFunctions::BUS_15     = Word16Field( 0, 1);
+const Word16Field EmulatorFunctions::IR_0       = Word16Field(15, 1);
+const Word16Field EmulatorFunctions::IR_1_TO_2  = Word16Field(13, 2);
+const Word16Field EmulatorFunctions::IR_1_TO_7  = Word16Field( 8, 7);
+const Word16Field EmulatorFunctions::IR_3_TO_4  = Word16Field(11, 2);
+const Word16Field EmulatorFunctions::IR_5_TO_7  = Word16Field( 8, 3);
+const Word16Field EmulatorFunctions::IR_8_TO_9  = Word16Field( 6, 2);
+const Word16Field EmulatorFunctions::IR_12      = Word16Field( 3, 1);
 
 EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configuration) :
   _configuration(configuration),
@@ -119,7 +118,7 @@ bool EmulatorFunctions::replacesLoadR(const MicroInstruction& instruction) const
 }
 
 void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Registers* registers) const {
-  const bool           carryIn = carryOfFunction(registers->ir(), carryOfCY(registers->ir(), registers->carry()), registers->aluc0());
+  const bool           carryIn = carryOfFunction(registers->ir(), NovaInstruction::carryOfCY(registers->ir(), registers->carry()), registers->aluc0());
   const unsigned short result  = _shifter.rotate(instruction.f1(), registers->l(), carryIn);
   const bool           carry   = _shifter.rotatedCarry(instruction.f1(), registers->l(), carryIn);
   registers->loadSKIP(NovaInstruction::skips(registers->ir(), result, carry));
@@ -132,19 +131,6 @@ void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Regis
 void EmulatorFunctions::doMagicShifts(const MicroInstruction& instruction, Registers* registers) const {
   if (instruction.loadsR()) {
     registers->loadR(rsel(instruction, *registers), _shifter.magic(instruction.f1(), registers->l(), registers->t()));
-  }
-}
-
-bool EmulatorFunctions::carryOfCY(unsigned short ir, bool carry) const {
-  switch (IR_10_TO_11.extractFrom(ir)) {
-    case CY_Z:
-      return false;
-    case CY_O:
-      return true;
-    case CY_C:
-      return !carry;
-    default:
-      return carry;
   }
 }
 

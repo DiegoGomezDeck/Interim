@@ -26,9 +26,6 @@ private:
   static const int            COM               = 0;
   static const int            MOV               = 2;
   static const int            AND               = 7;
-  static const int            CY_Z              = 1;
-  static const int            CY_O              = 2;
-  static const int            CY_C              = 3;
   static const unsigned short ALL_ONES          = 0177777;
   static const unsigned short SOFTWARE_BOOT     = 0100000;
   static const unsigned short ETHERNET_COMMANDS = 3;
@@ -42,7 +39,6 @@ private:
   static const Word16Field    IR_3_TO_4;
   static const Word16Field    IR_5_TO_7;
   static const Word16Field    IR_8_TO_9;
-  static const Word16Field    IR_10_TO_11;
   static const Word16Field    IR_12;
 
   const ControlMemoryConfiguration* _configuration;
@@ -63,8 +59,6 @@ private:
   void doNovelShifts(const MicroInstruction& instruction, Registers* registers) const;
 
   void doMagicShifts(const MicroInstruction& instruction, Registers* registers) const;
-
-  bool carryOfCY(unsigned short ir, bool carry) const;
 
   bool carryOfFunction(unsigned short ir, bool carry, bool aluc0) const;
 
