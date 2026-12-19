@@ -1,7 +1,7 @@
 #ifndef PriorityEncoder_hpp
 #define PriorityEncoder_hpp
 
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 class PriorityEncoder {

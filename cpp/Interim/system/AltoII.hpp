@@ -10,7 +10,6 @@
 #include "cpu/Processor.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/SystemType.hpp"
-#include "cpu/Task.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "disk/DiskController.hpp"
 #include "disk/DiskPack.hpp"
@@ -28,6 +27,7 @@
 #include "ethernet/EthernetFunctions.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/MainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "timing/CycleClock.hpp"
 #include "timing/Scheduler.hpp"
 

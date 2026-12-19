@@ -1,10 +1,10 @@
 #include "doctest.h"
 
 #include "cpu/PriorityEncoder.hpp"
-#include "cpu/Task.hpp"
 #include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
 #include "fakes/MRTWakeupObserverSpy.hpp"
+#include "microcode/Task.hpp"
 #include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 

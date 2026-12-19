@@ -4,7 +4,7 @@
 #include "cpu/ControlRAM.hpp"
 #include "cpu/MicroInstructionBanks.hpp"
 #include "cpu/SpecialFunction1.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 class RAMRelatedFunctions {

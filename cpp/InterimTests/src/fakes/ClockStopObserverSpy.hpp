@@ -2,7 +2,7 @@
 #define ClockStopObserverSpy_hpp
 
 #include "cpu/ClockStopObserver.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 class ClockStopObserverSpy : public ClockStopObserver {

@@ -5,7 +5,7 @@
 #include "cpu/MicroInstructionBanks.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 static const OneKRAMConfiguration   ONE_K_RAM;

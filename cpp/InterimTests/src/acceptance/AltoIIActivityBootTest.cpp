@@ -10,12 +10,12 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PriorityEncoder.hpp"
-#include "cpu/Task.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "system/AltoII.hpp"
 #include "timing/AltoTiming.hpp"
 

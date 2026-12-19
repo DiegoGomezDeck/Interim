@@ -4,7 +4,7 @@
 #include "AltoIIActivity.hpp"
 #include "DiabloLights.hpp"
 #include "InfoLine.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 #include <string>
 #include <vector>

@@ -1,7 +1,7 @@
 #include "doctest.h"
 
 #include "activity/TaskActivity.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 TEST_CASE("TaskActivity starts with no cycles counted for any task") {

@@ -2,7 +2,6 @@
 #define DisplayController_hpp
 
 #include "cpu/PriorityEncoder.hpp"
-#include "cpu/Task.hpp"
 #include "display/DisplayFIFO.hpp"
 #include "display/DisplayHorizontalBlank.hpp"
 #include "display/DisplayVerticalBlankScanline.hpp"
@@ -11,6 +10,7 @@
 #include "display/FrameBuffer.hpp"
 #include "display/MRTWakeupObserver.hpp"
 #include "display/NoMRTWakeupObserver.hpp"
+#include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 

@@ -4,7 +4,7 @@
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 TEST_CASE("MicrocodeNames names the standard tasks as manual appendix D does, and the unused task numbers as unused") {

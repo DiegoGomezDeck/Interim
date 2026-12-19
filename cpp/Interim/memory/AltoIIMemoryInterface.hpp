@@ -1,9 +1,9 @@
 #ifndef AltoIIMemoryInterface_hpp
 #define AltoIIMemoryInterface_hpp
 
-#include "cpu/Task.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
+#include "microcode/Task.hpp"
 
 
 class AltoIIMemoryInterface : public MemoryInterface {

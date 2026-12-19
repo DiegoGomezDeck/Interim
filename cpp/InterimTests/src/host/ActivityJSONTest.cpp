@@ -4,13 +4,13 @@
 #include "AltoIIActivity.hpp"
 #include "AltoIIRunner.hpp"
 #include "audio/AudioDAC.hpp"
-#include "cpu/Task.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "system/AltoII.hpp"
 
 #include <string>

@@ -5,10 +5,10 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/Processor.hpp"
-#include "cpu/Task.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "microcode/Task.hpp"
 
 #include <map>
 #include <stdexcept>

@@ -5,10 +5,10 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
-#include "cpu/Task.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
+#include "microcode/Task.hpp"
 #include "system/AltoISystemType.hpp"
 
 

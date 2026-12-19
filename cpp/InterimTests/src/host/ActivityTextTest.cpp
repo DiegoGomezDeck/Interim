@@ -7,12 +7,12 @@
 #include "InfoLine.hpp"
 #include "activity/DiskActivity.hpp"
 #include "audio/AudioDAC.hpp"
-#include "cpu/Task.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "system/AltoII.hpp"
 
 #include <ostream>

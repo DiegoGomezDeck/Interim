@@ -1,9 +1,9 @@
 #ifndef AltoIMemoryInterface_hpp
 #define AltoIMemoryInterface_hpp
 
-#include "cpu/Task.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
+#include "microcode/Task.hpp"
 
 
 class AltoIMemoryInterface : public MemoryInterface {

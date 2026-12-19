@@ -1,9 +1,9 @@
 #ifndef XMMainMemory_hpp
 #define XMMainMemory_hpp
 
-#include "cpu/Task.hpp"
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
+#include "microcode/Task.hpp"
 
 
 class XMMainMemory : public MainMemory {

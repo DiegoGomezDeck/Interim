@@ -1,6 +1,6 @@
 #include "AltoII.hpp"
 
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, int hostAddress) :

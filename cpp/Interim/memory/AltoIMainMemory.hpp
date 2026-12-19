@@ -1,9 +1,9 @@
 #ifndef AltoIMainMemory_hpp
 #define AltoIMainMemory_hpp
 
-#include "cpu/Task.hpp"
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
+#include "microcode/Task.hpp"
 
 
 class AltoIMainMemory : public MainMemory {

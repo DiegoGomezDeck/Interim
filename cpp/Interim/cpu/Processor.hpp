@@ -27,11 +27,11 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/SystemType.hpp"
-#include "cpu/Task.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "cpu/UnemulatedFunctions.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
+#include "microcode/Task.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 

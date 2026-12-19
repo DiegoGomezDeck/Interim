@@ -6,9 +6,9 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
-#include "cpu/Task.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "display/DisplayController.hpp"
+#include "microcode/Task.hpp"
 
 
 class DisplayTaskFunctions : public TaskSpecificFunctions {

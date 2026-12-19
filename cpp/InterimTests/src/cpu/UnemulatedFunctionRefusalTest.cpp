@@ -6,9 +6,9 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
-#include "cpu/Task.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
 #include "cpu/UnemulatedFunctions.hpp"
+#include "microcode/Task.hpp"
 
 
 static const OneKRAMConfiguration ONE_K_RAM;

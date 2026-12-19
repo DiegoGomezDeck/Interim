@@ -1,7 +1,7 @@
 #ifndef ClockStopObserver_hpp
 #define ClockStopObserver_hpp
 
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 class ClockStopObserver {

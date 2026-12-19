@@ -5,8 +5,8 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
-#include "cpu/Task.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
+#include "microcode/Task.hpp"
 
 
 static const int            RSEL        = 013;

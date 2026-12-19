@@ -2,9 +2,9 @@
 #define SystemType_hpp
 
 #include "cpu/MicroInstruction.hpp"
-#include "cpu/Task.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
+#include "microcode/Task.hpp"
 
 
 class SystemType {

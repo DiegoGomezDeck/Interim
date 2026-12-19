@@ -1,7 +1,7 @@
 #include "doctest.h"
 
 #include "cpu/PriorityEncoder.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 TEST_CASE("PriorityEncoder tells whether a task requests wakeup: only the emulator after reset, then whatever devices assert and remove") {

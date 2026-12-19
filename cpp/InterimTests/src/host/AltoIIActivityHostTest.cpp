@@ -4,7 +4,6 @@
 #include "AltoIIRunner.hpp"
 #include "DiabloLights.hpp"
 #include "audio/AudioDAC.hpp"
-#include "cpu/Task.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
@@ -12,6 +11,7 @@
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "system/AltoII.hpp"
 #include "timing/AltoTiming.hpp"
 

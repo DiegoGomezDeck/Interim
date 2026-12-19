@@ -7,7 +7,7 @@
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/PriorityEncoder.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 class MicroInstructionBanks {

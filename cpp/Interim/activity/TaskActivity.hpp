@@ -2,7 +2,7 @@
 #define TaskActivity_hpp
 
 #include "cpu/PriorityEncoder.hpp"
-#include "cpu/Task.hpp"
+#include "microcode/Task.hpp"
 
 
 class TaskActivity {

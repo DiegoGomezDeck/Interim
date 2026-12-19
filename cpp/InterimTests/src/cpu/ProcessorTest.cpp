@@ -10,7 +10,6 @@
 #include "cpu/RAMRelatedFunctions.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
-#include "cpu/Task.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "fakes/ClockStopObserverSpy.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
@@ -20,6 +19,7 @@
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "system/AltoISystemType.hpp"
 #include "words/Word16.hpp"
 

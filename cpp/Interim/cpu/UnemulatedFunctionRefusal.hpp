@@ -2,8 +2,8 @@
 #define UnemulatedFunctionRefusal_hpp
 
 #include "cpu/MicroInstruction.hpp"
-#include "cpu/Task.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
+#include "microcode/Task.hpp"
 
 #include <string>
 
