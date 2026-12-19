@@ -40,3 +40,14 @@ TEST_CASE("NovaInstruction skips by the skip field IR[13-15] of an arithmetic in
     }
   }
 }
+
+TEST_CASE("NovaInstruction carry of the carry field IR[10-11] of an arithmetic instruction: none keeps CARRY, Z clears it, O sets it, C complements it (manual 3.1)") {
+  const int            cys                 = 4;
+  const unsigned short irs[cys]            = {0100000, 0100020, 0100040, 0100060};
+  const bool           fromClearCarry[cys] = {false, false, true, true};
+  const bool           fromSetCarry[cys]   = {true, false, true, false};
+  for (int cy = 0; cy < cys; cy++) {
+    CHECK(NovaInstruction::carryOfCY(irs[cy], false) == fromClearCarry[cy]);
+    CHECK(NovaInstruction::carryOfCY(irs[cy], true)  == fromSetCarry[cy]);
+  }
+}

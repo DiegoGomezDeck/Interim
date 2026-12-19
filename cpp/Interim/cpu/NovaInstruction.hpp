@@ -7,6 +7,9 @@
 class NovaInstruction {
 private:
   static const int         BUS_0_TO_7 = 0177400;
+  static const int         CY_Z       = 1;
+  static const int         CY_O       = 2;
+  static const int         CY_C       = 3;
   static const int         SKP        = 1;
   static const int         SZC        = 2;
   static const int         SNC        = 3;
@@ -17,12 +20,15 @@ private:
   static const Word16Field IR_6_TO_7;
   static const Word16Field IR_8;
   static const Word16Field IR_8_TO_15;
+  static const Word16Field IR_10_TO_11;
   static const Word16Field IR_13_TO_15;
 
 public:
   static unsigned short disp(unsigned short ir);
 
   static bool skips(unsigned short ir, unsigned short result, bool carry);
+
+  static bool carryOfCY(unsigned short ir, bool carry);
 
 };
 
