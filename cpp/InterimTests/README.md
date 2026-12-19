@@ -12,6 +12,8 @@ host shares (`cpp/InterimHost`), with
   build with no project change.
 - Command line (macOS, Linux): `make` (debug, AddressSanitizer and UndefinedBehaviorSanitizer on),
   `make MODE=release`, `make test ARGS='-tc="Word16*"'` for a subset (`ARGS=--help` lists doctest's options).
+  `make` runs every test; `make test ARGS=-tse=acceptance` only the unit tests and `make test ARGS=-ts=acceptance` only
+  the acceptance tests, as `./test.sh` and `./test-acceptance.sh` do at the repository root.
   `make PLATFORM=wasm` builds with em++ and runs in node.
   Linux needs clang with libc++ (Ubuntu: `clang libc++-dev libc++abi-dev libclang-rt-dev`).
 - Outputs go to `build/InterimTests/<platform>-<mode>/` at the repository root.
@@ -23,7 +25,9 @@ host shares (`cpp/InterimHost`), with
   (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1), and the PNG writer the acceptance tests use (`FrameBufferPNGFile`, `PNGEncoder`).
 - `src/host/`: the tests of `cpp/InterimHost`. The Emscripten host's doctest suite builds them too, so they also run
   in Chrome (`./test-wasm.sh`).
-- `src/acceptance/`: tests on the real Alto II PROM images. They look for them in `resources/` at the repository root
+- `src/acceptance/`: tests on the real Alto II PROM images, in doctest's `acceptance` suite (`TEST_SUITE_BEGIN`). The
+  unit tests in the other folders run on fakes and include nothing from it. The acceptance tests look for the images in
+  `resources/` at the repository root
   (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `INTERIM_RESOURCES` environment variable) and are
   skipped, with a message, when the images are absent. `AltoIIDisplayTest` writes the Alto screen it boots to as
   `build/InterimTests/display.png` (`FrameBufferPNGFile` in `src/platform/`). `AltoIISmalltalk76Test` types
