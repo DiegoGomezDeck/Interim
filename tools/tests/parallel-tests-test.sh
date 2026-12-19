@@ -15,7 +15,11 @@ installFakeTestExecutable() {
 if [ "\$1" == "-ltc" ]; then
    echo "[doctest] listing all test case names"
    echo "==============================================================================="
-   printf '%s\n' "Word16 adds" "Alto II boots xmsmall.dsk, the Executive's banner" "ALU fails on purpose"
+   case "\$2" in
+      -ts=acceptance) printf '%s\n' "Alto II boots xmsmall.dsk, the Executive's banner" ;;
+      -tse=acceptance) printf '%s\n' "Word16 adds" "ALU fails on purpose" ;;
+      *) printf '%s\n' "Word16 adds" "Alto II boots xmsmall.dsk, the Executive's banner" "ALU fails on purpose" ;;
+   esac
    echo "==============================================================================="
    echo "[doctest] unskipped test cases passing the current filters: 3"
    exit 0
@@ -72,24 +76,74 @@ runParallel 1 > /dev/null 2>&1 || true
 [ "$(head -1 "${RAN}")" == "Alto II boots xmsmall.dsk\\, the Executive's banner" ] && passed=yes || passed=no
 report "${passed}" "starts the long Alto II acceptance test cases first, so they do not end the run alone" "first: $(head -1 "${RAN}")"
 
-mkdir -p "${SANDBOX}/bin" "${SANDBOX}/repo/build/InterimTests/native-release" "${SANDBOX}/repo/cpp/InterimTests"
+mkdir -p "${SANDBOX}/bin" "${SANDBOX}/repo/build/InterimTests/native-release" "${SANDBOX}/repo/build/InterimTests/native-debug" \
+   "${SANDBOX}/repo/cpp/InterimTests"
 cp "${SANDBOX}/InterimTests" "${SANDBOX}/repo/build/InterimTests/native-release/InterimTests"
+cp "${SANDBOX}/InterimTests" "${SANDBOX}/repo/build/InterimTests/native-debug/InterimTests"
 cat > "${SANDBOX}/bin/make" <<SCRIPT
 #!/bin/bash
 echo "\$*" > "${SANDBOX}/make"
 SCRIPT
 chmod +x "${SANDBOX}/bin/make"
-rm -f "${RAN}"
-(
-   export PATH="${SANDBOX}/bin:${PATH}"
-   source "${TESTS_HOME}/../tasks.sh"
-   ROOT="${SANDBOX}/repo"
-   TESTS_DIR="${ROOT}/cpp/InterimTests"
-   runTests release
-) > /dev/null 2>&1 || true
+runTask() {
+   rm -f "${RAN}" "${SANDBOX}/make"
+   (
+      export PATH="${SANDBOX}/bin:${PATH}"
+      source "${TESTS_HOME}/../tasks.sh"
+      ROOT="${SANDBOX}/repo"
+      TESTS_DIR="${ROOT}/cpp/InterimTests"
+      "$@"
+   ) > /dev/null 2>&1 || true
+}
+
+ranSorted() {
+   sort "${RAN}" 2> /dev/null | tr '\n' '|'
+}
+
+runTask runTests release
 [ "$(cat "${SANDBOX}/directory")" == "${SANDBOX}/repo/cpp/InterimTests" ] && passed=yes || passed=no
 report "${passed}" "runTests runs the test cases from cpp/InterimTests, where their resources paths start" "ran in: $(cat "${SANDBOX}/directory")"
 [ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && [ "$(wc -l < "${RAN}" | tr -d ' ')" == "3" ] && passed=yes || passed=no
 report "${passed}" "runTests builds the unit tests with make on every core, then runs their test cases in parallel" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+runTask runUnitTests
+[ "$(ranSorted)" == "ALU fails on purpose|Word16 adds|" ] && passed=yes || passed=no
+report "${passed}" "runUnitTests runs every test case out of doctest's acceptance suite, and none of it" "ran: $(ranSorted)"
+[ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=debug build" ] && passed=yes || passed=no
+report "${passed}" "runUnitTests builds debug, with the sanitizers, when no mode is given" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+runTask runAcceptanceTests
+[ "$(ranSorted)" == "Alto II boots xmsmall.dsk\\, the Executive's banner|" ] && passed=yes || passed=no
+report "${passed}" "runAcceptanceTests runs only the test cases of doctest's acceptance suite" "ran: $(ranSorted)"
+[ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && passed=yes || passed=no
+report "${passed}" "runAcceptanceTests builds release, for their billions of microcycles, when no mode is given" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+runTask runAcceptanceTests debug
+[ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=debug build" ] && passed=yes || passed=no
+report "${passed}" "runAcceptanceTests builds the mode it is given" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+runRootScript() {
+   rm -f "${RAN}" "${SANDBOX}/make"
+   mkdir -p "${SANDBOX}/repo/tools"
+   cp "${TESTS_HOME}/../tasks.sh" "${SANDBOX}/repo/tools/"
+   cp "${TESTS_HOME}/../../$1" "${SANDBOX}/repo/"
+   PATH="${SANDBOX}/bin:${PATH}" "${SANDBOX}/repo/$@" > /dev/null 2>&1 || true
+}
+
+runRootScript test.sh
+[ "$(ranSorted)|$(cat "${SANDBOX}/make" 2> /dev/null)" == "ALU fails on purpose|Word16 adds||-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=debug build" ] && passed=yes || passed=no
+report "${passed}" "./test.sh runs the unit tests only, in debug" "ran: $(ranSorted) make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+runRootScript test.sh release
+[ "$(cat "${SANDBOX}/make" 2> /dev/null)" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && passed=yes || passed=no
+report "${passed}" "./test.sh release runs the unit tests in release" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+runRootScript test-acceptance.sh
+[ "$(ranSorted)|$(cat "${SANDBOX}/make" 2> /dev/null)" == "Alto II boots xmsmall.dsk\\, the Executive's banner||-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && passed=yes || passed=no
+report "${passed}" "./test-acceptance.sh runs the acceptance tests only, in release" "ran: $(ranSorted) make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+runRootScript test-acceptance.sh debug
+[ "$(cat "${SANDBOX}/make" 2> /dev/null)" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=debug build" ] && passed=yes || passed=no
+report "${passed}" "./test-acceptance.sh debug runs the acceptance tests in debug" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
 
 exit "${FAILURES}"

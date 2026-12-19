@@ -31,8 +31,17 @@ runToolsTests() {
 
 runTests() {
    local mode="${1:-debug}"
+   shift || true
    make -C "${TESTS_DIR}" -j"$(processorCount)" MODE="${mode}" build
-   (cd "${TESTS_DIR}" && runTestCasesInParallel "${ROOT}/build/InterimTests/native-${mode}/InterimTests")
+   (cd "${TESTS_DIR}" && runTestCasesInParallel "${ROOT}/build/InterimTests/native-${mode}/InterimTests" "$(processorCount)" "$@")
+}
+
+runUnitTests() {
+   runTests "${1:-debug}" -tse=acceptance
+}
+
+runAcceptanceTests() {
+   runTests "${1:-release}" -ts=acceptance
 }
 
 processorCount() {
@@ -40,7 +49,7 @@ processorCount() {
 }
 
 listTestCases() {
-   "$1" -ltc | sed -e '1,2d' -e '$d' | sed -e '$d'
+   "$1" -ltc "${@:2}" | sed -e '1,2d' -e '$d' | sed -e '$d'
 }
 
 longTestCasesFirst() {
@@ -73,9 +82,10 @@ countResults() {
 
 runTestCasesInParallel() {
    local executable="$1" jobs="${2:-$(processorCount)}" results passed failed output
+   shift 2 || shift $#
    results="$(mktemp -d)"
    export -f runTestCase
-   listTestCases "${executable}" | longTestCasesFirst | escapeCommas | tr '\n' '\0' \
+   listTestCases "${executable}" "$@" | longTestCasesFirst | escapeCommas | tr '\n' '\0' \
       | xargs -0 -n 1 -P "${jobs}" bash -c 'runTestCase "$@"' runTestCase "${executable}" "${results}"
    for output in "${results}"/*.out; do
       if [ -e "${output%.out}.failed" ]; then

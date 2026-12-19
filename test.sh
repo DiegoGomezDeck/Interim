@@ -4,4 +4,4 @@ set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/tools/tasks.sh"
 
-runTests "${1:-debug}"
+runUnitTests "${1:-debug}"
