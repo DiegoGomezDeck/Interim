@@ -20,8 +20,6 @@ private:
 
   void load(const PROMImages* proms, const ConstantPROMs* constantPROMs, int prom);
 
-  static unsigned int reversed(unsigned int nibble);
-
   static int promAddress(int address);
 
 public:
