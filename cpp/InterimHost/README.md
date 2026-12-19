@@ -61,7 +61,9 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   `MouseFollower` (moves the mouse to a point of the screen from where `MouseLocation` reads it, MOUSEX and MOUSEY),
   `HostPointer` (a pointer with a place of its own, as iPadOS's, that shares the mouse with a finger).
 - Sound: `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`.
-- Activity: `AltoIIActivity`, `DiabloLights`, `ActivityJSON`.
+- Activity: `AltoIIActivity`, `DiabloLights`, `TaskTitle` (the manual's title of each task), `ActivityJSON` (one frame
+  for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
+  of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
 - Runs: `RunCatalogue`, the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/InterimPlatform` reads a
   folder on the device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without
   `index.json`; a run it cannot read is left out and its reason is in `problems()`. `RunJSON` reads a run file

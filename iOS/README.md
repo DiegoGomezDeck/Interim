@@ -39,7 +39,9 @@ The room the screen leaves, the Smalltalk desktop (`DesktopDither`: black and wh
 pages), shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
 description and help, with the commands between backticks in a monospaced font, the packs in its drives, and how the
 fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
-at its speed once a second (in red below real time), or where it halted. It takes the largest room around the screen in
+at its speed once a second (in red below real time), or where it halted, and under it the hardware activity of each
+frame, as the web page's panel shows it (`ActivityText`): running or halted, the cycles each task ran, the emulator's
+MPC and the Nova PC, the read, write and seek lights of each drive and where its heads are, and the DAC's samples. It takes the largest room around the screen in
 the page the panels leave free (`InfoArea`): below the screen in portrait; in landscape the pinned right panel shows it.
 A room narrower than 240 points or shorter than 120 is not worth using, so the info hides: with the antialiased screen
 on an iPad in portrait, which fills the width and leaves less than 120 below, or when an open panel takes the room. It
