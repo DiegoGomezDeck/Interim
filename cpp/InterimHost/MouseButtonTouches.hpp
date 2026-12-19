@@ -1,20 +1,23 @@
 #ifndef MouseButtonTouches_hpp
 #define MouseButtonTouches_hpp
 
+#include "ButtonListener.hpp"
+#include "HeldTouches.hpp"
 #include "MouseButtonListener.hpp"
 #include "MouseButtonsLayout.hpp"
 #include "PagePoint.hpp"
 
 #include <cstdint>
-#include <map>
 
 
-class MouseButtonTouches {
+class MouseButtonTouches : private ButtonListener {
 private:
-  MouseButtonListener* const       _listener;
-  std::map<uintptr_t, MouseButton> _held;
+  MouseButtonListener* const _listener;
+  HeldTouches                _held;
 
-  bool isHeld(MouseButton button) const;
+  void buttonDown(int button) override;
+
+  void buttonUp(int button) override;
 
 public:
   explicit MouseButtonTouches(MouseButtonListener* listener);
