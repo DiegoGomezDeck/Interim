@@ -67,8 +67,8 @@ static std::string startAlto(const std::string& promFolder, const std::string& s
 static val systemPROMs(const std::string& name) {
   const AltoSystem& system = SystemName::named(name);
   val               names  = val::array();
-  for (const std::string& prom : system.promNames()) {
-    names.call<void>("push", prom);
+  for (int prom = 0; prom < system.proms(); prom++) {
+    names.call<void>("push", system.prom(prom));
   }
   val proms = val::object();
   proms.set("folder", system.promFolder());

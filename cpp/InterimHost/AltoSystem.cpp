@@ -1,13 +1,13 @@
 #include "AltoSystem.hpp"
 
 
-std::vector<std::string> AltoSystem::promNames() const {
-  std::vector<std::string> names;
-  for (int prom = 0; prom < microcodePROMs().proms(); prom++) {
-    names.push_back(microcodePROMs().prom(prom));
+int AltoSystem::proms() const {
+  return microcodePROMs().proms() + CONSTANT_PROMS;
+}
+
+std::string AltoSystem::prom(int index) const {
+  if (index < microcodePROMs().proms()) {
+    return microcodePROMs().prom(index);
   }
-  for (int prom = 0; prom < CONSTANT_PROMS; prom++) {
-    names.push_back(constantPROMs().prom(prom));
-  }
-  return names;
+  return constantPROMs().prom(index - microcodePROMs().proms());
 }

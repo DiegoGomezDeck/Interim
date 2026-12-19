@@ -24,8 +24,9 @@ static const char* const XMSMALL_RUN         = "xmsmall.json";
 - (void)testHoldsThePROMsOfBothAltosAndTheDispatchPROMInOneFolder {
   const PROMImageFiles proms(InterimBundle::promFolder());
   for (const char* alto : ALTOS) {
-    for (const std::string& prom : SystemName::named(alto).promNames()) {
-      XCTAssertGreaterThan(proms.size(prom), 0, @"%s", prom.c_str());
+    const AltoSystem& system = SystemName::named(alto);
+    for (int prom = 0; prom < system.proms(); prom++) {
+      XCTAssertGreaterThan(proms.size(system.prom(prom)), 0, @"%s", system.prom(prom).c_str());
     }
   }
   XCTAssertGreaterThan(proms.size(DISPATCH_PROM), 0);

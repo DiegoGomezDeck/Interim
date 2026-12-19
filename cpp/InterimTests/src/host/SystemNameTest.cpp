@@ -18,6 +18,14 @@
 #include <vector>
 
 
+static std::vector<std::string> promNames(const AltoSystem& system) {
+  std::vector<std::string> names;
+  for (int prom = 0; prom < system.proms(); prom++) {
+    names.push_back(system.prom(prom));
+  }
+  return names;
+}
+
 TEST_CASE("SystemName names the Alto II XM, the standard Alto of Interim, Alto II XM: its microcode and constant PROMs, its system type and its main memory") {
   const AltoSystem& altoIIXM = SystemName::named("Alto II XM");
   InputDevices      devices;
@@ -33,7 +41,7 @@ TEST_CASE("SystemName's Alto II XM reads its PROMs, the twelve of ContrAlto 2's 
   const AltoSystem&              altoIIXM = SystemName::named("Alto II XM");
   const std::vector<std::string> proms    = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62", "C0", "C1", "C2", "C3" };
   CHECK(altoIIXM.promFolder() == "AltoII");
-  CHECK(altoIIXM.promNames() == proms);
+  CHECK(promNames(altoIIXM) == proms);
 }
 
 TEST_CASE("SystemName names the Alto I, which the Smalltalk-72 Music System needs, Alto I: its v23 microcode and constant PROMs, its system type and its 64K main memory") {
@@ -57,7 +65,7 @@ TEST_CASE("SystemName's Alto I reads its PROMs, the 32 microcode and 4 constant 
     proms.push_back("C" + std::to_string(prom) + "_23.BIN");
   }
   CHECK(altoI.promFolder() == "AltoI");
-  CHECK(altoI.promNames() == proms);
+  CHECK(promNames(altoI) == proms);
 }
 
 TEST_CASE("SystemName refuses a system it does not know, saying the systems it knows") {

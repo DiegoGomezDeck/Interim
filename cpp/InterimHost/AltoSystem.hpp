@@ -8,7 +8,6 @@
 #include "memory/MainMemory.hpp"
 
 #include <string>
-#include <vector>
 
 
 class AltoSystem {
@@ -29,7 +28,9 @@ public:
 
   virtual std::string promFolder() const = 0;
 
-  std::vector<std::string> promNames() const;
+  int proms() const;
+
+  std::string prom(int index) const;
 
 };
 
