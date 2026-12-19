@@ -22,6 +22,8 @@ private:
 
   static std::string name(Task task);
 
+  static std::string pcs(const AltoIIActivity& activity);
+
   static std::string grouped(int number);
 
   static std::string light(const std::string& name, bool lit);

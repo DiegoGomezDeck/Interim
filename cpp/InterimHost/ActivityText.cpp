@@ -18,7 +18,7 @@ std::vector<InfoLine> ActivityText::of(const AltoIIActivity& activity, bool halt
     plain(InfoStyle::TEXT, halted ? "Halted" : "Running")
   };
   addTasks(&lines, activity);
-  lines.push_back(plain(InfoStyle::TEXT, "Emulator MPC " + Octal::text(activity.emulatorMPC()) + SEPARATOR + "Nova PC " + Octal::text(activity.novaPC()) + (activity.isNovaPCMoving() ? " moving" : "")));
+  lines.push_back(plain(InfoStyle::TEXT, pcs(activity)));
   lines.push_back(plain(InfoStyle::TEXT, drive("DP0", activity.lights(DiskUnit::DP0))));
   lines.push_back(plain(InfoStyle::TEXT, drive("DP1", activity.lights(DiskUnit::DP1))));
   lines.push_back(plain(InfoStyle::TEXT, "DAC " + grouped(activity.dacSamples()) + " samples/frame"));
@@ -34,6 +34,10 @@ void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoIIActivity& 
     }
     lines->push_back(plain(InfoStyle::TEXT, line));
   }
+}
+
+std::string ActivityText::pcs(const AltoIIActivity& activity) {
+  return "Emulator MPC " + Octal::text(activity.emulatorMPC()) + SEPARATOR + "Nova PC " + Octal::text(activity.novaPC()) + light(" moving", activity.isNovaPCMoving());
 }
 
 std::vector<std::string> ActivityText::tasks(const AltoIIActivity& activity) {
