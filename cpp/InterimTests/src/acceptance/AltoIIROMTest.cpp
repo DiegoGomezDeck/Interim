@@ -5,7 +5,6 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "files/PROMImageFiles.hpp"
-#include "hashing/FNV1a.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -51,6 +50,16 @@ static std::vector<unsigned int> dsmMicrocode() {
   return words;
 }
 
+static std::vector<unsigned short> listedConstants() {
+  const std::regex            octal("\\b0[0-7]{7}\\b");
+  const std::string           lines = linesOf(altoROMs() + "/convconstsV3");
+  std::vector<unsigned short> constants;
+  for (std::sregex_iterator listed(lines.begin(), lines.end(), octal); listed != std::sregex_iterator() && (int) constants.size() < CONSTANTS; ++listed) {
+    constants.push_back((unsigned short) std::stoul(listed->str(), nullptr, OCTAL));
+  }
+  return constants;
+}
+
 TEST_CASE("Alto II PROM images: the tests that need them run only when they are in resources/") {
   if (WITHOUT_PROMS) {
     MESSAGE("no Alto II PROM images in " << AltoIIPROMs::folder() << ": their tests are skipped (INTERIM_RESOURCES names another resources folder)");
@@ -67,15 +76,14 @@ TEST_CASE("Alto II ROM0 assembled from the PROM images U55 to U62 is word for wo
   CHECK(words == dsmMicrocode());
 }
 
-TEST_CASE("Alto II constant ROM assembled from the PROM images C0 to C3 is word for word the one ContrAlto 2 loads (FNV-1a of its 256 words, from a ContrAlto dump)" * doctest::skip(WITHOUT_PROMS)) {
-  const unsigned int   contrAltoHash = 0x4E461D48u;
-  const PROMImageFiles proms(AltoIIPROMs::folder());
-  const ConstantROM    rom(&proms);
-  FNV1a                hash;
+TEST_CASE("Alto II constant ROM assembled from the PROM images C0 to C3 is word for word the 256 constants alto_firmware's altoROMs/convconstsV3 lists, those AltoConsts23.mu and AltoIICode3.mu assemble to" * doctest::skip(WITHOUT_PROMS || !std::filesystem::is_regular_file(altoROMs() + "/convconstsV3"))) {
+  const PROMImageFiles        proms(AltoIIPROMs::folder());
+  const ConstantROM           rom(&proms);
+  std::vector<unsigned short> words;
   for (int address = 0; address < CONSTANTS; address++) {
-    hash.addWord16(rom.read(address));
+    words.push_back(rom.read(address));
   }
-  CHECK(hash.hash() == contrAltoHash);
+  CHECK(words == listedConstants());
 }
 
 TEST_SUITE_END();
