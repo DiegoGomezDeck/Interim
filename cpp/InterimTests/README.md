@@ -29,28 +29,29 @@ host shares (`cpp/InterimHost`), with
   unit tests in the other folders run on fakes and include nothing from it. The acceptance tests look for the images in
   `resources/` at the repository root
   (found from the path of `AltoIIPROMs.cpp` as compiled, or from the `INTERIM_RESOURCES` environment variable) and are
-  skipped, with a message, when the images are absent. `AltoIIDisplayTest` writes the Alto screen it boots to as
-  `build/InterimTests/display.png` (`FrameBufferPNGFile` in `src/platform/`). `AltoIISmalltalk76Test` types
-  `resume xmsmall.boot` at that Executive through `InputDevices` with a `KeySchedule`, boots Smalltalk-76 and writes
-  its screen as `build/InterimTests/smalltalk-76.png`; then it moves the mouse every way and clicks RED and YELLOW,
-  and writes the screen as `build/InterimTests/smalltalk-76-mouse.png`. `AltoIIHashes` gives the state, memory and frame hashes that
-  ContrAlto 2's oracle prints for the same cycles. The boots of tens of millions of microcycles
-  print "  20M/60M cycles · 7.1 Mcycles/s · 1.21× real time" every 10 million (`CycleProgress` in `src/progress/`):
-  the speed since the boot started (`EmulationSpeed`, timed by `SteadyClock`), against a real Alto's 170 ns microcycle.
-  Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the Executive boot.
-  `AltoIIPastedTextTest` pastes a line into the Executive through `PastedText` and `InputPacer` and compares the
-  screen with a typist's who presses each key 50 ms; it writes `build/InterimTests/pasted.png`.
+  skipped, with a message, when the images are absent. The acceptance tests check results an Alto shows, never the
+  hashes or cycles of an emulator, ContrAlto 2 or Interim itself: text on the screen, which `ScreenText`
+  (`src/screen/`) finds by drawing it with the program's .AL font, values in memory, sector data, samples, the
+  microcode a program loads, and the Xerox diagnostics' own verdicts. Their expected values name their source: the
+  Hardware Manual, the PROMs and the microcode listings, the programs' files and manuals. `AltoIIDisplayTest` writes
+  the Alto screen it boots to as `build/InterimTests/display.png` (`FrameBufferPNGFile` in `src/platform/`).
+  `AltoIISmalltalk76Test` types `resume xmsmall.boot` at that Executive through `InputDevices` with a `KeySchedule`,
+  boots Smalltalk-76 and writes its screen as `build/InterimTests/smalltalk-76.png`; then it moves the mouse and clicks
+  RED and YELLOW, and writes the screen as `build/InterimTests/smalltalk-76-mouse.png`. The boots of tens of millions
+  of microcycles print "  20M/60M cycles · 7.1 Mcycles/s · 1.21× real time" every 10 million (`CycleProgress` in
+  `src/progress/`): the speed since the boot started (`EmulationSpeed`, timed by `SteadyClock`), against a real Alto's
+  170 ns microcycle. Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the
+  Executive boot. `AltoIIPastedTextTest` pastes a line into the Executive through `PastedText` and `InputPacer` and
+  compares the screen with a typist's who presses each key 50 ms; it writes `build/InterimTests/pasted.png`.
   `AltoIIRAMMicrocodeResultsTest` checks the programs that run microcode they load into the control RAM with WRTRAM
-  (Smalltalk-76, NakedLady, Pac-Man) by results, not cycles: at each milestone, the screen most of the last 10 fields
-  show (`SettledScreen`, 8 of them at least) equals each `OracleScreen` (ContrAlto 2) and the control RAM
-  (`AltoIIHashes::controlRAM`) each `OracleControlRAM` (ContrAlto 2 and SALTO, run with a copy of the disk in DP1, which
-  SALTO needs), so the checks hold whatever cycles RDRAM and WRTRAM take. SALTO's screens are not compared: it XORs a
-  cursor that changes from field to field and never paints scanlines 0 and 1. Each milestone sits in the middle of a
-  stretch where ContrAlto 2's screen rests. The verdicts of DMT and MADTEST in `AltoIIDiagnosticsTest`, which test the
-  control RAM with WRTRAM and RDRAM, are the Xerox diagnostics' own result checks of the same clock stop.
+  (NakedLady, Pac-Man) by results, not cycles: the control RAM holds, word for word, the microcode the program's file
+  carries (`PackFileWords`, `WrittenMicrocode`), and the emulator task has run from RAM0, so the checks hold whatever
+  cycles RDRAM and WRTRAM take. The verdicts of DMT and MADTEST in `AltoIIDiagnosticsTest`, which test the control RAM
+  with WRTRAM and RDRAM, are the Xerox diagnostics' own result checks of the same clock stop.
   `AltoIIEthernetTest` puts two Alto IIs on an `EthernetHub` and Ethernet-boots one from a packet the other's microcode
   sends (manual 3.3, 7.1). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
-  the activity counters (`cpp/Interim/activity/`) and checks the state is ContrAlto 2's and every cycle is counted once.
+  the activity counters (`cpp/Interim/activity/`) and checks, with `AltoIIHashes`, that the processor's state at every
+  cycle and the memory are those of the same boot undecorated, and that every cycle is counted once.
 - `src/acceptance/WebRunsTest.cpp`: `RunCatalogue` reads every run of `Emscripten/InterimAppEmscripten/html/runs/`.
 - `src/acceptance/AltoFileListingDisksTest.cpp`: lists the files of xmsmall.dsk and games.dsk as `./dsk-ls.sh` does
   (`AltoFileListing` over `cpp/Interim/filesystem/`), skipped when the packs are absent.
