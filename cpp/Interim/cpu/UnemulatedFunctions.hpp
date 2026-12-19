@@ -5,9 +5,6 @@
 
 
 class UnemulatedFunctions : public TaskSpecificFunctions {
-private:
-  static const unsigned short ALL_ONES = 0177777;
-
 public:
   bool isEmulated(const MicroInstruction& instruction) const;
 

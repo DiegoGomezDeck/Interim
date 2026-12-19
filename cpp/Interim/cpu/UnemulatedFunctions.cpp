@@ -1,5 +1,7 @@
 #include "UnemulatedFunctions.hpp"
 
+#include "cpu/Bus.hpp"
+
 #include <stdexcept>
 
 
@@ -16,7 +18,7 @@ unsigned short UnemulatedFunctions::executeBS(const MicroInstruction& instructio
 }
 
 unsigned short UnemulatedFunctions::f1BusSource(const MicroInstruction& instruction) const {
-  return ALL_ONES;
+  return Bus::UNDRIVEN;
 }
 
 void UnemulatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
