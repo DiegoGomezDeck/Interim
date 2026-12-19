@@ -48,7 +48,9 @@ This folder is outside `cpp/`, so Babel never converts it.
   in `<pre id="altoBanner">` next to the canvas), `html/index.html` (the launcher, the root of the site),
   `html/alto.html` (the page that runs the Alto), `html/interim.css` (the dark look both pages share),
   `html/MarkedText.js` (shows the commands of a run's description and help in monospace), `html/RunSelection.js` (the
-  runs the launcher shows, featured or all, as `RunSelection` in `cpp/InterimHost`) and `html/runs/` (the run
+  runs the launcher shows, featured or all, as `RunSelection` in `cpp/InterimHost`), `html/favicon.ico` and
+  `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
+  apple-touch-icon) and `html/runs/` (the run
   files); the build writes `runs/index.json`
   with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames). `test/run-tests.js` runs both in

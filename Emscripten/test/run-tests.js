@@ -948,7 +948,7 @@ async function launcherThumbnails(browser, origin, runs, routes) {
     return { thumbnailFirst: thumbnail.classList.contains('thumbnail'), images: Array.from(card.querySelectorAll('img')).map(image => ({ src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0, inThumbnail: image.parentElement === thumbnail })), text: thumbnail.textContent };
   }));
   await context.close();
-  return { shown, fetched: log.requests.filter(request => request.endsWith('.png')).sort(), errors: log.errors };
+  return { shown, fetched: log.requests.filter(request => request.includes('/restricted/screenshots/')).sort(), errors: log.errors };
 }
 
 const NO_SCREENSHOT_CARD = { thumbnailFirst: true, images: [], text: 'No screenshot' };
@@ -1034,6 +1034,59 @@ async function testLauncherLinksToOpenRun(report, browser, origin) {
   const opened = await page.evaluate(() => ({ path: location.pathname + location.search, openRun: document.getElementById('altoOpenRun') !== null && !document.getElementById('altoOpenRun').disabled }));
   report.check('app: the link opens alto.html with no run, its Open run… ready', opened.path === '/app/alto.html' && opened.openRun, JSON.stringify(opened));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+const ICON_LINKS = [
+  { rel: 'icon', sizes: '16x16 32x32 48x48', href: 'favicon.ico' },
+  { rel: 'icon', sizes: '16x16', href: 'icons/favicon-16.png' },
+  { rel: 'icon', sizes: '32x32', href: 'icons/favicon-32.png' },
+  { rel: 'icon', sizes: '48x48', href: 'icons/favicon-48.png' },
+  { rel: 'icon', sizes: '192x192', href: 'icons/icon-192.png' },
+  { rel: 'icon', sizes: '512x512', href: 'icons/icon-512.png' },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: 'icons/apple-touch-icon.png' }
+];
+
+const SITE_PAGES = ['/app/', '/app/alto.html'];
+
+function iconSizes(bytes) {
+  if (bytes.length >= 24 && bytes.readUInt32BE(0) === 0x89504e47) {
+    return bytes.readUInt32BE(16) + 'x' + bytes.readUInt32BE(20);
+  }
+  if (bytes.length >= 6 && bytes.readUInt16LE(0) === 0 && bytes.readUInt16LE(2) === 1) {
+    return Array.from({ length: bytes.readUInt16LE(4) }, (_, index) => (bytes[6 + 16 * index] || 256) + 'x' + (bytes[7 + 16 * index] || 256)).join(' ');
+  }
+  return 'not an icon';
+}
+
+async function iconLinksOf(page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]'))
+    .map(link => ({ rel: link.rel, sizes: link.getAttribute('sizes'), href: link.getAttribute('href') })));
+}
+
+async function servedIcon(context, url) {
+  if (!url.startsWith('http')) {
+    return { url, status: 'not served', sizes: 'not an icon' };
+  }
+  const response = await context.request.get(url);
+  return { url, status: response.status(), sizes: iconSizes(await response.body()) };
+}
+
+async function testEveryPageLinksTheInterimIcons(report, browser, origin) {
+  const context = await browser.newContext();
+  for (const sitePage of SITE_PAGES) {
+    const page = await context.newPage();
+    await page.route(...WITHOUT_PROMS);
+    await page.goto(origin + sitePage);
+    const links  = await iconLinksOf(page);
+    const served = await Promise.all(links.map(link => servedIcon(context, new URL(link.href, origin + sitePage).href)));
+    const wrong  = served.filter((icon, index) => icon.status !== 200 || icon.sizes !== links[index].sizes);
+    report.check('app: ' + sitePage + ' links the Interim icons: favicon.ico with 16, 32 and 48 pixels, PNGs of 16, 32, 48, 192 and 512 pixels, and the 180 pixel apple-touch-icon',
+          JSON.stringify(links) === JSON.stringify(ICON_LINKS), JSON.stringify(links));
+    report.check('app: ' + sitePage + ' is served each icon it links, an image of the sizes its link says',
+          links.length > 0 && wrong.length === 0, JSON.stringify(wrong));
+    await page.close();
+  }
   await context.close();
 }
 
@@ -1832,6 +1885,7 @@ function independentChecks(browser, origin, long) {
     report => testAppShowsTheCommandsOfTheRunInMonospace(report, browser, origin),
     report => testLauncherLinksToOpenRun(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
+    report => testEveryPageLinksTheInterimIcons(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
     report => testAppBootsTheRunOfTheURL(report, browser, origin),
