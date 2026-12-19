@@ -18,8 +18,8 @@
 
 static const int    FRAMES                      = 10;
 static const int    FRAME_POLLS                 = 400;
-static const CGRect PAGE_AROUND_THE_SCREEN      = { { 0, 0 }, { 1300, 1800 } };
-static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
+static const CGRect PAGE_AROUND_THE_SCREEN      = { { 0, 0 }, { 1400, 1800 } };
+static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
 
 @interface HoverFake : UIHoverGestureRecognizer
 @property(nonatomic) CGPoint                  location;
@@ -75,7 +75,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
   _mouseFollower    = std::make_unique<MouseFollower>(_mouseLocation.get(), _paced.get());
   _pointer          = std::make_unique<HostPointer>(_mouseLocation.get(), _mouseFollower.get(), _screen->width(), _screen->height());
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
-  _screenView.frame = TWICE_THE_ALTO_SCREEN_LOWER;
+  _screenView.frame = TWICE_THE_ALTO_SCREEN_WIDER;
   [_screenView layoutIfNeeded];
   _page = [[UIView alloc] initWithFrame:PAGE_AROUND_THE_SCREEN];
   [_page addSubview:_screenView];
@@ -83,12 +83,12 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
 }
 
 - (void)testMovesTheAltoMouseUnderTheHoveringPointer {
-  [self hoverAt:CGPointMake(200, 50 + 300)];
+  [self hoverAt:CGPointMake(50 + 200, 300)];
   [self checkAltoMouseIsAtX:100 y:150];
 }
 
 - (void)testLeavesTheAltoMouseWhereItIsWhenIPadOSStopsFollowingThePointerAndPlacesItAtZero {
-  [self hoverAt:CGPointMake(200, 50 + 300)];
+  [self hoverAt:CGPointMake(50 + 200, 300)];
   [self checkAltoMouseIsAtX:100 y:150];
   [self hoverAt:CGPointZero state:UIGestureRecognizerStateCancelled];
   [self checkAltoMouseIsAtX:100 y:150];
@@ -98,16 +98,16 @@ static const CGRect TWICE_THE_ALTO_SCREEN_LOWER = { { 0, 0 }, { 1212, 1716 } };
 
 - (void)testFollowsThePointerWhileAMouseButtonIsDown {
   TouchFake* touch = [[TouchFake alloc] init];
-  touch.location = CGPointMake(20, 50 + 40);
+  touch.location = CGPointMake(50 + 20, 40);
   [_mouse touchesBegan:[NSSet setWithObject:touch] withEvent:[[UIEvent alloc] init]];
   [self checkAltoMouseIsAtX:10 y:20];
-  touch.location = CGPointMake(400, 50 + 600);
+  touch.location = CGPointMake(50 + 400, 600);
   [_mouse touchesMoved:[NSSet setWithObject:touch] withEvent:[[UIEvent alloc] init]];
   [self checkAltoMouseIsAtX:200 y:300];
 }
 
 - (void)testKeepsTheAltoMouseOnTheScreenWhenThePointerIsOutOfIt {
-  [self hoverAt:CGPointMake(-5, 10)];
+  [self hoverAt:CGPointMake(10, -5)];
   [self checkAltoMouseIsAtX:0 y:0];
   [self hoverAt:CGPointMake(1300, 1710)];
   [self checkAltoMouseIsAtX:605 y:807];
