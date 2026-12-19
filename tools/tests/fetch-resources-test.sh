@@ -348,6 +348,11 @@ echo "a Diablo 44 disk" > "${SANDBOX}/disks-to-place/Mesa5-DP0.dsk44"
 runPlaceDisksFrom "${SANDBOX}/disks-to-place" > /dev/null 2>&1 || true
 assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/Mesa5-DP0.dsk44" 2>&1)" "a Diablo 44 disk" "place_disks_from places the Diablo 44 disks of a directory too"
 
+mkdir -p "${SANDBOX}/diablo-31-disks"
+echo "a Diablo 31 disk" > "${SANDBOX}/diablo-31-disks/only.dsk"
+assertEquals "$(set -e; runPlaceDisksFrom "${SANDBOX}/diablo-31-disks" > /dev/null 2>&1; echo continues)" "continues" "place_disks_from lets the script continue after a directory with no Diablo 44 disks"
+assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/only.dsk" 2>&1)" "a Diablo 31 disk" "place_disks_from places the disks of a directory with no Diablo 44 disks"
+
 CACHE="${SANDBOX}/resources/.cache"
 assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/converted-disks good chm" "place_disks places the disks converted from CHM copydisks with the good Diablo disks"
 
