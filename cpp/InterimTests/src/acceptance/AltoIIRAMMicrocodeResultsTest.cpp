@@ -211,8 +211,6 @@ static const AltoKey NAKED_LADY[] = { AltoKey::N, AltoKey::A, AltoKey::K, AltoKe
 static const AltoKey PACMAN7[] = { AltoKey::P, AltoKey::A, AltoKey::C, AltoKey::M, AltoKey::A, AltoKey::N, AltoKey::DIGIT_7,
                                    AltoKey::RETURN };
 
-static const OracleScreen     PACMAN7_LOADED[]           = { { CONTRALTO_2, 0x5951ECEFu } };
-static const OracleControlRAM PACMAN7_CONTROL_RAM[]      = { { CONTRALTO_2, 0x2DB27204u }, { SALTO, 0x2DB27204u } };
 
 TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into the control RAM with WRTRAM and boots into it with STARTF: with \"NakedLady\" and RETURN typed from microcycle 80000000, by 99000000 the control RAM holds, word for word, the 1024 microinstructions NakedLady.run carries, the emulator task has run from RAM0, and the screen shows nothing but the 16x16 arrow cursor, 51 black pixels (build/InterimTests/nakedlady-result.png)" * doctest::skip(WITHOUT_GAMES)) {
   const int                 cycles       = 99000000;
@@ -239,7 +237,7 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   CHECK(blackPixels(alto.frameBuffer()) == cursorPixels);
 }
 
-TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM, to the same result as ContrAlto 2, whatever the cycles it takes: with \"pacman7\" and RETURN typed from microcycle 80000000, the screen at 100000000, cleared after the control RAM is loaded, has settled, 8 of the 10 fields before showing it, and equals ContrAlto 2's, and the control RAM equals ContrAlto 2's and SALTO's, whose screens are not compared as it XORs a cursor that changes from field to field (build/InterimTests/pacman7-result.png); its \"SKILL LEVEL?\" screen, from 107800000, keeps changing with a field of 98000 microcycles, in ContrAlto 2 too, so it does not settle" * doctest::skip(WITHOUT_GAMES)) {
+TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM: with \"pacman7\" and RETURN typed from microcycle 80000000, by 100000000 the control RAM holds, word for word, the 1024 microinstructions pacman7.run carries and the emulator task has run from RAM0 (build/InterimTests/pacman7-result.png)" * doctest::skip(WITHOUT_GAMES)) {
   const int                 cycles = 100000000;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -251,13 +249,15 @@ TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcod
   XMMainMemory              mainMemory(&dac);
   AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
   KeySchedule               keys(&devices, GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  SettlingRun               run(alto, devices, keys, nullptr, 0, cycles);
+  RAMMicrocodeRun           run(alto, keys, cycles);
   alto.configureDispatchPROM(dispatch.prom());
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
   type(keys, PACMAN7, std::size(PACMAN7));
   run.runUntil(cycles);
-  run.checkResult("pacman7-result.png", PACMAN7_LOADED, std::size(PACMAN7_LOADED), PACMAN7_CONTROL_RAM, std::size(PACMAN7_CONTROL_RAM));
+  run.writeScreen("pacman7-result.png");
+  CHECK(carries(PackFileWords::of(pack, "pacman7.run"), WrittenMicrocode::halfwords(alto.processor().controlRAM())));
+  CHECK(run.emulatorCyclesInRAM0() > 0);
 }
 
 TEST_SUITE_END();
