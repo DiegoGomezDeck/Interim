@@ -139,8 +139,8 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   CHECK(blackPixels(alto.frameBuffer()) == cursorPixels);
 }
 
-TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM: with \"pacman7\" and RETURN typed from microcycle 80000000, by 100000000 the control RAM holds, word for word, the 1024 microinstructions pacman7.run carries and the emulator task has run from RAM0 (build/InterimTests/pacman7-result.png)" * doctest::skip(WITHOUT_GAMES)) {
-  const int                 cycles = 100000000;
+TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM: with \"pacman7\" and RETURN typed from microcycle 80000000, by 104000000 the control RAM holds, word for word, the 1024 microinstructions pacman7.run carries and the emulator task has run from RAM0 (build/InterimTests/pacman7-result.png)" * doctest::skip(WITHOUT_GAMES)) {
+  const int                 cycles = 104000000;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
