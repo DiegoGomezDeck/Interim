@@ -113,6 +113,12 @@ TEST_CASE("DiabloDrive moves its arm one cylinder per step towards the destinati
   CHECK(drive.cylinder() == home);
 }
 
+TEST_CASE("DiabloDrive seeks in 15 + 8.6 * sqrt(dt) ms, dt the tracks the arm travels, as the Alto Hardware Manual's Fig. 7 gives the Diablo 31's seek time: 23.6 ms for 1 track, 32.2 ms for 4, 137.2 ms for 202, from cylinder 0 to the last one") {
+  CHECK(DiabloDrive::seekNanoseconds(1) == 23600000);
+  CHECK(DiabloDrive::seekNanoseconds(4) == 32200000);
+  CHECK(DiabloDrive::seekNanoseconds(202) == 137228965);
+}
+
 TEST_CASE("DiabloDrive has as many cylinders as its pack: 203 for a Diablo 31 pack (manual figure 7)") {
   const int          diablo31Cylinders = 203;
   DiskPackFake       pack;

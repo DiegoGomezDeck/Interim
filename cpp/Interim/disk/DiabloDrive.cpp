@@ -37,6 +37,20 @@ int DiabloDrive::wordsOf(DiskRecord record) {
   return DATA_WORDS;
 }
 
+long long DiabloDrive::seekNanoseconds(int tracks) {
+  return SEEK_SETTLING_NANOSECONDS + squareRoot(SEEK_NANOSECONDS_PER_ROOT_TRACK * SEEK_NANOSECONDS_PER_ROOT_TRACK * tracks);
+}
+
+long long DiabloDrive::squareRoot(long long number) {
+  long long root = number;
+  long long next = (root + 1) / 2;
+  while (next < root) {
+    root = next;
+    next = (root + number / root) / 2;
+  }
+  return root;
+}
+
 void DiabloDrive::loadPack(DiskPack* pack) {
   commitSector();
   _pack     = pack;
