@@ -309,7 +309,7 @@ the DAC to an `AudioOutput_Emscripten` through its counter and with the Alto's c
   the next sample's cycle. A sample-and-hold in time, as the DAC holds its word until the next store: samples stored
   between two frames are skipped, silence before the first sample, the last sample while the Alto stores no more.
 - `PlaybackClock` gives the Alto cycle of each device frame: it counts in nanoseconds times the device's rate, so a
-  frame adds exactly 10^9 and a cycle is 170 times the rate (`Scheduler::CYCLE_NANOSECONDS`, no copy of the Alto's
+  frame adds exactly 10^9 and a cycle is 170 times the rate (`AltoTiming::CYCLE_NANOSECONDS`, no copy of the Alto's
   5.88 MHz). It never drifts: 17 s at 48 kHz are exactly 100,000,000 cycles.
 - Playback trails the emulated time, a jitter buffer: the emulator runs in bursts, one per animation frame (up to
   `RealTimePacer::MAX_FRAME_MILLIS`), and the device pulls blocks of 2048 frames (about 43 ms). A sample stored in a

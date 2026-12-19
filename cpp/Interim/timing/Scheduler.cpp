@@ -1,5 +1,7 @@
 #include "Scheduler.hpp"
 
+#include "timing/AltoTiming.hpp"
+
 #include <stddef.h>
 #include <stdexcept>
 
@@ -62,7 +64,7 @@ void Scheduler::remove(ScheduledEvent* event) {
 }
 
 void Scheduler::cycle() {
-  _now += CYCLE_NANOSECONDS;
+  _now += AltoTiming::CYCLE_NANOSECONDS;
   while (isDue(_first)) {
     ScheduledEvent* const due = _first;
     _first = due->next();
@@ -72,7 +74,7 @@ void Scheduler::cycle() {
 }
 
 long long Scheduler::cycles() const {
-  return _now / CYCLE_NANOSECONDS;
+  return AltoTiming::cyclesIn(_now);
 }
 
 bool Scheduler::isDue(const ScheduledEvent* event) const {

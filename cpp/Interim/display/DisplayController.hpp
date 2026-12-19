@@ -11,6 +11,7 @@
 #include "display/FrameBuffer.hpp"
 #include "display/MRTWakeupObserver.hpp"
 #include "display/NoMRTWakeupObserver.hpp"
+#include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
@@ -34,7 +35,7 @@ private:
   static const long long FIELD_NANOSECONDS                  = FRAME_SCANLINES * HALF_SCANLINE_NANOSECONDS;
 
 public:
-  static const long long FIELD_CYCLES = FIELD_NANOSECONDS / Scheduler::CYCLE_NANOSECONDS;
+  static const long long FIELD_CYCLES = FIELD_NANOSECONDS / AltoTiming::CYCLE_NANOSECONDS;
 
 private:
   static const Word16Field LOW_RES;

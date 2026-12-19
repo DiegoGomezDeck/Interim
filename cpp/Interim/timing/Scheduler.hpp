@@ -6,9 +6,6 @@
 
 
 class Scheduler : public CycleClock {
-public:
-  static const long long CYCLE_NANOSECONDS = 170;
-
 private:
   long long       _now;
   ScheduledEvent* _first;

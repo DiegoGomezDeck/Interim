@@ -1,10 +1,10 @@
 #include "PlaybackClock.hpp"
 
-#include "timing/Scheduler.hpp"
+#include "timing/AltoTiming.hpp"
 
 
 PlaybackClock::PlaybackClock(int framesPerSecond) :
-  _cycleUnits(Scheduler::CYCLE_NANOSECONDS * framesPerSecond),
+  _cycleUnits(AltoTiming::CYCLE_NANOSECONDS * framesPerSecond),
   _cycle(0),
   _units(0)
 {
