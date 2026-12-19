@@ -16,8 +16,8 @@ TEST_CASE("DisplayFIFO hands out the words DDR_ loaded in the order they came") 
   CHECK(fifo.isEmpty());
 }
 
-TEST_CASE("DisplayFIFO raises FIFOFULL at 15 words, as ContrAlto 2 does, one word before its 16 words are taken") {
-  const int   fullWords = 15;
+TEST_CASE("DisplayFIFO stops DWT's wakeup at 12 words, as STOPWAKE in the DISPL.A38 PROM does") {
+  const int   fullWords = 12;
   DisplayFIFO fifo;
   for (int word = 1; word < fullWords; word++) {
     fifo.load(0);

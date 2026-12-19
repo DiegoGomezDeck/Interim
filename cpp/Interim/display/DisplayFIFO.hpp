@@ -5,7 +5,7 @@
 class DisplayFIFO {
 private:
   static const int CAPACITY   = 16;
-  static const int FULL_WORDS = 15;
+  static const int FULL_WORDS = 12;
 
   unsigned short _words[CAPACITY];
   int            _first;

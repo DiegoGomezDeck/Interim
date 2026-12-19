@@ -133,8 +133,8 @@ TEST_CASE("DisplayController ends the vertical blank of an odd field after 34 sc
   CHECK(rig.wakeups.hasWakeup(Task::CURT));
 }
 
-TEST_CASE("DisplayController removes DWT's wakeup when the FIFO is full: 15 words DDR_ loaded") {
-  const int  fullWords = 15;
+TEST_CASE("DisplayController removes DWT's wakeup at 12 words DDR_ loaded, STOPWAKE in the DISPL.A38 PROM") {
+  const int  fullWords = 12;
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   for (int word = 1; word < fullWords; word++) {
