@@ -1,10 +1,12 @@
 #include "doctest.h"
 
 #include "ethernet/EthernetPacket.hpp"
+#include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
 #include "network/UDPEncapsulation.hpp"
 
 #include <chrono>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
@@ -59,4 +61,9 @@ TEST_CASE("UDPEncapsulation drops the datagrams it sent itself, as ContrAlto 2 d
   receiveFor(self, receiver, 1);
   REQUIRE(receiver.received().size() == 1);
   CHECK(receiver.received()[0] == others);
+}
+
+TEST_CASE("UDPEncapsulation refuses a socket that cannot broadcast, as every datagram it sends is a broadcast for ContrAlto 2") {
+  const FailingSocketCalls calls("setsockopt");
+  CHECK_THROWS_WITH_AS(UDPEncapsulation(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT), "no UDP broadcast", std::runtime_error);
 }

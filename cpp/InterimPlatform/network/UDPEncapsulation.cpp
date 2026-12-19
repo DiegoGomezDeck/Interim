@@ -36,7 +36,10 @@ int UDPEncapsulation::openSocket(const SocketCalls& calls, int localPort) {
     throw std::runtime_error("no UDP socket");
   }
   const int enabled = 1;
-  calls.setsockopt(socket, SOL_SOCKET, SO_BROADCAST, &enabled, sizeof(enabled));
+  if (calls.setsockopt(socket, SOL_SOCKET, SO_BROADCAST, &enabled, sizeof(enabled)) < 0) {
+    close(socket);
+    throw std::runtime_error("no UDP broadcast");
+  }
   sockaddr_in any = endpointOf("0.0.0.0", localPort);
   if (bind(socket, reinterpret_cast<const sockaddr*>(&any), sizeof(any)) < 0) {
     close(socket);
