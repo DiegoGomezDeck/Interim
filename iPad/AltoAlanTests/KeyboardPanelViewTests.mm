@@ -32,6 +32,10 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
   XCTAssertTrue(CGRectEqualToRect(_view.pasteButton.frame, CGRectMake(4, 4, 96, 44)), @"%@", NSStringFromCGRect(_view.pasteButton.frame));
 }
 
+- (void)testShrinksTheCaptionOfPasteToFitTheNarrowerKeysOfAnIPhone {
+  XCTAssertTrue(_view.pasteButton.titleLabel.adjustsFontSizeToFitWidth);
+}
+
 - (void)testShowsRedYellowAndBlueInTheRestOfTheRow {
   UIView* mouseButtons = [self subviewOfClass:MouseButtonsView.class];
   XCTAssertTrue(CGRectEqualToRect(mouseButtons.frame, CGRectMake(120, 0, 564, 52)), @"%@", NSStringFromCGRect(mouseButtons.frame));

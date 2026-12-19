@@ -32,11 +32,12 @@ static const CGFloat TINT_ALPHA    = 0.18;
   UIButton* paste = [UIButton buttonWithType:UIButtonTypeSystem];
   UIColor*  muted = [UIColor colorWithRed:0.6 green:0.63 blue:0.67 alpha:1];
   [paste setAttributedTitle:[KeyCapCaption captionWithTitle:@"Paste" detail:@"text → Alto" color:color detailColor:muted] forState:UIControlStateNormal];
-  paste.titleLabel.numberOfLines = 2;
-  paste.titleLabel.textAlignment = NSTextAlignmentCenter;
-  paste.backgroundColor          = [color colorWithAlphaComponent:TINT_ALPHA];
-  paste.layer.cornerRadius       = CORNER_RADIUS;
-  paste.layer.masksToBounds      = YES;
+  paste.titleLabel.numberOfLines             = 2;
+  paste.titleLabel.textAlignment             = NSTextAlignmentCenter;
+  paste.titleLabel.adjustsFontSizeToFitWidth = YES;
+  paste.backgroundColor                      = [color colorWithAlphaComponent:TINT_ALPHA];
+  paste.layer.cornerRadius                   = CORNER_RADIUS;
+  paste.layer.masksToBounds                  = YES;
   return paste;
 }
 
