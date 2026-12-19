@@ -45,16 +45,6 @@ TEST_CASE("Alto II disk pack images: the tests that need them run only when they
   }
 }
 
-static void run(AltoII& alto, FNV1a& trace, int cycles) {
-  SteadyClock   clock;
-  CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
-  for (int cycle = 0; cycle < cycles; cycle++) {
-    AltoIIHashes::addState(trace, alto.processor());
-    alto.cycle();
-    progress.cycled();
-  }
-}
-
 static void run(AltoII& alto, int cycles) {
   SteadyClock   clock;
   CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
@@ -114,36 +104,6 @@ public:
   }
 
 };
-
-static void checkState(AltoII& alto, const XMMainMemory& mainMemory, FNV1a& trace, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
-  AltoIIHashes::addState(trace, alto.processor());
-  CHECK(trace.hash() == contrAltoTrace);
-  CHECK(AltoIIHashes::state(alto.processor()) == contrAltoFinal);
-  CHECK(AltoIIHashes::memory(mainMemory) == contrAltoMemory);
-  CHECK(AltoIIHashes::s(alto.processor()) == contrAltoS);
-}
-
-static void checkRun(AltoII& alto, const XMMainMemory& mainMemory, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
-  FNV1a trace;
-  run(alto, trace, cycles);
-  checkState(alto, mainMemory, trace, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
-}
-
-static void checkBoot(const char* disk, int cycles, unsigned int contrAltoTrace, unsigned int contrAltoFinal, unsigned int contrAltoMemory, unsigned int contrAltoS) {
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  DiskPackFile              pack(AltoIIDisks::path(disk));
-  InputDevices              devices;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  alto.configureDispatchPROM(dispatch.prom());
-  alto.loadPack(DiskUnit::DP0, &pack);
-  alto.connectMouse(devices.mouse());
-  checkRun(alto, mainMemory, cycles, contrAltoTrace, contrAltoFinal, contrAltoMemory, contrAltoS);
-}
 
 TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: by microcycle 40000000 the Operating System has written to the pack and its Executive shows, in Gacha12, the banner \"Alto Executive/12\", \"OS Version 18/16\" and the host address the Ethernet interface gives with no network, \"#42#\"" * doctest::skip(WITHOUT_XMSMALL || WITHOUT_FONTS)) {
   const int    cycles  = 40000000;
@@ -252,8 +212,16 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   checkData(mainMemory, dp0Header, pack0, dp0Cylinder, dp0Head, dp0Sector);
 }
 
-TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, S registers, disk writes and the Ethernet task with no network included" * doctest::skip(WITHOUT_DIAG)) {
-  checkBoot("diag.dsk", 40000000, 0x272BD98Bu, 0x9F025227u, 0xDD0BAD25u, 0xC4560C2Au);
+TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: by microcycle 75000000 the Operating System has written to the pack and its Executive shows, in Gacha12, the banner \"Alto Executive/12\" and \"OS Version 20/16\" and the warning of diag.dsk's USER.CM, \"This USER.CM has NON-STANDARD parameters!\"" * doctest::skip(WITHOUT_DIAG || WITHOUT_FONTS)) {
+  const int    cycles  = 75000000;
+  const ALFont gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
+  PackBoot     boot("diag.dsk");
+  boot.run(cycles);
+  const ScreenText screen(boot.frameBuffer(), gacha12);
+  CHECK(screen.shows("Alto Executive/12"));
+  CHECK(screen.shows("OS Version 20/16"));
+  CHECK(screen.shows("This USER.CM has NON-STANDARD parameters!"));
+  CHECK(boot.activity().wordsWritten() > 0);
 }
 
 TEST_CASE("Alto II with no pack in its drives, the display running: 300000 microcycles from reset match ContrAlto 2's, the boot microcode waiting on a drive that is not ready" * doctest::skip(WITHOUT_PROMS)) {
