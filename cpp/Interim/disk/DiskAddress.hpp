@@ -5,11 +5,9 @@
 
 
 class DiskAddress {
-private:
-  static const int HEADS         = 2;
-  static const int TRACK_SECTORS = 12;
-
 public:
+  static const int HEADS          = 2;
+  static const int TRACK_SECTORS  = 12;
   static const int CYLINDER_PAGES = HEADS * TRACK_SECTORS;
 
 private:

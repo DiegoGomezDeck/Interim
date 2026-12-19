@@ -1,5 +1,6 @@
 #include "DiskController.hpp"
 
+#include "disk/DiskAddress.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -246,7 +247,7 @@ void DiskController::setSTSKENA() {
 }
 
 void DiskController::nextSector() {
-  _sector          = (_sector + 1) % SECTORS;
+  _sector          = (_sector + 1) % DiskAddress::TRACK_SECTORS;
   _kstat           = Word16::fromInt((_kstat & ~SECTOR_BITS) | (_sector << SECTOR_SHIFT));
   _sectorWordTime  = 0;
   _syncWordWritten = false;
