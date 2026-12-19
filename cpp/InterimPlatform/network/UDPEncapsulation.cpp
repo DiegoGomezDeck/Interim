@@ -19,7 +19,7 @@ UDPEncapsulation::UDPEncapsulation(const SocketCalls& calls, int localPort, cons
   _socket(openSocket(calls, localPort)),
   _ownEndpoint(endpointOf(ownAddress, boundPortOf(calls, _socket))),
   _destination(endpointOf(destinationAddress, destinationPort)),
-  _receiver(nullptr),
+  _receiver(NULL),
   _frame(),
   _packet(),
   _datagram(MAX_DATAGRAM_BYTES)
@@ -119,7 +119,7 @@ void UDPEncapsulation::deliver(ssize_t bytes) {
   for (ssize_t index = 0; index < bytes; index++) {
     _frame.appendByte(_datagram[(size_t) index]);
   }
-  if (_frame.holdsPacket() && _receiver != nullptr) {
+  if (_frame.holdsPacket() && _receiver != NULL) {
     _frame.decodeInto(&_packet);
     _receiver->receive(_packet);
   }
