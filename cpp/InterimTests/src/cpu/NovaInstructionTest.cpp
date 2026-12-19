@@ -17,3 +17,26 @@ TEST_CASE("NovaInstruction DISP sign-extends IR[8-15] when IR[6-7] is not 0, a r
     CHECK(NovaInstruction::disp(irs[row]) == displacements[row]);
   }
 }
+
+TEST_CASE("NovaInstruction skips by the skip field IR[13-15] of an arithmetic instruction, from its result and carry: never, SKP, SZC, SNC, SZR, SNR, SEZ, SBN (manual 3.1)") {
+  const int            skips                         = 8;
+  const int            combinations                  = 4;
+  const unsigned short irs[skips]                    = {0100000, 0100001, 0100002, 0100003, 0100004, 0100005, 0100006, 0100007};
+  const unsigned short results[combinations]         = {0, 0, 0100, 0100};
+  const bool           carries[combinations]         = {false, true, false, true};
+  const bool           expected[skips][combinations] = {
+    {false, false, false, false},
+    {true,  true,  true,  true },
+    {true,  false, true,  false},
+    {false, true,  false, true },
+    {true,  true,  false, false},
+    {false, false, true,  true },
+    {true,  true,  true,  false},
+    {false, false, false, true }
+  };
+  for (int skip = 0; skip < skips; skip++) {
+    for (int combination = 0; combination < combinations; combination++) {
+      CHECK(NovaInstruction::skips(irs[skip], results[combination], carries[combination]) == expected[skip][combination]);
+    }
+  }
+}
