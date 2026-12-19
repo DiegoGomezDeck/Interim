@@ -1,0 +1,30 @@
+#include "PackFileWords.hpp"
+
+#include "filesystem/AltoFile.hpp"
+#include "filesystem/FileWords.hpp"
+#include "filesystem/SysDir.hpp"
+
+
+std::string PackFileWords::nameOf(const LeaderPage& leader) {
+  std::string name;
+  for (int index = 0; index < leader.nameLength(); index++) {
+    name += (char) leader.nameCharacter(index);
+  }
+  return name;
+}
+
+std::vector<unsigned short> PackFileWords::of(const DiskPack& pack, const std::string& name) {
+  SysDir files(&pack);
+  while (files.hasNext()) {
+    const AltoFile file = files.next();
+    if (nameOf(file.leaderPage()) == name) {
+      std::vector<unsigned short> words;
+      FileWords                   data(&pack, file.leader());
+      while (data.hasNext() && (int) words.size() * 2 < file.length()) {
+        words.push_back(data.next());
+      }
+      return words;
+    }
+  }
+  return {};
+}
