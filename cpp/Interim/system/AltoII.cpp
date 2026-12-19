@@ -82,7 +82,17 @@ void AltoII::connectHostInterface(PacketEncapsulation* hostInterface) {
   _ethernetController.connectHostInterface(hostInterface);
 }
 
+bool AltoII::isHalted() const {
+  return _processor.isHalted();
+}
+
+const std::string& AltoII::haltReason() const {
+  return _processor.haltReason();
+}
+
 void AltoII::cycle() {
   _processor.cycle();
-  _scheduler.cycle();
+  if (!isHalted()) {
+    _scheduler.cycle();
+  }
 }

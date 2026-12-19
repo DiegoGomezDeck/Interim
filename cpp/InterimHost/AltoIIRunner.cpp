@@ -1,33 +1,18 @@
 #include "AltoIIRunner.hpp"
 
-#include <stdexcept>
-
 
 AltoIIRunner::AltoIIRunner(AltoII* alto) :
   _alto(alto),
-  _cycles(0),
-  _halted(false),
-  _haltReason()
+  _cycles(0)
 {
 }
 
 void AltoIIRunner::run(int cycles) {
-  if (_halted) {
-    return;
-  }
-  try {
-    cycleTheAlto(cycles);
-  }
-  catch (const std::logic_error& notEmulated) {
-    _halted     = true;
-    _haltReason = notEmulated.what();
-  }
-}
-
-void AltoIIRunner::cycleTheAlto(int cycles) {
-  for (int cycle = 0; cycle < cycles; cycle++) {
+  for (int cycle = 0; cycle < cycles && !isHalted(); cycle++) {
     _alto->cycle();
-    _cycles++;
+    if (!isHalted()) {
+      _cycles++;
+    }
   }
 }
 
@@ -36,9 +21,9 @@ long long AltoIIRunner::cycles() const {
 }
 
 bool AltoIIRunner::isHalted() const {
-  return _halted;
+  return _alto->isHalted();
 }
 
 const std::string& AltoIIRunner::haltReason() const {
-  return _haltReason;
+  return _alto->haltReason();
 }

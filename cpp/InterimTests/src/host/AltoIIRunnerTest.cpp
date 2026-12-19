@@ -12,7 +12,6 @@
 #include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
-#include <stdexcept>
 #include <string>
 
 
@@ -24,14 +23,17 @@ static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
 class FailingMicroInstructionMemoryFake : public NOPMicroInstructionMemoryFake {
 private:
-  static const int SUCCESSFUL_READS = 1000;
+  static const int          SUCCESSFUL_READS = 1000;
+  static const unsigned int F1_14            = 014u << 16;
 
-  mutable int _reads;
+  const MicroInstruction _unemulated;
+  mutable int            _reads;
 
 public:
   static const char* const FAILURE;
 
   FailingMicroInstructionMemoryFake() :
+    _unemulated(F1_14),
     _reads(0)
   {
   }
@@ -39,14 +41,14 @@ public:
   const MicroInstruction& read(int address) const override {
     _reads++;
     if (_reads > SUCCESSFUL_READS) {
-      throw std::logic_error(FAILURE);
+      return _unemulated;
     }
     return NOPMicroInstructionMemoryFake::read(address);
   }
 
 };
 
-const char* const FailingMicroInstructionMemoryFake::FAILURE = "not emulated yet";
+const char* const FailingMicroInstructionMemoryFake::FAILURE = "task 0 (emulator) mpc 0: F1 14 not emulated yet";
 
 TEST_CASE("AltoIIRunner cycles the AltoII the cycles it is asked to run") {
   const NOPMicroInstructionMemoryFake microcode;

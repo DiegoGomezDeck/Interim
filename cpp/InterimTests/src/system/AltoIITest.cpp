@@ -84,6 +84,26 @@ public:
   }
 };
 
+class UnemulatedF1MicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const unsigned int GO_TO_1 = (2u << 20) | 1u;
+  static const unsigned int F1_14   = (2u << 20) | (014u << 16);
+
+  const MicroInstruction _goTo1;
+  const MicroInstruction _f1_14;
+
+public:
+  UnemulatedF1MicroInstructionMemoryFake() :
+  _goTo1(GO_TO_1),
+  _f1_14(F1_14)
+  {
+  }
+
+  const MicroInstruction& read(int address) const override {
+    return address == 0 ? _goTo1 : _f1_14;
+  }
+};
+
 class StoringMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   static const int          WORDS    = 1024;
@@ -384,4 +404,20 @@ TEST_CASE("AltoII connects a ClockStopObserver to its processor, which reports t
   alto.cycle();
   CHECK(observer.coincidences() == 1);
   CHECK(observer.address() == 2);
+}
+
+TEST_CASE("AltoII halts when its processor refuses a microinstruction not emulated yet: it tells why, and its clock stops at the cycles it ran before") {
+  const UnemulatedF1MicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake              constants;
+  IOAreaFake                                   devices;
+  XMMainMemory                                 mainMemory(&devices);
+  AltoII                                       alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.cycle();
+  CHECK(!alto.isHalted());
+  alto.cycle();
+  CHECK(alto.isHalted());
+  CHECK(alto.haltReason() == "task 0 (emulator) mpc 1: F1 14 not emulated yet");
+  CHECK(alto.clock()->cycles() == 1);
+  alto.cycle();
+  CHECK(alto.clock()->cycles() == 1);
 }

@@ -607,7 +607,8 @@ TEST_CASE("Processor refuses the emulator's task-specific F1 14B, which no RAM c
   memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, f1, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-  CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+  processor.cycle();
+  CHECK(processor.isHalted());
 }
 
 TEST_CASE("Processor RSNF ANDs onto the BUS, before the ALU, the word the Ethernet interface drives: its host address on BUS[8-15], ones on BUS[0-7] (manual 3.4)") {
@@ -888,7 +889,8 @@ TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F
     memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
     XMMainMemory mainMemory(&NO_DEVICES);
     Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+    processor.cycle();
+    CHECK(processor.isHalted());
   }
   for (const SpecialFunction2 f2 : emulatorF2s) {
     MicroInstructionMemoryFake memory;
@@ -899,7 +901,8 @@ TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F
     processor.priorityEncoder()->assertWakeup(Task::KSEC);
     processor.cycle();
     processor.cycle();
-    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+    processor.cycle();
+    CHECK(processor.isHalted());
   }
 }
 
@@ -1666,11 +1669,13 @@ TEST_CASE("Processor refuses BLOCK in the emulator task, which is always request
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    emulator(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-  CHECK_THROWS_AS(emulator.cycle(), std::logic_error);
+  emulator.cycle();
+  CHECK(emulator.isHalted());
   CHECK(emulator.registers().l() == zero);
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   Processor  ksec(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-  CHECK_THROWS_AS(runFirstKSECInstruction(ksec), std::logic_error);
+  runFirstKSECInstruction(ksec);
+  CHECK(ksec.isHalted());
   CHECK(ksec.registers().l() == zero);
 }
 
@@ -1685,7 +1690,8 @@ TEST_CASE("Processor refuses the task-specific bus sources of tasks whose device
     processor.priorityEncoder()->assertWakeup(Task::KSEC);
     processor.cycle();
     processor.cycle();
-    CHECK_THROWS_AS(processor.cycle(), std::logic_error);
+    processor.cycle();
+    CHECK(processor.isHalted());
     CHECK(processor.mpc(Task::KSEC) == MI_101B);
   }
 }
@@ -1698,7 +1704,27 @@ TEST_CASE("Processor tells, when it refuses a microinstruction, the task in octa
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
-  CHECK_THROWS_WITH_AS(processor.cycle(), "task 0 (emulator) mpc 1061: F1 14 not emulated yet", std::logic_error);
+  processor.cycle();
+  CHECK(processor.haltReason() == "task 0 (emulator) mpc 1061: F1 14 not emulated yet");
+}
+
+TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing: it keeps why, and cycles no more, its mpc and registers left as they were") {
+  const int                  mi1061B = 01061;
+  const unsigned short       zero    = 0;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
+  memory.store(mi1061B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.cycle();
+  CHECK(!processor.isHalted());
+  CHECK(processor.haltReason() == "");
+  processor.cycle();
+  CHECK(processor.isHalted());
+  CHECK(processor.haltReason() != "");
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == mi1061B);
+  CHECK(processor.registers().l() == zero);
 }
 
 TEST_CASE("Processor tells the refused task-specific bus source of a task whose device is not emulated, by the name the manual gives it in that task") {
@@ -1707,7 +1733,8 @@ TEST_CASE("Processor tells the refused task-specific bus source of a task whose 
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-  CHECK_THROWS_WITH_AS(runFirstKSECInstruction(processor), "task 4 (KSEC) mpc 4: BS <-KSTAT not emulated yet", std::logic_error);
+  runFirstKSECInstruction(processor);
+  CHECK(processor.haltReason() == "task 4 (KSEC) mpc 4: BS <-KSTAT not emulated yet");
 }
 
 TEST_CASE("Processor _SLOCATION puts on the BUS the S register addressed by RSELECT, in the emulator (manual 8.4)") {

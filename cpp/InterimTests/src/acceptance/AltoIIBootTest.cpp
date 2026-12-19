@@ -13,7 +13,6 @@
 #include "system/AltoIIXMSystemType.hpp"
 
 #include <map>
-#include <stdexcept>
 #include <vector>
 
 
@@ -77,22 +76,17 @@ TEST_CASE("Alto II boot with the disk sector task's wakeup raised after the firs
   XMMainMemory                   mainMemory(&devices);
   Processor                      processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom());
   std::vector<TaskAddress>       run;
-  bool                           stopped  = false;
-  for (int cycle = 0; !stopped && run.size() <= expected.size(); cycle++) {
+  for (int cycle = 0; !processor.isHalted() && run.size() <= expected.size(); cycle++) {
     const TaskAddress onDeck = { processor.onDeckTask(), processor.onDeckAddress() };
     if (run.empty() || !(run.back() == onDeck)) {
       run.push_back(onDeck);
     }
-    try {
-      processor.cycle();
-    } catch (const std::logic_error&) {
-      stopped = true;
-    }
+    processor.cycle();
     if (cycle == 0) {
       processor.priorityEncoder()->assertWakeup(Task::KSEC);
     }
   }
-  CHECK(stopped);
+  CHECK(processor.isHalted());
   CHECK(run == expected);
 }
 

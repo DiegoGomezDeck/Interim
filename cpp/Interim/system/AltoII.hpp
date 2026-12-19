@@ -31,6 +31,8 @@
 #include "timing/CycleClock.hpp"
 #include "timing/Scheduler.hpp"
 
+#include <string>
+
 
 class AltoII {
 private:
@@ -77,6 +79,10 @@ public:
   void connectClockStopObserver(ClockStopObserver* observer);
 
   void connectHostInterface(PacketEncapsulation* hostInterface);
+
+  bool isHalted() const;
+
+  const std::string& haltReason() const;
 
   void cycle();
 

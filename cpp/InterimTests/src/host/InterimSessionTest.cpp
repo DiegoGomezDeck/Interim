@@ -97,6 +97,15 @@ static PROMImagesFake erasedPROMs() {
   return proms;
 }
 
+static PROMImagesFake refusingPROMs() {
+  const char* const  f1PROM          = "U63";
+  const int          wordZero        = MICROCODE_WORDS - 1;
+  const unsigned int erasedF1ToF1_14 = 013;
+  PROMImagesFake     proms           = erasedPROMs();
+  proms.store(f1PROM, wordZero, erasedF1ToF1_14);
+  return proms;
+}
+
 static PROMImagesFake runningPROMs() {
   PROMImagesFake proms;
   for (const char* prom : MICROCODE_PROMS) {
@@ -195,7 +204,7 @@ TEST_CASE("InterimSession gives the host its screen, the Alto's frame buffer of 
 }
 
 TEST_CASE("InterimSession tells the host once that the Alto halted, why and at which cycle, after the frame and its activity, and runs no more cycles") {
-  const PROMImagesFake           proms = erasedPROMs();
+  const PROMImagesFake           proms = refusingPROMs();
   const AltoIIXMSystem           system;
   const OneKRAMConfiguration     controlRAM;
   InterimSessionHostSpy          host;
@@ -208,7 +217,7 @@ TEST_CASE("InterimSession tells the host once that the Alto halted, why and at w
   session.step();
   CHECK(session.isHalted());
   CHECK(host.haltReason == session.haltReason());
-  CHECK(host.haltReason != "");
+  CHECK(host.haltReason == "task 0 (emulator) mpc 0: F1 14 not emulated yet");
   CHECK(host.haltCycles == session.cycles());
   CHECK(host.shown == expected);
 }

@@ -32,6 +32,8 @@
 #include "memory/MemoryInterface.hpp"
 #include "microcode/Task.hpp"
 
+#include <string>
+
 
 class Processor {
 private:
@@ -61,8 +63,12 @@ private:
   Task                                _lastExecutedTask;
   NoClockStopObserver                 _noClockStopObserver;
   ClockStopObserver*                  _clockStopObserver;
+  bool                                _halted;
+  std::string                         _haltReason;
 
-  void refuseUnemulated(const MicroInstruction& instruction, Task task) const;
+  bool refuses(const MicroInstruction& instruction, Task task) const;
+
+  void halt(const MicroInstruction& instruction, Task task);
 
   bool isSuspended(const MicroInstruction& instruction) const;
 
@@ -163,6 +169,10 @@ public:
   void connectClockStopObserver(ClockStopObserver* observer);
 
   PriorityEncoder* priorityEncoder();
+
+  bool isHalted() const;
+
+  const std::string& haltReason() const;
 
   void cycle();
 

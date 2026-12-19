@@ -4,8 +4,6 @@
 #include "cpu/UnemulatedFunctionRefusal.hpp"
 #include "words/Word16.hpp"
 
-#include <stdexcept>
-
 
 Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch) :
   _controlRAM(controlMemory),
@@ -29,7 +27,9 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _onDeckAddress(0),
   _lastExecutedTask(Task::EMULATOR),
   _noClockStopObserver(),
-  _clockStopObserver(&_noClockStopObserver)
+  _clockStopObserver(&_noClockStopObserver),
+  _halted(false),
+  _haltReason()
 {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
     _taskSpecificFunctions[task] = &_unemulatedFunctions;
@@ -107,7 +107,18 @@ PriorityEncoder* Processor::priorityEncoder() {
   return &_priorityEncoder;
 }
 
+bool Processor::isHalted() const {
+  return _halted;
+}
+
+const std::string& Processor::haltReason() const {
+  return _haltReason;
+}
+
 void Processor::cycle() {
+  if (_halted) {
+    return;
+  }
   const MicroInstruction& instruction      = *_onDeck;
   const Task              executingTask    = _onDeckTask;
   const int               executingAddress = _onDeckAddress;
@@ -117,7 +128,10 @@ void Processor::cycle() {
     reportMemoryWaitDuringClockStop(instruction, executingTask);
     return;
   }
-  refuseUnemulated(instruction, executingTask);
+  if (refuses(instruction, executingTask)) {
+    halt(instruction, executingTask);
+    return;
+  }
   taskSpecificFunctions(executingTask)->executing();
   if (isSuspended(instruction)) {
     return;
@@ -139,10 +153,13 @@ void Processor::cycle() {
   _lastExecutedTask = executingTask;
 }
 
-void Processor::refuseUnemulated(const MicroInstruction& instruction, Task task) const {
-  if (!taskSpecificFunctions(task)->isEmulated(instruction)) {
-    throw std::logic_error(UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
-  }
+bool Processor::refuses(const MicroInstruction& instruction, Task task) const {
+  return !taskSpecificFunctions(task)->isEmulated(instruction);
+}
+
+void Processor::halt(const MicroInstruction& instruction, Task task) {
+  _halted     = true;
+  _haltReason = UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction);
 }
 
 TaskSpecificFunctions* Processor::taskSpecificFunctions(Task task) const {
