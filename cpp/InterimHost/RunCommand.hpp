@@ -1,0 +1,26 @@
+#ifndef RunCommand_hpp
+#define RunCommand_hpp
+
+#include <string>
+
+
+class RunCommand {
+private:
+  static const char RETURN = '\r';
+
+  std::string _label;
+  std::string _text;
+
+public:
+  RunCommand(const std::string& label, const std::string& text);
+
+  const std::string& label() const;
+
+  const std::string& text() const;
+
+  std::string typed() const;
+
+};
+
+
+#endif
