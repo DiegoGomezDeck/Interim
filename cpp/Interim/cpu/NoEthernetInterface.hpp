@@ -5,9 +5,6 @@
 
 
 class NoEthernetInterface : public EthernetInterface {
-private:
-  static const unsigned short UNDRIVEN_BUS = 0177777;
-
 public:
   unsigned short rsnf() const;
 
