@@ -779,6 +779,28 @@ function testCommittedRunsMarkTheirCommands(report) {
   report.check('runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace', unmarked.length === 0, JSON.stringify(unmarked));
 }
 
+const TYPED_COMMANDS = {
+  'xmsmall.json': ['resume xmsmall.boot'],
+  'xmst76.json': ['resume xmsmall.boot'],
+  'diablo44-blank.json': ['resume xmsmall.boot'],
+  'st80.json': ['resume small.boot'],
+  'st80-asprstlk.json': ['fillram;d80load alto.im'],
+  'st80-maststlk.json': [MASTSTLK_COMMAND],
+  'st80-st80src.json': ['fillram;alto80load alto.im'],
+  'animation.json': ['12/18 1200', '@a', 'resume asmall.sv'],
+  'music.json': ['12/18 1200', '@hh', 'resume hh.sv2'],
+  'animbkup.json': ['12/18 1300', '?']
+};
+
+function testCommittedRunsGiveTheCommandsTheirHelpNames(report) {
+  const wrong = committedRuns().filter(({ file, run }) => {
+    const commands = run.commands || [];
+    const texts    = commands.map(command => command.text);
+    return JSON.stringify(texts) !== JSON.stringify(TYPED_COMMANDS[file] || []) || commands.some(command => typeof command.label !== 'string' || command.label === '' || !run.help.includes('`' + command.text + '`'));
+  }).map(({ file, run }) => ({ file, commands: run.commands }));
+  report.check('runs: the committed runs whose help names the commands that start their program give them as commands, each labelled and between backticks in the help, and the other runs give none', wrong.length === 0, JSON.stringify(wrong));
+}
+
 function testCommittedRunsFeatureAFew(report) {
   const runs     = committedRuns();
   const featured = runs.filter(({ run }) => run.featured === true).map(({ file }) => file);
@@ -1969,6 +1991,7 @@ function independentChecks(browser, origin, long) {
     report => testCommittedRunsNameTheirScreenshots(report),
     report => testCommittedRunsFeatureAFew(report),
     report => testCommittedRunsMarkTheirCommands(report),
+    report => testCommittedRunsGiveTheCommandsTheirHelpNames(report),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
     report => testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin),

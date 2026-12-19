@@ -4,8 +4,10 @@
 #include "files/RunFolderFiles.hpp"
 
 #include <filesystem>
+#include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 
 static std::string webRunFolder() {
@@ -72,4 +74,42 @@ TEST_CASE("RunCatalogue reads the web's xmsmall run as the iOS app boots it: the
     }
   }
   CHECK(found);
+}
+
+static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
+  {"xmsmall.json", {"resume xmsmall.boot"}},
+  {"xmst76.json", {"resume xmsmall.boot"}},
+  {"diablo44-blank.json", {"resume xmsmall.boot"}},
+  {"st80.json", {"resume small.boot"}},
+  {"st80-asprstlk.json", {"fillram;d80load alto.im"}},
+  {"st80-maststlk.json", {"altost80 altost80feb8.im"}},
+  {"st80-st80src.json", {"fillram;alto80load alto.im"}},
+  {"animation.json", {"12/18 1200", "@a", "resume asmall.sv"}},
+  {"music.json", {"12/18 1200", "@hh", "resume hh.sv2"}},
+  {"animbkup.json", {"12/18 1300", "?"}}
+};
+
+static std::vector<std::string> textsOf(const std::vector<RunCommand>& commands) {
+  std::vector<std::string> texts;
+  for (size_t index = 0; index < commands.size(); index++) {
+    texts.push_back(commands[index].text());
+  }
+  return texts;
+}
+
+TEST_CASE("The web runs whose help names the commands that start their program give them as commands, each between backticks in the help, and the other runs give none") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run&                     run      = catalogue.run(index);
+    const std::vector<std::string> texts    = textsOf(run.commands());
+    const bool                     listed   = TYPED_COMMANDS.count(run.file()) > 0;
+    const std::vector<std::string> expected = listed ? TYPED_COMMANDS.at(run.file()) : std::vector<std::string>();
+    INFO(run.file());
+    CHECK(texts == expected);
+    for (size_t command = 0; command < run.commands().size(); command++) {
+      CHECK_FALSE(run.commands()[command].label().empty());
+      CHECK(run.help().find("`" + run.commands()[command].text() + "`") != std::string::npos);
+    }
+  }
 }
