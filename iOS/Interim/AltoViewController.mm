@@ -201,7 +201,14 @@ static NSString* stringOf(const std::string& text) {
   _input->paste(_commands.at((size_t) index).typed());
 }
 
+- (void)dropTheInput {
+  _input = nullptr;
+}
+
 - (void)mouseLeftButtonPressed:(BOOL)pressed {
+  if (_input == nullptr) {
+    return;
+  }
   if (pressed) {
     _input->leftButtonDown();
   }
@@ -219,6 +226,9 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)mouseButton:(MouseButton)button pressed:(BOOL)pressed {
+  if (_input == nullptr) {
+    return;
+  }
   if (pressed) {
     _input->mouseButtonDown(button);
   }

@@ -122,6 +122,15 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
   XCTAssertTrue([_page.gestureRecognizers containsObject:_mouse]);
 }
 
+- (void)testLeavesTheAltoMouseAloneOnceItDropsThePointer {
+  [_mouse dropThePointer];
+  [self hoverAt:CGPointMake(50 + 200, 300)];
+  TouchFake* touch = [[TouchFake alloc] init];
+  touch.location = CGPointMake(50 + 20, 40);
+  [_mouse touchesBegan:[NSSet setWithObject:touch] withEvent:[[UIEvent alloc] init]];
+  [self checkAltoMouseIsAtX:0 y:0];
+}
+
 - (void)testListensToThePointerAndNotToTheFingers {
   XCTAssertEqualObjects(_mouse.allowedTouchTypes, @[ @(UITouchTypeIndirectPointer) ]);
 }

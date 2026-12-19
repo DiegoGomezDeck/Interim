@@ -14,4 +14,6 @@ class HostPointer;
 
 - (void)pointerHovered:(UIHoverGestureRecognizer*)hover;
 
+- (void)dropThePointer;
+
 @end

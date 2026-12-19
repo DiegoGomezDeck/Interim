@@ -123,6 +123,15 @@ static Run blankRun() {
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, blueDown));
 }
 
+- (void)testLeavesTheAltoMouseButtonsAloneOnceItDropsTheInput {
+  InputDevices idle;
+  [_controller dropTheInput];
+  [_controller mouseLeftButtonPressed:YES];
+  [_controller mouseMiddleButtonPressed:YES];
+  [_controller mouseRightButtonPressed:YES];
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
+}
+
 - (void)testShowsTheSmalltalkDesktopAroundTheScreen {
   UIWindow* window = [self windowShowingTheController];
   XCTAssertTrue(CGColorGetPattern(_controller.view.backgroundColor.CGColor) != NULL);

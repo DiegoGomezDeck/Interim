@@ -61,6 +61,8 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 - (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {
   [_displayLink invalidate];
   _displayLink  = nil;
+  [_pointerMouse dropThePointer];
+  [controller dropTheInput];
   _pointerMouse = nil;
   [self showRunList];
   _interim = nullptr;

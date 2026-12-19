@@ -35,4 +35,6 @@ class Run;
 
 - (void)typeCommandAt:(NSInteger)index;
 
+- (void)dropTheInput;
+
 @end

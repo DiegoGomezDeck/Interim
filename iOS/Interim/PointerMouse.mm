@@ -53,7 +53,14 @@
   self.state = UIGestureRecognizerStateFailed;
 }
 
+- (void)dropThePointer {
+  _pointer = nullptr;
+}
+
 - (void)moveMouseTo:(CGPoint)point {
+  if (_pointer == nullptr) {
+    return;
+  }
   const CGPoint altoPoint = [_screenView altoPointAt:point];
   _pointer->moveTo((int) altoPoint.x, (int) altoPoint.y);
 }
