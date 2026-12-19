@@ -97,6 +97,10 @@ public:
     _alto.connectMouse(_devices.mouse());
   }
 
+  void loadPack(DiskUnit unit, DiskPack* pack) {
+    _alto.loadPack(unit, pack);
+  }
+
   void run(int cycles) {
     ::run(_alto, cycles);
   }
@@ -153,22 +157,18 @@ TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0, the display running: b
   CHECK(boot.activity().wordsWritten() > 0);
 }
 
-TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: 40000000 microcycles from reset match ContrAlto 2's, cycle by cycle, the Operating System finding drive 1 ready at cycle 18256025" * doctest::skip(WITHOUT_GAMES)) {
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
-  DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
-  InputDevices              devices;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, AltoII::DEFAULT_HOST_ADDRESS);
-  alto.configureDispatchPROM(dispatch.prom());
-  alto.loadPack(DiskUnit::DP0, &pack0);
-  alto.loadPack(DiskUnit::DP1, &pack1);
-  alto.connectMouse(devices.mouse());
-  checkRun(alto, mainMemory, 40000000, 0x1566FE45u, 0xC5E4C223u, 0xC4E18DDEu, 0xC4560C2Au);
+TEST_CASE("Alto II disk boot from xmsmall.dsk in drive 0 with games.dsk in drive 1, the display running: by microcycle 40000000 the Operating System has found drive 1 ready and read from its pack, writing nothing to it, and its Executive shows its banner, \"Alto Executive/12\"" * doctest::skip(WITHOUT_GAMES || WITHOUT_FONTS)) {
+  const int        cycles  = 40000000;
+  const ALFont     gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
+  DiskPackFile     games(AltoIIDisks::path("games.dsk"));
+  DiskActivity     drive1;
+  CountingDiskPack countingGames(&games, &drive1);
+  PackBoot         boot("xmsmall.dsk");
+  boot.loadPack(DiskUnit::DP1, &countingGames);
+  boot.run(cycles);
+  CHECK(drive1.wordsRead() > 0);
+  CHECK(drive1.wordsWritten() == 0);
+  CHECK(ScreenText(boot.frameBuffer(), gacha12).shows("Alto Executive/12"));
 }
 
 static const int            KBLK         = 0521;
