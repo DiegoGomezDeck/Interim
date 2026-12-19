@@ -29,15 +29,15 @@ private:
 
   void loadSector();
 
-  void loadRecord(DiskRecord record, int sync, int words);
+  void loadRecord(DiskRecord record);
 
   void commitSector();
 
-  void commitRecord(DiskRecord record, int sync, int words);
+  void commitRecord(DiskRecord record);
 
   static bool isRecordWord(int wordTime);
 
-  static bool isRecordWordOf(int wordTime, int sync, int words);
+  static bool isRecordWordOf(int wordTime, DiskRecord record);
 
 public:
   DiabloDrive();

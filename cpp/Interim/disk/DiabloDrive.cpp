@@ -90,14 +90,16 @@ void DiabloDrive::loadSector() {
   if (!isLoaded()) {
     return;
   }
-  loadRecord(DiskRecord::HEADER, HEADER_SYNC, HEADER_WORDS);
-  loadRecord(DiskRecord::LABEL, LABEL_SYNC, LABEL_WORDS);
-  loadRecord(DiskRecord::DATA, DATA_SYNC, DATA_WORDS);
+  loadRecord(DiskRecord::HEADER);
+  loadRecord(DiskRecord::LABEL);
+  loadRecord(DiskRecord::DATA);
 }
 
-void DiabloDrive::loadRecord(DiskRecord record, int sync, int words) {
-  int checksum = CHECKSUM_SEED;
-  _words[sync]  = SYNC_WORD;
+void DiabloDrive::loadRecord(DiskRecord record) {
+  const int sync     = syncWordTime(record);
+  const int words    = wordsOf(record);
+  int       checksum = CHECKSUM_SEED;
+  _words[sync]       = SYNC_WORD;
   for (int index = 0; index < words; index++) {
     const unsigned short word = _pack->read(_cylinder, _head, _sector, record, words - 1 - index);
     _words[sync + 1 + index] = word;
@@ -117,12 +119,13 @@ void DiabloDrive::write(int wordTime, unsigned short word) {
 }
 
 bool DiabloDrive::isRecordWord(int wordTime) {
-  return isRecordWordOf(wordTime, HEADER_SYNC, HEADER_WORDS) || isRecordWordOf(wordTime, LABEL_SYNC, LABEL_WORDS) ||
-         isRecordWordOf(wordTime, DATA_SYNC, DATA_WORDS);
+  return isRecordWordOf(wordTime, DiskRecord::HEADER) || isRecordWordOf(wordTime, DiskRecord::LABEL) ||
+         isRecordWordOf(wordTime, DiskRecord::DATA);
 }
 
-bool DiabloDrive::isRecordWordOf(int wordTime, int sync, int words) {
-  return wordTime > sync && wordTime <= sync + 1 + words;
+bool DiabloDrive::isRecordWordOf(int wordTime, DiskRecord record) {
+  const int sync = syncWordTime(record);
+  return wordTime > sync && wordTime <= sync + 1 + wordsOf(record);
 }
 
 void DiabloDrive::commitSector() {
@@ -130,12 +133,14 @@ void DiabloDrive::commitSector() {
     return;
   }
   _modified = false;
-  commitRecord(DiskRecord::HEADER, HEADER_SYNC, HEADER_WORDS);
-  commitRecord(DiskRecord::LABEL, LABEL_SYNC, LABEL_WORDS);
-  commitRecord(DiskRecord::DATA, DATA_SYNC, DATA_WORDS);
+  commitRecord(DiskRecord::HEADER);
+  commitRecord(DiskRecord::LABEL);
+  commitRecord(DiskRecord::DATA);
 }
 
-void DiabloDrive::commitRecord(DiskRecord record, int sync, int words) {
+void DiabloDrive::commitRecord(DiskRecord record) {
+  const int sync  = syncWordTime(record);
+  const int words = wordsOf(record);
   for (int index = 0; index < words; index++) {
     _pack->write(_cylinder, _head, _sector, record, words - 1 - index, _words[sync + 1 + index]);
   }
