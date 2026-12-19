@@ -1,7 +1,7 @@
 #include "SystemName.hpp"
 
-#include "AltoIIXMSystem.hpp"
-#include "AltoISystem.hpp"
+#include "system/AltoIIXMSystem.hpp"
+#include "system/AltoISystem.hpp"
 
 #include <stdexcept>
 

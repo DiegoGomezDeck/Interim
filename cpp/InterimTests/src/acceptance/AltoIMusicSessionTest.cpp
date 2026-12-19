@@ -1,6 +1,5 @@
 #include "doctest.h"
 
-#include "AltoISystem.hpp"
 #include "InterimSession.hpp"
 #include "InterimSessionHost.hpp"
 #include "LockedAudioSink.hpp"
@@ -16,6 +15,7 @@
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
+#include "system/AltoISystem.hpp"
 
 #include <algorithm>
 #include <filesystem>

@@ -1,10 +1,10 @@
 #ifndef Run_hpp
 #define Run_hpp
 
-#include "AltoSystem.hpp"
 #include "ResourceFiles.hpp"
 #include "RunCommand.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
+#include "system/AltoSystem.hpp"
 
 #include <string>
 #include <vector>

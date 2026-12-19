@@ -1,13 +1,12 @@
 #ifndef InterimSession_hpp
 #define InterimSession_hpp
 
-#include "InterimSessionHost.hpp"
 #include "AltoIIActivity.hpp"
 #include "AltoIIRunner.hpp"
 #include "AltoScreen.hpp"
-#include "AltoSystem.hpp"
 #include "FrameBufferScreen.hpp"
 #include "HostPointer.hpp"
+#include "InterimSessionHost.hpp"
 #include "MouseFollower.hpp"
 #include "MouseLocation.hpp"
 #include "PacedInput.hpp"
@@ -26,6 +25,7 @@
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoSystem.hpp"
 
 #include <memory>
 #include <string>

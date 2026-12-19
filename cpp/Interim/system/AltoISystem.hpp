@@ -1,10 +1,10 @@
 #ifndef AltoISystem_hpp
 #define AltoISystem_hpp
 
-#include "AltoSystem.hpp"
 #include "cpu/AltoIConstantPROMs.hpp"
 #include "cpu/AltoIMicrocodePROMs.hpp"
 #include "system/AltoISystemType.hpp"
+#include "system/AltoSystem.hpp"
 
 
 class AltoISystem : public AltoSystem {

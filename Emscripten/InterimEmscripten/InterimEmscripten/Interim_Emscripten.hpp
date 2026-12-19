@@ -3,7 +3,6 @@
 
 #include "AltoIIActivity.hpp"
 #include "AltoIIRunner.hpp"
-#include "AltoSystem.hpp"
 #include "AudioOutput_Emscripten.hpp"
 #include "Display_Emscripten.hpp"
 #include "FrameBufferScreen.hpp"
@@ -22,6 +21,7 @@
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
 #include "system/AltoII.hpp"
+#include "system/AltoSystem.hpp"
 
 #include <memory>
 #include <string>
