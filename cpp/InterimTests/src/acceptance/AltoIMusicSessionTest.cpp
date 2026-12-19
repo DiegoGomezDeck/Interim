@@ -24,6 +24,8 @@
 #include <vector>
 
 
+TEST_SUITE_BEGIN("acceptance");
+
 static const bool WITHOUT_MUSIC = !AltoIPROMs::present() || !AltoIIDisks::present("music.dsk");
 
 class AltoIMusicPROMs : public PROMImages {
@@ -178,3 +180,5 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk thr
   CHECK(minimum == minimumInterval);
   CHECK((double) (spy.cycles().back() - spy.cycles().front()) / (double) (samples - 1) == doctest::Approx(meanInterval).epsilon(meanTolerance / meanInterval));
 }
+
+TEST_SUITE_END();
