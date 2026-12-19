@@ -3,9 +3,9 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDiagnosticRun.hpp"
 #include "acceptance/AltoIIDisks.hpp"
-#include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
+#include "acceptance/WrittenMicrocode.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/AltoKey.hpp"
 #include "input/MouseButton.hpp"
@@ -20,10 +20,9 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const bool         WITHOUT_DIAG      = !AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk") || !AltoFonts::present();
-static const bool         LONG_SKIPPED      = WITHOUT_DIAG || !LongAcceptanceTests::requested();
-static const int          EXECUTIVE_CYCLE   = 75000000;
-static const unsigned int EMPTY_CONTROL_RAM = 0x76EFDDC5u;
+static const bool WITHOUT_DIAG    = !AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk") || !AltoFonts::present();
+static const bool LONG_SKIPPED    = WITHOUT_DIAG || !LongAcceptanceTests::requested();
+static const int  EXECUTIVE_CYCLE = 75000000;
 
 TEST_CASE("Xerox diagnostics on diag.dsk: the runs of about a billion microcycles or more, MADTEST and BFSTest, run only when INTERIM_LONG_TESTS is set") {
   if (!LongAcceptanceTests::requested()) {
@@ -48,7 +47,7 @@ TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from di
   CHECK(screen.showsInverse("Pass    14, testing  17005 to 176777 in bank     0"));
   CHECK(screen.showsInverse("0 Bad main memory chips"));
   CHECK(screen.showsInverse("0 Bad control memory chips"));
-  CHECK(AltoIIHashes::controlRAM(run.controlRAM()) != EMPTY_CONTROL_RAM);
+  CHECK(WrittenMicrocode::writtenWords(run.controlRAM()) > 0);
   CHECK(std::filesystem::is_regular_file(png));
 }
 
@@ -79,7 +78,7 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
   CHECK(screen.shows("MadTest of May 22, 1979"));
   CHECK(screen.shows("MAD error summary Alto 42#, 1 pass"));
   CHECK(blackPixelsBetween(run.frameBuffer(), errorsTop, errorsBottom) == 0);
-  CHECK(AltoIIHashes::controlRAM(run.controlRAM()) != EMPTY_CONTROL_RAM);
+  CHECK(WrittenMicrocode::writtenWords(run.controlRAM()) > 0);
   CHECK(std::filesystem::is_regular_file(png));
 }
 
