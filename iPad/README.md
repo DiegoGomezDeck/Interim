@@ -89,11 +89,11 @@ only, as the mouse buttons: a click of the iPad's pointer presses none.
 
 ## Mouse
 
-A USB or Bluetooth mouse (`HardwareMouse`, over GameController) moves the Alto's: its left button is RED, the middle one
-YELLOW and the right one BLUE; Option and the left button is YELLOW too, for a mouse with no middle button. While
-iPadOS shows its pointer, the Alto's mouse follows it by moves of its own (`PointerMouse`, over `HostPointer`) on all
-the page, also past the screen's edges and over the panels, and the pointer is hidden over the screen; if iPadOS locks
-the pointer, as the app asks, the mouse moves by its motion. Only fingers swipe the panels in from the edges, so a drag
+A USB or Bluetooth mouse works the Alto's. Its buttons come from GameController (`HardwareMouse`): the left one is RED,
+the middle one YELLOW and the right one BLUE; Option and the left button is YELLOW too, for a mouse with no middle
+button. Its moves come from iPadOS's pointer, which the app never asks to lock: the Alto's mouse follows it by moves of
+its own (`PointerMouse`, over `HostPointer`) on all the page, also past the screen's edges and over the panels, and the
+pointer is hidden over the screen. Only fingers swipe the panels in from the edges, so a drag
 of the mouse from an edge is the Alto's.
 
 The fingers move it too: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the buttons

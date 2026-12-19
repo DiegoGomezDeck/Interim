@@ -28,8 +28,6 @@ class InputDevices_iPad;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
-- (BOOL)isPointerLocked;
-
 - (void)pasteFromClipboard;
 
 @end

@@ -32,9 +32,6 @@
 - (void)listenToMouse:(GCMouse*)mouse {
   __weak id<HardwareMouseListener> listener = _listener;
   GCMouseInput*                    input    = mouse.mouseInput;
-  input.mouseMovedHandler = ^(GCMouseInput* moved, float right, float up) {
-    [listener mouseMovedByX:right y:-up];
-  };
   input.leftButton.pressedChangedHandler = ^(GCControllerButtonInput* button, float value, BOOL pressed) {
     [listener mouseLeftButtonPressed:pressed];
   };

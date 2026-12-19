@@ -48,9 +48,8 @@
   [NSNotificationCenter.defaultCenter postNotificationName:GCMouseDidConnectNotification object:mouse];
 }
 
-- (void)testTellsTheMovesOfAMouseThatConnectsWithDownPositive {
-  _input.mouseMovedHandler((id) _input, 3, 2);
-  XCTAssertEqualObjects(_heard, @[ @"moved 3 -2" ]);
+- (void)testLeavesTheMovesOfTheMouseToThePointerOfIPadOS {
+  XCTAssertNil(_input.mouseMovedHandler);
 }
 
 - (void)testTellsThePressesAndReleasesOfItsThreeButtons {
@@ -66,10 +65,6 @@
   [NSNotificationCenter.defaultCenter postNotificationName:GCMouseDidDisconnectNotification object:nil];
   NSArray* expected = @[ @"left 0", @"middle 0", @"right 0" ];
   XCTAssertEqualObjects(_heard, expected);
-}
-
-- (void)mouseMovedByX:(double)dx y:(double)dy {
-  [_heard addObject:[NSString stringWithFormat:@"moved %g %g", dx, dy]];
 }
 
 - (void)mouseLeftButtonPressed:(BOOL)pressed {

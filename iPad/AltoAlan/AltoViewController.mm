@@ -52,8 +52,6 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     panelInfoView.delegate = self;
-    [self lockPointerAgainOn:UIPointerLockStateDidChangeNotification];
-    [self lockPointerAgainOn:UISceneDidActivateNotification];
   }
   return self;
 }
@@ -143,12 +141,6 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   }
 }
 
-- (void)mouseMovedByX:(double)dx y:(double)dy {
-  if (self.isPointerLocked) {
-    _input->mouseMoved(dx, dy);
-  }
-}
-
 - (void)mouseLeftButtonPressed:(BOOL)pressed {
   if (pressed) {
     _input->leftButtonDown();
@@ -187,24 +179,6 @@ static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever
   }]];
   [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
   [self presentViewController:alert animated:YES completion:nil];
-}
-
-- (void)lockPointerAgainOn:(NSNotificationName)notificationName {
-  [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(lockPointerAgain) name:notificationName object:nil];
-}
-
-- (BOOL)isPointerLocked {
-  return self.viewIfLoaded.window.windowScene.pointerLockState.isLocked;
-}
-
-- (void)lockPointerAgain {
-  if (!self.isPointerLocked) {
-    [self setNeedsUpdateOfPrefersPointerLocked];
-  }
-}
-
-- (BOOL)prefersPointerLocked {
-  return YES;
 }
 
 - (UIRectEdge)preferredScreenEdgesDeferringSystemGestures {

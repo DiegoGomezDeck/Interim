@@ -36,23 +36,6 @@ static Run blankRun() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false);
 }
 
-@interface PointerLockCounter : AltoViewController
-@property(nonatomic) int  pointerLockRequests;
-@property(nonatomic) BOOL lockedByTheSystem;
-@end
-
-@implementation PointerLockCounter
-
-- (BOOL)isPointerLocked {
-  return self.lockedByTheSystem;
-}
-
-- (void)setNeedsUpdateOfPrefersPointerLocked {
-  self.pointerLockRequests++;
-}
-
-@end
-
 @interface PresentationRecorder : AltoViewController
 @property(nonatomic) UIViewController* presented;
 @end
@@ -121,28 +104,8 @@ static Run blankRun() {
   XCTAssertTrue(_controller.canBecomeFirstResponder);
 }
 
-- (void)testPrefersThePointerLockedSoTheMouseOnlyMovesTheAltoCursor {
-  XCTAssertTrue(_controller.prefersPointerLocked);
-}
-
-- (void)testAsksForThePointerLockAgainWhenTheSystemDropsItOrTheAppComesBack {
-  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil infoView:nil panelInfoView:nil input:nullptr];
-  controller.pointerLockRequests = 0;
-  [NSNotificationCenter.defaultCenter postNotificationName:UIPointerLockStateDidChangeNotification object:nil];
-  XCTAssertEqual(controller.pointerLockRequests, 1);
-  [NSNotificationCenter.defaultCenter postNotificationName:UISceneDidActivateNotification object:nil];
-  XCTAssertEqual(controller.pointerLockRequests, 2);
-}
-
-- (void)testMovesTheAltoMouseByItsMotionOnlyWhileThePointerIsLocked {
-  InputDevices        moved;
-  PointerLockCounter* controller = [[PointerLockCounter alloc] initWithScreenView:nil infoView:nil panelInfoView:nil input:_input.get()];
-  moved.mouseMoved(4, 3);
-  [controller mouseMovedByX:4 y:3];
-  controller.lockedByTheSystem = YES;
-  [controller mouseMovedByX:4 y:3];
-  _input->handOverMotion();
-  XCTAssertTrue(InputDevicesComparison::motion(&_devices) == InputDevicesComparison::motion(&moved));
+- (void)testLeavesThePointerUnlockedSoItsPlaceAlwaysMovesTheAltoMouse {
+  XCTAssertFalse(_controller.prefersPointerLocked);
 }
 
 - (void)testPressesYellowWithTheMiddleButtonAndBlueWithTheRightOne {

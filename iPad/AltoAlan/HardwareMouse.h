@@ -2,8 +2,6 @@
 
 @protocol HardwareMouseListener <NSObject>
 
-- (void)mouseMovedByX:(double)dx y:(double)dy;
-
 - (void)mouseLeftButtonPressed:(BOOL)pressed;
 
 - (void)mouseMiddleButtonPressed:(BOOL)pressed;
