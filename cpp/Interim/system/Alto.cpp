@@ -1,0 +1,55 @@
+#include "Alto.hpp"
+
+
+Alto::Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory) :
+  _microcode(proms, &system->microcodePROMs()),
+  _constants(proms, &system->constantPROMs()),
+  _dispatchChip(),
+  _dispatch(proms, &_dispatchChip),
+  _devices(),
+  _dac(&_devices),
+  _mainMemory(system->newMainMemory(&_dac)),
+  _machine(&_microcode, &_constants, _mainMemory, &system->systemType(), controlMemory, &_dispatch, AltoII::DEFAULT_HOST_ADDRESS)
+{
+  _machine.connectMouse(_devices.mouse());
+}
+
+Alto::~Alto() {
+  delete _mainMemory;
+}
+
+AltoII* Alto::machine() {
+  return &_machine;
+}
+
+InputDevices* Alto::devices() {
+  return &_devices;
+}
+
+AudioDAC* Alto::dac() {
+  return &_dac;
+}
+
+const MainMemory* Alto::mainMemory() const {
+  return _mainMemory;
+}
+
+const FrameBuffer& Alto::frameBuffer() const {
+  return _machine.frameBuffer();
+}
+
+void Alto::run(int cycles) {
+  _machine.run(cycles);
+}
+
+long long Alto::cycles() const {
+  return _machine.clock()->cycles();
+}
+
+bool Alto::isHalted() const {
+  return _machine.isHalted();
+}
+
+const std::string& Alto::haltReason() const {
+  return _machine.haltReason();
+}
