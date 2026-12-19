@@ -6,6 +6,7 @@
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "input/RingIndex.hpp"
 
 
 class InputChanges {
@@ -18,14 +19,9 @@ private:
   MouseButton     _mouseButtons[CAPACITY];
   KeysetKey       _keysetKeys[CAPACITY];
   bool            _downs[CAPACITY];
-  int             _first;
-  int             _count;
-
-  int slot(int index) const;
+  RingIndex       _ring;
 
   int addSlot(InputChangeKind kind, bool down);
-
-  void removeFirst();
 
   void applyKeyTo(InputDevices* devices) const;
 

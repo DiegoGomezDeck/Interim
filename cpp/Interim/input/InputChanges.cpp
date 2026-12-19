@@ -2,36 +2,30 @@
 
 
 InputChanges::InputChanges() :
-  _first(0),
-  _count(0)
+  _ring(CAPACITY)
 {
 }
 
-int InputChanges::slot(int index) const {
-  return (_first + index) % CAPACITY;
-}
-
 bool InputChanges::isEmpty() const {
-  return _count == 0;
+  return _ring.isEmpty();
 }
 
 bool InputChanges::isFull() const {
-  return _count == CAPACITY;
+  return _ring.isFull();
 }
 
 bool InputChanges::isFirstMouseButton() const {
-  return _kinds[_first] == InputChangeKind::MOUSE_BUTTON;
+  return _kinds[_ring.firstSlot()] == InputChangeKind::MOUSE_BUTTON;
 }
 
 bool InputChanges::isFirstKeysetKey() const {
-  return _kinds[_first] == InputChangeKind::KEYSET_KEY;
+  return _kinds[_ring.firstSlot()] == InputChangeKind::KEYSET_KEY;
 }
 
 int InputChanges::addSlot(InputChangeKind kind, bool down) {
-  const int last = slot(_count);
+  const int last = _ring.addSlot();
   _kinds[last]   = kind;
   _downs[last]   = down;
-  _count++;
   return last;
 }
 
@@ -47,37 +41,35 @@ void InputChanges::addKeysetKey(KeysetKey key, bool down) {
   _keysetKeys[addSlot(InputChangeKind::KEYSET_KEY, down)] = key;
 }
 
-void InputChanges::removeFirst() {
-  _first = slot(1);
-  _count--;
-}
-
 void InputChanges::applyKeyTo(InputDevices* devices) const {
-  if (_downs[_first]) {
-    devices->keyDown(_keys[_first]);
+  const int first = _ring.firstSlot();
+  if (_downs[first]) {
+    devices->keyDown(_keys[first]);
     return;
   }
-  devices->keyUp(_keys[_first]);
+  devices->keyUp(_keys[first]);
 }
 
 void InputChanges::applyMouseButtonTo(InputDevices* devices) const {
-  if (_downs[_first]) {
-    devices->mouseButtonDown(_mouseButtons[_first]);
+  const int first = _ring.firstSlot();
+  if (_downs[first]) {
+    devices->mouseButtonDown(_mouseButtons[first]);
     return;
   }
-  devices->mouseButtonUp(_mouseButtons[_first]);
+  devices->mouseButtonUp(_mouseButtons[first]);
 }
 
 void InputChanges::applyKeysetKeyTo(InputDevices* devices) const {
-  if (_downs[_first]) {
-    devices->keysetKeyDown(_keysetKeys[_first]);
+  const int first = _ring.firstSlot();
+  if (_downs[first]) {
+    devices->keysetKeyDown(_keysetKeys[first]);
     return;
   }
-  devices->keysetKeyUp(_keysetKeys[_first]);
+  devices->keysetKeyUp(_keysetKeys[first]);
 }
 
 void InputChanges::applyFirstTo(InputDevices* devices) {
-  const InputChangeKind kind = _kinds[_first];
+  const InputChangeKind kind = _kinds[_ring.firstSlot()];
   if (kind == InputChangeKind::KEY) {
     applyKeyTo(devices);
   }
@@ -87,5 +79,5 @@ void InputChanges::applyFirstTo(InputDevices* devices) {
   if (kind == InputChangeKind::KEYSET_KEY) {
     applyKeysetKeyTo(devices);
   }
-  removeFirst();
+  _ring.removeFirst();
 }
