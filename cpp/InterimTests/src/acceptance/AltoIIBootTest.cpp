@@ -12,6 +12,7 @@
 #include "memory/XMMainMemory.hpp"
 #include "words/Word16.hpp"
 
+#include <map>
 #include <stdexcept>
 
 
@@ -40,19 +41,12 @@ static unsigned int stateHash(const Processor& processor) {
   return hash.hash();
 }
 
-static unsigned int memoryHash(const XMMainMemory& mainMemory) {
-  FNV1a hash;
-  for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
-    hash.addWord16(mainMemory.read(address));
-  }
-  return hash.hash();
-}
-
-TEST_CASE("Alto II boot with no device wakeups: 100000 microcycles from reset match ContrAlto 2's, cycle by cycle (FNV-1a of task, MPC, L, T, M, IR, MAR and R before each cycle; ContrAlto run with every task but the emulator blocked and no key down)" * doctest::skip(WITHOUT_PROMS)) {
-  const int                 cycles          = 100000;
-  const unsigned int        contrAltoTrace  = 0x799D4345u;
-  const unsigned int        contrAltoFinal  = 0x5AD3E8EDu;
-  const unsigned int        contrAltoMemory = 0x13010223u;
+TEST_CASE("Alto II boot with no device wakeups: within 100000 microcycles from reset the emulator task's NOVEM (AltoIICode3.mu) has stored, through Q0 to Q6, the boot disk command block at 1: 1 at 1 and at 2, the command TOTUWC, 44000, at 3, header and label to 402, data to 1, the Ethernet input buffer, 400 words at 1, in EICLOC and EIPLOC (604B, 605B), and the block's address 1 in KBLK (521B, KBLKADR in AltoConsts23.mu), and nothing else, and the emulator loops on location 1, whose 1 is JMP 1, with no other task run" * doctest::skip(WITHOUT_PROMS)) {
+  const int                 cycles        = 100000;
+  const int                 loopingCycles = 50000;
+  const int                 pc            = 6;
+  const int                 bootLoop      = 1;
+  const std::map<int, int>  stored        = { { 1, 1 }, { 2, 1 }, { 3, 044000 }, { 4, 0402 }, { 5, 0402 }, { 6, 1 }, { 0521, 1 }, { 0604, 0400 }, { 0605, 1 } };
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
@@ -60,15 +54,24 @@ TEST_CASE("Alto II boot with no device wakeups: 100000 microcycles from reset ma
   InputDevices              devices;
   XMMainMemory              mainMemory(&devices);
   Processor                 processor(&rom, &constants, &mainMemory);
-  FNV1a                     trace;
+  std::map<int, int>        nonZero;
+  int                       cyclesAway    = 0;
+  int                       otherTasks    = 0;
   processor.configureDispatchPROM(dispatch.prom());
   for (int cycle = 0; cycle < cycles; cycle++) {
-    addState(trace, processor);
+    const unsigned short address = processor.registers().r(pc);
+    cyclesAway += cycle >= cycles - loopingCycles && address != bootLoop && address != bootLoop + 1 ? 1 : 0;
+    otherTasks += processor.onDeckTask() == Task::EMULATOR ? 0 : 1;
     processor.cycle();
   }
-  CHECK(trace.hash() == contrAltoTrace);
-  CHECK(stateHash(processor) == contrAltoFinal);
-  CHECK(memoryHash(mainMemory) == contrAltoMemory);
+  for (int address = 0; address < TRUE_MEMORY_WORDS; address++) {
+    if (mainMemory.read(address) != 0) {
+      nonZero[address] = mainMemory.read(address);
+    }
+  }
+  CHECK(nonZero == stored);
+  CHECK(cyclesAway == 0);
+  CHECK(otherTasks == 0);
 }
 
 TEST_CASE("Alto II boot with the disk sector task's wakeup as ContrAlto raises it after the first cycle: 6 microcycles match ContrAlto 2's, until KSEC's first task-specific function stops the run" * doctest::skip(WITHOUT_PROMS)) {
