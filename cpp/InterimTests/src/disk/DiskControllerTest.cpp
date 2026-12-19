@@ -284,9 +284,10 @@ TEST_CASE("DiskController faults at STROBE unless KCOMM_ set SENDADR, as the man
   CHECK(!controller.strobon());
 }
 
-TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12]: STROBON and SWRNRDY until the arm arrives, one step per 1 ms / (cylinders to go + 1), ContrAlto 2's fast seek (2 steps of 333333 ns end in cycle 3922)") {
+TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12]: seek in progress (S[9]) and SWRNRDY until the arm arrives, one step per 1 ms / (cylinders to go + 1), ContrAlto 2's fast seek (2 steps of 333333 ns end in cycle 3922)") {
   const unsigned short cylinder2    = 2 << 3;
   const unsigned short sendadr      = 02000;
+  const unsigned short seek         = 0100;
   const int            arrivalCycle = 3922;
   DiskPackFake         pack;
   Scheduler            scheduler;
@@ -297,13 +298,36 @@ TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12]: STROBON a
   controller.loadKDATA(cylinder2);
   controller.loadKCOMM(sendadr);
   controller.strobe();
-  CHECK(controller.strobon());
+  CHECK((controller.kstat() & seek) == seek);
   CHECK(controller.swrnrdy());
   run(scheduler, arrivalCycle - 1);
+  CHECK((controller.kstat() & seek) == seek);
+  CHECK(controller.swrnrdy());
+  scheduler.cycle();
+  CHECK((controller.kstat() & seek) == 0);
+  CHECK_FALSE(controller.swrnrdy());
+}
+
+TEST_CASE("DiskController STROBON tells the seek strobe is still on (Alto Hardware Manual p.48), apart from the seek in progress (S[9], p.45): it ends with the 57.96 us of one-shot 52b, as the drive acknowledges the address (MAME a2disk.cpp, R 20 kOhm, C 0.01 uF), at the end of cycle 341, while S[9] and SWRNRDY last until the arm arrives") {
+  const unsigned short cylinder2      = 2 << 3;
+  const unsigned short sendadr        = 02000;
+  const unsigned short seek           = 0100;
+  const int            strobeEndCycle = 341;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.loadKDATA(cylinder2);
+  controller.loadKCOMM(sendadr);
+  controller.strobe();
+  run(scheduler, strobeEndCycle - 1);
   CHECK(controller.strobon());
   scheduler.cycle();
   CHECK_FALSE(controller.strobon());
-  CHECK_FALSE(controller.swrnrdy());
+  CHECK((controller.kstat() & seek) == seek);
+  CHECK(controller.swrnrdy());
 }
 
 TEST_CASE("DiskController STROBE to a cylinder the pack does not have fails the seek: KSTAT's SEEKFAIL (S[8]), no STROBON; a later seek to where the arm is clears SEEKFAIL") {

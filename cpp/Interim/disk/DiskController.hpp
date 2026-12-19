@@ -7,6 +7,7 @@
 #include "disk/DiskSeclate.hpp"
 #include "disk/DiskSectorPulse.hpp"
 #include "disk/DiskSeekStep.hpp"
+#include "disk/DiskStrobon.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/DiskWordTime.hpp"
 #include "timing/Scheduler.hpp"
@@ -20,6 +21,7 @@ private:
   static const long long      SECTOR_NANOSECONDS  = 3333333;
   static const long long      WORD_NANOSECONDS    = SECTOR_NANOSECONDS / DiabloDrive::WORD_TIMES;
   static const long long      SECLATE_NANOSECONDS = 86000;
+  static const long long      STROBON_NANOSECONDS = 57960;
   static const long long      SEEK_NANOSECONDS    = 1000000;
   static const int            SECTOR_SHIFT        = 12;
   static const unsigned short SECTOR_BITS         = 0170000;
@@ -58,6 +60,7 @@ private:
   DiskWordTime           _wordTime;
   DiskSeclate            _seclateTime;
   DiskSeekStep           _seekStep;
+  DiskStrobon            _strobonTime;
   DiabloDrive            _drive0;
   DiabloDrive            _drive1;
   DiabloDrive*           _selectedDrive;
@@ -81,6 +84,7 @@ private:
   int                    _record;
   bool                   _dataTransfer;
   bool                   _seeking;
+  bool                   _strobon;
   bool                   _restore;
   int                    _destinationCylinder;
   long long              _seekStepNanoseconds;
@@ -156,6 +160,8 @@ public:
   const std::string& fault() const;
 
   bool strobon() const;
+
+  void endStrobe();
 
   void disableSeclate();
 
