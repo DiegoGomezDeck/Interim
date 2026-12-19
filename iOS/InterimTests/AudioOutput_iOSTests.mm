@@ -20,6 +20,11 @@ static const float          UNTOUCHED = 2.0f;
   XCTAssertGreaterThan(output.framesPerSecond(), 0);
 }
 
+- (void)testPlaysOnceItsQueueHasStartedTheEngine {
+  AudioOutput_iOS output;
+  XCTAssertTrue(output.isPlaying());
+}
+
 - (void)testRendersSilenceBeforeTheAltoWritesASample {
   AudioOutput_iOS    output;
   std::vector<float> levels(FRAMES, UNTOUCHED);

@@ -15,6 +15,7 @@ static int framesPerSecondOf(AVAudioEngine* engine) {
 
 AudioOutput_iOS::AudioOutput_iOS() :
   _engine([[AVAudioEngine alloc] init]),
+  _playback(dispatch_queue_create("com.consultar.interim.audio", DISPATCH_QUEUE_SERIAL)),
   _framesPerSecond(framesPerSecondOf(_engine)),
   _resampling(_framesPerSecond),
   _sink(&_resampling)
@@ -23,7 +24,10 @@ AudioOutput_iOS::AudioOutput_iOS() :
 }
 
 AudioOutput_iOS::~AudioOutput_iOS() {
-  [_engine stop];
+  AVAudioEngine* engine = _engine;
+  dispatch_sync(_playback, ^{
+    [engine stop];
+  });
 }
 
 void AudioOutput_iOS::play() {
@@ -36,10 +40,17 @@ void AudioOutput_iOS::play() {
   }];
   [_engine attachNode:source];
   [_engine connect:source to:_engine.mainMixerNode format:format];
-  NSError* error = nil;
-  if (![_engine startAndReturnError:&error]) {
-    NSLog(@"The Alto's sound cannot play: %@", error);
-  }
+  start();
+}
+
+void AudioOutput_iOS::start() {
+  AVAudioEngine* engine = _engine;
+  dispatch_async(_playback, ^{
+    NSError* error = nil;
+    if (![engine startAndReturnError:&error]) {
+      NSLog(@"The Alto's sound cannot play: %@", error);
+    }
+  });
 }
 
 LockedAudioSink* AudioOutput_iOS::sink() {
@@ -48,4 +59,13 @@ LockedAudioSink* AudioOutput_iOS::sink() {
 
 int AudioOutput_iOS::framesPerSecond() const {
   return _framesPerSecond;
+}
+
+bool AudioOutput_iOS::isPlaying() const {
+  AVAudioEngine* engine  = _engine;
+  __block bool   running = false;
+  dispatch_sync(_playback, ^{
+    running = engine.isRunning;
+  });
+  return running;
 }

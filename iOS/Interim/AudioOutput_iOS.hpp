@@ -4,17 +4,22 @@
 #include "LockedAudioSink.hpp"
 #include "ResamplingAudioSink.hpp"
 
+#include <dispatch/dispatch.h>
+
 @class AVAudioEngine;
 
 
 class AudioOutput_iOS {
 private:
-  AVAudioEngine* const _engine;
-  const int            _framesPerSecond;
-  ResamplingAudioSink  _resampling;
-  LockedAudioSink      _sink;
+  AVAudioEngine* const    _engine;
+  const dispatch_queue_t  _playback;
+  const int               _framesPerSecond;
+  ResamplingAudioSink     _resampling;
+  LockedAudioSink         _sink;
 
   void play();
+
+  void start();
 
 public:
   AudioOutput_iOS();
@@ -28,6 +33,8 @@ public:
   LockedAudioSink* sink();
 
   int framesPerSecond() const;
+
+  bool isPlaying() const;
 
 };
 
