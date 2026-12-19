@@ -21,6 +21,7 @@ std::vector<InfoLine> ActivityText::of(const AltoIIActivity& activity, bool halt
   lines.push_back(plain(InfoStyle::TEXT, "Emulator MPC " + Octal::text(activity.emulatorMPC()) + SEPARATOR + "Nova PC " + Octal::text(activity.novaPC()) + (activity.isNovaPCMoving() ? " moving" : "")));
   lines.push_back(plain(InfoStyle::TEXT, drive("DP0", activity.lights(DiskUnit::DP0))));
   lines.push_back(plain(InfoStyle::TEXT, drive("DP1", activity.lights(DiskUnit::DP1))));
+  lines.push_back(plain(InfoStyle::TEXT, "DAC " + grouped(activity.dacSamples()) + " samples/frame"));
   return lines;
 }
 

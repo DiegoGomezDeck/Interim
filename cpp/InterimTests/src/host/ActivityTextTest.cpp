@@ -8,6 +8,7 @@
 #include "activity/DiskActivity.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/Task.hpp"
+#include "fakes/AudioSinkSpy.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
@@ -122,4 +123,18 @@ TEST_CASE("ActivityText shows a drive's lit lights, read, write and seek, and wh
   CHECK(ActivityText::drive("DP0", DiabloLights(loaded, reading, kwdCycles)) == "DP0 read seek: cylinder 12 · head 1 · sector 3");
   CHECK(ActivityText::drive("DP1", DiabloLights(loaded, writing, kwdCycles)) == "DP1 write: cylinder 12 · head 1 · sector 3");
   CHECK(ActivityText::drive("DP1", DiabloLights(loaded, reading, noKWDCycles)) == "DP1 seek: cylinder 12 · head 1 · sector 3");
+}
+
+TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as the web panel does") {
+  const int        dacAddress = 0177776;
+  const int        samples    = 1234;
+  AudioSinkSpy     sink;
+  ActivityTextAlto alto;
+  alto.activity.connectAudioSink(&alto.dac, &sink);
+  for (int sample = 0; sample < samples; sample++) {
+    alto.mainMemory.write(dacAddress, (unsigned short) sample);
+  }
+  const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
+  REQUIRE(lines.size() == 10);
+  CHECK(lines[9] == plain(InfoStyle::TEXT, "DAC 1,234 samples/frame"));
 }
