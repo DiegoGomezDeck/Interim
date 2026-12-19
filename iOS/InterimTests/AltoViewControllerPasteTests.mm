@@ -23,7 +23,7 @@
 static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false);
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false, {});
 }
 
 @interface AltoViewControllerPasteTests : XCTestCase

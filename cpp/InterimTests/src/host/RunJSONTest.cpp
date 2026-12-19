@@ -108,3 +108,44 @@ TEST_CASE("RunJSON refuses a control RAM it does not know, as alto.html does") {
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"controlRAM\": \"2K\", \"drive0\": null}"),
                        "the run x.json says controlRAM \"2K\": it is \"1K\" or \"3K\"", std::invalid_argument);
 }
+
+TEST_CASE("RunJSON reads the commands of a run, in order, each a label and the text the user may have typed for it") {
+  const Run run = RunJSON::read("animation.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Set the date\", \"text\": \"12/18 1200\"}, "
+                                                  "{\"label\": \"Load the microcode\", \"text\": \"@a\"}]}");
+  REQUIRE(run.commands().size() == 2);
+  CHECK(run.commands()[0].label() == "Set the date");
+  CHECK(run.commands()[0].text() == "12/18 1200");
+  CHECK(run.commands()[1].label() == "Load the microcode");
+  CHECK(run.commands()[1].text() == "@a");
+}
+
+TEST_CASE("RunJSON reads a run with no commands, or an empty list of them, as one with no commands") {
+  CHECK(RunJSON::read("bare.json", BARE_RUN).commands().empty());
+  CHECK(RunJSON::read("bare.json", "{\"drive0\": null, \"commands\": []}").commands().empty());
+}
+
+TEST_CASE("RunJSON ignores the keys of a command it does not know") {
+  const Run run = RunJSON::read("x.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Help\", \"text\": \"?\", \"end\": \"LF\"}]}");
+  CHECK(run.commands()[0].text() == "?");
+}
+
+TEST_CASE("RunJSON refuses commands that are not a list, as alto.html does") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": \"?\"}"),
+                       "the run x.json says commands \"?\": it is a list of commands, each with a label and a text", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": null}"),
+                       "the run x.json says commands null: it is a list of commands, each with a label and a text", std::invalid_argument);
+}
+
+TEST_CASE("RunJSON refuses a command with no label or no text, or one that is not a string or is empty, as alto.html does") {
+  const std::string refusal = "the run x.json has command 2 without a label or a text: a command has both, as strings";
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Help\", \"text\": \"?\"}, {\"text\": \"?\"}]}"), refusal.c_str(), std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Help\", \"text\": \"?\"}, {\"label\": \"Help\"}]}"), refusal.c_str(), std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Help\", \"text\": \"?\"}, {\"label\": \"Help\", \"text\": true}]}"), refusal.c_str(), std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Help\", \"text\": \"?\"}, {\"label\": null, \"text\": \"?\"}]}"), refusal.c_str(), std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"commands\": [{\"label\": \"Help\", \"text\": \"?\"}, {\"label\": \"Help\", \"text\": \"\"}]}"), refusal.c_str(), std::invalid_argument);
+}
+
+TEST_CASE("RunJSON says a list where a run gives one for a field that is a text") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": [], \"drive0\": null}"),
+                       "the run x.json says system a list: it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
+}

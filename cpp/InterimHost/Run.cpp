@@ -5,7 +5,8 @@
 
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
-         const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1, bool featured) :
+         const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1, bool featured,
+         const std::vector<RunCommand>& commands) :
   _file(file),
   _name(name),
   _description(description),
@@ -15,7 +16,8 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _controlRAM(controlRAM),
   _drive0(drive0),
   _drive1(drive1),
-  _featured(featured)
+  _featured(featured),
+  _commands(commands)
 {
 }
 
@@ -77,6 +79,10 @@ bool Run::hasDrive1() const {
 
 bool Run::featured() const {
   return _featured;
+}
+
+const std::vector<RunCommand>& Run::commands() const {
+  return _commands;
 }
 
 std::string Run::drive0In(const std::string& restricted) const {

@@ -5,6 +5,7 @@
 #include "Run.hpp"
 
 #include <string>
+#include <vector>
 
 
 class RunJSON {
@@ -15,6 +16,12 @@ private:
                             const std::string& standard);
 
   static bool flag(const std::string& file, const FlatJSONObject& run, const std::string& key);
+
+  static std::vector<RunCommand> commands(const std::string& file, const FlatJSONObject& run);
+
+  static RunCommand command(const std::string& file, const FlatJSONObject& command, size_t index);
+
+  static bool isText(const FlatJSONObject& object, const std::string& key);
 
   static std::string saidOf(const FlatJSONObject& run, const std::string& key);
 

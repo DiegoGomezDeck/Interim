@@ -67,7 +67,7 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   `index.json`; a run it cannot read is left out and its reason is in `problems()`. `RunJSON` reads a run file
   (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, flat) into a `Run` with the web's defaults (`Alto II XM`, `1K`,
   not featured) and refuses with alto.html's words one that is not JSON, has no `drive0`, names an unknown `system` or
-  `controlRAM`, or says a `featured` other than true or false. `RunSelection` is the rows a list of runs shows: the
+  `controlRAM`, says a `featured` other than true or false, or `commands` that are not a list of objects, each with a `label` and a `text`, both strings and not empty. A `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText` turns into RETURN, so a host types it with its paste. `RunSelection` is the rows a list of runs shows: the
   featured runs of a `RunCatalogue`, in its order, or all of them once toggled (`toggleTitle()`: `Show all runs (N)`,
   then `Show featured runs`), each with its catalogue index; with no featured run it shows them all and there is
   nothing to toggle. A `Run`

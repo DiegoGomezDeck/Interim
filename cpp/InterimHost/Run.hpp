@@ -3,23 +3,26 @@
 
 #include "AltoSystem.hpp"
 #include "ResourceFiles.hpp"
+#include "RunCommand.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 
 #include <string>
+#include <vector>
 
 
 class Run {
 private:
-  const std::string _file;
-  const std::string _name;
-  const std::string _description;
-  const std::string _help;
-  const std::string _screenshot;
-  const std::string _systemName;
-  const std::string _controlRAM;
-  const std::string _drive0;
-  const std::string _drive1;
-  const bool        _featured;
+  const std::string             _file;
+  const std::string             _name;
+  const std::string             _description;
+  const std::string             _help;
+  const std::string             _screenshot;
+  const std::string             _systemName;
+  const std::string             _controlRAM;
+  const std::string             _drive0;
+  const std::string             _drive1;
+  const bool                    _featured;
+  const std::vector<RunCommand> _commands;
 
   static std::string pathIn(const std::string& folder, const std::string& relative);
 
@@ -27,7 +30,8 @@ private:
 
 public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
-      const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1, bool featured);
+      const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1, bool featured,
+      const std::vector<RunCommand>& commands);
 
   const std::string& file() const;
 
@@ -58,6 +62,8 @@ public:
   bool hasDrive1() const;
 
   bool featured() const;
+
+  const std::vector<RunCommand>& commands() const;
 
   std::string drive0In(const std::string& restricted) const;
 

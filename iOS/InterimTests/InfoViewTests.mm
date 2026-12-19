@@ -8,7 +8,7 @@
 static const CGRect INFO_AREA = { { 0, 0 }, { 300, 600 } };
 
 static Run pinballRun() {
-  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", "contralto2/Disks/games.dsk", "", false);
+  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", "contralto2/Disks/games.dsk", "", false, {});
 }
 
 @interface HaltCounter : NSObject <InfoViewDelegate>
