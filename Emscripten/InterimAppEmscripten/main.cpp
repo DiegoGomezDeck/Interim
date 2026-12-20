@@ -1,6 +1,7 @@
 #include "Interim_Emscripten.hpp"
 #include "ControlRAMSize.hpp"
 #include "MonospaceConsoleText.hpp"
+#include "RunObject_Emscripten.hpp"
 #include "SystemName.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
@@ -101,6 +102,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("altoCycles", &altoCycles);
   emscripten::function("packImage", &packImage);
   emscripten::function("typeOnAlto", &typeOnAlto);
+  emscripten::function("readRun", &RunObject_Emscripten::read);
 }
 
 static void logBanner(const std::string& banner) {

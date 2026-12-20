@@ -597,7 +597,8 @@ const WRONG_RUNS = [
   { file: 'typed.json', body: JSON.stringify({ name: 'Typed', drive0: null, commands: '?' }), status: 'Not started: the run runs/typed.json says commands "?": it is a list of commands, each with a label and a text', what: 'commands that are not a list' },
   { file: 'unlabelled.json', body: JSON.stringify({ name: 'Unlabelled', drive0: null, commands: [{ label: 'Help', text: '?' }, { text: '?' }] }), status: 'Not started: the run runs/unlabelled.json has command 2 without a label or a text: a command has both, as strings', what: 'a command with no label' },
   { file: 'untyped.json', body: JSON.stringify({ name: 'Untyped', drive0: null, commands: [{ label: 'Help', text: '' }] }), status: 'Not started: the run runs/untyped.json has command 1 without a label or a text: a command has both, as strings', what: 'a command with an empty text' },
-  { file: 'listed.json', body: JSON.stringify({ name: 'Listed', drive0: null, commands: ['?'] }), status: 'Not started: the run runs/listed.json has command 1 without a label or a text: a command has both, as strings', what: 'a command that is not an object' }
+  { file: 'listed.json', body: JSON.stringify({ name: 'Listed', drive0: null, commands: ['?'] }), status: 'Not started: the run runs/listed.json is not JSON (expected { at character 44)', what: 'a command that is not an object, as RunJSON reads a list of commands only as one of flat objects' },
+  { file: 'said.json', body: JSON.stringify({ name: 'Said', featured: 'yes', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }), status: 'Not started: the run runs/said.json says featured "yes": it is true or false', what: 'a featured other than true or false, which RunJSON refuses as the launcher does' }
 ];
 
 async function testAppSaysWhatIsWrongWithARun(report, browser, origin) {

@@ -1,0 +1,29 @@
+#ifndef RunObject_Emscripten_hpp
+#define RunObject_Emscripten_hpp
+
+#include "Run.hpp"
+#include "RunCommand.hpp"
+
+#include <emscripten/val.h>
+
+#include <string>
+#include <vector>
+
+
+class RunObject_Emscripten {
+private:
+  static const std::string NO_UDP;
+
+  static emscripten::val commandsOf(const std::vector<RunCommand>& commands);
+
+  static emscripten::val problem(const std::string& problem);
+
+public:
+  static emscripten::val of(const Run& run);
+
+  static emscripten::val read(const std::string& file, const std::string& json);
+
+};
+
+
+#endif

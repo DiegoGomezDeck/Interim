@@ -44,10 +44,15 @@ This folder is outside `cpp/`, so Babel never converts it.
     Ctrl+V elsewhere, by the V the key types in the user's layout.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
+  - `RunObject_Emscripten`: a `Run` as the JavaScript object the pages show (its fields with the defaults `RunJSON`
+    gives, and each command's `label`, `text` and `typed()`), or the `problem` that kept `RunJSON` from reading it, or
+    that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `Interim_Emscripten` (the Facade the
     page starts: the `InterimSessionHost` Adapter, as `Interim_iOS` is, of an `InterimSession` of `cpp/InterimHost`,
     whose `step()` it calls from the browser's main loop and whose halt cancels that loop).
-- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto; logs the `AltoBanner` as one monospace message
+- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
+  and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
+  `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message
   to the console), `html/index.html` (the launcher, the root of the site),
   `html/alto.html` (the page that runs the Alto; its canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   until the first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around it is
@@ -140,7 +145,8 @@ build folder as `restricted/`.
 
 ## Runs
 
-A run names what the Alto runs. It is a JSON file:
+A run names what the Alto runs. It is a JSON file, which `alto.html` reads with the C++ of `cpp/InterimShared`
+(`RunJSON`, through the wasm's `readRun`), as the iOS app does:
 
 ```
 {"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
@@ -177,7 +183,7 @@ A run names what the Alto runs. It is a JSON file:
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
 - `featured`: optional, `true` for a run the launcher and the iOS app's list show before the user asks for all of them;
   `false` when absent. Any other value is a problem: the launcher and the iOS app leave the run out and say
-  `the run runs/x.json says featured "yes": it is true or false`. `alto.html` ignores it.
+  `the run runs/x.json says featured "yes": it is true or false`, and `alto.html` does not start it, saying the same.
 - `commands`: optional, a list of alternatives the user may type, each `{"label": "Start Smalltalk-76", "text":
   "resume xmsmall.boot"}`, both strings and not empty; none when absent. `alto.html` shows them in a Commands panel
   beside the screen: one as its label and a button `Type resume xmsmall.boot`, several as a list to choose one from, by

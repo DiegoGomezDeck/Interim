@@ -134,24 +134,12 @@
       var PROM_FOLDER        = "/proms";
       var RESTRICTED         = "restricted/";
       var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
-      var SYSTEMS            = ["Alto I", "Alto II XM"];
-      var STANDARD_SYSTEM    = "Alto II XM";
-      var CONTROL_RAMS       = ["1K", "3K"];
-      var STANDARD_CRAM      = "1K";
-      var OCTAL              = 8;
-      var HOST_ADDRESS       = /^[0-7]{1,3}$/;
-      var FIRST_HOST         = "1";
-      var LAST_HOST          = "375";
-      var STANDARD_HOST      = "42";
-      var CABLES             = ["none", "udp"];
-      var UDP_CABLE          = "udp";
-      var NO_RUN             = { system: STANDARD_SYSTEM, controlRAM: STANDARD_CRAM, hostAddress: parseInt(STANDARD_HOST, OCTAL), commands: [] };
+      var NO_RUN             = "{\"drive0\": null}";
       var NO_RUN_TEXT        = "No run: choose one in Runs…, or open one from your computer with Open run….";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var REVOKE_MILLIS      = 60000;
       var NO_RUN_SCREENSHOT  = "alto.png";
-      var RETURN             = "\r";
       var DRIVES             = [
         { path: "/drive0.dsk", pack: "altoPack0", choose: "altoChoose0", file: "altoDriveFile0", download: "altoDownload0" },
         { path: "/drive1.dsk", pack: "altoPack1", choose: "altoChoose1", file: "altoDriveFile1", download: "altoDownload1" }
@@ -215,7 +203,7 @@
       }
 
       function screenshotName() {
-        return chosenRun.file ? chosenRun.file.replace(/\.json$/, "") + ".png" : NO_RUN_SCREENSHOT;
+        return chosenRun.file ? chosenRun.file.split("/").pop().replace(/\.json$/, "") + ".png" : NO_RUN_SCREENSHOT;
       }
 
       function downloadScreenshot() {
@@ -258,7 +246,7 @@
       }
 
       function typeTheChosenCommand() {
-        Module.typeOnAlto(chosenCommand().text + RETURN);
+        Module.typeOnAlto(chosenCommand().typed);
         document.getElementById("altoScreen").focus();
       }
 
@@ -287,74 +275,17 @@
         return fetchResponse(url).then(function(response) { return response.arrayBuffer(); });
       }
 
-      function parsedRun(text, source) {
-        try {
-          return JSON.parse(text);
+      function readRun(text, source) {
+        var run = Module.readRun(source, text);
+        if (run.problem !== undefined) {
+          throw new Error(run.problem);
         }
-        catch (failure) {
-          throw new Error("the run " + source + " is not JSON (" + failure.message + ")");
-        }
-      }
-
-      function isText(value) {
-        return typeof value === "string" && value !== "";
-      }
-
-      function commandsOf(json, source) {
-        if (json.commands === undefined) {
-          return [];
-        }
-        if (!Array.isArray(json.commands)) {
-          throw new Error("the run " + source + " says commands " + JSON.stringify(json.commands) + ": it is a list of commands, each with a label and a text");
-        }
-        return json.commands.map(function(command, index) {
-          if (!command || !isText(command.label) || !isText(command.text)) {
-            throw new Error("the run " + source + " has command " + (index + 1) + " without a label or a text: a command has both, as strings");
-          }
-          return { label: command.label, text: command.text };
-        });
-      }
-
-      function isHostAddress(value) {
-        var address = parseInt(value, OCTAL);
-        return typeof value === "string" && HOST_ADDRESS.test(value) && address >= parseInt(FIRST_HOST, OCTAL) && address <= parseInt(LAST_HOST, OCTAL);
-      }
-
-      function hostAddressOf(json, source) {
-        if (json.hostAddress === undefined) {
-          return parseInt(STANDARD_HOST, OCTAL);
-        }
-        if (!isHostAddress(json.hostAddress)) {
-          throw new Error("the run " + source + " says hostAddress " + JSON.stringify(json.hostAddress) + ": it is the Alto's Ethernet host address in octal, " + JSON.stringify(FIRST_HOST) + " to " + JSON.stringify(LAST_HOST));
-        }
-        return parseInt(json.hostAddress, OCTAL);
-      }
-
-      function runOf(text, source) {
-        var json = parsedRun(text, source);
-        if (!json || !json.hasOwnProperty("drive0")) {
-          throw new Error("the run " + source + " has no drive0: it names the pack of drive 0, or null");
-        }
-        if (json.system !== undefined && SYSTEMS.indexOf(json.system) < 0) {
-          throw new Error("the run " + source + " says system " + JSON.stringify(json.system) + ": it is " + SYSTEMS.map(JSON.stringify).join(" or "));
-        }
-        if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
-          throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
-        }
-        if (json.ethernet !== undefined && CABLES.indexOf(json.ethernet) < 0) {
-          throw new Error("the run " + source + " says ethernet " + JSON.stringify(json.ethernet) + ": it is " + CABLES.map(JSON.stringify).join(" or "));
-        }
-        if (json.ethernet === UDP_CABLE) {
-          throw new Error("the run " + source + " says ethernet " + JSON.stringify(json.ethernet) + ": a browser has no UDP, so the web cannot plug its Alto into the UDP cable");
-        }
-        var hostAddress = hostAddressOf(json, source);
-        var commands    = commandsOf(json, source);
-        return { name: json.name, description: json.description || "", help: json.help || "", system: json.system || STANDARD_SYSTEM, controlRAM: json.controlRAM || STANDARD_CRAM, hostAddress: hostAddress, drives: [json.drive0, json.drive1], commands: commands, file: source.split("/").pop() };
+        return run;
       }
 
       function fetchRun(url) {
         var text = fetchResponse(url).then(function(response) { return response.text(); });
-        return text.then(function(json) { return runOf(json, url); }, function(failure) {
+        return text.catch(function(failure) {
           throw new Error("cannot fetch the run " + url + " (" + failure.message + ")");
         });
       }
@@ -571,12 +502,13 @@
         showMarkedText(document.getElementById("altoDescription"), run.description);
         showMarkedText(document.getElementById("altoHelp"), run.help);
         useCommands(run.commands);
-        packSources = run.drives.map(serverPack);
+        packSources = [run.drive0, run.drive1].map(serverPack);
         DRIVES.forEach(showDrive);
       }
 
       function loadTheRun(url) {
-        return fetchRun(url).then(useRun).then(function() { return true; }, function(failure) {
+        var read = Promise.all([fetchRun(url), runtime.ready]).then(function(fetched) { useRun(readRun(fetched[0], url)); });
+        return read.then(function() { return true; }, function(failure) {
           showStatus("Not started: " + failure.message);
           return false;
         });
@@ -594,7 +526,7 @@
           return;
         }
         file.text()
-          .then(function(text) { useRun(Object.assign(runOf(text, file.name), { local: true })); boot(); })
+          .then(function(text) { useRun(Object.assign(readRun(text, file.name), { local: true })); boot(); })
           .catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 
@@ -616,17 +548,21 @@
       }
 
       var PARAMETERS   = new URLSearchParams(location.search);
-      var chosenRun    = NO_RUN;
+      var chosenRun    = null;
       var packSources  = DRIVES.map(function() { return serverPack(null); });
       var runningPacks = [];
       var boots        = 0;
+      var runtime      = {};
+      runtime.ready    = new Promise(function(resolve) { runtime.started = resolve; });
       var runLoaded    = PARAMETERS.get("run") ? loadTheRun(PARAMETERS.get("run")) : noRun();
 
       var Module = {
         onRuntimeInitialized: function() {
           window.interimReady = true;
+          chosenRun = readRun(NO_RUN, "");
           enableDrives();
           enableRuns();
+          runtime.started();
           runLoaded.then(function(loaded) { if (loaded) { boot(); } });
         },
         onAltoSpeed: function(text, belowRealTime) {
