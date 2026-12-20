@@ -148,7 +148,7 @@ void OrbitController::fontData(unsigned short word) {
 }
 
 void OrbitController::merge(bool sourceBit) {
-  if (sourceBit) {
+  if (sourceBit && _characterY < BandBuffer::SCANLINE_BITS) {
     _image->setBit(_characterX, _characterY, inkBit(_characterX, _characterY));
   }
   _characterY++;

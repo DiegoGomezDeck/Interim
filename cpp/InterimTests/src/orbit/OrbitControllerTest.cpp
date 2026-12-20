@@ -345,3 +345,26 @@ TEST_CASE("OrbitController sets each band bit whose source bit is 1 to INK[x, y 
   orbit.fontData(rule);
   CHECK(nextBand(orbit)[bandWord(0, word6)] == halftone);
 }
+
+TEST_CASE("OrbitController clips a character at the top of the band: a rule of height 4 at y 4094 sets only bits 4094 and 4095, the last two of word 255 (Orbit guide 1 figure 1-2, y 0 to 4095; ContrAlto 2 merges only y < 4096)") {
+  const unsigned short minusHeight4 = 007774;
+  const unsigned short x0y4094      = 007776;
+  const unsigned short dbc0Width1   = 000000;
+  const unsigned short rule         = 0177777;
+  const int            word255      = 0377;
+  const unsigned short lastTwoBits  = 000003;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  inkAllOnes(orbit);
+  orbit.height(minusHeight4);
+  orbit.xy(x0y4094);
+  orbit.dbcWidthSet(dbc0Width1);
+  orbit.fontData(rule);
+  std::vector<unsigned short> band = nextBand(orbit);
+  CHECK(band[bandWord(0, word255)] == lastTwoBits);
+  band[bandWord(0, word255)] = 0;
+  CHECK(band == std::vector<unsigned short>(band.size(), 0));
+}
