@@ -105,3 +105,31 @@ TEST_CASE("OrbitFunctions puts OrbitDeltaWC (F1 14B), OrbitDBCWidthRead (F1 15B)
   functions.busAND(withF1(OrbitFunctions::ORBITDATA));
   CHECK((orbit.status() & incon) != 0);
 }
+
+TEST_CASE("OrbitFunctions gives the BUS to the Orbit with OrbitControl, OrbitXY, OrbitInk, OrbitHeight, OrbitDBCWidthSet and OrbitFontData, F2 15B, 11B, 14B, 12B, 10B and 13B: a one-bit character at x 0 and y 0 reads 100000B as the first word of the band (Orbit guide 1.5 and figure 1-6)") {
+  const unsigned short x0y0         = 0;
+  const unsigned short allOnes      = 0177777;
+  const unsigned short minusHeight1 = 007777;
+  const unsigned short dbc0Width1   = 0;
+  const unsigned short sourceBit    = 0100000;
+  const unsigned short incon        = 0100;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  OrbitFunctions       functions(&orbit);
+  Registers            registers;
+  functions.executeF2(withF2(OrbitFunctions::ORBITCONTROL), RESET, &registers);
+  functions.executeF2(withF2(OrbitFunctions::ORBITXY), x0y0, &registers);
+  functions.executeF2(withF2(OrbitFunctions::ORBITINK), allOnes, &registers);
+  functions.executeF2(withF2(OrbitFunctions::ORBITHEIGHT), minusHeight1, &registers);
+  functions.executeF2(withF2(OrbitFunctions::ORBITDBCWIDSET), dbc0Width1, &registers);
+  CHECK(orbit.iacs());
+  functions.executeF2(withF2(OrbitFunctions::ORBITFONT), sourceBit, &registers);
+  CHECK_FALSE(orbit.iacs());
+  while ((orbit.status() & incon) == 0) {
+    orbit.outputData();
+  }
+  orbit.outputData();
+  CHECK(orbit.outputData() == sourceBit);
+}

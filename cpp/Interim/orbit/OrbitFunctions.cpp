@@ -48,6 +48,20 @@ int OrbitFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
 }
 
 int OrbitFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
+  const SpecialFunction2 f2 = instruction.f2();
+  if (f2 == ORBITDBCWIDSET) {
+    _orbit->dbcWidthSet(bus);
+  } else if (f2 == ORBITXY) {
+    _orbit->xy(bus);
+  } else if (f2 == ORBITHEIGHT) {
+    _orbit->height(bus);
+  } else if (f2 == ORBITFONT) {
+    _orbit->fontData(bus);
+  } else if (f2 == ORBITINK) {
+    _orbit->ink(bus);
+  } else if (f2 == ORBITCONTROL) {
+    _orbit->control(bus);
+  }
   return NONE;
 }
 
