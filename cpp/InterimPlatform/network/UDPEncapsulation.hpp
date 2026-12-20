@@ -6,6 +6,7 @@
 #include "ethernet/PacketReceiver.hpp"
 #include "ethernet/UDPEncapsulationFrame.hpp"
 #include "network/SocketCalls.hpp"
+#include "network/UDPSocket.hpp"
 
 #include <netinet/in.h>
 #include <string>
@@ -16,20 +17,13 @@ class UDPEncapsulation : public EthernetCable {
 private:
   static const int MAX_DATAGRAM_BYTES = 65536;
 
-  const SocketCalls&         _calls;
-  const int                  _socket;
+  const UDPSocket            _socket;
   const sockaddr_in          _ownEndpoint;
   const sockaddr_in          _destination;
   PacketReceiver*            _receiver;
   UDPEncapsulationFrame      _frame;
   EthernetPacket             _packet;
   std::vector<unsigned char> _datagram;
-
-  static int openSocket(const SocketCalls& calls, int localPort);
-
-  static sockaddr_in endpointOf(const std::string& address, int port);
-
-  static int boundPortOf(const SocketCalls& calls, int socket);
 
   bool receiveOne();
 
@@ -41,8 +35,6 @@ public:
   UDPEncapsulation(int localPort, const std::string& ownAddress, const std::string& destinationAddress, int destinationPort);
 
   UDPEncapsulation(const SocketCalls& calls, int localPort, const std::string& ownAddress, const std::string& destinationAddress, int destinationPort);
-
-  ~UDPEncapsulation() override;
 
   UDPEncapsulation(const UDPEncapsulation&) = delete;
 
