@@ -31,6 +31,7 @@ ifeq ($(PLATFORM),native)
   RUN :=
   EXECUTABLE_NAME := InterimTests
   PLATFORM_FLAGS := $(STDLIB)
+  PLATFORM_LDFLAGS := -lz
   ifeq ($(MODE),debug)
     MODE_FLAGS := -O0 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
   else ifeq ($(MODE),release)
@@ -42,7 +43,7 @@ else ifeq ($(PLATFORM),wasm)
   CXX := em++
   RUN := node
   EXECUTABLE_NAME := InterimTests.js
-  PLATFORM_FLAGS := -fexceptions
+  PLATFORM_FLAGS := -fexceptions -sUSE_ZLIB=1
   PLATFORM_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1
   ifeq ($(MODE),debug)
     MODE_FLAGS := -O0 -g

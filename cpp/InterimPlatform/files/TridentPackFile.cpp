@@ -1,7 +1,6 @@
 #include "TridentPackFile.hpp"
 
 #include <algorithm>
-#include <fstream>
 #include <stdexcept>
 
 
@@ -35,21 +34,33 @@ bool TridentPackFile::endsWith(const std::string& path, const std::string& exten
 }
 
 void TridentPackFile::readImage(const std::string& path) {
-  std::ifstream file(path, std::ios::binary | std::ios::ate);
-  if (!file) {
+  gzFile image = gzopen(path.c_str(), "rb");
+  if (image == NULL) {
     throw std::runtime_error("no Trident pack image file " + path);
   }
-  const size_t size = (size_t) file.tellg();
-  if (size != imageBytes(_geometry)) {
-    throw std::runtime_error("Trident pack image " + path + " holds " + std::to_string(size) + " bytes, not the " + std::to_string(imageBytes(_geometry)) +
+  gzbuffer(image, READ_BUFFER_BYTES);
+  std::vector<unsigned char> bytes(SECTOR_BYTES);
+  size_t                     read = 0;
+  for (int sector = 0; sector < _geometry.sectorCount() && gzread(image, bytes.data(), SECTOR_BYTES) == SECTOR_BYTES; sector++) {
+    readSector(sector, bytes);
+    read += SECTOR_BYTES;
+  }
+  read += bytesLeftIn(image);
+  gzclose(image);
+  if (read != imageBytes(_geometry)) {
+    throw std::runtime_error("Trident pack image " + path + " holds " + std::to_string(read) + " bytes, not the " + std::to_string(imageBytes(_geometry)) +
                              " of its geometry");
   }
-  file.seekg(0);
+}
+
+size_t TridentPackFile::bytesLeftIn(gzFile image) {
   std::vector<unsigned char> bytes(SECTOR_BYTES);
-  for (int sector = 0; sector < _geometry.sectorCount(); sector++) {
-    file.read((char*) bytes.data(), SECTOR_BYTES);
-    readSector(sector, bytes);
+  size_t                     left = 0;
+  int                        read = 0;
+  while ((read = gzread(image, bytes.data(), SECTOR_BYTES)) > 0) {
+    left += (size_t) read;
   }
+  return left;
 }
 
 void TridentPackFile::readSector(int sector, const std::vector<unsigned char>& bytes) {

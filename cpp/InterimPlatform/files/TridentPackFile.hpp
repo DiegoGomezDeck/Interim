@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <string>
 #include <vector>
+#include <zlib.h>
 
 
 class TridentPackFile : public TridentPack {
@@ -19,6 +20,7 @@ private:
   static const int HEADER_AND_LABEL_BYTES = HEADER_BYTES + LABEL_BYTES;
   static const int DATA_BYTES             = WORD_BYTES * TridentGeometry::DATA_WORDS;
   static const int SECTOR_BYTES           = SKIPPED_BYTES + HEADER_AND_LABEL_BYTES + DATA_BYTES;
+  static const int READ_BUFFER_BYTES      = 1 << 20;
 
   TridentGeometry                         _geometry;
   std::vector<unsigned char>              _headersAndLabels;
@@ -35,6 +37,8 @@ private:
   static unsigned short wordAt(const std::vector<unsigned char>& bytes, size_t low);
 
   static void storeWord(std::vector<unsigned char>* bytes, size_t low, unsigned short value);
+
+  static size_t bytesLeftIn(gzFile image);
 
   void readImage(const std::string& path);
 

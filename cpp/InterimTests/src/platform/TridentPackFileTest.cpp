@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <zlib.h>
 
 
 static const int    SECTOR_BYTES           = 2074;
@@ -92,6 +93,25 @@ TEST_CASE("TridentPackFile reads from an image only the data records that are no
   CHECK(pack.heldBytes()                             == T80_SECTORS * HEADER_AND_LABEL_BYTES + DATA_BYTES);
   CHECK(pack.read(814, 4, 8, DiskRecord::HEADER, 0)  == 0x0001);
   CHECK(pack.read(814, 4, 8, DiskRecord::DATA, 1023) == 0x9A00);
+}
+
+static std::string writeCompressedTridentPack(const std::string& name, const std::string& bytes) {
+  const std::string path       = writeTemporaryTridentPack(name, "");
+  gzFile            compressed = gzopen(path.c_str(), "wb");
+  gzwrite(compressed, bytes.data(), (unsigned int) bytes.size());
+  gzclose(compressed);
+  return path;
+}
+
+TEST_CASE("TridentPackFile reads an image compressed with gzip, under the image's own name, as the web and iOS hosts carry a Trident pack") {
+  std::string  bytes(T80_IMAGE_BYTES, '\0');
+  const size_t sector = (size_t) (T80_TRACKS * 9 - 1) * SECTOR_BYTES;
+  bytes[sector + 2 + 24 + 2046] = '\xBC';
+  bytes[sector + 2 + 24 + 2047] = '\x9A';
+  const TridentPackFile pack(writeCompressedTridentPack("compressed.dsk80", bytes));
+  CHECK(pack.read(814, 4, 8, DiskRecord::DATA, 1023) == 0x9ABC);
+  CHECK_THROWS_AS(TridentPackFile(writeCompressedTridentPack("compressed-sector.dsk80", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
+  CHECK_THROWS_AS(TridentPackFile(writeCompressedTridentPack("compressed-extra.dsk80", bytes + "x")), std::runtime_error);
 }
 
 TEST_CASE("TridentPackFile refuses an image whose size is not its geometry's, as ContrAlto 2 does, a name that is neither .dsk80 nor .dsk300, and a missing image") {

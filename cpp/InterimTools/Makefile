@@ -53,7 +53,7 @@ $(DSK_LS): $(DSK_LS_OBJECTS)
 	$(CXX) $^ $(LDFLAGS) -o $@
 
 $(ALTO_RUN): $(ALTO_RUN_OBJECTS)
-	$(CXX) $^ $(LDFLAGS) -o $@
+	$(CXX) $^ $(LDFLAGS) -lz -o $@
 
 $(OBJ_DIR)/Interim/%.o: $(CORE_DIR)/%.cpp
 	@mkdir -p $(dir $@)

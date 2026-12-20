@@ -34,7 +34,7 @@ ifeq ($(PLATFORM),wasm)
   UNIT_CXX     := em++
   UNIT_RUN     := node
   UNIT_NAME    := InterimEmscriptenUnitTests.js
-  UNIT_FLAGS   := -fwasm-exceptions
+  UNIT_FLAGS   := -fwasm-exceptions -sUSE_ZLIB=1
   UNIT_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB -sFORCE_FILESYSTEM=1 \
                   -sEXPORTED_RUNTIME_METHODS=FS,ENV $(BROWSER_FLAGS)
 else ifeq ($(PLATFORM),native)
@@ -47,7 +47,7 @@ else ifeq ($(PLATFORM),native)
     STDLIB ?= -stdlib=libc++
   endif
   UNIT_FLAGS   := $(STDLIB)
-  UNIT_LDFLAGS :=
+  UNIT_LDFLAGS := -lz
 else
   $(error PLATFORM must be wasm or native, got "$(PLATFORM)")
 endif
@@ -86,8 +86,8 @@ UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(shell find $(HOST_
 
 OBJ_DIR := $(BUILD_DIR)/obj
 
-WASM_FLAGS   := $(COMMON_FLAGS) -fwasm-exceptions
-WASM_LDFLAGS := -lembind -sDYNAMIC_EXECUTION=0 -fwasm-exceptions -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
+WASM_FLAGS   := $(COMMON_FLAGS) -fwasm-exceptions -sUSE_ZLIB=1
+WASM_LDFLAGS := -lembind -sDYNAMIC_EXECUTION=0 -fwasm-exceptions -sUSE_ZLIB=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
 
 stampFlags = $(shell mkdir -p $(dir $(1)) && [ "$$(cat $(1) 2> /dev/null)" = '$(2)' ] || echo '$(2)' > $(1))
 

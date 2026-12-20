@@ -240,6 +240,7 @@
 					"$(PROJECT_DIR)/../src",
 					"$(PROJECT_DIR)/adapter",
 				);
+				OTHER_LDFLAGS = "-lz";
 				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.InterimTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SYSTEM_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/../third-party/doctest";
@@ -312,6 +313,7 @@
 					"$(PROJECT_DIR)/../src",
 					"$(PROJECT_DIR)/adapter",
 				);
+				OTHER_LDFLAGS = "-lz";
 				PRODUCT_BUNDLE_IDENTIFIER = com.consultar.interim.InterimTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SYSTEM_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/../third-party/doctest";
