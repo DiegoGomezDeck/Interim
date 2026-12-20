@@ -36,7 +36,7 @@ private:
   static const unsigned short COMPARE_ERROR            = 0000100;
   static const unsigned short SECTOR_COUNT             = 017;
   static const long long      COMMAND_WORD_NANOSECONDS = SECTOR_NANOSECONDS / 2240;
-  static const long long      READ_WORD_NANOSECONDS    = SECTOR_NANOSECONDS / 1120;
+  static const long long      DISK_WORD_NANOSECONDS    = SECTOR_NANOSECONDS / 1120;
   static const int            OUTPUT_WAKEUP_WORDS      = 12;
   static const int            INPUT_WAKEUP_WORDS       = 4;
   static const int            ECC_WORDS                = 4;

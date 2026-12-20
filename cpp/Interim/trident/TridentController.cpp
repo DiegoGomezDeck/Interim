@@ -276,7 +276,7 @@ void TridentController::startRead() {
   _comparedWords = 0;
   _compareDone   = false;
   _readWordTime.connect(this);
-  _scheduler->schedule(&_readWordTime, READ_WORD_NANOSECONDS);
+  _scheduler->schedule(&_readWordTime, DISK_WORD_NANOSECONDS);
 }
 
 void TridentController::readWordTime(long long skew) {
@@ -288,7 +288,7 @@ void TridentController::readWordTime(long long skew) {
   _readIndex++;
   _readWords--;
   if (_readWords > -ECC_WORDS) {
-    _scheduler->schedule(&_readWordTime, READ_WORD_NANOSECONDS - skew);
+    _scheduler->schedule(&_readWordTime, DISK_WORD_NANOSECONDS - skew);
   } else {
     endRead();
   }
