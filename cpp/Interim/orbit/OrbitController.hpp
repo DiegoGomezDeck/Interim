@@ -8,9 +8,15 @@ class OrbitController {
 private:
   static const int STABLE_ROS     = 040;
   static const int STATUS_ADDRESS = 0;
+  static const int RESET          = 1;
+  static const int SLOTTAKE       = 0100;
+  static const int ESS            = 0200;
 
   ROSInterface* const _ros;
-  bool                      _iacs;
+  bool                _iacs;
+  bool                _slotTake;
+
+  void resetOrbit();
 
 public:
   explicit OrbitController(ROSInterface* ros);
@@ -20,6 +26,8 @@ public:
   unsigned short status() const;
 
   bool iacs() const;
+
+  bool slotTake() const;
 
 };
 
