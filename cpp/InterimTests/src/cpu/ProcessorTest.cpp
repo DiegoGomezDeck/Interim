@@ -962,6 +962,25 @@ TEST_CASE("Processor's software boot holds RESET for the 16 cycles in which the 
   CHECK(processor.onDeckAddress() == sio);
 }
 
+TEST_CASE("Processor's software boot ends with the emulator as the current task, as the reset sequencer ends by loading CT with 0, also when the microinstruction that completes the boot TASKs with the disk sector task woken by the reset (218094B CTL3K sh.7: the sequence ends at RDCT=0, loading CT=0 as it sets U27 Q5); Interim before kept that TASK's choice, KSEC; ContrAlto 2 CPU.SoftReset starts in the emulator too") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
+  memory.store(BOOTING, withNext(TASK_SWITCH, AFTER_BOOTING));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.cycle();
+  processor.cycle();
+  for (int cycle = 0; cycle <= RESET_CYCLES; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.priorityEncoder()->hasWakeup(Task::KSEC));
+  CHECK(processor.onDeckTask() == Task::EMULATOR);
+  CHECK(processor.onDeckAddress() == BOOTING);
+}
+
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
   const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
   const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};

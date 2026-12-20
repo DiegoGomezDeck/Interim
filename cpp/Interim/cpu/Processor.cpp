@@ -157,6 +157,7 @@ void Processor::cycle() {
   const bool softwareBoot = takesSoftwareBoot(executingTask);
   fetch();
   const int modifier = execute(instruction, executingTask, executingAddress);
+  _switchesTask = instruction.f1() == SpecialFunction1::TASK;
   if (softwareBoot) {
     silentBoot();
   }
@@ -164,7 +165,6 @@ void Processor::cycle() {
   if (_onDeckTask != executingTask) {
     taskSpecificFunctions(_onDeckTask)->switchedTo();
   }
-  _switchesTask = instruction.f1() == SpecialFunction1::TASK;
   if (!_ramRelatedFunctions.stopsSystemClock()) {
     completeTASK();
   }
@@ -245,8 +245,10 @@ void Processor::silentBoot() {
   _sRegisterFunctions.reset();
   _mainMemory->bootstrap();
   _priorityEncoder.assertWakeup(Task::KSEC);
-  fetch();
+  _currentTask     = Task::EMULATOR;
+  _switchesTask    = false;
   _resetCyclesLeft = RESET_CYCLES;
+  fetch();
 }
 
 bool Processor::holdsReset() {
