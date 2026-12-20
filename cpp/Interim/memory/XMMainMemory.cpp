@@ -5,11 +5,9 @@
 
 XMMainMemory::XMMainMemory(IOArea* ioArea) :
   _ioArea(ioArea),
+  _boards(),
   _mear(0)
 {
-  for (int address = 0; address < BANKS * BANK_WORDS; address++) {
-    _words[address] = 0;
-  }
   clearBankRegisters();
 }
 
@@ -24,6 +22,10 @@ bool XMMainMemory::isBankRegister(int address) {
 int XMMainMemory::bank(Task task, bool extended) const {
   const int bankRegister = _bankRegisters[(int) task];
   return extended ? bankRegister & BANK_MASK : (bankRegister >> NORMAL_BANK_SHIFT) & BANK_MASK;
+}
+
+int XMMainMemory::boardAddress(int address, Task task, bool extended) const {
+  return bank(task, extended) * BANK_WORDS + address;
 }
 
 unsigned short XMMainMemory::read(int address) const {
@@ -47,7 +49,7 @@ unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
   if (isIOArea(address)) {
     return _ioArea->read(address);
   }
-  return _words[bank(task, extended) * BANK_WORDS + address];
+  return _boards.read(boardAddress(address, task, extended));
 }
 
 void XMMainMemory::write(int address, unsigned short word, Task task, bool extended) {
@@ -56,7 +58,7 @@ void XMMainMemory::write(int address, unsigned short word, Task task, bool exten
   } else if (isIOArea(address)) {
     _ioArea->write(address, word);
   } else {
-    _words[bank(task, extended) * BANK_WORDS + address] = word;
+    _boards.write(boardAddress(address, task, extended), word);
   }
 }
 

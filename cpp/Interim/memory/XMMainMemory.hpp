@@ -3,13 +3,13 @@
 
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
+#include "memory/MemoryBoards.hpp"
 #include "microcode/Task.hpp"
 
 
 class XMMainMemory : public MainMemory {
 private:
   static const int            FIRST_IO_ADDRESS   = 0177000;
-  static const int            BANKS              = 4;
   static const int            BANK_WORDS         = 0200000;
   static const int            TASKS              = 16;
   static const int            FIRST_BANK_ADDRESS = 0177740;
@@ -21,7 +21,7 @@ private:
   static const unsigned short ERROR_FREE_MESR    = 0177777;
 
   IOArea* const  _ioArea;
-  unsigned short _words[BANKS * BANK_WORDS];
+  MemoryBoards   _boards;
   unsigned short _bankRegisters[TASKS];
   unsigned short _mear;
 
@@ -30,6 +30,8 @@ private:
   static bool isBankRegister(int address);
 
   int bank(Task task, bool extended) const;
+
+  int boardAddress(int address, Task task, bool extended) const;
 
   void clearBankRegisters();
 
