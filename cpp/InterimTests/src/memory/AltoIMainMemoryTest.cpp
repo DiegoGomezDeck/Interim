@@ -75,7 +75,7 @@ TEST_CASE("AltoIMainMemory keeps its words and its devices' when booting resets 
   AltoIMainMemory      memory(&devices);
   memory.write(address, word);
   memory.write(ioAddress, word);
-  memory.resetBankRegisters();
+  memory.bootstrap();
   CHECK(memory.read(address) == word);
   CHECK(memory.read(ioAddress) == word);
 }

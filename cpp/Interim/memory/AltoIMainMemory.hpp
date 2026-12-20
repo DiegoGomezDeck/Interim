@@ -27,7 +27,7 @@ public:
 
   void write(int address, unsigned short word, Task task, bool extended);
 
-  void resetBankRegisters();
+  void bootstrap();
 
   void reference(int address, Task task, bool extended, bool refresh);
 

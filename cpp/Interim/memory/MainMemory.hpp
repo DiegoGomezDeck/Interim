@@ -14,7 +14,7 @@ public:
 
   virtual void write(int address, unsigned short word, Task task, bool extended) = 0;
 
-  virtual void resetBankRegisters() = 0;
+  virtual void bootstrap() = 0;
 
   virtual void reference(int address, Task task, bool extended, bool refresh) = 0;
 

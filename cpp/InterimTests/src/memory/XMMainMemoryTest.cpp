@@ -113,7 +113,7 @@ TEST_CASE("XMMainMemory resets every extended memory bank register to 0, as boot
   }
   memory.write(firstBank, bank1);
   memory.write(address, word);
-  memory.resetBankRegisters();
+  memory.bootstrap();
   for (int task = 0; task < tasks; task++) {
     CHECK(memory.read(firstBank + task) == cleared);
   }

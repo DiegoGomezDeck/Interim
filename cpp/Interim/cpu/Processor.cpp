@@ -229,7 +229,7 @@ void Processor::silentBoot() {
   startTasksAtTheirNumbers();
   _microInstructionBanks.reset();
   _sRegisterFunctions.reset();
-  _mainMemory->resetBankRegisters();
+  _mainMemory->bootstrap();
   _priorityEncoder.assertWakeup(Task::KSEC);
   fetch();
 }

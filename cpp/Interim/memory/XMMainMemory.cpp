@@ -92,7 +92,7 @@ void XMMainMemory::clearBankRegisters() {
   }
 }
 
-void XMMainMemory::resetBankRegisters() {
+void XMMainMemory::bootstrap() {
   clearBankRegisters();
 }
 
