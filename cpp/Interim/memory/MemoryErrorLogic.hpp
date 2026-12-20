@@ -22,13 +22,13 @@ private:
   static const unsigned short SINGLE_BIT_WAKEUP  = 0000010;
   static const unsigned short DOUBLE_BIT_WAKEUP  = 0000004;
   static const unsigned short ERROR_BITS         = 0001374;
+  static const unsigned short PARITY_ERROR       = 0001000;
 
   NoPARTWakeup   _noPARTWakeup;
   PARTWakeup*    _partWakeup;
   unsigned short _mear;
   unsigned short _mesr;
   unsigned short _mecr;
-  bool           _wakesPART;
 
   static unsigned short errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank);
 
@@ -36,7 +36,7 @@ private:
 
   bool holdsError() const;
 
-  bool wakesPARTOn(bool parityError) const;
+  bool enablesWAKEPART() const;
 
 public:
   MemoryErrorLogic();

@@ -346,6 +346,7 @@ TEST_CASE("XMMainMemory merges a store with the other word of the double word as
 }
 
 TEST_CASE("XMMainMemory wakes PART at T4 of a reference with a single-bit error only if MECR[12] is zero and of one with a double-bit error if MECR[13] is zero (manual 5.5; AIM 217173G sheet 11 WAKEPART)") {
+  const int            mesr           = 0177025;
   const int            mecr           = 0177026;
   const unsigned short allOnes        = 0177777;
   const unsigned short singleBitWakes = 0177767;
@@ -376,6 +377,7 @@ TEST_CASE("XMMainMemory wakes PART at T4 of a reference with a single-bit error 
   memory.reference(single, Task::EMULATOR, NORMAL, NOT_REFRESH);
   memory.clockWAKEPART();
   CHECK(part.wakeups() == 1);
+  memory.write(mesr, 0);
   memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
   memory.clockWAKEPART();
   CHECK(part.wakeups() == 2);
@@ -400,6 +402,49 @@ TEST_CASE("XMMainMemory with MECR[12] zero wakes PART on a double-bit error as w
   memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
   memory.clockWAKEPART();
   CHECK(part.wakeups() == 1);
+}
+
+TEST_CASE("XMMainMemory sets WAKEPART again at T4 of every later reference while the held error stays enabled, by its latched POK, until a store to MESR clears the error (AIM 217173E sheet 10 A29 NAND of enable, ERROR and T4; DIM 217174C sheet 12 A22 ERROR)") {
+  const int            mesr           = 0177025;
+  const int            mecr           = 0177026;
+  const unsigned short allOnes        = 0177777;
+  const unsigned short doubleBitWakes = 0177773;
+  const int            good           = 01234;
+  const int            single         = 02344;
+  const int            doubled        = 03456;
+  const unsigned short word           = 0123456;
+  const unsigned short bit5           = 0002000;
+  const unsigned short bits5And6      = 0003000;
+  PARTWakeupSpy        part;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.connectPARTWakeup(&part);
+  memory.write(single, word);
+  memory.write(doubled, word);
+  memory.boards()->write(single, word ^ bit5);
+  memory.boards()->write(doubled, word ^ bits5And6);
+  memory.write(mecr, doubleBitWakes);
+  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  memory.reference(good, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  memory.reference(single, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 3);
+  memory.write(mesr, 0);
+  memory.reference(single, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  memory.reference(good, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 3);
+  memory.write(mesr, 0);
+  memory.write(mecr, allOnes);
+  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 3);
+  memory.write(mecr, doubleBitWakes);
+  memory.reference(good, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 4);
 }
 
 TEST_CASE("XMMainMemory bootstrapping sets MECR to all ones: a single-bit or double-bit error then wakes no task, and a fetch corrects the single-bit one (manual 5.5)") {
