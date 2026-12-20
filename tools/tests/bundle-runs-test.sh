@@ -68,4 +68,14 @@ bundle || true
 assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png runs/games.json runs/missing.json " "$(bundledFiles)" \
    "bundle-runs.sh bundles again from nothing, leaving out what a previous build bundled"
 
+mkdir -p "${RESTRICTED}/disks/trident"
+echo '{"name": "Spruce", "drive0": "disks/games.dsk", "trident0": "disks/trident/spruce.dsk300", "trident1": "blank T-300", "trident2": null}' > "${RUNS}/spruce.json"
+printf 'T-300 image' > "${RESTRICTED}/disks/trident/spruce.dsk300"
+bundle || true
+assertEquals "T-300 image" "$( (gzip -dc < "${APP}/restricted/disks/trident/spruce.dsk300") 2> /dev/null || true)" \
+   "bundle-runs.sh bundles the Trident pack a run names compressed with gzip, under its own name, as TridentPackFile reads it"
+assertEquals "warning: the run missing.json names disks/missing.dsk, which is not in ${RESTRICTED}: the iOS app shows it as unavailable (./fetch-resources.sh)" "$(cat "${FAKES}/warnings")" \
+   "bundle-runs.sh takes a blank Trident pack for no file"
+rm "${RUNS}/spruce.json"
+
 [ "${FAILURES}" -eq 0 ]
