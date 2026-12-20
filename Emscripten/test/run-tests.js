@@ -695,16 +695,21 @@ async function testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin
 function committedRuns() {
   const folder = path.join(buildDir, 'app', 'runs');
   return fs.readdirSync(folder).filter(file => file.endsWith('.json') && file !== 'index.json').sort()
-    .map(file => ({ file, run: JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8')) }));
+    .map(file => ({ file, text: fs.readFileSync(path.join(folder, file), 'utf8') }))
+    .map(({ file, text }) => ({ file, text, run: JSON.parse(text) }));
+}
+
+function readByTheWasm(page, runs) {
+  return page.evaluate(runs => runs.map(({ file, text }) => Module.readRun('runs/' + file, text)), runs.map(({ file, text }) => ({ file, text })));
 }
 
 function packDetail(unit, path) {
   return { text: 'drive ' + unit + ': ' + (path ? path.split('/').pop() : 'none'), title: path || null };
 }
 
-function launcherCard({ file, run }) {
+function launcherCard({ file, run }, read) {
   const drives = [packDetail(0, run.drive0)].concat(run.drive1 ? [packDetail(1, run.drive1)] : []);
-  return { href: 'alto.html?run=runs/' + file, name: run.name, details: [{ text: run.system || 'Alto II XM', title: null }, { text: (run.controlRAM || '1K') + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null, help: run.help ? run.help.replace(/`/g, '') : null };
+  return { href: 'alto.html?run=runs/' + file, name: run.name, details: [{ text: read.system, title: null }, { text: read.controlRAM + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null, help: run.help ? run.help.replace(/`/g, '') : null };
 }
 
 function launcherCards(page) {
@@ -737,18 +742,20 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   await page.goto(origin + '/app/');
   await page.waitForFunction(count => document.querySelectorAll('#runs > li').length >= count, first.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const shownFirst = await launcherCards(page);
+  const read       = await readByTheWasm(page, runs);
+  const cardOf     = committed => launcherCard(committed, read[runs.indexOf(committed)]);
   report.check('app: the launcher, the root page of the site, shows first the committed runs that say featured, in order, or every run when none does',
-        JSON.stringify(shownFirst) === JSON.stringify(first.map(launcherCard)), JSON.stringify(shownFirst.map(card => card.href)));
+        JSON.stringify(shownFirst) === JSON.stringify(first.map(cardOf)), JSON.stringify(shownFirst.map(card => card.href)));
   await showAllRuns(page, runs.length);
   const shown = await launcherCards(page);
   report.check('app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to the page with run=runs/<file>, its description, its help, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one',
-        JSON.stringify(shown) === JSON.stringify(runs.map(launcherCard)), JSON.stringify(shown));
+        JSON.stringify(shown) === JSON.stringify(runs.map(cardOf)), JSON.stringify(shown));
   await page.locator('#runs > li .thumbnail >> nth=0').scrollIntoViewIfNeeded();
   const thumbnail = await page.locator('#runs > li .thumbnail >> nth=0').boundingBox();
   await page.mouse.click(thumbnail.x + thumbnail.width / 2, thumbnail.y + thumbnail.height / 2);
   await page.waitForFunction(() => document.getElementById('altoRun') !== null && document.getElementById('altoRun').textContent !== 'none', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const opened = await page.evaluate(() => ({ search: location.search, run: document.getElementById('altoRun') === null ? null : document.getElementById('altoRun').textContent }));
-  report.check('app: a click anywhere on a card of the launcher, its thumbnail too, opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + (runs[0].run.system || 'Alto II XM') + ', ' + (runs[0].run.controlRAM || '1K') + ' control RAM', JSON.stringify(opened));
+  report.check('app: a click anywhere on a card of the launcher, its thumbnail too, opens the page with its run', opened.search === '?run=runs/' + runs[0].file && opened.run === runs[0].run.name + ', ' + read[0].system + ', ' + read[0].controlRAM + ' control RAM', JSON.stringify(opened));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
