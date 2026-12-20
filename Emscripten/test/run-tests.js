@@ -1691,11 +1691,13 @@ async function testAppDownloadsAScreenshotNamedAfterTheRun(report, browser, orig
   const { context, page, log } = await openApp(browser, origin);
   await runsPastTheExecutive(page);
   await page.click('#altoScreen');
+  const before = await blackPoints(page, BANNER);
   const shot   = await downloadedScreenshot(page);
-  const banner = { screen: await blackPoints(page, BANNER), png: await blackPointsOfThePNG(page, shot.bytes, BANNER) };
+  const after  = await blackPoints(page, BANNER);
+  const banner = { before, after, png: await blackPointsOfThePNG(page, shot.bytes, BANNER) };
   report.check('app: Screenshot, with the pointer freed from the canvas, downloads the Alto screen as a PNG of 606x808 named after the run file, xmsmall.png',
         shot.name === 'xmsmall.png' && shot.size === '606x808', JSON.stringify({ name: shot.name, size: shot.size }));
-  report.check('app: the screenshot holds the screen: the black points of its banner rows are those of the canvas', banner.screen > 0 && banner.png === banner.screen, JSON.stringify(banner));
+  report.check('app: the screenshot holds the screen: the black points of its banner rows are those of the canvas just before or just after the click, as the Alto runs on meanwhile and its cursor may move', banner.png > 0 && (banner.png === banner.before || banner.png === banner.after), JSON.stringify(banner));
   await openARunFromMyComputer(page, path.join(buildDir, 'app', 'runs', 'games.json'));
   await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('a run from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const local = await downloadedScreenshot(page);
