@@ -192,7 +192,6 @@ void EthernetController::startInput() {
   _incomingPacket.clear();
   _inputState = EthernetInputState::RECEIVER_WAITING;
   _inputBusy  = true;
-  blockEther();
   if (!_inputPollActive) {
     _scheduler->schedule(&_inputPoll, INPUT_POLL_NANOSECONDS);
     _inputPollActive = true;

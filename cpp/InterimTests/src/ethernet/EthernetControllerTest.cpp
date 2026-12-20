@@ -211,12 +211,21 @@ TEST_CASE("EthernetController EISFCT starts the receiver hunting for a packet, w
   PriorityEncoder    wakeups;
   EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
   controller.reset();
-  controller.startf(1);
   controller.startInput();
   CHECK_FALSE(controller.operationDone());
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
   run(scheduler, 100000);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("EthernetController EISFCT only sets input busy, leaving the Ethernet task's wakeup as it is: an I/O command's POST still wakes the task (manual 7.3 EISFCT; Ethernet schematic 216323E sheets 12 and 13: the wakeup sources are levels, EISFCT sets only IBUSY; ContrAlto 2 differs, removing the wakeup)") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  controller.reset();
+  controller.startf(2);
+  controller.startInput();
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
 TEST_CASE("EthernetController clears only its countdown wakeup when the Ethernet task next runs: the task stays awake for the POST of an SIO's I/O command, or for two words received, which come while the countdown wakeup is set (manual 7.3 EWFCT; Ethernet schematic 216323E sheets 12 and 19: WAKEET = POST or DATA or COLL or OCDW, only OCDW cleared while the task is active; ContrAlto 2 differs, clearing every wakeup)") {
