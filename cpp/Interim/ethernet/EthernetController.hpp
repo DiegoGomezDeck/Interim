@@ -82,6 +82,8 @@ private:
 
   void endInput();
 
+  void goInputGone();
+
   void wakeEther();
 
 public:

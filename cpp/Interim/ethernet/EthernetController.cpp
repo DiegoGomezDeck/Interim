@@ -129,8 +129,7 @@ unsigned short EthernetController::readInputFIFO() {
   writeLatchToFIFO();
   if (_fifo.count() < FIFO_WAKEUP_WORDS) {
     if (_inGone) {
-      _inputBusy = false;
-      wakeEther();
+      goInputGone();
     } else {
       blockEther();
     }
@@ -252,6 +251,11 @@ void EthernetController::endInput() {
   _inputState      = EthernetInputState::RECEIVER_DONE;
   _inputPollActive = false;
   _incomingPacket.clear();
+  wakeEther();
+}
+
+void EthernetController::goInputGone() {
+  _inputBusy = false;
   wakeEther();
 }
 
