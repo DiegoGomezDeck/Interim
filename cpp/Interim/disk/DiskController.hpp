@@ -80,7 +80,6 @@ private:
   int                    _wordTimesLeft;
   unsigned short         _kstat;
   bool                   _seclate;
-  bool                   _seclateEnabled;
   bool                   _readyOneShot;
   bool                   _xferoff;
   bool                   _wdinhib;
@@ -123,6 +122,8 @@ private:
   void writeWord();
 
   void startRecordWrite();
+
+  bool stskena() const;
 
   bool wdtskena() const;
 
@@ -190,8 +191,6 @@ public:
   bool strobon() const;
 
   void endStrobe();
-
-  void disableSeclate();
 
   void sectorPulse(long long skew);
 

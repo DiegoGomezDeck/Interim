@@ -3,6 +3,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiskController.hpp"
 #include "disk/DiskUnit.hpp"
+#include "disk/KSECFunctions.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
@@ -105,17 +106,37 @@ TEST_CASE("DiskController sets KSTAT's DATALATE (S[11]) 86 us after a sector pul
   CHECK((controller.kstat() & dataLate) == dataLate);
 }
 
-TEST_CASE("DiskController keeps DATALATE clear when KSEC runs within 86 us of the sector pulse") {
-  const int            seclateCycle = 507;
+TEST_CASE("DiskController keeps DATALATE clear when KSEC BLOCKs within 86 us of the sector mark, as BLOCK.STSKACT clears STSKENA before SECLATE ends and SEQERR is STSKENA.SECLATE (216389H sheet 16 A33, A22 section 2; sheet 17 A42, A54)") {
+  const int            seclateCycle = 506;
   const unsigned short dataLate     = 020;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
-  run(scheduler, seclateCycle);
+  run(scheduler, seclateCycle - 2);
+  controller.blockKSEC();
+  scheduler.cycle();
   CHECK((controller.kstat() & dataLate) == 0);
+}
+
+TEST_CASE("DiskController sets DATALATE when KSEC has not BLOCKed by the end of SECLATE, whether it ran or not, as SEQERR is STSKENA.SECLATE and only BLOCK.STSKACT clears STSKENA (216389H sheet 17 A42, A54; sheet 16 A33, A22 section 2; patent 4148098 col. 18, a timer to ensure timely sector task processing): KSEC BLOCKing at the end of cycle 506 is late, while Interim 62af764 cancelled the window when KSEC was switched to") {
+  const int            seclateCycle = 506;
+  const unsigned short dataLate     = 020;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  KSECFunctions        functions(&controller);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  functions.switchedTo();
+  run(scheduler, seclateCycle - 1);
+  controller.blockKSEC();
+  CHECK((controller.kstat() & dataLate) == dataLate);
 }
 
 TEST_CASE("DiskController keeps DATALATE through the next sector pulse until CLRSTAT, as SEQERR's latch A45 section 2 has only CLRSTAT' at its S' and no sector mark input (216389H sheet 11, sheet 17): with a pack in DP0, KSTAT 27420B after the pulse at the end of cycle 19608, 27400B after CLRSTAT, diverging from ContrAlto 2's DATALATE cleared at each sector pulse") {
@@ -159,7 +180,7 @@ TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKCOMM(transferNow);
   run(scheduler, firstWordCycle - 2);
   CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
@@ -179,7 +200,7 @@ TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKCOMM(transferNow);
   run(scheduler, firstWordCycle - 1);
   CHECK(wakeups.hasWakeup(Task::KWD));
@@ -202,7 +223,7 @@ TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before K
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKCOMM(transferNow);
   run(scheduler, firstWordCycle - 1);
   controller.loadKCOMM(wdinhib);
@@ -221,7 +242,7 @@ TEST_CASE("DiskController keeps DATALATE clear while KWD BLOCKs within each word
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKCOMM(transferNow);
   for (int cycle = 1; cycle < sectorCycles; cycle++) {
     scheduler.cycle();
@@ -245,7 +266,7 @@ TEST_CASE("DiskController does not wake KWD after reset: WDINHIB is set") {
 static unsigned short firstWordRead(Scheduler& scheduler, DiskController& controller) {
   const unsigned short readAfterSync = 0;
   const int            sectorCycles  = 19609;
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKCOMM(readAfterSync);
   for (int cycle = 0; cycle < sectorCycles && controller.kdata() == 0; cycle++) {
     scheduler.cycle();
@@ -753,7 +774,7 @@ TEST_CASE("DiskController writing a record with WFFO set starts when KDATA_ give
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKADR(writeHeader);
   controller.loadKDATA(syncWord);
   controller.loadKCOMM(transferNow);
@@ -779,7 +800,7 @@ TEST_CASE("DiskController _KDATA gives back, while writing, the word KDATA_ load
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKADR(writeHeader);
   controller.loadKCOMM(transferNow);
   controller.loadKDATA(word);
@@ -942,11 +963,11 @@ TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it sele
   CHECK(firstWordRead(scheduler, controller) == dp1Head1Word);
 }
 
-TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selecting a drive that is not ready and holds it through the sector pulses until CLRSTAT, as A45 section 1 samples READY' at every SYSCLKA' and only CLRSTAT' clears it (216389H sheet 11): KSTAT 17440B right after KADR_ selects DP1 with no pack, 27440B after the pulse at the end of cycle 19608 with DP0 selected again, 27400B after CLRSTAT, diverging from ContrAlto 2's NOTRDY recomputed at each pulse, 17400B and 27400B") {
+TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selecting a drive that is not ready and holds it through the sector pulses until CLRSTAT, as A45 section 1 samples READY' at every SYSCLKA' and only CLRSTAT' clears it (216389H sheet 11): KSTAT 17440B right after KADR_ selects DP1 with no pack, 27460B after the pulse at the end of cycle 19608 with DP0 selected again, DATALATE too since ERRWAKE keeps STSKENA set when SECLATE ends (sheets 16 and 17; Interim 62af764: 27440B), 27400B after CLRSTAT, diverging from ContrAlto 2's NOTRDY recomputed at each pulse, 17400B and 27400B") {
   const unsigned short a14             = 02;
   const int            sector2Cycle    = 19608;
   const unsigned short sector1NotReady = 017440;
-  const unsigned short sector2NotReady = 027440;
+  const unsigned short sector2NotReady = 027460;
   const unsigned short sector2Clear    = 027400;
   DiskPackFake         pack;
   Scheduler            scheduler;
@@ -955,7 +976,7 @@ TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selec
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKDATA(a14);
   controller.loadKADR(0);
   CHECK(controller.kstat() == sector1NotReady);
@@ -1019,7 +1040,7 @@ TEST_CASE("DiskController ERRWAKE wakes KSEC 2.07 ms after a CLRSTAT while the s
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKDATA(a14);
   controller.loadKADR(0);
   controller.clrstat();
@@ -1039,7 +1060,7 @@ TEST_CASE("DiskController CLRSTAT with the selected drive ready starts no ERRWAK
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.clrstat();
   controller.blockKSEC();
   run(scheduler, sector2Cycle - 2);
@@ -1059,7 +1080,7 @@ TEST_CASE("DiskController gives no sector mark while the selected drive has no p
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.loadKDATA(a14);
   controller.loadKADR(0);
   run(scheduler, clrstatCycle - 1);
@@ -1083,7 +1104,7 @@ TEST_CASE("DiskController passes a pack change in the selected drive through not
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.clrstat();
   controller.blockKSEC();
   controller.loadPack(DiskUnit::DP0, &otherPack);
@@ -1105,7 +1126,7 @@ TEST_CASE("DiskController leaves NOTRDY clear and KSEC asleep when the pack of t
   controller.loadPack(DiskUnit::DP1, &pack1);
   controller.reset();
   scheduler.cycle();
-  controller.disableSeclate();
+  controller.blockKSEC();
   controller.clrstat();
   controller.blockKSEC();
   controller.loadPack(DiskUnit::DP1, &otherPack);
@@ -1188,7 +1209,7 @@ TEST_CASE("DiskController restored from a snapshot taken between a word time and
   DiskRig              saved;
   DiskRig              restored;
   saved.scheduler.cycle();
-  saved.controller.disableSeclate();
+  saved.controller.blockKSEC();
   saved.controller.loadKCOMM(transferNow);
   run(saved.scheduler, firstWordCycle);
   REQUIRE(saved.wakeups.hasWakeup(Task::KWD));
@@ -1219,7 +1240,7 @@ TEST_CASE("DiskController restored from a snapshot taken after SECLATE wakes KWD
   DiskRig              saved;
   DiskRig              restored;
   saved.scheduler.cycle();
-  saved.controller.disableSeclate();
+  saved.controller.blockKSEC();
   saved.controller.loadKCOMM(transferNow);
   run(saved.scheduler, firstWordCycle);
   REQUIRE(saved.wakeups.hasWakeup(Task::KWD));
@@ -1238,7 +1259,7 @@ TEST_CASE("DiskController restored from a snapshot while the ready one-shot a CL
   saved.controller.loadPack(DiskUnit::DP1, NULL);
   restored.controller.loadPack(DiskUnit::DP1, NULL);
   saved.scheduler.cycle();
-  saved.controller.disableSeclate();
+  saved.controller.blockKSEC();
   saved.controller.loadKDATA(a14);
   saved.controller.loadKADR(0);
   saved.controller.clrstat();

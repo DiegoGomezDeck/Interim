@@ -15,5 +15,4 @@ void KSECFunctions::block() {
 }
 
 void KSECFunctions::switchedTo() {
-  _controller->disableSeclate();
 }

@@ -36,7 +36,6 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _wordTimesLeft(0),
   _kstat(0),
   _seclate(false),
-  _seclateEnabled(false),
   _readyOneShot(false),
   _xferoff(true),
   _wdinhib(true),
@@ -289,17 +288,12 @@ void DiskController::endSeek(DiskUnit unit) {
   _restore = false;
 }
 
-void DiskController::disableSeclate() {
-  _seclateEnabled = false;
-}
-
 void DiskController::sectorPulse(long long skew) {
   nextSector();
   _scheduler->schedule(&_sectorPulse, SECTOR_NANOSECONDS - skew);
   if (_selectedDrive->isLoaded()) {
     setSTSKENA();
-    _seclate        = false;
-    _seclateEnabled = true;
+    _seclate = false;
     _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS - skew);
     return;
   }
@@ -385,13 +379,17 @@ void DiskController::carry() {
   }
 }
 
+bool DiskController::stskena() const {
+  return _wakeups->hasWakeup(Task::KSEC);
+}
+
 bool DiskController::wdtskena() const {
   return !_wdinhib && _wakeups->hasWakeup(Task::KWD);
 }
 
 void DiskController::seclate(long long skew) {
   startWordTimes(SECLATE_NANOSECONDS, skew);
-  if (_seclateEnabled) {
+  if (stskena()) {
     _seclate = true;
     setKSTAT(DATALATE);
   }
@@ -414,7 +412,6 @@ void DiskController::saveTo(SnapshotWriter* writer) const {
   writer->writeInt(_wordTimesLeft);
   writer->writeWord(_kstat);
   writer->writeBool(_seclate);
-  writer->writeBool(_seclateEnabled);
   writer->writeBool(_readyOneShot);
   writer->writeBool(_xferoff);
   writer->writeBool(_wdinhib);
@@ -444,7 +441,6 @@ void DiskController::restoreFrom(SnapshotReader* reader) {
   _wordTimesLeft     = reader->readInt();
   _kstat             = reader->readWord();
   _seclate           = reader->readBool();
-  _seclateEnabled    = reader->readBool();
   _readyOneShot      = reader->readBool();
   _xferoff           = reader->readBool();
   _wdinhib           = reader->readBool();
