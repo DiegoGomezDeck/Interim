@@ -188,13 +188,13 @@ void EthernetController::transmitWord() {
       wakeEther();
     }
   } else if (!_checksumTransmitted) {
-    _transceiver->transmit(UNCOMPUTED_CHECKSUM);
+    _transceiver->transmit(EthernetPacket::UNCOMPUTED_CHECKSUM);
     _checksumTransmitted = true;
   } else {
     endOutput();
     return;
   }
-  _scheduler->reschedule(&_transmission, WORD_NANOSECONDS);
+  _scheduler->reschedule(&_transmission, EthernetTiming::WORD_NANOSECONDS);
 }
 
 void EthernetController::endOutput() {
@@ -257,7 +257,7 @@ void EthernetController::writeLatchToFIFO() {
 unsigned short EthernetController::nextIncomingWord() {
   const int index = _incomingWord;
   _incomingWord++;
-  return index < _incomingPacket.length() ? _incomingPacket.word(index) : UNCOMPUTED_CHECKSUM;
+  return index < _incomingPacket.length() ? _incomingPacket.word(index) : EthernetPacket::UNCOMPUTED_CHECKSUM;
 }
 
 bool EthernetController::isIncomingPacketDone() const {

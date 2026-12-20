@@ -10,10 +10,10 @@
 #include "ethernet/EthernetInputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/EthernetPacketArrival.hpp"
+#include "ethernet/EthernetTiming.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketTransceiver.hpp"
-#include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/WordFIFO.hpp"
 
@@ -25,11 +25,7 @@ private:
   static const int            FIFO_FULL_FOR_OUTPUT     = 15;
   static const int            FIFO_FULL_FOR_INPUT      = 15;
   static const int            FIFO_WAKEUP_WORDS        = 2;
-  static const int            BIT_CYCLES               = 2;
-  static const int            WORD_BITS                = 16;
-  static const long long      WORD_NANOSECONDS         = BIT_CYCLES * WORD_BITS * AltoTiming::CYCLE_NANOSECONDS;
   static const long long      INPUT_POLL_NANOSECONDS   = 5400;
-  static const unsigned short UNCOMPUTED_CHECKSUM      = 0177777;
   static const unsigned short STATUS_ALWAYS_SET        = 0177700;
   static const unsigned short NO_DATA_LATE             = 040;
   static const unsigned short NO_COLLISION             = 020;

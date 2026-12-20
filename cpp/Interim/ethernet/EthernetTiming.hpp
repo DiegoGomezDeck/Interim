@@ -1,0 +1,17 @@
+#ifndef EthernetTiming_hpp
+#define EthernetTiming_hpp
+
+#include "timing/AltoTiming.hpp"
+
+
+class EthernetTiming {
+public:
+  static const int       BIT_CYCLES       = 2;
+  static const int       WORD_BITS        = 16;
+  static const int       WORD_CYCLES      = BIT_CYCLES * WORD_BITS;
+  static const long long WORD_NANOSECONDS = WORD_CYCLES * AltoTiming::CYCLE_NANOSECONDS;
+
+};
+
+
+#endif
