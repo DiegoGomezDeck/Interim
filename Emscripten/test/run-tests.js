@@ -4,6 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const zlib = require('zlib');
 const { WebKitDriver } = require('./WebKitDriver');
 const { ParallelChecks } = require('./ParallelChecks');
 
@@ -104,6 +105,15 @@ const ALTO_I_DATE_PROMPT_ROWS = { top: 0, bottom: 808 };
 const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
 const GAMES = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'games.dsk');
 const MASTSTLK = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', 'maststlk.dsk');
+const SPRUCE_SERVER = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', 'spruce-server.dsk');
+const SPRUCE_SERVER_T300 = path.join(RESOURCES, 'restricted', 'disks', 'trident', 'spruce-server.dsk300');
+const T80_IMAGE_BYTES = 76063950;
+const SPRUCE_TYPED_CYCLE = 300000000;
+const SPRUCE_GONE_CYCLE = 340000000;
+const SPRUCE_BANNER_ROWS = { top: 25, bottom: 35 };
+const SPRUCE_BANNER_POINTS = 212;
+const EXECUTIVE_HEADER_ROWS = { top: 80, bottom: 105 };
+const SPRUCE_TIMEOUT_MILLIS = 180000;
 
 const EXECUTIVE_CYCLE = 60000000;
 const RESET_CYCLE = 5000000;
@@ -598,7 +608,9 @@ const WRONG_RUNS = [
   { file: 'unlabelled.json', body: JSON.stringify({ name: 'Unlabelled', drive0: null, commands: [{ label: 'Help', text: '?' }, { text: '?' }] }), status: 'Not started: the run runs/unlabelled.json has command 2 without a label or a text: a command has both, as strings', what: 'a command with no label' },
   { file: 'untyped.json', body: JSON.stringify({ name: 'Untyped', drive0: null, commands: [{ label: 'Help', text: '' }] }), status: 'Not started: the run runs/untyped.json has command 1 without a label or a text: a command has both, as strings', what: 'a command with an empty text' },
   { file: 'listed.json', body: JSON.stringify({ name: 'Listed', drive0: null, commands: ['?'] }), status: 'Not started: the run runs/listed.json is not JSON (expected { at character 44)', what: 'a command that is not an object, as RunJSON reads a list of commands only as one of flat objects' },
-  { file: 'said.json', body: JSON.stringify({ name: 'Said', featured: 'yes', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }), status: 'Not started: the run runs/said.json says featured "yes": it is true or false', what: 'a featured other than true or false, which RunJSON refuses as the launcher does' }
+  { file: 'said.json', body: JSON.stringify({ name: 'Said', featured: 'yes', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }), status: 'Not started: the run runs/said.json says featured "yes": it is true or false', what: 'a featured other than true or false, which RunJSON refuses as the launcher does' },
+  { file: 'trident-true.json', body: JSON.stringify({ name: 'Trident true', drive0: null, trident2: true }), status: 'Not started: the run runs/trident-true.json says trident2 true: it names a Trident pack, or null', what: 'a Trident drive that is neither a pack nor null' },
+  { file: 'trident-list.json', body: JSON.stringify({ name: 'Trident list', drive0: null, trident0: [] }), status: 'Not started: the run runs/trident-list.json says trident0 a list: it names a Trident pack, or null', what: 'a Trident drive that is a list' }
 ];
 
 async function testAppSaysWhatIsWrongWithARun(report, browser, origin) {
@@ -1416,9 +1428,9 @@ async function testAppStartsTheAltoWithTheHostAddressOfItsRun(report, browser, o
   await statusOnceSettled(page);
   await page.evaluate(() => {
     const startAlto = Module.startAlto;
-    Module.startAlto = function(promFolder, system, controlRAM, hostAddress, drive0, drive1) {
+    Module.startAlto = function(promFolder, system, controlRAM, hostAddress, drive0, drive1, tridents) {
       window.startedHostAddress = hostAddress;
-      return startAlto(promFolder, system, controlRAM, hostAddress, drive0, drive1);
+      return startAlto(promFolder, system, controlRAM, hostAddress, drive0, drive1, tridents);
     };
   });
   const server   = await hostAddressStarted(page, { name: 'FTP server', hostAddress: '123', drive0: null });
@@ -1534,6 +1546,83 @@ async function testAppSaysItCannotFetchThePack(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/nope.json', [['**/runs/nope.json', servedRun(runWith('contralto2/Disks/nope.dsk', null))]]);
   const status = await statusOnceSettled(page);
   report.check('app: says it cannot fetch the pack of the run from its folder under restricted/ when it is not there', status.startsWith('Not started: cannot fetch the pack nope.dsk from restricted/contralto2/Disks/ ('), JSON.stringify(status));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function servedGzip(bytes) {
+  return route => route.fulfill({ status: 200, contentType: 'application/gzip', body: zlib.gzipSync(bytes) });
+}
+
+const TRIDENT_RUN = { name: 'Trident run', controlRAM: '1K', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null, trident0: 'blank T-80', trident1: 'disks/trident/test.dsk80', trident2: null };
+
+async function testAppConnectsATridentBoardForARunWithTridentDrives(report, browser, origin) {
+  if (!resourcesPresent()) {
+    report.log('SKIP app: connects a Trident board for a run that names Trident drives (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const routes = [['**/runs/trident.json', servedRun(TRIDENT_RUN)], ['**/restricted/disks/trident/test.dsk80.gz', servedGzip(Buffer.alloc(T80_IMAGE_BYTES))]];
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/trident.json', routes);
+  const status = await statusOnceSettled(page);
+  const packs  = log.requests.filter(request => request.includes('/disks/trident/'));
+  report.check('app: a run that names Trident drives fetches the gzip-compressed image of each Trident pack it names, test.dsk80.gz from restricted/disks/trident/, makes a blank T-80 for "blank T-80", and says which pack each Trident drive holds',
+        status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: none. Trident 0: blank T-80. Trident 1: disks/trident/test.dsk80.' && JSON.stringify(packs) === '["/app/restricted/disks/trident/test.dsk80.gz"]', JSON.stringify({ status, packs }));
+  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const halt      = await page.evaluate(() => window.interimHalt);
+  report.check('app: with a Trident board, runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify(halt));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testAppSaysItCannotFetchATridentPack(report, browser, origin) {
+  if (!resourcesPresent()) {
+    report.log('SKIP app: says it cannot fetch a Trident pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/trident.json', [['**/runs/trident.json', servedRun(TRIDENT_RUN)], ['**/restricted/disks/trident/test.dsk80.gz', notFound]]);
+  const status = await statusOnceSettled(page);
+  report.check('app: says it cannot fetch the compressed image of a Trident pack from its folder under restricted/ when it is not there', status.startsWith('Not started: cannot fetch the pack test.dsk80.gz from restricted/disks/trident/ ('), JSON.stringify(status));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function spruceResourcesPresent() {
+  return promFiles().every(file => fs.existsSync(file)) && fs.existsSync(SPRUCE_SERVER) && fs.existsSync(SPRUCE_SERVER_T300);
+}
+
+async function testAppRunsSpruceWithItsTridentPack(report, browser, origin) {
+  if (!spruceResourcesPresent()) {
+    report.log('SKIP app: runs Spruce with spruce-server.dsk300 in Trident drive 0 (no PROMs, spruce-server.dsk or spruce-server.dsk300 in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const routes = [['**/restricted/disks/trident/spruce-server.dsk300.gz', servedGzip(fs.readFileSync(SPRUCE_SERVER_T300))]];
+  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/spruce-server-trident.json', routes);
+  await page.waitForFunction(() => !document.getElementById('altoStatus').textContent.startsWith('Fetching'), null, { timeout: SPRUCE_TIMEOUT_MILLIS }).catch(() => null);
+  const status = await page.textContent('#altoStatus');
+  report.check('app: the spruce-server-trident run fetches spruce-server.dsk300.gz and runs spruce-server.dsk with spruce-server.dsk300 in Trident drive 0',
+        status === 'Running. Drive 0: disks/diablo/good/spruce-server.dsk. Drive 1: none. Trident 0: disks/trident/spruce-server.dsk300.', JSON.stringify(status));
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, SPRUCE_TYPED_CYCLE, { timeout: SPRUCE_TIMEOUT_MILLIS }).catch(() => null);
+  await page.evaluate(() => Module.typeOnAlto('spruce\r'));
+  const handle = await page.waitForFunction(([banner, points, header, cycles]) => {
+    const canvas = document.getElementById('altoScreen');
+    const black  = rows => {
+      const data = canvas.getContext('2d').getImageData(0, rows.top, canvas.width, rows.bottom - rows.top).data;
+      let points = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        points += data[i] === 0 ? 1 : 0;
+      }
+      return points;
+    };
+    const shown = black(banner) === points && black(header) === 0;
+    const over  = Module.altoCycles() > cycles || window.interimHalt !== undefined;
+    return shown || over ? { banner: shown, cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt, screen: canvas.toDataURL() } : false;
+  }, [SPRUCE_BANNER_ROWS, SPRUCE_BANNER_POINTS, EXECUTIVE_HEADER_ROWS, SPRUCE_GONE_CYCLE], { timeout: SPRUCE_TIMEOUT_MILLIS, polling: 'raf' }).catch(() => null);
+  const shown = handle === null ? { banner: false, cycles: 0, halt: null, screen: '' } : await handle.jsonValue();
+  const png   = path.join(buildDir, 'spruce-server-trident.png');
+  fs.writeFileSync(png, Buffer.from(shown.screen.split(',')[1] || '', 'base64'));
+  report.log('app: Spruce\'s screen is in ' + png);
+  report.check('app: Spruce, typed at the Executive at cycle ' + SPRUCE_TYPED_CYCLE + ', clears the Executive and shows its banner line below >Spruce.RUN, the 212 black points of Spruce Server 11.2 in the screen of the core test, before ' + SPRUCE_GONE_CYCLE + ', with no halt, as the core does with this pack',
+        shown.banner && shown.halt === null, JSON.stringify({ cycles: shown.cycles, halt: shown.halt }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -2226,7 +2315,8 @@ function longChecks(browser, origin) {
   return [
     report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
     ...SMALLTALK_80_RUNS.map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
-    report => testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin)
+    report => testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin),
+    report => testAppRunsSpruceWithItsTridentPack(report, browser, origin)
   ];
 }
 
@@ -2292,6 +2382,8 @@ function independentChecks(browser, origin, long) {
     report => testAppBootsARunWithAPackInDrive1(report, browser, origin),
     report => testAppSaysItBootsNothingWithNoPackInDrive0(report, browser, origin),
     report => testAppSaysItCannotFetchThePack(report, browser, origin),
+    report => testAppConnectsATridentBoardForARunWithTridentDrives(report, browser, origin),
+    report => testAppSaysItCannotFetchATridentPack(report, browser, origin),
     report => testAppResetsTheAltoWhenADriveChanges(report, browser, origin),
     report => testAppBootsAPackFromTheUsersComputer(report, browser, origin),
     report => testAppDownloadsThePackOfADrive(report, browser, origin),

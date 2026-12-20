@@ -35,6 +35,7 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("drive0", run.drive0());
   object.set("drive1", run.drive1());
   object.set("featured", run.featured());
+  object.set("tridents", tridentsOf(run.tridents()));
   object.set("commands", commandsOf(run.commands()));
   return object;
 }
@@ -47,6 +48,14 @@ val RunObject_Emscripten::commandsOf(const std::vector<RunCommand>& commands) {
     object.set("text", commands[index].text());
     object.set("typed", commands[index].typed());
     list.call<void>("push", object);
+  }
+  return list;
+}
+
+val RunObject_Emscripten::tridentsOf(const std::vector<std::string>& tridents) {
+  val list = val::array();
+  for (size_t drive = 0; drive < tridents.size(); drive++) {
+    list.call<void>("push", tridents[drive]);
   }
   return list;
 }

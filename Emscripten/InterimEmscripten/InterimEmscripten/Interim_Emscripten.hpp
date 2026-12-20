@@ -13,6 +13,7 @@
 #include "session/InterimSessionHost.hpp"
 #include "session/Speed.hpp"
 #include "system/AltoSystem.hpp"
+#include "trident/TridentPack.hpp"
 
 #include <string>
 
@@ -34,6 +35,10 @@ public:
   ~Interim_Emscripten();
 
   void loadPack(DiskUnit unit, DiskPack* pack);
+
+  void connectTrident();
+
+  void loadTridentPack(int drive, TridentPack* pack);
 
   void start();
 

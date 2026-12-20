@@ -7,6 +7,7 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "files/TridentPackFiles.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
 
@@ -22,20 +23,23 @@ using emscripten::val;
 
 static const char* const CANVAS_ID = "altoScreen";
 
-static PROMImageFiles*     proms = NULL;
-static DiskPackFile*       pack0 = NULL;
-static DiskPackFile*       pack1 = NULL;
-static Interim_Emscripten* alto  = NULL;
+static PROMImageFiles*     proms        = NULL;
+static DiskPackFile*       pack0        = NULL;
+static DiskPackFile*       pack1        = NULL;
+static TridentPackFiles*   tridentPacks = NULL;
+static Interim_Emscripten* alto         = NULL;
 
 static void forgetAlto() {
   delete alto;
   delete pack0;
   delete pack1;
+  delete tridentPacks;
   delete proms;
-  alto  = NULL;
-  pack0 = NULL;
-  pack1 = NULL;
-  proms = NULL;
+  alto         = NULL;
+  pack0        = NULL;
+  pack1        = NULL;
+  tridentPacks = NULL;
+  proms        = NULL;
 }
 
 static DiskPackFile* loadPack(DiskUnit unit, const std::string& diskPath) {
@@ -47,17 +51,33 @@ static DiskPackFile* loadPack(DiskUnit unit, const std::string& diskPath) {
   return pack;
 }
 
-static void createAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path) {
+static void connectTrident(const std::vector<std::string>& tridents) {
+  tridentPacks = new TridentPackFiles(tridents);
+  if (tridents.empty()) {
+    return;
+  }
+  alto->connectTrident();
+  for (int drive = 0; drive < tridentPacks->drives(); drive++) {
+    if (tridentPacks->pack(drive) != NULL) {
+      alto->loadTridentPack(drive, tridentPacks->pack(drive));
+    }
+  }
+}
+
+static void createAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path,
+                       const std::vector<std::string>& tridents) {
   proms = new PROMImageFiles(promFolder);
   alto  = new Interim_Emscripten(CANVAS_ID, proms, &SystemName::named(system), &ControlRAMSize::named(controlRAM), hostAddress);
   pack0 = loadPack(DiskUnit::DP0, disk0Path);
   pack1 = loadPack(DiskUnit::DP1, disk1Path);
+  connectTrident(tridents);
 }
 
-static std::string startAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path) {
+static std::string startAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path,
+                             const val& tridents) {
   forgetAlto();
   try {
-    createAlto(promFolder, system, controlRAM, hostAddress, disk0Path, disk1Path);
+    createAlto(promFolder, system, controlRAM, hostAddress, disk0Path, disk1Path, emscripten::vecFromJSArray<std::string>(tridents));
   }
   catch (const std::exception& failure) {
     forgetAlto();

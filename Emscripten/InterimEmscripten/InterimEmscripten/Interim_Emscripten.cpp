@@ -30,6 +30,14 @@ void Interim_Emscripten::loadPack(DiskUnit unit, DiskPack* pack) {
   _session.loadPack(unit, pack);
 }
 
+void Interim_Emscripten::connectTrident() {
+  _session.connectTrident();
+}
+
+void Interim_Emscripten::loadTridentPack(int drive, TridentPack* pack) {
+  _session.loadTridentPack(drive, pack);
+}
+
 void Interim_Emscripten::start() {
   const int  browserFrameRate = 0;
   const bool simulateInfinite = false;

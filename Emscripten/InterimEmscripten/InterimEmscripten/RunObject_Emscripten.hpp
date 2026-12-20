@@ -16,6 +16,8 @@ private:
 
   static emscripten::val commandsOf(const std::vector<RunCommand>& commands);
 
+  static emscripten::val tridentsOf(const std::vector<std::string>& tridents);
+
   static emscripten::val problem(const std::string& problem);
 
 public:

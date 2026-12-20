@@ -139,6 +139,9 @@
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var REVOKE_MILLIS      = 60000;
       var NO_RUN_SCREENSHOT  = "alto.png";
+      var BLANK_TRIDENTS     = ["blank T-80", "blank T-300"];
+      var TRIDENT_PATH       = "/trident";
+      var COMPRESSED         = ".gz";
       var DRIVES             = [
         { path: "/drive0.dsk", pack: "altoPack0", choose: "altoChoose0", file: "altoDriveFile0", download: "altoDownload0" },
         { path: "/drive1.dsk", pack: "altoPack1", choose: "altoChoose1", file: "altoDriveFile1", download: "altoDownload1" }
@@ -169,6 +172,28 @@
 
       function drivesText(packs) {
         return packs.map(function(pack, unit) { return " Drive " + unit + ": " + packText(pack) + "."; }).join("");
+      }
+
+      function tridentsText(tridents) {
+        return tridents.map(function(name, drive) { return name ? " Trident " + drive + ": " + name + "." : ""; }).join("");
+      }
+
+      function isBlankTrident(name) {
+        return BLANK_TRIDENTS.indexOf(name) >= 0;
+      }
+
+      function writeTrident(pack, drive) {
+        var name = chosenRun.tridents[drive];
+        if (!pack) {
+          return name;
+        }
+        var path = TRIDENT_PATH + drive + name.substring(name.lastIndexOf("."));
+        writeFile(path, pack.buffer);
+        return path;
+      }
+
+      function forgetTridentFiles(paths) {
+        paths.filter(function(path) { return path.indexOf(TRIDENT_PATH) === 0; }).forEach(function(path) { Module.FS.unlink(path); });
       }
 
       function localPackText(packs) {
@@ -249,12 +274,14 @@
         document.getElementById("altoScreen").focus();
       }
 
-      function start(proms, packs) {
+      function start(proms, packs, tridentPacks) {
         Module.FS.mkdirTree(PROM_FOLDER);
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
-        var paths   = packs.map(writePack);
-        var failure = Module.startAlto(PROM_FOLDER, chosenRun.system, chosenRun.controlRAM, chosenRun.hostAddress, paths[0], paths[1]);
-        showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
+        var paths    = packs.map(writePack);
+        var tridents = tridentPacks.map(writeTrident);
+        var failure  = Module.startAlto(PROM_FOLDER, chosenRun.system, chosenRun.controlRAM, chosenRun.hostAddress, paths[0], paths[1], tridents);
+        forgetTridentFiles(tridents);
+        showStatus(failure === "" ? "Running." + drivesText(packs) + tridentsText(chosenRun.tridents) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
         showDownloads(failure === "" ? packs : []);
         showScreenshot(failure === "");
         showCommands(failure === "");
@@ -339,16 +366,28 @@
         return Promise.all(sources.map(function(source) { return source.load(); }));
       }
 
+      function fetchedTridents(tridents) {
+        return tridents.filter(function(name) { return name && !isBlankTrident(name); });
+      }
+
+      function loadTrident(name) {
+        return name && !isBlankTrident(name) ? fetchPack(name + COMPRESSED) : Promise.resolve(null);
+      }
+
+      function loadTridents(tridents) {
+        return Promise.all(tridents.map(loadTrident));
+      }
+
       function boot() {
         var attempt = ++boots;
         var latest  = function() { return attempt === boots; };
-        var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean);
+        var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean).concat(fetchedTridents(chosenRun.tridents));
         showDownloads([]);
         showScreenshot(false);
         showCommands(false);
         showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " ...");
         fetchPROMs(chosenRun.system)
-          .then(function(proms) { return loadPacks(packSources).then(function(packs) { if (latest()) { start(proms, packs); } }); })
+          .then(function(proms) { return Promise.all([loadPacks(packSources), loadTridents(chosenRun.tridents)]).then(function(loaded) { if (latest()) { start(proms, loaded[0], loaded[1]); } }); })
           .catch(function(failure) { if (latest()) { showStatus("Not started: " + failure.message); } });
       }
 
