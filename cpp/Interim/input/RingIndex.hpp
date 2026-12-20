@@ -8,14 +8,16 @@ private:
   int       _first;
   int       _count;
 
-  int slot(int index) const;
-
 public:
   explicit RingIndex(int capacity);
 
   bool isEmpty() const;
 
   bool isFull() const;
+
+  int count() const;
+
+  int slot(int index) const;
 
   int firstSlot() const;
 
@@ -24,6 +26,8 @@ public:
   int addSlot();
 
   void removeFirst();
+
+  void clear();
 
 };
 

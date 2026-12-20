@@ -20,6 +20,10 @@ bool RingIndex::isFull() const {
   return _count == _capacity;
 }
 
+int RingIndex::count() const {
+  return _count;
+}
+
 int RingIndex::firstSlot() const {
   return _first;
 }
@@ -37,4 +41,9 @@ int RingIndex::addSlot() {
 void RingIndex::removeFirst() {
   _first = slot(1);
   _count--;
+}
+
+void RingIndex::clear() {
+  _first = 0;
+  _count = 0;
 }
