@@ -89,3 +89,35 @@ bool Registers::carry() const {
 void Registers::loadCARRY(bool carry) {
   _carry = carry;
 }
+
+void Registers::saveTo(SnapshotWriter* writer) const {
+  for (int rsel = 0; rsel < R_COUNT; rsel++) {
+    writer->writeWord(_r[rsel]);
+  }
+  for (int s = 0; s < S_COUNT; s++) {
+    writer->writeWord(_s[s]);
+  }
+  writer->writeWord(_t);
+  writer->writeWord(_l);
+  writer->writeWord(_m);
+  writer->writeWord(_ir);
+  writer->writeBool(_aluc0);
+  writer->writeBool(_skip);
+  writer->writeBool(_carry);
+}
+
+void Registers::restoreFrom(SnapshotReader* reader) {
+  for (int rsel = 0; rsel < R_COUNT; rsel++) {
+    _r[rsel] = reader->readWord();
+  }
+  for (int s = 0; s < S_COUNT; s++) {
+    _s[s] = reader->readWord();
+  }
+  _t     = reader->readWord();
+  _l     = reader->readWord();
+  _m     = reader->readWord();
+  _ir    = reader->readWord();
+  _aluc0 = reader->readBool();
+  _skip  = reader->readBool();
+  _carry = reader->readBool();
+}

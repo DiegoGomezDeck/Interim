@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "cpu/Registers.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int R_COUNT = 32;
@@ -82,4 +83,32 @@ TEST_CASE("Registers keep the S registers of the Alto II RAM board, 8 banks of 3
   CHECK(registers.s(0, rsel) == zero);
   CHECK(registers.s(bank, 0) == zero);
   CHECK(registers.r(rsel) == zero);
+}
+
+TEST_CASE("Registers restored from a snapshot hold the R, S, T, L, M and IR registers and the ALUC0, SKIP and CARRY flip flops they were saved with") {
+  Registers saved;
+  saved.loadR(0, 01);
+  saved.loadR(31, 0177777);
+  saved.loadS(0, 1, 02);
+  saved.loadS(7, 31, 03);
+  saved.loadT(04);
+  saved.loadL(05);
+  saved.loadM(06);
+  saved.loadIR(07);
+  saved.loadALUC0(true);
+  saved.loadSKIP(true);
+  saved.loadCARRY(true);
+  Registers restored;
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.r(0) == 01);
+  CHECK(restored.r(31) == 0177777);
+  CHECK(restored.s(0, 1) == 02);
+  CHECK(restored.s(7, 31) == 03);
+  CHECK(restored.t() == 04);
+  CHECK(restored.l() == 05);
+  CHECK(restored.m() == 06);
+  CHECK(restored.ir() == 07);
+  CHECK(restored.aluc0());
+  CHECK(restored.skip());
+  CHECK(restored.carry());
 }

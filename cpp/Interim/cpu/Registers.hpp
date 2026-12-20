@@ -1,6 +1,9 @@
 #ifndef Registers_hpp
 #define Registers_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
 
 class Registers {
 private:
@@ -56,6 +59,10 @@ public:
   bool carry() const;
 
   void loadCARRY(bool carry);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 
