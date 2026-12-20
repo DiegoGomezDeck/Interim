@@ -12,9 +12,12 @@ private:
   static const int            PARITY_ERROR_SHIFT = 9;
   static const int            PARITY_BIT_SHIFT   = 8;
   static const int            SYNDROME_SHIFT     = 2;
+  static const unsigned short ALL_ONES           = 0177777;
+  static const unsigned short ERROR_CORRECTION   = 0000002;
 
   unsigned short _mear;
   unsigned short _mesr;
+  unsigned short _mecr;
   bool           _error;
 
   static unsigned short errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank);
@@ -29,6 +32,10 @@ public:
   unsigned short readMESR() const;
 
   void storeMESR();
+
+  void storeMECR(unsigned short word);
+
+  unsigned int corrected(unsigned int doubleWord, unsigned short checkBits) const;
 
 };
 

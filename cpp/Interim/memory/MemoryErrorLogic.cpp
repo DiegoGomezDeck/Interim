@@ -7,6 +7,7 @@
 MemoryErrorLogic::MemoryErrorLogic() :
   _mear(0),
   _mesr(NO_ERROR),
+  _mecr(ALL_ONES),
   _error(false)
 {
 }
@@ -41,4 +42,12 @@ unsigned short MemoryErrorLogic::readMESR() const {
 void MemoryErrorLogic::storeMESR() {
   _mesr  = NO_ERROR;
   _error = false;
+}
+
+void MemoryErrorLogic::storeMECR(unsigned short word) {
+  _mecr = word;
+}
+
+unsigned int MemoryErrorLogic::corrected(unsigned int doubleWord, unsigned short checkBits) const {
+  return (_mecr & ERROR_CORRECTION) != 0 ? HammingCode::corrected(doubleWord, checkBits) : doubleWord;
 }

@@ -19,6 +19,8 @@ private:
   static const int            BANK_MASK          = 3;
   static const int            MEAR_ADDRESS       = 0177024;
   static const int            MESR_ADDRESS       = 0177025;
+  static const int            MECR_ADDRESS       = 0177026;
+  static const int            ODD_WORD           = 1;
 
   IOArea* const    _ioArea;
   MemoryBoards     _boards;
@@ -34,6 +36,8 @@ private:
   int boardAddress(int address, Task task, bool extended) const;
 
   void store(int boardAddress, unsigned short word);
+
+  static unsigned short wordOf(unsigned int doubleWord, int address);
 
   void clearBankRegisters();
 

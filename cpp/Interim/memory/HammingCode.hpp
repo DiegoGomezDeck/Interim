@@ -16,6 +16,8 @@ private:
   static const unsigned int A65             = 0xED380000u;
   static const unsigned int A74             = 0x000265B4u;
   static const int          PARITY_BIT_SIZE = 1;
+  static const int          DATA_BITS       = 32;
+  static const int          LAST_DATA_BIT   = 31;
 
   static int odd(unsigned int doubleWord, unsigned int chip);
 
@@ -37,6 +39,8 @@ public:
   static bool parityError(unsigned int doubleWord, unsigned short checkBits);
 
   static int badBit(int syndrome);
+
+  static unsigned int corrected(unsigned int doubleWord, unsigned short checkBits);
 
 };
 

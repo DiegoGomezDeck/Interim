@@ -221,3 +221,30 @@ TEST_CASE("XMMainMemory keeps the first error in MEAR and MESR until a store to 
   CHECK(memory.read(mear) == failing);
   CHECK(memory.read(mesr) == firstError);
 }
+
+TEST_CASE("XMMainMemory corrects a single-bit error on fetch when MECR[14] is one and delivers the stored word when it is zero, and never a double-bit error; MECR is write-only and reads 0 (manual 5.5; audit CM-14)") {
+  const int            mecr         = 0177026;
+  const unsigned short allOnes      = 0177777;
+  const unsigned short noCorrection = 0177775;
+  const unsigned short zero         = 0;
+  const int            single       = 01234;
+  const int            doubled      = 01237;
+  const unsigned short word         = 0123456;
+  const unsigned short bit5         = 0002000;
+  const unsigned short bits5And6    = 0003000;
+  const unsigned short singleError  = 0121456;
+  const unsigned short doubleError  = 0120456;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.write(single, word);
+  memory.write(doubled, word);
+  memory.boards()->write(single, word ^ bit5);
+  memory.boards()->write(doubled, word ^ bits5And6);
+  CHECK(memory.read(single) == word);
+  CHECK(memory.read(doubled) == doubleError);
+  memory.write(mecr, noCorrection);
+  CHECK(memory.read(single) == singleError);
+  CHECK(memory.read(mecr) == zero);
+  memory.write(mecr, allOnes);
+  CHECK(memory.read(single) == word);
+  CHECK(memory.read(mecr) == zero);
+}

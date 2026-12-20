@@ -54,3 +54,12 @@ int HammingCode::badBit(int syndrome) {
                         0, 28, 13, NO_BAD_BIT, 6, NO_BAD_BIT, 21, NO_BAD_BIT, 3, NO_BAD_BIT, 17, NO_BAD_BIT, 10, NO_BAD_BIT, 25, NO_BAD_BIT};
   return syntab[syndrome];
 }
+
+unsigned int HammingCode::corrected(unsigned int doubleWord, unsigned short checkBits) {
+  const unsigned int one = 1u;
+  const int          bit = badBit(syndrome(doubleWord, checkBits));
+  if (!parityError(doubleWord, checkBits) || bit == NO_BAD_BIT || bit >= DATA_BITS) {
+    return doubleWord;
+  }
+  return doubleWord ^ one << (LAST_DATA_BIT - bit);
+}
