@@ -20,8 +20,9 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
   once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
   featured run it shows them all and there is nothing to toggle.
-- A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `screenshotIn`) and asks
-  `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device) whether it is available. It keeps its `system`
+- A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `tridentsIn`, `screenshotIn`;
+  a blank Trident pack needs no file) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
+  whether it is available. It keeps its `system`
   and `controlRAM` as the names the file gives; `SystemName` and `ControlRAMSize` in `cpp/InterimHost` turn them into
   the core's objects. `RunText` details a run as the web launcher's chips do.
 - `BlankTridentPack`: the names a run gives the blank packs it puts in a Trident drive, `blank T-80` and `blank T-300`,

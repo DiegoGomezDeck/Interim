@@ -4,12 +4,17 @@
 #include "fakes/ResourceFilesFake.hpp"
 
 #include <string>
+#include <vector>
 
 
 static const std::string RESTRICTED = "/app/restricted";
 
 static Run smalltalk80(const std::string& drive1) {
   return Run("st80-maststlk.json", "Smalltalk-80 (maststlk)", "", "", "screenshots/st80-maststlk.png", "Alto II XM", "3K", 042, "none", "disks/diablo/good/maststlk.dsk", drive1, false, {}, {});
+}
+
+static Run spruceWithTridents(const std::vector<std::string>& tridents) {
+  return Run("spruce-server-trident.json", "Spruce", "", "", "", "Alto II XM", "1K", 042, "none", "disks/diablo/good/spruce-server.dsk", "", false, {}, tridents);
 }
 
 static Run noPacks() {
@@ -73,4 +78,19 @@ TEST_CASE("Run shows its screenshot only when the restricted resources have it")
   files.add("/app/restricted/screenshots/st80-maststlk.png");
   CHECK(smalltalk80("").hasScreenshotIn(RESTRICTED, &files));
   CHECK_FALSE(noPacks().hasScreenshotIn(RESTRICTED, &files));
+}
+
+TEST_CASE("Run finds the Trident packs it names in the restricted resources folder, and leaves a blank pack and an empty drive as they are") {
+  const Run run = spruceWithTridents({"disks/trident/spruce-server.dsk300", "", "blank T-80", "", "", "", "", ""});
+  CHECK(run.tridentsIn(RESTRICTED) == std::vector<std::string>({"/app/restricted/disks/trident/spruce-server.dsk300", "", "blank T-80", "", "", "", "", ""}));
+  CHECK(noPacks().tridentsIn(RESTRICTED).empty());
+}
+
+TEST_CASE("Run is unavailable when a Trident pack it names is missing; a blank pack is always there") {
+  ResourceFilesFake files;
+  files.add("/app/restricted/disks/diablo/good/spruce-server.dsk");
+  const Run spruce = spruceWithTridents({"disks/trident/spruce-server.dsk300", "blank T-300", "", "", "", "", "", ""});
+  CHECK_FALSE(spruce.isAvailableIn(RESTRICTED, &files));
+  files.add("/app/restricted/disks/trident/spruce-server.dsk300");
+  CHECK(spruce.isAvailableIn(RESTRICTED, &files));
 }

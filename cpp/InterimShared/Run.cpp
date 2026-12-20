@@ -1,5 +1,8 @@
 #include "Run.hpp"
 
+#include "BlankTridentPack.hpp"
+#include "SharedConversions.hpp"
+
 
 const std::string Run::UDP_CABLE = "udp";
 
@@ -107,11 +110,26 @@ std::string Run::drive1In(const std::string& restricted) const {
   return pathIn(restricted, _drive1);
 }
 
+std::vector<std::string> Run::tridentsIn(const std::string& restricted) const {
+  std::vector<std::string> tridents;
+  for (int drive = 0; drive < SharedConversions::toInt(_tridents.size()); drive++) {
+    const std::string& trident = _tridents[SharedConversions::toIndex(drive)];
+    tridents.push_back(BlankTridentPack::isNamed(trident) ? trident : pathIn(restricted, trident));
+  }
+  return tridents;
+}
+
 std::string Run::screenshotIn(const std::string& restricted) const {
   return pathIn(restricted, _screenshot);
 }
 
 bool Run::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
+  for (int drive = 0; drive < SharedConversions::toInt(_tridents.size()); drive++) {
+    const std::string& trident = _tridents[SharedConversions::toIndex(drive)];
+    if (!BlankTridentPack::isNamed(trident) && !isIn(restricted, trident, files)) {
+      return false;
+    }
+  }
   return isIn(restricted, _drive0, files) && isIn(restricted, _drive1, files);
 }
 

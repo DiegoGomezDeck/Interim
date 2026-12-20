@@ -78,6 +78,8 @@ public:
 
   std::string drive1In(const std::string& restricted) const;
 
+  std::vector<std::string> tridentsIn(const std::string& restricted) const;
+
   std::string screenshotIn(const std::string& restricted) const;
 
   bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;
