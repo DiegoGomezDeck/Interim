@@ -56,6 +56,9 @@ bool OrbitController::refresh() const {
 }
 
 void OrbitController::startf(unsigned short bus) {
+  if ((bus & SOFTWARE_BOOT) != 0) {
+    boot();
+  }
   if ((bus & PRINTERS) != 0) {
     _run    = true;
     _iacs   = false;

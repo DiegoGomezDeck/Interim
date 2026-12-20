@@ -11,18 +11,19 @@
 #include <vector>
 
 
-static const unsigned short RESET     = 1;
-static const unsigned short WHICH     = 4;
-static const unsigned short CLRFRESH  = 2;
-static const unsigned short GOAWAY    = 010;
-static const unsigned short CLRBEHIND = 020;
-static const unsigned short SLOTTAKE  = 0100;
-static const unsigned short ESS       = 0200;
-static const int            AUX_SHIFT = 8;
-static const unsigned short NIBBLE    = 017;
-static const unsigned short BEHIND    = 020;
-static const unsigned short INCON     = 0100;
-static const unsigned short PRINTERS  = 04;
+static const unsigned short RESET         = 1;
+static const unsigned short WHICH         = 4;
+static const unsigned short CLRFRESH      = 2;
+static const unsigned short GOAWAY        = 010;
+static const unsigned short CLRBEHIND     = 020;
+static const unsigned short SLOTTAKE      = 0100;
+static const unsigned short ESS           = 0200;
+static const int            AUX_SHIFT     = 8;
+static const unsigned short NIBBLE        = 017;
+static const unsigned short BEHIND        = 020;
+static const unsigned short INCON         = 0100;
+static const unsigned short PRINTERS      = 04;
+static const unsigned short SOFTWARE_BOOT = 0100000;
 
 static void run(Scheduler& scheduler, long long cycles) {
   for (long long cycle = 0; cycle < cycles; cycle++) {
@@ -160,6 +161,16 @@ TEST_CASE("OrbitController's boot, the Alto's reset, clears RUN and the Orbit ta
   OrbitController orbit(&scheduler, &wakeups, &ros);
   orbit.startf(PRINTERS);
   orbit.boot();
+  CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
+}
+
+TEST_CASE("OrbitController boots on the emulator's STARTF with the software boot bit, 100000B, which resets the Alto as the boot button does, clearing RUN and the Orbit task's wakeup (manual 9.2.2, appendix C; Orbit guide 1.9: 'Whenever the Alto is reset (bootstrapped), the RUN condition is turned off')") {
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  orbit.startf(PRINTERS);
+  orbit.startf(SOFTWARE_BOOT);
   CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
 }
 

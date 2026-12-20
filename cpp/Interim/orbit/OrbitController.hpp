@@ -24,6 +24,7 @@ private:
   static const int       AUX_SHIFT           = 8;
   static const int       STATUS_ADDRESSES    = 077;
   static const int       PRINTERS            = 4;
+  static const int       SOFTWARE_BOOT       = 0100000;
   static const int       XY_X_SHIFT          = 12;
   static const int       TWELVE_BITS         = 07777;
   static const int       DBC_SHIFT           = 12;
