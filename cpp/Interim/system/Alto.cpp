@@ -54,3 +54,15 @@ bool Alto::isHalted() const {
 const std::string& Alto::haltReason() const {
   return _machine.haltReason();
 }
+
+void Alto::saveTo(SnapshotWriter* writer) const {
+  _mainMemory->saveTo(writer);
+  _devices->saveTo(writer);
+  _machine.saveTo(writer);
+}
+
+void Alto::restoreFrom(SnapshotReader* reader) {
+  _mainMemory->restoreFrom(reader);
+  _devices->restoreFrom(reader);
+  _machine.restoreFrom(reader);
+}

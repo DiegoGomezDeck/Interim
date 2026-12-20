@@ -4,8 +4,10 @@
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "input/AltoKey.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
@@ -72,4 +74,28 @@ TEST_CASE("Alto gives its frame buffer of 606 by 808 points, all black before th
   const OneKRAMConfiguration controlRAM;
   const Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   CHECK(alto.frameBuffer().word(FrameBuffer::HEIGHT - 1, 0) == allBlack);
+}
+
+TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memory, its input devices and its hardware") {
+  const PROMImagesFake       proms       = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  const int                  savedCycles = 150000;
+  const int                  laterCycles = 120000;
+  const int                  kbdad       = 0177034;
+  const int                  address     = 0123;
+  Alto                       saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                       restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  saved.run(savedCycles);
+  saved.devices()->keyDown(AltoKey::A);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.cycles() == savedCycles);
+  CHECK(restored.mainMemory()->read(address, Task::EMULATOR, false) == saved.mainMemory()->read(address, Task::EMULATOR, false));
+  CHECK(restored.mainMemory()->read(kbdad, Task::EMULATOR, false) == saved.mainMemory()->read(kbdad, Task::EMULATOR, false));
+  saved.run(laterCycles);
+  restored.run(laterCycles);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
+    REQUIRE(restored.frameBuffer().word(scanline, 0) == saved.frameBuffer().word(scanline, 0));
+  }
 }
