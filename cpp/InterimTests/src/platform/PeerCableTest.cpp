@@ -79,3 +79,21 @@ TEST_CASE("PeerCable no longer sends to a peer that left, as Bonjour tells when 
   CHECK(stayingReceiver.received().size() == 1);
   CHECK(leavingReceiver.received().empty());
 }
+
+TEST_CASE("PeerCable sends to the endpoint a peer joined with last, as Bonjour resolves a device's Interim again when it changes address or port") {
+  const std::vector<unsigned short> words = {0001042, 0000602};
+  PeerCable                         sending(ANY_FREE_PORT);
+  PeerCable                         before(ANY_FREE_PORT);
+  PeerCable                         after(ANY_FREE_PORT);
+  PacketReceiverSpy                 beforeReceiver;
+  PacketReceiverSpy                 afterReceiver;
+  before.registerReceiver(&beforeReceiver);
+  after.registerReceiver(&afterReceiver);
+  sending.joinPeer("moving", LOOPBACK, before.localPort());
+  sending.joinPeer("moving", LOOPBACK, after.localPort());
+  sending.send(packetOf(words));
+  receiveFor(after, afterReceiver, 1);
+  receiveFor(before, beforeReceiver, 1);
+  CHECK(afterReceiver.received().size() == 1);
+  CHECK(beforeReceiver.received().empty());
+}
