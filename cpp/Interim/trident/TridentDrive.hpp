@@ -68,6 +68,8 @@ public:
 
   unsigned short read(int sector, DiskRecord record, int word) const;
 
+  void write(int sector, DiskRecord record, int word, unsigned short value);
+
 };
 
 

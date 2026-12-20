@@ -232,3 +232,13 @@ TEST_CASE("TridentDrive starts a read or a write only when ready, and raises Dev
   CHECK(seeking.hasDeviceCheck());
   CHECK_FALSE(ready.hasDeviceCheck());
 }
+
+TEST_CASE("TridentDrive writes a word of a sector's header, label or data at the cylinder and head it is on") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T300);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setHead(7);
+  drive.write(3, DiskRecord::DATA, 1023, 0123456);
+  CHECK(pack.read(0, 7, 3, DiskRecord::DATA, 1023) == 0123456);
+}

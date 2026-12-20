@@ -134,3 +134,7 @@ bool TridentDrive::startTransfer() {
 unsigned short TridentDrive::read(int sector, DiskRecord record, int word) const {
   return _pack->read(_cylinder, _head, sector, record, word);
 }
+
+void TridentDrive::write(int sector, DiskRecord record, int word, unsigned short value) {
+  _pack->write(_cylinder, _head, sector, record, word, value);
+}
