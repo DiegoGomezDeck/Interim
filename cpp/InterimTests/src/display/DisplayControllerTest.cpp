@@ -564,12 +564,32 @@ TEST_CASE("DisplayController wakes DVT 97888 microcycles after the even field's 
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
 }
 
-TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT and DVT and their first instruction does for DHT, DVT and CURT") {
+TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT and DVT and their first instruction does for DHT and DVT") {
+  DisplayRig rig;
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE);
+  rig.controller.removeWakeup(Task::DHT);
+  rig.controller.removeWakeup(Task::DVT);
+  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+  CHECK(!rig.wakeups.hasWakeup(Task::DVT));
+}
+
+TEST_CASE("DisplayController's CURT running clears the latch a30c/a30d that CLRBUF set, and CURT loses its wakeup at the DCARC that ends that microcycle, as the 74174 a18f registers it into WAKECURT on DCARC; the next CLRBUF wakes CURT again (216339G sheet 7 a30c, a30d, a18f) (unpatched ContrAlto 2 and Interim b177136f took the wakeup away within the microcycle)") {
+  const int  firstScanlineEnd = FIRST_WORD_CYCLE + 173;
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
-  rig.controller.removeWakeup(Task::MRT);
-  rig.controller.removeWakeup(Task::CURT);
-  CHECK(!rig.wakeups.hasWakeup(Task::MRT));
+  rig.controller.runCURT();
+  CHECK(rig.wakeups.hasWakeup(Task::CURT));
+  rig.runTo(1);
+  CHECK(!rig.wakeups.hasWakeup(Task::CURT));
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == firstScanlineEnd - FIRST_VISIBLE_CYCLE - 1);
+}
+
+TEST_CASE("DisplayController's CURT BLOCK sets the CURT block latch a40c/a40d, and CURT loses its wakeup at the DCARC that ends that microcycle, through the 74174 a18f (216339G sheet 7 a40c, a40d, a18f) (unpatched ContrAlto 2 and Interim b177136f took the wakeup away within the microcycle)") {
+  DisplayRig rig;
+  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.controller.blockCURT();
+  CHECK(rig.wakeups.hasWakeup(Task::CURT));
+  rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::CURT));
 }
 
@@ -687,5 +707,32 @@ TEST_CASE("DisplayController restored from a snapshot taken after the DDR_ that 
   saved.runTo(1);
   CHECK(!restored.wakeups.hasWakeup(Task::DWT));
   CHECK(!saved.wakeups.hasWakeup(Task::DWT));
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken with CURT blocked between the CLRBUF that ends the field and VBLANKPULSE wakes CURT at VBLANKPULSE, as the one saved, since the latch a30c/a30d that CLRBUF set is saved with it (216339G sheet 7 a30c, a30d, a40c, a40d, a18f)") {
+  const int  savedCycles = 2;
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_VISIBLE_CYCLE);
+  saved.controller.blockCURT();
+  saved.runTo(FIRST_FIELD_END_CYCLE + savedCycles - FIRST_VISIBLE_CYCLE);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(runUntilWakeup(restored.scheduler, restored.wakeups, Task::CURT) == FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE - savedCycles);
+  CHECK(runUntilWakeup(saved.scheduler, saved.wakeups, Task::CURT) == FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE - savedCycles);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken as CURT starts running, before the microcycle's DCARC, takes CURT's wakeup away at that DCARC, as the one saved, since the 74174 a18f's clock waiting is saved with it (216339G sheet 7 a18f)") {
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_VISIBLE_CYCLE);
+  saved.controller.runCURT();
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.wakeups.hasWakeup(Task::CURT));
+  restored.runTo(1);
+  saved.runTo(1);
+  CHECK(!restored.wakeups.hasWakeup(Task::CURT));
+  CHECK(!saved.wakeups.hasWakeup(Task::CURT));
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }

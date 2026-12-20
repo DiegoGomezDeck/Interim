@@ -15,6 +15,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _verticalBlankEnd(),
   _evenFieldFlip(),
   _dwtWakeupClock(),
+  _curtWakeupClock(),
   _horizontalBlank(),
   _horizontalSync(),
   _wordTime(),
@@ -27,6 +28,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _word(0),
   _dwtBlock(true),
   _dhtBlock(false),
+  _curtWakeup(false),
   _curtBlock(false),
   _lowRes(false),
   _whiteOnBlack(false),
@@ -46,6 +48,7 @@ void DisplayController::reset() {
   _verticalBlankEnd.connect(this);
   _evenFieldFlip.connect(this);
   _dwtWakeupClock.connect(this);
+  _curtWakeupClock.connect(this);
   _horizontalBlank.connect(this);
   _horizontalSync.connect(this);
   _wordTime.connect(this);
@@ -63,6 +66,7 @@ void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_verticalBlankEnd);
   events->add(&_evenFieldFlip);
   events->add(&_dwtWakeupClock);
+  events->add(&_curtWakeupClock);
   events->add(&_horizontalSync);
   events->add(&_horizontalBlank);
   events->add(&_wordTime);
@@ -110,12 +114,17 @@ void DisplayController::blockDHT() {
 }
 
 void DisplayController::blockCURT() {
-  _wakeups->removeWakeup(Task::CURT);
   _curtBlock = true;
+  checkCURTWakeup();
 }
 
 void DisplayController::removeWakeup(Task task) {
   _wakeups->removeWakeup(task);
+}
+
+void DisplayController::runCURT() {
+  _curtWakeup = false;
+  checkCURTWakeup();
 }
 
 void DisplayController::checkDWTWakeup() {
@@ -150,8 +159,19 @@ void DisplayController::horizontalSyncEnd() {
 }
 
 void DisplayController::wakeCURT() {
-  if (!_curtBlock) {
+  _curtWakeup = true;
+  checkCURTWakeup();
+}
+
+void DisplayController::checkCURTWakeup() {
+  _scheduler->reschedule(&_curtWakeupClock, 0);
+}
+
+void DisplayController::clockCURTWakeup() {
+  if (_curtWakeup && !_curtBlock) {
     _wakeups->assertWakeup(Task::CURT);
+  } else {
+    _wakeups->removeWakeup(Task::CURT);
   }
 }
 
@@ -249,7 +269,7 @@ void DisplayController::verticalBlankPulse() {
   _dhtBlock = false;
   if (_curtBlock) {
     _curtBlock = false;
-    wakeCURT();
+    checkCURTWakeup();
   }
 }
 
@@ -275,6 +295,7 @@ void DisplayController::saveTo(SnapshotWriter* writer) const {
   writer->writeInt(_word);
   writer->writeBool(_dwtBlock);
   writer->writeBool(_dhtBlock);
+  writer->writeBool(_curtWakeup);
   writer->writeBool(_curtBlock);
   writer->writeBool(_lowRes);
   writer->writeBool(_whiteOnBlack);
@@ -295,6 +316,7 @@ void DisplayController::restoreFrom(SnapshotReader* reader) {
   _word               = reader->readInt();
   _dwtBlock           = reader->readBool();
   _dhtBlock           = reader->readBool();
+  _curtWakeup         = reader->readBool();
   _curtBlock          = reader->readBool();
   _lowRes             = reader->readBool();
   _whiteOnBlack       = reader->readBool();

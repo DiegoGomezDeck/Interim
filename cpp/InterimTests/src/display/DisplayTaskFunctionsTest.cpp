@@ -164,7 +164,7 @@ TEST_CASE("DVTFunctions EVENFIELD tells the field; DVT loses its wakeup when it 
   CHECK(!rig.wakeups.hasWakeup(Task::DVT));
 }
 
-TEST_CASE("CURTFunctions XPREG_ and CSR_ load the cursor position and bits the next scanline shows; CURT loses its wakeup when it starts running") {
+TEST_CASE("CURTFunctions XPREG_ and CSR_ load the cursor position and bits the next scanline shows; CURT loses its wakeup at the DCARC that ends the microcycle it starts running in, as CURT running clears the latch a30c/a30d and the 74174 a18f registers it (216339G sheet 7 a30c, a30d, a18f)") {
   const int            x      = 0;
   const unsigned short cursor = 0177777;
   DisplayFunctionsRig  rig;
@@ -173,6 +173,8 @@ TEST_CASE("CURTFunctions XPREG_ and CSR_ load the cursor position and bits the n
   CHECK(curt.executeF2(f2Instruction(CURTFunctions::LOAD_XPREG), (unsigned short) ~x, &rig.registers) == NO_MODIFIER);
   CHECK(curt.executeF2(f2Instruction(CURTFunctions::LOAD_CSR), cursor, &rig.registers) == NO_MODIFIER);
   curt.switchedTo();
+  CHECK(rig.wakeups.hasWakeup(Task::CURT));
+  rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::CURT));
   while (!rig.wakeups.hasWakeup(Task::CURT)) {
     rig.scheduler.cycle();

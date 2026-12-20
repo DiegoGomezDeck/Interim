@@ -26,5 +26,5 @@ void CURTFunctions::block() {
 }
 
 void CURTFunctions::switchedTo() {
-  removeWakeup();
+  _controller->runCURT();
 }
