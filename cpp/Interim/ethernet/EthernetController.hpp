@@ -21,6 +21,7 @@ private:
   static const int            UNDRIVEN_BUS_0_TO_7      = 0177400;
   static const int            IOCMD_BITS               = 3;
   static const int            FIFO_FULL_FOR_OUTPUT     = 15;
+  static const int            FIFO_FULL_FOR_INPUT      = 15;
   static const int            FIFO_WAKEUP_WORDS        = 2;
   static const long long      TRANSMISSION_NANOSECONDS = 87075;
   static const long long      INPUT_POLL_NANOSECONDS   = 5400;
@@ -54,6 +55,9 @@ private:
   bool                     _inputBusy;
   bool                     _countdownWakeup;
   bool                     _endOfTransmission;
+  bool                     _dataLate;
+  bool                     _writeLatchFull;
+  unsigned short           _writeLatch;
   WordFIFO                 _fifo;
 
   void transmitFIFO(bool end);
@@ -63,6 +67,10 @@ private:
   void sendOutgoingPacket();
 
   void receiveWord();
+
+  void latchIncomingWord(unsigned short word);
+
+  void writeLatchToFIFO();
 
   unsigned short nextIncomingWord();
 

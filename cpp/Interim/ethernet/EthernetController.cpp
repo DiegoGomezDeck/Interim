@@ -26,6 +26,9 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _inputBusy(false),
   _countdownWakeup(false),
   _endOfTransmission(false),
+  _dataLate(false),
+  _writeLatchFull(false),
+  _writeLatch(0),
   _fifo()
 {
 }
@@ -71,11 +74,12 @@ int EthernetController::iocmd() const {
 
 unsigned short EthernetController::status() const {
   const int commandsIssued = IOCMD_STATUS & ~(_iocmd << IOCMD_STATUS_SHIFT);
-  return Word16::fromInt(STATUS_ALWAYS_SET | NO_DATA_LATE | NO_COLLISION | NO_BAD_CRC | commandsIssued | COMPLETE);
+  const int noDataLate     = _dataLate ? 0 : NO_DATA_LATE;
+  return Word16::fromInt(STATUS_ALWAYS_SET | noDataLate | NO_COLLISION | NO_BAD_CRC | commandsIssued | COMPLETE);
 }
 
 bool EthernetController::dataLate() const {
-  return false;
+  return _dataLate;
 }
 
 bool EthernetController::collision() const {
@@ -91,12 +95,14 @@ bool EthernetController::fifoEmpty() const {
 }
 
 void EthernetController::resetInterface() {
-  _iocmd      = 0;
-  _outputBusy = false;
-  _inputBusy  = false;
-  _inGone     = false;
-  _outGone    = false;
-  _inputState = EthernetInputState::RECEIVER_OFF;
+  _iocmd          = 0;
+  _outputBusy     = false;
+  _inputBusy      = false;
+  _inGone         = false;
+  _outGone        = false;
+  _dataLate       = false;
+  _writeLatchFull = false;
+  _inputState     = EthernetInputState::RECEIVER_OFF;
   _outgoingPacket.clear();
   _incomingPacket.clear();
   _fifo.clear();
@@ -112,6 +118,7 @@ unsigned short EthernetController::readInputFIFO() {
     return 0;
   }
   const unsigned short word = _fifo.take();
+  writeLatchToFIFO();
   if (_fifo.count() < FIFO_WAKEUP_WORDS) {
     if (_inGone) {
       _inputBusy = false;
@@ -196,15 +203,30 @@ void EthernetController::pollInput(long long skew) {
 }
 
 void EthernetController::receiveWord() {
-  if (_fifo.isFull()) {
-    return;
-  }
-  _fifo.load(nextIncomingWord());
+  latchIncomingWord(nextIncomingWord());
+  writeLatchToFIFO();
   if (isIncomingPacketDone()) {
     endInput();
   }
   if (_fifo.count() >= FIFO_WAKEUP_WORDS) {
     wakeEther();
+  }
+}
+
+void EthernetController::latchIncomingWord(unsigned short word) {
+  if (_writeLatchFull) {
+    _dataLate = true;
+    wakeEther();
+  } else {
+    _writeLatch     = word;
+    _writeLatchFull = true;
+  }
+}
+
+void EthernetController::writeLatchToFIFO() {
+  if (_writeLatchFull && _fifo.count() < FIFO_FULL_FOR_INPUT) {
+    _fifo.load(_writeLatch);
+    _writeLatchFull = false;
   }
 }
 

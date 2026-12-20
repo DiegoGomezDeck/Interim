@@ -370,6 +370,38 @@ TEST_CASE("EthernetController's receiver ends a packet with the checksum word Co
   CHECK(controller.readInputFIFO() == checksumWord);
 }
 
+TEST_CASE("EthernetController's receiver holds 15 words in its FIFO and a 16th in its write latch; the next word, coming while the latch is still full, is lost and sets the input data late flip flop, which wakes the Ethernet task, ORs a one into NEXT[7] at EBFCT and clears status bit 10 until EPFCT (manual 7.2, 7.3 EBFCT, EPFCT; Ethernet schematic 216323E sheets 10, 12, 16, 22; AFIFO PROM enet.a49 full at 15; ContrAlto 2 differs, holding the words back)") {
+  const int                   fifoWords       = 15;
+  const int                   wordsToLateWord = 17;
+  const unsigned short        dataLateStatus  = 0177737;
+  const unsigned short        allOnes         = 0177777;
+  Scheduler                   scheduler;
+  PriorityEncoder             wakeups;
+  EthernetController          controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy      hostInterface;
+  std::vector<unsigned short> words;
+  for (int word = 0; word < wordsToLateWord + 2; word++) {
+    words.push_back((unsigned short) (0300 + word));
+  }
+  controller.reset();
+  controller.connectHostInterface(&hostInterface);
+  controller.startInput();
+  hostInterface.deliver(words);
+  run(scheduler, cyclesUntilInputPoll(wordsToLateWord - 1));
+  CHECK_FALSE(controller.dataLate());
+  controller.blockEther();
+  run(scheduler, cyclesUntilInputPoll(wordsToLateWord) - cyclesUntilInputPoll(wordsToLateWord - 1));
+  CHECK(controller.dataLate());
+  CHECK(controller.status() == dataLateStatus);
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  for (int word = 0; word <= fifoWords; word++) {
+    CHECK(controller.readInputFIFO() == words[(size_t) word]);
+  }
+  controller.resetInterface();
+  CHECK_FALSE(controller.dataLate());
+  CHECK(controller.status() == allOnes);
+}
+
 TEST_CASE("EthernetController's receiver loses a packet that arrives while it is off: EISFCT starts it hunting for the beginning of the next packet, ignoring any packet passing before (manual 7.3, Ethernet microcode EISFCT; ContrAlto 2 differs, keeping it)") {
   const std::vector<unsigned short> words = {0042001, 0000602};
   Scheduler                         scheduler;
