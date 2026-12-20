@@ -17,6 +17,7 @@
 #include "session/EthernetCable.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/NoEthernetCable.hpp"
+#include "session/PrintTray.hpp"
 #include "session/RealTimePacer.hpp"
 #include "session/SpeedMeter.hpp"
 #include "system/Alto.hpp"
@@ -39,6 +40,7 @@ private:
   SpeedMeter                _speedMeter;
   NoEthernetCable           _noCable;
   EthernetCable*            _cable;
+  PrintTray                 _printTray;
   InterimSessionHost* const _host;
 
   void runFrame(double startMillis);
@@ -65,6 +67,10 @@ public:
   void connectAudioSink(AudioSink* sink) override;
 
   void plugIntoCable(EthernetCable* cable);
+
+  void connectDover();
+
+  const PrintTray& printTray() const;
 
   const AltoScreen* screen() const;
 

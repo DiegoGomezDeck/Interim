@@ -64,6 +64,8 @@ public:
 
   void showHalt(const std::string& reason, long long cycles) override;
 
+  void pagePrinted(const PrintTray& tray) override;
+
 };
 
 

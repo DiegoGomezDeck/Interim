@@ -124,3 +124,6 @@ void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {
   NSLog(@"The Alto halted at cycle %lld: %s", cycles, reason.c_str());
   [_panelInfoView showHalt:reason atCycle:cycles];
 }
+
+void InterimMachine_iOS::pagePrinted(const PrintTray& tray) {
+}

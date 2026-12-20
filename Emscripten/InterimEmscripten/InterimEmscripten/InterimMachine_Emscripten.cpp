@@ -98,3 +98,6 @@ void InterimMachine_Emscripten::showHalt(const std::string& reason, long long cy
     onHalted(reason, (double) cycles);
   }
 }
+
+void InterimMachine_Emscripten::pagePrinted(const PrintTray&) {
+}

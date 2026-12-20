@@ -15,6 +15,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _speedMeter(ONE_SECOND_MILLIS),
   _noCable(),
   _cable(&_noCable),
+  _printTray(host),
   _host(host)
 {
 }
@@ -42,6 +43,15 @@ void InterimSession::connectAudioSink(AudioSink* sink) {
 void InterimSession::plugIntoCable(EthernetCable* cable) {
   _cable = cable;
   _alto.machine()->connectHostInterface(cable);
+}
+
+void InterimSession::connectDover() {
+  _alto.machine()->connectOrbit();
+  _alto.machine()->connectPageSink(&_printTray);
+}
+
+const PrintTray& InterimSession::printTray() const {
+  return _printTray;
 }
 
 const AltoScreen* InterimSession::screen() const {

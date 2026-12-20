@@ -23,3 +23,6 @@ void ConsoleSessionHost::showActivity(const AltoHardwareActivity&, bool) {
 void ConsoleSessionHost::showHalt(const std::string& reason, long long cycles) {
   _out << "halted at cycle " << cycles << ": " << reason << "\n" << std::flush;
 }
+
+void ConsoleSessionHost::pagePrinted(const PrintTray&) {
+}

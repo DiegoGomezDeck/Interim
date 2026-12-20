@@ -76,6 +76,9 @@ public:
     haltCycles = cycles;
   }
 
+  void pagePrinted(const PrintTray& tray) override {
+  }
+
 };
 
 TEST_CASE("InterimSession runs no cycles in its first step, then those a real Alto runs in the host's time since the previous step") {
@@ -120,6 +123,18 @@ TEST_CASE("InterimSession plugs its Alto's Ethernet into the cable it is given, 
   host.setNowMillis(FRAME_MILLIS);
   session.step();
   CHECK(cable.receivePendingCalls() == 2);
+}
+
+TEST_CASE("InterimSession connects the Orbit board, with its Dover printing to the session's print tray, only for a run that prints on the Dover: the Orbit task gets its functions and the tray starts empty") {
+  const PROMImagesFake         proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem         system;
+  const OneKRAMConfiguration   controlRAM;
+  InterimSessionHostSpy        host;
+  InterimSession               session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, &host);
+  const TaskSpecificFunctions* withoutOrbit = session.machine()->taskSpecificFunctions(Task::ORBIT);
+  session.connectDover();
+  CHECK(session.machine()->taskSpecificFunctions(Task::ORBIT) != withoutOrbit);
+  CHECK(session.printTray().pages() == 0);
 }
 
 TEST_CASE("InterimSession shows the host each frame it ran, then the frame's activity") {
