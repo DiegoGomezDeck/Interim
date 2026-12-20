@@ -1,0 +1,173 @@
+#include "doctest.h"
+
+#include "fakes/TridentPackFake.hpp"
+#include "timing/Scheduler.hpp"
+#include "trident/TridentDrive.hpp"
+#include "trident/TridentGeometry.hpp"
+
+
+static const int ONE_TRACK_SEEK_CYCLES  = 35649;
+static const int TEN_TRACKS_SEEK_CYCLES = 38836;
+
+static void run(Scheduler& scheduler, int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    scheduler.cycle();
+  }
+}
+
+TEST_CASE("TridentDrive seeks in 6 ms and 49 ms more spread over the 814 tracks of a full stroke, as the Trident memo gives the T-80's seek: 6060196 ns for 1 track, 55 ms for 814, not ContrAlto 2's 496 ms") {
+  CHECK(TridentDrive::seekNanoseconds(1)   == 6060196);
+  CHECK(TridentDrive::seekNanoseconds(10)  == 6601965);
+  CHECK(TridentDrive::seekNanoseconds(814) == 55000000);
+}
+
+TEST_CASE("TridentDrive without a pack is neither on line nor ready") {
+  Scheduler          scheduler;
+  const TridentDrive drive(&scheduler);
+  CHECK_FALSE(drive.isLoaded());
+  CHECK(drive.isNotOnline());
+  CHECK(drive.isNotReady());
+}
+
+TEST_CASE("TridentDrive with a pack is on line and ready at cylinder 0, head 0, with no Device Check and no Head Overflow") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  CHECK(drive.isLoaded());
+  CHECK_FALSE(drive.isNotOnline());
+  CHECK_FALSE(drive.isNotReady());
+  CHECK(drive.cylinder() == 0);
+  CHECK(drive.head()     == 0);
+  CHECK_FALSE(drive.hasDeviceCheck());
+  CHECK_FALSE(drive.hasHeadOverflow());
+}
+
+TEST_CASE("TridentDrive is not ready while it seeks the cylinder Set Cylinder gives, and reaches it when its seek time has passed") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setCylinder(1);
+  CHECK(drive.isNotReady());
+  run(scheduler, ONE_TRACK_SEEK_CYCLES - 1);
+  CHECK(drive.isNotReady());
+  CHECK(drive.cylinder() == 0);
+  scheduler.cycle();
+  CHECK_FALSE(drive.isNotReady());
+  CHECK(drive.cylinder() == 1);
+  CHECK_FALSE(drive.hasDeviceCheck());
+}
+
+TEST_CASE("TridentDrive stays ready when Set Cylinder gives the cylinder it is on, as ContrAlto 2 takes no time for such a seek") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setCylinder(0);
+  CHECK_FALSE(drive.isNotReady());
+}
+
+TEST_CASE("TridentDrive raises Device Check and does not seek on a Set Cylinder past its last cylinder, 814") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setCylinder(815);
+  CHECK(drive.hasDeviceCheck());
+  CHECK_FALSE(drive.isNotReady());
+  CHECK(drive.cylinder() == 0);
+}
+
+TEST_CASE("TridentDrive raises Device Check on a Set Cylinder while it is not ready: while it seeks, it goes on to the cylinder it was seeking; with no pack, it stays where it is") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    seeking(&scheduler);
+  TridentDrive    empty(&scheduler);
+  seeking.loadPack(&pack);
+  seeking.setCylinder(1);
+  seeking.setCylinder(10);
+  CHECK(seeking.hasDeviceCheck());
+  run(scheduler, ONE_TRACK_SEEK_CYCLES);
+  CHECK(seeking.cylinder() == 1);
+  CHECK_FALSE(seeking.isNotReady());
+  empty.setCylinder(1);
+  CHECK(empty.hasDeviceCheck());
+  CHECK(empty.cylinder() == 0);
+}
+
+TEST_CASE("TridentDrive selects the head Set Head gives, and raises Head Overflow and Device Check for a head the pack lacks, which is how TFS tells a T-80 from a T-300: head 5 overflows a T-80, not a T-300") {
+  Scheduler       scheduler;
+  TridentPackFake t80(TridentGeometry::T80);
+  TridentPackFake t300(TridentGeometry::T300);
+  TridentDrive    t80Drive(&scheduler);
+  TridentDrive    t300Drive(&scheduler);
+  t80Drive.loadPack(&t80);
+  t300Drive.loadPack(&t300);
+  t80Drive.setHead(4);
+  CHECK(t80Drive.head() == 4);
+  CHECK_FALSE(t80Drive.hasHeadOverflow());
+  t80Drive.setHead(5);
+  CHECK(t80Drive.head() == 4);
+  CHECK(t80Drive.hasHeadOverflow());
+  CHECK(t80Drive.hasDeviceCheck());
+  t300Drive.setHead(5);
+  CHECK(t300Drive.head() == 5);
+  CHECK_FALSE(t300Drive.hasHeadOverflow());
+  t300Drive.setHead(19);
+  CHECK(t300Drive.hasHeadOverflow());
+  CHECK(t300Drive.hasDeviceCheck());
+}
+
+TEST_CASE("TridentDrive raises Device Check on a Set Head with no pack") {
+  Scheduler    scheduler;
+  TridentDrive drive(&scheduler);
+  drive.setHead(0);
+  CHECK(drive.hasDeviceCheck());
+  CHECK_FALSE(drive.hasHeadOverflow());
+}
+
+TEST_CASE("TridentDrive's Head Advance selects the next head, and past the last head raises Head Overflow and Device Check") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setHead(3);
+  drive.advanceHead();
+  CHECK(drive.head() == 4);
+  CHECK_FALSE(drive.hasHeadOverflow());
+  drive.advanceHead();
+  CHECK(drive.head() == 4);
+  CHECK(drive.hasHeadOverflow());
+  CHECK(drive.hasDeviceCheck());
+}
+
+TEST_CASE("TridentDrive's Device Check Reset clears Device Check") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setCylinder(815);
+  drive.resetDeviceCheck();
+  CHECK_FALSE(drive.hasDeviceCheck());
+}
+
+TEST_CASE("TridentDrive's Rezero selects head 0, clears Device Check and seeks cylinder 0, not ready until the seek ends") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setCylinder(10);
+  run(scheduler, TEN_TRACKS_SEEK_CYCLES);
+  drive.setHead(3);
+  drive.setCylinder(815);
+  drive.rezero();
+  CHECK(drive.head() == 0);
+  CHECK_FALSE(drive.hasDeviceCheck());
+  CHECK(drive.isNotReady());
+  run(scheduler, TEN_TRACKS_SEEK_CYCLES - 1);
+  CHECK(drive.cylinder() == 10);
+  scheduler.cycle();
+  CHECK(drive.cylinder() == 0);
+  CHECK_FALSE(drive.isNotReady());
+}

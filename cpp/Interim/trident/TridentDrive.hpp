@@ -1,0 +1,63 @@
+#ifndef TridentDrive_hpp
+#define TridentDrive_hpp
+
+#include "timing/Scheduler.hpp"
+#include "trident/TridentPack.hpp"
+#include "trident/TridentSeekEnd.hpp"
+
+
+class TridentDrive {
+private:
+  static const long long TRACK_SEEK_NANOSECONDS       = 6000000;
+  static const long long FULL_STROKE_SEEK_NANOSECONDS = 55000000;
+  static const int       FULL_STROKE_TRACKS           = 814;
+
+  Scheduler*     _scheduler;
+  TridentSeekEnd _seekEnd;
+  TridentPack*   _pack;
+  int            _cylinder;
+  int            _destinationCylinder;
+  bool           _seeking;
+  int            _head;
+  bool           _deviceCheck;
+  bool           _headOverflow;
+
+  void seek(int cylinder);
+
+public:
+  explicit TridentDrive(Scheduler* scheduler);
+
+  static long long seekNanoseconds(int tracks);
+
+  void loadPack(TridentPack* pack);
+
+  bool isLoaded() const;
+
+  bool isNotOnline() const;
+
+  bool isNotReady() const;
+
+  bool hasDeviceCheck() const;
+
+  bool hasHeadOverflow() const;
+
+  int cylinder() const;
+
+  int head() const;
+
+  void setCylinder(int cylinder);
+
+  void endSeek();
+
+  void setHead(int head);
+
+  void advanceHead();
+
+  void rezero();
+
+  void resetDeviceCheck();
+
+};
+
+
+#endif

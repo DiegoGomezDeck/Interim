@@ -1,0 +1,110 @@
+#include "TridentDrive.hpp"
+
+#include <stddef.h>
+#include <stdlib.h>
+
+
+TridentDrive::TridentDrive(Scheduler* scheduler) :
+  _scheduler(scheduler),
+  _seekEnd(),
+  _pack(NULL),
+  _cylinder(0),
+  _destinationCylinder(0),
+  _seeking(false),
+  _head(0),
+  _deviceCheck(false),
+  _headOverflow(false)
+{
+  _seekEnd.connect(this);
+}
+
+long long TridentDrive::seekNanoseconds(int tracks) {
+  return TRACK_SEEK_NANOSECONDS + tracks * (FULL_STROKE_SEEK_NANOSECONDS - TRACK_SEEK_NANOSECONDS) / FULL_STROKE_TRACKS;
+}
+
+void TridentDrive::loadPack(TridentPack* pack) {
+  _pack     = pack;
+  _cylinder = 0;
+  _head     = 0;
+}
+
+bool TridentDrive::isLoaded() const {
+  return _pack != NULL;
+}
+
+bool TridentDrive::isNotOnline() const {
+  return !isLoaded();
+}
+
+bool TridentDrive::isNotReady() const {
+  return !isLoaded() || _seeking;
+}
+
+bool TridentDrive::hasDeviceCheck() const {
+  return _deviceCheck;
+}
+
+bool TridentDrive::hasHeadOverflow() const {
+  return _headOverflow;
+}
+
+int TridentDrive::cylinder() const {
+  return _cylinder;
+}
+
+int TridentDrive::head() const {
+  return _head;
+}
+
+void TridentDrive::setCylinder(int cylinder) {
+  if (isNotReady()) {
+    _deviceCheck = true;
+    return;
+  }
+  seek(cylinder);
+}
+
+void TridentDrive::seek(int cylinder) {
+  if (!isLoaded() || cylinder >= _pack->geometry().cylinders()) {
+    _deviceCheck = true;
+    return;
+  }
+  if (cylinder == _cylinder && !_seeking) {
+    return;
+  }
+  _scheduler->reschedule(&_seekEnd, seekNanoseconds(abs(cylinder - _cylinder)));
+  _destinationCylinder = cylinder;
+  _seeking             = true;
+}
+
+void TridentDrive::endSeek() {
+  _cylinder = _destinationCylinder;
+  _seeking  = false;
+}
+
+void TridentDrive::setHead(int head) {
+  if (!isLoaded()) {
+    _deviceCheck = true;
+    return;
+  }
+  if (head >= _pack->geometry().heads()) {
+    _headOverflow = true;
+    _deviceCheck  = true;
+    return;
+  }
+  _head = head;
+}
+
+void TridentDrive::advanceHead() {
+  setHead(_head + 1);
+}
+
+void TridentDrive::rezero() {
+  _deviceCheck = false;
+  _head        = 0;
+  seek(0);
+}
+
+void TridentDrive::resetDeviceCheck() {
+  _deviceCheck = false;
+}
