@@ -47,6 +47,8 @@ private:
   static const int DELAY_BASE         = 4096;
   static const int DOVER_I_LINES      = 4;
   static const int NO_PAGE_SYNC       = -1;
+  static const int LINE_COUNT         = 017;
+  static const int LINE_COUNT_SHIFT   = 12;
 
   PrintingEngine* const       _engine;
   Scheduler* const            _scheduler;
@@ -69,6 +71,8 @@ private:
   void scheduleLineSync();
 
   bool sendVideo() const;
+
+  int lineCount() const;
 
 public:
   TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const ScanLineTiming* timing);

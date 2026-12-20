@@ -107,3 +107,16 @@ TEST_CASE("TTLROSAdapter's SendVideo, bit 0 of status word 0, comes on 4*(4096-P
     CHECK((adapter.statusWord(0) & sendVideo) == (line >= start && line < start + gate ? sendVideo : 0));
   }
 }
+
+TEST_CASE("TTLROSAdapter counts the ROS's scan-lines in LineCount, bits 0-3 of status word 7, one every 285714 ns with ContrAltoScanLineTiming, PrintMode on or off, so that Spruce's ROSCheck sees the polygon scanning (Orbit guide 2.4; SprucePrinDover.bcpl ROSCheck: 'the low four bits of the line count ... are changing'; ContrAlto 2 DoverROS counts a read of word 7 instead)") {
+  const unsigned short    lineCount = 0170000;
+  const int               lines     = 17;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  for (int line = 0; line < lines; line++) {
+    CHECK((adapter.statusWord(7) & lineCount) == (line % 16) << 12);
+    nextScanLine(scheduler);
+  }
+}

@@ -1,5 +1,7 @@
 #include "TTLROSAdapter.hpp"
 
+#include "timing/AltoTiming.hpp"
+#include "words/Conversions.hpp"
 #include "words/Word16.hpp"
 
 
@@ -74,7 +76,7 @@ unsigned short TTLROSAdapter::statusWord(int word) const {
     case EXTERNAL_WORD:
       return Word16::fromInt(_packetsOK ? PACKETS_OK : 0);
     case VIDEO_GATE_WORD:
-      return Word16::fromInt(_videoGate);
+      return Word16::fromInt(lineCount() << LINE_COUNT_SHIFT | _videoGate);
     default:
       return 0;
   }
@@ -112,4 +114,8 @@ bool TTLROSAdapter::sendVideo() const {
 
 void TTLROSAdapter::scheduleLineSync() {
   _scheduler->schedule(&_lineSync, _timing->scanLineNanoseconds());
+}
+
+int TTLROSAdapter::lineCount() const {
+  return Conversions::lowIntOf((_scheduler->cycles() * AltoTiming::CYCLE_NANOSECONDS / _timing->scanLineNanoseconds()) & LINE_COUNT);
 }
