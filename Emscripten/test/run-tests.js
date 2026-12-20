@@ -1199,18 +1199,47 @@ async function desktopCornerPixels(page, deviceScaleFactor) {
   }, [bytes.toString('base64'), deviceScaleFactor]);
 }
 
-async function testEveryPageShowsTheSmalltalkDesktopDither(report, browser, origin) {
+async function testLauncherShowsTheSmalltalkDesktopDither(report, browser, origin) {
   for (const deviceScaleFactor of DEVICE_PIXEL_RATIOS) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor });
-    for (const sitePage of SITE_PAGES) {
-      const page = await context.newPage();
-      await page.route(...WITHOUT_PROMS);
-      await page.goto(origin + sitePage);
-      const pixels = await desktopCornerPixels(page, deviceScaleFactor);
-      report.check('app: ' + sitePage + ' at ' + deviceScaleFactor + 'x shows the Smalltalk desktop around its panels, crisp black and white checks of one CSS pixel',
-            pixels.wrong.length === 0, JSON.stringify(pixels));
-      await page.close();
+    const page    = await context.newPage();
+    await page.route(...WITHOUT_PROMS);
+    await page.goto(origin + '/app/');
+    const pixels = await desktopCornerPixels(page, deviceScaleFactor);
+    report.check('app: /app/ at ' + deviceScaleFactor + 'x shows the Smalltalk desktop around its panels, crisp black and white checks of one CSS pixel',
+          pixels.wrong.length === 0, JSON.stringify(pixels));
+    await context.close();
+  }
+}
+
+async function notBlackPixels(page, clip) {
+  const bytes = await page.screenshot({ clip });
+  return page.evaluate(async base64 => {
+    const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + base64)).blob());
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    const data  = canvas.getContext('2d').getImageData(0, 0, bitmap.width, bitmap.height).data;
+    const wrong = [];
+    for (let at = 0; at < data.length; at += 4) {
+      if (data[at] !== 0 || data[at + 1] !== 0 || data[at + 2] !== 0) {
+        wrong.push((at / 4) % bitmap.width + ',' + Math.floor(at / 4 / bitmap.width) + '=' + Array.from(data.subarray(at, at + 3)).join('/'));
+      }
     }
+    return { size: bitmap.width + 'x' + bitmap.height, wrong: wrong.slice(0, 4) };
+  }, bytes.toString('base64'));
+}
+
+async function testAppShowsPlainBlackAroundTheAltoScreen(report, browser, origin) {
+  for (const deviceScaleFactor of DEVICE_PIXEL_RATIOS) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor });
+    const page    = await context.newPage();
+    await page.route(...WITHOUT_PROMS);
+    await page.goto(origin + '/app/alto.html');
+    const screen  = await page.locator('#altoScreen').boundingBox();
+    const leftOf  = await notBlackPixels(page, { x: screen.x - 16, y: screen.y + 16, width: 8, height: 8 });
+    const corner  = await notBlackPixels(page, DESKTOP_CORNER);
+    report.check('app: /app/alto.html at ' + deviceScaleFactor + 'x shows plain black around the Alto screen, not the Smalltalk desktop',
+          leftOf.wrong.length === 0 && corner.wrong.length === 0, JSON.stringify({ leftOf, corner }));
     await context.close();
   }
 }
@@ -2186,7 +2215,8 @@ function independentChecks(browser, origin, long) {
     report => testLauncherLinksToOpenRun(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
     report => testEveryPageLinksTheInterimIcons(report, browser, origin),
-    report => testEveryPageShowsTheSmalltalkDesktopDither(report, browser, origin),
+    report => testLauncherShowsTheSmalltalkDesktopDither(report, browser, origin),
+    report => testAppShowsPlainBlackAroundTheAltoScreen(report, browser, origin),
     report => testEveryPageSmoothsItsImagesOnTheDesktop(report, browser, origin),
     report => testEveryPageKeepsItsTextsOffTheDesktop(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
