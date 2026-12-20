@@ -4,7 +4,7 @@
 
 enum class Task {
   EMULATOR       = 0,
-  UNUSED_1       = 1,
+  ORBIT          = 1,
   UNUSED_2       = 2,
   TRIDENT_OUTPUT = 3,
   KSEC           = 4,

@@ -49,6 +49,6 @@ TEST_CASE("UnemulatedFunctionRefusal names every refused field of the microinstr
 
 TEST_CASE("UnemulatedFunctionRefusal leaves out BS 3 and 4 when F1 or F2 reads a constant: then they are no task-specific bus source (manual 2.1)") {
   const RefusingFunctionsFake     refusing;
-  const UnemulatedFunctionRefusal refusal(&refusing, Task::UNUSED_1, 3);
-  CHECK(refusal.message(microInstruction(BusSource::TASK_SPECIFIC_3, SpecialFunction1::CONSTANT, SpecialFunction2::TASK_SPECIFIC_17)) == "task 1 (unused) mpc 3: F2 17 not emulated yet");
+  const UnemulatedFunctionRefusal refusal(&refusing, Task::UNUSED_2, 3);
+  CHECK(refusal.message(microInstruction(BusSource::TASK_SPECIFIC_3, SpecialFunction1::CONSTANT, SpecialFunction2::TASK_SPECIFIC_17)) == "task 2 (unused) mpc 3: F2 17 not emulated yet");
 }

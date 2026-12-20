@@ -18,7 +18,7 @@ TEST_CASE("MicrocodeNames names the standard tasks as manual appendix D does, an
   CHECK(MicrocodeNames::task(Task::DVT)       == "DVT");
   CHECK(MicrocodeNames::task(Task::PART)      == "PART");
   CHECK(MicrocodeNames::task(Task::KWD)       == "KWD");
-  CHECK(MicrocodeNames::task(Task::UNUSED_1)  == "unused");
+  CHECK(MicrocodeNames::task(Task::UNUSED_2)  == "unused");
   CHECK(MicrocodeNames::task(Task::UNUSED_6)  == "unused");
 }
 
@@ -133,7 +133,7 @@ TEST_CASE("MicrocodeNames names the Trident F2s of both Trident tasks as the Tri
 TEST_CASE("MicrocodeNames names in octal the task-specific F2s of the tasks that define none: MRT, PART and the unused ones") {
   CHECK(MicrocodeNames::f2(Task::MRT,      SpecialFunction2::TASK_SPECIFIC_10) == "10");
   CHECK(MicrocodeNames::f2(Task::PART,     SpecialFunction2::TASK_SPECIFIC_14) == "14");
-  CHECK(MicrocodeNames::f2(Task::UNUSED_1, SpecialFunction2::TASK_SPECIFIC_17) == "17");
+  CHECK(MicrocodeNames::f2(Task::UNUSED_2, SpecialFunction2::TASK_SPECIFIC_17) == "17");
 }
 
 TEST_CASE("MicrocodeNames names the task-specific bus sources: <-SLOCATION and SLOCATION<- of the emulator (manual 8.4), <-KSTAT and <-KDATA of the disk tasks (manual 6.1), EIDFCT of the Ethernet task; the others in octal") {

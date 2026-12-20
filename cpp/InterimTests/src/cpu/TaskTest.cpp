@@ -16,8 +16,11 @@ TEST_CASE("Task numbers the standard tasks as manual appendix D does, from the e
   CHECK((int) Task::KWD      == 016);
 }
 
+TEST_CASE("Task numbers the Orbit task 1, as manual appendix J does") {
+  CHECK((int) Task::ORBIT == 1);
+}
+
 TEST_CASE("Task names every one of the 16 task numbers, the unused ones of manual appendix D too, so that any task number is a Task") {
-  CHECK((int) Task::UNUSED_1 == 1);
   CHECK((int) Task::UNUSED_2 == 2);
   CHECK((int) Task::UNUSED_5 == 5);
   CHECK((int) Task::UNUSED_6 == 6);
