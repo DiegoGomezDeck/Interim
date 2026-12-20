@@ -93,10 +93,6 @@ private:
 
   void completeSWMODE(Task task);
 
-  unsigned short completeRDRAM(unsigned short busWord, Task task, int address);
-
-  void completeWRTRAM(unsigned short aluWord, Task task);
-
   unsigned short busSource(const MicroInstruction& instruction, Task task);
 
   unsigned short taskSpecificBusSource(const MicroInstruction& instruction, Task task);

@@ -2237,7 +2237,7 @@ TEST_CASE("Processor leaves F1s 10B to 13B to the task-specific functions of tas
   }
 }
 
-TEST_CASE("Processor keeps the emulator's RDRAM for the emulator's following microinstruction across the microinstructions of a task that is not RAM-related, as ContrAlto 2 keeps it per task") {
+TEST_CASE("Processor ANDs the control RAM halfword of an RDRAM in the emulator's post-TASK microinstruction onto the BUS of the microinstruction that follows in time, the new task's, which is not RAM-related, and not onto the emulator's next one: the a25 latch acts in the next cycle whatever task runs then (217812E CRAM3K sh.8; SALTO and MAME the same); ContrAlto 2 holds it for the emulator's next microinstruction") {
   const int                  ac1             = 2;
   const int                  highHalfAddress = 02000;
   const unsigned short       emptyHigh       = 010;
@@ -2258,17 +2258,16 @@ TEST_CASE("Processor keeps the emulator's RDRAM for the emulator's following mic
   processor.cycle();
   processor.cycle();
   processor.cycle();
-  processor.cycle();
-  CHECK(processor.registers().l() == allOnes);
+  CHECK(processor.registers().l() == emptyHigh);
   processor.priorityEncoder()->removeWakeup(Task::KSEC);
   while (processor.onDeckTask() != Task::EMULATOR) {
     processor.cycle();
   }
   processor.cycle();
-  CHECK(processor.registers().l() == emptyHigh);
+  CHECK(processor.registers().l() == allOnes);
 }
 
-TEST_CASE("Processor loads the control RAM address register whenever any task loads T, as ContrAlto 2 does: a WRTRAM completed after another task ran writes where that task addressed (manual 8.2)") {
+TEST_CASE("Processor loads the control RAM address register whenever any task loads T, as ContrAlto 2 does: the emulator's WRTRAM after another task loaded T writes where that task addressed (manual 8.2)") {
   const int                  ac0    = 3;
   const int                  ac1    = 2;
   const int                  ac3    = 0;
@@ -2276,6 +2275,40 @@ TEST_CASE("Processor loads the control RAM address register whenever any task lo
   const unsigned short       low    = 0100325;
   const int                  loca   = 0325;
   const int                  kStart = 020;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_103B));
+  memory.store(KSEC_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), kStart));
+  memory.store(kStart, withNext(TASK_SWITCH, kStart + 1));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.loadableRegisters().loadR(ac0, high);
+  processor.loadableRegisters().loadR(ac1, loca);
+  processor.loadableRegisters().loadR(ac3, low);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  processor.priorityEncoder()->removeWakeup(Task::KSEC);
+  while (processor.onDeckAddress() != MI_103B) {
+    processor.cycle();
+  }
+  CHECK(processor.controlRAM().read(loca).next() == loca);
+}
+
+TEST_CASE("Processor writes with a WRTRAM in the emulator's post-TASK microinstruction the ALU output of the microinstruction that follows in time, the new task's, which is not RAM-related, at the address loaded before it: the a25 latch acts in the next cycle whatever task runs then (217812E CRAM3K sh.8; SALTO and MAME the same); ContrAlto 2 writes the emulator's next ALU output") {
+  const int                  ac0       = 3;
+  const int                  ac1       = 2;
+  const int                  ac3       = 0;
+  const unsigned short       high      = 0132;
+  const unsigned short       low       = 0100777;
+  const int                  loca      = 0325;
+  const int                  addressed = 0;
+  const int                  kStart    = 020;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
@@ -2294,11 +2327,33 @@ TEST_CASE("Processor loads the control RAM address register whenever any task lo
   processor.cycle();
   processor.cycle();
   processor.priorityEncoder()->removeWakeup(Task::KSEC);
-  while (processor.onDeckTask() != Task::EMULATOR) {
+  while (processor.onDeckAddress() != MI_102B) {
     processor.cycle();
   }
+  CHECK(processor.controlRAM().read(addressed).next() == loca);
+  CHECK(processor.controlRAM().read(loca).next() == 0);
+}
+
+TEST_CASE("Processor in the 3K RAM configuration halts at the microinstruction of a task that is not RAM-related that would complete the emulator's post-TASK RDRAM with BANKSEL 3, undefined, instead of throwing: it tells where (manual 8.2; 217812E CRAM3K sh.8)") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const int                    ac1      = 2;
+  const unsigned short         bankSel3 = 030123;
+  const int                    kStart   = 020;
+  MicroInstructionMemoryFake   memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
+  memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), kStart));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.loadableRegisters().loadR(ac1, bankSel3);
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
   processor.cycle();
-  CHECK(processor.controlRAM().read(loca).next() == loca);
+  processor.cycle();
+  processor.cycle();
+  CHECK(processor.isHalted());
+  CHECK(processor.haltReason() == "task 4 (KSEC) mpc 4: BANKSEL 3 undefined");
 }
 
 TEST_CASE("Processor WRTRAM writes where the T load of the WRTRAM microinstruction itself addressed, not where the following microinstruction's T load does (manual 8.2: the load may take place as late as the WRTRAM)") {

@@ -168,7 +168,7 @@ bool Processor::haltsAt(const MicroInstruction& instruction, Task task) {
     halt(UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
   } else if (!_alu.defines(instruction.aluf())) {
     halt(MicrocodeNames::location(task, _onDeckAddress) + ": ALUF " + Octal::text((int) instruction.aluf()) + " undefined");
-  } else if (usesRAMRelatedFunctions(task) && _ramRelatedFunctions.accessesUndefinedBank()) {
+  } else if (_ramRelatedFunctions.accessesUndefinedBank()) {
     halt(MicrocodeNames::location(task, _onDeckAddress) + ": BANKSEL 3 undefined");
   }
   return _halted;
@@ -201,7 +201,7 @@ bool Processor::isSuspended(const MicroInstruction& instruction) const {
 }
 
 void Processor::spendClockStopInMemoryWait(Task task) {
-  if (usesRAMRelatedFunctions(task) && _ramRelatedFunctions.spendsSystemClockStopInMemoryWait()) {
+  if (_ramRelatedFunctions.spendsSystemClockStopInMemoryWait()) {
     _clockStopObserver->clockStopCoincidesWithMemoryWait(task, _onDeckAddress);
   }
 }
@@ -245,10 +245,10 @@ bool Processor::usesRAMRelatedFunctions(Task task) const {
 }
 
 int Processor::execute(const MicroInstruction& instruction, Task task, int address) {
-  const unsigned short busWord       = completeRDRAM(bus(instruction, task), task, address);
+  const unsigned short busWord       = _ramRelatedFunctions.completeRDRAM(bus(instruction, task), address);
   const ALUOutput      aluOutput     = alu(instruction, busWord);
   const unsigned short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
-  completeWRTRAM(aluOutput.word(), task);
+  _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
   executeF1(instruction, busWord, task);
   const int modifier = nextModifier(instruction, busWord, shifterOutput, task);
   loadR(instruction, shifterOutput, task);
@@ -263,19 +263,6 @@ int Processor::execute(const MicroInstruction& instruction, Task task, int addre
 void Processor::completeSWMODE(Task task) {
   if (usesRAMRelatedFunctions(task)) {
     _ramRelatedFunctions.completeSWMODE(task, _mpc[(int) task]);
-  }
-}
-
-unsigned short Processor::completeRDRAM(unsigned short busWord, Task task, int address) {
-  if (!usesRAMRelatedFunctions(task)) {
-    return busWord;
-  }
-  return _ramRelatedFunctions.completeRDRAM(busWord, address);
-}
-
-void Processor::completeWRTRAM(unsigned short aluWord, Task task) {
-  if (usesRAMRelatedFunctions(task)) {
-    _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluWord);
   }
 }
 
