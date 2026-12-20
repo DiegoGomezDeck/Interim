@@ -1,9 +1,9 @@
 #include "doctest.h"
 
-#include "AntialiasedScaling.hpp"
 #include "GeometryPrinting.hpp"
 #include "panels/EdgePanels.hpp"
 #include "panels/PageOrientation.hpp"
+#include "screen/AntialiasedScaling.hpp"
 
 
 static const PageRect IPAD_11_TALL(0, 0, 834, 1194);

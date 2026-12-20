@@ -1,7 +1,7 @@
 #ifndef AntialiasedScaling_hpp
 #define AntialiasedScaling_hpp
 
-#include "ScreenScaling.hpp"
+#include "screen/ScreenScaling.hpp"
 
 
 class AntialiasedScaling : public ScreenScaling {

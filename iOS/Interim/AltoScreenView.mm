@@ -3,9 +3,9 @@
 #import "AltoScreenImage.hpp"
 #import "PageGeometry.hpp"
 
-#include "AntialiasedScaling.hpp"
-#include "PixelPerfectScaling.hpp"
 #include "panels/PageSize.hpp"
+#include "screen/AntialiasedScaling.hpp"
+#include "screen/PixelPerfectScaling.hpp"
 
 #include <cmath>
 #include <memory>

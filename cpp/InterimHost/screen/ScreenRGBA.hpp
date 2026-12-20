@@ -1,7 +1,7 @@
 #ifndef ScreenRGBA_hpp
 #define ScreenRGBA_hpp
 
-#include "AltoScreen.hpp"
+#include "screen/AltoScreen.hpp"
 
 #include <vector>
 

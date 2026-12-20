@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "FrameBufferScreen.hpp"
 #include "display/FrameBuffer.hpp"
+#include "screen/FrameBufferScreen.hpp"
 
 
 TEST_CASE("FrameBufferScreen shows a FrameBuffer as an AltoScreen of 606 by 808 points, 38 words a scanline") {

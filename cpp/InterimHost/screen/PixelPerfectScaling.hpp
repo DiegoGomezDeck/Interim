@@ -1,7 +1,7 @@
 #ifndef PixelPerfectScaling_hpp
 #define PixelPerfectScaling_hpp
 
-#include "ScreenScaling.hpp"
+#include "screen/ScreenScaling.hpp"
 
 
 class PixelPerfectScaling : public ScreenScaling {

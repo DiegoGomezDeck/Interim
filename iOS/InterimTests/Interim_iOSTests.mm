@@ -5,7 +5,6 @@
 
 #import <XCTest/XCTest.h>
 
-#include "FrameBufferScreen.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
 #include "disk/DiskUnit.hpp"
@@ -13,6 +12,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "hashing/FNV1a.hpp"
+#include "screen/FrameBufferScreen.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
 #include "system/Alto.hpp"

@@ -16,7 +16,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `connectAudioSink`. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
   until then it is plugged into `NoEthernetCable` (Null Object).
-- Screen: `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
+- Screen (`screen/`): `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
   `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives
   every Alto point the same whole number of pixels. Each also places the screen's view in the page that panels leave
   free: the first fills it, the second keeps the size it has on the whole page, centred across the free page and at its
@@ -87,6 +87,6 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 
 Used by `cpp/InterimTests` (its tests are in `src/host/`, in the same subfolders) and by the Emscripten host. The
 folder is split into subfolders by the decision each hides, as the core is: `session/` (running a run's Alto at real time, its
-speed and the Ethernet cable it is plugged into), `panels/` (the panels and what they show; only iOS lays them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
+speed and the Ethernet cable it is plugged into), `screen/` (the Alto's screen as pixels and its scaling on a page), `panels/` (the panels and what they show; only iOS lays them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
 folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`, `#include "PacedInput.hpp"`. It includes
 the runs of `cpp/InterimShared` (`-I cpp/InterimShared`) flat: `#include "Run.hpp"`.

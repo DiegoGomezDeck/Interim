@@ -1,8 +1,8 @@
 #ifndef FrameBufferScreen_hpp
 #define FrameBufferScreen_hpp
 
-#include "AltoScreen.hpp"
 #include "display/FrameBuffer.hpp"
+#include "screen/AltoScreen.hpp"
 
 
 class FrameBufferScreen : public AltoScreen {

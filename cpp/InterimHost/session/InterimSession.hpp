@@ -2,8 +2,6 @@
 #define InterimSession_hpp
 
 #include "AltoHardwareActivity.hpp"
-#include "AltoScreen.hpp"
-#include "FrameBufferScreen.hpp"
 #include "HostPointer.hpp"
 #include "MouseFollower.hpp"
 #include "MouseLocation.hpp"
@@ -13,6 +11,8 @@
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
+#include "screen/AltoScreen.hpp"
+#include "screen/FrameBufferScreen.hpp"
 #include "session/EthernetCable.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/NoEthernetCable.hpp"

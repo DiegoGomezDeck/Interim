@@ -1,8 +1,8 @@
 #ifndef AltoScreenImage_hpp
 #define AltoScreenImage_hpp
 
-#include "AltoScreen.hpp"
-#include "ScreenRGBA.hpp"
+#include "screen/AltoScreen.hpp"
+#include "screen/ScreenRGBA.hpp"
 
 #import <UIKit/UIKit.h>
 

@@ -1,7 +1,7 @@
 #ifndef AltoScreenFake_hpp
 #define AltoScreenFake_hpp
 
-#include "AltoScreen.hpp"
+#include "screen/AltoScreen.hpp"
 
 
 class AltoScreenFake : public AltoScreen {

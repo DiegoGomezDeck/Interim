@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "ScreenRGBA.hpp"
 #include "fakes/AltoScreenFake.hpp"
+#include "screen/ScreenRGBA.hpp"
 
 
 static const int           RGBA_BYTES = 4;

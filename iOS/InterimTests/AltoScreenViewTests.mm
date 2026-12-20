@@ -3,8 +3,8 @@
 
 #import <XCTest/XCTest.h>
 
-#include "FrameBufferScreen.hpp"
 #include "display/FrameBuffer.hpp"
+#include "screen/FrameBufferScreen.hpp"
 
 #include <memory>
 #include <vector>

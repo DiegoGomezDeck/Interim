@@ -1,8 +1,8 @@
 #ifndef Display_Emscripten_hpp
 #define Display_Emscripten_hpp
 
-#include "AltoScreen.hpp"
-#include "ScreenRGBA.hpp"
+#include "screen/AltoScreen.hpp"
+#include "screen/ScreenRGBA.hpp"
 
 #include <emscripten/val.h>
 

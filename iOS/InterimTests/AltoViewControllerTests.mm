@@ -14,13 +14,13 @@
 
 #import <XCTest/XCTest.h>
 
-#include "FrameBufferScreen.hpp"
 #include "PacedInput.hpp"
 #include "Run.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
 #include "panels/Edge.hpp"
+#include "screen/FrameBufferScreen.hpp"
 
 #include <memory>
 

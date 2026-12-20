@@ -1,8 +1,8 @@
 #include "doctest.h"
 
-#include "AntialiasedScaling.hpp"
 #include "panels/EdgePanels.hpp"
 #include "panels/PanelThicknesses.hpp"
+#include "screen/AntialiasedScaling.hpp"
 
 
 static const PageSize IPAD_11(834, 1194);
