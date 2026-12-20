@@ -173,3 +173,13 @@ TEST_CASE("DoverEngine hands each sheet to its PageSink as a PrintedPage of 3500
   scanLines(engine, CYCLE_SCAN_LINES * 8);
   CHECK(sink.pages() == 1);
 }
+
+TEST_CASE("DoverEngine with no PageSink connected prints its sheets to NoPageSink, which does nothing with them, as AudioDAC plays to NoAudioSink") {
+  DoverEngine engine;
+  printRequest(engine);
+  scanLines(engine, BEFORE_CS5);
+  printRequest(engine);
+  engine.video(0, 0, 0177777);
+  scanLines(engine, CYCLE_SCAN_LINES * 2);
+  CHECK(engine.printMode());
+}
