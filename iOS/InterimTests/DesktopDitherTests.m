@@ -38,7 +38,7 @@ static const uint8_t W = 255;
   NSMutableData*  pixels  = [NSMutableData dataWithLength:width * height];
   CGColorSpaceRef gray    = CGColorSpaceCreateDeviceGray();
   CGContextRef    context = CGBitmapContextCreate(pixels.mutableBytes, width, height, 8, width, gray, (CGBitmapInfo) kCGImageAlphaNone);
-  CGContextDrawImage(context, CGRectMake(0, 0, width, height), image.CGImage);
+  CGContextDrawImage(context, CGRectMake(0, 0, (CGFloat) width, (CGFloat) height), image.CGImage);
   CGContextRelease(context);
   CGColorSpaceRelease(gray);
   NSMutableArray<NSNumber*>* levels = [NSMutableArray arrayWithCapacity:width * height];
