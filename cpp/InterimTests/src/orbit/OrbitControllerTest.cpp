@@ -206,3 +206,17 @@ TEST_CASE("OrbitController's OrbitOutputData reads (400B-FA)*16 = 128 words with
   readsUntilSwitch(orbit);
   CHECK(readsUntilSwitch(orbit) == wordsOfFA);
 }
+
+TEST_CASE("OrbitController examines FA only after the last 16 bits of a scan-line: FA 370B set after the first word still reads scan-line 0 whole, 400B words, and 10B words of each of the other 15, 570B in all (Orbit guide 1.8)") {
+  const int       fa370       = 0370;
+  const int       firstWord   = 1;
+  const int       wordsToRead = 0570;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  orbit.outputData();
+  orbit.control(auxControl(fa370) | WHICH);
+  CHECK(firstWord + readsUntilSwitch(orbit) == wordsToRead);
+}
