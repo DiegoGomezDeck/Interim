@@ -2,9 +2,9 @@
 #define AltoIIDiagnosticRun_hpp
 
 #include "acceptance/KeySchedule.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/ControlRAM.hpp"
+#include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
@@ -31,7 +31,8 @@ private:
   const PROMImageFiles                      _proms;
   const MicroInstructionROM                 _rom;
   const ConstantROM                         _constants;
-  const NewDispatchPROMFile                 _dispatch;
+  const PROMImageFiles                      _dispatchPROMs;
+  const DispatchPROM                        _dispatch;
   DiskPackFile                              _pack;
   InputDevices                              _devices;
   XMMainMemory                              _mainMemory;

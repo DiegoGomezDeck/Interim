@@ -82,6 +82,21 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
   CHECK(std::filesystem::is_regular_file(png));
 }
 
+TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, finds by 400000000 that the Alto II XM dispatches from the old ACSOURCE PROM, the 2KCTL.U3 of its 2K control board (CM-54), and says so in Gacha12 under its error summary: \"ACSOURCE ROM is old\", where with ACSOURCE.NEW, the Alto I DP14 that ContrAlto 2 loads, it says \"ACSOURCE ROM is new\"; written to build/InterimTests/madtest-acsource.png" * doctest::skip(WITHOUT_DIAG)) {
+  const int           acsourceCycle = 400000000;
+  const ALFont        gacha12       = ALFontFile::read(AltoFonts::gacha12VeryThin());
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), acsourceCycle);
+  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::M, AltoKey::A, AltoKey::D, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
+  run.runUntil(acsourceCycle);
+  const std::string png = run.writeScreen("madtest-acsource.png");
+  MESSAGE("MADTEST's screen with the ACSOURCE PROM it found is in " << png);
+  const ScreenText screen(run.frameBuffer(), gacha12);
+  CHECK(screen.shows("MadTest of May 22, 1979"));
+  CHECK(screen.shows("ACSOURCE ROM is old"));
+  CHECK(!screen.shows("ACSOURCE ROM is new"));
+  CHECK(std::filesystem::is_regular_file(png));
+}
+
 static void clickRed(AltoIIDiagnosticRun& run, int cycle) {
   const int clickCycles = 50000;
   run.runUntil(cycle);

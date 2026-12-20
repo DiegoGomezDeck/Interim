@@ -5,23 +5,24 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 
 #include <iostream>
 
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, long long cycles) :
   _proms(AltoIIPROMs::folder()),
   _rom(&_proms),
   _constants(&_proms),
-  _dispatch(),
+  _dispatchPROMs(AltoIIPROMs::dispatchFolder()),
+  _dispatch(&_dispatchPROMs, &ALTO_II_XM.dispatchPROMChip()),
   _pack(diskPath),
   _devices(),
   _mainMemory(&_devices),
-  _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS),
+  _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM.systemType(), &ONE_K_RAM, &_dispatch, AltoHardware::DEFAULT_HOST_ADDRESS),
   _mouseHand(_devices.mouse()),
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
