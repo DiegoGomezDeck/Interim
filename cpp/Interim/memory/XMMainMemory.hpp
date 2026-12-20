@@ -16,12 +16,14 @@ private:
   static const unsigned short BANK_FILL          = 0177760;
   static const int            NORMAL_BANK_SHIFT  = 2;
   static const int            BANK_MASK          = 3;
+  static const int            MEAR_ADDRESS       = 0177024;
   static const int            MESR_ADDRESS       = 0177025;
   static const unsigned short ERROR_FREE_MESR    = 0177777;
 
   IOArea* const  _ioArea;
   unsigned short _words[BANKS * BANK_WORDS];
   unsigned short _bankRegisters[TASKS];
+  unsigned short _mear;
 
   static bool isIOArea(int address);
 
@@ -43,6 +45,8 @@ public:
   void write(int address, unsigned short word, Task task, bool extended);
 
   void resetBankRegisters();
+
+  void reference(int address);
 
 };
 

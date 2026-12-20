@@ -4,7 +4,8 @@
 
 
 XMMainMemory::XMMainMemory(IOArea* ioArea) :
-  _ioArea(ioArea)
+  _ioArea(ioArea),
+  _mear(0)
 {
   for (int address = 0; address < BANKS * BANK_WORDS; address++) {
     _words[address] = 0;
@@ -34,6 +35,9 @@ void XMMainMemory::write(int address, unsigned short word) {
 }
 
 unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
+  if (address == MEAR_ADDRESS) {
+    return _mear;
+  }
   if (address == MESR_ADDRESS) {
     return ERROR_FREE_MESR;
   }
@@ -64,4 +68,8 @@ void XMMainMemory::clearBankRegisters() {
 
 void XMMainMemory::resetBankRegisters() {
   clearBankRegisters();
+}
+
+void XMMainMemory::reference(int address) {
+  _mear = Word16::fromInt(address);
 }

@@ -121,3 +121,14 @@ TEST_CASE("XMMainMemory reads MESR, 177025B, as all ones when no memory error ha
   const XMMainMemory   memory(&NO_DEVICES);
   CHECK(memory.read(mesr) == noErrors);
 }
+
+TEST_CASE("XMMainMemory reads MEAR, 177024B, as the address of the most recent memory reference, a shadow MAR (manual 5.5)") {
+  const int            mear   = 0177024;
+  const int            first  = 01234;
+  const int            latest = 0176777;
+  const unsigned short shadow = 0176777;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.reference(first);
+  memory.reference(latest);
+  CHECK(memory.read(mear) == shadow);
+}
