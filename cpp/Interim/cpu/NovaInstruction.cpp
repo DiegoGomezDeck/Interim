@@ -53,12 +53,5 @@ bool NovaInstruction::carryOfCY(unsigned short ir, bool carry) {
 }
 
 bool NovaInstruction::carryOfFunction(unsigned short ir, bool carry, bool aluc0) {
-  switch (IR_5_TO_7.extractFrom(ir)) {
-    case COM:
-    case MOV:
-    case AND:
-      return carry;
-    default:
-      return carry != aluc0;
-  }
+  return carry != aluc0;
 }

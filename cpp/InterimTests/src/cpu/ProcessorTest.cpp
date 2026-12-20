@@ -1242,12 +1242,12 @@ TEST_CASE("Processor DNS_ stores the shifter output into the accumulator DestAC,
   }
 }
 
-TEST_CASE("Processor DNS_ loads CARRY from the carry of the instruction in IR: CY none keeps CARRY, Z clears, O sets, C complements, and NEG, INC, ADC, SUB and ADD complement it again when ALUC0 is set (manual 3.1, ContrAlto 2)") {
+TEST_CASE("Processor DNS_ loads CARRY from the carry of the instruction in IR: CY none keeps CARRY, Z clears, O sets, C complements, and every function, COM, MOV and AND too, complements it again when the latched ALUC0 is set, as the 7486 XOR with LALUC0 has no IR[5-7] term (Alto I ALU p.4, pdf 21), where Interim 28da092c and ContrAlto 2 skipped it for COM, MOV and AND") {
   const int  rows            = 12;
   const int  aFuncs[rows]    = {2, 2, 2, 2, 2, 0, 7, 1, 3, 4, 5, 6};
   const int  carries[rows]   = {0, 1, 2, 3, 3, 0, 0, 0, 0, 0, 0, 2};
   const bool aluc0s[rows]    = {true, true, false, false, true, true, true, true, true, true, true, true};
-  const bool expected[rows]  = {true, false, true, false, false, true, true, false, false, false, false, false};
+  const bool expected[rows]  = {false, true, true, false, true, false, false, false, false, false, false, false};
   const int  ac0             = 0;
   const int  none            = 0;
   for (int row = 0; row < rows; row++) {

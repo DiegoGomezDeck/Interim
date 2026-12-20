@@ -52,14 +52,13 @@ TEST_CASE("NovaInstruction carry of the carry field IR[10-11] of an arithmetic i
   }
 }
 
-TEST_CASE("NovaInstruction carry of the function field IR[5-7] of an arithmetic instruction: COM, MOV and AND keep the carry, NEG, INC, ADC, SUB and ADD complement it when ALUC0 is set (manual 3.1, ContrAlto 2)") {
-  const int            functions            = 8;
-  const unsigned short irs[functions]       = {0100000, 0100400, 0101000, 0101400, 0102000, 0102400, 0103000, 0103400};
-  const bool           withALUC0[functions] = {false, true, false, true, true, true, true, false};
+TEST_CASE("NovaInstruction carry of the function field IR[5-7] of an arithmetic instruction: every function, COM, MOV and AND too, complements the carry when the latched ALUC0 is set, as the 7486 XOR with LALUC0 has no IR[5-7] term (Alto I ALU p.4, pdf 21), where Interim 28da092c and ContrAlto 2 kept it for COM, MOV and AND") {
+  const int            functions      = 8;
+  const unsigned short irs[functions] = {0100000, 0100400, 0101000, 0101400, 0102000, 0102400, 0103000, 0103400};
   for (int function = 0; function < functions; function++) {
     CHECK_FALSE(NovaInstruction::carryOfFunction(irs[function], false, false));
     CHECK(NovaInstruction::carryOfFunction(irs[function], true, false));
-    CHECK(NovaInstruction::carryOfFunction(irs[function], false, true) == withALUC0[function]);
-    CHECK(NovaInstruction::carryOfFunction(irs[function], true, true)  == !withALUC0[function]);
+    CHECK(NovaInstruction::carryOfFunction(irs[function], false, true));
+    CHECK_FALSE(NovaInstruction::carryOfFunction(irs[function], true, true));
   }
 }
