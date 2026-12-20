@@ -47,6 +47,18 @@ public:
     return _receivePendingCalls;
   }
 
+  const std::vector<std::vector<unsigned short>>& sent() const {
+    return _sent;
+  }
+
+  void deliver(const std::vector<unsigned short>& words) {
+    EthernetPacket packet;
+    for (unsigned short word : words) {
+      packet.append(word);
+    }
+    _receiver->receive(packet);
+  }
+
 };
 
 

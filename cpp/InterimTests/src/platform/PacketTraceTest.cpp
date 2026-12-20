@@ -1,0 +1,56 @@
+#include "doctest.h"
+
+#include "ethernet/EthernetPacket.hpp"
+#include "fakes/EthernetCableSpy.hpp"
+#include "fakes/PacketReceiverSpy.hpp"
+#include "network/PacketTrace.hpp"
+
+#include <sstream>
+#include <vector>
+
+
+static EthernetPacket packetOf(const std::vector<unsigned short>& words) {
+  EthernetPacket packet;
+  for (unsigned short word : words) {
+    packet.append(word);
+  }
+  return packet;
+}
+
+TEST_CASE("PacketTrace sends a packet on the cable it traces and writes a line of it: destination and source host, type, in octal as the manual writes them, and its words") {
+  std::ostringstream lines;
+  EthernetCableSpy   cable;
+  PacketTrace        trace(&cable, lines);
+  trace.send(packetOf({0000042, 0001000, 0123456}));
+  REQUIRE(cable.sent().size() == 1);
+  CHECK(cable.sent()[0] == std::vector<unsigned short>{0000042, 0001000, 0123456});
+  CHECK(lines.str() == "sent to 0 from 42, type 1000, 3 words\n");
+}
+
+TEST_CASE("PacketTrace hands its receiver the packets the cable delivers and writes a line of each") {
+  std::ostringstream lines;
+  EthernetCableSpy   cable;
+  PacketTrace        trace(&cable, lines);
+  PacketReceiverSpy  receiver;
+  trace.registerReceiver(&receiver);
+  cable.deliver({0021143, 0000602});
+  REQUIRE(receiver.received().size() == 1);
+  CHECK(receiver.received()[0] == std::vector<unsigned short>{0021143, 0000602});
+  CHECK(lines.str() == "received to 42 from 143, type 602, 2 words\n");
+}
+
+TEST_CASE("PacketTrace has the cable deliver the packets waiting on it when asked to") {
+  std::ostringstream lines;
+  EthernetCableSpy   cable;
+  PacketTrace        trace(&cable, lines);
+  trace.receivePending();
+  CHECK(cable.receivePendingCalls() == 1);
+}
+
+TEST_CASE("PacketTrace writes a packet too short for a type with the words it has") {
+  std::ostringstream lines;
+  EthernetCableSpy   cable;
+  PacketTrace        trace(&cable, lines);
+  trace.send(packetOf({0000042}));
+  CHECK(lines.str() == "sent to 0 from 42, 1 word\n");
+}
