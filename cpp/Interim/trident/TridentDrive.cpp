@@ -124,6 +124,13 @@ void TridentDrive::resetErrors() {
   _headOverflow = false;
 }
 
+bool TridentDrive::startTransfer() {
+  if (isNotReady()) {
+    _deviceCheck = true;
+  }
+  return !isNotReady();
+}
+
 unsigned short TridentDrive::read(int sector, DiskRecord record, int word) const {
   return _pack->read(_cylinder, _head, sector, record, word);
 }

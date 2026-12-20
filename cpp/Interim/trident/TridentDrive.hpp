@@ -64,6 +64,8 @@ public:
 
   void resetErrors();
 
+  bool startTransfer();
+
   unsigned short read(int sector, DiskRecord record, int word) const;
 
 };

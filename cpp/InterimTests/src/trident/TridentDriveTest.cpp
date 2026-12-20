@@ -215,3 +215,20 @@ TEST_CASE("TridentDrive reads a word of a sector's header, label or data at the 
   CHECK(drive.read(3, DiskRecord::LABEL, 9) == 0123456);
   CHECK(drive.read(3, DiskRecord::DATA, 9)  == 0);
 }
+
+TEST_CASE("TridentDrive starts a read or a write only when ready, and raises Device Check when not: with no pack or while it seeks (ContrAlto 2; T-300 Theory of Operations via ContrAlto 2)") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    empty(&scheduler);
+  TridentDrive    seeking(&scheduler);
+  TridentDrive    ready(&scheduler);
+  seeking.loadPack(&pack);
+  ready.loadPack(&pack);
+  seeking.setCylinder(1);
+  CHECK_FALSE(empty.startTransfer());
+  CHECK_FALSE(seeking.startTransfer());
+  CHECK(ready.startTransfer());
+  CHECK(empty.hasDeviceCheck());
+  CHECK(seeking.hasDeviceCheck());
+  CHECK_FALSE(ready.hasDeviceCheck());
+}
