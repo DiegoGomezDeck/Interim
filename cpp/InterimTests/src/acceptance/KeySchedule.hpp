@@ -22,7 +22,7 @@ private:
 
   static bool isKeyDown(int stroke);
 
-  int strokeCycle(int stroke) const;
+  long long strokeCycle(int stroke) const;
 
   void play(int stroke);
 
@@ -31,7 +31,7 @@ public:
 
   void type(AltoKey key);
 
-  void playUntil(int cycle);
+  void playUntil(long long cycle);
 
 };
 

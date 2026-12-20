@@ -17,8 +17,8 @@ bool KeySchedule::isKeyDown(int stroke) {
   return stroke % STROKES_PER_KEY == 0;
 }
 
-int KeySchedule::strokeCycle(int stroke) const {
-  const int keyDownCycle = _firstCycle + stroke / STROKES_PER_KEY * (_downCycles + _upCycles);
+long long KeySchedule::strokeCycle(int stroke) const {
+  const long long keyDownCycle = _firstCycle + stroke / STROKES_PER_KEY * ((long long) _downCycles + _upCycles);
   return isKeyDown(stroke) ? keyDownCycle : keyDownCycle + _downCycles;
 }
 
@@ -39,7 +39,7 @@ void KeySchedule::type(AltoKey key) {
   _keyCount++;
 }
 
-void KeySchedule::playUntil(int cycle) {
+void KeySchedule::playUntil(long long cycle) {
   while (_nextStroke < _keyCount * STROKES_PER_KEY && strokeCycle(_nextStroke) <= cycle) {
     play(_nextStroke);
     _nextStroke++;

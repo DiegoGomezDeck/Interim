@@ -36,6 +36,17 @@ TEST_CASE("KeySchedule presses the key it types at its first cycle, on the Input
   CHECK(readsAlike(devices, aDown));
 }
 
+TEST_CASE("KeySchedule plays its keys up to a cycle past what an int holds, as a long Trident run reaches: a key held 2147483647 cycles is still down at cycle 2147483700") {
+  const int    longDownCycles = 2147483647;
+  InputDevices aDown;
+  InputDevices devices;
+  KeySchedule  schedule(&devices, FIRST_CYCLE, longDownCycles, UP_CYCLES);
+  aDown.keyDown(AltoKey::A);
+  schedule.type(AltoKey::A);
+  schedule.playUntil(2147483700LL);
+  CHECK(readsAlike(devices, aDown));
+}
+
 TEST_CASE("KeySchedule releases the key it pressed after its down cycles") {
   const InputDevices idle;
   InputDevices       aDown;
