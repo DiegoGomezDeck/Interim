@@ -129,10 +129,8 @@ void DisplayController::verticalBlankScanline(long long skew) {
 }
 
 void DisplayController::endVerticalBlank(long long skew) {
-  _wakeups->assertWakeup(Task::DHT);
   _fifo.clear();
   _dwtBlock = false;
-  _dhtBlock = false;
   checkDWTWakeup();
   _wakeups->assertWakeup(Task::CURT);
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
@@ -200,7 +198,8 @@ void DisplayController::endScanline(long long skew) {
 void DisplayController::startField(long long skew) {
   _evenField = !_evenField;
   _wakeups->assertWakeup(Task::DVT);
-  _wakeups->removeWakeup(Task::DHT);
+  _wakeups->assertWakeup(Task::DHT);
+  _dhtBlock = false;
   _wakeups->removeWakeup(Task::DWT);
   _scanline       = _evenField ? 0 : 1;
   _blankScanlines = 0;

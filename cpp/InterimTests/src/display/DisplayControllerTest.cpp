@@ -180,12 +180,12 @@ TEST_CASE("DisplayController tells its MRT wakeup observer of every MRT wakeup, 
   CHECK(observer.wakeups() == mrtWakeups);
 }
 
-TEST_CASE("DisplayController ends the vertical blank of an odd field after 34 scanlines, as PROM DISPL.A66 blanks the odd field, HLC1024 1, from HLC 1024 to 1091, 68 half scanlines: it wakes DHT, DWT and CURT (cycle 11304; ContrAlto 2 blanks 35)") {
+TEST_CASE("DisplayController ends the vertical blank of an odd field after 34 scanlines, as PROM DISPL.A66 blanks the odd field, HLC1024 1, from HLC 1024 to 1091, 68 half scanlines: it wakes DWT and CURT, and not DHT, which only VBLANKPULSE and DWT's BLOCK wake (216339G sheet 7 a19a) (cycle 11304; ContrAlto 2 blanks 35; Interim 685c2bc woke DHT too)") {
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE - 1);
-  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   rig.runTo(1);
-  CHECK(rig.wakeups.hasWakeup(Task::DHT));
+  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   CHECK(rig.wakeups.hasWakeup(Task::CURT));
 }
@@ -336,18 +336,43 @@ TEST_CASE("DisplayController draws the cursor at the end of the scanline: CSR_ b
   CHECK(rig.frame().word(secondLine, 2) == 0377);
 }
 
-TEST_CASE("DisplayController ends the field after scanline 807 or 806: it removes DHT's and DWT's wakeups and EVENFIELD flips; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines (cycles 101801 and 109193)") {
+TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a), DWT loses its wakeup and EVENFIELD flips; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, waking DWT and not DHT again (cycles 101801 and 109193; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193)") {
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
+  rig.wakeups.removeWakeup(Task::DHT);
   CHECK(!rig.controller.evenfield());
   rig.runTo(1);
-  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+  CHECK(rig.wakeups.hasWakeup(Task::DHT));
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   CHECK(rig.controller.evenfield());
+  rig.wakeups.removeWakeup(Task::DHT);
   rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_FIELD_END_CYCLE - 1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+}
+
+TEST_CASE("DisplayController's VBLANKPULSE clears DHTBLOCK as the field ends (216339G sheet 7 a19b): DHT's BLOCK in one field holds DHT off only until then, and DWT's BLOCK wakes DHT again (Interim 685c2bc cleared it as the vertical blank ended)") {
+  DisplayRig rig;
+  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.controller.blockDHT();
+  rig.runTo(FIRST_FIELD_END_CYCLE - FIRST_VISIBLE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DHT));
+  rig.wakeups.removeWakeup(Task::DHT);
+  rig.controller.blockDWT();
+  CHECK(rig.wakeups.hasWakeup(Task::DHT));
+}
+
+TEST_CASE("DisplayController keeps DHTBLOCK set by DHT's BLOCK in the vertical blank through the field, so DWT does not wake as the vertical blank ends: only VBLANKPULSE clears it (216339G sheet 7 a19b, a19c; manual 4.2, DHT blocks until the next field) (Interim 685c2bc cleared it as the vertical blank ended)") {
+  DisplayRig rig;
+  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.controller.blockDHT();
+  rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_FIELD_END_CYCLE);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
 }
 
 TEST_CASE("DisplayController wakes MRT once every scanline, the last visible scanline of the field too: RCLK wakes MRT every 38.08 us (manual 3.1, appendix D) and PROM DISPL.A63 never stops at the field end, so the even field wakes it 33 + 404 times, the odd field 34 + 404, the 875 scanlines of a frame") {
