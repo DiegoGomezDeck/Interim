@@ -11,6 +11,7 @@ PeerCable::PeerCable(int localPort) :
 PeerCable::PeerCable(const SocketCalls& calls, int localPort) :
   _socket(calls, localPort),
   _peers(),
+  _ownName(),
   _receiver(NULL),
   _frame(),
   _packet(),
@@ -22,8 +23,15 @@ int PeerCable::localPort() const {
   return _socket.localPort();
 }
 
+void PeerCable::nameItself(const std::string& name) {
+  _ownName = name;
+  leavePeer(name);
+}
+
 void PeerCable::joinPeer(const std::string& name, const std::string& address, int port) {
-  _peers[name] = UDPSocket::endpointOf(address, port);
+  if (name != _ownName) {
+    _peers[name] = UDPSocket::endpointOf(address, port);
+  }
 }
 
 void PeerCable::leavePeer(const std::string& name) {

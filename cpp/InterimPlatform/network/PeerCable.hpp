@@ -20,6 +20,7 @@ private:
 
   const UDPSocket                    _socket;
   std::map<std::string, sockaddr_in> _peers;
+  std::string                        _ownName;
   PacketReceiver*                    _receiver;
   UDPEncapsulationFrame              _frame;
   EthernetPacket                     _packet;
@@ -39,6 +40,8 @@ public:
   PeerCable& operator=(const PeerCable&) = delete;
 
   int localPort() const;
+
+  void nameItself(const std::string& name);
 
   void joinPeer(const std::string& name, const std::string& address, int port);
 

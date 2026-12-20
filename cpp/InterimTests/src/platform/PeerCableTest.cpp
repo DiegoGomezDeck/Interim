@@ -97,3 +97,39 @@ TEST_CASE("PeerCable sends to the endpoint a peer joined with last, as Bonjour r
   CHECK(afterReceiver.received().size() == 1);
   CHECK(beforeReceiver.received().empty());
 }
+
+TEST_CASE("PeerCable never joins the service it advertises itself, which Bonjour also finds, so the Alto never hears its own packets, and still sends to the others") {
+  const std::vector<unsigned short> words = {0001042, 0000602};
+  PeerCable                         self(ANY_FREE_PORT);
+  PeerCable                         other(ANY_FREE_PORT);
+  PacketReceiverSpy                 selfReceiver;
+  PacketReceiverSpy                 otherReceiver;
+  self.registerReceiver(&selfReceiver);
+  other.registerReceiver(&otherReceiver);
+  self.nameItself("self");
+  self.joinPeer("self", LOOPBACK, self.localPort());
+  self.joinPeer("other", LOOPBACK, other.localPort());
+  self.send(packetOf(words));
+  receiveFor(other, otherReceiver, 1);
+  receiveFor(self, selfReceiver, 1);
+  CHECK(otherReceiver.received().size() == 1);
+  CHECK(selfReceiver.received().empty());
+}
+
+TEST_CASE("PeerCable lets go of the peer it joined before it learned that the peer's name is its own, as Bonjour may find the service before it confirms its name") {
+  const std::vector<unsigned short> words = {0001042, 0000602};
+  PeerCable                         self(ANY_FREE_PORT);
+  PeerCable                         other(ANY_FREE_PORT);
+  PacketReceiverSpy                 selfReceiver;
+  PacketReceiverSpy                 otherReceiver;
+  self.registerReceiver(&selfReceiver);
+  other.registerReceiver(&otherReceiver);
+  self.joinPeer("self", LOOPBACK, self.localPort());
+  self.joinPeer("other", LOOPBACK, other.localPort());
+  self.nameItself("self");
+  self.send(packetOf(words));
+  receiveFor(other, otherReceiver, 1);
+  receiveFor(self, selfReceiver, 1);
+  CHECK(otherReceiver.received().size() == 1);
+  CHECK(selfReceiver.received().empty());
+}
