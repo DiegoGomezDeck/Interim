@@ -47,3 +47,14 @@ TEST_CASE("EthernetPacket copyFrom makes it hold the same words as another packe
   CHECK(copy.word(0) == 0111);
   CHECK(copy.word(1) == 0222);
 }
+
+TEST_CASE("EthernetPacket removeLast takes its last word off, and leaves an empty packet empty") {
+  EthernetPacket packet;
+  packet.removeLast();
+  CHECK(packet.length() == 0);
+  packet.append(0111);
+  packet.append(0222);
+  packet.removeLast();
+  CHECK(packet.length() == 1);
+  CHECK(packet.word(0) == 0111);
+}

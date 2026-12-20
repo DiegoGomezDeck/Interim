@@ -25,6 +25,12 @@ void EthernetPacket::append(unsigned short word) {
   _length++;
 }
 
+void EthernetPacket::removeLast() {
+  if (_length > 0) {
+    _length--;
+  }
+}
+
 void EthernetPacket::clear() {
   _length = 0;
 }

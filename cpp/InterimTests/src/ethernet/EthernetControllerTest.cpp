@@ -3,6 +3,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "display/MRTWakeupObserver.hpp"
 #include "ethernet/EthernetController.hpp"
+#include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
@@ -11,9 +12,10 @@
 
 
 static const int HOST_ADDRESS         = 042;
-static const int TRANSMISSION_CYCLES  = 513;
-static const int FIFO_FULL_FOR_OUTPUT = 15;
-static const int INPUT_POLL_CYCLES    = 32;
+static const int            FIFO_FULL_FOR_OUTPUT = 15;
+static const int            INPUT_POLL_CYCLES    = 32;
+static const int            WORD_CYCLES          = 32;
+static const unsigned short CHECKSUM             = 0177777;
 
 static int cyclesUntilInputPoll(int poll) {
   const int inputPollNanoseconds = 5400;
@@ -131,40 +133,135 @@ TEST_CASE("EthernetController's FIFO holds 16 words: a 17th write loses the firs
   CHECK(controller.readInputFIFO() == 1);
 }
 
-TEST_CASE("EthernetController's output FIFO, once 15 words are in it during an output, removes the Ethernet task's wakeup and sends them in 87075 ns, then wakes the task for more (ContrAlto 2)") {
-  Scheduler          scheduler;
-  PriorityEncoder    wakeups;
-  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+TEST_CASE("EthernetController's phase encoder starts once 15 words are in the FIFO during an output and transmits one word every 32 microcycles, a bit being two system clock periods (manual 7.2: 2.94 megabits/sec, 5.44 microseconds a word)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
   controller.reset();
+  controller.connectTransceiver(&transceiver);
   controller.startOutput();
-  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
-  for (int word = 0; word < 15; word++) {
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT - 1; word++) {
+    controller.writeOutputFIFO((unsigned short) (0100 + word));
+  }
+  run(scheduler, 2 * WORD_CYCLES);
+  CHECK(transceiver.words().empty());
+  const long long start = scheduler.cycles();
+  controller.writeOutputFIFO(0100 + FIFO_FULL_FOR_OUTPUT - 1);
+  run(scheduler, 2 * WORD_CYCLES);
+  REQUIRE(transceiver.words().size() == 3);
+  CHECK(transceiver.words() == std::vector<unsigned short>({0100, 0101, 0102}));
+  CHECK(transceiver.cycles() == std::vector<long long>({start, start + WORD_CYCLES, start + 2 * WORD_CYCLES}));
+}
+
+TEST_CASE("EthernetController's output wakes the Ethernet task for a data word each time the encoder takes one from the full FIFO, once every 5.44 microseconds (manual 7.3; AltoIICode3.mu: EOSFCT 'Thereafter it will request a word every 5.44 us', EODFCT clears the wakeup when the buffer is nearly full)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
     controller.writeOutputFIFO((unsigned short) word);
   }
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  controller.writeOutputFIFO(0);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
-  run(scheduler, TRANSMISSION_CYCLES - 1);
-  CHECK_FALSE(controller.fifoEmpty());
+  run(scheduler, WORD_CYCLES - 1);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
   scheduler.cycle();
-  CHECK(controller.fifoEmpty());
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
   CHECK_FALSE(controller.operationDone());
 }
 
-TEST_CASE("EthernetController EEFCT ends the transmission: no wakeup until the last words are sent, 87075 ns later, when the output is done and the Ethernet task wakes (ContrAlto 2)") {
-  Scheduler          scheduler;
-  PriorityEncoder    wakeups;
-  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+TEST_CASE("EthernetController EEFCT starts the encoder on a FIFO not full and disables data wakeups: the words go out one every 32 microcycles, then the CRC word, uncomputed ones as in ContrAlto 2, and when it has gone the transmitter is done, OUTGONE, and the Ethernet task wakes (manual 7.2, 7.3 EEFCT; AltoIICode3.mu EODEND 'the interface will append the CRC and then generate an OUTGONE post wakeup')") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
   controller.reset();
+  controller.connectTransceiver(&transceiver);
   controller.startOutput();
   controller.writeOutputFIFO(0123);
+  controller.writeOutputFIFO(0456);
+  const long long start = scheduler.cycles();
   controller.endTransmission();
-  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
-  run(scheduler, TRANSMISSION_CYCLES - 1);
+  run(scheduler, 3 * WORD_CYCLES - 1);
+  CHECK(transceiver.words() == std::vector<unsigned short>({0123, 0456, CHECKSUM}));
+  CHECK(transceiver.cycles() == std::vector<long long>({start, start + WORD_CYCLES, start + 2 * WORD_CYCLES}));
+  CHECK(transceiver.ends() == 0);
   CHECK_FALSE(controller.operationDone());
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
   scheduler.cycle();
+  CHECK(transceiver.ends() == 1);
+  CHECK(transceiver.endCycle() == start + 3 * WORD_CYCLES);
   CHECK(controller.operationDone());
   CHECK(controller.fifoEmpty());
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController EEFCT, issued while the encoder sends a full FIFO, leaves it sending at its pace: the words left, then the CRC word, then OUTGONE, with no data wakeup between (manual 7.3 EEFCT 'disables further data wakeups')") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startOutput();
+  const long long start = scheduler.cycles();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO((unsigned short) word);
+  }
+  controller.writeOutputFIFO(FIFO_FULL_FOR_OUTPUT);
+  controller.endTransmission();
+  for (int word = 1; word <= FIFO_FULL_FOR_OUTPUT; word++) {
+    run(scheduler, WORD_CYCLES);
+    CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  }
+  run(scheduler, 2 * WORD_CYCLES);
+  REQUIRE(transceiver.words().size() == FIFO_FULL_FOR_OUTPUT + 2);
+  CHECK(transceiver.words().back() == CHECKSUM);
+  CHECK(transceiver.endCycle() == start + (FIFO_FULL_FOR_OUTPUT + 2) * WORD_CYCLES);
+  CHECK(controller.operationDone());
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController's encoder ends the packet when the FIFO runs dry, appending the CRC word, even before EEFCT (AltoIICode3.mu EODEND 'When the data buffer runs dry, the interface will append the CRC')") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO((unsigned short) word);
+  }
+  run(scheduler, (FIFO_FULL_FOR_OUTPUT + 1) * WORD_CYCLES);
+  REQUIRE(transceiver.words().size() == FIFO_FULL_FOR_OUTPUT + 1);
+  CHECK(transceiver.words().back() == CHECKSUM);
+  CHECK(transceiver.ends() == 1);
+  CHECK(controller.operationDone());
+}
+
+TEST_CASE("EthernetController resetInterface (EPFCT) aborts the encoder's transmission: no more words go out (manual 7.3 reset command 'If the transmitter was on, it is stopped, even if it was in the middle of transmitting a packet')") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startOutput();
+  controller.writeOutputFIFO(0123);
+  controller.writeOutputFIFO(0456);
+  controller.endTransmission();
+  controller.resetInterface();
+  run(scheduler, 4 * WORD_CYCLES);
+  CHECK(transceiver.words() == std::vector<unsigned short>({0123}));
+  CHECK(transceiver.aborts() == 1);
+  CHECK(transceiver.ends() == 0);
+  CHECK_FALSE(controller.operationDone());
 }
 
 TEST_CASE("EthernetController abandons a transmission the interface was reset during (ContrAlto 2)") {
@@ -177,7 +274,7 @@ TEST_CASE("EthernetController abandons a transmission the interface was reset du
   controller.endTransmission();
   controller.resetInterface();
   controller.writeOutputFIFO(0456);
-  run(scheduler, TRANSMISSION_CYCLES);
+  run(scheduler, 4 * WORD_CYCLES);
   CHECK_FALSE(controller.fifoEmpty());
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
@@ -194,14 +291,14 @@ TEST_CASE("EthernetController resetInterface (EPFCT) stops the transmitter in th
   for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
     controller.writeOutputFIFO(0777);
   }
-  run(scheduler, TRANSMISSION_CYCLES);
+  run(scheduler, 2 * WORD_CYCLES);
   controller.resetInterface();
   controller.startOutput();
   for (unsigned short word : words) {
     controller.writeOutputFIFO(word);
   }
   controller.endTransmission();
-  run(scheduler, TRANSMISSION_CYCLES);
+  run(scheduler, (FIFO_FULL_FOR_OUTPUT + 2) * WORD_CYCLES);
   REQUIRE(hostInterface.sent().size() == 1);
   CHECK(hostInterface.sent()[0] == words);
 }
@@ -275,7 +372,7 @@ TEST_CASE("EthernetController's countdown wakeup, set by EWFCT, wakes the Ethern
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("EthernetController sends the words of a packet, once its last FIFO is transmitted, through the connected host interface, as ContrAlto 2's EthernetController") {
+TEST_CASE("EthernetController sends the words of a packet, once the encoder has transmitted them and the CRC word, through the connected host interface") {
   const std::vector<unsigned short> words = {0001042, 0000602, 0123456};
   Scheduler                         scheduler;
   PriorityEncoder                   wakeups;
@@ -288,14 +385,14 @@ TEST_CASE("EthernetController sends the words of a packet, once its last FIFO is
     controller.writeOutputFIFO(word);
   }
   controller.endTransmission();
-  run(scheduler, TRANSMISSION_CYCLES - 1);
+  run(scheduler, (3 + 1) * WORD_CYCLES - 1);
   CHECK(hostInterface.sent().empty());
   scheduler.cycle();
   REQUIRE(hostInterface.sent().size() == 1);
   CHECK(hostInterface.sent()[0] == words);
 }
 
-TEST_CASE("EthernetController sends a packet longer than the FIFO whole, its FIFOs one after another (ContrAlto 2)") {
+TEST_CASE("EthernetController sends a packet longer than the FIFO whole, the output refilling the FIFO a word each time the encoder takes one") {
   const int                   lastFIFOWords = 5;
   Scheduler                   scheduler;
   PriorityEncoder             wakeups;
@@ -311,40 +408,12 @@ TEST_CASE("EthernetController sends a packet longer than the FIFO whole, its FIF
   for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
     controller.writeOutputFIFO(words[(size_t) word]);
   }
-  run(scheduler, TRANSMISSION_CYCLES);
   for (int word = FIFO_FULL_FOR_OUTPUT; word < FIFO_FULL_FOR_OUTPUT + lastFIFOWords; word++) {
+    run(scheduler, WORD_CYCLES);
     controller.writeOutputFIFO(words[(size_t) word]);
   }
   controller.endTransmission();
-  run(scheduler, TRANSMISSION_CYCLES);
-  REQUIRE(hostInterface.sent().size() == 1);
-  CHECK(hostInterface.sent()[0] == words);
-}
-
-TEST_CASE("EthernetController EEFCT, while the FIFO EODFCT filled is still being sent, ends the transmission 87075 ns later, the FIFO going out with the end of the packet, as ContrAlto 2's TransmitFIFO schedules its one transmission event again") {
-  const int                   cyclesUntilEnd = 3;
-  Scheduler                   scheduler;
-  PriorityEncoder             wakeups;
-  EthernetController          controller(&scheduler, &wakeups, HOST_ADDRESS);
-  PacketEncapsulationSpy      hostInterface;
-  std::vector<unsigned short> words;
-  controller.reset();
-  controller.connectHostInterface(&hostInterface);
-  controller.startOutput();
-  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
-    words.push_back((unsigned short) (0200 + word));
-    controller.writeOutputFIFO(words[(size_t) word]);
-  }
-  run(scheduler, cyclesUntilEnd);
-  controller.endTransmission();
-  run(scheduler, TRANSMISSION_CYCLES - 1);
-  CHECK_FALSE(controller.fifoEmpty());
-  CHECK(hostInterface.sent().empty());
-  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
-  scheduler.cycle();
-  CHECK(controller.fifoEmpty());
-  CHECK(controller.operationDone());
-  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  run(scheduler, (FIFO_FULL_FOR_OUTPUT + 2) * WORD_CYCLES);
   REQUIRE(hostInterface.sent().size() == 1);
   CHECK(hostInterface.sent()[0] == words);
 }

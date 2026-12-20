@@ -19,6 +19,8 @@ public:
 
   void append(unsigned short word);
 
+  void removeLast();
+
   void clear();
 
   void copyFrom(const EthernetPacket& packet);

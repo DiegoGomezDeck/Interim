@@ -15,5 +15,5 @@ void EthernetFIFOTransmission::connect(EthernetController* controller) {
 }
 
 void EthernetFIFOTransmission::fire(long long skew) {
-  _controller->fifoTransmitted();
+  _controller->transmitWord();
 }

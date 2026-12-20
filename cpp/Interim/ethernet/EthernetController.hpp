@@ -10,8 +10,10 @@
 #include "ethernet/EthernetInputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/EthernetPacketArrival.hpp"
+#include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketTransceiver.hpp"
+#include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/WordFIFO.hpp"
 
@@ -23,7 +25,9 @@ private:
   static const int            FIFO_FULL_FOR_OUTPUT     = 15;
   static const int            FIFO_FULL_FOR_INPUT      = 15;
   static const int            FIFO_WAKEUP_WORDS        = 2;
-  static const long long      TRANSMISSION_NANOSECONDS = 87075;
+  static const int            BIT_CYCLES               = 2;
+  static const int            WORD_BITS                = 16;
+  static const long long      WORD_NANOSECONDS         = BIT_CYCLES * WORD_BITS * AltoTiming::CYCLE_NANOSECONDS;
   static const long long      INPUT_POLL_NANOSECONDS   = 5400;
   static const unsigned short UNCOMPUTED_CHECKSUM      = 0177777;
   static const unsigned short STATUS_ALWAYS_SET        = 0177700;
@@ -39,6 +43,7 @@ private:
   const int                _hostAddress;
   EthernetFIFOTransmission _transmission;
   PacketTransceiver        _packetTransceiver;
+  EthernetTransceiver*     _transceiver;
   EthernetPacketArrival    _packetArrival;
   EthernetInputPoll        _inputPoll;
   EthernetCountdownWakeup  _countdownWakeupObserver;
@@ -53,6 +58,8 @@ private:
   bool                     _inputBusy;
   bool                     _countdownWakeup;
   bool                     _endOfTransmission;
+  bool                     _transmitting;
+  bool                     _checksumTransmitted;
   bool                     _dataLate;
   bool                     _writeLatchFull;
   unsigned short           _writeLatch;
@@ -62,9 +69,11 @@ private:
 
   bool inputDataReady() const;
 
-  void transmitFIFO(bool end);
+  void startTransmitting();
 
-  void transmitFIFOWords();
+  bool isReadyToTransmit() const;
+
+  void endOutput();
 
   void receiveWord();
 
@@ -88,6 +97,8 @@ public:
   void reset();
 
   void connectHostInterface(PacketEncapsulation* hostInterface);
+
+  void connectTransceiver(EthernetTransceiver* transceiver);
 
   void hostPacketReceived(const EthernetPacket& packet);
 
@@ -123,7 +134,7 @@ public:
 
   void endTransmission();
 
-  void fifoTransmitted();
+  void transmitWord();
 
   void startInput();
 

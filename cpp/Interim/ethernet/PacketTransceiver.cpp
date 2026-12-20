@@ -17,6 +17,7 @@ void PacketTransceiver::transmit(unsigned short word) {
 }
 
 void PacketTransceiver::endTransmission() {
+  _outgoingPacket.removeLast();
   _encapsulation->send(_outgoingPacket);
   _outgoingPacket.clear();
 }

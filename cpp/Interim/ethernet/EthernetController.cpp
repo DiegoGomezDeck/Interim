@@ -10,6 +10,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _hostAddress(hostAddress),
   _transmission(),
   _packetTransceiver(),
+  _transceiver(&_packetTransceiver),
   _packetArrival(),
   _inputPoll(),
   _countdownWakeupObserver(),
@@ -24,6 +25,8 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _inputBusy(false),
   _countdownWakeup(false),
   _endOfTransmission(false),
+  _transmitting(false),
+  _checksumTransmitted(false),
   _dataLate(false),
   _writeLatchFull(false),
   _writeLatch(0),
@@ -43,7 +46,12 @@ void EthernetController::reset() {
 
 void EthernetController::connectHostInterface(PacketEncapsulation* hostInterface) {
   _packetTransceiver.connect(hostInterface);
+  _transceiver = &_packetTransceiver;
   hostInterface->registerReceiver(&_packetArrival);
+}
+
+void EthernetController::connectTransceiver(EthernetTransceiver* transceiver) {
+  _transceiver = transceiver;
 }
 
 void EthernetController::hostPacketReceived(const EthernetPacket& packet) {
@@ -101,15 +109,19 @@ bool EthernetController::fifoEmpty() const {
 }
 
 void EthernetController::resetInterface() {
-  _iocmd          = 0;
-  _outputBusy     = false;
-  _inputBusy      = false;
-  _inGone         = false;
-  _outGone        = false;
-  _dataLate       = false;
-  _writeLatchFull = false;
-  _inputState     = EthernetInputState::RECEIVER_OFF;
-  _packetTransceiver.abortTransmission();
+  if (_transmitting) {
+    _transmitting = false;
+    _transceiver->abortTransmission();
+  }
+  _iocmd             = 0;
+  _outputBusy        = false;
+  _inputBusy         = false;
+  _inGone            = false;
+  _outGone           = false;
+  _endOfTransmission = false;
+  _dataLate          = false;
+  _writeLatchFull    = false;
+  _inputState        = EthernetInputState::RECEIVER_OFF;
   _incomingPacket.clear();
   _fifo.clear();
   blockEther();
@@ -138,10 +150,8 @@ unsigned short EthernetController::readInputFIFO() {
 void EthernetController::writeOutputFIFO(unsigned short word) {
   _fifo.load(word);
   if (_fifo.count() == FIFO_FULL_FOR_OUTPUT) {
-    if (_outputBusy) {
-      transmitFIFO(false);
-    }
     blockEther();
+    startTransmitting();
   }
 }
 
@@ -151,33 +161,48 @@ void EthernetController::startOutput() {
 }
 
 void EthernetController::endTransmission() {
-  transmitFIFO(true);
+  _endOfTransmission = true;
   blockEther();
+  startTransmitting();
 }
 
-void EthernetController::transmitFIFO(bool end) {
-  _endOfTransmission = end;
-  _scheduler->reschedule(&_transmission, TRANSMISSION_NANOSECONDS);
+void EthernetController::startTransmitting() {
+  if (isReadyToTransmit()) {
+    _transmitting        = true;
+    _checksumTransmitted = false;
+    transmitWord();
+  }
 }
 
-void EthernetController::fifoTransmitted() {
-  if (!_outputBusy) {
+bool EthernetController::isReadyToTransmit() const {
+  return _outputBusy && !_transmitting && (_fifo.count() == FIFO_FULL_FOR_OUTPUT || _endOfTransmission);
+}
+
+void EthernetController::transmitWord() {
+  if (!_transmitting) {
     return;
   }
-  transmitFIFOWords();
-  _fifo.clear();
-  if (_endOfTransmission) {
-    _outputBusy = false;
-    _outGone    = true;
-    _packetTransceiver.endTransmission();
+  if (!_fifo.isEmpty()) {
+    _transceiver->transmit(_fifo.take());
+    if (!_endOfTransmission) {
+      wakeEther();
+    }
+  } else if (!_checksumTransmitted) {
+    _transceiver->transmit(UNCOMPUTED_CHECKSUM);
+    _checksumTransmitted = true;
+  } else {
+    endOutput();
+    return;
   }
-  wakeEther();
+  _scheduler->reschedule(&_transmission, WORD_NANOSECONDS);
 }
 
-void EthernetController::transmitFIFOWords() {
-  for (int word = 0; word < _fifo.count(); word++) {
-    _packetTransceiver.transmit(_fifo.word(word));
-  }
+void EthernetController::endOutput() {
+  _transmitting = false;
+  _outputBusy   = false;
+  _outGone      = true;
+  _transceiver->endTransmission();
+  wakeEther();
 }
 
 void EthernetController::startInput() {
