@@ -906,7 +906,7 @@ const FEATURED_RUNS = {
 async function testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin) {
   const { context, page, log } = await openLauncherWithRuns(browser, origin, FEATURED_RUNS);
   const featured = { names: await launcherNames(page), toggle: await runsToggle(page) };
-  report.check('app: the launcher shows only the runs that say featured true, in the order of runs/index.json, and a Show all runs button that counts every run',
+  report.check('app: the launcher shows only the runs that say featured true, sorted by file name as RunCatalogue sorts them and runs/index.json lists them, and a Show all runs button that counts every run',
         JSON.stringify(featured) === JSON.stringify({ names: ['Games', 'Smalltalk-76'], toggle: { visible: true, text: 'Show all runs (4)' } }), JSON.stringify(featured));
   await page.click('#runsToggle');
   const all = { names: await launcherNames(page), toggle: await runsToggle(page) };
@@ -942,6 +942,18 @@ async function testLauncherSaysWhatIsWrongWithAFeatured(report, browser, origin)
         JSON.stringify(shown));
   const lines = await page.evaluate(() => getComputedStyle(document.getElementById('runsStatus')).whiteSpace);
   report.check('app: the launcher shows each problem on a line of its own', lines === 'pre-line', JSON.stringify(lines));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testLauncherSaysWhatIsWrongWithARun(report, browser, origin) {
+  const { context, page, log } = await openLauncherWithRuns(browser, origin, {
+    'games.json': { name: 'Games', featured: true, drive0: null },
+    'typed.json': { name: 'Typed', drive0: null, commands: '?' }
+  });
+  const shown = { names: await launcherNames(page), status: await page.textContent('#runsStatus') };
+  report.check('app: the launcher leaves out a run that RunJSON refuses, as one whose commands are not a list, and says why, as alto.html does',
+        JSON.stringify(shown) === JSON.stringify({ names: ['Games'], status: 'the run runs/typed.json says commands "?": it is a list of commands, each with a label and a text' }), JSON.stringify(shown));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1044,10 +1056,10 @@ async function testLauncherShowsTheScreenshotOfARun(report, browser, origin) {
   const missing  = { name: 'missing', screenshot: 'screenshots/missing.png', drive0: null };
   const unsaved  = { name: 'unsaved', screenshot: 'screenshots/unsaved.png', drive0: null };
   const plain    = { name: 'plain', drive0: null };
-  const listed   = await launcherThumbnails(browser, origin, [pictured, missing, unsaved, plain],
+  const listed   = await launcherThumbnails(browser, origin, [missing, pictured, plain, unsaved],
                          [servedScreenshotList(['screenshots/pictured.png', 'screenshots/missing.png']), ['**/restricted/screenshots/pictured.png', servedPNG], ['**/restricted/screenshots/missing.png', notFound]]);
   report.check('app: the launcher shows the screenshot of a run, its path relative to restricted/, as the thumbnail on top of its own card, and "No screenshot" there for a run with no screenshot, one not saved or one that cannot be fetched',
-        JSON.stringify(listed.shown) === JSON.stringify([{ thumbnailFirst: true, images: [{ src: 'restricted/screenshots/pictured.png', loaded: true, inThumbnail: true }], text: '' }, NO_SCREENSHOT_CARD, NO_SCREENSHOT_CARD, NO_SCREENSHOT_CARD]), JSON.stringify(listed.shown));
+        JSON.stringify(listed.shown) === JSON.stringify([NO_SCREENSHOT_CARD, { thumbnailFirst: true, images: [{ src: 'restricted/screenshots/pictured.png', loaded: true, inThumbnail: true }], text: '' }, NO_SCREENSHOT_CARD, NO_SCREENSHOT_CARD]), JSON.stringify(listed.shown));
   report.check('app: the launcher asks only for the screenshots that the runs name and screenshots.json lists as saved, so a run whose screenshot is not saved asks for nothing',
         JSON.stringify(listed.fetched) === JSON.stringify(['/app/restricted/screenshots/missing.png', '/app/restricted/screenshots/pictured.png']), JSON.stringify(listed.fetched));
   const unlisted = await launcherThumbnails(browser, origin, [pictured, plain], [['**/app/screenshots.json', notFound], ['**/restricted/screenshots/pictured.png', servedPNG]]);
@@ -2234,6 +2246,7 @@ function independentChecks(browser, origin, long) {
     report => testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin),
     report => testLauncherShowsEveryRunWhenNoneIsFeatured(report, browser, origin),
     report => testLauncherSaysWhatIsWrongWithAFeatured(report, browser, origin),
+    report => testLauncherSaysWhatIsWrongWithARun(report, browser, origin),
     report => testLauncherShowsTheScreenshotOfARun(report, browser, origin),
     report => testLauncherShowsTheRunsAsAGridOfCards(report, browser, origin),
     report => testLauncherShowsTheCommandsOfARunInMonospace(report, browser, origin),

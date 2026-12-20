@@ -48,25 +48,26 @@
     </main>
 
     <script src="MarkedText.js"></script>
-    <script src="RunSelection.js"></script>
     <script>
-      var RUN_FOLDER      = "runs/";
-      var RUN_LIST        = RUN_FOLDER + "index.json";
-      var PAGE            = "alto.html?run=" + RUN_FOLDER;
-      var RESTRICTED      = "restricted/";
-      var STANDARD_SYSTEM = "Alto II XM";
-      var STANDARD_CRAM   = "1K";
-      var NO_SCREENSHOT   = "No screenshot";
-      var SCREENSHOTS     = "screenshots.json";
-      var NONE_SAVED      = [];
+      var RUN_FOLDER    = "runs/";
+      var RUN_LIST      = RUN_FOLDER + "index.json";
+      var PAGE          = "alto.html?run=";
+      var RESTRICTED    = "restricted/";
+      var NO_SCREENSHOT = "No screenshot";
+      var SCREENSHOTS   = "screenshots.json";
+      var NONE_SAVED    = [];
 
-      function fetchJSON(url) {
+      function fetchResponse(url) {
         return fetch(url).then(function(response) {
           if (!response.ok) {
             throw new Error(url + ": " + response.status);
           }
-          return response.json();
+          return response;
         });
+      }
+
+      function fetchJSON(url) {
+        return fetchResponse(url).then(function(response) { return response.json(); });
       }
 
       function element(tagName, className) {
@@ -77,12 +78,12 @@
         return created;
       }
 
-      function runCard(file, run, saved) {
+      function runCard(run, saved) {
         var card  = element("li");
         var body  = element("div", "body");
         var title = element("h2");
         var link  = element("a");
-        link.href        = PAGE + file;
+        link.href        = PAGE + run.file;
         link.textContent = run.name;
         title.append(link);
         body.append(title);
@@ -107,7 +108,7 @@
 
       function details(run) {
         var list = element("ul", "details");
-        list.append(detail(run.system || STANDARD_SYSTEM), detail((run.controlRAM || STANDARD_CRAM) + " control RAM"), packDetail(0, run.drive0));
+        list.append(detail(run.system), detail(run.controlRAM + " control RAM"), packDetail(0, run.drive0));
         if (run.drive1) {
           list.append(packDetail(1, run.drive1));
         }
@@ -137,48 +138,52 @@
       }
 
       function fetchRun(file) {
-        return fetchJSON(RUN_FOLDER + file).then(function(run) { return { file: file, run: run }; });
+        var path = RUN_FOLDER + file;
+        return fetchResponse(path).then(function(response) { return response.text(); }).then(function(text) { return { file: path, text: text }; });
       }
 
       function fetchSavedScreenshots() {
         return fetchJSON(SCREENSHOTS).catch(function() { return NONE_SAVED; });
       }
 
-      function selectable(fetched, saved, problems) {
-        var entries = [];
-        fetched.forEach(function(entry) {
-          try {
-            entries.push({ featured: isFeatured(RUN_FOLDER + entry.file, entry.run), card: runCard(entry.file, entry.run, saved) });
-          }
-          catch (problem) {
-            problems.push(problem.message);
-          }
+      function fetchRuns() {
+        return Promise.all([fetchJSON(RUN_LIST), fetchSavedScreenshots()]).then(function(lists) {
+          return Promise.all(lists[0].map(fetchRun)).then(function(fetched) { return { fetched: fetched, saved: lists[1] }; });
         });
-        return entries;
       }
 
-      function showSelection(selection) {
+      function showSelection(runs, cards) {
         var list   = document.getElementById("runs");
         var toggle = document.getElementById("runsToggle");
-        list.replaceChildren.apply(list, selection.shown().map(function(entry) { return entry.card; }));
-        toggle.hidden      = !selection.canToggle();
-        toggle.textContent = selection.toggleTitle();
+        list.replaceChildren.apply(list, runs.shown().map(function(index) { return cards[index]; }));
+        toggle.hidden      = !runs.canToggle();
+        toggle.textContent = runs.toggleTitle();
       }
 
       function showRuns(fetched, saved) {
-        var problems  = [];
-        var selection = new RunSelection(selectable(fetched, saved, problems));
+        var runs  = new Module.LauncherRuns(fetched.map(function(run) { return run.file; }), fetched.map(function(run) { return run.text; }));
+        var cards = runs.runs().map(function(run) { return runCard(run, saved); });
         document.getElementById("runsToggle").addEventListener("click", function() {
-          selection.toggle();
-          showSelection(selection);
+          runs.toggle();
+          showSelection(runs, cards);
         });
-        showSelection(selection);
-        document.getElementById("runsStatus").textContent = problems.join("\n");
+        showSelection(runs, cards);
+        document.getElementById("runsStatus").textContent = runs.problems().join("\n");
       }
 
-      Promise.all([fetchJSON(RUN_LIST), fetchSavedScreenshots()])
-        .then(function(lists) { return Promise.all(lists[0].map(fetchRun)).then(function(fetched) { showRuns(fetched, lists[1]); }); })
-        .catch(function(failure) { document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message; });
+      function showThatTheRunsCannotBeListed(failure) {
+        document.getElementById("runsStatus").textContent = "Cannot list the runs: " + failure.message;
+      }
+
+      var fetchedRuns = fetchRuns();
+      fetchedRuns.catch(showThatTheRunsCannotBeListed);
+
+      var Module = {
+        onRuntimeInitialized: function() {
+          fetchedRuns.then(function(runs) { showRuns(runs.fetched, runs.saved); }).catch(showThatTheRunsCannotBeListed);
+        }
+      };
     </script>
+    <script src="InterimAppEmscripten.js"></script>
   </body>
 </html>

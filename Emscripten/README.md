@@ -44,6 +44,11 @@ This folder is outside `cpp/`, so Babel never converts it.
     Ctrl+V elsewhere, by the V the key types in the user's layout.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
+  - `FetchedRunFolder`: the `RunFolder` of the run files the launcher fetched, each named with its folder
+    (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `alto.html` does.
+  - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the launcher: a `RunCatalogue` of a
+    `FetchedRunFolder` and its `RunSelection`; `runs()` as the pages' objects, `shown()` the catalogue indexes of the
+    rows shown, featured or all, `toggle()`, `toggleTitle()` and `problems()`.
   - `RunObject_Emscripten`: a `Run` as the JavaScript object the pages show (its fields with the defaults `RunJSON`
     gives, and each command's `label`, `text` and `typed()`), or the `problem` that kept `RunJSON` from reading it, or
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
@@ -53,7 +58,7 @@ This folder is outside `cpp/`, so Babel never converts it.
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
   and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
   `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message
-  to the console), `html/index.html` (the launcher, the root of the site),
+  to the console), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
   `html/alto.html` (the page that runs the Alto; its canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   until the first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around it is
   plain black, so no dither blurs the edges of the Alto screen), `html/interim.css` (the dark look both pages share, the launcher on the
@@ -61,8 +66,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
   images smooth, and texts outside a panel sit on a `.caption`),
-  `html/MarkedText.js` (shows the commands of a run's description and help in monospace), `html/RunSelection.js` (the
-  runs the launcher shows, featured or all, as `RunSelection` in `cpp/InterimShared`), `html/favicon.ico` and
+  `html/MarkedText.js` (shows the commands of a run's description and help in monospace), `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon) and `html/runs/` (the run
   files); the build writes `runs/index.json`
@@ -145,8 +149,9 @@ build folder as `restricted/`.
 
 ## Runs
 
-A run names what the Alto runs. It is a JSON file, which `alto.html` reads with the C++ of `cpp/InterimShared`
-(`RunJSON`, through the wasm's `readRun`), as the iOS app does:
+A run names what the Alto runs. It is a JSON file, which both pages read with the C++ of `cpp/InterimShared`, as the
+iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the launcher with `RunCatalogue` and
+`RunSelection`, through the wasm's `LauncherRuns`:
 
 ```
 {"name": "Smalltalk-80 (maststlk)", "description": "Smalltalk-80 (needs the 3K control RAM)", "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.", "screenshot": "screenshots/st80-maststlk.png", "controlRAM": "3K", "drive0": "disks/diablo/good/maststlk.dsk", "drive1": null}
