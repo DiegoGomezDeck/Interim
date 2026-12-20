@@ -3,6 +3,7 @@
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantMemory.hpp"
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
@@ -16,6 +17,7 @@
 #include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/MicroInstructionMemoryFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
@@ -405,6 +407,97 @@ TEST_CASE("AltoHardware reads a Trident sector's header with hand-written microc
   CHECK_FALSE(alto.isHalted());
   CHECK(mainMemory.read(01000) == 0123);
   CHECK(mainMemory.read(01001) == 0456);
+}
+
+static const int          RSEL_SHIFT         = 27;
+static const unsigned int LOAD_T_BIT         = 1u << 11;
+static const unsigned int LOAD_L_BIT         = 1u << 10;
+static const unsigned int F1_TASK            = 2u << 16;
+static const unsigned int F1_BLOCK           = 3u << 16;
+static const unsigned int F1_WRTRAM          = 011u << 16;
+static const unsigned int F1_RMR             = 013u << 16;
+static const unsigned int F1_CLRSTAT         = 014u << 16;
+static const unsigned int F1_STARTF          = 017u << 16;
+static const int          HALFWORD_BITS      = 16;
+static const int          KSEC_START_AT      = 4;
+static const int          KSEC_TASK_AT       = 040;
+static const int          KSEC_BLOCK_AT      = 041;
+static const int          RAM_WRITES_AT      = 020;
+static const int          RAM_WRITE_LENGTH   = 3;
+static const int          RMR_AT             = 031;
+static const int          BOOT_AT            = 032;
+static const int          ORBIT_RAM_START    = 1;
+static const int          EMULATOR_RAM_START = 0;
+static const int          EMULATOR_RAM_TASK  = 2;
+static const int          R_RAM_ADDRESS      = 1;
+static const int          R_RAM_HIGH         = 2;
+static const int          R_RAM_LOW          = 3;
+static const int          R_PRINTERS         = 5;
+static const int          R_WORD             = 6;
+static const int          R_RMR              = 7;
+static const int          R_SOFTWARE_BOOT    = 015;
+static const int          ORBIT_WRITE        = 0;
+static const int          EMULATOR_WRITE     = 010;
+static const int          TASK_WRITE         = 020;
+static const int          ORBIT_START_CYCLES = 40;
+
+static unsigned int fromR(int r) {
+  return (unsigned int) r << RSEL_SHIFT;
+}
+
+static void storeRAMWrite(MicroInstructionMemoryFake* microcode, int address, int registers) {
+  microcode->store(address, fromR(R_RAM_ADDRESS + registers) | LOAD_T_BIT | (unsigned int) (address + 1));
+  microcode->store(address + 1, fromR(R_RAM_HIGH + registers) | F1_WRTRAM | LOAD_L_BIT | (unsigned int) (address + 2));
+  microcode->store(address + 2, fromR(R_RAM_LOW + registers) | LOAD_L_BIT | (unsigned int) (address + 3));
+}
+
+static void loadRAMWrite(AltoHardware* alto, int registers, int address, unsigned int word) {
+  const unsigned int written = word ^ MicroInstruction::INVERTED_BITS;
+  alto->loadableRegisters().loadR(R_RAM_ADDRESS + registers, (unsigned short) address);
+  alto->loadableRegisters().loadR(R_RAM_HIGH + registers, (unsigned short) (written >> HALFWORD_BITS));
+  alto->loadableRegisters().loadR(R_RAM_LOW + registers, (unsigned short) written);
+}
+
+static void storeOrbitBoot(MicroInstructionMemoryFake* microcode) {
+  microcode->store(0, RAM_WRITES_AT);
+  storeRAMWrite(microcode, RAM_WRITES_AT, ORBIT_WRITE);
+  storeRAMWrite(microcode, RAM_WRITES_AT + RAM_WRITE_LENGTH, EMULATOR_WRITE);
+  storeRAMWrite(microcode, RAM_WRITES_AT + 2 * RAM_WRITE_LENGTH, TASK_WRITE);
+  microcode->store(RMR_AT, fromR(R_RMR) | F1_RMR | BOOT_AT);
+  microcode->store(BOOT_AT, fromR(R_SOFTWARE_BOOT) | F1_STARTF);
+  microcode->store(KSEC_START_AT, F1_CLRSTAT | KSEC_BLOCK_AT);
+  microcode->store(KSEC_BLOCK_AT, F1_BLOCK | KSEC_TASK_AT);
+  microcode->store(KSEC_TASK_AT, F1_TASK | KSEC_TASK_AT);
+}
+
+static void loadOrbitBoot(AltoHardware* alto, unsigned int orbitMicroInstruction) {
+  const unsigned short sprucePrintRMR = 077764;
+  const unsigned short softwareBoot   = 0100000;
+  const unsigned short printers       = 4;
+  loadRAMWrite(alto, ORBIT_WRITE, ORBIT_RAM_START, orbitMicroInstruction);
+  loadRAMWrite(alto, EMULATOR_WRITE, EMULATOR_RAM_START, fromR(R_PRINTERS) | F1_STARTF | EMULATOR_RAM_TASK);
+  loadRAMWrite(alto, TASK_WRITE, EMULATOR_RAM_TASK, F1_TASK | EMULATOR_RAM_TASK);
+  alto->loadableRegisters().loadR(R_RMR, sprucePrintRMR);
+  alto->loadableRegisters().loadR(R_SOFTWARE_BOOT, softwareBoot);
+  alto->loadableRegisters().loadR(R_PRINTERS, printers);
+}
+
+TEST_CASE("AltoHardware connects an Orbit board on request: after a boot with RMR 77764B, as SprucePrintMC leaves it, the emulator's STARTF with AC0 4 wakes task 1, which runs in RAM0, a RAM-related task whose L<- loads M (manual 8.1 'at most two other tasks can be made RAM-related', 3.3 SIO, appendix C; Orbit guide 1.4)") {
+  const unsigned short            word = 0123456;
+  MicroInstructionMemoryFake      microcode;
+  const AllOnesConstantMemoryFake constants;
+  IOAreaFake                      devices;
+  XMMainMemory                    mainMemory(&devices);
+  storeOrbitBoot(&microcode);
+  AltoHardware                          alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.connectOrbit();
+  loadOrbitBoot(&alto, fromR(R_WORD) | LOAD_L_BIT | ORBIT_RAM_START);
+  alto.loadableRegisters().loadR(R_WORD, word);
+  alto.run(ORBIT_START_CYCLES);
+  CHECK(alto.processor().currentTask()     == Task::ORBIT);
+  CHECK(alto.processor().bank(Task::ORBIT) == MicroInstructionBank::RAM0);
+  CHECK(alto.processor().registers().l()   == word);
+  CHECK(alto.processor().registers().m()   == word);
 }
 
 TEST_CASE("AltoHardware connects the disk controller: its reset wakes KSEC, as RESET' sets STSKENA, so the TASK of the first microinstruction switches to it") {

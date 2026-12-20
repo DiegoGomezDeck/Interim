@@ -23,6 +23,9 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _tridentController(&_scheduler, _processor.priorityEncoder()),
   _tridentOutputFunctions(&_tridentController),
   _tridentInputFunctions(&_tridentController),
+  _noROSAdapter(),
+  _orbitController(&_scheduler, _processor.priorityEncoder(), &_noROSAdapter),
+  _orbitFunctions(&_orbitController),
   _events()
 {
   connectDevices();
@@ -83,6 +86,12 @@ void AltoHardware::connectTrident() {
 
 void AltoHardware::loadTridentPack(int drive, TridentPack* pack) {
   _tridentController.loadPack(drive, pack);
+}
+
+void AltoHardware::connectOrbit() {
+  _processor.connectRAMRelated(Task::ORBIT, &_orbitFunctions);
+  _processor.connectSIOBoard(&_orbitController);
+  _orbitController.reset();
 }
 
 TaskSpecificFunctions* AltoHardware::taskSpecificFunctions(Task task) const {

@@ -31,6 +31,9 @@
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "orbit/NoROSAdapter.hpp"
+#include "orbit/OrbitController.hpp"
+#include "orbit/OrbitFunctions.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/CycleClock.hpp"
@@ -65,6 +68,9 @@ private:
   TridentController         _tridentController;
   TridentOutputFunctions    _tridentOutputFunctions;
   TridentInputFunctions     _tridentInputFunctions;
+  NoROSAdapter              _noROSAdapter;
+  OrbitController           _orbitController;
+  OrbitFunctions            _orbitFunctions;
   ScheduledEvents           _events;
 
   void connectDevices();
@@ -89,6 +95,8 @@ public:
   void connectTrident();
 
   void loadTridentPack(int drive, TridentPack* pack);
+
+  void connectOrbit();
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 

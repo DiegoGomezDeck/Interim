@@ -2,13 +2,14 @@
 #define OrbitController_hpp
 
 #include "cpu/PriorityEncoder.hpp"
+#include "cpu/SIOBoard.hpp"
 #include "orbit/BandBuffer.hpp"
 #include "orbit/OrbitRefreshTimer.hpp"
 #include "orbit/ROSInterface.hpp"
 #include "timing/Scheduler.hpp"
 
 
-class OrbitController {
+class OrbitController : public SIOBoard {
 private:
   static const int       BEHIND              = 020;
   static const int       STABLE_ROS          = 040;
