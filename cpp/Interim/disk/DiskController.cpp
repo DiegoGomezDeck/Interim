@@ -58,7 +58,12 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
 }
 
 void DiskController::loadPack(DiskUnit unit, DiskPack* pack) {
-  drive(unit)->loadPack(pack);
+  DiabloDrive* const changed = drive(unit);
+  if (changed == _selectedDrive && changed->isLoaded()) {
+    setKSTAT(NOTRDY);
+    errwake();
+  }
+  changed->loadPack(pack);
 }
 
 void DiskController::reset() {

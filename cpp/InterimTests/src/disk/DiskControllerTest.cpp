@@ -1047,3 +1047,44 @@ TEST_CASE("DiskController gives no sector mark while the selected drive has no p
   run(scheduler, seclateCycle - sector2Cycle);
   CHECK((controller.kstat() & dataLate) == 0);
 }
+
+TEST_CASE("DiskController passes a pack change in the selected drive through not ready, as the drive drops READY' while its pack is out and A45 section 1 latches it within one cycle, and ERRWAKE wakes KSEC (216389H sheets 11 and 16): KSTAT 17440B and KSEC awake right after DP0's pack is changed, 17400B after CLRSTAT, instead of ContrAlto 2's instant change, 17400B and KSEC asleep") {
+  const unsigned short sector1NotReady = 017440;
+  const unsigned short sector1Clear    = 017400;
+  DiskPackFake         pack;
+  DiskPackFake         otherPack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.clrstat();
+  controller.blockKSEC();
+  controller.loadPack(DiskUnit::DP0, &otherPack);
+  CHECK(controller.kstat() == sector1NotReady);
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
+  controller.clrstat();
+  CHECK(controller.kstat() == sector1Clear);
+}
+
+TEST_CASE("DiskController leaves NOTRDY clear and KSEC asleep when the pack of the drive KADR_ did not select changes, as only the selected drive drives READY' (216389H sheet 11)") {
+  const unsigned short sector1Clear = 017400;
+  DiskPackFake         pack0;
+  DiskPackFake         pack1;
+  DiskPackFake         otherPack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack0);
+  controller.loadPack(DiskUnit::DP1, &pack1);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.clrstat();
+  controller.blockKSEC();
+  controller.loadPack(DiskUnit::DP1, &otherPack);
+  CHECK(controller.kstat() == sector1Clear);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
