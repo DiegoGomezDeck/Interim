@@ -136,5 +136,7 @@ void OrbitController::switchBuffers() {
   _output  = image;
   _outputX = 0;
   _incon   = !_incon;
-  _behind  = true;
+  _behind  = _behind || !_goAway;
+  _goAway  = false;
+  updateWakeup();
 }

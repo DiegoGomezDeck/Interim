@@ -220,3 +220,16 @@ TEST_CASE("OrbitController examines FA only after the last 16 bits of a scan-lin
   orbit.control(auxControl(fa370) | WHICH);
   CHECK(firstWord + readsUntilSwitch(orbit) == wordsToRead);
 }
+
+TEST_CASE("OrbitController with GOAWAY set before the switch keeps BEHIND off, and the switch clears GOAWAY, waking the Orbit task again (Orbit guide 1.5 BEHIND, 1.9 GOAWAY: 'The buffer switch will turn off GOAWAY')") {
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  orbit.startf(PRINTERS);
+  orbit.control(GOAWAY);
+  readsUntilSwitch(orbit);
+  CHECK((orbit.status() & BEHIND) == 0);
+  CHECK(wakeups.hasWakeup(Task::ORBIT));
+}
