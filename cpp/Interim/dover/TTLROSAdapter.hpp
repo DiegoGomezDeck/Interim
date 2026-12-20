@@ -6,17 +6,35 @@
 
 class TTLROSAdapter : public ROSStatusWords {
 private:
-  static const int CODE_SHIFT       = 12;
-  static const int ARGUMENT         = 07777;
-  static const int SET_BIT_CLOCK    = 2;
-  static const int SET_MOTOR_SPEED  = 3;
-  static const int COMMAND_WORD     = 1;
-  static const int BIT_CLOCK_WORD   = 2;
-  static const int MOTOR_SPEED_WORD = 3;
+  static const int CODE_SHIFT         = 12;
+  static const int ARGUMENT           = 07777;
+  static const int SET_SCALES         = 1;
+  static const int SET_BIT_CLOCK      = 2;
+  static const int SET_MOTOR_SPEED    = 3;
+  static const int COMMAND_WORD       = 1;
+  static const int BIT_CLOCK_WORD     = 2;
+  static const int MOTOR_SPEED_WORD   = 3;
+  static const int LINE_SYNC_WORD     = 4;
+  static const int PAGE_SYNC_WORD     = 5;
+  static const int SCALE              = 7;
+  static const int BIT_SCALE_SHIFT    = 9;
+  static const int MOTOR_SCALE_SHIFT  = 6;
+  static const int SCALE_STATUS_SHIFT = 12;
+  static const int EXTEND_VIDEO       = 040;
+  static const int TEST_PAGE_SYNC     = 010;
+  static const int COMMAND_LOCAL      = 04;
+  static const int COMMAND_BEAM_ON    = 02;
+  static const int TEST_MODE          = 01;
+  static const int STATUS_BIT_1       = 040000;
+  static const int STATUS_BIT_2       = 020000;
+  static const int STATUS_BIT_3       = 010000;
 
   unsigned short _lastCommand;
+  int            _scales;
   int            _bitClock;
   int            _motorSpeed;
+
+  int scaleBit(int scale, int statusBit) const;
 
 public:
   TTLROSAdapter();

@@ -15,3 +15,26 @@ TEST_CASE("TTLROSAdapter keeps BitClock (command 2) in bits 4-15 of status word 
   CHECK((adapter.statusWord(3) & TWELVE_BITS) == 1707);
   CHECK(adapter.statusWord(1) == setMotorSpeed);
 }
+
+TEST_CASE("TTLROSAdapter's set scales, command 1, shows BitScale (command bits 4-6) in bits 1-3 of status word 2, MotorScale (7-9) in bits 1-3 of word 3, ExtendVideo (10) and TestPageSync' (12) in bits 2 and 3 of word 4, and CommandLocal (13), CommandBeamOn (14) and TestMode (15) in bits 1 to 3 of word 5 (Orbit guide 2.3, 2.4)") {
+  const unsigned short setScales     = 010000;
+  const unsigned short bitScale5     = 05000;
+  const unsigned short motorScale3   = 0300;
+  const unsigned short extendVideo   = 040;
+  const unsigned short testPageSync  = 010;
+  const unsigned short commandLocal  = 04;
+  const unsigned short commandBeamOn = 02;
+  const unsigned short testMode      = 01;
+  const unsigned short bits1To3      = 070000;
+  TTLROSAdapter        adapter;
+  adapter.command(setScales | bitScale5 | motorScale3 | extendVideo | testPageSync | commandBeamOn);
+  CHECK((adapter.statusWord(2) & bits1To3) == 050000);
+  CHECK((adapter.statusWord(3) & bits1To3) == 030000);
+  CHECK((adapter.statusWord(4) & bits1To3) == 030000);
+  CHECK((adapter.statusWord(5) & bits1To3) == 020000);
+  adapter.command(setScales | commandLocal | testMode);
+  CHECK((adapter.statusWord(2) & bits1To3) == 0);
+  CHECK((adapter.statusWord(3) & bits1To3) == 0);
+  CHECK((adapter.statusWord(4) & bits1To3) == 0);
+  CHECK((adapter.statusWord(5) & bits1To3) == 050000);
+}
