@@ -1,12 +1,20 @@
 #include "doctest.h"
 
+#include "fakes/ROSAdapterFake.hpp"
 #include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
 
 
-static const unsigned short RESET    = 1;
-static const unsigned short SLOTTAKE = 0100;
-static const unsigned short ESS      = 0200;
+static const unsigned short RESET     = 1;
+static const unsigned short WHICH     = 4;
+static const unsigned short SLOTTAKE  = 0100;
+static const unsigned short ESS       = 0200;
+static const int            AUX_SHIFT = 8;
+static const unsigned short NIBBLE    = 017;
+
+static unsigned short auxControl(int value) {
+  return (unsigned short) (value << AUX_SHIFT);
+}
 
 TEST_CASE("OrbitController after a RESET reports OrbitStatus 40B: stableROS on, and badROS, INCON, BEHIND and the ROS status nibble off, the values OrbitTest test 0 checks (Orbit guide 1.5 RESET and OrbitStatus; OrbitTest doc, test 0)") {
   const unsigned short stableROS = 0000040;
@@ -29,4 +37,15 @@ TEST_CASE("OrbitController's OrbitControl with ESS and SLOTTAKE (300B) gives the
   orbit.control(ESS | SLOTTAKE);
   orbit.control(RESET);
   CHECK_FALSE(orbit.slotTake());
+}
+
+TEST_CASE("OrbitController's OrbitStatus shows in bits 12-15 the adapter status bits 4a to 4a+3 of the address a that OrbitControl last set with WHICH off (Orbit guide 1.5 WHICH and ROSStatus)") {
+  const int       address = 5;
+  const int       fa      = 7;
+  ROSAdapterFake  ros;
+  OrbitController orbit(&ros);
+  orbit.control(auxControl(address));
+  CHECK((orbit.status() & NIBBLE) == address);
+  orbit.control(auxControl(fa) | WHICH);
+  CHECK((orbit.status() & NIBBLE) == address);
 }
