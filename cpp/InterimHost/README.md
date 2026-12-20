@@ -62,7 +62,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws
   nothing.
 - Runs (`session/`): `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
-  type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it).
+  type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it), `BlankTridentGeometry` (the `TridentGeometry`
+  of the blank Trident pack a run names, `blank T-80` or `blank T-300`).
 - Speed (`session/`): `Speed`, `SpeedMeter`, `SpeedText`.
 - Input (`input/`): `PacedInput` (the core's `InputPacer` and `PastedText`), `HIDKeyCodes` (USB HID usages of the keyboard page
   0x07, as an iPad reports its keys, to `AltoKey` and `KeysetKey`, the keys the web's `KeyboardEventCodes` maps, and
