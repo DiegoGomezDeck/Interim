@@ -163,7 +163,18 @@ service `_interim-alto._udp`, browses the others, resolves each to an IPv4 addre
 of the ones that leave; its own service never joins. The cable sends each of the Alto's packets to every peer, one
 unicast datagram each, in the frame ContrAlto 2 uses (a length word, then the words, big-endian), and delivers what
 comes in before each frame, as every station on the coaxial cable hears every packet. It needs no server and no hub.
-Give each run on the cable its own `hostAddress`.
+Each Alto on the cable needs its own Ethernet host address, its station number. So when a run on the cable starts,
+`SceneDelegate` asks for it with a `HostAddressAlert`: one field on the number pad, in octal, with the address
+`HostAddressProposal` (`cpp/InterimHost/session`) proposes, the run's own `hostAddress` or, for a run on the default 42B, one
+from 1 to 375B a `DeviceRandomSource` draws. Start stays off while the field is not an address from 1 to 375B, and the
+alert then says why in the words that refuse such a `hostAddress` in a run file (`HostAddress`, `cpp/InterimShared`). The run starts on the
+address chosen (`Run::onHostAddress`); Cancel leaves the list as it was. A run with no cable asks for nothing.
+
+To try the cable: run **Ethernet cable (diag)** (`runs/cable-diag.json`, under Show all runs) on an iPhone and an iPad
+on the same Wi-Fi, and allow the local network on both. Keep the station number each one proposes, or type another, as
+long as they differ. On both Altos type `Ftp`. On one, at the `*` of FTP User, type the other's number and `#` (as
+`102#`): it answers `< Alto Pup Ftp Server`. `Retrieve DIAG.CM` and RETURN brings DIAG.CM over the cable. There is no
+name lookup server on the cable yet, so type numbers, not names.
 
 The first such run asks for the local network, with the words of `NSLocalNetworkUsageDescription` in `iOS/Info.plist`,
 which also declares the service in `NSBonjourServices`; the app adds that file to the Info.plist Xcode generates. Until
@@ -174,7 +185,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
-  starts it; as the `AltoViewControllerDelegate`
+  starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
   it stops it and shows the list again when Runs is confirmed. `Interim_iOS` is the `InterimSessionHost` that runs an
   `InterimSession` (`cpp/InterimHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the

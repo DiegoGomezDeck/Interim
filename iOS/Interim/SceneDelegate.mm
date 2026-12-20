@@ -3,19 +3,22 @@
 #import "InterimBundle.hpp"
 #import "Interim_iOS.hpp"
 #import "AltoViewController.h"
+#import "HostAddressAlert.h"
 #import "PointerMouse.h"
 #import "RunListViewController.h"
 
 #include "RunCatalogue.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
+#include "session/DeviceRandomSource.hpp"
+#include "session/HostAddressProposal.hpp"
 
 #include <memory>
 
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
-@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener>
 @end
 
 @implementation SceneDelegate {
@@ -25,6 +28,9 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   std::unique_ptr<Interim_iOS>    _interim;
   PointerMouse*                   _pointerMouse;
   CADisplayLink*                  _displayLink;
+  DeviceRandomSource              _random;
+  HostAddressAlert*               _hostAddressAlert;
+  int                             _cabledRun;
 }
 
 @synthesize window = _window;
@@ -50,10 +56,26 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 }
 
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
-  _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), _catalogue->run(index), InterimBundle::restrictedFolder());
+  const Run& run = _catalogue->run(index);
+  if (!run.isOnUDPCable()) {
+    [self start:run];
+    return;
+  }
+  _cabledRun        = index;
+  _hostAddressAlert = [[HostAddressAlert alloc] initWithProposal:HostAddressProposal::of(run, &_random) listener:self];
+  [runList presentViewController:_hostAddressAlert.controller animated:YES completion:nil];
+}
+
+- (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
+  _hostAddressAlert = nil;
+  [self start:_catalogue->run(_cabledRun).onHostAddress(hostAddress)];
+}
+
+- (void)start:(const Run&)run {
+  _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), run, InterimBundle::restrictedFolder());
   AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_interim->screenView() infoView:_interim->infoView() panelInfoView:_interim->panelInfoView() input:_interim->input()];
   alto.delegate                  = self;
-  [alto offerCommandsOf:_catalogue->run(index)];
+  [alto offerCommandsOf:run];
   self.window.rootViewController = alto;
   _pointerMouse                  = [[PointerMouse alloc] initWithPage:alto.view screenView:_interim->screenView() pointer:_interim->pointer()];
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
