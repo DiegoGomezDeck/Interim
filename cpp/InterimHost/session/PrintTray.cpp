@@ -1,0 +1,29 @@
+#include "PrintTray.hpp"
+
+
+PrintTray::PrintTray(PrintTrayListener* listener) :
+  _listener(listener),
+  _pages()
+{
+}
+
+void PrintTray::pagePrinted(const PrintedPage& page) {
+  _pages.push_back(std::unique_ptr<PrintedPage>(new PrintedPage(page)));
+  _listener->pagePrinted(*this);
+}
+
+int PrintTray::pages() const {
+  return (int) _pages.size();
+}
+
+const PrintedPage& PrintTray::page(int index) const {
+  return *_pages[(size_t) index];
+}
+
+std::vector<const PrintedPage*> PrintTray::sheets() const {
+  std::vector<const PrintedPage*> sheets;
+  for (const std::unique_ptr<PrintedPage>& page : _pages) {
+    sheets.push_back(page.get());
+  }
+  return sheets;
+}
