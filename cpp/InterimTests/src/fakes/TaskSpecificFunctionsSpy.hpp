@@ -12,6 +12,7 @@ private:
   unsigned short   _busAND;
   SpecialFunction1 _f1;
   unsigned short   _f1Bus;
+  int              _f1Modifier;
   int              _blocks;
   int              _switches;
   int              _executions;
@@ -22,6 +23,7 @@ public:
   _busAND(0177777),
   _f1(SpecialFunction1::NONE),
   _f1Bus(0),
+  _f1Modifier(0),
   _blocks(0),
   _switches(0),
   _executions(0)
@@ -60,6 +62,10 @@ public:
     return _f1Bus;
   }
 
+  void answerF1(int modifier) {
+    _f1Modifier = modifier;
+  }
+
   void andOntoTheBus(unsigned short word) {
     _busAND = word;
   }
@@ -71,7 +77,7 @@ public:
   int executeF1(SpecialFunction1 f1, unsigned short bus) override {
     _f1    = f1;
     _f1Bus = bus;
-    return 0;
+    return _f1Modifier;
   }
 
   bool isEmulated(const MicroInstruction& instruction) const override {

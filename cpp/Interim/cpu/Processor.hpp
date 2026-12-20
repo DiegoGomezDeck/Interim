@@ -43,6 +43,7 @@ class Processor {
 private:
   static const BusSource FIRST_MASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
   static const int       RESET_CYCLES        = PriorityEncoder::TASK_COUNT;
+  static const int       NO_MODIFIER         = 0;
 
   ControlRAM                          _controlRAM;
   MicroInstructionBanks               _microInstructionBanks;
@@ -122,9 +123,9 @@ private:
 
   void block(const MicroInstruction& instruction, Task task);
 
-  void executeF1(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord, Task task);
+  int executeF1(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord, Task task);
 
-  void executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task);
+  int executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task);
 
   int nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput, Task task);
 

@@ -276,8 +276,8 @@ int Processor::execute(const MicroInstruction& instruction, Task task, int addre
   const ALUOutput      aluOutput     = alu(instruction, busWord);
   const unsigned short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
   _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
-  executeF1(instruction, busWord, aluOutput.word(), task);
-  const int modifier = nextModifier(instruction, busWord, shifterOutput, task);
+  const int f1Modifier = executeF1(instruction, busWord, aluOutput.word(), task);
+  const int modifier   = f1Modifier | nextModifier(instruction, busWord, shifterOutput, task);
   loadR(instruction, shifterOutput, task);
   loadT(instruction, busWord, aluOutput.word());
   loadL(instruction, aluOutput, task);
@@ -293,18 +293,19 @@ void Processor::completeSWMODE(Task task) {
   }
 }
 
-void Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord, Task task) {
+int Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord, Task task) {
   if (usesRAMRelatedFunctions(task) && RAMRelatedFunctions::isRAMRelated(instruction.f1())) {
     _ramRelatedFunctions.executeF1(instruction.f1(), aluWord);
-    return;
+    return NO_MODIFIER;
   }
-  executeTaskSpecificF1(instruction, busWord, task);
+  return executeTaskSpecificF1(instruction, busWord, task);
 }
 
-void Processor::executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
-  if (instruction.hasTaskSpecificF1()) {
-    taskSpecificFunctions(task)->executeF1(instruction.f1(), busWord);
+int Processor::executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
+  if (!instruction.hasTaskSpecificF1()) {
+    return NO_MODIFIER;
   }
+  return taskSpecificFunctions(task)->executeF1(instruction.f1(), busWord);
 }
 
 int Processor::nextModifier(const MicroInstruction& instruction, unsigned short busWord, unsigned short shifterOutput, Task task) {

@@ -47,6 +47,7 @@ static const int          F2_OFFSET      = 12;
 static const int          LOAD_T_OFFSET  = 11;
 static const int          LOAD_L_OFFSET  = 10;
 static const int          EMULATOR_START = 0;
+static const int          ORBIT_START    = 1;
 static const int          TASK_COUNT     = 16;
 static const int          KSEC_START     = 4;
 static const int          R0             = 0;
@@ -1623,6 +1624,31 @@ TEST_CASE("Processor runs one more microinstruction of the old task after TASK, 
       processor.priorityEncoder()->removeWakeup(Task::KSEC);
     }
   }
+}
+
+TEST_CASE("Processor ORs onto the on-deck NEXT the NEXT modifier a task-specific F1 answers together with the F2's, as OrbitStatus sets NEXT[7] (Orbit guide 1.9)") {
+  const int                  d          = 010;
+  const int                  e          = 012;
+  const int                  onDeck     = 0100;
+  const int                  onDeckNext = 0200;
+  const int                  next7      = 4;
+  const int                  modified   = 0205;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, d));
+  memory.store(d, withNext(NO_OPERATION, e));
+  memory.store(ORBIT_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::TASK_SPECIFIC_17, SpecialFunction2::BUS_EQUALS_ZERO, KEEP, KEEP), onDeck));
+  memory.store(onDeck, withNext(NO_OPERATION, onDeckNext));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  functions.answerF1(next7);
+  processor.connect(Task::ORBIT, &functions);
+  processor.priorityEncoder()->assertWakeup(Task::ORBIT);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  CHECK(functions.f1() == SpecialFunction1::TASK_SPECIFIC_17);
+  CHECK(processor.mpc(Task::ORBIT) == modified);
 }
 
 TEST_CASE("Processor lets a NEXT modification in the microinstruction after TASK affect the new task, as the manual warns") {
