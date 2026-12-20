@@ -101,17 +101,17 @@ public:
     runUntilWakeup(scheduler, wakeups, Task::CURT);
   }
 
-  int countMRTWakeupsToFieldEnd() {
-    const bool field      = controller.evenfield();
-    int        mrtWakeups = 0;
+  int countWakeupsToFieldEnd(Task task) {
+    const bool field       = controller.evenfield();
+    int        taskWakeups = 0;
     while (controller.evenfield() == field) {
       scheduler.cycle();
-      if (wakeups.hasWakeup(Task::MRT)) {
-        wakeups.removeWakeup(Task::MRT);
-        mrtWakeups++;
+      if (wakeups.hasWakeup(task)) {
+        wakeups.removeWakeup(task);
+        taskWakeups++;
       }
     }
-    return mrtWakeups;
+    return taskWakeups;
   }
 
   int takeMRTWakeup() {
@@ -395,8 +395,8 @@ TEST_CASE("DisplayController wakes MRT once every scanline, the last visible sca
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE);
   rig.wakeups.removeWakeup(Task::MRT);
-  const int  evenFieldWakeups   = rig.countMRTWakeupsToFieldEnd();
-  const int  oddFieldWakeups    = rig.countMRTWakeupsToFieldEnd();
+  const int  evenFieldWakeups   = rig.countWakeupsToFieldEnd(Task::MRT);
+  const int  oddFieldWakeups    = rig.countWakeupsToFieldEnd(Task::MRT);
   CHECK(evenFieldWakeups == evenFieldScanlines);
   CHECK(oddFieldWakeups == oddFieldScanlines);
   CHECK(evenFieldWakeups + oddFieldWakeups == frameScanlines);
