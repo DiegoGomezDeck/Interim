@@ -8,7 +8,7 @@
 
 
 static const size_t IHDR_DATA = 16;
-static const size_t IDAT      = 33;
+static const size_t IDAT      = 54;
 static const size_t ZLIB_DATA = IDAT + 8 + 2;
 
 static unsigned int bigEndian(const std::vector<unsigned char>& bytes, size_t at) {
@@ -50,4 +50,14 @@ TEST_CASE("PrintedPagePNG stands the sheet up: the first scan-line is the leftmo
   }
   CHECK(black(scanlines, width, 0, height - 1));
   CHECK(blackPixels == 1);
+}
+
+TEST_CASE("PrintedPagePNG writes the sheet's bits per inch as pHYs, 15118 pixels per metre for Spruce's 384, so that the PNG prints at the size of the paper (Orbit guide 2.2 and 3.1; PNG spec 11.3.5.3)") {
+  const size_t                 phys = 8 + 25;
+  std::unique_ptr<PrintedPage> page(new PrintedPage());
+  page->setBitsPerInch(384);
+  const std::vector<unsigned char> png = PrintedPagePNG::encode(*page);
+  REQUIRE(png[phys + 4] == 'p');
+  CHECK(bigEndian(png, phys + 8) == 15118u);
+  CHECK(bigEndian(png, phys + 12) == 15118u);
 }

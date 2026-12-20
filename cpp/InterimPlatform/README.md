@@ -17,7 +17,8 @@ library (files, exceptions).
   `Adler32` (RFC 1950), the checksums of PNG chunks and zlib streams.
 - `images/`: `PNGEncoder` writes a 1-bit grayscale PNG with stored deflate blocks, no compression library needed.
 - `printing/`: `PrintedPagePNG` writes a Dover sheet (`cpp/Interim/dover/PrintedPage`) as a PNG stood up as the paper
-  comes out: the first scan-line is the leftmost column and its first bit the bottom pixel.
+  comes out: the first scan-line is the leftmost column and its first bit the bottom pixel, with the sheet's bits per
+  inch in `pHYs`.
 - `network/`: `UDPSocket` is a non-blocking IPv4 UDP socket bound to a port, that sends a datagram to an endpoint and
   receives the next one waiting with its source; `PacketDatagram` is the `UDPEncapsulationFrame` datagram of a packet
   and the packet a datagram delivers to a receiver. `UDPEncapsulation` is the `PacketEncapsulation` Adapter over a

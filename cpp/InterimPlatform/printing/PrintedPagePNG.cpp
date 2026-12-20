@@ -4,7 +4,11 @@
 
 
 std::vector<unsigned char> PrintedPagePNG::encode(const PrintedPage& page) {
-  return PNGEncoder::encode(WIDTH, HEIGHT, rowsOf(page));
+  return PNGEncoder::encode(WIDTH, HEIGHT, pixelsPerMetre(page.bitsPerInch()), rowsOf(page));
+}
+
+int PrintedPagePNG::pixelsPerMetre(int bitsPerInch) {
+  return (bitsPerInch * TEN_THOUSANDTHS_OF_A_METRE + HALF_INCH_IN_TEN_THOUSANDTHS) / INCH_IN_TEN_THOUSANDTHS;
 }
 
 std::vector<unsigned char> PrintedPagePNG::rowsOf(const PrintedPage& page) {
