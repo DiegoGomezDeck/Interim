@@ -8,6 +8,7 @@
 #include "network/SocketCalls.hpp"
 #include "network/UDPSocket.hpp"
 
+#include <map>
 #include <netinet/in.h>
 #include <string>
 #include <vector>
@@ -17,12 +18,12 @@ class PeerCable : public EthernetCable {
 private:
   static const int MAX_DATAGRAM_BYTES = 65536;
 
-  const UDPSocket            _socket;
-  sockaddr_in                _peer;
-  PacketReceiver*            _receiver;
-  UDPEncapsulationFrame      _frame;
-  EthernetPacket             _packet;
-  std::vector<unsigned char> _datagram;
+  const UDPSocket                    _socket;
+  std::map<std::string, sockaddr_in> _peers;
+  PacketReceiver*                    _receiver;
+  UDPEncapsulationFrame              _frame;
+  EthernetPacket                     _packet;
+  std::vector<unsigned char>         _datagram;
 
   bool receiveOne();
 

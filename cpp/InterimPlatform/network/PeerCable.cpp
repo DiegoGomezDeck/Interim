@@ -10,7 +10,7 @@ PeerCable::PeerCable(int localPort) :
 
 PeerCable::PeerCable(const SocketCalls& calls, int localPort) :
   _socket(calls, localPort),
-  _peer(),
+  _peers(),
   _receiver(NULL),
   _frame(),
   _packet(),
@@ -22,8 +22,8 @@ int PeerCable::localPort() const {
   return _socket.localPort();
 }
 
-void PeerCable::joinPeer(const std::string&, const std::string& address, int port) {
-  _peer = UDPSocket::endpointOf(address, port);
+void PeerCable::joinPeer(const std::string& name, const std::string& address, int port) {
+  _peers[name] = UDPSocket::endpointOf(address, port);
 }
 
 void PeerCable::registerReceiver(PacketReceiver* receiver) {
@@ -36,7 +36,9 @@ void PeerCable::send(const EthernetPacket& packet) {
   for (int index = 0; index < _frame.length(); index++) {
     datagram.push_back((unsigned char) _frame.byteAt(index));
   }
-  _socket.sendTo(datagram, _peer);
+  for (const auto& peer : _peers) {
+    _socket.sendTo(datagram, peer.second);
+  }
 }
 
 void PeerCable::receivePending() {

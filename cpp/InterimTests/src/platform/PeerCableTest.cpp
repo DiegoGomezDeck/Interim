@@ -40,3 +40,23 @@ TEST_CASE("PeerCable sends a packet as a ContrAlto 2 datagram to the peer it joi
   REQUIRE(receiver.received().size() == 1);
   CHECK(receiver.received()[0] == words);
 }
+
+TEST_CASE("PeerCable sends each packet to every peer it joined, as every station on a coaxial cable hears every packet") {
+  const std::vector<unsigned short> words = {0001042, 0000602};
+  PeerCable                         sending(ANY_FREE_PORT);
+  PeerCable                         first(ANY_FREE_PORT);
+  PeerCable                         second(ANY_FREE_PORT);
+  PacketReceiverSpy                 firstReceiver;
+  PacketReceiverSpy                 secondReceiver;
+  first.registerReceiver(&firstReceiver);
+  second.registerReceiver(&secondReceiver);
+  sending.joinPeer("first", LOOPBACK, first.localPort());
+  sending.joinPeer("second", LOOPBACK, second.localPort());
+  sending.send(packetOf(words));
+  receiveFor(first, firstReceiver, 1);
+  receiveFor(second, secondReceiver, 1);
+  REQUIRE(firstReceiver.received().size() == 1);
+  REQUIRE(secondReceiver.received().size() == 1);
+  CHECK(firstReceiver.received()[0] == words);
+  CHECK(secondReceiver.received()[0] == words);
+}
