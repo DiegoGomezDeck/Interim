@@ -151,6 +151,24 @@ another finger drags. They are for fingers only: a touch of the iPad's pointer i
 of its own. Paste and Runs take a click of the pointer too, as they press none of the Alto's buttons. The Alto has one mouse:
 the USB one goes on from where a finger left the cursor, and is under the pointer again once it reaches an edge.
 
+## Ethernet
+
+A run that says `"ethernet": "udp"` plugs its Alto into a cable made of the Interims of the other iPhones and iPads on
+the same local network (the same Wi-Fi), the iPad app on a Mac among them. An iPhone or an iPad cannot broadcast
+without the multicast entitlement, which a free (Personal Team) account cannot have, so the app cannot join ContrAlto
+2's cable of broadcasts on port 42424 that `./alto-run.sh` joins. Instead `Interim_iOS` plugs the Alto into a
+`PeerCable` (`cpp/InterimPlatform`) on a free UDP port, and `BonjourPeers_iOS` advertises that port as the Bonjour
+service `_interim-alto._udp`, browses the others, resolves each to an IPv4 address and joins it to the cable, and lets go
+of the ones that leave; its own service never joins. The cable sends each of the Alto's packets to every peer, one
+unicast datagram each, in the frame ContrAlto 2 uses (a length word, then the words, big-endian), and delivers what
+comes in before each frame, as every station on the coaxial cable hears every packet. It needs no server and no hub.
+Give each run on the cable its own `hostAddress`.
+
+The first such run asks for the local network, with the words of `NSLocalNetworkUsageDescription` in `iOS/Info.plist`,
+which also declares the service in `NSBonjourServices`; the app adds that file to the Info.plist Xcode generates. Until
+the user allows it the cable finds no peers and its packets are lost, as on a cable with no other station; Settings >
+Privacy & Security > Local Network turns it on later. The simulator does not ask.
+
 ## Layout
 
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
@@ -160,7 +178,8 @@ the USB one goes on from where a finger left the cursor, and is under the pointe
   `InterimSession` (`cpp/InterimHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
   room around it and another in the right panel, which it opens when the Alto halts, and hands
-  the key presses to `InputDevices_iOS`, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
+  the key presses to `InputDevices_iOS`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
+  Interims Bonjour finds, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `Interim/Assets.xcassets`: the app's icon, `AppIcon`, one 1024 by 1024 PNG that Xcode scales to each size, and
   `LaunchSplash`, the Alto and Interim on a white page, which `LaunchScreen.storyboard` fits in the page, white around
   it, while the app launches.

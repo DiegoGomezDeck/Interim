@@ -14,14 +14,20 @@ Babel converts only `cpp/Interim`, so it never sees this folder, and the code he
   `name,bytes,created,written`, the times as ISO 8601 in UTC or empty when never set, in SysDir's order. `DskLs` is
   the `dsk-ls` command: it lists the `.dsk` it is given, or tells on its error stream how to use it or why it cannot.
 - `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames).
-- `network/`: `UDPEncapsulation`, the `PacketEncapsulation` Adapter over a POSIX UDP socket: it sends the
-  `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
+- `network/`: `UDPSocket` is a non-blocking IPv4 UDP socket bound to a port, that sends a datagram to an endpoint and
+  receives the next one waiting with its source; `PacketDatagram` is the `UDPEncapsulationFrame` datagram of a packet
+  and the packet a datagram delivers to a receiver. `UDPEncapsulation` is the `PacketEncapsulation` Adapter over a
+  POSIX UDP socket: it sends the `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
   `receivePending()` between cycles, delivers the packets waiting on the socket, without threads, dropping its own.
   It makes its socket calls through `SocketCalls` (the POSIX ones), so a test can give it calls that fail. It is the
   `EthernetCable` of `cpp/InterimHost` a session plugs into. `BroadcastInterface` is the interface of this machine whose
   IPv4 address and subnet broadcast the cable uses, as ContrAlto 2 broadcasts on one interface's subnet: the one named,
   or the first that is up and broadcasts, never the loopback. `PacketTrace` (Decorator of an `EthernetCable`) writes and
   flushes a line of each packet sent and received: `sent to 0 from 101, type 1000, 13 words`, hosts and type in octal.
+  `PeerCable` is the `EthernetCable` of a host that cannot broadcast, as an iPhone or an iPad without the multicast
+  entitlement: it sends each packet as the same datagram by unicast to each peer it joined, by name, address and port,
+  never to the peer of its own name, loses the datagram to a peer it cannot reach and delivers every datagram that
+  comes in. The iOS app joins and leaves its peers as Bonjour finds and loses them (`iOS/README.md`, Ethernet).
 - `running/`: `AltoRun` is the `alto-run` command: it runs a run file's Alto with no screen, at real time, for the
   seconds it is given, its PROMs from ContrAlto 2's ROM folder of the restricted resources (`ROMFolderPROMs` in
   `files/`: a system's PROMs from its folder, the dispatch PROMs from the ROM folder) and its packs from them too.
