@@ -2,7 +2,9 @@
 
 #include "dover/ContrAltoScanLineTiming.hpp"
 #include "dover/DoverEngine.hpp"
+#include "dover/PrintedPage.hpp"
 #include "dover/TTLROSAdapter.hpp"
+#include "fakes/PageSinkSpy.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -143,4 +145,31 @@ TEST_CASE("DoverEngine ends its first sheet 7375 scan-lines of 1681 microcycles,
   CHECK(countH(engine));
   scheduler.cycle();
   CHECK_FALSE(countH(engine));
+}
+
+TEST_CASE("DoverEngine hands each sheet to its PageSink as a PrintedPage of 3500 scan-lines of 4096 bits when the sheet's cycle ends, and keeps to itself the cold-start cycle, which carries no sheet (Orbit guide 3.2: the cold-start image 'will not be transferred to paper'; ContrAlto 2 DoverROS)") {
+  const unsigned short coldStartData = 0123456;
+  const unsigned short sheetData     = 004000;
+  const int            pageScanLines = PrintedPage::SCANLINES;
+  const int            pageBits      = PrintedPage::SCANLINE_WORDS * 16;
+  DoverEngine          engine;
+  PageSinkSpy          sink;
+  engine.connect(&sink);
+  CHECK(pageScanLines == 3500);
+  CHECK(pageBits == 4096);
+  printRequest(engine);
+  scanLines(engine, BEFORE_CS5);
+  printRequest(engine);
+  engine.video(0, 0, coldStartData);
+  scanLines(engine, CYCLE_SCAN_LINES);
+  CHECK(sink.pages() == 0);
+  engine.video(10, 7, sheetData);
+  scanLines(engine, CYCLE_SCAN_LINES - 1);
+  CHECK(sink.pages() == 0);
+  engine.scanLine();
+  REQUIRE(sink.pages() == 1);
+  CHECK(sink.word(0, 10, 7) == sheetData);
+  CHECK(sink.word(0, 0, 0) == 0);
+  scanLines(engine, CYCLE_SCAN_LINES * 8);
+  CHECK(sink.pages() == 1);
 }

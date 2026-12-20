@@ -2,6 +2,10 @@
 
 
 PrintedPage::PrintedPage() {
+  clear();
+}
+
+void PrintedPage::clear() {
   for (int index = 0; index < WORDS; index++) {
     _words[index] = 0;
   }

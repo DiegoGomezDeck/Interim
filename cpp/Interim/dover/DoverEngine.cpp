@@ -8,6 +8,9 @@ DoverEngine::DoverEngine() :
   _coldStart(),
   _innerLoop(),
   _runout(),
+  _noPageSink(),
+  _pageSink(&_noPageSink),
+  _page(new PrintedPage()),
   _state(&_idle),
   _externalCommand1(0),
   _printMode(false),
@@ -16,6 +19,14 @@ DoverEngine::DoverEngine() :
   _countH(false),
   _runoutCycles(0)
 {
+}
+
+DoverEngine::~DoverEngine() {
+  delete _page;
+}
+
+void DoverEngine::connect(PageSink* pageSink) {
+  _pageSink = pageSink;
 }
 
 void DoverEngine::externalCommand1(int value) {
@@ -68,6 +79,10 @@ bool DoverEngine::scanLine() {
   if (_scanLine == CYCLE_SCAN_LINES) {
     _scanLine = 0;
     _countH   = false;
+    if (_state->feedsSheet()) {
+      _pageSink->pagePrinted(*_page);
+    }
+    _page->clear();
     _state->endOfCycle(this);
     _sheetRequested = false;
   }
@@ -75,6 +90,7 @@ bool DoverEngine::scanLine() {
 }
 
 void DoverEngine::video(int scanLine, int word, unsigned short data) {
+  _page->setWord(scanLine, word, data);
 }
 
 unsigned short DoverEngine::statusWord(int word) const {

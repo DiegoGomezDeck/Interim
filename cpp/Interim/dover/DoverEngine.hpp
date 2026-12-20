@@ -6,6 +6,9 @@
 #include "dover/DoverIdle.hpp"
 #include "dover/DoverInnerLoop.hpp"
 #include "dover/DoverRunout.hpp"
+#include "dover/NoPageSink.hpp"
+#include "dover/PageSink.hpp"
+#include "dover/PrintedPage.hpp"
 #include "dover/PrintingEngine.hpp"
 
 
@@ -29,6 +32,9 @@ private:
   DoverColdStart    _coldStart;
   DoverInnerLoop    _innerLoop;
   DoverRunout       _runout;
+  NoPageSink        _noPageSink;
+  PageSink*         _pageSink;
+  PrintedPage*      _page;
   DoverEngineState* _state;
   int               _externalCommand1;
   bool              _printMode;
@@ -39,6 +45,10 @@ private:
 
 public:
   DoverEngine();
+
+  ~DoverEngine();
+
+  void connect(PageSink* pageSink);
 
   void externalCommand1(int value);
 

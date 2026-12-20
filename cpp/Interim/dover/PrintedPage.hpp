@@ -15,6 +15,8 @@ private:
 public:
   PrintedPage();
 
+  void clear();
+
   unsigned short word(int scanLine, int word) const;
 
   void setWord(int scanLine, int word, unsigned short value);
