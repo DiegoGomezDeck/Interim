@@ -35,6 +35,8 @@ private:
 
   void countEveryTaskButTheEmulator();
 
+  void count(Task task);
+
 public:
   explicit AltoHardwareActivity(AltoHardware* alto);
 
@@ -45,6 +47,8 @@ public:
   AltoHardwareActivity& operator=(const AltoHardwareActivity&) = delete;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
+
+  void connectTrident();
 
   void connectAudioSink(AudioDAC* dac, AudioSink* sink);
 

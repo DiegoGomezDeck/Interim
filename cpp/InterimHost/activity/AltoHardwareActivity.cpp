@@ -30,10 +30,13 @@ AltoHardwareActivity::~AltoHardwareActivity() {
 
 void AltoHardwareActivity::countEveryTaskButTheEmulator() {
   for (int number = (int) Task::EMULATOR + 1; number < PriorityEncoder::TASK_COUNT; number++) {
-    const Task task = (Task) number;
-    _countingFunctions.push_back(new CountingTaskSpecificFunctions(_alto->taskSpecificFunctions(task), task, &_tasks));
-    _alto->connect(task, _countingFunctions.back());
+    count((Task) number);
   }
+}
+
+void AltoHardwareActivity::count(Task task) {
+  _countingFunctions.push_back(new CountingTaskSpecificFunctions(_alto->taskSpecificFunctions(task), task, &_tasks));
+  _alto->connect(task, _countingFunctions.back());
 }
 
 void AltoHardwareActivity::loadPack(DiskUnit unit, DiskPack* pack) {
@@ -41,6 +44,12 @@ void AltoHardwareActivity::loadPack(DiskUnit unit, DiskPack* pack) {
   delete _countingPacks[drive];
   _countingPacks[drive] = new CountingDiskPack(pack, &_disks[drive]);
   _alto->loadPack(unit, _countingPacks[drive]);
+}
+
+void AltoHardwareActivity::connectTrident() {
+  _alto->connectTrident();
+  count(Task::TRIDENT_OUTPUT);
+  count(Task::TRIDENT_INPUT);
 }
 
 void AltoHardwareActivity::connectAudioSink(AudioDAC* dac, AudioSink* sink) {

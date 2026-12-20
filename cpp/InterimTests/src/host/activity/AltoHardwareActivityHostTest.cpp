@@ -9,6 +9,7 @@
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
+#include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
@@ -26,6 +27,11 @@ static const NoDispatchPROM       NO_DISPATCH_PROM;
 
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 static const int NOVA_PC      = 6;
+
+static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+static const unsigned short RUN_ENABLE_ON        = 040;
+static const int            STARTF_FROM_R5       = 5;
+static const int            TRIDENT_START_CYCLES = 12;
 
 TEST_CASE("AltoHardwareActivity counts every cycle of an Alto whose microcode only loops in the emulator as the emulator's, the frame's cycles minus the other tasks' counted ones") {
   const int                           cycles = 1000;
@@ -128,4 +134,19 @@ TEST_CASE("AltoHardwareActivity connects an AudioSink to the Alto through a coun
   CHECK(activity.dacSamples() == 1);
   activity.startFrame();
   CHECK(activity.dacSamples() == 0);
+}
+
+TEST_CASE("AltoHardwareActivity connects a Trident board and keeps counting the cycles of its tasks: the emulator's STARTF with AC0 40B wakes task 3, which runs and is counted") {
+  const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
+  const ZeroConstantMemoryFake            constants;
+  InputDevices                            devices;
+  AudioDAC                                dac(&devices);
+  XMMainMemory                            mainMemory(&dac);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareActivity                    activity(&alto);
+  activity.connectTrident();
+  alto.loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);
+  alto.run(TRIDENT_START_CYCLES);
+  CHECK(alto.processor().currentTask() == Task::TRIDENT_OUTPUT);
+  CHECK(activity.taskCycles(Task::TRIDENT_OUTPUT) > 0);
 }
