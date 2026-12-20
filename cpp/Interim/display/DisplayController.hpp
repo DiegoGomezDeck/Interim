@@ -11,6 +11,9 @@
 #include "display/MRTWakeupObserver.hpp"
 #include "display/NoMRTWakeupObserver.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
@@ -87,6 +90,8 @@ public:
 
   void connectMRTWakeupObserver(MRTWakeupObserver* observer);
 
+  void addEventsTo(ScheduledEvents* events);
+
   const FrameBuffer& frameBuffer() const;
 
   bool evenfield() const;
@@ -112,6 +117,10 @@ public:
   void horizontalBlankEnd();
 
   void wordTime(long long skew);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

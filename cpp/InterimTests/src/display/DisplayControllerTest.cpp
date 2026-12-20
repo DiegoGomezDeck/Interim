@@ -5,8 +5,15 @@
 #include "display/FrameBuffer.hpp"
 #include "fakes/MRTWakeupObserverSpy.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/Snapshot.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
+
+#include <memory>
 
 
 static const int FIRST_VERTICAL_SCANLINE_CYCLE = 3912;
@@ -40,13 +47,41 @@ public:
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   DisplayController controller;
+  ScheduledEvents   events;
 
   DisplayRig() :
   scheduler(),
   wakeups(),
-  controller(&scheduler, &wakeups)
+  controller(&scheduler, &wakeups),
+  events()
   {
     controller.reset();
+    controller.addEventsTo(&events);
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    scheduler.saveTo(writer, &events);
+    wakeups.saveTo(writer);
+    controller.saveTo(writer);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    scheduler.restoreFrom(reader, &events);
+    wakeups.restoreFrom(reader);
+    controller.restoreFrom(reader);
+  }
+
+  void runServingDWT(int cycles, unsigned short* nextWord) {
+    for (int cycle = 0; cycle < cycles; cycle++) {
+      scheduler.cycle();
+      if (wakeups.hasWakeup(Task::DWT)) {
+        controller.loadDDR(*nextWord);
+        *nextWord = (unsigned short) (*nextWord * 5 + 1);
+      }
+      if (wakeups.hasWakeup(Task::MRT)) {
+        acknowledgeScanlineWakeups();
+      }
+    }
   }
 
   void runTo(int cycle) {
@@ -346,4 +381,35 @@ TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for 
   rig.controller.removeWakeup(Task::CURT);
   CHECK(!rig.wakeups.hasWakeup(Task::MRT));
   CHECK(!rig.wakeups.hasWakeup(Task::CURT));
+}
+
+TEST_CASE("DisplayController restored from a snapshot with its Scheduler and wakeups draws on as the one saved: the field, scanline and word, the FIFO, the mode, the cursor and the display events waiting") {
+  const unsigned short lowResInverse = 0140000;
+  const unsigned short highRes       = 0;
+  const int            x             = 40;
+  const unsigned short cursor        = 0177400;
+  const int            savedCycles   = FIRST_WORD_CYCLE + 3 * SCANLINE_CYCLES + 17;
+  const int            laterCycles   = AltoTiming::FIELD_CYCLES;
+  unsigned short       savedWord     = 1;
+  DisplayRig           saved;
+  DisplayRig           restored;
+  saved.runServingDWT(FIRST_VISIBLE_CYCLE, &savedWord);
+  saved.controller.setmode(lowResInverse);
+  saved.controller.loadXPREG((unsigned short) ~x);
+  saved.controller.loadCSR(cursor);
+  saved.runServingDWT(savedCycles - FIRST_VISIBLE_CYCLE, &savedWord);
+  saved.controller.setmode(highRes);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved.controller, restored.controller));
+  unsigned short restoredWord = savedWord;
+  saved.runServingDWT(laterCycles, &savedWord);
+  restored.runServingDWT(laterCycles, &restoredWord);
+  CHECK(restoredWord == savedWord);
+  for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
+    for (int word = 0; word < FrameBuffer::SCANLINE_WORDS; word++) {
+      REQUIRE(restored.frame().word(scanline, word) == saved.frame().word(scanline, word));
+    }
+  }
+  CHECK(restored.controller.evenfield() == saved.controller.evenfield());
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }

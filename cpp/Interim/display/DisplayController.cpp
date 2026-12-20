@@ -50,6 +50,13 @@ void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
   _mrtWakeupObserver = observer;
 }
 
+void DisplayController::addEventsTo(ScheduledEvents* events) {
+  events->add(&_verticalBlankScanline);
+  events->add(&_verticalSync);
+  events->add(&_horizontalBlank);
+  events->add(&_wordTime);
+}
+
 const FrameBuffer& DisplayController::frameBuffer() const {
   return _frameBuffer;
 }
@@ -219,4 +226,48 @@ int DisplayController::scanlineWords() const {
 
 long long DisplayController::wordNanoseconds() const {
   return _lowRes ? LOW_RES_WORD_TIMES * WORD_NANOSECONDS : WORD_NANOSECONDS;
+}
+
+void DisplayController::saveTo(SnapshotWriter* writer) const {
+  _fifo.saveTo(writer);
+  _frameBuffer.saveTo(writer);
+  writer->writeBool(_evenField);
+  writer->writeInt(_blankScanlines);
+  writer->writeInt(_scanline);
+  writer->writeInt(_word);
+  writer->writeBool(_dwtBlock);
+  writer->writeBool(_dhtBlock);
+  writer->writeBool(_lowRes);
+  writer->writeBool(_whiteOnBlack);
+  writer->writeBool(_modeLoaded);
+  writer->writeBool(_lowResLoaded);
+  writer->writeBool(_whiteOnBlackLoaded);
+  writer->writeBool(_xpregLoaded);
+  writer->writeWord(_xpreg);
+  writer->writeInt(_cursorX);
+  writer->writeBool(_csrLoaded);
+  writer->writeWord(_csr);
+  writer->writeWord(_cursor);
+}
+
+void DisplayController::restoreFrom(SnapshotReader* reader) {
+  _fifo.restoreFrom(reader);
+  _frameBuffer.restoreFrom(reader);
+  _evenField          = reader->readBool();
+  _blankScanlines     = reader->readInt();
+  _scanline           = reader->readInt();
+  _word               = reader->readInt();
+  _dwtBlock           = reader->readBool();
+  _dhtBlock           = reader->readBool();
+  _lowRes             = reader->readBool();
+  _whiteOnBlack       = reader->readBool();
+  _modeLoaded         = reader->readBool();
+  _lowResLoaded       = reader->readBool();
+  _whiteOnBlackLoaded = reader->readBool();
+  _xpregLoaded        = reader->readBool();
+  _xpreg              = reader->readWord();
+  _cursorX            = reader->readInt();
+  _csrLoaded          = reader->readBool();
+  _csr                = reader->readWord();
+  _cursor             = reader->readWord();
 }
