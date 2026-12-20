@@ -1,6 +1,6 @@
 package com.consultar.interim.memory;
 
-import com.consultar.interim.cpu.Task;
+import com.consultar.interim.microcode.Task;
 
 public interface MemoryInterface {
 

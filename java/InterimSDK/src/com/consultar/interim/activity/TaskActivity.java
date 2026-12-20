@@ -1,7 +1,7 @@
 package com.consultar.interim.activity;
 
 import com.consultar.interim.cpu.PriorityEncoder;
-import com.consultar.interim.cpu.Task;
+import com.consultar.interim.microcode.Task;
 
 public class TaskActivity {
 

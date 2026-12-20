@@ -9,7 +9,6 @@ import com.consultar.interim.cpu.Mouse;
 import com.consultar.interim.cpu.Processor;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SystemType;
-import com.consultar.interim.cpu.Task;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.disk.DiskController;
 import com.consultar.interim.disk.DiskPack;
@@ -27,6 +26,7 @@ import com.consultar.interim.ethernet.EthernetController;
 import com.consultar.interim.ethernet.EthernetFunctions;
 import com.consultar.interim.ethernet.PacketEncapsulation;
 import com.consultar.interim.memory.MainMemory;
+import com.consultar.interim.microcode.Task;
 import com.consultar.interim.timing.CycleClock;
 import com.consultar.interim.timing.Scheduler;
 
@@ -65,9 +65,10 @@ public class AltoII {
 
    public static final int DEFAULT_HOST_ADDRESS = 042;
 
-   public AltoII(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory, int hostAddress) {
+   public AltoII(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory, SystemType systemType,
+                 ControlMemoryConfiguration controlMemory, DispatchMemory dispatch, int hostAddress) {
       _mainMemory         = mainMemory;
-      _processor          = new Processor(microInstructionMemory, constantMemory, mainMemory);
+      _processor          = new Processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch);
       _scheduler          = new Scheduler();
       _diskController     = new DiskController(_scheduler, _processor.priorityEncoder());
       _ksecFunctions      = new KSECFunctions(_diskController);
@@ -81,14 +82,6 @@ public class AltoII {
       _curtFunctions      = new CURTFunctions(_displayController);
       _mrtFunctions       = new MRTFunctions(_displayController);
       connectDevices();
-   }
-
-   public final void configureControlMemory(ControlMemoryConfiguration configuration) {
-      _processor.configureControlMemory(configuration);
-   }
-
-   public final void configureSystemType(SystemType systemType) {
-      _processor.configureSystemType(systemType);
    }
 
    public final Processor processor() {
@@ -119,10 +112,6 @@ public class AltoII {
       return _processor.taskSpecificFunctions(task);
    }
 
-   public final void configureDispatchPROM(DispatchMemory dispatch) {
-      _processor.configureDispatchPROM(dispatch);
-   }
-
    public final void connect(Task task, TaskSpecificFunctions functions) {
       _processor.connect(task, functions);
    }
@@ -139,9 +128,28 @@ public class AltoII {
       _ethernetController.connectHostInterface(hostInterface);
    }
 
+   public final boolean isHalted() {
+      return _processor.isHalted() || _diskController.hasFault();
+   }
+
+   public final String haltReason() {
+      return _diskController.hasFault() ? _diskController.fault() : _processor.haltReason();
+   }
+
    public final void cycle() {
+      if (isHalted()) {
+         return;
+      }
       _processor.cycle();
-      _scheduler.cycle();
+      if (!isHalted()) {
+         _scheduler.cycle();
+      }
+   }
+
+   public final void run(int cycles) {
+      for (int ran = 0; ran < cycles && !isHalted(); ran++) {
+         cycle();
+      }
    }
 
    public void dispose() {

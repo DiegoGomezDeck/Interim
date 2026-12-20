@@ -9,69 +9,60 @@ public class InputChanges {
    private MouseButton[]     _mouseButtons = new MouseButton[64];
    private KeysetKey[]       _keysetKeys   = new KeysetKey[64];
    private boolean[]         _downs        = new boolean[64];
-   private int               _first;
-   private int               _count;
-
-   private int slot(int index) {
-      return (_first + index) % InputChanges.CAPACITY;
-   }
+   private RingIndex         _ring;
 
    private int addSlot(InputChangeKind kind, boolean down) {
-      final int last = slot(_count);
+      final int last = _ring.addSlot();
       _kinds[last] = kind;
       _downs[last] = down;
-      _count++;
       return last;
    }
 
-   private void removeFirst() {
-      _first = slot(1);
-      _count--;
-   }
-
    private void applyKeyTo(InputDevices devices) {
-      if (_downs[_first]) {
-         devices.keyDown(_keys[_first]);
+      final int first = _ring.firstSlot();
+      if (_downs[first]) {
+         devices.keyDown(_keys[first]);
          return;
       }
-      devices.keyUp(_keys[_first]);
+      devices.keyUp(_keys[first]);
    }
 
    private void applyMouseButtonTo(InputDevices devices) {
-      if (_downs[_first]) {
-         devices.mouseButtonDown(_mouseButtons[_first]);
+      final int first = _ring.firstSlot();
+      if (_downs[first]) {
+         devices.mouseButtonDown(_mouseButtons[first]);
          return;
       }
-      devices.mouseButtonUp(_mouseButtons[_first]);
+      devices.mouseButtonUp(_mouseButtons[first]);
    }
 
    private void applyKeysetKeyTo(InputDevices devices) {
-      if (_downs[_first]) {
-         devices.keysetKeyDown(_keysetKeys[_first]);
+      final int first = _ring.firstSlot();
+      if (_downs[first]) {
+         devices.keysetKeyDown(_keysetKeys[first]);
          return;
       }
-      devices.keysetKeyUp(_keysetKeys[_first]);
+      devices.keysetKeyUp(_keysetKeys[first]);
    }
 
    public InputChanges() {
-      _first = 0;
-      _count = 0;
+      _ring = new RingIndex(InputChanges.CAPACITY);
    }
 
    public final boolean isEmpty() {
-      return _count == 0;
+      return _ring.isEmpty();
    }
 
    public final boolean isFull() {
-      return _count == InputChanges.CAPACITY;
+      return _ring.isFull();
    }
 
    public final boolean isFirstMouseButton() {
-      return _kinds[_first] == InputChangeKind.MOUSE_BUTTON;
+      return _kinds[_ring.firstSlot()] == InputChangeKind.MOUSE_BUTTON;
    }
 
    public final boolean isFirstKeysetKey() {
-      return _kinds[_first] == InputChangeKind.KEYSET_KEY;
+      return _kinds[_ring.firstSlot()] == InputChangeKind.KEYSET_KEY;
    }
 
    public final void addKey(AltoKey key, boolean down) {
@@ -87,7 +78,7 @@ public class InputChanges {
    }
 
    public final void applyFirstTo(InputDevices devices) {
-      final InputChangeKind kind = _kinds[_first];
+      final InputChangeKind kind = _kinds[_ring.firstSlot()];
       if (kind == InputChangeKind.KEY) {
          applyKeyTo(devices);
       }
@@ -97,7 +88,7 @@ public class InputChanges {
       if (kind == InputChangeKind.KEYSET_KEY) {
          applyKeysetKeyTo(devices);
       }
-      removeFirst();
+      _ring.removeFirst();
    }
 
    public void dispose() {

@@ -1,7 +1,7 @@
 package com.consultar.interim.disk;
 
 import com.consultar.interim.cpu.PriorityEncoder;
-import com.consultar.interim.cpu.Task;
+import com.consultar.interim.microcode.Task;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.Word16Field;
@@ -11,7 +11,7 @@ public class DiskController {
    private static final long        SECTOR_NANOSECONDS  = 3333333;
    private static final long        WORD_NANOSECONDS    = DiskController.SECTOR_NANOSECONDS / DiabloDrive.WORD_TIMES;
    private static final long        SECLATE_NANOSECONDS = 86000;
-   private static final long        SEEK_NANOSECONDS    = 1000000;
+   private static final long        ADDRACK_NANOSECONDS = 35000;
    private static final int         SECTOR_SHIFT        = 12;
    private static final short       SECTOR_BITS         = (short) 0170000;
    private static final short       S_4_TO_7            = (short) 07400;
@@ -49,7 +49,9 @@ public class DiskController {
    private DiskSectorPulse       _sectorPulse;
    private DiskWordTime          _wordTime;
    private DiskSeclate           _seclateTime;
-   private DiskSeekStep          _seekStep;
+   private DiskSeekEnd           _drive0SeekEnd;
+   private DiskSeekEnd           _drive1SeekEnd;
+   private DiskStrobon           _strobonTime;
    private DiabloDrive           _drive0;
    private DiabloDrive           _drive1;
    private DiabloDrive           _selectedDrive;
@@ -72,10 +74,9 @@ public class DiskController {
    private short                 _kadr;
    private int                   _record;
    private boolean               _dataTransfer;
-   private boolean               _seeking;
+   private boolean               _strobon;
    private boolean               _restore;
-   private int                   _destinationCylinder;
-   private long                  _seekStepNanoseconds;
+   private String                _fault;
 
    private void setKSTAT(short bits) {
       _kstat = Word16.fromInt(_kstat & 0xFFFF | bits & 0xFFFF);
@@ -149,67 +150,74 @@ public class DiskController {
    }
 
    private void seek(int cylinder) {
-      if (!canSeek(cylinder)) {
+      if (!_selectedDrive.isLoaded()) {
          setKSTAT(DiskController.SEEKFAIL);
-         _seeking = false;
+         return;
+      }
+      acknowledgeAddress();
+      if (cylinder >= _selectedDrive.cylinders()) {
+         setKSTAT(DiskController.SEEKFAIL);
          return;
       }
       clearKSTAT(DiskController.SEEKFAIL);
       if (cylinder == _selectedDrive.cylinder()) {
          return;
       }
-      setKSTAT(DiskController.SEEK);
-      _destinationCylinder = cylinder;
-      _seeking             = true;
-      _seekStepNanoseconds = DiskController.SEEK_NANOSECONDS / (Math.abs(cylinder - _selectedDrive.cylinder()) + 1);
-      _scheduler.schedule(_seekStep, _seekStepNanoseconds);
+      _scheduler.schedule(seekEndOf(_selectedDrive), DiabloDrive.seekNanoseconds(Math.abs(cylinder - _selectedDrive.cylinder())));
+      _selectedDrive.startSeek(cylinder);
    }
 
-   private boolean canSeek(int cylinder) {
-      return _selectedDrive.isLoaded() && cylinder < _selectedDrive.cylinders();
+   private void acknowledgeAddress() {
+      _strobon = true;
+      _scheduler.reschedule(_strobonTime, DiskController.ADDRACK_NANOSECONDS);
    }
 
    private DiabloDrive drive(DiskUnit unit) {
       return unit == DiskUnit.DP0 ? _drive0 : _drive1;
    }
 
+   private DiskSeekEnd seekEndOf(DiabloDrive seekingDrive) {
+      return seekingDrive == _drive0 ? _drive0SeekEnd : _drive1SeekEnd;
+   }
+
    private boolean isReady() {
-      return _selectedDrive.isLoaded() && !_seeking;
+      return _selectedDrive.isLoaded() && !_selectedDrive.isSeeking();
    }
 
    public DiskController(Scheduler scheduler, PriorityEncoder wakeups) {
-      _scheduler           = scheduler;
-      _wakeups             = wakeups;
-      _sectorPulse         = new DiskSectorPulse();
-      _wordTime            = new DiskWordTime();
-      _seclateTime         = new DiskSeclate();
-      _seekStep            = new DiskSeekStep();
-      _drive0              = new DiabloDrive();
-      _drive1              = new DiabloDrive();
-      _selectedDrive       = _drive0;
-      _sector              = 0;
-      _sectorWordTime      = 0;
-      _kstat               = (short) 0;
-      _seclate             = false;
-      _seclateEnabled      = false;
-      _xferoff             = true;
-      _wdinhib             = true;
-      _bclksrc             = false;
-      _wffo                = false;
-      _sendadr             = false;
-      _bitCounterEnabled   = false;
-      _wdinit              = false;
-      _kdataLoaded         = false;
-      _syncWordWritten     = false;
-      _inputData           = (short) 0;
-      _kdata               = (short) 0;
-      _kadr                = (short) 0;
-      _record              = 0;
-      _dataTransfer        = false;
-      _seeking             = false;
-      _restore             = false;
-      _destinationCylinder = 0;
-      _seekStepNanoseconds = 0;
+      _scheduler         = scheduler;
+      _wakeups           = wakeups;
+      _sectorPulse       = new DiskSectorPulse();
+      _wordTime          = new DiskWordTime();
+      _seclateTime       = new DiskSeclate();
+      _drive0SeekEnd     = new DiskSeekEnd();
+      _drive1SeekEnd     = new DiskSeekEnd();
+      _strobonTime       = new DiskStrobon();
+      _drive0            = new DiabloDrive();
+      _drive1            = new DiabloDrive();
+      _selectedDrive     = _drive0;
+      _sector            = 0;
+      _sectorWordTime    = 0;
+      _kstat             = (short) 0;
+      _seclate           = false;
+      _seclateEnabled    = false;
+      _xferoff           = true;
+      _wdinhib           = true;
+      _bclksrc           = false;
+      _wffo              = false;
+      _sendadr           = false;
+      _bitCounterEnabled = false;
+      _wdinit            = false;
+      _kdataLoaded       = false;
+      _syncWordWritten   = false;
+      _inputData         = (short) 0;
+      _kdata             = (short) 0;
+      _kadr              = (short) 0;
+      _record            = 0;
+      _dataTransfer      = false;
+      _strobon           = false;
+      _restore           = false;
+      _fault             = "";
    }
 
    public final void loadPack(DiskUnit unit, DiskPack pack) {
@@ -220,13 +228,15 @@ public class DiskController {
       _sectorPulse.connect(this);
       _wordTime.connect(this);
       _seclateTime.connect(this);
-      _seekStep.connect(this);
+      _drive0SeekEnd.connect(this, DiskUnit.DP0);
+      _drive1SeekEnd.connect(this, DiskUnit.DP1);
+      _strobonTime.connect(this);
       setSTSKENA();
       _scheduler.schedule(_sectorPulse, 0);
    }
 
    public final short kstat() {
-      return Word16.fromInt(_kstat & 0xFFFF | DiskController.S_4_TO_7 & 0xFFFF);
+      return Word16.fromInt(_kstat & 0xFFFF | DiskController.S_4_TO_7 & 0xFFFF | (_selectedDrive.isSeeking() ? DiskController.SEEK & 0xFFFF : 0));
    }
 
    public final short kdata() {
@@ -245,9 +255,7 @@ public class DiskController {
       _dataTransfer    = !DiskController.C_14.isSetIn(_kadr);
       _selectedDrive   = drive(DiskController.A_14.isSetIn(_kdata) ? DiskUnit.DP1 : DiskUnit.DP0);
       _selectedDrive.selectHead(DiskAddress.fromRDA(_kdata).head());
-      if (DiskController.A_15.isSetIn(_kdata)) {
-         _restore = true;
-      }
+      _restore = DiskController.A_15.isSetIn(_kdata);
    }
 
    public final void loadKCOMM(short bus) {
@@ -259,9 +267,6 @@ public class DiskController {
       _bitCounterEnabled = _wffo;
       if (_wdinhib) {
          _wdinit = true;
-      }
-      if (_sendadr && DiskController.A_14.isSetIn(_kdata)) {
-         _seeking = false;
       }
    }
 
@@ -315,7 +320,8 @@ public class DiskController {
 
    public final void increcno() {
       if (_record == DiskController.LAST_RECORD) {
-         throw new RuntimeException("INCRECNO past the last record");
+         _fault = "INCRECNO past the last record";
+         return;
       }
       _kadr = Word16.shiftLeft(_kadr, DiskController.RECORD_SHIFT);
       _record++;
@@ -327,18 +333,31 @@ public class DiskController {
    }
 
    public final boolean nfer() {
-      return (_kstat & 0xFFFF & (DiskController.FATAL_ERRORS & 0xFFFF)) == 0 && isReady();
+      return (_kstat & 0xFFFF & (DiskController.FATAL_ERRORS & 0xFFFF)) == 0 && _selectedDrive.isLoaded();
    }
 
    public final void strobe() {
       if (!_sendadr) {
-         throw new RuntimeException("STROBE without SENDADR");
+         _fault = "STROBE without SENDADR";
+         return;
       }
       seek(_restore ? 0 : DiskAddress.fromRDA(_kdata).cylinder());
    }
 
+   public final boolean hasFault() {
+      return !_fault.isEmpty();
+   }
+
+   public final String fault() {
+      return _fault;
+   }
+
    public final boolean strobon() {
-      return (_kstat & 0xFFFF & (DiskController.SEEK & 0xFFFF)) != 0;
+      return _strobon;
+   }
+
+   public final void endStrobe() {
+      _strobon = false;
    }
 
    public final void disableSeclate() {
@@ -347,16 +366,13 @@ public class DiskController {
 
    public final void sectorPulse(long skew) {
       nextSector();
-      if (strobon()) {
-         _scheduler.schedule(_sectorPulse, DiskController.SECTOR_NANOSECONDS - skew);
-         return;
-      }
+      _scheduler.schedule(_sectorPulse, DiskController.SECTOR_NANOSECONDS - skew);
       setSTSKENA();
       _seclate        = false;
       _seclateEnabled = true;
       clearKSTAT(DiskController.DATALATE);
-      _scheduler.schedule(_wordTime, DiskController.WORD_NANOSECONDS);
-      _scheduler.schedule(_seclateTime, DiskController.SECLATE_NANOSECONDS);
+      _scheduler.schedule(_wordTime, DiskController.WORD_NANOSECONDS - skew);
+      _scheduler.schedule(_seclateTime, DiskController.SECLATE_NANOSECONDS - skew);
    }
 
    public final void wordTime(long skew) {
@@ -364,9 +380,6 @@ public class DiskController {
       _sectorWordTime++;
       if (_sectorWordTime < DiabloDrive.WORD_TIMES) {
          _scheduler.schedule(_wordTime, DiskController.WORD_NANOSECONDS - skew);
-      }
-      else {
-         _scheduler.schedule(_sectorPulse, skew);
       }
    }
 
@@ -377,15 +390,9 @@ public class DiskController {
       }
    }
 
-   public final void seekStep(long skew) {
-      _selectedDrive.stepTowards(_destinationCylinder);
-      if (_selectedDrive.cylinder() == _destinationCylinder) {
-         clearKSTAT(DiskController.SEEK);
-         _seeking = false;
-         _restore = false;
-         return;
-      }
-      _scheduler.schedule(_seekStep, _seekStepNanoseconds - skew);
+   public final void endSeek(DiskUnit unit) {
+      drive(unit).endSeek();
+      _restore = false;
    }
 
    public void dispose() {

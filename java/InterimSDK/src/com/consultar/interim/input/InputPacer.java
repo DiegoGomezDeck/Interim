@@ -1,6 +1,6 @@
 package com.consultar.interim.input;
 
-import com.consultar.interim.display.DisplayController;
+import com.consultar.interim.timing.AltoTiming;
 
 public class InputPacer {
 
@@ -9,9 +9,9 @@ public class InputPacer {
    private static final long KEYSET_KEY_HOLD_FIELDS   = 6;
    private static final int  MOUSE_BUTTONS            = 3;
    private static final int  KEYSET_KEYS              = 5;
-   public static final long  HOLD_CYCLES              = InputPacer.HOLD_FIELDS * DisplayController.FIELD_CYCLES;
-   public static final long  MOUSE_BUTTON_HOLD_CYCLES = InputPacer.MOUSE_BUTTON_HOLD_FIELDS * DisplayController.FIELD_CYCLES;
-   public static final long  KEYSET_KEY_HOLD_CYCLES   = InputPacer.KEYSET_KEY_HOLD_FIELDS * DisplayController.FIELD_CYCLES;
+   public static final long  HOLD_CYCLES              = InputPacer.HOLD_FIELDS * AltoTiming.FIELD_CYCLES;
+   public static final long  MOUSE_BUTTON_HOLD_CYCLES = InputPacer.MOUSE_BUTTON_HOLD_FIELDS * AltoTiming.FIELD_CYCLES;
+   public static final long  KEYSET_KEY_HOLD_CYCLES   = InputPacer.KEYSET_KEY_HOLD_FIELDS * AltoTiming.FIELD_CYCLES;
 
    private final InputDevices _devices;
    private InputChanges       _changes;

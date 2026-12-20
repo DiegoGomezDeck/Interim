@@ -1,6 +1,6 @@
 package com.consultar.interim.cpu;
 
-import com.consultar.interim.words.Octal;
+import com.consultar.interim.microcode.Task;
 
 public class UnemulatedFunctionRefusal {
 
@@ -40,8 +40,7 @@ public class UnemulatedFunctionRefusal {
    }
 
    public final String message(final MicroInstruction instruction) {
-      return "task " + Octal.text(_task.getValue()) + " (" + MicrocodeNames.task(_task) + ") mpc " + Octal.text(_mpc) + ": "
-            + refusedFields(instruction) + " not emulated yet";
+      return MicrocodeNames.location(_task, _mpc) + ": " + refusedFields(instruction) + " not emulated yet";
    }
 
    public void dispose() {

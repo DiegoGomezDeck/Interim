@@ -3,7 +3,7 @@ package com.consultar.interim.display;
 public class DisplayFIFO {
 
    private static final int CAPACITY   = 16;
-   private static final int FULL_WORDS = 15;
+   private static final int FULL_WORDS = 12;
 
    private short[] _words = new short[16];
    private int     _first;

@@ -2,8 +2,8 @@ package com.consultar.interim.ethernet;
 
 import com.consultar.interim.cpu.EthernetInterface;
 import com.consultar.interim.cpu.PriorityEncoder;
-import com.consultar.interim.cpu.Task;
 import com.consultar.interim.display.MRTWakeupObserver;
+import com.consultar.interim.microcode.Task;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 

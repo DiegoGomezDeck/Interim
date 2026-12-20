@@ -2,50 +2,67 @@ package com.consultar.interim.cpu;
 
 import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.memory.MemoryInterface;
+import com.consultar.interim.microcode.Task;
+import com.consultar.interim.words.Octal;
 import com.consultar.interim.words.Word16;
 
 public class Processor {
 
    private static final BusSource FIRST_MASKED_SOURCE = BusSource.TASK_SPECIFIC_4;
 
-   private final OneKRAMConfiguration _oneKRAMConfiguration;
-   private ControlRAM                 _controlRAM;
-   private MicroInstructionBanks      _microInstructionBanks;
-   private RAMRelatedFunctions        _ramRelatedFunctions;
-   private final ConstantMemory       _constantMemory;
-   private Bus                        _bus;
-   private final ALU                  _alu;
-   private final Shifter              _shifter;
-   private final AddressModifier      _addressModifier;
-   private EmulatorFunctions          _emulatorFunctions;
-   private UnemulatedFunctions        _unemulatedFunctions;
-   private TaskSpecificFunctions[]    _taskSpecificFunctions = new TaskSpecificFunctions[16];
-   private final MainMemory           _mainMemory;
-   private final AltoIIXMSystemType   _altoIIXM;
-   private SystemType                 _systemType;
-   private MemoryInterface            _memoryInterface;
-   private Registers                  _registers;
-   private MicroInstruction           _onDeck;
-   private int[]                      _mpc                   = new int[16];
-   private PriorityEncoder            _priorityEncoder;
-   private Task                       _currentTask;
-   private Task                       _onDeckTask;
-   private int                        _onDeckAddress;
-   private Task                       _lastExecutedTask;
-   private NoClockStopObserver        _noClockStopObserver;
-   private ClockStopObserver          _clockStopObserver;
+   private ControlRAM              _controlRAM;
+   private MicroInstructionBanks   _microInstructionBanks;
+   private RAMRelatedFunctions     _ramRelatedFunctions;
+   private final ConstantMemory    _constantMemory;
+   private Bus                     _bus;
+   private final ALU               _alu;
+   private final Shifter           _shifter;
+   private final AddressModifier   _addressModifier;
+   private EmulatorFunctions       _emulatorFunctions;
+   private UnemulatedFunctions     _unemulatedFunctions;
+   private TaskSpecificFunctions[] _taskSpecificFunctions = new TaskSpecificFunctions[16];
+   private final MainMemory        _mainMemory;
+   private final SystemType        _systemType;
+   private final MemoryInterface   _memoryInterface;
+   private Registers               _registers;
+   private MicroInstruction        _onDeck;
+   private int[]                   _mpc                   = new int[16];
+   private PriorityEncoder         _priorityEncoder;
+   private Task                    _currentTask;
+   private Task                    _onDeckTask;
+   private int                     _onDeckAddress;
+   private NoClockStopObserver     _noClockStopObserver;
+   private ClockStopObserver       _clockStopObserver;
+   private boolean                 _halted;
+   private String                  _haltReason;
 
-   private void refuseUnemulated(final MicroInstruction instruction, Task task) {
-      if (!taskSpecificFunctions(task).isEmulated(instruction)) {
-         throw new RuntimeException(new UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
+   private boolean haltsAt(final MicroInstruction instruction, Task task) {
+      if (refuses(instruction, task)) {
+         halt(new UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
       }
+      else if (!_alu.defines(instruction.aluf())) {
+         halt(MicrocodeNames.location(task, _onDeckAddress) + ": ALUF " + Octal.text(instruction.aluf().getValue()) + " undefined");
+      }
+      else if (usesRAMRelatedFunctions(task) && _ramRelatedFunctions.accessesUndefinedBank()) {
+         halt(MicrocodeNames.location(task, _onDeckAddress) + ": BANKSEL 3 undefined");
+      }
+      return _halted;
+   }
+
+   private boolean refuses(final MicroInstruction instruction, Task task) {
+      return !taskSpecificFunctions(task).isEmulated(instruction);
+   }
+
+   private void halt(final String reason) {
+      _halted     = true;
+      _haltReason = reason;
    }
 
    private boolean isSuspended(final MicroInstruction instruction) {
       if (instruction.f1() == SpecialFunction1.LOAD_MAR) {
          return !_memoryInterface.isReadyForMAR();
       }
-      if (waitsForReadMD(instruction)) {
+      if (instruction.readsMD()) {
          return !_memoryInterface.isReadyForReadMD();
       }
       if (loadsMD(instruction)) {
@@ -60,10 +77,6 @@ public class Processor {
       }
    }
 
-   private boolean waitsForReadMD(final MicroInstruction instruction) {
-      return instruction.readsMD() || (loadsMD(instruction) && instruction.bs() == BusSource.READ_MD);
-   }
-
    private boolean loadsMD(final MicroInstruction instruction) {
       return instruction.f2() == SpecialFunction2.LOAD_MD && instruction.f1() != SpecialFunction1.LOAD_MAR;
    }
@@ -73,10 +86,6 @@ public class Processor {
       _onDeck                       = _microInstructionBanks.read(_currentTask, _onDeckAddress);
       _onDeckTask                   = _currentTask;
       _mpc[_currentTask.getValue()] = _onDeck.next();
-   }
-
-   private boolean switchesTask(final MicroInstruction instruction, Task task) {
-      return instruction.f1() == SpecialFunction1.TASK && task == _lastExecutedTask;
    }
 
    private boolean usesRAMRelatedFunctions(Task task) {
@@ -251,31 +260,31 @@ public class Processor {
       }
    }
 
-   public Processor(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory) {
-      _oneKRAMConfiguration  = new OneKRAMConfiguration();
-      _controlRAM            = new ControlRAM(_oneKRAMConfiguration);
-      _microInstructionBanks = new MicroInstructionBanks(microInstructionMemory, _controlRAM, _oneKRAMConfiguration);
+   public Processor(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory, SystemType systemType,
+                    ControlMemoryConfiguration controlMemory, DispatchMemory dispatch) {
+      _controlRAM            = new ControlRAM(controlMemory);
+      _microInstructionBanks = new MicroInstructionBanks(microInstructionMemory, _controlRAM, controlMemory);
       _ramRelatedFunctions   = new RAMRelatedFunctions(_controlRAM, _microInstructionBanks);
       _constantMemory        = constantMemory;
       _bus                   = new Bus();
       _alu                   = new ALU();
       _shifter               = new Shifter();
       _addressModifier       = new AddressModifier();
-      _emulatorFunctions     = new EmulatorFunctions(_oneKRAMConfiguration);
+      _emulatorFunctions     = new EmulatorFunctions(controlMemory, dispatch);
       _unemulatedFunctions   = new UnemulatedFunctions();
       _mainMemory            = mainMemory;
-      _altoIIXM              = new AltoIIXMSystemType();
-      _systemType            = _altoIIXM;
-      _memoryInterface       = _altoIIXM.newMemoryInterface(mainMemory);
+      _systemType            = systemType;
+      _memoryInterface       = systemType.newMemoryInterface(mainMemory);
       _registers             = new Registers();
       _onDeck                = null;
       _priorityEncoder       = new PriorityEncoder();
       _currentTask           = Task.EMULATOR;
       _onDeckTask            = Task.EMULATOR;
       _onDeckAddress         = 0;
-      _lastExecutedTask      = Task.EMULATOR;
       _noClockStopObserver   = new NoClockStopObserver();
       _clockStopObserver     = _noClockStopObserver;
+      _halted                = false;
+      _haltReason            = "";
       for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
          _taskSpecificFunctions[task] = _unemulatedFunctions;
       }
@@ -288,20 +297,6 @@ public class Processor {
       if (_memoryInterface != null) {
          _memoryInterface.dispose();
       }
-   }
-
-   public final void configureSystemType(SystemType systemType) {
-      if (_memoryInterface != null) {
-         _memoryInterface.dispose();
-      }
-      _memoryInterface = systemType.newMemoryInterface(_mainMemory);
-      _systemType      = systemType;
-   }
-
-   public final void configureControlMemory(ControlMemoryConfiguration configuration) {
-      _controlRAM.configure(configuration);
-      _microInstructionBanks.configure(configuration);
-      _emulatorFunctions.configure(configuration);
    }
 
    public final Registers registers() {
@@ -360,10 +355,6 @@ public class Processor {
       _emulatorFunctions.connectEthernet(ethernet);
    }
 
-   public final void configureDispatchPROM(DispatchMemory dispatch) {
-      _emulatorFunctions.configureDispatchPROM(dispatch);
-   }
-
    public final void connectMouse(Mouse mouse) {
       _bus.connectMouse(mouse);
    }
@@ -376,7 +367,18 @@ public class Processor {
       return _priorityEncoder;
    }
 
+   public final boolean isHalted() {
+      return _halted;
+   }
+
+   public final String haltReason() {
+      return _haltReason;
+   }
+
    public final void cycle() {
+      if (_halted) {
+         return;
+      }
       final MicroInstruction instruction      = _onDeck;
       final Task             executingTask    = _onDeckTask;
       final int              executingAddress = _onDeckAddress;
@@ -386,7 +388,9 @@ public class Processor {
          reportMemoryWaitDuringClockStop(instruction, executingTask);
          return;
       }
-      refuseUnemulated(instruction, executingTask);
+      if (haltsAt(instruction, executingTask)) {
+         return;
+      }
       taskSpecificFunctions(executingTask).executing();
       if (isSuspended(instruction)) {
          return;
@@ -402,10 +406,9 @@ public class Processor {
       if (_onDeckTask != executingTask) {
          taskSpecificFunctions(_onDeckTask).switchedTo();
       }
-      if (switchesTask(instruction, executingTask)) {
+      if (instruction.f1() == SpecialFunction1.TASK) {
          _currentTask = _priorityEncoder.highestPriorityTask();
       }
-      _lastExecutedTask = executingTask;
    }
 
 }

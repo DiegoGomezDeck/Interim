@@ -4,8 +4,8 @@ import com.consultar.interim.words.Word16;
 
 public class Bus {
 
+   public static final short  UNDRIVEN   = (short) 0177777;
    private static final short ZERO       = (short) 0;
-   private static final short ALL_ONES   = (short) 0xFFFF;
    private static final short IDLE_MOUSE = (short) 0177760;
 
    private IdleMouse _idleMouse;
@@ -27,7 +27,7 @@ public class Bus {
       case LOAD_R:
          return Bus.ZERO;
       case NONE:
-         return Bus.ALL_ONES;
+         return Bus.UNDRIVEN;
       case READ_MOUSE:
          return Word16.fromInt(Bus.IDLE_MOUSE & 0xFFFF | _mouse.readMouse());
       default:

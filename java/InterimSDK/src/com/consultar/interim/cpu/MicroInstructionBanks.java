@@ -1,14 +1,16 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.microcode.Task;
+
 public class MicroInstructionBanks {
 
    private static final short ALL_ONES = (short) 0177777;
 
-   private final MicroInstructionMemory _rom0;
-   private final ControlRAM             _ram;
-   private ControlMemoryConfiguration   _configuration;
-   private MicroInstructionBank[]       _banks = new MicroInstructionBank[16];
-   private short                        _resetModeRegister;
+   private final MicroInstructionMemory     _rom0;
+   private final ControlRAM                 _ram;
+   private final ControlMemoryConfiguration _configuration;
+   private MicroInstructionBank[]           _banks = new MicroInstructionBank[16];
+   private short                            _resetModeRegister;
 
    public MicroInstructionBanks(MicroInstructionMemory rom0, ControlRAM ram, ControlMemoryConfiguration configuration) {
       _rom0              = rom0;
@@ -16,10 +18,6 @@ public class MicroInstructionBanks {
       _configuration     = configuration;
       _resetModeRegister = MicroInstructionBanks.ALL_ONES;
       reset();
-   }
-
-   public final void configure(ControlMemoryConfiguration configuration) {
-      _configuration = configuration;
    }
 
    public final MicroInstructionMemory rom0() {

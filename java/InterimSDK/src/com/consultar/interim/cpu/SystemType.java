@@ -2,6 +2,7 @@ package com.consultar.interim.cpu;
 
 import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.memory.MemoryInterface;
+import com.consultar.interim.microcode.Task;
 
 public interface SystemType {
 

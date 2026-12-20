@@ -2,8 +2,6 @@ package com.consultar.interim.cpu;
 
 public class UnemulatedFunctions implements TaskSpecificFunctions {
 
-   private static final short ALL_ONES = (short) 0177777;
-
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
       return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1.BLOCK
@@ -22,7 +20,7 @@ public class UnemulatedFunctions implements TaskSpecificFunctions {
 
    @Override
    public short f1BusSource(final MicroInstruction instruction) {
-      return UnemulatedFunctions.ALL_ONES;
+      return Bus.UNDRIVEN;
    }
 
    @Override

@@ -1,5 +1,6 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.words.Bits;
 import com.consultar.interim.words.Word16;
 
 public class ConstantROM implements ConstantMemory {
@@ -24,21 +25,12 @@ public class ConstantROM implements ConstantMemory {
    private void load(PROMImages proms, ConstantPROMs constantPROMs, int prom) {
       final String name  = constantPROMs.prom(prom);
       final int    shift = Word16.BITS - ConstantROM.NIBBLE_BITS - ConstantROM.NIBBLE_BITS * prom;
-      if (proms.size(name) != ConstantROM.CONSTANTS) {
-         throw new RuntimeException("a constant PROM holds 256 nibbles");
-      }
+      PROMNibbles.require(proms, name, ConstantROM.CONSTANTS, "constant");
       for (int address = 0; address < ConstantROM.CONSTANTS; address++) {
-         final int nibble = ConstantROM.reversed(constantPROMs.bits(proms.read(name, ConstantROM.promAddress(address)) & ConstantROM.NIBBLE));
+         final int nibble = Bits.reversed(constantPROMs.bits(proms.read(name, ConstantROM.promAddress(address)) & ConstantROM.NIBBLE),
+                                          ConstantROM.NIBBLE_BITS);
          _constants[address] = Word16.fromUnsignedInt(_constants[address] & 0xFFFF | (nibble << shift));
       }
-   }
-
-   private static int reversed(int nibble) {
-      int result = 0;
-      for (int line = 0; line < ConstantROM.NIBBLE_BITS; line++) {
-         result |= ((nibble >>> line) & 1) << (ConstantROM.NIBBLE_BITS - 1 - line);
-      }
-      return result;
    }
 
    private static int promAddress(int address) {

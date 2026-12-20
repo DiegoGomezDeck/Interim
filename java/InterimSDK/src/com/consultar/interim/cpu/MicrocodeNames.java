@@ -1,5 +1,6 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.microcode.Task;
 import com.consultar.interim.words.Octal;
 
 public class MicrocodeNames {
@@ -222,6 +223,10 @@ public class MicrocodeNames {
       default:
          return "unused";
       }
+   }
+
+   public static String location(Task task, int mpc) {
+      return "task " + Octal.text(task.getValue()) + " (" + MicrocodeNames.task(task) + ") mpc " + Octal.text(mpc);
    }
 
    public static String bs(Task task, BusSource bs) {

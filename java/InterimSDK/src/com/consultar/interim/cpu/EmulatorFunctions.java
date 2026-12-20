@@ -9,7 +9,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final int         NEXT_6            = 010;
    private static final int         IDISP_PAGE        = 0200;
    private static final int         SH_COMPLEMENT     = 3;
-   private static final short       ALL_ONES          = (short) 0177777;
    private static final short       SOFTWARE_BOOT     = (short) 0100000;
    private static final short       ETHERNET_COMMANDS = (short) 3;
    private static final int         LREG              = 0;
@@ -23,14 +22,13 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final Word16Field IR_8_TO_9         = new Word16Field(6, 2);
    private static final Word16Field IR_12             = new Word16Field(3, 1);
 
-   private ControlMemoryConfiguration _configuration;
-   private final Shifter              _shifter;
-   private NoDispatchPROM             _noDispatchPROM;
-   private DispatchMemory             _dispatch;
-   private NoEthernetInterface        _noEthernet;
-   private EthernetInterface          _ethernet;
-   private boolean                    _softwareBootRequested;
-   private int                        _sRegisterBank;
+   private final ControlMemoryConfiguration _configuration;
+   private final Shifter                    _shifter;
+   private final DispatchMemory             _dispatch;
+   private NoEthernetInterface              _noEthernet;
+   private EthernetInterface                _ethernet;
+   private boolean                          _softwareBootRequested;
+   private int                              _sRegisterBank;
 
    private boolean isEmulated(SpecialFunction1 f1) {
       return f1 == EmulatorFunctions.ESRB || f1 == EmulatorFunctions.RSNF || f1 == EmulatorFunctions.STARTF || RAMRelatedFunctions.isRAMRelated(f1);
@@ -124,27 +122,18 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    public static final SpecialFunction2 IDISP          = SpecialFunction2.TASK_SPECIFIC_15;
    public static final SpecialFunction2 ACSOURCE       = SpecialFunction2.TASK_SPECIFIC_16;
 
-   public EmulatorFunctions(ControlMemoryConfiguration configuration) {
+   public EmulatorFunctions(ControlMemoryConfiguration configuration, DispatchMemory dispatch) {
       _configuration         = configuration;
       _shifter               = new Shifter();
-      _noDispatchPROM        = new NoDispatchPROM();
-      _dispatch              = _noDispatchPROM;
+      _dispatch              = dispatch;
       _noEthernet            = new NoEthernetInterface();
       _ethernet              = _noEthernet;
       _softwareBootRequested = false;
       _sRegisterBank         = 0;
    }
 
-   public final void configure(ControlMemoryConfiguration configuration) {
-      _configuration = configuration;
-   }
-
    public final void connectEthernet(EthernetInterface ethernet) {
       _ethernet = ethernet;
-   }
-
-   public final void configureDispatchPROM(DispatchMemory dispatch) {
-      _dispatch = dispatch;
    }
 
    @Override
@@ -168,7 +157,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
       if (instruction.bs() == EmulatorFunctions.LOAD_SLOCATION) {
          loadableRegisters.loadS(_sRegisterBank, instruction.rsel(), loadableRegisters.m());
-         return EmulatorFunctions.ALL_ONES;
+         return Bus.UNDRIVEN;
       }
       if (instruction.rsel() == EmulatorFunctions.LREG) {
          return loadableRegisters.m();
@@ -178,7 +167,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    @Override
    public short f1BusSource(final MicroInstruction instruction) {
-      return instruction.f1() == EmulatorFunctions.RSNF ? _ethernet.rsnf() : EmulatorFunctions.ALL_ONES;
+      return instruction.f1() == EmulatorFunctions.RSNF ? _ethernet.rsnf() : Bus.UNDRIVEN;
    }
 
    @Override

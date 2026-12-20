@@ -1,5 +1,7 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.microcode.Task;
+
 public class PriorityEncoder {
 
    public static final int TASK_COUNT = 16;

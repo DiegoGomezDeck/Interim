@@ -1,5 +1,6 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.microcode.Task;
 import com.consultar.interim.words.Word16;
 
 public class RAMRelatedFunctions {
@@ -43,6 +44,10 @@ public class RAMRelatedFunctions {
       final boolean stops = _stopsSystemClock;
       _stopsSystemClock = false;
       return stops;
+   }
+
+   public final boolean accessesUndefinedBank() {
+      return (_readsRAM || _writesRAM) && _controlRAM.selectsUndefinedBank();
    }
 
    public final void completeSWMODE(Task task, int next) {

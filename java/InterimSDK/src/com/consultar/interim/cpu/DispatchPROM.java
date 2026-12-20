@@ -1,5 +1,6 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.words.Bits;
 import com.consultar.interim.words.Conversions;
 
 public class DispatchPROM implements DispatchMemory {
@@ -12,18 +13,12 @@ public class DispatchPROM implements DispatchMemory {
    private int[] _dispatches = new int[256];
 
    private static int promAddress(int address) {
-      int reversed = 0;
-      for (int bit = 0; bit < DispatchPROM.ADDRESS_LINES; bit++) {
-         reversed |= ((address >> bit) & 1) << (DispatchPROM.ADDRESS_LINES - 1 - bit);
-      }
-      return reversed ^ DispatchPROM.ALL_ADDRESS_LINES;
+      return Conversions.toInt(Bits.reversed(Conversions.toUnsignedInt(address), DispatchPROM.ADDRESS_LINES)) ^ DispatchPROM.ALL_ADDRESS_LINES;
    }
 
    public DispatchPROM(PROMImages proms, DispatchPROMChip chip) {
       final String prom = chip.prom();
-      if (proms.size(prom) != DispatchPROM.DISPATCHES) {
-         throw new RuntimeException("a dispatch PROM holds 256 nibbles");
-      }
+      PROMNibbles.require(proms, prom, DispatchPROM.DISPATCHES, "dispatch");
       for (int address = 0; address < DispatchPROM.DISPATCHES; address++) {
          _dispatches[address] = Conversions.toInt(chip.dispatchOf(proms.read(prom, DispatchPROM.promAddress(address)) & DispatchPROM.NIBBLE));
       }

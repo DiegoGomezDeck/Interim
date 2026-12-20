@@ -4,19 +4,23 @@ import com.consultar.interim.words.Word16;
 
 public class DiabloDrive {
 
-   public static final int    WORD_TIMES    = 347;
-   public static final int    HEADER_WORDS  = 2;
-   public static final int    LABEL_WORDS   = 8;
-   public static final int    DATA_WORDS    = 256;
-   private static final int   HEADER_SYNC   = 44;
-   private static final int   LABEL_SYNC    = 58;
-   private static final int   DATA_SYNC     = 78;
-   private static final short SYNC_WORD     = (short) 1;
-   private static final short CHECKSUM_SEED = (short) 0521;
-   private static final short NO_WORD       = (short) 0;
+   public static final int    WORD_TIMES                      = 347;
+   public static final int    HEADER_WORDS                    = 2;
+   public static final int    LABEL_WORDS                     = 8;
+   public static final int    DATA_WORDS                      = 256;
+   private static final int   HEADER_SYNC                     = 44;
+   private static final int   LABEL_SYNC                      = 58;
+   private static final int   DATA_SYNC                       = 78;
+   private static final short SYNC_WORD                       = (short) 1;
+   private static final short CHECKSUM_SEED                   = (short) 0521;
+   private static final short NO_WORD                         = (short) 0;
+   private static final long  SEEK_SETTLING_NANOSECONDS       = 15000000;
+   private static final long  SEEK_NANOSECONDS_PER_ROOT_TRACK = 8600000;
 
    private DiskPack _pack;
    private int      _cylinder;
+   private int      _destinationCylinder;
+   private boolean  _seeking;
    private int      _head;
    private int      _sector;
    private boolean  _modified;
@@ -72,12 +76,24 @@ public class DiabloDrive {
       return wordTime > sync && wordTime <= sync + 1 + DiabloDrive.wordsOf(record);
    }
 
+   private static long squareRoot(long number) {
+      long root = number;
+      long next = (root + 1) / 2;
+      while (next < root) {
+         root = next;
+         next = (root + number / root) / 2;
+      }
+      return root;
+   }
+
    public DiabloDrive() {
-      _pack     = null;
-      _cylinder = 0;
-      _head     = 0;
-      _sector   = 0;
-      _modified = false;
+      _pack                = null;
+      _cylinder            = 0;
+      _destinationCylinder = 0;
+      _seeking             = false;
+      _head                = 0;
+      _sector              = 0;
+      _modified            = false;
       for (int wordTime = 0; wordTime < DiabloDrive.WORD_TIMES; wordTime++) {
          _words[wordTime] = DiabloDrive.NO_WORD;
       }
@@ -103,6 +119,11 @@ public class DiabloDrive {
       return DiabloDrive.DATA_WORDS;
    }
 
+   public static long seekNanoseconds(int tracks) {
+      return DiabloDrive.SEEK_SETTLING_NANOSECONDS
+            + DiabloDrive.squareRoot(DiabloDrive.SEEK_NANOSECONDS_PER_ROOT_TRACK * DiabloDrive.SEEK_NANOSECONDS_PER_ROOT_TRACK * tracks);
+   }
+
    public final void loadPack(DiskPack pack) {
       commitSector();
       _pack     = pack;
@@ -124,13 +145,27 @@ public class DiabloDrive {
       return _cylinder;
    }
 
-   public final void stepTowards(int cylinder) {
+   public final void moveArmTo(int cylinder) {
       if (_cylinder == cylinder) {
          return;
       }
       commitSector();
-      _cylinder += _cylinder < cylinder ? 1 : -1;
+      _cylinder = cylinder;
       loadSector();
+   }
+
+   public final void startSeek(int cylinder) {
+      _destinationCylinder = cylinder;
+      _seeking             = true;
+   }
+
+   public final boolean isSeeking() {
+      return _seeking;
+   }
+
+   public final void endSeek() {
+      moveArmTo(_destinationCylinder);
+      _seeking = false;
    }
 
    public final void selectHead(int head) {

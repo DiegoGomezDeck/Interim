@@ -2,11 +2,9 @@ package com.consultar.interim.cpu;
 
 public class NoEthernetInterface implements EthernetInterface {
 
-   private static final short UNDRIVEN_BUS = (short) 0177777;
-
    @Override
    public short rsnf() {
-      return NoEthernetInterface.UNDRIVEN_BUS;
+      return Bus.UNDRIVEN;
    }
 
    @Override

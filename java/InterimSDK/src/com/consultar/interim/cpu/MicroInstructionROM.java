@@ -28,9 +28,7 @@ public class MicroInstructionROM implements MicroInstructionMemory {
       final int    nibbles = microcodePROMs.nibbles();
       final int    first   = microcodePROMs.firstAddress(prom);
       final int    shift   = MicroInstructionROM.WORD_BITS - MicroInstructionROM.NIBBLE_BITS - microcodePROMs.firstBit(prom);
-      if (proms.size(name) != nibbles) {
-         throw new RuntimeException("a microcode PROM holds " + String.valueOf(nibbles) + " nibbles");
-      }
+      PROMNibbles.require(proms, name, nibbles, "microcode");
       for (int address = 0; address < nibbles; address++) {
          final int nibble = proms.read(name, ~address & (nibbles - 1)) & MicroInstructionROM.NIBBLE;
          _words[first + address] ^= nibble << shift;

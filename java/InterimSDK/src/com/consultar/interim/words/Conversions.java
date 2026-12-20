@@ -2,8 +2,6 @@ package com.consultar.interim.words;
 
 public class Conversions {
 
-   private static final int UNSIGNED_SHORT_MASK = 0xFFFF;
-
    public static int toUnsignedInt(int value) {
       return value;
    }
@@ -13,7 +11,7 @@ public class Conversions {
    }
 
    public static short toUnsignedShort(int value) {
-      return (short) (value & Conversions.UNSIGNED_SHORT_MASK);
+      return (short) (value & Word16.MASK);
    }
 
    public void dispose() {

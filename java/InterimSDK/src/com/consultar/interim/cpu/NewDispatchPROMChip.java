@@ -1,5 +1,7 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.words.Bits;
+
 public class NewDispatchPROMChip implements DispatchPROMChip {
 
    private static final int DATA_LINES = 4;
@@ -12,11 +14,7 @@ public class NewDispatchPROMChip implements DispatchPROMChip {
 
    @Override
    public int dispatchOf(int dataLines) {
-      int reversed = 0;
-      for (int line = 0; line < NewDispatchPROMChip.DATA_LINES; line++) {
-         reversed |= ((dataLines >>> line) & 1) << (NewDispatchPROMChip.DATA_LINES - 1 - line);
-      }
-      return reversed ^ NewDispatchPROMChip.ALL_ONES;
+      return Bits.reversed(dataLines, NewDispatchPROMChip.DATA_LINES) ^ NewDispatchPROMChip.ALL_ONES;
    }
 
    public void dispose() {

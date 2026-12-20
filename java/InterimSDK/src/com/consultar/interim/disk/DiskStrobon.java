@@ -2,11 +2,11 @@ package com.consultar.interim.disk;
 
 import com.consultar.interim.timing.ScheduledEvent;
 
-public class DiskSeekStep extends ScheduledEvent {
+public class DiskStrobon extends ScheduledEvent {
 
    private DiskController _controller;
 
-   public DiskSeekStep() {
+   public DiskStrobon() {
       super();
       _controller = null;
    }
@@ -17,7 +17,7 @@ public class DiskSeekStep extends ScheduledEvent {
 
    @Override
    public void fire(long skew) {
-      _controller.seekStep(skew);
+      _controller.endStrobe();
    }
 
 }

@@ -2,8 +2,6 @@ package com.consultar.interim.timing;
 
 public class Scheduler implements CycleClock {
 
-   public static final long CYCLE_NANOSECONDS = 170;
-
    private long           _now;
    private ScheduledEvent _first;
 
@@ -69,7 +67,7 @@ public class Scheduler implements CycleClock {
    }
 
    public final void cycle() {
-      _now += Scheduler.CYCLE_NANOSECONDS;
+      _now += AltoTiming.CYCLE_NANOSECONDS;
       while (isDue(_first)) {
          final ScheduledEvent due = _first;
          _first = due.next();
@@ -80,7 +78,7 @@ public class Scheduler implements CycleClock {
 
    @Override
    public long cycles() {
-      return _now / Scheduler.CYCLE_NANOSECONDS;
+      return AltoTiming.cyclesIn(_now);
    }
 
    public void dispose() {

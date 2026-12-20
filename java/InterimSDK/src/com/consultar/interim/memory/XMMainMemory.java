@@ -1,6 +1,6 @@
 package com.consultar.interim.memory;
 
-import com.consultar.interim.cpu.Task;
+import com.consultar.interim.microcode.Task;
 import com.consultar.interim.words.Word16;
 
 public class XMMainMemory implements MainMemory {

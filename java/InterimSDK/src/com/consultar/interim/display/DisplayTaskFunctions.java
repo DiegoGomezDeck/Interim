@@ -4,8 +4,8 @@ import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
 import com.consultar.interim.cpu.SpecialFunction2;
-import com.consultar.interim.cpu.Task;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
+import com.consultar.interim.microcode.Task;
 
 public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
