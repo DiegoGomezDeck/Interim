@@ -87,6 +87,22 @@ TEST_CASE("EthernetController's status, which EPFCT gates onto the BUS, reads th
   CHECK_FALSE(controller.collision());
 }
 
+TEST_CASE("EthernetController's status clears bit 11, low true, while the collision flip flop the transceiver set is set, so EPFCT gates 357B onto the BUS for an output that collided, and all ones again once EPFCT has reset the interface (manual 7.1 status bit 11, 7.2 'sets the collision flip flop'; Ethernet schematic 216323E sheet 16)") {
+  const unsigned short   collidedOutput = 0177755;
+  const unsigned short   noCommand      = 0177777;
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startf(1);
+  transceiver.detectCollision();
+  CHECK(controller.status() == collidedOutput);
+  controller.resetInterface();
+  CHECK(controller.status() == noCommand);
+}
+
 TEST_CASE("EthernetController resetInterface (EPFCT) clears the I/O command, the busy and gone flip flops and the FIFO, so no operation is done, and removes the Ethernet task's wakeup (manual Ethernet microcode, ContrAlto 2)") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;

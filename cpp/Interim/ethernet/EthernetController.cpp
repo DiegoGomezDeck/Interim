@@ -100,7 +100,8 @@ int EthernetController::iocmd() const {
 unsigned short EthernetController::status() const {
   const int commandsIssued = IOCMD_STATUS & ~(_iocmd << IOCMD_STATUS_SHIFT);
   const int noDataLate     = _dataLate ? 0 : NO_DATA_LATE;
-  return Word16::fromInt(STATUS_ALWAYS_SET | noDataLate | NO_COLLISION | NO_BAD_CRC | commandsIssued | COMPLETE);
+  const int noCollision    = _collision ? 0 : NO_COLLISION;
+  return Word16::fromInt(STATUS_ALWAYS_SET | noDataLate | noCollision | NO_BAD_CRC | commandsIssued | COMPLETE);
 }
 
 bool EthernetController::dataLate() const {
