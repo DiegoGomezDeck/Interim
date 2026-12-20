@@ -12,11 +12,6 @@ void JumperedROSCable::command(unsigned short word) {
   _command = word;
 }
 
-int JumperedROSCable::statusNibble(int address) const {
-  const int shift = (LAST_NIBBLE - address % NIBBLES_PER_WORD) * NIBBLE_BITS;
-  return (statusWord(address / NIBBLES_PER_WORD) >> shift) & NIBBLE;
-}
-
 unsigned short JumperedROSCable::statusWord(int word) const {
   if (word == COMMAND_WORD) {
     return _command;
