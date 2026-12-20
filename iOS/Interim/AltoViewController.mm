@@ -1,7 +1,6 @@
 #import "AltoViewController.h"
 
 #import "AltoScreenView.h"
-#import "DesktopDither.h"
 #import "EdgePanelsController.h"
 #import "InfoView.h"
 #import "InputDevices_iOS.hpp"
@@ -66,6 +65,7 @@ static NSString* stringOf(const std::string& text) {
 
 - (void)viewDidLoad {
   [super viewDidLoad];
+  self.view.backgroundColor = UIColor.blackColor;
   [self.view addSubview:_screenView];
   [self.view addSubview:_infoView];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
@@ -73,11 +73,6 @@ static NSString* stringOf(const std::string& text) {
   [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
   [_panels addPanel:_keyboard atEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
   [_panels addPanel:_keyset atEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
-}
-
-- (void)viewIsAppearing:(BOOL)animated {
-  [super viewIsAppearing:animated];
-  self.view.backgroundColor = [DesktopDither colorAtScale:self.traitCollection.displayScale];
 }
 
 - (PanelThicknesses)panelThicknesses {

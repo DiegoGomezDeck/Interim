@@ -132,9 +132,9 @@ static Run blankRun() {
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
 }
 
-- (void)testShowsTheSmalltalkDesktopAroundTheScreen {
+- (void)testShowsPlainBlackAroundTheScreenSoNoDitherBlursItsEdges {
   UIWindow* window = [self windowShowingTheController];
-  XCTAssertTrue(CGColorGetPattern(_controller.view.backgroundColor.CGColor) != NULL);
+  XCTAssertEqualObjects(_controller.view.backgroundColor, UIColor.blackColor);
   window.hidden = YES;
 }
 

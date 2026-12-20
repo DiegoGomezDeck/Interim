@@ -35,8 +35,8 @@ points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves, the Smalltalk desktop (`DesktopDither`: black and white checks of one point, as the web
-pages), shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
+The room the screen leaves, plain black so that no dither blurs the edges of the Alto screen (the run list keeps the
+Smalltalk desktop, `DesktopDither`), shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
 description and help, with the commands between backticks in a monospaced font, the packs in its drives, and how the
 fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
 at its speed once a second (in red below real time), or where it halted, and under it the hardware activity of each
