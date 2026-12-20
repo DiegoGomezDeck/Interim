@@ -163,6 +163,44 @@ static BreathOfLifeProgram resetting() {
   return program;
 }
 
+static BreathOfLifeProgram startingAndResetting(const std::vector<unsigned short>& packetToSend, unsigned short clock, unsigned short load) {
+  const int           zero             = CONSTANTS;
+  const int           startTransmitter = CONSTANTS + 1;
+  const int           elloc            = CONSTANTS + 2;
+  const int           eicloc           = CONSTANTS + 3;
+  const int           ebloc            = CONSTANTS + 4;
+  const int           eocloc           = CONSTANTS + 5;
+  const int           eoploc           = CONSTANTS + 6;
+  const int           packetLength     = CONSTANTS + 7;
+  const int           packetAddress    = CONSTANTS + 8;
+  const int           loadValue        = CONSTANTS + 9;
+  const int           resetInterface   = CONSTANTS + 10;
+  const int           clockValue       = CONSTANTS + 11;
+  BreathOfLifeProgram program(TO_BOOT_FROM_HOST_1);
+  program.code({
+    (unsigned short) (LDA_0 | clockValue),
+    SIT,
+    (unsigned short) (LDA_0 | loadValue),
+    (unsigned short) (STA_0 | INDIRECT | elloc),
+    (unsigned short) (LDA_0 | zero),
+    (unsigned short) (STA_0 | INDIRECT | eicloc),
+    (unsigned short) (STA_0 | INDIRECT | ebloc),
+    (unsigned short) (LDA_0 | packetLength),
+    (unsigned short) (STA_0 | INDIRECT | eocloc),
+    (unsigned short) (LDA_0 | packetAddress),
+    (unsigned short) (STA_0 | INDIRECT | eoploc),
+    (unsigned short) (LDA_0 | startTransmitter),
+    SIO,
+    (unsigned short) (LDA_0 | resetInterface),
+    SIO,
+    JMP_TO_ITSELF
+  });
+  program.data(CONSTANTS, {0, START_TRANSMITTER, ELLOC, EICLOC, EBLOC, EOCLOC, EOPLOC,
+                           (unsigned short) packetToSend.size(), PACKET_TO_SEND, load, RESET_INTERFACE, clock});
+  program.data(PACKET_TO_SEND, packetToSend);
+  return program;
+}
+
 static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend, unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
   const int           zero             = CONSTANTS;
   const int           startTransmitter = CONSTANTS + 1;
@@ -287,6 +325,32 @@ TEST_CASE("Two Alto IIs on an EthernetHub: with a load of 7 in ELLOC, the clock 
 
 TEST_CASE("Two Alto IIs on an EthernetHub: with a load of 7 in ELLOC, the clock R37 at 374B (SIT), and an input buffer, EICLOC not zero, the Ethernet microcode counts the random interval, R37[6-13] AND ELLOC = 7, down with the receiver on under the transmitter, one tick each MRT wakeup after EWFCT, then sends the packet and posts output done (manual 7.1, 7.2, 7.3 EWFCT and EBFCT; AltoIICode3.mu EOREST, EORST2, EOINPR, EOCDWT)" * doctest::skip(WITHOUT_PROMS)) {
   checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(CLOCK_OF_RANDOM_077, LOAD_OF_7_TICKS, INPUT_BUFFER_WORDS);
+}
+
+TEST_CASE("Alto II Ethernet reset during the countdown: a program the Alto Ethernet-boots starts its transmitter with a load of 7 in ELLOC and the clock R37 at 374B, then at once issues SIO with 3 in AC0, and the Ethernet microcode, woken by the reset command while its countdown wakeup is set, leaves the countdown wait loop and posts abort with the reset command's hardware status, 2771B, in EPLOC, sending nothing (manual 7.3 EWFCT, EBFCT; AltoIICode3.mu EOCDWT, EOCDRS, EPOST; Ethernet schematic 216323E sheets 12 and 19)" * doctest::skip(WITHOUT_PROMS)) {
+  const unsigned short      mark = 0135246;
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
+  EthernetHub               hub;
+  EthernetHubPort           bootServer(&hub);
+  PacketReceiverSpy         bootServerReceiver;
+  AltoIIOnEthernet          alto(&rom, &constants, dispatch.prom(), &hub);
+  BreathOfLifeProgram       packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
+  BreathOfLifeProgram       program      = startingAndResetting(packetToSend.words(), CLOCK_OF_RANDOM_077, LOAD_OF_7_TICKS);
+  bootServer.registerReceiver(&bootServerReceiver);
+  hub.plug(&bootServer);
+  hub.plug(alto.port());
+  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
+    alto.cycle();
+  }
+  bootServer.send(program.packet());
+  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
+    alto.cycle();
+  }
+  CHECK(alto.memory().read(EPLOC) == RESET_COMMAND_STATUS);
+  CHECK(bootServerReceiver.received().empty());
 }
 
 TEST_SUITE_END();
