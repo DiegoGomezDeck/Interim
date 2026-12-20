@@ -19,6 +19,7 @@ public:
 
 private:
   static const int                   BS_WIDTH               = 3;
+  static const int                   R37                    = 037;
   static const SpecialFunction1      FIRST_TASK_SPECIFIC_F1 = SpecialFunction1::TASK_SPECIFIC_10;
   static const SpecialFunction2      FIRST_TASK_SPECIFIC_F2 = SpecialFunction2::TASK_SPECIFIC_10;
   static const MicroInstructionField RSEL;
@@ -72,6 +73,8 @@ public:
   bool loadsR() const;
 
   bool readsMD() const;
+
+  bool startsRefresh() const;
 
   bool loadTFromALU() const;
 

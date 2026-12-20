@@ -40,7 +40,6 @@
 class Processor {
 private:
   static const BusSource FIRST_MASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
-  static const int       R37                 = 037;
 
   ControlRAM                          _controlRAM;
   MicroInstructionBanks               _microInstructionBanks;
@@ -114,8 +113,6 @@ private:
   void loadControlRAMAddressRegister(unsigned short aluWord);
 
   void loadL(const MicroInstruction& instruction, const ALUOutput& aluOutput, Task task);
-
-  static bool refreshes(const MicroInstruction& instruction);
 
   void startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord, Task task);
 

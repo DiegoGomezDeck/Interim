@@ -83,6 +83,10 @@ bool MicroInstruction::readsMD() const {
   return !readsConstant() && _bs == BusSource::READ_MD;
 }
 
+bool MicroInstruction::startsRefresh() const {
+  return _f1 == SpecialFunction1::LOAD_MAR && _rsel == R37;
+}
+
 bool MicroInstruction::loadTFromALU() const {
   switch (aluf()) {
     case ALUFunction::BUS:

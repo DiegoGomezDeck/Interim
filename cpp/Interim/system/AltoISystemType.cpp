@@ -13,5 +13,5 @@ bool AltoISystemType::blocks(const MicroInstruction& instruction, Task task) con
 }
 
 bool AltoISystemType::refreshes(const MicroInstruction& instruction, Task task) {
-  return task == Task::MRT && instruction.f1() == SpecialFunction1::LOAD_MAR && instruction.rsel() == R37;
+  return task == Task::MRT && instruction.startsRefresh();
 }

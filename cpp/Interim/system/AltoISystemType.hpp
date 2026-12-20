@@ -10,8 +10,6 @@
 
 class AltoISystemType : public SystemType {
 private:
-  static const int R37 = 037;
-
   static bool refreshes(const MicroInstruction& instruction, Task task);
 
 public:
