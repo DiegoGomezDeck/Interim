@@ -61,11 +61,19 @@ unsigned short AltoIMemoryInterface::oddAddress() const {
   return Word16::fromInt(_mar | ODD_WORD);
 }
 
+bool AltoIMemoryInterface::isIOReference() const {
+  return _mar >= FIRST_IO_ADDRESS;
+}
+
 unsigned short AltoIMemoryInterface::readMD() {
   if (!_referencing) {
     return UNLATCHED;
   }
-  return _cycle == ODD_WORD_MD ? _oddWord : _firstWord;
+  const bool odd = _cycle == ODD_WORD_MD;
+  if (isIOReference()) {
+    return _mainMemory->read(odd ? oddAddress() : _mar, _task, _extended);
+  }
+  return odd ? _oddWord : _firstWord;
 }
 
 void AltoIMemoryInterface::loadMD(unsigned short word) {

@@ -208,3 +208,38 @@ TEST_CASE("AltoIMemoryInterface restored from a snapshot in the middle of a refe
   restored.loadMD(first);
   CHECK(memory.read(odd) == first);
 }
+
+TEST_CASE("AltoIMemoryInterface _MD of an I/O address in cycle 5 delivers the device word at the time of the _MD, as the I/O multiplexers are enabled by _MD (Alto I MEM INT p.7), where ContrAlto 2 samples it in cycle 4") {
+  const unsigned short utilin  = 0177030;
+  const unsigned short sampled = 0177777;
+  const unsigned short pressed = 0177673;
+  const int            changed = 4;
+  const int            fetch   = 5;
+  IOAreaFake           devices;
+  AltoIMainMemory      memory(&devices);
+  AltoIMemoryInterface memoryInterface(&memory);
+  devices.write(utilin, sampled);
+  memoryInterface.loadMAR(utilin, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, changed);
+  devices.write(utilin, pressed);
+  advance(memoryInterface, fetch - changed);
+  CHECK(memoryInterface.readMD() == pressed);
+}
+
+TEST_CASE("AltoIMemoryInterface _MD of an I/O address in cycle 6 delivers the device word at MAR OR 1 at the time of the _MD (Alto I MEM INT p.7), where ContrAlto 2 samples it in cycle 5") {
+  const unsigned short keyboardWord0 = 0177034;
+  const unsigned short keyboardWord1 = 0177035;
+  const unsigned short sampled       = 0177777;
+  const unsigned short pressed       = 0177577;
+  const int            fetch         = 5;
+  IOAreaFake           devices;
+  AltoIMainMemory      memory(&devices);
+  AltoIMemoryInterface memoryInterface(&memory);
+  devices.write(keyboardWord1, sampled);
+  memoryInterface.loadMAR(keyboardWord0, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, fetch);
+  memoryInterface.readMD();
+  devices.write(keyboardWord1, pressed);
+  memoryInterface.cycle();
+  CHECK(memoryInterface.readMD() == pressed);
+}
