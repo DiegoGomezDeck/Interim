@@ -35,7 +35,11 @@ for image in json.load(open(sys.argv[1]))["images"]:
 
 pngSize() {
    [ -f "$1" ] || return 0
-   od -An -tu1 -j16 -N8 "$1" | awk '{ print ($1 * 16777216 + $2 * 65536 + $3 * 256 + $4) "x" ($5 * 16777216 + $6 * 65536 + $7 * 256 + $8) }'
+   python3 -I -c '
+import struct, sys
+width, height = struct.unpack(">II", open(sys.argv[1], "rb").read(24)[16:24])
+print(f"{width}x{height}")
+' "$1"
 }
 
 pngColourType() {
