@@ -10,6 +10,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _scheduler(scheduler),
   _wakeups(wakeups),
   _verticalBlankScanline(),
+  _verticalBlankPulse(),
   _horizontalBlank(),
   _horizontalSync(),
   _wordTime(),
@@ -40,6 +41,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
 
 void DisplayController::reset() {
   _verticalBlankScanline.connect(this);
+  _verticalBlankPulse.connect(this);
   _horizontalBlank.connect(this);
   _horizontalSync.connect(this);
   _wordTime.connect(this);
@@ -53,6 +55,7 @@ void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
 
 void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_verticalBlankScanline);
+  events->add(&_verticalBlankPulse);
   events->add(&_horizontalSync);
   events->add(&_horizontalBlank);
   events->add(&_wordTime);
@@ -226,16 +229,22 @@ void DisplayController::latchMode() {
 
 void DisplayController::startField(long long skew) {
   _evenField = !_evenField;
-  _wakeups->assertWakeup(Task::DVT);
-  _wakeups->assertWakeup(Task::DHT);
-  _dhtBlock  = false;
-  _curtBlock = false;
-  wakeCURT();
+  _scheduler->schedule(&_verticalBlankPulse, VBLANK_START_NANOSECONDS - skew);
   _wakeups->removeWakeup(Task::DWT);
   _scanline       = _evenField ? 0 : 1;
   _blankScanlines = 0;
   _fifo.clear();
   _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS - skew);
+}
+
+void DisplayController::verticalBlankPulse() {
+  _wakeups->assertWakeup(Task::DVT);
+  _wakeups->assertWakeup(Task::DHT);
+  _dhtBlock = false;
+  if (_curtBlock) {
+    _curtBlock = false;
+    wakeCURT();
+  }
 }
 
 int DisplayController::scanlineWords() const {

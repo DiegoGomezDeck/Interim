@@ -16,9 +16,9 @@
 #include "timing/Scheduler.hpp"
 
 
-static const int FIRST_VISIBLE_CYCLE   = 11304;
-static const int FIRST_FIELD_END_CYCLE = 101801;
-static const int NO_MODIFIER           = 0;
+static const int FIRST_VISIBLE_CYCLE     = 11304;
+static const int FIRST_VBLANKPULSE_CYCLE = 101808;
+static const int NO_MODIFIER             = 0;
 
 class DisplayFunctionsRig {
 public:
@@ -168,13 +168,13 @@ TEST_CASE("CURTFunctions XPREG_ and CSR_ load the cursor position and bits the n
   CHECK(rig.controller.frameBuffer().word(0, 0) == cursor);
 }
 
-TEST_CASE("CURTFunctions BLOCK sets the CURT block latch, which holds CURT's wakeups off, those of every CLRBUF too, until VBLANKPULSE resets it as the field ends and CURT wakes with the CLRBUF that ends the field (216339G sheet 7 a40c, a40d, a30c, a30d, a18f) (Interim 3f3aaaf: BLOCK only removed the wakeup, and the next scanline woke CURT again, 403 times before the field end)") {
+TEST_CASE("CURTFunctions BLOCK sets the CURT block latch, which holds CURT's wakeups off, those of every CLRBUF too, until VBLANKPULSE resets it as the field ends, 7 microcycles after the CLRBUF that ends the field, and CURT wakes from the latch a30c/a30d that CLRBUF set (216339G sheet 7 a40c, a40d, a30c, a30d, a18f; sheet 12 a56a) (cycle 101808; Interim 3f3aaaf: BLOCK only removed the wakeup, and the next scanline woke CURT again, 403 times before the field end)") {
   DisplayFunctionsRig rig;
   CURTFunctions       curt(&rig.controller);
   int                 curtWakeups = 0;
   rig.runToFirstVisibleScanline();
   curt.block();
-  for (int cycle = FIRST_VISIBLE_CYCLE; cycle < FIRST_FIELD_END_CYCLE - 1; cycle++) {
+  for (int cycle = FIRST_VISIBLE_CYCLE; cycle < FIRST_VBLANKPULSE_CYCLE - 1; cycle++) {
     rig.scheduler.cycle();
     if (rig.wakeups.hasWakeup(Task::CURT)) {
       rig.wakeups.removeWakeup(Task::CURT);

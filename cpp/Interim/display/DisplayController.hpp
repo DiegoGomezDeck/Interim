@@ -5,6 +5,7 @@
 #include "display/DisplayFIFO.hpp"
 #include "display/DisplayHorizontalBlank.hpp"
 #include "display/DisplayHorizontalSync.hpp"
+#include "display/DisplayVerticalBlankPulse.hpp"
 #include "display/DisplayVerticalBlankScanline.hpp"
 #include "display/DisplayWordTime.hpp"
 #include "display/FrameBuffer.hpp"
@@ -31,6 +32,8 @@ private:
   static const int       SCANLINE_STATES              = 32;
   static const int       HSYNC_END_STATES             = 4;
   static const long long HSYNC_END_NANOSECONDS        = HSYNC_END_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
+  static const int       VBLANK_START_STATES          = 1;
+  static const long long VBLANK_START_NANOSECONDS     = VBLANK_START_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
 
   static const Word16Field LOW_RES;
   static const Word16Field WHITE_ON_BLACK;
@@ -38,6 +41,7 @@ private:
   Scheduler* const             _scheduler;
   PriorityEncoder* const       _wakeups;
   DisplayVerticalBlankScanline _verticalBlankScanline;
+  DisplayVerticalBlankPulse    _verticalBlankPulse;
   DisplayHorizontalBlank       _horizontalBlank;
   DisplayHorizontalSync        _horizontalSync;
   DisplayWordTime              _wordTime;
@@ -114,6 +118,8 @@ public:
   void blockCURT();
 
   void removeWakeup(Task task);
+
+  void verticalBlankPulse();
 
   void verticalBlankScanline(long long skew);
 

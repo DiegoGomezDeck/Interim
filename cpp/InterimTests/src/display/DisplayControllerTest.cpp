@@ -22,6 +22,7 @@ static const int FIRST_VISIBLE_CYCLE           = 11304;
 static const int FIRST_WORD_CYCLE              = 11356;
 static const int SECOND_WORD_CYCLE             = 11361;
 static const int FIRST_FIELD_END_CYCLE         = 101801;
+static const int FIRST_VBLANKPULSE_CYCLE       = 101808;
 static const int SECOND_FIELD_VISIBLE_CYCLE    = 109193;
 static const int CYCLE_LIMIT                   = 1000000;
 
@@ -382,17 +383,20 @@ TEST_CASE("DisplayController takes the cursor CURT loads in a vertical blank sca
   CHECK(rig.frame().word(0, 3) == 0177400);
 }
 
-TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a), DWT loses its wakeup and EVENFIELD flips; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, waking DWT and not DHT again (cycles 101801 and 109193; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193)") {
+TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a), DWT loses its wakeup and EVENFIELD flips; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, waking DWT and not DHT again (cycles 101801, VBLANKPULSE 101808 and 109193; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193)") {
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
   rig.wakeups.removeWakeup(Task::DHT);
   CHECK(!rig.controller.evenfield());
   rig.runTo(1);
-  CHECK(rig.wakeups.hasWakeup(Task::DHT));
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   CHECK(rig.controller.evenfield());
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE - 1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::DHT));
   rig.wakeups.removeWakeup(Task::DHT);
-  rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_FIELD_END_CYCLE - 1);
+  rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_VBLANKPULSE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
@@ -403,7 +407,7 @@ TEST_CASE("DisplayController's VBLANKPULSE clears DHTBLOCK as the field ends (21
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   rig.controller.blockDHT();
-  rig.runTo(FIRST_FIELD_END_CYCLE - FIRST_VISIBLE_CYCLE - 1);
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE - FIRST_VISIBLE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DHT));
@@ -414,9 +418,9 @@ TEST_CASE("DisplayController's VBLANKPULSE clears DHTBLOCK as the field ends (21
 
 TEST_CASE("DisplayController keeps DHTBLOCK set by DHT's BLOCK in the vertical blank through the field, so DWT does not wake as the vertical blank ends: only VBLANKPULSE clears it (216339G sheet 7 a19b, a19c; manual 4.2, DHT blocks until the next field) (Interim 685c2bc cleared it as the vertical blank ended)") {
   DisplayRig rig;
-  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE);
   rig.controller.blockDHT();
-  rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_FIELD_END_CYCLE);
+  rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_VBLANKPULSE_CYCLE);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
 }
@@ -449,9 +453,9 @@ TEST_CASE("DisplayController wakes CURT at every CLRBUF, those of the vertical b
   CHECK(evenFieldWakeups + oddFieldWakeups == frameScanlines);
 }
 
-TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2; patent 4103331 col. 15), with the VBLANKPULSE of VBLANK' falling at the end of the last visible scanline (216339G sheet 7 a18c, a18d, a29a, a19d): as the field ends, cycle 101801, as unpatched ContrAlto 2 does (Interim 685c2bc woke it at VSYNC, cycle 102137)") {
+TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2; patent 4103331 col. 15), with the VBLANKPULSE of VBLANK' falling at the end of the last visible scanline (216339G sheet 7 a18c, a18d, a29a, a19d): one sync state (037: 1.19 us, 7 microcycles) after the CLRBUF that ends the field, as a56a registers DISPL.A66's VBLANK' on the HLC clock at the end of state 037 (sheet 12 a66, a56a), cycle 101808 (unpatched ContrAlto 2 at the field end, 101801; Interim 685c2bc woke it at VSYNC, cycle 102137)") {
   DisplayRig rig;
-  rig.runTo(FIRST_FIELD_END_CYCLE - 1);
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DVT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DVT));
@@ -470,7 +474,7 @@ TEST_CASE("DisplayController wakes DVT 97888 microcycles after the even field's 
   const int  evenFieldCycles = 97888;
   const int  oddFieldCycles  = 98112;
   DisplayRig rig;
-  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE);
   rig.wakeups.removeWakeup(Task::DVT);
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
   rig.wakeups.removeWakeup(Task::DVT);
@@ -541,5 +545,16 @@ TEST_CASE("DisplayController restored from a snapshot taken between the CLRBUF t
   SnapshotCopy::copy(saved, &restored);
   CHECK(runUntilWakeup(restored.scheduler, restored.wakeups, Task::MRT) == hsyncCycles - savedCycles);
   CHECK(runUntilWakeup(saved.scheduler, saved.wakeups, Task::MRT) == hsyncCycles - savedCycles);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken between the CLRBUF that ends the field and VBLANKPULSE wakes DVT one sync state, 7 microcycles, after that CLRBUF, as the one saved, since the VBLANKPULSE event waiting is saved with it (216339G sheet 12 a66, a56a; sheet 7 a18c, a18d)") {
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_FIELD_END_CYCLE);
+  CHECK(!saved.wakeups.hasWakeup(Task::DVT));
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(runUntilWakeup(restored.scheduler, restored.wakeups, Task::DVT) == FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE);
+  CHECK(runUntilWakeup(saved.scheduler, saved.wakeups, Task::DVT) == FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE);
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }
