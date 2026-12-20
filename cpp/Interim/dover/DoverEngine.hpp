@@ -4,6 +4,7 @@
 #include "dover/DoverColdStart.hpp"
 #include "dover/DoverEngineState.hpp"
 #include "dover/DoverIdle.hpp"
+#include "dover/DoverInnerLoop.hpp"
 #include "dover/PrintingEngine.hpp"
 
 
@@ -18,13 +19,19 @@ private:
   static const int SPECIAL_16_TO_31 = 9;
   static const int PRINT_REQUEST    = 1;
   static const int BEFORE_CS5       = 375;
+  static const int CYCLE_SCAN_LINES = 3500;
+  static const int COUNT_H_LINE     = 3136;
+  static const int COUNT_H          = 010000;
 
   DoverIdle         _idle;
   DoverColdStart    _coldStart;
+  DoverInnerLoop    _innerLoop;
   DoverEngineState* _state;
   int               _externalCommand1;
   bool              _printMode;
   int               _scanLine;
+  bool              _sheetRequested;
+  bool              _countH;
 
 public:
   DoverEngine();
@@ -36,6 +43,12 @@ public:
   bool scanLine();
 
   void coldStart();
+
+  void requestSheet();
+
+  bool sheetRequested() const;
+
+  void innerLoop();
 
   unsigned short statusWord(int word) const;
 

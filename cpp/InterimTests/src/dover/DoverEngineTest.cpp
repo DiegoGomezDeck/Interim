@@ -4,6 +4,26 @@
 #include "dover/TTLROSAdapter.hpp"
 
 
+static const int            CYCLE_SCAN_LINES = 3500;
+static const int            BEFORE_CS5       = 375;
+static const int            COUNT_H_LINE     = 3136;
+static const unsigned short COUNT_H          = 010000;
+
+static void printRequest(DoverEngine& engine) {
+  engine.externalCommand1(1);
+  engine.externalCommand1(0);
+}
+
+static void scanLines(DoverEngine& engine, int scanLines) {
+  for (int scanLine = 0; scanLine < scanLines; scanLine++) {
+    engine.scanLine();
+  }
+}
+
+static bool countH(const DoverEngine& engine) {
+  return (engine.statusWord(8) & COUNT_H) != 0;
+}
+
 TEST_CASE("DoverEngine reports the engine ready as Spruce's ROSCheck wants it, (word 9 & 2100B) = 2000B and (word 8 & 2004B) = 4, with ID 0 and serial 0, a Dover I (SprucePrinDover.bcpl ROSCheck; Orbit guide 2.4, 3.3; ContrAlto 2 DoverROS w8 0x0094, w9 0x0404)") {
   DoverEngine   engine;
   TTLROSAdapter adapter(&engine);
@@ -34,4 +54,24 @@ TEST_CASE("DoverEngine sends its first PageSync, CS-5(0), 375 scan-lines after t
     CHECK_FALSE(engine.scanLine());
   }
   CHECK(engine.scanLine());
+}
+
+TEST_CASE("DoverEngine raises Count-H, bit 3 of status word 8, from scan-line 3136 of a sheet's cycle, 896 ms after its CS-5, to the next CS-5, and not in the cold-start cycle, which feeds no sheet; a PrintRequest within the cold-start cycle feeds sheet 1 (Orbit guide 3.2, 3.3; ContrAlto 2 DoverROS raises it in the cold-start cycle too)") {
+  DoverEngine engine;
+  printRequest(engine);
+  scanLines(engine, BEFORE_CS5);
+  printRequest(engine);
+  for (int scanLine = 1; scanLine < CYCLE_SCAN_LINES; scanLine++) {
+    engine.scanLine();
+    CHECK_FALSE(countH(engine));
+  }
+  CHECK(engine.scanLine());
+  scanLines(engine, COUNT_H_LINE);
+  CHECK_FALSE(countH(engine));
+  engine.scanLine();
+  CHECK(countH(engine));
+  scanLines(engine, CYCLE_SCAN_LINES - COUNT_H_LINE - 2);
+  CHECK(countH(engine));
+  CHECK(engine.scanLine());
+  CHECK_FALSE(countH(engine));
 }

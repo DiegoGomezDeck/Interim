@@ -6,10 +6,13 @@
 DoverEngine::DoverEngine() :
   _idle(),
   _coldStart(),
+  _innerLoop(),
   _state(&_idle),
   _externalCommand1(0),
   _printMode(false),
-  _scanLine(0)
+  _scanLine(0),
+  _sheetRequested(false),
+  _countH(false)
 {
 }
 
@@ -30,14 +33,35 @@ void DoverEngine::coldStart() {
   _state     = &_coldStart;
 }
 
+void DoverEngine::requestSheet() {
+  _sheetRequested = true;
+}
+
+bool DoverEngine::sheetRequested() const {
+  return _sheetRequested;
+}
+
+void DoverEngine::innerLoop() {
+  _state = &_innerLoop;
+}
+
 bool DoverEngine::scanLine() {
+  if (_scanLine >= COUNT_H_LINE && _state->feedsSheet()) {
+    _countH = true;
+  }
   _scanLine++;
+  if (_scanLine == CYCLE_SCAN_LINES) {
+    _scanLine = 0;
+    _countH   = false;
+    _state->endOfCycle(this);
+    _sheetRequested = false;
+  }
   return _scanLine == 0;
 }
 
 unsigned short DoverEngine::statusWord(int word) const {
   if (word == SPECIAL_0_TO_15) {
-    return Word16::fromInt(LS4 | LASER_ON | READY_TEMP);
+    return Word16::fromInt((_countH ? COUNT_H : 0) | LS4 | LASER_ON | READY_TEMP);
   }
   if (word == SPECIAL_16_TO_31) {
     return Word16::fromInt(AC_MONITOR | LS24_AND_LS31);

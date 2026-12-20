@@ -4,5 +4,15 @@
 
 
 void DoverColdStart::printRequest(DoverEngine* engine) {
-  engine->coldStart();
+  engine->requestSheet();
+}
+
+void DoverColdStart::endOfCycle(DoverEngine* engine) {
+  if (engine->sheetRequested()) {
+    engine->innerLoop();
+  }
+}
+
+bool DoverColdStart::feedsSheet() const {
+  return false;
 }

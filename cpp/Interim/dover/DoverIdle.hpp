@@ -8,6 +8,10 @@ class DoverIdle : public DoverEngineState {
 public:
   void printRequest(DoverEngine* engine);
 
+  void endOfCycle(DoverEngine* engine);
+
+  bool feedsSheet() const;
+
 };
 
 

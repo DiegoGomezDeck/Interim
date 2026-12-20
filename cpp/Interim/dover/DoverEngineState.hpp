@@ -11,6 +11,10 @@ public:
 
   virtual void printRequest(DoverEngine* engine) = 0;
 
+  virtual void endOfCycle(DoverEngine* engine) = 0;
+
+  virtual bool feedsSheet() const = 0;
+
 };
 
 
