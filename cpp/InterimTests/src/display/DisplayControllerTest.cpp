@@ -276,6 +276,45 @@ TEST_CASE("DisplayController removes DWT's wakeup at 12 words DDR_ loaded, STOPW
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
 }
 
+TEST_CASE("DisplayController moves a word from the RAM into the intermediate buffer at the DCARC that ends a microcycle with no DDR_, and STOPWAKE counts only the words left in the RAM, so DWT stays awake until 12 words more wait behind the one in the intermediate buffer: UNLOAD = IBEMPTY and MBEMPTY' and no DDR_, LOADIB' = NAND(UNLOAD, DCARC), and DISPL.A38 gives STOPWAKE' from the counters RA and WA of the RAM alone (216339G sheet 8 a8a, a46b, a36, a37, a38, the 3404 intermediate buffer; patent 4103331 FIG. 10) (unpatched ContrAlto 2 and Interim c6241032 removed DWT's wakeup at 12 words, the buffer holding no word apart)") {
+  const int  fullWords = 12;
+  DisplayRig rig;
+  rig.runTo(FIRST_DWT_CYCLE);
+  rig.controller.loadDDR(0);
+  rig.runTo(2);
+  for (int word = 1; word < fullWords; word++) {
+    rig.controller.loadDDR(0);
+  }
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  rig.controller.loadDDR(0);
+  rig.runTo(1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+}
+
+TEST_CASE("DisplayController keeps a word in the RAM while every microcycle has a DDR_, as UNLOAD needs a microcycle with no DDR_ (216339G sheet 8 a46b; patent 4103331 FIG. 10): 12 words loaded in two microcycles that both have a DDR_ fill the RAM to STOPWAKE") {
+  const int  fullWords = 12;
+  DisplayRig rig;
+  rig.runTo(FIRST_DWT_CYCLE);
+  rig.controller.loadDDR(0);
+  rig.runTo(1);
+  for (int word = 1; word < fullWords; word++) {
+    rig.controller.loadDDR(0);
+  }
+  rig.runTo(1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+}
+
+TEST_CASE("DisplayController's CLRBUF empties the intermediate buffer with the RAM, as CLRBUF' sets IBEMPTY through a8a (216339G sheet 8 a8a, a36, a37): a word moved there in the scanline before does not show") {
+  const unsigned short black = 0177777;
+  DisplayRig           rig;
+  rig.runTo(FIRST_VISIBLE_CYCLE - 3);
+  rig.controller.loadDDR(black);
+  rig.runTo(2);
+  rig.runTo(FIRST_WORD_CYCLE - FIRST_VISIBLE_CYCLE + 1);
+  CHECK(rig.frame().word(0, 0) == 0);
+}
+
 TEST_CASE("DisplayController DWT's BLOCK sets DWTBLOCK, which wakes DHT at once while DHTBLOCK is clear and removes DWT's wakeup at the DCARC that ends the BLOCK's microcycle, as WAKEDHT' comes from the latch a19a and WAKEDWT' through the 74174 a18b (216339G sheet 7 a19a, a19c, a18b) (unpatched ContrAlto 2 and Interim 76acc80f removed DWT's wakeup within the BLOCK's microcycle)") {
   DisplayRig rig;
   rig.runTo(FIRST_DWT_CYCLE);
@@ -719,6 +758,31 @@ TEST_CASE("DisplayController restored from a snapshot taken after the DDR_ that 
   CHECK(!restored.wakeups.hasWakeup(Task::DWT));
   CHECK(!saved.wakeups.hasWakeup(Task::DWT));
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken after a DDR_, before the microcycle's DCARC, keeps the word in the RAM at that DCARC and moves it into the intermediate buffer at the next, as the one saved, since the microcycle of the last DDR_, LOADIB's clock waiting and the intermediate buffer are saved with it (216339G sheet 8 a8a, a46b, the 3404 intermediate buffer)") {
+  const int            fullWords = 12;
+  const unsigned short first     = 0100000;
+  const unsigned short second    = 0040000;
+  DisplayRig           saved;
+  DisplayRig           restored;
+  saved.runTo(FIRST_DWT_CYCLE);
+  saved.controller.loadDDR(first);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved.controller, restored.controller));
+  restored.runTo(1);
+  restored.controller.loadDDR(second);
+  for (int word = 2; word < fullWords; word++) {
+    restored.controller.loadDDR(0);
+  }
+  restored.runTo(1);
+  CHECK(!restored.wakeups.hasWakeup(Task::DWT));
+  restored.runTo(1);
+  CHECK(restored.wakeups.hasWakeup(Task::DWT));
+  restored.runTo(FIRST_WORD_CYCLE - FIRST_DWT_CYCLE - 3);
+  CHECK(restored.frame().word(0, 0) == first);
+  restored.runTo(SECOND_WORD_CYCLE - FIRST_WORD_CYCLE);
+  CHECK(restored.frame().word(0, 1) == second);
 }
 
 TEST_CASE("DisplayController restored from a snapshot taken with CURT blocked between the CLRBUF that ends the field and VBLANKPULSE wakes CURT at VBLANKPULSE, as the one saved, since the latch a30c/a30d that CLRBUF set is saved with it (216339G sheet 7 a30c, a30d, a40c, a40d, a18f)") {

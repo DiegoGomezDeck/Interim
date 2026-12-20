@@ -8,6 +8,7 @@
 #include "display/DisplayFIFO.hpp"
 #include "display/DisplayHorizontalBlank.hpp"
 #include "display/DisplayHorizontalSync.hpp"
+#include "display/DisplayIntermediateBufferLoad.hpp"
 #include "display/DisplayScanlineEnd.hpp"
 #include "display/DisplayVerticalBlankEnd.hpp"
 #include "display/DisplayVerticalBlankPulse.hpp"
@@ -50,44 +51,52 @@ private:
   static const Word16Field WHITE_ON_BLACK;
   static const Word16Field XPREG;
 
-  Scheduler* const             _scheduler;
-  PriorityEncoder* const       _wakeups;
-  DisplayVerticalBlankScanline _verticalBlankScanline;
-  DisplayScanlineEnd           _scanlineEnd;
-  DisplayVerticalBlankPulse    _verticalBlankPulse;
-  DisplayVerticalBlankEnd      _verticalBlankEnd;
-  DisplayEvenFieldFlip         _evenFieldFlip;
-  DisplayDWTWakeupClock        _dwtWakeupClock;
-  DisplayCURTWakeupClock       _curtWakeupClock;
-  DisplayHorizontalBlank       _horizontalBlank;
-  DisplayHorizontalSync        _horizontalSync;
-  DisplayWordTime              _wordTime;
-  DisplayFIFO                  _fifo;
-  FrameBuffer                  _frameBuffer;
-  bool                         _evenField;
-  bool                         _verticalBlank;
-  int                          _blankScanlines;
-  int                          _scanline;
-  int                          _word;
-  bool                         _dwtBlock;
-  bool                         _dhtBlock;
-  bool                         _curtWakeup;
-  bool                         _curtBlock;
-  bool                         _lowRes;
-  bool                         _whiteOnBlack;
-  bool                         _modeLoaded;
-  bool                         _lowResLoaded;
-  bool                         _whiteOnBlackLoaded;
-  int                          _cursorX;
-  unsigned short               _cursor;
-  NoMRTWakeupObserver          _noMRTWakeupObserver;
-  MRTWakeupObserver*           _mrtWakeupObserver;
+  Scheduler* const              _scheduler;
+  PriorityEncoder* const        _wakeups;
+  DisplayVerticalBlankScanline  _verticalBlankScanline;
+  DisplayScanlineEnd            _scanlineEnd;
+  DisplayVerticalBlankPulse     _verticalBlankPulse;
+  DisplayVerticalBlankEnd       _verticalBlankEnd;
+  DisplayEvenFieldFlip          _evenFieldFlip;
+  DisplayDWTWakeupClock         _dwtWakeupClock;
+  DisplayCURTWakeupClock        _curtWakeupClock;
+  DisplayIntermediateBufferLoad _intermediateBufferLoad;
+  DisplayHorizontalBlank        _horizontalBlank;
+  DisplayHorizontalSync         _horizontalSync;
+  DisplayWordTime               _wordTime;
+  DisplayFIFO                   _fifo;
+  unsigned short                _intermediateBuffer;
+  bool                          _intermediateBufferFull;
+  long long                     _ddrCycle;
+  FrameBuffer                   _frameBuffer;
+  bool                          _evenField;
+  bool                          _verticalBlank;
+  int                           _blankScanlines;
+  int                           _scanline;
+  int                           _word;
+  bool                          _dwtBlock;
+  bool                          _dhtBlock;
+  bool                          _curtWakeup;
+  bool                          _curtBlock;
+  bool                          _lowRes;
+  bool                          _whiteOnBlack;
+  bool                          _modeLoaded;
+  bool                          _lowResLoaded;
+  bool                          _whiteOnBlackLoaded;
+  int                           _cursorX;
+  unsigned short                _cursor;
+  NoMRTWakeupObserver           _noMRTWakeupObserver;
+  MRTWakeupObserver*            _mrtWakeupObserver;
 
   void checkDWTWakeup();
 
   bool wantsDWTWakeup() const;
 
   void clearBuffer();
+
+  bool hadDDR() const;
+
+  void unloadAtDCARC();
 
   void startHorizontalSync(long long skew);
 
@@ -147,6 +156,8 @@ public:
   void clockDWTWakeup();
 
   void clockCURTWakeup();
+
+  void loadIntermediateBuffer();
 
   void verticalBlankScanline(long long skew);
 

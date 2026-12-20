@@ -1,5 +1,6 @@
 #include "DisplayController.hpp"
 
+#include "timing/AltoTiming.hpp"
 #include "words/Word16.hpp"
 
 
@@ -17,10 +18,14 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _evenFieldFlip(),
   _dwtWakeupClock(),
   _curtWakeupClock(),
+  _intermediateBufferLoad(),
   _horizontalBlank(),
   _horizontalSync(),
   _wordTime(),
   _fifo(),
+  _intermediateBuffer(0),
+  _intermediateBufferFull(false),
+  _ddrCycle(-1),
   _frameBuffer(),
   _evenField(false),
   _verticalBlank(true),
@@ -51,6 +56,7 @@ void DisplayController::reset() {
   _evenFieldFlip.connect(this);
   _dwtWakeupClock.connect(this);
   _curtWakeupClock.connect(this);
+  _intermediateBufferLoad.connect(this);
   _horizontalBlank.connect(this);
   _horizontalSync.connect(this);
   _wordTime.connect(this);
@@ -73,6 +79,7 @@ void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_horizontalBlank);
   events->add(&_wordTime);
   events->add(&_scanlineEnd);
+  events->add(&_intermediateBufferLoad);
 }
 
 const FrameBuffer& DisplayController::frameBuffer() const {
@@ -85,6 +92,29 @@ bool DisplayController::evenfield() const {
 
 void DisplayController::loadDDR(unsigned short bus) {
   _fifo.load(bus);
+  _ddrCycle = _scheduler->cycles();
+  unloadAtDCARC();
+  checkDWTWakeup();
+}
+
+void DisplayController::unloadAtDCARC() {
+  _scheduler->reschedule(&_intermediateBufferLoad, 0);
+}
+
+bool DisplayController::hadDDR() const {
+  return _ddrCycle == _scheduler->cycles() - 1;
+}
+
+void DisplayController::loadIntermediateBuffer() {
+  if (_intermediateBufferFull || _fifo.isEmpty()) {
+    return;
+  }
+  if (hadDDR()) {
+    _scheduler->reschedule(&_intermediateBufferLoad, AltoTiming::CYCLE_NANOSECONDS);
+    return;
+  }
+  _intermediateBuffer     = _fifo.take();
+  _intermediateBufferFull = true;
   checkDWTWakeup();
 }
 
@@ -147,7 +177,8 @@ void DisplayController::clockDWTWakeup() {
 }
 
 void DisplayController::clearBuffer() {
-  _dwtBlock = false;
+  _dwtBlock               = false;
+  _intermediateBufferFull = false;
   _fifo.clear();
   checkDWTWakeup();
 }
@@ -211,11 +242,12 @@ void DisplayController::horizontalBlankEnd(long long skew) {
 }
 
 void DisplayController::wordTime(long long skew) {
-  if (_fifo.isEmpty()) {
-    show(0);
+  if (_intermediateBufferFull) {
+    show(_intermediateBuffer);
+    _intermediateBufferFull = false;
+    unloadAtDCARC();
   } else {
-    show(_fifo.take());
-    checkDWTWakeup();
+    show(0);
   }
   _word++;
   if (_word < scanlineWords()) {
@@ -290,6 +322,9 @@ long long DisplayController::wordNanoseconds() const {
 
 void DisplayController::saveTo(SnapshotWriter* writer) const {
   _fifo.saveTo(writer);
+  writer->writeWord(_intermediateBuffer);
+  writer->writeBool(_intermediateBufferFull);
+  writer->writeLong(_ddrCycle);
   _frameBuffer.saveTo(writer);
   writer->writeBool(_evenField);
   writer->writeBool(_verticalBlank);
@@ -311,6 +346,9 @@ void DisplayController::saveTo(SnapshotWriter* writer) const {
 
 void DisplayController::restoreFrom(SnapshotReader* reader) {
   _fifo.restoreFrom(reader);
+  _intermediateBuffer     = reader->readWord();
+  _intermediateBufferFull = reader->readBool();
+  _ddrCycle               = reader->readLong();
   _frameBuffer.restoreFrom(reader);
   _evenField          = reader->readBool();
   _verticalBlank      = reader->readBool();
