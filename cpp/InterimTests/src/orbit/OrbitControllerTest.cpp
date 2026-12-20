@@ -245,3 +245,18 @@ TEST_CASE("OrbitController's OrbitControl with clrBEHIND (20B) clears BEHIND (Or
   orbit.control(CLRBEHIND);
   CHECK((orbit.status() & BEHIND) == 0);
 }
+
+TEST_CASE("OrbitController's RESET sets FA to 0 and assigns buffer A to the image buffer: INCON 0, and 4096 words to read before the next switch (Orbit guide 1.5 RESET: 'FA_0, SLOTTAKE_0, band buffer A is assigned to the image buffer')") {
+  const int       fa370      = 0370;
+  const int       wordsOfFA0 = 010000;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  orbit.control(auxControl(fa370) | WHICH);
+  readsUntilSwitch(orbit);
+  orbit.outputData();
+  orbit.control(RESET);
+  CHECK((orbit.status() & INCON) == 0);
+  CHECK(readsUntilSwitch(orbit) == wordsOfFA0);
+}

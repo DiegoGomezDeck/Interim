@@ -94,9 +94,15 @@ void OrbitController::control(unsigned short word) {
 }
 
 void OrbitController::resetOrbit() {
-  _iacs     = false;
-  _goAway   = false;
-  _slotTake = false;
+  _iacs       = false;
+  _goAway     = false;
+  _slotTake   = false;
+  _fa         = 0;
+  _image      = &_bufferA;
+  _output     = &_bufferB;
+  _incon      = false;
+  _outputX    = 0;
+  _outputWord = 0;
 }
 
 unsigned short OrbitController::status() const {
