@@ -7,6 +7,7 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/NoEthernetInterface.hpp"
 #include "cpu/Registers.hpp"
+#include "cpu/SIOBoard.hpp"
 #include "cpu/SRegisterFunctions.hpp"
 #include "cpu/Shifter.hpp"
 #include "cpu/SpecialFunction1.hpp"
@@ -24,6 +25,7 @@ private:
   static const int            SH_COMPLEMENT     = 3;
   static const unsigned short SOFTWARE_BOOT     = 0100000;
   static const unsigned short ETHERNET_COMMANDS = 3;
+  static const int            MAX_SIO_BOARDS    = 4;
   static const Word16Field    BUS_0;
   static const Word16Field    BUS_5_TO_7;
   static const Word16Field    BUS_15;
@@ -40,6 +42,8 @@ private:
   NoEthernetInterface         _noEthernet;
   EthernetInterface*          _ethernet;
   bool                        _softwareBootRequested;
+  SIOBoard*                   _sioBoards[MAX_SIO_BOARDS];
+  int                         _sioBoardCount;
 
   bool isEmulated(SpecialFunction1 f1) const;
 
@@ -80,6 +84,8 @@ public:
   EmulatorFunctions(SRegisterFunctions* sRegisters, const DispatchMemory* dispatch);
 
   void connectEthernet(EthernetInterface* ethernet);
+
+  void connectSIOBoard(SIOBoard* board);
 
   bool isEmulated(const MicroInstruction& instruction) const;
 

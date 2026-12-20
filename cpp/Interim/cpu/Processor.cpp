@@ -99,6 +99,10 @@ void Processor::connectEthernet(EthernetInterface* ethernet) {
   _emulatorFunctions.connectEthernet(ethernet);
 }
 
+void Processor::connectSIOBoard(SIOBoard* board) {
+  _emulatorFunctions.connectSIOBoard(board);
+}
+
 void Processor::connectMouse(Mouse* mouse) {
   _bus.connectMouse(mouse);
 }

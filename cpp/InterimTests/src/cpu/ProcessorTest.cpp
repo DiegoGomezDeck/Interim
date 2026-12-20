@@ -19,6 +19,7 @@
 #include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/MouseSpy.hpp"
+#include "fakes/SIOBoardSpy.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
@@ -690,6 +691,25 @@ TEST_CASE("Processor STARTF for the Trident (20B resets Run-Enable, 40B sets it)
     CHECK(processor.registers().l() == buses[row]);
     CHECK(ethernet.startfs() == 0);
   }
+}
+
+TEST_CASE("Processor STARTF gives the BUS to every optional board connected for SIO, each of which decodes its own bits, as the Trident (20B, 40B) and the Orbit (4) boards do (manual 1.0 options, 3.3 SIO 'bits of AC0 must be 1 in order to signal devices', appendix C)") {
+  const int                  r5  = 5;
+  const unsigned short       bus = 044;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  SIOBoardSpy                trident;
+  SIOBoardSpy                orbit;
+  processor.connectSIOBoard(&trident);
+  processor.connectSIOBoard(&orbit);
+  processor.loadableRegisters().loadR(r5, bus);
+  processor.cycle();
+  CHECK(trident.startfs()   == 1);
+  CHECK(trident.startfBus() == bus);
+  CHECK(orbit.startfs()     == 1);
+  CHECK(orbit.startfBus()   == bus);
 }
 
 static const unsigned short SOFTWARE_BOOT    = 0100000;

@@ -25,12 +25,21 @@ EmulatorFunctions::EmulatorFunctions(SRegisterFunctions* sRegisters, const Dispa
   _dispatch(dispatch),
   _noEthernet(),
   _ethernet(&_noEthernet),
-  _softwareBootRequested(false)
+  _softwareBootRequested(false),
+  _sioBoardCount(0)
 {
 }
 
 void EmulatorFunctions::connectEthernet(EthernetInterface* ethernet) {
   _ethernet = ethernet;
+}
+
+void EmulatorFunctions::connectSIOBoard(SIOBoard* board) {
+  if (_sioBoardCount == MAX_SIO_BOARDS) {
+    throw std::logic_error("no slot left for another SIO board");
+  }
+  _sioBoards[_sioBoardCount] = board;
+  _sioBoardCount++;
 }
 
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
@@ -79,6 +88,9 @@ void EmulatorFunctions::startf(unsigned short bus) {
   }
   if (bus >= 1 && bus <= ETHERNET_COMMANDS) {
     _ethernet->startf(bus);
+  }
+  for (int board = 0; board < _sioBoardCount; board++) {
+    _sioBoards[board]->startf(bus);
   }
 }
 

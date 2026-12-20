@@ -21,6 +21,7 @@
 #include "cpu/NoClockStopObserver.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
+#include "cpu/SIOBoard.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/SRegisterFunctions.hpp"
 #include "cpu/Shifter.hpp"
@@ -167,6 +168,8 @@ public:
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 
   void connectEthernet(EthernetInterface* ethernet);
+
+  void connectSIOBoard(SIOBoard* board);
 
   void connectMouse(Mouse* mouse);
 
