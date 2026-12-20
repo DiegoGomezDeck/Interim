@@ -33,6 +33,8 @@ public:
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 
+  bool stopsSystemClock() const;
+
   bool takesSystemClockStop();
 
   bool spendsSystemClockStopInMemoryWait();

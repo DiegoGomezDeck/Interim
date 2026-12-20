@@ -28,6 +28,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _currentTask(Task::EMULATOR),
   _onDeckTask(Task::EMULATOR),
   _onDeckAddress(0),
+  _switchesTask(false),
   _noClockStopObserver(),
   _clockStopObserver(&_noClockStopObserver),
   _halted(false),
@@ -137,6 +138,7 @@ void Processor::cycle() {
   const Task              fetchingTask     = _currentTask;
   _memoryInterface->cycle();
   if (_ramRelatedFunctions.takesSystemClockStop()) {
+    completeTASK();
     return;
   }
   if (haltsAt(instruction, executingTask)) {
@@ -158,8 +160,16 @@ void Processor::cycle() {
   if (_onDeckTask != executingTask) {
     taskSpecificFunctions(_onDeckTask)->switchedTo();
   }
-  if (instruction.f1() == SpecialFunction1::TASK) {
-    _currentTask = _priorityEncoder.highestPriorityTask();
+  _switchesTask = instruction.f1() == SpecialFunction1::TASK;
+  if (!_ramRelatedFunctions.stopsSystemClock()) {
+    completeTASK();
+  }
+}
+
+void Processor::completeTASK() {
+  if (_switchesTask) {
+    _currentTask  = _priorityEncoder.highestPriorityTask();
+    _switchesTask = false;
   }
 }
 
@@ -395,6 +405,7 @@ void Processor::saveTo(SnapshotWriter* writer) const {
   writer->writeInt((int) _currentTask);
   writer->writeInt((int) _onDeckTask);
   writer->writeInt(_onDeckAddress);
+  writer->writeBool(_switchesTask);
   writer->writeBool(_halted);
   writer->writeText(_haltReason);
 }
@@ -415,6 +426,7 @@ void Processor::restoreFrom(SnapshotReader* reader) {
   _onDeckTask    = (Task) reader->readInt();
   _onDeckAddress = reader->readInt();
   _onDeck        = &_microInstructionBanks.read(_onDeckTask, _onDeckAddress);
+  _switchesTask  = reader->readBool();
   _halted        = reader->readBool();
   _haltReason    = reader->readText();
 }

@@ -2397,6 +2397,27 @@ TEST_CASE("Processor RDRAM stops the system clock for one cycle after the follow
   CHECK(processor.onDeckAddress() == MI_102B);
 }
 
+TEST_CASE("Processor loads the current task register for a TASK in the microinstruction following an RDRAM at the end of the stopped cycle, when the clock that loads it ticks again, so the next task is chosen among the wakeups raised during the stop (CTL3K sh.7: U27 loads CT on SYSCLK; 216339G sh.14: CSYSCLK is gated by STOPCLK'; 217812E CRAM3K sh.8)") {
+  const int                  ac1             = 2;
+  const int                  highHalfAddress = 02000;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(TASK_SWITCH, MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::KSEC, &functions);
+  processor.loadableRegisters().loadR(ac1, highHalfAddress);
+  processor.cycle();
+  processor.cycle();
+  processor.priorityEncoder()->assertWakeup(Task::KSEC);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_101B);
+  processor.cycle();
+  CHECK(processor.onDeckTask() == Task::KSEC);
+}
+
 TEST_CASE("Processor keeps the system clock running after F1s 11B and 12B of a task that is not RAM-related: there they are not WRTRAM and RDRAM (manual 8.1, 8.8 caveat 1)") {
   const SpecialFunction1 ramFunctions[2] = {RAMRelatedFunctions::WRTRAM, RAMRelatedFunctions::RDRAM};
   const unsigned short   word            = 0123456;
@@ -2638,6 +2659,29 @@ TEST_CASE("Processor restored from a snapshot runs on as the one saved: register
     CHECK(restored.currentTask() == saved.currentTask());
   }
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("Processor restored from a snapshot taken between a TASK in the microinstruction following an RDRAM and the end of the stopped cycle loads the current task register at the end of that cycle, as the one saved (CTL3K sh.7 U27; 217812E CRAM3K sh.8)") {
+  const int                  ac1             = 2;
+  const int                  highHalfAddress = 02000;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(TASK_SWITCH, MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                saved(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  Processor                restored(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  restored.connect(Task::KSEC, &functions);
+  saved.loadableRegisters().loadR(ac1, highHalfAddress);
+  saved.cycle();
+  saved.cycle();
+  SnapshotCopy::copy(saved, &restored);
+  restored.priorityEncoder()->assertWakeup(Task::KSEC);
+  restored.cycle();
+  CHECK(restored.onDeckAddress() == MI_101B);
+  restored.cycle();
+  CHECK(restored.onDeckTask() == Task::KSEC);
 }
 
 TEST_CASE("Processor restored from a snapshot of a halted Processor is halted, for the reason it halted") {

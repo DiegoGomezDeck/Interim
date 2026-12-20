@@ -66,6 +66,7 @@ private:
   Task                                _currentTask;
   Task                                _onDeckTask;
   int                                 _onDeckAddress;
+  bool                                _switchesTask;
   NoClockStopObserver                 _noClockStopObserver;
   ClockStopObserver*                  _clockStopObserver;
   bool                                _halted;
@@ -129,6 +130,8 @@ private:
   bool takesSoftwareBoot(Task task);
 
   void silentBoot();
+
+  void completeTASK();
 
   void startTasksAtTheirNumbers();
 

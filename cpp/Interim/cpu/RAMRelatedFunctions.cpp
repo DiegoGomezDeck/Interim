@@ -27,6 +27,10 @@ void RAMRelatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   }
 }
 
+bool RAMRelatedFunctions::stopsSystemClock() const {
+  return _stopsSystemClock;
+}
+
 bool RAMRelatedFunctions::takesSystemClockStop() {
   const bool stops  = _stopsSystemClock;
   _stopsSystemClock = false;
