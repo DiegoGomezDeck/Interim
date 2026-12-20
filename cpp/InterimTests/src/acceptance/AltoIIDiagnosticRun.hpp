@@ -42,7 +42,7 @@ private:
   void playSchedules();
 
 public:
-  AltoIIDiagnosticRun(const std::string& disk, int cycles);
+  AltoIIDiagnosticRun(const std::string& diskPath, int cycles);
 
   void typeAt(int cycle, const std::vector<AltoKey>& keys);
 

@@ -34,7 +34,7 @@ TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from di
   const int           holdSCycle      = 208000000;
   const int           statisticsCycle = 218000000;
   const ALFont        gacha10         = ALFontFile::read(AltoFonts::gacha10());
-  AltoIIDiagnosticRun run("diag.dsk", statisticsCycle);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), statisticsCycle);
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::O, AltoKey::O, AltoKey::T, AltoKey::F, AltoKey::R, AltoKey::O, AltoKey::M, AltoKey::SPACE,
                                 AltoKey::D, AltoKey::M, AltoKey::T, AltoKey::PERIOD, AltoKey::B, AltoKey::O, AltoKey::O, AltoKey::T, AltoKey::RETURN });
   run.runUntil(holdSCycle);
@@ -67,7 +67,7 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
   const int           errorsTop    = 136;
   const int           errorsBottom = 290;
   const ALFont        gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  AltoIIDiagnosticRun run("diag.dsk", onePassCycle);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), onePassCycle);
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::M, AltoKey::A, AltoKey::D, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
   run.runUntil(noPassCycle);
   CHECK(ScreenText(run.frameBuffer(), gacha12).shows("MAD error summary Alto 42#, 0 passes"));
@@ -101,7 +101,7 @@ TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag
   const int           menuY                    = 72;
   const int           listETX                  = 330;
   const ALFont        sysFont                  = ALFontFile::read(AltoFonts::diExSysFont());
-  AltoIIDiagnosticRun run("diag.dsk", verdictCycle);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle);
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::D, AltoKey::I, AltoKey::E, AltoKey::X, AltoKey::RETURN });
   run.typeAt(keepWritingDisabledCycle, { AltoKey::SPACE });
   run.runUntil(pointAtDoTestCycle);
@@ -127,7 +127,7 @@ TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of 
   const int           passesCycle  = 460000000;
   const int           verdictCycle = 1000000000;
   const ALFont        gacha10      = ALFontFile::read(AltoFonts::gacha10());
-  AltoIIDiagnosticRun run("diag.dsk", verdictCycle);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle);
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::F, AltoKey::S, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
   run.typeAt(useDP0Cycle, { AltoKey::Y });
   run.typeAt(noEraseCycle, { AltoKey::N });
