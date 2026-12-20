@@ -1,0 +1,53 @@
+#ifndef EthernetCableSpy_hpp
+#define EthernetCableSpy_hpp
+
+#include "EthernetCable.hpp"
+#include "ethernet/EthernetPacket.hpp"
+#include "ethernet/PacketReceiver.hpp"
+
+#include <stddef.h>
+#include <vector>
+
+
+class EthernetCableSpy : public EthernetCable {
+private:
+  PacketReceiver*                          _receiver;
+  std::vector<std::vector<unsigned short>> _sent;
+  int                                      _receivePendingCalls;
+
+public:
+  EthernetCableSpy() :
+  _receiver(NULL),
+  _sent(),
+  _receivePendingCalls(0)
+  {
+  }
+
+  void registerReceiver(PacketReceiver* receiver) override {
+    _receiver = receiver;
+  }
+
+  void send(const EthernetPacket& packet) override {
+    std::vector<unsigned short> words;
+    for (int index = 0; index < packet.length(); index++) {
+      words.push_back(packet.word(index));
+    }
+    _sent.push_back(words);
+  }
+
+  void receivePending() override {
+    _receivePendingCalls++;
+  }
+
+  bool hasReceiver() const {
+    return _receiver != NULL;
+  }
+
+  int receivePendingCalls() const {
+    return _receivePendingCalls;
+  }
+
+};
+
+
+#endif

@@ -3,11 +3,13 @@
 
 #include "AltoIIActivity.hpp"
 #include "AltoScreen.hpp"
+#include "EthernetCable.hpp"
 #include "FrameBufferScreen.hpp"
 #include "HostPointer.hpp"
 #include "InterimSessionHost.hpp"
 #include "MouseFollower.hpp"
 #include "MouseLocation.hpp"
+#include "NoEthernetCable.hpp"
 #include "PacedInput.hpp"
 #include "RealTimePacer.hpp"
 #include "SpeedMeter.hpp"
@@ -33,6 +35,8 @@ private:
   MouseFollower             _mouseFollower;
   HostPointer               _pointer;
   SpeedMeter                _speedMeter;
+  NoEthernetCable           _noCable;
+  EthernetCable*            _cable;
   InterimSessionHost* const _host;
 
   void runFrame(double startMillis);
@@ -53,6 +57,8 @@ public:
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   void connectAudioSink(AudioSink* sink);
+
+  void plugIntoCable(EthernetCable* cable);
 
   const AltoScreen* screen() const;
 

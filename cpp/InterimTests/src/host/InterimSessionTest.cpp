@@ -9,6 +9,7 @@
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "fakes/EthernetCableSpy.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
@@ -102,6 +103,21 @@ TEST_CASE("InterimSession runs an Alto with the Ethernet host address it is give
   host.setNowMillis(FRAME_MILLIS);
   session.step();
   CHECK(session.machine()->processor().registers().l() == bus);
+}
+
+TEST_CASE("InterimSession plugs its Alto's Ethernet into the cable it is given, and has the cable deliver the packets waiting on it before each frame's cycles") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  EthernetCableSpy           cable;
+  InterimSession             session(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS, &host);
+  session.plugIntoCable(&cable);
+  CHECK(cable.hasReceiver());
+  session.step();
+  host.setNowMillis(FRAME_MILLIS);
+  session.step();
+  CHECK(cable.receivePendingCalls() == 2);
 }
 
 TEST_CASE("InterimSession shows the host each frame it ran, then the frame's activity") {

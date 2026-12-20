@@ -13,6 +13,8 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _mouseFollower(&_mouseLocation, &_input),
   _pointer(&_mouseLocation, &_mouseFollower, _screen.width(), _screen.height()),
   _speedMeter(ONE_SECOND_MILLIS),
+  _noCable(),
+  _cable(&_noCable),
   _host(host)
 {
 }
@@ -27,6 +29,11 @@ void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {
 
 void InterimSession::connectAudioSink(AudioSink* sink) {
   _activity.connectAudioSink(_alto.dac(), sink);
+}
+
+void InterimSession::plugIntoCable(EthernetCable* cable) {
+  _cable = cable;
+  _alto.machine()->connectHostInterface(cable);
 }
 
 const AltoScreen* InterimSession::screen() const {
@@ -55,6 +62,7 @@ void InterimSession::step() {
 void InterimSession::runFrame(double startMillis) {
   const int cycles = _pacer.cyclesFor(startMillis);
   _mouseFollower.step();
+  _cable->receivePending();
   _alto.run(cycles);
   _input.elapse(cycles);
 }
