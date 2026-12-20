@@ -202,7 +202,9 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
   `the run runs/x.json says commands "?": it is a list of commands, each with a label and a text` or
   `the run runs/x.json has command 2 without a label or a text: a command has both, as strings`. A key of a command
   other than `label` and `text` is ignored. Each committed run whose help names the commands that start its program
-  gives them, and only them.
+  gives them, and only them. A text that ends in a backquote, as the Smalltalk-72 lines of `animation` do, types
+  Shift+LF before the RETURN: LF runs a Smalltalk-72 line, RETURN only starts a new one. The help names such a
+  command without its backquote.
   The games runs (`games`, `allgames`, `gamesb`, `clark-games`) give one command per game or demo on their pack, as
   `dsk-ls.sh` lists it: its name, as `Chess`, or `BootFrom AstroRoids.boot` for a `.boot` file (Executive User's
   Guide, `BootFrom.~`).

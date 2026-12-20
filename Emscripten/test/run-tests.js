@@ -863,13 +863,19 @@ const TYPED_COMMANDS = {
   'gateway.json': ['Install', 'InstallSwat', 'RunMesa Gateway']
 };
 
+const SHIFT_LF = '`';
+
+function shownText(command) {
+  return command.text.endsWith(SHIFT_LF) ? command.text.slice(0, -1) : command.text;
+}
+
 function testCommittedRunsGiveTheCommandsTheirHelpNames(report) {
   const wrong = committedRuns().filter(({ file, run }) => {
     const commands = run.commands || [];
     const texts    = commands.map(command => command.text);
-    return JSON.stringify(texts) !== JSON.stringify(TYPED_COMMANDS[file] || []) || commands.some(command => typeof command.label !== 'string' || command.label === '' || !run.help.includes('`' + command.text + '`'));
+    return JSON.stringify(texts) !== JSON.stringify(TYPED_COMMANDS[file] || []) || commands.some(command => typeof command.label !== 'string' || command.label === '' || !run.help.includes('`' + shownText(command) + '`'));
   }).map(({ file, run }) => ({ file, commands: run.commands }));
-  report.check('runs: the committed runs whose help names the commands that start their program give them as commands, each labelled and between backticks in the help, and the other runs give none', wrong.length === 0, JSON.stringify(wrong));
+  report.check('runs: the committed runs whose help names the commands that start their program give them as commands, each labelled and between backticks in the help, without the backquote, Shift+LF, that ends a Smalltalk-72 line to run it, and the other runs give none', wrong.length === 0, JSON.stringify(wrong));
 }
 
 function testCommittedRunsFeatureAFew(report) {

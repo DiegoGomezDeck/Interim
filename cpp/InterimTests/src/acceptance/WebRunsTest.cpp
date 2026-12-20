@@ -143,6 +143,14 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"gateway.json", {"Install", "InstallSwat", "RunMesa Gateway"}}
 };
 
+static const char SHIFT_LF = '`';
+
+static std::string shownText(const RunCommand& command) {
+  const std::string& text      = command.text();
+  const bool         endsInRun = !text.empty() && text.back() == SHIFT_LF;
+  return endsInRun ? text.substr(0, text.size() - 1) : text;
+}
+
 static std::vector<std::string> textsOf(const std::vector<RunCommand>& commands) {
   std::vector<std::string> texts;
   for (size_t index = 0; index < commands.size(); index++) {
@@ -151,7 +159,7 @@ static std::vector<std::string> textsOf(const std::vector<RunCommand>& commands)
   return texts;
 }
 
-TEST_CASE("The web runs whose help names the commands that start their program give them as commands, each between backticks in the help, and the other runs give none") {
+TEST_CASE("The web runs whose help names the commands that start their program give them as commands, each between backticks in the help, without the backquote, Shift+LF, that ends a Smalltalk-72 line to run it, and the other runs give none") {
   const RunFolderFiles folder(webRunFolder());
   const RunCatalogue   catalogue(&folder);
   for (int index = 0; index < catalogue.size(); index++) {
@@ -163,7 +171,7 @@ TEST_CASE("The web runs whose help names the commands that start their program g
     CHECK(texts == expected);
     for (size_t command = 0; command < run.commands().size(); command++) {
       CHECK_FALSE(run.commands()[command].label().empty());
-      CHECK(run.help().find("`" + run.commands()[command].text() + "`") != std::string::npos);
+      CHECK(run.help().find("`" + shownText(run.commands()[command]) + "`") != std::string::npos);
     }
   }
 }
