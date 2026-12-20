@@ -13,6 +13,8 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "words/Word16Field.hpp"
 
 
@@ -110,6 +112,10 @@ public:
   bool isSoftwareBootRequested() const;
 
   void clearSoftwareBootRequest();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

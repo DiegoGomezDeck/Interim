@@ -189,3 +189,11 @@ bool EmulatorFunctions::isSoftwareBootRequested() const {
 void EmulatorFunctions::clearSoftwareBootRequest() {
   _softwareBootRequested = false;
 }
+
+void EmulatorFunctions::saveTo(SnapshotWriter* writer) const {
+  writer->writeBool(_softwareBootRequested);
+}
+
+void EmulatorFunctions::restoreFrom(SnapshotReader* reader) {
+  _softwareBootRequested = reader->readBool();
+}

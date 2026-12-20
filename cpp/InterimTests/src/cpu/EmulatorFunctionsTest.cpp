@@ -9,6 +9,7 @@
 #include "cpu/SRegisterFunctions.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const OneKRAMConfiguration   ONE_K_RAM;
@@ -63,4 +64,14 @@ TEST_CASE("EmulatorFunctions emulates ESRB<-") {
   SRegisterFunctions      sRegisters(&ONE_K_RAM);
   const EmulatorFunctions functions(&sRegisters, &NO_DISPATCH_PROM);
   CHECK(functions.isEmulated(MicroInstruction((unsigned int) EmulatorFunctions::ESRB << F1_OFFSET)));
+}
+
+TEST_CASE("EmulatorFunctions restored from a snapshot has the STARTF software boot request it was saved with") {
+  const unsigned short softwareBoot = 0100000;
+  SRegisterFunctions   sRegisters(&ONE_K_RAM);
+  EmulatorFunctions    saved(&sRegisters, &NO_DISPATCH_PROM);
+  EmulatorFunctions    restored(&sRegisters, &NO_DISPATCH_PROM);
+  saved.executeF1(EmulatorFunctions::STARTF, softwareBoot);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.isSoftwareBootRequested());
 }
