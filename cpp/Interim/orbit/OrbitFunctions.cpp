@@ -73,6 +73,7 @@ bool OrbitFunctions::replacesLoadR(const MicroInstruction& instruction) const {
 }
 
 void OrbitFunctions::block() {
+  _orbit->block();
 }
 
 void OrbitFunctions::switchedTo() {

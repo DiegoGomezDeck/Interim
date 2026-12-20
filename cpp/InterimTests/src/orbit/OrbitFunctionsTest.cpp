@@ -6,6 +6,7 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "microcode/Task.hpp"
 #include "fakes/ROSAdapterFake.hpp"
 #include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
@@ -165,4 +166,16 @@ TEST_CASE("OrbitFunctions' OrbitROSCommand, F2 16B, sends the BUS to the adapter
   Registers            registers;
   functions.executeF2(withF2(OrbitFunctions::ORBITROSCMD), bitClock3002, &registers);
   CHECK(ros.commands() == std::vector<unsigned short>{bitClock3002});
+}
+
+TEST_CASE("OrbitFunctions' BLOCK, OrbitBlock (F1 3), clears RUN and with it the Orbit task's wakeup (Orbit guide 1.9 RUN)") {
+  const unsigned short printers = 04;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  OrbitFunctions       functions(&orbit);
+  orbit.startf(printers);
+  functions.block();
+  CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
 }
