@@ -1,6 +1,9 @@
 #ifndef DoverEngine_hpp
 #define DoverEngine_hpp
 
+#include "dover/DoverColdStart.hpp"
+#include "dover/DoverEngineState.hpp"
+#include "dover/DoverIdle.hpp"
 #include "dover/PrintingEngine.hpp"
 
 
@@ -16,9 +19,12 @@ private:
   static const int PRINT_REQUEST    = 1;
   static const int BEFORE_CS5       = 375;
 
-  int  _externalCommand1;
-  bool _printMode;
-  int  _scanLine;
+  DoverIdle         _idle;
+  DoverColdStart    _coldStart;
+  DoverEngineState* _state;
+  int               _externalCommand1;
+  bool              _printMode;
+  int               _scanLine;
 
 public:
   DoverEngine();
@@ -28,6 +34,8 @@ public:
   bool printMode() const;
 
   bool scanLine();
+
+  void coldStart();
 
   unsigned short statusWord(int word) const;
 

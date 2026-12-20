@@ -4,6 +4,9 @@
 
 
 DoverEngine::DoverEngine() :
+  _idle(),
+  _coldStart(),
+  _state(&_idle),
   _externalCommand1(0),
   _printMode(false),
   _scanLine(0)
@@ -12,14 +15,19 @@ DoverEngine::DoverEngine() :
 
 void DoverEngine::externalCommand1(int value) {
   if ((_externalCommand1 & PRINT_REQUEST) == 0 && (value & PRINT_REQUEST) != 0) {
-    _printMode = true;
-    _scanLine  = -BEFORE_CS5;
+    _state->printRequest(this);
   }
   _externalCommand1 = value;
 }
 
 bool DoverEngine::printMode() const {
   return _printMode;
+}
+
+void DoverEngine::coldStart() {
+  _printMode = true;
+  _scanLine  = -BEFORE_CS5;
+  _state     = &_coldStart;
 }
 
 bool DoverEngine::scanLine() {
