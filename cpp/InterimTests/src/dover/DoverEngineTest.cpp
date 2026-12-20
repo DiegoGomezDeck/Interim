@@ -12,3 +12,16 @@ TEST_CASE("DoverEngine reports the engine ready as Spruce's ROSCheck wants it, (
   CHECK(adapter.statusWord(10) == 0);
   CHECK(adapter.statusWord(11) == 0);
 }
+
+TEST_CASE("DoverEngine takes ExternalCommand1 60001B then 60000B, a rising low-order bit, as a PrintRequest that turns PrintMode on, bit 1 of status word 0 (Orbit guide 2.4, 3.2; SprucePrinDover.bcpl FeedASheet)") {
+  const unsigned short externalCommand1 = 060000;
+  const unsigned short printRequest     = 060001;
+  const unsigned short printMode        = 040000;
+  DoverEngine          engine;
+  TTLROSAdapter        adapter(&engine);
+  adapter.command(externalCommand1);
+  CHECK((adapter.statusWord(0) & printMode) == 0);
+  adapter.command(printRequest);
+  adapter.command(externalCommand1);
+  CHECK((adapter.statusWord(0) & printMode) == printMode);
+}

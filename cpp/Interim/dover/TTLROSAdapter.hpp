@@ -15,7 +15,9 @@ private:
   static const int SET_MOTOR_SPEED    = 3;
   static const int SET_LINE_SYNC      = 4;
   static const int SET_PAGE_SYNC      = 5;
+  static const int EXTERNAL_COMMAND_1 = 6;
   static const int SET_VIDEO_GATE     = 7;
+  static const int ROS_WORD           = 0;
   static const int COMMAND_WORD       = 1;
   static const int BIT_CLOCK_WORD     = 2;
   static const int MOTOR_SPEED_WORD   = 3;
@@ -33,6 +35,7 @@ private:
   static const int COMMAND_BEAM_ON    = 02;
   static const int TEST_MODE          = 01;
   static const int STATUS_BIT_1       = 040000;
+  static const int PRINT_MODE         = STATUS_BIT_1;
   static const int STATUS_BIT_2       = 020000;
   static const int STATUS_BIT_3       = 010000;
   static const int PACKETS_OK         = STATUS_BIT_3;

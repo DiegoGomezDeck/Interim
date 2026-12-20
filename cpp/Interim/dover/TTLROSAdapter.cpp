@@ -38,6 +38,9 @@ void TTLROSAdapter::command(unsigned short word) {
     case SET_PAGE_SYNC:
       _pageSyncDelay = argument;
       break;
+    case EXTERNAL_COMMAND_1:
+      _engine->externalCommand1(argument);
+      break;
     case SET_VIDEO_GATE:
       _videoGate = argument;
       break;
@@ -51,6 +54,8 @@ unsigned short TTLROSAdapter::statusWord(int word) const {
     return _engine->statusWord(word);
   }
   switch (word) {
+    case ROS_WORD:
+      return Word16::fromInt(_engine->printMode() ? PRINT_MODE : 0);
     case COMMAND_WORD:
       return _lastCommand;
     case BIT_CLOCK_WORD:

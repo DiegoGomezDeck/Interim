@@ -7,6 +7,10 @@ public:
   virtual ~PrintingEngine() {
   }
 
+  virtual void externalCommand1(int value) = 0;
+
+  virtual bool printMode() const = 0;
+
   virtual unsigned short statusWord(int word) const = 0;
 
 };
