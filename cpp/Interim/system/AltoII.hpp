@@ -30,26 +30,33 @@
 #include "microcode/Task.hpp"
 #include "timing/CycleClock.hpp"
 #include "timing/Scheduler.hpp"
+#include "trident/TridentController.hpp"
+#include "trident/TridentInputFunctions.hpp"
+#include "trident/TridentOutputFunctions.hpp"
+#include "trident/TridentPack.hpp"
 
 #include <string>
 
 
 class AltoII {
 private:
-  MainMemory* const  _mainMemory;
-  Processor          _processor;
-  Scheduler          _scheduler;
-  DiskController     _diskController;
-  KSECFunctions      _ksecFunctions;
-  KWDFunctions       _kwdFunctions;
-  EthernetController _ethernetController;
-  EthernetFunctions  _ethernetFunctions;
-  DisplayController  _displayController;
-  DWTFunctions       _dwtFunctions;
-  DHTFunctions       _dhtFunctions;
-  DVTFunctions       _dvtFunctions;
-  CURTFunctions      _curtFunctions;
-  MRTFunctions       _mrtFunctions;
+  MainMemory* const      _mainMemory;
+  Processor              _processor;
+  Scheduler              _scheduler;
+  DiskController         _diskController;
+  KSECFunctions          _ksecFunctions;
+  KWDFunctions           _kwdFunctions;
+  EthernetController     _ethernetController;
+  EthernetFunctions      _ethernetFunctions;
+  DisplayController      _displayController;
+  DWTFunctions           _dwtFunctions;
+  DHTFunctions           _dhtFunctions;
+  DVTFunctions           _dvtFunctions;
+  CURTFunctions          _curtFunctions;
+  MRTFunctions           _mrtFunctions;
+  TridentController      _tridentController;
+  TridentOutputFunctions _tridentOutputFunctions;
+  TridentInputFunctions  _tridentInputFunctions;
 
   void connectDevices();
 
@@ -69,6 +76,10 @@ public:
   const CycleClock* clock() const;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
+
+  void connectTrident();
+
+  void loadTridentPack(int drive, TridentPack* pack);
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 

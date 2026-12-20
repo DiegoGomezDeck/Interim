@@ -17,7 +17,10 @@ AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const Const
   _dhtFunctions(&_displayController),
   _dvtFunctions(&_displayController),
   _curtFunctions(&_displayController),
-  _mrtFunctions(&_displayController)
+  _mrtFunctions(&_displayController),
+  _tridentController(&_scheduler, _processor.priorityEncoder()),
+  _tridentOutputFunctions(&_tridentController),
+  _tridentInputFunctions(&_tridentController)
 {
   connectDevices();
 }
@@ -60,6 +63,17 @@ const CycleClock* AltoII::clock() const {
 
 void AltoII::loadPack(DiskUnit unit, DiskPack* pack) {
   _diskController.loadPack(unit, pack);
+}
+
+void AltoII::connectTrident() {
+  _processor.connectRAMRelated(Task::TRIDENT_OUTPUT, &_tridentOutputFunctions);
+  _processor.connectRAMRelated(Task::TRIDENT_INPUT, &_tridentInputFunctions);
+  _processor.connectSIOBoard(&_tridentController);
+  _tridentController.reset();
+}
+
+void AltoII::loadTridentPack(int drive, TridentPack* pack) {
+  _tridentController.loadPack(drive, pack);
 }
 
 TaskSpecificFunctions* AltoII::taskSpecificFunctions(Task task) const {

@@ -15,6 +15,7 @@
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
+#include "fakes/TridentPackFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
@@ -27,6 +28,7 @@
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
 #include "timing/CycleClock.hpp"
+#include "trident/TridentGeometry.hpp"
 
 
 static const AltoIIXMSystemType   ALTO_II_XM;
@@ -233,6 +235,92 @@ public:
     return address == 0 ? _esrb : _readS5;
   }
 };
+
+class TridentMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const unsigned int STARTF_FROM_R5 = 5u << 27 | 017u << 16 | 1u;
+  static const unsigned int TASK           = 2u << 16 | 1u;
+  static const unsigned int BLOCK          = 3u << 16 | 1u;
+  static const int          KSEC_START     = 4;
+
+  const MicroInstruction _startf;
+  const MicroInstruction _task;
+  const MicroInstruction _block;
+  const MicroInstruction _tridentOutput;
+
+public:
+  explicit TridentMicroInstructionMemoryFake(unsigned int tridentOutput) :
+  _startf(STARTF_FROM_R5),
+  _task(TASK),
+  _block(BLOCK),
+  _tridentOutput(tridentOutput)
+  {
+  }
+
+  const MicroInstruction& read(int address) const override {
+    if (address == 0) {
+      return _startf;
+    }
+    if (address == KSEC_START) {
+      return _block;
+    }
+    return address == 3 ? _tridentOutput : _task;
+  }
+};
+
+static const unsigned int   L_FROM_S5_AT_3       = 5u << 27 | 3u << 20 | 1u << 10 | 3u;
+static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+static const unsigned short RUN_ENABLE_ON        = 040;
+static const int            TRIDENT_START_CYCLES = 12;
+
+TEST_CASE("AltoII connects a Trident board on request: the emulator's STARTF with AC0 40B wakes task 3, RAM-related by the backpanel wiring, whose _SLOCATION reads S and whose L<- loads M (Trident memo section 4; manual 8.1)") {
+  const unsigned short                    word = 0123456;
+  const TridentMicroInstructionMemoryFake microcode(L_FROM_S5_AT_3);
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  XMMainMemory                            mainMemory(&devices);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.connectTrident();
+  alto.loadableRegisters().loadR(5, RUN_ENABLE_ON);
+  alto.loadableRegisters().loadS(0, 5, word);
+  alto.run(TRIDENT_START_CYCLES);
+  CHECK(alto.processor().currentTask()  == Task::TRIDENT_OUTPUT);
+  CHECK(alto.processor().registers().l() == word);
+  CHECK(alto.processor().registers().m() == word);
+}
+
+TEST_CASE("AltoII without a Trident board, as the standard Alto: the emulator's STARTF with AC0 40B signals no device and task 3 never runs (manual 1.0 options, appendix C)") {
+  const TridentMicroInstructionMemoryFake microcode(L_FROM_S5_AT_3);
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  XMMainMemory                            mainMemory(&devices);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  alto.loadableRegisters().loadR(5, RUN_ENABLE_ON);
+  alto.run(TRIDENT_START_CYCLES);
+  CHECK(alto.processor().currentTask() != Task::TRIDENT_OUTPUT);
+  CHECK_FALSE(alto.isHalted());
+}
+
+TEST_CASE("AltoII loads a Trident pack into a drive of its Trident board: STATUS in task 3 then shows drive 0 on line and ready, Not On-Line and Not Ready without it (Trident memo section 4)") {
+  const unsigned short                    notOnLineNotReady = 0006000;
+  const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  XMMainMemory                            emptyMemory(&devices);
+  XMMainMemory                            loadedMemory(&devices);
+  TridentPackFake                         pack(TridentGeometry::T80);
+  AltoII                                  empty(&microcode, &constants, &emptyMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoII                                  loaded(&microcode, &constants, &loadedMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  empty.connectTrident();
+  loaded.connectTrident();
+  loaded.loadTridentPack(0, &pack);
+  empty.loadableRegisters().loadR(5, RUN_ENABLE_ON);
+  loaded.loadableRegisters().loadR(5, RUN_ENABLE_ON);
+  empty.run(TRIDENT_START_CYCLES);
+  loaded.run(TRIDENT_START_CYCLES);
+  CHECK(empty.processor().registers().l()                         == notOnLineNotReady);
+  CHECK((loaded.processor().registers().l() & notOnLineNotReady) == 0);
+}
 
 TEST_CASE("AltoII connects the disk controller: its reset wakes KSEC, as RESET' sets STSKENA, so the TASK of the first microinstruction switches to it") {
   const TaskingMicroInstructionMemoryFake microcode;
