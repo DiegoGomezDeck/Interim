@@ -10,16 +10,18 @@ REPO="${SANDBOX}/repo"
 RUNS="${SANDBOX}/runs"
 STARTED_TOGETHER="${SANDBOX}/started-together"
 SDK_CPU="${REPO}/java/InterimSDK/src/com/consultar/interim/cpu"
+SDK_SHARED="${REPO}/java/InterimSDK/src/com/consultar/interim/shared"
 FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
 buildRepo() {
-   mkdir -p "${REPO}/java/InterimBabel/src" "${REPO}/cpp/Interim/words" "${REPO}/cpp/Interim/cpu" "${REPO}/cpp/Interim/disk"
+   mkdir -p "${REPO}/java/InterimBabel/src" "${REPO}/cpp/Interim/words" "${REPO}/cpp/Interim/cpu" "${REPO}/cpp/Interim/disk" "${REPO}/cpp/InterimShared"
    cp "${ROOT}/java/InterimBabel/convert.sh" "${REPO}/java/InterimBabel/"
-   touch "${REPO}/java/InterimBabel/src/InterimBabel.java" "${REPO}/cpp/Interim/words/Word16.cpp" "${REPO}/cpp/Interim/cpu/ALU.hpp" "${REPO}/cpp/Interim/disk/DiskController.cpp"
-   mkdir -p "${SDK_CPU}"
-   touch "${SDK_CPU}/ALU.java" "${SDK_CPU}/RemovedFromCore.java"
+   touch "${REPO}/java/InterimBabel/src/InterimBabel.java" "${REPO}/cpp/Interim/words/Word16.cpp" "${REPO}/cpp/Interim/cpu/ALU.hpp" "${REPO}/cpp/Interim/disk/DiskController.cpp" \
+      "${REPO}/cpp/InterimShared/Run.hpp"
+   mkdir -p "${SDK_CPU}" "${SDK_SHARED}"
+   touch "${SDK_CPU}/ALU.java" "${SDK_CPU}/RemovedFromCore.java" "${SDK_SHARED}/Run.java" "${SDK_SHARED}/RemovedFromShared.java"
 }
 
 installFakeJava() {
@@ -84,8 +86,8 @@ output="$(runConvert)" || status=$?
 [ "${status}" -eq 0 ] && [ "$(grep -c '^javac$' "${RUNS}")" == "1" ] && passed=yes || passed=no
 report "${passed}" "compiles InterimBabel once" "status ${status}, runs: $(cat "${RUNS}")"
 
-[ "$(grep '^end ' "${RUNS}" | sort | tr '\n' ' ')" == "end cpp/Interim/cpu end cpp/Interim/disk end cpp/Interim/words " ] && passed=yes || passed=no
-report "${passed}" "converts every core folder, each in its own Babel run" "runs: $(cat "${RUNS}")"
+[ "$(grep '^end ' "${RUNS}" | sort | tr '\n' ' ')" == "end cpp/Interim/cpu end cpp/Interim/disk end cpp/Interim/words end cpp/InterimShared " ] && passed=yes || passed=no
+report "${passed}" "converts every core folder and the shared runs folder, cpp/InterimShared, each in its own Babel run" "runs: $(cat "${RUNS}")"
 
 [ "$(sed -n 2,4p "${RUNS}" | grep -c '^start ')" == "3" ] && passed=yes || passed=no
 report "${passed}" "runs as many folders' conversions at the same time as CONVERSION_JOBS says, whatever the cores" "runs: $(cat "${RUNS}")"
@@ -98,6 +100,12 @@ report "${passed}" "removes the SDK's Java files whose C++ header is gone from t
 
 grep -qx "Removed java/InterimSDK/src/com/consultar/interim/cpu/RemovedFromCore.java: no cpp/Interim/cpu/RemovedFromCore.hpp" <<< "${output}" && passed=yes || passed=no
 report "${passed}" "says which Java files it removes and why" "${output}"
+
+[ ! -e "${SDK_SHARED}/RemovedFromShared.java" ] && [ -e "${SDK_SHARED}/Run.java" ] && passed=yes || passed=no
+report "${passed}" "removes the SDK's shared Java files whose C++ header is gone from cpp/InterimShared, and keeps the others" "$(ls "${SDK_SHARED}")"
+
+grep -qx "Removed java/InterimSDK/src/com/consultar/interim/shared/RemovedFromShared.java: no cpp/InterimShared/RemovedFromShared.hpp" <<< "${output}" && passed=yes || passed=no
+report "${passed}" "says which shared Java files it removes and why" "${output}"
 
 status=0
 output="$(FAILING_FOLDER=cpp/Interim/disk runConvert)" || status=$?

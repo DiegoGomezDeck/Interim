@@ -43,15 +43,15 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
 
 | Folder | What |
 |---|---|
-| `cpp/Interim` | The core, the only code Babel converts |
-| [`cpp/InterimShared`](cpp/InterimShared/README.md) | The runs every host and the Java SDK share: the run file, its JSON and the run lists |
+| `cpp/Interim` | The core, which Babel converts |
+| [`cpp/InterimShared`](cpp/InterimShared/README.md) | The runs every host and the Java SDK share: the run file, its JSON and the run lists, which Babel converts too |
 | [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
 | [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, input pacing, activity, panel layout |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
 | `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`) |
 | [`Emscripten`](Emscripten/README.md) | The web host and its run files |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
-| `java/InterimSDK` | The core converted to Java by Babel (`com.consultar.interim`) |
+| `java/InterimSDK` | The core and the shared runs converted to Java by Babel (`com.consultar.interim`, `com.consultar.interim.shared`) |
 | `java/InterimBabel` | The Babel conversion for Interim |
 | [`resources`](resources/README.md) | ROMs, disks and archives, fetched locally, never in git |
 | `tools` | Download, run-list and bundling scripts, and the tests of every script |
@@ -68,7 +68,7 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
   run's info, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad and iPhone.
 - **InterimHost** ([cpp/InterimHost/README.md](cpp/InterimHost/README.md)): the portable C++ both hosts share, tested
   with the rest.
-- **Java**: only the SDK for now. `./convert.sh` regenerates `java/InterimSDK` from the core and `./java-compile.sh`
+- **Java**: only the SDK for now. `./convert.sh` regenerates `java/InterimSDK` from the core and the shared runs and `./java-compile.sh`
   compiles it; there is no Java host yet.
 
 ## Disk images, ROMs and documents

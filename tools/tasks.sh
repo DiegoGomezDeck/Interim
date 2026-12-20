@@ -334,12 +334,12 @@ testReleaseIfChanged() {
 }
 
 regenerateJavaIfChanged() {
-   if changesAny "$1" cpp/Interim/ java/; then
+   if changesAny "$1" cpp/Interim/ cpp/InterimShared/ java/; then
       timedStep "Java conversion" convertToJava \
          && timedStep "Java compile" compileJava \
          && timedStep "Java SDK commit" commitRegeneratedJava "$2"
    else
-      echo "No change in cpp/Interim/ nor java/: the Java SDK is not regenerated."
+      echo "No change in cpp/Interim/, cpp/InterimShared/ nor java/: the Java SDK is not regenerated."
    fi
 }
 

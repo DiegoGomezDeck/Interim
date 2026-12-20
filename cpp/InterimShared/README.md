@@ -1,7 +1,8 @@
 # InterimShared
 
 The runs every host and the Java SDK share: what a run file says and the lists of runs a host shows. Written in the
-subset of C++ Babel converts, as `cpp/Interim` is; it includes nothing from the core, the platform code or the hosts.
+subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./convert.sh` into
+`com.consultar.interim.shared`; it includes nothing from the core, the platform code or the hosts.
 
 - `RunCatalogue`: the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/InterimPlatform` reads a folder on the
   device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without `index.json`; a run it
@@ -22,7 +23,8 @@ subset of C++ Babel converts, as `cpp/Interim` is; it includes nothing from the 
   and `controlRAM` as the names the file gives; `SystemName` and `ControlRAMSize` in `cpp/InterimHost` turn them into
   the core's objects. `RunText` details a run as the web launcher's chips do.
 - `SharedConversions`: the only casts that lose bits, as `words/Conversions` is in the core, between the `int` indexes
-  the classes count with and the `size_t` of the standard containers, and between a `char` and its code.
+  the classes count with and the `size_t` of the standard containers, and between a `char` and its code. Babel exempts
+  it from its lossy cast rule.
 
 Used by `cpp/InterimTests` (its tests are in `src/shared/`), by the Emscripten host and by the iOS app. The folder is
 flat, and so is its include root (`-I cpp/InterimShared`): `#include "RunJSON.hpp"`.

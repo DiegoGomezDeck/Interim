@@ -171,7 +171,7 @@ git -C ${ROOT} push" \
    "applyPatches only applies and pushes patches that change nothing in cpp/, java/, Emscripten/, tools/, iOS/ nor the root scripts"
 assertOutput "No change in tools/, iOS/ nor the root scripts: the tools tests are skipped.
 No change in cpp/: the release tests are skipped.
-No change in cpp/Interim/ nor java/: the Java SDK is not regenerated.
+No change in cpp/Interim/, cpp/InterimShared/ nor java/: the Java SDK is not regenerated.
 No change in cpp/ nor Emscripten/: the wasm is not built nor tested." \
    "applyPatches says which steps it skips"
 
@@ -204,13 +204,26 @@ git -C ${ROOT} commit -m Regenerate the Java SDK
 git -C ${ROOT} push" \
    "applyPatches only regenerates the Java SDK for patches that change only java/"
 
+CHANGED_FILES="cpp/InterimShared/RunJSON.cpp" JAVA_CHANGED_STATUS=1 runApplyPatches tmp/runs.mbox "Regenerate the Java SDK"
+assertRecorded "$(landingOf tmp/runs.mbox)
+runTests release
+convertToJava
+compileJava
+git -C ${ROOT} add java
+git -C ${ROOT} diff --cached --quiet -- java
+git -C ${ROOT} commit -m Regenerate the Java SDK
+CONTAINER_RUNTIME=docker buildWasm
+CONTAINER_RUNTIME=docker testWasm release
+git -C ${ROOT} push" \
+   "applyPatches regenerates the Java SDK for patches that change cpp/InterimShared/, which Babel converts too"
+
 CHANGED_FILES="cpp/InterimTests/src/cpu/ALUTest.cpp" runApplyPatches tmp/tests.mbox "Regenerate the Java SDK"
 assertRecorded "$(landingOf tmp/tests.mbox)
 runTests release
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
-   "applyPatches does not regenerate the Java SDK for patches outside cpp/Interim/, which Babel converts"
+   "applyPatches does not regenerate the Java SDK for patches outside cpp/Interim/ and cpp/InterimShared/, which Babel converts"
 
 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox "Regenerate the Java SDK"
 assertTimes "apply-patches: all steps started at epoch 1000

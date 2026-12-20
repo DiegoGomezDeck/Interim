@@ -13,14 +13,16 @@ import com.consultar.babel.rules.*;
 
 public class InterimBabel {
 
-   private static final Path   CPP          = Paths.get("cpp");
-   private static final Path   CORE         = CPP.resolve("Interim");
-   private static final String CORE_PACKAGE = "com.consultar.interim";
-   private static final Path   SDK_SOURCES  = Paths.get("java", "InterimSDK", "src");
+   private static final Path   CPP            = Paths.get("cpp");
+   private static final Path   CORE           = CPP.resolve("Interim");
+   private static final Path   SHARED         = CPP.resolve("InterimShared");
+   private static final String CORE_PACKAGE   = "com.consultar.interim";
+   private static final String SHARED_PACKAGE = CORE_PACKAGE + ".shared";
+   private static final Path   SDK_SOURCES    = Paths.get("java", "InterimSDK", "src");
 
    private static ParserOptions createParserOptions(final Path root) throws IOException {
       final List<String>      defines           = List.of();
-      final List<Path>        includes          = List.of(CORE);
+      final List<Path>        includes          = List.of(CORE, SHARED);
       final ConditionalMacros conditionalMacros = new ConditionalMacros("C_CODE", "JAVA_CODE");
       final ClangWarnings     clangWarnings     = ClangWarnings.FAIL;
       final List<String>      warningFlags      = WarningFlags.read(root.resolve(CPP.resolve("warning-flags.rsp")));
@@ -35,7 +37,8 @@ public class InterimBabel {
             new SameNameSourceConvention("GlobalMembers"));
       final BabelOptimizations optimizations  = new BabelOptimizations().omitsSuperfluousDispose();
       final Path               words          = CORE.resolve("words");
-      final List<Path>         castExemptions = List.of(words.resolve("Conversions.hpp"), words.resolve("Conversions.cpp"));
+      final List<Path>         castExemptions = List.of(words.resolve("Conversions.hpp"), words.resolve("Conversions.cpp"),
+            SHARED.resolve("SharedConversions.hpp"), SHARED.resolve("SharedConversions.cpp"));
       return new TranslationOptions(rules, conventions, optimizations, castExemptions);
    }
 
@@ -51,21 +54,33 @@ public class InterimBabel {
    }
 
    private static String javaPackageOf(final Path folder) {
-      final Path relative = CORE.relativize(folder);
-      if (relative.toString().isEmpty()) {
-         return CORE_PACKAGE;
+      if (folder.startsWith(SHARED)) {
+         return javaPackageOf(SHARED_PACKAGE, SHARED.relativize(folder));
       }
-      final StringBuilder javaPackage = new StringBuilder(CORE_PACKAGE);
+      return javaPackageOf(CORE_PACKAGE, CORE.relativize(folder));
+   }
+
+   private static String javaPackageOf(final String rootPackage, final Path relative) {
+      if (relative.toString().isEmpty()) {
+         return rootPackage;
+      }
+      final StringBuilder javaPackage = new StringBuilder(rootPackage);
       for (final Path name : relative) {
          javaPackage.append('.').append(name);
       }
       return javaPackage.toString();
    }
 
-   private static List<Path> coreFolders(final Path root) throws IOException {
-      try (Stream<Path> paths = Files.walk(root.resolve(CORE))) {
+   private static List<Path> foldersUnder(final Path root, final Path top) throws IOException {
+      try (Stream<Path> paths = Files.walk(root.resolve(top))) {
          return paths.filter(Files::isDirectory).map(root::relativize).sorted().collect(Collectors.toList());
       }
+   }
+
+   private static List<Path> convertedFolders(final Path root) throws IOException {
+      final List<Path> folders = new ArrayList<>(foldersUnder(root, CORE));
+      folders.addAll(foldersUnder(root, SHARED));
+      return folders;
    }
 
    private static List<BabelPackage> createPackages(final List<Path> folders) {
@@ -123,11 +138,11 @@ public class InterimBabel {
       System.out.println("-----------------");
 
       if (args.length < 1) {
-         throw new RuntimeException("Usage: InterimBabel <Interim root folder> [<core folder>...]");
+         throw new RuntimeException("Usage: InterimBabel <Interim root folder> [<core or shared folder>...]");
       }
 
       final Path       root    = Paths.get(args[0]).toAbsolutePath().normalize();
-      final List<Path> folders = coreFolders(root);
+      final List<Path> folders = convertedFolders(root);
       for (final Path folder : foldersToConvert(args, folders)) {
          convert(root, folders, folder);
       }
