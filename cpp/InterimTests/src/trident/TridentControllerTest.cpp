@@ -8,24 +8,28 @@
 #include "trident/TridentGeometry.hpp"
 
 
-static const unsigned short RUN_ENABLE_OFF  = 020;
-static const unsigned short RUN_ENABLE_ON   = 040;
-static const unsigned short SOFTWARE_BOOT   = 0100000;
-static const unsigned short NOT_SELECTED    = 0010000;
-static const unsigned short NOT_ON_LINE     = 0004000;
-static const unsigned short NOT_READY       = 0002000;
-static const unsigned short HEAD_OVERFLOW   = 0040000;
-static const unsigned short DEVICE_CHECK    = 0020000;
-static const unsigned short SECTOR_COUNT    = 017;
-static const long long      SECTOR_NS       = 1851851;
-static const long long      CYCLE_NS        = 170;
-static const int            SECTOR_CYCLES   = 10894;
-static const int            WORD_CYCLES     = 5;
-static const unsigned short SET_DRIVE       = 077400;
-static const unsigned short SET_HEAD        = 030000;
-static const unsigned short SET_CYLINDER    = 050000;
-static const unsigned short CONTROL         = 010000;
-static const unsigned short WAIT_FOR_SECTOR = 0100000;
+static const unsigned short RUN_ENABLE_OFF   = 020;
+static const unsigned short RUN_ENABLE_ON    = 040;
+static const unsigned short SOFTWARE_BOOT    = 0100000;
+static const unsigned short NOT_SELECTED     = 0010000;
+static const unsigned short NOT_ON_LINE      = 0004000;
+static const unsigned short NOT_READY        = 0002000;
+static const unsigned short HEAD_OVERFLOW    = 0040000;
+static const unsigned short DEVICE_CHECK     = 0020000;
+static const unsigned short SECTOR_COUNT     = 017;
+static const long long      SECTOR_NS        = 1851851;
+static const long long      CYCLE_NS         = 170;
+static const int            SECTOR_CYCLES    = 10894;
+static const int            WORD_CYCLES      = 5;
+static const unsigned short SET_DRIVE        = 077400;
+static const unsigned short SET_HEAD         = 030000;
+static const unsigned short SET_CYLINDER     = 050000;
+static const unsigned short CONTROL          = 010000;
+static const unsigned short WAIT_FOR_SECTOR  = 0100000;
+static const unsigned short READ             = 0100;
+static const int            READ_WORD_CYCLES = 10;
+static const unsigned short INPUT_LATE       = 0000200;
+static const unsigned short COMPARE_ERROR    = 0000100;
 
 static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -390,4 +394,167 @@ TEST_CASE("TridentController's RESET clears the selected drive's errors ('RESET 
   controller.drive(0)->setHead(5);
   controller.resetInputAndErrors();
   CHECK((controller.status() & (HEAD_OVERFLOW | DEVICE_CHECK)) == 0);
+}
+
+static TridentPackFake* headerOnSector1(TridentPackFake* pack) {
+  pack->write(0, 0, 1, DiskRecord::HEADER, 0, 0123);
+  pack->write(0, 0, 1, DiskRecord::HEADER, 1, 0456);
+  return pack;
+}
+
+TEST_CASE("TridentController's Read, the Control tag's 100B, reads a word of the sector's header every 1653 ns, a 1120th of the sector, as many as the data word after the tag less one, then 4 zero words for the checksum and ECC, into its input FIFO (TriConBody.mu 'KDTA_ LAST1 SEND WORD COUNT+1', R-EXIT2 'READ IN 2 EXTRA WORDS'; Trident memo section 7; P13)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, headerOnSector1(&pack));
+  controller.reset();
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  run(scheduler, WORD_CYCLES + READ_WORD_CYCLES - 1);
+  CHECK(controller.inputCount() == 0);
+  scheduler.cycle();
+  CHECK(controller.inputCount() == 1);
+  run(scheduler, 6 * READ_WORD_CYCLES);
+  CHECK(controller.inputCount() == 6);
+  CHECK(controller.takeInput() == 0123);
+  CHECK(controller.takeInput() == 0456);
+  for (int word = 0; word < 4; word++) {
+    CHECK(controller.takeInput() == 0);
+  }
+}
+
+TEST_CASE("TridentController wakes the input task while its input FIFO holds 4 words or more (TriConBody.mu 'Wakeup control'; Trident memo section 7)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  run(scheduler, WORD_CYCLES + 4 * READ_WORD_CYCLES - 1);
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_INPUT));
+  scheduler.cycle();
+  CHECK(wakeups.hasWakeup(Task::TRIDENT_INPUT));
+  controller.takeInput();
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_INPUT));
+}
+
+TEST_CASE("TridentController reads the header, the label and then the data of a sector, a Read each, and the sector pulse starts the next sector at its header; output words wait while it reads (Trident memo section 3)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  pack.write(0, 0, 1, DiskRecord::HEADER, 0, 0111);
+  pack.write(0, 0, 1, DiskRecord::LABEL,  0, 0222);
+  pack.write(0, 0, 1, DiskRecord::DATA,   0, 0333);
+  pack.write(0, 0, 2, DiskRecord::HEADER, 0, 0444);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  for (int record = 0; record < 3; record++) {
+    controller.loadTag(CONTROL | READ);
+    controller.loadData(2);
+  }
+  run(scheduler, 3 * (WORD_CYCLES + 6 * READ_WORD_CYCLES));
+  CHECK(controller.inputCount() == 15);
+  CHECK(controller.takeInput() == 0111);
+  for (int word = 1; word < 5; word++) {
+    controller.takeInput();
+  }
+  CHECK(controller.takeInput() == 0222);
+  for (int word = 1; word < 5; word++) {
+    controller.takeInput();
+  }
+  CHECK(controller.takeInput() == 0333);
+  for (int word = 1; word < 5; word++) {
+    controller.takeInput();
+  }
+  runUntil(scheduler, pulseCycle(1));
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(2);
+  run(scheduler, WORD_CYCLES + 6 * READ_WORD_CYCLES);
+  CHECK(controller.takeInput() == 0444);
+}
+
+TEST_CASE("TridentController compares the words it reads with the data words after the count, the first two always and then until a zero word, and a difference raises Compare Error (TriConBody.mu CHECK 'the first two words of a block are always checked, followed by additional words until a zero word'; Trident memo section 4 bit 9)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, headerOnSector1(&pack));
+  controller.reset();
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  controller.loadData(0123);
+  controller.loadData(0456);
+  run(scheduler, WORD_CYCLES + 7 * READ_WORD_CYCLES);
+  CHECK((controller.status() & COMPARE_ERROR) == 0);
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  controller.loadData(0);
+  controller.loadData(0457);
+  run(scheduler, WORD_CYCLES + 7 * READ_WORD_CYCLES);
+  CHECK((controller.status() & COMPARE_ERROR) == COMPARE_ERROR);
+  CHECK(controller.inputCount() == 12);
+}
+
+TEST_CASE("TridentController raises Input Late when a word comes with its input FIFO full of 16, and loses the word (Trident memo section 4 bit 8; TriConBody.mu)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, headerOnSector1(&pack));
+  controller.reset();
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(14);
+  run(scheduler, WORD_CYCLES + 16 * READ_WORD_CYCLES);
+  CHECK(controller.inputCount() == 16);
+  CHECK((controller.status() & INPUT_LATE) == 0);
+  run(scheduler, READ_WORD_CYCLES);
+  CHECK(controller.inputCount() == 16);
+  CHECK((controller.status() & INPUT_LATE) == INPUT_LATE);
+  CHECK(controller.takeInput() == 0123);
+}
+
+TEST_CASE("TridentController's Read raises Device Check and reads nothing while the drive is not ready, as ContrAlto 2 does") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.loadTag(SET_CYLINDER | 100);
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  run(scheduler, 2 * WORD_CYCLES + 7 * READ_WORD_CYCLES);
+  CHECK(controller.inputCount() == 0);
+  CHECK(controller.drive(0)->hasDeviceCheck());
+}
+
+TEST_CASE("TridentController's RESET empties the input FIFO, taking the input task's wakeup away, and clears Input Late and Compare Error ('RESET INPUT FIFO & CLR ERRORS', TriConBody.mu NO-R/W 'RESET defines the input FIFO as empty')") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, headerOnSector1(&pack));
+  controller.reset();
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(14);
+  controller.loadData(0124);
+  run(scheduler, WORD_CYCLES + 18 * READ_WORD_CYCLES);
+  CHECK((controller.status() & (INPUT_LATE | COMPARE_ERROR)) == (INPUT_LATE | COMPARE_ERROR));
+  controller.resetInputAndErrors();
+  CHECK(controller.inputCount() == 0);
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_INPUT));
+  CHECK((controller.status() & (INPUT_LATE | COMPARE_ERROR)) == 0);
+}
+
+TEST_CASE("TridentController gives 0 for a word taken from an empty input FIFO, as ContrAlto 2 does") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentController controller(&scheduler, &wakeups);
+  controller.reset();
+  CHECK(controller.takeInput() == 0);
+  CHECK(controller.inputCount() == 0);
 }

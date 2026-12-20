@@ -8,7 +8,9 @@
 #include "trident/TridentOutputFIFO.hpp"
 #include "trident/TridentOutputWordTime.hpp"
 #include "trident/TridentPack.hpp"
+#include "trident/TridentReadWordTime.hpp"
 #include "trident/TridentSectorPulse.hpp"
+#include "words/WordFIFO.hpp"
 
 
 class TridentController : public SIOBoard {
@@ -25,9 +27,15 @@ private:
   static const unsigned short NOT_SELECTED             = 0010000;
   static const unsigned short NOT_ON_LINE              = 0004000;
   static const unsigned short NOT_READY                = 0002000;
+  static const unsigned short INPUT_LATE               = 0000200;
+  static const unsigned short COMPARE_ERROR            = 0000100;
   static const unsigned short SECTOR_COUNT             = 017;
   static const long long      COMMAND_WORD_NANOSECONDS = SECTOR_NANOSECONDS / 2240;
+  static const long long      READ_WORD_NANOSECONDS    = SECTOR_NANOSECONDS / 1120;
   static const int            OUTPUT_WAKEUP_WORDS      = 12;
+  static const int            INPUT_WAKEUP_WORDS       = 4;
+  static const int            ECC_WORDS                = 4;
+  static const int            ALWAYS_COMPARED_WORDS    = 2;
   static const unsigned short WAIT_FOR_SECTOR          = 0100000;
   static const unsigned short TAG_ENABLE               = 010000;
   static const unsigned short TAG_COMMAND              = 060000;
@@ -43,6 +51,7 @@ private:
   static const unsigned short HEAD_SELECT              = 04;
   static const unsigned short DEVICE_CHECK_RESET       = 010;
   static const unsigned short RESET_HEAD_REGISTER      = 020;
+  static const unsigned short READ                     = 0100;
 
   Scheduler* const       _scheduler;
   PriorityEncoder* const _wakeups;
@@ -50,12 +59,23 @@ private:
   TridentDrive*          _drives[DRIVES];
   TridentOutputFIFO      _output;
   TridentOutputWordTime  _outputWordTime;
+  WordFIFO               _input;
+  TridentReadWordTime    _readWordTime;
   int                    _selectedDrive;
   int                    _sector;
   bool                   _runEnable;
   bool                   _outputHeld;
   bool                   _waitingForSector;
   bool                   _waitingForEmpty;
+  bool                   _reading;
+  bool                   _readCounted;
+  int                    _readWords;
+  int                    _readIndex;
+  int                    _record;
+  int                    _comparedWords;
+  bool                   _compareDone;
+  bool                   _inputLate;
+  bool                   _compareError;
 
   bool selectsADrive() const;
 
@@ -76,6 +96,18 @@ private:
   void executeTag(unsigned short tag);
 
   void executeControl(unsigned short tag);
+
+  void startRead();
+
+  void readWord();
+
+  void compare(unsigned short word);
+
+  void endRead();
+
+  void loadInput(unsigned short word);
+
+  void updateInputWakeup();
 
 public:
   TridentController(Scheduler* scheduler, PriorityEncoder* wakeups);
@@ -103,6 +135,12 @@ public:
   void loadData(unsigned short word);
 
   void outputWordTime();
+
+  void readWordTime();
+
+  int inputCount() const;
+
+  unsigned short takeInput();
 
   void waitForSector();
 
