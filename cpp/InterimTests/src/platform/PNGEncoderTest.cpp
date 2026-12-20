@@ -73,3 +73,15 @@ TEST_CASE("PNGEncoder splits the scanlines into stored blocks of at most 65535 b
   CHECK(png[secondBlockAt] == 1);
   CHECK(png[secondBlockAt + 1] + 256 * png[secondBlockAt + 2] == 2 * height - 65535);
 }
+
+TEST_CASE("PNGEncoder given the pixels per metre writes them in a pHYs chunk after IHDR, the same along both axes, the metre as its unit (PNG spec, ISO 15948, 11.3.5.3)") {
+  const int                        pixelsPerMetre = 15118;
+  const std::vector<unsigned char> white          = { 0x80 };
+  const std::vector<unsigned char> physical       = { 'p', 'H', 'Y', 's', 0, 0, 0x3B, 0x0E, 0, 0, 0x3B, 0x0E, 1 };
+  const size_t                     phys           = 8 + 25;
+  const std::vector<unsigned char> png            = PNGEncoder::encode(1, 1, pixelsPerMetre, white);
+  CHECK(bigEndian(png, phys) == physical.size() - 4);
+  CHECK(slice(png, phys + 4, physical.size()) == physical);
+  CHECK(bigEndian(png, phys + 4 + physical.size()) == crcOf(physical));
+  CHECK(slice(png, phys + 4 + physical.size() + 8, 4) == bytesOf("IDAT"));
+}

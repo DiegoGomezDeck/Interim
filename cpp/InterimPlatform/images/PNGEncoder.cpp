@@ -10,9 +10,22 @@ std::vector<unsigned char> PNGEncoder::encode(int width, int height, const std::
   PNGEncoder encoder;
   encoder._png.assign(SIGNATURE, SIGNATURE + SIGNATURE_BYTES);
   encoder.appendChunk("IHDR", header(width, height));
-  encoder.appendChunk("IDAT", zlibStream(scanlines(width, height, rows)));
-  encoder.appendChunk("IEND", std::vector<unsigned char>());
+  encoder.appendImage(width, height, rows);
   return encoder._png;
+}
+
+std::vector<unsigned char> PNGEncoder::encode(int width, int height, int pixelsPerMetre, const std::vector<unsigned char>& rows) {
+  PNGEncoder encoder;
+  encoder._png.assign(SIGNATURE, SIGNATURE + SIGNATURE_BYTES);
+  encoder.appendChunk("IHDR", header(width, height));
+  encoder.appendChunk("pHYs", physicalDimensions(pixelsPerMetre));
+  encoder.appendImage(width, height, rows);
+  return encoder._png;
+}
+
+void PNGEncoder::appendImage(int width, int height, const std::vector<unsigned char>& rows) {
+  appendChunk("IDAT", zlibStream(scanlines(width, height, rows)));
+  appendChunk("IEND", std::vector<unsigned char>());
 }
 
 std::vector<unsigned char> PNGEncoder::header(int width, int height) {
@@ -25,6 +38,14 @@ std::vector<unsigned char> PNGEncoder::header(int width, int height) {
   header.push_back(ADAPTIVE_FILTERING);
   header.push_back(NO_INTERLACE);
   return header;
+}
+
+std::vector<unsigned char> PNGEncoder::physicalDimensions(int pixelsPerMetre) {
+  std::vector<unsigned char> dimensions;
+  appendBigEndian(dimensions, (unsigned int) pixelsPerMetre);
+  appendBigEndian(dimensions, (unsigned int) pixelsPerMetre);
+  dimensions.push_back(METRE);
+  return dimensions;
 }
 
 std::vector<unsigned char> PNGEncoder::scanlines(int width, int height, const std::vector<unsigned char>& rows) {
