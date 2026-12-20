@@ -4,6 +4,8 @@
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class AltoIIMemoryInterface : public MemoryInterface {
@@ -50,6 +52,10 @@ public:
   unsigned short readMD();
 
   void loadMD(unsigned short word);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

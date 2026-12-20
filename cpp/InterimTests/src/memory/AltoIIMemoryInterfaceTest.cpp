@@ -5,12 +5,14 @@
 #include "memory/AltoIIMemoryInterface.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static IOAreaFake NO_DEVICES;
 static const bool NORMAL      = false;
 static const bool EXTENDED    = true;
 static const bool NOT_REFRESH = false;
+static const bool REFRESH     = true;
 
 static void advance(AltoIIMemoryInterface& memoryInterface, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -286,4 +288,67 @@ TEST_CASE("AltoIIMemoryInterface wakes PART in cycle 4 of a reference whose doub
   CHECK(part.wakeups() == 0);
   advance(memoryInterface, wakeup - dataPhase);
   CHECK(part.wakeups() == 1);
+}
+
+TEST_CASE("AltoIIMemoryInterface restored from a snapshot in the middle of a reference ends it as saved: MAR, the task and its extended bank, the cycle and the words fetched") {
+  const unsigned short  address      = 01235;
+  const unsigned short  other        = 01234;
+  const unsigned short  first        = 0111111;
+  const unsigned short  second       = 0122222;
+  const int             dwtBank      = 0177740 + 011;
+  const unsigned short  extendedBank = 1;
+  const int             saving       = 4;
+  const int             fetch        = 5;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface saved(&memory);
+  AltoIIMemoryInterface restored(&memory);
+  memory.write(dwtBank, extendedBank);
+  memory.write(address, first, Task::DWT, EXTENDED);
+  memory.write(other, second, Task::DWT, EXTENDED);
+  saved.loadMAR(address, Task::DWT, EXTENDED, NOT_REFRESH);
+  cycleTo(saved, saving);
+  memory.write(address, 0, Task::DWT, EXTENDED);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.mar() == address);
+  CHECK(!restored.isReadyForMAR());
+  CHECK(!restored.isReadyForReadMD());
+  advance(restored, fetch - saving);
+  CHECK(restored.readMD() == first);
+  restored.cycle();
+  CHECK(restored.readMD() == second);
+  restored.cycle();
+  CHECK(restored.isReadyForMAR());
+}
+
+TEST_CASE("AltoIIMemoryInterface restored from a snapshot between the two MD<- of a double word store writes the other word next") {
+  const unsigned short  address = 01234;
+  const unsigned short  other   = 01235;
+  const unsigned short  word    = 0133333;
+  const int             store   = 3;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface saved(&memory);
+  AltoIIMemoryInterface restored(&memory);
+  saved.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(saved, store);
+  saved.loadMD(0);
+  SnapshotCopy::copy(saved, &restored);
+  restored.cycle();
+  restored.loadMD(word);
+  CHECK(memory.read(other) == word);
+}
+
+TEST_CASE("AltoIIMemoryInterface restored from a snapshot before the data phase of a refresh ends it as a refresh, which leaves MEAR as it was (AIM 217173G sheet 13 HLATCH)") {
+  const unsigned short  mear      = 0177024;
+  const unsigned short  address   = 01234;
+  const unsigned short  zero      = 0;
+  const int             saving    = 2;
+  const int             dataPhase = 3;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface saved(&memory);
+  AltoIIMemoryInterface restored(&memory);
+  saved.loadMAR(address, Task::EMULATOR, NORMAL, REFRESH);
+  cycleTo(saved, saving);
+  SnapshotCopy::copy(saved, &restored);
+  advance(restored, dataPhase - saving);
+  CHECK(memory.read(mear) == zero);
 }

@@ -79,3 +79,27 @@ void AltoIIMemoryInterface::loadMD(unsigned short word) {
   }
   _mainMemory->write(takeOtherWord() ? otherAddress() : _mar, word, _task, _extended);
 }
+
+void AltoIIMemoryInterface::saveTo(SnapshotWriter* writer) const {
+  writer->writeWord(_mar);
+  writer->writeInt((int) _task);
+  writer->writeBool(_extended);
+  writer->writeBool(_refresh);
+  writer->writeBool(_referencing);
+  writer->writeInt(_cycle);
+  writer->writeWord(_firstWord);
+  writer->writeWord(_otherWord);
+  writer->writeBool(_nextIsOtherWord);
+}
+
+void AltoIIMemoryInterface::restoreFrom(SnapshotReader* reader) {
+  _mar             = reader->readWord();
+  _task            = (Task) reader->readInt();
+  _extended        = reader->readBool();
+  _refresh         = reader->readBool();
+  _referencing     = reader->readBool();
+  _cycle           = reader->readInt();
+  _firstWord       = reader->readWord();
+  _otherWord       = reader->readWord();
+  _nextIsOtherWord = reader->readBool();
+}
