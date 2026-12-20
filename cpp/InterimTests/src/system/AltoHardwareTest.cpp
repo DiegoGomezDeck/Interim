@@ -434,7 +434,7 @@ TEST_CASE("AltoHardware connects the parity task: a double-bit error MECR[13] re
   CHECK(!alto.isHalted());
 }
 
-TEST_CASE("AltoHardware connects the display controller: its first vertical blank scanline, at the end of cycle 3912, wakes MRT and CURT, as its CLRBUF wakes CURT (216339G sheet 7 a30c, a30d), and a TASK switches to CURT, task 10, ahead of MRT, task 8, in priority; the screen it shows starts unlit (Interim 3f3aaaf switched to MRT, CURT not woken in the vertical blank)") {
+TEST_CASE("AltoHardware connects the display controller: its first vertical blank scanline's CLRBUF, at the end of cycle 3912, wakes CURT (216339G sheet 7 a30c, a30d), and a TASK switches to CURT, task 10; the screen it shows starts unlit (Interim 3f3aaaf switched to MRT, CURT not woken in the vertical blank)") {
   const int                               firstVerticalBlankScanline = 3912;
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
@@ -450,10 +450,10 @@ TEST_CASE("AltoHardware connects the display controller: its first vertical blan
   CHECK(alto.frameBuffer().isBlack(0, 0));
 }
 
-TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops the processor's system clock: with an RDRAM in every emulator microinstruction the emulator runs one microinstruction every 2 cycles after the first two, as each stopped cycle follows the microinstruction after an RDRAM, and the display still wakes MRT at the end of cycle 3912 (manual 8.8 caveat 1; 217812E CRAM3K sh.8)") {
-  const int                             firstVerticalBlankScanline = 3912;
-  const int                             addressCount               = 1024;
-  const int                             cycles                     = firstVerticalBlankScanline;
+TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops the processor's system clock: with an RDRAM in every emulator microinstruction the emulator runs one microinstruction every 2 cycles after the first two, as each stopped cycle follows the microinstruction after an RDRAM, and the display still wakes MRT at the end of cycle 3940, at the first HSYNC's fall (manual 8.8 caveat 1; 217812E CRAM3K sh.8; 216339G sheet 12 a8b, a18g, a21c; Interim 685c2bc 3912, with CLRBUF)") {
+  const int                             firstHSYNCEnd = 3940;
+  const int                             addressCount  = 1024;
+  const int                             cycles        = firstHSYNCEnd;
   const RDRAMMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake       constants;
   IOAreaFake                            devices;

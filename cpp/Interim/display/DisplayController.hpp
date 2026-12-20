@@ -4,6 +4,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "display/DisplayFIFO.hpp"
 #include "display/DisplayHorizontalBlank.hpp"
+#include "display/DisplayHorizontalSync.hpp"
 #include "display/DisplayVerticalBlankScanline.hpp"
 #include "display/DisplayWordTime.hpp"
 #include "display/FrameBuffer.hpp"
@@ -27,6 +28,9 @@ private:
   static const int       EVEN_FIELD_BLANK_SCANLINES   = 33;
   static const int       ODD_FIELD_BLANK_SCANLINES    = 34;
   static const int       FIELD_SCANLINE_STEP          = 2;
+  static const int       SCANLINE_STATES              = 32;
+  static const int       HSYNC_END_STATES             = 4;
+  static const long long HSYNC_END_NANOSECONDS        = HSYNC_END_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
 
   static const Word16Field LOW_RES;
   static const Word16Field WHITE_ON_BLACK;
@@ -35,6 +39,7 @@ private:
   PriorityEncoder* const       _wakeups;
   DisplayVerticalBlankScanline _verticalBlankScanline;
   DisplayHorizontalBlank       _horizontalBlank;
+  DisplayHorizontalSync        _horizontalSync;
   DisplayWordTime              _wordTime;
   DisplayFIFO                  _fifo;
   FrameBuffer                  _frameBuffer;
@@ -61,7 +66,7 @@ private:
 
   void checkDWTWakeup();
 
-  void wakeMRT();
+  void startHorizontalSync(long long skew);
 
   void wakeCURT();
 
@@ -111,6 +116,8 @@ public:
   void removeWakeup(Task task);
 
   void verticalBlankScanline(long long skew);
+
+  void horizontalSyncEnd();
 
   void horizontalBlankEnd();
 

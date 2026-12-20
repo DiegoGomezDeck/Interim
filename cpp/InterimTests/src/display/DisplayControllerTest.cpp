@@ -152,17 +152,31 @@ TEST_CASE("DisplayController wakes no display task after reset, and the field is
   CHECK(!rig.controller.evenfield());
 }
 
-TEST_CASE("DisplayController's first vertical blank scanline comes 665 us after reset and wakes MRT, then one every 38.08 us (ContrAlto 2: cycles 3912 and 4136)") {
+TEST_CASE("DisplayController's first vertical blank scanline comes 665 us after reset and its CLRBUF wakes CURT, then one every 38.08 us (cycles 3912 and 4136; ContrAlto 2 and Interim 685c2bc woke MRT there)") {
   DisplayRig rig;
   rig.runTo(FIRST_VERTICAL_SCANLINE_CYCLE - 1);
-  CHECK(!rig.wakeups.hasWakeup(Task::MRT));
+  CHECK(!rig.wakeups.hasWakeup(Task::CURT));
   rig.runTo(1);
-  CHECK(rig.wakeups.hasWakeup(Task::MRT));
-  rig.wakeups.removeWakeup(Task::MRT);
+  CHECK(rig.wakeups.hasWakeup(Task::CURT));
+  rig.wakeups.removeWakeup(Task::CURT);
   rig.runTo(SCANLINE_CYCLES - 1);
-  CHECK(!rig.wakeups.hasWakeup(Task::MRT));
+  CHECK(!rig.wakeups.hasWakeup(Task::CURT));
   rig.runTo(1);
-  CHECK(rig.wakeups.hasWakeup(Task::MRT));
+  CHECK(rig.wakeups.hasWakeup(Task::CURT));
+}
+
+TEST_CASE("DisplayController wakes MRT at the falling edge of HSYNC, 4 sync states (037, 000, 001, 002: 4.76 us, 28 microcycles) after CLRBUF wakes CURT, once every scanline: SWAKMRT is the one-cycle pulse of 74109 a8b, J = K' = HSYN, clocked by DCARC', and 74174 a18g (216339G sheet 12 a8b, a18g, a21c; patent 4103331 FIG. 7) (cycles 3940 and 4164; Interim 685c2bc woke MRT with CLRBUF, cycles 3912 and 4136)") {
+  const int  hsyncCycles = 28;
+  DisplayRig rig;
+  rig.runTo(FIRST_VERTICAL_SCANLINE_CYCLE);
+  CHECK(rig.wakeups.hasWakeup(Task::CURT));
+  CHECK(!rig.wakeups.hasWakeup(Task::MRT));
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::MRT) == hsyncCycles);
+  rig.wakeups.removeWakeup(Task::MRT);
+  rig.wakeups.removeWakeup(Task::CURT);
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == SCANLINE_CYCLES - hsyncCycles);
+  CHECK(!rig.wakeups.hasWakeup(Task::MRT));
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::MRT) == hsyncCycles);
 }
 
 TEST_CASE("DisplayController tells its MRT wakeup observer of every MRT wakeup, the SWAKMRT tick the Ethernet countdown wakeup EWFCT waits for (manual 7.2, 7.3 EWFCT)") {
@@ -256,7 +270,7 @@ TEST_CASE("DisplayController shows a word every 16 bit clocks, 793 ns, as PROM D
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == lastWordCycles);
 }
 
-TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT and MRT again, clears DWTBLOCK and the FIFO, and the next scanline of the field is two below") {
+TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT again, clears DWTBLOCK and the FIFO, and the next scanline of the field is two below") {
   const int            nextScanline = 2;
   const unsigned short black        = 0177777;
   DisplayRig           rig;
@@ -265,7 +279,6 @@ TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT a
   rig.controller.loadDDR(black);
   rig.runToNextScanline();
   CHECK(rig.frame().word(0, 0) == black);
-  CHECK(rig.wakeups.hasWakeup(Task::MRT));
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   rig.runToNextScanline();
   CHECK(rig.frame().word(nextScanline, 0) == 0);
@@ -516,5 +529,17 @@ TEST_CASE("DisplayController restored from a snapshot taken after CURT's BLOCK h
   CHECK(SnapshotCopy::savesTheSame(saved.controller, restored.controller));
   CHECK(restored.countWakeupsToFieldEnd(Task::CURT) == saved.countWakeupsToFieldEnd(Task::CURT));
   CHECK(restored.countWakeupsToFieldEnd(Task::CURT) == saved.countWakeupsToFieldEnd(Task::CURT));
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken between the CLRBUF that wakes CURT and the falling edge of HSYNC wakes MRT 28 microcycles after that CLRBUF, as the one saved, since the HSYNC event waiting is saved with it (216339G sheet 12 a8b, a18g)") {
+  const int  hsyncCycles   = 28;
+  const int  savedCycles   = 10;
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_VERTICAL_SCANLINE_CYCLE + savedCycles);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(runUntilWakeup(restored.scheduler, restored.wakeups, Task::MRT) == hsyncCycles - savedCycles);
+  CHECK(runUntilWakeup(saved.scheduler, saved.wakeups, Task::MRT) == hsyncCycles - savedCycles);
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }

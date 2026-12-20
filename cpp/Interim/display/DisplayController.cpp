@@ -11,6 +11,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _wakeups(wakeups),
   _verticalBlankScanline(),
   _horizontalBlank(),
+  _horizontalSync(),
   _wordTime(),
   _fifo(),
   _frameBuffer(),
@@ -40,6 +41,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
 void DisplayController::reset() {
   _verticalBlankScanline.connect(this);
   _horizontalBlank.connect(this);
+  _horizontalSync.connect(this);
   _wordTime.connect(this);
   checkDWTWakeup();
   _scheduler->schedule(&_verticalBlankScanline, VERTICAL_BLANK_NANOSECONDS);
@@ -51,6 +53,7 @@ void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
 
 void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_verticalBlankScanline);
+  events->add(&_horizontalSync);
   events->add(&_horizontalBlank);
   events->add(&_wordTime);
 }
@@ -119,7 +122,11 @@ void DisplayController::checkDWTWakeup() {
   }
 }
 
-void DisplayController::wakeMRT() {
+void DisplayController::startHorizontalSync(long long skew) {
+  _scheduler->schedule(&_horizontalSync, HSYNC_END_NANOSECONDS - skew);
+}
+
+void DisplayController::horizontalSyncEnd() {
   _wakeups->assertWakeup(Task::MRT);
   _mrtWakeupObserver->mrtWakeup();
 }
@@ -132,7 +139,7 @@ void DisplayController::wakeCURT() {
 
 void DisplayController::verticalBlankScanline(long long skew) {
   _blankScanlines++;
-  wakeMRT();
+  startHorizontalSync(skew);
   wakeCURT();
   latchMode();
   latchCursor();
@@ -196,7 +203,7 @@ void DisplayController::endScanline(long long skew) {
     _frameBuffer.drawCursor(_scanline, _cursorX, _cursor, _whiteOnBlack);
   }
   _scanline += FIELD_SCANLINE_STEP;
-  wakeMRT();
+  startHorizontalSync(skew);
   wakeCURT();
   if (_scanline >= FrameBuffer::HEIGHT) {
     startField(skew);
