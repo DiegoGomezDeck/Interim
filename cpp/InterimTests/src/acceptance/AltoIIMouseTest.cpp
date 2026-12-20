@@ -96,4 +96,29 @@ TEST_CASE("MouseHand runs AltoHardware the cycles it is given and turns AIMMouse
   CHECK(mainMemory.read(MOUSEY) == 30);
 }
 
+TEST_CASE("Alto II MRT microcode adds the diagonal codes AIMMouse reads when both encoders turned a count between two reads, as TX4, TX5, TX7 and TX8 do: (+1,+1), (-1,-1) and (+1,-1) as they are, (-1,+1) as 177777, 2: TX5, whose comment says Y=1, X=-1, adds 2 to MOUSEY (AltoIICode3.mu), which ContrAlto 2 never shows as it never hands out a diagonal code" * doctest::skip(WITHOUT_PROMS)) {
+  const int                 moves          = 4;
+  const int                 dxs[moves]     = { 1, -1, 1, -1 };
+  const int                 dys[moves]     = { 1, -1, -1, 1 };
+  const unsigned short      mouseXs[moves] = { 1, 0177777, 1, 0177777 };
+  const unsigned short      mouseYs[moves] = { 1, 0177777, 0177777, 2 };
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
+  for (int move = 0; move < moves; move++) {
+    InputDevices devices;
+    AudioDAC     dac(&devices);
+    XMMainMemory mainMemory(&dac);
+    AltoHardware alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+    AIMMouse     mouse;
+    alto.connectMouse(&mouse);
+    run(alto, WARMUP);
+    mouse.move(dxs[move], dys[move]);
+    run(alto, MOVE_CYCLES);
+    CHECK(mainMemory.read(MOUSEX) == mouseXs[move]);
+    CHECK(mainMemory.read(MOUSEY) == mouseYs[move]);
+  }
+}
+
 TEST_SUITE_END();
