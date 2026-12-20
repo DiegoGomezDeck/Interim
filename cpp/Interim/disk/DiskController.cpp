@@ -262,7 +262,7 @@ void DiskController::seek(int cylinder) {
     setKSTAT(SEEKFAIL);
     return;
   }
-  acknowledgeAddress();
+  holdStrobon(ADDRACK_NANOSECONDS);
   if (cylinder >= _selectedDrive->model().cylinders()) {
     setKSTAT(SEEKFAIL);
     return;
@@ -274,9 +274,9 @@ void DiskController::seek(int cylinder) {
   _selectedDrive->startSeek(cylinder);
 }
 
-void DiskController::acknowledgeAddress() {
+void DiskController::holdStrobon(long long nanoseconds) {
   _strobon = true;
-  _scheduler->reschedule(&_strobonTime, ADDRACK_NANOSECONDS);
+  _scheduler->reschedule(&_strobonTime, nanoseconds);
 }
 
 bool DiskController::strobon() const {

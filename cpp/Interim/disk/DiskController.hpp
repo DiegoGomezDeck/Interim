@@ -129,7 +129,7 @@ private:
 
   void seek(int cylinder);
 
-  void acknowledgeAddress();
+  void holdStrobon(long long nanoseconds);
 
   DiabloDrive* drive(DiskUnit unit);
 
