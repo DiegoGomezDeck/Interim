@@ -6,7 +6,7 @@
 
 class ScheduledEvents {
 private:
-  static const int CAPACITY = 32;
+  static const int CAPACITY = 48;
 
   ScheduledEvent* _events[CAPACITY];
   int             _count;
