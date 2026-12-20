@@ -1,11 +1,13 @@
 # Builds the native command line tools of Interim into <repo>/build/InterimTools/.
 #
-#   make           dsk-ls, which lists the files of an Alto .dsk (./dsk-ls.sh at the repository root runs it)
+#   make           dsk-ls, which lists the files of an Alto .dsk (./dsk-ls.sh at the repository root runs it), and
+#                  alto-run, which runs a run file's Alto with no screen, maybe on the UDP cable (./alto-run.sh runs it)
 #
 # Linux needs clang with libc++ (Ubuntu: libc++-dev libc++abi-dev), as cpp/InterimTests.
 
 CORE_DIR          := ../Interim
 PLATFORM_CODE_DIR := ../InterimPlatform
+HOST_CODE_DIR     := ../InterimHost
 CPP_DIR           := ..
 REPO_DIR          := ../..
 
@@ -19,23 +21,35 @@ endif
 BUILD_DIR := $(REPO_DIR)/build/InterimTools
 OBJ_DIR   := $(BUILD_DIR)/obj
 DSK_LS    := $(BUILD_DIR)/dsk-ls
+ALTO_RUN  := $(BUILD_DIR)/alto-run
 
 CXXFLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP -O2 \
-            -I$(CORE_DIR) -I$(PLATFORM_CODE_DIR) $(STDLIB)
+            -I$(CORE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR) $(STDLIB)
 LDFLAGS  := $(STDLIB)
 
 CORE_SOURCES          := $(wildcard $(CORE_DIR)/filesystem/*.cpp $(CORE_DIR)/words/*.cpp) $(CORE_DIR)/disk/DiskAddress.cpp
 PLATFORM_CODE_SOURCES := $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard $(PLATFORM_CODE_DIR)/listing/*.cpp)
 
+ALTO_RUN_CORE_SOURCES     := $(shell find $(CORE_DIR) -name '*.cpp')
+ALTO_RUN_HOST_SOURCES     := $(wildcard $(HOST_CODE_DIR)/*.cpp)
+ALTO_RUN_PLATFORM_SOURCES := $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/network/*.cpp $(PLATFORM_CODE_DIR)/running/*.cpp)
+
 CORE_OBJECTS          := $(patsubst $(CORE_DIR)/%.cpp,$(OBJ_DIR)/Interim/%.o,$(CORE_SOURCES))
 PLATFORM_CODE_OBJECTS := $(patsubst $(PLATFORM_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimPlatform/%.o,$(PLATFORM_CODE_SOURCES))
 DSK_LS_OBJECTS        := $(OBJ_DIR)/InterimTools/dsk-ls.o $(CORE_OBJECTS) $(PLATFORM_CODE_OBJECTS)
+ALTO_RUN_OBJECTS      := $(OBJ_DIR)/InterimTools/alto-run.o \
+                         $(patsubst $(CORE_DIR)/%.cpp,$(OBJ_DIR)/Interim/%.o,$(ALTO_RUN_CORE_SOURCES)) \
+                         $(patsubst $(HOST_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimHost/%.o,$(ALTO_RUN_HOST_SOURCES)) \
+                         $(patsubst $(PLATFORM_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimPlatform/%.o,$(ALTO_RUN_PLATFORM_SOURCES))
 
 .PHONY: all clean
 
-all: $(DSK_LS)
+all: $(DSK_LS) $(ALTO_RUN)
 
 $(DSK_LS): $(DSK_LS_OBJECTS)
+	$(CXX) $^ $(LDFLAGS) -o $@
+
+$(ALTO_RUN): $(ALTO_RUN_OBJECTS)
 	$(CXX) $^ $(LDFLAGS) -o $@
 
 $(OBJ_DIR)/Interim/%.o: $(CORE_DIR)/%.cpp
@@ -46,6 +60,10 @@ $(OBJ_DIR)/InterimPlatform/%.o: $(PLATFORM_CODE_DIR)/%.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+$(OBJ_DIR)/InterimHost/%.o: $(HOST_CODE_DIR)/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
 $(OBJ_DIR)/InterimTools/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
@@ -53,4 +71,4 @@ $(OBJ_DIR)/InterimTools/%.o: %.cpp
 clean:
 	rm -rf $(BUILD_DIR)
 
--include $(DSK_LS_OBJECTS:.o=.d)
+-include $(DSK_LS_OBJECTS:.o=.d) $(ALTO_RUN_OBJECTS:.o=.d)

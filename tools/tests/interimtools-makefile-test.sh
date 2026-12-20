@@ -25,6 +25,10 @@ linkCommand() {
    grep -e ' -o [^ ]*/build/InterimTools/dsk-ls *$' "${FAKES}/plan" || true
 }
 
+altoRunLinkCommand() {
+   grep -e ' -o [^ ]*/build/InterimTools/alto-run *$' "${FAKES}/plan" || true
+}
+
 assertEquals() {
    local expected="$1" actual="$2" test="$3"
    if [ "${actual}" == "${expected}" ]; then
@@ -48,9 +52,23 @@ assertEquals "1" "$(compiles InterimPlatform/listing/DskLs.cpp)" \
    "dsk-ls compiles the platform's listing"
 assertEquals "1" "$(linkCommand | grep -c -e 'Interim/disk/DiskAddress.o' || true)" \
    "dsk-ls links the disk address its pack file reads records at"
-assertEquals "0" "$(compiles Interim/cpu/Processor.cpp)" \
-   "dsk-ls compiles no emulator code it does not need"
+assertEquals "0" "$(linkCommand | grep -c -e 'Processor.o' || true)" \
+   "dsk-ls links no emulator code it does not need"
 assertEquals "0" "$(compileCommands | grep -c -v -e '-O2' || true)" \
    "dsk-ls compiles optimized"
+assertEquals "1" "$(altoRunLinkCommand | wc -l | tr -d ' ')" \
+   "the tools link alto-run into build/InterimTools"
+assertEquals "1" "$(compiles alto-run.cpp)" \
+   "alto-run compiles its main"
+assertEquals "1" "$(compiles Interim/cpu/Processor.cpp)" \
+   "alto-run compiles the emulator, once for both tools"
+assertEquals "1" "$(compiles InterimHost/InterimSession.cpp)" \
+   "alto-run compiles the session every host shares"
+assertEquals "1" "$(compiles InterimPlatform/running/AltoRun.cpp)" \
+   "alto-run compiles the platform's command"
+assertEquals "1" "$(compiles InterimPlatform/network/UDPEncapsulation.cpp)" \
+   "alto-run compiles the UDP cable"
+assertEquals "0" "$(compileCommands | grep -c -v -e '-O2' || true)" \
+   "alto-run compiles optimized"
 
 [ "${FAILURES}" -eq 0 ]
