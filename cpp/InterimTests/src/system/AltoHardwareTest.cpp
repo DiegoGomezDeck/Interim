@@ -412,6 +412,7 @@ TEST_CASE("AltoHardware reads a Trident sector's header with hand-written microc
 static const int          RSEL_SHIFT         = 27;
 static const unsigned int LOAD_T_BIT         = 1u << 11;
 static const unsigned int LOAD_L_BIT         = 1u << 10;
+static const unsigned int BS_SLOCATION       = 3u << 20;
 static const unsigned int F1_TASK            = 2u << 16;
 static const unsigned int F1_BLOCK           = 3u << 16;
 static const unsigned int F1_WRTRAM          = 011u << 16;
@@ -429,6 +430,7 @@ static const int          BOOT_AT            = 032;
 static const int          ORBIT_START_AT     = 1;
 static const int          EMULATOR_START_AT  = 0;
 static const int          EMULATOR_TASK_AT   = 2;
+static const int          R_S                = 4;
 static const int          R_RAM_ADDRESS      = 1;
 static const int          R_RAM_HIGH         = 2;
 static const int          R_RAM_LOW          = 3;
@@ -440,6 +442,7 @@ static const int          ORBIT_WRITE        = 0;
 static const int          EMULATOR_WRITE     = 010;
 static const int          TASK_WRITE         = 020;
 static const int          ORBIT_START_CYCLES = 40;
+static const int          ORBIT_WAKE_CYCLES  = 8;
 
 static unsigned int fromR(int r) {
   return (unsigned int) r << RSEL_SHIFT;
@@ -456,6 +459,15 @@ static void loadRAMWrite(AltoHardware* alto, int registers, int address, unsigne
   alto->loadableRegisters().loadR(R_RAM_ADDRESS + registers, (unsigned short) address);
   alto->loadableRegisters().loadR(R_RAM_HIGH + registers, (unsigned short) (written >> HALFWORD_BITS));
   alto->loadableRegisters().loadR(R_RAM_LOW + registers, (unsigned short) written);
+}
+
+static void storeOrbitStart(MicroInstructionMemoryFake* microcode, unsigned int orbitMicroInstruction) {
+  microcode->store(EMULATOR_START_AT, fromR(R_PRINTERS) | F1_STARTF | EMULATOR_TASK_AT);
+  microcode->store(EMULATOR_TASK_AT, F1_TASK | EMULATOR_TASK_AT);
+  microcode->store(ORBIT_START_AT, orbitMicroInstruction);
+  microcode->store(KSEC_START_AT, F1_CLRSTAT | KSEC_BLOCK_AT);
+  microcode->store(KSEC_BLOCK_AT, F1_BLOCK | KSEC_TASK_AT);
+  microcode->store(KSEC_TASK_AT, F1_TASK | KSEC_TASK_AT);
 }
 
 static void storeOrbitBoot(MicroInstructionMemoryFake* microcode) {
@@ -498,6 +510,25 @@ TEST_CASE("AltoHardware connects an Orbit board on request: after a boot with RM
   CHECK(alto.processor().bank(Task::ORBIT) == MicroInstructionBank::RAM0);
   CHECK(alto.processor().registers().l()   == word);
   CHECK(alto.processor().registers().m()   == word);
+}
+
+TEST_CASE("AltoHardware with an Orbit board lets the RAM board answer task 1's bus sources: _SLOCATION reads S from task 1's bank (manual 8.1, 8.4)") {
+  const unsigned short            word     = 0123456;
+  const int                       bank     = 0;
+  const unsigned short            printers = 4;
+  MicroInstructionMemoryFake      microcode;
+  const AllOnesConstantMemoryFake constants;
+  IOAreaFake                      devices;
+  XMMainMemory                    mainMemory(&devices);
+  storeOrbitStart(&microcode, fromR(R_S) | BS_SLOCATION | LOAD_L_BIT | ORBIT_START_AT);
+  AltoHardware                          alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.connectOrbit();
+  alto.loadableRegisters().loadR(R_PRINTERS, printers);
+  alto.loadableRegisters().loadS(bank, R_S, word);
+  alto.run(ORBIT_WAKE_CYCLES);
+  CHECK(alto.processor().currentTask()   == Task::ORBIT);
+  CHECK(alto.processor().registers().l() == word);
+  CHECK(alto.haltReason() == "");
 }
 
 TEST_CASE("AltoHardware without an Orbit board, as the standard Alto: after the same boot the emulator's STARTF with AC0 4 signals no device and task 1 never runs (manual 1.0 options, appendix C)") {

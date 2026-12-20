@@ -49,7 +49,7 @@ TEST_CASE("OrbitFunctions names the Orbit task's functions with their codes of o
   CHECK((int) OrbitFunctions::ORBITROSCMD    == 016);
 }
 
-TEST_CASE("OrbitFunctions emulates F1 14B to 17B, OrbitBlock (F1 3) and F2 10B to 16B, and refuses the rest of the Orbit task's functions: its bus sources, F1 10B to 13B, which only a RAM-related task has, and F2 17B (Orbit guide 1.9 and figure 1-6)") {
+TEST_CASE("OrbitFunctions emulates F1 14B to 17B, OrbitBlock (F1 3) and F2 10B to 16B, leaves its bus sources and F1 10B to 13B to the RAM board, as the Orbit task is RAM-related, and refuses F2 17B (Orbit guide 1.9 and figure 1-6; manual 8.1)") {
   Scheduler       scheduler;
   PriorityEncoder wakeups;
   NoROSAdapter    ros;
@@ -61,10 +61,10 @@ TEST_CASE("OrbitFunctions emulates F1 14B to 17B, OrbitBlock (F1 3) and F2 10B t
   CHECK(functions.isEmulated(withF2(OrbitFunctions::ORBITDBCWIDSET)));
   CHECK(functions.isEmulated(withF2(OrbitFunctions::ORBITROSCMD)));
   CHECK(functions.isEmulated(withF1(SpecialFunction1::NONE)));
-  CHECK_FALSE(functions.isEmulated(withBS(BusSource::TASK_SPECIFIC_3)));
-  CHECK_FALSE(functions.isEmulated(withBS(BusSource::TASK_SPECIFIC_4)));
-  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_10)));
-  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_13)));
+  CHECK(functions.isEmulated(withBS(BusSource::TASK_SPECIFIC_3)));
+  CHECK(functions.isEmulated(withBS(BusSource::TASK_SPECIFIC_4)));
+  CHECK(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_10)));
+  CHECK(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_13)));
   CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_17)));
 }
 
