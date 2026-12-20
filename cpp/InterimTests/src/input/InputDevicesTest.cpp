@@ -14,13 +14,13 @@ static const int            KEYBOARD_WORDS       = 4;
 static const int            ORGAN_KEYBOARD       = 0177140;
 static const int            ORGAN_KEYBOARD_WORDS = 16;
 static const unsigned short IDLE_KEYS            = 0177777;
-static const unsigned short IDLE_UTILIN          = 0175777;
+static const unsigned short IDLE_UTILIN          = 0176777;
 static const unsigned short IDLE_ORGAN_KEYS      = 0176000;
 static const unsigned short UNMAPPED             = 0;
 static const int            X_PLUS               = 6;
 static const int            NO_MOTION            = 0;
 
-TEST_CASE("InputDevices reads idle: 175777 in UTILIN (177030B-177033B), bit 6 THE SWITCH in its normal position (217173G sh.15), where ContrAlto 2 reads 177777, and all ones in the keyboard words at KBDAD (177034B-177037B), as ContrAlto 2") {
+TEST_CASE("InputDevices reads idle: 176777 in UTILIN (177030B-177033B), bit 6 THE SWITCH in its normal position (217173G sh.15), where ContrAlto 2 reads 177777, and all ones in the keyboard words at KBDAD (177034B-177037B), as ContrAlto 2") {
   const InputDevices devices;
   for (int address = UTILIN; address < KBDAD; address++) {
     CHECK(devices.read(address) == IDLE_UTILIN);
@@ -82,7 +82,7 @@ TEST_CASE("InputDevices passes a host's key down and up to the keyboard words: A
 }
 
 TEST_CASE("InputDevices passes a host's mouse buttons and keyset keys to UTILIN, which its four addresses read alike, and never to the keyboard: RED is bit 13, KEY_0 bit 8") {
-  const unsigned short redAndKey0Down = 0175573;
+  const unsigned short redAndKey0Down = 0176573;
   InputDevices         devices;
   devices.mouseButtonDown(MouseButton::RED);
   devices.keysetKeyDown(KeysetKey::KEY_0);

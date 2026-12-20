@@ -7,11 +7,19 @@
 
 
 static const int            UTILIN_ADDRESS = 0177030;
-static const unsigned short IDLE_WORD      = 0175777;
+static const unsigned short IDLE_WORD      = 0176777;
 
-TEST_CASE("UTILIN reads 175777 while no button nor keyset key is depressed and no printer is attached: bit 6 is THE SWITCH, pulled up and XORed with MAR(00) into the bank select, 0 in its normal position (217173G sh.7, sh.15; manual May79 5.5; AltoDefs.d UtilIn.memConfig \"0 = normal\"), where ContrAlto 2 reads 177777") {
+TEST_CASE("UTILIN reads 176777 while no button nor keyset key is depressed and no printer is attached: bit 6 is THE SWITCH, pulled up and XORed with MAR(00) into the bank select, 0 in its normal position (217173G sh.7, sh.15; manual May79 5.5; AltoDefs.d UtilIn.memConfig \"0 = normal\"), where ContrAlto 2 reads 177777") {
   const UTILIN utilin;
   CHECK(utilin.read() == IDLE_WORD);
+}
+
+TEST_CASE("UTILIN reads THE SWITCH at bit 6 counted from the most significant bit, 001000B, and the printer status bit 5, 002000B, as 1: the manual numbers UTILIN[0] the most significant bit (May79 5.2, 5.4.1 UTILIN[6] memory configuration switch, 5.5 switch_UTILIN[6]), AltoDefs.d UtilIn is blank bit 6 then memConfig, and 216645B sh.14 8121 A85 puts THE SWITCH on BUS(06)") {
+  const unsigned short theSwitch     = 0001000;
+  const unsigned short printerBit5   = 0002000;
+  const UTILIN         utilin;
+  CHECK((utilin.read() & theSwitch) == 0);
+  CHECK((utilin.read() & printerBit5) == printerBit5);
 }
 
 TEST_CASE("UTILIN of an Alto I reads all ones while idle: bit 6 is SPARE1, pulled up by a 330 ohm resistor like the printer status bits (AltoI_Schematics MEM INT p.7), as in ContrAlto 2") {
@@ -28,7 +36,7 @@ TEST_CASE("UTILIN of an Alto I reads a depressed button or keyset key as a 0 on 
 
 TEST_CASE("UTILIN reads a depressed mouse button as a 0: RED at bit 13, BLUE at bit 14, YELLOW at bit 15 (manual 5.2), as ContrAlto 2 does, whose bit 6 reads 1 (177773, 177775, 177776)") {
   const MouseButton    buttons[] = { MouseButton::RED, MouseButton::BLUE, MouseButton::YELLOW };
-  const unsigned short reads[]   = { 0175773, 0175775, 0175776 };
+  const unsigned short reads[]   = { 0176773, 0176775, 0176776 };
   for (int index = 0; index < 3; index++) {
     UTILIN utilin;
     utilin.pressButton(buttons[index]);
@@ -38,7 +46,7 @@ TEST_CASE("UTILIN reads a depressed mouse button as a 0: RED at bit 13, BLUE at 
 
 TEST_CASE("UTILIN reads a depressed keyset key as a 0: key 0, the left-most, at bit 8 to key 4, the right-most, at bit 12 (manual 5.3), as ContrAlto 2 does, whose bit 6 reads 1 (177577 to 177767)") {
   const KeysetKey      keys[]  = { KeysetKey::KEY_0, KeysetKey::KEY_1, KeysetKey::KEY_2, KeysetKey::KEY_3, KeysetKey::KEY_4 };
-  const unsigned short reads[] = { 0175577, 0175677, 0175737, 0175757, 0175767 };
+  const unsigned short reads[] = { 0176577, 0176677, 0176737, 0176757, 0176767 };
   for (int index = 0; index < 5; index++) {
     UTILIN utilin;
     utilin.pressKeysetKey(keys[index]);
@@ -51,18 +59,18 @@ TEST_CASE("UTILIN reads buttons and keyset keys depressed together, as ContrAlto
   buttons.pressButton(MouseButton::RED);
   buttons.pressButton(MouseButton::BLUE);
   buttons.pressButton(MouseButton::YELLOW);
-  CHECK(buttons.read() == 0175770);
+  CHECK(buttons.read() == 0176770);
   UTILIN keyset;
   keyset.pressKeysetKey(KeysetKey::KEY_0);
   keyset.pressKeysetKey(KeysetKey::KEY_1);
   keyset.pressKeysetKey(KeysetKey::KEY_2);
   keyset.pressKeysetKey(KeysetKey::KEY_3);
   keyset.pressKeysetKey(KeysetKey::KEY_4);
-  CHECK(keyset.read() == 0175407);
+  CHECK(keyset.read() == 0176407);
   UTILIN chord;
   chord.pressButton(MouseButton::RED);
   chord.pressKeysetKey(KeysetKey::KEY_0);
-  CHECK(chord.read() == 0175573);
+  CHECK(chord.read() == 0176573);
 }
 
 TEST_CASE("UTILIN releases a button or keyset key, as ContrAlto 2 does for RED down then up") {

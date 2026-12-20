@@ -63,7 +63,7 @@ TEST_CASE("Alto reads in its I/O area the input devices its system makes: the Al
   const OneKRAMConfiguration controlRAM;
   const Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   for (int address = utilin; address < utilin + 4; address++) {
-    CHECK(alto.mainMemory()->read(address, Task::EMULATOR, false) == 0175777);
+    CHECK(alto.mainMemory()->read(address, Task::EMULATOR, false) == 0176777);
   }
 }
 
