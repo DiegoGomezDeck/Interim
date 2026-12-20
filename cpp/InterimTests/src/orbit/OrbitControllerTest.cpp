@@ -96,3 +96,12 @@ TEST_CASE("OrbitController's STARTF clears IACS, which OrbitDBCWidthSet set (Orb
   orbit.startf(PRINTERS);
   CHECK_FALSE(orbit.iacs());
 }
+
+TEST_CASE("OrbitController's boot, the Alto's reset, clears RUN and the Orbit task's wakeup (Orbit guide 1.9: 'Whenever the Alto is reset (bootstrapped), the RUN condition is turned off')") {
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&wakeups, &ros);
+  orbit.startf(PRINTERS);
+  orbit.boot();
+  CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
+}

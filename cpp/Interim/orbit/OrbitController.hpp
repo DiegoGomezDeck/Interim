@@ -36,6 +36,8 @@ public:
 
   void block();
 
+  void boot();
+
   void control(unsigned short word);
 
   unsigned short status() const;

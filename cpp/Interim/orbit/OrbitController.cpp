@@ -29,6 +29,10 @@ void OrbitController::block() {
   updateWakeup();
 }
 
+void OrbitController::boot() {
+  block();
+}
+
 void OrbitController::updateWakeup() {
   if (_run && !_goAway) {
     _wakeups->assertWakeup(Task::ORBIT);
