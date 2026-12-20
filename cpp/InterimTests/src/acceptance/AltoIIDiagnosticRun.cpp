@@ -13,7 +13,7 @@
 static const AltoIIXMSystemType   ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
-AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, int cycles) :
+AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, long long cycles) :
   _proms(AltoIIPROMs::folder()),
   _rom(&_proms),
   _constants(&_proms),
@@ -25,13 +25,22 @@ AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, int cycles
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
   _schedules(),
-  _cycle(0)
+  _cycle(0),
+  _tridentConnected(false)
 {
   _alto.loadPack(DiskUnit::DP0, &_pack);
   _alto.connectMouse(_devices.mouse());
 }
 
-void AltoIIDiagnosticRun::typeAt(int cycle, const std::vector<AltoKey>& keys) {
+void AltoIIDiagnosticRun::loadTridentPack(int drive, TridentPack* pack) {
+  if (!_tridentConnected) {
+    _alto.connectTrident();
+    _tridentConnected = true;
+  }
+  _alto.loadTridentPack(drive, pack);
+}
+
+void AltoIIDiagnosticRun::typeAt(long long cycle, const std::vector<AltoKey>& keys) {
   std::unique_ptr<KeySchedule> schedule(new KeySchedule(&_devices, cycle, KEY_DOWN_CYCLES, KEY_UP_CYCLES));
   for (const AltoKey key : keys) {
     schedule->type(key);
@@ -39,7 +48,7 @@ void AltoIIDiagnosticRun::typeAt(int cycle, const std::vector<AltoKey>& keys) {
   _schedules.push_back(std::move(schedule));
 }
 
-void AltoIIDiagnosticRun::runUntil(int cycle) {
+void AltoIIDiagnosticRun::runUntil(long long cycle) {
   for (; _cycle < cycle; _cycle++) {
     playSchedules();
     _alto.cycle();

@@ -15,6 +15,7 @@
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoHardware.hpp"
+#include "trident/TridentPack.hpp"
 
 #include <memory>
 #include <string>
@@ -37,16 +38,19 @@ private:
   SteadyClock                               _clock;
   CycleProgress                             _progress;
   std::vector<std::unique_ptr<KeySchedule>> _schedules;
-  int                                       _cycle;
+  long long                                 _cycle;
+  bool                                      _tridentConnected;
 
   void playSchedules();
 
 public:
-  AltoIIDiagnosticRun(const std::string& diskPath, int cycles);
+  AltoIIDiagnosticRun(const std::string& diskPath, long long cycles);
 
-  void typeAt(int cycle, const std::vector<AltoKey>& keys);
+  void loadTridentPack(int drive, TridentPack* pack);
 
-  void runUntil(int cycle);
+  void typeAt(long long cycle, const std::vector<AltoKey>& keys);
+
+  void runUntil(long long cycle);
 
   InputDevices& devices();
 
