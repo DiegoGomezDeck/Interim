@@ -16,9 +16,9 @@ library (files, exceptions).
 - `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames); `CRC32` (ISO 3309) and
   `Adler32` (RFC 1950), the checksums of PNG chunks and zlib streams.
 - `images/`: `PNGEncoder` writes a 1-bit grayscale PNG with stored deflate blocks, no compression library needed.
-- `printing/`: `PrintedPagePNG` writes a Dover sheet (`cpp/Interim/dover/PrintedPage`) as a PNG stood up as the paper
-  comes out: the first scan-line is the leftmost column and its first bit the bottom pixel, with the sheet's bits per
-  inch in `pHYs`.
+- `printing/`: `PrintedPageRows` stands a Dover sheet (`cpp/Interim/dover/PrintedPage`) up as the paper comes out,
+  1-bit rows with 0 for black: the first scan-line is the leftmost column and its first bit the bottom pixel.
+  `PrintedPagePNG` writes those rows as a PNG, with the sheet's bits per inch in `pHYs`.
 - `network/`: `UDPSocket` is a non-blocking IPv4 UDP socket bound to a port, that sends a datagram to an endpoint and
   receives the next one waiting with its source; `PacketDatagram` is the `UDPEncapsulationFrame` datagram of a packet
   and the packet a datagram delivers to a receiver. `UDPEncapsulation` is the `PacketEncapsulation` Adapter over a
