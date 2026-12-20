@@ -1301,6 +1301,46 @@ async function testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browse
   await context.close();
 }
 
+async function testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'broadcast.json');
+  fs.writeFileSync(file, JSON.stringify({ name: 'Broadcast', hostAddress: '0', drive0: null }));
+  await openARunFromMyComputer(page, file);
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('broadcast.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const status = await page.textContent('#altoStatus');
+  report.check('app: refuses a hostAddress the Ethernet keeps for broadcast, as RunJSON does, saying it is an octal address from 1 to 375',
+        status === 'Not started: the run broadcast.json says hostAddress "0": it is the Alto\'s Ethernet host address in octal, "1" to "375"', JSON.stringify(status));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function hostAddressStarted(page, run) {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'host.json');
+  fs.writeFileSync(file, JSON.stringify(run));
+  await page.evaluate(() => { window.startedHostAddress = undefined; });
+  await openARunFromMyComputer(page, file);
+  await page.waitForFunction(() => window.startedHostAddress !== undefined, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  return page.evaluate(() => window.startedHostAddress === undefined ? null : window.startedHostAddress);
+}
+
+async function testAppStartsTheAltoWithTheHostAddressOfItsRun(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.NEW', servedAsAPROM]]);
+  await statusOnceSettled(page);
+  await page.evaluate(() => {
+    const startAlto = Module.startAlto;
+    Module.startAlto = function(promFolder, system, controlRAM, hostAddress, drive0, drive1) {
+      window.startedHostAddress = hostAddress;
+      return startAlto(promFolder, system, controlRAM, hostAddress, drive0, drive1);
+    };
+  });
+  const server   = await hostAddressStarted(page, { name: 'FTP server', hostAddress: '123', drive0: null });
+  const standard = await hostAddressStarted(page, { name: 'No address', drive0: null });
+  report.check('app: starts the Alto with the octal hostAddress of its run, 123B, and with the default 42B when the run does not say one', server === 0o123 && standard === 0o42, JSON.stringify({ server, standard }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppOpensARunFromTheUsersComputer(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: opens a run from the user\'s computer and boots it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -2139,6 +2179,8 @@ function independentChecks(browser, origin, long) {
     report => testEveryPageSmoothsItsImagesOnTheDesktop(report, browser, origin),
     report => testEveryPageKeepsItsTextsOffTheDesktop(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
+    report => testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin),
+    report => testAppStartsTheAltoWithTheHostAddressOfItsRun(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
     report => testAppBootsTheRunOfTheURL(report, browser, origin),
     report => testAppShowsTheDescriptionAndHelpOfTheRun(report, browser, origin),

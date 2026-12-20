@@ -137,7 +137,12 @@
       var STANDARD_SYSTEM    = "Alto II XM";
       var CONTROL_RAMS       = ["1K", "3K"];
       var STANDARD_CRAM      = "1K";
-      var NO_RUN             = { system: STANDARD_SYSTEM, controlRAM: STANDARD_CRAM, commands: [] };
+      var OCTAL              = 8;
+      var HOST_ADDRESS       = /^[0-7]{1,3}$/;
+      var FIRST_HOST         = "1";
+      var LAST_HOST          = "375";
+      var STANDARD_HOST      = "42";
+      var NO_RUN             = { system: STANDARD_SYSTEM, controlRAM: STANDARD_CRAM, hostAddress: parseInt(STANDARD_HOST, OCTAL), commands: [] };
       var NO_RUN_TEXT        = "No run: choose one in Runs…, or open one from your computer with Open run….";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
@@ -258,7 +263,7 @@
         Module.FS.mkdirTree(PROM_FOLDER);
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var paths   = packs.map(writePack);
-        var failure = Module.startAlto(PROM_FOLDER, chosenRun.system, chosenRun.controlRAM, paths[0], paths[1]);
+        var failure = Module.startAlto(PROM_FOLDER, chosenRun.system, chosenRun.controlRAM, chosenRun.hostAddress, paths[0], paths[1]);
         showStatus(failure === "" ? "Running." + drivesText(packs) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
         showDownloads(failure === "" ? packs : []);
         showScreenshot(failure === "");
@@ -307,6 +312,21 @@
         });
       }
 
+      function isHostAddress(value) {
+        var address = parseInt(value, OCTAL);
+        return typeof value === "string" && HOST_ADDRESS.test(value) && address >= parseInt(FIRST_HOST, OCTAL) && address <= parseInt(LAST_HOST, OCTAL);
+      }
+
+      function hostAddressOf(json, source) {
+        if (json.hostAddress === undefined) {
+          return parseInt(STANDARD_HOST, OCTAL);
+        }
+        if (!isHostAddress(json.hostAddress)) {
+          throw new Error("the run " + source + " says hostAddress " + JSON.stringify(json.hostAddress) + ": it is the Alto's Ethernet host address in octal, " + JSON.stringify(FIRST_HOST) + " to " + JSON.stringify(LAST_HOST));
+        }
+        return parseInt(json.hostAddress, OCTAL);
+      }
+
       function runOf(text, source) {
         var json = parsedRun(text, source);
         if (!json || !json.hasOwnProperty("drive0")) {
@@ -318,8 +338,9 @@
         if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
           throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
         }
-        var commands = commandsOf(json, source);
-        return { name: json.name, description: json.description || "", help: json.help || "", system: json.system || STANDARD_SYSTEM, controlRAM: json.controlRAM || STANDARD_CRAM, drives: [json.drive0, json.drive1], commands: commands, file: source.split("/").pop() };
+        var hostAddress = hostAddressOf(json, source);
+        var commands    = commandsOf(json, source);
+        return { name: json.name, description: json.description || "", help: json.help || "", system: json.system || STANDARD_SYSTEM, controlRAM: json.controlRAM || STANDARD_CRAM, hostAddress: hostAddress, drives: [json.drive0, json.drive1], commands: commands, file: source.split("/").pop() };
       }
 
       function fetchRun(url) {

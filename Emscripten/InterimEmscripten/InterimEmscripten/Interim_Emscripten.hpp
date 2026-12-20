@@ -38,7 +38,7 @@ private:
   void reportActivity() const;
 
 public:
-  Interim_Emscripten(const std::string& canvasID, const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory);
+  Interim_Emscripten(const std::string& canvasID, const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress);
 
   Interim_Emscripten(const Interim_Emscripten&) = delete;
 

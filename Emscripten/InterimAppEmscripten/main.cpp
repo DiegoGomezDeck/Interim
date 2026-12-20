@@ -44,17 +44,17 @@ static DiskPackFile* loadPack(DiskUnit unit, const std::string& diskPath) {
   return pack;
 }
 
-static void createAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
+static void createAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path) {
   proms = new PROMImageFiles(promFolder);
-  alto  = new Interim_Emscripten(CANVAS_ID, proms, &SystemName::named(system), &ControlRAMSize::named(controlRAM));
+  alto  = new Interim_Emscripten(CANVAS_ID, proms, &SystemName::named(system), &ControlRAMSize::named(controlRAM), hostAddress);
   pack0 = loadPack(DiskUnit::DP0, disk0Path);
   pack1 = loadPack(DiskUnit::DP1, disk1Path);
 }
 
-static std::string startAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, const std::string& disk0Path, const std::string& disk1Path) {
+static std::string startAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path) {
   forgetAlto();
   try {
-    createAlto(promFolder, system, controlRAM, disk0Path, disk1Path);
+    createAlto(promFolder, system, controlRAM, hostAddress, disk0Path, disk1Path);
   }
   catch (const std::exception& failure) {
     forgetAlto();
