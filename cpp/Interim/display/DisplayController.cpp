@@ -118,10 +118,14 @@ void DisplayController::wakeMRT() {
   _mrtWakeupObserver->mrtWakeup();
 }
 
+void DisplayController::wakeCURT() {
+  _wakeups->assertWakeup(Task::CURT);
+}
+
 void DisplayController::verticalBlankScanline(long long skew) {
   _blankScanlines++;
   wakeMRT();
-  _wakeups->assertWakeup(Task::CURT);
+  wakeCURT();
   latchMode();
   latchCursor();
   if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
@@ -185,7 +189,7 @@ void DisplayController::endScanline(long long skew) {
   }
   _scanline += FIELD_SCANLINE_STEP;
   wakeMRT();
-  _wakeups->assertWakeup(Task::CURT);
+  wakeCURT();
   if (_scanline >= FrameBuffer::HEIGHT) {
     startField(skew);
     return;

@@ -62,6 +62,8 @@ private:
 
   void wakeMRT();
 
+  void wakeCURT();
+
   void startField(long long skew);
 
   void endVerticalBlank(long long skew);
