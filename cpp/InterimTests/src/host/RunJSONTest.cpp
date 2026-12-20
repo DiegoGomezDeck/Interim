@@ -84,6 +84,19 @@ TEST_CASE("RunJSON refuses a hostAddress that is not a string, as it does a syst
                        "the run x.json says hostAddress a list: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON reads the cable a run's Alto is plugged into, and gives a run that does not say ethernet none") {
+  CHECK(RunJSON::read("ftp-server.json", "{\"ethernet\": \"udp\", \"drive0\": null}").ethernet() == "udp");
+  CHECK(RunJSON::read("alone.json", "{\"ethernet\": \"none\", \"drive0\": null}").ethernet() == "none");
+  CHECK(RunJSON::read("bare.json", BARE_RUN).ethernet() == "none");
+}
+
+TEST_CASE("RunJSON refuses an ethernet it does not know, as it does a system or a control RAM") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"ethernet\": \"tcp\", \"drive0\": null}"),
+                       "the run x.json says ethernet \"tcp\": it is \"none\" or \"udp\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"ethernet\": true, \"drive0\": null}"),
+                       "the run x.json says ethernet true: it is \"none\" or \"udp\"", std::invalid_argument);
+}
+
 TEST_CASE("RunJSON names a run without a name after its file") {
   CHECK(RunJSON::read("bare.json", BARE_RUN).name() == "bare");
 }
