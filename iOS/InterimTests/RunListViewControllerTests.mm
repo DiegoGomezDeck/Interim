@@ -200,7 +200,7 @@ static const CGSize      SCREENSHOT             = {4, 3};
 
 - (void)testTellsWhyItLeavesOutTheRunsItCannotRead {
   XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForFooterInSection:0],
-                        @"the run broken.json is not JSON (expected a string, true, false or null at character 10)");
+                        @"the run broken.json is not JSON (expected a string, true, false, null or a list at character 10)");
 }
 
 @end
