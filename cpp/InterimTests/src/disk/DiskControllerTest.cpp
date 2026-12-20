@@ -57,6 +57,23 @@ static void run(Scheduler& scheduler, int cycles) {
   }
 }
 
+static const int KSEC_WAKEUP_CYCLE = 3;
+
+TEST_CASE("DiskController wakes KSEC 2 cycles after the cycle its sector mark falls in, as the mark sets A21 section 1 and three SYSCLKB' edges carry it through A21 section 2, A22 section 1 and A22 section 2 to STSKENA, 2 to 3 cycles after the mark (216389H sheet 16 A21, A22): the first mark falls in cycle 1 and KSEC wakes at the end of cycle 3, where ContrAlto 2 wakes it at the end of cycle 1") {
+  const int       wakeupCycle = 3;
+  DiskPackFake    pack;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.blockKSEC();
+  run(scheduler, wakeupCycle - 1);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KSEC));
+  scheduler.cycle();
+  CHECK(wakeups.hasWakeup(Task::KSEC));
+}
+
 TEST_CASE("DiskController's next sector pulse follows the fixed 3333333 ns sector period: sector 2 at the end of cycle 19608, sector 3 at the end of cycle 39216, diverging from ContrAlto 2's 19610 and 39219") {
   const int            sector2Cycle = 19608;
   const int            sector3Cycle = 39216;
@@ -303,10 +320,10 @@ TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.loadKCOMM(transferNow);
-  run(scheduler, firstWordCycle - 1);
+  run(scheduler, firstWordCycle - KSEC_WAKEUP_CYCLE);
   CHECK(wakeups.hasWakeup(Task::KWD));
   run(scheduler, lateCycle - firstWordCycle - 1);
   CHECK((controller.kstat() & dataLate) == 0);
@@ -326,10 +343,10 @@ TEST_CASE("DiskController with a Diablo 44 pack in the selected drive times its 
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.loadKCOMM(transferNow);
-  run(scheduler, firstWordCycle - 2);
+  run(scheduler, firstWordCycle - KSEC_WAKEUP_CYCLE - 1);
   CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
   scheduler.cycle();
   CHECK(wakeups.hasWakeup(Task::KWD));
@@ -376,10 +393,10 @@ TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before K
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.loadKCOMM(transferNow);
-  run(scheduler, firstWordCycle - 1);
+  run(scheduler, firstWordCycle - KSEC_WAKEUP_CYCLE);
   controller.loadKCOMM(wdinhib);
   run(scheduler, lateCycle - firstWordCycle);
   CHECK((controller.kstat() & dataLate) == 0);
@@ -395,10 +412,10 @@ TEST_CASE("DiskController keeps DATALATE clear while KWD BLOCKs within each word
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.loadKCOMM(transferNow);
-  for (int cycle = 1; cycle < sectorCycles; cycle++) {
+  for (int cycle = KSEC_WAKEUP_CYCLE; cycle < sectorCycles; cycle++) {
     scheduler.cycle();
     if (wakeups.hasWakeup(Task::KWD)) {
       controller.blockKWD();
@@ -437,7 +454,7 @@ TEST_CASE("DiskController with WFFO 0 holds the bit counter until the sync word:
   DiskController     controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   CHECK(firstWordRead(scheduler, controller) == DiskPackFake::word(0, 0, sector1, DiskRecord::HEADER, lastWord));
 }
 
@@ -453,7 +470,7 @@ TEST_CASE("DiskController KADR_ selects the head that KDATA[13] holds, as the ma
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.loadKDATA(a13);
   controller.loadKADR(readAll);
   CHECK(firstWordRead(scheduler, controller) == DiskPackFake::word(0, head1, sector1, DiskRecord::HEADER, lastWord));
@@ -986,7 +1003,7 @@ TEST_CASE("DiskController writing a record with WFFO set starts when KDATA_ give
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.loadKADR(writeHeader);
   controller.loadKDATA(syncWord);
@@ -1016,7 +1033,7 @@ TEST_CASE("DiskController leaves the word clock running when KDATA_ gives the sy
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.loadKADR(writeHeader);
   controller.loadKDATA(syncWord);
@@ -1044,7 +1061,7 @@ TEST_CASE("DiskController _KDATA gives back, while writing, the word KDATA_ load
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.loadKADR(writeHeader);
   controller.loadKCOMM(transferNow);
@@ -1284,7 +1301,7 @@ TEST_CASE("DiskController ERRWAKE wakes KSEC 2.07 ms after a CLRSTAT while the s
   DiskController       controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.loadKDATA(a14);
   controller.loadKADR(0);
@@ -1304,11 +1321,11 @@ TEST_CASE("DiskController CLRSTAT with the selected drive ready starts no ERRWAK
   DiskController  controller(&scheduler, &wakeups);
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.blockKSEC();
   controller.clrstat();
   controller.blockKSEC();
-  run(scheduler, sector2Cycle - 2);
+  run(scheduler, sector2Cycle - KSEC_WAKEUP_CYCLE - 1);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
@@ -1453,16 +1470,29 @@ TEST_CASE("DiskController restored from a snapshot taken between a word time and
   const unsigned short dataLate       = 020;
   DiskRig              saved;
   DiskRig              restored;
-  saved.scheduler.cycle();
+  run(saved.scheduler, KSEC_WAKEUP_CYCLE);
   saved.controller.blockKSEC();
   saved.controller.loadKCOMM(transferNow);
-  run(saved.scheduler, firstWordCycle);
+  run(saved.scheduler, savedCycles - KSEC_WAKEUP_CYCLE);
   REQUIRE(saved.wakeups.hasWakeup(Task::KWD));
   SnapshotCopy::copy(saved, &restored);
   run(restored.scheduler, lateCycle - savedCycles - 1);
   CHECK((restored.controller.kstat() & dataLate) == 0);
   restored.scheduler.cycle();
   CHECK((restored.controller.kstat() & dataLate) == dataLate);
+}
+
+TEST_CASE("DiskController restored from a snapshot taken between a sector mark and STSKENA wakes KSEC when the one saved does, at the end of cycle 3, as the mark still goes through A21 and A22 (216389H sheet 16)") {
+  DiskRig saved;
+  DiskRig restored;
+  saved.controller.blockKSEC();
+  saved.scheduler.cycle();
+  REQUIRE_FALSE(saved.wakeups.hasWakeup(Task::KSEC));
+  SnapshotCopy::copy(saved, &restored);
+  restored.scheduler.cycle();
+  CHECK_FALSE(restored.wakeups.hasWakeup(Task::KSEC));
+  restored.scheduler.cycle();
+  CHECK(restored.wakeups.hasWakeup(Task::KSEC));
 }
 
 static int countKWDWakeups(DiskRig& rig, int cycles) {

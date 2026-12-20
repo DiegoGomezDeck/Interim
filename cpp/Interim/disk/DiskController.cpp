@@ -27,6 +27,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _drive0SeekEnd(),
   _drive1SeekEnd(),
   _strobonTime(),
+  _stskenaTime(),
   _drive0(),
   _drive1(),
   _selectedDrive(&_drive0),
@@ -72,6 +73,7 @@ void DiskController::addEventsTo(ScheduledEvents* events) {
   events->add(&_drive0SeekEnd);
   events->add(&_drive1SeekEnd);
   events->add(&_strobonTime);
+  events->add(&_stskenaTime);
 }
 
 void DiskController::reset() {
@@ -83,6 +85,7 @@ void DiskController::reset() {
   _drive0SeekEnd.connect(this, DiskUnit::DP0);
   _drive1SeekEnd.connect(this, DiskUnit::DP1);
   _strobonTime.connect(this);
+  _stskenaTime.connect(this);
   setSTSKENA();
   sampleREADY();
   _scheduler->schedule(&_sectorPulse, 0);
@@ -297,7 +300,7 @@ void DiskController::sectorPulse(long long skew) {
   nextSector();
   _scheduler->schedule(&_sectorPulse, _selectedDrive->model().sectorNanoseconds() - skew);
   if (_selectedDrive->isLoaded()) {
-    setSTSKENA();
+    _scheduler->reschedule(&_stskenaTime, STSKENA_NANOSECONDS);
     _seclate = false;
     _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS - skew);
     return;
@@ -309,6 +312,10 @@ void DiskController::startWordTimes(long long sinceSectorPulse, long long skew) 
   _sectorWordTime = sinceSectorPulse / wordNanoseconds();
   _wordTimesLeft  = (_selectedDrive->model().sectorNanoseconds() - sinceSectorPulse) / wordNanoseconds();
   _scheduler->reschedule(&_wordTime, wordNanoseconds() - skew);
+}
+
+void DiskController::clockSTSKENA() {
+  setSTSKENA();
 }
 
 void DiskController::setSTSKENA() {
