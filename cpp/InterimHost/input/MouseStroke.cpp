@@ -30,16 +30,24 @@ int MouseStroke::cyclesToTurn() const {
   return _cyclesToTurn;
 }
 
-int MouseStroke::elapse(int cycles) {
-  if (_counts == 0) {
-    return 0;
+void MouseStroke::pass(int cycles) {
+  if (_counts != 0) {
+    _cyclesToTurn = _cyclesToTurn - cycles;
   }
-  _cyclesToTurn = _cyclesToTurn - cycles;
-  if (_cyclesToTurn > 0) {
+}
+
+int MouseStroke::turnIfDue() {
+  if (_counts == 0 || _cyclesToTurn > 0) {
     return 0;
   }
   const int count = _counts < 0 ? -1 : 1;
   _counts         = _counts - count;
   _cyclesToTurn   = _counts == 0 ? STILL : _cyclesToTurn + _turnCycles;
   return count;
+}
+
+void MouseStroke::holdOff(int cycles) {
+  if (_counts != 0 && _cyclesToTurn < cycles) {
+    _cyclesToTurn = cycles;
+  }
 }

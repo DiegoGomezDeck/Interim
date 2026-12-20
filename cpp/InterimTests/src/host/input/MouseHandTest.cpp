@@ -74,6 +74,16 @@ TEST_CASE("MouseHand turns the Y encoder half a count's time after the X encoder
   }
 }
 
+TEST_CASE("MouseHand turns an encoder no sooner than an MRT wakeup, 224 cycles, after the other one, so that MRT takes no diagonal code from a move whose counts would otherwise meet, as at (-1, +3), and gets no code 5, which TX5 adds as 2 down (AltoIICode3.mu)") {
+  AIMMouse  mouse;
+  MouseHand hand(&mouse);
+  hand.move(-1, 3);
+  const std::vector<int> codes = readEveryMRTWakeup(hand, mouse, HALF_FIELD_CYCLES + MRT_WAKEUP_CYCLES);
+  CHECK(countOf(codes, X_MINUS) == 1);
+  CHECK(countOf(codes, Y_PLUS) == 3);
+  CHECK(countOf(codes, 5) == 0);
+}
+
 TEST_CASE("MouseHand turns an encoder at most a count every two MRT wakeups, 448 cycles, so that MADR.A32 never sees two counts of it between two reads and loses them: 300 counts take 300 times 448 cycles") {
   AIMMouse  mouse;
   MouseHand hand(&mouse);

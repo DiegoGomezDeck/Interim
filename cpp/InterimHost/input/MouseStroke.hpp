@@ -20,7 +20,11 @@ public:
 
   int cyclesToTurn() const;
 
-  int elapse(int cycles);
+  void pass(int cycles);
+
+  int turnIfDue();
+
+  void holdOff(int cycles);
 
 };
 
