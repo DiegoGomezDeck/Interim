@@ -37,6 +37,8 @@ private:
 
   static unsigned short errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank);
 
+  unsigned short testCheckBits() const;
+
   bool clocksHLATCH() const;
 
   bool holdsError() const;

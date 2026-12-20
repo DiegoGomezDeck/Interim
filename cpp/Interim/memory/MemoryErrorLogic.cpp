@@ -35,7 +35,11 @@ void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord,
 }
 
 unsigned short MemoryErrorLogic::storedCheckBits(unsigned int doubleWord) const {
-  return _testMode ? Word16::fromInt(Word16::shiftRight(Word16::complement(_mecr), TEST_BITS_SHIFT) & CHECK_BITS) : HammingCode::checkBits(doubleWord);
+  return _testMode ? testCheckBits() : HammingCode::checkBits(doubleWord);
+}
+
+unsigned short MemoryErrorLogic::testCheckBits() const {
+  return Word16::fromInt(Word16::shiftRight(Word16::complement(_mecr), TEST_BITS_SHIFT) & CHECK_BITS);
 }
 
 bool MemoryErrorLogic::clocksHLATCH() const {
