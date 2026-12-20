@@ -1,5 +1,6 @@
 #include "XMMainMemory.hpp"
 
+#include "memory/HammingCode.hpp"
 #include "words/Word16.hpp"
 
 
@@ -58,8 +59,13 @@ void XMMainMemory::write(int address, unsigned short word, Task task, bool exten
   } else if (isIOArea(address)) {
     _ioArea->write(address, word);
   } else {
-    _boards.write(boardAddress(address, task, extended), word);
+    store(boardAddress(address, task, extended), word);
   }
+}
+
+void XMMainMemory::store(int boardAddress, unsigned short word) {
+  _boards.write(boardAddress, word);
+  _boards.writeCheckBits(boardAddress, HammingCode::checkBits(_boards.readDoubleWord(boardAddress)));
 }
 
 void XMMainMemory::clearBankRegisters() {
@@ -76,4 +82,8 @@ void XMMainMemory::reference(int address, bool refresh) {
   if (!refresh && !isIOArea(address)) {
     _mear = Word16::fromInt(address);
   }
+}
+
+MemoryBoards* XMMainMemory::boards() {
+  return &_boards;
 }

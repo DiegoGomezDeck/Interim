@@ -33,6 +33,8 @@ private:
 
   int boardAddress(int address, Task task, bool extended) const;
 
+  void store(int boardAddress, unsigned short word);
+
   void clearBankRegisters();
 
 public:
@@ -49,6 +51,8 @@ public:
   void resetBankRegisters();
 
   void reference(int address, bool refresh);
+
+  MemoryBoards* boards();
 
 };
 

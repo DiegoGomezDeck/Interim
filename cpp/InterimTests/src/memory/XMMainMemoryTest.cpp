@@ -1,6 +1,8 @@
 #include "doctest.h"
 
 #include "fakes/IOAreaFake.hpp"
+#include "memory/HammingCode.hpp"
+#include "memory/MemoryBoards.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 
@@ -148,4 +150,29 @@ TEST_CASE("XMMainMemory MEAR ignores references to the I/O page and refresh refe
   memory.reference(lastIO, NOT_REFRESH);
   memory.reference(refreshed, REFRESH);
   CHECK(memory.read(mear) == shadow);
+}
+
+TEST_CASE("XMMainMemory stores check bits with every double word: fresh memory holds those of zeros, as Interim clears it, and a store writes those of the double word it completes (manual 5.5, Alto II)") {
+  const int            boardWords   = 01000000;
+  const int            ksecBank     = 0177744;
+  const unsigned short bank2        = 000010;
+  const int            even         = 01234;
+  const int            odd          = 01235;
+  const int            boardAddress = 0401234;
+  const unsigned short evenWord     = 0123456;
+  const unsigned short oddWord      = 0154321;
+  const unsigned int   doubleWord   = 0123456u << 16 | 0154321u;
+  XMMainMemory         memory(&NO_DEVICES);
+  const MemoryBoards*  boards       = memory.boards();
+  int                  freshErrors  = 0;
+  for (int address = 0; address < boardWords; address++) {
+    if (boards->readCheckBits(address) != HammingCode::checkBits(0)) {
+      freshErrors++;
+    }
+  }
+  CHECK(freshErrors == 0);
+  memory.write(ksecBank, bank2);
+  memory.write(odd, oddWord, Task::KSEC, false);
+  memory.write(even, evenWord, Task::KSEC, false);
+  CHECK(boards->readCheckBits(boardAddress) == HammingCode::checkBits(doubleWord));
 }

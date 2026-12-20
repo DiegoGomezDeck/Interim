@@ -1,9 +1,15 @@
 #include "MemoryBoards.hpp"
 
+#include "memory/HammingCode.hpp"
+#include "words/Word16.hpp"
+
 
 MemoryBoards::MemoryBoards() {
   for (int address = 0; address < WORDS; address++) {
     _words[address] = 0;
+  }
+  for (int doubleWord = 0; doubleWord < WORDS >> DOUBLE_WORD_SHIFT; doubleWord++) {
+    _checkBits[doubleWord] = HammingCode::checkBits(0u);
   }
 }
 
@@ -13,4 +19,18 @@ unsigned short MemoryBoards::read(int address) const {
 
 void MemoryBoards::write(int address, unsigned short word) {
   _words[address] = word;
+}
+
+unsigned int MemoryBoards::readDoubleWord(int address) const {
+  const unsigned int evenWord = read(address & ~ODD_WORD);
+  const unsigned int oddWord  = read(address | ODD_WORD);
+  return evenWord << Word16::BITS | oddWord;
+}
+
+unsigned short MemoryBoards::readCheckBits(int address) const {
+  return _checkBits[address >> DOUBLE_WORD_SHIFT];
+}
+
+void MemoryBoards::writeCheckBits(int address, unsigned short checkBits) {
+  _checkBits[address >> DOUBLE_WORD_SHIFT] = checkBits;
 }
