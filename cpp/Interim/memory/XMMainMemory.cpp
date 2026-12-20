@@ -51,7 +51,7 @@ unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
     return _ioArea->read(address);
   }
   const int location = boardAddress(address, task, extended);
-  return wordOf(_errorLogic.corrected(_boards.readDoubleWord(location), _boards.readCheckBits(location)), address);
+  return wordOf(fetchedDoubleWord(location), location);
 }
 
 void XMMainMemory::write(int address, unsigned short word, Task task, bool extended) {
@@ -72,9 +72,18 @@ unsigned short XMMainMemory::wordOf(unsigned int doubleWord, int address) {
   return Word16::fromUnsignedInt((address & ODD_WORD) != 0 ? doubleWord : doubleWord >> Word16::BITS);
 }
 
+unsigned int XMMainMemory::withWord(unsigned int doubleWord, int address, unsigned short word) {
+  const unsigned int stored = word;
+  return (address & ODD_WORD) != 0 ? (doubleWord & EVEN_WORD_BITS) | stored : (doubleWord & ODD_WORD_BITS) | stored << Word16::BITS;
+}
+
+unsigned int XMMainMemory::fetchedDoubleWord(int boardAddress) const {
+  return _errorLogic.corrected(_boards.readDoubleWord(boardAddress), _boards.readCheckBits(boardAddress));
+}
+
 void XMMainMemory::store(int boardAddress, unsigned short word) {
-  _boards.write(boardAddress, word);
-  _boards.writeCheckBits(boardAddress, HammingCode::checkBits(_boards.readDoubleWord(boardAddress)));
+  const unsigned int doubleWord = withWord(fetchedDoubleWord(boardAddress), boardAddress, word);
+  _boards.writeDoubleWord(boardAddress, doubleWord, HammingCode::checkBits(doubleWord));
 }
 
 void XMMainMemory::clearBankRegisters() {

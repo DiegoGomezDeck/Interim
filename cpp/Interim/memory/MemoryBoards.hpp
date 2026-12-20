@@ -20,6 +20,8 @@ public:
 
   unsigned int readDoubleWord(int address) const;
 
+  void writeDoubleWord(int address, unsigned int doubleWord, unsigned short checkBits);
+
   unsigned short readCheckBits(int address) const;
 
   void writeCheckBits(int address, unsigned short checkBits);

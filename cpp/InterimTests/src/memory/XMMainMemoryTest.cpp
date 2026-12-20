@@ -248,3 +248,29 @@ TEST_CASE("XMMainMemory corrects a single-bit error on fetch when MECR[14] is on
   CHECK(memory.read(single) == word);
   CHECK(memory.read(mecr) == zero);
 }
+
+TEST_CASE("XMMainMemory merges a store with the other word of the double word as a fetch would deliver it, corrected while MECR[14] is one, and writes fresh check bits for both (manual 2.3 rule c, Alto II; DIM 217174E read-modify-write)") {
+  const int            mecr         = 0177026;
+  const unsigned short noCorrection = 0177775;
+  const int            even         = 01234;
+  const int            odd          = 01235;
+  const unsigned short evenWord     = 0123456;
+  const unsigned short oddWord      = 0154321;
+  const unsigned short storedWord   = 0111111;
+  const unsigned short bit7         = 0000400;
+  const unsigned short failedWord   = 0154721;
+  const unsigned int   corrected    = 0111111u << 16 | 0154321u;
+  const unsigned int   asStored     = 0111111u << 16 | 0154721u;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.write(even, evenWord);
+  memory.write(odd, oddWord);
+  memory.boards()->write(odd, oddWord ^ bit7);
+  memory.write(even, storedWord);
+  CHECK(memory.boards()->readCheckBits(even) == HammingCode::checkBits(corrected));
+  memory.write(mecr, noCorrection);
+  CHECK(memory.read(odd) == oddWord);
+  memory.boards()->write(odd, oddWord ^ bit7);
+  memory.write(even, storedWord);
+  CHECK(memory.read(odd) == failedWord);
+  CHECK(memory.boards()->readCheckBits(even) == HammingCode::checkBits(asStored));
+}

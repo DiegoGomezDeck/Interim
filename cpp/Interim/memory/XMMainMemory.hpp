@@ -21,6 +21,8 @@ private:
   static const int            MESR_ADDRESS       = 0177025;
   static const int            MECR_ADDRESS       = 0177026;
   static const int            ODD_WORD           = 1;
+  static const unsigned int   EVEN_WORD_BITS     = 0xFFFF0000u;
+  static const unsigned int   ODD_WORD_BITS      = 0x0000FFFFu;
 
   IOArea* const    _ioArea;
   MemoryBoards     _boards;
@@ -35,9 +37,13 @@ private:
 
   int boardAddress(int address, Task task, bool extended) const;
 
+  unsigned int fetchedDoubleWord(int boardAddress) const;
+
   void store(int boardAddress, unsigned short word);
 
   static unsigned short wordOf(unsigned int doubleWord, int address);
+
+  static unsigned int withWord(unsigned int doubleWord, int address, unsigned short word);
 
   void clearBankRegisters();
 

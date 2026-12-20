@@ -27,6 +27,12 @@ unsigned int MemoryBoards::readDoubleWord(int address) const {
   return evenWord << Word16::BITS | oddWord;
 }
 
+void MemoryBoards::writeDoubleWord(int address, unsigned int doubleWord, unsigned short checkBits) {
+  write(address & ~ODD_WORD, Word16::fromUnsignedInt(doubleWord >> Word16::BITS));
+  write(address | ODD_WORD, Word16::fromUnsignedInt(doubleWord));
+  writeCheckBits(address, checkBits);
+}
+
 unsigned short MemoryBoards::readCheckBits(int address) const {
   return _checkBits[address >> DOUBLE_WORD_SHIFT];
 }
