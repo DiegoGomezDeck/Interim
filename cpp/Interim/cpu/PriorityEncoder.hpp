@@ -2,6 +2,8 @@
 #define PriorityEncoder_hpp
 
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class PriorityEncoder {
@@ -21,6 +23,10 @@ public:
   bool hasWakeup(Task task) const;
 
   Task highestPriorityTask() const;
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 
