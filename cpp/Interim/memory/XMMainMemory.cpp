@@ -34,6 +34,9 @@ void XMMainMemory::write(int address, unsigned short word) {
 }
 
 unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
+  if (address == MESR_ADDRESS) {
+    return ERROR_FREE_MESR;
+  }
   if (isBankRegister(address)) {
     return Word16::fromInt(BANK_FILL | _bankRegisters[address - FIRST_BANK_ADDRESS]);
   }

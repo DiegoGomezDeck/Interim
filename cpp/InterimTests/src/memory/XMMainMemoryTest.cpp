@@ -114,3 +114,10 @@ TEST_CASE("XMMainMemory resets every extended memory bank register to 0, as boot
   memory.write(firstBank, bank1);
   CHECK(memory.read(address) == word);
 }
+
+TEST_CASE("XMMainMemory reads MESR, 177025B, as all ones when no memory error has occurred: its bits are low true (manual 5.5)") {
+  const int            mesr     = 0177025;
+  const unsigned short noErrors = 0177777;
+  const XMMainMemory   memory(&NO_DEVICES);
+  CHECK(memory.read(mesr) == noErrors);
+}

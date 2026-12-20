@@ -16,6 +16,8 @@ private:
   static const unsigned short BANK_FILL          = 0177760;
   static const int            NORMAL_BANK_SHIFT  = 2;
   static const int            BANK_MASK          = 3;
+  static const int            MESR_ADDRESS       = 0177025;
+  static const unsigned short ERROR_FREE_MESR    = 0177777;
 
   IOArea* const  _ioArea;
   unsigned short _words[BANKS * BANK_WORDS];
