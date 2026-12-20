@@ -79,7 +79,7 @@ void MemoryErrorLogic::bootstrap() {
 }
 
 unsigned int MemoryErrorLogic::corrected(unsigned int doubleWord, unsigned short checkBits) const {
-  return (_mecr & ERROR_CORRECTION) != 0 ? HammingCode::corrected(doubleWord, checkBits) : doubleWord;
+  return clocksHLATCH() ? HammingCode::corrected(doubleWord, checkBits) : doubleWord;
 }
 
 void MemoryErrorLogic::saveTo(SnapshotWriter* writer) const {
