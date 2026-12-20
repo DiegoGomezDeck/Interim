@@ -18,6 +18,7 @@
 #include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/MicroInstructionMemoryFake.hpp"
 #include "fakes/MouseSpy.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "fakes/SIOBoardSpy.hpp"
@@ -74,36 +75,6 @@ static unsigned int withNext(unsigned int word, int next) {
 }
 
 static const unsigned int TASK_SWITCH = microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::TASK, SpecialFunction2::NONE, KEEP, KEEP);
-
-class MicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  const MicroInstruction                _noOperation;
-  std::map<int, const MicroInstruction> _instructions;
-  mutable int                           _lastRead;
-
-public:
-  MicroInstructionMemoryFake() :
-  _noOperation(NO_OPERATION),
-  _instructions(),
-  _lastRead(-1)
-  {
-  }
-
-  int lastRead() const {
-    return _lastRead;
-  }
-
-  void store(int address, unsigned int word) {
-    _instructions.erase(address);
-    _instructions.emplace(address, MicroInstruction(word));
-  }
-
-  const MicroInstruction& read(int address) const override {
-    _lastRead = address;
-    const std::map<int, const MicroInstruction>::const_iterator found = _instructions.find(address);
-    return found == _instructions.end() ? _noOperation : found->second;
-  }
-};
 
 class ConstantMemoryFake : public ConstantMemory {
 private:
