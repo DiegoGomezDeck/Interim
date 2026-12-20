@@ -47,4 +47,5 @@ void PARTFunctions::switchedTo() {
 }
 
 void PARTFunctions::executing() {
+  _wakeups->removeWakeup(Task::PART);
 }

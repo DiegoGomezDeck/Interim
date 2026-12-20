@@ -46,6 +46,17 @@ TEST_CASE("PriorityEncoderPARTWakeup wakes the parity task, 15B, when the memory
   CHECK(!wakeups.hasWakeup(Task::PART));
 }
 
+TEST_CASE("PARTFunctions drops a wakeup the memory sets while the parity task runs, at the next microinstruction it executes, as PARTAC' holds WAKEPART reset (AIM 217173E sheet 10 A33 R' = PARTAC')") {
+  PriorityEncoder           wakeups;
+  PriorityEncoderPARTWakeup wakePART(&wakeups);
+  PARTFunctions             part(&wakeups);
+  part.switchedTo();
+  wakePART.wakePART();
+  CHECK(wakeups.hasWakeup(Task::PART));
+  part.executing();
+  CHECK(!wakeups.hasWakeup(Task::PART));
+}
+
 TEST_CASE("PARTFunctions has no task-specific bus source, F1 or F2, so it emulates the standard ones and BLOCK, and refuses the rest (manual appendix D: PART, no task-specific functions)") {
   PriorityEncoder wakeups;
   PARTFunctions   part(&wakeups);
