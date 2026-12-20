@@ -25,7 +25,8 @@ unsigned short PARTFunctions::busAND(const MicroInstruction& instruction) {
   return Bus::UNDRIVEN;
 }
 
-void PARTFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+int PARTFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+  return NO_MODIFIER;
 }
 
 int PARTFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {

@@ -9,12 +9,13 @@
 #include "microcode/Task.hpp"
 
 
-static const int            RSEL        = 013;
-static const unsigned short BUS_SOURCE  = 0123456;
-static const unsigned short F1_MASK     = 0177400;
-static const int            NEXT_BITS   = 2;
-static const unsigned short BUS         = 0054321;
-static const unsigned int   INSTRUCTION = 0;
+static const int            RSEL         = 013;
+static const unsigned short BUS_SOURCE   = 0123456;
+static const unsigned short F1_MASK      = 0177400;
+static const int            F1_NEXT_BITS = 4;
+static const int            NEXT_BITS    = 2;
+static const unsigned short BUS          = 0054321;
+static const unsigned int   INSTRUCTION  = 0;
 
 class TaskSpecificFunctionsRecorder : public TaskSpecificFunctions {
 private:
@@ -94,9 +95,10 @@ public:
     return F1_MASK;
   }
 
-  void executeF1(SpecialFunction1 f1, unsigned short bus) override {
+  int executeF1(SpecialFunction1 f1, unsigned short bus) override {
     _f1  = f1;
     _bus = bus;
+    return F1_NEXT_BITS;
   }
 
   int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) override {
@@ -147,7 +149,7 @@ TEST_CASE("CountingTaskSpecificFunctions passes the BS, F1 and F2 to the functio
   CountingTaskSpecificFunctions counting(&functions, Task::KWD, &activity);
   CHECK(counting.executeBS(instruction, &registers) == BUS_SOURCE);
   CHECK(functions.loadableRegisters() == &registers);
-  counting.executeF1(SpecialFunction1::TASK_SPECIFIC_14, BUS);
+  CHECK(counting.executeF1(SpecialFunction1::TASK_SPECIFIC_14, BUS) == F1_NEXT_BITS);
   CHECK(functions.f1() == SpecialFunction1::TASK_SPECIFIC_14);
   CHECK(functions.bus() == BUS);
   CHECK(counting.executeF2(instruction, BUS, &registers) == NEXT_BITS);

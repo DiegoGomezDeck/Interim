@@ -67,13 +67,14 @@ unsigned short EmulatorFunctions::busAND(const MicroInstruction& instruction) {
   return instruction.f1() == RSNF ? _ethernet->rsnf() : Bus::UNDRIVEN;
 }
 
-void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+int EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   if (f1 == ESRB) {
     _sRegisters->selectBank(Task::EMULATOR, bus);
   }
   if (f1 == STARTF) {
     startf(bus);
   }
+  return NONE;
 }
 
 void EmulatorFunctions::startf(unsigned short bus) {

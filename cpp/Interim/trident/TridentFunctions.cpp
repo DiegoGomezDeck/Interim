@@ -41,7 +41,7 @@ unsigned short TridentFunctions::busAND(const MicroInstruction& instruction) {
   return ALL_ONES;
 }
 
-void TridentFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+int TridentFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   throw std::logic_error("the Trident tasks define no task-specific F1");
 }
 

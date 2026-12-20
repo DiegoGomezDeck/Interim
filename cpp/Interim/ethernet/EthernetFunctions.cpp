@@ -28,12 +28,13 @@ unsigned short EthernetFunctions::busAND(const MicroInstruction& instruction) {
   return ALL_ONES;
 }
 
-void EthernetFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+int EthernetFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   if (f1 == EPFCT) {
     _controller->resetInterface();
   } else if (f1 == EWFCT) {
     _controller->enableCountdownWakeup();
   }
+  return NONE;
 }
 
 int EthernetFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {

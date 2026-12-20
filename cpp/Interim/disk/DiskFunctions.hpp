@@ -53,7 +53,7 @@ public:
 
   unsigned short busAND(const MicroInstruction& instruction);
 
-  void executeF1(SpecialFunction1 f1, unsigned short bus);
+  int executeF1(SpecialFunction1 f1, unsigned short bus);
 
   int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters);
 

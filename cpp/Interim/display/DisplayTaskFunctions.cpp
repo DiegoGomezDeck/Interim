@@ -25,7 +25,8 @@ unsigned short DisplayTaskFunctions::busAND(const MicroInstruction& instruction)
   return ALL_ONES;
 }
 
-void DisplayTaskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+int DisplayTaskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+  return NO_MODIFIER;
 }
 
 int DisplayTaskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {

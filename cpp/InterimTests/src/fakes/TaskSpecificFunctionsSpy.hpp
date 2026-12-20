@@ -68,9 +68,10 @@ public:
     return _busAND;
   }
 
-  void executeF1(SpecialFunction1 f1, unsigned short bus) override {
+  int executeF1(SpecialFunction1 f1, unsigned short bus) override {
     _f1    = f1;
     _f1Bus = bus;
+    return 0;
   }
 
   bool isEmulated(const MicroInstruction& instruction) const override {

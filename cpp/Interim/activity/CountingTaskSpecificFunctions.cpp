@@ -24,8 +24,8 @@ unsigned short CountingTaskSpecificFunctions::busAND(const MicroInstruction& ins
   return _functions->busAND(instruction);
 }
 
-void CountingTaskSpecificFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  _functions->executeF1(f1, bus);
+int CountingTaskSpecificFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+  return _functions->executeF1(f1, bus);
 }
 
 int CountingTaskSpecificFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {

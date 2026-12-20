@@ -22,7 +22,7 @@ unsigned short DiskFunctions::busAND(const MicroInstruction& instruction) {
   return ALL_ONES;
 }
 
-void DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+int DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   if (f1 == LOAD_KDATA) {
     _controller->loadKDATA(bus);
   } else if (f1 == LOAD_KADR) {
@@ -38,6 +38,7 @@ void DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   } else if (f1 == STROBE) {
     _controller->strobe();
   }
+  return NONE;
 }
 
 int DiskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {

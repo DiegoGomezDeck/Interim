@@ -19,7 +19,8 @@ unsigned short NoDeviceFunctions::busAND(const MicroInstruction& instruction) {
   return Bus::UNDRIVEN;
 }
 
-void NoDeviceFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+int NoDeviceFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+  return NO_MODIFIER;
 }
 
 int NoDeviceFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
