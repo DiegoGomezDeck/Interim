@@ -42,6 +42,14 @@ SpruceServerRun::SpruceServerRun(int cycles) :
   _alto.connectOrbit();
 }
 
+void SpruceServerRun::connectPageSink(PageSink* pageSink) {
+  _alto.connectPageSink(pageSink);
+}
+
+const CycleClock* SpruceServerRun::clock() const {
+  return _alto.clock();
+}
+
 void SpruceServerRun::typeAt(int cycle, const std::vector<AltoKey>& keys) {
   std::unique_ptr<KeySchedule> schedule(new KeySchedule(&_devices, cycle, KEY_DOWN_CYCLES, KEY_UP_CYCLES));
   for (const AltoKey key : keys) {

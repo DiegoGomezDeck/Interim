@@ -25,13 +25,16 @@
 #include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
 #include "display/MRTFunctions.hpp"
+#include "dover/ContrAltoScanLineTiming.hpp"
+#include "dover/DoverEngine.hpp"
+#include "dover/PageSink.hpp"
+#include "dover/TTLROSAdapter.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
-#include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
 #include "orbit/OrbitFunctions.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -68,7 +71,9 @@ private:
   TridentController         _tridentController;
   TridentOutputFunctions    _tridentOutputFunctions;
   TridentInputFunctions     _tridentInputFunctions;
-  NoROSAdapter              _noROSAdapter;
+  ContrAltoScanLineTiming   _scanLineTiming;
+  DoverEngine               _doverEngine;
+  TTLROSAdapter             _rosAdapter;
   OrbitController           _orbitController;
   OrbitFunctions            _orbitFunctions;
   ScheduledEvents           _events;
@@ -97,6 +102,8 @@ public:
   void loadTridentPack(int drive, TridentPack* pack);
 
   void connectOrbit();
+
+  void connectPageSink(PageSink* pageSink);
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 

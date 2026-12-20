@@ -6,6 +6,7 @@
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "display/FrameBuffer.hpp"
+#include "dover/PageSink.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
@@ -15,6 +16,7 @@
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoHardware.hpp"
+#include "timing/CycleClock.hpp"
 
 #include <memory>
 #include <string>
@@ -47,6 +49,10 @@ public:
   static bool present();
 
   explicit SpruceServerRun(int cycles);
+
+  void connectPageSink(PageSink* pageSink);
+
+  const CycleClock* clock() const;
 
   void typeAt(int cycle, const std::vector<AltoKey>& keys);
 
