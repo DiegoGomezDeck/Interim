@@ -1,6 +1,7 @@
 #include "AltoRun.hpp"
 
 #include "ConsoleSessionHost.hpp"
+#include "HostAddress.hpp"
 #include "RunJSON.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
@@ -21,7 +22,7 @@
 #include <thread>
 
 
-static const std::string USAGE            = "Usage: ./alto-run.sh <run.json> <seconds> [interface]\n";
+static const std::string USAGE            = "Usage: ./alto-run.sh <run.json> <seconds> [interface] [host address]\n";
 static const std::string ROM_FOLDER       = "/contralto2/ROM";
 static const std::string DIGITS           = "0123456789";
 static const int         UDP_CABLE_PORT   = 42424;
@@ -29,15 +30,15 @@ static const int         FRAME_MILLIS     = 10;
 static const int         MILLIS_IN_SECOND = 1000;
 
 int AltoRun::run(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err) {
-  if (arguments.size() < 3 || arguments.size() > 4) {
+  if (arguments.size() < 3 || arguments.size() > 5) {
     err << USAGE;
     return FAILURE;
   }
   try {
-    const Run run     = runIn(arguments[1]);
+    const Run run     = onHostAddress(runIn(arguments[1]), arguments);
     const int seconds = secondsOf(arguments[2]);
     if (run.isOnUDPCable()) {
-      runCabled(run, arguments[0], seconds, arguments.size() == 4 ? arguments[3] : "", out);
+      runCabled(run, arguments[0], seconds, arguments.size() >= 4 ? arguments[3] : "", out);
     }
     else {
       NoEthernetCable noCable;
@@ -58,6 +59,16 @@ Run AltoRun::runIn(const std::string& path) {
   }
   const std::string json((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
   return RunJSON::read(std::filesystem::path(path).filename().string(), json);
+}
+
+Run AltoRun::onHostAddress(const Run& run, const std::vector<std::string>& arguments) {
+  if (arguments.size() < 5) {
+    return run;
+  }
+  if (!HostAddress::isHostAddress(arguments[4])) {
+    throw std::invalid_argument("the host address " + HostAddress::complaintAbout("\"" + arguments[4] + "\""));
+  }
+  return run.onHostAddress(HostAddress::of(arguments[4]));
 }
 
 int AltoRun::secondsOf(const std::string& text) {

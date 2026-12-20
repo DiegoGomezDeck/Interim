@@ -17,14 +17,14 @@ static std::string writeRun(const std::string& file, const std::string& json) {
   return (RESTRICTED / file).string();
 }
 
-TEST_CASE("AltoRun tells how to use it, and fails, unless it is given a run file, the seconds to run it and maybe an interface") {
+TEST_CASE("AltoRun tells how to use it, and fails, unless it is given a run file, the seconds to run it, maybe an interface and maybe a host address") {
   std::ostringstream out;
   std::ostringstream err;
   CHECK(AltoRun::run({RESTRICTED.string()}, out, err) != 0);
-  CHECK(err.str() == "Usage: ./alto-run.sh <run.json> <seconds> [interface]\n");
+  CHECK(err.str() == "Usage: ./alto-run.sh <run.json> <seconds> [interface] [host address]\n");
   CHECK(out.str() == "");
   CHECK(AltoRun::run({RESTRICTED.string(), "a.json"}, out, err) != 0);
-  CHECK(AltoRun::run({RESTRICTED.string(), "a.json", "1", "en0", "more"}, out, err) != 0);
+  CHECK(AltoRun::run({RESTRICTED.string(), "a.json", "1", "en0", "101", "more"}, out, err) != 0);
 }
 
 TEST_CASE("AltoRun tells why it cannot read a run file, and fails") {
@@ -53,6 +53,13 @@ TEST_CASE("AltoRun tells when the interface a run on the UDP cable is to broadca
   std::ostringstream err;
   CHECK(AltoRun::run({RESTRICTED.string(), writeRun("cabled.json", "{\"ethernet\": \"udp\", \"drive0\": null}"), "1", "no-such-if"}, out, err) != 0);
   CHECK(err.str() == "alto-run: no interface no-such-if is up with an IPv4 broadcast address\n");
+}
+
+TEST_CASE("AltoRun refuses a host address the backplane cannot wire, with the words RunJSON refuses a hostAddress with, before it plugs the Alto into the cable") {
+  std::ostringstream out;
+  std::ostringstream err;
+  CHECK(AltoRun::run({RESTRICTED.string(), writeRun("cabled.json", "{\"ethernet\": \"udp\", \"drive0\": null}"), "1", "no-such-if", "400"}, out, err) != 0);
+  CHECK(err.str() == "alto-run: the host address \"400\": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"\n");
 }
 
 TEST_CASE("AltoRun tells when the PROMs of the run's Alto are not in ContrAlto 2's ROM folder of the restricted resources") {

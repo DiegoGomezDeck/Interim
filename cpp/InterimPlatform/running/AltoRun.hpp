@@ -17,6 +17,8 @@ private:
 
   static Run runIn(const std::string& path);
 
+  static Run onHostAddress(const Run& run, const std::vector<std::string>& arguments);
+
   static int secondsOf(const std::string& text);
 
   static void runFor(const Run& run, const std::string& restricted, int seconds, EthernetCable* cable, std::ostream& out);
