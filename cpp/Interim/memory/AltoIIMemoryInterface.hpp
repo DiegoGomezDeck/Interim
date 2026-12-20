@@ -21,6 +21,7 @@ private:
   unsigned short    _mar;
   Task              _task;
   bool              _extended;
+  bool              _refresh;
   bool              _referencing;
   int               _cycle;
   unsigned short    _firstWord;

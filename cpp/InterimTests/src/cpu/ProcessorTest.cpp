@@ -340,6 +340,28 @@ TEST_CASE("Processor MAR_ loads MAR from the ALU output, starting a main memory 
   CHECK(processor.memoryInterface().mar() == incremented);
 }
 
+TEST_CASE("Processor makes MAR_ with RSELECT 37 a refresh reference, in any task, which MEAR ignores (manual 2.3 rule d; AIM 217173G sheet 7 SELR)") {
+  const int                  r5        = 5;
+  const int                  r37       = 037;
+  const int                  mear      = 0177024;
+  const unsigned short       address   = 01234;
+  const unsigned short       refreshed = 02345;
+  const int                  cycles    = 12;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(r37, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_101B));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.loadableRegisters().loadR(r5, address);
+  processor.loadableRegisters().loadR(r37, refreshed);
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.mpc(Task::EMULATOR) == MI_101B);
+  CHECK(mainMemory.read(mear) == address);
+}
+
 TEST_CASE("Processor _MD in cycle 5 of a reference puts the fetched word on the BUS (manual 2.3 rule g, Alto II)") {
   const int                  r5      = 5;
   const unsigned short       address = 01234;

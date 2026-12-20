@@ -8,6 +8,7 @@ AltoIIMemoryInterface::AltoIIMemoryInterface(MainMemory* mainMemory) :
   _mar(0),
   _task(Task::EMULATOR),
   _extended(false),
+  _refresh(false),
   _referencing(false),
   _cycle(0),
   _firstWord(0),
@@ -36,6 +37,7 @@ void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool exte
   _mar             = address;
   _task            = task;
   _extended        = extended;
+  _refresh         = refresh;
   _referencing     = true;
   _cycle           = MAR_CYCLE;
   _nextIsOtherWord = false;
@@ -47,7 +49,7 @@ void AltoIIMemoryInterface::cycle() {
   }
   _cycle++;
   if (_cycle == FIRST_WORD_FETCHED) {
-    _mainMemory->reference(_mar, false);
+    _mainMemory->reference(_mar, _refresh);
     _firstWord = _mainMemory->read(_mar, _task, _extended);
   } else if (_cycle == OTHER_WORD_FETCHED) {
     _otherWord = _mainMemory->read(otherAddress(), _task, _extended);
