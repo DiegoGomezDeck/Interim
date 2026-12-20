@@ -825,6 +825,20 @@ TEST_CASE("Processor completes a software boot by starting every task again at i
   }
 }
 
+TEST_CASE("Processor RMR<- loads the reset mode register from the ALU output, not the BUS, as the CRAM board's 74166 RMR shift registers load from IBUS, the 74S04-buffered ALU output (Alto I CRAM p.33, p.36; 216643A sheet 6 IBUS, sheet 13 U66, U78), where the manual 8.4 says the processor bus and Interim 28da092c and ContrAlto 2 loaded the BUS: RMR<- R7 with ALUF T loads T") {
+  const int                  r7    = 7;
+  const unsigned short       r     = 0123;
+  const unsigned short       t     = 0177776;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(r7, ALUFunction::T, BusSource::READ_R, RAMRelatedFunctions::RMR, SpecialFunction2::NONE, KEEP, KEEP));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.loadableRegisters().loadR(r7, r);
+  processor.loadableRegisters().loadT(t);
+  processor.cycle();
+  CHECK(processor.resetModeRegister() == t);
+}
+
 TEST_CASE("Processor completes a software boot by starting each task in the bank its bit of the reset mode register selects, the emulator in RAM0 after RMR<- 177776B, and setting the register back to all ones (manual 8.4, 9.2.2; ContrAlto 2 UCodeMemory.LoadBanksFromRMR)") {
   const int                  r7             = 7;
   const int                  sio            = 012;

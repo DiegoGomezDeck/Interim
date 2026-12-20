@@ -26,14 +26,14 @@ TEST_CASE("RAMRelatedFunctions tells the RAM-related F1s from the other F1s") {
   }
 }
 
-TEST_CASE("RAMRelatedFunctions RMR<- loads the reset mode register from the BUS (manual 8.4)") {
-  const unsigned short  bus = 0177776;
+TEST_CASE("RAMRelatedFunctions RMR<- loads the reset mode register from the ALU output (Alto I CRAM p.33, p.36; 216643A sheet 6 IBUS, sheet 13 U66, U78)") {
+  const unsigned short  aluOutput = 0177776;
   ControlRAM            rom0(&ONE_K_RAM);
   ControlRAM            ram0(&ONE_K_RAM);
   MicroInstructionBanks banks(&rom0, &ram0, &ONE_K_RAM);
   RAMRelatedFunctions   functions(&ram0, &banks);
-  functions.executeF1(RAMRelatedFunctions::RMR, bus);
-  CHECK(banks.resetModeRegister() == bus);
+  functions.executeF1(RAMRelatedFunctions::RMR, aluOutput);
+  CHECK(banks.resetModeRegister() == aluOutput);
 }
 
 TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the SWMODE it was saved with") {

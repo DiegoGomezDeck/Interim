@@ -18,12 +18,12 @@ bool RAMRelatedFunctions::isRAMRelated(SpecialFunction1 f1) {
   return f1 == SWMODE || f1 == WRTRAM || f1 == RDRAM || f1 == RMR;
 }
 
-void RAMRelatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
+void RAMRelatedFunctions::executeF1(SpecialFunction1 f1, unsigned short aluOutput) {
   _switchesMode = f1 == SWMODE;
   _writesRAM    = f1 == WRTRAM;
   _readsRAM     = f1 == RDRAM;
   if (f1 == RMR) {
-    _microInstructionBanks->loadResetModeRegister(bus);
+    _microInstructionBanks->loadResetModeRegister(aluOutput);
   }
 }
 

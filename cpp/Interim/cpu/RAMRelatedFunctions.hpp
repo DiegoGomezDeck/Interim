@@ -31,7 +31,7 @@ public:
 
   static bool isRAMRelated(SpecialFunction1 f1);
 
-  void executeF1(SpecialFunction1 f1, unsigned short bus);
+  void executeF1(SpecialFunction1 f1, unsigned short aluOutput);
 
   bool stopsSystemClock() const;
 

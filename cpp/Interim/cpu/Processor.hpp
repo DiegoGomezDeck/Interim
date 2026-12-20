@@ -122,7 +122,7 @@ private:
 
   void block(const MicroInstruction& instruction, Task task);
 
-  void executeF1(const MicroInstruction& instruction, unsigned short busWord, Task task);
+  void executeF1(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord, Task task);
 
   void executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task);
 

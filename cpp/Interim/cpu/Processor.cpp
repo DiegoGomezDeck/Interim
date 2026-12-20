@@ -282,7 +282,7 @@ int Processor::execute(const MicroInstruction& instruction, Task task, int addre
   const ALUOutput      aluOutput     = alu(instruction, busWord);
   const unsigned short shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
   _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
-  executeF1(instruction, busWord, task);
+  executeF1(instruction, busWord, aluOutput.word(), task);
   const int modifier = nextModifier(instruction, busWord, shifterOutput, task);
   loadR(instruction, shifterOutput, task);
   loadT(instruction, busWord, aluOutput.word());
@@ -299,9 +299,9 @@ void Processor::completeSWMODE(Task task) {
   }
 }
 
-void Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
+void Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord, Task task) {
   if (usesRAMRelatedFunctions(task) && RAMRelatedFunctions::isRAMRelated(instruction.f1())) {
-    _ramRelatedFunctions.executeF1(instruction.f1(), busWord);
+    _ramRelatedFunctions.executeF1(instruction.f1(), aluWord);
     return;
   }
   executeTaskSpecificF1(instruction, busWord, task);
