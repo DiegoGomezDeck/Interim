@@ -1,5 +1,6 @@
 #include "AltoISystem.hpp"
 
+#include "input/AltoIInputDevices.hpp"
 #include "memory/AltoIMainMemory.hpp"
 
 
@@ -17,6 +18,10 @@ const SystemType& AltoISystem::systemType() const {
 
 MainMemory* AltoISystem::newMainMemory(IOArea* ioArea) const {
   return new AltoIMainMemory(ioArea);
+}
+
+InputDevices* AltoISystem::newInputDevices() const {
+  return new AltoIInputDevices();
 }
 
 std::string AltoISystem::promFolder() const {

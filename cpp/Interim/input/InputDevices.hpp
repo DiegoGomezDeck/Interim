@@ -21,6 +21,9 @@ private:
   OrganKeyboard _organKeyboard;
   MouseMotion   _mouseMotion;
 
+protected:
+  explicit InputDevices(unsigned short utilinIdle);
+
 public:
   InputDevices();
 

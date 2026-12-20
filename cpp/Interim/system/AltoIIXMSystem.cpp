@@ -19,6 +19,10 @@ MainMemory* AltoIIXMSystem::newMainMemory(IOArea* ioArea) const {
   return new XMMainMemory(ioArea);
 }
 
+InputDevices* AltoIIXMSystem::newInputDevices() const {
+  return new InputDevices();
+}
+
 std::string AltoIIXMSystem::promFolder() const {
   return "AltoII";
 }

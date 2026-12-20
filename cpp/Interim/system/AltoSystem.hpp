@@ -4,6 +4,7 @@
 #include "cpu/ConstantPROMs.hpp"
 #include "cpu/MicrocodePROMs.hpp"
 #include "cpu/SystemType.hpp"
+#include "input/InputDevices.hpp"
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
 
@@ -25,6 +26,8 @@ public:
   virtual const SystemType& systemType() const = 0;
 
   virtual MainMemory* newMainMemory(IOArea* ioArea) const = 0;
+
+  virtual InputDevices* newInputDevices() const = 0;
 
   virtual std::string promFolder() const = 0;
 

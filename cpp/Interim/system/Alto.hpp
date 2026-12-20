@@ -23,7 +23,7 @@ private:
   const ConstantROM         _constants;
   const NewDispatchPROMChip _dispatchChip;
   const DispatchPROM        _dispatch;
-  InputDevices              _devices;
+  InputDevices* const       _devices;
   AudioDAC                  _dac;
   MainMemory* const         _mainMemory;
   AltoII                    _machine;

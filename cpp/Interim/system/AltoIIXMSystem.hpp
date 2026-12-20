@@ -22,6 +22,8 @@ public:
 
   MainMemory* newMainMemory(IOArea* ioArea) const;
 
+  InputDevices* newInputDevices() const;
+
   std::string promFolder() const;
 
 };

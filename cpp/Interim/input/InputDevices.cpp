@@ -9,6 +9,14 @@ InputDevices::InputDevices() :
 {
 }
 
+InputDevices::InputDevices(unsigned short utilinIdle) :
+  _keyboard(),
+  _utilin(utilinIdle),
+  _organKeyboard(),
+  _mouseMotion()
+{
+}
+
 unsigned short InputDevices::read(int address) const {
   if (Keyboard::isKBDAD(address)) {
     return _keyboard.read(address);

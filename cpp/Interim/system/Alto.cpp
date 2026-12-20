@@ -6,16 +6,17 @@ Alto::Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemor
   _constants(proms, &system->constantPROMs()),
   _dispatchChip(),
   _dispatch(proms, &_dispatchChip),
-  _devices(),
-  _dac(&_devices),
+  _devices(system->newInputDevices()),
+  _dac(_devices),
   _mainMemory(system->newMainMemory(&_dac)),
   _machine(&_microcode, &_constants, _mainMemory, &system->systemType(), controlMemory, &_dispatch, hostAddress)
 {
-  _machine.connectMouse(_devices.mouse());
+  _machine.connectMouse(_devices->mouse());
 }
 
 Alto::~Alto() {
   delete _mainMemory;
+  delete _devices;
 }
 
 AltoII* Alto::machine() {
@@ -23,7 +24,7 @@ AltoII* Alto::machine() {
 }
 
 InputDevices* Alto::devices() {
-  return &_devices;
+  return _devices;
 }
 
 AudioDAC* Alto::dac() {
