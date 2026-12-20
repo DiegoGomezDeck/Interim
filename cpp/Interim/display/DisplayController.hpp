@@ -44,6 +44,7 @@ private:
   int                          _word;
   bool                         _dwtBlock;
   bool                         _dhtBlock;
+  bool                         _curtBlock;
   bool                         _lowRes;
   bool                         _whiteOnBlack;
   bool                         _modeLoaded;
@@ -104,6 +105,8 @@ public:
   void blockDWT();
 
   void blockDHT();
+
+  void blockCURT();
 
   void removeWakeup(Task task);
 

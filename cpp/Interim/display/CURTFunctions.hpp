@@ -20,6 +20,8 @@ public:
 
   int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters);
 
+  void block();
+
   void switchedTo();
 
 };

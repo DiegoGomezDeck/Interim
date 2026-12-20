@@ -21,6 +21,10 @@ int CURTFunctions::executeF2(const MicroInstruction& instruction, unsigned short
   return NO_MODIFIER;
 }
 
+void CURTFunctions::block() {
+  _controller->blockCURT();
+}
+
 void CURTFunctions::switchedTo() {
   removeWakeup();
 }

@@ -20,6 +20,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _word(0),
   _dwtBlock(true),
   _dhtBlock(false),
+  _curtBlock(false),
   _lowRes(false),
   _whiteOnBlack(false),
   _modeLoaded(false),
@@ -101,6 +102,11 @@ void DisplayController::blockDHT() {
   checkDWTWakeup();
 }
 
+void DisplayController::blockCURT() {
+  _wakeups->removeWakeup(Task::CURT);
+  _curtBlock = true;
+}
+
 void DisplayController::removeWakeup(Task task) {
   _wakeups->removeWakeup(task);
 }
@@ -119,7 +125,9 @@ void DisplayController::wakeMRT() {
 }
 
 void DisplayController::wakeCURT() {
-  _wakeups->assertWakeup(Task::CURT);
+  if (!_curtBlock) {
+    _wakeups->assertWakeup(Task::CURT);
+  }
 }
 
 void DisplayController::verticalBlankScanline(long long skew) {
@@ -213,7 +221,9 @@ void DisplayController::startField(long long skew) {
   _evenField = !_evenField;
   _wakeups->assertWakeup(Task::DVT);
   _wakeups->assertWakeup(Task::DHT);
-  _dhtBlock = false;
+  _dhtBlock  = false;
+  _curtBlock = false;
+  wakeCURT();
   _wakeups->removeWakeup(Task::DWT);
   _scanline       = _evenField ? 0 : 1;
   _blankScanlines = 0;
@@ -238,6 +248,7 @@ void DisplayController::saveTo(SnapshotWriter* writer) const {
   writer->writeInt(_word);
   writer->writeBool(_dwtBlock);
   writer->writeBool(_dhtBlock);
+  writer->writeBool(_curtBlock);
   writer->writeBool(_lowRes);
   writer->writeBool(_whiteOnBlack);
   writer->writeBool(_modeLoaded);
@@ -260,6 +271,7 @@ void DisplayController::restoreFrom(SnapshotReader* reader) {
   _word               = reader->readInt();
   _dwtBlock           = reader->readBool();
   _dhtBlock           = reader->readBool();
+  _curtBlock          = reader->readBool();
   _lowRes             = reader->readBool();
   _whiteOnBlack       = reader->readBool();
   _modeLoaded         = reader->readBool();

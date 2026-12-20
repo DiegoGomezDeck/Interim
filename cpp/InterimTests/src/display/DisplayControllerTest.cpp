@@ -462,7 +462,7 @@ TEST_CASE("DisplayController wakes DVT 97888 microcycles after the even field's 
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::DVT) == evenFieldCycles);
 }
 
-TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT, CURT and DVT and their first instruction does for DHT, DVT and CURT") {
+TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for MRT and DVT and their first instruction does for DHT, DVT and CURT") {
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   rig.controller.removeWakeup(Task::MRT);
@@ -499,5 +499,18 @@ TEST_CASE("DisplayController restored from a snapshot with its Scheduler and wak
     }
   }
   CHECK(restored.controller.evenfield() == saved.controller.evenfield());
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken after CURT's BLOCK holds CURT's wakeups off until the field ends, as the one saved, since the CURT block latch a40c/a40d is saved with it (216339G sheet 7 a40c, a40d, a30c, a30d)") {
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_VISIBLE_CYCLE);
+  saved.acknowledgeScanlineWakeups();
+  saved.controller.blockCURT();
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved.controller, restored.controller));
+  CHECK(restored.countWakeupsToFieldEnd(Task::CURT) == saved.countWakeupsToFieldEnd(Task::CURT));
+  CHECK(restored.countWakeupsToFieldEnd(Task::CURT) == saved.countWakeupsToFieldEnd(Task::CURT));
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }
