@@ -23,6 +23,9 @@ private:
   static const int       AUX_SHIFT           = 8;
   static const int       STATUS_ADDRESSES    = 077;
   static const int       PRINTERS            = 4;
+  static const int       XY_X_SHIFT          = 12;
+  static const int       TWELVE_BITS         = 07777;
+  static const int       DBC_SHIFT           = 12;
   static const long long REFRESH_NANOSECONDS = 2000000;
 
   Scheduler* const       _scheduler;
@@ -45,12 +48,23 @@ private:
   int                    _outputX;
   int                    _outputWord;
   unsigned short         _rob;
+  unsigned short         _ink[BandBuffer::SCANLINES];
+  int                    _x;
+  int                    _y;
+  int                    _height;
+  int                    _dbc;
+  int                    _width;
+  bool                   _firstFontWord;
+  int                    _characterX;
+  int                    _characterY;
 
   void resetOrbit();
 
   void nextScanLine();
 
   void switchBuffers();
+
+  void merge(bool sourceBit);
 
   void updateWakeup();
 
@@ -73,7 +87,15 @@ public:
 
   unsigned short status() const;
 
+  void xy(unsigned short word);
+
+  void height(unsigned short word);
+
   void dbcWidthSet(unsigned short word);
+
+  void fontData(unsigned short word);
+
+  void ink(unsigned short word);
 
   bool iacs() const;
 

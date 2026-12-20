@@ -7,6 +7,9 @@
 #include "orbit/OrbitController.hpp"
 #include "timing/Scheduler.hpp"
 
+#include <stddef.h>
+#include <vector>
+
 
 static const unsigned short RESET     = 1;
 static const unsigned short WHICH     = 4;
@@ -35,6 +38,32 @@ static int readsUntilSwitch(OrbitController& orbit) {
     reads++;
   }
   return reads;
+}
+
+static std::vector<unsigned short> nextBand(OrbitController& orbit) {
+  const int                   bandWords = 010000;
+  std::vector<unsigned short> band;
+  readsUntilSwitch(orbit);
+  orbit.outputData();
+  for (int word = 0; word < bandWords; word++) {
+    band.push_back(orbit.outputData());
+  }
+  return band;
+}
+
+static size_t bandWord(int x, int word) {
+  const int scanLineWords = 0400;
+  return (size_t) (x * scanLineWords + word);
+}
+
+static void inkAllOnes(OrbitController& orbit) {
+  const int            scanLines = 16;
+  const int            xShift    = 12;
+  const unsigned short allOnes   = 0177777;
+  for (int x = 0; x < scanLines; x++) {
+    orbit.xy((unsigned short) (x << xShift));
+    orbit.ink(allOnes);
+  }
 }
 
 static unsigned short auxControl(int value) {
@@ -259,4 +288,37 @@ TEST_CASE("OrbitController's RESET sets FA to 0 and assigns buffer A to the imag
   orbit.control(RESET);
   CHECK((orbit.status() & INCON) == 0);
   CHECK(readsUntilSwitch(orbit) == wordsOfFA0);
+}
+
+TEST_CASE("OrbitController merges the Orbit guide's sample character, height 4, width 5, font words 103126B and 100000B, at x 2 and y 100 with INK all ones: once the buffers switch, word 6 of scan-lines 2 to 6 reads 004000B, 003000B, 002400B, 003000B and 004000B, and IACS falls with the second word (Orbit guide 1 figure 1-1, 1.4 Fonts, 1.1 merge rule)") {
+  const unsigned short minusHeight4   = 007774;
+  const unsigned short x2y100         = 020144;
+  const unsigned short dbc0Width5     = 000004;
+  const unsigned short firstFontWord  = 0103126;
+  const unsigned short secondFontWord = 0100000;
+  const int            word6          = 6;
+  const int            firstX         = 2;
+  const unsigned short expected[]     = {004000, 003000, 002400, 003000, 004000};
+  const int            columns        = 5;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  inkAllOnes(orbit);
+  orbit.height(minusHeight4);
+  orbit.xy(x2y100);
+  orbit.dbcWidthSet(dbc0Width5);
+  orbit.fontData(firstFontWord);
+  CHECK(orbit.iacs());
+  orbit.fontData(secondFontWord);
+  CHECK_FALSE(orbit.iacs());
+  std::vector<unsigned short> band = nextBand(orbit);
+  for (int column = 0; column < columns; column++) {
+    CHECK(band[bandWord(firstX + column, word6)] == expected[column]);
+    band[bandWord(firstX + column, word6)] = 0;
+  }
+  CHECK(band == std::vector<unsigned short>(band.size(), 0));
+  const std::vector<unsigned short> readAgain = nextBand(orbit);
+  CHECK(readAgain == std::vector<unsigned short>(readAgain.size(), 0));
 }

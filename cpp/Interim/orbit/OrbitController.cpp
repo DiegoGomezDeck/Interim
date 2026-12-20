@@ -24,8 +24,19 @@ OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups,
   _behind(false),
   _outputX(0),
   _outputWord(0),
-  _rob(0)
+  _rob(0),
+  _x(0),
+  _y(0),
+  _height(0),
+  _dbc(0),
+  _width(0),
+  _firstFontWord(false),
+  _characterX(0),
+  _characterY(0)
 {
+  for (int x = 0; x < BandBuffer::SCANLINES; x++) {
+    _ink[x] = 0;
+  }
 }
 
 void OrbitController::reset() {
@@ -109,8 +120,48 @@ unsigned short OrbitController::status() const {
   return Word16::fromInt((_behind ? BEHIND : 0) | STABLE_ROS | (_incon ? INCON : 0) | _ros->statusNibble(_statusAddress));
 }
 
+void OrbitController::xy(unsigned short word) {
+  _x = word >> XY_X_SHIFT;
+  _y = word & TWELVE_BITS;
+}
+
+void OrbitController::height(unsigned short word) {
+  _height = BandBuffer::SCANLINE_BITS - (word & TWELVE_BITS);
+}
+
 void OrbitController::dbcWidthSet(unsigned short word) {
-  _iacs = true;
+  _dbc           = word >> DBC_SHIFT;
+  _width         = word & TWELVE_BITS;
+  _iacs          = true;
+  _firstFontWord = true;
+  _characterX    = _x;
+  _characterY    = _y;
+}
+
+void OrbitController::fontData(unsigned short word) {
+  int bit = BandBuffer::WORD_BITS - 1 - (_firstFontWord ? _dbc : 0);
+  _firstFontWord = false;
+  while (_iacs && bit >= 0) {
+    merge(((word >> bit) & 1) != 0);
+    bit--;
+  }
+}
+
+void OrbitController::merge(bool sourceBit) {
+  if (sourceBit) {
+    _image->setBit(_characterX, _characterY, true);
+  }
+  _characterY++;
+  if (_characterY == _y + _height) {
+    _characterY = _y;
+    _characterX++;
+    _width--;
+    _iacs = _width >= 0;
+  }
+}
+
+void OrbitController::ink(unsigned short word) {
+  _ink[_x] = word;
 }
 
 bool OrbitController::iacs() const {
