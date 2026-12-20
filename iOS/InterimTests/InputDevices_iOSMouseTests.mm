@@ -5,10 +5,10 @@
 #import <UIKit/UIKit.h>
 #import <XCTest/XCTest.h>
 
-#include "PacedInput.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/MouseButton.hpp"
+#include "input/PacedInput.hpp"
 
 @interface InputDevices_iOSMouseTests : XCTestCase
 @end

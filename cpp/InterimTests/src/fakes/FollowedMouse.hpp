@@ -1,12 +1,12 @@
 #ifndef FollowedMouse_hpp
 #define FollowedMouse_hpp
 
-#include "MouseFollower.hpp"
-#include "MouseLocation.hpp"
-#include "PacedInput.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/MouseMicrocodeFake.hpp"
 #include "input/InputDevices.hpp"
+#include "input/MouseFollower.hpp"
+#include "input/MouseLocation.hpp"
+#include "input/PacedInput.hpp"
 #include "memory/XMMainMemory.hpp"
 
 

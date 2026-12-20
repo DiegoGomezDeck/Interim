@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "MouseEventButtons.hpp"
 #include "input/MouseButton.hpp"
+#include "input/MouseEventButtons.hpp"
 
 
 static const int  MAIN      = 0;

@@ -1,10 +1,10 @@
 #include "doctest.h"
 
-#include "PacedInput.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/Keyboard.hpp"
+#include "input/PacedInput.hpp"
 
 #include <vector>
 

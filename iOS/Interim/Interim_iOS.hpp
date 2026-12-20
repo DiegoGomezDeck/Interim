@@ -3,12 +3,12 @@
 
 #include "AudioOutput_iOS.hpp"
 #include "BonjourPeers_iOS.hpp"
-#include "HostPointer.hpp"
 #include "InputDevices_iOS.hpp"
 #include "Run.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "input/HostPointer.hpp"
 #include "network/PeerCable.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"

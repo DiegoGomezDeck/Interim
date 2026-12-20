@@ -2,9 +2,9 @@
 #define InputDevices_Emscripten_hpp
 
 #include "KeyboardEventCodes.hpp"
-#include "MouseEventButtons.hpp"
-#include "PacedInput.hpp"
 #include "PasteShortcut.hpp"
+#include "input/MouseEventButtons.hpp"
+#include "input/PacedInput.hpp"
 
 #include <emscripten/html5.h>
 #include <emscripten/val.h>

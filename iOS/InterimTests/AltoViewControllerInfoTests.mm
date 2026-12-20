@@ -6,10 +6,10 @@
 
 #import <XCTest/XCTest.h>
 
-#include "PacedInput.hpp"
 #include "Run.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
+#include "input/PacedInput.hpp"
 #include "panels/Edge.hpp"
 #include "screen/FrameBufferScreen.hpp"
 

@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "HIDKeyCodes.hpp"
 #include "input/AltoKey.hpp"
+#include "input/HIDKeyCodes.hpp"
 #include "input/KeysetKey.hpp"
 
 #include <set>

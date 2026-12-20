@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "HostPointer.hpp"
 #include "fakes/FollowedMouse.hpp"
+#include "input/HostPointer.hpp"
 
 
 static const int FRAME_POLLS = 2000;

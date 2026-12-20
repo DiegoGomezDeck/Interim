@@ -1,11 +1,11 @@
 #include "InputDevices_Emscripten.hpp"
-#include "PacedInput.hpp"
 #include "TestReport.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "input/PacedInput.hpp"
 
 #include <emscripten/val.h>
 

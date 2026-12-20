@@ -1,10 +1,10 @@
 #ifndef InputDevices_iOS_hpp
 #define InputDevices_iOS_hpp
 
-#include "HIDKeyCodes.hpp"
-#include "MouseEventButtons.hpp"
-#include "PacedInput.hpp"
+#include "input/HIDKeyCodes.hpp"
 #include "input/MouseButton.hpp"
+#include "input/MouseEventButtons.hpp"
+#include "input/PacedInput.hpp"
 #include "panels/AltoKeyListener.hpp"
 #include "panels/KeysetListener.hpp"
 #include "panels/MouseButtonListener.hpp"

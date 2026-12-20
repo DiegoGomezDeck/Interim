@@ -4,7 +4,7 @@
 
 #import <UIKit/UIGestureRecognizerSubclass.h>
 
-#include "HostPointer.hpp"
+#include "input/HostPointer.hpp"
 
 @interface PointerMouse () <UIPointerInteractionDelegate>
 @end

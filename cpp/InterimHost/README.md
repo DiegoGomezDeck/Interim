@@ -64,7 +64,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Runs (`session/`): `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
   type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it).
 - Speed (`session/`): `Speed`, `SpeedMeter`, `SpeedText`.
-- Input: `PacedInput` (the core's `InputPacer` and `PastedText`), `HIDKeyCodes` (USB HID usages of the keyboard page
+- Input (`input/`): `PacedInput` (the core's `InputPacer` and `PastedText`), `HIDKeyCodes` (USB HID usages of the keyboard page
   0x07, as an iPad reports its keys, to `AltoKey` and `KeysetKey`, the keys the web's `KeyboardEventCodes` maps, and
   which are Command, whose shortcuts belong to iPadOS), `MouseEventButtons` (a mouse's left, middle and right buttons,
   numbered as the browser's `MouseEvent.button`, to RED, YELLOW and BLUE, the left one YELLOW with Option; it remembers
@@ -87,6 +87,6 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 
 Used by `cpp/InterimTests` (its tests are in `src/host/`, in the same subfolders) and by the Emscripten host. The
 folder is split into subfolders by the decision each hides, as the core is: `session/` (running a run's Alto at real time, its
-speed and the Ethernet cable it is plugged into), `screen/` (the Alto's screen as pixels and its scaling on a page), `audio/` (the Alto's samples resampled to an audio output's rate), `panels/` (the panels and what they show; only iOS lays them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
-folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`, `#include "PacedInput.hpp"`. It includes
+speed and the Ethernet cable it is plugged into), `screen/` (the Alto's screen as pixels and its scaling on a page), `audio/` (the Alto's samples resampled to an audio output's rate), `input/` (what a host's keyboard, mouse and pointer press and move, paced), `panels/` (the panels and what they show; only iOS lays them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
+folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`, `#include "ActivityJSON.hpp"`. It includes
 the runs of `cpp/InterimShared` (`-I cpp/InterimShared`) flat: `#include "Run.hpp"`.

@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "MouseLocation.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "input/MouseLocation.hpp"
 #include "memory/XMMainMemory.hpp"
 
 

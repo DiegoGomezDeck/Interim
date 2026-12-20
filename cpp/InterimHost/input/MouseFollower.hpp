@@ -1,8 +1,8 @@
 #ifndef MouseFollower_hpp
 #define MouseFollower_hpp
 
-#include "MouseLocation.hpp"
-#include "PacedInput.hpp"
+#include "input/MouseLocation.hpp"
+#include "input/PacedInput.hpp"
 
 
 class MouseFollower {

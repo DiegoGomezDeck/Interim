@@ -3,14 +3,14 @@
 
 #import <XCTest/XCTest.h>
 
-#include "HostPointer.hpp"
-#include "MouseFollower.hpp"
-#include "MouseLocation.hpp"
 #include "MouseMicrocodeFake.hpp"
-#include "PacedInput.hpp"
 #include "audio/AudioDAC.hpp"
 #include "display/FrameBuffer.hpp"
+#include "input/HostPointer.hpp"
 #include "input/InputDevices.hpp"
+#include "input/MouseFollower.hpp"
+#include "input/MouseLocation.hpp"
+#include "input/PacedInput.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "screen/FrameBufferScreen.hpp"
 

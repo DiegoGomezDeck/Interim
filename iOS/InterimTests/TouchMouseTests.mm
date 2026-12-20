@@ -5,11 +5,11 @@
 
 #import <XCTest/XCTest.h>
 
-#include "PacedInput.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/MouseButton.hpp"
+#include "input/PacedInput.hpp"
 #include "screen/FrameBufferScreen.hpp"
 
 #include <memory>

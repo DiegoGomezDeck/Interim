@@ -1,8 +1,8 @@
 #ifndef HostPointer_hpp
 #define HostPointer_hpp
 
-#include "MouseFollower.hpp"
-#include "MouseLocation.hpp"
+#include "input/MouseFollower.hpp"
+#include "input/MouseLocation.hpp"
 
 
 class HostPointer {
