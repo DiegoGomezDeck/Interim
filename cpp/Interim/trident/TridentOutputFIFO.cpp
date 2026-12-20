@@ -44,3 +44,13 @@ void TridentOutputFIFO::clear() {
   _words.clear();
   _tagBits.clear();
 }
+
+void TridentOutputFIFO::saveTo(SnapshotWriter* writer) const {
+  writer->writeFIFO(_words);
+  writer->writeFIFO(_tagBits);
+}
+
+void TridentOutputFIFO::restoreFrom(SnapshotReader* reader) {
+  reader->readFIFO(&_words);
+  reader->readFIFO(&_tagBits);
+}

@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "snapshot/SnapshotCopy.hpp"
 #include "trident/TridentOutputFIFO.hpp"
 #include "words/Word16.hpp"
 
@@ -34,4 +35,20 @@ TEST_CASE("TridentOutputFIFO is empty once cleared") {
   fifo.loadTag(1);
   fifo.clear();
   CHECK(fifo.isEmpty());
+}
+
+TEST_CASE("TridentOutputFIFO restored from a snapshot hands out the tag and data words it held when saved, each with its tag bit") {
+  TridentOutputFIFO saved;
+  TridentOutputFIFO restored;
+  saved.loadTag(077400);
+  saved.loadData(0123);
+  saved.loadTag(050144);
+  saved.take();
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.count() == 2);
+  CHECK_FALSE(restored.isTag());
+  CHECK(restored.take() == 0123);
+  CHECK(restored.isTag());
+  CHECK(restored.take() == 050144);
+  CHECK(restored.isEmpty());
 }
