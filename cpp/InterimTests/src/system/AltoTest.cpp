@@ -5,6 +5,7 @@
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
@@ -51,6 +52,17 @@ TEST_CASE("Alto makes its main memory with its system: the Alto II XM's has the 
   const OneKRAMConfiguration controlRAM;
   const Alto                 alto(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS);
   CHECK(dynamic_cast<const XMMainMemory*>(alto.mainMemory()) != nullptr);
+}
+
+TEST_CASE("Alto reads in its I/O area the input devices its system makes: the Alto II XM's UTILIN, 177030B-177033B, reads bit 6, THE SWITCH, as 0 in its normal position (217173G sh.7, sh.15), where ContrAlto 2 reads 177777") {
+  const int                  utilin = 0177030;
+  const PROMImagesFake       proms  = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  const Alto                 alto(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS);
+  for (int address = utilin; address < utilin + 4; address++) {
+    CHECK(alto.mainMemory()->read(address, Task::EMULATOR, false) == 0175777);
+  }
 }
 
 TEST_CASE("Alto gives its frame buffer of 606 by 808 points, all black before the display controller draws") {

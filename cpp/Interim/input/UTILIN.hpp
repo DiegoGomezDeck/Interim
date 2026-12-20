@@ -11,7 +11,7 @@ private:
   static const int            WORDS            = 4;
   static const int            FIRST_KEYSET_BIT = 8;
   static const int            FIRST_BUTTON_BIT = 13;
-  static const unsigned short IDLE             = 0177777;
+  static const unsigned short IDLE             = 0175777;
 
   const unsigned short _idle;
   unsigned short       _depressed;
