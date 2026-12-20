@@ -26,7 +26,8 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
 - Two Diablo 31 or 44 drives
 - Display, cursor, keyboard, mouse and keyset
 - Audio DAC at 177776B (the Smalltalk-72 Music System)
-- Ethernet controller, with an in-process hub and ContrAlto's UDP encapsulation; no host connects it to a network yet
+- Ethernet controller, with an in-process hub and ContrAlto's UDP encapsulation; `./alto-run.sh` plugs a run's Alto into
+  ContrAlto 2's UDP cable (broadcasts on port 42424), the web and iOS not yet
 - Trident and Orbit: a STARTF to them answers as an Alto with no such device attached
 
 ## Design
@@ -43,7 +44,7 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
 | [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
 | [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, runs, input pacing, activity, panel layout |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
-| `cpp/InterimTools` | Native tools (`dsk-ls`) |
+| `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`) |
 | [`Emscripten`](Emscripten/README.md) | The web host and its run files |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
 | `java/InterimSDK` | The core converted to Java by Babel (`com.consultar.interim`) |
@@ -113,6 +114,13 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   the leader page, ISO 8601 in UTC, as the Alto counts them from 1901 in GMT; an Alto whose clock was never set
   counts from 0 at boot, hence the times early in 1901; empty when never set; Alto file names hold only letters,
   digits and `+-.!$`, never a comma). It builds the native tool (`cpp/InterimTools`) when needed.
+- `./alto-run.sh run.json seconds [interface]` runs the Alto of a run file with no screen, at real time, for the seconds
+  given, its PROMs and packs from the restricted resources (`INTERIM_RESOURCES`), and says how many cycles it ran or
+  where it halted. A run with `"ethernet": "udp"` is plugged into ContrAlto 2's UDP cable: the Alto's packets go out as
+  broadcasts on port 42424 of the interface's subnet (the one named, or the first that is up and broadcasts) and the
+  packets of the other stations on it come in, a line for each: `sent to 0 from 101, type 1000, 13 words`. Only one
+  station per machine can bind port 42424, and ContrAlto drops what comes from its own IP, so a ContrAlto to talk to
+  runs on another machine. Give each Alto on the cable its own `hostAddress`.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run files of a folder as a JSON list, the web launcher's `runs/index.json`.
 - `tools/bundle-runs.sh runs/ restricted/ bundle/` copies the runs and the packs and screenshots they name into the

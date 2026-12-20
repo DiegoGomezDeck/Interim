@@ -164,6 +164,11 @@ A run names what the Alto runs. It is a JSON file:
   Ethernet booting, so they are refused, as are numbers, other strings and null, saying
   `the run runs/x.json says hostAddress "0": it is the Alto's Ethernet host address in octal, "1" to "375"`.
   Two Altos on one cable need different addresses.
+- `ethernet`: optional, the cable the run's Alto's Ethernet is plugged into: `"none"`, the default when absent, or
+  `"udp"`, ContrAlto 2's UDP cable (one broadcast datagram per packet on port 42424 of a subnet), which only the
+  native `./alto-run.sh` plugs into. A browser has no UDP, so the page refuses a `"udp"` run, saying
+  `the run runs/x.json says ethernet "udp": a browser has no UDP, so the web cannot plug its Alto into the UDP cable`;
+  the iOS app runs it on no cable for now. Any other value is refused: `it is "none" or "udp"`.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
 - `featured`: optional, `true` for a run the launcher and the iOS app's list show before the user asks for all of them;

@@ -17,8 +17,18 @@ Babel converts only `cpp/Interim`, so it never sees this folder, and the code he
 - `network/`: `UDPEncapsulation`, the `PacketEncapsulation` Adapter over a POSIX UDP socket: it sends the
   `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
   `receivePending()` between cycles, delivers the packets waiting on the socket, without threads, dropping its own.
-  It makes its socket calls through `SocketCalls` (the POSIX ones), so a test can give it calls that fail.
+  It makes its socket calls through `SocketCalls` (the POSIX ones), so a test can give it calls that fail. It is the
+  `EthernetCable` of `cpp/InterimHost` a session plugs into. `BroadcastInterface` is the interface of this machine whose
+  IPv4 address and subnet broadcast the cable uses, as ContrAlto 2 broadcasts on one interface's subnet: the one named,
+  or the first that is up and broadcasts, never the loopback. `PacketTrace` (Decorator of an `EthernetCable`) writes and
+  flushes a line of each packet sent and received: `sent to 0 from 101, type 1000, 13 words`, hosts and type in octal.
+- `running/`: `AltoRun` is the `alto-run` command: it runs a run file's Alto with no screen, at real time, for the
+  seconds it is given, its PROMs from ContrAlto 2's ROM folder of the restricted resources (`ROMFolderPROMs` in
+  `files/`: a system's PROMs from its folder, the dispatch PROMs from the ROM folder) and its packs from them too.
+  When the run says `"ethernet": "udp"` it plugs the Alto into the UDP cable on the interface named, or the first that
+  broadcasts, through a `PacketTrace`, then says how many cycles it ran. `ConsoleSessionHost` is its
+  `InterimSessionHost`: no screen, a line where and why the Alto halted.
 
-Used by `cpp/InterimTests` (its tests are in `src/platform/`) and by the Emscripten host. Include root: this folder
+Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the
 interfaces they implement from `cpp/InterimHost` (`-I cpp/InterimHost`), as every host already builds with it.

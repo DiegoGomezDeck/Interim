@@ -8,11 +8,14 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
 
 - Session: `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM and Ethernet host address
   of a run (it holds the ROMs, `InputDevices`, `AudioDAC`, main memory and `AltoII`, and runs until it halts), with the
-  classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, runs the cycles a
+  classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, has its `EthernetCable` deliver the packets
+  waiting on it, runs the cycles a
   real Alto runs in the time since the previous step, elapses the `PacedInput` by them, then shows the host the frame,
   the speed once a second, the frame's activity and, once, the halt. A host is an Adapter: it calls `step()` from its
   frame loop (`CADisplayLink`), draws `screen()`, feeds `input()` and connects its audio output with
-  `connectAudioSink`.
+  `connectAudioSink`. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
+  `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
+  until then it is plugged into `NoEthernetCable` (Null Object).
 - Screen: `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
   `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives
   every Alto point the same whole number of pixels. Each also places the screen's view in the page that panels leave
@@ -77,8 +80,8 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   folder on the device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without
   `index.json`; a run it cannot read is left out and its reason is in `problems()`. `RunJSON` reads a run file
   (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, flat) into a `Run` with the web's defaults (`Alto II XM`, `1K`,
-  host address 42B, not featured) and refuses with alto.html's words one that is not JSON, has no `drive0`, names an unknown `system` or
-  `controlRAM`, says a `hostAddress` that is not 1 to 3 octal digits from 1 to 375, says a `featured` other than true or false, or `commands` that are not a list of objects, each with a `label` and a `text`, both strings and not empty. A `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText` turns into RETURN, so a host types it with its paste. `RunCommandsCaption` captions the button that types them: `Type` and the text of the one command, or how many there are to choose from in a menu. `RunSelection` is the rows a list of runs shows: the
+  host address 42B, no cable, not featured) and refuses with alto.html's words one that is not JSON, has no `drive0`, names an unknown `system` or
+  `controlRAM`, says a `hostAddress` that is not 1 to 3 octal digits from 1 to 375, an `ethernet` other than `none` (the default) or `udp`, says a `featured` other than true or false, or `commands` that are not a list of objects, each with a `label` and a `text`, both strings and not empty. A `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText` turns into RETURN, so a host types it with its paste. `RunCommandsCaption` captions the button that types them: `Type` and the text of the one command, or how many there are to choose from in a menu. `RunSelection` is the rows a list of runs shows: the
   featured runs of a `RunCatalogue`, in its order, or all of them once toggled (`toggleTitle()`: `Show all runs (N)`,
   then `Show featured runs`), each with its catalogue index; with no featured run it shows them all and there is
   nothing to toggle. A `Run`
