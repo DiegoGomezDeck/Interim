@@ -80,7 +80,7 @@ void FlatJSONObject::readValue(const std::string& key) {
   }
   else if (isAtWord(NULL_WORD)) {
     _at += NULL_WORD.size();
-    _nulls.insert(key);
+    _nulls[key] = true;
   }
   else if (isAtWord(TRUE_WORD)) {
     _at += TRUE_WORD.size();
@@ -102,32 +102,37 @@ void FlatJSONObject::readValue(const std::string& key) {
 }
 
 void FlatJSONObject::readList(const std::string& key) {
-  std::vector<FlatJSONObject>& list = _lists[key];
   expect('[');
   skipWhitespace();
   if (isAt(']')) {
     _at++;
+    _lists[key] = std::vector<FlatJSONObject>();
   }
   else {
-    readElement(list);
+    _lists[key] = readElements();
   }
 }
 
-void FlatJSONObject::readElement(std::vector<FlatJSONObject>& list) {
-  skipWhitespace();
-  list.push_back(FlatJSONObject(_json, _at));
-  _at = list.back()._at;
-  skipWhitespace();
-  if (isAt(',')) {
-    _at++;
-    readElement(list);
+std::vector<FlatJSONObject> FlatJSONObject::readElements() {
+  std::vector<FlatJSONObject> elements;
+  bool                        more = true;
+  while (more) {
+    skipWhitespace();
+    elements.push_back(FlatJSONObject(_json, _at));
+    _at = elements.back()._at;
+    skipWhitespace();
+    if (isAt(',')) {
+      _at++;
+    }
+    else if (isAt(']')) {
+      _at++;
+      more = false;
+    }
+    else {
+      refuse("expected , or ]");
+    }
   }
-  else if (isAt(']')) {
-    _at++;
-  }
-  else {
-    refuse("expected , or ]");
-  }
+  return elements;
 }
 
 void FlatJSONObject::forget(const std::string& key) {
@@ -145,7 +150,7 @@ std::string FlatJSONObject::readString() {
       refuse("the text does not end");
     }
     if (isAt('\\')) {
-      readEscape(text);
+      text += readEscape();
     }
     else if ((unsigned char) _json[_at] < FIRST_PRINTABLE) {
       refuse("a control character in a string");
@@ -159,11 +164,12 @@ std::string FlatJSONObject::readString() {
   return text;
 }
 
-void FlatJSONObject::readEscape(std::string& text) {
+std::string FlatJSONObject::readEscape() {
   const size_t escape = _at;
   _at++;
   const char code = isAtEnd() ? '\\' : _json[_at];
   _at++;
+  std::string text;
   switch (code) {
     case '"':
     case '\\':
@@ -186,11 +192,12 @@ void FlatJSONObject::readEscape(std::string& text) {
       text += '\t';
       break;
     case 'u':
-      appendUTF8(text, readHexadecimal());
+      text += utf8Of(readHexadecimal());
       break;
     default:
       refuseAt(std::string("unknown escape \\") + code, escape);
   }
+  return text;
 }
 
 unsigned int FlatJSONObject::readHexadecimal() {
@@ -207,7 +214,8 @@ unsigned int FlatJSONObject::readHexadecimal() {
   return character;
 }
 
-void FlatJSONObject::appendUTF8(std::string& text, unsigned int character) {
+std::string FlatJSONObject::utf8Of(unsigned int character) {
+  std::string text;
   if (character < 0x80) {
     text += (char) character;
   }
@@ -220,6 +228,7 @@ void FlatJSONObject::appendUTF8(std::string& text, unsigned int character) {
     text += (char) (0x80 | ((character >> 6) & 0x3F));
     text += (char) (0x80 | (character & 0x3F));
   }
+  return text;
 }
 
 void FlatJSONObject::expect(char token) {

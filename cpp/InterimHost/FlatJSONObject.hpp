@@ -2,7 +2,6 @@
 #define FlatJSONObject_hpp
 
 #include <map>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -20,7 +19,7 @@ private:
   const bool                                         _element;
   size_t                                             _at;
   std::map<std::string, std::string>                 _texts;
-  std::set<std::string>                              _nulls;
+  std::map<std::string, bool>                        _nulls;
   std::map<std::string, bool>                        _booleans;
   std::map<std::string, std::vector<FlatJSONObject>> _lists;
 
@@ -36,17 +35,17 @@ private:
 
   void readList(const std::string& key);
 
-  void readElement(std::vector<FlatJSONObject>& list);
+  std::vector<FlatJSONObject> readElements();
 
   void forget(const std::string& key);
 
   std::string readString();
 
-  void readEscape(std::string& text);
+  std::string readEscape();
 
   unsigned int readHexadecimal();
 
-  static void appendUTF8(std::string& text, unsigned int character);
+  static std::string utf8Of(unsigned int character);
 
   void expect(char token);
 
