@@ -204,13 +204,15 @@ TEST_CASE("XMMainMemory keeps the first error in MEAR and MESR until a store to 
   const int            bank0        = 0;
   const unsigned int   doubleWord   = 0123456u << 16 | 0154321u;
   const bool           parityError  = true;
+  const bool           noParity     = false;
+  const int            noSyndrome   = 0;
   XMMainMemory         memory(&NO_DEVICES);
   memory.write(failing, evenWord);
   memory.write(failing + 1, oddWord);
   memory.write(rewritten, oddWord);
   memory.reference(rewritten, Task::EMULATOR, NORMAL, NOT_REFRESH);
   memory.reference(fresh, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  CHECK(memory.read(mesr) == noErrors);
+  CHECK(memory.read(mesr) == lowTrueMESR(HammingCode::checkBits(0), noParity, noSyndrome, bank0));
   memory.boards()->write(failing, evenWord ^ bit0);
   memory.reference(failing, Task::EMULATOR, NORMAL, NOT_REFRESH);
   memory.reference(rewritten, Task::EMULATOR, NORMAL, NOT_REFRESH);
@@ -225,6 +227,36 @@ TEST_CASE("XMMainMemory keeps the first error in MEAR and MESR until a store to 
   memory.reference(failing, Task::EMULATOR, NORMAL, NOT_REFRESH);
   CHECK(memory.read(mear) == failing);
   CHECK(memory.read(mesr) == firstError);
+}
+
+TEST_CASE("XMMainMemory MESR follows every reference MEAR follows while no error is held: the inverted check bits and parity bit stored with its double word and its inverted bank, ones in the error bits 6 and 8-13; a store to MESR makes it read all ones until the next reference (DIM 217174C sheet 12 A9, A20, A21, A43 clocked by HLATCH and NERROR)") {
+  const int            mesr        = 0177025;
+  const unsigned short noErrors    = 0177777;
+  const int            ksecBank    = 0177744;
+  const unsigned short bank2       = 000010;
+  const int            address     = 01234;
+  const int            ioAddress   = 0177034;
+  const int            refreshed   = 02345;
+  const unsigned short evenWord    = 0123456;
+  const unsigned short oddWord     = 0154321;
+  const unsigned int   doubleWord  = 0123456u << 16 | 0154321u;
+  const bool           noParity    = false;
+  const int            noSyndrome  = 0;
+  const int            bank0       = 0;
+  const int            bank2Number = 2;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.write(ksecBank, bank2);
+  memory.write(address, evenWord, Task::KSEC, NORMAL);
+  memory.write(address + 1, oddWord, Task::KSEC, NORMAL);
+  memory.reference(address, Task::KSEC, NORMAL, NOT_REFRESH);
+  memory.reference(ioAddress, Task::KSEC, NORMAL, NOT_REFRESH);
+  memory.reference(refreshed, Task::EMULATOR, NORMAL, REFRESH);
+  const unsigned short followed = lowTrueMESR(HammingCode::checkBits(doubleWord), noParity, noSyndrome, bank2Number);
+  CHECK(memory.read(mesr) == followed);
+  memory.write(mesr, 0);
+  CHECK(memory.read(mesr) == noErrors);
+  memory.reference(refreshed, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  CHECK(memory.read(mesr) == lowTrueMESR(HammingCode::checkBits(0), noParity, noSyndrome, bank0));
 }
 
 TEST_CASE("XMMainMemory corrects a single-bit error on fetch when MECR[14] is one and delivers the stored word when it is zero, and never a double-bit error; MECR is write-only and reads 0 (manual 5.5; audit CM-14)") {

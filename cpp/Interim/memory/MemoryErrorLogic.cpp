@@ -27,11 +27,9 @@ void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord,
   if (_error) {
     return;
   }
-  _mear = Word16::fromInt(address);
-  if (failed) {
-    _error = true;
-    _mesr  = errorStatus(checkBits, parityError, syndrome, bank);
-  }
+  _mear  = Word16::fromInt(address);
+  _mesr  = errorStatus(checkBits, parityError, syndrome, bank);
+  _error = failed;
 }
 
 bool MemoryErrorLogic::wakesPARTOn(bool parityError) const {
