@@ -38,3 +38,16 @@ TEST_CASE("TTLROSAdapter's set scales, command 1, shows BitScale (command bits 4
   CHECK((adapter.statusWord(4) & bits1To3) == 0);
   CHECK((adapter.statusWord(5) & bits1To3) == 050000);
 }
+
+TEST_CASE("TTLROSAdapter keeps LineSyncDelay (command 4), PageSyncDelay (command 5) and VideoGate (command 7) in bits 4-15 of status words 4, 5 and 7: 4046, 3971 and 3352, a Dover at 350 bpi (Orbit guide 2.3, 2.4 and 3.1)") {
+  const unsigned short setLineSyncDelay = 047716;
+  const unsigned short setPageSyncDelay = 057603;
+  const unsigned short setVideoGate     = 076430;
+  TTLROSAdapter        adapter;
+  adapter.command(setLineSyncDelay);
+  adapter.command(setPageSyncDelay);
+  adapter.command(setVideoGate);
+  CHECK((adapter.statusWord(4) & TWELVE_BITS) == 4046);
+  CHECK((adapter.statusWord(5) & TWELVE_BITS) == 3971);
+  CHECK((adapter.statusWord(7) & TWELVE_BITS) == 3352);
+}

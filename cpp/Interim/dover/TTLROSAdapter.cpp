@@ -7,7 +7,10 @@ TTLROSAdapter::TTLROSAdapter() :
   _lastCommand(0),
   _scales(0),
   _bitClock(0),
-  _motorSpeed(0)
+  _motorSpeed(0),
+  _lineSyncDelay(0),
+  _pageSyncDelay(0),
+  _videoGate(0)
 {
 }
 
@@ -24,6 +27,15 @@ void TTLROSAdapter::command(unsigned short word) {
     case SET_MOTOR_SPEED:
       _motorSpeed = argument;
       break;
+    case SET_LINE_SYNC:
+      _lineSyncDelay = argument;
+      break;
+    case SET_PAGE_SYNC:
+      _pageSyncDelay = argument;
+      break;
+    case SET_VIDEO_GATE:
+      _videoGate = argument;
+      break;
     default:
       break;
   }
@@ -38,9 +50,11 @@ unsigned short TTLROSAdapter::statusWord(int word) const {
     case MOTOR_SPEED_WORD:
       return Word16::fromInt(((_scales >> MOTOR_SCALE_SHIFT) & SCALE) << SCALE_STATUS_SHIFT | _motorSpeed);
     case LINE_SYNC_WORD:
-      return Word16::fromInt(scaleBit(EXTEND_VIDEO, STATUS_BIT_2) | scaleBit(TEST_PAGE_SYNC, STATUS_BIT_3));
+      return Word16::fromInt(scaleBit(EXTEND_VIDEO, STATUS_BIT_2) | scaleBit(TEST_PAGE_SYNC, STATUS_BIT_3) | _lineSyncDelay);
     case PAGE_SYNC_WORD:
-      return Word16::fromInt(scaleBit(COMMAND_LOCAL, STATUS_BIT_1) | scaleBit(COMMAND_BEAM_ON, STATUS_BIT_2) | scaleBit(TEST_MODE, STATUS_BIT_3));
+      return Word16::fromInt(scaleBit(COMMAND_LOCAL, STATUS_BIT_1) | scaleBit(COMMAND_BEAM_ON, STATUS_BIT_2) | scaleBit(TEST_MODE, STATUS_BIT_3) | _pageSyncDelay);
+    case VIDEO_GATE_WORD:
+      return Word16::fromInt(_videoGate);
     default:
       return 0;
   }
