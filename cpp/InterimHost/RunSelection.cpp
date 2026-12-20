@@ -1,8 +1,10 @@
 #include "RunSelection.hpp"
 
+#include "SharedConversions.hpp"
 
-static const std::string SHOW_ALL      = "Show all runs";
-static const std::string SHOW_FEATURED = "Show featured runs";
+
+const std::string RunSelection::SHOW_ALL      = "Show all runs";
+const std::string RunSelection::SHOW_FEATURED = "Show featured runs";
 
 RunSelection::RunSelection(const RunCatalogue* catalogue) :
   _catalogue(catalogue),
@@ -28,7 +30,7 @@ bool RunSelection::showsAll() const {
 }
 
 int RunSelection::size() const {
-  return (int) rows().size();
+  return SharedConversions::toInt(rows().size());
 }
 
 const Run& RunSelection::run(int row) const {
@@ -36,7 +38,7 @@ const Run& RunSelection::run(int row) const {
 }
 
 int RunSelection::catalogueIndex(int row) const {
-  return rows().at((size_t) row);
+  return rows().at(SharedConversions::toIndex(row));
 }
 
 bool RunSelection::canToggle() const {
@@ -44,7 +46,7 @@ bool RunSelection::canToggle() const {
 }
 
 std::string RunSelection::toggleTitle() const {
-  return _showsAll ? SHOW_FEATURED : SHOW_ALL + " (" + std::to_string(_all.size()) + ")";
+  return _showsAll ? SHOW_FEATURED : SHOW_ALL + " (" + std::to_string(_catalogue->size()) + ")";
 }
 
 void RunSelection::toggle() {

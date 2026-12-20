@@ -10,6 +10,9 @@
 
 class RunSelection {
 private:
+  static const std::string SHOW_ALL;
+  static const std::string SHOW_FEATURED;
+
   const RunCatalogue* _catalogue;
   std::vector<int>    _featured;
   std::vector<int>    _all;
