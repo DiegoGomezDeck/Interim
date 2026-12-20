@@ -1,8 +1,6 @@
 #include "MousePROM.hpp"
 
 
-const int MousePROM::CODES[MOVES * MOVES] = { 4, 3, 5, 1, 0, 2, 7, 6, 8 };
-
 int MousePROM::lineAt(int address, int a) {
   return (address >> a) & 1;
 }
@@ -23,6 +21,13 @@ int MousePROM::moveAt(int address, int firstA) {
   return edges == PHASES - 1 ? 1 : 0;
 }
 
+int MousePROM::codeOf(int move, int minus, int plus) {
+  if (move < 0) {
+    return minus;
+  }
+  return move > 0 ? plus : 0;
+}
+
 int MousePROM::read(int address) {
-  return CODES[(moveAt(address, X_A_LINES) + 1) * MOVES + moveAt(address, Y_A_LINES) + 1];
+  return codeOf(moveAt(address, X_A_LINES), X_MINUS, X_PLUS) + codeOf(moveAt(address, Y_A_LINES), Y_MINUS, Y_PLUS);
 }
