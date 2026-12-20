@@ -133,3 +133,21 @@ TEST_CASE("OrbitFunctions gives the BUS to the Orbit with OrbitControl, OrbitXY,
   orbit.outputData();
   CHECK(orbit.outputData() == sourceBit);
 }
+
+TEST_CASE("OrbitFunctions' OrbitHeight, F2 12B, answers NEXT[7], modifier 4, while REFRESH is on, at the end of cycle 11765 after power-on, and 0 before (Orbit guide 1.9: 'OrbitHeight sets NEXT[7] if the refresh timer has expired')") {
+  const long long      firstRefresh = 11765;
+  const unsigned short minusHeight1 = 007777;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  OrbitFunctions       functions(&orbit);
+  Registers            registers;
+  orbit.reset();
+  for (long long cycle = 1; cycle < firstRefresh; cycle++) {
+    scheduler.cycle();
+  }
+  CHECK(functions.executeF2(withF2(OrbitFunctions::ORBITHEIGHT), minusHeight1, &registers) == NONE);
+  scheduler.cycle();
+  CHECK(functions.executeF2(withF2(OrbitFunctions::ORBITHEIGHT), minusHeight1, &registers) == NEXT_7);
+}

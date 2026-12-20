@@ -55,6 +55,7 @@ int OrbitFunctions::executeF2(const MicroInstruction& instruction, unsigned shor
     _orbit->xy(bus);
   } else if (f2 == ORBITHEIGHT) {
     _orbit->height(bus);
+    return _orbit->refresh() ? NEXT_7 : NONE;
   } else if (f2 == ORBITFONT) {
     _orbit->fontData(bus);
   } else if (f2 == ORBITINK) {
