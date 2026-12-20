@@ -6,7 +6,7 @@
 
 class ContrAltoScanLineTiming : public ScanLineTiming {
 private:
-  static const long long SCAN_LINE_NANOSECONDS = 285714;
+  static const long long SCAN_LINES_PER_SECOND = 3500;
 
 public:
   long long scanLineNanoseconds() const;
