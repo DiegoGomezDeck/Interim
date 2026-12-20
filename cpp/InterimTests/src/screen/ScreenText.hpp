@@ -17,12 +17,16 @@ private:
 
   bool matchesAt(const TextImage& image, int left, int top, bool ink) const;
 
+  bool showsOnLine(const TextImage& image, int left, int top) const;
+
 public:
   ScreenText(const FrameBuffer& frame, const ALFont& font);
 
   bool shows(const std::string& text) const;
 
   bool showsInverse(const std::string& text) const;
+
+  bool showsField(const std::string& label, const std::string& value) const;
 
 };
 

@@ -96,3 +96,28 @@ TEST_CASE("ScreenText finds nothing on a blank screen, not even a text of blank 
   CHECK_FALSE(screen.shows("I"));
   CHECK_FALSE(screen.shows("  "));
 }
+
+static FrameBuffer whiteScreenWithIThenL(int iScanline, int lScanline) {
+  FrameBuffer frame;
+  fill(frame, WHITE);
+  frame.drawWord(iScanline, 1, 0002000);
+  frame.drawWord(iScanline + 1, 1, 0002000);
+  frame.drawWord(lScanline, 5, 0002000);
+  frame.drawWord(lScanline + 1, 5, 0003000);
+  return frame;
+}
+
+TEST_CASE("ScreenText finds a field, a label with its value further along the same line, as OrbitTest shows \"Passes\" and \"1.\" columns apart") {
+  const ALFont      font  = fontWithIAndL();
+  const FrameBuffer frame = whiteScreenWithIThenL(500, 500);
+  const ScreenText  screen(frame, font);
+  CHECK(screen.showsField("I", "L"));
+  CHECK_FALSE(screen.showsField("L", "I"));
+}
+
+TEST_CASE("ScreenText does not take a value on another line for a label's") {
+  const ALFont      font  = fontWithIAndL();
+  const FrameBuffer frame = whiteScreenWithIThenL(500, 520);
+  const ScreenText  screen(frame, font);
+  CHECK_FALSE(screen.showsField("I", "L"));
+}
