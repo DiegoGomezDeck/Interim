@@ -4,12 +4,10 @@
 #include <stdexcept>
 
 
-static const std::string NULL_WORD          = "null";
-static const std::string TRUE_WORD          = "true";
-static const std::string FALSE_WORD         = "false";
-static const std::string HEXADECIMAL_DIGITS = "0123456789abcdef";
-static const int         UNICODE_DIGITS     = 4;
-static const char        FIRST_PRINTABLE    = ' ';
+const std::string FlatJSONObject::NULL_WORD          = "null";
+const std::string FlatJSONObject::TRUE_WORD          = "true";
+const std::string FlatJSONObject::FALSE_WORD         = "false";
+const std::string FlatJSONObject::HEXADECIMAL_DIGITS = "0123456789abcdef";
 
 FlatJSONObject::FlatJSONObject(const std::string& json) :
   _json(json),

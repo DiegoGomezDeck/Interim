@@ -9,6 +9,13 @@
 
 class FlatJSONObject {
 private:
+  static const std::string NULL_WORD;
+  static const std::string TRUE_WORD;
+  static const std::string FALSE_WORD;
+  static const std::string HEXADECIMAL_DIGITS;
+  static const int         UNICODE_DIGITS  = 4;
+  static const char        FIRST_PRINTABLE = ' ';
+
   const std::string                                  _json;
   const bool                                         _element;
   size_t                                             _at;
