@@ -105,6 +105,8 @@ private:
 
   void startRecordWrite();
 
+  bool wdtskena() const;
+
   bool isWrite() const;
 
   bool isBitCounting() const;

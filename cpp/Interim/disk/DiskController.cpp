@@ -323,9 +323,13 @@ void DiskController::startRecordWrite() {
 }
 
 void DiskController::carry() {
-  if (!_wdinhib && _wakeups->hasWakeup(Task::KWD)) {
+  if (wdtskena()) {
     setKSTAT(DATALATE);
   }
+}
+
+bool DiskController::wdtskena() const {
+  return !_wdinhib && _wakeups->hasWakeup(Task::KWD);
 }
 
 void DiskController::seclate() {
