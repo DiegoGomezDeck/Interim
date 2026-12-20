@@ -73,6 +73,10 @@ int DiabloDrive::cylinders() const {
   return _pack->cylinders();
 }
 
+bool DiabloDrive::isOnPack() const {
+  return _cylinder < cylinders();
+}
+
 const DiabloModel& DiabloDrive::model() const {
   if (isLoaded() && cylinders() > DIABLO_31_CYLINDERS) {
     return _model44;
@@ -131,6 +135,9 @@ void DiabloDrive::loadSector() {
     return;
   }
   clearWords();
+  if (!isOnPack()) {
+    return;
+  }
   loadRecord(DiskRecord::HEADER);
   loadRecord(DiskRecord::LABEL);
   loadRecord(DiskRecord::DATA);
@@ -189,6 +196,9 @@ void DiabloDrive::commitSector() {
     return;
   }
   _modified = false;
+  if (!isOnPack()) {
+    return;
+  }
   commitRecord(DiskRecord::HEADER);
   commitRecord(DiskRecord::LABEL);
   commitRecord(DiskRecord::DATA);

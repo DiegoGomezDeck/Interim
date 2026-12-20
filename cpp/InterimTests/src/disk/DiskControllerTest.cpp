@@ -702,6 +702,45 @@ TEST_CASE("DiskController keeps SEEKFAIL through a later STROBE to a cylinder th
   CHECK((controller.kstat() & seekFail) == 0);
 }
 
+TEST_CASE("DiskController fails a seek at the cylinders of the drive, not of the pack image: a Diablo 31 seeks up to cylinder 202 and fails 203 whatever the image holds, and a Model 44 seeks up to 405 and fails 406, as the drive gives Logical Address Interlock for an address past its own cylinders (216389H sheet 13 A44; Alto OS Manual Table 2.2), where ContrAlto 2 compares with the image's cylinders") {
+  const int            shortImageCylinders = 100;
+  const int            diablo44Cylinders   = 406;
+  const unsigned short sendadr             = 02000;
+  const unsigned short seekFail            = 0200;
+  const unsigned short seek                = 0100;
+  SUBCASE("a Diablo 31 with an image of 100 cylinders") {
+    DiskPackFake    pack(shortImageCylinders);
+    Scheduler       scheduler;
+    PriorityEncoder wakeups;
+    DiskController  controller(&scheduler, &wakeups);
+    controller.loadPack(DiskUnit::DP0, &pack);
+    controller.reset();
+    controller.loadKCOMM(sendadr);
+    controller.loadKDATA(202 << 3);
+    controller.strobe();
+    CHECK((controller.kstat() & seekFail) == 0);
+    CHECK((controller.kstat() & seek) == seek);
+    controller.loadKDATA(203 << 3);
+    controller.strobe();
+    CHECK((controller.kstat() & seekFail) == seekFail);
+  }
+  SUBCASE("a Model 44") {
+    DiskPackFake    pack(diablo44Cylinders);
+    Scheduler       scheduler;
+    PriorityEncoder wakeups;
+    DiskController  controller(&scheduler, &wakeups);
+    controller.loadPack(DiskUnit::DP0, &pack);
+    controller.reset();
+    controller.loadKCOMM(sendadr);
+    controller.loadKDATA(405 << 3);
+    controller.strobe();
+    CHECK((controller.kstat() & seekFail) == 0);
+    controller.loadKDATA(406 << 3);
+    controller.strobe();
+    CHECK((controller.kstat() & seekFail) == seekFail);
+  }
+}
+
 TEST_CASE("DiskController STROBE fails the seek when the selected drive has no pack, and turns no STROBON on, with no drive ready to give ADDRACK or Logical Address Interlock") {
   const unsigned short sendadr  = 02000;
   const unsigned short seekFail = 0200;

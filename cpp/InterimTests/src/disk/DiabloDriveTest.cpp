@@ -301,3 +301,20 @@ TEST_CASE("DiabloDrive restored from a snapshot commits each record from where t
   CHECK(restoredPack.read(0, 0, 0, DiskRecord::HEADER, 1) == lastWord);
   CHECK(restoredPack.read(0, 0, 0, DiskRecord::HEADER, 0) == firstWord);
 }
+
+TEST_CASE("DiabloDrive with its arm on a cylinder past the end of a short pack image reads 0 in every word time and writes nothing to the image, as the image holds no such cylinder") {
+  const int            shortImageCylinders = 100;
+  const int            pastImage           = 150;
+  const unsigned short zero                = 0;
+  DiskPackFake         pack(shortImageCylinders);
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  drive.moveArmTo(pastImage);
+  for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
+    CHECK(drive.read(wordTime) == zero);
+  }
+  drive.startRecord(DiskRecord::HEADER, DiabloDrive::syncWordTime(DiskRecord::HEADER));
+  drive.write(DiabloDrive::syncWordTime(DiskRecord::HEADER) + 1, 0123456);
+  drive.moveArmTo(0);
+  CHECK(pack.writes() == 0);
+}

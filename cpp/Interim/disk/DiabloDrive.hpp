@@ -41,6 +41,8 @@ private:
   int                 _syncWordTimes[RECORDS];
   unsigned short      _words[WORD_TIMES];
 
+  bool isOnPack() const;
+
   void loadSector();
 
   void clearWords();

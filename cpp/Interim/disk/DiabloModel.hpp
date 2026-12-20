@@ -13,6 +13,8 @@ public:
 
   virtual int wordTimes() const = 0;
 
+  virtual int cylinders() const = 0;
+
 };
 
 

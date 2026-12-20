@@ -44,6 +44,10 @@ public:
     return found == _written.end() ? DiskPackFake::word(cylinder, head, sector, record, word) : found->second;
   }
 
+  int writes() const {
+    return (int) _written.size();
+  }
+
   void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) override {
     _written[key(cylinder, head, sector, record, word)] = value;
   }

@@ -12,3 +12,7 @@ long long DiabloModel31::wordNanoseconds() const {
 int DiabloModel31::wordTimes() const {
   return WORD_TIMES;
 }
+
+int DiabloModel31::cylinders() const {
+  return CYLINDERS;
+}

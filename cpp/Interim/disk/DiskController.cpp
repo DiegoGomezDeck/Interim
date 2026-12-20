@@ -263,7 +263,7 @@ void DiskController::seek(int cylinder) {
     return;
   }
   acknowledgeAddress();
-  if (cylinder >= _selectedDrive->cylinders()) {
+  if (cylinder >= _selectedDrive->model().cylinders()) {
     setKSTAT(SEEKFAIL);
     return;
   }
