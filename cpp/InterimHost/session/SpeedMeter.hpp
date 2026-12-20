@@ -1,7 +1,7 @@
 #ifndef SpeedMeter_hpp
 #define SpeedMeter_hpp
 
-#include "Speed.hpp"
+#include "session/Speed.hpp"
 
 
 class SpeedMeter {

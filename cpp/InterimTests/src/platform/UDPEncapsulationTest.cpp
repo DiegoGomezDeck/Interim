@@ -1,10 +1,10 @@
 #include "doctest.h"
 
-#include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
 #include "network/UDPEncapsulation.hpp"
+#include "session/EthernetCable.hpp"
 
 #include <chrono>
 #include <fcntl.h>

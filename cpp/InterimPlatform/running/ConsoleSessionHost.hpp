@@ -2,8 +2,8 @@
 #define ConsoleSessionHost_hpp
 
 #include "AltoHardwareActivity.hpp"
-#include "InterimSessionHost.hpp"
-#include "Speed.hpp"
+#include "session/InterimSessionHost.hpp"
+#include "session/Speed.hpp"
 
 #include <chrono>
 #include <ostream>

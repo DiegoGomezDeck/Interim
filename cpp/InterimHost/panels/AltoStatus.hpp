@@ -1,7 +1,7 @@
 #ifndef AltoStatus_hpp
 #define AltoStatus_hpp
 
-#include "Speed.hpp"
+#include "session/Speed.hpp"
 
 #include <string>
 

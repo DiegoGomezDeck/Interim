@@ -1,7 +1,7 @@
 #include "InfoText.hpp"
 
-#include "SpeedText.hpp"
 #include "panels/MarkedText.hpp"
+#include "session/SpeedText.hpp"
 
 #include <utility>
 

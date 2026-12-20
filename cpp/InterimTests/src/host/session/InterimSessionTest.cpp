@@ -1,10 +1,6 @@
 #include "doctest.h"
 
 #include "AltoHardwareActivity.hpp"
-#include "InterimSession.hpp"
-#include "InterimSessionHost.hpp"
-#include "RealTimePacer.hpp"
-#include "Speed.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
@@ -13,6 +9,10 @@
 #include "fakes/PROMImagesFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
+#include "session/InterimSession.hpp"
+#include "session/InterimSessionHost.hpp"
+#include "session/RealTimePacer.hpp"
+#include "session/Speed.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
 #include <string>

@@ -1,12 +1,12 @@
 #ifndef PeerCable_hpp
 #define PeerCable_hpp
 
-#include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
 #include "network/PacketDatagram.hpp"
 #include "network/SocketCalls.hpp"
 #include "network/UDPSocket.hpp"
+#include "session/EthernetCable.hpp"
 
 #include <map>
 #include <netinet/in.h>

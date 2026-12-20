@@ -1,7 +1,7 @@
 #include "Interim_Emscripten.hpp"
 
 #include "ActivityJSON.hpp"
-#include "SpeedText.hpp"
+#include "session/SpeedText.hpp"
 
 #include <emscripten/emscripten.h>
 #include <emscripten/val.h>

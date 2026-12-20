@@ -5,16 +5,16 @@
 
 #import <XCTest/XCTest.h>
 
-#include "ControlRAMSize.hpp"
 #include "FrameBufferScreen.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
-#include "SystemName.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "hashing/FNV1a.hpp"
+#include "session/ControlRAMSize.hpp"
+#include "session/SystemName.hpp"
 #include "system/Alto.hpp"
 
 #include <set>

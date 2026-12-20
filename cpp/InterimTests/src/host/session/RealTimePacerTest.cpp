@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "RealTimePacer.hpp"
+#include "session/RealTimePacer.hpp"
 
 
 static const double SIXTY_HERTZ_FRAME_MILLIS      = 1000.0 / 60;

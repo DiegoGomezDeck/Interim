@@ -1,8 +1,8 @@
 #include "doctest.h"
 
-#include "ControlRAMSize.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "session/ControlRAMSize.hpp"
 
 #include <stdexcept>
 

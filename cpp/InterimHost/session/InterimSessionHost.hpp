@@ -2,7 +2,7 @@
 #define InterimSessionHost_hpp
 
 #include "AltoHardwareActivity.hpp"
-#include "Speed.hpp"
+#include "session/Speed.hpp"
 
 #include <string>
 

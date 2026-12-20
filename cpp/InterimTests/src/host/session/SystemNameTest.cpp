@@ -1,6 +1,5 @@
 #include "doctest.h"
 
-#include "SystemName.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/AltoIConstantPROMs.hpp"
 #include "cpu/AltoIIConstantPROMs.hpp"
@@ -9,6 +8,7 @@
 #include "input/InputDevices.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "session/SystemName.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
 

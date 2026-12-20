@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "Speed.hpp"
-#include "SpeedText.hpp"
+#include "session/Speed.hpp"
+#include "session/SpeedText.hpp"
 
 
 TEST_CASE("SpeedText shows the millions of cycles per second with one decimal and the ratio to a real Alto with two") {

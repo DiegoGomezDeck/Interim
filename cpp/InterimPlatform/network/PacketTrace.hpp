@@ -1,9 +1,9 @@
 #ifndef PacketTrace_hpp
 #define PacketTrace_hpp
 
-#include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
+#include "session/EthernetCable.hpp"
 
 #include <ostream>
 #include <string>

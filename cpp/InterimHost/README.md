@@ -6,7 +6,7 @@ activity to a panel, with no browser, UIKit or Java API: what is particular to a
 (`Emscripten/InterimEmscripten/InterimEmscripten/` for the browser).
 Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 
-- Session: `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM and Ethernet host address
+- Session (`session/`): `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM and Ethernet host address
   of a run (it holds the ROMs, `InputDevices`, `AudioDAC`, main memory and `AltoHardware`, and runs until it halts), with the
   classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, has its `EthernetCable` deliver the packets
   waiting on it, runs the cycles a
@@ -57,13 +57,13 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
   show through `MarkedTextElement_Emscripten`), its drives, and how the iPad's fingers, mouse and keyboard work the Alto. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
-- Running: `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
+- Running (`session/`): `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws
   nothing.
-- Runs: `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
+- Runs (`session/`): `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
   type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it).
-- Speed: `Speed`, `SpeedMeter`, `SpeedText`.
+- Speed (`session/`): `Speed`, `SpeedMeter`, `SpeedText`.
 - Input: `PacedInput` (the core's `InputPacer` and `PastedText`), `HIDKeyCodes` (USB HID usages of the keyboard page
   0x07, as an iPad reports its keys, to `AltoKey` and `KeysetKey`, the keys the web's `KeyboardEventCodes` maps, and
   which are Command, whose shortcuts belong to iPadOS), `MouseEventButtons` (a mouse's left, middle and right buttons,
@@ -86,7 +86,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the control memory.
 
 Used by `cpp/InterimTests` (its tests are in `src/host/`, in the same subfolders) and by the Emscripten host. The
-folder is split into subfolders by the decision each hides, as the core is: `panels/` (the panels and what they show; only iOS lays
-them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
-folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`, `#include "RealTimePacer.hpp"`. It includes
+folder is split into subfolders by the decision each hides, as the core is: `session/` (running a run's Alto at real time, its
+speed and the Ethernet cable it is plugged into), `panels/` (the panels and what they show; only iOS lays them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
+folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`, `#include "PacedInput.hpp"`. It includes
 the runs of `cpp/InterimShared` (`-I cpp/InterimShared`) flat: `#include "Run.hpp"`.

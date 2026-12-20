@@ -1,9 +1,9 @@
 #import "InfoView.h"
 
 #include "Run.hpp"
-#include "Speed.hpp"
 #include "panels/AltoStatus.hpp"
 #include "panels/InfoText.hpp"
+#include "session/Speed.hpp"
 
 #include <vector>
 

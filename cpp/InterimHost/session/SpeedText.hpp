@@ -1,7 +1,7 @@
 #ifndef SpeedText_hpp
 #define SpeedText_hpp
 
-#include "Speed.hpp"
+#include "session/Speed.hpp"
 
 #include <string>
 

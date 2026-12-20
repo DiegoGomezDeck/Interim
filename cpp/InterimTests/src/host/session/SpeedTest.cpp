@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "Speed.hpp"
+#include "session/Speed.hpp"
 
 
 TEST_CASE("Speed is the cycles run per second") {

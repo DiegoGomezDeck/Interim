@@ -1,8 +1,8 @@
 #include "doctest.h"
 
-#include "RealTimePacer.hpp"
-#include "Speed.hpp"
-#include "SpeedMeter.hpp"
+#include "session/RealTimePacer.hpp"
+#include "session/Speed.hpp"
+#include "session/SpeedMeter.hpp"
 
 
 static const double ONE_SECOND = 1000;

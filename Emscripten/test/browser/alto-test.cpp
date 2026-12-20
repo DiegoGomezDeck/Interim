@@ -1,8 +1,8 @@
 #include "Interim_Emscripten.hpp"
-#include "ControlRAMSize.hpp"
-#include "SystemName.hpp"
 #include "TestReport.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "session/ControlRAMSize.hpp"
+#include "session/SystemName.hpp"
 
 #include <emscripten/em_js.h>
 #include <emscripten/emscripten.h>

@@ -2,8 +2,8 @@
 #define InfoText_hpp
 
 #include "Run.hpp"
-#include "Speed.hpp"
 #include "panels/InfoLine.hpp"
+#include "session/Speed.hpp"
 
 #include <string>
 #include <vector>

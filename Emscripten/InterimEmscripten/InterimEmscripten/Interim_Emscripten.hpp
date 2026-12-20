@@ -5,13 +5,13 @@
 #include "AudioOutput_Emscripten.hpp"
 #include "Display_Emscripten.hpp"
 #include "InputDevices_Emscripten.hpp"
-#include "InterimSession.hpp"
-#include "InterimSessionHost.hpp"
-#include "Speed.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
+#include "session/InterimSession.hpp"
+#include "session/InterimSessionHost.hpp"
+#include "session/Speed.hpp"
 #include "system/AltoSystem.hpp"
 
 #include <string>

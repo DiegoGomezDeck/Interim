@@ -1,9 +1,9 @@
 #ifndef EthernetCableSpy_hpp
 #define EthernetCableSpy_hpp
 
-#include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
+#include "session/EthernetCable.hpp"
 
 #include <stddef.h>
 #include <vector>

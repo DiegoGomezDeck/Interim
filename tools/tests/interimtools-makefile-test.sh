@@ -62,7 +62,7 @@ assertEquals "1" "$(compiles alto-run.cpp)" \
    "alto-run compiles its main"
 assertEquals "1" "$(compiles Interim/cpu/Processor.cpp)" \
    "alto-run compiles the emulator, once for both tools"
-assertEquals "1" "$(compiles InterimHost/InterimSession.cpp)" \
+assertEquals "1" "$(compiles InterimHost/session/InterimSession.cpp)" \
    "alto-run compiles the session every host shares"
 assertEquals "1" "$(compiles InterimShared/RunJSON.cpp)" \
    "alto-run compiles the runs every host shares"

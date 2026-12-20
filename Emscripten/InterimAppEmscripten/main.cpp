@@ -1,14 +1,14 @@
 #include "Interim_Emscripten.hpp"
-#include "ControlRAMSize.hpp"
 #include "LauncherRuns_Emscripten.hpp"
 #include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
 #include "RunObject_Emscripten.hpp"
-#include "SystemName.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "session/ControlRAMSize.hpp"
+#include "session/SystemName.hpp"
 
 #include <emscripten/bind.h>
 #include <emscripten/val.h>

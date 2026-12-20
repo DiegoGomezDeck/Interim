@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "Speed.hpp"
 #include "panels/AltoStatus.hpp"
+#include "session/Speed.hpp"
 
 
 static const Speed IN_REAL_TIME(5870000, 1000, 60, 600);

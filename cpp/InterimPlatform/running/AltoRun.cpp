@@ -1,16 +1,16 @@
 #include "AltoRun.hpp"
 
 #include "ConsoleSessionHost.hpp"
-#include "ControlRAMSize.hpp"
-#include "NoEthernetCable.hpp"
 #include "RunJSON.hpp"
-#include "SystemName.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "network/BroadcastInterface.hpp"
 #include "network/PacketTrace.hpp"
 #include "network/UDPEncapsulation.hpp"
+#include "session/ControlRAMSize.hpp"
+#include "session/NoEthernetCable.hpp"
+#include "session/SystemName.hpp"
 
 #include <chrono>
 #include <filesystem>

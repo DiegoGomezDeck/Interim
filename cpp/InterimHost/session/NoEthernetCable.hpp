@@ -1,9 +1,9 @@
 #ifndef NoEthernetCable_hpp
 #define NoEthernetCable_hpp
 
-#include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
+#include "session/EthernetCable.hpp"
 
 
 class NoEthernetCable : public EthernetCable {

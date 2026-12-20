@@ -1,9 +1,9 @@
 #ifndef AltoRun_hpp
 #define AltoRun_hpp
 
-#include "EthernetCable.hpp"
-#include "InterimSession.hpp"
 #include "Run.hpp"
+#include "session/EthernetCable.hpp"
+#include "session/InterimSession.hpp"
 
 #include <ostream>
 #include <string>

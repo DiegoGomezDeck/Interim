@@ -3,11 +3,11 @@
 #import <XCTest/XCTest.h>
 
 #include "RunCatalogue.hpp"
-#include "SystemName.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
+#include "session/SystemName.hpp"
 
 #include <string>
 
