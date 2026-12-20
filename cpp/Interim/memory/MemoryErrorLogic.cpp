@@ -68,6 +68,10 @@ void MemoryErrorLogic::storeMECR(unsigned short word) {
   _mecr = word;
 }
 
+void MemoryErrorLogic::bootstrap() {
+  _mecr = ALL_ONES;
+}
+
 unsigned int MemoryErrorLogic::corrected(unsigned int doubleWord, unsigned short checkBits) const {
   return (_mecr & ERROR_CORRECTION) != 0 ? HammingCode::corrected(doubleWord, checkBits) : doubleWord;
 }

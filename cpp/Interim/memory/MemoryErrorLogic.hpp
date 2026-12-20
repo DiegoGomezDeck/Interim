@@ -49,6 +49,8 @@ public:
 
   void storeMECR(unsigned short word);
 
+  void bootstrap();
+
   unsigned int corrected(unsigned int doubleWord, unsigned short checkBits) const;
 
 };

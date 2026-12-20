@@ -94,6 +94,7 @@ void XMMainMemory::clearBankRegisters() {
 
 void XMMainMemory::bootstrap() {
   clearBankRegisters();
+  _errorLogic.bootstrap();
 }
 
 void XMMainMemory::reference(int address, Task task, bool extended, bool refresh) {
