@@ -8,6 +8,8 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class MicroInstructionBanks {
@@ -36,6 +38,10 @@ public:
   void switchMode(Task task, int next);
 
   void reset();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

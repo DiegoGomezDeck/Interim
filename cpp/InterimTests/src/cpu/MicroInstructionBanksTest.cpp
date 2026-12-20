@@ -6,6 +6,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const OneKRAMConfiguration   ONE_K_RAM;
@@ -101,4 +102,21 @@ TEST_CASE("MicroInstructionBanks reads RAM1 and RAM2 from the control RAM's seco
   banks.switchMode(Task::EMULATOR, next1ClearNext2Set);
   CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::RAM2);
   CHECK(banks.read(Task::EMULATOR, 0).next() == ram2Next);
+}
+
+TEST_CASE("MicroInstructionBanks restored from a snapshot has each task in the bank it was saved in, and the reset mode register as saved") {
+  const unsigned short  resetMode = 0123456;
+  ControlRAM            rom0(&ONE_K_RAM);
+  ControlRAM            ram(&THREE_K_RAM);
+  MicroInstructionBanks saved(&rom0, &ram, &THREE_K_RAM);
+  saved.switchMode(Task::EMULATOR, ANY_NEXT);
+  saved.switchMode(Task::DWT, ANY_NEXT);
+  saved.loadResetModeRegister(resetMode);
+  MicroInstructionBanks restored(&rom0, &ram, &THREE_K_RAM);
+  SnapshotCopy::copy(saved, &restored);
+  for (int task = 0; task < TASKS; task++) {
+    CHECK(restored.bank((Task) task) == saved.bank((Task) task));
+  }
+  CHECK(restored.bank(Task::EMULATOR) != MicroInstructionBank::ROM0);
+  CHECK(restored.resetModeRegister() == resetMode);
 }

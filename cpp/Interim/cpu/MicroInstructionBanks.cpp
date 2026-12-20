@@ -43,3 +43,17 @@ void MicroInstructionBanks::reset() {
   }
   _resetModeRegister = ALL_ONES;
 }
+
+void MicroInstructionBanks::saveTo(SnapshotWriter* writer) const {
+  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    writer->writeInt((int) _banks[task]);
+  }
+  writer->writeWord(_resetModeRegister);
+}
+
+void MicroInstructionBanks::restoreFrom(SnapshotReader* reader) {
+  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    _banks[task] = (MicroInstructionBank) reader->readInt();
+  }
+  _resetModeRegister = reader->readWord();
+}
