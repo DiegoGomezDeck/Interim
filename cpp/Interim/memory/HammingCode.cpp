@@ -46,3 +46,11 @@ int HammingCode::syndrome(unsigned int doubleWord, unsigned short checkBits) {
 bool HammingCode::parityError(unsigned int doubleWord, unsigned short checkBits) {
   return (oddParity(doubleWord) ^ oddParity(checkBits)) == 1;
 }
+
+int HammingCode::badBit(int syndrome) {
+  const int syntab[] = {38, 37, 36, NO_BAD_BIT, 35, NO_BAD_BIT, 18, NO_BAD_BIT, 34, 29, 14, NO_BAD_BIT, 7, NO_BAD_BIT, 22, NO_BAD_BIT,
+                        33, 27, 12, NO_BAD_BIT, 5, NO_BAD_BIT, 20, NO_BAD_BIT, 2, 31, 16, NO_BAD_BIT, 9, NO_BAD_BIT, 24, NO_BAD_BIT,
+                        32, 26, 11, NO_BAD_BIT, 4, NO_BAD_BIT, 19, NO_BAD_BIT, 1, 30, 15, NO_BAD_BIT, 8, NO_BAD_BIT, 23, NO_BAD_BIT,
+                        0, 28, 13, NO_BAD_BIT, 6, NO_BAD_BIT, 21, NO_BAD_BIT, 3, NO_BAD_BIT, 17, NO_BAD_BIT, 10, NO_BAD_BIT, 25, NO_BAD_BIT};
+  return syntab[syndrome];
+}

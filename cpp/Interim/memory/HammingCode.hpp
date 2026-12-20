@@ -28,11 +28,15 @@ private:
   static int parityBit(unsigned int doubleWord);
 
 public:
+  static const int NO_BAD_BIT = -1;
+
   static unsigned short checkBits(unsigned int doubleWord);
 
   static int syndrome(unsigned int doubleWord, unsigned short checkBits);
 
   static bool parityError(unsigned int doubleWord, unsigned short checkBits);
+
+  static int badBit(int syndrome);
 
 };
 

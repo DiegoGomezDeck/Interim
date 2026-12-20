@@ -43,3 +43,19 @@ TEST_CASE("HammingCode: flipping any one of the 39 bits of a double word gives t
     }
   }
 }
+
+TEST_CASE("HammingCode names the bad bit of a syndrome as DMT's SYNTAB does: the one bit whose flip gives it, or none for a syndrome no single flip gives (DMT2Test.asm .SYNTAB)") {
+  const int            syndromes  = 64;
+  const unsigned int   doubleWord = 0x0F1E2D3Cu;
+  const unsigned short checkBits  = HammingCode::checkBits(doubleWord);
+  int                  flippedBit[syndromes];
+  for (int syndrome = 0; syndrome < syndromes; syndrome++) {
+    flippedBit[syndrome] = HammingCode::NO_BAD_BIT;
+  }
+  for (int bit = 0; bit < BITS; bit++) {
+    flippedBit[HammingCode::syndrome(flippedWord(doubleWord, bit), flippedCheckBits(checkBits, bit))] = bit;
+  }
+  for (int syndrome = 0; syndrome < syndromes; syndrome++) {
+    CHECK(HammingCode::badBit(syndrome) == flippedBit[syndrome]);
+  }
+}
