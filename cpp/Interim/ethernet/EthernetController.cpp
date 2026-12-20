@@ -169,7 +169,7 @@ unsigned short EthernetController::readInputFIFO() {
 
 void EthernetController::writeOutputFIFO(unsigned short word) {
   _fifo.load(word);
-  if (_fifo.count() == FIFO_FULL_FOR_OUTPUT) {
+  if (isFIFOFullForOutput()) {
     blockEther();
     startTransmitting();
   }
@@ -202,7 +202,11 @@ void EthernetController::startTransmitting() {
 }
 
 bool EthernetController::isReadyToTransmit() const {
-  return _outputBusy && !_transmitting && (_fifo.count() == FIFO_FULL_FOR_OUTPUT || _endOfTransmission);
+  return _outputBusy && !_transmitting && (isFIFOFullForOutput() || _endOfTransmission);
+}
+
+bool EthernetController::isFIFOFullForOutput() const {
+  return _fifo.count() >= FIFO_FULL_FOR_OUTPUT;
 }
 
 void EthernetController::senseCarrier() {
@@ -218,7 +222,7 @@ void EthernetController::transmitWord() {
   }
   if (!_fifo.isEmpty()) {
     _transceiver->transmit(_fifo.take());
-    if (!_endOfTransmission) {
+    if (!_endOfTransmission && !isFIFOFullForOutput()) {
       wakeEther();
     }
   } else if (!_checksumTransmitted) {

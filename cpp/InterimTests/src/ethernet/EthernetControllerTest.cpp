@@ -284,6 +284,28 @@ TEST_CASE("EthernetController's phase encoder does not start while its transceiv
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
+TEST_CASE("EthernetController's output, filled to 16 words by the EODFCT that follows the TASK after the wakeup is cleared at 15, still starts the deferred encoder once the Ether is silent, and gets no data wakeup until the encoder has taken the FIFO below 15 words (AltoIICode3.mu EODMOR; EODFCT 'clears wakeup request if the buffer is now nearly full')") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  transceiver.setCarrier(true);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT + 1; word++) {
+    controller.writeOutputFIFO((unsigned short) word);
+  }
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  transceiver.setCarrier(false);
+  scheduler.cycle();
+  REQUIRE(transceiver.words().size() == 1);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  run(scheduler, WORD_CYCLES);
+  CHECK(transceiver.words().size() == 2);
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
 TEST_CASE("EthernetController's phase encoder, deferring to carrier, forgets the output EPFCT resets") {
   Scheduler              scheduler;
   PriorityEncoder        wakeups;

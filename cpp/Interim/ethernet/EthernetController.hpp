@@ -67,6 +67,8 @@ private:
 
   bool isReadyToTransmit() const;
 
+  bool isFIFOFullForOutput() const;
+
   void endOutput();
 
   void latchIncomingWord(unsigned short word);
