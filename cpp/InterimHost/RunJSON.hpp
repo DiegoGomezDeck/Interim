@@ -15,6 +15,8 @@ private:
   static std::string choice(const std::string& file, const FlatJSONObject& run, const std::string& key, const std::string& first, const std::string& second,
                             const std::string& standard);
 
+  static int hostAddress(const FlatJSONObject& run);
+
   static bool flag(const std::string& file, const FlatJSONObject& run, const std::string& key);
 
   static std::vector<RunCommand> commands(const std::string& file, const FlatJSONObject& run);

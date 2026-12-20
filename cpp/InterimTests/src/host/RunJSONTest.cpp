@@ -55,6 +55,16 @@ TEST_CASE("RunJSON refuses a featured that is not true or false, as alto.html sa
                        "the run x.json says featured null: it is true or false", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON reads the Ethernet host address of a run's Alto in octal, as the manual writes it") {
+  CHECK(RunJSON::read("ftp-server.json", "{\"hostAddress\": \"123\", \"drive0\": null}").hostAddress() == 0123);
+  CHECK(RunJSON::read("ftp-user.json", "{\"hostAddress\": \"1\", \"drive0\": null}").hostAddress() == 01);
+  CHECK(RunJSON::read("gateway.json", "{\"hostAddress\": \"375\", \"drive0\": null}").hostAddress() == 0375);
+}
+
+TEST_CASE("RunJSON gives a run that does not say hostAddress the Alto's default Ethernet host address, 42B") {
+  CHECK(RunJSON::read("bare.json", BARE_RUN).hostAddress() == 042);
+}
+
 TEST_CASE("RunJSON names a run without a name after its file") {
   CHECK(RunJSON::read("bare.json", BARE_RUN).name() == "bare");
 }

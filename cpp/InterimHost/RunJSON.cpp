@@ -14,6 +14,8 @@ static const std::string RUN_FILE_SUFFIX = ".json";
 static const std::string COMMANDS        = "commands";
 static const std::string LABEL           = "label";
 static const std::string TEXT            = "text";
+static const std::string HOST_ADDRESS    = "hostAddress";
+static const int         OCTAL           = 8;
 
 Run RunJSON::read(const std::string& file, const std::string& json) {
   const FlatJSONObject run = objectOf(file, json);
@@ -27,7 +29,7 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              run.textOr("screenshot", NONE),
              choice(file, run, "system", ALTO_I, ALTO_II_XM, ALTO_II_XM),
              choice(file, run, "controlRAM", ONE_K, THREE_K, ONE_K),
-             AltoII::DEFAULT_HOST_ADDRESS,
+             hostAddress(run),
              run.textOr("drive0", NONE),
              run.textOr("drive1", NONE),
              flag(file, run, "featured"),
@@ -53,6 +55,13 @@ std::string RunJSON::choice(const std::string& file, const FlatJSONObject& run, 
     throw std::invalid_argument("the run " + file + " says " + key + " " + said + ": it is " + quoted(first) + " or " + quoted(second));
   }
   return run.text(key);
+}
+
+int RunJSON::hostAddress(const FlatJSONObject& run) {
+  if (!run.has(HOST_ADDRESS)) {
+    return AltoII::DEFAULT_HOST_ADDRESS;
+  }
+  return std::stoi(run.text(HOST_ADDRESS), NULL, OCTAL);
 }
 
 bool RunJSON::flag(const std::string& file, const FlatJSONObject& run, const std::string& key) {
