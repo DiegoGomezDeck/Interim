@@ -155,15 +155,35 @@ TEST_CASE("DiskController keeps DATALATE through the next sector pulse until CLR
   CHECK(controller.kstat() == sector2Clear);
 }
 
-TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB with the crystal clock (BCLKSRC 0): the first word time, counted from the fixed sector period, ends cycle 57, diverging from ContrAlto 2's cycle 58") {
+TEST_CASE("DiskController does not wake KWD with WFFO 0 before a 1-bit comes, whatever BCLKSRC, as KWD wakes only at a carry of the bit counter A69 and A69 is loaded with 15 until a 1-bit reaches HIORDBIT (216389H sheet 12 A69, A67, A68; manual p.47 WFFO): KCOMM_ 0, the crystal clock (BCLKSRC 0) and WFFO 0, gives no wake up to the end of cycle 2000, before the header's sync word, while Interim 62af764 woke KWD at every word time with BCLKSRC 0") {
+  const int            beforeHeaderSyncCycle = 2000;
+  const unsigned short allClear              = 0;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.blockKSEC();
+  controller.loadKCOMM(allClear);
+  bool woken = false;
+  for (int cycle = 1; cycle < beforeHeaderSyncCycle; cycle++) {
+    scheduler.cycle();
+    woken = woken || wakeups.hasWakeup(Task::KWD);
+  }
+  CHECK_FALSE(woken);
+}
+
+TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB with WFFO set, the bit counter running from the first bit: with no pack, so no sector mark and no SECLATE, the first word time, counted from the fixed sector period, ends cycle 57, diverging from ContrAlto 2's cycle 58 (Interim 62af764 had KCOMM_ 0 wake KWD too, with BCLKSRC 0)") {
   const int            firstWordCycle = 57;
-  const unsigned short allClear       = 0;
+  const unsigned short transferNow    = 04000;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
   controller.reset();
   scheduler.cycle();
-  controller.loadKCOMM(allClear);
+  controller.loadKCOMM(transferNow);
   run(scheduler, firstWordCycle - 2);
   CHECK(wakeups.highestPriorityTask() == Task::KSEC);
   scheduler.cycle();

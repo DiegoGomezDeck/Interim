@@ -58,7 +58,6 @@ private:
   static const Word16Field C_14;
   static const Word16Field XFEROFF;
   static const Word16Field WDINHIB;
-  static const Word16Field BCLKSRC;
   static const Word16Field WFFO;
   static const Word16Field SENDADR;
 
@@ -83,7 +82,6 @@ private:
   bool                   _readyOneShot;
   bool                   _xferoff;
   bool                   _wdinhib;
-  bool                   _bclksrc;
   bool                   _wffo;
   bool                   _sendadr;
   bool                   _bitCounterEnabled;

@@ -13,7 +13,6 @@ const Word16Field DiskController::C_8_TO_9 = Word16Field( 6, 2);
 const Word16Field DiskController::C_14     = Word16Field( 1, 1);
 const Word16Field DiskController::XFEROFF  = Word16Field(14, 1);
 const Word16Field DiskController::WDINHIB  = Word16Field(13, 1);
-const Word16Field DiskController::BCLKSRC  = Word16Field(12, 1);
 const Word16Field DiskController::WFFO     = Word16Field(11, 1);
 const Word16Field DiskController::SENDADR  = Word16Field(10, 1);
 
@@ -39,7 +38,6 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _readyOneShot(false),
   _xferoff(true),
   _wdinhib(true),
-  _bclksrc(false),
   _wffo(false),
   _sendadr(false),
   _bitCounterEnabled(false),
@@ -117,7 +115,6 @@ void DiskController::loadKADR(unsigned short bus) {
 void DiskController::loadKCOMM(unsigned short bus) {
   _xferoff           = XFEROFF.isSetIn(bus);
   _wdinhib           = WDINHIB.isSetIn(bus);
-  _bclksrc           = BCLKSRC.isSetIn(bus);
   _wffo              = WFFO.isSetIn(bus);
   _sendadr           = SENDADR.isSetIn(bus);
   _bitCounterEnabled = _wffo;
@@ -338,7 +335,7 @@ DiskSeekEnd* DiskController::seekEndOf(const DiabloDrive* seekingDrive) {
 
 void DiskController::spinDisk() {
   const unsigned short word   = _selectedDrive->read(_sectorWordTime);
-  const bool           wakeup = !_wdinhib && (!_bclksrc || isBitCounting());
+  const bool           wakeup = !_wdinhib && isBitCounting();
   if (!_seclate && isBitCounting()) {
     if (!_xferoff && isWrite()) {
       writeWord();
@@ -415,7 +412,6 @@ void DiskController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool(_readyOneShot);
   writer->writeBool(_xferoff);
   writer->writeBool(_wdinhib);
-  writer->writeBool(_bclksrc);
   writer->writeBool(_wffo);
   writer->writeBool(_sendadr);
   writer->writeBool(_bitCounterEnabled);
@@ -444,7 +440,6 @@ void DiskController::restoreFrom(SnapshotReader* reader) {
   _readyOneShot      = reader->readBool();
   _xferoff           = reader->readBool();
   _wdinhib           = reader->readBool();
-  _bclksrc           = reader->readBool();
   _wffo              = reader->readBool();
   _sendadr           = reader->readBool();
   _bitCounterEnabled = reader->readBool();
