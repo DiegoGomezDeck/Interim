@@ -2,6 +2,8 @@
 #define MouseMoves_hpp
 
 #include "input/RingIndex.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class MouseMoves {
@@ -27,6 +29,10 @@ public:
   int firstDY() const;
 
   void removeFirst();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

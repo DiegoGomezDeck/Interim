@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "input/MouseMotion.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int NO_MOTION = 0;
@@ -130,4 +131,20 @@ TEST_CASE("MouseMotion carries the turn of a diagonal move's axes over to the ne
   mouse.move(1, 2);
   mouse.move(1, 1);
   checkSteps(mouse, steps, 5);
+}
+
+TEST_CASE("MouseMotion restored from a snapshot in the middle of a move reads on as the one saved: the move under way, the moves waiting, whose turn it is and the poll counter") {
+  const int   readsBeforeSaving = 37;
+  MouseMotion saved;
+  MouseMotion restored;
+  saved.move(5, -3);
+  saved.move(-2, 7);
+  saved.move(1, 1);
+  for (int read = 0; read < readsBeforeSaving; read++) {
+    saved.readMouse();
+  }
+  SnapshotCopy::copy(saved, &restored);
+  for (int read = 0; read < READS; read++) {
+    REQUIRE(restored.readMouse() == saved.readMouse());
+  }
 }

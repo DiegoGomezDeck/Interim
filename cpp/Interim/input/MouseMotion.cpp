@@ -57,3 +57,19 @@ int MouseMotion::readMouse() {
   _pollCounter++;
   return bits;
 }
+
+void MouseMotion::saveTo(SnapshotWriter* writer) const {
+  _moves.saveTo(writer);
+  _currentMove.saveTo(writer);
+  writer->writeBool(_hasCurrentMove);
+  writer->writeBool(_yTurn);
+  writer->writeInt(_pollCounter);
+}
+
+void MouseMotion::restoreFrom(SnapshotReader* reader) {
+  _moves.restoreFrom(reader);
+  _currentMove.restoreFrom(reader);
+  _hasCurrentMove = reader->readBool();
+  _yTurn          = reader->readBool();
+  _pollCounter    = reader->readInt();
+}

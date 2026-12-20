@@ -4,6 +4,8 @@
 #include "cpu/Mouse.hpp"
 #include "input/MouseMovement.hpp"
 #include "input/MouseMoves.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class MouseMotion : public Mouse {
@@ -32,6 +34,10 @@ public:
   void move(int dx, int dy);
 
   int readMouse();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

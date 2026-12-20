@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "input/MouseMoves.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 TEST_CASE("MouseMoves is empty until a host adds a move") {
@@ -50,4 +51,22 @@ TEST_CASE("MouseMoves adds a move past its 64 slots to its last move, so a host 
   CHECK(moves.firstDY() == -3);
   moves.removeFirst();
   CHECK(moves.isEmpty());
+}
+
+TEST_CASE("MouseMoves restored from a snapshot holds the moves it was saved with, first in, first out") {
+  MouseMoves saved;
+  MouseMoves restored;
+  saved.add(1, 2);
+  saved.add(3, -4);
+  saved.add(-5, 6);
+  saved.removeFirst();
+  restored.add(7, 7);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.firstDX() == 3);
+  CHECK(restored.firstDY() == -4);
+  restored.removeFirst();
+  CHECK(restored.firstDX() == -5);
+  CHECK(restored.firstDY() == 6);
+  restored.removeFirst();
+  CHECK(restored.isEmpty());
 }

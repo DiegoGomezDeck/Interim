@@ -1,6 +1,9 @@
 #ifndef MouseMovement_hpp
 #define MouseMovement_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
 
 class MouseMovement {
 private:
@@ -45,6 +48,10 @@ public:
   int stepX();
 
   int stepY();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

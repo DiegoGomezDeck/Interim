@@ -87,3 +87,19 @@ int MouseMovement::stepY() {
   }
   return code;
 }
+
+void MouseMovement::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt(_xSteps);
+  writer->writeInt(_ySteps);
+  writer->writeInt(_dx);
+  writer->writeInt(_dy);
+  writer->writeInt(_pollRate);
+}
+
+void MouseMovement::restoreFrom(SnapshotReader* reader) {
+  _xSteps   = reader->readInt();
+  _ySteps   = reader->readInt();
+  _dx       = reader->readInt();
+  _dy       = reader->readInt();
+  _pollRate = reader->readInt();
+}

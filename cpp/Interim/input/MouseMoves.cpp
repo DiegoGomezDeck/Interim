@@ -37,3 +37,22 @@ int MouseMoves::firstDY() const {
 void MouseMoves::removeFirst() {
   _ring.removeFirst();
 }
+
+void MouseMoves::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt(_ring.count());
+  for (int index = 0; index < _ring.count(); index++) {
+    const int slot = _ring.slot(index);
+    writer->writeInt(_dxs[slot]);
+    writer->writeInt(_dys[slot]);
+  }
+}
+
+void MouseMoves::restoreFrom(SnapshotReader* reader) {
+  _ring.clear();
+  const int count = reader->readInt();
+  for (int index = 0; index < count; index++) {
+    const int slot = _ring.addSlot();
+    _dxs[slot]     = reader->readInt();
+    _dys[slot]     = reader->readInt();
+  }
+}
