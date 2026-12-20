@@ -1,6 +1,7 @@
 #ifndef OrbitController_hpp
 #define OrbitController_hpp
 
+#include "cpu/PriorityEncoder.hpp"
 #include "orbit/ROSInterface.hpp"
 
 
@@ -13,16 +14,25 @@ private:
   static const int ESS              = 0200;
   static const int AUX_SHIFT        = 8;
   static const int STATUS_ADDRESSES = 077;
+  static const int PRINTERS         = 4;
 
-  ROSInterface* const _ros;
-  bool                _iacs;
-  bool                _slotTake;
-  int                 _statusAddress;
+  PriorityEncoder* const _wakeups;
+  ROSInterface* const    _ros;
+  bool                   _run;
+  bool                   _iacs;
+  bool                   _slotTake;
+  int                    _statusAddress;
 
   void resetOrbit();
 
+  void updateWakeup();
+
 public:
-  explicit OrbitController(ROSInterface* ros);
+  OrbitController(PriorityEncoder* wakeups, ROSInterface* ros);
+
+  void startf(unsigned short bus);
+
+  void block();
 
   void control(unsigned short word);
 

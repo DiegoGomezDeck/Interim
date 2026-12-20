@@ -1,14 +1,37 @@
 #include "OrbitController.hpp"
 
+#include "microcode/Task.hpp"
 #include "words/Word16.hpp"
 
 
-OrbitController::OrbitController(ROSInterface* ros) :
+OrbitController::OrbitController(PriorityEncoder* wakeups, ROSInterface* ros) :
+  _wakeups(wakeups),
   _ros(ros),
+  _run(false),
   _iacs(false),
   _slotTake(false),
   _statusAddress(0)
 {
+}
+
+void OrbitController::startf(unsigned short bus) {
+  if ((bus & PRINTERS) != 0) {
+    _run = true;
+    updateWakeup();
+  }
+}
+
+void OrbitController::block() {
+  _run = false;
+  updateWakeup();
+}
+
+void OrbitController::updateWakeup() {
+  if (_run) {
+    _wakeups->assertWakeup(Task::ORBIT);
+  } else {
+    _wakeups->removeWakeup(Task::ORBIT);
+  }
 }
 
 void OrbitController::control(unsigned short word) {

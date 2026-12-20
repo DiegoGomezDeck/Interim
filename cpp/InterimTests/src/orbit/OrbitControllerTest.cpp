@@ -1,6 +1,8 @@
 #include "doctest.h"
 
+#include "cpu/PriorityEncoder.hpp"
 #include "fakes/ROSAdapterFake.hpp"
+#include "microcode/Task.hpp"
 #include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
 
@@ -18,16 +20,18 @@ static unsigned short auxControl(int value) {
 
 TEST_CASE("OrbitController after a RESET reports OrbitStatus 40B: stableROS on, and badROS, INCON, BEHIND and the ROS status nibble off, the values OrbitTest test 0 checks (Orbit guide 1.5 RESET and OrbitStatus; OrbitTest doc, test 0)") {
   const unsigned short stableROS = 0000040;
+  PriorityEncoder      wakeups;
   NoROSAdapter         ros;
-  OrbitController      orbit(&ros);
+  OrbitController      orbit(&wakeups, &ros);
   orbit.control(RESET);
   CHECK(orbit.status() == stableROS);
   CHECK_FALSE(orbit.iacs());
 }
 
 TEST_CASE("OrbitController's OrbitControl with ESS and SLOTTAKE (300B) gives the output to the adapter, and with ESS alone (200B) takes it back, as ESS enables changing SLOTTAKE (Orbit guide 1.5; ContrAlto 2 clears it only on RESET)") {
+  PriorityEncoder wakeups;
   NoROSAdapter    ros;
-  OrbitController orbit(&ros);
+  OrbitController orbit(&wakeups, &ros);
   orbit.control(ESS | SLOTTAKE);
   CHECK(orbit.slotTake());
   orbit.control(ESS);
@@ -42,10 +46,29 @@ TEST_CASE("OrbitController's OrbitControl with ESS and SLOTTAKE (300B) gives the
 TEST_CASE("OrbitController's OrbitStatus shows in bits 12-15 the adapter status bits 4a to 4a+3 of the address a that OrbitControl last set with WHICH off (Orbit guide 1.5 WHICH and ROSStatus)") {
   const int       address = 5;
   const int       fa      = 7;
+  PriorityEncoder wakeups;
   ROSAdapterFake  ros;
-  OrbitController orbit(&ros);
+  OrbitController orbit(&wakeups, &ros);
   orbit.control(auxControl(address));
   CHECK((orbit.status() & NIBBLE) == address);
   orbit.control(auxControl(fa) | WHICH);
   CHECK((orbit.status() & NIBBLE) == address);
+}
+
+TEST_CASE("OrbitController's STARTF with SIO bit 13 (4) sets RUN and wakes the Orbit task, and OrbitBlock clears RUN and the wakeup (Orbit guide 1.9 Wakeups; manual appendix C SIO)") {
+  const unsigned short printers       = 04;
+  const unsigned short printersAndOne = 05;
+  const unsigned short bit15          = 01;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&wakeups, &ros);
+  orbit.startf(printers);
+  CHECK(wakeups.hasWakeup(Task::ORBIT));
+  orbit.block();
+  CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
+  orbit.startf(printersAndOne);
+  CHECK(wakeups.hasWakeup(Task::ORBIT));
+  orbit.block();
+  orbit.startf(bit15);
+  CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
 }
