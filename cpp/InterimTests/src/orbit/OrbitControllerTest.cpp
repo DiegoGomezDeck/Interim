@@ -85,3 +85,14 @@ TEST_CASE("OrbitController with setGOAWAY (10B) stops waking the Orbit task unti
   orbit.startf(PRINTERS);
   CHECK(wakeups.hasWakeup(Task::ORBIT));
 }
+
+TEST_CASE("OrbitController's STARTF clears IACS, which OrbitDBCWidthSet set (Orbit guide 1.9 IACS; 1.5 OrbitDBCWidthSet: 'IACS is cleared by StartIO(4)')") {
+  const unsigned short dbcWidth = 0;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&wakeups, &ros);
+  orbit.dbcWidthSet(dbcWidth);
+  CHECK(orbit.iacs());
+  orbit.startf(PRINTERS);
+  CHECK_FALSE(orbit.iacs());
+}

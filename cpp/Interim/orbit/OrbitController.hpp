@@ -40,6 +40,8 @@ public:
 
   unsigned short status() const;
 
+  void dbcWidthSet(unsigned short word);
+
   bool iacs() const;
 
   bool slotTake() const;

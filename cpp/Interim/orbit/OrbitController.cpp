@@ -18,6 +18,7 @@ OrbitController::OrbitController(PriorityEncoder* wakeups, ROSInterface* ros) :
 void OrbitController::startf(unsigned short bus) {
   if ((bus & PRINTERS) != 0) {
     _run    = true;
+    _iacs   = false;
     _goAway = false;
     updateWakeup();
   }
@@ -58,6 +59,10 @@ void OrbitController::resetOrbit() {
 
 unsigned short OrbitController::status() const {
   return Word16::fromInt(STABLE_ROS | _ros->statusNibble(_statusAddress));
+}
+
+void OrbitController::dbcWidthSet(unsigned short word) {
+  _iacs = true;
 }
 
 bool OrbitController::iacs() const {
