@@ -29,6 +29,7 @@ readonly PAR_FS="$CACHE/par-fs"
 readonly PAR_CREATION_TIME="315532800"
 readonly CONVERTED_DISKS="$CACHE/converted-disks"
 readonly OS_FILES="$CACHE/os-files"
+readonly PACK_FILES="$CACHE/pack-files"
 readonly OS_FILE_NAMES="Sys.Boot. Executive.Run. SysFont.Al. Swat. Swatee. SYS.ERRORS. user.cm."
 readonly FOURTEEN_SECTOR_DISKS="$CACHE/14-sector-disks"
 readonly FOURTEEN_SECTOR_DRIVE0="$FOURTEEN_SECTOR_DISKS/drive0"
@@ -214,8 +215,19 @@ insert_boot_files() {
   local boot_file
   shift
   for boot_file in "$@"; do
-    "$PAR_DIABLO44" -1 "$image" -i "$RESTRICTED/chm/${boot_file%%=*}" "$(boot_file_name "$boot_file")." -rw >> "$image.log"
+    "$PAR_DIABLO44" -1 "$image" -i "$(pack_file "${boot_file%%=*}" "$image")" "$(boot_file_name "$boot_file")." -rw >> "$image.log"
   done
+}
+
+pack_file() {
+  local source="$1" image="$2"
+  if [[ "$source" == *.dsk:* ]]; then
+    mkdir -p "$PACK_FILES"
+    "$PAR" -1 "$CONVERTED_DISKS/${source%%:*}" -e "${source#*:}." "$PACK_FILES/${source#*:}." >> "$image.log"
+    echo "$PACK_FILES/${source#*:}."
+    return
+  fi
+  echo "$RESTRICTED/chm/$source"
 }
 
 boot_file_name() {
@@ -226,7 +238,8 @@ boot_file_name() {
     return
   fi
   name="$(basename "$boot_file")"
-  echo "${name%!*}"
+  name="${name%!*}"
+  echo "${name#*:}"
 }
 
 copy_14_sector_copydisks() {

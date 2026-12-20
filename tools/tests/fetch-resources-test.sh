@@ -92,8 +92,17 @@ fakeBootFilePack() {
       if [[ "${boot_file}" == *=* ]]; then
          name="${boot_file#*=}"
       fi
-      echo "${name}. from copydisk ${boot_file%%=*}"
+      echo "${name#*:}. from $(fakePackFile "${boot_file%%=*}")"
    done
+}
+
+fakePackFile() {
+   local source="$1"
+   if [[ "${source}" == *.dsk:* ]]; then
+      echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${source%%:*}"
+      return
+   fi
+   echo "copydisk ${source}"
 }
 
 fake14SectorPack() {
@@ -628,6 +637,19 @@ runAssembleBootFilePacks > /dev/null 2>&1 || STATUS=$?
 PACK="${CACHE}/converted-disks/renamed-boots.dsk44"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/bootfiles/dmt.boot!22 DMT-bootfiles.boot. -rw" "assemble_boot_file_packs inserts a CHM boot file followed by = and a name with that name, so that two boot files with the same name can share a pack"
 assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a renamed boot file to its pinned sha256"
+cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+
+echo "disk-file-boots.dsk44 $(fakeBootFilePack disks/good/os20.16.empty.dsk 'MesaProg.dsk:RunMesa.run' 'MesaProg.dsk:MesaFont.strike=SysFont.strike' | shasum -a 256 | cut -d ' ' -f 1) disks/good/os20.16.empty.dsk MesaProg.dsk:RunMesa.run MesaProg.dsk:MesaFont.strike=SysFont.strike" > "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+rm -f "${SANDBOX}/par-calls" "${SANDBOX}/par-diablo44-calls"
+STATUS=0
+runAssembleBootFilePacks > /dev/null 2>&1 || STATUS=$?
+PACK="${CACHE}/converted-disks/disk-file-boots.dsk44"
+PACK_FILES="${CACHE}/pack-files"
+assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/MesaProg.dsk -e MesaFont.strike. ${PACK_FILES}/MesaFont.strike." "assemble_boot_file_packs asks par to extract a file, named after a converted CHM disk and a colon, from that disk"
+assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${PACK_FILES}/MesaFont.strike. SysFont.strike. -rw" "assemble_boot_file_packs inserts the file it extracted from a converted CHM disk, with the name after = if there is one"
+assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with files of a converted CHM disk to its pinned sha256"
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
