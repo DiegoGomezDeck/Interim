@@ -3,6 +3,8 @@
 
 #include "memory/NoPARTWakeup.hpp"
 #include "memory/PARTWakeup.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class MemoryErrorLogic {
@@ -52,6 +54,10 @@ public:
   void bootstrap();
 
   unsigned int corrected(unsigned int doubleWord, unsigned short checkBits) const;
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

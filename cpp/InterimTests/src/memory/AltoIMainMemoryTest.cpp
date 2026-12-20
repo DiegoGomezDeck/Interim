@@ -3,6 +3,7 @@
 #include "fakes/IOAreaFake.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int  TRUE_MEMORY_WORDS = 0177000;
@@ -78,4 +79,16 @@ TEST_CASE("AltoIMainMemory keeps its words and its devices' when booting resets 
   memory.bootstrap();
   CHECK(memory.read(address) == word);
   CHECK(memory.read(ioAddress) == word);
+}
+
+TEST_CASE("AltoIMainMemory restored from a snapshot holds the words it was saved with, from 0 to 176777B") {
+  const int       first = 0;
+  const int       last  = TRUE_MEMORY_WORDS - 1;
+  AltoIMainMemory saved(&NO_DEVICES);
+  AltoIMainMemory restored(&NO_DEVICES);
+  saved.write(first, 0111111);
+  saved.write(last, 0122222);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.read(first) == 0111111);
+  CHECK(restored.read(last) == 0122222);
 }

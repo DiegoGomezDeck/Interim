@@ -1,6 +1,9 @@
 #ifndef MemoryBoards_hpp
 #define MemoryBoards_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
 
 class MemoryBoards {
 private:
@@ -25,6 +28,10 @@ public:
   unsigned short readCheckBits(int address) const;
 
   void writeCheckBits(int address, unsigned short checkBits);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

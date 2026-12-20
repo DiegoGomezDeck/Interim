@@ -7,6 +7,8 @@
 #include "memory/MemoryErrorLogic.hpp"
 #include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class XMMainMemory : public MainMemory {
@@ -68,6 +70,10 @@ public:
   void connectPARTWakeup(PARTWakeup* wakeup);
 
   MemoryBoards* boards();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

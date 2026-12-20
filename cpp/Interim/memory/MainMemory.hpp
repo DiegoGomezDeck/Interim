@@ -3,6 +3,8 @@
 
 #include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class MainMemory {
@@ -21,6 +23,10 @@ public:
   virtual void clockWAKEPART() = 0;
 
   virtual void connectPARTWakeup(PARTWakeup* wakeup) = 0;
+
+  virtual void saveTo(SnapshotWriter* writer) const = 0;
+
+  virtual void restoreFrom(SnapshotReader* reader) = 0;
 
 };
 

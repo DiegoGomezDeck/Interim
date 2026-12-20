@@ -47,3 +47,15 @@ void AltoIMainMemory::clockWAKEPART() {
 
 void AltoIMainMemory::connectPARTWakeup(PARTWakeup* wakeup) {
 }
+
+void AltoIMainMemory::saveTo(SnapshotWriter* writer) const {
+  for (int address = 0; address < FIRST_IO_ADDRESS; address++) {
+    writer->writeWord(_words[address]);
+  }
+}
+
+void AltoIMainMemory::restoreFrom(SnapshotReader* reader) {
+  for (int address = 0; address < FIRST_IO_ADDRESS; address++) {
+    _words[address] = reader->readWord();
+  }
+}

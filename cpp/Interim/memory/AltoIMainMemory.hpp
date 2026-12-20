@@ -5,6 +5,8 @@
 #include "memory/MainMemory.hpp"
 #include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class AltoIMainMemory : public MainMemory {
@@ -34,6 +36,10 @@ public:
   void clockWAKEPART();
 
   void connectPARTWakeup(PARTWakeup* wakeup);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

@@ -6,6 +6,10 @@
 #include "memory/MemoryBoards.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "words/Word16.hpp"
+
+#include <memory>
 
 
 static const int  TRUE_MEMORY_WORDS = 0177000;
@@ -342,4 +346,75 @@ TEST_CASE("XMMainMemory bootstrapping sets MECR to all ones: a single-bit or dou
   memory.clockWAKEPART();
   CHECK(part.wakeups() == 0);
   CHECK(memory.read(single) == word);
+}
+
+TEST_CASE("XMMainMemory restored from a snapshot holds the words of its four banks and the bank registers of the tasks, as saved") {
+  const int                           address       = 0123;
+  const int                           lastAddress   = TRUE_MEMORY_WORDS - 1;
+  const int                           emulatorBank  = 0177740;
+  const int                           dwtBank       = 0177740 + 011;
+  const int                           banks         = 4;
+  const bool                          extended      = true;
+  const std::unique_ptr<XMMainMemory> saved(new XMMainMemory(&NO_DEVICES));
+  const std::unique_ptr<XMMainMemory> restored(new XMMainMemory(&NO_DEVICES));
+  for (int bank = 0; bank < banks; bank++) {
+    saved->write(emulatorBank, Word16::fromInt(bank));
+    saved->write(address, Word16::fromInt(0100 + bank), Task::EMULATOR, extended);
+    saved->write(lastAddress, Word16::fromInt(0200 + bank), Task::EMULATOR, extended);
+  }
+  saved->write(dwtBank, 016);
+  SnapshotCopy::copy(*saved, restored.get());
+  for (int bank = 0; bank < banks; bank++) {
+    restored->write(emulatorBank, Word16::fromInt(bank));
+    CHECK(restored->read(address, Task::EMULATOR, extended) == 0100 + bank);
+    CHECK(restored->read(lastAddress, Task::EMULATOR, extended) == 0200 + bank);
+  }
+  CHECK(restored->read(dwtBank) == 0177776);
+  CHECK(restored->read(address, Task::DWT, NORMAL) == 0103);
+  CHECK(restored->read(address, Task::DWT, extended) == 0102);
+}
+
+TEST_CASE("XMMainMemory restored from a snapshot holds the check bits stored with each double word, so it corrects a single-bit error of a word saved with one as the saved memory does (manual 5.5)") {
+  const int                           address    = 01234;
+  const unsigned short                word       = 0123456;
+  const unsigned int                  doubleWord = 0123456u << 16;
+  const unsigned short                bit5       = 0002000;
+  const std::unique_ptr<XMMainMemory> saved(new XMMainMemory(&NO_DEVICES));
+  const std::unique_ptr<XMMainMemory> restored(new XMMainMemory(&NO_DEVICES));
+  saved->write(address, word);
+  saved->boards()->write(address, word ^ bit5);
+  SnapshotCopy::copy(*saved, restored.get());
+  CHECK(restored->boards()->readCheckBits(address) == HammingCode::checkBits(doubleWord));
+  CHECK(restored->read(address) == word);
+}
+
+TEST_CASE("XMMainMemory restored from a snapshot keeps its memory error logic as saved: MEAR and MESR of the first error until a store to MESR, MECR and the PART wakeup it clocks next (manual 5.5)") {
+  const int                           mear           = 0177024;
+  const int                           mesr           = 0177025;
+  const int                           mecr           = 0177026;
+  const unsigned short                doubleBitWakes = 0177773;
+  const unsigned short                noErrors       = 0177777;
+  const int                           failing        = 01234;
+  const int                           sound          = 02345;
+  const unsigned short                word           = 0123456;
+  const unsigned short                bits5And6      = 0003000;
+  PARTWakeupSpy                       part;
+  const std::unique_ptr<XMMainMemory> saved(new XMMainMemory(&NO_DEVICES));
+  const std::unique_ptr<XMMainMemory> restored(new XMMainMemory(&NO_DEVICES));
+  restored->connectPARTWakeup(&part);
+  saved->write(mecr, doubleBitWakes);
+  saved->write(failing, word);
+  saved->boards()->write(failing, word ^ bits5And6);
+  saved->reference(failing, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  SnapshotCopy::copy(*saved, restored.get());
+  CHECK(restored->read(mear) == failing);
+  CHECK(restored->read(mesr) == saved->read(mesr));
+  CHECK(restored->read(mesr) != noErrors);
+  restored->clockWAKEPART();
+  CHECK(part.wakeups() == 1);
+  restored->reference(sound, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  CHECK(restored->read(mear) == failing);
+  restored->reference(failing, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  restored->clockWAKEPART();
+  CHECK(part.wakeups() == 2);
 }

@@ -116,3 +116,19 @@ void XMMainMemory::connectPARTWakeup(PARTWakeup* wakeup) {
 MemoryBoards* XMMainMemory::boards() {
   return &_boards;
 }
+
+void XMMainMemory::saveTo(SnapshotWriter* writer) const {
+  _boards.saveTo(writer);
+  for (int task = 0; task < TASKS; task++) {
+    writer->writeWord(_bankRegisters[task]);
+  }
+  _errorLogic.saveTo(writer);
+}
+
+void XMMainMemory::restoreFrom(SnapshotReader* reader) {
+  _boards.restoreFrom(reader);
+  for (int task = 0; task < TASKS; task++) {
+    _bankRegisters[task] = reader->readWord();
+  }
+  _errorLogic.restoreFrom(reader);
+}

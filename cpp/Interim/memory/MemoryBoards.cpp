@@ -40,3 +40,21 @@ unsigned short MemoryBoards::readCheckBits(int address) const {
 void MemoryBoards::writeCheckBits(int address, unsigned short checkBits) {
   _checkBits[address >> DOUBLE_WORD_SHIFT] = checkBits;
 }
+
+void MemoryBoards::saveTo(SnapshotWriter* writer) const {
+  for (int address = 0; address < WORDS; address++) {
+    writer->writeWord(_words[address]);
+  }
+  for (int doubleWord = 0; doubleWord < WORDS >> DOUBLE_WORD_SHIFT; doubleWord++) {
+    writer->writeWord(_checkBits[doubleWord]);
+  }
+}
+
+void MemoryBoards::restoreFrom(SnapshotReader* reader) {
+  for (int address = 0; address < WORDS; address++) {
+    _words[address] = reader->readWord();
+  }
+  for (int doubleWord = 0; doubleWord < WORDS >> DOUBLE_WORD_SHIFT; doubleWord++) {
+    _checkBits[doubleWord] = reader->readWord();
+  }
+}

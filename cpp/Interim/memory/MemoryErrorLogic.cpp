@@ -75,3 +75,19 @@ void MemoryErrorLogic::bootstrap() {
 unsigned int MemoryErrorLogic::corrected(unsigned int doubleWord, unsigned short checkBits) const {
   return (_mecr & ERROR_CORRECTION) != 0 ? HammingCode::corrected(doubleWord, checkBits) : doubleWord;
 }
+
+void MemoryErrorLogic::saveTo(SnapshotWriter* writer) const {
+  writer->writeWord(_mear);
+  writer->writeWord(_mesr);
+  writer->writeWord(_mecr);
+  writer->writeBool(_error);
+  writer->writeBool(_wakesPART);
+}
+
+void MemoryErrorLogic::restoreFrom(SnapshotReader* reader) {
+  _mear      = reader->readWord();
+  _mesr      = reader->readWord();
+  _mecr      = reader->readWord();
+  _error     = reader->readBool();
+  _wakesPART = reader->readBool();
+}
