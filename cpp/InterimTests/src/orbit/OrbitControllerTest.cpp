@@ -395,3 +395,24 @@ TEST_CASE("OrbitController drops IACS when x would count up from 15 to 16, thoug
   band[bandWord(x15, 0)] = 0;
   CHECK(band == std::vector<unsigned short>(band.size(), 0));
 }
+
+TEST_CASE("OrbitController's ROB holds the last word of the previous buffer after a switch, x 15 and y 4080 to 4095, so the first word read after the switch is that one (Orbit guide 1.8)") {
+  const unsigned short minusHeight1 = 007777;
+  const unsigned short x15y4095     = 0177777;
+  const unsigned short dbc0Width1   = 000000;
+  const unsigned short sourceBit    = 0100000;
+  const unsigned short bit15        = 000001;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  inkAllOnes(orbit);
+  orbit.height(minusHeight1);
+  orbit.xy(x15y4095);
+  orbit.dbcWidthSet(dbc0Width1);
+  orbit.fontData(sourceBit);
+  readsUntilSwitch(orbit);
+  readsUntilSwitch(orbit);
+  CHECK(orbit.outputData() == bit15);
+}
