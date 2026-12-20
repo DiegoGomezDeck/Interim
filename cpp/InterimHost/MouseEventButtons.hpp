@@ -6,10 +6,7 @@
 
 class MouseEventButtons {
 private:
-  static const int MAIN      = 0;
-  static const int AUXILIARY = 1;
-  static const int SECONDARY = 2;
-  static const int BUTTONS   = 3;
+  static const int BUTTONS = 3;
 
   MouseButton _pressed[BUTTONS];
 
@@ -18,6 +15,10 @@ private:
   static MouseButton chosenMouseButton(int button, bool optionKey);
 
 public:
+  static const int MAIN      = 0;
+  static const int AUXILIARY = 1;
+  static const int SECONDARY = 2;
+
   MouseEventButtons();
 
   static bool isMouseButton(int button);

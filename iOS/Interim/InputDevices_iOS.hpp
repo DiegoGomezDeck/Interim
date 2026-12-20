@@ -5,6 +5,7 @@
 #include "HIDKeyCodes.hpp"
 #include "KeysetListener.hpp"
 #include "MouseButtonListener.hpp"
+#include "MouseEventButtons.hpp"
 #include "PacedInput.hpp"
 #include "input/MouseButton.hpp"
 
@@ -21,7 +22,7 @@ private:
   const HIDKeyCodes _codes;
   std::set<int>     _optionsDown;
   std::set<int>     _commandsDown;
-  MouseButton       _leftButton;
+  MouseEventButtons _buttons;
   double            _owedX;
   double            _owedY;
 

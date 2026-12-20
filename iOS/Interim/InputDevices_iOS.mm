@@ -6,7 +6,7 @@ InputDevices_iOS::InputDevices_iOS(PacedInput* input) :
   _codes(),
   _optionsDown(),
   _commandsDown(),
-  _leftButton(MouseButton::RED),
+  _buttons(),
   _owedX(0),
   _owedY(0)
 {
@@ -99,12 +99,11 @@ void InputDevices_iOS::mouseButtonUp(MouseButton button) {
 }
 
 void InputDevices_iOS::leftButtonDown() {
-  _leftButton = _optionsDown.empty() ? MouseButton::RED : MouseButton::YELLOW;
-  mouseButtonDown(_leftButton);
+  mouseButtonDown(_buttons.press(MouseEventButtons::MAIN, !_optionsDown.empty()));
 }
 
 void InputDevices_iOS::leftButtonUp() {
-  mouseButtonUp(_leftButton);
+  mouseButtonUp(_buttons.release(MouseEventButtons::MAIN));
 }
 
 void InputDevices_iOS::paste(const std::string& text) {
