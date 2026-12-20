@@ -98,8 +98,14 @@ bool DoverEngine::scanLine() {
   return _scanLine == 0;
 }
 
-void DoverEngine::videoOn() {
+void DoverEngine::videoOn(int bitClock) {
   _videoOn = true;
+  _page->setBitsPerInch(bitsPerInch(bitClock));
+}
+
+int DoverEngine::bitsPerInch(int bitClock) const {
+  const int bitsInTenths = BITS_PER_CLOCK * (CLOCK_BASE - bitClock) * TENTHS;
+  return (2 * bitsInTenths + SCAN_TENTHS) / (2 * SCAN_TENTHS);
 }
 
 void DoverEngine::video(int scanLine, int word, unsigned short data) {

@@ -125,7 +125,7 @@ void TTLROSAdapter::lineSync() {
 void TTLROSAdapter::countVideoLine() {
   if (_scanLine == videoStart()) {
     _videoLine = 0;
-    _engine->videoOn();
+    _engine->videoOn(_bitClock);
   } else if (_videoLine != NO_VIDEO) {
     _videoLine++;
   }

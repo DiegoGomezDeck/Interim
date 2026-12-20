@@ -38,7 +38,7 @@ public:
     return _scanLines == 1;
   }
 
-  void videoOn() override {
+  void videoOn(int bitClock) override {
   }
 
   void video(int scanLine, int word, unsigned short data) override {

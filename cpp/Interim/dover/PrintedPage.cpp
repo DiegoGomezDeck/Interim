@@ -1,7 +1,9 @@
 #include "PrintedPage.hpp"
 
 
-PrintedPage::PrintedPage() {
+PrintedPage::PrintedPage() :
+  _bitsPerInch(0)
+{
   clear();
 }
 
@@ -17,4 +19,12 @@ unsigned short PrintedPage::word(int scanLine, int word) const {
 
 void PrintedPage::setWord(int scanLine, int word, unsigned short value) {
   _words[scanLine * SCANLINE_WORDS + word] = value;
+}
+
+int PrintedPage::bitsPerInch() const {
+  return _bitsPerInch;
+}
+
+void PrintedPage::setBitsPerInch(int bitsPerInch) {
+  _bitsPerInch = bitsPerInch;
 }

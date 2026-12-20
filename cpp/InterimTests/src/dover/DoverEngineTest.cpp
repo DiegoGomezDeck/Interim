@@ -220,3 +220,19 @@ TEST_CASE("DoverEngine holds no PrintedPage, 3500 scan-lines of 256 words, until
   printRequest(engine);
   CHECK(engine.holdsPage());
 }
+
+TEST_CASE("DoverEngine gives each sheet the bits per inch along the scan-line that the adapter's BitClock makes, B = 4*(4096-BitClock)/h with the Dover's h of 11.7 inches: 384 for Spruce's BitClock 2973 (Orbit guide 2.2 and 3.1)") {
+  const int   spruceBitClock = 2973;
+  DoverEngine engine;
+  PageSinkSpy sink;
+  engine.connect(&sink);
+  printRequest(engine);
+  scanLines(engine, BEFORE_CS5);
+  printRequest(engine);
+  scanLines(engine, CYCLE_SCAN_LINES);
+  engine.videoOn(spruceBitClock);
+  engine.videoOff();
+  scanLines(engine, CYCLE_SCAN_LINES);
+  REQUIRE(sink.pages() == 1);
+  CHECK(sink.bitsPerInch(0) == 384);
+}

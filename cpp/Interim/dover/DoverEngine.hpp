@@ -27,6 +27,10 @@ private:
   static const int COUNT_H_LINE     = 3136;
   static const int COUNT_H          = 010000;
   static const int RUNOUT_CYCLES    = 8;
+  static const int CLOCK_BASE       = 4096;
+  static const int BITS_PER_CLOCK   = 4;
+  static const int TENTHS           = 10;
+  static const int SCAN_TENTHS      = 117;
 
   DoverIdle         _idle;
   DoverColdStart    _coldStart;
@@ -48,6 +52,8 @@ private:
 
   void endSheet();
 
+  int bitsPerInch(int bitClock) const;
+
 public:
   DoverEngine();
 
@@ -61,7 +67,7 @@ public:
 
   bool scanLine();
 
-  void videoOn();
+  void videoOn(int bitClock);
 
   void video(int scanLine, int word, unsigned short data);
 

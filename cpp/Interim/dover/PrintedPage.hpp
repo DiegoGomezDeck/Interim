@@ -11,6 +11,7 @@ private:
   static const int WORDS = SCANLINES * SCANLINE_WORDS;
 
   unsigned short _words[WORDS];
+  int            _bitsPerInch;
 
 public:
   PrintedPage();
@@ -20,6 +21,10 @@ public:
   unsigned short word(int scanLine, int word) const;
 
   void setWord(int scanLine, int word, unsigned short value);
+
+  int bitsPerInch() const;
+
+  void setBitsPerInch(int bitsPerInch);
 
 };
 

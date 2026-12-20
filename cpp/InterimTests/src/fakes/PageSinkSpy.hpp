@@ -10,11 +10,17 @@
 class PageSinkSpy : public PageSink {
 private:
   std::vector<std::vector<unsigned short> > _pages;
+  std::vector<int>                          _bitsPerInch;
 
 public:
   PageSinkSpy() :
-  _pages()
+  _pages(),
+  _bitsPerInch()
   {
+  }
+
+  int bitsPerInch(int page) const {
+    return _bitsPerInch[(size_t) page];
   }
 
   int pages() const {
@@ -33,6 +39,7 @@ public:
       }
     }
     _pages.push_back(words);
+    _bitsPerInch.push_back(page.bitsPerInch());
   }
 
 };
