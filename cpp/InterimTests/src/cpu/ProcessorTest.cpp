@@ -10,6 +10,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/Processor.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
+#include "cpu/SRegisterFunctions.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
@@ -1817,6 +1818,94 @@ TEST_CASE("Processor SLOCATION_ loads the S register addressed by RSELECT with t
   CHECK(processor.registers().l() == allOnes);
   CHECK(processor.registers().m() == allOnes);
   CHECK(processor.registers().r(r5) == 0);
+}
+
+static const int TRIDENT_OUTPUT_START = 3;
+
+static void runFirstTridentOutputInstruction(Processor& processor) {
+  processor.priorityEncoder()->assertWakeup(Task::TRIDENT_OUTPUT);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+}
+
+TEST_CASE("Processor connects a task RAM-related, as the backpanel wiring change of manual 8.1 makes the Trident's task 3: its L<- loads M too, its _SLOCATION reads the S registers, M for RSELECT 0, and its SLOCATION_ loads them from M (manual 8.1, 8.7; TriConBody.mu KTAG<- M)") {
+  const int                  s5   = 5;
+  const unsigned short       word = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(TRIDENT_OUTPUT_START, withNext(microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(s5 + 1, ALUFunction::BUS, SRegisterFunctions::LOAD_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP), MI_100B + 1));
+  memory.store(MI_100B + 1, microInstructionWord(R0, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connectRAMRelated(Task::TRIDENT_OUTPUT, &functions);
+  processor.loadableRegisters().loadS(0, s5, word);
+  runFirstTridentOutputInstruction(processor);
+  CHECK(processor.registers().l() == word);
+  CHECK(processor.registers().m() == word);
+  processor.cycle();
+  CHECK(processor.registers().s(0, s5 + 1) == word);
+  processor.cycle();
+  CHECK(processor.registers().t() == word);
+  CHECK(processor.taskSpecificFunctions(Task::TRIDENT_OUTPUT) == &functions);
+}
+
+TEST_CASE("Processor leaves a task connected the usual way out of the RAM board, as on a standard Alto only the emulator is RAM-related: its L<- leaves M alone and its BS 3 goes to its own functions (manual 8.1)") {
+  const unsigned short       m      = 0154321;
+  const unsigned short       source = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(TRIDENT_OUTPUT_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(source);
+  processor.connect(Task::TRIDENT_OUTPUT, &functions);
+  processor.loadableRegisters().loadM(m);
+  runFirstTridentOutputInstruction(processor);
+  CHECK(processor.registers().l() == source);
+  CHECK(processor.registers().m() == m);
+}
+
+TEST_CASE("Processor in the 3K RAM configuration keeps a RAM-related task on its own S register bank, 0 after a reset, while the emulator's ESRB<- moves the emulator to bank 7 (manual 8.7 'Each RAM-related task has associated with it a 3-bit register bank number')") {
+  const int                  r5        = 5;
+  const int                  s5        = 5;
+  const unsigned short       bank7     = 016;
+  const unsigned short       bank0Word = 0111111;
+  const unsigned short       bank7Word = 0177777;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(TASK_SWITCH, MI_100B + 1));
+  memory.store(TRIDENT_OUTPUT_START, microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  const ThreeKRAMConfiguration threeKRAM;
+  XMMainMemory                 mainMemory(&NO_DEVICES);
+  Processor                    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy     functions(0);
+  processor.connectRAMRelated(Task::TRIDENT_OUTPUT, &functions);
+  processor.loadableRegisters().loadR(r5, bank7);
+  processor.loadableRegisters().loadS(0, s5, bank0Word);
+  processor.loadableRegisters().loadS(7, s5, bank7Word);
+  processor.cycle();
+  runFirstTridentOutputInstruction(processor);
+  CHECK(processor.currentTask() == Task::TRIDENT_OUTPUT);
+  CHECK(processor.registers().l() == bank0Word);
+}
+
+TEST_CASE("Processor gives the RAM-related F1s of a RAM-related task to the RAM board, not to the task's functions: RMR<- loads the reset mode register, as F1 13B performs RMR<- in all RAM-related tasks without the 3K RAM (manual 8.4, 8.7)") {
+  const int                  r5  = 5;
+  const unsigned short       rmr = 0177767;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(TRIDENT_OUTPUT_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RMR, SpecialFunction2::NONE, KEEP, KEEP));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connectRAMRelated(Task::TRIDENT_OUTPUT, &functions);
+  processor.loadableRegisters().loadR(r5, rmr);
+  runFirstTridentOutputInstruction(processor);
+  CHECK(processor.resetModeRegister() == rmr);
+  CHECK(functions.f1() == SpecialFunction1::NONE);
 }
 
 TEST_CASE("Processor tells a task's functions when the processor switches to the task, in the cycle that fetches its first microinstruction, as ContrAlto 2's OnTaskSwitch (SECLATE needs it)") {

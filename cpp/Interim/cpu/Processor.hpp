@@ -52,6 +52,7 @@ private:
   EmulatorFunctions                   _emulatorFunctions;
   UnemulatedFunctions                 _unemulatedFunctions;
   TaskSpecificFunctions*              _taskSpecificFunctions[PriorityEncoder::TASK_COUNT];
+  bool                                _ramRelated[PriorityEncoder::TASK_COUNT];
   MainMemory* const                   _mainMemory;
   const SystemType* const             _systemType;
   MemoryInterface* const              _memoryInterface;
@@ -160,6 +161,8 @@ public:
   bool hasWakeup(Task task) const;
 
   void connect(Task task, TaskSpecificFunctions* functions);
+
+  void connectRAMRelated(Task task, TaskSpecificFunctions* functions);
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 

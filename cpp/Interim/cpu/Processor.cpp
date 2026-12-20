@@ -35,8 +35,9 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
 {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
     _taskSpecificFunctions[task] = &_unemulatedFunctions;
+    _ramRelated[task]            = false;
   }
-  _taskSpecificFunctions[(int) Task::EMULATOR] = &_emulatorFunctions;
+  connectRAMRelated(Task::EMULATOR, &_emulatorFunctions);
   startTasksAtTheirNumbers();
   fetch();
 }
@@ -87,6 +88,11 @@ int Processor::onDeckAddress() const {
 
 void Processor::connect(Task task, TaskSpecificFunctions* functions) {
   _taskSpecificFunctions[(int) task] = functions;
+}
+
+void Processor::connectRAMRelated(Task task, TaskSpecificFunctions* functions) {
+  connect(task, functions);
+  _ramRelated[(int) task] = true;
 }
 
 void Processor::connectEthernet(EthernetInterface* ethernet) {
@@ -231,7 +237,7 @@ void Processor::startTasksAtTheirNumbers() {
 }
 
 bool Processor::usesRAMRelatedFunctions(Task task) const {
-  return task == Task::EMULATOR;
+  return _ramRelated[(int) task];
 }
 
 int Processor::execute(const MicroInstruction& instruction, Task task, int address) {
