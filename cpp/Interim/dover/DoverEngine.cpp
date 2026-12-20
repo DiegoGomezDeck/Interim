@@ -2,6 +2,8 @@
 
 #include "words/Word16.hpp"
 
+#include <stddef.h>
+
 
 DoverEngine::DoverEngine() :
   _idle(),
@@ -10,7 +12,7 @@ DoverEngine::DoverEngine() :
   _runout(),
   _noPageSink(),
   _pageSink(&_noPageSink),
-  _page(new PrintedPage()),
+  _page(NULL),
   _state(&_idle),
   _externalCommand1(0),
   _printMode(false),
@@ -44,6 +46,9 @@ bool DoverEngine::printMode() const {
 }
 
 void DoverEngine::coldStart() {
+  if (_page == NULL) {
+    _page = new PrintedPage();
+  }
   _printMode = true;
   _scanLine  = -BEFORE_CS5;
   _state     = &_coldStart;
@@ -124,4 +129,8 @@ unsigned short DoverEngine::statusWord(int word) const {
     return Word16::fromInt(AC_MONITOR | LS24_AND_LS31);
   }
   return 0;
+}
+
+bool DoverEngine::holdsPage() const {
+  return _page != NULL;
 }

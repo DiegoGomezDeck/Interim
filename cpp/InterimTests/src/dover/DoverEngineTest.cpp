@@ -213,3 +213,10 @@ TEST_CASE("DoverEngine keeps on a sheet all of its SendVideo window, which runs 
   CHECK(sink.word(0, 3312, 0) == (unsigned short) (first + 3312 * 256));
   CHECK(sink.word(0, gateScanLines - 1, lastWord) == (unsigned short) (first + gateScanLines * 256 - 1));
 }
+
+TEST_CASE("DoverEngine holds no PrintedPage, 3500 scan-lines of 256 words, until a PrintRequest starts it, so that an Alto without the Orbit board, on the web or on iOS too, does not carry 1.8 MB for a sheet it never prints") {
+  DoverEngine engine;
+  CHECK_FALSE(engine.holdsPage());
+  printRequest(engine);
+  CHECK(engine.holdsPage());
+}

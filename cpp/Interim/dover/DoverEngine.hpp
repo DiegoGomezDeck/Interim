@@ -81,6 +81,8 @@ public:
 
   unsigned short statusWord(int word) const;
 
+  bool holdsPage() const;
+
 };
 
 
