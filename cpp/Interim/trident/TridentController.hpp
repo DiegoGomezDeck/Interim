@@ -3,6 +3,9 @@
 
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/SIOBoard.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentDrive.hpp"
 #include "trident/TridentOutputFIFO.hpp"
@@ -170,6 +173,12 @@ public:
   void blockOutput();
 
   void blockInput();
+
+  void addEventsTo(ScheduledEvents* events);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

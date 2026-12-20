@@ -3,6 +3,10 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
 #include "trident/TridentGeometry.hpp"
@@ -729,4 +733,169 @@ TEST_CASE("TridentController writes a whole sector, header, label and data, fed 
   }
   CHECK((controller.status() & ~SECTOR_COUNT) == 0);
   CHECK((controller.status() & READ_ONLY) == 0);
+}
+
+class TridentRig {
+public:
+  TridentPackFake   pack0;
+  TridentPackFake   pack1;
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentController controller;
+  ScheduledEvents   events;
+
+  TridentRig() :
+  pack0(TridentGeometry::T80),
+  pack1(TridentGeometry::T80),
+  scheduler(),
+  wakeups(),
+  controller(&scheduler, &wakeups),
+  events()
+  {
+    controller.loadPack(0, headerOnSector1(&pack0));
+    controller.loadPack(1, &pack1);
+    controller.reset();
+    controller.addEventsTo(&events);
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    scheduler.saveTo(writer, &events);
+    wakeups.saveTo(writer);
+    controller.saveTo(writer);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    scheduler.restoreFrom(reader, &events);
+    wakeups.restoreFrom(reader);
+    controller.restoreFrom(reader);
+  }
+};
+
+TEST_CASE("TridentController restored from a snapshot with its Scheduler and wakeups runs on as the one saved: drive 1 seeking, drive 0 selected and reading a header into the input FIFO and comparing it, a tag waiting in the output FIFO, WAIT and EMPTY holding the output wakeup, Run-Enable, the sector and the Trident events waiting") {
+  const int  savedCycles = pulseCycle(1) + 8 * WORD_CYCLES + 2 * READ_WORD_CYCLES;
+  const int  laterCycles = 2 * SECTOR_CYCLES;
+  TridentRig saved;
+  TridentRig restored;
+  saved.controller.startf(RUN_ENABLE_ON);
+  saved.controller.blockOutput();
+  saved.controller.loadTag(SET_DRIVE | 1);
+  saved.controller.loadTag(SET_CYLINDER | 100);
+  saved.controller.loadTag(SET_DRIVE | 0);
+  runUntil(saved.scheduler, pulseCycle(1));
+  saved.controller.loadTag(CONTROL | READ);
+  saved.controller.loadData(3);
+  saved.controller.loadData(0123);
+  saved.controller.loadData(0457);
+  saved.controller.loadTag(SET_HEAD | 1);
+  run(saved.scheduler, savedCycles - pulseCycle(1));
+  saved.controller.waitForSector();
+  saved.controller.waitForEmpty();
+  REQUIRE(saved.controller.inputCount() > 0);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved.controller, restored.controller));
+  CHECK(restored.controller.isRunEnabled());
+  CHECK(restored.controller.drive(1)->isNotReady());
+  for (int cycle = 0; cycle < laterCycles; cycle++) {
+    saved.scheduler.cycle();
+    restored.scheduler.cycle();
+    REQUIRE(restored.controller.status() == saved.controller.status());
+    REQUIRE(restored.controller.inputCount() == saved.controller.inputCount());
+    REQUIRE(restored.wakeups.hasWakeup(Task::TRIDENT_OUTPUT) == saved.wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+    REQUIRE(restored.wakeups.hasWakeup(Task::TRIDENT_INPUT) == saved.wakeups.hasWakeup(Task::TRIDENT_INPUT));
+    while (saved.controller.inputCount() > 0) {
+      REQUIRE(restored.controller.takeInput() == saved.controller.takeInput());
+    }
+  }
+  CHECK(restored.controller.drive(0)->head() == 1);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("TridentController restored from a snapshot taken in the middle of a Write, which waited in its output FIFO for the sector pulse, writes the rest of the same header into the pack of the drive selected, drive 1, as the one saved") {
+  TridentRig saved;
+  TridentRig restored;
+  saved.controller.startf(RUN_ENABLE_ON);
+  saved.controller.loadTag(SET_DRIVE | 1);
+  saved.controller.loadTag(WAIT_FOR_SECTOR);
+  run(saved.scheduler, 3 * WORD_CYCLES);
+  saved.controller.loadTag(CONTROL | WRITE);
+  saved.controller.loadData(Word16::fromInt(RECORD_WORDS[0] + 1));
+  saved.controller.loadData(START_BIT);
+  saved.controller.loadData(sectorWord(0, 0));
+  saved.controller.loadData(sectorWord(0, 1));
+  runUntil(saved.scheduler, pulseCycle(1) + 4 * WORD_CYCLES);
+  REQUIRE(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 0) == sectorWord(0, 0));
+  REQUIRE(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 1) == 0);
+  SnapshotCopy::copy(saved, &restored);
+  run(saved.scheduler, SECTOR_CYCLES);
+  run(restored.scheduler, SECTOR_CYCLES);
+  CHECK(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 1) == sectorWord(0, 1));
+  CHECK(restored.pack1.read(0, 0, 2, DiskRecord::HEADER, 1) == sectorWord(0, 1));
+  CHECK(restored.pack0.read(0, 0, 2, DiskRecord::HEADER, 1) == 0);
+  CHECK(restored.controller.status() == saved.controller.status());
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("TridentController restored from a snapshot has the errors it was saved with: Input Late, and Output Late with Sector Overflow (Trident memo section 4)") {
+  TridentRig late;
+  TridentRig lateRestored;
+  TridentRig overflow;
+  TridentRig overflowRestored;
+  late.controller.loadTag(CONTROL | READ);
+  late.controller.loadData(14);
+  runUntil(late.scheduler, pulseCycle(1) + WORD_CYCLES + 17 * READ_WORD_CYCLES);
+  REQUIRE((late.controller.status() & INPUT_LATE) == INPUT_LATE);
+  overflow.controller.loadTag(CONTROL | WRITE);
+  overflow.controller.loadData(3);
+  runUntil(overflow.scheduler, pulseCycle(1));
+  overflow.controller.loadData(START_BIT);
+  run(overflow.scheduler, 2 * WORD_CYCLES);
+  REQUIRE((overflow.controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == (OUTPUT_LATE | SECTOR_OVERFLOW));
+  SnapshotCopy::copy(late, &lateRestored);
+  SnapshotCopy::copy(overflow, &overflowRestored);
+  CHECK(lateRestored.controller.status() == late.controller.status());
+  CHECK(overflowRestored.controller.status() == overflow.controller.status());
+}
+
+TEST_CASE("TridentController restored from a snapshot taken while WAIT holds its output till the sector pulse runs the tag after it at the pulse, as the one saved (TriConBody.mu 'Wakeup control')") {
+  TridentRig saved;
+  TridentRig restored;
+  saved.controller.loadTag(WAIT_FOR_SECTOR);
+  run(saved.scheduler, 2 * WORD_CYCLES);
+  saved.controller.loadTag(SET_HEAD | 1);
+  SnapshotCopy::copy(saved, &restored);
+  runUntil(restored.scheduler, pulseCycle(1));
+  CHECK(restored.controller.drive(0)->head() == 0);
+  run(restored.scheduler, 2 * WORD_CYCLES);
+  CHECK(restored.controller.drive(0)->head() == 1);
+}
+
+TEST_CASE("TridentController restored from a snapshot taken after it read a sector's header reads its label next, as the one saved") {
+  const unsigned short label = 0777;
+  TridentRig           saved;
+  TridentRig           restored;
+  unsigned short       savedWords[5];
+  unsigned short       restoredWords[5];
+  saved.pack0.write(0, 0, 1, DiskRecord::LABEL, 0, label);
+  restored.pack0.write(0, 0, 1, DiskRecord::LABEL, 0, label);
+  saved.controller.loadTag(CONTROL | READ);
+  saved.controller.loadData(3);
+  run(saved.scheduler, WORD_CYCLES + 7 * READ_WORD_CYCLES);
+  while (saved.controller.inputCount() > 0) {
+    saved.controller.takeInput();
+  }
+  SnapshotCopy::copy(saved, &restored);
+  saved.controller.loadTag(CONTROL | READ);
+  saved.controller.loadData(2);
+  restored.controller.loadTag(CONTROL | READ);
+  restored.controller.loadData(2);
+  run(saved.scheduler, WORD_CYCLES + 7 * READ_WORD_CYCLES);
+  run(restored.scheduler, WORD_CYCLES + 7 * READ_WORD_CYCLES);
+  REQUIRE(saved.controller.inputCount() == 5);
+  REQUIRE(restored.controller.inputCount() == 5);
+  for (int word = 0; word < 5; word++) {
+    savedWords[word]    = saved.controller.takeInput();
+    restoredWords[word] = restored.controller.takeInput();
+    CHECK(restoredWords[word] == savedWords[word]);
+  }
+  CHECK(savedWords[0] == label);
 }
