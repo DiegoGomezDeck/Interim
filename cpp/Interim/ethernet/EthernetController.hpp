@@ -5,7 +5,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "display/MRTWakeupObserver.hpp"
 #include "ethernet/EthernetCountdownWakeup.hpp"
-#include "ethernet/EthernetFIFOTransmission.hpp"
+#include "ethernet/EthernetWordTransmission.hpp"
 #include "ethernet/EthernetInputPoll.hpp"
 #include "ethernet/EthernetInputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
@@ -41,7 +41,7 @@ private:
   Scheduler* const         _scheduler;
   PriorityEncoder* const   _wakeups;
   const int                _hostAddress;
-  EthernetFIFOTransmission _transmission;
+  EthernetWordTransmission _transmission;
   PacketTransceiver        _packetTransceiver;
   EthernetTransceiver*     _transceiver;
   EthernetPacketArrival    _packetArrival;

@@ -1,17 +1,17 @@
-#ifndef EthernetFIFOTransmission_hpp
-#define EthernetFIFOTransmission_hpp
+#ifndef EthernetWordTransmission_hpp
+#define EthernetWordTransmission_hpp
 
 #include "timing/ScheduledEvent.hpp"
 
 class EthernetController;
 
 
-class EthernetFIFOTransmission : public ScheduledEvent {
+class EthernetWordTransmission : public ScheduledEvent {
 private:
   EthernetController* _controller;
 
 public:
-  EthernetFIFOTransmission();
+  EthernetWordTransmission();
 
   void connect(EthernetController* controller);
 
