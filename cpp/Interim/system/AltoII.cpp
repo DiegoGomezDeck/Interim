@@ -6,6 +6,8 @@
 AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress) :
   _mainMemory(mainMemory),
   _processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch),
+  _partFunctions(_processor.priorityEncoder()),
+  _partWakeup(_processor.priorityEncoder()),
   _scheduler(),
   _diskController(&_scheduler, _processor.priorityEncoder()),
   _ksecFunctions(&_diskController),
@@ -35,6 +37,8 @@ void AltoII::connectDevices() {
   _processor.connect(Task::DVT, &_dvtFunctions);
   _processor.connect(Task::CURT, &_curtFunctions);
   _processor.connect(Task::MRT, &_mrtFunctions);
+  _processor.connect(Task::PART, &_partFunctions);
+  _mainMemory->connectPARTWakeup(&_partWakeup);
   _displayController.connectMRTWakeupObserver(_ethernetController.mrtWakeupObserver());
   _diskController.reset();
   _ethernetController.reset();

@@ -1,6 +1,7 @@
 #ifndef MainMemory_hpp
 #define MainMemory_hpp
 
+#include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
 
 
@@ -18,6 +19,8 @@ public:
   virtual void reference(int address, Task task, bool extended, bool refresh) = 0;
 
   virtual void clockWAKEPART() = 0;
+
+  virtual void connectPARTWakeup(PARTWakeup* wakeup) = 0;
 
 };
 

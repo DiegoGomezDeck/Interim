@@ -7,6 +7,8 @@
 #include "cpu/DispatchMemory.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
+#include "cpu/PARTFunctions.hpp"
+#include "cpu/PriorityEncoderPARTWakeup.hpp"
 #include "cpu/Processor.hpp"
 #include "cpu/Registers.hpp"
 #include "cpu/SystemType.hpp"
@@ -40,23 +42,25 @@
 
 class AltoII {
 private:
-  MainMemory* const      _mainMemory;
-  Processor              _processor;
-  Scheduler              _scheduler;
-  DiskController         _diskController;
-  KSECFunctions          _ksecFunctions;
-  KWDFunctions           _kwdFunctions;
-  EthernetController     _ethernetController;
-  EthernetFunctions      _ethernetFunctions;
-  DisplayController      _displayController;
-  DWTFunctions           _dwtFunctions;
-  DHTFunctions           _dhtFunctions;
-  DVTFunctions           _dvtFunctions;
-  CURTFunctions          _curtFunctions;
-  MRTFunctions           _mrtFunctions;
-  TridentController      _tridentController;
-  TridentOutputFunctions _tridentOutputFunctions;
-  TridentInputFunctions  _tridentInputFunctions;
+  MainMemory* const         _mainMemory;
+  Processor                 _processor;
+  PARTFunctions             _partFunctions;
+  PriorityEncoderPARTWakeup _partWakeup;
+  Scheduler                 _scheduler;
+  DiskController            _diskController;
+  KSECFunctions             _ksecFunctions;
+  KWDFunctions              _kwdFunctions;
+  EthernetController        _ethernetController;
+  EthernetFunctions         _ethernetFunctions;
+  DisplayController         _displayController;
+  DWTFunctions              _dwtFunctions;
+  DHTFunctions              _dhtFunctions;
+  DVTFunctions              _dvtFunctions;
+  CURTFunctions             _curtFunctions;
+  MRTFunctions              _mrtFunctions;
+  TridentController         _tridentController;
+  TridentOutputFunctions    _tridentOutputFunctions;
+  TridentInputFunctions     _tridentInputFunctions;
 
   void connectDevices();
 

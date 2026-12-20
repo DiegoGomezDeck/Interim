@@ -444,6 +444,32 @@ TEST_CASE("AltoII answers the functions connected to a task and connects others 
   CHECK(functions.executions() == 1);
 }
 
+TEST_CASE("AltoII connects the parity task: a double-bit error MECR[13] reports wakes PART, 15B, which a TASK switches to and which then loses its wakeup (manual 5.5, appendix D; AIM 217173G sheet 11)") {
+  const int                               mecr           = 0177026;
+  const unsigned short                    doubleBitWakes = 0177773;
+  const int                               address        = 01234;
+  const unsigned short                    word           = 0123456;
+  const unsigned short                    bits5And6      = 0003000;
+  const bool                              normal         = false;
+  const bool                              notRefresh     = false;
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  XMMainMemory                            mainMemory(&devices);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  mainMemory.write(mecr, doubleBitWakes);
+  mainMemory.write(address, word);
+  mainMemory.boards()->write(address, word ^ bits5And6);
+  mainMemory.reference(address, Task::EMULATOR, normal, notRefresh);
+  mainMemory.clockWAKEPART();
+  CHECK(alto.processor().hasWakeup(Task::PART));
+  alto.cycle();
+  alto.cycle();
+  CHECK(alto.processor().onDeckTask() == Task::PART);
+  CHECK(!alto.processor().hasWakeup(Task::PART));
+  CHECK(!alto.isHalted());
+}
+
 TEST_CASE("AltoII connects the display controller: its first vertical blank scanline, at the end of cycle 3912, wakes MRT, which a TASK switches to; the screen it shows starts unlit") {
   const int                               firstVerticalBlankScanline = 3912;
   const TaskingMicroInstructionMemoryFake microcode;

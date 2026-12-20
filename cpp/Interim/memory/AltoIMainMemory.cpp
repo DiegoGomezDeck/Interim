@@ -44,3 +44,6 @@ void AltoIMainMemory::reference(int address, Task task, bool extended, bool refr
 
 void AltoIMainMemory::clockWAKEPART() {
 }
+
+void AltoIMainMemory::connectPARTWakeup(PARTWakeup* wakeup) {
+}

@@ -3,6 +3,7 @@
 
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
+#include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
 
 
@@ -31,6 +32,8 @@ public:
   void reference(int address, Task task, bool extended, bool refresh);
 
   void clockWAKEPART();
+
+  void connectPARTWakeup(PARTWakeup* wakeup);
 
 };
 
