@@ -17,6 +17,7 @@
 
 
 static const int FIRST_VISIBLE_CYCLE     = 11304;
+static const int FIRST_DWT_CYCLE         = 11311;
 static const int FIRST_VBLANKPULSE_CYCLE = 101808;
 static const int NO_MODIFIER             = 0;
 
@@ -37,7 +38,15 @@ public:
   }
 
   void runToFirstVisibleScanline() {
-    for (int cycle = 0; cycle < FIRST_VISIBLE_CYCLE; cycle++) {
+    runTo(FIRST_VISIBLE_CYCLE);
+  }
+
+  void runToFirstDWTWakeup() {
+    runTo(FIRST_DWT_CYCLE);
+  }
+
+  void runTo(int cycles) {
+    for (int cycle = 0; cycle < cycles; cycle++) {
       scheduler.cycle();
     }
   }
@@ -111,7 +120,7 @@ TEST_CASE("DWTFunctions DDR_ loads the BUS into the display FIFO: FIFOFULL remov
 TEST_CASE("DWTFunctions BLOCK sets DWTBLOCK, which wakes DHT; DWT keeps its wakeup across a task switch") {
   DisplayFunctionsRig rig;
   DWTFunctions        dwt(&rig.controller);
-  rig.runToFirstVisibleScanline();
+  rig.runToFirstDWTWakeup();
   dwt.switchedTo();
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   rig.wakeups.removeWakeup(Task::DHT);
@@ -132,7 +141,7 @@ TEST_CASE("DHTFunctions EVENFIELD ORs 1 into NEXT in the even field; SETMODE ORs
 TEST_CASE("DHTFunctions loses DHT's wakeup when DHT starts running, and its BLOCK sets DHTBLOCK, which keeps DWT asleep") {
   DisplayFunctionsRig rig;
   DHTFunctions        dht(&rig.controller);
-  rig.runToFirstVisibleScanline();
+  rig.runToFirstDWTWakeup();
   dht.switchedTo();
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   CHECK(rig.wakeups.hasWakeup(Task::DWT));

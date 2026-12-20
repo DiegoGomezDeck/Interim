@@ -6,6 +6,7 @@
 #include "display/DisplayFIFO.hpp"
 #include "display/DisplayHorizontalBlank.hpp"
 #include "display/DisplayHorizontalSync.hpp"
+#include "display/DisplayVerticalBlankEnd.hpp"
 #include "display/DisplayVerticalBlankPulse.hpp"
 #include "display/DisplayVerticalBlankScanline.hpp"
 #include "display/DisplayWordTime.hpp"
@@ -35,6 +36,8 @@ private:
   static const long long HSYNC_END_NANOSECONDS        = HSYNC_END_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
   static const int       VBLANK_START_STATES          = 1;
   static const long long VBLANK_START_NANOSECONDS     = VBLANK_START_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
+  static const int       VBLANK_END_STATES            = 1;
+  static const long long VBLANK_END_NANOSECONDS       = VBLANK_END_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
   static const int       EVENFIELD_STATES_TO_CLRBUF   = 15;
   static const long long EVENFIELD_NANOSECONDS        = SCANLINE_NANOSECONDS - HORIZONTAL_BLANK_NANOSECONDS - EVENFIELD_STATES_TO_CLRBUF * SCANLINE_NANOSECONDS / SCANLINE_STATES;
 
@@ -46,6 +49,7 @@ private:
   PriorityEncoder* const       _wakeups;
   DisplayVerticalBlankScanline _verticalBlankScanline;
   DisplayVerticalBlankPulse    _verticalBlankPulse;
+  DisplayVerticalBlankEnd      _verticalBlankEnd;
   DisplayEvenFieldFlip         _evenFieldFlip;
   DisplayHorizontalBlank       _horizontalBlank;
   DisplayHorizontalSync        _horizontalSync;
@@ -53,6 +57,7 @@ private:
   DisplayFIFO                  _fifo;
   FrameBuffer                  _frameBuffer;
   bool                         _evenField;
+  bool                         _verticalBlank;
   int                          _blankScanlines;
   int                          _scanline;
   int                          _word;
@@ -70,6 +75,8 @@ private:
   MRTWakeupObserver*           _mrtWakeupObserver;
 
   void checkDWTWakeup();
+
+  void clearBuffer();
 
   void startHorizontalSync(long long skew);
 
@@ -119,6 +126,8 @@ public:
   void removeWakeup(Task task);
 
   void verticalBlankPulse();
+
+  void verticalBlankEnd();
 
   void flipEvenField();
 

@@ -12,6 +12,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _wakeups(wakeups),
   _verticalBlankScanline(),
   _verticalBlankPulse(),
+  _verticalBlankEnd(),
   _evenFieldFlip(),
   _horizontalBlank(),
   _horizontalSync(),
@@ -19,6 +20,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _fifo(),
   _frameBuffer(),
   _evenField(false),
+  _verticalBlank(true),
   _blankScanlines(0),
   _scanline(0),
   _word(0),
@@ -40,6 +42,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
 void DisplayController::reset() {
   _verticalBlankScanline.connect(this);
   _verticalBlankPulse.connect(this);
+  _verticalBlankEnd.connect(this);
   _evenFieldFlip.connect(this);
   _horizontalBlank.connect(this);
   _horizontalSync.connect(this);
@@ -55,6 +58,7 @@ void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
 void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_verticalBlankScanline);
   events->add(&_verticalBlankPulse);
+  events->add(&_verticalBlankEnd);
   events->add(&_evenFieldFlip);
   events->add(&_horizontalSync);
   events->add(&_horizontalBlank);
@@ -112,11 +116,17 @@ void DisplayController::removeWakeup(Task task) {
 }
 
 void DisplayController::checkDWTWakeup() {
-  if (!_fifo.isFull() && !_dhtBlock && !_dwtBlock) {
+  if (!_fifo.isFull() && !_dhtBlock && !_dwtBlock && !_verticalBlank) {
     _wakeups->assertWakeup(Task::DWT);
   } else {
     _wakeups->removeWakeup(Task::DWT);
   }
+}
+
+void DisplayController::clearBuffer() {
+  _dwtBlock = false;
+  _fifo.clear();
+  checkDWTWakeup();
 }
 
 void DisplayController::startHorizontalSync(long long skew) {
@@ -138,6 +148,7 @@ void DisplayController::verticalBlankScanline(long long skew) {
   _blankScanlines++;
   startHorizontalSync(skew);
   wakeCURT();
+  clearBuffer();
   latchMode();
   if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
     endVerticalBlank(skew);
@@ -147,10 +158,13 @@ void DisplayController::verticalBlankScanline(long long skew) {
 }
 
 void DisplayController::endVerticalBlank(long long skew) {
-  _fifo.clear();
-  _dwtBlock = false;
-  checkDWTWakeup();
+  _scheduler->schedule(&_verticalBlankEnd, VBLANK_END_NANOSECONDS - skew);
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
+}
+
+void DisplayController::verticalBlankEnd() {
+  _verticalBlank = false;
+  checkDWTWakeup();
 }
 
 void DisplayController::horizontalBlankEnd() {
@@ -192,14 +206,12 @@ void DisplayController::endScanline(long long skew) {
   _scanline += FIELD_SCANLINE_STEP;
   startHorizontalSync(skew);
   wakeCURT();
+  clearBuffer();
   if (_scanline >= FrameBuffer::HEIGHT) {
     startField(skew);
     return;
   }
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
-  _dwtBlock = false;
-  _fifo.clear();
-  checkDWTWakeup();
   latchMode();
 }
 
@@ -213,14 +225,14 @@ void DisplayController::latchMode() {
 
 void DisplayController::startField(long long skew) {
   _scheduler->schedule(&_verticalBlankPulse, VBLANK_START_NANOSECONDS - skew);
-  _wakeups->removeWakeup(Task::DWT);
   _scanline       = _evenField ? 0 : 1;
   _blankScanlines = 0;
-  _fifo.clear();
   _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS - skew);
 }
 
 void DisplayController::verticalBlankPulse() {
+  _verticalBlank = true;
+  checkDWTWakeup();
   _wakeups->assertWakeup(Task::DVT);
   _wakeups->assertWakeup(Task::DHT);
   _dhtBlock = false;
@@ -246,6 +258,7 @@ void DisplayController::saveTo(SnapshotWriter* writer) const {
   _fifo.saveTo(writer);
   _frameBuffer.saveTo(writer);
   writer->writeBool(_evenField);
+  writer->writeBool(_verticalBlank);
   writer->writeInt(_blankScanlines);
   writer->writeInt(_scanline);
   writer->writeInt(_word);
@@ -265,6 +278,7 @@ void DisplayController::restoreFrom(SnapshotReader* reader) {
   _fifo.restoreFrom(reader);
   _frameBuffer.restoreFrom(reader);
   _evenField          = reader->readBool();
+  _verticalBlank      = reader->readBool();
   _blankScanlines     = reader->readInt();
   _scanline           = reader->readInt();
   _word               = reader->readInt();

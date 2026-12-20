@@ -19,12 +19,14 @@
 static const int FIRST_VERTICAL_SCANLINE_CYCLE = 3912;
 static const int SCANLINE_CYCLES               = 224;
 static const int FIRST_VISIBLE_CYCLE           = 11304;
+static const int FIRST_DWT_CYCLE               = 11311;
 static const int FIRST_WORD_CYCLE              = 11356;
 static const int SECOND_WORD_CYCLE             = 11361;
 static const int FIRST_EVENFIELD_CYCLE         = 101696;
 static const int FIRST_FIELD_END_CYCLE         = 101801;
 static const int FIRST_VBLANKPULSE_CYCLE       = 101808;
 static const int SECOND_FIELD_VISIBLE_CYCLE    = 109193;
+static const int SECOND_FIELD_DWT_CYCLE        = 109200;
 static const int CYCLE_LIMIT                   = 1000000;
 
 static void run(Scheduler& scheduler, int cycles) {
@@ -145,7 +147,7 @@ public:
       scheduler.cycle();
       mrtWakeups += takeMRTWakeup();
     }
-    for (int cycle = FIRST_VISIBLE_CYCLE; cycle < FIRST_WORD_CYCLE; cycle++) {
+    for (int cycle = FIRST_DWT_CYCLE; cycle < FIRST_WORD_CYCLE; cycle++) {
       scheduler.cycle();
       mrtWakeups += takeMRTWakeup();
     }
@@ -209,20 +211,59 @@ TEST_CASE("DisplayController tells its MRT wakeup observer of every MRT wakeup, 
   CHECK(observer.wakeups() == mrtWakeups);
 }
 
-TEST_CASE("DisplayController ends the vertical blank of an odd field after 34 scanlines, as PROM DISPL.A66 blanks the odd field, HLC1024 1, from HLC 1024 to 1091, 68 half scanlines: it wakes DWT and CURT, and not DHT, which only VBLANKPULSE and DWT's BLOCK wake (216339G sheet 7 a19a) (cycle 11304; ContrAlto 2 blanks 35; Interim 685c2bc woke DHT too)") {
+TEST_CASE("DisplayController ends the vertical blank of an odd field after 34 scanlines, as PROM DISPL.A66 blanks the odd field, HLC1024 1, from HLC 1024 to 1091, 68 half scanlines: its CLRBUF wakes CURT, and VBLANK' rising one sync state (037: 1.19 us, 7 microcycles) later wakes DWT, as preWake = NAND(DWTCN, STOPWAKE', VBLANK') and a56a registers DISPL.A66's VBLANK' at the end of state 037; neither wakes DHT, which only VBLANKPULSE and DWT's BLOCK wake (216339G sheet 7 a19a, a19c, a59b; sheet 12 a66, a56a) (cycles 11304 and 11311; ContrAlto 2 blanks 35; Interim 685c2bc woke DHT too; Interim 5d0f9015 woke DWT at 11304)") {
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
-  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   CHECK(rig.wakeups.hasWakeup(Task::CURT));
+  rig.runTo(FIRST_DWT_CYCLE - FIRST_VISIBLE_CYCLE - 1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+}
+
+TEST_CASE("DisplayController gates DWT's wakeup with VBLANK' all through the vertical blank: DWT does not wake there, though every CLRBUF sets DWTCN and empties the buffer below STOPWAKE, as preWake = NAND(DWTCN, STOPWAKE', VBLANK') (216339G sheet 7 a19c, a59b) (Interim 5d0f9015 had no VBLANK' gate, and a DDR_ in the vertical blank woke DWT)") {
+  DisplayRig rig;
+  int        dwtWakeups = 0;
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE);
+  rig.controller.loadDDR(0);
+  for (int cycle = FIRST_VBLANKPULSE_CYCLE; cycle < SECOND_FIELD_DWT_CYCLE - 1; cycle++) {
+    rig.runTo(1);
+    if (rig.wakeups.hasWakeup(Task::DWT)) {
+      rig.wakeups.removeWakeup(Task::DWT);
+      dwtWakeups++;
+    }
+  }
+  CHECK(dwtWakeups == 0);
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+}
+
+TEST_CASE("DisplayController lets the CLRBUF that ends the field wake DWT, as every CLRBUF sets DWTCN and empties the buffer, until VBLANK' falls one sync state (037: 1.19 us, 7 microcycles) later, with VBLANKPULSE (216339G sheet 7 a19c, a59b; sheet 12 a66, a56a) (cycles 101801 to 101808; Interim 5d0f9015 removed DWT's wakeup at 101801)") {
+  const int  fullWords = 12;
+  DisplayRig rig;
+  rig.runTo(FIRST_FIELD_END_CYCLE - 2);
+  for (int word = 0; word < fullWords; word++) {
+    rig.controller.loadDDR(0);
+  }
+  rig.runTo(1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+  rig.runTo(1);
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE - 1);
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  rig.runTo(1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
 }
 
 TEST_CASE("DisplayController removes DWT's wakeup at 12 words DDR_ loaded, STOPWAKE in the DISPL.A38 PROM") {
   const int  fullWords = 12;
   DisplayRig rig;
-  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.runTo(FIRST_DWT_CYCLE);
   for (int word = 1; word < fullWords; word++) {
     rig.controller.loadDDR(0);
   }
@@ -233,7 +274,7 @@ TEST_CASE("DisplayController removes DWT's wakeup at 12 words DDR_ loaded, STOPW
 
 TEST_CASE("DisplayController DWT's BLOCK sets DWTBLOCK, which removes DWT's wakeup and wakes DHT while DHTBLOCK is clear") {
   DisplayRig rig;
-  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.runTo(FIRST_DWT_CYCLE);
   rig.wakeups.removeWakeup(Task::DHT);
   rig.controller.blockDWT();
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
@@ -244,7 +285,7 @@ TEST_CASE("DisplayController DWT's BLOCK sets DWTBLOCK, which removes DWT's wake
 
 TEST_CASE("DisplayController DHT's BLOCK sets DHTBLOCK: DHT and DWT lose their wakeups, and DWT's BLOCK no longer wakes DHT") {
   DisplayRig rig;
-  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.runTo(FIRST_DWT_CYCLE);
   rig.controller.blockDHT();
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
@@ -405,18 +446,17 @@ TEST_CASE("DisplayController takes the cursor CURT loads in a vertical blank sca
   CHECK(rig.frame().word(0, 3) == 0177400);
 }
 
-TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a) and DWT loses its wakeup; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, waking DWT and not DHT again (cycles 101801, VBLANKPULSE 101808 and 109193; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193)") {
+TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a) and DWT loses its wakeup as VBLANK' falls; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, VBLANK' rising one sync state after its CLRBUF to wake DWT and not DHT again (216339G sheet 7 a59b; sheet 12 a66, a56a) (cycles 101801, VBLANKPULSE 101808 and 109200; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193; Interim 5d0f9015 woke DWT at 109193)") {
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
   rig.wakeups.removeWakeup(Task::DHT);
-  rig.runTo(1);
-  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
-  rig.runTo(FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE - 1);
+  rig.runTo(FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE);
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DHT));
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   rig.wakeups.removeWakeup(Task::DHT);
-  rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_VBLANKPULSE_CYCLE - 1);
+  rig.runTo(SECOND_FIELD_DWT_CYCLE - FIRST_VBLANKPULSE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
@@ -452,7 +492,7 @@ TEST_CASE("DisplayController keeps DHTBLOCK set by DHT's BLOCK in the vertical b
   DisplayRig rig;
   rig.runTo(FIRST_VBLANKPULSE_CYCLE);
   rig.controller.blockDHT();
-  rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_VBLANKPULSE_CYCLE);
+  rig.runTo(SECOND_FIELD_DWT_CYCLE - FIRST_VBLANKPULSE_CYCLE);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
 }
@@ -599,5 +639,27 @@ TEST_CASE("DisplayController restored from a snapshot taken in the field's last 
   SnapshotCopy::copy(saved, &restored);
   CHECK(restored.runWhileEvenfieldIs(false) == savedCycles);
   CHECK(saved.runWhileEvenfieldIs(false) == savedCycles);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken between the CLRBUF that ends the vertical blank and VBLANK' rising wakes DWT one sync state, 7 microcycles, after that CLRBUF, as the one saved, since the VBLANK' event waiting is saved with it (216339G sheet 7 a59b; sheet 12 a66, a56a)") {
+  const int  savedCycles = 3;
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_VISIBLE_CYCLE + savedCycles);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(runUntilWakeup(restored.scheduler, restored.wakeups, Task::DWT) == FIRST_DWT_CYCLE - FIRST_VISIBLE_CYCLE - savedCycles);
+  CHECK(runUntilWakeup(saved.scheduler, saved.wakeups, Task::DWT) == FIRST_DWT_CYCLE - FIRST_VISIBLE_CYCLE - savedCycles);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken in a visible scanline lets DWT wake as the one saved, since VBLANK' is saved with it (216339G sheet 7 a59b)") {
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_DWT_CYCLE);
+  saved.controller.blockDWT();
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(runUntilWakeup(restored.scheduler, restored.wakeups, Task::DWT) == runUntilWakeup(saved.scheduler, saved.wakeups, Task::DWT));
+  CHECK(restored.wakeups.hasWakeup(Task::DWT));
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }
