@@ -91,6 +91,11 @@ TEST_CASE("FlatJSONObject unescapes \\u of a character beyond ASCII as UTF-8") {
   CHECK(object.text("help") == "\xC2\xB7 \xE2\x86\x90");
 }
 
+TEST_CASE("FlatJSONObject unescapes \\u with uppercase hexadecimal digits too, as JSON allows") {
+  const FlatJSONObject object("{\"help\": \"\\u00B7 \\u21Ab\"}");
+  CHECK(object.text("help") == "\xC2\xB7 \xE2\x86\xAB");
+}
+
 TEST_CASE("FlatJSONObject keeps the UTF-8 of a text as it is") {
   const FlatJSONObject object("{\"help\": \"Mouse \xC2\xB7 left RED\"}");
   CHECK(object.text("help") == "Mouse \xC2\xB7 left RED");
