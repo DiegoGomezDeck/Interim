@@ -7,6 +7,7 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "disk/DiskRecord.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
@@ -16,21 +17,24 @@
 #include "trident/TridentOutputFunctions.hpp"
 
 
-static const int            BS_OFFSET     = 20;
-static const int            F1_OFFSET     = 16;
-static const int            F2_OFFSET     = 12;
-static const unsigned short RUN_ENABLE_ON = 040;
-static const unsigned short ALL_ONES      = 0177777;
-static const unsigned short NOT_ON_LINE   = 0004000;
-static const unsigned short NOT_READY     = 0002000;
-static const unsigned short NOT_SELECTED  = 0010000;
-static const unsigned short HEAD_OVERFLOW = 0040000;
-static const unsigned short SET_DRIVE     = 077400;
-static const int            WORD_CYCLES   = 5;
-static const int            SECTOR_CYCLES = 10894;
-static const long long      CYCLE_NS      = 170;
-static const unsigned short SET_CYLINDER  = 050000;
-static const unsigned short SET_HEAD      = 030000;
+static const int            BS_OFFSET        = 20;
+static const int            F1_OFFSET        = 16;
+static const int            F2_OFFSET        = 12;
+static const unsigned short RUN_ENABLE_ON    = 040;
+static const unsigned short ALL_ONES         = 0177777;
+static const unsigned short NOT_ON_LINE      = 0004000;
+static const unsigned short NOT_READY        = 0002000;
+static const unsigned short NOT_SELECTED     = 0010000;
+static const unsigned short HEAD_OVERFLOW    = 0040000;
+static const unsigned short SET_DRIVE        = 077400;
+static const int            WORD_CYCLES      = 5;
+static const int            SECTOR_CYCLES    = 10894;
+static const long long      CYCLE_NS         = 170;
+static const unsigned short SET_CYLINDER     = 050000;
+static const unsigned short SET_HEAD         = 030000;
+static const unsigned short CONTROL          = 010000;
+static const unsigned short READ             = 0100;
+static const int            READ_WORD_CYCLES = 10;
 
 static MicroInstruction microInstruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
   return MicroInstruction((unsigned int) bs << BS_OFFSET | (unsigned int) f1 << F1_OFFSET | (unsigned int) f2 << F2_OFFSET);
@@ -226,4 +230,23 @@ TEST_CASE("TridentFunctions take the TriCon microcode's drive select, seek and h
   run(scheduler, WORD_CYCLES);
   CHECK(controller.drive(1)->head() == 18);
   CHECK((functions.busAND(withF2(TridentFunctions::STATUS)) & ~017) == 0);
+}
+
+TEST_CASE("TridentFunctions _KDTA, F2 6 (MD<-) with BS 2, ANDs a word taken from the input FIFO onto the BUS, once a microinstruction; MD<- with another bus source leaves the FIFO alone (TriConBody.mu '\"MD_ KDTA\" READS A DATA WORD F2 = 06,BUS = 2'; ContrAlto 2)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  TridentPackFake        pack(TridentGeometry::T80);
+  TridentController      controller(&scheduler, &wakeups);
+  TridentInputFunctions  functions(&controller);
+  pack.write(0, 0, 1, DiskRecord::HEADER, 0, 0123);
+  pack.write(0, 0, 1, DiskRecord::HEADER, 1, 0456);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  run(scheduler, WORD_CYCLES + 6 * READ_WORD_CYCLES);
+  CHECK(functions.busAND(microInstruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD)) == ALL_ONES);
+  CHECK(functions.busAND(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD))   == 0123);
+  CHECK(functions.busAND(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD))   == 0456);
+  CHECK(controller.inputCount() == 4);
 }

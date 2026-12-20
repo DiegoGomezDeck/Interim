@@ -1,5 +1,6 @@
 #include "TridentFunctions.hpp"
 
+#include "cpu/BusSource.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
 
 #include <stdexcept>
@@ -31,7 +32,13 @@ unsigned short TridentFunctions::executeBS(const MicroInstruction& instruction, 
 }
 
 unsigned short TridentFunctions::busAND(const MicroInstruction& instruction) {
-  return instruction.f2() == STATUS ? _controller->status() : ALL_ONES;
+  if (instruction.f2() == STATUS) {
+    return _controller->status();
+  }
+  if (instruction.f2() == SpecialFunction2::LOAD_MD && instruction.bs() == BusSource::NONE) {
+    return _controller->takeInput();
+  }
+  return ALL_ONES;
 }
 
 void TridentFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
