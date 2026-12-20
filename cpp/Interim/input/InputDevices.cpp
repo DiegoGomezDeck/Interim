@@ -4,6 +4,7 @@
 InputDevices::InputDevices() :
   _keyboard(),
   _utilin(),
+  _xbus(),
   _organKeyboard(),
   _mouseMotion()
 {
@@ -12,6 +13,7 @@ InputDevices::InputDevices() :
 InputDevices::InputDevices(unsigned short utilinIdle) :
   _keyboard(),
   _utilin(utilinIdle),
+  _xbus(),
   _organKeyboard(),
   _mouseMotion()
 {
@@ -23,6 +25,9 @@ unsigned short InputDevices::read(int address) const {
   }
   if (UTILIN::isUTILIN(address)) {
     return _utilin.read();
+  }
+  if (XBUS::isXBUS(address)) {
+    return _xbus.read();
   }
   if (OrganKeyboard::isOrganKeyboard(address)) {
     return _organKeyboard.read();

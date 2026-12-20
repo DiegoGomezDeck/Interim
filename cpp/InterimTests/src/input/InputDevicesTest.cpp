@@ -38,6 +38,17 @@ TEST_CASE("InputDevices reads the idle organ keyboard, 176000B, at its sixteen a
   CHECK(devices.read(ORGAN_KEYBOARD + ORGAN_KEYBOARD_WORDS) == UNMAPPED);
 }
 
+TEST_CASE("InputDevices reads all ones at XBUS, 177020B-177023B: MADR.A65 decodes it (IOSEL 7) and the mux's D7 inputs come from J2 with no pull-up and no board on them, so open TTL reads 1 (217173G sh.15-16), where ContrAlto 2 reads 0") {
+  const int          xbus      = 0177020;
+  const int          xbusWords = 4;
+  const InputDevices devices;
+  for (int address = xbus; address < xbus + xbusWords; address++) {
+    CHECK(devices.read(address) == 0177777);
+  }
+  CHECK(devices.read(xbus - 1) == UNMAPPED);
+  CHECK(devices.read(xbus + xbusWords) == UNMAPPED);
+}
+
 TEST_CASE("InputDevices reads 0 at the rest of the I/O area, where no device is emulated yet") {
   const int          firstIOAddress = 0177000;
   const int          lastAddress    = 0177777;

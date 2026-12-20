@@ -8,6 +8,8 @@ class AltoIInputDevices : public InputDevices {
 public:
   AltoIInputDevices();
 
+  unsigned short read(int address) const;
+
 };
 
 

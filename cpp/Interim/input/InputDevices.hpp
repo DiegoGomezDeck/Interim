@@ -9,19 +9,21 @@
 #include "input/MouseMotion.hpp"
 #include "input/OrganKeyboard.hpp"
 #include "input/UTILIN.hpp"
+#include "input/XBUS.hpp"
 #include "memory/IOArea.hpp"
 
 
 class InputDevices : public IOArea {
 private:
-  static const unsigned short UNMAPPED = 0;
-
   Keyboard      _keyboard;
   UTILIN        _utilin;
+  XBUS          _xbus;
   OrganKeyboard _organKeyboard;
   MouseMotion   _mouseMotion;
 
 protected:
+  static const unsigned short UNMAPPED = 0;
+
   explicit InputDevices(unsigned short utilinIdle);
 
 public:
