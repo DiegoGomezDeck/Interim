@@ -42,3 +42,14 @@ void MouseHand::elapse(int cycles) {
     _mouse->move(dx, dy);
   }
 }
+
+void MouseHand::run(AltoHardware* machine, int cycles) {
+  int left = cycles;
+  while (left > 0) {
+    const int turn  = cyclesToTurn();
+    const int slice = turn < left ? turn : left;
+    machine->run(slice);
+    elapse(slice);
+    left = left - slice;
+  }
+}

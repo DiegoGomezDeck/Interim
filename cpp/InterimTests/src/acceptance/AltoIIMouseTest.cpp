@@ -7,7 +7,9 @@
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "input/AIMMouse.hpp"
 #include "input/InputDevices.hpp"
+#include "input/MouseHand.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
@@ -18,11 +20,12 @@ TEST_SUITE_BEGIN("acceptance");
 static const AltoIIXMSystemType   ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
-static const bool WITHOUT_PROMS = !AltoIIPROMs::present();
-static const int  MOUSEX        = 0424;
-static const int  MOUSEY        = 0425;
-static const int  WARMUP        = 300000;
-static const int  MOVE_CYCLES   = 200000;
+static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
+static const int  MOUSEX            = 0424;
+static const int  MOUSEY            = 0425;
+static const int  WARMUP            = 300000;
+static const int  MOVE_CYCLES       = 200000;
+static const int  MRT_WAKEUP_CYCLES = 224;
 
 static void run(AltoHardware& alto, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -68,6 +71,29 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY
     CHECK(mainMemory.read(MOUSEX) == mouseXs[move]);
     CHECK(mainMemory.read(MOUSEY) == mouseYs[move]);
   }
+}
+
+TEST_CASE("MouseHand runs AltoHardware the cycles it is given and turns AIMMouse between them: MRT adds a (-20, +30) move to MOUSEX and MOUSEY, 177754 and 30, within half a field, 49000 cycles" * doctest::skip(WITHOUT_PROMS)) {
+  const int                 halfField = 49000;
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
+  InputDevices              devices;
+  AudioDAC                  dac(&devices);
+  XMMainMemory              mainMemory(&dac);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  AIMMouse                  mouse;
+  MouseHand                 hand(&mouse);
+  alto.connectMouse(&mouse);
+  run(alto, WARMUP);
+  hand.move(-20, 30);
+  hand.run(&alto, halfField);
+  CHECK(alto.clock()->cycles() == WARMUP + halfField);
+  CHECK_FALSE(hand.isMoving());
+  run(alto, MRT_WAKEUP_CYCLES);
+  CHECK(mainMemory.read(MOUSEX) == 0177754);
+  CHECK(mainMemory.read(MOUSEY) == 30);
 }
 
 TEST_SUITE_END();

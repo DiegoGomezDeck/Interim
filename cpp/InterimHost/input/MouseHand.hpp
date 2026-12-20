@@ -3,6 +3,7 @@
 
 #include "input/AIMMouse.hpp"
 #include "input/MouseStroke.hpp"
+#include "system/AltoHardware.hpp"
 #include "timing/AltoTiming.hpp"
 
 
@@ -28,6 +29,8 @@ public:
   int cyclesToTurn() const;
 
   void elapse(int cycles);
+
+  void run(AltoHardware* machine, int cycles);
 
 };
 
