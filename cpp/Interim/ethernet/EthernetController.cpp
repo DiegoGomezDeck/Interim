@@ -90,6 +90,10 @@ bool EthernetController::operationDone() const {
   return _outGone || (_inGone && !_inputBusy);
 }
 
+bool EthernetController::isBusy() const {
+  return _inputState != EthernetInputState::RECEIVER_OFF || _outputBusy;
+}
+
 bool EthernetController::fifoEmpty() const {
   return _fifo.isEmpty();
 }
@@ -110,12 +114,12 @@ void EthernetController::resetInterface() {
 }
 
 unsigned short EthernetController::lookInputFIFO() const {
-  return fifoEmpty() ? 0 : _fifo.first();
+  return _fifo.first();
 }
 
 unsigned short EthernetController::readInputFIFO() {
-  if (fifoEmpty()) {
-    return 0;
+  if (fifoEmpty() && !isBusy()) {
+    return _fifo.first();
   }
   const unsigned short word = _fifo.take();
   writeLatchToFIFO();

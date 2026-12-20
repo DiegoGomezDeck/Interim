@@ -103,7 +103,7 @@ TEST_CASE("EthernetController resetInterface (EPFCT) clears the I/O command, the
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("EthernetController's FIFO gives its words first in, first out: EILFCT looks at the first word, EIDFCT takes it; an empty FIFO gives 0 (ContrAlto 2)") {
+TEST_CASE("EthernetController's FIFO gives its words first in, first out: EILFCT looks at the first word, EIDFCT takes it") {
   const unsigned short first  = 0111111;
   const unsigned short second = 0122222;
   Scheduler            scheduler;
@@ -111,8 +111,6 @@ TEST_CASE("EthernetController's FIFO gives its words first in, first out: EILFCT
   EthernetController   controller(&scheduler, &wakeups, HOST_ADDRESS);
   controller.reset();
   CHECK(controller.fifoEmpty());
-  CHECK(controller.lookInputFIFO() == 0);
-  CHECK(controller.readInputFIFO() == 0);
   controller.writeOutputFIFO(first);
   controller.writeOutputFIFO(second);
   CHECK_FALSE(controller.fifoEmpty());
@@ -400,6 +398,35 @@ TEST_CASE("EthernetController's receiver holds 15 words in its FIFO and a 16th i
   controller.resetInterface();
   CHECK_FALSE(controller.dataLate());
   CHECK(controller.status() == allOnes);
+}
+
+TEST_CASE("EthernetController's empty FIFO, while the interface is busy, gives EILFCT and EIDFCT the word left in the RAM cell its read pointer is at, and EIDFCT moves the pointer on round the ring, leaving 15 words; once EPFCT resets the interface its pointers are held clear, at cell 0 (Ethernet schematic 216323E sheets 10, 11, 22: RDCNT = SYSCLK and EIDFCT, the counters cleared while neither IBUSY nor OBUSY; ContrAlto 2 differs, giving 0)") {
+  const int                   fifoWords = 15;
+  Scheduler                   scheduler;
+  PriorityEncoder             wakeups;
+  EthernetController          controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy      hostInterface;
+  std::vector<unsigned short> words;
+  for (int word = 0; word < fifoWords; word++) {
+    words.push_back((unsigned short) (0400 + word));
+  }
+  controller.reset();
+  controller.connectHostInterface(&hostInterface);
+  controller.startInput();
+  hostInterface.deliver(words);
+  run(scheduler, cyclesUntilInputPoll(fifoWords + 1));
+  for (int word = 0; word <= fifoWords; word++) {
+    controller.readInputFIFO();
+  }
+  CHECK(controller.fifoEmpty());
+  CHECK(controller.lookInputFIFO() == words[0]);
+  CHECK(controller.readInputFIFO() == words[0]);
+  CHECK_FALSE(controller.fifoEmpty());
+  CHECK(controller.lookInputFIFO() == words[1]);
+  controller.resetInterface();
+  CHECK(controller.lookInputFIFO() == words[0]);
+  CHECK(controller.readInputFIFO() == words[0]);
+  CHECK(controller.fifoEmpty());
 }
 
 TEST_CASE("EthernetController's receiver loses a packet that arrives while it is off: EISFCT starts it hunting for the beginning of the next packet, ignoring any packet passing before (manual 7.3, Ethernet microcode EISFCT; ContrAlto 2 differs, keeping it)") {

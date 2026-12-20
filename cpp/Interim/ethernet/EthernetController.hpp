@@ -60,6 +60,8 @@ private:
   unsigned short           _writeLatch;
   WordFIFO                 _fifo;
 
+  bool isBusy() const;
+
   void transmitFIFO(bool end);
 
   void appendFIFOToOutgoingPacket();
