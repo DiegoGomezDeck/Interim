@@ -3,8 +3,8 @@
 
 static const double ONE_SECOND_MILLIS = 1000;
 
-InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, InterimSessionHost* host) :
-  _alto(proms, system, controlMemory, AltoII::DEFAULT_HOST_ADDRESS),
+InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, InterimSessionHost* host) :
+  _alto(proms, system, controlMemory, hostAddress),
   _mouseLocation(_alto.mainMemory()),
   _screen(&_alto.frameBuffer()),
   _activity(_alto.machine()),
@@ -15,6 +15,10 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _speedMeter(ONE_SECOND_MILLIS),
   _host(host)
 {
+}
+
+AltoII* InterimSession::machine() {
+  return _alto.machine();
 }
 
 void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {

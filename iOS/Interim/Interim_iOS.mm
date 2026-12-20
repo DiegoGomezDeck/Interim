@@ -18,7 +18,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const st
   _pack0(packAt(run.drive0In(restricted))),
   _pack1(packAt(run.drive1In(restricted))),
   _audioOutput(),
-  _session(&_proms, &run.system(), &run.controlMemory(), this),
+  _session(&_proms, &run.system(), &run.controlMemory(), AltoII::DEFAULT_HOST_ADDRESS, this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
   _infoView([[InfoView alloc] initWithRun:run]),
   _panelInfoView([[InfoView alloc] initWithRun:run]),

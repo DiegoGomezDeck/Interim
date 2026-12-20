@@ -80,7 +80,7 @@ TEST_CASE("InterimSession runs no cycles in its first step, then those a real Al
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS, &host);
   session.step();
   CHECK(session.cycles() == 0);
   host.setNowMillis(10);
@@ -89,12 +89,27 @@ TEST_CASE("InterimSession runs no cycles in its first step, then those a real Al
   CHECK(!session.isHalted());
 }
 
+TEST_CASE("InterimSession runs an Alto with the Ethernet host address it is given, which RSNF reads onto BUS[8-15] (manual 3.4, 7.1)") {
+  const unsigned int         busNoneRSNFLoadL = (2u << 20) | (016u << 16) | (1u << 10);
+  const int                  hostAddress      = 0123;
+  const unsigned short       bus              = 0177523;
+  const PROMImagesFake       proms            = AltoIIPROMImagesFake::repeating(busNoneRSNFLoadL);
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             session(&proms, &system, &controlRAM, hostAddress, &host);
+  session.step();
+  host.setNowMillis(FRAME_MILLIS);
+  session.step();
+  CHECK(session.machine()->processor().registers().l() == bus);
+}
+
 TEST_CASE("InterimSession shows the host each frame it ran, then the frame's activity") {
   const PROMImagesFake           proms = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem           system;
   const OneKRAMConfiguration     controlRAM;
   InterimSessionHostSpy          host;
-  InterimSession                 session(&proms, &system, &controlRAM, &host);
+  InterimSession                 session(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS, &host);
   const std::vector<std::string> expected = { "frame", "activity", "frame", "activity" };
   session.step();
   host.setNowMillis(FRAME_MILLIS);
@@ -107,7 +122,7 @@ TEST_CASE("InterimSession shows the host its speed once a second, from frame sta
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS, &host);
   for (int frame = 0; frame <= FRAMES_IN_ONE_SECOND; frame++) {
     host.setNowMillis(frame * FRAME_MILLIS);
     session.step();
@@ -123,7 +138,7 @@ TEST_CASE("InterimSession elapses the host's PacedInput by the cycles it runs: a
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS, &host);
   session.step();
   session.input()->pacer()->keyDown(AltoKey::A);
   session.input()->pacer()->keyUp(AltoKey::A);
@@ -138,7 +153,7 @@ TEST_CASE("InterimSession loads a pack in a drive, so the frame's activity shows
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS, &host);
   DiskPackFake               pack;
   session.step();
   session.loadPack(DiskUnit::DP0, &pack);
@@ -154,7 +169,7 @@ TEST_CASE("InterimSession gives the host its screen, the Alto's frame buffer of 
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  const InterimSession       session(&proms, &system, &controlRAM, &host);
+  const InterimSession       session(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS, &host);
   CHECK(session.screen()->width() == points);
   CHECK(session.screen()->height() == scanlines);
   CHECK(session.screen()->word(scanlines - 1, 0) == allBlack);
@@ -165,7 +180,7 @@ TEST_CASE("InterimSession tells the host once that the Alto halted, why and at w
   const AltoIIXMSystem           system;
   const OneKRAMConfiguration     controlRAM;
   InterimSessionHostSpy          host;
-  InterimSession                 session(&proms, &system, &controlRAM, &host);
+  InterimSession                 session(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS, &host);
   const std::vector<std::string> expected = { "frame", "activity", "frame", "activity halted", "halt", "frame", "activity halted" };
   session.step();
   host.setNowMillis(FRAME_MILLIS);
