@@ -149,7 +149,7 @@ void OrbitController::fontData(unsigned short word) {
 
 void OrbitController::merge(bool sourceBit) {
   if (sourceBit) {
-    _image->setBit(_characterX, _characterY, true);
+    _image->setBit(_characterX, _characterY, inkBit(_characterX, _characterY));
   }
   _characterY++;
   if (_characterY == _y + _height) {
@@ -158,6 +158,10 @@ void OrbitController::merge(bool sourceBit) {
     _width--;
     _iacs = _width >= 0;
   }
+}
+
+bool OrbitController::inkBit(int x, int y) const {
+  return ((_ink[x] >> (BandBuffer::WORD_BITS - 1 - y % BandBuffer::WORD_BITS)) & 1) != 0;
 }
 
 void OrbitController::ink(unsigned short word) {

@@ -322,3 +322,26 @@ TEST_CASE("OrbitController merges the Orbit guide's sample character, height 4, 
   const std::vector<unsigned short> readAgain = nextBand(orbit);
   CHECK(readAgain == std::vector<unsigned short>(readAgain.size(), 0));
 }
+
+TEST_CASE("OrbitController sets each band bit whose source bit is 1 to INK[x, y mod 16]: a rule merged over a black word 6 of scan-line 0 with INK 125252B leaves 125252B there (Orbit guide 1.1: 'if SOURCEBIT=1 then BAND[x,y] _ INK[x, y mod 16]'; ContrAlto 2 ORs the INK in instead)") {
+  const unsigned short minusHeight16 = 007760;
+  const unsigned short x0y96         = 000140;
+  const unsigned short dbc0Width1    = 000000;
+  const unsigned short rule          = 0177777;
+  const unsigned short halftone      = 0125252;
+  const int            word6         = 6;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  inkAllOnes(orbit);
+  orbit.height(minusHeight16);
+  orbit.xy(x0y96);
+  orbit.dbcWidthSet(dbc0Width1);
+  orbit.fontData(rule);
+  orbit.ink(halftone);
+  orbit.dbcWidthSet(dbc0Width1);
+  orbit.fontData(rule);
+  CHECK(nextBand(orbit)[bandWord(0, word6)] == halftone);
+}

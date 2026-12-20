@@ -66,6 +66,8 @@ private:
 
   void merge(bool sourceBit);
 
+  bool inkBit(int x, int y) const;
+
   void updateWakeup();
 
 public:
