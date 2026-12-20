@@ -2,6 +2,8 @@
 #define MemoryInterface_hpp
 
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class MemoryInterface {
@@ -24,6 +26,10 @@ public:
   virtual unsigned short readMD() = 0;
 
   virtual void loadMD(unsigned short word) = 0;
+
+  virtual void saveTo(SnapshotWriter* writer) const = 0;
+
+  virtual void restoreFrom(SnapshotReader* reader) = 0;
 
 };
 
