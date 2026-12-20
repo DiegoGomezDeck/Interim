@@ -11,7 +11,8 @@
 class AltoIMemoryInterface : public MemoryInterface {
 private:
   static const unsigned short ODD_WORD           = 1;
-  static const unsigned short UNLATCHED          = 0177777;
+  static const unsigned short UNSTROBED          = 0;
+  static const unsigned short UNSTROBED_ODD_WORD = 0177777;
   static const int            FIRST_IO_ADDRESS   = 0177000;
   static const int            MAR_CYCLE          = 1;
   static const int            FIRST_WORD_FETCHED = 4;
@@ -33,6 +34,10 @@ private:
   unsigned short oddAddress() const;
 
   bool isIOReference() const;
+
+  bool isOddMAR() const;
+
+  unsigned short unstrobedMD() const;
 
   bool isReadyForMD() const;
 

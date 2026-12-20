@@ -65,9 +65,20 @@ bool AltoIMemoryInterface::isIOReference() const {
   return _mar >= FIRST_IO_ADDRESS;
 }
 
+bool AltoIMemoryInterface::isOddMAR() const {
+  return (_mar & ODD_WORD) != 0;
+}
+
+unsigned short AltoIMemoryInterface::unstrobedMD() const {
+  if (isIOReference()) {
+    return _mainMemory->read(_mar, _task, _extended);
+  }
+  return isOddMAR() ? UNSTROBED_ODD_WORD : UNSTROBED;
+}
+
 unsigned short AltoIMemoryInterface::readMD() {
   if (!_referencing) {
-    return UNLATCHED;
+    return unstrobedMD();
   }
   const bool odd = _cycle == ODD_WORD_MD;
   if (isIOReference()) {

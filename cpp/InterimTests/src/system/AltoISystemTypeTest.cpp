@@ -24,14 +24,14 @@ static MicroInstruction microInstruction(int rsel, SpecialFunction1 f1) {
                           ((unsigned int) BusSource::READ_R << BS_OFFSET) | ((unsigned int) f1 << F1_OFFSET));
 }
 
-TEST_CASE("AltoISystemType makes the Alto I memory interface: MAR_ waits for cycle 6 and _MD outside a reference reads all ones") {
-  const unsigned short   allOnes         = 0177777;
+TEST_CASE("AltoISystemType makes the Alto I memory interface: MAR_ waits for cycle 6 and _MD outside a reference with MAR even reads 0 (Alto I MEM INT p.1, p.3)") {
+  const unsigned short   zero            = 0;
   const int              ended           = 6;
   IOAreaFake             devices;
   AltoIMainMemory        mainMemory(&devices);
   const AltoISystemType  altoI;
   MemoryInterface* const memoryInterface = altoI.newMemoryInterface(&mainMemory);
-  CHECK(memoryInterface->readMD() == allOnes);
+  CHECK(memoryInterface->readMD() == zero);
   memoryInterface->loadMAR(0, Task::EMULATOR, false, false);
   for (int cycle = 2; cycle < ended; cycle++) {
     memoryInterface->cycle();

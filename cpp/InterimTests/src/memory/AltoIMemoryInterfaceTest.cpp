@@ -154,18 +154,54 @@ TEST_CASE("AltoIMemoryInterface MAR_ in cycle 6 starts the next reference: its _
   CHECK(memoryInterface.readMD() == word);
 }
 
-TEST_CASE("AltoIMemoryInterface does not latch the fetched words: _MD outside a reference delivers all ones, as ContrAlto 2 reads its undefined value (manual 2.3 rule h latches on the Alto II only; MemoryBus.ReadMDAltoI)") {
+TEST_CASE("AltoIMemoryInterface does not latch the fetched words: _MD outside a reference with MAR even delivers 0, as no data strobe answers and the 74H01 drivers NAND _MD with the -MD lines the 330 ohm resistors pull up (Alto I MEM INT p.1, p.3); ContrAlto 2 reads 177777 (MemoryBus.ReadMDAltoI)") {
   const unsigned short address = 01234;
+  const unsigned short word    = 0123456;
+  const unsigned short zero    = 0;
+  const int            ended   = 7;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface memoryInterface(&memory);
+  memory.write(address, word);
+  CHECK(memoryInterface.readMD() == zero);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, ended);
+  CHECK(memoryInterface.readMD() == zero);
+}
+
+TEST_CASE("AltoIMemoryInterface _MD outside a reference with MAR odd still delivers 177777, ContrAlto 2's value, as DS1 stays enabled and what the idle board's sense amplifiers drive is not in the drawings (Alto I MEM INT p.1, p.3)") {
+  const unsigned short address = 01235;
   const unsigned short word    = 0123456;
   const unsigned short allOnes = 0177777;
   const int            ended   = 7;
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
   memory.write(address, word);
-  CHECK(memoryInterface.readMD() == allOnes);
   memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   cycleTo(memoryInterface, ended);
   CHECK(memoryInterface.readMD() == allOnes);
+}
+
+TEST_CASE("AltoIMemoryInterface _MD of an I/O address outside a reference delivers what the I/O multiplexers put on -MD for MAR, 0 where none answers, as _MD enables them and no data strobe answers an I/O address (Alto I MEM INT p.1, p.7); ContrAlto 2 reads 177777 (MemoryBus.ReadMDAltoI)") {
+  const unsigned short utilin   = 0177030;
+  const unsigned short unmapped = 0177041;
+  const unsigned short pressed  = 0177673;
+  const unsigned short zero     = 0;
+  const int            ended    = 7;
+  IOAreaFake           devices;
+  AltoIMainMemory      memory(&devices);
+  devices.write(utilin, pressed);
+  SUBCASE("UTILIN") {
+    AltoIMemoryInterface memoryInterface(&memory);
+    memoryInterface.loadMAR(utilin, Task::EMULATOR, NORMAL, NOT_REFRESH);
+    cycleTo(memoryInterface, ended);
+    CHECK(memoryInterface.readMD() == pressed);
+  }
+  SUBCASE("an address no multiplexer decodes") {
+    AltoIMemoryInterface memoryInterface(&memory);
+    memoryInterface.loadMAR(unmapped, Task::EMULATOR, NORMAL, NOT_REFRESH);
+    cycleTo(memoryInterface, ended);
+    CHECK(memoryInterface.readMD() == zero);
+  }
 }
 
 TEST_CASE("AltoIMemoryInterface MD_ outside cycles 5 and 6 stores nothing: before them it is the MAR_ instruction's own MD_, which on the Alto I does not make an XMAR, and after them the reference is over (manual 2.3 rule f, Alto I)") {
