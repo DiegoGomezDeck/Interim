@@ -88,3 +88,26 @@ TEST_CASE("TTLROSAdapter with SLOTTAKE off repeats the last data word over the s
   adapter.command(bufferReset);
   CHECK((adapter.statusWord(6) & bufferUnderflow) == 0);
 }
+
+TEST_CASE("TTLROSAdapter takes 256-FA words a scan-line, 10B with FA 370B, and places them at words FA to 255 of the scan-line, the y the Orbit gives them (Orbit guide 1.2, 2.1)") {
+  const int               fa    = 0370;
+  const int               words = 256;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  PrintingEngineFake      engine;
+  EIPFake                 eip;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.connect(&eip);
+  eip.setFA(fa);
+  adapter.command(PAGE_SYNC_DELAY_4_LINES);
+  adapter.command(NO_VIDEO_GATE);
+  adapter.command(PRINT_REQUEST);
+  scanLines(scheduler, 6);
+  for (int word = 0; word < fa; word++) {
+    CHECK(engine.page().word(0, word) == 0);
+  }
+  for (int word = fa; word < words; word++) {
+    CHECK(engine.page().word(0, word) == word - fa + 1);
+    CHECK(engine.page().word(1, word) == words - fa + word - fa + 1);
+  }
+}
