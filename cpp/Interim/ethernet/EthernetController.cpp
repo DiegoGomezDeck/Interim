@@ -22,7 +22,6 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _inGone(false),
   _outGone(false),
   _iocmd(0),
-  _status(0),
   _outputBusy(false),
   _inputBusy(false),
   _countdownWakeup(false),
@@ -71,7 +70,8 @@ int EthernetController::iocmd() const {
 }
 
 unsigned short EthernetController::status() const {
-  return _status;
+  const int commandsIssued = IOCMD_STATUS & ~(_iocmd << IOCMD_STATUS_SHIFT);
+  return Word16::fromInt(STATUS_ALWAYS_SET | NO_DATA_LATE | NO_COLLISION | NO_BAD_CRC | commandsIssued | COMPLETE);
 }
 
 bool EthernetController::dataLate() const {
@@ -91,7 +91,6 @@ bool EthernetController::fifoEmpty() const {
 }
 
 void EthernetController::resetInterface() {
-  _status     = Word16::fromInt(STATUS_ALWAYS_SET | NO_DATA_LATE | NO_COLLISION | NO_BAD_CRC | IOCMD_STATUS | COMPLETE);
   _iocmd      = 0;
   _outputBusy = false;
   _inputBusy  = false;

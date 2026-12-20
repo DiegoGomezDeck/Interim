@@ -77,8 +77,8 @@ TEST_CASE("EthernetFunctions EIDFCT puts the FIFO's first word on the BUS and ta
   CHECK(functions.busAND(withF1(EthernetFunctions::EILFCT)) == second);
 }
 
-TEST_CASE("EthernetFunctions EPFCT gates the interface status onto the BUS and resets the interface") {
-  const unsigned short status = 0177777;
+TEST_CASE("EthernetFunctions EPFCT gates the interface status as it is before the reset onto the BUS, 371B after a reset command, then resets the interface (manual 7.3 EPFCT; AltoIICode3.mu ERBRES, EPOST)") {
+  const unsigned short status = 0177771;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   EthernetController   controller(&scheduler, &wakeups, HOST_ADDRESS);

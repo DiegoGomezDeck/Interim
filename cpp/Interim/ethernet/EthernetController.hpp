@@ -30,6 +30,7 @@ private:
   static const unsigned short NO_COLLISION             = 020;
   static const unsigned short NO_BAD_CRC               = 010;
   static const unsigned short IOCMD_STATUS             = 06;
+  static const int            IOCMD_STATUS_SHIFT       = 1;
   static const unsigned short COMPLETE                 = 01;
 
   Scheduler* const         _scheduler;
@@ -49,7 +50,6 @@ private:
   bool                     _inGone;
   bool                     _outGone;
   int                      _iocmd;
-  unsigned short           _status;
   bool                     _outputBusy;
   bool                     _inputBusy;
   bool                     _countdownWakeup;

@@ -64,13 +64,25 @@ TEST_CASE("EthernetController STARTF ORs BUS[14-15] into the I/O command flip fl
   CHECK(controller.iocmd() == 0);
 }
 
-TEST_CASE("EthernetController's status reads all ones without a network: no data late, collision, bad CRC or incomplete packet, and the IOCMD bits as ones (ContrAlto 2)") {
-  const unsigned short allOnes = 0177777;
+TEST_CASE("EthernetController's status, which EPFCT gates onto the BUS, reads the interface as it is: bits 13 and 14, low true, tell ICMD and OCMD, set by the SIOs since the last reset, so 371B after a reset command, 373B for input, 375B for output and 377B with no command; no data late, collision, bad CRC or incomplete packet without a network (manual 7.1, 7.3 EPFCT; Ethernet schematic 216323E sheet 16; EDP's reset test looks for 2771; ContrAlto 2 differs, always all ones)") {
+  const unsigned short noCommand     = 0177777;
+  const unsigned short resetCommand  = 0177771;
+  const unsigned short inputCommand  = 0177773;
+  const unsigned short outputCommand = 0177775;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   EthernetController   controller(&scheduler, &wakeups, HOST_ADDRESS);
   controller.reset();
-  CHECK(controller.status() == allOnes);
+  CHECK(controller.status() == noCommand);
+  controller.startf(3);
+  CHECK(controller.status() == resetCommand);
+  controller.resetInterface();
+  CHECK(controller.status() == noCommand);
+  controller.startf(2);
+  CHECK(controller.status() == inputCommand);
+  controller.resetInterface();
+  controller.startf(1);
+  CHECK(controller.status() == outputCommand);
   CHECK_FALSE(controller.dataLate());
   CHECK_FALSE(controller.collision());
 }
