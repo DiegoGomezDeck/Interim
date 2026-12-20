@@ -1,8 +1,8 @@
 #include "doctest.h"
 
 #include "display/FrameBuffer.hpp"
-#include "platform/FrameBufferPNGFile.hpp"
 #include "images/PNGEncoder.hpp"
+#include "platform/FrameBufferPNGFile.hpp"
 
 #include <filesystem>
 #include <fstream>
