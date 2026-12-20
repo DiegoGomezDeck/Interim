@@ -114,7 +114,7 @@ bool EmulatorFunctions::replacesLoadR(const MicroInstruction& instruction) const
 }
 
 void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Registers* registers) const {
-  const bool           carryIn = NovaInstruction::carryOfFunction(registers->ir(), NovaInstruction::carryOfCY(registers->ir(), registers->carry()), registers->aluc0());
+  const bool           carryIn = NovaInstruction::carryOfFunction(NovaInstruction::carryOfCY(registers->ir(), registers->carry()), registers->aluc0());
   const unsigned short result  = _shifter.rotate(instruction.f1(), registers->l(), carryIn);
   const bool           carry   = _shifter.rotatedCarry(instruction.f1(), registers->l(), carryIn);
   registers->loadSKIP(NovaInstruction::skips(registers->ir(), result, carry));

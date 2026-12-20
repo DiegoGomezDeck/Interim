@@ -3,7 +3,6 @@
 #include "words/Word16.hpp"
 
 
-const Word16Field NovaInstruction::IR_5_TO_7   = Word16Field(8, 3);
 const Word16Field NovaInstruction::IR_6_TO_7   = Word16Field(8, 2);
 const Word16Field NovaInstruction::IR_8        = Word16Field(7, 1);
 const Word16Field NovaInstruction::IR_8_TO_15  = Word16Field(0, 8);
@@ -52,6 +51,6 @@ bool NovaInstruction::carryOfCY(unsigned short ir, bool carry) {
   }
 }
 
-bool NovaInstruction::carryOfFunction(unsigned short ir, bool carry, bool aluc0) {
+bool NovaInstruction::carryOfFunction(bool carry, bool aluc0) {
   return carry != aluc0;
 }
