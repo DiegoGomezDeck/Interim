@@ -4,6 +4,7 @@
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/AltoIMemoryInterface.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static IOAreaFake NO_DEVICES;
@@ -182,4 +183,28 @@ TEST_CASE("AltoIMemoryInterface MD_ outside cycles 5 and 6 stores nothing: befor
     CHECK(memory.read(address) == zero);
     CHECK(memory.read(address + 1) == zero);
   }
+}
+
+TEST_CASE("AltoIMemoryInterface restored from a snapshot in the middle of a reference ends it as saved: MAR, the task, the cycle and the words fetched") {
+  const unsigned short even   = 01234;
+  const unsigned short odd    = 01235;
+  const unsigned short first  = 0111111;
+  const unsigned short second = 0122222;
+  const int            fetch  = 5;
+  AltoIMainMemory      memory(&NO_DEVICES);
+  AltoIMemoryInterface saved(&memory);
+  AltoIMemoryInterface restored(&memory);
+  memory.write(even, first);
+  memory.write(odd, second);
+  saved.loadMAR(even, Task::DWT, NORMAL, NOT_REFRESH);
+  cycleTo(saved, fetch);
+  memory.write(even, 0);
+  memory.write(odd, 0);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.mar() == even);
+  CHECK(restored.readMD() == first);
+  restored.cycle();
+  CHECK(restored.readMD() == second);
+  restored.loadMD(first);
+  CHECK(memory.read(odd) == first);
 }

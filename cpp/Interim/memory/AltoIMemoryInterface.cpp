@@ -74,3 +74,23 @@ void AltoIMemoryInterface::loadMD(unsigned short word) {
   }
   _mainMemory->write(_cycle == ODD_WORD_MD ? oddAddress() : _mar, word, _task, _extended);
 }
+
+void AltoIMemoryInterface::saveTo(SnapshotWriter* writer) const {
+  writer->writeWord(_mar);
+  writer->writeInt((int) _task);
+  writer->writeBool(_extended);
+  writer->writeBool(_referencing);
+  writer->writeInt(_cycle);
+  writer->writeWord(_firstWord);
+  writer->writeWord(_oddWord);
+}
+
+void AltoIMemoryInterface::restoreFrom(SnapshotReader* reader) {
+  _mar         = reader->readWord();
+  _task        = (Task) reader->readInt();
+  _extended    = reader->readBool();
+  _referencing = reader->readBool();
+  _cycle       = reader->readInt();
+  _firstWord   = reader->readWord();
+  _oddWord     = reader->readWord();
+}
