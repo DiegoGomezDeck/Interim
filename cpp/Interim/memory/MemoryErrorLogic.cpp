@@ -1,15 +1,33 @@
 #include "MemoryErrorLogic.hpp"
 
+#include "memory/HammingCode.hpp"
 #include "words/Word16.hpp"
 
 
 MemoryErrorLogic::MemoryErrorLogic() :
-  _mear(0)
+  _mear(0),
+  _mesr(NO_ERROR),
+  _error(false)
 {
 }
 
-void MemoryErrorLogic::reference(int address) {
-  _mear = Word16::fromInt(address);
+void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord, unsigned short checkBits) {
+  if (_error) {
+    return;
+  }
+  _mear                  = Word16::fromInt(address);
+  const int  syndrome    = HammingCode::syndrome(doubleWord, checkBits);
+  const bool parityError = HammingCode::parityError(doubleWord, checkBits);
+  if (syndrome != NO_SYNDROME || parityError) {
+    _error = true;
+    _mesr  = errorStatus(checkBits, parityError, syndrome, bank);
+  }
+}
+
+unsigned short MemoryErrorLogic::errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank) {
+  const int hammingCode = checkBits >> PARITY_BIT_SIZE;
+  const int parityBit   = checkBits & PARITY_BIT;
+  return Word16::fromInt(hammingCode << HAMMING_CODE_SHIFT | Word16::bitOf(parityError) << PARITY_ERROR_SHIFT | parityBit << PARITY_BIT_SHIFT | syndrome << SYNDROME_SHIFT | bank);
 }
 
 unsigned short MemoryErrorLogic::readMEAR() const {
@@ -17,5 +35,10 @@ unsigned short MemoryErrorLogic::readMEAR() const {
 }
 
 unsigned short MemoryErrorLogic::readMESR() const {
-  return ERROR_FREE_MESR;
+  return Word16::complement(_mesr);
+}
+
+void MemoryErrorLogic::storeMESR() {
+  _mesr  = NO_ERROR;
+  _error = false;
 }

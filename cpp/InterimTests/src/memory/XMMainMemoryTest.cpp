@@ -177,3 +177,47 @@ TEST_CASE("XMMainMemory stores check bits with every double word: fresh memory h
   memory.write(even, evenWord, Task::KSEC, false);
   CHECK(boards->readCheckBits(boardAddress) == HammingCode::checkBits(doubleWord));
 }
+
+static unsigned short lowTrueMESR(unsigned short storedCheckBits, bool parityError, int syndrome, int bank) {
+  const int hammingCode = storedCheckBits >> 1;
+  const int parityBit   = storedCheckBits & 1;
+  const int mesr        = hammingCode << 10 | (parityError ? 1 : 0) << 9 | parityBit << 8 | syndrome << 2 | bank;
+  return (unsigned short) (~mesr & 0177777);
+}
+
+TEST_CASE("XMMainMemory keeps the first error in MEAR and MESR until a store to MESR resets them; reading MESR does not (manual 5.5 May79, bulletin AL10)") {
+  const int            mear          = 0177024;
+  const int            mesr          = 0177025;
+  const unsigned short noErrors      = 0177777;
+  const int            failing       = 01234;
+  const int            rewritten     = 02345;
+  const int            fresh         = 0170000;
+  const unsigned short evenWord      = 0123456;
+  const unsigned short oddWord       = 0154321;
+  const unsigned short bit0          = 0100000;
+  const int            syndromeBit0  = 060;
+  const int            bank0         = 0;
+  const unsigned int   doubleWord    = 0123456u << 16 | 0154321u;
+  const bool           parityError   = true;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.write(failing, evenWord);
+  memory.write(failing + 1, oddWord);
+  memory.write(rewritten, oddWord);
+  memory.reference(rewritten, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.reference(fresh, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  CHECK(memory.read(mesr) == noErrors);
+  memory.boards()->write(failing, evenWord ^ bit0);
+  memory.reference(failing, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.reference(rewritten, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  const unsigned short firstError = lowTrueMESR(HammingCode::checkBits(doubleWord), parityError, syndromeBit0, bank0);
+  CHECK(memory.read(mear) == failing);
+  CHECK(memory.read(mesr) == firstError);
+  CHECK(memory.read(mesr) == firstError);
+  memory.write(mesr, 0);
+  CHECK(memory.read(mesr) == noErrors);
+  memory.reference(rewritten, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  CHECK(memory.read(mear) == rewritten);
+  memory.reference(failing, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  CHECK(memory.read(mear) == failing);
+  CHECK(memory.read(mesr) == firstError);
+}

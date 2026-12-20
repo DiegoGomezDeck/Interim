@@ -54,7 +54,9 @@ unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
 }
 
 void XMMainMemory::write(int address, unsigned short word, Task task, bool extended) {
-  if (isBankRegister(address)) {
+  if (address == MESR_ADDRESS) {
+    _errorLogic.storeMESR();
+  } else if (isBankRegister(address)) {
     _bankRegisters[address - FIRST_BANK_ADDRESS] = word;
   } else if (isIOArea(address)) {
     _ioArea->write(address, word);
@@ -79,9 +81,11 @@ void XMMainMemory::resetBankRegisters() {
 }
 
 void XMMainMemory::reference(int address, Task task, bool extended, bool refresh) {
-  if (!refresh && !isIOArea(address)) {
-    _errorLogic.reference(address);
+  if (refresh || isIOArea(address)) {
+    return;
   }
+  const int location = boardAddress(address, task, extended);
+  _errorLogic.reference(address, bank(task, extended), _boards.readDoubleWord(location), _boards.readCheckBits(location));
 }
 
 MemoryBoards* XMMainMemory::boards() {
