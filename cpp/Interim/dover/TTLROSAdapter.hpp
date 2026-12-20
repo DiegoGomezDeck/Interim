@@ -43,6 +43,7 @@ private:
   static const int PRINT_MODE         = STATUS_BIT_1;
   static const int STATUS_BIT_2       = 020000;
   static const int STATUS_BIT_3       = 010000;
+  static const int BUFFER_UNDERFLOW   = STATUS_BIT_2;
   static const int PACKETS_OK         = STATUS_BIT_3;
   static const int FIRST_ENGINE_WORD  = 8;
   static const int SEND_VIDEO         = 0100000;
@@ -60,6 +61,7 @@ private:
   NoEIP                       _noEIP;
   EIPInterface*               _eip;
   unsigned short              _lastCommand;
+  bool                        _bufferUnderflow;
   bool                        _packetsOK;
   int                         _scales;
   int                         _bitClock;
@@ -68,6 +70,7 @@ private:
   int                         _pageSyncDelay;
   int                         _videoGate;
   int                         _scanLine;
+  unsigned short              _lastData;
 
   int scaleBit(int scale, int statusBit) const;
 
@@ -82,6 +85,8 @@ private:
   int videoStart() const;
 
   void video();
+
+  unsigned short videoData();
 
 public:
   TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const ScanLineTiming* timing);

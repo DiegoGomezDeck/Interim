@@ -3,6 +3,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "dover/ContrAltoScanLineTiming.hpp"
 #include "dover/TTLROSAdapter.hpp"
+#include "fakes/EIPFake.hpp"
 #include "fakes/PrintingEngineFake.hpp"
 #include "orbit/OrbitController.hpp"
 #include "timing/Scheduler.hpp"
@@ -60,4 +61,30 @@ TEST_CASE("TTLROSAdapter takes 256-FA words per scan-line from the Orbit's outpu
   }
   CHECK(engine.page().word(firstLine - 1, word7) == 0);
   CHECK(engine.page().word(firstLine, word7 - 1) == 0);
+}
+
+TEST_CASE("TTLROSAdapter with SLOTTAKE off repeats the last data word over the scan-line and sets BufferUnderflow, bit 2 of status word 6, which buffer reset clears (Orbit guide 2.1: 'the adapter will simply repeat the last data it received until SendVideo goes false', 2.5; ContrAlto 2 DoverROS leaves the scan-line white)") {
+  const unsigned short    bufferUnderflow = 020000;
+  const unsigned short    bufferReset     = 0;
+  const unsigned short    lastData        = 0400;
+  const int               words           = 256;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  PrintingEngineFake      engine;
+  EIPFake                 eip;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.connect(&eip);
+  adapter.command(PAGE_SYNC_DELAY_4_LINES);
+  adapter.command(NO_VIDEO_GATE);
+  adapter.command(PRINT_REQUEST);
+  scanLines(scheduler, 5);
+  CHECK((adapter.statusWord(6) & bufferUnderflow) == 0);
+  eip.setSlotTake(false);
+  scanLines(scheduler, 1);
+  for (int word = 0; word < words; word++) {
+    CHECK(engine.page().word(1, word) == lastData);
+  }
+  CHECK((adapter.statusWord(6) & bufferUnderflow) == bufferUnderflow);
+  adapter.command(bufferReset);
+  CHECK((adapter.statusWord(6) & bufferUnderflow) == 0);
 }

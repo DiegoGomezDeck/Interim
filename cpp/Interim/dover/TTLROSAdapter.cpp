@@ -13,6 +13,7 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const
   _noEIP(),
   _eip(&_noEIP),
   _lastCommand(0),
+  _bufferUnderflow(false),
   _packetsOK(false),
   _scales(0),
   _bitClock(0),
@@ -20,7 +21,8 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const
   _lineSyncDelay(0),
   _pageSyncDelay(0),
   _videoGate(0),
-  _scanLine(NO_PAGE_SYNC)
+  _scanLine(NO_PAGE_SYNC),
+  _lastData(0)
 {
   _lineSync.connect(this);
 }
@@ -34,7 +36,8 @@ void TTLROSAdapter::command(unsigned short word) {
   _lastCommand = word;
   switch (word >> CODE_SHIFT) {
     case BUFFER_RESET:
-      _packetsOK = true;
+      _bufferUnderflow = false;
+      _packetsOK       = true;
       break;
     case SET_SCALES:
       _scales = argument;
@@ -80,7 +83,7 @@ unsigned short TTLROSAdapter::statusWord(int word) const {
     case PAGE_SYNC_WORD:
       return Word16::fromInt(scaleBit(COMMAND_LOCAL, STATUS_BIT_1) | scaleBit(COMMAND_BEAM_ON, STATUS_BIT_2) | scaleBit(TEST_MODE, STATUS_BIT_3) | _pageSyncDelay);
     case EXTERNAL_WORD:
-      return Word16::fromInt(_packetsOK ? PACKETS_OK : 0);
+      return Word16::fromInt((_bufferUnderflow ? BUFFER_UNDERFLOW : 0) | (_packetsOK ? PACKETS_OK : 0));
     case VIDEO_GATE_WORD:
       return Word16::fromInt(lineCount() << LINE_COUNT_SHIFT | _videoGate);
     default:
@@ -127,8 +130,17 @@ int TTLROSAdapter::videoStart() const {
 void TTLROSAdapter::video() {
   const int scanLine = _scanLine - videoStart();
   for (int word = _eip->fa(); word < SCANLINE_WORDS; word++) {
-    _engine->video(scanLine, word, _eip->outputData());
+    _engine->video(scanLine, word, videoData());
   }
+}
+
+unsigned short TTLROSAdapter::videoData() {
+  if (_eip->slotTake()) {
+    _lastData = _eip->outputData();
+  } else {
+    _bufferUnderflow = true;
+  }
+  return _lastData;
 }
 
 void TTLROSAdapter::scheduleLineSync() {
