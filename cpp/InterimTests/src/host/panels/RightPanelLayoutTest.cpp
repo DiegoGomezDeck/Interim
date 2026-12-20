@@ -19,3 +19,9 @@ TEST_CASE("RightPanelLayout places both in an area anywhere on the page") {
   CHECK(layout.runsButtonFrame() == PageRect(28, 38, 160, 44));
   CHECK(layout.infoFrame() == PageRect(28, 90, 160, 932));
 }
+
+TEST_CASE("RightPanelLayout gives the printer of a run that prints on the Dover a strip of 200 points across the bottom of the area, and the info the room between the Runs button and it, within the same margins") {
+  const RightPanelLayout layout(PageRect(20, 30, 176, 1000));
+  CHECK(layout.printerFrame() == PageRect(28, 822, 160, 200));
+  CHECK(layout.infoFrameAbovePrinter() == PageRect(28, 90, 160, 724));
+}
