@@ -137,16 +137,18 @@ TEST_CASE("KWDFunctions ORs 37B onto NEXT with every disk F2 while WDINIT, the I
   CHECK(functions.executeF2(withF2(DiskFunctions::RWC), 0, &registers)  == init);
 }
 
-TEST_CASE("KSECFunctions BLOCK removes KSEC's wakeup, KWDFunctions BLOCK KWD's and resets WDINIT") {
+TEST_CASE("KSECFunctions BLOCK removes KSEC's wakeup, KWDFunctions BLOCK KWD's and resets WDINIT once KCOMM_ has cleared WDINHIB (216389H sheet 12 A53 section 2)") {
   const unsigned short wdinhib = 020000;
+  const unsigned short wdallow = 0;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
   KSECFunctions        ksec(&controller);
   KWDFunctions         kwd(&controller);
   wakeups.assertWakeup(Task::KSEC);
-  wakeups.assertWakeup(Task::KWD);
   controller.loadKCOMM(wdinhib);
+  controller.loadKCOMM(wdallow);
+  wakeups.assertWakeup(Task::KWD);
   kwd.block();
   CHECK(wakeups.highestPriorityTask() == Task::KSEC);
   CHECK_FALSE(controller.wdinit());

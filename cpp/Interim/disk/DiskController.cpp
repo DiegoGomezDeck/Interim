@@ -181,7 +181,9 @@ void DiskController::blockKSEC() {
 
 void DiskController::blockKWD() {
   _wakeups->removeWakeup(Task::KWD);
-  _wdinit = false;
+  if (!_wdinhib) {
+    _wdinit = false;
+  }
 }
 
 void DiskController::stopKSYSCLK() {

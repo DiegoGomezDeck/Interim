@@ -979,13 +979,20 @@ TEST_CASE("DiskController KCOMM_ with SENDADR while KDATA[14] is set leaves the 
   CHECK(controller.strobon());
 }
 
-TEST_CASE("DiskController sets WDINIT when KCOMM_ sets WDINHIB, and KWD's BLOCK resets it and removes KWD's wakeup (ContrAlto 2, from the schematics)") {
+TEST_CASE("DiskController sets WDINIT when KCOMM_ sets WDINHIB and holds it set while WDINHIB is 1, as WDALLOW is the S' of WDINIT's flip-flop A53 section 2: KWD's BLOCK resets it only once KCOMM_ has cleared WDINHIB, and removes KWD's wakeup either way (216389H sheet 12 A53 section 2), where Interim 28da092c and ContrAlto 2 reset it at a BLOCK while WDINHIB was 1") {
   const unsigned short wdinhib = 020000;
+  const unsigned short wdallow = 0;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
   CHECK_FALSE(controller.wdinit());
   controller.loadKCOMM(wdinhib);
+  CHECK(controller.wdinit());
+  wakeups.assertWakeup(Task::KWD);
+  controller.blockKWD();
+  CHECK(controller.wdinit());
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  controller.loadKCOMM(wdallow);
   CHECK(controller.wdinit());
   wakeups.assertWakeup(Task::KWD);
   controller.blockKWD();
