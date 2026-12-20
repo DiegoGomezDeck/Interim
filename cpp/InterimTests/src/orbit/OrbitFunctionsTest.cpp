@@ -78,3 +78,30 @@ TEST_CASE("OrbitFunctions puts OrbitStatus, F1 17B, on the BUS by AND and answer
   orbit.dbcWidthSet(0);
   CHECK(functions.executeF1(OrbitFunctions::ORBITSTATUS, bus) == NONE);
 }
+
+TEST_CASE("OrbitFunctions puts OrbitDeltaWC (F1 14B), OrbitDBCWidthRead (F1 15B) and OrbitOutputData (F1 16B) on the BUS by AND, OrbitOutputData taking the word out of the output buffer (Orbit guide 1.5 and figure 1-6)") {
+  const unsigned short minusHeight1 = 007777;
+  const unsigned short dbc15Width1  = 0170000;
+  const unsigned short lastBit      = 000001;
+  const unsigned short oneWord      = 1;
+  const unsigned short widthRunOut  = 0007777;
+  const unsigned short incon        = 0100;
+  const int            wordsOfFA0   = 010000;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  OrbitFunctions       functions(&orbit);
+  orbit.control(RESET);
+  orbit.height(minusHeight1);
+  orbit.dbcWidthSet(dbc15Width1);
+  orbit.fontData(lastBit);
+  CHECK(functions.busAND(withF1(OrbitFunctions::ORBITDWC)) == oneWord);
+  CHECK(functions.busAND(withF1(OrbitFunctions::ORBITDBCWID)) == widthRunOut);
+  for (int word = 0; word < wordsOfFA0 - 1; word++) {
+    functions.busAND(withF1(OrbitFunctions::ORBITDATA));
+  }
+  CHECK((orbit.status() & incon) == 0);
+  functions.busAND(withF1(OrbitFunctions::ORBITDATA));
+  CHECK((orbit.status() & incon) != 0);
+}

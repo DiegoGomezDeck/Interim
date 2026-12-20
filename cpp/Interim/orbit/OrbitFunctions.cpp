@@ -24,7 +24,17 @@ unsigned short OrbitFunctions::executeBS(const MicroInstruction& instruction, Re
 }
 
 unsigned short OrbitFunctions::busAND(const MicroInstruction& instruction) {
-  if (instruction.f1() == ORBITSTATUS) {
+  const SpecialFunction1 f1 = instruction.f1();
+  if (f1 == ORBITDWC) {
+    return _orbit->deltaWC();
+  }
+  if (f1 == ORBITDBCWID) {
+    return _orbit->dbcWidthRead();
+  }
+  if (f1 == ORBITDATA) {
+    return _orbit->outputData();
+  }
+  if (f1 == ORBITSTATUS) {
     return _orbit->status();
   }
   return ALL_ONES;
