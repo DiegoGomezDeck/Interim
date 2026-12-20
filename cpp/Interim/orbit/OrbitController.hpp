@@ -34,6 +34,7 @@ private:
   bool                   _goAway;
   bool                   _slotTake;
   int                    _statusAddress;
+  int                    _fa;
   BandBuffer             _bufferA;
   BandBuffer             _bufferB;
   BandBuffer*            _image;

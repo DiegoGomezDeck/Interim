@@ -193,3 +193,16 @@ TEST_CASE("OrbitController's OrbitOutputData reads (400B-FA)*16 = 4096 words wit
   CHECK(readsUntilSwitch(orbit) == wordsOfFA0);
   CHECK((orbit.status() & BEHIND) != 0);
 }
+
+TEST_CASE("OrbitController's OrbitOutputData reads (400B-FA)*16 = 128 words with FA 370B between two buffer switches, once in sync, as OrbitTest test 4 parameter set 2 reads 200B words (Orbit guide 1.2, 1.8; OrbitTest doc, test 4; ContrAlto 2 oracle)") {
+  const int       fa370     = 0370;
+  const int       wordsOfFA = 0200;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  orbit.control(auxControl(fa370) | WHICH);
+  readsUntilSwitch(orbit);
+  CHECK(readsUntilSwitch(orbit) == wordsOfFA);
+}

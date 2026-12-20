@@ -15,6 +15,7 @@ OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups,
   _goAway(false),
   _slotTake(false),
   _statusAddress(0),
+  _fa(0),
   _bufferA(),
   _bufferB(),
   _image(&_bufferA),
@@ -77,6 +78,8 @@ void OrbitController::control(unsigned short word) {
   }
   if ((word & WHICH) == 0) {
     _statusAddress = (word >> AUX_SHIFT) & STATUS_ADDRESSES;
+  } else {
+    _fa = word >> AUX_SHIFT;
   }
   if ((word & SET_GOAWAY) != 0) {
     _goAway = true;
@@ -120,7 +123,7 @@ unsigned short OrbitController::outputData() {
 }
 
 void OrbitController::nextScanLine() {
-  _outputWord = 0;
+  _outputWord = _fa;
   _outputX++;
   if (_outputX == BandBuffer::SCANLINES) {
     switchBuffers();
