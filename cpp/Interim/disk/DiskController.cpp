@@ -60,8 +60,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
 void DiskController::loadPack(DiskUnit unit, DiskPack* pack) {
   DiabloDrive* const changed = drive(unit);
   if (changed == _selectedDrive && changed->isLoaded()) {
-    setKSTAT(NOTRDY);
-    errwake();
+    latchNOTRDY();
   }
   changed->loadPack(pack);
 }
@@ -125,9 +124,13 @@ void DiskController::clrstat() {
 
 void DiskController::sampleREADY() {
   if (!_selectedDrive->isLoaded()) {
-    setKSTAT(NOTRDY);
-    errwake();
+    latchNOTRDY();
   }
+}
+
+void DiskController::latchNOTRDY() {
+  setKSTAT(NOTRDY);
+  errwake();
 }
 
 void DiskController::triggerReadyOneShot() {

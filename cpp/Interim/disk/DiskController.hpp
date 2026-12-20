@@ -102,6 +102,8 @@ private:
 
   void sampleREADY();
 
+  void latchNOTRDY();
+
   void triggerReadyOneShot();
 
   void errwake();
