@@ -12,6 +12,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _wakeups(wakeups),
   _verticalBlankScanline(),
   _verticalBlankPulse(),
+  _evenFieldFlip(),
   _horizontalBlank(),
   _horizontalSync(),
   _wordTime(),
@@ -39,6 +40,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
 void DisplayController::reset() {
   _verticalBlankScanline.connect(this);
   _verticalBlankPulse.connect(this);
+  _evenFieldFlip.connect(this);
   _horizontalBlank.connect(this);
   _horizontalSync.connect(this);
   _wordTime.connect(this);
@@ -53,6 +55,7 @@ void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
 void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_verticalBlankScanline);
   events->add(&_verticalBlankPulse);
+  events->add(&_evenFieldFlip);
   events->add(&_horizontalSync);
   events->add(&_horizontalBlank);
   events->add(&_wordTime);
@@ -152,6 +155,9 @@ void DisplayController::endVerticalBlank(long long skew) {
 
 void DisplayController::horizontalBlankEnd() {
   _word = 0;
+  if (_scanline + FIELD_SCANLINE_STEP >= FrameBuffer::HEIGHT) {
+    _scheduler->schedule(&_evenFieldFlip, EVENFIELD_NANOSECONDS);
+  }
   _scheduler->schedule(&_wordTime, wordNanoseconds());
 }
 
@@ -206,7 +212,6 @@ void DisplayController::latchMode() {
 }
 
 void DisplayController::startField(long long skew) {
-  _evenField = !_evenField;
   _scheduler->schedule(&_verticalBlankPulse, VBLANK_START_NANOSECONDS - skew);
   _wakeups->removeWakeup(Task::DWT);
   _scanline       = _evenField ? 0 : 1;
@@ -223,6 +228,10 @@ void DisplayController::verticalBlankPulse() {
     _curtBlock = false;
     wakeCURT();
   }
+}
+
+void DisplayController::flipEvenField() {
+  _evenField = !_evenField;
 }
 
 int DisplayController::scanlineWords() const {

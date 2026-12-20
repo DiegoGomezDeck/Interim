@@ -21,6 +21,7 @@ static const int SCANLINE_CYCLES               = 224;
 static const int FIRST_VISIBLE_CYCLE           = 11304;
 static const int FIRST_WORD_CYCLE              = 11356;
 static const int SECOND_WORD_CYCLE             = 11361;
+static const int FIRST_EVENFIELD_CYCLE         = 101696;
 static const int FIRST_FIELD_END_CYCLE         = 101801;
 static const int FIRST_VBLANKPULSE_CYCLE       = 101808;
 static const int SECOND_FIELD_VISIBLE_CYCLE    = 109193;
@@ -113,6 +114,15 @@ public:
       }
     }
     return taskWakeups;
+  }
+
+  int runWhileEvenfieldIs(bool field) {
+    int cycles = 0;
+    while (controller.evenfield() == field) {
+      scheduler.cycle();
+      cycles++;
+    }
+    return cycles;
   }
 
   int takeMRTWakeup() {
@@ -395,14 +405,12 @@ TEST_CASE("DisplayController takes the cursor CURT loads in a vertical blank sca
   CHECK(rig.frame().word(0, 3) == 0177400);
 }
 
-TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a), DWT loses its wakeup and EVENFIELD flips; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, waking DWT and not DHT again (cycles 101801, VBLANKPULSE 101808 and 109193; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193)") {
+TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a) and DWT loses its wakeup; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, waking DWT and not DHT again (cycles 101801, VBLANKPULSE 101808 and 109193; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193)") {
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
   rig.wakeups.removeWakeup(Task::DHT);
-  CHECK(!rig.controller.evenfield());
   rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
-  CHECK(rig.controller.evenfield());
   rig.runTo(FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   rig.runTo(1);
@@ -413,6 +421,18 @@ TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPUL
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+}
+
+TEST_CASE("DisplayController flips EVENFIELD in the field's last visible scanline, at the end of its sync state 017, 15 sync states (020 to 036: 17.85 us, 105 microcycles) before the CLRBUF that ends the field: EVENFIELD is HLC1024, the top bit of the 9316 line counter, which steps at the end of state 017 from 1023 to 1024 or loads 150 at 1899 (216339G sheet 9 a50d; sheet 12 a65, a67, a75, a76), so the even field, HLC1024 0, lasts the 874 half scanlines from HLC 150 to 1023, 97888 microcycles, and the odd field the 876 from 1024 to 1899, 98112 (cycle 101696; Interim 5d0f9015 flipped it with that CLRBUF, cycle 101801)") {
+  const int  evenFieldCycles = 97888;
+  const int  oddFieldCycles  = 98112;
+  DisplayRig rig;
+  rig.runTo(FIRST_EVENFIELD_CYCLE - 1);
+  CHECK(!rig.controller.evenfield());
+  rig.runTo(1);
+  CHECK(rig.controller.evenfield());
+  CHECK(rig.runWhileEvenfieldIs(true) == evenFieldCycles);
+  CHECK(rig.runWhileEvenfieldIs(false) == oddFieldCycles);
 }
 
 TEST_CASE("DisplayController's VBLANKPULSE clears DHTBLOCK as the field ends (216339G sheet 7 a19b): DHT's BLOCK in one field holds DHT off only until then, and DWT's BLOCK wakes DHT again (Interim 685c2bc cleared it as the vertical blank ended)") {
@@ -456,7 +476,7 @@ TEST_CASE("DisplayController wakes CURT at every CLRBUF, those of the vertical b
   const int  oddFieldScanlines  = 34 + 404;
   const int  frameScanlines     = 875;
   DisplayRig rig;
-  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.runTo(FIRST_EVENFIELD_CYCLE);
   rig.wakeups.removeWakeup(Task::CURT);
   const int  evenFieldWakeups   = rig.countWakeupsToFieldEnd(Task::CURT);
   const int  oddFieldWakeups    = rig.countWakeupsToFieldEnd(Task::CURT);
@@ -568,5 +588,16 @@ TEST_CASE("DisplayController restored from a snapshot taken between the CLRBUF t
   SnapshotCopy::copy(saved, &restored);
   CHECK(runUntilWakeup(restored.scheduler, restored.wakeups, Task::DVT) == FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE);
   CHECK(runUntilWakeup(saved.scheduler, saved.wakeups, Task::DVT) == FIRST_VBLANKPULSE_CYCLE - FIRST_FIELD_END_CYCLE);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken in the field's last visible scanline before EVENFIELD flips flips it 105 microcycles before the CLRBUF that ends the field, as the one saved, since the EVENFIELD event waiting is saved with it (216339G sheet 9 a50d; sheet 12 a75)") {
+  const int  savedCycles = 10;
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_EVENFIELD_CYCLE - savedCycles);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.runWhileEvenfieldIs(false) == savedCycles);
+  CHECK(saved.runWhileEvenfieldIs(false) == savedCycles);
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }
