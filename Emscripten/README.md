@@ -189,6 +189,16 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
   the iOS app plugs it into its cable of unicast links to the other iOS Interims (iOS/README.md, Ethernet). Any other value is refused: `it is "none" or "udp"`.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
+- `trident0` ... `trident7`: optional, the packs of the Trident drives: a `.dsk80` (T-80) or `.dsk300` (T-300) image
+  relative to `restricted/`, `"blank T-80"` or `"blank T-300"` for a blank pack made in memory, as ContrAlto 2's New
+  Trident, or `null` for an empty drive. A run that names any of them has a Trident board (TriCon) with 8 drives; a
+  run that names none has no board, as the standard Alto. `alto.html` fetches `<pack>.gz`, the image compressed with
+  gzip, which `./serve-wasm.sh` writes next to each Trident pack of `resources/restricted/` (again when the pack is
+  newer), and `TridentPackFile` reads it with zlib: a T-300 pack travels in 15 MB instead of 289 MB, and holds in memory
+  only its headers, labels and the data records that are not all 0 (spruce-server.dsk300: 45 MB). The status says
+  `Trident 0: disks/trident/spruce-server.dsk300.` for each drive with a pack. What the Alto writes on a Trident pack
+  lasts until the next reset: there is no Download pack for them yet. Any other value is a problem:
+  `the run runs/x.json says trident2 true: it names a Trident pack, or null`.
 - `featured`: optional, `true` for a run the launcher and the iOS app's list show before the user asks for all of them;
   `false` when absent. Any other value is a problem: the launcher and the iOS app leave the run out and say
   `the run runs/x.json says featured "yes": it is true or false`, and `alto.html` does not start it, saying the same.
@@ -226,6 +236,8 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 | `st80.json` | Alto II XM | 1K | `disks/diablo/good/st80.dsk` | `resume small.boot` |
 | `animbkup.json` | Alto II XM | 1K | `disks/diablo/good/animbkup.dsk` | the date and time, `12/18 1300`, then `?` |
 | `bravox.json` | Alto II XM | 1K | `disks/diablo/good/bravox.dsk` | Bravo X starts by itself |
+| `spruce-server-trident.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server.dsk`, Trident 0 `disks/trident/spruce-server.dsk300` | `spruce`: Spruce Server 11.2 shows its banner and goes back to the Executive, as on ContrAlto 2 |
+| `ifs-trident.json`, `trident-blank.json` | Alto II XM | 1K | `disks/diablo/good/IFS.dsk`, Trident 0 a blank T-80 or a blank T-300 | `tfu certify 1` and `ok`, `tfu erase` and `ok`, `tfu directory` |
 | `spruce-server-two-packs.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server-1.dsk`, drive 1 `spruce-server-2.dsk` | |
 | `johnsson-3kramtest.json` | Alto II XM | 1K | `disks/diablo/good/Johnsson-3KRamTest-DP0.dsk`, drive 1 `Johnsson-3KRamTest-DP1.dsk`, converted together from the CHM copydisks of one file system | |
 | `mesa5.json` | Alto II XM | 1K | `disks/diablo/good/Mesa5-DP0.dsk44`, drive 1 `Mesa5-DP1.dsk44`, Diablo 44, split by drive from the CHM copydisk of one file system on two drives | |
