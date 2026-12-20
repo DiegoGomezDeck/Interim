@@ -129,6 +129,7 @@ TEST_CASE("EthernetFunctions ERBFCT ORs the I/O command ICMD, OCMD into NEXT[6-7
   controller.reset();
   controller.startf(3);
   CHECK(functions.executeF2(withF2(EthernetFunctions::ERBFCT), 0, &registers) == 014);
+  functions.executeF1(EthernetFunctions::EPFCT, 0);
   controller.startf(1);
   CHECK(functions.executeF2(withF2(EthernetFunctions::ERBFCT), 0, &registers) == 004);
 }

@@ -47,6 +47,23 @@ TEST_CASE("EthernetController STARTF loads the I/O command flip flops ICMD and O
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
+TEST_CASE("EthernetController STARTF ORs BUS[14-15] into the I/O command flip flops ICMD and OCMD, which only EPFCT clears: a second SIO before the Ethernet task runs adds its command to the first's, and an SIO with neither bit leaves them and the wakeup as they are (Ethernet schematic 216323E sheet 7, 74109 at 35; ContrAlto 2 differs, replacing them)") {
+  Scheduler          scheduler;
+  PriorityEncoder    wakeups;
+  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+  controller.reset();
+  controller.startf(4);
+  CHECK(controller.iocmd() == 0);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  controller.startf(1);
+  controller.startf(2);
+  CHECK(controller.iocmd() == 3);
+  controller.startf(0100004);
+  CHECK(controller.iocmd() == 3);
+  controller.resetInterface();
+  CHECK(controller.iocmd() == 0);
+}
+
 TEST_CASE("EthernetController's status reads all ones without a network: no data late, collision, bad CRC or incomplete packet, and the IOCMD bits as ones (ContrAlto 2)") {
   const unsigned short allOnes = 0177777;
   Scheduler            scheduler;

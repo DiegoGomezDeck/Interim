@@ -59,8 +59,11 @@ unsigned short EthernetController::rsnf() const {
 }
 
 void EthernetController::startf(unsigned short bus) {
-  _iocmd = bus & IOCMD_BITS;
-  wakeEther();
+  const int command = bus & IOCMD_BITS;
+  if (command != 0) {
+    _iocmd |= command;
+    wakeEther();
+  }
 }
 
 int EthernetController::iocmd() const {
