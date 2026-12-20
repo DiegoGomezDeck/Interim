@@ -142,7 +142,10 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"alto-boots.json", {"Install", "BootFrom Invaders.boot", "BootFrom MissileCommand.boot", "BootFrom PinBall.boot", "BootFrom Pool.boot", "BootFrom Reversi.boot", "BootFrom StarWars.boot", "BootFrom Trek.boot", "BootFrom Kal.boot", "BootFrom Boggs.boot", "BootFrom Neptune.boot", "BootFrom EDP.boot", "BootFrom EtherLoad.boot", "BootFrom KeyTest.boot", "BootFrom CRTTest.boot", "BootFrom MadTest.boot", "BootFrom DMT.boot", "BootFrom What.boot", "BootFrom NetExec.boot", "BootFrom FTP.boot"}},
   {"st80-dec80.json", {"Install", "resume small.boot"}},
   {"mesa6.json", {"Install", "Mesa PressOut triarithimpl triangles", "Neptune", "Draw"}},
-  {"gateway.json", {"Install", "InstallSwat", "RunMesa Gateway"}}
+  {"gateway.json", {"Install", "InstallSwat", "RunMesa Gateway"}},
+  {"spruce-server-trident.json", {"spruce"}},
+  {"ifs-trident.json", {"tfu certify 1", "tfu erase", "tfu directory"}},
+  {"trident-blank.json", {"tfu certify 1", "tfu erase", "tfu directory"}}
 };
 
 static const char SHIFT_LF = '`';
@@ -176,6 +179,29 @@ TEST_CASE("The web runs whose help names the commands that start their program g
       CHECK(run.help().find("`" + shownText(run.commands()[command]) + "`") != std::string::npos);
     }
   }
+}
+
+static const std::map<std::string, std::vector<std::string>> TRIDENT_DRIVES = {
+  {"spruce-server-trident.json", {"disks/trident/spruce-server.dsk300", "", "", "", "", "", "", ""}},
+  {"ifs-trident.json", {"blank T-80", "", "", "", "", "", "", ""}},
+  {"trident-blank.json", {"blank T-300", "", "", "", "", "", "", ""}}
+};
+
+TEST_CASE("The web runs for the Trident have a Trident board, with spruce-server.dsk300 for Spruce, a blank T-80 and a blank T-300 for IFS.dsk's TFU, and no other run has one (Trident plan step 12)") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  size_t               found = 0;
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run     = catalogue.run(index);
+    const bool trident = TRIDENT_DRIVES.count(run.file()) > 0;
+    INFO(run.file());
+    CHECK(run.hasTridentBoard() == trident);
+    if (trident) {
+      found++;
+      CHECK(run.tridents() == TRIDENT_DRIVES.at(run.file()));
+    }
+  }
+  CHECK(found == TRIDENT_DRIVES.size());
 }
 
 TEST_SUITE_END();
