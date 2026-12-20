@@ -150,7 +150,7 @@ void DiskController::latchNOTRDY() {
 void DiskController::triggerReadyOneShot() {
   _readyOneShot = !_selectedDrive->isLoaded();
   if (_readyOneShot) {
-    _scheduler->reschedule(&_readyOneShotEnd, READY_NANOSECONDS);
+    _scheduler->reschedule(&_readyOneShotEnd, AltoTiming::clockTime(READY_NANOSECONDS));
   }
 }
 
@@ -282,13 +282,13 @@ void DiskController::seek(int cylinder) {
   if (cylinder == _selectedDrive->cylinder()) {
     return;
   }
-  _scheduler->schedule(seekEndOf(_selectedDrive), DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder())));
+  _scheduler->schedule(seekEndOf(_selectedDrive), AltoTiming::clockTime(DiabloDrive::seekNanoseconds(abs(cylinder - _selectedDrive->cylinder()))));
   _selectedDrive->startSeek(cylinder);
 }
 
 void DiskController::holdStrobon(long long nanoseconds) {
   _strobon = true;
-  _scheduler->reschedule(&_strobonTime, nanoseconds);
+  _scheduler->reschedule(&_strobonTime, AltoTiming::clockTime(nanoseconds));
 }
 
 bool DiskController::strobon() const {
@@ -306,11 +306,11 @@ void DiskController::endSeek(DiskUnit unit) {
 
 void DiskController::sectorPulse(long long skew) {
   nextSector();
-  _scheduler->schedule(&_sectorPulse, _selectedDrive->model().sectorNanoseconds() - skew);
+  _scheduler->schedule(&_sectorPulse, AltoTiming::clockTime(_selectedDrive->model().sectorNanoseconds()) - skew);
   if (_selectedDrive->isLoaded()) {
     _scheduler->reschedule(&_stskenaTime, STSKENA_NANOSECONDS);
     _seclate = false;
-    _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS - skew);
+    _scheduler->schedule(&_seclateTime, AltoTiming::clockTime(SECLATE_NANOSECONDS) - skew);
     return;
   }
   startWordTimes(0, skew);
@@ -319,7 +319,7 @@ void DiskController::sectorPulse(long long skew) {
 void DiskController::startWordTimes(long long sinceSectorPulse, long long skew) {
   _sectorWordTime = sinceSectorPulse / wordNanoseconds();
   _wordTimesLeft  = (_selectedDrive->model().sectorNanoseconds() - sinceSectorPulse) / wordNanoseconds();
-  _scheduler->reschedule(&_wordTime, wordNanoseconds() - skew);
+  _scheduler->reschedule(&_wordTime, AltoTiming::clockTime(wordNanoseconds()) - skew);
 }
 
 void DiskController::clockSTSKENA() {
@@ -348,8 +348,8 @@ void DiskController::wordTime(long long skew) {
   _sectorWordTime++;
   _wordTimesLeft--;
   if (_wordTimesLeft > 0) {
-    _scheduler->schedule(&_wordTime, wordNanoseconds() - skew);
-    _scheduler->schedule(&_carry, carryNanoseconds() - skew);
+    _scheduler->schedule(&_wordTime, AltoTiming::clockTime(wordNanoseconds()) - skew);
+    _scheduler->schedule(&_carry, AltoTiming::clockTime(carryNanoseconds()) - skew);
   }
 }
 

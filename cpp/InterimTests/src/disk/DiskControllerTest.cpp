@@ -74,9 +74,9 @@ TEST_CASE("DiskController wakes KSEC 2 cycles after the cycle its sector mark fa
   CHECK(wakeups.hasWakeup(Task::KSEC));
 }
 
-TEST_CASE("DiskController's next sector pulse follows the fixed 3333333 ns sector period: sector 2 at the end of cycle 19608, sector 3 at the end of cycle 39216, diverging from ContrAlto 2's 19610 and 39219") {
-  const int            sector2Cycle = 19608;
-  const int            sector3Cycle = 39216;
+TEST_CASE("DiskController's next sector pulse follows the fixed 3333333 ns sector period of the drive, timed by its own clock against microcycles of 170.068 ns (216339G sheet 14): sector 2 at the end of cycle 19600, sector 3 at the end of cycle 39200, where Interim's microcycles of 170 ns gave 19608 and 39216, and ContrAlto 2's 19610 and 39219") {
+  const int            sector2Cycle = 19600;
+  const int            sector3Cycle = 39200;
   const int            sector1      = 1;
   const int            sector2      = 2;
   const int            sector3      = 3;
@@ -94,8 +94,8 @@ TEST_CASE("DiskController's next sector pulse follows the fixed 3333333 ns secto
   CHECK(sectorOf(controller) == sector3);
 }
 
-TEST_CASE("DiskController's sector pulses keep the drive's fixed sector period, 12 sectors in 40 ms as manual §6.0 gives it, whatever the rounding of word times to cycles: the 120th pulse after the first lands in cycle 2352941, on the 3.333 ms grid") {
-  const int       pulse120Cycle = 2352941;
+TEST_CASE("DiskController's sector pulses keep the drive's fixed sector period, 12 sectors in 40 ms as manual §6.0 gives it, whatever the rounding of word times to cycles: the 120th pulse after the first lands in cycle 2352000, on the 3.333 ms grid") {
+  const int       pulse120Cycle = 2352000;
   const int       sector0       = 0;
   const int       sector1       = 1;
   Scheduler       scheduler;
@@ -108,10 +108,10 @@ TEST_CASE("DiskController's sector pulses keep the drive's fixed sector period, 
   CHECK(sectorOf(controller) == sector1);
 }
 
-TEST_CASE("DiskController with a Diablo 44 pack, 406 cylinders, in the selected drive gives its sector pulses every 25/12 ms, the 12 sectors of its 25 ms rotation (Alto Hardware Manual Fig. 7; Alto OS Manual Table 2.2; Diablo 81603 Table 1-1, 2400 rpm): sector 2 at the end of cycle 12255, sector 3 at the end of cycle 24510, where a Diablo 31's come at 19608 and 39216, as ContrAlto 2 runs every pack") {
+TEST_CASE("DiskController with a Diablo 44 pack, 406 cylinders, in the selected drive gives its sector pulses every 25/12 ms, the 12 sectors of its 25 ms rotation (Alto Hardware Manual Fig. 7; Alto OS Manual Table 2.2; Diablo 81603 Table 1-1, 2400 rpm): sector 2 at the end of cycle 12250, sector 3 at the end of cycle 24500, where a Diablo 31's come at 19600 and 39200, as ContrAlto 2 runs every pack") {
   const int            diablo44Cylinders = 406;
-  const int            sector2Cycle      = 12255;
-  const int            sector3Cycle      = 24510;
+  const int            sector2Cycle      = 12250;
+  const int            sector3Cycle      = 24500;
   const int            sector1           = 1;
   const int            sector2           = 2;
   const int            sector3           = 3;
@@ -131,9 +131,9 @@ TEST_CASE("DiskController with a Diablo 44 pack, 406 cylinders, in the selected 
   CHECK(sectorOf(controller) == sector3);
 }
 
-TEST_CASE("DiskController given a Diablo 44 pack after its reset, as a host loads the packs of a run into an Alto it has built, takes the Model 44's timing from the second sector pulse on, which ends the Diablo 31's words then still to come: sector 3 at the end of cycle 31863, 3333333 + 2083333 ns") {
+TEST_CASE("DiskController given a Diablo 44 pack after its reset, as a host loads the packs of a run into an Alto it has built, takes the Model 44's timing from the second sector pulse on, which ends the Diablo 31's words then still to come: sector 3 at the end of cycle 31850, 3333333 + 2083333 ns") {
   const int            diablo44Cylinders = 406;
-  const int            sector3Cycle      = 31863;
+  const int            sector3Cycle      = 31850;
   const int            sector2           = 2;
   const int            sector3           = 3;
   DiskPackFake         pack(diablo44Cylinders);
@@ -149,12 +149,12 @@ TEST_CASE("DiskController given a Diablo 44 pack after its reset, as a host load
   CHECK(sectorOf(controller) == sector3);
 }
 
-TEST_CASE("DiskController switched by KADR_ from a Diablo 44 in DP0 to an empty DP1 within a sector, as the Alto OS looks for a second drive, starts the words over at the next sector pulse, sector 2 at the end of cycle 12255, and from there keeps the empty drive's Diablo 31 timing: sector 3 at the end of cycle 31863, 2083333 + 3333333 ns") {
+TEST_CASE("DiskController switched by KADR_ from a Diablo 44 in DP0 to an empty DP1 within a sector, as the Alto OS looks for a second drive, starts the words over at the next sector pulse, sector 2 at the end of cycle 12250, and from there keeps the empty drive's Diablo 31 timing: sector 3 at the end of cycle 31850, 2083333 + 3333333 ns") {
   const int            diablo44Cylinders = 406;
   const unsigned short a14               = 02;
   const unsigned short transferNow       = 04000;
   const int            switchCycle       = 1000;
-  const int            sector3Cycle      = 31863;
+  const int            sector3Cycle      = 31850;
   const int            sector2           = 2;
   const int            sector3           = 3;
   DiskPackFake         pack(diablo44Cylinders);
@@ -223,8 +223,8 @@ TEST_CASE("DiskController sets DATALATE when KSEC has not BLOCKed by the end of 
   CHECK((controller.kstat() & dataLate) == dataLate);
 }
 
-TEST_CASE("DiskController keeps DATALATE through the next sector pulse until CLRSTAT, as SEQERR's latch A45 section 2 has only CLRSTAT' at its S' and no sector mark input (216389H sheet 11, sheet 17): with a pack in DP0, KSTAT 27420B after the pulse at the end of cycle 19608, 27400B after CLRSTAT, diverging from ContrAlto 2's DATALATE cleared at each sector pulse") {
-  const int            sector2Cycle    = 19608;
+TEST_CASE("DiskController keeps DATALATE through the next sector pulse until CLRSTAT, as SEQERR's latch A45 section 2 has only CLRSTAT' at its S' and no sector mark input (216389H sheet 11, sheet 17): with a pack in DP0, KSTAT 27420B after the pulse at the end of cycle 19600, 27400B after CLRSTAT, diverging from ContrAlto 2's DATALATE cleared at each sector pulse") {
+  const int            sector2Cycle    = 19600;
   const unsigned short sector2DataLate = 027420;
   const unsigned short sector2Clear    = 027400;
   DiskPackFake         pack;
@@ -418,7 +418,7 @@ TEST_CASE("DiskController with a Diablo 44 pack in the selected drive times its 
 
 TEST_CASE("DiskController with a Diablo 44 pack in the selected drive gives each sector the 359 whole word times of 5800 ns that fit in its 25/12 ms, where a Diablo 31's sector has 347, and SECLATE holds the bit counter cleared for the first 86 us (216389H sheet 12 A69): KWD, BLOCKing at each, is woken at the 344 word times left after SECLATE, (2083333 - 86000) / 5800, from one sector pulse to the next") {
   const int            diablo44Cylinders = 406;
-  const int            sector2Cycle      = 12255;
+  const int            sector2Cycle      = 12250;
   const int            wordTimes         = 344;
   const unsigned short transferNow       = 04000;
   DiskPackFake         pack(diablo44Cylinders);
@@ -463,7 +463,7 @@ TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before K
 }
 
 TEST_CASE("DiskController keeps DATALATE clear while KWD BLOCKs within each word") {
-  const int            sectorCycles = 19608;
+  const int            sectorCycles = 19600;
   const unsigned short transferNow  = 04000;
   const unsigned short dataLate     = 020;
   DiskPackFake         pack;
@@ -496,7 +496,7 @@ TEST_CASE("DiskController does not wake KWD after reset: WDINHIB is set") {
 
 static unsigned short firstWordRead(Scheduler& scheduler, DiskController& controller) {
   const unsigned short readAfterSync = 0;
-  const int            sectorCycles  = 19609;
+  const int            sectorCycles  = 19601;
   controller.blockKSEC();
   controller.loadKCOMM(readAfterSync);
   for (int cycle = 0; cycle < sectorCycles && controller.kdata() == 0; cycle++) {
@@ -537,7 +537,7 @@ TEST_CASE("DiskController reads no word while a fatal error is latched, as RDGAT
 
 TEST_CASE("DiskController reads no word while KSEC's wakeup is pending, as RDGATE and WRTGATE need WAKEKST' (216389H sheet 14): with KSEC awake through a CLRSTAT that clears the DATALATE its lateness latched, the rest of the sector reads nothing, where ContrAlto 2 reads its header") {
   const int            seclateCycle = 507;
-  const int            sector2Cycle = 19608;
+  const int            sector2Cycle = 19600;
   const unsigned short readAll      = 0;
   DiskPackFake         pack;
   Scheduler            scheduler;
@@ -682,11 +682,11 @@ TEST_CASE("DiskController faults at STROBE unless KCOMM_ set SENDADR, as the man
   CHECK(!controller.strobon());
 }
 
-TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12] in the Diablo 31's seek time, 15 + 8.6 * sqrt(dt) ms (Alto Hardware Manual Fig. 7): seek in progress (S[9]) and SWRNRDY for the 32.2 ms of 4 tracks, until the arm arrives at the end of cycle 189412") {
+TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12] in the Diablo 31's seek time, 15 + 8.6 * sqrt(dt) ms (Alto Hardware Manual Fig. 7): seek in progress (S[9]) and SWRNRDY for the 32.2 ms of 4 tracks, until the arm arrives at the end of cycle 189336") {
   const unsigned short cylinder4    = 4 << 3;
   const unsigned short sendadr      = 02000;
   const unsigned short seek         = 0100;
-  const int            arrivalCycle = 189412;
+  const int            arrivalCycle = 189336;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -710,7 +710,7 @@ TEST_CASE("DiskController restores in the time of a seek to cylinder 0, as no Al
   const unsigned short cylinder4    = 4 << 3;
   const unsigned short restore      = 1;
   const unsigned short sendadr      = 02000;
-  const int            arrivalCycle = 189412;
+  const int            arrivalCycle = 189336;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -942,7 +942,7 @@ TEST_CASE("DiskController wakes KSEC at the sector pulse that comes while the ar
   const unsigned short cylinder200 = 200 << 3;
   const unsigned short sendadr     = 022000;
   const int            strobeCycle = 19000;
-  const int            sector2     = 19610;
+  const int            sector2     = 19602;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -1095,7 +1095,7 @@ TEST_CASE("DiskController writing a record with WFFO set starts when KDATA_ give
   const unsigned short syncWord     = 1;
   const unsigned short lastWord     = 0123456;
   const unsigned short firstWord    = 0154321;
-  const int            sectorCycles = 19609;
+  const int            sectorCycles = 19601;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -1171,7 +1171,7 @@ TEST_CASE("DiskController _KDATA gives back, while writing, the word KDATA_ load
 }
 
 TEST_CASE("DiskController _KDATA keeps the word its input register holds through the next sector pulse, as the 8T10 latches A14 to A17 have CLR' tied off and load only at word boundaries (216389H sheet 9), where ContrAlto 2 clears it at each sector pulse") {
-  const int            sector2Cycle = 19608;
+  const int            sector2Cycle = 19600;
   const unsigned short writeHeader  = 0200;
   const unsigned short transferNow  = 04000;
   const unsigned short word         = 0123456;
@@ -1195,7 +1195,7 @@ TEST_CASE("DiskController _KDATA keeps the word its input register holds through
 TEST_CASE("DiskController's sector pulse shows whether the drive KADR_ selected is ready: DP1 with no pack is not ready while DP0 has one (ContrAlto 2's NOTREADY of the selected drive)") {
   const unsigned short a14      = 02;
   const unsigned short notReady = 040;
-  const int            sector2  = 19610;
+  const int            sector2  = 19602;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -1213,7 +1213,7 @@ TEST_CASE("DiskController's sector pulse shows whether the drive KADR_ selected 
 TEST_CASE("DiskController reads the pack in DP1 once KADR_ selects it with KDATA[14]") {
   const unsigned short a14          = 02;
   const int            sector2      = 2;
-  const int            sector2Cycle = 19610;
+  const int            sector2Cycle = 19602;
   const int            lastWord     = 1;
   const unsigned short dp1Word      = 0123456;
   DiskPackFake         pack0;
@@ -1299,7 +1299,7 @@ TEST_CASE("DiskController lets both drives seek at once: a STROBE to DP1 while D
   const unsigned short dp1Cylinder2     = (2 << 3) | 02;
   const unsigned short sendadr          = 02000;
   const int            twoTracksCycles  = 159778;
-  const int            fourTracksCycles = 189412;
+  const int            fourTracksCycles = 189336;
   DiskPackFake         pack0;
   DiskPackFake         pack1;
   Scheduler            scheduler;
@@ -1328,7 +1328,7 @@ TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it sele
   const unsigned short a13a14       = 06;
   const int            head1        = 1;
   const int            sector2      = 2;
-  const int            sector2Cycle = 19610;
+  const int            sector2Cycle = 19602;
   const int            lastWord     = 1;
   const unsigned short dp1Head1Word = 0123456;
   DiskPackFake         pack0;
@@ -1348,9 +1348,9 @@ TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it sele
   CHECK(firstWordRead(scheduler, controller) == dp1Head1Word);
 }
 
-TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selecting a drive that is not ready and holds it through the sector pulses until CLRSTAT, as A45 section 1 samples READY' at every SYSCLKA' and only CLRSTAT' clears it (216389H sheet 11): KSTAT 17440B right after KADR_ selects DP1 with no pack, 27460B after the pulse at the end of cycle 19608 with DP0 selected again, DATALATE too since ERRWAKE keeps STSKENA set when SECLATE ends (sheets 16 and 17; Interim 62af764: 27440B), 27400B after CLRSTAT, diverging from ContrAlto 2's NOTRDY recomputed at each pulse, 17400B and 27400B") {
+TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selecting a drive that is not ready and holds it through the sector pulses until CLRSTAT, as A45 section 1 samples READY' at every SYSCLKA' and only CLRSTAT' clears it (216389H sheet 11): KSTAT 17440B right after KADR_ selects DP1 with no pack, 27460B after the pulse at the end of cycle 19600 with DP0 selected again, DATALATE too since ERRWAKE keeps STSKENA set when SECLATE ends (sheets 16 and 17; Interim 62af764: 27440B), 27400B after CLRSTAT, diverging from ContrAlto 2's NOTRDY recomputed at each pulse, 17400B and 27400B") {
   const unsigned short a14             = 02;
-  const int            sector2Cycle    = 19608;
+  const int            sector2Cycle    = 19600;
   const unsigned short sector1NotReady = 017440;
   const unsigned short sector2NotReady = 027460;
   const unsigned short sector2Clear    = 027400;
@@ -1415,9 +1415,9 @@ TEST_CASE("DiskController ERRWAKE wakes KSEC again when it BLOCKs while NOTRDY s
   CHECK(wakeups.highestPriorityTask() == Task::KSEC);
 }
 
-TEST_CASE("DiskController ERRWAKE wakes KSEC 2.07 ms after a CLRSTAT while the selected drive is not ready, as CLRSTAT' triggers the ready one-shot A31 section 2, R9 15 kOhm and C3 0.47 uF, and ERRWAKE' waits for its end (216389H sheet 16; patent col. 18, simulated sector marks): not before the end of cycle 12177 after CLRSTAT, which ContrAlto 2 never does") {
+TEST_CASE("DiskController ERRWAKE wakes KSEC 2.07 ms after a CLRSTAT while the selected drive is not ready, as CLRSTAT' triggers the ready one-shot A31 section 2, R9 15 kOhm and C3 0.47 uF, and ERRWAKE' waits for its end (216389H sheet 16; patent col. 18, simulated sector marks): not before the end of cycle 12172 after CLRSTAT, which ContrAlto 2 never does") {
   const unsigned short a14               = 02;
-  const int            readyOneShotCycle = 12177;
+  const int            readyOneShotCycle = 12172;
   DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
@@ -1437,7 +1437,7 @@ TEST_CASE("DiskController ERRWAKE wakes KSEC 2.07 ms after a CLRSTAT while the s
 }
 
 TEST_CASE("DiskController CLRSTAT with the selected drive ready starts no ERRWAKE, as READY' holds the ready one-shot A31 section 2 cleared and NOTRDY's latch stays clear (216389H sheets 11 and 16): KSEC sleeps until the next sector pulse") {
-  const int       sector2Cycle = 19608;
+  const int       sector2Cycle = 19600;
   DiskPackFake    pack;
   Scheduler       scheduler;
   PriorityEncoder wakeups;
@@ -1452,10 +1452,10 @@ TEST_CASE("DiskController CLRSTAT with the selected drive ready starts no ERRWAK
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("DiskController gives no sector mark while the selected drive has no pack, as SECT(4) is a bus line only the selected drive drives and R20 holds it high otherwise (216389H sheet 16 R20, sheet 18 A58; AltoIIMaintSchem p.243): with DP1 selected, the pulse at the end of cycle 19608 neither wakes KSEC nor starts SECLATE, while ContrAlto 2's one sector clock wakes KSEC and sets DATALATE 86 us later") {
+TEST_CASE("DiskController gives no sector mark while the selected drive has no pack, as SECT(4) is a bus line only the selected drive drives and R20 holds it high otherwise (216389H sheet 16 R20, sheet 18 A58; AltoIIMaintSchem p.243): with DP1 selected, the pulse at the end of cycle 19600 neither wakes KSEC nor starts SECLATE, while ContrAlto 2's one sector clock wakes KSEC and sets DATALATE 86 us later") {
   const unsigned short a14          = 02;
   const int            clrstatCycle = 19000;
-  const int            sector2Cycle = 19608;
+  const int            sector2Cycle = 19600;
   const int            seclateCycle = 20114;
   const unsigned short dataLate     = 020;
   DiskPackFake         pack;
@@ -1561,7 +1561,7 @@ TEST_CASE("DiskController restored from a snapshot with its Scheduler and wakeup
   const unsigned short sendadr          = 02000;
   const int            savedCycles      = 30000;
   const int            step             = 1000;
-  const int            fourTracksCycles = 189412;
+  const int            fourTracksCycles = 189336;
   DiskRig              saved;
   DiskRig              restored;
   saved.controller.loadKCOMM(sendadr);
@@ -1648,7 +1648,7 @@ static int countKWDWakeups(DiskRig& rig, int cycles) {
 TEST_CASE("DiskController restored from a snapshot taken after SECLATE wakes KWD at each of the sector's word times left, as the one saved (216389H sheet 12 A69, sheet 16 A31 section 1)") {
   const int            firstWordCycle = 563;
   const int            savedCycles    = firstWordCycle + 1;
-  const int            sectorCycles   = 19608;
+  const int            sectorCycles   = 19600;
   const unsigned short transferNow    = 04000;
   DiskRig              saved;
   DiskRig              restored;
@@ -1666,7 +1666,7 @@ TEST_CASE("DiskController restored from a snapshot taken after SECLATE wakes KWD
 TEST_CASE("DiskController restored from a snapshot while the ready one-shot a CLRSTAT triggered runs, the selected drive having no pack, wakes KSEC by ERRWAKE only when the one-shot ends, BLOCKing before it, as the one saved: the one-shot and its end waiting (216389H sheet 16)") {
   const unsigned short a14               = 02;
   const int            savedCycles       = 6000;
-  const int            readyOneShotCycle = 12177;
+  const int            readyOneShotCycle = 12172;
   DiskRig              saved;
   DiskRig              restored;
   saved.controller.loadPack(DiskUnit::DP1, NULL);

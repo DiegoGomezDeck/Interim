@@ -15,6 +15,8 @@ public:
 
   static long long cyclesIn(long long nanoseconds);
 
+  static long long clockTime(long long nanoseconds);
+
 };
 
 

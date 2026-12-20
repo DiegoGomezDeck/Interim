@@ -21,6 +21,12 @@ TEST_CASE("AltoTiming runs 5880000 microcycles a second, 170.068 ns each, as the
   CHECK(cyclesPerSecond == 5880000);
 }
 
+TEST_CASE("AltoTiming gives the time of the Scheduler's clock, which counts 170 a microcycle, for a time in nanoseconds of a device with a clock of its own: 2499 of 2500, as a microcycle lasts 170.068 ns (216339G sheet 14), so the 3333333 ns of a Diablo 31's sector are 3331999 on the Scheduler's clock, 19600 microcycles, where ContrAlto 2 counts 19607.8") {
+  CHECK(AltoTiming::clockTime(2500) == 2499);
+  CHECK(AltoTiming::clockTime(3333333) == 3331999);
+  CHECK(AltoTiming::cyclesIn(AltoTiming::clockTime(3333333) + AltoTiming::CYCLE_NANOSECONDS - 1) == 19600);
+}
+
 TEST_CASE("AltoTiming names the nanoseconds of a millisecond and of a second") {
   const long long milli  = AltoTiming::NANOSECONDS_PER_MILLI;
   const long long second = AltoTiming::NANOSECONDS_PER_SECOND;

@@ -514,9 +514,9 @@ TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops 
   CHECK(alto.processor().onDeckAddress() == (cycles / 2 + 1) % addressCount);
 }
 
-TEST_CASE("AltoHardware stops its disk controller's KSYSCLK with the processor's system clock: with the emulator and the display tasks storing in a loop, MAR_ then MD_ and TASK, whose memory waits stop the clock in cycles 19610 and 19611, KSEC wakes for the sector mark of cycle 19608 after STSKENA's two KSYSCLK cycles, at the end of cycle 19612, as the disk's SYSCLKA' and SYSCLKB' come from KSYSCLK, which the display board ANDs with STOP' (216389H sheets 16, 17; 216339G sheet 14; 217173G sheet 11 STOP') (unpatched ContrAlto 2 and Interim c6241032 at the end of cycle 19610)") {
-  const int                                             sectorMarkCycle = 19608;
-  const int                                             wakeupCycle     = 19612;
+TEST_CASE("AltoHardware stops its disk controller's KSYSCLK with the processor's system clock: with the emulator and the display tasks storing in a loop, MAR_ then MD_ and TASK, whose memory waits stop the clock in cycles 19601 and 19603, KSEC wakes for the sector mark of cycle 19600 after STSKENA's two KSYSCLK cycles, at the end of cycle 19604, as the disk's SYSCLKA' and SYSCLKB' come from KSYSCLK, which the display board ANDs with STOP' (216389H sheets 16, 17; 216339G sheet 14; 217173G sheet 11 STOP') (unpatched ContrAlto 2 at the end of cycle 19610, Interim with KSYSCLK running at the end of cycle 19602)") {
+  const int                                             sectorMarkCycle = 19600;
+  const int                                             wakeupCycle     = 19604;
   const StoringDiskSectorTaskMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake                       constants;
   IOAreaFake                                            devices;
