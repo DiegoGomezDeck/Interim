@@ -22,7 +22,8 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _mrtFunctions(&_displayController),
   _tridentController(&_scheduler, _processor.priorityEncoder()),
   _tridentOutputFunctions(&_tridentController),
-  _tridentInputFunctions(&_tridentController)
+  _tridentInputFunctions(&_tridentController),
+  _events()
 {
   connectDevices();
 }
@@ -40,6 +41,10 @@ void AltoHardware::connectDevices() {
   _processor.connect(Task::PART, &_partFunctions);
   _mainMemory->connectPARTWakeup(&_partWakeup);
   _displayController.connectMRTWakeupObserver(_ethernetController.mrtWakeupObserver());
+  _diskController.addEventsTo(&_events);
+  _ethernetController.addEventsTo(&_events);
+  _displayController.addEventsTo(&_events);
+  _tridentController.addEventsTo(&_events);
   _diskController.reset();
   _ethernetController.reset();
   _displayController.reset();
@@ -126,4 +131,22 @@ void AltoHardware::run(int cycles) {
   for (int ran = 0; ran < cycles && !isHalted(); ran++) {
     cycle();
   }
+}
+
+void AltoHardware::saveTo(SnapshotWriter* writer) const {
+  _processor.saveTo(writer);
+  _scheduler.saveTo(writer, &_events);
+  _diskController.saveTo(writer);
+  _ethernetController.saveTo(writer);
+  _displayController.saveTo(writer);
+  _tridentController.saveTo(writer);
+}
+
+void AltoHardware::restoreFrom(SnapshotReader* reader) {
+  _processor.restoreFrom(reader);
+  _scheduler.restoreFrom(reader, &_events);
+  _diskController.restoreFrom(reader);
+  _ethernetController.restoreFrom(reader);
+  _displayController.restoreFrom(reader);
+  _tridentController.restoreFrom(reader);
 }

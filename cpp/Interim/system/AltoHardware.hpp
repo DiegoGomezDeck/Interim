@@ -31,7 +31,10 @@
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "timing/CycleClock.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
 #include "trident/TridentInputFunctions.hpp"
@@ -62,6 +65,7 @@ private:
   TridentController         _tridentController;
   TridentOutputFunctions    _tridentOutputFunctions;
   TridentInputFunctions     _tridentInputFunctions;
+  ScheduledEvents           _events;
 
   void connectDevices();
 
@@ -105,6 +109,10 @@ public:
   void cycle();
 
   void run(int cycles);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

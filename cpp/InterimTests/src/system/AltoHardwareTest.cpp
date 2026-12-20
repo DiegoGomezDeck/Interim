@@ -26,6 +26,7 @@
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
@@ -726,4 +727,63 @@ TEST_CASE("AltoHardware halts, instead of throwing, when the disk sector task IN
   CHECK(alto.clock()->cycles() == 5);
   alto.run(1000);
   CHECK(alto.clock()->cycles() == 5);
+}
+
+TEST_CASE("AltoHardware restored from a snapshot runs on as the one saved: its processor, the Scheduler and the events waiting, and the disk, Ethernet and display controllers") {
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  const int                               savedCycles = 150000;
+  const int                               laterCycles = 120000;
+  IOAreaFake                              devices;
+  XMMainMemory                            savedMemory(&devices);
+  XMMainMemory                            restoredMemory(&devices);
+  AltoHardware                            saved(&microcode, &constants, &savedMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            restored(&microcode, &constants, &restoredMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  saved.run(savedCycles);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.clock()->cycles() == savedCycles);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  saved.run(laterCycles);
+  restored.run(laterCycles);
+  CHECK(restored.clock()->cycles() == saved.clock()->cycles());
+  CHECK(restored.processor().currentTask() == saved.processor().currentTask());
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("AltoHardware restored from a snapshot with its Trident board connected runs on as the one saved: the Trident's read under way, its FIFOs, its events waiting and the words task 17B stores, and the host address its Ethernet answers with") {
+  const TridentReadMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake             constants;
+  const int                                   savedCycles = 30;
+  const int                                   laterCycles = 170;
+  IOAreaFake                                  devices;
+  XMMainMemory                                savedMemory(&devices);
+  XMMainMemory                                restoredMemory(&devices);
+  TridentPackFake                             savedPack(TridentGeometry::T80);
+  TridentPackFake                             restoredPack(TridentGeometry::T80);
+  AltoHardware                                saved(&microcode, &constants, &savedMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, 0123);
+  AltoHardware                                restored(&microcode, &constants, &restoredMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  for (int sector = 0; sector < 9; sector++) {
+    savedPack.write(0, 0, sector, DiskRecord::HEADER, 0, 0123);
+    savedPack.write(0, 0, sector, DiskRecord::HEADER, 1, 0456);
+    restoredPack.write(0, 0, sector, DiskRecord::HEADER, 0, 0123);
+    restoredPack.write(0, 0, sector, DiskRecord::HEADER, 1, 0456);
+  }
+  saved.connectTrident();
+  saved.loadTridentPack(0, &savedPack);
+  restored.connectTrident();
+  restored.loadTridentPack(0, &restoredPack);
+  saved.loadableRegisters().loadR(5, RUN_ENABLE_ON);
+  saved.loadableRegisters().loadR(6, 010100);
+  saved.loadableRegisters().loadR(7, 3);
+  saved.loadableRegisters().loadR(010, 01000);
+  saved.loadableRegisters().loadR(011, 01001);
+  saved.run(savedCycles);
+  REQUIRE(savedMemory.read(01000) == 0);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  saved.run(laterCycles);
+  restored.run(laterCycles);
+  CHECK(restoredMemory.read(01000) == 0123);
+  CHECK(restoredMemory.read(01001) == 0456);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }
