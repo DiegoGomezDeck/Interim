@@ -9,7 +9,8 @@
 EthernetHub::EthernetHub() :
   _portCount(0),
   _cycles(0),
-  _heard(NULL)
+  _heard(NULL),
+  _garbled(false)
 {
   for (int port = 0; port < MAX_PORTS; port++) {
     _ports[port] = NULL;
@@ -30,32 +31,73 @@ long long EthernetHub::cycles() const {
 
 void EthernetHub::cycle() {
   _cycles++;
-  carryHeardSignal();
-  hearNewSignal();
+  carryWords();
+  endHeardSignal();
+  hearNewSignals();
+  endGarbledSignals();
+  detectCollisions();
 }
 
-void EthernetHub::carryHeardSignal() {
+void EthernetHub::carryWords() {
   for (int port = 0; port < _portCount; port++) {
     if (_ports[port]->hasWordAt(_cycles)) {
       const unsigned short word = _ports[port]->takeWord();
-      if (_ports[port] == _heard) {
+      if (_ports[port] == _heard && !_garbled) {
         carryWordToReceivers(word);
       }
     }
   }
-  if (_heard != NULL && _heard->endsSignalAt(_cycles)) {
+}
+
+void EthernetHub::endHeardSignal() {
+  if (_heard != NULL && !_garbled && _heard->endsSignalAt(_cycles)) {
     endCarrierAtReceivers();
     _heard = NULL;
   }
 }
 
-void EthernetHub::hearNewSignal() {
-  for (int port = 0; port < _portCount && _heard == NULL; port++) {
+void EthernetHub::hearNewSignals() {
+  int              starting = 0;
+  EthernetHubPort* starter  = NULL;
+  for (int port = 0; port < _portCount; port++) {
     if (_ports[port]->startsSignalAt(_cycles)) {
-      _heard = _ports[port];
-      startCarrierAtReceivers();
+      starting++;
+      starter = _ports[port];
     }
   }
+  if (starting == 1 && _heard == NULL && !_garbled) {
+    _heard = starter;
+    startCarrierAtReceivers();
+  } else if (starting > 0) {
+    _garbled = true;
+  }
+}
+
+void EthernetHub::endGarbledSignals() {
+  if (_garbled && !isAnyPortSignalling()) {
+    _garbled = false;
+    if (_heard != NULL) {
+      endCarrierAtReceivers();
+      _heard = NULL;
+    }
+  }
+}
+
+void EthernetHub::detectCollisions() {
+  for (int port = 0; port < _portCount; port++) {
+    if (_ports[port]->isTransmitting() && carrierAt(_ports[port])) {
+      _ports[port]->collisionDetected();
+    }
+  }
+}
+
+bool EthernetHub::isAnyPortSignalling() const {
+  for (int port = 0; port < _portCount; port++) {
+    if (_ports[port]->isSignallingAt(_cycles)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 void EthernetHub::startCarrierAtReceivers() {

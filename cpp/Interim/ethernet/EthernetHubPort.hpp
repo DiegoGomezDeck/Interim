@@ -15,6 +15,7 @@ private:
   EthernetHub* const           _hub;
   EthernetTransceiverObserver* _observer;
   bool                         _transmitting;
+  bool                         _collisionDetected;
   long long                    _signalStart;
   long long                    _signalEnd;
   unsigned short               _words[WORDS_ON_CABLE];
@@ -47,6 +48,8 @@ public:
 
   bool hasWordAt(long long cycle) const;
 
+  bool isTransmitting() const;
+
   unsigned short takeWord();
 
   void carrierStarted();
@@ -54,6 +57,8 @@ public:
   void wordReceived(unsigned short word);
 
   void carrierEnded();
+
+  void collisionDetected();
 
 };
 

@@ -175,3 +175,39 @@ TEST_CASE("EthernetHub, advanced a cycle after each EthernetController's cycle, 
   CHECK(receiver.readInputFIFO() == CHECKSUM);
   CHECK(receiver.operationDone());
 }
+
+TEST_CASE("EthernetHub tells two ports that start transmitting in the same cycle, too close to sense each other's carrier, of the collision, once each, when the other's leading edge reaches them; the other ports hear nothing of the garbled packets but sense carrier until both have stopped, and hear the next packet whole (manual 7.2: 'collisions can only happen because of delay in sensing carrier'; collisions 'detected at the transceiver')") {
+  EthernetHub                    hub;
+  EthernetHubPort                first(&hub);
+  EthernetHubPort                second(&hub);
+  EthernetHubPort                listener(&hub);
+  EthernetTransceiverObserverSpy firstObserver(&hub);
+  EthernetTransceiverObserverSpy secondObserver(&hub);
+  EthernetTransceiverObserverSpy listenerObserver(&hub);
+  hub.plug(&first);
+  hub.plug(&second);
+  hub.plug(&listener);
+  first.attach(&firstObserver);
+  second.attach(&secondObserver);
+  listener.attach(&listenerObserver);
+  const long long start = hub.cycles();
+  first.transmit(0000042);
+  second.transmit(0000043);
+  run(hub, 2 * WORD_CYCLES);
+  CHECK(firstObserver.collisions() == std::vector<long long>({start + PROPAGATION_CYCLES}));
+  CHECK(secondObserver.collisions() == std::vector<long long>({start + PROPAGATION_CYCLES}));
+  CHECK(listener.carrier());
+  first.abortTransmission();
+  run(hub, WORD_CYCLES);
+  CHECK(listener.carrier());
+  second.abortTransmission();
+  run(hub, PROPAGATION_CYCLES + BIT_CYCLES);
+  CHECK_FALSE(listener.carrier());
+  CHECK(listenerObserver.carrierStarts().empty());
+  CHECK(listenerObserver.words().empty());
+  CHECK(listenerObserver.carrierEnds().empty());
+  transmitEveryWordTime(hub, first, {0000044, CHECKSUM});
+  run(hub, FIRST_WORD_CYCLES);
+  CHECK(listenerObserver.words() == std::vector<unsigned short>({0000044, CHECKSUM}));
+  CHECK(firstObserver.collisions().size() == 1);
+}

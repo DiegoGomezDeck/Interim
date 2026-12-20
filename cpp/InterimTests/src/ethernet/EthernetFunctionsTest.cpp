@@ -8,6 +8,7 @@
 #include "cpu/SpecialFunction2.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
+#include "fakes/EthernetTransceiverSpy.hpp"
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
 
@@ -195,4 +196,27 @@ TEST_CASE("EthernetFunctions EISFCT starts the receiver; BLOCK removes the Ether
   controller.startf(1);
   functions.block();
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("EthernetFunctions EBFCT ORs a one into NEXT[6], and none into NEXT[7], once the transceiver detects a collision during an output, which wakes the Ethernet task, until EPFCT resets the interface: the microcode goes to EODCOL or EOECOL, EPFCT and EOREST to back off (manual 7.2 'sets the collision flip flop causing a wakeup request to the microcode which resets the interface', 7.3 EBFCT; AltoIICode3.mu EODCOL, EOECOL)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions      functions(&controller);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  Registers              registers;
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  functions.executeF2(withF2(EthernetFunctions::EOSFCT), 0, &registers);
+  functions.executeF2(withF2(EthernetFunctions::EODFCT), 0123, &registers);
+  functions.executeF2(withF2(EthernetFunctions::EEFCT), 0, &registers);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  transceiver.detectCollision();
+  CHECK(controller.collision());
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 010);
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  functions.executeF1(EthernetFunctions::EPFCT, 0);
+  CHECK_FALSE(controller.collision());
+  CHECK(functions.executeF2(withF2(EthernetFunctions::EBFCT), 0, &registers) == 0);
+  CHECK(transceiver.aborts() == 1);
 }

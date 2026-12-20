@@ -17,10 +17,19 @@ private:
   int              _portCount;
   long long        _cycles;
   EthernetHubPort* _heard;
+  bool             _garbled;
 
-  void carryHeardSignal();
+  void carryWords();
 
-  void hearNewSignal();
+  void endHeardSignal();
+
+  void hearNewSignals();
+
+  void endGarbledSignals();
+
+  void detectCollisions();
+
+  bool isAnyPortSignalling() const;
 
   void startCarrierAtReceivers();
 

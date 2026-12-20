@@ -13,6 +13,8 @@ public:
 
   virtual void carrierEnded() = 0;
 
+  virtual void collisionDetected() = 0;
+
 };
 
 

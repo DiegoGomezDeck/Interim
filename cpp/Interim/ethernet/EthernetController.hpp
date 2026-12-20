@@ -53,6 +53,7 @@ private:
   bool                       _deferring;
   bool                       _transmitting;
   bool                       _checksumTransmitted;
+  bool                       _collision;
   bool                       _dataLate;
   bool                       _writeLatchFull;
   unsigned short             _writeLatch;
@@ -92,6 +93,8 @@ public:
   void wordReceived(unsigned short word);
 
   void carrierEnded();
+
+  void collisionDetected();
 
   unsigned short rsnf() const;
 

@@ -26,6 +26,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _deferring(false),
   _transmitting(false),
   _checksumTransmitted(false),
+  _collision(false),
   _dataLate(false),
   _writeLatchFull(false),
   _writeLatch(0),
@@ -75,6 +76,11 @@ void EthernetController::carrierEnded() {
   }
 }
 
+void EthernetController::collisionDetected() {
+  _collision = true;
+  wakeEther();
+}
+
 unsigned short EthernetController::rsnf() const {
   return Word16::fromInt(UNDRIVEN_BUS_0_TO_7 | _hostAddress);
 }
@@ -102,7 +108,7 @@ bool EthernetController::dataLate() const {
 }
 
 bool EthernetController::collision() const {
-  return false;
+  return _collision;
 }
 
 bool EthernetController::operationDone() const {
@@ -133,6 +139,7 @@ void EthernetController::resetInterface() {
   _outGone           = false;
   _endOfTransmission = false;
   _deferring         = false;
+  _collision         = false;
   _dataLate          = false;
   _writeLatchFull    = false;
   _inputState        = EthernetInputState::RECEIVER_OFF;

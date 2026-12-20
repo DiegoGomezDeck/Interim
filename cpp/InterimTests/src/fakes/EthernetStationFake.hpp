@@ -80,6 +80,9 @@ public:
     }
   }
 
+  void collisionDetected() override {
+  }
+
   const std::vector<std::vector<unsigned short>>& received() const {
     return _received;
   }

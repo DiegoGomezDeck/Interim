@@ -36,6 +36,10 @@ public:
     _observer = observer;
   }
 
+  void detectCollision() {
+    _observer->collisionDetected();
+  }
+
   bool hasObserver() const {
     return _observer != NULL;
   }

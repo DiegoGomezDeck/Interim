@@ -14,6 +14,7 @@ private:
   std::vector<unsigned short> _words;
   std::vector<long long>      _wordCycles;
   std::vector<long long>      _carrierEnds;
+  std::vector<long long>      _collisions;
 
 public:
   explicit EthernetTransceiverObserverSpy(const CycleClock* clock) :
@@ -21,7 +22,8 @@ public:
   _carrierStarts(),
   _words(),
   _wordCycles(),
-  _carrierEnds()
+  _carrierEnds(),
+  _collisions()
   {
   }
 
@@ -36,6 +38,14 @@ public:
 
   void carrierEnded() override {
     _carrierEnds.push_back(_clock->cycles());
+  }
+
+  void collisionDetected() override {
+    _collisions.push_back(_clock->cycles());
+  }
+
+  const std::vector<long long>& collisions() const {
+    return _collisions;
   }
 
   const std::vector<long long>& carrierStarts() const {

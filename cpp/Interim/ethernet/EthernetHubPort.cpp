@@ -10,6 +10,7 @@ EthernetHubPort::EthernetHubPort(EthernetHub* hub) :
   _hub(hub),
   _observer(NULL),
   _transmitting(false),
+  _collisionDetected(false),
   _signalStart(NO_CYCLE),
   _signalEnd(NO_CYCLE),
   _firstWord(0),
@@ -32,9 +33,10 @@ bool EthernetHubPort::carrier() const {
 void EthernetHubPort::transmit(unsigned short word) {
   const long long cycle = _hub->cycles() + EthernetHub::PROPAGATION_CYCLES;
   if (!_transmitting) {
-    _transmitting = true;
-    _signalStart  = cycle;
-    _signalEnd    = NO_CYCLE;
+    _transmitting      = true;
+    _collisionDetected = false;
+    _signalStart       = cycle;
+    _signalEnd         = NO_CYCLE;
   }
   const int last      = (_firstWord + _wordCount) % WORDS_ON_CABLE;
   _words[last]        = word;
@@ -78,6 +80,10 @@ bool EthernetHubPort::hasWordAt(long long cycle) const {
   return _wordCount > 0 && _wordArrivals[_firstWord] <= cycle;
 }
 
+bool EthernetHubPort::isTransmitting() const {
+  return _transmitting;
+}
+
 unsigned short EthernetHubPort::takeWord() {
   const unsigned short word = _words[_firstWord];
   _firstWord = (_firstWord + 1) % WORDS_ON_CABLE;
@@ -101,4 +107,11 @@ void EthernetHubPort::carrierEnded() {
   if (_observer != NULL) {
     _observer->carrierEnded();
   }
+}
+
+void EthernetHubPort::collisionDetected() {
+  if (!_collisionDetected && _observer != NULL) {
+    _observer->collisionDetected();
+  }
+  _collisionDetected = true;
 }
