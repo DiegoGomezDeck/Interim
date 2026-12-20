@@ -345,7 +345,7 @@ TEST_CASE("XMMainMemory merges a store with the other word of the double word as
   CHECK(memory.boards()->readCheckBits(even) == HammingCode::checkBits(asStored));
 }
 
-TEST_CASE("XMMainMemory wakes PART at T4 of a reference with a single-bit error only if MECR[12] is zero and of one with a double-bit error only if MECR[13] is zero (manual 5.5; AIM 217173G sheet 11 WAKEPART)") {
+TEST_CASE("XMMainMemory wakes PART at T4 of a reference with a single-bit error only if MECR[12] is zero and of one with a double-bit error if MECR[13] is zero (manual 5.5; AIM 217173G sheet 11 WAKEPART)") {
   const int            mecr           = 0177026;
   const unsigned short allOnes        = 0177777;
   const unsigned short singleBitWakes = 0177767;
@@ -368,9 +368,6 @@ TEST_CASE("XMMainMemory wakes PART at T4 of a reference with a single-bit error 
   memory.clockWAKEPART();
   CHECK(part.wakeups() == 0);
   memory.write(mecr, singleBitWakes);
-  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
-  memory.clockWAKEPART();
-  CHECK(part.wakeups() == 0);
   memory.reference(single, Task::EMULATOR, NORMAL, NOT_REFRESH);
   CHECK(part.wakeups() == 0);
   memory.clockWAKEPART();
@@ -386,6 +383,23 @@ TEST_CASE("XMMainMemory wakes PART at T4 of a reference with a single-bit error 
   memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
   memory.clockWAKEPART();
   CHECK(part.wakeups() == 2);
+}
+
+TEST_CASE("XMMainMemory with MECR[12] zero wakes PART on a double-bit error as well as on a single-bit one: the wakeup is enabled by ERC(8), or by ERC(9) with POK (AIM 217173E sheet 10 A56 and A29 WAKEPART)") {
+  const int            mecr           = 0177026;
+  const unsigned short singleBitWakes = 0177767;
+  const int            doubled        = 02344;
+  const unsigned short word           = 0123456;
+  const unsigned short bits5And6      = 0003000;
+  PARTWakeupSpy        part;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.connectPARTWakeup(&part);
+  memory.write(doubled, word);
+  memory.boards()->write(doubled, word ^ bits5And6);
+  memory.write(mecr, singleBitWakes);
+  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 1);
 }
 
 TEST_CASE("XMMainMemory bootstrapping sets MECR to all ones: a single-bit or double-bit error then wakes no task, and a fetch corrects the single-bit one (manual 5.5)") {

@@ -42,7 +42,7 @@ bool MemoryErrorLogic::holdsError() const {
 }
 
 bool MemoryErrorLogic::wakesPARTOn(bool parityError) const {
-  return (_mecr & (parityError ? SINGLE_BIT_WAKEUP : DOUBLE_BIT_WAKEUP)) == 0;
+  return (_mecr & SINGLE_BIT_WAKEUP) == 0 || (!parityError && (_mecr & DOUBLE_BIT_WAKEUP) == 0);
 }
 
 void MemoryErrorLogic::clockWAKEPART() {
