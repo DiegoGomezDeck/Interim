@@ -219,18 +219,31 @@ TEST_CASE("EthernetController EISFCT starts the receiver hunting for a packet, w
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("EthernetController's countdown wakeup, set by EWFCT, is cleared with the Ethernet task's wakeup when the task next runs (ContrAlto 2)") {
-  Scheduler          scheduler;
-  PriorityEncoder    wakeups;
-  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
+TEST_CASE("EthernetController clears only its countdown wakeup when the Ethernet task next runs: the task stays awake for the POST of an SIO's I/O command, or for two words received, which come while the countdown wakeup is set (manual 7.3 EWFCT; Ethernet schematic 216323E sheets 12 and 19: WAKEET = POST or DATA or COLL or OCDW, only OCDW cleared while the task is active; ContrAlto 2 differs, clearing every wakeup)") {
+  const std::vector<unsigned short> words = {0042001, 0000602};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  MRTWakeupObserver*                mrt = controller.mrtWakeupObserver();
   controller.reset();
-  controller.startf(1);
+  controller.connectHostInterface(&hostInterface);
+  controller.enableCountdownWakeup();
+  mrt->mrtWakeup();
+  controller.startf(3);
   controller.etherRunning();
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  controller.resetInterface();
+  controller.startInput();
+  hostInterface.deliver(words);
+  run(scheduler, cyclesUntilInputPoll(2));
   controller.enableCountdownWakeup();
+  mrt->mrtWakeup();
   controller.etherRunning();
-  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
-  controller.startf(1);
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+  controller.blockEther();
+  controller.enableCountdownWakeup();
+  mrt->mrtWakeup();
   controller.etherRunning();
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }

@@ -91,14 +91,14 @@ TEST_CASE("EthernetFunctions EPFCT gates the interface status as it is before th
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("EthernetFunctions EWFCT sets the countdown wakeup, cleared with the task's wakeup when the Ethernet task next executes") {
+TEST_CASE("EthernetFunctions EWFCT sets the countdown wakeup, which wakes the Ethernet task at the next MRT wakeup and is cleared, with the task's wakeup when nothing else holds it, when the Ethernet task next executes") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
   EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
   EthernetFunctions  functions(&controller);
   controller.reset();
-  controller.startf(1);
   functions.executeF1(EthernetFunctions::EWFCT, 0);
+  controller.mrtWakeupObserver()->mrtWakeup();
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
   functions.executing();
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);

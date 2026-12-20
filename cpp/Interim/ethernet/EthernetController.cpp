@@ -273,8 +273,14 @@ void EthernetController::mrtWakeup() {
 void EthernetController::etherRunning() {
   if (_countdownWakeup) {
     _countdownWakeup = false;
-    blockEther();
+    if (!post() && !inputDataReady()) {
+      blockEther();
+    }
   }
+}
+
+bool EthernetController::inputDataReady() const {
+  return _inputBusy && _fifo.count() >= FIFO_WAKEUP_WORDS;
 }
 
 void EthernetController::wakeEther() {

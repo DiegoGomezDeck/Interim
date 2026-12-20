@@ -62,6 +62,8 @@ private:
 
   bool isBusy() const;
 
+  bool inputDataReady() const;
+
   void transmitFIFO(bool end);
 
   void appendFIFOToOutgoingPacket();
