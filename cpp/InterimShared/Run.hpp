@@ -12,19 +12,20 @@ class Run {
 private:
   static const std::string UDP_CABLE;
 
-  const std::string             _file;
-  const std::string             _name;
-  const std::string             _description;
-  const std::string             _help;
-  const std::string             _screenshot;
-  const std::string             _systemName;
-  const std::string             _controlRAM;
-  const int                     _hostAddress;
-  const std::string             _ethernet;
-  const std::string             _drive0;
-  const std::string             _drive1;
-  const bool                    _featured;
-  const std::vector<RunCommand> _commands;
+  const std::string              _file;
+  const std::string              _name;
+  const std::string              _description;
+  const std::string              _help;
+  const std::string              _screenshot;
+  const std::string              _systemName;
+  const std::string              _controlRAM;
+  const int                      _hostAddress;
+  const std::string              _ethernet;
+  const std::string              _drive0;
+  const std::string              _drive1;
+  const bool                     _featured;
+  const std::vector<RunCommand>  _commands;
+  const std::vector<std::string> _tridents;
 
   static std::string pathIn(const std::string& folder, const std::string& relative);
 
@@ -33,7 +34,7 @@ private:
 public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-      const std::string& drive1, bool featured, const std::vector<RunCommand>& commands);
+      const std::string& drive1, bool featured, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents);
 
   const std::string& file() const;
 
@@ -68,6 +69,10 @@ public:
   bool featured() const;
 
   const std::vector<RunCommand>& commands() const;
+
+  bool hasTridentBoard() const;
+
+  const std::vector<std::string>& tridents() const;
 
   std::string drive0In(const std::string& restricted) const;
 

@@ -12,7 +12,9 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   refuses, in the words both web pages and the iOS app show, one that is not JSON, has no `drive0`, names an unknown
   `system` or `controlRAM`, says a `hostAddress` that is not 1 to 3 octal digits from 1 to 375, an `ethernet` other
   than `none` (the default) or `udp`, says a `featured` other than true or false, or `commands` that are not a list of
-  objects, each with a `label` and a `text`, both strings and not empty. A
+  objects, each with a `label` and a `text`, both strings and not empty, or a `trident0` to `trident7` that is not a
+  string or null; a run that names any of them has a Trident board of 8 drives (`tridents()`), one that names none has
+  none. A
   `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
   turns into RETURN, so a host types it with its paste.
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them

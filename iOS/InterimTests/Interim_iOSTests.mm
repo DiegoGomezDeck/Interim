@@ -40,11 +40,11 @@ static Run xmsmallRun() {
 }
 
 static Run runWithNoPack() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {}, {});
 }
 
 static Run runOnTheCable() {
-  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, {});
+  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, {}, {});
 }
 
 static const int          STEPS_TO_MEASURE      = 21;

@@ -28,6 +28,8 @@ private:
   static const int         DEFAULT_HOST_ADDRESS;
   static const int         ADDRESS_DIGITS;
   static const int         OCTAL;
+  static const std::string TRIDENT;
+  static const int         TRIDENT_DRIVES;
 
   static FlatJSONObject objectOf(const std::string& file, const std::string& json);
 
@@ -43,6 +45,12 @@ private:
   static bool flag(const std::string& file, const FlatJSONObject& run, const std::string& key);
 
   static std::vector<RunCommand> commands(const std::string& file, const FlatJSONObject& run);
+
+  static std::vector<std::string> tridents(const std::string& file, const FlatJSONObject& run);
+
+  static bool hasTridentDrive(const FlatJSONObject& run);
+
+  static std::string trident(const std::string& file, const FlatJSONObject& run, const std::string& key);
 
   static RunCommand command(const std::string& file, const FlatJSONObject& command, int index);
 

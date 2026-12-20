@@ -184,3 +184,29 @@ TEST_CASE("RunJSON says a list where a run gives one for a field that is a text"
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"system\": [], \"drive0\": null}"),
                        "the run x.json says system a list: it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
 }
+
+TEST_CASE("RunJSON gives a run that names any of trident0 to trident7 a Trident board of 8 drives, each with the pack its key names relative to restricted/, a blank pack, or none for null or no key (Trident plan P1)") {
+  const Run run = RunJSON::read("spruce-server-trident.json", "{\"drive0\": \"disks/diablo/good/spruce-server.dsk\", \"trident0\": \"disks/trident/spruce-server.dsk300\", "
+                                                              "\"trident1\": null, \"trident7\": \"blank T-80\"}");
+  CHECK(run.hasTridentBoard());
+  CHECK(run.tridents() == std::vector<std::string>({"disks/trident/spruce-server.dsk300", "", "", "", "", "", "", "blank T-80"}));
+}
+
+TEST_CASE("RunJSON gives a run with only null Trident drives a Trident board with every drive empty") {
+  const Run run = RunJSON::read("x.json", "{\"drive0\": null, \"trident3\": null}");
+  CHECK(run.hasTridentBoard());
+  CHECK(run.tridents() == std::vector<std::string>(8, ""));
+}
+
+TEST_CASE("RunJSON gives a run that names no Trident drive no Trident board, as the standard Alto and every run before the Trident") {
+  const Run run = RunJSON::read("bare.json", BARE_RUN);
+  CHECK_FALSE(run.hasTridentBoard());
+  CHECK(run.tridents().empty());
+}
+
+TEST_CASE("RunJSON refuses a Trident drive that is neither a pack nor null, as it refuses a system that is not a name") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"trident2\": true}"),
+                       "the run x.json says trident2 true: it names a Trident pack, or null", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"trident0\": []}"),
+                       "the run x.json says trident0 a list: it names a Trident pack, or null", std::invalid_argument);
+}

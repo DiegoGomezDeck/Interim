@@ -23,6 +23,8 @@ const std::string RunJSON::LAST_HOST            = "375";
 const int         RunJSON::DEFAULT_HOST_ADDRESS = 042;
 const int         RunJSON::ADDRESS_DIGITS       = 3;
 const int         RunJSON::OCTAL                = 8;
+const std::string RunJSON::TRIDENT              = "trident";
+const int         RunJSON::TRIDENT_DRIVES       = 8;
 
 Run RunJSON::read(const std::string& file, const std::string& json) {
   const FlatJSONObject run = objectOf(file, json);
@@ -41,7 +43,8 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              run.textOr("drive0", NONE),
              run.textOr("drive1", NONE),
              flag(file, run, "featured"),
-             commands(file, run));
+             commands(file, run),
+             tridents(file, run));
 }
 
 FlatJSONObject RunJSON::objectOf(const std::string& file, const std::string& json) {
@@ -111,6 +114,33 @@ std::vector<RunCommand> RunJSON::commands(const std::string& file, const FlatJSO
     commands.push_back(command(file, listed[SharedConversions::toIndex(index)], index));
   }
   return commands;
+}
+
+std::vector<std::string> RunJSON::tridents(const std::string& file, const FlatJSONObject& run) {
+  std::vector<std::string> tridents;
+  if (!hasTridentDrive(run)) {
+    return tridents;
+  }
+  for (int drive = 0; drive < TRIDENT_DRIVES; drive++) {
+    tridents.push_back(trident(file, run, TRIDENT + std::to_string(drive)));
+  }
+  return tridents;
+}
+
+bool RunJSON::hasTridentDrive(const FlatJSONObject& run) {
+  for (int drive = 0; drive < TRIDENT_DRIVES; drive++) {
+    if (run.has(TRIDENT + std::to_string(drive))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+std::string RunJSON::trident(const std::string& file, const FlatJSONObject& run, const std::string& key) {
+  if (run.isBoolean(key) || run.isList(key)) {
+    throw std::invalid_argument("the run " + file + " says " + key + " " + saidOf(run, key) + ": it names a Trident pack, or null");
+  }
+  return run.textOr(key, NONE);
 }
 
 RunCommand RunJSON::command(const std::string& file, const FlatJSONObject& command, int index) {

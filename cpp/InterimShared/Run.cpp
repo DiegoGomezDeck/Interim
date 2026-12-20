@@ -5,7 +5,7 @@ const std::string Run::UDP_CABLE = "udp";
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-         const std::string& drive1, bool featured, const std::vector<RunCommand>& commands) :
+         const std::string& drive1, bool featured, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents) :
   _file(file),
   _name(name),
   _description(description),
@@ -18,7 +18,8 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _drive0(drive0),
   _drive1(drive1),
   _featured(featured),
-  _commands(commands)
+  _commands(commands),
+  _tridents(tridents)
 {
 }
 
@@ -88,6 +89,14 @@ bool Run::featured() const {
 
 const std::vector<RunCommand>& Run::commands() const {
   return _commands;
+}
+
+bool Run::hasTridentBoard() const {
+  return !_tridents.empty();
+}
+
+const std::vector<std::string>& Run::tridents() const {
+  return _tridents;
 }
 
 std::string Run::drive0In(const std::string& restricted) const {
