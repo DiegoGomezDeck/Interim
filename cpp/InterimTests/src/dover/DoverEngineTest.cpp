@@ -104,3 +104,14 @@ TEST_CASE("DoverEngine feeds a sheet again when a PrintRequest comes during the 
   scanLines(engine, CYCLE_SCAN_LINES * runoutCycles);
   CHECK(engine.printMode());
 }
+
+TEST_CASE("DoverEngine runs out after the cold-start cycle when no second PrintRequest comes: PrintMode goes off 9 page cycles after CS-5(0), the cold-start cycle and the 8 of the runout (Orbit guide 3.2: shut-down 'whenever it fails to receive a PrintRequest in time'; ContrAlto 2 DoverROS)") {
+  const int   cycles = 9;
+  DoverEngine engine;
+  printRequest(engine);
+  scanLines(engine, BEFORE_CS5);
+  scanLines(engine, CYCLE_SCAN_LINES * cycles - 1);
+  CHECK(engine.printMode());
+  engine.scanLine();
+  CHECK_FALSE(engine.printMode());
+}

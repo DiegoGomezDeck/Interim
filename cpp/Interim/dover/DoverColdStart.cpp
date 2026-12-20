@@ -10,6 +10,8 @@ void DoverColdStart::printRequest(DoverEngine* engine) {
 void DoverColdStart::endOfCycle(DoverEngine* engine) {
   if (engine->sheetRequested()) {
     engine->innerLoop();
+  } else {
+    engine->runout();
   }
 }
 
