@@ -291,9 +291,6 @@ int Processor::nextModifier(const MicroInstruction& instruction, unsigned short 
 
 unsigned short Processor::bus(const MicroInstruction& instruction, Task task) {
   const unsigned short word = gatedSources(instruction, task);
-  if (!instruction.hasTaskSpecificF1()) {
-    return word;
-  }
   return Word16::fromInt(word & taskSpecificFunctions(task)->busAND(instruction));
 }
 

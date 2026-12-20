@@ -9,6 +9,7 @@
 class TaskSpecificFunctionsSpy : public TaskSpecificFunctions {
 private:
   unsigned short   _busSource;
+  unsigned short   _busAND;
   SpecialFunction1 _f1;
   unsigned short   _f1Bus;
   int              _blocks;
@@ -18,6 +19,7 @@ private:
 public:
   explicit TaskSpecificFunctionsSpy(unsigned short busSource) :
   _busSource(busSource),
+  _busAND(0177777),
   _f1(SpecialFunction1::NONE),
   _f1Bus(0),
   _blocks(0),
@@ -58,8 +60,12 @@ public:
     return _f1Bus;
   }
 
+  void andOntoTheBus(unsigned short word) {
+    _busAND = word;
+  }
+
   unsigned short busAND(const MicroInstruction& instruction) override {
-    return 0177777;
+    return _busAND;
   }
 
   void executeF1(SpecialFunction1 f1, unsigned short bus) override {

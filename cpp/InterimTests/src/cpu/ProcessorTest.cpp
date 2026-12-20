@@ -1629,6 +1629,24 @@ TEST_CASE("Processor gives a task-specific F1 and the BUS to the running task's 
   CHECK(functions.f1Bus() == word);
 }
 
+TEST_CASE("Processor ANDs the running task's busAND onto the BUS for every instruction, not only a task-specific F1: the Trident's STATUS is F2 10B and ANDs its status before the ALU (TriConBody.mu STATUS, nSTATUS 'for Bus ANDing'; manual 2.1)") {
+  const int                  r5     = 5;
+  const unsigned short       word   = 0123456;
+  const unsigned short       status = 0070707;
+  const SpecialFunction2     f2     = SpecialFunction2::TASK_SPECIFIC_10;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+  memory.store(KSEC_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, f2, KEEP, LOAD));
+  XMMainMemory             mainMemory(&NO_DEVICES);
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  functions.andOntoTheBus(status);
+  processor.connect(Task::KSEC, &functions);
+  processor.loadableRegisters().loadR(r5, word);
+  runFirstKSECInstruction(processor);
+  CHECK(processor.registers().l() == (word & status));
+}
+
 TEST_CASE("Processor signals BLOCK to the running task's functions: its device removes the wakeup (manual 2.4)") {
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
