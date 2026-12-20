@@ -12,6 +12,9 @@
 #include "disk/DiskStrobon.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/DiskWordTime.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
@@ -139,6 +142,8 @@ public:
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 
+  void addEventsTo(ScheduledEvents* events);
+
   void reset();
 
   unsigned short kstat() const;
@@ -196,6 +201,10 @@ public:
   void endReadyOneShot();
 
   void endSeek(DiskUnit unit);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

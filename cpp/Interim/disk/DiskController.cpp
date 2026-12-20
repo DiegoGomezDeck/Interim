@@ -65,6 +65,17 @@ void DiskController::loadPack(DiskUnit unit, DiskPack* pack) {
   changed->loadPack(pack);
 }
 
+void DiskController::addEventsTo(ScheduledEvents* events) {
+  events->add(&_sectorPulse);
+  events->add(&_wordTime);
+  events->add(&_carry);
+  events->add(&_seclateTime);
+  events->add(&_readyOneShotEnd);
+  events->add(&_drive0SeekEnd);
+  events->add(&_drive1SeekEnd);
+  events->add(&_strobonTime);
+}
+
 void DiskController::reset() {
   _sectorPulse.connect(this);
   _wordTime.connect(this);
@@ -383,4 +394,62 @@ void DiskController::setKSTAT(unsigned short bits) {
 
 void DiskController::clearKSTAT(unsigned short bits) {
   _kstat = Word16::fromInt(_kstat & ~bits);
+}
+
+void DiskController::saveTo(SnapshotWriter* writer) const {
+  _drive0.saveTo(writer);
+  _drive1.saveTo(writer);
+  writer->writeBool(_selectedDrive == &_drive1);
+  writer->writeInt(_sector);
+  writer->writeInt(_sectorWordTime);
+  writer->writeWord(_kstat);
+  writer->writeBool(_seclate);
+  writer->writeBool(_seclateEnabled);
+  writer->writeBool(_readyOneShot);
+  writer->writeBool(_xferoff);
+  writer->writeBool(_wdinhib);
+  writer->writeBool(_bclksrc);
+  writer->writeBool(_wffo);
+  writer->writeBool(_sendadr);
+  writer->writeBool(_bitCounterEnabled);
+  writer->writeBool(_wdinit);
+  writer->writeBool(_kdataLoaded);
+  writer->writeBool(_syncWordWritten);
+  writer->writeWord(_inputData);
+  writer->writeWord(_kdata);
+  writer->writeWord(_kadr);
+  writer->writeInt(_record);
+  writer->writeBool(_dataTransfer);
+  writer->writeBool(_strobon);
+  writer->writeBool(_restore);
+  writer->writeText(_fault);
+}
+
+void DiskController::restoreFrom(SnapshotReader* reader) {
+  _drive0.restoreFrom(reader);
+  _drive1.restoreFrom(reader);
+  _selectedDrive     = reader->readBool() ? &_drive1 : &_drive0;
+  _sector            = reader->readInt();
+  _sectorWordTime    = reader->readInt();
+  _kstat             = reader->readWord();
+  _seclate           = reader->readBool();
+  _seclateEnabled    = reader->readBool();
+  _readyOneShot      = reader->readBool();
+  _xferoff           = reader->readBool();
+  _wdinhib           = reader->readBool();
+  _bclksrc           = reader->readBool();
+  _wffo              = reader->readBool();
+  _sendadr           = reader->readBool();
+  _bitCounterEnabled = reader->readBool();
+  _wdinit            = reader->readBool();
+  _kdataLoaded       = reader->readBool();
+  _syncWordWritten   = reader->readBool();
+  _inputData         = reader->readWord();
+  _kdata             = reader->readWord();
+  _kadr              = reader->readWord();
+  _record            = reader->readInt();
+  _dataTransfer      = reader->readBool();
+  _strobon           = reader->readBool();
+  _restore           = reader->readBool();
+  _fault             = reader->readText();
 }

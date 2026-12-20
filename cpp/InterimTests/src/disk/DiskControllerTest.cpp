@@ -5,7 +5,13 @@
 #include "disk/DiskUnit.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
+
+#include <stddef.h>
 
 
 TEST_CASE("DiskController reset wakes KSEC before any sector pulse, as RESET' sets STSKENA, the sector task's wakeup flip-flop 22b (schematic as SALTO disk.c and MAME a2disk.cpp give it), so KSEC's code at 4 clears KBLK before the emulator's boot sets it (AltoIICode3.mu KSEC, DiskBoot)") {
@@ -1087,4 +1093,128 @@ TEST_CASE("DiskController leaves NOTRDY clear and KSEC asleep when the pack of t
   controller.loadPack(DiskUnit::DP1, &otherPack);
   CHECK(controller.kstat() == sector1Clear);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+class DiskRig {
+public:
+  DiskPackFake    pack0;
+  DiskPackFake    pack1;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller;
+  ScheduledEvents events;
+
+  DiskRig() :
+  pack0(),
+  pack1(),
+  scheduler(),
+  wakeups(),
+  controller(&scheduler, &wakeups),
+  events()
+  {
+    controller.loadPack(DiskUnit::DP0, &pack0);
+    controller.loadPack(DiskUnit::DP1, &pack1);
+    controller.reset();
+    controller.addEventsTo(&events);
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    scheduler.saveTo(writer, &events);
+    wakeups.saveTo(writer);
+    controller.saveTo(writer);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    scheduler.restoreFrom(reader, &events);
+    wakeups.restoreFrom(reader);
+    controller.restoreFrom(reader);
+  }
+};
+
+TEST_CASE("DiskController restored from a snapshot with its Scheduler and wakeups runs on as the one saved: both drives seeking, KSTAT, KADR, KDATA, the sector, its word time and the disk events waiting") {
+  const unsigned short dp0Cylinder4     = 4 << 3;
+  const unsigned short dp1Cylinder2     = (2 << 3) | 02;
+  const unsigned short sendadr          = 02000;
+  const int            savedCycles      = 30000;
+  const int            step             = 1000;
+  const int            fourTracksCycles = 189412;
+  DiskRig              saved;
+  DiskRig              restored;
+  saved.controller.loadKCOMM(sendadr);
+  saved.controller.loadKDATA(dp0Cylinder4);
+  saved.controller.loadKADR(0);
+  saved.controller.strobe();
+  saved.controller.loadKDATA(dp1Cylinder2);
+  saved.controller.loadKADR(0);
+  saved.controller.strobe();
+  run(saved.scheduler, savedCycles);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved.controller, restored.controller));
+  for (int cycles = 0; cycles < fourTracksCycles; cycles += step) {
+    run(saved.scheduler, step);
+    run(restored.scheduler, step);
+    REQUIRE(restored.controller.kstat() == saved.controller.kstat());
+    REQUIRE(restored.controller.kdata() == saved.controller.kdata());
+    REQUIRE(restored.controller.swrnrdy() == saved.controller.swrnrdy());
+    REQUIRE(restored.wakeups.hasWakeup(Task::KSEC) == saved.wakeups.hasWakeup(Task::KSEC));
+  }
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DiskController restored from a snapshot taken between a word time and its carry sets DATALATE at the carry, as the one saved, when KWD has not BLOCKed: the carry waiting (216389H sheet 17)") {
+  const int            firstWordCycle = 57;
+  const int            savedCycles    = firstWordCycle + 1;
+  const int            lateCycle      = 110;
+  const unsigned short transferNow    = 04000;
+  const unsigned short dataLate       = 020;
+  DiskRig              saved;
+  DiskRig              restored;
+  saved.scheduler.cycle();
+  saved.controller.disableSeclate();
+  saved.controller.loadKCOMM(transferNow);
+  run(saved.scheduler, firstWordCycle);
+  REQUIRE(saved.wakeups.hasWakeup(Task::KWD));
+  SnapshotCopy::copy(saved, &restored);
+  run(restored.scheduler, lateCycle - savedCycles - 1);
+  CHECK((restored.controller.kstat() & dataLate) == 0);
+  restored.scheduler.cycle();
+  CHECK((restored.controller.kstat() & dataLate) == dataLate);
+}
+
+TEST_CASE("DiskController restored from a snapshot while the ready one-shot a CLRSTAT triggered runs, the selected drive having no pack, wakes KSEC by ERRWAKE only when the one-shot ends, BLOCKing before it, as the one saved: the one-shot and its end waiting (216389H sheet 16)") {
+  const unsigned short a14               = 02;
+  const int            savedCycles       = 6000;
+  const int            readyOneShotCycle = 12177;
+  DiskRig              saved;
+  DiskRig              restored;
+  saved.controller.loadPack(DiskUnit::DP1, NULL);
+  restored.controller.loadPack(DiskUnit::DP1, NULL);
+  saved.scheduler.cycle();
+  saved.controller.disableSeclate();
+  saved.controller.loadKDATA(a14);
+  saved.controller.loadKADR(0);
+  saved.controller.clrstat();
+  saved.controller.blockKSEC();
+  run(saved.scheduler, savedCycles);
+  SnapshotCopy::copy(saved, &restored);
+  saved.controller.blockKSEC();
+  restored.controller.blockKSEC();
+  run(saved.scheduler, readyOneShotCycle - savedCycles - 1);
+  run(restored.scheduler, readyOneShotCycle - savedCycles - 1);
+  CHECK(restored.wakeups.highestPriorityTask() == Task::EMULATOR);
+  saved.scheduler.cycle();
+  restored.scheduler.cycle();
+  CHECK(saved.wakeups.highestPriorityTask() == Task::KSEC);
+  CHECK(restored.wakeups.highestPriorityTask() == Task::KSEC);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DiskController restored from a snapshot of a faulted DiskController has the same fault") {
+  DiskRig saved;
+  DiskRig restored;
+  saved.controller.strobe();
+  REQUIRE(saved.controller.hasFault());
+  SnapshotCopy::copy(saved.controller, &restored.controller);
+  CHECK(restored.controller.hasFault());
+  CHECK(restored.controller.fault() == saved.controller.fault());
 }
