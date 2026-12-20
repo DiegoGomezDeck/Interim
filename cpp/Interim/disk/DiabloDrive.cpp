@@ -14,9 +14,10 @@ DiabloDrive::DiabloDrive() :
   _sector(0),
   _modified(false)
 {
-  for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
-    _words[wordTime] = NO_WORD;
+  for (int record = 0; record < RECORDS; record++) {
+    _syncWordTimes[record] = syncWordTime((DiskRecord) record);
   }
+  clearWords();
 }
 
 int DiabloDrive::syncWordTime(DiskRecord record) {
@@ -120,22 +121,38 @@ void DiabloDrive::loadSector() {
   if (!isLoaded()) {
     return;
   }
+  clearWords();
   loadRecord(DiskRecord::HEADER);
   loadRecord(DiskRecord::LABEL);
   loadRecord(DiskRecord::DATA);
 }
 
+void DiabloDrive::clearWords() {
+  for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
+    _words[wordTime] = NO_WORD;
+  }
+}
+
 void DiabloDrive::loadRecord(DiskRecord record) {
-  const int sync     = syncWordTime(record);
-  const int words    = wordsOf(record);
-  int       checksum = CHECKSUM_SEED;
-  _words[sync]       = SYNC_WORD;
+  const int sync               = syncWordTime(record);
+  const int words              = wordsOf(record);
+  int       checksum           = CHECKSUM_SEED;
+  _syncWordTimes[(int) record] = sync;
+  _words[sync]                 = SYNC_WORD;
   for (int index = 0; index < words; index++) {
     const unsigned short word = _pack->read(_cylinder, _head, _sector, record, words - 1 - index);
     _words[sync + 1 + index] = word;
     checksum ^= word;
   }
   _words[sync + 1 + words] = Word16::fromInt(checksum);
+}
+
+void DiabloDrive::startRecord(DiskRecord record, int syncWordTime) {
+  if (!isLoaded() || syncWordTime + 1 + wordsOf(record) >= WORD_TIMES) {
+    return;
+  }
+  _syncWordTimes[(int) record] = syncWordTime;
+  _words[syncWordTime]         = SYNC_WORD;
 }
 
 void DiabloDrive::write(int wordTime, unsigned short word) {
@@ -148,13 +165,13 @@ void DiabloDrive::write(int wordTime, unsigned short word) {
   _modified = true;
 }
 
-bool DiabloDrive::isRecordWord(int wordTime) {
+bool DiabloDrive::isRecordWord(int wordTime) const {
   return isRecordWordOf(wordTime, DiskRecord::HEADER) || isRecordWordOf(wordTime, DiskRecord::LABEL) ||
          isRecordWordOf(wordTime, DiskRecord::DATA);
 }
 
-bool DiabloDrive::isRecordWordOf(int wordTime, DiskRecord record) {
-  const int sync = syncWordTime(record);
+bool DiabloDrive::isRecordWordOf(int wordTime, DiskRecord record) const {
+  const int sync = _syncWordTimes[(int) record];
   return wordTime > sync && wordTime <= sync + 1 + wordsOf(record);
 }
 
@@ -169,7 +186,7 @@ void DiabloDrive::commitSector() {
 }
 
 void DiabloDrive::commitRecord(DiskRecord record) {
-  const int sync  = syncWordTime(record);
+  const int sync  = _syncWordTimes[(int) record];
   const int words = wordsOf(record);
   for (int index = 0; index < words; index++) {
     _pack->write(_cylinder, _head, _sector, record, words - 1 - index, _words[sync + 1 + index]);
@@ -183,6 +200,9 @@ void DiabloDrive::saveTo(SnapshotWriter* writer) const {
   writer->writeInt(_head);
   writer->writeInt(_sector);
   writer->writeBool(_modified);
+  for (int record = 0; record < RECORDS; record++) {
+    writer->writeInt(_syncWordTimes[record]);
+  }
   for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
     writer->writeWord(_words[wordTime]);
   }
@@ -195,6 +215,9 @@ void DiabloDrive::restoreFrom(SnapshotReader* reader) {
   _head                = reader->readInt();
   _sector              = reader->readInt();
   _modified            = reader->readBool();
+  for (int record = 0; record < RECORDS; record++) {
+    _syncWordTimes[record] = reader->readInt();
+  }
   for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
     _words[wordTime] = reader->readWord();
   }

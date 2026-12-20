@@ -23,6 +23,7 @@ private:
   static const unsigned short NO_WORD                         = 0;
   static const long long      SEEK_SETTLING_NANOSECONDS       = 15000000;
   static const long long      SEEK_NANOSECONDS_PER_ROOT_TRACK = 8600000;
+  static const int            RECORDS                         = 3;
 
   DiskPack*       _pack;
   int             _cylinder;
@@ -31,9 +32,12 @@ private:
   int             _head;
   int             _sector;
   bool            _modified;
+  int             _syncWordTimes[RECORDS];
   unsigned short  _words[WORD_TIMES];
 
   void loadSector();
+
+  void clearWords();
 
   void loadRecord(DiskRecord record);
 
@@ -41,9 +45,9 @@ private:
 
   void commitRecord(DiskRecord record);
 
-  static bool isRecordWord(int wordTime);
+  bool isRecordWord(int wordTime) const;
 
-  static bool isRecordWordOf(int wordTime, DiskRecord record);
+  bool isRecordWordOf(int wordTime, DiskRecord record) const;
 
   static long long squareRoot(long long number);
 
@@ -77,6 +81,8 @@ public:
   void selectSector(int sector);
 
   unsigned short read(int wordTime) const;
+
+  void startRecord(DiskRecord record, int syncWordTime);
 
   void write(int wordTime, unsigned short word);
 

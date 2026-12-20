@@ -147,6 +147,50 @@ TEST_CASE("DiabloDrive writes a word time of the record words and checksums of t
   CHECK(drive.read(dataSync)      == syncWord);
 }
 
+TEST_CASE("DiabloDrive starts a record where the controller writes its sync word, as the controller writes the sync word and the record in the word times KDATA_ gives them and nothing moves them to a fixed place (216389H sheet 12; AltoIICode3.mu KWD): a header started at word time 46 reads its sync word there and takes the record words written at 47 and 48, while the label stays at 58") {
+  const int            headerSync = 46;
+  const int            labelSync  = 58;
+  const unsigned short syncWord   = 1;
+  const unsigned short lastWord   = 0123456;
+  const unsigned short firstWord  = 0154321;
+  DiskPackFake         pack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  drive.startRecord(DiskRecord::HEADER, headerSync);
+  drive.write(headerSync + 1, lastWord);
+  drive.write(headerSync + 2, firstWord);
+  CHECK(drive.read(headerSync)     == syncWord);
+  CHECK(drive.read(headerSync + 1) == lastWord);
+  CHECK(drive.read(headerSync + 2) == firstWord);
+  CHECK(drive.read(labelSync)      == syncWord);
+}
+
+TEST_CASE("DiabloDrive commits a record from where the controller wrote its sync word: a header started at word time 9 reaches the pack with the words written at 10 and 11") {
+  const int            headerSync = 9;
+  const unsigned short lastWord   = 0123456;
+  const unsigned short firstWord  = 0154321;
+  DiskPackFake         pack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  drive.startRecord(DiskRecord::HEADER, headerSync);
+  drive.write(headerSync + 1, lastWord);
+  drive.write(headerSync + 2, firstWord);
+  drive.selectSector(1);
+  CHECK(pack.read(0, 0, 0, DiskRecord::HEADER, 1) == lastWord);
+  CHECK(pack.read(0, 0, 0, DiskRecord::HEADER, 0) == firstWord);
+}
+
+TEST_CASE("DiabloDrive presents the gaps of each sector it loads as 0, whatever records the controller started in the sector before: a header started at word time 9 leaves no sync word at 9 in the next sector") {
+  const int            headerSync = 9;
+  const unsigned short zero       = 0;
+  DiskPackFake         pack;
+  DiabloDrive          drive;
+  drive.loadPack(&pack);
+  drive.startRecord(DiskRecord::HEADER, headerSync);
+  drive.selectSector(1);
+  CHECK(drive.read(headerSync) == zero);
+}
+
 TEST_CASE("DiabloDrive commits the written record words to the pack, last word first, when another sector comes under the head, and computes the checksum anew from them (ContrAlto 2)") {
   const int            labelSync = 58;
   const unsigned short word      = 0123456;
@@ -237,4 +281,23 @@ TEST_CASE("DiabloDrive restored from a snapshot has its arm, head, sector and se
   CHECK(restored.cylinder() == 7);
   CHECK(restoredPack.read(5, 1, 3, DiskRecord::DATA, 255) == written);
   CHECK(savedPack.read(5, 1, 3, DiskRecord::DATA, 255) != written);
+}
+
+TEST_CASE("DiabloDrive restored from a snapshot commits each record from where the controller wrote its sync word, as saved: a header started at word time 9 reaches its own pack with the words written at 10 and 11") {
+  const int            headerSync = 9;
+  const unsigned short lastWord   = 0123456;
+  const unsigned short firstWord  = 0154321;
+  DiskPackFake         savedPack;
+  DiskPackFake         restoredPack;
+  DiabloDrive          saved;
+  DiabloDrive          restored;
+  saved.loadPack(&savedPack);
+  restored.loadPack(&restoredPack);
+  saved.startRecord(DiskRecord::HEADER, headerSync);
+  saved.write(headerSync + 1, lastWord);
+  saved.write(headerSync + 2, firstWord);
+  SnapshotCopy::copy(saved, &restored);
+  restored.selectSector(1);
+  CHECK(restoredPack.read(0, 0, 0, DiskRecord::HEADER, 1) == lastWord);
+  CHECK(restoredPack.read(0, 0, 0, DiskRecord::HEADER, 0) == firstWord);
 }

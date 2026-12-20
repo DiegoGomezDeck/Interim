@@ -826,6 +826,38 @@ TEST_CASE("DiskController writing a record with WFFO set starts when KDATA_ give
   CHECK(pack.read(0, 0, sector1, DiskRecord::HEADER, 0) == firstWord);
 }
 
+TEST_CASE("DiskController leaves the word clock running when KDATA_ gives the sync word while writing, as nothing but SECLATE and WFFO touches the bit counter A69 (216389H sheet 12): a header written from the first word time after SECLATE, its sync word going out in word time 9, is followed in the same sector by the header the pack held at word time 44, which a read then finds, while Interim 62af764 jumped the word clock to word time 44, ContrAlto 2's write cheat, and read the label instead") {
+  const int            sector1     = 1;
+  const unsigned short writeHeader = 0200;
+  const unsigned short readAll     = 0;
+  const unsigned short transferNow = 04000;
+  const unsigned short syncWord    = 1;
+  const unsigned short lastWord    = 0123456;
+  const unsigned short firstWord   = 0154321;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.blockKSEC();
+  controller.loadKADR(writeHeader);
+  controller.loadKDATA(syncWord);
+  controller.loadKCOMM(transferNow);
+  nextWordTime(scheduler, wakeups, controller);
+  controller.loadKDATA(lastWord);
+  nextWordTime(scheduler, wakeups, controller);
+  controller.loadKDATA(firstWord);
+  nextWordTime(scheduler, wakeups, controller);
+  controller.loadKADR(readAll);
+  controller.loadKCOMM(readAll);
+  while (controller.kdata() == firstWord) {
+    scheduler.cycle();
+  }
+  CHECK(controller.kdata() == DiskPackFake::word(0, 0, sector1, DiskRecord::HEADER, 1));
+}
+
 TEST_CASE("DiskController _KDATA gives back, while writing, the word KDATA_ loaded at the word time after it (ContrAlto 2)") {
   const unsigned short writeHeader = 0200;
   const unsigned short transferNow = 04000;

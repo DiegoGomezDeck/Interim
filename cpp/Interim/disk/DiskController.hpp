@@ -121,6 +121,8 @@ private:
 
   void startRecordWrite();
 
+  int outgoingWordTime() const;
+
   bool stskena() const;
 
   bool wdtskena() const;

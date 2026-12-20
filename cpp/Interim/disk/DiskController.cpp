@@ -319,7 +319,7 @@ void DiskController::wordTime(long long skew) {
   spinDisk();
   _sectorWordTime++;
   _wordTimesLeft--;
-  if (_wordTimesLeft > 0 && _sectorWordTime < DiabloDrive::WORD_TIMES) {
+  if (_wordTimesLeft > 0) {
     _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
     _scheduler->schedule(&_carry, CARRY_NANOSECONDS - skew);
   }
@@ -359,15 +359,19 @@ void DiskController::writeWord() {
     _kdataLoaded = false;
   }
   if (_syncWordWritten) {
-    _selectedDrive->write(_sectorWordTime, _kdata);
+    _selectedDrive->write(outgoingWordTime(), _kdata);
   }
 }
 
 void DiskController::startRecordWrite() {
   _syncWordWritten = true;
   if (_record != LAST_RECORD) {
-    _sectorWordTime = DiabloDrive::syncWordTime((DiskRecord) _record);
+    _selectedDrive->startRecord((DiskRecord) _record, outgoingWordTime());
   }
+}
+
+int DiskController::outgoingWordTime() const {
+  return _sectorWordTime + 1;
 }
 
 void DiskController::carry() {
