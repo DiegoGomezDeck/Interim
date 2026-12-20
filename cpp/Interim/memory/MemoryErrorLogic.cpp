@@ -19,6 +19,9 @@ void MemoryErrorLogic::connectPARTWakeup(PARTWakeup* wakeup) {
 }
 
 void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord, unsigned short checkBits) {
+  if (!clocksHLATCH()) {
+    return;
+  }
   const int  syndrome    = HammingCode::syndrome(doubleWord, checkBits);
   const bool parityError = HammingCode::parityError(doubleWord, checkBits);
   const bool failed      = syndrome != NO_SYNDROME || parityError;
@@ -28,6 +31,10 @@ void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord,
   }
   _mear = Word16::fromInt(address);
   _mesr = errorStatus(checkBits, parityError, syndrome, bank);
+}
+
+bool MemoryErrorLogic::clocksHLATCH() const {
+  return (_mecr & ERROR_CORRECTION) != 0;
 }
 
 bool MemoryErrorLogic::holdsError() const {

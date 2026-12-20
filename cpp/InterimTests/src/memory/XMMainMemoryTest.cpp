@@ -286,6 +286,39 @@ TEST_CASE("XMMainMemory corrects a single-bit error on fetch when MECR[14] is on
   CHECK(memory.read(mecr) == zero);
 }
 
+TEST_CASE("XMMainMemory with MECR[14] zero has no HLATCH: MEAR and MESR stop following references and a failing one latches no error and wakes no task, whatever MECR[12] and MECR[13] enable (AIM 217173E sheet 12 A58 HLATCH, NOR of ERC(10) and REFCYCLE)") {
+  const int            mear      = 0177024;
+  const int            mesr      = 0177025;
+  const int            mecr      = 0177026;
+  const unsigned short allOnes   = 0177777;
+  const unsigned short noHLATCH  = 0177761;
+  const int            latched   = 01234;
+  const int            unlatched = 02345;
+  const int            doubled   = 03456;
+  const unsigned short word      = 0123456;
+  const unsigned short bits5And6 = 0003000;
+  PARTWakeupSpy        part;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.connectPARTWakeup(&part);
+  memory.write(latched, word);
+  memory.write(doubled, word);
+  memory.boards()->write(doubled, word ^ bits5And6);
+  memory.reference(latched, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  const unsigned short status = memory.read(mesr);
+  memory.write(mecr, noHLATCH);
+  memory.reference(unlatched, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  CHECK(memory.read(mear) == latched);
+  CHECK(memory.read(mesr) == status);
+  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(memory.read(mear) == latched);
+  CHECK(memory.read(mesr) == status);
+  CHECK(part.wakeups() == 0);
+  memory.write(mecr, allOnes);
+  memory.reference(unlatched, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  CHECK(memory.read(mear) == unlatched);
+}
+
 TEST_CASE("XMMainMemory merges a store with the other word of the double word as a fetch would deliver it, corrected while MECR[14] is one, and writes fresh check bits for both (manual 2.3 rule c, Alto II; DIM 217174E read-modify-write)") {
   const int            mecr         = 0177026;
   const unsigned short noCorrection = 0177775;

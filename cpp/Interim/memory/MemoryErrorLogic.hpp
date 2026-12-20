@@ -32,6 +32,8 @@ private:
 
   static unsigned short errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank);
 
+  bool clocksHLATCH() const;
+
   bool holdsError() const;
 
   bool wakesPARTOn(bool parityError) const;
