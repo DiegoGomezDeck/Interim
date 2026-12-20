@@ -3,7 +3,7 @@
 
 #include "cpu/AltoIIConstantPROMs.hpp"
 #include "cpu/AltoIIMicrocodePROMs.hpp"
-#include "cpu/NewDispatchPROMChip.hpp"
+#include "cpu/OldDispatchPROMChip.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoSystem.hpp"
 
@@ -12,7 +12,7 @@ class AltoIIXMSystem : public AltoSystem {
 private:
   const AltoIIMicrocodePROMs _microcodePROMs;
   const AltoIIConstantPROMs  _constantPROMs;
-  const NewDispatchPROMChip  _dispatchPROMChip;
+  const OldDispatchPROMChip  _dispatchPROMChip;
   const AltoIIXMSystemType   _systemType;
 
 public:

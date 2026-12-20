@@ -89,7 +89,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   not with 1K) when `restricted/disks/diablo/good/` has the packs; with the Alto I PROMs and `music.dsk`, a run of the
   Alto I fetches `ROM/AltoI/` and boots, and `runs/music.json` plays its music (DAC samples) when the test types what
   its help says; with or without them, no run, a missing or wrong run, missing
-  PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.NEW` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
+  PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher, its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
@@ -252,7 +252,8 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 
 The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
 `AltoI/00_23.BIN`... `37_23.BIN` and `C0_23.BIN`... `C3_23.BIN`, as `Module.systemPROMs` names them) and the dispatch
-PROM it names as `dispatch`: `ACSOURCE.NEW`, the Alto I's DP14, for both.
+PROM it names as `dispatch`: `ACSOURCE.OLD`, the Alto II 2KCTL.U3, for the Alto II XM, and `ACSOURCE.NEW`, the Alto I's DP14,
+for the Alto I.
 
 ### The URL
 

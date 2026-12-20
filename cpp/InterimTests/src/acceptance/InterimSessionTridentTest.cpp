@@ -25,13 +25,14 @@ static const bool WITHOUT_IFS = !AltoIIPROMs::present() || !AltoIIDisks::goodDia
 
 class AltoIIXMPROMs : public PROMImages {
 private:
-  static constexpr const char* DISPATCH_PROM = "ACSOURCE.NEW";
+  static constexpr const char* NEW_DISPATCH_PROM = "ACSOURCE.NEW";
+  static constexpr const char* OLD_DISPATCH_PROM = "ACSOURCE.OLD";
 
   const PROMImageFiles _altoII;
   const PROMImageFiles _dispatch;
 
   const PROMImageFiles& filesOf(const std::string& prom) const {
-    return prom == DISPATCH_PROM ? _dispatch : _altoII;
+    return prom == NEW_DISPATCH_PROM || prom == OLD_DISPATCH_PROM ? _dispatch : _altoII;
   }
 
 public:

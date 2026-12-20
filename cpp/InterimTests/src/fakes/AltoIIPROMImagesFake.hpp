@@ -36,7 +36,7 @@ private:
     for (const char* prom : constantPROMs) {
       proms.erase(prom, CONSTANT_WORDS);
     }
-    proms.erase("ACSOURCE.NEW", DISPATCH_WORDS);
+    proms.erase("ACSOURCE.OLD", DISPATCH_WORDS);
     return proms;
   }
 

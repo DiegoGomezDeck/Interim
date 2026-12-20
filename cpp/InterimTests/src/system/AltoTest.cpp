@@ -48,6 +48,25 @@ TEST_CASE("Alto wires on its backplane the Ethernet host address it is given, wh
   CHECK(alto.machine()->processor().registers().l() == bus);
 }
 
+TEST_CASE("Alto built as an Alto II XM dispatches from ACSOURCE.OLD, the 2KCTL.U3 of the Alto II 2K control board (CM-54), and not from ACSOURCE.NEW, the Alto I DP14: ACSOURCE with IR 0 ORs onto NEXT the complement of the PROM's data lines, in order, at address 377B (manual 3.4; SALTO 2kctl.u3 dxor 017), where ContrAlto 2 always loads ACSOURCE.NEW") {
+  const unsigned int         acsourceToZero = (2u << 20) | (016u << 12);
+  const unsigned int         dataLines      = 012;
+  const int                  dispatches     = 256;
+  const int                  oldDispatch    = 05;
+  PROMImagesFake             proms          = AltoIIPROMImagesFake::repeating(acsourceToZero);
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  proms.erase("ACSOURCE.OLD", dispatches);
+  proms.erase("ACSOURCE.NEW", dispatches);
+  for (int address = 0; address < dispatches; address++) {
+    proms.store("ACSOURCE.OLD", address, dataLines);
+    proms.store("ACSOURCE.NEW", address, dataLines);
+  }
+  Alto alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.run(1);
+  CHECK(alto.machine()->processor().mpc(Task::EMULATOR) == oldDispatch);
+}
+
 TEST_CASE("Alto makes its main memory with its system: the Alto II XM's has the extended memory banks") {
   const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;

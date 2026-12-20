@@ -526,9 +526,9 @@ async function servedAsAPROM(route) {
 }
 
 async function testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.NEW', notFound]]);
+  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.OLD', notFound]]);
   const status = await statusOnceSettled(page);
-  report.check('app: says it cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.NEW from restricted/contralto2/ROM/ ('), JSON.stringify(status));
+  report.check('app: says it cannot fetch the dispatch PROM ACSOURCE.OLD, the Alto II 2KCTL.U3, from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.OLD from restricted/contralto2/ROM/ ('), JSON.stringify(status));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1423,7 +1423,7 @@ async function hostAddressStarted(page, run) {
 }
 
 async function testAppStartsTheAltoWithTheHostAddressOfItsRun(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.NEW', servedAsAPROM]]);
+  const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.OLD', servedAsAPROM]]);
   await statusOnceSettled(page);
   await page.evaluate(() => {
     const startAlto = Module.startAlto;

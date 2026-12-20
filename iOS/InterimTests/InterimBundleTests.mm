@@ -12,7 +12,6 @@
 #include <string>
 
 static const char* const ALTOS[]             = { "Alto I", "Alto II XM" };
-static const char* const DISPATCH_PROM       = "ACSOURCE.NEW";
 static const int         DIABLO_31_CYLINDERS = 203;
 static const char* const XMSMALL_RUN         = "xmsmall.json";
 
@@ -21,15 +20,15 @@ static const char* const XMSMALL_RUN         = "xmsmall.json";
 
 @implementation InterimBundleTests
 
-- (void)testHoldsThePROMsOfBothAltosAndTheDispatchPROMInOneFolder {
+- (void)testHoldsThePROMsOfBothAltosAndTheirDispatchPROMsInOneFolder {
   const PROMImageFiles proms(InterimBundle::promFolder());
   for (const char* alto : ALTOS) {
     const AltoSystem& system = SystemName::named(alto);
     for (int prom = 0; prom < system.proms(); prom++) {
       XCTAssertGreaterThan(proms.size(system.prom(prom)), 0, @"%s", system.prom(prom).c_str());
     }
+    XCTAssertGreaterThan(proms.size(system.dispatchPROMChip().prom()), 0, @"%s", system.dispatchPROMChip().prom().c_str());
   }
-  XCTAssertGreaterThan(proms.size(DISPATCH_PROM), 0);
 }
 
 - (void)testHoldsTheWebsRunsAndReadsThemAllWithNoProblem {

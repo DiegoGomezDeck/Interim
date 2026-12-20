@@ -16,7 +16,7 @@ using emscripten::val;
 static const char* const CANVAS_ID         = "altoScreen";
 static const char* const MICROCODE_PROMS[] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
 static const char* const CONSTANT_PROMS[]  = { "C0", "C1", "C2", "C3" };
-static const char* const DISPATCH_PROM     = "ACSOURCE.NEW";
+static const char* const DISPATCH_PROM     = "ACSOURCE.OLD";
 static const int         MICROCODE_WORDS   = 1024;
 static const int         CONSTANT_WORDS    = 256;
 static const int         DISPATCH_WORDS    = 256;
