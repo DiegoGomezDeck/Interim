@@ -84,12 +84,14 @@ TEST_CASE("DiskController's sector pulses keep the drive's fixed sector period, 
   CHECK(sectorOf(controller) == sector1);
 }
 
-TEST_CASE("DiskController sets KSTAT's DATALATE (S[11]) 86 us after a sector pulse when KSEC has not run: SECLATE, ContrAlto 2's 74123 delay counted from the fixed sector period: KSTAT 17460B after cycle 506, diverging from ContrAlto 2's cycle 507") {
+TEST_CASE("DiskController sets KSTAT's DATALATE (S[11]) 86 us after a sector pulse when KSEC has not run: SECLATE, ContrAlto 2's 74123 delay counted from the fixed sector period: with a pack in DP0, KSTAT 17420B after cycle 506, diverging from ContrAlto 2's cycle 507") {
   const int            seclateCycle = 506;
   const unsigned short dataLate     = 020;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   run(scheduler, seclateCycle - 1);
   CHECK((controller.kstat() & dataLate) == 0);
@@ -1018,4 +1020,30 @@ TEST_CASE("DiskController CLRSTAT with the selected drive ready starts no ERRWAK
   controller.blockKSEC();
   run(scheduler, sector2Cycle - 2);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+}
+
+TEST_CASE("DiskController gives no sector mark while the selected drive has no pack, as SECT(4) is a bus line only the selected drive drives and R20 holds it high otherwise (216389H sheet 16 R20, sheet 18 A58; AltoIIMaintSchem p.243): with DP1 selected, the pulse at the end of cycle 19608 neither wakes KSEC nor starts SECLATE, while ContrAlto 2's one sector clock wakes KSEC and sets DATALATE 86 us later") {
+  const unsigned short a14          = 02;
+  const int            clrstatCycle = 19000;
+  const int            sector2Cycle = 19608;
+  const int            seclateCycle = 20114;
+  const unsigned short dataLate     = 020;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  run(scheduler, clrstatCycle - 1);
+  controller.clrstat();
+  controller.blockKSEC();
+  run(scheduler, sector2Cycle - clrstatCycle);
+  CHECK(sectorOf(controller) == 2);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  run(scheduler, seclateCycle - sector2Cycle);
+  CHECK((controller.kstat() & dataLate) == 0);
 }

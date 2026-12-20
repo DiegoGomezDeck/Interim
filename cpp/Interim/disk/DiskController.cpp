@@ -276,11 +276,13 @@ void DiskController::disableSeclate() {
 void DiskController::sectorPulse(long long skew) {
   nextSector();
   _scheduler->schedule(&_sectorPulse, SECTOR_NANOSECONDS - skew);
-  setSTSKENA();
-  _seclate        = false;
-  _seclateEnabled = true;
+  if (_selectedDrive->isLoaded()) {
+    setSTSKENA();
+    _seclate        = false;
+    _seclateEnabled = true;
+    _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS - skew);
+  }
   _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
-  _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS - skew);
 }
 
 void DiskController::setSTSKENA() {
