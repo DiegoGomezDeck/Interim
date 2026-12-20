@@ -12,11 +12,14 @@
 
 
 static const double MILLIS_PER_SECOND = 1000;
+static const int    ANY_FREE_PORT     = 0;
 
 Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const std::string& restricted) :
   _proms(promFolder),
   _pack0(packAt(run.drive0In(restricted))),
   _pack1(packAt(run.drive1In(restricted))),
+  _peerCable(peerCableFor(run)),
+  _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _audioOutput(),
   _session(&_proms, &run.system(), &run.controlMemory(), run.hostAddress(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
@@ -27,10 +30,21 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const st
   load(DiskUnit::DP0, _pack0.get());
   load(DiskUnit::DP1, _pack1.get());
   _session.connectAudioSink(_audioOutput.sink());
+  if (_peerCable != nullptr) {
+    _session.plugIntoCable(_peerCable.get());
+  }
 }
 
 std::unique_ptr<DiskPackFile> Interim_iOS::packAt(const std::string& path) {
   return path.empty() ? nullptr : std::make_unique<DiskPackFile>(path);
+}
+
+std::unique_ptr<PeerCable> Interim_iOS::peerCableFor(const Run& run) {
+  return run.isOnUDPCable() ? std::make_unique<PeerCable>(ANY_FREE_PORT) : nullptr;
+}
+
+std::unique_ptr<BonjourPeers_iOS> Interim_iOS::bonjourPeersOf(PeerCable* cable) {
+  return cable != nullptr ? std::make_unique<BonjourPeers_iOS>(cable) : nullptr;
 }
 
 void Interim_iOS::load(DiskUnit unit, DiskPackFile* pack) {
@@ -69,6 +83,10 @@ HostPointer* Interim_iOS::pointer() {
 
 const AltoScreen* Interim_iOS::screen() const {
   return _session.screen();
+}
+
+const PeerCable* Interim_iOS::peerCable() const {
+  return _peerCable.get();
 }
 
 long long Interim_iOS::cycles() const {

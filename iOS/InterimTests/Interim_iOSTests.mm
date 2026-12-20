@@ -41,6 +41,10 @@ static Run runWithNoPack() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {});
 }
 
+static Run runOnTheCable() {
+  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, {});
+}
+
 static const int          STEPS_TO_MEASURE      = 21;
 static const int          SMALL_MOVES           = 50;
 static const int          MOUSE_STEPS           = 4;
@@ -245,6 +249,17 @@ static unsigned int frameHash(const AltoScreen* screen) {
     interim.stepAfter(STEP_MILLIS);
   }
   XCTAssertGreaterThan(interim.cycles(), 0);
+}
+
+- (void)testPlugsTheAltoOfARunOnTheUDPCableIntoAPeerCableOnAPortOfItsOwn {
+  Interim_iOS interim(InterimBundle::promFolder(), runOnTheCable(), InterimBundle::restrictedFolder());
+  XCTAssertTrue(interim.peerCable() != nullptr);
+  XCTAssertGreaterThan(interim.peerCable()->localPort(), 0);
+}
+
+- (void)testLeavesTheAltoOfARunOnNoCableUnplugged {
+  Interim_iOS interim(InterimBundle::promFolder(), runWithNoPack(), InterimBundle::restrictedFolder());
+  XCTAssertTrue(interim.peerCable() == nullptr);
 }
 
 - (void)attachScreenOf:(const Interim_iOS&)interim named:(NSString*)name {

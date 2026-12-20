@@ -2,6 +2,7 @@
 #define Interim_iOS_hpp
 
 #include "AudioOutput_iOS.hpp"
+#include "BonjourPeers_iOS.hpp"
 #include "InterimSession.hpp"
 #include "InterimSessionHost.hpp"
 #include "InputDevices_iOS.hpp"
@@ -10,6 +11,7 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "network/PeerCable.hpp"
 
 #include <memory>
 #include <string>
@@ -20,17 +22,23 @@
 
 class Interim_iOS : public InterimSessionHost {
 private:
-  const PROMImageFiles                _proms;
-  const std::unique_ptr<DiskPackFile> _pack0;
-  const std::unique_ptr<DiskPackFile> _pack1;
-  AudioOutput_iOS                     _audioOutput;
-  InterimSession                      _session;
-  AltoScreenView* const               _screenView;
-  InfoView* const                     _infoView;
-  InfoView* const                     _panelInfoView;
-  InputDevices_iOS                    _input;
+  const PROMImageFiles                    _proms;
+  const std::unique_ptr<DiskPackFile>     _pack0;
+  const std::unique_ptr<DiskPackFile>     _pack1;
+  const std::unique_ptr<PeerCable>        _peerCable;
+  const std::unique_ptr<BonjourPeers_iOS> _bonjourPeers;
+  AudioOutput_iOS                         _audioOutput;
+  InterimSession                          _session;
+  AltoScreenView* const                   _screenView;
+  InfoView* const                         _infoView;
+  InfoView* const                         _panelInfoView;
+  InputDevices_iOS                        _input;
 
   static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
+
+  static std::unique_ptr<PeerCable> peerCableFor(const Run& run);
+
+  static std::unique_ptr<BonjourPeers_iOS> bonjourPeersOf(PeerCable* cable);
 
   void load(DiskUnit unit, DiskPackFile* pack);
 
@@ -54,6 +62,8 @@ public:
   HostPointer* pointer();
 
   const AltoScreen* screen() const;
+
+  const PeerCable* peerCable() const;
 
   long long cycles() const;
 
