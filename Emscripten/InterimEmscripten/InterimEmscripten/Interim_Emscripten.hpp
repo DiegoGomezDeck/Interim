@@ -1,10 +1,10 @@
 #ifndef Interim_Emscripten_hpp
 #define Interim_Emscripten_hpp
 
-#include "AltoHardwareActivity.hpp"
 #include "AudioOutput_Emscripten.hpp"
 #include "Display_Emscripten.hpp"
 #include "InputDevices_Emscripten.hpp"
+#include "activity/AltoHardwareActivity.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"

@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "ActivityJSON.hpp"
-#include "AltoHardwareActivity.hpp"
+#include "activity/ActivityJSON.hpp"
+#include "activity/AltoHardwareActivity.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"

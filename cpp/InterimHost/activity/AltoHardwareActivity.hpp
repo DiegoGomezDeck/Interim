@@ -1,11 +1,11 @@
 #ifndef AltoHardwareActivity_hpp
 #define AltoHardwareActivity_hpp
 
-#include "DiabloLights.hpp"
 #include "activity/AudioActivity.hpp"
 #include "activity/CountingAudioSink.hpp"
 #include "activity/CountingDiskPack.hpp"
 #include "activity/CountingTaskSpecificFunctions.hpp"
+#include "activity/DiabloLights.hpp"
 #include "activity/DiskActivity.hpp"
 #include "activity/TaskActivity.hpp"
 #include "audio/AudioDAC.hpp"

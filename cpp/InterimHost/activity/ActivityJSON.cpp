@@ -1,6 +1,6 @@
 #include "ActivityJSON.hpp"
 
-#include "TaskTitle.hpp"
+#include "activity/TaskTitle.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "words/Octal.hpp"

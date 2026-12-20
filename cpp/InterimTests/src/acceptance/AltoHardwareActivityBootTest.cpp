@@ -1,10 +1,10 @@
 #include "doctest.h"
 
-#include "AltoHardwareActivity.hpp"
-#include "DiabloLights.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/NewDispatchPROMFile.hpp"
+#include "activity/AltoHardwareActivity.hpp"
+#include "activity/DiabloLights.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"

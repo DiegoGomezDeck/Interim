@@ -1,7 +1,7 @@
 #ifndef ConsoleSessionHost_hpp
 #define ConsoleSessionHost_hpp
 
-#include "AltoHardwareActivity.hpp"
+#include "activity/AltoHardwareActivity.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/Speed.hpp"
 

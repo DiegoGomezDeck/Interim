@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "AltoHardwareActivity.hpp"
+#include "activity/AltoHardwareActivity.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"

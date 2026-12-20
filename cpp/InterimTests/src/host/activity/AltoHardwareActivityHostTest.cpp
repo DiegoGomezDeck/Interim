@@ -1,7 +1,7 @@
 #include "doctest.h"
 
-#include "AltoHardwareActivity.hpp"
-#include "DiabloLights.hpp"
+#include "activity/AltoHardwareActivity.hpp"
+#include "activity/DiabloLights.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"

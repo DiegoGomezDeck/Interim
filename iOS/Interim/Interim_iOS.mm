@@ -5,7 +5,7 @@
 
 #import <QuartzCore/QuartzCore.h>
 
-#include "ActivityText.hpp"
+#include "activity/ActivityText.hpp"
 #include "panels/InfoLine.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"

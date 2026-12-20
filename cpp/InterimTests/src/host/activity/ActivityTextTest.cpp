@@ -1,8 +1,8 @@
 #include "doctest.h"
 
-#include "ActivityText.hpp"
-#include "AltoHardwareActivity.hpp"
-#include "DiabloLights.hpp"
+#include "activity/ActivityText.hpp"
+#include "activity/AltoHardwareActivity.hpp"
+#include "activity/DiabloLights.hpp"
 #include "activity/DiskActivity.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"

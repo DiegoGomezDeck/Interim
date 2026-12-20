@@ -1,7 +1,7 @@
 #ifndef InterimSession_hpp
 #define InterimSession_hpp
 
-#include "AltoHardwareActivity.hpp"
+#include "activity/AltoHardwareActivity.hpp"
 #include "audio/AudioSink.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/PROMImages.hpp"

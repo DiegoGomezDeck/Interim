@@ -76,7 +76,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the emulator's thread writes a `ResamplingAudioSink` and an audio device's thread renders it, in the blocks the
   device asks for, one at a time), for a host whose device pulls its frames on a thread of its own, as iOS's
   `AVAudioEngine` does; the web's `ScriptProcessorNode` runs on the page's thread and needs no lock.
-- Activity: `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the manual's title of each task), `ActivityJSON` (one frame
+- Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the manual's title of each task), `ActivityJSON` (one frame
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
@@ -86,7 +86,16 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the control memory.
 
 Used by `cpp/InterimTests` (its tests are in `src/host/`, in the same subfolders) and by the Emscripten host. The
-folder is split into subfolders by the decision each hides, as the core is: `session/` (running a run's Alto at real time, its
-speed and the Ethernet cable it is plugged into), `screen/` (the Alto's screen as pixels and its scaling on a page), `audio/` (the Alto's samples resampled to an audio output's rate), `input/` (what a host's keyboard, mouse and pointer press and move, paced), `panels/` (the panels and what they show; only iOS lays them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
-folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`, `#include "ActivityJSON.hpp"`. It includes
-the runs of `cpp/InterimShared` (`-I cpp/InterimShared`) flat: `#include "Run.hpp"`.
+folder is split into subfolders by the decision each hides, as the core is:
+
+- `session/`: running a run's Alto at real time, its speed and the Ethernet cable it is plugged into.
+- `screen/`: the Alto's screen as pixels, and its scaling on a page.
+- `audio/`: the Alto's samples resampled to an audio output's rate.
+- `input/`: what a host's keyboard, mouse and pointer press and move, paced.
+- `activity/`: what the Alto's tasks, drives and DAC did in a frame, as a host shows it.
+- `panels/`: the panels and what they show; only iOS lays them out, the web shows `MarkedText` too.
+
+The include root is the folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`. The host's `audio/`,
+`input/` and `activity/` sit beside the core's folders of the same names, with no header name in common:
+`#include "audio/ResamplingAudioSink.hpp"` is the host's, `#include "audio/AudioSink.hpp"` the core's. The runs of
+`cpp/InterimShared` (`-I cpp/InterimShared`) are included flat: `#include "Run.hpp"`.

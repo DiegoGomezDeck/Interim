@@ -1,8 +1,8 @@
 #ifndef ActivityText_hpp
 #define ActivityText_hpp
 
-#include "AltoHardwareActivity.hpp"
-#include "DiabloLights.hpp"
+#include "activity/AltoHardwareActivity.hpp"
+#include "activity/DiabloLights.hpp"
 #include "microcode/Task.hpp"
 #include "panels/InfoLine.hpp"
 

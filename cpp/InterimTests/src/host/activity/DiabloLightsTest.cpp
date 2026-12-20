@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "DiabloLights.hpp"
+#include "activity/DiabloLights.hpp"
 #include "activity/DiskActivity.hpp"
 
 

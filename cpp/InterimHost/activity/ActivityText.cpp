@@ -1,7 +1,7 @@
 #include "ActivityText.hpp"
 
-#include "TaskTitle.hpp"
 #include "activity/DiskActivity.hpp"
+#include "activity/TaskTitle.hpp"
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiskUnit.hpp"
