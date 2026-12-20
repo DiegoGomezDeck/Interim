@@ -10,8 +10,8 @@
 #include "trident/TridentGeometry.hpp"
 
 
-static const int ONE_TRACK_SEEK_CYCLES  = 35649;
-static const int TEN_TRACKS_SEEK_CYCLES = 38836;
+static const int ONE_TRACK_SEEK_CYCLES  = 35634;
+static const int TEN_TRACKS_SEEK_CYCLES = 38820;
 
 static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {

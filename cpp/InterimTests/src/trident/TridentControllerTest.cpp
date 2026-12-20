@@ -6,6 +6,7 @@
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "timing/AltoTiming.hpp"
 #include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
@@ -50,7 +51,7 @@ static void run(Scheduler& scheduler, int cycles) {
 }
 
 static int pulseCycle(int pulse) {
-  return pulse == 0 ? 1 : (int) ((pulse * SECTOR_NS + CYCLE_NS - 1) / CYCLE_NS);
+  return pulse == 0 ? 1 : (int) ((pulse * AltoTiming::clockTime(SECTOR_NS) + CYCLE_NS - 1) / CYCLE_NS);
 }
 
 static void runUntil(Scheduler& scheduler, int cycle) {
@@ -58,11 +59,11 @@ static void runUntil(Scheduler& scheduler, int cycle) {
 }
 
 static int diskWordCycle(int commandWords, int diskWords) {
-  return (int) ((commandWords * COMMAND_WORD_NS + diskWords * READ_WORD_NS + CYCLE_NS - 1) / CYCLE_NS);
+  return (int) ((commandWords * AltoTiming::clockTime(COMMAND_WORD_NS) + diskWords * AltoTiming::clockTime(READ_WORD_NS) + CYCLE_NS - 1) / CYCLE_NS);
 }
 
 static int readWordCycle(int word) {
-  return (int) ((WORD_CYCLES * CYCLE_NS + word * READ_WORD_NS + CYCLE_NS - 1) / CYCLE_NS);
+  return (int) ((WORD_CYCLES * CYCLE_NS + word * AltoTiming::clockTime(READ_WORD_NS) + CYCLE_NS - 1) / CYCLE_NS);
 }
 
 TEST_CASE("TridentController's STARTF with SIO bit 10 (40B) sets Run-Enable and wakes the output task once, to report status with no sector pulses (Trident memo section 4; manual appendix C)") {
@@ -153,7 +154,7 @@ TEST_CASE("TridentController's STATUS shows the selected drive's Head Overflow a
   CHECK((controller.status() & ~SECTOR_COUNT & ~HEAD_OVERFLOW) == NOT_READY);
 }
 
-TEST_CASE("TridentController counts the sectors of a turning drive 0 to 8 at every ninth of a 16.67 ms revolution, Run-Enable or not, the count STATUS shows in bits 12-15 (Trident memo sections 3, 4 and 7, the multiplexer's sector count register)") {
+TEST_CASE("TridentController counts the sectors of a turning drive 0 to 8 at every ninth of a 16.67 ms revolution, timed by the drive's own clock against microcycles of 170.068 ns (216339G sheet 14), Run-Enable or not, the count STATUS shows in bits 12-15 (Trident memo sections 3, 4 and 7, the multiplexer's sector count register)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   TridentPackFake   pack(TridentGeometry::T300);
@@ -289,7 +290,7 @@ TEST_CASE("TridentController's Set Cylinder tag seeks the cylinder in its low 10
   controller.loadTag(SET_CYLINDER | 814);
   run(scheduler, WORD_CYCLES);
   CHECK(controller.drive(0)->isNotReady());
-  run(scheduler, (int) (TridentDrive::seekNanoseconds(814) / CYCLE_NS) + 1);
+  run(scheduler, (int) (AltoTiming::clockTime(TridentDrive::seekNanoseconds(814)) / CYCLE_NS) + 1);
   CHECK(controller.drive(0)->cylinder() == 814);
 }
 
