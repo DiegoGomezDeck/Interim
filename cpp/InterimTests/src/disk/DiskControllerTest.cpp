@@ -292,6 +292,25 @@ TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A
   CHECK(wakeups.hasWakeup(Task::KWD));
 }
 
+TEST_CASE("DiskController wakes KSEC one cycle later for each cycle the system clock stops while the sector mark goes through A21 and A22 to STSKENA, as their SYSCLKB' comes from KSYSCLK, which the display board's sheet 14 ANDs with STOP' and STOPCLK', so a memory wait or an RDRAM or WRTRAM stop holds it (216389H sheet 16 A21, A22; sheet 17 SYSCLKA, SYSCLKB from KSYSCLK; 216339G sheet 14) (unpatched ContrAlto 2 and Interim c6241032 woke KSEC at the end of cycle 3 whatever the processor did)") {
+  const int       wakeupCycle = 5;
+  DiskPackFake    pack;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.blockKSEC();
+  scheduler.cycle();
+  controller.stopKSYSCLK();
+  scheduler.cycle();
+  controller.stopKSYSCLK();
+  run(scheduler, wakeupCycle - 3);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KSEC));
+  scheduler.cycle();
+  CHECK(wakeups.hasWakeup(Task::KSEC));
+}
+
 TEST_CASE("DiskController wakes KWD 1 cycle after the cycle its word time ends in, as WDDONE' goes through A53 section 1 on SYSCLKB' and A43 section 1 on SYSCLKA' to WAKEKWDT', 1 to 2 cycles after the word (216389H sheet 12 A53, A43): with a pack in DP0 and WDINHIB 0, the first word time after SECLATE ends in cycle 563 and KWD wakes at the end of cycle 564, where ContrAlto 2 wakes it at the end of its word time") {
   const int            wakeupCycle = 564;
   const unsigned short transferNow = 04000;
@@ -305,6 +324,29 @@ TEST_CASE("DiskController wakes KWD 1 cycle after the cycle its word time ends i
   controller.blockKSEC();
   controller.loadKCOMM(transferNow);
   run(scheduler, wakeupCycle - KSEC_WAKEUP_CYCLE - 1);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  scheduler.cycle();
+  CHECK(wakeups.hasWakeup(Task::KWD));
+}
+
+TEST_CASE("DiskController wakes KWD one cycle later for each cycle the system clock stops while WDDONE' goes through A53 section 1 and A43 section 1, as their SYSCLKB' and SYSCLKA' come from KSYSCLK, which the display board's sheet 14 ANDs with STOP' and STOPCLK' (216389H sheet 12 A53, A43; sheet 17 SYSCLKA, SYSCLKB from KSYSCLK; 216339G sheet 14): with a pack in DP0 and WDINHIB 0, the first word time after SECLATE ends in cycle 563, the clock stops in cycle 564 and KWD wakes at the end of cycle 565 (unpatched ContrAlto 2 and Interim c6241032 woke it at the end of cycle 564 whatever the processor did)") {
+  const int            wordCycle   = 563;
+  const int            wakeupCycle = 565;
+  const unsigned short transferNow = 04000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
+  controller.blockKSEC();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, wordCycle - KSEC_WAKEUP_CYCLE);
+  controller.stopKSYSCLK();
+  scheduler.cycle();
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  run(scheduler, wakeupCycle - wordCycle - 2);
   CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
   scheduler.cycle();
   CHECK(wakeups.hasWakeup(Task::KWD));

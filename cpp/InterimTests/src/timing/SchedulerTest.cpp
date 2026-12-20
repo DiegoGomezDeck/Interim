@@ -182,6 +182,25 @@ TEST_CASE("Scheduler reschedules an event not waiting to fire as it schedules it
   CHECK(event.fired() == 1);
 }
 
+TEST_CASE("Scheduler postpones an event waiting to fire by the delay given, and leaves an event not waiting as it is") {
+  const long long    time  = 170;
+  const long long    delay = 340;
+  Scheduler          scheduler;
+  ScheduledEventFake event;
+  ScheduledEventFake idle;
+  scheduler.schedule(&event, time);
+  scheduler.postpone(&event, delay);
+  scheduler.postpone(&idle, delay);
+  scheduler.cycle();
+  scheduler.cycle();
+  CHECK(event.fired() == 0);
+  scheduler.cycle();
+  CHECK(event.fired() == 1);
+  scheduler.cycle();
+  CHECK(event.fired() == 1);
+  CHECK(idle.fired() == 0);
+}
+
 TEST_CASE("Scheduler counts the cycles elapsed since power-on: during the first cycle it is 0, after three it is 3") {
   Scheduler scheduler;
   CHECK(scheduler.cycles() == 0);

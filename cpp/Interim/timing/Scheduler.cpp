@@ -27,6 +27,14 @@ void Scheduler::reschedule(ScheduledEvent* event, long long delay) {
   schedule(event, delay);
 }
 
+void Scheduler::postpone(ScheduledEvent* event, long long delay) {
+  if (isWaiting(event)) {
+    remove(event);
+    event->setTime(event->time() + delay);
+    insert(event);
+  }
+}
+
 bool Scheduler::isWaiting(const ScheduledEvent* event) const {
   for (const ScheduledEvent* waiting = _first; waiting != NULL; waiting = waiting->next()) {
     if (waiting == event) {

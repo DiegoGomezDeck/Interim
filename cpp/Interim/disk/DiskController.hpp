@@ -180,6 +180,8 @@ public:
 
   void blockKSEC();
 
+  void stopKSYSCLK();
+
   void blockKWD();
 
   bool xfrdat() const;

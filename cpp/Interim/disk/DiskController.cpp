@@ -184,6 +184,11 @@ void DiskController::blockKWD() {
   _wdinit = false;
 }
 
+void DiskController::stopKSYSCLK() {
+  _scheduler->postpone(&_stskenaTime, AltoTiming::CYCLE_NANOSECONDS);
+  _scheduler->postpone(&_wakekwdtTime, AltoTiming::CYCLE_NANOSECONDS);
+}
+
 bool DiskController::xfrdat() const {
   return _dataTransfer;
 }

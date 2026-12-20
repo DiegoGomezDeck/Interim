@@ -32,6 +32,8 @@ public:
 
   void reschedule(ScheduledEvent* event, long long delay);
 
+  void postpone(ScheduledEvent* event, long long delay);
+
   void cycle();
 
   long long cycles() const;
