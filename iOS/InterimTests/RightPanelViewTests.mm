@@ -1,5 +1,6 @@
 #import "InfoView.h"
 #import "MouseButtonsView.h"
+#import "PrintTrayView.h"
 #import "RightPanelView.h"
 
 #import <XCTest/XCTest.h>
@@ -40,6 +41,16 @@ static Run blankRun() {
 - (void)testShowsTheInfoOfTheRunUnderTheRunsButtonDownToTheBottom {
   XCTAssertEqual(_infoView.superview, _view);
   XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
+}
+
+- (void)testGivesThePrinterOfARunThatPrintsOnTheDoverAStripAtTheBottomAndTheInfoTheRoomAboveIt {
+  PrintTrayView*  printer = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
+  RightPanelView* panel   = [[RightPanelView alloc] initWithInfoView:_infoView printTrayView:printer];
+  panel.frame             = RIGHT_PANEL;
+  [panel layoutIfNeeded];
+  XCTAssertEqual(printer.superview, panel);
+  XCTAssertTrue(CGRectEqualToRect(printer.frame, CGRectMake(8, 792, 160, 200)), @"%@", NSStringFromCGRect(printer.frame));
+  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 724)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
 - (void)testLetsThePanelShowThroughTheInfoOfTheRun {
