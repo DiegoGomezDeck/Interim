@@ -46,6 +46,8 @@ public:
 
   bool scanLine();
 
+  void video(int scanLine, int word, unsigned short data);
+
   void coldStart();
 
   void requestSheet();

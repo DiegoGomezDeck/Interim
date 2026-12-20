@@ -1,0 +1,25 @@
+#ifndef PrintedPage_hpp
+#define PrintedPage_hpp
+
+
+class PrintedPage {
+public:
+  static const int SCANLINES      = 3500;
+  static const int SCANLINE_WORDS = 256;
+
+private:
+  static const int WORDS = SCANLINES * SCANLINE_WORDS;
+
+  unsigned short _words[WORDS];
+
+public:
+  PrintedPage();
+
+  unsigned short word(int scanLine, int word) const;
+
+  void setWord(int scanLine, int word, unsigned short value);
+
+};
+
+
+#endif

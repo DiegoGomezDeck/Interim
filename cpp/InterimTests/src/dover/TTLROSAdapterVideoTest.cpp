@@ -1,0 +1,63 @@
+#include "doctest.h"
+
+#include "cpu/PriorityEncoder.hpp"
+#include "dover/ContrAltoScanLineTiming.hpp"
+#include "dover/TTLROSAdapter.hpp"
+#include "fakes/PrintingEngineFake.hpp"
+#include "orbit/OrbitController.hpp"
+#include "timing/Scheduler.hpp"
+
+
+static const unsigned short RESET                   = 1;
+static const unsigned short ESS_AND_SLOTTAKE        = 0300;
+static const unsigned short PAGE_SYNC_DELAY_4_LINES = 057777;
+static const unsigned short NO_VIDEO_GATE           = 070000;
+static const unsigned short PRINT_REQUEST           = 060001;
+static const long long      SCAN_LINE_CYCLES        = 1681;
+
+static void scanLines(Scheduler& scheduler, int scanLines) {
+  for (long long cycle = 0; cycle < SCAN_LINE_CYCLES * scanLines; cycle++) {
+    scheduler.cycle();
+  }
+}
+
+static void mergeSampleCharacter(OrbitController& orbit) {
+  const int            scanLines = 16;
+  const int            xShift    = 12;
+  const unsigned short allOnes   = 0177777;
+  for (int x = 0; x < scanLines; x++) {
+    orbit.xy((unsigned short) (x << xShift));
+    orbit.ink(allOnes);
+  }
+  orbit.height(007774);
+  orbit.xy(020144);
+  orbit.dbcWidthSet(000004);
+  orbit.fontData(0103126);
+  orbit.fontData(0100000);
+}
+
+TEST_CASE("TTLROSAdapter takes 256-FA words per scan-line from the Orbit's output while SendVideo is on and SLOTTAKE is set, into that scan-line of the PrintedPage, at its place along the scan-line: the Orbit guide's sample character, merged at x 2 to 6 and word 6 of the second band read, prints on scan-lines 18 to 22, word 7, one word later through the ROB (Orbit guide 1.8, 2.1; ContrAlto 2 DoverROS)") {
+  const unsigned short    expected[] = {004000, 003000, 002400, 003000, 004000};
+  const int               columns    = 5;
+  const int               firstLine  = 18;
+  const int               word7      = 7;
+  Scheduler               scheduler;
+  PriorityEncoder         wakeups;
+  ContrAltoScanLineTiming timing;
+  PrintingEngineFake      engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  OrbitController         orbit(&scheduler, &wakeups, &adapter);
+  adapter.connect(orbit.eip());
+  orbit.control(RESET);
+  mergeSampleCharacter(orbit);
+  orbit.control(ESS_AND_SLOTTAKE);
+  adapter.command(PAGE_SYNC_DELAY_4_LINES);
+  adapter.command(NO_VIDEO_GATE);
+  adapter.command(PRINT_REQUEST);
+  scanLines(scheduler, 4 + 32);
+  for (int column = 0; column < columns; column++) {
+    CHECK(engine.page().word(firstLine + column, word7) == expected[column]);
+  }
+  CHECK(engine.page().word(firstLine - 1, word7) == 0);
+  CHECK(engine.page().word(firstLine, word7 - 1) == 0);
+}

@@ -74,6 +74,9 @@ bool DoverEngine::scanLine() {
   return _scanLine == 0;
 }
 
+void DoverEngine::video(int scanLine, int word, unsigned short data) {
+}
+
 unsigned short DoverEngine::statusWord(int word) const {
   if (word == SPECIAL_0_TO_15) {
     return Word16::fromInt((_countH ? COUNT_H : 0) | LS4 | LASER_ON | READY_TEMP);

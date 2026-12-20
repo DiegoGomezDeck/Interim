@@ -13,6 +13,8 @@ public:
 
   virtual bool scanLine() = 0;
 
+  virtual void video(int scanLine, int word, unsigned short data) = 0;
+
   virtual unsigned short statusWord(int word) const = 0;
 
 };

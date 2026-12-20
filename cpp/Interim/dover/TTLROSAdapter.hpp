@@ -1,9 +1,11 @@
 #ifndef TTLROSAdapter_hpp
 #define TTLROSAdapter_hpp
 
+#include "dover/NoEIP.hpp"
 #include "dover/PrintingEngine.hpp"
 #include "dover/ROSLineSync.hpp"
 #include "dover/ScanLineTiming.hpp"
+#include "orbit/EIPInterface.hpp"
 #include "orbit/ROSStatusWords.hpp"
 #include "timing/Scheduler.hpp"
 
@@ -49,11 +51,14 @@ private:
   static const int NO_PAGE_SYNC       = -1;
   static const int LINE_COUNT         = 017;
   static const int LINE_COUNT_SHIFT   = 12;
+  static const int SCANLINE_WORDS     = 256;
 
   PrintingEngine* const       _engine;
   Scheduler* const            _scheduler;
   const ScanLineTiming* const _timing;
   ROSLineSync                 _lineSync;
+  NoEIP                       _noEIP;
+  EIPInterface*               _eip;
   unsigned short              _lastCommand;
   bool                        _packetsOK;
   int                         _scales;
@@ -74,8 +79,14 @@ private:
 
   int lineCount() const;
 
+  int videoStart() const;
+
+  void video();
+
 public:
   TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const ScanLineTiming* timing);
+
+  void connect(EIPInterface* eip);
 
   void command(unsigned short word);
 

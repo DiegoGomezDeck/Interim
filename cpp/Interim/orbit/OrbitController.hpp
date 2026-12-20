@@ -4,6 +4,8 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/SIOBoard.hpp"
 #include "orbit/BandBuffer.hpp"
+#include "orbit/EIPInterface.hpp"
+#include "orbit/OrbitEIP.hpp"
 #include "orbit/OrbitRefreshTimer.hpp"
 #include "orbit/ROSInterface.hpp"
 #include "timing/Scheduler.hpp"
@@ -34,6 +36,7 @@ private:
   PriorityEncoder* const _wakeups;
   ROSInterface* const    _ros;
   OrbitRefreshTimer      _refreshTimer;
+  OrbitEIP               _eip;
   bool                   _run;
   bool                   _refresh;
   bool                   _iacs;
@@ -108,7 +111,11 @@ public:
 
   bool iacs() const;
 
+  EIPInterface* eip();
+
   bool slotTake() const;
+
+  int fa() const;
 
   unsigned short outputData();
 

@@ -9,6 +9,7 @@ OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups,
   _wakeups(wakeups),
   _ros(ros),
   _refreshTimer(),
+  _eip(),
   _run(false),
   _refresh(false),
   _iacs(false),
@@ -180,8 +181,17 @@ bool OrbitController::iacs() const {
   return _iacs;
 }
 
+EIPInterface* OrbitController::eip() {
+  _eip.connect(this);
+  return &_eip;
+}
+
 bool OrbitController::slotTake() const {
   return _slotTake;
+}
+
+int OrbitController::fa() const {
+  return _fa;
 }
 
 unsigned short OrbitController::outputData() {
