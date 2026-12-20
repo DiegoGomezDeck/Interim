@@ -641,11 +641,12 @@ TEST_CASE("Processor RSNF leaves the BUS all ones without an Ethernet interface 
   CHECK(processor.registers().l() == word);
 }
 
-TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface for its I/O commands 1 to 3, and ignores 0, as ContrAlto 2 does (manual 3.4, SIO)") {
-  const int                  r5            = 5;
-  const int                  rows          = 4;
-  const unsigned short       buses[rows]   = {0, 1, 2, 3};
-  const int                  startfs[rows] = {0, 1, 1, 1};
+TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface whenever BUS[14-15], the bits its I/O command flip flops take, are not zero, whatever the bits other devices interpret, and ignores 0 there (manual 7.1, 3.4 SIO; Ethernet schematic 216323E sheet 7; ContrAlto 2 differs, giving it only 1 to 3)") {
+  const int                  r5                = 5;
+  const int                  rows              = 8;
+  const unsigned short       buses[rows]       = {0, 1, 2, 3, 6, 041, 077774, 077776};
+  const int                  startfs[rows]     = {0, 1, 1, 1, 1, 1, 0, 1};
+  const unsigned short       startfBuses[rows] = {0, 1, 2, 3, 6, 041, 0, 077776};
   for (int row = 0; row < rows; row++) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, LOAD));
@@ -656,7 +657,7 @@ TEST_CASE("Processor STARTF gives the BUS to the Ethernet interface for its I/O 
     processor.loadableRegisters().loadR(r5, buses[row]);
     processor.cycle();
     CHECK(ethernet.startfs() == startfs[row]);
-    CHECK(ethernet.startfBus() == buses[row]);
+    CHECK(ethernet.startfBus() == startfBuses[row]);
   }
 }
 

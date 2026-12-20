@@ -86,7 +86,7 @@ void EmulatorFunctions::startf(unsigned short bus) {
   if ((bus & SOFTWARE_BOOT) != 0) {
     _softwareBootRequested = true;
   }
-  if (bus >= 1 && bus <= ETHERNET_COMMANDS) {
+  if ((bus & ETHERNET_COMMANDS) != 0) {
     _ethernet->startf(bus);
   }
   for (int board = 0; board < _sioBoardCount; board++) {
