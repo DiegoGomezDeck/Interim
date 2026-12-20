@@ -52,7 +52,7 @@ public:
 
   InterimSession& operator=(const InterimSession&) = delete;
 
-  AltoII* machine();
+  AltoHardware* machine();
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 

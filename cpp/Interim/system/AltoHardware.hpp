@@ -1,5 +1,5 @@
-#ifndef AltoII_hpp
-#define AltoII_hpp
+#ifndef AltoHardware_hpp
+#define AltoHardware_hpp
 
 #include "cpu/ClockStopObserver.hpp"
 #include "cpu/ConstantMemory.hpp"
@@ -41,7 +41,7 @@
 #include <string>
 
 
-class AltoII {
+class AltoHardware {
 private:
   MainMemory* const         _mainMemory;
   Processor                 _processor;
@@ -68,7 +68,7 @@ private:
 public:
   static const int DEFAULT_HOST_ADDRESS = 042;
 
-  AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress);
+  AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress);
 
   const Processor& processor() const;
 

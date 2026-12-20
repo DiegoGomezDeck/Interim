@@ -16,7 +16,7 @@
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
@@ -38,7 +38,7 @@ TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up 
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   AltoIIActivity            activity(&alto);
   activity.loadPack(DiskUnit::DP0, &pack);
   bool added   = true;

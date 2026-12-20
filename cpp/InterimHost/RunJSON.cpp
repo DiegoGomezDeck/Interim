@@ -1,6 +1,6 @@
 #include "RunJSON.hpp"
 
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "words/Octal.hpp"
 
 #include <stdexcept>
@@ -67,7 +67,7 @@ std::string RunJSON::choice(const std::string& file, const FlatJSONObject& run, 
 
 int RunJSON::hostAddress(const std::string& file, const FlatJSONObject& run) {
   if (!run.has(HOST_ADDRESS)) {
-    return AltoII::DEFAULT_HOST_ADDRESS;
+    return AltoHardware::DEFAULT_HOST_ADDRESS;
   }
   if (!isText(run, HOST_ADDRESS) || !isHostAddress(run.text(HOST_ADDRESS))) {
     throw std::invalid_argument("the run " + file + " says " + HOST_ADDRESS + " " + saidOf(run, HOST_ADDRESS) + ": it is the Alto's Ethernet host address in octal, " +

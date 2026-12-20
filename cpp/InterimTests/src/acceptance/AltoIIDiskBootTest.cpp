@@ -24,7 +24,7 @@
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "words/Word16.hpp"
 
@@ -48,7 +48,7 @@ TEST_CASE("Alto II disk pack images: the tests that need them run only when they
   }
 }
 
-static void run(AltoII& alto, int cycles) {
+static void run(AltoHardware& alto, int cycles) {
   SteadyClock   clock;
   CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -69,7 +69,7 @@ private:
   InputDevices              _devices;
   AudioDAC                  _dac;
   XMMainMemory              _mainMemory;
-  AltoII                    _alto;
+  AltoHardware              _alto;
 
 public:
   explicit PackBoot(const char* disk) :
@@ -83,7 +83,7 @@ public:
     _devices(),
     _dac(&_devices),
     _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS)
+    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS)
   {
     _alto.loadPack(DiskUnit::DP0, &_countingPack);
     _alto.connectMouse(_devices.mouse());
@@ -195,7 +195,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
@@ -241,7 +241,7 @@ TEST_CASE("Alto II with no pack in its drives, the display running: by microcycl
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   int                       cyclesAway    = 0;
   alto.connectMouse(devices.mouse());
   run(alto, cycles - loopingCycles);

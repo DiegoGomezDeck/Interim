@@ -11,7 +11,7 @@
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoSystem.hpp"
 
 #include <string>
@@ -26,14 +26,14 @@ private:
   InputDevices* const       _devices;
   AudioDAC                  _dac;
   MainMemory* const         _mainMemory;
-  AltoII                    _machine;
+  AltoHardware              _machine;
 
 public:
   Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress);
 
   ~Alto();
 
-  AltoII* machine();
+  AltoHardware* machine();
 
   InputDevices* devices();
 

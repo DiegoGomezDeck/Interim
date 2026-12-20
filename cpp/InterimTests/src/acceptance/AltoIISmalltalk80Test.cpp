@@ -23,7 +23,7 @@
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 #include <filesystem>
@@ -55,7 +55,7 @@ static void typeAltoST80(KeySchedule& schedule) {
 
 class ThreeKRAMRun {
 private:
-  AltoII&       _alto;
+  AltoHardware& _alto;
   KeySchedule&  _schedule;
   SteadyClock   _clock;
   CycleProgress _progress;
@@ -69,7 +69,7 @@ private:
   }
 
 public:
-  ThreeKRAMRun(AltoII& alto, KeySchedule& schedule, int cycles) :
+  ThreeKRAMRun(AltoHardware& alto, KeySchedule& schedule, int cycles) :
     _alto(alto),
     _schedule(schedule),
     _clock(),
@@ -118,7 +118,7 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   DiskPackFile                 pack(AltoIIDisks::goodDiabloPath("maststlk.dsk"));
   InputDevices                 devices;
   XMMainMemory                 mainMemory(&devices);
-  AltoII                       alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &threeKRAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                 alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &threeKRAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   KeySchedule                  schedule(&devices, SMALLTALK_80_TYPING_CYCLE, SMALLTALK_80_KEY_DOWN, SMALLTALK_80_KEY_UP);
   ThreeKRAMRun                 run(alto, schedule, cycles);
   const ScreenText             executive(alto.frameBuffer(), gacha10);

@@ -14,7 +14,7 @@ TEST_CASE("Alto is built from the PROM images, the system and the control RAM it
   const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
-  Alto                       alto(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS);
+  Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.run(1000);
   CHECK(alto.cycles() == 1000);
   alto.run(49019);
@@ -27,7 +27,7 @@ TEST_CASE("Alto halts at what its microcode asks and is not emulated yet, tells 
   const PROMImagesFake       proms = AltoIIPROMImagesFake::refusing();
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
-  Alto                       alto(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS);
+  Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.run(1000);
   CHECK(alto.isHalted());
   CHECK(alto.haltReason() == "task 0 (emulator) mpc 0: F1 14 not emulated yet");
@@ -50,7 +50,7 @@ TEST_CASE("Alto makes its main memory with its system: the Alto II XM's has the 
   const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
-  const Alto                 alto(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS);
+  const Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   CHECK(dynamic_cast<const XMMainMemory*>(alto.mainMemory()) != nullptr);
 }
 
@@ -59,7 +59,7 @@ TEST_CASE("Alto reads in its I/O area the input devices its system makes: the Al
   const PROMImagesFake       proms  = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
-  const Alto                 alto(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS);
+  const Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   for (int address = utilin; address < utilin + 4; address++) {
     CHECK(alto.mainMemory()->read(address, Task::EMULATOR, false) == 0175777);
   }
@@ -70,6 +70,6 @@ TEST_CASE("Alto gives its frame buffer of 606 by 808 points, all black before th
   const PROMImagesFake       proms    = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
-  const Alto                 alto(&proms, &system, &controlRAM, AltoII::DEFAULT_HOST_ADDRESS);
+  const Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   CHECK(alto.frameBuffer().word(FrameBuffer::HEIGHT - 1, 0) == allBlack);
 }

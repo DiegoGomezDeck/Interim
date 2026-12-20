@@ -16,7 +16,7 @@
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
 
@@ -45,17 +45,17 @@ static const unsigned short VERS_PROGRAM[PROGRAM_WORDS] = {
   JMP_VERS
 };
 
-static void run(AltoII& alto, int cycles) {
+static void run(AltoHardware& alto, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
     alto.cycle();
   }
 }
 
-static unsigned short result(const AltoII& alto) {
+static unsigned short result(const AltoHardware& alto) {
   return alto.mainMemory().read(RESULT, Task::EMULATOR, false);
 }
 
-static unsigned short versAfterBoot(AltoII& alto, MainMemory& mainMemory) {
+static unsigned short versAfterBoot(AltoHardware& alto, MainMemory& mainMemory) {
   DiskPackFile pack(AltoIIDisks::path("music.dsk"));
   InputDevices devices;
   alto.loadPack(DiskUnit::DP0, &pack);
@@ -88,8 +88,8 @@ TEST_CASE("Alto I VERS loads AC0 with 000001, \"engineering number 0, microcode 
   InputDevices              devices;
   AltoIMainMemory           altoIMainMemory(&devices);
   XMMainMemory              altoIIMainMemory(&devices);
-  AltoII                    altoI(&altoIROM, &altoIConstants, &altoIMainMemory, &altoISystemType, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                    altoIIXM(&altoIIROM, &altoIIConstants, &altoIIMainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              altoI(&altoIROM, &altoIConstants, &altoIMainMemory, &altoISystemType, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware              altoIIXM(&altoIIROM, &altoIIConstants, &altoIIMainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   CHECK(versAfterBoot(altoI, altoIMainMemory) == altoIVersion);
   CHECK(versAfterBoot(altoIIXM, altoIIMainMemory) == altoIIXMVersion);
 }

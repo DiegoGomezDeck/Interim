@@ -16,7 +16,7 @@
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
@@ -28,7 +28,7 @@ static const OneKRAMConfiguration ONE_K_RAM;
 
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
-TEST_CASE("AltoII runs xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer shows the Executive's banner in Gacha12, \"Alto Executive/12\", as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk") || !AltoFonts::present())) {
+TEST_CASE("AltoHardware runs xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer shows the Executive's banner in Gacha12, \"Alto Executive/12\", as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk") || !AltoFonts::present())) {
   const long long           executiveCycle = 60000000;
   const int                 frames         = (int) (executiveCycle / FIELD_CYCLES) + 1;
   const ALFont              gacha12        = ALFontFile::read(AltoFonts::gacha12VeryThin());
@@ -40,7 +40,7 @@ TEST_CASE("AltoII runs xmsmall.dsk with the real PROMs to the Alto Executive wit
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {
     alto.run(FIELD_CYCLES);

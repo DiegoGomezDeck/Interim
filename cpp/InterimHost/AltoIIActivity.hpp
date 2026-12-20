@@ -13,7 +13,7 @@
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
 #include "microcode/Task.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 
 #include <vector>
 
@@ -23,7 +23,7 @@ private:
   static const int DRIVES  = 2;
   static const int NOVA_PC = 6;
 
-  AltoII* const                               _alto;
+  AltoHardware* const                         _alto;
   TaskActivity                                _tasks;
   DiskActivity                                _disks[DRIVES];
   AudioActivity                               _audio;
@@ -36,7 +36,7 @@ private:
   void countEveryTaskButTheEmulator();
 
 public:
-  explicit AltoIIActivity(AltoII* alto);
+  explicit AltoIIActivity(AltoHardware* alto);
 
   ~AltoIIActivity();
 

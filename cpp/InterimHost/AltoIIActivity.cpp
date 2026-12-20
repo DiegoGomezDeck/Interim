@@ -3,7 +3,7 @@
 #include "cpu/PriorityEncoder.hpp"
 
 
-AltoIIActivity::AltoIIActivity(AltoII* alto) :
+AltoIIActivity::AltoIIActivity(AltoHardware* alto) :
   _alto(alto),
   _tasks(),
   _disks(),

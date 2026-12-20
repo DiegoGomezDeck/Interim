@@ -27,7 +27,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
   - `SystemName`: the Alto a run names, `Alto I` or `Alto II XM`, as the core's `AltoSystem` (`AltoISystem`,
     `AltoIIXMSystem`), the Abstract Factory of its parts: its microcode and constant PROMs (`AltoIMicrocodePROMs`, the
-    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that the core's `Alto` builds its `AltoII` with, a
+    v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that the core's `Alto` builds its `AltoHardware` with, a
     new main memory (`AltoIMainMemory`, 64K, or `XMMainMemory`) and the ContrAlto 2 ROM folder of its PROM files
     (`AltoI` or `AltoII`); any other system is refused with the systems it knows.
   - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
@@ -284,7 +284,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   count into plain values (`TaskActivity`, `DiskActivity`, `AudioActivity`). No Observer interface, and no call into
   JavaScript per event.
 - **Wiring, in the host** (`AltoIIActivity`): it connects a `CountingTaskSpecificFunctions` in place of every task's
-  functions but the emulator's (`AltoII::taskSpecificFunctions` answers the connected ones, `AltoII::connect` puts the counter in their place), and loads packs and
+  functions but the emulator's (`AltoHardware::taskSpecificFunctions` answers the connected ones, `AltoHardware::connect` puts the counter in their place), and loads packs and
   connects the audio sink to the host's `AudioDAC` through their counters. The emulator's functions are built inside `Processor`, so the
   emulator's cycles are the frame's cycles minus the other tasks' counted ones; Processor calls `executing()` once a
   cycle for the executing task, so that is exact (the core acceptance test `AltoIIActivityTest` counts all 16 and gets
@@ -308,7 +308,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
 ## Sound
 
 The core's `AudioDAC` hands every word the Alto stores at 177776B to an `AudioSink` (Observer) with the cycle of the
-store (`writeSample(cycle, sample)`), read from the `CycleClock` of its `AltoII` (`AltoII::clock()`, the Scheduler's
+store (`writeSample(cycle, sample)`), read from the `CycleClock` of its `AltoHardware` (`AltoHardware::clock()`, the Scheduler's
 cycles, 170 ns each). The page plays each sample at the time the Alto wrote it, as the hardware does, instead of
 assuming a steady 13 kHz as ContrAlto 2's `SDLAudioSink` does. ST-72 Music's FM microcode (music.dsk on the Alto I),
 for instance, stores a sample every 449 cycles on average (13.1 kHz, not 13), from 350 to 8064 cycles apart; played at

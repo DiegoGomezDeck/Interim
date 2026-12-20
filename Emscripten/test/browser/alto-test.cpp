@@ -70,7 +70,7 @@ int main() {
   countFramesRequested();
   createCanvas();
   erasePROMs();
-  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, &erasedPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"), AltoII::DEFAULT_HOST_ADDRESS);
+  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, &erasedPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"), AltoHardware::DEFAULT_HOST_ADDRESS);
   alto->start();
   delete alto;
   emscripten_async_call(countFramesAfterTheDeletion, NULL, WAIT_MILLIS);

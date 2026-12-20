@@ -19,7 +19,7 @@ Alto::~Alto() {
   delete _devices;
 }
 
-AltoII* Alto::machine() {
+AltoHardware* Alto::machine() {
   return &_machine;
 }
 

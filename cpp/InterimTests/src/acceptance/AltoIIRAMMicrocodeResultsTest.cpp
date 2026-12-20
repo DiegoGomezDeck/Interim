@@ -23,7 +23,7 @@
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 #include <algorithm>
@@ -45,7 +45,7 @@ static const int  GAMES_TYPING    = 80000000;
 
 class RAMMicrocodeRun {
 private:
-  AltoII&       _alto;
+  AltoHardware& _alto;
   KeySchedule&  _keys;
   SteadyClock   _clock;
   CycleProgress _progress;
@@ -57,7 +57,7 @@ private:
   }
 
 public:
-  RAMMicrocodeRun(AltoII& alto, KeySchedule& keys, int cycles) :
+  RAMMicrocodeRun(AltoHardware& alto, KeySchedule& keys, int cycles) :
     _alto(alto),
     _keys(keys),
     _clock(),
@@ -126,7 +126,7 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   KeySchedule               keys(&devices, GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   RAMMicrocodeRun           run(alto, keys, cycles);
   alto.loadPack(DiskUnit::DP0, &pack);
@@ -149,7 +149,7 @@ TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcod
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   KeySchedule               keys(&devices, GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   RAMMicrocodeRun           run(alto, keys, cycles);
   alto.loadPack(DiskUnit::DP0, &pack);

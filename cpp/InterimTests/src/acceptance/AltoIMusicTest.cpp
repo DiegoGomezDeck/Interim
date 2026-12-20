@@ -20,7 +20,7 @@
 #include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoISystemType.hpp"
 
 #include <algorithm>
@@ -122,7 +122,7 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date t
   AudioSinkSpy                 sink;
   AudioDAC                     dac(&devices);
   AltoIMainMemory              mainMemory(&dac);
-  AltoII                       alto(&rom, &constants, &mainMemory, &altoI, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                 alto(&rom, &constants, &mainMemory, &altoI, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   SteadyClock                  clock;
   CycleProgress                progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   size_t                       nextStroke           = 0;

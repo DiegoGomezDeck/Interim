@@ -7,7 +7,7 @@ activity to a panel, with no browser, UIKit or Java API: what is particular to a
 Babel converts only `cpp/Interim`, so it never sees this folder.
 
 - Session: `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM and Ethernet host address
-  of a run (it holds the ROMs, `InputDevices`, `AudioDAC`, main memory and `AltoII`, and runs until it halts), with the
+  of a run (it holds the ROMs, `InputDevices`, `AudioDAC`, main memory and `AltoHardware`, and runs until it halts), with the
   classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, has its `EthernetCable` deliver the packets
   waiting on it, runs the cycles a
   real Alto runs in the time since the previous step, elapses the `PacedInput` by them, then shows the host the frame,

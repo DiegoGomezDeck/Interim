@@ -22,7 +22,7 @@ AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& disk, int cycles) :
   _pack(AltoIIDisks::path(disk)),
   _devices(),
   _mainMemory(&_devices),
-  _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS),
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
   _schedules(),

@@ -15,7 +15,7 @@
 #include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "words/Word16.hpp"
 
@@ -74,14 +74,14 @@ static std::vector<unsigned short> sawtooth() {
   return samples;
 }
 
-static void run(AltoII& alto, CycleProgress& progress, int cycles) {
+static void run(AltoHardware& alto, CycleProgress& progress, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
     alto.cycle();
     progress.cycled();
   }
 }
 
-static void startSawtooth(AltoII& alto, CycleProgress& progress, const AudioSinkSpy& sink) {
+static void startSawtooth(AltoHardware& alto, CycleProgress& progress, const AudioSinkSpy& sink) {
   for (int attempt = 0; attempt < TRIES && sink.cycles().empty(); attempt++) {
     alto.loadableRegisters().loadR(PC, SAWTOOTH);
     run(alto, progress, TRY_CYCLES);
@@ -107,7 +107,7 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   AudioSinkSpy              sink;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);
   alto.loadPack(DiskUnit::DP0, &pack);

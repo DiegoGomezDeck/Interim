@@ -9,7 +9,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 
@@ -24,7 +24,7 @@ static const int  MOUSEY        = 0425;
 static const int  WARMUP        = 300000;
 static const int  MOVE_CYCLES   = 200000;
 
-static void run(AltoII& alto, int cycles) {
+static void run(AltoHardware& alto, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
     alto.cycle();
   }
@@ -39,7 +39,7 @@ TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 whil
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.connectMouse(devices.mouse());
   run(alto, WARMUP + MOVE_CYCLES);
   CHECK(mainMemory.read(MOUSEX) == origin);
@@ -60,7 +60,7 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY
     InputDevices devices;
     AudioDAC     dac(&devices);
     XMMainMemory mainMemory(&dac);
-    AltoII       alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+    AltoHardware alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
     alto.connectMouse(devices.mouse());
     run(alto, WARMUP);
     devices.mouseMoved(dxs[move], dys[move]);

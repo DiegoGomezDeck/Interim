@@ -25,7 +25,7 @@
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 #include <filesystem>
@@ -55,7 +55,7 @@ static void typeResumeXMSmallBoot(KeySchedule& schedule) {
 
 class TypedRun {
 private:
-  AltoII&       _alto;
+  AltoHardware& _alto;
   KeySchedule&  _schedule;
   SteadyClock   _clock;
   CycleProgress _progress;
@@ -67,7 +67,7 @@ private:
   }
 
 public:
-  TypedRun(AltoII& alto, KeySchedule& schedule, int cycles) :
+  TypedRun(AltoHardware& alto, KeySchedule& schedule, int cycles) :
     _alto(alto),
     _schedule(schedule),
     _clock(),
@@ -152,7 +152,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   TypedRun                  run(alto, schedule, classesCycle);
   const ScreenText          executive(alto.frameBuffer(), gacha12);

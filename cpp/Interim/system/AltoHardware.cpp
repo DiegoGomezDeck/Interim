@@ -1,9 +1,9 @@
-#include "AltoII.hpp"
+#include "AltoHardware.hpp"
 
 #include "microcode/Task.hpp"
 
 
-AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress) :
+AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress) :
   _mainMemory(mainMemory),
   _processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch),
   _partFunctions(_processor.priorityEncoder()),
@@ -27,7 +27,7 @@ AltoII::AltoII(const MicroInstructionMemory* microInstructionMemory, const Const
   connectDevices();
 }
 
-void AltoII::connectDevices() {
+void AltoHardware::connectDevices() {
   _processor.connectEthernet(&_ethernetController);
   _processor.connect(Task::KSEC, &_ksecFunctions);
   _processor.connect(Task::KWD, &_kwdFunctions);
@@ -45,74 +45,74 @@ void AltoII::connectDevices() {
   _displayController.reset();
 }
 
-const Processor& AltoII::processor() const {
+const Processor& AltoHardware::processor() const {
   return _processor;
 }
 
-Registers& AltoII::loadableRegisters() {
+Registers& AltoHardware::loadableRegisters() {
   return _processor.loadableRegisters();
 }
 
-const MainMemory& AltoII::mainMemory() const {
+const MainMemory& AltoHardware::mainMemory() const {
   return *_mainMemory;
 }
 
-const FrameBuffer& AltoII::frameBuffer() const {
+const FrameBuffer& AltoHardware::frameBuffer() const {
   return _displayController.frameBuffer();
 }
 
-const CycleClock* AltoII::clock() const {
+const CycleClock* AltoHardware::clock() const {
   return &_scheduler;
 }
 
-void AltoII::loadPack(DiskUnit unit, DiskPack* pack) {
+void AltoHardware::loadPack(DiskUnit unit, DiskPack* pack) {
   _diskController.loadPack(unit, pack);
 }
 
-void AltoII::connectTrident() {
+void AltoHardware::connectTrident() {
   _processor.connectRAMRelated(Task::TRIDENT_OUTPUT, &_tridentOutputFunctions);
   _processor.connectRAMRelated(Task::TRIDENT_INPUT, &_tridentInputFunctions);
   _processor.connectSIOBoard(&_tridentController);
   _tridentController.reset();
 }
 
-void AltoII::loadTridentPack(int drive, TridentPack* pack) {
+void AltoHardware::loadTridentPack(int drive, TridentPack* pack) {
   _tridentController.loadPack(drive, pack);
 }
 
-TaskSpecificFunctions* AltoII::taskSpecificFunctions(Task task) const {
+TaskSpecificFunctions* AltoHardware::taskSpecificFunctions(Task task) const {
   return _processor.taskSpecificFunctions(task);
 }
 
-void AltoII::connect(Task task, TaskSpecificFunctions* functions) {
+void AltoHardware::connect(Task task, TaskSpecificFunctions* functions) {
   _processor.connect(task, functions);
 }
 
-void AltoII::connectMouse(Mouse* mouse) {
+void AltoHardware::connectMouse(Mouse* mouse) {
   _processor.connectMouse(mouse);
 }
 
-void AltoII::connectClockStopObserver(ClockStopObserver* observer) {
+void AltoHardware::connectClockStopObserver(ClockStopObserver* observer) {
   _processor.connectClockStopObserver(observer);
 }
 
-void AltoII::connectHostInterface(PacketEncapsulation* hostInterface) {
+void AltoHardware::connectHostInterface(PacketEncapsulation* hostInterface) {
   _ethernetController.connectHostInterface(hostInterface);
 }
 
-void AltoII::connectTransceiver(EthernetTransceiver* transceiver) {
+void AltoHardware::connectTransceiver(EthernetTransceiver* transceiver) {
   _ethernetController.connectTransceiver(transceiver);
 }
 
-bool AltoII::isHalted() const {
+bool AltoHardware::isHalted() const {
   return _processor.isHalted() || _diskController.hasFault();
 }
 
-const std::string& AltoII::haltReason() const {
+const std::string& AltoHardware::haltReason() const {
   return _diskController.hasFault() ? _diskController.fault() : _processor.haltReason();
 }
 
-void AltoII::cycle() {
+void AltoHardware::cycle() {
   if (isHalted()) {
     return;
   }
@@ -122,7 +122,7 @@ void AltoII::cycle() {
   }
 }
 
-void AltoII::run(int cycles) {
+void AltoHardware::run(int cycles) {
   for (int ran = 0; ran < cycles && !isHalted(); ran++) {
     cycle();
   }

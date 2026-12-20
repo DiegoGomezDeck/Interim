@@ -19,7 +19,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
 {
 }
 
-AltoII* InterimSession::machine() {
+AltoHardware* InterimSession::machine() {
   return _alto.machine();
 }
 

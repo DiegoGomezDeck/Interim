@@ -12,7 +12,7 @@
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 #include <string>
@@ -42,7 +42,7 @@ TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the 
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   AltoIIActivity                      activity(&alto);
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING) ==
@@ -63,7 +63,7 @@ TEST_CASE("ActivityJSON writes the halt, a moving Nova PC in octal and a loaded 
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   DiskPackFake                        pack;
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   AltoIIActivity                      activity(&alto);
   activity.loadPack(DiskUnit::DP1, &pack);
   alto.run(CYCLES);
@@ -80,7 +80,7 @@ TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in 
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   AltoIIActivity                      activity(&alto);
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING).find("unused") == std::string::npos);

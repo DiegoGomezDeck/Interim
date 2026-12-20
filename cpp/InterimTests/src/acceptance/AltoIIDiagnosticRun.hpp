@@ -14,7 +14,7 @@
 #include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 
 #include <memory>
 #include <string>
@@ -33,7 +33,7 @@ private:
   DiskPackFile                              _pack;
   InputDevices                              _devices;
   XMMainMemory                              _mainMemory;
-  AltoII                                    _alto;
+  AltoHardware                              _alto;
   SteadyClock                               _clock;
   CycleProgress                             _progress;
   std::vector<std::unique_ptr<KeySchedule>> _schedules;

@@ -14,7 +14,7 @@
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 #include <ostream>
@@ -39,7 +39,7 @@ struct ActivityTextAlto {
   InputDevices                        devices;
   AudioDAC                            dac;
   XMMainMemory                        mainMemory;
-  AltoII                              alto;
+  AltoHardware                        alto;
   AltoIIActivity                      activity;
 
   ActivityTextAlto() :
@@ -48,7 +48,7 @@ struct ActivityTextAlto {
     devices(),
     dac(&devices),
     mainMemory(&dac),
-    alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS),
+    alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS),
     activity(&alto)
   {
   }

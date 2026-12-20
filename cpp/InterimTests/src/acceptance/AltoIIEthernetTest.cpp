@@ -14,7 +14,7 @@
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 #include <vector>
@@ -72,12 +72,12 @@ private:
   InputDevices    _devices;
   AudioDAC        _dac;
   XMMainMemory    _mainMemory;
-  AltoII          _alto;
+  AltoHardware    _alto;
   EthernetHubPort _port;
 
 public:
   AltoIIOnEthernet(const MicroInstructionROM* rom, const ConstantROM* constants, const DispatchMemory* dispatch, EthernetHub* hub) :
-  AltoIIOnEthernet(rom, constants, dispatch, hub, AltoII::DEFAULT_HOST_ADDRESS)
+  AltoIIOnEthernet(rom, constants, dispatch, hub, AltoHardware::DEFAULT_HOST_ADDRESS)
   {
   }
 

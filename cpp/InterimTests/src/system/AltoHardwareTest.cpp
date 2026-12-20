@@ -26,7 +26,7 @@
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
 #include "timing/CycleClock.hpp"
@@ -282,13 +282,13 @@ static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u <<
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            TRIDENT_START_CYCLES = 12;
 
-TEST_CASE("AltoII connects a Trident board on request: the emulator's STARTF with AC0 40B wakes task 3, RAM-related by the backpanel wiring, whose _SLOCATION reads S and whose L<- loads M (Trident memo section 4; manual 8.1)") {
+TEST_CASE("AltoHardware connects a Trident board on request: the emulator's STARTF with AC0 40B wakes task 3, RAM-related by the backpanel wiring, whose _SLOCATION reads S and whose L<- loads M (Trident memo section 4; manual 8.1)") {
   const unsigned short                    word = 0123456;
   const TridentMicroInstructionMemoryFake microcode(L_FROM_S5_AT_3);
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.connectTrident();
   alto.loadableRegisters().loadR(5, RUN_ENABLE_ON);
   alto.loadableRegisters().loadS(0, 5, word);
@@ -298,19 +298,19 @@ TEST_CASE("AltoII connects a Trident board on request: the emulator's STARTF wit
   CHECK(alto.processor().registers().m() == word);
 }
 
-TEST_CASE("AltoII without a Trident board, as the standard Alto: the emulator's STARTF with AC0 40B signals no device and task 3 never runs (manual 1.0 options, appendix C)") {
+TEST_CASE("AltoHardware without a Trident board, as the standard Alto: the emulator's STARTF with AC0 40B signals no device and task 3 never runs (manual 1.0 options, appendix C)") {
   const TridentMicroInstructionMemoryFake microcode(L_FROM_S5_AT_3);
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.loadableRegisters().loadR(5, RUN_ENABLE_ON);
   alto.run(TRIDENT_START_CYCLES);
   CHECK(alto.processor().currentTask() != Task::TRIDENT_OUTPUT);
   CHECK_FALSE(alto.isHalted());
 }
 
-TEST_CASE("AltoII loads a Trident pack into a drive of its Trident board: STATUS in task 3 then shows drive 0 on line and ready, Not On-Line and Not Ready without it (Trident memo section 4)") {
+TEST_CASE("AltoHardware loads a Trident pack into a drive of its Trident board: STATUS in task 3 then shows drive 0 on line and ready, Not On-Line and Not Ready without it (Trident memo section 4)") {
   const unsigned short                    notOnLineNotReady = 0006000;
   const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
   const AllOnesConstantMemoryFake         constants;
@@ -318,8 +318,8 @@ TEST_CASE("AltoII loads a Trident pack into a drive of its Trident board: STATUS
   XMMainMemory                            emptyMemory(&devices);
   XMMainMemory                            loadedMemory(&devices);
   TridentPackFake                         pack(TridentGeometry::T80);
-  AltoII                                  empty(&microcode, &constants, &emptyMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                                  loaded(&microcode, &constants, &loadedMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            empty(&microcode, &constants, &emptyMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            loaded(&microcode, &constants, &loadedMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   empty.connectTrident();
   loaded.connectTrident();
   loaded.loadTridentPack(0, &pack);
@@ -394,13 +394,13 @@ public:
   }
 };
 
-TEST_CASE("AltoII reads a Trident sector's header with hand-written microcode: task 3 sends a Read tag and the count, task 17B stores the words _KDTA takes from the input FIFO with MD<- once 4 words wake it (TriConBody.mu SCOMM, LINK, CONT/II 'MD_ KDTA'; Trident memo section 7)") {
+TEST_CASE("AltoHardware reads a Trident sector's header with hand-written microcode: task 3 sends a Read tag and the count, task 17B stores the words _KDTA takes from the input FIFO with MD<- once 4 words wake it (TriConBody.mu SCOMM, LINK, CONT/II 'MD_ KDTA'; Trident memo section 7)") {
   const TridentReadMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake             constants;
   IOAreaFake                                  devices;
   XMMainMemory                                mainMemory(&devices);
   TridentPackFake                             pack(TridentGeometry::T80);
-  AltoII                                      alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                                alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   for (int sector = 0; sector < 9; sector++) {
     pack.write(0, 0, sector, DiskRecord::HEADER, 0, 0123);
     pack.write(0, 0, sector, DiskRecord::HEADER, 1, 0456);
@@ -418,25 +418,25 @@ TEST_CASE("AltoII reads a Trident sector's header with hand-written microcode: t
   CHECK(mainMemory.read(01001) == 0456);
 }
 
-TEST_CASE("AltoII connects the disk controller: its reset wakes KSEC, as RESET' sets STSKENA, so the TASK of the first microinstruction switches to it") {
+TEST_CASE("AltoHardware connects the disk controller: its reset wakes KSEC, as RESET' sets STSKENA, so the TASK of the first microinstruction switches to it") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::EMULATOR);
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::KSEC);
 }
 
-TEST_CASE("AltoII answers the functions connected to a task and connects others in their place, so that a host can decorate them: the disk sector task then runs the ones connected") {
+TEST_CASE("AltoHardware answers the functions connected to a task and connects others in their place, so that a host can decorate them: the disk sector task then runs the ones connected") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
   TaskSpecificFunctionsSpy                functions(0);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.connect(Task::KSEC, &functions);
   CHECK(alto.taskSpecificFunctions(Task::KSEC) == &functions);
   alto.cycle();
@@ -445,7 +445,7 @@ TEST_CASE("AltoII answers the functions connected to a task and connects others 
   CHECK(functions.executions() == 1);
 }
 
-TEST_CASE("AltoII connects the parity task: a double-bit error MECR[13] reports wakes PART, 15B, which a TASK switches to and which then loses its wakeup (manual 5.5, appendix D; AIM 217173G sheet 11)") {
+TEST_CASE("AltoHardware connects the parity task: a double-bit error MECR[13] reports wakes PART, 15B, which a TASK switches to and which then loses its wakeup (manual 5.5, appendix D; AIM 217173G sheet 11)") {
   const int                               mecr           = 0177026;
   const unsigned short                    doubleBitWakes = 0177773;
   const int                               address        = 01234;
@@ -457,7 +457,7 @@ TEST_CASE("AltoII connects the parity task: a double-bit error MECR[13] reports 
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   mainMemory.write(mecr, doubleBitWakes);
   mainMemory.write(address, word);
   mainMemory.boards()->write(address, word ^ bits5And6);
@@ -471,13 +471,13 @@ TEST_CASE("AltoII connects the parity task: a double-bit error MECR[13] reports 
   CHECK(!alto.isHalted());
 }
 
-TEST_CASE("AltoII connects the display controller: its first vertical blank scanline, at the end of cycle 3912, wakes MRT, which a TASK switches to; the screen it shows starts unlit") {
+TEST_CASE("AltoHardware connects the display controller: its first vertical blank scanline, at the end of cycle 3912, wakes MRT, which a TASK switches to; the screen it shows starts unlit") {
   const int                               firstVerticalBlankScanline = 3912;
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   for (int cycle = 0; cycle < firstVerticalBlankScanline + 1; cycle++) {
     alto.cycle();
   }
@@ -487,7 +487,7 @@ TEST_CASE("AltoII connects the display controller: its first vertical blank scan
   CHECK(alto.frameBuffer().isBlack(0, 0));
 }
 
-TEST_CASE("AltoII keeps the devices' own clocks running while RDRAM stops the processor's system clock: with an RDRAM in every emulator microinstruction the emulator runs one microinstruction every 2 cycles, and the display still wakes MRT at the end of cycle 3912 (manual 8.8 caveat 1)") {
+TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops the processor's system clock: with an RDRAM in every emulator microinstruction the emulator runs one microinstruction every 2 cycles, and the display still wakes MRT at the end of cycle 3912 (manual 8.8 caveat 1)") {
   const int                             firstVerticalBlankScanline = 3912;
   const int                             addressCount               = 1024;
   const int                             cycles                     = firstVerticalBlankScanline;
@@ -495,7 +495,7 @@ TEST_CASE("AltoII keeps the devices' own clocks running while RDRAM stops the pr
   const AllOnesConstantMemoryFake       constants;
   IOAreaFake                            devices;
   XMMainMemory                          mainMemory(&devices);
-  AltoII                                alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                          alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   for (int cycle = 0; cycle < cycles - 1; cycle++) {
     alto.cycle();
   }
@@ -505,12 +505,12 @@ TEST_CASE("AltoII keeps the devices' own clocks running while RDRAM stops the pr
   CHECK(alto.processor().onDeckAddress() == ((cycles + 1) / 2) % addressCount);
 }
 
-TEST_CASE("AltoII's clock counts the system cycles it has run, 170 ns each, the time a host stamps on what the Alto does") {
+TEST_CASE("AltoHardware's clock counts the system cycles it has run, 170 ns each, the time a host stamps on what the Alto does") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   const CycleClock*                       clock = alto.clock();
   CHECK(clock->cycles() == 0);
   alto.cycle();
@@ -518,52 +518,52 @@ TEST_CASE("AltoII's clock counts the system cycles it has run, 170 ns each, the 
   CHECK(clock->cycles() == 2);
 }
 
-TEST_CASE("AltoII connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
+TEST_CASE("AltoHardware connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   PacketEncapsulationSpy                  hostInterface;
   alto.connectHostInterface(&hostInterface);
   CHECK(hostInterface.hasReceiver());
 }
 
-TEST_CASE("AltoII connects a transceiver, the tap on a cable, to its Ethernet controller, which attaches as the transceiver's observer") {
+TEST_CASE("AltoHardware connects a transceiver, the tap on a cable, to its Ethernet controller, which attaches as the transceiver's observer") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   IOAreaFake                              devices;
   XMMainMemory                            mainMemory(&devices);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   EthernetTransceiverSpy                  transceiver(alto.clock());
   alto.connectTransceiver(&transceiver);
   CHECK(transceiver.hasObserver());
 }
 
-TEST_CASE("AltoII is built with its Ethernet host address, a jumper on the backplane for the machine's life, which RSNF reads onto BUS[8-15] (manual 3.4)") {
+TEST_CASE("AltoHardware is built with its Ethernet host address, a jumper on the backplane for the machine's life, which RSNF reads onto BUS[8-15] (manual 3.4)") {
   const int                            hostAddress = 0123;
   const unsigned short                 bus         = 0177523;
   const RSNFMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake      constants;
   IOAreaFake                           devices;
   XMMainMemory                         mainMemory(&devices);
-  AltoII                               alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, hostAddress);
+  AltoHardware                         alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, hostAddress);
   alto.cycle();
   CHECK(alto.processor().registers().l() == bus);
 }
 
-TEST_CASE("AltoII's default Ethernet host address is 42B, which RSNF reads onto BUS[8-15] (manual 3.4)") {
+TEST_CASE("AltoHardware's default Ethernet host address is 42B, which RSNF reads onto BUS[8-15] (manual 3.4)") {
   const unsigned short                 bus = 0177442;
   const RSNFMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake      constants;
   IOAreaFake                           devices;
   XMMainMemory                         mainMemory(&devices);
-  AltoII                               alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                         alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.cycle();
   CHECK(alto.processor().registers().l() == bus);
 }
 
-TEST_CASE("AltoII's main memory reads the I/O area, 177000B to 177777B, without effects: reading every address twice through the host's devices and DAC gives the same words") {
+TEST_CASE("AltoHardware's main memory reads the I/O area, 177000B to 177777B, without effects: reading every address twice through the host's devices and DAC gives the same words") {
   const int                               firstIOAddress = 0177000;
   const int                               lastIOAddress  = 0177777;
   const TaskingMicroInstructionMemoryFake microcode;
@@ -571,7 +571,7 @@ TEST_CASE("AltoII's main memory reads the I/O area, 177000B to 177777B, without 
   InputDevices                            devices;
   AudioDAC                                dac(&devices);
   XMMainMemory                            mainMemory(&dac);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   devices.keyDown(AltoKey::A);
   devices.mouseButtonDown(MouseButton::RED);
   devices.keysetKeyDown(KeysetKey::KEY_1);
@@ -583,7 +583,7 @@ TEST_CASE("AltoII's main memory reads the I/O area, 177000B to 177777B, without 
   }
 }
 
-TEST_CASE("AltoII passes its processor the control memory configuration: with 3K RAM, ESRB<- from a BUS of all ones selects S register bank 7 (manual 8.7)") {
+TEST_CASE("AltoHardware passes its processor the control memory configuration: with 3K RAM, ESRB<- from a BUS of all ones selects S register bank 7 (manual 8.7)") {
   const int                                     s5    = 5;
   const int                                     bank7 = 7;
   const unsigned short                          word  = 0123456;
@@ -592,27 +592,27 @@ TEST_CASE("AltoII passes its processor the control memory configuration: with 3K
   const ThreeKRAMConfiguration                  threeKRAM;
   IOAreaFake                                    devices;
   XMMainMemory                                  mainMemory(&devices);
-  AltoII                                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.loadableRegisters().loadS(bank7, s5, word);
   alto.cycle();
   alto.cycle();
   CHECK(alto.processor().registers().l() == word);
 }
 
-TEST_CASE("AltoII passes its processor the dispatch PROM: ACSOURCE with IR 0 ORs onto NEXT what the PROM holds at address 0 (manual 3.4)") {
+TEST_CASE("AltoHardware passes its processor the dispatch PROM: ACSOURCE with IR 0 ORs onto NEXT what the PROM holds at address 0 (manual 3.4)") {
   const int                                dispatchOfIR0 = 5;
   const ACSOURCEMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake          constants;
   DispatchMemoryFake                       dispatch;
   IOAreaFake                               devices;
   XMMainMemory                             mainMemory(&devices);
-  AltoII                                   alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &dispatch, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                             alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &dispatch, AltoHardware::DEFAULT_HOST_ADDRESS);
   dispatch.store(0, dispatchOfIR0);
   alto.cycle();
   CHECK(alto.processor().mpc(Task::EMULATOR) == (0100 | dispatchOfIR0));
 }
 
-TEST_CASE("AltoII built as an Alto I runs its memory references with the Alto I timing: MAR_, MD_, MAR_, MD_ run in cycles 1, 5, 6 and 10, where the Alto II XM stores in cycle 3 and runs them in cycles 1, 3, 6 and 8 (manual 2.3, simple store examples)") {
+TEST_CASE("AltoHardware built as an Alto I runs its memory references with the Alto I timing: MAR_, MD_, MAR_, MD_ run in cycles 1, 5, 6 and 10, where the Alto II XM stores in cycle 3 and runs them in cycles 1, 3, 6 and 8 (manual 2.3, simple store examples)") {
   const StoringMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
   const AltoISystemType                   altoI;
@@ -622,8 +622,8 @@ TEST_CASE("AltoII built as an Alto I runs its memory references with the Alto I 
   IOAreaFake                              devices;
   XMMainMemory                            xmMainMemory(&devices);
   AltoIMainMemory                         mainMemory(&devices);
-  AltoII                                  altoIIXM(&microcode, &constants, &xmMainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                                  alto(&microcode, &constants, &mainMemory, &altoI, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            altoIIXM(&microcode, &constants, &xmMainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &altoI, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   for (int cycle = 0; cycle < altoIISecondStore; cycle++) {
     altoIIXM.cycle();
     alto.cycle();
@@ -636,12 +636,12 @@ TEST_CASE("AltoII built as an Alto I runs its memory references with the Alto I 
   CHECK(alto.processor().mpc(Task::EMULATOR) == afterSecondStore);
 }
 
-TEST_CASE("AltoII connects a ClockStopObserver to its processor, which reports the memory wait that coincides with the cycle WRTRAM stops the system clock (manual 8.8 caveat 1)") {
+TEST_CASE("AltoHardware connects a ClockStopObserver to its processor, which reports the memory wait that coincides with the cycle WRTRAM stops the system clock (manual 8.8 caveat 1)") {
   const WaitAfterWRTRAMMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake                 constants;
   IOAreaFake                                      devices;
   XMMainMemory                                    mainMemory(&devices);
-  AltoII                                          alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                                    alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   ClockStopObserverSpy                            observer;
   alto.connectClockStopObserver(&observer);
   alto.cycle();
@@ -651,12 +651,12 @@ TEST_CASE("AltoII connects a ClockStopObserver to its processor, which reports t
   CHECK(observer.address() == 2);
 }
 
-TEST_CASE("AltoII halts when its processor refuses a microinstruction not emulated yet: it tells why, and its clock stops at the cycles it ran before") {
+TEST_CASE("AltoHardware halts when its processor refuses a microinstruction not emulated yet: it tells why, and its clock stops at the cycles it ran before") {
   const UnemulatedF1MicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake              constants;
   IOAreaFake                                   devices;
   XMMainMemory                                 mainMemory(&devices);
-  AltoII                                       alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                                 alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.cycle();
   CHECK(!alto.isHalted());
   alto.cycle();
@@ -667,12 +667,12 @@ TEST_CASE("AltoII halts when its processor refuses a microinstruction not emulat
   CHECK(alto.clock()->cycles() == 1);
 }
 
-TEST_CASE("AltoII runs the cycles it is asked to, which its clock counts") {
+TEST_CASE("AltoHardware runs the cycles it is asked to, which its clock counts") {
   const NOPMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake     constants;
   IOAreaFake                          devices;
   XMMainMemory                        mainMemory(&devices);
-  AltoII                              alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.run(1000);
   CHECK(alto.clock()->cycles() == 1000);
   alto.run(49019);
@@ -682,12 +682,12 @@ TEST_CASE("AltoII runs the cycles it is asked to, which its clock counts") {
   CHECK(!alto.isHalted());
 }
 
-TEST_CASE("AltoII runs no more cycles once halted, at what is not emulated yet") {
+TEST_CASE("AltoHardware runs no more cycles once halted, at what is not emulated yet") {
   const UnemulatedF1MicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake              constants;
   IOAreaFake                                   devices;
   XMMainMemory                                 mainMemory(&devices);
-  AltoII                                       alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                                 alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.run(1000);
   CHECK(alto.isHalted());
   CHECK(alto.clock()->cycles() == 1);
@@ -695,12 +695,12 @@ TEST_CASE("AltoII runs no more cycles once halted, at what is not emulated yet")
   CHECK(alto.clock()->cycles() == 1);
 }
 
-TEST_CASE("AltoII halts, instead of throwing, when the disk sector task STROBEs without KCOMM_ having set SENDADR: it tells why, and its clock stops at the cycles it ran before") {
+TEST_CASE("AltoHardware halts, instead of throwing, when the disk sector task STROBEs without KCOMM_ having set SENDADR: it tells why, and its clock stops at the cycles it ran before") {
   const DiskSectorTaskMicroInstructionMemoryFake microcode(DiskFunctions::STROBE);
   const AllOnesConstantMemoryFake                constants;
   IOAreaFake                                     devices;
   XMMainMemory                                   mainMemory(&devices);
-  AltoII                                         alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                                   alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.cycle();
   alto.cycle();
   CHECK(!alto.isHalted());
@@ -712,12 +712,12 @@ TEST_CASE("AltoII halts, instead of throwing, when the disk sector task STROBEs 
   CHECK(alto.clock()->cycles() == 2);
 }
 
-TEST_CASE("AltoII halts, instead of throwing, when the disk sector task INCRECNOs past the data record: it tells why, and its clock stops at the cycles it ran before") {
+TEST_CASE("AltoHardware halts, instead of throwing, when the disk sector task INCRECNOs past the data record: it tells why, and its clock stops at the cycles it ran before") {
   const DiskSectorTaskMicroInstructionMemoryFake microcode(DiskFunctions::INCRECNO);
   const AllOnesConstantMemoryFake                constants;
   IOAreaFake                                     devices;
   XMMainMemory                                   mainMemory(&devices);
-  AltoII                                         alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware                                   alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.run(5);
   CHECK(!alto.isHalted());
   alto.cycle();

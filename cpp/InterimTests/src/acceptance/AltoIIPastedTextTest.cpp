@@ -17,7 +17,7 @@
 #include "input/PastedText.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
@@ -40,11 +40,11 @@ static const char* const PASTED            = "Hello, Alto! (A+B)=4 \"Q\" {~|} <$
 
 class CountedRun {
 private:
-  AltoII&   _alto;
-  long long _cycles;
+  AltoHardware& _alto;
+  long long     _cycles;
 
 public:
-  explicit CountedRun(AltoII& alto) :
+  explicit CountedRun(AltoHardware& alto) :
     _alto(alto),
     _cycles(0)
   {
@@ -171,8 +171,8 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
   PastedText                text;
   XMMainMemory              typedMemory(&typedDevices);
   XMMainMemory              pastedMemory(&pastedDevices);
-  AltoII                    typed(&rom, &constants, &typedMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
-  AltoII                    pasted(&rom, &constants, &pastedMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              typed(&rom, &constants, &typedMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware              pasted(&rom, &constants, &pastedMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   CountedRun                typedRun(typed);
   CountedRun                pastedRun(pasted);
   Typist                    typist(typedRun, typedDevices);

@@ -23,7 +23,7 @@
 #include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
 #include <iostream>
@@ -37,7 +37,7 @@ static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 
-static std::vector<CountingTaskSpecificFunctions*> countEveryTask(AltoII& alto, TaskActivity* activity) {
+static std::vector<CountingTaskSpecificFunctions*> countEveryTask(AltoHardware& alto, TaskActivity* activity) {
   std::vector<CountingTaskSpecificFunctions*> counting;
   for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
     const Task task = (Task) number;
@@ -57,7 +57,7 @@ private:
   InputDevices              _devices;
   AudioDAC                  _dac;
   XMMainMemory              _mainMemory;
-  AltoII                    _alto;
+  AltoHardware              _alto;
 
 public:
   XMSmallBoot() :
@@ -69,13 +69,13 @@ public:
     _devices(),
     _dac(&_devices),
     _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS)
+    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS)
   {
     _alto.loadPack(DiskUnit::DP0, &_pack);
     _alto.connectMouse(_devices.mouse());
   }
 
-  AltoII& alto() {
+  AltoHardware& alto() {
     return _alto;
   }
 

@@ -15,7 +15,7 @@
 #include "input/InputPacer.hpp"
 #include "input/MouseButton.hpp"
 #include "memory/XMMainMemory.hpp"
-#include "system/AltoII.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
 
@@ -70,11 +70,11 @@ static int keyboardHandlerUTILINState(const XMMainMemory& memory) {
 
 class PacedRun {
 private:
-  AltoII&     _alto;
-  InputPacer& _pacer;
+  AltoHardware& _alto;
+  InputPacer&   _pacer;
 
 public:
-  PacedRun(AltoII& alto, InputPacer& pacer) :
+  PacedRun(AltoHardware& alto, InputPacer& pacer) :
     _alto(alto),
     _pacer(pacer)
   {
@@ -104,7 +104,7 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   InputDevices              devices;
   InputPacer                pacer(&devices);
   XMMainMemory              mainMemory(&devices);
-  AltoII                    alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoII::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   PacedRun                  paced(alto, pacer);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.connectMouse(devices.mouse());
