@@ -1,6 +1,7 @@
 #include "RunJSON.hpp"
 
 #include "system/AltoII.hpp"
+#include "words/Octal.hpp"
 
 #include <stdexcept>
 
@@ -15,7 +16,11 @@ static const std::string COMMANDS        = "commands";
 static const std::string LABEL           = "label";
 static const std::string TEXT            = "text";
 static const std::string HOST_ADDRESS    = "hostAddress";
+static const std::string OCTAL_DIGITS    = "01234567";
+static const size_t      ADDRESS_DIGITS  = 3;
 static const int         OCTAL           = 8;
+static const int         FIRST_HOST      = 01;
+static const int         LAST_HOST       = 0375;
 
 Run RunJSON::read(const std::string& file, const std::string& json) {
   const FlatJSONObject run = objectOf(file, json);
@@ -29,7 +34,7 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              run.textOr("screenshot", NONE),
              choice(file, run, "system", ALTO_I, ALTO_II_XM, ALTO_II_XM),
              choice(file, run, "controlRAM", ONE_K, THREE_K, ONE_K),
-             hostAddress(run),
+             hostAddress(file, run),
              run.textOr("drive0", NONE),
              run.textOr("drive1", NONE),
              flag(file, run, "featured"),
@@ -57,11 +62,27 @@ std::string RunJSON::choice(const std::string& file, const FlatJSONObject& run, 
   return run.text(key);
 }
 
-int RunJSON::hostAddress(const FlatJSONObject& run) {
+int RunJSON::hostAddress(const std::string& file, const FlatJSONObject& run) {
   if (!run.has(HOST_ADDRESS)) {
     return AltoII::DEFAULT_HOST_ADDRESS;
   }
-  return std::stoi(run.text(HOST_ADDRESS), NULL, OCTAL);
+  if (!isText(run, HOST_ADDRESS) || !isHostAddress(run.text(HOST_ADDRESS))) {
+    throw std::invalid_argument("the run " + file + " says " + HOST_ADDRESS + " " + saidOf(run, HOST_ADDRESS) + ": it is the Alto's Ethernet host address in octal, " +
+                                quoted(Octal::text(FIRST_HOST)) + " to " + quoted(Octal::text(LAST_HOST)));
+  }
+  return octal(run.text(HOST_ADDRESS));
+}
+
+bool RunJSON::isHostAddress(const std::string& text) {
+  if (text.size() > ADDRESS_DIGITS || text.find_first_not_of(OCTAL_DIGITS) != std::string::npos) {
+    return false;
+  }
+  const int address = octal(text);
+  return address >= FIRST_HOST && address <= LAST_HOST;
+}
+
+int RunJSON::octal(const std::string& digits) {
+  return std::stoi(digits, NULL, OCTAL);
 }
 
 bool RunJSON::flag(const std::string& file, const FlatJSONObject& run, const std::string& key) {

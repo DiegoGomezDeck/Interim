@@ -7,6 +7,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 
 static const std::string SMALLTALK_80 = "{\"name\": \"Smalltalk-80 (maststlk)\", \"description\": \"Smalltalk-80 (needs the 3K control RAM)\", "
@@ -59,10 +60,28 @@ TEST_CASE("RunJSON reads the Ethernet host address of a run's Alto in octal, as 
   CHECK(RunJSON::read("ftp-server.json", "{\"hostAddress\": \"123\", \"drive0\": null}").hostAddress() == 0123);
   CHECK(RunJSON::read("ftp-user.json", "{\"hostAddress\": \"1\", \"drive0\": null}").hostAddress() == 01);
   CHECK(RunJSON::read("gateway.json", "{\"hostAddress\": \"375\", \"drive0\": null}").hostAddress() == 0375);
+  CHECK(RunJSON::read("default.json", "{\"hostAddress\": \"042\", \"drive0\": null}").hostAddress() == 042);
 }
 
 TEST_CASE("RunJSON gives a run that does not say hostAddress the Alto's default Ethernet host address, 42B") {
   CHECK(RunJSON::read("bare.json", BARE_RUN).hostAddress() == 042);
+}
+
+TEST_CASE("RunJSON refuses a hostAddress the backplane cannot wire, or that the Ethernet keeps for broadcast (0), diagnostics (376B) and booting (377B) (manual 7.1)") {
+  const std::vector<std::string> refused = { "\"0\"", "\"376\"", "\"377\"", "\"400\"", "\"8\"", "\"42B\"", "\"0x22\"", "\"-1\"", "\" 42\"", "\"\"", "\"0042\"" };
+  for (const std::string& said : refused) {
+    CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"hostAddress\": " + said + ", \"drive0\": null}"),
+                         ("the run x.json says hostAddress " + said + ": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"").c_str(), std::invalid_argument);
+  }
+}
+
+TEST_CASE("RunJSON refuses a hostAddress that is not a string, as it does a system or a control RAM") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"hostAddress\": null, \"drive0\": null}"),
+                       "the run x.json says hostAddress null: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"hostAddress\": true, \"drive0\": null}"),
+                       "the run x.json says hostAddress true: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"hostAddress\": [], \"drive0\": null}"),
+                       "the run x.json says hostAddress a list: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
 }
 
 TEST_CASE("RunJSON names a run without a name after its file") {

@@ -15,7 +15,11 @@ private:
   static std::string choice(const std::string& file, const FlatJSONObject& run, const std::string& key, const std::string& first, const std::string& second,
                             const std::string& standard);
 
-  static int hostAddress(const FlatJSONObject& run);
+  static int hostAddress(const std::string& file, const FlatJSONObject& run);
+
+  static bool isHostAddress(const std::string& text);
+
+  static int octal(const std::string& digits);
 
   static bool flag(const std::string& file, const FlatJSONObject& run, const std::string& key);
 
