@@ -57,7 +57,9 @@ This folder is outside `cpp/`, so Babel never converts it.
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `Interim_Emscripten` (the Facade the
     page starts: the `InterimSessionHost` Adapter, as `Interim_iOS` is, of an `InterimSession` of `cpp/InterimHost`,
-    whose `step()` it calls from the browser's main loop and whose halt cancels that loop).
+    whose `step()` it calls from the browser's main loop and whose halt cancels that loop). `InputDevices_Emscripten`
+    hands a mousemove's movement to the `MouseHand` (`cpp/InterimHost`) of its `PacedInput`, which turns the core's
+    `AIMMouse` count by count as the session runs the Alto through it.
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
   and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
   `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message

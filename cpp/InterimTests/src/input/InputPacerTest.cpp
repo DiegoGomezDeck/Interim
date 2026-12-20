@@ -207,17 +207,6 @@ TEST_CASE("InputPacer applies its oldest held change at once when a host makes a
   CHECK(readsAlike(devices, idle));
 }
 
-TEST_CASE("InputPacer passes a host's mouse motion to the InputDevices at once, as their MouseMotion paces the moves itself") {
-  const int    oneRight = 1;
-  const int    xPlus    = 6;
-  InputDevices devices;
-  InputPacer   pacer(&devices);
-  pacer.keyDown(AltoKey::A);
-  pacer.keyUp(AltoKey::A);
-  pacer.mouseMoved(oneRight, 0);
-  CHECK(devices.mouse()->readMouse() == xPlus);
-}
-
 TEST_CASE("InputPacer tells whether it has changes waiting for their turn: none until a change comes while another is held, none once each has been applied") {
   InputDevices devices;
   InputPacer   pacer(&devices);
@@ -255,7 +244,6 @@ TEST_CASE("InputPacer restored from a snapshot, with its InputDevices, paces on 
   saved.mouseButtonDown(MouseButton::RED);
   saved.keysetKeyDown(KeysetKey::KEY_1);
   saved.keyDown(AltoKey::B);
-  saved.mouseMoved(3, 3);
   saved.elapse(step);
   SnapshotCopy::copy(savedDevices, &restoredDevices);
   SnapshotCopy::copy(saved, &restored);

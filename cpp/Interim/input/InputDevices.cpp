@@ -6,7 +6,7 @@ InputDevices::InputDevices() :
   _utilin(),
   _xbus(),
   _organKeyboard(),
-  _mouseMotion()
+  _mouse()
 {
 }
 
@@ -15,7 +15,7 @@ InputDevices::InputDevices(unsigned short utilinIdle) :
   _utilin(utilinIdle),
   _xbus(),
   _organKeyboard(),
-  _mouseMotion()
+  _mouse()
 {
 }
 
@@ -38,8 +38,8 @@ unsigned short InputDevices::read(int address) const {
 void InputDevices::write(int address, unsigned short word) {
 }
 
-Mouse* InputDevices::mouse() {
-  return &_mouseMotion;
+AIMMouse* InputDevices::mouse() {
+  return &_mouse;
 }
 
 void InputDevices::keyDown(AltoKey key) {
@@ -66,18 +66,14 @@ void InputDevices::keysetKeyUp(KeysetKey key) {
   _utilin.releaseKeysetKey(key);
 }
 
-void InputDevices::mouseMoved(int dx, int dy) {
-  _mouseMotion.move(dx, dy);
-}
-
 void InputDevices::saveTo(SnapshotWriter* writer) const {
   _keyboard.saveTo(writer);
   _utilin.saveTo(writer);
-  _mouseMotion.saveTo(writer);
+  _mouse.saveTo(writer);
 }
 
 void InputDevices::restoreFrom(SnapshotReader* reader) {
   _keyboard.restoreFrom(reader);
   _utilin.restoreFrom(reader);
-  _mouseMotion.restoreFrom(reader);
+  _mouse.restoreFrom(reader);
 }

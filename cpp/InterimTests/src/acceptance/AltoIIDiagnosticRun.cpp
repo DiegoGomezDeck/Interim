@@ -22,6 +22,7 @@ AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, long long 
   _devices(),
   _mainMemory(&_devices),
   _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS),
+  _mouseHand(_devices.mouse()),
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
   _schedules(),
@@ -52,9 +53,14 @@ void AltoIIDiagnosticRun::runUntil(long long cycle) {
   for (; _cycle < cycle; _cycle++) {
     playSchedules();
     _alto.cycle();
+    _mouseHand.elapse(1);
     _progress.cycled();
   }
   playSchedules();
+}
+
+void AltoIIDiagnosticRun::moveMouse(int dx, int dy) {
+  _mouseHand.move(dx, dy);
 }
 
 InputDevices& AltoIIDiagnosticRun::devices() {

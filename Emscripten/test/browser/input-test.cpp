@@ -5,6 +5,7 @@
 #include "input/InputPacer.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "input/MouseHand.hpp"
 #include "input/PacedInput.hpp"
 
 #include <emscripten/val.h>
@@ -14,18 +15,20 @@
 using emscripten::val;
 
 
-static const char* const CANVAS_ID   = "altoScreen";
-static const int         KBDAD       = 0177034;
-static const int         KBDAD_END   = 0177037;
-static const int         UTILIN      = 0177030;
-static const int         MOVES       = 3;
-static const int         MAIN        = 0;
-static const int         SECONDARY   = 2;
-static const int         HOLD        = (int) InputPacer::HOLD_CYCLES;
-static const int         MOUSE_HOLD  = (int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
-static const int         KEYSET_HOLD = (int) InputPacer::KEYSET_KEY_HOLD_CYCLES;
-static const bool        OPTION      = true;
-static const bool        NO_OPTION   = false;
+static const char* const CANVAS_ID         = "altoScreen";
+static const int         KBDAD             = 0177034;
+static const int         KBDAD_END         = 0177037;
+static const int         UTILIN            = 0177030;
+static const int         MOVES             = 3;
+static const int         MRT_WAKEUP_CYCLES = 224;
+static const int         HALF_FIELD_READS  = 219;
+static const int         MAIN              = 0;
+static const int         SECONDARY         = 2;
+static const int         HOLD              = (int) InputPacer::HOLD_CYCLES;
+static const int         MOUSE_HOLD        = (int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
+static const int         KEYSET_HOLD       = (int) InputPacer::KEYSET_KEY_HOLD_CYCLES;
+static const bool        OPTION            = true;
+static const bool        NO_OPTION         = false;
 
 static val canvas() {
   return val::global("document").call<val>("getElementById", std::string(CANVAS_ID));
@@ -85,9 +88,10 @@ static std::string keyboardWords(const InputDevices& devices) {
   return words;
 }
 
-static std::string mouseCodes(InputDevices& devices) {
+static std::string mouseCodes(MouseHand* hand, InputDevices& devices) {
   std::string codes;
-  for (int read = 0; read < MOVES; read++) {
+  for (int read = 0; read < HALF_FIELD_READS; read++) {
+    hand->elapse(MRT_WAKEUP_CYCLES);
     codes += std::to_string(devices.mouse()->readMouse()) + " ";
   }
   return codes;
@@ -174,10 +178,11 @@ static void checkMouseMotion() {
   PacedInput              paced(&devices);
   InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
-  expected.mouseMoved(MOVES, -MOVES);
+  MouseHand               expectedHand(expected.mouse());
+  expectedHand.move(MOVES, -MOVES);
   dispatchMouse(canvas(), "mousemove", MAIN, MOVES, -MOVES, NO_OPTION);
-  const std::string codes = mouseCodes(devices);
-  TestReport::check("InputDevices_Emscripten moves the mouse by a mousemove's movement on the canvas", codes == mouseCodes(expected), codes);
+  const std::string codes = mouseCodes(paced.mouseHand(), devices);
+  TestReport::check("InputDevices_Emscripten hands a mousemove's movement on the canvas to the MouseHand of its PacedInput, which turns the mouse as a MouseHand moved as far does", codes == mouseCodes(&expectedHand, expected), codes);
 }
 
 static void checkClickBetweenTwoFrames() {

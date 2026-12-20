@@ -71,8 +71,7 @@ void InterimSession::runFrame(double startMillis) {
   const int cycles = _pacer.cyclesFor(startMillis);
   _mouseFollower.step();
   _cable->receivePending();
-  _alto.run(cycles);
-  _input.elapse(cycles);
+  _input.run(_alto.machine(), cycles);
 }
 
 void InterimSession::measureSpeed(double startMillis) {

@@ -49,7 +49,7 @@ TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 whil
   CHECK(mainMemory.read(MOUSEY) == origin);
 }
 
-TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY (424B, 425B): (+2,+2) gives 2, 2 and (-1,+1) gives 177777, 1, as MRT's TX1 to TX8 and M00 add the moves (AltoIICode3.mu)" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Alto II MRT microcode adds a host's mouse motion, turned by MouseHand, to MOUSEX and MOUSEY (424B, 425B): (+2,+2) gives 2, 2 and (-1,+1) gives 177777, 1, as MRT's TX1 to TX8 and M00 add the moves (AltoIICode3.mu)" * doctest::skip(WITHOUT_PROMS)) {
   const int                 moves          = 2;
   const int                 dxs[moves]     = { 2, -1 };
   const int                 dys[moves]     = { 2, 1 };
@@ -64,10 +64,11 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion to MOUSEX and MOUSEY
     AudioDAC     dac(&devices);
     XMMainMemory mainMemory(&dac);
     AltoHardware alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+    MouseHand    hand(devices.mouse());
     alto.connectMouse(devices.mouse());
     run(alto, WARMUP);
-    devices.mouseMoved(dxs[move], dys[move]);
-    run(alto, MOVE_CYCLES);
+    hand.move(dxs[move], dys[move]);
+    hand.run(&alto, MOVE_CYCLES);
     CHECK(mainMemory.read(MOUSEX) == mouseXs[move]);
     CHECK(mainMemory.read(MOUSEY) == mouseYs[move]);
   }

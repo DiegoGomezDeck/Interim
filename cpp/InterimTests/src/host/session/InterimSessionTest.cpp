@@ -164,6 +164,20 @@ TEST_CASE("InterimSession elapses the host's PacedInput by the cycles it runs: a
   CHECK(!session.input()->pacer()->hasWaitingChanges());
 }
 
+TEST_CASE("InterimSession runs the Alto through the PacedInput's MouseHand, so a host's mouse move between two steps is turned by the end of the next step of half a field or more") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, &host);
+  session.step();
+  session.input()->mouseMoved(-40, 25);
+  CHECK(session.input()->mouseHand()->isMoving());
+  host.setNowMillis(RealTimePacer::MAX_FRAME_MILLIS);
+  session.step();
+  CHECK_FALSE(session.input()->mouseHand()->isMoving());
+}
+
 TEST_CASE("InterimSession loads a pack in a drive, so the frame's activity shows the drive loaded") {
   const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
   const AltoIIXMSystem       system;

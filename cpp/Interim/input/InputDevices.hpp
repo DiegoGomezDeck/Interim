@@ -1,12 +1,11 @@
 #ifndef InputDevices_hpp
 #define InputDevices_hpp
 
-#include "cpu/Mouse.hpp"
+#include "input/AIMMouse.hpp"
 #include "input/AltoKey.hpp"
 #include "input/Keyboard.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
-#include "input/MouseMotion.hpp"
 #include "input/OrganKeyboard.hpp"
 #include "input/UTILIN.hpp"
 #include "input/XBUS.hpp"
@@ -21,7 +20,7 @@ private:
   UTILIN        _utilin;
   XBUS          _xbus;
   OrganKeyboard _organKeyboard;
-  MouseMotion   _mouseMotion;
+  AIMMouse      _mouse;
 
 protected:
   static const unsigned short UNMAPPED = 0;
@@ -35,7 +34,7 @@ public:
 
   void write(int address, unsigned short word);
 
-  Mouse* mouse();
+  AIMMouse* mouse();
 
   void keyDown(AltoKey key);
 
@@ -48,8 +47,6 @@ public:
   void keysetKeyDown(KeysetKey key);
 
   void keysetKeyUp(KeysetKey key);
-
-  void mouseMoved(int dx, int dy);
 
   void saveTo(SnapshotWriter* writer) const;
 

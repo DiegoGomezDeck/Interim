@@ -17,39 +17,42 @@
 
 - (void)testMovesTheAltoMouse {
   InputDevices     expected;
+  PacedInput       expectedPaced(&expected);
   InputDevices     devices;
   PacedInput       paced(&devices);
   InputDevices_iOS input(&paced);
-  expected.mouseMoved(3, -2);
+  expectedPaced.mouseMoved(3, -2);
   input.mouseMoved(3, -2);
   input.handOverMotion();
-  XCTAssertTrue(InputDevicesComparison::motion(&devices) == InputDevicesComparison::motion(&expected));
+  XCTAssertTrue(InputDevicesComparison::motion(&paced, &devices) == InputDevicesComparison::motion(&expectedPaced, &expected));
 }
 
 - (void)testCarriesTheFractionsOfAPointToTheNextMove {
   InputDevices     expected;
+  PacedInput       expectedPaced(&expected);
   InputDevices     devices;
   PacedInput       paced(&devices);
   InputDevices_iOS input(&paced);
-  expected.mouseMoved(1, -1);
+  expectedPaced.mouseMoved(1, -1);
   input.mouseMoved(0.5, -0.5);
   input.handOverMotion();
   input.mouseMoved(0.5, -0.5);
   input.handOverMotion();
-  XCTAssertTrue(InputDevicesComparison::motion(&devices) == InputDevicesComparison::motion(&expected));
+  XCTAssertTrue(InputDevicesComparison::motion(&paced, &devices) == InputDevicesComparison::motion(&expectedPaced, &expected));
 }
 
 - (void)testHandsOverTheMovesOfAFrameAsOneBecauseAMouseSendsThemFasterThanTheAltoTakesThem {
   InputDevices     expected;
+  PacedInput       expectedPaced(&expected);
   InputDevices     devices;
   PacedInput       paced(&devices);
   InputDevices_iOS input(&paced);
-  expected.mouseMoved(5, 3);
+  expectedPaced.mouseMoved(5, 3);
   for (int move = 0; move < 5; move++) {
     input.mouseMoved(1, 0.6);
   }
   input.handOverMotion();
-  XCTAssertTrue(InputDevicesComparison::motion(&devices) == InputDevicesComparison::motion(&expected));
+  XCTAssertTrue(InputDevicesComparison::motion(&paced, &devices) == InputDevicesComparison::motion(&expectedPaced, &expected));
 }
 
 - (void)testPressesAndReleasesAMouseButton {

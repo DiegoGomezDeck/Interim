@@ -55,3 +55,24 @@ TEST_CASE("PacedInput takes the pasted text as bytes, so a character past 127 is
   input.elapse(HOLD);
   CHECK(keyboardOf(devices) == keyboardOf(expected));
 }
+
+TEST_CASE("PacedInput hands a host's mouse motion to its MouseHand, which turns the InputDevices' AIMMouse count by count: (3, -2) reads 3 X counts right and 2 Y counts up within half a field") {
+  const int    mrtWakeupCycles = 224;
+  const int    halfFieldReads  = 219;
+  const int    xPlus           = 6;
+  const int    yMinus          = 1;
+  InputDevices devices;
+  PacedInput   input(&devices);
+  int          xCounts = 0;
+  int          yCounts = 0;
+  input.mouseMoved(3, -2);
+  for (int read = 0; read < halfFieldReads; read++) {
+    input.mouseHand()->elapse(mrtWakeupCycles);
+    const int code = devices.mouse()->readMouse();
+    xCounts += code == xPlus ? 1 : 0;
+    yCounts += code == yMinus ? 1 : 0;
+  }
+  CHECK(xCounts == 3);
+  CHECK(yCounts == 2);
+  CHECK_FALSE(input.mouseHand()->isMoving());
+}

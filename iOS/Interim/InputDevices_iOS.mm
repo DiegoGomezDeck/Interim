@@ -86,7 +86,7 @@ void InputDevices_iOS::handOverMotion() {
   const int x = takeWholePoints(&_owedX);
   const int y = takeWholePoints(&_owedY);
   if (x != 0 || y != 0) {
-    _input->pacer()->mouseMoved(x, y);
+    _input->mouseMoved(x, y);
   }
 }
 

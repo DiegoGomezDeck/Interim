@@ -17,6 +17,7 @@
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
+#include "input/MouseHand.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
@@ -57,6 +58,7 @@ class TypedRun {
 private:
   AltoHardware& _alto;
   KeySchedule&  _schedule;
+  MouseHand&    _mouseHand;
   SteadyClock   _clock;
   CycleProgress _progress;
   int           _cycle;
@@ -67,9 +69,10 @@ private:
   }
 
 public:
-  TypedRun(AltoHardware& alto, KeySchedule& schedule, int cycles) :
+  TypedRun(AltoHardware& alto, KeySchedule& schedule, MouseHand& mouseHand, int cycles) :
     _alto(alto),
     _schedule(schedule),
+    _mouseHand(mouseHand),
     _clock(),
     _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
     _cycle(0),
@@ -81,11 +84,16 @@ public:
     return _emulatorCyclesInRAM0;
   }
 
+  void moveMouse(int dx, int dy) {
+    _mouseHand.move(dx, dy);
+  }
+
   void runUntil(int cycle) {
     for (; _cycle < cycle; _cycle++) {
       _schedule.playUntil(_cycle);
       _emulatorCyclesInRAM0 += emulatorRunsFromRAM0() ? 1 : 0;
       _alto.cycle();
+      _mouseHand.elapse(1);
       _progress.cycled();
     }
     _schedule.playUntil(_cycle);
@@ -101,16 +109,16 @@ static void clickRedThenHoldYellowAndMove(TypedRun& run, InputDevices& devices) 
   run.runUntil(170000000);
   devices.mouseButtonDown(MouseButton::YELLOW);
   run.runUntil(170300000);
-  devices.mouseMoved(0, 20);
+  run.moveMouse(0, 20);
   run.runUntil(171000000);
   devices.mouseButtonUp(MouseButton::YELLOW);
 }
 
 static void clickRedOnTheClassCategories(TypedRun& run, InputDevices& devices) {
   run.runUntil(175000000);
-  devices.mouseMoved(-15, 0);
+  run.moveMouse(-15, 0);
   run.runUntil(176000000);
-  devices.mouseMoved(0, 100);
+  run.moveMouse(0, 100);
   run.runUntil(178000000);
   devices.mouseButtonDown(MouseButton::RED);
   run.runUntil(179000000);
@@ -118,7 +126,7 @@ static void clickRedOnTheClassCategories(TypedRun& run, InputDevices& devices) {
 }
 
 static void clickRedOnNumbers(TypedRun& run, InputDevices& devices) {
-  devices.mouseMoved(0, 5);
+  run.moveMouse(0, 5);
   run.runUntil(201000000);
   devices.mouseButtonDown(MouseButton::RED);
   run.runUntil(202000000);
@@ -153,8 +161,9 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  MouseHand                 mouseHand(devices.mouse());
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  TypedRun                  run(alto, schedule, classesCycle);
+  TypedRun                  run(alto, schedule, mouseHand, classesCycle);
   const ScreenText          executive(alto.frameBuffer(), gacha12);
   const ScreenText          smalltalk(alto.frameBuffer(), cream10);
   alto.loadPack(DiskUnit::DP0, &pack);
@@ -172,7 +181,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   run.runUntil(mouseMoveCycle);
   CHECK(mainMemory.read(MOUSEX) == placedMouseX);
   CHECK(mainMemory.read(MOUSEY) == placedMouseY);
-  devices.mouseMoved(mouseDX, mouseDY);
+  run.moveMouse(mouseDX, mouseDY);
   run.runUntil(movedCycle);
   CHECK(mainMemory.read(MOUSEX) == movedMouseX);
   CHECK(mainMemory.read(MOUSEY) == movedMouseY);

@@ -10,7 +10,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   of a run (it holds the ROMs, `InputDevices`, `AudioDAC`, main memory and `AltoHardware`, and runs until it halts), with the
   classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, has its `EthernetCable` deliver the packets
   waiting on it, runs the cycles a
-  real Alto runs in the time since the previous step, elapses the `PacedInput` by them, then shows the host the frame,
+  real Alto runs in the time since the previous step through the `PacedInput`, whose `MouseHand` turns the mouse between
+  them, and elapses it by them, then shows the host the frame,
   the speed once a second, the frame's activity and, once, the halt. A host is an Adapter (`Interim_iOS`, `Interim_Emscripten`): it calls
   `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
   `connectAudioSink`. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
@@ -65,7 +66,11 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it), `BlankTridentGeometry` (the `TridentGeometry`
   of the blank Trident pack a run names, `blank T-80` or `blank T-300`).
 - Speed (`session/`): `Speed`, `SpeedMeter`, `SpeedText`.
-- Input (`input/`): `PacedInput` (the core's `InputPacer` and `PastedText`), `HIDKeyCodes` (USB HID usages of the keyboard page
+- Input (`input/`): `PacedInput` (the core's `InputPacer` and `PastedText`, and a `MouseHand`), `MouseHand` (the hand on the core's
+  `AIMMouse`, whose two encoders MADR.A32 decodes on every MOUSE read with no pacing of its own: it turns them count by
+  count, a host move spread over half a field, never faster than a count every two MRT wakeups, 448 cycles, so that
+  no count is lost, and an encoder no sooner than an MRT wakeup after the other, so that MRT takes no diagonal code from
+  a host; `MouseStroke` is one encoder's share of it), `HIDKeyCodes` (USB HID usages of the keyboard page
   0x07, as an iPad reports its keys, to `AltoKey` and `KeysetKey`, the keys the web's `KeyboardEventCodes` maps, and
   which are Command, whose shortcuts belong to iPadOS), `MouseEventButtons` (a mouse's left, middle and right buttons,
   numbered as the browser's `MouseEvent.button`, to RED, YELLOW and BLUE, the left one YELLOW with Option; it remembers

@@ -73,12 +73,13 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
 
 - (void)testMovesTheMouseAsManyAltoPointsAsTheFingerCrossesOnTheScreen {
   InputDevices expected;
+  PacedInput   expectedPaced(&expected);
   PanFake*     pan = [[PanFake alloc] init];
   pan.translation = CGPointMake(20, -10);
-  expected.mouseMoved(10, -5);
+  expectedPaced.mouseMoved(10, -5);
   [_mouse fingerDragged:pan];
   _input->handOverMotion();
-  XCTAssertTrue(InputDevicesComparison::motion(&_devices) == InputDevicesComparison::motion(&expected));
+  XCTAssertTrue(InputDevicesComparison::motion(_paced.get(), &_devices) == InputDevicesComparison::motion(&expectedPaced, &expected));
   XCTAssertTrue(CGPointEqualToPoint(pan.translation, CGPointZero));
 }
 

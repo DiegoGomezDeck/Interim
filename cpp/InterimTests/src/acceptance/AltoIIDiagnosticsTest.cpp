@@ -105,11 +105,11 @@ TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::D, AltoKey::I, AltoKey::E, AltoKey::X, AltoKey::RETURN });
   run.typeAt(keepWritingDisabledCycle, { AltoKey::SPACE });
   run.runUntil(pointAtDoTestCycle);
-  run.devices().mouseMoved(doTestX, menuY);
+  run.moveMouse(doTestX, menuY);
   clickRed(run, doTestCycle);
   run.runUntil(pointAtListETCycle);
   CHECK(ScreenText(run.frameBuffer(), sysFont).shows("Testing ..... Done"));
-  run.devices().mouseMoved(listETX - doTestX, 0);
+  run.moveMouse(listETX - doTestX, 0);
   clickRed(run, listETCycle);
   run.runUntil(verdictCycle);
   const std::string png = run.writeScreen("diex.png");

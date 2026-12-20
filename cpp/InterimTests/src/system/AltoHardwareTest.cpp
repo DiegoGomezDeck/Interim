@@ -538,7 +538,7 @@ TEST_CASE("AltoHardware's main memory reads the I/O area, 177000B to 177777B, wi
   devices.keyDown(AltoKey::A);
   devices.mouseButtonDown(MouseButton::RED);
   devices.keysetKeyDown(KeysetKey::KEY_1);
-  devices.mouseMoved(3, -2);
+  devices.mouse()->move(3, -2);
   const MainMemory& memory = alto.mainMemory();
   for (int address = firstIOAddress; address <= lastIOAddress; address++) {
     const unsigned short first = memory.read(address, Task::EMULATOR, false);

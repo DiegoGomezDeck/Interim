@@ -111,7 +111,7 @@ bool InputDevices_Emscripten::keyUp(const std::string& code) {
 
 EM_BOOL InputDevices_Emscripten::onMouseEvent(int eventType, const EmscriptenMouseEvent* event) {
   if (eventType == EMSCRIPTEN_EVENT_MOUSEMOVE) {
-    _input->pacer()->mouseMoved(event->movementX, event->movementY);
+    _input->mouseMoved(event->movementX, event->movementY);
     return true;
   }
   if (eventType == EMSCRIPTEN_EVENT_MOUSEDOWN) {

@@ -43,7 +43,7 @@ void MouseFollower::moveToTarget() {
   _moveToY     = _targetY;
   _hasMoved    = true;
   _stillFrames = 0;
-  _input->pacer()->mouseMoved(_moveToX - _moveFromX, _moveToY - _moveFromY);
+  _input->mouseMoved(_moveToX - _moveFromX, _moveToY - _moveFromY);
 }
 
 void MouseFollower::follow(int x, int y) {

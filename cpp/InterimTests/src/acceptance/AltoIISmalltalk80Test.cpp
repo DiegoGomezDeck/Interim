@@ -15,6 +15,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
+#include "input/MouseHand.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
@@ -57,6 +58,7 @@ class ThreeKRAMRun {
 private:
   AltoHardware& _alto;
   KeySchedule&  _schedule;
+  MouseHand&    _mouseHand;
   SteadyClock   _clock;
   CycleProgress _progress;
   int           _cycle;
@@ -69,9 +71,10 @@ private:
   }
 
 public:
-  ThreeKRAMRun(AltoHardware& alto, KeySchedule& schedule, int cycles) :
+  ThreeKRAMRun(AltoHardware& alto, KeySchedule& schedule, MouseHand& mouseHand, int cycles) :
     _alto(alto),
     _schedule(schedule),
+    _mouseHand(mouseHand),
     _clock(),
     _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
     _cycle(0)
@@ -85,11 +88,16 @@ public:
     return _emulatorCycles[(int) bank];
   }
 
+  void moveMouse(int dx, int dy) {
+    _mouseHand.move(dx, dy);
+  }
+
   void runUntil(int cycle) {
     for (; _cycle < cycle; _cycle++) {
       _schedule.playUntil(_cycle);
       countEmulatorBank();
       _alto.cycle();
+      _mouseHand.elapse(1);
       _progress.cycled();
     }
     _schedule.playUntil(_cycle);
@@ -97,11 +105,11 @@ public:
 
 };
 
-static void moveTheMouse(ThreeKRAMRun& run, InputDevices& devices) {
+static void moveTheMouse(ThreeKRAMRun& run) {
   run.runUntil(230000000);
-  devices.mouseMoved(120, 40);
+  run.moveMouse(120, 40);
   run.runUntil(231000000);
-  devices.mouseMoved(-20, 30);
+  run.moveMouse(-20, 30);
 }
 
 TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: at microcycle 80000000 the Executive shows its banner, \"Alto Executive/12\" in Gacha10, and \"altost80 altost80feb8.im\" and RETURN are typed from then, each key down 200000 microcycles and up 200000; by 250000000 the emulator task has run Smalltalk-80's microcode from RAM0, RAM1 and RAM2, the screen shows Smalltalk-80's own lines in Cream10, \"Changes init\", \"a HashSet\", \"Changes contents\", \"pass 2\" and \"Tracing . . .\" (build/InterimTests/smalltalk-80.png), and MOUSEX and MOUSEY hold where the mouse moves from 230000000 take it, 100 and 70" * doctest::skip(WITHOUT_MASTSTLK)) {
@@ -119,8 +127,9 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   InputDevices                 devices;
   XMMainMemory                 mainMemory(&devices);
   AltoHardware                 alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &threeKRAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  MouseHand                    mouseHand(devices.mouse());
   KeySchedule                  schedule(&devices, SMALLTALK_80_TYPING_CYCLE, SMALLTALK_80_KEY_DOWN, SMALLTALK_80_KEY_UP);
-  ThreeKRAMRun                 run(alto, schedule, cycles);
+  ThreeKRAMRun                 run(alto, schedule, mouseHand, cycles);
   const ScreenText             executive(alto.frameBuffer(), gacha10);
   const ScreenText             smalltalk(alto.frameBuffer(), cream10);
   alto.loadPack(DiskUnit::DP0, &pack);
@@ -128,7 +137,7 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   typeAltoST80(schedule);
   run.runUntil(SMALLTALK_80_TYPING_CYCLE);
   CHECK(executive.shows("Alto Executive/12"));
-  moveTheMouse(run, devices);
+  moveTheMouse(run);
   run.runUntil(cycles);
   const std::string png = InterimOutputs::path("smalltalk-80.png");
   FrameBufferPNGFile::write(png, alto.frameBuffer());

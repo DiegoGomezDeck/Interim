@@ -11,6 +11,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
+#include "input/MouseHand.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
@@ -35,6 +36,7 @@ private:
   InputDevices                              _devices;
   XMMainMemory                              _mainMemory;
   AltoHardware                              _alto;
+  MouseHand                                 _mouseHand;
   SteadyClock                               _clock;
   CycleProgress                             _progress;
   std::vector<std::unique_ptr<KeySchedule>> _schedules;
@@ -51,6 +53,8 @@ public:
   void typeAt(long long cycle, const std::vector<AltoKey>& keys);
 
   void runUntil(long long cycle);
+
+  void moveMouse(int dx, int dy);
 
   InputDevices& devices();
 

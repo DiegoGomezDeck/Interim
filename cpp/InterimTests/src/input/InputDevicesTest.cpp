@@ -1,6 +1,5 @@
 #include "doctest.h"
 
-#include "cpu/Mouse.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
@@ -95,10 +94,10 @@ TEST_CASE("InputDevices passes a host's mouse buttons and keyset keys to UTILIN,
   CHECK(devices.read(UTILIN) == IDLE_UTILIN);
 }
 
-TEST_CASE("InputDevices passes a host's mouse motion to its Mouse, the one the processor's BS READ_MOUSE reads") {
+TEST_CASE("InputDevices has the AIMMouse the processor's BS READ_MOUSE reads: an X count right reads 6 once") {
   const int    oneRight = 1;
   InputDevices devices;
-  devices.mouseMoved(oneRight, 0);
+  devices.mouse()->move(oneRight, 0);
   CHECK(devices.mouse()->readMouse() == X_PLUS);
   CHECK(devices.mouse()->readMouse() == NO_MOTION);
 }
@@ -112,8 +111,9 @@ TEST_CASE("InputDevices restored from a snapshot has the keyboard, UTILIN and mo
   saved.keyDown(AltoKey::A);
   saved.mouseButtonDown(MouseButton::YELLOW);
   saved.keysetKeyDown(KeysetKey::KEY_0);
-  saved.mouseMoved(4, -6);
+  saved.mouse()->move(1, 0);
   saved.mouse()->readMouse();
+  saved.mouse()->move(0, -1);
   SnapshotCopy::copy(saved, &restored);
   for (int word = 0; word < words; word++) {
     CHECK(restored.read(kbdad + word) == saved.read(kbdad + word));
