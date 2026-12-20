@@ -19,7 +19,7 @@ TEST_CASE("MicrocodeNames names the standard tasks as manual appendix D does, an
   CHECK(MicrocodeNames::task(Task::PART)      == "PART");
   CHECK(MicrocodeNames::task(Task::KWD)       == "KWD");
   CHECK(MicrocodeNames::task(Task::UNUSED_1)  == "unused");
-  CHECK(MicrocodeNames::task(Task::UNUSED_17) == "unused");
+  CHECK(MicrocodeNames::task(Task::UNUSED_6)  == "unused");
 }
 
 TEST_CASE("MicrocodeNames names the emulator F1s as manual 2.1, 8.1 and appendix A do, writing <- for the arrow, and the unused F1 14 in octal") {
@@ -55,11 +55,11 @@ TEST_CASE("MicrocodeNames names the Ethernet F1s as the Ethernet microcode does,
   CHECK(MicrocodeNames::f1(Task::ETHER, SpecialFunction1::TASK_SPECIFIC_16) == "16");
 }
 
-TEST_CASE("MicrocodeNames names in octal the task-specific F1s of the tasks that define none: the display tasks, MRT, PART and the unused ones") {
-  CHECK(MicrocodeNames::f1(Task::DWT,       SpecialFunction1::TASK_SPECIFIC_10) == "10");
-  CHECK(MicrocodeNames::f1(Task::MRT,       SpecialFunction1::TASK_SPECIFIC_13) == "13");
-  CHECK(MicrocodeNames::f1(Task::PART,      SpecialFunction1::TASK_SPECIFIC_16) == "16");
-  CHECK(MicrocodeNames::f1(Task::UNUSED_17, SpecialFunction1::TASK_SPECIFIC_17) == "17");
+TEST_CASE("MicrocodeNames names in octal the task-specific F1s of the tasks that define none: the display tasks, MRT, PART, the Trident tasks and the unused ones") {
+  CHECK(MicrocodeNames::f1(Task::DWT,           SpecialFunction1::TASK_SPECIFIC_10) == "10");
+  CHECK(MicrocodeNames::f1(Task::MRT,           SpecialFunction1::TASK_SPECIFIC_13) == "13");
+  CHECK(MicrocodeNames::f1(Task::PART,          SpecialFunction1::TASK_SPECIFIC_16) == "16");
+  CHECK(MicrocodeNames::f1(Task::TRIDENT_INPUT, SpecialFunction1::TASK_SPECIFIC_17) == "17");
 }
 
 TEST_CASE("MicrocodeNames names BLOCK, the standard F1 3, in every task (manual 2.4)") {

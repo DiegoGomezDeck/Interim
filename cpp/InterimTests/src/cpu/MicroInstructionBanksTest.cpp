@@ -73,7 +73,7 @@ TEST_CASE("MicroInstructionBanks reset starts each task in ROM0 if its bit of th
   banks.loadResetModeRegister(tasks0And17InRAM0);
   banks.reset();
   for (int task = 0; task < TASKS; task++) {
-    const MicroInstructionBank expected = (Task) task == Task::EMULATOR || (Task) task == Task::UNUSED_17 ? MicroInstructionBank::RAM0 : MicroInstructionBank::ROM0;
+    const MicroInstructionBank expected = (Task) task == Task::EMULATOR || (Task) task == Task::TRIDENT_INPUT ? MicroInstructionBank::RAM0 : MicroInstructionBank::ROM0;
     CHECK(banks.bank((Task) task) == expected);
   }
   CHECK(banks.resetModeRegister() == allOnes);

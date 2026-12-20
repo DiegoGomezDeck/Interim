@@ -8,7 +8,7 @@ TEST_CASE("TaskActivity starts with no cycles counted for any task") {
   const TaskActivity activity;
   CHECK(activity.cycles(Task::EMULATOR) == 0);
   CHECK(activity.cycles(Task::KSEC) == 0);
-  CHECK(activity.cycles(Task::UNUSED_17) == 0);
+  CHECK(activity.cycles(Task::TRIDENT_INPUT) == 0);
   CHECK(activity.countedCycles() == 0);
 }
 

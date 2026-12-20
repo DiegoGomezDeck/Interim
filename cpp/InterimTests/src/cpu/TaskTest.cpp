@@ -17,10 +17,13 @@ TEST_CASE("Task numbers the standard tasks as manual appendix D does, from the e
 }
 
 TEST_CASE("Task names every one of the 16 task numbers, the unused ones of manual appendix D too, so that any task number is a Task") {
-  CHECK((int) Task::UNUSED_1  == 1);
-  CHECK((int) Task::UNUSED_2  == 2);
-  CHECK((int) Task::UNUSED_3  == 3);
-  CHECK((int) Task::UNUSED_5  == 5);
-  CHECK((int) Task::UNUSED_6  == 6);
-  CHECK((int) Task::UNUSED_17 == 017);
+  CHECK((int) Task::UNUSED_1 == 1);
+  CHECK((int) Task::UNUSED_2 == 2);
+  CHECK((int) Task::UNUSED_5 == 5);
+  CHECK((int) Task::UNUSED_6 == 6);
+}
+
+TEST_CASE("Task numbers the Trident disk tasks as manual appendix J and the Trident memo do: 3 serves the output FIFO and 17B, the highest priority, the input FIFO") {
+  CHECK((int) Task::TRIDENT_OUTPUT == 3);
+  CHECK((int) Task::TRIDENT_INPUT  == 017);
 }

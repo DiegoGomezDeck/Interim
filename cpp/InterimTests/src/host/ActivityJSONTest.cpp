@@ -84,6 +84,6 @@ TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in 
   AltoIIActivity                      activity(&alto);
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING).find("unused") == std::string::npos);
-  alto.taskSpecificFunctions(Task::UNUSED_17)->executing();
+  alto.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();
   CHECK(ActivityJSON::of(activity, RUNNING).find("{\"name\":\"KWD\",\"title\":\"disk word\",\"cycles\":0},{\"name\":\"unused\",\"title\":\"task 17\",\"cycles\":1}]") != std::string::npos);
 }

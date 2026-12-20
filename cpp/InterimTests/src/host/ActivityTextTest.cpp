@@ -85,7 +85,7 @@ TEST_CASE("ActivityText shows an unused task by its title only when it ran, as m
   const int        cycles = 1000;
   ActivityTextAlto alto;
   alto.alto.run(cycles);
-  alto.alto.taskSpecificFunctions(Task::UNUSED_17)->executing();
+  alto.alto.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() >= 6);
   CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator 999 · KSEC 0 · ETHER 0 · MRT 0"));
