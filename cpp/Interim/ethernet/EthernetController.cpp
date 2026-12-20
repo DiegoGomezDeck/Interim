@@ -9,9 +9,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _wakeups(wakeups),
   _hostAddress(hostAddress),
   _transmission(),
-  _noHostInterface(),
-  _hostInterface(&_noHostInterface),
-  _outgoingPacket(),
+  _packetTransceiver(),
   _packetArrival(),
   _inputPoll(),
   _countdownWakeupObserver(),
@@ -44,8 +42,8 @@ void EthernetController::reset() {
 }
 
 void EthernetController::connectHostInterface(PacketEncapsulation* hostInterface) {
-  _hostInterface = hostInterface;
-  _hostInterface->registerReceiver(&_packetArrival);
+  _packetTransceiver.connect(hostInterface);
+  hostInterface->registerReceiver(&_packetArrival);
 }
 
 void EthernetController::hostPacketReceived(const EthernetPacket& packet) {
@@ -111,7 +109,7 @@ void EthernetController::resetInterface() {
   _dataLate       = false;
   _writeLatchFull = false;
   _inputState     = EthernetInputState::RECEIVER_OFF;
-  _outgoingPacket.clear();
+  _packetTransceiver.abortTransmission();
   _incomingPacket.clear();
   _fifo.clear();
   blockEther();
@@ -166,25 +164,20 @@ void EthernetController::fifoTransmitted() {
   if (!_outputBusy) {
     return;
   }
-  appendFIFOToOutgoingPacket();
+  transmitFIFOWords();
   _fifo.clear();
   if (_endOfTransmission) {
     _outputBusy = false;
     _outGone    = true;
-    sendOutgoingPacket();
+    _packetTransceiver.endTransmission();
   }
   wakeEther();
 }
 
-void EthernetController::appendFIFOToOutgoingPacket() {
+void EthernetController::transmitFIFOWords() {
   for (int word = 0; word < _fifo.count(); word++) {
-    _outgoingPacket.append(_fifo.word(word));
+    _packetTransceiver.transmit(_fifo.word(word));
   }
-}
-
-void EthernetController::sendOutgoingPacket() {
-  _hostInterface->send(_outgoingPacket);
-  _outgoingPacket.clear();
 }
 
 void EthernetController::startInput() {

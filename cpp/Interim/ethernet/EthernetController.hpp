@@ -10,8 +10,8 @@
 #include "ethernet/EthernetInputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/EthernetPacketArrival.hpp"
-#include "ethernet/NoPacketEncapsulation.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
+#include "ethernet/PacketTransceiver.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/WordFIFO.hpp"
 
@@ -38,9 +38,7 @@ private:
   PriorityEncoder* const   _wakeups;
   const int                _hostAddress;
   EthernetFIFOTransmission _transmission;
-  NoPacketEncapsulation    _noHostInterface;
-  PacketEncapsulation*     _hostInterface;
-  EthernetPacket           _outgoingPacket;
+  PacketTransceiver        _packetTransceiver;
   EthernetPacketArrival    _packetArrival;
   EthernetInputPoll        _inputPoll;
   EthernetCountdownWakeup  _countdownWakeupObserver;
@@ -66,9 +64,7 @@ private:
 
   void transmitFIFO(bool end);
 
-  void appendFIFOToOutgoingPacket();
-
-  void sendOutgoingPacket();
+  void transmitFIFOWords();
 
   void receiveWord();
 
