@@ -107,6 +107,8 @@ public:
 
   bool operationDone() const;
 
+  bool post() const;
+
   bool fifoEmpty() const;
 
   void resetInterface();

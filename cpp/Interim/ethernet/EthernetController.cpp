@@ -90,6 +90,10 @@ bool EthernetController::operationDone() const {
   return _outGone || (_inGone && !_inputBusy);
 }
 
+bool EthernetController::post() const {
+  return dataLate() || _iocmd != 0 || operationDone();
+}
+
 bool EthernetController::isBusy() const {
   return _inputState != EthernetInputState::RECEIVER_OFF || _outputBusy;
 }

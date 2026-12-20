@@ -60,8 +60,7 @@ int EthernetFunctions::executeF2(const MicroInstruction& instruction, unsigned s
 }
 
 int EthernetFunctions::ebfct() const {
-  const bool attention = _controller->dataLate() || _controller->iocmd() != 0 || _controller->operationDone();
-  return (attention ? NEXT_7 : NONE) | (_controller->collision() ? NEXT_6 : NONE);
+  return (_controller->post() ? NEXT_7 : NONE) | (_controller->collision() ? NEXT_6 : NONE);
 }
 
 bool EthernetFunctions::replacesLoadR(const MicroInstruction& instruction) const {
