@@ -186,19 +186,19 @@ static unsigned short lowTrueMESR(unsigned short storedCheckBits, bool parityErr
 }
 
 TEST_CASE("XMMainMemory keeps the first error in MEAR and MESR until a store to MESR resets them; reading MESR does not (manual 5.5 May79, bulletin AL10)") {
-  const int            mear          = 0177024;
-  const int            mesr          = 0177025;
-  const unsigned short noErrors      = 0177777;
-  const int            failing       = 01234;
-  const int            rewritten     = 02345;
-  const int            fresh         = 0170000;
-  const unsigned short evenWord      = 0123456;
-  const unsigned short oddWord       = 0154321;
-  const unsigned short bit0          = 0100000;
-  const int            syndromeBit0  = 060;
-  const int            bank0         = 0;
-  const unsigned int   doubleWord    = 0123456u << 16 | 0154321u;
-  const bool           parityError   = true;
+  const int            mear         = 0177024;
+  const int            mesr         = 0177025;
+  const unsigned short noErrors     = 0177777;
+  const int            failing      = 01234;
+  const int            rewritten    = 02345;
+  const int            fresh        = 0170000;
+  const unsigned short evenWord     = 0123456;
+  const unsigned short oddWord      = 0154321;
+  const unsigned short bit0         = 0100000;
+  const int            syndromeBit0 = 060;
+  const int            bank0        = 0;
+  const unsigned int   doubleWord   = 0123456u << 16 | 0154321u;
+  const bool           parityError  = true;
   XMMainMemory         memory(&NO_DEVICES);
   memory.write(failing, evenWord);
   memory.write(failing + 1, oddWord);
