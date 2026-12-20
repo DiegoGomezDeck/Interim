@@ -882,7 +882,8 @@ const TYPED_COMMANDS = {
   'gateway.json': ['Install', 'InstallSwat', 'RunMesa Gateway'],
   'spruce-server-trident.json': ['spruce'],
   'ifs-trident.json': ['tfu certify 1', 'tfu erase', 'tfu directory'],
-  'trident-blank.json': ['tfu certify 1', 'tfu erase', 'tfu directory']
+  'trident-blank.json': ['tfu certify 1', 'tfu erase', 'tfu directory'],
+  'cable-diag.json': ['Ftp', 'Retrieve DIAG.CM', 'Quit']
 };
 
 const SHIFT_LF = '`';
@@ -911,7 +912,7 @@ function testCommittedRunsFeatureAFew(report) {
 function testCommittedRunsNameTheirScreenshots(report) {
   const runs    = committedRuns();
   const unnamed = runs.filter(({ file, run }) => run.screenshot !== 'screenshots/' + file.replace(/\.json$/, '.png')).map(({ file, run }) => ({ file, screenshot: run.screenshot }));
-  report.check('runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it', runs.length === 50 && unnamed.length === 0, JSON.stringify(unnamed));
+  report.check('runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it', runs.length === 51 && unnamed.length === 0, JSON.stringify(unnamed));
 }
 
 async function openLauncherWithRuns(browser, origin, runs) {

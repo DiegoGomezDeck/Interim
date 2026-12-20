@@ -117,6 +117,26 @@ TEST_CASE("RunCatalogue reads the web's gateway run as the Mesa Alto Gateway nee
   CHECK(found);
 }
 
+TEST_CASE("RunCatalogue reads the web's cable run as the iOS app plugs it into its Ethernet cable: the diagnostics pack, which has FTP, on the UDP cable with no host address of its own, so each device proposes one, not featured") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  bool                 found = false;
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run = catalogue.run(index);
+    if (run.file() == "cable-diag.json") {
+      found = true;
+      CHECK(run.hostAddress() == 042);
+      CHECK(run.isOnUDPCable());
+      CHECK(run.drive0() == "contralto2/Disks/diag.dsk");
+      CHECK(run.controlRAM() == "1K");
+      CHECK(run.systemName() == "Alto II XM");
+      CHECK_FALSE(run.hasDrive1());
+      CHECK_FALSE(run.featured());
+    }
+  }
+  CHECK(found);
+}
+
 static const std::vector<std::string> GAMES_PACK_COMMANDS = {"aclock", "BootFrom AstroRoids.boot", "BattleShip", "breakout", "Chess", "clock", "cutie", "dali", "dance", "equinox", "Fly", "BootFrom galaxian.boot", "Go9", "Invaders", "kal", "kal60", "kinetic4", "Life", "Life64", "MasterMind", "maze", "mazewar", "missile", "MugShot", "othello", "pacman7", "BootFrom Petal.Boot", "Pinball-easy", "Pinball", "polygons", "pool", "ppong", "rubic", "SpaceWar", "StarWars", "Trek"};
 
 static const std::vector<std::string> ANIMATION_COMMANDS = {"12/18 1200", "@a", "resume asmall.sv", "3+4`", "for i to 4 (@ turn 90 go 100)`", "@ home erase`", "for i to 120 (@ go i turn 89)`", "to square size (:size. for i to 4 (@ go size turn 90))`", "for j to 12 (square 80. @ turn 30)`", "\"joe _ turtle`", "joe turn 45 go 80 turn 90 go 80`", "repeat (@ goto mx my)`"};
@@ -145,7 +165,8 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"gateway.json", {"Install", "InstallSwat", "RunMesa Gateway"}},
   {"spruce-server-trident.json", {"spruce"}},
   {"ifs-trident.json", {"tfu certify 1", "tfu erase", "tfu directory"}},
-  {"trident-blank.json", {"tfu certify 1", "tfu erase", "tfu directory"}}
+  {"trident-blank.json", {"tfu certify 1", "tfu erase", "tfu directory"}},
+  {"cable-diag.json", {"Ftp", "Retrieve DIAG.CM", "Quit"}}
 };
 
 static const char SHIFT_LF = '`';
