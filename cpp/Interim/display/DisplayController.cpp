@@ -188,6 +188,10 @@ void DisplayController::endScanline(long long skew) {
   _dwtBlock = false;
   _fifo.clear();
   checkDWTWakeup();
+  latchMode();
+}
+
+void DisplayController::latchMode() {
   if (_modeLoaded) {
     _lowRes       = _lowResLoaded;
     _whiteOnBlack = _whiteOnBlackLoaded;

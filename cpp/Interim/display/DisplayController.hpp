@@ -68,6 +68,8 @@ private:
 
   void endScanline(long long skew);
 
+  void latchMode();
+
   int scanlineWords() const;
 
   long long wordNanoseconds() const;
