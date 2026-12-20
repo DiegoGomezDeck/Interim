@@ -14,7 +14,16 @@ OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups,
   _iacs(false),
   _goAway(false),
   _slotTake(false),
-  _statusAddress(0)
+  _statusAddress(0),
+  _bufferA(),
+  _bufferB(),
+  _image(&_bufferA),
+  _output(&_bufferB),
+  _incon(false),
+  _behind(false),
+  _outputX(0),
+  _outputWord(0),
+  _rob(0)
 {
 }
 
@@ -85,7 +94,7 @@ void OrbitController::resetOrbit() {
 }
 
 unsigned short OrbitController::status() const {
-  return Word16::fromInt(STABLE_ROS | _ros->statusNibble(_statusAddress));
+  return Word16::fromInt((_behind ? BEHIND : 0) | STABLE_ROS | (_incon ? INCON : 0) | _ros->statusNibble(_statusAddress));
 }
 
 void OrbitController::dbcWidthSet(unsigned short word) {
@@ -98,4 +107,31 @@ bool OrbitController::iacs() const {
 
 bool OrbitController::slotTake() const {
   return _slotTake;
+}
+
+unsigned short OrbitController::outputData() {
+  const unsigned short word = _rob;
+  _rob = _output->readAndClear(_outputX, _outputWord);
+  _outputWord++;
+  if (_outputWord == BandBuffer::SCANLINE_WORDS) {
+    nextScanLine();
+  }
+  return word;
+}
+
+void OrbitController::nextScanLine() {
+  _outputWord = 0;
+  _outputX++;
+  if (_outputX == BandBuffer::SCANLINES) {
+    switchBuffers();
+  }
+}
+
+void OrbitController::switchBuffers() {
+  BandBuffer* const image = _image;
+  _image   = _output;
+  _output  = image;
+  _outputX = 0;
+  _incon   = !_incon;
+  _behind  = true;
 }

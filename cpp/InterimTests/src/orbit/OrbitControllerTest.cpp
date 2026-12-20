@@ -16,12 +16,24 @@ static const unsigned short SLOTTAKE  = 0100;
 static const unsigned short ESS       = 0200;
 static const int            AUX_SHIFT = 8;
 static const unsigned short NIBBLE    = 017;
+static const unsigned short BEHIND    = 020;
+static const unsigned short INCON     = 0100;
 static const unsigned short PRINTERS  = 04;
 
 static void run(Scheduler& scheduler, long long cycles) {
   for (long long cycle = 0; cycle < cycles; cycle++) {
     scheduler.cycle();
   }
+}
+
+static int readsUntilSwitch(OrbitController& orbit) {
+  const unsigned short incon = orbit.status() & INCON;
+  int                  reads = 0;
+  while ((orbit.status() & INCON) == incon) {
+    orbit.outputData();
+    reads++;
+  }
+  return reads;
 }
 
 static unsigned short auxControl(int value) {
@@ -169,4 +181,15 @@ TEST_CASE("OrbitController wakes the Orbit task on REFRESH even with GOAWAY set,
   CHECK(wakeups.hasWakeup(Task::ORBIT));
   orbit.control(GOAWAY | CLRFRESH);
   CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
+}
+
+TEST_CASE("OrbitController's OrbitOutputData reads (400B-FA)*16 = 4096 words with FA 0 before INCON changes, and BEHIND sets because GOAWAY was off, as OrbitTest test 4 checks (Orbit guide 1.2, 1.5 INCON and BEHIND; OrbitTest doc, test 4)") {
+  const int       wordsOfFA0 = 010000;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  CHECK(readsUntilSwitch(orbit) == wordsOfFA0);
+  CHECK((orbit.status() & BEHIND) != 0);
 }

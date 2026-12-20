@@ -2,6 +2,7 @@
 #define OrbitController_hpp
 
 #include "cpu/PriorityEncoder.hpp"
+#include "orbit/BandBuffer.hpp"
 #include "orbit/OrbitRefreshTimer.hpp"
 #include "orbit/ROSInterface.hpp"
 #include "timing/Scheduler.hpp"
@@ -9,7 +10,9 @@
 
 class OrbitController {
 private:
+  static const int       BEHIND              = 020;
   static const int       STABLE_ROS          = 040;
+  static const int       INCON               = 0100;
   static const int       RESET               = 1;
   static const int       CLRFRESH            = 2;
   static const int       WHICH               = 4;
@@ -31,8 +34,21 @@ private:
   bool                   _goAway;
   bool                   _slotTake;
   int                    _statusAddress;
+  BandBuffer             _bufferA;
+  BandBuffer             _bufferB;
+  BandBuffer*            _image;
+  BandBuffer*            _output;
+  bool                   _incon;
+  bool                   _behind;
+  int                    _outputX;
+  int                    _outputWord;
+  unsigned short         _rob;
 
   void resetOrbit();
+
+  void nextScanLine();
+
+  void switchBuffers();
 
   void updateWakeup();
 
@@ -60,6 +76,8 @@ public:
   bool iacs() const;
 
   bool slotTake() const;
+
+  unsigned short outputData();
 
 };
 
