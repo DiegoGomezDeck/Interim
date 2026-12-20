@@ -1,13 +1,14 @@
 #include "RunCatalogue.hpp"
 
 #include "RunJSON.hpp"
+#include "SharedConversions.hpp"
 
 #include <algorithm>
 #include <exception>
 
 
-static const std::string RUN_FILE_SUFFIX = ".json";
-static const std::string LAUNCHER_INDEX  = "index.json";
+const std::string RunCatalogue::RUN_FILE_SUFFIX = ".json";
+const std::string RunCatalogue::LAUNCHER_INDEX  = "index.json";
 
 RunCatalogue::RunCatalogue(const RunFolder* folder) :
   _runs(),
@@ -22,17 +23,18 @@ RunCatalogue::RunCatalogue(const RunFolder* folder) :
 }
 
 void RunCatalogue::addAll(const RunFolder* folder, const std::vector<std::string>& fileNames) {
-  for (size_t index = 0; index < fileNames.size(); index++) {
-    add(folder, fileNames[index]);
+  for (int index = 0; index < SharedConversions::toInt(fileNames.size()); index++) {
+    add(folder, fileNames[SharedConversions::toIndex(index)]);
   }
 }
 
 std::vector<std::string> RunCatalogue::runFiles(const RunFolder* folder) {
   const std::vector<std::string> fileNames = folder->fileNames();
   std::vector<std::string>       runs;
-  for (size_t index = 0; index < fileNames.size(); index++) {
-    if (isRunFile(fileNames[index])) {
-      runs.push_back(fileNames[index]);
+  for (int index = 0; index < SharedConversions::toInt(fileNames.size()); index++) {
+    const std::string& fileName = fileNames[SharedConversions::toIndex(index)];
+    if (isRunFile(fileName)) {
+      runs.push_back(fileName);
     }
   }
   std::sort(runs.begin(), runs.end());
@@ -55,11 +57,11 @@ void RunCatalogue::add(const RunFolder* folder, const std::string& fileName) {
 }
 
 int RunCatalogue::size() const {
-  return (int) _runs.size();
+  return SharedConversions::toInt(_runs.size());
 }
 
 const Run& RunCatalogue::run(int index) const {
-  return _runs.at((size_t) index);
+  return _runs.at(SharedConversions::toIndex(index));
 }
 
 const std::vector<std::string>& RunCatalogue::problems() const {

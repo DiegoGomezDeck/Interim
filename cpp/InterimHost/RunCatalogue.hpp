@@ -10,6 +10,9 @@
 
 class RunCatalogue {
 private:
+  static const std::string RUN_FILE_SUFFIX;
+  static const std::string LAUNCHER_INDEX;
+
   std::vector<Run>         _runs;
   std::vector<std::string> _problems;
 
