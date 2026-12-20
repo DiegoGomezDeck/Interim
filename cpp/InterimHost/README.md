@@ -54,8 +54,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Info: `InfoArea` finds the largest room the screen leaves in the free page, beside it, below or above it, within a
   margin of 16 points, if it is at least 240 points wide and 120 tall. `InfoText` gives the `InfoLine`s a host shows
   there, as alto.html's header and side panel do: the run's name, its Alto and control RAM, its description and help
-  (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, as `MarkedText.js`
-  does), its drives, and how the iPad's fingers, mouse and keyboard work the Alto. `AltoStatus` keeps the status of the
+  (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
+  show through `MarkedTextElement_Emscripten`), its drives, and how the iPad's fingers, mouse and keyboard work the Alto. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
 - Running: `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined

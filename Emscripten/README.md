@@ -49,6 +49,9 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the launcher: a `RunCatalogue` of a
     `FetchedRunFolder` and its `RunSelection`; `runs()` as the pages' objects, `shown()` the catalogue indexes of the
     rows shown, featured or all, `toggle()`, `toggleTitle()` and `problems()`.
+  - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
+    either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
+    as text nodes, never HTML.
   - `RunObject_Emscripten`: a `Run` as the JavaScript object the pages show (its fields with the defaults `RunJSON`
     gives, and each command's `label`, `text` and `typed()`), or the `problem` that kept `RunJSON` from reading it, or
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
@@ -66,7 +69,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
   images smooth, and texts outside a panel sit on a `.caption`),
-  `html/MarkedText.js` (shows the commands of a run's description and help in monospace), `html/favicon.ico` and
+  `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon) and `html/runs/` (the run
   files); the build writes `runs/index.json`

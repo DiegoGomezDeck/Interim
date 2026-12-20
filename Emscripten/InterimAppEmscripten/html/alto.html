@@ -128,7 +128,6 @@
       </aside>
     </div>
 
-    <script src="MarkedText.js"></script>
     <script>
       var DISPATCH_PROM      = "ACSOURCE.NEW";
       var PROM_FOLDER        = "/proms";
@@ -223,7 +222,7 @@
       }
 
       function showChosenCommand() {
-        showMarkedText(document.getElementById("altoTypeCommand"), "Type `" + chosenCommand().text + "`");
+        Module.showMarkedText(document.getElementById("altoTypeCommand"), "Type `" + chosenCommand().text + "`");
       }
 
       function commandOption(command) {
@@ -499,8 +498,8 @@
       function useRun(run) {
         chosenRun = run;
         document.getElementById("altoRun").textContent         = run.name + ", " + run.system + ", " + run.controlRAM + " control RAM";
-        showMarkedText(document.getElementById("altoDescription"), run.description);
-        showMarkedText(document.getElementById("altoHelp"), run.help);
+        Module.showMarkedText(document.getElementById("altoDescription"), run.description);
+        Module.showMarkedText(document.getElementById("altoHelp"), run.help);
         useCommands(run.commands);
         packSources = [run.drive0, run.drive1].map(serverPack);
         DRIVES.forEach(showDrive);

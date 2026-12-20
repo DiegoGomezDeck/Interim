@@ -1,6 +1,7 @@
 #include "Interim_Emscripten.hpp"
 #include "ControlRAMSize.hpp"
 #include "LauncherRuns_Emscripten.hpp"
+#include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "SystemName.hpp"
@@ -104,6 +105,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("packImage", &packImage);
   emscripten::function("typeOnAlto", &typeOnAlto);
   emscripten::function("readRun", &RunObject_Emscripten::read);
+  emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
   emscripten::class_<LauncherRuns_Emscripten>("LauncherRuns")
     .constructor<const val&, const val&>()
     .function("runs", &LauncherRuns_Emscripten::runs)

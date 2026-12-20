@@ -47,7 +47,6 @@
       <p id="runsStatus" class="caption"></p>
     </main>
 
-    <script src="MarkedText.js"></script>
     <script>
       var RUN_FOLDER    = "runs/";
       var RUN_LIST      = RUN_FOLDER + "index.json";
@@ -132,7 +131,7 @@
       function appendLine(body, className, text) {
         if (text) {
           var line = element("div", className);
-          showMarkedText(line, text);
+          Module.showMarkedText(line, text);
           body.append(line);
         }
       }
