@@ -2,12 +2,12 @@
 #define EmulatorFunctions_hpp
 
 #include "cpu/BusSource.hpp"
-#include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/DispatchMemory.hpp"
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/NoEthernetInterface.hpp"
 #include "cpu/Registers.hpp"
+#include "cpu/SRegisterFunctions.hpp"
 #include "cpu/Shifter.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
@@ -24,7 +24,6 @@ private:
   static const int            SH_COMPLEMENT     = 3;
   static const unsigned short SOFTWARE_BOOT     = 0100000;
   static const unsigned short ETHERNET_COMMANDS = 3;
-  static const int            LREG              = 0;
   static const Word16Field    BUS_0;
   static const Word16Field    BUS_5_TO_7;
   static const Word16Field    BUS_15;
@@ -35,13 +34,12 @@ private:
   static const Word16Field    IR_8_TO_9;
   static const Word16Field    IR_12;
 
-  const ControlMemoryConfiguration* const _configuration;
-  const Shifter                           _shifter;
-  const DispatchMemory* const             _dispatch;
-  NoEthernetInterface                     _noEthernet;
-  EthernetInterface*                      _ethernet;
-  bool                                    _softwareBootRequested;
-  int                                     _sRegisterBank;
+  SRegisterFunctions* const   _sRegisters;
+  const Shifter               _shifter;
+  const DispatchMemory* const _dispatch;
+  NoEthernetInterface         _noEthernet;
+  EthernetInterface*          _ethernet;
+  bool                        _softwareBootRequested;
 
   bool isEmulated(SpecialFunction1 f1) const;
 
@@ -79,7 +77,7 @@ public:
   static const SpecialFunction2 IDISP          = SpecialFunction2::TASK_SPECIFIC_15;
   static const SpecialFunction2 ACSOURCE       = SpecialFunction2::TASK_SPECIFIC_16;
 
-  EmulatorFunctions(const ControlMemoryConfiguration* configuration, const DispatchMemory* dispatch);
+  EmulatorFunctions(SRegisterFunctions* sRegisters, const DispatchMemory* dispatch);
 
   void connectEthernet(EthernetInterface* ethernet);
 
@@ -106,8 +104,6 @@ public:
   bool isSoftwareBootRequested() const;
 
   void clearSoftwareBootRequest();
-
-  void resetSRegisterBank();
 
 };
 

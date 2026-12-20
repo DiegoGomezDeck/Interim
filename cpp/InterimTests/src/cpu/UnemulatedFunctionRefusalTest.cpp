@@ -5,6 +5,7 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
+#include "cpu/SRegisterFunctions.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
@@ -23,19 +24,22 @@ static MicroInstruction microInstruction(BusSource bs, SpecialFunction1 f1, Spec
 }
 
 TEST_CASE("UnemulatedFunctionRefusal names the task in octal and by name, the mpc in octal, and the refused F1 by its manual name for the task") {
-  const EmulatorFunctions         emulator(&ONE_K_RAM, &NO_DISPATCH_PROM);
+  SRegisterFunctions              sRegisters(&ONE_K_RAM);
+  const EmulatorFunctions         emulator(&sRegisters, &NO_DISPATCH_PROM);
   const UnemulatedFunctionRefusal refusal(&emulator, Task::EMULATOR, 01061);
   CHECK(refusal.message(microInstruction(BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction2::NONE)) == "task 0 (emulator) mpc 1061: F1 14 not emulated yet");
 }
 
 TEST_CASE("UnemulatedFunctionRefusal names BLOCK as the refused F1 of a task that cannot block") {
-  const EmulatorFunctions         emulator(&ONE_K_RAM, &NO_DISPATCH_PROM);
+  SRegisterFunctions              sRegisters(&ONE_K_RAM);
+  const EmulatorFunctions         emulator(&sRegisters, &NO_DISPATCH_PROM);
   const UnemulatedFunctionRefusal refusal(&emulator, Task::EMULATOR, 0);
   CHECK(refusal.message(microInstruction(BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE)) == "task 0 (emulator) mpc 0: F1 BLOCK not emulated yet");
 }
 
 TEST_CASE("UnemulatedFunctionRefusal names a task-specific function the manual does not name by its code in octal") {
-  const EmulatorFunctions         emulator(&ONE_K_RAM, &NO_DISPATCH_PROM);
+  SRegisterFunctions              sRegisters(&ONE_K_RAM);
+  const EmulatorFunctions         emulator(&sRegisters, &NO_DISPATCH_PROM);
   const UnemulatedFunctionRefusal refusal(&emulator, Task::EMULATOR, 0777);
   CHECK(refusal.message(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17)) == "task 0 (emulator) mpc 777: F2 17 not emulated yet");
 }

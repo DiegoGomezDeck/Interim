@@ -11,12 +11,13 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _controlRAM(controlMemory),
   _microInstructionBanks(microInstructionMemory, &_controlRAM, controlMemory),
   _ramRelatedFunctions(&_controlRAM, &_microInstructionBanks),
+  _sRegisterFunctions(controlMemory),
   _constantMemory(constantMemory),
   _bus(),
   _alu(),
   _shifter(),
   _addressModifier(),
-  _emulatorFunctions(controlMemory, dispatch),
+  _emulatorFunctions(&_sRegisterFunctions, dispatch),
   _unemulatedFunctions(),
   _mainMemory(mainMemory),
   _systemType(systemType),
@@ -217,7 +218,7 @@ bool Processor::takesSoftwareBoot(Task task) {
 void Processor::silentBoot() {
   startTasksAtTheirNumbers();
   _microInstructionBanks.reset();
-  _emulatorFunctions.resetSRegisterBank();
+  _sRegisterFunctions.reset();
   _mainMemory->resetBankRegisters();
   _priorityEncoder.assertWakeup(Task::KSEC);
   fetch();
@@ -318,12 +319,19 @@ unsigned short Processor::busSource(const MicroInstruction& instruction, Task ta
     return _memoryInterface->readMD();
   }
   if (instruction.hasTaskSpecificBS()) {
-    return taskSpecificFunctions(task)->executeBS(instruction, &_registers);
+    return taskSpecificBusSource(instruction, task);
   }
   if (instruction.bs() == BusSource::READ_DISP) {
     return NovaInstruction::disp(_registers.ir());
   }
   return _bus.drive(instruction.bs(), _registers.r(rsel(instruction, task)));
+}
+
+unsigned short Processor::taskSpecificBusSource(const MicroInstruction& instruction, Task task) {
+  if (usesRAMRelatedFunctions(task)) {
+    return _sRegisterFunctions.executeBS(task, instruction, &_registers);
+  }
+  return taskSpecificFunctions(task)->executeBS(instruction, &_registers);
 }
 
 ALUOutput Processor::alu(const MicroInstruction& instruction, unsigned short busWord) const {

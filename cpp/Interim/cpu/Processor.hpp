@@ -22,6 +22,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
 #include "cpu/Registers.hpp"
+#include "cpu/SRegisterFunctions.hpp"
 #include "cpu/Shifter.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
@@ -42,6 +43,7 @@ private:
   ControlRAM                          _controlRAM;
   MicroInstructionBanks               _microInstructionBanks;
   RAMRelatedFunctions                 _ramRelatedFunctions;
+  SRegisterFunctions                  _sRegisterFunctions;
   const ConstantMemory* const         _constantMemory;
   Bus                                 _bus;
   const ALU                           _alu;
@@ -92,6 +94,8 @@ private:
   void completeWRTRAM(unsigned short aluWord, Task task);
 
   unsigned short busSource(const MicroInstruction& instruction, Task task);
+
+  unsigned short taskSpecificBusSource(const MicroInstruction& instruction, Task task);
 
   unsigned short constant(const MicroInstruction& instruction) const;
 

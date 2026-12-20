@@ -3,6 +3,7 @@
 #include "cpu/Bus.hpp"
 #include "cpu/NovaInstruction.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
+#include "microcode/Task.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -18,14 +19,13 @@ const Word16Field EmulatorFunctions::IR_3_TO_4  = Word16Field(11, 2);
 const Word16Field EmulatorFunctions::IR_8_TO_9  = Word16Field( 6, 2);
 const Word16Field EmulatorFunctions::IR_12      = Word16Field( 3, 1);
 
-EmulatorFunctions::EmulatorFunctions(const ControlMemoryConfiguration* configuration, const DispatchMemory* dispatch) :
-  _configuration(configuration),
+EmulatorFunctions::EmulatorFunctions(SRegisterFunctions* sRegisters, const DispatchMemory* dispatch) :
+  _sRegisters(sRegisters),
   _shifter(),
   _dispatch(dispatch),
   _noEthernet(),
   _ethernet(&_noEthernet),
-  _softwareBootRequested(false),
-  _sRegisterBank(0)
+  _softwareBootRequested(false)
 {
 }
 
@@ -57,14 +57,7 @@ int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irFi
 }
 
 unsigned short EmulatorFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
-  if (instruction.bs() == LOAD_SLOCATION) {
-    loadableRegisters->loadS(_sRegisterBank, instruction.rsel(), loadableRegisters->m());
-    return Bus::UNDRIVEN;
-  }
-  if (instruction.rsel() == LREG) {
-    return loadableRegisters->m();
-  }
-  return loadableRegisters->s(_sRegisterBank, instruction.rsel());
+  throw std::logic_error("the RAM board's S registers are the emulator's task-specific bus sources, as it is a RAM-related task");
 }
 
 unsigned short EmulatorFunctions::busAND(const MicroInstruction& instruction) {
@@ -73,7 +66,7 @@ unsigned short EmulatorFunctions::busAND(const MicroInstruction& instruction) {
 
 void EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   if (f1 == ESRB) {
-    _sRegisterBank = _configuration->sRegisterBank(bus);
+    _sRegisters->selectBank(Task::EMULATOR, bus);
   }
   if (f1 == STARTF) {
     startf(bus);
@@ -183,8 +176,4 @@ bool EmulatorFunctions::isSoftwareBootRequested() const {
 
 void EmulatorFunctions::clearSoftwareBootRequest() {
   _softwareBootRequested = false;
-}
-
-void EmulatorFunctions::resetSRegisterBank() {
-  _sRegisterBank = 0;
 }
