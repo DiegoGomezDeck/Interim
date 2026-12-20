@@ -22,6 +22,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _wakeups(wakeups),
   _sectorPulse(),
   _wordTime(),
+  _carry(),
   _seclateTime(),
   _drive0SeekEnd(),
   _drive1SeekEnd(),
@@ -61,6 +62,7 @@ void DiskController::loadPack(DiskUnit unit, DiskPack* pack) {
 void DiskController::reset() {
   _sectorPulse.connect(this);
   _wordTime.connect(this);
+  _carry.connect(this);
   _seclateTime.connect(this);
   _drive0SeekEnd.connect(this, DiskUnit::DP0);
   _drive1SeekEnd.connect(this, DiskUnit::DP1);
@@ -271,6 +273,7 @@ void DiskController::wordTime(long long skew) {
   _sectorWordTime++;
   if (_sectorWordTime < DiabloDrive::WORD_TIMES) {
     _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
+    _scheduler->schedule(&_carry, CARRY_NANOSECONDS - skew);
   }
 }
 
@@ -316,6 +319,12 @@ void DiskController::startRecordWrite() {
   _syncWordWritten = true;
   if (_record != LAST_RECORD) {
     _sectorWordTime = DiabloDrive::syncWordTime((DiskRecord) _record);
+  }
+}
+
+void DiskController::carry() {
+  if (_wakeups->hasWakeup(Task::KWD)) {
+    setKSTAT(DATALATE);
   }
 }
 

@@ -3,6 +3,7 @@
 
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiabloDrive.hpp"
+#include "disk/DiskCarry.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskSeclate.hpp"
 #include "disk/DiskSectorPulse.hpp"
@@ -20,6 +21,8 @@ class DiskController {
 private:
   static const long long      SECTOR_NANOSECONDS  = 3333333;
   static const long long      WORD_NANOSECONDS    = SECTOR_NANOSECONDS / DiabloDrive::WORD_TIMES;
+  static const long long      BIT_NANOSECONDS     = WORD_NANOSECONDS / 16;
+  static const long long      CARRY_NANOSECONDS   = WORD_NANOSECONDS - BIT_NANOSECONDS;
   static const long long      SECLATE_NANOSECONDS = 86000;
   static const long long      ADDRACK_NANOSECONDS = 35000;
   static const int            SECTOR_SHIFT        = 12;
@@ -57,6 +60,7 @@ private:
   PriorityEncoder* const _wakeups;
   DiskSectorPulse        _sectorPulse;
   DiskWordTime           _wordTime;
+  DiskCarry              _carry;
   DiskSeclate            _seclateTime;
   DiskSeekEnd            _drive0SeekEnd;
   DiskSeekEnd            _drive1SeekEnd;
@@ -169,6 +173,8 @@ public:
   void sectorPulse(long long skew);
 
   void wordTime(long long skew);
+
+  void carry();
 
   void seclate();
 

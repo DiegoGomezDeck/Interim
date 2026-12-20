@@ -139,6 +139,50 @@ TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB
   CHECK(wakeups.highestPriorityTask() == Task::KWD);
 }
 
+TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit cell of the next word, as SEQERR's WDTSKENA.CARRY latches it (216389H sheet 17, A42; CARRY is the bit counter A69 at 15, sheet 12): woken at the first word time, it is late in the bit cell that starts 9006 ns into the next word, at the end of cycle 110, which ContrAlto 2 never tells") {
+  const int            firstWordCycle = 57;
+  const int            lateCycle      = 110;
+  const unsigned short transferNow    = 04000;
+  const unsigned short dataLate       = 020;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, firstWordCycle - 1);
+  CHECK(wakeups.hasWakeup(Task::KWD));
+  run(scheduler, lateCycle - firstWordCycle - 1);
+  CHECK((controller.kstat() & dataLate) == 0);
+  scheduler.cycle();
+  CHECK((controller.kstat() & dataLate) == dataLate);
+}
+
+TEST_CASE("DiskController keeps DATALATE clear while KWD BLOCKs within each word") {
+  const int            sectorCycles = 19608;
+  const unsigned short transferNow  = 04000;
+  const unsigned short dataLate     = 020;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKCOMM(transferNow);
+  for (int cycle = 1; cycle < sectorCycles; cycle++) {
+    scheduler.cycle();
+    if (wakeups.hasWakeup(Task::KWD)) {
+      controller.blockKWD();
+    }
+  }
+  CHECK((controller.kstat() & dataLate) == 0);
+}
+
 TEST_CASE("DiskController does not wake KWD after reset: WDINHIB is set") {
   const int       firstWordCycle = 58;
   Scheduler       scheduler;
