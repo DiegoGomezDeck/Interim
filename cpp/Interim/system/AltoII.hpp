@@ -27,6 +27,7 @@
 #include "display/MRTFunctions.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
+#include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
@@ -94,6 +95,8 @@ public:
   void connectClockStopObserver(ClockStopObserver* observer);
 
   void connectHostInterface(PacketEncapsulation* hostInterface);
+
+  void connectTransceiver(EthernetTransceiver* transceiver);
 
   bool isHalted() const;
 

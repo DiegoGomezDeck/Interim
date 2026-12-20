@@ -100,6 +100,10 @@ void AltoII::connectHostInterface(PacketEncapsulation* hostInterface) {
   _ethernetController.connectHostInterface(hostInterface);
 }
 
+void AltoII::connectTransceiver(EthernetTransceiver* transceiver) {
+  _ethernetController.connectTransceiver(transceiver);
+}
+
 bool AltoII::isHalted() const {
   return _processor.isHalted() || _diskController.hasFault();
 }

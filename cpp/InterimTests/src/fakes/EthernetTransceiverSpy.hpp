@@ -36,6 +36,10 @@ public:
     _observer = observer;
   }
 
+  bool hasObserver() const {
+    return _observer != NULL;
+  }
+
   bool carrier() const override {
     return _carrier;
   }

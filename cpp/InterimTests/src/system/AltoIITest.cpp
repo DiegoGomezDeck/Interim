@@ -12,6 +12,7 @@
 #include "disk/DiskRecord.hpp"
 #include "fakes/ClockStopObserverSpy.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
+#include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
@@ -526,6 +527,17 @@ TEST_CASE("AltoII connects a host interface to its Ethernet controller, which re
   PacketEncapsulationSpy                  hostInterface;
   alto.connectHostInterface(&hostInterface);
   CHECK(hostInterface.hasReceiver());
+}
+
+TEST_CASE("AltoII connects a transceiver, the tap on a cable, to its Ethernet controller, which attaches as the transceiver's observer") {
+  const TaskingMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake         constants;
+  IOAreaFake                              devices;
+  XMMainMemory                            mainMemory(&devices);
+  AltoII                                  alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoII::DEFAULT_HOST_ADDRESS);
+  EthernetTransceiverSpy                  transceiver(alto.clock());
+  alto.connectTransceiver(&transceiver);
+  CHECK(transceiver.hasObserver());
 }
 
 TEST_CASE("AltoII is built with its Ethernet host address, a jumper on the backplane for the machine's life, which RSNF reads onto BUS[8-15] (manual 3.4)") {

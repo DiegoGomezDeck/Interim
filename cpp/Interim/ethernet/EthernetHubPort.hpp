@@ -1,26 +1,59 @@
 #ifndef EthernetHubPort_hpp
 #define EthernetHubPort_hpp
 
-#include "ethernet/EthernetPacket.hpp"
-#include "ethernet/PacketEncapsulation.hpp"
-#include "ethernet/PacketReceiver.hpp"
+#include "ethernet/EthernetTransceiver.hpp"
+#include "ethernet/EthernetTransceiverObserver.hpp"
 
 class EthernetHub;
 
 
-class EthernetHubPort : public PacketEncapsulation {
+class EthernetHubPort : public EthernetTransceiver {
 private:
-  EthernetHub* const _hub;
-  PacketReceiver*    _receiver;
+  static const int       WORDS_ON_CABLE = 4;
+  static const long long NO_CYCLE       = -1;
+
+  EthernetHub* const           _hub;
+  EthernetTransceiverObserver* _observer;
+  bool                         _transmitting;
+  long long                    _signalStart;
+  long long                    _signalEnd;
+  unsigned short               _words[WORDS_ON_CABLE];
+  long long                    _wordArrivals[WORDS_ON_CABLE];
+  int                          _firstWord;
+  int                          _wordCount;
+
+  void stopTransmitting();
+
+  void forgetWordsAfter(long long cycle);
 
 public:
   explicit EthernetHubPort(EthernetHub* hub);
 
-  void registerReceiver(PacketReceiver* receiver);
+  void attach(EthernetTransceiverObserver* observer);
 
-  void send(const EthernetPacket& packet);
+  bool carrier() const;
 
-  void deliver(const EthernetPacket& packet);
+  void transmit(unsigned short word);
+
+  void endTransmission();
+
+  void abortTransmission();
+
+  bool startsSignalAt(long long cycle) const;
+
+  bool endsSignalAt(long long cycle) const;
+
+  bool isSignallingAt(long long cycle) const;
+
+  bool hasWordAt(long long cycle) const;
+
+  unsigned short takeWord();
+
+  void carrierStarted();
+
+  void wordReceived(unsigned short word);
+
+  void carrierEnded();
 
 };
 

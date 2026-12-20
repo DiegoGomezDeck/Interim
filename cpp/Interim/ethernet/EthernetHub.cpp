@@ -7,7 +7,9 @@
 
 
 EthernetHub::EthernetHub() :
-  _portCount(0)
+  _portCount(0),
+  _cycles(0),
+  _heard(NULL)
 {
   for (int port = 0; port < MAX_PORTS; port++) {
     _ports[port] = NULL;
@@ -22,10 +24,69 @@ void EthernetHub::plug(EthernetHubPort* port) {
   _portCount++;
 }
 
-void EthernetHub::carry(const EthernetPacket& packet, const EthernetHubPort* sender) {
+long long EthernetHub::cycles() const {
+  return _cycles;
+}
+
+void EthernetHub::cycle() {
+  _cycles++;
+  carryHeardSignal();
+  hearNewSignal();
+}
+
+void EthernetHub::carryHeardSignal() {
   for (int port = 0; port < _portCount; port++) {
-    if (_ports[port] != sender) {
-      _ports[port]->deliver(packet);
+    if (_ports[port]->hasWordAt(_cycles)) {
+      const unsigned short word = _ports[port]->takeWord();
+      if (_ports[port] == _heard) {
+        carryWordToReceivers(word);
+      }
     }
   }
+  if (_heard != NULL && _heard->endsSignalAt(_cycles)) {
+    endCarrierAtReceivers();
+    _heard = NULL;
+  }
+}
+
+void EthernetHub::hearNewSignal() {
+  for (int port = 0; port < _portCount && _heard == NULL; port++) {
+    if (_ports[port]->startsSignalAt(_cycles)) {
+      _heard = _ports[port];
+      startCarrierAtReceivers();
+    }
+  }
+}
+
+void EthernetHub::startCarrierAtReceivers() {
+  for (int port = 0; port < _portCount; port++) {
+    if (_ports[port] != _heard) {
+      _ports[port]->carrierStarted();
+    }
+  }
+}
+
+void EthernetHub::carryWordToReceivers(unsigned short word) {
+  for (int port = 0; port < _portCount; port++) {
+    if (_ports[port] != _heard) {
+      _ports[port]->wordReceived(word);
+    }
+  }
+}
+
+void EthernetHub::endCarrierAtReceivers() {
+  for (int port = 0; port < _portCount; port++) {
+    if (_ports[port] != _heard) {
+      _ports[port]->carrierEnded();
+    }
+  }
+}
+
+bool EthernetHub::carrierAt(const EthernetHubPort* port) const {
+  for (int other = 0; other < _portCount; other++) {
+    if (_ports[other] != port && _ports[other]->isSignallingAt(_cycles)) {
+      return true;
+    }
+  }
+  return false;
 }

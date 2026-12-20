@@ -9,8 +9,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "ethernet/EthernetHub.hpp"
 #include "ethernet/EthernetHubPort.hpp"
-#include "ethernet/EthernetPacket.hpp"
-#include "fakes/PacketReceiverSpy.hpp"
+#include "fakes/EthernetStationFake.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
@@ -29,6 +28,7 @@ static const OneKRAMConfiguration ONE_K_RAM;
 static const bool           WITHOUT_PROMS           = !AltoIIPROMs::present();
 static const int            BOOT_CYCLES             = 200000;
 static const int            RECEIVER_STARTED_CYCLES = 1000;
+static const int            BOOT_PACKET_ON_CABLE    = 35;
 static const unsigned short BREATH_OF_LIFE          = 0602;
 static const unsigned short TO_BOOT_FROM_HOST_1     = 0177401;
 static const unsigned short TO_BOOT_FROM_HOST_2     = 0177402;
@@ -75,7 +75,7 @@ public:
   _port(hub)
   {
     _alto.connectMouse(_devices.mouse());
-    _alto.connectHostInterface(&_port);
+    _alto.connectTransceiver(&_port);
     _devices.keyDown(AltoKey::BS);
   }
 
@@ -122,14 +122,6 @@ public:
     for (size_t index = 0; index < words.size(); index++) {
       at(address + (int) index, words[index]);
     }
-  }
-
-  EthernetPacket packet() const {
-    EthernetPacket packet;
-    for (size_t address = 1; address < _words.size(); address++) {
-      packet.append(_words[address]);
-    }
-    return packet;
   }
 
   std::vector<unsigned short> words() const {
@@ -245,17 +237,21 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
   const ConstantROM         constants(&proms);
   const NewDispatchPROMFile dispatch;
   EthernetHub               hub;
-  EthernetHubPort           bootServer(&hub);
+  EthernetStationFake       bootServer(&hub);
   AltoIIOnEthernet          alto(&rom, &constants, dispatch.prom(), &hub);
   BreathOfLifeProgram       program = looping(TO_BOOT_FROM_HOST_1, mark);
-  hub.plug(&bootServer);
+  hub.plug(bootServer.port());
   hub.plug(alto.port());
   for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
     alto.cycle();
+    bootServer.cycle();
+    hub.cycle();
   }
-  bootServer.send(program.packet());
+  bootServer.send(program.words());
   for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
     alto.cycle();
+    bootServer.cycle();
+    hub.cycle();
   }
   CHECK(readMemory(alto.memory(), 1, program.words().size()) == program.words());
   CHECK(alto.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
@@ -267,17 +263,21 @@ TEST_CASE("Alto II Ethernet reset: a program the Alto Ethernet-boots issues SIO 
   const ConstantROM         constants(&proms);
   const NewDispatchPROMFile dispatch;
   EthernetHub               hub;
-  EthernetHubPort           bootServer(&hub);
+  EthernetStationFake       bootServer(&hub);
   AltoIIOnEthernet          alto(&rom, &constants, dispatch.prom(), &hub);
   BreathOfLifeProgram       program = resetting();
-  hub.plug(&bootServer);
+  hub.plug(bootServer.port());
   hub.plug(alto.port());
   for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
     alto.cycle();
+    bootServer.cycle();
+    hub.cycle();
   }
-  bootServer.send(program.packet());
+  bootServer.send(program.words());
   for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
     alto.cycle();
+    bootServer.cycle();
+    hub.cycle();
   }
   CHECK(alto.memory().read(EPLOC) == RESET_COMMAND_STATUS);
 }
@@ -289,28 +289,36 @@ static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short c
   const ConstantROM         constants(&proms);
   const NewDispatchPROMFile dispatch;
   EthernetHub               hub;
-  EthernetHubPort           bootServer(&hub);
-  PacketReceiverSpy         bootServerReceiver;
+  EthernetStationFake       bootServer(&hub);
   AltoIIOnEthernet          sender(&rom, &constants, dispatch.prom(), &hub);
   AltoIIOnEthernet          receiver(&rom, &constants, dispatch.prom(), &hub);
   BreathOfLifeProgram       packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
   BreathOfLifeProgram       program      = sending(packetToSend.words(), clock, load, inputBufferCount);
-  bootServer.registerReceiver(&bootServerReceiver);
-  hub.plug(&bootServer);
+  hub.plug(bootServer.port());
   hub.plug(sender.port());
   for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
     sender.cycle();
     receiver.cycle();
+    bootServer.cycle();
+    hub.cycle();
   }
-  bootServer.send(program.packet());
+  bootServer.send(program.words());
+  for (int cycle = 0; cycle < BOOT_PACKET_ON_CABLE; cycle++) {
+    sender.cycle();
+    receiver.cycle();
+    bootServer.cycle();
+    hub.cycle();
+  }
   hub.plug(receiver.port());
   for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
     sender.cycle();
     receiver.cycle();
+    bootServer.cycle();
+    hub.cycle();
   }
   CHECK(sender.memory().read(EPLOC) == OUTPUT_DONE_GOOD_STATUS);
-  REQUIRE(bootServerReceiver.received().size() == 1);
-  CHECK(bootServerReceiver.received()[0] == packetToSend.words());
+  REQUIRE(bootServer.received().size() == 1);
+  CHECK(bootServer.received()[0] == packetToSend.words());
   CHECK(readMemory(receiver.memory(), 1, packetToSend.words().size()) == packetToSend.words());
   CHECK(receiver.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
 }
@@ -334,23 +342,25 @@ TEST_CASE("Alto II Ethernet reset during the countdown: a program the Alto Ether
   const ConstantROM         constants(&proms);
   const NewDispatchPROMFile dispatch;
   EthernetHub               hub;
-  EthernetHubPort           bootServer(&hub);
-  PacketReceiverSpy         bootServerReceiver;
+  EthernetStationFake       bootServer(&hub);
   AltoIIOnEthernet          alto(&rom, &constants, dispatch.prom(), &hub);
   BreathOfLifeProgram       packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
   BreathOfLifeProgram       program      = startingAndResetting(packetToSend.words(), CLOCK_OF_RANDOM_077, LOAD_OF_7_TICKS);
-  bootServer.registerReceiver(&bootServerReceiver);
-  hub.plug(&bootServer);
+  hub.plug(bootServer.port());
   hub.plug(alto.port());
   for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
     alto.cycle();
+    bootServer.cycle();
+    hub.cycle();
   }
-  bootServer.send(program.packet());
+  bootServer.send(program.words());
   for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
     alto.cycle();
+    bootServer.cycle();
+    hub.cycle();
   }
   CHECK(alto.memory().read(EPLOC) == RESET_COMMAND_STATUS);
-  CHECK(bootServerReceiver.received().empty());
+  CHECK(bootServer.received().empty());
 }
 
 TEST_SUITE_END();
