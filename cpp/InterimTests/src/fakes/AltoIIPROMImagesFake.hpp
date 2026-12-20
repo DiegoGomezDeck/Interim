@@ -13,15 +13,23 @@ private:
   static const unsigned int ALL_NIBBLE_BITS = 017;
   static const int          WORD_ZERO       = MICROCODE_WORDS - 1;
   static const unsigned int ERASED_F1_TO_14 = 013;
+  static const int          NIBBLE_BITS     = 4;
+  static const int          MICROCODE_PROMS = 8;
+  static const unsigned int EVERY_NIBBLE    = 0x11111111u;
 
   static PROMImagesFake withMicrocodeNibbles(unsigned int nibble) {
-    const char* const microcodePROMs[] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
-    const char* const constantPROMs[]  = { "C0", "C1", "C2", "C3" };
+    return withMicrocodeWord(nibble * EVERY_NIBBLE);
+  }
+
+  static PROMImagesFake withMicrocodeWord(unsigned int word) {
+    const char* const microcodePROMs[MICROCODE_PROMS] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
+    const char* const constantPROMs[]                 = { "C0", "C1", "C2", "C3" };
     PROMImagesFake    proms;
-    for (const char* prom : microcodePROMs) {
-      proms.erase(prom, MICROCODE_WORDS);
+    for (int prom = 0; prom < MICROCODE_PROMS; prom++) {
+      const unsigned int nibble = (word >> (NIBBLE_BITS * (MICROCODE_PROMS - 1 - prom))) & ALL_NIBBLE_BITS;
+      proms.erase(microcodePROMs[prom], MICROCODE_WORDS);
       for (int address = 0; address < MICROCODE_WORDS; address++) {
-        proms.store(prom, address, nibble);
+        proms.store(microcodePROMs[prom], address, nibble);
       }
     }
     for (const char* prom : constantPROMs) {
