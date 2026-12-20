@@ -244,7 +244,6 @@ void DiskController::sectorPulse(long long skew) {
   setSTSKENA();
   _seclate        = false;
   _seclateEnabled = true;
-  clearKSTAT(DATALATE);
   _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
   _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS - skew);
 }

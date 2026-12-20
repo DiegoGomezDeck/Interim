@@ -110,6 +110,20 @@ TEST_CASE("DiskController keeps DATALATE clear when KSEC runs within 86 us of th
   CHECK((controller.kstat() & dataLate) == 0);
 }
 
+TEST_CASE("DiskController keeps DATALATE through the next sector pulse until CLRSTAT, as SEQERR's latch A45 section 2 has only CLRSTAT' at its S' and no sector mark input (216389H sheet 11, sheet 17): KSTAT 27460B after the pulse at the end of cycle 19608, 27400B after CLRSTAT, diverging from ContrAlto 2's DATALATE cleared at each sector pulse") {
+  const int            sector2Cycle    = 19608;
+  const unsigned short sector2DataLate = 027460;
+  const unsigned short sector2Clear    = 027400;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  run(scheduler, sector2Cycle);
+  CHECK(controller.kstat() == sector2DataLate);
+  controller.clrstat();
+  CHECK(controller.kstat() == sector2Clear);
+}
+
 TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB with the crystal clock (BCLKSRC 0): the first word time, counted from the fixed sector period, ends cycle 57, diverging from ContrAlto 2's cycle 58") {
   const int            firstWordCycle = 57;
   const unsigned short allClear       = 0;
