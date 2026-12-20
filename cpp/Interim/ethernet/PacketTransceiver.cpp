@@ -30,6 +30,10 @@ void PacketTransceiver::connect(PacketEncapsulation* encapsulation) {
   _encapsulation->registerReceiver(&_packetArrival);
 }
 
+void PacketTransceiver::addEventsTo(ScheduledEvents* events) {
+  events->add(&_wordArrival);
+}
+
 bool PacketTransceiver::carrier() const {
   return _carrier;
 }
@@ -69,4 +73,18 @@ void PacketTransceiver::wordArrived() {
     _carrier = false;
     _observer->carrierEnded();
   }
+}
+
+void PacketTransceiver::saveTo(SnapshotWriter* writer) const {
+  _outgoingPacket.saveTo(writer);
+  _incomingPacket.saveTo(writer);
+  writer->writeInt(_incomingWord);
+  writer->writeBool(_carrier);
+}
+
+void PacketTransceiver::restoreFrom(SnapshotReader* reader) {
+  _outgoingPacket.restoreFrom(reader);
+  _incomingPacket.restoreFrom(reader);
+  _incomingWord = reader->readInt();
+  _carrier      = reader->readBool();
 }

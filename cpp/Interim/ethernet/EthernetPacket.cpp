@@ -41,3 +41,17 @@ void EthernetPacket::copyFrom(const EthernetPacket& packet) {
     append(packet.word(index));
   }
 }
+
+void EthernetPacket::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt(_length);
+  for (int index = 0; index < _length; index++) {
+    writer->writeWord(_words[index]);
+  }
+}
+
+void EthernetPacket::restoreFrom(SnapshotReader* reader) {
+  _length = reader->readInt();
+  for (int index = 0; index < _length; index++) {
+    _words[index] = reader->readWord();
+  }
+}

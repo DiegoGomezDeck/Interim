@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "ethernet/EthernetPacket.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 TEST_CASE("EthernetPacket starts empty") {
@@ -57,4 +58,18 @@ TEST_CASE("EthernetPacket removeLast takes its last word off, and leaves an empt
   packet.removeLast();
   CHECK(packet.length() == 1);
   CHECK(packet.word(0) == 0111);
+}
+
+TEST_CASE("EthernetPacket restored from a snapshot holds the words it was saved with, and no more") {
+  EthernetPacket saved;
+  EthernetPacket restored;
+  saved.append(0001042);
+  saved.append(0123456);
+  restored.append(0);
+  restored.append(0);
+  restored.append(0);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.length() == 2);
+  CHECK(restored.word(0) == 0001042);
+  CHECK(restored.word(1) == 0123456);
 }

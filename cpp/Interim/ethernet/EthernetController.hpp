@@ -14,6 +14,9 @@
 #include "ethernet/EthernetTransceiverSignals.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketTransceiver.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/WordFIFO.hpp"
 
@@ -90,6 +93,8 @@ public:
 
   void connectTransceiver(EthernetTransceiver* transceiver);
 
+  void addEventsTo(ScheduledEvents* events);
+
   void carrierStarted();
 
   void wordReceived(unsigned short word);
@@ -143,6 +148,10 @@ public:
   void etherRunning();
 
   void blockEther();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

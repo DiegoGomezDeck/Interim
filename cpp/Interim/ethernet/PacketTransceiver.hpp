@@ -8,6 +8,9 @@
 #include "ethernet/NoPacketEncapsulation.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketWordArrival.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -31,6 +34,8 @@ public:
 
   void connect(PacketEncapsulation* encapsulation);
 
+  void addEventsTo(ScheduledEvents* events);
+
   bool carrier() const;
 
   void transmit(unsigned short word);
@@ -42,6 +47,10 @@ public:
   void packetArrived(const EthernetPacket& packet);
 
   void wordArrived();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

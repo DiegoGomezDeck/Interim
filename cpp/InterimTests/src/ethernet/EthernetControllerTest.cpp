@@ -6,6 +6,10 @@
 #include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 #include <vector>
@@ -668,4 +672,172 @@ TEST_CASE("EthernetController's receiver, reset (EPFCT) while it waits, loses a 
   controller.startInput();
   run(scheduler, cyclesUntilWord(10));
   CHECK(controller.fifoEmpty());
+}
+
+class EthernetRig {
+public:
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller;
+  PacketEncapsulationSpy hostInterface;
+  ScheduledEvents        events;
+
+  EthernetRig() :
+  scheduler(),
+  wakeups(),
+  controller(&scheduler, &wakeups, HOST_ADDRESS),
+  hostInterface(),
+  events()
+  {
+    controller.reset();
+    controller.connectHostInterface(&hostInterface);
+    controller.addEventsTo(&events);
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    scheduler.saveTo(writer, &events);
+    wakeups.saveTo(writer);
+    controller.saveTo(writer);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    scheduler.restoreFrom(reader, &events);
+    wakeups.restoreFrom(reader);
+    controller.restoreFrom(reader);
+  }
+};
+
+TEST_CASE("EthernetController restored from a snapshot in the middle of a transmission sends the packet the one saved sends: the words already transmitted, the FIFO going out and the transmission event waiting") {
+  const int                   firstWords     = FIFO_FULL_FOR_OUTPUT + 2;
+  const int                   cyclesUntilEnd = 3;
+  const int                   wordsLeft      = firstWords + 1;
+  EthernetRig                 saved;
+  EthernetRig                 restored;
+  std::vector<unsigned short> words;
+  saved.controller.startOutput();
+  for (int word = 0; word < firstWords; word++) {
+    words.push_back((unsigned short) (0300 + word));
+  }
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    saved.controller.writeOutputFIFO(words[(size_t) word]);
+  }
+  run(saved.scheduler, WORD_CYCLES);
+  for (int word = FIFO_FULL_FOR_OUTPUT; word < firstWords; word++) {
+    saved.controller.writeOutputFIFO(words[(size_t) word]);
+  }
+  run(saved.scheduler, cyclesUntilEnd);
+  SnapshotCopy::copy(saved, &restored);
+  run(saved.scheduler, WORD_CYCLES);
+  run(restored.scheduler, WORD_CYCLES);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  restored.controller.endTransmission();
+  run(restored.scheduler, wordsLeft * WORD_CYCLES);
+  CHECK(saved.hostInterface.sent().empty());
+  REQUIRE(restored.hostInterface.sent().size() == 1);
+  CHECK(restored.hostInterface.sent()[0] == words);
+  CHECK(restored.controller.operationDone());
+}
+
+TEST_CASE("EthernetController restored from a snapshot after its encoder transmitted the CRC word ends the packet without another, as the one saved does") {
+  const std::vector<unsigned short> words         = {0300};
+  const int                         afterChecksum = WORD_CYCLES + 1;
+  EthernetRig                       saved;
+  EthernetRig                       restored;
+  saved.controller.startOutput();
+  saved.controller.writeOutputFIFO(words[0]);
+  saved.controller.endTransmission();
+  run(saved.scheduler, afterChecksum);
+  SnapshotCopy::copy(saved, &restored);
+  run(saved.scheduler, WORD_CYCLES);
+  run(restored.scheduler, WORD_CYCLES);
+  REQUIRE(restored.hostInterface.sent().size() == 1);
+  CHECK(restored.hostInterface.sent()[0] == words);
+  CHECK(saved.hostInterface.sent() == restored.hostInterface.sent());
+}
+
+TEST_CASE("EthernetController restored from a snapshot while its encoder defers to a packet passing on the cable starts it as the one saved does, in the first cycle the packet's carrier is gone (manual 7.2 'The phase encoder will not start up while there is carrier present')") {
+  const std::vector<unsigned short> passing     = {0042001, 0000602, 0123456};
+  const int                         deferring   = WORD_CYCLES;
+  const int                         transmitted = 5 * WORD_CYCLES;
+  EthernetRig                       saved;
+  EthernetRig                       restored;
+  std::vector<unsigned short>       words;
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    words.push_back((unsigned short) (0300 + word));
+  }
+  saved.hostInterface.deliver(passing);
+  saved.controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    saved.controller.writeOutputFIFO(words[(size_t) word]);
+  }
+  saved.controller.endTransmission();
+  run(saved.scheduler, deferring);
+  SnapshotCopy::copy(saved, &restored);
+  run(saved.scheduler, transmitted);
+  run(restored.scheduler, transmitted);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  run(saved.scheduler, FIFO_FULL_FOR_OUTPUT * WORD_CYCLES);
+  run(restored.scheduler, FIFO_FULL_FOR_OUTPUT * WORD_CYCLES);
+  REQUIRE(restored.hostInterface.sent().size() == 1);
+  CHECK(restored.hostInterface.sent()[0] == words);
+  CHECK(saved.hostInterface.sent() == restored.hostInterface.sent());
+}
+
+TEST_CASE("EthernetController restored from a snapshot of an output that collided keeps the collision flip flop: EPFCT reads 357B until it resets the interface (manual 7.1 status bit 11)") {
+  const unsigned short collidedOutput = 0177755;
+  const unsigned short noCommand      = 0177777;
+  EthernetRig          saved;
+  EthernetRig          restored;
+  saved.controller.startf(1);
+  saved.controller.collisionDetected();
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.controller.collision());
+  CHECK(restored.controller.status() == collidedOutput);
+  restored.controller.resetInterface();
+  CHECK(restored.controller.status() == noCommand);
+}
+
+TEST_CASE("EthernetController restored from a snapshot in the middle of a reception receives the rest of the packet the one saved receives: the packet, the next word and its arrival waiting, and the FIFO") {
+  const std::vector<unsigned short> words            = {0042001, 0000602, 0123456, 0154321};
+  const int                         wordsAndChecksum = 5;
+  EthernetRig                       saved;
+  EthernetRig                       restored;
+  saved.controller.startInput();
+  saved.hostInterface.deliver(words);
+  run(saved.scheduler, cyclesUntilWord(2) + 1);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved.controller, restored.controller));
+  run(saved.scheduler, cyclesUntilWord(wordsAndChecksum));
+  run(restored.scheduler, cyclesUntilWord(wordsAndChecksum));
+  for (size_t word = 0; word < words.size(); word++) {
+    CHECK(restored.controller.readInputFIFO() == words[word]);
+    CHECK(saved.controller.readInputFIFO() == words[word]);
+  }
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("EthernetController restored from a snapshot of a receiver that lost a word hands out the words of the one saved, its FIFO's 15 and the one in its write latch, and keeps the input data late flip flop until EPFCT (manual 7.2, 7.3 EPFCT)") {
+  const int                   fifoWords       = 15;
+  const int                   wordsToLateWord = 17;
+  const unsigned short        dataLateStatus  = 0177737;
+  EthernetRig                 saved;
+  EthernetRig                 restored;
+  std::vector<unsigned short> words;
+  for (int word = 0; word < wordsToLateWord; word++) {
+    words.push_back((unsigned short) (0300 + word));
+  }
+  saved.controller.startInput();
+  saved.hostInterface.deliver(words);
+  run(saved.scheduler, cyclesUntilWord(wordsToLateWord));
+  REQUIRE(saved.controller.dataLate());
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.controller.dataLate());
+  CHECK(restored.controller.status() == dataLateStatus);
+  for (int word = 0; word <= fifoWords; word++) {
+    CHECK(restored.controller.readInputFIFO() == words[(size_t) word]);
+    CHECK(saved.controller.readInputFIFO() == words[(size_t) word]);
+  }
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  restored.controller.resetInterface();
+  CHECK_FALSE(restored.controller.dataLate());
 }

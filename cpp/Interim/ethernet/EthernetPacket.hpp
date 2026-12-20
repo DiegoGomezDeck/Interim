@@ -1,6 +1,9 @@
 #ifndef EthernetPacket_hpp
 #define EthernetPacket_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
 
 class EthernetPacket {
 public:
@@ -25,6 +28,10 @@ public:
   void clear();
 
   void copyFrom(const EthernetPacket& packet);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

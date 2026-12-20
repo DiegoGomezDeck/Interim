@@ -54,6 +54,12 @@ void EthernetController::connectTransceiver(EthernetTransceiver* transceiver) {
   _transceiver->attach(&_transceiverSignals);
 }
 
+void EthernetController::addEventsTo(ScheduledEvents* events) {
+  events->add(&_transmission);
+  events->add(&_carrierSense);
+  _packetTransceiver.addEventsTo(events);
+}
+
 void EthernetController::carrierStarted() {
   if (_inputState == EthernetInputState::RECEIVER_WAITING) {
     _inputState = EthernetInputState::RECEIVING;
@@ -314,4 +320,44 @@ void EthernetController::wakeEther() {
 
 void EthernetController::blockEther() {
   _wakeups->removeWakeup(Task::ETHER);
+}
+
+void EthernetController::saveTo(SnapshotWriter* writer) const {
+  _packetTransceiver.saveTo(writer);
+  writer->writeInt((int) _inputState);
+  writer->writeBool(_inGone);
+  writer->writeBool(_outGone);
+  writer->writeInt(_iocmd);
+  writer->writeBool(_outputBusy);
+  writer->writeBool(_inputBusy);
+  writer->writeBool(_countdownWakeup);
+  writer->writeBool(_endOfTransmission);
+  writer->writeBool(_deferring);
+  writer->writeBool(_transmitting);
+  writer->writeBool(_checksumTransmitted);
+  writer->writeBool(_collision);
+  writer->writeBool(_dataLate);
+  writer->writeBool(_writeLatchFull);
+  writer->writeWord(_writeLatch);
+  writer->writeFIFO(_fifo);
+}
+
+void EthernetController::restoreFrom(SnapshotReader* reader) {
+  _packetTransceiver.restoreFrom(reader);
+  _inputState          = (EthernetInputState) reader->readInt();
+  _inGone              = reader->readBool();
+  _outGone             = reader->readBool();
+  _iocmd               = reader->readInt();
+  _outputBusy          = reader->readBool();
+  _inputBusy           = reader->readBool();
+  _countdownWakeup     = reader->readBool();
+  _endOfTransmission   = reader->readBool();
+  _deferring           = reader->readBool();
+  _transmitting        = reader->readBool();
+  _checksumTransmitted = reader->readBool();
+  _collision           = reader->readBool();
+  _dataLate            = reader->readBool();
+  _writeLatchFull      = reader->readBool();
+  _writeLatch          = reader->readWord();
+  reader->readFIFO(&_fifo);
 }
