@@ -126,6 +126,7 @@ void DiskController::loadKCOMM(unsigned short bus) {
   _bitCounterEnabled = _wffo;
   if (_wdinhib) {
     _wdinit = true;
+    _wakeups->removeWakeup(Task::KWD);
   }
 }
 

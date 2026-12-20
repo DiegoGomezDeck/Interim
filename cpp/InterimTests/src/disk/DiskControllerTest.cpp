@@ -462,6 +462,25 @@ TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before K
   CHECK((controller.kstat() & dataLate) == 0);
 }
 
+TEST_CASE("DiskController KCOMM_ setting WDINHIB removes KWD's pending wakeup, as WDALLOW 0 clears A53 section 1 and A43 section 1, whose Qs make WAKEKWDT' (216389H sheet 12 A53, A43): KWD woken at the end of cycle 564, a word time after SECLATE, has no wakeup after KCOMM_ 24000B, where Interim 28da092c and ContrAlto 2 kept it until KWD's BLOCK") {
+  const int            firstWordCycle = 564;
+  const unsigned short transferNow    = 04000;
+  const unsigned short wdinhib        = 024000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
+  controller.blockKSEC();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, firstWordCycle - KSEC_WAKEUP_CYCLE);
+  REQUIRE(wakeups.hasWakeup(Task::KWD));
+  controller.loadKCOMM(wdinhib);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+}
+
 TEST_CASE("DiskController keeps DATALATE clear while KWD BLOCKs within each word") {
   const int            sectorCycles = 19600;
   const unsigned short transferNow  = 04000;
