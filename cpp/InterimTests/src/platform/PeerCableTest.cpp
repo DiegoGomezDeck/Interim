@@ -1,10 +1,13 @@
 #include "doctest.h"
 
 #include "ethernet/EthernetPacket.hpp"
+#include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
 #include "network/PeerCable.hpp"
 
+#include <arpa/inet.h>
 #include <chrono>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
@@ -12,6 +15,23 @@
 static const char* const LOOPBACK          = "127.0.0.1";
 static const int         ANY_FREE_PORT     = 0;
 static const int         MAX_RECEIVE_WAITS = 100;
+
+class UnreachablePortSocketCalls : public SocketCalls {
+private:
+  const int _unreachablePort;
+
+public:
+  explicit UnreachablePortSocketCalls(int unreachablePort) :
+    _unreachablePort(unreachablePort)
+  {
+  }
+
+  ssize_t sendto(int socket, const void* bytes, size_t length, int flags, const sockaddr* destination, socklen_t destinationLength) const override {
+    const sockaddr_in* endpoint = reinterpret_cast<const sockaddr_in*>(destination);
+    return ntohs(endpoint->sin_port) == _unreachablePort ? -1 : SocketCalls::sendto(socket, bytes, length, flags, destination, destinationLength);
+  }
+
+};
 
 static EthernetPacket packetOf(const std::vector<unsigned short>& words) {
   EthernetPacket packet;
@@ -132,4 +152,35 @@ TEST_CASE("PeerCable lets go of the peer it joined before it learned that the pe
   receiveFor(self, selfReceiver, 1);
   CHECK(otherReceiver.received().size() == 1);
   CHECK(selfReceiver.received().empty());
+}
+
+TEST_CASE("PeerCable needs no broadcast from its socket, which an iPhone or an iPad does not give without the multicast entitlement") {
+  const FailingSocketCalls calls("setsockopt");
+  const PeerCable          cable(calls, ANY_FREE_PORT);
+  CHECK(cable.localPort() > 0);
+}
+
+TEST_CASE("PeerCable loses the datagram to a peer it cannot reach, as a packet is lost on a cable, and still sends it to the others") {
+  const std::vector<unsigned short> words = {0001042, 0000602};
+  PeerCable                         unreachable(ANY_FREE_PORT);
+  PeerCable                         reachable(ANY_FREE_PORT);
+  const UnreachablePortSocketCalls  calls(unreachable.localPort());
+  PeerCable                         sending(calls, ANY_FREE_PORT);
+  PacketReceiverSpy                 reachableReceiver;
+  reachable.registerReceiver(&reachableReceiver);
+  sending.joinPeer("unreachable", LOOPBACK, unreachable.localPort());
+  sending.joinPeer("reachable", LOOPBACK, reachable.localPort());
+  CHECK_NOTHROW(sending.send(packetOf(words)));
+  receiveFor(reachable, reachableReceiver, 1);
+  CHECK(reachableReceiver.received().size() == 1);
+}
+
+TEST_CASE("PeerCable refuses a socket it cannot make non-blocking, as receivePending would then stop the frame loop") {
+  const FailingSocketCalls calls("fcntl F_SETFL");
+  CHECK_THROWS_WITH_AS(PeerCable(calls, ANY_FREE_PORT), "no non-blocking UDP socket", std::runtime_error);
+}
+
+TEST_CASE("PeerCable refuses a socket whose bound port it cannot learn, as Bonjour advertises that port to the peers") {
+  const FailingSocketCalls calls("getsockname");
+  CHECK_THROWS_WITH_AS(PeerCable(calls, ANY_FREE_PORT), "no UDP socket port", std::runtime_error);
 }
