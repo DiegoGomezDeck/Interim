@@ -63,6 +63,10 @@ unsigned short AltoIIMemoryInterface::otherAddress() const {
   return Word16::fromInt(_mar ^ OTHER_WORD);
 }
 
+bool AltoIIMemoryInterface::isIOReference() const {
+  return _mar >= FIRST_IO_ADDRESS;
+}
+
 bool AltoIIMemoryInterface::takeOtherWord() {
   const bool other = _nextIsOtherWord;
   _nextIsOtherWord = !_nextIsOtherWord;
@@ -70,7 +74,11 @@ bool AltoIIMemoryInterface::takeOtherWord() {
 }
 
 unsigned short AltoIIMemoryInterface::readMD() {
-  return takeOtherWord() ? _otherWord : _firstWord;
+  const bool other = takeOtherWord();
+  if (isIOReference()) {
+    return _mainMemory->read(other ? otherAddress() : _mar, _task, _extended);
+  }
+  return other ? _otherWord : _firstWord;
 }
 
 void AltoIIMemoryInterface::loadMD(unsigned short word) {

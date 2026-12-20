@@ -372,3 +372,108 @@ TEST_CASE("AltoIIMemoryInterface takes the emulator reference after the one that
   memoryInterface.loadMD(word);
   CHECK(memory.boards()->readCheckBits(address) == testCheckBits);
 }
+
+TEST_CASE("AltoIIMemoryInterface _MD of an I/O address delivers the device word at the time of the _MD, as ENINTIO = INTIO AND _MD enables the I/O multiplexer (217173G sh.8 a52), where ContrAlto samples it in cycle 3") {
+  const unsigned short  utilin  = 0177030;
+  const unsigned short  sampled = 0177777;
+  const unsigned short  pressed = 0177673;
+  const int             changed = 4;
+  const int             fetch   = 5;
+  IOAreaFake            devices;
+  XMMainMemory          memory(&devices);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  devices.write(utilin, sampled);
+  memoryInterface.loadMAR(utilin, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, changed);
+  devices.write(utilin, pressed);
+  advance(memoryInterface, fetch - changed);
+  CHECK(memoryInterface.readMD() == pressed);
+}
+
+TEST_CASE("AltoIIMemoryInterface _MD of an I/O address in cycle 6 delivers the device word at MAR XOR 1 at the time of the _MD (217173G sh.8 ENINTIO), where ContrAlto samples it in cycle 4") {
+  const unsigned short  keyboardWord0 = 0177034;
+  const unsigned short  keyboardWord1 = 0177035;
+  const unsigned short  sampled       = 0177777;
+  const unsigned short  pressed       = 0177577;
+  const int             fetch         = 5;
+  IOAreaFake            devices;
+  XMMainMemory          memory(&devices);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  devices.write(keyboardWord1, sampled);
+  memoryInterface.loadMAR(keyboardWord0, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, fetch);
+  memoryInterface.readMD();
+  devices.write(keyboardWord1, pressed);
+  memoryInterface.cycle();
+  CHECK(memoryInterface.readMD() == pressed);
+}
+
+TEST_CASE("AltoIIMemoryInterface _MD of an I/O address long after the reference delivers the device word at the time of the _MD (217173G sh.8 ENINTIO), where ContrAlto delivers the word it sampled in cycle 3") {
+  const unsigned short  utilin  = 0177030;
+  const unsigned short  sampled = 0177777;
+  const unsigned short  pressed = 0177673;
+  const int             late    = 9;
+  IOAreaFake            devices;
+  XMMainMemory          memory(&devices);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  devices.write(utilin, sampled);
+  memoryInterface.loadMAR(utilin, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, late);
+  devices.write(utilin, pressed);
+  CHECK(memoryInterface.readMD() == pressed);
+}
+
+TEST_CASE("AltoIIMemoryInterface _MD of MEAR delivers the address it holds at the time of the _MD, as the AIM's I/O multiplexer puts MEAR, its input D5, on the bus when ENINTIO = INTIO AND _MD enables it (217173G sh.8 a52, sh.11 a61-a63), where ContrAlto samples it in cycle 3") {
+  const unsigned short  mear        = 0177024;
+  const unsigned short  sampled     = 01234;
+  const unsigned short  referenced  = 04321;
+  const int             changed     = 4;
+  const int             fetch       = 5;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  memory.write(sampled, 0);
+  memory.write(referenced, 0);
+  memory.reference(sampled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memoryInterface.loadMAR(mear, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, changed);
+  memory.reference(referenced, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  advance(memoryInterface, fetch - changed);
+  CHECK(memoryInterface.readMD() == referenced);
+}
+
+TEST_CASE("AltoIIMemoryInterface _MD of MESR delivers the error status it holds at the time of the _MD, as MESR's 7438 drivers put it on the bus on _MD-ERR (217174E DIM sh.15 ER(00-15); 217173G sh.8 INTIOX), where ContrAlto samples it in cycle 3") {
+  const int             mesr      = 0177025;
+  const unsigned short  address   = 01234;
+  const unsigned short  word      = 0123456;
+  const unsigned short  bits5And6 = 0003000;
+  const unsigned short  noErrors  = 0177777;
+  const int             changed   = 4;
+  const int             fetch     = 5;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  memory.write(address, word);
+  memory.boards()->write(address, word ^ bits5And6);
+  memory.reference(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memoryInterface.loadMAR(mesr, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, changed);
+  memory.write(mesr, 0);
+  advance(memoryInterface, fetch - changed);
+  CHECK(memoryInterface.readMD() == noErrors);
+}
+
+TEST_CASE("AltoIIMemoryInterface _MD of a bank register delivers it as loaded at the time of the _MD, as the bank register readback is enabled by _MD (216646C sh.6 a1b), where ContrAlto samples it in cycle 3") {
+  const int             ksecBank = 0177744;
+  const unsigned short  sampled  = 000000;
+  const unsigned short  loaded   = 000006;
+  const unsigned short  fill     = 0177760;
+  const int             changed  = 4;
+  const int             fetch    = 5;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  memory.write(ksecBank, sampled);
+  memoryInterface.loadMAR(ksecBank, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, changed);
+  memory.write(ksecBank, loaded);
+  advance(memoryInterface, fetch - changed);
+  CHECK(memoryInterface.readMD() == (fill | loaded));
+}
