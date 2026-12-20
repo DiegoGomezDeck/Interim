@@ -31,6 +31,7 @@
 
 #include <filesystem>
 #include <iostream>
+#include <string>
 
 
 TEST_SUITE_BEGIN("acceptance");
@@ -42,6 +43,8 @@ static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::pre
 static const int  TYPING_CYCLE    = 60000000;
 static const int  KEY_DOWN_CYCLES = 200000;
 static const int  KEY_UP_CYCLES   = 200000;
+static const int  FRAME_CYCLES    = 196000;
+static const int  QUIT_BOUND      = 200000000;
 static const int  MOUSEX          = 0424;
 static const int  MOUSEY          = 0425;
 
@@ -88,6 +91,13 @@ public:
     _mouseHand.move(dx, dy);
   }
 
+  int runUntilShown(const ScreenText& screen, const std::string& text, int step, int lastCycle) {
+    while (!screen.shows(text) && _cycle < lastCycle) {
+      runUntil(_cycle + step);
+    }
+    return _cycle;
+  }
+
   void runUntil(int cycle) {
     for (; _cycle < cycle; _cycle++) {
       _schedule.playUntil(_cycle);
@@ -101,53 +111,52 @@ public:
 
 };
 
-static void clickRedThenHoldYellowAndMove(TypedRun& run, InputDevices& devices) {
-  run.runUntil(165000000);
+static void clickRedThenHoldYellowAndMove(TypedRun& run, InputDevices& devices, int quit) {
+  run.runUntil(quit + 37576000);
   devices.mouseButtonDown(MouseButton::RED);
-  run.runUntil(166000000);
+  run.runUntil(quit + 38576000);
   devices.mouseButtonUp(MouseButton::RED);
-  run.runUntil(170000000);
+  run.runUntil(quit + 42576000);
   devices.mouseButtonDown(MouseButton::YELLOW);
-  run.runUntil(170350000);
+  run.runUntil(quit + 42926000);
   run.moveMouse(0, 20);
-  run.runUntil(171000000);
+  run.runUntil(quit + 43576000);
   devices.mouseButtonUp(MouseButton::YELLOW);
 }
 
-static void clickRedOnTheClassCategories(TypedRun& run, InputDevices& devices) {
-  run.runUntil(174960000);
+static void clickRedOnTheClassCategories(TypedRun& run, InputDevices& devices, int quit) {
+  run.runUntil(quit + 47536000);
   run.moveMouse(-15, 0);
-  run.runUntil(176040000);
+  run.runUntil(quit + 48616000);
   run.moveMouse(0, 100);
-  run.runUntil(178000000);
+  run.runUntil(quit + 50576000);
   devices.mouseButtonDown(MouseButton::RED);
-  run.runUntil(179000000);
+  run.runUntil(quit + 51576000);
   devices.mouseButtonUp(MouseButton::RED);
 }
 
-static void clickRedOnNumbers(TypedRun& run, InputDevices& devices) {
-  run.runUntil(200050000);
+static void clickRedOnNumbers(TypedRun& run, InputDevices& devices, int quit) {
+  run.runUntil(quit + 72626000);
   run.moveMouse(0, 5);
-  run.runUntil(201000000);
+  run.runUntil(quit + 73576000);
   devices.mouseButtonDown(MouseButton::RED);
-  run.runUntil(202000000);
+  run.runUntil(quit + 74576000);
   devices.mouseButtonUp(MouseButton::RED);
 }
 
-TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 the Executive shows its banner, \"Alto Executive/12\" in Gacha12, and \"resume xmsmall.boot\" and RETURN are typed from then, each key down 200000 microcycles and up 200000; by 130000000 the emulator task has run Smalltalk-76's microcode from RAM0 and the screen shows, in Cream10, \"user quit\" (build/InterimTests/smalltalk-76.png); then the mouse moves 78 right and 18 up at 150070000, from where Smalltalk-76 put it, 67 and 48, and clicks RED, held 1000000 microcycles, then YELLOW, moving 20 down with YELLOW held, each move turned within half a field that holds none of Smalltalk-76's 60 Hz write-backs of MOUSEX and MOUSEY, and MOUSEX and MOUSEY hold where the moves take it, 145 and 30 by 164000000 and 145 and 50 by 174000000 (build/InterimTests/smalltalk-76-mouse.png); then a RED click in the Classes window, held 1000000 microcycles, lists the class categories by 200000000, among them AllClasses, SystemOrganization, 'Kernel Classes' and 'Numbers' (build/InterimTests/smalltalk-76-class-categories.png), and a RED click on 'Numbers', held 1000000 microcycles, selects it and lists its classes by 225000000, among them Float, Integer, LargeInteger, MachineDouble and Natural (build/InterimTests/smalltalk-76-classes.png)" * doctest::skip(WITHOUT_XMSMALL)) {
-  const int                 cycles           = 130000000;
-  const int                 mouseMoveCycle   = 150070000;
+TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 the Executive shows its banner, \"Alto Executive/12\" in Gacha12, and \"resume xmsmall.boot\" and RETURN are typed from then, each key down 200000 microcycles and up 200000; by 200000000, looked for every frame of two fields, 196000 microcycles, from 60000000, as how long resuming takes depends on where the Alto OS posts its disk commands against the sector marks (hardware-audit fixes/on-stack/Q21-ST76.md), the screen shows, in Cream10, \"user quit\" and the emulator task has run Smalltalk-76's microcode from RAM0 (build/InterimTests/smalltalk-76.png); then, counting from that frame, the mouse moves 78 right and 18 up 22646000 microcycles later, from where Smalltalk-76 put it, 67 and 48, and clicks RED, held 1000000 microcycles, then YELLOW, moving 20 down with YELLOW held, each move turned within half a field that holds none of Smalltalk-76's 60 Hz write-backs of MOUSEX and MOUSEY, and MOUSEX and MOUSEY hold where the moves take it, 145 and 30 by 36576000 and 145 and 50 by 46576000 (build/InterimTests/smalltalk-76-mouse.png); then a RED click in the Classes window, held 1000000 microcycles, lists the class categories by 72576000, among them AllClasses, SystemOrganization, 'Kernel Classes' and 'Numbers' (build/InterimTests/smalltalk-76-class-categories.png), and a RED click on 'Numbers', held 1000000 microcycles, selects it and lists its classes by 97576000, among them Float, Integer, LargeInteger, MachineDouble and Natural (build/InterimTests/smalltalk-76-classes.png)" * doctest::skip(WITHOUT_XMSMALL)) {
+  const int                 mouseMoveCycles  = 22646000;
   const unsigned short      placedMouseX     = 67;
   const unsigned short      placedMouseY     = 48;
   const int                 mouseDX          = 78;
   const int                 mouseDY          = -18;
-  const int                 movedCycle       = 164000000;
-  const int                 clickedCycle     = 174000000;
+  const int                 movedCycles      = 36576000;
+  const int                 clickedCycles    = 46576000;
   const unsigned short      movedMouseX      = 145;
   const unsigned short      movedMouseY      = 30;
   const unsigned short      clickedMouseY    = 50;
-  const int                 categoriesCycle  = 200000000;
-  const int                 classesCycle     = 225000000;
+  const int                 categoriesCycles = 72576000;
+  const int                 classesCycles    = 97576000;
   const unsigned short      classesMouseX    = 130;
   const unsigned short      categoriesMouseY = 150;
   const unsigned short      classesMouseY    = 155;
@@ -164,7 +173,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
   MouseHand                 mouseHand(devices.mouse());
   KeySchedule               schedule(&devices, TYPING_CYCLE, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  TypedRun                  run(alto, schedule, mouseHand, classesCycle);
+  TypedRun                  run(alto, schedule, mouseHand, QUIT_BOUND + classesCycles);
   const ScreenText          executive(alto.frameBuffer(), gacha12);
   const ScreenText          smalltalk(alto.frameBuffer(), cream10);
   alto.loadPack(DiskUnit::DP0, &pack);
@@ -172,30 +181,30 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   typeResumeXMSmallBoot(schedule);
   run.runUntil(TYPING_CYCLE);
   CHECK(executive.shows("Alto Executive/12"));
-  run.runUntil(cycles);
+  const int quit = run.runUntilShown(smalltalk, "user quit", FRAME_CYCLES, QUIT_BOUND);
   const std::string png = InterimOutputs::path("smalltalk-76.png");
   FrameBufferPNGFile::write(png, alto.frameBuffer());
   MESSAGE("the Smalltalk-76 screen is in " << png);
   CHECK(run.emulatorCyclesInRAM0() > 0);
   CHECK(smalltalk.shows("user quit"));
   CHECK(std::filesystem::is_regular_file(png));
-  run.runUntil(mouseMoveCycle);
+  run.runUntil(quit + mouseMoveCycles);
   CHECK(mainMemory.read(MOUSEX) == placedMouseX);
   CHECK(mainMemory.read(MOUSEY) == placedMouseY);
   run.moveMouse(mouseDX, mouseDY);
-  run.runUntil(movedCycle);
+  run.runUntil(quit + movedCycles);
   CHECK(mainMemory.read(MOUSEX) == movedMouseX);
   CHECK(mainMemory.read(MOUSEY) == movedMouseY);
-  clickRedThenHoldYellowAndMove(run, devices);
-  run.runUntil(clickedCycle);
+  clickRedThenHoldYellowAndMove(run, devices, quit);
+  run.runUntil(quit + clickedCycles);
   const std::string mousePNG = InterimOutputs::path("smalltalk-76-mouse.png");
   FrameBufferPNGFile::write(mousePNG, alto.frameBuffer());
   MESSAGE("the Smalltalk-76 screen after the mouse moves is in " << mousePNG);
   CHECK(mainMemory.read(MOUSEX) == movedMouseX);
   CHECK(mainMemory.read(MOUSEY) == clickedMouseY);
   CHECK(std::filesystem::is_regular_file(mousePNG));
-  clickRedOnTheClassCategories(run, devices);
-  run.runUntil(categoriesCycle);
+  clickRedOnTheClassCategories(run, devices, quit);
+  run.runUntil(quit + categoriesCycles);
   const std::string categoriesPNG = InterimOutputs::path("smalltalk-76-class-categories.png");
   FrameBufferPNGFile::write(categoriesPNG, alto.frameBuffer());
   MESSAGE("the Smalltalk-76 class categories are in " << categoriesPNG);
@@ -206,8 +215,8 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   CHECK(mainMemory.read(MOUSEX) == classesMouseX);
   CHECK(mainMemory.read(MOUSEY) == categoriesMouseY);
   CHECK(std::filesystem::is_regular_file(categoriesPNG));
-  clickRedOnNumbers(run, devices);
-  run.runUntil(classesCycle);
+  clickRedOnNumbers(run, devices, quit);
+  run.runUntil(quit + classesCycles);
   const std::string classesPNG = InterimOutputs::path("smalltalk-76-classes.png");
   FrameBufferPNGFile::write(classesPNG, alto.frameBuffer());
   MESSAGE("the Smalltalk-76 classes of 'Numbers' are in " << classesPNG);
