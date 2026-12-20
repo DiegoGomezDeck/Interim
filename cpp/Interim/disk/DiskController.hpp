@@ -27,6 +27,7 @@ private:
   static const long long      SECLATE_NANOSECONDS = 86000;
   static const long long      READY_NANOSECONDS   = 2070000;
   static const long long      ADDRACK_NANOSECONDS = 35000;
+  static const long long      TIMEOUT_NANOSECONDS = 69000;
   static const int            SECTOR_SHIFT        = 12;
   static const unsigned short SECTOR_BITS         = 0170000;
   static const unsigned short S_4_TO_7            = 07400;

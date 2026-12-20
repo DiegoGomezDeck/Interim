@@ -260,6 +260,7 @@ bool DiskController::isBitCounting() const {
 void DiskController::seek(int cylinder) {
   if (!_selectedDrive->isLoaded()) {
     setKSTAT(SEEKFAIL);
+    holdStrobon(TIMEOUT_NANOSECONDS);
     return;
   }
   holdStrobon(ADDRACK_NANOSECONDS);

@@ -741,9 +741,10 @@ TEST_CASE("DiskController fails a seek at the cylinders of the drive, not of the
   }
 }
 
-TEST_CASE("DiskController STROBE fails the seek when the selected drive has no pack, and turns no STROBON on, with no drive ready to give ADDRACK or Logical Address Interlock") {
-  const unsigned short sendadr  = 02000;
-  const unsigned short seekFail = 0200;
+TEST_CASE("DiskController STROBE fails the seek when the selected drive has no pack and keeps STROBON on until A52 section 2 times out, R8 24 kOhm and C2 0.01 uF, about 69 us, at the end of cycle 406, as no drive gives ADDRACK or Logical Address Interlock to end it sooner (216389H sheet 13 A52, A63; material list item 38), where ContrAlto 2 turns no STROBON on") {
+  const unsigned short sendadr        = 02000;
+  const unsigned short seekFail       = 0200;
+  const int            strobeEndCycle = 406;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
@@ -751,6 +752,9 @@ TEST_CASE("DiskController STROBE fails the seek when the selected drive has no p
   controller.loadKCOMM(sendadr);
   controller.strobe();
   CHECK((controller.kstat() & seekFail) == seekFail);
+  run(scheduler, strobeEndCycle - 1);
+  CHECK(controller.strobon());
+  scheduler.cycle();
   CHECK_FALSE(controller.strobon());
 }
 
