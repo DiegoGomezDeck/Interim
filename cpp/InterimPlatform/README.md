@@ -6,7 +6,9 @@ Babel converts only `cpp/Interim`, so it never sees this folder, and the code he
 
 - `files/`: `PROMImageFiles` reads the PROM images that `PROMImages` gives to the core; `DiskPackFile` reads a `.dsk`
   into the `DiskPack` the drives read and write (in memory only, nothing is written back; `bytes()` gives that copy,
-  as a `.dsk`). `RunFolderFiles` is the `RunFolder` of a folder of run files and `LocalResourceFiles` the
+  as a `.dsk`). `TridentPackFile` is the `TridentPack` of a `.dsk80` (T-80) or `.dsk300` (T-300) image, as ContrAlto 2
+  lays it out (2074 bytes a sector), refusing an image of any other size, or a blank pack of a `TridentGeometry`.
+  `RunFolderFiles` is the `RunFolder` of a folder of run files and `LocalResourceFiles` the
   `ResourceFiles` that look at the device's files (`cpp/InterimHost`'s `RunCatalogue`, `Run`).
 - `listing/`: `AltoFileListing` writes the files of an `AltoFileSystem` (`cpp/Interim/filesystem/`) one per line,
   `name,bytes,created,written`, the times as ISO 8601 in UTC or empty when never set, in SysDir's order. `DskLs` is

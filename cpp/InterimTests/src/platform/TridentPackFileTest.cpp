@@ -1,0 +1,74 @@
+#include "doctest.h"
+
+#include "disk/DiskRecord.hpp"
+#include "files/TridentPackFile.hpp"
+#include "trident/TridentGeometry.hpp"
+
+#include <filesystem>
+#include <fstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+
+static const int    SECTOR_BYTES    = 2074;
+static const int    T80_TRACKS      = 815 * 5;
+static const size_t T80_IMAGE_BYTES = 76063950;
+
+static std::string writeTemporaryTridentPack(const std::string& name, const std::string& bytes) {
+  const std::filesystem::path folder = std::filesystem::temp_directory_path() / "InterimTests-TridentPackFile";
+  std::filesystem::create_directories(folder);
+  const std::filesystem::path path = folder / name;
+  std::ofstream file(path, std::ios::binary);
+  file << bytes;
+  return path.string();
+}
+
+TEST_CASE("TridentPackFile sizes an image as ContrAlto 2 does: 2074 bytes a sector, 76063950 for a T-80 and 289043010 for a T-300") {
+  CHECK(TridentPackFile::imageBytes(TridentGeometry::T80)  == T80_IMAGE_BYTES);
+  CHECK(TridentPackFile::imageBytes(TridentGeometry::T300) == 289043010);
+}
+
+TEST_CASE("TridentPackFile makes a blank pack of a geometry: every word 0, an image of the geometry's size") {
+  const TridentPackFile pack(TridentGeometry::T80);
+  CHECK(pack.geometry().heads()                               == 5);
+  CHECK(pack.bytes().size()                                   == T80_IMAGE_BYTES);
+  CHECK(pack.read(814, 4, 8, DiskRecord::DATA, 1023)          == 0);
+  CHECK(TridentPackFile(TridentGeometry::T300).bytes().size() == 289043010);
+}
+
+TEST_CASE("TridentPackFile lays a word out as ContrAlto 2 does: per cylinder, head and sector, one skipped word, 2 header, 10 label and 1024 data words, low byte first") {
+  TridentPackFile pack(TridentGeometry::T80);
+  const size_t    sector = (size_t) ((1 * 5 + 2) * 9 + 3) * SECTOR_BYTES;
+  pack.write(1, 2, 3, DiskRecord::HEADER, 1, 0x1234);
+  pack.write(1, 2, 3, DiskRecord::LABEL, 9, 0x5678);
+  pack.write(1, 2, 3, DiskRecord::DATA, 1023, 0x9ABC);
+  const std::vector<unsigned char>& bytes = pack.bytes();
+  CHECK(bytes[sector + 2 + 2]                    == 0x34);
+  CHECK(bytes[sector + 2 + 3]                    == 0x12);
+  CHECK(bytes[sector + 2 + 4 + 18]               == 0x78);
+  CHECK(bytes[sector + 2 + 4 + 19]               == 0x56);
+  CHECK(bytes[sector + 2 + 24 + 2046]            == 0xBC);
+  CHECK(bytes[sector + 2 + 24 + 2047]            == 0x9A);
+  CHECK(pack.read(1, 2, 3, DiskRecord::LABEL, 9) == 0x5678);
+}
+
+TEST_CASE("TridentPackFile reads a .dsk80 as a T-80 pack, into its own copy of the image") {
+  std::string  bytes(T80_IMAGE_BYTES, '\0');
+  const size_t sector = (size_t) (T80_TRACKS * 9 - 1) * SECTOR_BYTES;
+  bytes[sector + 2 + 24 + 2046] = '\xBC';
+  bytes[sector + 2 + 24 + 2047] = '\x9A';
+  const std::string path = writeTemporaryTridentPack("last-word.dsk80", bytes);
+  TridentPackFile   pack(path);
+  CHECK(pack.geometry().heads()                      == 5);
+  CHECK(pack.read(814, 4, 8, DiskRecord::DATA, 1023) == 0x9ABC);
+  pack.write(814, 4, 8, DiskRecord::DATA, 1023, 0x1111);
+  CHECK(TridentPackFile(path).read(814, 4, 8, DiskRecord::DATA, 1023) == 0x9ABC);
+}
+
+TEST_CASE("TridentPackFile refuses an image whose size is not its geometry's, as ContrAlto 2 does, a name that is neither .dsk80 nor .dsk300, and a missing image") {
+  CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk80", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
+  CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk300", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
+  CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
+  CHECK_THROWS_AS(TridentPackFile("/nonexistent/Interim/missing.dsk300"), std::runtime_error);
+}
