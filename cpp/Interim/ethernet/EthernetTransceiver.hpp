@@ -1,11 +1,15 @@
 #ifndef EthernetTransceiver_hpp
 #define EthernetTransceiver_hpp
 
+#include "ethernet/EthernetTransceiverObserver.hpp"
+
 
 class EthernetTransceiver {
 public:
   virtual ~EthernetTransceiver() {
   }
+
+  virtual void attach(EthernetTransceiverObserver* observer) = 0;
 
   virtual void transmit(unsigned short word) = 0;
 

@@ -1,0 +1,27 @@
+#include "EthernetTransceiverSignals.hpp"
+
+#include "ethernet/EthernetController.hpp"
+
+#include <stddef.h>
+
+
+EthernetTransceiverSignals::EthernetTransceiverSignals() :
+  _controller(NULL)
+{
+}
+
+void EthernetTransceiverSignals::connect(EthernetController* controller) {
+  _controller = controller;
+}
+
+void EthernetTransceiverSignals::carrierStarted() {
+  _controller->carrierStarted();
+}
+
+void EthernetTransceiverSignals::wordReceived(unsigned short word) {
+  _controller->wordReceived(word);
+}
+
+void EthernetTransceiverSignals::carrierEnded() {
+  _controller->carrierEnded();
+}

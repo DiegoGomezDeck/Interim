@@ -4,17 +4,17 @@
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
 
-class EthernetController;
+class PacketTransceiver;
 
 
 class EthernetPacketArrival : public PacketReceiver {
 private:
-  EthernetController* _controller;
+  PacketTransceiver* _transceiver;
 
 public:
   EthernetPacketArrival();
 
-  void connect(EthernetController* controller);
+  void connect(PacketTransceiver* transceiver);
 
   void receive(const EthernetPacket& packet);
 

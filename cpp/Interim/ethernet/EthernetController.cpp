@@ -9,15 +9,11 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _wakeups(wakeups),
   _hostAddress(hostAddress),
   _transmission(),
-  _packetTransceiver(),
+  _packetTransceiver(scheduler),
   _transceiver(&_packetTransceiver),
-  _packetArrival(),
-  _inputPoll(),
+  _transceiverSignals(),
   _countdownWakeupObserver(),
   _inputState(EthernetInputState::RECEIVER_OFF),
-  _incomingPacket(),
-  _incomingWord(0),
-  _inputPollActive(false),
   _inGone(false),
   _outGone(false),
   _iocmd(0),
@@ -36,10 +32,9 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
 
 void EthernetController::reset() {
   _transmission.connect(this);
-  _inputPoll.connect(this);
-  _packetArrival.connect(this);
+  _transceiverSignals.connect(this);
   _countdownWakeupObserver.connect(this);
-  _inputPollActive = false;
+  _packetTransceiver.attach(&_transceiverSignals);
   _countdownWakeup = false;
   resetInterface();
 }
@@ -47,18 +42,32 @@ void EthernetController::reset() {
 void EthernetController::connectHostInterface(PacketEncapsulation* hostInterface) {
   _packetTransceiver.connect(hostInterface);
   _transceiver = &_packetTransceiver;
-  hostInterface->registerReceiver(&_packetArrival);
 }
 
 void EthernetController::connectTransceiver(EthernetTransceiver* transceiver) {
   _transceiver = transceiver;
+  _transceiver->attach(&_transceiverSignals);
 }
 
-void EthernetController::hostPacketReceived(const EthernetPacket& packet) {
+void EthernetController::carrierStarted() {
   if (_inputState == EthernetInputState::RECEIVER_WAITING) {
-    _incomingPacket.copyFrom(packet);
-    _incomingWord = 0;
-    _inputState   = EthernetInputState::RECEIVING;
+    _inputState = EthernetInputState::RECEIVING;
+  }
+}
+
+void EthernetController::wordReceived(unsigned short word) {
+  if (_inputState == EthernetInputState::RECEIVING) {
+    latchIncomingWord(word);
+    writeLatchToFIFO();
+    if (_fifo.count() >= FIFO_WAKEUP_WORDS) {
+      wakeEther();
+    }
+  }
+}
+
+void EthernetController::carrierEnded() {
+  if (_inputState == EthernetInputState::RECEIVING) {
+    endInput();
   }
 }
 
@@ -122,7 +131,6 @@ void EthernetController::resetInterface() {
   _dataLate          = false;
   _writeLatchFull    = false;
   _inputState        = EthernetInputState::RECEIVER_OFF;
-  _incomingPacket.clear();
   _fifo.clear();
   blockEther();
 }
@@ -206,35 +214,8 @@ void EthernetController::endOutput() {
 }
 
 void EthernetController::startInput() {
-  _incomingPacket.clear();
   _inputState = EthernetInputState::RECEIVER_WAITING;
   _inputBusy  = true;
-  if (!_inputPollActive) {
-    _scheduler->schedule(&_inputPoll, INPUT_POLL_NANOSECONDS);
-    _inputPollActive = true;
-  }
-}
-
-void EthernetController::pollInput(long long skew) {
-  if (_inputState == EthernetInputState::RECEIVING) {
-    receiveWord();
-  } else if (_inputState != EthernetInputState::RECEIVER_WAITING) {
-    _inputPollActive = false;
-  }
-  if (_inputPollActive) {
-    _scheduler->schedule(&_inputPoll, INPUT_POLL_NANOSECONDS - skew);
-  }
-}
-
-void EthernetController::receiveWord() {
-  latchIncomingWord(nextIncomingWord());
-  writeLatchToFIFO();
-  if (isIncomingPacketDone()) {
-    endInput();
-  }
-  if (_fifo.count() >= FIFO_WAKEUP_WORDS) {
-    wakeEther();
-  }
 }
 
 void EthernetController::latchIncomingWord(unsigned short word) {
@@ -254,21 +235,9 @@ void EthernetController::writeLatchToFIFO() {
   }
 }
 
-unsigned short EthernetController::nextIncomingWord() {
-  const int index = _incomingWord;
-  _incomingWord++;
-  return index < _incomingPacket.length() ? _incomingPacket.word(index) : EthernetPacket::UNCOMPUTED_CHECKSUM;
-}
-
-bool EthernetController::isIncomingPacketDone() const {
-  return _incomingWord > _incomingPacket.length();
-}
-
 void EthernetController::endInput() {
-  _inGone          = true;
-  _inputState      = EthernetInputState::RECEIVER_DONE;
-  _inputPollActive = false;
-  _incomingPacket.clear();
+  _inGone     = true;
+  _inputState = EthernetInputState::RECEIVER_DONE;
   if (_fifo.count() < FIFO_WAKEUP_WORDS) {
     goInputGone();
   } else {

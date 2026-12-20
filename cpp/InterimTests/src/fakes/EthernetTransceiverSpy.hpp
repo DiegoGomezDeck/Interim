@@ -4,27 +4,38 @@
 #include "ethernet/EthernetTransceiver.hpp"
 #include "timing/CycleClock.hpp"
 
+#include <stddef.h>
 #include <vector>
 
 
 class EthernetTransceiverSpy : public EthernetTransceiver {
 private:
-  const CycleClock*           _clock;
-  std::vector<unsigned short> _words;
-  std::vector<long long>      _cycles;
-  int                         _ends;
-  int                         _aborts;
-  long long                   _endCycle;
+  const CycleClock*            _clock;
+  EthernetTransceiverObserver* _observer;
+  std::vector<unsigned short>  _words;
+  std::vector<long long>       _cycles;
+  int                          _ends;
+  int                          _aborts;
+  long long                    _endCycle;
 
 public:
   explicit EthernetTransceiverSpy(const CycleClock* clock) :
   _clock(clock),
+  _observer(NULL),
   _words(),
   _cycles(),
   _ends(0),
   _aborts(0),
   _endCycle(-1)
   {
+  }
+
+  void attach(EthernetTransceiverObserver* observer) override {
+    _observer = observer;
+  }
+
+  EthernetTransceiverObserver* observer() const {
+    return _observer;
   }
 
   void transmit(unsigned short word) override {

@@ -13,14 +13,12 @@
 
 static const int HOST_ADDRESS         = 042;
 static const int            FIFO_FULL_FOR_OUTPUT = 15;
-static const int            INPUT_POLL_CYCLES    = 32;
 static const int            WORD_CYCLES          = 32;
 static const unsigned short CHECKSUM             = 0177777;
 
-static int cyclesUntilInputPoll(int poll) {
-  const int inputPollNanoseconds = 5400;
-  const int cycleNanoseconds     = 170;
-  return (poll * inputPollNanoseconds + cycleNanoseconds - 1) / cycleNanoseconds;
+static int cyclesUntilWord(int word) {
+  const int syncBitCycles = 2;
+  return syncBitCycles + word * WORD_CYCLES;
 }
 
 static void run(Scheduler& scheduler, int cycles) {
@@ -342,7 +340,7 @@ TEST_CASE("EthernetController clears only its countdown wakeup when the Ethernet
   controller.resetInterface();
   controller.startInput();
   hostInterface.deliver(words);
-  run(scheduler, cyclesUntilInputPoll(2));
+  run(scheduler, cyclesUntilWord(2));
   controller.enableCountdownWakeup();
   mrt->mrtWakeup();
   controller.etherRunning();
@@ -418,7 +416,7 @@ TEST_CASE("EthernetController sends a packet longer than the FIFO whole, the out
   CHECK(hostInterface.sent()[0] == words);
 }
 
-TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet arriving while it waits, putting a word into the FIFO at each poll, every 5400 ns, and waking the Ethernet task once two are in it (manual 7.2; ContrAlto 2's InputHandler starts one poll later)") {
+TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet arriving while it waits at the cable's pace: the first word is in the FIFO once the sync bit and its 16 bits have passed, 34 microcycles after carrier, the next one 32 microcycles later, when the Ethernet task wakes with two words in it (manual 7.2; audit E14, E15)") {
   const std::vector<unsigned short> words = {0042001, 0000602, 0123456};
   Scheduler                         scheduler;
   PriorityEncoder                   wakeups;
@@ -428,15 +426,17 @@ TEST_CASE("EthernetController's receiver, once started (EISFCT), takes a packet 
   controller.connectHostInterface(&hostInterface);
   controller.startInput();
   hostInterface.deliver(words);
-  run(scheduler, cyclesUntilInputPoll(1));
+  run(scheduler, cyclesUntilWord(1) - 1);
+  CHECK(controller.fifoEmpty());
+  scheduler.cycle();
   CHECK(controller.lookInputFIFO() == words[0]);
-  run(scheduler, cyclesUntilInputPoll(2) - cyclesUntilInputPoll(1) - 1);
+  run(scheduler, WORD_CYCLES - 1);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
   scheduler.cycle();
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
-TEST_CASE("EthernetController's receiver ends a packet with the checksum word ContrAlto 2 reads past the end of it, all ones, and ends the input once the FIFO is read below two words: input busy clears and the Ethernet task wakes (ContrAlto 2)") {
+TEST_CASE("EthernetController's receiver takes the checksum word that ends a packet, all ones from a host interface, and ends the input once carrier has ended and the FIFO is read below two words: input busy clears and the Ethernet task wakes (ContrAlto 2)") {
   const std::vector<unsigned short> words            = {0042001, 0000602};
   const unsigned short              checksumWord     = 0177777;
   const int                         wordsAndChecksum = 3;
@@ -448,7 +448,7 @@ TEST_CASE("EthernetController's receiver ends a packet with the checksum word Co
   controller.connectHostInterface(&hostInterface);
   controller.startInput();
   hostInterface.deliver(words);
-  run(scheduler, cyclesUntilInputPoll(1 + wordsAndChecksum));
+  run(scheduler, cyclesUntilWord(wordsAndChecksum));
   CHECK_FALSE(controller.operationDone());
   CHECK(controller.readInputFIFO() == words[0]);
   CHECK_FALSE(controller.operationDone());
@@ -476,10 +476,10 @@ TEST_CASE("EthernetController's receiver holds 15 words in its FIFO and a 16th i
   controller.connectHostInterface(&hostInterface);
   controller.startInput();
   hostInterface.deliver(words);
-  run(scheduler, cyclesUntilInputPoll(wordsToLateWord - 1));
+  run(scheduler, cyclesUntilWord(wordsToLateWord - 1));
   CHECK_FALSE(controller.dataLate());
   controller.blockEther();
-  run(scheduler, cyclesUntilInputPoll(wordsToLateWord) - cyclesUntilInputPoll(wordsToLateWord - 1));
+  run(scheduler, cyclesUntilWord(wordsToLateWord) - cyclesUntilWord(wordsToLateWord - 1));
   CHECK(controller.dataLate());
   CHECK(controller.status() == dataLateStatus);
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
@@ -505,7 +505,7 @@ TEST_CASE("EthernetController's empty FIFO, while the interface is busy, gives E
   controller.connectHostInterface(&hostInterface);
   controller.startInput();
   hostInterface.deliver(words);
-  run(scheduler, cyclesUntilInputPoll(fifoWords + 1));
+  run(scheduler, cyclesUntilWord(fifoWords + 1));
   for (int word = 0; word <= fifoWords; word++) {
     controller.readInputFIFO();
   }
@@ -530,7 +530,7 @@ TEST_CASE("EthernetController's receiver, given a packet with no data words, goe
   controller.connectHostInterface(&hostInterface);
   controller.startInput();
   hostInterface.deliver(noWords);
-  run(scheduler, cyclesUntilInputPoll(1));
+  run(scheduler, cyclesUntilWord(1));
   CHECK(controller.operationDone());
   CHECK(controller.post());
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
@@ -545,9 +545,9 @@ TEST_CASE("EthernetController's receiver loses a packet that arrives while it is
   controller.reset();
   controller.connectHostInterface(&hostInterface);
   hostInterface.deliver(words);
-  run(scheduler, cyclesUntilInputPoll(10));
+  run(scheduler, cyclesUntilWord(10));
   controller.startInput();
-  run(scheduler, cyclesUntilInputPoll(2));
+  run(scheduler, cyclesUntilWord(2));
   CHECK(controller.fifoEmpty());
 }
 
@@ -564,17 +564,17 @@ TEST_CASE("EthernetController's receiver takes only the first of two packets arr
   controller.startInput();
   hostInterface.deliver(first);
   hostInterface.deliver(second);
-  run(scheduler, cyclesUntilInputPoll(1 + wordsAndChecksum));
+  run(scheduler, cyclesUntilWord(wordsAndChecksum));
   for (int word = 0; word < wordsAndChecksum; word++) {
     controller.readInputFIFO();
   }
   controller.resetInterface();
   controller.startInput();
-  run(scheduler, cyclesUntilInputPoll(10));
+  run(scheduler, cyclesUntilWord(10));
   CHECK(controller.fifoEmpty());
 }
 
-TEST_CASE("EthernetController's receiver, reset (EPFCT) while it polls, loses a packet arriving before EISFCT starts it again (manual 7.3)") {
+TEST_CASE("EthernetController's receiver, reset (EPFCT) while it waits, loses a packet arriving before EISFCT starts it again (manual 7.3)") {
   const std::vector<unsigned short> words = {0042001, 0000602};
   Scheduler                         scheduler;
   PriorityEncoder                   wakeups;
@@ -585,8 +585,8 @@ TEST_CASE("EthernetController's receiver, reset (EPFCT) while it polls, loses a 
   controller.startInput();
   controller.resetInterface();
   hostInterface.deliver(words);
-  run(scheduler, INPUT_POLL_CYCLES);
+  run(scheduler, WORD_CYCLES);
   controller.startInput();
-  run(scheduler, cyclesUntilInputPoll(10));
+  run(scheduler, cyclesUntilWord(10));
   CHECK(controller.fifoEmpty());
 }

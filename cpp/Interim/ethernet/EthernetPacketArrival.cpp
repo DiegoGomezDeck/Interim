@@ -1,19 +1,19 @@
 #include "EthernetPacketArrival.hpp"
 
-#include "ethernet/EthernetController.hpp"
+#include "ethernet/PacketTransceiver.hpp"
 
 #include <stddef.h>
 
 
 EthernetPacketArrival::EthernetPacketArrival() :
-  _controller(NULL)
+  _transceiver(NULL)
 {
 }
 
-void EthernetPacketArrival::connect(EthernetController* controller) {
-  _controller = controller;
+void EthernetPacketArrival::connect(PacketTransceiver* transceiver) {
+  _transceiver = transceiver;
 }
 
 void EthernetPacketArrival::receive(const EthernetPacket& packet) {
-  _controller->hostPacketReceived(packet);
+  _transceiver->packetArrived(packet);
 }

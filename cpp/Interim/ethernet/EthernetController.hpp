@@ -6,12 +6,11 @@
 #include "display/MRTWakeupObserver.hpp"
 #include "ethernet/EthernetCountdownWakeup.hpp"
 #include "ethernet/EthernetWordTransmission.hpp"
-#include "ethernet/EthernetInputPoll.hpp"
 #include "ethernet/EthernetInputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
-#include "ethernet/EthernetPacketArrival.hpp"
 #include "ethernet/EthernetTiming.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
+#include "ethernet/EthernetTransceiverSignals.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketTransceiver.hpp"
 #include "timing/Scheduler.hpp"
@@ -20,46 +19,41 @@
 
 class EthernetController : public EthernetInterface {
 private:
-  static const int            UNDRIVEN_BUS_0_TO_7      = 0177400;
-  static const int            IOCMD_BITS               = 3;
-  static const int            FIFO_FULL_FOR_OUTPUT     = 15;
-  static const int            FIFO_FULL_FOR_INPUT      = 15;
-  static const int            FIFO_WAKEUP_WORDS        = 2;
-  static const long long      INPUT_POLL_NANOSECONDS   = 5400;
-  static const unsigned short STATUS_ALWAYS_SET        = 0177700;
-  static const unsigned short NO_DATA_LATE             = 040;
-  static const unsigned short NO_COLLISION             = 020;
-  static const unsigned short NO_BAD_CRC               = 010;
-  static const unsigned short IOCMD_STATUS             = 06;
-  static const int            IOCMD_STATUS_SHIFT       = 1;
-  static const unsigned short COMPLETE                 = 01;
+  static const int            UNDRIVEN_BUS_0_TO_7  = 0177400;
+  static const int            IOCMD_BITS           = 3;
+  static const int            FIFO_FULL_FOR_OUTPUT = 15;
+  static const int            FIFO_FULL_FOR_INPUT  = 15;
+  static const int            FIFO_WAKEUP_WORDS    = 2;
+  static const unsigned short STATUS_ALWAYS_SET    = 0177700;
+  static const unsigned short NO_DATA_LATE         = 040;
+  static const unsigned short NO_COLLISION         = 020;
+  static const unsigned short NO_BAD_CRC           = 010;
+  static const unsigned short IOCMD_STATUS         = 06;
+  static const int            IOCMD_STATUS_SHIFT   = 1;
+  static const unsigned short COMPLETE             = 01;
 
-  Scheduler* const         _scheduler;
-  PriorityEncoder* const   _wakeups;
-  const int                _hostAddress;
-  EthernetWordTransmission _transmission;
-  PacketTransceiver        _packetTransceiver;
-  EthernetTransceiver*     _transceiver;
-  EthernetPacketArrival    _packetArrival;
-  EthernetInputPoll        _inputPoll;
-  EthernetCountdownWakeup  _countdownWakeupObserver;
-  EthernetInputState       _inputState;
-  EthernetPacket           _incomingPacket;
-  int                      _incomingWord;
-  bool                     _inputPollActive;
-  bool                     _inGone;
-  bool                     _outGone;
-  int                      _iocmd;
-  bool                     _outputBusy;
-  bool                     _inputBusy;
-  bool                     _countdownWakeup;
-  bool                     _endOfTransmission;
-  bool                     _transmitting;
-  bool                     _checksumTransmitted;
-  bool                     _dataLate;
-  bool                     _writeLatchFull;
-  unsigned short           _writeLatch;
-  WordFIFO                 _fifo;
+  Scheduler* const           _scheduler;
+  PriorityEncoder* const     _wakeups;
+  const int                  _hostAddress;
+  EthernetWordTransmission   _transmission;
+  PacketTransceiver          _packetTransceiver;
+  EthernetTransceiver*       _transceiver;
+  EthernetTransceiverSignals _transceiverSignals;
+  EthernetCountdownWakeup    _countdownWakeupObserver;
+  EthernetInputState         _inputState;
+  bool                       _inGone;
+  bool                       _outGone;
+  int                        _iocmd;
+  bool                       _outputBusy;
+  bool                       _inputBusy;
+  bool                       _countdownWakeup;
+  bool                       _endOfTransmission;
+  bool                       _transmitting;
+  bool                       _checksumTransmitted;
+  bool                       _dataLate;
+  bool                       _writeLatchFull;
+  unsigned short             _writeLatch;
+  WordFIFO                   _fifo;
 
   bool isBusy() const;
 
@@ -71,15 +65,9 @@ private:
 
   void endOutput();
 
-  void receiveWord();
-
   void latchIncomingWord(unsigned short word);
 
   void writeLatchToFIFO();
-
-  unsigned short nextIncomingWord();
-
-  bool isIncomingPacketDone() const;
 
   void endInput();
 
@@ -96,9 +84,11 @@ public:
 
   void connectTransceiver(EthernetTransceiver* transceiver);
 
-  void hostPacketReceived(const EthernetPacket& packet);
+  void carrierStarted();
 
-  void pollInput(long long skew);
+  void wordReceived(unsigned short word);
+
+  void carrierEnded();
 
   unsigned short rsnf() const;
 
