@@ -93,7 +93,7 @@ TEST_CASE("Display task functions gate no F1 source onto the BUS: all ones, whic
   const unsigned short allOnes = 0177777;
   DisplayFunctionsRig  rig;
   CURTFunctions        curt(&rig.controller);
-  CHECK(curt.f1BusSource(instruction(BusSource::READ_R, SpecialFunction1::TASK, CURTFunctions::LOAD_XPREG)) == allOnes);
+  CHECK(curt.busAND(instruction(BusSource::READ_R, SpecialFunction1::TASK, CURTFunctions::LOAD_XPREG)) == allOnes);
 }
 
 TEST_CASE("DWTFunctions DDR_ loads the BUS into the display FIFO: FIFOFULL removes DWT's wakeup after 15 words") {

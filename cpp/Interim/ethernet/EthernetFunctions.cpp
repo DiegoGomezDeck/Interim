@@ -21,7 +21,7 @@ unsigned short EthernetFunctions::executeBS(const MicroInstruction& instruction,
   return _controller->readInputFIFO();
 }
 
-unsigned short EthernetFunctions::f1BusSource(const MicroInstruction& instruction) const {
+unsigned short EthernetFunctions::busAND(const MicroInstruction& instruction) {
   if (instruction.f1() == EILFCT) {
     return _controller->lookInputFIFO();
   }

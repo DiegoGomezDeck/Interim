@@ -294,7 +294,7 @@ unsigned short Processor::bus(const MicroInstruction& instruction, Task task) {
   if (!instruction.hasTaskSpecificF1()) {
     return word;
   }
-  return Word16::fromInt(word & taskSpecificFunctions(task)->f1BusSource(instruction));
+  return Word16::fromInt(word & taskSpecificFunctions(task)->busAND(instruction));
 }
 
 unsigned short Processor::gatedSources(const MicroInstruction& instruction, Task task) {

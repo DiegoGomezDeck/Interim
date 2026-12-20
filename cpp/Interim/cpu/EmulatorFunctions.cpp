@@ -67,7 +67,7 @@ unsigned short EmulatorFunctions::executeBS(const MicroInstruction& instruction,
   return loadableRegisters->s(_sRegisterBank, instruction.rsel());
 }
 
-unsigned short EmulatorFunctions::f1BusSource(const MicroInstruction& instruction) const {
+unsigned short EmulatorFunctions::busAND(const MicroInstruction& instruction) {
   return instruction.f1() == RSNF ? _ethernet->rsnf() : Bus::UNDRIVEN;
 }
 

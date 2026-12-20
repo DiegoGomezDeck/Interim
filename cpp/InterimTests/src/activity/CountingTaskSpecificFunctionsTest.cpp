@@ -89,7 +89,7 @@ public:
     return BUS_SOURCE;
   }
 
-  unsigned short f1BusSource(const MicroInstruction& instruction) const override {
+  unsigned short busAND(const MicroInstruction& instruction) override {
     _instruction = &instruction;
     return F1_MASK;
   }
@@ -134,7 +134,7 @@ TEST_CASE("CountingTaskSpecificFunctions passes each decoding question to the fu
   CHECK(functions.instruction() == &instruction);
   CHECK(counting.rsel(instruction, registers) == RSEL);
   CHECK(functions.readRegisters() == &registers);
-  CHECK(counting.f1BusSource(instruction) == F1_MASK);
+  CHECK(counting.busAND(instruction) == F1_MASK);
   CHECK(counting.replacesLoadR(instruction) == true);
   CHECK(activity.countedCycles() == 0);
 }

@@ -17,7 +17,7 @@ unsigned short UnemulatedFunctions::executeBS(const MicroInstruction& instructio
   throw std::logic_error("task-specific bus source not emulated yet");
 }
 
-unsigned short UnemulatedFunctions::f1BusSource(const MicroInstruction& instruction) const {
+unsigned short UnemulatedFunctions::busAND(const MicroInstruction& instruction) {
   return Bus::UNDRIVEN;
 }
 

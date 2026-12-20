@@ -20,7 +20,7 @@ unsigned short DiskFunctions::executeBS(const MicroInstruction& instruction, Reg
   return instruction.bs() == READ_KSTAT ? _controller->kstat() : _controller->kdata();
 }
 
-unsigned short DiskFunctions::f1BusSource(const MicroInstruction& instruction) const {
+unsigned short DiskFunctions::busAND(const MicroInstruction& instruction) {
   return ALL_ONES;
 }
 

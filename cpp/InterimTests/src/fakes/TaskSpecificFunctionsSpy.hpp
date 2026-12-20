@@ -58,7 +58,7 @@ public:
     return _f1Bus;
   }
 
-  unsigned short f1BusSource(const MicroInstruction& instruction) const override {
+  unsigned short busAND(const MicroInstruction& instruction) override {
     return 0177777;
   }
 

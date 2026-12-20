@@ -19,7 +19,7 @@ public:
 
   virtual unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) = 0;
 
-  virtual unsigned short f1BusSource(const MicroInstruction& instruction) const = 0;
+  virtual unsigned short busAND(const MicroInstruction& instruction) = 0;
 
   virtual void executeF1(SpecialFunction1 f1, unsigned short bus) = 0;
 

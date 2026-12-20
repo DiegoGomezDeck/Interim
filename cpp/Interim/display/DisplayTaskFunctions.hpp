@@ -38,7 +38,7 @@ public:
 
   unsigned short executeBS(const MicroInstruction& instruction, Registers* loadableRegisters);
 
-  unsigned short f1BusSource(const MicroInstruction& instruction) const;
+  unsigned short busAND(const MicroInstruction& instruction);
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 

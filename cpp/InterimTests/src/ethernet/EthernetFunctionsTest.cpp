@@ -71,10 +71,10 @@ TEST_CASE("EthernetFunctions EIDFCT puts the FIFO's first word on the BUS and ta
   controller.reset();
   controller.writeOutputFIFO(first);
   controller.writeOutputFIFO(second);
-  CHECK(functions.f1BusSource(withF1(EthernetFunctions::EILFCT)) == first);
-  CHECK(functions.f1BusSource(withF1(SpecialFunction1::NONE)) == allOnes);
+  CHECK(functions.busAND(withF1(EthernetFunctions::EILFCT)) == first);
+  CHECK(functions.busAND(withF1(SpecialFunction1::NONE)) == allOnes);
   CHECK(functions.executeBS(withBS(EthernetFunctions::EIDFCT), &registers) == first);
-  CHECK(functions.f1BusSource(withF1(EthernetFunctions::EILFCT)) == second);
+  CHECK(functions.busAND(withF1(EthernetFunctions::EILFCT)) == second);
 }
 
 TEST_CASE("EthernetFunctions EPFCT gates the interface status onto the BUS and resets the interface") {
@@ -85,7 +85,7 @@ TEST_CASE("EthernetFunctions EPFCT gates the interface status onto the BUS and r
   EthernetFunctions    functions(&controller);
   controller.reset();
   controller.startf(3);
-  CHECK(functions.f1BusSource(withF1(EthernetFunctions::EPFCT)) == status);
+  CHECK(functions.busAND(withF1(EthernetFunctions::EPFCT)) == status);
   functions.executeF1(EthernetFunctions::EPFCT, status);
   CHECK(controller.iocmd() == 0);
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);

@@ -21,7 +21,7 @@ unsigned short DisplayTaskFunctions::executeBS(const MicroInstruction& instructi
   throw std::logic_error("the display tasks define no task-specific bus source");
 }
 
-unsigned short DisplayTaskFunctions::f1BusSource(const MicroInstruction& instruction) const {
+unsigned short DisplayTaskFunctions::busAND(const MicroInstruction& instruction) {
   return ALL_ONES;
 }
 
