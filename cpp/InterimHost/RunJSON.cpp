@@ -1,28 +1,28 @@
 #include "RunJSON.hpp"
 
-#include "system/AltoHardware.hpp"
-#include "words/Octal.hpp"
+#include "SharedConversions.hpp"
 
 #include <stdexcept>
 
 
-static const std::string ALTO_I          = "Alto I";
-static const std::string ALTO_II_XM      = "Alto II XM";
-static const std::string ONE_K           = "1K";
-static const std::string THREE_K         = "3K";
-static const std::string NONE            = "";
-static const std::string NO_CABLE        = "none";
-static const std::string UDP_CABLE       = "udp";
-static const std::string RUN_FILE_SUFFIX = ".json";
-static const std::string COMMANDS        = "commands";
-static const std::string LABEL           = "label";
-static const std::string TEXT            = "text";
-static const std::string HOST_ADDRESS    = "hostAddress";
-static const std::string OCTAL_DIGITS    = "01234567";
-static const size_t      ADDRESS_DIGITS  = 3;
-static const int         OCTAL           = 8;
-static const int         FIRST_HOST      = 01;
-static const int         LAST_HOST       = 0375;
+const std::string RunJSON::ALTO_I               = "Alto I";
+const std::string RunJSON::ALTO_II_XM           = "Alto II XM";
+const std::string RunJSON::ONE_K                = "1K";
+const std::string RunJSON::THREE_K              = "3K";
+const std::string RunJSON::NONE                 = "";
+const std::string RunJSON::NO_CABLE             = "none";
+const std::string RunJSON::UDP_CABLE            = "udp";
+const std::string RunJSON::RUN_FILE_SUFFIX      = ".json";
+const std::string RunJSON::COMMANDS             = "commands";
+const std::string RunJSON::LABEL                = "label";
+const std::string RunJSON::TEXT                 = "text";
+const std::string RunJSON::HOST_ADDRESS         = "hostAddress";
+const std::string RunJSON::OCTAL_DIGITS         = "01234567";
+const std::string RunJSON::FIRST_HOST           = "1";
+const std::string RunJSON::LAST_HOST            = "375";
+const int         RunJSON::DEFAULT_HOST_ADDRESS = 042;
+const int         RunJSON::ADDRESS_DIGITS       = 3;
+const int         RunJSON::OCTAL                = 8;
 
 Run RunJSON::read(const std::string& file, const std::string& json) {
   const FlatJSONObject run = objectOf(file, json);
@@ -67,21 +67,21 @@ std::string RunJSON::choice(const std::string& file, const FlatJSONObject& run, 
 
 int RunJSON::hostAddress(const std::string& file, const FlatJSONObject& run) {
   if (!run.has(HOST_ADDRESS)) {
-    return AltoHardware::DEFAULT_HOST_ADDRESS;
+    return DEFAULT_HOST_ADDRESS;
   }
   if (!isText(run, HOST_ADDRESS) || !isHostAddress(run.text(HOST_ADDRESS))) {
     throw std::invalid_argument("the run " + file + " says " + HOST_ADDRESS + " " + saidOf(run, HOST_ADDRESS) + ": it is the Alto's Ethernet host address in octal, " +
-                                quoted(Octal::text(FIRST_HOST)) + " to " + quoted(Octal::text(LAST_HOST)));
+                                quoted(FIRST_HOST) + " to " + quoted(LAST_HOST));
   }
   return octal(run.text(HOST_ADDRESS));
 }
 
 bool RunJSON::isHostAddress(const std::string& text) {
-  if (text.size() > ADDRESS_DIGITS || text.find_first_not_of(OCTAL_DIGITS) != std::string::npos) {
+  if (SharedConversions::toInt(text.size()) > ADDRESS_DIGITS || text.find_first_not_of(OCTAL_DIGITS) != std::string::npos) {
     return false;
   }
   const int address = octal(text);
-  return address >= FIRST_HOST && address <= LAST_HOST;
+  return address >= octal(FIRST_HOST) && address <= octal(LAST_HOST);
 }
 
 int RunJSON::octal(const std::string& digits) {
@@ -107,13 +107,13 @@ std::vector<RunCommand> RunJSON::commands(const std::string& file, const FlatJSO
     throw std::invalid_argument("the run " + file + " says " + COMMANDS + " " + saidOf(run, COMMANDS) + ": it is a list of commands, each with a label and a text");
   }
   const std::vector<FlatJSONObject>& listed = run.list(COMMANDS);
-  for (size_t index = 0; index < listed.size(); index++) {
-    commands.push_back(command(file, listed[index], index));
+  for (int index = 0; index < SharedConversions::toInt(listed.size()); index++) {
+    commands.push_back(command(file, listed[SharedConversions::toIndex(index)], index));
   }
   return commands;
 }
 
-RunCommand RunJSON::command(const std::string& file, const FlatJSONObject& command, size_t index) {
+RunCommand RunJSON::command(const std::string& file, const FlatJSONObject& command, int index) {
   if (!isText(command, LABEL) || !isText(command, TEXT)) {
     throw std::invalid_argument("the run " + file + " has command " + std::to_string(index + 1) + " without a label or a text: a command has both, as strings");
   }

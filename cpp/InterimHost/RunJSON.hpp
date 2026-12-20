@@ -10,6 +10,25 @@
 
 class RunJSON {
 private:
+  static const std::string ALTO_I;
+  static const std::string ALTO_II_XM;
+  static const std::string ONE_K;
+  static const std::string THREE_K;
+  static const std::string NONE;
+  static const std::string NO_CABLE;
+  static const std::string UDP_CABLE;
+  static const std::string RUN_FILE_SUFFIX;
+  static const std::string COMMANDS;
+  static const std::string LABEL;
+  static const std::string TEXT;
+  static const std::string HOST_ADDRESS;
+  static const std::string OCTAL_DIGITS;
+  static const std::string FIRST_HOST;
+  static const std::string LAST_HOST;
+  static const int         DEFAULT_HOST_ADDRESS;
+  static const int         ADDRESS_DIGITS;
+  static const int         OCTAL;
+
   static FlatJSONObject objectOf(const std::string& file, const std::string& json);
 
   static std::string choice(const std::string& file, const FlatJSONObject& run, const std::string& key, const std::string& first, const std::string& second,
@@ -25,7 +44,7 @@ private:
 
   static std::vector<RunCommand> commands(const std::string& file, const FlatJSONObject& run);
 
-  static RunCommand command(const std::string& file, const FlatJSONObject& command, size_t index);
+  static RunCommand command(const std::string& file, const FlatJSONObject& command, int index);
 
   static bool isText(const FlatJSONObject& object, const std::string& key);
 
