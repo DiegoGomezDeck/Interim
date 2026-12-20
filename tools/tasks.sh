@@ -232,13 +232,57 @@ landPatches() {
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
    local commitBeforeThePatches changedFiles
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
-      && timedStep "git am" git -C "${ROOT}" am "${mbox}" \
+      && timedStep "git am" applyMboxInAWorktree "${mbox}" \
       && changedFiles="$(git -C "${ROOT}" diff --name-only "${commitBeforeThePatches}" HEAD)" \
       && testToolsIfChanged "${changedFiles}" \
       && testReleaseIfChanged "${changedFiles}" \
       && regenerateJavaIfChanged "${changedFiles}" "${javaCommitMessage}" \
       && testWasmIfChanged "${changedFiles}" \
       && timedStep "git push" git -C "${ROOT}" push
+}
+
+applyMboxInAWorktree() {
+   local mbox worktree status=0
+   mbox="$(pathFromRoot "$1")"
+   worktree="$(mktemp -d)" || return
+   git -C "${ROOT}" worktree add --detach "${worktree}" HEAD \
+      && applyMboxOrAbort "${worktree}" "${mbox}" \
+      && fastForwardTo "$(git -C "${worktree}" rev-parse HEAD)" \
+      || status=$?
+   git -C "${ROOT}" worktree remove --force "${worktree}" || rm -rf "${worktree}"
+   return "${status}"
+}
+
+pathFromRoot() {
+   case "$1" in
+      /*) echo "$1" ;;
+      *) echo "${ROOT}/$1" ;;
+   esac
+}
+
+applyMboxOrAbort() {
+   local worktree="$1" mbox="$2"
+   git -C "${worktree}" am "${mbox}" && return
+   git -C "${worktree}" am --abort
+   return 1
+}
+
+fastForwardTo() {
+   retryWhileIndexIsLocked git -C "${ROOT}" merge --ff-only "$1"
+}
+
+retryWhileIndexIsLocked() {
+   local attempt output status
+   for attempt in 1 2 3 4 5 6 7 8 9 10; do
+      status=0
+      output="$("$@" 2>&1)" || status=$?
+      [ -z "${output}" ] || echo "${output}"
+      if [ "${status}" -eq 0 ] || ! grep -q "index.lock': File exists" <<< "${output}"; then
+         return "${status}"
+      fi
+      sleep 1
+   done
+   return "${status}"
 }
 
 timedStep() {
@@ -315,11 +359,11 @@ changesAny() {
 }
 
 commitRegeneratedJava() {
-   git -C "${ROOT}" add java || return
+   retryWhileIndexIsLocked git -C "${ROOT}" add java || return
    if git -C "${ROOT}" diff --cached --quiet -- java; then
       echo "The Java SDK did not change: no commit for it."
    else
-      git -C "${ROOT}" commit -m "$1"
+      retryWhileIndexIsLocked git -C "${ROOT}" commit -m "$1"
    fi
 }
 
