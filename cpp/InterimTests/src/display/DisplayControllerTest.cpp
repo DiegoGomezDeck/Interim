@@ -418,6 +418,20 @@ TEST_CASE("DisplayController wakes MRT once every scanline, the last visible sca
   CHECK(evenFieldWakeups + oddFieldWakeups == frameScanlines);
 }
 
+TEST_CASE("DisplayController wakes CURT at every CLRBUF, those of the vertical blank scanlines and of the scanline that ends the field too: CLRBUF' sets latch a30c/a30d, which only CURT running clears, and nothing gates it with VBLANK (216339G sheet 7 a30c, a30d, a18f), so the even field wakes it 33 + 404 times, the odd field 34 + 404, the 875 scanlines of a frame (Interim 685c2bc 404 and 404, 808, none in the vertical blank)") {
+  const int  evenFieldScanlines = 33 + 404;
+  const int  oddFieldScanlines  = 34 + 404;
+  const int  frameScanlines     = 875;
+  DisplayRig rig;
+  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.wakeups.removeWakeup(Task::CURT);
+  const int  evenFieldWakeups   = rig.countWakeupsToFieldEnd(Task::CURT);
+  const int  oddFieldWakeups    = rig.countWakeupsToFieldEnd(Task::CURT);
+  CHECK(evenFieldWakeups == evenFieldScanlines);
+  CHECK(oddFieldWakeups == oddFieldScanlines);
+  CHECK(evenFieldWakeups + oddFieldWakeups == frameScanlines);
+}
+
 TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2; patent 4103331 col. 15), with the VBLANKPULSE of VBLANK' falling at the end of the last visible scanline (216339G sheet 7 a18c, a18d, a29a, a19d): as the field ends, cycle 101801, as unpatched ContrAlto 2 does (Interim 685c2bc woke it at VSYNC, cycle 102137)") {
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);

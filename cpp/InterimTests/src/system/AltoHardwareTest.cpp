@@ -434,7 +434,7 @@ TEST_CASE("AltoHardware connects the parity task: a double-bit error MECR[13] re
   CHECK(!alto.isHalted());
 }
 
-TEST_CASE("AltoHardware connects the display controller: its first vertical blank scanline, at the end of cycle 3912, wakes MRT, which a TASK switches to; the screen it shows starts unlit") {
+TEST_CASE("AltoHardware connects the display controller: its first vertical blank scanline, at the end of cycle 3912, wakes MRT and CURT, as its CLRBUF wakes CURT (216339G sheet 7 a30c, a30d), and a TASK switches to CURT, task 10, ahead of MRT, task 8, in priority; the screen it shows starts unlit (Interim 3f3aaaf switched to MRT, CURT not woken in the vertical blank)") {
   const int                               firstVerticalBlankScanline = 3912;
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
@@ -444,9 +444,9 @@ TEST_CASE("AltoHardware connects the display controller: its first vertical blan
   for (int cycle = 0; cycle < firstVerticalBlankScanline + 1; cycle++) {
     alto.cycle();
   }
-  CHECK(alto.processor().onDeckTask() != Task::MRT);
+  CHECK(alto.processor().onDeckTask() != Task::CURT);
   alto.cycle();
-  CHECK(alto.processor().onDeckTask() == Task::MRT);
+  CHECK(alto.processor().onDeckTask() == Task::CURT);
   CHECK(alto.frameBuffer().isBlack(0, 0));
 }
 
