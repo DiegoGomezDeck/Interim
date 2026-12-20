@@ -8,6 +8,7 @@
 
 
 static const int  TRUE_MEMORY_WORDS = 0177000;
+static const bool NORMAL            = false;
 static const bool REFRESH           = true;
 static const bool NOT_REFRESH       = false;
 static IOAreaFake NO_DEVICES;
@@ -132,8 +133,8 @@ TEST_CASE("XMMainMemory reads MEAR, 177024B, as the address of the most recent m
   const int            latest = 0176777;
   const unsigned short shadow = 0176777;
   XMMainMemory         memory(&NO_DEVICES);
-  memory.reference(first, NOT_REFRESH);
-  memory.reference(latest, NOT_REFRESH);
+  memory.reference(first, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.reference(latest, Task::EMULATOR, NORMAL, NOT_REFRESH);
   CHECK(memory.read(mear) == shadow);
 }
 
@@ -145,10 +146,10 @@ TEST_CASE("XMMainMemory MEAR ignores references to the I/O page and refresh refe
   const int            refreshed = 02345;
   const unsigned short shadow    = 01234;
   XMMainMemory         memory(&NO_DEVICES);
-  memory.reference(address, NOT_REFRESH);
-  memory.reference(firstIO, NOT_REFRESH);
-  memory.reference(lastIO, NOT_REFRESH);
-  memory.reference(refreshed, REFRESH);
+  memory.reference(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.reference(firstIO, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.reference(lastIO, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.reference(refreshed, Task::EMULATOR, NORMAL, REFRESH);
   CHECK(memory.read(mear) == shadow);
 }
 

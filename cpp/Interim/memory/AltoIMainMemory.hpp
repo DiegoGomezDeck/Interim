@@ -28,7 +28,7 @@ public:
 
   void resetBankRegisters();
 
-  void reference(int address, bool refresh);
+  void reference(int address, Task task, bool extended, bool refresh);
 
 };
 
