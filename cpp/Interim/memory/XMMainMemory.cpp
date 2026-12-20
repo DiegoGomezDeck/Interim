@@ -71,5 +71,7 @@ void XMMainMemory::resetBankRegisters() {
 }
 
 void XMMainMemory::reference(int address, bool refresh) {
-  _mear = Word16::fromInt(address);
+  if (!refresh && !isIOArea(address)) {
+    _mear = Word16::fromInt(address);
+  }
 }
