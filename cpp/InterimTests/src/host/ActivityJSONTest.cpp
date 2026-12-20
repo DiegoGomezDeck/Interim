@@ -1,7 +1,7 @@
 #include "doctest.h"
 
 #include "ActivityJSON.hpp"
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
@@ -43,7 +43,7 @@ TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the 
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING) ==
         "{\"halted\":false,\"cycles\":1000,"
@@ -64,7 +64,7 @@ TEST_CASE("ActivityJSON writes the halt, a moving Nova PC in octal and a loaded 
   XMMainMemory                        mainMemory(&dac);
   DiskPackFake                        pack;
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   activity.loadPack(DiskUnit::DP1, &pack);
   alto.run(CYCLES);
   alto.loadableRegisters().loadR(novaPC, pc);
@@ -81,7 +81,7 @@ TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in 
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING).find("unused") == std::string::npos);
   alto.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();

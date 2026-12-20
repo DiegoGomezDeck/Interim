@@ -6,7 +6,7 @@
 #include "words/Octal.hpp"
 
 
-std::string ActivityJSON::of(const AltoIIActivity& activity, bool halted) {
+std::string ActivityJSON::of(const AltoHardwareActivity& activity, bool halted) {
   return "{\"halted\":" + boolean(halted) +
          ",\"cycles\":" + std::to_string(activity.frameCycles()) +
          ",\"tasks\":[" + tasks(activity) + "]" +
@@ -17,7 +17,7 @@ std::string ActivityJSON::of(const AltoIIActivity& activity, bool halted) {
          ",\"dac\":" + std::to_string(activity.dacSamples()) + "}";
 }
 
-std::string ActivityJSON::tasks(const AltoIIActivity& activity) {
+std::string ActivityJSON::tasks(const AltoHardwareActivity& activity) {
   std::string json;
   for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
     const Task task = (Task) number;
@@ -28,7 +28,7 @@ std::string ActivityJSON::tasks(const AltoIIActivity& activity) {
   return json;
 }
 
-std::string ActivityJSON::task(const AltoIIActivity& activity, Task task) {
+std::string ActivityJSON::task(const AltoHardwareActivity& activity, Task task) {
   return "{\"name\":" + text(MicrocodeNames::task(task)) + ",\"title\":" + text(TaskTitle::of(task)) + ",\"cycles\":" + std::to_string(activity.taskCycles(task)) + "}";
 }
 

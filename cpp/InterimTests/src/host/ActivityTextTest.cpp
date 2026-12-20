@@ -1,7 +1,7 @@
 #include "doctest.h"
 
 #include "ActivityText.hpp"
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "DiabloLights.hpp"
 #include "InfoLine.hpp"
 #include "activity/DiskActivity.hpp"
@@ -40,7 +40,7 @@ struct ActivityTextAlto {
   AudioDAC                            dac;
   XMMainMemory                        mainMemory;
   AltoHardware                        alto;
-  AltoIIActivity                      activity;
+  AltoHardwareActivity                activity;
 
   ActivityTextAlto() :
     microcode(),

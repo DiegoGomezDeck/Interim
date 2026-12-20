@@ -106,7 +106,7 @@ void Interim_iOS::showSpeed(const Speed& speed) {
   [_panelInfoView showSpeed:speed];
 }
 
-void Interim_iOS::showActivity(const AltoIIActivity& activity, bool halted) {
+void Interim_iOS::showActivity(const AltoHardwareActivity& activity, bool halted) {
   const std::vector<InfoLine> lines = ActivityText::of(activity, halted);
   [_infoView showActivity:lines];
   [_panelInfoView showActivity:lines];

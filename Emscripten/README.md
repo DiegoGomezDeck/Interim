@@ -24,7 +24,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     (`Speed::isBelowRealTime`). The second runs from frame start to frame start, the clock `RealTimePacer` paces by,
     so a frame taking longer than another never reads below real time.
   - `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`: the Alto's sound (see "Sound" below).
-  - `AltoIIActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
+  - `AltoHardwareActivity`, `DiabloLights`, `ActivityJSON`: the hardware activity panel (see "Hardware activity" below).
   - `SystemName`: the Alto a run names, `Alto I` or `Alto II XM`, as the core's `AltoSystem` (`AltoISystem`,
     `AltoIIXMSystem`), the Abstract Factory of its parts: its microcode and constant PROMs (`AltoIMicrocodePROMs`, the
     v23 PROMs, or `AltoIIMicrocodePROMs`), its `SystemType` that the core's `Alto` builds its `AltoHardware` with, a
@@ -283,7 +283,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   `CountingDiskPack` and `CountingAudioSink` implement every method of their interface, pass each call through, and
   count into plain values (`TaskActivity`, `DiskActivity`, `AudioActivity`). No Observer interface, and no call into
   JavaScript per event.
-- **Wiring, in the host** (`AltoIIActivity`): it connects a `CountingTaskSpecificFunctions` in place of every task's
+- **Wiring, in the host** (`AltoHardwareActivity`): it connects a `CountingTaskSpecificFunctions` in place of every task's
   functions but the emulator's (`AltoHardware::taskSpecificFunctions` answers the connected ones, `AltoHardware::connect` puts the counter in their place), and loads packs and
   connects the audio sink to the host's `AudioDAC` through their counters. The emulator's functions are built inside `Processor`, so the
   emulator's cycles are the frame's cycles minus the other tasks' counted ones; Processor calls `executing()` once a
@@ -312,7 +312,7 @@ store (`writeSample(cycle, sample)`), read from the `CycleClock` of its `AltoHar
 cycles, 170 ns each). The page plays each sample at the time the Alto wrote it, as the hardware does, instead of
 assuming a steady 13 kHz as ContrAlto 2's `SDLAudioSink` does. ST-72 Music's FM microcode (music.dsk on the Alto I),
 for instance, stores a sample every 449 cycles on average (13.1 kHz, not 13), from 350 to 8064 cycles apart; played at
-13 kHz it would sound 13 cents flat and drift 77 ms every 10 s. `AltoIIActivity` connects
+13 kHz it would sound 13 cents flat and drift 77 ms every 10 s. `AltoHardwareActivity` connects
 the DAC to an `AudioOutput_Emscripten` through its counter and with the Alto's clock; it plays through Web Audio:
 
 - `ResamplingAudioSink` (Adapter: `AudioSink` -> levels for the audio device) queues `StampedSample`s (cycle and word)

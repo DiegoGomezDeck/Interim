@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "DiabloLights.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -28,7 +28,7 @@ static const OneKRAMConfiguration ONE_K_RAM;
 
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
-TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up to the frame's, the sector, refresh and cursor tasks run, the disk word task reads drive 0 and the Nova PC moves" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
+TEST_CASE("AltoHardwareActivity booting xmsmall.dsk: every frame's task cycles add up to the frame's, the sector, refresh and cursor tasks run, the disk word task reads drive 0 and the Nova PC moves" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk"))) {
   const int                 frames = 30;
   const PROMImageFiles      proms(AltoIIPROMs::folder());
   const MicroInstructionROM rom(&proms);
@@ -39,7 +39,7 @@ TEST_CASE("AltoIIActivity booting xmsmall.dsk: every frame's task cycles add up 
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
   AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity            activity(&alto);
+  AltoHardwareActivity      activity(&alto);
   activity.loadPack(DiskUnit::DP0, &pack);
   bool added   = true;
   bool reading = false;

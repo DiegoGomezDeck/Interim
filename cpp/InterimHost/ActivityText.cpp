@@ -11,7 +11,7 @@
 static const std::string SEPARATOR = " · ";
 static const int         GROUP     = 3;
 
-std::vector<InfoLine> ActivityText::of(const AltoIIActivity& activity, bool halted) {
+std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, bool halted) {
   std::vector<InfoLine> lines = {
     plain(InfoStyle::HEADING, "Hardware activity, per frame"),
     plain(InfoStyle::DETAILS, "Emulator aid: a real Alto has no such lamps"),
@@ -25,7 +25,7 @@ std::vector<InfoLine> ActivityText::of(const AltoIIActivity& activity, bool halt
   return lines;
 }
 
-void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoIIActivity& activity) {
+void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoHardwareActivity& activity) {
   const std::vector<std::string> shown = tasks(activity);
   for (size_t first = 0; first < shown.size(); first += TASKS_PER_LINE) {
     std::string line;
@@ -36,11 +36,11 @@ void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoIIActivity& 
   }
 }
 
-std::string ActivityText::pcs(const AltoIIActivity& activity) {
+std::string ActivityText::pcs(const AltoHardwareActivity& activity) {
   return "Emulator MPC " + Octal::text(activity.emulatorMPC()) + SEPARATOR + "Nova PC " + Octal::text(activity.novaPC()) + light(" moving", activity.isNovaPCMoving());
 }
 
-std::vector<std::string> ActivityText::tasks(const AltoIIActivity& activity) {
+std::vector<std::string> ActivityText::tasks(const AltoHardwareActivity& activity) {
   std::vector<std::string> shown;
   for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
     const Task task = (Task) number;

@@ -80,7 +80,7 @@ public:
   void showSpeed(const Speed& speed) override {
   }
 
-  void showActivity(const AltoIIActivity& activity, bool halted) override {
+  void showActivity(const AltoHardwareActivity& activity, bool halted) override {
   }
 
   void showHalt(const std::string& reason, long long cycles) override {

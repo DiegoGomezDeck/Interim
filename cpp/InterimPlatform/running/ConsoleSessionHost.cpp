@@ -17,7 +17,7 @@ void ConsoleSessionHost::showFrame() {
 void ConsoleSessionHost::showSpeed(const Speed&) {
 }
 
-void ConsoleSessionHost::showActivity(const AltoIIActivity&, bool) {
+void ConsoleSessionHost::showActivity(const AltoHardwareActivity&, bool) {
 }
 
 void ConsoleSessionHost::showHalt(const std::string& reason, long long cycles) {

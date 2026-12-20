@@ -1,7 +1,7 @@
 #ifndef InterimSessionHost_hpp
 #define InterimSessionHost_hpp
 
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "Speed.hpp"
 
 #include <string>
@@ -18,7 +18,7 @@ public:
 
   virtual void showSpeed(const Speed& speed) = 0;
 
-  virtual void showActivity(const AltoIIActivity& activity, bool halted) = 0;
+  virtual void showActivity(const AltoHardwareActivity& activity, bool halted) = 0;
 
   virtual void showHalt(const std::string& reason, long long cycles) = 0;
 

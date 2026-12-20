@@ -1,9 +1,9 @@
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 
 #include "cpu/PriorityEncoder.hpp"
 
 
-AltoIIActivity::AltoIIActivity(AltoHardware* alto) :
+AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _alto(alto),
   _tasks(),
   _disks(),
@@ -18,7 +18,7 @@ AltoIIActivity::AltoIIActivity(AltoHardware* alto) :
   startFrame();
 }
 
-AltoIIActivity::~AltoIIActivity() {
+AltoHardwareActivity::~AltoHardwareActivity() {
   for (CountingTaskSpecificFunctions* functions : _countingFunctions) {
     delete functions;
   }
@@ -28,7 +28,7 @@ AltoIIActivity::~AltoIIActivity() {
   delete _countingSink;
 }
 
-void AltoIIActivity::countEveryTaskButTheEmulator() {
+void AltoHardwareActivity::countEveryTaskButTheEmulator() {
   for (int number = (int) Task::EMULATOR + 1; number < PriorityEncoder::TASK_COUNT; number++) {
     const Task task = (Task) number;
     _countingFunctions.push_back(new CountingTaskSpecificFunctions(_alto->taskSpecificFunctions(task), task, &_tasks));
@@ -36,52 +36,52 @@ void AltoIIActivity::countEveryTaskButTheEmulator() {
   }
 }
 
-void AltoIIActivity::loadPack(DiskUnit unit, DiskPack* pack) {
+void AltoHardwareActivity::loadPack(DiskUnit unit, DiskPack* pack) {
   const int drive = (int) unit;
   delete _countingPacks[drive];
   _countingPacks[drive] = new CountingDiskPack(pack, &_disks[drive]);
   _alto->loadPack(unit, _countingPacks[drive]);
 }
 
-void AltoIIActivity::connectAudioSink(AudioDAC* dac, AudioSink* sink) {
+void AltoHardwareActivity::connectAudioSink(AudioDAC* dac, AudioSink* sink) {
   delete _countingSink;
   _countingSink = new CountingAudioSink(sink, &_audio);
   dac->connect(_countingSink, _alto->clock());
 }
 
-int AltoIIActivity::frameCycles() const {
+int AltoHardwareActivity::frameCycles() const {
   return (int) (_alto->clock()->cycles() - _frameStartCycles);
 }
 
-int AltoIIActivity::taskCycles(Task task) const {
+int AltoHardwareActivity::taskCycles(Task task) const {
   if (task == Task::EMULATOR) {
     return frameCycles() - _tasks.countedCycles();
   }
   return _tasks.cycles(task);
 }
 
-int AltoIIActivity::emulatorMPC() const {
+int AltoHardwareActivity::emulatorMPC() const {
   return _alto->processor().mpc(Task::EMULATOR);
 }
 
-int AltoIIActivity::novaPC() const {
+int AltoHardwareActivity::novaPC() const {
   return _alto->processor().registers().r(NOVA_PC);
 }
 
-bool AltoIIActivity::isNovaPCMoving() const {
+bool AltoHardwareActivity::isNovaPCMoving() const {
   return novaPC() != _frameStartNovaPC;
 }
 
-DiabloLights AltoIIActivity::lights(DiskUnit unit) const {
+DiabloLights AltoHardwareActivity::lights(DiskUnit unit) const {
   const int drive = (int) unit;
   return DiabloLights(_countingPacks[drive] != NULL, _disks[drive], _tasks.cycles(Task::KWD));
 }
 
-int AltoIIActivity::dacSamples() const {
+int AltoHardwareActivity::dacSamples() const {
   return _audio.samples();
 }
 
-void AltoIIActivity::startFrame() {
+void AltoHardwareActivity::startFrame() {
   _tasks.clear();
   for (DiskActivity& disk : _disks) {
     disk.clear();

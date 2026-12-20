@@ -1,7 +1,7 @@
 #ifndef Interim_Emscripten_hpp
 #define Interim_Emscripten_hpp
 
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "AudioOutput_Emscripten.hpp"
 #include "Display_Emscripten.hpp"
 #include "FrameBufferScreen.hpp"
@@ -22,7 +22,7 @@ class Interim_Emscripten {
 private:
   Alto                    _alto;
   FrameBufferScreen       _screen;
-  AltoIIActivity          _activity;
+  AltoHardwareActivity    _activity;
   RealTimePacer           _pacer;
   Display_Emscripten      _display;
   InputDevices_Emscripten _input;

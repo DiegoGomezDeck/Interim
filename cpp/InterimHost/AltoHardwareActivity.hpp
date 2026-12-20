@@ -1,5 +1,5 @@
-#ifndef AltoIIActivity_hpp
-#define AltoIIActivity_hpp
+#ifndef AltoHardwareActivity_hpp
+#define AltoHardwareActivity_hpp
 
 #include "DiabloLights.hpp"
 #include "activity/AudioActivity.hpp"
@@ -18,7 +18,7 @@
 #include <vector>
 
 
-class AltoIIActivity {
+class AltoHardwareActivity {
 private:
   static const int DRIVES  = 2;
   static const int NOVA_PC = 6;
@@ -36,13 +36,13 @@ private:
   void countEveryTaskButTheEmulator();
 
 public:
-  explicit AltoIIActivity(AltoHardware* alto);
+  explicit AltoHardwareActivity(AltoHardware* alto);
 
-  ~AltoIIActivity();
+  ~AltoHardwareActivity();
 
-  AltoIIActivity(const AltoIIActivity&) = delete;
+  AltoHardwareActivity(const AltoHardwareActivity&) = delete;
 
-  AltoIIActivity& operator=(const AltoIIActivity&) = delete;
+  AltoHardwareActivity& operator=(const AltoHardwareActivity&) = delete;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 

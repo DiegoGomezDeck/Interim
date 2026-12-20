@@ -1,7 +1,7 @@
 #ifndef ActivityText_hpp
 #define ActivityText_hpp
 
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "DiabloLights.hpp"
 #include "InfoLine.hpp"
 #include "microcode/Task.hpp"
@@ -16,13 +16,13 @@ private:
 
   static InfoLine plain(InfoStyle style, const std::string& text);
 
-  static std::vector<std::string> tasks(const AltoIIActivity& activity);
+  static std::vector<std::string> tasks(const AltoHardwareActivity& activity);
 
-  static void addTasks(std::vector<InfoLine>* lines, const AltoIIActivity& activity);
+  static void addTasks(std::vector<InfoLine>* lines, const AltoHardwareActivity& activity);
 
   static std::string name(Task task);
 
-  static std::string pcs(const AltoIIActivity& activity);
+  static std::string pcs(const AltoHardwareActivity& activity);
 
   static std::string grouped(int number);
 
@@ -33,7 +33,7 @@ private:
 public:
   static std::string drive(const std::string& name, const DiabloLights& lights);
 
-  static std::vector<InfoLine> of(const AltoIIActivity& activity, bool halted);
+  static std::vector<InfoLine> of(const AltoHardwareActivity& activity, bool halted);
 
 };
 

@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "DiabloLights.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"
@@ -27,7 +27,7 @@ static const NoDispatchPROM       NO_DISPATCH_PROM;
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 static const int NOVA_PC      = 6;
 
-TEST_CASE("AltoIIActivity counts every cycle of an Alto whose microcode only loops in the emulator as the emulator's, the frame's cycles minus the other tasks' counted ones") {
+TEST_CASE("AltoHardwareActivity counts every cycle of an Alto whose microcode only loops in the emulator as the emulator's, the frame's cycles minus the other tasks' counted ones") {
   const int                           cycles = 1000;
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
@@ -35,7 +35,7 @@ TEST_CASE("AltoIIActivity counts every cycle of an Alto whose microcode only loo
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   alto.run(cycles);
   CHECK(activity.frameCycles() == cycles);
   CHECK(activity.taskCycles(Task::EMULATOR) == cycles);
@@ -43,7 +43,7 @@ TEST_CASE("AltoIIActivity counts every cycle of an Alto whose microcode only loo
   CHECK(activity.taskCycles(Task::DWT) == 0);
 }
 
-TEST_CASE("AltoIIActivity starts counting again for each frame") {
+TEST_CASE("AltoHardwareActivity starts counting again for each frame") {
   const int                           firstFrame  = 1000;
   const int                           secondFrame = 500;
   const NOPMicroInstructionMemoryFake microcode;
@@ -52,7 +52,7 @@ TEST_CASE("AltoIIActivity starts counting again for each frame") {
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   alto.run(firstFrame);
   activity.startFrame();
   alto.run(secondFrame);
@@ -60,7 +60,7 @@ TEST_CASE("AltoIIActivity starts counting again for each frame") {
   CHECK(activity.taskCycles(Task::EMULATOR) == secondFrame);
 }
 
-TEST_CASE("AltoIIActivity shows the Nova PC, R6 of the emulator microcode ($PC in AltoCode24.mu, as ContrAlto 2's debugger reads it), and whether it moved since the frame started") {
+TEST_CASE("AltoHardwareActivity shows the Nova PC, R6 of the emulator microcode ($PC in AltoCode24.mu, as ContrAlto 2's debugger reads it), and whether it moved since the frame started") {
   const unsigned short                pc = 0123456;
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
@@ -68,7 +68,7 @@ TEST_CASE("AltoIIActivity shows the Nova PC, R6 of the emulator microcode ($PC i
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   alto.run(FIELD_CYCLES);
   CHECK(activity.novaPC() == 0);
   CHECK(!activity.isNovaPCMoving());
@@ -79,19 +79,19 @@ TEST_CASE("AltoIIActivity shows the Nova PC, R6 of the emulator microcode ($PC i
   CHECK(!activity.isNovaPCMoving());
 }
 
-TEST_CASE("AltoIIActivity shows the emulator's MPC, the address of its next microinstruction") {
+TEST_CASE("AltoHardwareActivity shows the emulator's MPC, the address of its next microinstruction") {
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   alto.run(FIELD_CYCLES);
   CHECK(activity.emulatorMPC() == alto.processor().mpc(Task::EMULATOR));
 }
 
-TEST_CASE("AltoIIActivity loads a pack into the Alto through a counter, so the drive's lights show it loaded and where its heads are; a drive with no pack shows none") {
+TEST_CASE("AltoHardwareActivity loads a pack into the Alto through a counter, so the drive's lights show it loaded and where its heads are; a drive with no pack shows none") {
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
   InputDevices                        devices;
@@ -99,7 +99,7 @@ TEST_CASE("AltoIIActivity loads a pack into the Alto through a counter, so the d
   XMMainMemory                        mainMemory(&dac);
   DiskPackFake                        pack;
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   activity.loadPack(DiskUnit::DP0, &pack);
   alto.run(FIELD_CYCLES);
   CHECK(activity.lights(DiskUnit::DP0).isLoaded());
@@ -108,7 +108,7 @@ TEST_CASE("AltoIIActivity loads a pack into the Alto through a counter, so the d
   CHECK(!activity.lights(DiskUnit::DP1).isLoaded());
 }
 
-TEST_CASE("AltoIIActivity connects an AudioSink to the Alto through a counter, so the DAC's samples reach it stamped with the Alto's cycle and are counted for the frame") {
+TEST_CASE("AltoHardwareActivity connects an AudioSink to the Alto through a counter, so the DAC's samples reach it stamped with the Alto's cycle and are counted for the frame") {
   const int                           dacAddress = 0177776;
   const unsigned short                sample     = 0100000;
   const int                           cycles     = 5;
@@ -119,7 +119,7 @@ TEST_CASE("AltoIIActivity connects an AudioSink to the Alto through a counter, s
   XMMainMemory                        mainMemory(&dac);
   AudioSinkSpy                        sink;
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoIIActivity                      activity(&alto);
+  AltoHardwareActivity                activity(&alto);
   activity.connectAudioSink(&dac, &sink);
   alto.run(cycles);
   mainMemory.write(dacAddress, sample);

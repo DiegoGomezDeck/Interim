@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "InterimSession.hpp"
 #include "InterimSessionHost.hpp"
 #include "RealTimePacer.hpp"
@@ -63,7 +63,7 @@ public:
     speeds.push_back(speed);
   }
 
-  void showActivity(const AltoIIActivity& activity, bool halted) override {
+  void showActivity(const AltoHardwareActivity& activity, bool halted) override {
     shown.push_back(halted ? "activity halted" : "activity");
     drive0Loaded.push_back(activity.lights(DiskUnit::DP0).isLoaded());
   }

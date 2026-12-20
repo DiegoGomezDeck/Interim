@@ -1,7 +1,7 @@
 #ifndef InterimSession_hpp
 #define InterimSession_hpp
 
-#include "AltoIIActivity.hpp"
+#include "AltoHardwareActivity.hpp"
 #include "AltoScreen.hpp"
 #include "EthernetCable.hpp"
 #include "FrameBufferScreen.hpp"
@@ -29,7 +29,7 @@ private:
   Alto                      _alto;
   const MouseLocation       _mouseLocation;
   FrameBufferScreen         _screen;
-  AltoIIActivity            _activity;
+  AltoHardwareActivity      _activity;
   RealTimePacer             _pacer;
   PacedInput                _input;
   MouseFollower             _mouseFollower;
