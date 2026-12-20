@@ -19,9 +19,10 @@
 
 class DiskController {
 private:
+  static const int            WORD_BITS           = 16;
   static const long long      SECTOR_NANOSECONDS  = 3333333;
   static const long long      WORD_NANOSECONDS    = SECTOR_NANOSECONDS / DiabloDrive::WORD_TIMES;
-  static const long long      BIT_NANOSECONDS     = WORD_NANOSECONDS / 16;
+  static const long long      BIT_NANOSECONDS     = WORD_NANOSECONDS / WORD_BITS;
   static const long long      CARRY_NANOSECONDS   = WORD_NANOSECONDS - BIT_NANOSECONDS;
   static const long long      SECLATE_NANOSECONDS = 86000;
   static const long long      ADDRACK_NANOSECONDS = 35000;
