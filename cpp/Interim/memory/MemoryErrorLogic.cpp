@@ -10,7 +10,6 @@ MemoryErrorLogic::MemoryErrorLogic() :
   _mear(0),
   _mesr(NO_ERROR),
   _mecr(ALL_ONES),
-  _error(false),
   _wakesPART(false)
 {
 }
@@ -24,12 +23,15 @@ void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord,
   const bool parityError = HammingCode::parityError(doubleWord, checkBits);
   const bool failed      = syndrome != NO_SYNDROME || parityError;
   _wakesPART             = failed && wakesPARTOn(parityError);
-  if (_error) {
+  if (holdsError()) {
     return;
   }
-  _mear  = Word16::fromInt(address);
-  _mesr  = errorStatus(checkBits, parityError, syndrome, bank);
-  _error = failed;
+  _mear = Word16::fromInt(address);
+  _mesr = errorStatus(checkBits, parityError, syndrome, bank);
+}
+
+bool MemoryErrorLogic::holdsError() const {
+  return (_mesr & ERROR_BITS) != NO_ERROR;
 }
 
 bool MemoryErrorLogic::wakesPARTOn(bool parityError) const {
@@ -58,8 +60,7 @@ unsigned short MemoryErrorLogic::readMESR() const {
 }
 
 void MemoryErrorLogic::storeMESR() {
-  _mesr  = NO_ERROR;
-  _error = false;
+  _mesr = NO_ERROR;
 }
 
 void MemoryErrorLogic::storeMECR(unsigned short word) {
@@ -78,7 +79,6 @@ void MemoryErrorLogic::saveTo(SnapshotWriter* writer) const {
   writer->writeWord(_mear);
   writer->writeWord(_mesr);
   writer->writeWord(_mecr);
-  writer->writeBool(_error);
   writer->writeBool(_wakesPART);
 }
 
@@ -86,6 +86,5 @@ void MemoryErrorLogic::restoreFrom(SnapshotReader* reader) {
   _mear      = reader->readWord();
   _mesr      = reader->readWord();
   _mecr      = reader->readWord();
-  _error     = reader->readBool();
   _wakesPART = reader->readBool();
 }
