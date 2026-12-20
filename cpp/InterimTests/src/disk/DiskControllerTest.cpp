@@ -161,6 +161,27 @@ TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit
   CHECK((controller.kstat() & dataLate) == dataLate);
 }
 
+TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before KWD BLOCKs, as WDALLOW 0 clears WDTSKENA, A43 section 1, and with it SEQERR's WDTSKENA.CARRY (216389H sheets 12 and 17)") {
+  const int            firstWordCycle = 57;
+  const int            lateCycle      = 110;
+  const unsigned short transferNow    = 04000;
+  const unsigned short wdinhib        = 024000;
+  const unsigned short dataLate       = 020;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, firstWordCycle - 1);
+  controller.loadKCOMM(wdinhib);
+  run(scheduler, lateCycle - firstWordCycle);
+  CHECK((controller.kstat() & dataLate) == 0);
+}
+
 TEST_CASE("DiskController keeps DATALATE clear while KWD BLOCKs within each word") {
   const int            sectorCycles = 19608;
   const unsigned short transferNow  = 04000;

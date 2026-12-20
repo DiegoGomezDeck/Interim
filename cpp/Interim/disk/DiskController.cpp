@@ -323,7 +323,7 @@ void DiskController::startRecordWrite() {
 }
 
 void DiskController::carry() {
-  if (_wakeups->hasWakeup(Task::KWD)) {
+  if (!_wdinhib && _wakeups->hasWakeup(Task::KWD)) {
     setKSTAT(DATALATE);
   }
 }
