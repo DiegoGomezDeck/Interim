@@ -194,6 +194,10 @@ bool DiskController::isWrite() const {
   return rwc() == RWC_WRITE;
 }
 
+bool DiskController::isBitCounting() const {
+  return _wffo || _bitCounterEnabled;
+}
+
 void DiskController::seek(int cylinder) {
   if (!_selectedDrive->isLoaded()) {
     setKSTAT(SEEKFAIL);
@@ -282,7 +286,7 @@ DiskSeekEnd* DiskController::seekEndOf(const DiabloDrive* seekingDrive) {
 void DiskController::spinDisk() {
   const unsigned short word   = _selectedDrive->read(_sectorWordTime);
   bool                 wakeup = !_seclate && !_wdinhib && !_bclksrc;
-  if (!_seclate && (_wffo || _bitCounterEnabled)) {
+  if (!_seclate && isBitCounting()) {
     if (!_xferoff && isWrite()) {
       writeWord();
     } else if (!_xferoff) {

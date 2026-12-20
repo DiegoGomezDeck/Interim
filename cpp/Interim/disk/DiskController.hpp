@@ -103,6 +103,8 @@ private:
 
   bool isWrite() const;
 
+  bool isBitCounting() const;
+
   void seek(int cylinder);
 
   void acknowledgeAddress();
