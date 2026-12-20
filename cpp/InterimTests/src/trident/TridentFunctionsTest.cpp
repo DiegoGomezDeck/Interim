@@ -27,6 +27,10 @@ static const unsigned short NOT_SELECTED  = 0010000;
 static const unsigned short HEAD_OVERFLOW = 0040000;
 static const unsigned short SET_DRIVE     = 077400;
 static const int            WORD_CYCLES   = 5;
+static const int            SECTOR_CYCLES = 10894;
+static const long long      CYCLE_NS      = 170;
+static const unsigned short SET_CYLINDER  = 050000;
+static const unsigned short SET_HEAD      = 030000;
 
 static MicroInstruction microInstruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
   return MicroInstruction((unsigned int) bs << BS_OFFSET | (unsigned int) f1 << F1_OFFSET | (unsigned int) f2 << F2_OFFSET);
@@ -185,4 +189,41 @@ TEST_CASE("TridentFunctions RESET, F2 16B, clears the errors ('RESET INPUT FIFO 
   controller.drive(0)->setHead(5);
   CHECK(functions.executeF2(withF2(TridentFunctions::RESET), 0, &registers) == 0);
   CHECK((controller.status() & HEAD_OVERFLOW) == 0);
+}
+
+static void runUntilWakeup(Scheduler& scheduler, const PriorityEncoder& wakeups) {
+  while (!wakeups.hasWakeup(Task::TRIDENT_OUTPUT)) {
+    scheduler.cycle();
+  }
+}
+
+TEST_CASE("TridentFunctions take the TriCon microcode's drive select, seek and head select by hand: each WAIT and tag waits for a sector pulse, the seek's pulse comes once the drive is ready, and EMPTY with the FIFO empty goes on (TriConBody.mu NEWDR, SENDTRK, DCB+1L)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  Registers              registers;
+  TridentPackFake        pack(TridentGeometry::T300);
+  TridentController      controller(&scheduler, &wakeups);
+  TridentOutputFunctions functions(&controller);
+  controller.loadPack(1, &pack);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  functions.executeF2(withF2(TridentFunctions::WAIT), 0, &registers);
+  functions.executeF2(withF2(TridentFunctions::KTAG), SET_DRIVE | 1, &registers);
+  run(scheduler, WORD_CYCLES);
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+  runUntilWakeup(scheduler, wakeups);
+  CHECK(functions.busAND(withF2(TridentFunctions::STATUS)) == 1);
+  functions.executeF2(withF2(TridentFunctions::WAIT), 0, &registers);
+  functions.executeF2(withF2(TridentFunctions::KTAG), SET_CYLINDER | 400, &registers);
+  const long long seekStart = scheduler.cycles();
+  runUntilWakeup(scheduler, wakeups);
+  CHECK(scheduler.cycles() - seekStart > TridentDrive::seekNanoseconds(400) / CYCLE_NS);
+  CHECK(scheduler.cycles() - seekStart < TridentDrive::seekNanoseconds(400) / CYCLE_NS + SECTOR_CYCLES);
+  CHECK(controller.drive(1)->cylinder() == 400);
+  functions.executeF2(withF2(TridentFunctions::EMPTY), 0, &registers);
+  CHECK(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+  functions.executeF2(withF2(TridentFunctions::KTAG), SET_HEAD | 18, &registers);
+  run(scheduler, WORD_CYCLES);
+  CHECK(controller.drive(1)->head() == 18);
+  CHECK((functions.busAND(withF2(TridentFunctions::STATUS)) & ~017) == 0);
 }
