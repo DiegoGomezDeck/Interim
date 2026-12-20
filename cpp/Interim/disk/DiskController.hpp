@@ -77,6 +77,7 @@ private:
   DiabloDrive*           _selectedDrive;
   int                    _sector;
   int                    _sectorWordTime;
+  int                    _wordTimesLeft;
   unsigned short         _kstat;
   bool                   _seclate;
   bool                   _seclateEnabled;
@@ -114,6 +115,8 @@ private:
   void setSTSKENA();
 
   void nextSector();
+
+  void startWordTimes(long long sinceSectorPulse, long long skew);
 
   void spinDisk();
 
@@ -196,7 +199,7 @@ public:
 
   void carry();
 
-  void seclate();
+  void seclate(long long skew);
 
   void endReadyOneShot();
 

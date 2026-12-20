@@ -15,5 +15,5 @@ void DiskSeclate::connect(DiskController* controller) {
 }
 
 void DiskSeclate::fire(long long skew) {
-  _controller->seclate();
+  _controller->seclate(skew);
 }

@@ -33,6 +33,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _selectedDrive(&_drive0),
   _sector(0),
   _sectorWordTime(0),
+  _wordTimesLeft(0),
   _kstat(0),
   _seclate(false),
   _seclateEnabled(false),
@@ -300,7 +301,14 @@ void DiskController::sectorPulse(long long skew) {
     _seclate        = false;
     _seclateEnabled = true;
     _scheduler->schedule(&_seclateTime, SECLATE_NANOSECONDS - skew);
+    return;
   }
+  startWordTimes(0, skew);
+}
+
+void DiskController::startWordTimes(long long sinceSectorPulse, long long skew) {
+  _sectorWordTime = sinceSectorPulse / WORD_NANOSECONDS;
+  _wordTimesLeft  = (SECTOR_NANOSECONDS - sinceSectorPulse) / WORD_NANOSECONDS;
   _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
 }
 
@@ -311,7 +319,6 @@ void DiskController::setSTSKENA() {
 void DiskController::nextSector() {
   _sector          = (_sector + 1) % DiskAddress::TRACK_SECTORS;
   _kstat           = Word16::fromInt((_kstat & ~SECTOR_BITS) | (_sector << SECTOR_SHIFT));
-  _sectorWordTime  = 0;
   _syncWordWritten = false;
   _inputData       = 0;
   _selectedDrive->selectSector(_sector);
@@ -320,7 +327,8 @@ void DiskController::nextSector() {
 void DiskController::wordTime(long long skew) {
   spinDisk();
   _sectorWordTime++;
-  if (_sectorWordTime < DiabloDrive::WORD_TIMES) {
+  _wordTimesLeft--;
+  if (_wordTimesLeft > 0 && _sectorWordTime < DiabloDrive::WORD_TIMES) {
     _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
     _scheduler->schedule(&_carry, CARRY_NANOSECONDS - skew);
   }
@@ -381,7 +389,8 @@ bool DiskController::wdtskena() const {
   return !_wdinhib && _wakeups->hasWakeup(Task::KWD);
 }
 
-void DiskController::seclate() {
+void DiskController::seclate(long long skew) {
+  startWordTimes(SECLATE_NANOSECONDS, skew);
   if (_seclateEnabled) {
     _seclate = true;
     setKSTAT(DATALATE);
@@ -402,6 +411,7 @@ void DiskController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool(_selectedDrive == &_drive1);
   writer->writeInt(_sector);
   writer->writeInt(_sectorWordTime);
+  writer->writeInt(_wordTimesLeft);
   writer->writeWord(_kstat);
   writer->writeBool(_seclate);
   writer->writeBool(_seclateEnabled);
@@ -431,6 +441,7 @@ void DiskController::restoreFrom(SnapshotReader* reader) {
   _selectedDrive     = reader->readBool() ? &_drive1 : &_drive0;
   _sector            = reader->readInt();
   _sectorWordTime    = reader->readInt();
+  _wordTimesLeft     = reader->readInt();
   _kstat             = reader->readWord();
   _seclate           = reader->readBool();
   _seclateEnabled    = reader->readBool();

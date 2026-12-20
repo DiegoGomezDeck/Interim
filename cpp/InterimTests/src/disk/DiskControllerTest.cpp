@@ -149,9 +149,27 @@ TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB
   CHECK(wakeups.highestPriorityTask() == Task::KWD);
 }
 
-TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit cell of the next word, as SEQERR's WDTSKENA.CARRY latches it (216389H sheet 17, A42; CARRY is the bit counter A69 at 15, sheet 12): woken at the first word time, it is late in the bit cell that starts 9006 ns into the next word, at the end of cycle 110, which ContrAlto 2 never tells") {
-  const int            firstWordCycle = 57;
-  const int            lateCycle      = 110;
+TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A69's CLR' is SECLATE, low for 86 us after each sector mark (216389H sheet 12 A69, sheet 16 A31 section 1): with a pack in DP0 and WDINHIB 0, KWD's first wake comes a word time after SECLATE ends, 95606 ns or 9.95 word times after the mark, at the end of cycle 563, instead of Interim 62af764's first word time at the end of cycle 57") {
+  const int            firstWordCycle = 563;
+  const unsigned short transferNow    = 04000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, firstWordCycle - 2);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  scheduler.cycle();
+  CHECK(wakeups.hasWakeup(Task::KWD));
+}
+
+TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit cell of the next word, as SEQERR's WDTSKENA.CARRY latches it (216389H sheet 17, A42; CARRY is the bit counter A69 at 15, sheet 12): woken at the first word time after SECLATE releases the counter (sheet 12 A69), it is late in the bit cell that starts 9006 ns into the next word, at the end of cycle 616 (Interim 62af764, with no SECLATE hold-off: 110), which ContrAlto 2 never tells") {
+  const int            firstWordCycle = 563;
+  const int            lateCycle      = 616;
   const unsigned short transferNow    = 04000;
   const unsigned short dataLate       = 020;
   DiskPackFake         pack;
@@ -171,9 +189,9 @@ TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit
   CHECK((controller.kstat() & dataLate) == dataLate);
 }
 
-TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before KWD BLOCKs, as WDALLOW 0 clears WDTSKENA, A43 section 1, and with it SEQERR's WDTSKENA.CARRY (216389H sheets 12 and 17)") {
-  const int            firstWordCycle = 57;
-  const int            lateCycle      = 110;
+TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before KWD BLOCKs, as WDALLOW 0 clears WDTSKENA, A43 section 1, and with it SEQERR's WDTSKENA.CARRY (216389H sheets 12 and 17): KWD woken at the end of cycle 563, a word time after SECLATE, is not late at the end of cycle 616") {
+  const int            firstWordCycle = 563;
+  const int            lateCycle      = 616;
   const unsigned short transferNow    = 04000;
   const unsigned short wdinhib        = 024000;
   const unsigned short dataLate       = 020;
@@ -1161,10 +1179,10 @@ TEST_CASE("DiskController restored from a snapshot with its Scheduler and wakeup
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }
 
-TEST_CASE("DiskController restored from a snapshot taken between a word time and its carry sets DATALATE at the carry, as the one saved, when KWD has not BLOCKed: the carry waiting (216389H sheet 17)") {
-  const int            firstWordCycle = 57;
+TEST_CASE("DiskController restored from a snapshot taken between a word time and its carry sets DATALATE at the carry, as the one saved, when KWD has not BLOCKed: the carry waiting (216389H sheet 17), KWD woken at the end of cycle 563, a word time after SECLATE (sheet 12 A69), late at the end of cycle 616") {
+  const int            firstWordCycle = 563;
   const int            savedCycles    = firstWordCycle + 1;
-  const int            lateCycle      = 110;
+  const int            lateCycle      = 616;
   const unsigned short transferNow    = 04000;
   const unsigned short dataLate       = 020;
   DiskRig              saved;
@@ -1179,6 +1197,36 @@ TEST_CASE("DiskController restored from a snapshot taken between a word time and
   CHECK((restored.controller.kstat() & dataLate) == 0);
   restored.scheduler.cycle();
   CHECK((restored.controller.kstat() & dataLate) == dataLate);
+}
+
+static int countKWDWakeups(DiskRig& rig, int cycles) {
+  int wakeups = 0;
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    rig.scheduler.cycle();
+    if (rig.wakeups.hasWakeup(Task::KWD)) {
+      wakeups++;
+      rig.wakeups.removeWakeup(Task::KWD);
+    }
+  }
+  return wakeups;
+}
+
+TEST_CASE("DiskController restored from a snapshot taken after SECLATE wakes KWD at each of the sector's word times left, as the one saved (216389H sheet 12 A69, sheet 16 A31 section 1)") {
+  const int            firstWordCycle = 563;
+  const int            savedCycles    = firstWordCycle + 1;
+  const int            sectorCycles   = 19608;
+  const unsigned short transferNow    = 04000;
+  DiskRig              saved;
+  DiskRig              restored;
+  saved.scheduler.cycle();
+  saved.controller.disableSeclate();
+  saved.controller.loadKCOMM(transferNow);
+  run(saved.scheduler, firstWordCycle);
+  REQUIRE(saved.wakeups.hasWakeup(Task::KWD));
+  SnapshotCopy::copy(saved, &restored);
+  const int savedWakeups = countKWDWakeups(saved, sectorCycles - savedCycles);
+  CHECK(savedWakeups > 0);
+  CHECK(countKWDWakeups(restored, sectorCycles - savedCycles) == savedWakeups);
 }
 
 TEST_CASE("DiskController restored from a snapshot while the ready one-shot a CLRSTAT triggered runs, the selected drive having no pack, wakes KSEC by ERRWAKE only when the one-shot ends, BLOCKing before it, as the one saved: the one-shot and its end waiting (216389H sheet 16)") {
