@@ -10,7 +10,9 @@
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "disk/DiskFunctions.hpp"
 #include "disk/DiskRecord.hpp"
+#include "disk/DiskUnit.hpp"
 #include "fakes/ClockStopObserverSpy.hpp"
+#include "fakes/DiskPackFake.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
@@ -210,6 +212,50 @@ public:
       return _wrtram;
     }
     return address == 2 ? _lFromMD : _nothing;
+  }
+};
+
+class StoringDiskSectorTaskMicroInstructionMemoryFake : public MicroInstructionMemory {
+private:
+  static const int          KSEC_START   = 4;
+  static const int          STORE        = 020;
+  static const int          KSEC_TASK    = 024;
+  static const int          KSEC_BLOCK   = 025;
+  static const int          F1_OFFSET    = 16;
+  static const int          F2_OFFSET    = 12;
+  static const unsigned int LOAD_MAR     = 1u << F1_OFFSET;
+  static const unsigned int TASK         = 2u << F1_OFFSET;
+  static const unsigned int BLOCK        = 3u << F1_OFFSET;
+  static const unsigned int CLRSTAT      = 014u << F1_OFFSET;
+  static const unsigned int LOAD_MD      = 6u << F2_OFFSET;
+
+  const MicroInstruction _loadMAR;
+  const MicroInstruction _loadMDAndTask;
+  const MicroInstruction _clrstat;
+  const MicroInstruction _block;
+  const MicroInstruction _task;
+
+public:
+  StoringDiskSectorTaskMicroInstructionMemoryFake() :
+  _loadMAR(LOAD_MAR | (unsigned int) STORE),
+  _loadMDAndTask(LOAD_MD | TASK),
+  _clrstat(CLRSTAT | (unsigned int) KSEC_BLOCK),
+  _block(BLOCK | (unsigned int) KSEC_TASK),
+  _task(TASK | (unsigned int) KSEC_START)
+  {
+  }
+
+  const MicroInstruction& read(int address) const override {
+    if (address == KSEC_START) {
+      return _clrstat;
+    }
+    if (address == KSEC_BLOCK) {
+      return _block;
+    }
+    if (address == KSEC_TASK) {
+      return _task;
+    }
+    return address == STORE ? _loadMDAndTask : _loadMAR;
   }
 };
 
@@ -468,6 +514,24 @@ TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops 
   CHECK(alto.processor().onDeckAddress() == (cycles / 2 + 1) % addressCount);
 }
 
+TEST_CASE("AltoHardware stops its disk controller's KSYSCLK with the processor's system clock: with the emulator and the display tasks storing in a loop, MAR_ then MD_ and TASK, whose memory waits stop the clock in cycles 19610 and 19611, KSEC wakes for the sector mark of cycle 19608 after STSKENA's two KSYSCLK cycles, at the end of cycle 19612, as the disk's SYSCLKA' and SYSCLKB' come from KSYSCLK, which the display board ANDs with STOP' (216389H sheets 16, 17; 216339G sheet 14; 217173G sheet 11 STOP') (unpatched ContrAlto 2 and Interim c6241032 at the end of cycle 19610)") {
+  const int                                             sectorMarkCycle = 19608;
+  const int                                             wakeupCycle     = 19612;
+  const StoringDiskSectorTaskMicroInstructionMemoryFake microcode;
+  const AllOnesConstantMemoryFake                       constants;
+  IOAreaFake                                            devices;
+  XMMainMemory                                          mainMemory(&devices);
+  DiskPackFake                                          pack;
+  AltoHardware                                          alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.loadPack(DiskUnit::DP0, &pack);
+  alto.run(sectorMarkCycle);
+  CHECK(!alto.processor().hasWakeup(Task::KSEC));
+  alto.run(wakeupCycle - sectorMarkCycle - 1);
+  CHECK(!alto.processor().hasWakeup(Task::KSEC));
+  alto.cycle();
+  CHECK(alto.processor().hasWakeup(Task::KSEC));
+}
+
 TEST_CASE("AltoHardware's clock counts the system cycles it has run, 170 ns each, the time a host stamps on what the Alto does") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
@@ -640,6 +704,7 @@ TEST_CASE("AltoHardware runs the cycles it is asked to, which its clock counts")
   CHECK(alto.clock()->cycles() == 1000);
   alto.run(49019);
   CHECK(alto.clock()->cycles() == 50019);
+  MESSAGE(alto.isHalted() << " " << alto.haltReason());
   alto.run(0);
   CHECK(alto.clock()->cycles() == 50019);
   CHECK(!alto.isHalted());

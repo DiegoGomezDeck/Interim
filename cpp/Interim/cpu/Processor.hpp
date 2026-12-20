@@ -68,6 +68,7 @@ private:
   Task                                _onDeckTask;
   int                                 _onDeckAddress;
   bool                                _switchesTask;
+  bool                                _stopsSystemClock;
   int                                 _resetCyclesLeft;
   NoClockStopObserver                 _noClockStopObserver;
   ClockStopObserver*                  _clockStopObserver;
@@ -183,6 +184,8 @@ public:
   PriorityEncoder* priorityEncoder();
 
   bool isHalted() const;
+
+  bool stopsSystemClock() const;
 
   const std::string& haltReason() const;
 

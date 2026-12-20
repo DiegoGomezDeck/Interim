@@ -132,6 +132,8 @@ static const int MI_100B = 0100;
 static const int MI_101B = 0101;
 static const int MI_102B = 0102;
 static const int MI_103B = 0103;
+static const int MI_104B = 0104;
+static const int MI_105B = 0105;
 
 static void storeManualBranchingExample(MicroInstructionMemoryFake& memory, SpecialFunction2 f2) {
   memory.store(EMULATOR_START, withNext(NO_OPERATION, MI_100B));
@@ -2667,6 +2669,28 @@ TEST_CASE("Processor reports nothing to its ClockStopObserver when the microinst
     processor.cycle();
   }
   CHECK(observer.coincidences() == 0);
+}
+
+TEST_CASE("Processor stops the system clock in each cycle memory suspends a microinstruction, as the AIM's STOP' does for _MD before the word is ready and MAR_ while memory is busy (217173G sheet 11 STOP'; 216339G sheet 14), and in the cycle RDRAM or WRTRAM stops it, as NxtClkInh does through STOPCLK' (217812E CRAM3K sh.8; manual 8.8), and in no other cycle") {
+  const int                  r5              = 5;
+  const int                  ac1             = 2;
+  const unsigned short       address         = 01234;
+  const int                  cycles          = 9;
+  const bool                 stopped[cycles] = { false, false, true, true, false, false, false, true, false };
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_103B));
+  memory.store(MI_103B, withNext(NO_OPERATION, MI_104B));
+  memory.store(MI_104B, withNext(NO_OPERATION, MI_105B));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.loadableRegisters().loadR(r5, address);
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    processor.cycle();
+    CHECK(processor.stopsSystemClock() == stopped[cycle]);
+  }
 }
 
 static void storeSnapshotProgram(MicroInstructionMemoryFake& memory) {
