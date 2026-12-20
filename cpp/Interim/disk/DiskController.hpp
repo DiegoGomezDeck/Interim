@@ -121,6 +121,8 @@ private:
 
   void spinDisk();
 
+  void transferWord();
+
   void writeWord();
 
   void startRecordWrite();

@@ -358,8 +358,15 @@ DiskSeekEnd* DiskController::seekEndOf(const DiabloDrive* seekingDrive) {
 }
 
 void DiskController::spinDisk() {
-  const unsigned short word   = _selectedDrive->read(_sectorWordTime);
-  const bool           wakeup = !_wdinhib && isBitCounting();
+  const bool wakeup = !_wdinhib && isBitCounting();
+  transferWord();
+  if (wakeup) {
+    _scheduler->reschedule(&_wakekwdtTime, WAKEKWD_NANOSECONDS);
+  }
+}
+
+void DiskController::transferWord() {
+  const unsigned short word = _selectedDrive->read(_sectorWordTime);
   if (!_seclate && isBitCounting()) {
     if (!_xferoff && isWrite()) {
       writeWord();
@@ -371,9 +378,6 @@ void DiskController::spinDisk() {
     _bitCounterEnabled = true;
   } else if (isWrite() && _wffo && _kdata == SYNC_WORD && !_syncWordWritten) {
     startRecordWrite();
-  }
-  if (wakeup) {
-    _scheduler->reschedule(&_wakekwdtTime, WAKEKWD_NANOSECONDS);
   }
 }
 
