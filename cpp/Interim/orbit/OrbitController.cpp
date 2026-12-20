@@ -26,6 +26,7 @@ void OrbitController::reset() {
 void OrbitController::refreshTimer(long long skew) {
   _refresh = true;
   _scheduler->schedule(&_refreshTimer, REFRESH_NANOSECONDS - skew);
+  updateWakeup();
 }
 
 bool OrbitController::refresh() const {
@@ -51,7 +52,7 @@ void OrbitController::boot() {
 }
 
 void OrbitController::updateWakeup() {
-  if (_run && !_goAway) {
+  if (_run && (_refresh || !_goAway)) {
     _wakeups->assertWakeup(Task::ORBIT);
   } else {
     _wakeups->removeWakeup(Task::ORBIT);

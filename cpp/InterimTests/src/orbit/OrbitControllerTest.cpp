@@ -155,3 +155,18 @@ TEST_CASE("OrbitController raises REFRESH 2 ms after power-on, at the end of cyc
   scheduler.cycle();
   CHECK(orbit.refresh());
 }
+
+TEST_CASE("OrbitController wakes the Orbit task on REFRESH even with GOAWAY set, while RUN is on (Orbit guide 1.9 wakeup condition: RUN and [REFRESH=1 or GOAWAY=0])") {
+  const long long firstRefresh = 11765;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  orbit.reset();
+  orbit.startf(PRINTERS);
+  orbit.control(GOAWAY);
+  run(scheduler, firstRefresh);
+  CHECK(wakeups.hasWakeup(Task::ORBIT));
+  orbit.control(GOAWAY | CLRFRESH);
+  CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
+}
