@@ -46,6 +46,8 @@ assertEquals "1" "$(compiles Interim/filesystem/SysDir.cpp)" \
    "dsk-ls compiles the core's file system"
 assertEquals "1" "$(compiles InterimPlatform/listing/DskLs.cpp)" \
    "dsk-ls compiles the platform's listing"
+assertEquals "1" "$(linkCommand | grep -c -e 'Interim/disk/DiskAddress.o' || true)" \
+   "dsk-ls links the disk address its pack file reads records at"
 assertEquals "0" "$(compiles Interim/cpu/Processor.cpp)" \
    "dsk-ls compiles no emulator code it does not need"
 assertEquals "0" "$(compileCommands | grep -c -v -e '-O2' || true)" \
