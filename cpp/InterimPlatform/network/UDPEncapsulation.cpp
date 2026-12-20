@@ -16,8 +16,7 @@ UDPEncapsulation::UDPEncapsulation(const SocketCalls& calls, int localPort, cons
   _ownEndpoint(UDPSocket::endpointOf(ownAddress, _socket.localPort())),
   _destination(UDPSocket::endpointOf(destinationAddress, destinationPort)),
   _receiver(NULL),
-  _frame(),
-  _packet(),
+  _packetDatagram(),
   _datagram(MAX_DATAGRAM_BYTES)
 {
   _socket.enableBroadcast();
@@ -32,11 +31,7 @@ void UDPEncapsulation::registerReceiver(PacketReceiver* receiver) {
 }
 
 void UDPEncapsulation::send(const EthernetPacket& packet) {
-  _frame.encode(packet);
-  std::vector<unsigned char> datagram;
-  for (int index = 0; index < _frame.length(); index++) {
-    datagram.push_back((unsigned char) _frame.byteAt(index));
-  }
+  const std::vector<unsigned char> datagram = _packetDatagram.bytesOf(packet);
   if (!_socket.sendTo(datagram, _destination)) {
     throw std::runtime_error("UDP datagram not sent");
   }
@@ -54,22 +49,11 @@ bool UDPEncapsulation::receiveOne() {
     return false;
   }
   if (!isOwn(source)) {
-    deliver(bytes);
+    _packetDatagram.deliver(_datagram, (size_t) bytes, _receiver);
   }
   return true;
 }
 
 bool UDPEncapsulation::isOwn(const sockaddr_in& source) const {
   return source.sin_addr.s_addr == _ownEndpoint.sin_addr.s_addr && source.sin_port == _ownEndpoint.sin_port;
-}
-
-void UDPEncapsulation::deliver(ssize_t bytes) {
-  _frame.clear();
-  for (ssize_t index = 0; index < bytes; index++) {
-    _frame.appendByte(_datagram[(size_t) index]);
-  }
-  if (_frame.holdsPacket() && _receiver != NULL) {
-    _frame.decodeInto(&_packet);
-    _receiver->receive(_packet);
-  }
 }

@@ -13,8 +13,7 @@ PeerCable::PeerCable(const SocketCalls& calls, int localPort) :
   _peers(),
   _ownName(),
   _receiver(NULL),
-  _frame(),
-  _packet(),
+  _packetDatagram(),
   _datagram(MAX_DATAGRAM_BYTES)
 {
 }
@@ -43,11 +42,7 @@ void PeerCable::registerReceiver(PacketReceiver* receiver) {
 }
 
 void PeerCable::send(const EthernetPacket& packet) {
-  _frame.encode(packet);
-  std::vector<unsigned char> datagram;
-  for (int index = 0; index < _frame.length(); index++) {
-    datagram.push_back((unsigned char) _frame.byteAt(index));
-  }
+  const std::vector<unsigned char> datagram = _packetDatagram.bytesOf(packet);
   for (const auto& peer : _peers) {
     _socket.sendTo(datagram, peer.second);
   }
@@ -64,17 +59,6 @@ bool PeerCable::receiveOne() {
   if (bytes < 0) {
     return false;
   }
-  deliver(bytes);
+  _packetDatagram.deliver(_datagram, (size_t) bytes, _receiver);
   return true;
-}
-
-void PeerCable::deliver(ssize_t bytes) {
-  _frame.clear();
-  for (ssize_t index = 0; index < bytes; index++) {
-    _frame.appendByte(_datagram[(size_t) index]);
-  }
-  if (_frame.holdsPacket() && _receiver != NULL) {
-    _frame.decodeInto(&_packet);
-    _receiver->receive(_packet);
-  }
 }

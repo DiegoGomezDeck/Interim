@@ -4,7 +4,7 @@
 #include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
-#include "ethernet/UDPEncapsulationFrame.hpp"
+#include "network/PacketDatagram.hpp"
 #include "network/SocketCalls.hpp"
 #include "network/UDPSocket.hpp"
 
@@ -21,15 +21,12 @@ private:
   const sockaddr_in          _ownEndpoint;
   const sockaddr_in          _destination;
   PacketReceiver*            _receiver;
-  UDPEncapsulationFrame      _frame;
-  EthernetPacket             _packet;
+  PacketDatagram             _packetDatagram;
   std::vector<unsigned char> _datagram;
 
   bool receiveOne();
 
   bool isOwn(const sockaddr_in& source) const;
-
-  void deliver(ssize_t bytes);
 
 public:
   UDPEncapsulation(int localPort, const std::string& ownAddress, const std::string& destinationAddress, int destinationPort);

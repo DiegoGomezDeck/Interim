@@ -4,7 +4,7 @@
 #include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
-#include "ethernet/UDPEncapsulationFrame.hpp"
+#include "network/PacketDatagram.hpp"
 #include "network/SocketCalls.hpp"
 #include "network/UDPSocket.hpp"
 
@@ -22,13 +22,10 @@ private:
   std::map<std::string, sockaddr_in> _peers;
   std::string                        _ownName;
   PacketReceiver*                    _receiver;
-  UDPEncapsulationFrame              _frame;
-  EthernetPacket                     _packet;
+  PacketDatagram                     _packetDatagram;
   std::vector<unsigned char>         _datagram;
 
   bool receiveOne();
-
-  void deliver(ssize_t bytes);
 
 public:
   explicit PeerCable(int localPort);
