@@ -9,6 +9,8 @@ private:
   static const int NO_STATUS = 0;
 
 public:
+  void command(unsigned short word);
+
   int statusNibble(int address) const;
 
 };

@@ -6,10 +6,13 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "fakes/ROSAdapterFake.hpp"
 #include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
 #include "orbit/OrbitFunctions.hpp"
 #include "timing/Scheduler.hpp"
+
+#include <vector>
 
 
 static const int            BS_OFFSET = 20;
@@ -150,4 +153,16 @@ TEST_CASE("OrbitFunctions' OrbitHeight, F2 12B, answers NEXT[7], modifier 4, whi
   CHECK(functions.executeF2(withF2(OrbitFunctions::ORBITHEIGHT), minusHeight1, &registers) == NONE);
   scheduler.cycle();
   CHECK(functions.executeF2(withF2(OrbitFunctions::ORBITHEIGHT), minusHeight1, &registers) == NEXT_7);
+}
+
+TEST_CASE("OrbitFunctions' OrbitROSCommand, F2 16B, sends the BUS to the adapter as a ROS command (Orbit guide 1.3, 1.5 OrbitROSCommand)") {
+  const unsigned short bitClock3002 = 025672;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  ROSAdapterFake       ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  OrbitFunctions       functions(&orbit);
+  Registers            registers;
+  functions.executeF2(withF2(OrbitFunctions::ORBITROSCMD), bitClock3002, &registers);
+  CHECK(ros.commands() == std::vector<unsigned short>{bitClock3002});
 }

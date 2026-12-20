@@ -110,6 +110,8 @@ public:
 
   unsigned short outputData();
 
+  void rosCommand(unsigned short word);
+
 };
 
 

@@ -191,6 +191,10 @@ unsigned short OrbitController::outputData() {
   return word;
 }
 
+void OrbitController::rosCommand(unsigned short word) {
+  _ros->command(word);
+}
+
 void OrbitController::nextScanLine() {
   _outputWord = _fa;
   _outputX++;

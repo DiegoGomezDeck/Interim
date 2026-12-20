@@ -62,6 +62,8 @@ int OrbitFunctions::executeF2(const MicroInstruction& instruction, unsigned shor
     _orbit->ink(bus);
   } else if (f2 == ORBITCONTROL) {
     _orbit->control(bus);
+  } else if (f2 == ORBITROSCMD) {
+    _orbit->rosCommand(bus);
   }
   return NONE;
 }
