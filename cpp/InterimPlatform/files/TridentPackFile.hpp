@@ -12,25 +12,35 @@
 
 class TridentPackFile : public TridentPack {
 private:
-  static const int WORD_BYTES    = 2;
-  static const int SKIPPED_BYTES = 2;
-  static const int HEADER_BYTES  = WORD_BYTES * TridentGeometry::HEADER_WORDS;
-  static const int LABEL_BYTES   = WORD_BYTES * TridentGeometry::LABEL_WORDS;
-  static const int DATA_BYTES    = WORD_BYTES * TridentGeometry::DATA_WORDS;
-  static const int SECTOR_BYTES  = SKIPPED_BYTES + HEADER_BYTES + LABEL_BYTES + DATA_BYTES;
+  static const int WORD_BYTES             = 2;
+  static const int SKIPPED_BYTES          = 2;
+  static const int HEADER_BYTES           = WORD_BYTES * TridentGeometry::HEADER_WORDS;
+  static const int LABEL_BYTES            = WORD_BYTES * TridentGeometry::LABEL_WORDS;
+  static const int HEADER_AND_LABEL_BYTES = HEADER_BYTES + LABEL_BYTES;
+  static const int DATA_BYTES             = WORD_BYTES * TridentGeometry::DATA_WORDS;
+  static const int SECTOR_BYTES           = SKIPPED_BYTES + HEADER_AND_LABEL_BYTES + DATA_BYTES;
 
-  TridentGeometry            _geometry;
-  std::vector<unsigned char> _bytes;
+  TridentGeometry                         _geometry;
+  std::vector<unsigned char>              _headersAndLabels;
+  std::vector<std::vector<unsigned char>> _data;
 
   static TridentGeometry geometryOf(const std::string& path);
 
   static bool endsWith(const std::string& path, const std::string& extension);
 
-  static std::vector<unsigned char> bytesOf(const std::string& path, const TridentGeometry& geometry);
-
   static int recordOffset(DiskRecord record);
 
-  size_t offset(int cylinder, int head, int sector, DiskRecord record, int word) const;
+  static bool isZero(const std::vector<unsigned char>& bytes, size_t first, size_t count);
+
+  static unsigned short wordAt(const std::vector<unsigned char>& bytes, size_t low);
+
+  static void storeWord(std::vector<unsigned char>* bytes, size_t low, unsigned short value);
+
+  void readImage(const std::string& path);
+
+  void readSector(int sector, const std::vector<unsigned char>& bytes);
+
+  size_t headerAndLabelOffset(int sector, DiskRecord record, int word) const;
 
 public:
   explicit TridentPackFile(const std::string& path);
@@ -45,7 +55,9 @@ public:
 
   void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) override;
 
-  const std::vector<unsigned char>& bytes() const;
+  std::vector<unsigned char> bytes() const;
+
+  size_t heldBytes() const;
 
 };
 

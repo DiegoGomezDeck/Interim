@@ -25,4 +25,8 @@ TEST_CASE("TridentPackFile reads spruce-server.dsk300 as a T-300 pack, as ContrA
   CHECK(pack.read(2, 3, 4, DiskRecord::HEADER, 1) == 01403);
 }
 
+TEST_CASE("TridentPackFile holds spruce-server.dsk300 in 44595576 bytes, not 289043010: the headers and labels of its 139365 sectors and the 20142 data records that are not all 0" * doctest::skip(WITHOUT_SPRUCE_SERVER_PACK)) {
+  CHECK(TridentPackFile(spruceServerPath()).heldBytes() == 44595576);
+}
+
 TEST_SUITE_END();
