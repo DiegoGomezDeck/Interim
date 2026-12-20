@@ -6,6 +6,7 @@
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
 #include "trident/TridentGeometry.hpp"
+#include "words/Word16.hpp"
 
 
 static const unsigned short RUN_ENABLE_OFF   = 020;
@@ -657,4 +658,75 @@ TEST_CASE("TridentController's RESET clears Output Late and Sector Overflow ('RE
   CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == (OUTPUT_LATE | SECTOR_OVERFLOW));
   controller.resetInputAndErrors();
   CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == 0);
+}
+
+static const int RECORD_WORDS[3] = { 2, 10, 1024 };
+
+static unsigned short sectorWord(int record, int word) {
+  return Word16::fromInt(record * 02000 + word + 1);
+}
+
+static void waitForOutputWakeup(Scheduler& scheduler, const PriorityEncoder& wakeups) {
+  while (!wakeups.hasWakeup(Task::TRIDENT_OUTPUT)) {
+    scheduler.cycle();
+  }
+}
+
+static void writeSector(Scheduler& scheduler, const PriorityEncoder& wakeups, TridentController& controller) {
+  for (int record = 0; record < 3; record++) {
+    controller.loadTag(CONTROL | WRITE);
+    controller.loadData(Word16::fromInt(RECORD_WORDS[record] + 1));
+    controller.loadData(START_BIT);
+    for (int word = 0; word < RECORD_WORDS[record]; word++) {
+      waitForOutputWakeup(scheduler, wakeups);
+      controller.loadData(sectorWord(record, word));
+    }
+  }
+}
+
+static int readSector(Scheduler& scheduler, TridentController& controller, unsigned short* words, int count) {
+  for (int record = 0; record < 3; record++) {
+    controller.loadTag(CONTROL | READ);
+    controller.loadData(Word16::fromInt(RECORD_WORDS[record] + 1));
+  }
+  int taken = 0;
+  for (int cycle = 0; cycle < SECTOR_CYCLES && taken < count; cycle++) {
+    scheduler.cycle();
+    while (controller.inputCount() > 0 && taken < count) {
+      words[taken] = controller.takeInput();
+      taken++;
+    }
+  }
+  return taken;
+}
+
+TEST_CASE("TridentController writes a whole sector, header, label and data, fed as the output task feeds it, and reads it back a revolution later, each record followed by 4 zero words, with no error and Read Only off (TriConBody.mu write and read tasks; P12, P13)") {
+  const int         sectorWords = 2 + 4 + 10 + 4 + 1024 + 4;
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  unsigned short    words[sectorWords];
+  controller.loadPack(0, &pack);
+  controller.reset();
+  runUntil(scheduler, pulseCycle(1));
+  writeSector(scheduler, wakeups, controller);
+  run(scheduler, 16 * WORD_CYCLES);
+  CHECK(controller.status() == 2);
+  CHECK(pack.read(0, 0, 2, DiskRecord::DATA, 1023) == sectorWord(2, 1023));
+  runUntil(scheduler, pulseCycle(10));
+  CHECK(readSector(scheduler, controller, words, sectorWords) == sectorWords);
+  int index = 0;
+  for (int record = 0; record < 3; record++) {
+    for (int word = 0; word < RECORD_WORDS[record]; word++) {
+      CHECK(words[index] == sectorWord(record, word));
+      index++;
+    }
+    for (int word = 0; word < 4; word++) {
+      CHECK(words[index] == 0);
+      index++;
+    }
+  }
+  CHECK((controller.status() & ~SECTOR_COUNT) == 0);
+  CHECK((controller.status() & READ_ONLY) == 0);
 }
