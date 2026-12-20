@@ -1,5 +1,7 @@
 #include "SnapshotReader.hpp"
 
+#include "words/Word16.hpp"
+
 #include <stdexcept>
 
 
@@ -20,4 +22,22 @@ unsigned short SnapshotReader::readWord() {
   const unsigned short word = _snapshot->word(_next);
   _next++;
   return word;
+}
+
+bool SnapshotReader::readBool() {
+  return readWord() != 0;
+}
+
+int SnapshotReader::readInt() {
+  const int high = Word16::toSigned(readWord());
+  const int low  = readWord();
+  return high * Word16::MODULUS + low;
+}
+
+long long SnapshotReader::readLong() {
+  long long value = Word16::toSigned(readWord());
+  for (int word = 1; word < LONG_WORDS; word++) {
+    value = value * Word16::MODULUS + readWord();
+  }
+  return value;
 }

@@ -6,12 +6,20 @@
 
 class SnapshotWriter {
 private:
+  static const int LONG_WORDS = 4;
+
   Snapshot* const _snapshot;
 
 public:
   explicit SnapshotWriter(Snapshot* snapshot);
 
   void writeWord(unsigned short word);
+
+  void writeBool(bool flag);
+
+  void writeInt(int value);
+
+  void writeLong(long long value);
 
 };
 

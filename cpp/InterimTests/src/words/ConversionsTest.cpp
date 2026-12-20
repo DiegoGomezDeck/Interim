@@ -20,3 +20,9 @@ TEST_CASE("Conversions makes an int with the same 32 bits as an unsigned int, ne
   CHECK(Conversions::toInt(0x7FFFFFFFu) == 0x7FFFFFFF);
   CHECK(Conversions::toInt(0xFFFFFFFFu) == -1);
 }
+
+TEST_CASE("Conversions makes an unsigned short with the low 16 bits of a long long") {
+  CHECK(Conversions::lowWordOf(0x1234LL)         == 0x1234);
+  CHECK(Conversions::lowWordOf(0x123456789ABCLL) == 0x9ABC);
+  CHECK(Conversions::lowWordOf(-1LL)             == 0xFFFF);
+}

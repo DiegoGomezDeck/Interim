@@ -14,3 +14,7 @@ int Conversions::toInt(unsigned int value) {
 unsigned short Conversions::toUnsignedShort(int value) {
   return (unsigned short) (value & Word16::MASK);
 }
+
+unsigned short Conversions::lowWordOf(long long value) {
+  return (unsigned short) (value & Word16::MASK);
+}

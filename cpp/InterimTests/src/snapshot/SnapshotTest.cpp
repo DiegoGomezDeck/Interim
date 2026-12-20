@@ -55,3 +55,51 @@ TEST_CASE("Snapshot holds 512K words, more than an Alto II XM with 3K of control
   CHECK(snapshot->size() == capacity);
   CHECK_THROWS_AS(writer.writeWord(0), std::logic_error);
 }
+
+TEST_CASE("SnapshotReader reads back the flags SnapshotWriter writes, one word each") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeBool(true);
+  writer.writeBool(false);
+  CHECK(snapshot->size() == 2);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readBool());
+  CHECK(!reader.readBool());
+}
+
+TEST_CASE("SnapshotReader reads back the ints SnapshotWriter writes, two words each, the high one first") {
+  const int                       positive = 0x12345678;
+  const int                       negative = -2;
+  const int                       lowest   = -2147483647 - 1;
+  const int                       highest  = 2147483647;
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeInt(positive);
+  writer.writeInt(negative);
+  writer.writeInt(lowest);
+  writer.writeInt(highest);
+  CHECK(snapshot->size() == 8);
+  CHECK(snapshot->word(0) == 0x1234);
+  CHECK(snapshot->word(1) == 0x5678);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readInt() == positive);
+  CHECK(reader.readInt() == negative);
+  CHECK(reader.readInt() == lowest);
+  CHECK(reader.readInt() == highest);
+}
+
+TEST_CASE("SnapshotReader reads back the long longs SnapshotWriter writes, four words each, the highest one first") {
+  const long long                 time     = 0x123456789ABCLL;
+  const long long                 negative = -3;
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeLong(time);
+  writer.writeLong(negative);
+  CHECK(snapshot->size() == 8);
+  CHECK(snapshot->word(0) == 0);
+  CHECK(snapshot->word(1) == 0x1234);
+  CHECK(snapshot->word(3) == 0x9ABC);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readLong() == time);
+  CHECK(reader.readLong() == negative);
+}

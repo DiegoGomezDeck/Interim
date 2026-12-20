@@ -10,6 +10,8 @@ public:
 
   static unsigned short toUnsignedShort(int value);
 
+  static unsigned short lowWordOf(long long value);
+
 };
 
 

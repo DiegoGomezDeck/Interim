@@ -6,6 +6,8 @@
 
 class SnapshotReader {
 private:
+  static const int LONG_WORDS = 4;
+
   const Snapshot* const _snapshot;
   int                   _next;
 
@@ -15,6 +17,12 @@ public:
   bool isAtEnd() const;
 
   unsigned short readWord();
+
+  bool readBool();
+
+  int readInt();
+
+  long long readLong();
 
 };
 

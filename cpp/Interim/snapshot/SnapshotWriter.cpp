@@ -1,5 +1,8 @@
 #include "SnapshotWriter.hpp"
 
+#include "words/Conversions.hpp"
+#include "words/Word16.hpp"
+
 
 SnapshotWriter::SnapshotWriter(Snapshot* snapshot) :
   _snapshot(snapshot)
@@ -8,4 +11,19 @@ SnapshotWriter::SnapshotWriter(Snapshot* snapshot) :
 
 void SnapshotWriter::writeWord(unsigned short word) {
   _snapshot->append(word);
+}
+
+void SnapshotWriter::writeBool(bool flag) {
+  writeWord(Word16::fromInt(Word16::bitOf(flag)));
+}
+
+void SnapshotWriter::writeInt(int value) {
+  writeWord(Conversions::toUnsignedShort(value >> Word16::BITS));
+  writeWord(Conversions::toUnsignedShort(value));
+}
+
+void SnapshotWriter::writeLong(long long value) {
+  for (int word = LONG_WORDS - 1; word >= 0; word--) {
+    writeWord(Conversions::lowWordOf(value >> (word * Word16::BITS)));
+  }
 }
