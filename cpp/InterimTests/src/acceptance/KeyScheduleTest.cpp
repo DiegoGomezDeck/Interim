@@ -47,6 +47,20 @@ TEST_CASE("KeySchedule plays its keys up to a cycle past what an int holds, as a
   CHECK(readsAlike(devices, aDown));
 }
 
+TEST_CASE("KeySchedule presses its first key at a first cycle past what an int holds") {
+  const long long    firstCycle = 3000000000LL;
+  const InputDevices idle;
+  InputDevices       aDown;
+  InputDevices       devices;
+  KeySchedule        schedule(&devices, firstCycle, DOWN_CYCLES, UP_CYCLES);
+  aDown.keyDown(AltoKey::A);
+  schedule.type(AltoKey::A);
+  schedule.playUntil(firstCycle - 1);
+  CHECK(readsAlike(devices, idle));
+  schedule.playUntil(firstCycle);
+  CHECK(readsAlike(devices, aDown));
+}
+
 TEST_CASE("KeySchedule releases the key it pressed after its down cycles") {
   const InputDevices idle;
   InputDevices       aDown;

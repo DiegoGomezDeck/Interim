@@ -13,7 +13,7 @@ private:
   static const int STROKES_PER_KEY = 2;
 
   InputDevices* const _devices;
-  const int           _firstCycle;
+  const long long     _firstCycle;
   const int           _downCycles;
   const int           _upCycles;
   AltoKey             _keys[CAPACITY];
@@ -27,7 +27,7 @@ private:
   void play(int stroke);
 
 public:
-  KeySchedule(InputDevices* devices, int firstCycle, int downCycles, int upCycles);
+  KeySchedule(InputDevices* devices, long long firstCycle, int downCycles, int upCycles);
 
   void type(AltoKey key);
 

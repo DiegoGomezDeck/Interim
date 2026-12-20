@@ -3,7 +3,7 @@
 #include <stdexcept>
 
 
-KeySchedule::KeySchedule(InputDevices* devices, int firstCycle, int downCycles, int upCycles) :
+KeySchedule::KeySchedule(InputDevices* devices, long long firstCycle, int downCycles, int upCycles) :
   _devices(devices),
   _firstCycle(firstCycle),
   _downCycles(downCycles),
