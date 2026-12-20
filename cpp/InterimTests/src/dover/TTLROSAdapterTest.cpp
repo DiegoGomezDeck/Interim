@@ -6,7 +6,14 @@
 #include "timing/Scheduler.hpp"
 
 
-static const unsigned short TWELVE_BITS = 07777;
+static const unsigned short TWELVE_BITS     = 07777;
+static const long long      SCAN_LINE_CYCLES = 1681;
+
+static void nextScanLine(Scheduler& scheduler) {
+  for (long long cycle = 0; cycle < SCAN_LINE_CYCLES; cycle++) {
+    scheduler.cycle();
+  }
+}
 
 TEST_CASE("TTLROSAdapter keeps BitClock (command 2) in bits 4-15 of status word 2 and MotorSpeed (command 3) in word 3, and echoes the last command in word 1: 3002 and 1707, a Dover at 350 bpi (Orbit guide 2.3, 2.4 and 3.1)") {
   const unsigned short    setBitClock   = 025672;
@@ -74,4 +81,29 @@ TEST_CASE("TTLROSAdapter's buffer reset, command 0, sets PacketsOK, bit 3 of sta
   CHECK((adapter.statusWord(6) & packetsOK) == 0);
   adapter.command(bufferReset);
   CHECK((adapter.statusWord(6) & packetsOK) == packetsOK);
+}
+
+TEST_CASE("TTLROSAdapter's SendVideo, bit 0 of status word 0, comes on 4*(4096-PageSyncDelay) scan-lines after PageSync and stays on 4*(4096-VideoGate) scan-lines, a Dover I's 4, and never before the first PageSync, CS-5(0) (Orbit guide 2.1, 2.2: 'i is 1 for Dover II adapters, 4 for older ones'; ContrAlto 2 DoverROS has it on before CS-5(0))") {
+  const unsigned short    setPageSyncDelay = 057777;
+  const unsigned short    setVideoGate     = 077776;
+  const unsigned short    sendVideo        = 0100000;
+  const int               beforeCS5        = 375;
+  const int               start            = 4;
+  const int               gate             = 8;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.command(setPageSyncDelay);
+  adapter.command(setVideoGate);
+  adapter.command(060001);
+  adapter.command(060000);
+  for (int line = 1; line < beforeCS5; line++) {
+    nextScanLine(scheduler);
+    CHECK((adapter.statusWord(0) & sendVideo) == 0);
+  }
+  for (int line = 0; line < start + gate + 2; line++) {
+    nextScanLine(scheduler);
+    CHECK((adapter.statusWord(0) & sendVideo) == (line >= start && line < start + gate ? sendVideo : 0));
+  }
 }

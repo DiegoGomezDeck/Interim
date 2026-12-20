@@ -43,6 +43,10 @@ private:
   static const int STATUS_BIT_3       = 010000;
   static const int PACKETS_OK         = STATUS_BIT_3;
   static const int FIRST_ENGINE_WORD  = 8;
+  static const int SEND_VIDEO         = 0100000;
+  static const int DELAY_BASE         = 4096;
+  static const int DOVER_I_LINES      = 4;
+  static const int NO_PAGE_SYNC       = -1;
 
   PrintingEngine* const       _engine;
   Scheduler* const            _scheduler;
@@ -56,12 +60,15 @@ private:
   int                         _lineSyncDelay;
   int                         _pageSyncDelay;
   int                         _videoGate;
+  int                         _scanLine;
 
   int scaleBit(int scale, int statusBit) const;
 
   void externalCommand1(int argument);
 
   void scheduleLineSync();
+
+  bool sendVideo() const;
 
 public:
   TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const ScanLineTiming* timing);

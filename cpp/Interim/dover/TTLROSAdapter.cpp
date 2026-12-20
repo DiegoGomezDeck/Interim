@@ -15,7 +15,8 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const
   _motorSpeed(0),
   _lineSyncDelay(0),
   _pageSyncDelay(0),
-  _videoGate(0)
+  _videoGate(0),
+  _scanLine(NO_PAGE_SYNC)
 {
   _lineSync.connect(this);
 }
@@ -59,7 +60,7 @@ unsigned short TTLROSAdapter::statusWord(int word) const {
   }
   switch (word) {
     case ROS_WORD:
-      return Word16::fromInt(_engine->printMode() ? PRINT_MODE : 0);
+      return Word16::fromInt((sendVideo() ? SEND_VIDEO : 0) | (_engine->printMode() ? PRINT_MODE : 0));
     case COMMAND_WORD:
       return _lastCommand;
     case BIT_CLOCK_WORD:
@@ -92,10 +93,21 @@ void TTLROSAdapter::externalCommand1(int argument) {
 }
 
 void TTLROSAdapter::lineSync() {
-  _engine->scanLine();
+  if (_engine->scanLine()) {
+    _scanLine = 0;
+  } else if (_scanLine != NO_PAGE_SYNC) {
+    _scanLine++;
+  }
   if (_engine->printMode()) {
     scheduleLineSync();
+  } else {
+    _scanLine = NO_PAGE_SYNC;
   }
+}
+
+bool TTLROSAdapter::sendVideo() const {
+  const int start = DOVER_I_LINES * (DELAY_BASE - _pageSyncDelay);
+  return _scanLine >= start && _scanLine < start + DOVER_I_LINES * (DELAY_BASE - _videoGate);
 }
 
 void TTLROSAdapter::scheduleLineSync() {
