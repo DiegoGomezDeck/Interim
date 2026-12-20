@@ -62,6 +62,10 @@ int Run::hostAddress() const {
   return _hostAddress;
 }
 
+Run Run::onHostAddress(int hostAddress) const {
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _commands, _tridents);
+}
+
 const std::string& Run::ethernet() const {
   return _ethernet;
 }

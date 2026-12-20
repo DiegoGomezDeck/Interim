@@ -33,6 +33,18 @@ TEST_CASE("Run gives the Ethernet host address wired on the backplane of the Alt
   CHECK(server.hostAddress() == 0123);
 }
 
+TEST_CASE("Run on another host address is the same run on an Alto wired with that address, as a host chooses it for the cable") {
+  const Run cabled("cable-diag.json", "Ethernet cable (diag)", "", "", "", "Alto II XM", "1K", 042, "udp", "contralto2/Disks/diag.dsk", "", false, {RunCommand("Start FTP", "Ftp")}, {});
+  const Run chosen = cabled.onHostAddress(0101);
+  CHECK(chosen.hostAddress() == 0101);
+  CHECK(chosen.file() == "cable-diag.json");
+  CHECK(chosen.name() == "Ethernet cable (diag)");
+  CHECK(chosen.isOnUDPCable());
+  CHECK(chosen.drive0() == "contralto2/Disks/diag.dsk");
+  CHECK(chosen.commands().size() == 1);
+  CHECK(cabled.hostAddress() == 042);
+}
+
 TEST_CASE("Run tells whether the Alto it runs on is plugged into the UDP cable, ContrAlto 2's broadcasts on 42424, or into no cable") {
   const Run cabled("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "udp", "", "", false, {}, {});
   CHECK(cabled.ethernet() == "udp");

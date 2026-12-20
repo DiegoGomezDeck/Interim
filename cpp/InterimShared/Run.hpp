@@ -54,6 +54,8 @@ public:
 
   int hostAddress() const;
 
+  Run onHostAddress(int hostAddress) const;
+
   const std::string& ethernet() const;
 
   bool isOnUDPCable() const;
