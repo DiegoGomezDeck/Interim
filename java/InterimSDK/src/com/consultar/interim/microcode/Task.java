@@ -5,7 +5,7 @@ public enum Task {
    EMULATOR,
    UNUSED_1,
    UNUSED_2,
-   UNUSED_3,
+   TRIDENT_OUTPUT,
    KSEC,
    UNUSED_5,
    UNUSED_6,
@@ -17,7 +17,7 @@ public enum Task {
    DVT,
    PART,
    KWD,
-   UNUSED_17;
+   TRIDENT_INPUT;
 
    public int getValue() {
       return ordinal();

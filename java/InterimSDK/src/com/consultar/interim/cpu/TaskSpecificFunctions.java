@@ -10,7 +10,7 @@ public interface TaskSpecificFunctions {
 
    short executeBS(final MicroInstruction instruction, Registers loadableRegisters);
 
-   short f1BusSource(final MicroInstruction instruction);
+   short busAND(final MicroInstruction instruction);
 
    void executeF1(SpecialFunction1 f1, short bus);
 

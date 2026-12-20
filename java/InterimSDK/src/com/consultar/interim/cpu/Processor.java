@@ -13,6 +13,7 @@ public class Processor {
    private ControlRAM              _controlRAM;
    private MicroInstructionBanks   _microInstructionBanks;
    private RAMRelatedFunctions     _ramRelatedFunctions;
+   private SRegisterFunctions      _sRegisterFunctions;
    private final ConstantMemory    _constantMemory;
    private Bus                     _bus;
    private final ALU               _alu;
@@ -21,6 +22,7 @@ public class Processor {
    private EmulatorFunctions       _emulatorFunctions;
    private UnemulatedFunctions     _unemulatedFunctions;
    private TaskSpecificFunctions[] _taskSpecificFunctions = new TaskSpecificFunctions[16];
+   private boolean[]               _ramRelated            = new boolean[16];
    private final MainMemory        _mainMemory;
    private final SystemType        _systemType;
    private final MemoryInterface   _memoryInterface;
@@ -89,15 +91,12 @@ public class Processor {
    }
 
    private boolean usesRAMRelatedFunctions(Task task) {
-      return task == Task.EMULATOR;
+      return _ramRelated[task.getValue()];
    }
 
    private short bus(final MicroInstruction instruction, Task task) {
       final short word = gatedSources(instruction, task);
-      if (!instruction.hasTaskSpecificF1()) {
-         return word;
-      }
-      return Word16.fromInt(word & 0xFFFF & (taskSpecificFunctions(task).f1BusSource(instruction) & 0xFFFF));
+      return Word16.fromInt(word & 0xFFFF & (taskSpecificFunctions(task).busAND(instruction) & 0xFFFF));
    }
 
    private short gatedSources(final MicroInstruction instruction, Task task) {
@@ -135,12 +134,19 @@ public class Processor {
          return _memoryInterface.readMD();
       }
       if (instruction.hasTaskSpecificBS()) {
-         return taskSpecificFunctions(task).executeBS(instruction, _registers);
+         return taskSpecificBusSource(instruction, task);
       }
       if (instruction.bs() == BusSource.READ_DISP) {
          return NovaInstruction.disp(_registers.ir());
       }
       return _bus.drive(instruction.bs(), _registers.r(rsel(instruction, task)));
+   }
+
+   private short taskSpecificBusSource(final MicroInstruction instruction, Task task) {
+      if (usesRAMRelatedFunctions(task)) {
+         return _sRegisterFunctions.executeBS(task, instruction, _registers);
+      }
+      return taskSpecificFunctions(task).executeBS(instruction, _registers);
    }
 
    private short constant(final MicroInstruction instruction) {
@@ -248,7 +254,7 @@ public class Processor {
    private void silentBoot() {
       startTasksAtTheirNumbers();
       _microInstructionBanks.reset();
-      _emulatorFunctions.resetSRegisterBank();
+      _sRegisterFunctions.reset();
       _mainMemory.resetBankRegisters();
       _priorityEncoder.assertWakeup(Task.KSEC);
       fetch();
@@ -265,12 +271,13 @@ public class Processor {
       _controlRAM            = new ControlRAM(controlMemory);
       _microInstructionBanks = new MicroInstructionBanks(microInstructionMemory, _controlRAM, controlMemory);
       _ramRelatedFunctions   = new RAMRelatedFunctions(_controlRAM, _microInstructionBanks);
+      _sRegisterFunctions    = new SRegisterFunctions(controlMemory);
       _constantMemory        = constantMemory;
       _bus                   = new Bus();
       _alu                   = new ALU();
       _shifter               = new Shifter();
       _addressModifier       = new AddressModifier();
-      _emulatorFunctions     = new EmulatorFunctions(controlMemory, dispatch);
+      _emulatorFunctions     = new EmulatorFunctions(_sRegisterFunctions, dispatch);
       _unemulatedFunctions   = new UnemulatedFunctions();
       _mainMemory            = mainMemory;
       _systemType            = systemType;
@@ -287,8 +294,9 @@ public class Processor {
       _haltReason            = "";
       for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
          _taskSpecificFunctions[task] = _unemulatedFunctions;
+         _ramRelated[task]            = false;
       }
-      _taskSpecificFunctions[Task.EMULATOR.getValue()] = _emulatorFunctions;
+      connectRAMRelated(Task.EMULATOR, _emulatorFunctions);
       startTasksAtTheirNumbers();
       fetch();
    }
@@ -347,12 +355,21 @@ public class Processor {
       _taskSpecificFunctions[task.getValue()] = functions;
    }
 
+   public final void connectRAMRelated(Task task, TaskSpecificFunctions functions) {
+      connect(task, functions);
+      _ramRelated[task.getValue()] = true;
+   }
+
    public final TaskSpecificFunctions taskSpecificFunctions(Task task) {
       return _taskSpecificFunctions[task.getValue()];
    }
 
    public final void connectEthernet(EthernetInterface ethernet) {
       _emulatorFunctions.connectEthernet(ethernet);
+   }
+
+   public final void connectSIOBoard(SIOBoard board) {
+      _emulatorFunctions.connectSIOBoard(board);
    }
 
    public final void connectMouse(Mouse mouse) {

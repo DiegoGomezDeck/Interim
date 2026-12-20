@@ -1,5 +1,6 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.microcode.Task;
 import com.consultar.interim.words.Word16Field;
 
 public class EmulatorFunctions implements TaskSpecificFunctions {
@@ -11,7 +12,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final int         SH_COMPLEMENT     = 3;
    private static final short       SOFTWARE_BOOT     = (short) 0100000;
    private static final short       ETHERNET_COMMANDS = (short) 3;
-   private static final int         LREG              = 0;
+   private static final int         MAX_SIO_BOARDS    = 4;
    private static final Word16Field BUS_0             = new Word16Field(15, 1);
    private static final Word16Field BUS_5_TO_7        = new Word16Field(8, 3);
    private static final Word16Field BUS_15            = new Word16Field(0, 1);
@@ -22,13 +23,14 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private static final Word16Field IR_8_TO_9         = new Word16Field(6, 2);
    private static final Word16Field IR_12             = new Word16Field(3, 1);
 
-   private final ControlMemoryConfiguration _configuration;
-   private final Shifter                    _shifter;
-   private final DispatchMemory             _dispatch;
-   private NoEthernetInterface              _noEthernet;
-   private EthernetInterface                _ethernet;
-   private boolean                          _softwareBootRequested;
-   private int                              _sRegisterBank;
+   private final SRegisterFunctions _sRegisters;
+   private final Shifter            _shifter;
+   private final DispatchMemory     _dispatch;
+   private NoEthernetInterface      _noEthernet;
+   private EthernetInterface        _ethernet;
+   private boolean                  _softwareBootRequested;
+   private SIOBoard[]               _sioBoards = new SIOBoard[4];
+   private int                      _sioBoardCount;
 
    private boolean isEmulated(SpecialFunction1 f1) {
       return f1 == EmulatorFunctions.ESRB || f1 == EmulatorFunctions.RSNF || f1 == EmulatorFunctions.STARTF || RAMRelatedFunctions.isRAMRelated(f1);
@@ -107,6 +109,9 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       if ((bus & 0xFFFF) >= 1 && (bus & 0xFFFF) <= (EmulatorFunctions.ETHERNET_COMMANDS & 0xFFFF)) {
          _ethernet.startf(bus);
       }
+      for (int board = 0; board < _sioBoardCount; board++) {
+         _sioBoards[board].startf(bus);
+      }
    }
 
    public static final SpecialFunction1 ESRB           = SpecialFunction1.TASK_SPECIFIC_15;
@@ -122,18 +127,26 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    public static final SpecialFunction2 IDISP          = SpecialFunction2.TASK_SPECIFIC_15;
    public static final SpecialFunction2 ACSOURCE       = SpecialFunction2.TASK_SPECIFIC_16;
 
-   public EmulatorFunctions(ControlMemoryConfiguration configuration, DispatchMemory dispatch) {
-      _configuration         = configuration;
+   public EmulatorFunctions(SRegisterFunctions sRegisters, DispatchMemory dispatch) {
+      _sRegisters            = sRegisters;
       _shifter               = new Shifter();
       _dispatch              = dispatch;
       _noEthernet            = new NoEthernetInterface();
       _ethernet              = _noEthernet;
       _softwareBootRequested = false;
-      _sRegisterBank         = 0;
+      _sioBoardCount         = 0;
    }
 
    public final void connectEthernet(EthernetInterface ethernet) {
       _ethernet = ethernet;
+   }
+
+   public final void connectSIOBoard(SIOBoard board) {
+      if (_sioBoardCount == EmulatorFunctions.MAX_SIO_BOARDS) {
+         throw new RuntimeException("no slot left for another SIO board");
+      }
+      _sioBoards[_sioBoardCount] = board;
+      _sioBoardCount++;
    }
 
    @Override
@@ -155,25 +168,18 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
-      if (instruction.bs() == EmulatorFunctions.LOAD_SLOCATION) {
-         loadableRegisters.loadS(_sRegisterBank, instruction.rsel(), loadableRegisters.m());
-         return Bus.UNDRIVEN;
-      }
-      if (instruction.rsel() == EmulatorFunctions.LREG) {
-         return loadableRegisters.m();
-      }
-      return loadableRegisters.s(_sRegisterBank, instruction.rsel());
+      throw new RuntimeException("the RAM board's S registers are the emulator's task-specific bus sources, as it is a RAM-related task");
    }
 
    @Override
-   public short f1BusSource(final MicroInstruction instruction) {
+   public short busAND(final MicroInstruction instruction) {
       return instruction.f1() == EmulatorFunctions.RSNF ? _ethernet.rsnf() : Bus.UNDRIVEN;
    }
 
    @Override
    public void executeF1(SpecialFunction1 f1, short bus) {
       if (f1 == EmulatorFunctions.ESRB) {
-         _sRegisterBank = _configuration.sRegisterBank(bus);
+         _sRegisters.selectBank(Task.EMULATOR, bus);
       }
       if (f1 == EmulatorFunctions.STARTF) {
          startf(bus);
@@ -220,10 +226,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    public final void clearSoftwareBootRequest() {
       _softwareBootRequested = false;
-   }
-
-   public final void resetSRegisterBank() {
-      _sRegisterBank = 0;
    }
 
    public void dispose() {

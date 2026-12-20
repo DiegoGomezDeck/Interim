@@ -34,8 +34,8 @@ public class CountingTaskSpecificFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short f1BusSource(final MicroInstruction instruction) {
-      return _functions.f1BusSource(instruction);
+   public short busAND(final MicroInstruction instruction) {
+      return _functions.busAND(instruction);
    }
 
    @Override

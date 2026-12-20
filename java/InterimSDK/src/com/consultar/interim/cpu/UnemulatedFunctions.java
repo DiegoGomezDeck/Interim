@@ -19,7 +19,7 @@ public class UnemulatedFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short f1BusSource(final MicroInstruction instruction) {
+   public short busAND(final MicroInstruction instruction) {
       return Bus.UNDRIVEN;
    }
 

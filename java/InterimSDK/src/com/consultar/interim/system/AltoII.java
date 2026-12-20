@@ -29,23 +29,30 @@ import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.microcode.Task;
 import com.consultar.interim.timing.CycleClock;
 import com.consultar.interim.timing.Scheduler;
+import com.consultar.interim.trident.TridentController;
+import com.consultar.interim.trident.TridentInputFunctions;
+import com.consultar.interim.trident.TridentOutputFunctions;
+import com.consultar.interim.trident.TridentPack;
 
 public class AltoII {
 
-   private final MainMemory   _mainMemory;
-   private Processor          _processor;
-   private Scheduler          _scheduler;
-   private DiskController     _diskController;
-   private KSECFunctions      _ksecFunctions;
-   private KWDFunctions       _kwdFunctions;
-   private EthernetController _ethernetController;
-   private EthernetFunctions  _ethernetFunctions;
-   private DisplayController  _displayController;
-   private DWTFunctions       _dwtFunctions;
-   private DHTFunctions       _dhtFunctions;
-   private DVTFunctions       _dvtFunctions;
-   private CURTFunctions      _curtFunctions;
-   private MRTFunctions       _mrtFunctions;
+   private final MainMemory       _mainMemory;
+   private Processor              _processor;
+   private Scheduler              _scheduler;
+   private DiskController         _diskController;
+   private KSECFunctions          _ksecFunctions;
+   private KWDFunctions           _kwdFunctions;
+   private EthernetController     _ethernetController;
+   private EthernetFunctions      _ethernetFunctions;
+   private DisplayController      _displayController;
+   private DWTFunctions           _dwtFunctions;
+   private DHTFunctions           _dhtFunctions;
+   private DVTFunctions           _dvtFunctions;
+   private CURTFunctions          _curtFunctions;
+   private MRTFunctions           _mrtFunctions;
+   private TridentController      _tridentController;
+   private TridentOutputFunctions _tridentOutputFunctions;
+   private TridentInputFunctions  _tridentInputFunctions;
 
    private void connectDevices() {
       _processor.connectEthernet(_ethernetController);
@@ -67,20 +74,23 @@ public class AltoII {
 
    public AltoII(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory, SystemType systemType,
                  ControlMemoryConfiguration controlMemory, DispatchMemory dispatch, int hostAddress) {
-      _mainMemory         = mainMemory;
-      _processor          = new Processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch);
-      _scheduler          = new Scheduler();
-      _diskController     = new DiskController(_scheduler, _processor.priorityEncoder());
-      _ksecFunctions      = new KSECFunctions(_diskController);
-      _kwdFunctions       = new KWDFunctions(_diskController);
-      _ethernetController = new EthernetController(_scheduler, _processor.priorityEncoder(), hostAddress);
-      _ethernetFunctions  = new EthernetFunctions(_ethernetController);
-      _displayController  = new DisplayController(_scheduler, _processor.priorityEncoder());
-      _dwtFunctions       = new DWTFunctions(_displayController);
-      _dhtFunctions       = new DHTFunctions(_displayController);
-      _dvtFunctions       = new DVTFunctions(_displayController);
-      _curtFunctions      = new CURTFunctions(_displayController);
-      _mrtFunctions       = new MRTFunctions(_displayController);
+      _mainMemory             = mainMemory;
+      _processor              = new Processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch);
+      _scheduler              = new Scheduler();
+      _diskController         = new DiskController(_scheduler, _processor.priorityEncoder());
+      _ksecFunctions          = new KSECFunctions(_diskController);
+      _kwdFunctions           = new KWDFunctions(_diskController);
+      _ethernetController     = new EthernetController(_scheduler, _processor.priorityEncoder(), hostAddress);
+      _ethernetFunctions      = new EthernetFunctions(_ethernetController);
+      _displayController      = new DisplayController(_scheduler, _processor.priorityEncoder());
+      _dwtFunctions           = new DWTFunctions(_displayController);
+      _dhtFunctions           = new DHTFunctions(_displayController);
+      _dvtFunctions           = new DVTFunctions(_displayController);
+      _curtFunctions          = new CURTFunctions(_displayController);
+      _mrtFunctions           = new MRTFunctions(_displayController);
+      _tridentController      = new TridentController(_scheduler, _processor.priorityEncoder());
+      _tridentOutputFunctions = new TridentOutputFunctions(_tridentController);
+      _tridentInputFunctions  = new TridentInputFunctions(_tridentController);
       connectDevices();
    }
 
@@ -106,6 +116,17 @@ public class AltoII {
 
    public final void loadPack(DiskUnit unit, DiskPack pack) {
       _diskController.loadPack(unit, pack);
+   }
+
+   public final void connectTrident() {
+      _processor.connectRAMRelated(Task.TRIDENT_OUTPUT, _tridentOutputFunctions);
+      _processor.connectRAMRelated(Task.TRIDENT_INPUT, _tridentInputFunctions);
+      _processor.connectSIOBoard(_tridentController);
+      _tridentController.reset();
+   }
+
+   public final void loadTridentPack(int drive, TridentPack pack) {
+      _tridentController.loadPack(drive, pack);
    }
 
    public final TaskSpecificFunctions taskSpecificFunctions(Task task) {

@@ -85,7 +85,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short f1BusSource(final MicroInstruction instruction) {
+   public short busAND(final MicroInstruction instruction) {
       return DiskFunctions.ALL_ONES;
    }
 

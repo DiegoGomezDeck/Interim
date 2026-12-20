@@ -22,7 +22,7 @@ public class Alto {
    private final MainMemory          _mainMemory;
    private AltoII                    _machine;
 
-   public Alto(PROMImages proms, AltoSystem system, ControlMemoryConfiguration controlMemory) {
+   public Alto(PROMImages proms, AltoSystem system, ControlMemoryConfiguration controlMemory, int hostAddress) {
       _microcode    = new MicroInstructionROM(proms, system.microcodePROMs());
       _constants    = new ConstantROM(proms, system.constantPROMs());
       _dispatchChip = new NewDispatchPROMChip();
@@ -30,7 +30,7 @@ public class Alto {
       _devices      = new InputDevices();
       _dac          = new AudioDAC(_devices);
       _mainMemory   = system.newMainMemory(_dac);
-      _machine      = new AltoII(_microcode, _constants, _mainMemory, system.systemType(), controlMemory, _dispatch, AltoII.DEFAULT_HOST_ADDRESS);
+      _machine      = new AltoII(_microcode, _constants, _mainMemory, system.systemType(), controlMemory, _dispatch, hostAddress);
       _machine.connectMouse(_devices.mouse());
    }
 

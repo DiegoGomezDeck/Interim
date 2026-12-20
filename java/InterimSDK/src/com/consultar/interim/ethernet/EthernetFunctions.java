@@ -60,7 +60,7 @@ public class EthernetFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public short f1BusSource(final MicroInstruction instruction) {
+   public short busAND(final MicroInstruction instruction) {
       if (instruction.f1() == EthernetFunctions.EILFCT) {
          return _controller.lookInputFIFO();
       }
