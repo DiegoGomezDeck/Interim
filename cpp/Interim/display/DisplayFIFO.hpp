@@ -3,14 +3,18 @@
 
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "words/WordFIFO.hpp"
 
 
 class DisplayFIFO {
 private:
+  static const int RAM_WORDS  = 16;
   static const int FULL_WORDS = 12;
 
-  WordFIFO _words;
+  unsigned short _ram[RAM_WORDS];
+  int            _readAddress;
+  int            _writeAddress;
+
+  int count() const;
 
 public:
   DisplayFIFO();

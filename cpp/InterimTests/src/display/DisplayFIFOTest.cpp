@@ -28,13 +28,17 @@ TEST_CASE("DisplayFIFO stops DWT's wakeup at 12 words, as STOPWAKE in the DISPL.
   CHECK(fifo.isFull());
 }
 
-TEST_CASE("DisplayFIFO holds 16 words: a 17th word pushes the oldest out (ContrAlto 2)") {
+TEST_CASE("DisplayFIFO reads empty after a 16th unread word, as its write counter WA comes round to its read counter RA and DISPL.A38 gives MBEMPTY' at WA = RA; the 17th word goes into the RAM cell RA reads next (216339G sheet 8 a36, a37, a38) (unpatched ContrAlto 2 and Interim held 16 words, a 17th pushing the oldest out)") {
   const int   capacity = 16;
   DisplayFIFO fifo;
-  for (int word = 0; word <= capacity; word++) {
+  for (int word = 0; word < capacity; word++) {
     fifo.load((unsigned short) word);
   }
-  CHECK(fifo.take() == 1);
+  CHECK(fifo.isEmpty());
+  CHECK(!fifo.isFull());
+  fifo.load((unsigned short) capacity);
+  CHECK(fifo.take() == capacity);
+  CHECK(fifo.isEmpty());
 }
 
 TEST_CASE("DisplayFIFO clear drops every word") {
@@ -54,5 +58,19 @@ TEST_CASE("DisplayFIFO restored from a snapshot hands out the words it held when
   SnapshotCopy::copy(saved, &restored);
   CHECK(restored.take() == first);
   CHECK(restored.take() == second);
+  CHECK(restored.isEmpty());
+}
+
+TEST_CASE("DisplayFIFO restored from a snapshot taken after a 16th unread word reads empty and then the word that comes next, as the one saved, since the RAM and its counters RA and WA are saved (216339G sheet 8 a36, a37, a38)") {
+  const int   capacity = 16;
+  DisplayFIFO saved;
+  DisplayFIFO restored;
+  for (int word = 0; word < capacity; word++) {
+    saved.load((unsigned short) word);
+  }
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.isEmpty());
+  restored.load((unsigned short) capacity);
+  CHECK(restored.take() == capacity);
   CHECK(restored.isEmpty());
 }

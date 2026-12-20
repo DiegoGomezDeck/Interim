@@ -346,7 +346,7 @@ TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT a
 
 TEST_CASE("DisplayController empties the FIFO before it decides DWT's wakeup at the end of a scanline, so a FIFO full at the 38th word still wakes DWT: the hardware sets the buffer empty and clears the DWT block flip-flop at the beginning of horizontal retrace (manual 4.2), as PROM DISPL.A63 empties it in state 37 and DWT wakes from state 0 (ContrAlto 2 checks the wakeup before it clears the buffer)") {
   const int  lastWordCycle = FIRST_WORD_CYCLE + 173;
-  const int  fullWords     = 16;
+  const int  fullWords     = 12;
   DisplayRig rig;
   rig.runTo(lastWordCycle - 2);
   for (int word = 0; word < fullWords; word++) {
