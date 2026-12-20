@@ -5,10 +5,15 @@
 
 #import <XCTest/XCTest.h>
 
+#include "FrameBufferScreen.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
+#include "disk/DiskUnit.hpp"
+#include "files/DiskPackFile.hpp"
+#include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "hashing/FNV1a.hpp"
+#include "system/Alto.hpp"
 
 #include <set>
 #include <string>
@@ -17,7 +22,6 @@ static const double       STEP_MILLIS           = 50;
 static const int          STEPS_TO_EXECUTIVE    = 204;
 static const long long    EXECUTIVE_CYCLES      = 60000000;
 static const long long    PACER_ROUNDING_CYCLES = 1;
-static const unsigned int CONTRALTO_2_EXECUTIVE = 0xF18CF414u;
 
 static const int          IDLE_STEPS            = 40;
 static const int          TYPING_STEPS          = 20;
@@ -132,14 +136,21 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertEqualObjects(interim.panelInfoView().statusLabel.text, interim.infoView().statusLabel.text);
 }
 
-- (void)testBootsXmsmallToTheSameExecutiveFrameAsContrAlto2 {
-  SteppedInterim_iOS interim(xmsmallRun());
+- (void)testBootsXmsmallToTheFrameTheCoreAltoShowsAfterAsManyCyclesWhereTheDisplayAcceptanceTestReadsTheExecutiveBanner {
+  const Run          run = xmsmallRun();
+  SteppedInterim_iOS interim(run);
   interim.step();
   for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
     interim.stepAfter(STEP_MILLIS);
   }
   XCTAssertEqualWithAccuracy(interim.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
-  XCTAssertEqual(frameHash(interim.screen()), CONTRALTO_2_EXECUTIVE);
+  const PROMImageFiles proms(InterimBundle::promFolder());
+  DiskPackFile         pack(run.drive0In(InterimBundle::restrictedFolder()));
+  Alto                 alto(&proms, &run.system(), &run.controlMemory());
+  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.run((int) interim.cycles());
+  const FrameBufferScreen core(&alto.frameBuffer());
+  XCTAssertEqual(frameHash(interim.screen()), frameHash(&core));
 }
 
 - (void)testShowsTheCursorAtTheSamePlaceAfterALongMoveOrManySmallOnesOrFollowingAPointThere {
@@ -152,6 +163,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
       interim->stepAfter(STEP_MILLIS);
     }
   }
+  const unsigned int executive = frameHash(longMove.screen());
   longMove.input()->mouseMoved(SMALL_MOVES * 5, SMALL_MOVES * 3);
   for (int move = 0; move < SMALL_MOVES; move++) {
     smallMoves.input()->mouseMoved(5, 3);
@@ -162,7 +174,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
     longMove.stepAfter(STEP_MILLIS);
     smallMoves.stepAfter(STEP_MILLIS);
   }
-  XCTAssertNotEqual(frameHash(longMove.screen()), CONTRALTO_2_EXECUTIVE);
+  XCTAssertNotEqual(frameHash(longMove.screen()), executive);
   XCTAssertEqual(frameHash(smallMoves.screen()), frameHash(longMove.screen()));
   XCTAssertEqual(frameHash(followed.screen()), frameHash(longMove.screen()));
 }
