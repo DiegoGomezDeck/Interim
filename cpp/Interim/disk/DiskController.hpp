@@ -9,6 +9,7 @@
 #include "disk/DiskSeclate.hpp"
 #include "disk/DiskSectorPulse.hpp"
 #include "disk/DiskSTSKENA.hpp"
+#include "disk/DiskWAKEKWDT.hpp"
 #include "disk/DiskSeekEnd.hpp"
 #include "disk/DiskStrobon.hpp"
 #include "disk/DiskUnit.hpp"
@@ -27,6 +28,7 @@ class DiskController {
 private:
   static const int            WORD_BITS           = 16;
   static const long long      STSKENA_NANOSECONDS = 2 * AltoTiming::CYCLE_NANOSECONDS;
+  static const long long      WAKEKWD_NANOSECONDS = AltoTiming::CYCLE_NANOSECONDS;
   static const long long      SECLATE_NANOSECONDS = 86000;
   static const long long      READY_NANOSECONDS   = 2070000;
   static const long long      ADDRACK_NANOSECONDS = 35000;
@@ -72,6 +74,7 @@ private:
   DiskSeekEnd            _drive1SeekEnd;
   DiskStrobon            _strobonTime;
   DiskSTSKENA            _stskenaTime;
+  DiskWAKEKWDT           _wakekwdtTime;
   DiabloDrive            _drive0;
   DiabloDrive            _drive1;
   DiabloDrive*           _selectedDrive;
@@ -210,6 +213,8 @@ public:
   void endSeek(DiskUnit unit);
 
   void clockSTSKENA();
+
+  void clockWAKEKWDT();
 
   void saveTo(SnapshotWriter* writer) const;
 

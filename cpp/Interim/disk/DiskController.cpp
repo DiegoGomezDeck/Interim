@@ -28,6 +28,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _drive1SeekEnd(),
   _strobonTime(),
   _stskenaTime(),
+  _wakekwdtTime(),
   _drive0(),
   _drive1(),
   _selectedDrive(&_drive0),
@@ -74,6 +75,7 @@ void DiskController::addEventsTo(ScheduledEvents* events) {
   events->add(&_drive1SeekEnd);
   events->add(&_strobonTime);
   events->add(&_stskenaTime);
+  events->add(&_wakekwdtTime);
 }
 
 void DiskController::reset() {
@@ -86,6 +88,7 @@ void DiskController::reset() {
   _drive1SeekEnd.connect(this, DiskUnit::DP1);
   _strobonTime.connect(this);
   _stskenaTime.connect(this);
+  _wakekwdtTime.connect(this);
   setSTSKENA();
   sampleREADY();
   _scheduler->schedule(&_sectorPulse, 0);
@@ -318,6 +321,12 @@ void DiskController::clockSTSKENA() {
   setSTSKENA();
 }
 
+void DiskController::clockWAKEKWDT() {
+  if (!_wdinhib) {
+    _wakeups->assertWakeup(Task::KWD);
+  }
+}
+
 void DiskController::setSTSKENA() {
   _wakeups->assertWakeup(Task::KSEC);
 }
@@ -364,7 +373,7 @@ void DiskController::spinDisk() {
     startRecordWrite();
   }
   if (wakeup) {
-    _wakeups->assertWakeup(Task::KWD);
+    _scheduler->reschedule(&_wakekwdtTime, WAKEKWD_NANOSECONDS);
   }
 }
 
