@@ -26,9 +26,11 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
 - Two Diablo 31 or 44 drives
 - Display, cursor, keyboard, mouse and keyset
 - Audio DAC at 177776B (the Smalltalk-72 Music System)
-- Ethernet controller, with an in-process hub and ContrAlto's UDP encapsulation; `./alto-run.sh` plugs a run's Alto into
-  ContrAlto 2's UDP cable (broadcasts on port 42424), the iOS app into a cable of unicast links to the other Interims
-  on its local network, found by Bonjour (see iOS/README.md, Ethernet), the web not yet
+- Ethernet controller, word by word at the cable's rate: an in-process `EthernetHub`, a timed cable stepped once per
+  microcycle, with carrier, deferral and collisions the microcode backs off from; ContrAlto's UDP encapsulation
+  carries whole packets, without collisions; `./alto-run.sh` plugs a run's Alto into ContrAlto 2's UDP cable
+  (broadcasts on port 42424), the iOS app into a cable of unicast links to the other Interims on its local network,
+  found by Bonjour (see iOS/README.md, Ethernet), the web not yet
 - Trident and Orbit: a STARTF to them answers as an Alto with no such device attached
 
 ## Design

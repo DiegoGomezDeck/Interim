@@ -20,7 +20,10 @@ Babel converts only `cpp/Interim`, so it never sees this folder, and the code he
   POSIX UDP socket: it sends the `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
   `receivePending()` between cycles, delivers the packets waiting on the socket, without threads, dropping its own.
   It makes its socket calls through `SocketCalls` (the POSIX ones), so a test can give it calls that fail. It is the
-  `EthernetCable` of `cpp/InterimHost` a session plugs into. `BroadcastInterface` is the interface of this machine whose
+  `EthernetCable` of `cpp/InterimHost` a session plugs into. The controller reaches the cable through a
+  `PacketTransceiver` (`cpp/Interim`), which sends a packet once the encoder has sent its last word and plays a
+  received one word by word at the cable's rate: across devices the packets stay whole, store-and-forward, so Altos on
+  different devices never collide, as on ContrAlto. `BroadcastInterface` is the interface of this machine whose
   IPv4 address and subnet broadcast the cable uses, as ContrAlto 2 broadcasts on one interface's subnet: the one named,
   or the first that is up and broadcasts, never the loopback. `PacketTrace` (Decorator of an `EthernetCable`) writes and
   flushes a line of each packet sent and received: `sent to 0 from 101, type 1000, 13 words`, hosts and type in octal.

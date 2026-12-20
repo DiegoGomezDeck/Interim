@@ -49,7 +49,9 @@ host shares (`cpp/InterimHost`), with
   cycles RDRAM and WRTRAM take. The verdicts of DMT and MADTEST in `AltoIIDiagnosticsTest`, which test the control RAM
   with WRTRAM and RDRAM, are the Xerox diagnostics' own result checks of the same clock stop.
   `AltoIIEthernetTest` puts two Alto IIs on an `EthernetHub` and Ethernet-boots one from a packet the other's microcode
-  sends (manual 3.3, 7.1). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
+  sends (manual 3.3, 7.1), the Altos, the boot station and the hub stepped in turns of one microcycle; two Altos whose
+  transmitters start in the same microcycle collide, back off as their microcode does and both get their packets
+  through (manual 7.2, 7.3). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
   the activity counters (`cpp/Interim/activity/`) and checks, with `AltoIIHashes`, that the processor's state at every
   cycle and the memory are those of the same boot undecorated, and that every cycle is counted once.
 - `src/acceptance/WebRunsTest.cpp`: `RunCatalogue` reads every run of `Emscripten/InterimAppEmscripten/html/runs/`.
