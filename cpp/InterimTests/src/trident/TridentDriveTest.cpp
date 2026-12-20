@@ -1,6 +1,10 @@
 #include "doctest.h"
 
 #include "fakes/TridentPackFake.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentDrive.hpp"
 #include "trident/TridentGeometry.hpp"
@@ -241,4 +245,53 @@ TEST_CASE("TridentDrive writes a word of a sector's header, label or data at the
   drive.setHead(7);
   drive.write(3, DiskRecord::DATA, 1023, 0123456);
   CHECK(pack.read(0, 7, 3, DiskRecord::DATA, 1023) == 0123456);
+}
+
+class TridentDriveRig {
+public:
+  TridentPackFake pack;
+  Scheduler       scheduler;
+  TridentDrive    drive;
+  ScheduledEvents events;
+
+  TridentDriveRig() :
+  pack(TridentGeometry::T80),
+  scheduler(),
+  drive(&scheduler),
+  events()
+  {
+    drive.loadPack(&pack);
+    drive.addEventsTo(&events);
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    scheduler.saveTo(writer, &events);
+    drive.saveTo(writer);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    scheduler.restoreFrom(reader, &events);
+    drive.restoreFrom(reader);
+  }
+};
+
+TEST_CASE("TridentDrive restored from a snapshot with its Scheduler has its cylinder, head, Device Check and Head Overflow as saved, and ends the seek under way when its seek end fires") {
+  TridentDriveRig saved;
+  TridentDriveRig restored;
+  saved.drive.setCylinder(1);
+  run(saved.scheduler, ONE_TRACK_SEEK_CYCLES);
+  saved.drive.setHead(3);
+  saved.drive.setHead(99);
+  saved.drive.setCylinder(11);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.drive.cylinder() == 1);
+  CHECK(restored.drive.head() == 3);
+  CHECK(restored.drive.hasDeviceCheck());
+  CHECK(restored.drive.hasHeadOverflow());
+  CHECK(restored.drive.isNotReady());
+  run(saved.scheduler, TEN_TRACKS_SEEK_CYCLES);
+  run(restored.scheduler, TEN_TRACKS_SEEK_CYCLES);
+  CHECK(restored.drive.cylinder() == 11);
+  CHECK_FALSE(restored.drive.isNotReady());
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }

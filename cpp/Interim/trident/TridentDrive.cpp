@@ -138,3 +138,26 @@ unsigned short TridentDrive::read(int sector, DiskRecord record, int word) const
 void TridentDrive::write(int sector, DiskRecord record, int word, unsigned short value) {
   _pack->write(_cylinder, _head, sector, record, word, value);
 }
+
+void TridentDrive::addEventsTo(ScheduledEvents* events) {
+  events->add(&_seekEnd);
+}
+
+void TridentDrive::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt(_cylinder);
+  writer->writeInt(_destinationCylinder);
+  writer->writeBool(_seeking);
+  writer->writeInt(_head);
+  writer->writeBool(_deviceCheck);
+  writer->writeBool(_headOverflow);
+}
+
+void TridentDrive::restoreFrom(SnapshotReader* reader) {
+  _cylinder            = reader->readInt();
+  _destinationCylinder = reader->readInt();
+  _seeking             = reader->readBool();
+  _head                = reader->readInt();
+  _deviceCheck         = reader->readBool();
+  _headOverflow        = reader->readBool();
+  _seekEnd.connect(this);
+}

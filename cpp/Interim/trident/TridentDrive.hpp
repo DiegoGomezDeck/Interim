@@ -2,6 +2,9 @@
 #define TridentDrive_hpp
 
 #include "disk/DiskRecord.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentPack.hpp"
 #include "trident/TridentSeekEnd.hpp"
@@ -69,6 +72,12 @@ public:
   unsigned short read(int sector, DiskRecord record, int word) const;
 
   void write(int sector, DiskRecord record, int word, unsigned short value);
+
+  void addEventsTo(ScheduledEvents* events);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 
