@@ -28,6 +28,8 @@ private:
 
   int selectedAddress() const;
 
+  void store(int address, unsigned int word);
+
 public:
   explicit ControlRAM(const ControlMemoryConfiguration* configuration);
 

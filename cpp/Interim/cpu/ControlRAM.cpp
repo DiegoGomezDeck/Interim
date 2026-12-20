@@ -50,10 +50,13 @@ void ControlRAM::write(unsigned short high, unsigned short low) {
     return;
   }
   const unsigned int highHalf = high;
-  const int          address  = selectedAddress();
+  store(selectedAddress(), ((highHalf << HALFWORD_BITS) | low) ^ MicroInstruction::INVERTED_BITS);
+}
+
+void ControlRAM::store(int address, unsigned int word) {
   delete _instructions[address];
-  _words[address]        = ((highHalf << HALFWORD_BITS) | low) ^ MicroInstruction::INVERTED_BITS;
-  _instructions[address] = new MicroInstruction(_words[address]);
+  _words[address]        = word;
+  _instructions[address] = new MicroInstruction(word);
 }
 
 int ControlRAM::selectedAddress() const {
