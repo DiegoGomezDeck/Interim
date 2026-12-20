@@ -5,24 +5,44 @@
 
 
 MemoryErrorLogic::MemoryErrorLogic() :
+  _noPARTWakeup(),
+  _partWakeup(&_noPARTWakeup),
   _mear(0),
   _mesr(NO_ERROR),
   _mecr(ALL_ONES),
-  _error(false)
+  _error(false),
+  _wakesPART(false)
 {
 }
 
+void MemoryErrorLogic::connectPARTWakeup(PARTWakeup* wakeup) {
+  _partWakeup = wakeup;
+}
+
 void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord, unsigned short checkBits) {
+  const int  syndrome    = HammingCode::syndrome(doubleWord, checkBits);
+  const bool parityError = HammingCode::parityError(doubleWord, checkBits);
+  const bool failed      = syndrome != NO_SYNDROME || parityError;
+  _wakesPART             = failed && wakesPARTOn(parityError);
   if (_error) {
     return;
   }
-  _mear                  = Word16::fromInt(address);
-  const int  syndrome    = HammingCode::syndrome(doubleWord, checkBits);
-  const bool parityError = HammingCode::parityError(doubleWord, checkBits);
-  if (syndrome != NO_SYNDROME || parityError) {
+  _mear = Word16::fromInt(address);
+  if (failed) {
     _error = true;
     _mesr  = errorStatus(checkBits, parityError, syndrome, bank);
   }
+}
+
+bool MemoryErrorLogic::wakesPARTOn(bool parityError) const {
+  return (_mecr & (parityError ? SINGLE_BIT_WAKEUP : DOUBLE_BIT_WAKEUP)) == 0;
+}
+
+void MemoryErrorLogic::clockWAKEPART() {
+  if (_wakesPART) {
+    _partWakeup->wakePART();
+  }
+  _wakesPART = false;
 }
 
 unsigned short MemoryErrorLogic::errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank) {

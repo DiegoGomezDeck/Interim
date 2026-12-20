@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/PARTWakeupSpy.hpp"
 #include "memory/HammingCode.hpp"
 #include "memory/MemoryBoards.hpp"
 #include "memory/XMMainMemory.hpp"
@@ -273,4 +274,47 @@ TEST_CASE("XMMainMemory merges a store with the other word of the double word as
   memory.write(even, storedWord);
   CHECK(memory.read(odd) == failedWord);
   CHECK(memory.boards()->readCheckBits(even) == HammingCode::checkBits(asStored));
+}
+
+TEST_CASE("XMMainMemory wakes PART at T4 of a reference with a single-bit error only if MECR[12] is zero and of one with a double-bit error only if MECR[13] is zero (manual 5.5; AIM 217173G sheet 11 WAKEPART)") {
+  const int            mecr           = 0177026;
+  const unsigned short allOnes        = 0177777;
+  const unsigned short singleBitWakes = 0177767;
+  const unsigned short doubleBitWakes = 0177773;
+  const int            single         = 01234;
+  const int            doubled        = 02344;
+  const unsigned short word           = 0123456;
+  const unsigned short bit5           = 0002000;
+  const unsigned short bits5And6      = 0003000;
+  PARTWakeupSpy        part;
+  XMMainMemory         memory(&NO_DEVICES);
+  memory.connectPARTWakeup(&part);
+  memory.write(single, word);
+  memory.write(doubled, word);
+  memory.boards()->write(single, word ^ bit5);
+  memory.boards()->write(doubled, word ^ bits5And6);
+  memory.reference(single, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 0);
+  memory.write(mecr, singleBitWakes);
+  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 0);
+  memory.reference(single, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  CHECK(part.wakeups() == 0);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 1);
+  memory.write(mecr, doubleBitWakes);
+  memory.reference(single, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 1);
+  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 2);
+  memory.write(mecr, allOnes);
+  memory.reference(doubled, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.clockWAKEPART();
+  CHECK(part.wakeups() == 2);
 }

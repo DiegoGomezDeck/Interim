@@ -5,6 +5,7 @@
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryBoards.hpp"
 #include "memory/MemoryErrorLogic.hpp"
+#include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
 
 
@@ -61,6 +62,10 @@ public:
   void resetBankRegisters();
 
   void reference(int address, Task task, bool extended, bool refresh);
+
+  void clockWAKEPART();
+
+  void connectPARTWakeup(PARTWakeup* wakeup);
 
   MemoryBoards* boards();
 

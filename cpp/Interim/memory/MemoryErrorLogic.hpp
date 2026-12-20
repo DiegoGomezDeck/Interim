@@ -1,6 +1,9 @@
 #ifndef MemoryErrorLogic_hpp
 #define MemoryErrorLogic_hpp
 
+#include "memory/NoPARTWakeup.hpp"
+#include "memory/PARTWakeup.hpp"
+
 
 class MemoryErrorLogic {
 private:
@@ -14,18 +17,29 @@ private:
   static const int            SYNDROME_SHIFT     = 2;
   static const unsigned short ALL_ONES           = 0177777;
   static const unsigned short ERROR_CORRECTION   = 0000002;
+  static const unsigned short SINGLE_BIT_WAKEUP  = 0000010;
+  static const unsigned short DOUBLE_BIT_WAKEUP  = 0000004;
 
+  NoPARTWakeup   _noPARTWakeup;
+  PARTWakeup*    _partWakeup;
   unsigned short _mear;
   unsigned short _mesr;
   unsigned short _mecr;
   bool           _error;
+  bool           _wakesPART;
 
   static unsigned short errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank);
+
+  bool wakesPARTOn(bool parityError) const;
 
 public:
   MemoryErrorLogic();
 
+  void connectPARTWakeup(PARTWakeup* wakeup);
+
   void reference(int address, int bank, unsigned int doubleWord, unsigned short checkBits);
+
+  void clockWAKEPART();
 
   unsigned short readMEAR() const;
 

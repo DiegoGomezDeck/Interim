@@ -104,6 +104,14 @@ void XMMainMemory::reference(int address, Task task, bool extended, bool refresh
   _errorLogic.reference(address, bank(task, extended), _boards.readDoubleWord(location), _boards.readCheckBits(location));
 }
 
+void XMMainMemory::clockWAKEPART() {
+  _errorLogic.clockWAKEPART();
+}
+
+void XMMainMemory::connectPARTWakeup(PARTWakeup* wakeup) {
+  _errorLogic.connectPARTWakeup(wakeup);
+}
+
 MemoryBoards* XMMainMemory::boards() {
   return &_boards;
 }
