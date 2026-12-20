@@ -30,12 +30,13 @@ SCRIPT
 buildInterimTestsTree() {
    local tests="${SANDBOX}/repo/cpp/InterimTests"
    mkdir -p "${tests}/src" "${tests}/third-party/doctest" "${SANDBOX}/repo/cpp/Interim" "${SANDBOX}/repo/cpp/InterimPlatform" \
-      "${SANDBOX}/repo/cpp/InterimHost"
+      "${SANDBOX}/repo/cpp/InterimHost" "${SANDBOX}/repo/cpp/InterimShared"
    cp "${ROOT}/cpp/InterimTests/Makefile" "${tests}/"
    : > "${SANDBOX}/repo/cpp/warning-flags.rsp"
    echo 'int core() { return 0; }' > "${SANDBOX}/repo/cpp/Interim/Core.cpp"
    echo 'int platform() { return 0; }' > "${SANDBOX}/repo/cpp/InterimPlatform/Platform.cpp"
    echo 'int sharedHost() { return 0; }' > "${SANDBOX}/repo/cpp/InterimHost/SharedHost.cpp"
+   echo 'int sharedRuns() { return 0; }' > "${SANDBOX}/repo/cpp/InterimShared/SharedRuns.cpp"
    echo 'int main() { return 0; }' > "${tests}/main.cpp"
    echo 'int test() { return 0; }' > "${tests}/src/Test.cpp"
 }
@@ -44,11 +45,13 @@ buildEmscriptenTree() {
    local emscripten="${SANDBOX}/repo/Emscripten"
    local acceptance="${SANDBOX}/repo/cpp/InterimTests/src/acceptance"
    local hostTests="${SANDBOX}/repo/cpp/InterimTests/src/host"
-   mkdir -p "${emscripten}/InterimEmscripten/InterimEmscripten" "${emscripten}/test/unit" "${acceptance}" "${hostTests}"
+   local sharedTests="${SANDBOX}/repo/cpp/InterimTests/src/shared"
+   mkdir -p "${emscripten}/InterimEmscripten/InterimEmscripten" "${emscripten}/test/unit" "${acceptance}" "${hostTests}" "${sharedTests}"
    cp "${ROOT}/Emscripten/Makefile" "${emscripten}/"
    echo 'int host() { return 0; }' > "${emscripten}/InterimEmscripten/InterimEmscripten/Host.cpp"
    echo 'int unit() { return 0; }' > "${emscripten}/test/unit/UnitTest.cpp"
    echo 'int sharedHostTest() { return 0; }' > "${hostTests}/SharedHostTest.cpp"
+   echo 'int sharedRunsTest() { return 0; }' > "${sharedTests}/SharedRunsTest.cpp"
    for resources in InterimResources AltoIIPROMs AltoIIDisks NewDispatchPROMFile; do
       echo "int ${resources}() { return 0; }" > "${acceptance}/${resources}.cpp"
    done
@@ -101,28 +104,34 @@ buildInterimTestsTree
 compilationsBuilding CXX="${SANDBOX}/compiler" > /dev/null
 assertEquals "0" "$(compilationsBuilding CXX="${SANDBOX}/compiler")" \
    "InterimTests compiles nothing again when no source and no flag changed"
-assertEquals "5" "$(compilationsBuilding CXX="${SANDBOX}/otherCompiler")" \
+assertEquals "6" "$(compilationsBuilding CXX="${SANDBOX}/otherCompiler")" \
    "InterimTests compiles every source again when the compiler or its flags changed, with no ./clean.sh"
 assertEquals "1" "$(compiled InterimHost/SharedHost.cpp)" \
    "InterimTests compiles the host code shared by every host, cpp/InterimHost"
+assertEquals "1" "$(compiled InterimShared/SharedRuns.cpp)" \
+   "InterimTests compiles the runs code shared by every host and the Java SDK, cpp/InterimShared"
 
 buildEmscriptenTree
 emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler" > /dev/null
 assertEquals "0" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler")" \
    "the Emscripten library compiles nothing again when no source and no flag changed"
-assertEquals "4" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/otherCompiler")" \
+assertEquals "5" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/otherCompiler")" \
    "the Emscripten library compiles every source again when em++ or its flags changed, with no ./clean.sh"
 assertEquals "1" "$(compiled InterimHost/SharedHost.cpp)" \
    "the Emscripten library compiles the host code shared by every host, cpp/InterimHost"
+assertEquals "1" "$(compiled InterimShared/SharedRuns.cpp)" \
+   "the Emscripten library compiles the runs code shared by every host and the Java SDK, cpp/InterimShared"
 
 UNIT_TESTS="../build/InterimEmscripten/release/unit-native/InterimEmscriptenUnitTests"
 emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler" > /dev/null
 assertEquals "0" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler")" \
    "the host's native unit tests compile nothing again when no source and no flag changed"
-assertEquals "6" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/otherCompiler")" \
+assertEquals "8" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/otherCompiler")" \
    "the host's native unit tests compile every source again when the compiler or its flags changed, with no ./clean.sh"
 assertEquals "1 1" "$(compiled InterimHost/SharedHost.cpp) $(compiled src/host/SharedHostTest.cpp)" \
    "the host's unit tests compile the shared host code, cpp/InterimHost, and its tests, cpp/InterimTests/src/host"
+assertEquals "1 1" "$(compiled InterimShared/SharedRuns.cpp) $(compiled src/shared/SharedRunsTest.cpp)" \
+   "the host's unit tests compile the shared runs code, cpp/InterimShared, and its tests, cpp/InterimTests/src/shared"
 assertEquals "0" "$(compiled src/acceptance/)" \
    "the host's unit tests compile nothing from the acceptance tests, cpp/InterimTests/src/acceptance"
 

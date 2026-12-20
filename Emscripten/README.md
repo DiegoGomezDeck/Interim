@@ -7,6 +7,9 @@ This folder is outside `cpp/`, so Babel never converts it.
 
 ## Layout (after g3m's `Emscripten/`)
 
+- `../cpp/InterimShared/`: the runs every host and the Java SDK share (`Run`, `RunJSON`, `RunCatalogue`,
+  `RunSelection`, `RunText`), tested natively by `cpp/InterimTests` (`src/shared/`) and in Chrome by this folder's
+  doctest suite.
 - `../cpp/InterimHost/`: the host code every host shares (web, iOS, Java), plain C++ with no browser API, tested
   natively by `cpp/InterimTests` (`src/host/`) and in Chrome by this folder's doctest suite (see its README):
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
@@ -54,7 +57,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
   images smooth, and texts outside a panel sit on a `.caption`),
   `html/MarkedText.js` (shows the commands of a run's description and help in monospace), `html/RunSelection.js` (the
-  runs the launcher shows, featured or all, as `RunSelection` in `cpp/InterimHost`), `html/favicon.ico` and
+  runs the launcher shows, featured or all, as `RunSelection` in `cpp/InterimShared`), `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon) and `html/runs/` (the run
   files); the build writes `runs/index.json`

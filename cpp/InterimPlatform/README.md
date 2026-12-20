@@ -9,7 +9,7 @@ Babel converts only `cpp/Interim`, so it never sees this folder, and the code he
   as a `.dsk`). `TridentPackFile` is the `TridentPack` of a `.dsk80` (T-80) or `.dsk300` (T-300) image, as ContrAlto 2
   lays it out (2074 bytes a sector), refusing an image of any other size, or a blank pack of a `TridentGeometry`.
   `RunFolderFiles` is the `RunFolder` of a folder of run files and `LocalResourceFiles` the
-  `ResourceFiles` that look at the device's files (`cpp/InterimHost`'s `RunCatalogue`, `Run`).
+  `ResourceFiles` that look at the device's files (`cpp/InterimShared`'s `RunCatalogue`, `Run`).
 - `listing/`: `AltoFileListing` writes the files of an `AltoFileSystem` (`cpp/Interim/filesystem/`) one per line,
   `name,bytes,created,written`, the times as ISO 8601 in UTC or empty when never set, in SysDir's order. `DskLs` is
   the `dsk-ls` command: it lists the `.dsk` it is given, or tells on its error stream how to use it or why it cannot.
@@ -40,4 +40,4 @@ Babel converts only `cpp/Interim`, so it never sees this folder, and the code he
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the
-interfaces they implement from `cpp/InterimHost` (`-I cpp/InterimHost`), as every host already builds with it.
+interfaces they implement from `cpp/InterimShared` (`-I cpp/InterimShared`), as every host already builds with it.

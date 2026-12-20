@@ -44,8 +44,9 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
 | Folder | What |
 |---|---|
 | `cpp/Interim` | The core, the only code Babel converts |
+| [`cpp/InterimShared`](cpp/InterimShared/README.md) | The runs every host and the Java SDK share: the run file, its JSON and the run lists |
 | [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
-| [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, runs, input pacing, activity, panel layout |
+| [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, input pacing, activity, panel layout |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
 | `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`) |
 | [`Emscripten`](Emscripten/README.md) | The web host and its run files |

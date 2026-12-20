@@ -1,0 +1,28 @@
+# InterimShared
+
+The runs every host and the Java SDK share: what a run file says and the lists of runs a host shows. Written in the
+subset of C++ Babel converts, as `cpp/Interim` is; it includes nothing from the core, the platform code or the hosts.
+
+- `RunCatalogue`: the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/InterimPlatform` reads a folder on the
+  device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without `index.json`; a run it
+  cannot read is left out and its reason is in `problems()`.
+- `RunJSON` reads a run file (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, flat)
+  into a `Run` with the web's defaults (`Alto II XM`, `1K`, host address 42B, no cable, not featured) and refuses with
+  alto.html's words one that is not JSON, has no `drive0`, names an unknown `system` or `controlRAM`, says a
+  `hostAddress` that is not 1 to 3 octal digits from 1 to 375, an `ethernet` other than `none` (the default) or `udp`,
+  says a `featured` other than true or false, or `commands` that are not a list of objects, each with a `label` and a
+  `text`, both strings and not empty. A
+  `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
+  turns into RETURN, so a host types it with its paste.
+- `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
+  once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
+  featured run it shows them all and there is nothing to toggle.
+- A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `screenshotIn`) and asks
+  `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device) whether it is available. It keeps its `system`
+  and `controlRAM` as the names the file gives; `SystemName` and `ControlRAMSize` in `cpp/InterimHost` turn them into
+  the core's objects. `RunText` details a run as the web launcher's chips do.
+- `SharedConversions`: the only casts that lose bits, as `words/Conversions` is in the core, between the `int` indexes
+  the classes count with and the `size_t` of the standard containers, and between a `char` and its code.
+
+Used by `cpp/InterimTests` (its tests are in `src/shared/`), by the Emscripten host and by the iOS app. The folder is
+flat, and so is its include root (`-I cpp/InterimShared`): `#include "RunJSON.hpp"`.

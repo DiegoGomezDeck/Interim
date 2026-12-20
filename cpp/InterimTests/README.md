@@ -1,14 +1,14 @@
 # InterimTests
 
-C++ unit tests of Interim (`cpp/Interim`), of its platform code (`cpp/InterimPlatform`) and of the host code every
-host shares (`cpp/InterimHost`), with
+C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/InterimShared`), of its platform code
+(`cpp/InterimPlatform`) and of the host code every host shares (`cpp/InterimHost`), with
 [doctest](third-party/doctest/VERSION.txt). This folder is a sibling of `cpp/Interim`, so Babel never sees it.
 
 ## Run
 
 - Xcode: open `xcode/InterimTests.xcodeproj`, Product > Test (⌘U). The test scheme has Address and Undefined
   Behavior sanitizers on. Failures appear at their line; the full report is in the console.
-  `cpp/Interim`, `cpp/InterimPlatform`, `cpp/InterimHost`, `src/` and `xcode/adapter/` are synchronized folders: new files appear and
+  `cpp/Interim`, `cpp/InterimShared`, `cpp/InterimPlatform`, `cpp/InterimHost`, `src/` and `xcode/adapter/` are synchronized folders: new files appear and
   build with no project change.
 - Command line (macOS, Linux): `make` (debug, AddressSanitizer and UndefinedBehaviorSanitizer on),
   `make MODE=release`, `make test ARGS='-tc="Word16*"'` for a subset (`ARGS=--help` lists doctest's options).
@@ -23,8 +23,8 @@ host shares (`cpp/InterimHost`), with
 - `src/<folder>/<Class>Test.cpp`: the tests, mirroring the folders of `cpp/Interim`.
 - `src/fakes/`: test doubles shared by several tests. `src/platform/`: the tests of `cpp/InterimPlatform`
   (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1), and the PNG writer the acceptance tests use (`FrameBufferPNGFile`, `PNGEncoder`).
-- `src/host/`: the tests of `cpp/InterimHost`. The Emscripten host's doctest suite builds them too, so they also run
-  in Chrome (`./test-wasm.sh`).
+- `src/host/`: the tests of `cpp/InterimHost`, and `src/shared/` those of `cpp/InterimShared`. The Emscripten host's
+  doctest suite builds both, so they also run in Chrome (`./test-wasm.sh`).
 - `src/acceptance/`: tests on the real Alto II PROM images, in doctest's `acceptance` suite (`TEST_SUITE_BEGIN`). The
   unit tests in the other folders run on fakes and include nothing from it. The acceptance tests look for the images in
   `resources/` at the repository root

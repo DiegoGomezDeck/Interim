@@ -172,7 +172,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 ## Layout
 
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
-  (`cpp/InterimHost`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
+  (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it; as the `AltoViewControllerDelegate`
   it stops it and shows the list again when Runs is confirmed. `Interim_iOS` is the `InterimSessionHost` that runs an
   `InterimSession` (`cpp/InterimHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,

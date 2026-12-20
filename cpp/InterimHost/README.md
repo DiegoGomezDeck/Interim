@@ -79,18 +79,12 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
 - Activity: `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the manual's title of each task), `ActivityJSON` (one frame
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
-- Runs: `RunCatalogue`, the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/InterimPlatform` reads a
-  folder on the device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without
-  `index.json`; a run it cannot read is left out and its reason is in `problems()`. `RunJSON` reads a run file
-  (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, flat) into a `Run` with the web's defaults (`Alto II XM`, `1K`,
-  host address 42B, no cable, not featured) and refuses with alto.html's words one that is not JSON, has no `drive0`, names an unknown `system` or
-  `controlRAM`, says a `hostAddress` that is not 1 to 3 octal digits from 1 to 375, an `ethernet` other than `none` (the default) or `udp`, says a `featured` other than true or false, or `commands` that are not a list of objects, each with a `label` and a `text`, both strings and not empty. A `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText` turns into RETURN, so a host types it with its paste. `RunCommandsCaption` captions the button that types them: `Type` and the text of the one command, or how many there are to choose from in a menu. `RunSelection` is the rows a list of runs shows: the
-  featured runs of a `RunCatalogue`, in its order, or all of them once toggled (`toggleTitle()`: `Show all runs (N)`,
-  then `Show featured runs`), each with its catalogue index; with no featured run it shows them all and there is
-  nothing to toggle. A `Run`
-  finds its packs and screenshot in the restricted resources folder (`drive0In`, `screenshotIn`) and asks
-  `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device) whether it is available. `RunText` details a run as the web launcher's chips do. A run's `system` is
-  kept as a name, which `SystemName` turns into the `AltoSystem` the session builds its `Alto` from.
+- Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
+  `RunText`). `RunCommandsCaption` captions the button that types a run's commands: `Type` and the text of the one
+  command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
+  into the `AltoSystem` the session builds its `Alto` from, and its `controlRAM` too, which `ControlRAMSize` turns into
+  the control memory.
 
 Used by `cpp/InterimTests` (its tests are in `src/host/`) and by the Emscripten host. The folder is flat, and so is its
-include root (`-I cpp/InterimHost`): `#include "RealTimePacer.hpp"`.
+include root (`-I cpp/InterimHost`): `#include "RealTimePacer.hpp"`. It includes the runs of `cpp/InterimShared`
+(`-I cpp/InterimShared`) the same way.

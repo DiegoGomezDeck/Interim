@@ -64,6 +64,8 @@ assertEquals "1" "$(compiles Interim/cpu/Processor.cpp)" \
    "alto-run compiles the emulator, once for both tools"
 assertEquals "1" "$(compiles InterimHost/InterimSession.cpp)" \
    "alto-run compiles the session every host shares"
+assertEquals "1" "$(compiles InterimShared/RunJSON.cpp)" \
+   "alto-run compiles the runs every host shares"
 assertEquals "1" "$(compiles InterimPlatform/running/AltoRun.cpp)" \
    "alto-run compiles the platform's command"
 assertEquals "1" "$(compiles InterimPlatform/network/UDPEncapsulation.cpp)" \

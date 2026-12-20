@@ -32,6 +32,12 @@
 			path = ../../InterimHost;
 			sourceTree = "<group>";
 		};
+		5A1C0B57D4E3F2A6B8C9D0E2 /* InterimShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = InterimShared;
+			path = ../../InterimShared;
+			sourceTree = "<group>";
+		};
 		BA88666D77808089FC967B37 /* InterimPlatform */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			name = InterimPlatform;
@@ -63,6 +69,7 @@
 				7CA99017A37425C6762A2BC2 /* adapter */,
 				93F6642ED85005FDD62E8084 /* src */,
 				F278071ACCF9A4B304E57EB4 /* Interim */,
+				5A1C0B57D4E3F2A6B8C9D0E2 /* InterimShared */,
 				BA88666D77808089FC967B37 /* InterimPlatform */,
 				5A1C0B57D4E3F2A6B8C9D0E1 /* InterimHost */,
 				4340972D21D5E09AAEF6D1FB /* Support */,
@@ -109,6 +116,7 @@
 				93F6642ED85005FDD62E8084 /* src */,
 				BA88666D77808089FC967B37 /* InterimPlatform */,
 				5A1C0B57D4E3F2A6B8C9D0E1 /* InterimHost */,
+				5A1C0B57D4E3F2A6B8C9D0E2 /* InterimShared */,
 				F278071ACCF9A4B304E57EB4 /* Interim */,
 			);
 			name = InterimTests;
@@ -226,6 +234,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(PROJECT_DIR)/../../Interim",
+					"$(PROJECT_DIR)/../../InterimShared",
 					"$(PROJECT_DIR)/../../InterimPlatform",
 					"$(PROJECT_DIR)/../../InterimHost",
 					"$(PROJECT_DIR)/../src",
@@ -297,6 +306,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(PROJECT_DIR)/../../Interim",
+					"$(PROJECT_DIR)/../../InterimShared",
 					"$(PROJECT_DIR)/../../InterimPlatform",
 					"$(PROJECT_DIR)/../../InterimHost",
 					"$(PROJECT_DIR)/../src",

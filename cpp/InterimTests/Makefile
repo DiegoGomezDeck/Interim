@@ -1,5 +1,5 @@
-# Builds and runs the C++ unit tests of Interim (cpp/Interim, cpp/InterimPlatform, cpp/InterimHost) on the command
-# line.
+# Builds and runs the C++ unit tests of Interim (cpp/Interim, cpp/InterimShared, cpp/InterimPlatform, cpp/InterimHost)
+# on the command line.
 #
 #   make                              MODE=debug (ASan+UBSan), PLATFORM=native: build and run
 #   make MODE=release                 without sanitizers, optimized
@@ -14,6 +14,7 @@ MODE     ?= debug
 PLATFORM ?= native
 
 CORE_DIR          := ../Interim
+SHARED_CODE_DIR   := ../InterimShared
 PLATFORM_CODE_DIR := ../InterimPlatform
 HOST_CODE_DIR     := ../InterimHost
 CPP_DIR           := ..
@@ -59,7 +60,7 @@ OBJ_DIR    := $(BUILD_DIR)/obj
 EXECUTABLE := $(BUILD_DIR)/$(EXECUTABLE_NAME)
 
 CXXFLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
-            -I$(CORE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR) -I$(TESTS_DIR)/src \
+            -I$(CORE_DIR) -I$(SHARED_CODE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR) -I$(TESTS_DIR)/src \
             -isystem $(TESTS_DIR)/third-party/doctest \
             $(PLATFORM_FLAGS) $(MODE_FLAGS)
 LDFLAGS  := $(PLATFORM_FLAGS) $(PLATFORM_LDFLAGS) $(MODE_FLAGS)
@@ -69,11 +70,13 @@ FLAGS       := $(CXX) $(CXXFLAGS) $(LDFLAGS)
 $(shell mkdir -p $(BUILD_DIR) && [ "$$(cat $(FLAGS_STAMP) 2> /dev/null)" = '$(FLAGS)' ] || echo '$(FLAGS)' > $(FLAGS_STAMP))
 
 CORE_SOURCES          := $(shell find $(CORE_DIR) -name '*.cpp')
+SHARED_CODE_SOURCES   := $(wildcard $(SHARED_CODE_DIR)/*.cpp)
 PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
 HOST_CODE_SOURCES     := $(wildcard $(HOST_CODE_DIR)/*.cpp)
 TEST_SOURCES          := $(TESTS_DIR)/main.cpp $(shell find $(TESTS_DIR)/src -name '*.cpp')
 
 CORE_OBJECTS          := $(patsubst $(CORE_DIR)/%.cpp,$(OBJ_DIR)/Interim/%.o,$(CORE_SOURCES))
+SHARED_CODE_OBJECTS   := $(patsubst $(SHARED_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimShared/%.o,$(SHARED_CODE_SOURCES))
 PLATFORM_CODE_OBJECTS := $(patsubst $(PLATFORM_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimPlatform/%.o,$(PLATFORM_CODE_SOURCES))
 HOST_CODE_OBJECTS     := $(patsubst $(HOST_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimHost/%.o,$(HOST_CODE_SOURCES))
 TEST_OBJECTS          := $(patsubst $(TESTS_DIR)/%.cpp,$(OBJ_DIR)/InterimTests/%.o,$(TEST_SOURCES))
@@ -89,10 +92,14 @@ check-core-independence:
 	@if grep -rl 'InterimTests\|doctest' $(CORE_DIR) --include='*.cpp' --include='*.hpp' --include='*.h'; then \
 	  echo "- cpp/Interim includes test code (files above)"; exit 1; fi
 
-$(EXECUTABLE): $(CORE_OBJECTS) $(PLATFORM_CODE_OBJECTS) $(HOST_CODE_OBJECTS) $(TEST_OBJECTS) $(FLAGS_STAMP)
+$(EXECUTABLE): $(CORE_OBJECTS) $(SHARED_CODE_OBJECTS) $(PLATFORM_CODE_OBJECTS) $(HOST_CODE_OBJECTS) $(TEST_OBJECTS) $(FLAGS_STAMP)
 	$(CXX) $(filter %.o,$^) $(LDFLAGS) -o $@
 
 $(OBJ_DIR)/Interim/%.o: $(CORE_DIR)/%.cpp $(FLAGS_STAMP)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/InterimShared/%.o: $(SHARED_CODE_DIR)/%.cpp $(FLAGS_STAMP)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -111,4 +118,4 @@ $(OBJ_DIR)/InterimTests/%.o: $(TESTS_DIR)/%.cpp $(FLAGS_STAMP)
 clean:
 	rm -rf $(REPO_DIR)/build/InterimTests
 
--include $(CORE_OBJECTS:.o=.d) $(PLATFORM_CODE_OBJECTS:.o=.d) $(HOST_CODE_OBJECTS:.o=.d) $(TEST_OBJECTS:.o=.d)
+-include $(CORE_OBJECTS:.o=.d) $(SHARED_CODE_OBJECTS:.o=.d) $(PLATFORM_CODE_OBJECTS:.o=.d) $(HOST_CODE_OBJECTS:.o=.d) $(TEST_OBJECTS:.o=.d)
