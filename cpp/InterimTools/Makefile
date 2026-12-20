@@ -33,7 +33,7 @@ PLATFORM_CODE_SOURCES := $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard 
 
 ALTO_RUN_CORE_SOURCES     := $(shell find $(CORE_DIR) -name '*.cpp')
 ALTO_RUN_SHARED_SOURCES   := $(wildcard $(SHARED_CODE_DIR)/*.cpp)
-ALTO_RUN_HOST_SOURCES     := $(wildcard $(HOST_CODE_DIR)/*.cpp)
+ALTO_RUN_HOST_SOURCES     := $(shell find $(HOST_CODE_DIR) -name '*.cpp')
 ALTO_RUN_PLATFORM_SOURCES := $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/network/*.cpp $(PLATFORM_CODE_DIR)/running/*.cpp)
 
 CORE_OBJECTS          := $(patsubst $(CORE_DIR)/%.cpp,$(OBJ_DIR)/Interim/%.o,$(CORE_SOURCES))

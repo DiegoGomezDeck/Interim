@@ -81,8 +81,8 @@ SHARED_CODE_SOURCES   := $(wildcard $(SHARED_CODE_DIR)/*.cpp)
 HOST_SOURCES          := $(wildcard $(HOST_DIR)/*.cpp)
 PLAIN_SOURCES         := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
 PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
-HOST_CODE_SOURCES     := $(wildcard $(HOST_CODE_DIR)/*.cpp)
-UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(wildcard $(HOST_TESTS_DIR)/*.cpp) $(wildcard $(SHARED_TESTS_DIR)/*.cpp)
+HOST_CODE_SOURCES     := $(shell find $(HOST_CODE_DIR) -name '*.cpp')
+UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(shell find $(HOST_TESTS_DIR) -name '*.cpp') $(wildcard $(SHARED_TESTS_DIR)/*.cpp)
 
 OBJ_DIR := $(BUILD_DIR)/obj
 

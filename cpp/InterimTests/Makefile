@@ -72,7 +72,7 @@ $(shell mkdir -p $(BUILD_DIR) && [ "$$(cat $(FLAGS_STAMP) 2> /dev/null)" = '$(FL
 CORE_SOURCES          := $(shell find $(CORE_DIR) -name '*.cpp')
 SHARED_CODE_SOURCES   := $(wildcard $(SHARED_CODE_DIR)/*.cpp)
 PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
-HOST_CODE_SOURCES     := $(wildcard $(HOST_CODE_DIR)/*.cpp)
+HOST_CODE_SOURCES     := $(shell find $(HOST_CODE_DIR) -name '*.cpp')
 TEST_SOURCES          := $(TESTS_DIR)/main.cpp $(shell find $(TESTS_DIR)/src -name '*.cpp')
 
 CORE_OBJECTS          := $(patsubst $(CORE_DIR)/%.cpp,$(OBJ_DIR)/Interim/%.o,$(CORE_SOURCES))
