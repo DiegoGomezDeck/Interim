@@ -3,7 +3,8 @@
 #include "words/Word16.hpp"
 
 
-TTLROSAdapter::TTLROSAdapter() :
+TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine) :
+  _engine(engine),
   _lastCommand(0),
   _packetsOK(false),
   _scales(0),
@@ -46,6 +47,9 @@ void TTLROSAdapter::command(unsigned short word) {
 }
 
 unsigned short TTLROSAdapter::statusWord(int word) const {
+  if (word >= FIRST_ENGINE_WORD) {
+    return _engine->statusWord(word);
+  }
   switch (word) {
     case COMMAND_WORD:
       return _lastCommand;

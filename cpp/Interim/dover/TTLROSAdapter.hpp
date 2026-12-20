@@ -1,6 +1,7 @@
 #ifndef TTLROSAdapter_hpp
 #define TTLROSAdapter_hpp
 
+#include "dover/PrintingEngine.hpp"
 #include "orbit/ROSStatusWords.hpp"
 
 
@@ -35,20 +36,22 @@ private:
   static const int STATUS_BIT_2       = 020000;
   static const int STATUS_BIT_3       = 010000;
   static const int PACKETS_OK         = STATUS_BIT_3;
+  static const int FIRST_ENGINE_WORD  = 8;
 
-  unsigned short _lastCommand;
-  bool           _packetsOK;
-  int            _scales;
-  int            _bitClock;
-  int            _motorSpeed;
-  int            _lineSyncDelay;
-  int            _pageSyncDelay;
-  int            _videoGate;
+  PrintingEngine* const _engine;
+  unsigned short        _lastCommand;
+  bool                  _packetsOK;
+  int                   _scales;
+  int                   _bitClock;
+  int                   _motorSpeed;
+  int                   _lineSyncDelay;
+  int                   _pageSyncDelay;
+  int                   _videoGate;
 
   int scaleBit(int scale, int statusBit) const;
 
 public:
-  TTLROSAdapter();
+  explicit TTLROSAdapter(PrintingEngine* engine);
 
   void command(unsigned short word);
 
