@@ -25,38 +25,47 @@ TEST_SUITE_BEGIN("acceptance");
 static const AltoIIXMSystemType   ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
-static const bool           WITHOUT_PROMS           = !AltoIIPROMs::present();
-static const int            BOOT_CYCLES             = 200000;
-static const int            RECEIVER_STARTED_CYCLES = 1000;
-static const int            BOOT_PACKET_ON_CABLE    = 35;
-static const unsigned short BREATH_OF_LIFE          = 0602;
-static const unsigned short TO_BOOT_FROM_HOST_1     = 0177401;
-static const unsigned short TO_BOOT_FROM_HOST_2     = 0177402;
-static const int            EBLOC                   = 0601;
-static const int            EPLOC                   = 0600;
-static const int            ELLOC                   = 0603;
-static const int            EICLOC                  = 0604;
-static const int            EOCLOC                  = 0606;
-static const int            EOPLOC                  = 0607;
-static const unsigned short INPUT_DONE_GOOD_STATUS  = 0000377;
-static const unsigned short OUTPUT_DONE_GOOD_STATUS = 0000777;
-static const unsigned short RESET_COMMAND_STATUS    = 0002771;
-static const unsigned short RESET_INTERFACE         = 3;
-static const unsigned short START_TRANSMITTER       = 1;
-static const unsigned short LDA_0                   = 020000;
-static const unsigned short STA_0                   = 040000;
-static const unsigned short INDIRECT                = 002000;
-static const unsigned short SIO                     = 061004;
-static const unsigned short SIT                     = 061007;
-static const unsigned short JMP_TO_ITSELF           = 000400;
-static const int            CONSTANTS               = 040;
-static const int            PACKET_TO_SEND          = 0100;
-static const unsigned short ZEROED_LOAD             = 0;
-static const unsigned short NO_INPUT_BUFFER         = 0;
-static const unsigned short STOPPED_CLOCK           = 0;
-static const unsigned short CLOCK_OF_RANDOM_077     = 0374;
-static const unsigned short LOAD_OF_7_TICKS         = 07;
-static const unsigned short INPUT_BUFFER_WORDS      = 0100;
+static const bool           WITHOUT_PROMS            = !AltoIIPROMs::present();
+static const int            BOOT_CYCLES              = 200000;
+static const int            RECEIVER_STARTED_CYCLES  = 1000;
+static const int            BOOT_PACKET_ON_CABLE     = 35;
+static const unsigned short BREATH_OF_LIFE           = 0602;
+static const unsigned short TO_BOOT_FROM_HOST_1      = 0177401;
+static const unsigned short TO_BOOT_FROM_HOST_2      = 0177402;
+static const int            EBLOC                    = 0601;
+static const int            EPLOC                    = 0600;
+static const int            ELLOC                    = 0603;
+static const int            EICLOC                   = 0604;
+static const int            EOCLOC                   = 0606;
+static const int            EOPLOC                   = 0607;
+static const unsigned short INPUT_DONE_GOOD_STATUS   = 0000377;
+static const unsigned short OUTPUT_DONE_GOOD_STATUS  = 0000777;
+static const unsigned short RESET_COMMAND_STATUS     = 0002771;
+static const unsigned short RESET_INTERFACE          = 3;
+static const unsigned short START_TRANSMITTER        = 1;
+static const unsigned short LDA_0                    = 020000;
+static const unsigned short STA_0                    = 040000;
+static const unsigned short INDIRECT                 = 002000;
+static const unsigned short SIO                      = 061004;
+static const unsigned short SIT                      = 061007;
+static const unsigned short RCLK                     = 061003;
+static const unsigned short LDA_2                    = 030000;
+static const unsigned short AND_2_1_SNR              = 0147405;
+static const unsigned short AND_2_1_SZR              = 0147404;
+static const unsigned short AND_2_0                  = 0143400;
+static const unsigned short JMP_BACK_2               = 000776;
+static const unsigned short R37_BIT_13               = 4;
+static const unsigned short JMP_TO_ITSELF            = 000400;
+static const int            CONSTANTS                = 040;
+static const int            PACKET_TO_SEND           = 0100;
+static const unsigned short ZEROED_LOAD              = 0;
+static const unsigned short NO_INPUT_BUFFER          = 0;
+static const unsigned short STOPPED_CLOCK            = 0;
+static const unsigned short CLOCK_OF_RANDOM_077      = 0374;
+static const unsigned short LOAD_OF_7_TICKS          = 07;
+static const unsigned short INPUT_BUFFER_WORDS       = 0100;
+static const unsigned short SIO_AC0_0_TO_7           = 0077400;
+static const unsigned short LOAD_AFTER_ONE_COLLISION = 3;
 
 class AltoIIOnEthernet {
 private:
@@ -68,10 +77,15 @@ private:
 
 public:
   AltoIIOnEthernet(const MicroInstructionROM* rom, const ConstantROM* constants, const DispatchMemory* dispatch, EthernetHub* hub) :
+  AltoIIOnEthernet(rom, constants, dispatch, hub, AltoII::DEFAULT_HOST_ADDRESS)
+  {
+  }
+
+  AltoIIOnEthernet(const MicroInstructionROM* rom, const ConstantROM* constants, const DispatchMemory* dispatch, EthernetHub* hub, int hostAddress) :
   _devices(),
   _dac(&_devices),
   _mainMemory(&_dac),
-  _alto(rom, constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch, AltoII::DEFAULT_HOST_ADDRESS),
+  _alto(rom, constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch, hostAddress),
   _port(hub)
   {
     _alto.connectMouse(_devices.mouse());
@@ -229,6 +243,27 @@ static BreathOfLifeProgram startingTransmitter(const std::vector<unsigned short>
   return program;
 }
 
+static BreathOfLifeProgram sendingFromItsHostAddress(const std::vector<unsigned short>& packetToSend) {
+  const int           zero          = CONSTANTS;
+  const int           r37Bit13      = CONSTANTS + 12;
+  BreathOfLifeProgram program       = startingTransmitter({
+    (unsigned short) (LDA_2 | r37Bit13),
+    RCLK,
+    AND_2_1_SNR,
+    JMP_BACK_2,
+    RCLK,
+    AND_2_1_SZR,
+    JMP_BACK_2,
+    (unsigned short) (LDA_0 | zero),
+    SIO,
+    (unsigned short) (STA_0 | PACKET_TO_SEND),
+    AND_2_0,
+    SIT
+  }, packetToSend, STOPPED_CLOCK, ZEROED_LOAD, NO_INPUT_BUFFER);
+  program.data(r37Bit13, {R37_BIT_13});
+  return program;
+}
+
 static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend, unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
   const int clockValue = CONSTANTS + 11;
   return startingTransmitter({(unsigned short) (LDA_0 | clockValue), SIT}, packetToSend, clock, load, inputBufferCount);
@@ -365,6 +400,50 @@ TEST_CASE("Alto II Ethernet reset during the countdown: a program the Alto Ether
   }
   CHECK(alto.memory().read(EPLOC) == RESET_COMMAND_STATUS);
   CHECK(bootServer.received().empty());
+}
+
+TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packet start their transmitters in the same microcycle and collide: COLL wakes each one's Ethernet microcode, whose EBFCT branches to EODCOL or EOECOL, EPFCT and EOREST, which shifts a one into ELLOC and counts down R37 AND ELLOC, an interval that differs as each program, once R37[13] has just turned zero, ORs its host address's bit 13 into R37 with SIT (42B: 0, 46B: 1); the one with the longer interval waits for the other's 95-word packet to pass, the FIFO refilled a word at a time, and both packets reach the boot server whole, each Alto posting output done with ELLOC 3, one collision (manual 7.1 EPLOC and ELLOC, 7.2 carrier and collisions, 7.3 retransmission interval; AltoIICode3.mu EODCOL, EOECOL, EOREST, EORST2)" * doctest::skip(WITHOUT_PROMS)) {
+  const unsigned short      mark          = 0135246;
+  const int                 firstAddress  = 042;
+  const int                 secondAddress = 046;
+  const int                 dataWords     = 64;
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
+  EthernetHub               hub;
+  EthernetStationFake       bootServer(&hub);
+  AltoIIOnEthernet          first(&rom, &constants, dispatch.prom(), &hub, firstAddress);
+  AltoIIOnEthernet          second(&rom, &constants, dispatch.prom(), &hub, secondAddress);
+  BreathOfLifeProgram       packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
+  packetToSend.data(CONSTANTS, std::vector<unsigned short>((size_t) dataWords, mark));
+  BreathOfLifeProgram       program      = sendingFromItsHostAddress(packetToSend.words());
+  hub.plug(bootServer.port());
+  hub.plug(first.port());
+  hub.plug(second.port());
+  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
+    first.cycle();
+    second.cycle();
+    bootServer.cycle();
+    hub.cycle();
+  }
+  bootServer.send(program.words());
+  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
+    first.cycle();
+    second.cycle();
+    bootServer.cycle();
+    hub.cycle();
+  }
+  std::vector<unsigned short> fromFirst  = packetToSend.words();
+  std::vector<unsigned short> fromSecond = packetToSend.words();
+  fromFirst[0]                           = SIO_AC0_0_TO_7 | firstAddress;
+  fromSecond[0]                          = SIO_AC0_0_TO_7 | secondAddress;
+  CHECK(first.memory().read(ELLOC) == LOAD_AFTER_ONE_COLLISION);
+  CHECK(second.memory().read(ELLOC) == LOAD_AFTER_ONE_COLLISION);
+  CHECK(first.memory().read(EPLOC) == OUTPUT_DONE_GOOD_STATUS);
+  CHECK(second.memory().read(EPLOC) == OUTPUT_DONE_GOOD_STATUS);
+  REQUIRE(bootServer.received().size() == 2);
+  CHECK(((bootServer.received()[0] == fromFirst && bootServer.received()[1] == fromSecond) || (bootServer.received()[0] == fromSecond && bootServer.received()[1] == fromFirst)));
 }
 
 TEST_SUITE_END();
