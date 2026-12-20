@@ -9,24 +9,17 @@
 using emscripten::val;
 
 
-static const double ONE_SECOND_MILLIS = 1000;
-
 static void Interim_Emscripten_step(void* userData) {
   ((Interim_Emscripten*) userData)->step();
 }
 
 Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress) :
-  _alto(proms, system, controlMemory, hostAddress),
-  _screen(&_alto.frameBuffer()),
-  _activity(_alto.machine()),
-  _pacer(),
-  _display(canvasID, &_screen),
-  _pacedInput(_alto.devices()),
-  _input(canvasID, &_pacedInput),
-  _speedMeter(ONE_SECOND_MILLIS),
+  _session(proms, system, controlMemory, hostAddress, this),
+  _display(canvasID, _session.screen()),
+  _input(canvasID, _session.input()),
   _audioOutput()
 {
-  _activity.connectAudioSink(_alto.dac(), _audioOutput.sink());
+  _session.connectAudioSink(_audioOutput.sink());
 }
 
 Interim_Emscripten::~Interim_Emscripten() {
@@ -34,7 +27,7 @@ Interim_Emscripten::~Interim_Emscripten() {
 }
 
 void Interim_Emscripten::loadPack(DiskUnit unit, DiskPack* pack) {
-  _activity.loadPack(unit, pack);
+  _session.loadPack(unit, pack);
 }
 
 void Interim_Emscripten::start() {
@@ -44,31 +37,15 @@ void Interim_Emscripten::start() {
 }
 
 void Interim_Emscripten::step() {
-  const double startMillis = nowMillis();
-  const int    cycles      = _pacer.cyclesFor(startMillis);
-  _alto.run(cycles);
-  _pacedInput.elapse(cycles);
-  showFrame();
-  measureSpeed(startMillis);
-  showActivity(_activity, _alto.isHalted());
-  _activity.startFrame();
-  if (_alto.isHalted()) {
-    showHalt(_alto.haltReason(), _alto.cycles());
-  }
+  _session.step();
 }
 
 long long Interim_Emscripten::cycles() const {
-  return _alto.cycles();
+  return _session.cycles();
 }
 
 void Interim_Emscripten::paste(const std::string& text) {
   _input.paste(text);
-}
-
-void Interim_Emscripten::measureSpeed(double startMillis) {
-  if (_speedMeter.frameRan(_alto.cycles(), startMillis, nowMillis())) {
-    showSpeed(_speedMeter.speed());
-  }
 }
 
 double Interim_Emscripten::nowMillis() {

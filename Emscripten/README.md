@@ -31,7 +31,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     new main memory (`AltoIMainMemory`, 64K, or `XMMainMemory`) and the ContrAlto 2 ROM folder of its PROM files
     (`AltoI` or `AltoII`); any other system is refused with the systems it knows.
   - `ControlRAMSize`: the control RAM a run names, `1K` or `3K`, as the core's `ControlMemoryConfiguration` (the
-    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `Interim_Emscripten` builds its `Alto` with;
+    Strategy `OneKRAMConfiguration` or `ThreeKRAMConfiguration`) that `Interim_Emscripten`'s session builds its `Alto` with;
     any other size is refused with the sizes it knows.
 - `InterimEmscripten/InterimEmscripten/`: the browser host. Files named `*_Emscripten.cpp` use Emscripten's APIs; the
   rest is plain C++ in the browser's own terms, tested natively and in Chrome (`test/unit/`).
@@ -42,7 +42,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `Interim_Emscripten` (the Facade the
-    page starts).
+    page starts: the `InterimSessionHost` Adapter, as `Interim_iOS` is, of an `InterimSession` of `cpp/InterimHost`,
+    whose `step()` it calls from the browser's main loop and whose halt cancels that loop).
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto; logs the `AltoBanner` as one monospace message
   to the console), `html/index.html` (the launcher, the root of the site),
   `html/alto.html` (the page that runs the Alto; its canvas shows `html/splash.png`, the iOS launch splash, pixelated,
@@ -100,7 +101,7 @@ the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all
 the click's release, even when Option is let go first. The Mouse panel beside the screen says so for every run.
 
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
-`PacedInput` (in `cpp/InterimHost`) that `Interim_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
+`PacedInput` (in `cpp/InterimHost`) that `Interim_Emscripten`'s `InterimSession` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
 button or a keyset key six, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
@@ -288,8 +289,8 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   connects the audio sink to the host's `AudioDAC` through their counters. The emulator's functions are built inside `Processor`, so the
   emulator's cycles are the frame's cycles minus the other tasks' counted ones; Processor calls `executing()` once a
   cycle for the executing task, so that is exact (the core acceptance test `AltoIIActivityTest` counts all 16 and gets
-  every cycle once). After each frame `Interim_Emscripten` hands `ActivityJSON` to `Module.onAltoActivity` (one call
-  a frame) and calls `startFrame()`, the one modifier: every other method is a query.
+  every cycle once). After each frame `InterimSession` shows the activity to `Interim_Emscripten`, which hands
+  `ActivityJSON` to `Module.onAltoActivity` (one call a frame), and calls `startFrame()`, the one modifier: every other method is a query.
 - **What it shows:**
   - Running / Halted (`Alto::isHalted`).
   - A bar of the frame's cycles by group (emulator, disk = KSEC + KWD, Ethernet, memory refresh = MRT, display = DWT +

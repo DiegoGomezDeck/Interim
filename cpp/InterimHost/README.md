@@ -11,8 +11,8 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
   classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, has its `EthernetCable` deliver the packets
   waiting on it, runs the cycles a
   real Alto runs in the time since the previous step, elapses the `PacedInput` by them, then shows the host the frame,
-  the speed once a second, the frame's activity and, once, the halt. A host is an Adapter: it calls `step()` from its
-  frame loop (`CADisplayLink`), draws `screen()`, feeds `input()` and connects its audio output with
+  the speed once a second, the frame's activity and, once, the halt. A host is an Adapter (`Interim_iOS`, `Interim_Emscripten`): it calls
+  `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
   `connectAudioSink`. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
   until then it is plugged into `NoEthernetCable` (Null Object).
