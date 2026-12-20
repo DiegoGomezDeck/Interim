@@ -24,6 +24,7 @@
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
 #include "words/Word16.hpp"
@@ -2508,4 +2509,81 @@ TEST_CASE("Processor reports nothing to its ClockStopObserver when the microinst
     processor.cycle();
   }
   CHECK(observer.coincidences() == 0);
+}
+
+static void storeSnapshotProgram(MicroInstructionMemoryFake& memory) {
+  const int r5 = 5;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), 1));
+  memory.store(1, withNext(microInstructionWord(r5, ALUFunction::BUS_PLUS_T, BusSource::READ_R, SpecialFunction1::TASK, SpecialFunction2::NONE, LOAD, LOAD), 2));
+  memory.store(2, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), 3));
+  memory.store(3, withNext(microInstructionWord(r5, ALUFunction::BUS_PLUS_1, BusSource::READ_R, SpecialFunction1::TASK, SpecialFunction2::NONE, LOAD, KEEP), EMULATOR_START));
+  memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS_PLUS_1, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), 5));
+  memory.store(5, withNext(TASK_SWITCH, KSEC_START));
+}
+
+TEST_CASE("Processor restored from a snapshot runs on as the one saved: registers, control RAM and banks, MPCs, wakeups, the task on deck and the memory reference under way") {
+  const int                  savedCycles = 7;
+  const int                  laterCycles = 20;
+  const int                  r5          = 5;
+  MicroInstructionMemoryFake memory;
+  storeSnapshotProgram(memory);
+  XMMainMemory mainMemory(&NO_DEVICES);
+  mainMemory.write(0123, 0456);
+  Processor saved(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  Processor restored(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  saved.loadableRegisters().loadR(r5, 0123);
+  saved.priorityEncoder()->assertWakeup(Task::KSEC);
+  for (int cycle = 0; cycle < savedCycles; cycle++) {
+    saved.cycle();
+  }
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  CHECK(restored.currentTask() == saved.currentTask());
+  CHECK(restored.onDeckTask() == saved.onDeckTask());
+  CHECK(restored.onDeckAddress() == saved.onDeckAddress());
+  CHECK(restored.memoryInterface().mar() == 0123);
+  for (int cycle = 0; cycle < laterCycles; cycle++) {
+    saved.cycle();
+    restored.cycle();
+    CHECK(restored.registers().l() == saved.registers().l());
+    CHECK(restored.registers().t() == saved.registers().t());
+    CHECK(restored.mpc(Task::EMULATOR) == saved.mpc(Task::EMULATOR));
+    CHECK(restored.mpc(Task::KSEC) == saved.mpc(Task::KSEC));
+    CHECK(restored.currentTask() == saved.currentTask());
+  }
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("Processor restored from a snapshot of a halted Processor is halted, for the reason it halted") {
+  const unsigned int         undefined = microInstructionWord(R0, ALUFunction::UNDEFINED_16, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP);
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, undefined);
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    saved(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  Processor    restored(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  saved.cycle();
+  REQUIRE(saved.isHalted());
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.isHalted());
+  CHECK(restored.haltReason() == saved.haltReason());
+}
+
+TEST_CASE("Processor restored from a snapshot reads the S register bank its emulator selected with ESRB<- before it was saved (manual 8.7)") {
+  const ThreeKRAMConfiguration threeKRAM;
+  const int                    r5    = 5;
+  const int                    s5    = 5;
+  const unsigned short         bank3 = 06;
+  const unsigned short         word  = 0123456;
+  MicroInstructionMemoryFake   memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    saved(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
+  Processor    restored(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
+  saved.loadableRegisters().loadR(r5, bank3);
+  saved.loadableRegisters().loadS(3, s5, word);
+  saved.cycle();
+  SnapshotCopy::copy(saved, &restored);
+  restored.cycle();
+  CHECK(restored.registers().l() == word);
 }

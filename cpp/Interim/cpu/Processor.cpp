@@ -392,3 +392,42 @@ void Processor::block(const MicroInstruction& instruction, Task task) {
     taskSpecificFunctions(task)->block();
   }
 }
+
+void Processor::saveTo(SnapshotWriter* writer) const {
+  _registers.saveTo(writer);
+  _controlRAM.saveTo(writer);
+  _microInstructionBanks.saveTo(writer);
+  _ramRelatedFunctions.saveTo(writer);
+  _sRegisterFunctions.saveTo(writer);
+  _emulatorFunctions.saveTo(writer);
+  _memoryInterface->saveTo(writer);
+  _priorityEncoder.saveTo(writer);
+  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    writer->writeInt(_mpc[task]);
+  }
+  writer->writeInt((int) _currentTask);
+  writer->writeInt((int) _onDeckTask);
+  writer->writeInt(_onDeckAddress);
+  writer->writeBool(_halted);
+  writer->writeText(_haltReason);
+}
+
+void Processor::restoreFrom(SnapshotReader* reader) {
+  _registers.restoreFrom(reader);
+  _controlRAM.restoreFrom(reader);
+  _microInstructionBanks.restoreFrom(reader);
+  _ramRelatedFunctions.restoreFrom(reader);
+  _sRegisterFunctions.restoreFrom(reader);
+  _emulatorFunctions.restoreFrom(reader);
+  _memoryInterface->restoreFrom(reader);
+  _priorityEncoder.restoreFrom(reader);
+  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    _mpc[task] = reader->readInt();
+  }
+  _currentTask   = (Task) reader->readInt();
+  _onDeckTask    = (Task) reader->readInt();
+  _onDeckAddress = reader->readInt();
+  _onDeck        = &_microInstructionBanks.read(_onDeckTask, _onDeckAddress);
+  _halted        = reader->readBool();
+  _haltReason    = reader->readText();
+}

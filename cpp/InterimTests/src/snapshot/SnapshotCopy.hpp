@@ -22,6 +22,25 @@ public:
     REQUIRE(reader.isAtEnd());
   }
 
+  template <class Originator>
+  static bool savesTheSame(const Originator& first, const Originator& second) {
+    const std::unique_ptr<Snapshot> firstSnapshot(new Snapshot());
+    const std::unique_ptr<Snapshot> secondSnapshot(new Snapshot());
+    SnapshotWriter                  firstWriter(firstSnapshot.get());
+    SnapshotWriter                  secondWriter(secondSnapshot.get());
+    first.saveTo(&firstWriter);
+    second.saveTo(&secondWriter);
+    if (firstSnapshot->size() != secondSnapshot->size()) {
+      return false;
+    }
+    for (int index = 0; index < firstSnapshot->size(); index++) {
+      if (firstSnapshot->word(index) != secondSnapshot->word(index)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
 };
 
 

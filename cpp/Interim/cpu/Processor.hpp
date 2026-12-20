@@ -33,6 +33,8 @@
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 #include <string>
 
@@ -182,6 +184,10 @@ public:
   const std::string& haltReason() const;
 
   void cycle();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 
