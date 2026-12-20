@@ -4,15 +4,32 @@
 #include "words/Word16.hpp"
 
 
-OrbitController::OrbitController(PriorityEncoder* wakeups, ROSInterface* ros) :
+OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups, ROSInterface* ros) :
+  _scheduler(scheduler),
   _wakeups(wakeups),
   _ros(ros),
+  _refreshTimer(),
   _run(false),
+  _refresh(false),
   _iacs(false),
   _goAway(false),
   _slotTake(false),
   _statusAddress(0)
 {
+}
+
+void OrbitController::reset() {
+  _refreshTimer.connect(this);
+  _scheduler->schedule(&_refreshTimer, REFRESH_NANOSECONDS);
+}
+
+void OrbitController::refreshTimer(long long skew) {
+  _refresh = true;
+  _scheduler->schedule(&_refreshTimer, REFRESH_NANOSECONDS - skew);
+}
+
+bool OrbitController::refresh() const {
+  return _refresh;
 }
 
 void OrbitController::startf(unsigned short bus) {
@@ -44,6 +61,9 @@ void OrbitController::updateWakeup() {
 void OrbitController::control(unsigned short word) {
   if ((word & RESET) != 0) {
     resetOrbit();
+  }
+  if ((word & CLRFRESH) != 0) {
+    _refresh = false;
   }
   if ((word & WHICH) == 0) {
     _statusAddress = (word >> AUX_SHIFT) & STATUS_ADDRESSES;
