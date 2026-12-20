@@ -64,7 +64,10 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   nothing.
 - Runs (`session/`): `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
   type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it), `BlankTridentGeometry` (the `TridentGeometry`
-  of the blank Trident pack a run names, `blank T-80` or `blank T-300`).
+  of the blank Trident pack a run names, `blank T-80` or `blank T-300`). `HostAddressProposal` proposes the Ethernet host address a host
+  asks for when it starts a run on the cable: the one the run names, or one from 1 to 375B that a `RandomSource`
+  (Strategy; `DeviceRandomSource` draws from the device's entropy) draws when the run is on the default 42B, so two
+  devices that start the same run propose different stations.
 - Speed (`session/`): `Speed`, `SpeedMeter`, `SpeedText`.
 - Input (`input/`): `PacedInput` (the core's `InputPacer` and `PastedText`, and a `MouseHand`), `MouseHand` (the hand on the core's
   `AIMMouse`, whose two encoders MADR.A32 decodes on every MOUSE read with no pacing of its own: it turns them count by
