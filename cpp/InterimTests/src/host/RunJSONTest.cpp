@@ -2,8 +2,6 @@
 
 #include "Run.hpp"
 #include "RunJSON.hpp"
-#include "cpu/OneKRAMConfiguration.hpp"
-#include "cpu/ThreeKRAMConfiguration.hpp"
 
 #include <stdexcept>
 #include <string>
@@ -113,11 +111,6 @@ TEST_CASE("RunJSON ignores the keys it does not know") {
 
 TEST_CASE("RunJSON reads the Alto I a run names, which the host does not build yet") {
   CHECK(RunJSON::read("music.json", "{\"system\": \"Alto I\", \"drive0\": \"disks/music.dsk\"}").systemName() == "Alto I");
-}
-
-TEST_CASE("Run gives the control memory its control RAM names") {
-  CHECK(dynamic_cast<const OneKRAMConfiguration*>(&RunJSON::read("bare.json", BARE_RUN).controlMemory()) != nullptr);
-  CHECK(dynamic_cast<const ThreeKRAMConfiguration*>(&RunJSON::read("st80-maststlk.json", SMALLTALK_80).controlMemory()) != nullptr);
 }
 
 TEST_CASE("RunJSON refuses a run that is not JSON, as alto.html does, saying why") {

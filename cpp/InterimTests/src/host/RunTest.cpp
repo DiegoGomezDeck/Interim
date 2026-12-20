@@ -23,12 +23,6 @@ TEST_CASE("Run finds its packs and its screenshot in the restricted resources fo
   CHECK(run.screenshotIn(RESTRICTED) == "/app/restricted/screenshots/st80-maststlk.png");
 }
 
-TEST_CASE("Run names the Alto it runs on: Alto II XM has its PROMs in AltoII, Alto I in AltoI") {
-  const Run music("music.json", "Music", "", "", "", "Alto I", "1K", 042, "none", "", "", false, {});
-  CHECK(noPacks().system().promFolder() == "AltoII");
-  CHECK(music.system().promFolder() == "AltoI");
-}
-
 TEST_CASE("Run gives the Ethernet host address wired on the backplane of the Alto it runs on") {
   const Run server("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "none", "", "", false, {});
   CHECK(server.hostAddress() == 0123);

@@ -6,7 +6,9 @@
 #import <QuartzCore/QuartzCore.h>
 
 #include "ActivityText.hpp"
+#include "ControlRAMSize.hpp"
 #include "InfoLine.hpp"
+#include "SystemName.hpp"
 
 #include <vector>
 
@@ -21,7 +23,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const st
   _peerCable(peerCableFor(run)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _audioOutput(),
-  _session(&_proms, &run.system(), &run.controlMemory(), run.hostAddress(), this),
+  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
   _infoView([[InfoView alloc] initWithRun:run]),
   _panelInfoView([[InfoView alloc] initWithRun:run]),

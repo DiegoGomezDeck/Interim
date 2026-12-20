@@ -5,9 +5,11 @@
 
 #import <XCTest/XCTest.h>
 
+#include "ControlRAMSize.hpp"
 #include "FrameBufferScreen.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
+#include "SystemName.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -150,7 +152,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertEqualWithAccuracy(interim.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
   const PROMImageFiles proms(InterimBundle::promFolder());
   DiskPackFile         pack(run.drive0In(InterimBundle::restrictedFolder()));
-  Alto                 alto(&proms, &run.system(), &run.controlMemory(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                 alto(&proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.machine()->loadPack(DiskUnit::DP0, &pack);
   alto.run((int) interim.cycles());
   const FrameBufferScreen core(&alto.frameBuffer());

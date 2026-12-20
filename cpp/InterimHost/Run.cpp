@@ -1,8 +1,5 @@
 #include "Run.hpp"
 
-#include "ControlRAMSize.hpp"
-#include "SystemName.hpp"
-
 
 static const std::string UDP_CABLE = "udp";
 
@@ -54,16 +51,8 @@ const std::string& Run::systemName() const {
   return _systemName;
 }
 
-const AltoSystem& Run::system() const {
-  return SystemName::named(_systemName);
-}
-
 const std::string& Run::controlRAM() const {
   return _controlRAM;
-}
-
-const ControlMemoryConfiguration& Run::controlMemory() const {
-  return ControlRAMSize::named(_controlRAM);
 }
 
 int Run::hostAddress() const {

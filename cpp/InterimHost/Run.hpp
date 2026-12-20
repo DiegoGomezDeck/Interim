@@ -3,8 +3,6 @@
 
 #include "ResourceFiles.hpp"
 #include "RunCommand.hpp"
-#include "cpu/ControlMemoryConfiguration.hpp"
-#include "system/AltoSystem.hpp"
 
 #include <string>
 #include <vector>
@@ -49,11 +47,7 @@ public:
 
   const std::string& systemName() const;
 
-  const AltoSystem& system() const;
-
   const std::string& controlRAM() const;
-
-  const ControlMemoryConfiguration& controlMemory() const;
 
   int hostAddress() const;
 
