@@ -51,6 +51,10 @@ InfoView* Interim_iOS::panelInfoView() const {
   return shownMachine()->panelInfoView();
 }
 
+PrintTrayView* Interim_iOS::printTrayView() const {
+  return shownMachine()->printTrayView();
+}
+
 InputDevices_iOS* Interim_iOS::input() {
   return &_input;
 }

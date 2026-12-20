@@ -22,6 +22,7 @@
 
 @class AltoScreenView;
 @class InfoView;
+@class PrintTrayView;
 
 
 class InterimMachine_iOS : public InterimSessionHost, public FocusableMachine {
@@ -37,6 +38,11 @@ private:
   InterimSession                          _session;
   AltoScreenView* const                   _screenView;
   InfoView* const                         _panelInfoView;
+  PrintTrayView* const                    _printTrayView;
+
+  static PrintTrayView* printTrayViewFor(const Run& run);
+
+  void connectDover();
 
   static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
 
@@ -60,6 +66,8 @@ public:
   AltoScreenView* screenView() const;
 
   InfoView* panelInfoView() const;
+
+  PrintTrayView* printTrayView() const;
 
   HostPointer* pointer();
 

@@ -28,6 +28,12 @@ static const CGSize IPHONE_SE_SMALLEST_SIDES = { 375, 375 };
   XCTAssertTrue(CGSizeEqualToSize(scene.sizeRestrictions.minimumSize, IPHONE_SE_SMALLEST_SIDES), @"%@", NSStringFromCGSize(scene.sizeRestrictions.minimumSize));
 }
 
+- (void)testBundlesTheRunsThatPrintOnTheDover {
+  for (NSString* run in @[ @"spruce-print", @"orbittest" ]) {
+    XCTAssertNotNil([NSBundle.mainBundle URLForResource:run withExtension:@"json" subdirectory:@"runs"], @"%@", run);
+  }
+}
+
 - (NSDictionary*)infoPlistAsWritten {
   return [NSDictionary dictionaryWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"Info" withExtension:@"plist"]];
 }

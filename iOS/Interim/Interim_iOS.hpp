@@ -18,6 +18,7 @@
 
 @class AltoScreenView;
 @class InfoView;
+@class PrintTrayView;
 
 
 class Interim_iOS : public HostClock {
@@ -45,6 +46,8 @@ public:
   AltoScreenView* screenView() const;
 
   InfoView* panelInfoView() const;
+
+  PrintTrayView* printTrayView() const;
 
   InputDevices_iOS* input();
 

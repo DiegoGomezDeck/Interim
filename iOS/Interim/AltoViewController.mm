@@ -40,13 +40,17 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input {
+  return [self initWithScreenView:screenView panelInfoView:panelInfoView printTrayView:nil input:input];
+}
+
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView input:(InputDevices_iOS*)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screenView   = screenView;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
-    _rightPanel   = [[RightPanelView alloc] initWithInfoView:panelInfoView];
+    _rightPanel   = [[RightPanelView alloc] initWithInfoView:panelInfoView printTrayView:printTrayView];
     _keyboard     = [[KeyboardPanelView alloc] initWithKeyListener:input mouseButtonListener:input];
     _keyset       = [[KeysetView alloc] initWithListener:input];
     _clipboard    = [[PasteboardTextSource alloc] init];

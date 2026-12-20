@@ -45,6 +45,15 @@ frame, as the web page's panel shows it (`ActivityText`): running or halted, the
 MPC and the Nova PC, the read, write and seek lights of each drive and where its heads are, and the DAC's samples.
 `Interim_iOS` keeps it up to date, and it scrolls when longer than its room.
 
+## Printer
+
+A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover
+(`InterimSession::connectDover`), and the right panel a strip of 200 points at its bottom (`RightPanelLayout`) for the
+`PrintTrayView`: a thumbnail of each sheet printed, stood up as it comes out of the Dover (`PrintedPageImage`, 1-bit
+gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
+(`PrintedPagesPDF`). `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
+`PrintTrayPanelTests` test it with a page made by the test; the screenshot of a printed run is taken on a Mac.
+
 ## Sound
 
 The app plays what the Alto stores at 177776B, the audio DAC, as the web page does: `Interim_iOS` connects an

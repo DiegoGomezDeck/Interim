@@ -2,10 +2,14 @@
 
 #import "AltoScreenView.h"
 #import "InfoView.h"
+#import "PrintTrayView.h"
+#import "PrintedPageImage.hpp"
 
 #include "activity/ActivityText.hpp"
 #include "panels/InfoLine.hpp"
+#include "printing/PrintedPagesPDF.hpp"
 #include "session/ControlRAMSize.hpp"
+#include "session/PrintTray.hpp"
 #include "session/SystemName.hpp"
 
 #include <vector>
@@ -23,7 +27,8 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run&
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
-  _panelInfoView([[InfoView alloc] initWithRun:run])
+  _panelInfoView([[InfoView alloc] initWithRun:run]),
+  _printTrayView(printTrayViewFor(run))
 {
   load(DiskUnit::DP0, _pack0.get());
   load(DiskUnit::DP1, _pack1.get());
@@ -33,6 +38,26 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run&
   if (_peerCable != nullptr) {
     _session.plugIntoCable(_peerCable.get());
   }
+  if (run.printsOnDover()) {
+    connectDover();
+  }
+}
+
+PrintTrayView* InterimMachine_iOS::printTrayViewFor(const Run& run) {
+  if (!run.printsOnDover()) {
+    return nil;
+  }
+  NSString* name = [NSString stringWithUTF8String:run.file().c_str()];
+  return [[PrintTrayView alloc] initWithPDFName:[name.stringByDeletingPathExtension stringByAppendingPathExtension:@"pdf"]];
+}
+
+void InterimMachine_iOS::connectDover() {
+  const PrintTray* tray = &_session.printTray();
+  _session.connectDover();
+  _printTrayView.pdfProvider = ^NSData* {
+    const std::vector<unsigned char> pdf = PrintedPagesPDF::encode(tray->sheets());
+    return [NSData dataWithBytes:pdf.data() length:pdf.size()];
+  };
 }
 
 std::unique_ptr<DiskPackFile> InterimMachine_iOS::packAt(const std::string& path) {
@@ -77,6 +102,10 @@ AltoScreenView* InterimMachine_iOS::screenView() const {
 
 InfoView* InterimMachine_iOS::panelInfoView() const {
   return _panelInfoView;
+}
+
+PrintTrayView* InterimMachine_iOS::printTrayView() const {
+  return _printTrayView;
 }
 
 HostPointer* InterimMachine_iOS::pointer() {
@@ -126,4 +155,5 @@ void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {
 }
 
 void InterimMachine_iOS::pagePrinted(const PrintTray& tray) {
+  [_printTrayView addPage:PrintedPageImage::of(tray.page(tray.pages() - 1))];
 }

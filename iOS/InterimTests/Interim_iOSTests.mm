@@ -2,6 +2,7 @@
 #import "Interim_iOS.hpp"
 #import "AltoScreenView.h"
 #import "InfoView.h"
+#import "PrintTrayView.h"
 
 #import <XCTest/XCTest.h>
 
@@ -9,16 +10,19 @@
 #include "Run.hpp"
 #include "RunJSON.hpp"
 #include "disk/DiskUnit.hpp"
+#include "dover/PrintedPage.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "hashing/FNV1a.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "session/ControlRAMSize.hpp"
+#include "session/PrintTray.hpp"
 #include "session/SystemName.hpp"
 #include "system/Alto.hpp"
 #include "timing/AltoTiming.hpp"
 
+#include <memory>
 #include <set>
 #include <string>
 
@@ -42,6 +46,10 @@ static Run bundledRun(const std::string& file) {
 
 static Run xmsmallRun() {
   return bundledRun(XMSMALL_RUN);
+}
+
+static Run printerRun() {
+  return Run("printer.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, {}, {});
 }
 
 static Run runWithNoPack() {
@@ -99,6 +107,20 @@ static unsigned int frameHash(const AltoScreen* screen) {
 @end
 
 @implementation Interim_iOSTests
+
+- (void)testShowsEachPageItsDoverPrintsInItsPrintTrayView {
+  SteppedInterim_iOS interim(printerRun());
+  PrintTray          tray(interim.shownMachine());
+  const std::unique_ptr<PrintedPage> page(new PrintedPage());
+  tray.pagePrinted(*page);
+  tray.pagePrinted(*page);
+  XCTAssertEqual(interim.printTrayView().pageImages.count, (NSUInteger) 2);
+}
+
+- (void)testHasNoPrintTrayViewForARunWithoutAPrinter {
+  SteppedInterim_iOS interim(runWithNoPack());
+  XCTAssertNil(interim.printTrayView());
+}
 
 - (void)testShowsTheFrameInItsScreenViewAtEachStep {
   SteppedInterim_iOS interim(xmsmallRun());
