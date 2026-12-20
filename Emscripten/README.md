@@ -157,6 +157,12 @@ A run names what the Alto runs. It is a JSON file:
   Explicit, never guessed from the pack. Shown next to the name and in the launcher.
 - `controlRAM`: `"1K"`, the Alto II's standard control RAM and the default when absent, or `"3K"`, the 3K RAM option
   Smalltalk-80 needs. Explicit, never guessed from the pack.
+- `hostAddress`: optional, the Ethernet host address of the run's Alto, the one wired on its backplane that RSNF reads
+  (Hardware Manual 3.4, 7.1), as a string of 1 to 3 octal digits, as the manual writes it: `"123"` is 123B.
+  `"42"` (42B, ContrAlto's default) when absent. From `"1"` to `"375"`: 0 is broadcast, 376B diagnostics and 377B
+  Ethernet booting, so they are refused, as are numbers, other strings and null, saying
+  `the run runs/x.json says hostAddress "0": it is the Alto's Ethernet host address in octal, "1" to "375"`.
+  Two Altos on one cable need different addresses.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
 - `featured`: optional, `true` for a run the launcher and the iOS app's list show before the user asks for all of them;
