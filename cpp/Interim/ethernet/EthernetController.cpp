@@ -27,12 +27,8 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _inputBusy(false),
   _countdownWakeup(false),
   _endOfTransmission(false),
-  _fifoFirst(0),
-  _fifoCount(0)
+  _fifo()
 {
-  for (int word = 0; word < FIFO_WORDS; word++) {
-    _fifo[word] = 0;
-  }
 }
 
 void EthernetController::reset() {
@@ -88,7 +84,7 @@ bool EthernetController::operationDone() const {
 }
 
 bool EthernetController::fifoEmpty() const {
-  return _fifoCount == 0;
+  return _fifo.isEmpty();
 }
 
 void EthernetController::resetInterface() {
@@ -101,22 +97,20 @@ void EthernetController::resetInterface() {
   _inputState = EthernetInputState::RECEIVER_OFF;
   _outgoingPacket.clear();
   _incomingPacket.clear();
-  clearFIFO();
+  _fifo.clear();
   blockEther();
 }
 
 unsigned short EthernetController::lookInputFIFO() const {
-  return fifoEmpty() ? 0 : _fifo[_fifoFirst];
+  return fifoEmpty() ? 0 : _fifo.first();
 }
 
 unsigned short EthernetController::readInputFIFO() {
   if (fifoEmpty()) {
     return 0;
   }
-  const unsigned short word = _fifo[_fifoFirst];
-  _fifoFirst = (_fifoFirst + 1) % FIFO_WORDS;
-  _fifoCount--;
-  if (_fifoCount < FIFO_WAKEUP_WORDS) {
+  const unsigned short word = _fifo.take();
+  if (_fifo.count() < FIFO_WAKEUP_WORDS) {
     if (_inGone) {
       _inputBusy = false;
       wakeEther();
@@ -128,12 +122,8 @@ unsigned short EthernetController::readInputFIFO() {
 }
 
 void EthernetController::writeOutputFIFO(unsigned short word) {
-  if (_fifoCount == FIFO_WORDS) {
-    _fifoFirst = (_fifoFirst + 1) % FIFO_WORDS;
-    _fifoCount--;
-  }
-  pushFIFO(word);
-  if (_fifoCount == FIFO_FULL_FOR_OUTPUT) {
+  _fifo.load(word);
+  if (_fifo.count() == FIFO_FULL_FOR_OUTPUT) {
     if (_outputBusy) {
       transmitFIFO(false);
     }
@@ -161,7 +151,7 @@ void EthernetController::fifoTransmitted() {
     return;
   }
   appendFIFOToOutgoingPacket();
-  clearFIFO();
+  _fifo.clear();
   if (_endOfTransmission) {
     _outputBusy = false;
     _outGone    = true;
@@ -171,8 +161,8 @@ void EthernetController::fifoTransmitted() {
 }
 
 void EthernetController::appendFIFOToOutgoingPacket() {
-  for (int word = 0; word < _fifoCount; word++) {
-    _outgoingPacket.append(_fifo[(_fifoFirst + word) % FIFO_WORDS]);
+  for (int word = 0; word < _fifo.count(); word++) {
+    _outgoingPacket.append(_fifo.word(word));
   }
 }
 
@@ -204,14 +194,14 @@ void EthernetController::pollInput(long long skew) {
 }
 
 void EthernetController::receiveWord() {
-  if (_fifoCount >= FIFO_WORDS) {
+  if (_fifo.isFull()) {
     return;
   }
-  pushFIFO(nextIncomingWord());
+  _fifo.load(nextIncomingWord());
   if (isIncomingPacketDone()) {
     endInput();
   }
-  if (_fifoCount >= FIFO_WAKEUP_WORDS) {
+  if (_fifo.count() >= FIFO_WAKEUP_WORDS) {
     wakeEther();
   }
 }
@@ -253,16 +243,6 @@ void EthernetController::etherRunning() {
     _countdownWakeup = false;
     blockEther();
   }
-}
-
-void EthernetController::pushFIFO(unsigned short word) {
-  _fifo[(_fifoFirst + _fifoCount) % FIFO_WORDS] = word;
-  _fifoCount++;
-}
-
-void EthernetController::clearFIFO() {
-  _fifoFirst = 0;
-  _fifoCount = 0;
 }
 
 void EthernetController::wakeEther() {

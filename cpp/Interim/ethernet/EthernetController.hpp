@@ -13,13 +13,13 @@
 #include "ethernet/NoPacketEncapsulation.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "timing/Scheduler.hpp"
+#include "words/WordFIFO.hpp"
 
 
 class EthernetController : public EthernetInterface {
 private:
   static const int            UNDRIVEN_BUS_0_TO_7      = 0177400;
   static const int            IOCMD_BITS               = 3;
-  static const int            FIFO_WORDS               = 16;
   static const int            FIFO_FULL_FOR_OUTPUT     = 15;
   static const int            FIFO_WAKEUP_WORDS        = 2;
   static const long long      TRANSMISSION_NANOSECONDS = 87075;
@@ -54,9 +54,7 @@ private:
   bool                     _inputBusy;
   bool                     _countdownWakeup;
   bool                     _endOfTransmission;
-  unsigned short           _fifo[FIFO_WORDS];
-  int                      _fifoFirst;
-  int                      _fifoCount;
+  WordFIFO                 _fifo;
 
   void transmitFIFO(bool end);
 
@@ -71,10 +69,6 @@ private:
   bool isIncomingPacketDone() const;
 
   void endInput();
-
-  void pushFIFO(unsigned short word);
-
-  void clearFIFO();
 
   void wakeEther();
 
