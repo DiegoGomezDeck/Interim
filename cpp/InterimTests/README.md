@@ -62,6 +62,11 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   the diagnostic's .AL font (`ALFont`, the format of the manual's CONVERT instruction, read from the CHM font files under
   `resources/`) and looks for them in the frame buffer. MADTEST (1.4 billion microcycles) and BFSTest (0.9 billion) run
   only with `INTERIM_LONG_TESTS` set: `INTERIM_LONG_TESTS=1 make MODE=release test ARGS='-sf="*Diagnostics*"'`.
+- `src/acceptance/AltoIIMesaGatewayTest.cpp`: the Mesa Alto Gateway of 1982 installed and started on `gateway.dsk44`
+  with the 3K control RAM and run for 5 billion microcycles, past two of the checks of MESR its MemoryErrorInfo makes
+  every 300 seconds; judged by its own log, Gate.Typescript read back from the pack with `PackFileWords`, which says it is
+  in operation and has no "Main Memory Error". It runs only with `INTERIM_LONG_TESTS` set (about 200 seconds):
+  `INTERIM_LONG_TESTS=1 make MODE=release test ARGS='-sf="*MesaGateway*"'`.
 - `main.cpp`: command line runner. Its listener `TestCaseProgress` (`src/progress/`) names each test case as it
   starts and tells how long the ones that take a second or more took, so a long run shows it has not hung.
 - `xcode/adapter/`: the XCTest runner (`InterimTestsAdapter.mm`) and `XCTestListener`, which reports doctest failures

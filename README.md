@@ -105,7 +105,7 @@ Environment variables:
 - `CONTAINER_RUNTIME=docker` (or `podman`): the wasm build and browser tests run in the emscripten/emsdk and Playwright
   images; without it they need `em++`, `node` and playwright-core locally. `apply-patches.sh` uses docker by default.
 - `INTERIM_RESOURCES`: where the tests and `serve-wasm.sh` find `resources/` (by default the checkout's).
-- `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest).
+- `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, the Mesa Gateway).
 - `INTERIM_CONCURRENT_CHECKS`: how many browser checks run at once (4 by default).
 - `BABEL_HOME` and `BROWNIELIBS_HOME`: Babel and the Java formatter, by default next to the checkout.
 
