@@ -14,9 +14,11 @@ private:
   static const int SPECIAL_0_TO_15  = 8;
   static const int SPECIAL_16_TO_31 = 9;
   static const int PRINT_REQUEST    = 1;
+  static const int BEFORE_CS5       = 375;
 
   int  _externalCommand1;
   bool _printMode;
+  int  _scanLine;
 
 public:
   DoverEngine();
@@ -24,6 +26,8 @@ public:
   void externalCommand1(int value);
 
   bool printMode() const;
+
+  bool scanLine();
 
   unsigned short statusWord(int word) const;
 

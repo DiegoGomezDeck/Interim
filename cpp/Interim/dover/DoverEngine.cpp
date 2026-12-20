@@ -5,19 +5,26 @@
 
 DoverEngine::DoverEngine() :
   _externalCommand1(0),
-  _printMode(false)
+  _printMode(false),
+  _scanLine(0)
 {
 }
 
 void DoverEngine::externalCommand1(int value) {
   if ((_externalCommand1 & PRINT_REQUEST) == 0 && (value & PRINT_REQUEST) != 0) {
     _printMode = true;
+    _scanLine  = -BEFORE_CS5;
   }
   _externalCommand1 = value;
 }
 
 bool DoverEngine::printMode() const {
   return _printMode;
+}
+
+bool DoverEngine::scanLine() {
+  _scanLine++;
+  return _scanLine == 0;
 }
 
 unsigned short DoverEngine::statusWord(int word) const {

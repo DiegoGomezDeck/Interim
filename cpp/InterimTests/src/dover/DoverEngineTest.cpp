@@ -25,3 +25,13 @@ TEST_CASE("DoverEngine takes ExternalCommand1 60001B then 60000B, a rising low-o
   adapter.command(externalCommand1);
   CHECK((adapter.statusWord(0) & printMode) == printMode);
 }
+
+TEST_CASE("DoverEngine sends its first PageSync, CS-5(0), 375 scan-lines after the PrintRequest, about 250 ms at ContrAlto 2's 3500 scan-lines a second (Orbit guide 3.2 cold start; ContrAlto 2 DoverROS starts the engine at scan-line -375)") {
+  const int   beforeCS5 = 375;
+  DoverEngine engine;
+  engine.externalCommand1(1);
+  for (int scanLine = 1; scanLine < beforeCS5; scanLine++) {
+    CHECK_FALSE(engine.scanLine());
+  }
+  CHECK(engine.scanLine());
+}
