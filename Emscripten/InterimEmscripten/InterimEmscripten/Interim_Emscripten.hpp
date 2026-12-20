@@ -6,8 +6,10 @@
 #include "Display_Emscripten.hpp"
 #include "FrameBufferScreen.hpp"
 #include "InputDevices_Emscripten.hpp"
+#include "InterimSessionHost.hpp"
 #include "PacedInput.hpp"
 #include "RealTimePacer.hpp"
+#include "Speed.hpp"
 #include "SpeedMeter.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/PROMImages.hpp"
@@ -19,7 +21,7 @@
 #include <string>
 
 
-class Interim_Emscripten {
+class Interim_Emscripten : public InterimSessionHost {
 private:
   Alto                    _alto;
   FrameBufferScreen       _screen;
@@ -31,13 +33,7 @@ private:
   SpeedMeter              _speedMeter;
   AudioOutput_Emscripten  _audioOutput;
 
-  void reportHalt() const;
-
   void measureSpeed(double startMillis);
-
-  void reportSpeed() const;
-
-  void reportActivity() const;
 
 public:
   Interim_Emscripten(const std::string& canvasID, const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress);
@@ -57,6 +53,16 @@ public:
   long long cycles() const;
 
   void paste(const std::string& text);
+
+  double nowMillis() override;
+
+  void showFrame() override;
+
+  void showSpeed(const Speed& speed) override;
+
+  void showActivity(const AltoHardwareActivity& activity, bool halted) override;
+
+  void showHalt(const std::string& reason, long long cycles) override;
 
 };
 

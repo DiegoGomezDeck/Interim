@@ -44,17 +44,16 @@ void Interim_Emscripten::start() {
 }
 
 void Interim_Emscripten::step() {
-  const double startMillis = emscripten_get_now();
+  const double startMillis = nowMillis();
   const int    cycles      = _pacer.cyclesFor(startMillis);
   _alto.run(cycles);
   _pacedInput.elapse(cycles);
-  _display.show();
+  showFrame();
   measureSpeed(startMillis);
-  reportActivity();
+  showActivity(_activity, _alto.isHalted());
   _activity.startFrame();
   if (_alto.isHalted()) {
-    emscripten_cancel_main_loop();
-    reportHalt();
+    showHalt(_alto.haltReason(), _alto.cycles());
   }
 }
 
@@ -66,29 +65,38 @@ void Interim_Emscripten::paste(const std::string& text) {
   _input.paste(text);
 }
 
-void Interim_Emscripten::reportHalt() const {
-  val onHalted = val::module_property("onAltoHalted");
-  if (!onHalted.isUndefined()) {
-    onHalted(_alto.haltReason(), (double) _alto.cycles());
-  }
-}
-
 void Interim_Emscripten::measureSpeed(double startMillis) {
-  if (_speedMeter.frameRan(_alto.cycles(), startMillis, emscripten_get_now())) {
-    reportSpeed();
+  if (_speedMeter.frameRan(_alto.cycles(), startMillis, nowMillis())) {
+    showSpeed(_speedMeter.speed());
   }
 }
 
-void Interim_Emscripten::reportSpeed() const {
+double Interim_Emscripten::nowMillis() {
+  return emscripten_get_now();
+}
+
+void Interim_Emscripten::showFrame() {
+  _display.show();
+}
+
+void Interim_Emscripten::showSpeed(const Speed& speed) {
   val onSpeed = val::module_property("onAltoSpeed");
   if (!onSpeed.isUndefined()) {
-    onSpeed(SpeedText::withFrameTime(_speedMeter.speed()), _speedMeter.speed().isBelowRealTime());
+    onSpeed(SpeedText::withFrameTime(speed), speed.isBelowRealTime());
   }
 }
 
-void Interim_Emscripten::reportActivity() const {
+void Interim_Emscripten::showActivity(const AltoHardwareActivity& activity, bool halted) {
   val onActivity = val::module_property("onAltoActivity");
   if (!onActivity.isUndefined()) {
-    onActivity(ActivityJSON::of(_activity, _alto.isHalted()));
+    onActivity(ActivityJSON::of(activity, halted));
+  }
+}
+
+void Interim_Emscripten::showHalt(const std::string& reason, long long cycles) {
+  emscripten_cancel_main_loop();
+  val onHalted = val::module_property("onAltoHalted");
+  if (!onHalted.isUndefined()) {
+    onHalted(reason, (double) cycles);
   }
 }
