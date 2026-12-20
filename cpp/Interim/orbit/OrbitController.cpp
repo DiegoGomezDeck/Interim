@@ -84,6 +84,9 @@ void OrbitController::control(unsigned short word) {
   if ((word & SET_GOAWAY) != 0) {
     _goAway = true;
   }
+  if ((word & CLR_BEHIND) != 0) {
+    _behind = false;
+  }
   if ((word & ESS) != 0) {
     _slotTake = (word & SLOTTAKE) != 0;
   }

@@ -17,6 +17,7 @@ private:
   static const int       CLRFRESH            = 2;
   static const int       WHICH               = 4;
   static const int       SET_GOAWAY          = 010;
+  static const int       CLR_BEHIND          = 020;
   static const int       SLOTTAKE            = 0100;
   static const int       ESS                 = 0200;
   static const int       AUX_SHIFT           = 8;

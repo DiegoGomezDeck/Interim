@@ -12,6 +12,7 @@ static const unsigned short RESET     = 1;
 static const unsigned short WHICH     = 4;
 static const unsigned short CLRFRESH  = 2;
 static const unsigned short GOAWAY    = 010;
+static const unsigned short CLRBEHIND = 020;
 static const unsigned short SLOTTAKE  = 0100;
 static const unsigned short ESS       = 0200;
 static const int            AUX_SHIFT = 8;
@@ -232,4 +233,15 @@ TEST_CASE("OrbitController with GOAWAY set before the switch keeps BEHIND off, a
   readsUntilSwitch(orbit);
   CHECK((orbit.status() & BEHIND) == 0);
   CHECK(wakeups.hasWakeup(Task::ORBIT));
+}
+
+TEST_CASE("OrbitController's OrbitControl with clrBEHIND (20B) clears BEHIND (Orbit guide 1.5 clrBEHIND)") {
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  readsUntilSwitch(orbit);
+  orbit.control(CLRBEHIND);
+  CHECK((orbit.status() & BEHIND) == 0);
 }
