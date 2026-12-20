@@ -2,6 +2,7 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "fakes/EthernetCableSpy.hpp"
+#include "fakes/OutputStreamSpy.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
 #include "network/PacketTrace.hpp"
 
@@ -53,4 +54,13 @@ TEST_CASE("PacketTrace writes a packet too short for a type with the words it ha
   PacketTrace        trace(&cable, lines);
   trace.send(packetOf({0000042}));
   CHECK(lines.str() == "sent to 0 from 42, 1 word\n");
+}
+
+TEST_CASE("PacketTrace flushes each line, so it shows through a pipe while the Alto runs") {
+  OutputStreamSpy  lines;
+  EthernetCableSpy cable;
+  PacketTrace      trace(&cable, lines);
+  trace.send(packetOf({0000042, 0001000}));
+  cable.deliver({0021143, 0000602});
+  CHECK(lines.flushes() == 2);
 }

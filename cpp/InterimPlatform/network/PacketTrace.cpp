@@ -40,7 +40,7 @@ void PacketTrace::write(const std::string& what, const EthernetPacket& packet) {
   if (packet.length() > 1) {
     _lines << " type " << Octal::text(packet.word(1)) << ",";
   }
-  _lines << " " << wordsOf(packet) << "\n";
+  _lines << " " << wordsOf(packet) << "\n" << std::flush;
 }
 
 std::string PacketTrace::wordsOf(const EthernetPacket& packet) {
