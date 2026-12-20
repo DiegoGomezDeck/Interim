@@ -57,6 +57,7 @@ private:
   bool                   _firstFontWord;
   int                    _characterX;
   int                    _characterY;
+  int                    _bitsMerged;
 
   void resetOrbit();
 
@@ -98,6 +99,10 @@ public:
   void fontData(unsigned short word);
 
   void ink(unsigned short word);
+
+  unsigned short deltaWC() const;
+
+  unsigned short dbcWidthRead() const;
 
   bool iacs() const;
 

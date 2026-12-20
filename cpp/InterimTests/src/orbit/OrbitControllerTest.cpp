@@ -416,3 +416,24 @@ TEST_CASE("OrbitController's ROB holds the last word of the previous buffer afte
   readsUntilSwitch(orbit);
   CHECK(orbit.outputData() == bit15);
 }
+
+TEST_CASE("OrbitController's OrbitDeltaWC counts the full font words used, (Height*SL+DBC)/16: 1 for height 1, width 1 and DBC 15, where ContrAlto 2 counts only the bits merged and answers 0; OrbitDBCWidthRead then reads DBC 0 and width-1 7777B, the width run out (Orbit guide 1.5 OrbitDeltaWC and OrbitDBCWidthRead)") {
+  const unsigned short minusHeight1 = 007777;
+  const unsigned short x0y0         = 000000;
+  const unsigned short dbc15Width1  = 0170000;
+  const unsigned short lastBit      = 000001;
+  const unsigned short oneWord      = 1;
+  const unsigned short widthRunOut  = 0007777;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  orbit.xy(x0y0);
+  orbit.height(minusHeight1);
+  orbit.dbcWidthSet(dbc15Width1);
+  orbit.fontData(lastBit);
+  CHECK_FALSE(orbit.iacs());
+  CHECK(orbit.deltaWC() == oneWord);
+  CHECK(orbit.dbcWidthRead() == widthRunOut);
+}

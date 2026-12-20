@@ -32,7 +32,8 @@ OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups,
   _width(0),
   _firstFontWord(false),
   _characterX(0),
-  _characterY(0)
+  _characterY(0),
+  _bitsMerged(0)
 {
   for (int x = 0; x < BandBuffer::SCANLINES; x++) {
     _ink[x] = 0;
@@ -136,6 +137,7 @@ void OrbitController::dbcWidthSet(unsigned short word) {
   _firstFontWord = true;
   _characterX    = _x;
   _characterY    = _y;
+  _bitsMerged    = 0;
 }
 
 void OrbitController::fontData(unsigned short word) {
@@ -152,6 +154,7 @@ void OrbitController::merge(bool sourceBit) {
     _image->setBit(_characterX, _characterY, inkBit(_characterX, _characterY));
   }
   _characterY++;
+  _bitsMerged++;
   if (_characterY == _y + _height) {
     _characterY = _y;
     _characterX++;
@@ -203,4 +206,12 @@ void OrbitController::switchBuffers() {
   _behind  = _behind || !_goAway;
   _goAway  = false;
   updateWakeup();
+}
+
+unsigned short OrbitController::deltaWC() const {
+  return Word16::fromInt((_dbc + _bitsMerged) / BandBuffer::WORD_BITS);
+}
+
+unsigned short OrbitController::dbcWidthRead() const {
+  return Word16::fromInt(((_dbc + _bitsMerged) % BandBuffer::WORD_BITS) << DBC_SHIFT | (_width & TWELVE_BITS));
 }
