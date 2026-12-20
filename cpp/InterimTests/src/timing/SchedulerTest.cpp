@@ -1,7 +1,13 @@
 #include "doctest.h"
 
+#include "snapshot/Snapshot.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "timing/ScheduledEvent.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
+
+#include <memory>
 
 #include <stdexcept>
 
@@ -183,4 +189,45 @@ TEST_CASE("Scheduler counts the cycles elapsed since power-on: during the first 
   scheduler.cycle();
   scheduler.cycle();
   CHECK(scheduler.cycles() == 3);
+}
+
+TEST_CASE("Scheduler restored from a snapshot has its time and the events waiting, each at its time and in its order, as the restoring events of the same numbers, and no other") {
+  const long long                 later           = 340;
+  const long long                 sooner          = 170;
+  int                             savedFirings    = 0;
+  int                             restoredFirings = 0;
+  ScheduledEventFake              first(&savedFirings);
+  ScheduledEventFake              second(&savedFirings);
+  ScheduledEventFake              idle(&savedFirings);
+  ScheduledEventFake              restoredFirst(&restoredFirings);
+  ScheduledEventFake              restoredSecond(&restoredFirings);
+  ScheduledEventFake              restoredIdle(&restoredFirings);
+  ScheduledEvents                 savedEvents;
+  ScheduledEvents                 restoredEvents;
+  Scheduler                       saved;
+  Scheduler                       restored;
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  SnapshotReader                  reader(snapshot.get());
+  savedEvents.add(&first);
+  savedEvents.add(&second);
+  savedEvents.add(&idle);
+  restoredEvents.add(&restoredFirst);
+  restoredEvents.add(&restoredSecond);
+  restoredEvents.add(&restoredIdle);
+  saved.schedule(&first, later);
+  saved.schedule(&second, later);
+  saved.cycle();
+  restored.schedule(&restoredIdle, sooner);
+  saved.saveTo(&writer, &savedEvents);
+  restored.restoreFrom(&reader, &restoredEvents);
+  CHECK(reader.isAtEnd());
+  CHECK(restored.cycles() == 1);
+  restored.cycle();
+  CHECK(restoredSecond.firing() == 0);
+  CHECK(restoredFirst.firing() == 1);
+  CHECK(restoredFirst.skew() == 0);
+  CHECK(restoredIdle.fired() == 0);
+  CHECK(savedFirings == 0);
+  CHECK_NOTHROW(restored.schedule(&restoredIdle, sooner));
 }

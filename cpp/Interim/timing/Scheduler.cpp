@@ -80,3 +80,43 @@ long long Scheduler::cycles() const {
 bool Scheduler::isDue(const ScheduledEvent* event) const {
   return event != NULL && _now >= event->time();
 }
+
+int Scheduler::waitingCount() const {
+  int count = 0;
+  for (const ScheduledEvent* waiting = _first; waiting != NULL; waiting = waiting->next()) {
+    count++;
+  }
+  return count;
+}
+
+void Scheduler::removeAll() {
+  while (_first != NULL) {
+    remove(_first);
+  }
+}
+
+void Scheduler::saveTo(SnapshotWriter* writer, const ScheduledEvents* events) const {
+  writer->writeLong(_now);
+  writer->writeInt(waitingCount());
+  for (const ScheduledEvent* waiting = _first; waiting != NULL; waiting = waiting->next()) {
+    writer->writeInt(events->indexOf(waiting));
+    writer->writeLong(waiting->time());
+  }
+}
+
+void Scheduler::restoreFrom(SnapshotReader* reader, const ScheduledEvents* events) {
+  removeAll();
+  _now = reader->readLong();
+  const int       count = reader->readInt();
+  ScheduledEvent* last  = NULL;
+  for (int waiting = 0; waiting < count; waiting++) {
+    ScheduledEvent* const event = events->at(reader->readInt());
+    event->setTime(reader->readLong());
+    if (last == NULL) {
+      _first = event;
+    } else {
+      last->setNext(event);
+    }
+    last = event;
+  }
+}
