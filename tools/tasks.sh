@@ -119,6 +119,11 @@ listDiskPackFiles() {
    "${TOOLS_BUILD}/dsk-ls" "$@"
 }
 
+runAltoWithNoScreen() {
+   make -s -C "${TOOLS_DIR}" >&2 || return
+   "${TOOLS_BUILD}/alto-run" "${RESOURCES}/restricted" "$@"
+}
+
 convertToJava() {
    "${ROOT}/java/InterimBabel/convert.sh" || return
    formatJava "${SDK_SOURCES}"
