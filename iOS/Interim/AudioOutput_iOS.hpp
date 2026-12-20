@@ -13,6 +13,7 @@ class AudioOutput_iOS {
 private:
   AVAudioEngine* const    _engine;
   const dispatch_queue_t  _playback;
+  id                      _restarts;
   const int               _framesPerSecond;
   ResamplingAudioSink     _resampling;
   LockedAudioSink         _sink;
@@ -20,6 +21,8 @@ private:
   void play();
 
   void start();
+
+  void restartOnConfigurationChange();
 
 public:
   AudioOutput_iOS();

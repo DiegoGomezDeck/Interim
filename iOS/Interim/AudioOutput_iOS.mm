@@ -8,14 +8,20 @@
 static const AVAudioChannelCount MONO                      = 1;
 static const int                 DEFAULT_FRAMES_PER_SECOND = 48000;
 
+static AVAudioEngine* playbackEngine() {
+  [AVAudioSession.sharedInstance setCategory:AVAudioSessionCategoryPlayback withOptions:AVAudioSessionCategoryOptionMixWithOthers error:nil];
+  return [[AVAudioEngine alloc] init];
+}
+
 static int framesPerSecondOf(AVAudioEngine* engine) {
   const int rate = (int) std::lround([engine.outputNode inputFormatForBus:0].sampleRate);
   return rate > 0 ? rate : DEFAULT_FRAMES_PER_SECOND;
 }
 
 AudioOutput_iOS::AudioOutput_iOS() :
-  _engine([[AVAudioEngine alloc] init]),
+  _engine(playbackEngine()),
   _playback(dispatch_queue_create("com.consultar.interim.audio", DISPATCH_QUEUE_SERIAL)),
+  _restarts(nil),
   _framesPerSecond(framesPerSecondOf(_engine)),
   _resampling(_framesPerSecond),
   _sink(&_resampling)
@@ -24,6 +30,7 @@ AudioOutput_iOS::AudioOutput_iOS() :
 }
 
 AudioOutput_iOS::~AudioOutput_iOS() {
+  [NSNotificationCenter.defaultCenter removeObserver:_restarts];
   AVAudioEngine* engine = _engine;
   dispatch_sync(_playback, ^{
     [engine stop];
@@ -31,7 +38,6 @@ AudioOutput_iOS::~AudioOutput_iOS() {
 }
 
 void AudioOutput_iOS::play() {
-  [AVAudioSession.sharedInstance setCategory:AVAudioSessionCategoryAmbient error:nil];
   AVAudioFormat*     format = [[AVAudioFormat alloc] initStandardFormatWithSampleRate:_framesPerSecond channels:MONO];
   LockedAudioSink*   sink   = &_sink;
   AVAudioSourceNode* source = [[AVAudioSourceNode alloc] initWithFormat:format renderBlock:^OSStatus(BOOL* isSilence, const AudioTimeStamp* timestamp, AVAudioFrameCount frames, AudioBufferList* output) {
@@ -40,7 +46,16 @@ void AudioOutput_iOS::play() {
   }];
   [_engine attachNode:source];
   [_engine connect:source to:_engine.mainMixerNode format:format];
+  restartOnConfigurationChange();
   start();
+}
+
+void AudioOutput_iOS::restartOnConfigurationChange() {
+  AudioOutput_iOS* output = this;
+  _restarts = [NSNotificationCenter.defaultCenter addObserverForName:AVAudioEngineConfigurationChangeNotification object:_engine queue:nil usingBlock:^(NSNotification* change) {
+    NSLog(@"The Alto's sound starts again after the audio configuration changed");
+    output->start();
+  }];
 }
 
 void AudioOutput_iOS::start() {
