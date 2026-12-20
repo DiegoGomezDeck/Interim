@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
@@ -53,6 +54,22 @@ TEST_CASE("UDPEncapsulation sends a packet as a ContrAlto 2 datagram that anothe
   receiving.registerReceiver(&receiver);
   sending.send(packetOf(words));
   receiveFor(receiving, receiver, 1);
+  REQUIRE(receiver.received().size() == 1);
+  CHECK(receiver.received()[0] == words);
+}
+
+TEST_CASE("UDPEncapsulation is an EthernetCable, whose receivePending a session calls before each frame to deliver the packets waiting on the socket") {
+  const std::vector<unsigned short> words = {0001042, 0000602};
+  UDPEncapsulation                  receiving(ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
+  UDPEncapsulation                  sending(ANY_FREE_PORT, LOOPBACK, LOOPBACK, receiving.localPort());
+  EthernetCable* const              cable = &receiving;
+  PacketReceiverSpy                 receiver;
+  cable->registerReceiver(&receiver);
+  sending.send(packetOf(words));
+  for (int wait = 0; wait < MAX_RECEIVE_WAITS && receiver.received().empty(); wait++) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    cable->receivePending();
+  }
   REQUIRE(receiver.received().size() == 1);
   CHECK(receiver.received()[0] == words);
 }

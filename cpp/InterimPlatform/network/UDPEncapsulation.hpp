@@ -1,8 +1,8 @@
 #ifndef UDPEncapsulation_hpp
 #define UDPEncapsulation_hpp
 
+#include "EthernetCable.hpp"
 #include "ethernet/EthernetPacket.hpp"
-#include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketReceiver.hpp"
 #include "ethernet/UDPEncapsulationFrame.hpp"
 #include "network/SocketCalls.hpp"
@@ -12,7 +12,7 @@
 #include <vector>
 
 
-class UDPEncapsulation : public PacketEncapsulation {
+class UDPEncapsulation : public EthernetCable {
 private:
   static const int MAX_DATAGRAM_BYTES = 65536;
 
@@ -54,7 +54,7 @@ public:
 
   void send(const EthernetPacket& packet) override;
 
-  void receivePending();
+  void receivePending() override;
 
 };
 
