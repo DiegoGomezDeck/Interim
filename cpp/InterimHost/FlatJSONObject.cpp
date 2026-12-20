@@ -1,13 +1,15 @@
 #include "FlatJSONObject.hpp"
 
-#include <cctype>
+#include "SharedConversions.hpp"
+
 #include <stdexcept>
 
 
-const std::string FlatJSONObject::NULL_WORD          = "null";
-const std::string FlatJSONObject::TRUE_WORD          = "true";
-const std::string FlatJSONObject::FALSE_WORD         = "false";
-const std::string FlatJSONObject::HEXADECIMAL_DIGITS = "0123456789abcdef";
+const std::string FlatJSONObject::NULL_WORD                    = "null";
+const std::string FlatJSONObject::TRUE_WORD                    = "true";
+const std::string FlatJSONObject::FALSE_WORD                   = "false";
+const std::string FlatJSONObject::LOWERCASE_HEXADECIMAL_DIGITS = "0123456789abcdef";
+const std::string FlatJSONObject::UPPERCASE_HEXADECIMAL_DIGITS = "0123456789ABCDEF";
 
 FlatJSONObject::FlatJSONObject(const std::string& json) :
   _json(json),
@@ -22,7 +24,7 @@ FlatJSONObject::FlatJSONObject(const std::string& json) :
   expectTheEnd();
 }
 
-FlatJSONObject::FlatJSONObject(const std::string& json, size_t at) :
+FlatJSONObject::FlatJSONObject(const std::string& json, int at) :
   _json(json),
   _element(true),
   _at(at),
@@ -79,15 +81,15 @@ void FlatJSONObject::readValue(const std::string& key) {
     _texts[key] = readString();
   }
   else if (isAtWord(NULL_WORD)) {
-    _at += NULL_WORD.size();
+    skip(NULL_WORD);
     _nulls[key] = true;
   }
   else if (isAtWord(TRUE_WORD)) {
-    _at += TRUE_WORD.size();
+    skip(TRUE_WORD);
     _booleans[key] = true;
   }
   else if (isAtWord(FALSE_WORD)) {
-    _at += FALSE_WORD.size();
+    skip(FALSE_WORD);
     _booleans[key] = false;
   }
   else if (_element) {
@@ -152,11 +154,11 @@ std::string FlatJSONObject::readString() {
     if (isAt('\\')) {
       text += readEscape();
     }
-    else if ((unsigned char) _json[_at] < FIRST_PRINTABLE) {
+    else if (SharedConversions::codeOf(current()) < FIRST_PRINTABLE) {
       refuse("a control character in a string");
     }
     else {
-      text += _json[_at];
+      text += current();
       _at++;
     }
   }
@@ -165,9 +167,9 @@ std::string FlatJSONObject::readString() {
 }
 
 std::string FlatJSONObject::readEscape() {
-  const size_t escape = _at;
+  const int escape = _at;
   _at++;
-  const char code = isAtEnd() ? '\\' : _json[_at];
+  const char code = isAtEnd() ? '\\' : current();
   _at++;
   std::string text;
   switch (code) {
@@ -200,33 +202,45 @@ std::string FlatJSONObject::readEscape() {
   return text;
 }
 
-unsigned int FlatJSONObject::readHexadecimal() {
-  const size_t digits    = _at;
-  unsigned int character = 0;
+int FlatJSONObject::readHexadecimal() {
+  const int digits    = _at;
+  int       character = 0;
   for (int digit = 0; digit < UNICODE_DIGITS; digit++) {
-    const size_t value = isAtEnd() ? std::string::npos : HEXADECIMAL_DIGITS.find((char) tolower(_json[_at]));
-    if (value == std::string::npos) {
+    const int value = isAtEnd() ? NOT_HEXADECIMAL : hexadecimalValueOf(current());
+    if (value == NOT_HEXADECIMAL) {
       refuseAt("expected 4 hexadecimal digits", digits);
     }
-    character = character * 16 + (unsigned int) value;
+    character = character * 16 + value;
     _at++;
   }
   return character;
 }
 
-std::string FlatJSONObject::utf8Of(unsigned int character) {
+int FlatJSONObject::hexadecimalValueOf(char digit) {
+  const size_t lowercase = LOWERCASE_HEXADECIMAL_DIGITS.find(digit);
+  if (lowercase != std::string::npos) {
+    return SharedConversions::toInt(lowercase);
+  }
+  const size_t uppercase = UPPERCASE_HEXADECIMAL_DIGITS.find(digit);
+  if (uppercase != std::string::npos) {
+    return SharedConversions::toInt(uppercase);
+  }
+  return NOT_HEXADECIMAL;
+}
+
+std::string FlatJSONObject::utf8Of(int character) {
   std::string text;
   if (character < 0x80) {
-    text += (char) character;
+    text += SharedConversions::charOf(character);
   }
   else if (character < 0x800) {
-    text += (char) (0xC0 | (character >> 6));
-    text += (char) (0x80 | (character & 0x3F));
+    text += SharedConversions::charOf(0xC0 | (character >> 6));
+    text += SharedConversions::charOf(0x80 | (character & 0x3F));
   }
   else {
-    text += (char) (0xE0 | (character >> 12));
-    text += (char) (0x80 | ((character >> 6) & 0x3F));
-    text += (char) (0x80 | (character & 0x3F));
+    text += SharedConversions::charOf(0xE0 | (character >> 12));
+    text += SharedConversions::charOf(0x80 | ((character >> 6) & 0x3F));
+    text += SharedConversions::charOf(0x80 | (character & 0x3F));
   }
   return text;
 }
@@ -239,15 +253,27 @@ void FlatJSONObject::expect(char token) {
 }
 
 bool FlatJSONObject::isAt(char token) const {
-  return !isAtEnd() && _json[_at] == token;
+  return !isAtEnd() && current() == token;
 }
 
 bool FlatJSONObject::isAtWord(const std::string& word) const {
-  return _json.compare(_at, word.size(), word) == 0;
+  return _json.compare(SharedConversions::toIndex(_at), word.size(), word) == 0;
 }
 
 bool FlatJSONObject::isAtEnd() const {
-  return _at >= _json.size();
+  return _at >= length();
+}
+
+char FlatJSONObject::current() const {
+  return _json[SharedConversions::toIndex(_at)];
+}
+
+int FlatJSONObject::length() const {
+  return SharedConversions::toInt(_json.size());
+}
+
+void FlatJSONObject::skip(const std::string& word) {
+  _at += SharedConversions::toInt(word.size());
 }
 
 void FlatJSONObject::skipWhitespace() {
@@ -260,7 +286,7 @@ void FlatJSONObject::refuse(const std::string& reason) const {
   refuseAt(reason, _at);
 }
 
-void FlatJSONObject::refuseAt(const std::string& reason, size_t at) const {
+void FlatJSONObject::refuseAt(const std::string& reason, int at) const {
   throw std::invalid_argument(reason + " at character " + std::to_string(at + 1));
 }
 

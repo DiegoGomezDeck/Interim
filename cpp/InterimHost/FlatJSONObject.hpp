@@ -11,19 +11,21 @@ private:
   static const std::string NULL_WORD;
   static const std::string TRUE_WORD;
   static const std::string FALSE_WORD;
-  static const std::string HEXADECIMAL_DIGITS;
+  static const std::string LOWERCASE_HEXADECIMAL_DIGITS;
+  static const std::string UPPERCASE_HEXADECIMAL_DIGITS;
+  static const int         NOT_HEXADECIMAL = -1;
   static const int         UNICODE_DIGITS  = 4;
   static const char        FIRST_PRINTABLE = ' ';
 
   const std::string                                  _json;
   const bool                                         _element;
-  size_t                                             _at;
+  int                                                _at;
   std::map<std::string, std::string>                 _texts;
   std::map<std::string, bool>                        _nulls;
   std::map<std::string, bool>                        _booleans;
   std::map<std::string, std::vector<FlatJSONObject>> _lists;
 
-  FlatJSONObject(const std::string& json, size_t at);
+  FlatJSONObject(const std::string& json, int at);
 
   void readObject();
 
@@ -43,9 +45,11 @@ private:
 
   std::string readEscape();
 
-  unsigned int readHexadecimal();
+  int readHexadecimal();
 
-  static std::string utf8Of(unsigned int character);
+  static int hexadecimalValueOf(char digit);
+
+  static std::string utf8Of(int character);
 
   void expect(char token);
 
@@ -55,11 +59,17 @@ private:
 
   bool isAtEnd() const;
 
+  char current() const;
+
+  int length() const;
+
+  void skip(const std::string& word);
+
   void skipWhitespace();
 
   void refuse(const std::string& reason) const;
 
-  void refuseAt(const std::string& reason, size_t at) const;
+  void refuseAt(const std::string& reason, int at) const;
 
 public:
   explicit FlatJSONObject(const std::string& json);
