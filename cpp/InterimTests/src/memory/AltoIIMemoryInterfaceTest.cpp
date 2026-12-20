@@ -242,3 +242,24 @@ TEST_CASE("AltoIIMemoryInterface fetches and stores in the bank of the task that
   CHECK(memory.read(address, Task::KSEC, EXTENDED) == word);
   CHECK(memory.read(address) == 0);
 }
+
+TEST_CASE("AltoIIMemoryInterface reading MEAR delivers the address of the reference before, whose data phase began in cycle 3 (manual 5.5; AIM 217173G sheet 11, MEAR clocked in T2)") {
+  const unsigned short  mear        = 0177024;
+  const unsigned short  address     = 01234;
+  const unsigned short  zero        = 0;
+  const int             beforeLatch = 2;
+  const int             latch       = 3;
+  const int             fetch       = 5;
+  const int             ended       = 6;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  cycleTo(memoryInterface, beforeLatch);
+  CHECK(memory.read(mear) == zero);
+  advance(memoryInterface, latch - beforeLatch);
+  CHECK(memory.read(mear) == address);
+  advance(memoryInterface, ended - latch);
+  memoryInterface.loadMAR(mear, Task::EMULATOR, NORMAL);
+  cycleTo(memoryInterface, fetch);
+  CHECK(memoryInterface.readMD() == address);
+}

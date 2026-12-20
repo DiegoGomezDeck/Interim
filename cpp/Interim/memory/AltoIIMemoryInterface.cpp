@@ -47,6 +47,7 @@ void AltoIIMemoryInterface::cycle() {
   }
   _cycle++;
   if (_cycle == FIRST_WORD_FETCHED) {
+    _mainMemory->reference(_mar, false);
     _firstWord = _mainMemory->read(_mar, _task, _extended);
   } else if (_cycle == OTHER_WORD_FETCHED) {
     _otherWord = _mainMemory->read(otherAddress(), _task, _extended);
