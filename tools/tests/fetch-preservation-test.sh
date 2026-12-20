@@ -131,10 +131,9 @@ PRESERVATION_FILES="${ROOT}/tools/preservation-files"
 assertEquals "$(cut -f 1 "${PRESERVATION_FILES}" 2>&1 | LC_ALL=C sort | uniq -c | tr -s ' ')" " 3 magazines
  259 schematics-manuals
  145 software-smalltalk" "tools/preservation-files lists only the approved groups, the Smalltalk software without emulator disk copies, the schematics and manuals and the BYTE issues on Smalltalk, the Alto and the Star user interface"
-assertEquals "$(awk -F '\t' 'NF < 3 || NF > 6' "${PRESERVATION_FILES}" 2>&1)" "" "tools/preservation-files gives each file its group, url and path, then the bytes, sha1 and md5 it knows"
+assertEquals "$(awk -F '\t' 'NF != 6 || $4 == "" || $6 == ""' "${PRESERVATION_FILES}" 2>&1)" "" "tools/preservation-files gives each file its group, url, path, bytes and md5, and the sha1 where it is known"
 assertEquals "$(grep -c '[[:space:]]$' "${PRESERVATION_FILES}" 2>&1)" "0" "tools/preservation-files ends no row with whitespace"
 assertEquals "$(cut -f 1,3 "${PRESERVATION_FILES}" 2>&1 | LC_ALL=C sort | uniq -d)" "" "tools/preservation-files gives each file its own path"
-assertEquals "$(awk -F '\t' '$2 ~ /decromancer/ && $4 != ""' "${PRESERVATION_FILES}" 2>&1)" "" "tools/preservation-files gives no bytes for the bitsavers mirror files, whose listing gives only an estimate"
 
 MANUAL_URL="https://archive.org/download/item/Alto Manual!1.pdf"
 MANUAL_PATH="bitsavers/pdf/Alto Manual!1.pdf"
