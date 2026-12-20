@@ -5,6 +5,8 @@
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "words/Word16Field.hpp"
 
 
@@ -46,6 +48,10 @@ public:
   const MicroInstruction& read(int address) const;
 
   const MicroInstruction& read(MicroInstructionBank bank, int address) const;
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

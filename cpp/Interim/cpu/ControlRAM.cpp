@@ -1,5 +1,6 @@
 #include "ControlRAM.hpp"
 
+#include "words/Conversions.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -72,4 +73,24 @@ const MicroInstruction& ControlRAM::read(int address) const {
 
 const MicroInstruction& ControlRAM::read(MicroInstructionBank bank, int address) const {
   return read(((int) bank - (int) MicroInstructionBank::RAM0) * BANK_WORDS + address);
+}
+
+void ControlRAM::saveTo(SnapshotWriter* writer) const {
+  for (int address = 0; address < WORDS; address++) {
+    writer->writeInt(Conversions::toInt(_words[address]));
+  }
+  writer->writeBool(_selectsROM);
+  writer->writeInt(_bank);
+  writer->writeInt(_address);
+  writer->writeBool(_readsHighHalf);
+}
+
+void ControlRAM::restoreFrom(SnapshotReader* reader) {
+  for (int address = 0; address < WORDS; address++) {
+    store(address, Conversions::toUnsignedInt(reader->readInt()));
+  }
+  _selectsROM    = reader->readBool();
+  _bank          = reader->readInt();
+  _address       = reader->readInt();
+  _readsHighHalf = reader->readBool();
 }

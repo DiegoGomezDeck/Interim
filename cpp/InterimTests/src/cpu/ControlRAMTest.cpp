@@ -8,6 +8,7 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 #include <stdexcept>
 
@@ -184,4 +185,25 @@ TEST_CASE("ControlRAM in the 3K RAM configuration tells when BANKSEL selects 3, 
   CHECK(ram.selectsUndefinedBank());
   ram.loadAddress(bankSel3InROM);
   CHECK(!ram.selectsUndefinedBank());
+}
+
+TEST_CASE("ControlRAM restored from a snapshot holds the words of its three banks, decoded, and the address, bank and half RDRAM reads, as saved") {
+  const unsigned short high            = 0132;
+  const unsigned short low             = 0100325;
+  const unsigned short ram2Address     = 020123;
+  const unsigned short ram2HighAddress = 022123;
+  const int            ram2Word        = 2 * 02000 + 0123;
+  const int            words           = 3 * 02000;
+  ControlRAM           saved(&THREE_K_RAM);
+  saved.loadAddress(ram2Address);
+  saved.write(high, low);
+  saved.loadAddress(ram2HighAddress);
+  ControlRAM restored(&THREE_K_RAM);
+  SnapshotCopy::copy(saved, &restored);
+  for (int address = 0; address < words; address++) {
+    CHECK(restored.read(address).word() == saved.read(address).word());
+  }
+  CHECK(restored.read(ram2Word).next() == 0325);
+  CHECK(restored.readHalfword(&ROM0, MPC) == high);
+  CHECK(!restored.selectsUndefinedBank());
 }
