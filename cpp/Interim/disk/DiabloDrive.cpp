@@ -6,6 +6,8 @@
 
 
 DiabloDrive::DiabloDrive() :
+  _model31(),
+  _model44(),
   _pack(NULL),
   _cylinder(0),
   _destinationCylinder(0),
@@ -69,6 +71,13 @@ bool DiabloDrive::isLoaded() const {
 
 int DiabloDrive::cylinders() const {
   return _pack->cylinders();
+}
+
+const DiabloModel& DiabloDrive::model() const {
+  if (isLoaded() && cylinders() > DIABLO_31_CYLINDERS) {
+    return _model44;
+  }
+  return _model31;
 }
 
 int DiabloDrive::cylinder() const {

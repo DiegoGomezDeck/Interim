@@ -225,6 +225,14 @@ bool DiskController::isReady() const {
   return _selectedDrive->isLoaded() && !_selectedDrive->isSeeking();
 }
 
+long long DiskController::wordNanoseconds() const {
+  return _selectedDrive->model().wordNanoseconds();
+}
+
+long long DiskController::carryNanoseconds() const {
+  return wordNanoseconds() - wordNanoseconds() / WORD_BITS;
+}
+
 void DiskController::strobe() {
   if (!_sendadr) {
     _fault = "STROBE without SENDADR";
@@ -287,7 +295,7 @@ void DiskController::endSeek(DiskUnit unit) {
 
 void DiskController::sectorPulse(long long skew) {
   nextSector();
-  _scheduler->schedule(&_sectorPulse, SECTOR_NANOSECONDS - skew);
+  _scheduler->schedule(&_sectorPulse, _selectedDrive->model().sectorNanoseconds() - skew);
   if (_selectedDrive->isLoaded()) {
     setSTSKENA();
     _seclate = false;
@@ -298,9 +306,9 @@ void DiskController::sectorPulse(long long skew) {
 }
 
 void DiskController::startWordTimes(long long sinceSectorPulse, long long skew) {
-  _sectorWordTime = sinceSectorPulse / WORD_NANOSECONDS;
-  _wordTimesLeft  = (SECTOR_NANOSECONDS - sinceSectorPulse) / WORD_NANOSECONDS;
-  _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
+  _sectorWordTime = sinceSectorPulse / wordNanoseconds();
+  _wordTimesLeft  = (_selectedDrive->model().sectorNanoseconds() - sinceSectorPulse) / wordNanoseconds();
+  _scheduler->reschedule(&_wordTime, wordNanoseconds() - skew);
 }
 
 void DiskController::setSTSKENA() {
@@ -320,8 +328,8 @@ void DiskController::wordTime(long long skew) {
   _sectorWordTime++;
   _wordTimesLeft--;
   if (_wordTimesLeft > 0) {
-    _scheduler->schedule(&_wordTime, WORD_NANOSECONDS - skew);
-    _scheduler->schedule(&_carry, CARRY_NANOSECONDS - skew);
+    _scheduler->schedule(&_wordTime, wordNanoseconds() - skew);
+    _scheduler->schedule(&_carry, carryNanoseconds() - skew);
   }
 }
 

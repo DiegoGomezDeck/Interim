@@ -1,6 +1,9 @@
 #ifndef DiabloDrive_hpp
 #define DiabloDrive_hpp
 
+#include "disk/DiabloModel.hpp"
+#include "disk/DiabloModel31.hpp"
+#include "disk/DiabloModel44.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -9,7 +12,7 @@
 
 class DiabloDrive {
 public:
-  static const int WORD_TIMES   = 347;
+  static const int WORD_TIMES   = DiabloModel44::WORD_TIMES;
   static const int HEADER_WORDS = 2;
   static const int LABEL_WORDS  = 8;
   static const int DATA_WORDS   = 256;
@@ -24,16 +27,19 @@ private:
   static const long long      SEEK_SETTLING_NANOSECONDS       = 15000000;
   static const long long      SEEK_NANOSECONDS_PER_ROOT_TRACK = 8600000;
   static const int            RECORDS                         = 3;
+  static const int            DIABLO_31_CYLINDERS             = 203;
 
-  DiskPack*       _pack;
-  int             _cylinder;
-  int             _destinationCylinder;
-  bool            _seeking;
-  int             _head;
-  int             _sector;
-  bool            _modified;
-  int             _syncWordTimes[RECORDS];
-  unsigned short  _words[WORD_TIMES];
+  const DiabloModel31 _model31;
+  const DiabloModel44 _model44;
+  DiskPack*           _pack;
+  int                 _cylinder;
+  int                 _destinationCylinder;
+  bool                _seeking;
+  int                 _head;
+  int                 _sector;
+  bool                _modified;
+  int                 _syncWordTimes[RECORDS];
+  unsigned short      _words[WORD_TIMES];
 
   void loadSector();
 
@@ -65,6 +71,8 @@ public:
   bool isLoaded() const;
 
   int cylinders() const;
+
+  const DiabloModel& model() const;
 
   int cylinder() const;
 

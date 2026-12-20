@@ -91,6 +91,73 @@ TEST_CASE("DiskController's sector pulses keep the drive's fixed sector period, 
   CHECK(sectorOf(controller) == sector1);
 }
 
+TEST_CASE("DiskController with a Diablo 44 pack, 406 cylinders, in the selected drive gives its sector pulses every 25/12 ms, the 12 sectors of its 25 ms rotation (Alto Hardware Manual Fig. 7; Alto OS Manual Table 2.2; Diablo 81603 Table 1-1, 2400 rpm): sector 2 at the end of cycle 12255, sector 3 at the end of cycle 24510, where a Diablo 31's come at 19608 and 39216, as ContrAlto 2 runs every pack") {
+  const int            diablo44Cylinders = 406;
+  const int            sector2Cycle      = 12255;
+  const int            sector3Cycle      = 24510;
+  const int            sector1           = 1;
+  const int            sector2           = 2;
+  const int            sector3           = 3;
+  DiskPackFake         pack(diablo44Cylinders);
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  run(scheduler, sector2Cycle - 1);
+  CHECK(sectorOf(controller) == sector1);
+  scheduler.cycle();
+  CHECK(sectorOf(controller) == sector2);
+  run(scheduler, sector3Cycle - sector2Cycle - 1);
+  CHECK(sectorOf(controller) == sector2);
+  scheduler.cycle();
+  CHECK(sectorOf(controller) == sector3);
+}
+
+TEST_CASE("DiskController given a Diablo 44 pack after its reset, as a host loads the packs of a run into an Alto it has built, takes the Model 44's timing from the second sector pulse on, which ends the Diablo 31's words then still to come: sector 3 at the end of cycle 31863, 3333333 + 2083333 ns") {
+  const int            diablo44Cylinders = 406;
+  const int            sector3Cycle      = 31863;
+  const int            sector2           = 2;
+  const int            sector3           = 3;
+  DiskPackFake         pack(diablo44Cylinders);
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  scheduler.cycle();
+  controller.loadPack(DiskUnit::DP0, &pack);
+  run(scheduler, sector3Cycle - 2);
+  CHECK(sectorOf(controller) == sector2);
+  scheduler.cycle();
+  CHECK(sectorOf(controller) == sector3);
+}
+
+TEST_CASE("DiskController switched by KADR_ from a Diablo 44 in DP0 to an empty DP1 within a sector, as the Alto OS looks for a second drive, starts the words over at the next sector pulse, sector 2 at the end of cycle 12255, and from there keeps the empty drive's Diablo 31 timing: sector 3 at the end of cycle 31863, 2083333 + 3333333 ns") {
+  const int            diablo44Cylinders = 406;
+  const unsigned short a14               = 02;
+  const unsigned short transferNow       = 04000;
+  const int            switchCycle       = 1000;
+  const int            sector3Cycle      = 31863;
+  const int            sector2           = 2;
+  const int            sector3           = 3;
+  DiskPackFake         pack(diablo44Cylinders);
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.blockKSEC();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, switchCycle);
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  run(scheduler, sector3Cycle - switchCycle - 2);
+  CHECK(sectorOf(controller) == sector2);
+  scheduler.cycle();
+  CHECK(sectorOf(controller) == sector3);
+}
+
 TEST_CASE("DiskController sets KSTAT's DATALATE (S[11]) 86 us after a sector pulse when KSEC has not run: SECLATE, ContrAlto 2's 74123 delay counted from the fixed sector period: with a pack in DP0, KSTAT 17420B after cycle 506, diverging from ContrAlto 2's cycle 507") {
   const int            seclateCycle = 506;
   const unsigned short dataLate     = 020;
@@ -245,6 +312,56 @@ TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit
   CHECK((controller.kstat() & dataLate) == 0);
   scheduler.cycle();
   CHECK((controller.kstat() & dataLate) == dataLate);
+}
+
+TEST_CASE("DiskController with a Diablo 44 pack in the selected drive times its words with the 5.517 MHz crystal the Alto I disk controller has for the Model 44 (AltoI_Schematics p.45, DISK CONTROLLER page 6), halved to bit cells of 362.5 ns: words of 16 bit cells, 5800 ns, the first ending a word time after SECLATE, 91800 ns after the mark, at the end of cycle 540, and KWD late in the bit cell that starts 5438 ns into the next word, at the end of cycle 572, where a Diablo 31's come at 563 and 616") {
+  const int            diablo44Cylinders = 406;
+  const int            firstWordCycle    = 540;
+  const int            lateCycle         = 572;
+  const unsigned short transferNow       = 04000;
+  const unsigned short dataLate          = 020;
+  DiskPackFake         pack(diablo44Cylinders);
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.blockKSEC();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, firstWordCycle - 2);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  scheduler.cycle();
+  CHECK(wakeups.hasWakeup(Task::KWD));
+  run(scheduler, lateCycle - firstWordCycle - 1);
+  CHECK((controller.kstat() & dataLate) == 0);
+  scheduler.cycle();
+  CHECK((controller.kstat() & dataLate) == dataLate);
+}
+
+TEST_CASE("DiskController with a Diablo 44 pack in the selected drive gives each sector the 359 whole word times of 5800 ns that fit in its 25/12 ms, where a Diablo 31's sector has 347, and SECLATE holds the bit counter cleared for the first 86 us (216389H sheet 12 A69): KWD, BLOCKing at each, is woken at the 344 word times left after SECLATE, (2083333 - 86000) / 5800, from one sector pulse to the next") {
+  const int            diablo44Cylinders = 406;
+  const int            sector2Cycle      = 12255;
+  const int            wordTimes         = 344;
+  const unsigned short transferNow       = 04000;
+  DiskPackFake         pack(diablo44Cylinders);
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  int                  wakes             = 0;
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.blockKSEC();
+  controller.loadKCOMM(transferNow);
+  for (int cycle = 1; cycle < sector2Cycle; cycle++) {
+    scheduler.cycle();
+    if (wakeups.hasWakeup(Task::KWD)) {
+      wakes++;
+      controller.blockKWD();
+    }
+  }
+  CHECK(wakes == wordTimes);
 }
 
 TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before KWD BLOCKs, as WDALLOW 0 clears WDTSKENA, A43 section 1, and with it SEQERR's WDTSKENA.CARRY (216389H sheets 12 and 17): KWD woken at the end of cycle 563, a word time after SECLATE, is not late at the end of cycle 616") {

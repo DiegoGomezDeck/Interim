@@ -11,6 +11,7 @@ class DiskPackFake : public DiskPack {
 private:
   static const int DIABLO_31_CYLINDERS = 203;
 
+  const int                     _cylinders;
   std::map<int, unsigned short> _written;
 
   static int key(int cylinder, int head, int sector, DiskRecord record, int word) {
@@ -19,6 +20,13 @@ private:
 
 public:
   DiskPackFake() :
+  _cylinders(DIABLO_31_CYLINDERS),
+  _written()
+  {
+  }
+
+  explicit DiskPackFake(int cylinders) :
+  _cylinders(cylinders),
   _written()
   {
   }
@@ -28,7 +36,7 @@ public:
   }
 
   int cylinders() const override {
-    return DIABLO_31_CYLINDERS;
+    return _cylinders;
   }
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override {
