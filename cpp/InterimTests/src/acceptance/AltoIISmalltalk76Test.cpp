@@ -108,16 +108,16 @@ static void clickRedThenHoldYellowAndMove(TypedRun& run, InputDevices& devices) 
   devices.mouseButtonUp(MouseButton::RED);
   run.runUntil(170000000);
   devices.mouseButtonDown(MouseButton::YELLOW);
-  run.runUntil(170300000);
+  run.runUntil(170350000);
   run.moveMouse(0, 20);
   run.runUntil(171000000);
   devices.mouseButtonUp(MouseButton::YELLOW);
 }
 
 static void clickRedOnTheClassCategories(TypedRun& run, InputDevices& devices) {
-  run.runUntil(175000000);
+  run.runUntil(174960000);
   run.moveMouse(-15, 0);
-  run.runUntil(176000000);
+  run.runUntil(176040000);
   run.moveMouse(0, 100);
   run.runUntil(178000000);
   devices.mouseButtonDown(MouseButton::RED);
@@ -126,6 +126,7 @@ static void clickRedOnTheClassCategories(TypedRun& run, InputDevices& devices) {
 }
 
 static void clickRedOnNumbers(TypedRun& run, InputDevices& devices) {
+  run.runUntil(200050000);
   run.moveMouse(0, 5);
   run.runUntil(201000000);
   devices.mouseButtonDown(MouseButton::RED);
@@ -133,9 +134,9 @@ static void clickRedOnNumbers(TypedRun& run, InputDevices& devices) {
   devices.mouseButtonUp(MouseButton::RED);
 }
 
-TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 the Executive shows its banner, \"Alto Executive/12\" in Gacha12, and \"resume xmsmall.boot\" and RETURN are typed from then, each key down 200000 microcycles and up 200000; by 130000000 the emulator task has run Smalltalk-76's microcode from RAM0 and the screen shows, in Cream10, \"user quit\" (build/InterimTests/smalltalk-76.png); then the mouse moves 78 right and 18 up at 150000000, from where Smalltalk-76 put it, 67 and 48, and clicks RED, held 1000000 microcycles, then YELLOW, moving 20 down with YELLOW held, and MOUSEX and MOUSEY hold where the moves take it, 145 and 30 by 164000000 and 145 and 50 by 174000000 (build/InterimTests/smalltalk-76-mouse.png); then a RED click in the Classes window, held 1000000 microcycles, lists the class categories by 200000000, among them AllClasses, SystemOrganization, 'Kernel Classes' and 'Numbers' (build/InterimTests/smalltalk-76-class-categories.png), and a RED click on 'Numbers', held 1000000 microcycles, selects it and lists its classes by 225000000, among them Float, Integer, LargeInteger, MachineDouble and Natural (build/InterimTests/smalltalk-76-classes.png)" * doctest::skip(WITHOUT_XMSMALL)) {
+TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 the Executive shows its banner, \"Alto Executive/12\" in Gacha12, and \"resume xmsmall.boot\" and RETURN are typed from then, each key down 200000 microcycles and up 200000; by 130000000 the emulator task has run Smalltalk-76's microcode from RAM0 and the screen shows, in Cream10, \"user quit\" (build/InterimTests/smalltalk-76.png); then the mouse moves 78 right and 18 up at 150070000, from where Smalltalk-76 put it, 67 and 48, and clicks RED, held 1000000 microcycles, then YELLOW, moving 20 down with YELLOW held, each move turned within half a field that holds none of Smalltalk-76's 60 Hz write-backs of MOUSEX and MOUSEY, and MOUSEX and MOUSEY hold where the moves take it, 145 and 30 by 164000000 and 145 and 50 by 174000000 (build/InterimTests/smalltalk-76-mouse.png); then a RED click in the Classes window, held 1000000 microcycles, lists the class categories by 200000000, among them AllClasses, SystemOrganization, 'Kernel Classes' and 'Numbers' (build/InterimTests/smalltalk-76-class-categories.png), and a RED click on 'Numbers', held 1000000 microcycles, selects it and lists its classes by 225000000, among them Float, Integer, LargeInteger, MachineDouble and Natural (build/InterimTests/smalltalk-76-classes.png)" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 cycles           = 130000000;
-  const int                 mouseMoveCycle   = 150000000;
+  const int                 mouseMoveCycle   = 150070000;
   const unsigned short      placedMouseX     = 67;
   const unsigned short      placedMouseY     = 48;
   const int                 mouseDX          = 78;
