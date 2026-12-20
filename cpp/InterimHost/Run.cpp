@@ -4,9 +4,12 @@
 #include "SystemName.hpp"
 
 
+static const std::string UDP_CABLE = "udp";
+
+
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
-         const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& drive0, const std::string& drive1, bool featured,
-         const std::vector<RunCommand>& commands) :
+         const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
+         const std::string& drive1, bool featured, const std::vector<RunCommand>& commands) :
   _file(file),
   _name(name),
   _description(description),
@@ -15,6 +18,7 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _systemName(systemName),
   _controlRAM(controlRAM),
   _hostAddress(hostAddress),
+  _ethernet(ethernet),
   _drive0(drive0),
   _drive1(drive1),
   _featured(featured),
@@ -64,6 +68,14 @@ const ControlMemoryConfiguration& Run::controlMemory() const {
 
 int Run::hostAddress() const {
   return _hostAddress;
+}
+
+const std::string& Run::ethernet() const {
+  return _ethernet;
+}
+
+bool Run::isOnUDPCable() const {
+  return _ethernet == UDP_CABLE;
 }
 
 const std::string& Run::drive0() const {

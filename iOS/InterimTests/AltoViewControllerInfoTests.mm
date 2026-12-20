@@ -26,7 +26,7 @@ static const CGFloat MARGIN           = 16;
 static const CGFloat HALF_POINT       = 0.5;
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "", "", false, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {});
 }
 
 @interface AltoViewControllerInfoTests : XCTestCase

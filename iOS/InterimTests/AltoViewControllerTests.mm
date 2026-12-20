@@ -34,7 +34,7 @@ static const CGPoint AT_LEFT_EDGE     = { 4, 600 };
 static const CGPoint RIGHTWARDS       = { 100, 0 };
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "", "", false, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {});
 }
 
 @interface PresentationRecorder : AltoViewController

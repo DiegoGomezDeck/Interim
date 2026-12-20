@@ -38,7 +38,7 @@ static Run xmsmallRun() {
 }
 
 static Run runWithNoPack() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "", "", false, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {});
 }
 
 static const int          STEPS_TO_MEASURE      = 21;

@@ -11,6 +11,7 @@ static const std::string ALTO_II_XM      = "Alto II XM";
 static const std::string ONE_K           = "1K";
 static const std::string THREE_K         = "3K";
 static const std::string NONE            = "";
+static const std::string NO_CABLE        = "none";
 static const std::string RUN_FILE_SUFFIX = ".json";
 static const std::string COMMANDS        = "commands";
 static const std::string LABEL           = "label";
@@ -35,6 +36,7 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              choice(file, run, "system", ALTO_I, ALTO_II_XM, ALTO_II_XM),
              choice(file, run, "controlRAM", ONE_K, THREE_K, ONE_K),
              hostAddress(file, run),
+             NO_CABLE,
              run.textOr("drive0", NONE),
              run.textOr("drive1", NONE),
              flag(file, run, "featured"),

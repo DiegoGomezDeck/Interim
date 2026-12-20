@@ -9,11 +9,11 @@
 static const std::string RESTRICTED = "/app/restricted";
 
 static Run smalltalk80(const std::string& drive1) {
-  return Run("st80-maststlk.json", "Smalltalk-80 (maststlk)", "", "", "screenshots/st80-maststlk.png", "Alto II XM", "3K", 042, "disks/diablo/good/maststlk.dsk", drive1, false, {});
+  return Run("st80-maststlk.json", "Smalltalk-80 (maststlk)", "", "", "screenshots/st80-maststlk.png", "Alto II XM", "3K", 042, "none", "disks/diablo/good/maststlk.dsk", drive1, false, {});
 }
 
 static Run noPacks() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "", "", false, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {});
 }
 
 TEST_CASE("Run finds its packs and its screenshot in the restricted resources folder they are relative to") {
@@ -24,14 +24,22 @@ TEST_CASE("Run finds its packs and its screenshot in the restricted resources fo
 }
 
 TEST_CASE("Run names the Alto it runs on: Alto II XM has its PROMs in AltoII, Alto I in AltoI") {
-  const Run music("music.json", "Music", "", "", "", "Alto I", "1K", 042, "", "", false, {});
+  const Run music("music.json", "Music", "", "", "", "Alto I", "1K", 042, "none", "", "", false, {});
   CHECK(noPacks().system().promFolder() == "AltoII");
   CHECK(music.system().promFolder() == "AltoI");
 }
 
 TEST_CASE("Run gives the Ethernet host address wired on the backplane of the Alto it runs on") {
-  const Run server("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "", "", false, {});
+  const Run server("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "none", "", "", false, {});
   CHECK(server.hostAddress() == 0123);
+}
+
+TEST_CASE("Run tells whether the Alto it runs on is plugged into the UDP cable, ContrAlto 2's broadcasts on 42424, or into no cable") {
+  const Run cabled("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "udp", "", "", false, {});
+  CHECK(cabled.ethernet() == "udp");
+  CHECK(cabled.isOnUDPCable());
+  CHECK(noPacks().ethernet() == "none");
+  CHECK_FALSE(noPacks().isOnUDPCable());
 }
 
 TEST_CASE("Run finds its files also in a folder named with a final slash") {

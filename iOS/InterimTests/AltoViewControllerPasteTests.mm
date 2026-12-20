@@ -25,11 +25,11 @@
 static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "", "", false, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {});
 }
 
 static Run runCommanding(const std::vector<RunCommand>& commands) {
-  return Run("typed.json", "Typed", "", "", "", "Alto II XM", "1K", 042, "", "", false, commands);
+  return Run("typed.json", "Typed", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, commands);
 }
 
 @interface AltoViewControllerPasteTests : XCTestCase
