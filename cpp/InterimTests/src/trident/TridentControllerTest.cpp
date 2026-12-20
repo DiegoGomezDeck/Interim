@@ -33,6 +33,7 @@ static const unsigned short CONTROL          = 010000;
 static const unsigned short WAIT_FOR_SECTOR  = 0100000;
 static const unsigned short READ             = 0100;
 static const int            READ_WORD_CYCLES = 10;
+static const long long      READ_WORD_NS     = 1653;
 static const unsigned short INPUT_LATE       = 0000200;
 static const unsigned short COMPARE_ERROR    = 0000100;
 static const unsigned short OUTPUT_LATE      = 0000400;
@@ -53,6 +54,10 @@ static int pulseCycle(int pulse) {
 
 static void runUntil(Scheduler& scheduler, int cycle) {
   run(scheduler, cycle - (int) scheduler.cycles());
+}
+
+static int readWordCycle(int word) {
+  return (int) ((WORD_CYCLES * CYCLE_NS + word * READ_WORD_NS + CYCLE_NS - 1) / CYCLE_NS);
 }
 
 TEST_CASE("TridentController's STARTF with SIO bit 10 (40B) sets Run-Enable and wakes the output task once, to report status with no sector pulses (Trident memo section 4; manual appendix C)") {
@@ -434,6 +439,21 @@ TEST_CASE("TridentController's Read, the Control tag's 100B, reads a word of the
   }
 }
 
+TEST_CASE("TridentController reads a word every 1653 ns on average, its word clock keeping the time each word loses to the 170 ns cycle, as the sector pulse does: the 6th word of a header Read comes 64 cycles after the tag, not 65 (Trident memo figure 1 '16 bit word every 1.65 us')") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, headerOnSector1(&pack));
+  controller.reset();
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  runUntil(scheduler, readWordCycle(6) - 1);
+  CHECK(controller.inputCount() == 5);
+  scheduler.cycle();
+  CHECK(controller.inputCount() == 6);
+}
+
 TEST_CASE("TridentController wakes the input task while its input FIFO holds 4 words or more (TriConBody.mu 'Wakeup control'; Trident memo section 7)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
@@ -443,7 +463,7 @@ TEST_CASE("TridentController wakes the input task while its input FIFO holds 4 w
   controller.reset();
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
-  run(scheduler, WORD_CYCLES + 4 * READ_WORD_CYCLES - 1);
+  runUntil(scheduler, readWordCycle(4) - 1);
   CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_INPUT));
   scheduler.cycle();
   CHECK(wakeups.hasWakeup(Task::TRIDENT_INPUT));

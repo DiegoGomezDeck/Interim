@@ -15,5 +15,5 @@ void TridentReadWordTime::connect(TridentController* controller) {
 }
 
 void TridentReadWordTime::fire(long long skew) {
-  _controller->readWordTime();
+  _controller->readWordTime(skew);
 }

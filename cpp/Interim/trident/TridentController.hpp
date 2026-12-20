@@ -158,7 +158,7 @@ public:
 
   void outputWordTime();
 
-  void readWordTime();
+  void readWordTime(long long skew);
 
   int inputCount() const;
 

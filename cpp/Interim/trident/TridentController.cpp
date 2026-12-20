@@ -279,7 +279,7 @@ void TridentController::startRead() {
   _scheduler->schedule(&_readWordTime, READ_WORD_NANOSECONDS);
 }
 
-void TridentController::readWordTime() {
+void TridentController::readWordTime(long long skew) {
   if (_readWords > 0) {
     readWord();
   } else {
@@ -288,7 +288,7 @@ void TridentController::readWordTime() {
   _readIndex++;
   _readWords--;
   if (_readWords > -ECC_WORDS) {
-    _scheduler->schedule(&_readWordTime, READ_WORD_NANOSECONDS);
+    _scheduler->schedule(&_readWordTime, READ_WORD_NANOSECONDS - skew);
   } else {
     endRead();
   }
