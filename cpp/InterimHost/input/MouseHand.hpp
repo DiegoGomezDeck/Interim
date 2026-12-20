@@ -1,0 +1,35 @@
+#ifndef MouseHand_hpp
+#define MouseHand_hpp
+
+#include "input/AIMMouse.hpp"
+#include "input/MouseStroke.hpp"
+#include "timing/AltoTiming.hpp"
+
+
+class MouseHand {
+private:
+  static const int MRT_WAKEUP_CYCLES    = 224;
+  static const int MOVE_CYCLES          = (int) (AltoTiming::FIELD_CYCLES / 2);
+  static const int SHORTEST_TURN_CYCLES = 2 * MRT_WAKEUP_CYCLES;
+  static const int X_QUARTERS_TO_TURN   = 1;
+  static const int Y_QUARTERS_TO_TURN   = 3;
+
+  AIMMouse* const _mouse;
+  MouseStroke     _x;
+  MouseStroke     _y;
+
+public:
+  explicit MouseHand(AIMMouse* mouse);
+
+  void move(int dx, int dy);
+
+  bool isMoving() const;
+
+  int cyclesToTurn() const;
+
+  void elapse(int cycles);
+
+};
+
+
+#endif
