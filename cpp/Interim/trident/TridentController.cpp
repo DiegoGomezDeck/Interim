@@ -27,7 +27,14 @@ TridentController::TridentController(Scheduler* scheduler, PriorityEncoder* wake
   _comparedWords(0),
   _compareDone(false),
   _inputLate(false),
-  _compareError(false)
+  _compareError(false),
+  _writing(false),
+  _writeCounted(false),
+  _writeStarted(false),
+  _writeWords(0),
+  _writeIndex(0),
+  _outputLate(false),
+  _sectorOverflow(false)
 {
   for (int drive = 0; drive < DRIVES; drive++) {
     _drives[drive] = new TridentDrive(scheduler);
@@ -88,6 +95,9 @@ void TridentController::sectorPulse(long long skew) {
   }
   _sector = (_sector + 1) % SECTORS;
   _record = 0;
+  if (_writing) {
+    _sectorOverflow = true;
+  }
   if (_runEnable && !isNotReady()) {
     _waitingForSector = false;
     _wakeups->assertWakeup(Task::TRIDENT_OUTPUT);
@@ -111,8 +121,8 @@ unsigned short TridentController::status() const {
   const bool headOverflow = selectsADrive() && _drives[_selectedDrive]->hasHeadOverflow();
   const bool deviceCheck  = selectsADrive() && _drives[_selectedDrive]->hasDeviceCheck();
   return Word16::fromInt(flag(headOverflow, HEAD_OVERFLOW) | flag(deviceCheck, DEVICE_CHECK) | flag(!selectsADrive(), NOT_SELECTED) |
-                         flag(isNotOnline(), NOT_ON_LINE) | flag(isNotReady(), NOT_READY) |
-                         flag(_inputLate, INPUT_LATE) | flag(_compareError, COMPARE_ERROR) | (_sector & SECTOR_COUNT));
+                         flag(isNotOnline(), NOT_ON_LINE) | flag(isNotReady(), NOT_READY) | flag(_sectorOverflow, SECTOR_OVERFLOW) |
+                         flag(_outputLate, OUTPUT_LATE) | flag(_inputLate, INPUT_LATE) | flag(_compareError, COMPARE_ERROR) | (_sector & SECTOR_COUNT));
 }
 
 int TridentController::flag(bool condition, unsigned short bit) const {
@@ -132,7 +142,7 @@ void TridentController::loadData(unsigned short word) {
 }
 
 void TridentController::startOutput() {
-  if (!_outputHeld && _output.count() == 1) {
+  if (!_outputHeld && !_writeStarted && _output.count() == 1) {
     _outputWordTime.connect(this);
     _scheduler->schedule(&_outputWordTime, COMMAND_WORD_NANOSECONDS);
   }
@@ -142,21 +152,62 @@ void TridentController::outputWordTime() {
   if (_reading && _readCounted) {
     return;
   }
+  if (_writeStarted && _output.isEmpty()) {
+    _outputLate = true;
+    endWrite();
+    return;
+  }
   const bool           isTag = _output.isTag();
   const unsigned short word  = _output.take();
-  if (_reading && !isTag) {
-    _readWords   = word - 1;
-    _readCounted = true;
-  }
-  if (!_reading && isTag) {
+  if (!isTag) {
+    takeData(word);
+  } else if (!_reading && !_writing) {
     executeTag(word);
   }
   if (_output.isEmpty()) {
     _waitingForEmpty = false;
-  } else if (!_outputHeld) {
+  }
+  if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
     _scheduler->schedule(&_outputWordTime, COMMAND_WORD_NANOSECONDS);
   }
   updateOutputWakeup();
+}
+
+void TridentController::takeData(unsigned short word) {
+  if (_reading) {
+    _readWords   = word - 1;
+    _readCounted = true;
+  } else if (_writing && !_writeCounted) {
+    _writeWords   = word - 1;
+    _writeCounted = true;
+  } else if (_writing && !_writeStarted) {
+    _writeStarted = word == START_BIT;
+  } else if (_writeStarted) {
+    writeWord(word);
+  }
+}
+
+void TridentController::startWrite() {
+  _writing      = true;
+  _writeCounted = false;
+  _writeStarted = false;
+  _writeIndex   = 0;
+}
+
+void TridentController::writeWord(unsigned short word) {
+  _drives[_selectedDrive]->write(_sector, (DiskRecord) _record, _writeIndex, word);
+  _writeIndex++;
+  _writeWords--;
+  if (_writeWords <= 0) {
+    endWrite();
+  }
+}
+
+void TridentController::endWrite() {
+  _writing      = false;
+  _writeCounted = false;
+  _writeStarted = false;
+  _record++;
 }
 
 void TridentController::releaseOutput() {
@@ -211,6 +262,9 @@ void TridentController::executeControl(unsigned short tag) {
   }
   if ((tag & READ) != 0 && drive->startTransfer()) {
     startRead();
+  }
+  if ((tag & WRITE) != 0 && drive->startTransfer()) {
+    startWrite();
   }
 }
 
@@ -311,8 +365,10 @@ void TridentController::waitForEmpty() {
 
 void TridentController::resetInputAndErrors() {
   _input.clear();
-  _inputLate    = false;
-  _compareError = false;
+  _inputLate      = false;
+  _compareError   = false;
+  _outputLate     = false;
+  _sectorOverflow = false;
   updateInputWakeup();
   if (selectsADrive()) {
     _drives[_selectedDrive]->resetErrors();

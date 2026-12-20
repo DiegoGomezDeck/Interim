@@ -27,6 +27,8 @@ private:
   static const unsigned short NOT_SELECTED             = 0010000;
   static const unsigned short NOT_ON_LINE              = 0004000;
   static const unsigned short NOT_READY                = 0002000;
+  static const unsigned short SECTOR_OVERFLOW          = 0001000;
+  static const unsigned short OUTPUT_LATE              = 0000400;
   static const unsigned short INPUT_LATE               = 0000200;
   static const unsigned short COMPARE_ERROR            = 0000100;
   static const unsigned short SECTOR_COUNT             = 017;
@@ -52,6 +54,8 @@ private:
   static const unsigned short DEVICE_CHECK_RESET       = 010;
   static const unsigned short RESET_HEAD_REGISTER      = 020;
   static const unsigned short READ                     = 0100;
+  static const unsigned short WRITE                    = 0200;
+  static const unsigned short START_BIT                = 1;
 
   Scheduler* const       _scheduler;
   PriorityEncoder* const _wakeups;
@@ -76,6 +80,13 @@ private:
   bool                   _compareDone;
   bool                   _inputLate;
   bool                   _compareError;
+  bool                   _writing;
+  bool                   _writeCounted;
+  bool                   _writeStarted;
+  int                    _writeWords;
+  int                    _writeIndex;
+  bool                   _outputLate;
+  bool                   _sectorOverflow;
 
   bool selectsADrive() const;
 
@@ -96,6 +107,14 @@ private:
   void executeTag(unsigned short tag);
 
   void executeControl(unsigned short tag);
+
+  void takeData(unsigned short word);
+
+  void startWrite();
+
+  void writeWord(unsigned short word);
+
+  void endWrite();
 
   void startRead();
 

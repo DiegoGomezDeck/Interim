@@ -30,6 +30,11 @@ static const unsigned short READ             = 0100;
 static const int            READ_WORD_CYCLES = 10;
 static const unsigned short INPUT_LATE       = 0000200;
 static const unsigned short COMPARE_ERROR    = 0000100;
+static const unsigned short OUTPUT_LATE      = 0000400;
+static const unsigned short SECTOR_OVERFLOW  = 0001000;
+static const unsigned short READ_ONLY        = 0000040;
+static const unsigned short WRITE            = 0200;
+static const unsigned short START_BIT        = 1;
 
 static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -557,4 +562,99 @@ TEST_CASE("TridentController gives 0 for a word taken from an empty input FIFO, 
   controller.reset();
   CHECK(controller.takeInput() == 0);
   CHECK(controller.inputCount() == 0);
+}
+
+TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 after the tag, skips the words before the start bit 1, and writes count words into the sector's record, a word every 826 ns as ContrAlto 2 takes them; then tags work again (TriConBody.mu WRITE 'KDTA_ ONE ... SEND START BIT TO DISK')") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.loadTag(CONTROL | WRITE);
+  controller.loadData(3);
+  controller.loadData(0);
+  controller.loadData(START_BIT);
+  controller.loadData(0123);
+  controller.loadData(0456);
+  controller.loadTag(SET_HEAD | 3);
+  run(scheduler, 6 * WORD_CYCLES - 1);
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0123);
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0);
+  scheduler.cycle();
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0456);
+  run(scheduler, WORD_CYCLES);
+  CHECK(controller.drive(0)->head() == 3);
+  CHECK(controller.status() == 1);
+}
+
+TEST_CASE("TridentController raises Output Late when its output FIFO is empty at a word it must write, and ends the write (Trident memo section 4 bit 7; TriConBody.mu WABORT 'write data-late')") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.loadTag(CONTROL | WRITE);
+  controller.loadData(3);
+  controller.loadData(START_BIT);
+  controller.loadData(0123);
+  run(scheduler, 5 * WORD_CYCLES - 1);
+  CHECK((controller.status() & OUTPUT_LATE) == 0);
+  scheduler.cycle();
+  CHECK((controller.status() & OUTPUT_LATE) == OUTPUT_LATE);
+  controller.loadData(0456);
+  run(scheduler, 2 * WORD_CYCLES);
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0123);
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0);
+}
+
+TEST_CASE("TridentController raises Sector Overflow when the sector pulse comes during a write (Trident memo sections 4 bit 6 and 5; ContrAlto 2's STATUS comment)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.loadTag(CONTROL | WRITE);
+  controller.loadData(3);
+  runUntil(scheduler, pulseCycle(1) - 1);
+  CHECK((controller.status() & SECTOR_OVERFLOW) == 0);
+  scheduler.cycle();
+  CHECK((controller.status() & SECTOR_OVERFLOW) == SECTOR_OVERFLOW);
+}
+
+TEST_CASE("TridentController's Write raises Device Check and writes nothing while the drive is not ready, as ContrAlto 2 does") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.loadTag(SET_CYLINDER | 100);
+  controller.loadTag(CONTROL | WRITE);
+  controller.loadData(2);
+  controller.loadData(START_BIT);
+  controller.loadData(0123);
+  run(scheduler, 6 * WORD_CYCLES);
+  CHECK(controller.drive(0)->hasDeviceCheck());
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0);
+  CHECK(pack.read(100, 0, 1, DiskRecord::HEADER, 0) == 0);
+}
+
+TEST_CASE("TridentController's RESET clears Output Late and Sector Overflow ('RESET INPUT FIFO & CLR ERRORS', TriConBody.mu)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.loadTag(CONTROL | WRITE);
+  controller.loadData(3);
+  runUntil(scheduler, pulseCycle(1));
+  controller.loadData(START_BIT);
+  run(scheduler, 2 * WORD_CYCLES);
+  CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == (OUTPUT_LATE | SECTOR_OVERFLOW));
+  controller.resetInputAndErrors();
+  CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == 0);
 }
