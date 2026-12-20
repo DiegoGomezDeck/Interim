@@ -1,0 +1,88 @@
+#import "PrintTrayView.h"
+#import "PrintedPageImage.hpp"
+
+#import <XCTest/XCTest.h>
+
+#include "dover/PrintedPage.hpp"
+#include "printing/PrintedPagesPDF.hpp"
+
+#include <memory>
+#include <vector>
+
+static const CGRect PRINTER = { { 0, 0 }, { 160, 200 } };
+
+static std::unique_ptr<PrintedPage> sheetWithItsFirstBitInked() {
+  std::unique_ptr<PrintedPage> page(new PrintedPage());
+  page->setBitsPerInch(384);
+  page->setWord(0, 0, 0100000);
+  return page;
+}
+
+static UIImage* blankSheet() {
+  std::unique_ptr<PrintedPage> page(new PrintedPage());
+  return PrintedPageImage::of(*page);
+}
+
+static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
+  unsigned char   pixel  = 0x80;
+  CGColorSpaceRef gray   = CGColorSpaceCreateDeviceGray();
+  CGContextRef    bitmap = CGBitmapContextCreate(&pixel, 1, 1, 8, 1, gray, (CGBitmapInfo) kCGImageAlphaNone);
+  CGContextDrawImage(bitmap, CGRectMake(-(CGFloat) x, -(CGFloat) (CGImageGetHeight(image.CGImage) - 1 - y), (CGFloat) CGImageGetWidth(image.CGImage), (CGFloat) CGImageGetHeight(image.CGImage)), image.CGImage);
+  CGContextRelease(bitmap);
+  CGColorSpaceRelease(gray);
+  return @[ @(pixel) ];
+}
+
+@interface PrintTrayPanelTests : XCTestCase
+@end
+
+@implementation PrintTrayPanelTests {
+  PrintTrayView* _view;
+}
+
+- (void)setUp {
+  _view       = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
+  _view.frame = PRINTER;
+}
+
+- (void)testStandsTheSheetUpInItsImageWithTheFirstBitOfTheFirstScanLineAtTheBottomLeft {
+  UIImage* image = PrintedPageImage::of(*sheetWithItsFirstBitInked());
+  XCTAssertEqual(CGImageGetWidth(image.CGImage), (size_t) 3500);
+  XCTAssertEqual(CGImageGetHeight(image.CGImage), (size_t) 4096);
+  XCTAssertEqualObjects(grayAt(image, 0, 4095), @[ @0 ]);
+  XCTAssertEqualObjects(grayAt(image, 1, 4095), @[ @255 ]);
+  XCTAssertEqualObjects(grayAt(image, 0, 4094), @[ @255 ]);
+}
+
+- (void)testShowsAThumbnailOfEachPagePrintedInOrder {
+  UIImage* first  = PrintedPageImage::of(*sheetWithItsFirstBitInked());
+  UIImage* second = blankSheet();
+  [_view addPage:first];
+  [_view addPage:second];
+  [_view layoutIfNeeded];
+  XCTAssertEqualObjects(_view.pageImages, (@[ first, second ]));
+}
+
+- (void)testSharesThePagesPrintedAsAPDFFileNamedAfterTheRun {
+  std::unique_ptr<PrintedPage> page  = sheetWithItsFirstBitInked();
+  const PrintedPage*           sheet = page.get();
+  _view.pdfProvider = ^NSData* {
+    const std::vector<unsigned char> pdf = PrintedPagesPDF::encode({ sheet });
+    return [NSData dataWithBytes:pdf.data() length:pdf.size()];
+  };
+  NSArray* items = [_view sharedItems];
+  XCTAssertEqual(items.count, (NSUInteger) 1);
+  NSURL*  file = items.firstObject;
+  NSData* pdf  = [NSData dataWithContentsOfURL:file];
+  XCTAssertEqualObjects(file.lastPathComponent, @"spruce-print.pdf");
+  XCTAssertEqualObjects([[NSString alloc] initWithData:[pdf subdataWithRange:NSMakeRange(0, 5)] encoding:NSASCIIStringEncoding], @"%PDF-");
+}
+
+- (void)testOffersToShareThePDFOnlyOnceAPageIsPrinted {
+  XCTAssertFalse(_view.shareButton.enabled);
+  [_view addPage:blankSheet()];
+  XCTAssertTrue(_view.shareButton.enabled);
+  XCTAssertEqualObjects([_view.shareButton titleForState:UIControlStateNormal], @"Share PDF");
+}
+
+@end
