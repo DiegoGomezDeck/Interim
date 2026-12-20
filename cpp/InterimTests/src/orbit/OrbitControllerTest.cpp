@@ -471,3 +471,20 @@ TEST_CASE("OrbitController's OrbitDBCWidthRead reads back what OrbitDBCWidthSet 
   CHECK(orbit.iacs());
   CHECK(orbit.dbcWidthRead() == dbc17Width7777);
 }
+
+TEST_CASE("OrbitController's OrbitDeltaWC reads 0 after a RESET (OrbitTest doc, test 10)") {
+  const unsigned short minusHeight16 = 007760;
+  const unsigned short dbc0Width16   = 000017;
+  const unsigned short rule          = 0177777;
+  const unsigned short noWords       = 0;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.height(minusHeight16);
+  orbit.dbcWidthSet(dbc0Width16);
+  orbit.fontData(rule);
+  orbit.fontData(rule);
+  orbit.control(RESET);
+  CHECK(orbit.deltaWC() == noWords);
+}

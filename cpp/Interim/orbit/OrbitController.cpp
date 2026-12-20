@@ -115,6 +115,8 @@ void OrbitController::resetOrbit() {
   _incon      = false;
   _outputX    = 0;
   _outputWord = 0;
+  _dbc        = 0;
+  _bitsMerged = 0;
 }
 
 unsigned short OrbitController::status() const {
