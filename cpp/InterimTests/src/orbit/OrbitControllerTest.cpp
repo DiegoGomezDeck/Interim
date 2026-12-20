@@ -368,3 +368,30 @@ TEST_CASE("OrbitController clips a character at the top of the band: a rule of h
   band[bandWord(0, word255)] = 0;
   CHECK(band == std::vector<unsigned short>(band.size(), 0));
 }
+
+TEST_CASE("OrbitController drops IACS when x would count up from 15 to 16, though width is left: a character of width 20 at x 14 takes scan-lines 14 and 15 only (Orbit guide 1.1 case 3b, 1.5 OrbitFontData)") {
+  const unsigned short minusHeight1 = 007777;
+  const unsigned short x14y0        = 0160000;
+  const unsigned short dbc0Width20  = 000023;
+  const unsigned short fontWord     = 0170000;
+  const unsigned short bit0         = 0100000;
+  const int            x14          = 14;
+  const int            x15          = 15;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  inkAllOnes(orbit);
+  orbit.height(minusHeight1);
+  orbit.xy(x14y0);
+  orbit.dbcWidthSet(dbc0Width20);
+  orbit.fontData(fontWord);
+  CHECK_FALSE(orbit.iacs());
+  std::vector<unsigned short> band = nextBand(orbit);
+  CHECK(band[bandWord(x14, 0)] == bit0);
+  CHECK(band[bandWord(x15, 0)] == bit0);
+  band[bandWord(x14, 0)] = 0;
+  band[bandWord(x15, 0)] = 0;
+  CHECK(band == std::vector<unsigned short>(band.size(), 0));
+}

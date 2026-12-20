@@ -156,7 +156,7 @@ void OrbitController::merge(bool sourceBit) {
     _characterY = _y;
     _characterX++;
     _width--;
-    _iacs = _width >= 0;
+    _iacs = _characterX < BandBuffer::SCANLINES && _width >= 0;
   }
 }
 
