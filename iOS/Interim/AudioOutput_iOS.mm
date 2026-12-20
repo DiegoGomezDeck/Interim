@@ -8,8 +8,19 @@
 static const AVAudioChannelCount MONO                      = 1;
 static const int                 DEFAULT_FRAMES_PER_SECOND = 48000;
 
-static AVAudioEngine* playbackEngine() {
-  [AVAudioSession.sharedInstance setCategory:AVAudioSessionCategoryPlayback withOptions:AVAudioSessionCategoryOptionMixWithOthers error:nil];
+static void runAndWait(dispatch_queue_t queue, dispatch_block_t block) {
+  dispatch_semaphore_t done = dispatch_semaphore_create(0);
+  dispatch_async(queue, ^{
+    block();
+    dispatch_semaphore_signal(done);
+  });
+  dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+}
+
+static AVAudioEngine* playbackEngine(dispatch_queue_t queue) {
+  runAndWait(queue, ^{
+    [AVAudioSession.sharedInstance setCategory:AVAudioSessionCategoryPlayback withOptions:AVAudioSessionCategoryOptionMixWithOthers error:nil];
+  });
   return [[AVAudioEngine alloc] init];
 }
 
@@ -19,8 +30,8 @@ static int framesPerSecondOf(AVAudioEngine* engine) {
 }
 
 AudioOutput_iOS::AudioOutput_iOS() :
-  _engine(playbackEngine()),
   _playback(dispatch_queue_create("com.consultar.interim.audio", DISPATCH_QUEUE_SERIAL)),
+  _engine(playbackEngine(_playback)),
   _restarts(nil),
   _framesPerSecond(framesPerSecondOf(_engine)),
   _resampling(_framesPerSecond),
@@ -32,7 +43,7 @@ AudioOutput_iOS::AudioOutput_iOS() :
 AudioOutput_iOS::~AudioOutput_iOS() {
   [NSNotificationCenter.defaultCenter removeObserver:_restarts];
   AVAudioEngine* engine = _engine;
-  dispatch_sync(_playback, ^{
+  runAndWait(_playback, ^{
     [engine stop];
   });
 }

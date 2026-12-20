@@ -11,8 +11,8 @@
 
 class AudioOutput_iOS {
 private:
-  AVAudioEngine* const    _engine;
   const dispatch_queue_t  _playback;
+  AVAudioEngine* const    _engine;
   id                      _restarts;
   const int               _framesPerSecond;
   ResamplingAudioSink     _resampling;
