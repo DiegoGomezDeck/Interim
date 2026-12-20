@@ -352,3 +352,23 @@ TEST_CASE("AltoIIMemoryInterface restored from a snapshot before the data phase 
   advance(restored, dataPhase - saving);
   CHECK(memory.read(mear) == zero);
 }
+
+TEST_CASE("AltoIIMemoryInterface takes the emulator reference after the one that stores MECR as the test mode one, as MD_ loads MECR after that reference's data phase began, so a store right after MECR gets its check bits (AIM 217173E sheet 10 A33 TFIRST set by LOADERC; DIAGNOSE1)") {
+  const unsigned short  mecr          = 0177026;
+  const unsigned short  testMode      = 0175157;
+  const unsigned short  testCheckBits = 0054;
+  const unsigned short  address       = 01234;
+  const unsigned short  word          = 0123456;
+  const int             store         = 3;
+  const int             ended         = 6;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  memoryInterface.loadMAR(mecr, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, store);
+  memoryInterface.loadMD(testMode);
+  advance(memoryInterface, ended - store);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, store);
+  memoryInterface.loadMD(word);
+  CHECK(memory.boards()->readCheckBits(address) == testCheckBits);
+}

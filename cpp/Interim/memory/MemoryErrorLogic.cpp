@@ -9,12 +9,21 @@ MemoryErrorLogic::MemoryErrorLogic() :
   _partWakeup(&_noPARTWakeup),
   _mear(0),
   _mesr(NO_ERROR),
-  _mecr(ALL_ONES)
+  _mecr(ALL_ONES),
+  _tfirst(false),
+  _testMode(false)
 {
 }
 
 void MemoryErrorLogic::connectPARTWakeup(PARTWakeup* wakeup) {
   _partWakeup = wakeup;
+}
+
+void MemoryErrorLogic::clockTESTMODE(Task task) {
+  _testMode = _tfirst && (_mecr & TEST_MODE) == 0 && task == Task::EMULATOR;
+  if (_testMode) {
+    _tfirst = false;
+  }
 }
 
 void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord, unsigned short checkBits) {
@@ -23,6 +32,10 @@ void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord,
   }
   _mear = Word16::fromInt(address);
   _mesr = errorStatus(checkBits, HammingCode::parityError(doubleWord, checkBits), HammingCode::syndrome(doubleWord, checkBits), bank);
+}
+
+unsigned short MemoryErrorLogic::storedCheckBits(unsigned int doubleWord) const {
+  return _testMode ? Word16::fromInt(Word16::shiftRight(Word16::complement(_mecr), TEST_BITS_SHIFT) & CHECK_BITS) : HammingCode::checkBits(doubleWord);
 }
 
 bool MemoryErrorLogic::clocksHLATCH() const {
@@ -63,7 +76,8 @@ void MemoryErrorLogic::storeMESR() {
 }
 
 void MemoryErrorLogic::storeMECR(unsigned short word) {
-  _mecr = word;
+  _mecr   = word;
+  _tfirst = true;
 }
 
 void MemoryErrorLogic::bootstrap() {

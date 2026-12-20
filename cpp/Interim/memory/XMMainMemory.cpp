@@ -1,6 +1,5 @@
 #include "XMMainMemory.hpp"
 
-#include "memory/HammingCode.hpp"
 #include "words/Word16.hpp"
 
 
@@ -83,7 +82,7 @@ unsigned int XMMainMemory::fetchedDoubleWord(int location) const {
 
 void XMMainMemory::store(int location, unsigned short word) {
   const unsigned int doubleWord = withWord(fetchedDoubleWord(location), location, word);
-  _boards.writeDoubleWord(location, doubleWord, HammingCode::checkBits(doubleWord));
+  _boards.writeDoubleWord(location, doubleWord, _errorLogic.storedCheckBits(doubleWord));
 }
 
 void XMMainMemory::clearBankRegisters() {
@@ -98,6 +97,7 @@ void XMMainMemory::bootstrap() {
 }
 
 void XMMainMemory::reference(int address, Task task, bool extended, bool refresh) {
+  _errorLogic.clockTESTMODE(task);
   if (refresh || isIOArea(address)) {
     return;
   }

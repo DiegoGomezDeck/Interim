@@ -3,6 +3,7 @@
 
 #include "memory/NoPARTWakeup.hpp"
 #include "memory/PARTWakeup.hpp"
+#include "microcode/Task.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -22,12 +23,17 @@ private:
   static const unsigned short DOUBLE_BIT_WAKEUP  = 0000004;
   static const unsigned short ERROR_BITS         = 0001374;
   static const unsigned short PARITY_ERROR       = 0001000;
+  static const unsigned short TEST_MODE          = 0000020;
+  static const int            TEST_BITS_SHIFT    = 5;
+  static const int            CHECK_BITS         = 0177;
 
   NoPARTWakeup   _noPARTWakeup;
   PARTWakeup*    _partWakeup;
   unsigned short _mear;
   unsigned short _mesr;
   unsigned short _mecr;
+  bool           _tfirst;
+  bool           _testMode;
 
   static unsigned short errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank);
 
@@ -42,7 +48,11 @@ public:
 
   void connectPARTWakeup(PARTWakeup* wakeup);
 
+  void clockTESTMODE(Task task);
+
   void reference(int address, int bank, unsigned int doubleWord, unsigned short checkBits);
+
+  unsigned short storedCheckBits(unsigned int doubleWord) const;
 
   void clockWAKEPART();
 

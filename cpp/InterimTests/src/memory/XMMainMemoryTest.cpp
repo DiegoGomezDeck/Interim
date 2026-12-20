@@ -447,6 +447,31 @@ TEST_CASE("XMMainMemory sets WAKEPART again at T4 of every later reference while
   CHECK(part.wakeups() == 4);
 }
 
+TEST_CASE("XMMainMemory in test mode, MECR[11] zero, stores the complement of MECR[4-10] as the check bits of the next emulator reference after the MECR store, and of no other, while MEAR still follows it (AIM 217173E sheet 8 A53 A40 A58 TESTMODE, sheet 10 A33 TFIRST; DIAGNOSE1)") {
+  const int            mear          = 0177024;
+  const int            mecr          = 0177026;
+  const unsigned short testMode      = 0175157;
+  const unsigned short testCheckBits = 0054;
+  const int            tested        = 01234;
+  const int            untested      = 02344;
+  const unsigned short word          = 0123456;
+  const unsigned int   doubleWord    = 0123456u << 16;
+  XMMainMemory         memory(&NO_DEVICES);
+  const MemoryBoards*  boards        = memory.boards();
+  memory.reference(mecr, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.write(mecr, testMode);
+  memory.reference(untested, Task::KSEC, NORMAL, NOT_REFRESH);
+  memory.write(untested, word, Task::KSEC, NORMAL);
+  memory.reference(tested, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.write(tested, word);
+  CHECK(memory.read(mear) == tested);
+  memory.reference(untested + 2, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  memory.write(untested + 2, word);
+  CHECK(boards->readCheckBits(tested) == testCheckBits);
+  CHECK(boards->readCheckBits(untested) == HammingCode::checkBits(doubleWord));
+  CHECK(boards->readCheckBits(untested + 2) == HammingCode::checkBits(doubleWord));
+}
+
 TEST_CASE("XMMainMemory bootstrapping sets MECR to all ones: a single-bit or double-bit error then wakes no task, and a fetch corrects the single-bit one (manual 5.5)") {
   const int            mecr      = 0177026;
   const unsigned short allZeros  = 0;
