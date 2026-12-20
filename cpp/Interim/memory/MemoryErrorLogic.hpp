@@ -10,7 +10,6 @@
 class MemoryErrorLogic {
 private:
   static const unsigned short NO_ERROR           = 0;
-  static const int            NO_SYNDROME        = 0;
   static const int            PARITY_BIT_SIZE    = 1;
   static const int            PARITY_BIT         = 1;
   static const int            HAMMING_CODE_SHIFT = 10;
