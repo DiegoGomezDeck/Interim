@@ -18,6 +18,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
    private short            _mar;
    private Task             _task;
    private boolean          _extended;
+   private boolean          _refresh;
    private boolean          _referencing;
    private int              _cycle;
    private short            _firstWord;
@@ -39,6 +40,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
       _mar             = (short) 0;
       _task            = Task.EMULATOR;
       _extended        = false;
+      _refresh         = false;
       _referencing     = false;
       _cycle           = 0;
       _firstWord       = (short) 0;
@@ -67,10 +69,11 @@ public class AltoIIMemoryInterface implements MemoryInterface {
    }
 
    @Override
-   public void loadMAR(short address, Task task, boolean extended) {
+   public void loadMAR(short address, Task task, boolean extended, boolean refresh) {
       _mar             = address;
       _task            = task;
       _extended        = extended;
+      _refresh         = refresh;
       _referencing     = true;
       _cycle           = AltoIIMemoryInterface.MAR_CYCLE;
       _nextIsOtherWord = false;
@@ -83,10 +86,12 @@ public class AltoIIMemoryInterface implements MemoryInterface {
       }
       _cycle++;
       if (_cycle == AltoIIMemoryInterface.FIRST_WORD_FETCHED) {
+         _mainMemory.reference(_mar & 0xFFFF, _task, _extended, _refresh);
          _firstWord = _mainMemory.read(_mar & 0xFFFF, _task, _extended);
       }
       else if (_cycle == AltoIIMemoryInterface.OTHER_WORD_FETCHED) {
          _otherWord = _mainMemory.read(otherAddress() & 0xFFFF, _task, _extended);
+         _mainMemory.clockWAKEPART();
       }
       else if (_cycle == AltoIIMemoryInterface.REFERENCE_ENDED) {
          _referencing = false;

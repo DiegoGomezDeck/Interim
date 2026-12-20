@@ -5,16 +5,26 @@ import com.consultar.interim.memory.IOArea;
 
 public class InputDevices implements IOArea {
 
-   private static final short UNMAPPED = (short) 0;
-
    private Keyboard      _keyboard;
    private UTILIN        _utilin;
+   private XBUS          _xbus;
    private OrganKeyboard _organKeyboard;
    private MouseMotion   _mouseMotion;
+
+   protected static final short UNMAPPED = (short) 0;
+
+   protected InputDevices(short utilinIdle) {
+      _keyboard      = new Keyboard();
+      _utilin        = new UTILIN(utilinIdle);
+      _xbus          = new XBUS();
+      _organKeyboard = new OrganKeyboard();
+      _mouseMotion   = new MouseMotion();
+   }
 
    public InputDevices() {
       _keyboard      = new Keyboard();
       _utilin        = new UTILIN();
+      _xbus          = new XBUS();
       _organKeyboard = new OrganKeyboard();
       _mouseMotion   = new MouseMotion();
    }
@@ -26,6 +36,9 @@ public class InputDevices implements IOArea {
       }
       if (UTILIN.isUTILIN(address)) {
          return _utilin.read();
+      }
+      if (XBUS.isXBUS(address)) {
+         return _xbus.read();
       }
       if (OrganKeyboard.isOrganKeyboard(address)) {
          return _organKeyboard.read();

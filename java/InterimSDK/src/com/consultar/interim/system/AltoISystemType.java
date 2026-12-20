@@ -10,10 +10,8 @@ import com.consultar.interim.microcode.Task;
 
 public class AltoISystemType implements SystemType {
 
-   private static final int R37 = 037;
-
    private static boolean refreshes(final MicroInstruction instruction, Task task) {
-      return task == Task.MRT && instruction.f1() == SpecialFunction1.LOAD_MAR && instruction.rsel() == AltoISystemType.R37;
+      return task == Task.MRT && instruction.startsRefresh();
    }
 
    @Override

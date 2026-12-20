@@ -17,7 +17,7 @@ public class Alto {
    private final ConstantROM         _constants;
    private final NewDispatchPROMChip _dispatchChip;
    private final DispatchPROM        _dispatch;
-   private InputDevices              _devices;
+   private final InputDevices        _devices;
    private AudioDAC                  _dac;
    private final MainMemory          _mainMemory;
    private AltoII                    _machine;
@@ -27,7 +27,7 @@ public class Alto {
       _constants    = new ConstantROM(proms, system.constantPROMs());
       _dispatchChip = new NewDispatchPROMChip();
       _dispatch     = new DispatchPROM(proms, _dispatchChip);
-      _devices      = new InputDevices();
+      _devices      = system.newInputDevices();
       _dac          = new AudioDAC(_devices);
       _mainMemory   = system.newMainMemory(_dac);
       _machine      = new AltoII(_microcode, _constants, _mainMemory, system.systemType(), controlMemory, _dispatch, hostAddress);
@@ -37,6 +37,9 @@ public class Alto {
    public void dispose() {
       if (_mainMemory != null) {
          _mainMemory.dispose();
+      }
+      if (_devices != null) {
+         _devices.dispose();
       }
    }
 

@@ -1,0 +1,92 @@
+package com.consultar.interim.ethernet;
+
+import com.consultar.interim.timing.Scheduler;
+
+public class PacketTransceiver implements EthernetTransceiver {
+
+   private final Scheduler             _scheduler;
+   private NoPacketEncapsulation       _noEncapsulation;
+   private PacketEncapsulation         _encapsulation;
+   private EthernetTransceiverObserver _observer;
+   private EthernetPacketArrival       _packetArrival;
+   private PacketWordArrival           _wordArrival;
+   private EthernetPacket              _outgoingPacket;
+   private EthernetPacket              _incomingPacket;
+   private int                         _incomingWord;
+   private boolean                     _carrier;
+
+   public PacketTransceiver(Scheduler scheduler) {
+      _scheduler       = scheduler;
+      _noEncapsulation = new NoPacketEncapsulation();
+      _encapsulation   = _noEncapsulation;
+      _observer        = null;
+      _packetArrival   = new EthernetPacketArrival();
+      _wordArrival     = new PacketWordArrival();
+      _outgoingPacket  = new EthernetPacket();
+      _incomingPacket  = new EthernetPacket();
+      _incomingWord    = 0;
+      _carrier         = false;
+   }
+
+   @Override
+   public void attach(EthernetTransceiverObserver observer) {
+      _observer = observer;
+   }
+
+   public final void connect(PacketEncapsulation encapsulation) {
+      _packetArrival.connect(this);
+      _wordArrival.connect(this);
+      _encapsulation = encapsulation;
+      _encapsulation.registerReceiver(_packetArrival);
+   }
+
+   @Override
+   public boolean carrier() {
+      return _carrier;
+   }
+
+   @Override
+   public void transmit(short word) {
+      _outgoingPacket.append(word);
+   }
+
+   @Override
+   public void endTransmission() {
+      _outgoingPacket.removeLast();
+      _encapsulation.send(_outgoingPacket);
+      _outgoingPacket.clear();
+   }
+
+   @Override
+   public void abortTransmission() {
+      _outgoingPacket.clear();
+   }
+
+   public final void packetArrived(final EthernetPacket packet) {
+      if (_carrier) {
+         return;
+      }
+      _incomingPacket.copyFrom(packet);
+      _incomingPacket.append(EthernetPacket.UNCOMPUTED_CHECKSUM);
+      _incomingWord = 0;
+      _carrier      = true;
+      _observer.carrierStarted();
+      _scheduler.schedule(_wordArrival, EthernetTiming.FIRST_WORD_NANOSECONDS);
+   }
+
+   public final void wordArrived() {
+      _observer.wordReceived(_incomingPacket.word(_incomingWord));
+      _incomingWord++;
+      if (_incomingWord < _incomingPacket.length()) {
+         _scheduler.schedule(_wordArrival, EthernetTiming.WORD_NANOSECONDS);
+      }
+      else {
+         _carrier = false;
+         _observer.carrierEnded();
+      }
+   }
+
+   public void dispose() {
+   }
+
+}

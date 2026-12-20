@@ -64,7 +64,7 @@ public class AltoIMemoryInterface implements MemoryInterface {
    }
 
    @Override
-   public void loadMAR(short address, Task task, boolean extended) {
+   public void loadMAR(short address, Task task, boolean extended, boolean refresh) {
       _mar         = address;
       _task        = task;
       _extended    = extended;

@@ -10,6 +10,12 @@ public interface MainMemory {
 
    void write(int address, short word, Task task, boolean extended);
 
-   void resetBankRegisters();
+   void bootstrap();
+
+   void reference(int address, Task task, boolean extended, boolean refresh);
+
+   void clockWAKEPART();
+
+   void connectPARTWakeup(PARTWakeup wakeup);
 
 }

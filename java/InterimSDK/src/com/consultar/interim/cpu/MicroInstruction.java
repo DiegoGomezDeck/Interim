@@ -8,6 +8,7 @@ public class MicroInstruction {
    public static final int                    INVERTED_BITS          = MicroInstruction.F1_HIGH_ORDER_BIT | MicroInstruction.F2_HIGH_ORDER_BIT
          | MicroInstruction.LOAD_L_BIT;
    private static final int                   BS_WIDTH               = 3;
+   private static final int                   R37                    = 037;
    private static final SpecialFunction1      FIRST_TASK_SPECIFIC_F1 = SpecialFunction1.TASK_SPECIFIC_10;
    private static final SpecialFunction2      FIRST_TASK_SPECIFIC_F2 = SpecialFunction2.TASK_SPECIFIC_10;
    private static final MicroInstructionField RSEL                   = new MicroInstructionField(27, 5);
@@ -99,6 +100,10 @@ public class MicroInstruction {
 
    public final boolean readsMD() {
       return !readsConstant() && _bs == BusSource.READ_MD;
+   }
+
+   public final boolean startsRefresh() {
+      return _f1 == SpecialFunction1.LOAD_MAR && _rsel == MicroInstruction.R37;
    }
 
    public final boolean loadTFromALU() {

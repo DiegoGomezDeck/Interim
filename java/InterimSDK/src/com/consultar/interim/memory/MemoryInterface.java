@@ -14,7 +14,7 @@ public interface MemoryInterface {
 
    boolean isReadyForLoadMD();
 
-   void loadMAR(short address, Task task, boolean extended);
+   void loadMAR(short address, Task task, boolean extended, boolean refresh);
 
    void cycle();
 

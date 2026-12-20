@@ -5,6 +5,8 @@ import com.consultar.interim.cpu.AltoIMicrocodePROMs;
 import com.consultar.interim.cpu.ConstantPROMs;
 import com.consultar.interim.cpu.MicrocodePROMs;
 import com.consultar.interim.cpu.SystemType;
+import com.consultar.interim.input.AltoIInputDevices;
+import com.consultar.interim.input.InputDevices;
 import com.consultar.interim.memory.AltoIMainMemory;
 import com.consultar.interim.memory.IOArea;
 import com.consultar.interim.memory.MainMemory;
@@ -33,6 +35,11 @@ public class AltoISystem extends AltoSystem {
    @Override
    public MainMemory newMainMemory(IOArea ioArea) {
       return new AltoIMainMemory(ioArea);
+   }
+
+   @Override
+   public InputDevices newInputDevices() {
+      return new AltoIInputDevices();
    }
 
    @Override

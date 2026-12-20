@@ -6,6 +6,8 @@ import com.consultar.interim.cpu.ControlMemoryConfiguration;
 import com.consultar.interim.cpu.DispatchMemory;
 import com.consultar.interim.cpu.MicroInstructionMemory;
 import com.consultar.interim.cpu.Mouse;
+import com.consultar.interim.cpu.PARTFunctions;
+import com.consultar.interim.cpu.PriorityEncoderPARTWakeup;
 import com.consultar.interim.cpu.Processor;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SystemType;
@@ -24,6 +26,7 @@ import com.consultar.interim.display.FrameBuffer;
 import com.consultar.interim.display.MRTFunctions;
 import com.consultar.interim.ethernet.EthernetController;
 import com.consultar.interim.ethernet.EthernetFunctions;
+import com.consultar.interim.ethernet.EthernetTransceiver;
 import com.consultar.interim.ethernet.PacketEncapsulation;
 import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.microcode.Task;
@@ -36,23 +39,25 @@ import com.consultar.interim.trident.TridentPack;
 
 public class AltoII {
 
-   private final MainMemory       _mainMemory;
-   private Processor              _processor;
-   private Scheduler              _scheduler;
-   private DiskController         _diskController;
-   private KSECFunctions          _ksecFunctions;
-   private KWDFunctions           _kwdFunctions;
-   private EthernetController     _ethernetController;
-   private EthernetFunctions      _ethernetFunctions;
-   private DisplayController      _displayController;
-   private DWTFunctions           _dwtFunctions;
-   private DHTFunctions           _dhtFunctions;
-   private DVTFunctions           _dvtFunctions;
-   private CURTFunctions          _curtFunctions;
-   private MRTFunctions           _mrtFunctions;
-   private TridentController      _tridentController;
-   private TridentOutputFunctions _tridentOutputFunctions;
-   private TridentInputFunctions  _tridentInputFunctions;
+   private final MainMemory          _mainMemory;
+   private Processor                 _processor;
+   private PARTFunctions             _partFunctions;
+   private PriorityEncoderPARTWakeup _partWakeup;
+   private Scheduler                 _scheduler;
+   private DiskController            _diskController;
+   private KSECFunctions             _ksecFunctions;
+   private KWDFunctions              _kwdFunctions;
+   private EthernetController        _ethernetController;
+   private EthernetFunctions         _ethernetFunctions;
+   private DisplayController         _displayController;
+   private DWTFunctions              _dwtFunctions;
+   private DHTFunctions              _dhtFunctions;
+   private DVTFunctions              _dvtFunctions;
+   private CURTFunctions             _curtFunctions;
+   private MRTFunctions              _mrtFunctions;
+   private TridentController         _tridentController;
+   private TridentOutputFunctions    _tridentOutputFunctions;
+   private TridentInputFunctions     _tridentInputFunctions;
 
    private void connectDevices() {
       _processor.connectEthernet(_ethernetController);
@@ -64,6 +69,8 @@ public class AltoII {
       _processor.connect(Task.DVT, _dvtFunctions);
       _processor.connect(Task.CURT, _curtFunctions);
       _processor.connect(Task.MRT, _mrtFunctions);
+      _processor.connect(Task.PART, _partFunctions);
+      _mainMemory.connectPARTWakeup(_partWakeup);
       _displayController.connectMRTWakeupObserver(_ethernetController.mrtWakeupObserver());
       _diskController.reset();
       _ethernetController.reset();
@@ -76,6 +83,8 @@ public class AltoII {
                  ControlMemoryConfiguration controlMemory, DispatchMemory dispatch, int hostAddress) {
       _mainMemory             = mainMemory;
       _processor              = new Processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch);
+      _partFunctions          = new PARTFunctions(_processor.priorityEncoder());
+      _partWakeup             = new PriorityEncoderPARTWakeup(_processor.priorityEncoder());
       _scheduler              = new Scheduler();
       _diskController         = new DiskController(_scheduler, _processor.priorityEncoder());
       _ksecFunctions          = new KSECFunctions(_diskController);
@@ -147,6 +156,10 @@ public class AltoII {
 
    public final void connectHostInterface(PacketEncapsulation hostInterface) {
       _ethernetController.connectHostInterface(hostInterface);
+   }
+
+   public final void connectTransceiver(EthernetTransceiver transceiver) {
+      _ethernetController.connectTransceiver(transceiver);
    }
 
    public final boolean isHalted() {

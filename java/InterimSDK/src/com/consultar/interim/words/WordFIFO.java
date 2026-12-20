@@ -47,7 +47,7 @@ public class WordFIFO {
    public final short take() {
       final short word = first();
       _first = (_first + 1) % WordFIFO.CAPACITY;
-      _count--;
+      _count = (_count + WordFIFO.CAPACITY - 1) % WordFIFO.CAPACITY;
       return word;
    }
 

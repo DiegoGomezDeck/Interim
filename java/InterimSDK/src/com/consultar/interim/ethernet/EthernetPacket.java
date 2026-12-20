@@ -2,7 +2,8 @@ package com.consultar.interim.ethernet;
 
 public class EthernetPacket {
 
-   public static final int MAX_WORDS = 4096;
+   public static final int   MAX_WORDS           = 4096;
+   public static final short UNCOMPUTED_CHECKSUM = (short) 0177777;
 
    private short[] _words = new short[4096];
    private int     _length;
@@ -28,6 +29,12 @@ public class EthernetPacket {
       }
       _words[_length] = word;
       _length++;
+   }
+
+   public final void removeLast() {
+      if (_length > 0) {
+         _length--;
+      }
    }
 
    public final void clear() {

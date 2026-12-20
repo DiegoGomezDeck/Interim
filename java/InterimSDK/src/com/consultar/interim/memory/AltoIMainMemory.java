@@ -47,7 +47,19 @@ public class AltoIMainMemory implements MainMemory {
    }
 
    @Override
-   public void resetBankRegisters() {
+   public void bootstrap() {
+   }
+
+   @Override
+   public void reference(int address, Task task, boolean extended, boolean refresh) {
+   }
+
+   @Override
+   public void clockWAKEPART() {
+   }
+
+   @Override
+   public void connectPARTWakeup(PARTWakeup wakeup) {
    }
 
    public void dispose() {

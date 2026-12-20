@@ -2,19 +2,19 @@ package com.consultar.interim.ethernet;
 
 public class EthernetPacketArrival implements PacketReceiver {
 
-   private EthernetController _controller;
+   private PacketTransceiver _transceiver;
 
    public EthernetPacketArrival() {
-      _controller = null;
+      _transceiver = null;
    }
 
-   public final void connect(EthernetController controller) {
-      _controller = controller;
+   public final void connect(PacketTransceiver transceiver) {
+      _transceiver = transceiver;
    }
 
    @Override
    public void receive(final EthernetPacket packet) {
-      _controller.hostPacketReceived(packet);
+      _transceiver.packetArrived(packet);
    }
 
    public void dispose() {

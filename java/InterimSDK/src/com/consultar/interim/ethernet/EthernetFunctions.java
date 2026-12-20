@@ -19,8 +19,7 @@ public class EthernetFunctions implements TaskSpecificFunctions {
    private final EthernetController _controller;
 
    private int ebfct() {
-      final boolean attention = _controller.dataLate() || _controller.iocmd() != 0 || _controller.operationDone();
-      return (attention ? EthernetFunctions.NEXT_7 : EthernetFunctions.NONE)
+      return (_controller.post() ? EthernetFunctions.NEXT_7 : EthernetFunctions.NONE)
             | (_controller.collision() ? EthernetFunctions.NEXT_6 : EthernetFunctions.NONE);
    }
 

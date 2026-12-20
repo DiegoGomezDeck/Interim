@@ -106,7 +106,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       if ((bus & 0xFFFF & (EmulatorFunctions.SOFTWARE_BOOT & 0xFFFF)) != 0) {
          _softwareBootRequested = true;
       }
-      if ((bus & 0xFFFF) >= 1 && (bus & 0xFFFF) <= (EmulatorFunctions.ETHERNET_COMMANDS & 0xFFFF)) {
+      if ((bus & 0xFFFF & (EmulatorFunctions.ETHERNET_COMMANDS & 0xFFFF)) != 0) {
          _ethernet.startf(bus);
       }
       for (int board = 0; board < _sioBoardCount; board++) {

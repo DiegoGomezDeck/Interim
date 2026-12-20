@@ -2,11 +2,11 @@ package com.consultar.interim.ethernet;
 
 import com.consultar.interim.timing.ScheduledEvent;
 
-public class EthernetInputPoll extends ScheduledEvent {
+public class EthernetWordTransmission extends ScheduledEvent {
 
    private EthernetController _controller;
 
-   public EthernetInputPoll() {
+   public EthernetWordTransmission() {
       super();
       _controller = null;
    }
@@ -17,7 +17,7 @@ public class EthernetInputPoll extends ScheduledEvent {
 
    @Override
    public void fire(long skew) {
-      _controller.pollInput(skew);
+      _controller.transmitWord();
    }
 
 }

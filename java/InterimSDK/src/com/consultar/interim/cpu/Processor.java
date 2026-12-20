@@ -190,7 +190,7 @@ public class Processor {
 
    private void startMemoryReference(final MicroInstruction instruction, short aluWord, Task task) {
       if (instruction.f1() == SpecialFunction1.LOAD_MAR) {
-         _memoryInterface.loadMAR(aluWord, task, instruction.f2() == SpecialFunction2.LOAD_MD);
+         _memoryInterface.loadMAR(aluWord, task, instruction.f2() == SpecialFunction2.LOAD_MD, instruction.startsRefresh());
       }
    }
 
@@ -255,7 +255,7 @@ public class Processor {
       startTasksAtTheirNumbers();
       _microInstructionBanks.reset();
       _sRegisterFunctions.reset();
-      _mainMemory.resetBankRegisters();
+      _mainMemory.bootstrap();
       _priorityEncoder.assertWakeup(Task.KSEC);
       fetch();
    }

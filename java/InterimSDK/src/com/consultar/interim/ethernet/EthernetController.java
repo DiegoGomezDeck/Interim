@@ -4,94 +4,122 @@ import com.consultar.interim.cpu.EthernetInterface;
 import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.display.MRTWakeupObserver;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.timing.AltoTiming;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.WordFIFO;
 
 public class EthernetController implements EthernetInterface {
 
-   private static final int   UNDRIVEN_BUS_0_TO_7      = 0177400;
-   private static final int   IOCMD_BITS               = 3;
-   private static final int   FIFO_FULL_FOR_OUTPUT     = 15;
-   private static final int   FIFO_WAKEUP_WORDS        = 2;
-   private static final long  TRANSMISSION_NANOSECONDS = 87075;
-   private static final long  INPUT_POLL_NANOSECONDS   = 5400;
-   private static final short UNCOMPUTED_CHECKSUM      = (short) 0177777;
-   private static final short STATUS_ALWAYS_SET        = (short) 0177700;
-   private static final short NO_DATA_LATE             = (short) 040;
-   private static final short NO_COLLISION             = (short) 020;
-   private static final short NO_BAD_CRC               = (short) 010;
-   private static final short IOCMD_STATUS             = (short) 06;
-   private static final short COMPLETE                 = (short) 01;
+   private static final int   UNDRIVEN_BUS_0_TO_7  = 0177400;
+   private static final int   IOCMD_BITS           = 3;
+   private static final int   FIFO_FULL_FOR_OUTPUT = 15;
+   private static final int   FIFO_FULL_FOR_INPUT  = 15;
+   private static final int   FIFO_WAKEUP_WORDS    = 2;
+   private static final short STATUS_ALWAYS_SET    = (short) 0177700;
+   private static final short NO_DATA_LATE         = (short) 040;
+   private static final short NO_COLLISION         = (short) 020;
+   private static final short NO_BAD_CRC           = (short) 010;
+   private static final short IOCMD_STATUS         = (short) 06;
+   private static final int   IOCMD_STATUS_SHIFT   = 1;
+   private static final short COMPLETE             = (short) 01;
 
-   private final Scheduler          _scheduler;
-   private final PriorityEncoder    _wakeups;
-   private final int                _hostAddress;
-   private EthernetFIFOTransmission _transmission;
-   private NoPacketEncapsulation    _noHostInterface;
-   private PacketEncapsulation      _hostInterface;
-   private EthernetPacket           _outgoingPacket;
-   private EthernetPacketArrival    _packetArrival;
-   private EthernetInputPoll        _inputPoll;
-   private EthernetCountdownWakeup  _countdownWakeupObserver;
-   private EthernetInputState       _inputState;
-   private EthernetPacket           _incomingPacket;
-   private int                      _incomingWord;
-   private boolean                  _inputPollActive;
-   private boolean                  _inGone;
-   private boolean                  _outGone;
-   private int                      _iocmd;
-   private short                    _status;
-   private boolean                  _outputBusy;
-   private boolean                  _inputBusy;
-   private boolean                  _countdownWakeup;
-   private boolean                  _endOfTransmission;
-   private WordFIFO                 _fifo;
+   private final Scheduler            _scheduler;
+   private final PriorityEncoder      _wakeups;
+   private final int                  _hostAddress;
+   private EthernetWordTransmission   _transmission;
+   private EthernetCarrierSense       _carrierSense;
+   private PacketTransceiver          _packetTransceiver;
+   private EthernetTransceiver        _transceiver;
+   private EthernetTransceiverSignals _transceiverSignals;
+   private EthernetCountdownWakeup    _countdownWakeupObserver;
+   private EthernetInputState         _inputState;
+   private boolean                    _inGone;
+   private boolean                    _outGone;
+   private int                        _iocmd;
+   private boolean                    _outputBusy;
+   private boolean                    _inputBusy;
+   private boolean                    _countdownWakeup;
+   private boolean                    _endOfTransmission;
+   private boolean                    _deferring;
+   private boolean                    _transmitting;
+   private boolean                    _checksumTransmitted;
+   private boolean                    _collision;
+   private boolean                    _dataLate;
+   private boolean                    _writeLatchFull;
+   private short                      _writeLatch;
+   private WordFIFO                   _fifo;
 
-   private void transmitFIFO(boolean end) {
-      _endOfTransmission = end;
-      _scheduler.reschedule(_transmission, EthernetController.TRANSMISSION_NANOSECONDS);
+   private boolean isBusy() {
+      return _inputState != EthernetInputState.RECEIVER_OFF || _outputBusy;
    }
 
-   private void appendFIFOToOutgoingPacket() {
-      for (int word = 0; word < _fifo.count(); word++) {
-         _outgoingPacket.append(_fifo.word(word));
-      }
+   private boolean inputDataReady() {
+      return _inputBusy && _fifo.count() >= EthernetController.FIFO_WAKEUP_WORDS;
    }
 
-   private void sendOutgoingPacket() {
-      _hostInterface.send(_outgoingPacket);
-      _outgoingPacket.clear();
-   }
-
-   private void receiveWord() {
-      if (_fifo.isFull()) {
+   private void startTransmitting() {
+      if (!isReadyToTransmit()) {
          return;
       }
-      _fifo.load(nextIncomingWord());
-      if (isIncomingPacketDone()) {
-         endInput();
+      if (_transceiver.carrier()) {
+         _deferring = true;
+         _scheduler.reschedule(_carrierSense, AltoTiming.CYCLE_NANOSECONDS);
+         return;
       }
-      if (_fifo.count() >= EthernetController.FIFO_WAKEUP_WORDS) {
+      _deferring           = false;
+      _transmitting        = true;
+      _checksumTransmitted = false;
+      transmitWord();
+   }
+
+   private boolean isReadyToTransmit() {
+      return _outputBusy && !_transmitting && (isFIFOFullForOutput() || _endOfTransmission);
+   }
+
+   private boolean isFIFOFullForOutput() {
+      return _fifo.count() >= EthernetController.FIFO_FULL_FOR_OUTPUT;
+   }
+
+   private void endOutput() {
+      _transmitting = false;
+      _outputBusy   = false;
+      _outGone      = true;
+      _transceiver.endTransmission();
+      wakeEther();
+   }
+
+   private void latchIncomingWord(short word) {
+      if (_writeLatchFull) {
+         _dataLate = true;
+         wakeEther();
+      }
+      else {
+         _writeLatch     = word;
+         _writeLatchFull = true;
+      }
+   }
+
+   private void writeLatchToFIFO() {
+      if (_writeLatchFull && _fifo.count() < EthernetController.FIFO_FULL_FOR_INPUT) {
+         _fifo.load(_writeLatch);
+         _writeLatchFull = false;
+      }
+   }
+
+   private void endInput() {
+      _inGone     = true;
+      _inputState = EthernetInputState.RECEIVER_DONE;
+      if (_fifo.count() < EthernetController.FIFO_WAKEUP_WORDS) {
+         goInputGone();
+      }
+      else {
          wakeEther();
       }
    }
 
-   private short nextIncomingWord() {
-      final int index = _incomingWord;
-      _incomingWord++;
-      return index < _incomingPacket.length() ? _incomingPacket.word(index) : EthernetController.UNCOMPUTED_CHECKSUM;
-   }
-
-   private boolean isIncomingPacketDone() {
-      return _incomingWord > _incomingPacket.length();
-   }
-
-   private void endInput() {
-      _inGone          = true;
-      _inputState      = EthernetInputState.RECEIVER_DONE;
-      _inputPollActive = false;
-      _incomingPacket.clear();
+   private void goInputGone() {
+      _inputBusy = false;
       wakeEther();
    }
 
@@ -103,61 +131,75 @@ public class EthernetController implements EthernetInterface {
       _scheduler               = scheduler;
       _wakeups                 = wakeups;
       _hostAddress             = hostAddress;
-      _transmission            = new EthernetFIFOTransmission();
-      _noHostInterface         = new NoPacketEncapsulation();
-      _hostInterface           = _noHostInterface;
-      _outgoingPacket          = new EthernetPacket();
-      _packetArrival           = new EthernetPacketArrival();
-      _inputPoll               = new EthernetInputPoll();
+      _transmission            = new EthernetWordTransmission();
+      _carrierSense            = new EthernetCarrierSense();
+      _packetTransceiver       = new PacketTransceiver(scheduler);
+      _transceiver             = _packetTransceiver;
+      _transceiverSignals      = new EthernetTransceiverSignals();
       _countdownWakeupObserver = new EthernetCountdownWakeup();
       _inputState              = EthernetInputState.RECEIVER_OFF;
-      _incomingPacket          = new EthernetPacket();
-      _incomingWord            = 0;
-      _inputPollActive         = false;
       _inGone                  = false;
       _outGone                 = false;
       _iocmd                   = 0;
-      _status                  = (short) 0;
       _outputBusy              = false;
       _inputBusy               = false;
       _countdownWakeup         = false;
       _endOfTransmission       = false;
+      _deferring               = false;
+      _transmitting            = false;
+      _checksumTransmitted     = false;
+      _collision               = false;
+      _dataLate                = false;
+      _writeLatchFull          = false;
+      _writeLatch              = (short) 0;
       _fifo                    = new WordFIFO();
    }
 
    public final void reset() {
       _transmission.connect(this);
-      _inputPoll.connect(this);
-      _packetArrival.connect(this);
+      _carrierSense.connect(this);
+      _transceiverSignals.connect(this);
       _countdownWakeupObserver.connect(this);
-      _inputPollActive = false;
+      _packetTransceiver.attach(_transceiverSignals);
       _countdownWakeup = false;
       resetInterface();
    }
 
    public final void connectHostInterface(PacketEncapsulation hostInterface) {
-      _hostInterface = hostInterface;
-      _hostInterface.registerReceiver(_packetArrival);
+      _packetTransceiver.connect(hostInterface);
+      _transceiver = _packetTransceiver;
    }
 
-   public final void hostPacketReceived(final EthernetPacket packet) {
+   public final void connectTransceiver(EthernetTransceiver transceiver) {
+      _transceiver = transceiver;
+      _transceiver.attach(_transceiverSignals);
+   }
+
+   public final void carrierStarted() {
       if (_inputState == EthernetInputState.RECEIVER_WAITING) {
-         _incomingPacket.copyFrom(packet);
-         _incomingWord = 0;
-         _inputState   = EthernetInputState.RECEIVING;
+         _inputState = EthernetInputState.RECEIVING;
       }
    }
 
-   public final void pollInput(long skew) {
+   public final void wordReceived(short word) {
       if (_inputState == EthernetInputState.RECEIVING) {
-         receiveWord();
+         latchIncomingWord(word);
+         writeLatchToFIFO();
+         if (_fifo.count() >= EthernetController.FIFO_WAKEUP_WORDS) {
+            wakeEther();
+         }
       }
-      else if (_inputState != EthernetInputState.RECEIVER_WAITING) {
-         _inputPollActive = false;
+   }
+
+   public final void carrierEnded() {
+      if (_inputState == EthernetInputState.RECEIVING) {
+         endInput();
       }
-      if (_inputPollActive) {
-         _scheduler.schedule(_inputPoll, EthernetController.INPUT_POLL_NANOSECONDS - skew);
-      }
+   }
+
+   public final void collisionDetected() {
+      _collision = true;
+      wakeEther();
    }
 
    @Override
@@ -167,8 +209,11 @@ public class EthernetController implements EthernetInterface {
 
    @Override
    public void startf(short bus) {
-      _iocmd = bus & 0xFFFF & EthernetController.IOCMD_BITS;
-      wakeEther();
+      final int command = bus & 0xFFFF & EthernetController.IOCMD_BITS;
+      if (command != 0) {
+         _iocmd |= command;
+         wakeEther();
+      }
    }
 
    public final int iocmd() {
@@ -176,19 +221,27 @@ public class EthernetController implements EthernetInterface {
    }
 
    public final short status() {
-      return _status;
+      final int commandsIssued = EthernetController.IOCMD_STATUS & 0xFFFF & ~(_iocmd << EthernetController.IOCMD_STATUS_SHIFT);
+      final int noDataLate     = _dataLate ? 0 : EthernetController.NO_DATA_LATE & 0xFFFF;
+      final int noCollision    = _collision ? 0 : EthernetController.NO_COLLISION & 0xFFFF;
+      return Word16.fromInt(EthernetController.STATUS_ALWAYS_SET & 0xFFFF | noDataLate | noCollision | EthernetController.NO_BAD_CRC & 0xFFFF
+            | commandsIssued | EthernetController.COMPLETE & 0xFFFF);
    }
 
    public final boolean dataLate() {
-      return false;
+      return _dataLate;
    }
 
    public final boolean collision() {
-      return false;
+      return _collision;
    }
 
    public final boolean operationDone() {
       return _outGone || (_inGone && !_inputBusy);
+   }
+
+   public final boolean post() {
+      return dataLate() || _iocmd != 0 || operationDone();
    }
 
    public final boolean fifoEmpty() {
@@ -196,34 +249,38 @@ public class EthernetController implements EthernetInterface {
    }
 
    public final void resetInterface() {
-      _status     = Word16.fromInt(EthernetController.STATUS_ALWAYS_SET & 0xFFFF | EthernetController.NO_DATA_LATE & 0xFFFF
-            | EthernetController.NO_COLLISION & 0xFFFF | EthernetController.NO_BAD_CRC & 0xFFFF | EthernetController.IOCMD_STATUS & 0xFFFF
-            | EthernetController.COMPLETE & 0xFFFF);
-      _iocmd      = 0;
-      _outputBusy = false;
-      _inputBusy  = false;
-      _inGone     = false;
-      _outGone    = false;
-      _inputState = EthernetInputState.RECEIVER_OFF;
-      _outgoingPacket.clear();
-      _incomingPacket.clear();
+      if (_transmitting) {
+         _transmitting = false;
+         _transceiver.abortTransmission();
+      }
+      _iocmd             = 0;
+      _outputBusy        = false;
+      _inputBusy         = false;
+      _inGone            = false;
+      _outGone           = false;
+      _endOfTransmission = false;
+      _deferring         = false;
+      _collision         = false;
+      _dataLate          = false;
+      _writeLatchFull    = false;
+      _inputState        = EthernetInputState.RECEIVER_OFF;
       _fifo.clear();
       blockEther();
    }
 
    public final short lookInputFIFO() {
-      return (short) (fifoEmpty() ? 0 : _fifo.first() & 0xFFFF);
+      return _fifo.first();
    }
 
    public final short readInputFIFO() {
-      if (fifoEmpty()) {
-         return (short) 0;
+      if (fifoEmpty() && !isBusy()) {
+         return _fifo.first();
       }
       final short word = _fifo.take();
+      writeLatchToFIFO();
       if (_fifo.count() < EthernetController.FIFO_WAKEUP_WORDS) {
          if (_inGone) {
-            _inputBusy = false;
-            wakeEther();
+            goInputGone();
          }
          else {
             blockEther();
@@ -234,11 +291,9 @@ public class EthernetController implements EthernetInterface {
 
    public final void writeOutputFIFO(short word) {
       _fifo.load(word);
-      if (_fifo.count() == EthernetController.FIFO_FULL_FOR_OUTPUT) {
-         if (_outputBusy) {
-            transmitFIFO(false);
-         }
+      if (isFIFOFullForOutput()) {
          blockEther();
+         startTransmitting();
       }
    }
 
@@ -248,33 +303,42 @@ public class EthernetController implements EthernetInterface {
    }
 
    public final void endTransmission() {
-      transmitFIFO(true);
+      _endOfTransmission = true;
       blockEther();
+      startTransmitting();
    }
 
-   public final void fifoTransmitted() {
-      if (!_outputBusy) {
+   public final void senseCarrier() {
+      if (_deferring) {
+         _deferring = false;
+         startTransmitting();
+      }
+   }
+
+   public final void transmitWord() {
+      if (!_transmitting) {
          return;
       }
-      appendFIFOToOutgoingPacket();
-      _fifo.clear();
-      if (_endOfTransmission) {
-         _outputBusy = false;
-         _outGone    = true;
-         sendOutgoingPacket();
+      if (!_fifo.isEmpty()) {
+         _transceiver.transmit(_fifo.take());
+         if (!_endOfTransmission && !isFIFOFullForOutput()) {
+            wakeEther();
+         }
       }
-      wakeEther();
+      else if (!_checksumTransmitted) {
+         _transceiver.transmit(EthernetPacket.UNCOMPUTED_CHECKSUM);
+         _checksumTransmitted = true;
+      }
+      else {
+         endOutput();
+         return;
+      }
+      _scheduler.reschedule(_transmission, EthernetTiming.WORD_NANOSECONDS);
    }
 
    public final void startInput() {
-      _incomingPacket.clear();
       _inputState = EthernetInputState.RECEIVER_WAITING;
       _inputBusy  = true;
-      blockEther();
-      if (!_inputPollActive) {
-         _scheduler.schedule(_inputPoll, EthernetController.INPUT_POLL_NANOSECONDS);
-         _inputPollActive = true;
-      }
    }
 
    public final void enableCountdownWakeup() {
@@ -294,7 +358,9 @@ public class EthernetController implements EthernetInterface {
    public final void etherRunning() {
       if (_countdownWakeup) {
          _countdownWakeup = false;
-         blockEther();
+         if (!post() && !inputDataReady()) {
+            blockEther();
+         }
       }
    }
 

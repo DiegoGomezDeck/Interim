@@ -8,9 +8,10 @@ public class UTILIN {
    private static final int   WORDS            = 4;
    private static final int   FIRST_KEYSET_BIT = 8;
    private static final int   FIRST_BUTTON_BIT = 13;
-   private static final short IDLE             = (short) 0177777;
+   private static final short IDLE             = (short) 0175777;
 
-   private short _depressed;
+   private final short _idle;
+   private short       _depressed;
 
    private static short maskOf(int bit) {
       return Word16.shiftRight(Word16.fromInt(Word16.SIGN_BIT), bit);
@@ -24,7 +25,15 @@ public class UTILIN {
       _depressed = Word16.fromInt(_depressed & 0xFFFF & ~(UTILIN.maskOf(bit) & 0xFFFF));
    }
 
+   public static final short ALTO_I_IDLE = (short) 0177777;
+
    public UTILIN() {
+      _idle      = UTILIN.IDLE;
+      _depressed = (short) 0;
+   }
+
+   public UTILIN(short idle) {
+      _idle      = idle;
       _depressed = (short) 0;
    }
 
@@ -33,7 +42,7 @@ public class UTILIN {
    }
 
    public final short read() {
-      return Word16.fromInt(UTILIN.IDLE & 0xFFFF & ~(_depressed & 0xFFFF));
+      return Word16.fromInt(_idle & 0xFFFF & ~(_depressed & 0xFFFF));
    }
 
    public final void pressButton(MouseButton button) {
