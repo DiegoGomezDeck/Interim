@@ -130,7 +130,7 @@ public:
       scheduler.cycle();
     }
     int mrtWakeups = takeMRTWakeup();
-    while (!wakeups.hasWakeup(Task::CURT)) {
+    while (!wakeups.hasWakeup(Task::DWT)) {
       scheduler.cycle();
       mrtWakeups += takeMRTWakeup();
     }
