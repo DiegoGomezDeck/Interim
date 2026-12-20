@@ -28,9 +28,9 @@ TEST_CASE("FlatJSONObject tells a null value from a text") {
 TEST_CASE("FlatJSONObject reads the booleans true and false") {
   const FlatJSONObject object("{\"featured\": true, \"hidden\": false}");
   CHECK(object.isBoolean("featured"));
-  CHECK(object.boolean("featured"));
+  CHECK(object.flag("featured"));
   CHECK(object.isBoolean("hidden"));
-  CHECK_FALSE(object.boolean("hidden"));
+  CHECK_FALSE(object.flag("hidden"));
 }
 
 TEST_CASE("FlatJSONObject knows the keys whose value is a boolean, and tells them from a text or null") {
@@ -53,8 +53,8 @@ TEST_CASE("FlatJSONObject keeps the last value of a key given twice, a boolean o
 
 TEST_CASE("FlatJSONObject refuses the boolean of a key whose value is not one") {
   const FlatJSONObject object("{\"name\": \"Games\"}");
-  CHECK_THROWS_AS(object.boolean("name"), std::out_of_range);
-  CHECK_THROWS_AS(object.boolean("featured"), std::out_of_range);
+  CHECK_THROWS_AS(object.flag("name"), std::out_of_range);
+  CHECK_THROWS_AS(object.flag("featured"), std::out_of_range);
 }
 
 TEST_CASE("FlatJSONObject answers a default for a key that is absent, null or empty, as JavaScript's || does") {
@@ -139,7 +139,7 @@ TEST_CASE("FlatJSONObject reads a list of flat objects, in order") {
   CHECK(commands[0].text("label") == "Help");
   CHECK(commands[0].text("text") == "?");
   CHECK(commands[1].text("text") == "resume xmsmall.boot");
-  CHECK(commands[1].boolean("shown"));
+  CHECK(commands[1].flag("shown"));
 }
 
 TEST_CASE("FlatJSONObject reads an empty list, with the whitespace JSON allows") {

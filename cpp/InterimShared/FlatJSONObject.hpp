@@ -80,7 +80,7 @@ public:
 
   bool isBoolean(const std::string& key) const;
 
-  bool boolean(const std::string& key) const;
+  bool flag(const std::string& key) const;
 
   const std::string& text(const std::string& key) const;
 

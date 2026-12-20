@@ -302,7 +302,7 @@ bool FlatJSONObject::isBoolean(const std::string& key) const {
   return _booleans.count(key) > 0;
 }
 
-bool FlatJSONObject::boolean(const std::string& key) const {
+bool FlatJSONObject::flag(const std::string& key) const {
   return _booleans.at(key);
 }
 

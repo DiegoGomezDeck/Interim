@@ -95,7 +95,7 @@ bool RunJSON::flag(const std::string& file, const FlatJSONObject& run, const std
   if (!run.isBoolean(key)) {
     throw std::invalid_argument("the run " + file + " says " + key + " " + saidOf(run, key) + ": it is true or false");
   }
-  return run.boolean(key);
+  return run.flag(key);
 }
 
 std::vector<RunCommand> RunJSON::commands(const std::string& file, const FlatJSONObject& run) {
@@ -132,7 +132,7 @@ std::string RunJSON::saidOf(const FlatJSONObject& run, const std::string& key) {
     return "null";
   }
   if (run.isBoolean(key)) {
-    return run.boolean(key) ? "true" : "false";
+    return run.flag(key) ? "true" : "false";
   }
   return quoted(run.text(key));
 }
