@@ -20,7 +20,9 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   turns into RETURN, so a host types it with its paste.
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
   once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
-  featured run it shows them all and there is nothing to toggle.
+  featured run it shows them all and there is nothing to toggle. `RunSelection::withoutTheUDPCable` is the same rows
+  without the runs on the UDP cable, neither shown nor counted: the web launcher asks for it, as a browser has no UDP,
+  while the iOS app, which plugs such a run into its own cable, shows the whole catalogue.
 - A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `tridentsIn`, `screenshotIn`;
   a blank Trident pack needs no file) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
   whether it is available. It keeps its `system`

@@ -47,7 +47,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `FetchedRunFolder`: the `RunFolder` of the run files the launcher fetched, each named with its folder
     (`runs/games.json`), so a `RunCatalogue` reads them and says what is wrong with one as `alto.html` does.
   - `LauncherRuns_Emscripten`: embind's `LauncherRuns`, the runs of the launcher: a `RunCatalogue` of a
-    `FetchedRunFolder` and its `RunSelection`; `runs()` as the pages' objects, `shown()` the catalogue indexes of the
+    `FetchedRunFolder` and its `RunSelection` without the runs on the UDP cable, which the web cannot run; `runs()` as
+    the pages' objects, `shown()` the catalogue indexes of the
     rows shown, featured or all, `toggle()`, `toggleTitle()` and `problems()`.
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
@@ -187,8 +188,8 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
 - `ethernet`: optional, the cable the run's Alto's Ethernet is plugged into: `"none"`, the default when absent, or
   `"udp"`, ContrAlto 2's UDP cable (one broadcast datagram per packet on port 42424 of a subnet), which only the
   native `./alto-run.sh` plugs into. A browser has no UDP, so the page refuses a `"udp"` run, saying
-  `the run runs/x.json says ethernet "udp": a browser has no UDP, so the web cannot plug its Alto into the UDP cable`;
-  the iOS app plugs it into its cable of unicast links to the other iOS Interims (iOS/README.md, Ethernet). Any other value is refused: `it is "none" or "udp"`.
+  `the run runs/x.json says ethernet "udp": a browser has no UDP, so the web cannot plug its Alto into the UDP cable`,
+  and the launcher leaves it out; the iOS app plugs it into its cable of unicast links to the other iOS Interims (iOS/README.md, Ethernet). Any other value is refused: `it is "none" or "udp"`.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
 - `trident0` ... `trident7`: optional, the packs of the Trident drives: a `.dsk80` (T-80) or `.dsk300` (T-300) image
@@ -249,6 +250,7 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 | `st80-dec80.json` | Alto II XM | 1K | `disks/diablo/good/st80-dec80.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the files of the CHM copydisk `Smalltalk14.bfs`, a 14-sector pack on two drives | |
 | `mesa6.json` | Alto II XM | 1K | `disks/diablo/good/mesa6.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the files of the CHM copydisk `Mesa6-14.bfs`, a 14-sector pack on one drive | |
 | `gateway.json` | Alto II XM | 3K | `disks/diablo/good/gateway.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk`, the Mesa Alto Gateway's `Gateway.image` of `Ibis/AltoGateway/Fixed`, `RunMesa.run` and `MesaFont.strike` of `MesaProg.dsk`, `InstallSwat.run`, the 43 Alto boot files of `Io/Murray` and the parameter file `tools/gateway-pack/NewGateway.txt`; its `hostAddress` is 1, the host the parameter file gives | |
+| `cable-diag.json` | Alto II XM | 1K | `contralto2/Disks/diag.dsk` on the UDP cable with no `hostAddress`, so the iOS app asks each device for its station number, for the iOS app only (iOS/README.md, Ethernet) | `Ftp` on both, then on one the other's number and `#`, as `102#`, and `Retrieve DIAG.CM` |
 
 The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
 `AltoI/00_23.BIN`... `37_23.BIN` and `C0_23.BIN`... `C3_23.BIN`, as `Module.systemPROMs` names them) and the dispatch
@@ -277,7 +279,9 @@ else is fetched; a missing PROM or pack is named with its folder.
 `index.html`, the root of the site (`http://127.0.0.1:8000/`), shows the featured runs (`"featured": true`) as cards
 in a grid (one column on a phone), then a Show all runs (N) button (`#runsToggle`) that shows every run, and Show
 featured runs to go back; with no featured run it shows every run and no button. A run whose `featured` is not true or
-false is left out and its problem shown under the grid (`#runsStatus`), one line a run. Each card shows its screenshot
+false is left out and its problem shown under the grid (`#runsStatus`), one line a run. A run on the UDP cable
+(`"ethernet": "udp"`, which `alto.html` refuses) is left out with nothing said, nor counted (`RunSelection::withoutTheUDPCable`, which `LauncherRuns` asks for):
+the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header opens `alto.html` with no run;
 `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
