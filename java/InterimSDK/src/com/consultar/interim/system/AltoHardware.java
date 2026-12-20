@@ -37,7 +37,7 @@ import com.consultar.interim.trident.TridentInputFunctions;
 import com.consultar.interim.trident.TridentOutputFunctions;
 import com.consultar.interim.trident.TridentPack;
 
-public class AltoII {
+public class AltoHardware {
 
    private final MainMemory          _mainMemory;
    private Processor                 _processor;
@@ -79,8 +79,8 @@ public class AltoII {
 
    public static final int DEFAULT_HOST_ADDRESS = 042;
 
-   public AltoII(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory, SystemType systemType,
-                 ControlMemoryConfiguration controlMemory, DispatchMemory dispatch, int hostAddress) {
+   public AltoHardware(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory, SystemType systemType,
+                       ControlMemoryConfiguration controlMemory, DispatchMemory dispatch, int hostAddress) {
       _mainMemory             = mainMemory;
       _processor              = new Processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch);
       _partFunctions          = new PARTFunctions(_processor.priorityEncoder());
