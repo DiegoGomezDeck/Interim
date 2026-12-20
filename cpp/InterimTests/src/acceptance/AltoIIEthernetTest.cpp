@@ -193,23 +193,21 @@ static BreathOfLifeProgram startingAndResetting(const std::vector<unsigned short
   return program;
 }
 
-static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend, unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
-  const int           zero             = CONSTANTS;
-  const int           startTransmitter = CONSTANTS + 1;
-  const int           elloc            = CONSTANTS + 2;
-  const int           eicloc           = CONSTANTS + 3;
-  const int           ebloc            = CONSTANTS + 4;
-  const int           eocloc           = CONSTANTS + 5;
-  const int           eoploc           = CONSTANTS + 6;
-  const int           packetLength     = CONSTANTS + 7;
-  const int           packetAddress    = CONSTANTS + 8;
-  const int           loadValue        = CONSTANTS + 9;
-  const int           inputCountValue  = CONSTANTS + 10;
-  const int           clockValue       = CONSTANTS + 11;
-  BreathOfLifeProgram program(TO_BOOT_FROM_HOST_1);
-  program.code({
-    (unsigned short) (LDA_0 | clockValue),
-    SIT,
+static BreathOfLifeProgram startingTransmitter(const std::vector<unsigned short>& prologue, const std::vector<unsigned short>& packetToSend, unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
+  const int                   zero             = CONSTANTS;
+  const int                   startTransmitter = CONSTANTS + 1;
+  const int                   elloc            = CONSTANTS + 2;
+  const int                   eicloc           = CONSTANTS + 3;
+  const int                   ebloc            = CONSTANTS + 4;
+  const int                   eocloc           = CONSTANTS + 5;
+  const int                   eoploc           = CONSTANTS + 6;
+  const int                   packetLength     = CONSTANTS + 7;
+  const int                   packetAddress    = CONSTANTS + 8;
+  const int                   loadValue        = CONSTANTS + 9;
+  const int                   inputCountValue  = CONSTANTS + 10;
+  BreathOfLifeProgram         program(TO_BOOT_FROM_HOST_1);
+  std::vector<unsigned short> code             = prologue;
+  code.insert(code.end(), {
     (unsigned short) (LDA_0 | loadValue),
     (unsigned short) (STA_0 | INDIRECT | elloc),
     (unsigned short) (LDA_0 | inputCountValue),
@@ -224,10 +222,16 @@ static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSe
     SIO,
     JMP_TO_ITSELF
   });
+  program.code(code);
   program.data(CONSTANTS, {0, START_TRANSMITTER, ELLOC, EICLOC, EBLOC, EOCLOC, EOPLOC,
                            (unsigned short) packetToSend.size(), PACKET_TO_SEND, load, inputBufferCount, clock});
   program.data(PACKET_TO_SEND, packetToSend);
   return program;
+}
+
+static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend, unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
+  const int clockValue = CONSTANTS + 11;
+  return startingTransmitter({(unsigned short) (LDA_0 | clockValue), SIT}, packetToSend, clock, load, inputBufferCount);
 }
 
 TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath-of-Life packet a host interface delivers once it has started the receiver, destination 377B and 602B in its second word, into locations 1 on, and posts input done with good status in EPLOC (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
