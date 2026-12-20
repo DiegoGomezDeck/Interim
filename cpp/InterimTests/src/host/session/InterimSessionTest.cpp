@@ -21,7 +21,7 @@
 
 static const double FRAME_MILLIS         = 20;
 static const double DRAW_MILLIS          = 4;
-static const int    CYCLES_IN_TEN_MILLIS = 58823;
+static const int    CYCLES_IN_TEN_MILLIS = 58800;
 static const int    FRAMES_IN_ONE_SECOND = 50;
 
 class InterimSessionHostSpy : public InterimSessionHost {

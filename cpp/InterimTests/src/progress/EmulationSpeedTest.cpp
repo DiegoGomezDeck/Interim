@@ -7,9 +7,9 @@ TEST_CASE("EmulationSpeed tells how many million microcycles the emulator ran pe
   CHECK(EmulationSpeed(14000000, 2.0).megacyclesPerSecond() == doctest::Approx(7.0));
 }
 
-TEST_CASE("EmulationSpeed compares the emulator with a real Alto, whose microcycle takes 170 ns") {
-  CHECK(EmulationSpeed(1000000, 0.17).realTimeRatio() == doctest::Approx(1.0));
-  CHECK(EmulationSpeed(2000000, 0.17).realTimeRatio() == doctest::Approx(2.0));
+TEST_CASE("EmulationSpeed compares the emulator with a real Alto, whose microcycle takes 170.068 ns, 5880000 a second (216339G sheet 14)") {
+  CHECK(EmulationSpeed(5880000, 1.0).realTimeRatio() == doctest::Approx(1.0));
+  CHECK(EmulationSpeed(11760000, 1.0).realTimeRatio() == doctest::Approx(2.0));
 }
 
 TEST_CASE("EmulationSpeed reads as Mcycles/s and as times real time") {

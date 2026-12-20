@@ -10,10 +10,8 @@
 class ResamplingAudioSink : public AudioSink {
 public:
   static constexpr int       QUEUE_SAMPLES        = 1 << 15;
-  static constexpr long long LATENCY_NANOSECONDS  = AltoTiming::NANOSECONDS_PER_SECOND / 10;
-  static constexpr long long LATENCY_CYCLES       = LATENCY_NANOSECONDS / AltoTiming::CYCLE_NANOSECONDS;
-  static constexpr long long MAX_LEAD_NANOSECONDS = AltoTiming::NANOSECONDS_PER_SECOND / 4;
-  static constexpr long long MAX_LEAD_CYCLES      = MAX_LEAD_NANOSECONDS / AltoTiming::CYCLE_NANOSECONDS;
+  static constexpr long long LATENCY_CYCLES  = AltoTiming::CYCLES_PER_SECOND / 10;
+  static constexpr long long MAX_LEAD_CYCLES = AltoTiming::CYCLES_PER_SECOND / 4;
 
 private:
   static constexpr unsigned short SILENCE   = 0100000;

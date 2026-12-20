@@ -5,8 +5,9 @@
 #include <algorithm>
 
 
-static const double CYCLES_PER_MILLI = static_cast<double>(AltoTiming::NANOSECONDS_PER_MILLI) / AltoTiming::CYCLE_NANOSECONDS;
-static const double NO_MILLIS        = 0;
+static const double CYCLES_PER_SECOND = AltoTiming::CYCLES_PER_SECOND;
+static const double MILLIS_PER_SECOND = AltoTiming::NANOSECONDS_PER_SECOND / AltoTiming::NANOSECONDS_PER_MILLI;
+static const double NO_MILLIS         = 0;
 
 RealTimePacer::RealTimePacer() :
   _started(false),
@@ -16,7 +17,7 @@ RealTimePacer::RealTimePacer() :
 }
 
 int RealTimePacer::cyclesFor(double nowMillis) {
-  _owedCycles += CYCLES_PER_MILLI * std::clamp(millisSincePreviousFrame(nowMillis), NO_MILLIS, MAX_FRAME_MILLIS);
+  _owedCycles += std::clamp(millisSincePreviousFrame(nowMillis), NO_MILLIS, MAX_FRAME_MILLIS) * CYCLES_PER_SECOND / MILLIS_PER_SECOND;
   return takeWholeOwedCycles();
 }
 

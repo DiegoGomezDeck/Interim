@@ -13,7 +13,7 @@ using emscripten::val;
 
 static const unsigned short HALF_UP                = 0140000;
 static const unsigned short HALF_DOWN              = 0040000;
-static const long long      TEN_MILLISECOND_CYCLES = AltoTiming::NANOSECONDS_PER_SECOND / 100 / AltoTiming::CYCLE_NANOSECONDS;
+static const long long      TEN_MILLISECOND_CYCLES = AltoTiming::CYCLES_PER_SECOND / 100;
 
 EM_JS(void, recordAudioNodes, (), {
   window.interimAudio = { processors: [], connections: [], resumes: 0, closes: 0 };
@@ -88,7 +88,7 @@ static void checkSamples() {
   output.sink()->writeSample(TEN_MILLISECOND_CYCLES, HALF_DOWN);
   val       processor  = lastProcessor();
   const int rate       = processor["context"]["sampleRate"].as<int>();
-  const int held       = (int) std::ceil((double) (TEN_MILLISECOND_CYCLES * AltoTiming::CYCLE_NANOSECONDS * rate) / AltoTiming::NANOSECONDS_PER_SECOND);
+  const int held       = (int) std::ceil((double) (TEN_MILLISECOND_CYCLES * rate) / AltoTiming::CYCLES_PER_SECOND);
   val       channel    = process(processor);
   const int up         = framesAtLevel(channel, 0.5f);
   const int down       = framesAtLevel(channel, -0.5f);

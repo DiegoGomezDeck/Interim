@@ -1,11 +1,13 @@
 #include "EmulationSpeed.hpp"
 
+#include "timing/AltoTiming.hpp"
+
 #include <iomanip>
 #include <sstream>
 
 
 static const double MILLION                  = 1000000.0;
-static const double ALTO_SECONDS_PER_CYCLE   = 170e-9;
+static const double ALTO_SECONDS_PER_CYCLE   = 1.0 / AltoTiming::CYCLES_PER_SECOND;
 static const int    MEGACYCLES_DECIMALS      = 1;
 static const int    REAL_TIME_RATIO_DECIMALS = 2;
 

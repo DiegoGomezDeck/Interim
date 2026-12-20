@@ -14,13 +14,13 @@ This folder is outside `cpp/`, so Babel never converts it.
   natively by `cpp/InterimTests` (`src/host/`) and in Chrome by this folder's doctest suite (see its README):
   - `AltoScreen` (interface) and `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`): all the host
     knows of the display. `ScreenRGBA`: an `AltoScreen` as canvas RGBA bytes.
-  - `RealTimePacer`: the cycles of a browser frame, those a real Alto runs (one every 170 ns) in the time since the
+  - `RealTimePacer`: the cycles of a browser frame, those a real Alto runs (5,880,000 a second, one every 170.068 ns) in the time since the
     previous frame, so the Alto runs at real time whatever the display's refresh rate (60, 120, 144 Hz...). It carries
     the fraction of a cycle to the next frame, so it never drifts. The first frame starts the clock and runs no cycles.
     A frame runs at most 50 ms of cycles (three 60 Hz frames): after a hidden tab (no frames for seconds) or a slow
     frame, the Alto falls behind instead of running a burst to catch up, and owes nothing for the time beyond.
   - `SpeedMeter`, `Speed`, `SpeedText`: once a second, the cycles per second, the ratio to a real Alto (one cycle every
-    170 ns) and the time a frame took to run and draw, shown under the canvas as
+    170.068 ns) and the time a frame took to run and draw, shown under the canvas as
     `5.9 Mcycles/s · 1.00× real time · 8.6 ms/frame`. The `RealTimePacer` caps the run at real time, so the frame time
     against the refresh (16.7 ms at 60 Hz) tells how much faster the emulator could run. The line turns light red
     (`#f66`) when the emulator runs below real time: when the ratio it shows, to two decimals, is below 1.00×
@@ -345,7 +345,7 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
 
 The core's `AudioDAC` hands every word the Alto stores at 177776B to an `AudioSink` (Observer) with the cycle of the
 store (`writeSample(cycle, sample)`), read from the `CycleClock` of its `AltoHardware` (`AltoHardware::clock()`, the Scheduler's
-cycles, 170 ns each). The page plays each sample at the time the Alto wrote it, as the hardware does, instead of
+cycles, 170.068 ns each). The page plays each sample at the time the Alto wrote it, as the hardware does, instead of
 assuming a steady 13 kHz as ContrAlto 2's `SDLAudioSink` does. ST-72 Music's FM microcode (music.dsk on the Alto I),
 for instance, stores a sample every 449 cycles on average (13.1 kHz, not 13), from 350 to 8064 cycles apart; played at
 13 kHz it would sound 13 cents flat and drift 77 ms every 10 s. `AltoHardwareActivity` connects

@@ -9,9 +9,9 @@ TEST_CASE("Speed is the cycles run per second") {
   CHECK(speed.cyclesPerSecond() == doctest::Approx(3550000));
 }
 
-TEST_CASE("Speed compares itself with a real Alto, one cycle every 170 ns") {
-  CHECK(Speed(5882353, 1000, 60, 600).realTimeRatio() == doctest::Approx(1.0));
-  CHECK(Speed(7117647, 1000, 60, 600).realTimeRatio() == doctest::Approx(1.21));
+TEST_CASE("Speed compares itself with a real Alto, one cycle every 170.068 ns, 5880000 a second (216339G sheet 14)") {
+  CHECK(Speed(5880000, 1000, 60, 600).realTimeRatio() == doctest::Approx(1.0));
+  CHECK(Speed(7114800, 1000, 60, 600).realTimeRatio() == doctest::Approx(1.21));
 }
 
 TEST_CASE("Speed is also the time a frame took to run and draw, on average") {
@@ -23,6 +23,6 @@ TEST_CASE("Speed is also the time a frame took to run and draw, on average") {
 TEST_CASE("Speed is below real time when its ratio, to two decimals as shown, is below 1.00") {
   CHECK(Speed(5823529, 1000, 60, 600).isBelowRealTime());
   CHECK_FALSE(Speed(5864706, 1000, 60, 600).isBelowRealTime());
-  CHECK_FALSE(Speed(5882353, 1000, 60, 600).isBelowRealTime());
+  CHECK_FALSE(Speed(5880000, 1000, 60, 600).isBelowRealTime());
   CHECK_FALSE(Speed(7117647, 1000, 60, 600).isBelowRealTime());
 }

@@ -4,7 +4,7 @@
 
 
 PlaybackClock::PlaybackClock(int framesPerSecond) :
-  _cycleUnits(AltoTiming::CYCLE_NANOSECONDS * framesPerSecond),
+  _cycleUnits(framesPerSecond),
   _cycle(0),
   _units(0)
 {
@@ -15,7 +15,7 @@ long long PlaybackClock::cycle() const {
 }
 
 void PlaybackClock::advance() {
-  _units += AltoTiming::NANOSECONDS_PER_SECOND;
+  _units += AltoTiming::CYCLES_PER_SECOND;
   _cycle += _units / _cycleUnits;
   _units %= _cycleUnits;
 }

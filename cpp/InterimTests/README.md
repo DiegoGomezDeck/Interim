@@ -40,7 +40,7 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   RED and YELLOW, and writes the screen as `build/InterimTests/smalltalk-76-mouse.png`. The boots of tens of millions
   of microcycles print "  20M/60M cycles · 7.1 Mcycles/s · 1.21× real time" every 10 million (`CycleProgress` in
   `src/progress/`): the speed since the boot started (`EmulationSpeed`, timed by `SteadyClock`), against a real Alto's
-  170 ns microcycle. Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the
+  170.068 ns microcycle. Only a release build gives a meaningful speed: `./benchmark.sh` builds one and times the
   Executive boot. `AltoIIPastedTextTest` pastes a line into the Executive through `PastedText` and `InputPacer` and
   compares the screen with a typist's who presses each key 50 ms; it writes `build/InterimTests/pasted.png`.
   `AltoIIRAMMicrocodeResultsTest` checks the programs that run microcode they load into the control RAM with WRTRAM
