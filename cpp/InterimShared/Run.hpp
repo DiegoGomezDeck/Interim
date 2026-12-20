@@ -24,6 +24,7 @@ private:
   const std::string              _drive0;
   const std::string              _drive1;
   const bool                     _featured;
+  const bool                     _printsOnDover;
   const std::vector<RunCommand>  _commands;
   const std::vector<std::string> _tridents;
 
@@ -34,7 +35,7 @@ private:
 public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-      const std::string& drive1, bool featured, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents);
+      const std::string& drive1, bool featured, bool printsOnDover, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents);
 
   explicit Run(const Run& other);
 
@@ -71,6 +72,8 @@ public:
   bool hasDrive1() const;
 
   bool featured() const;
+
+  bool printsOnDover() const;
 
   const std::vector<RunCommand>& commands() const;
 

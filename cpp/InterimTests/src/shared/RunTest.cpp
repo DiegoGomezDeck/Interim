@@ -11,15 +11,15 @@
 static const std::string RESTRICTED = "/app/restricted";
 
 static Run smalltalk80(const std::string& drive1) {
-  return Run("st80-maststlk.json", "Smalltalk-80 (maststlk)", "", "", "screenshots/st80-maststlk.png", "Alto II XM", "3K", 042, "none", "disks/diablo/good/maststlk.dsk", drive1, false, {}, {});
+  return Run("st80-maststlk.json", "Smalltalk-80 (maststlk)", "", "", "screenshots/st80-maststlk.png", "Alto II XM", "3K", 042, "none", "disks/diablo/good/maststlk.dsk", drive1, false, false, {}, {});
 }
 
 static Run spruceWithTridents(const std::vector<std::string>& tridents) {
-  return Run("spruce-server-trident.json", "Spruce", "", "", "", "Alto II XM", "1K", 042, "none", "disks/diablo/good/spruce-server.dsk", "", false, {}, tridents);
+  return Run("spruce-server-trident.json", "Spruce", "", "", "", "Alto II XM", "1K", 042, "none", "disks/diablo/good/spruce-server.dsk", "", false, false, {}, tridents);
 }
 
 static Run noPacks() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {}, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {});
 }
 
 TEST_CASE("Run finds its packs and its screenshot in the restricted resources folder they are relative to") {
@@ -30,12 +30,12 @@ TEST_CASE("Run finds its packs and its screenshot in the restricted resources fo
 }
 
 TEST_CASE("Run gives the Ethernet host address wired on the backplane of the Alto it runs on") {
-  const Run server("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "none", "", "", false, {}, {});
+  const Run server("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "none", "", "", false, false, {}, {});
   CHECK(server.hostAddress() == 0123);
 }
 
 TEST_CASE("Run on another host address is the same run on an Alto wired with that address, as a host chooses it for the cable") {
-  const Run cabled("cable-diag.json", "Ethernet cable (diag)", "", "", "", "Alto II XM", "1K", 042, "udp", "contralto2/Disks/diag.dsk", "", false, {RunCommand("Start FTP", "Ftp")}, {});
+  const Run cabled("cable-diag.json", "Ethernet cable (diag)", "", "", "", "Alto II XM", "1K", 042, "udp", "contralto2/Disks/diag.dsk", "", false, false, {RunCommand("Start FTP", "Ftp")}, {});
   const Run chosen = cabled.onHostAddress(0101);
   CHECK(chosen.hostAddress() == 0101);
   CHECK(chosen.file() == "cable-diag.json");
@@ -53,7 +53,7 @@ TEST_CASE("Run is copied only by its copy constructor, never implicitly, as Java
 
 TEST_CASE("Run's copy is the same run, every field of the original, with commands and Trident packs of its own") {
   const Run original("cable-diag.json", "Ethernet cable (diag)", "Diagnostics", "Press Start", "screenshots/diag.png", "Alto I", "3K", 0101, "udp",
-                     "contralto2/Disks/diag.dsk", "contralto2/Disks/tdisk4.dsk", true, {RunCommand("Start FTP", "Ftp")}, {"blank T-80"});
+                     "contralto2/Disks/diag.dsk", "contralto2/Disks/tdisk4.dsk", true, true, {RunCommand("Start FTP", "Ftp")}, {"blank T-80"});
   const Run copy(original);
   CHECK(copy.file() == "cable-diag.json");
   CHECK(copy.name() == "Ethernet cable (diag)");
@@ -67,6 +67,7 @@ TEST_CASE("Run's copy is the same run, every field of the original, with command
   CHECK(copy.drive0() == "contralto2/Disks/diag.dsk");
   CHECK(copy.drive1() == "contralto2/Disks/tdisk4.dsk");
   CHECK(copy.featured());
+  CHECK(copy.printsOnDover());
   REQUIRE(copy.commands().size() == 1);
   CHECK(copy.commands()[0].label() == "Start FTP");
   CHECK(copy.commands()[0].text() == "Ftp");
@@ -76,7 +77,7 @@ TEST_CASE("Run's copy is the same run, every field of the original, with command
 }
 
 TEST_CASE("Run tells whether the Alto it runs on is plugged into the UDP cable, ContrAlto 2's broadcasts on 42424, or into no cable") {
-  const Run cabled("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "udp", "", "", false, {}, {});
+  const Run cabled("ftp-server.json", "FTP server", "", "", "", "Alto II XM", "1K", 0123, "udp", "", "", false, false, {}, {});
   CHECK(cabled.ethernet() == "udp");
   CHECK(cabled.isOnUDPCable());
   CHECK(noPacks().ethernet() == "none");

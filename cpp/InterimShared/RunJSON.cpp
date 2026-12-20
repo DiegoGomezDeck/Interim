@@ -19,6 +19,8 @@ const std::string RunJSON::LABEL                = "label";
 const std::string RunJSON::TEXT                 = "text";
 const std::string RunJSON::HOST_ADDRESS         = "hostAddress";
 const int         RunJSON::DEFAULT_HOST_ADDRESS = 042;
+const std::string RunJSON::PRINTER              = "printer";
+const std::string RunJSON::DOVER                = "dover";
 const std::string RunJSON::TRIDENT              = "trident";
 const int         RunJSON::TRIDENT_DRIVES       = 8;
 
@@ -39,6 +41,7 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              run.textOr("drive0", NONE),
              run.textOr("drive1", NONE),
              flag(file, run, "featured"),
+             printsOnDover(file, run),
              commands(file, run),
              tridents(file, run));
 }
@@ -82,6 +85,16 @@ bool RunJSON::flag(const std::string& file, const FlatJSONObject& run, const std
     throw std::invalid_argument("the run " + file + " says " + key + " " + run.said(key) + ": it is true or false");
   }
   return run.flag(key);
+}
+
+bool RunJSON::printsOnDover(const std::string& file, const FlatJSONObject& run) {
+  if (!run.has(PRINTER) || run.isNull(PRINTER)) {
+    return false;
+  }
+  if (run.said(PRINTER) != quoted(DOVER)) {
+    throw std::invalid_argument("the run " + file + " says " + PRINTER + " " + run.said(PRINTER) + ": it is " + quoted(DOVER) + " or null");
+  }
+  return true;
 }
 
 std::vector<RunCommand> RunJSON::commands(const std::string& file, const FlatJSONObject& run) {

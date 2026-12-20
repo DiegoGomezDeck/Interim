@@ -25,7 +25,7 @@ static std::vector<InfoLine> driveLines(bool reading) {
 }
 
 static Run pinballRun() {
-  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, {}, {});
+  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, {}, {});
 }
 
 @interface HaltCounter : NSObject <InfoViewDelegate>

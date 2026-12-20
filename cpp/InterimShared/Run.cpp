@@ -8,7 +8,7 @@ const std::string Run::UDP_CABLE = "udp";
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-         const std::string& drive1, bool featured, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents) :
+         const std::string& drive1, bool featured, bool printsOnDover, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents) :
   _file(file),
   _name(name),
   _description(description),
@@ -21,6 +21,7 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _drive0(drive0),
   _drive1(drive1),
   _featured(featured),
+  _printsOnDover(printsOnDover),
   _commands(commands),
   _tridents(tridents)
 {
@@ -39,6 +40,7 @@ Run::Run(const Run& other) :
   _drive0(other._drive0),
   _drive1(other._drive1),
   _featured(other._featured),
+  _printsOnDover(other._printsOnDover),
   _commands(other._commands),
   _tridents(other._tridents)
 {
@@ -81,7 +83,7 @@ int Run::hostAddress() const {
 }
 
 Run Run::onHostAddress(int hostAddress) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _commands, _tridents);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _commands, _tridents);
 }
 
 const std::string& Run::ethernet() const {
@@ -110,6 +112,10 @@ bool Run::hasDrive1() const {
 
 bool Run::featured() const {
   return _featured;
+}
+
+bool Run::printsOnDover() const {
+  return _printsOnDover;
 }
 
 const std::vector<RunCommand>& Run::commands() const {

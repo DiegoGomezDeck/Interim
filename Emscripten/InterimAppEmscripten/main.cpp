@@ -33,8 +33,9 @@ static void forgetAlto() {
 static Run runOf(const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path, const std::vector<std::string>& tridents) {
   const std::string             unnamed;
   const std::vector<RunCommand> noCommands;
-  const bool                    featured = false;
-  return Run(unnamed, unnamed, unnamed, unnamed, unnamed, system, controlRAM, hostAddress, unnamed, disk0Path, disk1Path, featured, noCommands, tridents);
+  const bool                    featured      = false;
+  const bool                    printsOnDover = false;
+  return Run(unnamed, unnamed, unnamed, unnamed, unnamed, system, controlRAM, hostAddress, unnamed, disk0Path, disk1Path, featured, printsOnDover, noCommands, tridents);
 }
 
 static std::string startAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path,

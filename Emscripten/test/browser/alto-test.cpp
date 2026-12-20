@@ -100,8 +100,9 @@ static Run altoIIWithNoPacks() {
   const std::string              none;
   const std::vector<RunCommand>  noCommands;
   const std::vector<std::string> noTridents;
-  const bool                     featured = false;
-  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, noCommands, noTridents);
+  const bool                     featured      = false;
+  const bool                     printsOnDover = false;
+  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, noCommands, noTridents);
 }
 
 static std::string halts() {

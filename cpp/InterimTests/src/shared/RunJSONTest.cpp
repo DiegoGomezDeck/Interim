@@ -54,6 +54,19 @@ TEST_CASE("RunJSON refuses a featured that is not true or false, as alto.html sa
                        "the run x.json says featured null: it is true or false", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON reads \"printer\": \"dover\" as a run whose Alto has an Orbit board, a TTL ROS adapter and a Dover engine; runs without it, or with null, have none") {
+  CHECK(RunJSON::read("spruce-print.json", "{\"printer\": \"dover\", \"drive0\": null}").printsOnDover());
+  CHECK_FALSE(RunJSON::read("bare.json", BARE_RUN).printsOnDover());
+  CHECK_FALSE(RunJSON::read("bare.json", "{\"printer\": null, \"drive0\": null}").printsOnDover());
+}
+
+TEST_CASE("RunJSON refuses a printer other than the Dover, as alto.html says what is wrong with a run") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"printer\": \"sprint\", \"drive0\": null}"),
+                       "the run x.json says printer \"sprint\": it is \"dover\" or null", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"printer\": true, \"drive0\": null}"),
+                       "the run x.json says printer true: it is \"dover\" or null", std::invalid_argument);
+}
+
 TEST_CASE("RunJSON reads the Ethernet host address of a run's Alto in octal, as the manual writes it") {
   CHECK(RunJSON::read("ftp-server.json", "{\"hostAddress\": \"123\", \"drive0\": null}").hostAddress() == 0123);
   CHECK(RunJSON::read("ftp-user.json", "{\"hostAddress\": \"1\", \"drive0\": null}").hostAddress() == 01);
