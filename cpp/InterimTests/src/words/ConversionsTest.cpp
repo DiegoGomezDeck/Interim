@@ -2,6 +2,8 @@
 
 #include "words/Conversions.hpp"
 
+#include <string>
+
 
 TEST_CASE("Conversions makes an unsigned int with the same 32 bits as an int, two's complement for negative values") {
   CHECK(Conversions::toUnsignedInt(013)        == 013u);
@@ -25,4 +27,16 @@ TEST_CASE("Conversions makes an unsigned short with the low 16 bits of a long lo
   CHECK(Conversions::lowWordOf(0x1234LL)         == 0x1234);
   CHECK(Conversions::lowWordOf(0x123456789ABCLL) == 0x9ABC);
   CHECK(Conversions::lowWordOf(-1LL)             == 0xFFFF);
+}
+
+TEST_CASE("Conversions gives the length of a text as an int and the code of each of its characters, from 0 to 255") {
+  const std::string text = "A\xE9";
+  CHECK(Conversions::lengthOf(text)  == 2);
+  CHECK(Conversions::codeAt(text, 0) == 'A');
+  CHECK(Conversions::codeAt(text, 1) == 0xE9);
+}
+
+TEST_CASE("Conversions makes the character of a code from 0 to 255") {
+  CHECK(Conversions::characterOf('A')  == 'A');
+  CHECK(Conversions::characterOf(0xE9) == '\xE9');
 }

@@ -18,3 +18,15 @@ unsigned short Conversions::toUnsignedShort(int value) {
 unsigned short Conversions::lowWordOf(long long value) {
   return (unsigned short) (value & Word16::MASK);
 }
+
+int Conversions::lengthOf(const std::string& text) {
+  return (int) text.length();
+}
+
+int Conversions::codeAt(const std::string& text, int index) {
+  return (unsigned char) text[(size_t) index];
+}
+
+char Conversions::characterOf(int code) {
+  return (char) code;
+}

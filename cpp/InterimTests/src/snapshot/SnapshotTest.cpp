@@ -5,6 +5,7 @@
 #include "snapshot/SnapshotWriter.hpp"
 
 #include <memory>
+#include <string>
 #include <stdexcept>
 
 
@@ -102,4 +103,18 @@ TEST_CASE("SnapshotReader reads back the long longs SnapshotWriter writes, four 
   SnapshotReader reader(snapshot.get());
   CHECK(reader.readLong() == time);
   CHECK(reader.readLong() == negative);
+}
+
+TEST_CASE("SnapshotReader reads back the texts SnapshotWriter writes, as their length and a word for each character") {
+  const std::string               reason = "task 0 (emulator) mpc 01234: ALUF 017 undefined";
+  const std::string               empty  = "";
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeText(reason);
+  writer.writeText(empty);
+  CHECK(snapshot->size() == 2 + 47 + 2);
+  CHECK(snapshot->word(2) == 't');
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readText() == reason);
+  CHECK(reader.readText() == empty);
 }

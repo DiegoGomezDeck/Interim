@@ -3,6 +3,8 @@
 
 #include "snapshot/Snapshot.hpp"
 
+#include <string>
+
 
 class SnapshotReader {
 private:
@@ -23,6 +25,8 @@ public:
   int readInt();
 
   long long readLong();
+
+  std::string readText();
 
 };
 

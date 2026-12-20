@@ -27,3 +27,11 @@ void SnapshotWriter::writeLong(long long value) {
     writeWord(Conversions::lowWordOf(value >> (word * Word16::BITS)));
   }
 }
+
+void SnapshotWriter::writeText(const std::string& text) {
+  const int length = Conversions::lengthOf(text);
+  writeInt(length);
+  for (int index = 0; index < length; index++) {
+    writeWord(Word16::fromInt(Conversions::codeAt(text, index)));
+  }
+}

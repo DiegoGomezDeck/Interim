@@ -1,5 +1,6 @@
 #include "SnapshotReader.hpp"
 
+#include "words/Conversions.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -40,4 +41,13 @@ long long SnapshotReader::readLong() {
     value = value * Word16::MODULUS + readWord();
   }
   return value;
+}
+
+std::string SnapshotReader::readText() {
+  const int   length = readInt();
+  std::string text;
+  for (int index = 0; index < length; index++) {
+    text.push_back(Conversions::characterOf(readWord()));
+  }
+  return text;
 }

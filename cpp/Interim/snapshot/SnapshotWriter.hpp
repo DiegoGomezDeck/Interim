@@ -3,6 +3,8 @@
 
 #include "snapshot/Snapshot.hpp"
 
+#include <string>
+
 
 class SnapshotWriter {
 private:
@@ -20,6 +22,8 @@ public:
   void writeInt(int value);
 
   void writeLong(long long value);
+
+  void writeText(const std::string& text);
 
 };
 
