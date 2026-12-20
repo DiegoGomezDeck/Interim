@@ -9,10 +9,12 @@
 
 static const unsigned short RESET     = 1;
 static const unsigned short WHICH     = 4;
+static const unsigned short GOAWAY    = 010;
 static const unsigned short SLOTTAKE  = 0100;
 static const unsigned short ESS       = 0200;
 static const int            AUX_SHIFT = 8;
 static const unsigned short NIBBLE    = 017;
+static const unsigned short PRINTERS  = 04;
 
 static unsigned short auxControl(int value) {
   return (unsigned short) (value << AUX_SHIFT);
@@ -71,4 +73,15 @@ TEST_CASE("OrbitController's STARTF with SIO bit 13 (4) sets RUN and wakes the O
   orbit.block();
   orbit.startf(bit15);
   CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
+}
+
+TEST_CASE("OrbitController with setGOAWAY (10B) stops waking the Orbit task until a STARTF clears GOAWAY, as orbitmc.mu's ORREF says a StartIO hastens the wakeup (Orbit guide 1.9; orbitmc.mu ORREF)") {
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&wakeups, &ros);
+  orbit.startf(PRINTERS);
+  orbit.control(GOAWAY);
+  CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
+  orbit.startf(PRINTERS);
+  CHECK(wakeups.hasWakeup(Task::ORBIT));
 }
