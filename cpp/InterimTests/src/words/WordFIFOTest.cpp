@@ -42,3 +42,33 @@ TEST_CASE("WordFIFO clear drops every word") {
   fifo.clear();
   CHECK(fifo.isEmpty());
 }
+
+TEST_CASE("WordFIFO shows its first word without taking it") {
+  const unsigned short first = 0123;
+  WordFIFO             fifo;
+  fifo.load(first);
+  fifo.load(0456);
+  CHECK(fifo.first() == first);
+  CHECK(fifo.count() == 2);
+}
+
+TEST_CASE("WordFIFO gives its words by their place from the oldest, also after the ring wraps") {
+  const int capacity = 16;
+  WordFIFO  fifo;
+  for (int word = 0; word < capacity + 3; word++) {
+    fifo.load((unsigned short) word);
+  }
+  CHECK(fifo.word(0) == 3);
+  CHECK(fifo.word(capacity - 1) == capacity + 2);
+}
+
+TEST_CASE("WordFIFO is full only with all its 16 words in it") {
+  const int capacity = 16;
+  WordFIFO  fifo;
+  for (int word = 1; word < capacity; word++) {
+    fifo.load(0);
+  }
+  CHECK(!fifo.isFull());
+  fifo.load(0);
+  CHECK(fifo.isFull());
+}

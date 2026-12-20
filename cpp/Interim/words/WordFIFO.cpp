@@ -14,12 +14,24 @@ bool WordFIFO::isEmpty() const {
   return _count == 0;
 }
 
+bool WordFIFO::isFull() const {
+  return _count == CAPACITY;
+}
+
 int WordFIFO::count() const {
   return _count;
 }
 
+unsigned short WordFIFO::first() const {
+  return _words[_first];
+}
+
+unsigned short WordFIFO::word(int index) const {
+  return _words[(_first + index) % CAPACITY];
+}
+
 void WordFIFO::load(unsigned short word) {
-  if (_count == CAPACITY) {
+  if (isFull()) {
     take();
   }
   _words[(_first + _count) % CAPACITY] = word;
@@ -27,7 +39,7 @@ void WordFIFO::load(unsigned short word) {
 }
 
 unsigned short WordFIFO::take() {
-  const unsigned short word = _words[_first];
+  const unsigned short word = first();
   _first = (_first + 1) % CAPACITY;
   _count--;
   return word;

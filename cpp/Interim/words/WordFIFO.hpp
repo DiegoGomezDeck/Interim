@@ -15,7 +15,13 @@ public:
 
   bool isEmpty() const;
 
+  bool isFull() const;
+
   int count() const;
+
+  unsigned short first() const;
+
+  unsigned short word(int index) const;
 
   void load(unsigned short word);
 
