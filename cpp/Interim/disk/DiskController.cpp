@@ -44,6 +44,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _sendadr(false),
   _bitCounterEnabled(false),
   _wdinit(false),
+  _wddone(false),
   _kdataLoaded(false),
   _syncWordWritten(false),
   _inputData(0),
@@ -119,6 +120,8 @@ void DiskController::loadKADR(unsigned short bus) {
 }
 
 void DiskController::loadKCOMM(unsigned short bus) {
+  const bool wasInhibited = _wdinhib;
+
   _xferoff           = XFEROFF.isSetIn(bus);
   _wdinhib           = WDINHIB.isSetIn(bus);
   _wffo              = WFFO.isSetIn(bus);
@@ -127,6 +130,8 @@ void DiskController::loadKCOMM(unsigned short bus) {
   if (_wdinhib) {
     _wdinit = true;
     _wakeups->removeWakeup(Task::KWD);
+  } else if (wasInhibited && _wddone) {
+    _scheduler->reschedule(&_wakekwdtTime, WDALLOW_NANOSECONDS);
   }
 }
 
@@ -330,6 +335,7 @@ void DiskController::clockSTSKENA() {
 }
 
 void DiskController::clockWAKEKWDT() {
+  _wddone = _wdinhib;
   if (!_wdinhib) {
     _wakeups->assertWakeup(Task::KWD);
   }
@@ -365,11 +371,13 @@ DiskSeekEnd* DiskController::seekEndOf(const DiabloDrive* seekingDrive) {
 }
 
 void DiskController::spinDisk() {
-  const bool wakeup = !_wdinhib && isBitCounting();
+  const bool wordDone = isBitCounting();
   if (rwGates()) {
     transferWord();
   }
-  if (wakeup) {
+  if (wordDone && _wdinhib) {
+    _wddone = true;
+  } else if (wordDone) {
     _scheduler->reschedule(&_wakekwdtTime, WAKEKWD_NANOSECONDS);
   }
 }
@@ -461,6 +469,7 @@ void DiskController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool(_sendadr);
   writer->writeBool(_bitCounterEnabled);
   writer->writeBool(_wdinit);
+  writer->writeBool(_wddone);
   writer->writeBool(_kdataLoaded);
   writer->writeBool(_syncWordWritten);
   writer->writeWord(_inputData);
@@ -489,6 +498,7 @@ void DiskController::restoreFrom(SnapshotReader* reader) {
   _sendadr           = reader->readBool();
   _bitCounterEnabled = reader->readBool();
   _wdinit            = reader->readBool();
+  _wddone            = reader->readBool();
   _kdataLoaded       = reader->readBool();
   _syncWordWritten   = reader->readBool();
   _inputData         = reader->readWord();

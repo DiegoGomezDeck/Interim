@@ -481,6 +481,58 @@ TEST_CASE("DiskController KCOMM_ setting WDINHIB removes KWD's pending wakeup, a
   CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
 }
 
+TEST_CASE("DiskController keeps a word time that ends while WDINHIB is 1 pending and wakes KWD when KCOMM_ clears WDINHIB, as WDDONE' sets A43 section 2, which WDALLOW does not clear, and WDALLOW then lets A53 section 1 on SYSCLKB' and A43 section 1 on SYSCLKA' carry it to WAKEKWDT' (216389H sheet 12 A43, A53): KCOMM_ 24000B in cycle 560, the word time ending in cycle 563, KCOMM_ 4000B in cycle 571 wakes KWD at the end of cycle 572, where Interim 28da092c and ContrAlto 2 waited for the next word time") {
+  const int            inhibitCycle = 560;
+  const int            allowCycle   = 571;
+  const int            wakeupCycle  = 572;
+  const unsigned short transferNow  = 04000;
+  const unsigned short wdinhib      = 024000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
+  controller.blockKSEC();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, inhibitCycle - 1 - KSEC_WAKEUP_CYCLE);
+  controller.loadKCOMM(wdinhib);
+  run(scheduler, allowCycle - inhibitCycle);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  controller.loadKCOMM(transferNow);
+  run(scheduler, wakeupCycle - allowCycle);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  scheduler.cycle();
+  CHECK(wakeups.hasWakeup(Task::KWD));
+}
+
+TEST_CASE("DiskController keeps pending a word time whose wakeup KCOMM_ setting WDINHIB stops on its way through A53 section 1 and A43 section 1, as WDALLOW clears them but not A43 section 2, which caught WDDONE' (216389H sheet 12 A43, A53): the word time ending in cycle 563, KCOMM_ 24000B in cycle 564, KCOMM_ 4000B in cycle 571 wakes KWD at the end of cycle 572, where Interim 28da092c and ContrAlto 2 waited for the next word time") {
+  const int            inhibitCycle = 564;
+  const int            allowCycle   = 571;
+  const int            wakeupCycle  = 572;
+  const unsigned short transferNow  = 04000;
+  const unsigned short wdinhib      = 024000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
+  controller.blockKSEC();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, inhibitCycle - 1 - KSEC_WAKEUP_CYCLE);
+  controller.loadKCOMM(wdinhib);
+  run(scheduler, allowCycle - inhibitCycle);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  controller.loadKCOMM(transferNow);
+  run(scheduler, wakeupCycle - allowCycle);
+  CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
+  scheduler.cycle();
+  CHECK(wakeups.hasWakeup(Task::KWD));
+}
+
 TEST_CASE("DiskController keeps DATALATE clear while KWD BLOCKs within each word") {
   const int            sectorCycles = 19600;
   const unsigned short transferNow  = 04000;
@@ -513,13 +565,16 @@ TEST_CASE("DiskController does not wake KWD after reset: WDINHIB is set") {
   CHECK(wakeups.highestPriorityTask() == Task::KSEC);
 }
 
-static unsigned short firstWordRead(Scheduler& scheduler, DiskController& controller) {
+static unsigned short firstWordRead(Scheduler& scheduler, PriorityEncoder& wakeups, DiskController& controller) {
   const unsigned short readAfterSync = 0;
   const int            sectorCycles  = 19601;
   controller.blockKSEC();
   controller.loadKCOMM(readAfterSync);
   for (int cycle = 0; cycle < sectorCycles && controller.kdata() == 0; cycle++) {
     scheduler.cycle();
+    if (wakeups.hasWakeup(Task::KWD)) {
+      controller.blockKWD();
+    }
   }
   return controller.kdata();
 }
@@ -534,7 +589,7 @@ TEST_CASE("DiskController with WFFO 0 holds the bit counter until the sync word:
   controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   run(scheduler, KSEC_WAKEUP_CYCLE);
-  CHECK(firstWordRead(scheduler, controller) == DiskPackFake::word(0, 0, sector1, DiskRecord::HEADER, lastWord));
+  CHECK(firstWordRead(scheduler, wakeups, controller) == DiskPackFake::word(0, 0, sector1, DiskRecord::HEADER, lastWord));
 }
 
 TEST_CASE("DiskController reads no word while a fatal error is latched, as RDGATE and WRTGATE need KFER' (216389H sheet 14): after a STROBE to cylinder 203 has latched SEEKFAIL, a read of the sector gets nothing, where ContrAlto 2 reads its header") {
@@ -551,7 +606,7 @@ TEST_CASE("DiskController reads no word while a fatal error is latched, as RDGAT
   controller.loadKDATA(cylinder203);
   controller.strobe();
   controller.loadKDATA(0);
-  CHECK(firstWordRead(scheduler, controller) == 0);
+  CHECK(firstWordRead(scheduler, wakeups, controller) == 0);
 }
 
 TEST_CASE("DiskController reads no word while KSEC's wakeup is pending, as RDGATE and WRTGATE need WAKEKST' (216389H sheet 14): with KSEC awake through a CLRSTAT that clears the DATALATE its lateness latched, the rest of the sector reads nothing, where ContrAlto 2 reads its header") {
@@ -591,7 +646,7 @@ TEST_CASE("DiskController KADR_ selects the head that KDATA[13] holds, as the ma
   run(scheduler, KSEC_WAKEUP_CYCLE);
   controller.loadKDATA(a13);
   controller.loadKADR(readAll);
-  CHECK(firstWordRead(scheduler, controller) == DiskPackFake::word(0, head1, sector1, DiskRecord::HEADER, lastWord));
+  CHECK(firstWordRead(scheduler, wakeups, controller) == DiskPackFake::word(0, head1, sector1, DiskRecord::HEADER, lastWord));
 }
 
 TEST_CASE("DiskController XFRDAT tells whether the command in KADR wants data transfer: C[14] 1 terminates after the seek (manual 6.0, 6.1)") {
@@ -1256,7 +1311,7 @@ TEST_CASE("DiskController reads the pack in DP1 once KADR_ selects it with KDATA
   controller.loadKDATA(a14);
   controller.loadKADR(0);
   run(scheduler, sector2Cycle - KSEC_WAKEUP_CYCLE);
-  CHECK(firstWordRead(scheduler, controller) == dp1Word);
+  CHECK(firstWordRead(scheduler, wakeups, controller) == dp1Word);
 }
 
 TEST_CASE("DiskController moves only the arm of the selected drive: after DP1 seeks cylinder 2, DP0's arm is still at cylinder 0") {
@@ -1371,7 +1426,7 @@ TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it sele
   controller.loadKDATA(a13a14);
   controller.loadKADR(0);
   run(scheduler, sector2Cycle - KSEC_WAKEUP_CYCLE);
-  CHECK(firstWordRead(scheduler, controller) == dp1Head1Word);
+  CHECK(firstWordRead(scheduler, wakeups, controller) == dp1Head1Word);
 }
 
 TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selecting a drive that is not ready and holds it through the sector pulses until CLRSTAT, as A45 section 1 samples READY' at every SYSCLKA' and only CLRSTAT' clears it (216389H sheet 11): KSTAT 17440B right after KADR_ selects DP1 with no pack, 27460B after the pulse at the end of cycle 19600 with DP0 selected again, DATALATE too since ERRWAKE keeps STSKENA set when SECLATE ends (sheets 16 and 17; Interim 62af764: 27440B), 27400B after CLRSTAT, diverging from ContrAlto 2's NOTRDY recomputed at each pulse, 17400B and 27400B") {
@@ -1655,6 +1710,27 @@ TEST_CASE("DiskController restored from a snapshot taken between a word time and
   run(saved.scheduler, wordTimeCycle - KSEC_WAKEUP_CYCLE);
   REQUIRE_FALSE(saved.wakeups.hasWakeup(Task::KWD));
   SnapshotCopy::copy(saved, &restored);
+  restored.scheduler.cycle();
+  CHECK(restored.wakeups.hasWakeup(Task::KWD));
+}
+
+TEST_CASE("DiskController restored from a snapshot taken while a word time that ended with WDINHIB 1 is pending wakes KWD as the one saved does, at the end of cycle 572 after KCOMM_ clears WDINHIB in cycle 571, as A43 section 2 still holds WDDONE' (216389H sheet 12 A43)") {
+  const int            inhibitCycle = 560;
+  const int            allowCycle   = 571;
+  const unsigned short transferNow  = 04000;
+  const unsigned short wdinhib      = 024000;
+  DiskRig              saved;
+  DiskRig              restored;
+  run(saved.scheduler, KSEC_WAKEUP_CYCLE);
+  saved.controller.blockKSEC();
+  saved.controller.loadKCOMM(transferNow);
+  run(saved.scheduler, inhibitCycle - 1 - KSEC_WAKEUP_CYCLE);
+  saved.controller.loadKCOMM(wdinhib);
+  run(saved.scheduler, allowCycle - inhibitCycle);
+  SnapshotCopy::copy(saved, &restored);
+  restored.controller.loadKCOMM(transferNow);
+  restored.scheduler.cycle();
+  CHECK_FALSE(restored.wakeups.hasWakeup(Task::KWD));
   restored.scheduler.cycle();
   CHECK(restored.wakeups.hasWakeup(Task::KWD));
 }
