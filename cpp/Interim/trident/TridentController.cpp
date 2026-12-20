@@ -167,7 +167,9 @@ void TridentController::outputWordTime(long long skew) {
   if (_output.isEmpty()) {
     _waitingForEmpty = false;
   }
-  if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
+  if (_writeStarted) {
+    _scheduler->schedule(&_outputWordTime, DISK_WORD_NANOSECONDS - skew);
+  } else if (!_output.isEmpty() && !_outputHeld) {
     _scheduler->schedule(&_outputWordTime, COMMAND_WORD_NANOSECONDS - skew);
   }
   updateOutputWakeup();

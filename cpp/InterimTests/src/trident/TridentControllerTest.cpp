@@ -34,6 +34,7 @@ static const unsigned short WAIT_FOR_SECTOR  = 0100000;
 static const unsigned short READ             = 0100;
 static const int            READ_WORD_CYCLES = 10;
 static const long long      READ_WORD_NS     = 1653;
+static const long long      COMMAND_WORD_NS  = 826;
 static const unsigned short INPUT_LATE       = 0000200;
 static const unsigned short COMPARE_ERROR    = 0000100;
 static const unsigned short OUTPUT_LATE      = 0000400;
@@ -54,6 +55,10 @@ static int pulseCycle(int pulse) {
 
 static void runUntil(Scheduler& scheduler, int cycle) {
   run(scheduler, cycle - (int) scheduler.cycles());
+}
+
+static int diskWordCycle(int commandWords, int diskWords) {
+  return (int) ((commandWords * COMMAND_WORD_NS + diskWords * READ_WORD_NS + CYCLE_NS - 1) / CYCLE_NS);
 }
 
 static int readWordCycle(int word) {
@@ -604,7 +609,7 @@ TEST_CASE("TridentController gives 0 for a word taken from an empty input FIFO, 
   CHECK(controller.inputCount() == 0);
 }
 
-TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 after the tag, skips the words before the start bit 1, and writes count words into the sector's record, a word every 826 ns as ContrAlto 2 takes them; then tags work again (TriConBody.mu WRITE 'KDTA_ ONE ... SEND START BIT TO DISK')") {
+TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 after the tag and skips the words before the start bit 1 at the output FIFO's 826 ns, then writes count words into the sector's record a word every 1653 ns, as the disk takes them; then tags work again (TriConBody.mu WRITE 'KDTA_ ONE ... SEND START BIT TO DISK'; Trident memo section 7 'the high data transfer rates of the Trident disk (1.65 us per word)')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   TridentPackFake   pack(TridentGeometry::T80);
@@ -618,8 +623,11 @@ TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 
   controller.loadData(0123);
   controller.loadData(0456);
   controller.loadTag(SET_HEAD | 3);
-  run(scheduler, 6 * WORD_CYCLES - 1);
+  runUntil(scheduler, diskWordCycle(4, 1) - 1);
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0);
+  scheduler.cycle();
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0123);
+  runUntil(scheduler, diskWordCycle(4, 2) - 1);
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0);
   scheduler.cycle();
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0456);
@@ -639,7 +647,7 @@ TEST_CASE("TridentController raises Output Late when its output FIFO is empty at
   controller.loadData(3);
   controller.loadData(START_BIT);
   controller.loadData(0123);
-  run(scheduler, 5 * WORD_CYCLES - 1);
+  runUntil(scheduler, diskWordCycle(3, 2) - 1);
   CHECK((controller.status() & OUTPUT_LATE) == 0);
   scheduler.cycle();
   CHECK((controller.status() & OUTPUT_LATE) == OUTPUT_LATE);
@@ -693,7 +701,7 @@ TEST_CASE("TridentController's RESET clears Output Late and Sector Overflow ('RE
   controller.loadData(3);
   runUntil(scheduler, pulseCycle(1));
   controller.loadData(START_BIT);
-  run(scheduler, 2 * WORD_CYCLES);
+  run(scheduler, 2 * READ_WORD_CYCLES);
   CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == (OUTPUT_LATE | SECTOR_OVERFLOW));
   controller.resetInputAndErrors();
   CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == 0);
@@ -750,7 +758,7 @@ TEST_CASE("TridentController writes a whole sector, header, label and data, fed 
   controller.reset();
   runUntil(scheduler, pulseCycle(1));
   writeSector(scheduler, wakeups, controller);
-  run(scheduler, 16 * WORD_CYCLES);
+  run(scheduler, 16 * READ_WORD_CYCLES);
   CHECK(controller.status() == 2);
   CHECK(pack.read(0, 0, 2, DiskRecord::DATA, 1023) == sectorWord(2, 1023));
   runUntil(scheduler, pulseCycle(10));
@@ -857,7 +865,7 @@ TEST_CASE("TridentController restored from a snapshot taken in the middle of a W
   saved.controller.loadData(START_BIT);
   saved.controller.loadData(sectorWord(0, 0));
   saved.controller.loadData(sectorWord(0, 1));
-  runUntil(saved.scheduler, pulseCycle(1) + 4 * WORD_CYCLES);
+  runUntil(saved.scheduler, pulseCycle(1) + 3 * WORD_CYCLES + READ_WORD_CYCLES);
   REQUIRE(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 0) == sectorWord(0, 0));
   REQUIRE(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 1) == 0);
   SnapshotCopy::copy(saved, &restored);
@@ -883,7 +891,7 @@ TEST_CASE("TridentController restored from a snapshot has the errors it was save
   overflow.controller.loadData(3);
   runUntil(overflow.scheduler, pulseCycle(1));
   overflow.controller.loadData(START_BIT);
-  run(overflow.scheduler, 2 * WORD_CYCLES);
+  run(overflow.scheduler, 2 * READ_WORD_CYCLES);
   REQUIRE((overflow.controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == (OUTPUT_LATE | SECTOR_OVERFLOW));
   SnapshotCopy::copy(late, &lateRestored);
   SnapshotCopy::copy(overflow, &overflowRestored);
