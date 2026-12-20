@@ -96,10 +96,14 @@ void MemoryErrorLogic::saveTo(SnapshotWriter* writer) const {
   writer->writeWord(_mear);
   writer->writeWord(_mesr);
   writer->writeWord(_mecr);
+  writer->writeBool(_tfirst);
+  writer->writeBool(_testMode);
 }
 
 void MemoryErrorLogic::restoreFrom(SnapshotReader* reader) {
-  _mear = reader->readWord();
-  _mesr = reader->readWord();
-  _mecr = reader->readWord();
+  _mear     = reader->readWord();
+  _mesr     = reader->readWord();
+  _mecr     = reader->readWord();
+  _tfirst   = reader->readBool();
+  _testMode = reader->readBool();
 }

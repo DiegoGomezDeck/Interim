@@ -567,3 +567,40 @@ TEST_CASE("XMMainMemory restored from a snapshot keeps its memory error logic as
   restored->clockWAKEPART();
   CHECK(part.wakeups() == 2);
 }
+
+TEST_CASE("XMMainMemory restored from a snapshot between a store to MECR with MECR[11] zero and the next emulator reference keeps TFIRST: that reference takes test mode and its store the complement of MECR[4-10] as check bits (AIM 217173E sheet 10 A33 TFIRST)") {
+  const int                           mecr          = 0177026;
+  const unsigned short                testMode      = 0175157;
+  const unsigned short                testCheckBits = 0054;
+  const int                           tested        = 01234;
+  const unsigned short                word          = 0123456;
+  const std::unique_ptr<XMMainMemory> saved(new XMMainMemory(&NO_DEVICES));
+  const std::unique_ptr<XMMainMemory> restored(new XMMainMemory(&NO_DEVICES));
+  saved->reference(mecr, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  saved->write(mecr, testMode);
+  SnapshotCopy::copy(*saved, restored.get());
+  restored->reference(tested, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  restored->write(tested, word);
+  CHECK(restored->boards()->readCheckBits(tested) == testCheckBits);
+}
+
+TEST_CASE("XMMainMemory restored from a snapshot in the test mode reference keeps TESTMODE: its store writes the complement of MECR[4-10] as check bits, and the next emulator reference ends it (AIM 217173E sheet 8 A53 A40 A58 TESTMODE)") {
+  const int                           mecr          = 0177026;
+  const unsigned short                testMode      = 0175157;
+  const unsigned short                testCheckBits = 0054;
+  const int                           tested        = 01234;
+  const int                           untested      = 02344;
+  const unsigned short                word          = 0123456;
+  const unsigned int                  doubleWord    = 0123456u << 16;
+  const std::unique_ptr<XMMainMemory> saved(new XMMainMemory(&NO_DEVICES));
+  const std::unique_ptr<XMMainMemory> restored(new XMMainMemory(&NO_DEVICES));
+  saved->reference(mecr, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  saved->write(mecr, testMode);
+  saved->reference(tested, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  SnapshotCopy::copy(*saved, restored.get());
+  restored->write(tested, word);
+  restored->reference(untested, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  restored->write(untested, word);
+  CHECK(restored->boards()->readCheckBits(tested) == testCheckBits);
+  CHECK(restored->boards()->readCheckBits(untested) == HammingCode::checkBits(doubleWord));
+}
