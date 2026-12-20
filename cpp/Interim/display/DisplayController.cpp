@@ -14,6 +14,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _verticalBlankPulse(),
   _verticalBlankEnd(),
   _evenFieldFlip(),
+  _dwtWakeupClock(),
   _horizontalBlank(),
   _horizontalSync(),
   _wordTime(),
@@ -44,6 +45,7 @@ void DisplayController::reset() {
   _verticalBlankPulse.connect(this);
   _verticalBlankEnd.connect(this);
   _evenFieldFlip.connect(this);
+  _dwtWakeupClock.connect(this);
   _horizontalBlank.connect(this);
   _horizontalSync.connect(this);
   _wordTime.connect(this);
@@ -60,6 +62,7 @@ void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_verticalBlankPulse);
   events->add(&_verticalBlankEnd);
   events->add(&_evenFieldFlip);
+  events->add(&_dwtWakeupClock);
   events->add(&_horizontalSync);
   events->add(&_horizontalBlank);
   events->add(&_wordTime);
@@ -116,7 +119,15 @@ void DisplayController::removeWakeup(Task task) {
 }
 
 void DisplayController::checkDWTWakeup() {
-  if (!_fifo.isFull() && !_dhtBlock && !_dwtBlock && !_verticalBlank) {
+  _scheduler->reschedule(&_dwtWakeupClock, 0);
+}
+
+bool DisplayController::wantsDWTWakeup() const {
+  return !_fifo.isFull() && !_dhtBlock && !_dwtBlock && !_verticalBlank;
+}
+
+void DisplayController::clockDWTWakeup() {
+  if (wantsDWTWakeup()) {
     _wakeups->assertWakeup(Task::DWT);
   } else {
     _wakeups->removeWakeup(Task::DWT);

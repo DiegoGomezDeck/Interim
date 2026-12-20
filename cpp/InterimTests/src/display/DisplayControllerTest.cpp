@@ -260,34 +260,42 @@ TEST_CASE("DisplayController lets the CLRBUF that ends the field wake DWT, as ev
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
 }
 
-TEST_CASE("DisplayController removes DWT's wakeup at 12 words DDR_ loaded, STOPWAKE in the DISPL.A38 PROM") {
+TEST_CASE("DisplayController removes DWT's wakeup at 12 words DDR_ loaded, STOPWAKE in the DISPL.A38 PROM, at the DCARC that ends the DDR_'s microcycle, as the 74174 a18b registers preWake into WAKEDWT' on DCARC (216339G sheet 7 a18b; sheet 8 a38) (unpatched ContrAlto 2 and Interim 76acc80f removed it within the DDR_'s microcycle)") {
   const int  fullWords = 12;
   DisplayRig rig;
   rig.runTo(FIRST_DWT_CYCLE);
   for (int word = 1; word < fullWords; word++) {
     rig.controller.loadDDR(0);
   }
+  rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   rig.controller.loadDDR(0);
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
 }
 
-TEST_CASE("DisplayController DWT's BLOCK sets DWTBLOCK, which removes DWT's wakeup and wakes DHT while DHTBLOCK is clear") {
+TEST_CASE("DisplayController DWT's BLOCK sets DWTBLOCK, which wakes DHT at once while DHTBLOCK is clear and removes DWT's wakeup at the DCARC that ends the BLOCK's microcycle, as WAKEDHT' comes from the latch a19a and WAKEDWT' through the 74174 a18b (216339G sheet 7 a19a, a19c, a18b) (unpatched ContrAlto 2 and Interim 76acc80f removed DWT's wakeup within the BLOCK's microcycle)") {
   DisplayRig rig;
   rig.runTo(FIRST_DWT_CYCLE);
   rig.wakeups.removeWakeup(Task::DHT);
   rig.controller.blockDWT();
-  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
   CHECK(rig.wakeups.hasWakeup(Task::DHT));
+  rig.runTo(1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   rig.controller.loadDDR(0);
+  rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
 }
 
-TEST_CASE("DisplayController DHT's BLOCK sets DHTBLOCK: DHT and DWT lose their wakeups, and DWT's BLOCK no longer wakes DHT") {
+TEST_CASE("DisplayController DHT's BLOCK sets DHTBLOCK: DHT loses its wakeup at once and DWT at the DCARC that ends the BLOCK's microcycle, through the 74174 a18b, and DWT's BLOCK no longer wakes DHT (216339G sheet 7 a19a, a19b, a19c, a18b) (unpatched ContrAlto 2 and Interim 76acc80f removed DWT's wakeup within the BLOCK's microcycle)") {
   DisplayRig rig;
   rig.runTo(FIRST_DWT_CYCLE);
   rig.controller.blockDHT();
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
+  CHECK(rig.wakeups.hasWakeup(Task::DWT));
+  rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   rig.controller.blockDWT();
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
@@ -340,10 +348,11 @@ TEST_CASE("DisplayController empties the FIFO before it decides DWT's wakeup at 
   const int  lastWordCycle = FIRST_WORD_CYCLE + 173;
   const int  fullWords     = 16;
   DisplayRig rig;
-  rig.runTo(lastWordCycle - 1);
+  rig.runTo(lastWordCycle - 2);
   for (int word = 0; word < fullWords; word++) {
     rig.controller.loadDDR(0);
   }
+  rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   rig.runTo(1);
   CHECK(rig.wakeups.hasWakeup(Task::CURT));
@@ -661,5 +670,22 @@ TEST_CASE("DisplayController restored from a snapshot taken in a visible scanlin
   SnapshotCopy::copy(saved, &restored);
   CHECK(runUntilWakeup(restored.scheduler, restored.wakeups, Task::DWT) == runUntilWakeup(saved.scheduler, saved.wakeups, Task::DWT));
   CHECK(restored.wakeups.hasWakeup(Task::DWT));
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DisplayController restored from a snapshot taken after the DDR_ that fills the buffer to STOPWAKE, before the microcycle's DCARC, removes DWT's wakeup at that DCARC, as the one saved, since the 74174 a18b's clock waiting is saved with it (216339G sheet 7 a18b)") {
+  const int  fullWords = 12;
+  DisplayRig saved;
+  DisplayRig restored;
+  saved.runTo(FIRST_DWT_CYCLE);
+  for (int word = 0; word < fullWords; word++) {
+    saved.controller.loadDDR(0);
+  }
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.wakeups.hasWakeup(Task::DWT));
+  restored.runTo(1);
+  saved.runTo(1);
+  CHECK(!restored.wakeups.hasWakeup(Task::DWT));
+  CHECK(!saved.wakeups.hasWakeup(Task::DWT));
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }

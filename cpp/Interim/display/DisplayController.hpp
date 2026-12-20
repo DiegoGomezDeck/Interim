@@ -2,6 +2,7 @@
 #define DisplayController_hpp
 
 #include "cpu/PriorityEncoder.hpp"
+#include "display/DisplayDWTWakeupClock.hpp"
 #include "display/DisplayEvenFieldFlip.hpp"
 #include "display/DisplayFIFO.hpp"
 #include "display/DisplayHorizontalBlank.hpp"
@@ -51,6 +52,7 @@ private:
   DisplayVerticalBlankPulse    _verticalBlankPulse;
   DisplayVerticalBlankEnd      _verticalBlankEnd;
   DisplayEvenFieldFlip         _evenFieldFlip;
+  DisplayDWTWakeupClock        _dwtWakeupClock;
   DisplayHorizontalBlank       _horizontalBlank;
   DisplayHorizontalSync        _horizontalSync;
   DisplayWordTime              _wordTime;
@@ -75,6 +77,8 @@ private:
   MRTWakeupObserver*           _mrtWakeupObserver;
 
   void checkDWTWakeup();
+
+  bool wantsDWTWakeup() const;
 
   void clearBuffer();
 
@@ -130,6 +134,8 @@ public:
   void verticalBlankEnd();
 
   void flipEvenField();
+
+  void clockDWTWakeup();
 
   void verticalBlankScanline(long long skew);
 

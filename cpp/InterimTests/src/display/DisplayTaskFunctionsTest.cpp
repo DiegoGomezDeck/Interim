@@ -106,14 +106,15 @@ TEST_CASE("Display task functions gate no F1 source onto the BUS: all ones, whic
   CHECK(curt.busAND(instruction(BusSource::READ_R, SpecialFunction1::TASK, CURTFunctions::LOAD_XPREG)) == allOnes);
 }
 
-TEST_CASE("DWTFunctions DDR_ loads the BUS into the display FIFO: FIFOFULL removes DWT's wakeup after 15 words") {
+TEST_CASE("DWTFunctions DDR_ loads the BUS into the display FIFO: FIFOFULL removes DWT's wakeup after 15 words, at the DCARC that ends the microcycle (216339G sheet 7 a18b)") {
   const int           fullWords = 15;
   DisplayFunctionsRig rig;
   DWTFunctions        dwt(&rig.controller);
-  rig.runToFirstVisibleScanline();
+  rig.runToFirstDWTWakeup();
   for (int word = 0; word < fullWords; word++) {
     CHECK(dwt.executeF2(f2Instruction(DWTFunctions::LOAD_DDR), 0, &rig.registers) == NO_MODIFIER);
   }
+  rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
 }
 
@@ -125,8 +126,9 @@ TEST_CASE("DWTFunctions BLOCK sets DWTBLOCK, which wakes DHT; DWT keeps its wake
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   rig.wakeups.removeWakeup(Task::DHT);
   dwt.block();
-  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
   CHECK(rig.wakeups.hasWakeup(Task::DHT));
+  rig.runTo(1);
+  CHECK(!rig.wakeups.hasWakeup(Task::DWT));
 }
 
 TEST_CASE("DHTFunctions EVENFIELD ORs 1 into NEXT in the even field; SETMODE ORs BUS[0] (low resolution) into NEXT") {
@@ -146,6 +148,7 @@ TEST_CASE("DHTFunctions loses DHT's wakeup when DHT starts running, and its BLOC
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   dht.block();
+  rig.runTo(1);
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));
 }
 
