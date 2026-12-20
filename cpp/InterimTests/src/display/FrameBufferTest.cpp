@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "display/FrameBuffer.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 TEST_CASE("FrameBuffer is the Alto screen: 606 by 808 pixels, 38 words of 16 pixels per scanline (the last two pixels of each scanline fall off the right edge)") {
@@ -76,4 +77,17 @@ TEST_CASE("FrameBuffer clips the cursor at the right end of the scanline") {
   frame.drawCursor(scanline, x, cursor, inverse);
   CHECK(!frame.isBlack(x, scanline));
   CHECK(frame.isBlack(0, scanline + 1));
+}
+
+TEST_CASE("FrameBuffer restored from a snapshot holds the words of every scanline it was saved with") {
+  const int   lastScanline = FrameBuffer::HEIGHT - 1;
+  const int   lastWord     = FrameBuffer::SCANLINE_WORDS - 1;
+  FrameBuffer saved;
+  FrameBuffer restored;
+  saved.drawWord(0, 0, 0123456);
+  saved.drawWord(lastScanline, lastWord, 0);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.word(0, 0) == 0123456);
+  CHECK(restored.word(lastScanline, lastWord) == 0);
+  CHECK(restored.word(1, 0) == saved.word(1, 0));
 }

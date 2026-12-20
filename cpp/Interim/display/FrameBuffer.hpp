@@ -1,6 +1,9 @@
 #ifndef FrameBuffer_hpp
 #define FrameBuffer_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
 
 class FrameBuffer {
 public:
@@ -37,6 +40,10 @@ public:
   void drawLowResWord(int scanline, int word, unsigned short black);
 
   void drawCursor(int scanline, int x, unsigned short cursor, bool inverse);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

@@ -1,6 +1,8 @@
 #ifndef DisplayFIFO_hpp
 #define DisplayFIFO_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "words/WordFIFO.hpp"
 
 
@@ -22,6 +24,10 @@ public:
   unsigned short take();
 
   void clear();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

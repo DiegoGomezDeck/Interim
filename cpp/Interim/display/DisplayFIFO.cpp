@@ -25,3 +25,11 @@ unsigned short DisplayFIFO::take() {
 void DisplayFIFO::clear() {
   _words.clear();
 }
+
+void DisplayFIFO::saveTo(SnapshotWriter* writer) const {
+  writer->writeFIFO(_words);
+}
+
+void DisplayFIFO::restoreFrom(SnapshotReader* reader) {
+  reader->readFIFO(&_words);
+}

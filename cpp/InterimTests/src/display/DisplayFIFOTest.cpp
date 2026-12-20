@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "display/DisplayFIFO.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 TEST_CASE("DisplayFIFO hands out the words DDR_ loaded in the order they came") {
@@ -41,4 +42,17 @@ TEST_CASE("DisplayFIFO clear drops every word") {
   fifo.load(0);
   fifo.clear();
   CHECK(fifo.isEmpty());
+}
+
+TEST_CASE("DisplayFIFO restored from a snapshot hands out the words it held when saved") {
+  const unsigned short first  = 0123;
+  const unsigned short second = 0456;
+  DisplayFIFO          saved;
+  DisplayFIFO          restored;
+  saved.load(first);
+  saved.load(second);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.take() == first);
+  CHECK(restored.take() == second);
+  CHECK(restored.isEmpty());
 }

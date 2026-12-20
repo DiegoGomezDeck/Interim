@@ -53,3 +53,15 @@ void FrameBuffer::merge(int scanline, int word, unsigned short bits, bool invers
   const int i = index(scanline, word);
   _words[i] = Word16::fromInt(inverse ? _words[i] & ~bits : _words[i] | bits);
 }
+
+void FrameBuffer::saveTo(SnapshotWriter* writer) const {
+  for (int i = 0; i < WORDS; i++) {
+    writer->writeWord(_words[i]);
+  }
+}
+
+void FrameBuffer::restoreFrom(SnapshotReader* reader) {
+  for (int i = 0; i < WORDS; i++) {
+    _words[i] = reader->readWord();
+  }
+}
