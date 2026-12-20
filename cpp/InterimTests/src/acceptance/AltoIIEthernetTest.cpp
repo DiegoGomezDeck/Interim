@@ -40,6 +40,8 @@ static const int            EOCLOC                  = 0606;
 static const int            EOPLOC                  = 0607;
 static const unsigned short INPUT_DONE_GOOD_STATUS  = 0000377;
 static const unsigned short OUTPUT_DONE_GOOD_STATUS = 0000777;
+static const unsigned short RESET_COMMAND_STATUS    = 0002771;
+static const unsigned short RESET_INTERFACE         = 3;
 static const unsigned short START_TRANSMITTER       = 1;
 static const unsigned short LDA_0                   = 020000;
 static const unsigned short STA_0                   = 040000;
@@ -149,6 +151,18 @@ static BreathOfLifeProgram looping(unsigned short destinationAndSource, unsigned
   return program;
 }
 
+static BreathOfLifeProgram resetting() {
+  const int           resetInterface = CONSTANTS;
+  BreathOfLifeProgram program(TO_BOOT_FROM_HOST_1);
+  program.code({
+    (unsigned short) (LDA_0 | resetInterface),
+    SIO,
+    JMP_TO_ITSELF
+  });
+  program.data(CONSTANTS, {RESET_INTERFACE});
+  return program;
+}
+
 static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSend, unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
   const int           zero             = CONSTANTS;
   const int           startTransmitter = CONSTANTS + 1;
@@ -207,6 +221,27 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
   }
   CHECK(readMemory(alto.memory(), 1, program.words().size()) == program.words());
   CHECK(alto.memory().read(EPLOC) == INPUT_DONE_GOOD_STATUS);
+}
+
+TEST_CASE("Alto II Ethernet reset: a program the Alto Ethernet-boots issues SIO with 3 in AC0, and the Ethernet microcode posts abort, 5, with the hardware status of the time of the reset, 371B, ICMD and OCMD low true in bits 13 and 14, in EPLOC (manual 7.1, 7.3 EPFCT; AltoIICode3.mu ERBRES, EPOST; EDP's reset test looks for 2771)" * doctest::skip(WITHOUT_PROMS)) {
+  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const MicroInstructionROM rom(&proms);
+  const ConstantROM         constants(&proms);
+  const NewDispatchPROMFile dispatch;
+  EthernetHub               hub;
+  EthernetHubPort           bootServer(&hub);
+  AltoIIOnEthernet          alto(&rom, &constants, dispatch.prom(), &hub);
+  BreathOfLifeProgram       program = resetting();
+  hub.plug(&bootServer);
+  hub.plug(alto.port());
+  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
+    alto.cycle();
+  }
+  bootServer.send(program.packet());
+  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
+    alto.cycle();
+  }
+  CHECK(alto.memory().read(EPLOC) == RESET_COMMAND_STATUS);
 }
 
 static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
