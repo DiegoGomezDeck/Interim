@@ -105,3 +105,16 @@ TEST_CASE("OrbitController's boot, the Alto's reset, clears RUN and the Orbit ta
   orbit.boot();
   CHECK_FALSE(wakeups.hasWakeup(Task::ORBIT));
 }
+
+TEST_CASE("OrbitController's RESET clears IACS and GOAWAY, so that the Orbit task wakes again while RUN is on (Orbit guide 1.9: IACS 'also cleared by ... reseting Orbit', GOAWAY 'cleared by a buffer switch or by an Orbit reset')") {
+  const unsigned short dbcWidth = 0;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&wakeups, &ros);
+  orbit.startf(PRINTERS);
+  orbit.dbcWidthSet(dbcWidth);
+  orbit.control(GOAWAY);
+  orbit.control(RESET);
+  CHECK_FALSE(orbit.iacs());
+  CHECK(wakeups.hasWakeup(Task::ORBIT));
+}

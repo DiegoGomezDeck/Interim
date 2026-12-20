@@ -58,6 +58,8 @@ void OrbitController::control(unsigned short word) {
 }
 
 void OrbitController::resetOrbit() {
+  _iacs     = false;
+  _goAway   = false;
   _slotTake = false;
 }
 
