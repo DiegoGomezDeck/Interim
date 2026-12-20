@@ -19,7 +19,7 @@ bool TridentFunctions::isEmulated(SpecialFunction1 f1) const {
 }
 
 bool TridentFunctions::isEmulated(SpecialFunction2 f2) const {
-  return f2 == STATUS || f2 == WAIT || f2 == WAIT_15;
+  return f2 != SpecialFunction2::TASK_SPECIFIC_11;
 }
 
 int TridentFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
@@ -39,8 +39,21 @@ void TridentFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
 }
 
 int TridentFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
-  if (instruction.f2() == WAIT || instruction.f2() == WAIT_15) {
-    _controller->blockOutput();
+  const SpecialFunction2 f2 = instruction.f2();
+  if (f2 == KTAG) {
+    _controller->loadTag(bus);
+  }
+  if (f2 == KDTA) {
+    _controller->loadData(bus);
+  }
+  if (f2 == WAIT || f2 == WAIT_15) {
+    _controller->waitForSector();
+  }
+  if (f2 == RESET) {
+    _controller->resetInputAndErrors();
+  }
+  if (f2 == EMPTY) {
+    _controller->waitForEmpty();
   }
   return NONE;
 }

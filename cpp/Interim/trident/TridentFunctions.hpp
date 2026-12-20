@@ -23,8 +23,12 @@ protected:
 
 public:
   static const SpecialFunction2 STATUS  = SpecialFunction2::TASK_SPECIFIC_10;
+  static const SpecialFunction2 KTAG    = SpecialFunction2::TASK_SPECIFIC_12;
+  static const SpecialFunction2 KDTA    = SpecialFunction2::TASK_SPECIFIC_13;
   static const SpecialFunction2 WAIT    = SpecialFunction2::TASK_SPECIFIC_14;
   static const SpecialFunction2 WAIT_15 = SpecialFunction2::TASK_SPECIFIC_15;
+  static const SpecialFunction2 RESET   = SpecialFunction2::TASK_SPECIFIC_16;
+  static const SpecialFunction2 EMPTY   = SpecialFunction2::TASK_SPECIFIC_17;
 
   explicit TridentFunctions(TridentController* controller);
 

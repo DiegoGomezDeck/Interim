@@ -7,20 +7,26 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "fakes/TridentPackFake.hpp"
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
+#include "trident/TridentGeometry.hpp"
 #include "trident/TridentInputFunctions.hpp"
 #include "trident/TridentOutputFunctions.hpp"
 
 
-static const int            BS_OFFSET      = 20;
-static const int            F1_OFFSET      = 16;
-static const int            F2_OFFSET      = 12;
-static const unsigned short RUN_ENABLE_ON  = 040;
-static const unsigned short ALL_ONES       = 0177777;
-static const unsigned short NOT_ON_LINE    = 0004000;
-static const unsigned short NOT_READY      = 0002000;
+static const int            BS_OFFSET     = 20;
+static const int            F1_OFFSET     = 16;
+static const int            F2_OFFSET     = 12;
+static const unsigned short RUN_ENABLE_ON = 040;
+static const unsigned short ALL_ONES      = 0177777;
+static const unsigned short NOT_ON_LINE   = 0004000;
+static const unsigned short NOT_READY     = 0002000;
+static const unsigned short NOT_SELECTED  = 0010000;
+static const unsigned short HEAD_OVERFLOW = 0040000;
+static const unsigned short SET_DRIVE     = 077400;
+static const int            WORD_CYCLES   = 5;
 
 static MicroInstruction microInstruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
   return MicroInstruction((unsigned int) bs << BS_OFFSET | (unsigned int) f1 << F1_OFFSET | (unsigned int) f2 << F2_OFFSET);
@@ -34,10 +40,14 @@ static MicroInstruction withF1(SpecialFunction1 f1) {
   return microInstruction(BusSource::READ_R, f1, SpecialFunction2::NONE);
 }
 
-TEST_CASE("TridentFunctions names the Trident F2s STATUS and WAIT with their codes of the TriCon microcode (TriConBody.mu SPECIAL FUNCTION 2 DEFINITIONS)") {
+TEST_CASE("TridentFunctions names the Trident F2s STATUS, KTAG<-, KDTA<-, WAIT, RESET and EMPTY with their codes of the TriCon microcode (TriConBody.mu SPECIAL FUNCTION 2 DEFINITIONS)") {
   CHECK((int) TridentFunctions::STATUS  == 010);
   CHECK((int) TridentFunctions::WAIT    == 014);
   CHECK((int) TridentFunctions::WAIT_15 == 015);
+  CHECK((int) TridentFunctions::KTAG    == 012);
+  CHECK((int) TridentFunctions::KDTA    == 013);
+  CHECK((int) TridentFunctions::RESET   == 016);
+  CHECK((int) TridentFunctions::EMPTY   == 017);
 }
 
 TEST_CASE("TridentFunctions STATUS ANDs the controller's status onto the BUS before the ALU, and any other microinstruction leaves the BUS as it is (TriConBody.mu STATUS, nSTATUS 'for Bus ANDing')") {
@@ -81,7 +91,7 @@ TEST_CASE("TridentOutputFunctions' BLOCK removes the output task's wakeup and Tr
   CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_INPUT));
 }
 
-TEST_CASE("TridentFunctions emulate STATUS, WAIT, BLOCK and the RAM board's F1s and S registers of a RAM-related task, and refuse the F2s of the FIFOs not emulated yet and the F1s 14B to 17B the Trident does not define (TriConBody.mu; manual 8.1)") {
+TEST_CASE("TridentFunctions emulate STATUS, KTAG<-, KDTA<-, WAIT, RESET, EMPTY, BLOCK and the RAM board's F1s and S registers of a RAM-related task, and refuse F2 11B and the F1s 14B to 17B the Trident does not define (TriConBody.mu; manual 8.1)") {
   Scheduler                    scheduler;
   PriorityEncoder              wakeups;
   TridentController            controller(&scheduler, &wakeups);
@@ -95,10 +105,84 @@ TEST_CASE("TridentFunctions emulate STATUS, WAIT, BLOCK and the RAM board's F1s 
   CHECK(functions.isEmulated(microInstruction(BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE)));
   CHECK(functions.isEmulated(microInstruction(BusSource::TASK_SPECIFIC_4, SpecialFunction1::NONE, SpecialFunction2::NONE)));
   CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_11)));
-  CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_12)));
-  CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_13)));
-  CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_16)));
-  CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_17)));
+  CHECK(functions.isEmulated(withF2(TridentFunctions::KTAG)));
+  CHECK(functions.isEmulated(withF2(TridentFunctions::KDTA)));
+  CHECK(functions.isEmulated(withF2(TridentFunctions::RESET)));
+  CHECK(functions.isEmulated(withF2(TridentFunctions::EMPTY)));
   CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_14)));
   CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_17)));
+}
+
+static void run(Scheduler& scheduler, int cycles) {
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    scheduler.cycle();
+  }
+}
+
+TEST_CASE("TridentFunctions KTAG<-, F2 12B, loads the BUS into the output FIFO as a tag, which the controller carries out (TriConBody.mu NEWDR 'KTAG_ M')") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  Registers              registers;
+  TridentController      controller(&scheduler, &wakeups);
+  TridentOutputFunctions functions(&controller);
+  controller.reset();
+  CHECK(functions.executeF2(withF2(TridentFunctions::KTAG), SET_DRIVE | 8, &registers) == 0);
+  run(scheduler, WORD_CYCLES);
+  CHECK((controller.status() & NOT_SELECTED) == NOT_SELECTED);
+}
+
+TEST_CASE("TridentFunctions KDTA<-, F2 13B, loads the BUS into the output FIFO as a data word: 13 words take the output task's wakeup away (TriConBody.mu 'KDTA_ LAST1')") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  Registers              registers;
+  TridentController      controller(&scheduler, &wakeups);
+  TridentOutputFunctions functions(&controller);
+  controller.reset();
+  for (int words = 1; words <= 12; words++) {
+    functions.executeF2(withF2(TridentFunctions::KDTA), 0, &registers);
+  }
+  CHECK(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+  functions.executeF2(withF2(TridentFunctions::KDTA), 0, &registers);
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+}
+
+TEST_CASE("TridentFunctions WAIT holds the output task's wakeup off till the sector pulse, so the KTAG<- after it does not wake it (TriConBody.mu NEWDR 'T_ 77400, WAIT ... KTAG_ M'; P2)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  Registers              registers;
+  TridentController      controller(&scheduler, &wakeups);
+  TridentOutputFunctions functions(&controller);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  functions.executeF2(withF2(TridentFunctions::WAIT), 0, &registers);
+  functions.executeF2(withF2(TridentFunctions::KTAG), SET_DRIVE, &registers);
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+}
+
+TEST_CASE("TridentFunctions EMPTY, F2 17B, takes the output task's wakeup away until the output FIFO empties ('WAITS FOR OUTPUT FIFO TO EMPTY', TriConBody.mu)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  Registers              registers;
+  TridentController      controller(&scheduler, &wakeups);
+  TridentOutputFunctions functions(&controller);
+  controller.reset();
+  functions.executeF2(withF2(TridentFunctions::KTAG), SET_DRIVE, &registers);
+  CHECK(functions.executeF2(withF2(TridentFunctions::EMPTY), 0, &registers) == 0);
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+  run(scheduler, WORD_CYCLES);
+  CHECK(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+}
+
+TEST_CASE("TridentFunctions RESET, F2 16B, clears the errors ('RESET INPUT FIFO & CLR ERRORS', TriConBody.mu)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  Registers              registers;
+  TridentPackFake        pack(TridentGeometry::T80);
+  TridentController      controller(&scheduler, &wakeups);
+  TridentOutputFunctions functions(&controller);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.drive(0)->setHead(5);
+  CHECK(functions.executeF2(withF2(TridentFunctions::RESET), 0, &registers) == 0);
+  CHECK((controller.status() & HEAD_OVERFLOW) == 0);
 }
