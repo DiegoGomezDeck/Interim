@@ -32,7 +32,7 @@ TEST_CASE("AltoISystemType makes the Alto I memory interface: MAR_ waits for cyc
   const AltoISystemType  altoI;
   MemoryInterface* const memoryInterface = altoI.newMemoryInterface(&mainMemory);
   CHECK(memoryInterface->readMD() == allOnes);
-  memoryInterface->loadMAR(0, Task::EMULATOR, false);
+  memoryInterface->loadMAR(0, Task::EMULATOR, false, false);
   for (int cycle = 2; cycle < ended; cycle++) {
     memoryInterface->cycle();
     CHECK_FALSE(memoryInterface->isReadyForMAR());

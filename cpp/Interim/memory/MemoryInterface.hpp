@@ -17,7 +17,7 @@ public:
 
   virtual bool isReadyForLoadMD() const = 0;
 
-  virtual void loadMAR(unsigned short address, Task task, bool extended) = 0;
+  virtual void loadMAR(unsigned short address, Task task, bool extended, bool refresh) = 0;
 
   virtual void cycle() = 0;
 

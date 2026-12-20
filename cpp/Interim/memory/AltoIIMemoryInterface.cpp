@@ -32,7 +32,7 @@ bool AltoIIMemoryInterface::isReadyForLoadMD() const {
   return !_referencing || _cycle >= FIRST_LOAD_MD;
 }
 
-void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool extended) {
+void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool extended, bool refresh) {
   _mar             = address;
   _task            = task;
   _extended        = extended;

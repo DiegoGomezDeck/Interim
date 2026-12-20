@@ -42,7 +42,7 @@ public:
 
   bool isReadyForLoadMD() const;
 
-  void loadMAR(unsigned short address, Task task, bool extended);
+  void loadMAR(unsigned short address, Task task, bool extended, bool refresh);
 
   void cycle();
 

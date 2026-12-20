@@ -35,7 +35,7 @@ bool AltoIMemoryInterface::isReadyForMD() const {
   return !_referencing || _cycle >= FIRST_WORD_MD;
 }
 
-void AltoIMemoryInterface::loadMAR(unsigned short address, Task task, bool extended) {
+void AltoIMemoryInterface::loadMAR(unsigned short address, Task task, bool extended, bool refresh) {
   _mar         = address;
   _task        = task;
   _extended    = extended;

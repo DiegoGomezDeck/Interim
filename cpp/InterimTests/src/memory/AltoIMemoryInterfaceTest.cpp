@@ -7,7 +7,8 @@
 
 
 static IOAreaFake NO_DEVICES;
-static const bool NORMAL = false;
+static const bool NORMAL      = false;
+static const bool NOT_REFRESH = false;
 
 static void advance(AltoIMemoryInterface& memoryInterface, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -27,7 +28,7 @@ TEST_CASE("AltoIMemoryInterface _MD in cycle 5 of a reference delivers the word 
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
   memory.write(address, word);
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   cycleTo(memoryInterface, fetch);
   CHECK(memoryInterface.readMD() == word);
 }
@@ -43,7 +44,7 @@ TEST_CASE("AltoIMemoryInterface _MD in cycle 6 delivers the odd word of the doub
   memory.write(odd, second);
   SUBCASE("MAR even") {
     AltoIMemoryInterface memoryInterface(&memory);
-    memoryInterface.loadMAR(even, Task::EMULATOR, NORMAL);
+    memoryInterface.loadMAR(even, Task::EMULATOR, NORMAL, NOT_REFRESH);
     cycleTo(memoryInterface, fetch);
     CHECK(memoryInterface.readMD() == first);
     memoryInterface.cycle();
@@ -51,7 +52,7 @@ TEST_CASE("AltoIMemoryInterface _MD in cycle 6 delivers the odd word of the doub
   }
   SUBCASE("MAR odd") {
     AltoIMemoryInterface memoryInterface(&memory);
-    memoryInterface.loadMAR(odd, Task::EMULATOR, NORMAL);
+    memoryInterface.loadMAR(odd, Task::EMULATOR, NORMAL, NOT_REFRESH);
     cycleTo(memoryInterface, fetch);
     CHECK(memoryInterface.readMD() == second);
     memoryInterface.cycle();
@@ -65,7 +66,7 @@ TEST_CASE("AltoIMemoryInterface MD_ in cycle 5 of a reference stores the word in
   const int            store   = 5;
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   cycleTo(memoryInterface, store);
   memoryInterface.loadMD(word);
   CHECK(memory.read(address) == word);
@@ -79,7 +80,7 @@ TEST_CASE("AltoIMemoryInterface MD_ in cycles 5 and 6 is the double-word store o
   const int            firstStore = 5;
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
-  memoryInterface.loadMAR(even, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(even, Task::EMULATOR, NORMAL, NOT_REFRESH);
   cycleTo(memoryInterface, firstStore);
   memoryInterface.loadMD(first);
   memoryInterface.cycle();
@@ -94,7 +95,7 @@ TEST_CASE("AltoIMemoryInterface is not ready for MD_ in cycles 1 to 4 of a refer
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForLoadMD());
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   CHECK_FALSE(memoryInterface.isReadyForLoadMD());
   for (int cycle = 2; cycle < store; cycle++) {
     memoryInterface.cycle();
@@ -110,7 +111,7 @@ TEST_CASE("AltoIMemoryInterface is not ready for _MD in cycles 1 to 4 of a refer
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForReadMD());
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   CHECK_FALSE(memoryInterface.isReadyForReadMD());
   for (int cycle = 2; cycle < fetch; cycle++) {
     memoryInterface.cycle();
@@ -126,7 +127,7 @@ TEST_CASE("AltoIMemoryInterface is not ready for MAR_ until cycle 6 of the refer
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
   CHECK(memoryInterface.isReadyForMAR());
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   for (int cycle = 2; cycle < ready; cycle++) {
     memoryInterface.cycle();
     CHECK_FALSE(memoryInterface.isReadyForMAR());
@@ -145,9 +146,9 @@ TEST_CASE("AltoIMemoryInterface MAR_ in cycle 6 starts the next reference: its _
   AltoIMainMemory      memory(&NO_DEVICES);
   AltoIMemoryInterface memoryInterface(&memory);
   memory.write(second, word);
-  memoryInterface.loadMAR(first, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(first, Task::EMULATOR, NORMAL, NOT_REFRESH);
   cycleTo(memoryInterface, next);
-  memoryInterface.loadMAR(second, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(second, Task::EMULATOR, NORMAL, NOT_REFRESH);
   cycleTo(memoryInterface, fetch);
   CHECK(memoryInterface.readMD() == word);
 }
@@ -161,7 +162,7 @@ TEST_CASE("AltoIMemoryInterface does not latch the fetched words: _MD outside a 
   AltoIMemoryInterface memoryInterface(&memory);
   memory.write(address, word);
   CHECK(memoryInterface.readMD() == allOnes);
-  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
   cycleTo(memoryInterface, ended);
   CHECK(memoryInterface.readMD() == allOnes);
 }
@@ -175,7 +176,7 @@ TEST_CASE("AltoIMemoryInterface MD_ outside cycles 5 and 6 stores nothing: befor
   for (int store = 0; store < stores; store++) {
     AltoIMainMemory      memory(&NO_DEVICES);
     AltoIMemoryInterface memoryInterface(&memory);
-    memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL);
+    memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
     cycleTo(memoryInterface, storeCycles[store]);
     memoryInterface.loadMD(word);
     CHECK(memory.read(address) == zero);

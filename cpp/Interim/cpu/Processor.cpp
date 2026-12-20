@@ -377,7 +377,7 @@ void Processor::loadL(const MicroInstruction& instruction, const ALUOutput& aluO
 
 void Processor::startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord, Task task) {
   if (instruction.f1() == SpecialFunction1::LOAD_MAR) {
-    _memoryInterface->loadMAR(aluWord, task, instruction.f2() == SpecialFunction2::LOAD_MD);
+    _memoryInterface->loadMAR(aluWord, task, instruction.f2() == SpecialFunction2::LOAD_MD, false);
   }
 }
 
