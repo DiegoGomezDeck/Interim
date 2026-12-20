@@ -10,6 +10,8 @@
 
 class Run {
 private:
+  static const std::string UDP_CABLE;
+
   const std::string             _file;
   const std::string             _name;
   const std::string             _description;

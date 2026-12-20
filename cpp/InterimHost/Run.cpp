@@ -1,8 +1,7 @@
 #include "Run.hpp"
 
 
-static const std::string UDP_CABLE = "udp";
-
+const std::string Run::UDP_CABLE = "udp";
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,

@@ -8,6 +8,8 @@
 
 class RunText {
 private:
+  static const std::string SEPARATOR;
+
   static std::string pack(int unit, const std::string& path);
 
 public:

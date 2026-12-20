@@ -1,7 +1,7 @@
 #include "RunText.hpp"
 
 
-static const std::string SEPARATOR = " · ";
+const std::string RunText::SEPARATOR = " · ";
 
 std::string RunText::details(const Run& run) {
   const std::string drive1 = run.hasDrive1() ? SEPARATOR + pack(1, run.drive1()) : "";
