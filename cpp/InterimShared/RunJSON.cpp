@@ -1,5 +1,6 @@
 #include "RunJSON.hpp"
 
+#include "HostAddress.hpp"
 #include "SharedConversions.hpp"
 
 #include <stdexcept>
@@ -17,12 +18,7 @@ const std::string RunJSON::COMMANDS             = "commands";
 const std::string RunJSON::LABEL                = "label";
 const std::string RunJSON::TEXT                 = "text";
 const std::string RunJSON::HOST_ADDRESS         = "hostAddress";
-const std::string RunJSON::OCTAL_DIGITS         = "01234567";
-const std::string RunJSON::FIRST_HOST           = "1";
-const std::string RunJSON::LAST_HOST            = "375";
 const int         RunJSON::DEFAULT_HOST_ADDRESS = 042;
-const int         RunJSON::ADDRESS_DIGITS       = 3;
-const int         RunJSON::OCTAL                = 8;
 const std::string RunJSON::TRIDENT              = "trident";
 const int         RunJSON::TRIDENT_DRIVES       = 8;
 
@@ -72,23 +68,10 @@ int RunJSON::hostAddress(const std::string& file, const FlatJSONObject& run) {
   if (!run.has(HOST_ADDRESS)) {
     return DEFAULT_HOST_ADDRESS;
   }
-  if (!isText(run, HOST_ADDRESS) || !isHostAddress(run.text(HOST_ADDRESS))) {
-    throw std::invalid_argument("the run " + file + " says " + HOST_ADDRESS + " " + saidOf(run, HOST_ADDRESS) + ": it is the Alto's Ethernet host address in octal, " +
-                                quoted(FIRST_HOST) + " to " + quoted(LAST_HOST));
+  if (!isText(run, HOST_ADDRESS) || !HostAddress::isHostAddress(run.text(HOST_ADDRESS))) {
+    throw std::invalid_argument("the run " + file + " says " + HOST_ADDRESS + " " + HostAddress::complaintAbout(saidOf(run, HOST_ADDRESS)));
   }
-  return octal(run.text(HOST_ADDRESS));
-}
-
-bool RunJSON::isHostAddress(const std::string& text) {
-  if (SharedConversions::toInt(text.size()) > ADDRESS_DIGITS || text.find_first_not_of(OCTAL_DIGITS) != std::string::npos) {
-    return false;
-  }
-  const int address = octal(text);
-  return address >= octal(FIRST_HOST) && address <= octal(LAST_HOST);
-}
-
-int RunJSON::octal(const std::string& digits) {
-  return std::stoi(digits, NULL, OCTAL);
+  return HostAddress::of(run.text(HOST_ADDRESS));
 }
 
 bool RunJSON::flag(const std::string& file, const FlatJSONObject& run, const std::string& key) {

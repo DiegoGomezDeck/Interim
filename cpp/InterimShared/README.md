@@ -10,7 +10,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 - `RunJSON` reads a run file (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, flat)
   into a `Run` with the defaults of every host (`Alto II XM`, `1K`, host address 42B, no cable, not featured) and
   refuses, in the words both web pages and the iOS app show, one that is not JSON, has no `drive0`, names an unknown
-  `system` or `controlRAM`, says a `hostAddress` that is not 1 to 3 octal digits from 1 to 375, an `ethernet` other
+  `system` or `controlRAM`, says a `hostAddress` that is not 1 to 3 octal digits from 1 to 375 (`HostAddress` reads and checks it, and words the
+  complaint a host that asks for the address shows too), an `ethernet` other
   than `none` (the default) or `udp`, says a `featured` other than true or false, or `commands` that are not a list of
   objects, each with a `label` and a `text`, both strings and not empty, or a `trident0` to `trident7` that is not a
   string or null; a run that names any of them has a Trident board of 8 drives (`tridents()`), one that names none has

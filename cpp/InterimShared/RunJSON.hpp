@@ -22,12 +22,7 @@ private:
   static const std::string LABEL;
   static const std::string TEXT;
   static const std::string HOST_ADDRESS;
-  static const std::string OCTAL_DIGITS;
-  static const std::string FIRST_HOST;
-  static const std::string LAST_HOST;
   static const int         DEFAULT_HOST_ADDRESS;
-  static const int         ADDRESS_DIGITS;
-  static const int         OCTAL;
   static const std::string TRIDENT;
   static const int         TRIDENT_DRIVES;
 
@@ -37,10 +32,6 @@ private:
                             const std::string& standard);
 
   static int hostAddress(const std::string& file, const FlatJSONObject& run);
-
-  static bool isHostAddress(const std::string& text);
-
-  static int octal(const std::string& digits);
 
   static bool flag(const std::string& file, const FlatJSONObject& run, const std::string& key);
 
