@@ -139,6 +139,11 @@ void DisplayController::endVerticalBlank(long long skew) {
 
 void DisplayController::horizontalBlankEnd() {
   _word = 0;
+  latchCursor();
+  _scheduler->schedule(&_wordTime, wordNanoseconds());
+}
+
+void DisplayController::latchCursor() {
   if (_csrLoaded) {
     _cursor    = _csr;
     _csrLoaded = false;
@@ -147,7 +152,6 @@ void DisplayController::horizontalBlankEnd() {
     _cursorX     = Word16::complement(_xpreg);
     _xpregLoaded = false;
   }
-  _scheduler->schedule(&_wordTime, wordNanoseconds());
 }
 
 void DisplayController::wordTime(long long skew) {

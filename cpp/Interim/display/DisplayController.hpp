@@ -70,6 +70,8 @@ private:
 
   void latchMode();
 
+  void latchCursor();
+
   int scanlineWords() const;
 
   long long wordNanoseconds() const;
