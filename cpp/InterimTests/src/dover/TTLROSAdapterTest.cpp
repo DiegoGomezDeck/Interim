@@ -51,3 +51,12 @@ TEST_CASE("TTLROSAdapter keeps LineSyncDelay (command 4), PageSyncDelay (command
   CHECK((adapter.statusWord(5) & TWELVE_BITS) == 3971);
   CHECK((adapter.statusWord(7) & TWELVE_BITS) == 3352);
 }
+
+TEST_CASE("TTLROSAdapter's buffer reset, command 0, sets PacketsOK, bit 3 of status word 6 (Orbit guide 2.3, 2.5: 'The PacketsOK condition is set by the Buffer reset command')") {
+  const unsigned short bufferReset = 0;
+  const unsigned short packetsOK   = 010000;
+  TTLROSAdapter        adapter;
+  CHECK((adapter.statusWord(6) & packetsOK) == 0);
+  adapter.command(bufferReset);
+  CHECK((adapter.statusWord(6) & packetsOK) == packetsOK);
+}

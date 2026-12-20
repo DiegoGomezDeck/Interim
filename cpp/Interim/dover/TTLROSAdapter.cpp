@@ -5,6 +5,7 @@
 
 TTLROSAdapter::TTLROSAdapter() :
   _lastCommand(0),
+  _packetsOK(false),
   _scales(0),
   _bitClock(0),
   _motorSpeed(0),
@@ -18,6 +19,9 @@ void TTLROSAdapter::command(unsigned short word) {
   const int argument = word & ARGUMENT;
   _lastCommand = word;
   switch (word >> CODE_SHIFT) {
+    case BUFFER_RESET:
+      _packetsOK = true;
+      break;
     case SET_SCALES:
       _scales = argument;
       break;
@@ -53,6 +57,8 @@ unsigned short TTLROSAdapter::statusWord(int word) const {
       return Word16::fromInt(scaleBit(EXTEND_VIDEO, STATUS_BIT_2) | scaleBit(TEST_PAGE_SYNC, STATUS_BIT_3) | _lineSyncDelay);
     case PAGE_SYNC_WORD:
       return Word16::fromInt(scaleBit(COMMAND_LOCAL, STATUS_BIT_1) | scaleBit(COMMAND_BEAM_ON, STATUS_BIT_2) | scaleBit(TEST_MODE, STATUS_BIT_3) | _pageSyncDelay);
+    case EXTERNAL_WORD:
+      return Word16::fromInt(_packetsOK ? PACKETS_OK : 0);
     case VIDEO_GATE_WORD:
       return Word16::fromInt(_videoGate);
     default:

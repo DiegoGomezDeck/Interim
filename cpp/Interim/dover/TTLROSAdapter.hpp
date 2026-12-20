@@ -8,6 +8,7 @@ class TTLROSAdapter : public ROSStatusWords {
 private:
   static const int CODE_SHIFT         = 12;
   static const int ARGUMENT           = 07777;
+  static const int BUFFER_RESET       = 0;
   static const int SET_SCALES         = 1;
   static const int SET_BIT_CLOCK      = 2;
   static const int SET_MOTOR_SPEED    = 3;
@@ -19,6 +20,7 @@ private:
   static const int MOTOR_SPEED_WORD   = 3;
   static const int LINE_SYNC_WORD     = 4;
   static const int PAGE_SYNC_WORD     = 5;
+  static const int EXTERNAL_WORD      = 6;
   static const int VIDEO_GATE_WORD    = 7;
   static const int SCALE              = 7;
   static const int BIT_SCALE_SHIFT    = 9;
@@ -32,8 +34,10 @@ private:
   static const int STATUS_BIT_1       = 040000;
   static const int STATUS_BIT_2       = 020000;
   static const int STATUS_BIT_3       = 010000;
+  static const int PACKETS_OK         = STATUS_BIT_3;
 
   unsigned short _lastCommand;
+  bool           _packetsOK;
   int            _scales;
   int            _bitClock;
   int            _motorSpeed;
