@@ -53,6 +53,7 @@ void AltoIIMemoryInterface::cycle() {
     _firstWord = _mainMemory->read(_mar, _task, _extended);
   } else if (_cycle == OTHER_WORD_FETCHED) {
     _otherWord = _mainMemory->read(otherAddress(), _task, _extended);
+    _mainMemory->clockWAKEPART();
   } else if (_cycle == REFERENCE_ENDED) {
     _referencing = false;
   }

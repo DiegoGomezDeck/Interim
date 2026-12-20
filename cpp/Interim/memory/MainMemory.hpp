@@ -17,6 +17,8 @@ public:
 
   virtual void reference(int address, Task task, bool extended, bool refresh) = 0;
 
+  virtual void clockWAKEPART() = 0;
+
 };
 
 

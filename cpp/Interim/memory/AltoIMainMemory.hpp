@@ -30,6 +30,8 @@ public:
 
   void reference(int address, Task task, bool extended, bool refresh);
 
+  void clockWAKEPART();
+
 };
 
 

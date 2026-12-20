@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/PARTWakeupSpy.hpp"
 #include "memory/AltoIIMemoryInterface.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
@@ -263,4 +264,26 @@ TEST_CASE("AltoIIMemoryInterface reading MEAR delivers the address of the refere
   memoryInterface.loadMAR(mear, Task::EMULATOR, NORMAL, NOT_REFRESH);
   cycleTo(memoryInterface, fetch);
   CHECK(memoryInterface.readMD() == address);
+}
+
+TEST_CASE("AltoIIMemoryInterface wakes PART in cycle 4 of a reference whose double word fails, at T4, after its data phase began in cycle 3 (manual 5.5; AIM 217173G sheet 11 WAKEPART)") {
+  const int             mecr           = 0177026;
+  const unsigned short  doubleBitWakes = 0177773;
+  const unsigned short  address        = 01234;
+  const unsigned short  word           = 0123456;
+  const unsigned short  bits5And6      = 0003000;
+  const int             dataPhase      = 3;
+  const int             wakeup         = 4;
+  PARTWakeupSpy         part;
+  XMMainMemory          memory(&NO_DEVICES);
+  AltoIIMemoryInterface memoryInterface(&memory);
+  memory.connectPARTWakeup(&part);
+  memory.write(mecr, doubleBitWakes);
+  memory.write(address, word);
+  memory.boards()->write(address, word ^ bits5And6);
+  memoryInterface.loadMAR(address, Task::EMULATOR, NORMAL, NOT_REFRESH);
+  cycleTo(memoryInterface, dataPhase);
+  CHECK(part.wakeups() == 0);
+  advance(memoryInterface, wakeup - dataPhase);
+  CHECK(part.wakeups() == 1);
 }

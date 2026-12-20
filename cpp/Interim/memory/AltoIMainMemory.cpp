@@ -41,3 +41,6 @@ void AltoIMainMemory::resetBankRegisters() {
 
 void AltoIMainMemory::reference(int address, Task task, bool extended, bool refresh) {
 }
+
+void AltoIMainMemory::clockWAKEPART() {
+}
