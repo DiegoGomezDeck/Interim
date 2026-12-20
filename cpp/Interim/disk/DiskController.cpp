@@ -338,7 +338,7 @@ DiskSeekEnd* DiskController::seekEndOf(const DiabloDrive* seekingDrive) {
 
 void DiskController::spinDisk() {
   const unsigned short word   = _selectedDrive->read(_sectorWordTime);
-  const bool           wakeup = !_seclate && !_wdinhib && (!_bclksrc || isBitCounting());
+  const bool           wakeup = !_wdinhib && (!_bclksrc || isBitCounting());
   if (!_seclate && isBitCounting()) {
     if (!_xferoff && isWrite()) {
       writeWord();

@@ -188,6 +188,23 @@ TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A
   CHECK(wakeups.hasWakeup(Task::KWD));
 }
 
+TEST_CASE("DiskController keeps waking KWD after SEQERR, as DATALATE reaches neither the bit counter A69 nor the KWD wakeup chain A43, A53 and drops only the read and write gates through KFER (216389H sheets 12, 14 and 17): after a KSEC that has not BLOCKed by the end of SECLATE, KWD still wakes at the end of cycle 563, while Interim 62af764 stopped KWD for the rest of the sector") {
+  const int            firstWordCycle = 563;
+  const unsigned short transferNow    = 04000;
+  const unsigned short dataLate       = 020;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.loadKCOMM(transferNow);
+  run(scheduler, firstWordCycle - 1);
+  CHECK((controller.kstat() & dataLate) == dataLate);
+  CHECK(wakeups.hasWakeup(Task::KWD));
+}
+
 TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit cell of the next word, as SEQERR's WDTSKENA.CARRY latches it (216389H sheet 17, A42; CARRY is the bit counter A69 at 15, sheet 12): woken at the first word time after SECLATE releases the counter (sheet 12 A69), it is late in the bit cell that starts 9006 ns into the next word, at the end of cycle 616 (Interim 62af764, with no SECLATE hold-off: 110), which ContrAlto 2 never tells") {
   const int            firstWordCycle = 563;
   const int            lateCycle      = 616;
