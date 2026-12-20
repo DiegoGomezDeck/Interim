@@ -66,7 +66,9 @@ Babel converts only `cpp/Interim`, so it never sees this folder.
 - Speed: `Speed`, `SpeedMeter`, `SpeedText`.
 - Input: `PacedInput` (the core's `InputPacer` and `PastedText`), `HIDKeyCodes` (USB HID usages of the keyboard page
   0x07, as an iPad reports its keys, to `AltoKey` and `KeysetKey`, the keys the web's `KeyboardEventCodes` maps, and
-  which are Command, whose shortcuts belong to iPadOS),
+  which are Command, whose shortcuts belong to iPadOS), `MouseEventButtons` (a mouse's left, middle and right buttons,
+  numbered as the browser's `MouseEvent.button`, to RED, YELLOW and BLUE, the left one YELLOW with Option; it remembers
+  the `MouseButton` each press chose, so the release lets go of that same button),
   `MouseFollower` (moves the mouse to a point of the screen from where `MouseLocation` reads it, MOUSEX and MOUSEY),
   `HostPointer` (a pointer with a place of its own, as iPadOS's, that shares the mouse with a finger).
 - Sound: `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`, and `LockedAudioSink` (Proxy:
