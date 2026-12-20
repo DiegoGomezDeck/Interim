@@ -13,6 +13,18 @@ TEST_CASE("UTILIN reads all ones while no button nor keyset key is depressed and
   CHECK(utilin.read() == IDLE_WORD);
 }
 
+TEST_CASE("UTILIN of an Alto I reads all ones while idle: bit 6 is SPARE1, pulled up by a 330 ohm resistor like the printer status bits (AltoI_Schematics MEM INT p.7), as in ContrAlto 2") {
+  const UTILIN utilin(UTILIN::ALTO_I_IDLE);
+  CHECK(utilin.read() == 0177777);
+}
+
+TEST_CASE("UTILIN of an Alto I reads a depressed button or keyset key as a 0 on its idle word, as ContrAlto 2 does for RED and keyset key 0") {
+  UTILIN utilin(UTILIN::ALTO_I_IDLE);
+  utilin.pressButton(MouseButton::RED);
+  utilin.pressKeysetKey(KeysetKey::KEY_0);
+  CHECK(utilin.read() == 0177573);
+}
+
 TEST_CASE("UTILIN reads a depressed mouse button as a 0: RED at bit 13, BLUE at bit 14, YELLOW at bit 15 (manual 5.2), as ContrAlto 2 does") {
   const MouseButton    buttons[] = { MouseButton::RED, MouseButton::BLUE, MouseButton::YELLOW };
   const unsigned short reads[]   = { 0177773, 0177775, 0177776 };

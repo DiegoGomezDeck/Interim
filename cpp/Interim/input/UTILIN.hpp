@@ -13,7 +13,8 @@ private:
   static const int            FIRST_BUTTON_BIT = 13;
   static const unsigned short IDLE             = 0177777;
 
-  unsigned short _depressed;
+  const unsigned short _idle;
+  unsigned short       _depressed;
 
   static unsigned short maskOf(int bit);
 
@@ -22,7 +23,11 @@ private:
   void raise(int bit);
 
 public:
+  static const unsigned short ALTO_I_IDLE = 0177777;
+
   UTILIN();
+
+  explicit UTILIN(unsigned short idle);
 
   static bool isUTILIN(int address);
 

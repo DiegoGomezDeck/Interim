@@ -4,6 +4,13 @@
 
 
 UTILIN::UTILIN() :
+  _idle(IDLE),
+  _depressed(0)
+{
+}
+
+UTILIN::UTILIN(unsigned short idle) :
+  _idle(idle),
   _depressed(0)
 {
 }
@@ -25,7 +32,7 @@ bool UTILIN::isUTILIN(int address) {
 }
 
 unsigned short UTILIN::read() const {
-  return Word16::fromInt(IDLE & ~_depressed);
+  return Word16::fromInt(_idle & ~_depressed);
 }
 
 void UTILIN::pressButton(MouseButton button) {
