@@ -1,5 +1,7 @@
 #include "RunJSON.hpp"
 
+#include "system/AltoII.hpp"
+
 #include <stdexcept>
 
 
@@ -25,6 +27,7 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              run.textOr("screenshot", NONE),
              choice(file, run, "system", ALTO_I, ALTO_II_XM, ALTO_II_XM),
              choice(file, run, "controlRAM", ONE_K, THREE_K, ONE_K),
+             AltoII::DEFAULT_HOST_ADDRESS,
              run.textOr("drive0", NONE),
              run.textOr("drive1", NONE),
              flag(file, run, "featured"),

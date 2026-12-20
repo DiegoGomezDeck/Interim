@@ -5,7 +5,7 @@
 
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
-         const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1, bool featured,
+         const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& drive0, const std::string& drive1, bool featured,
          const std::vector<RunCommand>& commands) :
   _file(file),
   _name(name),
@@ -14,6 +14,7 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _screenshot(screenshot),
   _systemName(systemName),
   _controlRAM(controlRAM),
+  _hostAddress(hostAddress),
   _drive0(drive0),
   _drive1(drive1),
   _featured(featured),
@@ -59,6 +60,10 @@ const std::string& Run::controlRAM() const {
 
 const ControlMemoryConfiguration& Run::controlMemory() const {
   return ControlRAMSize::named(_controlRAM);
+}
+
+int Run::hostAddress() const {
+  return _hostAddress;
 }
 
 const std::string& Run::drive0() const {

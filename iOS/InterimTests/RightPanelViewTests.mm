@@ -9,7 +9,7 @@
 static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", "", "", false, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "", "", false, {});
 }
 
 @interface RightPanelViewTests : XCTestCase

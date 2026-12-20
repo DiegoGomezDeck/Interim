@@ -19,6 +19,7 @@ private:
   const std::string             _screenshot;
   const std::string             _systemName;
   const std::string             _controlRAM;
+  const int                     _hostAddress;
   const std::string             _drive0;
   const std::string             _drive1;
   const bool                    _featured;
@@ -30,7 +31,7 @@ private:
 
 public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
-      const std::string& systemName, const std::string& controlRAM, const std::string& drive0, const std::string& drive1, bool featured,
+      const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& drive0, const std::string& drive1, bool featured,
       const std::vector<RunCommand>& commands);
 
   const std::string& file() const;
@@ -52,6 +53,8 @@ public:
   const std::string& controlRAM() const;
 
   const ControlMemoryConfiguration& controlMemory() const;
+
+  int hostAddress() const;
 
   const std::string& drive0() const;
 
