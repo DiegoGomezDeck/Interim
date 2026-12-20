@@ -51,3 +51,18 @@ std::string SnapshotReader::readText() {
   }
   return text;
 }
+
+void SnapshotReader::readFIFO(WordFIFO* fifo) {
+  const int count = readInt();
+  WordFIFO  cells;
+  for (int index = 0; index < WordFIFO::CAPACITY; index++) {
+    cells.load(readWord());
+  }
+  fifo->clear();
+  for (int cell = 0; cell < WordFIFO::CAPACITY; cell++) {
+    fifo->load(cells.word((cell + count) % WordFIFO::CAPACITY));
+  }
+  for (int taken = count; taken < WordFIFO::CAPACITY; taken++) {
+    fifo->take();
+  }
+}

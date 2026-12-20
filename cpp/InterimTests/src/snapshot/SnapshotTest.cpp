@@ -3,10 +3,12 @@
 #include "snapshot/Snapshot.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "words/Word16.hpp"
+#include "words/WordFIFO.hpp"
 
 #include <memory>
-#include <string>
 #include <stdexcept>
+#include <string>
 
 
 TEST_CASE("Snapshot starts with no word") {
@@ -117,4 +119,49 @@ TEST_CASE("SnapshotReader reads back the texts SnapshotWriter writes, as their l
   SnapshotReader reader(snapshot.get());
   CHECK(reader.readText() == reason);
   CHECK(reader.readText() == empty);
+}
+
+TEST_CASE("SnapshotReader reads back into a WordFIFO the words SnapshotWriter writes of one, in the order the FIFO hands them out, as its count and the words of its cells from its first") {
+  const int                       capacity = 16;
+  WordFIFO                        saved;
+  WordFIFO                        restored;
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  SnapshotReader                  reader(snapshot.get());
+  for (int word = 0; word < capacity + 3; word++) {
+    saved.load(Word16::fromInt(0100 + word));
+  }
+  saved.take();
+  restored.load(0);
+  writer.writeFIFO(saved);
+  CHECK(snapshot->size() == 2 + capacity);
+  reader.readFIFO(&restored);
+  CHECK(restored.count() == capacity - 1);
+  for (int word = 4; word < capacity + 3; word++) {
+    CHECK(restored.take() == 0100 + word);
+  }
+  CHECK(restored.isEmpty());
+}
+
+TEST_CASE("SnapshotReader reads back into a WordFIFO the words its emptied cells keep, which it hands out round its ring when taken from while empty, as the Ethernet FIFO's read counter does (Ethernet schematic 216323E sheet 10)") {
+  const int                       capacity = 16;
+  const int                       kept     = 3;
+  WordFIFO                        saved;
+  WordFIFO                        restored;
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  SnapshotReader                  reader(snapshot.get());
+  for (int word = 0; word < capacity; word++) {
+    saved.load(Word16::fromInt(0200 + word));
+  }
+  for (int word = 0; word < capacity - kept; word++) {
+    saved.take();
+  }
+  writer.writeFIFO(saved);
+  reader.readFIFO(&restored);
+  CHECK(restored.count() == kept);
+  for (int word = 0; word < 2 * capacity; word++) {
+    CHECK(restored.take() == saved.take());
+    CHECK(restored.count() == saved.count());
+  }
 }

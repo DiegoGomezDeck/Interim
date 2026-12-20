@@ -35,3 +35,10 @@ void SnapshotWriter::writeText(const std::string& text) {
     writeWord(Word16::fromInt(Conversions::codeAt(text, index)));
   }
 }
+
+void SnapshotWriter::writeFIFO(const WordFIFO& fifo) {
+  writeInt(fifo.count());
+  for (int index = 0; index < WordFIFO::CAPACITY; index++) {
+    writeWord(fifo.word(index));
+  }
+}

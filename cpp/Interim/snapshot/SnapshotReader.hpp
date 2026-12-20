@@ -2,6 +2,7 @@
 #define SnapshotReader_hpp
 
 #include "snapshot/Snapshot.hpp"
+#include "words/WordFIFO.hpp"
 
 #include <string>
 
@@ -27,6 +28,8 @@ public:
   long long readLong();
 
   std::string readText();
+
+  void readFIFO(WordFIFO* fifo);
 
 };
 

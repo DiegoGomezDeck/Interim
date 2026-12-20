@@ -23,5 +23,6 @@ includesOf() {
 }
 
 report "$(includesOf memory cpu)" "memory/ includes nothing from cpu/, which includes memory/"
+report "$(includesOf words snapshot)" "words/ includes nothing from snapshot/, which includes words/"
 
 [ "${FAILURES}" -eq 0 ]

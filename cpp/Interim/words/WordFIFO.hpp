@@ -3,9 +3,10 @@
 
 
 class WordFIFO {
-private:
+public:
   static const int CAPACITY = 16;
 
+private:
   unsigned short _words[CAPACITY];
   int            _first;
   int            _count;
