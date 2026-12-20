@@ -48,3 +48,23 @@ void PastedText::typeFirstOn(InputPacer* pacer) const {
     pacer->keyUp(SHIFT);
   }
 }
+
+void PastedText::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt(_ring.count());
+  for (int index = 0; index < _ring.count(); index++) {
+    const int slot = _ring.slot(index);
+    writer->writeInt((int) _keys[slot]);
+    writer->writeBool(_shifted[slot]);
+  }
+  writer->writeBool(_afterCarriageReturn);
+}
+
+void PastedText::restoreFrom(SnapshotReader* reader) {
+  _ring.clear();
+  const int count = reader->readInt();
+  for (int index = 0; index < count; index++) {
+    const AltoKey key = (AltoKey) reader->readInt();
+    addKeystroke(key, reader->readBool());
+  }
+  _afterCarriageReturn = reader->readBool();
+}

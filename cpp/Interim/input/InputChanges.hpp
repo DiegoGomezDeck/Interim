@@ -7,6 +7,8 @@
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
 #include "input/RingIndex.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class InputChanges {
@@ -29,6 +31,10 @@ private:
 
   void applyKeysetKeyTo(InputDevices* devices) const;
 
+  int changedAt(int slot) const;
+
+  void addChange(InputChangeKind kind, bool down, int changed);
+
 public:
   InputChanges();
 
@@ -47,6 +53,10 @@ public:
   void addKeysetKey(KeysetKey key, bool down);
 
   void applyFirstTo(InputDevices* devices);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

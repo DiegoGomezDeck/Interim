@@ -5,6 +5,7 @@
 #include "input/InputPacer.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int  UTILIN                   = 0177030;
@@ -240,4 +241,33 @@ TEST_CASE("InputPacer tells whether the host holds any key down, as the host mad
   CHECK(pacer.isAnyKeyDown());
   pacer.keyUp(AltoKey::CTRL);
   CHECK_FALSE(pacer.isAnyKeyDown());
+}
+
+TEST_CASE("InputPacer restored from a snapshot, with its InputDevices, paces on as the one saved: the changes waiting, the hold under way and what the host holds down") {
+  const int    step  = 50000;
+  const int    steps = 40;
+  InputDevices savedDevices;
+  InputDevices restoredDevices;
+  InputPacer   saved(&savedDevices);
+  InputPacer   restored(&restoredDevices);
+  saved.keyDown(AltoKey::A);
+  saved.keyUp(AltoKey::A);
+  saved.mouseButtonDown(MouseButton::RED);
+  saved.keysetKeyDown(KeysetKey::KEY_1);
+  saved.keyDown(AltoKey::B);
+  saved.mouseMoved(3, 3);
+  saved.elapse(step);
+  SnapshotCopy::copy(savedDevices, &restoredDevices);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.isAnyKeyDown() == saved.isAnyKeyDown());
+  for (int elapsed = 0; elapsed < steps; elapsed++) {
+    saved.elapse(step);
+    restored.elapse(step);
+    CHECK(restored.hasWaitingChanges() == saved.hasWaitingChanges());
+    CHECK(readsAlike(restoredDevices, savedDevices));
+  }
+  saved.keyUp(AltoKey::B);
+  restored.keyUp(AltoKey::B);
+  CHECK(restored.hasWaitingChanges() == saved.hasWaitingChanges());
+  CHECK(readsAlike(restoredDevices, savedDevices));
 }

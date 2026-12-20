@@ -7,6 +7,8 @@
 #include "input/Keyboard.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
 
 
@@ -70,6 +72,10 @@ public:
   bool hasWaitingChanges() const;
 
   bool isAnyKeyDown() const;
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

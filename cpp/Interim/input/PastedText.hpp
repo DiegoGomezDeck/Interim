@@ -5,6 +5,8 @@
 #include "input/InputPacer.hpp"
 #include "input/KeyboardCharacters.hpp"
 #include "input/RingIndex.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class PastedText {
@@ -34,6 +36,10 @@ public:
   void add(int character);
 
   void typeOn(InputPacer* pacer);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

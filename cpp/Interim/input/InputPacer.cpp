@@ -123,3 +123,33 @@ bool InputPacer::isAnyKeyDown() const {
   }
   return false;
 }
+
+void InputPacer::saveTo(SnapshotWriter* writer) const {
+  _changes.saveTo(writer);
+  writer->writeLong(_holdCycles);
+  writer->writeLong(_heldCycles);
+  for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
+    writer->writeBool(_keysDown[key]);
+  }
+  for (int button = 0; button < MOUSE_BUTTONS; button++) {
+    writer->writeBool(_mouseButtonsDown[button]);
+  }
+  for (int key = 0; key < KEYSET_KEYS; key++) {
+    writer->writeBool(_keysetKeysDown[key]);
+  }
+}
+
+void InputPacer::restoreFrom(SnapshotReader* reader) {
+  _changes.restoreFrom(reader);
+  _holdCycles = reader->readLong();
+  _heldCycles = reader->readLong();
+  for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
+    _keysDown[key] = reader->readBool();
+  }
+  for (int button = 0; button < MOUSE_BUTTONS; button++) {
+    _mouseButtonsDown[button] = reader->readBool();
+  }
+  for (int key = 0; key < KEYSET_KEYS; key++) {
+    _keysetKeysDown[key] = reader->readBool();
+  }
+}

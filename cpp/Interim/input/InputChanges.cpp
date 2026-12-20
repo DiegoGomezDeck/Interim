@@ -81,3 +81,43 @@ void InputChanges::applyFirstTo(InputDevices* devices) {
   }
   _ring.removeFirst();
 }
+
+int InputChanges::changedAt(int slot) const {
+  if (_kinds[slot] == InputChangeKind::KEY) {
+    return (int) _keys[slot];
+  }
+  if (_kinds[slot] == InputChangeKind::MOUSE_BUTTON) {
+    return (int) _mouseButtons[slot];
+  }
+  return (int) _keysetKeys[slot];
+}
+
+void InputChanges::addChange(InputChangeKind kind, bool down, int changed) {
+  if (kind == InputChangeKind::KEY) {
+    addKey((AltoKey) changed, down);
+  } else if (kind == InputChangeKind::MOUSE_BUTTON) {
+    addMouseButton((MouseButton) changed, down);
+  } else {
+    addKeysetKey((KeysetKey) changed, down);
+  }
+}
+
+void InputChanges::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt(_ring.count());
+  for (int index = 0; index < _ring.count(); index++) {
+    const int slot = _ring.slot(index);
+    writer->writeInt((int) _kinds[slot]);
+    writer->writeBool(_downs[slot]);
+    writer->writeInt(changedAt(slot));
+  }
+}
+
+void InputChanges::restoreFrom(SnapshotReader* reader) {
+  _ring.clear();
+  const int count = reader->readInt();
+  for (int index = 0; index < count; index++) {
+    const InputChangeKind kind = (InputChangeKind) reader->readInt();
+    const bool            down = reader->readBool();
+    addChange(kind, down, reader->readInt());
+  }
+}

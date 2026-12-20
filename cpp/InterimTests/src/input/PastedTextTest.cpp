@@ -5,6 +5,9 @@
 #include "input/InputPacer.hpp"
 #include "input/Keyboard.hpp"
 #include "input/PastedText.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 #include <string>
 #include <vector>
@@ -86,6 +89,18 @@ public:
 
   KeyboardWords keyboard() const {
     return keyboardOf(_devices);
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    _devices.saveTo(writer);
+    _pacer.saveTo(writer);
+    _text.saveTo(writer);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    _devices.restoreFrom(reader);
+    _pacer.restoreFrom(reader);
+    _text.restoreFrom(reader);
   }
 
   KeyboardWords hold() {
@@ -196,4 +211,31 @@ TEST_CASE("PastedText keeps the keystrokes of 16384 characters waiting, about 18
   }
   typing.paste("b");
   CHECK(typing.typeAll() == expected.keyboards());
+}
+
+TEST_CASE("PastedText restored from a snapshot, with its InputPacer and InputDevices, types the rest of the text the one saved types") {
+  const int    holds = 5;
+  PastedTyping saved;
+  PastedTyping restored;
+  saved.paste("Ab?\r\nxy");
+  saved.typeAll();
+  saved.paste("Hello, Alto");
+  saved.text().typeOn(&saved.pacer());
+  for (int hold = 0; hold < holds; hold++) {
+    saved.hold();
+  }
+  restored.paste("zzz");
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.typeAll() == saved.typeAll());
+}
+
+TEST_CASE("PastedText restored from a snapshot taken after a carriage return skips the line feed that follows it") {
+  PastedTyping saved;
+  PastedTyping restored;
+  saved.paste("a\r");
+  saved.typeAll();
+  SnapshotCopy::copy(saved, &restored);
+  saved.paste("\nb");
+  restored.paste("\nb");
+  CHECK(restored.typeAll() == saved.typeAll());
 }

@@ -5,6 +5,7 @@
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int UTILIN = 0177030;
@@ -102,4 +103,29 @@ TEST_CASE("InputChanges is full at its 64 slots and keeps handing out changes fi
   }
   CHECK(changes.isEmpty());
   CHECK(devices.read(KBDAD + 1) == 0177777);
+}
+
+TEST_CASE("InputChanges restored from a snapshot holds the changes it was saved with, in order: keys, mouse buttons and keyset keys, down or up") {
+  InputDevices savedDevices;
+  InputDevices restoredDevices;
+  InputChanges saved;
+  InputChanges restored;
+  saved.addKey(AltoKey::Q, true);
+  saved.applyFirstTo(&savedDevices);
+  saved.addKey(AltoKey::A, true);
+  saved.addMouseButton(MouseButton::BLUE, true);
+  saved.addKeysetKey(KeysetKey::KEY_2, true);
+  saved.addKey(AltoKey::A, false);
+  restored.addKey(AltoKey::Z, true);
+  SnapshotCopy::copy(saved, &restored);
+  restoredDevices.keyDown(AltoKey::Q);
+  while (!saved.isEmpty()) {
+    REQUIRE(!restored.isEmpty());
+    CHECK(restored.isFirstMouseButton() == saved.isFirstMouseButton());
+    CHECK(restored.isFirstKeysetKey() == saved.isFirstKeysetKey());
+    saved.applyFirstTo(&savedDevices);
+    restored.applyFirstTo(&restoredDevices);
+    CHECK(readsAlike(restoredDevices, savedDevices));
+  }
+  CHECK(restored.isEmpty());
 }
