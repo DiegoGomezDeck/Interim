@@ -15,7 +15,6 @@ TridentDrive::TridentDrive(Scheduler* scheduler) :
   _deviceCheck(false),
   _headOverflow(false)
 {
-  _seekEnd.connect(this);
 }
 
 long long TridentDrive::seekNanoseconds(int tracks) {
@@ -72,6 +71,7 @@ void TridentDrive::seek(int cylinder) {
   if (cylinder == _cylinder && !_seeking) {
     return;
   }
+  _seekEnd.connect(this);
   _scheduler->reschedule(&_seekEnd, seekNanoseconds(abs(cylinder - _cylinder)));
   _destinationCylinder = cylinder;
   _seeking             = true;
