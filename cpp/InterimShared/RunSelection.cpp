@@ -7,15 +7,27 @@ const std::string RunSelection::SHOW_ALL      = "Show all runs";
 const std::string RunSelection::SHOW_FEATURED = "Show featured runs";
 
 RunSelection::RunSelection(const RunCatalogue* catalogue) :
+  RunSelection(catalogue, true)
+{
+}
+
+RunSelection RunSelection::withoutTheUDPCable(const RunCatalogue* catalogue) {
+  return RunSelection(catalogue, false);
+}
+
+RunSelection::RunSelection(const RunCatalogue* catalogue, bool keepsTheUDPCable) :
   _catalogue(catalogue),
   _featured(),
   _all(),
   _showsAll(false)
 {
   for (int index = 0; index < catalogue->size(); index++) {
-    _all.push_back(index);
-    if (catalogue->run(index).featured()) {
-      _featured.push_back(index);
+    const Run& run = catalogue->run(index);
+    if (keepsTheUDPCable || !run.isOnUDPCable()) {
+      _all.push_back(index);
+      if (run.featured()) {
+        _featured.push_back(index);
+      }
     }
   }
   _showsAll = !canToggle();
@@ -46,7 +58,7 @@ bool RunSelection::canToggle() const {
 }
 
 std::string RunSelection::toggleTitle() const {
-  return _showsAll ? SHOW_FEATURED : SHOW_ALL + " (" + std::to_string(_catalogue->size()) + ")";
+  return _showsAll ? SHOW_FEATURED : SHOW_ALL + " (" + std::to_string(_all.size()) + ")";
 }
 
 void RunSelection::toggle() {

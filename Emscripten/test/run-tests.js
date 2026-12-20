@@ -742,8 +742,12 @@ async function showAllRuns(page, count) {
   await page.waitForFunction(count => document.querySelectorAll('#runs > li').length >= count, count, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
 }
 
+function webRuns() {
+  return committedRuns().filter(({ run }) => run.ethernet !== 'udp');
+}
+
 async function testLauncherListsTheRuns(report, browser, origin) {
-  const runs     = committedRuns();
+  const runs     = webRuns();
   const featured = runs.filter(({ run }) => run.featured === true);
   const first    = featured.length > 0 ? featured : runs;
   const context  = await browser.newContext();
@@ -973,6 +977,22 @@ async function testLauncherSaysWhatIsWrongWithAFeatured(report, browser, origin)
         JSON.stringify(shown));
   const lines = await page.evaluate(() => getComputedStyle(document.getElementById('runsStatus')).whiteSpace);
   report.check('app: the launcher shows each problem on a line of its own', lines === 'pre-line', JSON.stringify(lines));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testLauncherLeavesOutTheRunsOnTheUDPCable(report, browser, origin) {
+  const { context, page, log } = await openLauncherWithRuns(browser, origin, {
+    'cabled.json': { name: 'Cabled', featured: true, ethernet: 'udp', drive0: null },
+    'games.json':  { name: 'Games', featured: true, drive0: null },
+    'josh.json':   { name: 'Josh', ethernet: 'none', drive0: null }
+  });
+  const featured = { names: await launcherNames(page), toggle: await runsToggle(page), status: await page.textContent('#runsStatus') };
+  report.check('app: the launcher leaves out a run whose Alto is plugged into the UDP cable, which alto.html refuses, does not count it and says nothing about it: the iOS app runs it',
+        JSON.stringify(featured) === JSON.stringify({ names: ['Games'], toggle: { visible: true, text: 'Show all runs (2)' }, status: '' }), JSON.stringify(featured));
+  await page.click('#runsToggle');
+  const all = await launcherNames(page);
+  report.check('app: Show all runs leaves out the runs on the UDP cable too', JSON.stringify(all) === JSON.stringify(['Games', 'Josh']), JSON.stringify(all));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -2354,6 +2374,7 @@ function independentChecks(browser, origin, long) {
     report => testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin),
     report => testLauncherShowsEveryRunWhenNoneIsFeatured(report, browser, origin),
     report => testLauncherSaysWhatIsWrongWithAFeatured(report, browser, origin),
+    report => testLauncherLeavesOutTheRunsOnTheUDPCable(report, browser, origin),
     report => testLauncherSaysWhatIsWrongWithARun(report, browser, origin),
     report => testLauncherShowsTheScreenshotOfARun(report, browser, origin),
     report => testLauncherShowsTheRunsAsAGridOfCards(report, browser, origin),

@@ -10,7 +10,7 @@ using emscripten::val;
 LauncherRuns_Emscripten::LauncherRuns_Emscripten(const val& files, const val& texts) :
   _folder(folderOf(files, texts)),
   _catalogue(&_folder),
-  _selection(&_catalogue)
+  _selection(RunSelection::withoutTheUDPCable(&_catalogue))
 {
 }
 

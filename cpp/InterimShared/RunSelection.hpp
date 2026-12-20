@@ -18,10 +18,14 @@ private:
   std::vector<int>    _all;
   bool                _showsAll;
 
+  RunSelection(const RunCatalogue* catalogue, bool keepsTheUDPCable);
+
   const std::vector<int>& rows() const;
 
 public:
   explicit RunSelection(const RunCatalogue* catalogue);
+
+  static RunSelection withoutTheUDPCable(const RunCatalogue* catalogue);
 
   bool showsAll() const;
 
