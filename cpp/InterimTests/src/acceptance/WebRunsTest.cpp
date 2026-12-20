@@ -119,7 +119,8 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"st76-boots.json", {"Install", "resume QuickSilver.boot", "resume xmcalendar.boot", "resume calendar.boot"}},
   {"alto-boots.json", {"Install", "BootFrom Invaders.boot", "BootFrom MissileCommand.boot", "BootFrom PinBall.boot", "BootFrom Pool.boot", "BootFrom Reversi.boot", "BootFrom StarWars.boot", "BootFrom Trek.boot", "BootFrom Kal.boot", "BootFrom Boggs.boot", "BootFrom Neptune.boot", "BootFrom EDP.boot", "BootFrom EtherLoad.boot", "BootFrom KeyTest.boot", "BootFrom CRTTest.boot", "BootFrom MadTest.boot", "BootFrom DMT.boot", "BootFrom What.boot", "BootFrom NetExec.boot", "BootFrom FTP.boot"}},
   {"st80-dec80.json", {"Install", "resume small.boot"}},
-  {"mesa6.json", {"Install", "Mesa PressOut triarithimpl triangles", "Neptune", "Draw"}}
+  {"mesa6.json", {"Install", "Mesa PressOut triarithimpl triangles", "Neptune", "Draw"}},
+  {"gateway.json", {"Install", "InstallSwat", "RunMesa Gateway"}}
 };
 
 static std::vector<std::string> textsOf(const std::vector<RunCommand>& commands) {
