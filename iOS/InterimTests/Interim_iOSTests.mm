@@ -146,7 +146,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertEqualWithAccuracy(interim.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
   const PROMImageFiles proms(InterimBundle::promFolder());
   DiskPackFile         pack(run.drive0In(InterimBundle::restrictedFolder()));
-  Alto                 alto(&proms, &run.system(), &run.controlMemory());
+  Alto                 alto(&proms, &run.system(), &run.controlMemory(), AltoII::DEFAULT_HOST_ADDRESS);
   alto.machine()->loadPack(DiskUnit::DP0, &pack);
   alto.run((int) interim.cycles());
   const FrameBufferScreen core(&alto.frameBuffer());

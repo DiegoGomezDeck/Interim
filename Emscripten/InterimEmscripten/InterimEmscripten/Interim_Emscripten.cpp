@@ -16,7 +16,7 @@ static void Interim_Emscripten_step(void* userData) {
 }
 
 Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory) :
-  _alto(proms, system, controlMemory),
+  _alto(proms, system, controlMemory, AltoII::DEFAULT_HOST_ADDRESS),
   _screen(&_alto.frameBuffer()),
   _activity(_alto.machine()),
   _pacer(),

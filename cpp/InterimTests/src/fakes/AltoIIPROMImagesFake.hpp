@@ -1,6 +1,7 @@
 #ifndef AltoIIPROMImagesFake_hpp
 #define AltoIIPROMImagesFake_hpp
 
+#include "cpu/MicroInstruction.hpp"
 #include "fakes/PROMImagesFake.hpp"
 
 
@@ -42,6 +43,10 @@ private:
 public:
   static PROMImagesFake running() {
     return withMicrocodeNibbles(ALL_NIBBLE_BITS);
+  }
+
+  static PROMImagesFake repeating(unsigned int microInstruction) {
+    return withMicrocodeWord(~(microInstruction ^ MicroInstruction::INVERTED_BITS));
   }
 
   static PROMImagesFake refusing() {

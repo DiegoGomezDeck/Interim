@@ -4,7 +4,7 @@
 static const double ONE_SECOND_MILLIS = 1000;
 
 InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, InterimSessionHost* host) :
-  _alto(proms, system, controlMemory),
+  _alto(proms, system, controlMemory, AltoII::DEFAULT_HOST_ADDRESS),
   _mouseLocation(_alto.mainMemory()),
   _screen(&_alto.frameBuffer()),
   _activity(_alto.machine()),
