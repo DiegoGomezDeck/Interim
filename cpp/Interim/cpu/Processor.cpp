@@ -29,6 +29,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _onDeckTask(Task::EMULATOR),
   _onDeckAddress(0),
   _switchesTask(false),
+  _resetCyclesLeft(0),
   _noClockStopObserver(),
   _clockStopObserver(&_noClockStopObserver),
   _halted(false),
@@ -137,6 +138,9 @@ void Processor::cycle() {
   const int               executingAddress = _onDeckAddress;
   const Task              fetchingTask     = _currentTask;
   _memoryInterface->cycle();
+  if (holdsReset()) {
+    return;
+  }
   if (_ramRelatedFunctions.takesSystemClockStop()) {
     completeTASK();
     return;
@@ -242,6 +246,15 @@ void Processor::silentBoot() {
   _mainMemory->bootstrap();
   _priorityEncoder.assertWakeup(Task::KSEC);
   fetch();
+  _resetCyclesLeft = RESET_CYCLES;
+}
+
+bool Processor::holdsReset() {
+  if (_resetCyclesLeft == 0) {
+    return false;
+  }
+  _resetCyclesLeft--;
+  return true;
 }
 
 void Processor::startTasksAtTheirNumbers() {
@@ -406,6 +419,7 @@ void Processor::saveTo(SnapshotWriter* writer) const {
   writer->writeInt((int) _onDeckTask);
   writer->writeInt(_onDeckAddress);
   writer->writeBool(_switchesTask);
+  writer->writeInt(_resetCyclesLeft);
   writer->writeBool(_halted);
   writer->writeText(_haltReason);
 }
@@ -422,11 +436,12 @@ void Processor::restoreFrom(SnapshotReader* reader) {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
     _mpc[task] = reader->readInt();
   }
-  _currentTask   = (Task) reader->readInt();
-  _onDeckTask    = (Task) reader->readInt();
-  _onDeckAddress = reader->readInt();
-  _onDeck        = &_microInstructionBanks.read(_onDeckTask, _onDeckAddress);
-  _switchesTask  = reader->readBool();
-  _halted        = reader->readBool();
-  _haltReason    = reader->readText();
+  _currentTask     = (Task) reader->readInt();
+  _onDeckTask      = (Task) reader->readInt();
+  _onDeckAddress   = reader->readInt();
+  _onDeck          = &_microInstructionBanks.read(_onDeckTask, _onDeckAddress);
+  _switchesTask    = reader->readBool();
+  _resetCyclesLeft = reader->readInt();
+  _halted          = reader->readBool();
+  _haltReason      = reader->readText();
 }

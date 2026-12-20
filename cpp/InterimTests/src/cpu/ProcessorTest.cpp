@@ -740,6 +740,7 @@ static const unsigned short SOFTWARE_BOOT    = 0100000;
 static const int            BOOTING          = 010;
 static const int            AFTER_BOOTING    = 011;
 static const int            R_SOFTWARE_BOOT  = 5;
+static const int            RESET_CYCLES     = 16;
 static const unsigned int   STARTF_FROM_R5   = microInstructionWord(R_SOFTWARE_BOOT, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::STARTF, SpecialFunction2::NONE, KEEP, KEEP);
 
 TEST_CASE("Processor STARTF with BUS[0] set, a software boot, starts the emulator again at its task number, 0, once the emulator's next microinstruction has run, whose NEXT it does not follow (manual 9.2.2 silent boot; ContrAlto 2 EmulatorTask STARTF, CPU.SoftReset)") {
@@ -859,7 +860,9 @@ TEST_CASE("Processor completes a software boot by resetting the emulator's S reg
   processor.cycle();
   processor.cycle();
   CHECK(processor.onDeckAddress() == EMULATOR_START);
-  processor.cycle();
+  for (int cycle = 0; cycle <= RESET_CYCLES; cycle++) {
+    processor.cycle();
+  }
   CHECK(processor.registers().l() == bank0Word);
 }
 
@@ -928,6 +931,35 @@ TEST_CASE("Processor completes a software boot after the emulator's next microin
   processor.cycle();
   CHECK(processor.onDeckAddress() == EMULATOR_START);
   CHECK(processor.mpc(Task::KSEC) == KSEC_START);
+}
+
+TEST_CASE("Processor's software boot holds RESET for the 16 cycles in which the reset sequencer writes each task's MPC, running no microinstruction, and the emulator's microinstruction at 0 runs in the cycle after them (218094B CTL3K sh.7: the 82S23 U38 steps CT through the 16 tasks; patent 4103330 col.6: RESET is maintained for 16 cycles; 217113A: the software boot drives the same SRESET' as the boot button); Interim before and ContrAlto 2 CPU.SoftReset ran it in the next cycle") {
+  const int                  r6    = 6;
+  const int                  r7    = 7;
+  const int                  sio   = 012;
+  const unsigned short       first = 0111111;
+  const unsigned short       last  = 0122222;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), sio));
+  memory.store(sio, withNext(STARTF_FROM_R5, BOOTING));
+  memory.store(BOOTING, withNext(microInstructionWord(r7, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), AFTER_BOOTING));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  processor.loadableRegisters().loadR(r6, first);
+  processor.loadableRegisters().loadR(r7, last);
+  processor.cycle();
+  processor.cycle();
+  processor.cycle();
+  for (int cycle = 0; cycle < RESET_CYCLES; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.registers().l() == last);
+  CHECK(processor.onDeckTask() == Task::EMULATOR);
+  CHECK(processor.onDeckAddress() == EMULATOR_START);
+  processor.cycle();
+  CHECK(processor.registers().l() == first);
+  CHECK(processor.onDeckAddress() == sio);
 }
 
 TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
@@ -2682,6 +2714,38 @@ TEST_CASE("Processor restored from a snapshot taken between a TASK in the microi
   CHECK(restored.onDeckAddress() == MI_101B);
   restored.cycle();
   CHECK(restored.onDeckTask() == Task::KSEC);
+}
+
+TEST_CASE("Processor restored from a snapshot taken while a software boot holds RESET holds it for the rest of the 16 cycles, as the one saved, and runs the emulator's microinstruction at 0 in the cycle after them (218094B CTL3K sh.7 82S23 U38; patent 4103330 col.6)") {
+  const int                  r6         = 6;
+  const int                  r7         = 7;
+  const int                  sio        = 012;
+  const int                  bootCycles = 3;
+  const int                  heldCycles = 5;
+  const unsigned short       first      = 0111111;
+  const unsigned short       last       = 0122222;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), sio));
+  memory.store(sio, withNext(STARTF_FROM_R5, BOOTING));
+  memory.store(BOOTING, withNext(microInstructionWord(r7, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), AFTER_BOOTING));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    saved(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  Processor    restored(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  saved.loadableRegisters().loadR(R_SOFTWARE_BOOT, SOFTWARE_BOOT);
+  saved.loadableRegisters().loadR(r6, first);
+  saved.loadableRegisters().loadR(r7, last);
+  for (int cycle = 0; cycle < bootCycles + heldCycles; cycle++) {
+    saved.cycle();
+  }
+  SnapshotCopy::copy(saved, &restored);
+  for (int cycle = heldCycles; cycle < RESET_CYCLES; cycle++) {
+    restored.cycle();
+  }
+  CHECK(restored.registers().l() == last);
+  CHECK(restored.onDeckAddress() == EMULATOR_START);
+  restored.cycle();
+  CHECK(restored.registers().l() == first);
+  CHECK(restored.onDeckAddress() == sio);
 }
 
 TEST_CASE("Processor restored from a snapshot of a halted Processor is halted, for the reason it halted") {

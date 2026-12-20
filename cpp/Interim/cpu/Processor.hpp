@@ -42,6 +42,7 @@
 class Processor {
 private:
   static const BusSource FIRST_MASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
+  static const int       RESET_CYCLES        = PriorityEncoder::TASK_COUNT;
 
   ControlRAM                          _controlRAM;
   MicroInstructionBanks               _microInstructionBanks;
@@ -67,6 +68,7 @@ private:
   Task                                _onDeckTask;
   int                                 _onDeckAddress;
   bool                                _switchesTask;
+  int                                 _resetCyclesLeft;
   NoClockStopObserver                 _noClockStopObserver;
   ClockStopObserver*                  _clockStopObserver;
   bool                                _halted;
@@ -130,6 +132,8 @@ private:
   bool takesSoftwareBoot(Task task);
 
   void silentBoot();
+
+  bool holdsReset();
 
   void completeTASK();
 
