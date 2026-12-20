@@ -27,6 +27,14 @@ void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {
   _activity.loadPack(unit, pack);
 }
 
+void InterimSession::connectTrident() {
+  _activity.connectTrident();
+}
+
+void InterimSession::loadTridentPack(int drive, TridentPack* pack) {
+  _activity.loadTridentPack(drive, pack);
+}
+
 void InterimSession::connectAudioSink(AudioSink* sink) {
   _activity.connectAudioSink(_alto.dac(), sink);
 }
