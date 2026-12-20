@@ -411,6 +411,32 @@ TEST_CASE("Processor suspends _MD in cycles 3 and 4 of a reference, repeating it
   CHECK(processor.mpc(Task::EMULATOR) == MI_103B);
 }
 
+TEST_CASE("Processor _MD and MD_ in one microinstruction leave the word select where it was, as the AIM's word-select flip-flop a2b toggles on STORE' XOR _MD', so the next _MD delivers the same word of the double word again (217173G sheet 13 a2b), where Interim 28da092c and ContrAlto 2 delivered the other word") {
+  const int                  r5           = 5;
+  const unsigned short       address      = 01234;
+  const unsigned short       firstWord    = 0123456;
+  const unsigned short       otherWord    = 054321;
+  const int                  readAndStore = 5;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(NO_OPERATION, MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
+  memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
+  memory.store(MI_103B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD, KEEP, LOAD), MI_104B));
+  memory.store(MI_104B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_105B));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  mainMemory.write(address, firstWord);
+  mainMemory.write(address + 1, otherWord);
+  processor.loadableRegisters().loadR(r5, address);
+  for (int cycle = 0; cycle < readAndStore; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.registers().l() == firstWord);
+  processor.cycle();
+  CHECK(processor.registers().l() == firstWord);
+}
+
 TEST_CASE("Processor MD_ in cycle 4 of a reference stores the BUS into the word addressed by MAR: the Alto II simple store MAR_, REQUIRED, OPTIONAL, MD_ (manual 2.3)") {
   const int                  r5      = 5;
   const int                  r6      = 6;

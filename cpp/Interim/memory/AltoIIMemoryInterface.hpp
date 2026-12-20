@@ -30,6 +30,7 @@ private:
   unsigned short    _firstWord;
   unsigned short    _otherWord;
   bool              _nextIsOtherWord;
+  bool              _readsMD;
 
   unsigned short otherAddress() const;
 

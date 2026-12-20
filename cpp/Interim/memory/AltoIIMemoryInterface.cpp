@@ -13,7 +13,8 @@ AltoIIMemoryInterface::AltoIIMemoryInterface(MainMemory* mainMemory) :
   _cycle(0),
   _firstWord(0),
   _otherWord(0),
-  _nextIsOtherWord(false)
+  _nextIsOtherWord(false),
+  _readsMD(false)
 {
 }
 
@@ -44,6 +45,7 @@ void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool exte
 }
 
 void AltoIIMemoryInterface::cycle() {
+  _readsMD = false;
   if (!_referencing) {
     return;
   }
@@ -75,6 +77,7 @@ bool AltoIIMemoryInterface::takeOtherWord() {
 
 unsigned short AltoIIMemoryInterface::readMD() {
   const bool other = takeOtherWord();
+  _readsMD         = true;
   if (isIOReference()) {
     return _mainMemory->read(other ? otherAddress() : _mar, _task, _extended);
   }
@@ -82,6 +85,9 @@ unsigned short AltoIIMemoryInterface::readMD() {
 }
 
 void AltoIIMemoryInterface::loadMD(unsigned short word) {
+  if (_readsMD) {
+    takeOtherWord();
+  }
   if (!_referencing || _cycle > LAST_LOAD_MD) {
     return;
   }
