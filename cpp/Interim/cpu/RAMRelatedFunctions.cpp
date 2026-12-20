@@ -58,3 +58,17 @@ void RAMRelatedFunctions::completeWRTRAM(unsigned short m, unsigned short aluOut
     _writesRAM = false;
   }
 }
+
+void RAMRelatedFunctions::saveTo(SnapshotWriter* writer) const {
+  writer->writeBool(_switchesMode);
+  writer->writeBool(_writesRAM);
+  writer->writeBool(_readsRAM);
+  writer->writeBool(_stopsSystemClock);
+}
+
+void RAMRelatedFunctions::restoreFrom(SnapshotReader* reader) {
+  _switchesMode     = reader->readBool();
+  _writesRAM        = reader->readBool();
+  _readsRAM         = reader->readBool();
+  _stopsSystemClock = reader->readBool();
+}

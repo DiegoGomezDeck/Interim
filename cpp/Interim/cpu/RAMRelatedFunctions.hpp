@@ -5,6 +5,8 @@
 #include "cpu/MicroInstructionBanks.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class RAMRelatedFunctions {
@@ -37,6 +39,10 @@ public:
   unsigned short completeRDRAM(unsigned short bus, int mpc);
 
   void completeWRTRAM(unsigned short m, unsigned short aluOutput);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

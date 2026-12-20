@@ -5,6 +5,8 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
 #include "cpu/SpecialFunction1.hpp"
+#include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const OneKRAMConfiguration ONE_K_RAM;
@@ -32,4 +34,47 @@ TEST_CASE("RAMRelatedFunctions RMR<- loads the reset mode register from the BUS 
   RAMRelatedFunctions   functions(&ram0, &banks);
   functions.executeF1(RAMRelatedFunctions::RMR, bus);
   CHECK(banks.resetModeRegister() == bus);
+}
+
+TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the SWMODE it was saved with") {
+  const int             anyNext = 0;
+  ControlRAM            rom0(&ONE_K_RAM);
+  ControlRAM            ram0(&ONE_K_RAM);
+  MicroInstructionBanks banks(&rom0, &ram0, &ONE_K_RAM);
+  RAMRelatedFunctions   saved(&ram0, &banks);
+  RAMRelatedFunctions   restored(&ram0, &banks);
+  saved.executeF1(RAMRelatedFunctions::SWMODE, 0);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(!restored.takesSystemClockStop());
+  restored.completeSWMODE(Task::EMULATOR, anyNext);
+  CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::RAM0);
+}
+
+TEST_CASE("RAMRelatedFunctions restored from a snapshot takes the system clock stop and completes the WRTRAM it was saved with") {
+  const unsigned short  high = 0132;
+  const unsigned short  low  = 0100325;
+  ControlRAM            rom0(&ONE_K_RAM);
+  ControlRAM            ram0(&ONE_K_RAM);
+  MicroInstructionBanks banks(&rom0, &ram0, &ONE_K_RAM);
+  RAMRelatedFunctions   saved(&ram0, &banks);
+  RAMRelatedFunctions   restored(&ram0, &banks);
+  saved.executeF1(RAMRelatedFunctions::WRTRAM, 0);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.takesSystemClockStop());
+  restored.completeWRTRAM(high, low);
+  CHECK(ram0.read(0).next() == 0325);
+}
+
+TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the RDRAM it was saved with") {
+  const unsigned short  bus = 0177777;
+  const int             mpc = 0;
+  ControlRAM            rom0(&ONE_K_RAM);
+  ControlRAM            ram0(&ONE_K_RAM);
+  MicroInstructionBanks banks(&rom0, &ram0, &ONE_K_RAM);
+  RAMRelatedFunctions   saved(&ram0, &banks);
+  RAMRelatedFunctions   restored(&ram0, &banks);
+  saved.executeF1(RAMRelatedFunctions::RDRAM, 0);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.takesSystemClockStop());
+  CHECK(restored.completeRDRAM(bus, mpc) != bus);
 }
