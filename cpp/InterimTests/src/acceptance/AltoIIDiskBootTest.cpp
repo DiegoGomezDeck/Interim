@@ -19,6 +19,7 @@
 #include "files/PROMImageFiles.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "screen/ALFont.hpp"
@@ -166,13 +167,19 @@ static void storeRead(XMMainMemory& memory, int kcb, int next, unsigned short ad
   memory.write(kcb + KCB_ADDRESS, address);
 }
 
+static void runUntilKSECBlocks(AltoHardware& alto) {
+  while (alto.processor().hasWakeup(Task::KSEC)) {
+    alto.cycle();
+  }
+}
+
 static void checkData(const XMMainMemory& memory, int header, const DiskPack& pack, int cylinder, int head, int sector) {
   for (int word = 0; word < DATA_WORDS; word++) {
     CHECK(memory.read(header + DATA_OFFSET + word) == pack.read(cylinder, head, sector, DiskRecord::DATA, word));
   }
 }
 
-TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command blocks stored in memory once xmsmall.dsk has booted with games.dsk in drive 1: within 1000000 microcycles the disk task has taken the chain from KBLK, posted each block's status with S 4-7 set and a good completion code, and memory holds the two sectors' data, as the packs have it" * doctest::skip(WITHOUT_GAMES)) {
+TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command blocks stored in memory once xmsmall.dsk has booted with games.dsk in drive 1 and KSEC has BLOCKed, as KSEC writes back to KBLK the pointer GETCOM read from it before it BLOCKs (AltoIICode3.mu GETCOM, GCOM2): within 1000000 microcycles the disk task has taken the chain from KBLK, posted each block's status with S 4-7 set and a good completion code, and memory holds the two sectors' data, as the packs have it" * doctest::skip(WITHOUT_GAMES)) {
   const int                 bootCycles  = 60000000;
   const int                 readCycles  = 1000000;
   const int                 dp1KCB      = 0170000;
@@ -200,6 +207,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
   run(alto, bootCycles);
+  runUntilKSECBlocks(alto);
   storeRead(mainMemory, dp1KCB, dp0KCB, diskAddress(DiskUnit::DP1, dp1Cylinder, dp1Head, dp1Sector), dp1Header);
   storeRead(mainMemory, dp0KCB, noNext, diskAddress(DiskUnit::DP0, dp0Cylinder, dp0Head, dp0Sector), dp0Header);
   mainMemory.write(KBLK, Word16::fromInt(dp1KCB));
