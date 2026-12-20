@@ -156,7 +156,7 @@ public:
 
   void loadData(unsigned short word);
 
-  void outputWordTime();
+  void outputWordTime(long long skew);
 
   void readWordTime(long long skew);
 

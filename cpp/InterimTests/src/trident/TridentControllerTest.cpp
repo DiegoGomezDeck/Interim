@@ -244,6 +244,21 @@ TEST_CASE("TridentController takes a word from its output FIFO every 826 ns, the
   CHECK((controller.status() & NOT_SELECTED) == 0);
 }
 
+TEST_CASE("TridentController takes a word from its output FIFO every 826 ns on average, its word clock keeping the time each word loses to the 170 ns cycle: the 10th tag is carried out 49 cycles after the first is loaded, not 50") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentController controller(&scheduler, &wakeups);
+  controller.reset();
+  for (int tag = 1; tag < 10; tag++) {
+    controller.loadTag(SET_DRIVE | 0);
+  }
+  controller.loadTag(SET_DRIVE | 8);
+  runUntil(scheduler, 48);
+  CHECK((controller.status() & NOT_SELECTED) == 0);
+  scheduler.cycle();
+  CHECK((controller.status() & NOT_SELECTED) == NOT_SELECTED);
+}
+
 TEST_CASE("TridentController's Set Head tag selects the head in its low 5 bits, Head Overflow past the pack's heads (TriConBody.mu 'T_ 30000; L_ SHREG OR T'; TfsInit)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;

@@ -148,7 +148,7 @@ void TridentController::startOutput() {
   }
 }
 
-void TridentController::outputWordTime() {
+void TridentController::outputWordTime(long long skew) {
   if (_reading && _readCounted) {
     return;
   }
@@ -168,7 +168,7 @@ void TridentController::outputWordTime() {
     _waitingForEmpty = false;
   }
   if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
-    _scheduler->schedule(&_outputWordTime, COMMAND_WORD_NANOSECONDS);
+    _scheduler->schedule(&_outputWordTime, COMMAND_WORD_NANOSECONDS - skew);
   }
   updateOutputWakeup();
 }
