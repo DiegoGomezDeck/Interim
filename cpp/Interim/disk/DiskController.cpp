@@ -267,7 +267,6 @@ void DiskController::seek(int cylinder) {
     setKSTAT(SEEKFAIL);
     return;
   }
-  clearKSTAT(SEEKFAIL);
   if (cylinder == _selectedDrive->cylinder()) {
     return;
   }
