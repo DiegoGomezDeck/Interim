@@ -30,3 +30,15 @@ void SRegisterFunctions::reset() {
     _banks[task] = 0;
   }
 }
+
+void SRegisterFunctions::saveTo(SnapshotWriter* writer) const {
+  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    writer->writeInt(_banks[task]);
+  }
+}
+
+void SRegisterFunctions::restoreFrom(SnapshotReader* reader) {
+  for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
+    _banks[task] = reader->readInt();
+  }
+}

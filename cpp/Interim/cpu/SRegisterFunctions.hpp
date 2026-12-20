@@ -7,6 +7,8 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/Registers.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class SRegisterFunctions {
@@ -27,6 +29,10 @@ public:
   void selectBank(Task task, unsigned short bus);
 
   void reset();
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

@@ -7,6 +7,7 @@
 #include "cpu/SRegisterFunctions.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "microcode/Task.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const OneKRAMConfiguration   ONE_K_RAM;
@@ -16,6 +17,7 @@ static const int                    BS_OFFSET   = 20;
 static const int                    LREG        = 0;
 static const int                    S5          = 5;
 static const unsigned short         BANK_7      = 016;
+static const unsigned short         BANK_3      = 006;
 static const unsigned short         BANK_0      = 0177761;
 
 static MicroInstruction sInstruction(int rsel, BusSource bs) {
@@ -95,4 +97,22 @@ TEST_CASE("SRegisterFunctions in the 1K RAM configuration keeps every task on S 
   registers.loadS(0, S5, word);
   functions.selectBank(Task::EMULATOR, BANK_7);
   CHECK(functions.executeBS(Task::EMULATOR, sInstruction(S5, SRegisterFunctions::READ_SLOCATION), &registers) == word);
+}
+
+TEST_CASE("SRegisterFunctions restored from a snapshot has the S register bank each task selected when it was saved") {
+  const unsigned short bank0Word = 0111111;
+  const unsigned short bank3Word = 0133333;
+  const unsigned short bank7Word = 0177777;
+  SRegisterFunctions   saved(&THREE_K_RAM);
+  SRegisterFunctions   restored(&THREE_K_RAM);
+  Registers            registers;
+  registers.loadS(0, S5, bank0Word);
+  registers.loadS(3, S5, bank3Word);
+  registers.loadS(7, S5, bank7Word);
+  saved.selectBank(Task::EMULATOR, BANK_7);
+  saved.selectBank(Task::TRIDENT_OUTPUT, BANK_3);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.executeBS(Task::EMULATOR, sInstruction(S5, SRegisterFunctions::READ_SLOCATION), &registers)       == bank7Word);
+  CHECK(restored.executeBS(Task::TRIDENT_OUTPUT, sInstruction(S5, SRegisterFunctions::READ_SLOCATION), &registers) == bank3Word);
+  CHECK(restored.executeBS(Task::TRIDENT_INPUT, sInstruction(S5, SRegisterFunctions::READ_SLOCATION), &registers)  == bank0Word);
 }
