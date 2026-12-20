@@ -24,6 +24,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _wordTime(),
   _carry(),
   _seclateTime(),
+  _readyOneShotEnd(),
   _drive0SeekEnd(),
   _drive1SeekEnd(),
   _strobonTime(),
@@ -35,6 +36,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _kstat(0),
   _seclate(false),
   _seclateEnabled(false),
+  _readyOneShot(false),
   _xferoff(true),
   _wdinhib(true),
   _bclksrc(false),
@@ -64,6 +66,7 @@ void DiskController::reset() {
   _wordTime.connect(this);
   _carry.connect(this);
   _seclateTime.connect(this);
+  _readyOneShotEnd.connect(this);
   _drive0SeekEnd.connect(this, DiskUnit::DP0);
   _drive1SeekEnd.connect(this, DiskUnit::DP1);
   _strobonTime.connect(this);
@@ -111,12 +114,32 @@ void DiskController::loadKCOMM(unsigned short bus) {
 void DiskController::clrstat() {
   clearKSTAT(ERROR_LATCHES);
   _seclate = false;
+  triggerReadyOneShot();
   sampleREADY();
 }
 
 void DiskController::sampleREADY() {
   if (!_selectedDrive->isLoaded()) {
     setKSTAT(NOTRDY);
+    errwake();
+  }
+}
+
+void DiskController::triggerReadyOneShot() {
+  _readyOneShot = !_selectedDrive->isLoaded();
+  if (_readyOneShot) {
+    _scheduler->reschedule(&_readyOneShotEnd, READY_NANOSECONDS);
+  }
+}
+
+void DiskController::endReadyOneShot() {
+  _readyOneShot = false;
+  errwake();
+}
+
+void DiskController::errwake() {
+  if (!_readyOneShot && (_kstat & NOTRDY) != 0) {
+    setSTSKENA();
   }
 }
 
@@ -131,6 +154,7 @@ bool DiskController::wdinit() const {
 
 void DiskController::blockKSEC() {
   _wakeups->removeWakeup(Task::KSEC);
+  errwake();
 }
 
 void DiskController::blockKWD() {

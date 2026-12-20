@@ -241,11 +241,14 @@ class TridentMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   static const unsigned int STARTF_FROM_R5 = 5u << 27 | 017u << 16 | 1u;
   static const unsigned int TASK           = 2u << 16 | 1u;
-  static const unsigned int BLOCK          = 3u << 16 | 1u;
   static const int          KSEC_START     = 4;
+  static const int          KSEC_BLOCK     = 030;
+  static const unsigned int CLRSTAT        = 014u << 16 | (unsigned int) KSEC_BLOCK;
+  static const unsigned int BLOCK          = 3u << 16 | 1u;
 
   const MicroInstruction _startf;
   const MicroInstruction _task;
+  const MicroInstruction _clrstat;
   const MicroInstruction _block;
   const MicroInstruction _tridentOutput;
 
@@ -253,6 +256,7 @@ public:
   explicit TridentMicroInstructionMemoryFake(unsigned int tridentOutput) :
   _startf(STARTF_FROM_R5),
   _task(TASK),
+  _clrstat(CLRSTAT),
   _block(BLOCK),
   _tridentOutput(tridentOutput)
   {
@@ -263,6 +267,9 @@ public:
       return _startf;
     }
     if (address == KSEC_START) {
+      return _clrstat;
+    }
+    if (address == KSEC_BLOCK) {
       return _block;
     }
     return address == 3 ? _tridentOutput : _task;
@@ -327,6 +334,7 @@ class TridentReadMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   static const unsigned int STARTF_FROM_R5     = 5u << 27 | 017u << 16 | 1u;
   static const unsigned int TASK               = 2u << 16 | 1u;
+  static const unsigned int CLRSTAT            = 014u << 16 | 030u;
   static const unsigned int BLOCK              = 3u << 16 | 1u;
   static const unsigned int KTAG_FROM_R6       = 6u << 27 | 012u << 12 | 5u;
   static const unsigned int KDTA_FROM_R7       = 7u << 27 | 013u << 12 | 6u;
@@ -339,6 +347,7 @@ private:
 
   const MicroInstruction _startf;
   const MicroInstruction _task;
+  const MicroInstruction _clrstat;
   const MicroInstruction _block;
   const MicroInstruction _ktag;
   const MicroInstruction _kdta;
@@ -353,6 +362,7 @@ public:
   TridentReadMicroInstructionMemoryFake() :
   _startf(STARTF_FROM_R5),
   _task(TASK),
+  _clrstat(CLRSTAT),
   _block(BLOCK),
   _ktag(KTAG_FROM_R6),
   _kdta(KDTA_FROM_R7),
@@ -369,7 +379,7 @@ public:
     switch (address) {
       case 0:   return _startf;
       case 3:   return _ktag;
-      case 4:   return _block;
+      case 4:   return _clrstat;
       case 5:   return _kdta;
       case 6:   return _waitAndTask;
       case 017: return _marFromR10;
@@ -377,6 +387,7 @@ public:
       case 021: return _marFromR11;
       case 022: return _mdFromKDTAAt22;
       case 023: return _taskAt23;
+      case 030: return _block;
       default:  return _task;
     }
   }

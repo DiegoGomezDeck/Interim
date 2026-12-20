@@ -5,6 +5,7 @@
 #include "disk/DiabloDrive.hpp"
 #include "disk/DiskCarry.hpp"
 #include "disk/DiskPack.hpp"
+#include "disk/DiskReadyOneShot.hpp"
 #include "disk/DiskSeclate.hpp"
 #include "disk/DiskSectorPulse.hpp"
 #include "disk/DiskSeekEnd.hpp"
@@ -25,6 +26,7 @@ private:
   static const long long      BIT_NANOSECONDS     = WORD_NANOSECONDS / WORD_BITS;
   static const long long      CARRY_NANOSECONDS   = WORD_NANOSECONDS - BIT_NANOSECONDS;
   static const long long      SECLATE_NANOSECONDS = 86000;
+  static const long long      READY_NANOSECONDS   = 2070000;
   static const long long      ADDRACK_NANOSECONDS = 35000;
   static const int            SECTOR_SHIFT        = 12;
   static const unsigned short SECTOR_BITS         = 0170000;
@@ -63,6 +65,7 @@ private:
   DiskWordTime           _wordTime;
   DiskCarry              _carry;
   DiskSeclate            _seclateTime;
+  DiskReadyOneShot       _readyOneShotEnd;
   DiskSeekEnd            _drive0SeekEnd;
   DiskSeekEnd            _drive1SeekEnd;
   DiskStrobon            _strobonTime;
@@ -74,6 +77,7 @@ private:
   unsigned short         _kstat;
   bool                   _seclate;
   bool                   _seclateEnabled;
+  bool                   _readyOneShot;
   bool                   _xferoff;
   bool                   _wdinhib;
   bool                   _bclksrc;
@@ -97,6 +101,10 @@ private:
   void clearKSTAT(unsigned short bits);
 
   void sampleREADY();
+
+  void triggerReadyOneShot();
+
+  void errwake();
 
   void setSTSKENA();
 
@@ -182,6 +190,8 @@ public:
   void carry();
 
   void seclate();
+
+  void endReadyOneShot();
 
   void endSeek(DiskUnit unit);
 

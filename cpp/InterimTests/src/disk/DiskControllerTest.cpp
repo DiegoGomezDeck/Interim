@@ -617,10 +617,12 @@ TEST_CASE("DiskController sets WDINIT when KCOMM_ sets WDINHIB, and KWD's BLOCK 
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("DiskController KSEC's BLOCK removes KSEC's wakeup") {
+TEST_CASE("DiskController KSEC's BLOCK removes KSEC's wakeup with a pack in the selected drive, as no ERRWAKE then holds A21 section 1 set (216389H sheet 16)") {
+  DiskPackFake    pack;
   Scheduler       scheduler;
   PriorityEncoder wakeups;
   DiskController  controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   scheduler.cycle();
   controller.blockKSEC();
@@ -948,4 +950,72 @@ TEST_CASE("DiskController CLRSTAT leaves NOTRDY set while the selected drive is 
   scheduler.cycle();
   controller.clrstat();
   CHECK(controller.kstat() == sector1NotReady);
+}
+
+TEST_CASE("DiskController ERRWAKE wakes KSEC as soon as NOTRDY latches while the ready one-shot is idle, as ERRWAKE' from NOTRDY's latch and A31 section 2's Q' sets A21 section 1, the sector wakeup chain, without a sector mark (216389H sheets 11 and 16): KSEC wakes right after KADR_ selects DP1 with no pack, not at the next pulse as in ContrAlto 2") {
+  const unsigned short a14 = 02;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.blockKSEC();
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
+}
+
+TEST_CASE("DiskController ERRWAKE wakes KSEC again when it BLOCKs while NOTRDY stays latched and no CLRSTAT started the ready one-shot, as ERRWAKE' holds A21 section 1 set (216389H sheet 16)") {
+  const unsigned short a14 = 02;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  controller.blockKSEC();
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
+}
+
+TEST_CASE("DiskController ERRWAKE wakes KSEC 2.07 ms after a CLRSTAT while the selected drive is not ready, as CLRSTAT' triggers the ready one-shot A31 section 2, R9 15 kOhm and C3 0.47 uF, and ERRWAKE' waits for its end (216389H sheet 16; patent col. 18, simulated sector marks): not before the end of cycle 12177 after CLRSTAT, which ContrAlto 2 never does") {
+  const unsigned short a14               = 02;
+  const int            readyOneShotCycle = 12177;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  controller.clrstat();
+  controller.blockKSEC();
+  run(scheduler, readyOneShotCycle - 1);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  scheduler.cycle();
+  CHECK(wakeups.highestPriorityTask() == Task::KSEC);
+}
+
+TEST_CASE("DiskController CLRSTAT with the selected drive ready starts no ERRWAKE, as READY' holds the ready one-shot A31 section 2 cleared and NOTRDY's latch stays clear (216389H sheets 11 and 16): KSEC sleeps until the next sector pulse") {
+  const int       sector2Cycle = 19608;
+  DiskPackFake    pack;
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  DiskController  controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.clrstat();
+  controller.blockKSEC();
+  run(scheduler, sector2Cycle - 2);
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
