@@ -1,12 +1,19 @@
 #include "doctest.h"
 
 #include "dover/PrintedPage.hpp"
+#include "printing/PrintedPageRows.hpp"
 #include "printing/PrintedPagesPDF.hpp"
 
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
+
+
+static const bool WITHOUT_POPPLER = std::system("command -v pdfimages > /dev/null 2>&1") != 0;
 
 
 static std::string textOf(const std::vector<unsigned char>& pdf) {
@@ -49,4 +56,47 @@ TEST_CASE("PrintedPagesPDF writes N Letter pages, one 1-bit image each, with a w
   }
   CHECK(numberAfter(pdf, "/Size ", 0) == objects);
   CHECK(pdf.compare(pdf.size() - 6, 6, "%%EOF\n") == 0);
+}
+
+TEST_CASE("PrintedPagesPDF places each sheet's image at its bits per inch from the bottom left corner, not scaled to fit Letter: 3500 by 4096 pixels at Spruce's 384 are 656.25 by 768 points, at 350 they are 720 by 842.6057 (Orbit guide 2.2; research P14)") {
+  std::unique_ptr<PrintedPage>    spruce  = sheet(384);
+  std::unique_ptr<PrintedPage>    typical = sheet(350);
+  std::vector<const PrintedPage*> pages   = { spruce.get(), typical.get() };
+  const std::string               pdf     = textOf(PrintedPagesPDF::encode(pages));
+  CHECK(pdf.find("q 656.2500 0 0 768.0000 0 0 cm /Sheet Do Q") != std::string::npos);
+  CHECK(pdf.find("q 720.0000 0 0 842.6057 0 0 cm /Sheet Do Q") != std::string::npos);
+}
+
+static std::vector<unsigned char> bytesOfFile(const std::filesystem::path& path) {
+  std::ifstream file(path, std::ios::binary);
+  return std::vector<unsigned char>((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+}
+
+TEST_CASE("PrintedPagesPDF writes images that poppler's pdfimages reads back as the sheets' rows, black as 1 in its PBM, so that a PDF reader shows what the Dover printed" * doctest::skip(WITHOUT_POPPLER)) {
+  const std::filesystem::path  folder   = std::filesystem::temp_directory_path() / "InterimTests-PrintedPagesPDF";
+  const std::string            header   = "P4\n3500 4096\n";
+  const unsigned char          lastBits = 0xF0;
+  std::unique_ptr<PrintedPage> first    = sheet(384);
+  std::unique_ptr<PrintedPage> second   = sheet(384);
+  first->setWord(0, 0, 0100000);
+  second->setWord(PrintedPage::SCANLINES - 1, PrintedPage::SCANLINE_WORDS - 1, 1);
+  const std::vector<const PrintedPage*> pages = { first.get(), second.get() };
+  const std::vector<unsigned char>      pdf   = PrintedPagesPDF::encode(pages);
+  std::filesystem::remove_all(folder);
+  std::filesystem::create_directories(folder);
+  std::ofstream((folder / "sheets.pdf").string(), std::ios::binary).write((const char*) pdf.data(), (std::streamsize) pdf.size());
+  REQUIRE(std::system(("pdfimages " + (folder / "sheets.pdf").string() + " " + (folder / "sheet").string()).c_str()) == 0);
+  for (size_t index = 0; index < pages.size(); index++) {
+    const std::vector<unsigned char> pbm  = bytesOfFile(folder / ("sheet-00" + std::to_string(index) + ".pbm"));
+    const std::vector<unsigned char> rows = PrintedPageRows::of(*pages[index]);
+    REQUIRE(pbm.size() == header.size() + rows.size());
+    CHECK(std::string(pbm.begin(), pbm.begin() + (long) header.size()) == header);
+    int differences = 0;
+    for (size_t at = 0; at < rows.size(); at++) {
+      const bool          lastByte = (at + 1) % PrintedPageRows::ROW_BYTES == 0;
+      const unsigned char mask     = lastByte ? lastBits : 0xFF;
+      differences += ((pbm[header.size() + at] ^ (unsigned char) ~rows[at]) & mask) != 0 ? 1 : 0;
+    }
+    CHECK(differences == 0);
+  }
 }
