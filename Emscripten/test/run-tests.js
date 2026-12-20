@@ -625,8 +625,81 @@ const WRONG_RUNS = [
   { file: 'listed.json', body: JSON.stringify({ name: 'Listed', drive0: null, commands: ['?'] }), status: 'Not started: the run runs/listed.json is not JSON (expected { at character 44)', what: 'a command that is not an object, as RunJSON reads a list of commands only as one of flat objects' },
   { file: 'said.json', body: JSON.stringify({ name: 'Said', featured: 'yes', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }), status: 'Not started: the run runs/said.json says featured "yes": it is true or false', what: 'a featured other than true or false, which RunJSON refuses as the launcher does' },
   { file: 'trident-true.json', body: JSON.stringify({ name: 'Trident true', drive0: null, trident2: true }), status: 'Not started: the run runs/trident-true.json says trident2 true: it names a Trident pack, or null', what: 'a Trident drive that is neither a pack nor null' },
-  { file: 'trident-list.json', body: JSON.stringify({ name: 'Trident list', drive0: null, trident0: [] }), status: 'Not started: the run runs/trident-list.json says trident0 a list: it names a Trident pack, or null', what: 'a Trident drive that is a list' }
+  { file: 'trident-list.json', body: JSON.stringify({ name: 'Trident list', drive0: null, trident0: [] }), status: 'Not started: the run runs/trident-list.json says trident0 a list: it names a Trident pack, or null', what: 'a Trident drive that is a list' },
+  { file: 'sprint.json', body: JSON.stringify({ name: 'Sprint', printer: 'sprint', drive0: null }), status: 'Not started: the run runs/sprint.json says printer "sprint": it is "dover" or null', what: 'a printer other than the Dover' }
 ];
+
+const PRINTER_RUN = { name: 'Printer run', controlRAM: '1K', printer: 'dover', drive0: null, drive1: null };
+
+function pngChunk(type, data) {
+  const length = Buffer.alloc(4);
+  const crc    = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  crc.writeUInt32BE(zlib.crc32(Buffer.concat([Buffer.from(type), data])));
+  return Buffer.concat([length, Buffer.from(type), data, crc]);
+}
+
+function sheetPNG() {
+  const width  = 3;
+  const height = 64;
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 1;
+  const rows = Buffer.alloc(height * 2, 0xFF);
+  for (let row = 0; row < height; row++) {
+    rows[row * 2] = 0;
+  }
+  rows[(height - 1) * 2 + 1] = 0x7F;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]), pngChunk('IHDR', header), pngChunk('IDAT', zlib.deflateSync(rows)), pngChunk('IEND', Buffer.alloc(0))]);
+}
+
+async function openPrinterRun(browser, origin) {
+  const opened = await openApp(browser, origin, [], '?run=runs/printer.json', [['**/runs/printer.json', servedRun(PRINTER_RUN)]]);
+  await statusOnceSettled(opened.page);
+  return opened;
+}
+
+async function downloadedBy(page, selector) {
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click(selector)]);
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-printer-')), download.suggestedFilename());
+  await download.saveAs(file);
+  return { name: download.suggestedFilename(), bytes: fs.readFileSync(file) };
+}
+
+async function testAppShowsThePrinterOnlyForARunThatPrintsOnTheDover(report, browser, origin) {
+  const { context, page, log } = await openPrinterRun(browser, origin);
+  const shown = await page.evaluate(() => ({ panel: !document.getElementById('altoPrinter').hidden, empty: document.getElementById('altoPrinterEmpty').textContent, pages: document.querySelectorAll('#altoPrinterPages img').length, pdf: !document.getElementById('altoPrinterPDF').disabled }));
+  report.check('app: a run with "printer": "dover" shows the Printer panel, with no page yet and Download PDF disabled', shown.panel && shown.empty === 'No pages yet: the Dover\'s sheets show here as they come out.' && shown.pages === 0 && !shown.pdf, JSON.stringify(shown));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+  const other  = await openApp(browser, origin, [], '?run=runs/plain.json', [['**/runs/plain.json', servedRun(runWith(null, null))]]);
+  await statusOnceSettled(other.page);
+  const hidden = await other.page.evaluate(() => document.getElementById('altoPrinter').hidden);
+  report.check('app: a run without a printer hides the Printer panel', hidden, JSON.stringify(hidden));
+  await other.context.close();
+}
+
+async function testAppShowsEachPagePrintedInThePrinterPanel(report, browser, origin) {
+  const { context, page, log } = await openPrinterRun(browser, origin);
+  await page.evaluate(bytes => Module.onAltoPagePrinted(1, new Uint8Array(bytes)), Array.from(sheetPNG()));
+  const shown = await page.evaluate(async () => {
+    const images = document.querySelectorAll('#altoPrinterPages img');
+    await images[0].decode();
+    const canvas = new OffscreenCanvas(images[0].naturalWidth, images[0].naturalHeight);
+    canvas.getContext('2d').drawImage(images[0], 0, 0);
+    const corner = canvas.getContext('2d').getImageData(0, images[0].naturalHeight - 1, 1, 1).data;
+    const next   = canvas.getContext('2d').getImageData(1, images[0].naturalHeight - 1, 1, 1).data;
+    return { thumbnails: images.length, size: images[0].naturalWidth + 'x' + images[0].naturalHeight, corner: Array.from(corner).join(','), next: Array.from(next).join(','), empty: document.getElementById('altoPrinterEmpty').hidden, pdf: !document.getElementById('altoPrinterPDF').disabled };
+  });
+  report.check('app: the Printer panel shows a thumbnail of each page printed, stood up as the sheet comes out: its bottom left pixel black, the next one white', shown.thumbnails === 1 && shown.size === '3x64' && shown.corner === '0,0,0,255' && shown.next === '255,255,255,255' && shown.empty && shown.pdf, JSON.stringify(shown));
+  const png = await downloadedBy(page, '#altoPrinterPages button');
+  report.check('app: Download PNG of a page gives the PNG of the sheet, named after the run and the page', png.name === 'printer-page-1.png' && png.bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4E, 0x47])), JSON.stringify({ name: png.name, start: Array.from(png.bytes.subarray(0, 4)) }));
+  const pdf = await downloadedBy(page, '#altoPrinterPDF');
+  report.check('app: Download PDF gives the pages printed as a PDF named after the run', pdf.name === 'printer.pdf' && pdf.bytes.subarray(0, 5).toString('latin1') === '%PDF-', JSON.stringify({ name: pdf.name, start: pdf.bytes.subarray(0, 5).toString('latin1') }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
 
 async function testAppSaysWhatIsWrongWithARun(report, browser, origin) {
   for (const wrong of WRONG_RUNS) {
@@ -2658,6 +2731,8 @@ function independentChecks(browser, origin, long) {
     report => testAppRefusesARunOnTheUDPCable(report, browser, origin),
     report => testAppStartsTheAltoWithTheHostAddressOfItsRun(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
+    report => testAppShowsThePrinterOnlyForARunThatPrintsOnTheDover(report, browser, origin),
+    report => testAppShowsEachPagePrintedInThePrinterPanel(report, browser, origin),
     report => testAppBootsTheRunOfTheURL(report, browser, origin),
     report => testAppShowsTheDescriptionAndHelpOfTheRun(report, browser, origin),
     report => testAppShowsTheCommandsOfTheRun(report, browser, origin),

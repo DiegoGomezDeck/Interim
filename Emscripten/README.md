@@ -319,6 +319,16 @@ frees the pointer to reach it. To add a run's screenshot, press Screenshot when 
 the PNG as `resources/restricted/screenshots/<run>.png`, then restart `./serve-wasm.sh` (it lists the saved
 screenshots) and reload; no build needed.
 
+### Printer
+
+A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover, and the
+page shows the Printer panel. `Interim_Emscripten` keeps the sheets in a `PrintTray` (`cpp/InterimHost`) and hands the
+page each one as a PNG (`PrintedPagePNG`, `cpp/InterimPlatform/printing`) through `Module.onAltoPagePrinted(pages,
+png)`: the panel adds a thumbnail, stood up as the sheet comes out of the Dover, with Download PNG
+(`<run>-page-<n>.png`). Download PDF writes every sheet printed so far (`Module.printedPagesPDF`, `PrintedPagesPDF`)
+as `<run>.pdf`. A run with another printer is refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and
+the app checks of `run-tests.js` test it with a page made by the test, not a Xerox sheet.
+
 ## Hardware activity
 
 Under the speed line the page shows, once a frame, what the hardware did in that frame. It answers "is it running or

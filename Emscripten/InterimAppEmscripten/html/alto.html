@@ -37,6 +37,9 @@
       .drive .label { display: block; color: var(--muted); font-size: 12px; }
       .drive .pack { display: block; margin: 2px 0 8px; overflow-wrap: anywhere; }
       .drive .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      #altoPrinterPages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+      #altoPrinterPages figure { margin: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+      #altoPrinterPages img { width: 85px; border: 1px solid var(--border); background: white; image-rendering: auto; }
       #altoStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
       #altoCommands p { margin: 0 0 8px; }
       #altoCommands select { width: 100%; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); color: var(--text); font: inherit; }
@@ -142,6 +145,12 @@
           <select id="altoCommand" aria-label="Command" hidden></select>
           <button type="button" id="altoTypeCommand" disabled>Type <code></code></button>
         </section>
+        <section class="panel" id="altoPrinter" aria-label="Printer" hidden>
+          <h2>Printer</h2>
+          <p id="altoPrinterEmpty">No pages yet: the Dover's sheets show here as they come out.</p>
+          <div id="altoPrinterPages"></div>
+          <button type="button" id="altoPrinterPDF" disabled>Download PDF</button>
+        </section>
         <section class="panel" id="altoMouseHelp" aria-label="Mouse">
           <h2>Mouse</h2>
           <p>Click the screen to capture the mouse; Esc releases it.</p>
@@ -164,7 +173,7 @@
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var REVOKE_MILLIS      = 60000;
-      var NO_RUN_SCREENSHOT  = "alto.png";
+      var NO_RUN_NAME        = "alto";
       var BLANK_TRIDENTS     = ["blank T-80", "blank T-300"];
       var TRIDENT_PATH       = "/trident";
       var COMPRESSED         = ".gz";
@@ -253,11 +262,42 @@
       }
 
       function screenshotName() {
-        return chosenRun.file ? chosenRun.file.split("/").pop().replace(/\.json$/, "") + ".png" : NO_RUN_SCREENSHOT;
+        return runFileName() + ".png";
       }
 
       function downloadScreenshot() {
         document.getElementById("altoScreen").toBlob(function(blob) { download(blob, screenshotName()); }, "image/png");
+      }
+
+      function runFileName() {
+        return chosenRun.file ? chosenRun.file.split("/").pop().replace(/\.json$/, "") : NO_RUN_NAME;
+      }
+
+      function showPrinter(run) {
+        document.getElementById("altoPrinter").hidden = !run.printsOnDover;
+        document.getElementById("altoPrinterEmpty").hidden = false;
+        document.getElementById("altoPrinterPages").replaceChildren();
+        document.getElementById("altoPrinterPDF").disabled = true;
+      }
+
+      function printedPage(pages, png) {
+        var blob   = new Blob([png], { type: "image/png" });
+        var figure = document.createElement("figure");
+        var image  = document.createElement("img");
+        var button = document.createElement("button");
+        image.src          = URL.createObjectURL(blob);
+        image.alt          = "Page " + pages;
+        button.type        = "button";
+        button.textContent = "Download PNG";
+        button.addEventListener("click", function() { download(blob, runFileName() + "-page-" + pages + ".png"); });
+        figure.append(image, button);
+        document.getElementById("altoPrinterPages").append(figure);
+        document.getElementById("altoPrinterEmpty").hidden = true;
+        document.getElementById("altoPrinterPDF").disabled = false;
+      }
+
+      function downloadPagesPDF() {
+        download(new Blob([Module.printedPagesPDF()], { type: "application/pdf" }), runFileName() + ".pdf");
       }
 
       function showScreenshot(running) {
@@ -309,6 +349,7 @@
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var paths    = packs.map(writePack);
         var tridents = tridentPacks.map(writeTrident);
+        showPrinter(chosenRun);
         var failure  = Module.startAlto(PROM_FOLDER, chosenRun.system, chosenRun.controlRAM, chosenRun.hostAddress, paths[0], paths[1], tridents, chosenRun.printsOnDover);
         forgetTridentFiles(tridents);
         showStatus(failure === "" ? "Running." + drivesText(packs) + tridentsText(chosenRun.tridents) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
@@ -579,6 +620,7 @@
         Module.showMarkedText(document.getElementById("altoDescription"), run.description);
         Module.showMarkedText(document.getElementById("altoHelp"), run.help);
         useCommands(run.commands);
+        showPrinter(run);
         packSources = [run.drive0, run.drive1].map(serverPack);
         DRIVES.forEach(showDrive);
       }
@@ -651,6 +693,7 @@
           document.getElementById("altoScreen").classList.remove("splash");
           showActivity(JSON.parse(json));
         },
+        onAltoPagePrinted: printedPage,
         onAltoHalted: function(reason, cycles) {
           window.interimHalt = { reason: reason, cycles: cycles };
           showStatus("Halted at cycle " + cycles + ": " + reason);
@@ -679,6 +722,7 @@
       document.getElementById("altoScreenshot").addEventListener("click", downloadScreenshot);
       document.getElementById("altoCommand").addEventListener("change", showChosenCommand);
       document.getElementById("altoTypeCommand").addEventListener("click", typeTheChosenCommand);
+      document.getElementById("altoPrinterPDF").addEventListener("click", downloadPagesPDF);
     </script>
     <script src="InterimAppEmscripten.js"></script>
   </body>
