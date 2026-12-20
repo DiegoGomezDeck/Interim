@@ -1,16 +1,20 @@
 #include "doctest.h"
 
+#include "dover/ContrAltoScanLineTiming.hpp"
 #include "dover/DoverEngine.hpp"
 #include "dover/TTLROSAdapter.hpp"
+#include "timing/Scheduler.hpp"
 
 
 static const unsigned short TWELVE_BITS = 07777;
 
 TEST_CASE("TTLROSAdapter keeps BitClock (command 2) in bits 4-15 of status word 2 and MotorSpeed (command 3) in word 3, and echoes the last command in word 1: 3002 and 1707, a Dover at 350 bpi (Orbit guide 2.3, 2.4 and 3.1)") {
-  const unsigned short setBitClock   = 025672;
-  const unsigned short setMotorSpeed = 033253;
-  DoverEngine          engine;
-  TTLROSAdapter        adapter(&engine);
+  const unsigned short    setBitClock   = 025672;
+  const unsigned short    setMotorSpeed = 033253;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
   adapter.command(setBitClock);
   adapter.command(setMotorSpeed);
   CHECK((adapter.statusWord(2) & TWELVE_BITS) == 3002);
@@ -19,17 +23,19 @@ TEST_CASE("TTLROSAdapter keeps BitClock (command 2) in bits 4-15 of status word 
 }
 
 TEST_CASE("TTLROSAdapter's set scales, command 1, shows BitScale (command bits 4-6) in bits 1-3 of status word 2, MotorScale (7-9) in bits 1-3 of word 3, ExtendVideo (10) and TestPageSync' (12) in bits 2 and 3 of word 4, and CommandLocal (13), CommandBeamOn (14) and TestMode (15) in bits 1 to 3 of word 5 (Orbit guide 2.3, 2.4)") {
-  const unsigned short setScales     = 010000;
-  const unsigned short bitScale5     = 05000;
-  const unsigned short motorScale3   = 0300;
-  const unsigned short extendVideo   = 040;
-  const unsigned short testPageSync  = 010;
-  const unsigned short commandLocal  = 04;
-  const unsigned short commandBeamOn = 02;
-  const unsigned short testMode      = 01;
-  const unsigned short bits1To3      = 070000;
-  DoverEngine          engine;
-  TTLROSAdapter        adapter(&engine);
+  const unsigned short    setScales     = 010000;
+  const unsigned short    bitScale5     = 05000;
+  const unsigned short    motorScale3   = 0300;
+  const unsigned short    extendVideo   = 040;
+  const unsigned short    testPageSync  = 010;
+  const unsigned short    commandLocal  = 04;
+  const unsigned short    commandBeamOn = 02;
+  const unsigned short    testMode      = 01;
+  const unsigned short    bits1To3      = 070000;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
   adapter.command(setScales | bitScale5 | motorScale3 | extendVideo | testPageSync | commandBeamOn);
   CHECK((adapter.statusWord(2) & bits1To3) == 050000);
   CHECK((adapter.statusWord(3) & bits1To3) == 030000);
@@ -43,11 +49,13 @@ TEST_CASE("TTLROSAdapter's set scales, command 1, shows BitScale (command bits 4
 }
 
 TEST_CASE("TTLROSAdapter keeps LineSyncDelay (command 4), PageSyncDelay (command 5) and VideoGate (command 7) in bits 4-15 of status words 4, 5 and 7: 4046, 3971 and 3352, a Dover at 350 bpi (Orbit guide 2.3, 2.4 and 3.1)") {
-  const unsigned short setLineSyncDelay = 047716;
-  const unsigned short setPageSyncDelay = 057603;
-  const unsigned short setVideoGate     = 076430;
-  DoverEngine          engine;
-  TTLROSAdapter        adapter(&engine);
+  const unsigned short    setLineSyncDelay = 047716;
+  const unsigned short    setPageSyncDelay = 057603;
+  const unsigned short    setVideoGate     = 076430;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
   adapter.command(setLineSyncDelay);
   adapter.command(setPageSyncDelay);
   adapter.command(setVideoGate);
@@ -57,10 +65,12 @@ TEST_CASE("TTLROSAdapter keeps LineSyncDelay (command 4), PageSyncDelay (command
 }
 
 TEST_CASE("TTLROSAdapter's buffer reset, command 0, sets PacketsOK, bit 3 of status word 6 (Orbit guide 2.3, 2.5: 'The PacketsOK condition is set by the Buffer reset command')") {
-  const unsigned short bufferReset = 0;
-  const unsigned short packetsOK   = 010000;
-  DoverEngine          engine;
-  TTLROSAdapter        adapter(&engine);
+  const unsigned short    bufferReset = 0;
+  const unsigned short    packetsOK   = 010000;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
   CHECK((adapter.statusWord(6) & packetsOK) == 0);
   adapter.command(bufferReset);
   CHECK((adapter.statusWord(6) & packetsOK) == packetsOK);

@@ -11,6 +11,8 @@ public:
 
   virtual bool printMode() const = 0;
 
+  virtual bool scanLine() = 0;
+
   virtual unsigned short statusWord(int word) const = 0;
 
 };

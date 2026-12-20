@@ -1,7 +1,9 @@
 #include "doctest.h"
 
+#include "dover/ContrAltoScanLineTiming.hpp"
 #include "dover/DoverEngine.hpp"
 #include "dover/TTLROSAdapter.hpp"
+#include "timing/Scheduler.hpp"
 
 
 static const int            CYCLE_SCAN_LINES = 3500;
@@ -20,13 +22,21 @@ static void scanLines(DoverEngine& engine, int scanLines) {
   }
 }
 
+static void run(Scheduler& scheduler, long long cycles) {
+  for (long long cycle = 0; cycle < cycles; cycle++) {
+    scheduler.cycle();
+  }
+}
+
 static bool countH(const DoverEngine& engine) {
   return (engine.statusWord(8) & COUNT_H) != 0;
 }
 
 TEST_CASE("DoverEngine reports the engine ready as Spruce's ROSCheck wants it, (word 9 & 2100B) = 2000B and (word 8 & 2004B) = 4, with ID 0 and serial 0, a Dover I (SprucePrinDover.bcpl ROSCheck; Orbit guide 2.4, 3.3; ContrAlto 2 DoverROS w8 0x0094, w9 0x0404)") {
-  DoverEngine   engine;
-  TTLROSAdapter adapter(&engine);
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
   CHECK((adapter.statusWord(9) & 02100) == 02000);
   CHECK((adapter.statusWord(8) & 02004) == 04);
   CHECK(adapter.statusWord(10) == 0);
@@ -34,11 +44,13 @@ TEST_CASE("DoverEngine reports the engine ready as Spruce's ROSCheck wants it, (
 }
 
 TEST_CASE("DoverEngine takes ExternalCommand1 60001B then 60000B, a rising low-order bit, as a PrintRequest that turns PrintMode on, bit 1 of status word 0 (Orbit guide 2.4, 3.2; SprucePrinDover.bcpl FeedASheet)") {
-  const unsigned short externalCommand1 = 060000;
-  const unsigned short printRequest     = 060001;
-  const unsigned short printMode        = 040000;
-  DoverEngine          engine;
-  TTLROSAdapter        adapter(&engine);
+  const unsigned short    externalCommand1 = 060000;
+  const unsigned short    printRequest     = 060001;
+  const unsigned short    printMode        = 040000;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
   adapter.command(externalCommand1);
   CHECK((adapter.statusWord(0) & printMode) == 0);
   adapter.command(printRequest);
@@ -114,4 +126,22 @@ TEST_CASE("DoverEngine runs out after the cold-start cycle when no second PrintR
   CHECK(engine.printMode());
   engine.scanLine();
   CHECK_FALSE(engine.printMode());
+}
+
+TEST_CASE("DoverEngine ends its first sheet 7375 scan-lines of 1681 microcycles, 12397375, after the PrintRequest: 375 before CS-5(0), the cold-start cycle with no sheet, and the sheet's 3500, its Count-H falling then; ContrAltoScanLineTiming's scan-line is 1/3500 s, 285714 ns, rescheduled from when it fires (Orbit guide 3.2; ContrAlto 2 DoverROS; oracle align.press: 12397374 from the step that sends the PrintRequest)") {
+  const long long         firstSheet = 12397375;
+  const long long         coldStart  = 375 * 1681;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.command(060001);
+  adapter.command(060000);
+  run(scheduler, coldStart);
+  adapter.command(060001);
+  adapter.command(060000);
+  run(scheduler, firstSheet - coldStart - 1);
+  CHECK(countH(engine));
+  scheduler.cycle();
+  CHECK_FALSE(countH(engine));
 }

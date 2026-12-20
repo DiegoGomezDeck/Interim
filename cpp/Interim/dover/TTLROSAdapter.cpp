@@ -3,8 +3,11 @@
 #include "words/Word16.hpp"
 
 
-TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine) :
+TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const ScanLineTiming* timing) :
   _engine(engine),
+  _scheduler(scheduler),
+  _timing(timing),
+  _lineSync(),
   _lastCommand(0),
   _packetsOK(false),
   _scales(0),
@@ -14,6 +17,7 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine) :
   _pageSyncDelay(0),
   _videoGate(0)
 {
+  _lineSync.connect(this);
 }
 
 void TTLROSAdapter::command(unsigned short word) {
@@ -39,7 +43,7 @@ void TTLROSAdapter::command(unsigned short word) {
       _pageSyncDelay = argument;
       break;
     case EXTERNAL_COMMAND_1:
-      _engine->externalCommand1(argument);
+      externalCommand1(argument);
       break;
     case SET_VIDEO_GATE:
       _videoGate = argument;
@@ -77,4 +81,23 @@ unsigned short TTLROSAdapter::statusWord(int word) const {
 
 int TTLROSAdapter::scaleBit(int scale, int statusBit) const {
   return (_scales & scale) != 0 ? statusBit : 0;
+}
+
+void TTLROSAdapter::externalCommand1(int argument) {
+  const bool printing = _engine->printMode();
+  _engine->externalCommand1(argument);
+  if (!printing && _engine->printMode()) {
+    scheduleLineSync();
+  }
+}
+
+void TTLROSAdapter::lineSync() {
+  _engine->scanLine();
+  if (_engine->printMode()) {
+    scheduleLineSync();
+  }
+}
+
+void TTLROSAdapter::scheduleLineSync() {
+  _scheduler->schedule(&_lineSync, _timing->scanLineNanoseconds());
 }

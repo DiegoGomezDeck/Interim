@@ -2,7 +2,10 @@
 #define TTLROSAdapter_hpp
 
 #include "dover/PrintingEngine.hpp"
+#include "dover/ROSLineSync.hpp"
+#include "dover/ScanLineTiming.hpp"
 #include "orbit/ROSStatusWords.hpp"
+#include "timing/Scheduler.hpp"
 
 
 class TTLROSAdapter : public ROSStatusWords {
@@ -41,24 +44,33 @@ private:
   static const int PACKETS_OK         = STATUS_BIT_3;
   static const int FIRST_ENGINE_WORD  = 8;
 
-  PrintingEngine* const _engine;
-  unsigned short        _lastCommand;
-  bool                  _packetsOK;
-  int                   _scales;
-  int                   _bitClock;
-  int                   _motorSpeed;
-  int                   _lineSyncDelay;
-  int                   _pageSyncDelay;
-  int                   _videoGate;
+  PrintingEngine* const       _engine;
+  Scheduler* const            _scheduler;
+  const ScanLineTiming* const _timing;
+  ROSLineSync                 _lineSync;
+  unsigned short              _lastCommand;
+  bool                        _packetsOK;
+  int                         _scales;
+  int                         _bitClock;
+  int                         _motorSpeed;
+  int                         _lineSyncDelay;
+  int                         _pageSyncDelay;
+  int                         _videoGate;
 
   int scaleBit(int scale, int statusBit) const;
 
+  void externalCommand1(int argument);
+
+  void scheduleLineSync();
+
 public:
-  explicit TTLROSAdapter(PrintingEngine* engine);
+  TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const ScanLineTiming* timing);
 
   void command(unsigned short word);
 
   unsigned short statusWord(int word) const;
+
+  void lineSync();
 
 };
 
