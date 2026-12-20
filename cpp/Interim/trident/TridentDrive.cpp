@@ -123,3 +123,7 @@ void TridentDrive::resetErrors() {
   _deviceCheck  = false;
   _headOverflow = false;
 }
+
+unsigned short TridentDrive::read(int sector, DiskRecord record, int word) const {
+  return _pack->read(_cylinder, _head, sector, record, word);
+}

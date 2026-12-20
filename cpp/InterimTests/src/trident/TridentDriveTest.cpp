@@ -204,3 +204,14 @@ TEST_CASE("TridentDrive's errors reset clears Head Overflow and Device Check, as
   CHECK_FALSE(drive.hasHeadOverflow());
   CHECK_FALSE(drive.hasDeviceCheck());
 }
+
+TEST_CASE("TridentDrive reads a word of a sector's header, label or data at the cylinder and head it is on") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T300);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  pack.write(0, 7, 3, DiskRecord::LABEL, 9, 0123456);
+  drive.setHead(7);
+  CHECK(drive.read(3, DiskRecord::LABEL, 9) == 0123456);
+  CHECK(drive.read(3, DiskRecord::DATA, 9)  == 0);
+}

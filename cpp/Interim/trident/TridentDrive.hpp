@@ -1,6 +1,7 @@
 #ifndef TridentDrive_hpp
 #define TridentDrive_hpp
 
+#include "disk/DiskRecord.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentPack.hpp"
 #include "trident/TridentSeekEnd.hpp"
@@ -62,6 +63,8 @@ public:
   void resetHeadRegister();
 
   void resetErrors();
+
+  unsigned short read(int sector, DiskRecord record, int word) const;
 
 };
 
