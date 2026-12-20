@@ -437,3 +437,37 @@ TEST_CASE("OrbitController's OrbitDeltaWC counts the full font words used, (Heig
   CHECK(orbit.deltaWC() == oneWord);
   CHECK(orbit.dbcWidthRead() == widthRunOut);
 }
+
+TEST_CASE("OrbitController's OrbitDeltaWC and OrbitDBCWidthRead for OrbitTest test 12 parameter set 3 on its second step, x 1, y 7757B, height 15, width 16, font words 1: DWC 16B, DBC 1 and width-1 0 when IACS falls at x 15 (orbittest.parameters set 12.3; ContrAlto 2 oracle screen at 780000000)") {
+  const unsigned short minusHeight15 = 007761;
+  const unsigned short x1y7757       = 017757;
+  const unsigned short dbc0Width16   = 000017;
+  const unsigned short fontWord      = 000001;
+  const unsigned short dwc16         = 016;
+  const unsigned short dbc1Width0    = 010000;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  orbit.xy(x1y7757);
+  orbit.height(minusHeight15);
+  orbit.dbcWidthSet(dbc0Width16);
+  while (orbit.iacs()) {
+    orbit.fontData(fontWord);
+  }
+  CHECK(orbit.deltaWC() == dwc16);
+  CHECK(orbit.dbcWidthRead() == dbc1Width0);
+}
+
+TEST_CASE("OrbitController's OrbitDBCWidthRead reads back what OrbitDBCWidthSet set, DBC 17B and width-1 7777B, with IACS on (OrbitTest doc, test 9; orbittest.parameters set 9.2)") {
+  const unsigned short dbc17Width7777 = 0177777;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         ros;
+  OrbitController      orbit(&scheduler, &wakeups, &ros);
+  orbit.control(RESET);
+  orbit.dbcWidthSet(dbc17Width7777);
+  CHECK(orbit.iacs());
+  CHECK(orbit.dbcWidthRead() == dbc17Width7777);
+}
