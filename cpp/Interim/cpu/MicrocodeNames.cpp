@@ -85,11 +85,18 @@ std::string MicrocodeNames::f2(Task task, SpecialFunction2 f2) {
   if (task == Task::DVT) {
     return dvtF2(f2);
   }
+  if (isTrident(task)) {
+    return tridentF2(f2);
+  }
   return Octal::text((int) f2);
 }
 
 bool MicrocodeNames::isDisk(Task task) {
   return task == Task::KSEC || task == Task::KWD;
+}
+
+bool MicrocodeNames::isTrident(Task task) {
+  return task == Task::TRIDENT_OUTPUT || task == Task::TRIDENT_INPUT;
 }
 
 std::string MicrocodeNames::emulatorBS(BusSource bs) {
@@ -276,6 +283,27 @@ std::string MicrocodeNames::dvtF2(SpecialFunction2 f2) {
   switch (f2) {
     case SpecialFunction2::TASK_SPECIFIC_10:
       return "EVENFIELD";
+    default:
+      return Octal::text((int) f2);
+  }
+}
+
+std::string MicrocodeNames::tridentF2(SpecialFunction2 f2) {
+  switch (f2) {
+    case SpecialFunction2::TASK_SPECIFIC_10:
+      return "STATUS";
+    case SpecialFunction2::TASK_SPECIFIC_12:
+      return "KTAG<-";
+    case SpecialFunction2::TASK_SPECIFIC_13:
+      return "KDTA<-";
+    case SpecialFunction2::TASK_SPECIFIC_14:
+      return "WAIT";
+    case SpecialFunction2::TASK_SPECIFIC_15:
+      return "WAIT";
+    case SpecialFunction2::TASK_SPECIFIC_16:
+      return "RESET";
+    case SpecialFunction2::TASK_SPECIFIC_17:
+      return "EMPTY";
     default:
       return Octal::text((int) f2);
   }

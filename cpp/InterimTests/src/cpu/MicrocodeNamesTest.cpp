@@ -116,6 +116,20 @@ TEST_CASE("MicrocodeNames names the display tasks' F2s as manual appendix A does
   CHECK(MicrocodeNames::f2(Task::DVT,  SpecialFunction2::TASK_SPECIFIC_11) == "11");
 }
 
+TEST_CASE("MicrocodeNames names the Trident F2s of both Trident tasks as the TriCon microcode does, writing <- for the arrow, and the unused F2 11 in octal") {
+  const Task tridentTasks[2] = {Task::TRIDENT_OUTPUT, Task::TRIDENT_INPUT};
+  for (const Task task : tridentTasks) {
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_10) == "STATUS");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_11) == "11");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_12) == "KTAG<-");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_13) == "KDTA<-");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_14) == "WAIT");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_15) == "WAIT");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_16) == "RESET");
+    CHECK(MicrocodeNames::f2(task, SpecialFunction2::TASK_SPECIFIC_17) == "EMPTY");
+  }
+}
+
 TEST_CASE("MicrocodeNames names in octal the task-specific F2s of the tasks that define none: MRT, PART and the unused ones") {
   CHECK(MicrocodeNames::f2(Task::MRT,      SpecialFunction2::TASK_SPECIFIC_10) == "10");
   CHECK(MicrocodeNames::f2(Task::PART,     SpecialFunction2::TASK_SPECIFIC_14) == "14");

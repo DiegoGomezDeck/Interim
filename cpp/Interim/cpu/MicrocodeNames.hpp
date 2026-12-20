@@ -13,6 +13,8 @@ class MicrocodeNames {
 private:
   static bool isDisk(Task task);
 
+  static bool isTrident(Task task);
+
   static std::string emulatorBS(BusSource bs);
 
   static std::string diskBS(BusSource bs);
@@ -38,6 +40,8 @@ private:
   static std::string dhtF2(SpecialFunction2 f2);
 
   static std::string dvtF2(SpecialFunction2 f2);
+
+  static std::string tridentF2(SpecialFunction2 f2);
 
 public:
   static std::string task(Task task);
