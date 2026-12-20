@@ -323,6 +323,7 @@ void EthernetController::blockEther() {
 }
 
 void EthernetController::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt(_hostAddress);
   _packetTransceiver.saveTo(writer);
   writer->writeInt((int) _inputState);
   writer->writeBool(_inGone);
@@ -343,6 +344,7 @@ void EthernetController::saveTo(SnapshotWriter* writer) const {
 }
 
 void EthernetController::restoreFrom(SnapshotReader* reader) {
+  _hostAddress         = reader->readInt();
   _packetTransceiver.restoreFrom(reader);
   _inputState          = (EthernetInputState) reader->readInt();
   _inGone              = reader->readBool();

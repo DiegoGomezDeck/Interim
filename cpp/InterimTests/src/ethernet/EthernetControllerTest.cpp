@@ -841,3 +841,13 @@ TEST_CASE("EthernetController restored from a snapshot of a receiver that lost a
   restored.controller.resetInterface();
   CHECK_FALSE(restored.controller.dataLate());
 }
+
+TEST_CASE("EthernetController restored from a snapshot drives the host address of the one saved for RSNF, as the Alto it restores answers to that address (manual 3.4, 7.1)") {
+  const unsigned short bus = 0177523;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  EthernetController   saved(&scheduler, &wakeups, 0123);
+  EthernetController   restored(&scheduler, &wakeups, HOST_ADDRESS);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.rsnf() == bus);
+}

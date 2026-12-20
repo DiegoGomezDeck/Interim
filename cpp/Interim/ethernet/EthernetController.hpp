@@ -38,7 +38,7 @@ private:
 
   Scheduler* const           _scheduler;
   PriorityEncoder* const     _wakeups;
-  const int                  _hostAddress;
+  int                        _hostAddress;
   EthernetWordTransmission   _transmission;
   EthernetCarrierSense       _carrierSense;
   PacketTransceiver          _packetTransceiver;
