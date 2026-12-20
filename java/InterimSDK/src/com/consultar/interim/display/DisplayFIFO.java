@@ -1,48 +1,35 @@
 package com.consultar.interim.display;
 
+import com.consultar.interim.words.WordFIFO;
+
 public class DisplayFIFO {
 
-   private static final int CAPACITY   = 16;
    private static final int FULL_WORDS = 12;
 
-   private short[] _words = new short[16];
-   private int     _first;
-   private int     _count;
+   private WordFIFO _words;
 
    public DisplayFIFO() {
-      _first = 0;
-      _count = 0;
-      for (int i = 0; i < DisplayFIFO.CAPACITY; i++) {
-         _words[i] = (short) 0;
-      }
+      _words = new WordFIFO();
    }
 
    public final boolean isEmpty() {
-      return _count == 0;
+      return _words.isEmpty();
    }
 
    public final boolean isFull() {
-      return _count >= DisplayFIFO.FULL_WORDS;
+      return _words.count() >= DisplayFIFO.FULL_WORDS;
    }
 
    public final void load(short word) {
-      if (_count == DisplayFIFO.CAPACITY) {
-         take();
-      }
-      _words[(_first + _count) % DisplayFIFO.CAPACITY] = word;
-      _count++;
+      _words.load(word);
    }
 
    public final short take() {
-      final short word = _words[_first];
-      _first = (_first + 1) % DisplayFIFO.CAPACITY;
-      _count--;
-      return word;
+      return _words.take();
    }
 
    public final void clear() {
-      _first = 0;
-      _count = 0;
+      _words.clear();
    }
 
    public void dispose() {

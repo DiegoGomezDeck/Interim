@@ -106,16 +106,15 @@ public class DiskController {
    }
 
    private void spinDisk() {
-      final short word   = _selectedDrive.read(_sectorWordTime);
-      boolean     wakeup = !_seclate && !_wdinhib && !_bclksrc;
-      if (!_seclate && (_wffo || _bitCounterEnabled)) {
+      final short   word   = _selectedDrive.read(_sectorWordTime);
+      final boolean wakeup = !_seclate && !_wdinhib && (!_bclksrc || isBitCounting());
+      if (!_seclate && isBitCounting()) {
          if (!_xferoff && isWrite()) {
             writeWord();
          }
          else if (!_xferoff) {
             _inputData = word;
          }
-         wakeup = wakeup || !_wdinhib;
       }
       if (!isWrite() && !_wffo && (word & 0xFFFF) == (DiskController.SYNC_WORD & 0xFFFF)) {
          _bitCounterEnabled = true;
@@ -147,6 +146,10 @@ public class DiskController {
 
    private boolean isWrite() {
       return rwc() == DiskController.RWC_WRITE;
+   }
+
+   private boolean isBitCounting() {
+      return _wffo || _bitCounterEnabled;
    }
 
    private void seek(int cylinder) {
