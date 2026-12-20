@@ -31,6 +31,8 @@ public:
 
   void connect(PacketEncapsulation* encapsulation);
 
+  bool carrier() const;
+
   void transmit(unsigned short word);
 
   void endTransmission();

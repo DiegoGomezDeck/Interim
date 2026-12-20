@@ -17,6 +17,7 @@ private:
   int                          _ends;
   int                          _aborts;
   long long                    _endCycle;
+  bool                         _carrier;
 
 public:
   explicit EthernetTransceiverSpy(const CycleClock* clock) :
@@ -26,7 +27,8 @@ public:
   _cycles(),
   _ends(0),
   _aborts(0),
-  _endCycle(-1)
+  _endCycle(-1),
+  _carrier(false)
   {
   }
 
@@ -34,8 +36,12 @@ public:
     _observer = observer;
   }
 
-  EthernetTransceiverObserver* observer() const {
-    return _observer;
+  bool carrier() const override {
+    return _carrier;
+  }
+
+  void setCarrier(bool carrier) {
+    _carrier = carrier;
   }
 
   void transmit(unsigned short word) override {

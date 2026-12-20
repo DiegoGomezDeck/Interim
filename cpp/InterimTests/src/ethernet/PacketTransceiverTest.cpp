@@ -91,3 +91,20 @@ TEST_CASE("PacketTransceiver loses a packet its encapsulation delivers while it 
   CHECK(observer.words() == std::vector<unsigned short>({0042001, checksum, 0042003, checksum}));
   CHECK(observer.carrierEnds().size() == 2);
 }
+
+TEST_CASE("PacketTransceiver senses carrier while it plays a packet, so the encoder of an Alto on a host interface defers to it") {
+  const std::vector<unsigned short> words = {0042001};
+  Scheduler                         scheduler;
+  PacketEncapsulationSpy            encapsulation;
+  PacketTransceiver                 transceiver(&scheduler);
+  EthernetTransceiverObserverSpy    observer(&scheduler);
+  transceiver.attach(&observer);
+  transceiver.connect(&encapsulation);
+  CHECK_FALSE(transceiver.carrier());
+  encapsulation.deliver(words);
+  CHECK(transceiver.carrier());
+  run(scheduler, 34 + 32 - 1);
+  CHECK(transceiver.carrier());
+  scheduler.cycle();
+  CHECK_FALSE(transceiver.carrier());
+}

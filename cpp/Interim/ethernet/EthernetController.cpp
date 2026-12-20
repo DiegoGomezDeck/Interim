@@ -1,6 +1,7 @@
 #include "EthernetController.hpp"
 
 #include "microcode/Task.hpp"
+#include "timing/AltoTiming.hpp"
 #include "words/Word16.hpp"
 
 
@@ -9,6 +10,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _wakeups(wakeups),
   _hostAddress(hostAddress),
   _transmission(),
+  _carrierSense(),
   _packetTransceiver(scheduler),
   _transceiver(&_packetTransceiver),
   _transceiverSignals(),
@@ -21,6 +23,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _inputBusy(false),
   _countdownWakeup(false),
   _endOfTransmission(false),
+  _deferring(false),
   _transmitting(false),
   _checksumTransmitted(false),
   _dataLate(false),
@@ -32,6 +35,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
 
 void EthernetController::reset() {
   _transmission.connect(this);
+  _carrierSense.connect(this);
   _transceiverSignals.connect(this);
   _countdownWakeupObserver.connect(this);
   _packetTransceiver.attach(&_transceiverSignals);
@@ -128,6 +132,7 @@ void EthernetController::resetInterface() {
   _inGone            = false;
   _outGone           = false;
   _endOfTransmission = false;
+  _deferring         = false;
   _dataLate          = false;
   _writeLatchFull    = false;
   _inputState        = EthernetInputState::RECEIVER_OFF;
@@ -175,15 +180,29 @@ void EthernetController::endTransmission() {
 }
 
 void EthernetController::startTransmitting() {
-  if (isReadyToTransmit()) {
-    _transmitting        = true;
-    _checksumTransmitted = false;
-    transmitWord();
+  if (!isReadyToTransmit()) {
+    return;
   }
+  if (_transceiver->carrier()) {
+    _deferring = true;
+    _scheduler->reschedule(&_carrierSense, AltoTiming::CYCLE_NANOSECONDS);
+    return;
+  }
+  _deferring           = false;
+  _transmitting        = true;
+  _checksumTransmitted = false;
+  transmitWord();
 }
 
 bool EthernetController::isReadyToTransmit() const {
   return _outputBusy && !_transmitting && (_fifo.count() == FIFO_FULL_FOR_OUTPUT || _endOfTransmission);
+}
+
+void EthernetController::senseCarrier() {
+  if (_deferring) {
+    _deferring = false;
+    startTransmitting();
+  }
 }
 
 void EthernetController::transmitWord() {

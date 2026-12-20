@@ -4,6 +4,7 @@
 #include "cpu/EthernetInterface.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "display/MRTWakeupObserver.hpp"
+#include "ethernet/EthernetCarrierSense.hpp"
 #include "ethernet/EthernetCountdownWakeup.hpp"
 #include "ethernet/EthernetWordTransmission.hpp"
 #include "ethernet/EthernetInputState.hpp"
@@ -36,6 +37,7 @@ private:
   PriorityEncoder* const     _wakeups;
   const int                  _hostAddress;
   EthernetWordTransmission   _transmission;
+  EthernetCarrierSense       _carrierSense;
   PacketTransceiver          _packetTransceiver;
   EthernetTransceiver*       _transceiver;
   EthernetTransceiverSignals _transceiverSignals;
@@ -48,6 +50,7 @@ private:
   bool                       _inputBusy;
   bool                       _countdownWakeup;
   bool                       _endOfTransmission;
+  bool                       _deferring;
   bool                       _transmitting;
   bool                       _checksumTransmitted;
   bool                       _dataLate;
@@ -119,6 +122,8 @@ public:
   void startOutput();
 
   void endTransmission();
+
+  void senseCarrier();
 
   void transmitWord();
 

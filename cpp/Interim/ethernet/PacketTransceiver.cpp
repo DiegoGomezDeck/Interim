@@ -30,6 +30,10 @@ void PacketTransceiver::connect(PacketEncapsulation* encapsulation) {
   _encapsulation->registerReceiver(&_packetArrival);
 }
 
+bool PacketTransceiver::carrier() const {
+  return _carrier;
+}
+
 void PacketTransceiver::transmit(unsigned short word) {
   _outgoingPacket.append(word);
 }

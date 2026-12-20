@@ -11,6 +11,8 @@ public:
 
   virtual void attach(EthernetTransceiverObserver* observer) = 0;
 
+  virtual bool carrier() const = 0;
+
   virtual void transmit(unsigned short word) = 0;
 
   virtual void endTransmission() = 0;

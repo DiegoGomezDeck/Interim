@@ -262,6 +262,47 @@ TEST_CASE("EthernetController resetInterface (EPFCT) aborts the encoder's transm
   CHECK_FALSE(controller.operationDone());
 }
 
+TEST_CASE("EthernetController's phase encoder does not start while its transceiver senses carrier: ready, with the FIFO full, it starts in the first cycle carrier is gone (manual 7.2 'The phase encoder will not start up while there is carrier present'; 7.3 EOSFCT 'wait for silence on the Ether')") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  transceiver.setCarrier(true);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO((unsigned short) word);
+  }
+  run(scheduler, 10 * WORD_CYCLES);
+  CHECK(transceiver.words().empty());
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
+  transceiver.setCarrier(false);
+  scheduler.cycle();
+  REQUIRE(transceiver.words().size() == 1);
+  CHECK(transceiver.cycles()[0] == scheduler.cycles());
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController's phase encoder, deferring to carrier, forgets the output EPFCT resets") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  transceiver.setCarrier(true);
+  controller.startOutput();
+  controller.writeOutputFIFO(0123);
+  controller.endTransmission();
+  run(scheduler, WORD_CYCLES);
+  controller.resetInterface();
+  transceiver.setCarrier(false);
+  run(scheduler, 4 * WORD_CYCLES);
+  CHECK(transceiver.words().empty());
+  CHECK(transceiver.aborts() == 0);
+}
+
 TEST_CASE("EthernetController abandons a transmission the interface was reset during (ContrAlto 2)") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
