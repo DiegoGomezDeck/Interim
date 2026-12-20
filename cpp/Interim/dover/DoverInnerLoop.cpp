@@ -8,6 +8,9 @@ void DoverInnerLoop::printRequest(DoverEngine* engine) {
 }
 
 void DoverInnerLoop::endOfCycle(DoverEngine* engine) {
+  if (!engine->sheetRequested()) {
+    engine->runout();
+  }
 }
 
 bool DoverInnerLoop::feedsSheet() const {

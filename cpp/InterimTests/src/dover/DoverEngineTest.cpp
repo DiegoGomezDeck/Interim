@@ -75,3 +75,16 @@ TEST_CASE("DoverEngine raises Count-H, bit 3 of status word 8, from scan-line 31
   CHECK(engine.scanLine());
   CHECK_FALSE(countH(engine));
 }
+
+TEST_CASE("DoverEngine runs out when no PrintRequest comes within a cycle: PrintMode goes off 8 page cycles, 28000 scan-lines, after the last sheet's CS-5, the 7 gratuitous CS-5s and the cycle after the last one, as ContrAlto 2 counts them (Orbit guide 3.2 runout shut-down; ContrAlto 2 DoverROS: 47068000 cycles in the oracle)") {
+  const int   runoutCycles = 8;
+  DoverEngine engine;
+  printRequest(engine);
+  scanLines(engine, BEFORE_CS5);
+  printRequest(engine);
+  scanLines(engine, CYCLE_SCAN_LINES * 2);
+  scanLines(engine, CYCLE_SCAN_LINES * runoutCycles - 1);
+  CHECK(engine.printMode());
+  engine.scanLine();
+  CHECK_FALSE(engine.printMode());
+}

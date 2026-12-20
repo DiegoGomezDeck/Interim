@@ -7,12 +7,14 @@ DoverEngine::DoverEngine() :
   _idle(),
   _coldStart(),
   _innerLoop(),
+  _runout(),
   _state(&_idle),
   _externalCommand1(0),
   _printMode(false),
   _scanLine(0),
   _sheetRequested(false),
-  _countH(false)
+  _countH(false),
+  _runoutCycles(0)
 {
 }
 
@@ -43,6 +45,19 @@ bool DoverEngine::sheetRequested() const {
 
 void DoverEngine::innerLoop() {
   _state = &_innerLoop;
+}
+
+void DoverEngine::runout() {
+  _state        = &_runout;
+  _runoutCycles = 0;
+}
+
+void DoverEngine::gratuitousCycle() {
+  _runoutCycles++;
+  if (_runoutCycles == RUNOUT_CYCLES) {
+    _printMode = false;
+    _state     = &_idle;
+  }
 }
 
 bool DoverEngine::scanLine() {

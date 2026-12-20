@@ -5,6 +5,7 @@
 #include "dover/DoverEngineState.hpp"
 #include "dover/DoverIdle.hpp"
 #include "dover/DoverInnerLoop.hpp"
+#include "dover/DoverRunout.hpp"
 #include "dover/PrintingEngine.hpp"
 
 
@@ -22,16 +23,19 @@ private:
   static const int CYCLE_SCAN_LINES = 3500;
   static const int COUNT_H_LINE     = 3136;
   static const int COUNT_H          = 010000;
+  static const int RUNOUT_CYCLES    = 8;
 
   DoverIdle         _idle;
   DoverColdStart    _coldStart;
   DoverInnerLoop    _innerLoop;
+  DoverRunout       _runout;
   DoverEngineState* _state;
   int               _externalCommand1;
   bool              _printMode;
   int               _scanLine;
   bool              _sheetRequested;
   bool              _countH;
+  int               _runoutCycles;
 
 public:
   DoverEngine();
@@ -49,6 +53,10 @@ public:
   bool sheetRequested() const;
 
   void innerLoop();
+
+  void runout();
+
+  void gratuitousCycle();
 
   unsigned short statusWord(int word) const;
 
