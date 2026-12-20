@@ -31,6 +31,24 @@ TEST_CASE("RunCatalogue sorts the runs by file name, as tools/list-runs.sh lists
   CHECK(catalogue.run(2).file() == "xmsmall.json");
 }
 
+TEST_CASE("RunCatalogue sorts the file names by their UTF-8 bytes as C++ compares them: capitals before small letters and the names not in ASCII after them") {
+  RunFolderFake folder;
+  folder.add("\xF0\x9F\x8E\xAE.json", runNamed("Game controller"));
+  folder.add("\xEF\xBD\x9A.json", runNamed("Fullwidth z"));
+  folder.add("\xC3\xA9.json", runNamed("E acute"));
+  folder.add("z.json", runNamed("Z"));
+  folder.add("games.json", runNamed("Games"));
+  folder.add("Games.json", runNamed("Capital games"));
+  const RunCatalogue catalogue(&folder);
+  REQUIRE(catalogue.size() == 6);
+  CHECK(catalogue.run(0).file() == "Games.json");
+  CHECK(catalogue.run(1).file() == "games.json");
+  CHECK(catalogue.run(2).file() == "z.json");
+  CHECK(catalogue.run(3).file() == "\xC3\xA9.json");
+  CHECK(catalogue.run(4).file() == "\xEF\xBD\x9A.json");
+  CHECK(catalogue.run(5).file() == "\xF0\x9F\x8E\xAE.json");
+}
+
 TEST_CASE("RunCatalogue leaves out the web launcher's index.json, the files that are not .json and the hidden ones") {
   RunFolderFake folder;
   folder.add("index.json", "[\"games.json\"]");

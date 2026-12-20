@@ -37,7 +37,12 @@ std::vector<std::string> RunCatalogue::runFiles(const RunFolder* folder) {
       runs.push_back(fileName);
     }
   }
+#ifdef C_CODE
   std::sort(runs.begin(), runs.end());
+#endif
+#ifdef JAVA_CODE
+  runs.sort(java.util.Comparator.comparing((final String fileName) -> fileName.getBytes(java.nio.charset.StandardCharsets.UTF_8), java.util.Arrays::compareUnsigned));
+#endif
   return runs;
 }
 
