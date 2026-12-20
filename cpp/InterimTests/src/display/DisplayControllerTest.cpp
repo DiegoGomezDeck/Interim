@@ -122,7 +122,7 @@ public:
     return 1;
   }
 
-  int countMRTWakeupsFromDVTToFirstScanline() {
+  int countMRTWakeupsFromDVTToFirstWord() {
     wakeups.removeWakeup(Task::DVT);
     while (!wakeups.hasWakeup(Task::DVT)) {
       wakeups.removeWakeup(Task::MRT);
@@ -131,6 +131,10 @@ public:
     }
     int mrtWakeups = takeMRTWakeup();
     while (!wakeups.hasWakeup(Task::DWT)) {
+      scheduler.cycle();
+      mrtWakeups += takeMRTWakeup();
+    }
+    for (int cycle = FIRST_VISIBLE_CYCLE; cycle < FIRST_WORD_CYCLE; cycle++) {
       scheduler.cycle();
       mrtWakeups += takeMRTWakeup();
     }
@@ -440,13 +444,13 @@ TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (man
   CHECK(rig.wakeups.hasWakeup(Task::DVT));
 }
 
-TEST_CASE("DisplayController wakes MRT 34 times in the even field and 35 in the odd from DVT's wakeup to the first visible scanline, the MRT of the scanline that ends the field included, as DVT runs ahead of it: MRT steps YPOS from DVT's BIAS-Y (AltoIICode3.mu, BIAS 177700 in AltoConsts23.mu) to row 0 of the cursor on the even field's first scanline (manual 4.4; 216339G sheet 7 VBLANKPULSE; Interim 685c2bc 32 and 33)") {
+TEST_CASE("DisplayController wakes MRT 34 times in the even field and 35 in the odd from DVT's wakeup to the first visible word, the MRT of the scanline that ends the field included, as DVT runs ahead of it: MRT steps YPOS from DVT's BIAS-Y (AltoIICode3.mu, BIAS 177700 in AltoConsts23.mu) to row 0 of the cursor on the even field's first scanline (manual 4.4; 216339G sheet 7 VBLANKPULSE; Interim 685c2bc 32 and 33)") {
   const int  evenFieldWakeups = 34;
   const int  oddFieldWakeups  = 35;
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
-  CHECK(rig.countMRTWakeupsFromDVTToFirstScanline() == evenFieldWakeups);
-  CHECK(rig.countMRTWakeupsFromDVTToFirstScanline() == oddFieldWakeups);
+  CHECK(rig.countMRTWakeupsFromDVTToFirstWord() == evenFieldWakeups);
+  CHECK(rig.countMRTWakeupsFromDVTToFirstWord() == oddFieldWakeups);
 }
 
 TEST_CASE("DisplayController wakes DVT 97888 microcycles after the even field's DVT and 98112 after the odd field's, the 437 and 438 scanlines from the start of one vertical blank to the next, as PROM DISPL.A66 blanks HLC 150 to 215 and 1024 to 1091 (216339G sheet 12 a66, a56) and VBLANKPULSE wakes DVT (sheet 7 a19d): 98000 on average, 16.66 ms (manual 4.1, appendix D; Interim 685c2bc 98000 every field, at VSYNC)") {
