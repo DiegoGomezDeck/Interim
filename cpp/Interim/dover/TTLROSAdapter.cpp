@@ -22,6 +22,7 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const
   _pageSyncDelay(0),
   _videoGate(0),
   _scanLine(NO_PAGE_SYNC),
+  _videoLine(NO_VIDEO),
   _lastData(0)
 {
   _lineSync.connect(this);
@@ -109,28 +110,44 @@ void TTLROSAdapter::lineSync() {
   } else if (_scanLine != NO_PAGE_SYNC) {
     _scanLine++;
   }
+  countVideoLine();
   if (sendVideo()) {
     video();
   }
   if (_engine->printMode()) {
     scheduleLineSync();
   } else {
-    _scanLine = NO_PAGE_SYNC;
+    _scanLine  = NO_PAGE_SYNC;
+    _videoLine = NO_VIDEO;
+  }
+}
+
+void TTLROSAdapter::countVideoLine() {
+  if (_scanLine == videoStart()) {
+    _videoLine = 0;
+  } else if (_videoLine != NO_VIDEO) {
+    _videoLine++;
+  }
+  if (_videoLine == videoGateLines()) {
+    _videoLine = NO_VIDEO;
   }
 }
 
 bool TTLROSAdapter::sendVideo() const {
-  return _scanLine >= videoStart() && _scanLine < videoStart() + DOVER_I_LINES * (DELAY_BASE - _videoGate);
+  return _videoLine != NO_VIDEO;
 }
 
 int TTLROSAdapter::videoStart() const {
   return DOVER_I_LINES * (DELAY_BASE - _pageSyncDelay);
 }
 
+int TTLROSAdapter::videoGateLines() const {
+  return DOVER_I_LINES * (DELAY_BASE - _videoGate);
+}
+
 void TTLROSAdapter::video() {
-  const int scanLine = _scanLine - videoStart();
   for (int word = _eip->fa(); word < SCANLINE_WORDS; word++) {
-    _engine->video(scanLine, word, videoData());
+    _engine->video(_videoLine, word, videoData());
   }
 }
 

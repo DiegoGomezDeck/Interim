@@ -50,6 +50,7 @@ private:
   static const int DELAY_BASE         = 4096;
   static const int DOVER_I_LINES      = 4;
   static const int NO_PAGE_SYNC       = -1;
+  static const int NO_VIDEO           = -1;
   static const int LINE_COUNT         = 017;
   static const int LINE_COUNT_SHIFT   = 12;
   static const int SCANLINE_WORDS     = 256;
@@ -70,6 +71,7 @@ private:
   int                         _pageSyncDelay;
   int                         _videoGate;
   int                         _scanLine;
+  int                         _videoLine;
   unsigned short              _lastData;
 
   int scaleBit(int scale, int statusBit) const;
@@ -83,6 +85,10 @@ private:
   int lineCount() const;
 
   int videoStart() const;
+
+  int videoGateLines() const;
+
+  void countVideoLine();
 
   void video();
 

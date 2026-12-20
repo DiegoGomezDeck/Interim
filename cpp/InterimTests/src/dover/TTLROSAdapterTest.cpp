@@ -108,6 +108,31 @@ TEST_CASE("TTLROSAdapter's SendVideo, bit 0 of status word 0, comes on 4*(4096-P
   }
 }
 
+TEST_CASE("TTLROSAdapter keeps SendVideo on its 4*(4096-VideoGate) scan-lines past the next PageSync, as the Dover's image frame starts about 250 ms after CS-5(n) and lasts about 850 ms of a 1000 ms cycle, and Spruce's gate of 3368 scan-lines from 188 ends after CS-5(n+1) (Orbit guide 2.2, 3.2 and figure 3-1)") {
+  const unsigned short    setPageSyncDelay = 056226;
+  const unsigned short    setVideoGate     = 077776;
+  const unsigned short    sendVideo        = 0100000;
+  const int               beforeCS5        = 375;
+  const int               cycleScanLines   = 3500;
+  const int               start            = 3496;
+  const int               gate             = 8;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.command(setPageSyncDelay);
+  adapter.command(setVideoGate);
+  adapter.command(060001);
+  adapter.command(060000);
+  for (int line = 1; line < beforeCS5; line++) {
+    nextScanLine(scheduler);
+  }
+  for (int line = 0; line < cycleScanLines + gate; line++) {
+    nextScanLine(scheduler);
+    CHECK((adapter.statusWord(0) & sendVideo) == (line >= start && line < start + gate ? sendVideo : 0));
+  }
+}
+
 TEST_CASE("TTLROSAdapter counts the ROS's scan-lines in LineCount, bits 0-3 of status word 7, one every 285714 ns with ContrAltoScanLineTiming, PrintMode on or off, so that Spruce's ROSCheck sees the polygon scanning (Orbit guide 2.4; SprucePrinDover.bcpl ROSCheck: 'the low four bits of the line count ... are changing'; ContrAlto 2 DoverROS counts a read of word 7 instead)") {
   const unsigned short    lineCount = 0170000;
   const int               lines     = 17;
