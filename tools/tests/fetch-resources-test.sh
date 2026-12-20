@@ -102,6 +102,11 @@ fakePackFile() {
       echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${source%%:*}"
       return
    fi
+   if [[ "${source}" == tools/* ]]; then
+      tr '\n' '\r' < "${SANDBOX}/${source}"
+      echo
+      return
+   fi
    echo "copydisk ${source}"
 }
 
@@ -650,6 +655,20 @@ PACK_FILES="${CACHE}/pack-files"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/MesaProg.dsk -e MesaFont.strike. ${PACK_FILES}/MesaFont.strike." "assemble_boot_file_packs asks par to extract a file, named after a converted CHM disk and a colon, from that disk"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${PACK_FILES}/MesaFont.strike. SysFont.strike. -rw" "assemble_boot_file_packs inserts the file it extracted from a converted CHM disk, with the name after = if there is one"
 assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with files of a converted CHM disk to its pinned sha256"
+cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+
+mkdir -p "${SANDBOX}/tools/text-boots"
+printf '[Gateway]\nBUFFERS: 20\n' > "${SANDBOX}/tools/text-boots/Host.txt"
+echo "text-boots.dsk44 $(fakeBootFilePack disks/good/os20.16.empty.dsk tools/text-boots/Host.txt | shasum -a 256 | cut -d ' ' -f 1) disks/good/os20.16.empty.dsk tools/text-boots/Host.txt" > "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+rm -f "${SANDBOX}/par-diablo44-calls"
+STATUS=0
+runAssembleBootFilePacks > /dev/null 2>&1 || STATUS=$?
+PACK="${CACHE}/converted-disks/text-boots.dsk44"
+assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/Host.txt Host.txt. -rw" "assemble_boot_file_packs inserts a text file of tools/, named by its path in the repository, with its own name"
+assertEquals "$(od -c "${CACHE}/pack-files/Host.txt" 2>&1)" "$(printf '[Gateway]\rBUFFERS: 20\r' | od -c)" "assemble_boot_file_packs ends the lines of a text file of tools/ with a CR, as Alto text files do"
+assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a text file of tools/ to its pinned sha256"
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
