@@ -38,9 +38,9 @@ private:
 
   int boardAddress(int address, Task task, bool extended) const;
 
-  unsigned int fetchedDoubleWord(int boardAddress) const;
+  unsigned int fetchedDoubleWord(int location) const;
 
-  void store(int boardAddress, unsigned short word);
+  void store(int location, unsigned short word);
 
   static unsigned short wordOf(unsigned int doubleWord, int address);
 

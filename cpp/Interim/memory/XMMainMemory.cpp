@@ -77,13 +77,13 @@ unsigned int XMMainMemory::withWord(unsigned int doubleWord, int address, unsign
   return (address & ODD_WORD) != 0 ? (doubleWord & EVEN_WORD_BITS) | stored : (doubleWord & ODD_WORD_BITS) | stored << Word16::BITS;
 }
 
-unsigned int XMMainMemory::fetchedDoubleWord(int boardAddress) const {
-  return _errorLogic.corrected(_boards.readDoubleWord(boardAddress), _boards.readCheckBits(boardAddress));
+unsigned int XMMainMemory::fetchedDoubleWord(int location) const {
+  return _errorLogic.corrected(_boards.readDoubleWord(location), _boards.readCheckBits(location));
 }
 
-void XMMainMemory::store(int boardAddress, unsigned short word) {
-  const unsigned int doubleWord = withWord(fetchedDoubleWord(boardAddress), boardAddress, word);
-  _boards.writeDoubleWord(boardAddress, doubleWord, HammingCode::checkBits(doubleWord));
+void XMMainMemory::store(int location, unsigned short word) {
+  const unsigned int doubleWord = withWord(fetchedDoubleWord(location), location, word);
+  _boards.writeDoubleWord(location, doubleWord, HammingCode::checkBits(doubleWord));
 }
 
 void XMMainMemory::clearBankRegisters() {
