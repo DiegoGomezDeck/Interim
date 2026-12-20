@@ -3,6 +3,8 @@
 
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class DiabloDrive {
@@ -77,6 +79,10 @@ public:
   unsigned short read(int wordTime) const;
 
   void write(int wordTime, unsigned short word);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

@@ -3,6 +3,7 @@
 #include "disk/DiabloDrive.hpp"
 #include "disk/DiskRecord.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int WORD_TIMES = 347;
@@ -210,4 +211,30 @@ TEST_CASE("DiabloDrive loading another pack commits the sector written on the pa
   CHECK(pack.read(0, 0, 0, DiskRecord::LABEL, 7) == word);
   drive.selectSector(sector1);
   CHECK(otherPack.read(0, 0, 0, DiskRecord::LABEL, 7) == DiskPackFake::word(0, 0, 0, DiskRecord::LABEL, 7));
+}
+
+TEST_CASE("DiabloDrive restored from a snapshot has its arm, head, sector and seek as saved, and the words of the sector under its head, written ones too, which it writes to its own pack when the sector passes") {
+  const int            firstDataWord = 79;
+  const unsigned short written       = 0123456;
+  DiskPackFake         savedPack;
+  DiskPackFake         restoredPack;
+  DiabloDrive          saved;
+  DiabloDrive          restored;
+  saved.loadPack(&savedPack);
+  restored.loadPack(&restoredPack);
+  saved.moveArmTo(5);
+  saved.selectHead(1);
+  saved.selectSector(3);
+  saved.write(firstDataWord, written);
+  saved.startSeek(7);
+  SnapshotCopy::copy(saved, &restored);
+  for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
+    CHECK(restored.read(wordTime) == saved.read(wordTime));
+  }
+  CHECK(restored.cylinder() == 5);
+  CHECK(restored.isSeeking());
+  restored.endSeek();
+  CHECK(restored.cylinder() == 7);
+  CHECK(restoredPack.read(5, 1, 3, DiskRecord::DATA, 255) == written);
+  CHECK(savedPack.read(5, 1, 3, DiskRecord::DATA, 255) != written);
 }

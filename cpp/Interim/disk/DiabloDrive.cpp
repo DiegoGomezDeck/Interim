@@ -175,3 +175,27 @@ void DiabloDrive::commitRecord(DiskRecord record) {
     _pack->write(_cylinder, _head, _sector, record, words - 1 - index, _words[sync + 1 + index]);
   }
 }
+
+void DiabloDrive::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt(_cylinder);
+  writer->writeInt(_destinationCylinder);
+  writer->writeBool(_seeking);
+  writer->writeInt(_head);
+  writer->writeInt(_sector);
+  writer->writeBool(_modified);
+  for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
+    writer->writeWord(_words[wordTime]);
+  }
+}
+
+void DiabloDrive::restoreFrom(SnapshotReader* reader) {
+  _cylinder            = reader->readInt();
+  _destinationCylinder = reader->readInt();
+  _seeking             = reader->readBool();
+  _head                = reader->readInt();
+  _sector              = reader->readInt();
+  _modified            = reader->readBool();
+  for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
+    _words[wordTime] = reader->readWord();
+  }
+}
