@@ -8,11 +8,11 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without `index.json`; a run it
   cannot read is left out and its reason is in `problems()`.
 - `RunJSON` reads a run file (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, flat)
-  into a `Run` with the web's defaults (`Alto II XM`, `1K`, host address 42B, no cable, not featured) and refuses with
-  alto.html's words one that is not JSON, has no `drive0`, names an unknown `system` or `controlRAM`, says a
-  `hostAddress` that is not 1 to 3 octal digits from 1 to 375, an `ethernet` other than `none` (the default) or `udp`,
-  says a `featured` other than true or false, or `commands` that are not a list of objects, each with a `label` and a
-  `text`, both strings and not empty. A
+  into a `Run` with the defaults of every host (`Alto II XM`, `1K`, host address 42B, no cable, not featured) and
+  refuses, in the words both web pages and the iOS app show, one that is not JSON, has no `drive0`, names an unknown
+  `system` or `controlRAM`, says a `hostAddress` that is not 1 to 3 octal digits from 1 to 375, an `ethernet` other
+  than `none` (the default) or `udp`, says a `featured` other than true or false, or `commands` that are not a list of
+  objects, each with a `label` and a `text`, both strings and not empty. A
   `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
   turns into RETURN, so a host types it with its paste.
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them

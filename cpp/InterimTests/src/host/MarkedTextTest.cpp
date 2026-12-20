@@ -25,7 +25,7 @@ TEST_CASE("MarkedText reads a text with no backticks as one plain run") {
   CHECK(MarkedText::runsOf("Boots the Executive.") == std::vector<MarkedRun>{ MarkedRun("Boots the Executive.", false) });
 }
 
-TEST_CASE("MarkedText reads the text between backticks as a command, in a run of code, as the web's MarkedText.js does") {
+TEST_CASE("MarkedText reads the text between backticks as a command, in a run of code, which the web pages show in monospace") {
   const std::vector<MarkedRun> runs = {
     MarkedRun("Type ", false),
     MarkedRun("Pinball", true),
