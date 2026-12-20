@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "platform/CRC32.hpp"
+#include "hashing/CRC32.hpp"
 
 #include <string>
 #include <vector>

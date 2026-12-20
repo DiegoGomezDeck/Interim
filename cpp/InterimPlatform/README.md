@@ -13,7 +13,9 @@ library (files, exceptions).
 - `listing/`: `AltoFileListing` writes the files of an `AltoFileSystem` (`cpp/Interim/filesystem/`) one per line,
   `name,bytes,created,written`, the times as ISO 8601 in UTC or empty when never set, in SysDir's order. `DskLs` is
   the `dsk-ls` command: it lists the `.dsk` it is given, or tells on its error stream how to use it or why it cannot.
-- `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames).
+- `hashing/`: `FNV1a`, the hash that compares a run with ContrAlto 2's (memory, frames); `CRC32` (ISO 3309) and
+  `Adler32` (RFC 1950), the checksums of PNG chunks and zlib streams.
+- `images/`: `PNGEncoder` writes a 1-bit grayscale PNG with stored deflate blocks, no compression library needed.
 - `network/`: `UDPSocket` is a non-blocking IPv4 UDP socket bound to a port, that sends a datagram to an endpoint and
   receives the next one waiting with its source; `PacketDatagram` is the `UDPEncapsulationFrame` datagram of a packet
   and the packet a datagram delivers to a receiver. `UDPEncapsulation` is the `PacketEncapsulation` Adapter over a

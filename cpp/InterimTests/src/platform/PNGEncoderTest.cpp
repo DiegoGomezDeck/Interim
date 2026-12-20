@@ -1,8 +1,8 @@
 #include "doctest.h"
 
-#include "platform/Adler32.hpp"
-#include "platform/CRC32.hpp"
-#include "platform/PNGEncoder.hpp"
+#include "hashing/Adler32.hpp"
+#include "hashing/CRC32.hpp"
+#include "images/PNGEncoder.hpp"
 
 #include <string>
 #include <vector>

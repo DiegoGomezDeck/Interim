@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "platform/Adler32.hpp"
+#include "hashing/Adler32.hpp"
 
 #include <string>
 #include <vector>

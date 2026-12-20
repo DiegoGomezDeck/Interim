@@ -1,6 +1,6 @@
 #include "FrameBufferPNGFile.hpp"
 
-#include "platform/PNGEncoder.hpp"
+#include "images/PNGEncoder.hpp"
 
 #include <fstream>
 #include <stdexcept>

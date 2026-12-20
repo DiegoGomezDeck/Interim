@@ -1,7 +1,7 @@
 #include "PNGEncoder.hpp"
 
-#include "platform/Adler32.hpp"
-#include "platform/CRC32.hpp"
+#include "hashing/Adler32.hpp"
+#include "hashing/CRC32.hpp"
 
 
 const unsigned char PNGEncoder::SIGNATURE[] = { 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n' };

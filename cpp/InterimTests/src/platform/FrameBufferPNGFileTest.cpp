@@ -2,7 +2,7 @@
 
 #include "display/FrameBuffer.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
-#include "platform/PNGEncoder.hpp"
+#include "images/PNGEncoder.hpp"
 
 #include <filesystem>
 #include <fstream>

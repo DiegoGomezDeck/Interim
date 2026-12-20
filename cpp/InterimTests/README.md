@@ -22,7 +22,8 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
 
 - `src/<folder>/<Class>Test.cpp`: the tests, mirroring the folders of `cpp/Interim`.
 - `src/fakes/`: test doubles shared by several tests. `src/platform/`: the tests of `cpp/InterimPlatform`
-  (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1), and the PNG writer the acceptance tests use (`FrameBufferPNGFile`, `PNGEncoder`).
+  (`PROMImageFiles`, `DiskPackFile`, `UDPEncapsulation` over 127.0.0.1, `PNGEncoder`), and the PNG file the acceptance
+  tests write (`FrameBufferPNGFile`).
 - `src/host/`: the tests of `cpp/InterimHost`, and `src/shared/` those of `cpp/InterimShared`. The Emscripten host's
   doctest suite builds both, so they also run in Chrome (`./test-wasm.sh`).
 - `src/acceptance/`: tests on the real Alto II PROM images, in doctest's `acceptance` suite (`TEST_SUITE_BEGIN`). The
