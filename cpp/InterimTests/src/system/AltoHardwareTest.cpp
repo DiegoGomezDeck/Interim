@@ -500,6 +500,19 @@ TEST_CASE("AltoHardware connects an Orbit board on request: after a boot with RM
   CHECK(alto.processor().registers().m()   == word);
 }
 
+TEST_CASE("AltoHardware without an Orbit board, as the standard Alto: after the same boot the emulator's STARTF with AC0 4 signals no device and task 1 never runs (manual 1.0 options, appendix C)") {
+  MicroInstructionMemoryFake      microcode;
+  const AllOnesConstantMemoryFake constants;
+  IOAreaFake                      devices;
+  XMMainMemory                    mainMemory(&devices);
+  storeOrbitBoot(&microcode);
+  AltoHardware                          alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  loadOrbitBoot(&alto, fromR(R_WORD) | LOAD_L_BIT | ORBIT_RAM_START);
+  alto.run(ORBIT_START_CYCLES);
+  CHECK(alto.processor().currentTask() != Task::ORBIT);
+  CHECK_FALSE(alto.isHalted());
+}
+
 TEST_CASE("AltoHardware connects the disk controller: its reset wakes KSEC, as RESET' sets STSKENA, so the TASK of the first microinstruction switches to it") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;
