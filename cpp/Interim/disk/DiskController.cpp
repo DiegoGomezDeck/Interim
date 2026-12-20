@@ -359,10 +359,16 @@ DiskSeekEnd* DiskController::seekEndOf(const DiabloDrive* seekingDrive) {
 
 void DiskController::spinDisk() {
   const bool wakeup = !_wdinhib && isBitCounting();
-  transferWord();
+  if (rwGates()) {
+    transferWord();
+  }
   if (wakeup) {
     _scheduler->reschedule(&_wakekwdtTime, WAKEKWD_NANOSECONDS);
   }
+}
+
+bool DiskController::rwGates() const {
+  return !stskena() && (_kstat & FATAL_ERRORS) == 0;
 }
 
 void DiskController::transferWord() {

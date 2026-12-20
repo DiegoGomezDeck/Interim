@@ -476,6 +476,45 @@ TEST_CASE("DiskController with WFFO 0 holds the bit counter until the sync word:
   CHECK(firstWordRead(scheduler, controller) == DiskPackFake::word(0, 0, sector1, DiskRecord::HEADER, lastWord));
 }
 
+TEST_CASE("DiskController reads no word while a fatal error is latched, as RDGATE and WRTGATE need KFER' (216389H sheet 14): after a STROBE to cylinder 203 has latched SEEKFAIL, a read of the sector gets nothing, where ContrAlto 2 reads its header") {
+  const unsigned short cylinder203 = 203 << 3;
+  const unsigned short sendadr     = 02000;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(cylinder203);
+  controller.strobe();
+  controller.loadKDATA(0);
+  CHECK(firstWordRead(scheduler, controller) == 0);
+}
+
+TEST_CASE("DiskController reads no word while KSEC's wakeup is pending, as RDGATE and WRTGATE need WAKEKST' (216389H sheet 14): with KSEC awake through a CLRSTAT that clears the DATALATE its lateness latched, the rest of the sector reads nothing, where ContrAlto 2 reads its header") {
+  const int            seclateCycle = 507;
+  const int            sector2Cycle = 19608;
+  const unsigned short readAll      = 0;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.loadKCOMM(readAll);
+  run(scheduler, seclateCycle);
+  controller.clrstat();
+  bool read = false;
+  for (int cycle = seclateCycle; cycle < sector2Cycle - 1; cycle++) {
+    scheduler.cycle();
+    read = read || controller.kdata() != 0;
+  }
+  CHECK(wakeups.hasWakeup(Task::KSEC));
+  CHECK_FALSE(read);
+}
+
 TEST_CASE("DiskController KADR_ selects the head that KDATA[13] holds, as the manual's KADR_ says") {
   const int            head1    = 1;
   const int            sector1  = 1;
@@ -1122,10 +1161,11 @@ TEST_CASE("DiskController reads the pack in DP1 once KADR_ selects it with KDATA
   controller.loadPack(DiskUnit::DP0, &pack0);
   controller.loadPack(DiskUnit::DP1, &pack1);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
+  controller.blockKSEC();
   controller.loadKDATA(a14);
   controller.loadKADR(0);
-  run(scheduler, sector2Cycle - 1);
+  run(scheduler, sector2Cycle - KSEC_WAKEUP_CYCLE);
   CHECK(firstWordRead(scheduler, controller) == dp1Word);
 }
 
@@ -1236,10 +1276,11 @@ TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it sele
   controller.loadPack(DiskUnit::DP0, &pack0);
   controller.loadPack(DiskUnit::DP1, &pack1);
   controller.reset();
-  scheduler.cycle();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
+  controller.blockKSEC();
   controller.loadKDATA(a13a14);
   controller.loadKADR(0);
-  run(scheduler, sector2Cycle - 1);
+  run(scheduler, sector2Cycle - KSEC_WAKEUP_CYCLE);
   CHECK(firstWordRead(scheduler, controller) == dp1Head1Word);
 }
 

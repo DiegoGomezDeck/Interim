@@ -121,6 +121,8 @@ private:
 
   void spinDisk();
 
+  bool rwGates() const;
+
   void transferWord();
 
   void writeWord();
