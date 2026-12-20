@@ -251,7 +251,11 @@ void EthernetController::endInput() {
   _inputState      = EthernetInputState::RECEIVER_DONE;
   _inputPollActive = false;
   _incomingPacket.clear();
-  wakeEther();
+  if (_fifo.count() < FIFO_WAKEUP_WORDS) {
+    goInputGone();
+  } else {
+    wakeEther();
+  }
 }
 
 void EthernetController::goInputGone() {
