@@ -68,6 +68,7 @@ void DiskController::reset() {
   _drive1SeekEnd.connect(this, DiskUnit::DP1);
   _strobonTime.connect(this);
   setSTSKENA();
+  sampleREADY();
   _scheduler->schedule(&_sectorPulse, 0);
 }
 
@@ -92,6 +93,7 @@ void DiskController::loadKADR(unsigned short bus) {
   _selectedDrive   = drive(A_14.isSetIn(_kdata) ? DiskUnit::DP1 : DiskUnit::DP0);
   _selectedDrive->selectHead(DiskAddress::fromRDA(_kdata).head());
   _restore         = A_15.isSetIn(_kdata);
+  sampleREADY();
 }
 
 void DiskController::loadKCOMM(unsigned short bus) {
@@ -109,6 +111,13 @@ void DiskController::loadKCOMM(unsigned short bus) {
 void DiskController::clrstat() {
   clearKSTAT(ERROR_LATCHES);
   _seclate = false;
+  sampleREADY();
+}
+
+void DiskController::sampleREADY() {
+  if (!_selectedDrive->isLoaded()) {
+    setKSTAT(NOTRDY);
+  }
 }
 
 void DiskController::loadKSTAT(unsigned short bus) {
@@ -260,11 +269,6 @@ void DiskController::nextSector() {
   _sectorWordTime  = 0;
   _syncWordWritten = false;
   _inputData       = 0;
-  if (_selectedDrive->isLoaded()) {
-    clearKSTAT(NOTRDY);
-  } else {
-    setKSTAT(NOTRDY);
-  }
   _selectedDrive->selectSector(_sector);
 }
 

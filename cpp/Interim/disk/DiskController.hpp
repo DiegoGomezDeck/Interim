@@ -96,6 +96,8 @@ private:
 
   void clearKSTAT(unsigned short bits);
 
+  void sampleREADY();
+
   void setSTSKENA();
 
   void nextSector();

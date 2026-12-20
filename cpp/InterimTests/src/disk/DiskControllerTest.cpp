@@ -110,13 +110,15 @@ TEST_CASE("DiskController keeps DATALATE clear when KSEC runs within 86 us of th
   CHECK((controller.kstat() & dataLate) == 0);
 }
 
-TEST_CASE("DiskController keeps DATALATE through the next sector pulse until CLRSTAT, as SEQERR's latch A45 section 2 has only CLRSTAT' at its S' and no sector mark input (216389H sheet 11, sheet 17): KSTAT 27460B after the pulse at the end of cycle 19608, 27400B after CLRSTAT, diverging from ContrAlto 2's DATALATE cleared at each sector pulse") {
+TEST_CASE("DiskController keeps DATALATE through the next sector pulse until CLRSTAT, as SEQERR's latch A45 section 2 has only CLRSTAT' at its S' and no sector mark input (216389H sheet 11, sheet 17): with a pack in DP0, KSTAT 27420B after the pulse at the end of cycle 19608, 27400B after CLRSTAT, diverging from ContrAlto 2's DATALATE cleared at each sector pulse") {
   const int            sector2Cycle    = 19608;
-  const unsigned short sector2DataLate = 027460;
+  const unsigned short sector2DataLate = 027420;
   const unsigned short sector2Clear    = 027400;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   run(scheduler, sector2Cycle);
   CHECK(controller.kstat() == sector2DataLate);
@@ -625,18 +627,26 @@ TEST_CASE("DiskController KSEC's BLOCK removes KSEC's wakeup") {
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("DiskController CLRSTAT resets the error latches: SEEKFAIL, NOTRDY, DATALATE and CHSM (S[13]); the sector number and S[4-7] stay") {
+TEST_CASE("DiskController CLRSTAT resets the error latches: SEEKFAIL, NOTRDY, DATALATE and CHSM (S[13]); the sector number and S[4-7] stay: KSTAT 17660B after a STROBE to DP1 with no pack, 17400B after KADR_ selects DP0 with its pack again and CLRSTAT, as KSEC's COMM3 does KADR_ before STROB's CLRSTAT (AltoIICode3.mu)") {
   const int            seclateCycle = 507;
+  const unsigned short a14          = 02;
   const unsigned short sendadr      = 022000;
+  const unsigned short sector1Error = 017660;
   const unsigned short sector1Clear = 017400;
+  DiskPackFake         pack;
   Scheduler            scheduler;
   PriorityEncoder      wakeups;
   DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
   controller.reset();
   run(scheduler, seclateCycle);
   controller.loadKCOMM(sendadr);
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
   controller.strobe();
-  CHECK(controller.kstat() == 017660);
+  CHECK(controller.kstat() == sector1Error);
+  controller.loadKDATA(0);
+  controller.loadKADR(0);
   controller.clrstat();
   CHECK(controller.kstat() == sector1Clear);
 }
@@ -902,4 +912,40 @@ TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it sele
   controller.loadKADR(0);
   run(scheduler, sector2Cycle - 1);
   CHECK(firstWordRead(scheduler, controller) == dp1Head1Word);
+}
+
+TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selecting a drive that is not ready and holds it through the sector pulses until CLRSTAT, as A45 section 1 samples READY' at every SYSCLKA' and only CLRSTAT' clears it (216389H sheet 11): KSTAT 17440B right after KADR_ selects DP1 with no pack, 27440B after the pulse at the end of cycle 19608 with DP0 selected again, 27400B after CLRSTAT, diverging from ContrAlto 2's NOTRDY recomputed at each pulse, 17400B and 27400B") {
+  const unsigned short a14             = 02;
+  const int            sector2Cycle    = 19608;
+  const unsigned short sector1NotReady = 017440;
+  const unsigned short sector2NotReady = 027440;
+  const unsigned short sector2Clear    = 027400;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  scheduler.cycle();
+  controller.disableSeclate();
+  controller.loadKDATA(a14);
+  controller.loadKADR(0);
+  CHECK(controller.kstat() == sector1NotReady);
+  controller.loadKDATA(0);
+  controller.loadKADR(0);
+  run(scheduler, sector2Cycle - 1);
+  CHECK(controller.kstat() == sector2NotReady);
+  controller.clrstat();
+  CHECK(controller.kstat() == sector2Clear);
+}
+
+TEST_CASE("DiskController CLRSTAT leaves NOTRDY set while the selected drive is not ready, as A45 section 1 sets again at the next SYSCLKA' from READY' (216389H sheet 11): KSTAT 17440B after CLRSTAT with no pack, diverging from ContrAlto 2's 17400B until the next pulse") {
+  const unsigned short sector1NotReady = 017440;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.reset();
+  scheduler.cycle();
+  controller.clrstat();
+  CHECK(controller.kstat() == sector1NotReady);
 }
