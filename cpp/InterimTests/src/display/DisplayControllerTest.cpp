@@ -318,6 +318,19 @@ TEST_CASE("DisplayController SETMODE takes effect at the next scanline: BUS[0] l
   CHECK(rig.frame().word(secondLine, FrameBuffer::SCANLINE_WORDS - 1) == 0177777);
 }
 
+TEST_CASE("DisplayController shows the field's first scanline in the mode SETMODE loaded in the vertical blank, as DHT does when VBLANKPULSE wakes it: every CLRBUF, those of the vertical blank scanlines too, copies the mode latch a47 into a34c (216339G sheet 9 a47, a34c WE2' = CLRBUF'; sheet 7) (Interim 685c2bc showed it in the last scanline's mode)") {
+  const unsigned short whiteOnBlack = 040000;
+  const unsigned short black        = 0177777;
+  const int            firstLine    = 0;
+  DisplayRig           rig;
+  rig.runTo(FIRST_FIELD_END_CYCLE);
+  rig.controller.setmode(whiteOnBlack);
+  rig.runTo(SECOND_FIELD_VISIBLE_CYCLE - FIRST_FIELD_END_CYCLE);
+  rig.runToNextScanline();
+  CHECK(rig.frame().word(firstLine, 0) == black);
+  CHECK(rig.frame().word(firstLine, FrameBuffer::SCANLINE_WORDS - 1) == black);
+}
+
 TEST_CASE("DisplayController draws the cursor at the end of the scanline: CSR_ bits at the X that XPREG_ loaded complemented, both latched at the horizontal blank; only the first load of each per scanline counts") {
   const int            x            = 40;
   const unsigned short cursor       = 0177777;

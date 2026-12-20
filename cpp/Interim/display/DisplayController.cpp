@@ -121,6 +121,7 @@ void DisplayController::wakeMRT() {
 void DisplayController::verticalBlankScanline(long long skew) {
   _blankScanlines++;
   wakeMRT();
+  latchMode();
   if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
     endVerticalBlank(skew);
   } else {
