@@ -143,6 +143,8 @@
       var FIRST_HOST         = "1";
       var LAST_HOST          = "375";
       var STANDARD_HOST      = "42";
+      var CABLES             = ["none", "udp"];
+      var UDP_CABLE          = "udp";
       var NO_RUN             = { system: STANDARD_SYSTEM, controlRAM: STANDARD_CRAM, hostAddress: parseInt(STANDARD_HOST, OCTAL), commands: [] };
       var NO_RUN_TEXT        = "No run: choose one in Runs…, or open one from your computer with Open run….";
       var NO_PACK            = "none";
@@ -338,6 +340,12 @@
         }
         if (json.controlRAM !== undefined && CONTROL_RAMS.indexOf(json.controlRAM) < 0) {
           throw new Error("the run " + source + " says controlRAM " + JSON.stringify(json.controlRAM) + ": it is " + CONTROL_RAMS.map(JSON.stringify).join(" or "));
+        }
+        if (json.ethernet !== undefined && CABLES.indexOf(json.ethernet) < 0) {
+          throw new Error("the run " + source + " says ethernet " + JSON.stringify(json.ethernet) + ": it is " + CABLES.map(JSON.stringify).join(" or "));
+        }
+        if (json.ethernet === UDP_CABLE) {
+          throw new Error("the run " + source + " says ethernet " + JSON.stringify(json.ethernet) + ": a browser has no UDP, so the web cannot plug its Alto into the UDP cable");
         }
         var hostAddress = hostAddressOf(json, source);
         var commands    = commandsOf(json, source);

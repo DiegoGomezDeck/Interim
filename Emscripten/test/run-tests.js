@@ -1344,6 +1344,28 @@ async function testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, o
   await context.close();
 }
 
+async function testAppRefusesARunOnTheUDPCable(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-'));
+  const cabled = path.join(folder, 'cabled.json');
+  const tcp    = path.join(folder, 'tcp.json');
+  fs.writeFileSync(cabled, JSON.stringify({ name: 'Cabled', ethernet: 'udp', drive0: null }));
+  fs.writeFileSync(tcp, JSON.stringify({ name: 'TCP', ethernet: 'tcp', drive0: null }));
+  await openARunFromMyComputer(page, cabled);
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('cabled.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const cabledStatus = await page.textContent('#altoStatus');
+  await openARunFromMyComputer(page, tcp);
+  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('tcp.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const tcpStatus = await page.textContent('#altoStatus');
+  report.check('app: refuses a run whose Alto is plugged into the UDP cable, saying a browser has no UDP',
+        cabledStatus === 'Not started: the run cabled.json says ethernet "udp": a browser has no UDP, so the web cannot plug its Alto into the UDP cable', JSON.stringify(cabledStatus));
+  report.check('app: refuses an ethernet RunJSON refuses, with its words',
+        tcpStatus === 'Not started: the run tcp.json says ethernet "tcp": it is "none" or "udp"', JSON.stringify(tcpStatus));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function hostAddressStarted(page, run) {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'host.json');
   fs.writeFileSync(file, JSON.stringify(run));
@@ -2221,6 +2243,7 @@ function independentChecks(browser, origin, long) {
     report => testEveryPageKeepsItsTextsOffTheDesktop(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin),
+    report => testAppRefusesARunOnTheUDPCable(report, browser, origin),
     report => testAppStartsTheAltoWithTheHostAddressOfItsRun(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
     report => testAppBootsTheRunOfTheURL(report, browser, origin),
