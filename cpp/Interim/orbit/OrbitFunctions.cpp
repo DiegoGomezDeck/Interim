@@ -9,7 +9,10 @@ OrbitFunctions::OrbitFunctions(OrbitController* orbit) :
 }
 
 bool OrbitFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return false;
+  const SpecialFunction1 f1         = instruction.f1();
+  const bool             f1Emulated = !instruction.hasTaskSpecificF1() || f1 == ORBITDWC || f1 == ORBITDBCWID || f1 == ORBITDATA || f1 == ORBITSTATUS;
+  const bool             f2Emulated = !instruction.hasTaskSpecificF2() || instruction.f2() != UNDECODED_F2;
+  return !instruction.hasTaskSpecificBS() && f1Emulated && f2Emulated;
 }
 
 int OrbitFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {

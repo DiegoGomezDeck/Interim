@@ -12,13 +12,56 @@
 #include "timing/Scheduler.hpp"
 
 
+static const int            BS_OFFSET = 20;
 static const int            F1_OFFSET = 16;
+static const int            F2_OFFSET = 12;
 static const unsigned short RESET     = 1;
 static const int            NEXT_7    = 4;
 static const int            NONE      = 0;
 
+static MicroInstruction withBS(BusSource bs) {
+  return MicroInstruction((unsigned int) bs << BS_OFFSET);
+}
+
+static MicroInstruction withF2(SpecialFunction2 f2) {
+  return MicroInstruction((unsigned int) f2 << F2_OFFSET);
+}
+
 static MicroInstruction withF1(SpecialFunction1 f1) {
   return MicroInstruction((unsigned int) f1 << F1_OFFSET);
+}
+
+TEST_CASE("OrbitFunctions names the Orbit task's functions with their codes of orbitmc.mu and the Orbit guide's figure 1-6") {
+  CHECK((int) OrbitFunctions::ORBITDWC       == 014);
+  CHECK((int) OrbitFunctions::ORBITDBCWID    == 015);
+  CHECK((int) OrbitFunctions::ORBITDATA      == 016);
+  CHECK((int) OrbitFunctions::ORBITSTATUS    == 017);
+  CHECK((int) OrbitFunctions::ORBITDBCWIDSET == 010);
+  CHECK((int) OrbitFunctions::ORBITXY        == 011);
+  CHECK((int) OrbitFunctions::ORBITHEIGHT    == 012);
+  CHECK((int) OrbitFunctions::ORBITFONT      == 013);
+  CHECK((int) OrbitFunctions::ORBITINK       == 014);
+  CHECK((int) OrbitFunctions::ORBITCONTROL   == 015);
+  CHECK((int) OrbitFunctions::ORBITROSCMD    == 016);
+}
+
+TEST_CASE("OrbitFunctions emulates F1 14B to 17B, OrbitBlock (F1 3) and F2 10B to 16B, and refuses the rest of the Orbit task's functions: its bus sources, F1 10B to 13B, which only a RAM-related task has, and F2 17B (Orbit guide 1.9 and figure 1-6)") {
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit(&scheduler, &wakeups, &ros);
+  OrbitFunctions  functions(&orbit);
+  CHECK(functions.isEmulated(withF1(OrbitFunctions::ORBITDWC)));
+  CHECK(functions.isEmulated(withF1(OrbitFunctions::ORBITSTATUS)));
+  CHECK(functions.isEmulated(withF1(SpecialFunction1::BLOCK)));
+  CHECK(functions.isEmulated(withF2(OrbitFunctions::ORBITDBCWIDSET)));
+  CHECK(functions.isEmulated(withF2(OrbitFunctions::ORBITROSCMD)));
+  CHECK(functions.isEmulated(withF1(SpecialFunction1::NONE)));
+  CHECK_FALSE(functions.isEmulated(withBS(BusSource::TASK_SPECIFIC_3)));
+  CHECK_FALSE(functions.isEmulated(withBS(BusSource::TASK_SPECIFIC_4)));
+  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_10)));
+  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_13)));
+  CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_17)));
 }
 
 TEST_CASE("OrbitFunctions puts OrbitStatus, F1 17B, on the BUS by AND and answers NEXT[7], modifier 4, while IACS is off (Orbit guide 1.9 and figure 1-6; orbitmc.mu ORBITSTATUS)") {
