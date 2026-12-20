@@ -108,3 +108,18 @@ void TridentDrive::rezero() {
 void TridentDrive::resetDeviceCheck() {
   _deviceCheck = false;
 }
+
+void TridentDrive::selectHead() {
+  if (!isLoaded()) {
+    _deviceCheck = true;
+  }
+}
+
+void TridentDrive::resetHeadRegister() {
+  _head = 0;
+}
+
+void TridentDrive::resetErrors() {
+  _deviceCheck  = false;
+  _headOverflow = false;
+}

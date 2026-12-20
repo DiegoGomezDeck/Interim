@@ -171,3 +171,36 @@ TEST_CASE("TridentDrive's Rezero selects head 0, clears Device Check and seeks c
   CHECK(drive.cylinder() == 0);
   CHECK_FALSE(drive.isNotReady());
 }
+
+TEST_CASE("TridentDrive's Head Select raises Device Check with no pack and leaves a loaded drive as it is (ContrAlto 2; T-300 Theory of Operations 3-13 via ContrAlto 2)") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    empty(&scheduler);
+  TridentDrive    loaded(&scheduler);
+  loaded.loadPack(&pack);
+  empty.selectHead();
+  loaded.selectHead();
+  CHECK(empty.hasDeviceCheck());
+  CHECK_FALSE(loaded.hasDeviceCheck());
+}
+
+TEST_CASE("TridentDrive's Reset Head Register selects head 0") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setHead(3);
+  drive.resetHeadRegister();
+  CHECK(drive.head() == 0);
+}
+
+TEST_CASE("TridentDrive's errors reset clears Head Overflow and Device Check, as the TriCon's RESET 'CLR ERRORS' (TriConBody.mu)") {
+  Scheduler       scheduler;
+  TridentPackFake pack(TridentGeometry::T80);
+  TridentDrive    drive(&scheduler);
+  drive.loadPack(&pack);
+  drive.setHead(5);
+  drive.resetErrors();
+  CHECK_FALSE(drive.hasHeadOverflow());
+  CHECK_FALSE(drive.hasDeviceCheck());
+}

@@ -57,6 +57,12 @@ public:
 
   void resetDeviceCheck();
 
+  void selectHead();
+
+  void resetHeadRegister();
+
+  void resetErrors();
+
 };
 
 
