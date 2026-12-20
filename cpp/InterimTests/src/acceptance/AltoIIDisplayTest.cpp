@@ -45,10 +45,10 @@ static int blackPixels(const FrameBuffer& frame, int width, int height) {
   return black;
 }
 
-TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Executive is up and the screen shows, in Gacha12, its banner, \"Alto Executive/12\" and \"OS Version 18/16\", and its 16x16 arrow cursor, 51 black pixels, at its left edge 4 scanlines down: DVT wakes at the beginning of vertical retrace (manual 4.2), so MRT steps YPOS, BIAS-Y as DVT sets it (AltoIICode3.mu), 2 times less before the first visible scanline than if DVT woke as the field ends; written to build/InterimTests/display.png" * doctest::skip(WITHOUT_XMSMALL)) {
+TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Executive is up and the screen shows, in Gacha12, its banner, \"Alto Executive/12\" and \"OS Version 18/16\", and its 16x16 arrow cursor, 51 black pixels, its tip on the top scanline at its left edge, cursor Y 0 on the top row (manual 4.4): DVT wakes at the beginning of vertical retrace (manual 4.2), with VBLANKPULSE (216339G sheet 7 a19d), so MRT steps YPOS, BIAS-Y as DVT sets it (AltoIICode3.mu, BIAS 177700 in AltoConsts23.mu), 34 times before the even field's first visible scanline, as unpatched ContrAlto 2 shows it (Interim 685c2bc 4 scanlines down); written to build/InterimTests/display.png" * doctest::skip(WITHOUT_XMSMALL)) {
   const int                 cycles       = 60000000;
   const int                 cursorSide   = 16;
-  const int                 cursorTop    = 4;
+  const int                 cursorTop    = 0;
   const int                 cursorPixels = 51;
   const ALFont              gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
   const PROMImageFiles      proms(AltoIIPROMs::folder());
@@ -74,7 +74,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const ScreenText screen(alto.frameBuffer(), gacha12);
   CHECK(screen.shows("Alto Executive/12"));
   CHECK(screen.shows("OS Version 18/16"));
-  CHECK(blackPixels(alto.frameBuffer(), cursorSide, cursorTop) == 0);
+  CHECK(alto.frameBuffer().isBlack(0, cursorTop));
   CHECK(blackPixels(alto.frameBuffer(), cursorSide, cursorTop + cursorSide) == cursorPixels);
   CHECK(blackPixels(alto.frameBuffer(), FrameBuffer::WIDTH, FrameBuffer::HEIGHT) > cursorPixels);
   CHECK(std::filesystem::is_regular_file(png));

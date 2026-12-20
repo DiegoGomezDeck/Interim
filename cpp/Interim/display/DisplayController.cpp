@@ -206,7 +206,7 @@ void DisplayController::endScanline(long long skew) {
 
 void DisplayController::startField(long long skew) {
   _evenField = !_evenField;
-  _scheduler->schedule(&_verticalSync, verticalSyncNanoseconds() - skew);
+  _wakeups->assertWakeup(Task::DVT);
   _wakeups->removeWakeup(Task::DHT);
   _wakeups->removeWakeup(Task::DWT);
   _scanline       = _evenField ? 0 : 1;
