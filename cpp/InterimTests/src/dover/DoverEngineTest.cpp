@@ -88,3 +88,19 @@ TEST_CASE("DoverEngine runs out when no PrintRequest comes within a cycle: Print
   engine.scanLine();
   CHECK_FALSE(engine.printMode());
 }
+
+TEST_CASE("DoverEngine feeds a sheet again when a PrintRequest comes during the runout: the cycle after the next CS-5 raises Count-H, and PrintMode stays on (Orbit guide 3.2: 'the first CS-5 after your PrintRequest will be blessed with a corresponding sheet of paper'; ContrAlto 2 DoverROS feeds it in the current cycle)") {
+  const int   runoutCycles = 8;
+  DoverEngine engine;
+  printRequest(engine);
+  scanLines(engine, BEFORE_CS5);
+  printRequest(engine);
+  scanLines(engine, CYCLE_SCAN_LINES * 2);
+  printRequest(engine);
+  scanLines(engine, CYCLE_SCAN_LINES - 1);
+  CHECK_FALSE(countH(engine));
+  scanLines(engine, CYCLE_SCAN_LINES);
+  CHECK(countH(engine));
+  scanLines(engine, CYCLE_SCAN_LINES * runoutCycles);
+  CHECK(engine.printMode());
+}
