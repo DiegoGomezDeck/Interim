@@ -10,6 +10,7 @@
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
+#include "fakes/TridentPackFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
@@ -17,6 +18,7 @@
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
+#include "trident/TridentGeometry.hpp"
 
 #include <vector>
 
@@ -29,6 +31,7 @@ static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 static const int NOVA_PC      = 6;
 
 static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+static const unsigned short NOT_ON_LINE_OR_READY = 0006000;
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            STARTF_FROM_R5       = 5;
 static const int            TRIDENT_START_CYCLES = 12;
@@ -149,4 +152,21 @@ TEST_CASE("AltoHardwareActivity connects a Trident board and keeps counting the 
   alto.run(TRIDENT_START_CYCLES);
   CHECK(alto.processor().currentTask() == Task::TRIDENT_OUTPUT);
   CHECK(activity.taskCycles(Task::TRIDENT_OUTPUT) > 0);
+}
+
+TEST_CASE("AltoHardwareActivity loads a Trident pack into a drive of the Trident board: STATUS in task 3 shows drive 0 on line and ready") {
+  const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
+  const ZeroConstantMemoryFake            constants;
+  InputDevices                            devices;
+  AudioDAC                                dac(&devices);
+  XMMainMemory                            mainMemory(&dac);
+  TridentPackFake                         pack(TridentGeometry::T80);
+  AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareActivity                    activity(&alto);
+  activity.connectTrident();
+  activity.loadTridentPack(0, &pack);
+  alto.loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);
+  alto.run(TRIDENT_START_CYCLES);
+  CHECK(alto.processor().currentTask()                          == Task::TRIDENT_OUTPUT);
+  CHECK((alto.processor().registers().l() & NOT_ON_LINE_OR_READY) == 0);
 }

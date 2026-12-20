@@ -52,6 +52,10 @@ void AltoHardwareActivity::connectTrident() {
   count(Task::TRIDENT_INPUT);
 }
 
+void AltoHardwareActivity::loadTridentPack(int drive, TridentPack* pack) {
+  _alto->loadTridentPack(drive, pack);
+}
+
 void AltoHardwareActivity::connectAudioSink(AudioDAC* dac, AudioSink* sink) {
   delete _countingSink;
   _countingSink = new CountingAudioSink(sink, &_audio);

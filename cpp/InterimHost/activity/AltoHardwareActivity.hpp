@@ -14,6 +14,7 @@
 #include "disk/DiskUnit.hpp"
 #include "microcode/Task.hpp"
 #include "system/AltoHardware.hpp"
+#include "trident/TridentPack.hpp"
 
 #include <vector>
 
@@ -49,6 +50,8 @@ public:
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   void connectTrident();
+
+  void loadTridentPack(int drive, TridentPack* pack);
 
   void connectAudioSink(AudioDAC* dac, AudioSink* sink);
 
