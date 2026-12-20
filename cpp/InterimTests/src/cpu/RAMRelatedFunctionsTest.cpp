@@ -50,7 +50,7 @@ TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the SWMODE it 
   CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::RAM0);
 }
 
-TEST_CASE("RAMRelatedFunctions restored from a snapshot takes the system clock stop and completes the WRTRAM it was saved with") {
+TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the WRTRAM it was saved with and then takes the system clock stop, as NxtClkInh stretches the microinstruction after it (217812E CRAM3K sh.8)") {
   const unsigned short  high = 0132;
   const unsigned short  low  = 0100325;
   ControlRAM            rom0(&ONE_K_RAM);
@@ -60,12 +60,29 @@ TEST_CASE("RAMRelatedFunctions restored from a snapshot takes the system clock s
   RAMRelatedFunctions   restored(&ram0, &banks);
   saved.executeF1(RAMRelatedFunctions::WRTRAM, 0);
   SnapshotCopy::copy(saved, &restored);
-  CHECK(restored.takesSystemClockStop());
+  CHECK(!restored.takesSystemClockStop());
   restored.completeWRTRAM(high, low);
   CHECK(ram0.read(0).next() == 0325);
+  CHECK(restored.takesSystemClockStop());
 }
 
-TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the RDRAM it was saved with") {
+TEST_CASE("RAMRelatedFunctions restored from a snapshot taken after it spent its system clock stop in a memory wait completes the WRTRAM it was saved with and takes no other stop (217812E CRAM3K sh.8)") {
+  const unsigned short  high = 0132;
+  const unsigned short  low  = 0100325;
+  ControlRAM            rom0(&ONE_K_RAM);
+  ControlRAM            ram0(&ONE_K_RAM);
+  MicroInstructionBanks banks(&rom0, &ram0, &ONE_K_RAM);
+  RAMRelatedFunctions   saved(&ram0, &banks);
+  RAMRelatedFunctions   restored(&ram0, &banks);
+  saved.executeF1(RAMRelatedFunctions::WRTRAM, 0);
+  REQUIRE(saved.spendsSystemClockStopInMemoryWait());
+  SnapshotCopy::copy(saved, &restored);
+  restored.completeWRTRAM(high, low);
+  CHECK(ram0.read(0).next() == 0325);
+  CHECK(!restored.takesSystemClockStop());
+}
+
+TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the RDRAM it was saved with and then takes the system clock stop (217812E CRAM3K sh.8)") {
   const unsigned short  bus = 0177777;
   const int             mpc = 0;
   ControlRAM            rom0(&ONE_K_RAM);
@@ -75,6 +92,7 @@ TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the RDRAM it w
   RAMRelatedFunctions   restored(&ram0, &banks);
   saved.executeF1(RAMRelatedFunctions::RDRAM, 0);
   SnapshotCopy::copy(saved, &restored);
-  CHECK(restored.takesSystemClockStop());
+  CHECK(!restored.takesSystemClockStop());
   CHECK(restored.completeRDRAM(bus, mpc) != bus);
+  CHECK(restored.takesSystemClockStop());
 }

@@ -450,7 +450,7 @@ TEST_CASE("AltoHardware connects the display controller: its first vertical blan
   CHECK(alto.frameBuffer().isBlack(0, 0));
 }
 
-TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops the processor's system clock: with an RDRAM in every emulator microinstruction the emulator runs one microinstruction every 2 cycles, and the display still wakes MRT at the end of cycle 3912 (manual 8.8 caveat 1)") {
+TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops the processor's system clock: with an RDRAM in every emulator microinstruction the emulator runs one microinstruction every 2 cycles after the first two, as each stopped cycle follows the microinstruction after an RDRAM, and the display still wakes MRT at the end of cycle 3912 (manual 8.8 caveat 1; 217812E CRAM3K sh.8)") {
   const int                             firstVerticalBlankScanline = 3912;
   const int                             addressCount               = 1024;
   const int                             cycles                     = firstVerticalBlankScanline;
@@ -465,7 +465,7 @@ TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops 
   CHECK(!alto.processor().hasWakeup(Task::MRT));
   alto.cycle();
   CHECK(alto.processor().hasWakeup(Task::MRT));
-  CHECK(alto.processor().onDeckAddress() == ((cycles + 1) / 2) % addressCount);
+  CHECK(alto.processor().onDeckAddress() == (cycles / 2 + 1) % addressCount);
 }
 
 TEST_CASE("AltoHardware's clock counts the system cycles it has run, 170 ns each, the time a host stamps on what the Alto does") {

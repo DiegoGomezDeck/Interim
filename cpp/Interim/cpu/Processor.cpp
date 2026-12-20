@@ -137,7 +137,6 @@ void Processor::cycle() {
   const Task              fetchingTask     = _currentTask;
   _memoryInterface->cycle();
   if (_ramRelatedFunctions.takesSystemClockStop()) {
-    reportMemoryWaitDuringClockStop(instruction, executingTask);
     return;
   }
   if (haltsAt(instruction, executingTask)) {
@@ -145,6 +144,7 @@ void Processor::cycle() {
   }
   taskSpecificFunctions(executingTask)->executing();
   if (isSuspended(instruction)) {
+    spendClockStopInMemoryWait(executingTask);
     return;
   }
   completeSWMODE(executingTask);
@@ -200,8 +200,8 @@ bool Processor::isSuspended(const MicroInstruction& instruction) const {
   return false;
 }
 
-void Processor::reportMemoryWaitDuringClockStop(const MicroInstruction& instruction, Task task) const {
-  if (isSuspended(instruction)) {
+void Processor::spendClockStopInMemoryWait(Task task) {
+  if (usesRAMRelatedFunctions(task) && _ramRelatedFunctions.spendsSystemClockStopInMemoryWait()) {
     _clockStopObserver->clockStopCoincidesWithMemoryWait(task, _onDeckAddress);
   }
 }

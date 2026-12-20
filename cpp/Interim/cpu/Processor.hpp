@@ -79,7 +79,7 @@ private:
 
   bool isSuspended(const MicroInstruction& instruction) const;
 
-  void reportMemoryWaitDuringClockStop(const MicroInstruction& instruction, Task task) const;
+  void spendClockStopInMemoryWait(Task task);
 
   bool loadsMD(const MicroInstruction& instruction) const;
 

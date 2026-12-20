@@ -17,6 +17,9 @@ private:
   bool                         _writesRAM;
   bool                         _readsRAM;
   bool                         _stopsSystemClock;
+  bool                         _spentSystemClockStop;
+
+  void stopSystemClock();
 
 public:
   static const SpecialFunction1 SWMODE = SpecialFunction1::TASK_SPECIFIC_10;
@@ -31,6 +34,8 @@ public:
   void executeF1(SpecialFunction1 f1, unsigned short bus);
 
   bool takesSystemClockStop();
+
+  bool spendsSystemClockStopInMemoryWait();
 
   bool accessesUndefinedBank() const;
 

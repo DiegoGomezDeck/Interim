@@ -2321,24 +2321,25 @@ TEST_CASE("Processor WRTRAM writes where the T load of the WRTRAM microinstructi
   CHECK(processor.controlRAM().read(elsewhere).next() == 0);
 }
 
-TEST_CASE("Processor RDRAM stops the system clock for one cycle: the following microinstruction takes 2 cycles (manual 8.8 caveat 1)") {
+TEST_CASE("Processor RDRAM stops the system clock for one cycle after the following microinstruction, which runs in the next cycle and so takes 2 cycles (manual 8.8 caveat 1; 217812E CRAM3K sh.8: NxtClkInh is asserted while the following microinstruction is in the MIR); Interim before spent the stopped cycle first") {
   const int                  ac1             = 2;
   const int                  highHalfAddress = 02000;
   const unsigned short       emptyHigh       = 010;
-  const unsigned short       untouched       = 0;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
   memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac1, highHalfAddress);
   processor.cycle();
   processor.cycle();
-  CHECK(processor.onDeckAddress() == MI_100B);
-  CHECK(processor.registers().l() == untouched);
-  processor.cycle();
   CHECK(processor.onDeckAddress() == MI_101B);
   CHECK(processor.registers().l() == emptyHigh);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_101B);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_102B);
 }
 
 TEST_CASE("Processor keeps the system clock running after F1s 11B and 12B of a task that is not RAM-related: there they are not WRTRAM and RDRAM (manual 8.1, 8.8 caveat 1)") {
@@ -2365,7 +2366,7 @@ TEST_CASE("Processor keeps the system clock running after F1s 11B and 12B of a t
   }
 }
 
-TEST_CASE("Processor WRTRAM stops the system clock for one cycle: the following microinstruction takes 2 cycles (manual 8.8 caveat 1)") {
+TEST_CASE("Processor WRTRAM stops the system clock for one cycle after the following microinstruction, which runs in the next cycle and so takes 2 cycles (manual 8.8 caveat 1: the data is stored at the end of the first microinstruction time; 217812E CRAM3K sh.8); Interim before spent the stopped cycle first") {
   const int                  ac0  = 3;
   const int                  ac3  = 0;
   const unsigned short       high = 0132;
@@ -2373,17 +2374,46 @@ TEST_CASE("Processor WRTRAM stops the system clock for one cycle: the following 
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
   memory.store(MI_100B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+  memory.store(MI_101B, withNext(NO_OPERATION, MI_102B));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(ac0, high);
   processor.loadableRegisters().loadR(ac3, low);
   processor.cycle();
   processor.cycle();
-  CHECK(processor.onDeckAddress() == MI_100B);
-  CHECK(processor.registers().l() == high);
-  processor.cycle();
   CHECK(processor.onDeckAddress() == MI_101B);
   CHECK(processor.registers().l() == low);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_101B);
+  processor.cycle();
+  CHECK(processor.onDeckAddress() == MI_102B);
+}
+
+TEST_CASE("Processor on the Alto I runs the manual's MAR_FOO; T_FIE; L_MD, WRTRAM; L_MD; writing the odd word into the RAM: the last microinstruction runs before the stopped cycle, while MD is still good, and the data is stored at the end of the first microinstruction time (manual 8.8 caveat 1; Alto I CRAM p.1, 217812E CRAM3K sh.8: NXTCLKINH stretches the following microinstruction); Interim before wrote 177777, the unlatched MD after the reference ended") {
+  const int                  r5       = 5;
+  const int                  r6       = 6;
+  const unsigned short       foo      = 01234;
+  const unsigned short       evenWord = 0132;
+  const unsigned short       oddWord  = 0100325;
+  const int                  fie      = 0325;
+  const int                  written  = 7;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
+  memory.store(MI_101B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_MD, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_103B));
+  AltoIMainMemory       mainMemory(&NO_DEVICES);
+  const AltoISystemType altoI;
+  Processor             processor(&memory, &NO_CONSTANTS, &mainMemory, &altoI, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  mainMemory.write(foo, evenWord);
+  mainMemory.write(foo + 1, oddWord);
+  processor.loadableRegisters().loadR(r5, foo);
+  processor.loadableRegisters().loadR(r6, fie);
+  for (int cycle = 0; cycle < written; cycle++) {
+    processor.cycle();
+  }
+  CHECK(processor.registers().l() == oddWord);
+  CHECK(processor.controlRAM().read(fie).next() == fie);
 }
 
 TEST_CASE("Processor in the 3K RAM configuration halts at the microinstruction that would complete an RDRAM or WRTRAM with BANKSEL 3, undefined, instead of throwing: it tells where, its registers left as they were (manual 8.2)") {
@@ -2400,7 +2430,6 @@ TEST_CASE("Processor in the 3K RAM configuration halts at the microinstruction t
     Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadR(ac1, bankSel3);
     processor.cycle();
-    processor.cycle();
     CHECK(!processor.isHalted());
     processor.cycle();
     CHECK(processor.isHalted());
@@ -2409,7 +2438,7 @@ TEST_CASE("Processor in the 3K RAM configuration halts at the microinstruction t
   }
 }
 
-TEST_CASE("Processor in the 3K RAM configuration WRTRAM into RAM1 or RAM2 stops the system clock for one cycle too: the following microinstruction takes 2 cycles (manual 8.8 caveat 1)") {
+TEST_CASE("Processor in the 3K RAM configuration WRTRAM into RAM1 or RAM2 stops the system clock for one cycle too, after the following microinstruction, which so takes 2 cycles (manual 8.8 caveat 1; 217812E CRAM3K sh.8)") {
   const ThreeKRAMConfiguration threeKRAM;
   const unsigned short         ramAddresses[2] = {010525, 020525};
   const int                    ram1Words       = 02525;
@@ -2425,6 +2454,7 @@ TEST_CASE("Processor in the 3K RAM configuration WRTRAM into RAM1 or RAM2 stops 
     memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
     memory.store(MI_100B, withNext(microInstructionWord(ac0, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
     memory.store(MI_101B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_102B));
+    memory.store(MI_102B, withNext(NO_OPERATION, MI_103B));
     XMMainMemory mainMemory(&NO_DEVICES);
     Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
     processor.loadableRegisters().loadR(ac1, ramAddresses[bank]);
@@ -2433,11 +2463,12 @@ TEST_CASE("Processor in the 3K RAM configuration WRTRAM into RAM1 or RAM2 stops 
     processor.cycle();
     processor.cycle();
     processor.cycle();
-    CHECK(processor.onDeckAddress() == MI_101B);
-    CHECK(processor.registers().l() == high);
-    processor.cycle();
     CHECK(processor.onDeckAddress() == MI_102B);
     CHECK(processor.registers().l() == low);
+    processor.cycle();
+    CHECK(processor.onDeckAddress() == MI_102B);
+    processor.cycle();
+    CHECK(processor.onDeckAddress() == MI_103B);
     CHECK(processor.controlRAM().read(ramWords[bank]).word() != 0);
   }
 }
@@ -2464,7 +2495,7 @@ TEST_CASE("Processor lets the memory run while the system clock is stopped: the 
   CHECK(processor.registers().l() == word);
 }
 
-TEST_CASE("Processor reports to its ClockStopObserver an RDRAM or WRTRAM whose stopped cycle coincides with a memory wait of the following microinstruction, whose results the manual leaves unspecified, and emulates the stop and then the wait (manual 8.8 caveat 1)") {
+TEST_CASE("Processor reports to its ClockStopObserver an RDRAM or WRTRAM whose stopped cycle coincides with a memory wait of the following microinstruction, whose results the manual leaves unspecified, and spends the stop within the wait, as NxtClkInh lasts one cycle while the memory wait holds the clock (manual 8.8 caveat 1; 217812E CRAM3K sh.8)") {
   const int                  r5      = 5;
   const int                  ac1     = 2;
   const unsigned short       address = 01234;
