@@ -18,7 +18,7 @@
 
 static const int FIRST_VISIBLE_CYCLE     = 11304;
 static const int FIRST_DWT_CYCLE         = 11311;
-static const int FIRST_VBLANKPULSE_CYCLE = 101808;
+static const int FIRST_VBLANKPULSE_CYCLE = 101807;
 static const int NO_MODIFIER             = 0;
 
 class DisplayFunctionsRig {
@@ -182,7 +182,7 @@ TEST_CASE("CURTFunctions XPREG_ and CSR_ load the cursor position and bits the n
   CHECK(rig.controller.frameBuffer().word(0, 0) == cursor);
 }
 
-TEST_CASE("CURTFunctions BLOCK sets the CURT block latch, which holds CURT's wakeups off, those of every CLRBUF too, until VBLANKPULSE resets it as the field ends, 7 microcycles after the CLRBUF that ends the field, and CURT wakes from the latch a30c/a30d that CLRBUF set (216339G sheet 7 a40c, a40d, a30c, a30d, a18f; sheet 12 a56a) (cycle 101808; Interim 3f3aaaf: BLOCK only removed the wakeup, and the next scanline woke CURT again, 403 times before the field end)") {
+TEST_CASE("CURTFunctions BLOCK sets the CURT block latch, which holds CURT's wakeups off, those of every CLRBUF too, until VBLANKPULSE resets it as the field ends, 7 microcycles after the CLRBUF that ends the field, and CURT wakes from the latch a30c/a30d that CLRBUF set (216339G sheet 7 a40c, a40d, a30c, a30d, a18f; sheet 12 a56a) (cycle 101807; Interim c6241032 101808; Interim 3f3aaaf: BLOCK only removed the wakeup, and the next scanline woke CURT again, 403 times before the field end)") {
   DisplayFunctionsRig rig;
   CURTFunctions       curt(&rig.controller);
   int                 curtWakeups = 0;

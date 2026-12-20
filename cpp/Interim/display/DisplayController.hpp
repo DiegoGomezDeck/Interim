@@ -8,6 +8,7 @@
 #include "display/DisplayFIFO.hpp"
 #include "display/DisplayHorizontalBlank.hpp"
 #include "display/DisplayHorizontalSync.hpp"
+#include "display/DisplayScanlineEnd.hpp"
 #include "display/DisplayVerticalBlankEnd.hpp"
 #include "display/DisplayVerticalBlankPulse.hpp"
 #include "display/DisplayVerticalBlankScanline.hpp"
@@ -28,12 +29,14 @@ private:
   static const long long VERTICAL_BLANK_NANOSECONDS   = 665000;
   static const long long SCANLINE_NANOSECONDS         = 38080;
   static const long long WORD_NANOSECONDS             = 793;
-  static const long long HORIZONTAL_BLANK_NANOSECONDS = SCANLINE_NANOSECONDS - FrameBuffer::SCANLINE_WORDS * WORD_NANOSECONDS;
+  static const int       BITS_PER_WORD                = 16;
   static const int       LOW_RES_WORD_TIMES           = 2;
   static const int       EVEN_FIELD_BLANK_SCANLINES   = 33;
   static const int       ODD_FIELD_BLANK_SCANLINES    = 34;
   static const int       FIELD_SCANLINE_STEP          = 2;
   static const int       SCANLINE_STATES              = 32;
+  static const int       HORIZONTAL_BLANK_STATES      = 6;
+  static const long long HORIZONTAL_BLANK_NANOSECONDS = HORIZONTAL_BLANK_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
   static const int       HSYNC_END_STATES             = 4;
   static const long long HSYNC_END_NANOSECONDS        = HSYNC_END_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
   static const int       VBLANK_START_STATES          = 1;
@@ -50,6 +53,7 @@ private:
   Scheduler* const             _scheduler;
   PriorityEncoder* const       _wakeups;
   DisplayVerticalBlankScanline _verticalBlankScanline;
+  DisplayScanlineEnd           _scanlineEnd;
   DisplayVerticalBlankPulse    _verticalBlankPulse;
   DisplayVerticalBlankEnd      _verticalBlankEnd;
   DisplayEvenFieldFlip         _evenFieldFlip;
@@ -94,8 +98,6 @@ private:
   void startField(long long skew);
 
   void endVerticalBlank(long long skew);
-
-  void endScanline(long long skew);
 
   void latchMode();
 
@@ -150,9 +152,11 @@ public:
 
   void horizontalSyncEnd();
 
-  void horizontalBlankEnd();
+  void horizontalBlankEnd(long long skew);
 
   void wordTime(long long skew);
+
+  void scanlineEnd(long long skew);
 
   void saveTo(SnapshotWriter* writer) const;
 

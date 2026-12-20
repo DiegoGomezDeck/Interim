@@ -20,13 +20,14 @@ static const int FIRST_VERTICAL_SCANLINE_CYCLE = 3912;
 static const int SCANLINE_CYCLES               = 224;
 static const int FIRST_VISIBLE_CYCLE           = 11304;
 static const int FIRST_DWT_CYCLE               = 11311;
-static const int FIRST_WORD_CYCLE              = 11356;
-static const int SECOND_WORD_CYCLE             = 11361;
-static const int FIRST_EVENFIELD_CYCLE         = 101696;
-static const int FIRST_FIELD_END_CYCLE         = 101801;
-static const int FIRST_VBLANKPULSE_CYCLE       = 101808;
-static const int SECOND_FIELD_VISIBLE_CYCLE    = 109193;
-static const int SECOND_FIELD_DWT_CYCLE        = 109200;
+static const int FIRST_WORD_CYCLE              = 11347;
+static const int SECOND_WORD_CYCLE             = 11351;
+static const int FIRST_SCANLINE_END_CYCLE      = 11528;
+static const int FIRST_EVENFIELD_CYCLE         = 101695;
+static const int FIRST_FIELD_END_CYCLE         = 101800;
+static const int FIRST_VBLANKPULSE_CYCLE       = 101807;
+static const int SECOND_FIELD_VISIBLE_CYCLE    = 109192;
+static const int SECOND_FIELD_DWT_CYCLE        = 109199;
 static const int CYCLE_LIMIT                   = 1000000;
 
 static void run(Scheduler& scheduler, int cycles) {
@@ -243,7 +244,7 @@ TEST_CASE("DisplayController gates DWT's wakeup with VBLANK' all through the ver
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
 }
 
-TEST_CASE("DisplayController lets the CLRBUF that ends the field wake DWT, as every CLRBUF sets DWTCN and empties the buffer, until VBLANK' falls one sync state (037: 1.19 us, 7 microcycles) later, with VBLANKPULSE (216339G sheet 7 a19c, a59b; sheet 12 a66, a56a) (cycles 101801 to 101808; Interim 5d0f9015 removed DWT's wakeup at 101801)") {
+TEST_CASE("DisplayController lets the CLRBUF that ends the field wake DWT, as every CLRBUF sets DWTCN and empties the buffer, until VBLANK' falls one sync state (037: 1.19 us, 7 microcycles) later, with VBLANKPULSE (216339G sheet 7 a19c, a59b; sheet 12 a66, a56a) (cycles 101800 to 101807; Interim c6241032 101801 to 101808; Interim 5d0f9015 removed DWT's wakeup at 101801)") {
   const int  fullWords = 12;
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 2);
@@ -301,7 +302,7 @@ TEST_CASE("DisplayController DHT's BLOCK sets DHTBLOCK: DHT loses its wakeup at 
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
 }
 
-TEST_CASE("DisplayController shows the FIFO's words from one word time after the horizontal blank ends; an empty FIFO shows white (cycles 11356 and 11361)") {
+TEST_CASE("DisplayController shows word 0 from the first bit clock after HBLANK falls, 6 sync states (037 to 004: 7.14 us, 42 microcycles) after CLRBUF, and word 1 one word time later, as a64 registers DISPL.A63's HBLANK for states 037 to 004 and the shift register loads a word at the first BITCLK after CLR' rises and every 16 BITCLKs from there (216339G sheet 12 a63, a64; sheet 8 a45a, a45b, a39a; sheet 9 a44b); an empty FIFO shows white (cycles 11347 and 11351; Interim c6241032 11356 and 11361, one word time after a horizontal blank of 46.74 microcycles)") {
   const int            firstScanline = 0;
   const unsigned short leftmostBlack = 0100000;
   const unsigned short white         = 0;
@@ -317,17 +318,27 @@ TEST_CASE("DisplayController shows the FIFO's words from one word time after the
   CHECK(rig.frame().word(firstScanline, 1) == white);
 }
 
-TEST_CASE("DisplayController shows a word every 16 bit clocks, 793 ns, as PROM DISPL.A63 clocks 24 bit clocks in 7 microcycles: the 38th word ends the scanline 37 word times, 173 microcycles, after the first") {
-  const int            lastWordCycles = 173;
+TEST_CASE("DisplayController shows a word every 16 bit clocks, 793 ns, as PROM DISPL.A63 clocks 24 bit clocks in 7 microcycles: the 38th word 37 word times, 172 microcycles, after the first (216339G sheet 8 a45a, a45b; sheet 13 a78, a79) (Interim c6241032 173, the 38th word ending the scanline)") {
+  const int            lastWordCycles = 172;
   const unsigned short leftmostBlack  = 0100000;
   DisplayRig           rig;
-  rig.runTo(FIRST_VISIBLE_CYCLE);
-  rig.controller.loadDDR(leftmostBlack);
-  rig.wakeups.removeWakeup(Task::CURT);
-  while (rig.frame().word(0, 0) != leftmostBlack) {
+  rig.runTo(FIRST_WORD_CYCLE);
+  int cycles = 0;
+  while (rig.frame().word(0, FrameBuffer::SCANLINE_WORDS - 1) != leftmostBlack && cycles < SCANLINE_CYCLES) {
+    if (rig.wakeups.hasWakeup(Task::DWT)) {
+      rig.controller.loadDDR(leftmostBlack);
+    }
     rig.runTo(1);
+    cycles++;
   }
-  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == lastWordCycles);
+  CHECK(cycles == lastWordCycles);
+}
+
+TEST_CASE("DisplayController ends every scanline with CLRBUF 224 microcycles, 32 sync states, after the CLRBUF before, the first visible scanline too, as CLRBUF = NAND(SCANEND, DCLK) comes in state 036 of every scanline whatever the words do (216339G sheet 7 a29d; sheet 12 a63; sheet 13 a78, a79) (cycle 11528; Interim c6241032 ended a scanline after its 38th word, 225 microcycles after the vertical blank's last CLRBUF, at 11529, as its horizontal blank lost the skew of its event)") {
+  DisplayRig rig;
+  rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.acknowledgeScanlineWakeups();
+  CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == SCANLINE_CYCLES);
 }
 
 TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT again, clears DWTBLOCK and the FIFO, and the next scanline of the field is two below") {
@@ -345,7 +356,7 @@ TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT a
 }
 
 TEST_CASE("DisplayController empties the FIFO before it decides DWT's wakeup at the end of a scanline, so a FIFO full at the 38th word still wakes DWT: the hardware sets the buffer empty and clears the DWT block flip-flop at the beginning of horizontal retrace (manual 4.2), as PROM DISPL.A63 empties it in state 37 and DWT wakes from state 0 (ContrAlto 2 checks the wakeup before it clears the buffer)") {
-  const int  lastWordCycle = FIRST_WORD_CYCLE + 173;
+  const int  lastWordCycle = FIRST_SCANLINE_END_CYCLE;
   const int  fullWords     = 12;
   DisplayRig rig;
   rig.runTo(lastWordCycle - 2);
@@ -455,7 +466,7 @@ TEST_CASE("DisplayController takes the cursor CURT loads in a vertical blank sca
   CHECK(rig.frame().word(0, 3) == 0177400);
 }
 
-TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a) and DWT loses its wakeup as VBLANK' falls; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, VBLANK' rising one sync state after its CLRBUF to wake DWT and not DHT again (216339G sheet 7 a59b; sheet 12 a66, a56a) (cycles 101801, VBLANKPULSE 101808 and 109200; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193; Interim 5d0f9015 woke DWT at 109193)") {
+TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a) and DWT loses its wakeup as VBLANK' falls; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, VBLANK' rising one sync state after its CLRBUF to wake DWT and not DHT again (216339G sheet 7 a59b; sheet 12 a66, a56a) (cycles 101800, VBLANKPULSE 101807 and 109199; Interim c6241032 101801, 101808 and 109200; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193; Interim 5d0f9015 woke DWT at 109193)") {
   DisplayRig rig;
   rig.runTo(FIRST_FIELD_END_CYCLE - 1);
   rig.wakeups.removeWakeup(Task::DHT);
@@ -472,7 +483,7 @@ TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPUL
   CHECK(!rig.wakeups.hasWakeup(Task::DHT));
 }
 
-TEST_CASE("DisplayController flips EVENFIELD in the field's last visible scanline, at the end of its sync state 017, 15 sync states (020 to 036: 17.85 us, 105 microcycles) before the CLRBUF that ends the field: EVENFIELD is HLC1024, the top bit of the 9316 line counter, which steps at the end of state 017 from 1023 to 1024 or loads 150 at 1899 (216339G sheet 9 a50d; sheet 12 a65, a67, a75, a76), so the even field, HLC1024 0, lasts the 874 half scanlines from HLC 150 to 1023, 97888 microcycles, and the odd field the 876 from 1024 to 1899, 98112 (cycle 101696; Interim 5d0f9015 flipped it with that CLRBUF, cycle 101801)") {
+TEST_CASE("DisplayController flips EVENFIELD in the field's last visible scanline, at the end of its sync state 017, 15 sync states (020 to 036: 17.85 us, 105 microcycles) before the CLRBUF that ends the field: EVENFIELD is HLC1024, the top bit of the 9316 line counter, which steps at the end of state 017 from 1023 to 1024 or loads 150 at 1899 (216339G sheet 9 a50d; sheet 12 a65, a67, a75, a76), so the even field, HLC1024 0, lasts the 874 half scanlines from HLC 150 to 1023, 97888 microcycles, and the odd field the 876 from 1024 to 1899, 98112 (cycle 101695; Interim c6241032 101696; Interim 5d0f9015 flipped it with that CLRBUF, cycle 101801)") {
   const int  evenFieldCycles = 97888;
   const int  oddFieldCycles  = 98112;
   DisplayRig rig;
@@ -534,7 +545,7 @@ TEST_CASE("DisplayController wakes CURT at every CLRBUF, those of the vertical b
   CHECK(evenFieldWakeups + oddFieldWakeups == frameScanlines);
 }
 
-TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2; patent 4103331 col. 15), with the VBLANKPULSE of VBLANK' falling at the end of the last visible scanline (216339G sheet 7 a18c, a18d, a29a, a19d): one sync state (037: 1.19 us, 7 microcycles) after the CLRBUF that ends the field, as a56a registers DISPL.A66's VBLANK' on the HLC clock at the end of state 037 (sheet 12 a66, a56a), cycle 101808 (unpatched ContrAlto 2 at the field end, 101801; Interim 685c2bc woke it at VSYNC, cycle 102137)") {
+TEST_CASE("DisplayController wakes DVT at the beginning of vertical retrace (manual 4.2; patent 4103331 col. 15), with the VBLANKPULSE of VBLANK' falling at the end of the last visible scanline (216339G sheet 7 a18c, a18d, a29a, a19d): one sync state (037: 1.19 us, 7 microcycles) after the CLRBUF that ends the field, as a56a registers DISPL.A66's VBLANK' on the HLC clock at the end of state 037 (sheet 12 a66, a56a), cycle 101807 (Interim c6241032 101808; unpatched ContrAlto 2 at the field end, 101801; Interim 685c2bc woke it at VSYNC, cycle 102137)") {
   DisplayRig rig;
   rig.runTo(FIRST_VBLANKPULSE_CYCLE - 1);
   CHECK(!rig.wakeups.hasWakeup(Task::DVT));
@@ -574,7 +585,7 @@ TEST_CASE("DisplayController removes a display task's wakeup, as BLOCK does for 
 }
 
 TEST_CASE("DisplayController's CURT running clears the latch a30c/a30d that CLRBUF set, and CURT loses its wakeup at the DCARC that ends that microcycle, as the 74174 a18f registers it into WAKECURT on DCARC; the next CLRBUF wakes CURT again (216339G sheet 7 a30c, a30d, a18f) (unpatched ContrAlto 2 and Interim b177136f took the wakeup away within the microcycle)") {
-  const int  firstScanlineEnd = FIRST_WORD_CYCLE + 173;
+  const int  firstScanlineEnd = FIRST_SCANLINE_END_CYCLE;
   DisplayRig rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   rig.controller.runCURT();

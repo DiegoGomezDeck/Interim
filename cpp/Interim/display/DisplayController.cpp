@@ -11,6 +11,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _scheduler(scheduler),
   _wakeups(wakeups),
   _verticalBlankScanline(),
+  _scanlineEnd(),
   _verticalBlankPulse(),
   _verticalBlankEnd(),
   _evenFieldFlip(),
@@ -44,6 +45,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
 
 void DisplayController::reset() {
   _verticalBlankScanline.connect(this);
+  _scanlineEnd.connect(this);
   _verticalBlankPulse.connect(this);
   _verticalBlankEnd.connect(this);
   _evenFieldFlip.connect(this);
@@ -70,6 +72,7 @@ void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_horizontalSync);
   events->add(&_horizontalBlank);
   events->add(&_wordTime);
+  events->add(&_scanlineEnd);
 }
 
 const FrameBuffer& DisplayController::frameBuffer() const {
@@ -191,6 +194,7 @@ void DisplayController::verticalBlankScanline(long long skew) {
 void DisplayController::endVerticalBlank(long long skew) {
   _scheduler->schedule(&_verticalBlankEnd, VBLANK_END_NANOSECONDS - skew);
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
+  _scheduler->schedule(&_scanlineEnd, SCANLINE_NANOSECONDS - skew);
 }
 
 void DisplayController::verticalBlankEnd() {
@@ -198,12 +202,12 @@ void DisplayController::verticalBlankEnd() {
   checkDWTWakeup();
 }
 
-void DisplayController::horizontalBlankEnd() {
+void DisplayController::horizontalBlankEnd(long long skew) {
   _word = 0;
   if (_scanline + FIELD_SCANLINE_STEP >= FrameBuffer::HEIGHT) {
-    _scheduler->schedule(&_evenFieldFlip, EVENFIELD_NANOSECONDS);
+    _scheduler->schedule(&_evenFieldFlip, EVENFIELD_NANOSECONDS - skew);
   }
-  _scheduler->schedule(&_wordTime, wordNanoseconds());
+  _scheduler->schedule(&_wordTime, wordNanoseconds() / BITS_PER_WORD - skew);
 }
 
 void DisplayController::wordTime(long long skew) {
@@ -214,9 +218,7 @@ void DisplayController::wordTime(long long skew) {
     checkDWTWakeup();
   }
   _word++;
-  if (_word >= scanlineWords()) {
-    endScanline(skew);
-  } else {
+  if (_word < scanlineWords()) {
     _scheduler->schedule(&_wordTime, wordNanoseconds() - skew);
   }
 }
@@ -230,7 +232,7 @@ void DisplayController::show(unsigned short data) {
   }
 }
 
-void DisplayController::endScanline(long long skew) {
+void DisplayController::scanlineEnd(long long skew) {
   if (_cursorX < FrameBuffer::WIDTH) {
     _frameBuffer.drawCursor(_scanline, _cursorX, _cursor, _whiteOnBlack);
   }
@@ -243,6 +245,7 @@ void DisplayController::endScanline(long long skew) {
     return;
   }
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
+  _scheduler->schedule(&_scanlineEnd, SCANLINE_NANOSECONDS - skew);
   latchMode();
 }
 
