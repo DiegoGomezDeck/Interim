@@ -9,9 +9,9 @@ MemoryInterface* AltoISystemType::newMemoryInterface(MainMemory* mainMemory) con
 }
 
 bool AltoISystemType::blocks(const MicroInstruction& instruction, Task task) const {
-  return instruction.f1() == SpecialFunction1::BLOCK || refreshes(instruction, task);
+  return instruction.f1() == SpecialFunction1::BLOCK;
 }
 
-bool AltoISystemType::refreshes(const MicroInstruction& instruction, Task task) {
-  return task == Task::MRT && instruction.startsRefresh();
+bool AltoISystemType::clearsWAKEMRT(const MicroInstruction& instruction) const {
+  return instruction.startsRefresh();
 }

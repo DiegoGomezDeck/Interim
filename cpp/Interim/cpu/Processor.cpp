@@ -411,6 +411,9 @@ void Processor::block(const MicroInstruction& instruction, Task task) {
   if (_systemType->blocks(instruction, task)) {
     taskSpecificFunctions(task)->block();
   }
+  if (_systemType->clearsWAKEMRT(instruction)) {
+    taskSpecificFunctions(Task::MRT)->block();
+  }
 }
 
 void Processor::saveTo(SnapshotWriter* writer) const {

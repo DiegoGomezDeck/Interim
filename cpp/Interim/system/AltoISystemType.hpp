@@ -9,13 +9,12 @@
 
 
 class AltoISystemType : public SystemType {
-private:
-  static bool refreshes(const MicroInstruction& instruction, Task task);
-
 public:
   MemoryInterface* newMemoryInterface(MainMemory* mainMemory) const;
 
   bool blocks(const MicroInstruction& instruction, Task task) const;
+
+  bool clearsWAKEMRT(const MicroInstruction& instruction) const;
 
 };
 

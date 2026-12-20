@@ -1808,6 +1808,24 @@ TEST_CASE("Processor built as an Alto I signals BLOCK to the memory refresh task
   CHECK(functions.blocks() == 1);
 }
 
+TEST_CASE("Processor built as an Alto I clears the memory refresh task's request on MAR_ R37 in any task, as the MEM INT's WAKEMRT 74279 #68 is reset by NAND(MISYSCLK, MAR_, SELR37) and SELR37 is the AND of the MIR's RSEL lines, not gated by the task (Alto I MEM INT p.1, control p.7 #32): the emulator's MAR_ R37 signals BLOCK to MRT's functions and the emulator runs on, where Interim 28da092c and ContrAlto 2 cleared it only for MAR_ R37 in MRT") {
+  const int                  r37    = 037;
+  const int                  cycles = 2;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r37, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::LOAD_MAR, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  AltoIMainMemory          mainMemory(&NO_DEVICES);
+  const AltoISystemType    altoI;
+  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &altoI, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  TaskSpecificFunctionsSpy functions(0);
+  processor.connect(Task::MRT, &functions);
+  for (int cycle = 0; cycle < cycles; cycle++) {
+    processor.cycle();
+  }
+  CHECK(functions.blocks() == 1);
+  CHECK_FALSE(processor.isHalted());
+  CHECK(processor.mpc(Task::EMULATOR) == MI_100B);
+}
+
 TEST_CASE("Processor refuses BLOCK in the emulator task, which is always requesting wakeup, and in tasks whose devices are not emulated, before the microinstruction changes anything") {
   const unsigned short       zero = 0;
   MicroInstructionMemoryFake memory;

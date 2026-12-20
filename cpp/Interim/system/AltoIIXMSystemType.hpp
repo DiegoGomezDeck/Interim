@@ -14,6 +14,8 @@ public:
 
   bool blocks(const MicroInstruction& instruction, Task task) const;
 
+  bool clearsWAKEMRT(const MicroInstruction& instruction) const;
+
 };
 
 

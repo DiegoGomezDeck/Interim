@@ -16,6 +16,8 @@ public:
 
   virtual bool blocks(const MicroInstruction& instruction, Task task) const = 0;
 
+  virtual bool clearsWAKEMRT(const MicroInstruction& instruction) const = 0;
+
 };
 
 

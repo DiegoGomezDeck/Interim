@@ -11,3 +11,7 @@ MemoryInterface* AltoIIXMSystemType::newMemoryInterface(MainMemory* mainMemory) 
 bool AltoIIXMSystemType::blocks(const MicroInstruction& instruction, Task task) const {
   return instruction.f1() == SpecialFunction1::BLOCK;
 }
+
+bool AltoIIXMSystemType::clearsWAKEMRT(const MicroInstruction& instruction) const {
+  return false;
+}
