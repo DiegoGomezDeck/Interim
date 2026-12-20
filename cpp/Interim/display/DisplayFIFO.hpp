@@ -1,15 +1,14 @@
 #ifndef DisplayFIFO_hpp
 #define DisplayFIFO_hpp
 
+#include "words/WordFIFO.hpp"
+
 
 class DisplayFIFO {
 private:
-  static const int CAPACITY   = 16;
   static const int FULL_WORDS = 12;
 
-  unsigned short _words[CAPACITY];
-  int            _first;
-  int            _count;
+  WordFIFO _words;
 
 public:
   DisplayFIFO();

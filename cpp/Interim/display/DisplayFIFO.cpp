@@ -2,38 +2,26 @@
 
 
 DisplayFIFO::DisplayFIFO() :
-  _first(0),
-  _count(0)
+  _words()
 {
-  for (int i = 0; i < CAPACITY; i++) {
-    _words[i] = 0;
-  }
 }
 
 bool DisplayFIFO::isEmpty() const {
-  return _count == 0;
+  return _words.isEmpty();
 }
 
 bool DisplayFIFO::isFull() const {
-  return _count >= FULL_WORDS;
+  return _words.count() >= FULL_WORDS;
 }
 
 void DisplayFIFO::load(unsigned short word) {
-  if (_count == CAPACITY) {
-    take();
-  }
-  _words[(_first + _count) % CAPACITY] = word;
-  _count++;
+  _words.load(word);
 }
 
 unsigned short DisplayFIFO::take() {
-  const unsigned short word = _words[_first];
-  _first = (_first + 1) % CAPACITY;
-  _count--;
-  return word;
+  return _words.take();
 }
 
 void DisplayFIFO::clear() {
-  _first = 0;
-  _count = 0;
+  _words.clear();
 }
