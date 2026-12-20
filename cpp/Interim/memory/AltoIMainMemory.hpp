@@ -28,6 +28,8 @@ public:
 
   void resetBankRegisters();
 
+  void reference(int address, bool refresh);
+
 };
 
 

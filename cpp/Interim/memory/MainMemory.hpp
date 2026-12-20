@@ -15,6 +15,8 @@ public:
 
   virtual void resetBankRegisters() = 0;
 
+  virtual void reference(int address, bool refresh) = 0;
+
 };
 
 

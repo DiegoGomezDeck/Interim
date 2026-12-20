@@ -38,3 +38,6 @@ void AltoIMainMemory::write(int address, unsigned short word, Task task, bool ex
 
 void AltoIMainMemory::resetBankRegisters() {
 }
+
+void AltoIMainMemory::reference(int address, bool refresh) {
+}
