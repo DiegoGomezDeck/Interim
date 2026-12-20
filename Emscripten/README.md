@@ -252,7 +252,7 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 
 The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
 `AltoI/00_23.BIN`... `37_23.BIN` and `C0_23.BIN`... `C3_23.BIN`, as `Module.systemPROMs` names them) and the dispatch
-PROM `ACSOURCE.NEW`, the Alto I's DP14, for both.
+PROM it names as `dispatch`: `ACSOURCE.NEW`, the Alto I's DP14, for both.
 
 ### The URL
 

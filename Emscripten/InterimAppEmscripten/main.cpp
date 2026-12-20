@@ -96,6 +96,7 @@ static val systemPROMs(const std::string& name) {
   val proms = val::object();
   proms.set("folder", system.promFolder());
   proms.set("names", names);
+  proms.set("dispatch", system.dispatchPROMChip().prom());
   return proms;
 }
 

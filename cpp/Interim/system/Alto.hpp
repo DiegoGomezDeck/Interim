@@ -6,7 +6,6 @@
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
-#include "cpu/NewDispatchPROMChip.hpp"
 #include "cpu/PROMImages.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
@@ -23,7 +22,6 @@ class Alto {
 private:
   const MicroInstructionROM _microcode;
   const ConstantROM         _constants;
-  const NewDispatchPROMChip _dispatchChip;
   const DispatchPROM        _dispatch;
   InputDevices* const       _devices;
   AudioDAC                  _dac;

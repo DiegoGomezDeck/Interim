@@ -129,7 +129,6 @@
     </div>
 
     <script>
-      var DISPATCH_PROM      = "ACSOURCE.NEW";
       var PROM_FOLDER        = "/proms";
       var RESTRICTED         = "restricted/";
       var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
@@ -325,16 +324,16 @@
         var checked = proms.catch(function(failure) {
           throw new Error("cannot fetch the " + system + " PROMs from " + folder + " (" + failure.message + ")");
         });
-        return checked.then(function(systemPROMs) {
-          return fetchDispatchPROM().then(function(dispatch) { return systemPROMs.concat([dispatch]); });
+        return checked.then(function(fetched) {
+          return fetchDispatchPROM(systemPROMs.dispatch).then(function(dispatch) { return fetched.concat([dispatch]); });
         });
       }
 
-      function fetchDispatchPROM() {
+      function fetchDispatchPROM(name) {
         var folder   = ROM_FOLDER;
-        var dispatch = fetchBuffer(folder + DISPATCH_PROM).then(function(buffer) { return { name: DISPATCH_PROM, buffer: buffer }; });
+        var dispatch = fetchBuffer(folder + name).then(function(buffer) { return { name: name, buffer: buffer }; });
         return dispatch.catch(function(failure) {
-          throw new Error("cannot fetch the dispatch PROM " + DISPATCH_PROM + " from " + folder + " (" + failure.message + ")");
+          throw new Error("cannot fetch the dispatch PROM " + name + " from " + folder + " (" + failure.message + ")");
         });
       }
 

@@ -2,6 +2,7 @@
 #define AltoSystem_hpp
 
 #include "cpu/ConstantPROMs.hpp"
+#include "cpu/DispatchPROMChip.hpp"
 #include "cpu/MicrocodePROMs.hpp"
 #include "cpu/SystemType.hpp"
 #include "input/InputDevices.hpp"
@@ -22,6 +23,8 @@ public:
   virtual const MicrocodePROMs& microcodePROMs() const = 0;
 
   virtual const ConstantPROMs& constantPROMs() const = 0;
+
+  virtual const DispatchPROMChip& dispatchPROMChip() const = 0;
 
   virtual const SystemType& systemType() const = 0;
 

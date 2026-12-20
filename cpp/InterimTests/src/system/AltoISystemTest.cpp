@@ -21,3 +21,9 @@ TEST_CASE("AltoISystem makes the input devices of the Alto I, which has no XBUS:
   }
   delete devices;
 }
+
+TEST_CASE("AltoISystem names as its dispatch PROM ACSOURCE.NEW, the Alto I DP14 (alto_firmware DP14.BIN), read with its data lines inverted and in reverse order, as ContrAlto 2 loads it") {
+  const AltoISystem altoI;
+  CHECK(altoI.dispatchPROMChip().prom() == "ACSOURCE.NEW");
+  CHECK(altoI.dispatchPROMChip().dispatchOf(1u) == 7u);
+}

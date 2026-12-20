@@ -4,8 +4,7 @@
 Alto::Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress) :
   _microcode(proms, &system->microcodePROMs()),
   _constants(proms, &system->constantPROMs()),
-  _dispatchChip(),
-  _dispatch(proms, &_dispatchChip),
+  _dispatch(proms, &system->dispatchPROMChip()),
   _devices(system->newInputDevices()),
   _dac(_devices),
   _mainMemory(system->newMainMemory(&_dac)),

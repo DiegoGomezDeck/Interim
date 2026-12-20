@@ -11,6 +11,10 @@ const ConstantPROMs& AltoIIXMSystem::constantPROMs() const {
   return _constantPROMs;
 }
 
+const DispatchPROMChip& AltoIIXMSystem::dispatchPROMChip() const {
+  return _dispatchPROMChip;
+}
+
 const SystemType& AltoIIXMSystem::systemType() const {
   return _systemType;
 }
