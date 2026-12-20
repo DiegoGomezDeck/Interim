@@ -17,7 +17,10 @@ DoverEngine::DoverEngine() :
   _scanLine(0),
   _sheetRequested(false),
   _countH(false),
-  _runoutCycles(0)
+  _runoutCycles(0),
+  _videoOn(false),
+  _cycleEnded(false),
+  _cycleFedSheet(false)
 {
 }
 
@@ -77,20 +80,40 @@ bool DoverEngine::scanLine() {
   }
   _scanLine++;
   if (_scanLine == CYCLE_SCAN_LINES) {
-    _scanLine = 0;
-    _countH   = false;
-    if (_state->feedsSheet()) {
-      _pageSink->pagePrinted(*_page);
+    _scanLine      = 0;
+    _countH        = false;
+    _cycleEnded    = true;
+    _cycleFedSheet = _state->feedsSheet();
+    if (!_videoOn) {
+      endSheet();
     }
-    _page->clear();
     _state->endOfCycle(this);
     _sheetRequested = false;
   }
   return _scanLine == 0;
 }
 
+void DoverEngine::videoOn() {
+  _videoOn = true;
+}
+
 void DoverEngine::video(int scanLine, int word, unsigned short data) {
   _page->setWord(scanLine, word, data);
+}
+
+void DoverEngine::videoOff() {
+  _videoOn = false;
+  if (_cycleEnded) {
+    endSheet();
+  }
+}
+
+void DoverEngine::endSheet() {
+  if (_cycleFedSheet) {
+    _pageSink->pagePrinted(*_page);
+  }
+  _page->clear();
+  _cycleEnded = false;
 }
 
 unsigned short DoverEngine::statusWord(int word) const {

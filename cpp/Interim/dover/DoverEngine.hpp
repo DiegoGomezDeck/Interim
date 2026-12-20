@@ -42,6 +42,11 @@ private:
   bool              _sheetRequested;
   bool              _countH;
   int               _runoutCycles;
+  bool              _videoOn;
+  bool              _cycleEnded;
+  bool              _cycleFedSheet;
+
+  void endSheet();
 
 public:
   DoverEngine();
@@ -56,7 +61,11 @@ public:
 
   bool scanLine();
 
+  void videoOn();
+
   void video(int scanLine, int word, unsigned short data);
+
+  void videoOff();
 
   void coldStart();
 

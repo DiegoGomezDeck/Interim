@@ -38,8 +38,14 @@ public:
     return _scanLines == 1;
   }
 
+  void videoOn() override {
+  }
+
   void video(int scanLine, int word, unsigned short data) override {
     _page->setWord(scanLine, word, data);
+  }
+
+  void videoOff() override {
   }
 
   unsigned short statusWord(int word) const override {

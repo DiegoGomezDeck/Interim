@@ -4,6 +4,7 @@
 #include "dover/DoverEngine.hpp"
 #include "dover/PrintedPage.hpp"
 #include "dover/TTLROSAdapter.hpp"
+#include "fakes/EIPFake.hpp"
 #include "fakes/PageSinkSpy.hpp"
 #include "timing/Scheduler.hpp"
 
@@ -182,4 +183,33 @@ TEST_CASE("DoverEngine with no PageSink connected prints its sheets to NoPageSin
   engine.video(0, 0, 0177777);
   scanLines(engine, CYCLE_SCAN_LINES * 2);
   CHECK(engine.printMode());
+}
+
+TEST_CASE("DoverEngine keeps on a sheet all of its SendVideo window, which runs past the next CS-5: with Spruce's PageSyncDelay 4049 and VideoGate 3254, scan-lines 0 to 3367 of sheet 1 are the 3368 the EIP gives in its own window, and none of the cold-start window's (Orbit guide 2.2, 3.2 and figure 3-1: the image starts about 250 ms after CS-5(n) and lasts about 850 ms)") {
+  const unsigned short    pageSyncDelay  = 057721;
+  const unsigned short    videoGate      = 076266;
+  const int               gateScanLines  = 3368;
+  const int               lastWord       = PrintedPage::SCANLINE_WORDS - 1;
+  const int               sheetScanLines = BEFORE_CS5 + CYCLE_SCAN_LINES * 2 + 188 + gateScanLines;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  EIPFake                 eip;
+  PageSinkSpy             sink;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.connect(&eip);
+  engine.connect(&sink);
+  adapter.command(pageSyncDelay);
+  adapter.command(videoGate);
+  adapter.command(060001);
+  adapter.command(060000);
+  run(scheduler, 1681LL * BEFORE_CS5);
+  adapter.command(060001);
+  adapter.command(060000);
+  run(scheduler, 1681LL * sheetScanLines);
+  REQUIRE(sink.pages() == 1);
+  const unsigned short first = sink.word(0, 0, 0);
+  CHECK(sink.word(0, 3311, lastWord) == (unsigned short) (first + 3312 * 256 - 1));
+  CHECK(sink.word(0, 3312, 0) == (unsigned short) (first + 3312 * 256));
+  CHECK(sink.word(0, gateScanLines - 1, lastWord) == (unsigned short) (first + gateScanLines * 256 - 1));
 }
