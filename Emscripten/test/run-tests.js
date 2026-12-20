@@ -796,10 +796,12 @@ async function testTheMusicRunIsAnAltoIAndSaysWhatToType(report) {
 
 const ANIMATION_TYPED = ['12/18 1200', '@a', 'resume asmall.sv', '3+4'];
 
+const ANIMATION_KEYS = ['LF', 'Down arrow', 'Return', 'Esc', 'Shift+2', 'Left arrow', "Shift+'"];
+
 async function testTheAnimationRunIsAnAltoIAndSaysWhatToType(report) {
   const animation = committedRuns().find(({ file }) => file === 'animation.json').run;
-  const missed    = ANIMATION_TYPED.concat(['LF', 'Down arrow', 'Return', 'no music', 'music.json']).filter(text => !animation.help.includes(text));
-  report.check('runs: animation.json, the Smalltalk-72 Animation System, runs on the Alto I, says so in its description, and its help names what to type: ' + ANIMATION_TYPED.join(', ') + ', the LF key (Down arrow) and Return, and that its music is on music.json',
+  const missed    = ANIMATION_TYPED.concat(ANIMATION_KEYS, ['no music', 'music.json']).filter(text => !animation.help.includes(text));
+  report.check('runs: animation.json, the Smalltalk-72 Animation System, runs on the Alto I, says so in its description, and its help names what to type: ' + ANIMATION_TYPED.join(', ') + ', the keys ' + ANIMATION_KEYS.join(', ') + ', and that its music is on music.json',
         animation.system === 'Alto I' && animation.description.includes('Alto I') && missed.length === 0, JSON.stringify({ system: animation.system, description: animation.description, missed }));
 }
 
@@ -839,6 +841,8 @@ function testCommittedRunsMarkTheirCommands(report) {
 
 const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'breakout', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball-easy', 'Pinball', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
 
+const ANIMATION_COMMANDS = ['12/18 1200', '@a', 'resume asmall.sv', '3+4`', 'for i to 4 (@ turn 90 go 100)`', '@ home erase`', 'for i to 120 (@ go i turn 89)`', 'to square size (:size. for i to 4 (@ go size turn 90))`', 'for j to 12 (square 80. @ turn 30)`', '"joe _ turtle`', 'joe turn 45 go 80 turn 90 go 80`', 'repeat (@ goto mx my)`'];
+
 const TYPED_COMMANDS = {
   'xmsmall.json': ['resume xmsmall.boot'],
   'xmst76.json': ['resume xmsmall.boot'],
@@ -848,7 +852,7 @@ const TYPED_COMMANDS = {
   'st80-asprstlk.json': ['fillram;d80load alto.im'],
   'st80-maststlk.json': [MASTSTLK_COMMAND],
   'st80-st80src.json': ['fillram;alto80load alto.im'],
-  'animation.json': ['12/18 1200', '@a', 'resume asmall.sv'],
+  'animation.json': ANIMATION_COMMANDS,
   'music.json': ['12/18 1200', '@hh', 'resume hh.sv2'],
   'animbkup.json': ['12/18 1300', '?'],
   'games.json': GAMES_PACK_COMMANDS,
