@@ -6,6 +6,7 @@
 
 
 static const int  TRUE_MEMORY_WORDS = 0177000;
+static const bool NOT_REFRESH       = false;
 static IOAreaFake NO_DEVICES;
 
 TEST_CASE("XMMainMemory holds zeros in every true memory location, 0 to 176777B, when it is created, as ContrAlto clears it on reset") {
@@ -128,7 +129,7 @@ TEST_CASE("XMMainMemory reads MEAR, 177024B, as the address of the most recent m
   const int            latest = 0176777;
   const unsigned short shadow = 0176777;
   XMMainMemory         memory(&NO_DEVICES);
-  memory.reference(first);
-  memory.reference(latest);
+  memory.reference(first, NOT_REFRESH);
+  memory.reference(latest, NOT_REFRESH);
   CHECK(memory.read(mear) == shadow);
 }

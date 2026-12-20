@@ -70,6 +70,6 @@ void XMMainMemory::resetBankRegisters() {
   clearBankRegisters();
 }
 
-void XMMainMemory::reference(int address) {
+void XMMainMemory::reference(int address, bool refresh) {
   _mear = Word16::fromInt(address);
 }
