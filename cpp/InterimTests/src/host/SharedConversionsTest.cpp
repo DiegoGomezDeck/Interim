@@ -1,0 +1,21 @@
+#include "doctest.h"
+
+#include "SharedConversions.hpp"
+
+
+TEST_CASE("SharedConversions makes the index of a list or a text from an int, and the int back from an index") {
+  CHECK(SharedConversions::toIndex(0)          == 0u);
+  CHECK(SharedConversions::toIndex(0x7FFFFFFF) == 0x7FFFFFFFu);
+  CHECK(SharedConversions::toInt((size_t) 42)  == 42);
+}
+
+TEST_CASE("SharedConversions gives the code of a character, from 0 to 255, also of the bytes above 127 of UTF-8") {
+  CHECK(SharedConversions::codeOf('A')    == 65);
+  CHECK(SharedConversions::codeOf('\x1F') == 0x1F);
+  CHECK(SharedConversions::codeOf('\xC3') == 0xC3);
+}
+
+TEST_CASE("SharedConversions gives the character of a code from 0 to 255") {
+  CHECK(SharedConversions::charOf(65)   == 'A');
+  CHECK(SharedConversions::charOf(0xC3) == '\xC3');
+}
