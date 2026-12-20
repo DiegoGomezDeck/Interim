@@ -11,13 +11,13 @@
 
 #import <XCTest/XCTest.h>
 
-#include "Edge.hpp"
 #include "PacedInput.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
+#include "panels/Edge.hpp"
 
 #include <memory>
 #include <vector>

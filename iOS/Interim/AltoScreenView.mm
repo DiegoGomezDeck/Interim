@@ -4,8 +4,8 @@
 #import "PageGeometry.hpp"
 
 #include "AntialiasedScaling.hpp"
-#include "PageSize.hpp"
 #include "PixelPerfectScaling.hpp"
+#include "panels/PageSize.hpp"
 
 #include <cmath>
 #include <memory>

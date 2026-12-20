@@ -2,8 +2,8 @@
 
 #import "PageGeometry.hpp"
 
-#include "Edge.hpp"
-#include "EdgePanels.hpp"
+#include "panels/Edge.hpp"
+#include "panels/EdgePanels.hpp"
 
 static const CGFloat HANDLE_THICKNESS = 5;
 static const CGFloat HANDLE_LENGTH    = 44;

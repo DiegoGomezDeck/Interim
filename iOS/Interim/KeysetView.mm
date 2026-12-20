@@ -2,8 +2,8 @@
 
 #import "PageGeometry.hpp"
 
-#include "KeysetLayout.hpp"
-#include "KeysetTouches.hpp"
+#include "panels/KeysetLayout.hpp"
+#include "panels/KeysetTouches.hpp"
 
 #include <memory>
 

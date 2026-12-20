@@ -23,7 +23,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   top, never off the page; `screenIn` tells where the screen itself is, at the top of its view and centred across it, so
   the room it leaves up and down is all below, where a host can use it, and `screenInView` where it is in a view a host
   already has.
-- Panels: `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
+- Panels (`panels/`): `EdgePanels`, the panels a host slides in from the bottom, left or right `Edge` of its page (`PagePoint`,
   `PageSize`, `PageRect`), which are open, where each one and its grip are and the page they leave free, which an
   overlay panel, laid over the page, leaves as it is and a docked one takes from, and resizes them to fit the page;
   `PanelThicknesses` gives the keyboard, keyset and right panels the thicknesses they have on every iPad, 280, 300 and
@@ -47,11 +47,11 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
-- Orientation: `EdgePanels` pins a panel, open and docked, even an overlay, until unpinned, which gives it back as it
+- Orientation (`panels/`): `EdgePanels` pins a panel, open and docked, even an overlay, until unpinned, which gives it back as it
   was, and `EdgeSwipe` never hides a pinned one. `PageOrientation` (Strategy, `PortraitOrientation` or
   `LandscapeOrientation` by the page's proportions) arranges the panels: on a page wider than tall it pins the right
   one beside the screen, taller than wide it unpins it.
-- Info: `InfoArea` finds the largest room the screen leaves in the free page, beside it, below or above it, within a
+- Info (`panels/`): `InfoArea` finds the largest room the screen leaves in the free page, beside it, below or above it, within a
   margin of 16 points, if it is at least 240 points wide and 120 tall. `InfoText` gives the `InfoLine`s a host shows
   there, as alto.html's header and side panel do: the run's name, its Alto and control RAM, its description and help
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
@@ -80,11 +80,13 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
-  `RunText`). `RunCommandsCaption` captions the button that types a run's commands: `Type` and the text of the one
+  `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
   into the `AltoSystem` the session builds its `Alto` from, and its `controlRAM` too, which `ControlRAMSize` turns into
   the control memory.
 
-Used by `cpp/InterimTests` (its tests are in `src/host/`) and by the Emscripten host. The folder is flat, and so is its
-include root (`-I cpp/InterimHost`): `#include "RealTimePacer.hpp"`. It includes the runs of `cpp/InterimShared`
-(`-I cpp/InterimShared`) the same way.
+Used by `cpp/InterimTests` (its tests are in `src/host/`, in the same subfolders) and by the Emscripten host. The
+folder is split into subfolders by the decision each hides, as the core is: `panels/` (the panels and what they show; only iOS lays
+them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
+folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`, `#include "RealTimePacer.hpp"`. It includes
+the runs of `cpp/InterimShared` (`-I cpp/InterimShared`) flat: `#include "Run.hpp"`.

@@ -6,12 +6,12 @@
 
 #import <XCTest/XCTest.h>
 
-#include "Edge.hpp"
 #include "FrameBufferScreen.hpp"
 #include "PacedInput.hpp"
 #include "Run.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
+#include "panels/Edge.hpp"
 
 #include <cmath>
 #include <memory>

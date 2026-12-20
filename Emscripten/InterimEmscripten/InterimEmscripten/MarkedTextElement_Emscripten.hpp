@@ -1,7 +1,7 @@
 #ifndef MarkedTextElement_Emscripten_hpp
 #define MarkedTextElement_Emscripten_hpp
 
-#include "MarkedRun.hpp"
+#include "panels/MarkedRun.hpp"
 
 #include <emscripten/val.h>
 

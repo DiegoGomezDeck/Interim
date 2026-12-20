@@ -3,11 +3,11 @@
 #import "EdgePanelView.h"
 #import "PageGeometry.hpp"
 
-#include "Edge.hpp"
-#include "EdgePanels.hpp"
-#include "EdgeSwipe.hpp"
-#include "PageOrientation.hpp"
-#include "PanelChange.hpp"
+#include "panels/Edge.hpp"
+#include "panels/EdgePanels.hpp"
+#include "panels/EdgeSwipe.hpp"
+#include "panels/PageOrientation.hpp"
+#include "panels/PanelChange.hpp"
 
 static const NSTimeInterval SLIDE_SECONDS = 0.25;
 static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RIGHT };

@@ -1,0 +1,32 @@
+#ifndef InfoText_hpp
+#define InfoText_hpp
+
+#include "Run.hpp"
+#include "Speed.hpp"
+#include "panels/InfoLine.hpp"
+
+#include <string>
+#include <vector>
+
+
+class InfoText {
+private:
+  static InfoLine plain(InfoStyle style, const std::string& text);
+
+  static void addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text);
+
+  static std::string drive(int unit, const std::string& pack);
+
+public:
+  static std::vector<InfoLine> of(const Run& run);
+
+  static std::string running();
+
+  static std::string runningAt(const Speed& speed);
+
+  static std::string halted(const std::string& reason, long long cycles);
+
+};
+
+
+#endif

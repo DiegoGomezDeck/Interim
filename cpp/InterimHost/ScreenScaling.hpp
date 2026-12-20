@@ -1,8 +1,8 @@
 #ifndef ScreenScaling_hpp
 #define ScreenScaling_hpp
 
-#include "PageRect.hpp"
-#include "PageSize.hpp"
+#include "panels/PageRect.hpp"
+#include "panels/PageSize.hpp"
 
 
 class ScreenScaling {

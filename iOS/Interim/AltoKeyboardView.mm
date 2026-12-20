@@ -3,8 +3,8 @@
 #import "KeyCapCaption.h"
 #import "PageGeometry.hpp"
 
-#include "AltoKeyTouches.hpp"
-#include "AltoKeyboardLayout.hpp"
+#include "panels/AltoKeyTouches.hpp"
+#include "panels/AltoKeyboardLayout.hpp"
 
 #include <memory>
 

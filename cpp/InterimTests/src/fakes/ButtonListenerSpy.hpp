@@ -1,7 +1,7 @@
 #ifndef ButtonListenerSpy_hpp
 #define ButtonListenerSpy_hpp
 
-#include "ButtonListener.hpp"
+#include "panels/ButtonListener.hpp"
 
 #include <string>
 #include <vector>

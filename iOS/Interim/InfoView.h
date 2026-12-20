@@ -1,6 +1,6 @@
 #import <UIKit/UIKit.h>
 
-#include "InfoLine.hpp"
+#include "panels/InfoLine.hpp"
 
 #include <string>
 #include <vector>

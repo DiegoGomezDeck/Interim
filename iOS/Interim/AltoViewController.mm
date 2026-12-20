@@ -11,12 +11,12 @@
 #import "RightPanelView.h"
 #import "TouchMouse.h"
 
-#include "Edge.hpp"
-#include "InfoArea.hpp"
-#include "PanelThicknesses.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
-#include "RunCommandsCaption.hpp"
+#include "panels/Edge.hpp"
+#include "panels/InfoArea.hpp"
+#include "panels/PanelThicknesses.hpp"
+#include "panels/RunCommandsCaption.hpp"
 
 #include <optional>
 #include <vector>

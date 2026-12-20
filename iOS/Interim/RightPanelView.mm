@@ -3,7 +3,7 @@
 #import "InfoView.h"
 #import "PageGeometry.hpp"
 
-#include "RightPanelLayout.hpp"
+#include "panels/RightPanelLayout.hpp"
 
 @implementation RightPanelView {
   InfoView* _infoView;

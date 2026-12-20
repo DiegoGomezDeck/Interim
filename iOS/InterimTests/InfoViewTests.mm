@@ -2,10 +2,10 @@
 
 #import <XCTest/XCTest.h>
 
-#include "InfoLine.hpp"
-#include "MarkedRun.hpp"
 #include "Run.hpp"
 #include "Speed.hpp"
+#include "panels/InfoLine.hpp"
+#include "panels/MarkedRun.hpp"
 
 static const CGRect INFO_AREA = { { 0, 0 }, { 300, 600 } };
 

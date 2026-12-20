@@ -1,7 +1,7 @@
 #ifndef MouseButtonListenerSpy_hpp
 #define MouseButtonListenerSpy_hpp
 
-#include "MouseButtonListener.hpp"
+#include "panels/MouseButtonListener.hpp"
 
 #include <string>
 #include <vector>

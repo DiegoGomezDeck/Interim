@@ -2,8 +2,8 @@
 
 #import "PageGeometry.hpp"
 
-#include "MouseButtonTouches.hpp"
-#include "MouseButtonsLayout.hpp"
+#include "panels/MouseButtonTouches.hpp"
+#include "panels/MouseButtonsLayout.hpp"
 
 #include <memory>
 

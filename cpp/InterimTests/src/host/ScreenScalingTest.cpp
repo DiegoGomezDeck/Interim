@@ -1,9 +1,9 @@
 #include "doctest.h"
 
 #include "AntialiasedScaling.hpp"
-#include "EdgePanels.hpp"
-#include "GeometryPrinting.hpp"
 #include "PixelPerfectScaling.hpp"
+#include "host/panels/GeometryPrinting.hpp"
+#include "panels/EdgePanels.hpp"
 
 #include <cmath>
 

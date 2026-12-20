@@ -3,7 +3,6 @@
 #include "ActivityText.hpp"
 #include "AltoHardwareActivity.hpp"
 #include "DiabloLights.hpp"
-#include "InfoLine.hpp"
 #include "activity/DiskActivity.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"
@@ -14,6 +13,7 @@
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "panels/InfoLine.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 

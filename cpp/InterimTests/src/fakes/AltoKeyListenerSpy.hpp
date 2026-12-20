@@ -1,7 +1,7 @@
 #ifndef AltoKeyListenerSpy_hpp
 #define AltoKeyListenerSpy_hpp
 
-#include "AltoKeyListener.hpp"
+#include "panels/AltoKeyListener.hpp"
 
 #include <vector>
 

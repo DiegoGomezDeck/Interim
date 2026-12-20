@@ -3,8 +3,8 @@
 
 #include "AltoHardwareActivity.hpp"
 #include "DiabloLights.hpp"
-#include "InfoLine.hpp"
 #include "microcode/Task.hpp"
+#include "panels/InfoLine.hpp"
 
 #include <string>
 #include <vector>

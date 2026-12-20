@@ -1,7 +1,7 @@
 #ifndef KeysetListenerSpy_hpp
 #define KeysetListenerSpy_hpp
 
-#include "KeysetListener.hpp"
+#include "panels/KeysetListener.hpp"
 
 #include <string>
 #include <vector>

@@ -3,9 +3,9 @@
 
 #import <CoreGraphics/CoreGraphics.h>
 
-#include "PagePoint.hpp"
-#include "PageRect.hpp"
-#include "PageSize.hpp"
+#include "panels/PagePoint.hpp"
+#include "panels/PageRect.hpp"
+#include "panels/PageSize.hpp"
 
 
 class PageGeometry {

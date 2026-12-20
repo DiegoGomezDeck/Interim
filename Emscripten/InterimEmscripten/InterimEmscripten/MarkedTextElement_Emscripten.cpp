@@ -1,6 +1,6 @@
 #include "MarkedTextElement_Emscripten.hpp"
 
-#include "MarkedText.hpp"
+#include "panels/MarkedText.hpp"
 
 #include <vector>
 

@@ -5,7 +5,7 @@
 #import "MouseButtonsView.h"
 #import "PageGeometry.hpp"
 
-#include "KeyboardPanelLayout.hpp"
+#include "panels/KeyboardPanelLayout.hpp"
 
 static const CGFloat CORNER_RADIUS = 6;
 static const CGFloat TINT_ALPHA    = 0.18;

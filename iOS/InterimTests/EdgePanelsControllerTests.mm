@@ -2,8 +2,8 @@
 
 #import <XCTest/XCTest.h>
 
-#include "Edge.hpp"
-#include "EdgePanels.hpp"
+#include "panels/Edge.hpp"
+#include "panels/EdgePanels.hpp"
 
 static const CGRect  IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
 static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };

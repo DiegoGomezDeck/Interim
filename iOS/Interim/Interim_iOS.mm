@@ -7,8 +7,8 @@
 
 #include "ActivityText.hpp"
 #include "ControlRAMSize.hpp"
-#include "InfoLine.hpp"
 #include "SystemName.hpp"
+#include "panels/InfoLine.hpp"
 
 #include <vector>
 
