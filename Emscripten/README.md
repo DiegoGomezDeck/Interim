@@ -246,6 +246,7 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 | `spruce-server-trident.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server.dsk`, Trident 0 `disks/trident/spruce-server.dsk300` | `spruce`: Spruce Server 11.2 shows its banner and goes back to the Executive, as on ContrAlto 2 |
 | `ifs-trident.json`, `trident-blank.json` | Alto II XM | 1K | `disks/diablo/good/IFS.dsk`, Trident 0 a blank T-80 or a blank T-300 | `tfu certify 1` and `ok`, `tfu erase` and `ok`, `tfu directory` |
 | `spruce-server-two-packs.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server-1.dsk`, drive 1 `spruce-server-2.dsk` | |
+| `spruce-print.json`, `orbittest.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server-1.dsk`, drive 1 `spruce-server-2.dsk`; `"printer": "dover"`: the Orbit board and a Dover | `Spruce print align.press`; `orbittest`, then a test number |
 | `johnsson-3kramtest.json` | Alto II XM | 1K | `disks/diablo/good/Johnsson-3KRamTest-DP0.dsk`, drive 1 `Johnsson-3KRamTest-DP1.dsk`, converted together from the CHM copydisks of one file system | |
 | `mesa5.json` | Alto II XM | 1K | `disks/diablo/good/Mesa5-DP0.dsk44`, drive 1 `Mesa5-DP1.dsk44`, Diablo 44, split by drive from the CHM copydisk of one file system on two drives | |
 | `xmst76.json`, `diablo44-blank.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk44`, Diablo 44 | `resume xmsmall.boot` for Smalltalk-76 |

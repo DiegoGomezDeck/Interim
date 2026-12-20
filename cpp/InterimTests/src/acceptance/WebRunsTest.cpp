@@ -168,7 +168,9 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"spruce-server-trident.json", {"spruce"}},
   {"ifs-trident.json", {"tfu certify 1", "tfu erase", "tfu directory"}},
   {"trident-blank.json", {"tfu certify 1", "tfu erase", "tfu directory"}},
-  {"cable-diag.json", {"Ftp", "Retrieve DIAG.CM", "Quit"}}
+  {"cable-diag.json", {"Ftp", "Retrieve DIAG.CM", "Quit"}},
+  {"spruce-print.json", {"Spruce print align.press"}},
+  {"orbittest.json", {"orbittest"}}
 };
 
 static const char SHIFT_LF = '`';
