@@ -1128,6 +1128,28 @@ TEST_CASE("DiskController _KDATA gives back, while writing, the word KDATA_ load
   CHECK(controller.kdata() == word);
 }
 
+TEST_CASE("DiskController _KDATA keeps the word its input register holds through the next sector pulse, as the 8T10 latches A14 to A17 have CLR' tied off and load only at word boundaries (216389H sheet 9), where ContrAlto 2 clears it at each sector pulse") {
+  const int            sector2Cycle = 19608;
+  const unsigned short writeHeader  = 0200;
+  const unsigned short transferNow  = 04000;
+  const unsigned short word         = 0123456;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  run(scheduler, KSEC_WAKEUP_CYCLE);
+  controller.blockKSEC();
+  controller.loadKADR(writeHeader);
+  controller.loadKCOMM(transferNow);
+  controller.loadKDATA(word);
+  run(scheduler, sector2Cycle - KSEC_WAKEUP_CYCLE - 1);
+  REQUIRE(controller.kdata() == word);
+  scheduler.cycle();
+  CHECK(controller.kdata() == word);
+}
+
 TEST_CASE("DiskController's sector pulse shows whether the drive KADR_ selected is ready: DP1 with no pack is not ready while DP0 has one (ContrAlto 2's NOTREADY of the selected drive)") {
   const unsigned short a14      = 02;
   const unsigned short notReady = 040;

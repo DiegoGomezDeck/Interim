@@ -335,7 +335,6 @@ void DiskController::nextSector() {
   _sector          = (_sector + 1) % DiskAddress::TRACK_SECTORS;
   _kstat           = Word16::fromInt((_kstat & ~SECTOR_BITS) | (_sector << SECTOR_SHIFT));
   _syncWordWritten = false;
-  _inputData       = 0;
   _selectedDrive->selectSector(_sector);
 }
 
