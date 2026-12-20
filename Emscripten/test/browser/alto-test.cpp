@@ -22,8 +22,9 @@ static const int         CONSTANT_WORDS    = 256;
 static const int         DISPATCH_WORDS    = 256;
 static const int         WAIT_MILLIS       = 300;
 
-static PROMImagesFake erasedPROMs;
-static int            framesRequestedBefore = 0;
+static PROMImagesFake      erasedPROMs;
+static int                 framesRequestedBefore = 0;
+static Interim_Emscripten* haltingAlto           = NULL;
 
 EM_JS(void, countFramesRequested, (), {
   window.interimFramesRequested = 0;
@@ -31,6 +32,13 @@ EM_JS(void, countFramesRequested, (), {
   window.requestAnimationFrame = function(...parameters) {
     window.interimFramesRequested++;
     return requestAnimationFrame.apply(window, parameters);
+  };
+});
+
+EM_JS(void, recordHalts, (), {
+  window.interimHalts = [];
+  Module.onAltoHalted = function(reason, cycles) {
+    window.interimHalts.push({ reason: reason, cycles: cycles });
   };
 });
 
@@ -55,10 +63,36 @@ static void erasePROMs() {
   erasedPROMs.erase(DISPATCH_PROM, DISPATCH_WORDS);
 }
 
+static std::string halts() {
+  return val::global("JSON").call<std::string>("stringify", val::global("interimHalts"));
+}
+
+static void checkNoFrameRequestedAfterTheHalt(void*) {
+  const int requested = framesRequested() - framesRequestedBefore;
+  TestReport::check("Interim_Emscripten stops its main loop when the Alto halts: no frame requested after it", requested == 0, std::to_string(requested));
+  delete haltingAlto;
+  TestReport::done();
+}
+
+static void checkTheHaltToldOnce(void*) {
+  const val  told    = val::global("interimHalts");
+  const bool onceWhy = told["length"].as<int>() == 1 && !told[0]["reason"].as<std::string>().empty() && told[0]["cycles"].as<double>() == 0;
+  TestReport::check("Interim_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, why and at which cycle: erased PROMs halt it at cycle 0", onceWhy, halts());
+  framesRequestedBefore = framesRequested();
+  emscripten_async_call(checkNoFrameRequestedAfterTheHalt, NULL, WAIT_MILLIS);
+}
+
+static void runAnAltoThatHalts() {
+  recordHalts();
+  haltingAlto = new Interim_Emscripten(CANVAS_ID, &erasedPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"), AltoHardware::DEFAULT_HOST_ADDRESS);
+  haltingAlto->start();
+  emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
+}
+
 static void checkNoMoreFramesRequested(void*) {
   const int requested = framesRequested() - framesRequestedBefore;
   TestReport::check("Interim_Emscripten stops its main loop when it is deleted: no frame requested once it is gone, so a new Alto can run alone", requested == 0, std::to_string(requested));
-  TestReport::done();
+  runAnAltoThatHalts();
 }
 
 static void countFramesAfterTheDeletion(void*) {
