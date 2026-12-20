@@ -309,7 +309,7 @@
         proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); });
         var paths    = packs.map(writePack);
         var tridents = tridentPacks.map(writeTrident);
-        var failure  = Module.startAlto(PROM_FOLDER, chosenRun.system, chosenRun.controlRAM, chosenRun.hostAddress, paths[0], paths[1], tridents);
+        var failure  = Module.startAlto(PROM_FOLDER, chosenRun.system, chosenRun.controlRAM, chosenRun.hostAddress, paths[0], paths[1], tridents, chosenRun.printsOnDover);
         forgetTridentFiles(tridents);
         showStatus(failure === "" ? "Running." + drivesText(packs) + tridentsText(chosenRun.tridents) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
         showDownloads(failure === "" ? packs : []);

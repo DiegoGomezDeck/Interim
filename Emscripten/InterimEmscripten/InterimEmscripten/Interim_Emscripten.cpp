@@ -66,3 +66,7 @@ const DiskPackFile* Interim_Emscripten::pack(DiskUnit unit) const {
 void Interim_Emscripten::paste(const std::string& text) {
   _input.paste(text);
 }
+
+std::vector<unsigned char> Interim_Emscripten::printedPagesPDF() const {
+  return firstMachine().printedPagesPDF();
+}

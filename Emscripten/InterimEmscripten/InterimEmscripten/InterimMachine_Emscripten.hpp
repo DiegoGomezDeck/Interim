@@ -13,11 +13,13 @@
 #include "room/FocusableMachine.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
+#include "session/PrintTray.hpp"
 #include "session/Speed.hpp"
 #include "system/AltoHardware.hpp"
 
 #include <memory>
 #include <string>
+#include <vector>
 
 
 class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMachine {
@@ -65,6 +67,8 @@ public:
   void showHalt(const std::string& reason, long long cycles) override;
 
   void pagePrinted(const PrintTray& tray) override;
+
+  std::vector<unsigned char> printedPagesPDF() const;
 
 };
 

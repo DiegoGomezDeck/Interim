@@ -1,6 +1,8 @@
 #include "InterimMachine_Emscripten.hpp"
 
 #include "activity/ActivityJSON.hpp"
+#include "printing/PrintedPagePNG.hpp"
+#include "printing/PrintedPagesPDF.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/SpeedText.hpp"
 #include "session/SystemName.hpp"
@@ -23,6 +25,9 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(const std::string& canvasID
   load(DiskUnit::DP1, _pack1.get());
   if (run.hasTridentBoard()) {
     connectTrident();
+  }
+  if (run.printsOnDover()) {
+    _session.connectDover();
   }
 }
 
@@ -99,5 +104,14 @@ void InterimMachine_Emscripten::showHalt(const std::string& reason, long long cy
   }
 }
 
-void InterimMachine_Emscripten::pagePrinted(const PrintTray&) {
+void InterimMachine_Emscripten::pagePrinted(const PrintTray& tray) {
+  val onPagePrinted = val::module_property("onAltoPagePrinted");
+  if (!onPagePrinted.isUndefined()) {
+    const std::vector<unsigned char> png = PrintedPagePNG::encode(tray.page(tray.pages() - 1));
+    onPagePrinted(tray.pages(), val(emscripten::typed_memory_view(png.size(), png.data())).call<val>("slice"));
+  }
+}
+
+std::vector<unsigned char> InterimMachine_Emscripten::printedPagesPDF() const {
+  return PrintedPagesPDF::encode(_session.printTray().sheets());
 }

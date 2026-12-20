@@ -50,6 +50,8 @@ public:
 
   void paste(const std::string& text);
 
+  std::vector<unsigned char> printedPagesPDF() const;
+
 };
 
 
