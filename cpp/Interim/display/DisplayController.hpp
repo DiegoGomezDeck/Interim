@@ -5,7 +5,6 @@
 #include "display/DisplayFIFO.hpp"
 #include "display/DisplayHorizontalBlank.hpp"
 #include "display/DisplayVerticalBlankScanline.hpp"
-#include "display/DisplayVerticalSync.hpp"
 #include "display/DisplayWordTime.hpp"
 #include "display/FrameBuffer.hpp"
 #include "display/MRTWakeupObserver.hpp"
@@ -20,19 +19,14 @@
 
 class DisplayController {
 private:
-  static const long long VERTICAL_BLANK_NANOSECONDS         = 665000;
-  static const long long SCANLINE_NANOSECONDS               = 38080;
-  static const int       SCANLINE_HALVES                    = 2;
-  static const long long HALF_SCANLINE_NANOSECONDS          = SCANLINE_NANOSECONDS / SCANLINE_HALVES;
-  static const long long WORD_NANOSECONDS                   = 793;
-  static const long long HORIZONTAL_BLANK_NANOSECONDS       = SCANLINE_NANOSECONDS - FrameBuffer::SCANLINE_WORDS * WORD_NANOSECONDS;
-  static const int       LOW_RES_WORD_TIMES                 = 2;
-  static const int       EVEN_FIELD_BLANK_SCANLINES         = 33;
-  static const int       ODD_FIELD_BLANK_SCANLINES          = 34;
-  static const int       VERTICAL_BLANK_LEAD_HALF_SCANLINES = 1;
-  static const int       EVEN_FIELD_VSYNC_HALF_SCANLINES    = 4;
-  static const int       ODD_FIELD_VSYNC_HALF_SCANLINES     = 5;
-  static const int       FIELD_SCANLINE_STEP                = 2;
+  static const long long VERTICAL_BLANK_NANOSECONDS   = 665000;
+  static const long long SCANLINE_NANOSECONDS         = 38080;
+  static const long long WORD_NANOSECONDS             = 793;
+  static const long long HORIZONTAL_BLANK_NANOSECONDS = SCANLINE_NANOSECONDS - FrameBuffer::SCANLINE_WORDS * WORD_NANOSECONDS;
+  static const int       LOW_RES_WORD_TIMES           = 2;
+  static const int       EVEN_FIELD_BLANK_SCANLINES   = 33;
+  static const int       ODD_FIELD_BLANK_SCANLINES    = 34;
+  static const int       FIELD_SCANLINE_STEP          = 2;
 
   static const Word16Field LOW_RES;
   static const Word16Field WHITE_ON_BLACK;
@@ -40,7 +34,6 @@ private:
   Scheduler* const             _scheduler;
   PriorityEncoder* const       _wakeups;
   DisplayVerticalBlankScanline _verticalBlankScanline;
-  DisplayVerticalSync          _verticalSync;
   DisplayHorizontalBlank       _horizontalBlank;
   DisplayWordTime              _wordTime;
   DisplayFIFO                  _fifo;
@@ -70,8 +63,6 @@ private:
   void wakeMRT();
 
   void startField(long long skew);
-
-  long long verticalSyncNanoseconds() const;
 
   void endVerticalBlank(long long skew);
 
@@ -111,8 +102,6 @@ public:
   void removeWakeup(Task task);
 
   void verticalBlankScanline(long long skew);
-
-  void verticalSync();
 
   void horizontalBlankEnd();
 

@@ -10,7 +10,6 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _scheduler(scheduler),
   _wakeups(wakeups),
   _verticalBlankScanline(),
-  _verticalSync(),
   _horizontalBlank(),
   _wordTime(),
   _fifo(),
@@ -39,7 +38,6 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
 
 void DisplayController::reset() {
   _verticalBlankScanline.connect(this);
-  _verticalSync.connect(this);
   _horizontalBlank.connect(this);
   _wordTime.connect(this);
   checkDWTWakeup();
@@ -52,7 +50,6 @@ void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
 
 void DisplayController::addEventsTo(ScheduledEvents* events) {
   events->add(&_verticalBlankScanline);
-  events->add(&_verticalSync);
   events->add(&_horizontalBlank);
   events->add(&_wordTime);
 }
@@ -129,10 +126,6 @@ void DisplayController::verticalBlankScanline(long long skew) {
   } else {
     _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS - skew);
   }
-}
-
-void DisplayController::verticalSync() {
-  _wakeups->assertWakeup(Task::DVT);
 }
 
 void DisplayController::endVerticalBlank(long long skew) {
@@ -213,11 +206,6 @@ void DisplayController::startField(long long skew) {
   _blankScanlines = 0;
   _fifo.clear();
   _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS - skew);
-}
-
-long long DisplayController::verticalSyncNanoseconds() const {
-  const int vsyncHalfScanlines = _evenField ? EVEN_FIELD_VSYNC_HALF_SCANLINES : ODD_FIELD_VSYNC_HALF_SCANLINES;
-  return (vsyncHalfScanlines - VERTICAL_BLANK_LEAD_HALF_SCANLINES) * HALF_SCANLINE_NANOSECONDS;
 }
 
 int DisplayController::scanlineWords() const {
