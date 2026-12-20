@@ -59,11 +59,7 @@ private:
   bool                         _modeLoaded;
   bool                         _lowResLoaded;
   bool                         _whiteOnBlackLoaded;
-  bool                         _xpregLoaded;
-  unsigned short               _xpreg;
   int                          _cursorX;
-  bool                         _csrLoaded;
-  unsigned short               _csr;
   unsigned short               _cursor;
   NoMRTWakeupObserver          _noMRTWakeupObserver;
   MRTWakeupObserver*           _mrtWakeupObserver;
@@ -81,8 +77,6 @@ private:
   void endScanline(long long skew);
 
   void latchMode();
-
-  void latchCursor();
 
   int scanlineWords() const;
 

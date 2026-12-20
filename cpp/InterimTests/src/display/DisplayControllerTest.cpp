@@ -349,22 +349,23 @@ TEST_CASE("DisplayController shows the field's first scanline in the mode SETMOD
   CHECK(rig.frame().word(firstLine, FrameBuffer::SCANLINE_WORDS - 1) == black);
 }
 
-TEST_CASE("DisplayController draws the cursor at the end of the scanline: CSR_ bits at the X that XPREG_ loaded complemented, both latched at the horizontal blank; only the first load of each per scanline counts") {
-  const int            x            = 40;
-  const unsigned short cursor       = 0177777;
-  const unsigned short ignored      = 1;
-  const int            secondLine   = 2;
+TEST_CASE("DisplayController draws the cursor at the end of the scanline, CSR_ bits at the X that XPREG_ loaded complemented, from the last load of each: XPREG_ and CSR_ load the X counter and the cursor shift register at once, with no latch, so a second load replaces the first (216339C/G sheet 11 a16, a27, a26, a17, a28) (unpatched ContrAlto 2 and Interim 5d0f9015 kept the first load of each per scanline, latched at the horizontal blank)") {
+  const int            x             = 32;
+  const unsigned short cursor        = 0177777;
+  const int            replacedX     = 40;
+  const unsigned short replaced      = 1;
+  const int            secondLine    = 2;
   DisplayRig           rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
+  rig.controller.loadXPREG((unsigned short) ~replacedX);
+  rig.controller.loadCSR(replaced);
   rig.controller.loadXPREG((unsigned short) ~x);
   rig.controller.loadCSR(cursor);
-  rig.controller.loadXPREG(ignored);
-  rig.controller.loadCSR(ignored);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(0, 2) == 0377);
-  CHECK(rig.frame().word(0, 3) == 0177400);
+  CHECK(rig.frame().word(0, 2) == cursor);
+  CHECK(rig.frame().word(0, 3) == 0);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(secondLine, 2) == 0377);
+  CHECK(rig.frame().word(secondLine, 2) == cursor);
 }
 
 TEST_CASE("DisplayController takes the cursor CURT loads in a vertical blank scanline there, so the loads at the CLRBUF that ends the vertical blank, not those of an earlier blank scanline, give the field's first scanline its cursor: XPREG_ and CSR_ load the X counter and the cursor shift register themselves, whatever the scanline (216339G sheet 11 a16, a27, a26, a17, a28) (Interim 3f3aaaf kept the earlier blank scanline's loads, the first since the last horizontal blank)") {

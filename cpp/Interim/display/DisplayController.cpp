@@ -28,11 +28,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _modeLoaded(false),
   _lowResLoaded(false),
   _whiteOnBlackLoaded(false),
-  _xpregLoaded(false),
-  _xpreg(0),
   _cursorX(0),
-  _csrLoaded(false),
-  _csr(0),
   _cursor(0),
   _noMRTWakeupObserver(),
   _mrtWakeupObserver(&_noMRTWakeupObserver)
@@ -81,17 +77,11 @@ void DisplayController::setmode(unsigned short bus) {
 }
 
 void DisplayController::loadXPREG(unsigned short bus) {
-  if (!_xpregLoaded) {
-    _xpregLoaded = true;
-    _xpreg       = bus;
-  }
+  _cursorX = Word16::complement(bus);
 }
 
 void DisplayController::loadCSR(unsigned short bus) {
-  if (!_csrLoaded) {
-    _csrLoaded = true;
-    _csr       = bus;
-  }
+  _cursor = bus;
 }
 
 void DisplayController::blockDWT() {
@@ -145,7 +135,6 @@ void DisplayController::verticalBlankScanline(long long skew) {
   startHorizontalSync(skew);
   wakeCURT();
   latchMode();
-  latchCursor();
   if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
     endVerticalBlank(skew);
   } else {
@@ -162,19 +151,7 @@ void DisplayController::endVerticalBlank(long long skew) {
 
 void DisplayController::horizontalBlankEnd() {
   _word = 0;
-  latchCursor();
   _scheduler->schedule(&_wordTime, wordNanoseconds());
-}
-
-void DisplayController::latchCursor() {
-  if (_csrLoaded) {
-    _cursor    = _csr;
-    _csrLoaded = false;
-  }
-  if (_xpregLoaded) {
-    _cursorX     = Word16::complement(_xpreg);
-    _xpregLoaded = false;
-  }
 }
 
 void DisplayController::wordTime(long long skew) {
@@ -270,11 +247,7 @@ void DisplayController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool(_modeLoaded);
   writer->writeBool(_lowResLoaded);
   writer->writeBool(_whiteOnBlackLoaded);
-  writer->writeBool(_xpregLoaded);
-  writer->writeWord(_xpreg);
   writer->writeInt(_cursorX);
-  writer->writeBool(_csrLoaded);
-  writer->writeWord(_csr);
   writer->writeWord(_cursor);
 }
 
@@ -293,10 +266,6 @@ void DisplayController::restoreFrom(SnapshotReader* reader) {
   _modeLoaded         = reader->readBool();
   _lowResLoaded       = reader->readBool();
   _whiteOnBlackLoaded = reader->readBool();
-  _xpregLoaded        = reader->readBool();
-  _xpreg              = reader->readWord();
   _cursorX            = reader->readInt();
-  _csrLoaded          = reader->readBool();
-  _csr                = reader->readWord();
   _cursor             = reader->readWord();
 }
