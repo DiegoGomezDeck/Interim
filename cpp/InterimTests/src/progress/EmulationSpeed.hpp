@@ -10,7 +10,7 @@ private:
   const double _seconds;
 
 public:
-  EmulationSpeed(int cycles, double seconds);
+  EmulationSpeed(long long cycles, double seconds);
 
   double megacyclesPerSecond() const;
 

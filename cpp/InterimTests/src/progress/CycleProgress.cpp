@@ -5,11 +5,11 @@
 
 static const int MILLION = 1000000;
 
-static std::string millions(int cycles) {
+static std::string millions(long long cycles) {
   return std::to_string(cycles / MILLION) + "M";
 }
 
-CycleProgress::CycleProgress(std::ostream& out, const Clock& clock, int cycles, int cyclesPerReport) :
+CycleProgress::CycleProgress(std::ostream& out, const Clock& clock, long long cycles, int cyclesPerReport) :
   _out(out),
   _clock(clock),
   _startSeconds(clock.seconds()),

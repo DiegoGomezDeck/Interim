@@ -9,8 +9,8 @@ static const double ALTO_SECONDS_PER_CYCLE   = 170e-9;
 static const int    MEGACYCLES_DECIMALS      = 1;
 static const int    REAL_TIME_RATIO_DECIMALS = 2;
 
-EmulationSpeed::EmulationSpeed(int cycles, double seconds) :
-  _cycles(cycles),
+EmulationSpeed::EmulationSpeed(long long cycles, double seconds) :
+  _cycles((double) cycles),
   _seconds(seconds)
 {
 }

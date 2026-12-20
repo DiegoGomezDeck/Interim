@@ -56,3 +56,12 @@ TEST_CASE("CycleProgress flushes each report, so it shows through a pipe while t
   cycle(progress, MILLION);
   CHECK(out.flushes() == 1);
 }
+
+TEST_CASE("CycleProgress counts a run of more microcycles than an int holds, as a Trident pack certified with TFU takes billions") {
+  OutputStreamSpy out;
+  ClockFake       clock;
+  CycleProgress   progress(out, clock, 3000LL * MILLION, 1);
+  clock.advance(0.17);
+  progress.cycled();
+  CHECK(out.str().rfind("  0M/3000M cycles", 0) == 0);
+}
