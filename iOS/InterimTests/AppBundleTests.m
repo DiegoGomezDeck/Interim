@@ -15,7 +15,7 @@ static const CGSize IPHONE_SE_SMALLEST_SIDES = { 375, 375 };
 }
 
 - (void)testTurnsToEveryOrientationOnAnIPadAndAnIPhoneSoItsSceneCanBeResized {
-  NSDictionary* info = NSBundle.mainBundle.infoDictionary;
+  NSDictionary* info = [self infoPlistAsWritten];
   NSArray*      all  = @[ @"UIInterfaceOrientationPortrait", @"UIInterfaceOrientationPortraitUpsideDown", @"UIInterfaceOrientationLandscapeLeft", @"UIInterfaceOrientationLandscapeRight" ];
   XCTAssertEqualObjects([NSSet setWithArray:info[@"UISupportedInterfaceOrientations~ipad"]], [NSSet setWithArray:all]);
   XCTAssertEqualObjects([NSSet setWithArray:info[@"UISupportedInterfaceOrientations~iphone"]], [NSSet setWithArray:all]);
@@ -26,6 +26,10 @@ static const CGSize IPHONE_SE_SMALLEST_SIDES = { 375, 375 };
   UIWindowScene* scene = (UIWindowScene*) UIApplication.sharedApplication.connectedScenes.anyObject;
   XCTSkipIf(scene.sizeRestrictions == nil, @"this device does not resize scenes");
   XCTAssertTrue(CGSizeEqualToSize(scene.sizeRestrictions.minimumSize, IPHONE_SE_SMALLEST_SIDES), @"%@", NSStringFromCGSize(scene.sizeRestrictions.minimumSize));
+}
+
+- (NSDictionary*)infoPlistAsWritten {
+  return [NSDictionary dictionaryWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"Info" withExtension:@"plist"]];
 }
 
 @end
