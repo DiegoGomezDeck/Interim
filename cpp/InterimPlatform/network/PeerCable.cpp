@@ -26,6 +26,10 @@ void PeerCable::joinPeer(const std::string& name, const std::string& address, in
   _peers[name] = UDPSocket::endpointOf(address, port);
 }
 
+void PeerCable::leavePeer(const std::string& name) {
+  _peers.erase(name);
+}
+
 void PeerCable::registerReceiver(PacketReceiver* receiver) {
   _receiver = receiver;
 }

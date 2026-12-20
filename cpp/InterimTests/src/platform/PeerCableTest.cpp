@@ -60,3 +60,22 @@ TEST_CASE("PeerCable sends each packet to every peer it joined, as every station
   CHECK(firstReceiver.received()[0] == words);
   CHECK(secondReceiver.received()[0] == words);
 }
+
+TEST_CASE("PeerCable no longer sends to a peer that left, as Bonjour tells when a device's Interim is gone, and still sends to the others") {
+  const std::vector<unsigned short> words = {0001042, 0000602};
+  PeerCable                         sending(ANY_FREE_PORT);
+  PeerCable                         staying(ANY_FREE_PORT);
+  PeerCable                         leaving(ANY_FREE_PORT);
+  PacketReceiverSpy                 stayingReceiver;
+  PacketReceiverSpy                 leavingReceiver;
+  staying.registerReceiver(&stayingReceiver);
+  leaving.registerReceiver(&leavingReceiver);
+  sending.joinPeer("staying", LOOPBACK, staying.localPort());
+  sending.joinPeer("leaving", LOOPBACK, leaving.localPort());
+  sending.leavePeer("leaving");
+  sending.send(packetOf(words));
+  receiveFor(staying, stayingReceiver, 1);
+  receiveFor(leaving, leavingReceiver, 1);
+  CHECK(stayingReceiver.received().size() == 1);
+  CHECK(leavingReceiver.received().empty());
+}

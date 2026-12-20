@@ -42,6 +42,8 @@ public:
 
   void joinPeer(const std::string& name, const std::string& address, int port);
 
+  void leavePeer(const std::string& name);
+
   void registerReceiver(PacketReceiver* receiver) override;
 
   void send(const EthernetPacket& packet) override;
