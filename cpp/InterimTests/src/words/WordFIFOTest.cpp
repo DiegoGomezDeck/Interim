@@ -72,3 +72,17 @@ TEST_CASE("WordFIFO is full only with all its 16 words in it") {
   fifo.load(0);
   CHECK(fifo.isFull());
 }
+
+TEST_CASE("WordFIFO taken from when empty gives the word in the cell its read pointer is at and moves the pointer on round the ring, as a 4-bit counter does, so it then holds the 15 words left in its other cells (Ethernet AFIFO PROM enet.a49, schematic 216323E sheet 10)") {
+  const int capacity = 16;
+  WordFIFO  fifo;
+  for (int word = 0; word < capacity; word++) {
+    fifo.load((unsigned short) (0100 + word));
+  }
+  for (int word = 0; word < capacity; word++) {
+    fifo.take();
+  }
+  CHECK(fifo.take() == 0100);
+  CHECK(fifo.count() == capacity - 1);
+  CHECK(fifo.first() == 0101);
+}

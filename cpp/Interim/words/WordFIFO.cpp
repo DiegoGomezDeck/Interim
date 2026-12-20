@@ -41,7 +41,7 @@ void WordFIFO::load(unsigned short word) {
 unsigned short WordFIFO::take() {
   const unsigned short word = first();
   _first = (_first + 1) % CAPACITY;
-  _count--;
+  _count = (_count + CAPACITY - 1) % CAPACITY;
   return word;
 }
 
