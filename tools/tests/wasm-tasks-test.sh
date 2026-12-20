@@ -154,4 +154,19 @@ WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWa
 assertEquals '["screenshots/games.png"]' "$(cat "${FAKE_BUILD}/release/app/screenshots.json" 2>&1)" \
    "serveWasm writes the page's screenshots.json, the screenshots saved in resources/restricted/screenshots/, so the launcher asks only for those"
 
+FAKE_TRIDENT_PACKS="${FAKE_RESOURCES}/restricted/disks/trident"
+mkdir -p "${FAKE_TRIDENT_PACKS}"
+printf 'T-300 image' > "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300"
+printf 'T-80 image' > "${FAKE_TRIDENT_PACKS}/certified.dsk80"
+WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+assertEquals "T-300 image" "$( (gzip -dc < "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300.gz") 2> /dev/null || true)" \
+   "serveWasm compresses each Trident pack of the served resources with gzip next to it, as the page fetches it"
+assertEquals "T-80 image" "$( (gzip -dc < "${FAKE_TRIDENT_PACKS}/certified.dsk80.gz") 2> /dev/null || true)" \
+   "serveWasm compresses the T-80 packs too"
+printf 'T-300 image, written' > "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300"
+touch -t 203001010000 "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300"
+WASM_BUILD="${FAKE_BUILD}" INTERIM_RESOURCES="${FAKE_RESOURCES}" runTask serveWasm
+assertEquals "T-300 image, written" "$( (gzip -dc < "${FAKE_TRIDENT_PACKS}/spruce-server.dsk300.gz") 2> /dev/null || true)" \
+   "serveWasm compresses a Trident pack again once it is newer than its compressed copy"
+
 [ "${FAILURES}" -eq 0 ]

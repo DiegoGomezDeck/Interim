@@ -207,6 +207,15 @@ installPlaywrightCore() {
    echo "if [ ! -d /dependencies/node_modules/playwright-core ]; then npm install --prefix /dependencies --no-save --cache /dependencies/.npm playwright-core@${PLAYWRIGHT_VERSION}; fi"
 }
 
+compressTridentPacks() {
+   local restricted="$1" pack
+   while IFS= read -r -d '' pack; do
+      if [ ! -f "${pack}.gz" ] || [ "${pack}" -nt "${pack}.gz" ]; then
+         gzip -c "${pack}" > "${pack}.gz"
+      fi
+   done < <(find -H "${restricted}" \( -name '*.dsk80' -o -name '*.dsk300' \) -type f -print0)
+}
+
 serveWasm() {
    local mode="${1:-release}" port="${2:-8000}"
    local page="${WASM_BUILD}/${mode}/app"
@@ -216,6 +225,7 @@ serveWasm() {
    fi
    ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
    "${ROOT}/tools/list-screenshots.sh" "${RESOURCES}/restricted" > "${page}/screenshots.json"
+   compressTridentPacks "${RESOURCES}/restricted"
    echo "Interim: http://127.0.0.1:${port}/"
    python3 -m http.server "${port}" --bind 127.0.0.1 --directory "${page}"
 }
