@@ -1,8 +1,8 @@
 #ifndef AudioOutput_Emscripten_hpp
 #define AudioOutput_Emscripten_hpp
 
-#include "ResamplingAudioSink.hpp"
 #include "audio/AudioSink.hpp"
+#include "audio/ResamplingAudioSink.hpp"
 
 #include <emscripten/val.h>
 

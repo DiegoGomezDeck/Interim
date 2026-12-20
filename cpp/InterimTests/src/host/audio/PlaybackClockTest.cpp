@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "PlaybackClock.hpp"
+#include "audio/PlaybackClock.hpp"
 
 
 static void advance(PlaybackClock& clock, int frames) {

@@ -1,11 +1,11 @@
 #include "doctest.h"
 
-#include "LockedAudioSink.hpp"
-#include "ResamplingAudioSink.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/AltoIPROMs.hpp"
 #include "audio/AudioSink.hpp"
+#include "audio/LockedAudioSink.hpp"
+#include "audio/ResamplingAudioSink.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskUnit.hpp"

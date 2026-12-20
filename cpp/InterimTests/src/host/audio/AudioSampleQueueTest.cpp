@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "AudioSampleQueue.hpp"
+#include "audio/AudioSampleQueue.hpp"
 
 #include <vector>
 

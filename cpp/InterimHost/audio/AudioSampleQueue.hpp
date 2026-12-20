@@ -1,7 +1,7 @@
 #ifndef AudioSampleQueue_hpp
 #define AudioSampleQueue_hpp
 
-#include "StampedSample.hpp"
+#include "audio/StampedSample.hpp"
 
 #include <vector>
 

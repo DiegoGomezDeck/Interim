@@ -1,9 +1,9 @@
 #ifndef ResamplingAudioSink_hpp
 #define ResamplingAudioSink_hpp
 
-#include "AudioSampleQueue.hpp"
-#include "PlaybackClock.hpp"
+#include "audio/AudioSampleQueue.hpp"
 #include "audio/AudioSink.hpp"
+#include "audio/PlaybackClock.hpp"
 #include "timing/AltoTiming.hpp"
 
 

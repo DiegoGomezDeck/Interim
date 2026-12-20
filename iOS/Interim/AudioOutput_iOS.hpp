@@ -1,8 +1,8 @@
 #ifndef AudioOutput_iOS_hpp
 #define AudioOutput_iOS_hpp
 
-#include "LockedAudioSink.hpp"
-#include "ResamplingAudioSink.hpp"
+#include "audio/LockedAudioSink.hpp"
+#include "audio/ResamplingAudioSink.hpp"
 
 #include <dispatch/dispatch.h>
 

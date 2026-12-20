@@ -1,6 +1,6 @@
 #include "doctest.h"
 
-#include "ResamplingAudioSink.hpp"
+#include "audio/ResamplingAudioSink.hpp"
 
 #include <vector>
 

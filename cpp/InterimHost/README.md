@@ -72,7 +72,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   through it),
   `MouseFollower` (moves the mouse to a point of the screen from where `MouseLocation` reads it, MOUSEX and MOUSEY),
   `HostPointer` (a pointer with a place of its own, as iPadOS's, that shares the mouse with a finger).
-- Sound: `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`, and `LockedAudioSink` (Proxy:
+- Sound (`audio/`): `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`, and `LockedAudioSink` (Proxy:
   the emulator's thread writes a `ResamplingAudioSink` and an audio device's thread renders it, in the blocks the
   device asks for, one at a time), for a host whose device pulls its frames on a thread of its own, as iOS's
   `AVAudioEngine` does; the web's `ScriptProcessorNode` runs on the page's thread and needs no lock.
@@ -87,6 +87,6 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 
 Used by `cpp/InterimTests` (its tests are in `src/host/`, in the same subfolders) and by the Emscripten host. The
 folder is split into subfolders by the decision each hides, as the core is: `session/` (running a run's Alto at real time, its
-speed and the Ethernet cable it is plugged into), `screen/` (the Alto's screen as pixels and its scaling on a page), `panels/` (the panels and what they show; only iOS lays them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
+speed and the Ethernet cable it is plugged into), `screen/` (the Alto's screen as pixels and its scaling on a page), `audio/` (the Alto's samples resampled to an audio output's rate), `panels/` (the panels and what they show; only iOS lays them out, the web shows `MarkedText` too); the classes not yet moved to one are at its top. The include root is the
 folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`, `#include "PacedInput.hpp"`. It includes
 the runs of `cpp/InterimShared` (`-I cpp/InterimShared`) flat: `#include "Run.hpp"`.

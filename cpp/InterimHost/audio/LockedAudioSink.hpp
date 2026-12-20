@@ -1,8 +1,8 @@
 #ifndef LockedAudioSink_hpp
 #define LockedAudioSink_hpp
 
-#include "ResamplingAudioSink.hpp"
 #include "audio/AudioSink.hpp"
+#include "audio/ResamplingAudioSink.hpp"
 
 #include <mutex>
 

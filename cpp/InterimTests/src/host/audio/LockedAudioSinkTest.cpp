@@ -1,8 +1,8 @@
 #include "doctest.h"
 
-#include "LockedAudioSink.hpp"
-#include "ResamplingAudioSink.hpp"
-#include "StampedSample.hpp"
+#include "audio/LockedAudioSink.hpp"
+#include "audio/ResamplingAudioSink.hpp"
+#include "audio/StampedSample.hpp"
 
 #include <vector>
 
