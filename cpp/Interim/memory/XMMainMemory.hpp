@@ -4,6 +4,7 @@
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryBoards.hpp"
+#include "memory/MemoryErrorLogic.hpp"
 #include "microcode/Task.hpp"
 
 
@@ -18,12 +19,11 @@ private:
   static const int            BANK_MASK          = 3;
   static const int            MEAR_ADDRESS       = 0177024;
   static const int            MESR_ADDRESS       = 0177025;
-  static const unsigned short ERROR_FREE_MESR    = 0177777;
 
-  IOArea* const  _ioArea;
-  MemoryBoards   _boards;
-  unsigned short _bankRegisters[TASKS];
-  unsigned short _mear;
+  IOArea* const    _ioArea;
+  MemoryBoards     _boards;
+  MemoryErrorLogic _errorLogic;
+  unsigned short   _bankRegisters[TASKS];
 
   static bool isIOArea(int address);
 

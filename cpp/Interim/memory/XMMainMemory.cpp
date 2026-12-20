@@ -7,7 +7,7 @@
 XMMainMemory::XMMainMemory(IOArea* ioArea) :
   _ioArea(ioArea),
   _boards(),
-  _mear(0)
+  _errorLogic()
 {
   clearBankRegisters();
 }
@@ -39,10 +39,10 @@ void XMMainMemory::write(int address, unsigned short word) {
 
 unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
   if (address == MEAR_ADDRESS) {
-    return _mear;
+    return _errorLogic.readMEAR();
   }
   if (address == MESR_ADDRESS) {
-    return ERROR_FREE_MESR;
+    return _errorLogic.readMESR();
   }
   if (isBankRegister(address)) {
     return Word16::fromInt(BANK_FILL | _bankRegisters[address - FIRST_BANK_ADDRESS]);
@@ -80,7 +80,7 @@ void XMMainMemory::resetBankRegisters() {
 
 void XMMainMemory::reference(int address, Task task, bool extended, bool refresh) {
   if (!refresh && !isIOArea(address)) {
-    _mear = Word16::fromInt(address);
+    _errorLogic.reference(address);
   }
 }
 
