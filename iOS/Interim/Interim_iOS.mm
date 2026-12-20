@@ -20,6 +20,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const st
   _proms(promFolder),
   _pack0(packAt(run.drive0In(restricted))),
   _pack1(packAt(run.drive1In(restricted))),
+  _tridentPacks(run.tridentsIn(restricted)),
   _peerCable(peerCableFor(run)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _audioOutput(),
@@ -31,6 +32,9 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const st
 {
   load(DiskUnit::DP0, _pack0.get());
   load(DiskUnit::DP1, _pack1.get());
+  if (run.hasTridentBoard()) {
+    connectTrident();
+  }
   _session.connectAudioSink(_audioOutput.sink());
   if (_peerCable != nullptr) {
     _session.plugIntoCable(_peerCable.get());
@@ -52,6 +56,15 @@ std::unique_ptr<BonjourPeers_iOS> Interim_iOS::bonjourPeersOf(PeerCable* cable) 
 void Interim_iOS::load(DiskUnit unit, DiskPackFile* pack) {
   if (pack != nullptr) {
     _session.loadPack(unit, pack);
+  }
+}
+
+void Interim_iOS::connectTrident() {
+  _session.connectTrident();
+  for (int drive = 0; drive < _tridentPacks.drives(); drive++) {
+    if (_tridentPacks.pack(drive) != nullptr) {
+      _session.loadTridentPack(drive, _tridentPacks.pack(drive));
+    }
   }
 }
 

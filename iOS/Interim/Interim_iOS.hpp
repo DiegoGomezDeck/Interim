@@ -8,6 +8,7 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
+#include "files/TridentPackFiles.hpp"
 #include "input/HostPointer.hpp"
 #include "network/PeerCable.hpp"
 #include "session/InterimSession.hpp"
@@ -25,6 +26,7 @@ private:
   const PROMImageFiles                    _proms;
   const std::unique_ptr<DiskPackFile>     _pack0;
   const std::unique_ptr<DiskPackFile>     _pack1;
+  const TridentPackFiles                  _tridentPacks;
   const std::unique_ptr<PeerCable>        _peerCable;
   const std::unique_ptr<BonjourPeers_iOS> _bonjourPeers;
   AudioOutput_iOS                         _audioOutput;
@@ -41,6 +43,8 @@ private:
   static std::unique_ptr<BonjourPeers_iOS> bonjourPeersOf(PeerCable* cable);
 
   void load(DiskUnit unit, DiskPackFile* pack);
+
+  void connectTrident();
 
 public:
   Interim_iOS(const std::string& promFolder, const Run& run, const std::string& restricted);

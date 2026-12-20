@@ -264,6 +264,17 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertTrue(interim.peerCable() == nullptr);
 }
 
+- (void)testRunsTheTridentRunsWithTheirTridentPacks {
+  for (const char* file : {"spruce-server-trident.json", "ifs-trident.json", "trident-blank.json"}) {
+    SteppedInterim_iOS interim(bundledRun(file));
+    interim.step();
+    for (int step = 0; step < STEPS_WITH_NO_PACK; step++) {
+      interim.stepAfter(STEP_MILLIS);
+    }
+    XCTAssertGreaterThan(interim.cycles(), 0);
+  }
+}
+
 - (void)attachScreenOf:(const Interim_iOS&)interim named:(NSString*)name {
   XCTAttachment* attachment = [XCTAttachment attachmentWithImage:[UIImage imageWithCGImage:(__bridge CGImageRef) interim.screenView().screenLayer.contents]];
   attachment.name     = name;
