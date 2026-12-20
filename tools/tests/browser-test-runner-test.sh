@@ -1,7 +1,0 @@
-#!/bin/bash
-
-set -euo pipefail
-
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-
-node --test "${ROOT}"/Emscripten/test/*Test.js

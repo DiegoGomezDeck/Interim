@@ -83,6 +83,8 @@ assertRecordedLineStartsWith 2 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/bu
    "testWasm then runs the browser tests in the Playwright 1.56.1 image, the repository read-only and build/ writable for the screenshots"
 assertRecordedLineContains 2 "NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/InterimEmscripten/release" \
    "testWasm runs run-tests.js on the build of its mode with the playwright-core of the volume"
+assertRecordedLineContains 2 "node --test test/*Test.js && " \
+   "testWasm first runs the unit tests of the browser test runner, in the Playwright image, so the host needs no node"
 
 CONTAINER_RUNTIME=docker runTask testWasm debug
 assertRecordedLineContains 1 "MODE=debug tests" "testWasm debug builds the debug mode"
@@ -106,8 +108,12 @@ installRecordingCommand node
 
 CONTAINER_RUNTIME= runTask testWasm
 assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=release tests
+node --test ${ROOT}/Emscripten/test/ParallelChecksTest.js ${ROOT}/Emscripten/test/ReportTest.js
 node ${ROOT}/Emscripten/test/run-tests.js ${ROOT}/build/InterimEmscripten/release" \
-   "testWasm without a CONTAINER_RUNTIME builds with the local em++ and runs run-tests.js with the local node"
+   "testWasm without a CONTAINER_RUNTIME builds with the local em++ and runs the browser test runner's unit tests and run-tests.js with the local node"
+
+assertEquals "" "$(grep -lF "node --test \"\${ROOT}\"" "${ROOT}"/tools/tests/*-test.sh || true)" \
+   "no tools test runs node, which the host need not have: the browser test runner's unit tests run with the browser tests"
 
 installRecordingCommand python3
 

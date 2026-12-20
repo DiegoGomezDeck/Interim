@@ -183,7 +183,8 @@ testWasm() {
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       runBrowserTestsInContainer "${mode}"
    else
-      node "${ROOT}/Emscripten/test/run-tests.js" "${ROOT}/build/InterimEmscripten/${mode}"
+      node --test "${ROOT}"/Emscripten/test/*Test.js \
+         && node "${ROOT}/Emscripten/test/run-tests.js" "${ROOT}/build/InterimEmscripten/${mode}"
    fi
 }
 
@@ -194,7 +195,7 @@ runBrowserTestsInContainer() {
       -v "${PLAYWRIGHT_VOLUME}":/dependencies \
       -w /src/Emscripten \
       "${PLAYWRIGHT_IMAGE}" \
-      bash -c "set -e; $(installPlaywrightCore); NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/InterimEmscripten/$1"
+      bash -c "set -e; $(installPlaywrightCore); node --test test/*Test.js && NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/InterimEmscripten/$1"
 }
 
 installPlaywrightCore() {
