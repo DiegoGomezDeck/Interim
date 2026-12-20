@@ -60,7 +60,7 @@ The web page and the iPad and iPhone app offer 40 runs, 18 of them featured (see
   `Emscripten/InterimAppEmscripten/html/runs/` naming the system (Alto I or Alto II XM), the control RAM and the packs.
 - **iPad and iPhone** ([iOS/README.md](iOS/README.md)): one UIKit app, `iOS/Interim.xcodeproj`, that lists the same
   runs and bundles their packs locally, with edge panels for the Alto keyboard, the keyset, the mouse buttons and the
-  run's info, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad.
+  run's info, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad and iPhone.
 - **InterimHost** ([cpp/InterimHost/README.md](cpp/InterimHost/README.md)): the portable C++ both hosts share, tested
   with the rest.
 - **Java**: only the SDK for now. `./convert.sh` regenerates `java/InterimSDK` from the core and `./java-compile.sh`

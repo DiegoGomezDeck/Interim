@@ -1,6 +1,6 @@
 # Interim for iPad and iPhone
 
-A UIKit app in Objective-C++ (iPadOS and iOS 17, one app for both; portrait, and landscape on iPad) that lists the web's runs, boots the one chosen and shows its screen, 606 by 808 Alto
+A UIKit app in Objective-C++ (iPadOS and iOS 17, one app for both; every orientation and any window size) that lists the web's runs, boots the one chosen and shows its screen, 606 by 808 Alto
 points, in one of two scales: antialiased, as large as the page allows (`AntialiasedScaling`), or pixel perfect, with
 the same whole number of pixels for every Alto point (`PixelPerfectScaling`). Spreading two fingers shows the first,
 pinching them the second.
@@ -67,6 +67,11 @@ stays open beside the screen, opaque and with no handle, a swipe never hides it,
 page left of it, 834 by 834 points on an 11-inch iPad (1194 by 834); the pixel perfect screen, shorter than that, sits
 at its top as in portrait. The keyboard and the keyset slide in as in portrait, the right panel above the keyboard.
 Turned back to portrait, the right panel lies over the screen again, open or closed as it was before.
+
+The app turns to every orientation on iPad and iPhone and has no `UIRequiresFullScreen`, so iPadOS and iOS may resize
+its window (Apple TN3192). The layout only follows the page's size, so a window is laid out like a page of that size; on
+an iPhone SE in landscape (667 by 375) the screen gets the 307 by 375 points left of the right panel. The scene asks for
+windows no smaller than 375 by 375 points, the short side of an iPhone SE either way.
 
 ## Build
 

@@ -13,6 +13,7 @@
 #include <memory>
 
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
+static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
 @interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate>
 @end
@@ -33,7 +34,9 @@ static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
                  options:(UISceneConnectionOptions*)connectionOptions {
   _runFolder  = std::make_unique<RunFolderFiles>(InterimBundle::runFolder());
   _catalogue  = std::make_unique<RunCatalogue>(_runFolder.get());
-  self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*)scene];
+  UIWindowScene* windowScene               = (UIWindowScene*) scene;
+  windowScene.sizeRestrictions.minimumSize = SMALLEST_PAGE;
+  self.window                              = [[UIWindow alloc] initWithWindowScene:windowScene];
   [self showRunList];
   [self.window makeKeyAndVisible];
 }

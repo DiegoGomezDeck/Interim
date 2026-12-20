@@ -18,6 +18,7 @@
 
 static const CGRect  IPAD_11_PRO_TALL = { { 0, 0 }, { 834, 1194 } };
 static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
+static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
 static const CGFloat RIGHT_PANEL      = 360;
 static const CGFloat ALTO_WIDTH       = 606;
 static const CGFloat ALTO_HEIGHT      = 808;
@@ -59,6 +60,12 @@ static Run blankRun() {
   XCTAssertTrue(CGRectEqualToRect([_controller.panels panelAtEdge:Edge::RIGHT].frame, CGRectMake(834, 0, RIGHT_PANEL, 834)));
   XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 834)), @"%@", NSStringFromCGRect(_screenView.frame));
   XCTAssertEqual(_infoView.alpha, 0);
+}
+
+- (void)testShowsTheRightPanelBesideTheScreenOnAnIPhoneInLandscape {
+  [self layOutThePage:IPHONE_SE_WIDE];
+  XCTAssertTrue(CGRectEqualToRect([_controller.panels panelAtEdge:Edge::RIGHT].frame, CGRectMake(667 - RIGHT_PANEL, 0, RIGHT_PANEL, 375)));
+  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 667 - RIGHT_PANEL, 375)), @"%@", NSStringFromCGRect(_screenView.frame));
 }
 
 - (void)testGivesTheRightPanelBackOverTheScreenWhenTurnedToPortrait {
