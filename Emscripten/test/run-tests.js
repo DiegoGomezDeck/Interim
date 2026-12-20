@@ -757,9 +757,11 @@ function testCommittedRunsSayWhatTheyAreAndWhatToDo(report) {
   const unexplained = runs.filter(({ run }) => typeof run.description !== 'string' || run.description === '' || typeof run.help !== 'string' || run.help === '').map(({ file }) => file);
   report.check('runs: each committed run has a description, what it is, and a help, what the user can type at the Executive', unexplained.length === 0, JSON.stringify(unexplained));
   const commands  = [{ file: 'st80-maststlk.json', command: MASTSTLK_COMMAND }].concat(SMALLTALK_80_RUNS);
-  const smalltalk = runs.filter(({ run }) => run.controlRAM === '3K').map(({ file, run }) => ({ file, description: run.description, help: run.help }));
-  const wrong     = smalltalk.filter(({ file, description, help }) => description !== 'Smalltalk-80 (needs the 3K control RAM)' || !help.includes(commands.find(command => command.file === file).command) || !help.includes(MOUSE_HELP));
+  const smalltalk = runs.filter(({ file }) => commands.some(command => command.file === file)).map(({ file, run }) => ({ file, controlRAM: run.controlRAM, description: run.description, help: run.help }));
+  const wrong     = smalltalk.filter(({ file, controlRAM, description, help }) => controlRAM !== '3K' || description !== 'Smalltalk-80 (needs the 3K control RAM)' || !help.includes(commands.find(command => command.file === file).command) || !help.includes(MOUSE_HELP));
   report.check('runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons', smalltalk.length === 3 && wrong.length === 0, JSON.stringify(wrong));
+  const threeK = runs.filter(({ run }) => run.controlRAM === '3K').map(({ file }) => file).sort();
+  report.check('runs: the 3K control RAM is for the Smalltalk-80 runs and the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM', JSON.stringify(threeK) === JSON.stringify(commands.map(({ file }) => file).concat(['gateway.json']).sort()), JSON.stringify(threeK));
   const smalltalk76 = runs.find(({ file }) => file === 'xmsmall.json');
   report.check('runs: the Smalltalk-76 run, xmsmall, names the mouse buttons in its help, as Smalltalk-76 menus need YELLOW', smalltalk76 !== undefined && smalltalk76.run.help.includes(MOUSE_HELP), JSON.stringify(smalltalk76 && smalltalk76.run.help));
 }
@@ -872,7 +874,7 @@ function testCommittedRunsFeatureAFew(report) {
 function testCommittedRunsNameTheirScreenshots(report) {
   const runs    = committedRuns();
   const unnamed = runs.filter(({ file, run }) => run.screenshot !== 'screenshots/' + file.replace(/\.json$/, '.png')).map(({ file, run }) => ({ file, screenshot: run.screenshot }));
-  report.check('runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it', runs.length === 46 && unnamed.length === 0, JSON.stringify(unnamed));
+  report.check('runs: each committed run names its screenshot, screenshots/<run>.png under restricted/, the name Screenshot gives it', runs.length === 47 && unnamed.length === 0, JSON.stringify(unnamed));
 }
 
 async function openLauncherWithRuns(browser, origin, runs) {

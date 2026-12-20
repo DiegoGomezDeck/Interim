@@ -78,6 +78,25 @@ TEST_CASE("RunCatalogue reads the web's xmsmall run as the iOS app boots it: the
   CHECK(found);
 }
 
+TEST_CASE("RunCatalogue reads the web's gateway run as the Mesa Alto Gateway needs it: an Alto II XM with the 3K control RAM, whose Ethernet host address 1 is the one its parameter file gives, booting gateway.dsk44, not featured") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  bool                 found = false;
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run = catalogue.run(index);
+    if (run.file() == "gateway.json") {
+      found = true;
+      CHECK(run.systemName() == "Alto II XM");
+      CHECK(run.controlRAM() == "3K");
+      CHECK(run.hostAddress() == 01);
+      CHECK(run.drive0() == "disks/diablo/good/gateway.dsk44");
+      CHECK_FALSE(run.hasDrive1());
+      CHECK_FALSE(run.featured());
+    }
+  }
+  CHECK(found);
+}
+
 static const std::vector<std::string> GAMES_PACK_COMMANDS = {"aclock", "BootFrom AstroRoids.boot", "BattleShip", "breakout", "Chess", "clock", "cutie", "dali", "dance", "equinox", "Fly", "BootFrom galaxian.boot", "Go9", "Invaders", "kal", "kal60", "kinetic4", "Life", "Life64", "MasterMind", "maze", "mazewar", "missile", "MugShot", "othello", "pacman7", "BootFrom Petal.Boot", "Pinball-easy", "Pinball", "polygons", "pool", "ppong", "rubic", "SpaceWar", "StarWars", "Trek"};
 
 static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
