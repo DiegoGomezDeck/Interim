@@ -5,6 +5,7 @@
 
 const Word16Field DisplayController::LOW_RES        = Word16Field(15, 1);
 const Word16Field DisplayController::WHITE_ON_BLACK = Word16Field(14, 1);
+const Word16Field DisplayController::XPREG          = Word16Field(0, 10);
 
 DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _scheduler(scheduler),
@@ -77,7 +78,7 @@ void DisplayController::setmode(unsigned short bus) {
 }
 
 void DisplayController::loadXPREG(unsigned short bus) {
-  _cursorX = Word16::complement(bus);
+  _cursorX = XPREG.extractFrom(Word16::complement(bus));
 }
 
 void DisplayController::loadCSR(unsigned short bus) {

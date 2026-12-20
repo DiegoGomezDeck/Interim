@@ -37,6 +37,7 @@ private:
 
   static const Word16Field LOW_RES;
   static const Word16Field WHITE_ON_BLACK;
+  static const Word16Field XPREG;
 
   Scheduler* const             _scheduler;
   PriorityEncoder* const       _wakeups;
