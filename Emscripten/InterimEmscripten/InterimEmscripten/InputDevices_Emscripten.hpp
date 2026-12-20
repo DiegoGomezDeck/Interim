@@ -3,10 +3,8 @@
 
 #include "KeyboardEventCodes.hpp"
 #include "MouseEventButtons.hpp"
+#include "PacedInput.hpp"
 #include "PasteShortcut.hpp"
-#include "input/InputDevices.hpp"
-#include "input/InputPacer.hpp"
-#include "input/PastedText.hpp"
 
 #include <emscripten/html5.h>
 #include <emscripten/val.h>
@@ -17,8 +15,7 @@
 class InputDevices_Emscripten {
 private:
   const std::string        _canvasSelector;
-  InputPacer               _pacer;
-  PastedText               _pastedText;
+  PacedInput* const        _input;
   const KeyboardEventCodes _codes;
   MouseEventButtons        _buttons;
   const PasteShortcut      _pasteShortcut;
@@ -37,15 +34,13 @@ private:
   bool mouseUp(int button);
 
 public:
-  InputDevices_Emscripten(const std::string& canvasID, InputDevices* devices);
+  InputDevices_Emscripten(const std::string& canvasID, PacedInput* input);
 
   ~InputDevices_Emscripten();
 
   EM_BOOL onKeyEvent(int eventType, const EmscriptenKeyboardEvent* event);
 
   EM_BOOL onMouseEvent(int eventType, const EmscriptenMouseEvent* event);
-
-  void elapse(int cycles);
 
   void paste(const std::string& text);
 

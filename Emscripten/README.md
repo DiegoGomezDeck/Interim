@@ -99,8 +99,8 @@ The left, middle and right buttons are the Alto's RED, YELLOW and BLUE. An Optio
 the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all three: the button stays YELLOW until
 the click's release, even when Option is let go first. The Mouse panel beside the screen says so for every run.
 
-`InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, which
-`Interim_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
+`InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
+`PacedInput` (in `cpp/InterimHost`) that `Interim_Emscripten` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
 button or a keyset key six, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
@@ -109,7 +109,7 @@ keydown and keyup in one JavaScript task) reach the Alto. `run-tests.js` types a
 Cmd+V on a Mac, Ctrl+V elsewhere, types the clipboard's text into the Alto while the canvas has the focus (a click on
 it gives it). The shortcut's keydown is left to the browser, neither pressed on the Alto nor prevented, so the browser
 fires its `paste` event on the canvas; `InputDevices_Emscripten` takes the event's `text/plain` (no permission asked)
-and hands it to the core's `PastedText`, which types it through the `InputPacer` as each frame elapses: each
+and hands it to the `PacedInput`'s `PastedText`, which types it through the `InputPacer` as each frame elapses: each
 character's key down and up, with SHIFT_RIGHT down around it when the character is shifted, one change each two
 fields, about 15 characters a second, half that for shifted ones. `KeyboardCharacters` gives each character its key
 from the Alto OS's own table; a carriage return, a line feed or both type RETURN, a tab TAB, and characters the Alto

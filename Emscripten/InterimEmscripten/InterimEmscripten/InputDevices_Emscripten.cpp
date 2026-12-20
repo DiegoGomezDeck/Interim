@@ -39,10 +39,9 @@ static EM_BOOL InputDevices_Emscripten_onMouseEvent(int eventType, const Emscrip
   return ((InputDevices_Emscripten*) userData)->onMouseEvent(eventType, event);
 }
 
-InputDevices_Emscripten::InputDevices_Emscripten(const std::string& canvasID, InputDevices* devices) :
+InputDevices_Emscripten::InputDevices_Emscripten(const std::string& canvasID, PacedInput* input) :
   _canvasSelector("#" + canvasID),
-  _pacer(devices),
-  _pastedText(),
+  _input(input),
   _codes(),
   _buttons(),
   _pasteShortcut(isApplePlatform()),
@@ -88,11 +87,11 @@ EM_BOOL InputDevices_Emscripten::onKeyEvent(int eventType, const EmscriptenKeybo
 
 bool InputDevices_Emscripten::keyDown(const std::string& code) {
   if (_codes.isAltoKey(code)) {
-    _pacer.keyDown(_codes.altoKey(code));
+    _input->pacer()->keyDown(_codes.altoKey(code));
     return true;
   }
   if (_codes.isKeysetKey(code)) {
-    _pacer.keysetKeyDown(_codes.keysetKey(code));
+    _input->pacer()->keysetKeyDown(_codes.keysetKey(code));
     return true;
   }
   return false;
@@ -100,11 +99,11 @@ bool InputDevices_Emscripten::keyDown(const std::string& code) {
 
 bool InputDevices_Emscripten::keyUp(const std::string& code) {
   if (_codes.isAltoKey(code)) {
-    _pacer.keyUp(_codes.altoKey(code));
+    _input->pacer()->keyUp(_codes.altoKey(code));
     return true;
   }
   if (_codes.isKeysetKey(code)) {
-    _pacer.keysetKeyUp(_codes.keysetKey(code));
+    _input->pacer()->keysetKeyUp(_codes.keysetKey(code));
     return true;
   }
   return false;
@@ -112,7 +111,7 @@ bool InputDevices_Emscripten::keyUp(const std::string& code) {
 
 EM_BOOL InputDevices_Emscripten::onMouseEvent(int eventType, const EmscriptenMouseEvent* event) {
   if (eventType == EMSCRIPTEN_EVENT_MOUSEMOVE) {
-    _pacer.mouseMoved(event->movementX, event->movementY);
+    _input->pacer()->mouseMoved(event->movementX, event->movementY);
     return true;
   }
   if (eventType == EMSCRIPTEN_EVENT_MOUSEDOWN) {
@@ -125,7 +124,7 @@ bool InputDevices_Emscripten::mouseDown(int button, bool optionKey) {
   if (!MouseEventButtons::isMouseButton(button)) {
     return false;
   }
-  _pacer.mouseButtonDown(_buttons.press(button, optionKey));
+  _input->pacer()->mouseButtonDown(_buttons.press(button, optionKey));
   return true;
 }
 
@@ -133,17 +132,10 @@ bool InputDevices_Emscripten::mouseUp(int button) {
   if (!MouseEventButtons::isMouseButton(button)) {
     return false;
   }
-  _pacer.mouseButtonUp(_buttons.release(button));
+  _input->pacer()->mouseButtonUp(_buttons.release(button));
   return true;
 }
 
-void InputDevices_Emscripten::elapse(int cycles) {
-  _pacer.elapse(cycles);
-  _pastedText.typeOn(&_pacer);
-}
-
 void InputDevices_Emscripten::paste(const std::string& text) {
-  for (const char character : text) {
-    _pastedText.add((unsigned char) character);
-  }
+  _input->paste(text);
 }

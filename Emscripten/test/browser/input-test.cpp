@@ -1,4 +1,5 @@
 #include "InputDevices_Emscripten.hpp"
+#include "PacedInput.hpp"
 #include "TestReport.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
@@ -94,7 +95,8 @@ static std::string mouseCodes(InputDevices& devices) {
 
 static void checkKeys() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
   expected.keyDown(AltoKey::A);
   const bool        prevented = !dispatchKey("keydown", "KeyA");
@@ -102,7 +104,7 @@ static void checkKeys() {
   TestReport::check("InputDevices_Emscripten presses the AltoKey of a keydown's code", down == keyboardWords(expected), down);
   TestReport::check("InputDevices_Emscripten keeps an AltoKey's keydown from the browser", prevented, prevented ? "prevented" : "not prevented");
   dispatchKey("keyup", "KeyA");
-  input.elapse(HOLD);
+  paced.elapse(HOLD);
   expected.keyUp(AltoKey::A);
   const std::string up = keyboardWords(devices);
   TestReport::check("InputDevices_Emscripten releases the AltoKey of a keyup's code once the press has been held two fields", up == keyboardWords(expected), up);
@@ -110,7 +112,8 @@ static void checkKeys() {
 
 static void checkKeysTheAltoLacks() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   const InputDevices      idle;
   const bool              prevented = !dispatchKey("keydown", "F12");
   const std::string       words     = keyboardWords(devices);
@@ -120,14 +123,15 @@ static void checkKeysTheAltoLacks() {
 
 static void checkKeysetKeys() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
   expected.keysetKeyDown(KeysetKey::KEY_0);
   dispatchKey("keydown", "F5");
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten presses the keyset key of a keydown's code", down == expected.read(UTILIN), std::to_string(down));
   dispatchKey("keyup", "F5");
-  input.elapse(KEYSET_HOLD);
+  paced.elapse(KEYSET_HOLD);
   expected.keysetKeyUp(KeysetKey::KEY_0);
   const unsigned short up = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten releases the keyset key of a keyup's code once the press has been held six fields", up == expected.read(UTILIN), std::to_string(up));
@@ -135,14 +139,15 @@ static void checkKeysetKeys() {
 
 static void checkMouseButtons() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
   expected.mouseButtonDown(MouseButton::BLUE);
   dispatchMouse(canvas(), "mousedown", SECONDARY, 0, 0, NO_OPTION);
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten presses the mouse button of a mousedown on the canvas", down == expected.read(UTILIN), std::to_string(down));
   dispatchMouse(val::global("window"), "mouseup", SECONDARY, 0, 0, NO_OPTION);
-  input.elapse(MOUSE_HOLD);
+  paced.elapse(MOUSE_HOLD);
   expected.mouseButtonUp(MouseButton::BLUE);
   const unsigned short up = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten releases the mouse button of a mouseup anywhere in the window once the press has been held six fields", up == expected.read(UTILIN), std::to_string(up));
@@ -150,14 +155,15 @@ static void checkMouseButtons() {
 
 static void checkOptionClick() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
   expected.mouseButtonDown(MouseButton::YELLOW);
   dispatchMouse(canvas(), "mousedown", MAIN, 0, 0, OPTION);
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten presses YELLOW for an Option+click (Alt+click) of the left button on the canvas", down == expected.read(UTILIN), std::to_string(down));
   dispatchMouse(val::global("window"), "mouseup", MAIN, 0, 0, NO_OPTION);
-  input.elapse(MOUSE_HOLD);
+  paced.elapse(MOUSE_HOLD);
   expected.mouseButtonUp(MouseButton::YELLOW);
   const unsigned short up = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten releases YELLOW at the mouseup of an Option+click even when Option was let go first", up == expected.read(UTILIN), std::to_string(up));
@@ -165,7 +171,8 @@ static void checkOptionClick() {
 
 static void checkMouseMotion() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
   expected.mouseMoved(MOVES, -MOVES);
   dispatchMouse(canvas(), "mousemove", MAIN, MOVES, -MOVES, NO_OPTION);
@@ -175,17 +182,18 @@ static void checkMouseMotion() {
 
 static void checkClickBetweenTwoFrames() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
   expected.mouseButtonDown(MouseButton::RED);
   dispatchMouse(canvas(), "mousedown", MAIN, 0, 0, NO_OPTION);
   dispatchMouse(val::global("window"), "mouseup", MAIN, 0, 0, NO_OPTION);
   const unsigned short down = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten keeps a mouse button pressed for the Alto's next poll when its mousedown and mouseup come between two frames", down == expected.read(UTILIN), std::to_string(down));
-  input.elapse(MOUSE_HOLD - 1);
+  paced.elapse(MOUSE_HOLD - 1);
   const unsigned short held = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten keeps that mouse button pressed until it has been held six fields", held == expected.read(UTILIN), std::to_string(held));
-  input.elapse(1);
+  paced.elapse(1);
   expected.mouseButtonUp(MouseButton::RED);
   const unsigned short up = devices.read(UTILIN);
   TestReport::check("InputDevices_Emscripten releases that mouse button once it has been held six fields", up == expected.read(UTILIN), std::to_string(up));
@@ -193,14 +201,15 @@ static void checkClickBetweenTwoFrames() {
 
 static void checkKeystrokeBetweenTwoFrames() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
   expected.keyDown(AltoKey::A);
   dispatchKey("keydown", "KeyA");
   dispatchKey("keyup", "KeyA");
   const std::string down = keyboardWords(devices);
   TestReport::check("InputDevices_Emscripten keeps a key pressed for the Alto's next poll when its keydown and keyup come between two frames", down == keyboardWords(expected), down);
-  input.elapse(HOLD);
+  paced.elapse(HOLD);
   expected.keyUp(AltoKey::A);
   const std::string up = keyboardWords(devices);
   TestReport::check("InputDevices_Emscripten releases that key once it has been held two fields", up == keyboardWords(expected), up);
@@ -208,7 +217,8 @@ static void checkKeystrokeBetweenTwoFrames() {
 
 static void checkPasteShortcut() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   const InputDevices      idle;
   const bool              prevented = !dispatchPasteShortcut();
   const std::string       words     = keyboardWords(devices);
@@ -218,23 +228,25 @@ static void checkPasteShortcut() {
 
 static void checkPastedText() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   InputDevices            expected;
   const bool              prevented = !dispatchPaste("Hi");
   TestReport::check("InputDevices_Emscripten takes a paste event on the canvas from the browser", prevented, prevented ? "prevented" : "not prevented");
   expected.keyDown(AltoKey::SHIFT_RIGHT);
-  input.elapse(HOLD);
+  paced.elapse(HOLD);
   const std::string shift = keyboardWords(devices);
   TestReport::check("InputDevices_Emscripten types the pasted text from the next frame: SHIFT_RIGHT down for the H of Hi", shift == keyboardWords(expected), shift);
   expected.keyDown(AltoKey::H);
-  input.elapse(HOLD);
+  paced.elapse(HOLD);
   const std::string h = keyboardWords(devices);
   TestReport::check("InputDevices_Emscripten types the pasted text one change each two fields: then H down", h == keyboardWords(expected), h);
 }
 
 static void checkContextMenu() {
   InputDevices            devices;
-  InputDevices_Emscripten input(CANVAS_ID, &devices);
+  PacedInput              paced(&devices);
+  InputDevices_Emscripten input(CANVAS_ID, &paced);
   const bool              prevented = !dispatchMouse(canvas(), "contextmenu", SECONDARY, 0, 0, NO_OPTION);
   TestReport::check("InputDevices_Emscripten keeps the context menu off the canvas, so the right button is BLUE", prevented, prevented ? "prevented" : "shown");
 }

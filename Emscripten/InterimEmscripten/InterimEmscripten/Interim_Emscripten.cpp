@@ -21,7 +21,8 @@ Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const PROMIm
   _activity(_alto.machine()),
   _pacer(),
   _display(canvasID, &_screen),
-  _input(canvasID, _alto.devices()),
+  _pacedInput(_alto.devices()),
+  _input(canvasID, &_pacedInput),
   _speedMeter(ONE_SECOND_MILLIS),
   _audioOutput()
 {
@@ -46,7 +47,7 @@ void Interim_Emscripten::step() {
   const double startMillis = emscripten_get_now();
   const int    cycles      = _pacer.cyclesFor(startMillis);
   _alto.run(cycles);
-  _input.elapse(cycles);
+  _pacedInput.elapse(cycles);
   _display.show();
   measureSpeed(startMillis);
   reportActivity();

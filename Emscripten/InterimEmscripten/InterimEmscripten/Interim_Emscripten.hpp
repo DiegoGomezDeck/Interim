@@ -6,6 +6,7 @@
 #include "Display_Emscripten.hpp"
 #include "FrameBufferScreen.hpp"
 #include "InputDevices_Emscripten.hpp"
+#include "PacedInput.hpp"
 #include "RealTimePacer.hpp"
 #include "SpeedMeter.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
@@ -25,6 +26,7 @@ private:
   AltoHardwareActivity    _activity;
   RealTimePacer           _pacer;
   Display_Emscripten      _display;
+  PacedInput              _pacedInput;
   InputDevices_Emscripten _input;
   SpeedMeter              _speedMeter;
   AudioOutput_Emscripten  _audioOutput;
