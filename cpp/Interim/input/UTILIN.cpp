@@ -50,3 +50,11 @@ void UTILIN::pressKeysetKey(KeysetKey key) {
 void UTILIN::releaseKeysetKey(KeysetKey key) {
   raise(FIRST_KEYSET_BIT + (int) key);
 }
+
+void UTILIN::saveTo(SnapshotWriter* writer) const {
+  writer->writeWord(_depressed);
+}
+
+void UTILIN::restoreFrom(SnapshotReader* reader) {
+  _depressed = reader->readWord();
+}

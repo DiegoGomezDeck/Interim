@@ -2,6 +2,8 @@
 #define Keyboard_hpp
 
 #include "input/AltoKey.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class Keyboard {
@@ -30,6 +32,10 @@ public:
   void press(AltoKey key);
 
   void release(AltoKey key);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

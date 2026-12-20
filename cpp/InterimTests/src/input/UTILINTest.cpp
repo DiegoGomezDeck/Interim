@@ -3,6 +3,7 @@
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
 #include "input/UTILIN.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int            UTILIN_ADDRESS = 0177030;
@@ -85,4 +86,15 @@ TEST_CASE("UTILIN answers to its four addresses, 177030B to 177033B, which all r
   CHECK(UTILIN::isUTILIN(UTILIN_ADDRESS));
   CHECK(UTILIN::isUTILIN(UTILIN_ADDRESS + 3));
   CHECK_FALSE(UTILIN::isUTILIN(UTILIN_ADDRESS + 4));
+}
+
+TEST_CASE("UTILIN restored from a snapshot has the mouse buttons and keyset keys depressed that it was saved with") {
+  UTILIN saved;
+  UTILIN restored;
+  saved.pressButton(MouseButton::RED);
+  saved.pressKeysetKey(KeysetKey::KEY_3);
+  restored.pressButton(MouseButton::BLUE);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.read() == saved.read());
+  CHECK(restored.read() != IDLE_WORD);
 }

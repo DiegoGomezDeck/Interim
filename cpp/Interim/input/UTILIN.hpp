@@ -3,6 +3,8 @@
 
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class UTILIN {
@@ -40,6 +42,10 @@ public:
   void pressKeysetKey(KeysetKey key);
 
   void releaseKeysetKey(KeysetKey key);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

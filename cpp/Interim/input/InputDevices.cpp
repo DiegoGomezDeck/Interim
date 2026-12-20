@@ -69,3 +69,15 @@ void InputDevices::keysetKeyUp(KeysetKey key) {
 void InputDevices::mouseMoved(int dx, int dy) {
   _mouseMotion.move(dx, dy);
 }
+
+void InputDevices::saveTo(SnapshotWriter* writer) const {
+  _keyboard.saveTo(writer);
+  _utilin.saveTo(writer);
+  _mouseMotion.saveTo(writer);
+}
+
+void InputDevices::restoreFrom(SnapshotReader* reader) {
+  _keyboard.restoreFrom(reader);
+  _utilin.restoreFrom(reader);
+  _mouseMotion.restoreFrom(reader);
+}

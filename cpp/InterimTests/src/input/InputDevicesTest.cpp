@@ -5,6 +5,7 @@
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int            UTILIN               = 0177030;
@@ -100,4 +101,25 @@ TEST_CASE("InputDevices passes a host's mouse motion to its Mouse, the one the p
   devices.mouseMoved(oneRight, 0);
   CHECK(devices.mouse()->readMouse() == X_PLUS);
   CHECK(devices.mouse()->readMouse() == NO_MOTION);
+}
+
+TEST_CASE("InputDevices restored from a snapshot has the keyboard, UTILIN and mouse they were saved with") {
+  const int    kbdad = 0177034;
+  const int    words = 4;
+  const int    reads = 500;
+  InputDevices saved;
+  InputDevices restored;
+  saved.keyDown(AltoKey::A);
+  saved.mouseButtonDown(MouseButton::YELLOW);
+  saved.keysetKeyDown(KeysetKey::KEY_0);
+  saved.mouseMoved(4, -6);
+  saved.mouse()->readMouse();
+  SnapshotCopy::copy(saved, &restored);
+  for (int word = 0; word < words; word++) {
+    CHECK(restored.read(kbdad + word) == saved.read(kbdad + word));
+  }
+  CHECK(restored.read(UTILIN) == saved.read(UTILIN));
+  for (int read = 0; read < reads; read++) {
+    REQUIRE(restored.mouse()->readMouse() == saved.mouse()->readMouse());
+  }
 }

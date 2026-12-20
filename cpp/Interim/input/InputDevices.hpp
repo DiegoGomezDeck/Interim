@@ -11,6 +11,8 @@
 #include "input/UTILIN.hpp"
 #include "input/XBUS.hpp"
 #include "memory/IOArea.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class InputDevices : public IOArea {
@@ -48,6 +50,10 @@ public:
   void keysetKeyUp(KeysetKey key);
 
   void mouseMoved(int dx, int dy);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

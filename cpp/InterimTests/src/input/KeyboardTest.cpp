@@ -2,6 +2,7 @@
 
 #include "input/AltoKey.hpp"
 #include "input/Keyboard.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 
 static const int            KBDAD     = 0177034;
@@ -95,4 +96,20 @@ TEST_CASE("Keyboard answers to KBDAD to KBDAD+3 (177034B to 177037B) only") {
   CHECK(Keyboard::isKBDAD(KBDAD));
   CHECK(Keyboard::isKBDAD(KBDAD + 3));
   CHECK_FALSE(Keyboard::isKBDAD(KBDAD + 4));
+}
+
+TEST_CASE("Keyboard restored from a snapshot has the keys depressed that it was saved with") {
+  const int words = 4;
+  Keyboard  saved;
+  Keyboard  restored;
+  saved.press(AltoKey::A);
+  saved.press(AltoKey::RETURN);
+  restored.press(AltoKey::Z);
+  SnapshotCopy::copy(saved, &restored);
+  int depressedWords = 0;
+  for (int word = 0; word < words; word++) {
+    CHECK(restored.read(KBDAD + word) == saved.read(KBDAD + word));
+    depressedWords += restored.read(KBDAD + word) != IDLE_WORD ? 1 : 0;
+  }
+  CHECK(depressedWords > 0);
 }

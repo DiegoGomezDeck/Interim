@@ -96,3 +96,15 @@ void Keyboard::release(AltoKey key) {
   const int word   = _wordOf[(int) key];
   _depressed[word] = Word16::fromInt(_depressed[word] & ~maskOf(key));
 }
+
+void Keyboard::saveTo(SnapshotWriter* writer) const {
+  for (int word = 0; word < WORDS; word++) {
+    writer->writeWord(_depressed[word]);
+  }
+}
+
+void Keyboard::restoreFrom(SnapshotReader* reader) {
+  for (int word = 0; word < WORDS; word++) {
+    _depressed[word] = reader->readWord();
+  }
+}
