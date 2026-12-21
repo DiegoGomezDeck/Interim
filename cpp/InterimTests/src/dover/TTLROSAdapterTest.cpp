@@ -3,6 +3,10 @@
 #include "dover/ContrAltoScanLineTiming.hpp"
 #include "dover/DoverEngine.hpp"
 #include "dover/TTLROSAdapter.hpp"
+#include "fakes/EIPFake.hpp"
+#include "fakes/PageSinkSpy.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -144,4 +148,115 @@ TEST_CASE("TTLROSAdapter counts the ROS's scan-lines in LineCount, bits 0-3 of s
     CHECK((adapter.statusWord(7) & lineCount) == (line % 16) << 12);
     nextScanLine(scheduler);
   }
+}
+
+class DoverRig {
+public:
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  EIPFake                 eip;
+  PageSinkSpy             sink;
+  TTLROSAdapter           adapter;
+  ScheduledEvents         events;
+
+  DoverRig() :
+  scheduler(),
+  timing(),
+  engine(),
+  eip(),
+  sink(),
+  adapter(&engine, &scheduler, &timing),
+  events()
+  {
+    adapter.connect(&eip);
+    engine.connect(&sink);
+    adapter.addEventsTo(&events);
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    scheduler.saveTo(writer, &events);
+    engine.saveTo(writer);
+    adapter.saveTo(writer);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    scheduler.restoreFrom(reader, &events);
+    engine.restoreFrom(reader);
+    adapter.restoreFrom(reader);
+  }
+
+  bool showsTheSameStatus(const DoverRig& other) const {
+    const int words = 10;
+    for (int word = 0; word < words; word++) {
+      if (adapter.statusWord(word) != other.adapter.statusWord(word)) {
+        return false;
+      }
+    }
+    return true;
+  }
+};
+
+static void printRequest(TTLROSAdapter& adapter) {
+  adapter.command(060001);
+  adapter.command(060000);
+}
+
+TEST_CASE("TTLROSAdapter restored from a snapshot with its Scheduler and DoverEngine runs on as the one saved: the scales, BitClock, MotorSpeed, LineSyncDelay, PageSyncDelay and VideoGate set, the last command, SendVideo on 100 scan-lines into Spruce's window of sheet 1, BufferUnderflow and the last data word it repeats with SLOTTAKE off, and the line sync waiting half way through a scan-line: it shows the same status words on every scan-line and prints the same sheet (Orbit guide 2.1 to 2.5)") {
+  const unsigned short setScales        = 010777;
+  const unsigned short setBitClock      = 025635;
+  const unsigned short setMotorSpeed    = 033253;
+  const unsigned short setLineSync      = 047716;
+  const unsigned short setPageSyncDelay = 057721;
+  const unsigned short setVideoGate     = 076266;
+  const int            beforeCS5        = 375;
+  const int            cycleScanLines   = 3500;
+  const int            videoStart       = 188;
+  const int            intoVideo        = 100;
+  const long long      halfScanLine     = 840;
+  const int            sheetScanLines   = 2 * cycleScanLines;
+  DoverRig             saved;
+  DoverRig             restored;
+  saved.adapter.command(setScales);
+  saved.adapter.command(setBitClock);
+  saved.adapter.command(setMotorSpeed);
+  saved.adapter.command(setLineSync);
+  saved.adapter.command(setPageSyncDelay);
+  saved.adapter.command(setVideoGate);
+  printRequest(saved.adapter);
+  for (int line = 1; line < beforeCS5; line++) {
+    nextScanLine(saved.scheduler);
+  }
+  printRequest(saved.adapter);
+  for (int line = 0; line < cycleScanLines + videoStart + intoVideo; line++) {
+    nextScanLine(saved.scheduler);
+  }
+  saved.eip.setSlotTake(false);
+  restored.eip.setSlotTake(false);
+  nextScanLine(saved.scheduler);
+  for (long long cycle = 0; cycle < halfScanLine; cycle++) {
+    saved.scheduler.cycle();
+  }
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  CHECK(restored.showsTheSameStatus(saved));
+  for (int line = 0; line < sheetScanLines && saved.sink.pages() == 0; line++) {
+    nextScanLine(saved.scheduler);
+    nextScanLine(restored.scheduler);
+    REQUIRE(restored.showsTheSameStatus(saved));
+  }
+  REQUIRE(saved.sink.pages() == 1);
+  REQUIRE(restored.sink.pages() == 1);
+  int differentWords = 0;
+  for (int scanLine = 0; scanLine < PrintedPage::SCANLINES; scanLine++) {
+    for (int word = 0; word < PrintedPage::SCANLINE_WORDS; word++) {
+      if (restored.sink.word(0, scanLine, word) != saved.sink.word(0, scanLine, word)) {
+        differentWords++;
+      }
+    }
+  }
+  CHECK(differentWords == 0);
+  CHECK(restored.sink.word(0, 3000, 17) != 0);
+  CHECK(restored.sink.bitsPerInch(0) == saved.sink.bitsPerInch(0));
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }

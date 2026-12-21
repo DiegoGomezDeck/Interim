@@ -169,3 +169,38 @@ void TTLROSAdapter::scheduleLineSync() {
 int TTLROSAdapter::lineCount() const {
   return Conversions::lowIntOf((_scheduler->cycles() * AltoTiming::CYCLE_NANOSECONDS / _timing->scanLineNanoseconds()) & LINE_COUNT);
 }
+
+void TTLROSAdapter::addEventsTo(ScheduledEvents* events) {
+  events->add(&_lineSync);
+}
+
+void TTLROSAdapter::saveTo(SnapshotWriter* writer) const {
+  writer->writeWord(_lastCommand);
+  writer->writeBool(_bufferUnderflow);
+  writer->writeBool(_packetsOK);
+  writer->writeInt(_scales);
+  writer->writeInt(_bitClock);
+  writer->writeInt(_motorSpeed);
+  writer->writeInt(_lineSyncDelay);
+  writer->writeInt(_pageSyncDelay);
+  writer->writeInt(_videoGate);
+  writer->writeInt(_scanLine);
+  writer->writeInt(_videoLine);
+  writer->writeWord(_lastData);
+}
+
+void TTLROSAdapter::restoreFrom(SnapshotReader* reader) {
+  _lastCommand     = reader->readWord();
+  _bufferUnderflow = reader->readBool();
+  _packetsOK       = reader->readBool();
+  _scales          = reader->readInt();
+  _bitClock        = reader->readInt();
+  _motorSpeed      = reader->readInt();
+  _lineSyncDelay   = reader->readInt();
+  _pageSyncDelay   = reader->readInt();
+  _videoGate       = reader->readInt();
+  _scanLine        = reader->readInt();
+  _videoLine       = reader->readInt();
+  _lastData        = reader->readWord();
+  _lineSync.connect(this);
+}

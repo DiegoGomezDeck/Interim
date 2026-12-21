@@ -7,6 +7,9 @@
 #include "dover/ScanLineTiming.hpp"
 #include "orbit/EIPInterface.hpp"
 #include "orbit/ROSStatusWords.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -104,6 +107,12 @@ public:
   unsigned short statusWord(int word) const;
 
   void lineSync();
+
+  void addEventsTo(ScheduledEvents* events);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 
