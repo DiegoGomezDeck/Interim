@@ -1,8 +1,11 @@
 #ifndef ScreenGrid_hpp
 #define ScreenGrid_hpp
 
+#include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+
+#include <optional>
 
 
 class ScreenGrid {
@@ -38,6 +41,8 @@ public:
   int rows() const;
 
   PageRect frameOf(int screen) const;
+
+  std::optional<int> screenAt(const PagePoint& point) const;
 
 };
 

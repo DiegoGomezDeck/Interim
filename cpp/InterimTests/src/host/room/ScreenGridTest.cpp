@@ -97,3 +97,20 @@ TEST_CASE("ScreenGrid centres the screens of a last row it does not fill") {
   CHECK(seven.frameOf(6) == PageRect(781, 364, 267, 356));
   CHECK(ScreenGrid(IPHONE_PORTRAIT, 7, ALTO, GAP).frameOf(6) == PageRect(119, 645, 155, 207));
 }
+
+TEST_CASE("ScreenGrid finds the screen under a point") {
+  const ScreenGrid three(IPAD_11_PORTRAIT, 3, ALTO, GAP);
+  CHECK(three.screenAt(PagePoint(100, 100)) == 0);
+  CHECK(three.screenAt(PagePoint(500, 300)) == 1);
+  CHECK(three.screenAt(PagePoint(400, 700)) == 2);
+  CHECK(three.screenAt(PagePoint(0, 43)) == 0);
+}
+
+TEST_CASE("ScreenGrid finds no screen in the gaps between its screens or around them") {
+  const ScreenGrid three(IPAD_11_PORTRAIT, 3, ALTO, GAP);
+  CHECK_FALSE(three.screenAt(PagePoint(417, 300)).has_value());
+  CHECK_FALSE(three.screenAt(PagePoint(100, 597)).has_value());
+  CHECK_FALSE(three.screenAt(PagePoint(100, 700)).has_value());
+  CHECK_FALSE(three.screenAt(PagePoint(5, 20)).has_value());
+  CHECK_FALSE(three.screenAt(PagePoint(413, 300)).has_value());
+}

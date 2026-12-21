@@ -52,6 +52,15 @@ PageRect ScreenGrid::frameOf(int screen) const {
   return PageRect(left + column * (_screen.width() + _gap), top + row * (_screen.height() + _gap), _screen.width(), _screen.height());
 }
 
+std::optional<int> ScreenGrid::screenAt(const PagePoint& point) const {
+  for (int screen = 0; screen < _screens; screen++) {
+    if (frameOf(screen).contains(point)) {
+      return screen;
+    }
+  }
+  return std::nullopt;
+}
+
 int ScreenGrid::screensInRow(int row) const {
   return std::min(_columns, _screens - row * _columns);
 }
