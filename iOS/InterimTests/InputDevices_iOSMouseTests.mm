@@ -22,7 +22,7 @@
   InputDevices     devices;
   PacedInput       paced(&devices);
   RoomOfOneFake    room(&paced);
-  InputDevices_iOS input(room.focus());
+  InputDevices_iOS input(room.focus(), room.lock());
   expectedPaced.mouseMoved(3, -2);
   input.mouseMoved(3, -2);
   input.handOverMotion();
@@ -35,7 +35,7 @@
   InputDevices     devices;
   PacedInput       paced(&devices);
   RoomOfOneFake    room(&paced);
-  InputDevices_iOS input(room.focus());
+  InputDevices_iOS input(room.focus(), room.lock());
   expectedPaced.mouseMoved(1, -1);
   input.mouseMoved(0.5, -0.5);
   input.handOverMotion();
@@ -50,7 +50,7 @@
   InputDevices     devices;
   PacedInput       paced(&devices);
   RoomOfOneFake    room(&paced);
-  InputDevices_iOS input(room.focus());
+  InputDevices_iOS input(room.focus(), room.lock());
   expectedPaced.mouseMoved(5, 3);
   for (int move = 0; move < 5; move++) {
     input.mouseMoved(1, 0.6);
@@ -65,7 +65,7 @@
   InputDevices       devices;
   PacedInput         paced(&devices);
   RoomOfOneFake      room(&paced);
-  InputDevices_iOS   input(room.focus());
+  InputDevices_iOS   input(room.focus(), room.lock());
   blueDown.mouseButtonDown(MouseButton::BLUE);
   input.mouseButtonDown(MouseButton::BLUE);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, blueDown));
@@ -79,7 +79,7 @@
   InputDevices     devices;
   PacedInput       paced(&devices);
   RoomOfOneFake    room(&paced);
-  InputDevices_iOS input(room.focus());
+  InputDevices_iOS input(room.focus(), room.lock());
   redDown.mouseButtonDown(MouseButton::RED);
   input.leftButtonDown();
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, redDown));
@@ -91,7 +91,7 @@
   InputDevices       devices;
   PacedInput         paced(&devices);
   RoomOfOneFake      room(&paced);
-  InputDevices_iOS   input(room.focus());
+  InputDevices_iOS   input(room.focus(), room.lock());
   yellowDown.mouseButtonDown(MouseButton::YELLOW);
   XCTAssertFalse(input.keyDown(UIKeyboardHIDUsageKeyboardLeftAlt));
   input.leftButtonDown();

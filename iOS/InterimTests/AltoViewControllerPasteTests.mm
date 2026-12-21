@@ -50,7 +50,7 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
 - (void)setUp {
   _paced                = std::make_unique<PacedInput>(&_devices);
   _room                 = std::make_unique<RoomOfOneFake>(_paced.get());
-  _input                = std::make_unique<InputDevices_iOS>(_room->focus());
+  _input                = std::make_unique<InputDevices_iOS>(_room->focus(), _room->lock());
   _controller           = [self makeController];
   _clipboard            = [[TextSourceFake alloc] init];
   _controller.clipboard = _clipboard;

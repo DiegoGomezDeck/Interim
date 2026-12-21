@@ -8,6 +8,7 @@
 #include "panels/KeysetListener.hpp"
 #include "panels/MouseButtonListener.hpp"
 #include "room/RoomFocus.hpp"
+#include "room/RoomLock.hpp"
 
 #include <set>
 #include <string>
@@ -19,6 +20,7 @@ private:
   static const int RIGHT_OPTION = 0xE6;
 
   RoomFocus* const  _focus;
+  RoomLock* const   _lock;
   const HIDKeyCodes _codes;
   std::set<int>     _optionsDown;
   std::set<int>     _commandsDown;
@@ -31,7 +33,7 @@ private:
   static int takeWholePoints(double* owed);
 
 public:
-  explicit InputDevices_iOS(RoomFocus* focus);
+  InputDevices_iOS(RoomFocus* focus, RoomLock* lock);
 
   bool keyDown(int usage);
 

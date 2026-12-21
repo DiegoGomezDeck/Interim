@@ -1,8 +1,11 @@
 #import "InputDevices_iOS.hpp"
 
+#include <mutex>
 
-InputDevices_iOS::InputDevices_iOS(RoomFocus* focus) :
+
+InputDevices_iOS::InputDevices_iOS(RoomFocus* focus, RoomLock* lock) :
   _focus(focus),
+  _lock(lock),
   _codes(),
   _optionsDown(),
   _commandsDown(),
@@ -52,18 +55,22 @@ bool InputDevices_iOS::keyUp(int usage) {
 }
 
 void InputDevices_iOS::altoKeyDown(AltoKey key) {
+  const std::lock_guard<RoomLock> locked(*_lock);
   _focus->input()->pacer()->keyDown(key);
 }
 
 void InputDevices_iOS::altoKeyUp(AltoKey key) {
+  const std::lock_guard<RoomLock> locked(*_lock);
   _focus->input()->pacer()->keyUp(key);
 }
 
 void InputDevices_iOS::keysetKeyDown(KeysetKey key) {
+  const std::lock_guard<RoomLock> locked(*_lock);
   _focus->input()->pacer()->keysetKeyDown(key);
 }
 
 void InputDevices_iOS::keysetKeyUp(KeysetKey key) {
+  const std::lock_guard<RoomLock> locked(*_lock);
   _focus->input()->pacer()->keysetKeyUp(key);
 }
 
@@ -86,15 +93,18 @@ void InputDevices_iOS::handOverMotion() {
   const int x = takeWholePoints(&_owedX);
   const int y = takeWholePoints(&_owedY);
   if (x != 0 || y != 0) {
+    const std::lock_guard<RoomLock> locked(*_lock);
     _focus->input()->mouseMoved(x, y);
   }
 }
 
 void InputDevices_iOS::mouseButtonDown(MouseButton button) {
+  const std::lock_guard<RoomLock> locked(*_lock);
   _focus->input()->pacer()->mouseButtonDown(button);
 }
 
 void InputDevices_iOS::mouseButtonUp(MouseButton button) {
+  const std::lock_guard<RoomLock> locked(*_lock);
   _focus->input()->pacer()->mouseButtonUp(button);
 }
 
@@ -107,5 +117,6 @@ void InputDevices_iOS::leftButtonUp() {
 }
 
 void InputDevices_iOS::paste(const std::string& text) {
+  const std::lock_guard<RoomLock> locked(*_lock);
   _focus->input()->paste(text);
 }

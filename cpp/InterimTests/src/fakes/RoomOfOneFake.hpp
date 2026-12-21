@@ -4,6 +4,7 @@
 #include "PacedInputMachineFake.hpp"
 #include "audio/NoAudioSink.hpp"
 #include "input/PacedInput.hpp"
+#include "room/NoRoomLock.hpp"
 #include "room/RoomFocus.hpp"
 
 
@@ -12,12 +13,14 @@ private:
   PacedInputMachineFake _machine;
   NoAudioSink           _silence;
   RoomFocus             _focus;
+  NoRoomLock            _lock;
 
 public:
   explicit RoomOfOneFake(PacedInput* input) :
   _machine(input),
   _silence(),
-  _focus({ &_machine }, &_silence)
+  _focus({ &_machine }, &_silence),
+  _lock()
   {
   }
 
@@ -27,6 +30,10 @@ public:
 
   RoomFocus* focus() {
     return &_focus;
+  }
+
+  RoomLock* lock() {
+    return &_lock;
   }
 
 };

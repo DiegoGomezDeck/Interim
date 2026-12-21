@@ -96,7 +96,7 @@ static Run blankRun() {
 - (void)setUp {
   _paced         = std::make_unique<PacedInput>(&_devices);
   _room          = std::make_unique<RoomOfOneFake>(_paced.get());
-  _input         = std::make_unique<InputDevices_iOS>(_room->focus());
+  _input         = std::make_unique<InputDevices_iOS>(_room->focus(), _room->lock());
   _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
   _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];
   _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];

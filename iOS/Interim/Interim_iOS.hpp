@@ -9,6 +9,7 @@
 #include "input/Pointer.hpp"
 #include "network/PeerCable.hpp"
 #include "room/FocusableMachine.hpp"
+#include "room/NoRoomLock.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomView.hpp"
 #include "screen/AltoScreen.hpp"
@@ -28,6 +29,7 @@ private:
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
   RoomFocus                                              _focus;
   RoomView                                               _view;
+  NoRoomLock                                             _lock;
   InputDevices_iOS                                       _input;
 
   static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock);

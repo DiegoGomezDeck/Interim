@@ -13,7 +13,8 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   _machines(machinesOf(promFolder, room, restricted, this)),
   _focus(focusableMachines(), _audioOutput.sink()),
   _view(&_focus, room.size(), NO_PAGE, ALTO_SCREEN, SCREEN_GAP),
-  _input(&_focus)
+  _lock(),
+  _input(&_focus, &_lock)
 {
 }
 

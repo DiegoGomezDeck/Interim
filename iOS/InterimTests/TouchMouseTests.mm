@@ -67,7 +67,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   _screen           = std::make_unique<FrameBufferScreen>(&_frame);
   _paced            = std::make_unique<PacedInput>(&_devices);
   _room             = std::make_unique<RoomOfOneFake>(_paced.get());
-  _input            = std::make_unique<InputDevices_iOS>(_room->focus());
+  _input            = std::make_unique<InputDevices_iOS>(_room->focus(), _room->lock());
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _screenView.frame = TWICE_THE_ALTO_SCREEN;
   [_screenView layoutIfNeeded];
