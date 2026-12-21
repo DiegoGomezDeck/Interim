@@ -52,6 +52,8 @@ public:
 
   void connectPageSink(PageSink* pageSink);
 
+  void jumperROSCable();
+
   const CycleClock* clock() const;
 
   void typeAt(int cycle, const std::vector<AltoKey>& keys);

@@ -35,6 +35,7 @@
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "orbit/JumperedROSCable.hpp"
 #include "orbit/OrbitController.hpp"
 #include "orbit/OrbitFunctions.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -73,6 +74,7 @@ private:
   ContrAltoScanLineTiming   _scanLineTiming;
   DoverEngine               _doverEngine;
   TTLROSAdapter             _rosAdapter;
+  JumperedROSCable          _jumperedROSCable;
   OrbitController           _orbitController;
   OrbitFunctions            _orbitFunctions;
   ScheduledEvents           _events;
@@ -103,6 +105,8 @@ public:
   void connectOrbit();
 
   void connectPageSink(PageSink* pageSink);
+
+  void jumperROSCable();
 
   TaskSpecificFunctions* taskSpecificFunctions(Task task) const;
 

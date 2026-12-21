@@ -46,6 +46,10 @@ void SpruceServerRun::connectPageSink(PageSink* pageSink) {
   _alto.connectPageSink(pageSink);
 }
 
+void SpruceServerRun::jumperROSCable() {
+  _alto.jumperROSCable();
+}
+
 const CycleClock* SpruceServerRun::clock() const {
   return _alto.clock();
 }

@@ -141,4 +141,20 @@ TEST_CASE("OrbitTest on spruce-server-1/-2, after test 0 as above, in blocks of 
   CHECK(screen.showsField("Refresh time", "1518."));
 }
 
+TEST_CASE("OrbitTest on spruce-server-1/-2 with the adapter cable jumpered, after test 0 as above, test 3 bugged and single-stepped in the block from 140000000 checks the adapter command and status logic on 1000 random commands and shows by the block's end, in Gacha10, Passes 1, Errors 0 and ROS Status 02 to 11 0: the jumper loops each command back as status word 0, its complement as word 1 and every other status word 0, as test 3 expects (OrbitTest doc, test 3 and \"Adapter cable\"; Orbit guide 1.5); written to build/InterimTests/orbittest-jumpered-3.png" * doctest::skip(LONG_SKIPPED)) {
+  const OrbitTestBlock block   = { 140000000, { AltoKey::DIGIT_3, AltoKey::RETURN }, {}, false, { { "Passes", "1." }, { "Errors", "0." }, { "ROS Status 02", "0b" }, { "ROS Status 03", "0b" }, { "ROS Status 04", "0b" }, { "ROS Status 05", "0b" }, { "ROS Status 06", "0b" },
+                                                                                                          { "ROS Status 07", "0b" }, { "ROS Status 08", "0b" }, { "ROS Status 09", "0b" }, { "ROS Status 10", "0b" }, { "ROS Status 11", "0b" } } };
+  const ALFont         gacha10 = ALFontFile::read(AltoFonts::gacha10());
+  SpruceServerRun      run(block.startCycle + BLOCK_CYCLES);
+  const ScreenText     screen(run.frameBuffer(), gacha10);
+  run.jumperROSCable();
+  stepTest0(run);
+  play(run, block);
+  const std::string png = run.writeScreen("orbittest-jumpered-3.png");
+  MESSAGE("OrbitTest's test 3 is in " << png);
+  for (const OrbitTestField& field : block.fields) {
+    CHECK_MESSAGE(screen.showsField(field.label, field.value), field.label << " " << field.value);
+  }
+}
+
 TEST_SUITE_END();

@@ -26,6 +26,7 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _scanLineTiming(),
   _doverEngine(),
   _rosAdapter(&_doverEngine, &_scheduler, &_scanLineTiming),
+  _jumperedROSCable(),
   _orbitController(&_scheduler, _processor.priorityEncoder(), &_rosAdapter),
   _orbitFunctions(&_orbitController),
   _events()
@@ -99,6 +100,10 @@ void AltoHardware::connectOrbit() {
 
 void AltoHardware::connectPageSink(PageSink* pageSink) {
   _doverEngine.connect(pageSink);
+}
+
+void AltoHardware::jumperROSCable() {
+  _orbitController.connectROS(&_jumperedROSCable);
 }
 
 TaskSpecificFunctions* AltoHardware::taskSpecificFunctions(Task task) const {
