@@ -29,8 +29,10 @@ library (files, exceptions).
   flushes a line of each packet sent and received: `sent to 0 from 101, type 1000, 13 words`, hosts and type in octal.
   `PeerCable` is the `EthernetCable` of a host that cannot broadcast, as an iPhone or an iPad without the multicast
   entitlement: it sends each packet as the same datagram by unicast to each peer it joined, by name, address and port,
-  never to the peer of its own name, loses the datagram to a peer it cannot reach and delivers every datagram that
-  comes in. The iOS app joins and leaves its peers as Bonjour finds and loses them (`iOS/README.md`, Ethernet).
+  never to the peer of its own name, and delivers every datagram that comes in. When it cannot send to a peer it
+  loses that datagram, as a packet is lost on a cable, still sends it to the other peers and tells its
+  `PeerCableObserver` the peer's name, so a host can log it (`NoPeerCableObserver`, Null Object, until one
+  registers). The iOS app joins and leaves its peers as Bonjour finds and loses them (`iOS/README.md`, Ethernet).
 - `running/`: `AltoRun` is the `alto-run` command: it runs a run file's Alto with no screen, at real time, for the
   seconds it is given, on the host address it is given in octal (checked as `HostAddress` checks a run's) or the run's, its PROMs from ContrAlto 2's ROM folder of the restricted resources (`ROMFolderPROMs` in
   `files/`: a system's PROMs from its folder, the dispatch PROMs from the ROM folder) and its packs from them too.
