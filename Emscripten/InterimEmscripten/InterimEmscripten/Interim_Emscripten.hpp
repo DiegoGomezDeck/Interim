@@ -23,14 +23,14 @@ private:
   RoomFocus                                                     _focus;
   InputDevices_Emscripten                                       _input;
 
-  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::string& canvasID, const std::string& promFolder, const Room& room);
+  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<std::string>& canvasIDs, const std::string& promFolder, const Room& room);
 
   std::vector<FocusableMachine*> focusableMachines() const;
 
   bool isEveryAltoHalted() const;
 
 public:
-  Interim_Emscripten(const std::string& canvasID, const std::string& promFolder, const Room& room);
+  Interim_Emscripten(const std::string& inputID, const std::vector<std::string>& canvasIDs, const std::string& promFolder, const Room& room);
 
   Interim_Emscripten(const Interim_Emscripten&) = delete;
 

@@ -142,7 +142,7 @@ static void checkTheRoomsHaltTold(void*) {
 
 static void runARoomWhoseFirstAltoHalts() {
   recordHalts();
-  haltingRoom = new Interim_Emscripten(CANVAS_ID, REFUSING_PROMS, twoAltoIIsWithNoPacks());
+  haltingRoom = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID, CANVAS_ID }, REFUSING_PROMS, twoAltoIIsWithNoPacks());
   haltingRoom->machine(0)->connect(Task::EMULATOR, &refusing);
   haltingRoom->start();
   emscripten_async_call(checkTheRoomsHaltTold, NULL, WAIT_MILLIS);
@@ -165,7 +165,7 @@ static void checkTheHaltToldOnce(void*) {
 
 static void runAnAltoThatHalts() {
   recordHalts();
-  haltingAlto = new Interim_Emscripten(CANVAS_ID, REFUSING_PROMS, Room(altoIIWithNoPacks()));
+  haltingAlto = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID }, REFUSING_PROMS, Room(altoIIWithNoPacks()));
   haltingAlto->machine(0)->connect(Task::EMULATOR, &refusing);
   haltingAlto->start();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
@@ -188,7 +188,7 @@ int main() {
   erasePROMs();
   writePROMs(ERASED_PROMS, &erasedPROMs);
   writePROMs(REFUSING_PROMS, &refusingPROMs);
-  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, ERASED_PROMS, Room(altoIIWithNoPacks()));
+  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID }, ERASED_PROMS, Room(altoIIWithNoPacks()));
   alto->start();
   delete alto;
   emscripten_async_call(countFramesAfterTheDeletion, NULL, WAIT_MILLIS);

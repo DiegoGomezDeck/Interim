@@ -114,7 +114,7 @@ static void checkPagePrinted() {
 }
 
 static void checkPagesPDF() {
-  Interim_Emscripten               alto(CANVAS_ID, ERASED_PROMS, Room(altoIIPrintingOnDover()));
+  Interim_Emscripten               alto(CANVAS_ID, { CANVAS_ID }, ERASED_PROMS, Room(altoIIPrintingOnDover()));
   const std::vector<unsigned char> pdf   = alto.printedPagesPDF(0);
   const std::string                text(pdf.begin(), pdf.end());
   const std::string                start = text.substr(0, 5);

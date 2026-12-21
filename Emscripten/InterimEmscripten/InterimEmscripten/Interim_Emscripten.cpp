@@ -7,11 +7,11 @@ static void Interim_Emscripten_step(void* userData) {
   ((Interim_Emscripten*) userData)->step();
 }
 
-Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const std::string& promFolder, const Room& room) :
-  _machines(machinesOf(canvasID, promFolder, room)),
+Interim_Emscripten::Interim_Emscripten(const std::string& inputID, const std::vector<std::string>& canvasIDs, const std::string& promFolder, const Room& room) :
+  _machines(machinesOf(canvasIDs, promFolder, room)),
   _audioOutput(),
   _focus(focusableMachines(), _audioOutput.sink()),
-  _input(canvasID, &_focus)
+  _input(inputID, &_focus)
 {
 }
 
@@ -19,10 +19,10 @@ Interim_Emscripten::~Interim_Emscripten() {
   emscripten_cancel_main_loop();
 }
 
-std::vector<std::unique_ptr<InterimMachine_Emscripten>> Interim_Emscripten::machinesOf(const std::string& canvasID, const std::string& promFolder, const Room& room) {
+std::vector<std::unique_ptr<InterimMachine_Emscripten>> Interim_Emscripten::machinesOf(const std::vector<std::string>& canvasIDs, const std::string& promFolder, const Room& room) {
   std::vector<std::unique_ptr<InterimMachine_Emscripten>> machines;
   for (int machine = 0; machine < room.size(); machine++) {
-    machines.push_back(std::make_unique<InterimMachine_Emscripten>(machine, canvasID, promFolder, room.machine(machine).run()));
+    machines.push_back(std::make_unique<InterimMachine_Emscripten>(machine, canvasIDs.at((size_t) machine), promFolder, room.machine(machine).run()));
   }
   return machines;
 }

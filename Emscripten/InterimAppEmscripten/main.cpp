@@ -43,7 +43,7 @@ static std::string startAlto(const std::string& promFolder, const std::string& s
                              const val& tridents, bool printsOnDover) {
   forgetAlto();
   try {
-    interim = new Interim_Emscripten(CANVAS_ID, promFolder, Room(runOf(system, controlRAM, hostAddress, disk0Path, disk1Path, emscripten::vecFromJSArray<std::string>(tridents), printsOnDover)));
+    interim = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID }, promFolder, Room(runOf(system, controlRAM, hostAddress, disk0Path, disk1Path, emscripten::vecFromJSArray<std::string>(tridents), printsOnDover)));
   }
   catch (const std::exception& failure) {
     forgetAlto();
