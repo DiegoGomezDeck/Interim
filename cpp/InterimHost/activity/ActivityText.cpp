@@ -13,6 +13,7 @@ static const std::string FIGURE_SPACE      = "\u2007";
 static const std::string PUNCTUATION_SPACE = "\u2008";
 static const int         GROUP             = 3;
 static const size_t      CYCLES_DIGITS     = 6;
+static const size_t      SAMPLES_DIGITS    = CYCLES_DIGITS;
 
 std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, bool halted) {
   std::vector<InfoLine> lines = {
@@ -24,7 +25,7 @@ std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, boo
   lines.push_back(plain(InfoStyle::TEXT, pcs(activity)));
   lines.push_back(plain(InfoStyle::TEXT, drive("DP0", activity.lights(DiskUnit::DP0))));
   lines.push_back(plain(InfoStyle::TEXT, drive("DP1", activity.lights(DiskUnit::DP1))));
-  lines.push_back(plain(InfoStyle::TEXT, "DAC " + grouped(activity.dacSamples(), 0) + " samples/frame"));
+  lines.push_back(plain(InfoStyle::TEXT, "DAC " + grouped(activity.dacSamples(), SAMPLES_DIGITS) + " samples/frame"));
   return lines;
 }
 

@@ -148,7 +148,7 @@ TEST_CASE("ActivityText shows a drive's lit lights, read, write and seek, and wh
   CHECK(ActivityText::drive("DP1", DiabloLights(loaded, reading, noKWDCycles)) == "DP1 seek: cylinder 12 · head 1 · sector 3");
 }
 
-TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as the web panel does") {
+TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as wide as a full frame's cycles so the words after them do not shift") {
   const int        dacAddress = 0177776;
   const int        samples    = 1234;
   AudioSinkSpy     sink;
@@ -159,5 +159,5 @@ TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as the 
   }
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() == 10);
-  CHECK(lines[9] == plain(InfoStyle::TEXT, "DAC 1,234 samples/frame"));
+  CHECK(lines[9] == plain(InfoStyle::TEXT, "DAC " + FIGURE_SPACE + FIGURE_SPACE + "1,234 samples/frame"));
 }
