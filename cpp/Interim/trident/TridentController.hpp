@@ -17,8 +17,10 @@
 
 
 class TridentController : public SIOBoard {
+public:
+  static const int DRIVES = 8;
+
 private:
-  static const int            DRIVES                   = 8;
   static const int            SECTORS                  = 9;
   static const long long      REVOLUTION_NANOSECONDS   = 16666667;
   static const long long      SECTOR_NANOSECONDS       = REVOLUTION_NANOSECONDS / SECTORS;

@@ -8,9 +8,11 @@
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "fakes/IOAreaFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
+#include "fakes/TridentReadMicroInstructionMemoryFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
@@ -188,4 +190,28 @@ TEST_CASE("AltoHardwareActivity shows the Trident tasks always on an Alto with t
   CHECK_FALSE(withoutTridentActivity.isShown(Task::TRIDENT_INPUT));
   withoutTrident.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();
   CHECK(withoutTridentActivity.isShown(Task::TRIDENT_INPUT));
+}
+
+TEST_CASE("AltoHardwareActivity loads a Trident pack through a counter, so the drive's lights show it loaded and reading while the controller reads a sector's header; a drive with no pack shows none") {
+  const TridentReadMicroInstructionMemoryFake microcode;
+  const ZeroConstantMemoryFake                constants;
+  IOAreaFake                                  devices;
+  XMMainMemory                                mainMemory(&devices);
+  TridentPackFake                             pack(TridentGeometry::T80);
+  AltoHardware                                alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareActivity                        activity(&alto);
+  activity.connectTrident();
+  activity.loadTridentPack(0, &pack);
+  alto.loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);
+  alto.loadableRegisters().loadR(6, 010100);
+  alto.loadableRegisters().loadR(7, 3);
+  alto.loadableRegisters().loadR(010, 01000);
+  alto.loadableRegisters().loadR(011, 01001);
+  alto.run(500);
+  CHECK(activity.tridentLights(0).isLoaded());
+  CHECK(activity.tridentLights(0).isReading());
+  CHECK_FALSE(activity.tridentLights(0).isWriting());
+  CHECK_FALSE(activity.tridentLights(1).isLoaded());
+  activity.startFrame();
+  CHECK_FALSE(activity.tridentLights(0).isReading());
 }
