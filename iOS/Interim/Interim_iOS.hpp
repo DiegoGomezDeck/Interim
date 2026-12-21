@@ -10,6 +10,7 @@
 #include "network/PeerCable.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/RoomFocus.hpp"
+#include "room/RoomView.hpp"
 #include "screen/AltoScreen.hpp"
 
 #include <memory>
@@ -26,6 +27,7 @@ private:
   AudioOutput_iOS                                        _audioOutput;
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
   RoomFocus                                              _focus;
+  RoomView                                               _view;
   InputDevices_iOS                                       _input;
 
   static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock);
@@ -40,6 +42,12 @@ public:
   Interim_iOS& operator=(const Interim_iOS&) = delete;
 
   void step();
+
+  int size() const;
+
+  InterimMachine_iOS* machine(int index) const;
+
+  RoomView* view();
 
   InterimMachine_iOS* shownMachine() const;
 

@@ -7,6 +7,8 @@
 #import <XCTest/XCTest.h>
 
 #include "Room.hpp"
+#include "RoomJSON.hpp"
+#include "RunCatalogue.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
 #include "disk/DiskUnit.hpp"
@@ -15,6 +17,9 @@
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "hashing/FNV1a.hpp"
+#include "panels/PagePoint.hpp"
+#include "panels/PageRect.hpp"
+#include "room/RoomView.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/PrintTray.hpp"
@@ -52,6 +57,18 @@ static Run printerRun() {
   return Run("printer.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, {}, {});
 }
 
+static Room musicAndXmsmallRoom() {
+  const RunFolderFiles folder(InterimBundle::runFolder());
+  const RunCatalogue   catalogue(&folder);
+  return Room::of(RoomJSON::read("music-xmsmall.json", RunFolderFiles(InterimBundle::roomFolder()).text("music-xmsmall.json")), &catalogue);
+}
+
+static PagePoint middleOf(const PageRect& frame) {
+  return PagePoint(frame.midX(), frame.midY());
+}
+
+static const PageRect IPAD_LANDSCAPE(0, 0, 1194, 834);
+
 static Run runWithNoPack() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {});
 }
@@ -71,6 +88,12 @@ private:
 public:
   explicit SteppedInterim_iOS(const Run& run) :
     Interim_iOS(InterimBundle::promFolder(), Room(run), InterimBundle::restrictedFolder()),
+    _nowMillis(0)
+  {
+  }
+
+  explicit SteppedInterim_iOS(const Room& room) :
+    Interim_iOS(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder()),
     _nowMillis(0)
   {
   }
@@ -286,6 +309,41 @@ static unsigned int frameHash(const AltoScreen* screen) {
   attachment.name     = name;
   attachment.lifetime = XCTAttachmentLifetimeKeepAlways;
   [self addAttachment:attachment];
+}
+
+- (void)testStartsARoomOfTwoAltosInTheOverviewShowingTheFirstAltosPanelAndScreen {
+  SteppedInterim_iOS interim(musicAndXmsmallRoom());
+  XCTAssertEqual(interim.size(), 2);
+  XCTAssertTrue(interim.view()->showsOverview());
+  XCTAssertEqual(interim.shownMachine(), interim.machine(0));
+  XCTAssertEqual(interim.screenView(), interim.machine(0)->screenView());
+}
+
+- (void)testStepsEveryAltoOfTheRoom {
+  SteppedInterim_iOS interim(musicAndXmsmallRoom());
+  for (int step = 0; step < IDLE_STEPS; step++) {
+    interim.stepAfter(STEP_MILLIS);
+  }
+  XCTAssertGreaterThan(interim.machine(0)->cycles(), 0);
+  XCTAssertGreaterThan(interim.machine(1)->cycles(), 0);
+}
+
+- (void)testShowsTheScreenPanelAndPointerOfTheAltoATapFocuses {
+  SteppedInterim_iOS interim(musicAndXmsmallRoom());
+  interim.view()->resize(IPAD_LANDSCAPE);
+  XCTAssertTrue(interim.view()->tap(middleOf(interim.view()->frameOf(1))));
+  XCTAssertEqual(interim.shownMachine(), interim.machine(1));
+  XCTAssertEqual(interim.screenView(), interim.machine(1)->screenView());
+  XCTAssertEqual(interim.panelInfoView(), interim.machine(1)->panelInfoView());
+  XCTAssertEqual(interim.pointer(), interim.machine(1)->pointer());
+  interim.view()->showOverview();
+  XCTAssertEqual(interim.shownMachine(), interim.machine(0));
+}
+
+- (void)testShowsTheOnlyAltoOfARunFocused {
+  SteppedInterim_iOS interim(runWithNoPack());
+  XCTAssertFalse(interim.view()->showsOverview());
+  XCTAssertEqual(interim.shownMachine(), interim.machine(0));
 }
 
 @end
