@@ -4,27 +4,22 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/KeySchedule.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
 #include "acceptance/PackFileWords.hpp"
 #include "acceptance/WrittenMicrocode.hpp"
-#include "audio/AudioDAC.hpp"
-#include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionBank.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
-#include "input/InputDevices.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -35,7 +30,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_GAMES   = !AltoIIPROMs::present() || !AltoIIDisks::present("games.dsk");
@@ -116,48 +111,34 @@ static const AltoKey PACMAN7[] = { AltoKey::P, AltoKey::A, AltoKey::C, AltoKey::
 
 
 TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into the control RAM with WRTRAM and boots into it with STARTF: with \"NakedLady\" and RETURN typed from microcycle 80000000, by 99000000 the control RAM holds, word for word, the 1024 microinstructions NakedLady.run carries, the emulator task has run from RAM0, and the screen shows nothing but the 16x16 arrow cursor, 51 black pixels (build/InterimTests/nakedlady-result.png)" * doctest::skip(WITHOUT_GAMES)) {
-  const int                 cycles       = 99000000;
-  const int                 cursorPixels = 51;
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  DiskPackFile              pack(AltoIIDisks::path("games.dsk"));
-  InputDevices              devices;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
-  KeySchedule               keys(&devices, GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  RAMMicrocodeRun           run(alto, keys, cycles);
-  alto.loadPack(DiskUnit::DP0, &pack);
-  alto.connectMouse(devices.mouse());
+  const int            cycles       = 99000000;
+  const int            cursorPixels = 51;
+  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  DiskPackFile         pack(AltoIIDisks::path("games.dsk"));
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
+  RAMMicrocodeRun      run(*alto.machine(), keys, cycles);
+  alto.machine()->loadPack(DiskUnit::DP0, &pack);
   type(keys, NAKED_LADY, std::size(NAKED_LADY));
   run.runUntil(cycles);
   run.writeScreen("nakedlady-result.png");
-  CHECK(carries(PackFileWords::of(pack, "NakedLady.run"), WrittenMicrocode::halfwords(alto.processor().controlRAM())));
+  CHECK(carries(PackFileWords::of(pack, "NakedLady.run"), WrittenMicrocode::halfwords(alto.machine()->processor().controlRAM())));
   CHECK(run.emulatorCyclesInRAM0() > 0);
   CHECK(blackPixels(alto.frameBuffer()) == cursorPixels);
 }
 
 TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM: with \"pacman7\" and RETURN typed from microcycle 80000000, by 104000000 the control RAM holds, word for word, the 1024 microinstructions pacman7.run carries and the emulator task has run from RAM0 (build/InterimTests/pacman7-result.png)" * doctest::skip(WITHOUT_GAMES)) {
-  const int                 cycles = 104000000;
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  DiskPackFile              pack(AltoIIDisks::path("games.dsk"));
-  InputDevices              devices;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
-  KeySchedule               keys(&devices, GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
-  RAMMicrocodeRun           run(alto, keys, cycles);
-  alto.loadPack(DiskUnit::DP0, &pack);
-  alto.connectMouse(devices.mouse());
+  const int            cycles = 104000000;
+  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  DiskPackFile         pack(AltoIIDisks::path("games.dsk"));
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
+  RAMMicrocodeRun      run(*alto.machine(), keys, cycles);
+  alto.machine()->loadPack(DiskUnit::DP0, &pack);
   type(keys, PACMAN7, std::size(PACMAN7));
   run.runUntil(cycles);
   run.writeScreen("pacman7-result.png");
-  CHECK(carries(PackFileWords::of(pack, "pacman7.run"), WrittenMicrocode::halfwords(alto.processor().controlRAM())));
+  CHECK(carries(PackFileWords::of(pack, "pacman7.run"), WrittenMicrocode::halfwords(alto.machine()->processor().controlRAM())));
   CHECK(run.emulatorCyclesInRAM0() > 0);
 }
 
