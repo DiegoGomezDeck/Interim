@@ -68,6 +68,12 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   every 300 seconds; judged by its own log, Gate.Typescript read back from the pack with `PackFileWords`, which says it is
   in operation and has no "Main Memory Error". It runs only with `INTERIM_LONG_TESTS` set (about 200 seconds):
   `INTERIM_LONG_TESTS=1 make MODE=release test ARGS='-sf="*MesaGateway*"'`.
+- `src/acceptance/AltoIISprucePressPositionsTest.cpp`: an oracle for the Dover that owes nothing to an emulator: Spruce
+  prints `align.press` from spruce-server-1/-2 and the test checks the sheet against the Press file itself, read from the
+  second drive with `TwoDiskPack` and `PackFileWords`. `src/press/` reads it: `PressFile` (document, part and font
+  directories), `PressPage` and `PressEntity` (the entity list's commands, Press file format 2.1), `SpruceFonts` and
+  `SpruceWidths` (the widths and raster boxes of `spruce.fonts`, Spruce's font dictionary), and `PressSheetCheck`
+  places each character and rule on a `PrintedSheet` at 384 dots per inch, up to a whole-line shift of the sheet.
 - `main.cpp`: command line runner. Its listener `TestCaseProgress` (`src/progress/`) names each test case as it
   starts and tells how long the ones that take a second or more took, so a long run shows it has not hung.
 - `xcode/adapter/`: the XCTest runner (`InterimTestsAdapter.mm`) and `XCTestListener`, which reports doctest failures
