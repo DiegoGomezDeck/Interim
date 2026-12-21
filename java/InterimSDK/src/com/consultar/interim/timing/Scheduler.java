@@ -1,5 +1,8 @@
 package com.consultar.interim.timing;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+
 public class Scheduler implements CycleClock {
 
    private long           _now;
@@ -46,6 +49,20 @@ public class Scheduler implements CycleClock {
       return event != null && _now >= event.time();
    }
 
+   private int waitingCount() {
+      int count = 0;
+      for (ScheduledEvent waiting = _first; waiting != null; waiting = waiting.next()) {
+         count++;
+      }
+      return count;
+   }
+
+   private void removeAll() {
+      while (_first != null) {
+         remove(_first);
+      }
+   }
+
    public Scheduler() {
       _now   = 0;
       _first = null;
@@ -79,6 +96,33 @@ public class Scheduler implements CycleClock {
    @Override
    public long cycles() {
       return AltoTiming.cyclesIn(_now);
+   }
+
+   public final void saveTo(SnapshotWriter writer, ScheduledEvents events) {
+      writer.writeLong(_now);
+      writer.writeInt(waitingCount());
+      for (ScheduledEvent waiting = _first; waiting != null; waiting = waiting.next()) {
+         writer.writeInt(events.indexOf(waiting));
+         writer.writeLong(waiting.time());
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader, ScheduledEvents events) {
+      removeAll();
+      _now = reader.readLong();
+      final int      count = reader.readInt();
+      ScheduledEvent last  = null;
+      for (int waiting = 0; waiting < count; waiting++) {
+         final ScheduledEvent event = events.at(reader.readInt());
+         event.setTime(reader.readLong());
+         if (last == null) {
+            _first = event;
+         }
+         else {
+            last.setNext(event);
+         }
+         last = event;
+      }
    }
 
    public void dispose() {

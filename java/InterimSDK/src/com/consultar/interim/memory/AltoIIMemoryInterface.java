@@ -1,6 +1,8 @@
 package com.consultar.interim.memory;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class AltoIIMemoryInterface implements MemoryInterface {
@@ -109,6 +111,32 @@ public class AltoIIMemoryInterface implements MemoryInterface {
          return;
       }
       _mainMemory.write((takeOtherWord() ? otherAddress() : _mar) & 0xFFFF, word, _task, _extended);
+   }
+
+   @Override
+   public void saveTo(SnapshotWriter writer) {
+      writer.writeWord(_mar);
+      writer.writeInt(_task.getValue());
+      writer.writeBool(_extended);
+      writer.writeBool(_refresh);
+      writer.writeBool(_referencing);
+      writer.writeInt(_cycle);
+      writer.writeWord(_firstWord);
+      writer.writeWord(_otherWord);
+      writer.writeBool(_nextIsOtherWord);
+   }
+
+   @Override
+   public void restoreFrom(SnapshotReader reader) {
+      _mar             = reader.readWord();
+      _task            = Task.forValue(reader.readInt());
+      _extended        = reader.readBool();
+      _refresh         = reader.readBool();
+      _referencing     = reader.readBool();
+      _cycle           = reader.readInt();
+      _firstWord       = reader.readWord();
+      _otherWord       = reader.readWord();
+      _nextIsOtherWord = reader.readBool();
    }
 
    public void dispose() {

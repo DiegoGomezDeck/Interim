@@ -2,7 +2,7 @@ package com.consultar.interim.words;
 
 public class WordFIFO {
 
-   private static final int CAPACITY = 16;
+   public static final int CAPACITY = 16;
 
    private short[] _words = new short[16];
    private int     _first;

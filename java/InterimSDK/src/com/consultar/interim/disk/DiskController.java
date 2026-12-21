@@ -2,6 +2,9 @@ package com.consultar.interim.disk;
 
 import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.Word16Field;
@@ -263,6 +266,17 @@ public class DiskController {
       changed.loadPack(pack);
    }
 
+   public final void addEventsTo(ScheduledEvents events) {
+      events.add(_sectorPulse);
+      events.add(_wordTime);
+      events.add(_carry);
+      events.add(_seclateTime);
+      events.add(_readyOneShotEnd);
+      events.add(_drive0SeekEnd);
+      events.add(_drive1SeekEnd);
+      events.add(_strobonTime);
+   }
+
    public final void reset() {
       _sectorPulse.connect(this);
       _wordTime.connect(this);
@@ -452,6 +466,64 @@ public class DiskController {
    public final void endSeek(DiskUnit unit) {
       drive(unit).endSeek();
       _restore = false;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      _drive0.saveTo(writer);
+      _drive1.saveTo(writer);
+      writer.writeBool(_selectedDrive == _drive1);
+      writer.writeInt(_sector);
+      writer.writeInt(_sectorWordTime);
+      writer.writeWord(_kstat);
+      writer.writeBool(_seclate);
+      writer.writeBool(_seclateEnabled);
+      writer.writeBool(_readyOneShot);
+      writer.writeBool(_xferoff);
+      writer.writeBool(_wdinhib);
+      writer.writeBool(_bclksrc);
+      writer.writeBool(_wffo);
+      writer.writeBool(_sendadr);
+      writer.writeBool(_bitCounterEnabled);
+      writer.writeBool(_wdinit);
+      writer.writeBool(_kdataLoaded);
+      writer.writeBool(_syncWordWritten);
+      writer.writeWord(_inputData);
+      writer.writeWord(_kdata);
+      writer.writeWord(_kadr);
+      writer.writeInt(_record);
+      writer.writeBool(_dataTransfer);
+      writer.writeBool(_strobon);
+      writer.writeBool(_restore);
+      writer.writeText(_fault);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _drive0.restoreFrom(reader);
+      _drive1.restoreFrom(reader);
+      _selectedDrive     = reader.readBool() ? _drive1 : _drive0;
+      _sector            = reader.readInt();
+      _sectorWordTime    = reader.readInt();
+      _kstat             = reader.readWord();
+      _seclate           = reader.readBool();
+      _seclateEnabled    = reader.readBool();
+      _readyOneShot      = reader.readBool();
+      _xferoff           = reader.readBool();
+      _wdinhib           = reader.readBool();
+      _bclksrc           = reader.readBool();
+      _wffo              = reader.readBool();
+      _sendadr           = reader.readBool();
+      _bitCounterEnabled = reader.readBool();
+      _wdinit            = reader.readBool();
+      _kdataLoaded       = reader.readBool();
+      _syncWordWritten   = reader.readBool();
+      _inputData         = reader.readWord();
+      _kdata             = reader.readWord();
+      _kadr              = reader.readWord();
+      _record            = reader.readInt();
+      _dataTransfer      = reader.readBool();
+      _strobon           = reader.readBool();
+      _restore           = reader.readBool();
+      _fault             = reader.readText();
    }
 
    public void dispose() {

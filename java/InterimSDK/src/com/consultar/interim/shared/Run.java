@@ -1,0 +1,151 @@
+package com.consultar.interim.shared;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+public class Run {
+
+   private static final String UDP_CABLE = "udp";
+
+   private final String                _file;
+   private final String                _name;
+   private final String                _description;
+   private final String                _help;
+   private final String                _screenshot;
+   private final String                _systemName;
+   private final String                _controlRAM;
+   private final int                   _hostAddress;
+   private final String                _ethernet;
+   private final String                _drive0;
+   private final String                _drive1;
+   private final boolean               _featured;
+   private final ArrayList<RunCommand> _commands;
+
+   private static String pathIn(final String folder, final String relative) {
+      if (relative.isEmpty()) {
+         return relative;
+      }
+      final boolean endsWithSlash = !folder.isEmpty() && folder.charAt(folder.length() - 1) == '/';
+      return folder + (endsWithSlash ? "" : "/") + relative;
+   }
+
+   private static boolean isIn(final String folder, final String relative, ResourceFiles files) {
+      return relative.isEmpty() || files.exists(Run.pathIn(folder, relative));
+   }
+
+   public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
+              final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
+              final List<RunCommand> commands) {
+      _file        = file;
+      _name        = name;
+      _description = description;
+      _help        = help;
+      _screenshot  = screenshot;
+      _systemName  = systemName;
+      _controlRAM  = controlRAM;
+      _hostAddress = hostAddress;
+      _ethernet    = ethernet;
+      _drive0      = drive0;
+      _drive1      = drive1;
+      _featured    = featured;
+      _commands    = new ArrayList<>(commands);
+   }
+
+   public final String file() {
+      return _file;
+   }
+
+   public final String name() {
+      return _name;
+   }
+
+   public final String description() {
+      return _description;
+   }
+
+   @Override
+   public String toString() {
+      return description();
+   }
+
+   public final String help() {
+      return _help;
+   }
+
+   public final String screenshot() {
+      return _screenshot;
+   }
+
+   public final boolean hasScreenshot() {
+      return !_screenshot.isEmpty();
+   }
+
+   public final String systemName() {
+      return _systemName;
+   }
+
+   public final String controlRAM() {
+      return _controlRAM;
+   }
+
+   public final int hostAddress() {
+      return _hostAddress;
+   }
+
+   public final String ethernet() {
+      return _ethernet;
+   }
+
+   public final boolean isOnUDPCable() {
+      return Objects.equals(_ethernet, Run.UDP_CABLE);
+   }
+
+   public final String drive0() {
+      return _drive0;
+   }
+
+   public final boolean hasDrive0() {
+      return !_drive0.isEmpty();
+   }
+
+   public final String drive1() {
+      return _drive1;
+   }
+
+   public final boolean hasDrive1() {
+      return !_drive1.isEmpty();
+   }
+
+   public final boolean featured() {
+      return _featured;
+   }
+
+   public final List<RunCommand> commands() {
+      return _commands;
+   }
+
+   public final String drive0In(final String restricted) {
+      return Run.pathIn(restricted, _drive0);
+   }
+
+   public final String drive1In(final String restricted) {
+      return Run.pathIn(restricted, _drive1);
+   }
+
+   public final String screenshotIn(final String restricted) {
+      return Run.pathIn(restricted, _screenshot);
+   }
+
+   public final boolean isAvailableIn(final String restricted, ResourceFiles files) {
+      return Run.isIn(restricted, _drive0, files) && Run.isIn(restricted, _drive1, files);
+   }
+
+   public final boolean hasScreenshotIn(final String restricted, ResourceFiles files) {
+      return hasScreenshot() && Run.isIn(restricted, _screenshot, files);
+   }
+
+   public void dispose() {
+   }
+
+}

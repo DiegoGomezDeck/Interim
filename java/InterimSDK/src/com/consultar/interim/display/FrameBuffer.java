@@ -1,5 +1,7 @@
 package com.consultar.interim.display;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class FrameBuffer {
@@ -65,6 +67,18 @@ public class FrameBuffer {
       merge(scanline, word, Word16.shiftRight(cursor, shift), inverse);
       if (shift != 0 && word + 1 < FrameBuffer.SCANLINE_WORDS) {
          merge(scanline, word + 1, Word16.shiftLeft(cursor, FrameBuffer.WORD_BITS - shift), inverse);
+      }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int i = 0; i < FrameBuffer.WORDS; i++) {
+         writer.writeWord(_words[i]);
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int i = 0; i < FrameBuffer.WORDS; i++) {
+         _words[i] = reader.readWord();
       }
    }
 

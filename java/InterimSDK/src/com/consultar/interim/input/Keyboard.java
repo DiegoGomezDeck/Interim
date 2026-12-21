@@ -1,5 +1,7 @@
 package com.consultar.interim.input;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class Keyboard {
@@ -104,6 +106,18 @@ public class Keyboard {
    public final void release(AltoKey key) {
       final int word = _wordOf[key.getValue()];
       _depressed[word] = Word16.fromInt(_depressed[word] & 0xFFFF & ~(maskOf(key) & 0xFFFF));
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int word = 0; word < Keyboard.WORDS; word++) {
+         writer.writeWord(_depressed[word]);
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int word = 0; word < Keyboard.WORDS; word++) {
+         _depressed[word] = reader.readWord();
+      }
    }
 
    public void dispose() {

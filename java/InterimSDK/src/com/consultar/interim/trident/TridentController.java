@@ -4,6 +4,9 @@ import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.cpu.SIOBoard;
 import com.consultar.interim.disk.DiskRecord;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.WordFIFO;
@@ -480,6 +483,78 @@ public class TridentController implements SIOBoard {
 
    public final void blockInput() {
       _wakeups.removeWakeup(Task.TRIDENT_INPUT);
+   }
+
+   public final void addEventsTo(ScheduledEvents events) {
+      events.add(_sectorPulse);
+      events.add(_outputWordTime);
+      events.add(_readWordTime);
+      for (int drive = 0; drive < TridentController.DRIVES; drive++) {
+         _drives[drive].addEventsTo(events);
+      }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int drive = 0; drive < TridentController.DRIVES; drive++) {
+         _drives[drive].saveTo(writer);
+      }
+      _output.saveTo(writer);
+      writer.writeFIFO(_input);
+      writer.writeInt(_selectedDrive);
+      writer.writeInt(_sector);
+      writer.writeBool(_runEnable);
+      writer.writeBool(_outputHeld);
+      writer.writeBool(_waitingForSector);
+      writer.writeBool(_waitingForEmpty);
+      writer.writeBool(_reading);
+      writer.writeBool(_readCounted);
+      writer.writeInt(_readWords);
+      writer.writeInt(_readIndex);
+      writer.writeInt(_record);
+      writer.writeInt(_comparedWords);
+      writer.writeBool(_compareDone);
+      writer.writeBool(_inputLate);
+      writer.writeBool(_compareError);
+      writer.writeBool(_writing);
+      writer.writeBool(_writeCounted);
+      writer.writeBool(_writeStarted);
+      writer.writeInt(_writeWords);
+      writer.writeInt(_writeIndex);
+      writer.writeBool(_outputLate);
+      writer.writeBool(_sectorOverflow);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int drive = 0; drive < TridentController.DRIVES; drive++) {
+         _drives[drive].restoreFrom(reader);
+      }
+      _output.restoreFrom(reader);
+      reader.readFIFO(_input);
+      _selectedDrive    = reader.readInt();
+      _sector           = reader.readInt();
+      _runEnable        = reader.readBool();
+      _outputHeld       = reader.readBool();
+      _waitingForSector = reader.readBool();
+      _waitingForEmpty  = reader.readBool();
+      _reading          = reader.readBool();
+      _readCounted      = reader.readBool();
+      _readWords        = reader.readInt();
+      _readIndex        = reader.readInt();
+      _record           = reader.readInt();
+      _comparedWords    = reader.readInt();
+      _compareDone      = reader.readBool();
+      _inputLate        = reader.readBool();
+      _compareError     = reader.readBool();
+      _writing          = reader.readBool();
+      _writeCounted     = reader.readBool();
+      _writeStarted     = reader.readBool();
+      _writeWords       = reader.readInt();
+      _writeIndex       = reader.readInt();
+      _outputLate       = reader.readBool();
+      _sectorOverflow   = reader.readBool();
+      _sectorPulse.connect(this);
+      _outputWordTime.connect(this);
+      _readWordTime.connect(this);
    }
 
 }

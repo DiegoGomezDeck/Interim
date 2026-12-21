@@ -1,6 +1,8 @@
 package com.consultar.interim.cpu;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class SRegisterFunctions {
 
@@ -36,6 +38,18 @@ public class SRegisterFunctions {
    public final void reset() {
       for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
          _banks[task] = 0;
+      }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+         writer.writeInt(_banks[task]);
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+         _banks[task] = reader.readInt();
       }
    }
 

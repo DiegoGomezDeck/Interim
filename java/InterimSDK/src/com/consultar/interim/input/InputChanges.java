@@ -1,5 +1,8 @@
 package com.consultar.interim.input;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+
 public class InputChanges {
 
    public static final int CAPACITY = 64;
@@ -43,6 +46,28 @@ public class InputChanges {
          return;
       }
       devices.keysetKeyUp(_keysetKeys[first]);
+   }
+
+   private int changedAt(int slot) {
+      if (_kinds[slot] == InputChangeKind.KEY) {
+         return _keys[slot].getValue();
+      }
+      if (_kinds[slot] == InputChangeKind.MOUSE_BUTTON) {
+         return _mouseButtons[slot].getValue();
+      }
+      return _keysetKeys[slot].getValue();
+   }
+
+   private void addChange(InputChangeKind kind, boolean down, int changed) {
+      if (kind == InputChangeKind.KEY) {
+         addKey(AltoKey.forValue(changed), down);
+      }
+      else if (kind == InputChangeKind.MOUSE_BUTTON) {
+         addMouseButton(MouseButton.forValue(changed), down);
+      }
+      else {
+         addKeysetKey(KeysetKey.forValue(changed), down);
+      }
    }
 
    public InputChanges() {
@@ -89,6 +114,26 @@ public class InputChanges {
          applyKeysetKeyTo(devices);
       }
       _ring.removeFirst();
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeInt(_ring.count());
+      for (int index = 0; index < _ring.count(); index++) {
+         final int slot = _ring.slot(index);
+         writer.writeInt(_kinds[slot].getValue());
+         writer.writeBool(_downs[slot]);
+         writer.writeInt(changedAt(slot));
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _ring.clear();
+      final int count = reader.readInt();
+      for (int index = 0; index < count; index++) {
+         final InputChangeKind kind = InputChangeKind.forValue(reader.readInt());
+         final boolean         down = reader.readBool();
+         addChange(kind, down, reader.readInt());
+      }
    }
 
    public void dispose() {

@@ -1,6 +1,8 @@
 package com.consultar.interim.cpu;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16Field;
 
 public class EmulatorFunctions implements TaskSpecificFunctions {
@@ -226,6 +228,14 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    public final void clearSoftwareBootRequest() {
       _softwareBootRequested = false;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeBool(_softwareBootRequested);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _softwareBootRequested = reader.readBool();
    }
 
    public void dispose() {

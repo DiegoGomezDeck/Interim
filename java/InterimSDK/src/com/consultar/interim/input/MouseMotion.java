@@ -1,6 +1,8 @@
 package com.consultar.interim.input;
 
 import com.consultar.interim.cpu.Mouse;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class MouseMotion implements Mouse {
 
@@ -67,6 +69,22 @@ public class MouseMotion implements Mouse {
       final int bits = _hasCurrentMove && isStepDue() ? stepCurrentMove() : MouseMotion.NO_MOTION;
       _pollCounter++;
       return bits;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      _moves.saveTo(writer);
+      _currentMove.saveTo(writer);
+      writer.writeBool(_hasCurrentMove);
+      writer.writeBool(_yTurn);
+      writer.writeInt(_pollCounter);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _moves.restoreFrom(reader);
+      _currentMove.restoreFrom(reader);
+      _hasCurrentMove = reader.readBool();
+      _yTurn          = reader.readBool();
+      _pollCounter    = reader.readInt();
    }
 
    public void dispose() {

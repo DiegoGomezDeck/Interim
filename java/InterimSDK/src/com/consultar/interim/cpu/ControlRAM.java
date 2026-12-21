@@ -1,5 +1,8 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.words.Conversions;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.Word16Field;
 
@@ -26,6 +29,14 @@ public class ControlRAM implements MicroInstructionMemory {
          throw new RuntimeException("BANKSEL 3 is undefined");
       }
       return _bank * ControlRAM.BANK_WORDS + _address;
+   }
+
+   private void store(int address, int word) {
+      if (_instructions[address] != null) {
+         _instructions[address].dispose();
+      }
+      _words[address]        = word;
+      _instructions[address] = new MicroInstruction(word);
    }
 
    public ControlRAM(ControlMemoryConfiguration configuration) {
@@ -70,12 +81,7 @@ public class ControlRAM implements MicroInstructionMemory {
          return;
       }
       final int highHalf = high & 0xFFFF;
-      final int address  = selectedAddress();
-      if (_instructions[address] != null) {
-         _instructions[address].dispose();
-      }
-      _words[address]        = ((highHalf << ControlRAM.HALFWORD_BITS) | low & 0xFFFF) ^ MicroInstruction.INVERTED_BITS;
-      _instructions[address] = new MicroInstruction(_words[address]);
+      store(selectedAddress(), ((highHalf << ControlRAM.HALFWORD_BITS) | low & 0xFFFF) ^ MicroInstruction.INVERTED_BITS);
    }
 
    @Override
@@ -85,6 +91,26 @@ public class ControlRAM implements MicroInstructionMemory {
 
    public final MicroInstruction read(MicroInstructionBank bank, int address) {
       return read((bank.getValue() - MicroInstructionBank.RAM0.getValue()) * ControlRAM.BANK_WORDS + address);
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int address = 0; address < ControlRAM.WORDS; address++) {
+         writer.writeInt(Conversions.toInt(_words[address]));
+      }
+      writer.writeBool(_selectsROM);
+      writer.writeInt(_bank);
+      writer.writeInt(_address);
+      writer.writeBool(_readsHighHalf);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int address = 0; address < ControlRAM.WORDS; address++) {
+         store(address, Conversions.toUnsignedInt(reader.readInt()));
+      }
+      _selectsROM    = reader.readBool();
+      _bank          = reader.readInt();
+      _address       = reader.readInt();
+      _readsHighHalf = reader.readBool();
    }
 
 }

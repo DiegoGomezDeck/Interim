@@ -30,7 +30,10 @@ import com.consultar.interim.ethernet.EthernetTransceiver;
 import com.consultar.interim.ethernet.PacketEncapsulation;
 import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.timing.CycleClock;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.trident.TridentController;
 import com.consultar.interim.trident.TridentInputFunctions;
@@ -58,6 +61,7 @@ public class AltoHardware {
    private TridentController         _tridentController;
    private TridentOutputFunctions    _tridentOutputFunctions;
    private TridentInputFunctions     _tridentInputFunctions;
+   private ScheduledEvents           _events;
 
    private void connectDevices() {
       _processor.connectEthernet(_ethernetController);
@@ -72,6 +76,10 @@ public class AltoHardware {
       _processor.connect(Task.PART, _partFunctions);
       _mainMemory.connectPARTWakeup(_partWakeup);
       _displayController.connectMRTWakeupObserver(_ethernetController.mrtWakeupObserver());
+      _diskController.addEventsTo(_events);
+      _ethernetController.addEventsTo(_events);
+      _displayController.addEventsTo(_events);
+      _tridentController.addEventsTo(_events);
       _diskController.reset();
       _ethernetController.reset();
       _displayController.reset();
@@ -100,6 +108,7 @@ public class AltoHardware {
       _tridentController      = new TridentController(_scheduler, _processor.priorityEncoder());
       _tridentOutputFunctions = new TridentOutputFunctions(_tridentController);
       _tridentInputFunctions  = new TridentInputFunctions(_tridentController);
+      _events                 = new ScheduledEvents();
       connectDevices();
    }
 
@@ -184,6 +193,24 @@ public class AltoHardware {
       for (int ran = 0; ran < cycles && !isHalted(); ran++) {
          cycle();
       }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      _processor.saveTo(writer);
+      _scheduler.saveTo(writer, _events);
+      _diskController.saveTo(writer);
+      _ethernetController.saveTo(writer);
+      _displayController.saveTo(writer);
+      _tridentController.saveTo(writer);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _processor.restoreFrom(reader);
+      _scheduler.restoreFrom(reader, _events);
+      _diskController.restoreFrom(reader);
+      _ethernetController.restoreFrom(reader);
+      _displayController.restoreFrom(reader);
+      _tridentController.restoreFrom(reader);
    }
 
    public void dispose() {

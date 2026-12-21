@@ -1,5 +1,7 @@
 package com.consultar.interim.disk;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class DiabloDrive {
@@ -195,6 +197,30 @@ public class DiabloDrive {
          _words[wordTime] = word;
       }
       _modified = true;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeInt(_cylinder);
+      writer.writeInt(_destinationCylinder);
+      writer.writeBool(_seeking);
+      writer.writeInt(_head);
+      writer.writeInt(_sector);
+      writer.writeBool(_modified);
+      for (int wordTime = 0; wordTime < DiabloDrive.WORD_TIMES; wordTime++) {
+         writer.writeWord(_words[wordTime]);
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _cylinder            = reader.readInt();
+      _destinationCylinder = reader.readInt();
+      _seeking             = reader.readBool();
+      _head                = reader.readInt();
+      _sector              = reader.readInt();
+      _modified            = reader.readBool();
+      for (int wordTime = 0; wordTime < DiabloDrive.WORD_TIMES; wordTime++) {
+         _words[wordTime] = reader.readWord();
+      }
    }
 
    public void dispose() {

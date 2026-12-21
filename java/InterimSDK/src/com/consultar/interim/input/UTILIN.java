@@ -1,5 +1,7 @@
 package com.consultar.interim.input;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class UTILIN {
@@ -59,6 +61,14 @@ public class UTILIN {
 
    public final void releaseKeysetKey(KeysetKey key) {
       raise(UTILIN.FIRST_KEYSET_BIT + key.getValue());
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeWord(_depressed);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _depressed = reader.readWord();
    }
 
    public void dispose() {

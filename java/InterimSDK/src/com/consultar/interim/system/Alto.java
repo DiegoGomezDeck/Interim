@@ -10,6 +10,8 @@ import com.consultar.interim.cpu.PROMImages;
 import com.consultar.interim.display.FrameBuffer;
 import com.consultar.interim.input.InputDevices;
 import com.consultar.interim.memory.MainMemory;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class Alto {
 
@@ -77,6 +79,18 @@ public class Alto {
 
    public final String haltReason() {
       return _machine.haltReason();
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      _mainMemory.saveTo(writer);
+      _devices.saveTo(writer);
+      _machine.saveTo(writer);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _mainMemory.restoreFrom(reader);
+      _devices.restoreFrom(reader);
+      _machine.restoreFrom(reader);
    }
 
 }

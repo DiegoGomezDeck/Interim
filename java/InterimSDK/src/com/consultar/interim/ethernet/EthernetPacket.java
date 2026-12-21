@@ -1,5 +1,8 @@
 package com.consultar.interim.ethernet;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+
 public class EthernetPacket {
 
    public static final int   MAX_WORDS           = 4096;
@@ -45,6 +48,20 @@ public class EthernetPacket {
       clear();
       for (int index = 0; index < packet.length(); index++) {
          append(packet.word(index));
+      }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeInt(_length);
+      for (int index = 0; index < _length; index++) {
+         writer.writeWord(_words[index]);
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _length = reader.readInt();
+      for (int index = 0; index < _length; index++) {
+         _words[index] = reader.readWord();
       }
    }
 

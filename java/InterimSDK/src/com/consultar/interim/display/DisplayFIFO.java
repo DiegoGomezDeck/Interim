@@ -1,5 +1,7 @@
 package com.consultar.interim.display;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.WordFIFO;
 
 public class DisplayFIFO {
@@ -30,6 +32,14 @@ public class DisplayFIFO {
 
    public final void clear() {
       _words.clear();
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeFIFO(_words);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      reader.readFIFO(_words);
    }
 
    public void dispose() {

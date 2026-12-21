@@ -1,6 +1,8 @@
 package com.consultar.interim.cpu;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class RAMRelatedFunctions {
@@ -70,6 +72,20 @@ public class RAMRelatedFunctions {
          _controlRAM.write(m, aluOutput);
          _writesRAM = false;
       }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeBool(_switchesMode);
+      writer.writeBool(_writesRAM);
+      writer.writeBool(_readsRAM);
+      writer.writeBool(_stopsSystemClock);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _switchesMode     = reader.readBool();
+      _writesRAM        = reader.readBool();
+      _readsRAM         = reader.readBool();
+      _stopsSystemClock = reader.readBool();
    }
 
    public void dispose() {

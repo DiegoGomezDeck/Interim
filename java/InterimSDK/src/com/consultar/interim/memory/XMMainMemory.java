@@ -1,6 +1,8 @@
 package com.consultar.interim.memory;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class XMMainMemory implements MainMemory {
@@ -145,6 +147,24 @@ public class XMMainMemory implements MainMemory {
 
    public final MemoryBoards boards() {
       return _boards;
+   }
+
+   @Override
+   public void saveTo(SnapshotWriter writer) {
+      _boards.saveTo(writer);
+      for (int task = 0; task < XMMainMemory.TASKS; task++) {
+         writer.writeWord(_bankRegisters[task]);
+      }
+      _errorLogic.saveTo(writer);
+   }
+
+   @Override
+   public void restoreFrom(SnapshotReader reader) {
+      _boards.restoreFrom(reader);
+      for (int task = 0; task < XMMainMemory.TASKS; task++) {
+         _bankRegisters[task] = reader.readWord();
+      }
+      _errorLogic.restoreFrom(reader);
    }
 
    public void dispose() {

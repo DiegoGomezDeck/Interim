@@ -6,10 +6,6 @@ public class RingIndex {
    private int       _first;
    private int       _count;
 
-   private int slot(int index) {
-      return (_first + index) % _capacity;
-   }
-
    public RingIndex(int capacity) {
       _capacity = capacity;
       _first    = 0;
@@ -22,6 +18,14 @@ public class RingIndex {
 
    public final boolean isFull() {
       return _count == _capacity;
+   }
+
+   public final int count() {
+      return _count;
+   }
+
+   public final int slot(int index) {
+      return (_first + index) % _capacity;
    }
 
    public final int firstSlot() {
@@ -41,6 +45,11 @@ public class RingIndex {
    public final void removeFirst() {
       _first = slot(1);
       _count--;
+   }
+
+   public final void clear() {
+      _first = 0;
+      _count = 0;
    }
 
    public void dispose() {

@@ -4,7 +4,10 @@ import com.consultar.interim.cpu.EthernetInterface;
 import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.display.MRTWakeupObserver;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.timing.AltoTiming;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.WordFIFO;
@@ -26,7 +29,7 @@ public class EthernetController implements EthernetInterface {
 
    private final Scheduler            _scheduler;
    private final PriorityEncoder      _wakeups;
-   private final int                  _hostAddress;
+   private int                        _hostAddress;
    private EthernetWordTransmission   _transmission;
    private EthernetCarrierSense       _carrierSense;
    private PacketTransceiver          _packetTransceiver;
@@ -173,6 +176,12 @@ public class EthernetController implements EthernetInterface {
    public final void connectTransceiver(EthernetTransceiver transceiver) {
       _transceiver = transceiver;
       _transceiver.attach(_transceiverSignals);
+   }
+
+   public final void addEventsTo(ScheduledEvents events) {
+      events.add(_transmission);
+      events.add(_carrierSense);
+      _packetTransceiver.addEventsTo(events);
    }
 
    public final void carrierStarted() {
@@ -366,6 +375,48 @@ public class EthernetController implements EthernetInterface {
 
    public final void blockEther() {
       _wakeups.removeWakeup(Task.ETHER);
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeInt(_hostAddress);
+      _packetTransceiver.saveTo(writer);
+      writer.writeInt(_inputState.getValue());
+      writer.writeBool(_inGone);
+      writer.writeBool(_outGone);
+      writer.writeInt(_iocmd);
+      writer.writeBool(_outputBusy);
+      writer.writeBool(_inputBusy);
+      writer.writeBool(_countdownWakeup);
+      writer.writeBool(_endOfTransmission);
+      writer.writeBool(_deferring);
+      writer.writeBool(_transmitting);
+      writer.writeBool(_checksumTransmitted);
+      writer.writeBool(_collision);
+      writer.writeBool(_dataLate);
+      writer.writeBool(_writeLatchFull);
+      writer.writeWord(_writeLatch);
+      writer.writeFIFO(_fifo);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _hostAddress = reader.readInt();
+      _packetTransceiver.restoreFrom(reader);
+      _inputState          = EthernetInputState.forValue(reader.readInt());
+      _inGone              = reader.readBool();
+      _outGone             = reader.readBool();
+      _iocmd               = reader.readInt();
+      _outputBusy          = reader.readBool();
+      _inputBusy           = reader.readBool();
+      _countdownWakeup     = reader.readBool();
+      _endOfTransmission   = reader.readBool();
+      _deferring           = reader.readBool();
+      _transmitting        = reader.readBool();
+      _checksumTransmitted = reader.readBool();
+      _collision           = reader.readBool();
+      _dataLate            = reader.readBool();
+      _writeLatchFull      = reader.readBool();
+      _writeLatch          = reader.readWord();
+      reader.readFIFO(_fifo);
    }
 
    public void dispose() {

@@ -1,6 +1,8 @@
 package com.consultar.interim.cpu;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class MicroInstructionBanks {
 
@@ -52,6 +54,20 @@ public class MicroInstructionBanks {
          _banks[task] = (_resetModeRegister & 0xFFFF & (1 << task)) != 0 ? MicroInstructionBank.ROM0 : MicroInstructionBank.RAM0;
       }
       _resetModeRegister = MicroInstructionBanks.ALL_ONES;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+         writer.writeInt(_banks[task].getValue());
+      }
+      writer.writeWord(_resetModeRegister);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+         _banks[task] = MicroInstructionBank.forValue(reader.readInt());
+      }
+      _resetModeRegister = reader.readWord();
    }
 
    public void dispose() {

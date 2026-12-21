@@ -1,6 +1,9 @@
 package com.consultar.interim.trident;
 
 import com.consultar.interim.disk.DiskRecord;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 
 public class TridentDrive {
@@ -152,6 +155,29 @@ public class TridentDrive {
 
    public final void write(int sector, DiskRecord record, int word, short value) {
       _pack.write(_cylinder, _head, sector, record, word, value);
+   }
+
+   public final void addEventsTo(ScheduledEvents events) {
+      events.add(_seekEnd);
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeInt(_cylinder);
+      writer.writeInt(_destinationCylinder);
+      writer.writeBool(_seeking);
+      writer.writeInt(_head);
+      writer.writeBool(_deviceCheck);
+      writer.writeBool(_headOverflow);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _cylinder            = reader.readInt();
+      _destinationCylinder = reader.readInt();
+      _seeking             = reader.readBool();
+      _head                = reader.readInt();
+      _deviceCheck         = reader.readBool();
+      _headOverflow        = reader.readBool();
+      _seekEnd.connect(this);
    }
 
    public void dispose() {

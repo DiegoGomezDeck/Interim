@@ -1,5 +1,8 @@
 package com.consultar.interim.ethernet;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 
 public class PacketTransceiver implements EthernetTransceiver {
@@ -38,6 +41,10 @@ public class PacketTransceiver implements EthernetTransceiver {
       _wordArrival.connect(this);
       _encapsulation = encapsulation;
       _encapsulation.registerReceiver(_packetArrival);
+   }
+
+   public final void addEventsTo(ScheduledEvents events) {
+      events.add(_wordArrival);
    }
 
    @Override
@@ -84,6 +91,20 @@ public class PacketTransceiver implements EthernetTransceiver {
          _carrier = false;
          _observer.carrierEnded();
       }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      _outgoingPacket.saveTo(writer);
+      _incomingPacket.saveTo(writer);
+      writer.writeInt(_incomingWord);
+      writer.writeBool(_carrier);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _outgoingPacket.restoreFrom(reader);
+      _incomingPacket.restoreFrom(reader);
+      _incomingWord = reader.readInt();
+      _carrier      = reader.readBool();
    }
 
    public void dispose() {

@@ -1,5 +1,8 @@
 package com.consultar.interim.input;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+
 public class PastedText {
 
    public static final int      CAPACITY        = 16384;
@@ -58,6 +61,26 @@ public class PastedText {
       }
       typeFirstOn(pacer);
       _ring.removeFirst();
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeInt(_ring.count());
+      for (int index = 0; index < _ring.count(); index++) {
+         final int slot = _ring.slot(index);
+         writer.writeInt(_keys[slot].getValue());
+         writer.writeBool(_shifted[slot]);
+      }
+      writer.writeBool(_afterCarriageReturn);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _ring.clear();
+      final int count = reader.readInt();
+      for (int index = 0; index < count; index++) {
+         final AltoKey key = AltoKey.forValue(reader.readInt());
+         addKeystroke(key, reader.readBool());
+      }
+      _afterCarriageReturn = reader.readBool();
    }
 
    public void dispose() {

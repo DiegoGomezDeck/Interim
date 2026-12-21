@@ -1,5 +1,8 @@
 package com.consultar.interim.cpu;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+
 public class Registers {
 
    private static final int R_COUNT = 32;
@@ -102,6 +105,38 @@ public class Registers {
 
    public final void loadCARRY(boolean carry) {
       _carry = carry;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int rsel = 0; rsel < Registers.R_COUNT; rsel++) {
+         writer.writeWord(_r[rsel]);
+      }
+      for (int s = 0; s < Registers.S_COUNT; s++) {
+         writer.writeWord(_s[s]);
+      }
+      writer.writeWord(_t);
+      writer.writeWord(_l);
+      writer.writeWord(_m);
+      writer.writeWord(_ir);
+      writer.writeBool(_aluc0);
+      writer.writeBool(_skip);
+      writer.writeBool(_carry);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int rsel = 0; rsel < Registers.R_COUNT; rsel++) {
+         _r[rsel] = reader.readWord();
+      }
+      for (int s = 0; s < Registers.S_COUNT; s++) {
+         _s[s] = reader.readWord();
+      }
+      _t     = reader.readWord();
+      _l     = reader.readWord();
+      _m     = reader.readWord();
+      _ir    = reader.readWord();
+      _aluc0 = reader.readBool();
+      _skip  = reader.readBool();
+      _carry = reader.readBool();
    }
 
    public void dispose() {

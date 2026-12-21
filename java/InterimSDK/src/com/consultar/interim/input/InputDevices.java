@@ -2,6 +2,8 @@ package com.consultar.interim.input;
 
 import com.consultar.interim.cpu.Mouse;
 import com.consultar.interim.memory.IOArea;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class InputDevices implements IOArea {
 
@@ -80,6 +82,18 @@ public class InputDevices implements IOArea {
 
    public final void mouseMoved(int dx, int dy) {
       _mouseMotion.move(dx, dy);
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      _keyboard.saveTo(writer);
+      _utilin.saveTo(writer);
+      _mouseMotion.saveTo(writer);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _keyboard.restoreFrom(reader);
+      _utilin.restoreFrom(reader);
+      _mouseMotion.restoreFrom(reader);
    }
 
    public void dispose() {

@@ -2,6 +2,9 @@ package com.consultar.interim.display;
 
 import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 import com.consultar.interim.words.Word16Field;
@@ -177,6 +180,13 @@ public class DisplayController {
       _mrtWakeupObserver = observer;
    }
 
+   public final void addEventsTo(ScheduledEvents events) {
+      events.add(_verticalBlankScanline);
+      events.add(_verticalSync);
+      events.add(_horizontalBlank);
+      events.add(_wordTime);
+   }
+
    public final FrameBuffer frameBuffer() {
       return _frameBuffer;
    }
@@ -271,6 +281,50 @@ public class DisplayController {
       else {
          _scheduler.schedule(_wordTime, wordNanoseconds() - skew);
       }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      _fifo.saveTo(writer);
+      _frameBuffer.saveTo(writer);
+      writer.writeBool(_evenField);
+      writer.writeInt(_blankScanlines);
+      writer.writeInt(_scanline);
+      writer.writeInt(_word);
+      writer.writeBool(_dwtBlock);
+      writer.writeBool(_dhtBlock);
+      writer.writeBool(_lowRes);
+      writer.writeBool(_whiteOnBlack);
+      writer.writeBool(_modeLoaded);
+      writer.writeBool(_lowResLoaded);
+      writer.writeBool(_whiteOnBlackLoaded);
+      writer.writeBool(_xpregLoaded);
+      writer.writeWord(_xpreg);
+      writer.writeInt(_cursorX);
+      writer.writeBool(_csrLoaded);
+      writer.writeWord(_csr);
+      writer.writeWord(_cursor);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _fifo.restoreFrom(reader);
+      _frameBuffer.restoreFrom(reader);
+      _evenField          = reader.readBool();
+      _blankScanlines     = reader.readInt();
+      _scanline           = reader.readInt();
+      _word               = reader.readInt();
+      _dwtBlock           = reader.readBool();
+      _dhtBlock           = reader.readBool();
+      _lowRes             = reader.readBool();
+      _whiteOnBlack       = reader.readBool();
+      _modeLoaded         = reader.readBool();
+      _lowResLoaded       = reader.readBool();
+      _whiteOnBlackLoaded = reader.readBool();
+      _xpregLoaded        = reader.readBool();
+      _xpreg              = reader.readWord();
+      _cursorX            = reader.readInt();
+      _csrLoaded          = reader.readBool();
+      _csr                = reader.readWord();
+      _cursor             = reader.readWord();
    }
 
    public void dispose() {

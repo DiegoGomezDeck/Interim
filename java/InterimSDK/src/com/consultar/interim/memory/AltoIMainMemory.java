@@ -1,6 +1,8 @@
 package com.consultar.interim.memory;
 
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 
 public class AltoIMainMemory implements MainMemory {
 
@@ -60,6 +62,20 @@ public class AltoIMainMemory implements MainMemory {
 
    @Override
    public void connectPARTWakeup(PARTWakeup wakeup) {
+   }
+
+   @Override
+   public void saveTo(SnapshotWriter writer) {
+      for (int address = 0; address < AltoIMainMemory.FIRST_IO_ADDRESS; address++) {
+         writer.writeWord(_words[address]);
+      }
+   }
+
+   @Override
+   public void restoreFrom(SnapshotReader reader) {
+      for (int address = 0; address < AltoIMainMemory.FIRST_IO_ADDRESS; address++) {
+         _words[address] = reader.readWord();
+      }
    }
 
    public void dispose() {

@@ -1,5 +1,8 @@
 package com.consultar.interim.input;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+
 public class MouseMovement {
 
    private static final int Y_MINUS          = 1;
@@ -100,6 +103,22 @@ public class MouseMovement {
          _dy = 0;
       }
       return code;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeInt(_xSteps);
+      writer.writeInt(_ySteps);
+      writer.writeInt(_dx);
+      writer.writeInt(_dy);
+      writer.writeInt(_pollRate);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _xSteps   = reader.readInt();
+      _ySteps   = reader.readInt();
+      _dx       = reader.readInt();
+      _dy       = reader.readInt();
+      _pollRate = reader.readInt();
    }
 
    public void dispose() {

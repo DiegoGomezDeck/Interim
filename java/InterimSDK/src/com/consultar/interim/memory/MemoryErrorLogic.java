@@ -1,5 +1,7 @@
 package com.consultar.interim.memory;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class MemoryErrorLogic {
@@ -95,6 +97,22 @@ public class MemoryErrorLogic {
 
    public final int corrected(int doubleWord, short checkBits) {
       return (_mecr & 0xFFFF & (MemoryErrorLogic.ERROR_CORRECTION & 0xFFFF)) != 0 ? HammingCode.corrected(doubleWord, checkBits) : doubleWord;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeWord(_mear);
+      writer.writeWord(_mesr);
+      writer.writeWord(_mecr);
+      writer.writeBool(_error);
+      writer.writeBool(_wakesPART);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _mear      = reader.readWord();
+      _mesr      = reader.readWord();
+      _mecr      = reader.readWord();
+      _error     = reader.readBool();
+      _wakesPART = reader.readBool();
    }
 
    public void dispose() {

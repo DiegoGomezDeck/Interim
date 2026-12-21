@@ -1,5 +1,8 @@
 package com.consultar.interim.input;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+
 public class MouseMoves {
 
    public static final int CAPACITY = 64;
@@ -42,6 +45,25 @@ public class MouseMoves {
 
    public final void removeFirst() {
       _ring.removeFirst();
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeInt(_ring.count());
+      for (int index = 0; index < _ring.count(); index++) {
+         final int slot = _ring.slot(index);
+         writer.writeInt(_dxs[slot]);
+         writer.writeInt(_dys[slot]);
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _ring.clear();
+      final int count = reader.readInt();
+      for (int index = 0; index < count; index++) {
+         final int slot = _ring.addSlot();
+         _dxs[slot] = reader.readInt();
+         _dys[slot] = reader.readInt();
+      }
    }
 
    public void dispose() {

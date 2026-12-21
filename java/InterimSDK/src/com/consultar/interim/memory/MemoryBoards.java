@@ -1,5 +1,7 @@
 package com.consultar.interim.memory;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class MemoryBoards {
@@ -46,6 +48,24 @@ public class MemoryBoards {
 
    public final void writeCheckBits(int address, short checkBits) {
       _checkBits[address >> MemoryBoards.DOUBLE_WORD_SHIFT] = checkBits;
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int address = 0; address < MemoryBoards.WORDS; address++) {
+         writer.writeWord(_words[address]);
+      }
+      for (int doubleWord = 0; doubleWord < MemoryBoards.WORDS >> MemoryBoards.DOUBLE_WORD_SHIFT; doubleWord++) {
+         writer.writeWord(_checkBits[doubleWord]);
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int address = 0; address < MemoryBoards.WORDS; address++) {
+         _words[address] = reader.readWord();
+      }
+      for (int doubleWord = 0; doubleWord < MemoryBoards.WORDS >> MemoryBoards.DOUBLE_WORD_SHIFT; doubleWord++) {
+         _checkBits[doubleWord] = reader.readWord();
+      }
    }
 
    public void dispose() {

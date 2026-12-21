@@ -3,6 +3,8 @@ package com.consultar.interim.cpu;
 import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.memory.MemoryInterface;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Octal;
 import com.consultar.interim.words.Word16;
 
@@ -426,6 +428,45 @@ public class Processor {
       if (instruction.f1() == SpecialFunction1.TASK) {
          _currentTask = _priorityEncoder.highestPriorityTask();
       }
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      _registers.saveTo(writer);
+      _controlRAM.saveTo(writer);
+      _microInstructionBanks.saveTo(writer);
+      _ramRelatedFunctions.saveTo(writer);
+      _sRegisterFunctions.saveTo(writer);
+      _emulatorFunctions.saveTo(writer);
+      _memoryInterface.saveTo(writer);
+      _priorityEncoder.saveTo(writer);
+      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+         writer.writeInt(_mpc[task]);
+      }
+      writer.writeInt(_currentTask.getValue());
+      writer.writeInt(_onDeckTask.getValue());
+      writer.writeInt(_onDeckAddress);
+      writer.writeBool(_halted);
+      writer.writeText(_haltReason);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _registers.restoreFrom(reader);
+      _controlRAM.restoreFrom(reader);
+      _microInstructionBanks.restoreFrom(reader);
+      _ramRelatedFunctions.restoreFrom(reader);
+      _sRegisterFunctions.restoreFrom(reader);
+      _emulatorFunctions.restoreFrom(reader);
+      _memoryInterface.restoreFrom(reader);
+      _priorityEncoder.restoreFrom(reader);
+      for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
+         _mpc[task] = reader.readInt();
+      }
+      _currentTask   = Task.forValue(reader.readInt());
+      _onDeckTask    = Task.forValue(reader.readInt());
+      _onDeckAddress = reader.readInt();
+      _onDeck        = _microInstructionBanks.read(_onDeckTask, _onDeckAddress);
+      _halted        = reader.readBool();
+      _haltReason    = reader.readText();
    }
 
 }
