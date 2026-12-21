@@ -1,11 +1,11 @@
-#ifndef TridentGeometry_hpp
-#define TridentGeometry_hpp
+#ifndef PackGeometry_hpp
+#define PackGeometry_hpp
 
 
-class TridentGeometry {
+class PackGeometry {
 public:
-  static const TridentGeometry T80;
-  static const TridentGeometry T300;
+  static const PackGeometry T80;
+  static const PackGeometry T300;
 
 private:
   int _cylinders;
@@ -13,7 +13,7 @@ private:
   int _sectors;
 
 public:
-  TridentGeometry(int cylinders, int heads, int sectors);
+  PackGeometry(int cylinders, int heads, int sectors);
 
   int cylinders() const;
 

@@ -7,7 +7,7 @@ CountingTridentPack::CountingTridentPack(TridentPack* pack, DiskActivity* activi
 {
 }
 
-TridentGeometry CountingTridentPack::geometry() const {
+PackGeometry CountingTridentPack::geometry() const {
   return _pack->geometry();
 }
 

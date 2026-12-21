@@ -43,7 +43,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   the core's objects. `RunText` details a run as the web launcher's chips do.
 - `BlankTridentPack`: the names a run gives the blank packs it puts in a Trident drive, `blank T-80` and `blank T-300`,
   as ContrAlto 2's New Trident makes them; `BlankTridentGeometry` in `cpp/InterimHost` turns them into the core's
-  `TridentGeometry`.
+  `PackGeometry`.
 - `SharedConversions`: the only casts that lose bits, as `words/Conversions` is in the core, between the `int` indexes
   the classes count with and the `size_t` of the standard containers, and between a `char` and its code. Babel exempts
   it from its lossy cast rule.

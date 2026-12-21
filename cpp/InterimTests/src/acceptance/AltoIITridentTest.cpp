@@ -6,6 +6,7 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/PackFileWords.hpp"
+#include "disk/PackGeometry.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
 #include "input/AltoKey.hpp"
@@ -13,7 +14,6 @@
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
-#include "trident/TridentGeometry.hpp"
 
 #include <filesystem>
 #include <string>
@@ -40,7 +40,7 @@ TEST_CASE("TFU CERTIFY 1, typed at the Executive of IFS.dsk from microcycle 1000
   const long long     directoryCycle = 2600000000LL;
   const long long     listedCycle    = 3000000000LL;
   const ALFont        sysFont        = sysFontOf(AltoIIDisks::goodDiabloPath("IFS.dsk"));
-  TridentPackFile     pack(TridentGeometry::T80);
+  TridentPackFile     pack(PackGeometry::T80);
   AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("IFS.dsk"), listedCycle);
   run.loadTridentPack(0, &pack);
   run.typeAt(TFU_CYCLE, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::C, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::I, AltoKey::F, AltoKey::Y,
@@ -68,7 +68,7 @@ TEST_CASE("TFU CERTIFY 1, typed at the Executive of IFS.dsk from microcycle 1000
 TEST_CASE("TFU CERTIFY 1, typed at the Executive of IFS.dsk from microcycle 100000000 and confirmed with OK at 200000000, certifies a blank T-300 pack in Trident drive 0 by 4500000000, as ContrAlto 2 e3681fb does by 4000000000: it shows \"Pass 1\", no \"Unrecoverable disk error\" and the Executive back (tfs.tty TFU CERTIFY; TfuCertify.bcpl SweepDiskErr), read in the Executive's SysFont.Al of IFS.dsk; written to build/InterimTests/tfu-certify-t300.png" * doctest::skip(IFS_SKIPPED)) {
   const long long     certifiedCycle = 4500000000LL;
   const ALFont        sysFont        = sysFontOf(AltoIIDisks::goodDiabloPath("IFS.dsk"));
-  TridentPackFile     pack(TridentGeometry::T300);
+  TridentPackFile     pack(PackGeometry::T300);
   AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("IFS.dsk"), certifiedCycle);
   run.loadTridentPack(0, &pack);
   run.typeAt(TFU_CYCLE, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::C, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::I, AltoKey::F, AltoKey::Y,
@@ -103,7 +103,7 @@ TEST_CASE("TriEx, the Trident disk exerciser, typed at the Executive of diag.dsk
   const int       doTestX        = 430;
   const int       menuY          = 72;
   const int       listETX        = 335;
-  TridentPackFile pack(TridentGeometry::T80);
+  TridentPackFile pack(PackGeometry::T80);
   {
     AltoIIDiagnosticRun certify(AltoIIDisks::goodDiabloPath("IFS.dsk"), certifiedCycle);
     certify.loadTridentPack(0, &pack);

@@ -2,8 +2,8 @@
 #define TridentPackFile_hpp
 
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 #include "trident/TridentDrive.hpp"
-#include "trident/TridentGeometry.hpp"
 #include "trident/TridentPack.hpp"
 
 #include <stddef.h>
@@ -23,11 +23,11 @@ private:
   static const int SECTOR_BYTES           = SKIPPED_BYTES + HEADER_AND_LABEL_BYTES + DATA_BYTES;
   static const int READ_BUFFER_BYTES      = 1 << 20;
 
-  TridentGeometry                         _geometry;
+  PackGeometry                            _geometry;
   std::vector<unsigned char>              _headersAndLabels;
   std::vector<std::vector<unsigned char>> _data;
 
-  static TridentGeometry geometryOf(const std::string& path);
+  static PackGeometry geometryOf(const std::string& path);
 
   static bool endsWith(const std::string& path, const std::string& extension);
 
@@ -50,11 +50,11 @@ private:
 public:
   explicit TridentPackFile(const std::string& path);
 
-  explicit TridentPackFile(const TridentGeometry& geometry);
+  explicit TridentPackFile(const PackGeometry& geometry);
 
-  static size_t imageBytes(const TridentGeometry& geometry);
+  static size_t imageBytes(const PackGeometry& geometry);
 
-  TridentGeometry geometry() const override;
+  PackGeometry geometry() const override;
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override;
 

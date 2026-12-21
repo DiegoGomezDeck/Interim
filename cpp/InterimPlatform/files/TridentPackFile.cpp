@@ -12,19 +12,19 @@ TridentPackFile::TridentPackFile(const std::string& path) :
   readImage(path);
 }
 
-TridentPackFile::TridentPackFile(const TridentGeometry& geometry) :
+TridentPackFile::TridentPackFile(const PackGeometry& geometry) :
   _geometry(geometry),
   _headersAndLabels((size_t) _geometry.sectorCount() * HEADER_AND_LABEL_BYTES, 0),
   _data((size_t) _geometry.sectorCount())
 {
 }
 
-TridentGeometry TridentPackFile::geometryOf(const std::string& path) {
+PackGeometry TridentPackFile::geometryOf(const std::string& path) {
   if (endsWith(path, ".dsk80")) {
-    return TridentGeometry::T80;
+    return PackGeometry::T80;
   }
   if (endsWith(path, ".dsk300")) {
-    return TridentGeometry::T300;
+    return PackGeometry::T300;
   }
   throw std::runtime_error("neither a .dsk80 nor a .dsk300 Trident pack image " + path);
 }
@@ -72,11 +72,11 @@ void TridentPackFile::readSector(int sector, const std::vector<unsigned char>& b
   }
 }
 
-size_t TridentPackFile::imageBytes(const TridentGeometry& geometry) {
+size_t TridentPackFile::imageBytes(const PackGeometry& geometry) {
   return (size_t) geometry.sectorCount() * SECTOR_BYTES;
 }
 
-TridentGeometry TridentPackFile::geometry() const {
+PackGeometry TridentPackFile::geometry() const {
   return _geometry;
 }
 

@@ -2,8 +2,8 @@
 #define TridentPackFake_hpp
 
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 #include "trident/TridentDrive.hpp"
-#include "trident/TridentGeometry.hpp"
 #include "trident/TridentPack.hpp"
 
 #include <map>
@@ -11,7 +11,7 @@
 
 class TridentPackFake : public TridentPack {
 private:
-  TridentGeometry                     _geometry;
+  PackGeometry                        _geometry;
   std::map<long long, unsigned short> _written;
 
   long long key(int cylinder, int head, int sector, DiskRecord record, int word) const {
@@ -19,13 +19,13 @@ private:
   }
 
 public:
-  explicit TridentPackFake(const TridentGeometry& geometry) :
+  explicit TridentPackFake(const PackGeometry& geometry) :
   _geometry(geometry),
   _written()
   {
   }
 
-  TridentGeometry geometry() const override {
+  PackGeometry geometry() const override {
     return _geometry;
   }
 

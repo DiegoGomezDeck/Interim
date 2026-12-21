@@ -8,12 +8,12 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "microcode/Task.hpp"
 #include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
-#include "trident/TridentGeometry.hpp"
 #include "trident/TridentInputFunctions.hpp"
 #include "trident/TridentOutputFunctions.hpp"
 
@@ -189,7 +189,7 @@ TEST_CASE("TridentFunctions RESET, F2 16B, clears the errors ('RESET INPUT FIFO 
   Scheduler              scheduler;
   PriorityEncoder        wakeups;
   Registers              registers;
-  TridentPackFake        pack(TridentGeometry::T80);
+  TridentPackFake        pack(PackGeometry::T80);
   TridentController      controller(&scheduler, &wakeups);
   TridentOutputFunctions functions(&controller);
   controller.loadPack(0, &pack);
@@ -210,7 +210,7 @@ TEST_CASE("TridentFunctions take the TriCon microcode's drive select, seek and h
   Scheduler              scheduler;
   PriorityEncoder        wakeups;
   Registers              registers;
-  TridentPackFake        pack(TridentGeometry::T300);
+  TridentPackFake        pack(PackGeometry::T300);
   TridentController      controller(&scheduler, &wakeups);
   TridentOutputFunctions functions(&controller);
   controller.loadPack(1, &pack);
@@ -240,7 +240,7 @@ TEST_CASE("TridentFunctions take the TriCon microcode's drive select, seek and h
 TEST_CASE("TridentFunctions _KDTA, F2 6 (MD<-) with BS 2, ANDs a word taken from the input FIFO onto the BUS, once a microinstruction; MD<- with another bus source leaves the FIFO alone (TriConBody.mu '\"MD_ KDTA\" READS A DATA WORD F2 = 06,BUS = 2'; ContrAlto 2)") {
   Scheduler              scheduler;
   PriorityEncoder        wakeups;
-  TridentPackFake        pack(TridentGeometry::T80);
+  TridentPackFake        pack(PackGeometry::T80);
   TridentController      controller(&scheduler, &wakeups);
   TridentInputFunctions  functions(&controller);
   pack.write(0, 0, 1, DiskRecord::HEADER, 0, 0123);

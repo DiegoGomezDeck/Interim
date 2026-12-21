@@ -60,7 +60,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   ALUF, BANKSEL 3, the disk's STROBE without SENDADR or INCRECNO past the last record), and keeps why: running it throws
   nothing.
 - Runs (`session/`): `SystemName` (the core's `AltoSystem` a run names, `AltoISystem` or `AltoIIXMSystem`, with its PROMs, system
-  type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it), `BlankTridentGeometry` (the `TridentGeometry`
+  type and main memory), `ControlRAMSize` (`1K` or `3K`, as a run names it), `BlankTridentGeometry` (the `PackGeometry`
   of the blank Trident pack a run names, `blank T-80` or `blank T-300`). `HostAddressProposal` proposes the Ethernet host address a host
   asks for when it starts a run on the cable: the one the run names, or one from 1 to 375B that a `RandomSource`
   (Strategy; `DeviceRandomSource` draws from the device's entropy) draws when the run is on the default 42B, so two

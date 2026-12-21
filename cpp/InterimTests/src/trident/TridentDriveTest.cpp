@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -8,7 +9,6 @@
 #include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentDrive.hpp"
-#include "trident/TridentGeometry.hpp"
 
 
 static const int ONE_TRACK_SEEK_CYCLES  = 35634;
@@ -42,7 +42,7 @@ TEST_CASE("TridentDrive without a pack is neither on line nor ready") {
 
 TEST_CASE("TridentDrive with a pack is on line and ready at cylinder 0, head 0, with no Device Check and no Head Overflow") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   CHECK(drive.isLoaded());
@@ -56,7 +56,7 @@ TEST_CASE("TridentDrive with a pack is on line and ready at cylinder 0, head 0, 
 
 TEST_CASE("TridentDrive is not ready while it seeks the cylinder Set Cylinder gives, and reaches it when its seek time has passed") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setCylinder(1);
@@ -72,7 +72,7 @@ TEST_CASE("TridentDrive is not ready while it seeks the cylinder Set Cylinder gi
 
 TEST_CASE("TridentDrive stays ready when Set Cylinder gives the cylinder it is on, as ContrAlto 2 takes no time for such a seek") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setCylinder(0);
@@ -81,7 +81,7 @@ TEST_CASE("TridentDrive stays ready when Set Cylinder gives the cylinder it is o
 
 TEST_CASE("TridentDrive raises Device Check and does not seek on a Set Cylinder past its last cylinder, 814") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setCylinder(815);
@@ -92,7 +92,7 @@ TEST_CASE("TridentDrive raises Device Check and does not seek on a Set Cylinder 
 
 TEST_CASE("TridentDrive raises Device Check on a Set Cylinder while it is not ready: while it seeks, it goes on to the cylinder it was seeking; with no pack, it stays where it is") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    seeking(&scheduler);
   TridentDrive    empty(&scheduler);
   seeking.loadPack(&pack);
@@ -109,8 +109,8 @@ TEST_CASE("TridentDrive raises Device Check on a Set Cylinder while it is not re
 
 TEST_CASE("TridentDrive selects the head Set Head gives, and raises Head Overflow and Device Check for a head the pack lacks, which is how TFS tells a T-80 from a T-300: head 5 overflows a T-80, not a T-300") {
   Scheduler       scheduler;
-  TridentPackFake t80(TridentGeometry::T80);
-  TridentPackFake t300(TridentGeometry::T300);
+  TridentPackFake t80(PackGeometry::T80);
+  TridentPackFake t300(PackGeometry::T300);
   TridentDrive    t80Drive(&scheduler);
   TridentDrive    t300Drive(&scheduler);
   t80Drive.loadPack(&t80);
@@ -140,7 +140,7 @@ TEST_CASE("TridentDrive raises Device Check on a Set Head with no pack") {
 
 TEST_CASE("TridentDrive's Head Advance selects the next head, and past the last head raises Head Overflow and Device Check") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setHead(3);
@@ -155,7 +155,7 @@ TEST_CASE("TridentDrive's Head Advance selects the next head, and past the last 
 
 TEST_CASE("TridentDrive's Device Check Reset clears Device Check") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setCylinder(815);
@@ -165,7 +165,7 @@ TEST_CASE("TridentDrive's Device Check Reset clears Device Check") {
 
 TEST_CASE("TridentDrive's Rezero selects head 0, clears Device Check and seeks cylinder 0, not ready until the seek ends") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setCylinder(10);
@@ -185,7 +185,7 @@ TEST_CASE("TridentDrive's Rezero selects head 0, clears Device Check and seeks c
 
 TEST_CASE("TridentDrive's Head Select raises Device Check with no pack and leaves a loaded drive as it is (ContrAlto 2; T-300 Theory of Operations 3-13 via ContrAlto 2)") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    empty(&scheduler);
   TridentDrive    loaded(&scheduler);
   loaded.loadPack(&pack);
@@ -197,7 +197,7 @@ TEST_CASE("TridentDrive's Head Select raises Device Check with no pack and leave
 
 TEST_CASE("TridentDrive's Reset Head Register selects head 0") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setHead(3);
@@ -207,7 +207,7 @@ TEST_CASE("TridentDrive's Reset Head Register selects head 0") {
 
 TEST_CASE("TridentDrive's errors reset clears Head Overflow and Device Check, as the TriCon's RESET 'CLR ERRORS' (TriConBody.mu)") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setHead(5);
@@ -218,7 +218,7 @@ TEST_CASE("TridentDrive's errors reset clears Head Overflow and Device Check, as
 
 TEST_CASE("TridentDrive reads a word of a sector's header, label or data at the cylinder and head it is on") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T300);
+  TridentPackFake pack(PackGeometry::T300);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   pack.write(0, 7, 3, DiskRecord::LABEL, 9, 0123456);
@@ -229,7 +229,7 @@ TEST_CASE("TridentDrive reads a word of a sector's header, label or data at the 
 
 TEST_CASE("TridentDrive starts a read or a write only when ready, and raises Device Check when not: with no pack or while it seeks (ContrAlto 2; T-300 Theory of Operations via ContrAlto 2)") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T80);
+  TridentPackFake pack(PackGeometry::T80);
   TridentDrive    empty(&scheduler);
   TridentDrive    seeking(&scheduler);
   TridentDrive    ready(&scheduler);
@@ -246,7 +246,7 @@ TEST_CASE("TridentDrive starts a read or a write only when ready, and raises Dev
 
 TEST_CASE("TridentDrive writes a word of a sector's header, label or data at the cylinder and head it is on") {
   Scheduler       scheduler;
-  TridentPackFake pack(TridentGeometry::T300);
+  TridentPackFake pack(PackGeometry::T300);
   TridentDrive    drive(&scheduler);
   drive.loadPack(&pack);
   drive.setHead(7);
@@ -262,7 +262,7 @@ public:
   ScheduledEvents events;
 
   TridentDriveRig() :
-  pack(TridentGeometry::T80),
+  pack(PackGeometry::T80),
   scheduler(),
   drive(&scheduler),
   events()

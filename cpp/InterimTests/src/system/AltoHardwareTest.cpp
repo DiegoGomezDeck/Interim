@@ -12,6 +12,7 @@
 #include "disk/DiskFunctions.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/DiskUnit.hpp"
+#include "disk/PackGeometry.hpp"
 #include "fakes/ClockStopObserverSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
@@ -38,7 +39,6 @@
 #include "system/AltoIIXMSystemType.hpp"
 #include "system/AltoISystemType.hpp"
 #include "timing/CycleClock.hpp"
-#include "trident/TridentGeometry.hpp"
 
 
 static const AltoIIXMSystemType   ALTO_II_XM;
@@ -309,7 +309,7 @@ TEST_CASE("AltoHardware loads a Trident pack into a drive of its Trident board: 
   IOAreaFake                              devices;
   XMMainMemory                            emptyMemory(&devices);
   XMMainMemory                            loadedMemory(&devices);
-  TridentPackFake                         pack(TridentGeometry::T80);
+  TridentPackFake                         pack(PackGeometry::T80);
   AltoHardware                            empty(&microcode, &constants, &emptyMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   AltoHardware                            loaded(&microcode, &constants, &loadedMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   empty.connectTrident();
@@ -328,7 +328,7 @@ TEST_CASE("AltoHardware reads a Trident sector's header with hand-written microc
   const AllOnesConstantMemoryFake             constants;
   IOAreaFake                                  devices;
   XMMainMemory                                mainMemory(&devices);
-  TridentPackFake                             pack(TridentGeometry::T80);
+  TridentPackFake                             pack(PackGeometry::T80);
   AltoHardware                                alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   for (int sector = 0; sector < 9; sector++) {
     pack.write(0, 0, sector, DiskRecord::HEADER, 0, 0123);
@@ -811,8 +811,8 @@ TEST_CASE("AltoHardware restored from a snapshot with its Trident board connecte
   IOAreaFake                                  devices;
   XMMainMemory                                savedMemory(&devices);
   XMMainMemory                                restoredMemory(&devices);
-  TridentPackFake                             savedPack(TridentGeometry::T80);
-  TridentPackFake                             restoredPack(TridentGeometry::T80);
+  TridentPackFake                             savedPack(PackGeometry::T80);
+  TridentPackFake                             restoredPack(PackGeometry::T80);
   AltoHardware                                saved(&microcode, &constants, &savedMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, 0123);
   AltoHardware                                restored(&microcode, &constants, &restoredMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   for (int sector = 0; sector < 9; sector++) {

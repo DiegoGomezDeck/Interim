@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "cpu/PriorityEncoder.hpp"
+#include "disk/PackGeometry.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
@@ -10,7 +11,6 @@
 #include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
-#include "trident/TridentGeometry.hpp"
 #include "words/Word16.hpp"
 
 
@@ -141,7 +141,7 @@ TEST_CASE("TridentController's STATUS shows drive 0 with no pack Not On-Line and
 TEST_CASE("TridentController's STATUS shows drives 8 to 15 Not Selected, Not On-Line and Not Ready, as the multiplexer has 8 drives (Trident memo section 7; ContrAlto 2's 16 drives 'to make Spruce happy')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
   controller.startf(RUN_ENABLE_ON);
@@ -157,7 +157,7 @@ TEST_CASE("TridentController's STATUS shows drives 8 to 15 Not Selected, Not On-
 TEST_CASE("TridentController's STATUS shows the selected drive's Head Overflow and Device Check, and Not Ready while it seeks (Trident memo section 4; TfsInit 'Trident disks raise CylOvfl ... when an illegal head is selected')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
   controller.startf(RUN_ENABLE_ON);
@@ -173,7 +173,7 @@ TEST_CASE("TridentController's STATUS shows the selected drive's Head Overflow a
 TEST_CASE("TridentController counts the sectors of a turning drive 0 to 8 at every ninth of a 16.67 ms revolution, timed by the drive's own clock against microcycles of 170.068 ns (216339G sheet 14), Run-Enable or not, the count STATUS shows in bits 12-15 (Trident memo sections 3, 4 and 7, the multiplexer's sector count register)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T300);
+  TridentPackFake   pack(PackGeometry::T300);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -193,7 +193,7 @@ TEST_CASE("TridentController counts the sectors of a turning drive 0 to 8 at eve
 TEST_CASE("TridentController's sector pulse wakes the output task only with Run-Enable and the selected drive ready (Trident memo section 4 'woken up at every sector pulse')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -287,7 +287,7 @@ TEST_CASE("TridentController takes a word from its output FIFO every 1653 ns on 
 TEST_CASE("TridentController's Set Head tag selects the head in its low 5 bits, Head Overflow past the pack's heads (TriConBody.mu 'T_ 30000; L_ SHREG OR T'; TfsInit)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -303,7 +303,7 @@ TEST_CASE("TridentController's Set Head tag selects the head in its low 5 bits, 
 TEST_CASE("TridentController's Set Cylinder tag seeks the cylinder in its low 10 bits (TriConBody.mu SENDTRK 'L_ 40000 OR T' after 'T_ 10000 OR T')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -318,7 +318,7 @@ TEST_CASE("TridentController's Set Cylinder tag seeks the cylinder in its low 10
 TEST_CASE("TridentController's Control tag gives the drive Head Advance (1), Rezero (2), Head Select (4), Device Check Reset (10B) and Reset Head Register (20B), as the T-300 Theory of Operations 3-13 via ContrAlto 2 (TriConBody.mu SECOK 'L_ 10014 ... ENABLE HEAD AND RESET DISK ERR'S')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -377,7 +377,7 @@ TEST_CASE("TridentController takes a data word from its output FIFO in the comma
 TEST_CASE("TridentController holds its output FIFO after a tag with bit 0 until the next sector pulse (TriConBody.mu SECOK 'KTAG_ 100000 ... forces the controller to wait until the next sector pulse')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -396,7 +396,7 @@ TEST_CASE("TridentController holds its output FIFO after a tag with bit 0 until 
 TEST_CASE("TridentController's WAIT turns the output task's wakeup off till the next sector pulse: KTAG<- and KDTA<- leave it off, as the microcode waits for the sector after selecting a drive or a cylinder (TriConBody.mu NEWDR, SENDTRK, CK-CNT 'TURN OFF WAKE UP TILL SECTOR'; P2, not ContrAlto 2)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -449,7 +449,7 @@ TEST_CASE("TridentController's EMPTY turns the output task's wakeup off until th
 TEST_CASE("TridentController's RESET clears the selected drive's errors ('RESET INPUT FIFO & CLR ERRORS', TriConBody.mu)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -467,7 +467,7 @@ static TridentPackFake* headerOnSector1(TridentPackFake* pack) {
 TEST_CASE("TridentController's Read, the Control tag's 100B, reads a word of the sector's header every 1653 ns, a 1120th of the sector, as many as the data word after the tag less one, then 4 zero words for the checksum and ECC, into its input FIFO (TriConBody.mu 'KDTA_ LAST1 SEND WORD COUNT+1', R-EXIT2 'READ IN 2 EXTRA WORDS'; Trident memo section 7; P13)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
@@ -497,7 +497,7 @@ static void checkReadAt(Scheduler& scheduler, TridentController& controller, int
 TEST_CASE("TridentController's Read of a sector's first block holds its output FIFO for the gap after the Control tag, then takes the count, and reads the first word the tick after the start bit the Write recorded at the end of its own gap, the larger of the two (TriCon schematic sheet 9: PROM 54A addressed by READ; sheet 8: 60A holds the bit counter until the recorded start bit reaches -ID[14])") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
@@ -510,7 +510,7 @@ TEST_CASE("TridentController's Read of a sector's first block holds its output F
 TEST_CASE("TridentController's Read of a later block takes its Control tag the tick after the 4 ECC words of the block before, and reads its first word after the later blocks' gap, the start bit and the count (TriCon schematic sheets 8 and 9; Trident memo section 5)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
@@ -525,7 +525,7 @@ TEST_CASE("TridentController's Read of a later block takes its Control tag the t
 TEST_CASE("TridentController reads a word every 1653 ns on average, its word clock keeping the time each word loses to the 170 ns cycle, as the sector pulse does: the 6th word of a header Read comes 5 word times of 1653 ns after the first, not 50 cycles (Trident memo figure 1 '16 bit word every 1.65 us')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
@@ -541,7 +541,7 @@ TEST_CASE("TridentController reads a word every 1653 ns on average, its word clo
 TEST_CASE("TridentController wakes the input task while its input FIFO holds 4 words or more (TriConBody.mu 'Wakeup control'; Trident memo section 7)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -559,7 +559,7 @@ TEST_CASE("TridentController wakes the input task while its input FIFO holds 4 w
 TEST_CASE("TridentController reads the header, the label and then the data of a sector, a Read each, and the sector pulse starts the next sector at its header; output words wait while it reads (Trident memo section 3)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   pack.write(0, 0, 1, DiskRecord::HEADER, 0, 0111);
   pack.write(0, 0, 1, DiskRecord::LABEL,  0, 0222);
@@ -596,7 +596,7 @@ TEST_CASE("TridentController reads the header, the label and then the data of a 
 TEST_CASE("TridentController compares the words it reads with the data words after the count, the first two always and then until a zero word, and a difference raises Compare Error (TriConBody.mu CHECK 'the first two words of a block are always checked, followed by additional words until a zero word'; Trident memo section 4 bit 9)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
@@ -619,7 +619,7 @@ TEST_CASE("TridentController compares the words it reads with the data words aft
 TEST_CASE("TridentController raises Input Late when a word comes with its input FIFO full of 16, and loses the word (Trident memo section 4 bit 8; TriConBody.mu)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
@@ -638,7 +638,7 @@ TEST_CASE("TridentController raises Input Late when a word comes with its input 
 TEST_CASE("TridentController's Read raises Device Check and reads nothing while the drive is not ready, as ContrAlto 2 does") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -654,7 +654,7 @@ TEST_CASE("TridentController's Read raises Device Check and reads nothing while 
 TEST_CASE("TridentController's RESET empties the input FIFO, taking the input task's wakeup away, and clears Input Late and Compare Error ('RESET INPUT FIFO & CLR ERRORS', TriConBody.mu NO-R/W 'RESET defines the input FIFO as empty')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
@@ -682,7 +682,7 @@ TEST_CASE("TridentController gives 0 for a word taken from an empty input FIFO, 
 TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 after the tag and skips the words before the start bit 1, a word every 1653 ns, then writes count words into the sector's record a word every 1653 ns, as the disk takes them; then tags work again (TriConBody.mu WRITE 'KDTA_ ONE ... SEND START BIT TO DISK'; Trident memo section 7 'the high data transfer rates of the Trident disk (1.65 us per word)')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -727,7 +727,7 @@ static void checkWrittenAt(Scheduler& scheduler, TridentPackFake& pack, DiskReco
 TEST_CASE("TridentController's Write of a sector's first block holds the words after the Control tag in its output FIFO for the gap the timing PROM gives the first block, then takes the count, then the start bit, and writes the first data word the tick after (TriCon schematic sheet 9: word counter 29A-32A reset by -TAG'EN, comparator 43A against PROM 54A addressed by WRITE and latch 55C, CONT'EN 72B; Trident memo section 5 'words lost for the 1st block')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -739,7 +739,7 @@ TEST_CASE("TridentController's Write of a sector's first block holds the words a
 TEST_CASE("TridentController's Write of a later block takes its Control tag the tick after the ECC words of the block before, and holds the words after it for the gap the timing PROM gives the later blocks (TriCon schematic sheet 9: ECC'SH, then CONT'EN takes the next tag; Trident memo section 5 'words lost for successive blocks')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -754,7 +754,7 @@ TEST_CASE("TridentController's Write of a later block takes its Control tag the 
 TEST_CASE("TridentController raises Output Late when its output FIFO is empty at a word it must write, and ends the write (Trident memo section 4 bit 7; TriConBody.mu WABORT 'write data-late')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -776,7 +776,7 @@ TEST_CASE("TridentController raises Output Late when its output FIFO is empty at
 TEST_CASE("TridentController raises Sector Overflow when the sector pulse comes during a write (Trident memo sections 4 bit 6 and 5; ContrAlto 2's STATUS comment)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -792,7 +792,7 @@ TEST_CASE("TridentController raises Sector Overflow when the sector pulse comes 
 TEST_CASE("TridentController's Write raises Device Check and writes nothing while the drive is not ready, as ContrAlto 2 does") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -811,7 +811,7 @@ TEST_CASE("TridentController's Write raises Device Check and writes nothing whil
 TEST_CASE("TridentController's RESET clears Output Late and Sector Overflow ('RESET INPUT FIFO & CLR ERRORS', TriConBody.mu)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -829,7 +829,7 @@ TEST_CASE("TridentController's RESET clears Output Late and Sector Overflow ('RE
 TEST_CASE("TridentController holds Output Late and Sector Overflow cleared and its output FIFO empty while Run-Enable is off: STARTF 20B clears them and drops the words waiting, and a tag loaded then is lost (TriCon schematic sheet 7 -CLR'ERR = NOR(not RUN'EN, RESET); sheet 10 output FIFO pointers 14A and 27A MR' = RUN'EN; P5)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
@@ -851,7 +851,7 @@ TEST_CASE("TridentController holds Output Late and Sector Overflow cleared and i
 TEST_CASE("TridentController holds Input Late and Compare Error cleared and its input FIFO empty while Run-Enable is off: STARTF 20B clears them, empties the input FIFO and stops the Read (TriCon schematic sheet 7 -CLR'ERR; sheet 12 input FIFO pointers 37A and 59A MR' = CLR'ERR; sheet 16 tag registers 52A and 53A cleared by RUN'EN low; P5)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
@@ -913,7 +913,7 @@ TEST_CASE("TridentController writes a whole sector, header, label and data, fed 
   const int         sectorWords = 2 + 4 + 10 + 4 + 1024 + 4;
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
-  TridentPackFake   pack(TridentGeometry::T80);
+  TridentPackFake   pack(PackGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   unsigned short    words[sectorWords];
   controller.loadPack(0, &pack);
@@ -951,8 +951,8 @@ public:
   ScheduledEvents   events;
 
   TridentRig() :
-  pack0(TridentGeometry::T80),
-  pack1(TridentGeometry::T80),
+  pack0(PackGeometry::T80),
+  pack1(PackGeometry::T80),
   scheduler(),
   wakeups(),
   controller(&scheduler, &wakeups),

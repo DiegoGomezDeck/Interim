@@ -1,8 +1,8 @@
 #include "doctest.h"
 
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 #include "files/TridentPackFile.hpp"
-#include "trident/TridentGeometry.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -30,20 +30,20 @@ static std::string writeTemporaryTridentPack(const std::string& name, const std:
 }
 
 TEST_CASE("TridentPackFile sizes an image as ContrAlto 2 does: 2074 bytes a sector, 76063950 for a T-80 and 289043010 for a T-300") {
-  CHECK(TridentPackFile::imageBytes(TridentGeometry::T80)  == T80_IMAGE_BYTES);
-  CHECK(TridentPackFile::imageBytes(TridentGeometry::T300) == 289043010);
+  CHECK(TridentPackFile::imageBytes(PackGeometry::T80)  == T80_IMAGE_BYTES);
+  CHECK(TridentPackFile::imageBytes(PackGeometry::T300) == 289043010);
 }
 
 TEST_CASE("TridentPackFile makes a blank pack of a geometry: every word 0, an image of the geometry's size") {
-  const TridentPackFile pack(TridentGeometry::T80);
+  const TridentPackFile pack(PackGeometry::T80);
   CHECK(pack.geometry().heads()                               == 5);
   CHECK(pack.bytes().size()                                   == T80_IMAGE_BYTES);
   CHECK(pack.read(814, 4, 8, DiskRecord::DATA, 1023)          == 0);
-  CHECK(TridentPackFile(TridentGeometry::T300).bytes().size() == 289043010);
+  CHECK(TridentPackFile(PackGeometry::T300).bytes().size() == 289043010);
 }
 
 TEST_CASE("TridentPackFile holds a data record only once a word of it is other than 0, so a blank T-300 pack holds its headers and labels, 24 bytes a sector, and not its 289043010 bytes") {
-  TridentPackFile pack(TridentGeometry::T300);
+  TridentPackFile pack(PackGeometry::T300);
   CHECK(pack.heldBytes() == T300_SECTORS * HEADER_AND_LABEL_BYTES);
   pack.write(814, 18, 8, DiskRecord::DATA, 0, 0);
   CHECK(pack.heldBytes() == T300_SECTORS * HEADER_AND_LABEL_BYTES);
@@ -56,7 +56,7 @@ TEST_CASE("TridentPackFile holds a data record only once a word of it is other t
 }
 
 TEST_CASE("TridentPackFile lays a word out as ContrAlto 2 does: per cylinder, head and sector, one skipped word, 2 header, 10 label and 1024 data words, low byte first") {
-  TridentPackFile pack(TridentGeometry::T80);
+  TridentPackFile pack(PackGeometry::T80);
   const size_t    sector = (size_t) ((1 * 5 + 2) * 9 + 3) * SECTOR_BYTES;
   pack.write(1, 2, 3, DiskRecord::HEADER, 1, 0x1234);
   pack.write(1, 2, 3, DiskRecord::LABEL, 9, 0x5678);

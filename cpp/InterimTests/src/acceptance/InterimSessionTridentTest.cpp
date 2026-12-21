@@ -5,6 +5,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskUnit.hpp"
+#include "disk/PackGeometry.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/TridentPackFile.hpp"
@@ -12,7 +13,6 @@
 #include "session/InterimSessionHost.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
-#include "trident/TridentGeometry.hpp"
 
 #include <stddef.h>
 #include <string>
@@ -100,7 +100,7 @@ TEST_CASE("InterimSession connects a Trident board and loads a pack into its dri
   const AltoIIXMSystem          altoIIXM;
   const OneKRAMConfiguration    controlRAM;
   DiskPackFile                  ifs(AltoIIDisks::goodDiabloPath("IFS.dsk"));
-  TridentPackFile               blank(TridentGeometry::T80);
+  TridentPackFile               blank(PackGeometry::T80);
   const size_t                  blankBytes = blank.heldBytes();
   SilentSessionHost             host;
   InterimSession                session(&proms, &altoIIXM, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, &host);

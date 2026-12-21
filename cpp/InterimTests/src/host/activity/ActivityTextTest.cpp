@@ -8,6 +8,7 @@
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
+#include "disk/PackGeometry.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
@@ -18,7 +19,6 @@
 #include "panels/InfoLine.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
-#include "trident/TridentGeometry.hpp"
 
 #include <ostream>
 #include <string>
@@ -191,8 +191,8 @@ TEST_CASE("ActivityText shows a drive's three lights, read, write and seek, alwa
 }
 
 TEST_CASE("ActivityText shows each Trident drive that holds a pack after the Diablo drives, by drive number, with its read and write lights") {
-  TridentPackFake  t80(TridentGeometry::T80);
-  TridentPackFake  t300(TridentGeometry::T300);
+  TridentPackFake  t80(PackGeometry::T80);
+  TridentPackFake  t300(PackGeometry::T300);
   ActivityTextAlto alto;
   alto.activity.connectTrident();
   alto.activity.loadTridentPack(0, &t80);

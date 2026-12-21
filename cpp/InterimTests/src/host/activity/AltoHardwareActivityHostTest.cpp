@@ -6,6 +6,7 @@
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
+#include "disk/PackGeometry.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/IOAreaFake.hpp"
@@ -20,7 +21,6 @@
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 #include "timing/AltoTiming.hpp"
-#include "trident/TridentGeometry.hpp"
 
 #include <vector>
 
@@ -162,7 +162,7 @@ TEST_CASE("AltoHardwareActivity loads a Trident pack into a drive of the Trident
   InputDevices                            devices;
   AudioDAC                                dac(&devices);
   XMMainMemory                            mainMemory(&dac);
-  TridentPackFake                         pack(TridentGeometry::T80);
+  TridentPackFake                         pack(PackGeometry::T80);
   AltoHardware                            alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   AltoHardwareActivity                    activity(&alto);
   activity.connectTrident();
@@ -197,7 +197,7 @@ TEST_CASE("AltoHardwareActivity loads a Trident pack through a counter, so the d
   const ZeroConstantMemoryFake                constants;
   IOAreaFake                                  devices;
   XMMainMemory                                mainMemory(&devices);
-  TridentPackFake                             pack(TridentGeometry::T80);
+  TridentPackFake                             pack(PackGeometry::T80);
   AltoHardware                                alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   AltoHardwareActivity                        activity(&alto);
   activity.connectTrident();

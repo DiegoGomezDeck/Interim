@@ -3,7 +3,7 @@
 
 #include "activity/DiskActivity.hpp"
 #include "disk/DiskRecord.hpp"
-#include "trident/TridentGeometry.hpp"
+#include "disk/PackGeometry.hpp"
 #include "trident/TridentPack.hpp"
 
 
@@ -15,7 +15,7 @@ private:
 public:
   CountingTridentPack(TridentPack* pack, DiskActivity* activity);
 
-  TridentGeometry geometry() const;
+  PackGeometry geometry() const;
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const;
 

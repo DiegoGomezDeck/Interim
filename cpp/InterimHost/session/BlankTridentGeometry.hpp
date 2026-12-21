@@ -1,14 +1,14 @@
 #ifndef BlankTridentGeometry_hpp
 #define BlankTridentGeometry_hpp
 
-#include "trident/TridentGeometry.hpp"
+#include "disk/PackGeometry.hpp"
 
 #include <string>
 
 
 class BlankTridentGeometry {
 public:
-  static const TridentGeometry& named(const std::string& name);
+  static const PackGeometry& named(const std::string& name);
 
 };
 

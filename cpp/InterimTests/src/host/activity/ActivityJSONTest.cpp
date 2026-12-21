@@ -6,6 +6,7 @@
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
+#include "disk/PackGeometry.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
@@ -15,7 +16,6 @@
 #include "microcode/Task.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
-#include "trident/TridentGeometry.hpp"
 
 #include <string>
 
@@ -112,8 +112,8 @@ TEST_CASE("ActivityJSON writes each Trident drive that holds a pack, by drive nu
   InputDevices                        devices;
   AudioDAC                            dac(&devices);
   XMMainMemory                        mainMemory(&dac);
-  TridentPackFake                     t80(TridentGeometry::T80);
-  TridentPackFake                     t300(TridentGeometry::T300);
+  TridentPackFake                     t80(PackGeometry::T80);
+  TridentPackFake                     t300(PackGeometry::T300);
   AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
   AltoHardwareActivity                activity(&alto);
   activity.connectTrident();
