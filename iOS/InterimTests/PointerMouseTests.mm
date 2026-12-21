@@ -157,7 +157,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
   MouseMicrocodeFake microcode(_devices.mouse(), _mainMemory.get());
   for (int frame = 0; frame < FRAMES; frame++) {
     _mouseFollower->step();
-    microcode.poll(FRAME_POLLS);
+    microcode.pollAfterEachMRTWakeup(_paced->mouseHand(), FRAME_POLLS);
   }
   XCTAssertEqual(_mouseLocation->x(), x);
   XCTAssertEqual(_mouseLocation->y(), y);
