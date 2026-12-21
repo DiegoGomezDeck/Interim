@@ -7,8 +7,8 @@ CountingDiskPack::CountingDiskPack(DiskPack* pack, DiskActivity* activity) :
 {
 }
 
-int CountingDiskPack::cylinders() const {
-  return _pack->cylinders();
+PackGeometry CountingDiskPack::geometry() const {
+  return _pack->geometry();
 }
 
 unsigned short CountingDiskPack::read(int cylinder, int head, int sector, DiskRecord record, int word) const {

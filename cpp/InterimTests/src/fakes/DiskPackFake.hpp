@@ -1,8 +1,10 @@
 #ifndef DiskPackFake_hpp
 #define DiskPackFake_hpp
 
+#include "disk/DiskAddress.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 
 #include <map>
 
@@ -35,8 +37,8 @@ public:
     return (unsigned short) (((int) record << 14) | (head << 13) | (sector << 9) | ((cylinder & 1) << 8) | word);
   }
 
-  int cylinders() const override {
-    return _cylinders;
+  PackGeometry geometry() const override {
+    return PackGeometry(_cylinders, DiskAddress::HEADS, DiskAddress::TRACK_SECTORS);
   }
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override {

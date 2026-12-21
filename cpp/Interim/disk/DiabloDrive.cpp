@@ -70,7 +70,7 @@ bool DiabloDrive::isLoaded() const {
 }
 
 int DiabloDrive::cylinders() const {
-  return _pack->cylinders();
+  return _pack->geometry().cylinders();
 }
 
 bool DiabloDrive::isOnPack() const {

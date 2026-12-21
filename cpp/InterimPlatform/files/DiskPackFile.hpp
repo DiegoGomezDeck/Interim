@@ -4,6 +4,7 @@
 #include "disk/DiabloDrive.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 
 #include <string>
 #include <vector>
@@ -29,7 +30,7 @@ private:
 public:
   explicit DiskPackFile(const std::string& path);
 
-  int cylinders() const override;
+  PackGeometry geometry() const override;
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override;
 

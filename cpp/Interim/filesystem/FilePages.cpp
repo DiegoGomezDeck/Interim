@@ -7,7 +7,7 @@ FilePages::FilePages(const DiskPack* pack, const DiskAddress& leader) :
   _pack(pack),
   _currentVDA(leader.vda()),
   _hasNext(!PageLabel(pack, leader).isLast()),
-  _pagesLeft(pack->cylinders() * DiskAddress::CYLINDER_PAGES)
+  _pagesLeft(pack->geometry().sectorCount())
 {
 }
 

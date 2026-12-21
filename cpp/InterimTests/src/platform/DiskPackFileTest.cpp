@@ -35,7 +35,9 @@ TEST_CASE("DiskPackFile reads a Diablo pack image as ContrAlto 2 loads it: per c
   bytes[(size_t) (sector + 2 + 20 + 510)]   = '\xBC';
   bytes[(size_t) (sector + 2 + 20 + 511)]   = '\x9A';
   const DiskPackFile pack(writeTemporaryPack("two-cylinders.dsk", bytes));
-  CHECK(pack.cylinders() == cylinders);
+  CHECK(pack.geometry().cylinders() == cylinders);
+  CHECK(pack.geometry().heads()     == HEADS);
+  CHECK(pack.geometry().sectors()   == TRACK_SECTORS);
   CHECK(pack.read(1, 1, 2, DiskRecord::HEADER, 1) == 0x1234);
   CHECK(pack.read(1, 1, 2, DiskRecord::LABEL, 3)  == 0x5678);
   CHECK(pack.read(1, 1, 2, DiskRecord::DATA, 255) == 0x9ABC);

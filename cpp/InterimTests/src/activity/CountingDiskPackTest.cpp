@@ -16,7 +16,7 @@ TEST_CASE("CountingDiskPack answers the cylinders of the pack it decorates") {
   DiskPackFake     pack;
   DiskActivity     activity;
   CountingDiskPack counting(&pack, &activity);
-  CHECK(counting.cylinders() == diablo31Cylinders);
+  CHECK(counting.geometry().cylinders() == diablo31Cylinders);
   CHECK(activity.wordsRead() == 0);
 }
 

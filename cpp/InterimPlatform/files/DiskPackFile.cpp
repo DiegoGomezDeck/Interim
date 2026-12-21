@@ -20,8 +20,8 @@ std::vector<unsigned char> DiskPackFile::bytesOf(const std::string& path) {
   return std::vector<unsigned char>((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
-int DiskPackFile::cylinders() const {
-  return (int) _bytes.size() / (DiskAddress::CYLINDER_PAGES * SECTOR_BYTES);
+PackGeometry DiskPackFile::geometry() const {
+  return PackGeometry((int) _bytes.size() / (DiskAddress::CYLINDER_PAGES * SECTOR_BYTES), DiskAddress::HEADS, DiskAddress::TRACK_SECTORS);
 }
 
 size_t DiskPackFile::offset(int cylinder, int head, int sector, DiskRecord record, int word) {

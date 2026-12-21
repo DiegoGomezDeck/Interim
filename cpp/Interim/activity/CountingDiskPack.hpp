@@ -4,6 +4,7 @@
 #include "activity/DiskActivity.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
+#include "disk/PackGeometry.hpp"
 
 
 class CountingDiskPack : public DiskPack {
@@ -14,7 +15,7 @@ private:
 public:
   CountingDiskPack(DiskPack* pack, DiskActivity* activity);
 
-  int cylinders() const;
+  PackGeometry geometry() const;
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const;
 

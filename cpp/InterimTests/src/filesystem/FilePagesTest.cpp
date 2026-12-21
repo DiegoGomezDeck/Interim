@@ -35,7 +35,7 @@ TEST_CASE("FilePages has no page for a file with only its leader page") {
 TEST_CASE("FilePages stops after as many pages as the pack has when the labels of a damaged pack link the pages in a loop") {
   DiskPackFake    pack;
   AltoPackBuilder builder(pack);
-  const int       packPages = pack.cylinders() * 2 * 12;
+  const int       packPages = pack.geometry().sectorCount();
   builder.chainPages({LEADER_VDA, 101, 102}, 0);
   builder.link(102, 101);
   CHECK(vdasOf(FilePages(&pack, DiskAddress::fromVDA(LEADER_VDA))).size() == (size_t) packPages);

@@ -52,7 +52,7 @@ public:
 
 static void copyPack(const DiskPack& from, DiskPack* to) {
   const DiskRecord records[] = {DiskRecord::HEADER, DiskRecord::LABEL, DiskRecord::DATA};
-  for (int cylinder = 0; cylinder < from.cylinders(); cylinder++) {
+  for (int cylinder = 0; cylinder < from.geometry().cylinders(); cylinder++) {
     for (int head = 0; head < DiskAddress::HEADS; head++) {
       for (int sector = 0; sector < DiskAddress::TRACK_SECTORS; sector++) {
         for (const DiskRecord record : records) {

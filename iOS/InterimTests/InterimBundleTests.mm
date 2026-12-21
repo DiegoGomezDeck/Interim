@@ -48,7 +48,7 @@ static const char* const XMSMALL_RUN         = "xmsmall.json";
     if (run.file() == XMSMALL_RUN) {
       found = true;
       XCTAssertTrue(run.isAvailableIn(InterimBundle::restrictedFolder(), &files));
-      XCTAssertEqual(DiskPackFile(run.drive0In(InterimBundle::restrictedFolder())).cylinders(), DIABLO_31_CYLINDERS);
+      XCTAssertEqual(DiskPackFile(run.drive0In(InterimBundle::restrictedFolder())).geometry().cylinders(), DIABLO_31_CYLINDERS);
     }
   }
   XCTAssertTrue(found);
