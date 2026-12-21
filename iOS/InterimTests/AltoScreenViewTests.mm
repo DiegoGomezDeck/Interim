@@ -90,9 +90,9 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
 
 - (void)testKeepsItsSizeOnTheWholePageCentredInThePageThePanelsLeaveFreeWhenPixelPerfect {
   [_view showPixelPerfect];
-  const CGRect frame = [_view frameInPage:IPAD_11_PRO_PAGE free:CGRectMake(0, 0, 634, 1194)];
+  const CGRect frame = [_view frameInPage:IPAD_11_PRO_PAGE free:CGRectMake(0, 0, 820, 1194)];
   XCTAssertTrue(CGSizeEqualToSize(frame.size, IPAD_11_PRO_PAGE.size), @"%@", NSStringFromCGRect(frame));
-  XCTAssertEqualWithAccuracy(CGRectGetMidX(frame), 317, HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetMidX(frame), 410, HALF_POINT);
   XCTAssertEqualWithAccuracy(CGRectGetMidY(frame), 597, HALF_POINT);
 }
 
