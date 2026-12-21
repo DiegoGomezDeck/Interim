@@ -1,6 +1,7 @@
 #ifndef SpruceWidths_hpp
 #define SpruceWidths_hpp
 
+#include "press/CharWidth.hpp"
 #include "press/PressFont.hpp"
 #include "press/PressWidths.hpp"
 #include "press/SpruceFonts.hpp"
@@ -20,6 +21,8 @@ public:
   SpruceWidths(const SpruceFonts& fonts, const std::vector<PressFont>& pressFonts);
 
   const PressFont& pressFont(int fontSet, int font) const;
+
+  CharWidth charWidth(int fontSet, int font, int character) const;
 
   double width(int fontSet, int font, int character) const override;
 

@@ -19,6 +19,10 @@ const PressFont& SpruceWidths::pressFont(int fontSet, int font) const {
   throw std::out_of_range("no font " + std::to_string(font) + " in font set " + std::to_string(fontSet));
 }
 
+CharWidth SpruceWidths::charWidth(int fontSet, int font, int character) const {
+  return _fonts.charWidth(pressFont(fontSet, font), character);
+}
+
 double SpruceWidths::width(int fontSet, int font, int character) const {
-  return _fonts.charWidth(pressFont(fontSet, font), character).ws * MICAS_PER_INCH / DOTS_PER_INCH;
+  return charWidth(fontSet, font, character).ws * MICAS_PER_INCH / DOTS_PER_INCH;
 }
