@@ -1,5 +1,6 @@
 #include "Interim_Emscripten.hpp"
 #include "TestReport.hpp"
+#include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
@@ -21,8 +22,10 @@ static const int         MICROCODE_WORDS   = 1024;
 static const int         CONSTANT_WORDS    = 256;
 static const int         DISPATCH_WORDS    = 256;
 static const int         WAIT_MILLIS       = 300;
+static const char* const REFUSAL           = "task 0 (emulator) mpc 0: F2 17 not emulated yet";
 
 static PROMImagesFake      erasedPROMs;
+static PROMImagesFake      refusingPROMs         = AltoIIPROMImagesFake::refusing();
 static int                 framesRequestedBefore = 0;
 static Interim_Emscripten* haltingAlto           = NULL;
 
@@ -76,15 +79,15 @@ static void checkNoFrameRequestedAfterTheHalt(void*) {
 
 static void checkTheHaltToldOnce(void*) {
   const val  told    = val::global("interimHalts");
-  const bool onceWhy = told["length"].as<int>() == 1 && !told[0]["reason"].as<std::string>().empty() && told[0]["cycles"].as<double>() == 0;
-  TestReport::check("Interim_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, why and at which cycle: erased PROMs halt it at cycle 0", onceWhy, halts());
+  const bool onceWhy = told["length"].as<int>() == 1 && told[0]["reason"].as<std::string>() == REFUSAL && told[0]["cycles"].as<double>() == 0;
+  TestReport::check("Interim_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, why and at which cycle: PROMs whose every microinstruction is the emulator's F2 17B, which Interim still refuses, halt it at cycle 0 with that refusal", onceWhy, halts());
   framesRequestedBefore = framesRequested();
   emscripten_async_call(checkNoFrameRequestedAfterTheHalt, NULL, WAIT_MILLIS);
 }
 
 static void runAnAltoThatHalts() {
   recordHalts();
-  haltingAlto = new Interim_Emscripten(CANVAS_ID, &erasedPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"), AltoHardware::DEFAULT_HOST_ADDRESS);
+  haltingAlto = new Interim_Emscripten(CANVAS_ID, &refusingPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"), AltoHardware::DEFAULT_HOST_ADDRESS);
   haltingAlto->start();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
 }
