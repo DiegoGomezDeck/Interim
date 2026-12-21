@@ -45,10 +45,6 @@ private:
 
   static RunCommand command(const std::string& file, const FlatJSONObject& command, int index);
 
-  static bool isText(const FlatJSONObject& object, const std::string& key);
-
-  static std::string saidOf(const FlatJSONObject& run, const std::string& key);
-
   static std::string quoted(const std::string& text);
 
   static std::string nameOf(const std::string& file);

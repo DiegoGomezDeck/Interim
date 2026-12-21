@@ -13,6 +13,7 @@ private:
   static const std::string FALSE_WORD;
   static const std::string LOWERCASE_HEXADECIMAL_DIGITS;
   static const std::string UPPERCASE_HEXADECIMAL_DIGITS;
+  static const std::string A_LIST;
   static const int         NOT_HEXADECIMAL = -1;
   static const int         UNICODE_DIGITS  = 4;
   static const char        FIRST_PRINTABLE = ' ';
@@ -71,6 +72,8 @@ private:
 
   void refuseAt(const std::string& reason, int at) const;
 
+  static std::string quoted(const std::string& text);
+
 public:
   explicit FlatJSONObject(const std::string& json);
 
@@ -89,6 +92,10 @@ public:
   bool isList(const std::string& key) const;
 
   const std::vector<FlatJSONObject>& list(const std::string& key) const;
+
+  bool hasText(const std::string& key) const;
+
+  std::string said(const std::string& key) const;
 
 };
 

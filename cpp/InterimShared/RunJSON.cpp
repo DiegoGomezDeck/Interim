@@ -57,7 +57,7 @@ std::string RunJSON::choice(const std::string& file, const FlatJSONObject& run, 
   if (!run.has(key)) {
     return standard;
   }
-  const std::string said = saidOf(run, key);
+  const std::string said = run.said(key);
   if (said != quoted(first) && said != quoted(second)) {
     throw std::invalid_argument("the run " + file + " says " + key + " " + said + ": it is " + quoted(first) + " or " + quoted(second));
   }
@@ -68,8 +68,8 @@ int RunJSON::hostAddress(const std::string& file, const FlatJSONObject& run) {
   if (!run.has(HOST_ADDRESS)) {
     return DEFAULT_HOST_ADDRESS;
   }
-  if (!isText(run, HOST_ADDRESS) || !HostAddress::isHostAddress(run.text(HOST_ADDRESS))) {
-    throw std::invalid_argument("the run " + file + " says " + HOST_ADDRESS + " " + HostAddress::complaintAbout(saidOf(run, HOST_ADDRESS)));
+  if (!run.hasText(HOST_ADDRESS) || !HostAddress::isHostAddress(run.text(HOST_ADDRESS))) {
+    throw std::invalid_argument("the run " + file + " says " + HOST_ADDRESS + " " + HostAddress::complaintAbout(run.said(HOST_ADDRESS)));
   }
   return HostAddress::of(run.text(HOST_ADDRESS));
 }
@@ -79,7 +79,7 @@ bool RunJSON::flag(const std::string& file, const FlatJSONObject& run, const std
     return false;
   }
   if (!run.isBoolean(key)) {
-    throw std::invalid_argument("the run " + file + " says " + key + " " + saidOf(run, key) + ": it is true or false");
+    throw std::invalid_argument("the run " + file + " says " + key + " " + run.said(key) + ": it is true or false");
   }
   return run.flag(key);
 }
@@ -90,7 +90,7 @@ std::vector<RunCommand> RunJSON::commands(const std::string& file, const FlatJSO
     return commands;
   }
   if (!run.isList(COMMANDS)) {
-    throw std::invalid_argument("the run " + file + " says " + COMMANDS + " " + saidOf(run, COMMANDS) + ": it is a list of commands, each with a label and a text");
+    throw std::invalid_argument("the run " + file + " says " + COMMANDS + " " + run.said(COMMANDS) + ": it is a list of commands, each with a label and a text");
   }
   const std::vector<FlatJSONObject>& listed = run.list(COMMANDS);
   for (int index = 0; index < SharedConversions::toInt(listed.size()); index++) {
@@ -121,33 +121,16 @@ bool RunJSON::hasTridentDrive(const FlatJSONObject& run) {
 
 std::string RunJSON::trident(const std::string& file, const FlatJSONObject& run, const std::string& key) {
   if (run.isBoolean(key) || run.isList(key)) {
-    throw std::invalid_argument("the run " + file + " says " + key + " " + saidOf(run, key) + ": it names a Trident pack, or null");
+    throw std::invalid_argument("the run " + file + " says " + key + " " + run.said(key) + ": it names a Trident pack, or null");
   }
   return run.textOr(key, NONE);
 }
 
 RunCommand RunJSON::command(const std::string& file, const FlatJSONObject& command, int index) {
-  if (!isText(command, LABEL) || !isText(command, TEXT)) {
+  if (!command.hasText(LABEL) || !command.hasText(TEXT)) {
     throw std::invalid_argument("the run " + file + " has command " + std::to_string(index + 1) + " without a label or a text: a command has both, as strings");
   }
   return RunCommand(command.text(LABEL), command.text(TEXT));
-}
-
-bool RunJSON::isText(const FlatJSONObject& object, const std::string& key) {
-  return !object.textOr(key, NONE).empty();
-}
-
-std::string RunJSON::saidOf(const FlatJSONObject& run, const std::string& key) {
-  if (run.isList(key)) {
-    return "a list";
-  }
-  if (run.isNull(key)) {
-    return "null";
-  }
-  if (run.isBoolean(key)) {
-    return run.flag(key) ? "true" : "false";
-  }
-  return quoted(run.text(key));
 }
 
 std::string RunJSON::quoted(const std::string& text) {

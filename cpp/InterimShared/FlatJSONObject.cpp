@@ -10,6 +10,7 @@ const std::string FlatJSONObject::TRUE_WORD                    = "true";
 const std::string FlatJSONObject::FALSE_WORD                   = "false";
 const std::string FlatJSONObject::LOWERCASE_HEXADECIMAL_DIGITS = "0123456789abcdef";
 const std::string FlatJSONObject::UPPERCASE_HEXADECIMAL_DIGITS = "0123456789ABCDEF";
+const std::string FlatJSONObject::A_LIST                       = "a list";
 
 FlatJSONObject::FlatJSONObject(const std::string& json) :
   _json(json),
@@ -323,4 +324,25 @@ bool FlatJSONObject::isList(const std::string& key) const {
 
 const std::vector<FlatJSONObject>& FlatJSONObject::list(const std::string& key) const {
   return _lists.at(key);
+}
+
+bool FlatJSONObject::hasText(const std::string& key) const {
+  return _texts.count(key) > 0 && !_texts.at(key).empty();
+}
+
+std::string FlatJSONObject::said(const std::string& key) const {
+  if (isList(key)) {
+    return A_LIST;
+  }
+  if (isNull(key)) {
+    return NULL_WORD;
+  }
+  if (isBoolean(key)) {
+    return flag(key) ? TRUE_WORD : FALSE_WORD;
+  }
+  return quoted(text(key));
+}
+
+std::string FlatJSONObject::quoted(const std::string& text) {
+  return "\"" + text + "\"";
 }
