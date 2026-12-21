@@ -6,6 +6,9 @@
 
 
 class ScreenScaling {
+protected:
+  static double centringMargin(double room, double length, double pixelsPerPoint);
+
 public:
   virtual ~ScreenScaling() {
   }
