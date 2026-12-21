@@ -231,7 +231,7 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 
 | Run | System | Control RAM | Drive 0 | At the Executive |
 |---|---|---|---|---|
-| `xmsmall.json` | Alto II XM | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76 |
+| `xmsmall.json` | Alto II XM | 1K | `contralto2/Disks/xmsmall.dsk` | `resume xmsmall.boot` for Smalltalk-76, then the demos shown to Steve Jobs in 1979, typed in the Classes window's bottom pane and run with doit |
 | `games.json`, `diag.json`, `bcpl.json`, `nonprog.json`, `bravox54.json` | Alto II XM | 1K | `contralto2/Disks/<name>.dsk` | |
 | `animation.json` | Alto I | 1K | `contralto2/Disks/animation.dsk` | the date `12/18 1200`, `@a`, then `resume asmall.sv` for Smalltalk-72 |
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
