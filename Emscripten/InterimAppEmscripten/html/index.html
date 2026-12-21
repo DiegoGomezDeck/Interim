@@ -15,19 +15,21 @@
     <style>
       main { max-width: 1240px; margin: 0 auto; padding: 24px; }
       .intro { margin: 0 0 20px; color: var(--muted); }
-      #runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
-      #runs > li { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); transition: border-color 0.15s, transform 0.15s; }
-      #runs > li:hover, #runs > li:focus-within { border-color: var(--accent); transform: translateY(-2px); }
-      #runs .thumbnail { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border-bottom: 1px solid var(--border); background: var(--surface-high); color: var(--muted); font-size: 13px; }
-      #runs .thumbnail img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: brightness(0.92); }
-      #runs .body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 14px 16px 16px; }
-      #runs h2, #runs .description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-      #runs h2 { margin: 0; font-size: 16px; font-weight: 600; }
-      #runs h2 a { color: var(--text); }
-      #runs h2 a::after { content: ""; position: absolute; inset: 0; }
-      #runs .description { color: var(--text); }
-      #runs .details { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
-      #runs .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+      .cards > li { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); transition: border-color 0.15s, transform 0.15s; }
+      .cards > li:hover, .cards > li:focus-within { border-color: var(--accent); transform: translateY(-2px); }
+      .cards .thumbnail { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border-bottom: 1px solid var(--border); background: var(--surface-high); color: var(--muted); font-size: 13px; }
+      .cards .thumbnail img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: brightness(0.92); }
+      .cards .body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 14px 16px 16px; }
+      .cards h2, .cards .description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+      .cards h2 { margin: 0; font-size: 16px; font-weight: 600; }
+      .cards h2 a { color: var(--text); }
+      .cards h2 a::after { content: ""; position: absolute; inset: 0; }
+      .cards .description { color: var(--text); }
+      .cards .details { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
+      .cards .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
+      #rooms { margin-bottom: 20px; }
+      #rooms:empty { display: none; }
       .toggle { display: flex; justify-content: center; margin: 20px 0 0; }
       #runsToggle[hidden] { display: none; }
       #runsStatus:empty { display: none; }
@@ -35,10 +37,10 @@
       @media (max-width: 700px), (max-height: 500px) {
         main { padding: 12px; }
         .intro { margin-bottom: 12px; }
-        #runs { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-        #runs > li { flex-direction: row; }
-        #runs .thumbnail { flex: none; align-self: flex-start; width: 72px; aspect-ratio: 3 / 4; border-bottom: 0; border-right: 1px solid var(--border); font-size: 11px; text-align: center; }
-        #runs .body { min-width: 0; padding: 10px 12px; }
+        .cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+        .cards > li { flex-direction: row; }
+        .cards .thumbnail { flex: none; align-self: flex-start; width: 72px; aspect-ratio: 3 / 4; border-bottom: 0; border-right: 1px solid var(--border); font-size: 11px; text-align: center; }
+        .cards .body { min-width: 0; padding: 10px 12px; }
         .toggle { margin-top: 12px; }
       }
     </style>
@@ -50,8 +52,9 @@
       <a id="openRun" class="button" href="alto.html" title="Open a run file from your computer">Open run…</a>
     </header>
     <main>
-      <p class="intro caption">Choose a run: an Alto with its packs and its control RAM.</p>
-      <ul id="runs"></ul>
+      <p class="intro caption">Choose a room of Altos side by side, or a run: an Alto with its packs and its control RAM.</p>
+      <ul id="rooms" class="cards"></ul>
+      <ul id="runs" class="cards"></ul>
       <p class="toggle"><button id="runsToggle" type="button" hidden></button></p>
       <p id="runsStatus" class="caption"></p>
     </main>
@@ -59,7 +62,11 @@
     <script>
       var RUN_FOLDER    = "runs/";
       var RUN_LIST      = RUN_FOLDER + "index.json";
+      var ROOM_FOLDER   = "rooms/";
+      var ROOM_LIST     = ROOM_FOLDER + "index.json";
+      var NO_ROOMS      = [];
       var PAGE          = "alto.html?run=";
+      var ROOM_PAGE     = "room.html?room=";
       var RESTRICTED    = "restricted/";
       var NO_SCREENSHOT = "No screenshot";
       var SCREENSHOTS   = "screenshots.json";
@@ -99,6 +106,26 @@
         link.title      = description ? run.name + "\n" + description.textContent : run.name;
         body.append(details(run));
         card.append(thumbnail(saved.includes(run.screenshot) ? run.screenshot : null), body);
+        return card;
+      }
+
+      function roomCard(room) {
+        var card  = element("li");
+        var body  = element("div", "body");
+        var title = element("h2");
+        var link  = element("a");
+        var frame = element("div", "thumbnail");
+        var list  = element("ul", "details");
+        link.href         = ROOM_PAGE + ROOM_FOLDER + room.file;
+        link.textContent  = room.name;
+        frame.textContent = room.details[0];
+        title.append(link);
+        body.append(title);
+        var description = appendLine(body, "description", room.description);
+        link.title      = description ? room.name + "\n" + description.textContent : room.name;
+        list.append.apply(list, room.details.map(detail));
+        body.append(list);
+        card.append(frame, body);
         return card;
       }
 
@@ -152,13 +179,21 @@
         return fetchResponse(path).then(function(response) { return response.text(); }).then(function(text) { return { file: path, text: text }; });
       }
 
+      function fetchRoom(file) {
+        return fetchResponse(ROOM_FOLDER + file).then(function(response) { return response.text(); }).then(function(text) { return { file: file, text: text }; });
+      }
+
+      function fetchRooms() {
+        return fetchJSON(ROOM_LIST).catch(function() { return NO_ROOMS; }).then(function(files) { return Promise.all(files.map(fetchRoom)); });
+      }
+
       function fetchSavedScreenshots() {
         return fetchJSON(SCREENSHOTS).catch(function() { return NONE_SAVED; });
       }
 
       function fetchRuns() {
-        return Promise.all([fetchJSON(RUN_LIST), fetchSavedScreenshots()]).then(function(lists) {
-          return Promise.all(lists[0].map(fetchRun)).then(function(fetched) { return { fetched: fetched, saved: lists[1] }; });
+        return Promise.all([fetchJSON(RUN_LIST), fetchSavedScreenshots(), fetchRooms()]).then(function(lists) {
+          return Promise.all(lists[0].map(fetchRun)).then(function(fetched) { return { fetched: fetched, saved: lists[1], rooms: lists[2] }; });
         });
       }
 
@@ -170,7 +205,15 @@
         toggle.textContent = runs.toggleTitle();
       }
 
-      function showRuns(fetched, saved) {
+      function showRooms(rooms, fetched) {
+        var runFiles  = fetched.map(function(run) { return run.file.substring(RUN_FOLDER.length); });
+        var catalogue = new Module.LauncherRooms(rooms.map(function(room) { return room.file; }), rooms.map(function(room) { return room.text; }), runFiles, fetched.map(function(run) { return run.text; }));
+        var list      = document.getElementById("rooms");
+        list.replaceChildren.apply(list, catalogue.rooms().map(roomCard));
+        return catalogue.problems();
+      }
+
+      function showRuns(fetched, saved, rooms) {
         var runs  = new Module.LauncherRuns(fetched.map(function(run) { return run.file; }), fetched.map(function(run) { return run.text; }));
         var cards = runs.runs().map(function(run) { return runCard(run, saved); });
         document.getElementById("runsToggle").addEventListener("click", function() {
@@ -178,7 +221,7 @@
           showSelection(runs, cards);
         });
         showSelection(runs, cards);
-        document.getElementById("runsStatus").textContent = runs.problems().join("\n");
+        document.getElementById("runsStatus").textContent = runs.problems().concat(showRooms(rooms, fetched)).join("\n");
       }
 
       function showThatTheRunsCannotBeListed(failure) {
@@ -190,7 +233,7 @@
 
       var Module = {
         onRuntimeInitialized: function() {
-          fetchedRuns.then(function(runs) { showRuns(runs.fetched, runs.saved); }).catch(showThatTheRunsCannotBeListed);
+          fetchedRuns.then(function(runs) { showRuns(runs.fetched, runs.saved, runs.rooms); }).catch(showThatTheRunsCannotBeListed);
         }
       };
     </script>

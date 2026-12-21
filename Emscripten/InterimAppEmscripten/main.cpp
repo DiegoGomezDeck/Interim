@@ -1,6 +1,7 @@
 #include "FetchedRunFolder.hpp"
 #include "Interim_Emscripten.hpp"
 #include "JSONFileName.hpp"
+#include "LauncherRooms_Emscripten.hpp"
 #include "LauncherRuns_Emscripten.hpp"
 #include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
@@ -227,6 +228,10 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
     .function("toggleTitle", &LauncherRuns_Emscripten::toggleTitle)
     .function("toggle", &LauncherRuns_Emscripten::toggle)
     .function("problems", &LauncherRuns_Emscripten::problems);
+  emscripten::class_<LauncherRooms_Emscripten>("LauncherRooms")
+    .constructor<const val&, const val&, const val&, const val&>()
+    .function("rooms", &LauncherRooms_Emscripten::rooms)
+    .function("problems", &LauncherRooms_Emscripten::problems);
 }
 
 static void logBanner(const std::string& banner) {

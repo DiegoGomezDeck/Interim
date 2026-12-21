@@ -870,6 +870,61 @@ async function testLauncherListsTheRuns(report, browser, origin) {
   await context.close();
 }
 
+function committedRooms() {
+  const folder = path.join(buildDir, 'app', 'rooms');
+  return fs.readdirSync(folder).filter(file => file.endsWith('.json') && file !== 'index.json').sort()
+    .map(file => ({ file, room: JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8')) }));
+}
+
+function launcherRoomCards(page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll('#rooms > li')).map(card => {
+    const shown = selector => card.querySelector(selector) === null ? null : card.querySelector(selector).textContent;
+    return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => detail.textContent), description: shown('.description') };
+  }));
+}
+
+function launcherRoomCard({ file, room }) {
+  return { href: 'room.html?room=rooms/' + file, name: room.name, details: [room.machines.length + ' Altos'].concat(room.machines.map(machine => machine.label)), description: room.description ? room.description.replace(/`/g, '') : null };
+}
+
+async function testLauncherListsTheRoomsBeforeTheRuns(report, browser, origin) {
+  const rooms   = committedRooms();
+  const context = await browser.newContext();
+  const page    = await context.newPage();
+  const log     = watch(page);
+  await page.route(...WITHOUT_PROMS);
+  await page.goto(origin + '/app/');
+  await page.waitForFunction(count => document.querySelectorAll('#rooms > li').length >= count && document.querySelectorAll('#runs > li').length > 0, rooms.length, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown  = await launcherRoomCards(page);
+  const before = await page.evaluate(() => document.getElementById('rooms') !== null && (document.getElementById('rooms').compareDocumentPosition(document.getElementById('runs')) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+  report.check('app: the launcher shows a card for each room file of rooms/, in order, before the runs, the music-xmsmall room first, titled with its name linked to room.html with room=rooms/<file>, its description, and its number of Altos and their labels as details',
+        rooms.length > 0 && rooms[0].file === 'music-xmsmall.json' && before && JSON.stringify(shown) === JSON.stringify(rooms.map(launcherRoomCard)), JSON.stringify({ before, shown }));
+  report.check('app: the launcher\'s room cards are cards as the runs\' are, of the same width',
+        await page.evaluate(() => document.querySelector('#rooms > li') !== null && document.querySelector('#rooms > li').getBoundingClientRect().width === document.querySelector('#runs > li').getBoundingClientRect().width), 'widths differ');
+  await page.click('#rooms > li h2 a');
+  await page.waitForFunction(() => document.getElementById('roomName') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const opened = await page.evaluate(() => location.pathname.split('/').pop() + location.search);
+  report.check('app: a click on a room card opens the room page with its room', opened === 'room.html?room=rooms/' + rooms[0].file, JSON.stringify(opened));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testLauncherSaysWhatIsWrongWithARoom(report, browser, origin) {
+  const context = await browser.newContext();
+  const page    = await context.newPage();
+  const log     = watch(page);
+  await page.route(...WITHOUT_PROMS);
+  await page.route('**/rooms/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(['music-xmsmall.json', 'nowhere.json']) }));
+  await page.route('**/rooms/nowhere.json', servedRun({ name: 'Nowhere', machines: [{ run: 'nope', label: 'Nope' }] }));
+  await page.goto(origin + '/app/');
+  await page.waitForFunction(() => document.getElementById('runsStatus').textContent !== '', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = { names: (await launcherRoomCards(page)).map(card => card.name), status: await page.textContent('#runsStatus') };
+  report.check('app: the launcher leaves out a room that names a run with no run file and says why, as RoomCatalogue does',
+        shown.names.length === 1 && shown.status.includes('the room nowhere.json says machine 1\'s run "nope": it names a run, and there is no run nope.json'), JSON.stringify(shown));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 function testCommittedRunsSayWhatTheyAreAndWhatToDo(report) {
   const runs        = committedRuns();
   const unexplained = runs.filter(({ run }) => typeof run.description !== 'string' || run.description === '' || typeof run.help !== 'string' || run.help === '').map(({ file }) => file);
@@ -1027,6 +1082,7 @@ async function openLauncherWithRuns(browser, origin, runs) {
   const page    = await context.newPage();
   const log     = watch(page);
   await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.keys(runs)) }));
+  await page.route('**/rooms/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   for (const file of Object.keys(runs)) {
     await page.route('**/runs/' + file, servedRun(runs[file]));
   }
@@ -2876,6 +2932,8 @@ function independentChecks(browser, origin, long) {
     report => testCommittedRunsMarkTheirCommands(report),
     report => testCommittedRunsGiveTheCommandsTheirHelpNames(report),
     report => testLauncherListsTheRuns(report, browser, origin),
+    report => testLauncherListsTheRoomsBeforeTheRuns(report, browser, origin),
+    report => testLauncherSaysWhatIsWrongWithARoom(report, browser, origin),
     report => testLauncherShowsTheDescriptionButNotTheHelpOfARun(report, browser, origin),
     report => testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report, browser, origin),
     report => testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin),
