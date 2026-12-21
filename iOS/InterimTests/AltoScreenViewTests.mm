@@ -15,7 +15,6 @@ static const CGFloat        ALTO_POINT_ROOM  = 834 / ALTO_WIDTH;
 static const CGFloat        HALF_POINT       = 0.5;
 static const CGRect         IPAD_11_PAGE     = { { 0, 0 }, { 834, 1134 } };
 static const CGRect         IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
-static const CGRect         IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
 static const unsigned char  BLACK            = 0;
 static const unsigned char  WHITE            = 255;
 static const unsigned short ALTERNATE_POINTS = 0125252;
@@ -95,21 +94,6 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
   XCTAssertTrue(CGSizeEqualToSize(frame.size, IPAD_11_PRO_PAGE.size), @"%@", NSStringFromCGRect(frame));
   XCTAssertEqualWithAccuracy(CGRectGetMidX(frame), 317, HALF_POINT);
   XCTAssertEqualWithAccuracy(CGRectGetMinY(frame), 0, HALF_POINT);
-}
-
-- (void)testTellsWhereTheAntialiasedScreenIsInThePageInTheProportionsOfTheAlto {
-  const CGRect screen = [_view screenInPage:IPAD_11_PRO_WIDE free:IPAD_11_PRO_WIDE];
-  XCTAssertEqualWithAccuracy(CGRectGetMinX(screen), (1194 - ALTO_WIDTH * 834 / ALTO_HEIGHT) / 2, HALF_POINT);
-  XCTAssertEqualWithAccuracy(CGRectGetMinY(screen), 0, HALF_POINT);
-  XCTAssertEqualWithAccuracy(CGRectGetHeight(screen), 834, HALF_POINT);
-}
-
-- (void)testTellsWhereThePixelPerfectScreenIsInThePageInWholePixelsAtTheTop {
-  [_view showPixelPerfect];
-  const CGFloat side   = floor(834 / ALTO_WIDTH * _view.traitCollection.displayScale) / _view.traitCollection.displayScale;
-  const CGRect  screen = [_view screenInPage:IPAD_11_PRO_PAGE free:IPAD_11_PRO_PAGE];
-  XCTAssertEqualWithAccuracy(CGRectGetWidth(screen), ALTO_WIDTH * side, HALF_POINT);
-  XCTAssertEqualWithAccuracy(CGRectGetMinY(screen), 0, HALF_POINT);
 }
 
 - (void)testAsksItsSuperviewToPlaceItAgainWhenItsScalingChanges {

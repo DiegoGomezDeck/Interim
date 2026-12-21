@@ -23,6 +23,4 @@ class AltoScreen;
 
 - (CGRect)frameInPage:(CGRect)page free:(CGRect)free;
 
-- (CGRect)screenInPage:(CGRect)page free:(CGRect)free;
-
 @end
