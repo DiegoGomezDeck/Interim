@@ -119,14 +119,14 @@ static NSString* stringOf(const std::string& text) {
   NSMutableAttributedString* text = [[NSMutableAttributedString alloc] init];
   for (const MarkedRun& run : line.runs()) {
     NSString* string = line.style() == InfoStyle::HEADING ? stringOf(run.text()).uppercaseString : stringOf(run.text());
-    [text appendAttributedString:[[NSAttributedString alloc] initWithString:string attributes:[self attributesOf:line.style() code:run.isCode() activity:activity]]];
+    [text appendAttributedString:[[NSAttributedString alloc] initWithString:string attributes:[self attributesOf:line.style() run:run activity:activity]]];
   }
   return text;
 }
 
-- (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(InfoStyle)style code:(BOOL)code activity:(BOOL)activity {
+- (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(InfoStyle)style run:(const MarkedRun&)run activity:(BOOL)activity {
   UIFont* font = activity ? [self activityFontOf:style] : [self fontOf:style];
-  if (code) {
+  if (run.isCode()) {
     return @{
       NSFontAttributeName: [UIFont monospacedSystemFontOfSize:font.pointSize * CODE_SCALE weight:UIFontWeightRegular],
       NSForegroundColorAttributeName: InfoView.text,
