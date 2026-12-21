@@ -6,6 +6,7 @@
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/KeysetKey.hpp"
+#include "input/MouseButton.hpp"
 #include "room/RoomFocus.hpp"
 
 #include <vector>
@@ -25,17 +26,20 @@ static std::vector<unsigned short> inputWordsOf(const InputDevices& devices) {
 
 static bool isIdle(FocusableMachineSpy* machine) {
   const InputDevices idle;
+  const bool         stillMouse = !machine->input()->mouseHand()->isMoving();
   machine->input()->elapse(HOLD);
-  return inputWordsOf(machine->devices()) == inputWordsOf(idle);
+  return stillMouse && inputWordsOf(machine->devices()) == inputWordsOf(idle);
 }
 
 static void typeInto(RoomFocus* focus) {
   focus->input()->pacer()->keyDown(AltoKey::A);
   focus->input()->pacer()->keysetKeyDown(KeysetKey::KEY_0);
+  focus->input()->pacer()->mouseButtonDown(MouseButton::RED);
+  focus->input()->mouseMoved(3, -2);
   focus->input()->paste("Hi");
 }
 
-TEST_CASE("RoomFocus starts a room of two Altos in the overview, where no Alto takes the host's keys, keyset or pasted text, nor is heard") {
+TEST_CASE("RoomFocus starts a room of two Altos in the overview, where no Alto takes the host's keys, keyset, mouse or pasted text, nor is heard") {
   FocusableMachineSpy first;
   FocusableMachineSpy second;
   AudioSinkSpy        speaker;
@@ -47,7 +51,7 @@ TEST_CASE("RoomFocus starts a room of two Altos in the overview, where no Alto t
   CHECK_FALSE(second.isHeardThrough(&speaker));
 }
 
-TEST_CASE("RoomFocus focused on the second Alto of a room of two gives the host's keys, keyset and pasted text to it only") {
+TEST_CASE("RoomFocus focused on the second Alto of a room of two gives the host's keys, keyset, mouse and pasted text to it only") {
   FocusableMachineSpy first;
   FocusableMachineSpy second;
   AudioSinkSpy        speaker;
