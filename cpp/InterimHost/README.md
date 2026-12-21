@@ -52,9 +52,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   was, and `EdgeSwipe` never hides a pinned one. `PageOrientation` (Strategy, `PortraitOrientation` or
   `LandscapeOrientation` by the page's proportions) arranges the panels: on a page wider than tall it pins the right
   one beside the screen, taller than wide it unpins it.
-- Info (`panels/`): `InfoArea` finds the largest room the screen leaves in the free page, beside it, below or above it, within a
-  margin of 16 points, if it is at least 240 points wide and 120 tall. `InfoText` gives the `InfoLine`s a host shows
-  there, as alto.html's header and side panel do: the run's name, its Alto and control RAM, its description and help
+- Info (`panels/`): `InfoText` gives the `InfoLine`s a host shows, as alto.html's header and side panel do: the run's name, its Alto and control RAM, its description and help
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
   show through `MarkedTextElement_Emscripten`), its drives, and how the iPad's fingers, mouse and keyboard work the Alto. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
