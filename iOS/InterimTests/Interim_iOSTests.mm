@@ -340,6 +340,12 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
 }
 
+- (void)testKnowsTheRunOfEachAltoOfTheRoomForTheCommandsTypeOffers {
+  SteppedInterim_iOS interim(musicAndXmsmallRoom());
+  XCTAssertEqual(interim.machine(0)->run().file(), std::string("music.json"));
+  XCTAssertEqual(interim.machine(1)->run().file(), std::string("xmsmall.json"));
+}
+
 - (void)testShowsTheOnlyAltoOfARunFocused {
   SteppedInterim_iOS interim(runWithNoPack());
   XCTAssertFalse(interim.view()->showsOverview());

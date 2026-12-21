@@ -18,6 +18,7 @@
 static const int ANY_FREE_PORT = 0;
 
 InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, HostClock* clock) :
+  _run(run),
   _clock(clock),
   _proms(promFolder),
   _pack0(packAt(run.drive0In(restricted))),
@@ -94,6 +95,10 @@ void InterimMachine_iOS::connectTrident() {
 
 void InterimMachine_iOS::step() {
   _session.step();
+}
+
+const Run& InterimMachine_iOS::run() const {
+  return _run;
 }
 
 AltoScreenView* InterimMachine_iOS::screenView() const {

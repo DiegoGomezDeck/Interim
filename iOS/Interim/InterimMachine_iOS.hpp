@@ -27,6 +27,7 @@
 
 class InterimMachine_iOS : public InterimSessionHost, public FocusableMachine {
 private:
+  const Run                               _run;
   HostClock* const                        _clock;
   const PROMImageFiles                    _proms;
   const std::unique_ptr<DiskPackFile>     _pack0;
@@ -62,6 +63,8 @@ public:
   InterimMachine_iOS& operator=(const InterimMachine_iOS&) = delete;
 
   void step();
+
+  const Run& run() const;
 
   AltoScreenView* screenView() const;
 
