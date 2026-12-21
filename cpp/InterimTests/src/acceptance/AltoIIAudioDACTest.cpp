@@ -2,21 +2,21 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
+#include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 #include "words/Word16.hpp"
 
 #include <algorithm>
@@ -27,7 +27,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool           WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
@@ -98,16 +98,16 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   const int                 bootCycles  = 65000000;
   const int                 soundCycles = 1000000;
   const int                 totalCycles = bootCycles + soundCycles;
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const ROMFolderPROMs      proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
+  const DispatchPROM        dispatch(&proms, &ALTO_II_XM.dispatchPROMChip());
   DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
   InputDevices              devices;
   AudioSinkSpy              sink;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM.systemType(), &ONE_K_RAM, &dispatch, AltoHardware::DEFAULT_HOST_ADDRESS);
   SteadyClock               clock;
   CycleProgress             progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);
   alto.loadPack(DiskUnit::DP0, &pack);
