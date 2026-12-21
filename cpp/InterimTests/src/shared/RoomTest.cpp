@@ -3,6 +3,7 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RunCatalogue.hpp"
+#include "fakes/ResourceFilesFake.hpp"
 #include "fakes/RunFolderFake.hpp"
 
 #include <stdexcept>
@@ -65,4 +66,15 @@ TEST_CASE("Room of a run is a room of one Alto, that run, with the run's name an
   CHECK(room.description().empty());
   CHECK(room.machine(0).label() == "Executive and Smalltalk-76");
   CHECK(room.machine(0).run().file() == "xmsmall.json");
+}
+
+TEST_CASE("Room is available when the packs of every one of its machines' runs are in the restricted resources, and unavailable when one is missing, as the iOS app's list greys it") {
+  const RunFolderFake folder    = musicAndSmalltalkRuns();
+  const RunCatalogue  catalogue(&folder);
+  const Room          room      = Room::of(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK), &catalogue);
+  ResourceFilesFake   files;
+  files.add("/app/restricted/contralto2/Disks/xmsmall.dsk");
+  CHECK_FALSE(room.isAvailableIn("/app/restricted", &files));
+  files.add("/app/restricted/contralto2/Disks/music.dsk");
+  CHECK(room.isAvailableIn("/app/restricted", &files));
 }

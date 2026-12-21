@@ -2,6 +2,7 @@
 #define Room_hpp
 
 #include "RoomMachine.hpp"
+#include "ResourceFiles.hpp"
 #include "RoomPlan.hpp"
 #include "RunCatalogue.hpp"
 
@@ -33,6 +34,8 @@ public:
   int size() const;
 
   const RoomMachine& machine(int index) const;
+
+  bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;
 
 };
 

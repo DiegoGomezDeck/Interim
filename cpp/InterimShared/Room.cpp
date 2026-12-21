@@ -58,3 +58,12 @@ int Room::size() const {
 const RoomMachine& Room::machine(int index) const {
   return _machines.at(SharedConversions::toIndex(index));
 }
+
+bool Room::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
+  for (int index = 0; index < size(); index++) {
+    if (!machine(index).run().isAvailableIn(restricted, files)) {
+      return false;
+    }
+  }
+  return true;
+}
