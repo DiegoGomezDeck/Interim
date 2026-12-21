@@ -10,13 +10,14 @@ pinching them the second.
 Panels slide in from the edges of the page (`EdgePanelsController`, over `EdgePanels` and `EdgeSwipe` in
 `cpp/InterimHost`): a swipe from an edge towards the middle shows its panel, a swipe on the panel's grip (the strip
 with the handle that faces the screen) back towards the edge hides it, and several may be open at once. The bottom and
-left panels are docked: the screen sits at the top of the page they leave free, below the status bar or the Dynamic
-Island, centred across, and all the room left goes below it, so the keyboard opens below the screen without moving it
-while it fits; when it does not, the antialiased screen shrinks, in its proportions, into the page left free, still at
-its top, and the pixel perfect one keeps its size, at the top, under the keyboard. On an iPhone 16 Pro Max (440 by 956
-points, 62 above the page and 34 below) the antialiased screen is 440 by 587 points at the top of the page, 62 points
-down, and the 264 point keyboard opens below it; on an 11-inch iPad the pixel perfect screen is 606 by 808 points at the
-top, and the 280 point keyboard opens below it too. The right panel is an overlay: it lies over the screen, which keeps
+left panels are docked: the screen sits in the middle of the page they leave free, below the status bar or the Dynamic
+Island, with the black room around it as round the display of an Alto, and moves up into the middle of what the
+keyboard leaves when it opens; the antialiased screen shrinks, in its proportions, when the page left free is smaller
+than it, and the pixel perfect one keeps its size, at the top of the page left free when that is shorter than the
+screen, never off the page. On an iPhone 15 (393 by 852 points, 59 above the page and 34 below) the antialiased screen
+is 393 by 524 points, 176.3 points down, and moves up to 59 points down, 392.4 by 523.2, when the 235.8 point keyboard
+opens; on an 11-inch iPad (24 above the page and 20 below) the pixel perfect screen is 606 by 808 points, 195 points
+down, and 55 with the 280 point keyboard open. The right panel is an overlay: it lies over the screen, which keeps
 its size and shows through the panel's dark background at 0.8 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
@@ -35,19 +36,14 @@ points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves, plain black so that no dither blurs the edges of the Alto screen (the run list keeps the
-Smalltalk desktop, `DesktopDither`), shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
+The room the screen leaves is plain black, so that no dither blurs the edges of the Alto screen (the run list keeps the
+Smalltalk desktop, `DesktopDither`). The right panel shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
 description and help, with the commands between backticks in a monospaced font, the packs in its drives, and how the
 fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
 at its speed once a second (in red below real time), or where it halted, and under it the hardware activity of each
 frame, as the web page's panel shows it (`ActivityText`): running or halted, the cycles each task ran, the emulator's
-MPC and the Nova PC, the read, write and seek lights of each drive and where its heads are, and the DAC's samples. It takes the largest room around the screen in
-the page the panels leave free (`InfoArea`): below the screen in portrait; in landscape the pinned right panel shows it.
-A room narrower than 240 points or shorter than 120 is not worth using, so the info hides: with the antialiased screen
-on an iPad in portrait, which fills the width and leaves less than 120 below, or when an open panel takes the room. It
-moves and fades along with the panels, and scrolls when longer than its room. The right panel always shows the same
-info, in an `InfoView` of its own that `Interim_iOS` keeps up to date along with the other, so it can be read whatever
-room the screen leaves; while it is open the info around the screen hides, so the run's info shows only once.
+MPC and the Nova PC, the read, write and seek lights of each drive and where its heads are, and the DAC's samples.
+`Interim_iOS` keeps it up to date, and it scrolls when longer than its room.
 
 ## Sound
 
@@ -65,7 +61,7 @@ output and the web's get the same stamped samples and render the same levels.
 In landscape the right panel is pinned (`PageOrientation`, in `cpp/InterimHost`, pins it on a page wider than tall): it
 stays open beside the screen, opaque and with no handle, a swipe never hides it, and the screen fits the height of the
 page left of it, 834 by 834 points on an 11-inch iPad (1194 by 834); the pixel perfect screen, shorter than that, sits
-at its top as in portrait. The keyboard and the keyset slide in as in portrait, the right panel above the keyboard.
+in its middle as in portrait. The keyboard and the keyset slide in as in portrait, the right panel above the keyboard.
 Turned back to portrait, the right panel lies over the screen again, open or closed as it was before.
 
 The app turns to every orientation on iPad and iPhone and has no `UIRequiresFullScreen`, so iPadOS and iOS may resize
@@ -189,7 +185,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   it stops it and shows the list again when Runs is confirmed. `Interim_iOS` is the `InterimSessionHost` that runs an
   `InterimSession` (`cpp/InterimHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
-  room around it and another in the right panel, which it opens when the Alto halts, and hands
+  right panel, which it opens when the Alto halts, and hands
   the key presses to `InputDevices_iOS`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
   Interims Bonjour finds, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `Interim/Assets.xcassets`: the app's icon, `AppIcon`, one 1024 by 1024 PNG that Xcode scales to each size, and
