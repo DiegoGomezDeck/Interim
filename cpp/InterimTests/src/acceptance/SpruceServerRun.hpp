@@ -2,20 +2,16 @@
 #define SpruceServerRun_hpp
 
 #include "acceptance/KeySchedule.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
-#include "cpu/ConstantROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "display/FrameBuffer.hpp"
 #include "dover/PageSink.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseHand.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
-#include "system/AltoHardware.hpp"
+#include "system/Alto.hpp"
 #include "timing/CycleClock.hpp"
 
 #include <memory>
@@ -28,15 +24,10 @@ private:
   static const int KEY_DOWN_CYCLES = 200000;
   static const int KEY_UP_CYCLES   = 200000;
 
-  const PROMImageFiles                      _proms;
-  const MicroInstructionROM                 _rom;
-  const ConstantROM                         _constants;
-  const NewDispatchPROMFile                 _dispatch;
+  const ROMFolderPROMs                      _proms;
   DiskPackFile                              _pack1;
   DiskPackFile                              _pack2;
-  InputDevices                              _devices;
-  XMMainMemory                              _mainMemory;
-  AltoHardware                              _alto;
+  Alto                                      _alto;
   MouseHand                                 _mouseHand;
   SteadyClock                               _clock;
   CycleProgress                             _progress;
@@ -54,7 +45,7 @@ public:
 
   void jumperROSCable();
 
-  const CycleClock* clock() const;
+  const CycleClock* clock();
 
   void typeAt(int cycle, const std::vector<AltoKey>& keys);
 

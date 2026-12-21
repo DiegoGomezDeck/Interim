@@ -6,12 +6,13 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoHardware.hpp"
+#include "system/AltoIIXMSystem.hpp"
 
 #include <iostream>
 
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 static const char* const          SPRUCE_SERVER_1 = "spruce-server-1.dsk";
 static const char* const          SPRUCE_SERVER_2 = "spruce-server-2.dsk";
@@ -21,41 +22,35 @@ bool SpruceServerRun::present() {
 }
 
 SpruceServerRun::SpruceServerRun(int cycles) :
-  _proms(AltoIIPROMs::folder()),
-  _rom(&_proms),
-  _constants(&_proms),
-  _dispatch(),
+  _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
   _pack1(AltoIIDisks::goodDiabloPath(SPRUCE_SERVER_1)),
   _pack2(AltoIIDisks::goodDiabloPath(SPRUCE_SERVER_2)),
-  _devices(),
-  _mainMemory(&_devices),
-  _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS),
-  _mouseHand(_devices.mouse()),
+  _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS),
+  _mouseHand(_alto.devices()->mouse()),
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
   _schedules(),
   _cycle(0)
 {
-  _alto.loadPack(DiskUnit::DP0, &_pack1);
-  _alto.loadPack(DiskUnit::DP1, &_pack2);
-  _alto.connectMouse(_devices.mouse());
-  _alto.connectOrbit();
+  _alto.machine()->loadPack(DiskUnit::DP0, &_pack1);
+  _alto.machine()->loadPack(DiskUnit::DP1, &_pack2);
+  _alto.machine()->connectOrbit();
 }
 
 void SpruceServerRun::connectPageSink(PageSink* pageSink) {
-  _alto.connectPageSink(pageSink);
+  _alto.machine()->connectPageSink(pageSink);
 }
 
 void SpruceServerRun::jumperROSCable() {
-  _alto.jumperROSCable();
+  _alto.machine()->jumperROSCable();
 }
 
-const CycleClock* SpruceServerRun::clock() const {
-  return _alto.clock();
+const CycleClock* SpruceServerRun::clock() {
+  return _alto.machine()->clock();
 }
 
 void SpruceServerRun::typeAt(int cycle, const std::vector<AltoKey>& keys) {
-  std::unique_ptr<KeySchedule> schedule(new KeySchedule(&_devices, cycle, KEY_DOWN_CYCLES, KEY_UP_CYCLES));
+  std::unique_ptr<KeySchedule> schedule(new KeySchedule(_alto.devices(), cycle, KEY_DOWN_CYCLES, KEY_UP_CYCLES));
   for (const AltoKey key : keys) {
     schedule->type(key);
   }
@@ -65,7 +60,7 @@ void SpruceServerRun::typeAt(int cycle, const std::vector<AltoKey>& keys) {
 void SpruceServerRun::runUntil(int cycle) {
   for (; _cycle < cycle; _cycle++) {
     playSchedules();
-    _alto.cycle();
+    _alto.machine()->cycle();
     _mouseHand.elapse(1);
     _progress.cycled();
   }
@@ -81,7 +76,7 @@ void SpruceServerRun::moveMouse(int dx, int dy) {
 }
 
 InputDevices& SpruceServerRun::devices() {
-  return _devices;
+  return *_alto.devices();
 }
 
 const FrameBuffer& SpruceServerRun::frameBuffer() const {

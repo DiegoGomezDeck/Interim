@@ -55,7 +55,7 @@ buildEmscriptenTree() {
    echo 'int sharedHostTest() { return 0; }' > "${hostTests}/SharedHostTest.cpp"
    echo 'int panelsTest() { return 0; }' > "${hostTests}/panels/PanelsTest.cpp"
    echo 'int sharedRunsTest() { return 0; }' > "${sharedTests}/SharedRunsTest.cpp"
-   for resources in InterimResources AltoIIPROMs AltoIIDisks NewDispatchPROMFile; do
+   for resources in InterimResources AltoIIPROMs AltoIIDisks; do
       echo "int ${resources}() { return 0; }" > "${acceptance}/${resources}.cpp"
    done
    cat > "${SANDBOX}/emar" <<SCRIPT

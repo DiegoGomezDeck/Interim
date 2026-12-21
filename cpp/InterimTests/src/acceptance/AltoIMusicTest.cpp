@@ -2,26 +2,22 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIPROMs.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
+#include "acceptance/AltoIIPROMs.hpp"
 #include "audio/AudioDAC.hpp"
-#include "cpu/AltoIConstantPROMs.hpp"
-#include "cpu/AltoIMicrocodePROMs.hpp"
-#include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionBank.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
-#include "memory/AltoIMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoISystemType.hpp"
+#include "system/AltoISystem.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -33,6 +29,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
+static const AltoISystem          ALTO_I;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_MUSIC   = !AltoIPROMs::present() || !AltoIIDisks::present("music.dsk");
@@ -109,27 +106,19 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date t
   const int                    lastCycles           = 1000000;
   const unsigned short         midscale             = 0100000;
   const unsigned short         quarterRange         = 040000;
-  const PROMImageFiles         proms(AltoIPROMs::folder());
-  const AltoIMicrocodePROMs    microcodePROMs;
-  const AltoIConstantPROMs     constantPROMs;
-  const AltoISystemType        altoI;
-  const NewDispatchPROMFile    dispatch;
-  const MicroInstructionROM    rom(&proms, &microcodePROMs);
-  const ConstantROM            constants(&proms, &constantPROMs);
+  const ROMFolderPROMs         proms(AltoIIPROMs::dispatchFolder(), ALTO_I.promFolder());
   const std::vector<KeyStroke> strokes              = playHH();
   DiskPackFile                 pack(AltoIIDisks::path("music.dsk"));
-  InputDevices                 devices;
   AudioSinkSpy                 sink;
-  AudioDAC                     dac(&devices);
-  AltoIMainMemory              mainMemory(&dac);
-  AltoHardware                 alto(&rom, &constants, &mainMemory, &altoI, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                         alto(&proms, &ALTO_I, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware&                machine              = *alto.machine();
+  InputDevices&                devices              = *alto.devices();
   SteadyClock                  clock;
   CycleProgress                progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   size_t                       nextStroke           = 0;
   int                          emulatorCyclesInRAM0 = 0;
-  alto.loadPack(DiskUnit::DP0, &pack);
-  alto.connectMouse(devices.mouse());
-  dac.connect(&sink, alto.clock());
+  machine.loadPack(DiskUnit::DP0, &pack);
+  alto.dac()->connect(&sink, machine.clock());
   for (int cycle = 0; cycle < cycles; cycle++) {
     for (; nextStroke < strokes.size() && strokes[nextStroke].cycle <= cycle; nextStroke++) {
       const KeyStroke& stroke = strokes[nextStroke];
@@ -139,8 +128,8 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date t
         devices.keyUp(stroke.key);
       }
     }
-    emulatorCyclesInRAM0 += alto.processor().onDeckTask() == Task::EMULATOR && alto.processor().bank(Task::EMULATOR) == MicroInstructionBank::RAM0 ? 1 : 0;
-    alto.cycle();
+    emulatorCyclesInRAM0 += machine.processor().onDeckTask() == Task::EMULATOR && machine.processor().bank(Task::EMULATOR) == MicroInstructionBank::RAM0 ? 1 : 0;
+    machine.cycle();
     progress.cycled();
   }
   CHECK(emulatorCyclesInRAM0 > 0);
