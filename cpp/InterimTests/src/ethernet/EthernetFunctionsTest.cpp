@@ -44,20 +44,32 @@ TEST_CASE("EthernetFunctions names the Ethernet task's task-specific functions w
   CHECK((int) EthernetFunctions::EISFCT == 016);
 }
 
-TEST_CASE("EthernetFunctions refuses the undefined Ethernet functions: BS 3, F1 10B to 12B, 16B and 17B, F2 17B") {
-  Scheduler          scheduler;
-  PriorityEncoder    wakeups;
-  EthernetController controller(&scheduler, &wakeups, HOST_ADDRESS);
-  EthernetFunctions  functions(&controller);
+TEST_CASE("EthernetFunctions executes the undefined Ethernet F1 10B to 12B, 16B and 17B and F2 17B with no effect, as the board leaves them undecoded, and refuses BS 3 (Ethernet schematic 216323E sheet 6)") {
+  const unsigned short   word           = 0123456;
+  const SpecialFunction1 undefinedF1[5] = {SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction1::TASK_SPECIFIC_11, SpecialFunction1::TASK_SPECIFIC_12, SpecialFunction1::TASK_SPECIFIC_16, SpecialFunction1::TASK_SPECIFIC_17};
+  const SpecialFunction2 undefinedF2    = SpecialFunction2::TASK_SPECIFIC_17;
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetFunctions      functions(&controller);
+  Registers              registers;
+  controller.reset();
+  functions.executeF2(withF2(EthernetFunctions::EODFCT), word, &registers);
+  const unsigned short status = controller.status();
+  for (const SpecialFunction1 f1 : undefinedF1) {
+    CHECK(functions.isEmulated(withF1(f1)));
+    CHECK(functions.busAND(withF1(f1)) == 0177777);
+    functions.executeF1(f1, 0177777);
+  }
+  CHECK(functions.isEmulated(withF2(undefinedF2)));
+  CHECK(functions.executeF2(withF2(undefinedF2), 0177777, &registers) == 0);
+  CHECK(controller.status() == status);
+  CHECK(controller.iocmd() == 0);
+  CHECK(controller.lookInputFIFO() == word);
+  CHECK_FALSE(controller.post());
+  CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
   CHECK_FALSE(functions.isEmulated(withBS(BusSource::TASK_SPECIFIC_3)));
-  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_10)));
-  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_12)));
-  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_16)));
-  CHECK_FALSE(functions.isEmulated(withF1(SpecialFunction1::TASK_SPECIFIC_17)));
-  CHECK_FALSE(functions.isEmulated(withF2(SpecialFunction2::TASK_SPECIFIC_17)));
   CHECK(functions.isEmulated(withBS(EthernetFunctions::EIDFCT)));
-  CHECK(functions.isEmulated(withF1(EthernetFunctions::EWFCT)));
-  CHECK(functions.isEmulated(withF2(EthernetFunctions::EISFCT)));
 }
 
 TEST_CASE("EthernetFunctions EIDFCT puts the FIFO's first word on the BUS and takes it; EILFCT gates the first word onto the BUS without taking it") {
