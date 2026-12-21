@@ -3,9 +3,10 @@
 
 #include "input/MouseFollower.hpp"
 #include "input/MouseLocation.hpp"
+#include "input/Pointer.hpp"
 
 
-class HostPointer {
+class HostPointer : public Pointer {
 private:
   const MouseLocation* const _location;
   MouseFollower* const       _follower;
@@ -28,9 +29,9 @@ private:
 public:
   HostPointer(const MouseLocation* location, MouseFollower* follower, int screenWidth, int screenHeight);
 
-  void moveTo(int x, int y);
+  void moveTo(int x, int y) override;
 
-  void yieldMouse();
+  void yieldMouse() override;
 
 };
 
