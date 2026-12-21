@@ -6,7 +6,7 @@
 #include "InputDevices_iOS.hpp"
 #include "InterimMachine_iOS.hpp"
 #include "Room.hpp"
-#include "input/HostPointer.hpp"
+#include "input/Pointer.hpp"
 #include "network/PeerCable.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/RoomFocus.hpp"
@@ -59,7 +59,7 @@ public:
 
   InputDevices_iOS* input();
 
-  HostPointer* pointer();
+  Pointer* pointer();
 
   const AltoScreen* screen() const;
 

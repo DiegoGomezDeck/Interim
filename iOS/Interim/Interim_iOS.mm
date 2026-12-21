@@ -75,8 +75,8 @@ InputDevices_iOS* Interim_iOS::input() {
   return &_input;
 }
 
-HostPointer* Interim_iOS::pointer() {
-  return shownMachine()->pointer();
+Pointer* Interim_iOS::pointer() {
+  return _focus.pointer();
 }
 
 const AltoScreen* Interim_iOS::screen() const {

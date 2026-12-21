@@ -4,18 +4,18 @@
 
 #import <UIKit/UIGestureRecognizerSubclass.h>
 
-#include "input/HostPointer.hpp"
+#include "input/Pointer.hpp"
 
 @interface PointerMouse () <UIPointerInteractionDelegate>
 @end
 
 @implementation PointerMouse {
   __weak AltoScreenView* _screenView;
-  HostPointer*           _pointer;
+  Pointer*               _pointer;
   UIPointerInteraction*  _hiding;
 }
 
-- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer {
+- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(Pointer*)pointer {
   self = [super initWithTarget:nil action:nil];
   if (self) {
     _screenView            = screenView;
@@ -59,7 +59,7 @@
   _pointer = nullptr;
 }
 
-- (void)followScreenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer {
+- (void)followScreenView:(AltoScreenView*)screenView pointer:(Pointer*)pointer {
   [_screenView removeInteraction:_hiding];
   [screenView addInteraction:_hiding];
   _screenView = screenView;

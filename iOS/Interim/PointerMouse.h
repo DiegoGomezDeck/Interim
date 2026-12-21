@@ -2,11 +2,11 @@
 
 @class AltoScreenView;
 
-class HostPointer;
+class Pointer;
 
 @interface PointerMouse : UIGestureRecognizer
 
-- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(Pointer*)pointer NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithTarget:(id)target action:(SEL)action NS_UNAVAILABLE;
 
@@ -16,6 +16,6 @@ class HostPointer;
 
 - (void)dropThePointer;
 
-- (void)followScreenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer;
+- (void)followScreenView:(AltoScreenView*)screenView pointer:(Pointer*)pointer;
 
 @end
