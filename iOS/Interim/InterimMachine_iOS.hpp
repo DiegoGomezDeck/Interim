@@ -14,9 +14,12 @@
 #include "input/PacedInput.hpp"
 #include "network/PeerCable.hpp"
 #include "room/FocusableMachine.hpp"
+#include "room/SteppedMachine.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
 
+#include <atomic>
+#include <dispatch/dispatch.h>
 #include <memory>
 #include <string>
 
@@ -25,21 +28,22 @@
 @class PrintTrayView;
 
 
-class InterimMachine_iOS : public InterimSessionHost, public FocusableMachine {
+class InterimMachine_iOS : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
 private:
-  const Run                               _run;
-  HostClock* const                        _clock;
-  const PROMImageFiles                    _proms;
-  const std::unique_ptr<DiskPackFile>     _pack0;
-  const std::unique_ptr<DiskPackFile>     _pack1;
-  const TridentPackFiles                  _tridentPacks;
-  PeerCableLog_iOS                        _peerCableLog;
-  const std::unique_ptr<PeerCable>        _peerCable;
-  const std::unique_ptr<BonjourPeers_iOS> _bonjourPeers;
-  InterimSession                          _session;
-  AltoScreenView* const                   _screenView;
-  InfoView* const                         _panelInfoView;
-  PrintTrayView* const                    _printTrayView;
+  const Run                                _run;
+  HostClock* const                         _clock;
+  const PROMImageFiles                     _proms;
+  const std::unique_ptr<DiskPackFile>      _pack0;
+  const std::unique_ptr<DiskPackFile>      _pack1;
+  const TridentPackFiles                   _tridentPacks;
+  PeerCableLog_iOS                         _peerCableLog;
+  const std::unique_ptr<PeerCable>         _peerCable;
+  const std::unique_ptr<BonjourPeers_iOS>  _bonjourPeers;
+  InterimSession                           _session;
+  AltoScreenView* const                    _screenView;
+  InfoView* const                          _panelInfoView;
+  PrintTrayView* const                     _printTrayView;
+  const std::shared_ptr<std::atomic<bool>> _frameOnItsWay;
 
   static PrintTrayView* printTrayViewFor(const Run& run);
 
@@ -55,6 +59,8 @@ private:
 
   void connectTrident();
 
+  static void onTheMainThread(dispatch_block_t show);
+
 public:
   InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, HostClock* clock);
 
@@ -62,7 +68,9 @@ public:
 
   InterimMachine_iOS& operator=(const InterimMachine_iOS&) = delete;
 
-  void step();
+  void step() override;
+
+  bool isHalted() const override;
 
   const Run& run() const;
 

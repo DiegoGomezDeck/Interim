@@ -45,8 +45,16 @@
 }
 
 - (void)showFrame {
+  [self showPaintedFrame:[self paintFrame]];
+}
+
+- (UIImage*)paintFrame {
+  return _image->paint();
+}
+
+- (void)showPaintedFrame:(UIImage*)frame {
   [self withoutAnimation:^{
-    self.screenLayer.contents = (__bridge id) self->_image->paint().CGImage;
+    self.screenLayer.contents = (__bridge id) frame.CGImage;
   }];
 }
 

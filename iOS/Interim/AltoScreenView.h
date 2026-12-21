@@ -19,6 +19,10 @@ class AltoScreen;
 
 - (void)showFrame;
 
+- (UIImage*)paintFrame;
+
+- (void)showPaintedFrame:(UIImage*)frame;
+
 - (void)showPixelPerfect;
 
 - (void)showAntialiased;

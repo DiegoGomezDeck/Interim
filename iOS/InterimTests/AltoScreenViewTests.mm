@@ -48,6 +48,18 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
   XCTAssertEqual(CGImageGetWidth((__bridge CGImageRef) view.screenLayer.contents), (size_t) AltoScreenFake::WIDTH);
 }
 
+- (void)testShowsAFrameItPaintedOnTheThreadOfTheAltosLaneWhenTheMainThreadShowsIt {
+  const AltoScreenFake screen;
+  AltoScreenView*      view = [[AltoScreenView alloc] initWithScreen:&screen];
+  __block UIImage*     frame = nil;
+  dispatch_sync(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
+    frame = [view paintFrame];
+  });
+  XCTAssertNil(view.screenLayer.contents);
+  [view showPaintedFrame:frame];
+  XCTAssertEqual(CGImageGetWidth((__bridge CGImageRef) view.screenLayer.contents), (size_t) AltoScreenFake::WIDTH);
+}
+
 - (void)testFillsItsWidthAtFirstInTheProportionsOfTheAltoScreenCentred {
   [_view layoutIfNeeded];
   [self checkScreenFrameIs:CGRectMake(0, 11, 834, 1112)];

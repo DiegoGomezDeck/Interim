@@ -29,7 +29,8 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run&
   _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
   _panelInfoView([[InfoView alloc] initWithRun:run]),
-  _printTrayView(printTrayViewFor(run))
+  _printTrayView(printTrayViewFor(run)),
+  _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
 {
   load(DiskUnit::DP0, _pack0.get());
   load(DiskUnit::DP1, _pack1.get());
@@ -93,8 +94,20 @@ void InterimMachine_iOS::connectTrident() {
   }
 }
 
+void InterimMachine_iOS::onTheMainThread(dispatch_block_t show) {
+  if (NSThread.isMainThread) {
+    show();
+  } else {
+    dispatch_async(dispatch_get_main_queue(), show);
+  }
+}
+
 void InterimMachine_iOS::step() {
   _session.step();
+}
+
+bool InterimMachine_iOS::isHalted() const {
+  return _session.isHalted();
 }
 
 const Run& InterimMachine_iOS::run() const {
@@ -142,23 +155,51 @@ double InterimMachine_iOS::nowMillis() {
 }
 
 void InterimMachine_iOS::showFrame() {
-  [_screenView showFrame];
+  if (NSThread.isMainThread) {
+    [_screenView showFrame];
+    return;
+  }
+  if (_frameOnItsWay->exchange(true)) {
+    return;
+  }
+  AltoScreenView*                          view          = _screenView;
+  UIImage*                                 frame         = [view paintFrame];
+  const std::shared_ptr<std::atomic<bool>> frameOnItsWay = _frameOnItsWay;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [view showPaintedFrame:frame];
+    frameOnItsWay->store(false);
+  });
 }
 
 void InterimMachine_iOS::showSpeed(const Speed& speed) {
-  [_panelInfoView showSpeed:speed];
+  InfoView*   view     = _panelInfoView;
+  const Speed measured = speed;
+  onTheMainThread(^{
+    [view showSpeed:measured];
+  });
 }
 
 void InterimMachine_iOS::showActivity(const AltoHardwareActivity& activity, bool halted) {
+  InfoView*                   view  = _panelInfoView;
   const std::vector<InfoLine> lines = ActivityText::of(activity, halted);
-  [_panelInfoView showActivity:lines];
+  onTheMainThread(^{
+    [view showActivity:lines];
+  });
 }
 
 void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {
   NSLog(@"The Alto halted at cycle %lld: %s", cycles, reason.c_str());
-  [_panelInfoView showHalt:reason atCycle:cycles];
+  InfoView*         view = _panelInfoView;
+  const std::string why  = reason;
+  onTheMainThread(^{
+    [view showHalt:why atCycle:cycles];
+  });
 }
 
 void InterimMachine_iOS::pagePrinted(const PrintTray& tray) {
-  [_printTrayView addPage:PrintedPageImage::of(tray.page(tray.pages() - 1))];
+  PrintTrayView* view  = _printTrayView;
+  UIImage*       sheet = PrintedPageImage::of(tray.page(tray.pages() - 1));
+  onTheMainThread(^{
+    [view addPage:sheet];
+  });
 }

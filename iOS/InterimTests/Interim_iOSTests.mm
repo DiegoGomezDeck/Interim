@@ -81,6 +81,8 @@ static const int          STEPS_TO_MEASURE      = 21;
 static const int          SMALL_MOVES           = 50;
 static const int          MOUSE_STEPS           = 4;
 
+static const NSTimeInterval MAIN_QUEUE_POLL_SECONDS = 0.01;
+
 class SteppedInterim_iOS : public Interim_iOS {
 private:
   double _nowMillis;
@@ -126,6 +128,16 @@ static unsigned int frameHash(const AltoScreen* screen) {
   return hash.hash();
 }
 
+static void untilTheMainQueueIsDrained() {
+  __block bool drained = false;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    drained = true;
+  });
+  while (!drained) {
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
+  }
+}
+
 @interface Interim_iOSTests : XCTestCase
 @end
 
@@ -150,6 +162,22 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertNil(interim.screenView().screenLayer.contents);
   interim.step();
   XCTAssertNotNil(interim.screenView().screenLayer.contents);
+}
+
+- (void)testShowsTheFrameActivityAndHaltOfAnAltoSteppedOffTheMainThreadOnTheMainThreadAfterwards {
+  SteppedInterim_iOS  interim(xmsmallRun());
+  SteppedInterim_iOS* stepped = &interim;
+  InterimMachine_iOS* machine = interim.shownMachine();
+  dispatch_sync(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
+    machine->step();
+    stepped->stepAfter(STEP_MILLIS);
+    machine->showHalt("Unimplemented task", 1234);
+  });
+  XCTAssertNil(interim.screenView().screenLayer.contents);
+  untilTheMainQueueIsDrained();
+  XCTAssertNotNil(interim.screenView().screenLayer.contents);
+  XCTAssertTrue([interim.panelInfoView().activityLabel.text containsString:@"\nDP0"], @"%@", interim.panelInfoView().activityLabel.text);
+  XCTAssertTrue([interim.panelInfoView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.panelInfoView().statusLabel.text);
 }
 
 - (void)testShowsItsRunInTheInfoViewOfThePanel {
