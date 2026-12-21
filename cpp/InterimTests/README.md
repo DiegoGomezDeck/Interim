@@ -12,8 +12,10 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   build with no project change.
 - Command line (macOS, Linux): `make` (debug, AddressSanitizer and UndefinedBehaviorSanitizer on),
   `make MODE=release`, `make test ARGS='-tc="Word16*"'` for a subset (`ARGS=--help` lists doctest's options).
-  `make` runs every test; `make test ARGS=-tse=acceptance` only the unit tests and `make test ARGS=-ts=acceptance` only
-  the acceptance tests, as `./test.sh` and `./test-acceptance.sh` do at the repository root.
+  `make` runs every test; `make test ARGS='-tse=acceptance*'` only the unit tests and `make test ARGS='-ts=acceptance*'`
+  only the acceptance tests, as `./test.sh` and `./test-acceptance.sh` do at the repository root. The acceptance test
+  cases that run for twenty seconds or more in release are in doctest's `acceptance-long` suite
+  (`* doctest::test_suite(LongAcceptanceTests::SUITE)`), which those scripts start first, so they do not end the run alone.
   `make PLATFORM=wasm` refuses: the wasm unit tests run in Chrome, with `./test-wasm.sh` at the repository root.
   Linux needs clang with libc++ (Ubuntu: `clang libc++-dev libc++abi-dev libclang-rt-dev`).
 - Outputs go to `build/InterimTests/<platform>-<mode>/` at the repository root.

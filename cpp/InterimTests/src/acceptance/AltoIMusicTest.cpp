@@ -3,6 +3,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIPROMs.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/LongAcceptanceTests.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
@@ -101,7 +102,7 @@ static std::vector<KeyStroke> playHH() {
   return strokes;
 }
 
-TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date typed at 30000000, \"@hh\" at 60000000 RAMLOADs Saunders' FM microcode and the emulator task runs from RAM0, \"resume hh.sv2\" at 200000000 and \"hh p\" with LF at 420000000 play: no sample reaches the DAC before the LF, then samples come, each in a later cycle than the one before, still in the last 1000000 microcycles before 470000000, and swing both ways about the DAC's midscale, 100000B, over at least a quarter of its range" * doctest::skip(WITHOUT_MUSIC)) {
+TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date typed at 30000000, \"@hh\" at 60000000 RAMLOADs Saunders' FM microcode and the emulator task runs from RAM0, \"resume hh.sv2\" at 200000000 and \"hh p\" with LF at 420000000 play: no sample reaches the DAC before the LF, then samples come, each in a later cycle than the one before, still in the last 1000000 microcycles before 470000000, and swing both ways about the DAC's midscale, 100000B, over at least a quarter of its range" * doctest::skip(WITHOUT_MUSIC) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const int                    cycles               = 470000000;
   const int                    lastCycles           = 1000000;
   const unsigned short         midscale             = 0100000;

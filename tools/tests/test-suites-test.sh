@@ -37,4 +37,11 @@ assertEquals "" "$(acceptanceTestFilesOutOfTheSuite)" \
 assertEquals "" "$(grep -rl --exclude-dir=acceptance -e 'TEST_SUITE' "${TESTS_SOURCES}" || true)" \
    "the unit test files declare no suite, so they are what the acceptance suite excludes"
 
+longAcceptanceSuiteOfTheTests() {
+   sed -n -e 's/^ *static constexpr const char\* SUITE *= "\(.*\)";$/\1/p' "${TESTS_SOURCES}/acceptance/LongAcceptanceTests.hpp"
+}
+
+assertEquals "$(longAcceptanceSuiteOfTheTests)" "$(source "${TESTS_HOME}/../tasks.sh" && echo "${LONG_ACCEPTANCE_SUITE}")" \
+   "the tasks start first the test cases of the long acceptance suite that LongAcceptanceTests::SUITE names"
+
 [ "${FAILURES}" -eq 0 ]

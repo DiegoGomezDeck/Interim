@@ -14,6 +14,8 @@ PLAYWRIGHT_VERSION="1.56.1"
 PLAYWRIGHT_IMAGE="mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble"
 PLAYWRIGHT_VOLUME="playwright-core-${PLAYWRIGHT_VERSION}"
 BENCHMARK_TEST_CASE="Alto II screen booting xmsmall.dsk*"
+ACCEPTANCE_SUITES="acceptance*"
+LONG_ACCEPTANCE_SUITE="acceptance-long"
 BENCHMARK_CYCLES="60M"
 
 runToolsTests() {
@@ -37,11 +39,11 @@ runTests() {
 }
 
 runUnitTests() {
-   runTests "${1:-debug}" -tse=acceptance
+   runTests "${1:-debug}" "-tse=${ACCEPTANCE_SUITES}"
 }
 
 runAcceptanceTests() {
-   runTests "${1:-release}" -ts=acceptance
+   runTests "${1:-release}" "-ts=${ACCEPTANCE_SUITES}"
 }
 
 processorCount() {
@@ -53,10 +55,11 @@ listTestCases() {
 }
 
 longTestCasesFirst() {
-   local names
+   local executable="$1" names longNames
    names="$(cat)"
-   grep -e '^Alto II' <<< "${names}" || true
-   grep -v -e '^Alto II' <<< "${names}" || true
+   longNames="$(listTestCases "${executable}" "-ts=${LONG_ACCEPTANCE_SUITE}")"
+   grep -F -x -e "${longNames}" <<< "${names}" || true
+   grep -v -F -x -e "${longNames}" <<< "${names}" || true
 }
 
 escapeCommas() {
@@ -85,7 +88,7 @@ runTestCasesInParallel() {
    shift 2 || shift $#
    results="$(mktemp -d)"
    export -f runTestCase
-   listTestCases "${executable}" "$@" | longTestCasesFirst | escapeCommas | tr '\n' '\0' \
+   listTestCases "${executable}" "$@" | longTestCasesFirst "${executable}" | escapeCommas | tr '\n' '\0' \
       | xargs -0 -n 1 -P "${jobs}" bash -c 'runTestCase "$@"' runTestCase "${executable}" "${results}"
    for output in "${results}"/*.out; do
       if [ -e "${output%.out}.failed" ]; then

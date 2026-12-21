@@ -105,7 +105,7 @@ public:
 
 };
 
-TEST_CASE("The Mesa Alto Gateway of 21-Jun-82 on gateway.dsk44, an Alto II XM with the 3K control RAM as host 1, with \"install\", \"n\", \"museum\", \"gateway\", \"n\", \"installswat\" and \"runmesa gateway\" typed at 60000000, 90000000, 160000000, 210000000, 260000000, 380000000 and 520000000, logs to Gate.Typescript that it is in operation and, by 5000000000, past two of the checks MemoryErrorInfo makes every 300 seconds of MESR's inverted parity error and syndrome, bits 6 and 8-13, no \"Main Memory Error\", as MESR reads no error (MemoryErrorInfo.mesa!3 WatchForMemoryErrors, PrintErrorInfo); written to build/InterimTests/gateway.png" * doctest::skip(LONG_SKIPPED)) {
+TEST_CASE("The Mesa Alto Gateway of 21-Jun-82 on gateway.dsk44, an Alto II XM with the 3K control RAM as host 1, with \"install\", \"n\", \"museum\", \"gateway\", \"n\", \"installswat\" and \"runmesa gateway\" typed at 60000000, 90000000, 160000000, 210000000, 260000000, 380000000 and 520000000, logs to Gate.Typescript that it is in operation and, by 5000000000, past two of the checks MemoryErrorInfo makes every 300 seconds of MESR's inverted parity error and syndrome, bits 6 and 8-13, no \"Main Memory Error\", as MESR reads no error (MemoryErrorInfo.mesa!3 WatchForMemoryErrors, PrintErrorInfo); written to build/InterimTests/gateway.png" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   MesaGatewayRun run;
   run.typeAt(INSTALL_CYCLE,      { AltoKey::I, AltoKey::N, AltoKey::S, AltoKey::T, AltoKey::A, AltoKey::L, AltoKey::L, AltoKey::RETURN });
   run.typeAt(LONG_DIALOG_CYCLE,  { AltoKey::N });
