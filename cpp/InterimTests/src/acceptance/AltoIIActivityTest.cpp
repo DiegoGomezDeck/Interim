@@ -3,28 +3,23 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
 #include "activity/CountingDiskPack.hpp"
 #include "activity/CountingTaskSpecificFunctions.hpp"
 #include "activity/DiskActivity.hpp"
 #include "activity/TaskActivity.hpp"
-#include "audio/AudioDAC.hpp"
-#include "cpu/ConstantROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "hashing/FNV1a.hpp"
-#include "input/InputDevices.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 
 #include <iostream>
 #include <vector>
@@ -32,7 +27,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_XMSMALL = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
@@ -49,34 +44,21 @@ static std::vector<CountingTaskSpecificFunctions*> countEveryTask(AltoHardware& 
 
 class XMSmallBoot {
 private:
-  const PROMImageFiles      _proms;
-  const MicroInstructionROM _rom;
-  const ConstantROM         _constants;
-  const NewDispatchPROMFile _dispatch;
-  DiskPackFile              _pack;
-  InputDevices              _devices;
-  AudioDAC                  _dac;
-  XMMainMemory              _mainMemory;
-  AltoHardware              _alto;
+  const ROMFolderPROMs _proms;
+  DiskPackFile         _pack;
+  Alto                 _alto;
 
 public:
   XMSmallBoot() :
-    _proms(AltoIIPROMs::folder()),
-    _rom(&_proms),
-    _constants(&_proms),
-    _dispatch(),
+    _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
     _pack(AltoIIDisks::path("xmsmall.dsk")),
-    _devices(),
-    _dac(&_devices),
-    _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS)
+    _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS)
   {
-    _alto.loadPack(DiskUnit::DP0, &_pack);
-    _alto.connectMouse(_devices.mouse());
+    _alto.machine()->loadPack(DiskUnit::DP0, &_pack);
   }
 
   AltoHardware& alto() {
-    return _alto;
+    return *_alto.machine();
   }
 
   DiskPack& pack() {
@@ -88,16 +70,16 @@ public:
     CycleProgress progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
     FNV1a         trace;
     for (int cycle = 0; cycle < cycles; cycle++) {
-      AltoIIHashes::addState(trace, _alto.processor());
-      _alto.cycle();
+      AltoIIHashes::addState(trace, _alto.machine()->processor());
+      _alto.machine()->cycle();
       progress.cycled();
     }
-    AltoIIHashes::addState(trace, _alto.processor());
+    AltoIIHashes::addState(trace, _alto.machine()->processor());
     return trace.hash();
   }
 
   unsigned int memory() const {
-    return AltoIIHashes::memory(_mainMemory);
+    return AltoIIHashes::memory(*_alto.mainMemory());
   }
 
 };
