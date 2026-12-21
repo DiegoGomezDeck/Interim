@@ -13,15 +13,16 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
     <link rel="stylesheet" href="interim.css">
     <style>
-      html { background: #000; }
+      html { --masthead-height: 62px; background: #000; }
       .masthead { flex-wrap: wrap; }
       #altoRunName { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
       #altoRun { font-weight: 600; }
       #altoRunInfo { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: 1240px; margin: 0 auto; padding: 12px 24px 0; }
       #altoRunInfo span:empty { display: none; }
       #altoHelp { color: var(--muted); }
-      #altoDesk { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: 16px 24px 24px; }
-      #altoScreen { display: block; width: 606px; height: 808px; image-rendering: pixelated; cursor: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
+      #altoDesk { --desk-top: 16px; --desk-side: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: var(--desk-top) var(--desk-side) 24px; }
+      #altoScreen { display: block; width: min(606px, 100vw - 2 * var(--desk-side), (100vh - var(--masthead-height) - var(--desk-top)) * 606 / 808); width: min(606px, 100vw - 2 * var(--desk-side), (100dvh - var(--masthead-height) - var(--desk-top)) * 606 / 808); height: auto; aspect-ratio: 606 / 808; image-rendering: pixelated; cursor: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
+      #altoScreenColumn { min-width: 0; max-width: 100%; }
       #altoScreen.splash { background: #fff url(splash.png) center / contain no-repeat; }
       #altoScreen:focus { box-shadow: 0 0 0 2px var(--accent), 0 8px 30px rgba(0, 0, 0, 0.5); }
       #altoSpeed { margin-top: 10px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
@@ -39,7 +40,7 @@
       #altoMouseHelp p { margin: 0 0 6px; color: var(--muted); }
       #altoMouseHelp ul { margin: 0; padding: 0; list-style: none; }
       #altoMouseHelp li { padding: 2px 0; }
-      #altoActivity { margin-top: 12px; width: 606px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+      #altoActivity { margin-top: 12px; width: 606px; max-width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
       #altoActivity .heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
       #altoActivity .note { color: var(--muted); }
       #activityState { font-weight: 600; }
@@ -54,6 +55,9 @@
       #altoActivity .light { display: inline-block; padding: 0 5px; margin-left: 4px; border-radius: 4px; background: var(--surface-high); color: var(--faint); }
       #altoActivity .light.lit { background: var(--text); color: var(--background); }
       #altoActivity code { border: 0; background: none; padding: 0; font-size: 12px; }
+      @media (max-width: 654px) {
+        #activityTasks { grid-template-columns: repeat(2, auto auto); }
+      }
     </style>
   </head>
   <body>
@@ -68,7 +72,7 @@
     </header>
     <div id="altoRunInfo"><span id="altoDescription" class="caption"></span><span id="altoHelp" class="caption"></span></div>
     <div id="altoDesk">
-      <div>
+      <div id="altoScreenColumn">
         <canvas id="altoScreen" class="splash" width="606" height="808"></canvas>
         <div id="altoSpeed" class="caption"></div>
         <section id="altoActivity" aria-label="Hardware activity">
@@ -628,6 +632,12 @@
         });
       }
 
+      function keepTheMastheadHeight(masthead) {
+        var heightObserver = new ResizeObserver(function() { document.documentElement.style.setProperty("--masthead-height", masthead.offsetHeight + "px"); });
+        heightObserver.observe(masthead);
+      }
+
+      keepTheMastheadHeight(document.querySelector(".masthead"));
       focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
       document.getElementById("altoScreenshot").addEventListener("click", downloadScreenshot);
       document.getElementById("altoCommand").addEventListener("change", showChosenCommand);

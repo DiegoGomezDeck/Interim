@@ -1840,6 +1840,72 @@ async function testAppGroupsItsControls(report, browser, origin) {
   await context.close();
 }
 
+const IPHONE_15_PORTRAIT  = { name: 'iPhone 15 portrait', viewport: { width: 393, height: 659 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
+const IPHONE_15_LANDSCAPE = { name: 'iPhone 15 landscape', viewport: { width: 734, height: 343 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
+const IPHONE_8_PORTRAIT   = { name: 'iPhone 8 portrait', viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+const DESKTOP_WINDOW      = { name: 'desktop', viewport: { width: 1440, height: 900 } };
+const PHONES              = [IPHONE_15_PORTRAIT, IPHONE_15_LANDSCAPE, IPHONE_8_PORTRAIT];
+
+function contextOptionsOf(device) {
+  const { name, ...options } = device;
+  return options;
+}
+
+async function openAppOn(browser, origin, device, query, routes) {
+  const context = await browser.newContext(contextOptionsOf(device));
+  const page    = await context.newPage();
+  const log     = watch(page);
+  for (const [url, handler] of routes) {
+    await page.route(url, handler);
+  }
+  await page.goto(origin + APP_PAGE + query);
+  await page.waitForFunction(() => window.interimReady === true);
+  return { context, page, log };
+}
+
+function screenFit(window) {
+  const screen   = document.getElementById('altoScreen');
+  const box      = screen.getBoundingClientRect();
+  const masthead = document.querySelector('.masthead').getBoundingClientRect();
+  return {
+    backing:       screen.width + 'x' + screen.height,
+    shown:         Math.round(box.width) + 'x' + Math.round(box.height),
+    ratioKept:     Math.abs(box.width * 808 - box.height * 606) <= 808,
+    atMostFull:    box.width <= 606 && box.height <= 808,
+    fitsTheWidth:  box.left >= 0 && box.right <= window.width,
+    fitsTheHeight: box.height <= window.height - masthead.height,
+    activity:      Math.round(document.getElementById('altoActivity').getBoundingClientRect().width),
+    pageWidth:     document.documentElement.scrollWidth,
+    overflows:     document.documentElement.scrollWidth > window.width
+  };
+}
+
+function fitsThePhone(fit) {
+  return fit.backing === '606x808' && fit.ratioKept && fit.atMostFull && fit.fitsTheWidth && fit.fitsTheHeight && !fit.overflows;
+}
+
+async function testAppFitsTheScreenInAPhoneWindow(report, browser, origin) {
+  for (const phone of PHONES) {
+    const { context, page, log } = await openAppOn(browser, origin, phone, XMSMALL_RUN, [WITHOUT_PROMS]);
+    await statusOnceSettled(page);
+    const fit = await page.evaluate(screenFit, phone.viewport);
+    report.check('app: on an ' + phone.name + ' window the Alto screen shrinks to fit the width and, below the masthead, the height of the window, in the 606:808 of the Alto, its canvas still 606x808, with no sideways scrolling',
+          fitsThePhone(fit), JSON.stringify(fit));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+}
+
+async function testAppShowsTheScreenAtItsFullSizeOnTheDesktop(report, browser, origin) {
+  const { context, page, log } = await openAppOn(browser, origin, DESKTOP_WINDOW, XMSMALL_RUN, [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  const fit = await page.evaluate(screenFit, DESKTOP_WINDOW.viewport);
+  report.check('app: on a 1440x900 desktop window the Alto screen and the hardware activity panel keep their full 606 px width, the screen 606x808',
+        fit.backing === '606x808' && fit.shown === '606x808' && fit.activity === 606 && !fit.overflows, JSON.stringify(fit));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 const MOUSE_HELP_LINES = ['Click the screen to capture the mouse; Esc releases it.', 'Left button: RED', 'Middle button or Option+click (Alt+click): YELLOW', 'Right button or two-finger click: BLUE'];
 
 async function testAppAlwaysShowsTheMouseHelp(report, browser, origin) {
@@ -2382,6 +2448,8 @@ function independentChecks(browser, origin, long) {
     report => testTheAnimationRunIsAnAltoIAndSaysWhatToType(report),
     report => testAppShowsThePackOfEachDrive(report, browser, origin),
     report => testAppGroupsItsControls(report, browser, origin),
+    report => testAppFitsTheScreenInAPhoneWindow(report, browser, origin),
+    report => testAppShowsTheScreenAtItsFullSizeOnTheDesktop(report, browser, origin),
     report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
     report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
