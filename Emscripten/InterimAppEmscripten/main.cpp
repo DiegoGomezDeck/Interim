@@ -22,6 +22,7 @@ using emscripten::val;
 
 
 static const char* const CANVAS_ID = "altoScreen";
+static const int         RUN_ALTO  = 0;
 
 static Interim_Emscripten* interim = NULL;
 
@@ -66,7 +67,7 @@ static val systemPROMs(const std::string& name) {
 }
 
 static double altoCycles() {
-  return interim == NULL ? 0 : (double) interim->cycles();
+  return interim == NULL ? 0 : (double) interim->cycles(RUN_ALTO);
 }
 
 static void typeOnAlto(const std::string& text) {
@@ -76,7 +77,7 @@ static void typeOnAlto(const std::string& text) {
 }
 
 static val packImage(int unit) {
-  const DiskPackFile* pack = interim == NULL ? NULL : interim->pack(unit == 0 ? DiskUnit::DP0 : DiskUnit::DP1);
+  const DiskPackFile* pack = interim == NULL ? NULL : interim->pack(RUN_ALTO, unit == 0 ? DiskUnit::DP0 : DiskUnit::DP1);
   if (pack == NULL) {
     return val::null();
   }
@@ -88,7 +89,7 @@ static val printedPagesPDF() {
   if (interim == NULL) {
     return val::null();
   }
-  const std::vector<unsigned char> pdf = interim->printedPagesPDF();
+  const std::vector<unsigned char> pdf = interim->printedPagesPDF(RUN_ALTO);
   return val(emscripten::typed_memory_view(pdf.size(), pdf.data())).call<val>("slice");
 }
 

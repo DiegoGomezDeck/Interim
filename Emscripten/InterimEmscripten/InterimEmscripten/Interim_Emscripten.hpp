@@ -27,8 +27,6 @@ private:
 
   std::vector<FocusableMachine*> focusableMachines() const;
 
-  const InterimMachine_Emscripten& firstMachine() const;
-
 public:
   Interim_Emscripten(const std::string& canvasID, const std::string& promFolder, const Room& room);
 
@@ -42,15 +40,15 @@ public:
 
   void step();
 
-  AltoHardware* machine();
+  AltoHardware* machine(int index);
 
-  long long cycles() const;
+  long long cycles(int machine) const;
 
-  const DiskPackFile* pack(DiskUnit unit) const;
+  const DiskPackFile* pack(int machine, DiskUnit unit) const;
 
   void paste(const std::string& text);
 
-  std::vector<unsigned char> printedPagesPDF() const;
+  std::vector<unsigned char> printedPagesPDF(int machine) const;
 
 };
 

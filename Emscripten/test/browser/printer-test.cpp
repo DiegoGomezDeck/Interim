@@ -115,7 +115,7 @@ static void checkPagePrinted() {
 
 static void checkPagesPDF() {
   Interim_Emscripten               alto(CANVAS_ID, ERASED_PROMS, Room(altoIIPrintingOnDover()));
-  const std::vector<unsigned char> pdf   = alto.printedPagesPDF();
+  const std::vector<unsigned char> pdf   = alto.printedPagesPDF(0);
   const std::string                text(pdf.begin(), pdf.end());
   const std::string                start = text.substr(0, 5);
   TestReport::check("Interim_Emscripten writes the pages its first Alto's Dover printed as a PDF, one page each, none before it prints", start == "%PDF-" && text.find("/Count 0") != std::string::npos, start);

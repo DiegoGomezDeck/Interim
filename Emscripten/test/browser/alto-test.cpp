@@ -127,7 +127,7 @@ static void checkTheHaltToldOnce(void*) {
 static void runAnAltoThatHalts() {
   recordHalts();
   haltingAlto = new Interim_Emscripten(CANVAS_ID, REFUSING_PROMS, Room(altoIIWithNoPacks()));
-  haltingAlto->machine()->connect(Task::EMULATOR, &refusing);
+  haltingAlto->machine(0)->connect(Task::EMULATOR, &refusing);
   haltingAlto->start();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
 }

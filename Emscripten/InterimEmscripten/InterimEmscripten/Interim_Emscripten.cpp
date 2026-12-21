@@ -35,10 +35,6 @@ std::vector<FocusableMachine*> Interim_Emscripten::focusableMachines() const {
   return focusable;
 }
 
-const InterimMachine_Emscripten& Interim_Emscripten::firstMachine() const {
-  return *_machines.front();
-}
-
 void Interim_Emscripten::start() {
   const int  browserFrameRate = 0;
   const bool simulateInfinite = false;
@@ -51,22 +47,22 @@ void Interim_Emscripten::step() {
   }
 }
 
-AltoHardware* Interim_Emscripten::machine() {
-  return _machines.front()->machine();
+AltoHardware* Interim_Emscripten::machine(int index) {
+  return _machines.at((size_t) index)->machine();
 }
 
-long long Interim_Emscripten::cycles() const {
-  return firstMachine().cycles();
+long long Interim_Emscripten::cycles(int machine) const {
+  return _machines.at((size_t) machine)->cycles();
 }
 
-const DiskPackFile* Interim_Emscripten::pack(DiskUnit unit) const {
-  return firstMachine().pack(unit);
+const DiskPackFile* Interim_Emscripten::pack(int machine, DiskUnit unit) const {
+  return _machines.at((size_t) machine)->pack(unit);
 }
 
 void Interim_Emscripten::paste(const std::string& text) {
   _input.paste(text);
 }
 
-std::vector<unsigned char> Interim_Emscripten::printedPagesPDF() const {
-  return firstMachine().printedPagesPDF();
+std::vector<unsigned char> Interim_Emscripten::printedPagesPDF(int machine) const {
+  return _machines.at((size_t) machine)->printedPagesPDF();
 }
