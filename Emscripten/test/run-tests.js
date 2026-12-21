@@ -1339,7 +1339,7 @@ const ICON_LINKS = [
   { rel: 'apple-touch-icon', sizes: '180x180', href: 'icons/apple-touch-icon.png' }
 ];
 
-const SITE_PAGES = ['/app/', '/app/alto.html'];
+const SITE_PAGES = ['/app/', '/app/alto.html', '/app/room.html'];
 
 function iconSizes(bytes) {
   if (bytes.length >= 24 && bytes.readUInt32BE(0) === 0x89504e47) {
@@ -2393,6 +2393,130 @@ async function testAppLocksThePointerOnTheCanvas(report, browser, origin) {
   await context.close();
 }
 
+const ROOM_PAGE = '/app/room.html';
+
+const MUSIC_XMSMALL_ROOM = '?room=rooms/music-xmsmall.json';
+
+const ROOM_RUNNING_MILLIS = 3000;
+
+async function openRoom(browser, origin, query = MUSIC_XMSMALL_ROOM, routes = [], initScripts = []) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  const log = watch(page);
+  for (const [url, handler] of routes) {
+    await page.route(url, handler);
+  }
+  for (const initScript of initScripts) {
+    await page.addInitScript(...scriptAndArgument(initScript));
+  }
+  await page.goto(origin + ROOM_PAGE + query);
+  await page.waitForFunction(() => window.interimReady === true, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  return { context, page, log };
+}
+
+async function roomStatusOnceSettled(page) {
+  await page.waitForFunction(() => document.getElementById('roomStatus') !== null && !document.getElementById('roomStatus').textContent.startsWith('Fetching') && !document.getElementById('roomStatus').textContent.startsWith('Loading'),
+                             null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  return page.evaluate(() => document.getElementById('roomStatus') === null ? null : document.getElementById('roomStatus').textContent);
+}
+
+function roomScreenBoxes(page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => {
+    const box = canvas.getBoundingClientRect();
+    return { id: canvas.id, size: canvas.width + 'x' + canvas.height, x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
+  }));
+}
+
+function roomCycles(page) {
+  return page.evaluate(() => [Module.roomCycles(0), Module.roomCycles(1)]);
+}
+
+function roomResourcesPresent() {
+  return altoIResourcesPresent() && resourcesPresent();
+}
+
+async function testRoomPageStartsEveryAltoOfTheRoomInTheOverview(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: the music-xmsmall room starts its Alto I and its Alto II XM (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin);
+  const status = await roomStatusOnceSettled(page);
+  const name   = await page.evaluate(() => document.getElementById('roomName') === null ? null : document.getElementById('roomName').textContent);
+  report.check('room: room.html?room=rooms/music-xmsmall.json shows the room\'s name and starts it', name === 'Alto I Music and Alto II Smalltalk-76 (music-xmsmall)' && status === 'Running.', JSON.stringify({ name, status }));
+  const fetched = log.requests.filter(request => request.includes('/ROM/') || request.endsWith('.dsk'));
+  const wanted  = ['/ROM/AltoI/00_23.BIN', '/ROM/AltoII/U55', '/Disks/music.dsk', '/Disks/xmsmall.dsk'];
+  report.check('room: the page fetches the PROMs of each kind of Alto of the room, the Alto I\'s and the Alto II\'s, and the packs of each machine\'s run',
+        wanted.every(wantedFile => fetched.some(request => request.endsWith(wantedFile))), JSON.stringify(fetched));
+  const boxes = await roomScreenBoxes(page);
+  const sideBySide = boxes.length === 2 && boxes.every(box => box.size === '606x808') && boxes[0].width === boxes[1].width && boxes[0].height === boxes[1].height &&
+                     boxes[0].y === boxes[1].y && boxes[1].x > boxes[0].x + boxes[0].width && boxes[0].width > 300;
+  report.check('room: the page shows one canvas of the Alto screen for each Alto of the room, both as big, side by side, in the overview of a 1280 by 800 window', sideBySide, JSON.stringify(boxes));
+  const before = await roomCycles(page);
+  await page.waitForTimeout(ROOM_RUNNING_MILLIS);
+  const after  = await roomCycles(page);
+  const halts  = await page.evaluate(() => window.interimHalts);
+  report.check('room: both Altos run, their cycles growing, and neither halts', after[0] > before[0] && after[1] > before[1] && halts.length === 0, JSON.stringify({ before, after, halts }));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function middleOfBox(box) {
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+async function testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: a click on an Alto of the overview focuses it (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin, MUSIC_XMSMALL_ROOM, [], [recordPointerLockRequests]);
+  await roomStatusOnceSettled(page);
+  const overview = { focused: await page.evaluate(() => Module.roomFocused()), overviewButton: await page.evaluate(() => document.getElementById('roomOverview').disabled) };
+  report.check('room: the page starts in the overview, no Alto focused, its Overview button disabled', overview.focused === -1 && overview.overviewButton === true, JSON.stringify(overview));
+  const second = middleOfBox((await roomScreenBoxes(page))[1]);
+  await page.mouse.click(second.x, second.y);
+  const boxes   = await roomScreenBoxes(page);
+  const focused = { focused: await page.evaluate(() => Module.roomFocused()), overviewButton: await page.evaluate(() => document.getElementById('roomOverview').disabled), locks: await page.evaluate(() => window.interimPointerLockRequests) };
+  const bigAndThumbnail = boxes.length === 2 && boxes[1].height > 2 * boxes[0].height && boxes[0].x > boxes[1].x + boxes[1].width;
+  report.check('room: a click on the second Alto of the overview focuses it: it is shown big, the first as a thumbnail in the strip on its right, and the Overview button is enabled; the click does not lock the pointer',
+        focused.focused === 1 && focused.overviewButton === false && bigAndThumbnail && focused.locks.length === 0, JSON.stringify({ focused, boxes }));
+  await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('roomSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).catch(() => null);
+  const speed = await page.textContent('#roomSpeed');
+  report.check('room: the page shows the speed of the focused Alto', SPEED_TEXT.test(speed), JSON.stringify(speed));
+  const big = middleOfBox(boxes[1]);
+  await page.mouse.click(big.x, big.y);
+  const locks = await page.evaluate(() => window.interimPointerLockRequests);
+  report.check('room: a click on the focused Alto locks the pointer to its screen, as alto.html does, so the Alto takes the mouse', JSON.stringify(locks) === '["altoScreen1"]', JSON.stringify(locks));
+  const thumbnail = middleOfBox(boxes[0]);
+  await page.mouse.click(thumbnail.x, thumbnail.y);
+  const moved = await page.evaluate(() => Module.roomFocused());
+  report.check('room: a click on the thumbnail of the other Alto moves the focus to it', moved === 0, JSON.stringify(moved));
+  await page.click('#roomOverview');
+  const back = { focused: await page.evaluate(() => Module.roomFocused()), boxes: await roomScreenBoxes(page), speed: await page.textContent('#roomSpeed') };
+  report.check('room: the Overview button goes back to the overview: no Alto focused, both screens as big again, no speed shown',
+        back.focused === -1 && back.boxes[0].width === back.boxes[1].width && back.boxes[0].height === back.boxes[1].height && back.speed === '', JSON.stringify(back));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+const NO_SUCH_RUN_ROOM = { name: 'Nowhere', machines: [{ run: 'xmsmall', label: 'Here' }, { run: 'nope', label: 'Nowhere' }] };
+
+async function testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin) {
+  const { context, page, log } = await openRoom(browser, origin, '?room=rooms/nowhere.json', [['**/rooms/nowhere.json', servedRun(NO_SUCH_RUN_ROOM)], WITHOUT_PROMS]);
+  const status = await roomStatusOnceSettled(page);
+  report.check('room: the page says why it cannot start a room that names a run with no run file, as Room refuses it',
+        status !== null && status.startsWith('Not started: cannot fetch the run runs/nope.json'), JSON.stringify(status));
+  const unreadable = await openRoom(browser, origin, '?room=rooms/broken.json', [['**/rooms/broken.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"name": "Broken", "machines": []}' })]]);
+  const said = await roomStatusOnceSettled(unreadable.page);
+  report.check('room: the page says what RoomJSON refuses in a room file', said !== null && said.startsWith('Not started: ') && said.includes('rooms/broken.json'), JSON.stringify(said));
+  const none = await openRoom(browser, origin, '');
+  const noRoom = await roomStatusOnceSettled(none.page);
+  report.check('room: the page with no room says so', noRoom === 'No room: choose one in Runs….', JSON.stringify(noRoom));
+  report.check('room: no page errors', log.errors.length === 0 && unreadable.log.errors.length === 0 && none.log.errors.length === 0, JSON.stringify(log.errors.concat(unreadable.log.errors, none.log.errors)));
+  await Promise.all([context.close(), unreadable.context.close(), none.context.close()]);
+}
+
 function altoIResourcesPresent() {
   return ALTO_I_PROMS.every(prom => fs.existsSync(path.join(ALTO_I_PROMS_FOLDER, prom))) && fs.existsSync(path.join(ROM_FOLDER, 'ACSOURCE.NEW')) && fs.existsSync(MUSIC);
 }
@@ -2795,6 +2919,9 @@ function independentChecks(browser, origin, long) {
     report => testAppDownloadsAScreenshotNamedAfterTheRun(report, browser, origin),
     report => testAppOpensARunFromTheUsersComputer(report, browser, origin),
     ...long,
+    report => testRoomPageStartsEveryAltoOfTheRoomInTheOverview(report, browser, origin),
+    report => testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report, browser, origin),
+    report => testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin),
     report => testAppInWebKit(report, origin)
   ];
 }

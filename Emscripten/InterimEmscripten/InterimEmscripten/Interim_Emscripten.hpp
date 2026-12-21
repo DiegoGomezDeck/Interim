@@ -52,6 +52,10 @@ public:
 
   std::vector<unsigned char> printedPagesPDF(int machine) const;
 
+  int size() const;
+
+  RoomFocus* focus();
+
 };
 
 

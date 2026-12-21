@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Interim room</title>
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" href="icons/favicon-16.png" sizes="16x16">
+    <link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="icons/favicon-48.png" sizes="48x48">
+    <link rel="icon" type="image/png" href="icons/icon-192.png" sizes="192x192">
+    <link rel="icon" type="image/png" href="icons/icon-512.png" sizes="512x512">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+    <link rel="stylesheet" href="interim.css">
+    <style>
+      html, body { height: 100%; }
+      html { background: #000; }
+      body { display: flex; flex-direction: column; }
+      #roomName { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+      #roomSpeed { font-variant-numeric: tabular-nums; }
+      #roomSpeed.slow { color: var(--danger); }
+      #roomStatus { margin: 0; padding: 6px 24px; background: var(--surface); color: var(--muted); overflow-wrap: anywhere; }
+      #roomScreens { position: relative; flex: 1; min-height: 0; margin: 8px; outline: none; }
+      #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }
+      #roomScreens canvas.splash { background: #fff url(splash.png) center / contain no-repeat; }
+      #roomScreens canvas.focused { box-shadow: 0 0 0 2px var(--accent); }
+      #roomScreens.overview canvas, #roomScreens canvas.thumbnail { cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <h1 class="brand">Interim</h1>
+      <a id="roomRuns" class="button" href="./">Runs…</a>
+      <div id="roomName">none</div>
+      <span class="spacer"></span>
+      <span id="roomSpeed" class="caption"></span>
+      <button type="button" id="roomOverview" title="Show every Alto of the room" disabled>Overview</button>
+    </header>
+    <p id="roomStatus" class="caption">Loading Interim ...</p>
+    <div id="roomScreens" class="overview"></div>
+
+    <script>
+      var PROM_FOLDER    = "/proms";
+      var RUN_FOLDER     = "runs/";
+      var RESTRICTED     = "restricted/";
+      var ROM_FOLDER     = RESTRICTED + "contralto2/ROM/";
+      var COMPRESSED     = ".gz";
+      var NOT_FOCUSED    = -1;
+      var NO_ROOM_TEXT   = "No room: choose one in Runs….";
+      var BLANK_TRIDENTS = ["blank T-80", "blank T-300"];
+
+      function showStatus(text) {
+        document.getElementById("roomStatus").textContent = text;
+      }
+
+      function fetchResponse(url) {
+        return fetch(url).then(function(response) {
+          if (!response.ok) {
+            throw new Error(url + ": " + response.status);
+          }
+          return response;
+        });
+      }
+
+      function fetchBuffer(url) {
+        return fetchResponse(url).then(function(response) { return response.arrayBuffer(); });
+      }
+
+      function fetchText(url, what) {
+        return fetchResponse(url).then(function(response) { return response.text(); }).catch(function(failure) {
+          throw new Error("cannot fetch the " + what + " " + url + " (" + failure.message + ")");
+        });
+      }
+
+      function writeFile(path, buffer) {
+        Module.FS.mkdirTree(path.substring(0, path.lastIndexOf("/")) || "/");
+        Module.FS.writeFile(path, new Uint8Array(buffer));
+      }
+
+      function readRoom(url, text) {
+        var plan = Module.readRoom(url, text);
+        if (plan.problem !== undefined) {
+          throw new Error(plan.problem);
+        }
+        return plan;
+      }
+
+      function readRun(file, text) {
+        var run = Module.readRun(file, text);
+        if (run.problem !== undefined) {
+          throw new Error(run.problem);
+        }
+        return run;
+      }
+
+      function fetchPROMs(system) {
+        var systemPROMs = Module.systemPROMs(system);
+        var folder      = ROM_FOLDER + systemPROMs.folder + "/";
+        var names       = systemPROMs.names.map(function(name) { return folder + name; }).concat([ROM_FOLDER + systemPROMs.dispatch]);
+        return Promise.all(names.map(function(url) {
+          return fetchBuffer(url).then(function(buffer) { return { name: url.substring(url.lastIndexOf("/") + 1), buffer: buffer }; });
+        })).catch(function(failure) {
+          throw new Error("cannot fetch the " + system + " PROMs from " + folder + " (" + failure.message + ")");
+        });
+      }
+
+      function isBlankTrident(name) {
+        return BLANK_TRIDENTS.indexOf(name) >= 0;
+      }
+
+      function packsOf(run) {
+        var diablos  = [run.drive0, run.drive1].filter(Boolean).map(function(path) { return { path: path, url: RESTRICTED + path }; });
+        var tridents = run.tridents.filter(function(name) { return name && !isBlankTrident(name); }).map(function(path) { return { path: path, url: RESTRICTED + path + COMPRESSED }; });
+        return diablos.concat(tridents);
+      }
+
+      function fetchPack(pack) {
+        return fetchBuffer(pack.url).then(function(buffer) { return { path: "/" + pack.path, buffer: buffer }; }).catch(function(failure) {
+          throw new Error("cannot fetch the pack " + pack.url + " (" + failure.message + ")");
+        });
+      }
+
+      function distinct(values) {
+        return values.filter(function(value, index) { return values.indexOf(value) === index; });
+      }
+
+      function fetchMachines(runs) {
+        var systems = distinct(runs.map(function(run) { return run.system; }));
+        var packs   = runs.reduce(function(all, run) { return all.concat(packsOf(run)); }, []);
+        return Promise.all([Promise.all(systems.map(fetchPROMs)), Promise.all(packs.map(fetchPack))]);
+      }
+
+      function createScreens(count) {
+        var screens = document.getElementById("roomScreens");
+        for (var machine = 0; machine < count; machine++) {
+          var canvas       = document.createElement("canvas");
+          canvas.id        = "altoScreen" + machine;
+          canvas.className = "splash";
+          canvas.width     = 606;
+          canvas.height    = 808;
+          screens.append(canvas);
+        }
+      }
+
+      function screenCanvases() {
+        return Array.from(document.querySelectorAll("#roomScreens canvas"));
+      }
+
+      function placeScreens() {
+        var frames  = Module.roomFrames();
+        var focused = Module.roomFocused();
+        screenCanvases().forEach(function(canvas, machine) {
+          var frame = frames[machine];
+          if (frame) {
+            canvas.style.left   = frame.x + "px";
+            canvas.style.top    = frame.y + "px";
+            canvas.style.width  = frame.width + "px";
+            canvas.style.height = frame.height + "px";
+          }
+          canvas.classList.toggle("focused", machine === focused);
+          canvas.classList.toggle("thumbnail", focused !== NOT_FOCUSED && machine !== focused);
+        });
+        document.getElementById("roomScreens").classList.toggle("overview", focused === NOT_FOCUSED);
+        document.getElementById("roomOverview").disabled = focused === NOT_FOCUSED || screenCanvases().length < 2;
+        showSpeed();
+      }
+
+      function showSpeed() {
+        var speed = document.getElementById("roomSpeed");
+        var shown = speeds[Module.roomFocused()];
+        speed.textContent = shown ? shown.text : "";
+        speed.classList.toggle("slow", shown ? shown.belowRealTime : false);
+      }
+
+      function start(url, text, files, texts, fetched) {
+        Module.FS.mkdirTree(PROM_FOLDER);
+        fetched[0].forEach(function(proms) { proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); }); });
+        fetched[1].forEach(function(pack) { writeFile(pack.path, pack.buffer); });
+        createScreens(files.length);
+        var screens = document.getElementById("roomScreens");
+        var failure = Module.startRoom(PROM_FOLDER, url, text, files, texts, screens.clientWidth, screens.clientHeight);
+        showStatus(failure === "" ? "Running." : "Not started: " + failure);
+        placeScreens();
+        new ResizeObserver(function() {
+          Module.resizeRoom(screens.clientWidth, screens.clientHeight);
+          placeScreens();
+        }).observe(screens);
+      }
+
+      function loadTheRoom(url) {
+        Promise.all([fetchText(url, "room"), runtime.ready]).then(function(fetched) {
+          var text = fetched[0];
+          var plan = readRoom(url, text);
+          labels   = plan.labels;
+          document.getElementById("roomName").textContent = plan.name;
+          var files = distinct(plan.runs);
+          showStatus("Fetching the runs, the PROMs and the packs ...");
+          return Promise.all(files.map(function(file) { return fetchText(RUN_FOLDER + file, "run"); })).then(function(texts) {
+            var runs = files.map(function(file, index) { return readRun(RUN_FOLDER + file, texts[index]); });
+            return fetchMachines(runs).then(function(machines) { start(url, text, files, texts, machines); });
+          });
+        }).catch(function(failure) { showStatus("Not started: " + failure.message); });
+      }
+
+      function pointIn(element, event) {
+        var box = element.getBoundingClientRect();
+        return { x: event.clientX - box.left - element.clientLeft, y: event.clientY - box.top - element.clientTop };
+      }
+
+      function focusTheAltoTapped(event) {
+        var screens = document.getElementById("roomScreens");
+        if (document.pointerLockElement || !screens.contains(event.target)) {
+          return;
+        }
+        var point = pointIn(screens, event);
+        if (Module.tapRoom(point.x, point.y)) {
+          event.stopPropagation();
+          event.preventDefault();
+          placeScreens();
+          screens.focus({ preventScroll: true });
+        }
+      }
+
+      function lockThePointerOnTheFocusedAlto(event) {
+        var focused = Module.roomFocused();
+        if (focused !== NOT_FOCUSED && event.target.id === "altoScreen" + focused) {
+          document.getElementById("roomScreens").focus({ preventScroll: true });
+          event.target.requestPointerLock();
+        }
+      }
+
+      function showTheOverview() {
+        if (document.pointerLockElement) {
+          document.exitPointerLock();
+        }
+        Module.showRoomOverview();
+        placeScreens();
+      }
+
+      var PARAMETERS      = new URLSearchParams(location.search);
+      var labels          = [];
+      var speeds          = {};
+      var runtime         = {};
+      runtime.ready       = new Promise(function(resolve) { runtime.started = resolve; });
+      window.interimHalts = [];
+
+      if (PARAMETERS.get("room")) {
+        loadTheRoom(PARAMETERS.get("room"));
+      }
+      else {
+        showStatus(NO_ROOM_TEXT);
+      }
+
+      window.addEventListener("mousedown", focusTheAltoTapped, true);
+      document.getElementById("roomScreens").addEventListener("click", lockThePointerOnTheFocusedAlto);
+      document.getElementById("roomOverview").addEventListener("click", showTheOverview);
+
+      var Module = {
+        onRuntimeInitialized: function() {
+          window.interimReady = true;
+          runtime.started();
+        },
+        onAltoSpeed: function(machine, text, belowRealTime) {
+          speeds[machine] = { text: text, belowRealTime: belowRealTime };
+          showSpeed();
+        },
+        onAltoActivity: function(machine, json) {
+          document.getElementById("altoScreen" + machine).classList.remove("splash");
+        },
+        onAltoHalted: function(machine, reason, cycles) {
+          window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });
+          showStatus((labels[machine] || "Alto " + (machine + 1)) + " halted at cycle " + cycles + ": " + reason);
+        }
+      };
+    </script>
+    <script src="InterimAppEmscripten.js"></script>
+  </body>
+</html>

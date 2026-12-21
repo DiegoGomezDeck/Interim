@@ -80,3 +80,11 @@ void Interim_Emscripten::paste(const std::string& text) {
 std::vector<unsigned char> Interim_Emscripten::printedPagesPDF(int machine) const {
   return _machines.at((size_t) machine)->printedPagesPDF();
 }
+
+int Interim_Emscripten::size() const {
+  return (int) _machines.size();
+}
+
+RoomFocus* Interim_Emscripten::focus() {
+  return &_focus;
+}
