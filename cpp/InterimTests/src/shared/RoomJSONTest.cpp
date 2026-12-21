@@ -79,3 +79,7 @@ TEST_CASE("RoomJSON refuses a machine's hostAddress in HostAddress's words, as R
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\", \"hostAddress\": null}]}"),
                        "the room x.json says machine 1's hostAddress null: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
 }
+
+TEST_CASE("RoomJSON keeps the file of a room, which its complaints name") {
+  CHECK(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).file() == "music-xmsmall.json");
+}

@@ -3,11 +3,16 @@
 #include "SharedConversions.hpp"
 
 
-RoomPlan::RoomPlan(const std::string& name, const std::string& description, const std::vector<PlannedMachine>& machines) :
+RoomPlan::RoomPlan(const std::string& file, const std::string& name, const std::string& description, const std::vector<PlannedMachine>& machines) :
+  _file(file),
   _name(name),
   _description(description),
   _machines(machines)
 {
+}
+
+const std::string& RoomPlan::file() const {
+  return _file;
 }
 
 const std::string& RoomPlan::name() const {

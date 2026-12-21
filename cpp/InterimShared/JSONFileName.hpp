@@ -11,6 +11,8 @@ private:
 public:
   static std::string nameOf(const std::string& file);
 
+  static std::string fileOf(const std::string& name);
+
 };
 
 

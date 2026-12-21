@@ -32,3 +32,7 @@ bool PlannedMachine::hasHostAddress() const {
 int PlannedMachine::hostAddress() const {
   return _hostAddress;
 }
+
+Run PlannedMachine::runAsPlanned(const Run& run) const {
+  return _hasHostAddress ? run.onHostAddress(_hostAddress) : Run(run);
+}

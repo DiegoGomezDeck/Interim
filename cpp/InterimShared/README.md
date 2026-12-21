@@ -25,6 +25,9 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   the list, and, if it says one, the `hostAddress` that machine takes instead of its run's, read and checked by
   `HostAddress` as a run's is. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a machine
   without a run or a label, both strings and not empty, or with a `hostAddress` that is not an address.
+- `Room` is a `RoomPlan` whose machines `Room::of` finds in a `RunCatalogue`: each a `RoomMachine`, its label and its
+  `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`). It refuses a machine on a run
+  the catalogue does not have.
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
   once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
   featured run it shows them all and there is nothing to toggle. `RunSelection::withoutTheUDPCable` is the same rows

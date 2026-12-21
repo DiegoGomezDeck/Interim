@@ -1,6 +1,8 @@
 #ifndef PlannedMachine_hpp
 #define PlannedMachine_hpp
 
+#include "Run.hpp"
+
 #include <string>
 
 
@@ -25,6 +27,8 @@ public:
   bool hasHostAddress() const;
 
   int hostAddress() const;
+
+  Run runAsPlanned(const Run& run) const;
 
 };
 

@@ -1,0 +1,36 @@
+#ifndef Room_hpp
+#define Room_hpp
+
+#include "RoomMachine.hpp"
+#include "RoomPlan.hpp"
+#include "RunCatalogue.hpp"
+
+#include <string>
+#include <vector>
+
+
+class Room {
+private:
+  const std::string              _name;
+  const std::string              _description;
+  const std::vector<RoomMachine> _machines;
+
+  Room(const std::string& name, const std::string& description, const std::vector<RoomMachine>& machines);
+
+  static RoomMachine machineOf(const RoomPlan& plan, int index, const RunCatalogue* catalogue);
+
+public:
+  static Room of(const RoomPlan& plan, const RunCatalogue* catalogue);
+
+  const std::string& name() const;
+
+  const std::string& description() const;
+
+  int size() const;
+
+  const RoomMachine& machine(int index) const;
+
+};
+
+
+#endif

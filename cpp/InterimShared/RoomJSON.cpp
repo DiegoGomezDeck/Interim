@@ -16,7 +16,8 @@ const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each w
 
 RoomPlan RoomJSON::read(const std::string& file, const std::string& json) {
   const FlatJSONObject room = objectOf(file, json);
-  return RoomPlan(room.textOr("name", JSONFileName::nameOf(file)),
+  return RoomPlan(file,
+                  room.textOr("name", JSONFileName::nameOf(file)),
                   room.textOr("description", NONE),
                   machines(file, room));
 }
