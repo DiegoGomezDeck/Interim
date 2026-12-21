@@ -3,7 +3,7 @@
 
 MarkedRun::MarkedRun(const std::string& text, bool isCode) :
   _text(text),
-  _isCode(isCode)
+  _mark(isCode ? RunMark::CODE : RunMark::PLAIN)
 {
 }
 
@@ -12,9 +12,9 @@ const std::string& MarkedRun::text() const {
 }
 
 bool MarkedRun::isCode() const {
-  return _isCode;
+  return _mark == RunMark::CODE;
 }
 
 bool MarkedRun::operator==(const MarkedRun& other) const {
-  return _text == other._text && _isCode == other._isCode;
+  return _text == other._text && _mark == other._mark;
 }

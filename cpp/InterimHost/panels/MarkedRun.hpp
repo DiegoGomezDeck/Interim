@@ -4,10 +4,15 @@
 #include <string>
 
 
+enum class RunMark {
+  PLAIN,
+  CODE
+};
+
 class MarkedRun {
 private:
   std::string _text;
-  bool        _isCode;
+  RunMark     _mark;
 
 public:
   MarkedRun(const std::string& text, bool isCode);
