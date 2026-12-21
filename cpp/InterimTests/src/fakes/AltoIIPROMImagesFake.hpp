@@ -16,20 +16,30 @@ private:
   static const int          MICROCODE_PROMS = 8;
   static const unsigned int EVERY_NIBBLE    = 0x11111111u;
 
+  static constexpr const char* MICROCODE_PROM_NAMES[MICROCODE_PROMS] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
+
   static PROMImagesFake withMicrocodeNibbles(unsigned int nibble) {
     return withMicrocodeWord(nibble * EVERY_NIBBLE);
   }
 
-  static PROMImagesFake withMicrocodeWord(unsigned int word) {
-    const char* const microcodePROMs[MICROCODE_PROMS] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
-    const char* const constantPROMs[]                 = { "C0", "C1", "C2", "C3" };
-    PROMImagesFake    proms;
+  static unsigned int imageOf(unsigned int microInstruction) {
+    return ~(microInstruction ^ MicroInstruction::INVERTED_BITS);
+  }
+
+  static void storeMicrocodeWord(PROMImagesFake* proms, int address, unsigned int word) {
     for (int prom = 0; prom < MICROCODE_PROMS; prom++) {
-      const unsigned int nibble = (word >> (NIBBLE_BITS * (MICROCODE_PROMS - 1 - prom))) & ALL_NIBBLE_BITS;
-      proms.erase(microcodePROMs[prom], MICROCODE_WORDS);
-      for (int address = 0; address < MICROCODE_WORDS; address++) {
-        proms.store(microcodePROMs[prom], address, nibble);
-      }
+      proms->store(MICROCODE_PROM_NAMES[prom], address, (word >> (NIBBLE_BITS * (MICROCODE_PROMS - 1 - prom))) & ALL_NIBBLE_BITS);
+    }
+  }
+
+  static PROMImagesFake withMicrocodeWord(unsigned int word) {
+    const char* const constantPROMs[] = { "C0", "C1", "C2", "C3" };
+    PROMImagesFake    proms;
+    for (const char* prom : MICROCODE_PROM_NAMES) {
+      proms.erase(prom, MICROCODE_WORDS);
+    }
+    for (int address = 0; address < MICROCODE_WORDS; address++) {
+      storeMicrocodeWord(&proms, address, word);
     }
     for (const char* prom : constantPROMs) {
       proms.erase(prom, CONSTANT_WORDS);
@@ -44,7 +54,7 @@ public:
   }
 
   static PROMImagesFake repeating(unsigned int microInstruction) {
-    return withMicrocodeWord(~(microInstruction ^ MicroInstruction::INVERTED_BITS));
+    return withMicrocodeWord(imageOf(microInstruction));
   }
 
   static PROMImagesFake refusing() {
