@@ -34,7 +34,7 @@ TEST_CASE("ScheduledEvents refuses the number of an event not added to it, and a
   CHECK_THROWS_AS(events.at(-1), std::logic_error);
 }
 
-TEST_CASE("ScheduledEvents holds 48 events, more than the 29 an Alto schedules (display 5, disk 10, Ethernet 3, Trident 3 and a seek end for each of its 8 drives), and refuses a 49th") {
+TEST_CASE("ScheduledEvents holds 48 events, more than the 37 an Alto schedules (display 11, disk 10, Ethernet 3, Trident 3 and a seek end for each of its 8 drives, the Orbit's refresh timer and the Dover's line sync), and refuses a 49th") {
   const int         capacity = 48;
   NumberedEventFake events[capacity + 1];
   ScheduledEvents   roster;
