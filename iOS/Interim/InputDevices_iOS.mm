@@ -2,7 +2,7 @@
 
 
 InputDevices_iOS::InputDevices_iOS(RoomFocus* focus) :
-  _input(focus->input()),
+  _focus(focus),
   _codes(),
   _optionsDown(),
   _commandsDown(),
@@ -52,19 +52,19 @@ bool InputDevices_iOS::keyUp(int usage) {
 }
 
 void InputDevices_iOS::altoKeyDown(AltoKey key) {
-  _input->pacer()->keyDown(key);
+  _focus->input()->pacer()->keyDown(key);
 }
 
 void InputDevices_iOS::altoKeyUp(AltoKey key) {
-  _input->pacer()->keyUp(key);
+  _focus->input()->pacer()->keyUp(key);
 }
 
 void InputDevices_iOS::keysetKeyDown(KeysetKey key) {
-  _input->pacer()->keysetKeyDown(key);
+  _focus->input()->pacer()->keysetKeyDown(key);
 }
 
 void InputDevices_iOS::keysetKeyUp(KeysetKey key) {
-  _input->pacer()->keysetKeyUp(key);
+  _focus->input()->pacer()->keysetKeyUp(key);
 }
 
 int InputDevices_iOS::takeWholePoints(double* owed) {
@@ -86,16 +86,16 @@ void InputDevices_iOS::handOverMotion() {
   const int x = takeWholePoints(&_owedX);
   const int y = takeWholePoints(&_owedY);
   if (x != 0 || y != 0) {
-    _input->mouseMoved(x, y);
+    _focus->input()->mouseMoved(x, y);
   }
 }
 
 void InputDevices_iOS::mouseButtonDown(MouseButton button) {
-  _input->pacer()->mouseButtonDown(button);
+  _focus->input()->pacer()->mouseButtonDown(button);
 }
 
 void InputDevices_iOS::mouseButtonUp(MouseButton button) {
-  _input->pacer()->mouseButtonUp(button);
+  _focus->input()->pacer()->mouseButtonUp(button);
 }
 
 void InputDevices_iOS::leftButtonDown() {
@@ -107,5 +107,5 @@ void InputDevices_iOS::leftButtonUp() {
 }
 
 void InputDevices_iOS::paste(const std::string& text) {
-  _input->paste(text);
+  _focus->input()->paste(text);
 }

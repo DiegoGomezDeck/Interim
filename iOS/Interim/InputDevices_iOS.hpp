@@ -4,7 +4,6 @@
 #include "input/HIDKeyCodes.hpp"
 #include "input/MouseButton.hpp"
 #include "input/MouseEventButtons.hpp"
-#include "input/PacedInput.hpp"
 #include "panels/AltoKeyListener.hpp"
 #include "panels/KeysetListener.hpp"
 #include "panels/MouseButtonListener.hpp"
@@ -19,7 +18,7 @@ private:
   static const int LEFT_OPTION  = 0xE2;
   static const int RIGHT_OPTION = 0xE6;
 
-  PacedInput* const _input;
+  RoomFocus* const  _focus;
   const HIDKeyCodes _codes;
   std::set<int>     _optionsDown;
   std::set<int>     _commandsDown;
