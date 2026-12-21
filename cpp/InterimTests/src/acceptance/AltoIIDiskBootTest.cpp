@@ -3,11 +3,11 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
 #include "activity/CountingDiskPack.hpp"
 #include "activity/DiskActivity.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/ConstantROM.hpp"
+#include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/Processor.hpp"
@@ -16,8 +16,9 @@
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/InputDevices.hpp"
+#include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
@@ -25,8 +26,9 @@
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 #include "words/Word16.hpp"
 
 #include <iostream>
@@ -34,7 +36,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_PROMS   = !AltoIIPROMs::present();
@@ -60,42 +62,29 @@ static void run(AltoHardware& alto, int cycles) {
 
 class PackBoot {
 private:
-  const PROMImageFiles      _proms;
-  const MicroInstructionROM _rom;
-  const ConstantROM         _constants;
-  const NewDispatchPROMFile _dispatch;
-  DiskPackFile              _pack;
-  DiskActivity              _activity;
-  CountingDiskPack          _countingPack;
-  InputDevices              _devices;
-  AudioDAC                  _dac;
-  XMMainMemory              _mainMemory;
-  AltoHardware              _alto;
+  const ROMFolderPROMs _proms;
+  DiskPackFile         _pack;
+  DiskActivity         _activity;
+  CountingDiskPack     _countingPack;
+  Alto                 _alto;
 
 public:
   explicit PackBoot(const char* disk) :
-    _proms(AltoIIPROMs::folder()),
-    _rom(&_proms),
-    _constants(&_proms),
-    _dispatch(),
+    _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
     _pack(AltoIIDisks::path(disk)),
     _activity(),
     _countingPack(&_pack, &_activity),
-    _devices(),
-    _dac(&_devices),
-    _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &ONE_K_RAM, _dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS)
+    _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS)
   {
-    _alto.loadPack(DiskUnit::DP0, &_countingPack);
-    _alto.connectMouse(_devices.mouse());
+    _alto.machine()->loadPack(DiskUnit::DP0, &_countingPack);
   }
 
   void loadPack(DiskUnit unit, DiskPack* pack) {
-    _alto.loadPack(unit, pack);
+    _alto.machine()->loadPack(unit, pack);
   }
 
   void run(int cycles) {
-    ::run(_alto, cycles);
+    ::run(*_alto.machine(), cycles);
   }
 
   const DiskActivity& activity() const {
@@ -193,16 +182,16 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   const int                 dp0Cylinder = 7;
   const int                 dp0Head     = 0;
   const int                 dp0Sector   = 2;
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const ROMFolderPROMs      proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
+  const DispatchPROM        dispatch(&proms, &ALTO_II_XM.dispatchPROMChip());
   DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
   InputDevices              devices;
   AudioDAC                  dac(&devices);
   XMMainMemory              mainMemory(&dac);
-  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM.systemType(), &ONE_K_RAM, &dispatch, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
   alto.connectMouse(devices.mouse());
@@ -242,28 +231,23 @@ TEST_CASE("Alto II with no pack in its drives, the display running: by microcycl
   const unsigned short      jmp1          = 1;
   const unsigned short      notrdy        = 040;
   const unsigned short      hardwareError = 1;
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  InputDevices              devices;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  const ROMFolderPROMs      proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  Alto                      alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware&             machine       = *alto.machine();
+  const MainMemory&         mainMemory    = *alto.mainMemory();
   int                       cyclesAway    = 0;
-  alto.connectMouse(devices.mouse());
-  run(alto, cycles - loopingCycles);
+  run(machine, cycles - loopingCycles);
   for (int cycle = 0; cycle < loopingCycles; cycle++) {
-    const unsigned short address = alto.processor().registers().r(pc);
+    const unsigned short address = machine.processor().registers().r(pc);
     cyclesAway += address == bootLoop || address == bootLoop + 1 ? 0 : 1;
-    alto.cycle();
+    machine.cycle();
   }
-  const unsigned short status = mainMemory.read(bootKCB + KCB_STATUS);
-  CHECK(mainMemory.read(KBLK) == 0);
+  const unsigned short status = mainMemory.read(bootKCB + KCB_STATUS, Task::EMULATOR, false);
+  CHECK(mainMemory.read(KBLK, Task::EMULATOR, false) == 0);
   CHECK((status & S_4_TO_7) == S_4_TO_7);
   CHECK((status & notrdy) == notrdy);
   CHECK((status & COMPLETION) == hardwareError);
-  CHECK(mainMemory.read(bootLoop) == jmp1);
+  CHECK(mainMemory.read(bootLoop, Task::EMULATOR, false) == jmp1);
   CHECK(cyclesAway == 0);
 }
 
