@@ -12,6 +12,7 @@
 class RoomFocus {
 private:
   const std::vector<FocusableMachine*> _machines;
+  AudioSink* const                     _speaker;
   NoMachine                            _noMachine;
   FocusableMachine*                    _focused;
 

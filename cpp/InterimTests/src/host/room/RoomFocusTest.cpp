@@ -57,3 +57,13 @@ TEST_CASE("RoomFocus focused on the second Alto of a room of two gives the host'
   CHECK(isIdle(&first));
   CHECK_FALSE(isIdle(&second));
 }
+
+TEST_CASE("RoomFocus focused on the second Alto of a room of two connects the host's audio sink to it only, so only the focused Alto is heard (rooms decision D4)") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(1);
+  CHECK_FALSE(first.isHeardThrough(&speaker));
+  CHECK(second.isHeardThrough(&speaker));
+}
