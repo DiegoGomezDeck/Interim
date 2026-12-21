@@ -1,16 +1,16 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
 #include "cpu/ConstantROM.hpp"
+#include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/Processor.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 
 #include <map>
 #include <vector>
@@ -18,7 +18,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
@@ -30,13 +30,13 @@ TEST_CASE("Alto II boot with no device wakeups: within 100000 microcycles from r
   const int                 pc            = 6;
   const int                 bootLoop      = 1;
   const std::map<int, int>  stored        = { { 1, 1 }, { 2, 1 }, { 3, 044000 }, { 4, 0402 }, { 5, 0402 }, { 6, 1 }, { 0521, 1 }, { 0604, 0400 }, { 0605, 1 } };
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
+  const ROMFolderPROMs      proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   const MicroInstructionROM rom(&proms);
   const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
+  const DispatchPROM        dispatch(&proms, &ALTO_II_XM.dispatchPROMChip());
   InputDevices              devices;
   XMMainMemory              mainMemory(&devices);
-  Processor                 processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom());
+  Processor                 processor(&rom, &constants, &mainMemory, &ALTO_II_XM.systemType(), &ONE_K_RAM, &dispatch);
   std::map<int, int>        nonZero;
   int                       cyclesAway    = 0;
   int                       otherTasks    = 0;
@@ -68,13 +68,13 @@ struct TaskAddress {
 
 TEST_CASE("Alto II boot with the disk sector task's wakeup raised after the first microcycle, as reset raises it (schematic 22b): the emulator task runs NOVEM at 0 and INXB at 522B to 524B, the instruction after INXB's TASK, then KSEC starts at its reset location 4 (AltoIICode3.mu: !17,20,NOVEM,,,,KSEC) and goes on to KPOQ at 1574B, whose CLRSTAT does nothing here, as no disk controller decodes it (218094B sheet 13; the addresses MU gives these labels, as altoROMs/dsm.txt lists them), where Interim halted at it" * doctest::skip(WITHOUT_PROMS)) {
   const std::vector<TaskAddress> expected = { { Task::EMULATOR, 0 }, { Task::EMULATOR, 0522 }, { Task::EMULATOR, 0523 }, { Task::EMULATOR, 0524 }, { Task::KSEC, 4 }, { Task::KSEC, 01574 } };
-  const PROMImageFiles           proms(AltoIIPROMs::folder());
+  const ROMFolderPROMs           proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   const MicroInstructionROM      rom(&proms);
   const ConstantROM              constants(&proms);
-  const NewDispatchPROMFile      dispatch;
+  const DispatchPROM             dispatch(&proms, &ALTO_II_XM.dispatchPROMChip());
   InputDevices                   devices;
   XMMainMemory                   mainMemory(&devices);
-  Processor                      processor(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom());
+  Processor                      processor(&rom, &constants, &mainMemory, &ALTO_II_XM.systemType(), &ONE_K_RAM, &dispatch);
   const int                      cycles   = 1000;
   std::vector<TaskAddress>       run;
   for (int cycle = 0; cycle < cycles && run.size() < expected.size(); cycle++) {
