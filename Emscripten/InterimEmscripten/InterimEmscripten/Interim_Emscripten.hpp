@@ -27,6 +27,8 @@ private:
 
   std::vector<FocusableMachine*> focusableMachines() const;
 
+  bool isEveryAltoHalted() const;
+
 public:
   Interim_Emscripten(const std::string& canvasID, const std::string& promFolder, const Room& room);
 

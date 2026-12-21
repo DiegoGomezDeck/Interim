@@ -55,6 +55,10 @@ void InterimMachine_Emscripten::step() {
   _session.step();
 }
 
+bool InterimMachine_Emscripten::isHalted() const {
+  return _session.isHalted();
+}
+
 AltoHardware* InterimMachine_Emscripten::machine() {
   return _session.machine();
 }
@@ -98,7 +102,6 @@ void InterimMachine_Emscripten::showActivity(const AltoHardwareActivity& activit
 }
 
 void InterimMachine_Emscripten::showHalt(const std::string& reason, long long cycles) {
-  emscripten_cancel_main_loop();
   val onHalted = val::module_property("onAltoHalted");
   if (!onHalted.isUndefined()) {
     onHalted(_index, reason, (double) cycles);

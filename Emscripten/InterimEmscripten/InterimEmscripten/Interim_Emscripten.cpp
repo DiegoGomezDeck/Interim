@@ -43,8 +43,22 @@ void Interim_Emscripten::start() {
 
 void Interim_Emscripten::step() {
   for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
-    machine->step();
+    if (!machine->isHalted()) {
+      machine->step();
+    }
   }
+  if (isEveryAltoHalted()) {
+    emscripten_cancel_main_loop();
+  }
+}
+
+bool Interim_Emscripten::isEveryAltoHalted() const {
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    if (!machine->isHalted()) {
+      return false;
+    }
+  }
+  return true;
 }
 
 AltoHardware* Interim_Emscripten::machine(int index) {

@@ -1,5 +1,8 @@
+#include "FetchedRunFolder.hpp"
 #include "Interim_Emscripten.hpp"
 #include "Room.hpp"
+#include "RoomJSON.hpp"
+#include "RunCatalogue.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "TestReport.hpp"
@@ -40,6 +43,8 @@ static PROMImagesFake        refusingPROMs         = AltoIIPROMImagesFake::refus
 static RefusingFunctionsFake refusing;
 static int                   framesRequestedBefore = 0;
 static Interim_Emscripten*   haltingAlto           = NULL;
+static Interim_Emscripten*   haltingRoom           = NULL;
+static long long             goingOnCycles         = 0;
 
 EM_JS(void, countFramesRequested, (), {
   window.interimFramesRequested = 0;
@@ -109,11 +114,45 @@ static std::string halts() {
   return val::global("JSON").call<std::string>("stringify", val::global("interimHalts"));
 }
 
+static Room twoAltoIIsWithNoPacks() {
+  FetchedRunFolder runs;
+  runs.add("blank.json", "{\"name\": \"Blank\", \"drive0\": null}");
+  const RunCatalogue catalogue(&runs);
+  return Room::of(RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"blank\", \"label\": \"Halting\"}, {\"run\": \"blank\", \"label\": \"Going on\"}]}"), &catalogue);
+}
+
+static void checkTheOtherAltoGoesOn(void*) {
+  const int  requested = framesRequested() - framesRequestedBefore;
+  const bool goesOn    = requested > 0 && haltingRoom->cycles(1) > goingOnCycles;
+  TestReport::check("Interim_Emscripten keeps running the other Altos of a room when one halts: its main loop goes on and the second Alto's cycles grow", goesOn,
+                    std::to_string(requested) + " frames, " + std::to_string(goingOnCycles) + " then " + std::to_string(haltingRoom->cycles(1)) + " cycles");
+  const long long halted = haltingRoom->cycles(0);
+  TestReport::check("Interim_Emscripten runs no more the Alto of a room that halted: its cycles stay at the halt's", halted == 0, std::to_string(halted));
+  delete haltingRoom;
+  TestReport::done();
+}
+
+static void checkTheRoomsHaltTold(void*) {
+  const bool once = val::global("interimHalts")["length"].as<int>() == 1 && val::global("interimHalts")[0]["machine"].as<int>() == 0;
+  TestReport::check("Interim_Emscripten tells the page once that the first Alto of a room of two halted, and no more", once, halts());
+  framesRequestedBefore = framesRequested();
+  goingOnCycles         = haltingRoom->cycles(1);
+  emscripten_async_call(checkTheOtherAltoGoesOn, NULL, WAIT_MILLIS);
+}
+
+static void runARoomWhoseFirstAltoHalts() {
+  recordHalts();
+  haltingRoom = new Interim_Emscripten(CANVAS_ID, REFUSING_PROMS, twoAltoIIsWithNoPacks());
+  haltingRoom->machine(0)->connect(Task::EMULATOR, &refusing);
+  haltingRoom->start();
+  emscripten_async_call(checkTheRoomsHaltTold, NULL, WAIT_MILLIS);
+}
+
 static void checkNoFrameRequestedAfterTheHalt(void*) {
   const int requested = framesRequested() - framesRequestedBefore;
   TestReport::check("Interim_Emscripten stops its main loop when the Alto halts: no frame requested after it", requested == 0, std::to_string(requested));
   delete haltingAlto;
-  TestReport::done();
+  runARoomWhoseFirstAltoHalts();
 }
 
 static void checkTheHaltToldOnce(void*) {

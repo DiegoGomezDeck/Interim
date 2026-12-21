@@ -47,6 +47,8 @@ public:
 
   void step();
 
+  bool isHalted() const;
+
   AltoHardware* machine();
 
   long long cycles() const;
