@@ -50,6 +50,9 @@ This folder is outside `cpp/`, so Babel never converts it.
     `FetchedRunFolder` and its `RunSelection` without the runs on the UDP cable, which the web cannot run; `runs()` as
     the pages' objects, `shown()` the catalogue indexes of the
     rows shown, featured or all, `toggle()`, `toggleTitle()` and `problems()`.
+  - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the launcher: a `RoomCatalogue`
+    (`cpp/InterimHost`) of the fetched room files over the fetched runs; `rooms()` as the launcher's objects (file,
+    name, description and the details `RoomText` gives: the number of Altos, then each label) and `problems()`.
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
     as text nodes, never HTML.
@@ -58,14 +61,20 @@ This folder is outside `cpp/`, so Babel never converts it.
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `InterimMachine_Emscripten` (one Alto
     of the page: its PROMs, packs and Trident packs, read from the PROM folder and the paths of its `Run`, and the
-    `InterimSessionHost` Adapter, as `Interim_iOS`'s machines are, of an `InterimSession` of `cpp/InterimHost`, whose halt
-    cancels the browser's main loop; a `FocusableMachine`), `Interim_Emscripten` (the Facade the page starts with a
-    `Room`, today the page's run as a room of one: one `InterimMachine_Emscripten` for each machine of the room, all
-    stepped from the browser's main loop, and the host's audio output and input, which a `RoomFocus` gives to the
-    focused Alto). `InputDevices_Emscripten` asks the `RoomFocus` for the focused Alto's `PacedInput` at each event and
+    `InterimSessionHost` Adapter, as `Interim_iOS`'s machines are, of an `InterimSession` of `cpp/InterimHost`; it knows
+    its index in the room and passes it first to `Module.onAltoSpeed`, `onAltoActivity`, `onAltoPagePrinted` and
+    `onAltoHalted`, and its halt stops only it; a `FocusableMachine`), `Interim_Emscripten` (the Facade a page starts
+    with a `Room`, the id of the element its input listens on and one canvas id for each Alto: `alto.html`'s run as a
+    room of one on its one canvas, `room.html`'s room one canvas an Alto; one `InterimMachine_Emscripten` for each
+    machine of the room, those that have not halted stepped from the browser's main loop, which it cancels once every
+    Alto has halted, and the host's audio
+    output and input, which a `RoomFocus` gives to the focused Alto). `InputDevices_Emscripten` asks the `RoomFocus` for the focused Alto's `PacedInput` at each event and
     hands a mousemove's movement to its `MouseHand` (`cpp/InterimHost`), which turns the core's `AIMMouse` count by
     count as the session runs the Alto through it.
-- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
+- `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`; for `room.html` `readRoom`, a room file read by `RoomJSON`
+  as its name, description, runs and labels, or its `problem`, `startRoom`, which starts the room's Altos with a
+  `RoomView` over its `RoomFocus`, `roomFrames`, `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused` (-1 in the
+  overview) and `roomCycles`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
   and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
   `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message
   to the console), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
@@ -79,10 +88,10 @@ This folder is outside `cpp/`, so Babel never converts it.
   so no text scrolls the page sideways),
   `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
-  apple-touch-icon) and `html/runs/` (the run
-  files); the build writes `runs/index.json`
-  with `tools/list-runs.sh` (see "Runs").
-- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames, and one whose Alto halts tells the page once and requests no more). `test/run-tests.js` runs both in
+  apple-touch-icon), `html/runs/` (the run
+  files) and `html/rooms/` (the room files) and `html/room.html` (the page of a room, see "Rooms"); the build writes
+  `runs/index.json` and `rooms/index.json` with `tools/list-runs.sh` (see "Runs").
+- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames, one whose Alto halts tells the page once and requests no more, and in a room of two the second Alto runs on after the first halts). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
   (`requestAnimationFrame` at the next refresh of an emulated display; 60 Hz is headless Chrome's own) and checks that
@@ -96,7 +105,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   Alto I fetches `ROM/AltoI/` and boots, and `runs/music.json` plays its music (DAC samples) when the test types what
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
-  launcher, its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  launcher, its rooms before its runs and the problem of a wrong room, `room.html` (every Alto of the room started in
+  the overview, a click focusing an Alto and the Overview button going back, the problem of a wrong room), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks four at a time, each in its own browser context (`INTERIM_CONCURRENT_CHECKS` sets
@@ -294,6 +304,37 @@ anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header 
 `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
 `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
 
+### Rooms
+
+A room is several Altos at once, each a run of `html/runs/` (`cpp/InterimShared`'s `Room`, read by `RoomJSON` from a
+file of `html/rooms/`). The launcher shows the rooms first, as cards over the runs' grid (`#rooms`), each with its
+name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
+each, in the room's order. A room whose file is wrong, or names a run the launcher does not have, is left out and its
+problem shown under the grid, as a run's.
+
+```
+http://127.0.0.1:8000/room.html?room=rooms/music-xmsmall.json
+```
+
+`room.html` fetches the room, the runs of its machines, the PROMs of every kind of Alto in it and their packs, and
+starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView` (`cpp/InterimHost`):
+
+- A room of two or more starts in the overview (`OverviewLayout`): every Alto the same size, none focused, so no Alto
+  gets the keyboard, the mouse or the speaker.
+- A click on an Alto focuses it (`FocusLayout`): big, the others as live thumbnails in a strip; a click on a thumbnail
+  moves the focus there; a click on the focused screen locks the pointer on it, as `alto.html`'s does.
+- The Overview button in the masthead (`#roomOverview`, disabled in the overview) goes back to the overview.
+- The masthead shows the focused Alto's speed; each Alto's halt stops only that Alto, and the page keeps the halts in
+  `window.interimHalts`.
+
+The PROMs of every kind of Alto go in one folder, `/proms`: the names of the Alto I's (`AltoI/NN_23.BIN`,
+`AltoI/C0_23.BIN`...) and the Alto II's do not collide and the dispatch PROMs are shared, so no kind needs a folder of
+its own. Each pack goes at its run's path in MEMFS (`/` + the path relative to `restricted/`), so the paths of every
+run of the room resolve unchanged.
+
+Two Altos run on the browser's one thread: a room of two runs a little below real time (0.91..0.97× measured in
+headless Chrome); threads for rooms are a later step.
+
 ### Open run…, From my computer… and resets
 
 Open run… opens a file chooser for a run `.json` from the computer and boots it; its packs still come from the server.
@@ -325,11 +366,12 @@ screenshots) and reload; no build needed.
 
 A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover, and the
 page shows the Printer panel. `Interim_Emscripten` keeps the sheets in a `PrintTray` (`cpp/InterimHost`) and hands the
-page each one as a PNG (`PrintedPagePNG`, `cpp/InterimPlatform/printing`) through `Module.onAltoPagePrinted(pages,
-png)`: the panel adds a thumbnail, stood up as the sheet comes out of the Dover, with Download PNG
-(`<run>-page-<n>.png`). Download PDF writes every sheet printed so far (`Module.printedPagesPDF`, `PrintedPagesPDF`)
-as `<run>.pdf`. A run with another printer is refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and
-the app checks of `run-tests.js` test it with a page made by the test, not a Xerox sheet.
+page each one as a PNG (`PrintedPagePNG`, `cpp/InterimPlatform/printing`) through `Module.onAltoPagePrinted(machine,
+pages, png)`, `machine` the index of the Alto in its room, 0 for the run's: the panel adds a thumbnail, stood up as
+the sheet comes out of the Dover, with Download PNG (`<run>-page-<n>.png`). Download PDF writes every sheet the run's
+Alto printed so far (`Module.printedPagesPDF`, `PrintedPagesPDF`) as `<run>.pdf`. A run with another printer is
+refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the app checks of `run-tests.js` test it with a
+page made by the test, not a Xerox sheet.
 
 ## Hardware activity
 

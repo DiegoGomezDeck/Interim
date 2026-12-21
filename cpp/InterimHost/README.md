@@ -94,7 +94,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `NoMachine` again. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
   focused Alto's `input()` at each event.
-- Room layout (`room/`, geometry only, no host draws it yet): `RoomLayout` (interface) gives a host the frame of each Alto
+- Room layout (`room/`, geometry): `RoomLayout` (interface) gives a host the frame of each Alto
   of a room on its page and the Alto a tap or a click is on, none in a gap. `OverviewLayout` shows every Alto in a
   `ScreenGrid` on the whole page; `FocusLayout` shows the focused Alto as big as the page allows and the others as
   thumbnails in a `ScreenGrid` in a strip, which `ThumbnailStrip` (Strategy) places: `RightThumbnailStrip`, a fifth of
@@ -103,7 +103,20 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   any number of screens in an area: it takes the columns, and the rows they need, that give the widest screens
   (fewer columns on a tie), keeps the Alto's proportions, rounds every size down to whole points, puts the screens
   gap apart from the top left in the room's order, centres the grid and a last row it does not fill (margins rounded
-  down too) and finds the screen under a point. How often a host redraws a thumbnail is the host's.
+  down too) and finds the screen under a point. How often a host redraws a thumbnail is the host's: both redraw
+  every screen at each frame, so thumbnails are live.
+- Room view (`room/`): `RoomView` shows a room on a host's page, for the web's `room.html` and the iOS app's
+  `RoomScreensView`: a room of two or more starts in the overview (`OverviewLayout`, none focused); a tap or a click
+  on an Alto focuses it through the room's `RoomFocus` and shows it with `FocusLayout`, on a thumbnail moves the focus
+  there, on the focused Alto or a gap does nothing (`tap` answers whether it changed the focus); `showOverview` goes
+  back. A room of one stays focused, its Alto on the whole page. `resize` follows the page; `frameOf` gives each Alto's
+  frame.
+- Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
+  `RunCatalogue::catalogueFiles` lists run files), each a `RoomJSON` resolved over a `RunCatalogue` by `Room::of`, and
+  leaves out, saying why, a room either refuses; the web launcher and the iOS app's list show its rooms before the
+  runs. `RoomText` gives a room's details as a list shows them: its number of Altos (`altos`), then each label in the
+  room's order. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
+  restricted resources, as `Run` says it of one run.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns

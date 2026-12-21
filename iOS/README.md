@@ -105,6 +105,27 @@ RAM. To choose another, tap Runs, at the top of the right panel, and confirm: th
 in memory is lost, and the list shows again. A run that names the Alto I boots an Alto II XM until the host builds the
 Alto I.
 
+## Rooms
+
+Above the runs the list shows the rooms of the bundle's room files, under Rooms (the runs under Runs), sorted by file
+name, music-xmsmall first: the screenshot of its first Alto, its name, its description, its number of Altos and the
+label of each (`RoomText`), greyed when the app lacks a pack of one of its runs. A room whose file is wrong is left out
+and the list says why under the rooms.
+
+Choosing a room starts every Alto in it, each with its own screen, placed by `RoomView` (`cpp/InterimHost`) in a
+`RoomScreensView` on the page the panels leave free:
+
+- A room of two or more starts in the overview: every Alto the same size, none focused, so the keyboard, the fingers,
+  the iPad's pointer and the speaker go to none.
+- A tap on an Alto focuses it: big, the others as live thumbnails in a strip, along the right of a page wider than
+  tall, along the bottom of any other. A tap on a thumbnail moves the focus there. The fingers, the iPad's pointer, the
+  keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow its screen, `RoomFocus` gives
+  it the input and the sound), and the right panel shows its info and Type its commands.
+- Overview, under Runs in the right panel of a room, goes back to the overview; a pinch on the focused screen still
+  toggles its pixel-perfect size, as for a run.
+
+A run is a room of one: its Alto is focused from the start, and the panel has no Overview button.
+
 ## Keyboard
 
 A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/InterimHost`): the left arrow is ←, the
@@ -195,13 +216,15 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
-  it stops it and shows the list again when Runs is confirmed. `Interim_iOS` takes the chosen run as a `Room` of one
-  (`cpp/InterimShared`) and, at each step of the `CADisplayLink` in `SceneDelegate`, steps one `InterimMachine_iOS` for
+  it stops it and shows the list again when Runs is confirmed. The list shows the rooms of a `RoomCatalogue`
+  (`cpp/InterimHost`) first. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
+  (`cpp/InterimShared`), keeps its `RoomView` and, at each step of the `CADisplayLink` in `SceneDelegate`, steps one `InterimMachine_iOS` for
   each machine of the room: the `InterimSessionHost` that runs an `InterimSession` (`cpp/InterimHost`) of the machine's
   `Run` with its PROMs, packs and cable, and keeps its `AltoScreenView` and the right panel's `InfoView`; `Interim_iOS` is the `HostClock`
-  they ask the time, shows its first machine and gives the host's audio output and `InputDevices_iOS` to the Alto its
+  they ask the time, shows the machine its `RoomView` focuses, the first in the overview, and gives the host's audio output and `InputDevices_iOS` to the Alto its
   `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
-  `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
+  `AltoViewController` places it, or for a room of two or more the `RoomScreensView` of every Alto's screen, whose
+  changes of focus `SceneDelegate` follows, in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
   right panel, which it opens when the Alto halts, and hands
   the key presses to `InputDevices_iOS`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
   Interims Bonjour finds, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
