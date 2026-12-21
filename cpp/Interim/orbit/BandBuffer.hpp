@@ -1,6 +1,9 @@
 #ifndef BandBuffer_hpp
 #define BandBuffer_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
 
 class BandBuffer {
 public:
@@ -24,6 +27,10 @@ public:
   unsigned short readAndClear(int x, int word);
 
   void setBit(int x, int y, bool bit);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

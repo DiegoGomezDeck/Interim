@@ -24,3 +24,15 @@ void BandBuffer::setBit(int x, int y, bool bit) {
   const int mask  = LEFTMOST_BIT >> (y & BIT_IN_WORD);
   _words[index] = Word16::fromInt(bit ? _words[index] | mask : _words[index] & ~mask);
 }
+
+void BandBuffer::saveTo(SnapshotWriter* writer) const {
+  for (int word = 0; word < WORDS; word++) {
+    writer->writeWord(_words[word]);
+  }
+}
+
+void BandBuffer::restoreFrom(SnapshotReader* reader) {
+  for (int word = 0; word < WORDS; word++) {
+    _words[word] = reader->readWord();
+  }
+}
