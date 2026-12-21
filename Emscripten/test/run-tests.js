@@ -344,7 +344,7 @@ function recordActivityPanel(sampleMillis) {
   };
   setInterval(() => {
     const seen = window.interimActivity;
-    if (document.getElementById('altoActivity') === null) {
+    if (document.getElementById('altoActivity') === null || performance.getEntriesByType('paint').length === 0) {
       return;
     }
     seen.samples++;
