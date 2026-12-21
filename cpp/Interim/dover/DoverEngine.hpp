@@ -54,6 +54,8 @@ private:
 
   int bitsPerInch(int bitClock) const;
 
+  void holdPage();
+
 public:
   DoverEngine();
 

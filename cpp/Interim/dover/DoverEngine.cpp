@@ -46,9 +46,7 @@ bool DoverEngine::printMode() const {
 }
 
 void DoverEngine::coldStart() {
-  if (_page == NULL) {
-    _page = new PrintedPage();
-  }
+  holdPage();
   _printMode = true;
   _scanLine  = -BEFORE_CS5;
   _state     = &_coldStart;
@@ -139,4 +137,10 @@ unsigned short DoverEngine::statusWord(int word) const {
 
 bool DoverEngine::holdsPage() const {
   return _page != NULL;
+}
+
+void DoverEngine::holdPage() {
+  if (_page == NULL) {
+    _page = new PrintedPage();
+  }
 }
