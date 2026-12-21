@@ -2,8 +2,6 @@
 
 #include "cpu/ALU.hpp"
 
-#include <stdexcept>
-
 
 static const unsigned short EDGE_WORDS[] = { 0x0000, 0x0001, 0x7FFF, 0x8000, 0xFFFE, 0xFFFF };
 
@@ -223,14 +221,6 @@ TEST_CASE("ALU ALUF 16B and 17B pass the bus through with no carry, for SKIP 0 a
       CHECK(output.word() == bus);
       CHECK_FALSE(output.carry());
     }
-  }
-}
-
-TEST_CASE("ALU defines every ALUF but 16B and 17B, so that the processor can halt before executing them") {
-  const int undefined16 = 016;
-  const int functions   = 020;
-  for (int aluf = 0; aluf < functions; aluf++) {
-    CHECK(ALU().defines((ALUFunction) aluf) == (aluf < undefined16));
   }
 }
 

@@ -3,7 +3,6 @@
 #include "cpu/MicrocodeNames.hpp"
 #include "cpu/NovaInstruction.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
-#include "words/Octal.hpp"
 #include "words/Word16.hpp"
 
 

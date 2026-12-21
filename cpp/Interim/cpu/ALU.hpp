@@ -16,8 +16,6 @@ private:
   ALUOutput minus(unsigned short a, unsigned short b, bool carryIn) const;
 
 public:
-  bool defines(ALUFunction aluf) const;
-
   ALUOutput execute(ALUFunction aluf, unsigned short bus, unsigned short t, bool skip) const;
 
 };
