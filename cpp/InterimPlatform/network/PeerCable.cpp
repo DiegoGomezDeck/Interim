@@ -13,6 +13,8 @@ PeerCable::PeerCable(const SocketCalls& calls, int localPort) :
   _peers(),
   _ownName(),
   _receiver(NULL),
+  _noObserver(),
+  _observer(&_noObserver),
   _packetDatagram(),
   _datagram(MAX_DATAGRAM_BYTES)
 {
@@ -37,6 +39,10 @@ void PeerCable::leavePeer(const std::string& name) {
   _peers.erase(name);
 }
 
+void PeerCable::registerObserver(PeerCableObserver* observer) {
+  _observer = observer;
+}
+
 void PeerCable::registerReceiver(PacketReceiver* receiver) {
   _receiver = receiver;
 }
@@ -44,7 +50,9 @@ void PeerCable::registerReceiver(PacketReceiver* receiver) {
 void PeerCable::send(const EthernetPacket& packet) {
   const std::vector<unsigned char> datagram = _packetDatagram.bytesOf(packet);
   for (const auto& peer : _peers) {
-    _socket.sendTo(datagram, peer.second);
+    if (!_socket.sendTo(datagram, peer.second)) {
+      _observer->couldNotSendTo(peer.first);
+    }
   }
 }
 

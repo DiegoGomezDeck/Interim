@@ -3,6 +3,7 @@
 #include "ethernet/EthernetPacket.hpp"
 #include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
+#include "fakes/PeerCableObserverSpy.hpp"
 #include "network/PeerCable.hpp"
 
 #include <arpa/inet.h>
@@ -174,6 +175,19 @@ TEST_CASE("PeerCable still sends a packet to the other peers when sending to one
   receiveFor(other, otherReceiver, 1);
   REQUIRE(otherReceiver.received().size() == 1);
   CHECK(otherReceiver.received()[0] == words);
+}
+
+TEST_CASE("PeerCable tells its observer each peer it could not send a packet to, so the host can log it") {
+  PeerCable                        failing(ANY_FREE_PORT);
+  PeerCable                        other(ANY_FREE_PORT);
+  const UnreachablePortSocketCalls calls(failing.localPort());
+  PeerCable                        sending(calls, ANY_FREE_PORT);
+  PeerCableObserverSpy             observer;
+  sending.registerObserver(&observer);
+  sending.joinPeer("failing", LOOPBACK, failing.localPort());
+  sending.joinPeer("other", LOOPBACK, other.localPort());
+  sending.send(packetOf({0001042, 0000602}));
+  CHECK(observer.unreachedPeers() == std::vector<std::string>{"failing"});
 }
 
 TEST_CASE("PeerCable refuses a socket it cannot make non-blocking, as receivePending would then stop the frame loop") {
