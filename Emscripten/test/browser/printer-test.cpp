@@ -36,8 +36,8 @@ static PROMImagesFake erasedPROMs;
 
 EM_JS(void, listenToPagesPrinted, (), {
   window.interimPagesPrinted = [];
-  Module.onAltoPagePrinted = function(pages, png) {
-    window.interimPagesPrinted.push({ pages: pages, png: Array.from(png.slice(0, 24)) });
+  Module.onAltoPagePrinted = function(machine, pages, png) {
+    window.interimPagesPrinted.push({ machine: machine, pages: pages, png: Array.from(png.slice(0, 24)) });
   };
 });
 
@@ -98,7 +98,8 @@ static int bigEndian(const val& bytes, int at) {
 }
 
 static void checkPagePrinted() {
-  InterimMachine_Emscripten    machine(0, CANVAS_ID, ERASED_PROMS, altoIIPrintingOnDover());
+  const int                    third = 2;
+  InterimMachine_Emscripten    machine(third, CANVAS_ID, ERASED_PROMS, altoIIPrintingOnDover());
   std::unique_ptr<PrintedPage> page(new PrintedPage());
   page->setBitsPerInch(384);
   page->setWord(0, 0, 0100000);
@@ -106,6 +107,7 @@ static void checkPagePrinted() {
   tray.pagePrinted(*page);
   val printed = val::global("interimPagesPrinted");
   TestReport::check("InterimMachine_Emscripten tells the page, Module.onAltoPagePrinted, once for each page the Dover prints", printed["length"].as<int>() == 1, std::to_string(printed["length"].as<int>()));
+  TestReport::check("InterimMachine_Emscripten tells Module.onAltoPagePrinted first which Alto of the room printed the page, the third", printed[0]["machine"].isNumber() && printed[0]["machine"].as<int>() == third, printed[0]["machine"].isNumber() ? std::to_string(printed[0]["machine"].as<int>()) : "none");
   val         png  = printed[0]["png"];
   std::string size = std::to_string(bigEndian(png, 16)) + "x" + std::to_string(bigEndian(png, 20));
   TestReport::check("InterimMachine_Emscripten gives Module.onAltoPagePrinted the number of pages printed, 1, and the page as a PNG of 3500 by 4096", printed[0]["pages"].as<int>() == 1 && bytesText(png, 1, 3) == "PNG" && size == "3500x4096", size);

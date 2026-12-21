@@ -281,7 +281,7 @@
         document.getElementById("altoPrinterPDF").disabled = true;
       }
 
-      function printedPage(pages, png) {
+      function printedPage(machine, pages, png) {
         var blob   = new Blob([png], { type: "image/png" });
         var figure = document.createElement("figure");
         var image  = document.createElement("img");

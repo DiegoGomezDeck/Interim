@@ -682,7 +682,7 @@ async function testAppShowsThePrinterOnlyForARunThatPrintsOnTheDover(report, bro
 
 async function testAppShowsEachPagePrintedInThePrinterPanel(report, browser, origin) {
   const { context, page, log } = await openPrinterRun(browser, origin);
-  await page.evaluate(bytes => Module.onAltoPagePrinted(1, new Uint8Array(bytes)), Array.from(sheetPNG()));
+  await page.evaluate(bytes => Module.onAltoPagePrinted(0, 1, new Uint8Array(bytes)), Array.from(sheetPNG()));
   const shown = await page.evaluate(async () => {
     const images = document.querySelectorAll('#altoPrinterPages img');
     await images[0].decode();

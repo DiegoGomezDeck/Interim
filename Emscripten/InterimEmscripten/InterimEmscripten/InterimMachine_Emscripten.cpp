@@ -109,7 +109,7 @@ void InterimMachine_Emscripten::pagePrinted(const PrintTray& tray) {
   val onPagePrinted = val::module_property("onAltoPagePrinted");
   if (!onPagePrinted.isUndefined()) {
     const std::vector<unsigned char> png = PrintedPagePNG::encode(tray.page(tray.pages() - 1));
-    onPagePrinted(tray.pages(), val(emscripten::typed_memory_view(png.size(), png.data())).call<val>("slice"));
+    onPagePrinted(_index, tray.pages(), val(emscripten::typed_memory_view(png.size(), png.data())).call<val>("slice"));
   }
 }
 
