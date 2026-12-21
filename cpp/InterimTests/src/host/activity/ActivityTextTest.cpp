@@ -111,15 +111,15 @@ TEST_CASE("ActivityText shows an unused task by its title only when it ran, as m
   CHECK(lines[5] == plain(InfoStyle::TEXT, "PART " + NO_CYCLES + " · KWD " + NO_CYCLES + " · task 17 " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + FIGURE_SPACE + FIGURE_SPACE + "1"));
 }
 
-TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after the tasks, and whether the Nova PC moved in the frame") {
+TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after the tasks, as wide as their largest, 1777 and 177777, and whether the Nova PC moved in the frame") {
   const unsigned short pc     = 0123456;
   const int            novaPC = 6;
   ActivityTextAlto     alto;
   alto.alto.run(1);
   REQUIRE(ActivityText::of(alto.activity, RUNNING).size() >= 7);
-  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC 0 · Nova PC 0"));
+  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0 · Nova PC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0"));
   alto.alto.loadableRegisters().loadR(novaPC, pc);
-  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC 0 · Nova PC 123456 moving"));
+  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0 · Nova PC 123456 moving"));
 }
 
 TEST_CASE("ActivityText shows each drive after the PCs, with no pack while none is loaded") {

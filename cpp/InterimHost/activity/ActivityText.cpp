@@ -14,6 +14,8 @@ static const std::string PUNCTUATION_SPACE = "\u2008";
 static const int         GROUP             = 3;
 static const size_t      CYCLES_DIGITS     = 6;
 static const size_t      SAMPLES_DIGITS    = CYCLES_DIGITS;
+static const size_t      MPC_DIGITS        = 4;
+static const size_t      NOVA_PC_DIGITS    = 6;
 
 std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, bool halted) {
   std::vector<InfoLine> lines = {
@@ -41,7 +43,7 @@ void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoHardwareActi
 }
 
 std::string ActivityText::pcs(const AltoHardwareActivity& activity) {
-  return "Emulator MPC " + Octal::text(activity.emulatorMPC()) + SEPARATOR + "Nova PC " + Octal::text(activity.novaPC()) + light(" moving", activity.isNovaPCMoving());
+  return "Emulator MPC " + rightAligned(Octal::text(activity.emulatorMPC()), MPC_DIGITS) + SEPARATOR + "Nova PC " + rightAligned(Octal::text(activity.novaPC()), NOVA_PC_DIGITS) + light(" moving", activity.isNovaPCMoving());
 }
 
 std::vector<std::string> ActivityText::tasks(const AltoHardwareActivity& activity) {
@@ -95,6 +97,14 @@ std::string ActivityText::grouped(int number, size_t digitsWide) {
     }
   }
   return text;
+}
+
+std::string ActivityText::rightAligned(const std::string& digits, size_t digitsWide) {
+  std::string text;
+  for (size_t place = digits.size(); place < digitsWide; place++) {
+    text += FIGURE_SPACE;
+  }
+  return text + digits;
 }
 
 InfoLine ActivityText::plain(InfoStyle style, const std::string& text) {

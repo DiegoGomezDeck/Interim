@@ -26,6 +26,8 @@ private:
 
   static std::string grouped(int number, size_t digitsWide);
 
+  static std::string rightAligned(const std::string& digits, size_t digitsWide);
+
   static std::string light(const std::string& name, bool lit);
 
   static std::string place(const DiabloLights& lights);
