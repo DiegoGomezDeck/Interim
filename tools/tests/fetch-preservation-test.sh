@@ -128,9 +128,9 @@ assertMissing() {
 }
 
 PRESERVATION_FILES="${ROOT}/tools/preservation-files"
-assertEquals "$(cut -f 1 "${PRESERVATION_FILES}" 2>&1 | LC_ALL=C sort | uniq -c | tr -s ' ')" " 3 magazines
- 259 schematics-manuals
- 145 software-smalltalk" "tools/preservation-files lists only the approved groups, the Smalltalk software without emulator disk copies, the schematics and manuals and the BYTE issues on Smalltalk, the Alto and the Star user interface"
+assertEquals "$(cut -f 1 "${PRESERVATION_FILES}" 2>&1 | LC_ALL=C sort | uniq -c | tr -s ' ')" " 2 magazines
+ 254 schematics-manuals
+ 145 software-smalltalk" "tools/preservation-files lists only the approved groups, the Smalltalk software without emulator disk copies, the schematics and manuals without the museum pieces and the BYTE issues on Smalltalk and the Alto"
 assertEquals "$(awk -F '\t' 'NF != 6 || $4 == "" || $6 == ""' "${PRESERVATION_FILES}" 2>&1)" "" "tools/preservation-files gives each file its group, url, path, bytes and md5, and the sha1 where it is known"
 assertEquals "$(grep -c '[[:space:]]$' "${PRESERVATION_FILES}" 2>&1)" "0" "tools/preservation-files ends no row with whitespace"
 assertEquals "$(cut -f 1,3 "${PRESERVATION_FILES}" 2>&1 | LC_ALL=C sort | uniq -d)" "" "tools/preservation-files gives each file its own path"
