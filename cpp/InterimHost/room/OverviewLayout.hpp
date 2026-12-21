@@ -4,21 +4,22 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "room/RoomLayout.hpp"
 #include "room/ScreenGrid.hpp"
 
 #include <optional>
 
 
-class OverviewLayout {
+class OverviewLayout : public RoomLayout {
 private:
   const ScreenGrid _grid;
 
 public:
   OverviewLayout(const PageRect& page, int machines, const PageSize& alto, double gap);
 
-  PageRect frameOf(int machine) const;
+  PageRect frameOf(int machine) const override;
 
-  std::optional<int> machineAt(const PagePoint& point) const;
+  std::optional<int> machineAt(const PagePoint& point) const override;
 
 };
 

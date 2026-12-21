@@ -4,12 +4,13 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "room/RoomLayout.hpp"
 #include "room/ThumbnailStrip.hpp"
 
 #include <optional>
 
 
-class FocusLayout {
+class FocusLayout : public RoomLayout {
 private:
   const PageRect        _page;
   const int             _machines;
@@ -23,9 +24,9 @@ private:
 public:
   FocusLayout(const PageRect& page, int machines, int focused, const PageSize& alto, double gap);
 
-  PageRect frameOf(int machine) const;
+  PageRect frameOf(int machine) const override;
 
-  std::optional<int> machineAt(const PagePoint& point) const;
+  std::optional<int> machineAt(const PagePoint& point) const override;
 
 };
 
