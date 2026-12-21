@@ -66,4 +66,27 @@ static Run blankRun() {
   return nil;
 }
 
+- (void)testOffersNoOverviewButtonToARun {
+  XCTAssertTrue(_view.overviewButton.hidden);
+}
+
+- (void)testOffersTheOverviewButtonOfARoomUnderTheRunsButtonAndTheInfoUnderBoth {
+  [_view offerOverview];
+  [_view layoutIfNeeded];
+  XCTAssertFalse(_view.overviewButton.hidden);
+  XCTAssertEqualObjects([_view.overviewButton titleForState:UIControlStateNormal], @"Overview");
+  XCTAssertTrue(CGRectEqualToRect(_view.overviewButton.frame, CGRectMake(8, 60, 160, 44)), @"%@", NSStringFromCGRect(_view.overviewButton.frame));
+  XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 112, 160, 880)), @"%@", NSStringFromCGRect(_infoView.frame));
+}
+
+- (void)testShowsTheInfoOfTheAltoTheRoomFocuses {
+  InfoView* other = [[InfoView alloc] initWithRun:blankRun()];
+  [_view showInfoView:other];
+  [_view layoutIfNeeded];
+  XCTAssertNil(_infoView.superview);
+  XCTAssertEqual(other.superview, _view);
+  XCTAssertEqual(CGColorGetAlpha(other.backgroundColor.CGColor), 0);
+  XCTAssertTrue(CGRectEqualToRect(other.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(other.frame));
+}
+
 @end

@@ -18,12 +18,14 @@
 - (instancetype)initWithInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _runsButton               = [UIButton buttonWithType:UIButtonTypeSystem];
-    _infoView                 = infoView;
-    _infoView.backgroundColor = UIColor.clearColor;
+    _runsButton            = [UIButton buttonWithType:UIButtonTypeSystem];
+    _overviewButton        = [UIButton buttonWithType:UIButtonTypeSystem];
+    _overviewButton.hidden = YES;
     [_runsButton setTitle:@"Runs" forState:UIControlStateNormal];
+    [_overviewButton setTitle:@"Overview" forState:UIControlStateNormal];
     [self addSubview:_runsButton];
-    [self addSubview:_infoView];
+    [self addSubview:_overviewButton];
+    [self showInfoView:infoView];
     _printTrayView = printTrayView;
     if (_printTrayView != nil) {
       [self addSubview:_printTrayView];
@@ -32,10 +34,25 @@
   return self;
 }
 
+- (void)offerOverview {
+  _overviewButton.hidden = NO;
+  [self setNeedsLayout];
+}
+
+- (void)showInfoView:(InfoView*)infoView {
+  [_infoView removeFromSuperview];
+  _infoView                 = infoView;
+  _infoView.backgroundColor = UIColor.clearColor;
+  [self addSubview:_infoView];
+  [self setNeedsLayout];
+}
+
 - (void)layoutSubviews {
   [super layoutSubviews];
-  const RightPanelLayout layout = RightPanelLayout(PageGeometry::rectOf(self.bounds));
-  _runsButton.frame = PageGeometry::cgRectOf(layout.runsButtonFrame());
+  const PageRect         area   = PageGeometry::rectOf(self.bounds);
+  const RightPanelLayout layout = _overviewButton.hidden ? RightPanelLayout(area) : RightPanelLayout::withOverviewButton(area);
+  _runsButton.frame     = PageGeometry::cgRectOf(layout.runsButtonFrame());
+  _overviewButton.frame = PageGeometry::cgRectOf(layout.overviewButtonFrame());
   if (_printTrayView == nil) {
     _infoView.frame = PageGeometry::cgRectOf(layout.infoFrame());
   } else {

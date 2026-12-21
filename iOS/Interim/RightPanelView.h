@@ -6,6 +6,7 @@
 @interface RightPanelView : UIView
 
 @property(nonatomic, readonly) UIButton* runsButton;
+@property(nonatomic, readonly) UIButton* overviewButton;
 
 - (instancetype)initWithInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView NS_DESIGNATED_INITIALIZER;
 
@@ -14,5 +15,9 @@
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
+
+- (void)offerOverview;
+
+- (void)showInfoView:(InfoView*)infoView;
 
 @end
