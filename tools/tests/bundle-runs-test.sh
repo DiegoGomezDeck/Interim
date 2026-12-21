@@ -22,6 +22,7 @@ assertEquals() {
 }
 
 RUNS="${FAKES}/runs"
+ROOMS="${FAKES}/rooms"
 RESTRICTED="${FAKES}/restricted"
 APP="${FAKES}/Interim.app"
 
@@ -30,10 +31,10 @@ bundledFiles() {
 }
 
 bundle() {
-   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" 2> "${FAKES}/warnings"
+   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" 2> "${FAKES}/warnings"
 }
 
-mkdir -p "${RUNS}" "${RESTRICTED}/contralto2/Disks" "${RESTRICTED}/disks" "${RESTRICTED}/screenshots" "${APP}"
+mkdir -p "${RUNS}" "${ROOMS}" "${RESTRICTED}/contralto2/Disks" "${RESTRICTED}/disks" "${RESTRICTED}/screenshots" "${APP}"
 echo '{"name": "Games", "screenshot": "screenshots/games.png", "drive0": "disks/games.dsk", "drive1": null}' > "${RUNS}/games.json"
 echo '{"name": "xmsmall", "drive0": "contralto2/Disks/xmsmall.dsk", "drive1": "disks/st80src.dsk"}' > "${RUNS}/xmsmall.json"
 echo '{"name":"Missing","drive0":"disks/missing.dsk","screenshot":"screenshots/missing.png"}' > "${RUNS}/missing.json"
@@ -77,5 +78,20 @@ assertEquals "T-300 image" "$( (gzip -dc < "${APP}/restricted/disks/trident/spru
 assertEquals "warning: the run missing.json names disks/missing.dsk, which is not in ${RESTRICTED}: the iOS app shows it as unavailable (./fetch-resources.sh)" "$(cat "${FAKES}/warnings")" \
    "bundle-runs.sh takes a blank Trident pack for no file"
 rm "${RUNS}/spruce.json"
+
+echo '{"name": "Two", "machines": [{"run": "games", "label": "Games"}, {"run": "missing", "label": "Missing"}]}' > "${ROOMS}/two.json"
+echo '["two.json"]' > "${ROOMS}/index.json"
+echo 'rooms' > "${ROOMS}/README"
+bundle || true
+assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png rooms/two.json runs/games.json runs/missing.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the room files too, not their index.json nor others, in rooms beside runs: a room's machines are runs, already bundled with their packs"
+rm "${ROOMS}/two.json"
+bundle || true
+assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png runs/games.json runs/missing.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the rooms again from nothing, leaving out a room a previous build bundled"
+
+PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/rooms"'
+assertEquals "1" "$(grep -c -F -e "$(printf '%s' "${PHASE}" | sed -e 's/"/\\"/g')" "${ROOT}/iOS/Interim.xcodeproj/project.pbxproj")" \
+   "the iOS app's Bundle runs phase bundles the web's runs and rooms, with the packs of the restricted resources"
 
 [ "${FAILURES}" -eq 0 ]

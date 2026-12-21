@@ -5,6 +5,7 @@ set -euo pipefail
 runs="$1"
 restricted="$2"
 bundle="$3"
+rooms="$4"
 
 namedPath() {
    local key="$1" run="$2"
@@ -53,8 +54,8 @@ bundleScreenshot() {
    fi
 }
 
-rm -rf "${bundle}/runs" "${bundle}/restricted"
-mkdir -p "${bundle}/runs" "${bundle}/restricted"
+rm -rf "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted"
+mkdir -p "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted"
 for run in "${runs}"/*.json; do
    if [ -e "${run}" ] && [ "$(basename "${run}")" != "index.json" ]; then
       cp "${run}" "${bundle}/runs/"
@@ -64,5 +65,10 @@ for run in "${runs}"/*.json; do
       while IFS= read -r path; do
          bundleScreenshot "${path}"
       done < <(namedPath screenshot "${run}")
+   fi
+done
+for room in "${rooms}"/*.json; do
+   if [ -e "${room}" ] && [ "$(basename "${room}")" != "index.json" ]; then
+      cp "${room}" "${bundle}/rooms/"
    fi
 done
