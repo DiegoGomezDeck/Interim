@@ -24,6 +24,8 @@ private:
 
   double shareOf(double length, int parts) const;
 
+  int screensInRow(int row) const;
+
   double lengthOf(double screenLength, int count) const;
 
   PageSize fittingIn(const PageSize& cell) const;

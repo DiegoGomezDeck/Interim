@@ -1,5 +1,6 @@
 #include "ScreenGrid.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 
@@ -46,9 +47,13 @@ int ScreenGrid::rows() const {
 PageRect ScreenGrid::frameOf(int screen) const {
   const int    row    = screen / _columns;
   const int    column = screen % _columns;
-  const double left   = _area.minX() + centringMargin(_area.width(), lengthOf(_screen.width(), _columns));
+  const double left   = _area.minX() + centringMargin(_area.width(), lengthOf(_screen.width(), screensInRow(row)));
   const double top    = _area.minY() + centringMargin(_area.height(), lengthOf(_screen.height(), rows()));
   return PageRect(left + column * (_screen.width() + _gap), top + row * (_screen.height() + _gap), _screen.width(), _screen.height());
+}
+
+int ScreenGrid::screensInRow(int row) const {
+  return std::min(_columns, _screens - row * _columns);
 }
 
 double ScreenGrid::lengthOf(double screenLength, int count) const {

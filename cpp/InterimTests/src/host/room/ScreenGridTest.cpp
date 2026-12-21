@@ -81,3 +81,19 @@ TEST_CASE("ScreenGrid places its screens from the corner of its area") {
   const ScreenGrid two(PageRect(100, 50, 1194, 834), 2, ALTO, GAP);
   CHECK(two.frameOf(1) == PageRect(701, 72, 593, 790));
 }
+
+TEST_CASE("ScreenGrid centres the screens of a last row it does not fill") {
+  const ScreenGrid three(IPAD_11_PORTRAIT, 3, ALTO, GAP);
+  CHECK(three.frameOf(1) == PageRect(421, 43, 413, 550));
+  CHECK(three.frameOf(2) == PageRect(210, 601, 413, 550));
+  const ScreenGrid five(IPAD_11_LANDSCAPE, 5, ALTO, GAP);
+  CHECK(five.frameOf(0) == PageRect(125, 0, 309, 413));
+  CHECK(five.frameOf(2) == PageRect(759, 0, 309, 413));
+  CHECK(five.frameOf(3) == PageRect(284, 421, 309, 413));
+  CHECK(five.frameOf(4) == PageRect(601, 421, 309, 413));
+  const ScreenGrid seven(WEB_WINDOW, 7, ALTO, GAP);
+  CHECK(seven.frameOf(3) == PageRect(919, 0, 267, 356));
+  CHECK(seven.frameOf(4) == PageRect(231, 364, 267, 356));
+  CHECK(seven.frameOf(6) == PageRect(781, 364, 267, 356));
+  CHECK(ScreenGrid(IPHONE_PORTRAIT, 7, ALTO, GAP).frameOf(6) == PageRect(119, 645, 155, 207));
+}
