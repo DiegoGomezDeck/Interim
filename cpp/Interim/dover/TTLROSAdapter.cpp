@@ -25,7 +25,6 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const
   _videoLine(NO_VIDEO),
   _lastData(0)
 {
-  _lineSync.connect(this);
 }
 
 void TTLROSAdapter::connect(EIPInterface* eip) {
@@ -163,6 +162,7 @@ unsigned short TTLROSAdapter::videoData() {
 }
 
 void TTLROSAdapter::scheduleLineSync() {
+  _lineSync.connect(this);
   _scheduler->schedule(&_lineSync, _timing->scanLineNanoseconds());
 }
 
