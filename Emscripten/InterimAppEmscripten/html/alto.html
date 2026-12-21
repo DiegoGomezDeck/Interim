@@ -67,6 +67,9 @@
         #altoRunName { flex: 1; }
         #altoRun { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #altoRunSystem { display: none; }
+        #altoRunInfo { align-items: center; padding: 8px 12px 0; }
+        #altoHelpFold summary { display: flex; align-items: center; min-height: 44px; padding: 0 12px; cursor: pointer; }
+        #altoHelpFold[open] summary { margin-bottom: 4px; }
         #altoDesk { --desk-top: 8px; --desk-side: 12px; }
         #altoCommands select { min-height: 44px; font-size: 16px; }
       }
@@ -152,6 +155,7 @@
       var RESTRICTED         = "restricted/";
       var ROM_FOLDER         = RESTRICTED + "contralto2/ROM/";
       var NO_RUN             = "{\"drive0\": null}";
+      var PHONE_LAYOUT       = "(max-width: 700px), (max-height: 500px)";
       var NO_RUN_TEXT        = "No run: choose one in Runs…, or open one from your computer with Open run….";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
@@ -653,7 +657,12 @@
         heightObserver.observe(masthead);
       }
 
+      function foldTheHelpOnAPhone(fold) {
+        fold.open = !matchMedia(PHONE_LAYOUT).matches;
+      }
+
       keepTheMastheadHeight(document.querySelector(".masthead"));
+      foldTheHelpOnAPhone(document.getElementById("altoHelpFold"));
       focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
       document.getElementById("altoScreenshot").addEventListener("click", downloadScreenshot);
       document.getElementById("altoCommand").addEventListener("change", showChosenCommand);

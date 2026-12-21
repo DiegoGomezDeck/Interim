@@ -1972,6 +1972,35 @@ async function testAppShowsTheWholeRunNameOnTheDesktop(report, browser, origin) 
   await context.close();
 }
 
+function helpShown() {
+  const shown   = element => element !== null && element.checkVisibility();
+  const summary = document.querySelector('#altoRunInfo summary');
+  return { help: shown(document.getElementById('altoHelp')), summary: shown(summary) ? summary.textContent : null, summaryHeight: shown(summary) ? Math.round(summary.getBoundingClientRect().height) : 0 };
+}
+
+async function testAppFoldsTheHelpOfTheRunOnAPhone(report, browser, origin) {
+  for (const phone of PHONES) {
+    const { context, page, log } = await openAppOn(browser, origin, phone, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
+    await statusOnceSettled(page);
+    const folded = await page.evaluate(helpShown);
+    const opened = folded.summary === null ? folded : await page.click('#altoRunInfo summary').then(() => page.evaluate(helpShown));
+    report.check('app: on an ' + phone.name + ' window the help of the run is folded behind a Help disclosure, a tap target of at least ' + TAP_TARGET_PIXELS + ' px, that unfolds it',
+          !folded.help && folded.summary === 'Help' && folded.summaryHeight >= TAP_TARGET_PIXELS && opened.help, JSON.stringify({ folded, opened }));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+}
+
+async function testAppShowsTheHelpOfTheRunUnfoldedOnTheDesktop(report, browser, origin) {
+  const { context, page, log } = await openAppOn(browser, origin, DESKTOP_WINDOW, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
+  await statusOnceSettled(page);
+  const shown = await page.evaluate(helpShown);
+  report.check('app: on a 1440x900 desktop window the help of the run shows beside its description, with no disclosure to unfold',
+        shown.help && shown.summary === null, JSON.stringify(shown));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 function touchControls(tapTargetPixels) {
   const shown    = element => element.getClientRects().length > 0;
   const controls = Array.from(document.querySelectorAll('button, .button, select, summary')).filter(shown);
@@ -2550,6 +2579,8 @@ function independentChecks(browser, origin, long) {
     report => testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(report, browser, origin),
     report => testAppShowsAOneLineMastheadOnAPhone(report, browser, origin),
     report => testAppShowsTheWholeRunNameOnTheDesktop(report, browser, origin),
+    report => testAppFoldsTheHelpOfTheRunOnAPhone(report, browser, origin),
+    report => testAppShowsTheHelpOfTheRunUnfoldedOnTheDesktop(report, browser, origin),
     report => testEveryPageGivesAPhoneTouchSizedControls(report, browser, origin),
     report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
