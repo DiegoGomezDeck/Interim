@@ -86,7 +86,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
 - Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's
-  input goes to and the `AudioSink` it is heard through; `InterimSession` is one.
+  input goes to and the `AudioSink` it is heard through; `InterimSession` is one. `RoomFocus` holds which Alto of a room
+  is focused: in the overview none is, and the host's `input()` goes to `NoMachine` (Null Object), whose
+  `PacedInput` no Alto reads, and no Alto is heard.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
