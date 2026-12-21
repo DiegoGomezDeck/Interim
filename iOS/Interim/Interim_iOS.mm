@@ -5,32 +5,50 @@
 
 static const double MILLIS_PER_SECOND = 1000;
 
-Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const std::string& restricted) :
+Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const std::string& restricted) :
   _audioOutput(),
-  _machine(promFolder, run, restricted, this),
-  _input(_machine.input())
+  _machines(machinesOf(promFolder, room, restricted, this)),
+  _focus(focusableMachines(), _audioOutput.sink()),
+  _input(_focus.input())
 {
-  _machine.connectAudioSink(_audioOutput.sink());
+}
+
+std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock) {
+  std::vector<std::unique_ptr<InterimMachine_iOS>> machines;
+  for (int machine = 0; machine < room.size(); machine++) {
+    machines.push_back(std::make_unique<InterimMachine_iOS>(promFolder, room.machine(machine).run(), restricted, clock));
+  }
+  return machines;
+}
+
+std::vector<FocusableMachine*> Interim_iOS::focusableMachines() const {
+  std::vector<FocusableMachine*> focusable;
+  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
+    focusable.push_back(machine.get());
+  }
+  return focusable;
 }
 
 void Interim_iOS::step() {
   if (_input.hasMotion()) {
-    _machine.pointer()->yieldMouse();
+    pointer()->yieldMouse();
   }
   _input.handOverMotion();
-  _machine.step();
+  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
+    machine->step();
+  }
 }
 
-InterimMachine_iOS* Interim_iOS::shownMachine() {
-  return &_machine;
+InterimMachine_iOS* Interim_iOS::shownMachine() const {
+  return _machines.front().get();
 }
 
 AltoScreenView* Interim_iOS::screenView() const {
-  return _machine.screenView();
+  return shownMachine()->screenView();
 }
 
 InfoView* Interim_iOS::panelInfoView() const {
-  return _machine.panelInfoView();
+  return shownMachine()->panelInfoView();
 }
 
 InputDevices_iOS* Interim_iOS::input() {
@@ -38,19 +56,19 @@ InputDevices_iOS* Interim_iOS::input() {
 }
 
 HostPointer* Interim_iOS::pointer() {
-  return _machine.pointer();
+  return shownMachine()->pointer();
 }
 
 const AltoScreen* Interim_iOS::screen() const {
-  return _machine.screen();
+  return shownMachine()->screen();
 }
 
 const PeerCable* Interim_iOS::peerCable() const {
-  return _machine.peerCable();
+  return shownMachine()->peerCable();
 }
 
 long long Interim_iOS::cycles() const {
-  return _machine.cycles();
+  return shownMachine()->cycles();
 }
 
 double Interim_iOS::nowMillis() {

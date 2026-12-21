@@ -5,6 +5,7 @@
 
 #import <XCTest/XCTest.h>
 
+#include "Room.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
 #include "disk/DiskUnit.hpp"
@@ -61,7 +62,7 @@ private:
 
 public:
   explicit SteppedInterim_iOS(const Run& run) :
-    Interim_iOS(InterimBundle::promFolder(), run, InterimBundle::restrictedFolder()),
+    Interim_iOS(InterimBundle::promFolder(), Room(run), InterimBundle::restrictedFolder()),
     _nowMillis(0)
   {
   }
@@ -237,13 +238,13 @@ static unsigned int frameHash(const AltoScreen* screen) {
 }
 
 - (void)testPlugsTheAltoOfARunOnTheUDPCableIntoAPeerCableOnAPortOfItsOwn {
-  Interim_iOS interim(InterimBundle::promFolder(), runOnTheCable(), InterimBundle::restrictedFolder());
+  Interim_iOS interim(InterimBundle::promFolder(), Room(runOnTheCable()), InterimBundle::restrictedFolder());
   XCTAssertTrue(interim.peerCable() != nullptr);
   XCTAssertGreaterThan(interim.peerCable()->localPort(), 0);
 }
 
 - (void)testLeavesTheAltoOfARunOnNoCableUnplugged {
-  Interim_iOS interim(InterimBundle::promFolder(), runWithNoPack(), InterimBundle::restrictedFolder());
+  Interim_iOS interim(InterimBundle::promFolder(), Room(runWithNoPack()), InterimBundle::restrictedFolder());
   XCTAssertTrue(interim.peerCable() == nullptr);
 }
 

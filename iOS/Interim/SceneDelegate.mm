@@ -7,6 +7,7 @@
 #import "PointerMouse.h"
 #import "RunListViewController.h"
 
+#include "Room.hpp"
 #include "RunCatalogue.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
@@ -72,7 +73,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 }
 
 - (void)start:(const Run&)run {
-  _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), run, InterimBundle::restrictedFolder());
+  _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), Room(run), InterimBundle::restrictedFolder());
   AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:_interim->input()];
   alto.delegate                  = self;
   [alto offerCommandsOf:run];

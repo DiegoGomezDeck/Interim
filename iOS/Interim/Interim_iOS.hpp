@@ -5,12 +5,16 @@
 #include "HostClock.hpp"
 #include "InputDevices_iOS.hpp"
 #include "InterimMachine_iOS.hpp"
-#include "Run.hpp"
+#include "Room.hpp"
 #include "input/HostPointer.hpp"
 #include "network/PeerCable.hpp"
+#include "room/FocusableMachine.hpp"
+#include "room/RoomFocus.hpp"
 #include "screen/AltoScreen.hpp"
 
+#include <memory>
 #include <string>
+#include <vector>
 
 @class AltoScreenView;
 @class InfoView;
@@ -18,12 +22,17 @@
 
 class Interim_iOS : public HostClock {
 private:
-  AudioOutput_iOS    _audioOutput;
-  InterimMachine_iOS _machine;
-  InputDevices_iOS   _input;
+  AudioOutput_iOS                                        _audioOutput;
+  const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
+  RoomFocus                                              _focus;
+  InputDevices_iOS                                       _input;
+
+  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock);
+
+  std::vector<FocusableMachine*> focusableMachines() const;
 
 public:
-  Interim_iOS(const std::string& promFolder, const Run& run, const std::string& restricted);
+  Interim_iOS(const std::string& promFolder, const Room& room, const std::string& restricted);
 
   Interim_iOS(const Interim_iOS&) = delete;
 
@@ -31,7 +40,7 @@ public:
 
   void step();
 
-  InterimMachine_iOS* shownMachine();
+  InterimMachine_iOS* shownMachine() const;
 
   AltoScreenView* screenView() const;
 
