@@ -26,7 +26,6 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Run& run, const st
   _audioOutput(),
   _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
-  _infoView([[InfoView alloc] initWithRun:run]),
   _panelInfoView([[InfoView alloc] initWithRun:run]),
   _input(_session.input())
 {
@@ -80,10 +79,6 @@ AltoScreenView* Interim_iOS::screenView() const {
   return _screenView;
 }
 
-InfoView* Interim_iOS::infoView() const {
-  return _infoView;
-}
-
 InfoView* Interim_iOS::panelInfoView() const {
   return _panelInfoView;
 }
@@ -117,18 +112,15 @@ void Interim_iOS::showFrame() {
 }
 
 void Interim_iOS::showSpeed(const Speed& speed) {
-  [_infoView showSpeed:speed];
   [_panelInfoView showSpeed:speed];
 }
 
 void Interim_iOS::showActivity(const AltoHardwareActivity& activity, bool halted) {
   const std::vector<InfoLine> lines = ActivityText::of(activity, halted);
-  [_infoView showActivity:lines];
   [_panelInfoView showActivity:lines];
 }
 
 void Interim_iOS::showHalt(const std::string& reason, long long cycles) {
   NSLog(@"The Alto halted at cycle %lld: %s", cycles, reason.c_str());
-  [_infoView showHalt:reason atCycle:cycles];
   [_panelInfoView showHalt:reason atCycle:cycles];
 }

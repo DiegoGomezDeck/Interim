@@ -106,51 +106,33 @@ static unsigned int frameHash(const AltoScreen* screen) {
   XCTAssertNotNil(interim.screenView().screenLayer.contents);
 }
 
-- (void)testShowsItsRunInItsInfoView {
+- (void)testShowsItsRunInTheInfoViewOfThePanel {
   SteppedInterim_iOS interim(xmsmallRun());
-  XCTAssertTrue([interim.infoView().textView.text hasPrefix:[NSString stringWithUTF8String:xmsmallRun().name().c_str()]]);
-  XCTAssertEqualObjects(interim.infoView().statusLabel.text, @"Running.");
-}
-
-- (void)testShowsTheSpeedOfTheAltoInItsInfoViewOnceItIsMeasured {
-  SteppedInterim_iOS interim(xmsmallRun());
-  interim.step();
-  for (int step = 0; step < STEPS_TO_MEASURE; step++) {
-    interim.stepAfter(STEP_MILLIS);
-  }
-  XCTAssertTrue([interim.infoView().statusLabel.text hasPrefix:@"Running at "], @"%@", interim.infoView().statusLabel.text);
-}
-
-- (void)testShowsItsRunInTheInfoViewOfThePanelToo {
-  SteppedInterim_iOS interim(xmsmallRun());
-  XCTAssertNotEqual(interim.panelInfoView(), interim.infoView());
-  XCTAssertEqualObjects(interim.panelInfoView().textView.text, interim.infoView().textView.text);
+  XCTAssertTrue([interim.panelInfoView().textView.text hasPrefix:[NSString stringWithUTF8String:xmsmallRun().name().c_str()]]);
   XCTAssertEqualObjects(interim.panelInfoView().statusLabel.text, @"Running.");
 }
 
-- (void)testShowsTheSpeedOfTheAltoInTheInfoViewOfThePanelToo {
+- (void)testShowsTheSpeedOfTheAltoInTheInfoViewOfThePanelOnceItIsMeasured {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   for (int step = 0; step < STEPS_TO_MEASURE; step++) {
     interim.stepAfter(STEP_MILLIS);
   }
-  XCTAssertEqualObjects(interim.panelInfoView().statusLabel.text, interim.infoView().statusLabel.text);
+  XCTAssertTrue([interim.panelInfoView().statusLabel.text hasPrefix:@"Running at "], @"%@", interim.panelInfoView().statusLabel.text);
 }
 
-- (void)testShowsTheActivityOfEachFrameInBothInfoViews {
+- (void)testShowsTheActivityOfEachFrameInTheInfoViewOfThePanel {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   interim.stepAfter(STEP_MILLIS);
-  XCTAssertTrue([interim.infoView().activityLabel.text containsString:@"\nRunning\nemulator "], @"%@", interim.infoView().activityLabel.text);
-  XCTAssertTrue([interim.infoView().activityLabel.text containsString:@"\nDP0"], @"%@", interim.infoView().activityLabel.text);
-  XCTAssertEqualObjects(interim.panelInfoView().activityLabel.text, interim.infoView().activityLabel.text);
+  XCTAssertTrue([interim.panelInfoView().activityLabel.text containsString:@"\nRunning\nemulator "], @"%@", interim.panelInfoView().activityLabel.text);
+  XCTAssertTrue([interim.panelInfoView().activityLabel.text containsString:@"\nDP0"], @"%@", interim.panelInfoView().activityLabel.text);
 }
 
-- (void)testShowsWhereTheAltoHaltedInBothInfoViews {
+- (void)testShowsWhereTheAltoHaltedInTheInfoViewOfThePanel {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.showHalt("Unimplemented task", 1234);
-  XCTAssertTrue([interim.infoView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.infoView().statusLabel.text);
-  XCTAssertEqualObjects(interim.panelInfoView().statusLabel.text, interim.infoView().statusLabel.text);
+  XCTAssertTrue([interim.panelInfoView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.panelInfoView().statusLabel.text);
 }
 
 - (void)testBootsXmsmallToTheFrameTheCoreAltoShowsAfterAsManyCyclesWhereTheDisplayAcceptanceTestReadsTheExecutiveBanner {

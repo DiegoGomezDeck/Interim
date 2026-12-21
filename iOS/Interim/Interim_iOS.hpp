@@ -32,7 +32,6 @@ private:
   AudioOutput_iOS                         _audioOutput;
   InterimSession                          _session;
   AltoScreenView* const                   _screenView;
-  InfoView* const                         _infoView;
   InfoView* const                         _panelInfoView;
   InputDevices_iOS                        _input;
 
@@ -56,8 +55,6 @@ public:
   void step();
 
   AltoScreenView* screenView() const;
-
-  InfoView* infoView() const;
 
   InfoView* panelInfoView() const;
 
