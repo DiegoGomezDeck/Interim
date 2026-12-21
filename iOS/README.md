@@ -182,8 +182,12 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
-  it stops it and shows the list again when Runs is confirmed. `Interim_iOS` is the `InterimSessionHost` that runs an
-  `InterimSession` (`cpp/InterimHost`) of a `Run` at each step of the `CADisplayLink` in `SceneDelegate`. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
+  it stops it and shows the list again when Runs is confirmed. `Interim_iOS` takes the chosen run as a `Room` of one
+  (`cpp/InterimShared`) and, at each step of the `CADisplayLink` in `SceneDelegate`, steps one `InterimMachine_iOS` for
+  each machine of the room: the `InterimSessionHost` that runs an `InterimSession` (`cpp/InterimHost`) of the machine's
+  `Run` with its PROMs, packs and cable, and keeps its `AltoScreenView` and the right panel's `InfoView`; `Interim_iOS` is the `HostClock`
+  they ask the time, shows its first machine and gives the host's audio output and `InputDevices_iOS` to the Alto its
+  `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
   right panel, which it opens when the Alto halts, and hands
   the key presses to `InputDevices_iOS`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other

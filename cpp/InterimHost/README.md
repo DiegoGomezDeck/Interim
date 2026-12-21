@@ -12,7 +12,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   waiting on it, runs the cycles a
   real Alto runs in the time since the previous step through the `PacedInput`, whose `MouseHand` turns the mouse between
   them, and elapses it by them, then shows the host the frame,
-  the speed once a second, the frame's activity and, once, the halt. A host is an Adapter (`Interim_iOS`, `Interim_Emscripten`): it calls
+  the speed once a second, the frame's activity and, once, the halt. A host is an Adapter (`InterimMachine_iOS`, `InterimMachine_Emscripten`, one for each Alto of a room): it calls
   `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
   `connectAudioSink`. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
@@ -91,7 +91,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `PacedInput` no Alto reads, and no Alto is heard; `focus(machine)`, the Alto's index in the room, gives the host's
   `input()` to that Alto only and connects the host's audio sink to it, the only Alto heard; the Alto it focused before
   is connected to a `NoAudioSink`, silent. `overview()` silences the focused Alto and gives the host's input to
-  `NoMachine` again. A room of one Alto starts focused on it, so a run plays as it does alone.
+  `NoMachine` again. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
+  as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
+  focused Alto's `input()` at each event.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
