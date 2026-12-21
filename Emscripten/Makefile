@@ -3,7 +3,7 @@
 # browser host (InterimEmscripten) and the page.
 #
 #   make MODE=release                              the page, in build/InterimEmscripten/release/app/ (alto.html, and
-#                                                  index.html, the launcher)
+#                                                  index.html, the launcher, with runs/ and rooms/ and their index.json)
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
 #                                                  doctest suite (test/unit and the tests of the shared host and
 #                                                  runs code, cpp/InterimTests/src/host and src/shared), for
@@ -108,6 +108,8 @@ APP_JS               := $(BUILD_DIR)/app/InterimAppEmscripten.js
 APP_FILES            := $(patsubst $(APP_DIR)/html/%,$(BUILD_DIR)/app/%,$(shell find $(APP_DIR)/html -type f))
 RUN_FILES            := $(wildcard $(APP_DIR)/html/runs/*.json)
 RUN_LIST             := $(BUILD_DIR)/app/runs/index.json
+ROOM_FILES           := $(wildcard $(APP_DIR)/html/rooms/*.json)
+ROOM_LIST            := $(BUILD_DIR)/app/rooms/index.json
 APP_LDFLAGS          := -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS
 LIB                  := $(BUILD_DIR)/libInterimEmscripten.a
 BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
@@ -126,7 +128,7 @@ endif
 
 .PHONY: app lib tests unit-test
 
-app: $(APP_JS) $(APP_FILES) $(RUN_LIST)
+app: $(APP_JS) $(APP_FILES) $(RUN_LIST) $(ROOM_LIST)
 
 lib: $(LIB)
 
@@ -143,6 +145,10 @@ $(BUILD_DIR)/app/%: $(APP_DIR)/html/%
 $(RUN_LIST): $(RUN_FILES) $(REPO_DIR)/tools/list-runs.sh
 	@mkdir -p $(@D)
 	$(REPO_DIR)/tools/list-runs.sh $(APP_DIR)/html/runs > $@
+
+$(ROOM_LIST): $(ROOM_FILES) $(REPO_DIR)/tools/list-runs.sh
+	@mkdir -p $(@D)
+	$(REPO_DIR)/tools/list-runs.sh $(APP_DIR)/html/rooms > $@
 
 $(LIB): $(LIB_OBJECTS)
 	@mkdir -p $(@D)
