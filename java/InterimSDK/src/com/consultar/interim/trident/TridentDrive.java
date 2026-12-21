@@ -3,6 +3,7 @@ package com.consultar.interim.trident;
 import com.consultar.interim.disk.DiskRecord;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.timing.AltoTiming;
 import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 
@@ -31,7 +32,7 @@ public class TridentDrive {
          return;
       }
       _seekEnd.connect(this);
-      _scheduler.reschedule(_seekEnd, TridentDrive.seekNanoseconds(Math.abs(cylinder - _cylinder)));
+      _scheduler.reschedule(_seekEnd, AltoTiming.clockTime(TridentDrive.seekNanoseconds(Math.abs(cylinder - _cylinder))));
       _destinationCylinder = cylinder;
       _seeking             = true;
    }

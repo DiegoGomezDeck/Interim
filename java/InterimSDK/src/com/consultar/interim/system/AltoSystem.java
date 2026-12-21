@@ -1,6 +1,7 @@
 package com.consultar.interim.system;
 
 import com.consultar.interim.cpu.ConstantPROMs;
+import com.consultar.interim.cpu.DispatchPROMChip;
 import com.consultar.interim.cpu.MicrocodePROMs;
 import com.consultar.interim.cpu.SystemType;
 import com.consultar.interim.input.InputDevices;
@@ -17,6 +18,8 @@ public abstract class AltoSystem {
    public abstract MicrocodePROMs microcodePROMs();
 
    public abstract ConstantPROMs constantPROMs();
+
+   public abstract DispatchPROMChip dispatchPROMChip();
 
    public abstract SystemType systemType();
 

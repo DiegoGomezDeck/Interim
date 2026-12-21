@@ -20,7 +20,6 @@ public class KSECFunctions extends DiskFunctions {
 
    @Override
    public void switchedTo() {
-      _controller.disableSeclate();
    }
 
 }

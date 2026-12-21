@@ -2,11 +2,11 @@ package com.consultar.interim.display;
 
 import com.consultar.interim.timing.ScheduledEvent;
 
-public class DisplayVerticalSync extends ScheduledEvent {
+public class DisplayVerticalBlankPulse extends ScheduledEvent {
 
    private DisplayController _controller;
 
-   public DisplayVerticalSync() {
+   public DisplayVerticalBlankPulse() {
       super();
       _controller = null;
    }
@@ -17,7 +17,7 @@ public class DisplayVerticalSync extends ScheduledEvent {
 
    @Override
    public void fire(long skew) {
-      _controller.verticalSync();
+      _controller.verticalBlankPulse();
    }
 
 }

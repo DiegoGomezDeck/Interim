@@ -13,6 +13,12 @@ public class RAMRelatedFunctions {
    private boolean                     _writesRAM;
    private boolean                     _readsRAM;
    private boolean                     _stopsSystemClock;
+   private boolean                     _spentSystemClockStop;
+
+   private void stopSystemClock() {
+      _stopsSystemClock     = !_spentSystemClockStop;
+      _spentSystemClockStop = false;
+   }
 
    public static final SpecialFunction1 SWMODE = SpecialFunction1.TASK_SPECIFIC_10;
    public static final SpecialFunction1 WRTRAM = SpecialFunction1.TASK_SPECIFIC_11;
@@ -26,26 +32,38 @@ public class RAMRelatedFunctions {
       _writesRAM             = false;
       _readsRAM              = false;
       _stopsSystemClock      = false;
+      _spentSystemClockStop  = false;
    }
 
    public static boolean isRAMRelated(SpecialFunction1 f1) {
       return f1 == RAMRelatedFunctions.SWMODE || f1 == RAMRelatedFunctions.WRTRAM || f1 == RAMRelatedFunctions.RDRAM || f1 == RAMRelatedFunctions.RMR;
    }
 
-   public final void executeF1(SpecialFunction1 f1, short bus) {
-      _switchesMode     = f1 == RAMRelatedFunctions.SWMODE;
-      _writesRAM        = f1 == RAMRelatedFunctions.WRTRAM;
-      _readsRAM         = f1 == RAMRelatedFunctions.RDRAM;
-      _stopsSystemClock = _readsRAM || _writesRAM;
+   public final void executeF1(SpecialFunction1 f1, short aluOutput) {
+      _switchesMode = f1 == RAMRelatedFunctions.SWMODE;
+      _writesRAM    = f1 == RAMRelatedFunctions.WRTRAM;
+      _readsRAM     = f1 == RAMRelatedFunctions.RDRAM;
       if (f1 == RAMRelatedFunctions.RMR) {
-         _microInstructionBanks.loadResetModeRegister(bus);
+         _microInstructionBanks.loadResetModeRegister(aluOutput);
       }
+   }
+
+   public final boolean stopsSystemClock() {
+      return _stopsSystemClock;
    }
 
    public final boolean takesSystemClockStop() {
       final boolean stops = _stopsSystemClock;
       _stopsSystemClock = false;
       return stops;
+   }
+
+   public final boolean spendsSystemClockStopInMemoryWait() {
+      if (!(_readsRAM || _writesRAM) || _spentSystemClockStop) {
+         return false;
+      }
+      _spentSystemClockStop = true;
+      return true;
    }
 
    public final boolean accessesUndefinedBank() {
@@ -64,6 +82,7 @@ public class RAMRelatedFunctions {
          return bus;
       }
       _readsRAM = false;
+      stopSystemClock();
       return Word16.fromInt(bus & 0xFFFF & (_controlRAM.readHalfword(_microInstructionBanks.rom0(), mpc) & 0xFFFF));
    }
 
@@ -71,6 +90,7 @@ public class RAMRelatedFunctions {
       if (_writesRAM) {
          _controlRAM.write(m, aluOutput);
          _writesRAM = false;
+         stopSystemClock();
       }
    }
 
@@ -79,13 +99,15 @@ public class RAMRelatedFunctions {
       writer.writeBool(_writesRAM);
       writer.writeBool(_readsRAM);
       writer.writeBool(_stopsSystemClock);
+      writer.writeBool(_spentSystemClockStop);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _switchesMode     = reader.readBool();
-      _writesRAM        = reader.readBool();
-      _readsRAM         = reader.readBool();
-      _stopsSystemClock = reader.readBool();
+      _switchesMode         = reader.readBool();
+      _writesRAM            = reader.readBool();
+      _readsRAM             = reader.readBool();
+      _stopsSystemClock     = reader.readBool();
+      _spentSystemClockStop = reader.readBool();
    }
 
    public void dispose() {

@@ -6,6 +6,7 @@ import com.consultar.interim.disk.DiskRecord;
 import com.consultar.interim.microcode.Task;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.timing.AltoTiming;
 import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
@@ -31,7 +32,7 @@ public class TridentController implements SIOBoard {
    private static final short COMPARE_ERROR            = (short) 0000100;
    private static final short SECTOR_COUNT             = (short) 017;
    private static final long  COMMAND_WORD_NANOSECONDS = TridentController.SECTOR_NANOSECONDS / 2240;
-   private static final long  READ_WORD_NANOSECONDS    = TridentController.SECTOR_NANOSECONDS / 1120;
+   private static final long  DISK_WORD_NANOSECONDS    = TridentController.SECTOR_NANOSECONDS / 1120;
    private static final int   OUTPUT_WAKEUP_WORDS      = 12;
    private static final int   INPUT_WAKEUP_WORDS       = 4;
    private static final int   ECC_WORDS                = 4;
@@ -120,7 +121,7 @@ public class TridentController implements SIOBoard {
    private void startOutput() {
       if (!_outputHeld && !_writeStarted && _output.count() == 1) {
          _outputWordTime.connect(this);
-         _scheduler.schedule(_outputWordTime, TridentController.COMMAND_WORD_NANOSECONDS);
+         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.COMMAND_WORD_NANOSECONDS));
       }
    }
 
@@ -128,7 +129,7 @@ public class TridentController implements SIOBoard {
       if (_outputHeld && !_output.isEmpty()) {
          _outputHeld = false;
          _outputWordTime.connect(this);
-         _scheduler.schedule(_outputWordTime, TridentController.COMMAND_WORD_NANOSECONDS);
+         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.COMMAND_WORD_NANOSECONDS));
       }
    }
 
@@ -230,7 +231,7 @@ public class TridentController implements SIOBoard {
       _comparedWords = 0;
       _compareDone   = false;
       _readWordTime.connect(this);
-      _scheduler.schedule(_readWordTime, TridentController.READ_WORD_NANOSECONDS);
+      _scheduler.schedule(_readWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS));
    }
 
    private void readWord() {
@@ -257,7 +258,7 @@ public class TridentController implements SIOBoard {
       _reading = false;
       _record++;
       if (!_output.isEmpty() && !_outputHeld) {
-         _scheduler.reschedule(_outputWordTime, TridentController.COMMAND_WORD_NANOSECONDS);
+         _scheduler.reschedule(_outputWordTime, AltoTiming.clockTime(TridentController.COMMAND_WORD_NANOSECONDS));
       }
    }
 
@@ -359,7 +360,7 @@ public class TridentController implements SIOBoard {
    }
 
    public final void sectorPulse(long skew) {
-      _scheduler.schedule(_sectorPulse, TridentController.SECTOR_NANOSECONDS - skew);
+      _scheduler.schedule(_sectorPulse, AltoTiming.clockTime(TridentController.SECTOR_NANOSECONDS) - skew);
       if (isNotOnline()) {
          return;
       }
@@ -397,7 +398,7 @@ public class TridentController implements SIOBoard {
       updateOutputWakeup();
    }
 
-   public final void outputWordTime() {
+   public final void outputWordTime(long skew) {
       if (_reading && _readCounted) {
          return;
       }
@@ -417,13 +418,16 @@ public class TridentController implements SIOBoard {
       if (_output.isEmpty()) {
          _waitingForEmpty = false;
       }
-      if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
-         _scheduler.schedule(_outputWordTime, TridentController.COMMAND_WORD_NANOSECONDS);
+      if (_writeStarted) {
+         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
+      }
+      else if (!_output.isEmpty() && !_outputHeld) {
+         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.COMMAND_WORD_NANOSECONDS) - skew);
       }
       updateOutputWakeup();
    }
 
-   public final void readWordTime() {
+   public final void readWordTime(long skew) {
       if (_readWords > 0) {
          readWord();
       }
@@ -433,7 +437,7 @@ public class TridentController implements SIOBoard {
       _readIndex++;
       _readWords--;
       if (_readWords > -TridentController.ECC_WORDS) {
-         _scheduler.schedule(_readWordTime, TridentController.READ_WORD_NANOSECONDS);
+         _scheduler.schedule(_readWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
       }
       else {
          endRead();

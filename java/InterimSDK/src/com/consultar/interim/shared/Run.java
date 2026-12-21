@@ -21,6 +21,7 @@ public class Run {
    private final String                _drive1;
    private final boolean               _featured;
    private final ArrayList<RunCommand> _commands;
+   private final ArrayList<String>     _tridents;
 
    private static String pathIn(final String folder, final String relative) {
       if (relative.isEmpty()) {
@@ -36,7 +37,7 @@ public class Run {
 
    public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
               final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
-              final List<RunCommand> commands) {
+              final List<RunCommand> commands, final List<String> tridents) {
       _file        = file;
       _name        = name;
       _description = description;
@@ -50,6 +51,7 @@ public class Run {
       _drive1      = drive1;
       _featured    = featured;
       _commands    = new ArrayList<>(commands);
+      _tridents    = new ArrayList<>(tridents);
    }
 
    public final String file() {
@@ -93,6 +95,11 @@ public class Run {
       return _hostAddress;
    }
 
+   public final Run onHostAddress(int hostAddress) {
+      return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured,
+            _commands, _tridents);
+   }
+
    public final String ethernet() {
       return _ethernet;
    }
@@ -125,6 +132,14 @@ public class Run {
       return _commands;
    }
 
+   public final boolean hasTridentBoard() {
+      return !_tridents.isEmpty();
+   }
+
+   public final List<String> tridents() {
+      return _tridents;
+   }
+
    public final String drive0In(final String restricted) {
       return Run.pathIn(restricted, _drive0);
    }
@@ -133,11 +148,26 @@ public class Run {
       return Run.pathIn(restricted, _drive1);
    }
 
+   public final List<String> tridentsIn(final String restricted) {
+      ArrayList<String> tridents = new ArrayList<>();
+      for (int drive = 0; drive < SharedConversions.toInt(_tridents.size()); drive++) {
+         final String trident = _tridents.get(SharedConversions.toIndex(drive));
+         tridents.add(BlankTridentPack.isNamed(trident) ? trident : Run.pathIn(restricted, trident));
+      }
+      return tridents;
+   }
+
    public final String screenshotIn(final String restricted) {
       return Run.pathIn(restricted, _screenshot);
    }
 
    public final boolean isAvailableIn(final String restricted, ResourceFiles files) {
+      for (int drive = 0; drive < SharedConversions.toInt(_tridents.size()); drive++) {
+         final String trident = _tridents.get(SharedConversions.toIndex(drive));
+         if (!BlankTridentPack.isNamed(trident) && !Run.isIn(restricted, trident, files)) {
+            return false;
+         }
+      }
       return Run.isIn(restricted, _drive0, files) && Run.isIn(restricted, _drive1, files);
    }
 

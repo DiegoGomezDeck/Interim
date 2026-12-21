@@ -17,7 +17,7 @@ public class DiskSeclate extends ScheduledEvent {
 
    @Override
    public void fire(long skew) {
-      _controller.seclate();
+      _controller.seclate(skew);
    }
 
 }

@@ -56,6 +56,7 @@ public class PARTFunctions implements TaskSpecificFunctions {
 
    @Override
    public void executing() {
+      _wakeups.removeWakeup(Task.PART);
    }
 
    public void dispose() {

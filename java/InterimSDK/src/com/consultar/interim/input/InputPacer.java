@@ -123,10 +123,6 @@ public class InputPacer {
       changeKeysetKey(key, false);
    }
 
-   public final void mouseMoved(int dx, int dy) {
-      _devices.mouseMoved(dx, dy);
-   }
-
    public final void elapse(int cycles) {
       _heldCycles = _heldCycles + cycles;
       applyDueChange();

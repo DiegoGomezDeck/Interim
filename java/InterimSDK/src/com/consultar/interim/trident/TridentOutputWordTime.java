@@ -17,7 +17,7 @@ public class TridentOutputWordTime extends ScheduledEvent {
 
    @Override
    public void fire(long skew) {
-      _controller.outputWordTime();
+      _controller.outputWordTime(skew);
    }
 
 }

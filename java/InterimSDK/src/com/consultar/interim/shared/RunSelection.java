@@ -13,6 +13,27 @@ public class RunSelection {
    private ArrayList<Integer> _all;
    private boolean            _showsAll;
 
+   private RunSelection(RunCatalogue catalogue, boolean keepsTheUDPCable) {
+      _catalogue = catalogue;
+      _featured  = new ArrayList<>();
+      _all       = new ArrayList<>();
+      _showsAll  = false;
+      select(keepsTheUDPCable);
+   }
+
+   private void select(boolean keepsTheUDPCable) {
+      for (int index = 0; index < _catalogue.size(); index++) {
+         final Run run = _catalogue.run(index);
+         if (keepsTheUDPCable || !run.isOnUDPCable()) {
+            _all.add(index);
+            if (run.featured()) {
+               _featured.add(index);
+            }
+         }
+      }
+      _showsAll = !canToggle();
+   }
+
    private List<Integer> rows() {
       return _showsAll ? _all : _featured;
    }
@@ -22,13 +43,11 @@ public class RunSelection {
       _featured  = new ArrayList<>();
       _all       = new ArrayList<>();
       _showsAll  = false;
-      for (int index = 0; index < catalogue.size(); index++) {
-         _all.add(index);
-         if (catalogue.run(index).featured()) {
-            _featured.add(index);
-         }
-      }
-      _showsAll = !canToggle();
+      select(true);
+   }
+
+   public static RunSelection withoutTheUDPCable(RunCatalogue catalogue) {
+      return new RunSelection(catalogue, false);
    }
 
    public final boolean showsAll() {
@@ -52,7 +71,7 @@ public class RunSelection {
    }
 
    public final String toggleTitle() {
-      return _showsAll ? RunSelection.SHOW_FEATURED : RunSelection.SHOW_ALL + " (" + String.valueOf(_catalogue.size()) + ")";
+      return _showsAll ? RunSelection.SHOW_FEATURED : RunSelection.SHOW_ALL + " (" + String.valueOf(_all.size()) + ")";
    }
 
    public final void toggle() {

@@ -83,6 +83,14 @@ public class Scheduler implements CycleClock {
       schedule(event, delay);
    }
 
+   public final void postpone(ScheduledEvent event, long delay) {
+      if (isWaiting(event)) {
+         remove(event);
+         event.setTime(event.time() + delay);
+         insert(event);
+      }
+   }
+
    public final void cycle() {
       _now += AltoTiming.CYCLE_NANOSECONDS;
       while (isDue(_first)) {

@@ -31,8 +31,13 @@ public class CURTFunctions extends DisplayTaskFunctions {
    }
 
    @Override
+   public void block() {
+      _controller.blockCURT();
+   }
+
+   @Override
    public void switchedTo() {
-      removeWakeup();
+      _controller.runCURT();
    }
 
 }

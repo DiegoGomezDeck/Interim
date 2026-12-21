@@ -12,4 +12,6 @@ public interface SystemType {
 
    boolean blocks(final MicroInstruction instruction, Task task);
 
+   boolean clearsWAKEMRT(final MicroInstruction instruction);
+
 }

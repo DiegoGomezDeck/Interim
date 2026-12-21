@@ -48,8 +48,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    }
 
    private void doNovelShifts(final MicroInstruction instruction, Registers registers) {
-      final boolean carryIn = NovaInstruction.carryOfFunction(registers.ir(), NovaInstruction.carryOfCY(registers.ir(), registers.carry()),
-                                                              registers.aluc0());
+      final boolean carryIn = NovaInstruction.carryOfFunction(NovaInstruction.carryOfCY(registers.ir(), registers.carry()), registers.aluc0());
       final short   result  = _shifter.rotate(instruction.f1(), registers.l(), carryIn);
       final boolean carry   = _shifter.rotatedCarry(instruction.f1(), registers.l(), carryIn);
       registers.loadSKIP(NovaInstruction.skips(registers.ir(), result, carry));

@@ -1,5 +1,6 @@
 package com.consultar.interim.memory;
 
+import com.consultar.interim.microcode.Task;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
@@ -7,7 +8,6 @@ import com.consultar.interim.words.Word16;
 public class MemoryErrorLogic {
 
    private static final short NO_ERROR           = (short) 0;
-   private static final int   NO_SYNDROME        = 0;
    private static final int   PARITY_BIT_SIZE    = 1;
    private static final int   PARITY_BIT         = 1;
    private static final int   HAMMING_CODE_SHIFT = 10;
@@ -18,14 +18,19 @@ public class MemoryErrorLogic {
    private static final short ERROR_CORRECTION   = (short) 0000002;
    private static final short SINGLE_BIT_WAKEUP  = (short) 0000010;
    private static final short DOUBLE_BIT_WAKEUP  = (short) 0000004;
+   private static final short ERROR_BITS         = (short) 0001374;
+   private static final short PARITY_ERROR       = (short) 0001000;
+   private static final short TEST_MODE          = (short) 0000020;
+   private static final int   TEST_BITS_SHIFT    = 5;
+   private static final int   CHECK_BITS         = 0177;
 
    private NoPARTWakeup _noPARTWakeup;
    private PARTWakeup   _partWakeup;
    private short        _mear;
    private short        _mesr;
    private short        _mecr;
-   private boolean      _error;
-   private boolean      _wakesPART;
+   private boolean      _tfirst;
+   private boolean      _testMode;
 
    private static short errorStatus(short checkBits, boolean parityError, int syndrome, int bank) {
       final int hammingCode = (checkBits & 0xFFFF) >> MemoryErrorLogic.PARITY_BIT_SIZE;
@@ -34,8 +39,22 @@ public class MemoryErrorLogic {
             | parityBit << MemoryErrorLogic.PARITY_BIT_SHIFT | syndrome << MemoryErrorLogic.SYNDROME_SHIFT | bank);
    }
 
-   private boolean wakesPARTOn(boolean parityError) {
-      return (_mecr & 0xFFFF & ((parityError ? MemoryErrorLogic.SINGLE_BIT_WAKEUP : MemoryErrorLogic.DOUBLE_BIT_WAKEUP) & 0xFFFF)) == 0;
+   private short testCheckBits() {
+      return Word16.fromInt(Word16.shiftRight(Word16.complement(_mecr), MemoryErrorLogic.TEST_BITS_SHIFT) & 0xFFFF & MemoryErrorLogic.CHECK_BITS);
+   }
+
+   private boolean clocksHLATCH() {
+      return (_mecr & 0xFFFF & (MemoryErrorLogic.ERROR_CORRECTION & 0xFFFF)) != 0;
+   }
+
+   private boolean holdsError() {
+      return (_mesr & 0xFFFF & (MemoryErrorLogic.ERROR_BITS & 0xFFFF)) != (MemoryErrorLogic.NO_ERROR & 0xFFFF);
+   }
+
+   private boolean enablesWAKEPART() {
+      final boolean pok = (_mesr & 0xFFFF & (MemoryErrorLogic.PARITY_ERROR & 0xFFFF)) == (MemoryErrorLogic.NO_ERROR & 0xFFFF);
+      return (_mecr & 0xFFFF & (MemoryErrorLogic.SINGLE_BIT_WAKEUP & 0xFFFF)) == 0
+            || (pok && (_mecr & 0xFFFF & (MemoryErrorLogic.DOUBLE_BIT_WAKEUP & 0xFFFF)) == 0);
    }
 
    public MemoryErrorLogic() {
@@ -44,34 +63,38 @@ public class MemoryErrorLogic {
       _mear         = (short) 0;
       _mesr         = MemoryErrorLogic.NO_ERROR;
       _mecr         = MemoryErrorLogic.ALL_ONES;
-      _error        = false;
-      _wakesPART    = false;
+      _tfirst       = false;
+      _testMode     = false;
    }
 
    public final void connectPARTWakeup(PARTWakeup wakeup) {
       _partWakeup = wakeup;
    }
 
-   public final void reference(int address, int bank, int doubleWord, short checkBits) {
-      final int     syndrome    = HammingCode.syndrome(doubleWord, checkBits);
-      final boolean parityError = HammingCode.parityError(doubleWord, checkBits);
-      final boolean failed      = syndrome != MemoryErrorLogic.NO_SYNDROME || parityError;
-      _wakesPART = failed && wakesPARTOn(parityError);
-      if (_error) {
-         return;
-      }
-      _mear = Word16.fromInt(address);
-      if (failed) {
-         _error = true;
-         _mesr  = MemoryErrorLogic.errorStatus(checkBits, parityError, syndrome, bank);
+   public final void clockTESTMODE(Task task) {
+      _testMode = _tfirst && (_mecr & 0xFFFF & (MemoryErrorLogic.TEST_MODE & 0xFFFF)) == 0 && task == Task.EMULATOR;
+      if (_testMode) {
+         _tfirst = false;
       }
    }
 
+   public final void reference(int address, int bank, int doubleWord, short checkBits) {
+      if (!clocksHLATCH() || holdsError()) {
+         return;
+      }
+      _mear = Word16.fromInt(address);
+      _mesr = MemoryErrorLogic.errorStatus(checkBits, HammingCode.parityError(doubleWord, checkBits), HammingCode.syndrome(doubleWord, checkBits),
+                                           bank);
+   }
+
+   public final short storedCheckBits(int doubleWord) {
+      return _testMode ? testCheckBits() : HammingCode.checkBits(doubleWord);
+   }
+
    public final void clockWAKEPART() {
-      if (_wakesPART) {
+      if (holdsError() && enablesWAKEPART()) {
          _partWakeup.wakePART();
       }
-      _wakesPART = false;
    }
 
    public final short readMEAR() {
@@ -83,12 +106,12 @@ public class MemoryErrorLogic {
    }
 
    public final void storeMESR() {
-      _mesr  = MemoryErrorLogic.NO_ERROR;
-      _error = false;
+      _mesr = MemoryErrorLogic.NO_ERROR;
    }
 
    public final void storeMECR(short word) {
-      _mecr = word;
+      _mecr   = word;
+      _tfirst = true;
    }
 
    public final void bootstrap() {
@@ -96,23 +119,23 @@ public class MemoryErrorLogic {
    }
 
    public final int corrected(int doubleWord, short checkBits) {
-      return (_mecr & 0xFFFF & (MemoryErrorLogic.ERROR_CORRECTION & 0xFFFF)) != 0 ? HammingCode.corrected(doubleWord, checkBits) : doubleWord;
+      return clocksHLATCH() ? HammingCode.corrected(doubleWord, checkBits) : doubleWord;
    }
 
    public final void saveTo(SnapshotWriter writer) {
       writer.writeWord(_mear);
       writer.writeWord(_mesr);
       writer.writeWord(_mecr);
-      writer.writeBool(_error);
-      writer.writeBool(_wakesPART);
+      writer.writeBool(_tfirst);
+      writer.writeBool(_testMode);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
-      _mear      = reader.readWord();
-      _mesr      = reader.readWord();
-      _mecr      = reader.readWord();
-      _error     = reader.readBool();
-      _wakesPART = reader.readBool();
+      _mear     = reader.readWord();
+      _mesr     = reader.readWord();
+      _mecr     = reader.readWord();
+      _tfirst   = reader.readBool();
+      _testMode = reader.readBool();
    }
 
    public void dispose() {

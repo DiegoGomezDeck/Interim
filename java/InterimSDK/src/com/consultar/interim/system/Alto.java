@@ -5,7 +5,6 @@ import com.consultar.interim.cpu.ConstantROM;
 import com.consultar.interim.cpu.ControlMemoryConfiguration;
 import com.consultar.interim.cpu.DispatchPROM;
 import com.consultar.interim.cpu.MicroInstructionROM;
-import com.consultar.interim.cpu.NewDispatchPROMChip;
 import com.consultar.interim.cpu.PROMImages;
 import com.consultar.interim.display.FrameBuffer;
 import com.consultar.interim.input.InputDevices;
@@ -17,7 +16,6 @@ public class Alto {
 
    private final MicroInstructionROM _microcode;
    private final ConstantROM         _constants;
-   private final NewDispatchPROMChip _dispatchChip;
    private final DispatchPROM        _dispatch;
    private final InputDevices        _devices;
    private AudioDAC                  _dac;
@@ -25,14 +23,13 @@ public class Alto {
    private AltoHardware              _machine;
 
    public Alto(PROMImages proms, AltoSystem system, ControlMemoryConfiguration controlMemory, int hostAddress) {
-      _microcode    = new MicroInstructionROM(proms, system.microcodePROMs());
-      _constants    = new ConstantROM(proms, system.constantPROMs());
-      _dispatchChip = new NewDispatchPROMChip();
-      _dispatch     = new DispatchPROM(proms, _dispatchChip);
-      _devices      = system.newInputDevices();
-      _dac          = new AudioDAC(_devices);
-      _mainMemory   = system.newMainMemory(_dac);
-      _machine      = new AltoHardware(_microcode, _constants, _mainMemory, system.systemType(), controlMemory, _dispatch, hostAddress);
+      _microcode  = new MicroInstructionROM(proms, system.microcodePROMs());
+      _constants  = new ConstantROM(proms, system.constantPROMs());
+      _dispatch   = new DispatchPROM(proms, system.dispatchPROMChip());
+      _devices    = system.newInputDevices();
+      _dac        = new AudioDAC(_devices);
+      _mainMemory = system.newMainMemory(_dac);
+      _machine    = new AltoHardware(_microcode, _constants, _mainMemory, system.systemType(), controlMemory, _dispatch, hostAddress);
       _machine.connectMouse(_devices.mouse());
    }
 

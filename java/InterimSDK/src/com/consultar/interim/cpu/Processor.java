@@ -11,6 +11,7 @@ import com.consultar.interim.words.Word16;
 public class Processor {
 
    private static final BusSource FIRST_MASKED_SOURCE = BusSource.TASK_SPECIFIC_4;
+   private static final int       RESET_CYCLES        = PriorityEncoder.TASK_COUNT;
 
    private ControlRAM              _controlRAM;
    private MicroInstructionBanks   _microInstructionBanks;
@@ -35,6 +36,9 @@ public class Processor {
    private Task                    _currentTask;
    private Task                    _onDeckTask;
    private int                     _onDeckAddress;
+   private boolean                 _switchesTask;
+   private boolean                 _stopsSystemClock;
+   private int                     _resetCyclesLeft;
    private NoClockStopObserver     _noClockStopObserver;
    private ClockStopObserver       _clockStopObserver;
    private boolean                 _halted;
@@ -47,7 +51,7 @@ public class Processor {
       else if (!_alu.defines(instruction.aluf())) {
          halt(MicrocodeNames.location(task, _onDeckAddress) + ": ALUF " + Octal.text(instruction.aluf().getValue()) + " undefined");
       }
-      else if (usesRAMRelatedFunctions(task) && _ramRelatedFunctions.accessesUndefinedBank()) {
+      else if (_ramRelatedFunctions.accessesUndefinedBank()) {
          halt(MicrocodeNames.location(task, _onDeckAddress) + ": BANKSEL 3 undefined");
       }
       return _halted;
@@ -75,8 +79,8 @@ public class Processor {
       return false;
    }
 
-   private void reportMemoryWaitDuringClockStop(final MicroInstruction instruction, Task task) {
-      if (isSuspended(instruction)) {
+   private void spendClockStopInMemoryWait(Task task) {
+      if (_ramRelatedFunctions.spendsSystemClockStopInMemoryWait()) {
          _clockStopObserver.clockStopCoincidesWithMemoryWait(task, _onDeckAddress);
       }
    }
@@ -115,19 +119,6 @@ public class Processor {
    private void completeSWMODE(Task task) {
       if (usesRAMRelatedFunctions(task)) {
          _ramRelatedFunctions.completeSWMODE(task, _mpc[task.getValue()]);
-      }
-   }
-
-   private short completeRDRAM(short busWord, Task task, int address) {
-      if (!usesRAMRelatedFunctions(task)) {
-         return busWord;
-      }
-      return _ramRelatedFunctions.completeRDRAM(busWord, address);
-   }
-
-   private void completeWRTRAM(short aluWord, Task task) {
-      if (usesRAMRelatedFunctions(task)) {
-         _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluWord);
       }
    }
 
@@ -206,11 +197,14 @@ public class Processor {
       if (_systemType.blocks(instruction, task)) {
          taskSpecificFunctions(task).block();
       }
+      if (_systemType.clearsWAKEMRT(instruction)) {
+         taskSpecificFunctions(Task.MRT).block();
+      }
    }
 
-   private void executeF1(final MicroInstruction instruction, short busWord, Task task) {
+   private void executeF1(final MicroInstruction instruction, short busWord, short aluWord, Task task) {
       if (usesRAMRelatedFunctions(task) && RAMRelatedFunctions.isRAMRelated(instruction.f1())) {
-         _ramRelatedFunctions.executeF1(instruction.f1(), busWord);
+         _ramRelatedFunctions.executeF1(instruction.f1(), aluWord);
          return;
       }
       executeTaskSpecificF1(instruction, busWord, task);
@@ -230,11 +224,11 @@ public class Processor {
    }
 
    private int execute(final MicroInstruction instruction, Task task, int address) {
-      final short     busWord       = completeRDRAM(bus(instruction, task), task, address);
+      final short     busWord       = _ramRelatedFunctions.completeRDRAM(bus(instruction, task), address);
       final ALUOutput aluOutput     = alu(instruction, busWord);
       final short     shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
-      completeWRTRAM(aluOutput.word(), task);
-      executeF1(instruction, busWord, task);
+      _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
+      executeF1(instruction, busWord, aluOutput.word(), task);
       final int modifier = nextModifier(instruction, busWord, shifterOutput, task);
       loadR(instruction, shifterOutput, task);
       loadT(instruction, busWord, aluOutput.word());
@@ -259,7 +253,25 @@ public class Processor {
       _sRegisterFunctions.reset();
       _mainMemory.bootstrap();
       _priorityEncoder.assertWakeup(Task.KSEC);
+      _currentTask     = Task.EMULATOR;
+      _switchesTask    = false;
+      _resetCyclesLeft = Processor.RESET_CYCLES;
       fetch();
+   }
+
+   private boolean holdsReset() {
+      if (_resetCyclesLeft == 0) {
+         return false;
+      }
+      _resetCyclesLeft--;
+      return true;
+   }
+
+   private void completeTASK() {
+      if (_switchesTask) {
+         _currentTask  = _priorityEncoder.highestPriorityTask();
+         _switchesTask = false;
+      }
    }
 
    private void startTasksAtTheirNumbers() {
@@ -290,6 +302,9 @@ public class Processor {
       _currentTask           = Task.EMULATOR;
       _onDeckTask            = Task.EMULATOR;
       _onDeckAddress         = 0;
+      _switchesTask          = false;
+      _stopsSystemClock      = false;
+      _resetCyclesLeft       = 0;
       _noClockStopObserver   = new NoClockStopObserver();
       _clockStopObserver     = _noClockStopObserver;
       _halted                = false;
@@ -390,6 +405,10 @@ public class Processor {
       return _halted;
    }
 
+   public final boolean stopsSystemClock() {
+      return _stopsSystemClock;
+   }
+
    public final String haltReason() {
       return _haltReason;
    }
@@ -402,9 +421,14 @@ public class Processor {
       final Task             executingTask    = _onDeckTask;
       final int              executingAddress = _onDeckAddress;
       final Task             fetchingTask     = _currentTask;
+      _stopsSystemClock = false;
       _memoryInterface.cycle();
+      if (holdsReset()) {
+         return;
+      }
       if (_ramRelatedFunctions.takesSystemClockStop()) {
-         reportMemoryWaitDuringClockStop(instruction, executingTask);
+         _stopsSystemClock = true;
+         completeTASK();
          return;
       }
       if (haltsAt(instruction, executingTask)) {
@@ -412,12 +436,15 @@ public class Processor {
       }
       taskSpecificFunctions(executingTask).executing();
       if (isSuspended(instruction)) {
+         _stopsSystemClock = true;
+         spendClockStopInMemoryWait(executingTask);
          return;
       }
       completeSWMODE(executingTask);
       final boolean softwareBoot = takesSoftwareBoot(executingTask);
       fetch();
       final int modifier = execute(instruction, executingTask, executingAddress);
+      _switchesTask = instruction.f1() == SpecialFunction1.TASK;
       if (softwareBoot) {
          silentBoot();
       }
@@ -425,8 +452,8 @@ public class Processor {
       if (_onDeckTask != executingTask) {
          taskSpecificFunctions(_onDeckTask).switchedTo();
       }
-      if (instruction.f1() == SpecialFunction1.TASK) {
-         _currentTask = _priorityEncoder.highestPriorityTask();
+      if (!_ramRelatedFunctions.stopsSystemClock()) {
+         completeTASK();
       }
    }
 
@@ -445,6 +472,8 @@ public class Processor {
       writer.writeInt(_currentTask.getValue());
       writer.writeInt(_onDeckTask.getValue());
       writer.writeInt(_onDeckAddress);
+      writer.writeBool(_switchesTask);
+      writer.writeInt(_resetCyclesLeft);
       writer.writeBool(_halted);
       writer.writeText(_haltReason);
    }
@@ -461,12 +490,14 @@ public class Processor {
       for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
          _mpc[task] = reader.readInt();
       }
-      _currentTask   = Task.forValue(reader.readInt());
-      _onDeckTask    = Task.forValue(reader.readInt());
-      _onDeckAddress = reader.readInt();
-      _onDeck        = _microInstructionBanks.read(_onDeckTask, _onDeckAddress);
-      _halted        = reader.readBool();
-      _haltReason    = reader.readText();
+      _currentTask     = Task.forValue(reader.readInt());
+      _onDeckTask      = Task.forValue(reader.readInt());
+      _onDeckAddress   = reader.readInt();
+      _onDeck          = _microInstructionBanks.read(_onDeckTask, _onDeckAddress);
+      _switchesTask    = reader.readBool();
+      _resetCyclesLeft = reader.readInt();
+      _halted          = reader.readBool();
+      _haltReason      = reader.readText();
    }
 
 }

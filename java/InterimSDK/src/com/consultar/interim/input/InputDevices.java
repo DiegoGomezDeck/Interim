@@ -1,6 +1,5 @@
 package com.consultar.interim.input;
 
-import com.consultar.interim.cpu.Mouse;
 import com.consultar.interim.memory.IOArea;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
@@ -11,7 +10,7 @@ public class InputDevices implements IOArea {
    private UTILIN        _utilin;
    private XBUS          _xbus;
    private OrganKeyboard _organKeyboard;
-   private MouseMotion   _mouseMotion;
+   private AIMMouse      _mouse;
 
    protected static final short UNMAPPED = (short) 0;
 
@@ -20,7 +19,7 @@ public class InputDevices implements IOArea {
       _utilin        = new UTILIN(utilinIdle);
       _xbus          = new XBUS();
       _organKeyboard = new OrganKeyboard();
-      _mouseMotion   = new MouseMotion();
+      _mouse         = new AIMMouse();
    }
 
    public InputDevices() {
@@ -28,7 +27,7 @@ public class InputDevices implements IOArea {
       _utilin        = new UTILIN();
       _xbus          = new XBUS();
       _organKeyboard = new OrganKeyboard();
-      _mouseMotion   = new MouseMotion();
+      _mouse         = new AIMMouse();
    }
 
    @Override
@@ -52,8 +51,8 @@ public class InputDevices implements IOArea {
    public void write(int address, short word) {
    }
 
-   public final Mouse mouse() {
-      return _mouseMotion;
+   public final AIMMouse mouse() {
+      return _mouse;
    }
 
    public final void keyDown(AltoKey key) {
@@ -80,20 +79,16 @@ public class InputDevices implements IOArea {
       _utilin.releaseKeysetKey(key);
    }
 
-   public final void mouseMoved(int dx, int dy) {
-      _mouseMotion.move(dx, dy);
-   }
-
    public final void saveTo(SnapshotWriter writer) {
       _keyboard.saveTo(writer);
       _utilin.saveTo(writer);
-      _mouseMotion.saveTo(writer);
+      _mouse.saveTo(writer);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
       _keyboard.restoreFrom(reader);
       _utilin.restoreFrom(reader);
-      _mouseMotion.restoreFrom(reader);
+      _mouse.restoreFrom(reader);
    }
 
    public void dispose() {

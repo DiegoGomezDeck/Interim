@@ -8,6 +8,7 @@ import com.consultar.interim.words.Word16;
 public class AltoIIMemoryInterface implements MemoryInterface {
 
    private static final short OTHER_WORD         = (short) 1;
+   private static final int   FIRST_IO_ADDRESS   = 0177000;
    private static final int   MAR_CYCLE          = 1;
    private static final int   FIRST_LOAD_MD      = 3;
    private static final int   FIRST_WORD_FETCHED = 3;
@@ -26,9 +27,14 @@ public class AltoIIMemoryInterface implements MemoryInterface {
    private short            _firstWord;
    private short            _otherWord;
    private boolean          _nextIsOtherWord;
+   private boolean          _readsMD;
 
    private short otherAddress() {
       return Word16.fromInt(_mar & 0xFFFF ^ AltoIIMemoryInterface.OTHER_WORD & 0xFFFF);
+   }
+
+   private boolean isIOReference() {
+      return (_mar & 0xFFFF) >= AltoIIMemoryInterface.FIRST_IO_ADDRESS;
    }
 
    private boolean takeOtherWord() {
@@ -48,6 +54,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
       _firstWord       = (short) 0;
       _otherWord       = (short) 0;
       _nextIsOtherWord = false;
+      _readsMD         = false;
    }
 
    @Override
@@ -83,6 +90,7 @@ public class AltoIIMemoryInterface implements MemoryInterface {
 
    @Override
    public void cycle() {
+      _readsMD = false;
       if (!_referencing) {
          return;
       }
@@ -102,11 +110,19 @@ public class AltoIIMemoryInterface implements MemoryInterface {
 
    @Override
    public short readMD() {
-      return takeOtherWord() ? _otherWord : _firstWord;
+      final boolean other = takeOtherWord();
+      _readsMD = true;
+      if (isIOReference()) {
+         return _mainMemory.read((other ? otherAddress() : _mar) & 0xFFFF, _task, _extended);
+      }
+      return other ? _otherWord : _firstWord;
    }
 
    @Override
    public void loadMD(short word) {
+      if (_readsMD) {
+         takeOtherWord();
+      }
       if (!_referencing || _cycle > AltoIIMemoryInterface.LAST_LOAD_MD) {
          return;
       }

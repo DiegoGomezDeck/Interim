@@ -8,7 +8,9 @@ import com.consultar.interim.words.Word16;
 public class AltoIMemoryInterface implements MemoryInterface {
 
    private static final short ODD_WORD           = (short) 1;
-   private static final short UNLATCHED          = (short) 0177777;
+   private static final short UNSTROBED          = (short) 0;
+   private static final short UNSTROBED_ODD_WORD = (short) 0177777;
+   private static final int   FIRST_IO_ADDRESS   = 0177000;
    private static final int   MAR_CYCLE          = 1;
    private static final int   FIRST_WORD_FETCHED = 4;
    private static final int   ODD_WORD_FETCHED   = 5;
@@ -28,6 +30,21 @@ public class AltoIMemoryInterface implements MemoryInterface {
 
    private short oddAddress() {
       return Word16.fromInt(_mar & 0xFFFF | AltoIMemoryInterface.ODD_WORD & 0xFFFF);
+   }
+
+   private boolean isIOReference() {
+      return (_mar & 0xFFFF) >= AltoIMemoryInterface.FIRST_IO_ADDRESS;
+   }
+
+   private boolean isOddMAR() {
+      return (_mar & 0xFFFF & (AltoIMemoryInterface.ODD_WORD & 0xFFFF)) != 0;
+   }
+
+   private short unstrobedMD() {
+      if (isIOReference()) {
+         return _mainMemory.read(_mar & 0xFFFF, _task, _extended);
+      }
+      return isOddMAR() ? AltoIMemoryInterface.UNSTROBED_ODD_WORD : AltoIMemoryInterface.UNSTROBED;
    }
 
    private boolean isReadyForMD() {
@@ -94,9 +111,13 @@ public class AltoIMemoryInterface implements MemoryInterface {
    @Override
    public short readMD() {
       if (!_referencing) {
-         return AltoIMemoryInterface.UNLATCHED;
+         return unstrobedMD();
       }
-      return _cycle == AltoIMemoryInterface.ODD_WORD_MD ? _oddWord : _firstWord;
+      final boolean odd = _cycle == AltoIMemoryInterface.ODD_WORD_MD;
+      if (isIOReference()) {
+         return _mainMemory.read((odd ? oddAddress() : _mar) & 0xFFFF, _task, _extended);
+      }
+      return odd ? _oddWord : _firstWord;
    }
 
    @Override

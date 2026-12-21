@@ -49,7 +49,7 @@ public class XMMainMemory implements MainMemory {
 
    private void store(int location, short word) {
       final int doubleWord = XMMainMemory.withWord(fetchedDoubleWord(location), location, word);
-      _boards.writeDoubleWord(location, doubleWord, HammingCode.checkBits(doubleWord));
+      _boards.writeDoubleWord(location, doubleWord, _errorLogic.storedCheckBits(doubleWord));
    }
 
    private static short wordOf(int doubleWord, int address) {
@@ -128,6 +128,7 @@ public class XMMainMemory implements MainMemory {
 
    @Override
    public void reference(int address, Task task, boolean extended, boolean refresh) {
+      _errorLogic.clockTESTMODE(task);
       if (refresh || XMMainMemory.isIOArea(address)) {
          return;
       }

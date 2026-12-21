@@ -2,9 +2,9 @@ package com.consultar.interim.timing;
 
 public class ScheduledEvents {
 
-   private static final int CAPACITY = 32;
+   private static final int CAPACITY = 48;
 
-   private ScheduledEvent[] _events = new ScheduledEvent[32];
+   private ScheduledEvent[] _events = new ScheduledEvent[48];
    private int              _count;
 
    public ScheduledEvents() {

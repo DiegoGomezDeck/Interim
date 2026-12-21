@@ -6,9 +6,6 @@ import com.consultar.interim.words.Word16Field;
 public class NovaInstruction {
 
    private static final int         BUS_0_TO_7  = 0177400;
-   private static final int         COM         = 0;
-   private static final int         MOV         = 2;
-   private static final int         AND         = 7;
    private static final int         CY_Z        = 1;
    private static final int         CY_O        = 2;
    private static final int         CY_C        = 3;
@@ -19,7 +16,6 @@ public class NovaInstruction {
    private static final int         SNR         = 5;
    private static final int         SEZ         = 6;
    private static final int         SBN         = 7;
-   private static final Word16Field IR_5_TO_7   = new Word16Field(8, 3);
    private static final Word16Field IR_6_TO_7   = new Word16Field(8, 2);
    private static final Word16Field IR_8        = new Word16Field(7, 1);
    private static final Word16Field IR_8_TO_15  = new Word16Field(0, 8);
@@ -68,15 +64,8 @@ public class NovaInstruction {
       }
    }
 
-   public static boolean carryOfFunction(short ir, boolean carry, boolean aluc0) {
-      switch (NovaInstruction.IR_5_TO_7.extractFrom(ir)) {
-      case NovaInstruction.COM:
-      case NovaInstruction.MOV:
-      case NovaInstruction.AND:
-         return carry;
-      default:
-         return carry != aluc0;
-      }
+   public static boolean carryOfFunction(boolean carry, boolean aluc0) {
+      return carry != aluc0;
    }
 
    public void dispose() {

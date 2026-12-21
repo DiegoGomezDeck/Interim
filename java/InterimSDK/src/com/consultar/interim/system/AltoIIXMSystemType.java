@@ -20,6 +20,11 @@ public class AltoIIXMSystemType implements SystemType {
       return instruction.f1() == SpecialFunction1.BLOCK;
    }
 
+   @Override
+   public boolean clearsWAKEMRT(final MicroInstruction instruction) {
+      return false;
+   }
+
    public void dispose() {
    }
 

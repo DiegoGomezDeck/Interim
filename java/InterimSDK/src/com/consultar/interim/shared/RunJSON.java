@@ -3,7 +3,6 @@ package com.consultar.interim.shared;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.IntStream;
 
 public class RunJSON {
 
@@ -19,12 +18,9 @@ public class RunJSON {
    private static final String LABEL                = "label";
    private static final String TEXT                 = "text";
    private static final String HOST_ADDRESS         = "hostAddress";
-   private static final String OCTAL_DIGITS         = "01234567";
-   private static final String FIRST_HOST           = "1";
-   private static final String LAST_HOST            = "375";
    private static final int    DEFAULT_HOST_ADDRESS = 042;
-   private static final int    ADDRESS_DIGITS       = 3;
-   private static final int    OCTAL                = 8;
+   private static final String TRIDENT              = "trident";
+   private static final int    TRIDENT_DRIVES       = 8;
 
    private static FlatJSONObject objectOf(final String file, final String json) {
       try {
@@ -52,27 +48,11 @@ public class RunJSON {
       if (!run.has(RunJSON.HOST_ADDRESS)) {
          return RunJSON.DEFAULT_HOST_ADDRESS;
       }
-      if (!RunJSON.isText(run, RunJSON.HOST_ADDRESS) || !RunJSON.isHostAddress(run.text(RunJSON.HOST_ADDRESS))) {
-         throw new IllegalArgumentException("the run " + file + " says " + RunJSON.HOST_ADDRESS + " " + RunJSON.saidOf(run, RunJSON.HOST_ADDRESS)
-               + ": it is the Alto's Ethernet host address in octal, " + RunJSON.quoted(RunJSON.FIRST_HOST) + " to "
-               + RunJSON.quoted(RunJSON.LAST_HOST));
+      if (!RunJSON.isText(run, RunJSON.HOST_ADDRESS) || !HostAddress.isHostAddress(run.text(RunJSON.HOST_ADDRESS))) {
+         throw new IllegalArgumentException(
+               "the run " + file + " says " + RunJSON.HOST_ADDRESS + " " + HostAddress.complaintAbout(RunJSON.saidOf(run, RunJSON.HOST_ADDRESS)));
       }
-      return RunJSON.octal(run.text(RunJSON.HOST_ADDRESS));
-   }
-
-   private static boolean isHostAddress(final String text) {
-      if (SharedConversions.toInt(text.length()) > RunJSON.ADDRESS_DIGITS || IntStream.range(0, text.length())
-            .filter((position) -> RunJSON.OCTAL_DIGITS.indexOf(text.charAt(position)) < 0)
-            .findFirst()
-            .orElse(-1) != -1) {
-         return false;
-      }
-      final int address = RunJSON.octal(text);
-      return address >= RunJSON.octal(RunJSON.FIRST_HOST) && address <= RunJSON.octal(RunJSON.LAST_HOST);
-   }
-
-   private static int octal(final String digits) {
-      return Integer.parseInt(digits, RunJSON.OCTAL);
+      return HostAddress.of(run.text(RunJSON.HOST_ADDRESS));
    }
 
    private static boolean flag(final String file, final FlatJSONObject run, final String key) {
@@ -99,6 +79,34 @@ public class RunJSON {
          commands.add(RunJSON.command(file, listed.get(SharedConversions.toIndex(index)), index));
       }
       return commands;
+   }
+
+   private static List<String> tridents(final String file, final FlatJSONObject run) {
+      ArrayList<String> tridents = new ArrayList<>();
+      if (!RunJSON.hasTridentDrive(run)) {
+         return tridents;
+      }
+      for (int drive = 0; drive < RunJSON.TRIDENT_DRIVES; drive++) {
+         tridents.add(RunJSON.trident(file, run, RunJSON.TRIDENT + String.valueOf(drive)));
+      }
+      return tridents;
+   }
+
+   private static boolean hasTridentDrive(final FlatJSONObject run) {
+      for (int drive = 0; drive < RunJSON.TRIDENT_DRIVES; drive++) {
+         if (run.has(RunJSON.TRIDENT + String.valueOf(drive))) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   private static String trident(final String file, final FlatJSONObject run, final String key) {
+      if (run.isBoolean(key) || run.isList(key)) {
+         throw new IllegalArgumentException(
+               "the run " + file + " says " + key + " " + RunJSON.saidOf(run, key) + ": it names a Trident pack, or null");
+      }
+      return run.textOr(key, RunJSON.NONE);
    }
 
    private static RunCommand command(final String file, final FlatJSONObject command, int index) {
@@ -144,7 +152,7 @@ public class RunJSON {
             run.textOr("screenshot", RunJSON.NONE), RunJSON.choice(file, run, "system", RunJSON.ALTO_I, RunJSON.ALTO_II_XM, RunJSON.ALTO_II_XM),
             RunJSON.choice(file, run, "controlRAM", RunJSON.ONE_K, RunJSON.THREE_K, RunJSON.ONE_K), RunJSON.hostAddress(file, run),
             RunJSON.choice(file, run, "ethernet", RunJSON.NO_CABLE, RunJSON.UDP_CABLE, RunJSON.NO_CABLE), run.textOr("drive0", RunJSON.NONE),
-            run.textOr("drive1", RunJSON.NONE), RunJSON.flag(file, run, "featured"), RunJSON.commands(file, run));
+            run.textOr("drive1", RunJSON.NONE), RunJSON.flag(file, run, "featured"), RunJSON.commands(file, run), RunJSON.tridents(file, run));
    }
 
    public void dispose() {

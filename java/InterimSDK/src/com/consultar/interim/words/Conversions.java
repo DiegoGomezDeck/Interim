@@ -18,6 +18,10 @@ public class Conversions {
       return (short) (value & Word16.MASK);
    }
 
+   public static int lowIntOf(long value) {
+      return (int) value;
+   }
+
    public static int lengthOf(final String text) {
       return text.length();
    }

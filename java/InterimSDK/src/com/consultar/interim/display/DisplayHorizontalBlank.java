@@ -17,7 +17,7 @@ public class DisplayHorizontalBlank extends ScheduledEvent {
 
    @Override
    public void fire(long skew) {
-      _controller.horizontalBlankEnd();
+      _controller.horizontalBlankEnd(skew);
    }
 
 }

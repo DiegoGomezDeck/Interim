@@ -10,10 +10,6 @@ import com.consultar.interim.microcode.Task;
 
 public class AltoISystemType implements SystemType {
 
-   private static boolean refreshes(final MicroInstruction instruction, Task task) {
-      return task == Task.MRT && instruction.startsRefresh();
-   }
-
    @Override
    public MemoryInterface newMemoryInterface(MainMemory mainMemory) {
       return new AltoIMemoryInterface(mainMemory);
@@ -21,7 +17,12 @@ public class AltoISystemType implements SystemType {
 
    @Override
    public boolean blocks(final MicroInstruction instruction, Task task) {
-      return instruction.f1() == SpecialFunction1.BLOCK || AltoISystemType.refreshes(instruction, task);
+      return instruction.f1() == SpecialFunction1.BLOCK;
+   }
+
+   @Override
+   public boolean clearsWAKEMRT(final MicroInstruction instruction) {
+      return instruction.startsRefresh();
    }
 
    public void dispose() {

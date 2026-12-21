@@ -10,7 +10,7 @@ public class UTILIN {
    private static final int   WORDS            = 4;
    private static final int   FIRST_KEYSET_BIT = 8;
    private static final int   FIRST_BUTTON_BIT = 13;
-   private static final short IDLE             = (short) 0175777;
+   private static final short IDLE             = (short) 0176777;
 
    private final short _idle;
    private short       _depressed;
