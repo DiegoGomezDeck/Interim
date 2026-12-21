@@ -3,8 +3,7 @@
 #include "ConsoleSessionHost.hpp"
 #include "HostAddress.hpp"
 #include "RunJSON.hpp"
-#include "disk/DiskUnit.hpp"
-#include "files/DiskPackFile.hpp"
+#include "RunPacks.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "network/BroadcastInterface.hpp"
 #include "network/PacketTrace.hpp"
@@ -17,7 +16,6 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <memory>
 #include <stdexcept>
 #include <thread>
 
@@ -88,18 +86,12 @@ void AltoRun::runCabled(const Run& run, const std::string& restricted, int secon
 }
 
 void AltoRun::runFor(const Run& run, const std::string& restricted, int seconds, EthernetCable* cable, std::ostream& out) {
-  const AltoSystem&                   system = SystemName::named(run.systemName());
-  const ROMFolderPROMs                proms(restricted + ROM_FOLDER, system.promFolder());
-  const std::unique_ptr<DiskPackFile> pack0(run.hasDrive0() ? new DiskPackFile(run.drive0In(restricted)) : NULL);
-  const std::unique_ptr<DiskPackFile> pack1(run.hasDrive1() ? new DiskPackFile(run.drive1In(restricted)) : NULL);
-  ConsoleSessionHost                  host(out);
-  InterimSession                      session(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), &host);
-  if (pack0) {
-    session.loadPack(DiskUnit::DP0, pack0.get());
-  }
-  if (pack1) {
-    session.loadPack(DiskUnit::DP1, pack1.get());
-  }
+  const AltoSystem&    system = SystemName::named(run.systemName());
+  const ROMFolderPROMs proms(restricted + ROM_FOLDER, system.promFolder());
+  const RunPacks       packs(run, restricted);
+  ConsoleSessionHost   host(out);
+  InterimSession       session(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), &host);
+  packs.loadInto(&session);
   session.plugIntoCable(cable);
   runUntil(session, host.nowMillis() + seconds * MILLIS_IN_SECOND, host);
   out << "ran " << session.cycles() << " cycles\n";
