@@ -48,16 +48,16 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
   XCTAssertEqual(CGImageGetWidth((__bridge CGImageRef) view.screenLayer.contents), (size_t) AltoScreenFake::WIDTH);
 }
 
-- (void)testFillsItsWidthAtFirstInTheProportionsOfTheAltoScreenAtTheTop {
+- (void)testFillsItsWidthAtFirstInTheProportionsOfTheAltoScreenCentred {
   [_view layoutIfNeeded];
-  [self checkScreenFrameIs:CGRectMake(0, 0, 834, 1112)];
+  [self checkScreenFrameIs:CGRectMake(0, 11, 834, 1112)];
 }
 
-- (void)testShowsEachAltoPointAsWholePixelsCentredAcrossAtTheTopWhenPixelPerfect {
+- (void)testShowsEachAltoPointAsWholePixelsCentredWhenPixelPerfect {
   [_view showPixelPerfect];
   [_view layoutIfNeeded];
   const CGFloat side = floor(ALTO_POINT_ROOM * _view.traitCollection.displayScale) / _view.traitCollection.displayScale;
-  [self checkScreenFrameIs:CGRectMake((834 - ALTO_WIDTH * side) / 2, 0, ALTO_WIDTH * side, ALTO_HEIGHT * side)];
+  [self checkScreenFrameIs:CGRectMake((834 - ALTO_WIDTH * side) / 2, (1134 - ALTO_HEIGHT * side) / 2, ALTO_WIDTH * side, ALTO_HEIGHT * side)];
 }
 
 - (void)testFillsItsWidthAgainAfterPixelPerfect {
@@ -65,7 +65,7 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
   [_view layoutIfNeeded];
   [_view showAntialiased];
   [_view layoutIfNeeded];
-  [self checkScreenFrameIs:CGRectMake(0, 0, 834, 1112)];
+  [self checkScreenFrameIs:CGRectMake(0, 11, 834, 1112)];
 }
 
 - (void)testDrawsOnlyBlackAndWhitePixelsWhenPixelPerfect {
@@ -88,12 +88,12 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
   XCTAssertTrue(CGRectEqualToRect([_view frameInPage:IPAD_11_PRO_PAGE free:free], free));
 }
 
-- (void)testKeepsItsSizeOnTheWholePageCentredAcrossAndAtTheTopOfThePageThePanelsLeaveFreeWhenPixelPerfect {
+- (void)testKeepsItsSizeOnTheWholePageCentredInThePageThePanelsLeaveFreeWhenPixelPerfect {
   [_view showPixelPerfect];
   const CGRect frame = [_view frameInPage:IPAD_11_PRO_PAGE free:CGRectMake(0, 0, 634, 1194)];
   XCTAssertTrue(CGSizeEqualToSize(frame.size, IPAD_11_PRO_PAGE.size), @"%@", NSStringFromCGRect(frame));
   XCTAssertEqualWithAccuracy(CGRectGetMidX(frame), 317, HALF_POINT);
-  XCTAssertEqualWithAccuracy(CGRectGetMinY(frame), 0, HALF_POINT);
+  XCTAssertEqualWithAccuracy(CGRectGetMidY(frame), 597, HALF_POINT);
 }
 
 - (void)testAsksItsSuperviewToPlaceItAgainWhenItsScalingChanges {

@@ -14,7 +14,8 @@ PageRect ScreenScaling::screenInView(const PageRect& view, const PageSize& alto,
   const double width   = alto.width() * points;
   const double height  = alto.height() * points;
   const double left    = centringMargin(view.width(), width, pixelsPerPoint);
-  return PageRect(view.minX() + left, view.minY(), width, height);
+  const double top     = centringMargin(view.height(), height, pixelsPerPoint);
+  return PageRect(view.minX() + left, view.minY() + top, width, height);
 }
 
 double ScreenScaling::centringMargin(double room, double length, double pixelsPerPoint) {

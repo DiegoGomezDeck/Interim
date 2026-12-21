@@ -44,17 +44,22 @@ TEST_CASE("AntialiasedScaling shows the screen in all the page that the panels l
   CHECK(scaling.screenViewFrame(IPAD_11_PAGE, free, ALTO, PIXELS_PER_POINT) == free);
 }
 
-TEST_CASE("PixelPerfectScaling keeps the size the screen has on the whole page, centred across and at the top of the page the panels leave free") {
+TEST_CASE("PixelPerfectScaling keeps the size the screen has on the whole page and centres it in the page the panels leave free") {
   const PixelPerfectScaling scaling;
   CHECK(scaling.screenViewFrame(IPAD_11_PAGE, IPAD_11_PAGE, ALTO, PIXELS_PER_POINT) == IPAD_11_PAGE);
   CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 0, 634, 1194), ALTO, PIXELS_PER_POINT) == PageRect(-100, 0, 834, 1194));
-  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 24, 834, 870), ALTO, PIXELS_PER_POINT) == PageRect(0, 24, 834, 1194));
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 24, 834, 870), ALTO, PIXELS_PER_POINT) == PageRect(0, -138, 834, 1194));
+}
+
+TEST_CASE("PixelPerfectScaling keeps the top of the screen at the top of the page the panels leave free when they leave less than it takes") {
+  const PixelPerfectScaling scaling;
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 0, 834, 800), ALTO, PIXELS_PER_POINT) == PageRect(0, -193, 834, 1194));
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 100, 834, 700), ALTO, PIXELS_PER_POINT) == PageRect(0, -93, 834, 1194));
 }
 
 TEST_CASE("PixelPerfectScaling keeps the whole screen on the page when the panels leave less free than it takes") {
   const PixelPerfectScaling scaling;
-  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 0, 834, 800), ALTO, PIXELS_PER_POINT) == PageRect(0, 0, 834, 1194));
-  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 500, 834, 694), ALTO, PIXELS_PER_POINT) == PageRect(0, 386, 834, 1194));
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 500, 834, 694), ALTO, PIXELS_PER_POINT) == PageRect(0, 193, 834, 1194));
   CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(234, 0, 600, 1194), ALTO, PIXELS_PER_POINT) == PageRect(114, 0, 834, 1194));
 }
 
@@ -64,7 +69,7 @@ TEST_CASE("PixelPerfectScaling moves the screen by whole pixels only, so its poi
   const double              pixel = frame.minX() * PIXELS_PER_POINT;
   CHECK(pixel == doctest::Approx(std::round(pixel)));
   CHECK(frame.minX() == doctest::Approx(-100.25).epsilon(0.01));
-  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 61.4, 834, 1000), ALTO, PIXELS_PER_POINT).minY() == doctest::Approx(61.5));
+  CHECK(scaling.screenViewFrame(IPAD_11_PAGE, PageRect(0, 61.4, 834, 1000), ALTO, PIXELS_PER_POINT).minY() == doctest::Approx(-35.5));
 }
 
 static const PageRect IPAD_11_LANDSCAPE(0, 0, 1194, 834);
@@ -78,16 +83,21 @@ TEST_CASE("ScreenScaling tells where the antialiased screen is in its view, in i
   CHECK(screen.height() == doctest::Approx(834));
 }
 
-TEST_CASE("ScreenScaling tells where the pixel perfect screen is in the page, the size of its whole pixels, at the top") {
+TEST_CASE("ScreenScaling tells where the pixel perfect screen is in the page, the size of its whole pixels, in the middle") {
   const PixelPerfectScaling scaling;
-  CHECK(scaling.screenIn(IPAD_11_PAGE, IPAD_11_PAGE, ALTO, PIXELS_PER_POINT) == PageRect(114, 0, 606, 808));
-  CHECK(scaling.screenIn(IPAD_11_PAGE, PageRect(0, 0, 634, 1194), ALTO, PIXELS_PER_POINT) == PageRect(14, 0, 606, 808));
+  CHECK(scaling.screenIn(IPAD_11_PAGE, IPAD_11_PAGE, ALTO, PIXELS_PER_POINT) == PageRect(114, 193, 606, 808));
+  CHECK(scaling.screenIn(IPAD_11_PAGE, PageRect(0, 0, 634, 1194), ALTO, PIXELS_PER_POINT) == PageRect(14, 193, 606, 808));
 }
 
-TEST_CASE("ScreenScaling puts the screen at the top of the view it is given, centred across, wherever the view is on the page") {
+TEST_CASE("ScreenScaling centres the screen in the view it is given, wherever the view is on the page") {
   const AntialiasedScaling scaling;
-  CHECK(scaling.screenInView(PageRect(10, 20, 606, 1000), ALTO, PIXELS_PER_POINT) == PageRect(10, 20, 606, 808));
+  CHECK(scaling.screenInView(PageRect(10, 20, 606, 1000), ALTO, PIXELS_PER_POINT) == PageRect(10, 116, 606, 808));
   CHECK(scaling.screenInView(PageRect(10, 20, 1000, 808), ALTO, PIXELS_PER_POINT) == PageRect(207, 20, 606, 808));
+}
+
+TEST_CASE("ScreenScaling centres the screen down its view on whole pixels") {
+  const AntialiasedScaling scaling;
+  CHECK(scaling.screenInView(PageRect(10, 20, 606, 1001.3), ALTO, PIXELS_PER_POINT).minY() == doctest::Approx(116.5));
 }
 
 TEST_CASE("AntialiasedScaling fits the screen to the 534 points the keyboard and the keyset leave free on an 11-inch iPad in portrait, as wide with the info panel open over it as without, where docked it left 174, a fifth of the page") {
@@ -106,35 +116,38 @@ TEST_CASE("AntialiasedScaling fits the screen to the 534 points the keyboard and
   CHECK(open == closed);
 }
 
-static const PageRect IPHONE_16_PRO_MAX_PAGE(0, 62, 440, 860);
+static const PageRect IPHONE_15_PAGE(0, 59, 393, 759);
 static const double   IPHONE_PIXELS_PER_POINT = 3;
 
-TEST_CASE("AntialiasedScaling keeps the screen at the top of an iPhone 16 Pro Max in portrait, below the Dynamic Island, where the keyboard opens below it without moving it") {
+TEST_CASE("AntialiasedScaling centres the screen in the page an iPhone 15 leaves below its Dynamic Island in portrait, and moves it up into what the keyboard leaves free") {
   const AntialiasedScaling scaling;
   EdgePanels               panels;
-  panels.add(Edge::BOTTOM, 264);
-  const PageRect closed = scaling.screenIn(IPHONE_16_PRO_MAX_PAGE, panels.freeIn(IPHONE_16_PRO_MAX_PAGE), ALTO, IPHONE_PIXELS_PER_POINT);
+  panels.add(Edge::BOTTOM, 235.8);
+  const PageRect closed = scaling.screenIn(IPHONE_15_PAGE, panels.freeIn(IPHONE_15_PAGE), ALTO, IPHONE_PIXELS_PER_POINT);
   panels.open(Edge::BOTTOM);
-  const PageRect open = scaling.screenIn(IPHONE_16_PRO_MAX_PAGE, panels.freeIn(IPHONE_16_PRO_MAX_PAGE), ALTO, IPHONE_PIXELS_PER_POINT);
+  const PageRect open = scaling.screenIn(IPHONE_15_PAGE, panels.freeIn(IPHONE_15_PAGE), ALTO, IPHONE_PIXELS_PER_POINT);
   CHECK(closed.minX() == doctest::Approx(0));
-  CHECK(closed.minY() == doctest::Approx(62));
-  CHECK(closed.width() == doctest::Approx(440));
-  CHECK(closed.height() == doctest::Approx(440 * ALTO_HEIGHT / ALTO_WIDTH));
-  CHECK(open == closed);
+  CHECK(closed.minY() == doctest::Approx(59 + 352.0 / 3));
+  CHECK(closed.width() == doctest::Approx(393));
+  CHECK(closed.height() == doctest::Approx(393 * ALTO_HEIGHT / ALTO_WIDTH));
+  CHECK(open.minY() == doctest::Approx(59));
+  CHECK(open.height() == doctest::Approx(523.2));
 }
 
-TEST_CASE("PixelPerfectScaling keeps the exact screen at the top of an 11-inch iPad in portrait, where the keyboard opens below it without moving it") {
+static const PageRect IPAD_11_SAFE_PAGE(0, 24, 834, 1150);
+
+TEST_CASE("PixelPerfectScaling centres the exact screen in the page an 11-inch iPad leaves free in portrait, and moves it up into what the keyboard leaves free") {
   const PixelPerfectScaling scaling;
   EdgePanels                panels;
   panels.add(Edge::BOTTOM, 280);
-  const PageRect closed = scaling.screenIn(IPAD_11_PAGE, panels.freeIn(IPAD_11_PAGE), ALTO, PIXELS_PER_POINT);
+  const PageRect closed = scaling.screenIn(IPAD_11_SAFE_PAGE, panels.freeIn(IPAD_11_SAFE_PAGE), ALTO, PIXELS_PER_POINT);
   panels.open(Edge::BOTTOM);
-  const PageRect open = scaling.screenIn(IPAD_11_PAGE, panels.freeIn(IPAD_11_PAGE), ALTO, PIXELS_PER_POINT);
-  CHECK(closed == PageRect(114, 0, 606, 808));
-  CHECK(open == closed);
+  const PageRect open = scaling.screenIn(IPAD_11_SAFE_PAGE, panels.freeIn(IPAD_11_SAFE_PAGE), ALTO, PIXELS_PER_POINT);
+  CHECK(closed == PageRect(114, 195, 606, 808));
+  CHECK(open == PageRect(114, 55, 606, 808));
 }
 
-TEST_CASE("AntialiasedScaling shrinks the screen when the keyboard leaves less free than it takes, and keeps it at the top") {
+TEST_CASE("AntialiasedScaling shrinks the screen into all the height the keyboard leaves free when it leaves less than the screen takes") {
   const AntialiasedScaling scaling;
   EdgePanels               panels;
   panels.add(Edge::BOTTOM, 280);
