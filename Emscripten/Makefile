@@ -7,8 +7,9 @@
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
 #                                                  doctest suite (test/unit and the tests of the shared host and
 #                                                  runs code, cpp/InterimTests/src/host and src/shared), for
-#                                                  test/run-tests.js in Chrome
-#   make MODE=release unit-test PLATFORM=native    the host's doctest suite, with clang++
+#                                                  test/run-tests.js in Chrome, but src/host/threads: the page's
+#                                                  wasm has no threads
+#   make MODE=release unit-test PLATFORM=native    the host's doctest suite, threads too, with clang++
 #
 # build-wasm.sh runs it in the emscripten/emsdk image, or with a local emsdk.
 # Files named *_Emscripten.cpp use Emscripten's APIs; the rest of the host is plain C++ and tested natively.
@@ -82,6 +83,10 @@ PLAIN_SOURCES         := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
 PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
 HOST_CODE_SOURCES     := $(shell find $(HOST_CODE_DIR) -name '*.cpp')
 UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(shell find $(HOST_TESTS_DIR) -name '*.cpp') $(wildcard $(SHARED_TESTS_DIR)/*.cpp)
+THREAD_TEST_SOURCES   := $(shell find $(HOST_TESTS_DIR)/threads -name '*.cpp')
+ifeq ($(PLATFORM),wasm)
+  UNIT_TEST_SOURCES := $(filter-out $(THREAD_TEST_SOURCES),$(UNIT_TEST_SOURCES))
+endif
 
 OBJ_DIR := $(BUILD_DIR)/obj
 
