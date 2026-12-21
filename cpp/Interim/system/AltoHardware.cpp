@@ -51,6 +51,8 @@ void AltoHardware::connectDevices() {
   _ethernetController.addEventsTo(&_events);
   _displayController.addEventsTo(&_events);
   _tridentController.addEventsTo(&_events);
+  _orbitController.addEventsTo(&_events);
+  _rosAdapter.addEventsTo(&_events);
   _diskController.reset();
   _ethernetController.reset();
   _displayController.reset();
@@ -164,6 +166,9 @@ void AltoHardware::saveTo(SnapshotWriter* writer) const {
   _ethernetController.saveTo(writer);
   _displayController.saveTo(writer);
   _tridentController.saveTo(writer);
+  _orbitController.saveTo(writer);
+  _rosAdapter.saveTo(writer);
+  _doverEngine.saveTo(writer);
 }
 
 void AltoHardware::restoreFrom(SnapshotReader* reader) {
@@ -173,4 +178,7 @@ void AltoHardware::restoreFrom(SnapshotReader* reader) {
   _ethernetController.restoreFrom(reader);
   _displayController.restoreFrom(reader);
   _tridentController.restoreFrom(reader);
+  _orbitController.restoreFrom(reader);
+  _rosAdapter.restoreFrom(reader);
+  _doverEngine.restoreFrom(reader);
 }

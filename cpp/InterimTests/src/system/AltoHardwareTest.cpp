@@ -357,6 +357,7 @@ static const unsigned int F1_WRTRAM          = 011u << 16;
 static const unsigned int F1_RMR             = 013u << 16;
 static const unsigned int F1_CLRSTAT         = 014u << 16;
 static const unsigned int F1_STARTF          = 017u << 16;
+static const unsigned int F2_ROS_COMMAND     = 016u << 12;
 static const int          HALFWORD_BITS      = 16;
 static const int          KSEC_START_AT      = 4;
 static const int          KSEC_TASK_AT       = 040;
@@ -838,5 +839,36 @@ TEST_CASE("AltoHardware restored from a snapshot with its Trident board connecte
   restored.run(laterCycles);
   CHECK(restoredMemory.read(01000) == 0123);
   CHECK(restoredMemory.read(01001) == 0456);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("AltoHardware registers every event it schedules, the Orbit's refresh timer and the Dover's line sync too: with the Trident board and the Orbit connected, and task 1 sending the Dover a PrintRequest with OrbitROSCommand, a snapshot taken in the Dover's cold-start cycle round-trips, and the restored machine runs on as the one saved, through CS-5(1) (Orbit guide 1.5, 1.9, 2.4, 3.2)") {
+  const unsigned short            printRequest = 060001;
+  const unsigned short            printers     = 4;
+  const int                       savedCycles  = 1000000;
+  const int                       laterCycles  = 6000000;
+  MicroInstructionMemoryFake      microcode;
+  const AllOnesConstantMemoryFake constants;
+  IOAreaFake                      devices;
+  XMMainMemory                    savedMemory(&devices);
+  XMMainMemory                    restoredMemory(&devices);
+  storeOrbitStart(&microcode, fromR(R_WORD) | F2_ROS_COMMAND | ORBIT_START_AT);
+  AltoHardware saved(&microcode, &constants, &savedMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware restored(&microcode, &constants, &restoredMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  saved.connectTrident();
+  saved.connectOrbit();
+  restored.connectTrident();
+  restored.connectOrbit();
+  saved.loadableRegisters().loadR(R_PRINTERS, printers);
+  saved.loadableRegisters().loadR(R_WORD, printRequest);
+  saved.run(savedCycles);
+  REQUIRE(saved.processor().currentTask() == Task::ORBIT);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.clock()->cycles() == savedCycles);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  saved.run(laterCycles);
+  restored.run(laterCycles);
+  CHECK_FALSE(restored.isHalted());
+  CHECK(restored.clock()->cycles() == saved.clock()->cycles());
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }
