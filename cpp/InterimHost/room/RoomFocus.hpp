@@ -18,6 +18,8 @@ private:
   NoMachine                            _noMachine;
   FocusableMachine*                    _focused;
 
+  bool isRoomOfOne() const;
+
   void focusOn(FocusableMachine* machine);
 
 public:

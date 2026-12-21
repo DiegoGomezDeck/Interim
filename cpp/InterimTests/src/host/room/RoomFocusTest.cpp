@@ -95,3 +95,12 @@ TEST_CASE("RoomFocus back in the overview from the second Alto of a room of two 
   CHECK_FALSE(first.isHeardThrough(&speaker));
   CHECK_FALSE(second.isHeardThrough(&speaker));
 }
+
+TEST_CASE("RoomFocus starts a room of one Alto focused on it, so a run plays as it does alone: the Alto takes the host's input and is heard") {
+  FocusableMachineSpy only;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  typeInto(&focus);
+  CHECK_FALSE(isIdle(&only));
+  CHECK(only.isHeardThrough(&speaker));
+}

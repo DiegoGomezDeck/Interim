@@ -8,6 +8,9 @@ RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* 
   _noMachine(),
   _focused(&_noMachine)
 {
+  if (isRoomOfOne()) {
+    focus(0);
+  }
 }
 
 void RoomFocus::focus(int machine) {
@@ -16,6 +19,10 @@ void RoomFocus::focus(int machine) {
 
 void RoomFocus::overview() {
   focusOn(&_noMachine);
+}
+
+bool RoomFocus::isRoomOfOne() const {
+  return _machines.size() == 1;
 }
 
 void RoomFocus::focusOn(FocusableMachine* machine) {
