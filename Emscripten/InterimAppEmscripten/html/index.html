@@ -32,6 +32,15 @@
       #runsToggle[hidden] { display: none; }
       #runsStatus:empty { display: none; }
       #runsStatus { color: var(--danger); white-space: pre-line; }
+      @media (max-width: 700px), (max-height: 500px) {
+        main { padding: 12px; }
+        .intro { margin-bottom: 12px; }
+        #runs { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+        #runs > li { flex-direction: row; }
+        #runs .thumbnail { flex: none; align-self: flex-start; width: 72px; aspect-ratio: 3 / 4; border-bottom: 0; border-right: 1px solid var(--border); font-size: 11px; text-align: center; }
+        #runs .body { min-width: 0; padding: 10px 12px; }
+        .toggle { margin-top: 12px; }
+      }
     </style>
   </head>
   <body>

@@ -1166,6 +1166,17 @@ function fourByThree(box) {
   return Math.abs(box.width * 3 - box.height * 4) <= 4;
 }
 
+const SMALL_THUMBNAIL_PIXELS = 96;
+
+function thumbnailsBesideTheirTitles(rows) {
+  const border = 1;
+  return rows.every(({ card, thumbnail, title }) => thumbnail.left - card.left <= border && thumbnail.top - card.top <= border && title.left >= thumbnail.right && title.top < thumbnail.bottom);
+}
+
+function threeByFour(box) {
+  return Math.abs(box.width * 4 - box.height * 3) <= 4;
+}
+
 async function launcherBoxesAt(browser, origin, width, routes) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   const page    = await context.newPage();
@@ -1191,10 +1202,10 @@ async function testLauncherShowsTheRunsAsAGridOfCards(report, browser, origin) {
         && sameSize(cards.map(card => card.thumbnail)) && cards.every(card => card.card.width === cards[0].card.width)
         && thumbnailsOnTopOfTheirCards(cards) && fourByThree(cards[0].thumbnail) && !wide.boxes.overflows, JSON.stringify(wide.boxes));
   const narrow = await launcherBoxesAt(browser, origin, 390, routes);
-  const column = narrow.boxes.cards;
-  report.check('app: on a phone-wide window the launcher shows its cards in one column, each thumbnail on top of its own card, with no sideways scrolling',
-        column.length === 5 && column.every((card, index) => card.card.left === column[0].card.left && (index === 0 || card.card.top >= column[index - 1].card.bottom))
-        && thumbnailsOnTopOfTheirCards(column) && !narrow.boxes.overflows, JSON.stringify(narrow.boxes));
+  const rows   = narrow.boxes.cards;
+  report.check('app: on a phone-wide window the launcher shows its runs as a list of rows, one under the other, each with a small thumbnail in the 3:4 of the whole Alto screen beside its title, with no sideways scrolling',
+        rows.length === 5 && rows.every((row, index) => row.card.left === rows[0].card.left && (index === 0 || row.card.top >= rows[index - 1].card.bottom))
+        && thumbnailsBesideTheirTitles(rows) && sameSize(rows.map(row => row.thumbnail)) && threeByFour(rows[0].thumbnail) && rows[0].thumbnail.width <= SMALL_THUMBNAIL_PIXELS && !narrow.boxes.overflows, JSON.stringify(narrow.boxes));
   report.check('app: no page errors', wide.errors.length === 0 && narrow.errors.length === 0, JSON.stringify(wide.errors.concat(narrow.errors)));
 }
 
