@@ -83,6 +83,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the emulator's thread writes a `ResamplingAudioSink` and an audio device's thread renders it, in the blocks the
   device asks for, one at a time), for a host whose device pulls its frames on a thread of its own, as iOS's
   `AVAudioEngine` does; the web's `ScriptProcessorNode` runs on the page's thread and needs no lock.
+  `AudioSampleBatch` keeps the samples an Alto writes, each with its cycle, until cleared: a Web Worker running a
+  room's focused Alto sends them to the page at the end of each frame, and the page writes them into its
+  `ResamplingAudioSink`.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the manual's title of each task), `ActivityJSON` (one frame
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
