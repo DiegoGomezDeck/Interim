@@ -22,6 +22,11 @@ TEST_CASE("MicrocodeNames names the standard tasks as manual appendix D does, an
   CHECK(MicrocodeNames::task(Task::UNUSED_6)  == "unused");
 }
 
+TEST_CASE("MicrocodeNames names the Trident tasks TRIDENT OUT and TRIDENT IN, for the microcode's TASK 03 - SERVICE OF OUTPUT FIFO and TASK 17 - SERVICE OF INPUT FIFO, as PARC gave them no mnemonic") {
+  CHECK(MicrocodeNames::task(Task::TRIDENT_OUTPUT) == "TRIDENT OUT");
+  CHECK(MicrocodeNames::task(Task::TRIDENT_INPUT)  == "TRIDENT IN");
+}
+
 TEST_CASE("MicrocodeNames names the emulator F1s as manual 2.1, 8.1 and appendix A do, writing <- for the arrow, and the unused F1 14 in octal") {
   CHECK(MicrocodeNames::f1(Task::EMULATOR, SpecialFunction1::TASK_SPECIFIC_10) == "SWMODE");
   CHECK(MicrocodeNames::f1(Task::EMULATOR, SpecialFunction1::TASK_SPECIFIC_11) == "WRTRAM");

@@ -1728,6 +1728,11 @@ async function testAppConnectsATridentBoardForARunWithTridentDrives(report, brow
   const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
   const halt      = await page.evaluate(() => window.interimHalt);
   report.check('app: with a Trident board, runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify(halt));
+  const tridentTasks = await page.evaluate(() => ['TRIDENT OUT', 'TRIDENT IN'].map(task => {
+    const name = document.querySelector('#activityTasks [data-task="' + task + '"] .name');
+    return name === null ? null : name.textContent + ': ' + name.title;
+  }));
+  report.check('app: with a Trident board, the activity panel shows the Trident tasks by name, in the disk group', JSON.stringify(tridentTasks) === JSON.stringify(['TRIDENT OUT: Trident output task (disk)', 'TRIDENT IN: Trident input task (disk)']), JSON.stringify(tridentTasks));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }

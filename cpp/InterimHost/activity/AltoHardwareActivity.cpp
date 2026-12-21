@@ -1,6 +1,7 @@
 #include "AltoHardwareActivity.hpp"
 
 #include "activity/TaskTitle.hpp"
+#include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
 
 
@@ -13,7 +14,8 @@ AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _countingPacks(),
   _countingSink(NULL),
   _frameStartCycles(0),
-  _frameStartNovaPC(0)
+  _frameStartNovaPC(0),
+  _isTridentConnected(false)
 {
   countEveryTaskButTheEmulator();
   startFrame();
@@ -49,6 +51,7 @@ void AltoHardwareActivity::loadPack(DiskUnit unit, DiskPack* pack) {
 
 void AltoHardwareActivity::connectTrident() {
   _alto->connectTrident();
+  _isTridentConnected = true;
   count(Task::TRIDENT_OUTPUT);
   count(Task::TRIDENT_INPUT);
 }
@@ -75,7 +78,11 @@ int AltoHardwareActivity::taskCycles(Task task) const {
 }
 
 bool AltoHardwareActivity::isShown(Task task) const {
-  return TaskTitle::isNamed(task) || taskCycles(task) > 0;
+  return hasBoardFor(task) || taskCycles(task) > 0;
+}
+
+bool AltoHardwareActivity::hasBoardFor(Task task) const {
+  return MicrocodeNames::isTrident(task) ? _isTridentConnected : TaskTitle::isNamed(task);
 }
 
 int AltoHardwareActivity::emulatorMPC() const {

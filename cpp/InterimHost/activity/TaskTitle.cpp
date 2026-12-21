@@ -12,6 +12,8 @@ std::string TaskTitle::of(Task task) {
   switch (task) {
     case Task::EMULATOR:
       return "emulator";
+    case Task::TRIDENT_OUTPUT:
+      return "Trident output";
     case Task::KSEC:
       return "disk sector";
     case Task::ETHER:
@@ -30,6 +32,8 @@ std::string TaskTitle::of(Task task) {
       return "parity";
     case Task::KWD:
       return "disk word";
+    case Task::TRIDENT_INPUT:
+      return "Trident input";
     default:
       return "task " + Octal::text((int) task);
   }

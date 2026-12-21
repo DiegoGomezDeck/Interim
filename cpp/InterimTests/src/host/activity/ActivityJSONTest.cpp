@@ -87,3 +87,18 @@ TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in 
   alto.taskSpecificFunctions(Task::UNUSED_6)->executing();
   CHECK(ActivityJSON::of(activity, RUNNING).find("{\"name\":\"KSEC\",\"title\":\"disk sector\",\"cycles\":0},{\"name\":\"unused\",\"title\":\"task 6\",\"cycles\":1},{\"name\":\"ETHER\"") != std::string::npos);
 }
+
+TEST_CASE("ActivityJSON writes the Trident tasks by name and title, in task order, on an Alto with the Trident board, even while they are idle") {
+  const NOPMicroInstructionMemoryFake microcode;
+  const ZeroConstantMemoryFake        constants;
+  InputDevices                        devices;
+  AudioDAC                            dac(&devices);
+  XMMainMemory                        mainMemory(&dac);
+  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareActivity                activity(&alto);
+  activity.connectTrident();
+  alto.run(CYCLES);
+  const std::string json = ActivityJSON::of(activity, RUNNING);
+  CHECK(json.find("{\"name\":\"TRIDENT OUT\",\"title\":\"Trident output\",\"cycles\":0},{\"name\":\"KSEC\"") != std::string::npos);
+  CHECK(json.find("{\"name\":\"KWD\",\"title\":\"disk word\",\"cycles\":0},{\"name\":\"TRIDENT IN\",\"title\":\"Trident input\",\"cycles\":0}]") != std::string::npos);
+}

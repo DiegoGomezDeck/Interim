@@ -170,3 +170,22 @@ TEST_CASE("AltoHardwareActivity loads a Trident pack into a drive of the Trident
   CHECK(alto.processor().currentTask()                          == Task::TRIDENT_OUTPUT);
   CHECK((alto.processor().registers().l() & NOT_ON_LINE_OR_READY) == 0);
 }
+
+TEST_CASE("AltoHardwareActivity shows the Trident tasks always on an Alto with the Trident board, and on one without it only once they ran") {
+  const NOPMicroInstructionMemoryFake microcode;
+  const ZeroConstantMemoryFake        constants;
+  InputDevices                        devices;
+  AudioDAC                            dac(&devices);
+  XMMainMemory                        mainMemory(&dac);
+  AltoHardware                        withTrident(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardware                        withoutTrident(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareActivity                withTridentActivity(&withTrident);
+  AltoHardwareActivity                withoutTridentActivity(&withoutTrident);
+  withTridentActivity.connectTrident();
+  CHECK(withTridentActivity.isShown(Task::TRIDENT_OUTPUT));
+  CHECK(withTridentActivity.isShown(Task::TRIDENT_INPUT));
+  CHECK_FALSE(withoutTridentActivity.isShown(Task::TRIDENT_OUTPUT));
+  CHECK_FALSE(withoutTridentActivity.isShown(Task::TRIDENT_INPUT));
+  withoutTrident.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();
+  CHECK(withoutTridentActivity.isShown(Task::TRIDENT_INPUT));
+}

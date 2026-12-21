@@ -33,10 +33,13 @@ private:
   CountingAudioSink*                          _countingSink;
   long long                                   _frameStartCycles;
   int                                         _frameStartNovaPC;
+  bool                                        _isTridentConnected;
 
   void countEveryTaskButTheEmulator();
 
   void count(Task task);
+
+  bool hasBoardFor(Task task) const;
 
 public:
   explicit AltoHardwareActivity(AltoHardware* alto);

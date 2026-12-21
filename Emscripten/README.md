@@ -347,9 +347,10 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   `ActivityJSON` to `Module.onAltoActivity` (one call a frame), and calls `startFrame()`, the one modifier: every other method is a query.
 - **What it shows:**
   - Running / Halted (`Alto::isHalted`).
-  - A bar of the frame's cycles by group (emulator, disk = KSEC + KWD, Ethernet, memory refresh = MRT, display = DWT +
-    DHT + DVT + CURT, other) and each task's cycles by its microcode name (`MicrocodeNames::task`), the manual's title on
-    hover. An unused task appears only when it ran.
+  - A bar of the frame's cycles by group (emulator, disk = KSEC + KWD + TRIDENT OUT + TRIDENT IN, Ethernet, memory
+    refresh = MRT, display = DWT + DHT + DVT + CURT, other) and each task's cycles by its microcode name
+    (`MicrocodeNames::task`), the manual's title on hover. The Trident tasks 3 and 17B appear on a run with the Trident
+    board; an unused task appears only when it ran.
   - The emulator's MPC (`Processor::mpc`) and the Nova PC, R6 (`$PC $R6` in AltoCode24.mu; ContrAlto 2's debugger reads
     `R[6]`), in octal; "moving" lights when the PC changed during the frame. Microcode loaded in the control RAM may use
     R6 for something else.
