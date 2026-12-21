@@ -19,7 +19,7 @@ public at any time.
 | `restricted/disks/` | Diablo and Trident images from ContrAlto 2, alto_files, bitsavers, the LCM and GitHub, and packs built from the CHM archive | Xerox/PARC software: private use, never redistributed |
 | `restricted/microcode/` | Alto microcode sources, via alto_files | Xerox material: private use |
 | `restricted/chm/` | Computer History Museum Xerox Alto file system archive, via alto_files | CHM terms: private individuals and non-profit institutions only |
-| `restricted/bitsavers/` | bitsavers.org firmware, disk images and tools via alto_files; schematics and manuals from bitsavers' mirror on archive.org | no license stated: private use |
+| `restricted/bitsavers/` | bitsavers.org firmware, disk images, tools and the Ethernet boot files of 11 games (`Alto_Netboot_Files.zip`) via alto_files; schematics and manuals from bitsavers' mirror on archive.org | no license stated: private use |
 | `restricted/contralto2/` | ROMs and disks bundled with ContrAlto 2 | the BSD-3 license covers ContrAlto's code, not the Xerox material it bundles |
 | `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
 | `restricted/screenshots/` | Saved by hand from the web host, one PNG per run | ours, but they show Xerox software: private use |

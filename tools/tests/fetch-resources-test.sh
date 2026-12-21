@@ -258,6 +258,19 @@ runPlaceBitsaversDocuments() {
    PATH="${FAKE_BIN}:${PATH}" bash -c 'source "$1"; place_bitsavers_documents' runPlaceBitsaversDocuments "${SANDBOX}/tools/fetch-resources.sh"
 }
 
+runPlaceMirrors() {
+   bash -c 'source "$1"; place_mirrors' runPlaceMirrors "${SANDBOX}/tools/fetch-resources.sh"
+}
+
+installFakeMirrors() {
+   local alto_files="${SANDBOX}/resources/.cache/alto_files" contralto2="${SANDBOX}/resources/.cache/Contralto2"
+   mkdir -p "${alto_files}/chm" "${alto_files}/microcode" "${alto_files}/bitsavers/simulator/salto" \
+      "${alto_files}/bitsavers/firmware" "${alto_files}/bitsavers/disk_images" "${alto_files}/bitsavers/tools" \
+      "${contralto2}/ContraltoLib/ROM" "${contralto2}/Contralto/Disks"
+   echo "the Ethernet boot files of 11 games" > "${alto_files}/bitsavers/Alto_Netboot_Files.zip"
+   touch "${contralto2}/LICENSE"
+}
+
 runWriteManifest() {
    bash -c 'source "$1"; write_manifest' runWriteManifest "${SANDBOX}/tools/fetch-resources.sh"
 }
@@ -748,5 +761,10 @@ echo "a file the patch added" > "${CHECKOUT}/Patched.cs"
 runFetchRepository "file://${PINNED_REPOSITORY}" "${PINNED_COMMIT}" "${CHECKOUT}" > /dev/null 2>&1 || true
 assertEquals "$(cat "${CHECKOUT}/CPU.cs" 2>&1)" "the pinned source" "fetch_repository restores a checkout at its pinned commit whose files were changed by hand"
 assertMissing "${CHECKOUT}/Patched.cs" "fetch_repository removes the files added by hand to a checkout at its pinned commit"
+
+installFakeMirrors
+runPlaceMirrors > /dev/null 2>&1 || true
+assertEquals "$(cat "${RESTRICTED}/bitsavers/Alto_Netboot_Files.zip" 2>&1)" "the Ethernet boot files of 11 games" "place_mirrors places the bitsavers Alto_Netboot_Files.zip in restricted/bitsavers"
+assertContains "$(cat "${ROOT}/resources/MANIFEST.sha256")" "92bba1fbaab054990e92190f3390f1dd065b08e2bf5c2ab471c3a2f16c8f9fa2  restricted/bitsavers/Alto_Netboot_Files.zip" "resources/MANIFEST.sha256 records the bitsavers Alto_Netboot_Files.zip"
 
 [ "${FAILURES}" -eq 0 ]

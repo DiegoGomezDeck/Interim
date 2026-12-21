@@ -92,6 +92,7 @@ place_mirrors() {
   copy_tree "$ALTO_FILES/bitsavers/firmware" "$RESTRICTED/bitsavers/firmware"
   copy_tree "$ALTO_FILES/bitsavers/disk_images" "$RESTRICTED/bitsavers/disk_images"
   copy_tree "$ALTO_FILES/bitsavers/tools" "$RESTRICTED/bitsavers/tools"
+  cp "$ALTO_FILES/bitsavers/Alto_Netboot_Files.zip" "$RESTRICTED/bitsavers/Alto_Netboot_Files.zip"
   copy_tree "$ALTO_FILES/microcode" "$RESTRICTED/microcode"
   copy_tree "$CONTRALTO2/ContraltoLib/ROM" "$RESTRICTED/contralto2/ROM"
   copy_tree "$CONTRALTO2/Contralto/Disks" "$RESTRICTED/contralto2/Disks"
