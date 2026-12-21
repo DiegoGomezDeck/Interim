@@ -10,6 +10,7 @@
 #include "display/DHTFunctions.hpp"
 #include "display/DVTFunctions.hpp"
 #include "display/DWTFunctions.hpp"
+#include "display/DisplayTaskFunctions.hpp"
 #include "display/DisplayController.hpp"
 #include "display/MRTFunctions.hpp"
 #include "microcode/Task.hpp"
@@ -69,27 +70,33 @@ TEST_CASE("The display tasks' task-specific F2s have the codes of the manual's a
   CHECK((int) CURTFunctions::LOAD_CSR == 011);
 }
 
-TEST_CASE("Display task functions emulate their own F2s and BLOCK, and refuse task-specific F1s, task-specific bus sources and the F2s they do not define") {
-  DisplayFunctionsRig rig;
-  DWTFunctions        dwt(&rig.controller);
-  DHTFunctions        dht(&rig.controller);
-  DVTFunctions        dvt(&rig.controller);
-  CURTFunctions       curt(&rig.controller);
-  MRTFunctions        mrt(&rig.controller);
+TEST_CASE("Display task functions run the task-specific bus sources, F1s and F2s their tasks do not define as nothing, as the display board decodes only F2=10' and F2=11' with DVTAC', DHTAC' or CURTAC', the control board DDR<- only with DWTAC', and the boards that drive BS 3 and 4 or decode F1 10B-17B only for their own tasks (216339G sheet 9 a50a, a50d, a58c, sheet 11 a50b; 218094B sheet 13 U18; 216389H sheet 17 A57, A3; 216323E sheet 6, sheet 8 @40), where Interim halted: the bus is left undriven, all ones, F1 does nothing, and F2 ORs nothing onto NEXT") {
+  const unsigned short   lowRes    = 0100000;
+  const unsigned short   allOnes   = 0177777;
+  const SpecialFunction1 f1s[8]    = {SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction1::TASK_SPECIFIC_11, SpecialFunction1::TASK_SPECIFIC_12, SpecialFunction1::TASK_SPECIFIC_13, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction1::TASK_SPECIFIC_15, SpecialFunction1::TASK_SPECIFIC_16, SpecialFunction1::TASK_SPECIFIC_17};
+  const BusSource        bss[2]    = {BusSource::TASK_SPECIFIC_3, BusSource::TASK_SPECIFIC_4};
+  DisplayFunctionsRig    rig;
+  DWTFunctions           dwt(&rig.controller);
+  DHTFunctions           dht(&rig.controller);
+  DVTFunctions           dvt(&rig.controller);
+  CURTFunctions          curt(&rig.controller);
+  MRTFunctions           mrt(&rig.controller);
+  DisplayTaskFunctions*  tasks[5]  = {&dwt, &dht, &dvt, &curt, &mrt};
+  for (DisplayTaskFunctions* task : tasks) {
+    for (const BusSource bs : bss) {
+      CHECK(task->isEmulated(instruction(bs, SpecialFunction1::NONE, SpecialFunction2::NONE)));
+      CHECK(task->executeBS(instruction(bs, SpecialFunction1::NONE, SpecialFunction2::NONE), &rig.registers) == allOnes);
+    }
+    for (const SpecialFunction1 f1 : f1s) {
+      CHECK(task->isEmulated(instruction(BusSource::READ_R, f1, SpecialFunction2::NONE)));
+      task->executeF1(f1, allOnes);
+    }
+    CHECK(task->isEmulated(f2Instruction(SpecialFunction2::TASK_SPECIFIC_17)));
+    CHECK(task->executeF2(f2Instruction(SpecialFunction2::TASK_SPECIFIC_17), lowRes, &rig.registers) == NO_MODIFIER);
+  }
+  CHECK(dht.executeF2(f2Instruction(SpecialFunction2::TASK_SPECIFIC_12), lowRes, &rig.registers) == NO_MODIFIER);
+  CHECK(mrt.executeF2(f2Instruction(SpecialFunction2::TASK_SPECIFIC_10), lowRes, &rig.registers) == NO_MODIFIER);
   CHECK(dwt.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::BLOCK, DWTFunctions::LOAD_DDR)));
-  CHECK_FALSE(dwt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_11)));
-  CHECK(dht.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::LOAD_MAR, DHTFunctions::EVENFIELD)));
-  CHECK(dht.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::BLOCK, DHTFunctions::SETMODE)));
-  CHECK_FALSE(dht.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_12)));
-  CHECK(dvt.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::NONE, DVTFunctions::EVENFIELD)));
-  CHECK_FALSE(dvt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_11)));
-  CHECK(curt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::TASK, CURTFunctions::LOAD_XPREG)));
-  CHECK(curt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, CURTFunctions::LOAD_CSR)));
-  CHECK_FALSE(curt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_12)));
-  CHECK(mrt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::BLOCK, SpecialFunction2::BUS)));
-  CHECK_FALSE(mrt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_10)));
-  CHECK_FALSE(mrt.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction2::NONE)));
-  CHECK_FALSE(dwt.isEmulated(instruction(BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE)));
 }
 
 TEST_CASE("Display task functions read R by the instruction's RSELECT") {

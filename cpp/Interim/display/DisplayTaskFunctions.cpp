@@ -1,6 +1,6 @@
 #include "DisplayTaskFunctions.hpp"
 
-#include <stdexcept>
+#include "cpu/Bus.hpp"
 
 
 DisplayTaskFunctions::DisplayTaskFunctions(DisplayController* controller, Task task) :
@@ -10,7 +10,7 @@ DisplayTaskFunctions::DisplayTaskFunctions(DisplayController* controller, Task t
 }
 
 bool DisplayTaskFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && (!instruction.hasTaskSpecificF2() || definesF2(instruction.f2()));
+  return true;
 }
 
 int DisplayTaskFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
@@ -18,7 +18,7 @@ int DisplayTaskFunctions::rsel(const MicroInstruction& instruction, const Regist
 }
 
 unsigned short DisplayTaskFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
-  throw std::logic_error("the display tasks define no task-specific bus source");
+  return Bus::UNDRIVEN;
 }
 
 unsigned short DisplayTaskFunctions::busAND(const MicroInstruction& instruction) {
@@ -26,11 +26,18 @@ unsigned short DisplayTaskFunctions::busAND(const MicroInstruction& instruction)
 }
 
 void DisplayTaskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  throw std::logic_error("the display tasks define no task-specific F1");
 }
 
 int DisplayTaskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
-  return executeDefinedF2(instruction, bus);
+  return definesF2(instruction.f2()) ? executeDefinedF2(instruction, bus) : NO_MODIFIER;
+}
+
+bool DisplayTaskFunctions::definesF2(SpecialFunction2 f2) const {
+  return false;
+}
+
+int DisplayTaskFunctions::executeDefinedF2(const MicroInstruction& instruction, unsigned short bus) {
+  return NO_MODIFIER;
 }
 
 bool DisplayTaskFunctions::replacesLoadR(const MicroInstruction& instruction) const {

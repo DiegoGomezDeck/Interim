@@ -23,9 +23,9 @@ protected:
 
   DisplayController* const _controller;
 
-  virtual bool definesF2(SpecialFunction2 f2) const = 0;
+  virtual bool definesF2(SpecialFunction2 f2) const;
 
-  virtual int executeDefinedF2(const MicroInstruction& instruction, unsigned short bus) = 0;
+  virtual int executeDefinedF2(const MicroInstruction& instruction, unsigned short bus);
 
   void removeWakeup();
 
