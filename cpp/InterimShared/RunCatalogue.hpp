@@ -16,8 +16,6 @@ private:
   std::vector<Run>         _runs;
   std::vector<std::string> _problems;
 
-  static std::vector<std::string> runFiles(const RunFolder* folder);
-
   static bool isRunFile(const std::string& fileName);
 
   void addAll(const RunFolder* folder, const std::vector<std::string>& fileNames);
@@ -28,6 +26,8 @@ private:
 
 public:
   explicit RunCatalogue(const RunFolder* folder);
+
+  static std::vector<std::string> catalogueFiles(const RunFolder* folder);
 
   int size() const;
 

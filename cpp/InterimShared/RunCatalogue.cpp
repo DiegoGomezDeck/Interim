@@ -15,7 +15,7 @@ RunCatalogue::RunCatalogue(const RunFolder* folder) :
   _problems()
 {
   try {
-    addAll(folder, runFiles(folder));
+    addAll(folder, catalogueFiles(folder));
   }
   catch (const std::exception& unlisted) {
     _problems.push_back(unlisted.what());
@@ -28,7 +28,7 @@ void RunCatalogue::addAll(const RunFolder* folder, const std::vector<std::string
   }
 }
 
-std::vector<std::string> RunCatalogue::runFiles(const RunFolder* folder) {
+std::vector<std::string> RunCatalogue::catalogueFiles(const RunFolder* folder) {
   const std::vector<std::string> fileNames = folder->fileNames();
   std::vector<std::string>       runs;
   for (int index = 0; index < SharedConversions::toInt(fileNames.size()); index++) {
