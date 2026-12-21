@@ -175,19 +175,22 @@ void TridentController::outputWordTime(long long skew) {
     endWrite();
     return;
   }
-  const bool           wasWriting = _writing;
-  const bool           isTag      = _output.isTag();
-  const unsigned short word       = _output.take();
+  const bool           wasTransferring = _reading || _writing;
+  const bool           wasWriting      = _writing;
+  const bool           isTag           = _output.isTag();
+  const unsigned short word            = _output.take();
   if (!isTag) {
-    takeData(word);
+    takeData(word, skew);
   } else if (!_reading && !_writing) {
     executeTag(word);
   }
   if (_output.isEmpty()) {
     _waitingForEmpty = false;
   }
-  if (!wasWriting && _writing) {
+  if (!wasTransferring && _writing) {
     _scheduler->schedule(&_outputWordTime, wordsToCount(writeGapWords()) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+  } else if (!wasTransferring && _reading) {
+    _scheduler->schedule(&_outputWordTime, wordsToCount(startBitGapWords()) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
   } else if (wasWriting && !_writing) {
     _scheduler->schedule(&_outputWordTime, wordsToCount(ECC_WORDS) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
   } else if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
@@ -200,14 +203,25 @@ int TridentController::writeGapWords() const {
   return _record == 0 ? FIRST_WRITE_GAP_WORDS : NEXT_WRITE_GAP_WORDS;
 }
 
+int TridentController::startBitGapWords() const {
+  const int readGapWords = _record == 0 ? FIRST_READ_GAP_WORDS : NEXT_READ_GAP_WORDS;
+  return readGapWords > writeGapWords() ? readGapWords : writeGapWords();
+}
+
 int TridentController::wordsToCount(int gapWords) const {
   return gapWords + 1;
 }
 
-void TridentController::takeData(unsigned short word) {
+int TridentController::wordsToTheFirstDataWord() const {
+  return 2;
+}
+
+void TridentController::takeData(unsigned short word, long long skew) {
   if (_reading) {
     _readWords   = word - 1;
     _readCounted = true;
+    _readWordTime.connect(this);
+    _scheduler->reschedule(&_readWordTime, wordsToTheFirstDataWord() * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
   } else if (_writing && !_writeCounted) {
     _writeWords   = word - 1;
     _writeCounted = true;
@@ -306,8 +320,6 @@ void TridentController::startRead() {
   _readIndex     = 0;
   _comparedWords = 0;
   _compareDone   = false;
-  _readWordTime.connect(this);
-  _scheduler->reschedule(&_readWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
 }
 
 void TridentController::readWordTime(long long skew) {

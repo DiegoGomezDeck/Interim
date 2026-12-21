@@ -111,9 +111,13 @@ private:
 
   int writeGapWords() const;
 
+  int startBitGapWords() const;
+
   int wordsToCount(int gapWords) const;
 
-  void takeData(unsigned short word);
+  int wordsToTheFirstDataWord() const;
+
+  void takeData(unsigned short word, long long skew);
 
   void startWrite();
 
@@ -137,6 +141,8 @@ public:
   static const int ECC_WORDS             = 4;
   static const int FIRST_WRITE_GAP_WORDS = 22;
   static const int NEXT_WRITE_GAP_WORDS  = 7;
+  static const int FIRST_READ_GAP_WORDS  = 22;
+  static const int NEXT_READ_GAP_WORDS   = 7;
 
   TridentController(Scheduler* scheduler, PriorityEncoder* wakeups);
 

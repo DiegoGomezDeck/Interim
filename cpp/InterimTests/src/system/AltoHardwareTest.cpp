@@ -401,7 +401,7 @@ TEST_CASE("AltoHardware reads a Trident sector's header with hand-written microc
   alto.loadableRegisters().loadR(7, 3);
   alto.loadableRegisters().loadR(010, 01000);
   alto.loadableRegisters().loadR(011, 01001);
-  alto.run(200);
+  alto.run(500);
   CHECK_FALSE(alto.isHalted());
   CHECK(mainMemory.read(01000) == 0123);
   CHECK(mainMemory.read(01001) == 0456);
@@ -731,8 +731,8 @@ TEST_CASE("AltoHardware restored from a snapshot runs on as the one saved: its p
 TEST_CASE("AltoHardware restored from a snapshot with its Trident board connected runs on as the one saved: the Trident's read under way, its FIFOs, its events waiting and the words task 17B stores, and the host address its Ethernet answers with") {
   const TridentReadMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake             constants;
-  const int                                   savedCycles = 30;
-  const int                                   laterCycles = 170;
+  const int                                   savedCycles = 270;
+  const int                                   laterCycles = 230;
   IOAreaFake                                  devices;
   XMMainMemory                                savedMemory(&devices);
   XMMainMemory                                restoredMemory(&devices);

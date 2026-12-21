@@ -250,7 +250,7 @@ TEST_CASE("TridentFunctions _KDTA, F2 6 (MD<-) with BS 2, ANDs a word taken from
   controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
-  run(scheduler, WORD_CYCLES + 6 * WORD_CYCLES);
+  run(scheduler, (TridentController::FIRST_READ_GAP_WORDS + 9) * WORD_CYCLES);
   CHECK(functions.busAND(microInstruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD)) == ALL_ONES);
   CHECK(functions.busAND(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD))   == 0123);
   CHECK(functions.busAND(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD))   == 0456);
