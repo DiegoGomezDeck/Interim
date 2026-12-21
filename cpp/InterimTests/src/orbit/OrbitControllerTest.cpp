@@ -3,6 +3,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "fakes/ROSAdapterFake.hpp"
 #include "microcode/Task.hpp"
+#include "orbit/JumperedROSCable.hpp"
 #include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
 #include "timing/Scheduler.hpp"
@@ -498,4 +499,22 @@ TEST_CASE("OrbitController's OrbitDeltaWC reads 0 after a RESET (OrbitTest doc, 
   orbit.fontData(rule);
   orbit.control(RESET);
   CHECK(orbit.deltaWC() == noWords);
+}
+
+TEST_CASE("OrbitController sends its ROS commands to, and reads the status of, a ROS cable connected in place of the adapter it was built with, as OrbitTest's jumper connector plugged into the adapter cable loops commands back (OrbitTest doc \"Adapter cable\", tests 2 and 3; Orbit guide 1.5 WHICH)") {
+  const unsigned short command          = 012345;
+  const int            commandNibble    = 0;
+  const int            complementNibble = 4;
+  const int            topNibbleShift   = 12;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  NoROSAdapter         adapter;
+  JumperedROSCable     jumpered;
+  OrbitController      orbit(&scheduler, &wakeups, &adapter);
+  orbit.connectROS(&jumpered);
+  orbit.rosCommand(command);
+  orbit.control(commandNibble << AUX_SHIFT);
+  CHECK((orbit.status() & NIBBLE) == command >> topNibbleShift);
+  orbit.control(complementNibble << AUX_SHIFT);
+  CHECK((orbit.status() & NIBBLE) == ((~command >> topNibbleShift) & NIBBLE));
 }

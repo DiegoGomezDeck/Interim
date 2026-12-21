@@ -34,7 +34,7 @@ private:
 
   Scheduler* const       _scheduler;
   PriorityEncoder* const _wakeups;
-  ROSInterface* const    _ros;
+  ROSInterface*          _ros;
   OrbitRefreshTimer      _refreshTimer;
   OrbitEIP               _eip;
   bool                   _run;
@@ -120,6 +120,8 @@ public:
   unsigned short outputData();
 
   void rosCommand(unsigned short word);
+
+  void connectROS(ROSInterface* ros);
 
 };
 

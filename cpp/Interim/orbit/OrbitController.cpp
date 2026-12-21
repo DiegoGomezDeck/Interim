@@ -204,6 +204,10 @@ unsigned short OrbitController::outputData() {
   return word;
 }
 
+void OrbitController::connectROS(ROSInterface* ros) {
+  _ros = ros;
+}
+
 void OrbitController::rosCommand(unsigned short word) {
   _ros->command(word);
 }
