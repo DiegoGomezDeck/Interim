@@ -16,6 +16,8 @@ static const size_t      CYCLES_DIGITS     = 6;
 static const size_t      SAMPLES_DIGITS    = CYCLES_DIGITS;
 static const size_t      MPC_DIGITS        = 4;
 static const size_t      NOVA_PC_DIGITS    = 6;
+static const size_t      CYLINDER_DIGITS   = 3;
+static const size_t      SECTOR_DIGITS     = 2;
 
 std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, bool halted) {
   std::vector<InfoLine> lines = {
@@ -76,7 +78,7 @@ std::string ActivityText::place(const DiabloLights& lights) {
   if (lights.cylinder() == DiskActivity::UNKNOWN) {
     return "loaded";
   }
-  return "cylinder " + std::to_string(lights.cylinder()) + SEPARATOR + "head " + std::to_string(lights.head()) + SEPARATOR + "sector " + std::to_string(lights.sector());
+  return "cylinder " + rightAligned(std::to_string(lights.cylinder()), CYLINDER_DIGITS) + SEPARATOR + "head " + std::to_string(lights.head()) + SEPARATOR + "sector " + rightAligned(std::to_string(lights.sector()), SECTOR_DIGITS);
 }
 
 std::string ActivityText::grouped(int number, size_t digitsWide) {

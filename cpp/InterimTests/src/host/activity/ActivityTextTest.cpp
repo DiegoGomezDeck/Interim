@@ -130,7 +130,7 @@ TEST_CASE("ActivityText shows each drive after the PCs, with no pack while none 
   CHECK(lines[8] == plain(InfoStyle::TEXT, "DP1: no pack"));
 }
 
-TEST_CASE("ActivityText shows a drive's lit lights, read, write and seek, and where its heads are, as the web panel does") {
+TEST_CASE("ActivityText shows a drive's lit lights, read, write and seek, and where its heads are, as the web panel does, each number as wide as a Diablo 44's largest so the words after it do not shift") {
   const bool   loaded       = true;
   const int    kwdCycles    = 10;
   const int    noKWDCycles  = 0;
@@ -143,9 +143,9 @@ TEST_CASE("ActivityText shows a drive's lit lights, read, write and seek, and wh
   DiskActivity writing;
   writing.wroteWord(cylinder, head, sector);
   CHECK(ActivityText::drive("DP0", DiabloLights(loaded, DiskActivity(), noKWDCycles)) == "DP0: loaded");
-  CHECK(ActivityText::drive("DP0", DiabloLights(loaded, reading, kwdCycles)) == "DP0 read seek: cylinder 12 · head 1 · sector 3");
-  CHECK(ActivityText::drive("DP1", DiabloLights(loaded, writing, kwdCycles)) == "DP1 write: cylinder 12 · head 1 · sector 3");
-  CHECK(ActivityText::drive("DP1", DiabloLights(loaded, reading, noKWDCycles)) == "DP1 seek: cylinder 12 · head 1 · sector 3");
+  CHECK(ActivityText::drive("DP0", DiabloLights(loaded, reading, kwdCycles)) == "DP0 read seek: cylinder " + FIGURE_SPACE + "12 · head 1 · sector " + FIGURE_SPACE + "3");
+  CHECK(ActivityText::drive("DP1", DiabloLights(loaded, writing, kwdCycles)) == "DP1 write: cylinder " + FIGURE_SPACE + "12 · head 1 · sector " + FIGURE_SPACE + "3");
+  CHECK(ActivityText::drive("DP1", DiabloLights(loaded, reading, noKWDCycles)) == "DP1 seek: cylinder " + FIGURE_SPACE + "12 · head 1 · sector " + FIGURE_SPACE + "3");
 }
 
 TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as wide as a full frame's cycles so the words after them do not shift") {
