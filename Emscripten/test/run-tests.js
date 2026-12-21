@@ -858,7 +858,7 @@ function testCommittedRunsMarkTheirCommands(report) {
   report.check('runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace', unmarked.length === 0, JSON.stringify(unmarked));
 }
 
-const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'breakout', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball-easy', 'Pinball', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
+const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'breakout', 'calculator', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball-easy', 'Pinball', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
 
 const ANIMATION_COMMANDS = ['12/18 1200', '@a', 'resume asmall.sv', '3+4`', 'for i to 4 (@ turn 90 go 100)`', '@ home erase`', 'for i to 120 (@ go i turn 89)`', 'to square size (:size. for i to 4 (@ go size turn 90))`', 'for j to 12 (square 80. @ turn 30)`', '"joe _ turtle`', 'joe turn 45 go 80 turn 90 go 80`', 'repeat (@ goto mx my)`'];
 
