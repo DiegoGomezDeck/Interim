@@ -11,6 +11,8 @@
 #include "input/MouseHand.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "system/Alto.hpp"
 #include "timing/CycleClock.hpp"
 
@@ -60,6 +62,12 @@ public:
   const FrameBuffer& frameBuffer() const;
 
   std::string writeScreen(const std::string& file) const;
+
+  void copyPacksTo(SpruceServerRun* run) const;
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

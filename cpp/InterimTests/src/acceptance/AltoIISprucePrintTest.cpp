@@ -4,6 +4,7 @@
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/SpruceServerRun.hpp"
 #include "input/AltoKey.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 
 #include <algorithm>
 #include <vector>
@@ -40,6 +41,32 @@ TEST_CASE("Spruce print align.press on spruce-server-1/-2, typed at the Executiv
   REQUIRE(sheets.count() == 2);
   CHECK(sheets.sha256(0) == "ea9c43a7f46c8192ade270b51a6006dc2060588961e2a42da11785bf691a4be2");
   CHECK(sheets.sha256(1) == "cd0a2d8602cba762c3067959c4d1b5e847792dd987037dd46d479c24b578fb04");
+  CHECK(sheets.cycle(1) - sheets.cycle(0) == PAGE_CYCLE);
+}
+
+TEST_CASE("Spruce print align.press on spruce-server-1/-2, saved to a snapshot at microcycle 213500000, half way through imaging the alignment cross, and restored in another run with copies of its packs, prints the same 2 sheets as the run saved would: the first at microcycle 216288246, the second one page cycle later, whose rasters hash as ContrAlto 2's, sha256 ea9c43a7... and cd0a2d86..., 4 scan-lines later (Orbit guide 2.1, 3.2; oracle ref-unpatched/spruce-align)" * doctest::skip(WITHOUT_SPRUCE_SERVER)) {
+  const int       savedCycle = 213500000;
+  const int       capCycle   = 230000000;
+  const long long firstSheet = 216288246;
+  SpruceServerRun saved(savedCycle);
+  HashedSheets    savedSheets(saved.clock(), CONTRALTO_ROWS_LATER);
+  saved.connectPageSink(&savedSheets);
+  saved.typeAt(EXECUTIVE_CYCLE, sprucePrintAlign());
+  saved.runUntil(savedCycle);
+  REQUIRE(savedSheets.count() == 0);
+  SpruceServerRun restored(capCycle);
+  HashedSheets    sheets(restored.clock(), CONTRALTO_ROWS_LATER);
+  restored.connectPageSink(&sheets);
+  saved.copyPacksTo(&restored);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.cycle() == savedCycle);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  runUntilPrinted(restored, sheets, 2, capCycle);
+  MESSAGE("Spruce printed " << sheets.count() << " sheets by microcycle " << restored.cycle());
+  REQUIRE(sheets.count() == 2);
+  CHECK(sheets.sha256(0) == "ea9c43a7f46c8192ade270b51a6006dc2060588961e2a42da11785bf691a4be2");
+  CHECK(sheets.sha256(1) == "cd0a2d8602cba762c3067959c4d1b5e847792dd987037dd46d479c24b578fb04");
+  CHECK(sheets.cycle(0) == firstSheet);
   CHECK(sheets.cycle(1) - sheets.cycle(0) == PAGE_CYCLE);
 }
 

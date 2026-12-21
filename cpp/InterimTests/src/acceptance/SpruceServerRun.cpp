@@ -2,6 +2,7 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/DiskPackCopy.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
@@ -93,4 +94,19 @@ void SpruceServerRun::playSchedules() {
   for (const std::unique_ptr<KeySchedule>& schedule : _schedules) {
     schedule->playUntil(_cycle);
   }
+}
+
+void SpruceServerRun::copyPacksTo(SpruceServerRun* run) const {
+  DiskPackCopy::copy(_pack1, &run->_pack1);
+  DiskPackCopy::copy(_pack2, &run->_pack2);
+}
+
+void SpruceServerRun::saveTo(SnapshotWriter* writer) const {
+  _alto.saveTo(writer);
+  writer->writeInt(_cycle);
+}
+
+void SpruceServerRun::restoreFrom(SnapshotReader* reader) {
+  _alto.restoreFrom(reader);
+  _cycle = reader->readInt();
 }
