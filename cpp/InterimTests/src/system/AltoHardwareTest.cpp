@@ -18,6 +18,7 @@
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
+#include "fakes/RefusingFunctionsFake.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
@@ -659,10 +660,12 @@ TEST_CASE("AltoHardware connects a ClockStopObserver to its processor, which rep
 
 TEST_CASE("AltoHardware halts when its processor refuses a microinstruction not emulated yet: it tells why, and its clock stops at the cycles it ran before") {
   const UnemulatedF2MicroInstructionMemoryFake microcode;
+  RefusingFunctionsFake                        refusing;
   const AllOnesConstantMemoryFake              constants;
   IOAreaFake                                   devices;
   XMMainMemory                                 mainMemory(&devices);
   AltoHardware                                 alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.connect(Task::EMULATOR, &refusing);
   alto.cycle();
   CHECK(!alto.isHalted());
   alto.cycle();
@@ -691,10 +694,12 @@ TEST_CASE("AltoHardware runs the cycles it is asked to, which its clock counts")
 
 TEST_CASE("AltoHardware runs no more cycles once halted, at what is not emulated yet") {
   const UnemulatedF2MicroInstructionMemoryFake microcode;
+  RefusingFunctionsFake                        refusing;
   const AllOnesConstantMemoryFake              constants;
   IOAreaFake                                   devices;
   XMMainMemory                                 mainMemory(&devices);
   AltoHardware                                 alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.connect(Task::EMULATOR, &refusing);
   alto.run(1000);
   CHECK(alto.isHalted());
   CHECK(alto.clock()->cycles() == 1);

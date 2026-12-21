@@ -7,8 +7,10 @@
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/EthernetCableSpy.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "fakes/RefusingFunctionsFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
+#include "microcode/Task.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/RealTimePacer.hpp"
@@ -210,8 +212,10 @@ TEST_CASE("InterimSession tells the host once that the Alto halted, why and at w
   const AltoIIXMSystem           system;
   const OneKRAMConfiguration     controlRAM;
   InterimSessionHostSpy          host;
+  RefusingFunctionsFake          refusing;
   InterimSession                 session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, &host);
   const std::vector<std::string> expected = { "frame", "activity", "frame", "activity halted", "halt", "frame", "activity halted" };
+  session.machine()->connect(Task::EMULATOR, &refusing);
   session.step();
   host.setNowMillis(FRAME_MILLIS);
   session.step();

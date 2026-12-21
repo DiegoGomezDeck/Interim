@@ -4,6 +4,7 @@
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "fakes/RefusingFunctionsFake.hpp"
 #include "input/AltoKey.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
@@ -29,7 +30,9 @@ TEST_CASE("Alto halts at what its microcode asks and is not emulated yet, tells 
   const PROMImagesFake       proms = AltoIIPROMImagesFake::refusing();
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
+  RefusingFunctionsFake      refusing;
   Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.machine()->connect(Task::EMULATOR, &refusing);
   alto.run(1000);
   CHECK(alto.isHalted());
   CHECK(alto.haltReason() == "task 0 (emulator) mpc 0: F2 17 not emulated yet");

@@ -19,6 +19,7 @@
 #include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/MouseSpy.hpp"
+#include "fakes/RefusingFunctionsFake.hpp"
 #include "fakes/SIOBoardSpy.hpp"
 #include "fakes/TaskSpecificFunctionsSpy.hpp"
 #include "memory/AltoIMainMemory.hpp"
@@ -1885,11 +1886,13 @@ TEST_CASE("Processor runs BLOCK, the task-specific F1s and F2s of a task no boar
 
 TEST_CASE("Processor tells, when it refuses a microinstruction, the task in octal and by name, the mpc of the microinstruction in octal and the refused field") {
   const int                  mi1061B = 01061;
+  RefusingFunctionsFake      refusing;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
   memory.store(mi1061B, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.connect(Task::EMULATOR, &refusing);
   processor.cycle();
   processor.cycle();
   CHECK(processor.haltReason() == "task 0 (emulator) mpc 1061: F2 17 not emulated yet");
@@ -1898,11 +1901,13 @@ TEST_CASE("Processor tells, when it refuses a microinstruction, the task in octa
 TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing: it keeps why, and cycles no more, its mpc and registers left as they were") {
   const int                  mi1061B = 01061;
   const unsigned short       zero    = 0;
+  RefusingFunctionsFake      refusing;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
   memory.store(mi1061B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, LOAD), MI_100B));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.connect(Task::EMULATOR, &refusing);
   processor.cycle();
   CHECK(!processor.isHalted());
   CHECK(processor.haltReason() == "");
@@ -2835,11 +2840,13 @@ TEST_CASE("Processor restored from a snapshot taken while a software boot holds 
 
 TEST_CASE("Processor restored from a snapshot of a halted Processor is halted, for the reason it halted") {
   const unsigned int         undefined = microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, KEEP);
+  RefusingFunctionsFake      refusing;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, undefined);
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    saved(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   Processor    restored(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  saved.connect(Task::EMULATOR, &refusing);
   saved.cycle();
   REQUIRE(saved.isHalted());
   SnapshotCopy::copy(saved, &restored);
