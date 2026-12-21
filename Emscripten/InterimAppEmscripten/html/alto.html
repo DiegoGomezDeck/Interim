@@ -64,7 +64,7 @@
     <header class="masthead">
       <h1 class="brand">Interim</h1>
       <a id="altoRuns" class="button" href="./">Runs…</a>
-      <div id="altoRunName"><span id="altoRun">none</span></div>
+      <div id="altoRunName"><span id="altoRun"><span id="altoRunTitle">none</span><span id="altoRunSystem"></span></span></div>
       <span class="spacer"></span>
       <button type="button" id="altoOpenRun" disabled>Open run…</button>
       <button type="button" id="altoScreenshot" disabled>Screenshot</button>
@@ -543,7 +543,8 @@
 
       function useRun(run) {
         chosenRun = run;
-        document.getElementById("altoRun").textContent         = run.name + ", " + run.system + ", " + run.controlRAM + " control RAM";
+        document.getElementById("altoRunTitle").textContent    = run.name;
+        document.getElementById("altoRunSystem").textContent   = ", " + run.system + ", " + run.controlRAM + " control RAM";
         Module.showMarkedText(document.getElementById("altoDescription"), run.description);
         Module.showMarkedText(document.getElementById("altoHelp"), run.help);
         useCommands(run.commands);
