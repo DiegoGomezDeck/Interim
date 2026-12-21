@@ -80,4 +80,5 @@ button:disabled { color: var(--faint); cursor: default; }
 
 @media (max-width: 700px), (max-height: 500px) {
   button, .button { min-height: 44px; }
+  .masthead { gap: 8px; padding: 6px 12px; }
 }

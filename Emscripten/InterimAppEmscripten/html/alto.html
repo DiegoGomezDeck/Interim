@@ -62,7 +62,16 @@
         #activityTasks { grid-template-columns: repeat(2, auto auto); }
       }
       @media (max-width: 700px), (max-height: 500px) {
+        .masthead { flex-wrap: nowrap; }
+        .masthead .spacer { display: none; }
+        #altoRunName { flex: 1; }
+        #altoRun { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #altoRunSystem { display: none; }
+        #altoDesk { --desk-top: 8px; --desk-side: 12px; }
         #altoCommands select { min-height: 44px; font-size: 16px; }
+      }
+      @media (max-width: 700px) {
+        .masthead .brand { display: none; }
       }
     </style>
   </head>

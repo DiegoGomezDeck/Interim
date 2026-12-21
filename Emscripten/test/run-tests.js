@@ -1937,6 +1937,41 @@ const UNZOOMED_FONT_PIXELS = 16;
 const HELPED_RUN = { name: 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall)', description: 'Alto OS Executive with Smalltalk-76', help: 'Type `resume xmsmall.boot` to start Smalltalk-76.', drive0: null, commands: TWO_COMMANDS };
 const HELPED_RUN_ROUTE = ['**/runs/helped.json', servedRun(HELPED_RUN)];
 
+function mastheadLine() {
+  const shown    = element => element.getClientRects().length > 0;
+  const masthead = document.querySelector('.masthead');
+  const boxes    = Array.from(masthead.children).filter(shown).map(child => child.getBoundingClientRect());
+  const run      = getComputedStyle(document.getElementById('altoRun'));
+  return {
+    oneLine:   boxes.every(box => box.top < boxes[0].bottom && box.bottom > boxes[0].top),
+    fits:      masthead.scrollWidth <= masthead.clientWidth,
+    ellipsis:  run.textOverflow === 'ellipsis' && run.whiteSpace === 'nowrap' && run.overflow === 'hidden',
+    shownName: document.getElementById('altoRun').innerText
+  };
+}
+
+async function testAppShowsAOneLineMastheadOnAPhone(report, browser, origin) {
+  for (const phone of PHONES) {
+    const { context, page, log } = await openAppOn(browser, origin, phone, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
+    await statusOnceSettled(page);
+    const line = await page.evaluate(mastheadLine);
+    report.check('app: on an ' + phone.name + ' window the masthead is one line that fits the page, the run shown by its name alone, cut with an ellipsis when too long',
+          line.oneLine && line.fits && line.ellipsis && line.shownName === HELPED_RUN.name, JSON.stringify(line));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+}
+
+async function testAppShowsTheWholeRunNameOnTheDesktop(report, browser, origin) {
+  const { context, page, log } = await openAppOn(browser, origin, DESKTOP_WINDOW, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
+  await statusOnceSettled(page);
+  const line = await page.evaluate(mastheadLine);
+  report.check('app: on a 1440x900 desktop window the masthead is one line showing the name of the run, its Alto and its control RAM',
+        line.oneLine && line.shownName === HELPED_RUN.name + ', Alto II XM, 1K control RAM', JSON.stringify(line));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 function touchControls(tapTargetPixels) {
   const shown    = element => element.getClientRects().length > 0;
   const controls = Array.from(document.querySelectorAll('button, .button, select, summary')).filter(shown);
@@ -2513,6 +2548,8 @@ function independentChecks(browser, origin, long) {
     report => testAppFitsTheScreenInAPhoneWindow(report, browser, origin),
     report => testAppShowsTheScreenAtItsFullSizeOnTheDesktop(report, browser, origin),
     report => testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(report, browser, origin),
+    report => testAppShowsAOneLineMastheadOnAPhone(report, browser, origin),
+    report => testAppShowsTheWholeRunNameOnTheDesktop(report, browser, origin),
     report => testEveryPageGivesAPhoneTouchSizedControls(report, browser, origin),
     report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
