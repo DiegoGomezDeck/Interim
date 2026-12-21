@@ -11,14 +11,17 @@ RoomFocus::RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* 
 }
 
 void RoomFocus::focus(int machine) {
-  _focused->connectAudioSink(&_silence);
-  _focused = _machines.at((size_t) machine);
-  _focused->connectAudioSink(_speaker);
+  focusOn(_machines.at((size_t) machine));
 }
 
 void RoomFocus::overview() {
+  focusOn(&_noMachine);
+}
+
+void RoomFocus::focusOn(FocusableMachine* machine) {
   _focused->connectAudioSink(&_silence);
-  _focused = &_noMachine;
+  _focused = machine;
+  _focused->connectAudioSink(_speaker);
 }
 
 PacedInput* RoomFocus::input() {

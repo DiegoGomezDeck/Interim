@@ -18,6 +18,8 @@ private:
   NoMachine                            _noMachine;
   FocusableMachine*                    _focused;
 
+  void focusOn(FocusableMachine* machine);
+
 public:
   RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker);
 
