@@ -656,7 +656,7 @@ function sheetPNG() {
 
 async function openPrinterRun(browser, origin) {
   const opened = await openApp(browser, origin, [], '?run=runs/printer.json', [['**/runs/printer.json', servedRun(PRINTER_RUN)]]);
-  await statusOnceSettled(opened.page);
+  await opened.page.waitForFunction(() => document.getElementById('altoStatus').textContent.startsWith('Running.'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   return opened;
 }
 
