@@ -20,6 +20,8 @@ private:
 
   RunSelection(const RunCatalogue* catalogue, bool keepsTheUDPCable);
 
+  void select(bool keepsTheUDPCable);
+
   const std::vector<int>& rows() const;
 
 public:
