@@ -3,7 +3,6 @@
 #
 #   make                              MODE=debug (ASan+UBSan), PLATFORM=native: build and run
 #   make MODE=release                 without sanitizers, optimized
-#   make PLATFORM=wasm                em++, run in node (emsdk on the PATH)
 #   make build                        build only
 #   make test ARGS='-tc="Word16*"'    doctest's command line
 #
@@ -28,7 +27,6 @@ ifeq ($(PLATFORM),native)
   ifeq ($(shell uname -s),Linux)
     STDLIB := -stdlib=libc++
   endif
-  RUN :=
   EXECUTABLE_NAME := InterimTests
   PLATFORM_FLAGS := $(STDLIB)
   PLATFORM_LDFLAGS := -lz
@@ -40,20 +38,9 @@ ifeq ($(PLATFORM),native)
     $(error MODE must be debug or release, got "$(MODE)")
   endif
 else ifeq ($(PLATFORM),wasm)
-  CXX := em++
-  RUN := node
-  EXECUTABLE_NAME := InterimTests.js
-  PLATFORM_FLAGS := -fexceptions -sUSE_ZLIB=1
-  PLATFORM_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1
-  ifeq ($(MODE),debug)
-    MODE_FLAGS := -O0 -g
-  else ifeq ($(MODE),release)
-    MODE_FLAGS := -O2
-  else
-    $(error MODE must be debug or release, got "$(MODE)")
-  endif
+  $(error The wasm unit tests run in Chrome: ./test-wasm.sh (cpp/InterimTests builds PLATFORM=native only))
 else
-  $(error PLATFORM must be native or wasm, got "$(PLATFORM)")
+  $(error PLATFORM must be native, got "$(PLATFORM)")
 endif
 
 BUILD_DIR  := $(REPO_DIR)/build/InterimTests/$(PLATFORM)-$(MODE)
@@ -85,7 +72,7 @@ TEST_OBJECTS          := $(patsubst $(TESTS_DIR)/%.cpp,$(OBJ_DIR)/InterimTests/%
 .PHONY: test build check-core-independence clean
 
 test: build
-	$(RUN) $(EXECUTABLE) $(ARGS)
+	$(EXECUTABLE) $(ARGS)
 
 build: check-core-independence $(EXECUTABLE)
 

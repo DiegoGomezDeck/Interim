@@ -32,7 +32,6 @@ endif
 
 ifeq ($(PLATFORM),wasm)
   UNIT_CXX     := em++
-  UNIT_RUN     := node
   UNIT_NAME    := InterimEmscriptenUnitTests.js
   UNIT_FLAGS   := -fwasm-exceptions -sUSE_ZLIB=1
   UNIT_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB -sFORCE_FILESYSTEM=1 \
