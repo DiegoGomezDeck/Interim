@@ -75,7 +75,7 @@ public:
 
   PacedInput* input() override;
 
-  HostPointer* pointer();
+  HostPointer* pointer() override;
 
   void step();
 

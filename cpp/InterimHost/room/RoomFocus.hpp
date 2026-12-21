@@ -4,6 +4,7 @@
 #include "audio/AudioSink.hpp"
 #include "audio/NoAudioSink.hpp"
 #include "input/PacedInput.hpp"
+#include "input/Pointer.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/NoMachine.hpp"
 
@@ -34,6 +35,8 @@ public:
   void overview();
 
   PacedInput* input();
+
+  Pointer* pointer();
 
 };
 

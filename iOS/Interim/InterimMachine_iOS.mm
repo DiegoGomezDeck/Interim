@@ -113,10 +113,6 @@ PrintTrayView* InterimMachine_iOS::printTrayView() const {
   return _printTrayView;
 }
 
-HostPointer* InterimMachine_iOS::pointer() {
-  return _session.pointer();
-}
-
 const AltoScreen* InterimMachine_iOS::screen() const {
   return _session.screen();
 }
@@ -131,6 +127,10 @@ long long InterimMachine_iOS::cycles() const {
 
 PacedInput* InterimMachine_iOS::input() {
   return _session.input();
+}
+
+HostPointer* InterimMachine_iOS::pointer() {
+  return _session.pointer();
 }
 
 void InterimMachine_iOS::connectAudioSink(AudioSink* sink) {

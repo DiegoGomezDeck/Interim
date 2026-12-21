@@ -9,6 +9,7 @@
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/TridentPackFiles.hpp"
+#include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
 #include "room/FocusableMachine.hpp"
 #include "session/InterimSession.hpp"
@@ -56,6 +57,8 @@ public:
   const DiskPackFile* pack(DiskUnit unit) const;
 
   PacedInput* input() override;
+
+  HostPointer* pointer() override;
 
   void connectAudioSink(AudioSink* sink) override;
 

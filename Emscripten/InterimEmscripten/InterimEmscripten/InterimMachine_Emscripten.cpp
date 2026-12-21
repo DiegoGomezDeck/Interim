@@ -75,6 +75,10 @@ PacedInput* InterimMachine_Emscripten::input() {
   return _session.input();
 }
 
+HostPointer* InterimMachine_Emscripten::pointer() {
+  return _session.pointer();
+}
+
 void InterimMachine_Emscripten::connectAudioSink(AudioSink* sink) {
   _session.connectAudioSink(sink);
 }

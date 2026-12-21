@@ -35,3 +35,7 @@ void RoomFocus::focusOn(FocusableMachine* machine) {
 PacedInput* RoomFocus::input() {
   return _focused->input();
 }
+
+Pointer* RoomFocus::pointer() {
+  return _focused->pointer();
+}

@@ -72,8 +72,6 @@ public:
 
   PrintTrayView* printTrayView() const;
 
-  HostPointer* pointer();
-
   const AltoScreen* screen() const;
 
   const PeerCable* peerCable() const;
@@ -81,6 +79,8 @@ public:
   long long cycles() const;
 
   PacedInput* input() override;
+
+  HostPointer* pointer() override;
 
   void connectAudioSink(AudioSink* sink) override;
 

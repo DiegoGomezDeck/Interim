@@ -161,3 +161,43 @@ TEST_CASE("RoomFocus back in the overview releases what the host held down on th
   focus.overview();
   CHECK(keepsNothingDown(&second));
 }
+
+static bool isPointedAt(const FocusableMachineSpy& machine) {
+  return machine.pointerSpy().hasMoved() || machine.pointerSpy().hasYielded();
+}
+
+static void pointWith(RoomFocus* focus) {
+  focus->pointer()->moveTo(300, 200);
+  focus->pointer()->yieldMouse();
+}
+
+TEST_CASE("RoomFocus focused on the second Alto of a room of two gives the host the second's pointer, as it gives its input: the first's is not moved") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(1);
+  pointWith(&focus);
+  CHECK_FALSE(isPointedAt(first));
+  CHECK(isPointedAt(second));
+}
+
+TEST_CASE("RoomFocus in the overview gives the host a pointer that moves no Alto's mouse") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(1);
+  focus.overview();
+  pointWith(&focus);
+  CHECK_FALSE(isPointedAt(first));
+  CHECK_FALSE(isPointedAt(second));
+}
+
+TEST_CASE("RoomFocus of a room of one Alto gives the host that Alto's pointer") {
+  FocusableMachineSpy only;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  pointWith(&focus);
+  CHECK(isPointedAt(only));
+}
