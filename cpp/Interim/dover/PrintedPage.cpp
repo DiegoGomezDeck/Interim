@@ -28,3 +28,17 @@ int PrintedPage::bitsPerInch() const {
 void PrintedPage::setBitsPerInch(int bitsPerInch) {
   _bitsPerInch = bitsPerInch;
 }
+
+void PrintedPage::saveTo(SnapshotWriter* writer) const {
+  for (int index = 0; index < WORDS; index++) {
+    writer->writeWord(_words[index]);
+  }
+  writer->writeInt(_bitsPerInch);
+}
+
+void PrintedPage::restoreFrom(SnapshotReader* reader) {
+  for (int index = 0; index < WORDS; index++) {
+    _words[index] = reader->readWord();
+  }
+  _bitsPerInch = reader->readInt();
+}

@@ -1,6 +1,9 @@
 #ifndef PrintedPage_hpp
 #define PrintedPage_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
 
 class PrintedPage {
 public:
@@ -25,6 +28,10 @@ public:
   int bitsPerInch() const;
 
   void setBitsPerInch(int bitsPerInch);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 
