@@ -162,6 +162,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"mesa5.json", {"Binder", "Bravo", "Compiler", "Mesa", "Neptune", "Mesa tachy"}},
   {"st76-boots.json", {"Install", "resume calendar.boot", "resume xmcalendar.boot", "resume QuickSilver.boot"}},
   {"alto-boots.json", {"Install", "BootFrom Boggs.boot", "BootFrom CRTTest.boot", "BootFrom DMT.boot", "BootFrom EDP.boot", "BootFrom EtherLoad.boot", "BootFrom FTP.boot", "BootFrom Invaders.boot", "BootFrom Kal.boot", "BootFrom KeyTest.boot", "BootFrom MadTest.boot", "BootFrom MissileCommand.boot", "BootFrom Neptune.boot", "BootFrom NetExec.boot", "BootFrom PinBall.boot", "BootFrom Pool.boot", "BootFrom Reversi.boot", "BootFrom StarWars.boot", "BootFrom Trek.boot", "BootFrom What.boot"}},
+  {"netboot-games.json", {"Install", "BootFrom AstroRoids.boot", "BootFrom DMT-netboot.boot", "BootFrom Galaxians.boot", "BootFrom Invaders-netboot.boot", "BootFrom IranWars.boot", "BootFrom Pinball-netboot.boot", "BootFrom Pool-netboot.boot", "BootFrom StarTrek.boot", "BootFrom StarWars-netboot.boot"}},
   {"st80-dec80.json", {"Install", "resume small.boot"}},
   {"mesa6.json", {"Install", "Draw", "Neptune", "Mesa PressOut triarithimpl triangles"}},
   {"gateway.json", {"Install", "InstallSwat", "RunMesa Gateway"}},
@@ -216,6 +217,7 @@ static const std::map<std::string, size_t> PROGRAM_LIST_SETUP_STEPS = {
   {"clark-games.json", 0},
   {"mesa5.json", 0},
   {"alto-boots.json", 1},
+  {"netboot-games.json", 1},
   {"mesa6.json", 1},
   {"st76-boots.json", 1},
   {"nonprog.json", 0},
@@ -254,7 +256,7 @@ TEST_CASE("The web runs whose commands are a list of programs give them in the a
   CHECK(found == PROGRAM_LIST_SETUP_STEPS.size());
 }
 
-static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "allgames.json", "gamesb.json", "clark-games.json", "mesa5.json", "mesa6.json", "st76-boots.json", "nonprog.json", "gsl.json", "bcpl.json"};
+static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "allgames.json", "gamesb.json", "clark-games.json", "mesa5.json", "mesa6.json", "st76-boots.json", "nonprog.json", "gsl.json", "bcpl.json", "netboot-games.json"};
 
 static std::vector<size_t> helpPositionsOf(const Run& run) {
   std::vector<size_t> positions;
