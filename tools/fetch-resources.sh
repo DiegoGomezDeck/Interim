@@ -228,6 +228,12 @@ pack_file() {
     echo "$PACK_FILES/${source#*:}."
     return
   fi
+  if [[ "$source" == *.zip:* ]]; then
+    mkdir -p "$PACK_FILES"
+    unzip -p "$RESTRICTED/${source%%:*}" "${source#*:}" > "$PACK_FILES/$(basename "${source#*:}")"
+    echo "$PACK_FILES/$(basename "${source#*:}")"
+    return
+  fi
   if [[ "$source" == tools/* ]]; then
     mkdir -p "$PACK_FILES"
     tr '\n' '\r' < "$ROOT/$source" > "$PACK_FILES/$(basename "$source")"

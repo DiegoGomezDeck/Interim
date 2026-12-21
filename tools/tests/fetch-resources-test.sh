@@ -99,6 +99,10 @@ fakeBootFilePack() {
 
 fakePackFile() {
    local source="$1"
+   if [[ "${source}" == *.zip:* ]]; then
+      echo "${source#*:} of ${source%%:*}"
+      return
+   fi
    if [[ "${source}" == *.dsk:* ]]; then
       echo "${source#*:}. of ${SANDBOX}/resources/.cache/converted-disks/${source%%:*}"
       return
@@ -193,6 +197,10 @@ installFakeCopydisks() {
       echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
       for boot_file in ${boot_files}; do
          boot_file="${boot_file%%=*}"
+         if [[ "${boot_file}" == *.zip:* ]]; then
+            installFakeZipFile "${boot_file}"
+            continue
+         fi
          mkdir -p "$(dirname "${RESTRICTED}/chm/${boot_file}")"
          echo "copydisk ${boot_file}" > "${RESTRICTED}/chm/${boot_file}"
       done
@@ -202,6 +210,15 @@ installFakeCopydisks() {
       echo "an Alto OS disk" > "${SANDBOX}/resources/.cache/alto_files/${os_disk}"
       echo "copydisk ${copydisk}" > "${RESTRICTED}/chm/${copydisk}"
    done < "${SANDBOX}/tools/chm-14-sector-copydisks"
+}
+
+installFakeZipFile() {
+   local source="$1"
+   local zip="${RESTRICTED}/${source%%:*}" files="${SANDBOX}/zip-files"
+   rm -rf "${files}"
+   mkdir -p "${files}/$(dirname "${source#*:}")" "$(dirname "${zip}")"
+   echo "${source#*:} of ${source%%:*}" > "${files}/${source#*:}"
+   (cd "${files}" && zip -q "${zip}" "${source#*:}")
 }
 
 runConvertCopydisks() {
@@ -684,6 +701,18 @@ PACK="${CACHE}/converted-disks/text-boots.dsk44"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/Host.txt Host.txt. -rw" "assemble_boot_file_packs inserts a text file of tools/, named by its path in the repository, with its own name"
 assertEquals "$(od -c "${CACHE}/pack-files/Host.txt" 2>&1)" "$(printf '[Gateway]\rBUFFERS: 20\r' | od -c)" "assemble_boot_file_packs ends the lines of a text file of tools/ with a CR, as Alto text files do"
 assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a text file of tools/ to its pinned sha256"
+cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+
+echo "zip-boots.dsk44 $(fakeBootFilePack disks/good/os20.16.empty.dsk 'bitsavers/Netboot.zip:Netboot/1012.Boot=IranWars.boot' | shasum -a 256 | cut -d ' ' -f 1) disks/good/os20.16.empty.dsk bitsavers/Netboot.zip:Netboot/1012.Boot=IranWars.boot" > "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+rm -f "${SANDBOX}/par-diablo44-calls"
+STATUS=0
+runAssembleBootFilePacks > /dev/null 2>&1 || STATUS=$?
+PACK="${CACHE}/converted-disks/zip-boots.dsk44"
+assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/1012.Boot IranWars.boot. -rw" "assemble_boot_file_packs inserts a file of a zip of restricted/, named by the path of the zip, a colon and its path in the zip, with the name after ="
+assertEquals "$(cat "${CACHE}/pack-files/1012.Boot" 2>&1)" "Netboot/1012.Boot of bitsavers/Netboot.zip" "assemble_boot_file_packs extracts a file of a zip of restricted/ from that zip"
+assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with files of a zip of restricted/ to its pinned sha256"
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
