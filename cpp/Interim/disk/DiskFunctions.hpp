@@ -12,11 +12,9 @@
 
 class DiskFunctions : public TaskSpecificFunctions {
 private:
-  static const SpecialFunction1 UNDEFINED_F1 = SpecialFunction1::TASK_SPECIFIC_10;
-  static const SpecialFunction2 UNDEFINED_F2 = SpecialFunction2::TASK_SPECIFIC_17;
-  static const unsigned short   ALL_ONES     = 0177777;
-  static const int              NONE         = 0;
-  static const int              ONE          = 1;
+  static const unsigned short ALL_ONES = 0177777;
+  static const int            NONE     = 0;
+  static const int            ONE      = 1;
 
   int condition(bool flag) const;
 

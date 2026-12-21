@@ -178,14 +178,22 @@ static unsigned int instructionWord(BusSource bs, SpecialFunction1 f1, SpecialFu
   return ((unsigned int) bs << 20) | ((unsigned int) f1 << 16) | ((unsigned int) f2 << 12);
 }
 
-TEST_CASE("DiskFunctions emulates every disk task function, BLOCK included, and refuses F1 10B and F2 17B, which the disk tasks do not define (appendix A)") {
-  Scheduler       scheduler;
-  PriorityEncoder wakeups;
-  DiskController  controller(&scheduler, &wakeups);
-  KWDFunctions    functions(&controller);
+TEST_CASE("DiskFunctions runs F1 10B and F2 17B, which the disk tasks do not define, as no function, as the F1 decoder 3205 A3 leaves output 10 unconnected and the F2 condition multiplexer 8231 A49 has I7 tied to GND (216389H sheet 17 A3, sheet 15 A49; appendix A), where Interim halted: F1 10B leaves KSTAT as it was, F2 17B ORs nothing onto NEXT") {
+  const unsigned short checkHeaderNoTransfer = 0102;
+  const int            none                  = 0;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  KSECFunctions        functions(&controller);
+  Registers            registers;
+  controller.loadKCOMM(020000);
+  controller.loadKADR(checkHeaderNoTransfer);
+  const unsigned short kstat = controller.kstat();
   CHECK(functions.isEmulated(MicroInstruction(instructionWord(DiskFunctions::READ_KDATA, DiskFunctions::LOAD_KDATA, DiskFunctions::STROBON))));
   CHECK(functions.isEmulated(MicroInstruction(instructionWord(DiskFunctions::READ_KSTAT, SpecialFunction1::BLOCK, DiskFunctions::INIT))));
-  CHECK(functions.isEmulated(MicroInstruction(instructionWord(BusSource::READ_R, DiskFunctions::STROBE, SpecialFunction2::NONE))));
-  CHECK_FALSE(functions.isEmulated(MicroInstruction(instructionWord(BusSource::READ_R, SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction2::NONE))));
-  CHECK_FALSE(functions.isEmulated(MicroInstruction(instructionWord(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17))));
+  CHECK(functions.isEmulated(MicroInstruction(instructionWord(BusSource::READ_R, SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction2::NONE))));
+  CHECK(functions.isEmulated(MicroInstruction(instructionWord(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17))));
+  functions.executeF1(SpecialFunction1::TASK_SPECIFIC_10, 0177777);
+  CHECK(controller.kstat() == kstat);
+  CHECK(functions.executeF2(withF2(SpecialFunction2::TASK_SPECIFIC_17), 0, &registers) == none);
 }

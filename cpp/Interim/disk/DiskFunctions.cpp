@@ -1,7 +1,5 @@
 #include "DiskFunctions.hpp"
 
-#include <stdexcept>
-
 
 DiskFunctions::DiskFunctions(DiskController* controller) :
   _controller(controller)
@@ -9,7 +7,7 @@ DiskFunctions::DiskFunctions(DiskController* controller) :
 }
 
 bool DiskFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return instruction.f1() != UNDEFINED_F1 && instruction.f2() != UNDEFINED_F2;
+  return true;
 }
 
 int DiskFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
@@ -39,8 +37,6 @@ void DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
     _controller->loadKSTAT(bus);
   } else if (f1 == STROBE) {
     _controller->strobe();
-  } else {
-    throw std::logic_error("disk F1 not emulated yet");
   }
 }
 
@@ -74,7 +70,7 @@ int DiskFunctions::diskCondition(SpecialFunction2 f2) const {
   if (f2 == STROBON) {
     return condition(_controller->strobon());
   }
-  throw std::logic_error("disk F2 not emulated yet");
+  return NONE;
 }
 
 int DiskFunctions::condition(bool flag) const {
