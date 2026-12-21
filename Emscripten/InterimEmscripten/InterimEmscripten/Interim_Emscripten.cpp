@@ -11,7 +11,7 @@ Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const std::s
   _machines(machinesOf(canvasID, promFolder, room)),
   _audioOutput(),
   _focus(focusableMachines(), _audioOutput.sink()),
-  _input(canvasID, _focus.input())
+  _input(canvasID, &_focus)
 {
 }
 

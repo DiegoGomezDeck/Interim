@@ -1,5 +1,7 @@
 #include "InputDevices_Emscripten.hpp"
 #include "TestReport.hpp"
+#include "audio/AudioSink.hpp"
+#include "audio/NoAudioSink.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
@@ -7,6 +9,8 @@
 #include "input/MouseButton.hpp"
 #include "input/MouseHand.hpp"
 #include "input/PacedInput.hpp"
+#include "room/FocusableMachine.hpp"
+#include "room/RoomFocus.hpp"
 
 #include <emscripten/val.h>
 
@@ -29,6 +33,27 @@ static const int         MOUSE_HOLD        = (int) InputPacer::MOUSE_BUTTON_HOLD
 static const int         KEYSET_HOLD       = (int) InputPacer::KEYSET_KEY_HOLD_CYCLES;
 static const bool        OPTION            = true;
 static const bool        NO_OPTION         = false;
+
+class PacedMachine : public FocusableMachine {
+private:
+  PacedInput* const _input;
+
+public:
+  explicit PacedMachine(PacedInput* input) :
+  _input(input)
+  {
+  }
+
+  PacedInput* input() override {
+    return _input;
+  }
+
+  void connectAudioSink(AudioSink*) override {
+  }
+
+};
+
+static NoAudioSink silence;
 
 static val canvas() {
   return val::global("document").call<val>("getElementById", std::string(CANVAS_ID));
@@ -100,7 +125,9 @@ static std::string mouseCodes(MouseHand* hand, InputDevices& devices) {
 static void checkKeys() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   InputDevices            expected;
   expected.keyDown(AltoKey::A);
   const bool        prevented = !dispatchKey("keydown", "KeyA");
@@ -117,7 +144,9 @@ static void checkKeys() {
 static void checkKeysTheAltoLacks() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   const InputDevices      idle;
   const bool              prevented = !dispatchKey("keydown", "F12");
   const std::string       words     = keyboardWords(devices);
@@ -128,7 +157,9 @@ static void checkKeysTheAltoLacks() {
 static void checkKeysetKeys() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   InputDevices            expected;
   expected.keysetKeyDown(KeysetKey::KEY_0);
   dispatchKey("keydown", "F5");
@@ -144,7 +175,9 @@ static void checkKeysetKeys() {
 static void checkMouseButtons() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   InputDevices            expected;
   expected.mouseButtonDown(MouseButton::BLUE);
   dispatchMouse(canvas(), "mousedown", SECONDARY, 0, 0, NO_OPTION);
@@ -160,7 +193,9 @@ static void checkMouseButtons() {
 static void checkOptionClick() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   InputDevices            expected;
   expected.mouseButtonDown(MouseButton::YELLOW);
   dispatchMouse(canvas(), "mousedown", MAIN, 0, 0, OPTION);
@@ -176,7 +211,9 @@ static void checkOptionClick() {
 static void checkMouseMotion() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   InputDevices            expected;
   MouseHand               expectedHand(expected.mouse());
   expectedHand.move(MOVES, -MOVES);
@@ -188,7 +225,9 @@ static void checkMouseMotion() {
 static void checkClickBetweenTwoFrames() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   InputDevices            expected;
   expected.mouseButtonDown(MouseButton::RED);
   dispatchMouse(canvas(), "mousedown", MAIN, 0, 0, NO_OPTION);
@@ -207,7 +246,9 @@ static void checkClickBetweenTwoFrames() {
 static void checkKeystrokeBetweenTwoFrames() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   InputDevices            expected;
   expected.keyDown(AltoKey::A);
   dispatchKey("keydown", "KeyA");
@@ -223,7 +264,9 @@ static void checkKeystrokeBetweenTwoFrames() {
 static void checkPasteShortcut() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   const InputDevices      idle;
   const bool              prevented = !dispatchPasteShortcut();
   const std::string       words     = keyboardWords(devices);
@@ -234,7 +277,9 @@ static void checkPasteShortcut() {
 static void checkPastedText() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   InputDevices            expected;
   const bool              prevented = !dispatchPaste("Hi");
   TestReport::check("InputDevices_Emscripten takes a paste event on the canvas from the browser", prevented, prevented ? "prevented" : "not prevented");
@@ -251,7 +296,9 @@ static void checkPastedText() {
 static void checkContextMenu() {
   InputDevices            devices;
   PacedInput              paced(&devices);
-  InputDevices_Emscripten input(CANVAS_ID, &paced);
+  PacedMachine            machine(&paced);
+  RoomFocus               focus({ &machine }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
   const bool              prevented = !dispatchMouse(canvas(), "contextmenu", SECONDARY, 0, 0, NO_OPTION);
   TestReport::check("InputDevices_Emscripten keeps the context menu off the canvas, so the right button is BLUE", prevented, prevented ? "prevented" : "shown");
 }

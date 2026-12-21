@@ -39,9 +39,9 @@ static EM_BOOL InputDevices_Emscripten_onMouseEvent(int eventType, const Emscrip
   return ((InputDevices_Emscripten*) userData)->onMouseEvent(eventType, event);
 }
 
-InputDevices_Emscripten::InputDevices_Emscripten(const std::string& canvasID, PacedInput* input) :
+InputDevices_Emscripten::InputDevices_Emscripten(const std::string& canvasID, RoomFocus* focus) :
   _canvasSelector("#" + canvasID),
-  _input(input),
+  _input(focus->input()),
   _codes(),
   _buttons(),
   _pasteShortcut(isApplePlatform()),

@@ -5,6 +5,7 @@
 #include "PasteShortcut.hpp"
 #include "input/MouseEventButtons.hpp"
 #include "input/PacedInput.hpp"
+#include "room/RoomFocus.hpp"
 
 #include <emscripten/html5.h>
 #include <emscripten/val.h>
@@ -34,7 +35,7 @@ private:
   bool mouseUp(int button);
 
 public:
-  InputDevices_Emscripten(const std::string& canvasID, PacedInput* input);
+  InputDevices_Emscripten(const std::string& canvasID, RoomFocus* focus);
 
   ~InputDevices_Emscripten();
 
