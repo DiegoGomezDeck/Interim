@@ -6,6 +6,8 @@
 #include "orbit/JumperedROSCable.hpp"
 #include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 #include <stddef.h>
@@ -517,4 +519,85 @@ TEST_CASE("OrbitController sends its ROS commands to, and reads the status of, a
   CHECK((orbit.status() & NIBBLE) == command >> topNibbleShift);
   orbit.control(complementNibble << AUX_SHIFT);
   CHECK((orbit.status() & NIBBLE) == ((~command >> topNibbleShift) & NIBBLE));
+}
+
+class OrbitRig {
+public:
+  Scheduler       scheduler;
+  PriorityEncoder wakeups;
+  NoROSAdapter    ros;
+  OrbitController orbit;
+  ScheduledEvents events;
+
+  OrbitRig() :
+  scheduler(),
+  wakeups(),
+  ros(),
+  orbit(&scheduler, &wakeups, &ros),
+  events()
+  {
+    orbit.addEventsTo(&events);
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    scheduler.saveTo(writer, &events);
+    wakeups.saveTo(writer);
+    orbit.saveTo(writer);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    scheduler.restoreFrom(reader, &events);
+    wakeups.restoreFrom(reader);
+    orbit.restoreFrom(reader);
+  }
+};
+
+TEST_CASE("OrbitController restored from a snapshot with its Scheduler and wakeups runs on as the one saved: RUN, GOAWAY, FA 370B, band buffer B the image buffer, INK, the Orbit guide's sample character half merged with IACS on, the output read part way through a scan-line, and the refresh timer waiting, which raises REFRESH in the same cycle though the restored board was never reset (Orbit guide 1.1, 1.5, 1.8, 1.9)") {
+  const int            fa370          = 0370;
+  const unsigned short minusHeight4   = 007774;
+  const unsigned short x2y100         = 020144;
+  const unsigned short dbc0Width5     = 000004;
+  const unsigned short firstFontWord  = 0103126;
+  const unsigned short secondFontWord = 0100000;
+  const int            wordsRead      = 3;
+  const long long      savedCycles    = 5000;
+  const long long      firstRefresh   = 11765;
+  OrbitRig             saved;
+  OrbitRig             restored;
+  saved.orbit.reset();
+  saved.orbit.control(RESET);
+  saved.orbit.startf(PRINTERS);
+  saved.orbit.control(auxControl(fa370) | WHICH);
+  readsUntilSwitch(saved.orbit);
+  inkAllOnes(saved.orbit);
+  saved.orbit.height(minusHeight4);
+  saved.orbit.xy(x2y100);
+  saved.orbit.dbcWidthSet(dbc0Width5);
+  saved.orbit.fontData(firstFontWord);
+  for (int word = 0; word < wordsRead; word++) {
+    saved.orbit.outputData();
+  }
+  saved.orbit.control(GOAWAY);
+  run(saved.scheduler, savedCycles);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  CHECK(restored.orbit.status() == saved.orbit.status());
+  CHECK(restored.orbit.iacs());
+  CHECK(restored.orbit.deltaWC() == saved.orbit.deltaWC());
+  CHECK(restored.orbit.dbcWidthRead() == saved.orbit.dbcWidthRead());
+  CHECK(restored.orbit.fa() == fa370);
+  CHECK_FALSE(restored.wakeups.hasWakeup(Task::ORBIT));
+  saved.orbit.fontData(secondFontWord);
+  restored.orbit.fontData(secondFontWord);
+  CHECK(restored.orbit.dbcWidthRead() == saved.orbit.dbcWidthRead());
+  CHECK(nextBand(restored.orbit) == nextBand(saved.orbit));
+  CHECK(nextBand(restored.orbit) == nextBand(saved.orbit));
+  for (long long cycle = savedCycles; cycle < firstRefresh; cycle++) {
+    saved.scheduler.cycle();
+    restored.scheduler.cycle();
+    REQUIRE(restored.orbit.refresh() == saved.orbit.refresh());
+  }
+  CHECK(restored.orbit.refresh());
+  CHECK(restored.wakeups.hasWakeup(Task::ORBIT));
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
 }

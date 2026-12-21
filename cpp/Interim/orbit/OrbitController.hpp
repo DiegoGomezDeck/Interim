@@ -8,6 +8,9 @@
 #include "orbit/OrbitEIP.hpp"
 #include "orbit/OrbitRefreshTimer.hpp"
 #include "orbit/ROSInterface.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -76,6 +79,8 @@ private:
 
   void updateWakeup();
 
+  void restoreBuffers(bool imageIsB);
+
 public:
   OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups, ROSInterface* ros);
 
@@ -122,6 +127,12 @@ public:
   void rosCommand(unsigned short word);
 
   void connectROS(ROSInterface* ros);
+
+  void addEventsTo(ScheduledEvents* events);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

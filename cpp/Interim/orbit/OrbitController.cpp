@@ -238,3 +238,73 @@ unsigned short OrbitController::deltaWC() const {
 unsigned short OrbitController::dbcWidthRead() const {
   return Word16::fromInt(((_dbc + _bitsMerged) % BandBuffer::WORD_BITS) << DBC_SHIFT | (_width & TWELVE_BITS));
 }
+
+void OrbitController::addEventsTo(ScheduledEvents* events) {
+  events->add(&_refreshTimer);
+}
+
+void OrbitController::saveTo(SnapshotWriter* writer) const {
+  writer->writeBool(_run);
+  writer->writeBool(_refresh);
+  writer->writeBool(_iacs);
+  writer->writeBool(_goAway);
+  writer->writeBool(_slotTake);
+  writer->writeInt(_statusAddress);
+  writer->writeInt(_fa);
+  _bufferA.saveTo(writer);
+  _bufferB.saveTo(writer);
+  writer->writeBool(_image == &_bufferB);
+  writer->writeBool(_incon);
+  writer->writeBool(_behind);
+  writer->writeInt(_outputX);
+  writer->writeInt(_outputWord);
+  writer->writeWord(_rob);
+  for (int x = 0; x < BandBuffer::SCANLINES; x++) {
+    writer->writeWord(_ink[x]);
+  }
+  writer->writeInt(_x);
+  writer->writeInt(_y);
+  writer->writeInt(_height);
+  writer->writeInt(_dbc);
+  writer->writeInt(_width);
+  writer->writeBool(_firstFontWord);
+  writer->writeInt(_characterX);
+  writer->writeInt(_characterY);
+  writer->writeInt(_bitsMerged);
+}
+
+void OrbitController::restoreFrom(SnapshotReader* reader) {
+  _run           = reader->readBool();
+  _refresh       = reader->readBool();
+  _iacs          = reader->readBool();
+  _goAway        = reader->readBool();
+  _slotTake      = reader->readBool();
+  _statusAddress = reader->readInt();
+  _fa            = reader->readInt();
+  _bufferA.restoreFrom(reader);
+  _bufferB.restoreFrom(reader);
+  restoreBuffers(reader->readBool());
+  _incon      = reader->readBool();
+  _behind     = reader->readBool();
+  _outputX    = reader->readInt();
+  _outputWord = reader->readInt();
+  _rob        = reader->readWord();
+  for (int x = 0; x < BandBuffer::SCANLINES; x++) {
+    _ink[x] = reader->readWord();
+  }
+  _x             = reader->readInt();
+  _y             = reader->readInt();
+  _height        = reader->readInt();
+  _dbc           = reader->readInt();
+  _width         = reader->readInt();
+  _firstFontWord = reader->readBool();
+  _characterX    = reader->readInt();
+  _characterY    = reader->readInt();
+  _bitsMerged    = reader->readInt();
+  _refreshTimer.connect(this);
+}
+
+void OrbitController::restoreBuffers(bool imageIsB) {
+  _image  = imageIsB ? &_bufferB : &_bufferA;
+  _output = imageIsB ? &_bufferA : &_bufferB;
+}
