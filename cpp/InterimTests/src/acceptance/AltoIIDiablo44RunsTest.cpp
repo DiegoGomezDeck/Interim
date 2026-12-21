@@ -106,6 +106,7 @@ TEST_CASE("Every web run that boots a Diablo 44 pack, alto-boots, diablo44-blank
     booted.insert(run.file());
   }
   MESSAGE(booted.size() << " Diablo 44 runs booted of " << BANNERS.size());
+  CHECK_FALSE(booted.empty());
 }
 
 TEST_SUITE_END();
