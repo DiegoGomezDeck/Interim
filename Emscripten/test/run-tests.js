@@ -986,7 +986,9 @@ const TYPED_COMMANDS = {
   'trident-blank.json': ['tfu certify 1', 'tfu erase', 'tfu directory'],
   'cable-diag.json': ['Ftp', 'Retrieve DIAG.CM', 'Quit'],
   'spruce-print.json': ['Spruce print align.press'],
-  'orbittest.json': ['orbittest']
+  'orbittest.json': ['orbittest'],
+  'nonprog.json': ['CHAT', 'DRAW', 'Laurel', 'MARKUP'],
+  'gsl.json': ['CHAT', 'DRAW', 'Laurel', 'MARKUP']
 };
 
 const SHIFT_LF = '`';
