@@ -65,6 +65,8 @@ public:
 
   void keysetKeyUp(KeysetKey key);
 
+  void releaseAll();
+
   void elapse(int cycles);
 
   bool hasWaitingChanges() const;

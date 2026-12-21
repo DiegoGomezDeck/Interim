@@ -232,6 +232,28 @@ TEST_CASE("InputPacer tells whether the host holds any key down, as the host mad
   CHECK_FALSE(pacer.isAnyKeyDown());
 }
 
+TEST_CASE("InputPacer releases every key, mouse button and keyset key the host holds down, each paced as the host's own release, so an Alto that loses the host's input keeps none of them down") {
+  const InputDevices idle;
+  InputDevices       devices;
+  InputPacer         pacer(&devices);
+  pacer.keyDown(AltoKey::A);
+  pacer.mouseButtonDown(MouseButton::RED);
+  pacer.keysetKeyDown(KeysetKey::KEY_2);
+  pacer.releaseAll();
+  CHECK_FALSE(pacer.isAnyKeyDown());
+  while (pacer.hasWaitingChanges()) {
+    pacer.elapse(MOUSE_BUTTON_HOLD_CYCLES);
+  }
+  CHECK(readsAlike(devices, idle));
+}
+
+TEST_CASE("InputPacer releasing all when the host holds nothing down makes no change") {
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  pacer.releaseAll();
+  CHECK_FALSE(pacer.hasWaitingChanges());
+}
+
 TEST_CASE("InputPacer restored from a snapshot, with its InputDevices, paces on as the one saved: the changes waiting, the hold under way and what the host holds down") {
   const int    step  = 50000;
   const int    steps = 40;

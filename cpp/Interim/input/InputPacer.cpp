@@ -102,6 +102,18 @@ void InputPacer::keysetKeyUp(KeysetKey key) {
   changeKeysetKey(key, false);
 }
 
+void InputPacer::releaseAll() {
+  for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
+    keyUp((AltoKey) key);
+  }
+  for (int button = 0; button < MOUSE_BUTTONS; button++) {
+    mouseButtonUp((MouseButton) button);
+  }
+  for (int key = 0; key < KEYSET_KEYS; key++) {
+    keysetKeyUp((KeysetKey) key);
+  }
+}
+
 void InputPacer::elapse(int cycles) {
   _heldCycles = _heldCycles + cycles;
   applyDueChange();
