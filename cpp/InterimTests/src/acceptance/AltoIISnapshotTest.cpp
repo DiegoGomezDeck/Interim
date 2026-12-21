@@ -3,11 +3,9 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/DiskPackCopy.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/PROMImages.hpp"
-#include "disk/DiabloDrive.hpp"
-#include "disk/DiskAddress.hpp"
-#include "disk/DiskRecord.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
@@ -50,21 +48,6 @@ public:
 
 };
 
-static void copyPack(const DiskPack& from, DiskPack* to) {
-  const DiskRecord records[] = {DiskRecord::HEADER, DiskRecord::LABEL, DiskRecord::DATA};
-  for (int cylinder = 0; cylinder < from.geometry().cylinders(); cylinder++) {
-    for (int head = 0; head < DiskAddress::HEADS; head++) {
-      for (int sector = 0; sector < DiskAddress::TRACK_SECTORS; sector++) {
-        for (const DiskRecord record : records) {
-          for (int word = 0; word < DiabloDrive::wordsOf(record); word++) {
-            to->write(cylinder, head, sector, record, word, from.read(cylinder, head, sector, record, word));
-          }
-        }
-      }
-    }
-  }
-}
-
 static bool showTheSameFrame(const Alto& first, const Alto& second) {
   for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
     for (int word = 0; word < FrameBuffer::SCANLINE_WORDS; word++) {
@@ -91,7 +74,7 @@ TEST_CASE("Alto II XM booting xmsmall.dsk with the real PROMs, saved to a snapsh
   restored.machine()->loadPack(DiskUnit::DP0, &restoredPack);
   saved.run(savedCycles);
   SnapshotCopy::copy(saved, &restored);
-  copyPack(savedPack, &restoredPack);
+  DiskPackCopy::copy(savedPack, &restoredPack);
   CHECK(restored.cycles() == savedCycles);
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
   saved.run(laterCycles);
