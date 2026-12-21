@@ -38,3 +38,20 @@ TEST_CASE("PressFile counts as its pages the parts of type 0, in the part direct
   CHECK(press.pages()[0].start == 0);
   CHECK(press.pages()[1].start == 2);
 }
+
+TEST_CASE("PressFile reads its font directory's entries, up to the zero word after the last: font set, font, family, face, size in points and rotation in minutes (Press file format 2.2)") {
+  PressFileBuilder builder;
+  builder.addPage("", {});
+  builder.addFontDirectory({PressFileBuilder::font(0, 0, "HELVETICA", 0, 10, 0), PressFileBuilder::font(1, 7, "TIMESROMAN", 2, 8, 5400)});
+  const PressFile              press(builder.words());
+  const std::vector<PressFont> fonts = press.fonts();
+  REQUIRE(fonts.size() == 2);
+  CHECK(fonts[0].family == "HELVETICA");
+  CHECK(fonts[0].size == 10);
+  CHECK(fonts[1].set == 1);
+  CHECK(fonts[1].font == 7);
+  CHECK(fonts[1].family == "TIMESROMAN");
+  CHECK(fonts[1].face == 2);
+  CHECK(fonts[1].size == 8);
+  CHECK(fonts[1].rotation == 5400);
+}
