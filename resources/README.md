@@ -1,8 +1,11 @@
 # Resources
 
-Historical Alto material: microcode PROMs, disk images, microcode sources and the CHM and bitsavers archives.
-None of it is in git. `tools/fetch-resources.sh` downloads it from pinned commits and verifies every file
-against `MANIFEST.sha256`.
+Historical Alto material: microcode PROMs, disk images, microcode sources, documents and the CHM and bitsavers archives.
+None of it is in git. Two scripts download it on each machine:
+
+- `./fetch-resources.sh` (`tools/fetch-resources.sh`): everything the emulator, its tests and its runs need. It checks every
+  file against `MANIFEST.sha256`; `./fetch-resources.sh --write-manifest` rewrites the manifest instead.
+- `tools/fetch-preservation.sh [group...]`: the documents and software kept for reference, into `restricted/preservation/`.
 
 ## What may be published
 
@@ -12,22 +15,61 @@ public at any time.
 
 | Path | Origin | Status |
 |---|---|---|
-| `restricted/roms/` | Xerox PROM dumps, via bitsavers (`alto_firmware.zip`) | Xerox material: private use, never redistributed |
-| `restricted/disks/` | Diablo and Trident images from ContrAlto 2, alto_files, bitsavers and the LCM | Xerox/PARC software: private use, never redistributed |
+| `restricted/roms/` | Xerox PROM dumps of the Alto I (`alto-i/`) and the Alto II (`alto-ii/`), unzipped from bitsavers' `alto_firmware.zip` | Xerox material: private use, never redistributed |
+| `restricted/disks/` | Diablo and Trident images from ContrAlto 2, alto_files, bitsavers, the LCM and GitHub, and packs built from the CHM archive | Xerox/PARC software: private use, never redistributed |
 | `restricted/microcode/` | Alto microcode sources, via alto_files | Xerox material: private use |
 | `restricted/chm/` | Computer History Museum Xerox Alto file system archive, via alto_files | CHM terms: private individuals and non-profit institutions only |
-| `restricted/bitsavers/` | bitsavers.org originals, via alto_files | no license stated: private use |
+| `restricted/bitsavers/` | bitsavers.org firmware, disk images and tools via alto_files; schematics and manuals from bitsavers' mirror on archive.org | no license stated: private use |
 | `restricted/contralto2/` | ROMs and disks bundled with ContrAlto 2 | the BSD-3 license covers ContrAlto's code, not the Xerox material it bundles |
+| `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
+| `restricted/screenshots/` | Saved by hand from the web host, one PNG per run | ours, but they show Xerox software: private use |
 | `gpl/salto/` | SALTO simulator | GPL: reading only; no code from it goes into Interim |
+| `.cache/` | Clones, downloads, the `par` tool and intermediate packs | palo (`par`) is AGPL: built and run locally, never part of Interim |
 
 ## Rules
 
 - No file under `restricted/` or `gpl/` is compiled into Interim: ROMs and disks are loaded from files at run time.
 - Tests that need them look for them under `resources/` and are skipped when they are absent.
-- Code from `gpl/` is never copied or translated into Interim.
+- Code from `gpl/` and from palo is never copied or translated into Interim.
+
+## fetch-resources.sh
+
+Every source is pinned, by commit or by digest, so every run produces the same files:
+
+1. Clones [alto_files](https://github.com/hsnaves/alto_files) and [Contralto2](https://github.com/jdersch/Contralto2)
+   into `.cache/` at pinned commits.
+2. Empties `restricted/` and `gpl/`, except `restricted/screenshots/` and `restricted/preservation/`, and copies the
+   mirrors into them.
+3. Unzips the PROMs into `restricted/roms/` and unpacks the compressed bitsavers and ContrAlto disk images.
+4. Clones [palo](https://github.com/hsnaves/palo) at a pinned commit and builds `par` three times: for Diablo 31 packs,
+   for Diablo 44 packs and for 14-sector packs, with a fixed creation time so the packs it writes are reproducible.
+5. Builds packs from the CHM archive with `par`, each checked against a pinned sha256:
+   - `tools/chm-copydisks`, `tools/chm-copydisk-pairs` and `tools/chm-two-drive-copydisks`: CopyDisk and BFS images
+     turned into Diablo packs, with the orphan pages in `tools/chm-copydisk-orphan-pages` freed first;
+   - `tools/chm-boot-file-packs`: Diablo 44 packs with an OS and the CHM boot files;
+   - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs.
+6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
+7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
+8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`.
+
+A new disk or document means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
+of the manifest.
 
 ## Disks
 
-`restricted/disks/diablo/` holds every distinct image once (by sha256), in `good/`, `repaired/` and `damaged/`
-as alto_files classifies them. An image whose name is taken by a different one gets its origin as a suffix
-(`xmsmall-alto-files.dsk`).
+`restricted/disks/diablo/` holds every distinct Diablo image once (by sha256), `.dsk` for Diablo 31 and `.dsk44` for
+Diablo 44, in `good/`, `repaired/` and `damaged/` as alto_files classifies them; the downloaded and the CHM-built packs
+are in `good/`. An image whose name is taken by a different one gets its origin as a suffix (`xmsmall-alto-files.dsk`);
+`.cache/placed-disks.log` lists the copies left out as duplicates. `restricted/disks/trident/` holds the Trident packs.
+
+## Preservation
+
+`tools/preservation-files` lists, one row per file, its group, URL, path, bytes, SHA-1 and MD5.
+`tools/fetch-preservation.sh` resumes partial downloads, checks every file and never deletes: a row taken out of the list
+leaves its file on disk until removed by hand. The groups keep only what documents how the Alto works or what runs on it:
+
+- `schematics-manuals`: schematics, manuals, memos, microcode listings, patents and board photos;
+- `software-smalltalk`: Smalltalk software and sources from the CHM archive;
+- `magazines`: the BYTE issues of August 1981 (Smalltalk-80) and September 1981 ("The Xerox Alto Computer").
+
+A document `fetch-resources.sh` already downloads is not listed again.
