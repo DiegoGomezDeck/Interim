@@ -128,6 +128,7 @@ TEST_CASE("TridentController's STATUS shows drives 8 to 15 Not Selected, Not On-
   TridentPackFake   pack(TridentGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadPack(7, &pack);
   controller.selectDrive(7);
   CHECK(controller.status() == 0);
@@ -143,6 +144,7 @@ TEST_CASE("TridentController's STATUS shows the selected drive's Head Overflow a
   TridentPackFake   pack(TridentGeometry::T80);
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadPack(0, &pack);
   controller.drive(0)->setHead(5);
   CHECK((controller.status() & ~SECTOR_COUNT) == (HEAD_OVERFLOW | DEVICE_CHECK));
@@ -221,6 +223,7 @@ TEST_CASE("TridentController wakes the output task while its output FIFO holds 1
   PriorityEncoder   wakeups;
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(0);
   CHECK(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
   for (int words = 2; words <= 12; words++) {
@@ -236,6 +239,7 @@ TEST_CASE("TridentController takes a word from its output FIFO every 1653 ns in 
   PriorityEncoder   wakeups;
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(SET_DRIVE | 8);
   controller.loadTag(SET_DRIVE | 0);
   run(scheduler, WORD_CYCLES - 1);
@@ -253,6 +257,7 @@ TEST_CASE("TridentController takes a word from its output FIFO every 1653 ns on 
   PriorityEncoder   wakeups;
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   for (int tag = 1; tag < 10; tag++) {
     controller.loadTag(SET_DRIVE | 0);
   }
@@ -270,6 +275,7 @@ TEST_CASE("TridentController's Set Head tag selects the head in its low 5 bits, 
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(SET_HEAD | 4);
   run(scheduler, WORD_CYCLES);
   CHECK(controller.drive(0)->head() == 4);
@@ -285,6 +291,7 @@ TEST_CASE("TridentController's Set Cylinder tag seeks the cylinder in its low 10
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(SET_CYLINDER | 814);
   run(scheduler, WORD_CYCLES);
   CHECK(controller.drive(0)->isNotReady());
@@ -299,6 +306,7 @@ TEST_CASE("TridentController's Control tag gives the drive Head Advance (1), Rez
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(SET_HEAD | 2);
   controller.loadTag(CONTROL | 1);
   run(scheduler, 2 * WORD_CYCLES);
@@ -322,6 +330,7 @@ TEST_CASE("TridentController's Control tag Head Select raises Device Check with 
   PriorityEncoder   wakeups;
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(2);
   controller.loadTag(SET_HEAD & ~CONTROL);
   controller.loadTag(CONTROL | 4);
@@ -336,6 +345,7 @@ TEST_CASE("TridentController takes a data word from its output FIFO in the comma
   PriorityEncoder   wakeups;
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadData(SET_DRIVE | 8);
   controller.loadTag(SET_DRIVE | 9);
   controller.loadTag(SET_HEAD | 1);
@@ -355,6 +365,7 @@ TEST_CASE("TridentController holds its output FIFO after a tag with bit 0 until 
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   runUntil(scheduler, pulseCycle(0));
   controller.loadTag(WAIT_FOR_SECTOR);
   controller.loadTag(SET_HEAD | 3);
@@ -405,6 +416,7 @@ TEST_CASE("TridentController's EMPTY turns the output task's wakeup off until th
   PriorityEncoder   wakeups;
   TridentController controller(&scheduler, &wakeups);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(SET_DRIVE | 0);
   controller.loadTag(SET_DRIVE | 0);
   controller.waitForEmpty();
@@ -443,6 +455,7 @@ TEST_CASE("TridentController's Read, the Control tag's 100B, reads a word of the
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
   run(scheduler, WORD_CYCLES + WORD_CYCLES - 1);
@@ -465,6 +478,7 @@ TEST_CASE("TridentController reads a word every 1653 ns on average, its word clo
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
   runUntil(scheduler, readWordCycle(6) - 1);
@@ -480,6 +494,7 @@ TEST_CASE("TridentController wakes the input task while its input FIFO holds 4 w
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
   runUntil(scheduler, readWordCycle(4) - 1);
@@ -501,6 +516,7 @@ TEST_CASE("TridentController reads the header, the label and then the data of a 
   pack.write(0, 0, 2, DiskRecord::HEADER, 0, 0444);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   for (int record = 0; record < 3; record++) {
     controller.loadTag(CONTROL | READ);
     controller.loadData(2);
@@ -533,6 +549,7 @@ TEST_CASE("TridentController compares the words it reads with the data words aft
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
   controller.loadData(0123);
@@ -555,6 +572,7 @@ TEST_CASE("TridentController raises Input Late when a word comes with its input 
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(14);
   run(scheduler, WORD_CYCLES + 16 * WORD_CYCLES);
@@ -573,6 +591,7 @@ TEST_CASE("TridentController's Read raises Device Check and reads nothing while 
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(SET_CYLINDER | 100);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
@@ -588,6 +607,7 @@ TEST_CASE("TridentController's RESET empties the input FIFO, taking the input ta
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, headerOnSector1(&pack));
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(14);
   controller.loadData(0124);
@@ -615,6 +635,7 @@ TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | WRITE);
   controller.loadData(3);
   controller.loadData(0);
@@ -642,6 +663,7 @@ TEST_CASE("TridentController raises Output Late when its output FIFO is empty at
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | WRITE);
   controller.loadData(3);
   controller.loadData(START_BIT);
@@ -663,6 +685,7 @@ TEST_CASE("TridentController raises Sector Overflow when the sector pulse comes 
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | WRITE);
   controller.loadData(3);
   runUntil(scheduler, pulseCycle(1) - 1);
@@ -678,6 +701,7 @@ TEST_CASE("TridentController's Write raises Device Check and writes nothing whil
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(SET_CYLINDER | 100);
   controller.loadTag(CONTROL | WRITE);
   controller.loadData(2);
@@ -696,6 +720,7 @@ TEST_CASE("TridentController's RESET clears Output Late and Sector Overflow ('RE
   TridentController controller(&scheduler, &wakeups);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | WRITE);
   controller.loadData(3);
   runUntil(scheduler, pulseCycle(1));
@@ -704,6 +729,49 @@ TEST_CASE("TridentController's RESET clears Output Late and Sector Overflow ('RE
   CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == (OUTPUT_LATE | SECTOR_OVERFLOW));
   controller.resetInputAndErrors();
   CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == 0);
+}
+
+TEST_CASE("TridentController holds Output Late and Sector Overflow cleared and its output FIFO empty while Run-Enable is off: STARTF 20B clears them and drops the words waiting, and a tag loaded then is lost (TriCon schematic sheet 7 -CLR'ERR = NOR(not RUN'EN, RESET); sheet 10 output FIFO pointers 14A and 27A MR' = RUN'EN; P5)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  controller.loadTag(CONTROL | WRITE);
+  controller.loadData(3);
+  runUntil(scheduler, pulseCycle(1));
+  controller.loadData(START_BIT);
+  run(scheduler, 2 * WORD_CYCLES);
+  controller.loadTag(SET_DRIVE | 8);
+  controller.startf(RUN_ENABLE_OFF);
+  CHECK((controller.status() & (OUTPUT_LATE | SECTOR_OVERFLOW)) == 0);
+  controller.loadTag(SET_DRIVE | 9);
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
+  run(scheduler, 3 * WORD_CYCLES);
+  CHECK((controller.status() & NOT_SELECTED) == 0);
+}
+
+TEST_CASE("TridentController holds Input Late and Compare Error cleared and its input FIFO empty while Run-Enable is off: STARTF 20B clears them, empties the input FIFO and stops the Read (TriCon schematic sheet 7 -CLR'ERR; sheet 12 input FIFO pointers 37A and 59A MR' = CLR'ERR; sheet 16 tag registers 52A and 53A cleared by RUN'EN low; P5)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, headerOnSector1(&pack));
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(14);
+  controller.loadData(0124);
+  run(scheduler, 19 * WORD_CYCLES);
+  CHECK((controller.status() & (INPUT_LATE | COMPARE_ERROR)) == (INPUT_LATE | COMPARE_ERROR));
+  controller.startf(RUN_ENABLE_OFF);
+  CHECK(controller.inputCount() == 0);
+  CHECK((controller.status() & (INPUT_LATE | COMPARE_ERROR)) == 0);
+  run(scheduler, 4 * WORD_CYCLES);
+  CHECK(controller.inputCount() == 0);
+  CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_INPUT));
 }
 
 static const int RECORD_WORDS[3] = { 2, 10, 1024 };
@@ -755,6 +823,7 @@ TEST_CASE("TridentController writes a whole sector, header, label and data, fed 
   unsigned short    words[sectorWords];
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   runUntil(scheduler, pulseCycle(1));
   writeSector(scheduler, wakeups, controller);
   run(scheduler, 16 * WORD_CYCLES);
@@ -797,6 +866,7 @@ public:
     controller.loadPack(0, headerOnSector1(&pack0));
     controller.loadPack(1, &pack1);
     controller.reset();
+    controller.startf(RUN_ENABLE_ON);
     controller.addEventsTo(&events);
   }
 

@@ -64,6 +64,7 @@ TEST_CASE("TridentFunctions STATUS ANDs the controller's status onto the BUS bef
   TridentController      controller(&scheduler, &wakeups);
   TridentOutputFunctions functions(&controller);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   CHECK(functions.busAND(withF2(TridentFunctions::STATUS))     == (NOT_ON_LINE | NOT_READY));
   CHECK(functions.busAND(withF2(SpecialFunction2::NONE))       == ALL_ONES);
   CHECK(functions.busAND(withF2(TridentFunctions::WAIT))       == ALL_ONES);
@@ -134,6 +135,7 @@ TEST_CASE("TridentFunctions KTAG<-, F2 12B, loads the BUS into the output FIFO a
   TridentController      controller(&scheduler, &wakeups);
   TridentOutputFunctions functions(&controller);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   CHECK(functions.executeF2(withF2(TridentFunctions::KTAG), SET_DRIVE | 8, &registers) == 0);
   run(scheduler, WORD_CYCLES);
   CHECK((controller.status() & NOT_SELECTED) == NOT_SELECTED);
@@ -146,6 +148,7 @@ TEST_CASE("TridentFunctions KDTA<-, F2 13B, loads the BUS into the output FIFO a
   TridentController      controller(&scheduler, &wakeups);
   TridentOutputFunctions functions(&controller);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   for (int words = 1; words <= 12; words++) {
     functions.executeF2(withF2(TridentFunctions::KDTA), 0, &registers);
   }
@@ -174,6 +177,7 @@ TEST_CASE("TridentFunctions EMPTY, F2 17B, takes the output task's wakeup away u
   TridentController      controller(&scheduler, &wakeups);
   TridentOutputFunctions functions(&controller);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   functions.executeF2(withF2(TridentFunctions::KTAG), SET_DRIVE, &registers);
   CHECK(functions.executeF2(withF2(TridentFunctions::EMPTY), 0, &registers) == 0);
   CHECK_FALSE(wakeups.hasWakeup(Task::TRIDENT_OUTPUT));
@@ -190,6 +194,7 @@ TEST_CASE("TridentFunctions RESET, F2 16B, clears the errors ('RESET INPUT FIFO 
   TridentOutputFunctions functions(&controller);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.drive(0)->setHead(5);
   CHECK(functions.executeF2(withF2(TridentFunctions::RESET), 0, &registers) == 0);
   CHECK((controller.status() & HEAD_OVERFLOW) == 0);
@@ -242,6 +247,7 @@ TEST_CASE("TridentFunctions _KDTA, F2 6 (MD<-) with BS 2, ANDs a word taken from
   pack.write(0, 0, 1, DiskRecord::HEADER, 1, 0456);
   controller.loadPack(0, &pack);
   controller.reset();
+  controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
   run(scheduler, WORD_CYCLES + 6 * WORD_CYCLES);

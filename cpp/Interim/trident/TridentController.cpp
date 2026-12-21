@@ -84,7 +84,15 @@ void TridentController::startf(unsigned short bus) {
 }
 
 void TridentController::stop() {
-  _runEnable = false;
+  _runEnable       = false;
+  _waitingForEmpty = false;
+  _reading         = false;
+  _readCounted     = false;
+  _writing         = false;
+  _writeCounted    = false;
+  _writeStarted    = false;
+  _output.clear();
+  resetInputAndErrors();
   _wakeups->removeWakeup(Task::TRIDENT_OUTPUT);
   _wakeups->removeWakeup(Task::TRIDENT_INPUT);
 }
@@ -131,12 +139,18 @@ int TridentController::flag(bool condition, unsigned short bit) const {
 }
 
 void TridentController::loadTag(unsigned short word) {
+  if (!_runEnable) {
+    return;
+  }
   _output.loadTag(word);
   startOutput();
   updateOutputWakeup();
 }
 
 void TridentController::loadData(unsigned short word) {
+  if (!_runEnable) {
+    return;
+  }
   _output.loadData(word);
   startOutput();
   updateOutputWakeup();
@@ -145,11 +159,14 @@ void TridentController::loadData(unsigned short word) {
 void TridentController::startOutput() {
   if (!_outputHeld && !_writeStarted && _output.count() == 1) {
     _outputWordTime.connect(this);
-    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
+    _scheduler->reschedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
   }
 }
 
 void TridentController::outputWordTime(long long skew) {
+  if (_output.isEmpty() && !_writeStarted) {
+    return;
+  }
   if (_reading && _readCounted) {
     return;
   }
@@ -215,7 +232,7 @@ void TridentController::releaseOutput() {
   if (_outputHeld && !_output.isEmpty()) {
     _outputHeld = false;
     _outputWordTime.connect(this);
-    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
+    _scheduler->reschedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
   }
 }
 
@@ -277,10 +294,13 @@ void TridentController::startRead() {
   _comparedWords = 0;
   _compareDone   = false;
   _readWordTime.connect(this);
-  _scheduler->schedule(&_readWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
+  _scheduler->reschedule(&_readWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
 }
 
 void TridentController::readWordTime(long long skew) {
+  if (!_reading) {
+    return;
+  }
   if (_readWords > 0) {
     readWord();
   } else {
