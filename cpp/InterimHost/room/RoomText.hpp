@@ -11,6 +11,8 @@ private:
   static const std::string SEPARATOR;
 
 public:
+  static std::string altos(const Room& room);
+
   static std::string details(const Room& room);
 
 };
