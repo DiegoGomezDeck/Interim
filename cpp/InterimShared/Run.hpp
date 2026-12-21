@@ -36,6 +36,8 @@ public:
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
       const std::string& drive1, bool featured, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents);
 
+  explicit Run(const Run& other);
+
   const std::string& file() const;
 
   const std::string& name() const;

@@ -4,6 +4,7 @@
 #include "fakes/ResourceFilesFake.hpp"
 
 #include <string>
+#include <type_traits>
 #include <vector>
 
 
@@ -43,6 +44,35 @@ TEST_CASE("Run on another host address is the same run on an Alto wired with tha
   CHECK(chosen.drive0() == "contralto2/Disks/diag.dsk");
   CHECK(chosen.commands().size() == 1);
   CHECK(cabled.hostAddress() == 042);
+}
+
+TEST_CASE("Run is copied only by its copy constructor, never implicitly, as Java has no implicit copy") {
+  CHECK(std::is_constructible<Run, const Run&>::value);
+  CHECK_FALSE(std::is_convertible<const Run&, Run>::value);
+}
+
+TEST_CASE("Run's copy is the same run, every field of the original, with commands and Trident packs of its own") {
+  const Run original("cable-diag.json", "Ethernet cable (diag)", "Diagnostics", "Press Start", "screenshots/diag.png", "Alto I", "3K", 0101, "udp",
+                     "contralto2/Disks/diag.dsk", "contralto2/Disks/tdisk4.dsk", true, {RunCommand("Start FTP", "Ftp")}, {"blank T-80"});
+  const Run copy(original);
+  CHECK(copy.file() == "cable-diag.json");
+  CHECK(copy.name() == "Ethernet cable (diag)");
+  CHECK(copy.description() == "Diagnostics");
+  CHECK(copy.help() == "Press Start");
+  CHECK(copy.screenshot() == "screenshots/diag.png");
+  CHECK(copy.systemName() == "Alto I");
+  CHECK(copy.controlRAM() == "3K");
+  CHECK(copy.hostAddress() == 0101);
+  CHECK(copy.ethernet() == "udp");
+  CHECK(copy.drive0() == "contralto2/Disks/diag.dsk");
+  CHECK(copy.drive1() == "contralto2/Disks/tdisk4.dsk");
+  CHECK(copy.featured());
+  REQUIRE(copy.commands().size() == 1);
+  CHECK(copy.commands()[0].label() == "Start FTP");
+  CHECK(copy.commands()[0].text() == "Ftp");
+  CHECK(copy.tridents() == std::vector<std::string>{"blank T-80"});
+  CHECK(&copy.commands() != &original.commands());
+  CHECK(&copy.tridents() != &original.tridents());
 }
 
 TEST_CASE("Run tells whether the Alto it runs on is plugged into the UDP cable, ContrAlto 2's broadcasts on 42424, or into no cable") {

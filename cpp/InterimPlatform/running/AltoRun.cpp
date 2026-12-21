@@ -63,7 +63,7 @@ Run AltoRun::runIn(const std::string& path) {
 
 Run AltoRun::onHostAddress(const Run& run, const std::vector<std::string>& arguments) {
   if (arguments.size() < 5) {
-    return run;
+    return Run(run);
   }
   if (!HostAddress::isHostAddress(arguments[4])) {
     throw std::invalid_argument("the host address " + HostAddress::complaintAbout("\"" + arguments[4] + "\""));
