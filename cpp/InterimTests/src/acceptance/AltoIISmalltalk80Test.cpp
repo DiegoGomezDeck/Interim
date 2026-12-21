@@ -5,18 +5,15 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/KeySchedule.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
-#include "cpu/ConstantROM.hpp"
 #include "cpu/MicroInstructionBank.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseHand.hpp"
-#include "memory/XMMainMemory.hpp"
+#include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
@@ -24,8 +21,9 @@
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 
 #include <filesystem>
 #include <iostream>
@@ -33,7 +31,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType ALTO_II_XM;
+static const AltoIIXMSystem ALTO_II_XM;
 
 static const bool WITHOUT_MASTSTLK          = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("maststlk.dsk") || !AltoFonts::present();
 static const int  SMALLTALK_80_TYPING_CYCLE = 80000000;
@@ -119,21 +117,17 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   const ALFont                 gacha10     = ALFontFile::read(AltoFonts::gacha10());
   const ALFont                 cream10     = ALFontFile::read(AltoFonts::cream10());
   const ThreeKRAMConfiguration threeKRAM;
-  const PROMImageFiles         proms(AltoIIPROMs::folder());
-  const MicroInstructionROM    rom(&proms);
-  const ConstantROM            constants(&proms);
-  const NewDispatchPROMFile    dispatch;
+  const ROMFolderPROMs         proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile                 pack(AltoIIDisks::goodDiabloPath("maststlk.dsk"));
-  InputDevices                 devices;
-  XMMainMemory                 mainMemory(&devices);
-  AltoHardware                 alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &threeKRAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                         alto(&proms, &ALTO_II_XM, &threeKRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  InputDevices&                devices     = *alto.devices();
+  const MainMemory&            mainMemory  = *alto.mainMemory();
   MouseHand                    mouseHand(devices.mouse());
   KeySchedule                  schedule(&devices, SMALLTALK_80_TYPING_CYCLE, SMALLTALK_80_KEY_DOWN, SMALLTALK_80_KEY_UP);
-  ThreeKRAMRun                 run(alto, schedule, mouseHand, cycles);
+  ThreeKRAMRun                 run(*alto.machine(), schedule, mouseHand, cycles);
   const ScreenText             executive(alto.frameBuffer(), gacha10);
   const ScreenText             smalltalk(alto.frameBuffer(), cream10);
-  alto.loadPack(DiskUnit::DP0, &pack);
-  alto.connectMouse(devices.mouse());
+  alto.machine()->loadPack(DiskUnit::DP0, &pack);
   typeAltoST80(schedule);
   run.runUntil(SMALLTALK_80_TYPING_CYCLE);
   CHECK(executive.shows("Alto Executive/12"));
@@ -150,8 +144,8 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   CHECK(smalltalk.shows("Changes contents"));
   CHECK(smalltalk.shows("pass 2"));
   CHECK(smalltalk.shows("Tracing . . ."));
-  CHECK(mainMemory.read(MOUSEX) == movedMouseX);
-  CHECK(mainMemory.read(MOUSEY) == movedMouseY);
+  CHECK(mainMemory.read(MOUSEX, Task::EMULATOR, false) == movedMouseX);
+  CHECK(mainMemory.read(MOUSEY, Task::EMULATOR, false) == movedMouseY);
   CHECK(std::filesystem::is_regular_file(png));
 }
 
