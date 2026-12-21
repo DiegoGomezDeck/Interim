@@ -1,6 +1,7 @@
 #ifndef Display_Emscripten_hpp
 #define Display_Emscripten_hpp
 
+#include "MachineDisplay.hpp"
 #include "screen/AltoScreen.hpp"
 #include "screen/ScreenRGBA.hpp"
 
@@ -9,7 +10,7 @@
 #include <string>
 
 
-class Display_Emscripten {
+class Display_Emscripten : public MachineDisplay {
 private:
   emscripten::val _canvas;
   emscripten::val _context;
@@ -19,7 +20,7 @@ private:
 public:
   Display_Emscripten(const std::string& canvasID, const AltoScreen* screen);
 
-  void show();
+  void show() override;
 
 };
 

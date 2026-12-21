@@ -1,7 +1,8 @@
 #ifndef InterimMachine_Emscripten_hpp
 #define InterimMachine_Emscripten_hpp
 
-#include "Display_Emscripten.hpp"
+#include "MachineDisplay.hpp"
+#include "MachineDisplays.hpp"
 #include "Run.hpp"
 #include "activity/AltoHardwareActivity.hpp"
 #include "audio/AudioSink.hpp"
@@ -26,13 +27,13 @@
 
 class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
 private:
-  const int                           _index;
-  const PROMImageFiles                _proms;
-  InterimSession                      _session;
-  Display_Emscripten                  _display;
-  const std::unique_ptr<DiskPackFile> _pack0;
-  const std::unique_ptr<DiskPackFile> _pack1;
-  const TridentPackFiles              _tridentPacks;
+  const int                             _index;
+  const PROMImageFiles                  _proms;
+  InterimSession                        _session;
+  const std::unique_ptr<MachineDisplay> _display;
+  const std::unique_ptr<DiskPackFile>   _pack0;
+  const std::unique_ptr<DiskPackFile>   _pack1;
+  const TridentPackFiles                _tridentPacks;
 
   static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
 
@@ -41,7 +42,7 @@ private:
   void connectTrident();
 
 public:
-  InterimMachine_Emscripten(int index, const std::string& canvasID, const std::string& promFolder, const Run& run);
+  InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run);
 
   InterimMachine_Emscripten(const InterimMachine_Emscripten&) = delete;
 

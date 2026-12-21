@@ -2,6 +2,7 @@
 #define Interim_Emscripten_hpp
 
 #include "AudioOutput_Emscripten.hpp"
+#include "CanvasDisplays_Emscripten.hpp"
 #include "InputDevices_Emscripten.hpp"
 #include "InterimMachine_Emscripten.hpp"
 #include "Room.hpp"
@@ -19,13 +20,14 @@
 
 class Interim_Emscripten {
 private:
+  const CanvasDisplays_Emscripten                               _displays;
   const std::vector<std::unique_ptr<InterimMachine_Emscripten>> _machines;
   AudioOutput_Emscripten                                        _audioOutput;
   RoomFocus                                                     _focus;
   InputDevices_Emscripten                                       _input;
   MachineTurns                                                  _turns;
 
-  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<std::string>& canvasIDs, const std::string& promFolder, const Room& room);
+  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const MachineDisplays* displays, const std::string& promFolder, const Room& room);
 
   std::vector<FocusableMachine*> focusableMachines() const;
 

@@ -1,3 +1,4 @@
+#include "CanvasDisplays_Emscripten.hpp"
 #include "InterimMachine_Emscripten.hpp"
 #include "Interim_Emscripten.hpp"
 #include "Room.hpp"
@@ -98,9 +99,10 @@ static int bigEndian(const val& bytes, int at) {
 }
 
 static void checkPagePrinted() {
-  const int                    third = 2;
-  InterimMachine_Emscripten    machine(third, CANVAS_ID, ERASED_PROMS, altoIIPrintingOnDover());
-  std::unique_ptr<PrintedPage> page(new PrintedPage());
+  const int                       third = 2;
+  const CanvasDisplays_Emscripten displays({ CANVAS_ID, CANVAS_ID, CANVAS_ID });
+  InterimMachine_Emscripten       machine(third, &displays, ERASED_PROMS, altoIIPrintingOnDover());
+  std::unique_ptr<PrintedPage>    page(new PrintedPage());
   page->setBitsPerInch(384);
   page->setWord(0, 0, 0100000);
   PrintTray tray(&machine);

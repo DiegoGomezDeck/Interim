@@ -13,11 +13,11 @@
 using emscripten::val;
 
 
-InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& canvasID, const std::string& promFolder, const Run& run) :
+InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run) :
   _index(index),
   _proms(promFolder),
   _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
-  _display(canvasID, _session.screen()),
+  _display(displays->displayOf(index, _session.screen())),
   _pack0(packAt(run.drive0())),
   _pack1(packAt(run.drive1())),
   _tridentPacks(run.tridents())
@@ -88,7 +88,7 @@ double InterimMachine_Emscripten::nowMillis() {
 }
 
 void InterimMachine_Emscripten::showFrame() {
-  _display.show();
+  _display->show();
 }
 
 void InterimMachine_Emscripten::showSpeed(const Speed& speed) {
