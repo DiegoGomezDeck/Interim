@@ -44,7 +44,7 @@ static NSString* stringOf(const std::string& text) {
     [self styleTheStatus];
     [self styleTheActivity];
     [self styleTheText];
-    _textView.attributedText = [self textOf:InfoText::of(run)];
+    _textView.attributedText = [self textOf:InfoText::of(run) activity:NO];
     [self showStatus];
     [self addSubview:_statusLabel];
     [self addSubview:_activityLabel];
@@ -104,28 +104,28 @@ static NSString* stringOf(const std::string& text) {
   _textView.textContainer.lineFragmentPadding = 0;
 }
 
-- (NSAttributedString*)textOf:(const std::vector<InfoLine>&)lines {
+- (NSAttributedString*)textOf:(const std::vector<InfoLine>&)lines activity:(BOOL)activity {
   NSMutableAttributedString* text = [[NSMutableAttributedString alloc] init];
   for (size_t index = 0; index < lines.size(); index++) {
     if (index > 0) {
       [text appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n"]];
     }
-    [text appendAttributedString:[self lineOf:lines[index]]];
+    [text appendAttributedString:[self lineOf:lines[index] activity:activity]];
   }
   return text;
 }
 
-- (NSAttributedString*)lineOf:(const InfoLine&)line {
+- (NSAttributedString*)lineOf:(const InfoLine&)line activity:(BOOL)activity {
   NSMutableAttributedString* text = [[NSMutableAttributedString alloc] init];
   for (const MarkedRun& run : line.runs()) {
     NSString* string = line.style() == InfoStyle::HEADING ? stringOf(run.text()).uppercaseString : stringOf(run.text());
-    [text appendAttributedString:[[NSAttributedString alloc] initWithString:string attributes:[self attributesOf:line.style() code:run.isCode()]]];
+    [text appendAttributedString:[[NSAttributedString alloc] initWithString:string attributes:[self attributesOf:line.style() code:run.isCode() activity:activity]]];
   }
   return text;
 }
 
-- (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(InfoStyle)style code:(BOOL)code {
-  UIFont* font = [self fontOf:style];
+- (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(InfoStyle)style code:(BOOL)code activity:(BOOL)activity {
+  UIFont* font = activity ? [self activityFontOf:style] : [self fontOf:style];
   if (code) {
     return @{
       NSFontAttributeName: [UIFont monospacedSystemFontOfSize:font.pointSize * CODE_SCALE weight:UIFontWeightRegular],
@@ -164,6 +164,10 @@ static NSString* stringOf(const std::string& text) {
   return [UIFont systemFontOfSize:TEXT_SIZE];
 }
 
+- (UIFont*)activityFontOf:(InfoStyle)style {
+  return style == InfoStyle::TEXT ? [UIFont monospacedDigitSystemFontOfSize:TEXT_SIZE weight:UIFontWeightRegular] : [self fontOf:style];
+}
+
 - (UIColor*)colorOf:(InfoStyle)style {
   switch (style) {
     case InfoStyle::NAME:
@@ -197,7 +201,7 @@ static NSString* stringOf(const std::string& text) {
     [self setNeedsLayout];
   }
   _activity                     = lines;
-  _activityLabel.attributedText = [self textOf:lines];
+  _activityLabel.attributedText = [self textOf:lines activity:YES];
 }
 
 - (void)showStatus {

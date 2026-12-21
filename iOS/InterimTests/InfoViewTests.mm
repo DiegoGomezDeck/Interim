@@ -7,7 +7,8 @@
 #include "panels/MarkedRun.hpp"
 #include "session/Speed.hpp"
 
-static const CGRect INFO_AREA = { { 0, 0 }, { 300, 600 } };
+static const CGRect  INFO_AREA      = { { 0, 0 }, { 300, 600 } };
+static const CGFloat WIDTH_ACCURACY = 0.01;
 
 static std::vector<InfoLine> activityLines() {
   return {
@@ -123,6 +124,18 @@ static Run pinballRun() {
   XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.statusLabel.frame), CGRectGetMinY(_view.activityLabel.frame));
   XCTAssertLessThanOrEqual(CGRectGetMaxY(_view.activityLabel.frame), CGRectGetMinY(_view.textView.frame));
   XCTAssertTrue(CGRectContainsRect(_view.bounds, _view.textView.frame));
+}
+
+- (void)testShowsTheActivityWithDigitsAndFigureSpacesOfOneWidthSoItsNumbersDoNotShift {
+  [_view showActivity:activityLines()];
+  const NSRange range = [_view.activityLabel.text rangeOfString:@"Running"];
+  UIFont*       font  = [_view.activityLabel.attributedText attribute:NSFontAttributeName atIndex:range.location effectiveRange:nil];
+  XCTAssertEqualWithAccuracy([self widthOf:@"1111" in:font], [self widthOf:@"8888" in:font], WIDTH_ACCURACY);
+  XCTAssertEqualWithAccuracy([self widthOf:@"\u2007" in:font], [self widthOf:@"0" in:font], WIDTH_ACCURACY);
+}
+
+- (CGFloat)widthOf:(NSString*)text in:(UIFont*)font {
+  return [text sizeWithAttributes:@{ NSFontAttributeName: font }].width;
 }
 
 - (BOOL)isMonospacedAt:(NSString*)text {
