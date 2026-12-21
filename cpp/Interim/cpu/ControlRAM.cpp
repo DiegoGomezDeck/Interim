@@ -30,10 +30,11 @@ ControlRAM::~ControlRAM() {
 }
 
 void ControlRAM::loadAddress(unsigned short aluOutput) {
-  _selectsROM    = RAM_OR_ROM.isSetIn(aluOutput);
-  _bank          = _configuration->banksel(aluOutput);
-  _address       = WORD_ADDRESS.extractFrom(aluOutput);
-  _readsHighHalf = HALFSEL.isSetIn(aluOutput);
+  const int banksel = _configuration->banksel(aluOutput);
+  _selectsROM       = RAM_OR_ROM.isSetIn(aluOutput);
+  _bank             = banksel == BANKSEL_3 ? RAM2 : banksel;
+  _address          = WORD_ADDRESS.extractFrom(aluOutput);
+  _readsHighHalf    = HALFSEL.isSetIn(aluOutput);
 }
 
 bool ControlRAM::selectsUndefinedBank() const {

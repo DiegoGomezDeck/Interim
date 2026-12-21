@@ -2444,28 +2444,6 @@ TEST_CASE("Processor writes with a WRTRAM in the emulator's post-TASK microinstr
   CHECK(processor.controlRAM().read(loca).next() == 0);
 }
 
-TEST_CASE("Processor in the 3K RAM configuration halts at the microinstruction of a task that is not RAM-related that would complete the emulator's post-TASK RDRAM with BANKSEL 3, undefined, instead of throwing: it tells where (manual 8.2; 217812E CRAM3K sh.8)") {
-  const ThreeKRAMConfiguration threeKRAM;
-  const int                    ac1      = 2;
-  const unsigned short         bankSel3 = 030123;
-  const int                    kStart   = 020;
-  MicroInstructionMemoryFake   memory;
-  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
-  memory.store(MI_100B, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::RDRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_101B));
-  memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), kStart));
-  XMMainMemory             mainMemory(&NO_DEVICES);
-  Processor                processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
-  TaskSpecificFunctionsSpy functions(0);
-  processor.connect(Task::KSEC, &functions);
-  processor.loadableRegisters().loadR(ac1, bankSel3);
-  processor.priorityEncoder()->assertWakeup(Task::KSEC);
-  processor.cycle();
-  processor.cycle();
-  processor.cycle();
-  CHECK(processor.isHalted());
-  CHECK(processor.haltReason() == "task 4 (KSEC) mpc 4: BANKSEL 3 undefined");
-}
-
 TEST_CASE("Processor WRTRAM writes where the T load of the WRTRAM microinstruction itself addressed, not where the following microinstruction's T load does (manual 8.2: the load may take place as late as the WRTRAM)") {
   const int                  ac1       = 2;
   const int                  ac3       = 0;
@@ -2602,26 +2580,33 @@ TEST_CASE("Processor on the Alto I runs the manual's MAR_FOO; T_FIE; L_MD, WRTRA
   CHECK(processor.controlRAM().read(fie).next() == fie);
 }
 
-TEST_CASE("Processor in the 3K RAM configuration halts at the microinstruction that would complete an RDRAM or WRTRAM with BANKSEL 3, undefined, instead of throwing: it tells where, its registers left as they were (manual 8.2)") {
+TEST_CASE("Processor in the 3K RAM configuration WRTRAM with BANKSEL 3 writes the RAM2 word BANKSEL 2 addresses, as CRBAD(00-01) decode BANKSEL 2 and 3 alike (217812E sheet 11 a47, a45e, a57b-d, a48), where Interim halted") {
   const ThreeKRAMConfiguration threeKRAM;
-  const SpecialFunction1       accesses[2] = {RAMRelatedFunctions::RDRAM, RAMRelatedFunctions::WRTRAM};
-  const int                    ac1         = 2;
-  const unsigned short         bankSel3    = 030123;
-  const unsigned short         zero        = 0;
-  for (const SpecialFunction1 access : accesses) {
+  const int                    ac1          = 2;
+  const int                    ac3          = 0;
+  const unsigned short         addresses[2] = {020123, 030123};
+  const unsigned short         high         = 0132;
+  const unsigned short         low          = 0100325;
+  const int                    word         = 0123;
+  const int                    cycles       = 4;
+  unsigned int                 written[2];
+  for (int bank = 0; bank < 2; bank++) {
     MicroInstructionMemoryFake memory;
-    memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, access, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
-    memory.store(MI_100B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+    memory.store(EMULATOR_START, withNext(microInstructionWord(ac1, ALUFunction::BUS, BusSource::READ_R, RAMRelatedFunctions::WRTRAM, SpecialFunction2::NONE, LOAD, KEEP), MI_100B));
+    memory.store(MI_100B, withNext(microInstructionWord(ac3, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
     XMMainMemory mainMemory(&NO_DEVICES);
     Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
-    processor.loadableRegisters().loadR(ac1, bankSel3);
-    processor.cycle();
-    CHECK(!processor.isHalted());
-    processor.cycle();
-    CHECK(processor.isHalted());
-    CHECK(processor.haltReason() == "task 0 (emulator) mpc 100: BANKSEL 3 undefined");
-    CHECK(processor.registers().l() == zero);
+    processor.loadableRegisters().loadR(ac1, addresses[bank]);
+    processor.loadableRegisters().loadR(ac3, low);
+    processor.loadableRegisters().loadM(high);
+    for (int cycle = 0; cycle < cycles; cycle++) {
+      processor.cycle();
+    }
+    CHECK_FALSE(processor.isHalted());
+    written[bank] = processor.controlRAM().read(MicroInstructionBank::RAM2, word).word();
   }
+  CHECK(written[0] != 0);
+  CHECK(written[1] == written[0]);
 }
 
 TEST_CASE("Processor in the 3K RAM configuration WRTRAM into RAM1 or RAM2 stops the system clock for one cycle too, after the following microinstruction, which so takes 2 cycles (manual 8.8 caveat 1; 217812E CRAM3K sh.8)") {

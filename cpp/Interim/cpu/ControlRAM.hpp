@@ -16,6 +16,8 @@ private:
   static const int         BANKS         = 3;
   static const int         WORDS         = BANKS * BANK_WORDS;
   static const int         HALFWORD_BITS = 16;
+  static const int         BANKSEL_3     = 3;
+  static const int         RAM2          = 2;
   static const Word16Field RAM_OR_ROM;
   static const Word16Field HALFSEL;
   static const Word16Field WORD_ADDRESS;

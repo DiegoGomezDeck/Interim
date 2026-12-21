@@ -164,27 +164,23 @@ TEST_CASE("ControlRAM in the 3K RAM configuration reads a word by its RAM bank a
   CHECK(ram.read(MicroInstructionBank::RAM2, word).next() == ram2Next);
 }
 
-TEST_CASE("ControlRAM in the 3K RAM configuration refuses to read or write with BANKSEL 3, which the manual leaves undefined and ContrAlto 2 cannot address either (manual 8.2)") {
-  const unsigned short high     = 0132;
-  const unsigned short low      = 0100325;
-  const unsigned short bankSel3 = 030123;
+TEST_CASE("ControlRAM in the 3K RAM configuration writes and reads with BANKSEL 3 the RAM2 words BANKSEL 2 addresses, as the 4K RAM's two high address lines decode BANKSEL(0-1), latched in a47, to CRBAD(00) = BANKSEL(0) OR NOT BANKSEL(1) and CRBAD(01) = BANKSEL(0) OR BANKSEL(1), both 1 for BANKSEL 2 and 3 (217812E sheet 11 a47, a45e, a57b-d, a48; sheet 12), where the manual 8.2 leaves BANKSEL 3 undefined, Interim halted and ContrAlto 2 cannot address it") {
+  const unsigned short high        = 0132;
+  const unsigned short ram2Low     = 0100102;
+  const unsigned short bank3Low    = 0100103;
+  const int            ram2Next    = 0102;
+  const int            bank3Next   = 0103;
+  const unsigned short ram2Address = 020123;
+  const unsigned short bankSel3    = 030123;
+  const int            word        = 0123;
   ControlRAM           ram(&THREE_K_RAM);
+  ram.loadAddress(ram2Address);
+  ram.write(high, ram2Low);
   ram.loadAddress(bankSel3);
-  CHECK_THROWS_AS(ram.readHalfword(&ROM0, MPC), std::logic_error);
-  CHECK_THROWS_AS(ram.write(high, low), std::logic_error);
-}
-
-TEST_CASE("ControlRAM in the 3K RAM configuration tells when BANKSEL selects 3, undefined, so that the processor can halt before reading or writing with it; when RAM/ROM selects the control ROM, BANKSEL does not count (manual 8.2)") {
-  const unsigned short bankSel2      = 020123;
-  const unsigned short bankSel3      = 030123;
-  const unsigned short bankSel3InROM = 034123;
-  ControlRAM           ram(&THREE_K_RAM);
-  ram.loadAddress(bankSel2);
-  CHECK(!ram.selectsUndefinedBank());
-  ram.loadAddress(bankSel3);
-  CHECK(ram.selectsUndefinedBank());
-  ram.loadAddress(bankSel3InROM);
-  CHECK(!ram.selectsUndefinedBank());
+  CHECK(ram.readHalfword(&ROM0, MPC) == ram2Low);
+  CHECK(ram.read(MicroInstructionBank::RAM2, word).next() == ram2Next);
+  ram.write(high, bank3Low);
+  CHECK(ram.read(MicroInstructionBank::RAM2, word).next() == bank3Next);
 }
 
 TEST_CASE("ControlRAM restored from a snapshot holds the words of its three banks, decoded, and the address, bank and half RDRAM reads, as saved") {
