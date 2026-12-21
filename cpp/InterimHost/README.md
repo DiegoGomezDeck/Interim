@@ -113,6 +113,11 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   there, on the focused Alto or a gap does nothing (`tap` answers whether it changed the focus); `showOverview` goes
   back. A room of one stays focused, its Alto on the whole page. `resize` follows the page; `frameOf` gives each Alto's
   frame.
+- Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:
+  each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with
+  its own pacer; `isOver()` once every one has halted, so the host stops calling it. A host runs one `MachineTurns`
+  for each lane, on its own thread or Web Worker, so Altos with no cable between them run in parallel, while the
+  Altos on the room's cable take turns on one.
 - Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
   `RunCatalogue::catalogueFiles` lists run files), each a `RoomJSON` resolved over a `RunCatalogue` by `Room::of`, and
   leaves out, saying why, a room either refuses; the web launcher and the iOS app's list show its rooms before the
