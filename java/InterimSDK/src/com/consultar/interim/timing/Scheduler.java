@@ -8,15 +8,6 @@ public class Scheduler implements CycleClock {
    private long           _now;
    private ScheduledEvent _first;
 
-   private boolean isWaiting(ScheduledEvent event) {
-      for (ScheduledEvent waiting = _first; waiting != null; waiting = waiting.next()) {
-         if (waiting == event) {
-            return true;
-         }
-      }
-      return false;
-   }
-
    private void insert(ScheduledEvent event) {
       if (_first == null || _first.time() >= event.time()) {
          event.setNext(_first);
@@ -89,6 +80,15 @@ public class Scheduler implements CycleClock {
          event.setTime(event.time() + delay);
          insert(event);
       }
+   }
+
+   public final boolean isWaiting(ScheduledEvent event) {
+      for (ScheduledEvent waiting = _first; waiting != null; waiting = waiting.next()) {
+         if (waiting == event) {
+            return true;
+         }
+      }
+      return false;
    }
 
    public final void cycle() {

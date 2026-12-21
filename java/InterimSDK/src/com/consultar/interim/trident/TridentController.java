@@ -14,47 +14,45 @@ import com.consultar.interim.words.WordFIFO;
 
 public class TridentController implements SIOBoard {
 
-   private static final int   DRIVES                   = 8;
-   private static final int   SECTORS                  = 9;
-   private static final long  REVOLUTION_NANOSECONDS   = 16666667;
-   private static final long  SECTOR_NANOSECONDS       = TridentController.REVOLUTION_NANOSECONDS / TridentController.SECTORS;
-   private static final short SOFTWARE_BOOT            = (short) 0100000;
-   private static final short RUN_ENABLE_OFF           = (short) 020;
-   private static final short RUN_ENABLE_ON            = (short) 040;
-   private static final short HEAD_OVERFLOW            = (short) 0040000;
-   private static final short DEVICE_CHECK             = (short) 0020000;
-   private static final short NOT_SELECTED             = (short) 0010000;
-   private static final short NOT_ON_LINE              = (short) 0004000;
-   private static final short NOT_READY                = (short) 0002000;
-   private static final short SECTOR_OVERFLOW          = (short) 0001000;
-   private static final short OUTPUT_LATE              = (short) 0000400;
-   private static final short INPUT_LATE               = (short) 0000200;
-   private static final short COMPARE_ERROR            = (short) 0000100;
-   private static final short SECTOR_COUNT             = (short) 017;
-   private static final long  COMMAND_WORD_NANOSECONDS = TridentController.SECTOR_NANOSECONDS / 2240;
-   private static final long  DISK_WORD_NANOSECONDS    = TridentController.SECTOR_NANOSECONDS / 1120;
-   private static final int   OUTPUT_WAKEUP_WORDS      = 12;
-   private static final int   INPUT_WAKEUP_WORDS       = 4;
-   private static final int   ECC_WORDS                = 4;
-   private static final int   ALWAYS_COMPARED_WORDS    = 2;
-   private static final short WAIT_FOR_SECTOR          = (short) 0100000;
-   private static final short TAG_ENABLE               = (short) 010000;
-   private static final short TAG_COMMAND              = (short) 060000;
-   private static final short CONTROL                  = (short) 0;
-   private static final short SET_HEAD                 = (short) 020000;
-   private static final short SET_CYLINDER             = (short) 040000;
-   private static final short SET_DRIVE                = (short) 060000;
-   private static final short HEAD_ADDRESS             = (short) 037;
-   private static final short CYLINDER_ADDRESS         = (short) 01777;
-   private static final short DRIVE_ADDRESS            = (short) 017;
-   private static final short HEAD_ADVANCE             = (short) 01;
-   private static final short REZERO                   = (short) 02;
-   private static final short HEAD_SELECT              = (short) 04;
-   private static final short DEVICE_CHECK_RESET       = (short) 010;
-   private static final short RESET_HEAD_REGISTER      = (short) 020;
-   private static final short READ                     = (short) 0100;
-   private static final short WRITE                    = (short) 0200;
-   private static final short START_BIT                = (short) 1;
+   private static final int   DRIVES                 = 8;
+   private static final int   SECTORS                = 9;
+   private static final long  REVOLUTION_NANOSECONDS = 16666667;
+   private static final long  SECTOR_NANOSECONDS     = TridentController.REVOLUTION_NANOSECONDS / TridentController.SECTORS;
+   private static final short SOFTWARE_BOOT          = (short) 0100000;
+   private static final short RUN_ENABLE_OFF         = (short) 020;
+   private static final short RUN_ENABLE_ON          = (short) 040;
+   private static final short HEAD_OVERFLOW          = (short) 0040000;
+   private static final short DEVICE_CHECK           = (short) 0020000;
+   private static final short NOT_SELECTED           = (short) 0010000;
+   private static final short NOT_ON_LINE            = (short) 0004000;
+   private static final short NOT_READY              = (short) 0002000;
+   private static final short SECTOR_OVERFLOW        = (short) 0001000;
+   private static final short OUTPUT_LATE            = (short) 0000400;
+   private static final short INPUT_LATE             = (short) 0000200;
+   private static final short COMPARE_ERROR          = (short) 0000100;
+   private static final short SECTOR_COUNT           = (short) 017;
+   private static final long  DISK_WORD_NANOSECONDS  = TridentController.SECTOR_NANOSECONDS / 1120;
+   private static final int   OUTPUT_WAKEUP_WORDS    = 12;
+   private static final int   INPUT_WAKEUP_WORDS     = 4;
+   private static final int   ALWAYS_COMPARED_WORDS  = 2;
+   private static final short WAIT_FOR_SECTOR        = (short) 0100000;
+   private static final short TAG_ENABLE             = (short) 010000;
+   private static final short TAG_COMMAND            = (short) 060000;
+   private static final short CONTROL                = (short) 0;
+   private static final short SET_HEAD               = (short) 020000;
+   private static final short SET_CYLINDER           = (short) 040000;
+   private static final short SET_DRIVE              = (short) 060000;
+   private static final short HEAD_ADDRESS           = (short) 037;
+   private static final short CYLINDER_ADDRESS       = (short) 01777;
+   private static final short DRIVE_ADDRESS          = (short) 017;
+   private static final short HEAD_ADVANCE           = (short) 01;
+   private static final short REZERO                 = (short) 02;
+   private static final short HEAD_SELECT            = (short) 04;
+   private static final short DEVICE_CHECK_RESET     = (short) 010;
+   private static final short RESET_HEAD_REGISTER    = (short) 020;
+   private static final short READ                   = (short) 0100;
+   private static final short WRITE                  = (short) 0200;
+   private static final short START_BIT              = (short) 1;
 
    private final Scheduler       _scheduler;
    private final PriorityEncoder _wakeups;
@@ -104,7 +102,15 @@ public class TridentController implements SIOBoard {
    }
 
    private void stop() {
-      _runEnable = false;
+      _runEnable       = false;
+      _waitingForEmpty = false;
+      _reading         = false;
+      _readCounted     = false;
+      _writing         = false;
+      _writeCounted    = false;
+      _writeStarted    = false;
+      _output.clear();
+      resetInputAndErrors();
       _wakeups.removeWakeup(Task.TRIDENT_OUTPUT);
       _wakeups.removeWakeup(Task.TRIDENT_INPUT);
    }
@@ -119,9 +125,9 @@ public class TridentController implements SIOBoard {
    }
 
    private void startOutput() {
-      if (!_outputHeld && !_writeStarted && _output.count() == 1) {
+      if (!_outputHeld && !_writeStarted && _output.count() == 1 && !_scheduler.isWaiting(_outputWordTime)) {
          _outputWordTime.connect(this);
-         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.COMMAND_WORD_NANOSECONDS));
+         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS));
       }
    }
 
@@ -129,7 +135,7 @@ public class TridentController implements SIOBoard {
       if (_outputHeld && !_output.isEmpty()) {
          _outputHeld = false;
          _outputWordTime.connect(this);
-         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.COMMAND_WORD_NANOSECONDS));
+         _scheduler.reschedule(_outputWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS));
       }
    }
 
@@ -183,10 +189,29 @@ public class TridentController implements SIOBoard {
       }
    }
 
-   private void takeData(short word) {
+   private int writeGapWords() {
+      return _record == 0 ? TridentController.FIRST_WRITE_GAP_WORDS : TridentController.NEXT_WRITE_GAP_WORDS;
+   }
+
+   private int startBitGapWords() {
+      final int readGapWords = _record == 0 ? TridentController.FIRST_READ_GAP_WORDS : TridentController.NEXT_READ_GAP_WORDS;
+      return readGapWords > writeGapWords() ? readGapWords : writeGapWords();
+   }
+
+   private int wordsToCount(int gapWords) {
+      return gapWords + 1;
+   }
+
+   private int wordsToTheFirstDataWord() {
+      return 2;
+   }
+
+   private void takeData(short word, long skew) {
       if (_reading) {
          _readWords   = (word & 0xFFFF) - 1;
          _readCounted = true;
+         _readWordTime.connect(this);
+         _scheduler.reschedule(_readWordTime, wordsToTheFirstDataWord() * AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
       }
       else if (_writing && !_writeCounted) {
          _writeWords   = (word & 0xFFFF) - 1;
@@ -230,8 +255,6 @@ public class TridentController implements SIOBoard {
       _readIndex     = 0;
       _comparedWords = 0;
       _compareDone   = false;
-      _readWordTime.connect(this);
-      _scheduler.schedule(_readWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS));
    }
 
    private void readWord() {
@@ -258,7 +281,7 @@ public class TridentController implements SIOBoard {
       _reading = false;
       _record++;
       if (!_output.isEmpty() && !_outputHeld) {
-         _scheduler.reschedule(_outputWordTime, AltoTiming.clockTime(TridentController.COMMAND_WORD_NANOSECONDS));
+         _scheduler.reschedule(_outputWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS));
       }
    }
 
@@ -279,6 +302,12 @@ public class TridentController implements SIOBoard {
          _wakeups.removeWakeup(Task.TRIDENT_INPUT);
       }
    }
+
+   public static final int ECC_WORDS             = 4;
+   public static final int FIRST_WRITE_GAP_WORDS = 22;
+   public static final int NEXT_WRITE_GAP_WORDS  = 7;
+   public static final int FIRST_READ_GAP_WORDS  = 22;
+   public static final int NEXT_READ_GAP_WORDS   = 7;
 
    public TridentController(Scheduler scheduler, PriorityEncoder wakeups) {
       _scheduler        = scheduler;
@@ -387,18 +416,27 @@ public class TridentController implements SIOBoard {
    }
 
    public final void loadTag(short word) {
+      if (!_runEnable) {
+         return;
+      }
       _output.loadTag(word);
       startOutput();
       updateOutputWakeup();
    }
 
    public final void loadData(short word) {
+      if (!_runEnable) {
+         return;
+      }
       _output.loadData(word);
       startOutput();
       updateOutputWakeup();
    }
 
    public final void outputWordTime(long skew) {
+      if (_output.isEmpty() && !_writeStarted) {
+         return;
+      }
       if (_reading && _readCounted) {
          return;
       }
@@ -407,10 +445,12 @@ public class TridentController implements SIOBoard {
          endWrite();
          return;
       }
-      final boolean isTag = _output.isTag();
-      final short   word  = _output.take();
+      final boolean wasTransferring = _reading || _writing;
+      final boolean wasWriting      = _writing;
+      final boolean isTag           = _output.isTag();
+      final short   word            = _output.take();
       if (!isTag) {
-         takeData(word);
+         takeData(word, skew);
       }
       else if (!_reading && !_writing) {
          executeTag(word);
@@ -418,16 +458,27 @@ public class TridentController implements SIOBoard {
       if (_output.isEmpty()) {
          _waitingForEmpty = false;
       }
-      if (_writeStarted) {
-         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
+      if (!wasTransferring && _writing) {
+         _scheduler.schedule(_outputWordTime, wordsToCount(writeGapWords()) * AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
       }
-      else if (!_output.isEmpty() && !_outputHeld) {
-         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.COMMAND_WORD_NANOSECONDS) - skew);
+      else if (!wasTransferring && _reading) {
+         _scheduler.schedule(_outputWordTime,
+                             wordsToCount(startBitGapWords()) * AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
+      }
+      else if (wasWriting && !_writing) {
+         _scheduler.schedule(_outputWordTime,
+                             wordsToCount(TridentController.ECC_WORDS) * AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
+      }
+      else if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
+         _scheduler.schedule(_outputWordTime, AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
       }
       updateOutputWakeup();
    }
 
    public final void readWordTime(long skew) {
+      if (!_reading) {
+         return;
+      }
       if (_readWords > 0) {
          readWord();
       }
