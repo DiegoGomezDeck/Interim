@@ -4,7 +4,7 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
-#include "room/RoomFocus.hpp"
+#include "room/MachineFocus.hpp"
 #include "room/RoomLayout.hpp"
 
 #include <memory>
@@ -13,19 +13,19 @@
 
 class RoomView {
 private:
-  RoomFocus* const   _focus;
-  const int          _machines;
-  PageRect           _page;
-  const PageSize     _alto;
-  const double       _gap;
-  std::optional<int> _focused;
+  MachineFocus* const _focus;
+  const int           _machines;
+  PageRect            _page;
+  const PageSize      _alto;
+  const double        _gap;
+  std::optional<int>  _focused;
 
   bool isRoomOfOne() const;
 
   std::unique_ptr<RoomLayout> layout() const;
 
 public:
-  RoomView(RoomFocus* focus, int machines, const PageRect& page, const PageSize& alto, double gap);
+  RoomView(MachineFocus* focus, int machines, const PageRect& page, const PageSize& alto, double gap);
 
   RoomView(const RoomView&) = delete;
 

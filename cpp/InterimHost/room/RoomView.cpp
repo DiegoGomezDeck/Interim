@@ -4,7 +4,7 @@
 #include "room/OverviewLayout.hpp"
 
 
-RoomView::RoomView(RoomFocus* focus, int machines, const PageRect& page, const PageSize& alto, double gap) :
+RoomView::RoomView(MachineFocus* focus, int machines, const PageRect& page, const PageSize& alto, double gap) :
   _focus(focus),
   _machines(machines),
   _page(page),

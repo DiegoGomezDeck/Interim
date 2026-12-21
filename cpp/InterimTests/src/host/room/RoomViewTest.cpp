@@ -2,11 +2,14 @@
 
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/FocusableMachineSpy.hpp"
+#include "fakes/MachineFocusSpy.hpp"
 #include "host/panels/GeometryPrinting.hpp"
 #include "room/FocusLayout.hpp"
 #include "room/OverviewLayout.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomView.hpp"
+
+#include <vector>
 
 
 static const PageSize ALTO(606, 808);
@@ -124,4 +127,12 @@ TEST_CASE("RoomView lays the room out again on a page of another size, keeping i
   view.resize(IPAD_11_LANDSCAPE);
   CHECK(view.focused() == 0);
   CHECK(view.frameOf(0) == FocusLayout(IPAD_11_LANDSCAPE, 2, 0, ALTO, GAP).frameOf(0));
+}
+
+TEST_CASE("RoomView tells any MachineFocus the Alto a tap focuses and the overview, as a page whose Altos run in Web Workers tells them") {
+  MachineFocusSpy focus;
+  RoomView        view(&focus, 2, IPAD_11_LANDSCAPE, ALTO, GAP);
+  view.tap(middleOf(view.frameOf(1)));
+  view.showOverview();
+  CHECK(focus.focuses() == std::vector<int>{ 1, MachineFocusSpy::OVERVIEW });
 }

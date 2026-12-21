@@ -112,7 +112,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   every screen at each frame, so thumbnails are live.
 - Room view (`room/`): `RoomView` shows a room on a host's page, for the web's `room.html` and the iOS app's
   `RoomScreensView`: a room of two or more starts in the overview (`OverviewLayout`, none focused); a tap or a click
-  on an Alto focuses it through the room's `RoomFocus` and shows it with `FocusLayout`, on a thumbnail moves the focus
+  on an Alto focuses it through the room's `MachineFocus` (interface: `focus(machine)`, `overview()`), its
+  `RoomFocus` on iOS, on the web a focus that tells the room's Web Workers, and shows it with `FocusLayout`, on a thumbnail moves the focus
   there, on the focused Alto or a gap does nothing (`tap` answers whether it changed the focus); `showOverview` goes
   back. A room of one stays focused, its Alto on the whole page. `resize` follows the page; `frameOf` gives each Alto's
   frame.

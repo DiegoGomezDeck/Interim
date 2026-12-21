@@ -6,12 +6,13 @@
 #include "input/PacedInput.hpp"
 #include "input/Pointer.hpp"
 #include "room/FocusableMachine.hpp"
+#include "room/MachineFocus.hpp"
 #include "room/NoMachine.hpp"
 
 #include <vector>
 
 
-class RoomFocus {
+class RoomFocus : public MachineFocus {
 private:
   const std::vector<FocusableMachine*> _machines;
   AudioSink* const                     _speaker;
@@ -30,9 +31,9 @@ public:
 
   RoomFocus& operator=(const RoomFocus&) = delete;
 
-  void focus(int machine);
+  void focus(int machine) override;
 
-  void overview();
+  void overview() override;
 
   PacedInput* input();
 
