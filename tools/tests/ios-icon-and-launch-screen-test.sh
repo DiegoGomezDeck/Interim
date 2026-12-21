@@ -106,4 +106,12 @@ assertEquals "1" "$(launchScreenAttribute '<imageView .*contentMode="scaleAspect
 assertEquals "1" "$(launchScreenAttribute '<color key="backgroundColor" white="1" alpha="1"')" \
    "the launch screen is white around the splash, as the splash's page"
 
+TITLE_ICONS="${ASSETS}/TitleIcon.imageset"
+assertEquals "72x72" "$(pngSize "${TITLE_ICONS}/$(imageNamed "${TITLE_ICONS}/Contents.json" '{"idiom": "universal", "scale": "2x"}')")" \
+   "the TitleIcon set of the app's asset catalog names the app icon of 36 points at 2x, 72 by 72 pixels, for the run list's bar"
+assertEquals "108x108" "$(pngSize "${TITLE_ICONS}/$(imageNamed "${TITLE_ICONS}/Contents.json" '{"idiom": "universal", "scale": "3x"}')")" \
+   "the TitleIcon set of the app's asset catalog names the app icon of 36 points at 3x, 108 by 108 pixels"
+assertEquals "6" "$(pngColourType "${TITLE_ICONS}/$(imageNamed "${TITLE_ICONS}/Contents.json" '{"idiom": "universal", "scale": "2x"}')")" \
+   "the title icon is an RGBA PNG, its corners rounded as the app icon's on the home screen"
+
 [ "${FAILURES}" -eq 0 ]

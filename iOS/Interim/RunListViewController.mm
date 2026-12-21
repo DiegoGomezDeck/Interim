@@ -13,6 +13,7 @@
 static NSString* const CELL                   = @"Run";
 static NSString* const TOGGLE_CELL            = @"Toggle";
 static NSString* const TITLE                  = @"Interim";
+static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
 static NSString* const UNAVAILABLE            = @"Not in the app: ./fetch-resources.sh, then build again";
 static NSString* const LINE                   = @"\n";
@@ -55,6 +56,16 @@ static NSString* textOf(const std::string& text) {
   UINavigationBarAppearance* bar = [[UINavigationBarAppearance alloc] init];
   [bar configureWithOpaqueBackground];
   self.navigationItem.scrollEdgeAppearance = bar;
+  self.navigationItem.leftBarButtonItem    = [self titleIcon];
+}
+
+- (UIBarButtonItem*)titleIcon {
+  UIImageView*     icon = [[UIImageView alloc] initWithImage:[UIImage imageNamed:TITLE_ICON]];
+  UIBarButtonItem* item = [[UIBarButtonItem alloc] initWithCustomView:icon];
+  if (@available(iOS 26.0, *)) {
+    item.hidesSharedBackground = YES;
+  }
+  return item;
 }
 
 - (void)viewIsAppearing:(BOOL)animated {

@@ -107,6 +107,17 @@ static const CGSize      SCREENSHOT             = {4, 3};
   XCTAssertEqual(CGColorGetAlpha(bar.backgroundColor.CGColor), 1);
 }
 
+- (void)testShowsTheAppIconBeforeItsTitle {
+  UIBarButtonItem* item = _controller.navigationItem.leftBarButtonItem;
+  UIImageView*     icon = (UIImageView*) item.customView;
+  XCTAssertTrue([icon isKindOfClass:UIImageView.class]);
+  XCTAssertEqual(icon.image.size.width, 36);
+  XCTAssertEqual(icon.image.size.height, 36);
+  if (@available(iOS 26.0, *)) {
+    XCTAssertTrue(item.hidesSharedBackground);
+  }
+}
+
 - (void)testListsTheRunsOfTheCatalogueInItsOrder {
   XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:0], 2);
   XCTAssertEqualObjects([self contentOfRow:0].text, @"Games");
