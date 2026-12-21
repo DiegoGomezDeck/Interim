@@ -56,7 +56,7 @@ void TridentController::reset() {
   _scheduler->schedule(&_sectorPulse, 0);
 }
 
-void TridentController::loadPack(int drive, TridentPack* pack) {
+void TridentController::loadPack(int drive, DiskPack* pack) {
   _drives[drive]->loadPack(pack);
 }
 

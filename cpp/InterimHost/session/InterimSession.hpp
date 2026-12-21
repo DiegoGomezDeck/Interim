@@ -22,7 +22,6 @@
 #include "session/SpeedMeter.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoSystem.hpp"
-#include "trident/TridentPack.hpp"
 
 #include <string>
 
@@ -62,7 +61,7 @@ public:
 
   void connectTrident();
 
-  void loadTridentPack(int drive, TridentPack* pack);
+  void loadTridentPack(int drive, DiskPack* pack);
 
   void connectAudioSink(AudioSink* sink) override;
 

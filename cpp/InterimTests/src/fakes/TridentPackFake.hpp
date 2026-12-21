@@ -1,15 +1,15 @@
 #ifndef TridentPackFake_hpp
 #define TridentPackFake_hpp
 
+#include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
 #include "trident/TridentDrive.hpp"
-#include "trident/TridentPack.hpp"
 
 #include <map>
 
 
-class TridentPackFake : public TridentPack {
+class TridentPackFake : public DiskPack {
 private:
   PackGeometry                        _geometry;
   std::map<long long, unsigned short> _written;

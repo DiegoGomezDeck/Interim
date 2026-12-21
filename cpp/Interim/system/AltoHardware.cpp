@@ -86,7 +86,7 @@ void AltoHardware::connectTrident() {
   _tridentController.reset();
 }
 
-void AltoHardware::loadTridentPack(int drive, TridentPack* pack) {
+void AltoHardware::loadTridentPack(int drive, DiskPack* pack) {
   _tridentController.loadPack(drive, pack);
 }
 

@@ -45,7 +45,6 @@
 #include "trident/TridentController.hpp"
 #include "trident/TridentInputFunctions.hpp"
 #include "trident/TridentOutputFunctions.hpp"
-#include "trident/TridentPack.hpp"
 
 #include <string>
 
@@ -99,7 +98,7 @@ public:
 
   void connectTrident();
 
-  void loadTridentPack(int drive, TridentPack* pack);
+  void loadTridentPack(int drive, DiskPack* pack);
 
   void connectOrbit();
 

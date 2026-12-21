@@ -3,6 +3,7 @@
 
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/SIOBoard.hpp"
+#include "disk/DiskPack.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/ScheduledEvents.hpp"
@@ -10,7 +11,6 @@
 #include "trident/TridentDrive.hpp"
 #include "trident/TridentOutputFIFO.hpp"
 #include "trident/TridentOutputWordTime.hpp"
-#include "trident/TridentPack.hpp"
 #include "trident/TridentReadWordTime.hpp"
 #include "trident/TridentSectorPulse.hpp"
 #include "words/WordFIFO.hpp"
@@ -152,7 +152,7 @@ public:
 
   void reset();
 
-  void loadPack(int drive, TridentPack* pack);
+  void loadPack(int drive, DiskPack* pack);
 
   TridentDrive* drive(int drive);
 

@@ -33,7 +33,7 @@ long long TridentDrive::seekNanoseconds(int tracks) {
   return TRACK_SEEK_NANOSECONDS + tracks * (FULL_STROKE_SEEK_NANOSECONDS - TRACK_SEEK_NANOSECONDS) / FULL_STROKE_TRACKS;
 }
 
-void TridentDrive::loadPack(TridentPack* pack) {
+void TridentDrive::loadPack(DiskPack* pack) {
   _pack     = pack;
   _cylinder = 0;
   _head     = 0;

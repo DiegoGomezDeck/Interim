@@ -1,12 +1,12 @@
 #ifndef TridentDrive_hpp
 #define TridentDrive_hpp
 
+#include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
-#include "trident/TridentPack.hpp"
 #include "trident/TridentSeekEnd.hpp"
 
 
@@ -23,7 +23,7 @@ private:
 
   Scheduler*     _scheduler;
   TridentSeekEnd _seekEnd;
-  TridentPack*   _pack;
+  DiskPack*      _pack;
   int            _cylinder;
   int            _destinationCylinder;
   bool           _seeking;
@@ -40,7 +40,7 @@ public:
 
   static int wordsOf(DiskRecord record);
 
-  void loadPack(TridentPack* pack);
+  void loadPack(DiskPack* pack);
 
   bool isLoaded() const;
 

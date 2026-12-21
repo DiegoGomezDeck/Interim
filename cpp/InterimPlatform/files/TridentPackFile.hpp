@@ -1,10 +1,10 @@
 #ifndef TridentPackFile_hpp
 #define TridentPackFile_hpp
 
+#include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
 #include "trident/TridentDrive.hpp"
-#include "trident/TridentPack.hpp"
 
 #include <stddef.h>
 #include <string>
@@ -12,7 +12,7 @@
 #include <zlib.h>
 
 
-class TridentPackFile : public TridentPack {
+class TridentPackFile : public DiskPack {
 private:
   static const int WORD_BYTES             = 2;
   static const int SKIPPED_BYTES          = 2;

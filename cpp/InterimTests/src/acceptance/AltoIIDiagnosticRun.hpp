@@ -6,6 +6,7 @@
 #include "cpu/ControlRAM.hpp"
 #include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
+#include "disk/DiskPack.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -16,7 +17,6 @@
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoHardware.hpp"
-#include "trident/TridentPack.hpp"
 
 #include <memory>
 #include <string>
@@ -49,7 +49,7 @@ private:
 public:
   AltoIIDiagnosticRun(const std::string& diskPath, long long cycles);
 
-  void loadTridentPack(int drive, TridentPack* pack);
+  void loadTridentPack(int drive, DiskPack* pack);
 
   void typeAt(long long cycle, const std::vector<AltoKey>& keys);
 

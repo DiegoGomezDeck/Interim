@@ -34,7 +34,7 @@ AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, long long 
   _alto.connectMouse(_devices.mouse());
 }
 
-void AltoIIDiagnosticRun::loadTridentPack(int drive, TridentPack* pack) {
+void AltoIIDiagnosticRun::loadTridentPack(int drive, DiskPack* pack) {
   if (!_tridentConnected) {
     _alto.connectTrident();
     _tridentConnected = true;

@@ -32,7 +32,7 @@ void InterimSession::connectTrident() {
   _activity.connectTrident();
 }
 
-void InterimSession::loadTridentPack(int drive, TridentPack* pack) {
+void InterimSession::loadTridentPack(int drive, DiskPack* pack) {
   _activity.loadTridentPack(drive, pack);
 }
 

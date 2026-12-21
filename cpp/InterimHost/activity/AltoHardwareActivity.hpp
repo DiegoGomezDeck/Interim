@@ -5,7 +5,6 @@
 #include "activity/CountingAudioSink.hpp"
 #include "activity/CountingDiskPack.hpp"
 #include "activity/CountingTaskSpecificFunctions.hpp"
-#include "activity/CountingTridentPack.hpp"
 #include "activity/DiabloLights.hpp"
 #include "activity/DiskActivity.hpp"
 #include "activity/TaskActivity.hpp"
@@ -17,7 +16,6 @@
 #include "microcode/Task.hpp"
 #include "system/AltoHardware.hpp"
 #include "trident/TridentController.hpp"
-#include "trident/TridentPack.hpp"
 
 #include <vector>
 
@@ -37,7 +35,7 @@ private:
   AudioActivity                               _audio;
   std::vector<CountingTaskSpecificFunctions*> _countingFunctions;
   CountingDiskPack*                           _countingPacks[DRIVES];
-  CountingTridentPack*                        _countingTridentPacks[TRIDENT_DRIVES];
+  CountingDiskPack*                           _countingTridentPacks[TRIDENT_DRIVES];
   CountingAudioSink*                          _countingSink;
   long long                                   _frameStartCycles;
   int                                         _frameStartNovaPC;
@@ -62,7 +60,7 @@ public:
 
   void connectTrident();
 
-  void loadTridentPack(int drive, TridentPack* pack);
+  void loadTridentPack(int drive, DiskPack* pack);
 
   void connectAudioSink(AudioDAC* dac, AudioSink* sink);
 

@@ -30,7 +30,7 @@ AltoHardwareActivity::~AltoHardwareActivity() {
   for (CountingDiskPack* pack : _countingPacks) {
     delete pack;
   }
-  for (CountingTridentPack* pack : _countingTridentPacks) {
+  for (CountingDiskPack* pack : _countingTridentPacks) {
     delete pack;
   }
   delete _countingSink;
@@ -61,9 +61,9 @@ void AltoHardwareActivity::connectTrident() {
   count(Task::TRIDENT_INPUT);
 }
 
-void AltoHardwareActivity::loadTridentPack(int drive, TridentPack* pack) {
+void AltoHardwareActivity::loadTridentPack(int drive, DiskPack* pack) {
   delete _countingTridentPacks[drive];
-  _countingTridentPacks[drive] = new CountingTridentPack(pack, &_tridents[drive]);
+  _countingTridentPacks[drive] = new CountingDiskPack(pack, &_tridents[drive]);
   _alto->loadTridentPack(drive, _countingTridentPacks[drive]);
 }
 
