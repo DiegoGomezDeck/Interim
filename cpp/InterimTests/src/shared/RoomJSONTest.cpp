@@ -60,3 +60,22 @@ TEST_CASE("RoomJSON refuses a machine without a run or a label, both strings and
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": true, \"label\": \"Alto I\"}]}"),
                        "the room x.json has machine 1 without a run or a label: a machine has both, as strings", std::invalid_argument);
 }
+
+TEST_CASE("RoomJSON reads the Ethernet host address of a machine in octal, as RunJSON reads a run's, for the machine to take instead of its run's") {
+  const RoomPlan room = RoomJSON::read("ftp.json", "{\"machines\": [{\"run\": \"ftp-server\", \"label\": \"File server\", \"hostAddress\": \"2\"}, "
+                                                   "{\"run\": \"xmsmall\", \"label\": \"Your Alto\", \"hostAddress\": \"375\"}]}");
+  CHECK(room.machine(0).hasHostAddress());
+  CHECK(room.machine(0).hostAddress() == 02);
+  CHECK(room.machine(1).hostAddress() == 0375);
+}
+
+TEST_CASE("RoomJSON reads a machine that says no hostAddress as one on the host address of its run") {
+  CHECK_FALSE(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).machine(0).hasHostAddress());
+}
+
+TEST_CASE("RoomJSON refuses a machine's hostAddress in HostAddress's words, as RunJSON refuses a run's") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}, {\"run\": \"xmsmall\", \"label\": \"Alto II XM\", \"hostAddress\": \"0\"}]}"),
+                       "the room x.json says machine 2's hostAddress \"0\": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\", \"hostAddress\": null}]}"),
+                       "the room x.json says machine 1's hostAddress null: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
+}

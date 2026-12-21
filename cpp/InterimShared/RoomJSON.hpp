@@ -15,6 +15,7 @@ private:
   static const std::string MACHINES;
   static const std::string RUN;
   static const std::string LABEL;
+  static const std::string HOST_ADDRESS;
   static const std::string LIST_OF_MACHINES;
 
   static FlatJSONObject objectOf(const std::string& file, const std::string& json);
@@ -24,6 +25,8 @@ private:
   static bool hasNoMachine(const FlatJSONObject& room);
 
   static PlannedMachine machine(const std::string& file, const FlatJSONObject& machine, int index);
+
+  static int hostAddress(const std::string& file, const FlatJSONObject& machine, int index);
 
 public:
   static RoomPlan read(const std::string& file, const std::string& json);

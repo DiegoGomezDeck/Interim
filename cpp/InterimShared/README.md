@@ -22,8 +22,9 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 - `RoomJSON` reads a room file, several Altos at once, into a `RoomPlan`: its `name` (by default its file name without
   .json, `JSONFileName`), its `description` and its `machines`, a list of objects, each a `PlannedMachine` with the
   `run` of its Alto, the run's file name without .json, and the `label` it shows; a machine is known by its place in
-  the list. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, or a machine without a run
-  or a label, both strings and not empty.
+  the list, and, if it says one, the `hostAddress` that machine takes instead of its run's, read and checked by
+  `HostAddress` as a run's is. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a machine
+  without a run or a label, both strings and not empty, or with a `hostAddress` that is not an address.
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
   once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
   featured run it shows them all and there is nothing to toggle. `RunSelection::withoutTheUDPCable` is the same rows

@@ -3,7 +3,17 @@
 
 PlannedMachine::PlannedMachine(const std::string& run, const std::string& label) :
   _run(run),
-  _label(label)
+  _label(label),
+  _hasHostAddress(false),
+  _hostAddress(NO_HOST_ADDRESS)
+{
+}
+
+PlannedMachine::PlannedMachine(const std::string& run, const std::string& label, int hostAddress) :
+  _run(run),
+  _label(label),
+  _hasHostAddress(true),
+  _hostAddress(hostAddress)
 {
 }
 
@@ -13,4 +23,12 @@ const std::string& PlannedMachine::run() const {
 
 const std::string& PlannedMachine::label() const {
   return _label;
+}
+
+bool PlannedMachine::hasHostAddress() const {
+  return _hasHostAddress;
+}
+
+int PlannedMachine::hostAddress() const {
+  return _hostAddress;
 }

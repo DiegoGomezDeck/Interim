@@ -1,5 +1,6 @@
 #include "RoomJSON.hpp"
 
+#include "HostAddress.hpp"
 #include "JSONFileName.hpp"
 #include "SharedConversions.hpp"
 
@@ -10,6 +11,7 @@ const std::string RoomJSON::NONE             = "";
 const std::string RoomJSON::MACHINES         = "machines";
 const std::string RoomJSON::RUN              = "run";
 const std::string RoomJSON::LABEL            = "label";
+const std::string RoomJSON::HOST_ADDRESS     = "hostAddress";
 const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each with a run and a label";
 
 RoomPlan RoomJSON::read(const std::string& file, const std::string& json) {
@@ -51,5 +53,15 @@ PlannedMachine RoomJSON::machine(const std::string& file, const FlatJSONObject& 
   if (!machine.hasText(RUN) || !machine.hasText(LABEL)) {
     throw std::invalid_argument("the room " + file + " has machine " + std::to_string(index + 1) + " without a run or a label: a machine has both, as strings");
   }
-  return PlannedMachine(machine.text(RUN), machine.text(LABEL));
+  if (!machine.has(HOST_ADDRESS)) {
+    return PlannedMachine(machine.text(RUN), machine.text(LABEL));
+  }
+  return PlannedMachine(machine.text(RUN), machine.text(LABEL), hostAddress(file, machine, index));
+}
+
+int RoomJSON::hostAddress(const std::string& file, const FlatJSONObject& machine, int index) {
+  if (!machine.hasText(HOST_ADDRESS) || !HostAddress::isHostAddress(machine.text(HOST_ADDRESS))) {
+    throw std::invalid_argument("the room " + file + " says machine " + std::to_string(index + 1) + "'s " + HOST_ADDRESS + " " + HostAddress::complaintAbout(machine.said(HOST_ADDRESS)));
+  }
+  return HostAddress::of(machine.text(HOST_ADDRESS));
 }
