@@ -12,8 +12,6 @@
 
 class FollowedMouse {
 private:
-  static const int MRT_WAKEUP_CYCLES = 224;
-
   IOAreaFake    _ioArea;
   XMMainMemory  _mainMemory;
   InputDevices  _devices;
@@ -41,10 +39,7 @@ public:
 
   void runFrame(int polls) {
     follower.step();
-    for (int poll = 0; poll < polls; poll++) {
-      _input.mouseHand()->elapse(MRT_WAKEUP_CYCLES);
-      microcode.poll(1);
-    }
+    microcode.pollAfterEachMRTWakeup(_input.mouseHand(), polls);
   }
 
 };
