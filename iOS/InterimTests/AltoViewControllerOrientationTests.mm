@@ -24,10 +24,10 @@ static Run blankRun() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, {}, {});
 }
 
-@interface AltoViewControllerInfoTests : XCTestCase
+@interface AltoViewControllerOrientationTests : XCTestCase
 @end
 
-@implementation AltoViewControllerInfoTests {
+@implementation AltoViewControllerOrientationTests {
   FrameBuffer                        _frame;
   std::unique_ptr<FrameBufferScreen> _screen;
   InputDevices                       _devices;
