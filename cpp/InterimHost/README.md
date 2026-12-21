@@ -85,6 +85,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Activity (`activity/`): `AltoHardwareActivity`, `DiabloLights`, `TaskTitle` (the manual's title of each task), `ActivityJSON` (one frame
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
+- Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's
+  input goes to and the `AudioSink` it is heard through; `InterimSession` is one.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
@@ -99,6 +101,7 @@ folder is split into subfolders by the decision each hides, as the core is:
 - `audio/`: the Alto's samples resampled to an audio output's rate.
 - `input/`: what a host's keyboard, mouse and pointer press and move, paced.
 - `activity/`: what the Alto's tasks, drives and DAC did in a frame, as a host shows it.
+- `room/`: which Alto of a room a host's input goes to and is heard.
 - `panels/`: the panels and what they show; only iOS lays them out, the web shows `MarkedText` too.
 
 The include root is the folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`. The host's `audio/`,

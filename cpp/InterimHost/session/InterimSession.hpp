@@ -11,6 +11,7 @@
 #include "input/MouseFollower.hpp"
 #include "input/MouseLocation.hpp"
 #include "input/PacedInput.hpp"
+#include "room/FocusableMachine.hpp"
 #include "screen/AltoScreen.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "session/EthernetCable.hpp"
@@ -25,7 +26,7 @@
 #include <string>
 
 
-class InterimSession {
+class InterimSession : public FocusableMachine {
 private:
   Alto                      _alto;
   const MouseLocation       _mouseLocation;
@@ -61,13 +62,13 @@ public:
 
   void loadTridentPack(int drive, TridentPack* pack);
 
-  void connectAudioSink(AudioSink* sink);
+  void connectAudioSink(AudioSink* sink) override;
 
   void plugIntoCable(EthernetCable* cable);
 
   const AltoScreen* screen() const;
 
-  PacedInput* input();
+  PacedInput* input() override;
 
   HostPointer* pointer();
 
