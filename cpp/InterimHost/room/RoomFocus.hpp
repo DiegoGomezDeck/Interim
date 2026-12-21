@@ -2,6 +2,7 @@
 #define RoomFocus_hpp
 
 #include "audio/AudioSink.hpp"
+#include "audio/NoAudioSink.hpp"
 #include "input/PacedInput.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/NoMachine.hpp"
@@ -13,6 +14,7 @@ class RoomFocus {
 private:
   const std::vector<FocusableMachine*> _machines;
   AudioSink* const                     _speaker;
+  NoAudioSink                          _silence;
   NoMachine                            _noMachine;
   FocusableMachine*                    _focused;
 

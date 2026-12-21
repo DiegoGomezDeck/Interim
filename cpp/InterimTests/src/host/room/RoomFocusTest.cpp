@@ -67,3 +67,17 @@ TEST_CASE("RoomFocus focused on the second Alto of a room of two connects the ho
   CHECK_FALSE(first.isHeardThrough(&speaker));
   CHECK(second.isHeardThrough(&speaker));
 }
+
+TEST_CASE("RoomFocus moved from the first Alto of a room of two to the second gives the host's input and audio sink to the second only: the first is no longer heard") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(0);
+  focus.focus(1);
+  typeInto(&focus);
+  CHECK(isIdle(&first));
+  CHECK_FALSE(isIdle(&second));
+  CHECK_FALSE(first.isHeardThrough(&speaker));
+  CHECK(second.isHeardThrough(&speaker));
+}
