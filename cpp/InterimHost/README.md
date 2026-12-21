@@ -94,6 +94,16 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `NoMachine` again. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
   focused Alto's `input()` at each event.
+- Room layout (`room/`, geometry only, no host draws it yet): `RoomLayout` (interface) gives a host the frame of each Alto
+  of a room on its page and the Alto a tap or a click is on, none in a gap. `OverviewLayout` shows every Alto in a
+  `ScreenGrid` on the whole page; `FocusLayout` shows the focused Alto as big as the page allows and the others as
+  thumbnails in a `ScreenGrid` in a strip, which `ThumbnailStrip` (Strategy) places: `RightThumbnailStrip`, a fifth of
+  the width along the right of a page wider than tall, `BottomThumbnailStrip`, a fifth of the height along the bottom
+  of any other, `NoThumbnailStrip` (Null Object) for a room of one, whose Alto has the whole page. `ScreenGrid` puts
+  any number of screens in an area: it takes the columns, and the rows they need, that give the widest screens
+  (fewer columns on a tie), keeps the Alto's proportions, rounds every size down to whole points, puts the screens
+  gap apart from the top left in the room's order, centres the grid and a last row it does not fill (margins rounded
+  down too) and finds the screen under a point. How often a host redraws a thumbnail is the host's.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
@@ -108,7 +118,7 @@ folder is split into subfolders by the decision each hides, as the core is:
 - `audio/`: the Alto's samples resampled to an audio output's rate.
 - `input/`: what a host's keyboard, mouse and pointer press and move, paced.
 - `activity/`: what the Alto's tasks, drives and DAC did in a frame, as a host shows it.
-- `room/`: which Alto of a room a host's input goes to and is heard.
+- `room/`: which Alto of a room a host's input goes to and is heard, and where each Alto of a room is on a page.
 - `panels/`: the panels and what they show; only iOS lays them out, the web shows `MarkedText` too.
 
 The include root is the folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`. The host's `audio/`,
