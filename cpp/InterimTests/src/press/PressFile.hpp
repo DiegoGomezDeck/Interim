@@ -27,8 +27,6 @@ private:
 
   int directoryWord(int word) const;
 
-  int byte(int record, int byte) const;
-
   PressFont fontAt(int record, int word) const;
 
 public:
@@ -45,6 +43,8 @@ public:
   std::vector<PressFont> fonts() const;
 
   unsigned short word(int record, int word) const;
+
+  int byte(int record, int byte) const;
 
 };
 
