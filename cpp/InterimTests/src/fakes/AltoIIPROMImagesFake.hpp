@@ -2,6 +2,7 @@
 #define AltoIIPROMImagesFake_hpp
 
 #include "cpu/MicroInstruction.hpp"
+#include "cpu/MicroInstructionMemory.hpp"
 #include "fakes/PROMImagesFake.hpp"
 
 
@@ -24,6 +25,10 @@ private:
 
   static unsigned int imageOf(unsigned int microInstruction) {
     return ~(microInstruction ^ MicroInstruction::INVERTED_BITS);
+  }
+
+  static int promAddressOf(int address) {
+    return ~address & (MICROCODE_WORDS - 1);
   }
 
   static void storeMicrocodeWord(PROMImagesFake* proms, int address, unsigned int word) {
@@ -55,6 +60,14 @@ public:
 
   static PROMImagesFake repeating(unsigned int microInstruction) {
     return withMicrocodeWord(imageOf(microInstruction));
+  }
+
+  static PROMImagesFake holding(const MicroInstructionMemory& microcode) {
+    PROMImagesFake proms = running();
+    for (int address = 0; address < MICROCODE_WORDS; address++) {
+      storeMicrocodeWord(&proms, promAddressOf(address), imageOf(microcode.read(address).word()));
+    }
+    return proms;
   }
 
   static PROMImagesFake refusing() {

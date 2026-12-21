@@ -119,7 +119,7 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   counts from 0 at boot, hence the times early in 1901; empty when never set; Alto file names hold only letters,
   digits and `+-.!$`, never a comma). It builds the native tool (`cpp/InterimTools`) when needed.
 - `./alto-run.sh run.json seconds [interface] [host address]` runs the Alto of a run file with no screen, at real time, for the seconds
-  given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its PROMs and packs from the restricted resources (`INTERIM_RESOURCES`), and says how many cycles it ran or
+  given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its PROMs and packs, Diablo and Trident, from the restricted resources (`INTERIM_RESOURCES`), and says how many cycles it ran or
   where it halted. A run with `"ethernet": "udp"` is plugged into ContrAlto 2's UDP cable: the Alto's packets go out as
   broadcasts on port 42424 of the interface's subnet (the one named, or the first that is up and broadcasts) and the
   packets of the other stations on it come in, a line for each: `sent to 0 from 101, type 1000, 13 words`. Only one
