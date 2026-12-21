@@ -147,6 +147,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)offerCommandsOf:(const Run&)run {
+  [self withdrawTheCommands];
   _commands = run.commands();
   if (_commands.empty()) {
     return;
@@ -159,6 +160,13 @@ static NSString* stringOf(const std::string& text) {
   else {
     [_keyboard.typeButton addTarget:self action:@selector(typeTheCommand) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
+}
+
+- (void)withdrawTheCommands {
+  [_keyboard withdrawType];
+  [_keyboard.typeButton removeTarget:self action:@selector(typeTheCommand) forControlEvents:UIControlEventPrimaryActionTriggered];
+  _keyboard.typeButton.menu                     = nil;
+  _keyboard.typeButton.showsMenuAsPrimaryAction = NO;
 }
 
 - (UIMenu*)commandsMenu {

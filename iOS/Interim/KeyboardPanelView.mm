@@ -52,6 +52,10 @@ static const CGFloat TINT_ALPHA    = 0.18;
   _typeButton.hidden = NO;
 }
 
+- (void)withdrawType {
+  _typeButton.hidden = YES;
+}
+
 - (void)caption:(UIButton*)button title:(NSString*)title detail:(NSString*)detail tinted:(UIColor*)color {
   UIColor* muted = [UIColor colorWithRed:0.6 green:0.63 blue:0.67 alpha:1];
   [button setAttributedTitle:[KeyCapCaption captionWithTitle:title detail:detail color:color detailColor:muted] forState:UIControlStateNormal];

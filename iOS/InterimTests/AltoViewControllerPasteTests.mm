@@ -154,6 +154,24 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
   XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
 }
 
+- (void)testOffersTheOneCommandOfAnotherRunInPlaceOfTheMenuOfTheFirst {
+  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
+  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer", "a") })];
+  UIButton* type = [self keyboardPanel].typeButton;
+  XCTAssertFalse(type.showsMenuAsPrimaryAction);
+  XCTAssertNil(type.menu);
+  XCTAssertEqualObjects([type attributedTitleForState:UIControlStateNormal].string, @"Type\na");
+  XCTAssertEqual([type actionsForTarget:_controller forControlEvent:UIControlEventPrimaryActionTriggered].count, 1u);
+}
+
+- (void)testHidesTypeOnceOfferedARunWithNoCommandsAfterOneWithCommands {
+  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer", "a") })];
+  [_controller offerCommandsOf:blankRun()];
+  UIButton* type = [self keyboardPanel].typeButton;
+  XCTAssertTrue(type.hidden);
+  XCTAssertNil([type actionsForTarget:_controller forControlEvent:UIControlEventPrimaryActionTriggered]);
+}
+
 - (void)testCanPerformThePasteActionForTheMenuOfIPadOS {
   XCTAssertTrue([_controller canPerformAction:@selector(paste:) withSender:nil]);
 }

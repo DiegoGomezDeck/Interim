@@ -49,6 +49,12 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
   XCTAssertTrue(_view.typeButton.titleLabel.adjustsFontSizeToFitWidth);
 }
 
+- (void)testHidesTypeAgainOnceWithdrawn {
+  [_view offerTypeTitled:@"Type" detail:@"resume xmsmall.boot"];
+  [_view withdrawType];
+  XCTAssertTrue(_view.typeButton.hidden);
+}
+
 - (void)testShowsRedYellowAndBlueInTheRestOfTheRow {
   UIView* mouseButtons = [self subviewOfClass:MouseButtonsView.class];
   XCTAssertTrue(CGRectEqualToRect(mouseButtons.frame, CGRectMake(240, 0, 444, 52)), @"%@", NSStringFromCGRect(mouseButtons.frame));

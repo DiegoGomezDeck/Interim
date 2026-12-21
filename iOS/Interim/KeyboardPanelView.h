@@ -14,6 +14,8 @@ class MouseButtonListener;
 
 - (void)offerTypeTitled:(NSString*)title detail:(NSString*)detail;
 
+- (void)withdrawType;
+
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 @end
