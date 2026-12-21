@@ -2,27 +2,26 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
-#include "cpu/ConstantROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/MouseButton.hpp"
-#include "memory/XMMainMemory.hpp"
+#include "memory/MainMemory.hpp"
+#include "microcode/Task.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 #include "timing/AltoTiming.hpp"
 
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool           WITHOUT_XMSMALL  = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
@@ -49,17 +48,17 @@ static int blackPixelsAbovePrompt(const FrameBuffer& frame) {
   return black;
 }
 
-static bool holdsKeyboardAddresses(const XMMainMemory& memory, int address) {
+static bool holdsKeyboardAddresses(const MainMemory& memory, int address) {
   const unsigned short addresses[KEYBOARD_WORDS] = { KBDAD, KBDAD + 1, KBDAD + 2, KBDAD + 3, UTILIN };
   for (int word = 0; word < KEYBOARD_WORDS; word++) {
-    if (memory.read(address + word) != addresses[word]) {
+    if (memory.read(address + word, Task::EMULATOR, false) != addresses[word]) {
       return false;
     }
   }
   return true;
 }
 
-static int keyboardHandlerUTILINState(const XMMainMemory& memory) {
+static int keyboardHandlerUTILINState(const MainMemory& memory) {
   for (int address = STATE_TO_ADDRS; address < MEMORY_WORDS - KEYBOARD_WORDS; address++) {
     if (holdsKeyboardAddresses(memory, address)) {
       return address - STATE_TO_ADDRS + UTILIN_STATE;
@@ -96,18 +95,13 @@ public:
 };
 
 TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? and a RED click whose presses and releases a host makes at one cycle, between two frames, through InputPacer: the Executive answers the ? and the handler's key state records RED down" * doctest::skip(WITHOUT_XMSMALL)) {
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
-  InputDevices              devices;
-  InputPacer                pacer(&devices);
-  XMMainMemory              mainMemory(&devices);
-  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
-  PacedRun                  paced(alto, pacer);
-  alto.loadPack(DiskUnit::DP0, &pack);
-  alto.connectMouse(devices.mouse());
+  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  const MainMemory&    mainMemory = *alto.mainMemory();
+  InputPacer           pacer(alto.devices());
+  PacedRun             paced(*alto.machine(), pacer);
+  alto.machine()->loadPack(DiskUnit::DP0, &pack);
   paced.run(EXECUTIVE_CYCLE);
   const int utilinState = keyboardHandlerUTILINState(mainMemory);
   REQUIRE(utilinState >= 0);
@@ -121,11 +115,11 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   bool redDown = false;
   for (int frame = 0; frame < ANSWER_FRAMES; frame++) {
     paced.runFrame();
-    redDown = redDown || (mainMemory.read(utilinState) & RED_STATE) != 0;
+    redDown = redDown || (mainMemory.read(utilinState, Task::EMULATOR, false) & RED_STATE) != 0;
   }
   CHECK(blackPixelsAbovePrompt(alto.frameBuffer()) > 0);
   CHECK(redDown);
-  CHECK((mainMemory.read(utilinState) & RED_STATE) == 0);
+  CHECK((mainMemory.read(utilinState, Task::EMULATOR, false) & RED_STATE) == 0);
 }
 
 TEST_SUITE_END();
