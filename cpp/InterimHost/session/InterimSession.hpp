@@ -42,7 +42,11 @@ private:
   PrintTray                 _printTray;
   InterimSessionHost* const _host;
 
-  void runFrame(double startMillis);
+  int cyclesThisFrame(double startMillis);
+
+  void run(int cycles);
+
+  void present(double startMillis, bool wasHalted);
 
   void measureSpeed(double startMillis);
 

@@ -69,19 +69,26 @@ HostPointer* InterimSession::pointer() {
 void InterimSession::step() {
   const bool   wasHalted   = _alto.isHalted();
   const double startMillis = _host->nowMillis();
-  runFrame(startMillis);
+  run(cyclesThisFrame(startMillis));
+  present(startMillis, wasHalted);
+}
+
+int InterimSession::cyclesThisFrame(double startMillis) {
+  return _pacer.cyclesFor(startMillis);
+}
+
+void InterimSession::run(int cycles) {
+  _mouseFollower.step();
+  _cable->receivePending();
+  _input.run(_alto.machine(), cycles);
+}
+
+void InterimSession::present(double startMillis, bool wasHalted) {
   _host->showFrame();
   measureSpeed(startMillis);
   _host->showActivity(_activity, _alto.isHalted());
   _activity.startFrame();
   showHaltOnce(wasHalted);
-}
-
-void InterimSession::runFrame(double startMillis) {
-  const int cycles = _pacer.cyclesFor(startMillis);
-  _mouseFollower.step();
-  _cable->receivePending();
-  _input.run(_alto.machine(), cycles);
 }
 
 void InterimSession::measureSpeed(double startMillis) {
