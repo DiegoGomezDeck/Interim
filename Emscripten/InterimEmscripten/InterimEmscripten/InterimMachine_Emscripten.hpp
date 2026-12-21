@@ -24,6 +24,7 @@
 
 class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMachine {
 private:
+  const int                           _index;
   const PROMImageFiles                _proms;
   InterimSession                      _session;
   Display_Emscripten                  _display;
@@ -38,7 +39,7 @@ private:
   void connectTrident();
 
 public:
-  InterimMachine_Emscripten(const std::string& canvasID, const std::string& promFolder, const Run& run);
+  InterimMachine_Emscripten(int index, const std::string& canvasID, const std::string& promFolder, const Run& run);
 
   InterimMachine_Emscripten(const InterimMachine_Emscripten&) = delete;
 

@@ -52,8 +52,8 @@ EM_JS(void, countFramesRequested, (), {
 
 EM_JS(void, recordHalts, (), {
   window.interimHalts = [];
-  Module.onAltoHalted = function(reason, cycles) {
-    window.interimHalts.push({ reason: reason, cycles: cycles });
+  Module.onAltoHalted = function(machine, reason, cycles) {
+    window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });
   };
 });
 
@@ -118,8 +118,8 @@ static void checkNoFrameRequestedAfterTheHalt(void*) {
 
 static void checkTheHaltToldOnce(void*) {
   const val  told    = val::global("interimHalts");
-  const bool onceWhy = told["length"].as<int>() == 1 && told[0]["reason"].as<std::string>() == REFUSAL && told[0]["cycles"].as<double>() == 0;
-  TestReport::check("Interim_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, why and at which cycle: PROMs whose every microinstruction is the emulator's F2 17B, refused by a RefusingFunctionsFake connected as the emulator's task-specific functions, halt it at cycle 0 with that refusal", onceWhy, halts());
+  const bool onceWhy = told["length"].as<int>() == 1 && told[0]["machine"].isNumber() && told[0]["machine"].as<int>() == 0 && told[0]["reason"].as<std::string>() == REFUSAL && told[0]["cycles"].as<double>() == 0;
+  TestReport::check("Interim_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, which Alto of the room, the first, why and at which cycle: PROMs whose every microinstruction is the emulator's F2 17B, refused by a RefusingFunctionsFake connected as the emulator's task-specific functions, halt it at cycle 0 with that refusal", onceWhy, halts());
   framesRequestedBefore = framesRequested();
   emscripten_async_call(checkNoFrameRequestedAfterTheHalt, NULL, WAIT_MILLIS);
 }

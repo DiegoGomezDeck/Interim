@@ -22,7 +22,7 @@ Interim_Emscripten::~Interim_Emscripten() {
 std::vector<std::unique_ptr<InterimMachine_Emscripten>> Interim_Emscripten::machinesOf(const std::string& canvasID, const std::string& promFolder, const Room& room) {
   std::vector<std::unique_ptr<InterimMachine_Emscripten>> machines;
   for (int machine = 0; machine < room.size(); machine++) {
-    machines.push_back(std::make_unique<InterimMachine_Emscripten>(canvasID, promFolder, room.machine(machine).run()));
+    machines.push_back(std::make_unique<InterimMachine_Emscripten>(machine, canvasID, promFolder, room.machine(machine).run()));
   }
   return machines;
 }

@@ -98,7 +98,7 @@ static int bigEndian(const val& bytes, int at) {
 }
 
 static void checkPagePrinted() {
-  InterimMachine_Emscripten    machine(CANVAS_ID, ERASED_PROMS, altoIIPrintingOnDover());
+  InterimMachine_Emscripten    machine(0, CANVAS_ID, ERASED_PROMS, altoIIPrintingOnDover());
   std::unique_ptr<PrintedPage> page(new PrintedPage());
   page->setBitsPerInch(384);
   page->setWord(0, 0, 0100000);

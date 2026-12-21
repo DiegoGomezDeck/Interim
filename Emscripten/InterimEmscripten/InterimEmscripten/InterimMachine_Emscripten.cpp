@@ -13,7 +13,8 @@
 using emscripten::val;
 
 
-InterimMachine_Emscripten::InterimMachine_Emscripten(const std::string& canvasID, const std::string& promFolder, const Run& run) :
+InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const std::string& canvasID, const std::string& promFolder, const Run& run) :
+  _index(index),
   _proms(promFolder),
   _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
   _display(canvasID, _session.screen()),
@@ -85,14 +86,14 @@ void InterimMachine_Emscripten::showFrame() {
 void InterimMachine_Emscripten::showSpeed(const Speed& speed) {
   val onSpeed = val::module_property("onAltoSpeed");
   if (!onSpeed.isUndefined()) {
-    onSpeed(SpeedText::withFrameTime(speed), speed.isBelowRealTime());
+    onSpeed(_index, SpeedText::withFrameTime(speed), speed.isBelowRealTime());
   }
 }
 
 void InterimMachine_Emscripten::showActivity(const AltoHardwareActivity& activity, bool halted) {
   val onActivity = val::module_property("onAltoActivity");
   if (!onActivity.isUndefined()) {
-    onActivity(ActivityJSON::of(activity, halted));
+    onActivity(_index, ActivityJSON::of(activity, halted));
   }
 }
 
@@ -100,7 +101,7 @@ void InterimMachine_Emscripten::showHalt(const std::string& reason, long long cy
   emscripten_cancel_main_loop();
   val onHalted = val::module_property("onAltoHalted");
   if (!onHalted.isUndefined()) {
-    onHalted(reason, (double) cycles);
+    onHalted(_index, reason, (double) cycles);
   }
 }
 

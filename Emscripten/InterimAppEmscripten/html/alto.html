@@ -714,17 +714,17 @@
           runtime.started();
           runLoaded.then(function(loaded) { if (loaded) { boot(); } });
         },
-        onAltoSpeed: function(text, belowRealTime) {
+        onAltoSpeed: function(machine, text, belowRealTime) {
           var speed = document.getElementById("altoSpeed");
           speed.textContent = text;
           speed.classList.toggle("slow", belowRealTime);
         },
-        onAltoActivity: function(json) {
+        onAltoActivity: function(machine, json) {
           document.getElementById("altoScreen").classList.remove("splash");
           showActivity(JSON.parse(json));
         },
         onAltoPagePrinted: printedPage,
-        onAltoHalted: function(reason, cycles) {
+        onAltoHalted: function(machine, reason, cycles) {
           window.interimHalt = { reason: reason, cycles: cycles };
           showStatus("Halted at cycle " + cycles + ": " + reason);
         }

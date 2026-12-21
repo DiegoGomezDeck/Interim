@@ -494,7 +494,7 @@ async function testAppHidesTheSplashOnTheFirstFrame(report, browser, origin) {
   const status = await statusOnceSettled(page);
   const ink    = await inkOnTheScreenOnceDrawn(page);
   report.check('app: keeps the Interim splash on the Alto screen when the Alto cannot start, the status saying why', ink > 0 && status.startsWith('Not started: '), JSON.stringify({ ink, status }));
-  await page.evaluate(activity => Module.onAltoActivity(JSON.stringify(activity)), FIRST_FRAME_ACTIVITY);
+  await page.evaluate(activity => Module.onAltoActivity(0, JSON.stringify(activity)), FIRST_FRAME_ACTIVITY);
   const drawn = await inkOnTheScreen(page);
   report.check('app: hides the splash as soon as the Alto draws its first frame', ink > 0 && drawn === 0, JSON.stringify({ ink, drawn }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -1497,7 +1497,7 @@ async function testEveryPageKeepsItsTextsOffTheDesktop(report, browser, origin) 
     }
     await page.goto(origin + sitePage);
     await page.waitForLoadState('networkidle');
-    await page.evaluate(() => window.Module && Module.onAltoSpeed && Module.onAltoSpeed('1.00x real time', false));
+    await page.evaluate(() => window.Module && Module.onAltoSpeed && Module.onAltoSpeed(0, '1.00x real time', false));
     const bare = await textsOnTheDesktop(page);
     report.check('app: ' + name + ' sets every text on a solid background, never on the desktop dither',
           bare.length === 0, JSON.stringify(bare));
