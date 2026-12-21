@@ -273,7 +273,7 @@
       }
 
       function giveTheAltoTheKeyboard() {
-        document.getElementById("altoScreen").focus();
+        document.getElementById("altoScreen").focus({ preventScroll: true });
       }
 
       function typeTheChosenCommand() {

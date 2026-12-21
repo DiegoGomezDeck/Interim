@@ -1845,6 +1845,7 @@ const IPHONE_15_LANDSCAPE = { name: 'iPhone 15 landscape', viewport: { width: 73
 const IPHONE_8_PORTRAIT   = { name: 'iPhone 8 portrait', viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const DESKTOP_WINDOW      = { name: 'desktop', viewport: { width: 1440, height: 900 } };
 const PHONES              = [IPHONE_15_PORTRAIT, IPHONE_15_LANDSCAPE, IPHONE_8_PORTRAIT];
+const SHORT_WINDOW        = { name: '734x343 window', viewport: { width: 734, height: 343 } };
 
 function contextOptionsOf(device) {
   const { name, ...options } = device;
@@ -1902,6 +1903,31 @@ async function testAppShowsTheScreenAtItsFullSizeOnTheDesktop(report, browser, o
   const fit = await page.evaluate(screenFit, DESKTOP_WINDOW.viewport);
   report.check('app: on a 1440x900 desktop window the Alto screen and the hardware activity panel keep their full 606 px width, the screen 606x808',
         fit.backing === '606x808' && fit.shown === '606x808' && fit.activity === 606 && !fit.overflows, JSON.stringify(fit));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function scrolledAndFocused(page) {
+  return page.evaluate(() => ({ scrollY: Math.round(window.scrollY), focused: document.activeElement.id }));
+}
+
+async function testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(report, browser, origin) {
+  if (!resourcesPresent()) {
+    report.log('SKIP app: keeps the masthead in view when the Alto takes the keyboard (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const run = Object.assign(runWith(null, null), { commands: [{ label: 'List the files', text: '?' }] });
+  const { context, page, log } = await openAppOn(browser, origin, SHORT_WINDOW, '?run=runs/listing.json', [['**/runs/listing.json', servedRun(run)]]);
+  const status  = await statusOnceSettled(page);
+  const started = await scrolledAndFocused(page);
+  report.check('app: on a 734x343 window the Alto takes the keyboard when it starts without scrolling the page, so the masthead stays in view',
+        status.startsWith('Running.') && JSON.stringify(started) === JSON.stringify({ scrollY: 0, focused: 'altoScreen' }), JSON.stringify({ status, started }));
+  await page.evaluate(() => document.getElementById('altoTypeCommand').scrollIntoView({ block: 'end' }));
+  const before = await scrolledAndFocused(page);
+  await page.click('#altoTypeCommand');
+  const typed  = await scrolledAndFocused(page);
+  report.check('app: on a 734x343 window the button Type gives the Alto the keyboard without scrolling the page',
+        before.scrollY > 0 && typed.scrollY === before.scrollY && typed.focused === 'altoScreen', JSON.stringify({ before, typed }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -2450,6 +2476,7 @@ function independentChecks(browser, origin, long) {
     report => testAppGroupsItsControls(report, browser, origin),
     report => testAppFitsTheScreenInAPhoneWindow(report, browser, origin),
     report => testAppShowsTheScreenAtItsFullSizeOnTheDesktop(report, browser, origin),
+    report => testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(report, browser, origin),
     report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
     report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
