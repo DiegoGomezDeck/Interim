@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "disk/DiskRecord.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -17,6 +18,12 @@ static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
     scheduler.cycle();
   }
+}
+
+TEST_CASE("TridentDrive gives every Trident sector a header of 2 words, a label of 10 and data of 1024, as the Trident memo does") {
+  CHECK(TridentDrive::wordsOf(DiskRecord::HEADER) == 2);
+  CHECK(TridentDrive::wordsOf(DiskRecord::LABEL)  == 10);
+  CHECK(TridentDrive::wordsOf(DiskRecord::DATA)   == 1024);
 }
 
 TEST_CASE("TridentDrive seeks in 6 ms and 49 ms more spread over the 814 tracks of a full stroke, as the Trident memo gives the T-80's seek: 6060196 ns for 1 track, 55 ms for 814, not ContrAlto 2's 496 ms") {

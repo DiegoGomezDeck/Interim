@@ -2,6 +2,7 @@
 #define TridentPackFile_hpp
 
 #include "disk/DiskRecord.hpp"
+#include "trident/TridentDrive.hpp"
 #include "trident/TridentGeometry.hpp"
 #include "trident/TridentPack.hpp"
 
@@ -15,10 +16,10 @@ class TridentPackFile : public TridentPack {
 private:
   static const int WORD_BYTES             = 2;
   static const int SKIPPED_BYTES          = 2;
-  static const int HEADER_BYTES           = WORD_BYTES * TridentGeometry::HEADER_WORDS;
-  static const int LABEL_BYTES            = WORD_BYTES * TridentGeometry::LABEL_WORDS;
+  static const int HEADER_BYTES           = WORD_BYTES * TridentDrive::HEADER_WORDS;
+  static const int LABEL_BYTES            = WORD_BYTES * TridentDrive::LABEL_WORDS;
   static const int HEADER_AND_LABEL_BYTES = HEADER_BYTES + LABEL_BYTES;
-  static const int DATA_BYTES             = WORD_BYTES * TridentGeometry::DATA_WORDS;
+  static const int DATA_BYTES             = WORD_BYTES * TridentDrive::DATA_WORDS;
   static const int SECTOR_BYTES           = SKIPPED_BYTES + HEADER_AND_LABEL_BYTES + DATA_BYTES;
   static const int READ_BUFFER_BYTES      = 1 << 20;
 

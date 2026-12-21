@@ -2,6 +2,7 @@
 #define TridentPackFake_hpp
 
 #include "disk/DiskRecord.hpp"
+#include "trident/TridentDrive.hpp"
 #include "trident/TridentGeometry.hpp"
 #include "trident/TridentPack.hpp"
 
@@ -14,7 +15,7 @@ private:
   std::map<long long, unsigned short> _written;
 
   long long key(int cylinder, int head, int sector, DiskRecord record, int word) const {
-    return ((long long) _geometry.sectorIndex(cylinder, head, sector) * 3 + (int) record) * TridentGeometry::DATA_WORDS + word;
+    return ((long long) _geometry.sectorIndex(cylinder, head, sector) * 3 + (int) record) * TridentDrive::DATA_WORDS + word;
   }
 
 public:

@@ -19,6 +19,16 @@ TridentDrive::TridentDrive(Scheduler* scheduler) :
 {
 }
 
+int TridentDrive::wordsOf(DiskRecord record) {
+  if (record == DiskRecord::HEADER) {
+    return HEADER_WORDS;
+  }
+  if (record == DiskRecord::LABEL) {
+    return LABEL_WORDS;
+  }
+  return DATA_WORDS;
+}
+
 long long TridentDrive::seekNanoseconds(int tracks) {
   return TRACK_SEEK_NANOSECONDS + tracks * (FULL_STROKE_SEEK_NANOSECONDS - TRACK_SEEK_NANOSECONDS) / FULL_STROKE_TRACKS;
 }

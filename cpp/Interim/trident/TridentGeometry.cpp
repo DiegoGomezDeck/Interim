@@ -11,16 +11,6 @@ TridentGeometry::TridentGeometry(int cylinders, int heads, int sectors) :
 {
 }
 
-int TridentGeometry::wordsOf(DiskRecord record) {
-  if (record == DiskRecord::HEADER) {
-    return HEADER_WORDS;
-  }
-  if (record == DiskRecord::LABEL) {
-    return LABEL_WORDS;
-  }
-  return DATA_WORDS;
-}
-
 int TridentGeometry::cylinders() const {
   return _cylinders;
 }

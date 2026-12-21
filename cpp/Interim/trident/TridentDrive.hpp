@@ -11,6 +11,11 @@
 
 
 class TridentDrive {
+public:
+  static const int HEADER_WORDS = 2;
+  static const int LABEL_WORDS  = 10;
+  static const int DATA_WORDS   = 1024;
+
 private:
   static const long long TRACK_SEEK_NANOSECONDS       = 6000000;
   static const long long FULL_STROKE_SEEK_NANOSECONDS = 55000000;
@@ -32,6 +37,8 @@ public:
   explicit TridentDrive(Scheduler* scheduler);
 
   static long long seekNanoseconds(int tracks);
+
+  static int wordsOf(DiskRecord record);
 
   void loadPack(TridentPack* pack);
 
