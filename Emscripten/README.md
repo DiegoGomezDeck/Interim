@@ -56,11 +56,15 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `RunObject_Emscripten`: a `Run` as the JavaScript object the pages show (its fields with the defaults `RunJSON`
     gives, and each command's `label`, `text` and `typed()`), or the `problem` that kept `RunJSON` from reading it, or
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
-  - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `Interim_Emscripten` (the Facade the
-    page starts: the `InterimSessionHost` Adapter, as `Interim_iOS` is, of an `InterimSession` of `cpp/InterimHost`,
-    whose `step()` it calls from the browser's main loop and whose halt cancels that loop). `InputDevices_Emscripten`
-    hands a mousemove's movement to the `MouseHand` (`cpp/InterimHost`) of its `PacedInput`, which turns the core's
-    `AIMMouse` count by count as the session runs the Alto through it.
+  - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `InterimMachine_Emscripten` (one Alto
+    of the page: its PROMs, packs and Trident packs, read from the PROM folder and the paths of its `Run`, and the
+    `InterimSessionHost` Adapter, as `Interim_iOS`'s machines are, of an `InterimSession` of `cpp/InterimHost`, whose halt
+    cancels the browser's main loop; a `FocusableMachine`), `Interim_Emscripten` (the Facade the page starts with a
+    `Room`, today the page's run as a room of one: one `InterimMachine_Emscripten` for each machine of the room, all
+    stepped from the browser's main loop, and the host's audio output and input, which a `RoomFocus` gives to the
+    focused Alto). `InputDevices_Emscripten` asks the `RoomFocus` for the focused Alto's `PacedInput` at each event and
+    hands a mousemove's movement to its `MouseHand` (`cpp/InterimHost`), which turns the core's `AIMMouse` count by
+    count as the session runs the Alto through it.
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`, `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
   and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
   `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message
@@ -119,7 +123,7 @@ the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all
 the click's release, even when Option is let go first. The Mouse panel beside the screen says so for every run.
 
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
-`PacedInput` (in `cpp/InterimHost`) that `Interim_Emscripten`'s `InterimSession` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
+`PacedInput` (in `cpp/InterimHost`) of the focused Alto, which its `InterimSession` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
 button or a keyset key six, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
