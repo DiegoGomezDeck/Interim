@@ -23,7 +23,7 @@ class Run;
 @property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
 @property(nonatomic) id<TextSource>                       clipboard;
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 

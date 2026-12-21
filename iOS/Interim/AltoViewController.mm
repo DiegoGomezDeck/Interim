@@ -14,15 +14,11 @@
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "panels/Edge.hpp"
-#include "panels/InfoArea.hpp"
 #include "panels/PanelThicknesses.hpp"
 #include "panels/RunCommandsCaption.hpp"
 
-#include <optional>
 #include <vector>
 
-static const CGFloat   SHOWN         = 1;
-static const CGFloat   HIDDEN        = 0;
 static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever it had in memory is lost.";
 
 static NSString* stringOf(const std::string& text) {
@@ -34,7 +30,6 @@ static NSString* stringOf(const std::string& text) {
 
 @implementation AltoViewController {
   AltoScreenView*         _screenView;
-  InfoView*               _infoView;
   InputDevices_iOS*       _input;
   HardwareMouse*          _mouse;
   TouchMouse*             _touchMouse;
@@ -44,11 +39,10 @@ static NSString* stringOf(const std::string& text) {
   std::vector<RunCommand> _commands;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView infoView:(InfoView*)infoView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screenView   = screenView;
-    _infoView     = infoView;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
@@ -67,7 +61,6 @@ static NSString* stringOf(const std::string& text) {
   [super viewDidLoad];
   self.view.backgroundColor = UIColor.blackColor;
   [self.view addSubview:_screenView];
-  [self.view addSubview:_infoView];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
   const PanelThicknesses thicknesses = [self panelThicknesses];
   [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
@@ -83,7 +76,6 @@ static NSString* stringOf(const std::string& text) {
   [super viewDidLayoutSubviews];
   [self fitThePanelsToThePage];
   _screenView.frame = [_screenView frameInPage:_panels.pageRect free:_panels.freeRect];
-  [self placeInfo];
 }
 
 - (void)fitThePanelsToThePage {
@@ -91,16 +83,6 @@ static NSString* stringOf(const std::string& text) {
   [_panels resizePanelAtEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
   [_panels resizePanelAtEdge:Edge::BOTTOM thickness:thicknesses.keyboardPanel()];
   [_panels resizePanelAtEdge:Edge::LEFT thickness:thicknesses.keysetPanel()];
-}
-
-- (void)placeInfo {
-  const CGRect                  screen = [_screenView screenInPage:_panels.pageRect free:_panels.freeRect];
-  const std::optional<PageRect> area   = InfoArea::in(PageGeometry::rectOf(_panels.freeRect), PageGeometry::rectOf(screen));
-  const BOOL                    shown  = area && ![_panels isOpenAtEdge:Edge::RIGHT];
-  _infoView.alpha = shown ? SHOWN : HIDDEN;
-  if (shown) {
-    _infoView.frame = PageGeometry::cgRectOf(*area);
-  }
 }
 
 - (void)viewDidAppear:(BOOL)animated {

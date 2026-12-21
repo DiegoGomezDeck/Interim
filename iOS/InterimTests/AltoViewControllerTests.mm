@@ -70,7 +70,6 @@ static Run blankRun() {
   std::unique_ptr<PacedInput>       _paced;
   std::unique_ptr<InputDevices_iOS> _input;
   AltoScreenView*                   _screenView;
-  InfoView*                         _infoView;
   InfoView*                         _panelInfoView;
   AltoViewController*               _controller;
   NSSet<UIPress*>*                  _pressesOfA;
@@ -82,9 +81,8 @@ static Run blankRun() {
   _paced         = std::make_unique<PacedInput>(&_devices);
   _input         = std::make_unique<InputDevices_iOS>(_paced.get());
   _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
-  _infoView      = [[InfoView alloc] initWithRun:blankRun()];
   _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];
-  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView panelInfoView:_panelInfoView input:_input.get()];
+  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];
   _pressesOfA    = [NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardA]];
 }
 
@@ -194,7 +192,7 @@ static Run blankRun() {
   const FrameBuffer       frame;
   const FrameBufferScreen altoScreen(&frame);
   _screenView = [[AltoScreenView alloc] initWithScreen:&altoScreen];
-  _controller = [[AltoViewController alloc] initWithScreenView:_screenView infoView:_infoView panelInfoView:_panelInfoView input:_input.get()];
+  _controller = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];
   [self layOutThePage];
   [_screenView showPixelPerfect];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
@@ -336,7 +334,7 @@ static Run blankRun() {
 }
 
 - (UIAlertController*)tapRuns {
-  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView infoView:_infoView panelInfoView:_panelInfoView input:_input.get()];
+  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];
   _runsRequests        = [[RunsRequestCounter alloc] init];
   _recorder.delegate   = _runsRequests;
   _recorder.view.frame = IPAD_11_PRO_PAGE;

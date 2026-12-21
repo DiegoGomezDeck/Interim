@@ -54,7 +54,7 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
 }
 
 - (AltoViewController*)makeController {
-  return [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] infoView:[[InfoView alloc] initWithRun:blankRun()] panelInfoView:[[InfoView alloc] initWithRun:blankRun()] input:_input.get()];
+  return [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] panelInfoView:[[InfoView alloc] initWithRun:blankRun()] input:_input.get()];
 }
 
 - (void)testReadsTheGeneralPasteboardOfIPadOSUnlessToldOtherwise {

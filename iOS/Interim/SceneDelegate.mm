@@ -73,7 +73,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
 - (void)start:(const Run&)run {
   _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), run, InterimBundle::restrictedFolder());
-  AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_interim->screenView() infoView:_interim->infoView() panelInfoView:_interim->panelInfoView() input:_interim->input()];
+  AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView() input:_interim->input()];
   alto.delegate                  = self;
   [alto offerCommandsOf:run];
   self.window.rootViewController = alto;
