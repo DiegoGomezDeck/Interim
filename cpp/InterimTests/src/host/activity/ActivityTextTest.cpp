@@ -32,6 +32,8 @@ static std::ostream& operator<<(std::ostream& stream, const InfoLine& line) {
 
 static const bool RUNNING = false;
 static const bool HALTED  = true;
+static const bool LIT     = true;
+static const bool UNLIT   = false;
 
 static const std::string FIGURE_SPACE      = "\u2007";
 static const std::string PUNCTUATION_SPACE = "\u2008";
@@ -60,6 +62,18 @@ struct ActivityTextAlto {
 
 static InfoLine plain(InfoStyle style, const std::string& text) {
   return InfoLine(style, { MarkedRun(text, false) });
+}
+
+static InfoLine driveLine(const std::string& name, bool reading, bool writing, bool seeking, const std::string& place) {
+  return InfoLine(InfoStyle::TEXT, {
+    MarkedRun(name + " ", false),
+    MarkedRun::lamp("read", reading),
+    MarkedRun(" ", false),
+    MarkedRun::lamp("write", writing),
+    MarkedRun(" ", false),
+    MarkedRun::lamp("seek", seeking),
+    MarkedRun(": " + place, false)
+  });
 }
 
 static InfoLine firstTasksLineAfter(int cycles) {
@@ -122,30 +136,31 @@ TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after 
   CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0 · Nova PC 123456 moving"));
 }
 
-TEST_CASE("ActivityText shows each drive after the PCs, with no pack while none is loaded") {
+TEST_CASE("ActivityText shows each drive after the PCs, its lights unlit and no pack while none is loaded") {
   ActivityTextAlto alto;
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() >= 9);
-  CHECK(lines[7] == plain(InfoStyle::TEXT, "DP0: no pack"));
-  CHECK(lines[8] == plain(InfoStyle::TEXT, "DP1: no pack"));
+  CHECK(lines[7] == driveLine("DP0", UNLIT, UNLIT, UNLIT, "no pack"));
+  CHECK(lines[8] == driveLine("DP1", UNLIT, UNLIT, UNLIT, "no pack"));
 }
 
-TEST_CASE("ActivityText shows a drive's lit lights, read, write and seek, and where its heads are, as the web panel does, each number as wide as a Diablo 44's largest so the words after it do not shift") {
-  const bool   loaded       = true;
-  const int    kwdCycles    = 10;
-  const int    noKWDCycles  = 0;
-  const int    cylinder     = 12;
-  const int    head         = 1;
-  const int    sector       = 3;
-  DiskActivity reading;
+TEST_CASE("ActivityText shows a drive's three lights, read, write and seek, always in their place, lit or unlit, and where its heads are, as the web panel does, each number as wide as a Diablo 44's largest so the words after it do not shift") {
+  const bool        loaded      = true;
+  const int         kwdCycles   = 10;
+  const int         noKWDCycles = 0;
+  const int         cylinder    = 12;
+  const int         head        = 1;
+  const int         sector      = 3;
+  const std::string place       = "cylinder " + FIGURE_SPACE + "12 · head 1 · sector " + FIGURE_SPACE + "3";
+  DiskActivity      reading;
   reading.readWord(cylinder - 1, head, sector);
   reading.readWord(cylinder, head, sector);
   DiskActivity writing;
   writing.wroteWord(cylinder, head, sector);
-  CHECK(ActivityText::drive("DP0", DiabloLights(loaded, DiskActivity(), noKWDCycles)) == plain(InfoStyle::TEXT, "DP0: loaded"));
-  CHECK(ActivityText::drive("DP0", DiabloLights(loaded, reading, kwdCycles)) == plain(InfoStyle::TEXT, "DP0 read seek: cylinder " + FIGURE_SPACE + "12 · head 1 · sector " + FIGURE_SPACE + "3"));
-  CHECK(ActivityText::drive("DP1", DiabloLights(loaded, writing, kwdCycles)) == plain(InfoStyle::TEXT, "DP1 write: cylinder " + FIGURE_SPACE + "12 · head 1 · sector " + FIGURE_SPACE + "3"));
-  CHECK(ActivityText::drive("DP1", DiabloLights(loaded, reading, noKWDCycles)) == plain(InfoStyle::TEXT, "DP1 seek: cylinder " + FIGURE_SPACE + "12 · head 1 · sector " + FIGURE_SPACE + "3"));
+  CHECK(ActivityText::drive("DP0", DiabloLights(loaded, DiskActivity(), noKWDCycles)) == driveLine("DP0", UNLIT, UNLIT, UNLIT, "loaded"));
+  CHECK(ActivityText::drive("DP0", DiabloLights(loaded, reading, kwdCycles)) == driveLine("DP0", LIT, UNLIT, LIT, place));
+  CHECK(ActivityText::drive("DP1", DiabloLights(loaded, writing, kwdCycles)) == driveLine("DP1", UNLIT, LIT, UNLIT, place));
+  CHECK(ActivityText::drive("DP1", DiabloLights(loaded, reading, noKWDCycles)) == driveLine("DP1", UNLIT, UNLIT, LIT, place));
 }
 
 TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as wide as a full frame's cycles so the words after them do not shift") {

@@ -64,7 +64,15 @@ std::string ActivityText::name(Task task) {
 }
 
 InfoLine ActivityText::drive(const std::string& name, const DiabloLights& lights) {
-  return plain(InfoStyle::TEXT, name + light(" read", lights.isReading()) + light(" write", lights.isWriting()) + light(" seek", lights.isSeeking()) + ": " + place(lights));
+  return InfoLine(InfoStyle::TEXT, {
+    MarkedRun(name + " ", false),
+    MarkedRun::lamp("read", lights.isReading()),
+    MarkedRun(" ", false),
+    MarkedRun::lamp("write", lights.isWriting()),
+    MarkedRun(" ", false),
+    MarkedRun::lamp("seek", lights.isSeeking()),
+    MarkedRun(": " + place(lights), false)
+  });
 }
 
 std::string ActivityText::light(const std::string& name, bool lit) {
