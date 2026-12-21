@@ -669,7 +669,7 @@ const MOUSE_HELP       = 'Mouse: left RED, middle or Option+click (Alt+click) YE
 const BRAVO_X_HELP     = [MOUSE_HELP, 'Save all', 'Documents', 'Get', 'Exec', '`BravoX`'];
 const BRAVO_X_RUNS     = [{ file: 'bravox.json', start: 'Bravo X starts by itself.' }, { file: 'bravox-bfs.json', start: 'Type `BravoX` to start Bravo X.' }, { file: 'bravox54.json', start: 'Type `BravoX` to start Bravo X.' }];
 const BRAVO_HELP       = 'Type `Bravo` to start Bravo. ' + MOUSE_HELP + ' In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo\'s commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive.';
-const BRAVO_RUNS       = ['bcpl.json', 'bcplprog.json', 'diag.json', 'diags.json', 'gsl.json', 'josh.json', 'mesaprog.json', 'nonprog-bfs.json', 'nonprog.json', 'proofreader.json', 'st76boot.json', 'st76experiment.json', 'tdisk4.json', 'tdisk8.json'];
+const BRAVO_RUNS       = ['bcpl.json', 'bcplprog.json', 'boggsifsscavdisk.json', 'cable-diag.json', 'diag.json', 'diags.json', 'gamesb.json', 'gsl.json', 'ifs-trident.json', 'ifs.json', 'josh.json', 'mesa5.json', 'mesaprog.json', 'nonprog-bfs.json', 'nonprog.json', 'proofreader.json', 'st76boot.json', 'st76experiment.json', 'tdisk4.json', 'tdisk8.json', 'trident-blank.json', 'xmst76.json'];
 const SMALLTALK_76_RUNS = ['xmsmall.json', 'st76.json', 'xmst76.json', 'diablo44-blank.json', 'st80.json', 'st76-boots.json'];
 const ST80_CYCLE = 230000000;
 const SMALLTALK_80_RUNS = [
@@ -813,7 +813,7 @@ function testCommittedRunsSayWhatTheyAreAndWhatToDo(report) {
                              .filter(({ unsaid }) => unsaid.length > 0);
   report.check('runs: the Bravo X runs, bravox, bravox-bfs and bravox54, say in their help how to start Bravo X and how to use it, as the Xerox Document System Editor 5.1 manual tells: the mouse buttons, marking a menu command with RED, inserting, selecting, saving with Save all, opening with Documents and Get, and leaving with Exec', unsaid.length === 0, JSON.stringify(unsaid));
   const unsaidBravo = BRAVO_RUNS.filter(file => !runs.some(committed => committed.file === file && committed.run.help.includes(BRAVO_HELP)));
-  report.check('runs: nonprog, nonprog-bfs, gsl and the other general-purpose runs whose packs hold Bravo.run say in their help how to use Bravo, as the Bravo Manual of the Alto User\'s Handbook tells: typing Bravo at the Executive, the mouse buttons, selecting, and the typed commands Insert, Delete, Put, Get and Quit', unsaidBravo.length === 0, JSON.stringify(unsaidBravo));
+  report.check('runs: nonprog, nonprog-bfs, gsl and the other runs whose packs hold Bravo.run say in their help how to use Bravo, as the Bravo Manual of the Alto User\'s Handbook tells: typing Bravo at the Executive, the mouse buttons, selecting, and the typed commands Insert, Delete, Put, Get and Quit', unsaidBravo.length === 0, JSON.stringify(unsaidBravo));
 }
 
 const MUSIC_STEPS = [
