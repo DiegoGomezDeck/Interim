@@ -246,6 +246,32 @@ TEST_CASE("The web runs whose commands are a list of programs give them in the a
   CHECK(found == PROGRAM_LIST_SETUP_STEPS.size());
 }
 
+static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "allgames.json", "gamesb.json", "clark-games.json", "mesa5.json", "mesa6.json", "st76-boots.json"};
+
+static std::vector<size_t> helpPositionsOf(const Run& run) {
+  std::vector<size_t> positions;
+  for (size_t index = 0; index < run.commands().size(); index++) {
+    positions.push_back(run.help().find("`" + shownText(run.commands()[index]) + "`"));
+  }
+  return positions;
+}
+
+TEST_CASE("The help of the program-list runs names their commands in the order of the commands, but alto-boots, whose help names its games apart from its tools") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  size_t               found = 0;
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run = catalogue.run(index);
+    if (HELP_IN_COMMAND_ORDER.count(run.file()) > 0) {
+      const std::vector<size_t> positions = helpPositionsOf(run);
+      INFO(run.file());
+      CHECK(std::is_sorted(positions.begin(), positions.end()));
+      found++;
+    }
+  }
+  CHECK(found == HELP_IN_COMMAND_ORDER.size());
+}
+
 static const std::map<std::string, std::vector<std::string>> TRIDENT_DRIVES = {
   {"spruce-server-trident.json", {"disks/trident/spruce-server.dsk300", "", "", "", "", "", "", ""}},
   {"ifs-trident.json", {"blank T-80", "", "", "", "", "", "", ""}},
