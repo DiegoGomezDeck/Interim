@@ -133,11 +133,11 @@ TEST_CASE("ActivityText shows an unused task by its title only when it ran, as m
   const int        cycles = 1000;
   ActivityTextAlto alto;
   alto.alto.run(cycles);
-  alto.alto.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();
+  alto.alto.taskSpecificFunctions(Task::UNUSED_6)->executing();
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() >= 6);
-  CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + "999 · KSEC " + NO_CYCLES + " · ETHER " + NO_CYCLES + " · MRT " + NO_CYCLES));
-  CHECK(lines[5] == plain(InfoStyle::TEXT, "PART " + NO_CYCLES + " · KWD " + NO_CYCLES + " · task 17 " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + FIGURE_SPACE + FIGURE_SPACE + "1"));
+  CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + "999 · KSEC " + NO_CYCLES + " · task 6 " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + FIGURE_SPACE + FIGURE_SPACE + "1 · ETHER " + NO_CYCLES));
+  CHECK(lines[5] == plain(InfoStyle::TEXT, "DVT " + NO_CYCLES + " · PART " + NO_CYCLES + " · KWD " + NO_CYCLES));
 }
 
 TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after the tasks, as wide as their largest, 1777 and 177777, and its moving lamp always, lit when the Nova PC moved in the frame") {
