@@ -50,7 +50,7 @@
       #activityBar { display: flex; gap: 2px; height: 10px; margin-bottom: 8px; background: var(--surface-high); border-radius: 5px; overflow: hidden; }
       #activityBar span { display: block; height: 100%; min-width: 0; }
       #activityBar span[hidden] { display: none; }
-      #activityTasks { display: grid; grid-template-columns: repeat(4, auto auto); gap: 2px 10px; margin-bottom: 6px; justify-content: start; }
+      #activityTasks { display: grid; grid-template-columns: repeat(4, auto 7ch); gap: 2px 10px; margin-bottom: 6px; justify-content: start; }
       #activityTasks [data-task] { display: contents; }
       #activityTasks .name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: var(--group); }
       #activityTasks .cycles { text-align: right; color: var(--muted); }
@@ -58,8 +58,12 @@
       #altoActivity .light { display: inline-block; padding: 0 5px; margin-left: 4px; border-radius: 4px; background: var(--surface-high); color: var(--faint); }
       #altoActivity .light.lit { background: var(--text); color: var(--background); }
       #altoActivity code { border: 0; background: none; padding: 0; font-size: 12px; }
+      #activityMPC, #activityPC, #activityDAC { display: inline-block; text-align: right; }
+      #activityMPC { min-width: 4ch; }
+      #activityPC { min-width: 6ch; }
+      #activityDAC { min-width: 6ch; }
       @media (max-width: 654px) {
-        #activityTasks { grid-template-columns: repeat(2, auto auto); }
+        #activityTasks { grid-template-columns: repeat(2, auto 7ch); }
       }
       @media (max-width: 700px), (max-height: 500px) {
         .masthead { flex-wrap: nowrap; }
@@ -435,6 +439,10 @@
         CURT: DISPLAY_GROUP
       };
 
+      var FIGURE_SPACE    = "\u2007";
+      var CYLINDER_DIGITS = 3;
+      var SECTOR_DIGITS   = 2;
+
       function groupOf(task) {
         return TASK_GROUPS[task.name] || OTHER_GROUP;
       }
@@ -516,6 +524,10 @@
         document.getElementById(id).classList.toggle("lit", lit);
       }
 
+      function rightAligned(number, digits) {
+        return String(number).padStart(digits, FIGURE_SPACE);
+      }
+
       function placeOf(drive) {
         if (!drive.loaded) {
           return "no pack";
@@ -523,7 +535,7 @@
         if (drive.cylinder < 0) {
           return "loaded";
         }
-        return "cylinder " + drive.cylinder + " · head " + drive.head + " · sector " + drive.sector;
+        return "cylinder " + rightAligned(drive.cylinder, CYLINDER_DIGITS) + " · head " + drive.head + " · sector " + rightAligned(drive.sector, SECTOR_DIGITS);
       }
 
       function showDriveActivity(drive) {

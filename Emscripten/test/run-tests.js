@@ -331,9 +331,17 @@ function recordAudioContexts() {
 }
 
 function recordActivityPanel(sampleMillis) {
-  window.interimActivity = { samples: 0, emulator: 0, tasks: {}, pcs: [], pcMoving: false, lights: {}, places: {}, states: [], dac: [] };
+  window.interimActivity = { samples: 0, emulator: 0, tasks: {}, pcs: [], pcMoving: false, lights: {}, places: {}, states: [], dac: [], widths: {} };
   const text = id => { const element = document.getElementById(id); return element === null ? null : element.textContent; };
   const lit = id => { const element = document.getElementById(id); return element !== null && element.classList.contains('lit'); };
+  const measure = (key, element) => {
+    const widths = window.interimActivity.widths;
+    const width  = Math.round(element.getBoundingClientRect().width * 100) / 100;
+    widths[key] = widths[key] || [];
+    if (!widths[key].includes(width)) {
+      widths[key].push(width);
+    }
+  };
   setInterval(() => {
     const seen = window.interimActivity;
     if (document.getElementById('altoActivity') === null) {
@@ -343,6 +351,7 @@ function recordActivityPanel(sampleMillis) {
     for (const row of document.querySelectorAll('#activityTasks [data-task]')) {
       const cycles = Number(row.querySelector('.cycles').textContent.replace(/,/g, ''));
       seen.tasks[row.dataset.task] = Math.max(seen.tasks[row.dataset.task] || 0, cycles);
+      measure(row.dataset.task, row.querySelector('.cycles'));
     }
     const pc = text('activityPC');
     if (seen.pcs[seen.pcs.length - 1] !== pc) {
@@ -354,6 +363,12 @@ function recordActivityPanel(sampleMillis) {
     }
     seen.places.dp0 = text('dp0Place');
     seen.places.dp1 = text('dp1Place');
+    for (const id of ['activityMPC', 'activityPC', 'activityDAC']) {
+      measure(id, document.getElementById(id));
+    }
+    if (seen.places.dp0.startsWith('cylinder')) {
+      measure('dp0Place', document.getElementById('dp0Place'));
+    }
     const state = text('activityState');
     if (seen.states[seen.states.length - 1] !== state) {
       seen.states.push(state);
@@ -370,11 +385,12 @@ async function checkActivityPanel(report, page) {
   report.check('app: the activity panel shows the disk sector, memory refresh, cursor, display and disk word tasks running', ['KSEC', 'MRT', 'CURT', 'DWT', 'DHT', 'DVT', 'KWD'].every(task => seen.tasks[task] > 0), JSON.stringify(seen.tasks));
   report.check('app: the activity panel shows the Nova PC in octal, changing, with its moving light lit', pcs.length > 1 && pcs.every(pc => /^[0-7]+$/.test(pc)) && seen.pcMoving, JSON.stringify({ pcs: pcs.slice(0, 5), moving: seen.pcMoving }));
   report.check('app: the activity panel lights DP0\'s read and seek lights while xmsmall.dsk boots, and none of DP1, which has no pack', seen.lights.dp0Read && seen.lights.dp0Seek && !seen.lights.dp1Read && !seen.lights.dp1Write && !seen.lights.dp1Seek, JSON.stringify(seen.lights));
-  report.check('app: the activity panel shows where DP0\'s heads are, and that DP1 has no pack', /^cylinder \d+ · head [01] · sector \d+$/.test(seen.places.dp0) && seen.places.dp1 === 'no pack', JSON.stringify(seen.places));
+  report.check('app: the activity panel shows where DP0\'s heads are, and that DP1 has no pack', /^cylinder \u2007*\d+ · head [01] · sector \u2007*\d+$/.test(seen.places.dp0) && seen.places.dp1 === 'no pack', JSON.stringify(seen.places));
   report.check('app: the activity panel says the Alto is running', seen.states[seen.states.length - 1] === 'Running', JSON.stringify(seen.states));
   const bar = await page.evaluate(() => Array.from(document.querySelectorAll('#activityBar span:not([hidden])')).map(segment => segment.style.background));
   report.check('app: the activity panel\'s bar has one segment per group of tasks that ran (emulator, disk, Ethernet, memory refresh, display, other), each its own colour', bar.length > 1 && bar.length <= 6 && new Set(bar).size === bar.length, JSON.stringify(bar));
   report.check('app: the activity panel shows the DAC\'s samples per frame, none from the Executive', seen.dac.length > 0 && seen.dac.every(samples => samples === '0'), JSON.stringify(seen.dac));
+  report.check('app: the activity panel keeps each changing number (task cycles, emulator MPC, Nova PC, DP0\'s cylinder, head and sector, DAC samples) one width, so the labels and numbers after it do not shift', ['emulator', 'KSEC', 'activityMPC', 'activityPC', 'dp0Place', 'activityDAC'].every(key => seen.widths[key] !== undefined) && Object.values(seen.widths).every(widths => widths.length === 1), JSON.stringify(seen.widths));
 }
 
 async function testAppShowsAnIdleActivityPanel(report, browser, origin) {
