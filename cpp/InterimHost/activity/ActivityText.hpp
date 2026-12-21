@@ -24,7 +24,7 @@ private:
 
   static std::string pcs(const AltoHardwareActivity& activity);
 
-  static std::string grouped(int number);
+  static std::string grouped(int number, size_t digitsWide);
 
   static std::string light(const std::string& name, bool lit);
 

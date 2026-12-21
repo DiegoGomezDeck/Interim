@@ -8,8 +8,11 @@
 #include "words/Octal.hpp"
 
 
-static const std::string SEPARATOR = " · ";
-static const int         GROUP     = 3;
+static const std::string SEPARATOR         = " · ";
+static const std::string FIGURE_SPACE      = "\u2007";
+static const std::string PUNCTUATION_SPACE = "\u2008";
+static const int         GROUP             = 3;
+static const size_t      CYCLES_DIGITS     = 6;
 
 std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, bool halted) {
   std::vector<InfoLine> lines = {
@@ -21,7 +24,7 @@ std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, boo
   lines.push_back(plain(InfoStyle::TEXT, pcs(activity)));
   lines.push_back(plain(InfoStyle::TEXT, drive("DP0", activity.lights(DiskUnit::DP0))));
   lines.push_back(plain(InfoStyle::TEXT, drive("DP1", activity.lights(DiskUnit::DP1))));
-  lines.push_back(plain(InfoStyle::TEXT, "DAC " + grouped(activity.dacSamples()) + " samples/frame"));
+  lines.push_back(plain(InfoStyle::TEXT, "DAC " + grouped(activity.dacSamples(), 0) + " samples/frame"));
   return lines;
 }
 
@@ -45,7 +48,7 @@ std::vector<std::string> ActivityText::tasks(const AltoHardwareActivity& activit
   for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
     const Task task = (Task) number;
     if (TaskTitle::isNamed(task) || activity.taskCycles(task) > 0) {
-      shown.push_back(name(task) + " " + grouped(activity.taskCycles(task)));
+      shown.push_back(name(task) + " " + grouped(activity.taskCycles(task), CYCLES_DIGITS));
     }
   }
   return shown;
@@ -73,15 +76,22 @@ std::string ActivityText::place(const DiabloLights& lights) {
   return "cylinder " + std::to_string(lights.cylinder()) + SEPARATOR + "head " + std::to_string(lights.head()) + SEPARATOR + "sector " + std::to_string(lights.sector());
 }
 
-std::string ActivityText::grouped(int number) {
-  const std::string digits = std::to_string(number);
+std::string ActivityText::grouped(int number, size_t digitsWide) {
+  const std::string digits     = std::to_string(number);
+  const size_t      places     = digits.size() > digitsWide ? digits.size() : digitsWide;
+  const size_t      firstDigit = places - digits.size();
   std::string       text;
-  for (size_t index = 0; index < digits.size(); index++) {
-    const size_t left = digits.size() - index;
-    if (index > 0 && left % GROUP == 0) {
-      text += ',';
+  for (size_t place = 0; place < places; place++) {
+    const size_t left = places - place;
+    if (place > 0 && left % GROUP == 0) {
+      text += place > firstDigit ? "," : PUNCTUATION_SPACE;
     }
-    text += digits[index];
+    if (place < firstDigit) {
+      text += FIGURE_SPACE;
+    }
+    else {
+      text += digits[place - firstDigit];
+    }
   }
   return text;
 }

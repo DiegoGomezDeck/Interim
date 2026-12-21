@@ -33,6 +33,10 @@ static std::ostream& operator<<(std::ostream& stream, const InfoLine& line) {
 static const bool RUNNING = false;
 static const bool HALTED  = true;
 
+static const std::string FIGURE_SPACE      = "\u2007";
+static const std::string PUNCTUATION_SPACE = "\u2008";
+static const std::string NO_CYCLES         = FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0";
+
 struct ActivityTextAlto {
   const NOPMicroInstructionMemoryFake microcode;
   const ZeroConstantMemoryFake        constants;
@@ -58,6 +62,14 @@ static InfoLine plain(InfoStyle style, const std::string& text) {
   return InfoLine(style, { MarkedRun(text, false) });
 }
 
+static InfoLine firstTasksLineAfter(int cycles) {
+  ActivityTextAlto alto;
+  alto.alto.run(cycles);
+  const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
+  REQUIRE(lines.size() >= 4);
+  return lines[3];
+}
+
 TEST_CASE("ActivityText heads the frame's activity as the web panel does, an emulator aid, and tells whether the Alto runs or halted") {
   ActivityTextAlto alto;
   const std::vector<InfoLine> running = ActivityText::of(alto.activity, RUNNING);
@@ -76,9 +88,16 @@ TEST_CASE("ActivityText shows the cycles each named task ran in the frame, four 
   alto.alto.run(cycles);
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() >= 6);
-  CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator 1,234,567 · KSEC 0 · ETHER 0 · MRT 0"));
-  CHECK(lines[4] == plain(InfoStyle::TEXT, "DWT 0 · CURT 0 · DHT 0 · DVT 0"));
-  CHECK(lines[5] == plain(InfoStyle::TEXT, "PART 0 · KWD 0"));
+  CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator 1,234,567 · KSEC " + NO_CYCLES + " · ETHER " + NO_CYCLES + " · MRT " + NO_CYCLES));
+  CHECK(lines[4] == plain(InfoStyle::TEXT, "DWT " + NO_CYCLES + " · CURT " + NO_CYCLES + " · DHT " + NO_CYCLES + " · DVT " + NO_CYCLES));
+  CHECK(lines[5] == plain(InfoStyle::TEXT, "PART " + NO_CYCLES + " · KWD " + NO_CYCLES));
+}
+
+TEST_CASE("ActivityText keeps each task's cycles as wide as a full frame's 294,118, right aligned with figure spaces for digits and punctuation spaces for commas, so the next task does not shift") {
+  const int fullFrameCycles = 294118;
+  const int fewCycles       = 999;
+  CHECK(firstTasksLineAfter(fullFrameCycles) == plain(InfoStyle::TEXT, "emulator 294,118 · KSEC " + NO_CYCLES + " · ETHER " + NO_CYCLES + " · MRT " + NO_CYCLES));
+  CHECK(firstTasksLineAfter(fewCycles) == plain(InfoStyle::TEXT, "emulator " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + "999 · KSEC " + NO_CYCLES + " · ETHER " + NO_CYCLES + " · MRT " + NO_CYCLES));
 }
 
 TEST_CASE("ActivityText shows an unused task by its title only when it ran, as microcode in the control RAM may give it work") {
@@ -88,8 +107,8 @@ TEST_CASE("ActivityText shows an unused task by its title only when it ran, as m
   alto.alto.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() >= 6);
-  CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator 999 · KSEC 0 · ETHER 0 · MRT 0"));
-  CHECK(lines[5] == plain(InfoStyle::TEXT, "PART 0 · KWD 0 · task 17 1"));
+  CHECK(lines[3] == plain(InfoStyle::TEXT, "emulator " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + "999 · KSEC " + NO_CYCLES + " · ETHER " + NO_CYCLES + " · MRT " + NO_CYCLES));
+  CHECK(lines[5] == plain(InfoStyle::TEXT, "PART " + NO_CYCLES + " · KWD " + NO_CYCLES + " · task 17 " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + FIGURE_SPACE + FIGURE_SPACE + "1"));
 }
 
 TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after the tasks, and whether the Nova PC moved in the frame") {
