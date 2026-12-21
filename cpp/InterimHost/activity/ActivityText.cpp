@@ -26,9 +26,9 @@ std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, boo
     plain(InfoStyle::TEXT, halted ? "Halted" : "Running")
   };
   addTasks(&lines, activity);
-  lines.push_back(plain(InfoStyle::TEXT, pcs(activity)));
-  lines.push_back(plain(InfoStyle::TEXT, drive("DP0", activity.lights(DiskUnit::DP0))));
-  lines.push_back(plain(InfoStyle::TEXT, drive("DP1", activity.lights(DiskUnit::DP1))));
+  lines.push_back(pcs(activity));
+  lines.push_back(drive("DP0", activity.lights(DiskUnit::DP0)));
+  lines.push_back(drive("DP1", activity.lights(DiskUnit::DP1)));
   lines.push_back(plain(InfoStyle::TEXT, "DAC " + grouped(activity.dacSamples(), SAMPLES_DIGITS) + " samples/frame"));
   return lines;
 }
@@ -44,8 +44,8 @@ void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoHardwareActi
   }
 }
 
-std::string ActivityText::pcs(const AltoHardwareActivity& activity) {
-  return "Emulator MPC " + rightAligned(Octal::text(activity.emulatorMPC()), MPC_DIGITS) + SEPARATOR + "Nova PC " + rightAligned(Octal::text(activity.novaPC()), NOVA_PC_DIGITS) + light(" moving", activity.isNovaPCMoving());
+InfoLine ActivityText::pcs(const AltoHardwareActivity& activity) {
+  return plain(InfoStyle::TEXT, "Emulator MPC " + rightAligned(Octal::text(activity.emulatorMPC()), MPC_DIGITS) + SEPARATOR + "Nova PC " + rightAligned(Octal::text(activity.novaPC()), NOVA_PC_DIGITS) + light(" moving", activity.isNovaPCMoving()));
 }
 
 std::vector<std::string> ActivityText::tasks(const AltoHardwareActivity& activity) {
@@ -63,8 +63,8 @@ std::string ActivityText::name(Task task) {
   return TaskTitle::isNamed(task) ? MicrocodeNames::task(task) : TaskTitle::of(task);
 }
 
-std::string ActivityText::drive(const std::string& name, const DiabloLights& lights) {
-  return name + light(" read", lights.isReading()) + light(" write", lights.isWriting()) + light(" seek", lights.isSeeking()) + ": " + place(lights);
+InfoLine ActivityText::drive(const std::string& name, const DiabloLights& lights) {
+  return plain(InfoStyle::TEXT, name + light(" read", lights.isReading()) + light(" write", lights.isWriting()) + light(" seek", lights.isSeeking()) + ": " + place(lights));
 }
 
 std::string ActivityText::light(const std::string& name, bool lit) {

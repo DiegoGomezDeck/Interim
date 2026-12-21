@@ -22,7 +22,7 @@ private:
 
   static std::string name(Task task);
 
-  static std::string pcs(const AltoHardwareActivity& activity);
+  static InfoLine pcs(const AltoHardwareActivity& activity);
 
   static std::string grouped(int number, size_t digitsWide);
 
@@ -33,7 +33,7 @@ private:
   static std::string place(const DiabloLights& lights);
 
 public:
-  static std::string drive(const std::string& name, const DiabloLights& lights);
+  static InfoLine drive(const std::string& name, const DiabloLights& lights);
 
   static std::vector<InfoLine> of(const AltoHardwareActivity& activity, bool halted);
 
