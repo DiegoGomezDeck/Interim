@@ -1027,29 +1027,13 @@ TEST_CASE("Processor's software boot ends with the emulator as the current task,
   CHECK(processor.onDeckAddress() == BOOTING);
 }
 
-TEST_CASE("Processor refuses the emulator's undefined F2 17B, and the emulator F2s outside the emulator task, until emulated (manual 2.1, 3.4, appendix A)") {
-  const SpecialFunction2 unemulated[1]  = {SpecialFunction2::TASK_SPECIFIC_17};
-  const SpecialFunction2 emulatorF2s[7] = {EmulatorFunctions::BUSODD, EmulatorFunctions::MAGIC, EmulatorFunctions::LOAD_DNS, EmulatorFunctions::ACDEST, EmulatorFunctions::LOAD_IR, EmulatorFunctions::IDISP, EmulatorFunctions::ACSOURCE};
-  for (const SpecialFunction2 f2 : unemulated) {
-    MicroInstructionMemoryFake memory;
-    memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
-    XMMainMemory mainMemory(&NO_DEVICES);
-    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-    processor.cycle();
-    CHECK(processor.isHalted());
-  }
-  for (const SpecialFunction2 f2 : emulatorF2s) {
-    MicroInstructionMemoryFake memory;
-    memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
-    memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, KEEP));
-    XMMainMemory mainMemory(&NO_DEVICES);
-    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-    processor.priorityEncoder()->assertWakeup(Task::KSEC);
-    processor.cycle();
-    processor.cycle();
-    processor.cycle();
-    CHECK(processor.isHalted());
-  }
+TEST_CASE("Processor refuses the emulator's undefined F2 17B until emulated (manual 2.1, 3.4, appendix A)") {
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, KEEP));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.cycle();
+  CHECK(processor.isHalted());
 }
 
 TEST_CASE("Processor IR_ loads the emulator's IR from the BUS (manual 3.4)") {
@@ -1859,32 +1843,43 @@ TEST_CASE("Processor runs BLOCK in the emulator task as no function, as BLOCK' i
   CHECK(processor.onDeckAddress() == MI_100B);
 }
 
-TEST_CASE("Processor refuses BLOCK in tasks whose devices are not emulated, before the microinstruction changes anything") {
-  const unsigned short       zero = 0;
-  MicroInstructionMemoryFake memory;
-  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
-  memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD));
-  XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    ksec(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-  runFirstKSECInstruction(ksec);
-  CHECK(ksec.isHalted());
-  CHECK(ksec.registers().l() == zero);
-}
-
-TEST_CASE("Processor refuses the task-specific bus sources of tasks whose devices are not emulated, before fetching on") {
-  const BusSource unemulated[2] = {BusSource::TASK_SPECIFIC_3, BusSource::TASK_SPECIFIC_4};
-  for (const BusSource bs : unemulated) {
+TEST_CASE("Processor runs BLOCK, the task-specific F1s and F2s of a task no board serves as no function, and its task-specific bus sources leave the BUS undriven, all ones, as nothing decodes them (manual 2.1 BS 'nothing (i.e., -1)', 2.4; 218094B sheet 13), where Interim halted: KSEC with no disk controller loads L with 177777B and goes on to NEXT") {
+  const unsigned short   allOnes         = 0177777;
+  const BusSource        busSources[2]   = {BusSource::TASK_SPECIFIC_3, BusSource::TASK_SPECIFIC_4};
+  const SpecialFunction1 f1s[9]          = {SpecialFunction1::BLOCK, SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction1::TASK_SPECIFIC_11, SpecialFunction1::TASK_SPECIFIC_12, SpecialFunction1::TASK_SPECIFIC_13, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction1::TASK_SPECIFIC_15, SpecialFunction1::TASK_SPECIFIC_16, SpecialFunction1::TASK_SPECIFIC_17};
+  const SpecialFunction2 f2s[8]          = {SpecialFunction2::TASK_SPECIFIC_10, SpecialFunction2::TASK_SPECIFIC_11, SpecialFunction2::TASK_SPECIFIC_12, SpecialFunction2::TASK_SPECIFIC_13, SpecialFunction2::TASK_SPECIFIC_14, SpecialFunction2::TASK_SPECIFIC_15, SpecialFunction2::TASK_SPECIFIC_16, SpecialFunction2::TASK_SPECIFIC_17};
+  for (const BusSource bs : busSources) {
     MicroInstructionMemoryFake memory;
     memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
     memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, bs, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
     XMMainMemory mainMemory(&NO_DEVICES);
     Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-    processor.priorityEncoder()->assertWakeup(Task::KSEC);
-    processor.cycle();
-    processor.cycle();
-    processor.cycle();
-    CHECK(processor.isHalted());
-    CHECK(processor.mpc(Task::KSEC) == MI_101B);
+    runFirstKSECInstruction(processor);
+    CHECK_FALSE(processor.isHalted());
+    CHECK(processor.registers().l() == allOnes);
+    CHECK(processor.onDeckAddress() == MI_101B);
+  }
+  for (const SpecialFunction1 f1 : f1s) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+    memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, f1, SpecialFunction2::NONE, KEEP, LOAD), MI_101B));
+    XMMainMemory mainMemory(&NO_DEVICES);
+    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+    runFirstKSECInstruction(processor);
+    CHECK_FALSE(processor.isHalted());
+    CHECK(processor.registers().l() == allOnes);
+    CHECK(processor.onDeckAddress() == MI_101B);
+  }
+  for (const SpecialFunction2 f2 : f2s) {
+    MicroInstructionMemoryFake memory;
+    memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
+    memory.store(KSEC_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, f2, KEEP, LOAD), MI_101B));
+    XMMainMemory mainMemory(&NO_DEVICES);
+    Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+    runFirstKSECInstruction(processor);
+    CHECK_FALSE(processor.isHalted());
+    CHECK(processor.registers().l() == allOnes);
+    CHECK(processor.onDeckAddress() == MI_101B);
   }
 }
 
@@ -1936,16 +1931,6 @@ TEST_CASE("Processor runs a microinstruction whose ALUF is 16B or 17B, loading L
     CHECK_FALSE(processor.registers().aluc0());
     CHECK(processor.onDeckAddress() == MI_100B);
   }
-}
-
-TEST_CASE("Processor tells the refused task-specific bus source of a task whose device is not emulated, by the name the manual gives it in that task") {
-  MicroInstructionMemoryFake memory;
-  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
-  memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP));
-  XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-  runFirstKSECInstruction(processor);
-  CHECK(processor.haltReason() == "task 4 (KSEC) mpc 4: BS <-KSTAT not emulated yet");
 }
 
 TEST_CASE("Processor _SLOCATION puts on the BUS the S register addressed by RSELECT, in the emulator (manual 8.4)") {

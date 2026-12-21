@@ -2,11 +2,9 @@
 
 #include "cpu/Bus.hpp"
 
-#include <stdexcept>
-
 
 bool UnemulatedFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && instruction.f1() != SpecialFunction1::BLOCK && !instruction.hasTaskSpecificF2();
+  return true;
 }
 
 int UnemulatedFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
@@ -14,7 +12,7 @@ int UnemulatedFunctions::rsel(const MicroInstruction& instruction, const Registe
 }
 
 unsigned short UnemulatedFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
-  throw std::logic_error("task-specific bus source not emulated yet");
+  return Bus::UNDRIVEN;
 }
 
 unsigned short UnemulatedFunctions::busAND(const MicroInstruction& instruction) {
@@ -22,11 +20,10 @@ unsigned short UnemulatedFunctions::busAND(const MicroInstruction& instruction) 
 }
 
 void UnemulatedFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  throw std::logic_error("task-specific F1 not emulated yet");
 }
 
 int UnemulatedFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
-  throw std::logic_error("task-specific F2 not emulated yet");
+  return NO_MODIFIER;
 }
 
 bool UnemulatedFunctions::replacesLoadR(const MicroInstruction& instruction) const {
@@ -34,7 +31,6 @@ bool UnemulatedFunctions::replacesLoadR(const MicroInstruction& instruction) con
 }
 
 void UnemulatedFunctions::block() {
-  throw std::logic_error("BLOCK not emulated yet");
 }
 
 void UnemulatedFunctions::switchedTo() {
