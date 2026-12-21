@@ -118,4 +118,16 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   }
 }
 
+- (void)testListensToFingersOnTheScreenOfTheAltoTheRoomFocusesOnly {
+  AltoScreenView* focused = [[AltoScreenView alloc] initWithScreen:_screen.get()];
+  [_mouse followScreenView:focused];
+  XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
+  XCTAssertEqual(focused.gestureRecognizers.count, 3u);
+}
+
+- (void)testListensToNoScreenInTheOverviewOfARoom {
+  [_mouse followScreenView:nil];
+  XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
+}
+
 @end

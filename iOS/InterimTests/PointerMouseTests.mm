@@ -163,4 +163,17 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
   XCTAssertEqual(_mouseLocation->y(), y);
 }
 
+- (void)testHidesThePointerOverTheScreenOfTheAltoTheRoomFocusesOnly {
+  AltoScreenView* focused = [[AltoScreenView alloc] initWithScreen:_screen.get()];
+  [_mouse followScreenView:focused pointer:_pointer.get()];
+  XCTAssertEqual(_screenView.interactions.count, 0u);
+  XCTAssertTrue([focused.interactions.lastObject isKindOfClass:UIPointerInteraction.class]);
+}
+
+- (void)testLeavesEveryAltoMouseAloneInTheOverviewOfARoom {
+  [_mouse followScreenView:nil pointer:nullptr];
+  [self hoverAt:CGPointMake(50 + 200, 300)];
+  [self checkAltoMouseIsAtX:0 y:0];
+}
+
 @end

@@ -4,15 +4,17 @@
 #import "InputDevices_iOS.hpp"
 
 @implementation TouchMouse {
-  __weak AltoScreenView* _screenView;
-  InputDevices_iOS*      _input;
+  __weak AltoScreenView*                _screenView;
+  InputDevices_iOS*                     _input;
+  NSMutableArray<UIGestureRecognizer*>* _recognizers;
 }
 
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iOS*)input {
   self = [super init];
   if (self) {
-    _screenView = screenView;
-    _input      = input;
+    _screenView  = screenView;
+    _input       = input;
+    _recognizers = [NSMutableArray array];
     UIPanGestureRecognizer* pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(fingerDragged:)];
     pan.maximumNumberOfTouches = 1;
     [self listenToFingersWith:pan];
@@ -24,7 +26,16 @@
 
 - (void)listenToFingersWith:(UIGestureRecognizer*)recognizer {
   recognizer.allowedTouchTypes = @[ @(UITouchTypeDirect) ];
+  [_recognizers addObject:recognizer];
   [_screenView addGestureRecognizer:recognizer];
+}
+
+- (void)followScreenView:(AltoScreenView*)screenView {
+  for (UIGestureRecognizer* recognizer in _recognizers) {
+    [_screenView removeGestureRecognizer:recognizer];
+    [screenView addGestureRecognizer:recognizer];
+  }
+  _screenView = screenView;
 }
 
 - (void)fingerDragged:(UIPanGestureRecognizer*)pan {

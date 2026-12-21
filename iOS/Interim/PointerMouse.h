@@ -16,4 +16,6 @@ class HostPointer;
 
 - (void)dropThePointer;
 
+- (void)followScreenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer;
+
 @end

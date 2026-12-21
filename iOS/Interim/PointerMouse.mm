@@ -12,6 +12,7 @@
 @implementation PointerMouse {
   __weak AltoScreenView* _screenView;
   HostPointer*           _pointer;
+  UIPointerInteraction*  _hiding;
 }
 
 - (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer {
@@ -22,7 +23,8 @@
     self.allowedTouchTypes = @[ @(UITouchTypeIndirectPointer) ];
     [page addGestureRecognizer:self];
     [page addGestureRecognizer:[[UIHoverGestureRecognizer alloc] initWithTarget:self action:@selector(pointerHovered:)]];
-    [screenView addInteraction:[[UIPointerInteraction alloc] initWithDelegate:self]];
+    _hiding = [[UIPointerInteraction alloc] initWithDelegate:self];
+    [screenView addInteraction:_hiding];
   }
   return self;
 }
@@ -55,6 +57,13 @@
 
 - (void)dropThePointer {
   _pointer = nullptr;
+}
+
+- (void)followScreenView:(AltoScreenView*)screenView pointer:(HostPointer*)pointer {
+  [_screenView removeInteraction:_hiding];
+  [screenView addInteraction:_hiding];
+  _screenView = screenView;
+  _pointer    = pointer;
 }
 
 - (void)moveMouseTo:(CGPoint)point {
