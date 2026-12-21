@@ -28,14 +28,13 @@ static const unsigned short NOT_READY        = 0002000;
 static const unsigned short NOT_SELECTED     = 0010000;
 static const unsigned short HEAD_OVERFLOW    = 0040000;
 static const unsigned short SET_DRIVE        = 077400;
-static const int            WORD_CYCLES      = 5;
+static const int            WORD_CYCLES      = 10;
 static const int            SECTOR_CYCLES    = 10894;
 static const long long      CYCLE_NS         = 170;
 static const unsigned short SET_CYLINDER     = 050000;
 static const unsigned short SET_HEAD         = 030000;
 static const unsigned short CONTROL          = 010000;
 static const unsigned short READ             = 0100;
-static const int            READ_WORD_CYCLES = 10;
 
 static MicroInstruction microInstruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
   return MicroInstruction((unsigned int) bs << BS_OFFSET | (unsigned int) f1 << F1_OFFSET | (unsigned int) f2 << F2_OFFSET);
@@ -245,7 +244,7 @@ TEST_CASE("TridentFunctions _KDTA, F2 6 (MD<-) with BS 2, ANDs a word taken from
   controller.reset();
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
-  run(scheduler, WORD_CYCLES + 6 * READ_WORD_CYCLES);
+  run(scheduler, WORD_CYCLES + 6 * WORD_CYCLES);
   CHECK(functions.busAND(microInstruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD)) == ALL_ONES);
   CHECK(functions.busAND(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD))   == 0123);
   CHECK(functions.busAND(microInstruction(BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::LOAD_MD))   == 0456);

@@ -145,7 +145,7 @@ void TridentController::loadData(unsigned short word) {
 void TridentController::startOutput() {
   if (!_outputHeld && !_writeStarted && _output.count() == 1) {
     _outputWordTime.connect(this);
-    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(COMMAND_WORD_NANOSECONDS));
+    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
   }
 }
 
@@ -168,10 +168,8 @@ void TridentController::outputWordTime(long long skew) {
   if (_output.isEmpty()) {
     _waitingForEmpty = false;
   }
-  if (_writeStarted) {
+  if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
     _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
-  } else if (!_output.isEmpty() && !_outputHeld) {
-    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(COMMAND_WORD_NANOSECONDS) - skew);
   }
   updateOutputWakeup();
 }
@@ -217,7 +215,7 @@ void TridentController::releaseOutput() {
   if (_outputHeld && !_output.isEmpty()) {
     _outputHeld = false;
     _outputWordTime.connect(this);
-    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(COMMAND_WORD_NANOSECONDS));
+    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
   }
 }
 
@@ -320,7 +318,7 @@ void TridentController::endRead() {
   _reading = false;
   _record++;
   if (!_output.isEmpty() && !_outputHeld) {
-    _scheduler->reschedule(&_outputWordTime, AltoTiming::clockTime(COMMAND_WORD_NANOSECONDS));
+    _scheduler->reschedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
   }
 }
 
