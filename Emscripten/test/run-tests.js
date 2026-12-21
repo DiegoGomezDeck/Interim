@@ -651,6 +651,7 @@ function keysOf(command) {
 const MASTSTLK_COMMAND = 'altost80 altost80feb8.im';
 const MOUSE_HELP       = 'Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE.';
 const BRAVO_X_HELP     = [MOUSE_HELP, 'Save all', 'Documents', 'Get', 'Exec', '`BravoX`'];
+const BRAVO_X_RUNS     = [{ file: 'bravox.json', start: 'Bravo X starts by itself.' }, { file: 'bravox-bfs.json', start: 'Type `BravoX` to start Bravo X.' }, { file: 'bravox54.json', start: 'Type `BravoX` to start Bravo X.' }];
 const ST80_CYCLE = 230000000;
 const SMALLTALK_80_RUNS = [
   { file: 'st80-asprstlk.json', pack: 'asprstlk.dsk', command: 'fillram;d80load alto.im', cycle: 400000000 },
@@ -788,9 +789,10 @@ function testCommittedRunsSayWhatTheyAreAndWhatToDo(report) {
   report.check('runs: the 3K control RAM is for the Smalltalk-80 runs and the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM', JSON.stringify(threeK) === JSON.stringify(commands.map(({ file }) => file).concat(['gateway.json']).sort()), JSON.stringify(threeK));
   const smalltalk76 = runs.find(({ file }) => file === 'xmsmall.json');
   report.check('runs: the Smalltalk-76 run, xmsmall, names the mouse buttons in its help, as Smalltalk-76 menus need YELLOW', smalltalk76 !== undefined && smalltalk76.run.help.includes(MOUSE_HELP), JSON.stringify(smalltalk76 && smalltalk76.run.help));
-  const bravoX = runs.find(({ file }) => file === 'bravox.json');
-  const unsaid = BRAVO_X_HELP.filter(text => bravoX === undefined || !bravoX.run.help.includes(text));
-  report.check('runs: the Bravo X run, bravox, says in its help how to use Bravo X, as the Xerox Document System Editor 5.1 manual tells: the mouse buttons, marking a menu command with RED, inserting, selecting, saving with Save all, opening with Documents and Get, and leaving with Exec', unsaid.length === 0, JSON.stringify(unsaid));
+  const unsaid = BRAVO_X_RUNS.map(({ file, start }) => ({ file, run: runs.find(committed => committed.file === file), texts: [start].concat(BRAVO_X_HELP) }))
+                             .map(({ file, run, texts }) => ({ file, unsaid: texts.filter(text => run === undefined || !run.run.help.includes(text)) }))
+                             .filter(({ unsaid }) => unsaid.length > 0);
+  report.check('runs: the Bravo X runs, bravox, bravox-bfs and bravox54, say in their help how to start Bravo X and how to use it, as the Xerox Document System Editor 5.1 manual tells: the mouse buttons, marking a menu command with RED, inserting, selecting, saving with Save all, opening with Documents and Get, and leaving with Exec', unsaid.length === 0, JSON.stringify(unsaid));
 }
 
 const MUSIC_STEPS = [
