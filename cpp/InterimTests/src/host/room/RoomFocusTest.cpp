@@ -15,6 +15,7 @@
 static const int UTILIN      = 0177030;
 static const int INPUT_WORDS = 8;
 static const int HOLD        = (int) InputPacer::HOLD_CYCLES;
+static const int BUTTON_HOLD = (int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
 
 static std::vector<unsigned short> inputWordsOf(const InputDevices& devices) {
   std::vector<unsigned short> words;
@@ -29,6 +30,14 @@ static bool isIdle(FocusableMachineSpy* machine) {
   const bool         stillMouse = !machine->input()->mouseHand()->isMoving();
   machine->input()->elapse(HOLD);
   return stillMouse && inputWordsOf(machine->devices()) == inputWordsOf(idle);
+}
+
+static bool keepsNothingDown(FocusableMachineSpy* machine) {
+  const InputDevices idle;
+  while (machine->input()->pacer()->hasWaitingChanges()) {
+    machine->input()->elapse(BUTTON_HOLD);
+  }
+  return inputWordsOf(machine->devices()) == inputWordsOf(idle);
 }
 
 static void typeInto(RoomFocus* focus) {
@@ -107,4 +116,48 @@ TEST_CASE("RoomFocus starts a room of one Alto focused on it, so a run plays as 
   typeInto(&focus);
   CHECK_FALSE(isIdle(&only));
   CHECK(only.isHeardThrough(&speaker));
+}
+
+TEST_CASE("RoomFocus moved from the first Alto of a room of two to the second releases RED, held down on the first, so the first does not keep it down") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(0);
+  focus.input()->pacer()->mouseButtonDown(MouseButton::RED);
+  focus.focus(1);
+  CHECK(keepsNothingDown(&first));
+}
+
+TEST_CASE("RoomFocus moved from the first Alto of a room of two to the second releases a key held down on the first, so the first does not keep it down") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(0);
+  focus.input()->pacer()->keyDown(AltoKey::A);
+  focus.focus(1);
+  CHECK(keepsNothingDown(&first));
+}
+
+TEST_CASE("RoomFocus moved from the first Alto of a room of two to the second releases a keyset key held down on the first, so the first does not keep it down") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(0);
+  focus.input()->pacer()->keysetKeyDown(KeysetKey::KEY_0);
+  focus.focus(1);
+  CHECK(keepsNothingDown(&first));
+}
+
+TEST_CASE("RoomFocus back in the overview releases what the host held down on the Alto it focused") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(1);
+  typeInto(&focus);
+  focus.overview();
+  CHECK(keepsNothingDown(&second));
 }

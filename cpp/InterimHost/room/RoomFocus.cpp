@@ -26,6 +26,7 @@ bool RoomFocus::isRoomOfOne() const {
 }
 
 void RoomFocus::focusOn(FocusableMachine* machine) {
+  _focused->input()->pacer()->releaseAll();
   _focused->connectAudioSink(&_silence);
   _focused = machine;
   _focused->connectAudioSink(_speaker);
