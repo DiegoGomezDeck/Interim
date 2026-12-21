@@ -218,17 +218,29 @@ int TridentController::wordsToTheFirstDataWord() const {
 
 void TridentController::takeData(unsigned short word, long long skew) {
   if (_reading) {
-    _readWords   = word - 1;
+    _readWords   = wordsWithinTheRecord(word - 1);
     _readCounted = true;
     _readWordTime.connect(this);
     _scheduler->reschedule(&_readWordTime, wordsToTheFirstDataWord() * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
   } else if (_writing && !_writeCounted) {
-    _writeWords   = word - 1;
+    _writeWords   = wordsWithinTheRecord(word - 1);
     _writeCounted = true;
   } else if (_writing && !_writeStarted) {
-    _writeStarted = word == START_BIT;
+    takeStartBit(word);
   } else if (_writeStarted) {
     writeWord(word);
+  }
+}
+
+int TridentController::wordsWithinTheRecord(int words) const {
+  const int recordWords = _record <= (int) DiskRecord::DATA ? TridentDrive::wordsOf((DiskRecord) _record) : 0;
+  return words < recordWords ? words : recordWords;
+}
+
+void TridentController::takeStartBit(unsigned short word) {
+  _writeStarted = word == START_BIT;
+  if (_writeStarted && _writeWords <= 0) {
+    endWrite();
   }
 }
 

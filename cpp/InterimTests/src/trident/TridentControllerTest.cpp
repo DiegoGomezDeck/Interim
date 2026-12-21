@@ -798,6 +798,82 @@ TEST_CASE("TridentController raises Sector Overflow when the sector pulse comes 
   CHECK((controller.status() & SECTOR_OVERFLOW) == SECTOR_OVERFLOW);
 }
 
+TEST_CASE("TridentController's fourth Write in one sector writes nothing into the pack, and the next sector's header stays as it was, as the pack has only a header, a label and a data record a sector (Trident memo section 3)") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(PackGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  loadWrite(controller, 1, 0111);
+  loadWrite(controller, 1, 0222);
+  loadWrite(controller, 1, 0333);
+  run(scheduler, wordCycle(blockWords(TridentController::FIRST_WRITE_GAP_WORDS, 1) + 2 * blockWords(TridentController::NEXT_WRITE_GAP_WORDS, 1)));
+  loadWrite(controller, 1, 0777);
+  run(scheduler, wordCycle(2 * blockWords(TridentController::NEXT_WRITE_GAP_WORDS, 1)));
+  CHECK(pack.read(0, 0, 1, DiskRecord::DATA, 0) == 0333);
+  CHECK(pack.read(0, 0, 2, DiskRecord::HEADER, 0) == 0);
+}
+
+TEST_CASE("TridentController's fourth Read in one sector reads no word of the pack, only its 4 zero words for the checksum and ECC, not the next sector's header") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(PackGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  pack.write(0, 0, 2, DiskRecord::HEADER, 0, 0444);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  for (int record = 0; record < 3; record++) {
+    controller.loadTag(CONTROL | READ);
+    controller.loadData(2);
+  }
+  runUntil(scheduler, wordCycle(blockWords(firstGapWords(), 1) + 2 * blockWords(nextGapWords(), 1)));
+  while (controller.inputCount() > 0) {
+    controller.takeInput();
+  }
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(2);
+  run(scheduler, 2 * blockWords(nextGapWords(), 1) * WORD_CYCLES);
+  const int eccWords = TridentController::ECC_WORDS;
+  CHECK(controller.inputCount() == eccWords);
+  for (int word = 0; word < eccWords; word++) {
+    CHECK(controller.takeInput() == 0);
+  }
+}
+
+TEST_CASE("TridentController's Read whose count is larger than its record stops at the record's size: a header Read of 11 words reads the header's 2 words and then the 4 zero words, nothing past the header") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(PackGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, headerOnSector1(&pack));
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(12);
+  run(scheduler, blockWords(firstGapWords(), 11) * WORD_CYCLES);
+  CHECK(controller.inputCount() == 2 + TridentController::ECC_WORDS);
+  CHECK(controller.takeInput() == 0123);
+  CHECK(controller.takeInput() == 0456);
+}
+
+TEST_CASE("TridentController's Write whose count is larger than its record stops at the record's size: a header Write of 3 words writes the header's 2 words and nothing past the header") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(PackGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  loadWrite(controller, 3, 0123);
+  run(scheduler, wordCycle(2 * blockWords(TridentController::FIRST_WRITE_GAP_WORDS, 3)));
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0123);
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0124);
+  CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 2) == 0);
+}
+
 TEST_CASE("TridentController's Write raises Device Check and writes nothing while the drive is not ready, as ContrAlto 2 does") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;

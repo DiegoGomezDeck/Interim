@@ -121,6 +121,10 @@ private:
 
   void takeData(unsigned short word, long long skew);
 
+  int wordsWithinTheRecord(int words) const;
+
+  void takeStartBit(unsigned short word);
+
   void startWrite();
 
   void writeWord(unsigned short word);
