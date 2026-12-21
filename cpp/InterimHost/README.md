@@ -90,7 +90,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   is focused: in the overview none is, and the host's `input()` goes to `NoMachine` (Null Object), whose
   `PacedInput` no Alto reads, and no Alto is heard; `focus(machine)`, the Alto's index in the room, gives the host's
   `input()` to that Alto only and connects the host's audio sink to it, the only Alto heard; the Alto it focused before
-  is connected to a `NoAudioSink`, silent.
+  is connected to a `NoAudioSink`, silent. `overview()` silences the focused Alto and gives the host's input to
+  `NoMachine` again.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns

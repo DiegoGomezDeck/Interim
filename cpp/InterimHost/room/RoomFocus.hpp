@@ -27,6 +27,8 @@ public:
 
   void focus(int machine);
 
+  void overview();
+
   PacedInput* input();
 
 };
