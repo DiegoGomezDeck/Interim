@@ -1,10 +1,10 @@
-#ifndef UnemulatedFunctions_hpp
-#define UnemulatedFunctions_hpp
+#ifndef NoDeviceFunctions_hpp
+#define NoDeviceFunctions_hpp
 
 #include "cpu/TaskSpecificFunctions.hpp"
 
 
-class UnemulatedFunctions : public TaskSpecificFunctions {
+class NoDeviceFunctions : public TaskSpecificFunctions {
 private:
   static const int NO_MODIFIER = 0;
 

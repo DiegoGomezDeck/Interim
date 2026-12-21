@@ -17,7 +17,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _shifter(),
   _addressModifier(),
   _emulatorFunctions(&_sRegisterFunctions, dispatch),
-  _unemulatedFunctions(),
+  _noDeviceFunctions(),
   _mainMemory(mainMemory),
   _systemType(systemType),
   _memoryInterface(systemType->newMemoryInterface(mainMemory)),
@@ -36,7 +36,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _haltReason()
 {
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    _taskSpecificFunctions[task] = &_unemulatedFunctions;
+    _taskSpecificFunctions[task] = &_noDeviceFunctions;
     _ramRelated[task]            = false;
   }
   connectRAMRelated(Task::EMULATOR, &_emulatorFunctions);

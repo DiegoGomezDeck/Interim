@@ -19,6 +19,7 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/Mouse.hpp"
 #include "cpu/NoClockStopObserver.hpp"
+#include "cpu/NoDeviceFunctions.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
 #include "cpu/SIOBoard.hpp"
@@ -29,7 +30,6 @@
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/SystemType.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
-#include "cpu/UnemulatedFunctions.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 #include "microcode/Task.hpp"
@@ -54,7 +54,7 @@ private:
   const Shifter                       _shifter;
   const AddressModifier               _addressModifier;
   EmulatorFunctions                   _emulatorFunctions;
-  UnemulatedFunctions                 _unemulatedFunctions;
+  NoDeviceFunctions                   _noDeviceFunctions;
   TaskSpecificFunctions*              _taskSpecificFunctions[PriorityEncoder::TASK_COUNT];
   bool                                _ramRelated[PriorityEncoder::TASK_COUNT];
   MainMemory* const                   _mainMemory;
