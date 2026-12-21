@@ -8,6 +8,7 @@
 @class EdgePanelsController;
 @class InfoView;
 @class PrintTrayView;
+@class RoomScreensView;
 
 class InputDevices_iOS;
 class Run;
@@ -33,6 +34,10 @@ class Run;
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 - (void)pasteFromClipboard;
+
+- (void)showRoomScreens:(RoomScreensView*)roomScreens;
+
+- (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView;
 
 - (void)offerCommandsOf:(const Run&)run;
 

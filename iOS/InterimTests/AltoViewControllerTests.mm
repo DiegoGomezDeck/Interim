@@ -2,7 +2,9 @@
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
+#import "AudioSinkSpy.hpp"
 #import "EdgePanelsController.h"
+#import "FocusableMachineSpy.hpp"
 #import "InfoView.h"
 #import "InputDevices_iOS.hpp"
 #import "InputDevicesComparison.hpp"
@@ -12,6 +14,7 @@
 #import "MouseButtonsView.h"
 #import "RightPanelView.h"
 #import "RoomOfOneFake.hpp"
+#import "RoomScreensView.h"
 
 #import <XCTest/XCTest.h>
 
@@ -21,9 +24,14 @@
 #include "input/MouseButton.hpp"
 #include "input/PacedInput.hpp"
 #include "panels/Edge.hpp"
+#include "panels/PageRect.hpp"
+#include "panels/PageSize.hpp"
+#include "room/RoomFocus.hpp"
+#include "room/RoomView.hpp"
 #include "screen/FrameBufferScreen.hpp"
 
 #include <memory>
+#include <vector>
 
 static const CGRect  IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
 static const CGRect  IPHONE_SE_PAGE   = { { 0, 0 }, { 375, 667 } };
@@ -77,6 +85,12 @@ static Run blankRun() {
   NSSet<UIPress*>*                  _pressesOfA;
   PresentationRecorder*             _recorder;
   RunsRequestCounter*               _runsRequests;
+  FocusableMachineSpy               _firstMachine;
+  FocusableMachineSpy               _secondMachine;
+  AudioSinkSpy                      _speaker;
+  std::unique_ptr<RoomFocus>        _roomFocus;
+  std::unique_ptr<RoomView>         _roomView;
+  AltoScreenView*                   _otherScreenView;
 }
 
 - (void)setUp {
@@ -334,6 +348,81 @@ static Run blankRun() {
 - (void)testCancellingKeepsTheAltoRunning {
   [self choose:@"Cancel" in:[self tapRuns]];
   XCTAssertEqual(_runsRequests.requests, 0);
+}
+
+- (void)testShowsTheScreensOfARoomInPlaceOfTheScreenOnThePageFreeOfThePanels {
+  RoomScreensView* roomScreens = [self roomScreens];
+  [_controller showRoomScreens:roomScreens];
+  [self layOutThePage];
+  XCTAssertEqual(roomScreens.superview, _controller.view);
+  XCTAssertNotEqual(_screenView.superview, _controller.view);
+  XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(roomScreens.frame));
+  [_controller.panels openAtEdge:Edge::BOTTOM];
+  [_controller.view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, CGRectMake(0, 0, 834, 914)), @"%@", NSStringFromCGRect(roomScreens.frame));
+}
+
+- (void)testShowsTheScreensOfARoomOnceThePageShowsTheScreen {
+  [self layOutThePage];
+  RoomScreensView* roomScreens = [self roomScreens];
+  [_controller showRoomScreens:roomScreens];
+  [_controller.view layoutIfNeeded];
+  XCTAssertEqual(roomScreens.superview, _controller.view);
+  XCTAssertEqual(_screenView.superview, roomScreens);
+  XCTAssertEqual(_controller.view.subviews.firstObject, roomScreens);
+  XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(roomScreens.frame));
+}
+
+- (void)testLeavesTheFingersOffEveryScreenOfARoomInTheOverview {
+  [self layOutThePage];
+  [_controller showRoomScreens:[self roomScreens]];
+  XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
+}
+
+- (void)testOffersTheOverviewInTheRightPanelOfARoom {
+  [self layOutThePage];
+  XCTAssertTrue([self rightPanelOf:_controller].overviewButton.hidden);
+  [_controller showRoomScreens:[self roomScreens]];
+  XCTAssertFalse([self rightPanelOf:_controller].overviewButton.hidden);
+}
+
+- (void)testTheOverviewButtonTakesTheRoomBackToTheOverview {
+  RoomScreensView* roomScreens = [self roomScreens];
+  [self layOutThePage];
+  [_controller showRoomScreens:roomScreens];
+  [_controller.view layoutIfNeeded];
+  [roomScreens tapAt:CGPointMake(CGRectGetMidX(_otherScreenView.frame), CGRectGetMidY(_otherScreenView.frame))];
+  XCTAssertFalse(_roomView->showsOverview());
+  [[self rightPanelOf:_controller].overviewButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue(_roomView->showsOverview());
+}
+
+- (void)testPutsTheFingersOnTheScreenOfTheAltoFocusedAndShowsItsInfo {
+  InfoView* otherInfo = [[InfoView alloc] initWithRun:blankRun()];
+  [self layOutThePage];
+  [_controller showRoomScreens:[self roomScreens]];
+  [_controller followScreenView:_otherScreenView panelInfoView:otherInfo];
+  XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 3u);
+  XCTAssertEqual(otherInfo.superview, [self rightPanelOf:_controller]);
+  XCTAssertNil(_panelInfoView.superview);
+  [otherInfo showHalt:"the microcode jumped to 0" atCycle:1234];
+  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+}
+
+- (void)testTakesTheFingersOffEveryScreenBackInTheOverview {
+  [self layOutThePage];
+  [_controller showRoomScreens:[self roomScreens]];
+  [_controller followScreenView:_otherScreenView panelInfoView:_panelInfoView];
+  [_controller followScreenView:nil panelInfoView:_panelInfoView];
+  XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 0u);
+  XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
+}
+
+- (RoomScreensView*)roomScreens {
+  _roomFocus       = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_firstMachine, &_secondMachine }, &_speaker);
+  _roomView        = std::make_unique<RoomView>(_roomFocus.get(), 2, PageRect(0, 0, 0, 0), PageSize(606, 808), 8);
+  _otherScreenView = [[AltoScreenView alloc] initWithScreen:&_screen];
+  return [[RoomScreensView alloc] initWithScreenViews:@[_screenView, _otherScreenView] view:_roomView.get()];
 }
 
 - (UIAlertController*)tapRuns {

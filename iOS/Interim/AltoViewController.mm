@@ -9,6 +9,7 @@
 #import "PageGeometry.hpp"
 #import "PasteboardTextSource.h"
 #import "RightPanelView.h"
+#import "RoomScreensView.h"
 #import "TouchMouse.h"
 
 #include "Run.hpp"
@@ -144,6 +145,30 @@ static NSString* stringOf(const std::string& text) {
   if (text.length > 0) {
     _input->paste(text.UTF8String);
   }
+}
+
+- (void)showRoomScreens:(RoomScreensView*)roomScreens {
+  if (self.isViewLoaded) {
+    [self showInPlaceOfTheScreen:roomScreens];
+  }
+  _screen = roomScreens;
+  [_touchMouse followScreenView:nil];
+  [_rightPanel offerOverview];
+  [_rightPanel.overviewButton addTarget:roomScreens action:@selector(showOverview) forControlEvents:UIControlEventPrimaryActionTriggered];
+}
+
+- (void)showInPlaceOfTheScreen:(UIView*)roomScreens {
+  if (_screen.superview == self.view) {
+    [_screen removeFromSuperview];
+  }
+  [self.view insertSubview:roomScreens atIndex:0];
+  [self.view setNeedsLayout];
+}
+
+- (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView {
+  [_touchMouse followScreenView:screenView];
+  panelInfoView.delegate = self;
+  [_rightPanel showInfoView:panelInfoView];
 }
 
 - (void)offerCommandsOf:(const Run&)run {
