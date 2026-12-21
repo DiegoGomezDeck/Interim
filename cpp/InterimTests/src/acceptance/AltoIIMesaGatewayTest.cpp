@@ -5,21 +5,15 @@
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/KeySchedule.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
 #include "acceptance/PackFileWords.hpp"
-#include "audio/AudioDAC.hpp"
-#include "cpu/ConstantROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
-#include "input/InputDevices.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
-#include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/Alto.hpp"
+#include "system/AltoIIXMSystem.hpp"
 
 #include <memory>
 #include <string>
@@ -28,7 +22,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType     ALTO_II_XM;
+static const AltoIIXMSystem         ALTO_II_XM;
 static const ThreeKRAMConfiguration THREE_K_RAM;
 
 static const bool      WITHOUT_GATEWAY      = !AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("gateway.dsk44");
@@ -49,15 +43,9 @@ static const long long TWO_CHECKS_CYCLE     = 5000000000LL;
 
 class MesaGatewayRun {
 private:
-  const PROMImageFiles                      _proms;
-  const MicroInstructionROM                 _rom;
-  const ConstantROM                         _constants;
-  const NewDispatchPROMFile                 _dispatch;
+  const ROMFolderPROMs                      _proms;
   DiskPackFile                              _pack;
-  InputDevices                              _devices;
-  AudioDAC                                  _dac;
-  XMMainMemory                              _mainMemory;
-  AltoHardware                              _alto;
+  Alto                                      _alto;
   std::vector<std::unique_ptr<KeySchedule>> _schedules;
   long long                                 _cycle;
 
@@ -72,24 +60,17 @@ private:
 
 public:
   MesaGatewayRun() :
-    _proms(AltoIIPROMs::folder()),
-    _rom(&_proms),
-    _constants(&_proms),
-    _dispatch(),
+    _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
     _pack(AltoIIDisks::goodDiabloPath("gateway.dsk44")),
-    _devices(),
-    _dac(&_devices),
-    _mainMemory(&_dac),
-    _alto(&_rom, &_constants, &_mainMemory, &ALTO_II_XM, &THREE_K_RAM, _dispatch.prom(), GATEWAY_HOST_ADDRESS),
+    _alto(&_proms, &ALTO_II_XM, &THREE_K_RAM, GATEWAY_HOST_ADDRESS),
     _schedules(),
     _cycle(0)
   {
-    _alto.loadPack(DiskUnit::DP0, &_pack);
-    _alto.connectMouse(_devices.mouse());
+    _alto.machine()->loadPack(DiskUnit::DP0, &_pack);
   }
 
   void typeAt(int cycle, const std::vector<AltoKey>& keys) {
-    std::unique_ptr<KeySchedule> schedule(new KeySchedule(&_devices, cycle, KEY_DOWN_CYCLES, KEY_UP_CYCLES));
+    std::unique_ptr<KeySchedule> schedule(new KeySchedule(_alto.devices(), cycle, KEY_DOWN_CYCLES, KEY_UP_CYCLES));
     for (const AltoKey key : keys) {
       schedule->type(key);
     }
