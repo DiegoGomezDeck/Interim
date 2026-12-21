@@ -46,3 +46,14 @@ TEST_CASE("RoomFocus starts a room of two Altos in the overview, where no Alto t
   CHECK_FALSE(first.isHeardThrough(&speaker));
   CHECK_FALSE(second.isHeardThrough(&speaker));
 }
+
+TEST_CASE("RoomFocus focused on the second Alto of a room of two gives the host's keys, keyset and pasted text to it only") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  focus.focus(1);
+  typeInto(&focus);
+  CHECK(isIdle(&first));
+  CHECK_FALSE(isIdle(&second));
+}

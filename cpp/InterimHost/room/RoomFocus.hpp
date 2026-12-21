@@ -11,8 +11,9 @@
 
 class RoomFocus {
 private:
-  NoMachine         _noMachine;
-  FocusableMachine* _focused;
+  const std::vector<FocusableMachine*> _machines;
+  NoMachine                            _noMachine;
+  FocusableMachine*                    _focused;
 
 public:
   RoomFocus(const std::vector<FocusableMachine*>& machines, AudioSink* speaker);
@@ -20,6 +21,8 @@ public:
   RoomFocus(const RoomFocus&) = delete;
 
   RoomFocus& operator=(const RoomFocus&) = delete;
+
+  void focus(int machine);
 
   PacedInput* input();
 
