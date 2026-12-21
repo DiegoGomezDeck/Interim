@@ -4,7 +4,6 @@
 #include "KeyboardEventCodes.hpp"
 #include "PasteShortcut.hpp"
 #include "input/MouseEventButtons.hpp"
-#include "input/PacedInput.hpp"
 #include "room/RoomFocus.hpp"
 
 #include <emscripten/html5.h>
@@ -16,7 +15,7 @@
 class InputDevices_Emscripten {
 private:
   const std::string        _canvasSelector;
-  PacedInput* const        _input;
+  RoomFocus* const         _focus;
   const KeyboardEventCodes _codes;
   MouseEventButtons        _buttons;
   const PasteShortcut      _pasteShortcut;

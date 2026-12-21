@@ -293,6 +293,25 @@ static void checkPastedText() {
   TestReport::check("InputDevices_Emscripten types the pasted text one change each two fields: then H down", h == keyboardWords(expected), h);
 }
 
+static void checkKeysOfTheFocusedAlto() {
+  InputDevices            firstDevices;
+  PacedInput              firstPaced(&firstDevices);
+  PacedMachine            first(&firstPaced);
+  InputDevices            secondDevices;
+  PacedInput              secondPaced(&secondDevices);
+  PacedMachine            second(&secondPaced);
+  RoomFocus               focus({ &first, &second }, &silence);
+  InputDevices_Emscripten input(CANVAS_ID, &focus);
+  InputDevices            idle;
+  InputDevices            expected;
+  focus.focus(1);
+  dispatchKey("keydown", "KeyA");
+  expected.keyDown(AltoKey::A);
+  const std::string focused = keyboardWords(secondDevices) + "| " + keyboardWords(firstDevices);
+  TestReport::check("InputDevices_Emscripten presses a keydown's AltoKey on the Alto its room focuses when the key comes, not on the one it focused when the input was made",
+                    focused == keyboardWords(expected) + "| " + keyboardWords(idle), focused);
+}
+
 static void checkContextMenu() {
   InputDevices            devices;
   PacedInput              paced(&devices);
@@ -315,6 +334,7 @@ int main() {
   checkKeystrokeBetweenTwoFrames();
   checkPasteShortcut();
   checkPastedText();
+  checkKeysOfTheFocusedAlto();
   checkContextMenu();
   TestReport::done();
   return 0;
