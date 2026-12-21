@@ -82,6 +82,7 @@ static const int          SMALL_MOVES           = 50;
 static const int          MOUSE_STEPS           = 4;
 
 static const NSTimeInterval MAIN_QUEUE_POLL_SECONDS = 0.01;
+static const NSTimeInterval LANE_SECONDS            = 5;
 
 class SteppedInterim_iOS : public Interim_iOS {
 private:
@@ -89,13 +90,13 @@ private:
 
 public:
   explicit SteppedInterim_iOS(const Run& run) :
-    Interim_iOS(InterimBundle::promFolder(), Room(run), InterimBundle::restrictedFolder()),
+    Interim_iOS(InterimBundle::promFolder(), Room(run), InterimBundle::restrictedFolder(), RoomThreads::HOST),
     _nowMillis(0)
   {
   }
 
   explicit SteppedInterim_iOS(const Room& room) :
-    Interim_iOS(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder()),
+    Interim_iOS(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder(), RoomThreads::HOST),
     _nowMillis(0)
   {
   }
@@ -311,13 +312,13 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testPlugsTheAltoOfARunOnTheUDPCableIntoAPeerCableOnAPortOfItsOwn {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(runOnTheCable()), InterimBundle::restrictedFolder());
+  Interim_iOS interim(InterimBundle::promFolder(), Room(runOnTheCable()), InterimBundle::restrictedFolder(), RoomThreads::HOST);
   XCTAssertTrue(interim.peerCable() != nullptr);
   XCTAssertGreaterThan(interim.peerCable()->localPort(), 0);
 }
 
 - (void)testLeavesTheAltoOfARunOnNoCableUnplugged {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(runWithNoPack()), InterimBundle::restrictedFolder());
+  Interim_iOS interim(InterimBundle::promFolder(), Room(runWithNoPack()), InterimBundle::restrictedFolder(), RoomThreads::HOST);
   XCTAssertTrue(interim.peerCable() == nullptr);
 }
 
@@ -363,7 +364,6 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqual(interim.shownMachine(), interim.machine(1));
   XCTAssertEqual(interim.screenView(), interim.machine(1)->screenView());
   XCTAssertEqual(interim.panelInfoView(), interim.machine(1)->panelInfoView());
-  XCTAssertEqual(interim.pointer(), interim.machine(1)->pointer());
   interim.view()->showOverview();
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
 }
@@ -373,6 +373,33 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertTrue(interim.view()->showsOverview());
   XCTAssertNotEqual(interim.pointer(), interim.machine(0)->pointer());
   XCTAssertNotEqual(interim.pointer(), interim.machine(1)->pointer());
+}
+
+- (void)testGivesOnePointerThatMovesTheMouseOfTheAltoTheRoomFocusesNowWithTheRoomLocked {
+  SteppedInterim_iOS interim(musicAndXmsmallRoom());
+  Pointer*           pointer = interim.pointer();
+  interim.view()->resize(IPAD_LANDSCAPE);
+  XCTAssertTrue(interim.view()->tap(middleOf(interim.view()->frameOf(1))));
+  XCTAssertEqual(interim.pointer(), pointer);
+  XCTAssertNotEqual(pointer, interim.machine(1)->pointer());
+}
+
+- (void)testRunsEachAltoOfARoomWithNoCableOnTheThreadOfItsLaneWithNoStepOfTheHost {
+  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
+  while ((interim.machine(0)->screenView().screenLayer.contents == nil || interim.machine(1)->screenView().screenLayer.contents == nil) && giveUp.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
+  }
+  XCTAssertNotNil(interim.machine(0)->screenView().screenLayer.contents);
+  XCTAssertNotNil(interim.machine(1)->screenView().screenLayer.contents);
+}
+
+- (void)testStepsARoomOfOneOnTheHostThreadThoughAskedForLaneThreads {
+  Interim_iOS interim(InterimBundle::promFolder(), Room(xmsmallRun()), InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  untilTheMainQueueIsDrained();
+  XCTAssertNil(interim.screenView().screenLayer.contents);
+  interim.step();
+  XCTAssertNotNil(interim.screenView().screenLayer.contents);
 }
 
 - (void)testKnowsTheRunOfEachAltoOfTheRoomForTheCommandsTypeOffers {

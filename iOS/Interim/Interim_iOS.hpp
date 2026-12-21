@@ -6,10 +6,13 @@
 #include "InputDevices_iOS.hpp"
 #include "InterimMachine_iOS.hpp"
 #include "Room.hpp"
+#include "RoomRunner_iOS.hpp"
+#include "RoomThreads.hpp"
 #include "input/Pointer.hpp"
 #include "network/PeerCable.hpp"
 #include "room/FocusableMachine.hpp"
-#include "room/NoRoomLock.hpp"
+#include "room/LockedMachineFocus.hpp"
+#include "room/LockedRoomPointer.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomView.hpp"
 #include "screen/AltoScreen.hpp"
@@ -26,18 +29,26 @@
 class Interim_iOS : public HostClock {
 private:
   AudioOutput_iOS                                        _audioOutput;
+  const std::unique_ptr<RoomRunner_iOS>                  _runner;
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
   RoomFocus                                              _focus;
+  LockedMachineFocus                                     _lockedFocus;
   RoomView                                               _view;
-  NoRoomLock                                             _lock;
+  LockedRoomPointer                                      _pointer;
   InputDevices_iOS                                       _input;
 
-  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock);
+  static std::unique_ptr<RoomRunner_iOS> runnerOf(const Room& room, RoomThreads threads);
+
+  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock, RoomLock* lock);
 
   std::vector<FocusableMachine*> focusableMachines() const;
 
+  std::vector<SteppedMachine*> steppedMachines() const;
+
 public:
-  Interim_iOS(const std::string& promFolder, const Room& room, const std::string& restricted);
+  Interim_iOS(const std::string& promFolder, const Room& room, const std::string& restricted, RoomThreads threads);
+
+  ~Interim_iOS() override;
 
   Interim_iOS(const Interim_iOS&) = delete;
 

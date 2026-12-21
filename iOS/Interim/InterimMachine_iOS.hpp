@@ -14,6 +14,7 @@
 #include "input/PacedInput.hpp"
 #include "network/PeerCable.hpp"
 #include "room/FocusableMachine.hpp"
+#include "room/RoomLock.hpp"
 #include "room/SteppedMachine.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
@@ -47,7 +48,7 @@ private:
 
   static PrintTrayView* printTrayViewFor(const Run& run);
 
-  void connectDover();
+  void connectDover(RoomLock* lock);
 
   static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
 
@@ -62,7 +63,7 @@ private:
   static void onTheMainThread(dispatch_block_t show);
 
 public:
-  InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, HostClock* clock);
+  InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, HostClock* clock, RoomLock* lock);
 
   InterimMachine_iOS(const InterimMachine_iOS&) = delete;
 

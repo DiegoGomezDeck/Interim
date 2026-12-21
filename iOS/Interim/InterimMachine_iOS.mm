@@ -12,12 +12,13 @@
 #include "session/PrintTray.hpp"
 #include "session/SystemName.hpp"
 
+#include <mutex>
 #include <vector>
 
 
 static const int ANY_FREE_PORT = 0;
 
-InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, HostClock* clock) :
+InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, HostClock* clock, RoomLock* lock) :
   _run(run),
   _clock(clock),
   _proms(promFolder),
@@ -41,7 +42,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run&
     _session.plugIntoCable(_peerCable.get());
   }
   if (run.printsOnDover()) {
-    connectDover();
+    connectDover(lock);
   }
 }
 
@@ -53,10 +54,11 @@ PrintTrayView* InterimMachine_iOS::printTrayViewFor(const Run& run) {
   return [[PrintTrayView alloc] initWithPDFName:[name.stringByDeletingPathExtension stringByAppendingPathExtension:@"pdf"]];
 }
 
-void InterimMachine_iOS::connectDover() {
+void InterimMachine_iOS::connectDover(RoomLock* lock) {
   const PrintTray* tray = &_session.printTray();
   _session.connectDover();
   _printTrayView.pdfProvider = ^NSData* {
+    const std::lock_guard<RoomLock>  locked(*lock);
     const std::vector<unsigned char> pdf = PrintedPagesPDF::encode(tray->sheets());
     return [NSData dataWithBytes:pdf.data() length:pdf.size()];
   };
