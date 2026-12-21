@@ -48,6 +48,7 @@
       var NOT_FOCUSED    = -1;
       var NO_ROOM_TEXT   = "No room: choose one in Runs….";
       var BLANK_TRIDENTS = ["blank T-80", "blank T-300"];
+      var WORKER_SCRIPT  = "room-worker.js";
 
       function showStatus(text) {
         document.getElementById("roomStatus").textContent = text;
@@ -70,11 +71,6 @@
         return fetchResponse(url).then(function(response) { return response.text(); }).catch(function(failure) {
           throw new Error("cannot fetch the " + what + " " + url + " (" + failure.message + ")");
         });
-      }
-
-      function writeFile(path, buffer) {
-        Module.FS.mkdirTree(path.substring(0, path.lastIndexOf("/")) || "/");
-        Module.FS.writeFile(path, new Uint8Array(buffer));
       }
 
       function readRoom(url, text) {
@@ -173,18 +169,117 @@
       }
 
       function start(url, text, files, texts, fetched) {
-        Module.FS.mkdirTree(PROM_FOLDER);
-        fetched[0].forEach(function(proms) { proms.forEach(function(prom) { writeFile(PROM_FOLDER + "/" + prom.name, prom.buffer); }); });
-        fetched[1].forEach(function(pack) { writeFile(pack.path, pack.buffer); });
         createScreens(files.length);
         var screens = document.getElementById("roomScreens");
-        var failure = Module.startRoom(PROM_FOLDER, url, text, files, texts, screens.clientWidth, screens.clientHeight);
-        showStatus(failure === "" ? "Running." : "Not started: " + failure);
+        var failure = Module.startRoom(url, text, files, texts, screens.clientWidth, screens.clientHeight);
+        if (failure !== "") {
+          showStatus("Not started: " + failure);
+          return;
+        }
         placeScreens();
+        startTheWorkers(url, text, files, texts, fetched);
+        listenToTheInput(screens);
         new ResizeObserver(function() {
           Module.resizeRoom(screens.clientWidth, screens.clientHeight);
           placeScreens();
         }).observe(screens);
+      }
+
+      function startTheWorkers(url, text, files, texts, fetched) {
+        var proms = fetched[0].reduce(function(all, system) { return all.concat(system); }, []);
+        var lanes = Module.roomLanes();
+        lanes.forEach(function(lane, index) {
+          var worker = new Worker(WORKER_SCRIPT);
+          worker.onmessage = function(event) { WORKER_MESSAGES[event.data.kind](event.data, worker); };
+          worker.onerror = function(event) { showStatus("Not started: " + event.message); };
+          lane.forEach(function(machine) { workerOf[machine] = worker; });
+          workers.push(worker);
+          worker.postMessage({ kind: "start", promFolder: PROM_FOLDER, url: url, text: text, files: files, texts: texts, lane: index, focused: Module.roomFocused(),
+                               proms: proms, packs: fetched[1] });
+        });
+      }
+
+      function drawFrame(message, worker) {
+        var canvas = document.getElementById("altoScreen" + message.machine);
+        canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(message.buffer), message.width, message.height), 0, 0);
+        worker.postMessage({ kind: "frame", machine: message.machine, buffer: message.buffer }, [message.buffer]);
+      }
+
+      function workerStarted() {
+        started += 1;
+        if (started === workers.length) {
+          showStatus("Running.");
+        }
+      }
+
+      function playSound(message) {
+        window.interimSoundSamples[message.machine] = (window.interimSoundSamples[message.machine] || 0) + message.samples.length;
+        Module.playRoomSound(message.cycles, message.samples);
+      }
+
+      var WORKER_MESSAGES = {
+        started: workerStarted,
+        failure: function(message) { showStatus("Not started: " + message.text); },
+        frame: drawFrame,
+        cycles: function(message) { cycles[message.machine] = message.cycles; },
+        speed: function(message) { Module.onAltoSpeed(message.machine, message.text, message.belowRealTime); },
+        activity: function(message) { Module.onAltoActivity(message.machine, message.json); },
+        halted: function(message) { Module.onAltoHalted(message.machine, message.reason, message.cycles); },
+        pagePrinted: function(message) {
+          if (Module.onAltoPagePrinted) {
+            Module.onAltoPagePrinted(message.machine, message.pages, message.png);
+          }
+        },
+        sound: playSound
+      };
+
+      function sendToTheFocusedAlto(message) {
+        var worker = workerOf[Module.roomFocused()];
+        if (worker) {
+          worker.postMessage(message);
+        }
+      }
+
+      function takeKey(kind) {
+        return function(event) {
+          if (kind === "keyDown" && Module.isPasteShortcut(event.key, event.ctrlKey, event.metaKey)) {
+            return;
+          }
+          if (Module.takesKey(event.code)) {
+            event.preventDefault();
+            sendToTheFocusedAlto({ kind: kind, code: event.code });
+          }
+        };
+      }
+
+      function takeMouseButton(kind) {
+        return function(event) {
+          if (Module.takesMouseButton(event.button)) {
+            event.preventDefault();
+            sendToTheFocusedAlto({ kind: kind, button: event.button, optionKey: event.altKey });
+          }
+        };
+      }
+
+      function takeMouseMove(event) {
+        event.preventDefault();
+        sendToTheFocusedAlto({ kind: "mouseMoved", dx: event.movementX, dy: event.movementY });
+      }
+
+      function takePaste(event) {
+        event.preventDefault();
+        sendToTheFocusedAlto({ kind: "paste", text: event.clipboardData.getData("text/plain") });
+      }
+
+      function listenToTheInput(screens) {
+        screens.tabIndex = 0;
+        screens.setAttribute("oncontextmenu", "return false");
+        screens.addEventListener("keydown", takeKey("keyDown"), true);
+        screens.addEventListener("keyup", takeKey("keyUp"), true);
+        screens.addEventListener("mousedown", takeMouseButton("mouseDown"), true);
+        screens.addEventListener("mousemove", takeMouseMove, true);
+        screens.addEventListener("paste", takePaste);
+        window.addEventListener("mouseup", takeMouseButton("mouseUp"), true);
       }
 
       function loadTheRoom(url) {
@@ -246,13 +341,18 @@
         placeScreens();
       }
 
-      var PARAMETERS      = new URLSearchParams(location.search);
-      var labels          = [];
-      var speeds          = {};
-      var focusingPress   = false;
-      var runtime         = {};
-      runtime.ready       = new Promise(function(resolve) { runtime.started = resolve; });
-      window.interimHalts = [];
+      var PARAMETERS             = new URLSearchParams(location.search);
+      var labels                 = [];
+      var speeds                 = {};
+      var cycles                 = {};
+      var workers                = [];
+      var workerOf               = {};
+      var started                = 0;
+      var focusingPress          = false;
+      var runtime                = {};
+      runtime.ready              = new Promise(function(resolve) { runtime.started = resolve; });
+      window.interimHalts        = [];
+      window.interimSoundSamples = {};
 
       if (PARAMETERS.get("room")) {
         loadTheRoom(PARAMETERS.get("room"));
@@ -281,6 +381,12 @@
         onAltoHalted: function(machine, reason, cycles) {
           window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });
           showStatus((labels[machine] || "Alto " + (machine + 1)) + " halted at cycle " + cycles + ": " + reason);
+        },
+        onRoomFocus: function(machine) {
+          workers.forEach(function(worker) { worker.postMessage({ kind: "focus", machine: machine }); });
+        },
+        roomCycles: function(machine) {
+          return cycles[machine] || 0;
         }
       };
     </script>

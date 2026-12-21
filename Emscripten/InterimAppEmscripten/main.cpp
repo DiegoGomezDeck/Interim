@@ -1,12 +1,17 @@
 #include "FetchedRunFolder.hpp"
 #include "Interim_Emscripten.hpp"
 #include "JSONFileName.hpp"
+#include "KeyboardEventCodes.hpp"
+#include "LaneWorker_Emscripten.hpp"
 #include "LauncherRooms_Emscripten.hpp"
 #include "LauncherRuns_Emscripten.hpp"
 #include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
+#include "PasteShortcut.hpp"
 #include "Room.hpp"
 #include "RoomJSON.hpp"
+#include "RoomLane.hpp"
+#include "RoomPage_Emscripten.hpp"
 #include "RoomPlan.hpp"
 #include "Run.hpp"
 #include "RunCatalogue.hpp"
@@ -15,10 +20,10 @@
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
+#include "input/MouseEventButtons.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
-#include "room/RoomView.hpp"
 #include "session/SystemName.hpp"
 
 #include <emscripten/bind.h>
@@ -35,18 +40,21 @@ using emscripten::val;
 
 static const char* const CANVAS_ID    = "altoScreen";
 static const int         RUN_ALTO     = 0;
-static const char* const ROOM_SCREENS = "roomScreens";
 static const double      ROOM_GAP     = 8;
 static const int         NOT_FOCUSED  = -1;
 static const PageSize    ALTO_SCREEN(606, 808);
 
-static Interim_Emscripten*       interim = NULL;
-static std::unique_ptr<RoomView> roomView;
+static Interim_Emscripten*                    interim = NULL;
+static std::unique_ptr<RoomPage_Emscripten>   roomPage;
+static std::unique_ptr<LaneWorker_Emscripten> laneWorker;
 
 static void forgetAlto() {
-  roomView = nullptr;
   delete interim;
   interim = NULL;
+}
+
+static bool isApplePlatform() {
+  return PasteShortcut::isApplePlatform(val::global("navigator")["platform"].as<std::string>());
 }
 
 static Run runOf(const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path, const std::vector<std::string>& tridents,
@@ -101,33 +109,27 @@ static Room roomOf(const std::string& roomFile, const std::string& roomText, con
   return Room::of(RoomJSON::read(roomFile, roomText), &catalogue);
 }
 
-static std::vector<std::string> roomCanvases(int machines) {
-  std::vector<std::string> canvases;
-  for (int machine = 0; machine < machines; machine++) {
-    canvases.push_back(std::string(CANVAS_ID) + std::to_string(machine));
-  }
-  return canvases;
-}
-
-static std::string startRoom(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, const val& runFiles, const val& runTexts, double width, double height) {
-  forgetAlto();
+static std::string startRoom(const std::string& roomFile, const std::string& roomText, const val& runFiles, const val& runTexts, double width, double height) {
+  roomPage = nullptr;
   try {
     const Room room = roomOf(roomFile, roomText, emscripten::vecFromJSArray<std::string>(runFiles), emscripten::vecFromJSArray<std::string>(runTexts));
-    interim  = new Interim_Emscripten(ROOM_SCREENS, roomCanvases(room.size()), promFolder, room);
-    roomView = std::make_unique<RoomView>(interim->focus(), room.size(), PageRect(0, 0, width, height), ALTO_SCREEN, ROOM_GAP);
+    roomPage = std::make_unique<RoomPage_Emscripten>(room, PageRect(0, 0, width, height), ALTO_SCREEN, ROOM_GAP);
   }
   catch (const std::exception& failure) {
-    forgetAlto();
+    roomPage = nullptr;
     return failure.what();
   }
-  interim->start();
   return "";
+}
+
+static val roomLanes() {
+  return roomPage == nullptr ? val::array() : roomPage->lanes();
 }
 
 static val roomFrames() {
   val frames = val::array();
-  for (int machine = 0; roomView != nullptr && machine < interim->size(); machine++) {
-    const PageRect frame = roomView->frameOf(machine);
+  for (int machine = 0; roomPage != nullptr && machine < roomPage->size(); machine++) {
+    const PageRect frame = roomPage->view()->frameOf(machine);
     val            shown = val::object();
     shown.set("x", frame.minX());
     shown.set("y", frame.minY());
@@ -139,28 +141,100 @@ static val roomFrames() {
 }
 
 static void resizeRoom(double width, double height) {
-  if (roomView != nullptr) {
-    roomView->resize(PageRect(0, 0, width, height));
+  if (roomPage != nullptr) {
+    roomPage->view()->resize(PageRect(0, 0, width, height));
   }
 }
 
 static bool tapRoom(double x, double y) {
-  return roomView != nullptr && roomView->tap(PagePoint(x, y));
+  return roomPage != nullptr && roomPage->view()->tap(PagePoint(x, y));
 }
 
 static void showRoomOverview() {
-  if (roomView != nullptr) {
-    roomView->showOverview();
+  if (roomPage != nullptr) {
+    roomPage->view()->showOverview();
   }
 }
 
 static int roomFocused() {
-  const std::optional<int> focused = roomView == nullptr ? std::nullopt : roomView->focused();
+  const std::optional<int> focused = roomPage == nullptr ? std::nullopt : roomPage->view()->focused();
   return focused.value_or(NOT_FOCUSED);
 }
 
-static double roomCycles(int machine) {
-  return roomView == nullptr ? 0 : (double) interim->cycles(machine);
+static void playRoomSound(const val& cycles, const val& samples) {
+  if (roomPage != nullptr) {
+    roomPage->play(cycles, samples);
+  }
+}
+
+static bool takesKey(const std::string& code) {
+  const KeyboardEventCodes codes;
+  return codes.isAltoKey(code) || codes.isKeysetKey(code);
+}
+
+static bool isPasteShortcut(const std::string& key, bool ctrlKey, bool metaKey) {
+  return PasteShortcut(isApplePlatform()).isPaste(key, ctrlKey, metaKey);
+}
+
+static bool takesMouseButton(int button) {
+  return MouseEventButtons::isMouseButton(button);
+}
+
+static std::string startLane(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, const val& runFiles, const val& runTexts, int lane, int focused) {
+  laneWorker = nullptr;
+  try {
+    const Room room = roomOf(roomFile, roomText, emscripten::vecFromJSArray<std::string>(runFiles), emscripten::vecFromJSArray<std::string>(runTexts));
+    laneWorker = std::make_unique<LaneWorker_Emscripten>(promFolder, room, room.lanes().at((size_t) lane), isApplePlatform());
+  }
+  catch (const std::exception& failure) {
+    laneWorker = nullptr;
+    return failure.what();
+  }
+  laneWorker->focus(focused);
+  laneWorker->start();
+  return "";
+}
+
+static void laneFocus(int machine) {
+  if (laneWorker != nullptr) {
+    laneWorker->focus(machine);
+  }
+}
+
+static void laneKeyDown(const std::string& code) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->keyDown(code);
+  }
+}
+
+static void laneKeyUp(const std::string& code) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->keyUp(code);
+  }
+}
+
+static void laneMouseDown(int button, bool optionKey) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->mouseDown(button, optionKey);
+  }
+}
+
+static void laneMouseUp(int button) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->mouseUp(button);
+  }
+}
+
+static void laneMouseMoved(int dx, int dy) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->mouseMoved(dx, dy);
+  }
+}
+
+static void lanePaste(const std::string& text) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->paste(text);
+  }
 }
 
 static val systemPROMs(const std::string& name) {
@@ -212,7 +286,19 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("tapRoom", &tapRoom);
   emscripten::function("showRoomOverview", &showRoomOverview);
   emscripten::function("roomFocused", &roomFocused);
-  emscripten::function("roomCycles", &roomCycles);
+  emscripten::function("roomLanes", &roomLanes);
+  emscripten::function("playRoomSound", &playRoomSound);
+  emscripten::function("takesKey", &takesKey);
+  emscripten::function("isPasteShortcut", &isPasteShortcut);
+  emscripten::function("takesMouseButton", &takesMouseButton);
+  emscripten::function("startLane", &startLane);
+  emscripten::function("laneFocus", &laneFocus);
+  emscripten::function("laneKeyDown", &laneKeyDown);
+  emscripten::function("laneKeyUp", &laneKeyUp);
+  emscripten::function("laneMouseDown", &laneMouseDown);
+  emscripten::function("laneMouseUp", &laneMouseUp);
+  emscripten::function("laneMouseMoved", &laneMouseMoved);
+  emscripten::function("lanePaste", &lanePaste);
   emscripten::function("systemPROMs", &systemPROMs);
   emscripten::function("altoCycles", &altoCycles);
   emscripten::function("packImage", &packImage);
@@ -238,7 +324,13 @@ static void logBanner(const std::string& banner) {
   val::global("console").call<void>("log", MonospaceConsoleText::format(banner), MonospaceConsoleText::STYLE);
 }
 
+static bool isOnAPage() {
+  return !val::global("document").isUndefined();
+}
+
 int main() {
-  logBanner(AltoBanner::text());
+  if (isOnAPage()) {
+    logBanner(AltoBanner::text());
+  }
   return 0;
 }

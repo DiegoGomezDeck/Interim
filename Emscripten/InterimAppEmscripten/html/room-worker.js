@@ -1,0 +1,92 @@
+var FRAME_BUFFERS = 2;
+
+var frameBuffers = {};
+var waiting      = [];
+var ready        = false;
+
+function writeFile(path, buffer) {
+  Module.FS.mkdirTree(path.substring(0, path.lastIndexOf("/")) || "/");
+  Module.FS.writeFile(path, new Uint8Array(buffer));
+}
+
+function start(message) {
+  Module.FS.mkdirTree(message.promFolder);
+  message.proms.forEach(function(prom) { writeFile(message.promFolder + "/" + prom.name, prom.buffer); });
+  message.packs.forEach(function(pack) { writeFile(pack.path, pack.buffer); });
+  var failure = Module.startLane(message.promFolder, message.url, message.text, message.files, message.texts, message.lane, message.focused);
+  postMessage(failure === "" ? { kind: "started" } : { kind: "failure", text: failure });
+}
+
+function freeBuffersOf(machine) {
+  if (!frameBuffers[machine]) {
+    frameBuffers[machine] = { free: [], made: 0 };
+  }
+  return frameBuffers[machine];
+}
+
+var HANDLERS = {
+  start: start,
+  frame: function(message) { freeBuffersOf(message.machine).free.push(message.buffer); },
+  focus: function(message) { Module.laneFocus(message.machine); },
+  keyDown: function(message) { Module.laneKeyDown(message.code); },
+  keyUp: function(message) { Module.laneKeyUp(message.code); },
+  mouseDown: function(message) { Module.laneMouseDown(message.button, message.optionKey); },
+  mouseUp: function(message) { Module.laneMouseUp(message.button); },
+  mouseMoved: function(message) { Module.laneMouseMoved(message.dx, message.dy); },
+  paste: function(message) { Module.lanePaste(message.text); }
+};
+
+function handle(message) {
+  HANDLERS[message.kind](message);
+}
+
+onmessage = function(event) {
+  if (ready) {
+    handle(event.data);
+  }
+  else {
+    waiting.push(event.data);
+  }
+};
+
+var Module = {
+  onRuntimeInitialized: function() {
+    ready = true;
+    waiting.forEach(handle);
+    waiting = [];
+  },
+  takeAltoFrameBuffer: function(machine, bytes) {
+    var buffers = freeBuffersOf(machine);
+    if (buffers.free.length > 0) {
+      return buffers.free.pop();
+    }
+    if (buffers.made < FRAME_BUFFERS) {
+      buffers.made += 1;
+      return new ArrayBuffer(bytes);
+    }
+    return null;
+  },
+  onAltoFrame: function(machine, buffer, width, height) {
+    postMessage({ kind: "frame", machine: machine, buffer: buffer, width: width, height: height }, [buffer]);
+  },
+  onAltoCycles: function(machine, cycles) {
+    postMessage({ kind: "cycles", machine: machine, cycles: cycles });
+  },
+  onAltoSpeed: function(machine, text, belowRealTime) {
+    postMessage({ kind: "speed", machine: machine, text: text, belowRealTime: belowRealTime });
+  },
+  onAltoActivity: function(machine, json) {
+    postMessage({ kind: "activity", machine: machine, json: json });
+  },
+  onAltoHalted: function(machine, reason, cycles) {
+    postMessage({ kind: "halted", machine: machine, reason: reason, cycles: cycles });
+  },
+  onAltoPagePrinted: function(machine, pages, png) {
+    postMessage({ kind: "pagePrinted", machine: machine, pages: pages, png: png }, [png.buffer]);
+  },
+  onRoomSound: function(machine, cycles, samples) {
+    postMessage({ kind: "sound", machine: machine, cycles: cycles, samples: samples }, [cycles.buffer, samples.buffer]);
+  }
+};
+
+importScripts("InterimAppEmscripten.js");

@@ -1,0 +1,119 @@
+#include "LaneWorker_Emscripten.hpp"
+
+#include <emscripten/emscripten.h>
+#include <emscripten/val.h>
+
+using emscripten::typed_memory_view;
+using emscripten::val;
+
+
+static void LaneWorker_Emscripten_step(void* userData) {
+  ((LaneWorker_Emscripten*) userData)->step();
+}
+
+LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomLane& lane, bool applePlatform) :
+  _roomMachines(roomMachinesOf(lane)),
+  _displays(),
+  _machines(machinesOf(_roomMachines, &_displays, promFolder, room)),
+  _sound(),
+  _focus(focusableMachines(), &_sound),
+  _input(&_focus, applePlatform),
+  _turns(steppedMachines()),
+  _focused(NOT_FOCUSED)
+{
+  _focus.overview();
+}
+
+LaneWorker_Emscripten::~LaneWorker_Emscripten() {
+  emscripten_cancel_main_loop();
+}
+
+std::vector<int> LaneWorker_Emscripten::roomMachinesOf(const RoomLane& lane) {
+  std::vector<int> machines;
+  for (int index = 0; index < lane.size(); index++) {
+    machines.push_back(lane.machine(index));
+  }
+  return machines;
+}
+
+std::vector<std::unique_ptr<InterimMachine_Emscripten>> LaneWorker_Emscripten::machinesOf(const std::vector<int>& roomMachines, const MachineDisplays* displays, const std::string& promFolder, const Room& room) {
+  std::vector<std::unique_ptr<InterimMachine_Emscripten>> machines;
+  for (const int machine : roomMachines) {
+    machines.push_back(std::make_unique<InterimMachine_Emscripten>(machine, displays, promFolder, room.machine(machine).run()));
+  }
+  return machines;
+}
+
+std::vector<FocusableMachine*> LaneWorker_Emscripten::focusableMachines() const {
+  std::vector<FocusableMachine*> focusable;
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    focusable.push_back(machine.get());
+  }
+  return focusable;
+}
+
+std::vector<SteppedMachine*> LaneWorker_Emscripten::steppedMachines() const {
+  std::vector<SteppedMachine*> stepped;
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    stepped.push_back(machine.get());
+  }
+  return stepped;
+}
+
+void LaneWorker_Emscripten::start() {
+  const int  browserFrameRate = 0;
+  const bool simulateInfinite = false;
+  emscripten_set_main_loop_arg(LaneWorker_Emscripten_step, this, browserFrameRate, simulateInfinite);
+}
+
+void LaneWorker_Emscripten::step() {
+  _turns.step();
+  sendCycles();
+  sendSound();
+  if (_turns.isOver()) {
+    emscripten_cancel_main_loop();
+  }
+}
+
+void LaneWorker_Emscripten::sendCycles() const {
+  val onCycles = val::module_property("onAltoCycles");
+  for (size_t index = 0; index < _machines.size(); index++) {
+    onCycles(_roomMachines[index], (double) _machines[index]->cycles());
+  }
+}
+
+void LaneWorker_Emscripten::sendSound() {
+  if (_sound.isEmpty()) {
+    return;
+  }
+  const std::vector<double>          cycles(_sound.cycles().begin(), _sound.cycles().end());
+  const std::vector<unsigned short>& samples = _sound.samples();
+  val::module_property("onRoomSound")(_focused, val(typed_memory_view(cycles.size(), cycles.data())).call<val>("slice"),
+                                      val(typed_memory_view(samples.size(), samples.data())).call<val>("slice"));
+  _sound.clear();
+}
+
+int LaneWorker_Emscripten::laneIndexOf(int roomMachine) const {
+  for (size_t index = 0; index < _roomMachines.size(); index++) {
+    if (_roomMachines[index] == roomMachine) {
+      return (int) index;
+    }
+  }
+  return NOT_FOCUSED;
+}
+
+void LaneWorker_Emscripten::focus(int roomMachine) {
+  const int laneIndex = laneIndexOf(roomMachine);
+  _sound.clear();
+  if (laneIndex == NOT_FOCUSED) {
+    _focused = NOT_FOCUSED;
+    _focus.overview();
+    return;
+  }
+  _focused = roomMachine;
+  _focus.focus(laneIndex);
+}
+
+BrowserInput* LaneWorker_Emscripten::input() {
+  return &_input;
+}

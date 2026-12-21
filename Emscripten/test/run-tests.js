@@ -2484,7 +2484,7 @@ function roomScreenBoxes(page) {
 }
 
 function roomCycles(page) {
-  return page.evaluate(() => [Module.roomCycles(0), Module.roomCycles(1)]);
+  return page.evaluate(() => Array.from(document.querySelectorAll('#roomScreens canvas')).map((canvas, machine) => Module.roomCycles(machine)));
 }
 
 function roomResourcesPresent() {
@@ -2587,6 +2587,112 @@ async function testRoomPageFocusingClickOnlyFocuses(report, browser, origin) {
   const locking = await pressAndReleaseInTheMiddleOf(page, 'altoScreen1');
   report.check('room: the next click on the focused Alto locks the pointer to its screen, and its release reaches the Alto',
         locking.focused === 1 && JSON.stringify(locking.locks) === '["altoScreen1"]' && locking.mouseUps === 1, JSON.stringify(locking));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: each Alto of the music-xmsmall room runs in a Web Worker of its own (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin);
+  const status  = await roomStatusOnceSettled(page);
+  const workers = page.workers().map(worker => new URL(worker.url()).pathname);
+  report.check('room: the page runs each Alto of a room with no cable in a Web Worker of its own, two for music-xmsmall, and starts them', status === 'Running.' && workers.length === 2 && workers.every(worker => worker.endsWith('/room-worker.js')),
+        JSON.stringify({ status, workers }));
+  const before = await roomCycles(page);
+  await page.waitForTimeout(ROOM_RUNNING_MILLIS);
+  const after  = await roomCycles(page);
+  const drawn  = await page.evaluate(() => Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => !canvas.classList.contains('splash')));
+  report.check('room: the page draws the frames its Workers send on each Alto\'s canvas, and counts the cycles they run', after[0] > before[0] && after[1] > before[1] && drawn.every(Boolean), JSON.stringify({ before, after, drawn }));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function blackPointsOf(page, id, rows) {
+  return page.evaluate(([id, top, bottom]) => {
+    const data = document.getElementById(id).getContext('2d').getImageData(0, top, 606, bottom - top).data;
+    let black = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      black += data[i] === 0 ? 1 : 0;
+    }
+    return black;
+  }, [id, rows.top, rows.bottom]);
+}
+
+async function testRoomPageTypesOnTheFocusedAlto(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: a ? typed on the focused Alto reaches it (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin);
+  await roomStatusOnceSettled(page);
+  await page.waitForFunction(cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  const second = middleOfBox((await roomScreenBoxes(page))[1]);
+  await page.mouse.click(second.x, second.y);
+  const before = await blackPointsOf(page, 'altoScreen1', ABOVE_PROMPT);
+  await typeShifted(page, 'Slash');
+  await page.waitForTimeout(ANSWER_MILLIS);
+  const after = await blackPointsOf(page, 'altoScreen1', ABOVE_PROMPT);
+  report.check('room: a ? typed on the focused Alto II of the room reaches its Executive, which answers on its screen', before === 0 && after > 0, JSON.stringify({ before, after }));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testRoomPageHearsTheFocusedAltoOnly(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: the page hears the focused Alto only (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin);
+  await roomStatusOnceSettled(page);
+  const music = middleOfBox((await roomScreenBoxes(page))[0]);
+  await page.mouse.click(music.x, music.y);
+  await page.mouse.click(music.x, music.y);
+  for (const step of MUSIC_STEPS) {
+    await page.waitForFunction(cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0, step.cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+    if (step.shifted) {
+      await typeShifted(page, step.shifted);
+    }
+    await typeOnTheAlto(page, step.keys);
+  }
+  await page.waitForFunction(cycles => (window.interimSoundSamples[0] || 0) > 0 || Module.roomCycles(0) > cycles || window.interimHalts.length > 0, MUSIC_SILENCE_CYCLE, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
+  const heard = await page.evaluate(() => ({ samples: window.interimSoundSamples, cycles: Module.roomCycles(0), halts: window.interimHalts }));
+  report.check('room: the music Alto I focused plays what its help says, and the page hears its samples, sent by its Worker, and none of the other Alto\'s',
+        (heard.samples[0] || 0) > 0 && heard.samples[1] === undefined && heard.halts.length === 0, JSON.stringify(heard));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+const SMALLTALKS_ROOM = '?room=rooms/smalltalks.json';
+
+const ROOM_WARM_UP_MILLIS = 10000;
+
+const ROOM_SPEED_MILLIS = 10000;
+
+function roomRunsPresent(file) {
+  const room = JSON.parse(fs.readFileSync(path.join(buildDir, 'app', 'rooms', file), 'utf8'));
+  return room.machines.every(machine => {
+    const run = JSON.parse(fs.readFileSync(path.join(buildDir, 'app', 'runs', machine.run + '.json'), 'utf8'));
+    return fs.existsSync(path.join(RESOURCES, 'restricted', run.drive0));
+  }) && altoIResourcesPresent() && resourcesPresent();
+}
+
+async function testRoomPageRunsEveryAltoAtRealTime(report, browser, origin) {
+  if (!roomRunsPresent('smalltalks.json')) {
+    report.log('SKIP room: every Alto of the smalltalks room runs at real time (a pack or PROM of its runs is missing in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin, SMALLTALKS_ROOM);
+  await roomStatusOnceSettled(page);
+  await page.waitForTimeout(ROOM_WARM_UP_MILLIS);
+  const before = { at: Date.now(), cycles: await roomCycles(page) };
+  await page.waitForTimeout(ROOM_SPEED_MILLIS);
+  const after  = { at: Date.now(), cycles: await roomCycles(page) };
+  const speeds = after.cycles.map((cycles, machine) => Math.round((cycles - before.cycles[machine]) / ((after.at - before.at) / 1000) / REAL_CYCLES_PER_SECOND * 100) / 100);
+  report.check('room: each of the three Altos of the smalltalks room, each in its Worker, runs ' + REAL_TIME_RATIOS.pace + ', ' + REAL_TIME_RATIOS.lowest + '..' + REAL_TIME_RATIOS.highest + '× an Alto\'s 5.88 M cycles/s, as one Alto alone does',
+        speeds.length === 3 && speeds.every(speed => speed >= REAL_TIME_RATIOS.lowest && speed <= REAL_TIME_RATIOS.highest), JSON.stringify(speeds));
   report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -2923,6 +3029,7 @@ function longChecks(browser, origin) {
     report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
     ...SMALLTALK_80_RUNS.concat([ST80SRC_SNAPSHOT]).map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
     report => testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin),
+    report => testRoomPageHearsTheFocusedAltoOnly(report, browser, origin),
     report => testAppRunsSpruceWithItsTridentPack(report, browser, origin)
   ];
 }
@@ -3016,6 +3123,8 @@ function independentChecks(browser, origin, long) {
     report => testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report, browser, origin),
     report => testRoomPageFocusingClickOnlyFocuses(report, browser, origin),
     report => testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin),
+    report => testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report, browser, origin),
+    report => testRoomPageTypesOnTheFocusedAlto(report, browser, origin),
     report => testAppInWebKit(report, origin)
   ];
 }
@@ -3023,7 +3132,8 @@ function independentChecks(browser, origin, long) {
 function speedChecks(browser, origin) {
   return [
     ...DISPLAY_REFRESH_RATES.map(hertz => report => testAppRunsAtRealTime(report, browser, origin, hertz)),
-    report => testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin)
+    report => testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin),
+    report => testRoomPageRunsEveryAltoAtRealTime(report, browser, origin)
   ];
 }
 
