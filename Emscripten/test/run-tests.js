@@ -459,7 +459,7 @@ async function testAppSaysItCannotFetchThePROMs(report, browser, origin) {
 
 const SCREEN_CORNER_ROWS = 4;
 
-const FIRST_FRAME_ACTIVITY = { halted: false, cycles: 0, tasks: [], mpc: '0', pc: '0', pcMoving: false, drives: [], dac: 0 };
+const FIRST_FRAME_ACTIVITY = { halted: false, cycles: 0, tasks: [], mpc: '0', pc: '0', pcMoving: false, drives: [], tridents: [], dac: 0 };
 
 async function inkOnTheScreen(page) {
   const screen = page.locator('#altoScreen');
@@ -1733,6 +1733,8 @@ async function testAppConnectsATridentBoardForARunWithTridentDrives(report, brow
     return name === null ? null : name.textContent + ': ' + name.title;
   }));
   report.check('app: with a Trident board, the activity panel shows the Trident tasks by name, in the disk group', JSON.stringify(tridentTasks) === JSON.stringify(['TRIDENT OUT: Trident output task (disk)', 'TRIDENT IN: Trident input task (disk)']), JSON.stringify(tridentTasks));
+  const tridentDrives = await page.evaluate(() => Array.from(document.querySelectorAll('#activityTridents .row')).map(row => row.textContent));
+  report.check('app: with a Trident board, the activity panel shows a row for each Trident drive that holds a pack, Trident 0 and Trident 1, with read and write lights', JSON.stringify(tridentDrives) === JSON.stringify(['Trident 0readwrite', 'Trident 1readwrite']), JSON.stringify(tridentDrives));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }

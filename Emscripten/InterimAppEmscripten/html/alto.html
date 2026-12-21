@@ -110,6 +110,7 @@
           <div class="row">Emulator MPC <code id="activityMPC">-</code> · Nova PC <code id="activityPC">-</code><span id="activityPCMoving" class="light">moving</span></div>
           <div class="row">DP0<span id="dp0Read" class="light">read</span><span id="dp0Write" class="light">write</span><span id="dp0Seek" class="light">seek</span> <span id="dp0Place">no pack</span></div>
           <div class="row">DP1<span id="dp1Read" class="light">read</span><span id="dp1Write" class="light">write</span><span id="dp1Seek" class="light">seek</span> <span id="dp1Place">no pack</span></div>
+          <div id="activityTridents"></div>
           <div class="row">DAC <span id="activityDAC">0</span> samples/frame</div>
         </section>
       </div>
@@ -589,6 +590,32 @@
         showText(id + "Place", placeOf(drive));
       }
 
+      function tridentRowOf(drive) {
+        var id = drive.name.replace(" ", "").toLowerCase();
+        var row = document.getElementById(id);
+        if (row === null) {
+          row = document.createElement("div");
+          row.id = id;
+          row.className = "row";
+          row.append(drive.name);
+          ["Read", "Write"].forEach(function(light) {
+            var lamp = document.createElement("span");
+            lamp.id = id + light;
+            lamp.className = "light";
+            lamp.textContent = light.toLowerCase();
+            row.append(lamp);
+          });
+          document.getElementById("activityTridents").append(row);
+        }
+        return id;
+      }
+
+      function showTridentActivity(drive) {
+        var id = tridentRowOf(drive);
+        light(id + "Read", drive.read);
+        light(id + "Write", drive.write);
+      }
+
       function showActivity(activity) {
         showText("activityState", activity.halted ? "Halted" : "Running");
         activity.tasks.forEach(showTaskRow);
@@ -597,6 +624,7 @@
         showText("activityPC", activity.pc);
         light("activityPCMoving", activity.pcMoving);
         activity.drives.forEach(showDriveActivity);
+        activity.tridents.forEach(showTridentActivity);
         showText("activityDAC", activity.dac);
       }
 

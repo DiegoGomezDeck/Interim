@@ -359,6 +359,9 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
     word task (KWD) to have run too; KWD runs only while the controller transfers words (0 cycles a frame at the idle
     Executive). Write: the drive wrote back a sector. Seek: the heads changed cylinder (a seek reads the sector under
     them at every cylinder it steps through).
+  - Trident 0 to 7, one row for each Trident drive that holds a pack (`AltoHardwareActivity::tridentLights`, packs
+    counted by `CountingTridentPack`): read and write lights for the frame. The Trident controller reads its pack only
+    while it transfers, so read needs no task's cycles. There are no cylinder, head or sector lights for Trident drives.
   - The DAC's samples per frame.
 
 ## Sound
