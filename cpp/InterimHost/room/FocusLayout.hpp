@@ -1,9 +1,12 @@
 #ifndef FocusLayout_hpp
 #define FocusLayout_hpp
 
+#include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "room/ThumbnailStrip.hpp"
+
+#include <optional>
 
 
 class FocusLayout {
@@ -21,6 +24,8 @@ public:
   FocusLayout(const PageRect& page, int machines, int focused, const PageSize& alto, double gap);
 
   PageRect frameOf(int machine) const;
+
+  std::optional<int> machineAt(const PagePoint& point) const;
 
 };
 

@@ -52,3 +52,20 @@ TEST_CASE("FocusLayout puts the strip along the bottom of a square page") {
   CHECK(two.frameOf(0) == PageRect(163, 0, 474, 632));
   CHECK(two.frameOf(1) == PageRect(340, 640, 120, 160));
 }
+
+TEST_CASE("FocusLayout finds the Alto whose screen or thumbnail a tap or a click is on") {
+  const FocusLayout three(IPAD_11_LANDSCAPE, 3, 0, ALTO, GAP);
+  CHECK(three.machineAt(PagePoint(400, 400)) == 0);
+  CHECK(three.machineAt(PagePoint(1000, 200)) == 1);
+  CHECK(three.machineAt(PagePoint(1000, 600)) == 2);
+  CHECK(FocusLayout(IPAD_11_PORTRAIT, 1, 0, ALTO, GAP).machineAt(PagePoint(100, 100)) == 0);
+}
+
+TEST_CASE("FocusLayout finds no Alto between the screen and the strip, between thumbnails or around them") {
+  const FocusLayout three(IPAD_11_LANDSCAPE, 3, 0, ALTO, GAP);
+  CHECK_FALSE(three.machineAt(PagePoint(870, 400)).has_value());
+  CHECK_FALSE(three.machineAt(PagePoint(1000, 417)).has_value());
+  CHECK_FALSE(three.machineAt(PagePoint(1000, 50)).has_value());
+  CHECK_FALSE(three.machineAt(PagePoint(80, 400)).has_value());
+  CHECK_FALSE(FocusLayout(IPAD_11_PORTRAIT, 1, 0, ALTO, GAP).machineAt(PagePoint(100, 20)).has_value());
+}
