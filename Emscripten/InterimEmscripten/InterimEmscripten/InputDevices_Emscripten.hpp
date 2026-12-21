@@ -1,9 +1,7 @@
 #ifndef InputDevices_Emscripten_hpp
 #define InputDevices_Emscripten_hpp
 
-#include "KeyboardEventCodes.hpp"
-#include "PasteShortcut.hpp"
-#include "input/MouseEventButtons.hpp"
+#include "BrowserInput.hpp"
 #include "room/RoomFocus.hpp"
 
 #include <emscripten/html5.h>
@@ -14,24 +12,13 @@
 
 class InputDevices_Emscripten {
 private:
-  const std::string        _canvasSelector;
-  RoomFocus* const         _focus;
-  const KeyboardEventCodes _codes;
-  MouseEventButtons        _buttons;
-  const PasteShortcut      _pasteShortcut;
-  const emscripten::val    _pasteListener;
+  const std::string     _canvasSelector;
+  BrowserInput          _input;
+  const emscripten::val _pasteListener;
 
   void listen(void* listener);
 
   void listenForPaste(const char* method) const;
-
-  bool keyDown(const std::string& code);
-
-  bool keyUp(const std::string& code);
-
-  bool mouseDown(int button, bool optionKey);
-
-  bool mouseUp(int button);
 
 public:
   InputDevices_Emscripten(const std::string& canvasID, RoomFocus* focus);

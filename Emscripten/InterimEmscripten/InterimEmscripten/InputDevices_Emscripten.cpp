@@ -1,5 +1,7 @@
 #include "InputDevices_Emscripten.hpp"
 
+#include "PasteShortcut.hpp"
+
 #include <emscripten/em_js.h>
 #include <emscripten/emscripten.h>
 #include <emscripten/val.h>
@@ -41,10 +43,7 @@ static EM_BOOL InputDevices_Emscripten_onMouseEvent(int eventType, const Emscrip
 
 InputDevices_Emscripten::InputDevices_Emscripten(const std::string& canvasID, RoomFocus* focus) :
   _canvasSelector("#" + canvasID),
-  _focus(focus),
-  _codes(),
-  _buttons(),
-  _pasteShortcut(isApplePlatform()),
+  _input(focus, isApplePlatform()),
   _pasteListener(val::take_ownership(InputDevices_Emscripten_paster(this)))
 {
   val canvas = canvasOf(canvasID);
@@ -76,66 +75,26 @@ void InputDevices_Emscripten::listen(void* listener) {
 }
 
 EM_BOOL InputDevices_Emscripten::onKeyEvent(int eventType, const EmscriptenKeyboardEvent* event) {
-  if (eventType == EMSCRIPTEN_EVENT_KEYDOWN && _pasteShortcut.isPaste(event->key, event->ctrlKey, event->metaKey)) {
+  if (eventType == EMSCRIPTEN_EVENT_KEYDOWN && _input.isPaste(event->key, event->ctrlKey, event->metaKey)) {
     return false;
   }
   if (eventType == EMSCRIPTEN_EVENT_KEYDOWN) {
-    return keyDown(event->code);
+    return _input.keyDown(event->code);
   }
-  return keyUp(event->code);
-}
-
-bool InputDevices_Emscripten::keyDown(const std::string& code) {
-  if (_codes.isAltoKey(code)) {
-    _focus->input()->pacer()->keyDown(_codes.altoKey(code));
-    return true;
-  }
-  if (_codes.isKeysetKey(code)) {
-    _focus->input()->pacer()->keysetKeyDown(_codes.keysetKey(code));
-    return true;
-  }
-  return false;
-}
-
-bool InputDevices_Emscripten::keyUp(const std::string& code) {
-  if (_codes.isAltoKey(code)) {
-    _focus->input()->pacer()->keyUp(_codes.altoKey(code));
-    return true;
-  }
-  if (_codes.isKeysetKey(code)) {
-    _focus->input()->pacer()->keysetKeyUp(_codes.keysetKey(code));
-    return true;
-  }
-  return false;
+  return _input.keyUp(event->code);
 }
 
 EM_BOOL InputDevices_Emscripten::onMouseEvent(int eventType, const EmscriptenMouseEvent* event) {
   if (eventType == EMSCRIPTEN_EVENT_MOUSEMOVE) {
-    _focus->input()->mouseMoved(event->movementX, event->movementY);
+    _input.mouseMoved(event->movementX, event->movementY);
     return true;
   }
   if (eventType == EMSCRIPTEN_EVENT_MOUSEDOWN) {
-    return mouseDown(event->button, event->altKey);
+    return _input.mouseDown(event->button, event->altKey);
   }
-  return mouseUp(event->button);
-}
-
-bool InputDevices_Emscripten::mouseDown(int button, bool optionKey) {
-  if (!MouseEventButtons::isMouseButton(button)) {
-    return false;
-  }
-  _focus->input()->pacer()->mouseButtonDown(_buttons.press(button, optionKey));
-  return true;
-}
-
-bool InputDevices_Emscripten::mouseUp(int button) {
-  if (!MouseEventButtons::isMouseButton(button)) {
-    return false;
-  }
-  _focus->input()->pacer()->mouseButtonUp(_buttons.release(button));
-  return true;
+  return _input.mouseUp(event->button);
 }
 
 void InputDevices_Emscripten::paste(const std::string& text) {
-  _focus->input()->paste(text);
+  _input.paste(text);
 }

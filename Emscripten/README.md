@@ -42,6 +42,11 @@ This folder is outside `cpp/`, so Babel never converts it.
     through `MouseEventButtons`, in `cpp/InterimHost`.
   - `PasteShortcut`: whether a keydown is the paste shortcut, Cmd+V on an Apple platform (`navigator.platform`),
     Ctrl+V elsewhere, by the V the key types in the user's layout.
+  - `BrowserInput`: a browser's keyboard and mouse events, by their `code`, `key` and `button`, on the Alto a
+    `RoomFocus` focuses: the Alto key or keyset key of a code (`KeyboardEventCodes`), the Alto mouse button of a
+    button (`MouseEventButtons`), a move, a pasted text; each event answers whether it took it, and `isPaste` tells
+    the platform's paste shortcut (`PasteShortcut`), which it leaves to the browser. `InputDevices_Emscripten` hands
+    it the events of the page's element.
   - `MonospaceConsoleText`: a text as one `console.log` format, `%c` and its `%` signs doubled, with the monospace style
     that keeps its columns.
   - `FetchedRunFolder`: the `RunFolder` of the run files the launcher fetched, each named with its folder
