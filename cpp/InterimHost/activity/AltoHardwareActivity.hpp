@@ -59,6 +59,8 @@ public:
 
   int taskCycles(Task task) const;
 
+  bool isShown(Task task) const;
+
   int emulatorMPC() const;
 
   int novaPC() const;

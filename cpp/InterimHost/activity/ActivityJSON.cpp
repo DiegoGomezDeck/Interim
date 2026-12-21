@@ -21,7 +21,7 @@ std::string ActivityJSON::tasks(const AltoHardwareActivity& activity) {
   std::string json;
   for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
     const Task task = (Task) number;
-    if (TaskTitle::isNamed(task) || activity.taskCycles(task) > 0) {
+    if (activity.isShown(task)) {
       json += (json.empty() ? "" : ",") + ActivityJSON::task(activity, task);
     }
   }

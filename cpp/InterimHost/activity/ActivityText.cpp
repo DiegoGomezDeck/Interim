@@ -55,7 +55,7 @@ std::vector<std::string> ActivityText::tasks(const AltoHardwareActivity& activit
   std::vector<std::string> shown;
   for (int number = 0; number < PriorityEncoder::TASK_COUNT; number++) {
     const Task task = (Task) number;
-    if (TaskTitle::isNamed(task) || activity.taskCycles(task) > 0) {
+    if (activity.isShown(task)) {
       shown.push_back(name(task) + " " + grouped(activity.taskCycles(task), CYCLES_DIGITS));
     }
   }

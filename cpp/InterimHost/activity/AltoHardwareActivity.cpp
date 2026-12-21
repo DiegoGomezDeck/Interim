@@ -1,5 +1,6 @@
 #include "AltoHardwareActivity.hpp"
 
+#include "activity/TaskTitle.hpp"
 #include "cpu/PriorityEncoder.hpp"
 
 
@@ -71,6 +72,10 @@ int AltoHardwareActivity::taskCycles(Task task) const {
     return frameCycles() - _tasks.countedCycles();
   }
   return _tasks.cycles(task);
+}
+
+bool AltoHardwareActivity::isShown(Task task) const {
+  return TaskTitle::isNamed(task) || taskCycles(task) > 0;
 }
 
 int AltoHardwareActivity::emulatorMPC() const {
