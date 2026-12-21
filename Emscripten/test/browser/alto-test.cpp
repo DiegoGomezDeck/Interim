@@ -1,4 +1,5 @@
 #include "Interim_Emscripten.hpp"
+#include "Room.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "TestReport.hpp"
@@ -124,7 +125,7 @@ static void checkTheHaltToldOnce(void*) {
 
 static void runAnAltoThatHalts() {
   recordHalts();
-  haltingAlto = new Interim_Emscripten(CANVAS_ID, REFUSING_PROMS, altoIIWithNoPacks());
+  haltingAlto = new Interim_Emscripten(CANVAS_ID, REFUSING_PROMS, Room(altoIIWithNoPacks()));
   haltingAlto->machine()->connect(Task::EMULATOR, &refusing);
   haltingAlto->start();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
@@ -147,7 +148,7 @@ int main() {
   erasePROMs();
   writePROMs(ERASED_PROMS, &erasedPROMs);
   writePROMs(REFUSING_PROMS, &refusingPROMs);
-  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, ERASED_PROMS, altoIIWithNoPacks());
+  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, ERASED_PROMS, Room(altoIIWithNoPacks()));
   alto->start();
   delete alto;
   emscripten_async_call(countFramesAfterTheDeletion, NULL, WAIT_MILLIS);

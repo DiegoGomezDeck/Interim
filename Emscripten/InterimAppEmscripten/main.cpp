@@ -2,6 +2,7 @@
 #include "LauncherRuns_Emscripten.hpp"
 #include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
+#include "Room.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "RunObject_Emscripten.hpp"
@@ -40,7 +41,7 @@ static std::string startAlto(const std::string& promFolder, const std::string& s
                              const val& tridents) {
   forgetAlto();
   try {
-    interim = new Interim_Emscripten(CANVAS_ID, promFolder, runOf(system, controlRAM, hostAddress, disk0Path, disk1Path, emscripten::vecFromJSArray<std::string>(tridents)));
+    interim = new Interim_Emscripten(CANVAS_ID, promFolder, Room(runOf(system, controlRAM, hostAddress, disk0Path, disk1Path, emscripten::vecFromJSArray<std::string>(tridents))));
   }
   catch (const std::exception& failure) {
     forgetAlto();

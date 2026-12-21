@@ -4,22 +4,33 @@
 #include "AudioOutput_Emscripten.hpp"
 #include "InputDevices_Emscripten.hpp"
 #include "InterimMachine_Emscripten.hpp"
-#include "Run.hpp"
+#include "Room.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
+#include "room/FocusableMachine.hpp"
+#include "room/RoomFocus.hpp"
 #include "system/AltoHardware.hpp"
 
+#include <memory>
 #include <string>
+#include <vector>
 
 
 class Interim_Emscripten {
 private:
-  InterimMachine_Emscripten _machine;
-  InputDevices_Emscripten   _input;
-  AudioOutput_Emscripten    _audioOutput;
+  const std::vector<std::unique_ptr<InterimMachine_Emscripten>> _machines;
+  AudioOutput_Emscripten                                        _audioOutput;
+  RoomFocus                                                     _focus;
+  InputDevices_Emscripten                                       _input;
+
+  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::string& canvasID, const std::string& promFolder, const Room& room);
+
+  std::vector<FocusableMachine*> focusableMachines() const;
+
+  const InterimMachine_Emscripten& firstMachine() const;
 
 public:
-  Interim_Emscripten(const std::string& canvasID, const std::string& promFolder, const Run& run);
+  Interim_Emscripten(const std::string& canvasID, const std::string& promFolder, const Room& room);
 
   Interim_Emscripten(const Interim_Emscripten&) = delete;
 
