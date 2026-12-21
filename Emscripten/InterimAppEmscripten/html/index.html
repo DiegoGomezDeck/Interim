@@ -21,11 +21,11 @@
       #runs .thumbnail { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border-bottom: 1px solid var(--border); background: var(--surface-high); color: var(--muted); font-size: 13px; }
       #runs .thumbnail img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: brightness(0.92); }
       #runs .body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 14px 16px 16px; }
+      #runs h2, #runs .description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
       #runs h2 { margin: 0; font-size: 16px; font-weight: 600; }
       #runs h2 a { color: var(--text); }
       #runs h2 a::after { content: ""; position: absolute; inset: 0; }
       #runs .description { color: var(--text); }
-      #runs .help { color: var(--muted); font-size: 13px; }
       #runs .details { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
       #runs .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
       .toggle { display: flex; justify-content: center; margin: 20px 0 0; }
@@ -86,8 +86,8 @@
         link.textContent = run.name;
         title.append(link);
         body.append(title);
-        appendLine(body, "description", run.description);
-        appendLine(body, "help", run.help);
+        var description = appendLine(body, "description", run.description);
+        link.title      = description ? run.name + "\n" + description.textContent : run.name;
         body.append(details(run));
         card.append(thumbnail(saved.includes(run.screenshot) ? run.screenshot : null), body);
         return card;
@@ -129,11 +129,13 @@
       }
 
       function appendLine(body, className, text) {
-        if (text) {
-          var line = element("div", className);
-          Module.showMarkedText(line, text);
-          body.append(line);
+        if (!text) {
+          return null;
         }
+        var line = element("div", className);
+        Module.showMarkedText(line, text);
+        body.append(line);
+        return line;
       }
 
       function fetchRun(file) {

@@ -720,13 +720,13 @@ function packDetail(unit, path) {
 
 function launcherCard({ file, run }, read) {
   const drives = [packDetail(0, run.drive0)].concat(run.drive1 ? [packDetail(1, run.drive1)] : []);
-  return { href: 'alto.html?run=runs/' + file, name: run.name, details: [{ text: read.system, title: null }, { text: read.controlRAM + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null, help: run.help ? run.help.replace(/`/g, '') : null };
+  return { href: 'alto.html?run=runs/' + file, name: run.name, details: [{ text: read.system, title: null }, { text: read.controlRAM + ' control RAM', title: null }].concat(drives), description: run.description ? run.description.replace(/`/g, '') : null };
 }
 
 function launcherCards(page) {
   return page.evaluate(() => Array.from(document.querySelectorAll('#runs > li')).map(card => {
     const shown = selector => card.querySelector(selector) === null ? null : card.querySelector(selector).textContent;
-    return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => ({ text: detail.textContent, title: detail.getAttribute('title') })), description: shown('.description'), help: shown('.help') };
+    return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => ({ text: detail.textContent, title: detail.getAttribute('title') })), description: shown('.description') };
   }));
 }
 
@@ -763,7 +763,7 @@ async function testLauncherListsTheRuns(report, browser, origin) {
         JSON.stringify(shownFirst) === JSON.stringify(first.map(cardOf)), JSON.stringify(shownFirst.map(card => card.href)));
   await showAllRuns(page, runs.length);
   const shown = await launcherCards(page);
-  report.check('app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to the page with run=runs/<file>, its description, its help, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one',
+  report.check('app: the launcher, once it shows all the runs, shows a card for each run file of runs/, in order, titled with its name linked to the page with run=runs/<file>, its description, and small details: its Alto, its control RAM and the file name of each pack, the path relative to restricted/ as its title, drive 1 only when it holds one',
         JSON.stringify(shown) === JSON.stringify(runs.map(cardOf)), JSON.stringify(shown));
   await page.locator('#runs > li .thumbnail >> nth=0').scrollIntoViewIfNeeded();
   const thumbnail = await page.locator('#runs > li .thumbnail >> nth=0').boundingBox();
@@ -1010,7 +1010,7 @@ async function testLauncherSaysWhatIsWrongWithARun(report, browser, origin) {
   await context.close();
 }
 
-async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin) {
+async function testLauncherShowsTheDescriptionButNotTheHelpOfARun(report, browser, origin) {
   const described = { name: 'Described', description: 'What this run is', help: 'Type ? at the Executive.', drive0: null };
   const plain     = { name: 'Plain', drive0: null };
   const context   = await browser.newContext();
@@ -1021,9 +1021,33 @@ async function testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, ori
   await page.route('**/runs/plain.json', servedRun(plain));
   await page.goto(origin + '/app/');
   await page.waitForFunction(() => document.querySelectorAll('#runs > li').length >= 2, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = (await launcherCards(page)).map(line => ({ description: line.description, help: line.help }));
-  report.check('app: the launcher shows the description and the help of a run under its link, and nothing for a run with neither',
-        JSON.stringify(shown) === JSON.stringify([{ description: described.description, help: described.help }, { description: null, help: null }]), JSON.stringify(shown));
+  const shown = await page.evaluate(help => Array.from(document.querySelectorAll('#runs > li')).map(card => ({ description: card.querySelector('.description') === null ? null : card.querySelector('.description').textContent, help: card.textContent.includes(help) })), described.help);
+  report.check('app: the launcher shows the description of a run under its link, and nothing for a run with none, but not its help, which only the page of the run shows',
+        JSON.stringify(shown) === JSON.stringify([{ description: described.description, help: false }, { description: null, help: false }]), JSON.stringify(shown));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+const LONG_NAME = 'A run with a name long enough to take more than two lines in a card of the launcher';
+
+function shownLinesOfTheFirstCard() {
+  const card  = document.querySelector('#runs > li');
+  const lines = element => ({ lines: Math.round(element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)), clipped: element.scrollHeight > element.clientHeight });
+  return { title: lines(card.querySelector('h2')), description: lines(card.querySelector('.description')), tooltip: card.querySelector('h2 a').title };
+}
+
+async function testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report, browser, origin) {
+  const description = committedRuns().find(({ file }) => file === 'animation.json').run.description;
+  const context     = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page        = await context.newPage();
+  const log         = watch(page);
+  await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(['long.json']) }));
+  await page.route('**/runs/long.json', servedRun({ name: LONG_NAME, description, drive0: null }));
+  await page.goto(origin + '/app/');
+  await page.waitForFunction(() => document.querySelector('#runs .description') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = await page.evaluate(shownLinesOfTheFirstCard);
+  report.check('app: the launcher clamps the title and the description of a card to two lines, so the cards of a row are about as tall, and gives the whole title and description as the tooltip of its link',
+        JSON.stringify(shown) === JSON.stringify({ title: { lines: 2, clipped: true }, description: { lines: 2, clipped: true }, tooltip: LONG_NAME + '\n' + description.replace(/`/g, '') }), JSON.stringify(shown));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1049,12 +1073,12 @@ async function testLauncherShowsTheCommandsOfARunInMonospace(report, browser, or
   const page    = await context.newPage();
   const log     = watch(page);
   await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(['marked.json']) }));
-  await page.route('**/runs/marked.json', servedRun({ name: 'Marked', description: MARKED_HELP, help: MARKED_HELP, drive0: null }));
+  await page.route('**/runs/marked.json', servedRun({ name: 'Marked', description: MARKED_HELP, drive0: null }));
   await page.goto(origin + '/app/');
-  await page.waitForFunction(() => document.querySelector('#runs .help') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = [await page.evaluate(shownMarkedText, '#runs .description'), await page.evaluate(shownMarkedText, '#runs .help')];
-  report.check('app: the launcher shows each command of a description or a help, between backticks in the run, in monospace with no backticks, and the rest as plain text, never as HTML',
-        JSON.stringify(shown) === JSON.stringify([expectedMarkedText(), expectedMarkedText()]), JSON.stringify(shown));
+  await page.waitForFunction(() => document.querySelector('#runs .description') !== null, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const shown = await page.evaluate(shownMarkedText, '#runs .description');
+  report.check('app: the launcher shows each command of a description, between backticks in the run, in monospace with no backticks, and the rest as plain text, never as HTML',
+        JSON.stringify(shown) === JSON.stringify(expectedMarkedText()), JSON.stringify(shown));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -2371,7 +2395,8 @@ function independentChecks(browser, origin, long) {
     report => testCommittedRunsMarkTheirCommands(report),
     report => testCommittedRunsGiveTheCommandsTheirHelpNames(report),
     report => testLauncherListsTheRuns(report, browser, origin),
-    report => testLauncherShowsTheDescriptionAndHelpOfARun(report, browser, origin),
+    report => testLauncherShowsTheDescriptionButNotTheHelpOfARun(report, browser, origin),
+    report => testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report, browser, origin),
     report => testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin),
     report => testLauncherShowsEveryRunWhenNoneIsFeatured(report, browser, origin),
     report => testLauncherSaysWhatIsWrongWithAFeatured(report, browser, origin),
