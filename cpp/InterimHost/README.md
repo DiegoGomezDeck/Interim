@@ -122,6 +122,14 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   its own pacer; `isOver()` once every one has halted, so the host stops calling it. A host runs one `MachineTurns`
   for each lane, on its own thread or Web Worker, so Altos with no cable between them run in parallel, while the
   Altos on the room's cable take turns on one.
+- Room locks (`room/`): a host whose lanes run on threads of their own touches a room's Altos from its own thread
+  (input, focus, pointer) only with the room locked. `RoomLock` (interface, a `BasicLockable` for `std::lock_guard`):
+  `LaneLocks` has a `std::mutex` for each lane, which the lane's thread holds while it steps it, and locks them all, in
+  the lanes' order, for the host's thread, so that thread waits at most one frame of each lane; `NoRoomLock` (Null
+  Object) locks nothing, for a room whose Altos all run on the host's thread. `LockedMachineFocus` (Decorator of a
+  `MachineFocus`) and `LockedRoomPointer` (a `Pointer` that moves the pointer of the Alto a `RoomFocus` focuses now)
+  do their work with the room locked. Their tests that start threads are in `cpp/InterimTests/src/host/threads/`,
+  which the web's wasm, with no threads, leaves out.
 - Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
   `RunCatalogue::catalogueFiles` lists run files), each a `RoomJSON` resolved over a `RunCatalogue` by `Room::of`, and
   leaves out, saying why, a room either refuses; the web launcher and the iOS app's list show its rooms before the
