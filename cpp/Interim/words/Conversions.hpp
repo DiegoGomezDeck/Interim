@@ -14,6 +14,8 @@ public:
 
   static unsigned short lowWordOf(long long value);
 
+  static int lowIntOf(long long value);
+
   static int lengthOf(const std::string& text);
 
   static int codeAt(const std::string& text, int index);

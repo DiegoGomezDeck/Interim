@@ -2,6 +2,7 @@
 
 #include "disk/DiskAddress.hpp"
 #include "disk/DiskRecord.hpp"
+#include "words/Conversions.hpp"
 #include "words/Word16.hpp"
 
 #include <stdlib.h>
@@ -325,8 +326,8 @@ void DiskController::sectorPulse(long long skew) {
 }
 
 void DiskController::startWordTimes(long long sinceSectorPulse, long long skew) {
-  _sectorWordTime = sinceSectorPulse / wordNanoseconds();
-  _wordTimesLeft  = (_selectedDrive->model().sectorNanoseconds() - sinceSectorPulse) / wordNanoseconds();
+  _sectorWordTime = Conversions::lowIntOf(sinceSectorPulse / wordNanoseconds());
+  _wordTimesLeft  = Conversions::lowIntOf((_selectedDrive->model().sectorNanoseconds() - sinceSectorPulse) / wordNanoseconds());
   _scheduler->reschedule(&_wordTime, AltoTiming::clockTime(wordNanoseconds()) - skew);
 }
 

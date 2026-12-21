@@ -29,6 +29,12 @@ TEST_CASE("Conversions makes an unsigned short with the low 16 bits of a long lo
   CHECK(Conversions::lowWordOf(-1LL)             == 0xFFFF);
 }
 
+TEST_CASE("Conversions makes an int with the low 32 bits of a long long, the whole value when it fits") {
+  CHECK(Conversions::lowIntOf(359LL)         == 359);
+  CHECK(Conversions::lowIntOf(-1LL)          == -1);
+  CHECK(Conversions::lowIntOf(0x100000005LL) == 5);
+}
+
 TEST_CASE("Conversions gives the length of a text as an int and the code of each of its characters, from 0 to 255") {
   const std::string text = "A\xE9";
   CHECK(Conversions::lengthOf(text)  == 2);
