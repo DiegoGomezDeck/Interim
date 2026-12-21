@@ -38,7 +38,6 @@ private:
   static const long long      DISK_WORD_NANOSECONDS    = SECTOR_NANOSECONDS / 1120;
   static const int            OUTPUT_WAKEUP_WORDS      = 12;
   static const int            INPUT_WAKEUP_WORDS       = 4;
-  static const int            ECC_WORDS                = 4;
   static const int            ALWAYS_COMPARED_WORDS    = 2;
   static const unsigned short WAIT_FOR_SECTOR          = 0100000;
   static const unsigned short TAG_ENABLE               = 010000;
@@ -110,6 +109,10 @@ private:
 
   void executeControl(unsigned short tag);
 
+  int writeGapWords() const;
+
+  int wordsToCount(int gapWords) const;
+
   void takeData(unsigned short word);
 
   void startWrite();
@@ -131,6 +134,10 @@ private:
   void updateInputWakeup();
 
 public:
+  static const int ECC_WORDS             = 4;
+  static const int FIRST_WRITE_GAP_WORDS = 22;
+  static const int NEXT_WRITE_GAP_WORDS  = 7;
+
   TridentController(Scheduler* scheduler, PriorityEncoder* wakeups);
 
   ~TridentController();

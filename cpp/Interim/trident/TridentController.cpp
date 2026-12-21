@@ -157,9 +157,9 @@ void TridentController::loadData(unsigned short word) {
 }
 
 void TridentController::startOutput() {
-  if (!_outputHeld && !_writeStarted && _output.count() == 1) {
+  if (!_outputHeld && !_writeStarted && _output.count() == 1 && !_scheduler->isWaiting(&_outputWordTime)) {
     _outputWordTime.connect(this);
-    _scheduler->reschedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
+    _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
   }
 }
 
@@ -175,8 +175,9 @@ void TridentController::outputWordTime(long long skew) {
     endWrite();
     return;
   }
-  const bool           isTag = _output.isTag();
-  const unsigned short word  = _output.take();
+  const bool           wasWriting = _writing;
+  const bool           isTag      = _output.isTag();
+  const unsigned short word       = _output.take();
   if (!isTag) {
     takeData(word);
   } else if (!_reading && !_writing) {
@@ -185,10 +186,22 @@ void TridentController::outputWordTime(long long skew) {
   if (_output.isEmpty()) {
     _waitingForEmpty = false;
   }
-  if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
+  if (!wasWriting && _writing) {
+    _scheduler->schedule(&_outputWordTime, wordsToCount(writeGapWords()) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+  } else if (wasWriting && !_writing) {
+    _scheduler->schedule(&_outputWordTime, wordsToCount(ECC_WORDS) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
+  } else if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
     _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
   }
   updateOutputWakeup();
+}
+
+int TridentController::writeGapWords() const {
+  return _record == 0 ? FIRST_WRITE_GAP_WORDS : NEXT_WRITE_GAP_WORDS;
+}
+
+int TridentController::wordsToCount(int gapWords) const {
+  return gapWords + 1;
 }
 
 void TridentController::takeData(unsigned short word) {

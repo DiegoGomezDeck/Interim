@@ -643,17 +643,61 @@ TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 
   controller.loadData(0123);
   controller.loadData(0456);
   controller.loadTag(SET_HEAD | 3);
-  runUntil(scheduler, wordCycle(5) - 1);
+  const int gap = TridentController::FIRST_WRITE_GAP_WORDS;
+  runUntil(scheduler, wordCycle(gap + 5) - 1);
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0);
   scheduler.cycle();
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0123);
-  runUntil(scheduler, wordCycle(6) - 1);
+  runUntil(scheduler, wordCycle(gap + 6) - 1);
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0);
   scheduler.cycle();
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0456);
-  run(scheduler, WORD_CYCLES);
+  run(scheduler, (TridentController::ECC_WORDS + 1) * WORD_CYCLES);
   CHECK(controller.drive(0)->head() == 3);
   CHECK(controller.status() == 1);
+}
+
+static void loadWrite(TridentController& controller, int words, unsigned short first) {
+  controller.loadTag(CONTROL | WRITE);
+  controller.loadData(Word16::fromInt(words + 1));
+  controller.loadData(START_BIT);
+  for (int word = 0; word < words; word++) {
+    controller.loadData(Word16::fromInt(first + word));
+  }
+}
+
+static void checkWrittenAt(Scheduler& scheduler, TridentPackFake& pack, DiskRecord record, unsigned short word, int tick) {
+  runUntil(scheduler, wordCycle(tick) - 1);
+  CHECK(pack.read(0, 0, 1, record, 0) == 0);
+  scheduler.cycle();
+  CHECK(pack.read(0, 0, 1, record, 0) == word);
+}
+
+TEST_CASE("TridentController's Write of a sector's first block holds the words after the Control tag in its output FIFO for the gap the timing PROM gives the first block, then takes the count, then the start bit, and writes the first data word the tick after (TriCon schematic sheet 9: word counter 29A-32A reset by -TAG'EN, comparator 43A against PROM 54A addressed by WRITE and latch 55C, CONT'EN 72B; Trident memo section 5 'words lost for the 1st block')") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  loadWrite(controller, 2, 0123);
+  checkWrittenAt(scheduler, pack, DiskRecord::HEADER, 0123, 1 + TridentController::FIRST_WRITE_GAP_WORDS + 1 + 1 + 1);
+}
+
+TEST_CASE("TridentController's Write of a later block takes its Control tag the tick after the ECC words of the block before, and holds the words after it for the gap the timing PROM gives the later blocks (TriCon schematic sheet 9: ECC'SH, then CONT'EN takes the next tag; Trident memo section 5 'words lost for successive blocks')") {
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(TridentGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  loadWrite(controller, 2, 0123);
+  loadWrite(controller, 1, 0456);
+  const int lastHeaderWord = 1 + TridentController::FIRST_WRITE_GAP_WORDS + 1 + 1 + 2;
+  const int labelTag       = lastHeaderWord + TridentController::ECC_WORDS + 1;
+  checkWrittenAt(scheduler, pack, DiskRecord::LABEL, 0456, labelTag + TridentController::NEXT_WRITE_GAP_WORDS + 1 + 1 + 1);
 }
 
 TEST_CASE("TridentController raises Output Late when its output FIFO is empty at a word it must write, and ends the write (Trident memo section 4 bit 7; TriConBody.mu WABORT 'write data-late')") {
@@ -668,7 +712,7 @@ TEST_CASE("TridentController raises Output Late when its output FIFO is empty at
   controller.loadData(3);
   controller.loadData(START_BIT);
   controller.loadData(0123);
-  runUntil(scheduler, wordCycle(5) - 1);
+  runUntil(scheduler, wordCycle(TridentController::FIRST_WRITE_GAP_WORDS + 5) - 1);
   CHECK((controller.status() & OUTPUT_LATE) == 0);
   scheduler.cycle();
   CHECK((controller.status() & OUTPUT_LATE) == OUTPUT_LATE);
@@ -934,7 +978,7 @@ TEST_CASE("TridentController restored from a snapshot taken in the middle of a W
   saved.controller.loadData(START_BIT);
   saved.controller.loadData(sectorWord(0, 0));
   saved.controller.loadData(sectorWord(0, 1));
-  runUntil(saved.scheduler, pulseCycle(1) + 3 * WORD_CYCLES + WORD_CYCLES);
+  runUntil(saved.scheduler, pulseCycle(1) + (TridentController::FIRST_WRITE_GAP_WORDS + 4) * WORD_CYCLES);
   REQUIRE(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 0) == sectorWord(0, 0));
   REQUIRE(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 1) == 0);
   SnapshotCopy::copy(saved, &restored);

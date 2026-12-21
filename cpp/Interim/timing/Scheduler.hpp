@@ -13,8 +13,6 @@ private:
   long long       _now;
   ScheduledEvent* _first;
 
-  bool isWaiting(const ScheduledEvent* event) const;
-
   void insert(ScheduledEvent* event);
 
   void remove(ScheduledEvent* event);
@@ -33,6 +31,8 @@ public:
   void reschedule(ScheduledEvent* event, long long delay);
 
   void postpone(ScheduledEvent* event, long long delay);
+
+  bool isWaiting(const ScheduledEvent* event) const;
 
   void cycle();
 
