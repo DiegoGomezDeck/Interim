@@ -134,7 +134,7 @@ the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all
 the click's release, even when Option is let go first. The Mouse panel beside the screen says so for every run.
 
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
-`PacedInput` (in `cpp/InterimHost`) of the focused Alto, which its `InterimSession` elapses by each frame's cycles. The Alto has no input latches: software reads UTILIN (177030B)
+`PacedInput` (in `cpp/InterimHost`) of the focused Alto, which its `InterimSession` elapses by each frame's cycles. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
 button or a keyset key six, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic

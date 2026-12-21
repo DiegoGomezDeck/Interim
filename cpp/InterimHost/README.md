@@ -77,7 +77,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   the `MouseButton` each press chose, so the release lets go of that same button; the web and iOS hosts both press
   through it),
   `MouseFollower` (moves the mouse to a point of the screen from where `MouseLocation` reads it, MOUSEX and MOUSEY),
-  `HostPointer` (a pointer with a place of its own, as iPadOS's, that shares the mouse with a finger).
+  `Pointer` (interface: `moveTo` and `yieldMouse`), `HostPointer` (a `Pointer` with a place of its own, as iPadOS's, that
+  shares the mouse with a finger), `NoPointer` (Null Object: a `Pointer` that moves no mouse).
 - Sound (`audio/`): `StampedSample`, `AudioSampleQueue`, `PlaybackClock`, `ResamplingAudioSink`, and `LockedAudioSink` (Proxy:
   the emulator's thread writes a `ResamplingAudioSink` and an audio device's thread renders it, in the blocks the
   device asks for, one at a time), for a host whose device pulls its frames on a thread of its own, as iOS's
@@ -86,14 +87,15 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   for the web panel) and `ActivityText` (the same frame as `InfoLine`s for the iOS info: running or halted, the cycles
   of each task, four a line, the emulator's MPC and the Nova PC, each drive's lit lights and heads, the DAC's samples).
 - Room (`room/`): `FocusableMachine`, what the focus of a room needs of each of its Altos: the `PacedInput` a host's
-  input goes to and the `AudioSink` it is heard through; `InterimSession` is one. `RoomFocus` holds which Alto of a room
+  input goes to, the `Pointer` that moves its mouse and the `AudioSink` it is heard through; `InterimSession` is one. `RoomFocus` holds which Alto of a room
   is focused: in the overview none is, and the host's `input()` goes to `NoMachine` (Null Object), whose
-  `PacedInput` no Alto reads, and no Alto is heard; `focus(machine)`, the Alto's index in the room, gives the host's
-  `input()` to that Alto only and connects the host's audio sink to it, the only Alto heard; the Alto it focused before
-  is connected to a `NoAudioSink`, silent. `overview()` silences the focused Alto and gives the host's input to
-  `NoMachine` again. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
+  `PacedInput` no Alto reads, its `pointer()` is a `NoPointer`, and no Alto is heard; `focus(machine)`, the Alto's index in the room, gives the host's
+  `input()` and `pointer()` to that Alto only and connects the host's audio sink to it, the only Alto heard; the Alto it focused before
+  is connected to a `NoAudioSink`, silent, and its `InputPacer` releases every key, mouse button and keyset key the
+  host held down on it (`releaseAll`), as if its keyboard and mouse were unplugged. `overview()` silences the focused Alto and gives the host's input to
+  `NoMachine` again, releasing what the host held down on the focused Alto. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
-  focused Alto's `input()` at each event.
+  focused Alto's `input()` at each event; the iPad's `PointerMouse` moves the `RoomFocus`'s `pointer()`.
 - Room layout (`room/`, geometry): `RoomLayout` (interface) gives a host the frame of each Alto
   of a room on its page and the Alto a tap or a click is on, none in a gap. `OverviewLayout` shows every Alto in a
   `ScreenGrid` on the whole page; `FocusLayout` shows the focused Alto as big as the page allows and the others as

@@ -120,7 +120,8 @@ Choosing a room starts every Alto in it, each with its own screen, placed by `Ro
 - A tap on an Alto focuses it: big, the others as live thumbnails in a strip, along the right of a page wider than
   tall, along the bottom of any other. A tap on a thumbnail moves the focus there. The fingers, the iPad's pointer, the
   keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow its screen, `RoomFocus` gives
-  it the input and the sound), and the right panel shows its info and Type its commands.
+  it the input, the pointer and the sound), and the right panel shows its info and Type its commands. The Alto that
+  loses the focus has every key and button held on it released.
 - Overview, under Runs in the right panel of a room, goes back to the overview; a pinch on the focused screen still
   toggles its pixel-perfect size, as for a run.
 
@@ -168,7 +169,7 @@ only, as the mouse buttons: a click of the iPad's pointer presses none.
 A USB or Bluetooth mouse works the Alto's. Its buttons come from GameController (`HardwareMouse`): the left one is RED,
 the middle one YELLOW and the right one BLUE; Option and the left button is YELLOW too, for a mouse with no middle
 button, as on the web (`MouseEventButtons`). Its moves come from iPadOS's pointer, which the app never asks to lock: the Alto's mouse follows it by moves of
-its own (`PointerMouse`, over `HostPointer`) on all the page, also past the screen's edges and over the panels, and the
+its own (`PointerMouse`, over the focused Alto's `Pointer`, which `RoomFocus` gives, none in a room's overview) on all the page, also past the screen's edges and over the panels, and the
 pointer is hidden over the screen. Only fingers swipe the panels in from the edges, so a drag
 of the mouse from an edge is the Alto's.
 
