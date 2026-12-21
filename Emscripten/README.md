@@ -70,19 +70,28 @@ This folder is outside `cpp/`, so Babel never converts it.
     its index in the room and passes it first to `Module.onAltoSpeed`, `onAltoActivity`, `onAltoPagePrinted` and
     `onAltoHalted`, and its halt stops only it; a `FocusableMachine`), `Interim_Emscripten` (the Facade a page starts
     with a `Room`, the id of the element its input listens on and one canvas id for each Alto: `alto.html`'s run as a
-    room of one on its one canvas, `room.html`'s room one canvas an Alto; one `InterimMachine_Emscripten` for each
-    machine of the room, those that have not halted stepped from the browser's main loop, which it cancels once every
-    Alto has halted, and the host's audio
+    room of one on its one canvas; one `InterimMachine_Emscripten` for each machine of the room, those that have not
+    halted stepped through `MachineTurns` from the browser's main loop, which it cancels once every Alto has halted,
+    and the host's audio
     output and input, which a `RoomFocus` gives to the focused Alto). `InputDevices_Emscripten` asks the `RoomFocus` for the focused Alto's `PacedInput` at each event and
     hands a mousemove's movement to its `MouseHand` (`cpp/InterimHost`), which turns the core's `AIMMouse` count by
-    count as the session runs the Alto through it.
+    count as the session runs the Alto through it. A machine shows its frames on the `MachineDisplay` its
+    `MachineDisplays` (Abstract Factory) makes: `CanvasDisplays_Emscripten`, a `Display_Emscripten` on its canvas, or,
+    in a Web Worker, `PostedDisplays_Emscripten`, a `PostedDisplay_Emscripten` that posts each frame to the page.
+  - `RoomPage_Emscripten` (`room.html`'s room: its `RoomView`, its lanes, the page's speaker, a `MachineFocus` that
+    tells the page which Alto is focused) and `LaneWorker_Emscripten` (the Facade of one lane of a room in a Web
+    Worker: its machines, a `RoomFocus` over them whose speaker is an `AudioSampleBatch`, their `BrowserInput`, their
+    `MachineTurns` stepped from the Worker's main loop, and the cycles and sound it posts to the page each frame); see
+    "Rooms".
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`; for `room.html` `readRoom`, a room file read by `RoomJSON`
-  as its name, description, runs and labels, or its `problem`, `startRoom`, which starts the room's Altos with a
-  `RoomView` over its `RoomFocus`, `roomFrames`, `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused` (-1 in the
-  overview) and `roomCycles`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
+  as its name, description, runs and labels, or its `problem`, `startRoom`, which shows the room with a `RoomView`
+  over a `RoomPage_Emscripten`, `roomLanes`, `roomFrames`, `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused`
+  (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
+  `startLane`, which starts one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
+  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved` and `lanePaste`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
   and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
   `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message
-  to the console), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
+  to the console, on a page, not in a Worker), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
   `html/alto.html` (the page that runs the Alto; its canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   until the first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around it is
   plain black, so no dither blurs the edges of the Alto screen), `html/interim.css` (the dark look both pages share, the launcher on the
@@ -94,7 +103,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon), `html/runs/` (the run
-  files) and `html/rooms/` (the room files) and `html/room.html` (the page of a room, see "Rooms"); the build writes
+  files) and `html/rooms/` (the room files) and `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build writes
   `runs/index.json` and `rooms/index.json` with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames, one whose Alto halts tells the page once and requests no more, and in a room of two the second Alto runs on after the first halts). `test/run-tests.js` runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
@@ -111,7 +120,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher, its rooms before its runs and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, a click focusing an Alto and the Overview button going back, the problem of a wrong room), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks four at a time, each in its own browser context (`INTERIM_CONCURRENT_CHECKS` sets
@@ -345,9 +354,42 @@ The PROMs of every kind of Alto go in one folder, `/proms`: the names of the Alt
 its own. Each pack goes at its run's path in MEMFS (`/` + the path relative to `restricted/`), so the paths of every
 run of the room resolve unchanged.
 
-The Altos of a room run on the browser's one thread: a room of two runs a little below real time (0.91..0.97×
-measured in headless Chrome), a room of three well below it (0.53..0.92× for each Alto of `smalltalks.json`, measured
-in headless Chrome); threads for rooms are a later step.
+The Altos of a room run in Web Workers, one for each lane of the room (`Room::lanes()`, `cpp/InterimShared`): an Alto
+with no cable, every machine of today's rooms, has a lane, and so a Worker, of its own, with its own pacer, so each
+Alto runs at real time as long as the device has a core for it; the Altos on the room's cable, when a room says a
+`hostAddress`, share one lane, and one Worker runs them in turns (`MachineTurns`, `cpp/InterimHost`). Measured in
+headless Chrome on 4 cores, over the first 60 s: `music-xmsmall.json` 1.00× for both Altos (0.93× on the page's one
+thread before), `smalltalks.json` 1.00× for each of the three (0.67× before). A room of more Altos than the device
+has cores falls below real time again, each Alto on its own, and its masthead shows it in red.
+
+- The page (`main.cpp`'s `startRoom`, a `RoomPage_Emscripten`) keeps the `RoomView`, the room's `lanes()` and the
+  speaker; it runs no Alto. For each lane it starts a `room-worker.js` and posts it the room, its runs, the lane's
+  index, the focused Alto, the PROMs and the packs, copied into the Worker's own MEMFS.
+- Each Worker loads its own `InterimAppEmscripten.js` and wasm instance (the same files, cached) and starts its lane
+  (`startLane`, a `LaneWorker_Emscripten`): an `InterimMachine_Emscripten` for each machine of the lane, stepped
+  through `MachineTurns` from the Worker's own main loop (`requestAnimationFrame` where the Worker has it, else
+  Emscripten's timer).
+- Frames (`PostedDisplay_Emscripten`, the `MachineDisplays` of the Worker): at the end of a frame the machine paints
+  its screen as RGBA into an `ArrayBuffer` and posts it to the page as a transferable, so no copy crosses threads; the
+  page puts it on the machine's canvas and posts the buffer back. Each machine has two buffers: when neither is back,
+  the Worker skips painting that frame, so frames go no faster than the page draws them, at the display's rate. No
+  `SharedArrayBuffer`, so the page needs no COOP/COEP headers.
+- Input: the page listens on `#roomScreens` as `InputDevices_Emscripten` does on `alto.html`, takes (prevents the
+  browser's default of) what an Alto takes (`takesKey`, `takesMouseButton`, never the paste shortcut,
+  `isPasteShortcut`) and posts each key, button, move and paste to the Worker of the focused Alto, whose
+  `BrowserInput` gives it to that Alto through the Worker's `RoomFocus`. A click that focuses posts the focus to
+  every Worker (`MachineFocus`: the page's `RoomView` tells `Module.onRoomFocus`); the Worker of the Alto that loses
+  it releases what the host held down on it.
+- Sound: only the focused Alto is heard. The Worker's `RoomFocus` connects an `AudioSampleBatch` to its focused Alto
+  only; at the end of each frame the Worker posts the batch (cycles and words) to the page, which writes it into its
+  own `ResamplingAudioSink` (`playRoomSound`) and counts the samples of each Alto in `window.interimSoundSamples`.
+- Speed, activity, halts and printed pages: each machine calls `Module.onAltoSpeed`, `onAltoActivity`,
+  `onAltoHalted` and `onAltoPagePrinted` in its Worker, as on the page; `room-worker.js` posts them, and the page calls
+  its own with the same arguments. The Worker posts each machine's cycles every frame (`Module.roomCycles` on the
+  page).
+
+`alto.html` is unchanged: a run is a room of one Alto, run on the page's thread by `Interim_Emscripten`, whose
+`MachineTurns` steps its one Alto from the browser's main loop.
 
 ### Open run…, From my computer… and resets
 
@@ -455,7 +497,8 @@ the DAC to an `AudioOutput_Emscripten` through its counter and with the Alto's c
   (`render(frames)`) and copies it from `HEAPF32`. Browsers start an `AudioContext` only after a user gesture: the
   page starts the Alto by itself, so a `pointerdown` or `keydown` anywhere in the page resumes it.
 - The node runs on the main thread, with the emulator, between its frames: no shared memory, no locks, no
-  cross-origin isolation headers. An `AudioWorklet` would run on the audio thread and need a `SharedArrayBuffer` ring
+  cross-origin isolation headers. A room's Altos run in Web Workers (see "Rooms"): the Worker of the focused Alto
+  posts its samples to the page, which writes them into its own `ResamplingAudioSink` on the main thread. An `AudioWorklet` would run on the audio thread and need a `SharedArrayBuffer` ring
   (COOP/COEP headers) or messages; `ScriptProcessorNode` is deprecated but every browser still plays it.
 
 Why the queue and the resampling are in the host, not in the core (`cpp/Interim/audio`): the core emulates the Alto
