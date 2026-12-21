@@ -80,6 +80,10 @@ static int readWordCycle(int word) {
   return wordCycle(1 + firstGapWords() + 1 + 1 + word);
 }
 
+static int labelWordCycle(int word) {
+  return wordCycle(blockWords(firstGapWords(), 2) + 1 + nextGapWords() + 1 + 1 + word);
+}
+
 TEST_CASE("TridentController's STARTF with SIO bit 10 (40B) sets Run-Enable and wakes the output task once, to report status with no sector pulses (Trident memo section 4; manual appendix C)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
@@ -625,11 +629,14 @@ TEST_CASE("TridentController raises Input Late when a word comes with its input 
   controller.reset();
   controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
-  controller.loadData(14);
-  runUntil(scheduler, readWordCycle(16));
-  CHECK(controller.inputCount() == 16);
+  controller.loadData(3);
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(11);
+  while (controller.inputCount() < 16) {
+    scheduler.cycle();
+  }
   CHECK((controller.status() & INPUT_LATE) == 0);
-  runUntil(scheduler, readWordCycle(17));
+  run(scheduler, WORD_CYCLES + 1);
   CHECK(controller.inputCount() == 16);
   CHECK((controller.status() & INPUT_LATE) == INPUT_LATE);
   CHECK(controller.takeInput() == 0123);
@@ -660,9 +667,11 @@ TEST_CASE("TridentController's RESET empties the input FIFO, taking the input ta
   controller.reset();
   controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
-  controller.loadData(14);
+  controller.loadData(3);
   controller.loadData(0124);
-  runUntil(scheduler, readWordCycle(17));
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(11);
+  runUntil(scheduler, labelWordCycle(12));
   CHECK((controller.status() & (INPUT_LATE | COMPARE_ERROR)) == (INPUT_LATE | COMPARE_ERROR));
   controller.resetInputAndErrors();
   CHECK(controller.inputCount() == 0);
@@ -857,9 +866,11 @@ TEST_CASE("TridentController holds Input Late and Compare Error cleared and its 
   controller.reset();
   controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
-  controller.loadData(14);
+  controller.loadData(3);
   controller.loadData(0124);
-  runUntil(scheduler, readWordCycle(17));
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(11);
+  runUntil(scheduler, labelWordCycle(12));
   CHECK((controller.status() & (INPUT_LATE | COMPARE_ERROR)) == (INPUT_LATE | COMPARE_ERROR));
   controller.startf(RUN_ENABLE_OFF);
   CHECK(controller.inputCount() == 0);
@@ -1048,8 +1059,10 @@ TEST_CASE("TridentController restored from a snapshot has the errors it was save
   TridentRig overflow;
   TridentRig overflowRestored;
   late.controller.loadTag(CONTROL | READ);
-  late.controller.loadData(14);
-  runUntil(late.scheduler, pulseCycle(1) + WORD_CYCLES + 17 * WORD_CYCLES);
+  late.controller.loadData(3);
+  late.controller.loadTag(CONTROL | READ);
+  late.controller.loadData(11);
+  runUntil(late.scheduler, labelWordCycle(12));
   REQUIRE((late.controller.status() & INPUT_LATE) == INPUT_LATE);
   overflow.controller.loadTag(CONTROL | WRITE);
   overflow.controller.loadData(3);
