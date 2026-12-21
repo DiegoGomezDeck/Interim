@@ -1,8 +1,10 @@
+#import "PlacedInPage.h"
+
 #import <UIKit/UIKit.h>
 
 class AltoScreen;
 
-@interface AltoScreenView : UIView
+@interface AltoScreenView : UIView <PlacedInPage>
 
 @property(nonatomic, readonly) CALayer* screenLayer;
 @property(nonatomic, readonly) CGFloat  altoPointsPerPoint;
@@ -20,7 +22,5 @@ class AltoScreen;
 - (void)showPixelPerfect;
 
 - (void)showAntialiased;
-
-- (CGRect)frameInPage:(CGRect)page free:(CGRect)free;
 
 @end

@@ -1,3 +1,5 @@
+#import "PlacedInPage.h"
+
 #import <UIKit/UIKit.h>
 
 @class AltoScreenView;
@@ -11,7 +13,7 @@ class RoomView;
 
 @end
 
-@interface RoomScreensView : UIView
+@interface RoomScreensView : UIView <PlacedInPage>
 
 @property(nonatomic, weak) id<RoomScreensViewDelegate> delegate;
 
@@ -26,7 +28,5 @@ class RoomView;
 - (void)tapAt:(CGPoint)point;
 
 - (void)showOverview;
-
-- (CGRect)frameInPage:(CGRect)page free:(CGRect)free;
 
 @end

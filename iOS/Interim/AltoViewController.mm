@@ -29,7 +29,7 @@ static NSString* stringOf(const std::string& text) {
 @end
 
 @implementation AltoViewController {
-  AltoScreenView*         _screenView;
+  UIView<PlacedInPage>*   _screen;
   InputDevices_iOS*       _input;
   HardwareMouse*          _mouse;
   TouchMouse*             _touchMouse;
@@ -46,7 +46,7 @@ static NSString* stringOf(const std::string& text) {
 - (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView input:(InputDevices_iOS*)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
-    _screenView   = screenView;
+    _screen       = screenView;
     _input        = input;
     _mouse        = [[HardwareMouse alloc] initWithListener:self];
     _touchMouse   = [[TouchMouse alloc] initWithScreenView:screenView input:input];
@@ -64,7 +64,7 @@ static NSString* stringOf(const std::string& text) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   self.view.backgroundColor = UIColor.blackColor;
-  [self.view addSubview:_screenView];
+  [self.view addSubview:_screen];
   _panels = [[EdgePanelsController alloc] initWithPage:self.view];
   const PanelThicknesses thicknesses = [self panelThicknesses];
   [_panels addOverlayPanel:_rightPanel atEdge:Edge::RIGHT thickness:thicknesses.rightPanel()];
@@ -79,7 +79,7 @@ static NSString* stringOf(const std::string& text) {
 - (void)viewDidLayoutSubviews {
   [super viewDidLayoutSubviews];
   [self fitThePanelsToThePage];
-  _screenView.frame = [_screenView frameInPage:_panels.pageRect free:_panels.freeRect];
+  _screen.frame = [_screen frameInPage:_panels.pageRect free:_panels.freeRect];
 }
 
 - (void)fitThePanelsToThePage {
