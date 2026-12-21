@@ -1,0 +1,26 @@
+#ifndef OverviewLayout_hpp
+#define OverviewLayout_hpp
+
+#include "panels/PagePoint.hpp"
+#include "panels/PageRect.hpp"
+#include "panels/PageSize.hpp"
+#include "room/ScreenGrid.hpp"
+
+#include <optional>
+
+
+class OverviewLayout {
+private:
+  const ScreenGrid _grid;
+
+public:
+  OverviewLayout(const PageRect& page, int machines, const PageSize& alto, double gap);
+
+  PageRect frameOf(int machine) const;
+
+  std::optional<int> machineAt(const PagePoint& point) const;
+
+};
+
+
+#endif
