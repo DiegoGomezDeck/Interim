@@ -1,5 +1,6 @@
 #import "InputDevices_iOS.hpp"
 #import "InputDevicesComparison.hpp"
+#import "RoomOfOneFake.hpp"
 
 #import <UIKit/UIKit.h>
 #import <XCTest/XCTest.h>
@@ -15,7 +16,8 @@
 - (void)testHoldsAnAltoKeyDownUntilItsUsageIsReleased {
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   XCTAssertTrue(input.keyDown(UIKeyboardHIDUsageKeyboardA));
   XCTAssertTrue(paced.pacer()->isAnyKeyDown());
   XCTAssertTrue(input.keyUp(UIKeyboardHIDUsageKeyboardA));
@@ -25,7 +27,8 @@
 - (void)testHoldsAnAltoKeyItsListenerIsToldIsDownUntilItIsToldItIsUp {
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   AltoKeyListener* listener = &input;
   listener->altoKeyDown(AltoKey::BLANK_TOP);
   XCTAssertTrue(paced.pacer()->isAnyKeyDown());
@@ -38,7 +41,8 @@
   InputDevices     keyDown;
   InputDevices     allUp;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   KeysetListener*  listener = &input;
   keyDown.keysetKeyDown(KeysetKey::KEY_2);
   listener->keysetKeyDown(KeysetKey::KEY_2);
@@ -52,7 +56,8 @@
 - (void)testTakesTheKeysetKeys {
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   XCTAssertTrue(input.keyDown(UIKeyboardHIDUsageKeyboardF5));
   XCTAssertTrue(input.keyUp(UIKeyboardHIDUsageKeyboardF5));
 }
@@ -60,7 +65,8 @@
 - (void)testLeavesTheKeysTheAltoLacksToTheSystem {
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   XCTAssertFalse(input.keyDown(UIKeyboardHIDUsageKeyboardLeftGUI));
   XCTAssertFalse(input.keyUp(UIKeyboardHIDUsageKeyboardLeftGUI));
 }
@@ -68,7 +74,8 @@
 - (void)testLeavesTheKeysPressedWhileCommandIsHeldToTheSystemForItsShortcuts {
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   input.keyDown(UIKeyboardHIDUsageKeyboardRightGUI);
   XCTAssertFalse(input.keyDown(UIKeyboardHIDUsageKeyboardV));
   XCTAssertFalse(paced.pacer()->isAnyKeyDown());
@@ -80,7 +87,8 @@
   InputDevices     devices;
   InputDevices     expected;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   input.paste("a");
   paced.elapse((int) InputPacer::HOLD_CYCLES);
   expected.keyDown(AltoKey::A);

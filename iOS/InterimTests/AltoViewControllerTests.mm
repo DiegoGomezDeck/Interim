@@ -11,6 +11,7 @@
 #import "KeysetView.h"
 #import "MouseButtonsView.h"
 #import "RightPanelView.h"
+#import "RoomOfOneFake.hpp"
 
 #import <XCTest/XCTest.h>
 
@@ -68,6 +69,7 @@ static Run blankRun() {
   AltoScreenFake                    _screen;
   InputDevices                      _devices;
   std::unique_ptr<PacedInput>       _paced;
+  std::unique_ptr<RoomOfOneFake>    _room;
   std::unique_ptr<InputDevices_iOS> _input;
   AltoScreenView*                   _screenView;
   InfoView*                         _panelInfoView;
@@ -79,7 +81,8 @@ static Run blankRun() {
 
 - (void)setUp {
   _paced         = std::make_unique<PacedInput>(&_devices);
-  _input         = std::make_unique<InputDevices_iOS>(_paced.get());
+  _room          = std::make_unique<RoomOfOneFake>(_paced.get());
+  _input         = std::make_unique<InputDevices_iOS>(_room->focus());
   _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
   _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];
   _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];

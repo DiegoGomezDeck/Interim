@@ -1,8 +1,8 @@
 #import "InputDevices_iOS.hpp"
 
 
-InputDevices_iOS::InputDevices_iOS(PacedInput* input) :
-  _input(input),
+InputDevices_iOS::InputDevices_iOS(RoomFocus* focus) :
+  _input(focus->input()),
   _codes(),
   _optionsDown(),
   _commandsDown(),

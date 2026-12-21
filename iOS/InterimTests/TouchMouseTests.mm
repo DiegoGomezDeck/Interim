@@ -1,6 +1,7 @@
 #import "AltoScreenView.h"
 #import "InputDevicesComparison.hpp"
 #import "InputDevices_iOS.hpp"
+#import "RoomOfOneFake.hpp"
 #import "TouchMouse.h"
 
 #import <XCTest/XCTest.h>
@@ -56,6 +57,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
   InputDevices                       _devices;
   std::unique_ptr<FrameBufferScreen> _screen;
   std::unique_ptr<PacedInput>        _paced;
+  std::unique_ptr<RoomOfOneFake>     _room;
   std::unique_ptr<InputDevices_iOS>  _input;
   AltoScreenView*                    _screenView;
   TouchMouse*                        _mouse;
@@ -64,7 +66,8 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
 - (void)setUp {
   _screen           = std::make_unique<FrameBufferScreen>(&_frame);
   _paced            = std::make_unique<PacedInput>(&_devices);
-  _input            = std::make_unique<InputDevices_iOS>(_paced.get());
+  _room             = std::make_unique<RoomOfOneFake>(_paced.get());
+  _input            = std::make_unique<InputDevices_iOS>(_room->focus());
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _screenView.frame = TWICE_THE_ALTO_SCREEN;
   [_screenView layoutIfNeeded];

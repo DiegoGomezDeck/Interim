@@ -8,6 +8,7 @@
 #include "panels/AltoKeyListener.hpp"
 #include "panels/KeysetListener.hpp"
 #include "panels/MouseButtonListener.hpp"
+#include "room/RoomFocus.hpp"
 
 #include <set>
 #include <string>
@@ -31,7 +32,7 @@ private:
   static int takeWholePoints(double* owed);
 
 public:
-  explicit InputDevices_iOS(PacedInput* input);
+  explicit InputDevices_iOS(RoomFocus* focus);
 
   bool keyDown(int usage);
 

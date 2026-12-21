@@ -1,4 +1,5 @@
 #import "InputDevices_iOS.hpp"
+#import "RoomOfOneFake.hpp"
 
 #import "InputDevicesComparison.hpp"
 
@@ -20,7 +21,8 @@
   PacedInput       expectedPaced(&expected);
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   expectedPaced.mouseMoved(3, -2);
   input.mouseMoved(3, -2);
   input.handOverMotion();
@@ -32,7 +34,8 @@
   PacedInput       expectedPaced(&expected);
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   expectedPaced.mouseMoved(1, -1);
   input.mouseMoved(0.5, -0.5);
   input.handOverMotion();
@@ -46,7 +49,8 @@
   PacedInput       expectedPaced(&expected);
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   expectedPaced.mouseMoved(5, 3);
   for (int move = 0; move < 5; move++) {
     input.mouseMoved(1, 0.6);
@@ -60,7 +64,8 @@
   InputDevices       blueDown;
   InputDevices       devices;
   PacedInput         paced(&devices);
-  InputDevices_iOS   input(&paced);
+  RoomOfOneFake      room(&paced);
+  InputDevices_iOS   input(room.focus());
   blueDown.mouseButtonDown(MouseButton::BLUE);
   input.mouseButtonDown(MouseButton::BLUE);
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, blueDown));
@@ -73,7 +78,8 @@
   InputDevices     redDown;
   InputDevices     devices;
   PacedInput       paced(&devices);
-  InputDevices_iOS input(&paced);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus());
   redDown.mouseButtonDown(MouseButton::RED);
   input.leftButtonDown();
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, redDown));
@@ -84,7 +90,8 @@
   InputDevices       yellowDown;
   InputDevices       devices;
   PacedInput         paced(&devices);
-  InputDevices_iOS   input(&paced);
+  RoomOfOneFake      room(&paced);
+  InputDevices_iOS   input(room.focus());
   yellowDown.mouseButtonDown(MouseButton::YELLOW);
   XCTAssertFalse(input.keyDown(UIKeyboardHIDUsageKeyboardLeftAlt));
   input.leftButtonDown();
