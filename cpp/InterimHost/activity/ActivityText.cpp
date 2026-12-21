@@ -45,7 +45,10 @@ void ActivityText::addTasks(std::vector<InfoLine>* lines, const AltoHardwareActi
 }
 
 InfoLine ActivityText::pcs(const AltoHardwareActivity& activity) {
-  return plain(InfoStyle::TEXT, "Emulator MPC " + rightAligned(Octal::text(activity.emulatorMPC()), MPC_DIGITS) + SEPARATOR + "Nova PC " + rightAligned(Octal::text(activity.novaPC()), NOVA_PC_DIGITS) + light(" moving", activity.isNovaPCMoving()));
+  return InfoLine(InfoStyle::TEXT, {
+    MarkedRun("Emulator MPC " + rightAligned(Octal::text(activity.emulatorMPC()), MPC_DIGITS) + SEPARATOR + "Nova PC " + rightAligned(Octal::text(activity.novaPC()), NOVA_PC_DIGITS) + " ", false),
+    MarkedRun::lamp("moving", activity.isNovaPCMoving())
+  });
 }
 
 std::vector<std::string> ActivityText::tasks(const AltoHardwareActivity& activity) {
@@ -73,10 +76,6 @@ InfoLine ActivityText::drive(const std::string& name, const DiabloLights& lights
     MarkedRun::lamp("seek", lights.isSeeking()),
     MarkedRun(": " + place(lights), false)
   });
-}
-
-std::string ActivityText::light(const std::string& name, bool lit) {
-  return lit ? name : "";
 }
 
 std::string ActivityText::place(const DiabloLights& lights) {

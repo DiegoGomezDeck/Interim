@@ -28,8 +28,6 @@ private:
 
   static std::string rightAligned(const std::string& digits, size_t digitsWide);
 
-  static std::string light(const std::string& name, bool lit);
-
   static std::string place(const DiabloLights& lights);
 
 public:

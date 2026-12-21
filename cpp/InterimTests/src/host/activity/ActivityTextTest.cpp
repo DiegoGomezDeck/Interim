@@ -26,8 +26,19 @@ static const AltoIIXMSystemType   ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 static const NoDispatchPROM       NO_DISPATCH_PROM;
 
+static std::string shown(const MarkedRun& run) {
+  if (!run.isLamp()) {
+    return run.text();
+  }
+  return (run.isLit() ? "[lit " : "[unlit ") + run.text() + "]";
+}
+
 static std::ostream& operator<<(std::ostream& stream, const InfoLine& line) {
-  return stream << (int) line.style() << " \"" << line.text() << "\"";
+  stream << (int) line.style() << " \"";
+  for (const MarkedRun& run : line.runs()) {
+    stream << shown(run);
+  }
+  return stream << "\"";
 }
 
 static const bool RUNNING = false;
@@ -62,6 +73,10 @@ struct ActivityTextAlto {
 
 static InfoLine plain(InfoStyle style, const std::string& text) {
   return InfoLine(style, { MarkedRun(text, false) });
+}
+
+static InfoLine pcsLine(const std::string& pcs, bool moving) {
+  return InfoLine(InfoStyle::TEXT, { MarkedRun(pcs + " ", false), MarkedRun::lamp("moving", moving) });
 }
 
 static InfoLine driveLine(const std::string& name, bool reading, bool writing, bool seeking, const std::string& place) {
@@ -125,15 +140,15 @@ TEST_CASE("ActivityText shows an unused task by its title only when it ran, as m
   CHECK(lines[5] == plain(InfoStyle::TEXT, "PART " + NO_CYCLES + " · KWD " + NO_CYCLES + " · task 17 " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + PUNCTUATION_SPACE + FIGURE_SPACE + FIGURE_SPACE + "1"));
 }
 
-TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after the tasks, as wide as their largest, 1777 and 177777, and whether the Nova PC moved in the frame") {
+TEST_CASE("ActivityText shows the emulator's MPC and the Nova PC in octal after the tasks, as wide as their largest, 1777 and 177777, and its moving lamp always, lit when the Nova PC moved in the frame") {
   const unsigned short pc     = 0123456;
   const int            novaPC = 6;
   ActivityTextAlto     alto;
   alto.alto.run(1);
   REQUIRE(ActivityText::of(alto.activity, RUNNING).size() >= 7);
-  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0 · Nova PC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0"));
+  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == pcsLine("Emulator MPC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0 · Nova PC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0", UNLIT));
   alto.alto.loadableRegisters().loadR(novaPC, pc);
-  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == plain(InfoStyle::TEXT, "Emulator MPC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0 · Nova PC 123456 moving"));
+  CHECK(ActivityText::of(alto.activity, RUNNING)[6] == pcsLine("Emulator MPC " + FIGURE_SPACE + FIGURE_SPACE + FIGURE_SPACE + "0 · Nova PC 123456", LIT));
 }
 
 TEST_CASE("ActivityText shows each drive after the PCs, its lights unlit and no pack while none is loaded") {
