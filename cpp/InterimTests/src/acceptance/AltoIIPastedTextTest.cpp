@@ -3,22 +3,19 @@
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
-#include "acceptance/NewDispatchPROMFile.hpp"
-#include "cpu/ConstantROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/PastedText.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
+#include "system/AltoIIXMSystem.hpp"
 #include "timing/AltoTiming.hpp"
 
 #include <string>
@@ -26,7 +23,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystemType   ALTO_II_XM;
+static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool        WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
@@ -159,28 +156,19 @@ static int differingPixels(const FrameBuffer& frame, const FrameBuffer& expected
 }
 
 TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through PastedText and InputPacer, with upper case, shifted symbols and a RETURN, shows the lines a typist pressing each key 50 ms with the other shift key shows, the typed line and the Executive's answer (the last prompt line holds the blinking caret); written to build/InterimTests/pasted.png" * doctest::skip(WITHOUT_XMSMALL)) {
-  const PROMImageFiles      proms(AltoIIPROMs::folder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const NewDispatchPROMFile dispatch;
-  DiskPackFile              typedPack(AltoIIDisks::path("xmsmall.dsk"));
-  DiskPackFile              pastedPack(AltoIIDisks::path("xmsmall.dsk"));
-  InputDevices              typedDevices;
-  InputDevices              pastedDevices;
-  InputPacer                pacer(&pastedDevices);
-  PastedText                text;
-  XMMainMemory              typedMemory(&typedDevices);
-  XMMainMemory              pastedMemory(&pastedDevices);
-  AltoHardware              typed(&rom, &constants, &typedMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
-  AltoHardware              pasted(&rom, &constants, &pastedMemory, &ALTO_II_XM, &ONE_K_RAM, dispatch.prom(), AltoHardware::DEFAULT_HOST_ADDRESS);
-  CountedRun                typedRun(typed);
-  CountedRun                pastedRun(pasted);
-  Typist                    typist(typedRun, typedDevices);
-  PastingHost               host(pastedRun, pacer, text);
-  typed.loadPack(DiskUnit::DP0, &typedPack);
-  pasted.loadPack(DiskUnit::DP0, &pastedPack);
-  typed.connectMouse(typedDevices.mouse());
-  pasted.connectMouse(pastedDevices.mouse());
+  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  DiskPackFile         typedPack(AltoIIDisks::path("xmsmall.dsk"));
+  DiskPackFile         pastedPack(AltoIIDisks::path("xmsmall.dsk"));
+  Alto                 typed(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                 pasted(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  InputPacer           pacer(pasted.devices());
+  PastedText           text;
+  CountedRun           typedRun(*typed.machine());
+  CountedRun           pastedRun(*pasted.machine());
+  Typist               typist(typedRun, *typed.devices());
+  PastingHost          host(pastedRun, pacer, text);
+  typed.machine()->loadPack(DiskUnit::DP0, &typedPack);
+  pasted.machine()->loadPack(DiskUnit::DP0, &pastedPack);
   typedRun.runTo(EXECUTIVE_CYCLE);
   typist.typeShifted(AltoKey::H).type(AltoKey::E).type(AltoKey::L).type(AltoKey::L).type(AltoKey::O).type(AltoKey::COMMA)
         .type(AltoKey::SPACE).typeShifted(AltoKey::A).type(AltoKey::L).type(AltoKey::T).type(AltoKey::O)
