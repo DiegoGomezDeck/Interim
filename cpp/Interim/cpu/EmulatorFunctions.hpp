@@ -20,23 +20,24 @@
 
 class EmulatorFunctions : public TaskSpecificFunctions {
 private:
-  static const int            ACCUMULATOR_BITS  = 3;
-  static const int            NONE              = 0;
-  static const int            NEXT_6            = 010;
-  static const int            IDISP_PAGE        = 0200;
-  static const int            SH_COMPLEMENT     = 3;
-  static const unsigned short SOFTWARE_BOOT     = 0100000;
-  static const unsigned short ETHERNET_COMMANDS = 3;
-  static const int            MAX_SIO_BOARDS    = 4;
-  static const Word16Field    BUS_0;
-  static const Word16Field    BUS_5_TO_7;
-  static const Word16Field    BUS_15;
-  static const Word16Field    IR_0;
-  static const Word16Field    IR_1_TO_2;
-  static const Word16Field    IR_1_TO_7;
-  static const Word16Field    IR_3_TO_4;
-  static const Word16Field    IR_8_TO_9;
-  static const Word16Field    IR_12;
+  static const int              ACCUMULATOR_BITS  = 3;
+  static const int              NONE              = 0;
+  static const int              NEXT_6            = 010;
+  static const int              IDISP_PAGE        = 0200;
+  static const int              SH_COMPLEMENT     = 3;
+  static const unsigned short   SOFTWARE_BOOT     = 0100000;
+  static const unsigned short   ETHERNET_COMMANDS = 3;
+  static const int              MAX_SIO_BOARDS    = 4;
+  static const SpecialFunction2 F2_17             = SpecialFunction2::TASK_SPECIFIC_17;
+  static const Word16Field      BUS_0;
+  static const Word16Field      BUS_5_TO_7;
+  static const Word16Field      BUS_15;
+  static const Word16Field      IR_0;
+  static const Word16Field      IR_1_TO_2;
+  static const Word16Field      IR_1_TO_7;
+  static const Word16Field      IR_3_TO_4;
+  static const Word16Field      IR_8_TO_9;
+  static const Word16Field      IR_12;
 
   SRegisterFunctions* const   _sRegisters;
   const Shifter               _shifter;
@@ -48,6 +49,8 @@ private:
   int                         _sioBoardCount;
 
   bool isEmulated(SpecialFunction2 f2) const;
+
+  bool decodesACSOURCE(SpecialFunction2 f2) const;
 
   int accumulator(const MicroInstruction& instruction, int irField) const;
 

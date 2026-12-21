@@ -48,6 +48,10 @@ void Interim_Emscripten::step() {
   _session.step();
 }
 
+AltoHardware* Interim_Emscripten::machine() {
+  return _session.machine();
+}
+
 long long Interim_Emscripten::cycles() const {
   return _session.cycles();
 }

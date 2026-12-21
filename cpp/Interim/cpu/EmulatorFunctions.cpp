@@ -46,7 +46,7 @@ bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
 }
 
 int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
-  if (instruction.f2() == ACSOURCE) {
+  if (decodesACSOURCE(instruction.f2())) {
     return accumulator(instruction, IR_1_TO_2.extractFrom(registers.ir()));
   }
   if (instruction.f2() == ACDEST || instruction.f2() == LOAD_DNS) {
@@ -131,7 +131,11 @@ void EmulatorFunctions::switchedTo() {
 }
 
 bool EmulatorFunctions::isEmulated(SpecialFunction2 f2) const {
-  return f2 == BUSODD || f2 == MAGIC || f2 == LOAD_DNS || f2 == ACDEST || f2 == LOAD_IR || f2 == IDISP || f2 == ACSOURCE;
+  return f2 == BUSODD || f2 == MAGIC || f2 == LOAD_DNS || f2 == ACDEST || f2 == LOAD_IR || f2 == IDISP || decodesACSOURCE(f2);
+}
+
+bool EmulatorFunctions::decodesACSOURCE(SpecialFunction2 f2) const {
+  return f2 == ACSOURCE || f2 == F2_17;
 }
 
 int EmulatorFunctions::modify(SpecialFunction2 f2, unsigned short bus, unsigned short ir) const {
@@ -144,7 +148,7 @@ int EmulatorFunctions::modify(SpecialFunction2 f2, unsigned short bus, unsigned 
   if (f2 == IDISP) {
     return idisp(ir);
   }
-  if (f2 == ACSOURCE) {
+  if (decodesACSOURCE(f2)) {
     return acsource(ir);
   }
   return NONE;

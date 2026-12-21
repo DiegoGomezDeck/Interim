@@ -1028,13 +1028,30 @@ TEST_CASE("Processor's software boot ends with the emulator as the current task,
   CHECK(processor.onDeckAddress() == BOOTING);
 }
 
-TEST_CASE("Processor refuses the emulator's undefined F2 17B until emulated (manual 2.1, 3.4, appendix A)") {
+TEST_CASE("Processor runs the emulator's F2 17B, which the manual leaves undefined, as ACSOURCE, as the boards decode F2 16B and 17B alike, never looking at F2(3): the dispatch PROM takes A0 from F2(2) and is enabled by F2(0) F2(1) EMACT, not F2 14B, IR(00)' (216642A sheet 13 U3, U10, U35; 218094B sheet 15 u3, u35b), the IR(00) multiplexer by the same gate (u4, u24), and RA3/RA4 by EMACT F2(0) F2(1) F2(2) and IR(01)'/IR(02)' (216381D sheet 6 A59, A60; 218090A sheet 6 u59, u60), where Interim halted: with IR[0] set it ORs 3-IR[8-9] onto NEXT, with IR[0] clear the PROM word at IR[1-7], and it reads the accumulator SrcAC") {
+  const int                  r4                  = 4;
+  const int                  r6                  = 6;
+  const unsigned short       arithmetic          = 0100100;
+  const unsigned short       ir                  = 0020400;
+  const int                  acsourceOfIR1To7041 = 013;
+  const unsigned short       accumulator         = 0123456;
+  DispatchMemoryFake         dispatch;
   MicroInstructionMemoryFake memory;
-  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, KEEP));
-  XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  dispatch.store(0041, acsourceOfIR1To7041);
+  memory.store(EMULATOR_START, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, KEEP), MI_102B));
+  memory.store(MI_102B, withNext(microInstructionWord(r4, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, LOAD), MI_100B));
+  XMMainMemory               mainMemory(&NO_DEVICES);
+  Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &dispatch);
+  processor.loadableRegisters().loadIR(arithmetic);
   processor.cycle();
-  CHECK(processor.isHalted());
+  CHECK_FALSE(processor.isHalted());
+  CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | 2));
+  processor.loadableRegisters().loadIR(ir);
+  processor.loadableRegisters().loadR(r6, accumulator);
+  processor.cycle();
+  CHECK_FALSE(processor.isHalted());
+  CHECK(processor.registers().l() == accumulator);
+  CHECK(processor.mpc(Task::EMULATOR) == (MI_100B | acsourceOfIR1To7041));
 }
 
 TEST_CASE("Processor IR_ loads the emulator's IR from the BUS (manual 3.4)") {

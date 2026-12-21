@@ -2,6 +2,8 @@
 #include "TestReport.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "fakes/RefusingFunctionsFake.hpp"
+#include "microcode/Task.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
 
@@ -24,10 +26,11 @@ static const int         DISPATCH_WORDS    = 256;
 static const int         WAIT_MILLIS       = 300;
 static const char* const REFUSAL           = "task 0 (emulator) mpc 0: F2 17 not emulated yet";
 
-static PROMImagesFake      erasedPROMs;
-static PROMImagesFake      refusingPROMs         = AltoIIPROMImagesFake::refusing();
-static int                 framesRequestedBefore = 0;
-static Interim_Emscripten* haltingAlto           = NULL;
+static PROMImagesFake        erasedPROMs;
+static PROMImagesFake        refusingPROMs         = AltoIIPROMImagesFake::refusing();
+static RefusingFunctionsFake refusing;
+static int                   framesRequestedBefore = 0;
+static Interim_Emscripten*   haltingAlto           = NULL;
 
 EM_JS(void, countFramesRequested, (), {
   window.interimFramesRequested = 0;
@@ -80,7 +83,7 @@ static void checkNoFrameRequestedAfterTheHalt(void*) {
 static void checkTheHaltToldOnce(void*) {
   const val  told    = val::global("interimHalts");
   const bool onceWhy = told["length"].as<int>() == 1 && told[0]["reason"].as<std::string>() == REFUSAL && told[0]["cycles"].as<double>() == 0;
-  TestReport::check("Interim_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, why and at which cycle: PROMs whose every microinstruction is the emulator's F2 17B, which Interim still refuses, halt it at cycle 0 with that refusal", onceWhy, halts());
+  TestReport::check("Interim_Emscripten tells the page once, with Module.onAltoHalted, that the Alto halted, why and at which cycle: PROMs whose every microinstruction is the emulator's F2 17B, refused by a RefusingFunctionsFake connected as the emulator's task-specific functions, halt it at cycle 0 with that refusal", onceWhy, halts());
   framesRequestedBefore = framesRequested();
   emscripten_async_call(checkNoFrameRequestedAfterTheHalt, NULL, WAIT_MILLIS);
 }
@@ -88,6 +91,7 @@ static void checkTheHaltToldOnce(void*) {
 static void runAnAltoThatHalts() {
   recordHalts();
   haltingAlto = new Interim_Emscripten(CANVAS_ID, &refusingPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"), AltoHardware::DEFAULT_HOST_ADDRESS);
+  haltingAlto->machine()->connect(Task::EMULATOR, &refusing);
   haltingAlto->start();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
 }

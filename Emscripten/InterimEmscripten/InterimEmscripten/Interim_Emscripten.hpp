@@ -12,6 +12,7 @@
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/Speed.hpp"
+#include "system/AltoHardware.hpp"
 #include "system/AltoSystem.hpp"
 #include "trident/TridentPack.hpp"
 
@@ -43,6 +44,8 @@ public:
   void start();
 
   void step();
+
+  AltoHardware* machine();
 
   long long cycles() const;
 
