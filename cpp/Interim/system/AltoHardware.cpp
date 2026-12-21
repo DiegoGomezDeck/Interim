@@ -110,11 +110,11 @@ void AltoHardware::connectTransceiver(EthernetTransceiver* transceiver) {
 }
 
 bool AltoHardware::isHalted() const {
-  return _processor.isHalted() || _diskController.hasFault();
+  return _processor.isHalted();
 }
 
 const std::string& AltoHardware::haltReason() const {
-  return _diskController.hasFault() ? _diskController.fault() : _processor.haltReason();
+  return _processor.haltReason();
 }
 
 void AltoHardware::cycle() {

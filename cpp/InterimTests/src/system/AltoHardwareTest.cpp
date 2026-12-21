@@ -115,27 +115,6 @@ public:
   }
 };
 
-class DiskSectorTaskMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const int          KSEC_START = 4;
-  static const int          F1_OFFSET  = 16;
-  static const unsigned int TASK       = 2u << F1_OFFSET;
-
-  const MicroInstruction _task;
-  const MicroInstruction _ksec;
-
-public:
-  explicit DiskSectorTaskMicroInstructionMemoryFake(SpecialFunction1 f1) :
-  _task(TASK),
-  _ksec(((unsigned int) f1 << F1_OFFSET) | (unsigned int) KSEC_START)
-  {
-  }
-
-  const MicroInstruction& read(int address) const override {
-    return address == KSEC_START ? _ksec : _task;
-  }
-};
-
 class StoringMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   static const int          WORDS    = 1024;

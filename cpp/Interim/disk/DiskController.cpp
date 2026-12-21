@@ -54,8 +54,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _record(0),
   _dataTransfer(false),
   _strobon(false),
-  _restore(false),
-  _fault()
+  _restore(false)
 {
 }
 
@@ -244,14 +243,6 @@ long long DiskController::carryNanoseconds() const {
 
 void DiskController::strobe() {
   seek(_sendadr && !_restore ? DiskAddress::fromRDA(_kdata).cylinder() : 0);
-}
-
-bool DiskController::hasFault() const {
-  return !_fault.empty();
-}
-
-const std::string& DiskController::fault() const {
-  return _fault;
 }
 
 bool DiskController::isWrite() const {
@@ -465,7 +456,6 @@ void DiskController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool(_dataTransfer);
   writer->writeBool(_strobon);
   writer->writeBool(_restore);
-  writer->writeText(_fault);
 }
 
 void DiskController::restoreFrom(SnapshotReader* reader) {
@@ -494,5 +484,4 @@ void DiskController::restoreFrom(SnapshotReader* reader) {
   _dataTransfer      = reader->readBool();
   _strobon           = reader->readBool();
   _restore           = reader->readBool();
-  _fault             = reader->readText();
 }

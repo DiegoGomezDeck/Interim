@@ -21,8 +21,6 @@
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
-#include <string>
-
 
 class DiskController {
 private:
@@ -106,7 +104,6 @@ private:
   bool                   _dataTransfer;
   bool                   _strobon;
   bool                   _restore;
-  std::string            _fault;
 
   void setKSTAT(unsigned short bits);
 
@@ -204,10 +201,6 @@ public:
   bool nfer() const;
 
   void strobe();
-
-  bool hasFault() const;
-
-  const std::string& fault() const;
 
   bool strobon() const;
 
