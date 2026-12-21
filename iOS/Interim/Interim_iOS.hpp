@@ -2,48 +2,25 @@
 #define Interim_iOS_hpp
 
 #include "AudioOutput_iOS.hpp"
-#include "BonjourPeers_iOS.hpp"
+#include "HostClock.hpp"
 #include "InputDevices_iOS.hpp"
+#include "InterimMachine_iOS.hpp"
 #include "Run.hpp"
-#include "disk/DiskUnit.hpp"
-#include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
-#include "files/TridentPackFiles.hpp"
 #include "input/HostPointer.hpp"
 #include "network/PeerCable.hpp"
-#include "session/InterimSession.hpp"
-#include "session/InterimSessionHost.hpp"
+#include "screen/AltoScreen.hpp"
 
-#include <memory>
 #include <string>
 
 @class AltoScreenView;
 @class InfoView;
 
 
-class Interim_iOS : public InterimSessionHost {
+class Interim_iOS : public HostClock {
 private:
-  const PROMImageFiles                    _proms;
-  const std::unique_ptr<DiskPackFile>     _pack0;
-  const std::unique_ptr<DiskPackFile>     _pack1;
-  const TridentPackFiles                  _tridentPacks;
-  const std::unique_ptr<PeerCable>        _peerCable;
-  const std::unique_ptr<BonjourPeers_iOS> _bonjourPeers;
-  AudioOutput_iOS                         _audioOutput;
-  InterimSession                          _session;
-  AltoScreenView* const                   _screenView;
-  InfoView* const                         _panelInfoView;
-  InputDevices_iOS                        _input;
-
-  static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
-
-  static std::unique_ptr<PeerCable> peerCableFor(const Run& run);
-
-  static std::unique_ptr<BonjourPeers_iOS> bonjourPeersOf(PeerCable* cable);
-
-  void load(DiskUnit unit, DiskPackFile* pack);
-
-  void connectTrident();
+  AudioOutput_iOS    _audioOutput;
+  InterimMachine_iOS _machine;
+  InputDevices_iOS   _input;
 
 public:
   Interim_iOS(const std::string& promFolder, const Run& run, const std::string& restricted);
@@ -53,6 +30,8 @@ public:
   Interim_iOS& operator=(const Interim_iOS&) = delete;
 
   void step();
+
+  InterimMachine_iOS* shownMachine();
 
   AltoScreenView* screenView() const;
 
@@ -69,14 +48,6 @@ public:
   long long cycles() const;
 
   double nowMillis() override;
-
-  void showFrame() override;
-
-  void showSpeed(const Speed& speed) override;
-
-  void showActivity(const AltoHardwareActivity& activity, bool halted) override;
-
-  void showHalt(const std::string& reason, long long cycles) override;
 
 };
 

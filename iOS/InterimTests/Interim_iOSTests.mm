@@ -131,7 +131,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
 
 - (void)testShowsWhereTheAltoHaltedInTheInfoViewOfThePanel {
   SteppedInterim_iOS interim(xmsmallRun());
-  interim.showHalt("Unimplemented task", 1234);
+  interim.shownMachine()->showHalt("Unimplemented task", 1234);
   XCTAssertTrue([interim.panelInfoView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.panelInfoView().statusLabel.text);
 }
 
