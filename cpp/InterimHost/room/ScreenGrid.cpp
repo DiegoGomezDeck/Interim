@@ -3,17 +3,56 @@
 #include <cmath>
 
 
-ScreenGrid::ScreenGrid(const PageRect& area, int, const PageSize& alto, double) :
+ScreenGrid::ScreenGrid(const PageRect& area, int screens, const PageSize& alto, double gap) :
   _area(area),
-  _alto(alto)
+  _screens(screens),
+  _alto(alto),
+  _gap(gap),
+  _columns(widestColumns()),
+  _screen(screenIn(_columns))
 {
 }
 
-PageRect ScreenGrid::frameOf(int) const {
-  const PageSize size = fittingIn(_area.size());
-  const double   left = _area.minX() + centringMargin(_area.width(), size.width());
-  const double   top  = _area.minY() + centringMargin(_area.height(), size.height());
-  return PageRect(left, top, size.width(), size.height());
+int ScreenGrid::widestColumns() const {
+  int widest = 1;
+  for (int columns = 2; columns <= _screens; columns++) {
+    if (screenIn(columns).width() > screenIn(widest).width()) {
+      widest = columns;
+    }
+  }
+  return widest;
+}
+
+int ScreenGrid::rowsOf(int columns) const {
+  return (_screens + columns - 1) / columns;
+}
+
+PageSize ScreenGrid::screenIn(int columns) const {
+  return fittingIn(PageSize(shareOf(_area.width(), columns), shareOf(_area.height(), rowsOf(columns))));
+}
+
+double ScreenGrid::shareOf(double length, int parts) const {
+  return (length - (parts - 1) * _gap) / parts;
+}
+
+int ScreenGrid::columns() const {
+  return _columns;
+}
+
+int ScreenGrid::rows() const {
+  return rowsOf(_columns);
+}
+
+PageRect ScreenGrid::frameOf(int screen) const {
+  const int    row    = screen / _columns;
+  const int    column = screen % _columns;
+  const double left   = _area.minX() + centringMargin(_area.width(), lengthOf(_screen.width(), _columns));
+  const double top    = _area.minY() + centringMargin(_area.height(), lengthOf(_screen.height(), rows()));
+  return PageRect(left + column * (_screen.width() + _gap), top + row * (_screen.height() + _gap), _screen.width(), _screen.height());
+}
+
+double ScreenGrid::lengthOf(double screenLength, int count) const {
+  return count * screenLength + (count - 1) * _gap;
 }
 
 PageSize ScreenGrid::fittingIn(const PageSize& cell) const {

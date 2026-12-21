@@ -3,13 +3,81 @@
 #include "host/panels/GeometryPrinting.hpp"
 #include "room/ScreenGrid.hpp"
 
+#include <string>
+
 
 static const PageSize ALTO(606, 808);
 static const double   GAP = 8;
 static const PageRect IPAD_11_PORTRAIT(0, 0, 834, 1194);
 static const PageRect IPAD_11_LANDSCAPE(0, 0, 1194, 834);
+static const PageRect IPHONE_PORTRAIT(0, 0, 393, 852);
+static const PageRect IPHONE_LANDSCAPE(0, 0, 852, 393);
+static const PageRect WEB_WINDOW(0, 0, 1280, 720);
+static const PageRect NARROW_WEB_WINDOW(0, 0, 720, 1000);
+
+static std::string columnsByRows(const PageRect& area, int screens) {
+  const ScreenGrid grid(area, screens, ALTO, GAP);
+  return std::to_string(grid.columns()) + " x " + std::to_string(grid.rows());
+}
 
 TEST_CASE("ScreenGrid makes one screen as big as its area allows with the Alto's proportions, in whole points, centred") {
   CHECK(ScreenGrid(IPAD_11_PORTRAIT, 1, ALTO, GAP).frameOf(0) == PageRect(0, 41, 834, 1112));
   CHECK(ScreenGrid(IPAD_11_LANDSCAPE, 1, ALTO, GAP).frameOf(0) == PageRect(284, 0, 625, 834));
+}
+
+TEST_CASE("ScreenGrid takes the columns and rows that give the biggest screens on a portrait page") {
+  CHECK(columnsByRows(IPAD_11_PORTRAIT, 1) == "1 x 1");
+  CHECK(columnsByRows(IPAD_11_PORTRAIT, 2) == "1 x 2");
+  CHECK(columnsByRows(IPAD_11_PORTRAIT, 3) == "2 x 2");
+  CHECK(columnsByRows(IPAD_11_PORTRAIT, 4) == "2 x 2");
+  CHECK(columnsByRows(IPAD_11_PORTRAIT, 5) == "2 x 3");
+  CHECK(columnsByRows(IPAD_11_PORTRAIT, 7) == "3 x 3");
+  CHECK(columnsByRows(IPHONE_PORTRAIT, 2) == "1 x 2");
+  CHECK(columnsByRows(IPHONE_PORTRAIT, 3) == "1 x 3");
+  CHECK(columnsByRows(IPHONE_PORTRAIT, 4) == "2 x 2");
+  CHECK(columnsByRows(IPHONE_PORTRAIT, 5) == "2 x 3");
+  CHECK(columnsByRows(IPHONE_PORTRAIT, 7) == "2 x 4");
+  CHECK(columnsByRows(NARROW_WEB_WINDOW, 2) == "1 x 2");
+  CHECK(columnsByRows(NARROW_WEB_WINDOW, 3) == "2 x 2");
+  CHECK(columnsByRows(NARROW_WEB_WINDOW, 5) == "2 x 3");
+  CHECK(columnsByRows(NARROW_WEB_WINDOW, 7) == "3 x 3");
+}
+
+TEST_CASE("ScreenGrid takes the columns and rows that give the biggest screens on a landscape page") {
+  CHECK(columnsByRows(IPAD_11_LANDSCAPE, 1) == "1 x 1");
+  CHECK(columnsByRows(IPAD_11_LANDSCAPE, 2) == "2 x 1");
+  CHECK(columnsByRows(IPAD_11_LANDSCAPE, 3) == "3 x 1");
+  CHECK(columnsByRows(IPAD_11_LANDSCAPE, 4) == "2 x 2");
+  CHECK(columnsByRows(IPAD_11_LANDSCAPE, 5) == "3 x 2");
+  CHECK(columnsByRows(IPAD_11_LANDSCAPE, 7) == "4 x 2");
+  CHECK(columnsByRows(IPHONE_LANDSCAPE, 2) == "2 x 1");
+  CHECK(columnsByRows(IPHONE_LANDSCAPE, 3) == "3 x 1");
+  CHECK(columnsByRows(IPHONE_LANDSCAPE, 4) == "4 x 1");
+  CHECK(columnsByRows(IPHONE_LANDSCAPE, 5) == "5 x 1");
+  CHECK(columnsByRows(IPHONE_LANDSCAPE, 7) == "4 x 2");
+  CHECK(columnsByRows(WEB_WINDOW, 2) == "2 x 1");
+  CHECK(columnsByRows(WEB_WINDOW, 3) == "3 x 1");
+  CHECK(columnsByRows(WEB_WINDOW, 4) == "4 x 1");
+  CHECK(columnsByRows(WEB_WINDOW, 5) == "3 x 2");
+  CHECK(columnsByRows(WEB_WINDOW, 7) == "4 x 2");
+}
+
+TEST_CASE("ScreenGrid puts its screens in rows from the top left, gap apart, all of one size in whole points, the grid centred in its area") {
+  const ScreenGrid two(IPAD_11_LANDSCAPE, 2, ALTO, GAP);
+  CHECK(two.frameOf(0) == PageRect(0, 22, 593, 790));
+  CHECK(two.frameOf(1) == PageRect(601, 22, 593, 790));
+  const ScreenGrid four(IPAD_11_PORTRAIT, 4, ALTO, GAP);
+  CHECK(four.frameOf(0) == PageRect(0, 43, 413, 550));
+  CHECK(four.frameOf(1) == PageRect(421, 43, 413, 550));
+  CHECK(four.frameOf(2) == PageRect(0, 601, 413, 550));
+  CHECK(four.frameOf(3) == PageRect(421, 601, 413, 550));
+  const ScreenGrid three(IPHONE_LANDSCAPE, 3, ALTO, GAP);
+  CHECK(three.frameOf(0) == PageRect(1, 11, 278, 370));
+  CHECK(three.frameOf(1) == PageRect(287, 11, 278, 370));
+  CHECK(three.frameOf(2) == PageRect(573, 11, 278, 370));
+}
+
+TEST_CASE("ScreenGrid places its screens from the corner of its area") {
+  const ScreenGrid two(PageRect(100, 50, 1194, 834), 2, ALTO, GAP);
+  CHECK(two.frameOf(1) == PageRect(701, 72, 593, 790));
 }
