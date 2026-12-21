@@ -10,6 +10,8 @@
 #include "dover/PageSink.hpp"
 #include "dover/PrintedPage.hpp"
 #include "dover/PrintingEngine.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 
 
 class DoverEngine : public PrintingEngine {
@@ -31,6 +33,7 @@ private:
   static const int BITS_PER_CLOCK   = 4;
   static const int TENTHS           = 10;
   static const int SCAN_TENTHS      = 117;
+  static const int STATES           = 4;
 
   DoverIdle         _idle;
   DoverColdStart    _coldStart;
@@ -39,6 +42,7 @@ private:
   NoPageSink        _noPageSink;
   PageSink*         _pageSink;
   PrintedPage*      _page;
+  DoverEngineState* _states[STATES];
   DoverEngineState* _state;
   int               _externalCommand1;
   bool              _printMode;
@@ -55,6 +59,12 @@ private:
   int bitsPerInch(int bitClock) const;
 
   void holdPage();
+
+  int stateNumber() const;
+
+  void savePageTo(SnapshotWriter* writer) const;
+
+  void restorePageFrom(SnapshotReader* reader);
 
 public:
   DoverEngine();
@@ -90,6 +100,10 @@ public:
   unsigned short statusWord(int word) const;
 
   bool holdsPage() const;
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

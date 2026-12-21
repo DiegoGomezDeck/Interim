@@ -6,6 +6,7 @@
 #include "dover/TTLROSAdapter.hpp"
 #include "fakes/EIPFake.hpp"
 #include "fakes/PageSinkSpy.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -235,4 +236,66 @@ TEST_CASE("DoverEngine gives each sheet the bits per inch along the scan-line th
   scanLines(engine, CYCLE_SCAN_LINES);
   REQUIRE(sink.pages() == 1);
   CHECK(sink.bitsPerInch(0) == 384);
+}
+
+TEST_CASE("DoverEngine restored from a snapshot runs on as the one saved: in the cycle of sheet 1 with Count-H up, sheet 2 requested and SendVideo on, it ends sheet 1 when SendVideo goes off past the next CS-5 and hands its PageSink the PrintedPage being imaged, its words and bits per inch, feeds sheet 2 and runs out in the same scan-line (Orbit guide 2.2, 3.2, 3.3)") {
+  const int            spruceBitClock = 2973;
+  const int            bitsPerInch    = 384;
+  const unsigned short savedData      = 0123456;
+  const unsigned short laterData      = 0154321;
+  const int            runoutCycles   = 8;
+  DoverEngine          saved;
+  DoverEngine          restored;
+  PageSinkSpy          savedSink;
+  PageSinkSpy          restoredSink;
+  saved.connect(&savedSink);
+  restored.connect(&restoredSink);
+  printRequest(saved);
+  scanLines(saved, BEFORE_CS5);
+  printRequest(saved);
+  scanLines(saved, CYCLE_SCAN_LINES);
+  saved.videoOn(spruceBitClock);
+  saved.video(10, 7, savedData);
+  scanLines(saved, COUNT_H_LINE + 1);
+  printRequest(saved);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  CHECK(restored.holdsPage());
+  CHECK(restored.printMode());
+  CHECK(countH(restored));
+  scanLines(saved, CYCLE_SCAN_LINES - COUNT_H_LINE - 1);
+  scanLines(restored, CYCLE_SCAN_LINES - COUNT_H_LINE - 1);
+  CHECK_FALSE(countH(restored));
+  CHECK(restoredSink.pages() == 0);
+  saved.video(3400, 9, laterData);
+  restored.video(3400, 9, laterData);
+  saved.videoOff();
+  restored.videoOff();
+  REQUIRE(restoredSink.pages() == 1);
+  CHECK(restoredSink.word(0, 10, 7) == savedData);
+  CHECK(restoredSink.word(0, 3400, 9) == laterData);
+  CHECK(restoredSink.bitsPerInch(0) == bitsPerInch);
+  for (int scanLine = 0; scanLine < CYCLE_SCAN_LINES * (runoutCycles + 2); scanLine++) {
+    saved.scanLine();
+    restored.scanLine();
+    REQUIRE(restored.printMode() == saved.printMode());
+    REQUIRE(countH(restored) == countH(saved));
+  }
+  CHECK_FALSE(restored.printMode());
+  CHECK(restoredSink.pages() == savedSink.pages());
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("DoverEngine restored from a snapshot of an engine that never printed holds no PrintedPage, though it held one before, and starts a sheet on the next PrintRequest as the one saved (Orbit guide 3.2)") {
+  DoverEngine saved;
+  DoverEngine restored;
+  printRequest(restored);
+  scanLines(restored, BEFORE_CS5);
+  REQUIRE(restored.holdsPage());
+  SnapshotCopy::copy(saved, &restored);
+  CHECK_FALSE(restored.holdsPage());
+  CHECK_FALSE(restored.printMode());
+  printRequest(restored);
+  CHECK(restored.holdsPage());
+  CHECK(restored.printMode());
 }
