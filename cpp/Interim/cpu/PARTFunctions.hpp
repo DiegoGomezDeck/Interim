@@ -10,6 +10,8 @@
 
 class PARTFunctions : public TaskSpecificFunctions {
 private:
+  static const int NO_MODIFIER = 0;
+
   PriorityEncoder* const _wakeups;
 
 public:

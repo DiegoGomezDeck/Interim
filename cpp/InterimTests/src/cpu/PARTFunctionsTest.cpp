@@ -5,6 +5,7 @@
 #include "cpu/PARTFunctions.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/PriorityEncoderPARTWakeup.hpp"
+#include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "fakes/IOAreaFake.hpp"
@@ -57,12 +58,17 @@ TEST_CASE("PARTFunctions drops a wakeup the memory sets while the parity task ru
   CHECK(!wakeups.hasWakeup(Task::PART));
 }
 
-TEST_CASE("PARTFunctions has no task-specific bus source, F1 or F2, so it emulates the standard ones and BLOCK, and refuses the rest (manual appendix D: PART, no task-specific functions)") {
-  PriorityEncoder wakeups;
-  PARTFunctions   part(&wakeups);
-  CHECK(part.isEmulated(instruction(BusSource::READ_MD, SpecialFunction1::LOAD_MAR, SpecialFunction2::LOAD_MD)));
-  CHECK(part.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::BLOCK, SpecialFunction2::NONE)));
-  CHECK(!part.isEmulated(instruction(BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE)));
-  CHECK(!part.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction2::NONE)));
-  CHECK(!part.isEmulated(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_10)));
+TEST_CASE("PARTFunctions runs the task-specific bus sources, F1s and F2s, which the parity task does not define, as nothing, as no board decodes them with PARTAC': the AIM uses PARTAC' only to hold WAKEPART reset, and the boards that drive BS 3 and 4 or decode F1 and F2 10B-17B do so only for their own tasks (manual appendix D; AIM 217173G sheet 11 a33b; 216389H sheet 17 A57, A3; 216323E sheet 6, sheet 8 @40; 218094B sheet 13), where Interim halted: the bus is left undriven, all ones, F1 does nothing and F2 ORs nothing onto NEXT") {
+  const unsigned short allOnes = 0177777;
+  const int            none    = 0;
+  PriorityEncoder      wakeups;
+  Registers            registers;
+  PARTFunctions        part(&wakeups);
+  CHECK(part.isEmulated(instruction(BusSource::TASK_SPECIFIC_3, SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction2::TASK_SPECIFIC_10)));
+  CHECK(part.isEmulated(instruction(BusSource::TASK_SPECIFIC_4, SpecialFunction1::TASK_SPECIFIC_17, SpecialFunction2::TASK_SPECIFIC_17)));
+  CHECK(part.executeBS(instruction(BusSource::TASK_SPECIFIC_3, SpecialFunction1::NONE, SpecialFunction2::NONE), &registers) == allOnes);
+  CHECK(part.executeBS(instruction(BusSource::TASK_SPECIFIC_4, SpecialFunction1::NONE, SpecialFunction2::NONE), &registers) == allOnes);
+  part.executeF1(SpecialFunction1::TASK_SPECIFIC_10, allOnes);
+  CHECK(part.executeF2(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_10), allOnes, &registers) == none);
+  CHECK(part.executeF2(instruction(BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17), allOnes, &registers) == none);
 }

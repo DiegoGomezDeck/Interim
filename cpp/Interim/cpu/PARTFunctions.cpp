@@ -3,8 +3,6 @@
 #include "cpu/Bus.hpp"
 #include "microcode/Task.hpp"
 
-#include <stdexcept>
-
 
 PARTFunctions::PARTFunctions(PriorityEncoder* wakeups) :
   _wakeups(wakeups)
@@ -12,7 +10,7 @@ PARTFunctions::PARTFunctions(PriorityEncoder* wakeups) :
 }
 
 bool PARTFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && !instruction.hasTaskSpecificF2();
+  return true;
 }
 
 int PARTFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
@@ -20,7 +18,7 @@ int PARTFunctions::rsel(const MicroInstruction& instruction, const Registers& re
 }
 
 unsigned short PARTFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
-  throw std::logic_error("the parity task defines no task-specific bus source");
+  return Bus::UNDRIVEN;
 }
 
 unsigned short PARTFunctions::busAND(const MicroInstruction& instruction) {
@@ -28,11 +26,10 @@ unsigned short PARTFunctions::busAND(const MicroInstruction& instruction) {
 }
 
 void PARTFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  throw std::logic_error("the parity task defines no task-specific F1");
 }
 
 int PARTFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
-  throw std::logic_error("the parity task defines no task-specific F2");
+  return NO_MODIFIER;
 }
 
 bool PARTFunctions::replacesLoadR(const MicroInstruction& instruction) const {
