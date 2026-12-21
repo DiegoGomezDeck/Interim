@@ -144,7 +144,7 @@ static const std::vector<std::string> GAMES_PACK_COMMANDS = {"aclock", "BootFrom
 static const std::vector<std::string> ANIMATION_COMMANDS = {"12/18 1200", "@a", "resume asmall.sv", "3+4`", "for i to 4 (@ turn 90 go 100)`", "@ home erase`", "for i to 120 (@ go i turn 89)`", "to square size (:size. for i to 4 (@ go size turn 90))`", "for j to 12 (square 80. @ turn 30)`", "\"joe _ turtle`", "joe turn 45 go 80 turn 90 go 80`", "repeat (@ goto mx my)`", "\"disp _ dispframe 16 480 8 220 string 2000`", "show for`", "disp clear`", "to box : pal size (isnew?(\"pal _ turtle. \"size _ 50. SELF draw. !SELF) %draw?(for i to 4 (pal go size turn 90)) %undraw?(pal white. SELF draw. pal black) %turn?(SELF undraw. pal turn :. SELF draw) %grow?(SELF undraw. \"size _ size + :. SELF draw))`", "\"joe _ box`", "joe turn 30`", "joe grow 20`", "\"jill _ box`", "for k to 10 (joe turn 20. jill turn 340)`", "repeat (joe turn 11. jill turn 347)`"};
 
 static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
-  {"xmsmall.json", {"resume xmsmall.boot", "Rectangle new fromuser comp."}},
+  {"xmsmall.json", {"resume xmsmall.boot", "Rectangle new fromuser comp.", "ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'"}},
   {"xmst76.json", {"resume xmsmall.boot"}},
   {"diablo44-blank.json", {"resume xmsmall.boot"}},
   {"st76.json", {"resume release.boot"}},
