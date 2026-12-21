@@ -1905,22 +1905,22 @@ TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing
   CHECK(processor.registers().l() == zero);
 }
 
-TEST_CASE("Processor halts at a microinstruction whose ALUF is 16B or 17B, undefined, instead of throwing: it tells where and which, its registers left as they were") {
-  const int            mi1061B      = 01061;
-  const unsigned short zero         = 0;
-  const ALUFunction    undefined[2] = {ALUFunction::UNDEFINED_16, ALUFunction::UNDEFINED_17};
-  const std::string    reasons[2]   = {"task 0 (emulator) mpc 1061: ALUF 16 undefined", "task 0 (emulator) mpc 1061: ALUF 17 undefined"};
-  for (int index = 0; index < 2; index++) {
+TEST_CASE("Processor runs a microinstruction whose ALUF is 16B or 17B, loading L and T with the BUS, as the ALU control PROM u10 holds F = BUS there (218090A sheet 9 u10 CE' = GND; alu.a10), where Interim halted and ContrAlto 2 throws") {
+  const int            r5           = 5;
+  const unsigned short word         = 0123456;
+  const ALUFunction    functions[2] = {ALUFunction::UNDEFINED_16, ALUFunction::UNDEFINED_17};
+  for (const ALUFunction aluf : functions) {
     MicroInstructionMemoryFake memory;
-    memory.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
-    memory.store(mi1061B, withNext(microInstructionWord(R0, undefined[index], BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+    memory.store(EMULATOR_START, withNext(microInstructionWord(r5, aluf, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, LOAD), MI_100B));
     XMMainMemory mainMemory(&NO_DEVICES);
     Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+    processor.loadableRegisters().loadR(r5, word);
     processor.cycle();
-    processor.cycle();
-    CHECK(processor.isHalted());
-    CHECK(processor.haltReason() == reasons[index]);
-    CHECK(processor.registers().l() == zero);
+    CHECK_FALSE(processor.isHalted());
+    CHECK(processor.registers().l() == word);
+    CHECK(processor.registers().t() == word);
+    CHECK_FALSE(processor.registers().aluc0());
+    CHECK(processor.onDeckAddress() == MI_100B);
   }
 }
 
@@ -2850,7 +2850,7 @@ TEST_CASE("Processor restored from a snapshot taken while a software boot holds 
 }
 
 TEST_CASE("Processor restored from a snapshot of a halted Processor is halted, for the reason it halted") {
-  const unsigned int         undefined = microInstructionWord(R0, ALUFunction::UNDEFINED_16, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, KEEP);
+  const unsigned int         undefined = microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, KEEP);
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, undefined);
   XMMainMemory mainMemory(&NO_DEVICES);

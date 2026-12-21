@@ -212,11 +212,18 @@ TEST_CASE("ALU BUS AND NOT T keeps the bus bits that are clear in T, with no car
   CHECK_FALSE(output.carry());
 }
 
-TEST_CASE("ALU refuses ALUF 16B and 17B, undefined in the Alto Hardware Manual and in ContrAlto") {
-  const unsigned short bus = 0x1234;
-  const unsigned short t   = 0x5678;
-  CHECK_THROWS_AS(execute(ALUFunction::UNDEFINED_16, bus, t), std::logic_error);
-  CHECK_THROWS_AS(execute(ALUFunction::UNDEFINED_17, bus, t), std::logic_error);
+TEST_CASE("ALU ALUF 16B and 17B pass the bus through with no carry, for SKIP 0 and 1, as the ALU control PROM u10, always enabled, holds S=1111 M=1 at those addresses (218090A sheet 9 u10 CE' = GND; alu.a10), where the manual leaves them undefined and Interim halted and ContrAlto 2 throws") {
+  const unsigned short bus          = 0x1234;
+  const unsigned short t            = 0x5678;
+  const ALUFunction    functions[2] = {ALUFunction::UNDEFINED_16, ALUFunction::UNDEFINED_17};
+  const bool           skips[2]     = {false, true};
+  for (const ALUFunction aluf : functions) {
+    for (const bool skip : skips) {
+      const ALUOutput output = ALU().execute(aluf, bus, t, skip);
+      CHECK(output.word() == bus);
+      CHECK_FALSE(output.carry());
+    }
+  }
 }
 
 TEST_CASE("ALU defines every ALUF but 16B and 17B, so that the processor can halt before executing them") {

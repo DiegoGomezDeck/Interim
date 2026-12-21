@@ -12,6 +12,8 @@ bool ALU::defines(ALUFunction aluf) const {
 ALUOutput ALU::execute(ALUFunction aluf, unsigned short bus, unsigned short t, bool skip) const {
   switch (aluf) {
     case ALUFunction::BUS:
+    case ALUFunction::UNDEFINED_16:
+    case ALUFunction::UNDEFINED_17:
       return logic(bus);
     case ALUFunction::T:
       return logic(t);

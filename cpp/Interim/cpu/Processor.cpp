@@ -188,8 +188,6 @@ void Processor::completeTASK() {
 bool Processor::haltsAt(const MicroInstruction& instruction, Task task) {
   if (refuses(instruction, task)) {
     halt(UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
-  } else if (!_alu.defines(instruction.aluf())) {
-    halt(MicrocodeNames::location(task, _onDeckAddress) + ": ALUF " + Octal::text((int) instruction.aluf()) + " undefined");
   } else if (_ramRelatedFunctions.accessesUndefinedBank()) {
     halt(MicrocodeNames::location(task, _onDeckAddress) + ": BANKSEL 3 undefined");
   }
