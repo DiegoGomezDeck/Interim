@@ -254,11 +254,7 @@ long long DiskController::carryNanoseconds() const {
 }
 
 void DiskController::strobe() {
-  if (!_sendadr) {
-    _fault = "STROBE without SENDADR";
-    return;
-  }
-  seek(_restore ? 0 : DiskAddress::fromRDA(_kdata).cylinder());
+  seek(_sendadr && !_restore ? DiskAddress::fromRDA(_kdata).cylinder() : 0);
 }
 
 bool DiskController::hasFault() const {

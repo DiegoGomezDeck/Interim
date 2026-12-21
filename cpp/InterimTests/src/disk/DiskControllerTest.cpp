@@ -745,15 +745,30 @@ TEST_CASE("DiskController SWRNRDY tells the selected drive is not ready to accep
   CHECK(controller.swrnrdy());
 }
 
-TEST_CASE("DiskController faults at STROBE unless KCOMM_ set SENDADR, as the manual requires and ContrAlto 2 checks: it tells why, for the machine to halt, and seeks nowhere") {
-  Scheduler       scheduler;
-  PriorityEncoder wakeups;
-  DiskController  controller(&scheduler, &wakeups);
-  CHECK(!controller.hasFault());
+TEST_CASE("DiskController STROBE without SENDADR seeks to cylinder 0, as SENDADR gates only CYL(0-8)' and RESTOR', which then all stay inactive, and not the STROBE' to the drive (216389H sheet 18 A40, sheet 13): from cylinder 4 with KDATA[4-12] 7, STROBON comes on and the arm arrives at cylinder 0 after the 32.2 ms of 4 tracks, at the end of cycle 189336, where Interim halted and ContrAlto 2 throws") {
+  const unsigned short cylinder4    = 4 << 3;
+  const unsigned short cylinder7    = 7 << 3;
+  const unsigned short sendadr      = 02000;
+  const unsigned short noSendadr    = 0;
+  const int            arrivalCycle = 189336;
+  DiskPackFake         pack;
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadPack(DiskUnit::DP0, &pack);
+  controller.reset();
+  controller.loadKCOMM(sendadr);
+  controller.loadKDATA(cylinder4);
   controller.strobe();
-  CHECK(controller.hasFault());
-  CHECK(controller.fault() == "STROBE without SENDADR");
-  CHECK(!controller.strobon());
+  run(scheduler, arrivalCycle);
+  controller.loadKCOMM(noSendadr);
+  controller.loadKDATA(cylinder7);
+  controller.strobe();
+  CHECK(controller.strobon());
+  run(scheduler, arrivalCycle - 1);
+  CHECK(controller.swrnrdy());
+  scheduler.cycle();
+  CHECK_FALSE(controller.swrnrdy());
 }
 
 TEST_CASE("DiskController STROBE seeks to the cylinder in KDATA[4-12] in the Diablo 31's seek time, 15 + 8.6 * sqrt(dt) ms (Alto Hardware Manual Fig. 7): seek in progress (S[9]) and SWRNRDY for the 32.2 ms of 4 tracks, until the arm arrives at the end of cycle 189336") {
@@ -1796,7 +1811,11 @@ TEST_CASE("DiskController restored from a snapshot while the ready one-shot a CL
 TEST_CASE("DiskController restored from a snapshot of a faulted DiskController has the same fault") {
   DiskRig saved;
   DiskRig restored;
-  saved.controller.strobe();
+  saved.controller.loadKADR(0);
+  saved.controller.increcno();
+  saved.controller.increcno();
+  saved.controller.increcno();
+  saved.controller.increcno();
   REQUIRE(saved.controller.hasFault());
   SnapshotCopy::copy(saved.controller, &restored.controller);
   CHECK(restored.controller.hasFault());
