@@ -4,7 +4,7 @@
 
 class Snapshot {
 private:
-  static const int CAPACITY = 02000000;
+  static const int CAPACITY = 010000000;
 
   unsigned short _words[CAPACITY];
   int            _size;

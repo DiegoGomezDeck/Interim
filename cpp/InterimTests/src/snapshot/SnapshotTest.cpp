@@ -48,8 +48,8 @@ TEST_CASE("SnapshotReader refuses to read past the last word of its Snapshot") {
   CHECK_THROWS_AS(reader.readWord(), std::logic_error);
 }
 
-TEST_CASE("Snapshot holds 512K words, more than an Alto II XM with 3K of control RAM and two drives needs, and refuses one more") {
-  const int                       capacity = 02000000;
+TEST_CASE("Snapshot holds 2M words, more than an Alto II XM with 3K of control RAM and two drives needs while its Dover prints a sheet, whose PrintedPage takes 3500 scan-lines of 256 words, and refuses one more") {
+  const int                       capacity = 010000000;
   const std::unique_ptr<Snapshot> snapshot(new Snapshot());
   SnapshotWriter                  writer(snapshot.get());
   for (int i = 0; i < capacity; i++) {
