@@ -236,7 +236,7 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 | `music.json` | Alto I | 1K | `contralto2/Disks/music.dsk` | the date `12/18 1200`, `@hh`, `resume hh.sv2`, then `hh p` and LF (Down arrow) in Smalltalk-72 |
 | `st80-maststlk.json` | Alto II XM | 3K | `disks/diablo/good/maststlk.dsk` | `altost80 altost80feb8.im` |
 | `st80-asprstlk.json` | Alto II XM | 3K | `disks/diablo/good/asprstlk.dsk` | `fillram;d80load alto.im` |
-| `st80-st80src.json` | Alto II XM | 3K | `disks/diablo/good/st80src.dsk` | `fillram;alto80load alto.im` |
+| `st80-st80src.json` | Alto II XM | 3K | `disks/diablo/good/st80src.dsk` | `fillram;alto80load alto.im`, or `fillram;alto80load snapshot.im` for its 19-Jan-1981 snapshot |
 | `allgames.json`, `gamesb.json`, `clark-games.json`, `josh.json`, `gsl.json`, `experimental.json`, `os20.16.empty.json`, `st76.json`, `tdisk4.json`, `tdisk8.json`, `diags.json`, `spruce-server.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk` | |
 | `bcplprog.json`, `nonprog-bfs.json`, `bravox-bfs.json`, `mesaprog.json`, `proofreader.json`, `ifs.json`, `boggsifsscavdisk.json`, `onedisklily.json` | Alto II XM | 1K | `disks/diablo/good/<pack>.dsk`, converted from the CHM copydisks | |
 | `st76boot.json`, `st76experiment.json`, `os12.5.empty.json` | Alto II XM | 1K | `disks/diablo/repaired/<pack>.dsk` | |

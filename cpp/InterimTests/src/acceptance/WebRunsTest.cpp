@@ -151,7 +151,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"st80.json", {"resume small.boot"}},
   {"st80-asprstlk.json", {"fillram;d80load alto.im"}},
   {"st80-maststlk.json", {"altost80 altost80feb8.im"}},
-  {"st80-st80src.json", {"fillram;alto80load alto.im"}},
+  {"st80-st80src.json", {"fillram;alto80load alto.im", "fillram;alto80load snapshot.im"}},
   {"animation.json", ANIMATION_COMMANDS},
   {"music.json", {"12/18 1200", "@hh", "resume hh.sv2"}},
   {"animbkup.json", {"12/18 1300", "?"}},

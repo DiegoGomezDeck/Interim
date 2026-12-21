@@ -749,6 +749,7 @@ const SMALLTALK_80_RUNS = [
   { file: 'st80-asprstlk.json', pack: 'asprstlk.dsk', command: 'fillram;d80load alto.im', cycle: 400000000 },
   { file: 'st80-st80src.json', pack: 'st80src.dsk', command: 'fillram;alto80load alto.im', cycle: 400000000 }
 ];
+const ST80SRC_SNAPSHOT = { file: 'st80-st80src.json', pack: 'st80src.dsk', command: 'fillram;alto80load snapshot.im', cycle: 400000000, screenshot: 'st80-st80src-snapshot-screen.png' };
 const ST80_TIMEOUT_MILLIS = 600000;
 const BELOW_SMALLTALK_80 = { top: 600, bottom: 808 };
 
@@ -966,7 +967,7 @@ const TYPED_COMMANDS = {
   'st80.json': ['resume small.boot'],
   'st80-asprstlk.json': ['fillram;d80load alto.im'],
   'st80-maststlk.json': [MASTSTLK_COMMAND],
-  'st80-st80src.json': ['fillram;alto80load alto.im'],
+  'st80-st80src.json': ['fillram;alto80load alto.im', 'fillram;alto80load snapshot.im'],
   'animation.json': ANIMATION_COMMANDS,
   'music.json': ['12/18 1200', '@hh', 'resume hh.sv2'],
   'animbkup.json': ['12/18 1300', '?'],
@@ -1626,7 +1627,7 @@ async function testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk
   }
   const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + smalltalk80.file);
   const loaded = await loadSmalltalk80(page, smalltalk80.command, smalltalk80.cycle);
-  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, smalltalk80.file.replace('.json', '-screen.png')) });
+  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, smalltalk80.screenshot || smalltalk80.file.replace('.json', '-screen.png')) });
   report.check('app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 at cycle ' + smalltalk80.cycle + ' with "' + smalltalk80.command + '" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
         loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
@@ -2662,7 +2663,7 @@ function launchOptions() {
 function longChecks(browser, origin) {
   return [
     report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
-    ...SMALLTALK_80_RUNS.map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
+    ...SMALLTALK_80_RUNS.concat([ST80SRC_SNAPSHOT]).map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
     report => testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin),
     report => testAppRunsSpruceWithItsTridentPack(report, browser, origin)
   ];
