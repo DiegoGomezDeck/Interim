@@ -16,6 +16,8 @@
 * { box-sizing: border-box; }
 
 html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background: var(--desktop);
   image-rendering: pixelated;
 }
@@ -75,3 +77,7 @@ button:disabled { color: var(--faint); cursor: default; }
 .brand { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: 0.2px; }
 .brand span { color: var(--muted); font-weight: 400; }
 .masthead .spacer { flex: 1; }
+
+@media (max-width: 700px), (max-height: 500px) {
+  button, .button { min-height: 44px; }
+}

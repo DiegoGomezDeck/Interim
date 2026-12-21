@@ -1932,6 +1932,42 @@ async function testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(report, 
   await context.close();
 }
 
+const TAP_TARGET_PIXELS = 44;
+const UNZOOMED_FONT_PIXELS = 16;
+const HELPED_RUN = { name: 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall)', description: 'Alto OS Executive with Smalltalk-76', help: 'Type `resume xmsmall.boot` to start Smalltalk-76.', drive0: null, commands: TWO_COMMANDS };
+const HELPED_RUN_ROUTE = ['**/runs/helped.json', servedRun(HELPED_RUN)];
+
+function touchControls(tapTargetPixels) {
+  const shown    = element => element.getClientRects().length > 0;
+  const controls = Array.from(document.querySelectorAll('button, .button, select, summary')).filter(shown);
+  return {
+    small:      controls.filter(control => control.getBoundingClientRect().height < tapTargetPixels).map(control => (control.id || control.textContent.trim()) + ' ' + Math.round(control.getBoundingClientRect().height)),
+    fontPixels: Array.from(document.querySelectorAll('select, input:not([hidden])')).filter(shown).map(field => parseFloat(getComputedStyle(field).fontSize)),
+    textSizeAdjust: getComputedStyle(document.documentElement).webkitTextSizeAdjust
+  };
+}
+
+function touchFriendly(controls) {
+  return controls.small.length === 0 && controls.fontPixels.every(pixels => pixels >= UNZOOMED_FONT_PIXELS) && controls.textSizeAdjust === '100%';
+}
+
+async function testEveryPageGivesAPhoneTouchSizedControls(report, browser, origin) {
+  for (const phone of PHONES) {
+    const { context, page, log } = await openAppOn(browser, origin, phone, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
+    await statusOnceSettled(page);
+    const run = await page.evaluate(touchControls, TAP_TARGET_PIXELS);
+    report.check('app: on an ' + phone.name + ' window every button, link button, disclosure and dropdown of alto.html is at least ' + TAP_TARGET_PIXELS + ' px tall, its dropdown text ' + UNZOOMED_FONT_PIXELS + ' px so iOS does not zoom in, and the page asks for no text size adjustment',
+          touchFriendly(run) && run.fontPixels.length === 1, JSON.stringify(run));
+    await page.goto(origin + '/app/');
+    await page.waitForFunction(() => document.querySelectorAll('#runs > li').length > 0, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+    const launcher = await page.evaluate(touchControls, TAP_TARGET_PIXELS);
+    report.check('app: on an ' + phone.name + ' window every button and link button of the launcher is at least ' + TAP_TARGET_PIXELS + ' px tall, and the page asks for no text size adjustment',
+          touchFriendly(launcher), JSON.stringify(launcher));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+}
+
 const MOUSE_HELP_LINES = ['Click the screen to capture the mouse; Esc releases it.', 'Left button: RED', 'Middle button or Option+click (Alt+click): YELLOW', 'Right button or two-finger click: BLUE'];
 
 async function testAppAlwaysShowsTheMouseHelp(report, browser, origin) {
@@ -2477,6 +2513,7 @@ function independentChecks(browser, origin, long) {
     report => testAppFitsTheScreenInAPhoneWindow(report, browser, origin),
     report => testAppShowsTheScreenAtItsFullSizeOnTheDesktop(report, browser, origin),
     report => testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(report, browser, origin),
+    report => testEveryPageGivesAPhoneTouchSizedControls(report, browser, origin),
     report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
     report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
