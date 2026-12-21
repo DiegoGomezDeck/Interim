@@ -18,6 +18,12 @@ static std::vector<InfoLine> activityLines() {
   };
 }
 
+static std::vector<InfoLine> driveLines(bool reading) {
+  return {
+    InfoLine(InfoStyle::TEXT, { MarkedRun("DP0 ", false), MarkedRun::lamp("read", reading), MarkedRun(": no pack", false) })
+  };
+}
+
 static Run pinballRun() {
   return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, {}, {});
 }
@@ -132,6 +138,21 @@ static Run pinballRun() {
   UIFont*       font  = [_view.activityLabel.attributedText attribute:NSFontAttributeName atIndex:range.location effectiveRange:nil];
   XCTAssertEqualWithAccuracy([self widthOf:@"1111" in:font], [self widthOf:@"8888" in:font], WIDTH_ACCURACY);
   XCTAssertEqualWithAccuracy([self widthOf:@"\u2007" in:font], [self widthOf:@"0" in:font], WIDTH_ACCURACY);
+}
+
+- (void)testShowsALampsWordAsWideLitAsUnlitAndOnlyInOtherColoursSoTheWordsAfterItDoNotShift {
+  [_view showActivity:driveLines(false)];
+  NSAttributedString* unlit = [self activityRunOf:@"read"];
+  [_view showActivity:driveLines(true)];
+  NSAttributedString* lit = [self activityRunOf:@"read"];
+  XCTAssertEqualWithAccuracy(lit.size.width, unlit.size.width, WIDTH_ACCURACY);
+  XCTAssertEqualObjects([lit attribute:NSFontAttributeName atIndex:0 effectiveRange:nil], [unlit attribute:NSFontAttributeName atIndex:0 effectiveRange:nil]);
+  XCTAssertNotEqualObjects([lit attribute:NSForegroundColorAttributeName atIndex:0 effectiveRange:nil], [unlit attribute:NSForegroundColorAttributeName atIndex:0 effectiveRange:nil]);
+  XCTAssertNotEqualObjects([lit attribute:NSBackgroundColorAttributeName atIndex:0 effectiveRange:nil], [unlit attribute:NSBackgroundColorAttributeName atIndex:0 effectiveRange:nil]);
+}
+
+- (NSAttributedString*)activityRunOf:(NSString*)text {
+  return [_view.activityLabel.attributedText attributedSubstringFromRange:[_view.activityLabel.text rangeOfString:text]];
 }
 
 - (CGFloat)widthOf:(NSString*)text in:(UIFont*)font {

@@ -53,6 +53,10 @@ static NSString* stringOf(const std::string& text) {
   return self;
 }
 
++ (UIColor*)background {
+  return colorOf(0x121417);
+}
+
 + (UIColor*)surface {
   return colorOf(0x1B1E23);
 }
@@ -71,6 +75,10 @@ static NSString* stringOf(const std::string& text) {
 
 + (UIColor*)muted {
   return colorOf(0x9AA1AB);
+}
+
++ (UIColor*)faint {
+  return colorOf(0x6B727C);
 }
 
 + (UIColor*)danger {
@@ -126,6 +134,14 @@ static NSString* stringOf(const std::string& text) {
 
 - (NSDictionary<NSAttributedStringKey, id>*)attributesOf:(InfoStyle)style run:(const MarkedRun&)run activity:(BOOL)activity {
   UIFont* font = activity ? [self activityFontOf:style] : [self fontOf:style];
+  if (run.isLamp()) {
+    return @{
+      NSFontAttributeName: font,
+      NSForegroundColorAttributeName: run.isLit() ? InfoView.background : InfoView.faint,
+      NSBackgroundColorAttributeName: run.isLit() ? InfoView.text : InfoView.surfaceHigh,
+      NSParagraphStyleAttributeName: [self paragraphOf:style]
+    };
+  }
   if (run.isCode()) {
     return @{
       NSFontAttributeName: [UIFont monospacedSystemFontOfSize:font.pointSize * CODE_SCALE weight:UIFontWeightRegular],
