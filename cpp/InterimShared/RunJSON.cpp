@@ -1,6 +1,7 @@
 #include "RunJSON.hpp"
 
 #include "HostAddress.hpp"
+#include "JSONFileName.hpp"
 #include "SharedConversions.hpp"
 
 #include <stdexcept>
@@ -13,7 +14,6 @@ const std::string RunJSON::THREE_K              = "3K";
 const std::string RunJSON::NONE                 = "";
 const std::string RunJSON::NO_CABLE             = "none";
 const std::string RunJSON::UDP_CABLE            = "udp";
-const std::string RunJSON::RUN_FILE_SUFFIX      = ".json";
 const std::string RunJSON::COMMANDS             = "commands";
 const std::string RunJSON::LABEL                = "label";
 const std::string RunJSON::TEXT                 = "text";
@@ -28,7 +28,7 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
     throw std::invalid_argument("the run " + file + " has no drive0: it names the pack of drive 0, or null");
   }
   return Run(file,
-             run.textOr("name", nameOf(file)),
+             run.textOr("name", JSONFileName::nameOf(file)),
              run.textOr("description", NONE),
              run.textOr("help", NONE),
              run.textOr("screenshot", NONE),
@@ -135,9 +135,4 @@ RunCommand RunJSON::command(const std::string& file, const FlatJSONObject& comma
 
 std::string RunJSON::quoted(const std::string& text) {
   return "\"" + text + "\"";
-}
-
-std::string RunJSON::nameOf(const std::string& file) {
-  const size_t suffix = file.rfind(RUN_FILE_SUFFIX);
-  return suffix == std::string::npos ? file : file.substr(0, suffix);
 }

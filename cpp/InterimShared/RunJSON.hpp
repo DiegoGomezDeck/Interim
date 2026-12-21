@@ -17,7 +17,6 @@ private:
   static const std::string NONE;
   static const std::string NO_CABLE;
   static const std::string UDP_CABLE;
-  static const std::string RUN_FILE_SUFFIX;
   static const std::string COMMANDS;
   static const std::string LABEL;
   static const std::string TEXT;
@@ -46,8 +45,6 @@ private:
   static RunCommand command(const std::string& file, const FlatJSONObject& command, int index);
 
   static std::string quoted(const std::string& text);
-
-  static std::string nameOf(const std::string& file);
 
 public:
   static Run read(const std::string& file, const std::string& json);
