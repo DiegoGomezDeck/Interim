@@ -19,7 +19,11 @@ private:
 
   static RoomMachine machineOf(const RoomPlan& plan, int index, const RunCatalogue* catalogue);
 
+  static std::vector<RoomMachine> oneMachineOn(const Run& run);
+
 public:
+  explicit Room(const Run& run);
+
   static Room of(const RoomPlan& plan, const RunCatalogue* catalogue);
 
   const std::string& name() const;

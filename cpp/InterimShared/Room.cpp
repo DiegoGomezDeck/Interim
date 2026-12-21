@@ -13,6 +13,19 @@ Room::Room(const std::string& name, const std::string& description, const std::v
 {
 }
 
+Room::Room(const Run& run) :
+  _name(run.name()),
+  _description(run.description()),
+  _machines(oneMachineOn(run))
+{
+}
+
+std::vector<RoomMachine> Room::oneMachineOn(const Run& run) {
+  std::vector<RoomMachine> machines;
+  machines.push_back(RoomMachine(run.name(), run));
+  return machines;
+}
+
 Room Room::of(const RoomPlan& plan, const RunCatalogue* catalogue) {
   std::vector<RoomMachine> machines;
   for (int index = 0; index < plan.size(); index++) {

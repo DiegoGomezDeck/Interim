@@ -55,3 +55,14 @@ TEST_CASE("Room refuses a machine on a run the catalogue does not have, in the w
   CHECK_THROWS_WITH_AS(Room::of(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}, {\"run\": \"nope\", \"label\": \"Alto II\"}]}"), &catalogue),
                        "the room x.json says machine 2's run \"nope\": it names a run, and there is no run nope.json", std::invalid_argument);
 }
+
+TEST_CASE("Room of a run is a room of one Alto, that run, with the run's name and description, and the run's name as its label") {
+  const RunFolderFake folder    = musicAndSmalltalkRuns();
+  const RunCatalogue  catalogue(&folder);
+  const Room          room(catalogue.runOfFile("xmsmall.json"));
+  REQUIRE(room.size() == 1);
+  CHECK(room.name() == "Executive and Smalltalk-76");
+  CHECK(room.description().empty());
+  CHECK(room.machine(0).label() == "Executive and Smalltalk-76");
+  CHECK(room.machine(0).run().file() == "xmsmall.json");
+}
