@@ -46,14 +46,19 @@ private:
   static const unsigned short FATAL_ERRORS        = SEEKFAIL | NOTRDY | DATALATE;
   static const unsigned short ERROR_LATCHES       = SEEKFAIL | NOTRDY | DATALATE | CHSM;
   static const unsigned short SYNC_WORD           = 1;
-  static const unsigned short BUS_8_TO_14         = 0376;
+  static const unsigned short BUS_8_TO_13         = 0374;
+  static const unsigned short A36_A37             = 0377;
+  static const unsigned short RECNO_0             = 01;
+  static const unsigned short RECNO_1             = 02;
   static const int            READ_ACTION         = 0;
   static const int            CHECK_ACTION        = 1;
   static const int            RWC_READ            = 0;
   static const int            RWC_CHECK           = 2;
   static const int            RWC_WRITE           = 3;
   static const int            RECORD_SHIFT        = 2;
-  static const int            LAST_RECORD         = 3;
+  static const int            RECORDS             = 3;
+  static const int            NEXT_08             = 2;
+  static const int            NEXT_09             = 1;
 
   static const Word16Field A_14;
   static const Word16Field A_15;

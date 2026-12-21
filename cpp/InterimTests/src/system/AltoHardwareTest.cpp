@@ -723,22 +723,6 @@ TEST_CASE("AltoHardware runs no more cycles once halted, at what is not emulated
   CHECK(alto.clock()->cycles() == 1);
 }
 
-TEST_CASE("AltoHardware halts, instead of throwing, when the disk sector task INCRECNOs past the data record: it tells why, and its clock stops at the cycles it ran before") {
-  const DiskSectorTaskMicroInstructionMemoryFake microcode(DiskFunctions::INCRECNO);
-  const AllOnesConstantMemoryFake                constants;
-  IOAreaFake                                     devices;
-  XMMainMemory                                   mainMemory(&devices);
-  AltoHardware                                   alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  alto.run(5);
-  CHECK(!alto.isHalted());
-  alto.cycle();
-  CHECK(alto.isHalted());
-  CHECK(alto.haltReason() == "INCRECNO past the last record");
-  CHECK(alto.clock()->cycles() == 5);
-  alto.run(1000);
-  CHECK(alto.clock()->cycles() == 5);
-}
-
 TEST_CASE("AltoHardware restored from a snapshot runs on as the one saved: its processor, the Scheduler and the events waiting, and the disk, Ethernet and display controllers") {
   const TaskingMicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake         constants;

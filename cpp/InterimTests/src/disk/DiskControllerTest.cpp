@@ -715,20 +715,22 @@ TEST_CASE("DiskController XFRDAT keeps the C[14] that KADR_ loaded while INCRECN
   CHECK_FALSE(controller.xfrdat());
 }
 
-TEST_CASE("DiskController faults at INCRECNO past the data record, as ContrAlto 2 refuses it: it tells why, for the machine to halt, and stays at the data record") {
-  const int       dataRecno = 1;
-  Scheduler       scheduler;
-  PriorityEncoder wakeups;
-  DiskController  controller(&scheduler, &wakeups);
-  controller.loadKADR(0);
-  controller.increcno();
-  controller.increcno();
-  controller.increcno();
-  CHECK(!controller.hasFault());
-  controller.increcno();
-  CHECK(controller.hasFault());
-  CHECK(controller.fault() == "INCRECNO past the last record");
-  CHECK(controller.recno() == dataRecno);
+TEST_CASE("DiskController INCRECNO keeps shifting the 74195s A36 and A37 past the data record, whose QAs, RECNO(1) and RECNO(0), take RECNO(0) and NOT RECNO(1) and whose QDs give the action, the GND KADR_ loaded into the A stages reaching them at the 3rd shift (216389H sheet 10 A36, A37, A56): with C[8-14] all ones, RECNO goes 0, 2, 3, 1, 0, 2, 3, 1 and RWC write, write, write, read, check, write, write, read, where Interim halted at the 4th INCRECNO, read C[14] into the action at the 3rd, and ContrAlto 2 throws") {
+  const unsigned short writeAllNoTransfer = 0376;
+  const int            read               = 0;
+  const int            check              = 2;
+  const int            write              = 3;
+  const int            recnos[8]          = {0, 2, 3, 1, 0, 2, 3, 1};
+  const int            actions[8]         = {write, write, write, read, check, write, write, read};
+  Scheduler            scheduler;
+  PriorityEncoder      wakeups;
+  DiskController       controller(&scheduler, &wakeups);
+  controller.loadKADR(writeAllNoTransfer);
+  for (int shifts = 0; shifts < 8; shifts++) {
+    CHECK(controller.recno() == recnos[shifts]);
+    CHECK(controller.rwc()   == actions[shifts]);
+    controller.increcno();
+  }
 }
 
 TEST_CASE("DiskController SWRNRDY tells the selected drive is not ready to accept a command: no pack in it; KADR_ selects the drive KDATA[14] holds") {
@@ -1806,18 +1808,4 @@ TEST_CASE("DiskController restored from a snapshot while the ready one-shot a CL
   CHECK(saved.wakeups.highestPriorityTask() == Task::KSEC);
   CHECK(restored.wakeups.highestPriorityTask() == Task::KSEC);
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
-}
-
-TEST_CASE("DiskController restored from a snapshot of a faulted DiskController has the same fault") {
-  DiskRig saved;
-  DiskRig restored;
-  saved.controller.loadKADR(0);
-  saved.controller.increcno();
-  saved.controller.increcno();
-  saved.controller.increcno();
-  saved.controller.increcno();
-  REQUIRE(saved.controller.hasFault());
-  SnapshotCopy::copy(saved.controller, &restored.controller);
-  CHECK(restored.controller.hasFault());
-  CHECK(restored.controller.fault() == saved.controller.fault());
 }

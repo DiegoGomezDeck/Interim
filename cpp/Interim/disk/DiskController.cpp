@@ -110,10 +110,10 @@ void DiskController::loadKDATA(unsigned short bus) {
 }
 
 void DiskController::loadKADR(unsigned short bus) {
-  _kadr            = Word16::fromInt(bus & BUS_8_TO_14);
+  _kadr            = Word16::fromInt(bus & BUS_8_TO_13);
   _record          = 0;
   _syncWordWritten = false;
-  _dataTransfer    = !C_14.isSetIn(_kadr);
+  _dataTransfer    = !C_14.isSetIn(bus);
   _selectedDrive   = drive(A_14.isSetIn(_kdata) ? DiskUnit::DP1 : DiskUnit::DP0);
   _selectedDrive->selectHead(DiskAddress::fromRDA(_kdata).head());
   _restore         = A_15.isSetIn(_kdata);
@@ -211,24 +211,13 @@ int DiskController::rwc() const {
 }
 
 int DiskController::recno() const {
-  switch (_record) {
-    case 0:
-      return 0;
-    case 1:
-      return 2;
-    case 2:
-      return 3;
-    default:
-      return 1;
-  }
+  return ((_kadr & RECNO_0) != 0 ? NEXT_08 : 0) | ((_kadr & RECNO_1) != 0 ? NEXT_09 : 0);
 }
 
 void DiskController::increcno() {
-  if (_record == LAST_RECORD) {
-    _fault = "INCRECNO past the last record";
-    return;
-  }
-  _kadr = Word16::shiftLeft(_kadr, RECORD_SHIFT);
+  const unsigned short recno1 = (_kadr & RECNO_0) != 0 ? RECNO_1 : 0;
+  const unsigned short recno0 = (_kadr & RECNO_1) != 0 ? 0 : RECNO_0;
+  _kadr            = Word16::fromInt((Word16::shiftLeft(_kadr, RECORD_SHIFT) & A36_A37) | recno1 | recno0);
   _record++;
   _syncWordWritten = false;
 }
@@ -411,7 +400,7 @@ void DiskController::writeWord() {
 
 void DiskController::startRecordWrite() {
   _syncWordWritten = true;
-  if (_record != LAST_RECORD) {
+  if (_record < RECORDS) {
     _selectedDrive->startRecord((DiskRecord) _record, outgoingWordTime());
   }
 }
