@@ -147,7 +147,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"xmsmall.json", {"resume xmsmall.boot", "Rectangle new fromuser comp.", "ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'", "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"}},
   {"xmst76.json", {"resume xmsmall.boot"}},
   {"diablo44-blank.json", {"resume xmsmall.boot"}},
-  {"st76.json", {"resume release.boot"}},
+  {"st76.json", {"resume release.boot", "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"}},
   {"st80.json", {"resume small.boot"}},
   {"st80-asprstlk.json", {"fillram;d80load alto.im"}},
   {"st80-maststlk.json", {"altost80 altost80feb8.im"}},
