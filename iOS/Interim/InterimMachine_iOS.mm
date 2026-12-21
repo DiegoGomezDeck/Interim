@@ -19,7 +19,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run&
   _pack0(packAt(run.drive0In(restricted))),
   _pack1(packAt(run.drive1In(restricted))),
   _tridentPacks(run.tridentsIn(restricted)),
-  _peerCable(peerCableFor(run)),
+  _peerCable(peerCableFor(run, &_peerCableLog)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
@@ -39,8 +39,13 @@ std::unique_ptr<DiskPackFile> InterimMachine_iOS::packAt(const std::string& path
   return path.empty() ? nullptr : std::make_unique<DiskPackFile>(path);
 }
 
-std::unique_ptr<PeerCable> InterimMachine_iOS::peerCableFor(const Run& run) {
-  return run.isOnUDPCable() ? std::make_unique<PeerCable>(ANY_FREE_PORT) : nullptr;
+std::unique_ptr<PeerCable> InterimMachine_iOS::peerCableFor(const Run& run, PeerCableObserver* observer) {
+  if (!run.isOnUDPCable()) {
+    return nullptr;
+  }
+  std::unique_ptr<PeerCable> cable = std::make_unique<PeerCable>(ANY_FREE_PORT);
+  cable->registerObserver(observer);
+  return cable;
 }
 
 std::unique_ptr<BonjourPeers_iOS> InterimMachine_iOS::bonjourPeersOf(PeerCable* cable) {
