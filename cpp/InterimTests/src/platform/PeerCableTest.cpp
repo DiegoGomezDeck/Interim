@@ -160,19 +160,20 @@ TEST_CASE("PeerCable needs no broadcast from its socket, which an iPhone or an i
   CHECK(cable.localPort() > 0);
 }
 
-TEST_CASE("PeerCable loses the datagram to a peer it cannot reach, as a packet is lost on a cable, and still sends it to the others") {
+TEST_CASE("PeerCable still sends a packet to the other peers when sending to one peer fails") {
   const std::vector<unsigned short> words = {0001042, 0000602};
-  PeerCable                         unreachable(ANY_FREE_PORT);
-  PeerCable                         reachable(ANY_FREE_PORT);
-  const UnreachablePortSocketCalls  calls(unreachable.localPort());
+  PeerCable                         failing(ANY_FREE_PORT);
+  PeerCable                         other(ANY_FREE_PORT);
+  const UnreachablePortSocketCalls  calls(failing.localPort());
   PeerCable                         sending(calls, ANY_FREE_PORT);
-  PacketReceiverSpy                 reachableReceiver;
-  reachable.registerReceiver(&reachableReceiver);
-  sending.joinPeer("unreachable", LOOPBACK, unreachable.localPort());
-  sending.joinPeer("reachable", LOOPBACK, reachable.localPort());
+  PacketReceiverSpy                 otherReceiver;
+  other.registerReceiver(&otherReceiver);
+  sending.joinPeer("a failing peer", LOOPBACK, failing.localPort());
+  sending.joinPeer("b other peer", LOOPBACK, other.localPort());
   CHECK_NOTHROW(sending.send(packetOf(words)));
-  receiveFor(reachable, reachableReceiver, 1);
-  CHECK(reachableReceiver.received().size() == 1);
+  receiveFor(other, otherReceiver, 1);
+  REQUIRE(otherReceiver.received().size() == 1);
+  CHECK(otherReceiver.received()[0] == words);
 }
 
 TEST_CASE("PeerCable refuses a socket it cannot make non-blocking, as receivePending would then stop the frame loop") {
