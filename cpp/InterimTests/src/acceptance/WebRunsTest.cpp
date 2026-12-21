@@ -172,7 +172,8 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"spruce-print.json", {"Spruce print align.press"}},
   {"orbittest.json", {"orbittest"}},
   {"nonprog.json", {"CHAT", "DRAW", "Laurel", "MARKUP"}},
-  {"gsl.json", {"CHAT", "DRAW", "Laurel", "MARKUP"}}
+  {"gsl.json", {"CHAT", "DRAW", "Laurel", "MARKUP"}},
+  {"bcpl.json", {"CHAT", "DRAW", "MARKUP", "SCAVENGER"}}
 };
 
 static const char SHIFT_LF = '`';
@@ -218,7 +219,8 @@ static const std::map<std::string, size_t> PROGRAM_LIST_SETUP_STEPS = {
   {"mesa6.json", 1},
   {"st76-boots.json", 1},
   {"nonprog.json", 0},
-  {"gsl.json", 0}
+  {"gsl.json", 0},
+  {"bcpl.json", 0}
 };
 
 static std::string lowerCase(const std::string& text) {
@@ -252,7 +254,7 @@ TEST_CASE("The web runs whose commands are a list of programs give them in the a
   CHECK(found == PROGRAM_LIST_SETUP_STEPS.size());
 }
 
-static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "allgames.json", "gamesb.json", "clark-games.json", "mesa5.json", "mesa6.json", "st76-boots.json", "nonprog.json", "gsl.json"};
+static const std::set<std::string> HELP_IN_COMMAND_ORDER = {"games.json", "allgames.json", "gamesb.json", "clark-games.json", "mesa5.json", "mesa6.json", "st76-boots.json", "nonprog.json", "gsl.json", "bcpl.json"};
 
 static std::vector<size_t> helpPositionsOf(const Run& run) {
   std::vector<size_t> positions;

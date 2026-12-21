@@ -988,7 +988,8 @@ const TYPED_COMMANDS = {
   'spruce-print.json': ['Spruce print align.press'],
   'orbittest.json': ['orbittest'],
   'nonprog.json': ['CHAT', 'DRAW', 'Laurel', 'MARKUP'],
-  'gsl.json': ['CHAT', 'DRAW', 'Laurel', 'MARKUP']
+  'gsl.json': ['CHAT', 'DRAW', 'Laurel', 'MARKUP'],
+  'bcpl.json': ['CHAT', 'DRAW', 'MARKUP', 'SCAVENGER']
 };
 
 const SHIFT_LF = '`';
