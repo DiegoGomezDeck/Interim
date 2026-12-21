@@ -314,7 +314,13 @@ problem shown under the grid, as a run's.
 
 ```
 http://127.0.0.1:8000/room.html?room=rooms/music-xmsmall.json
+http://127.0.0.1:8000/room.html?room=rooms/smalltalks.json
 ```
+
+`music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside Smalltalk-76 on an Alto II XM;
+`smalltalks.json` puts Smalltalk-72's Animation System (`animation`) on an Alto I, Smalltalk-76 (`xmsmall`) on an
+Alto II XM and Smalltalk-80 (`st80-maststlk`) on an Alto II XM with the 3K control RAM. Each Alto boots its run's
+pack and waits for the commands of its run's help, typed on it once it is focused.
 
 `room.html` fetches the room, the runs of its machines, the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView` (`cpp/InterimHost`):
@@ -332,8 +338,9 @@ The PROMs of every kind of Alto go in one folder, `/proms`: the names of the Alt
 its own. Each pack goes at its run's path in MEMFS (`/` + the path relative to `restricted/`), so the paths of every
 run of the room resolve unchanged.
 
-Two Altos run on the browser's one thread: a room of two runs a little below real time (0.91..0.97× measured in
-headless Chrome); threads for rooms are a later step.
+The Altos of a room run on the browser's one thread: a room of two runs a little below real time (0.91..0.97×
+measured in headless Chrome), a room of three well below it (0.53..0.92× for each Alto of `smalltalks.json`, measured
+in headless Chrome); threads for rooms are a later step.
 
 ### Open run…, From my computer… and resets
 
