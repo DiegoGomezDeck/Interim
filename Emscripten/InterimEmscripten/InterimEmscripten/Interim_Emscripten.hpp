@@ -8,6 +8,7 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "room/FocusableMachine.hpp"
+#include "room/MachineTurns.hpp"
 #include "room/RoomFocus.hpp"
 #include "system/AltoHardware.hpp"
 
@@ -22,12 +23,13 @@ private:
   AudioOutput_Emscripten                                        _audioOutput;
   RoomFocus                                                     _focus;
   InputDevices_Emscripten                                       _input;
+  MachineTurns                                                  _turns;
 
   static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<std::string>& canvasIDs, const std::string& promFolder, const Room& room);
 
   std::vector<FocusableMachine*> focusableMachines() const;
 
-  bool isEveryAltoHalted() const;
+  std::vector<SteppedMachine*> steppedMachines() const;
 
 public:
   Interim_Emscripten(const std::string& inputID, const std::vector<std::string>& canvasIDs, const std::string& promFolder, const Room& room);

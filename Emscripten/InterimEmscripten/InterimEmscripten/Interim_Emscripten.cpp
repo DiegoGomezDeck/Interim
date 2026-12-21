@@ -11,7 +11,8 @@ Interim_Emscripten::Interim_Emscripten(const std::string& inputID, const std::ve
   _machines(machinesOf(canvasIDs, promFolder, room)),
   _audioOutput(),
   _focus(focusableMachines(), _audioOutput.sink()),
-  _input(inputID, &_focus)
+  _input(inputID, &_focus),
+  _turns(steppedMachines())
 {
 }
 
@@ -35,6 +36,14 @@ std::vector<FocusableMachine*> Interim_Emscripten::focusableMachines() const {
   return focusable;
 }
 
+std::vector<SteppedMachine*> Interim_Emscripten::steppedMachines() const {
+  std::vector<SteppedMachine*> stepped;
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    stepped.push_back(machine.get());
+  }
+  return stepped;
+}
+
 void Interim_Emscripten::start() {
   const int  browserFrameRate = 0;
   const bool simulateInfinite = false;
@@ -42,23 +51,10 @@ void Interim_Emscripten::start() {
 }
 
 void Interim_Emscripten::step() {
-  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
-    if (!machine->isHalted()) {
-      machine->step();
-    }
-  }
-  if (isEveryAltoHalted()) {
+  _turns.step();
+  if (_turns.isOver()) {
     emscripten_cancel_main_loop();
   }
-}
-
-bool Interim_Emscripten::isEveryAltoHalted() const {
-  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
-    if (!machine->isHalted()) {
-      return false;
-    }
-  }
-  return true;
 }
 
 AltoHardware* Interim_Emscripten::machine(int index) {

@@ -12,6 +12,7 @@
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
 #include "room/FocusableMachine.hpp"
+#include "room/SteppedMachine.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/PrintTray.hpp"
@@ -23,7 +24,7 @@
 #include <vector>
 
 
-class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMachine {
+class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
 private:
   const int                           _index;
   const PROMImageFiles                _proms;
@@ -46,9 +47,9 @@ public:
 
   InterimMachine_Emscripten& operator=(const InterimMachine_Emscripten&) = delete;
 
-  void step();
+  void step() override;
 
-  bool isHalted() const;
+  bool isHalted() const override;
 
   AltoHardware* machine();
 
