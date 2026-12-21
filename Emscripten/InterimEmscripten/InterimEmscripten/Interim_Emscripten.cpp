@@ -1,7 +1,9 @@
 #include "Interim_Emscripten.hpp"
 
 #include "activity/ActivityJSON.hpp"
+#include "session/ControlRAMSize.hpp"
 #include "session/SpeedText.hpp"
+#include "session/SystemName.hpp"
 
 #include <emscripten/emscripten.h>
 #include <emscripten/val.h>
@@ -13,29 +15,45 @@ static void Interim_Emscripten_step(void* userData) {
   ((Interim_Emscripten*) userData)->step();
 }
 
-Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress) :
-  _session(proms, system, controlMemory, hostAddress, this),
+Interim_Emscripten::Interim_Emscripten(const std::string& canvasID, const std::string& promFolder, const Run& run) :
+  _proms(promFolder),
+  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
   _display(canvasID, _session.screen()),
   _input(canvasID, _session.input()),
-  _audioOutput()
+  _audioOutput(),
+  _pack0(packAt(run.drive0())),
+  _pack1(packAt(run.drive1())),
+  _tridentPacks(run.tridents())
 {
   _session.connectAudioSink(_audioOutput.sink());
+  load(DiskUnit::DP0, _pack0.get());
+  load(DiskUnit::DP1, _pack1.get());
+  if (run.hasTridentBoard()) {
+    connectTrident();
+  }
 }
 
 Interim_Emscripten::~Interim_Emscripten() {
   emscripten_cancel_main_loop();
 }
 
-void Interim_Emscripten::loadPack(DiskUnit unit, DiskPack* pack) {
-  _session.loadPack(unit, pack);
+std::unique_ptr<DiskPackFile> Interim_Emscripten::packAt(const std::string& path) {
+  return path.empty() ? nullptr : std::make_unique<DiskPackFile>(path);
+}
+
+void Interim_Emscripten::load(DiskUnit unit, DiskPackFile* pack) {
+  if (pack != NULL) {
+    _session.loadPack(unit, pack);
+  }
 }
 
 void Interim_Emscripten::connectTrident() {
   _session.connectTrident();
-}
-
-void Interim_Emscripten::loadTridentPack(int drive, TridentPack* pack) {
-  _session.loadTridentPack(drive, pack);
+  for (int drive = 0; drive < _tridentPacks.drives(); drive++) {
+    if (_tridentPacks.pack(drive) != NULL) {
+      _session.loadTridentPack(drive, _tridentPacks.pack(drive));
+    }
+  }
 }
 
 void Interim_Emscripten::start() {
@@ -54,6 +72,10 @@ AltoHardware* Interim_Emscripten::machine() {
 
 long long Interim_Emscripten::cycles() const {
   return _session.cycles();
+}
+
+const DiskPackFile* Interim_Emscripten::pack(DiskUnit unit) const {
+  return unit == DiskUnit::DP0 ? _pack0.get() : _pack1.get();
 }
 
 void Interim_Emscripten::paste(const std::string& text) {

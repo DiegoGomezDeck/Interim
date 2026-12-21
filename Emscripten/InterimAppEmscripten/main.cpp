@@ -2,13 +2,12 @@
 #include "LauncherRuns_Emscripten.hpp"
 #include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
+#include "Run.hpp"
+#include "RunCommand.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
-#include "files/TridentPackFiles.hpp"
-#include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
 
 #include <emscripten/bind.h>
@@ -23,67 +22,31 @@ using emscripten::val;
 
 static const char* const CANVAS_ID = "altoScreen";
 
-static PROMImageFiles*     proms        = NULL;
-static DiskPackFile*       pack0        = NULL;
-static DiskPackFile*       pack1        = NULL;
-static TridentPackFiles*   tridentPacks = NULL;
-static Interim_Emscripten* alto         = NULL;
+static Interim_Emscripten* interim = NULL;
 
 static void forgetAlto() {
-  delete alto;
-  delete pack0;
-  delete pack1;
-  delete tridentPacks;
-  delete proms;
-  alto         = NULL;
-  pack0        = NULL;
-  pack1        = NULL;
-  tridentPacks = NULL;
-  proms        = NULL;
+  delete interim;
+  interim = NULL;
 }
 
-static DiskPackFile* loadPack(DiskUnit unit, const std::string& diskPath) {
-  if (diskPath.empty()) {
-    return NULL;
-  }
-  DiskPackFile* pack = new DiskPackFile(diskPath);
-  alto->loadPack(unit, pack);
-  return pack;
-}
-
-static void connectTrident(const std::vector<std::string>& tridents) {
-  tridentPacks = new TridentPackFiles(tridents);
-  if (tridents.empty()) {
-    return;
-  }
-  alto->connectTrident();
-  for (int drive = 0; drive < tridentPacks->drives(); drive++) {
-    if (tridentPacks->pack(drive) != NULL) {
-      alto->loadTridentPack(drive, tridentPacks->pack(drive));
-    }
-  }
-}
-
-static void createAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path,
-                       const std::vector<std::string>& tridents) {
-  proms = new PROMImageFiles(promFolder);
-  alto  = new Interim_Emscripten(CANVAS_ID, proms, &SystemName::named(system), &ControlRAMSize::named(controlRAM), hostAddress);
-  pack0 = loadPack(DiskUnit::DP0, disk0Path);
-  pack1 = loadPack(DiskUnit::DP1, disk1Path);
-  connectTrident(tridents);
+static Run runOf(const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path, const std::vector<std::string>& tridents) {
+  const std::string             unnamed;
+  const std::vector<RunCommand> noCommands;
+  const bool                    featured = false;
+  return Run(unnamed, unnamed, unnamed, unnamed, unnamed, system, controlRAM, hostAddress, unnamed, disk0Path, disk1Path, featured, noCommands, tridents);
 }
 
 static std::string startAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path,
                              const val& tridents) {
   forgetAlto();
   try {
-    createAlto(promFolder, system, controlRAM, hostAddress, disk0Path, disk1Path, emscripten::vecFromJSArray<std::string>(tridents));
+    interim = new Interim_Emscripten(CANVAS_ID, promFolder, runOf(system, controlRAM, hostAddress, disk0Path, disk1Path, emscripten::vecFromJSArray<std::string>(tridents)));
   }
   catch (const std::exception& failure) {
     forgetAlto();
     return failure.what();
   }
-  alto->start();
+  interim->start();
   return "";
 }
 
@@ -101,17 +64,17 @@ static val systemPROMs(const std::string& name) {
 }
 
 static double altoCycles() {
-  return alto == NULL ? 0 : (double) alto->cycles();
+  return interim == NULL ? 0 : (double) interim->cycles();
 }
 
 static void typeOnAlto(const std::string& text) {
-  if (alto != NULL) {
-    alto->paste(text);
+  if (interim != NULL) {
+    interim->paste(text);
   }
 }
 
 static val packImage(int unit) {
-  const DiskPackFile* pack = unit == 0 ? pack0 : pack1;
+  const DiskPackFile* pack = interim == NULL ? NULL : interim->pack(unit == 0 ? DiskUnit::DP0 : DiskUnit::DP1);
   if (pack == NULL) {
     return val::null();
   }

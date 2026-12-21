@@ -1,22 +1,29 @@
 #include "Interim_Emscripten.hpp"
+#include "Run.hpp"
+#include "RunCommand.hpp"
 #include "TestReport.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "microcode/Task.hpp"
-#include "session/ControlRAMSize.hpp"
-#include "session/SystemName.hpp"
+#include "system/AltoHardware.hpp"
 
 #include <emscripten/em_js.h>
 #include <emscripten/emscripten.h>
 #include <emscripten/val.h>
 
+#include <sys/stat.h>
+
+#include <fstream>
 #include <string>
+#include <vector>
 
 using emscripten::val;
 
 
 static const char* const CANVAS_ID         = "altoScreen";
+static const char* const ERASED_PROMS      = "/erased-proms";
+static const char* const REFUSING_PROMS    = "/refusing-proms";
 static const char* const MICROCODE_PROMS[] = { "U55", "U64", "U65", "U63", "U53", "U60", "U61", "U62" };
 static const char* const CONSTANT_PROMS[]  = { "C0", "C1", "C2", "C3" };
 static const char* const DISPATCH_PROM     = "ACSOURCE.OLD";
@@ -25,6 +32,7 @@ static const int         CONSTANT_WORDS    = 256;
 static const int         DISPATCH_WORDS    = 256;
 static const int         WAIT_MILLIS       = 300;
 static const char* const REFUSAL           = "task 0 (emulator) mpc 0: F2 17 not emulated yet";
+static const mode_t      FOLDER_MODE       = 0755;
 
 static PROMImagesFake        erasedPROMs;
 static PROMImagesFake        refusingPROMs         = AltoIIPROMImagesFake::refusing();
@@ -69,6 +77,32 @@ static void erasePROMs() {
   erasedPROMs.erase(DISPATCH_PROM, DISPATCH_WORDS);
 }
 
+static void write(const std::string& folder, const PROMImages* proms, const std::string& prom) {
+  std::ofstream file(folder + "/" + prom, std::ios::binary);
+  for (int address = 0; address < proms->size(prom); address++) {
+    file.put((char) proms->read(prom, address));
+  }
+}
+
+static void writePROMs(const std::string& folder, const PROMImages* proms) {
+  mkdir(folder.c_str(), FOLDER_MODE);
+  for (const char* prom : MICROCODE_PROMS) {
+    write(folder, proms, prom);
+  }
+  for (const char* prom : CONSTANT_PROMS) {
+    write(folder, proms, prom);
+  }
+  write(folder, proms, DISPATCH_PROM);
+}
+
+static Run altoIIWithNoPacks() {
+  const std::string              none;
+  const std::vector<RunCommand>  noCommands;
+  const std::vector<std::string> noTridents;
+  const bool                     featured = false;
+  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, noCommands, noTridents);
+}
+
 static std::string halts() {
   return val::global("JSON").call<std::string>("stringify", val::global("interimHalts"));
 }
@@ -90,7 +124,7 @@ static void checkTheHaltToldOnce(void*) {
 
 static void runAnAltoThatHalts() {
   recordHalts();
-  haltingAlto = new Interim_Emscripten(CANVAS_ID, &refusingPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"), AltoHardware::DEFAULT_HOST_ADDRESS);
+  haltingAlto = new Interim_Emscripten(CANVAS_ID, REFUSING_PROMS, altoIIWithNoPacks());
   haltingAlto->machine()->connect(Task::EMULATOR, &refusing);
   haltingAlto->start();
   emscripten_async_call(checkTheHaltToldOnce, NULL, WAIT_MILLIS);
@@ -111,7 +145,9 @@ int main() {
   countFramesRequested();
   createCanvas();
   erasePROMs();
-  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, &erasedPROMs, &SystemName::named("Alto II XM"), &ControlRAMSize::named("1K"), AltoHardware::DEFAULT_HOST_ADDRESS);
+  writePROMs(ERASED_PROMS, &erasedPROMs);
+  writePROMs(REFUSING_PROMS, &refusingPROMs);
+  Interim_Emscripten* alto = new Interim_Emscripten(CANVAS_ID, ERASED_PROMS, altoIIWithNoPacks());
   alto->start();
   delete alto;
   emscripten_async_call(countFramesAfterTheDeletion, NULL, WAIT_MILLIS);
