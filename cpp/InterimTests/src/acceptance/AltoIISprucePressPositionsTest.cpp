@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIDisks.hpp"
+#include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/PackFileWords.hpp"
 #include "acceptance/SpruceServerRun.hpp"
 #include "acceptance/TwoDiskPack.hpp"
@@ -21,6 +22,7 @@
 TEST_SUITE_BEGIN("acceptance");
 
 static const bool WITHOUT_SPRUCE_SERVER = !SpruceServerRun::present();
+static const bool LONG_SKIPPED          = WITHOUT_SPRUCE_SERVER || !LongAcceptanceTests::requested();
 static const int  EXECUTIVE_CYCLE       = 80000000;
 static const int  POLL_CYCLES           = 1000000;
 static const int  WIDEST_SHIFT          = 8;
@@ -93,6 +95,33 @@ TEST_CASE("Spruce print align.press on spruce-server-1/-2 prints its alignment c
   reportMisses(cross);
   CHECK(cross.rules == 2);
   CHECK(cross.misses.empty());
+}
+
+TEST_CASE("Spruce print altousersprimer.press pages 1 to 2 on spruce-server-1/-2 prints every character and rule of the Alto User's Primer's title page and contents page where the Press file puts them, independently of any emulator: ink in each character's raster box, from the CharWidth Spruce prints it with in spruce.fonts, around its origin on the sheet, contents page first in the Dover's face-up order; on the contents page the 37 characters of the HELVETICA8 line \"This document is for XEROX internal use only\" at y 27235 micas, whose rasters start past bit 4095, are left off with no ink, as Spruce's break page reports them lying off the page; on the title page the same line in HELVETICA10 at y 26882 micas is printed clipped, the bottoms of its 37 characters' rasters on the page and their tops wrapped round to the sheet's bottom edge, as Spruce only checks a raster's bottom against bit 4096 and Orbit's y address has 12 bits (Spruce ShowCharMc.mu, error 703; Orbit guide 1; oracle ref-unpatched/spruce-primer)" * doctest::skip(LONG_SKIPPED)) {
+  const int         capCycle = 297500000;
+  const PressFile   press(fileOnSpruceServer("altousersprimer.press"));
+  const SpruceFonts fonts(fileOnSpruceServer("spruce.fonts"));
+  REQUIRE(press.isPress());
+  SpruceServerRun run(capCycle);
+  PrintedSheets   sheets;
+  run.connectPageSink(&sheets);
+  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::U, AltoKey::C, AltoKey::E, AltoKey::SPACE, AltoKey::P, AltoKey::R, AltoKey::I, AltoKey::N, AltoKey::T, AltoKey::SPACE,
+                                AltoKey::A, AltoKey::L, AltoKey::T, AltoKey::O, AltoKey::U, AltoKey::S, AltoKey::E, AltoKey::R, AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::I, AltoKey::M, AltoKey::E, AltoKey::R,
+                                AltoKey::PERIOD, AltoKey::P, AltoKey::R, AltoKey::E, AltoKey::S, AltoKey::S, AltoKey::SPACE, AltoKey::P, AltoKey::A, AltoKey::G, AltoKey::E, AltoKey::S, AltoKey::SPACE,
+                                AltoKey::DIGIT_1, AltoKey::SPACE, AltoKey::T, AltoKey::O, AltoKey::SPACE, AltoKey::DIGIT_2, AltoKey::RETURN });
+  printBy(run, sheets, 2, capCycle);
+  REQUIRE(sheets.count() >= 2);
+  const SpruceWidths   widths(fonts, press.fonts());
+  const SheetPositions contents = positionsOn(sheets.sheet(0), press, press.pages()[1], widths);
+  const SheetPositions title    = positionsOn(sheets.sheet(1), press, press.pages()[0], widths);
+  MESSAGE("The contents page's " << contents.inked << " characters land on the sheet " << contents.shift << " scan-lines from ContrAlto 2's, the title page's " << title.inked << " " << title.shift << " scan-lines");
+  reportMisses(contents);
+  reportMisses(title);
+  CHECK(contents.misses.empty());
+  CHECK(contents.offPage == 37);
+  CHECK(title.misses.empty());
+  CHECK(title.offPage == 0);
+  CHECK(title.wrapped == 37);
 }
 
 TEST_SUITE_END();

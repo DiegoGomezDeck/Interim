@@ -74,6 +74,10 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   directories), `PressPage` and `PressEntity` (the entity list's commands, Press file format 2.1), `SpruceFonts` and
   `SpruceWidths` (the widths and raster boxes of `spruce.fonts`, Spruce's font dictionary), and `PressSheetCheck`
   places each character and rule on a `PrintedSheet` at 384 dots per inch, up to a whole-line shift of the sheet.
+  With `INTERIM_LONG_TESTS` set it also checks the 953 characters of the Alto User's Primer's title and contents pages,
+  and that the title page's clipped line "This document is for XEROX internal use only" is the Press file's: Spruce only
+  checks a raster's bottom against bit 4096, so the tops past it wrap round Orbit's 12-bit y address to the sheet's
+  bottom edge, and leaves off the contents page's same line, whose rasters start past it.
 - `main.cpp`: command line runner. Its listener `TestCaseProgress` (`src/progress/`) names each test case as it
   starts and tells how long the ones that take a second or more took, so a long run shows it has not hung.
 - `xcode/adapter/`: the XCTest runner (`InterimTestsAdapter.mm`) and `XCTestListener`, which reports doctest failures
