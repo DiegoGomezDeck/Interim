@@ -16,6 +16,7 @@
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
 #include "system/Alto.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <set>
 #include <string>
@@ -24,6 +25,9 @@ static const double       STEP_MILLIS           = 50;
 static const int          STEPS_TO_EXECUTIVE    = 204;
 static const long long    EXECUTIVE_CYCLES      = 60000000;
 static const long long    PACER_ROUNDING_CYCLES = 1;
+static const double       MILLIS_PER_SECOND     = 1000;
+static const double       EXECUTIVE_MILLIS      = EXECUTIVE_CYCLES * MILLIS_PER_SECOND / AltoTiming::CYCLES_PER_SECOND;
+static const double       LAST_STEP_MILLIS      = EXECUTIVE_MILLIS - STEPS_TO_EXECUTIVE * STEP_MILLIS;
 
 static const int          IDLE_STEPS            = 40;
 static const int          TYPING_STEPS          = 20;
@@ -75,6 +79,7 @@ public:
     for (int frame = 0; frame < STEPS_TO_EXECUTIVE; frame++) {
       stepAfter(STEP_MILLIS);
     }
+    stepAfter(LAST_STEP_MILLIS);
   }
 
 };
