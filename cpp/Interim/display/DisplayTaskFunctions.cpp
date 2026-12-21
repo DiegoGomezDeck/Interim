@@ -29,6 +29,10 @@ void DisplayTaskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   throw std::logic_error("the display tasks define no task-specific F1");
 }
 
+int DisplayTaskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
+  return executeDefinedF2(instruction, bus);
+}
+
 bool DisplayTaskFunctions::replacesLoadR(const MicroInstruction& instruction) const {
   return false;
 }

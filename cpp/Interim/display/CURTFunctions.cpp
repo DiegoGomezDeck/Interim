@@ -12,7 +12,7 @@ bool CURTFunctions::definesF2(SpecialFunction2 f2) const {
   return f2 == LOAD_XPREG || f2 == LOAD_CSR;
 }
 
-int CURTFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
+int CURTFunctions::executeDefinedF2(const MicroInstruction& instruction, unsigned short bus) {
   if (instruction.f2() == LOAD_XPREG) {
     _controller->loadXPREG(bus);
   } else {

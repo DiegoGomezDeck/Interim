@@ -13,7 +13,7 @@ bool DHTFunctions::definesF2(SpecialFunction2 f2) const {
   return f2 == EVENFIELD || f2 == SETMODE;
 }
 
-int DHTFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
+int DHTFunctions::executeDefinedF2(const MicroInstruction& instruction, unsigned short bus) {
   if (instruction.f2() == EVENFIELD) {
     return condition(_controller->evenfield());
   }

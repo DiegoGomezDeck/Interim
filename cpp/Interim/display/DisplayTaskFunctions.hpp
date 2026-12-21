@@ -25,6 +25,8 @@ protected:
 
   virtual bool definesF2(SpecialFunction2 f2) const = 0;
 
+  virtual int executeDefinedF2(const MicroInstruction& instruction, unsigned short bus) = 0;
+
   void removeWakeup();
 
   int condition(bool flag) const;
@@ -41,6 +43,8 @@ public:
   unsigned short busAND(const MicroInstruction& instruction);
 
   void executeF1(SpecialFunction1 f1, unsigned short bus);
+
+  int executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters);
 
   bool replacesLoadR(const MicroInstruction& instruction) const;
 

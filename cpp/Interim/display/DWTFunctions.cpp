@@ -12,7 +12,7 @@ bool DWTFunctions::definesF2(SpecialFunction2 f2) const {
   return f2 == LOAD_DDR;
 }
 
-int DWTFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
+int DWTFunctions::executeDefinedF2(const MicroInstruction& instruction, unsigned short bus) {
   _controller->loadDDR(bus);
   return NO_MODIFIER;
 }
