@@ -219,7 +219,7 @@ TEST_CASE("InterimSession tells the host once that the Alto halted, why and at w
   session.step();
   CHECK(session.isHalted());
   CHECK(host.haltReason == session.haltReason());
-  CHECK(host.haltReason == "task 0 (emulator) mpc 0: F1 14 not emulated yet");
+  CHECK(host.haltReason == "task 0 (emulator) mpc 0: F2 17 not emulated yet");
   CHECK(host.haltCycles == session.cycles());
   CHECK(host.shown == expected);
 }

@@ -1874,16 +1874,16 @@ TEST_CASE("Processor refuses the task-specific bus sources of tasks whose device
   }
 }
 
-TEST_CASE("Processor tells, when it refuses a microinstruction, the task in octal and by name, the mpc of the microinstruction in octal and the refused field by its manual name") {
+TEST_CASE("Processor tells, when it refuses a microinstruction, the task in octal and by name, the mpc of the microinstruction in octal and the refused field") {
   const int                  mi1061B = 01061;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
-  memory.store(mi1061B, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction2::NONE, KEEP, KEEP));
+  memory.store(mi1061B, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, KEEP));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();
   processor.cycle();
-  CHECK(processor.haltReason() == "task 0 (emulator) mpc 1061: F1 14 not emulated yet");
+  CHECK(processor.haltReason() == "task 0 (emulator) mpc 1061: F2 17 not emulated yet");
 }
 
 TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing: it keeps why, and cycles no more, its mpc and registers left as they were") {
@@ -1891,7 +1891,7 @@ TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing
   const unsigned short       zero    = 0;
   MicroInstructionMemoryFake memory;
   memory.store(EMULATOR_START, withNext(NO_OPERATION, mi1061B));
-  memory.store(mi1061B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  memory.store(mi1061B, withNext(microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::NONE, SpecialFunction2::TASK_SPECIFIC_17, KEEP, LOAD), MI_100B));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.cycle();

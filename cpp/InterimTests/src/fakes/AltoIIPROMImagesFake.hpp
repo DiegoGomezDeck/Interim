@@ -10,10 +10,8 @@ private:
   static const int          MICROCODE_WORDS = 1024;
   static const int          CONSTANT_WORDS  = 256;
   static const int          DISPATCH_WORDS  = 256;
-  static const unsigned int ERASED          = 0;
   static const unsigned int ALL_NIBBLE_BITS = 017;
-  static const int          WORD_ZERO       = MICROCODE_WORDS - 1;
-  static const unsigned int ERASED_F1_TO_14 = 013;
+  static const unsigned int F2_17           = 017u << 12;
   static const int          NIBBLE_BITS     = 4;
   static const int          MICROCODE_PROMS = 8;
   static const unsigned int EVERY_NIBBLE    = 0x11111111u;
@@ -50,9 +48,7 @@ public:
   }
 
   static PROMImagesFake refusing() {
-    PROMImagesFake proms = withMicrocodeNibbles(ERASED);
-    proms.store("U63", WORD_ZERO, ERASED_F1_TO_14);
-    return proms;
+    return repeating(F2_17);
   }
 
 };

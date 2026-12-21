@@ -95,23 +95,23 @@ public:
   }
 };
 
-class UnemulatedF1MicroInstructionMemoryFake : public MicroInstructionMemory {
+class UnemulatedF2MicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   static const unsigned int GO_TO_1 = (2u << 20) | 1u;
-  static const unsigned int F1_14   = (2u << 20) | (014u << 16);
+  static const unsigned int F2_17   = (2u << 20) | (017u << 12);
 
   const MicroInstruction _goTo1;
-  const MicroInstruction _f1_14;
+  const MicroInstruction _f2_17;
 
 public:
-  UnemulatedF1MicroInstructionMemoryFake() :
+  UnemulatedF2MicroInstructionMemoryFake() :
   _goTo1(GO_TO_1),
-  _f1_14(F1_14)
+  _f2_17(F2_17)
   {
   }
 
   const MicroInstruction& read(int address) const override {
-    return address == 0 ? _goTo1 : _f1_14;
+    return address == 0 ? _goTo1 : _f2_17;
   }
 };
 
@@ -679,7 +679,7 @@ TEST_CASE("AltoHardware connects a ClockStopObserver to its processor, which rep
 }
 
 TEST_CASE("AltoHardware halts when its processor refuses a microinstruction not emulated yet: it tells why, and its clock stops at the cycles it ran before") {
-  const UnemulatedF1MicroInstructionMemoryFake microcode;
+  const UnemulatedF2MicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake              constants;
   IOAreaFake                                   devices;
   XMMainMemory                                 mainMemory(&devices);
@@ -688,7 +688,7 @@ TEST_CASE("AltoHardware halts when its processor refuses a microinstruction not 
   CHECK(!alto.isHalted());
   alto.cycle();
   CHECK(alto.isHalted());
-  CHECK(alto.haltReason() == "task 0 (emulator) mpc 1: F1 14 not emulated yet");
+  CHECK(alto.haltReason() == "task 0 (emulator) mpc 1: F2 17 not emulated yet");
   CHECK(alto.clock()->cycles() == 1);
   alto.cycle();
   CHECK(alto.clock()->cycles() == 1);
@@ -711,7 +711,7 @@ TEST_CASE("AltoHardware runs the cycles it is asked to, which its clock counts")
 }
 
 TEST_CASE("AltoHardware runs no more cycles once halted, at what is not emulated yet") {
-  const UnemulatedF1MicroInstructionMemoryFake microcode;
+  const UnemulatedF2MicroInstructionMemoryFake microcode;
   const AllOnesConstantMemoryFake              constants;
   IOAreaFake                                   devices;
   XMMainMemory                                 mainMemory(&devices);

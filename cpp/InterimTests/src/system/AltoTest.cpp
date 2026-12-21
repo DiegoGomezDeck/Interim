@@ -32,7 +32,7 @@ TEST_CASE("Alto halts at what its microcode asks and is not emulated yet, tells 
   Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.run(1000);
   CHECK(alto.isHalted());
-  CHECK(alto.haltReason() == "task 0 (emulator) mpc 0: F1 14 not emulated yet");
+  CHECK(alto.haltReason() == "task 0 (emulator) mpc 0: F2 17 not emulated yet");
   CHECK(alto.cycles() == 0);
 }
 
