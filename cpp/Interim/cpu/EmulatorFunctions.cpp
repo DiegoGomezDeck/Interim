@@ -2,7 +2,6 @@
 
 #include "cpu/Bus.hpp"
 #include "cpu/NovaInstruction.hpp"
-#include "cpu/RAMRelatedFunctions.hpp"
 #include "microcode/Task.hpp"
 #include "words/Word16.hpp"
 
@@ -43,12 +42,7 @@ void EmulatorFunctions::connectSIOBoard(SIOBoard* board) {
 }
 
 bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
-  return (!instruction.hasTaskSpecificF1() || isEmulated(instruction.f1())) && instruction.f1() != SpecialFunction1::BLOCK &&
-         (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
-}
-
-bool EmulatorFunctions::isEmulated(SpecialFunction1 f1) const {
-  return f1 == ESRB || f1 == RSNF || f1 == STARTF || RAMRelatedFunctions::isRAMRelated(f1);
+  return !instruction.hasTaskSpecificF2() || isEmulated(instruction.f2());
 }
 
 int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
@@ -131,7 +125,6 @@ void EmulatorFunctions::doMagicShifts(const MicroInstruction& instruction, Regis
 }
 
 void EmulatorFunctions::block() {
-  throw std::logic_error("the emulator task cannot be blocked");
 }
 
 void EmulatorFunctions::switchedTo() {

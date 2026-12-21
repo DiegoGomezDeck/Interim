@@ -47,8 +47,6 @@ private:
   SIOBoard*                   _sioBoards[MAX_SIO_BOARDS];
   int                         _sioBoardCount;
 
-  bool isEmulated(SpecialFunction1 f1) const;
-
   bool isEmulated(SpecialFunction2 f2) const;
 
   int accumulator(const MicroInstruction& instruction, int irField) const;

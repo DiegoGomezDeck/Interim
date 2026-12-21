@@ -658,14 +658,18 @@ TEST_CASE("Processor _MOUSE puts the MOUSE bits of the connected mouse on BUS[12
   CHECK(mouse.reads() == 1);
 }
 
-TEST_CASE("Processor refuses the emulator's task-specific F1 14B, which no RAM configuration defines (manual 8.7, appendix A)") {
-  const SpecialFunction1     f1 = SpecialFunction1::TASK_SPECIFIC_14;
+TEST_CASE("Processor runs the emulator's task-specific F1 14B as no function, as no board decodes it for the emulator: L is loaded and the emulator goes on to NEXT (manual 8.7, appendix A; 218094B sheet 13), where Interim halted") {
+  const int                  r5   = 5;
+  const unsigned short       word = 0123456;
   MicroInstructionMemoryFake memory;
-  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, f1, SpecialFunction2::NONE, KEEP, KEEP));
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.loadableRegisters().loadR(r5, word);
   processor.cycle();
-  CHECK(processor.isHalted());
+  CHECK_FALSE(processor.isHalted());
+  CHECK(processor.registers().l() == word);
+  CHECK(processor.onDeckAddress() == MI_100B);
 }
 
 TEST_CASE("Processor RSNF ANDs onto the BUS, before the ALU, the word the Ethernet interface drives: its host address on BUS[8-15], ones on BUS[0-7] (manual 3.4)") {
@@ -1840,18 +1844,28 @@ TEST_CASE("Processor built as an Alto I clears the memory refresh task's request
   CHECK(processor.mpc(Task::EMULATOR) == MI_100B);
 }
 
-TEST_CASE("Processor refuses BLOCK in the emulator task, which is always requesting wakeup, and in tasks whose devices are not emulated, before the microinstruction changes anything") {
+TEST_CASE("Processor runs BLOCK in the emulator task as no function, as BLOCK' is decoded for every task and only the device boards gate it with their own task, while the emulator's request is wired on: L is loaded and the emulator keeps running (manual 2.1 'not done by the microprocessor', 2.4; 218094B sheet 13 U19, sheet 7 U2 A0 = GND), where Interim halted and ContrAlto 2 blocks the emulator") {
+  const int                  r5   = 5;
+  const unsigned short       word = 0123456;
+  MicroInstructionMemoryFake memory;
+  memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  XMMainMemory mainMemory(&NO_DEVICES);
+  Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  processor.loadableRegisters().loadR(r5, word);
+  processor.cycle();
+  CHECK_FALSE(processor.isHalted());
+  CHECK(processor.registers().l() == word);
+  CHECK(processor.priorityEncoder()->hasWakeup(Task::EMULATOR));
+  CHECK(processor.onDeckAddress() == MI_100B);
+}
+
+TEST_CASE("Processor refuses BLOCK in tasks whose devices are not emulated, before the microinstruction changes anything") {
   const unsigned short       zero = 0;
   MicroInstructionMemoryFake memory;
-  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
   memory.store(KSEC_START, microInstructionWord(R0, ALUFunction::BUS, BusSource::NONE, SpecialFunction1::BLOCK, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
-  Processor    emulator(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
-  emulator.cycle();
-  CHECK(emulator.isHalted());
-  CHECK(emulator.registers().l() == zero);
-  memory.store(EMULATOR_START, withNext(TASK_SWITCH, MI_100B));
-  Processor  ksec(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
+  Processor    ksec(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   runFirstKSECInstruction(ksec);
   CHECK(ksec.isHalted());
   CHECK(ksec.registers().l() == zero);
