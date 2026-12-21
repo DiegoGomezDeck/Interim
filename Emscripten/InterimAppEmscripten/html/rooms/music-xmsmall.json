@@ -1,0 +1,3 @@
+{"name": "Alto I Music and Alto II Smalltalk-76 (music-xmsmall)", "description": "Two Altos side by side, no cable between them: the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM",
+ "machines": [{"run": "music", "label": "Alto I: Smalltalk-72 Music System"},
+              {"run": "xmsmall", "label": "Alto II XM: Smalltalk-76"}]}

@@ -29,6 +29,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`). It refuses a machine on a run
   the catalogue does not have. A run is a room of one Alto: `Room(run)` has the run's name and description and one
   machine, the run, labelled with its name.
+  The rooms are in `Emscripten/InterimAppEmscripten/html/rooms/`, beside the runs; no host shows them yet. The first,
+  `music-xmsmall.json`, puts the Smalltalk-72 Music System on an Alto I beside Smalltalk-76 on an Alto II XM.
 - `RunSelection` is the rows a list of runs shows: the featured runs of a `RunCatalogue`, in its order, or all of them
   once toggled (`toggleTitle()`: `Show all runs (N)`, then `Show featured runs`), each with its catalogue index; with no
   featured run it shows them all and there is nothing to toggle. `RunSelection::withoutTheUDPCable` is the same rows
