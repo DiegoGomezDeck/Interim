@@ -159,6 +159,9 @@ service `_interim-alto._udp`, browses the others, resolves each to an IPv4 addre
 of the ones that leave; its own service never joins. The cable sends each of the Alto's packets to every peer, one
 unicast datagram each, in the frame ContrAlto 2 uses (a length word, then the words, big-endian), and delivers what
 comes in before each frame, as every station on the coaxial cable hears every packet. It needs no server and no hub.
+When the cable cannot send a packet to a peer, that peer loses the packet, the others still get it, and
+`PeerCableLog_iOS` logs it with `os_log` as `Interim cable: could not send a packet to <peer>`, in Xcode's console or in
+Console.app.
 Each Alto on the cable needs its own Ethernet host address, its station number. So when a run on the cable starts,
 `SceneDelegate` asks for it with a `HostAddressAlert`: one field on the number pad, in octal, with the address
 `HostAddressProposal` (`cpp/InterimHost/session`) proposes, the run's own `hostAddress` or, for a run on the default 42B, one
