@@ -50,10 +50,6 @@ void RAMRelatedFunctions::stopSystemClock() {
   _spentSystemClockStop = false;
 }
 
-bool RAMRelatedFunctions::accessesUndefinedBank() const {
-  return (_readsRAM || _writesRAM) && _controlRAM->selectsUndefinedBank();
-}
-
 void RAMRelatedFunctions::completeSWMODE(Task task, int next) {
   if (_switchesMode) {
     _microInstructionBanks->switchMode(task, next);

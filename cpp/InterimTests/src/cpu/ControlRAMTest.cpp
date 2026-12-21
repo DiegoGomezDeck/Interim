@@ -10,8 +10,6 @@
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 
-#include <stdexcept>
-
 
 static const OneKRAMConfiguration   ONE_K_RAM;
 static const ThreeKRAMConfiguration THREE_K_RAM;
@@ -201,5 +199,4 @@ TEST_CASE("ControlRAM restored from a snapshot holds the words of its three bank
   }
   CHECK(restored.read(ram2Word).next() == 0325);
   CHECK(restored.readHalfword(&ROM0, MPC) == high);
-  CHECK(!restored.selectsUndefinedBank());
 }

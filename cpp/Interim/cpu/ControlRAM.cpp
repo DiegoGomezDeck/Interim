@@ -3,8 +3,6 @@
 #include "words/Conversions.hpp"
 #include "words/Word16.hpp"
 
-#include <stdexcept>
-
 
 const Word16Field ControlRAM::RAM_OR_ROM   = Word16Field(11, 1);
 const Word16Field ControlRAM::HALFSEL      = Word16Field(10, 1);
@@ -37,10 +35,6 @@ void ControlRAM::loadAddress(unsigned short aluOutput) {
   _readsHighHalf    = HALFSEL.isSetIn(aluOutput);
 }
 
-bool ControlRAM::selectsUndefinedBank() const {
-  return !_selectsROM && _bank >= BANKS;
-}
-
 unsigned short ControlRAM::readHalfword(const MicroInstructionMemory* rom0, int mpc) const {
   const unsigned int word      = _selectsROM ? rom0->read(mpc).word() : _words[selectedAddress()];
   const unsigned int halfwords = word ^ MicroInstruction::INVERTED_BITS;
@@ -62,9 +56,6 @@ void ControlRAM::store(int address, unsigned int word) {
 }
 
 int ControlRAM::selectedAddress() const {
-  if (_bank >= BANKS) {
-    throw std::logic_error("BANKSEL 3 is undefined");
-  }
   return _bank * BANK_WORDS + _address;
 }
 

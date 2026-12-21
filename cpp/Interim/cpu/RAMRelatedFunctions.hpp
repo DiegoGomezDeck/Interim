@@ -39,8 +39,6 @@ public:
 
   bool spendsSystemClockStopInMemoryWait();
 
-  bool accessesUndefinedBank() const;
-
   void completeSWMODE(Task task, int next);
 
   unsigned short completeRDRAM(unsigned short bus, int mpc);

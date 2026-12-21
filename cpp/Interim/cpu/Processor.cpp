@@ -1,6 +1,5 @@
 #include "Processor.hpp"
 
-#include "cpu/MicrocodeNames.hpp"
 #include "cpu/NovaInstruction.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
 #include "words/Word16.hpp"
@@ -187,8 +186,6 @@ void Processor::completeTASK() {
 bool Processor::haltsAt(const MicroInstruction& instruction, Task task) {
   if (refuses(instruction, task)) {
     halt(UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
-  } else if (_ramRelatedFunctions.accessesUndefinedBank()) {
-    halt(MicrocodeNames::location(task, _onDeckAddress) + ": BANKSEL 3 undefined");
   }
   return _halted;
 }
