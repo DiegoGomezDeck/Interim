@@ -268,9 +268,13 @@
         }
       }
 
+      function giveTheAltoTheKeyboard() {
+        document.getElementById("altoScreen").focus();
+      }
+
       function typeTheChosenCommand() {
         Module.typeOnAlto(chosenCommand().typed);
-        document.getElementById("altoScreen").focus();
+        giveTheAltoTheKeyboard();
       }
 
       function start(proms, packs, tridentPacks) {
@@ -284,7 +288,7 @@
         showDownloads(failure === "" ? packs : []);
         showScreenshot(failure === "");
         showCommands(failure === "");
-        document.getElementById("altoScreen").focus();
+        giveTheAltoTheKeyboard();
       }
 
       function fetchResponse(url) {
