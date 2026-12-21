@@ -3,6 +3,7 @@
 
 #include "activity/AltoHardwareActivity.hpp"
 #include "activity/DiabloLights.hpp"
+#include "activity/TridentLights.hpp"
 #include "microcode/Task.hpp"
 #include "panels/InfoLine.hpp"
 
@@ -30,8 +31,12 @@ private:
 
   static std::string place(const DiabloLights& lights);
 
+  static void addTridents(std::vector<InfoLine>* lines, const AltoHardwareActivity& activity);
+
 public:
   static InfoLine drive(const std::string& name, const DiabloLights& lights);
+
+  static InfoLine trident(const std::string& name, const TridentLights& lights);
 
   static std::vector<InfoLine> of(const AltoHardwareActivity& activity, bool halted);
 

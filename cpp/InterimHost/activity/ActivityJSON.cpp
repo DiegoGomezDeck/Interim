@@ -14,6 +14,7 @@ std::string ActivityJSON::of(const AltoHardwareActivity& activity, bool halted) 
          ",\"pc\":" + text(Octal::text(activity.novaPC())) +
          ",\"pcMoving\":" + boolean(activity.isNovaPCMoving()) +
          ",\"drives\":[" + drive("DP0", activity.lights(DiskUnit::DP0)) + "," + drive("DP1", activity.lights(DiskUnit::DP1)) + "]" +
+         ",\"tridents\":[" + tridents(activity) + "]" +
          ",\"dac\":" + std::to_string(activity.dacSamples()) + "}";
 }
 
@@ -41,6 +42,22 @@ std::string ActivityJSON::drive(const std::string& name, const DiabloLights& lig
          ",\"cylinder\":" + std::to_string(lights.cylinder()) +
          ",\"head\":" + std::to_string(lights.head()) +
          ",\"sector\":" + std::to_string(lights.sector()) + "}";
+}
+
+std::string ActivityJSON::tridents(const AltoHardwareActivity& activity) {
+  std::string json;
+  for (int drive = 0; drive < AltoHardwareActivity::TRIDENT_DRIVES; drive++) {
+    if (activity.tridentLights(drive).isLoaded()) {
+      json += (json.empty() ? "" : ",") + trident(drive, activity.tridentLights(drive));
+    }
+  }
+  return json;
+}
+
+std::string ActivityJSON::trident(int drive, const TridentLights& lights) {
+  return "{\"name\":" + text("Trident " + std::to_string(drive)) +
+         ",\"read\":" + boolean(lights.isReading()) +
+         ",\"write\":" + boolean(lights.isWriting()) + "}";
 }
 
 std::string ActivityJSON::boolean(bool value) {

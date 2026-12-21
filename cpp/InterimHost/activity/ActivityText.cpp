@@ -29,6 +29,7 @@ std::vector<InfoLine> ActivityText::of(const AltoHardwareActivity& activity, boo
   lines.push_back(pcs(activity));
   lines.push_back(drive("DP0", activity.lights(DiskUnit::DP0)));
   lines.push_back(drive("DP1", activity.lights(DiskUnit::DP1)));
+  addTridents(&lines, activity);
   lines.push_back(plain(InfoStyle::TEXT, "DAC " + grouped(activity.dacSamples(), SAMPLES_DIGITS) + " samples/frame"));
   return lines;
 }
@@ -76,6 +77,23 @@ InfoLine ActivityText::drive(const std::string& name, const DiabloLights& lights
     MarkedRun::lamp("seek", lights.isSeeking()),
     MarkedRun(": " + place(lights), false)
   });
+}
+
+InfoLine ActivityText::trident(const std::string& name, const TridentLights& lights) {
+  return InfoLine(InfoStyle::TEXT, {
+    MarkedRun(name + " ", false),
+    MarkedRun::lamp("read", lights.isReading()),
+    MarkedRun(" ", false),
+    MarkedRun::lamp("write", lights.isWriting())
+  });
+}
+
+void ActivityText::addTridents(std::vector<InfoLine>* lines, const AltoHardwareActivity& activity) {
+  for (int drive = 0; drive < AltoHardwareActivity::TRIDENT_DRIVES; drive++) {
+    if (activity.tridentLights(drive).isLoaded()) {
+      lines->push_back(trident("Trident " + std::to_string(drive), activity.tridentLights(drive)));
+    }
+  }
 }
 
 std::string ActivityText::place(const DiabloLights& lights) {

@@ -3,6 +3,7 @@
 
 #include "activity/AltoHardwareActivity.hpp"
 #include "activity/DiabloLights.hpp"
+#include "activity/TridentLights.hpp"
 #include "disk/DiskUnit.hpp"
 #include "microcode/Task.hpp"
 
@@ -20,6 +21,10 @@ private:
   static std::string tasks(const AltoHardwareActivity& activity);
 
   static std::string drive(const std::string& name, const DiabloLights& lights);
+
+  static std::string tridents(const AltoHardwareActivity& activity);
+
+  static std::string trident(int drive, const TridentLights& lights);
 
 public:
   static std::string of(const AltoHardwareActivity& activity, bool halted);

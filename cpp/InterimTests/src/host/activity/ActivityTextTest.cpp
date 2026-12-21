@@ -4,11 +4,13 @@
 #include "activity/AltoHardwareActivity.hpp"
 #include "activity/DiabloLights.hpp"
 #include "activity/DiskActivity.hpp"
+#include "activity/TridentLights.hpp"
 #include "audio/AudioDAC.hpp"
 #include "cpu/NoDispatchPROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
+#include "fakes/TridentPackFake.hpp"
 #include "fakes/ZeroConstantMemoryFake.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/XMMainMemory.hpp"
@@ -16,6 +18,7 @@
 #include "panels/InfoLine.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
+#include "trident/TridentGeometry.hpp"
 
 #include <ostream>
 #include <string>
@@ -88,6 +91,15 @@ static InfoLine driveLine(const std::string& name, bool reading, bool writing, b
     MarkedRun(" ", false),
     MarkedRun::lamp("seek", seeking),
     MarkedRun(": " + place, false)
+  });
+}
+
+static InfoLine tridentLine(const std::string& name, bool reading, bool writing) {
+  return InfoLine(InfoStyle::TEXT, {
+    MarkedRun(name + " ", false),
+    MarkedRun::lamp("read", reading),
+    MarkedRun(" ", false),
+    MarkedRun::lamp("write", writing)
   });
 }
 
@@ -176,6 +188,31 @@ TEST_CASE("ActivityText shows a drive's three lights, read, write and seek, alwa
   CHECK(ActivityText::drive("DP0", DiabloLights(loaded, reading, kwdCycles)) == driveLine("DP0", LIT, UNLIT, LIT, place));
   CHECK(ActivityText::drive("DP1", DiabloLights(loaded, writing, kwdCycles)) == driveLine("DP1", UNLIT, LIT, UNLIT, place));
   CHECK(ActivityText::drive("DP1", DiabloLights(loaded, reading, noKWDCycles)) == driveLine("DP1", UNLIT, UNLIT, LIT, place));
+}
+
+TEST_CASE("ActivityText shows each Trident drive that holds a pack after the Diablo drives, by drive number, with its read and write lights") {
+  TridentPackFake  t80(TridentGeometry::T80);
+  TridentPackFake  t300(TridentGeometry::T300);
+  ActivityTextAlto alto;
+  alto.activity.connectTrident();
+  alto.activity.loadTridentPack(0, &t80);
+  alto.activity.loadTridentPack(3, &t300);
+  const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
+  REQUIRE(lines.size() >= 11);
+  CHECK(lines[8] == driveLine("DP1", UNLIT, UNLIT, UNLIT, "no pack"));
+  CHECK(lines[9] == tridentLine("Trident 0", UNLIT, UNLIT));
+  CHECK(lines[10] == tridentLine("Trident 3", UNLIT, UNLIT));
+}
+
+TEST_CASE("ActivityText shows a Trident drive's read and write lights always in their place, lit or unlit") {
+  const bool   loaded = true;
+  DiskActivity reading;
+  reading.readWord(0, 0, 0);
+  DiskActivity writing;
+  writing.wroteWord(0, 0, 0);
+  CHECK(ActivityText::trident("Trident 0", TridentLights(loaded, DiskActivity())) == tridentLine("Trident 0", UNLIT, UNLIT));
+  CHECK(ActivityText::trident("Trident 1", TridentLights(loaded, reading)) == tridentLine("Trident 1", LIT, UNLIT));
+  CHECK(ActivityText::trident("Trident 7", TridentLights(loaded, writing)) == tridentLine("Trident 7", UNLIT, LIT));
 }
 
 TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as wide as a full frame's cycles so the words after them do not shift") {

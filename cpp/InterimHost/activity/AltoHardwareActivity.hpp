@@ -23,10 +23,12 @@
 
 
 class AltoHardwareActivity {
-private:
-  static const int DRIVES         = 2;
+public:
   static const int TRIDENT_DRIVES = TridentController::DRIVES;
-  static const int NOVA_PC        = 6;
+
+private:
+  static const int DRIVES  = 2;
+  static const int NOVA_PC = 6;
 
   AltoHardware* const                         _alto;
   TaskActivity                                _tasks;
