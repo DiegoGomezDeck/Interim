@@ -11,11 +11,20 @@ private:
   static constexpr double PRINTER_HEIGHT = 200;
 
   const PageRect _area;
+  const int      _buttons;
+
+  RightPanelLayout(const PageRect& area, int buttons);
+
+  PageRect buttonFrame(int button) const;
 
 public:
   explicit RightPanelLayout(const PageRect& area);
 
+  static RightPanelLayout withOverviewButton(const PageRect& area);
+
   PageRect runsButtonFrame() const;
+
+  PageRect overviewButtonFrame() const;
 
   PageRect infoFrame() const;
 

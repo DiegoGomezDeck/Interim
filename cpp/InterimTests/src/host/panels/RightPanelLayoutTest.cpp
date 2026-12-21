@@ -25,3 +25,10 @@ TEST_CASE("RightPanelLayout gives the printer of a run that prints on the Dover 
   CHECK(layout.printerFrame() == PageRect(28, 822, 160, 200));
   CHECK(layout.infoFrameAbovePrinter() == PageRect(28, 90, 160, 724));
 }
+
+TEST_CASE("RightPanelLayout of a room's Alto puts the Overview button under the Runs button, and the info of the run under both") {
+  const RightPanelLayout layout = RightPanelLayout::withOverviewButton(AREA);
+  CHECK(layout.runsButtonFrame() == PageRect(8, 8, 160, 44));
+  CHECK(layout.overviewButtonFrame() == PageRect(8, 60, 160, 44));
+  CHECK(layout.infoFrame() == PageRect(8, 112, 160, 880));
+}

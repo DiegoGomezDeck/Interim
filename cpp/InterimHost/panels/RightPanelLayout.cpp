@@ -2,16 +2,35 @@
 
 
 RightPanelLayout::RightPanelLayout(const PageRect& area) :
-  _area(area)
+  _area(area),
+  _buttons(1)
 {
 }
 
+RightPanelLayout::RightPanelLayout(const PageRect& area, int buttons) :
+  _area(area),
+  _buttons(buttons)
+{
+}
+
+RightPanelLayout RightPanelLayout::withOverviewButton(const PageRect& area) {
+  return RightPanelLayout(area, 2);
+}
+
+PageRect RightPanelLayout::buttonFrame(int button) const {
+  return PageRect(_area.minX() + SPACING, _area.minY() + SPACING + button * (RUNS_HEIGHT + SPACING), _area.width() - 2 * SPACING, RUNS_HEIGHT);
+}
+
 PageRect RightPanelLayout::runsButtonFrame() const {
-  return PageRect(_area.minX() + SPACING, _area.minY() + SPACING, _area.width() - 2 * SPACING, RUNS_HEIGHT);
+  return buttonFrame(0);
+}
+
+PageRect RightPanelLayout::overviewButtonFrame() const {
+  return buttonFrame(1);
 }
 
 PageRect RightPanelLayout::infoFrame() const {
-  const double top = SPACING + RUNS_HEIGHT + SPACING;
+  const double top = SPACING + _buttons * (RUNS_HEIGHT + SPACING);
   return PageRect(_area.minX() + SPACING, _area.minY() + top, _area.width() - 2 * SPACING, _area.height() - top - SPACING);
 }
 
