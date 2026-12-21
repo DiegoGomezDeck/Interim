@@ -209,11 +209,13 @@
 
       function focusTheAltoTapped(event) {
         var screens = document.getElementById("roomScreens");
+        focusingPress = false;
         if (document.pointerLockElement || !screens.contains(event.target)) {
           return;
         }
         var point = pointIn(screens, event);
         if (Module.tapRoom(point.x, point.y)) {
+          focusingPress = true;
           event.stopPropagation();
           event.preventDefault();
           placeScreens();
@@ -221,9 +223,16 @@
         }
       }
 
+      function keepTheFocusingReleaseFromTheAlto(event) {
+        if (focusingPress) {
+          event.stopImmediatePropagation();
+          event.preventDefault();
+        }
+      }
+
       function lockThePointerOnTheFocusedAlto(event) {
         var focused = Module.roomFocused();
-        if (focused !== NOT_FOCUSED && event.target.id === "altoScreen" + focused) {
+        if (!focusingPress && focused !== NOT_FOCUSED && event.target.id === "altoScreen" + focused) {
           document.getElementById("roomScreens").focus({ preventScroll: true });
           event.target.requestPointerLock();
         }
@@ -240,6 +249,7 @@
       var PARAMETERS      = new URLSearchParams(location.search);
       var labels          = [];
       var speeds          = {};
+      var focusingPress   = false;
       var runtime         = {};
       runtime.ready       = new Promise(function(resolve) { runtime.started = resolve; });
       window.interimHalts = [];
@@ -252,6 +262,7 @@
       }
 
       window.addEventListener("mousedown", focusTheAltoTapped, true);
+      window.addEventListener("mouseup", keepTheFocusingReleaseFromTheAlto, true);
       document.getElementById("roomScreens").addEventListener("click", lockThePointerOnTheFocusedAlto);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
 

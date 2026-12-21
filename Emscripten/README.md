@@ -328,7 +328,9 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView
 - A room of two or more starts in the overview (`OverviewLayout`): every Alto the same size, none focused, so no Alto
   gets the keyboard, the mouse or the speaker.
 - A click on an Alto focuses it (`FocusLayout`): big, the others as live thumbnails in a strip; a click on a thumbnail
-  moves the focus there; a click on the focused screen locks the pointer on it, as `alto.html`'s does.
+  moves the focus there; a click on the focused screen locks the pointer on it, as `alto.html`'s does. A click that
+  focuses only focuses: its press, its release and its click reach no Alto and lock no pointer, even when the focused
+  screen grows under the mouse.
 - The Overview button in the masthead (`#roomOverview`, disabled in the overview) goes back to the overview.
 - The masthead shows the focused Alto's speed; each Alto's halt stops only that Alto, and the page keeps the halts in
   `window.interimHalts`.

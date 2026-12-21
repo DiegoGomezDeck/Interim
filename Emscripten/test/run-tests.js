@@ -2556,6 +2556,41 @@ async function testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report,
   await context.close();
 }
 
+function recordMouseUpsAfterThePage() {
+  window.interimMouseUps = 0;
+  window.addEventListener('mouseup', () => { window.interimMouseUps += 1; }, true);
+}
+
+function pressAndReleaseInTheMiddleOf(page, id) {
+  return page.evaluate(id => {
+    const canvas = document.getElementById(id);
+    const box    = canvas.getBoundingClientRect();
+    const where  = { bubbles: true, cancelable: true, button: 0, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+    canvas.dispatchEvent(new MouseEvent('mousedown', where));
+    canvas.dispatchEvent(new MouseEvent('mouseup', where));
+    canvas.dispatchEvent(new MouseEvent('click', where));
+    return { focused: Module.roomFocused(), locks: window.interimPointerLockRequests.slice(), mouseUps: window.interimMouseUps };
+  }, id);
+}
+
+async function testRoomPageFocusingClickOnlyFocuses(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: the click that focuses an Alto only focuses it (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin, MUSIC_XMSMALL_ROOM, [], [recordPointerLockRequests]);
+  await roomStatusOnceSettled(page);
+  await page.evaluate(recordMouseUpsAfterThePage);
+  const focusing = await pressAndReleaseInTheMiddleOf(page, 'altoScreen1');
+  report.check('room: the click that focuses an Alto only focuses it, even when its click lands on the focused screen: no pointer lock, and its release does not reach the Alto',
+        focusing.focused === 1 && focusing.locks.length === 0 && focusing.mouseUps === 0, JSON.stringify(focusing));
+  const locking = await pressAndReleaseInTheMiddleOf(page, 'altoScreen1');
+  report.check('room: the next click on the focused Alto locks the pointer to its screen, and its release reaches the Alto',
+        locking.focused === 1 && JSON.stringify(locking.locks) === '["altoScreen1"]' && locking.mouseUps === 1, JSON.stringify(locking));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 const NO_SUCH_RUN_ROOM = { name: 'Nowhere', machines: [{ run: 'xmsmall', label: 'Here' }, { run: 'nope', label: 'Nowhere' }] };
 
 async function testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin) {
@@ -2979,6 +3014,7 @@ function independentChecks(browser, origin, long) {
     ...long,
     report => testRoomPageStartsEveryAltoOfTheRoomInTheOverview(report, browser, origin),
     report => testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report, browser, origin),
+    report => testRoomPageFocusingClickOnlyFocuses(report, browser, origin),
     report => testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin),
     report => testAppInWebKit(report, origin)
   ];
