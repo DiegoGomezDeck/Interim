@@ -71,6 +71,12 @@ public:
     step();
   }
 
+  void stepToTheExecutive() {
+    for (int frame = 0; frame < STEPS_TO_EXECUTIVE; frame++) {
+      stepAfter(STEP_MILLIS);
+    }
+  }
+
 };
 
 static unsigned int frameHash(const AltoScreen* screen) {
@@ -146,9 +152,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   const Run          run = xmsmallRun();
   SteppedInterim_iOS interim(run);
   interim.step();
-  for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
-    interim.stepAfter(STEP_MILLIS);
-  }
+  interim.stepToTheExecutive();
   XCTAssertEqualWithAccuracy(interim.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
   const PROMImageFiles proms(InterimBundle::promFolder());
   DiskPackFile         pack(run.drive0In(InterimBundle::restrictedFolder()));
@@ -165,9 +169,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   SteppedInterim_iOS followed(xmsmallRun());
   for (SteppedInterim_iOS* interim : { &longMove, &smallMoves, &followed }) {
     interim->step();
-    for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
-      interim->stepAfter(STEP_MILLIS);
-    }
+    interim->stepToTheExecutive();
   }
   const unsigned int executive = frameHash(longMove.screen());
   longMove.input()->mouseMoved(SMALL_MOVES * 5, SMALL_MOVES * 3);
@@ -190,9 +192,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   SteppedInterim_iOS dragged(xmsmallRun());
   for (SteppedInterim_iOS* interim : { &pointed, &dragged }) {
     interim->step();
-    for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
-      interim->stepAfter(STEP_MILLIS);
-    }
+    interim->stepToTheExecutive();
   }
   pointed.pointer()->moveTo(300, 200);
   dragged.pointer()->moveTo(200, 150);
@@ -213,9 +213,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   SteppedInterim_iOS     interim(xmsmallRun());
   std::set<unsigned int> idleFrames;
   interim.step();
-  for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
-    interim.stepAfter(STEP_MILLIS);
-  }
+  interim.stepToTheExecutive();
   for (int step = 0; step < IDLE_STEPS; step++) {
     interim.stepAfter(STEP_MILLIS);
     idleFrames.insert(frameHash(interim.screen()));
@@ -236,9 +234,7 @@ static unsigned int frameHash(const AltoScreen* screen) {
   SteppedInterim_iOS interim(bundledRun(MUSIC_RUN));
   interim.step();
   const unsigned int blank = frameHash(interim.screen());
-  for (int step = 0; step < STEPS_TO_EXECUTIVE; step++) {
-    interim.stepAfter(STEP_MILLIS);
-  }
+  interim.stepToTheExecutive();
   XCTAssertEqualWithAccuracy(interim.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
   XCTAssertNotEqual(frameHash(interim.screen()), blank);
   [self attachScreenOf:interim named:@"music-on-the-alto-i"];
