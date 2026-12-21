@@ -11,6 +11,7 @@ public class FlatJSONObject {
    private static final String FALSE_WORD                   = "false";
    private static final String LOWERCASE_HEXADECIMAL_DIGITS = "0123456789abcdef";
    private static final String UPPERCASE_HEXADECIMAL_DIGITS = "0123456789ABCDEF";
+   private static final String A_LIST                       = "a list";
    private static final int    NOT_HEXADECIMAL              = -1;
    private static final int    UNICODE_DIGITS               = 4;
    private static final char   FIRST_PRINTABLE              = ' ';
@@ -288,6 +289,10 @@ public class FlatJSONObject {
       throw new IllegalArgumentException(reason + " at character " + String.valueOf(at + 1));
    }
 
+   private static String quoted(final String text) {
+      return "\"" + text + "\"";
+   }
+
    public FlatJSONObject(final String json) {
       _json     = json;
       _element  = false;
@@ -333,6 +338,23 @@ public class FlatJSONObject {
 
    public final List<FlatJSONObject> list(final String key) {
       return _lists.get(key);
+   }
+
+   public final boolean hasText(final String key) {
+      return _texts.containsKey(key) && !_texts.get(key).isEmpty();
+   }
+
+   public final String said(final String key) {
+      if (isList(key)) {
+         return FlatJSONObject.A_LIST;
+      }
+      if (isNull(key)) {
+         return FlatJSONObject.NULL_WORD;
+      }
+      if (isBoolean(key)) {
+         return flag(key) ? FlatJSONObject.TRUE_WORD : FlatJSONObject.FALSE_WORD;
+      }
+      return FlatJSONObject.quoted(text(key));
    }
 
    public void dispose() {

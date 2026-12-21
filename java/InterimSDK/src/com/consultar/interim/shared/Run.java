@@ -54,6 +54,23 @@ public class Run {
       _tridents    = new ArrayList<>(tridents);
    }
 
+   public Run(final Run other) {
+      _file        = other._file;
+      _name        = other._name;
+      _description = other._description;
+      _help        = other._help;
+      _screenshot  = other._screenshot;
+      _systemName  = other._systemName;
+      _controlRAM  = other._controlRAM;
+      _hostAddress = other._hostAddress;
+      _ethernet    = other._ethernet;
+      _drive0      = other._drive0;
+      _drive1      = other._drive1;
+      _featured    = other._featured;
+      _commands    = new ArrayList<>(other._commands);
+      _tridents    = new ArrayList<>(other._tridents);
+   }
+
    public final String file() {
       return _file;
    }
