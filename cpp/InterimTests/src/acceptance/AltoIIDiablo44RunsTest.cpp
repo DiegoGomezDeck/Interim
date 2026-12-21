@@ -48,6 +48,7 @@ static const std::map<std::string, std::string> BANNERS = {
   {"alto-boots.json", "Alto Executive/12"},
   {"diablo44-blank.json", "Alto Executive/12"},
   {"gateway.json", "Alto Executive/12"},
+  {"netboot-games.json", "Alto Executive/12"},
   {"st76-boots.json", "Alto Executive/12"},
   {"mesa5.json", "Alto Executive/11"},
   {"mesa6.json", "Alto Executive/12"},
@@ -67,7 +68,7 @@ static int blackPixelsBetween(const FrameBuffer& frame, int top, int bottom) {
   return black;
 }
 
-TEST_CASE("Every web run that boots a Diablo 44 pack, alto-boots, diablo44-blank, gateway, st76-boots, mesa5, mesa6, xmst76 and st80-dec80, boots its Alto II XM with its control RAM and its packs to the Alto Executive with no halt: by 200000000 microcycles its banner shows in the font of its pack, Gacha12 or Gacha10, \"Alto Executive/12\" or \"/11\", but for st80-dec80, whose pack's system font the tests do not have, which shows ink in the banner's band; each screen written to build/InterimTests/diablo44-<run>.png" * doctest::skip(!AltoIIPROMs::present() || !AltoFonts::present())) {
+TEST_CASE("Every web run that boots a Diablo 44 pack, alto-boots, diablo44-blank, gateway, netboot-games, st76-boots, mesa5, mesa6, xmst76 and st80-dec80, boots its Alto II XM with its control RAM and its packs to the Alto Executive with no halt: by 200000000 microcycles its banner shows in the font of its pack, Gacha12 or Gacha10, \"Alto Executive/12\" or \"/11\", but for st80-dec80, whose pack's system font the tests do not have, which shows ink in the banner's band; each screen written to build/InterimTests/diablo44-<run>.png" * doctest::skip(!AltoIIPROMs::present() || !AltoFonts::present())) {
   const int             bootCycles   = 200000000;
   const int             bannerTop    = 80;
   const int             bannerBottom = 120;
