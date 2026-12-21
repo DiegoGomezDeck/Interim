@@ -18,13 +18,11 @@ public class ALU {
       return plus(a, Word16.complement(b), carryIn);
    }
 
-   public final boolean defines(ALUFunction aluf) {
-      return aluf != ALUFunction.UNDEFINED_16 && aluf != ALUFunction.UNDEFINED_17;
-   }
-
    public final ALUOutput execute(ALUFunction aluf, short bus, short t, boolean skip) {
       switch (aluf) {
       case BUS:
+      case UNDEFINED_16:
+      case UNDEFINED_17:
          return logic(bus & 0xFFFF);
       case T:
          return logic(t & 0xFFFF);

@@ -172,11 +172,11 @@ public class AltoHardware {
    }
 
    public final boolean isHalted() {
-      return _processor.isHalted() || _diskController.hasFault();
+      return _processor.isHalted();
    }
 
    public final String haltReason() {
-      return _diskController.hasFault() ? _diskController.fault() : _processor.haltReason();
+      return _processor.haltReason();
    }
 
    public final void cycle() {

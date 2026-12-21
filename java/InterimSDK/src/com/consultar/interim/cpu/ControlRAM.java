@@ -12,6 +12,8 @@ public class ControlRAM implements MicroInstructionMemory {
    private static final int         BANKS         = 3;
    private static final int         WORDS         = ControlRAM.BANKS * ControlRAM.BANK_WORDS;
    private static final int         HALFWORD_BITS = 16;
+   private static final int         BANKSEL_3     = 3;
+   private static final int         RAM2          = 2;
    private static final Word16Field RAM_OR_ROM    = new Word16Field(11, 1);
    private static final Word16Field HALFSEL       = new Word16Field(10, 1);
    private static final Word16Field WORD_ADDRESS  = new Word16Field(0, 10);
@@ -25,9 +27,6 @@ public class ControlRAM implements MicroInstructionMemory {
    private boolean                          _readsHighHalf;
 
    private int selectedAddress() {
-      if (_bank >= ControlRAM.BANKS) {
-         throw new RuntimeException("BANKSEL 3 is undefined");
-      }
       return _bank * ControlRAM.BANK_WORDS + _address;
    }
 
@@ -60,14 +59,11 @@ public class ControlRAM implements MicroInstructionMemory {
    }
 
    public final void loadAddress(short aluOutput) {
+      final int banksel = _configuration.banksel(aluOutput);
       _selectsROM    = ControlRAM.RAM_OR_ROM.isSetIn(aluOutput);
-      _bank          = _configuration.banksel(aluOutput);
+      _bank          = banksel == ControlRAM.BANKSEL_3 ? ControlRAM.RAM2 : banksel;
       _address       = ControlRAM.WORD_ADDRESS.extractFrom(aluOutput);
       _readsHighHalf = ControlRAM.HALFSEL.isSetIn(aluOutput);
-   }
-
-   public final boolean selectsUndefinedBank() {
-      return !_selectsROM && _bank >= ControlRAM.BANKS;
    }
 
    public final short readHalfword(MicroInstructionMemory rom0, int mpc) {

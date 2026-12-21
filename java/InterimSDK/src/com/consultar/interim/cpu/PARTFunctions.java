@@ -4,6 +4,8 @@ import com.consultar.interim.microcode.Task;
 
 public class PARTFunctions implements TaskSpecificFunctions {
 
+   private static final int NO_MODIFIER = 0;
+
    private final PriorityEncoder _wakeups;
 
    public PARTFunctions(PriorityEncoder wakeups) {
@@ -12,7 +14,7 @@ public class PARTFunctions implements TaskSpecificFunctions {
 
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
-      return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1() && !instruction.hasTaskSpecificF2();
+      return true;
    }
 
    @Override
@@ -22,7 +24,7 @@ public class PARTFunctions implements TaskSpecificFunctions {
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
-      throw new RuntimeException("the parity task defines no task-specific bus source");
+      return Bus.UNDRIVEN;
    }
 
    @Override
@@ -32,12 +34,11 @@ public class PARTFunctions implements TaskSpecificFunctions {
 
    @Override
    public void executeF1(SpecialFunction1 f1, short bus) {
-      throw new RuntimeException("the parity task defines no task-specific F1");
    }
 
    @Override
    public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
-      throw new RuntimeException("the parity task defines no task-specific F2");
+      return PARTFunctions.NO_MODIFIER;
    }
 
    @Override

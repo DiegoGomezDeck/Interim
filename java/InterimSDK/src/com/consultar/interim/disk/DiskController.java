@@ -35,14 +35,19 @@ public class DiskController {
    private static final short       ERROR_LATCHES       = (short) (DiskController.SEEKFAIL & 0xFFFF | DiskController.NOTRDY & 0xFFFF
          | DiskController.DATALATE & 0xFFFF | DiskController.CHSM & 0xFFFF);
    private static final short       SYNC_WORD           = (short) 1;
-   private static final short       BUS_8_TO_14         = (short) 0376;
+   private static final short       BUS_8_TO_13         = (short) 0374;
+   private static final short       A36_A37             = (short) 0377;
+   private static final short       RECNO_0             = (short) 01;
+   private static final short       RECNO_1             = (short) 02;
    private static final int         READ_ACTION         = 0;
    private static final int         CHECK_ACTION        = 1;
    private static final int         RWC_READ            = 0;
    private static final int         RWC_CHECK           = 2;
    private static final int         RWC_WRITE           = 3;
    private static final int         RECORD_SHIFT        = 2;
-   private static final int         LAST_RECORD         = 3;
+   private static final int         RECORDS             = 3;
+   private static final int         NEXT_08             = 2;
+   private static final int         NEXT_09             = 1;
    private static final Word16Field A_14                = new Word16Field(1, 1);
    private static final Word16Field A_15                = new Word16Field(0, 1);
    private static final Word16Field C_8_TO_9            = new Word16Field(6, 2);
@@ -89,7 +94,6 @@ public class DiskController {
    private boolean               _dataTransfer;
    private boolean               _strobon;
    private boolean               _restore;
-   private String                _fault;
 
    private void setKSTAT(short bits) {
       _kstat = Word16.fromInt(_kstat & 0xFFFF | bits & 0xFFFF);
@@ -187,7 +191,7 @@ public class DiskController {
 
    private void startRecordWrite() {
       _syncWordWritten = true;
-      if (_record != DiskController.LAST_RECORD) {
+      if (_record < DiskController.RECORDS) {
          _selectedDrive.startRecord(DiskRecord.forValue(_record), outgoingWordTime());
       }
    }
@@ -294,7 +298,6 @@ public class DiskController {
       _dataTransfer      = false;
       _strobon           = false;
       _restore           = false;
-      _fault             = "";
    }
 
    public final void loadPack(DiskUnit unit, DiskPack pack) {
@@ -348,10 +351,10 @@ public class DiskController {
    }
 
    public final void loadKADR(short bus) {
-      _kadr            = Word16.fromInt(bus & 0xFFFF & (DiskController.BUS_8_TO_14 & 0xFFFF));
+      _kadr            = Word16.fromInt(bus & 0xFFFF & (DiskController.BUS_8_TO_13 & 0xFFFF));
       _record          = 0;
       _syncWordWritten = false;
-      _dataTransfer    = !DiskController.C_14.isSetIn(_kadr);
+      _dataTransfer    = !DiskController.C_14.isSetIn(bus);
       _selectedDrive   = drive(DiskController.A_14.isSetIn(_kdata) ? DiskUnit.DP1 : DiskUnit.DP0);
       _selectedDrive.selectHead(DiskAddress.fromRDA(_kdata).head());
       _restore = DiskController.A_15.isSetIn(_kdata);
@@ -420,24 +423,15 @@ public class DiskController {
    }
 
    public final int recno() {
-      switch (_record) {
-      case 0:
-         return 0;
-      case 1:
-         return 2;
-      case 2:
-         return 3;
-      default:
-         return 1;
-      }
+      return ((_kadr & 0xFFFF & (DiskController.RECNO_0 & 0xFFFF)) != 0 ? DiskController.NEXT_08 : 0)
+            | ((_kadr & 0xFFFF & (DiskController.RECNO_1 & 0xFFFF)) != 0 ? DiskController.NEXT_09 : 0);
    }
 
    public final void increcno() {
-      if (_record == DiskController.LAST_RECORD) {
-         _fault = "INCRECNO past the last record";
-         return;
-      }
-      _kadr = Word16.shiftLeft(_kadr, DiskController.RECORD_SHIFT);
+      final short recno1 = (short) ((_kadr & 0xFFFF & (DiskController.RECNO_0 & 0xFFFF)) != 0 ? DiskController.RECNO_1 & 0xFFFF : 0);
+      final short recno0 = (short) ((_kadr & 0xFFFF & (DiskController.RECNO_1 & 0xFFFF)) != 0 ? 0 : DiskController.RECNO_0 & 0xFFFF);
+      _kadr = Word16.fromInt((Word16.shiftLeft(_kadr, DiskController.RECORD_SHIFT) & 0xFFFF & (DiskController.A36_A37 & 0xFFFF)) | recno1 & 0xFFFF
+            | recno0 & 0xFFFF);
       _record++;
       _syncWordWritten = false;
    }
@@ -451,19 +445,7 @@ public class DiskController {
    }
 
    public final void strobe() {
-      if (!_sendadr) {
-         _fault = "STROBE without SENDADR";
-         return;
-      }
-      seek(_restore ? 0 : DiskAddress.fromRDA(_kdata).cylinder());
-   }
-
-   public final boolean hasFault() {
-      return !_fault.isEmpty();
-   }
-
-   public final String fault() {
-      return _fault;
+      seek(_sendadr && !_restore ? DiskAddress.fromRDA(_kdata).cylinder() : 0);
    }
 
    public final boolean strobon() {
@@ -557,7 +539,6 @@ public class DiskController {
       writer.writeBool(_dataTransfer);
       writer.writeBool(_strobon);
       writer.writeBool(_restore);
-      writer.writeText(_fault);
    }
 
    public final void restoreFrom(SnapshotReader reader) {
@@ -586,7 +567,6 @@ public class DiskController {
       _dataTransfer      = reader.readBool();
       _strobon           = reader.readBool();
       _restore           = reader.readBool();
-      _fault             = reader.readText();
    }
 
    public void dispose() {

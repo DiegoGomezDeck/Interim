@@ -66,10 +66,6 @@ public class RAMRelatedFunctions {
       return true;
    }
 
-   public final boolean accessesUndefinedBank() {
-      return (_readsRAM || _writesRAM) && _controlRAM.selectsUndefinedBank();
-   }
-
    public final void completeSWMODE(Task task, int next) {
       if (_switchesMode) {
          _microInstructionBanks.switchMode(task, next);

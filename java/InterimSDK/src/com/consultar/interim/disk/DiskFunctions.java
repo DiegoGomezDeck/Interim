@@ -9,11 +9,9 @@ import com.consultar.interim.cpu.TaskSpecificFunctions;
 
 public abstract class DiskFunctions implements TaskSpecificFunctions {
 
-   private static final SpecialFunction1 UNDEFINED_F1 = SpecialFunction1.TASK_SPECIFIC_10;
-   private static final SpecialFunction2 UNDEFINED_F2 = SpecialFunction2.TASK_SPECIFIC_17;
-   private static final short            ALL_ONES     = (short) 0177777;
-   private static final int              NONE         = 0;
-   private static final int              ONE          = 1;
+   private static final short ALL_ONES = (short) 0177777;
+   private static final int   NONE     = 0;
+   private static final int   ONE      = 1;
 
    private int condition(boolean flag) {
       return flag ? DiskFunctions.ONE : DiskFunctions.NONE;
@@ -41,7 +39,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
       if (f2 == DiskFunctions.STROBON) {
          return condition(_controller.strobon());
       }
-      throw new RuntimeException("disk F2 not emulated yet");
+      return DiskFunctions.NONE;
    }
 
    protected final DiskController _controller;
@@ -71,7 +69,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
 
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
-      return instruction.f1() != DiskFunctions.UNDEFINED_F1 && instruction.f2() != DiskFunctions.UNDEFINED_F2;
+      return true;
    }
 
    @Override
@@ -111,9 +109,6 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
       }
       else if (f1 == DiskFunctions.STROBE) {
          _controller.strobe();
-      }
-      else {
-         throw new RuntimeException("disk F1 not emulated yet");
       }
    }
 

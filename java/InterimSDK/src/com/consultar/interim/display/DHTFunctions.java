@@ -1,7 +1,6 @@
 package com.consultar.interim.display;
 
 import com.consultar.interim.cpu.MicroInstruction;
-import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.microcode.Task;
 import com.consultar.interim.words.Word16;
@@ -13,20 +12,20 @@ public class DHTFunctions extends DisplayTaskFunctions {
       return f2 == DHTFunctions.EVENFIELD || f2 == DHTFunctions.SETMODE;
    }
 
-   public static final SpecialFunction2 EVENFIELD = SpecialFunction2.TASK_SPECIFIC_10;
-   public static final SpecialFunction2 SETMODE   = SpecialFunction2.TASK_SPECIFIC_11;
-
-   public DHTFunctions(DisplayController controller) {
-      super(controller, Task.DHT);
-   }
-
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
+   protected int executeDefinedF2(final MicroInstruction instruction, short bus) {
       if (instruction.f2() == DHTFunctions.EVENFIELD) {
          return condition(_controller.evenfield());
       }
       _controller.setmode(bus);
       return condition(Word16.isNegative(bus));
+   }
+
+   public static final SpecialFunction2 EVENFIELD = SpecialFunction2.TASK_SPECIFIC_10;
+   public static final SpecialFunction2 SETMODE   = SpecialFunction2.TASK_SPECIFIC_11;
+
+   public DHTFunctions(DisplayController controller) {
+      super(controller, Task.DHT);
    }
 
    @Override

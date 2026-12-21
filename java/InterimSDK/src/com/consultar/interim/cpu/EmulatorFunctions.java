@@ -7,23 +7,24 @@ import com.consultar.interim.words.Word16Field;
 
 public class EmulatorFunctions implements TaskSpecificFunctions {
 
-   private static final int         ACCUMULATOR_BITS  = 3;
-   private static final int         NONE              = 0;
-   private static final int         NEXT_6            = 010;
-   private static final int         IDISP_PAGE        = 0200;
-   private static final int         SH_COMPLEMENT     = 3;
-   private static final short       SOFTWARE_BOOT     = (short) 0100000;
-   private static final short       ETHERNET_COMMANDS = (short) 3;
-   private static final int         MAX_SIO_BOARDS    = 4;
-   private static final Word16Field BUS_0             = new Word16Field(15, 1);
-   private static final Word16Field BUS_5_TO_7        = new Word16Field(8, 3);
-   private static final Word16Field BUS_15            = new Word16Field(0, 1);
-   private static final Word16Field IR_0              = new Word16Field(15, 1);
-   private static final Word16Field IR_1_TO_2         = new Word16Field(13, 2);
-   private static final Word16Field IR_1_TO_7         = new Word16Field(8, 7);
-   private static final Word16Field IR_3_TO_4         = new Word16Field(11, 2);
-   private static final Word16Field IR_8_TO_9         = new Word16Field(6, 2);
-   private static final Word16Field IR_12             = new Word16Field(3, 1);
+   private static final int              ACCUMULATOR_BITS  = 3;
+   private static final int              NONE              = 0;
+   private static final int              NEXT_6            = 010;
+   private static final int              IDISP_PAGE        = 0200;
+   private static final int              SH_COMPLEMENT     = 3;
+   private static final short            SOFTWARE_BOOT     = (short) 0100000;
+   private static final short            ETHERNET_COMMANDS = (short) 3;
+   private static final int              MAX_SIO_BOARDS    = 4;
+   private static final SpecialFunction2 F2_17             = SpecialFunction2.TASK_SPECIFIC_17;
+   private static final Word16Field      BUS_0             = new Word16Field(15, 1);
+   private static final Word16Field      BUS_5_TO_7        = new Word16Field(8, 3);
+   private static final Word16Field      BUS_15            = new Word16Field(0, 1);
+   private static final Word16Field      IR_0              = new Word16Field(15, 1);
+   private static final Word16Field      IR_1_TO_2         = new Word16Field(13, 2);
+   private static final Word16Field      IR_1_TO_7         = new Word16Field(8, 7);
+   private static final Word16Field      IR_3_TO_4         = new Word16Field(11, 2);
+   private static final Word16Field      IR_8_TO_9         = new Word16Field(6, 2);
+   private static final Word16Field      IR_12             = new Word16Field(3, 1);
 
    private final SRegisterFunctions _sRegisters;
    private final Shifter            _shifter;
@@ -34,13 +35,13 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    private SIOBoard[]               _sioBoards = new SIOBoard[4];
    private int                      _sioBoardCount;
 
-   private boolean isEmulated(SpecialFunction1 f1) {
-      return f1 == EmulatorFunctions.ESRB || f1 == EmulatorFunctions.RSNF || f1 == EmulatorFunctions.STARTF || RAMRelatedFunctions.isRAMRelated(f1);
-   }
-
    private boolean isEmulated(SpecialFunction2 f2) {
       return f2 == EmulatorFunctions.BUSODD || f2 == EmulatorFunctions.MAGIC || f2 == EmulatorFunctions.LOAD_DNS || f2 == EmulatorFunctions.ACDEST
-            || f2 == EmulatorFunctions.LOAD_IR || f2 == EmulatorFunctions.IDISP || f2 == EmulatorFunctions.ACSOURCE;
+            || f2 == EmulatorFunctions.LOAD_IR || f2 == EmulatorFunctions.IDISP || decodesACSOURCE(f2);
+   }
+
+   private boolean decodesACSOURCE(SpecialFunction2 f2) {
+      return f2 == EmulatorFunctions.ACSOURCE || f2 == EmulatorFunctions.F2_17;
    }
 
    private int accumulator(final MicroInstruction instruction, int irField) {
@@ -74,7 +75,7 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
       if (f2 == EmulatorFunctions.IDISP) {
          return idisp(ir);
       }
-      if (f2 == EmulatorFunctions.ACSOURCE) {
+      if (decodesACSOURCE(f2)) {
          return acsource(ir);
       }
       return EmulatorFunctions.NONE;
@@ -152,13 +153,12 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
-      return (!instruction.hasTaskSpecificF1() || isEmulated(instruction.f1())) && instruction.f1() != SpecialFunction1.BLOCK
-            && (!instruction.hasTaskSpecificF2() || isEmulated(instruction.f2()));
+      return !instruction.hasTaskSpecificF2() || isEmulated(instruction.f2());
    }
 
    @Override
    public int rsel(final MicroInstruction instruction, final Registers registers) {
-      if (instruction.f2() == EmulatorFunctions.ACSOURCE) {
+      if (decodesACSOURCE(instruction.f2())) {
          return accumulator(instruction, EmulatorFunctions.IR_1_TO_2.extractFrom(registers.ir()));
       }
       if (instruction.f2() == EmulatorFunctions.ACDEST || instruction.f2() == EmulatorFunctions.LOAD_DNS) {
@@ -210,7 +210,6 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
 
    @Override
    public void block() {
-      throw new RuntimeException("the emulator task cannot be blocked");
    }
 
    @Override

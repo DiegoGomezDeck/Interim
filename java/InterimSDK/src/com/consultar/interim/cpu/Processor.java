@@ -5,7 +5,6 @@ import com.consultar.interim.memory.MemoryInterface;
 import com.consultar.interim.microcode.Task;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
-import com.consultar.interim.words.Octal;
 import com.consultar.interim.words.Word16;
 
 public class Processor {
@@ -23,7 +22,7 @@ public class Processor {
    private final Shifter           _shifter;
    private final AddressModifier   _addressModifier;
    private EmulatorFunctions       _emulatorFunctions;
-   private UnemulatedFunctions     _unemulatedFunctions;
+   private NoDeviceFunctions       _noDeviceFunctions;
    private TaskSpecificFunctions[] _taskSpecificFunctions = new TaskSpecificFunctions[16];
    private boolean[]               _ramRelated            = new boolean[16];
    private final MainMemory        _mainMemory;
@@ -47,12 +46,6 @@ public class Processor {
    private boolean haltsAt(final MicroInstruction instruction, Task task) {
       if (refuses(instruction, task)) {
          halt(new UnemulatedFunctionRefusal(taskSpecificFunctions(task), task, _onDeckAddress).message(instruction));
-      }
-      else if (!_alu.defines(instruction.aluf())) {
-         halt(MicrocodeNames.location(task, _onDeckAddress) + ": ALUF " + Octal.text(instruction.aluf().getValue()) + " undefined");
-      }
-      else if (_ramRelatedFunctions.accessesUndefinedBank()) {
-         halt(MicrocodeNames.location(task, _onDeckAddress) + ": BANKSEL 3 undefined");
       }
       return _halted;
    }
@@ -292,7 +285,7 @@ public class Processor {
       _shifter               = new Shifter();
       _addressModifier       = new AddressModifier();
       _emulatorFunctions     = new EmulatorFunctions(_sRegisterFunctions, dispatch);
-      _unemulatedFunctions   = new UnemulatedFunctions();
+      _noDeviceFunctions     = new NoDeviceFunctions();
       _mainMemory            = mainMemory;
       _systemType            = systemType;
       _memoryInterface       = systemType.newMemoryInterface(mainMemory);
@@ -310,7 +303,7 @@ public class Processor {
       _halted                = false;
       _haltReason            = "";
       for (int task = 0; task < PriorityEncoder.TASK_COUNT; task++) {
-         _taskSpecificFunctions[task] = _unemulatedFunctions;
+         _taskSpecificFunctions[task] = _noDeviceFunctions;
          _ramRelated[task]            = false;
       }
       connectRAMRelated(Task.EMULATOR, _emulatorFunctions);

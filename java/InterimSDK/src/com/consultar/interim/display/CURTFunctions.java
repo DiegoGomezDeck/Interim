@@ -1,7 +1,6 @@
 package com.consultar.interim.display;
 
 import com.consultar.interim.cpu.MicroInstruction;
-import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.microcode.Task;
 
@@ -12,15 +11,8 @@ public class CURTFunctions extends DisplayTaskFunctions {
       return f2 == CURTFunctions.LOAD_XPREG || f2 == CURTFunctions.LOAD_CSR;
    }
 
-   public static final SpecialFunction2 LOAD_XPREG = SpecialFunction2.TASK_SPECIFIC_10;
-   public static final SpecialFunction2 LOAD_CSR   = SpecialFunction2.TASK_SPECIFIC_11;
-
-   public CURTFunctions(DisplayController controller) {
-      super(controller, Task.CURT);
-   }
-
    @Override
-   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
+   protected int executeDefinedF2(final MicroInstruction instruction, short bus) {
       if (instruction.f2() == CURTFunctions.LOAD_XPREG) {
          _controller.loadXPREG(bus);
       }
@@ -28,6 +20,13 @@ public class CURTFunctions extends DisplayTaskFunctions {
          _controller.loadCSR(bus);
       }
       return DisplayTaskFunctions.NO_MODIFIER;
+   }
+
+   public static final SpecialFunction2 LOAD_XPREG = SpecialFunction2.TASK_SPECIFIC_10;
+   public static final SpecialFunction2 LOAD_CSR   = SpecialFunction2.TASK_SPECIFIC_11;
+
+   public CURTFunctions(DisplayController controller) {
+      super(controller, Task.CURT);
    }
 
    @Override

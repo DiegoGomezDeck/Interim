@@ -9,12 +9,11 @@ import com.consultar.interim.cpu.TaskSpecificFunctions;
 
 public class EthernetFunctions implements TaskSpecificFunctions {
 
-   private static final short            ALL_ONES     = (short) 0177777;
-   private static final int              NONE         = 0;
-   private static final int              NEXT_7       = 4;
-   private static final int              NEXT_6       = 010;
-   private static final int              IOCMD_SHIFT  = 2;
-   private static final SpecialFunction2 UNDECODED_F2 = SpecialFunction2.TASK_SPECIFIC_17;
+   private static final short ALL_ONES    = (short) 0177777;
+   private static final int   NONE        = 0;
+   private static final int   NEXT_7      = 4;
+   private static final int   NEXT_6      = 010;
+   private static final int   IOCMD_SHIFT = 2;
 
    private final EthernetController _controller;
 
@@ -41,11 +40,7 @@ public class EthernetFunctions implements TaskSpecificFunctions {
 
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
-      final boolean bsEmulated = !instruction.hasTaskSpecificBS() || instruction.bs() == EthernetFunctions.EIDFCT;
-      final boolean f1Emulated = !instruction.hasTaskSpecificF1() || instruction.f1() == EthernetFunctions.EILFCT
-            || instruction.f1() == EthernetFunctions.EPFCT || instruction.f1() == EthernetFunctions.EWFCT;
-      final boolean f2Emulated = !instruction.hasTaskSpecificF2() || instruction.f2() != EthernetFunctions.UNDECODED_F2;
-      return bsEmulated && f1Emulated && f2Emulated;
+      return !instruction.hasTaskSpecificBS() || instruction.bs() == EthernetFunctions.EIDFCT;
    }
 
    @Override

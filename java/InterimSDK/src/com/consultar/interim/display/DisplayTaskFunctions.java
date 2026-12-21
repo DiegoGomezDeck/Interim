@@ -1,5 +1,6 @@
 package com.consultar.interim.display;
 
+import com.consultar.interim.cpu.Bus;
 import com.consultar.interim.cpu.MicroInstruction;
 import com.consultar.interim.cpu.Registers;
 import com.consultar.interim.cpu.SpecialFunction1;
@@ -7,7 +8,7 @@ import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.microcode.Task;
 
-public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
+public class DisplayTaskFunctions implements TaskSpecificFunctions {
 
    private static final short ALL_ONES = (short) 0177777;
 
@@ -18,7 +19,13 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
    protected final DisplayController _controller;
 
-   protected abstract boolean definesF2(SpecialFunction2 f2);
+   protected boolean definesF2(SpecialFunction2 f2) {
+      return false;
+   }
+
+   protected int executeDefinedF2(final MicroInstruction instruction, short bus) {
+      return DisplayTaskFunctions.NO_MODIFIER;
+   }
 
    protected final void removeWakeup() {
       _controller.removeWakeup(_task);
@@ -35,8 +42,7 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
    @Override
    public boolean isEmulated(final MicroInstruction instruction) {
-      return !instruction.hasTaskSpecificBS() && !instruction.hasTaskSpecificF1()
-            && (!instruction.hasTaskSpecificF2() || definesF2(instruction.f2()));
+      return true;
    }
 
    @Override
@@ -46,7 +52,7 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
    @Override
    public short executeBS(final MicroInstruction instruction, Registers loadableRegisters) {
-      throw new RuntimeException("the display tasks define no task-specific bus source");
+      return Bus.UNDRIVEN;
    }
 
    @Override
@@ -56,7 +62,11 @@ public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
    @Override
    public void executeF1(SpecialFunction1 f1, short bus) {
-      throw new RuntimeException("the display tasks define no task-specific F1");
+   }
+
+   @Override
+   public int executeF2(final MicroInstruction instruction, short bus, Registers loadableRegisters) {
+      return definesF2(instruction.f2()) ? executeDefinedF2(instruction, bus) : DisplayTaskFunctions.NO_MODIFIER;
    }
 
    @Override
