@@ -11,6 +11,7 @@
 #include "RunCatalogue.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
+#include "room/RoomCatalogue.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
 
@@ -25,6 +26,8 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 @implementation SceneDelegate {
   std::unique_ptr<RunFolderFiles> _runFolder;
   std::unique_ptr<RunCatalogue>   _catalogue;
+  std::unique_ptr<RunFolderFiles> _roomFolder;
+  std::unique_ptr<RoomCatalogue>  _rooms;
   LocalResourceFiles              _files;
   std::unique_ptr<Interim_iOS>    _interim;
   PointerMouse*                   _pointerMouse;
@@ -41,6 +44,8 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
                  options:(UISceneConnectionOptions*)connectionOptions {
   _runFolder  = std::make_unique<RunFolderFiles>(InterimBundle::runFolder());
   _catalogue  = std::make_unique<RunCatalogue>(_runFolder.get());
+  _roomFolder = std::make_unique<RunFolderFiles>(InterimBundle::roomFolder());
+  _rooms      = std::make_unique<RoomCatalogue>(_roomFolder.get(), _catalogue.get());
   UIWindowScene* windowScene               = (UIWindowScene*) scene;
   windowScene.sizeRestrictions.minimumSize = SMALLEST_PAGE;
   self.window                              = [[UIWindow alloc] initWithWindowScene:windowScene];
@@ -50,6 +55,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
 - (void)showRunList {
   RunListViewController* runList = [[RunListViewController alloc] initWithCatalogue:_catalogue.get()
+                                                                               rooms:_rooms.get()
                                                                           restricted:InterimBundle::restrictedFolder()
                                                                                files:&_files
                                                                             delegate:self];
@@ -59,7 +65,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
   const Run& run = _catalogue->run(index);
   if (!run.isOnUDPCable()) {
-    [self start:run];
+    [self start:Room(run)];
     return;
   }
   _cabledRun        = index;
@@ -67,17 +73,21 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   [runList presentViewController:_hostAddressAlert.controller animated:YES completion:nil];
 }
 
-- (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
-  _hostAddressAlert = nil;
-  [self start:_catalogue->run(_cabledRun).onHostAddress(hostAddress)];
+- (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index {
+  [self start:_rooms->room(index)];
 }
 
-- (void)start:(const Run&)run {
-  _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), Room(run), InterimBundle::restrictedFolder());
+- (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
+  _hostAddressAlert = nil;
+  [self start:Room(_catalogue->run(_cabledRun).onHostAddress(hostAddress))];
+}
+
+- (void)start:(const Room&)room {
+  _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder());
   AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
                                                                      printTrayView:_interim->printTrayView() input:_interim->input()];
   alto.delegate                  = self;
-  [alto offerCommandsOf:run];
+  [alto offerCommandsOf:room.machine(0).run()];
   self.window.rootViewController = alto;
   _pointerMouse                  = [[PointerMouse alloc] initWithPage:alto.view screenView:_interim->screenView() pointer:_interim->pointer()];
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];

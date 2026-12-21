@@ -5,6 +5,7 @@
 #import <XCTest/XCTest.h>
 
 #include "RunCatalogue.hpp"
+#include "room/RoomCatalogue.hpp"
 
 #include <memory>
 #include <string>
@@ -13,6 +14,10 @@ static const char* const GAMES                  = "{\"name\": \"Games\", \"descr
 static const char* const SMALLTALK_80           = "{\"name\": \"Smalltalk-80\", \"controlRAM\": \"3K\", \"drive0\": \"disks/maststlk.dsk\"}";
 static const char* const BROKEN                 = "{\"name\": ";
 static const char* const SMALLTALK_76           = "{\"name\": \"Smalltalk-76\", \"featured\": true, \"drive0\": \"disks/xmsmall.dsk\"}";
+static const char* const MUSIC                  = "{\"name\": \"Music\", \"system\": \"Alto I\", \"drive0\": \"disks/music.dsk\"}";
+static const char* const MUSIC_AND_GAMES        = "{\"name\": \"Music and games\", \"description\": \"Side by side\", \"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}, {\"run\": \"games\", \"label\": \"Alto II\"}]}";
+static const char* const GAMES_TWICE            = "{\"name\": \"Games twice\", \"machines\": [{\"run\": \"games\", \"label\": \"One\"}, {\"run\": \"games\", \"label\": \"Two\"}]}";
+static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"run\": \"nope\", \"label\": \"Nope\"}]}";
 static const CGSize      THUMBNAIL_SIZE         = {160, 120};
 static const CGSize      COMPACT_THUMBNAIL_SIZE = {96, 72};
 static const CGSize      SCREENSHOT             = {4, 3};
@@ -20,6 +25,7 @@ static const CGSize      SCREENSHOT             = {4, 3};
 @interface RunListDelegateSpy : NSObject <RunListDelegate>
 
 @property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosen;
+@property(nonatomic, readonly) NSMutableArray<NSNumber*>* chosenRooms;
 
 @end
 
@@ -28,7 +34,8 @@ static const CGSize      SCREENSHOT             = {4, 3};
 - (instancetype)init {
   self = [super init];
   if (self) {
-    _chosen = [NSMutableArray array];
+    _chosen      = [NSMutableArray array];
+    _chosenRooms = [NSMutableArray array];
   }
   return self;
 }
@@ -37,18 +44,24 @@ static const CGSize      SCREENSHOT             = {4, 3};
   [_chosen addObject:@(index)];
 }
 
+- (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index {
+  [_chosenRooms addObject:@(index)];
+}
+
 @end
 
 @interface RunListViewControllerTests : XCTestCase
 @end
 
 @implementation RunListViewControllerTests {
-  RunFolderFake                 _folder;
-  ResourceFilesFake             _files;
-  std::string                   _restricted;
-  std::unique_ptr<RunCatalogue> _catalogue;
-  RunListDelegateSpy*           _delegate;
-  RunListViewController*        _controller;
+  RunFolderFake                  _folder;
+  RunFolderFake                  _roomFolder;
+  ResourceFilesFake              _files;
+  std::string                    _restricted;
+  std::unique_ptr<RunCatalogue>  _catalogue;
+  std::unique_ptr<RoomCatalogue> _rooms;
+  RunListDelegateSpy*            _delegate;
+  RunListViewController*         _controller;
 }
 
 - (void)setUp {
@@ -64,8 +77,22 @@ static const CGSize      SCREENSHOT             = {4, 3};
 
 - (void)listTheFolder {
   _catalogue  = std::make_unique<RunCatalogue>(&_folder);
-  _controller = [[RunListViewController alloc] initWithCatalogue:_catalogue.get() restricted:_restricted files:&_files delegate:_delegate];
+  _rooms      = std::make_unique<RoomCatalogue>(&_roomFolder, _catalogue.get());
+  _controller = [[RunListViewController alloc] initWithCatalogue:_catalogue.get() rooms:_rooms.get() restricted:_restricted files:&_files delegate:_delegate];
   [_controller loadViewIfNeeded];
+}
+
+- (void)listTheFolderWithRooms {
+  _folder.add("music.json", MUSIC);
+  _roomFolder.add("music-games.json", MUSIC_AND_GAMES);
+  _roomFolder.add("games-twice.json", GAMES_TWICE);
+  _roomFolder.add("nowhere.json", NOWHERE);
+  [self listTheFolder];
+}
+
+- (UIListContentConfiguration*)contentOfRow:(NSInteger)row inSection:(NSInteger)section {
+  UITableViewCell* cell = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:section]];
+  return (UIListContentConfiguration*) cell.contentConfiguration;
 }
 
 - (void)listTheFolderWithAFeaturedRun {
@@ -212,6 +239,51 @@ static const CGSize      SCREENSHOT             = {4, 3};
 - (void)testTellsWhyItLeavesOutTheRunsItCannotRead {
   XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForFooterInSection:0],
                         @"the run broken.json is not JSON (expected a string, true, false, null or a list at character 10)");
+}
+
+- (void)testListsNoRoomSectionWhenTheAppHasNoRoom {
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 1);
+  XCTAssertNil([_controller tableView:_controller.tableView titleForHeaderInSection:0]);
+}
+
+- (void)testListsTheRoomsInASectionBeforeTheRuns {
+  [self listTheFolderWithRooms];
+  XCTAssertEqual([_controller numberOfSectionsInTableView:_controller.tableView], 2);
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:0], @"Rooms");
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForHeaderInSection:1], @"Runs");
+  XCTAssertEqual([_controller tableView:_controller.tableView numberOfRowsInSection:0], 2);
+  XCTAssertEqualObjects([self contentOfRow:0 inSection:0].text, @"Games twice");
+  XCTAssertEqualObjects([self contentOfRow:1 inSection:0].text, @"Music and games");
+  XCTAssertEqualObjects([self contentOfRow:0 inSection:1].text, @"Games");
+}
+
+- (void)testDescribesARoomAndDetailsItsAltos {
+  [self listTheFolderWithRooms];
+  XCTAssertEqualObjects([self contentOfRow:1 inSection:0].secondaryText, @"Side by side\n2 Altos · Alto I · Alto II\nNot in the app: ./fetch-resources.sh, then build again");
+  XCTAssertEqualObjects([self contentOfRow:0 inSection:0].secondaryText, @"2 Altos · One · Two");
+}
+
+- (void)testLetsTheUserChooseAnAvailableRoomButNotOneWhosePacksTheAppLacks {
+  [self listTheFolderWithRooms];
+  NSIndexPath* gamesTwice    = [NSIndexPath indexPathForRow:0 inSection:0];
+  NSIndexPath* musicAndGames = [NSIndexPath indexPathForRow:1 inSection:0];
+  XCTAssertNil([_controller tableView:_controller.tableView willSelectRowAtIndexPath:musicAndGames]);
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView willSelectRowAtIndexPath:gamesTwice], gamesTwice);
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:gamesTwice];
+  XCTAssertEqualObjects(_delegate.chosenRooms, @[ @0 ]);
+  XCTAssertEqualObjects(_delegate.chosen, @[]);
+}
+
+- (void)testPassesTheCatalogueIndexOfARunChosenUnderTheRooms {
+  [self listTheFolderWithRooms];
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:1]];
+  XCTAssertEqualObjects(_delegate.chosen, @[ @0 ]);
+}
+
+- (void)testTellsWhyItLeavesOutTheRoomsItCannotRead {
+  [self listTheFolderWithRooms];
+  XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForFooterInSection:0],
+                        @"the room nowhere.json says machine 1's run \"nope\": it names a run, and there is no run nope.json");
 }
 
 @end

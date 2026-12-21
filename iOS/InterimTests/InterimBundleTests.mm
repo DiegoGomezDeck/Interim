@@ -7,6 +7,7 @@
 #include "files/LocalResourceFiles.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
+#include "room/RoomCatalogue.hpp"
 #include "session/SystemName.hpp"
 
 #include <string>
@@ -14,6 +15,7 @@
 static const char* const ALTOS[]             = { "Alto I", "Alto II XM" };
 static const int         DIABLO_31_CYLINDERS = 203;
 static const char* const XMSMALL_RUN         = "xmsmall.json";
+static const char* const FIRST_ROOM          = "music-xmsmall.json";
 
 @interface InterimBundleTests : XCTestCase
 @end
@@ -52,6 +54,16 @@ static const char* const XMSMALL_RUN         = "xmsmall.json";
     }
   }
   XCTAssertTrue(found);
+}
+
+- (void)testHoldsTheWebsRoomsAndReadsThemAllOverItsRunsWithNoProblem {
+  const RunFolderFiles runFolder(InterimBundle::runFolder());
+  const RunCatalogue   runs(&runFolder);
+  const RunFolderFiles roomFolder(InterimBundle::roomFolder());
+  const RoomCatalogue  rooms(&roomFolder, &runs);
+  XCTAssertGreaterThan(rooms.size(), 0);
+  XCTAssertEqual(rooms.file(0), FIRST_ROOM);
+  XCTAssertEqual(rooms.problems().size(), 0u, @"%s", rooms.problems().empty() ? "" : rooms.problems()[0].c_str());
 }
 
 @end

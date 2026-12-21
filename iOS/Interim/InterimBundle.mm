@@ -15,6 +15,10 @@ std::string InterimBundle::runFolder() {
   return folder("runs");
 }
 
+std::string InterimBundle::roomFolder() {
+  return folder("rooms");
+}
+
 std::string InterimBundle::restrictedFolder() {
   return folder("restricted");
 }

@@ -13,6 +13,8 @@ public:
 
   static std::string runFolder();
 
+  static std::string roomFolder();
+
   static std::string restrictedFolder();
 
 };

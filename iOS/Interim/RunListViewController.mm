@@ -7,12 +7,16 @@
 #include "RunCatalogue.hpp"
 #include "RunSelection.hpp"
 #include "RunText.hpp"
+#include "room/RoomCatalogue.hpp"
+#include "room/RoomText.hpp"
 
 #include <memory>
 
 static NSString* const CELL                   = @"Run";
 static NSString* const TOGGLE_CELL            = @"Toggle";
 static NSString* const TITLE                  = @"Interim";
+static NSString* const ROOMS                  = @"Rooms";
+static NSString* const RUNS                   = @"Runs";
 static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
 static NSString* const UNAVAILABLE            = @"Not in the app: ./fetch-resources.sh, then build again";
@@ -26,6 +30,7 @@ static NSString* textOf(const std::string& text) {
 
 @implementation RunListViewController {
   const RunCatalogue*           _catalogue;
+  const RoomCatalogue*          _rooms;
   std::unique_ptr<RunSelection> _selection;
   std::string                   _restricted;
   const ResourceFiles*          _files;
@@ -34,12 +39,14 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (instancetype)initWithCatalogue:(const RunCatalogue*)catalogue
+                            rooms:(const RoomCatalogue*)rooms
                        restricted:(const std::string&)restricted
                             files:(const ResourceFiles*)files
                          delegate:(id<RunListDelegate>)delegate {
   self = [super initWithStyle:UITableViewStyleInsetGrouped];
   if (self) {
     _catalogue  = catalogue;
+    _rooms      = rooms;
     _selection  = std::make_unique<RunSelection>(catalogue);
     _restricted = restricted;
     _files      = files;
@@ -73,16 +80,57 @@ static NSString* textOf(const std::string& text) {
   self.tableView.backgroundColor = [DesktopDither colorAtScale:self.traitCollection.displayScale];
 }
 
+- (bool)hasRooms {
+  return _rooms->size() > 0;
+}
+
+- (bool)isRoomSection:(NSInteger)section {
+  return [self hasRooms] && section == 0;
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView*)tableView {
+  return [self hasRooms] ? 2 : 1;
+}
+
+- (NSString*)tableView:(UITableView*)tableView titleForHeaderInSection:(NSInteger)section {
+  if (![self hasRooms]) {
+    return nil;
+  }
+  return [self isRoomSection:section] ? ROOMS : RUNS;
+}
+
 - (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {
+  if ([self isRoomSection:section]) {
+    return _rooms->size();
+  }
   return _selection->size() + (_selection->canToggle() ? 1 : 0);
 }
 
 - (bool)isToggleRow:(NSIndexPath*)indexPath {
-  return indexPath.row == _selection->size();
+  return ![self isRoomSection:indexPath.section] && indexPath.row == _selection->size();
 }
 
 - (UITableViewCell*)tableView:(UITableView*)tableView cellForRowAtIndexPath:(NSIndexPath*)indexPath {
+  if ([self isRoomSection:indexPath.section]) {
+    return [self roomCellIn:tableView of:_rooms->room((int) indexPath.row)];
+  }
   return [self isToggleRow:indexPath] ? [self toggleCellIn:tableView] : [self runCellIn:tableView of:_selection->run((int) indexPath.row)];
+}
+
+- (UITableViewCell*)roomCellIn:(UITableView*)tableView of:(const Room&)room {
+  const bool                  available = room.isAvailableIn(_restricted, _files);
+  UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
+  UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
+  content.text                               = textOf(room.name());
+  content.secondaryText                      = [self lines:room.description() details:RoomText::details(room) available:available];
+  content.image                              = [self thumbnailOf:room.machine(0).run()];
+  content.imageProperties.maximumSize        = [self thumbnailSize];
+  content.imageProperties.reservedLayoutSize = [self thumbnailSize];
+  content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
+  cell.contentConfiguration                  = content;
+  cell.selectionStyle                        = available ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+  cell.accessoryType                         = available ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
+  return cell;
 }
 
 - (UITableViewCell*)toggleCellIn:(UITableView*)tableView {
@@ -116,11 +164,15 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSString*)detailsOf:(const Run&)run available:(bool)available {
+  return [self lines:run.description() details:RunText::details(run) available:available];
+}
+
+- (NSString*)lines:(const std::string&)description details:(const std::string&)details available:(bool)available {
   NSMutableArray<NSString*>* lines = [NSMutableArray array];
-  if (!run.description().empty()) {
-    [lines addObject:textOf(run.description())];
+  if (!description.empty()) {
+    [lines addObject:textOf(description)];
   }
-  [lines addObject:textOf(RunText::details(run))];
+  [lines addObject:textOf(details)];
   if (!available) {
     [lines addObject:UNAVAILABLE];
   }
@@ -149,6 +201,9 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSIndexPath*)tableView:(UITableView*)tableView willSelectRowAtIndexPath:(NSIndexPath*)indexPath {
+  if ([self isRoomSection:indexPath.section]) {
+    return _rooms->room((int) indexPath.row).isAvailableIn(_restricted, _files) ? indexPath : nil;
+  }
   if ([self isToggleRow:indexPath]) {
     return indexPath;
   }
@@ -156,7 +211,10 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (void)tableView:(UITableView*)tableView didSelectRowAtIndexPath:(NSIndexPath*)indexPath {
-  if ([self isToggleRow:indexPath]) {
+  if ([self isRoomSection:indexPath.section]) {
+    [_delegate runList:self didChooseRoomAt:(int) indexPath.row];
+  }
+  else if ([self isToggleRow:indexPath]) {
     _selection->toggle();
     [tableView reloadData];
   }
@@ -166,7 +224,7 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (NSString*)tableView:(UITableView*)tableView titleForFooterInSection:(NSInteger)section {
-  const std::vector<std::string>& problems = _catalogue->problems();
+  const std::vector<std::string>& problems = [self isRoomSection:section] ? _rooms->problems() : _catalogue->problems();
   if (problems.empty()) {
     return nil;
   }

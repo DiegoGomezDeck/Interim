@@ -3,6 +3,7 @@
 #include <string>
 
 class ResourceFiles;
+class RoomCatalogue;
 class RunCatalogue;
 
 @class RunListViewController;
@@ -11,11 +12,14 @@ class RunCatalogue;
 
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index;
 
+- (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index;
+
 @end
 
 @interface RunListViewController : UITableViewController
 
 - (instancetype)initWithCatalogue:(const RunCatalogue*)catalogue
+                            rooms:(const RoomCatalogue*)rooms
                        restricted:(const std::string&)restricted
                             files:(const ResourceFiles*)files
                          delegate:(id<RunListDelegate>)delegate NS_DESIGNATED_INITIALIZER;
