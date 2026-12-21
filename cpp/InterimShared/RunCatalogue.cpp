@@ -69,6 +69,22 @@ const Run& RunCatalogue::run(int index) const {
   return _runs.at(SharedConversions::toIndex(index));
 }
 
+bool RunCatalogue::hasFile(const std::string& file) const {
+  return indexOfFile(file) < size();
+}
+
+const Run& RunCatalogue::runOfFile(const std::string& file) const {
+  return run(indexOfFile(file));
+}
+
+int RunCatalogue::indexOfFile(const std::string& file) const {
+  int index = 0;
+  while (index < size() && run(index).file() != file) {
+    index++;
+  }
+  return index;
+}
+
 const std::vector<std::string>& RunCatalogue::problems() const {
   return _problems;
 }

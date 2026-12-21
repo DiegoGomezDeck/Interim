@@ -92,3 +92,21 @@ TEST_CASE("RunCatalogue of a folder it cannot list is empty and tells why") {
   REQUIRE(catalogue.problems().size() == 1);
   CHECK(catalogue.problems()[0] == "no run folder /app/runs");
 }
+
+TEST_CASE("RunCatalogue finds a run by its file, as a room names the runs of its Altos") {
+  RunFolderFake folder;
+  folder.add("music.json", runNamed("Smalltalk-72 Music System"));
+  folder.add("xmsmall.json", runNamed("Executive and Smalltalk-76"));
+  const RunCatalogue catalogue(&folder);
+  CHECK(catalogue.hasFile("xmsmall.json"));
+  CHECK(catalogue.runOfFile("xmsmall.json").name() == "Executive and Smalltalk-76");
+  CHECK(catalogue.runOfFile("music.json").name() == "Smalltalk-72 Music System");
+}
+
+TEST_CASE("RunCatalogue has no file it left out or its folder lacks") {
+  RunFolderFake folder;
+  folder.add("broken.json", "{\"name\": ");
+  const RunCatalogue catalogue(&folder);
+  CHECK_FALSE(catalogue.hasFile("broken.json"));
+  CHECK_FALSE(catalogue.hasFile("games.json"));
+}
