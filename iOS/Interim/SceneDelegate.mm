@@ -2,9 +2,11 @@
 
 #import "InterimBundle.hpp"
 #import "Interim_iOS.hpp"
+#import "AltoScreenView.h"
 #import "AltoViewController.h"
 #import "HostAddressAlert.h"
 #import "PointerMouse.h"
+#import "RoomScreensView.h"
 #import "RunListViewController.h"
 
 #include "Room.hpp"
@@ -12,6 +14,7 @@
 #include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "room/RoomCatalogue.hpp"
+#include "room/RoomView.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
 
@@ -20,7 +23,7 @@
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
-@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate>
 @end
 
 @implementation SceneDelegate {
@@ -30,6 +33,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   std::unique_ptr<RoomCatalogue>  _rooms;
   LocalResourceFiles              _files;
   std::unique_ptr<Interim_iOS>    _interim;
+  AltoViewController*             _alto;
   PointerMouse*                   _pointerMouse;
   CADisplayLink*                  _displayLink;
   DeviceRandomSource              _random;
@@ -84,15 +88,37 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
 - (void)start:(const Room&)room {
   _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder());
-  AltoViewController* alto       = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
+  _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
                                                                      printTrayView:_interim->printTrayView() input:_interim->input()];
-  alto.delegate                  = self;
-  [alto offerCommandsOf:room.machine(0).run()];
-  self.window.rootViewController = alto;
-  _pointerMouse                  = [[PointerMouse alloc] initWithPage:alto.view screenView:_interim->screenView() pointer:_interim->pointer()];
+  _alto.delegate                 = self;
+  [_alto offerCommandsOf:_interim->shownMachine()->run()];
+  self.window.rootViewController = _alto;
+  _pointerMouse                  = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:_interim->pointer()];
+  if (_interim->size() > 1) {
+    [self showTheRoom];
+  }
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+}
+
+- (void)showTheRoom {
+  NSMutableArray<AltoScreenView*>* screenViews = [NSMutableArray array];
+  for (int machine = 0; machine < _interim->size(); machine++) {
+    [screenViews addObject:_interim->machine(machine)->screenView()];
+  }
+  RoomScreensView* roomScreens = [[RoomScreensView alloc] initWithScreenViews:screenViews view:_interim->view()];
+  roomScreens.delegate         = self;
+  [_alto showRoomScreens:roomScreens];
+  [_pointerMouse followScreenView:nil pointer:nullptr];
+}
+
+- (void)roomScreensDidChangeFocus:(RoomScreensView*)roomScreens {
+  AltoScreenView* focused = _interim->view()->showsOverview() ? nil : _interim->screenView();
+  HostPointer*    pointer = _interim->view()->showsOverview() ? nullptr : _interim->pointer();
+  [_alto followScreenView:focused panelInfoView:_interim->panelInfoView()];
+  [_pointerMouse followScreenView:focused pointer:pointer];
+  [_alto offerCommandsOf:_interim->shownMachine()->run()];
 }
 
 - (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {
@@ -101,6 +127,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   [_pointerMouse dropThePointer];
   [controller dropTheInput];
   _pointerMouse = nil;
+  _alto         = nil;
   [self showRunList];
   _interim = nullptr;
 }
