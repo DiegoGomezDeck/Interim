@@ -28,7 +28,11 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 - `Room` is a `RoomPlan` whose machines `Room::of` finds in a `RunCatalogue`: each a `RoomMachine`, its label and its
   `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`). It refuses a machine on a run
   the catalogue does not have. A run is a room of one Alto: `Room(run)` has the run's name and description and one
-  machine, the run, labelled with its name.
+  machine, the run, labelled with its name. A machine that says a `hostAddress` is on the room's cable
+  (`RoomMachine::isOnTheRoomCable`), one that says none, and a run's one machine, are off it. `lanes()` are the
+  `RoomLane`s of the room, the machines that advance together: each machine off the cable a lane of its own, which a
+  host may run on its own thread or Web Worker, with its own pacer, and the machines on the cable one lane, where the
+  first of them is, that take turns on one thread.
   The rooms are in `Emscripten/InterimAppEmscripten/html/rooms/`, beside the runs; no host shows them yet. The first,
   `music-xmsmall.json`, puts the Smalltalk-72 Music System on an Alto I beside Smalltalk-76 on an Alto II XM; the
   second, `smalltalks.json`, puts Smalltalk-72's Animation System on an Alto I, Smalltalk-76 on an Alto II XM and

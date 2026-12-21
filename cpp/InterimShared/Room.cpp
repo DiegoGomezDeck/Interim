@@ -9,20 +9,23 @@
 Room::Room(const std::string& name, const std::string& description, const std::vector<RoomMachine>& machines) :
   _name(name),
   _description(description),
-  _machines(machines)
+  _machines(machines),
+  _lanes(lanesOf(machines))
 {
 }
 
 Room::Room(const Run& run) :
   _name(run.name()),
   _description(run.description()),
-  _machines(oneMachineOn(run))
+  _machines(oneMachineOn(run)),
+  _lanes(lanesOf(_machines))
 {
 }
 
 std::vector<RoomMachine> Room::oneMachineOn(const Run& run) {
   std::vector<RoomMachine> machines;
-  machines.push_back(RoomMachine(run.name(), run));
+  const bool onTheRoomCable = false;
+  machines.push_back(RoomMachine(run.name(), run, onTheRoomCable));
   return machines;
 }
 
@@ -40,7 +43,25 @@ RoomMachine Room::machineOf(const RoomPlan& plan, int index, const RunCatalogue*
   if (!catalogue->hasFile(file)) {
     throw std::invalid_argument("the room " + plan.file() + " says machine " + std::to_string(index + 1) + "'s run \"" + planned.run() + "\": it names a run, and there is no run " + file);
   }
-  return RoomMachine(planned.label(), planned.runAsPlanned(catalogue->runOfFile(file)));
+  return RoomMachine(planned.label(), planned.runAsPlanned(catalogue->runOfFile(file)), planned.hasHostAddress());
+}
+
+std::vector<RoomLane> Room::lanesOf(const std::vector<RoomMachine>& machines) {
+  std::vector<RoomLane> lanes;
+  int                   cableLane = NO_CABLE_LANE;
+  for (int index = 0; index < SharedConversions::toInt(machines.size()); index++) {
+    if (!machines[SharedConversions::toIndex(index)].isOnTheRoomCable()) {
+      lanes.push_back(RoomLane(index));
+    }
+    else if (cableLane == NO_CABLE_LANE) {
+      cableLane = SharedConversions::toInt(lanes.size());
+      lanes.push_back(RoomLane(index));
+    }
+    else {
+      lanes[SharedConversions::toIndex(cableLane)].add(index);
+    }
+  }
+  return lanes;
 }
 
 const std::string& Room::name() const {
@@ -57,6 +78,10 @@ int Room::size() const {
 
 const RoomMachine& Room::machine(int index) const {
   return _machines.at(SharedConversions::toIndex(index));
+}
+
+const std::vector<RoomLane>& Room::lanes() const {
+  return _lanes;
 }
 
 bool Room::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {

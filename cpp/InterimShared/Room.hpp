@@ -1,6 +1,7 @@
 #ifndef Room_hpp
 #define Room_hpp
 
+#include "RoomLane.hpp"
 #include "RoomMachine.hpp"
 #include "ResourceFiles.hpp"
 #include "RoomPlan.hpp"
@@ -12,15 +13,20 @@
 
 class Room {
 private:
+  static const int NO_CABLE_LANE = -1;
+
   const std::string              _name;
   const std::string              _description;
   const std::vector<RoomMachine> _machines;
+  const std::vector<RoomLane>    _lanes;
 
   Room(const std::string& name, const std::string& description, const std::vector<RoomMachine>& machines);
 
   static RoomMachine machineOf(const RoomPlan& plan, int index, const RunCatalogue* catalogue);
 
   static std::vector<RoomMachine> oneMachineOn(const Run& run);
+
+  static std::vector<RoomLane> lanesOf(const std::vector<RoomMachine>& machines);
 
 public:
   explicit Room(const Run& run);
@@ -34,6 +40,8 @@ public:
   int size() const;
 
   const RoomMachine& machine(int index) const;
+
+  const std::vector<RoomLane>& lanes() const;
 
   bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;
 

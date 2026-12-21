@@ -2,12 +2,14 @@
 
 #include "Room.hpp"
 #include "RoomJSON.hpp"
+#include "RoomLane.hpp"
 #include "RunCatalogue.hpp"
 #include "fakes/ResourceFilesFake.hpp"
 #include "fakes/RunFolderFake.hpp"
 
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 
 static RunFolderFake musicAndSmalltalkRuns() {
@@ -77,4 +79,60 @@ TEST_CASE("Room is available when the packs of every one of its machines' runs a
   CHECK_FALSE(room.isAvailableIn("/app/restricted", &files));
   files.add("/app/restricted/contralto2/Disks/music.dsk");
   CHECK(room.isAvailableIn("/app/restricted", &files));
+}
+
+TEST_CASE("Room puts a machine that says a hostAddress on the room's cable, and one that says none off it") {
+  const RunFolderFake folder    = musicAndSmalltalkRuns();
+  const RunCatalogue  catalogue(&folder);
+  const Room          room      = Room::of(RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"xmsmall\", \"label\": \"One\", \"hostAddress\": \"2\"}, "
+                                                                     "{\"run\": \"xmsmall\", \"label\": \"Two\"}]}"), &catalogue);
+  CHECK(room.machine(0).isOnTheRoomCable());
+  CHECK_FALSE(room.machine(1).isOnTheRoomCable());
+}
+
+TEST_CASE("Room of a run has its one machine off any room cable") {
+  const RunFolderFake folder    = musicAndSmalltalkRuns();
+  const RunCatalogue  catalogue(&folder);
+  const Room          room(catalogue.runOfFile("xmsmall.json"));
+  CHECK_FALSE(room.machine(0).isOnTheRoomCable());
+}
+
+TEST_CASE("Room gives each machine off the room's cable a lane of its own, so it may run on its own thread, in the room's order") {
+  const RunFolderFake          folder    = musicAndSmalltalkRuns();
+  const RunCatalogue           catalogue(&folder);
+  const Room                   room      = Room::of(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK), &catalogue);
+  const std::vector<RoomLane>& lanes     = room.lanes();
+  REQUIRE(lanes.size() == 2);
+  REQUIRE(lanes[0].size() == 1);
+  CHECK(lanes[0].machine(0) == 0);
+  REQUIRE(lanes[1].size() == 1);
+  CHECK(lanes[1].machine(0) == 1);
+}
+
+TEST_CASE("Room puts the machines on the room's cable in one lane, where the first of them is, as they take turns on one thread") {
+  const RunFolderFake          folder    = musicAndSmalltalkRuns();
+  const RunCatalogue           catalogue(&folder);
+  const Room                   room      = Room::of(RoomJSON::read("three.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alone\"}, "
+                                                                                 "{\"run\": \"xmsmall\", \"label\": \"One\", \"hostAddress\": \"2\"}, "
+                                                                                 "{\"run\": \"music\", \"label\": \"Also alone\"}, "
+                                                                                 "{\"run\": \"xmsmall\", \"label\": \"Two\", \"hostAddress\": \"3\"}]}"), &catalogue);
+  const std::vector<RoomLane>& lanes     = room.lanes();
+  REQUIRE(lanes.size() == 3);
+  REQUIRE(lanes[0].size() == 1);
+  CHECK(lanes[0].machine(0) == 0);
+  REQUIRE(lanes[1].size() == 2);
+  CHECK(lanes[1].machine(0) == 1);
+  CHECK(lanes[1].machine(1) == 3);
+  REQUIRE(lanes[2].size() == 1);
+  CHECK(lanes[2].machine(0) == 2);
+}
+
+TEST_CASE("Room of a run has one lane, its one machine") {
+  const RunFolderFake          folder    = musicAndSmalltalkRuns();
+  const RunCatalogue           catalogue(&folder);
+  const Room                   room(catalogue.runOfFile("xmsmall.json"));
+  const std::vector<RoomLane>& lanes     = room.lanes();
+  REQUIRE(lanes.size() == 1);
+  REQUIRE(lanes[0].size() == 1);
+  CHECK(lanes[0].machine(0) == 0);
 }
