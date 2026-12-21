@@ -1888,6 +1888,38 @@ async function testAppTypesTheTextOfTheCommandChosen(report, browser, origin) {
   await context.close();
 }
 
+const LONG_COMMANDS = [
+  { label: 'Outline text selections', text: "ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'" },
+  { label: 'Copy a file of a long name', text: 'Copy ' + 'Smalltalk76'.repeat(16) + '.st _ old.st' }
+];
+const LONG_COMMANDS_RUN = { name: 'Long commands', drive0: null, help: LONG_COMMANDS.map(command => 'Type `' + command.text + '`.').join(' '), commands: LONG_COMMANDS };
+
+function longCommandsKeptInside() {
+  const within = (code, container) => code.getBoundingClientRect().right <= container.getBoundingClientRect().right;
+  const help   = document.getElementById('altoHelp');
+  const button = document.getElementById('altoTypeCommand');
+  return {
+    help:      Array.from(help.querySelectorAll('code')).every(code => within(code, help)),
+    button:    within(button.querySelector('code'), document.getElementById('altoCommands')),
+    overflows: document.documentElement.scrollWidth > window.innerWidth
+  };
+}
+
+async function testAppWrapsTheLongCommandsOfARun(report, browser, origin) {
+  for (const device of [DESKTOP_WINDOW, IPHONE_15_PORTRAIT]) {
+    const { context, page, log } = await openAppOn(browser, origin, device, '?run=runs/long.json', [WITHOUT_PROMS, ['**/runs/long.json', servedRun(LONG_COMMANDS_RUN)]]);
+    await statusOnceSettled(page);
+    for (const index of [0, 1]) {
+      await page.selectOption('#altoCommand', { index });
+      const kept = await page.evaluate(longCommandsKeptInside);
+      report.check('app: on the ' + device.name + ' window a command too long for a line, ' + LONG_COMMANDS[index].label + ', wraps inside the help and the button Type, with no sideways scrolling',
+            JSON.stringify(kept) === JSON.stringify({ help: true, button: true, overflows: false }), JSON.stringify(kept));
+    }
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+}
+
 async function testAppTypesTheCommandOnTheAlto(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: types the command of the run on the Alto (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -2749,6 +2781,7 @@ function independentChecks(browser, origin, long) {
     report => testAppShowsTheDescriptionAndHelpOfTheRun(report, browser, origin),
     report => testAppShowsTheCommandsOfTheRun(report, browser, origin),
     report => testAppTypesTheTextOfTheCommandChosen(report, browser, origin),
+    report => testAppWrapsTheLongCommandsOfARun(report, browser, origin),
     report => testAppTypesTheCommandOnTheAlto(report, browser, origin),
     report => testAppIgnoresTheOldDiskParameters(report, browser, origin),
     report => testAppBootsARunWithAPackInDrive1(report, browser, origin),

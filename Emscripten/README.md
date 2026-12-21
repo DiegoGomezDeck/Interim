@@ -75,7 +75,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
   size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
-  images smooth, and texts outside a panel sit on a `.caption`),
+  images smooth, and texts outside a panel sit on a `.caption`; a `<code>` too long for its line, as a long command, wraps, anywhere if it must,
+  so no text scrolls the page sideways),
   `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon) and `html/runs/` (the run
