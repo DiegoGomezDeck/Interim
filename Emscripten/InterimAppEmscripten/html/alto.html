@@ -19,7 +19,10 @@
       #altoRun { font-weight: 600; }
       #altoRunInfo { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: 1240px; margin: 0 auto; padding: 12px 24px 0; }
       #altoRunInfo span:empty { display: none; }
-      #altoHelp { color: var(--muted); }
+      #altoHelp { display: block; color: var(--muted); }
+      #altoHelpFold { min-width: 0; max-width: 100%; }
+      #altoHelpFold:has(#altoHelp:empty) { display: none; }
+      #altoHelpFold summary { display: none; }
       #altoDesk { --desk-top: 16px; --desk-side: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: var(--desk-top) var(--desk-side) 24px; }
       #altoScreen { display: block; width: min(606px, 100vw - 2 * var(--desk-side), (100vh - var(--masthead-height) - var(--desk-top)) * 606 / 808); width: min(606px, 100vw - 2 * var(--desk-side), (100dvh - var(--masthead-height) - var(--desk-top)) * 606 / 808); height: auto; aspect-ratio: 606 / 808; image-rendering: pixelated; cursor: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
       #altoScreenColumn { min-width: 0; max-width: 100%; }
@@ -70,7 +73,7 @@
       <button type="button" id="altoScreenshot" disabled>Screenshot</button>
       <input type="file" id="altoRunFile" accept=".json" hidden>
     </header>
-    <div id="altoRunInfo"><span id="altoDescription" class="caption"></span><span id="altoHelp" class="caption"></span></div>
+    <div id="altoRunInfo"><span id="altoDescription" class="caption"></span><details id="altoHelpFold" open><summary class="caption">Help</summary><span id="altoHelp" class="caption"></span></details></div>
     <div id="altoDesk">
       <div id="altoScreenColumn">
         <canvas id="altoScreen" class="splash" width="606" height="808"></canvas>
