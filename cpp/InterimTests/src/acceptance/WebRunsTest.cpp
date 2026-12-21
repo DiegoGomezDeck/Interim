@@ -4,6 +4,8 @@
 #include "RunJSON.hpp"
 #include "files/RunFolderFiles.hpp"
 
+#include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <map>
 #include <set>
@@ -137,7 +139,7 @@ TEST_CASE("RunCatalogue reads the web's cable run as the iOS app plugs it into i
   CHECK(found);
 }
 
-static const std::vector<std::string> GAMES_PACK_COMMANDS = {"aclock", "BootFrom AstroRoids.boot", "BattleShip", "breakout", "calculator", "Chess", "clock", "cutie", "dali", "dance", "equinox", "Fly", "BootFrom galaxian.boot", "Go9", "Invaders", "kal", "kal60", "kinetic4", "Life", "Life64", "MasterMind", "maze", "mazewar", "missile", "MugShot", "othello", "pacman7", "BootFrom Petal.Boot", "Pinball-easy", "Pinball", "polygons", "pool", "ppong", "rubic", "SpaceWar", "StarWars", "Trek"};
+static const std::vector<std::string> GAMES_PACK_COMMANDS = {"aclock", "BootFrom AstroRoids.boot", "BattleShip", "breakout", "calculator", "Chess", "clock", "cutie", "dali", "dance", "equinox", "Fly", "BootFrom galaxian.boot", "Go9", "Invaders", "kal", "kal60", "kinetic4", "Life", "Life64", "MasterMind", "maze", "mazewar", "missile", "MugShot", "othello", "pacman7", "BootFrom Petal.Boot", "Pinball", "Pinball-easy", "polygons", "pool", "ppong", "rubic", "SpaceWar", "StarWars", "Trek"};
 
 static const std::vector<std::string> ANIMATION_COMMANDS = {"12/18 1200", "@a", "resume asmall.sv", "3+4`", "for i to 4 (@ turn 90 go 100)`", "@ home erase`", "for i to 120 (@ go i turn 89)`", "to square size (:size. for i to 4 (@ go size turn 90))`", "for j to 12 (square 80. @ turn 30)`", "\"joe _ turtle`", "joe turn 45 go 80 turn 90 go 80`", "repeat (@ goto mx my)`"};
 
@@ -157,11 +159,11 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"allgames.json", GAMES_PACK_COMMANDS},
   {"gamesb.json", {"BattleShip", "Chess", "Fly", "Go9", "Invaders", "Kinetic4", "MasterMind", "maze", "MugShot", "Pinball-easy", "Pool", "spacewar", "Trek", "Turkey", "Z-PACMAN"}},
   {"clark-games.json", {"AClock", "Dali", "Equinox", "Kal", "Kal60", "Kinetic4", "Maze", "PacMan7", "Polygons", "Pool", "PPong"}},
-  {"mesa5.json", {"Mesa tachy", "Mesa", "Compiler", "Binder", "Bravo", "Neptune"}},
-  {"st76-boots.json", {"Install", "resume QuickSilver.boot", "resume xmcalendar.boot", "resume calendar.boot"}},
-  {"alto-boots.json", {"Install", "BootFrom Invaders.boot", "BootFrom MissileCommand.boot", "BootFrom PinBall.boot", "BootFrom Pool.boot", "BootFrom Reversi.boot", "BootFrom StarWars.boot", "BootFrom Trek.boot", "BootFrom Kal.boot", "BootFrom Boggs.boot", "BootFrom Neptune.boot", "BootFrom EDP.boot", "BootFrom EtherLoad.boot", "BootFrom KeyTest.boot", "BootFrom CRTTest.boot", "BootFrom MadTest.boot", "BootFrom DMT.boot", "BootFrom What.boot", "BootFrom NetExec.boot", "BootFrom FTP.boot"}},
+  {"mesa5.json", {"Binder", "Bravo", "Compiler", "Mesa", "Neptune", "Mesa tachy"}},
+  {"st76-boots.json", {"Install", "resume calendar.boot", "resume xmcalendar.boot", "resume QuickSilver.boot"}},
+  {"alto-boots.json", {"Install", "BootFrom Boggs.boot", "BootFrom CRTTest.boot", "BootFrom DMT.boot", "BootFrom EDP.boot", "BootFrom EtherLoad.boot", "BootFrom FTP.boot", "BootFrom Invaders.boot", "BootFrom Kal.boot", "BootFrom KeyTest.boot", "BootFrom MadTest.boot", "BootFrom MissileCommand.boot", "BootFrom Neptune.boot", "BootFrom NetExec.boot", "BootFrom PinBall.boot", "BootFrom Pool.boot", "BootFrom Reversi.boot", "BootFrom StarWars.boot", "BootFrom Trek.boot", "BootFrom What.boot"}},
   {"st80-dec80.json", {"Install", "resume small.boot"}},
-  {"mesa6.json", {"Install", "Mesa PressOut triarithimpl triangles", "Neptune", "Draw"}},
+  {"mesa6.json", {"Install", "Draw", "Neptune", "Mesa PressOut triarithimpl triangles"}},
   {"gateway.json", {"Install", "InstallSwat", "RunMesa Gateway"}},
   {"spruce-server-trident.json", {"spruce"}},
   {"ifs-trident.json", {"tfu certify 1", "tfu erase", "tfu directory"}},
@@ -200,6 +202,48 @@ TEST_CASE("The web runs whose help names the commands that start their program g
       CHECK(run.help().find("`" + shownText(run.commands()[command]) + "`") != std::string::npos);
     }
   }
+}
+
+static const std::map<std::string, size_t> PROGRAM_LIST_SETUP_STEPS = {
+  {"games.json", 0},
+  {"allgames.json", 0},
+  {"gamesb.json", 0},
+  {"clark-games.json", 0},
+  {"mesa5.json", 0},
+  {"alto-boots.json", 1},
+  {"mesa6.json", 1},
+  {"st76-boots.json", 1}
+};
+
+static std::string lowerCase(const std::string& text) {
+  std::string lower = text;
+  std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
+  return lower;
+}
+
+static std::vector<std::string> lowerCaseLabelsAfter(const std::vector<RunCommand>& commands, size_t setupSteps) {
+  std::vector<std::string> labels;
+  for (size_t index = setupSteps; index < commands.size(); index++) {
+    labels.push_back(lowerCase(commands[index].label()));
+  }
+  return labels;
+}
+
+TEST_CASE("The web runs whose commands are a list of programs give them in the alphabetical order of their labels, ignoring case, after the steps that install what the programs need") {
+  const RunFolderFiles folder(webRunFolder());
+  const RunCatalogue   catalogue(&folder);
+  size_t               found = 0;
+  for (int index = 0; index < catalogue.size(); index++) {
+    const Run& run = catalogue.run(index);
+    if (PROGRAM_LIST_SETUP_STEPS.count(run.file()) > 0) {
+      const std::vector<std::string> labels = lowerCaseLabelsAfter(run.commands(), PROGRAM_LIST_SETUP_STEPS.at(run.file()));
+      INFO(run.file());
+      CHECK(labels.size() > 1);
+      CHECK(std::is_sorted(labels.begin(), labels.end()));
+      found++;
+    }
+  }
+  CHECK(found == PROGRAM_LIST_SETUP_STEPS.size());
 }
 
 static const std::map<std::string, std::vector<std::string>> TRIDENT_DRIVES = {

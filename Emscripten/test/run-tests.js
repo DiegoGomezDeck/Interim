@@ -858,7 +858,7 @@ function testCommittedRunsMarkTheirCommands(report) {
   report.check('runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace', unmarked.length === 0, JSON.stringify(unmarked));
 }
 
-const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'breakout', 'calculator', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball-easy', 'Pinball', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
+const GAMES_PACK_COMMANDS = ['aclock', 'BootFrom AstroRoids.boot', 'BattleShip', 'breakout', 'calculator', 'Chess', 'clock', 'cutie', 'dali', 'dance', 'equinox', 'Fly', 'BootFrom galaxian.boot', 'Go9', 'Invaders', 'kal', 'kal60', 'kinetic4', 'Life', 'Life64', 'MasterMind', 'maze', 'mazewar', 'missile', 'MugShot', 'othello', 'pacman7', 'BootFrom Petal.Boot', 'Pinball', 'Pinball-easy', 'polygons', 'pool', 'ppong', 'rubic', 'SpaceWar', 'StarWars', 'Trek'];
 
 const ANIMATION_COMMANDS = ['12/18 1200', '@a', 'resume asmall.sv', '3+4`', 'for i to 4 (@ turn 90 go 100)`', '@ home erase`', 'for i to 120 (@ go i turn 89)`', 'to square size (:size. for i to 4 (@ go size turn 90))`', 'for j to 12 (square 80. @ turn 30)`', '"joe _ turtle`', 'joe turn 45 go 80 turn 90 go 80`', 'repeat (@ goto mx my)`'];
 
@@ -878,11 +878,11 @@ const TYPED_COMMANDS = {
   'allgames.json': GAMES_PACK_COMMANDS,
   'gamesb.json': ['BattleShip', 'Chess', 'Fly', 'Go9', 'Invaders', 'Kinetic4', 'MasterMind', 'maze', 'MugShot', 'Pinball-easy', 'Pool', 'spacewar', 'Trek', 'Turkey', 'Z-PACMAN'],
   'clark-games.json': ['AClock', 'Dali', 'Equinox', 'Kal', 'Kal60', 'Kinetic4', 'Maze', 'PacMan7', 'Polygons', 'Pool', 'PPong'],
-  'mesa5.json': ['Mesa tachy', 'Mesa', 'Compiler', 'Binder', 'Bravo', 'Neptune'],
-  'st76-boots.json': ['Install', 'resume QuickSilver.boot', 'resume xmcalendar.boot', 'resume calendar.boot'],
-  'alto-boots.json': ['Install', 'BootFrom Invaders.boot', 'BootFrom MissileCommand.boot', 'BootFrom PinBall.boot', 'BootFrom Pool.boot', 'BootFrom Reversi.boot', 'BootFrom StarWars.boot', 'BootFrom Trek.boot', 'BootFrom Kal.boot', 'BootFrom Boggs.boot', 'BootFrom Neptune.boot', 'BootFrom EDP.boot', 'BootFrom EtherLoad.boot', 'BootFrom KeyTest.boot', 'BootFrom CRTTest.boot', 'BootFrom MadTest.boot', 'BootFrom DMT.boot', 'BootFrom What.boot', 'BootFrom NetExec.boot', 'BootFrom FTP.boot'],
+  'mesa5.json': ['Binder', 'Bravo', 'Compiler', 'Mesa', 'Neptune', 'Mesa tachy'],
+  'st76-boots.json': ['Install', 'resume calendar.boot', 'resume xmcalendar.boot', 'resume QuickSilver.boot'],
+  'alto-boots.json': ['Install', 'BootFrom Boggs.boot', 'BootFrom CRTTest.boot', 'BootFrom DMT.boot', 'BootFrom EDP.boot', 'BootFrom EtherLoad.boot', 'BootFrom FTP.boot', 'BootFrom Invaders.boot', 'BootFrom Kal.boot', 'BootFrom KeyTest.boot', 'BootFrom MadTest.boot', 'BootFrom MissileCommand.boot', 'BootFrom Neptune.boot', 'BootFrom NetExec.boot', 'BootFrom PinBall.boot', 'BootFrom Pool.boot', 'BootFrom Reversi.boot', 'BootFrom StarWars.boot', 'BootFrom Trek.boot', 'BootFrom What.boot'],
   'st80-dec80.json': ['Install', 'resume small.boot'],
-  'mesa6.json': ['Install', 'Mesa PressOut triarithimpl triangles', 'Neptune', 'Draw'],
+  'mesa6.json': ['Install', 'Draw', 'Neptune', 'Mesa PressOut triarithimpl triangles'],
   'gateway.json': ['Install', 'InstallSwat', 'RunMesa Gateway'],
   'spruce-server-trident.json': ['spruce'],
   'ifs-trident.json': ['tfu certify 1', 'tfu erase', 'tfu directory'],
