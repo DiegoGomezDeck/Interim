@@ -80,7 +80,7 @@ public:
   _alto(proms, &ALTO_II_XM, &ONE_K_RAM, hostAddress),
   _port(hub)
   {
-    _alto.machine()->connectTransceiver(&_port);
+    _alto.connectTransceiver(&_port);
     _alto.devices()->keyDown(AltoKey::BS);
   }
 

@@ -6,6 +6,7 @@
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/MicroInstructionMemoryFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
@@ -215,4 +216,14 @@ TEST_CASE("Alto loads a pack in a drive: KSTAT, which KSEC reads after CLRSTAT, 
   loaded.run(cycles);
   CHECK((empty.machine()->processor().registers().l() & notrdy)  == notrdy);
   CHECK((loaded.machine()->processor().registers().l() & notrdy) == 0);
+}
+
+TEST_CASE("Alto connects a transceiver, the tap on a cable, to its Ethernet controller, which attaches as the transceiver's observer") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  EthernetTransceiverSpy     transceiver(alto.machine()->clock());
+  alto.connectTransceiver(&transceiver);
+  CHECK(transceiver.hasObserver());
 }

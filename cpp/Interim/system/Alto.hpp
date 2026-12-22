@@ -11,6 +11,7 @@
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "dover/PageSink.hpp"
+#include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
@@ -48,6 +49,8 @@ public:
   const FrameBuffer& frameBuffer() const;
 
   void connectHostInterface(PacketEncapsulation* hostInterface);
+
+  void connectTransceiver(EthernetTransceiver* transceiver);
 
   void connectOrbit();
 

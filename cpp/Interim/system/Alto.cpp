@@ -42,6 +42,10 @@ void Alto::connectHostInterface(PacketEncapsulation* hostInterface) {
   _machine.connectHostInterface(hostInterface);
 }
 
+void Alto::connectTransceiver(EthernetTransceiver* transceiver) {
+  _machine.connectTransceiver(transceiver);
+}
+
 void Alto::connectOrbit() {
   _machine.connectOrbit();
 }

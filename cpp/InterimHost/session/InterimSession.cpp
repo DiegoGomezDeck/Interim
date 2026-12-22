@@ -83,7 +83,7 @@ void InterimSession::startFrame(double startMillis) {
 }
 
 void InterimSession::plugInto(EthernetTransceiver* transceiver) {
-  _alto.machine()->connectTransceiver(transceiver);
+  _alto.connectTransceiver(transceiver);
 }
 
 void InterimSession::cycle() {
