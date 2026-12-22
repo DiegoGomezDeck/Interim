@@ -23,6 +23,10 @@ if [ "\$1" == "-ltc" ]; then
       -ts=acceptance-long) printf '%s\n' "TFU CERTIFY 1 certifies the pack" ;;
       *) printf '%s\n' "Word16 adds" "Alto II boots xmsmall.dsk, the Executive's banner" "TFU CERTIFY 1 certifies the pack" "ALU fails on purpose" ;;
    esac
+   if [ -z "\${NOTHING_SKIPPED:-}" ]; then
+      [ -z "\${INTERIM_LONG_TESTS:-}" ] && [[ " \$* " != *" --no-skip "* ]] || printf '%s\n' "MADTEST passes"
+      [[ " \$* " != *" --no-skip "* ]] || printf '%s\n' "Smalltalk-80 boots, with its sources"
+   fi
    echo "==============================================================================="
    echo "[doctest] unskipped test cases passing the current filters: 3"
    exit 0
@@ -72,8 +76,30 @@ report "${passed}" "fails when a test case fails" "status ${status}"
 grep -qF "ALUTest.cpp:12: ERROR: CHECK( 1 == 2 ) is NOT correct!" <<< "${output}" && passed=yes || passed=no
 report "${passed}" "shows the output of the failing test case" "${output}"
 
-grep -qx "4 test cases: 3 passed, 1 failed" <<< "${output}" && passed=yes || passed=no
-report "${passed}" "ends with how many test cases passed and failed" "${output}"
+[ "$(tail -n 1 <<< "${output}")" == "4 test cases: 3 passed, 1 failed, 2 skipped" ] && passed=yes || passed=no
+report "${passed}" "ends with how many test cases passed, failed and were skipped" "${output}"
+
+grep -qx "SKIPPED, as something it needs is missing on this computer: Smalltalk-80 boots, with its sources" <<< "${output}" && passed=yes || passed=no
+report "${passed}" "names each test case skipped as something it needs is missing" "${output}"
+
+grep -qx "SKIPPED, as it runs only with INTERIM_LONG_TESTS set: MADTEST passes" <<< "${output}" && passed=yes || passed=no
+report "${passed}" "names each long test case that nobody asked for" "${output}"
+
+output="$(INTERIM_LONG_TESTS=1 runParallel 2 2>&1)" || true
+[ "$(grep SKIPPED <<< "${output}")" == "SKIPPED, as something it needs is missing on this computer: Smalltalk-80 boots, with its sources" ] && [ "$(tail -n 1 <<< "${output}")" == "5 test cases: 4 passed, 1 failed, 1 skipped" ] && passed=yes || passed=no
+report "${passed}" "runs the long test cases, and skips none of them, with INTERIM_LONG_TESTS set" "${output}"
+
+manyNames() {
+   awk 'BEGIN { for (i = 1; i <= 3000; i++) printf "test case %d %s\n", i, "with a name as long as the ones that tell what a class of the emulator does" }'
+}
+
+leftOver="$(source "${TESTS_HOME}/../tasks.sh"; (manyNames; echo "Smalltalk-80 boots") | without "$(manyNames)" 2>&1)" || true
+[ "${leftOver}" == "Smalltalk-80 boots" ] && passed=yes || passed=no
+report "${passed}" "tells the skipped test cases among thousands, whose names do not fit in an argument of a command" "${leftOver:0:200}"
+
+output="$(NOTHING_SKIPPED=1 runParallel 2 2>&1)" || true
+[ "$(grep -i skipped <<< "${output}" | grep -v doctest)" == "4 test cases: 3 passed, 1 failed, 0 skipped" ] && passed=yes || passed=no
+report "${passed}" "names no skipped test case when every one of them ran" "${output}"
 
 runParallel 1 > /dev/null 2>&1 || true
 [ "$(head -1 "${RAN}")" == "TFU CERTIFY 1 certifies the pack" ] && passed=yes || passed=no
@@ -109,6 +135,14 @@ runTask runTests release
 report "${passed}" "runTests runs the test cases from cpp/InterimTests, where their resources paths start" "ran in: $(cat "${SANDBOX}/directory")"
 [ "$(cat "${SANDBOX}/make")" == "-C ${SANDBOX}/repo/cpp/InterimTests -j$(getconf _NPROCESSORS_ONLN) MODE=release build" ] && [ "$(wc -l < "${RAN}" | tr -d ' ')" == "4" ] && passed=yes || passed=no
 report "${passed}" "runTests builds the unit tests with make on every core, then runs their test cases in parallel" "make: $(cat "${SANDBOX}/make" 2> /dev/null)"
+
+releaseTestsMissing() {
+   releaseTestsMissingSomething > "${SANDBOX}/missing"
+}
+
+runTask releaseTestsMissing
+[ "$(cat "${SANDBOX}/missing")" == "Smalltalk-80 boots, with its sources" ] && passed=yes || passed=no
+report "${passed}" "releaseTestsMissingSomething tells the test cases of the release build that something missing skips, not the long ones" "missing: $(cat "${SANDBOX}/missing")"
 
 runTestsUnderOr() {
    local status=0

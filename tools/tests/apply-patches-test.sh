@@ -17,6 +17,10 @@ installRecordingGit() {
    mkdir -p "${FAKES}/bin"
    cat > "${FAKES}/bin/git" <<SCRIPT
 #!/bin/bash
+if [ "\$3 \$4" == "rev-parse commit-before-the-patches^{tree}" ]; then
+   echo "tree-before-the-patches"
+   exit 0
+fi
 if [ "\$3 \$4" == "rev-parse HEAD^{tree}" ]; then
    echo "\${TREE:-tree-of-the-patches}"
    exit 0
@@ -105,6 +109,7 @@ runApplyPatches() {
       source "${TESTS_HOME}/../tasks.sh"
       runToolsTests() { meetTheOtherTests tools release; recordingStep runToolsTests "$@"; }
       runTests() { meetTheOtherTests release tools; waitUntilRecorded runToolsTests; recordingStep runTests "$@"; }
+      releaseTestsMissingSomething() { printf '%s' "${MISSING_TESTS:-}"; }
       buildWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" buildWasm "$@"; }
       testWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" testWasm "$@"; }
       applyPatches "$@"
@@ -184,8 +189,9 @@ assertRunsOnlyToolsTestsFor "iOS/Interim/Info.plist"
 assertRunsOnlyToolsTestsFor "java/InterimBabel/convert.sh"
 assertRunsOnlyToolsTestsFor "resources/README.md\nREADME.md"
 assertOutput "No change in cpp/: the release tests are skipped.
-No change in cpp/ nor Emscripten/: the wasm is not built nor tested." \
-   "applyPatches says which steps it skips"
+No change in cpp/ nor Emscripten/: the wasm is not built nor tested.
+The changes did not need every check, and the tree before them is not verified: the tree is not recorded as verified." \
+   "applyPatches says which steps it skips, and that the tree is not recorded"
 
 CHANGED_FILES="Emscripten/InterimEmscripten/InterimEmscripten/AltoIIRunner.cpp" runApplyPatches tmp/web.mbox
 assertRecorded "$(landingOf tmp/web.mbox)
@@ -348,6 +354,29 @@ UNCOMMITTED_CHANGES=" M cpp/Interim/cpu/ALU.cpp" runApplyPatches tmp/dirty.mbox
 assertEquals "" "$(verifiedTrees)" \
    "applyPatches records no tree when the checkout has uncommitted changes, as the checks ran with them"
 
+assertEquals "The checkout has changes that are not committed: the tree is not recorded as verified." "$(grep 'not recorded' "${FAKES}/output" || true)" \
+   "applyPatches says that uncommitted changes keep the tree from the record"
+
+MISSING_TESTS="Smalltalk-80 boots" runApplyPatches tmp/missing.mbox
+assertEquals "" "$(verifiedTrees)" \
+   "applyPatches records no tree when something missing on this computer skipped a test"
+assertEquals "Some tests were skipped, as something they need is missing here: the tree is not recorded as verified." "$(grep 'not recorded' "${FAKES}/output" || true)" \
+   "applyPatches says that skipped tests keep the tree from the record"
+assertEquals "git -C ${ROOT} push" "$(tail -n 1 "${RECORDED_COMMANDS}")" \
+   "applyPatches pushes the patches though something missing skipped a test"
+
+CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
+assertEquals "" "$(verifiedTrees)" \
+   "applyPatches records no tree when its patches did not need every check and the tree before them is not verified"
+assertEquals "The changes did not need every check, and the tree before them is not verified: the tree is not recorded as verified." "$(grep 'not recorded' "${FAKES}/output" || true)" \
+   "applyPatches says that the tree before the patches keeps theirs from the record"
+
+echo "tree-before-the-patches" > "${VERIFIED_TREES}"
+KEEP_VERIFIED_TREES=1 MISSING_TESTS="Smalltalk-80 boots" CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
+assertEquals "tree-before-the-patches
+tree-of-the-patches" "$(verifiedTrees)" \
+   "applyPatches records the tree of patches that did not need every check over a tree that passed them all"
+
 FAILING_STEP="git -C ${ROOT} push" runApplyPatches tmp/no-remote.mbox
 assertEquals "tree-of-the-patches" "$(verifiedTrees)" \
    "applyPatches records the verified tree before it pushes, as a clone with no remote cannot push"
@@ -413,6 +442,7 @@ runApplyPatchesInSandbox() {
       ROOT="${SANDBOX}/checkout"
       runTests() { echo "ran the release tests"; ${WHILE_RELEASE_TESTS_RUN:-true}; }
       runToolsTests() { echo "ran the tools tests"; }
+      releaseTestsMissingSomething() { :; }
       buildWasm() { :; }
       testWasm() { :; }
       applyPatches "$@"
@@ -464,7 +494,7 @@ assertEquals "1" "$(sandboxGit worktree list | wc -l | tr -d ' ')" \
    "applyPatches leaves no worktree behind when git am fails"
 
 makeSandbox
-writeMbox verified.mbox README.md "Add a line"
+writeMbox verified.mbox cpp/core.cpp "Change the core"
 runApplyPatchesInSandbox "${SANDBOX}/verified.mbox"
 sandboxGit reset -q --hard HEAD~1
 sandboxGit push -q --force origin HEAD 2> /dev/null
@@ -497,12 +527,24 @@ assertEquals "A check failed: the branch is back at ${headBefore}, without the p
 commitWhileTheTestsRun() {
    echo "a line of the user" >> "${SANDBOX}/checkout/README.md"
    sandboxGit commit -q -a -m "Commit while the tests run"
+}
+
+commitThenFail() {
+   commitWhileTheTestsRun
    return 1
 }
 
 makeSandbox
 writeMbox core.mbox cpp/core.cpp "Change the core"
 WHILE_RELEASE_TESTS_RUN=commitWhileTheTestsRun runApplyPatchesInSandbox "${SANDBOX}/core.mbox"
+assertEquals "" "$(cat "${SANDBOX}/verified-trees" 2> /dev/null || true)" \
+   "applyPatches records no tree when a commit moved the branch while the checks ran"
+assertEquals "The branch moved while the checks ran: the tree is not recorded as verified." "$(grep 'not recorded' "${SANDBOX}/output" || true)" \
+   "applyPatches says that a moved branch keeps the tree from the record"
+
+makeSandbox
+writeMbox core.mbox cpp/core.cpp "Change the core"
+WHILE_RELEASE_TESTS_RUN=commitThenFail runApplyPatchesInSandbox "${SANDBOX}/core.mbox"
 assertEquals "exit 1
 Commit while the tests run
 Change the core

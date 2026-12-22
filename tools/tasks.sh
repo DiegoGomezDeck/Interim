@@ -49,7 +49,15 @@ runTests() {
    local mode="${1:-debug}"
    shift || true
    make -C "${TESTS_DIR}" -j"$(processorCount)" MODE="${mode}" build || return
-   (cd "${TESTS_DIR}" && runTestCasesInParallel "${ROOT}/build/InterimTests/native-${mode}/InterimTests" "$(processorCount)" "$@")
+   (cd "${TESTS_DIR}" && runTestCasesInParallel "$(testsExecutable "${mode}")" "$(processorCount)" "$@")
+}
+
+testsExecutable() {
+   echo "${ROOT}/build/InterimTests/native-$1/InterimTests"
+}
+
+releaseTestsMissingSomething() {
+   (cd "${TESTS_DIR}" && testCasesMissingSomething "$(testsExecutable release)")
 }
 
 runUnitTests() {
@@ -68,12 +76,35 @@ listTestCases() {
    "$1" -ltc "${@:2}" | sed -e '1,2d' -e '$d' | sed -e '$d'
 }
 
+without() {
+   grep -v -F -x -f <(echo "$1") || [ $? -eq 1 ]
+}
+
+testCasesMissingSomething() {
+   local executable="$1" runnable
+   shift
+   runnable="$(INTERIM_LONG_TESTS=1 listTestCases "${executable}" "$@")"
+   listTestCases "${executable}" "$@" --no-skip | without "${runnable}"
+}
+
+longTestCasesNotRequested() {
+   local executable="$1" running
+   shift
+   running="$(listTestCases "${executable}" "$@")"
+   INTERIM_LONG_TESTS=1 listTestCases "${executable}" "$@" | without "${running}"
+}
+
+skippedTestCases() {
+   testCasesMissingSomething "$@" | sed -e 's/^/SKIPPED, as something it needs is missing on this computer: /'
+   longTestCasesNotRequested "$@" | sed -e 's/^/SKIPPED, as it runs only with INTERIM_LONG_TESTS set: /'
+}
+
 longTestCasesFirst() {
    local executable="$1" names longNames
    names="$(cat)"
    longNames="$(listTestCases "${executable}" "-ts=${LONG_ACCEPTANCE_SUITE}")"
    grep -F -x -e "${longNames}" <<< "${names}" || true
-   grep -v -F -x -e "${longNames}" <<< "${names}" || true
+   without "${longNames}" <<< "${names}"
 }
 
 escapeCommas() {
@@ -113,7 +144,7 @@ showFailedOutputs() {
 }
 
 runTestCasesInParallel() {
-   local executable="$1" jobs="${2:-$(processorCount)}" results passed failed
+   local executable="$1" jobs="${2:-$(processorCount)}" results passed failed skipped
    shift 2 || shift $#
    results="$(mktemp -d)"
    export -f runTestCase recordResult
@@ -123,7 +154,9 @@ runTestCasesInParallel() {
    passed="$(countResults "${results}" passed)"
    failed="$(countResults "${results}" failed)"
    rm -r "${results}"
-   echo "$((passed + failed)) test cases: ${passed} passed, ${failed} failed"
+   skipped="$(skippedTestCases "${executable}" "$@")"
+   [ -z "${skipped}" ] || echo "${skipped}"
+   echo "$((passed + failed)) test cases: ${passed} passed, ${failed} failed, $(grep -c . <<< "${skipped}" || true) skipped"
    [ "${failed}" -eq 0 ]
 }
 
@@ -288,12 +321,13 @@ applyPatches() {
 landPatches() {
    local mbox="$1"
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
-   local commitBeforeThePatches commitOfThePatches changedFiles
+   local commitBeforeThePatches commitOfThePatches checkedCommit changedFiles
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" applyMboxInAWorktree "${mbox}" \
       && commitOfThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
-      && changedFiles="$(git -C "${ROOT}" diff --name-only "$(pushedCommitOr "${commitBeforeThePatches}")" HEAD)" \
-      && { checkUnlessVerified "${changedFiles}" || takeBack "${commitOfThePatches}" "${commitBeforeThePatches}"; } \
+      && checkedCommit="$(pushedCommitOr "${commitBeforeThePatches}")" \
+      && changedFiles="$(git -C "${ROOT}" diff --name-only "${checkedCommit}" HEAD)" \
+      && { checkUnlessVerified "${changedFiles}" "${checkedCommit}" || takeBack "${commitOfThePatches}" "${commitBeforeThePatches}"; } \
       && timedStep "git push" git -C "${ROOT}" push
 }
 
@@ -314,11 +348,13 @@ pushedCommitOr() {
 }
 
 checkUnlessVerified() {
-   if isVerified "$(currentTree)"; then
+   local changedFiles="$1" checkedCommit="$2" tree
+   tree="$(treeOf HEAD)"
+   if isVerified "${tree}"; then
       echo "This tree already passed every check on this computer: the tests are skipped."
-      buildWasmIfChanged "$1"
+      buildWasmIfChanged "${changedFiles}"
    else
-      runChecksOfChanges "$1" && recordVerifiedTree
+      runChecksOfChanges "${changedFiles}" && recordVerifiedTree "${tree}" "${changedFiles}" "${checkedCommit}"
    fi
 }
 
@@ -327,8 +363,8 @@ runChecksOfChanges() {
       && testWasmIfChanged "$1"
 }
 
-currentTree() {
-   git -C "${ROOT}" rev-parse 'HEAD^{tree}'
+treeOf() {
+   git -C "${ROOT}" rev-parse "$1^{tree}"
 }
 
 isVerified() {
@@ -336,11 +372,26 @@ isVerified() {
 }
 
 recordVerifiedTree() {
-   if [ -n "$(git -C "${ROOT}" status --porcelain)" ]; then
-      echo "The checkout has changes that are not committed: its tree is not recorded as verified."
+   local tree="$1" doubt
+   doubt="$(doubtAboutTree "$@")"
+   if [ -n "${doubt}" ]; then
+      echo "${doubt}: the tree is not recorded as verified."
       return
    fi
-   mkdir -p "$(dirname "${VERIFIED_TREES}")" && currentTree >> "${VERIFIED_TREES}"
+   mkdir -p "$(dirname "${VERIFIED_TREES}")" && echo "${tree}" >> "${VERIFIED_TREES}"
+}
+
+doubtAboutTree() {
+   local tree="$1" changedFiles="$2" checkedCommit="$3"
+   if [ -n "$(git -C "${ROOT}" status --porcelain)" ]; then
+      echo "The checkout has changes that are not committed"
+   elif [ "$(treeOf HEAD)" != "${tree}" ]; then
+      echo "The branch moved while the checks ran"
+   elif changesCpp "${changedFiles}"; then
+      [ -z "$(releaseTestsMissingSomething)" ] || echo "Some tests were skipped, as something they need is missing here"
+   elif ! isVerified "$(treeOf "${checkedCommit}")"; then
+      echo "The changes did not need every check, and the tree before them is not verified"
+   fi
 }
 
 applyMboxInAWorktree() {
