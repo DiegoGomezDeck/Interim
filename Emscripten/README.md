@@ -245,7 +245,7 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
 - `backgroundImage`: optional, an image behind the run's Alto, over its `backgroundColor`, shown as it is: the path of a
   JPEG or PNG in `backgrounds/` (`html/backgrounds/`, in git and published: ours, or with a licence that lets us) or in
   `restricted/` (`resources/restricted/`, never in git nor published), as `"restricted/backgrounds/byte-1981-08.jpg"`.
-  Any other value is refused. An image that is missing leaves the color. Over an image the panels have a thick border, which sets them apart. A room does not show the images of its runs.
+  Any other value is refused. An image that is missing leaves the color. Over an image the panels have a black border, as thick as the blue one of the screen in focus. A room does not show the images of its runs.
 - `backgroundFit`: optional, how the image takes the page: `"fill"`, the default, covers it and may cut the image;
   `"fit"` shows it whole; `"tile"` repeats it at its own size. Any other value is refused.
 - `backgroundCredit`: optional, whose the image is and its licence, a text the side panel shows.

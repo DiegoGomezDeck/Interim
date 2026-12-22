@@ -27,7 +27,7 @@
       #altoHelpFold:has(#altoHelp:empty) { display: none; }
       #altoHelpFold summary { display: none; }
       #altoDesk { --desk-top: 16px; --desk-side: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: var(--desk-top) var(--desk-side) 24px; }
-      #altoScreen { display: block; width: min(606px, 100vw - 2 * var(--desk-side), (100vh - var(--masthead-height) - var(--mouse-buttons-height) - var(--run-info-height) - var(--desk-top)) * 606 / 808); width: min(606px, 100vw - 2 * var(--desk-side), (100dvh - var(--masthead-height) - var(--mouse-buttons-height) - var(--run-info-height) - var(--desk-top)) * 606 / 808); height: auto; aspect-ratio: 606 / 808; image-rendering: pixelated; cursor: none; touch-action: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
+      #altoScreen { display: block; width: min(606px, 100vw - 2 * var(--desk-side), (100vh - var(--masthead-height) - var(--mouse-buttons-height) - var(--run-info-height) - var(--desk-top)) * 606 / 808); width: min(606px, 100vw - 2 * var(--desk-side), (100dvh - var(--masthead-height) - var(--mouse-buttons-height) - var(--run-info-height) - var(--desk-top)) * 606 / 808); height: auto; aspect-ratio: 606 / 808; image-rendering: pixelated; cursor: none; touch-action: none; background: #fff; outline: none; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
       #altoScreenColumn { min-width: 0; max-width: 100%; }
       #altoScreenAndMouse { display: flex; flex-direction: column; gap: 8px; width: fit-content; max-width: 100%; }
       #altoScreen.splash { background: #fff url(splash.png) center / contain no-repeat; }
@@ -70,7 +70,7 @@
       #activityMPC { width: 4ch; }
       #activityPC { width: 6ch; }
       #activityDAC { width: 6ch; }
-      .onImage .panel, .onImage #altoActivity { border: 5px solid var(--faint); }
+      .onImage .panel, .onImage #altoActivity { border: 2px solid #000; }
       @media (hover: none) and (pointer: coarse) {
         html { --mouse-buttons-height: 60px; }
         #altoPointerHelp { display: none; }

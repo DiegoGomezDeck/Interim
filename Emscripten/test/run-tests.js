@@ -1733,19 +1733,25 @@ async function testAppShowsTheBackgroundImageOfARun(report, browser, origin) {
 }
 
 function panelBorders() {
-  return Array.from(new Set(Array.from(document.querySelectorAll('aside .panel, #altoActivity')).filter(panel => panel.checkVisibility()).map(panel => getComputedStyle(panel).borderWidth)));
+  return Array.from(new Set(Array.from(document.querySelectorAll('aside .panel, #altoActivity')).filter(panel => panel.checkVisibility()).map(panel => getComputedStyle(panel).borderWidth + ' ' + getComputedStyle(panel).borderColor)));
+}
+
+function screenCorners() {
+  return Array.from(new Set(Array.from(document.querySelectorAll('canvas')).map(canvas => getComputedStyle(canvas).borderRadius)));
 }
 
 async function testAppSetsThePanelsApartFromABackgroundImage(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await page.route('**/' + BACKGROUND_PATH, route => route.fulfill({ contentType: 'image/png', body: fs.readFileSync(path.join(buildDir, 'app', 'splash.png')) }));
   await statusOnceSettled(page);
+  const corners = await page.evaluate(screenCorners);
+  report.check('app: shows the screen of the Alto with square corners', JSON.stringify(corners) === JSON.stringify(['0px']), JSON.stringify(corners));
   await pageColorAroundTheAltoOf(page, { name: 'photo', backgroundImage: BACKGROUND_PATH, drive0: null });
   const onImage = await page.evaluate(panelBorders);
-  report.check('app: gives every panel a thick border over a backgroundImage', JSON.stringify(onImage) === JSON.stringify(['5px']), JSON.stringify(onImage));
+  report.check('app: gives every panel a black border over a backgroundImage, as thick as the blue one of the screen in focus', JSON.stringify(onImage) === JSON.stringify(['2px rgb(0, 0, 0)']), JSON.stringify(onImage));
   await pageColorAroundTheAltoOf(page, { name: 'plain', drive0: null });
   const onPlain = await page.evaluate(panelBorders);
-  report.check('app: gives every panel its thin border with no backgroundImage, also after a run that has it', JSON.stringify(onPlain) === JSON.stringify(['1px']), JSON.stringify(onPlain));
+  report.check('app: gives every panel its thin border with no backgroundImage, also after a run that has it', JSON.stringify(onPlain) === JSON.stringify(['1px rgb(46, 51, 59)']), JSON.stringify(onPlain));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -2841,6 +2847,8 @@ async function testRoomPageStartsEveryAltoOfTheRoomInTheOverview(report, browser
   const after  = await roomCycles(page);
   const halts  = await page.evaluate(() => window.interimHalts);
   report.check('room: both Altos run, their cycles growing, and neither halts', after[0] > before[0] && after[1] > before[1] && halts.length === 0, JSON.stringify({ before, after, halts }));
+  const corners = await page.evaluate(screenCorners);
+  report.check('room: shows the screens of the Altos with square corners', JSON.stringify(corners) === JSON.stringify(['0px']), JSON.stringify(corners));
   report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
