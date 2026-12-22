@@ -48,7 +48,7 @@ val LauncherRooms_Emscripten::roomOf(int index) const {
   shown.set("name",        room.name());
   shown.set("description", room.description());
   shown.set("details",     details);
-  shown.set("screenshot",  room.machine(0).run().screenshot());
+  shown.set("screenshot",  room.screenshot());
   BackgroundObject_Emscripten::addTo(&shown, room.background());
   return shown;
 }

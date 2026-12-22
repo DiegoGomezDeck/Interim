@@ -372,8 +372,9 @@ each with what it gave and its name linked to its site, in a tab of its own.
 A room is several Altos at once, each a run of `html/runs/` (`cpp/InterimShared`'s `Room`, read by `RoomJSON` from a
 file of `html/rooms/`). The launcher shows the rooms first, as cards over the runs' grid (`#rooms`), each with its
 name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
-each, in the room's order. Its thumbnail is the screenshot of its first Alto's run, as on iOS, when `screenshots.json`
-lists it as saved, and "No screenshot" otherwise, as a run's. A room whose file is wrong, or names a run the launcher does not have, is left out and its
+each, in the room's order. Its thumbnail is the room's `screenshot`, a path in `restricted/` as a run's (for example
+`screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto's run, as on iOS
+(`Room::screenshot`), when `screenshots.json` lists it as saved, and "No screenshot" otherwise, as a run's. A room whose file is wrong, or names a run the launcher does not have, is left out and its
 problem shown under the grid, as a run's.
 
 ```
