@@ -9,7 +9,6 @@
 #include "disk/PackGeometry.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
-#include "input/AltoKey.hpp"
 #include "input/MouseButton.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
@@ -44,19 +43,17 @@ TEST_CASE("TFU CERTIFY 1, typed at the Executive of IFS.dsk from microcycle 1000
   TridentPackFile     pack(PackGeometry::T80);
   AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("IFS.dsk"), listedCycle, AltoBoards::withTrident());
   run.loadTridentPack(0, &pack);
-  run.typeAt(TFU_CYCLE, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::C, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::I, AltoKey::F, AltoKey::Y,
-                          AltoKey::SPACE, AltoKey::DIGIT_1, AltoKey::RETURN });
-  run.typeAt(CONFIRM_CYCLE, { AltoKey::O, AltoKey::K });
+  run.typeAt(TFU_CYCLE, "tfu certify 1\n");
+  run.typeAt(CONFIRM_CYCLE, "ok");
   run.runUntil(certifiedCycle);
   const std::string certifyPng = run.writeScreen("tfu-certify-t80.png");
   MESSAGE("TFU CERTIFY's screen is in " << certifyPng);
   const ScreenText certified(run.frameBuffer(), sysFont);
   CHECK(certified.shows("Pass 1"));
   CHECK_FALSE(certified.shows("Unrecoverable disk error"));
-  run.typeAt(certifiedCycle, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::E, AltoKey::R, AltoKey::A, AltoKey::S, AltoKey::E, AltoKey::RETURN });
-  run.typeAt(okEraseCycle, { AltoKey::O, AltoKey::K });
-  run.typeAt(directoryCycle, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::D, AltoKey::I, AltoKey::R, AltoKey::E, AltoKey::C, AltoKey::T, AltoKey::O,
-                                     AltoKey::R, AltoKey::Y, AltoKey::RETURN });
+  run.typeAt(certifiedCycle, "tfu erase\n");
+  run.typeAt(okEraseCycle, "ok");
+  run.typeAt(directoryCycle, "tfu directory\n");
   run.runUntil(listedCycle);
   const std::string directoryPng = run.writeScreen("tfu-directory-t80.png");
   MESSAGE("TFU DIRECTORY's screen is in " << directoryPng);
@@ -72,9 +69,8 @@ TEST_CASE("TFU CERTIFY 1, typed at the Executive of IFS.dsk from microcycle 1000
   TridentPackFile     pack(PackGeometry::T300);
   AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("IFS.dsk"), certifiedCycle, AltoBoards::withTrident());
   run.loadTridentPack(0, &pack);
-  run.typeAt(TFU_CYCLE, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::C, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::I, AltoKey::F, AltoKey::Y,
-                          AltoKey::SPACE, AltoKey::DIGIT_1, AltoKey::RETURN });
-  run.typeAt(CONFIRM_CYCLE, { AltoKey::O, AltoKey::K });
+  run.typeAt(TFU_CYCLE, "tfu certify 1\n");
+  run.typeAt(CONFIRM_CYCLE, "ok");
   run.runUntil(certifiedCycle);
   const std::string png = run.writeScreen("tfu-certify-t300.png");
   MESSAGE("TFU CERTIFY's screen is in " << png);
@@ -108,15 +104,14 @@ TEST_CASE("TriEx, the Trident disk exerciser, typed at the Executive of diag.dsk
   {
     AltoIIDiagnosticRun certify(AltoIIDisks::goodDiabloPath("IFS.dsk"), certifiedCycle, AltoBoards::withTrident());
     certify.loadTridentPack(0, &pack);
-    certify.typeAt(TFU_CYCLE, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::C, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::I, AltoKey::F,
-                                AltoKey::Y, AltoKey::SPACE, AltoKey::DIGIT_1, AltoKey::RETURN });
-    certify.typeAt(CONFIRM_CYCLE, { AltoKey::O, AltoKey::K });
+    certify.typeAt(TFU_CYCLE, "tfu certify 1\n");
+    certify.typeAt(CONFIRM_CYCLE, "ok");
     certify.runUntil(certifiedCycle);
   }
   const ALFont        sysFont = ALFontFile::read(AltoFonts::diExSysFont());
   AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle, AltoBoards::withTrident());
   run.loadTridentPack(0, &pack);
-  run.typeAt(triExCycle, { AltoKey::T, AltoKey::R, AltoKey::I, AltoKey::E, AltoKey::X, AltoKey::RETURN });
+  run.typeAt(triExCycle, "triex\n");
   run.runUntil(pointAtDoTest);
   run.moveMouse(doTestX, menuY);
   clickRed(run, doTestCycle);
@@ -142,7 +137,7 @@ TEST_CASE("Spruce, typed at the Executive of spruce-server.dsk from microcycle 3
   TridentPackFile     pack(AltoIIDisks::tridentPath("spruce-server.dsk300"));
   AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("spruce-server.dsk"), backCycle, AltoBoards::withTrident());
   run.loadTridentPack(0, &pack);
-  run.typeAt(sprucedCycle, { AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::U, AltoKey::C, AltoKey::E, AltoKey::RETURN });
+  run.typeAt(sprucedCycle, "spruce\n");
   run.runUntil(bannerCycle);
   CHECK(ScreenText(run.frameBuffer(), sysFont).shows("Spruce Server 11.2"));
   run.runUntil(backCycle);

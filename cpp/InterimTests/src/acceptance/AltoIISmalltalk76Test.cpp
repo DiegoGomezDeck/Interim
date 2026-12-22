@@ -12,7 +12,6 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
-#include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseButton.hpp"
 #include "input/MouseHand.hpp"
@@ -47,15 +46,6 @@ static const int  FRAME_CYCLES    = 196000;
 static const int  QUIT_BOUND      = 200000000;
 static const int  MOUSEX          = 0424;
 static const int  MOUSEY          = 0425;
-
-static void typeResumeXMSmallBoot(KeySchedule& schedule) {
-  const AltoKey keys[] = { AltoKey::R, AltoKey::E, AltoKey::S, AltoKey::U, AltoKey::M, AltoKey::E, AltoKey::SPACE,
-                           AltoKey::X, AltoKey::M, AltoKey::S, AltoKey::M, AltoKey::A, AltoKey::L, AltoKey::L,
-                           AltoKey::PERIOD, AltoKey::B, AltoKey::O, AltoKey::O, AltoKey::T, AltoKey::RETURN };
-  for (const AltoKey key : keys) {
-    schedule.type(key);
-  }
-}
 
 class TypedRun {
 private:
@@ -173,7 +163,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   const ScreenText     executive(alto.frameBuffer(), gacha12);
   const ScreenText     smalltalk(alto.frameBuffer(), cream10);
   alto.loadPack(DiskUnit::DP0, &pack);
-  typeResumeXMSmallBoot(schedule);
+  schedule.type("resume xmsmall.boot\n");
   run.runUntil(TYPING_CYCLE);
   CHECK(executive.shows("Alto Executive/12"));
   const int quit = run.runUntilShown(smalltalk, "user quit", FRAME_CYCLES, QUIT_BOUND);

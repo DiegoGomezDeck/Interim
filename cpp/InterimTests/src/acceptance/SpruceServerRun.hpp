@@ -6,7 +6,6 @@
 #include "dover/PageSink.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
-#include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseHand.hpp"
 #include "progress/CycleProgress.hpp"
@@ -49,7 +48,7 @@ public:
 
   const CycleClock* clock();
 
-  void typeAt(int cycle, const std::vector<AltoKey>& keys);
+  void typeAt(int cycle, const std::string& text);
 
   void runUntil(int cycle);
 

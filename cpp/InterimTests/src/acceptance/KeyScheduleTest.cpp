@@ -91,6 +91,38 @@ TEST_CASE("KeySchedule presses each next key typed its down and up cycles after 
   CHECK(readsAlike(devices, idle));
 }
 
+static bool playAlike(KeySchedule* schedule, const InputDevices& devices, KeySchedule* expected, const InputDevices& expectedDevices, int lastCycle) {
+  bool alike = true;
+  for (int cycle = FIRST_CYCLE; cycle <= lastCycle; cycle++) {
+    schedule->playUntil(cycle);
+    expected->playUntil(cycle);
+    alike = alike && readsAlike(devices, expectedDevices);
+  }
+  return alike;
+}
+
+TEST_CASE("KeySchedule types a text as the keys of its characters, one by one, a newline as RETURN") {
+  const int    lastCycle = FIRST_CYCLE + 5 * (DOWN_CYCLES + UP_CYCLES);
+  InputDevices textDevices;
+  InputDevices keyDevices;
+  KeySchedule  text(&textDevices, FIRST_CYCLE, DOWN_CYCLES, UP_CYCLES);
+  KeySchedule  keys(&keyDevices, FIRST_CYCLE, DOWN_CYCLES, UP_CYCLES);
+  text.type("y .1\n");
+  keys.type(AltoKey::Y);
+  keys.type(AltoKey::SPACE);
+  keys.type(AltoKey::PERIOD);
+  keys.type(AltoKey::DIGIT_1);
+  keys.type(AltoKey::RETURN);
+  CHECK(playAlike(&text, textDevices, &keys, keyDevices, lastCycle));
+}
+
+TEST_CASE("KeySchedule refuses a text with a character no key types without SHIFT, which it does not hold down") {
+  InputDevices devices;
+  KeySchedule  schedule(&devices, FIRST_CYCLE, DOWN_CYCLES, UP_CYCLES);
+  CHECK_THROWS_WITH_AS(schedule.type("dMt"), "a KeySchedule types no 'M'", std::logic_error);
+  CHECK_THROWS_WITH_AS(schedule.type("\x01"), "a KeySchedule types no '\x01'", std::logic_error);
+}
+
 TEST_CASE("KeySchedule refuses a key past its capacity") {
   InputDevices devices;
   KeySchedule  schedule(&devices, FIRST_CYCLE, DOWN_CYCLES, UP_CYCLES);

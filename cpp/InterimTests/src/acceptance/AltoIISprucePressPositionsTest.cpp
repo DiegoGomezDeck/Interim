@@ -6,7 +6,6 @@
 #include "acceptance/SpruceServerRun.hpp"
 #include "acceptance/TwoDiskPack.hpp"
 #include "files/DiskPackFile.hpp"
-#include "input/AltoKey.hpp"
 #include "press/PressFile.hpp"
 #include "press/PressPage.hpp"
 #include "press/PressSheetCheck.hpp"
@@ -74,10 +73,7 @@ static void printBy(SpruceServerRun& run, const PrintedSheets& sheets, int count
   }
 }
 
-static std::vector<AltoKey> sprucePrintAlign() {
-  return { AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::U, AltoKey::C, AltoKey::E, AltoKey::SPACE, AltoKey::P, AltoKey::R, AltoKey::I, AltoKey::N, AltoKey::T, AltoKey::SPACE,
-           AltoKey::A, AltoKey::L, AltoKey::I, AltoKey::G, AltoKey::N, AltoKey::PERIOD, AltoKey::P, AltoKey::R, AltoKey::E, AltoKey::S, AltoKey::S, AltoKey::RETURN };
-}
+static const std::string SPRUCE_PRINT_ALIGN = "spruce print align.press\n";
 
 static void reportMisses(const SheetPositions& positions) {
   for (const std::string& miss : positions.misses) {
@@ -94,7 +90,7 @@ TEST_CASE("Spruce print align.press on spruce-server-1/-2 prints its alignment c
   SpruceServerRun run(capCycle);
   PrintedSheets   sheets(run.clock());
   run.connectPageSink(&sheets);
-  run.typeAt(EXECUTIVE_CYCLE, sprucePrintAlign());
+  run.typeAt(EXECUTIVE_CYCLE, SPRUCE_PRINT_ALIGN);
   printBy(run, sheets, 2, capCycle);
   REQUIRE(sheets.count() == 2);
   CHECK(sheets.cycle(1) - sheets.cycle(0) == PAGE_CYCLE);
@@ -114,7 +110,7 @@ TEST_CASE("Spruce print align.press on spruce-server-1/-2, saved to a snapshot h
   SpruceServerRun   saved(savedCycle);
   PrintedSheets     savedSheets(saved.clock());
   saved.connectPageSink(&savedSheets);
-  saved.typeAt(EXECUTIVE_CYCLE, sprucePrintAlign());
+  saved.typeAt(EXECUTIVE_CYCLE, SPRUCE_PRINT_ALIGN);
   saved.runUntil(savedCycle);
   REQUIRE(savedSheets.count() == 0);
   SpruceServerRun restored(capCycle);
@@ -142,10 +138,7 @@ TEST_CASE("Spruce print altousersprimer.press pages 1 to 2 on spruce-server-1/-2
   SpruceServerRun run(capCycle);
   PrintedSheets   sheets(run.clock());
   run.connectPageSink(&sheets);
-  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::U, AltoKey::C, AltoKey::E, AltoKey::SPACE, AltoKey::P, AltoKey::R, AltoKey::I, AltoKey::N, AltoKey::T, AltoKey::SPACE,
-                                AltoKey::A, AltoKey::L, AltoKey::T, AltoKey::O, AltoKey::U, AltoKey::S, AltoKey::E, AltoKey::R, AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::I, AltoKey::M, AltoKey::E, AltoKey::R,
-                                AltoKey::PERIOD, AltoKey::P, AltoKey::R, AltoKey::E, AltoKey::S, AltoKey::S, AltoKey::SPACE, AltoKey::P, AltoKey::A, AltoKey::G, AltoKey::E, AltoKey::S, AltoKey::SPACE,
-                                AltoKey::DIGIT_1, AltoKey::SPACE, AltoKey::T, AltoKey::O, AltoKey::SPACE, AltoKey::DIGIT_2, AltoKey::RETURN });
+  run.typeAt(EXECUTIVE_CYCLE, "spruce print altousersprimer.press pages 1 to 2\n");
   printBy(run, sheets, 3, capCycle);
   REQUIRE(sheets.count() == 3);
   CHECK(sheets.cycle(1) - sheets.cycle(0) == PAGE_CYCLE);

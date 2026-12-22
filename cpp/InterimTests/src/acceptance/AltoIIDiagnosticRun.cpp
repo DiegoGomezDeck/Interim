@@ -30,11 +30,9 @@ void AltoIIDiagnosticRun::loadTridentPack(int drive, DiskPack* pack) {
   _alto.loadTridentPack(drive, pack);
 }
 
-void AltoIIDiagnosticRun::typeAt(long long cycle, const std::vector<AltoKey>& keys) {
+void AltoIIDiagnosticRun::typeAt(long long cycle, const std::string& text) {
   std::unique_ptr<KeySchedule> schedule(new KeySchedule(_alto.devices(), cycle, KEY_DOWN_CYCLES, KEY_UP_CYCLES));
-  for (const AltoKey key : keys) {
-    schedule->type(key);
-  }
+  schedule->type(text);
   _schedules.push_back(std::move(schedule));
 }
 

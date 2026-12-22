@@ -4,6 +4,8 @@
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 
+#include <string>
+
 
 class KeySchedule {
 public:
@@ -30,6 +32,8 @@ public:
   KeySchedule(InputDevices* devices, long long firstCycle, int downCycles, int upCycles);
 
   void type(AltoKey key);
+
+  void type(const std::string& text);
 
   void playUntil(long long cycle);
 

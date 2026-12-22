@@ -16,7 +16,6 @@
 
 #include <filesystem>
 #include <string>
-#include <vector>
 
 
 TEST_SUITE_BEGIN("acceptance");
@@ -36,8 +35,7 @@ TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from di
   const int           statisticsCycle = 218000000;
   const ALFont        gacha10         = ALFontFile::read(AltoFonts::gacha10());
   AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), statisticsCycle, AltoBoards::none());
-  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::O, AltoKey::O, AltoKey::T, AltoKey::F, AltoKey::R, AltoKey::O, AltoKey::M, AltoKey::SPACE,
-                                AltoKey::D, AltoKey::M, AltoKey::T, AltoKey::PERIOD, AltoKey::B, AltoKey::O, AltoKey::O, AltoKey::T, AltoKey::RETURN });
+  run.typeAt(EXECUTIVE_CYCLE, "bootfrom dmt.boot\n");
   run.runUntil(holdSCycle);
   run.devices().keyDown(AltoKey::S);
   run.runUntil(statisticsCycle);
@@ -69,7 +67,7 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
   const int           errorsBottom = 290;
   const ALFont        gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
   AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), onePassCycle, AltoBoards::none());
-  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::M, AltoKey::A, AltoKey::D, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
+  run.typeAt(EXECUTIVE_CYCLE, "madtest\n");
   run.runUntil(noPassCycle);
   CHECK(ScreenText(run.frameBuffer(), gacha12).shows("MAD error summary Alto 42#, 0 passes"));
   run.runUntil(onePassCycle);
@@ -87,7 +85,7 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
   const int           acsourceCycle = 400000000;
   const ALFont        gacha12       = ALFontFile::read(AltoFonts::gacha12VeryThin());
   AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), acsourceCycle, AltoBoards::none());
-  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::M, AltoKey::A, AltoKey::D, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
+  run.typeAt(EXECUTIVE_CYCLE, "madtest\n");
   run.runUntil(acsourceCycle);
   const std::string png = run.writeScreen("madtest-acsource.png");
   MESSAGE("MADTEST's screen with the ACSOURCE PROM it found is in " << png);
@@ -118,8 +116,8 @@ TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag
   const int           listETX                  = 330;
   const ALFont        sysFont                  = ALFontFile::read(AltoFonts::diExSysFont());
   AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle, AltoBoards::none());
-  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::D, AltoKey::I, AltoKey::E, AltoKey::X, AltoKey::RETURN });
-  run.typeAt(keepWritingDisabledCycle, { AltoKey::SPACE });
+  run.typeAt(EXECUTIVE_CYCLE, "diex\n");
+  run.typeAt(keepWritingDisabledCycle, " ");
   run.runUntil(pointAtDoTestCycle);
   run.moveMouse(doTestX, menuY);
   clickRed(run, doTestCycle);
@@ -144,10 +142,10 @@ TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of 
   const int           verdictCycle = 1000000000;
   const ALFont        gacha10      = ALFontFile::read(AltoFonts::gacha10());
   AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle, AltoBoards::none());
-  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::F, AltoKey::S, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
-  run.typeAt(useDP0Cycle, { AltoKey::Y });
-  run.typeAt(noEraseCycle, { AltoKey::N });
-  run.typeAt(passesCycle, { AltoKey::DIGIT_1, AltoKey::RETURN });
+  run.typeAt(EXECUTIVE_CYCLE, "bfstest\n");
+  run.typeAt(useDP0Cycle, "y");
+  run.typeAt(noEraseCycle, "n");
+  run.typeAt(passesCycle, "1\n");
   run.runUntil(verdictCycle);
   const std::string png = run.writeScreen("bfstest.png");
   MESSAGE("BFSTest's screen after one Exercise pass is in " << png);

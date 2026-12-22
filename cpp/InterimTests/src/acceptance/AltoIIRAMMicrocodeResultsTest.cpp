@@ -13,7 +13,6 @@
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
-#include "input/AltoKey.hpp"
 #include "microcode/Task.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "progress/CycleProgress.hpp"
@@ -25,7 +24,6 @@
 
 #include <algorithm>
 #include <iostream>
-#include <iterator>
 #include <string>
 #include <vector>
 
@@ -99,18 +97,6 @@ static int blackPixels(const FrameBuffer& frame) {
   return black;
 }
 
-static void type(KeySchedule& schedule, const AltoKey* keys, int keyCount) {
-  for (int key = 0; key < keyCount; key++) {
-    schedule.type(keys[key]);
-  }
-}
-
-static const AltoKey NAKED_LADY[] = { AltoKey::N, AltoKey::A, AltoKey::K, AltoKey::E, AltoKey::D, AltoKey::L, AltoKey::A,
-                                      AltoKey::D, AltoKey::Y, AltoKey::RETURN };
-
-static const AltoKey PACMAN7[] = { AltoKey::P, AltoKey::A, AltoKey::C, AltoKey::M, AltoKey::A, AltoKey::N, AltoKey::DIGIT_7,
-                                   AltoKey::RETURN };
-
 
 TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into the control RAM with WRTRAM and boots into it with STARTF: with \"NakedLady\" and RETURN typed from microcycle 80000000, by 99000000 the control RAM holds, word for word, the 1024 microinstructions NakedLady.run carries, the emulator task has run from RAM0, and the screen shows nothing but the 16x16 arrow cursor, 51 black pixels (build/InterimTests/nakedlady-result.png)" * doctest::skip(WITHOUT_GAMES)) {
   const int            cycles       = 99000000;
@@ -121,7 +107,7 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   RAMMicrocodeRun      run(*alto.machine(), keys, cycles);
   alto.loadPack(DiskUnit::DP0, &pack);
-  type(keys, NAKED_LADY, std::size(NAKED_LADY));
+  keys.type("nakedlady\n");
   run.runUntil(cycles);
   run.writeScreen("nakedlady-result.png");
   CHECK(carries(PackFileWords::of(pack, "NakedLady.run"), WrittenMicrocode::halfwords(alto.machine()->processor().controlRAM())));
@@ -137,7 +123,7 @@ TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcod
   KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   RAMMicrocodeRun      run(*alto.machine(), keys, cycles);
   alto.loadPack(DiskUnit::DP0, &pack);
-  type(keys, PACMAN7, std::size(PACMAN7));
+  keys.type("pacman7\n");
   run.runUntil(cycles);
   run.writeScreen("pacman7-result.png");
   CHECK(carries(PackFileWords::of(pack, "pacman7.run"), WrittenMicrocode::halfwords(alto.machine()->processor().controlRAM())));

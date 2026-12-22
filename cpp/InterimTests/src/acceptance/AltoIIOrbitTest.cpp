@@ -3,7 +3,6 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/SpruceServerRun.hpp"
-#include "input/AltoKey.hpp"
 #include "input/MouseButton.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
@@ -33,8 +32,8 @@ struct OrbitTestField {
 
 struct OrbitTestBlock {
   int                         startCycle;
-  std::vector<AltoKey>        test;
-  std::vector<AltoKey>        parameterSet;
+  std::string                 test;
+  std::string                 parameterSet;
   bool                        secondStep;
   std::vector<OrbitTestField> fields;
 };
@@ -47,8 +46,8 @@ static void clickRed(SpruceServerRun& run, int downCycle, int upCycle) {
 }
 
 static void stepTest0(SpruceServerRun& run) {
-  run.typeAt(EXECUTIVE_CYCLE, { AltoKey::O, AltoKey::R, AltoKey::B, AltoKey::I, AltoKey::T, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
-  run.typeAt(TEST_NUMBER_CYCLE, { AltoKey::DIGIT_0, AltoKey::RETURN });
+  run.typeAt(EXECUTIVE_CYCLE, "orbittest\n");
+  run.typeAt(TEST_NUMBER_CYCLE, "0\n");
   run.runUntil(TO_SINGLE_STEP_CYCLE);
   run.moveMouse(125, -73);
   clickRed(run, RED_DOWN_CYCLE, RED_UP_CYCLE);
@@ -78,13 +77,13 @@ TEST_CASE("OrbitTest on spruce-server-1/-2, test 0: \"orbittest\" typed at the E
   CHECK(screen.showsField("IACS", "0b"));
 }
 
-static void bugField(SpruceServerRun& run, int cycle, int dx, int dy, const std::vector<AltoKey>& keys) {
+static void bugField(SpruceServerRun& run, int cycle, int dx, int dy, const std::string& text) {
   const int clickCycles = 1000000;
   const int typeCycles  = 3000000;
   run.runUntil(cycle);
   run.moveMouse(dx, dy);
   clickRed(run, cycle + 2 * clickCycles, cycle + 3 * clickCycles);
-  run.typeAt(cycle + 3 * clickCycles + typeCycles - clickCycles, keys);
+  run.typeAt(cycle + 3 * clickCycles + typeCycles - clickCycles, text);
 }
 
 static void play(SpruceServerRun& run, const OrbitTestBlock& block) {
@@ -112,18 +111,18 @@ static void play(SpruceServerRun& run, const OrbitTestBlock& block) {
 
 TEST_CASE("OrbitTest on spruce-server-1/-2, after test 0 as above, in blocks of 80000000 microcycles from 140000000 that bug 'Test number' and 'Parameter set' to type them and then 'Single step' (twice for test 12), shows by the end of each block, in Gacha10, the results ContrAlto 2 shows: tests 4/1 and 4/2 read 10000B and 200B words with BEHIND, 9/1 and 9/2 read back DBC and width with IACS, 10 clears DeltaWC, 12/1 to 12/6 count DWC 47B, 20B, 16B, 20B, 200B and 47B, all with Errors 0; and test 1, last, sees REFRESH every 2 ms: Passes 1, Errors 0, a refresh time of 1518 microseconds, within the 1000 to 3000 that test-design.md allows for OrbitTest's rough estimate of 2 ms, and no 'Refresh timeout', where ContrAlto 2 times out (OrbitTest doc; Orbit guide 1.9; oracle screens 220000000 to 1020000000); written to build/InterimTests/orbittest-N.png" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const std::vector<OrbitTestBlock> blocks = {
-    { 140000000, { AltoKey::DIGIT_4, AltoKey::RETURN }, { AltoKey::DIGIT_1, AltoKey::RETURN }, false, { { "Passes", "1." }, { "Errors", "0." }, { "Behind", "1b" }, { "Words read", "10000b" } } },
-    { 220000000, { AltoKey::DIGIT_4, AltoKey::RETURN }, { AltoKey::DIGIT_2, AltoKey::RETURN }, false, { { "Passes", "1." }, { "Errors", "0." }, { "Behind", "1b" }, { "Words read", "200b" } } },
-    { 300000000, { AltoKey::DIGIT_9, AltoKey::RETURN }, { AltoKey::DIGIT_1, AltoKey::RETURN }, false, { { "Passes", "1." }, { "Errors", "0." }, { "IACS", "1b" } } },
-    { 380000000, { AltoKey::DIGIT_9, AltoKey::RETURN }, { AltoKey::DIGIT_2, AltoKey::RETURN }, false, { { "Passes", "1." }, { "Errors", "0." }, { "IACS", "1b" } } },
-    { 460000000, { AltoKey::DIGIT_1, AltoKey::DIGIT_0, AltoKey::RETURN }, {}, false, { { "Passes", "1." }, { "Errors", "0." }, { "DWC", "0b" } } },
-    { 540000000, { AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::RETURN }, { AltoKey::DIGIT_1, AltoKey::RETURN }, true, { { "Passes", "2." }, { "Errors", "0." }, { "DWC", "47b" }, { "Width", "7777b" } } },
-    { 620000000, { AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::RETURN }, { AltoKey::DIGIT_2, AltoKey::RETURN }, true, { { "Errors", "0." }, { "DWC", "20b" } } },
-    { 700000000, { AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::RETURN }, { AltoKey::DIGIT_3, AltoKey::RETURN }, true, { { "Errors", "0." }, { "DWC", "16b" }, { "DBC", "1b" }, { "Width", "0b" } } },
-    { 780000000, { AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::RETURN }, { AltoKey::DIGIT_4, AltoKey::RETURN }, true, { { "Errors", "0." }, { "DWC", "20b" } } },
-    { 860000000, { AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::RETURN }, { AltoKey::DIGIT_5, AltoKey::RETURN }, true, { { "Errors", "0." }, { "DWC", "200b" } } },
-    { 940000000, { AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::RETURN }, { AltoKey::DIGIT_6, AltoKey::RETURN }, true, { { "Errors", "0." }, { "DWC", "47b" } } },
-    { 1020000000, { AltoKey::DIGIT_1, AltoKey::RETURN }, {}, false, { { "Passes", "1." }, { "Errors", "0." } } },
+    { 140000000, "4\n", "1\n", false, { { "Passes", "1." }, { "Errors", "0." }, { "Behind", "1b" }, { "Words read", "10000b" } } },
+    { 220000000, "4\n", "2\n", false, { { "Passes", "1." }, { "Errors", "0." }, { "Behind", "1b" }, { "Words read", "200b" } } },
+    { 300000000, "9\n", "1\n", false, { { "Passes", "1." }, { "Errors", "0." }, { "IACS", "1b" } } },
+    { 380000000, "9\n", "2\n", false, { { "Passes", "1." }, { "Errors", "0." }, { "IACS", "1b" } } },
+    { 460000000, "10\n", "", false, { { "Passes", "1." }, { "Errors", "0." }, { "DWC", "0b" } } },
+    { 540000000, "12\n", "1\n", true, { { "Passes", "2." }, { "Errors", "0." }, { "DWC", "47b" }, { "Width", "7777b" } } },
+    { 620000000, "12\n", "2\n", true, { { "Errors", "0." }, { "DWC", "20b" } } },
+    { 700000000, "12\n", "3\n", true, { { "Errors", "0." }, { "DWC", "16b" }, { "DBC", "1b" }, { "Width", "0b" } } },
+    { 780000000, "12\n", "4\n", true, { { "Errors", "0." }, { "DWC", "20b" } } },
+    { 860000000, "12\n", "5\n", true, { { "Errors", "0." }, { "DWC", "200b" } } },
+    { 940000000, "12\n", "6\n", true, { { "Errors", "0." }, { "DWC", "47b" } } },
+    { 1020000000, "1\n", "", false, { { "Passes", "1." }, { "Errors", "0." } } },
   };
   const ALFont     gacha10 = ALFontFile::read(AltoFonts::gacha10());
   SpruceServerRun  run(blocks.back().startCycle + BLOCK_CYCLES);
@@ -142,7 +141,7 @@ TEST_CASE("OrbitTest on spruce-server-1/-2, after test 0 as above, in blocks of 
 }
 
 TEST_CASE("OrbitTest on spruce-server-1/-2 with the adapter cable jumpered, after test 0 as above, test 3 bugged and single-stepped in the block from 140000000 checks the adapter command and status logic on 1000 random commands and shows by the block's end, in Gacha10, Passes 1, Errors 0 and ROS Status 02 to 11 0: the jumper loops each command back as status word 0, its complement as word 1 and every other status word 0, as test 3 expects (OrbitTest doc, test 3 and \"Adapter cable\"; Orbit guide 1.5); written to build/InterimTests/orbittest-jumpered-3.png" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const OrbitTestBlock block   = { 140000000, { AltoKey::DIGIT_3, AltoKey::RETURN }, {}, false, { { "Passes", "1." }, { "Errors", "0." }, { "ROS Status 02", "0b" }, { "ROS Status 03", "0b" }, { "ROS Status 04", "0b" }, { "ROS Status 05", "0b" }, { "ROS Status 06", "0b" },
+  const OrbitTestBlock block   = { 140000000, "3\n", "", false, { { "Passes", "1." }, { "Errors", "0." }, { "ROS Status 02", "0b" }, { "ROS Status 03", "0b" }, { "ROS Status 04", "0b" }, { "ROS Status 05", "0b" }, { "ROS Status 06", "0b" },
                                                                                                           { "ROS Status 07", "0b" }, { "ROS Status 08", "0b" }, { "ROS Status 09", "0b" }, { "ROS Status 10", "0b" }, { "ROS Status 11", "0b" } } };
   const ALFont         gacha10 = ALFontFile::read(AltoFonts::gacha10());
   SpruceServerRun      run(block.startCycle + BLOCK_CYCLES);

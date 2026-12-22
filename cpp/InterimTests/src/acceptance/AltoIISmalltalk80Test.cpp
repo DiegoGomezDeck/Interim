@@ -11,7 +11,6 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
-#include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseHand.hpp"
 #include "memory/MainMemory.hpp"
@@ -42,17 +41,6 @@ static const int  SMALLTALK_80_KEY_UP       = 200000;
 static const int  BANK_COUNT                = 4;
 static const int  MOUSEX                    = 0424;
 static const int  MOUSEY                    = 0425;
-
-static void typeAltoST80(KeySchedule& schedule) {
-  const AltoKey keys[] = { AltoKey::A, AltoKey::L, AltoKey::T, AltoKey::O, AltoKey::S, AltoKey::T, AltoKey::DIGIT_8, AltoKey::DIGIT_0,
-                           AltoKey::SPACE,
-                           AltoKey::A, AltoKey::L, AltoKey::T, AltoKey::O, AltoKey::S, AltoKey::T, AltoKey::DIGIT_8, AltoKey::DIGIT_0,
-                           AltoKey::F, AltoKey::E, AltoKey::B, AltoKey::DIGIT_8, AltoKey::PERIOD, AltoKey::I, AltoKey::M,
-                           AltoKey::RETURN };
-  for (const AltoKey key : keys) {
-    schedule.type(key);
-  }
-}
 
 class ThreeKRAMRun {
 private:
@@ -130,7 +118,7 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   const ScreenText             executive(alto.frameBuffer(), gacha10);
   const ScreenText             smalltalk(alto.frameBuffer(), cream10);
   alto.loadPack(DiskUnit::DP0, &pack);
-  typeAltoST80(schedule);
+  schedule.type("altost80 altost80feb8.im\n");
   run.runUntil(SMALLTALK_80_TYPING_CYCLE);
   CHECK(executive.shows("Alto Executive/12"));
   moveTheMouse(run);

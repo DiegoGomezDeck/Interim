@@ -12,6 +12,7 @@
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
+#include "input/KeyboardCharacters.hpp"
 #include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
@@ -23,7 +24,6 @@
 #include <algorithm>
 #include <functional>
 #include <iostream>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -45,40 +45,12 @@ struct KeyStroke {
   bool    down;
 };
 
-static AltoKey keyOf(char character) {
-  const AltoKey letters[] = { AltoKey::A, AltoKey::B, AltoKey::C, AltoKey::D, AltoKey::E, AltoKey::F, AltoKey::G,
-                              AltoKey::H, AltoKey::I, AltoKey::J, AltoKey::K, AltoKey::L, AltoKey::M, AltoKey::N,
-                              AltoKey::O, AltoKey::P, AltoKey::Q, AltoKey::R, AltoKey::S, AltoKey::T, AltoKey::U,
-                              AltoKey::V, AltoKey::W, AltoKey::X, AltoKey::Y, AltoKey::Z };
-  const AltoKey digits[]  = { AltoKey::DIGIT_0, AltoKey::DIGIT_1, AltoKey::DIGIT_2, AltoKey::DIGIT_3, AltoKey::DIGIT_4,
-                              AltoKey::DIGIT_5, AltoKey::DIGIT_6, AltoKey::DIGIT_7, AltoKey::DIGIT_8, AltoKey::DIGIT_9 };
-  if (character >= 'a' && character <= 'z') {
-    return letters[character - 'a'];
-  }
-  if (character >= '0' && character <= '9') {
-    return digits[character - '0'];
-  }
-  switch (character) {
-    case ' ':
-      return AltoKey::SPACE;
-    case '/':
-      return AltoKey::SLASH;
-    case '.':
-      return AltoKey::PERIOD;
-    case '@':
-      return AltoKey::DIGIT_2;
-    case '\n':
-      return AltoKey::RETURN;
-    default:
-      throw std::logic_error(std::string("no key for '") + character + "'");
-  }
-}
-
 static void type(std::vector<KeyStroke>& strokes, int firstCycle, const std::string& text) {
-  int cycle = firstCycle;
+  const KeyboardCharacters keyboard;
+  int                      cycle = firstCycle;
   for (const char character : text) {
-    const bool    shifted = character == '@';
-    const AltoKey key     = keyOf(character);
+    const bool    shifted = keyboard.isShifted(character);
+    const AltoKey key     = keyboard.keyOf(character);
     if (shifted) {
       strokes.push_back({cycle, AltoKey::SHIFT_LEFT, true});
     }

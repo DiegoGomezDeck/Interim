@@ -1,5 +1,7 @@
 #include "KeySchedule.hpp"
 
+#include "input/KeyboardCharacters.hpp"
+
 #include <stdexcept>
 
 
@@ -37,6 +39,16 @@ void KeySchedule::type(AltoKey key) {
   }
   _keys[_keyCount] = key;
   _keyCount++;
+}
+
+void KeySchedule::type(const std::string& text) {
+  const KeyboardCharacters keyboard;
+  for (const char character : text) {
+    if (!keyboard.isTypable(character) || keyboard.isShifted(character)) {
+      throw std::logic_error(std::string("a KeySchedule types no '") + character + "'");
+    }
+    type(keyboard.keyOf(character));
+  }
 }
 
 void KeySchedule::playUntil(long long cycle) {

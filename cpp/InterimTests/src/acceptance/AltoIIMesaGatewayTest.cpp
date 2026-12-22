@@ -11,7 +11,6 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
-#include "input/AltoKey.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoBoards.hpp"
@@ -71,11 +70,9 @@ public:
     _alto.loadPack(DiskUnit::DP0, &_pack);
   }
 
-  void typeAt(int cycle, const std::vector<AltoKey>& keys) {
+  void typeAt(int cycle, const std::string& text) {
     std::unique_ptr<KeySchedule> schedule(new KeySchedule(_alto.devices(), cycle, KEY_DOWN_CYCLES, KEY_UP_CYCLES));
-    for (const AltoKey key : keys) {
-      schedule->type(key);
-    }
+    schedule->type(text);
     _schedules.push_back(std::move(schedule));
   }
 
@@ -109,15 +106,13 @@ public:
 
 TEST_CASE("The Mesa Alto Gateway of 21-Jun-82 on gateway.dsk44, an Alto II XM with the 3K control RAM as host 1, with \"install\", \"n\", \"museum\", \"gateway\", \"n\", \"installswat\" and \"runmesa gateway\" typed at 60000000, 90000000, 160000000, 210000000, 260000000, 380000000 and 520000000, logs to Gate.Typescript that it is in operation and, by 5000000000, past two of the checks MemoryErrorInfo makes every 300 seconds of MESR's inverted parity error and syndrome, bits 6 and 8-13, no \"Main Memory Error\", as MESR reads no error (MemoryErrorInfo.mesa!3 WatchForMemoryErrors, PrintErrorInfo); written to build/InterimTests/gateway.png" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   MesaGatewayRun run;
-  run.typeAt(INSTALL_CYCLE,      { AltoKey::I, AltoKey::N, AltoKey::S, AltoKey::T, AltoKey::A, AltoKey::L, AltoKey::L, AltoKey::RETURN });
-  run.typeAt(LONG_DIALOG_CYCLE,  { AltoKey::N });
-  run.typeAt(USER_NAME_CYCLE,    { AltoKey::M, AltoKey::U, AltoKey::S, AltoKey::E, AltoKey::U, AltoKey::M, AltoKey::RETURN });
-  run.typeAt(DISK_NAME_CYCLE,    { AltoKey::G, AltoKey::A, AltoKey::T, AltoKey::E, AltoKey::W, AltoKey::A, AltoKey::Y, AltoKey::RETURN });
-  run.typeAt(PASSWORD_CYCLE,     { AltoKey::N });
-  run.typeAt(INSTALL_SWAT_CYCLE, { AltoKey::I, AltoKey::N, AltoKey::S, AltoKey::T, AltoKey::A, AltoKey::L, AltoKey::L, AltoKey::S, AltoKey::W,
-                                   AltoKey::A, AltoKey::T, AltoKey::RETURN });
-  run.typeAt(RUN_MESA_CYCLE,     { AltoKey::R, AltoKey::U, AltoKey::N, AltoKey::M, AltoKey::E, AltoKey::S, AltoKey::A, AltoKey::SPACE,
-                                   AltoKey::G, AltoKey::A, AltoKey::T, AltoKey::E, AltoKey::W, AltoKey::A, AltoKey::Y, AltoKey::RETURN });
+  run.typeAt(INSTALL_CYCLE,      "install\n");
+  run.typeAt(LONG_DIALOG_CYCLE,  "n");
+  run.typeAt(USER_NAME_CYCLE,    "museum\n");
+  run.typeAt(DISK_NAME_CYCLE,    "gateway\n");
+  run.typeAt(PASSWORD_CYCLE,     "n");
+  run.typeAt(INSTALL_SWAT_CYCLE, "installswat\n");
+  run.typeAt(RUN_MESA_CYCLE,     "runmesa gateway\n");
   run.runUntil(TWO_CHECKS_CYCLE);
   const std::string png        = run.writeScreen("gateway.png");
   const std::string typescript = run.typescript();

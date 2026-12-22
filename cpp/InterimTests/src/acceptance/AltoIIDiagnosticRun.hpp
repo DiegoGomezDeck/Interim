@@ -8,7 +8,6 @@
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
-#include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseHand.hpp"
 #include "progress/CycleProgress.hpp"
@@ -43,7 +42,7 @@ public:
 
   void loadTridentPack(int drive, DiskPack* pack);
 
-  void typeAt(long long cycle, const std::vector<AltoKey>& keys);
+  void typeAt(long long cycle, const std::string& text);
 
   void runUntil(long long cycle);
 
