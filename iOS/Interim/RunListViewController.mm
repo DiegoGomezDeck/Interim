@@ -2,6 +2,7 @@
 
 #import "CreditsViewController.h"
 #import "DesktopDither.h"
+#import "RunBackground.h"
 
 #include "ResourceFiles.hpp"
 #include "Run.hpp"
@@ -14,6 +15,7 @@
 #include <memory>
 
 static NSString* const CELL                   = @"Run";
+static NSString* const ROOM_CELL              = @"Room";
 static NSString* const TOGGLE_CELL            = @"Toggle";
 static NSString* const TITLE                  = @"Interim";
 static NSString* const ROOMS                  = @"Rooms";
@@ -61,6 +63,7 @@ static NSString* textOf(const std::string& text) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
+  [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:ROOM_CELL];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:TOGGLE_CELL];
   UINavigationBarAppearance* bar = [[UINavigationBarAppearance alloc] init];
   [bar configureWithOpaqueBackground];
@@ -129,7 +132,7 @@ static NSString* textOf(const std::string& text) {
 
 - (UITableViewCell*)roomCellIn:(UITableView*)tableView of:(const Room&)room {
   const bool                  available = room.isAvailableIn(_restricted, _files);
-  UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
+  UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:ROOM_CELL];
   UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
   content.text                               = textOf(room.name());
   content.secondaryText                      = [self lines:room.description() details:RoomText::details(room) available:available];
@@ -164,6 +167,8 @@ static NSString* textOf(const std::string& text) {
   content.imageProperties.reservedLayoutSize = [self thumbnailSize];
   content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
   cell.contentConfiguration                  = content;
+  cell.backgroundConfiguration               = [RunBackground rowConfigurationOf:run];
+  cell.overrideUserInterfaceStyle            = [RunBackground rowStyleOf:run];
   cell.selectionStyle                        = available ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
   cell.accessoryType                         = available ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
   return cell;

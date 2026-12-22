@@ -18,6 +18,8 @@ static const char* const SMALLTALK_76           = "{\"name\": \"Smalltalk-76\", 
 static const char* const MUSIC                  = "{\"name\": \"Music\", \"system\": \"Alto I\", \"drive0\": \"disks/music.dsk\"}";
 static const char* const MUSIC_AND_GAMES        = "{\"name\": \"Music and games\", \"description\": \"Side by side\", \"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}, {\"run\": \"games\", \"label\": \"Alto II\"}]}";
 static const char* const GAMES_TWICE            = "{\"name\": \"Games twice\", \"machines\": [{\"run\": \"games\", \"label\": \"One\"}, {\"run\": \"games\", \"label\": \"Two\"}]}";
+static const char* const GREEN                  = "{\"name\": \"Green\", \"backgroundColor\": \"#24483e\", \"drive0\": null}";
+static const char* const PAPER                  = "{\"name\": \"Paper\", \"backgroundColor\": \"#f3ead2\", \"drive0\": null}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"run\": \"nope\", \"label\": \"Nope\"}]}";
 static const CGSize      THUMBNAIL_SIZE         = {160, 120};
 static const CGSize      COMPACT_THUMBNAIL_SIZE = {96, 72};
@@ -127,6 +129,23 @@ static const CGSize      SCREENSHOT             = {4, 3};
   UIWindow* window = [self windowShowingTheList];
   XCTAssertTrue(CGColorGetPattern(_controller.tableView.backgroundColor.CGColor) != NULL);
   window.hidden = YES;
+}
+
+- (void)testShowsTheRowOfARunOnItsBackgroundColorWithItsTextsLegibleOnIt {
+  _folder.add("a-green.json", GREEN);
+  _folder.add("b-paper.json", PAPER);
+  [self listTheFolder];
+  UITableViewCell* green = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self row:0]];
+  UITableViewCell* paper = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self row:1]];
+  XCTAssertEqualObjects(green.backgroundConfiguration.backgroundColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
+  XCTAssertEqual(green.overrideUserInterfaceStyle, UIUserInterfaceStyleDark);
+  XCTAssertEqual(paper.overrideUserInterfaceStyle, UIUserInterfaceStyleLight);
+}
+
+- (void)testKeepsThePlainRowOfARunWithNoBackgroundColor {
+  UITableViewCell* games = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[self row:0]];
+  XCTAssertEqualObjects(games.backgroundConfiguration.backgroundColor, UIBackgroundConfiguration.listGroupedCellConfiguration.backgroundColor);
+  XCTAssertEqual(games.overrideUserInterfaceStyle, UIUserInterfaceStyleUnspecified);
 }
 
 - (void)testKeepsItsTitleOnAnOpaqueBarOverTheDesktop {

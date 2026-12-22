@@ -10,9 +10,9 @@
 #import "PasteboardTextSource.h"
 #import "RightPanelView.h"
 #import "RoomScreensView.h"
+#import "RunBackground.h"
 #import "TouchMouse.h"
 
-#include "BackgroundColor.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "panels/Edge.hpp"
@@ -21,8 +21,7 @@
 
 #include <vector>
 
-static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever it had in memory is lost.";
-static const CGFloat   FULL_COMPONENT = 255;
+static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever it had in memory is lost.";
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -190,8 +189,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)showBackgroundColorOf:(const Run&)run {
-  const BackgroundColor color(run.backgroundColor());
-  self.view.backgroundColor = [UIColor colorWithRed:color.red() / FULL_COMPONENT green:color.green() / FULL_COMPONENT blue:color.blue() / FULL_COMPONENT alpha:1];
+  self.view.backgroundColor = [RunBackground colorOf:run];
 }
 
 - (void)withdrawTheCommands {
