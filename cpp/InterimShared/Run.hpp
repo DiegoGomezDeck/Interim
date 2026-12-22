@@ -71,6 +71,8 @@ public:
 
   bool hasDrive1() const;
 
+  Run withPacks(const std::string& drive0, const std::string& drive1) const;
+
   bool featured() const;
 
   bool printsOnDover() const;

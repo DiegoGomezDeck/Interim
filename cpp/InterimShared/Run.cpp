@@ -110,6 +110,10 @@ bool Run::hasDrive1() const {
   return !_drive1.empty();
 }
 
+Run Run::withPacks(const std::string& drive0, const std::string& drive1) const {
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _commands, _tridents);
+}
+
 bool Run::featured() const {
   return _featured;
 }

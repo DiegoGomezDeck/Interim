@@ -46,6 +46,23 @@ TEST_CASE("Run on another host address is the same run on an Alto wired with tha
   CHECK(cabled.hostAddress() == 042);
 }
 
+TEST_CASE("Run with other Diablo packs is the same run with those packs in its drives, as a page puts a pack from the user's computer in one") {
+  const Run printing("spruce.json", "Spruce", "", "", "", "Alto I", "3K", 0101, "none", "disks/spruce.dsk", "", false, true, {RunCommand("Start Spruce", "spruce")}, {"blank T-80"});
+  const Run chosen = printing.withPacks("mine/drive0.dsk", "mine/drive1.dsk");
+  CHECK(chosen.drive0() == "mine/drive0.dsk");
+  CHECK(chosen.drive1() == "mine/drive1.dsk");
+  CHECK(chosen.file() == "spruce.json");
+  CHECK(chosen.name() == "Spruce");
+  CHECK(chosen.systemName() == "Alto I");
+  CHECK(chosen.controlRAM() == "3K");
+  CHECK(chosen.hostAddress() == 0101);
+  CHECK(chosen.printsOnDover());
+  CHECK(chosen.commands().size() == 1);
+  CHECK(chosen.tridents() == std::vector<std::string>{"blank T-80"});
+  CHECK_FALSE(printing.withPacks("", "").hasDrive0());
+  CHECK(printing.drive0() == "disks/spruce.dsk");
+}
+
 TEST_CASE("Run is copied only by its copy constructor, never implicitly, as Java has no implicit copy") {
   CHECK(std::is_constructible<Run, const Run&>::value);
   CHECK_FALSE(std::is_convertible<const Run&, Run>::value);
