@@ -9,7 +9,7 @@ RECORDED_COMMANDS="${FAKES}/commands"
 FAILURES=0
 
 trap 'rm -rf "${FAKES}"' EXIT
-unset INTERIM_CONCURRENT_CHECKS
+unset INTERIM_CONCURRENT_CHECKS INTERIM_RESOURCES
 
 installRecordingCommand() {
    local name="$1"
@@ -95,6 +95,10 @@ assertRecordedLineContains 3 "runBrowserTests debug" "testWasm debug runs the na
 INTERIM_CONCURRENT_CHECKS=6 CONTAINER_RUNTIME=docker runTask testWasm
 assertRecordedLine 3 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container -e INTERIM_CONCURRENT_CHECKS=6 -w /src interim-browser-tests bash -c source tools/tasks.sh && runBrowserTests release" \
    "testWasm passes INTERIM_CONCURRENT_CHECKS, when it is set, to the browser tests in the container"
+
+INTERIM_RESOURCES=/somewhere/resources CONTAINER_RUNTIME=docker runTask testWasm
+assertRecordedLine 3 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container -v /somewhere/resources:/resources:ro -e INTERIM_RESOURCES=/resources -w /src interim-browser-tests bash -c source tools/tasks.sh && runBrowserTests release" \
+   "testWasm gives the browser tests in the container the resources folder that INTERIM_RESOURCES names, when it is set, read-only"
 
 installRecordingCommand make
 
