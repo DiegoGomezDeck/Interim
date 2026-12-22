@@ -17,6 +17,9 @@
 MODE     ?= release
 PLATFORM ?= wasm
 
+REPO_DIR := ..
+include $(REPO_DIR)/cpp/common.mk
+
 BROWSER_FLAGS := -sMIN_SAFARI_VERSION=150200 -sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100
 
 ifeq ($(MODE),release)
@@ -33,19 +36,11 @@ endif
 
 ifeq ($(PLATFORM),wasm)
   UNIT_CXX     := em++
-  UNIT_NAME    := InterimEmscriptenUnitTests.js
   UNIT_FLAGS   := -fwasm-exceptions -sUSE_ZLIB=1
   UNIT_LDFLAGS := -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1 -sSTACK_SIZE=1MB -sFORCE_FILESYSTEM=1 \
                   -sEXPORTED_RUNTIME_METHODS=FS,ENV $(BROWSER_FLAGS)
 else ifeq ($(PLATFORM),native)
-  ifeq ($(origin CXX),default)
-    UNIT_CXX := clang++
-  else
-    UNIT_CXX := $(CXX)
-  endif
-  ifeq ($(shell uname -s),Linux)
-    STDLIB ?= -stdlib=libc++
-  endif
+  UNIT_CXX     := $(CXX)
   UNIT_FLAGS   := $(STDLIB)
   UNIT_LDFLAGS := -lz
 else
@@ -54,16 +49,9 @@ endif
 
 CXX := em++
 
-REPO_DIR          := ..
-CPP_DIR           := ../cpp
-CORE_DIR          := ../cpp/Interim
-SHARED_CODE_DIR   := ../cpp/InterimShared
-PLATFORM_CODE_DIR := ../cpp/InterimPlatform
-HOST_CODE_DIR     := ../cpp/InterimHost
-CORE_TESTS_DIR    := ../cpp/InterimTests/src
+CORE_TESTS_DIR    := $(CPP_DIR)/InterimTests/src
 HOST_TESTS_DIR    := $(CORE_TESTS_DIR)/host
 SHARED_TESTS_DIR  := $(CORE_TESTS_DIR)/shared
-DOCTEST_DIR       := ../cpp/InterimTests/third-party/doctest
 HOST_DIR          := InterimEmscripten/InterimEmscripten
 UNIT_TEST_DIR     := test/unit
 BROWSER_TEST_DIR  := test/browser
@@ -74,34 +62,26 @@ ROOMS_DIR         := $(REPO_DIR)/resources/rooms
 BUILD_DIR      := $(REPO_DIR)/build/InterimEmscripten/$(MODE)
 UNIT_BUILD_DIR := $(BUILD_DIR)/unit-$(PLATFORM)
 
-COMMON_FLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
-                -I$(CORE_DIR) -I$(SHARED_CODE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR) -I$(CORE_TESTS_DIR) -I$(HOST_DIR) \
-                $(MODE_FLAGS)
+PAGE_FLAGS := $(EMULATOR_FLAGS) -I$(HOST_DIR) $(MODE_FLAGS)
+TEST_FLAGS := -I$(CORE_TESTS_DIR) -isystem $(DOCTEST_DIR)
 
-CORE_SOURCES          := $(shell find $(CORE_DIR) -name '*.cpp')
-SHARED_CODE_SOURCES   := $(wildcard $(SHARED_CODE_DIR)/*.cpp)
-HOST_SOURCES          := $(wildcard $(HOST_DIR)/*.cpp)
-PLAIN_SOURCES         := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
-PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
-HOST_CODE_SOURCES     := $(shell find $(HOST_CODE_DIR) -name '*.cpp')
-UNIT_TEST_SOURCES     := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(shell find $(HOST_TESTS_DIR) -name '*.cpp') $(wildcard $(SHARED_TESTS_DIR)/*.cpp)
-THREAD_TEST_SOURCES   := $(shell find $(HOST_TESTS_DIR)/threads -name '*.cpp')
+HOST_SOURCES        := $(wildcard $(HOST_DIR)/*.cpp)
+PLAIN_SOURCES       := $(filter-out %_Emscripten.cpp,$(HOST_SOURCES))
+UNIT_TEST_SOURCES   := $(wildcard $(UNIT_TEST_DIR)/*.cpp) $(shell find $(HOST_TESTS_DIR) -name '*.cpp') $(wildcard $(SHARED_TESTS_DIR)/*.cpp)
+THREAD_TEST_SOURCES := $(shell find $(HOST_TESTS_DIR)/threads -name '*.cpp')
 ifeq ($(PLATFORM),wasm)
   UNIT_TEST_SOURCES := $(filter-out $(THREAD_TEST_SOURCES),$(UNIT_TEST_SOURCES))
 endif
 
 OBJ_DIR := $(BUILD_DIR)/obj
 
-WASM_FLAGS   := $(COMMON_FLAGS) -fwasm-exceptions -sUSE_ZLIB=1
+WASM_FLAGS   := $(PAGE_FLAGS) -fwasm-exceptions -sUSE_ZLIB=1
 WASM_LDFLAGS := -lembind -sDYNAMIC_EXECUTION=0 -fwasm-exceptions -sUSE_ZLIB=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB $(BROWSER_FLAGS) $(MODE_FLAGS)
 
-stampFlags = $(shell mkdir -p $(dir $(1)) && [ "$$(cat $(1) 2> /dev/null)" = '$(2)' ] || echo '$(2)' > $(1))
-
-WARNING_FLAGS    := $(shell cat $(CPP_DIR)/warning-flags.rsp)
 WASM_FLAGS_STAMP := $(BUILD_DIR)/flags
 UNIT_FLAGS_STAMP := $(UNIT_BUILD_DIR)/flags
-$(call stampFlags,$(WASM_FLAGS_STAMP),$(CXX) $(WASM_FLAGS) $(WASM_LDFLAGS) $(WARNING_FLAGS))
-$(call stampFlags,$(UNIT_FLAGS_STAMP),$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(WARNING_FLAGS))
+$(call stampFlags,$(WASM_FLAGS_STAMP),$(CXX) $(WASM_FLAGS) $(TEST_FLAGS) $(WASM_LDFLAGS))
+$(call stampFlags,$(UNIT_FLAGS_STAMP),$(UNIT_CXX) $(PAGE_FLAGS) $(TEST_FLAGS) $(UNIT_FLAGS) $(UNIT_LDFLAGS))
 
 BROWSER_TEST_SOURCES := $(wildcard $(BROWSER_TEST_DIR)/*.cpp)
 APP_SOURCES          := $(APP_DIR)/main.cpp
@@ -185,13 +165,11 @@ $(BUILD_DIR)/test/%.js: $(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o $(LIB) $(WASM_FLAGS_S
 	@mkdir -p $(@D)
 	$(CXX) $< $(LIB) $(WASM_LDFLAGS) -o $@
 
-$(OBJ_DIR)/cpp/%.o: ../cpp/%.cpp $(WASM_FLAGS_STAMP)
+$(BROWSER_TEST_OBJECTS): WASM_FLAGS += $(TEST_FLAGS) -I$(UNIT_TEST_DIR)
+
+$(OBJ_DIR)/cpp/%.o: $(CPP_DIR)/%.cpp $(WASM_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(CXX) $(WASM_FLAGS) -c $< -o $@
-
-$(OBJ_DIR)/$(BROWSER_TEST_DIR)/%.o: $(BROWSER_TEST_DIR)/%.cpp $(WASM_FLAGS_STAMP)
-	@mkdir -p $(@D)
-	$(CXX) $(WASM_FLAGS) -I$(UNIT_TEST_DIR) -c $< -o $@
 
 $(OBJ_DIR)/%.o: %.cpp $(WASM_FLAGS_STAMP)
 	@mkdir -p $(@D)
@@ -207,20 +185,12 @@ $(UNIT_TESTS): $(UNIT_OBJECTS) $(UNIT_LIB) $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
 	$(UNIT_CXX) $(filter %.o %.a,$^) $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
 
-$(UNIT_BUILD_DIR)/obj/cpp/InterimTests/src/host/%.o: $(HOST_TESTS_DIR)/%.cpp $(UNIT_FLAGS_STAMP)
+$(UNIT_BUILD_DIR)/obj/cpp/%.o: $(CPP_DIR)/%.cpp $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
-	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
-
-$(UNIT_BUILD_DIR)/obj/cpp/InterimTests/src/shared/%.o: $(SHARED_TESTS_DIR)/%.cpp $(UNIT_FLAGS_STAMP)
-	@mkdir -p $(@D)
-	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
-
-$(UNIT_BUILD_DIR)/obj/cpp/%.o: ../cpp/%.cpp $(UNIT_FLAGS_STAMP)
-	@mkdir -p $(@D)
-	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -c $< -o $@
+	$(UNIT_CXX) $(PAGE_FLAGS) $(TEST_FLAGS) $(UNIT_FLAGS) -c $< -o $@
 
 $(UNIT_BUILD_DIR)/obj/%.o: %.cpp $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
-	$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
+	$(UNIT_CXX) $(PAGE_FLAGS) $(TEST_FLAGS) $(UNIT_FLAGS) -c $< -o $@
 
 -include $(UNIT_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(BROWSER_TEST_OBJECTS:.o=.d) $(APP_OBJECTS:.o=.d)

@@ -33,6 +33,7 @@ buildInterimTestsTree() {
    mkdir -p "${tests}/src" "${tests}/third-party/doctest" "${SANDBOX}/repo/cpp/Interim" "${SANDBOX}/repo/cpp/InterimPlatform" \
       "${SANDBOX}/repo/cpp/InterimHost/panels" "${SANDBOX}/repo/cpp/InterimShared"
    cp "${ROOT}/cpp/InterimTests/Makefile" "${tests}/"
+   cp "${ROOT}/cpp/common.mk" "${SANDBOX}/repo/cpp/"
    : > "${WARNING_FLAGS}"
    echo 'int core() { return 0; }' > "${SANDBOX}/repo/cpp/Interim/Core.cpp"
    echo 'int platform() { return 0; }' > "${SANDBOX}/repo/cpp/InterimPlatform/Platform.cpp"
@@ -66,6 +67,25 @@ SCRIPT
    chmod +x "${SANDBOX}/emar"
 }
 
+buildInterimToolsTree() {
+   local cpp="${SANDBOX}/repo/cpp"
+   mkdir -p "${cpp}/InterimTools" "${cpp}/Interim/disk" "${cpp}/InterimPlatform/files"
+   cp "${ROOT}/cpp/InterimTools/Makefile" "${cpp}/InterimTools/"
+   for source in InterimTools/dsk-ls InterimTools/alto-run InterimTools/room-operator \
+      Interim/disk/DiskAddress Interim/disk/PackGeometry InterimPlatform/files/DiskPackFile; do
+      echo "int $(basename "${source}" | tr '-' '_')() { return 0; }" > "${cpp}/${source}.cpp"
+   done
+}
+
+buildBrowserTestsTree() {
+   local runner="${SANDBOX}/repo/Emscripten/test/runner"
+   mkdir -p "${runner}/src" "${runner}/tests"
+   cp "${ROOT}/Emscripten/test/runner/Makefile" "${runner}/"
+   echo 'int main() { return 0; }' > "${runner}/main.cpp"
+   echo 'int checks() { return 0; }' > "${runner}/src/Checks.cpp"
+   echo 'int checksTest() { return 0; }' > "${runner}/tests/ChecksTest.cpp"
+}
+
 ageTheBuiltTree() {
    find "${SANDBOX}/repo" -exec touch -t "${BEFORE_ANY_FLAGS_STAMP}" {} +
 }
@@ -83,11 +103,17 @@ compiled() {
    grep -c -e " -c [^ ]*$1" "${SANDBOX}/compilations" 2> /dev/null || true
 }
 
-compilationsBuilding() {
+compilationsMaking() {
+   local folder="$1"
+   shift
    rm -f "${SANDBOX}/compilations"
    ageTheBuiltTree
-   make -s -C "${SANDBOX}/repo/cpp/InterimTests" MODE=release "$@" build > /dev/null 2>&1
+   make -s -C "${SANDBOX}/repo/${folder}" "$@" > /dev/null 2>&1
    grep -c -e ' -c ' "${SANDBOX}/compilations" 2> /dev/null || echo 0
+}
+
+compilationsBuilding() {
+   compilationsMaking cpp/InterimTests MODE=release "$@" build
 }
 
 installFakeCompiler compiler
@@ -147,5 +173,22 @@ emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/c
 echo '-Wextra' > "${WARNING_FLAGS}"
 assertEquals "10" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler")" \
    "the host's native unit tests compile every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
+
+assertCompilesAgain() {
+   local folder="$1" sources="$2" program="$3"
+   compilationsMaking "${folder}" CXX="${SANDBOX}/compiler" all > /dev/null
+   assertEquals "0" "$(compilationsMaking "${folder}" CXX="${SANDBOX}/compiler" all)" \
+      "${program} compile nothing again when no source and no flag changed"
+   assertEquals "${sources}" "$(compilationsMaking "${folder}" CXX="${SANDBOX}/otherCompiler" all)" \
+      "${program} compile every source again when the compiler or its flags changed, with no ./clean.sh"
+   echo '-Wshadow' >> "${WARNING_FLAGS}"
+   assertEquals "${sources}" "$(compilationsMaking "${folder}" CXX="${SANDBOX}/otherCompiler" all)" \
+      "${program} compile every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
+}
+
+buildInterimToolsTree
+assertCompilesAgain cpp/InterimTools 10 "the native tools"
+buildBrowserTestsTree
+assertCompilesAgain Emscripten/test/runner 3 "the browser test runner and its unit tests"
 
 [ "${FAILURES}" -eq 0 ]

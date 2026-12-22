@@ -7,24 +7,19 @@
 #
 # Linux needs clang with libc++ (Ubuntu: libc++-dev libc++abi-dev) and zlib (zlib1g-dev), as cpp/InterimTests.
 
-CPP_DIR           := ../../../cpp
-DOCTEST_DIR       := $(CPP_DIR)/InterimTests/third-party/doctest
-REPO_DIR          := ../../..
-
-ifeq ($(origin CXX),default)
-  CXX := clang++
-endif
-ifeq ($(shell uname -s),Linux)
-  STDLIB := -stdlib=libc++
-endif
+REPO_DIR := ../../..
+include $(REPO_DIR)/cpp/common.mk
 
 BUILD_DIR  ?= $(REPO_DIR)/build/InterimBrowserTests/$(shell uname -s)-$(shell uname -m)
 OBJ_DIR    := $(BUILD_DIR)/obj
 RUNNER     := $(BUILD_DIR)/interim-browser-tests
 UNIT_TESTS := $(BUILD_DIR)/BrowserTestsUnitTests
 
-CXXFLAGS := -std=c++17 @$(CPP_DIR)/warning-flags.rsp -MMD -MP -O2 -pthread -Isrc $(STDLIB)
+CXXFLAGS := $(CPP_FLAGS) -O2 -pthread -Isrc -isystem $(DOCTEST_DIR) $(STDLIB)
 LDFLAGS  := $(STDLIB) -pthread -lz
+
+FLAGS_STAMP := $(BUILD_DIR)/flags
+$(call stampFlags,$(FLAGS_STAMP),$(CXX) $(CXXFLAGS) $(LDFLAGS))
 
 SOURCES      := $(wildcard src/*.cpp)
 TEST_SOURCES := $(wildcard tests/*.cpp)
@@ -39,17 +34,13 @@ all: $(RUNNER) $(UNIT_TESTS)
 unit-test: $(UNIT_TESTS)
 	$(UNIT_TESTS) $(ARGS)
 
-$(RUNNER): $(OBJ_DIR)/main.o $(OBJECTS)
-	$(CXX) $^ $(LDFLAGS) -o $@
+$(RUNNER): $(OBJ_DIR)/main.o $(OBJECTS) $(FLAGS_STAMP)
+	$(CXX) $(filter %.o,$^) $(LDFLAGS) -o $@
 
-$(UNIT_TESTS): $(TEST_OBJECTS) $(OBJECTS)
-	$(CXX) $^ $(LDFLAGS) -o $@
+$(UNIT_TESTS): $(TEST_OBJECTS) $(OBJECTS) $(FLAGS_STAMP)
+	$(CXX) $(filter %.o,$^) $(LDFLAGS) -o $@
 
-$(OBJ_DIR)/tests/%.o: tests/%.cpp
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -isystem $(DOCTEST_DIR) -c $< -o $@
-
-$(OBJ_DIR)/%.o: %.cpp
+$(OBJ_DIR)/%.o: %.cpp $(FLAGS_STAMP)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 

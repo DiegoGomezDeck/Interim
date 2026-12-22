@@ -41,6 +41,8 @@ assertPlanned "-o ${BUILD}/test/InterimEmscriptenUnitTests.js" \
    "tests links the host's doctest suite as a browser test program, for the browser tests"
 assertEquals "" "$(compiledSources | sort | uniq -d)" \
    "tests compiles each source once: the doctest suite links the library that the page links"
+assertEquals "0" "$(emCommands | grep -e ' -c [^ ]*cpp/Interim[A-Z]*[a-z]*/' | grep -v -e ' -c [^ ]*cpp/InterimTests/' | countMatching 'InterimTests')" \
+   "tests compiles the library that the page links with no folder of the tests to include from"
 assertEquals "" "$(grep -w node "${FAKES}/plan" || true)" \
    "tests runs no node"
 assertEquals "0" "$(emCommands | grep -v -E -e '(^| )-fwasm-exceptions( |$)' | wc -l | tr -d ' ')" \

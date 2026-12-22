@@ -12,21 +12,11 @@
 MODE     ?= debug
 PLATFORM ?= native
 
-CORE_DIR          := ../Interim
-SHARED_CODE_DIR   := ../InterimShared
-PLATFORM_CODE_DIR := ../InterimPlatform
-HOST_CODE_DIR     := ../InterimHost
-CPP_DIR           := ..
-TESTS_DIR         := .
-REPO_DIR          := ../..
+REPO_DIR := ../..
+include $(REPO_DIR)/cpp/common.mk
+TESTS_DIR := $(CPP_DIR)/InterimTests
 
 ifeq ($(PLATFORM),native)
-  ifeq ($(origin CXX),default)
-    CXX := clang++
-  endif
-  ifeq ($(shell uname -s),Linux)
-    STDLIB := -stdlib=libc++
-  endif
   EXECUTABLE_NAME := InterimTests
   PLATFORM_FLAGS := $(STDLIB)
   PLATFORM_LDFLAGS := -lz
@@ -47,27 +37,15 @@ BUILD_DIR  := $(REPO_DIR)/build/InterimTests/$(PLATFORM)-$(MODE)
 OBJ_DIR    := $(BUILD_DIR)/obj
 EXECUTABLE := $(BUILD_DIR)/$(EXECUTABLE_NAME)
 
-CXXFLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
-            -I$(CORE_DIR) -I$(SHARED_CODE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR) -I$(TESTS_DIR)/src \
-            -isystem $(TESTS_DIR)/third-party/doctest \
-            $(PLATFORM_FLAGS) $(MODE_FLAGS)
+CXXFLAGS := $(EMULATOR_FLAGS) -I$(TESTS_DIR)/src -isystem $(DOCTEST_DIR) $(PLATFORM_FLAGS) $(MODE_FLAGS)
 LDFLAGS  := $(PLATFORM_FLAGS) $(PLATFORM_LDFLAGS) $(MODE_FLAGS)
 
 FLAGS_STAMP := $(BUILD_DIR)/flags
-FLAGS       := $(CXX) $(CXXFLAGS) $(LDFLAGS) $(shell cat $(CPP_DIR)/warning-flags.rsp)
-$(shell mkdir -p $(BUILD_DIR) && [ "$$(cat $(FLAGS_STAMP) 2> /dev/null)" = '$(FLAGS)' ] || echo '$(FLAGS)' > $(FLAGS_STAMP))
+$(call stampFlags,$(FLAGS_STAMP),$(CXX) $(CXXFLAGS) $(LDFLAGS))
 
-CORE_SOURCES          := $(shell find $(CORE_DIR) -name '*.cpp')
-SHARED_CODE_SOURCES   := $(wildcard $(SHARED_CODE_DIR)/*.cpp)
-PLATFORM_CODE_SOURCES := $(shell find $(PLATFORM_CODE_DIR) -name '*.cpp')
-HOST_CODE_SOURCES     := $(shell find $(HOST_CODE_DIR) -name '*.cpp')
-TEST_SOURCES          := $(TESTS_DIR)/main.cpp $(shell find $(TESTS_DIR)/src -name '*.cpp')
-
-CORE_OBJECTS          := $(patsubst $(CORE_DIR)/%.cpp,$(OBJ_DIR)/Interim/%.o,$(CORE_SOURCES))
-SHARED_CODE_OBJECTS   := $(patsubst $(SHARED_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimShared/%.o,$(SHARED_CODE_SOURCES))
-PLATFORM_CODE_OBJECTS := $(patsubst $(PLATFORM_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimPlatform/%.o,$(PLATFORM_CODE_SOURCES))
-HOST_CODE_OBJECTS     := $(patsubst $(HOST_CODE_DIR)/%.cpp,$(OBJ_DIR)/InterimHost/%.o,$(HOST_CODE_SOURCES))
-TEST_OBJECTS          := $(patsubst $(TESTS_DIR)/%.cpp,$(OBJ_DIR)/InterimTests/%.o,$(TEST_SOURCES))
+TEST_SOURCES := $(TESTS_DIR)/main.cpp $(shell find $(TESTS_DIR)/src -name '*.cpp')
+SOURCES      := $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_CODE_SOURCES) $(TEST_SOURCES)
+OBJECTS      := $(patsubst $(CPP_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(SOURCES))
 
 .PHONY: test build check-core-independence clean
 
@@ -80,30 +58,14 @@ check-core-independence:
 	@if grep -rl 'InterimTests\|doctest' $(CORE_DIR) --include='*.cpp' --include='*.hpp' --include='*.h'; then \
 	  echo "- cpp/Interim includes test code (files above)"; exit 1; fi
 
-$(EXECUTABLE): $(CORE_OBJECTS) $(SHARED_CODE_OBJECTS) $(PLATFORM_CODE_OBJECTS) $(HOST_CODE_OBJECTS) $(TEST_OBJECTS) $(FLAGS_STAMP)
+$(EXECUTABLE): $(OBJECTS) $(FLAGS_STAMP)
 	$(CXX) $(filter %.o,$^) $(LDFLAGS) -o $@
 
-$(OBJ_DIR)/Interim/%.o: $(CORE_DIR)/%.cpp $(FLAGS_STAMP)
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/InterimShared/%.o: $(SHARED_CODE_DIR)/%.cpp $(FLAGS_STAMP)
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/InterimPlatform/%.o: $(PLATFORM_CODE_DIR)/%.cpp $(FLAGS_STAMP)
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/InterimHost/%.o: $(HOST_CODE_DIR)/%.cpp $(FLAGS_STAMP)
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/InterimTests/%.o: $(TESTS_DIR)/%.cpp $(FLAGS_STAMP)
+$(OBJ_DIR)/%.o: $(CPP_DIR)/%.cpp $(FLAGS_STAMP)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
 	rm -rf $(REPO_DIR)/build/InterimTests
 
--include $(CORE_OBJECTS:.o=.d) $(SHARED_CODE_OBJECTS:.o=.d) $(PLATFORM_CODE_OBJECTS:.o=.d) $(HOST_CODE_OBJECTS:.o=.d) $(TEST_OBJECTS:.o=.d)
+-include $(OBJECTS:.o=.d)
