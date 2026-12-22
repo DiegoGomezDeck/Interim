@@ -405,7 +405,7 @@ it a Klingon). `network-teleswat.json` puts two Alto IIs on the non-programmers'
 pack, station 102, on the cable: Smalltalk's `FtpDirectory` leaves for `Ftp`, which fetches elf.pic, and comes back to
 show it.
 `network-print.json` puts the diagnostics disk, station 101, and the print server of the run `spruce-print`,
-station 102, on the cable: `Empress` sends it a memo, which its Dover prints on 2 sheets.
+station 102, on the cable: `Empress` sends it a memo, and its Dover's 2 sheets show below the room's screens.
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
 as the Gateway looks the name up in the `Pup-Network.directory` of its pack.

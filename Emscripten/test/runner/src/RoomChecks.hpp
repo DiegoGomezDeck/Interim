@@ -20,6 +20,7 @@ private:
   static const std::string PRESS_AND_RELEASE_IN_THE_MIDDLE_OF;
   static const std::string BLACK_POINTS_OF;
   static const std::string NO_SUCH_RUN_ROOM;
+  static const std::string PRINTER;
   static const std::string SHOWN_RUN;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
   static const std::string SCREENS_AND_FRAMES;
@@ -40,6 +41,8 @@ private:
   void testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(Report& report) const;
 
   void testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const;
+
+  void testRoomPageShowsTheSheetsAnAltoPrints(Report& report) const;
 
   void testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(Report& report) const;
 

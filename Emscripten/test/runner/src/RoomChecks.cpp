@@ -2,6 +2,7 @@
 
 #include "AltoKeyboard.hpp"
 #include "Route.hpp"
+#include "SheetPNG.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -29,6 +30,10 @@ const std::string RoomChecks::BLACK_POINTS_OF                    = R"js(([id, to
   return black;
 })js";
 const std::string RoomChecks::NO_SUCH_RUN_ROOM                   = R"json({"name":"Nowhere","machines":[{"run":"xmsmall","label":"Here"},{"run":"nope","label":"Nowhere"}]})json";
+const std::string RoomChecks::PRINTER                            = R"js(() => {
+  const printer = document.getElementById('roomPrinter');
+  return printer === null ? null : { shown: printer.checkVisibility(), sheets: printer.querySelectorAll('img').length };
+})js";
 const std::string RoomChecks::SCREENS_AND_FRAMES                 = R"js(() => {
   const room = document.getElementById('roomScreens').getBoundingClientRect();
   return { frames: Module.roomFrames(), screens: Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => {
@@ -84,6 +89,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageFetchesTheTridentPacksThatAreNotBlank(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
+  checks.add([this](Report& report) { testRoomPageShowsTheSheetsAnAltoPrints(report); });
   checks.add([this](Report& report) { testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report); });
   checks.add([this](Report& report) { testRoomPageTypesOnTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheRunOfTheFocusedAlto(report); });
@@ -294,6 +300,21 @@ void RoomChecks::testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const {
     errors.insert(errors.end(), more.begin(), more.end());
   }
   report.check("room: no page errors", errors.empty(), BrowserTests::json(errors));
+}
+
+void RoomChecks::testRoomPageShowsTheSheetsAnAltoPrints(Report& report) const {
+  const Room room(_tests, "");
+  room.statusOnceSettled();
+  const JSON before = room.page().evaluate(PRINTER);
+  report.check("room: the page shows no Printer while no Alto of the room has printed", before == JSON::object({ { "shown", false }, { "sheets", 0 } }), before.stringify());
+  for (const int pages : { 1, 2 }) {
+    room.page().evaluate("([pages, bytes]) => Module.onAltoPagePrinted(1, pages, new Uint8Array(bytes))", JSON::array({ pages, SheetPNG::byteList() }));
+  }
+  const JSON after = room.page().evaluate(PRINTER);
+  report.check("room: the Printer shows a thumbnail of each sheet the Dover of an Alto of the room prints", after == JSON::object({ { "shown", true }, { "sheets", 2 } }), after.stringify());
+  const Page::Download png = room.page().download("#roomPrinter figure:nth-child(2) button");
+  report.check("room: Download PNG of a sheet gives its PNG, named after the page", png.name == "page-2.png" && png.bytes == SheetPNG::bytes(), JSON::object({ { "name", png.name }, { "size", static_cast<int>(png.bytes.size()) } }).stringify());
+  room.checkNoPageErrors(report);
 }
 
 void RoomChecks::testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(Report& report) const {

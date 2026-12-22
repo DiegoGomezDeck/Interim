@@ -40,6 +40,8 @@
       #roomScreens canvas.focused { box-shadow: 0 0 0 2px var(--accent); }
       #roomScreens canvas.focused { touch-action: none; }
       #roomScreens.overview canvas, #roomScreens canvas.thumbnail { cursor: pointer; }
+      #roomPrinter { padding: 8px 24px; background: var(--surface); }
+      #roomPrinter .printedSheets { max-height: 140px; margin: 0; overflow-y: auto; }
       @media (max-height: 500px) {
         #roomDesk { flex-direction: row; }
         #roomDesk .mouseButtons { flex-direction: column; margin: 8px 8px 8px 0; }
@@ -72,9 +74,13 @@
         <button type="button" class="blue" data-button="2" disabled>BLUE</button>
       </div>
     </div>
+    <section id="roomPrinter" aria-label="Printer" hidden>
+      <div id="roomPrinterSheets" class="printedSheets"></div>
+    </section>
 
     <script src="mouse-buttons.js"></script>
     <script src="run-commands.js"></script>
+    <script src="printed-sheets.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
       var RUN_FOLDER    = "runs/";
@@ -282,11 +288,7 @@
         speed: function(message) { Module.onAltoSpeed(message.machine, message.text, message.belowRealTime); },
         activity: function(message) { Module.onAltoActivity(message.machine, message.json); },
         halted: function(message) { Module.onAltoHalted(message.machine, message.reason, message.cycles); },
-        pagePrinted: function(message) {
-          if (Module.onAltoPagePrinted) {
-            Module.onAltoPagePrinted(message.machine, message.pages, message.png);
-          }
-        },
+        pagePrinted: function(message) { Module.onAltoPagePrinted(message.machine, message.pages, message.png); },
         sound: playSound
       };
 
@@ -481,6 +483,10 @@
         onAltoHalted: function(machine, reason, cycles) {
           window.interimHalts.push({ machine: machine, reason: reason, cycles: cycles });
           showStatus((labels[machine] || "Alto " + (machine + 1)) + " halted at cycle " + cycles + ": " + reason);
+        },
+        onAltoPagePrinted: function(machine, pages, png) {
+          document.getElementById("roomPrinterSheets").append(sheetFigure(pages, png, "page-" + pages + ".png"));
+          document.getElementById("roomPrinter").hidden = false;
         },
         onRoomFocus: function(machine) {
           workers.forEach(function(worker) { worker.postMessage({ kind: "focus", machine: machine }); });
