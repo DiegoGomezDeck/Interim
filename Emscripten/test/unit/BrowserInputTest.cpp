@@ -4,7 +4,11 @@
 #include "audio/NoAudioSink.hpp"
 #include "fakes/FocusableMachineSpy.hpp"
 #include "input/InputDevices.hpp"
+#include "input/InputPacer.hpp"
+#include "input/MouseButton.hpp"
 #include "input/MouseEventButtons.hpp"
+#include "input/Trackpad.hpp"
+#include "panels/PagePoint.hpp"
 #include "room/RoomFocus.hpp"
 
 
@@ -15,6 +19,11 @@ static const bool NOT_APPLE     = false;
 static const bool NO_OPTION_KEY = false;
 static const int  WHEEL_BUTTON  = 1;
 static const int  BACK_BUTTON   = 3;
+static const int  FINGER        = 7;
+
+static const double    BEGAN = 1000;
+static const double    LATE  = BEGAN + Trackpad::TAP_MILLIS + 1;
+static const PagePoint PLACE(100, 200);
 
 static bool isTouched(const FocusableMachineSpy& machine) {
   const InputDevices idle;
@@ -70,6 +79,46 @@ TEST_CASE("BrowserInput hands a mouse move to the focused Alto's MouseHand") {
   BrowserInput        input(&focus, NOT_APPLE);
   input.mouseMoved(3, -2);
   CHECK(only.input()->mouseHand()->isMoving());
+}
+
+TEST_CASE("BrowserInput clicks RED on the focused Alto for a tap of a finger, held as long as any click") {
+  FocusableMachineSpy only;
+  NoAudioSink         speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  BrowserInput        input(&focus, NOT_APPLE);
+  InputDevices        expected;
+  input.touchBegan(FINGER, PLACE, BEGAN);
+  CHECK_FALSE(isTouched(only));
+  input.touchEnded(FINGER, BEGAN);
+  expected.mouseButtonDown(MouseButton::RED);
+  CHECK(only.devices().read(UTILIN) == expected.read(UTILIN));
+  only.input()->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  CHECK_FALSE(isTouched(only));
+}
+
+TEST_CASE("BrowserInput hands a drag of a finger to the focused Alto's MouseHand, and clicks nothing") {
+  FocusableMachineSpy only;
+  NoAudioSink         speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  BrowserInput        input(&focus, NOT_APPLE);
+  input.touchBegan(FINGER, PLACE, BEGAN);
+  input.touchMoved(FINGER, PLACE, LATE);
+  CHECK_FALSE(only.input()->mouseHand()->isMoving());
+  input.touchMoved(FINGER, PagePoint(103, 198), LATE);
+  CHECK(only.input()->mouseHand()->isMoving());
+  input.touchEnded(FINGER, LATE);
+  CHECK_FALSE(isTouched(only));
+}
+
+TEST_CASE("BrowserInput clicks nothing for a touch the browser cancels") {
+  FocusableMachineSpy only;
+  NoAudioSink         speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  BrowserInput        input(&focus, NOT_APPLE);
+  input.touchBegan(FINGER, PLACE, BEGAN);
+  input.touchCancelled(FINGER);
+  input.touchEnded(FINGER, BEGAN);
+  CHECK_FALSE(isTouched(only));
 }
 
 TEST_CASE("BrowserInput types a pasted text on the focused Alto") {

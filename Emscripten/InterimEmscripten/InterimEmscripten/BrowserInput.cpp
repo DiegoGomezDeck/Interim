@@ -5,7 +5,8 @@ BrowserInput::BrowserInput(RoomFocus* focus, bool applePlatform) :
   _focus(focus),
   _codes(),
   _buttons(),
-  _pasteShortcut(applePlatform)
+  _pasteShortcut(applePlatform),
+  _trackpad(this)
 {
 }
 
@@ -55,6 +56,32 @@ bool BrowserInput::mouseUp(int button) {
 
 void BrowserInput::mouseMoved(int dx, int dy) {
   _focus->input()->mouseMoved(dx, dy);
+}
+
+void BrowserInput::touchBegan(int finger, const PagePoint& place, double millis) {
+  _trackpad.began(finger, place, millis);
+}
+
+void BrowserInput::touchMoved(int finger, const PagePoint& place, double millis) {
+  _trackpad.moved(finger, place, millis);
+}
+
+void BrowserInput::touchEnded(int finger, double millis) {
+  _trackpad.ended(finger, millis);
+}
+
+void BrowserInput::touchCancelled(int finger) {
+  _trackpad.cancelled(finger);
+}
+
+void BrowserInput::trackpadMoved(int dx, int dy) {
+  mouseMoved(dx, dy);
+}
+
+void BrowserInput::trackpadTapped() {
+  InputPacer* const pacer = _focus->input()->pacer();
+  pacer->mouseButtonDown(MouseButton::RED);
+  pacer->mouseButtonUp(MouseButton::RED);
 }
 
 void BrowserInput::paste(const std::string& text) {

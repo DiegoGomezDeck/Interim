@@ -4,17 +4,25 @@
 #include "KeyboardEventCodes.hpp"
 #include "PasteShortcut.hpp"
 #include "input/MouseEventButtons.hpp"
+#include "input/Trackpad.hpp"
+#include "input/TrackpadListener.hpp"
+#include "panels/PagePoint.hpp"
 #include "room/RoomFocus.hpp"
 
 #include <string>
 
 
-class BrowserInput {
+class BrowserInput : private TrackpadListener {
 private:
   RoomFocus* const         _focus;
   const KeyboardEventCodes _codes;
   MouseEventButtons        _buttons;
   const PasteShortcut      _pasteShortcut;
+  Trackpad                 _trackpad;
+
+  void trackpadMoved(int dx, int dy) override;
+
+  void trackpadTapped() override;
 
 public:
   BrowserInput(RoomFocus* focus, bool applePlatform);
@@ -34,6 +42,14 @@ public:
   bool mouseUp(int button);
 
   void mouseMoved(int dx, int dy);
+
+  void touchBegan(int finger, const PagePoint& place, double millis);
+
+  void touchMoved(int finger, const PagePoint& place, double millis);
+
+  void touchEnded(int finger, double millis);
+
+  void touchCancelled(int finger);
 
   void paste(const std::string& text);
 
