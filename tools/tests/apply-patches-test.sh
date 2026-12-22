@@ -86,6 +86,14 @@ meetTheOtherTests() {
    done
 }
 
+waitUntilRecorded() {
+   local attempt
+   for attempt in $(seq 1 50); do
+      ! grep -q -x -F -e "$1" "${RECORDED_COMMANDS}" || return 0
+      sleep 0.1
+   done
+}
+
 runApplyPatches() {
    [ -n "${KEEP_VERIFIED_TREES:-}" ] || rm -f "${VERIFIED_TREES}"
    rm -f "${RECORDED_COMMANDS}" "${FAKES}"/started-* "${FAKES}"/*-met-*
@@ -96,7 +104,7 @@ runApplyPatches() {
       export INTERIM_VERIFIED_TREES="${VERIFIED_TREES}"
       source "${TESTS_HOME}/../tasks.sh"
       runToolsTests() { meetTheOtherTests tools release; recordingStep runToolsTests "$@"; }
-      runTests() { meetTheOtherTests release tools; recordingStep runTests "$@"; }
+      runTests() { meetTheOtherTests release tools; waitUntilRecorded runToolsTests; recordingStep runTests "$@"; }
       buildWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" buildWasm "$@"; }
       testWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" testWasm "$@"; }
       applyPatches "$@"
@@ -151,96 +159,94 @@ assertOutput "${USAGE}" "applyPatches without arguments says how to call it"
 
 runApplyPatches tmp/input-queue.mbox
 assertRecorded "$(landingOf tmp/input-queue.mbox)
+runToolsTests
 runTests release
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
-   "applyPatches applies the mbox, tests release, builds and tests the wasm in docker and pushes"
+   "applyPatches applies the mbox, tests the tools and release, builds and tests the wasm in docker and pushes"
 
 CONTAINER_RUNTIME=podman runApplyPatches tmp/input-queue.mbox
-assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 6p "${RECORDED_COMMANDS}")" \
+assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 7p "${RECORDED_COMMANDS}")" \
    "applyPatches keeps a CONTAINER_RUNTIME already set"
-
-CHANGED_FILES="resources/README.md\nREADME.md" runApplyPatches tmp/readme.mbox
-assertRecorded "$(landingOf tmp/readme.mbox)
-git -C ${ROOT} push" \
-   "applyPatches only applies and pushes patches that change nothing in cpp/, Emscripten/, tools/, iOS/ nor the root scripts"
-assertOutput "No change in tools/, iOS/ nor the root scripts: the tools tests are skipped.
-No change in cpp/: the release tests are skipped.
-No change in cpp/ nor Emscripten/: the wasm is not built nor tested." \
-   "applyPatches says which steps it skips"
 
 assertRunsOnlyToolsTestsFor() {
    CHANGED_FILES="$1" runApplyPatches tmp/scripts.mbox
    assertRecorded "$(landingOf tmp/scripts.mbox)
 runToolsTests
 git -C ${ROOT} push" \
-      "applyPatches only runs the tools tests for patches that change only $1"
+      "applyPatches only runs the tools tests, which watch every folder, for patches that change only $1"
 }
 
 assertRunsOnlyToolsTestsFor "tools/fetch-resources.sh\nresources/MANIFEST.sha256"
 assertRunsOnlyToolsTestsFor "apply-patches.sh"
 assertRunsOnlyToolsTestsFor "iOS/Interim/Info.plist"
+assertRunsOnlyToolsTestsFor "java/InterimBabel/convert.sh"
+assertRunsOnlyToolsTestsFor "resources/README.md\nREADME.md"
+assertOutput "No change in cpp/: the release tests are skipped.
+No change in cpp/ nor Emscripten/: the wasm is not built nor tested." \
+   "applyPatches says which steps it skips"
 
 CHANGED_FILES="Emscripten/InterimEmscripten/InterimEmscripten/AltoIIRunner.cpp" runApplyPatches tmp/web.mbox
 assertRecorded "$(landingOf tmp/web.mbox)
+runToolsTests
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
-   "applyPatches only builds and tests the wasm for patches that change only Emscripten/"
-
-CHANGED_FILES="java/InterimBabel/src/com/consultar/interim/babel/InterimBabel.java" runApplyPatches tmp/babel.mbox
-assertRecorded "$(landingOf tmp/babel.mbox)
-git -C ${ROOT} push" \
-   "applyPatches only applies and pushes patches that change only java/, which ./update-java-sdk.sh regenerates"
+   "applyPatches tests the tools and builds and tests the wasm for patches that change only Emscripten/"
 
 CHANGED_FILES="cpp/InterimTests/src/cpu/ALUTest.cpp" runApplyPatches tmp/tests.mbox
 assertRecorded "$(landingOf tmp/tests.mbox)
+runToolsTests
 runTests release
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
-   "applyPatches tests release and the wasm for patches that change only cpp/InterimTests/"
+   "applyPatches tests the tools, release and the wasm for patches that change only cpp/InterimTests/"
 
 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
 assertTimes "apply-patches: all steps started at epoch 1000
 apply-patches: git am started at epoch 1010
 apply-patches: git am took 10 s (0m10s), ended at epoch 1020
-apply-patches: git push started at epoch 1030
-apply-patches: git push took 10 s (0m10s), ended at epoch 1040
-apply-patches: all steps took 50 s (0m50s), ended at epoch 1050" \
+apply-patches: tools tests started at epoch 1030
+apply-patches: tools tests took 10 s (0m10s), ended at epoch 1040
+apply-patches: git push started at epoch 1050
+apply-patches: git push took 10 s (0m10s), ended at epoch 1060
+apply-patches: all steps took 70 s (1m10s), ended at epoch 1070" \
    "applyPatches logs the epoch when each step and the whole run start and end, and how long they took"
 
 CLOCK_STEP=377 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
-assertEquals "apply-patches: all steps took 1885 s (31m25s), ended at epoch 2885" "$(grep '^apply-patches: all steps took' "${FAKES}/output")" \
+assertEquals "apply-patches: all steps took 2639 s (43m59s), ended at epoch 3639" "$(grep '^apply-patches: all steps took' "${FAKES}/output")" \
    "applyPatches tells long durations in minutes and seconds too"
 
 runApplyPatches tmp/input-queue.mbox
 assertTimedSteps "git am
 release tests
+tools tests
 wasm build
 wasm browser tests
 git push
 all steps" \
    "applyPatches times each step it runs"
 
-FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox
-assertEquals "apply-patches: release tests FAILED after 10 s (0m10s), ended at epoch 1040
+FAILING_STEP="runToolsTests" CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
+assertEquals "apply-patches: tools tests FAILED after 10 s (0m10s), ended at epoch 1040
 apply-patches: all steps FAILED after 50 s (0m50s), ended at epoch 1050" \
    "$(grep '^apply-patches: .*FAILED after' "${FAKES}/output")" \
    "applyPatches logs how long the failing step and the whole run took"
 
 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
 assertSummary "apply-patches summary: git am took 10 s (0m10s)
+apply-patches summary: tools tests took 10 s (0m10s)
 apply-patches summary: git push took 10 s (0m10s)
-apply-patches summary: all steps took 50 s (0m50s)" \
+apply-patches summary: all steps took 70 s (1m10s)" \
    "applyPatches ends with a summary of how long each step took, easy to find in a long output"
-assertEquals "apply-patches summary: all steps took 50 s (0m50s)" "$(tail -n 1 "${FAKES}/output")" \
+assertEquals "apply-patches summary: all steps took 70 s (1m10s)" "$(tail -n 1 "${FAKES}/output")" \
    "applyPatches prints the summary last"
 
-FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox
+FAILING_STEP="runToolsTests" CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
 assertSummary "apply-patches summary: git am took 10 s (0m10s)
-apply-patches summary: release tests FAILED after 10 s (0m10s)
+apply-patches summary: tools tests FAILED after 10 s (0m10s)
 apply-patches summary: all steps FAILED after 50 s (0m50s)" \
    "applyPatches ends with the summary also when a step fails"
 
@@ -276,17 +282,14 @@ git -C ${ROOT} worktree remove --force ${WORKTREE}
 exit 1" \
    "applyPatches fails when it cannot add the worktree"
 
-assertStopsAt "runTests release"
 assertStopsAt "CONTAINER_RUNTIME=docker buildWasm"
 assertStopsAt "CONTAINER_RUNTIME=docker testWasm release"
 assertStopsAt "git -C ${ROOT} push"
 
-TOOLS_AND_CORE="tools/tasks.sh\ncpp/InterimTests/src/cpu/ALUTest.cpp"
-
-TESTS_MEET=1 CHANGED_FILES="${TOOLS_AND_CORE}" runApplyPatches tmp/both.mbox
+TESTS_MEET=1 runApplyPatches tmp/both.mbox
 assertEquals "release-met-tools
 tools-met-release" "$(cd "${FAKES}" && ls | grep -e '-met-' || true)" \
-   "applyPatches runs the tools tests while the release tests run when the patches change both"
+   "applyPatches runs the tools tests while the release tests run"
 assertEquals "runTests release
 runToolsTests" "$(grep '^run' "${RECORDED_COMMANDS}" | sort)" \
    "applyPatches runs the tools tests and the release tests once each"
@@ -300,7 +303,7 @@ wasm build" "$(summarySteps)" \
 
 assertBothTestsRunAndItStopsWhen() {
    local failingStep="$1"
-   FAILING_STEP="${failingStep}" CHANGED_FILES="${TOOLS_AND_CORE}" runApplyPatches tmp/both.mbox
+   FAILING_STEP="${failingStep}" runApplyPatches tmp/both.mbox
    assertEquals "exit 1
 runTests release
 runToolsTests" "$(grep -v '^git' "${RECORDED_COMMANDS}" | sort)" \

@@ -398,10 +398,11 @@ durationText() {
 }
 
 testToolsAndReleaseIfChanged() {
-   if changesTools "$1" && changesCpp "$1"; then
+   if changesCpp "$1"; then
       testToolsWhileReleaseTestsRun
    else
-      testToolsIfChanged "$1" && testReleaseIfChanged "$1"
+      echo "No change in cpp/: the release tests are skipped."
+      timedStep "tools tests" runToolsTests
    fi
 }
 
@@ -434,28 +435,8 @@ addSummaryFrom() {
    done < "$1"
 }
 
-changesTools() {
-   changesAny "$1" tools/ iOS/ '[^/]*\.sh$'
-}
-
 changesCpp() {
    changesAny "$1" cpp/
-}
-
-testToolsIfChanged() {
-   if changesTools "$1"; then
-      timedStep "tools tests" runToolsTests
-   else
-      echo "No change in tools/, iOS/ nor the root scripts: the tools tests are skipped."
-   fi
-}
-
-testReleaseIfChanged() {
-   if changesCpp "$1"; then
-      timedStep "release tests" runTests release
-   else
-      echo "No change in cpp/: the release tests are skipped."
-   fi
 }
 
 buildWasmIfChanged() {
