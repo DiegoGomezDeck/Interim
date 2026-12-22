@@ -26,7 +26,7 @@ DSK_LS_SOURCES  := $(CPP_DIR)/InterimTools/dsk-ls.cpp \
                    $(wildcard $(CORE_DIR)/filesystem/*.cpp $(CORE_DIR)/words/*.cpp) $(CORE_DIR)/disk/DiskAddress.cpp $(CORE_DIR)/disk/PackGeometry.cpp \
                    $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard $(PLATFORM_CODE_DIR)/listing/*.cpp)
 RUNNING_SOURCES := $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(HOST_CODE_SOURCES) \
-                   $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/network/*.cpp $(PLATFORM_CODE_DIR)/running/*.cpp)
+                   $(wildcard $(PLATFORM_CODE_DIR)/files/*.cpp $(PLATFORM_CODE_DIR)/network/*.cpp $(PLATFORM_CODE_DIR)/running/*.cpp $(PLATFORM_CODE_DIR)/snapshots/*.cpp)
 
 objectsOf = $(patsubst $(CPP_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(1))
 

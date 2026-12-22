@@ -78,5 +78,7 @@ assertEquals "1" "$(roomOperatorLinkCommand | wc -l | tr -d ' ')" \
    "the tools link room-operator into build/InterimTools"
 assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'running/RoomOperator.o' || true)" \
    "room-operator links the platform's command"
+assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'snapshots/NamedBlocks.o' || true)" \
+   "room-operator links the snapshots it saves and opens"
 
 [ "${FAILURES}" -eq 0 ]
