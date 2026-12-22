@@ -45,7 +45,7 @@ void InterimSession::connectAudioSink(AudioSink* sink) {
 
 void InterimSession::plugIntoCable(EthernetCable* cable) {
   _cable = cable;
-  _alto.machine()->connectHostInterface(cable);
+  _alto.connectHostInterface(cable);
 }
 
 void InterimSession::connectDover() {

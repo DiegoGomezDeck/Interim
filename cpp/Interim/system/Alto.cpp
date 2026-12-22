@@ -38,6 +38,10 @@ const FrameBuffer& Alto::frameBuffer() const {
   return _machine.frameBuffer();
 }
 
+void Alto::connectHostInterface(PacketEncapsulation* hostInterface) {
+  _machine.connectHostInterface(hostInterface);
+}
+
 void Alto::run(int cycles) {
   _machine.run(cycles);
 }

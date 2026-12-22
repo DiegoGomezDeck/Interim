@@ -4,6 +4,7 @@
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "input/AltoKey.hpp"
 #include "memory/XMMainMemory.hpp"
@@ -120,4 +121,14 @@ TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memo
   for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
     REQUIRE(restored.frameBuffer().word(scanline, 0) == saved.frameBuffer().word(scanline, 0));
   }
+}
+
+TEST_CASE("Alto connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  PacketEncapsulationSpy     hostInterface;
+  Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.connectHostInterface(&hostInterface);
+  CHECK(hostInterface.hasReceiver());
 }

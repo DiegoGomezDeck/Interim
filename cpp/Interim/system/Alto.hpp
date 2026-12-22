@@ -8,6 +8,7 @@
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PROMImages.hpp"
 #include "display/FrameBuffer.hpp"
+#include "ethernet/PacketEncapsulation.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -42,6 +43,8 @@ public:
   const MainMemory* mainMemory() const;
 
   const FrameBuffer& frameBuffer() const;
+
+  void connectHostInterface(PacketEncapsulation* hostInterface);
 
   void run(int cycles);
 
