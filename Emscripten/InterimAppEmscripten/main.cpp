@@ -14,9 +14,8 @@
 #include "RoomLane.hpp"
 #include "RoomPage_Emscripten.hpp"
 #include "RoomPlan.hpp"
-#include "Run.hpp"
 #include "RunCatalogue.hpp"
-#include "RunCommand.hpp"
+#include "RunJSON.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
@@ -58,19 +57,10 @@ static bool isApplePlatform() {
   return PasteShortcut::isApplePlatform(val::global("navigator")["platform"].as<std::string>());
 }
 
-static Run runOf(const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path, const std::vector<std::string>& tridents,
-                 bool printsOnDover) {
-  const std::string             unnamed;
-  const std::vector<RunCommand> noCommands;
-  const bool                    featured = false;
-  return Run(unnamed, unnamed, unnamed, unnamed, unnamed, system, controlRAM, hostAddress, unnamed, disk0Path, disk1Path, featured, printsOnDover, noCommands, tridents);
-}
-
-static std::string startAlto(const std::string& promFolder, const std::string& system, const std::string& controlRAM, int hostAddress, const std::string& disk0Path, const std::string& disk1Path,
-                             const val& tridents, bool printsOnDover) {
+static std::string startAlto(const std::string& promFolder, const std::string& runFile, const std::string& runText, const std::string& pack0, const std::string& pack1) {
   forgetAlto();
   try {
-    interim = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID }, promFolder, Room(runOf(system, controlRAM, hostAddress, disk0Path, disk1Path, emscripten::vecFromJSArray<std::string>(tridents), printsOnDover)));
+    interim = new Interim_Emscripten(CANVAS_ID, { CANVAS_ID }, promFolder, Room(RunJSON::read(runFile, runText).withPacks(pack0, pack1)));
   }
   catch (const std::exception& failure) {
     forgetAlto();

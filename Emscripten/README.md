@@ -321,6 +321,10 @@ A run that cannot be fetched, is not JSON, has no `drive0`, names a system other
 a control RAM other than 1K or 3K is refused before anything
 else is fetched; a missing PROM or pack is named with its folder.
 
+`startAlto` takes the run itself, its file and its text, as `startRoom` takes a room's, and the path of the pack in each
+Diablo drive, the run's or one from the computer (`Run::withPacks`). The page writes each pack at its run's path in
+MEMFS, one from the computer under `from-your-computer/`, and deletes them once the Alto has read them.
+
 ### The launcher
 
 `index.html`, the root of the site (`http://127.0.0.1:8000/`), shows the featured runs (`"featured": true`) as cards

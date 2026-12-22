@@ -1663,28 +1663,28 @@ async function testAppRefusesARunOnTheUDPCable(report, browser, origin) {
   await context.close();
 }
 
-async function hostAddressStarted(page, run) {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'host.json');
+async function runStarted(page, run) {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'started.json');
   fs.writeFileSync(file, JSON.stringify(run));
-  await page.evaluate(() => { window.startedHostAddress = undefined; });
+  await page.evaluate(() => { window.startedRun = undefined; });
   await openARunFromMyComputer(page, file);
-  await page.waitForFunction(() => window.startedHostAddress !== undefined, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  return page.evaluate(() => window.startedHostAddress === undefined ? null : window.startedHostAddress);
+  await page.waitForFunction(() => window.startedRun !== undefined, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  return page.evaluate(() => window.startedRun === undefined ? null : window.startedRun);
 }
 
-async function testAppStartsTheAltoWithTheHostAddressOfItsRun(report, browser, origin) {
+async function testAppStartsTheAltoWithItsWholeRun(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.OLD', servedAsAPROM]]);
   await statusOnceSettled(page);
   await page.evaluate(() => {
     const startAlto = Module.startAlto;
-    Module.startAlto = function(promFolder, system, controlRAM, hostAddress, drive0, drive1, tridents) {
-      window.startedHostAddress = hostAddress;
-      return startAlto(promFolder, system, controlRAM, hostAddress, drive0, drive1, tridents);
+    Module.startAlto = function(...started) {
+      window.startedRun = started.slice(1);
+      return startAlto(...started);
     };
   });
-  const server   = await hostAddressStarted(page, { name: 'FTP server', hostAddress: '123', drive0: null });
-  const standard = await hostAddressStarted(page, { name: 'No address', drive0: null });
-  report.check('app: starts the Alto with the octal hostAddress of its run, 123B, and with the default 42B when the run does not say one', server === 0o123 && standard === 0o42, JSON.stringify({ server, standard }));
+  const server  = { name: 'FTP server', controlRAM: '3K', hostAddress: '123', printer: 'dover', drive0: null, trident0: 'blank T-80' };
+  const started = await runStarted(page, server);
+  report.check('app: starts the Alto with its whole run, the file and the text RunJSON reads, and no pack in its drives', JSON.stringify(started) === JSON.stringify(['started.json', JSON.stringify(server), '', '']), JSON.stringify(started));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1805,6 +1805,16 @@ function servedGzip(bytes) {
 
 const TRIDENT_RUN = { name: 'Trident run', controlRAM: '1K', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null, trident0: 'blank T-80', trident1: 'disks/trident/test.dsk80', trident2: null };
 
+async function packFilesInTheWasm(page) {
+  return page.evaluate(() => {
+    const filesIn = folder => Module.FS.readdir(folder).filter(name => !['.', '..', 'dev', 'proc', 'proms'].includes(name)).flatMap(name => {
+      const file = folder + name;
+      return Module.FS.isDir(Module.FS.stat(file).mode) ? filesIn(file + '/') : [file];
+    });
+    return filesIn('/');
+  });
+}
+
 async function testAppConnectsATridentBoardForARunWithTridentDrives(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: connects a Trident board for a run that names Trident drives (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -1816,6 +1826,8 @@ async function testAppConnectsATridentBoardForARunWithTridentDrives(report, brow
   const packs  = log.requests.filter(request => request.includes('/disks/trident/'));
   report.check('app: a run that names Trident drives fetches the gzip-compressed image of each Trident pack it names, test.dsk80.gz from restricted/disks/trident/, makes a blank T-80 for "blank T-80", and says which pack each Trident drive holds',
         status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: none. Trident 0: blank T-80. Trident 1: disks/trident/test.dsk80.' && JSON.stringify(packs) === '["/app/restricted/disks/trident/test.dsk80.gz"]', JSON.stringify({ status, packs }));
+  const kept = await packFilesInTheWasm(page);
+  report.check('app: once the Alto has its packs, Diablo and Trident, their files leave the memory of the wasm', kept.length === 0, JSON.stringify(kept));
   const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
   const halt      = await page.evaluate(() => window.interimHalt);
   report.check('app: with a Trident board, runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify(halt));
@@ -3486,7 +3498,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin),
     report => testAppRefusesARunOnTheUDPCable(report, browser, origin),
-    report => testAppStartsTheAltoWithTheHostAddressOfItsRun(report, browser, origin),
+    report => testAppStartsTheAltoWithItsWholeRun(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
     report => testAppShowsThePrinterOnlyForARunThatPrintsOnTheDover(report, browser, origin),
     report => testAppShowsEachPagePrintedInThePrinterPanel(report, browser, origin),
