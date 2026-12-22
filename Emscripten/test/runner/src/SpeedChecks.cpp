@@ -41,6 +41,7 @@ void SpeedChecks::addTo(CheckList& checks) const {
     checks.add([this, hertz](Report& report) { testAppRunsAtRealTime(report, hertz); });
   }
   checks.add([this](Report& report) { testAppShowsItsSpeedInRedBelowRealTime(report); });
+  checks.add([this](Report& report) { testRoomPageRunsARunAtRealTime(report); });
   checks.add([this](Report& report) { testRoomPageRunsEveryAltoAtRealTime(report); });
   checks.add([this](Report& report) { testRoomPageRunsItsCableLaneAsOne(report); });
 }
@@ -92,6 +93,18 @@ std::vector<double> SpeedChecks::speedsOf(const Room& room) {
     speeds.push_back(std::round((afterCycles[machine].asNumber() - beforeCycles[machine].asNumber()) / seconds / REAL_CYCLES_PER_SECOND * 100) / 100);
   }
   return speeds;
+}
+
+void SpeedChecks::testRoomPageRunsARunAtRealTime(Report& report) const {
+  if (App::skipsWithoutXMSMALL(report, _resources, "runs xmsmall.dsk " + _ratios.pace + " in room.html")) {
+    return;
+  }
+  const Room room(_tests, Room::XMSMALL_RUN);
+  room.statusOnceSettled();
+  const std::vector<double> speeds = speedsOf(room);
+  report.check("room: the Alto of a run, in its Worker, runs xmsmall.dsk " + _ratios.pace + ", " + ratiosRange() + "× an Alto's 5.88 M cycles/s, as in alto.html",
+               speeds.size() == 1 && speeds[0] >= _ratios.lowest && speeds[0] <= _ratios.highest, JSON::array(std::vector<JSON>(speeds.begin(), speeds.end())).stringify());
+  room.checkNoPageErrors(report);
 }
 
 void SpeedChecks::testRoomPageRunsEveryAltoAtRealTime(Report& report) const {

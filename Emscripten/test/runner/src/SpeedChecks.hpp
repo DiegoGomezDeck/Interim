@@ -40,6 +40,8 @@ private:
 
   void testAppShowsItsSpeedInRedBelowRealTime(Report& report) const;
 
+  void testRoomPageRunsARunAtRealTime(Report& report) const;
+
   void testRoomPageRunsEveryAltoAtRealTime(Report& report) const;
 
   void testRoomPageRunsItsCableLaneAsOne(Report& report) const;
