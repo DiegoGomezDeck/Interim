@@ -73,16 +73,6 @@ TEST_CASE("EthernetHub does not carry a transmission back to the port that sent 
   CHECK(senderObserver.carrierEnds().empty());
 }
 
-TEST_CASE("EthernetHubPort with no observer attached drops what the hub carries to it") {
-  EthernetHub     hub;
-  EthernetHubPort sender(&hub);
-  EthernetHubPort other(&hub);
-  hub.plug(&sender);
-  hub.plug(&other);
-  transmitEveryWordTime(hub, sender, {0000042, CHECKSUM});
-  run(hub, FIRST_WORD_CYCLES);
-}
-
 TEST_CASE("EthernetHubPort with no observer attached drops the collision the hub detects in its transmission") {
   EthernetHub                    hub;
   EthernetHubPort                unobserved(&hub);

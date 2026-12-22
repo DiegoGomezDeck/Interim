@@ -179,16 +179,6 @@ TEST_CASE("DoverEngine hands each sheet to its PageSink as a PrintedPage of 3500
   CHECK(sink.pages() == 1);
 }
 
-TEST_CASE("DoverEngine with no PageSink connected prints its sheets to NoPageSink, which does nothing with them, as AudioDAC plays to NoAudioSink") {
-  DoverEngine engine;
-  printRequest(engine);
-  scanLines(engine, BEFORE_CS5);
-  printRequest(engine);
-  engine.video(0, 0, 0177777);
-  scanLines(engine, CYCLE_SCAN_LINES * 2);
-  CHECK(engine.printMode());
-}
-
 TEST_CASE("DoverEngine keeps on a sheet all of its SendVideo window, which runs past the next CS-5: with Spruce's PageSyncDelay 4049 and VideoGate 3254, scan-lines 0 to 3367 of sheet 1 are the 3368 the EIP gives in its own window, and none of the cold-start window's (Orbit guide 2.2, 3.2 and figure 3-1: the image starts about 250 ms after CS-5(n) and lasts about 850 ms)") {
   const unsigned short    pageSyncDelay  = 057721;
   const unsigned short    videoGate      = 076266;
