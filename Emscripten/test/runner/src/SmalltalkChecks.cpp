@@ -33,15 +33,18 @@ void SmalltalkChecks::addTo(CheckList& checks) const {
 }
 
 JSON SmalltalkChecks::loadSmalltalk80(const App& app, const std::string& command, long long cycle) {
-  app.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  const bool executive = app.runsPastTheExecutive() && app.blackPoints(App::BANNER) > 0;
   app.page().click("#altoScreen0");
   app.typeOnTheAlto(KeyCodes::typing(command));
-  app.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(cycle), ST80_TIMEOUT_MILLIS);
-  return app.page().evaluate(SMALLTALK_80_STATE, JSON::object({ { "top", BELOW_SMALLTALK_80.top }, { "bottom", BELOW_SMALLTALK_80.bottom } }));
+  const bool ended = app.page().waitedForFunction("cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0", JSON(cycle), ST80_TIMEOUT_MILLIS);
+  JSON       state = app.page().evaluate(SMALLTALK_80_STATE, JSON::object({ { "top", BELOW_SMALLTALK_80.top }, { "bottom", BELOW_SMALLTALK_80.bottom } }));
+  state.set("executive", executive);
+  state.set("ended", ended);
+  return state;
 }
 
 bool SmalltalkChecks::doesNotRunSmalltalk80(const JSON& loaded) {
-  return !loaded["smalltalk80"].asBoolean();
+  return loaded["executive"].asBoolean() && loaded["ended"].asBoolean() && !loaded["smalltalk80"].asBoolean();
 }
 
 void SmalltalkChecks::testAppRunsSmalltalk80WithThe3KControlRAM(Report& report) const {
