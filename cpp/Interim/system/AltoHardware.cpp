@@ -80,12 +80,8 @@ void AltoHardware::loadPack(DiskUnit unit, DiskPack* pack) {
   _diskController.loadPack(unit, pack);
 }
 
-bool AltoHardware::hasTridentBoard() const {
-  return _boards.hasTrident();
-}
-
-bool AltoHardware::hasOrbitBoard() const {
-  return _boards.hasOrbit();
+bool AltoHardware::lacksBoardOf(Task task) const {
+  return (TridentBoard::hasTask(task) && !_boards.hasTrident()) || (OrbitBoard::hasTask(task) && !_boards.hasOrbit());
 }
 
 void AltoHardware::loadTridentPack(int drive, DiskPack* pack) {

@@ -84,9 +84,7 @@ public:
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 
-  bool hasTridentBoard() const;
-
-  bool hasOrbitBoard() const;
+  bool lacksBoardOf(Task task) const;
 
   void loadTridentPack(int drive, DiskPack* pack);
 

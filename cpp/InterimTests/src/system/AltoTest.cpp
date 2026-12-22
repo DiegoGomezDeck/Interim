@@ -130,8 +130,8 @@ TEST_CASE("Alto runs with the Orbit board only when it is given one") {
   const AltoRig rig;
   Alto          standard  = rig.alto();
   Alto          withOrbit = rig.altoWithOrbit();
-  CHECK_FALSE(standard.machine()->hasOrbitBoard());
-  CHECK(withOrbit.machine()->hasOrbitBoard());
+  CHECK(standard.machine()->lacksBoardOf(Task::ORBIT));
+  CHECK_FALSE(withOrbit.machine()->lacksBoardOf(Task::ORBIT));
 }
 
 static const unsigned int F1_TASK       = 2u << 16;

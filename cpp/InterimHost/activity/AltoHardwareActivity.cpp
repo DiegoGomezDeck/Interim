@@ -1,7 +1,6 @@
 #include "AltoHardwareActivity.hpp"
 
 #include "activity/TaskTitle.hpp"
-#include "cpu/MicrocodeNames.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "microcode/Tasks.hpp"
 
@@ -84,10 +83,7 @@ bool AltoHardwareActivity::isShown(Task task) const {
 }
 
 bool AltoHardwareActivity::hasBoardFor(Task task) const {
-  if (MicrocodeNames::isTrident(task)) {
-    return _alto->hasTridentBoard();
-  }
-  return task == Task::ORBIT ? _alto->hasOrbitBoard() : TaskTitle::isNamed(task);
+  return TaskTitle::isNamed(task) && !_alto->lacksBoardOf(task);
 }
 
 int AltoHardwareActivity::emulatorMPC() const {

@@ -259,6 +259,30 @@ static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u <<
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            TRIDENT_START_CYCLES = 12;
 
+TEST_CASE("AltoHardware without the Trident controller lacks the board of tasks 3 and 17, and without the Orbit the board of task 1: every other task needs no optional board") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  const AltoHardware                  standard = rig.alto();
+  CHECK(standard.lacksBoardOf(Task::TRIDENT_OUTPUT));
+  CHECK(standard.lacksBoardOf(Task::TRIDENT_INPUT));
+  CHECK(standard.lacksBoardOf(Task::ORBIT));
+  CHECK_FALSE(standard.lacksBoardOf(Task::EMULATOR));
+  CHECK_FALSE(standard.lacksBoardOf(Task::KSEC));
+}
+
+TEST_CASE("AltoHardware with a Trident controller or an Orbit lacks only the board it was not built with") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardwareRig                     orbitRig(&microcode);
+  const AltoHardware                  withTrident = rig.altoWithTrident();
+  const AltoHardware                  withOrbit   = orbitRig.altoWithOrbit();
+  CHECK_FALSE(withTrident.lacksBoardOf(Task::TRIDENT_OUTPUT));
+  CHECK_FALSE(withTrident.lacksBoardOf(Task::TRIDENT_INPUT));
+  CHECK(withTrident.lacksBoardOf(Task::ORBIT));
+  CHECK(withOrbit.lacksBoardOf(Task::TRIDENT_OUTPUT));
+  CHECK_FALSE(withOrbit.lacksBoardOf(Task::ORBIT));
+}
+
 TEST_CASE("AltoHardware built with a Trident board: the emulator's STARTF with AC0 40B wakes task 3, RAM-related by the backpanel wiring, whose _SLOCATION reads S and whose L<- loads M (Trident memo section 4; manual 8.1)") {
   const unsigned short                    word = 0123456;
   const TridentMicroInstructionMemoryFake microcode(L_FROM_S5_AT_3);

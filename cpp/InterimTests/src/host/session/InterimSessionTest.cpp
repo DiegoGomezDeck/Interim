@@ -135,7 +135,7 @@ TEST_CASE("InterimSession runs an Alto with the Orbit board it is given, and sta
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
   InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::withOrbit(), &host);
-  CHECK(session.machine()->hasOrbitBoard());
+  CHECK_FALSE(session.machine()->lacksBoardOf(Task::ORBIT));
   CHECK(session.printTray().pages() == 0);
 }
 

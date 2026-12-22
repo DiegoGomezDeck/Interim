@@ -57,7 +57,7 @@ TEST_CASE("RunSession of a run without Trident drives runs an Alto without the T
   std::ostringstream   out;
   ConsoleSessionHost   host(out);
   RunSession           running(run, &proms, RESTRICTED, &host);
-  CHECK_FALSE(running.session()->machine()->hasTridentBoard());
+  CHECK(running.session()->machine()->lacksBoardOf(Task::TRIDENT_OUTPUT));
 }
 
 static bool hasOrbitBoard(const std::string& json) {
@@ -65,7 +65,7 @@ static bool hasOrbitBoard(const std::string& json) {
   std::ostringstream   out;
   ConsoleSessionHost   host(out);
   RunSession           running(RunJSON::read("printed.json", json), &proms, RESTRICTED, &host);
-  return running.session()->machine()->hasOrbitBoard();
+  return !running.session()->machine()->lacksBoardOf(Task::ORBIT);
 }
 
 TEST_CASE("RunSession of a run that prints on the Dover runs an Alto with the Orbit board") {
