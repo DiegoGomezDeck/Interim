@@ -175,32 +175,32 @@ void TTLROSAdapter::addEventsTo(ScheduledEvents* events) {
 }
 
 void TTLROSAdapter::saveTo(SnapshotWriter* writer) const {
-  writer->writeWord(_lastCommand);
-  writer->writeBool(_bufferUnderflow);
-  writer->writeBool(_packetsOK);
-  writer->writeInt(_scales);
-  writer->writeInt(_bitClock);
-  writer->writeInt(_motorSpeed);
-  writer->writeInt(_lineSyncDelay);
-  writer->writeInt(_pageSyncDelay);
-  writer->writeInt(_videoGate);
-  writer->writeInt(_scanLine);
-  writer->writeInt(_videoLine);
-  writer->writeWord(_lastData);
+  writer->writeWord("lastCommand", _lastCommand);
+  writer->writeBool("bufferUnderflow", _bufferUnderflow);
+  writer->writeBool("packetsOK", _packetsOK);
+  writer->writeInt("scales", _scales);
+  writer->writeInt("bitClock", _bitClock);
+  writer->writeInt("motorSpeed", _motorSpeed);
+  writer->writeInt("lineSyncDelay", _lineSyncDelay);
+  writer->writeInt("pageSyncDelay", _pageSyncDelay);
+  writer->writeInt("videoGate", _videoGate);
+  writer->writeInt("scanLine", _scanLine);
+  writer->writeInt("videoLine", _videoLine);
+  writer->writeWord("lastData", _lastData);
 }
 
 void TTLROSAdapter::restoreFrom(SnapshotReader* reader) {
-  _lastCommand     = reader->readWord();
-  _bufferUnderflow = reader->readBool();
-  _packetsOK       = reader->readBool();
-  _scales          = reader->readInt();
-  _bitClock        = reader->readInt();
-  _motorSpeed      = reader->readInt();
-  _lineSyncDelay   = reader->readInt();
-  _pageSyncDelay   = reader->readInt();
-  _videoGate       = reader->readInt();
-  _scanLine        = reader->readInt();
-  _videoLine       = reader->readInt();
-  _lastData        = reader->readWord();
+  _lastCommand     = reader->readWord("lastCommand", _lastCommand);
+  _bufferUnderflow = reader->readBool("bufferUnderflow", _bufferUnderflow);
+  _packetsOK       = reader->readBool("packetsOK", _packetsOK);
+  _scales          = reader->readInt("scales", _scales);
+  _bitClock        = reader->readInt("bitClock", _bitClock);
+  _motorSpeed      = reader->readInt("motorSpeed", _motorSpeed);
+  _lineSyncDelay   = reader->readInt("lineSyncDelay", _lineSyncDelay);
+  _pageSyncDelay   = reader->readInt("pageSyncDelay", _pageSyncDelay);
+  _videoGate       = reader->readInt("videoGate", _videoGate);
+  _scanLine        = reader->readInt("scanLine", _scanLine);
+  _videoLine       = reader->readInt("videoLine", _videoLine);
+  _lastData        = reader->readWord("lastData", _lastData);
   _lineSync.connect(this);
 }

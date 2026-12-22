@@ -150,30 +150,30 @@ void DoverEngine::holdPage() {
 }
 
 void DoverEngine::saveTo(SnapshotWriter* writer) const {
-  writer->writeInt(stateNumber());
-  writer->writeInt(_externalCommand1);
-  writer->writeBool(_printMode);
-  writer->writeInt(_scanLine);
-  writer->writeBool(_sheetRequested);
-  writer->writeBool(_countH);
-  writer->writeInt(_runoutCycles);
-  writer->writeBool(_videoOn);
-  writer->writeBool(_cycleEnded);
-  writer->writeBool(_cycleFedSheet);
+  writer->writeInt("state", stateNumber());
+  writer->writeInt("externalCommand1", _externalCommand1);
+  writer->writeBool("printMode", _printMode);
+  writer->writeInt("scanLine", _scanLine);
+  writer->writeBool("sheetRequested", _sheetRequested);
+  writer->writeBool("countH", _countH);
+  writer->writeInt("runoutCycles", _runoutCycles);
+  writer->writeBool("videoOn", _videoOn);
+  writer->writeBool("cycleEnded", _cycleEnded);
+  writer->writeBool("cycleFedSheet", _cycleFedSheet);
   savePageTo(writer);
 }
 
 void DoverEngine::restoreFrom(SnapshotReader* reader) {
-  _state            = _states[reader->readInt()];
-  _externalCommand1 = reader->readInt();
-  _printMode        = reader->readBool();
-  _scanLine         = reader->readInt();
-  _sheetRequested   = reader->readBool();
-  _countH           = reader->readBool();
-  _runoutCycles     = reader->readInt();
-  _videoOn          = reader->readBool();
-  _cycleEnded       = reader->readBool();
-  _cycleFedSheet    = reader->readBool();
+  _state            = _states[reader->readInt("state", stateNumber())];
+  _externalCommand1 = reader->readInt("externalCommand1", _externalCommand1);
+  _printMode        = reader->readBool("printMode", _printMode);
+  _scanLine         = reader->readInt("scanLine", _scanLine);
+  _sheetRequested   = reader->readBool("sheetRequested", _sheetRequested);
+  _countH           = reader->readBool("countH", _countH);
+  _runoutCycles     = reader->readInt("runoutCycles", _runoutCycles);
+  _videoOn          = reader->readBool("videoOn", _videoOn);
+  _cycleEnded       = reader->readBool("cycleEnded", _cycleEnded);
+  _cycleFedSheet    = reader->readBool("cycleFedSheet", _cycleFedSheet);
   restorePageFrom(reader);
 }
 
@@ -186,16 +186,20 @@ int DoverEngine::stateNumber() const {
 }
 
 void DoverEngine::savePageTo(SnapshotWriter* writer) const {
-  writer->writeBool(holdsPage());
+  writer->writeBool("holdsPage", holdsPage());
   if (holdsPage()) {
+    writer->openSection("page");
     _page->saveTo(writer);
+    writer->closeSection();
   }
 }
 
 void DoverEngine::restorePageFrom(SnapshotReader* reader) {
-  if (reader->readBool()) {
+  if (reader->readBool("holdsPage", holdsPage())) {
     holdPage();
+    reader->openSection("page");
     _page->restoreFrom(reader);
+    reader->closeSection();
   } else {
     delete _page;
     _page = NULL;

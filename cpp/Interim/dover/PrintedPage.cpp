@@ -30,15 +30,19 @@ void PrintedPage::setBitsPerInch(int bitsPerInch) {
 }
 
 void PrintedPage::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("words");
   for (int index = 0; index < WORDS; index++) {
-    writer->writeWord(_words[index]);
+    writer->appendWord(_words[index]);
   }
-  writer->writeInt(_bitsPerInch);
+  writer->closeBlock();
+  writer->writeInt("bitsPerInch", _bitsPerInch);
 }
 
 void PrintedPage::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("words", WORDS);
   for (int index = 0; index < WORDS; index++) {
-    _words[index] = reader->readWord();
+    _words[index] = reader->nextWord(_words[index]);
   }
-  _bitsPerInch = reader->readInt();
+  reader->closeBlock();
+  _bitsPerInch = reader->readInt("bitsPerInch", _bitsPerInch);
 }

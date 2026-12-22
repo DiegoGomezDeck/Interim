@@ -26,13 +26,17 @@ void BandBuffer::setBit(int x, int y, bool bit) {
 }
 
 void BandBuffer::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("words");
   for (int word = 0; word < WORDS; word++) {
-    writer->writeWord(_words[word]);
+    writer->appendWord(_words[word]);
   }
+  writer->closeBlock();
 }
 
 void BandBuffer::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("words", WORDS);
   for (int word = 0; word < WORDS; word++) {
-    _words[word] = reader->readWord();
+    _words[word] = reader->nextWord(_words[word]);
   }
+  reader->closeBlock();
 }

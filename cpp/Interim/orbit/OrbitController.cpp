@@ -244,63 +244,75 @@ void OrbitController::addEventsTo(ScheduledEvents* events) {
 }
 
 void OrbitController::saveTo(SnapshotWriter* writer) const {
-  writer->writeBool(_run);
-  writer->writeBool(_refresh);
-  writer->writeBool(_iacs);
-  writer->writeBool(_goAway);
-  writer->writeBool(_slotTake);
-  writer->writeInt(_statusAddress);
-  writer->writeInt(_fa);
+  writer->writeBool("RUN", _run);
+  writer->writeBool("REFRESH", _refresh);
+  writer->writeBool("IACS", _iacs);
+  writer->writeBool("GOAWAY", _goAway);
+  writer->writeBool("SLOTTAKE", _slotTake);
+  writer->writeInt("statusAddress", _statusAddress);
+  writer->writeInt("FA", _fa);
+  writer->openSection("band buffer A");
   _bufferA.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("band buffer B");
   _bufferB.saveTo(writer);
-  writer->writeBool(_image == &_bufferB);
-  writer->writeBool(_incon);
-  writer->writeBool(_behind);
-  writer->writeInt(_outputX);
-  writer->writeInt(_outputWord);
-  writer->writeWord(_rob);
+  writer->closeSection();
+  writer->writeBool("imagesInBufferB", _image == &_bufferB);
+  writer->writeBool("INCON", _incon);
+  writer->writeBool("BEHIND", _behind);
+  writer->writeInt("outputX", _outputX);
+  writer->writeInt("outputWord", _outputWord);
+  writer->writeWord("ROB", _rob);
+  writer->openBlock("INK");
   for (int x = 0; x < BandBuffer::SCANLINES; x++) {
-    writer->writeWord(_ink[x]);
+    writer->appendWord(_ink[x]);
   }
-  writer->writeInt(_x);
-  writer->writeInt(_y);
-  writer->writeInt(_height);
-  writer->writeInt(_dbc);
-  writer->writeInt(_width);
-  writer->writeBool(_firstFontWord);
-  writer->writeInt(_characterX);
-  writer->writeInt(_characterY);
-  writer->writeInt(_bitsMerged);
+  writer->closeBlock();
+  writer->writeInt("x", _x);
+  writer->writeInt("y", _y);
+  writer->writeInt("height", _height);
+  writer->writeInt("DBC", _dbc);
+  writer->writeInt("width", _width);
+  writer->writeBool("firstFontWord", _firstFontWord);
+  writer->writeInt("characterX", _characterX);
+  writer->writeInt("characterY", _characterY);
+  writer->writeInt("bitsMerged", _bitsMerged);
 }
 
 void OrbitController::restoreFrom(SnapshotReader* reader) {
-  _run           = reader->readBool();
-  _refresh       = reader->readBool();
-  _iacs          = reader->readBool();
-  _goAway        = reader->readBool();
-  _slotTake      = reader->readBool();
-  _statusAddress = reader->readInt();
-  _fa            = reader->readInt();
+  _run           = reader->readBool("RUN", _run);
+  _refresh       = reader->readBool("REFRESH", _refresh);
+  _iacs          = reader->readBool("IACS", _iacs);
+  _goAway        = reader->readBool("GOAWAY", _goAway);
+  _slotTake      = reader->readBool("SLOTTAKE", _slotTake);
+  _statusAddress = reader->readInt("statusAddress", _statusAddress);
+  _fa            = reader->readInt("FA", _fa);
+  reader->openSection("band buffer A");
   _bufferA.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("band buffer B");
   _bufferB.restoreFrom(reader);
-  restoreBuffers(reader->readBool());
-  _incon      = reader->readBool();
-  _behind     = reader->readBool();
-  _outputX    = reader->readInt();
-  _outputWord = reader->readInt();
-  _rob        = reader->readWord();
+  reader->closeSection();
+  restoreBuffers(reader->readBool("imagesInBufferB", _image == &_bufferB));
+  _incon      = reader->readBool("INCON", _incon);
+  _behind     = reader->readBool("BEHIND", _behind);
+  _outputX    = reader->readInt("outputX", _outputX);
+  _outputWord = reader->readInt("outputWord", _outputWord);
+  _rob        = reader->readWord("ROB", _rob);
+  reader->openBlock("INK", BandBuffer::SCANLINES);
   for (int x = 0; x < BandBuffer::SCANLINES; x++) {
-    _ink[x] = reader->readWord();
+    _ink[x] = reader->nextWord(_ink[x]);
   }
-  _x             = reader->readInt();
-  _y             = reader->readInt();
-  _height        = reader->readInt();
-  _dbc           = reader->readInt();
-  _width         = reader->readInt();
-  _firstFontWord = reader->readBool();
-  _characterX    = reader->readInt();
-  _characterY    = reader->readInt();
-  _bitsMerged    = reader->readInt();
+  reader->closeBlock();
+  _x             = reader->readInt("x", _x);
+  _y             = reader->readInt("y", _y);
+  _height        = reader->readInt("height", _height);
+  _dbc           = reader->readInt("DBC", _dbc);
+  _width         = reader->readInt("width", _width);
+  _firstFontWord = reader->readBool("firstFontWord", _firstFontWord);
+  _characterX    = reader->readInt("characterX", _characterX);
+  _characterY    = reader->readInt("characterY", _characterY);
+  _bitsMerged    = reader->readInt("bitsMerged", _bitsMerged);
   _refreshTimer.connect(this);
 }
 
