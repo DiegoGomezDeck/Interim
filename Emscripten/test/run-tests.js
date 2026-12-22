@@ -297,17 +297,6 @@ async function checkActivityPanel(report, page) {
   report.check('app: the activity panel keeps each changing number (task cycles, emulator MPC, Nova PC, DP0\'s cylinder, head and sector, DAC samples) one width, so the labels and numbers after it do not shift', ['emulator', 'KSEC', 'activityMPC', 'activityPC', 'dp0Place', 'activityDAC'].every(key => seen.widths[key] !== undefined) && Object.values(seen.widths).every(widths => widths.length === 1), JSON.stringify(seen.widths));
 }
 
-async function testAppShowsAnIdleActivityPanel(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [WITHOUT_PROMS]);
-  const panel = await page.evaluate(() => {
-    const element = document.getElementById('altoActivity');
-    return element === null ? null : { note: element.textContent.includes('emulator aid'), state: document.getElementById('activityState').textContent };
-  });
-  report.check('app: shows a hardware activity panel idle while no Alto runs, as when the PROMs cannot be fetched, marked as an emulator aid that a real Alto does not have', panel !== null && panel.note && panel.state === 'Idle', JSON.stringify(panel));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function audioContexts(page) {
   return page.evaluate(() => window.interimAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime })));
 }
@@ -1839,57 +1828,8 @@ async function testAppTypesTheCommandOnTheAlto(report, browser, origin) {
   await context.close();
 }
 
-async function testAppShowsThePackOfEachDrive(report, browser, origin) {
-  const twoDrives = { name: 'Two drives', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: 'contralto2/Disks/games.dsk' };
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/two-drives.json', [WITHOUT_PROMS, ['**/runs/two-drives.json', servedRun(twoDrives)]]);
-  await statusOnceSettled(page);
-  const run = await page.textContent('#altoRun');
-  report.check('app: a run with no system is the Alto II XM, and with no controlRAM has the Alto II\'s standard 1K control RAM', run === 'Two drives, Alto II XM, 1K control RAM', JSON.stringify(run));
-  const shown = await drives(page);
-  report.check('app: shows each drive, Drive 0 and Drive 1, with the pack its run names and a From my computer… button',
-        JSON.stringify(shown) === JSON.stringify([{ label: 'Drive 0', pack: 'contralto2/Disks/xmsmall.dsk', choose: 'From my computer…' }, { label: 'Drive 1', pack: 'contralto2/Disks/games.dsk', choose: 'From my computer…' }]), JSON.stringify(shown));
-  const pickers = await page.evaluate(() => ['altoPROMs', 'altoDisk', 'altoStart', 'altoDrive0', 'altoDrive1'].filter(id => document.getElementById(id) !== null).concat(Array.from(document.querySelectorAll('select:not(#altoCommand)')).map(select => select.id)));
-  report.check('app: has no PROM file picker, no disk file picker, no Start button and no dropdown of server packs: the URL names what the Alto runs and it starts by itself', pickers.length === 0, JSON.stringify(pickers));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function urlParameters(page) {
   return page.evaluate(() => ({ parameters: Array.from(new URLSearchParams(location.search).entries()).sort().map(entry => entry.join('=')).join('&'), history: history.length }));
-}
-
-function controlPlaces() {
-  const box     = element => element.getBoundingClientRect();
-  const header  = document.querySelector('header');
-  const inside  = (container, ids) => ids.every(id => container !== null && container.contains(document.getElementById(id)));
-  const drives  = [0, 1].map(unit => {
-    const group = document.getElementById('altoPack' + unit).closest('.drive');
-    return group !== null && group.querySelector('.label').textContent === 'Drive ' + unit && inside(group, ['altoChoose' + unit, 'altoDownload' + unit]);
-  });
-  const screen  = box(document.getElementById('altoScreen'));
-  const panel   = document.querySelector('aside');
-  return {
-    header:        inside(header, ['altoRuns', 'altoRun', 'altoOpenRun', 'altoScreenshot']),
-    drives,
-    drivesInPanel: inside(panel, ['altoPack0', 'altoPack1', 'altoStatus', 'altoMouseHelp']),
-    panelBeside:   panel !== null && box(panel).left >= screen.right && box(panel).top < screen.bottom,
-    screenBelow:   header !== null && screen.top >= box(header).bottom,
-    overflows:     document.documentElement.scrollWidth > window.innerWidth
-  };
-}
-
-async function testAppGroupsItsControls(report, browser, origin) {
-  const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
-  const page    = await context.newPage();
-  const log     = watch(page);
-  await page.route(...WITHOUT_PROMS);
-  await page.goto(origin + '/app/alto.html' + XMSMALL_RUN);
-  await statusOnceSettled(page);
-  const places = await page.evaluate(controlPlaces);
-  report.check('app: a header holds Runs…, the run and its control RAM, Open run… and Screenshot; a panel beside the screen holds each drive, its pack, From my computer… and Download pack grouped under Drive 0 and Drive 1, the status and the mouse help; the screen sits under the header, with no sideways scrolling',
-        JSON.stringify(places) === JSON.stringify({ header: true, drives: [true, true], drivesInPanel: true, panelBeside: true, screenBelow: true, overflows: false }), JSON.stringify(places));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 const IPHONE_15_PORTRAIT  = { name: 'iPhone 15 portrait', viewport: { width: 393, height: 659 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
@@ -1897,7 +1837,6 @@ const IPHONE_15_LANDSCAPE = { name: 'iPhone 15 landscape', viewport: { width: 73
 const IPHONE_8_PORTRAIT   = { name: 'iPhone 8 portrait', viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const DESKTOP_WINDOW      = { name: 'desktop', viewport: { width: 1440, height: 900 } };
 const PHONES              = [IPHONE_15_PORTRAIT, IPHONE_15_LANDSCAPE, IPHONE_8_PORTRAIT];
-const SHORT_WINDOW        = { name: '734x343 window', viewport: { width: 734, height: 343 } };
 
 function contextOptionsOf(device) {
   const { name, ...options } = device;
@@ -1916,173 +1855,11 @@ async function openAppOn(browser, origin, device, query, routes) {
   return { context, page, log };
 }
 
-function screenFit(window) {
-  const screen   = document.getElementById('altoScreen');
-  const box      = screen.getBoundingClientRect();
-  const masthead = document.querySelector('.masthead').getBoundingClientRect();
-  return {
-    backing:       screen.width + 'x' + screen.height,
-    shown:         Math.round(box.width) + 'x' + Math.round(box.height),
-    ratioKept:     Math.abs(box.width * 808 - box.height * 606) <= 808,
-    atMostFull:    box.width <= 606 && box.height <= 808,
-    fitsTheWidth:  box.left >= 0 && box.right <= window.width,
-    fitsTheHeight: box.height <= window.height - masthead.height,
-    activity:      Math.round(document.getElementById('altoActivity').getBoundingClientRect().width),
-    pageWidth:     document.documentElement.scrollWidth,
-    overflows:     document.documentElement.scrollWidth > window.width
-  };
-}
-
-function fitsThePhone(fit) {
-  return fit.backing === '606x808' && fit.ratioKept && fit.atMostFull && fit.fitsTheWidth && fit.fitsTheHeight && !fit.overflows;
-}
-
-async function testAppFitsTheScreenInAPhoneWindow(report, browser, origin) {
-  for (const phone of PHONES) {
-    const { context, page, log } = await openAppOn(browser, origin, phone, XMSMALL_RUN, [WITHOUT_PROMS]);
-    await statusOnceSettled(page);
-    const fit = await page.evaluate(screenFit, phone.viewport);
-    report.check('app: on an ' + phone.name + ' window the Alto screen shrinks to fit the width and, below the masthead, the height of the window, in the 606:808 of the Alto, its canvas still 606x808, with no sideways scrolling',
-          fitsThePhone(fit), JSON.stringify(fit));
-    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-    await context.close();
-  }
-}
-
-async function testAppShowsTheScreenAtItsFullSizeOnTheDesktop(report, browser, origin) {
-  const { context, page, log } = await openAppOn(browser, origin, DESKTOP_WINDOW, XMSMALL_RUN, [WITHOUT_PROMS]);
-  await statusOnceSettled(page);
-  const fit = await page.evaluate(screenFit, DESKTOP_WINDOW.viewport);
-  report.check('app: on a 1440x900 desktop window the Alto screen and the hardware activity panel keep their full 606 px width, the screen 606x808',
-        fit.backing === '606x808' && fit.shown === '606x808' && fit.activity === 606 && !fit.overflows, JSON.stringify(fit));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function scrolledAndFocused(page) {
   return page.evaluate(() => ({ scrollY: Math.round(window.scrollY), focused: document.activeElement.id }));
 }
 
-async function testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: keeps the masthead in view when the Alto takes the keyboard (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const run = Object.assign(runWith(null, null), { commands: [{ label: 'List the files', text: '?' }] });
-  const { context, page, log } = await openAppOn(browser, origin, SHORT_WINDOW, '?run=runs/listing.json', [['**/runs/listing.json', servedRun(run)]]);
-  const status  = await statusOnceSettled(page);
-  const started = await scrolledAndFocused(page);
-  report.check('app: on a 734x343 window the Alto takes the keyboard when it starts without scrolling the page, so the masthead stays in view',
-        status.startsWith('Running.') && JSON.stringify(started) === JSON.stringify({ scrollY: 0, focused: 'altoScreen' }), JSON.stringify({ status, started }));
-  await page.evaluate(() => document.getElementById('altoTypeCommand').scrollIntoView({ block: 'end' }));
-  const before = await scrolledAndFocused(page);
-  await page.click('#altoTypeCommand');
-  const typed  = await scrolledAndFocused(page);
-  report.check('app: on a 734x343 window the button Type gives the Alto the keyboard without scrolling the page',
-        before.scrollY > 0 && typed.scrollY === before.scrollY && typed.focused === 'altoScreen', JSON.stringify({ before, typed }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 const TAP_TARGET_PIXELS = 44;
-const UNZOOMED_FONT_PIXELS = 16;
-const HELPED_RUN = { name: 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall)', description: 'Alto OS Executive with Smalltalk-76', help: 'Type `resume xmsmall.boot` to start Smalltalk-76.', drive0: null, commands: TWO_COMMANDS };
-const HELPED_RUN_ROUTE = ['**/runs/helped.json', servedRun(HELPED_RUN)];
-
-function mastheadLine() {
-  const shown    = element => element.getClientRects().length > 0;
-  const masthead = document.querySelector('.masthead');
-  const boxes    = Array.from(masthead.children).filter(shown).map(child => child.getBoundingClientRect());
-  const run      = getComputedStyle(document.getElementById('altoRun'));
-  return {
-    oneLine:   boxes.every(box => box.top < boxes[0].bottom && box.bottom > boxes[0].top),
-    fits:      masthead.scrollWidth <= masthead.clientWidth,
-    ellipsis:  run.textOverflow === 'ellipsis' && run.whiteSpace === 'nowrap' && run.overflow === 'hidden',
-    shownName: document.getElementById('altoRun').innerText
-  };
-}
-
-async function testAppShowsAOneLineMastheadOnAPhone(report, browser, origin) {
-  for (const phone of PHONES) {
-    const { context, page, log } = await openAppOn(browser, origin, phone, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
-    await statusOnceSettled(page);
-    const line = await page.evaluate(mastheadLine);
-    report.check('app: on an ' + phone.name + ' window the masthead is one line that fits the page, the run shown by its name alone, cut with an ellipsis when too long',
-          line.oneLine && line.fits && line.ellipsis && line.shownName === HELPED_RUN.name, JSON.stringify(line));
-    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-    await context.close();
-  }
-}
-
-async function testAppShowsTheWholeRunNameOnTheDesktop(report, browser, origin) {
-  const { context, page, log } = await openAppOn(browser, origin, DESKTOP_WINDOW, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
-  await statusOnceSettled(page);
-  const line = await page.evaluate(mastheadLine);
-  report.check('app: on a 1440x900 desktop window the masthead is one line showing the name of the run, its Alto and its control RAM',
-        line.oneLine && line.shownName === HELPED_RUN.name + ', Alto II XM, 1K control RAM', JSON.stringify(line));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-function helpShown() {
-  const shown   = element => element !== null && element.checkVisibility();
-  const summary = document.querySelector('#altoRunInfo summary');
-  return { help: shown(document.getElementById('altoHelp')), summary: shown(summary) ? summary.textContent : null, summaryHeight: shown(summary) ? Math.round(summary.getBoundingClientRect().height) : 0 };
-}
-
-async function testAppFoldsTheHelpOfTheRunOnAPhone(report, browser, origin) {
-  for (const phone of PHONES) {
-    const { context, page, log } = await openAppOn(browser, origin, phone, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
-    await statusOnceSettled(page);
-    const folded = await page.evaluate(helpShown);
-    const opened = folded.summary === null ? folded : await page.click('#altoRunInfo summary').then(() => page.evaluate(helpShown));
-    report.check('app: on an ' + phone.name + ' window the help of the run is folded behind a Help disclosure, a tap target of at least ' + TAP_TARGET_PIXELS + ' px, that unfolds it',
-          !folded.help && folded.summary === 'Help' && folded.summaryHeight >= TAP_TARGET_PIXELS && opened.help, JSON.stringify({ folded, opened }));
-    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-    await context.close();
-  }
-}
-
-async function testAppShowsTheHelpOfTheRunUnfoldedOnTheDesktop(report, browser, origin) {
-  const { context, page, log } = await openAppOn(browser, origin, DESKTOP_WINDOW, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
-  await statusOnceSettled(page);
-  const shown = await page.evaluate(helpShown);
-  report.check('app: on a 1440x900 desktop window the help of the run shows beside its description, with no disclosure to unfold',
-        shown.help && shown.summary === null, JSON.stringify(shown));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-function touchControls(tapTargetPixels) {
-  const shown    = element => element.getClientRects().length > 0;
-  const controls = Array.from(document.querySelectorAll('button, .button, select, summary')).filter(shown);
-  return {
-    small:      controls.filter(control => control.getBoundingClientRect().height < tapTargetPixels).map(control => (control.id || control.textContent.trim()) + ' ' + Math.round(control.getBoundingClientRect().height)),
-    fontPixels: Array.from(document.querySelectorAll('select, input:not([hidden])')).filter(shown).map(field => parseFloat(getComputedStyle(field).fontSize)),
-    textSizeAdjust: getComputedStyle(document.documentElement).webkitTextSizeAdjust
-  };
-}
-
-function touchFriendly(controls) {
-  return controls.small.length === 0 && controls.fontPixels.every(pixels => pixels >= UNZOOMED_FONT_PIXELS) && controls.textSizeAdjust === '100%';
-}
-
-async function testEveryPageGivesAPhoneTouchSizedControls(report, browser, origin) {
-  for (const phone of PHONES) {
-    const { context, page, log } = await openAppOn(browser, origin, phone, '?run=runs/helped.json', [WITHOUT_PROMS, HELPED_RUN_ROUTE]);
-    await statusOnceSettled(page);
-    const run = await page.evaluate(touchControls, TAP_TARGET_PIXELS);
-    report.check('app: on an ' + phone.name + ' window every button, link button, disclosure and dropdown of alto.html is at least ' + TAP_TARGET_PIXELS + ' px tall, its dropdown text ' + UNZOOMED_FONT_PIXELS + ' px so iOS does not zoom in, and the page asks for no text size adjustment',
-          touchFriendly(run) && run.fontPixels.length === 1, JSON.stringify(run));
-    await page.goto(origin + '/app/');
-    await page.waitForFunction(() => document.querySelectorAll('#runs > li').length > 0, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-    const launcher = await page.evaluate(touchControls, TAP_TARGET_PIXELS);
-    report.check('app: on an ' + phone.name + ' window every button and link button of the launcher is at least ' + TAP_TARGET_PIXELS + ' px tall, and the page asks for no text size adjustment',
-          touchFriendly(launcher), JSON.stringify(launcher));
-    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-    await context.close();
-  }
-}
 
 const TOUCH_HELP_LINES = ['Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.', 'Tap: RED', 'Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu'];
 
@@ -2248,47 +2025,6 @@ async function testAppTakesAFingerAsATrackpad(report, browser, origin) {
   await context.close();
 }
 
-const MOUSE_HELP_LINES = ['Click the screen to capture the mouse; Esc releases it.', 'Left button: RED', 'Middle button or Option+click (Alt+click): YELLOW', 'Right button or two-finger click: BLUE'];
-
-async function testAppAlwaysShowsTheMouseHelp(report, browser, origin) {
-  const shown = [];
-  for (const query of ['', '?run=runs/plain.json', XMSMALL_RUN]) {
-    const { context, page, log } = await openApp(browser, origin, [], query, [WITHOUT_PROMS, ['**/runs/plain.json', servedRun({ name: 'Plain', drive0: null })]]);
-    await statusOnceSettled(page);
-    shown.push(await shownMouseHelp(page));
-    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-    await context.close();
-  }
-  report.check('app: always shows a mouse help, with no run, with a run with no help and with a run with help: click the screen to capture the mouse, Esc releases it, left RED, middle or Option+click (Alt+click) YELLOW, right or two-finger click BLUE',
-        shown.every(lines => JSON.stringify(lines) === JSON.stringify(MOUSE_HELP_LINES)), JSON.stringify(shown));
-}
-
-async function drivesDisabled(page) {
-  return page.evaluate(() => ['altoChoose0', 'altoChoose1', 'altoOpenRun'].map(id => document.getElementById(id) === null ? null : document.getElementById(id).disabled));
-}
-
-async function testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin) {
-  const context = await browser.newContext();
-  const page    = await context.newPage();
-  const log     = watch(page);
-  let releaseTheRuntime;
-  const runtimeHeld = new Promise(resolve => releaseTheRuntime = resolve);
-  await page.route('**/InterimAppEmscripten.js', async route => {
-    await runtimeHeld;
-    await route.continue();
-  });
-  await page.route(...WITHOUT_PROMS);
-  await page.goto(origin + APP_PAGE, { waitUntil: 'commit' });
-  await page.waitForSelector('#altoChoose1', { state: 'attached' });
-  const before = await drivesDisabled(page);
-  releaseTheRuntime();
-  await page.waitForFunction(() => window.interimReady === true);
-  const after = await drivesDisabled(page);
-  report.check('app: the drives cannot be changed nor a run opened until the runtime is ready, then they can', JSON.stringify(before) === '[true,true,true]' && JSON.stringify(after) === '[false,false,false]', JSON.stringify({ before, after }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 const COMMAND_KEYS = ['KeyC', 'KeyO', 'KeyP', 'KeyY', 'Space', 'KeyN', 'KeyE', 'KeyW', 'Period', 'KeyT', 'KeyX', 'KeyT', 'Space', 'ArrowLeft', 'Space', 'KeyU', 'KeyS', 'KeyE', 'KeyR', 'Period', 'KeyC', 'KeyM', 'Enter'];
 const COMMAND_LINE = 'new.txt _ user.cm\r';
 
@@ -2299,30 +2035,12 @@ async function downloadButtons(page) {
   }));
 }
 
-async function testAppCannotDownloadAPackWithNoAltoRunning(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [WITHOUT_PROMS]);
-  await statusOnceSettled(page);
-  const buttons = await downloadButtons(page);
-  report.check('app: each drive has a Download pack button, disabled while no Alto runs', JSON.stringify(buttons) === JSON.stringify([{ text: 'Download pack', disabled: true }, { text: 'Download pack', disabled: true }]), JSON.stringify(buttons));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function downloadedPack(page, unit) {
   await page.evaluate(() => document.exitPointerLock());
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoDownload' + unit)]);
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-download-')), download.suggestedFilename());
   await download.saveAs(file);
   return { name: download.suggestedFilename(), file, bytes: fs.readFileSync(file) };
-}
-
-async function testAppCannotTakeAScreenshotWithNoAltoRunning(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [WITHOUT_PROMS]);
-  await statusOnceSettled(page);
-  const button = await page.evaluate(() => { const screenshot = document.getElementById('altoScreenshot'); return screenshot === null ? null : { text: screenshot.textContent, disabled: screenshot.disabled }; });
-  report.check('app: has a Screenshot button, disabled while no Alto runs', JSON.stringify(button) === JSON.stringify({ text: 'Screenshot', disabled: true }), JSON.stringify(button));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 const PNG_SIGNATURE = '89504e470d0a1a0a';
@@ -2443,15 +2161,6 @@ async function testAppDownloadsThePackOfADrive(report, browser, origin) {
   const again    = await downloadedPack(page, 0);
   report.check('app: the downloaded pack, chosen From my computer…, boots past cycle ' + EXECUTIVE_CYCLE + ' with no halt and still holds the command line',
         rebooted && packText(again.bytes).includes(COMMAND_LINE), JSON.stringify({ rebooted, holds: packText(again.bytes).includes(COMMAND_LINE) }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function testAppLocksThePointerOnTheCanvas(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [recordPointerLockRequests]);
-  await page.click('#altoScreen');
-  const requests = await page.evaluate(() => window.interimPointerLockRequests);
-  report.check('app: a click on the canvas locks the pointer to it, so the Alto cursor reaches every edge', JSON.stringify(requests) === '["altoScreen"]', JSON.stringify(requests));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -3373,27 +3082,11 @@ function longChecks(browser, origin) {
 
 function independentChecks(browser, origin, long) {
   return [
-    report => testAppShowsThePackOfEachDrive(report, browser, origin),
-    report => testAppGroupsItsControls(report, browser, origin),
-    report => testAppFitsTheScreenInAPhoneWindow(report, browser, origin),
-    report => testAppShowsTheScreenAtItsFullSizeOnTheDesktop(report, browser, origin),
-    report => testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(report, browser, origin),
-    report => testAppShowsAOneLineMastheadOnAPhone(report, browser, origin),
-    report => testAppShowsTheWholeRunNameOnTheDesktop(report, browser, origin),
-    report => testAppFoldsTheHelpOfTheRunOnAPhone(report, browser, origin),
-    report => testAppShowsTheHelpOfTheRunUnfoldedOnTheDesktop(report, browser, origin),
-    report => testEveryPageGivesAPhoneTouchSizedControls(report, browser, origin),
-    report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
     report => testAppShowsATouchScreenHowAFingerIsTheMouse(report, browser, origin),
     report => testAppTakesAFingerAsATrackpad(report, browser, origin),
     report => testAppShowsTheMouseButtonsOnATouchScreen(report, browser, origin),
     report => testAppShowsNoMouseButtonsOnTheDesktop(report, browser, origin),
     report => testAppHoldsAMouseButtonWhileAnotherFingerDrags(report, browser, origin),
-    report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
-    report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
-    report => testAppShowsAnIdleActivityPanel(report, browser, origin),
-    report => testAppCannotDownloadAPackWithNoAltoRunning(report, browser, origin),
-    report => testAppCannotTakeAScreenshotWithNoAltoRunning(report, browser, origin),
     report => testAppBootsXMSMALL(report, browser, origin),
     report => testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin),
     report => testAppTypesTheTextPastedWithTheShortcut(report, browser, origin),

@@ -4,9 +4,16 @@
 #include "JSON.hpp"
 
 #include <string>
+#include <vector>
 
 
 class Device {
+public:
+  static const Device              IPHONE_15_PORTRAIT;
+  static const std::vector<Device> PHONES;
+  static const Device              DESKTOP_WINDOW;
+  static const int                 TAP_TARGET_PIXELS = 44;
+
 private:
   std::string _name;
   int         _width;

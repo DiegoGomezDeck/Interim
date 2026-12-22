@@ -1,6 +1,10 @@
 #include "Device.hpp"
 
 
+const Device              Device::IPHONE_15_PORTRAIT = Device("iPhone 15 portrait", 393, 659, 3, true);
+const std::vector<Device> Device::PHONES             = { IPHONE_15_PORTRAIT, Device("iPhone 15 landscape", 734, 343, 3, true), Device("iPhone 8 portrait", 375, 667, 2, true) };
+const Device              Device::DESKTOP_WINDOW     = Device::window(1440, 900);
+
 Device::Device(const std::string& name, int width, int height, double scale, bool mobile) :
   _name(name),
   _width(width),

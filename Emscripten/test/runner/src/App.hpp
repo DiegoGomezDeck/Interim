@@ -46,6 +46,10 @@ public:
 
   std::string statusOnceSettled() const;
 
+  JSON shownMouseHelp() const;
+
+  JSON scrolledAndFocused() const;
+
   int inkOnTheScreen() const;
 
   int inkOnTheScreenOnceDrawn() const;

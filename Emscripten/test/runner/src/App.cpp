@@ -40,6 +40,14 @@ std::string App::statusOnceSettled() const {
   return _page->textContent("#altoStatus");
 }
 
+JSON App::shownMouseHelp() const {
+  return _page->evaluate("() => { const help = document.getElementById('altoMouseHelp'); return help === null ? null : Array.from(help.querySelectorAll('li, p')).filter(line => line.checkVisibility()).map(line => line.textContent); }");
+}
+
+JSON App::scrolledAndFocused() const {
+  return _page->evaluate("() => ({ scrollY: Math.round(window.scrollY), focused: document.activeElement.id })");
+}
+
 int App::inkOnTheScreen() const {
   const double height = _page->boundingBox("#altoScreen")["height"].asNumber();
   return blackPointsOfThePNG(_page->screenshotOf("#altoScreen"), { SCREEN_CORNER_ROWS, static_cast<int>(height) - SCREEN_CORNER_ROWS });
