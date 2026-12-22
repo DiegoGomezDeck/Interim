@@ -108,3 +108,67 @@ TEST_CASE("MouseHand adds a move to what is left of the one it is turning, and m
   CHECK(countOf(readEveryMRTWakeup(back, forth, HALF_FIELD_CYCLES), NO_MOTION) == HALF_FIELD_CYCLES / MRT_WAKEUP_CYCLES + 1);
   CHECK(countOf(readEveryMRTWakeup(added, more, HALF_FIELD_CYCLES), X_PLUS) == 4);
 }
+
+static int cyclesToTheNextTurn(MouseHand& hand, AIMMouse& mouse) {
+  int cycles = 0;
+  int code   = NO_MOTION;
+  while (code == NO_MOTION && cycles < HALF_FIELD_CYCLES) {
+    hand.elapse(1);
+    code = mouse.readMouse();
+    cycles++;
+  }
+  return cycles;
+}
+
+TEST_CASE("MouseHand keeps two MRT wakeups, 448 cycles, between two counts of an encoder when a move arrives just after the first of them") {
+  AIMMouse  mouse;
+  MouseHand hand(&mouse);
+  hand.move(200, 0);
+  cyclesToTheNextTurn(hand, mouse);
+  hand.move(200, 0);
+  CHECK(cyclesToTheNextTurn(hand, mouse) == SHORTEST_TURN);
+}
+
+TEST_CASE("MouseHand keeps those 448 cycles too when the count before the move was the last of the one before") {
+  AIMMouse  mouse;
+  MouseHand hand(&mouse);
+  hand.move(1, 0);
+  cyclesToTheNextTurn(hand, mouse);
+  hand.move(200, 0);
+  CHECK(cyclesToTheNextTurn(hand, mouse) == SHORTEST_TURN);
+}
+
+TEST_CASE("MouseHand keeps an MRT wakeup, 224 cycles, between the counts of the two encoders when a move of one arrives just after the other turned") {
+  AIMMouse  mouse;
+  MouseHand hand(&mouse);
+  hand.move(0, 200);
+  cyclesToTheNextTurn(hand, mouse);
+  hand.move(200, 0);
+  CHECK(cyclesToTheNextTurn(hand, mouse) == MRT_WAKEUP_CYCLES);
+}
+
+static std::vector<int> readWhileMovesArrive(MouseHand& hand, AIMMouse& mouse, int moves, int counts, int cyclesApart) {
+  const int        end = (moves + 6) * HALF_FIELD_CYCLES + moves * cyclesApart;
+  std::vector<int> codes;
+  for (int cycle = 0; cycle < end; cycle++) {
+    if (cycle % cyclesApart == 0 && cycle / cyclesApart < moves) {
+      hand.move(counts, counts);
+    }
+    hand.elapse(1);
+    if (cycle % MRT_WAKEUP_CYCLES == 0) {
+      codes.push_back(mouse.readMouse());
+    }
+  }
+  return codes;
+}
+
+TEST_CASE("MouseHand loses no count and makes no diagonal of moves that arrive while it still turns the ones before, at whatever cycle between two MRT reads") {
+  for (int cyclesApart = 101; cyclesApart < 60000; cyclesApart += 997) {
+    AIMMouse               mouse;
+    MouseHand              hand(&mouse);
+    const std::vector<int> codes = readWhileMovesArrive(hand, mouse, 10, 25, cyclesApart);
+    CAPTURE(cyclesApart);
+    CHECK(countOf(codes, X_PLUS) == 250);
+    CHECK(countOf(codes, Y_PLUS) == 250);
+  }
+}

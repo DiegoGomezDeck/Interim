@@ -30,11 +30,11 @@ int MouseHand::cyclesToTurn() const {
 void MouseHand::elapse(int cycles) {
   _x.pass(cycles);
   _y.pass(cycles);
-  const int dx = _x.turnIfDue();
+  const int dx = _x.turnIfDue(SHORTEST_TURN_CYCLES);
   if (dx != 0) {
     _y.holdOff(MRT_WAKEUP_CYCLES);
   }
-  const int dy = _y.turnIfDue();
+  const int dy = _y.turnIfDue(SHORTEST_TURN_CYCLES);
   if (dy != 0) {
     _x.holdOff(MRT_WAKEUP_CYCLES);
   }
