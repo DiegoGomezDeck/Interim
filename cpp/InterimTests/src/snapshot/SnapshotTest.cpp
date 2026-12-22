@@ -127,7 +127,6 @@ TEST_CASE("SnapshotReader reads back into a WordFIFO the words SnapshotWriter wr
   WordFIFO                        restored;
   const std::unique_ptr<Snapshot> snapshot(new Snapshot());
   SnapshotWriter                  writer(snapshot.get());
-  SnapshotReader                  reader(snapshot.get());
   for (int word = 0; word < capacity + 3; word++) {
     saved.load(Word16::fromInt(0100 + word));
   }
@@ -135,6 +134,7 @@ TEST_CASE("SnapshotReader reads back into a WordFIFO the words SnapshotWriter wr
   restored.load(0);
   writer.writeFIFO(saved);
   CHECK(snapshot->size() == 2 + capacity);
+  SnapshotReader reader(snapshot.get());
   reader.readFIFO(&restored);
   CHECK(restored.count() == capacity - 1);
   for (int word = 4; word < capacity + 3; word++) {
@@ -150,7 +150,6 @@ TEST_CASE("SnapshotReader reads back into a WordFIFO the words its emptied cells
   WordFIFO                        restored;
   const std::unique_ptr<Snapshot> snapshot(new Snapshot());
   SnapshotWriter                  writer(snapshot.get());
-  SnapshotReader                  reader(snapshot.get());
   for (int word = 0; word < capacity; word++) {
     saved.load(Word16::fromInt(0200 + word));
   }
@@ -158,6 +157,7 @@ TEST_CASE("SnapshotReader reads back into a WordFIFO the words its emptied cells
     saved.take();
   }
   writer.writeFIFO(saved);
+  SnapshotReader reader(snapshot.get());
   reader.readFIFO(&restored);
   CHECK(restored.count() == kept);
   for (int word = 0; word < 2 * capacity; word++) {
