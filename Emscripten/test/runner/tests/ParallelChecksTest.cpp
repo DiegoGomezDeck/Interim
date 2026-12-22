@@ -1,13 +1,12 @@
 #include "doctest.h"
 
-#include "FunctionCheck.hpp"
+#include "CheckList.hpp"
 #include "ParallelChecks.hpp"
 
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <future>
-#include <memory>
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -32,26 +31,6 @@ namespace {
     std::vector<std::string> lines() {
       std::lock_guard<std::mutex> lock(_mutex);
       return _lines;
-    }
-
-  };
-
-  class CheckList {
-  private:
-    std::vector<std::unique_ptr<Check>> _checks;
-
-  public:
-    Check* add(FunctionCheck::Run run) {
-      _checks.push_back(std::make_unique<FunctionCheck>(run));
-      return _checks.back().get();
-    }
-
-    std::vector<Check*> all() const {
-      std::vector<Check*> checks;
-      for (const auto& check : _checks) {
-        checks.push_back(check.get());
-      }
-      return checks;
     }
 
   };
