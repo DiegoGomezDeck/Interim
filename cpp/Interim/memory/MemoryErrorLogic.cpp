@@ -93,17 +93,17 @@ unsigned int MemoryErrorLogic::corrected(unsigned int doubleWord, unsigned short
 }
 
 void MemoryErrorLogic::saveTo(SnapshotWriter* writer) const {
-  writer->writeWord(_mear);
-  writer->writeWord(_mesr);
-  writer->writeWord(_mecr);
-  writer->writeBool(_tfirst);
-  writer->writeBool(_testMode);
+  writer->writeWord("MEAR", _mear);
+  writer->writeWord("MESR", _mesr);
+  writer->writeWord("MECR", _mecr);
+  writer->writeBool("TFIRST", _tfirst);
+  writer->writeBool("TESTMODE", _testMode);
 }
 
 void MemoryErrorLogic::restoreFrom(SnapshotReader* reader) {
-  _mear     = reader->readWord();
-  _mesr     = reader->readWord();
-  _mecr     = reader->readWord();
-  _tfirst   = reader->readBool();
-  _testMode = reader->readBool();
+  _mear     = reader->readWord("MEAR", _mear);
+  _mesr     = reader->readWord("MESR", _mesr);
+  _mecr     = reader->readWord("MECR", _mecr);
+  _tfirst   = reader->readBool("TFIRST", _tfirst);
+  _testMode = reader->readBool("TESTMODE", _testMode);
 }

@@ -49,13 +49,17 @@ void AltoIMainMemory::connectPARTWakeup(PARTWakeup* wakeup) {
 }
 
 void AltoIMainMemory::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("words");
   for (int address = 0; address < FIRST_IO_ADDRESS; address++) {
-    writer->writeWord(_words[address]);
+    writer->appendWord(_words[address]);
   }
+  writer->closeBlock();
 }
 
 void AltoIMainMemory::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("words", FIRST_IO_ADDRESS);
   for (int address = 0; address < FIRST_IO_ADDRESS; address++) {
-    _words[address] = reader->readWord();
+    _words[address] = reader->nextWord(_words[address]);
   }
+  reader->closeBlock();
 }

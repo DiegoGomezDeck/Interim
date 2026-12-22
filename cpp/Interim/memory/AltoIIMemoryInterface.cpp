@@ -95,25 +95,25 @@ void AltoIIMemoryInterface::loadMD(unsigned short word) {
 }
 
 void AltoIIMemoryInterface::saveTo(SnapshotWriter* writer) const {
-  writer->writeWord(_mar);
-  writer->writeInt((int) _task);
-  writer->writeBool(_extended);
-  writer->writeBool(_refresh);
-  writer->writeBool(_referencing);
-  writer->writeInt(_cycle);
-  writer->writeWord(_firstWord);
-  writer->writeWord(_otherWord);
-  writer->writeBool(_nextIsOtherWord);
+  writer->writeWord("MAR", _mar);
+  writer->writeInt("task", (int) _task);
+  writer->writeBool("extended", _extended);
+  writer->writeBool("refresh", _refresh);
+  writer->writeBool("referencing", _referencing);
+  writer->writeInt("cycle", _cycle);
+  writer->writeWord("firstWord", _firstWord);
+  writer->writeWord("otherWord", _otherWord);
+  writer->writeBool("nextIsOtherWord", _nextIsOtherWord);
 }
 
 void AltoIIMemoryInterface::restoreFrom(SnapshotReader* reader) {
-  _mar             = reader->readWord();
-  _task            = (Task) reader->readInt();
-  _extended        = reader->readBool();
-  _refresh         = reader->readBool();
-  _referencing     = reader->readBool();
-  _cycle           = reader->readInt();
-  _firstWord       = reader->readWord();
-  _otherWord       = reader->readWord();
-  _nextIsOtherWord = reader->readBool();
+  _mar             = reader->readWord("MAR", _mar);
+  _task            = (Task) reader->readInt("task", (int) _task);
+  _extended        = reader->readBool("extended", _extended);
+  _refresh         = reader->readBool("refresh", _refresh);
+  _referencing     = reader->readBool("referencing", _referencing);
+  _cycle           = reader->readInt("cycle", _cycle);
+  _firstWord       = reader->readWord("firstWord", _firstWord);
+  _otherWord       = reader->readWord("otherWord", _otherWord);
+  _nextIsOtherWord = reader->readBool("nextIsOtherWord", _nextIsOtherWord);
 }

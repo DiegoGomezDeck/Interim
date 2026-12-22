@@ -42,19 +42,27 @@ void MemoryBoards::writeCheckBits(int address, unsigned short checkBits) {
 }
 
 void MemoryBoards::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("words");
   for (int address = 0; address < WORDS; address++) {
-    writer->writeWord(_words[address]);
+    writer->appendWord(_words[address]);
   }
+  writer->closeBlock();
+  writer->openBlock("checkBits");
   for (int doubleWord = 0; doubleWord < WORDS >> DOUBLE_WORD_SHIFT; doubleWord++) {
-    writer->writeWord(_checkBits[doubleWord]);
+    writer->appendWord(_checkBits[doubleWord]);
   }
+  writer->closeBlock();
 }
 
 void MemoryBoards::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("words", WORDS);
   for (int address = 0; address < WORDS; address++) {
-    _words[address] = reader->readWord();
+    _words[address] = reader->nextWord(_words[address]);
   }
+  reader->closeBlock();
+  reader->openBlock("checkBits", WORDS >> DOUBLE_WORD_SHIFT);
   for (int doubleWord = 0; doubleWord < WORDS >> DOUBLE_WORD_SHIFT; doubleWord++) {
-    _checkBits[doubleWord] = reader->readWord();
+    _checkBits[doubleWord] = reader->nextWord(_checkBits[doubleWord]);
   }
+  reader->closeBlock();
 }

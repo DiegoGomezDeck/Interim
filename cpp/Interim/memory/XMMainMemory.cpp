@@ -118,17 +118,29 @@ MemoryBoards* XMMainMemory::boards() {
 }
 
 void XMMainMemory::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("boards");
   _boards.saveTo(writer);
+  writer->closeSection();
+  writer->openBlock("bankRegisters");
   for (int task = 0; task < TASKS; task++) {
-    writer->writeWord(_bankRegisters[task]);
+    writer->appendWord(_bankRegisters[task]);
   }
+  writer->closeBlock();
+  writer->openSection("error logic");
   _errorLogic.saveTo(writer);
+  writer->closeSection();
 }
 
 void XMMainMemory::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("boards");
   _boards.restoreFrom(reader);
+  reader->closeSection();
+  reader->openBlock("bankRegisters", TASKS);
   for (int task = 0; task < TASKS; task++) {
-    _bankRegisters[task] = reader->readWord();
+    _bankRegisters[task] = reader->nextWord(_bankRegisters[task]);
   }
+  reader->closeBlock();
+  reader->openSection("error logic");
   _errorLogic.restoreFrom(reader);
+  reader->closeSection();
 }

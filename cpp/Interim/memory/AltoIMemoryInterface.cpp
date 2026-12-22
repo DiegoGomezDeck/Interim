@@ -95,21 +95,21 @@ void AltoIMemoryInterface::loadMD(unsigned short word) {
 }
 
 void AltoIMemoryInterface::saveTo(SnapshotWriter* writer) const {
-  writer->writeWord(_mar);
-  writer->writeInt((int) _task);
-  writer->writeBool(_extended);
-  writer->writeBool(_referencing);
-  writer->writeInt(_cycle);
-  writer->writeWord(_firstWord);
-  writer->writeWord(_oddWord);
+  writer->writeWord("MAR", _mar);
+  writer->writeInt("task", (int) _task);
+  writer->writeBool("extended", _extended);
+  writer->writeBool("referencing", _referencing);
+  writer->writeInt("cycle", _cycle);
+  writer->writeWord("firstWord", _firstWord);
+  writer->writeWord("oddWord", _oddWord);
 }
 
 void AltoIMemoryInterface::restoreFrom(SnapshotReader* reader) {
-  _mar         = reader->readWord();
-  _task        = (Task) reader->readInt();
-  _extended    = reader->readBool();
-  _referencing = reader->readBool();
-  _cycle       = reader->readInt();
-  _firstWord   = reader->readWord();
-  _oddWord     = reader->readWord();
+  _mar         = reader->readWord("MAR", _mar);
+  _task        = (Task) reader->readInt("task", (int) _task);
+  _extended    = reader->readBool("extended", _extended);
+  _referencing = reader->readBool("referencing", _referencing);
+  _cycle       = reader->readInt("cycle", _cycle);
+  _firstWord   = reader->readWord("firstWord", _firstWord);
+  _oddWord     = reader->readWord("oddWord", _oddWord);
 }
