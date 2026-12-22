@@ -43,6 +43,8 @@ private:
 
   void testRoomPageTakesAFingerAsATrackpad(Report& report) const;
 
+  void testRoomPageGoesAStopWithEachPinch(Report& report) const;
+
   App openAppWithoutPROMs(const Device& device) const;
 
   static JSON shownMouseButtons(const Page& page);

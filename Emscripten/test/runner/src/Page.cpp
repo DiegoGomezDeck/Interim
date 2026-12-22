@@ -79,6 +79,11 @@ Page::Page(const BrowserDriver& chrome, const TestBuild& build, const Device& de
   devTools("Emulation.setDeviceMetricsOverride", device.metrics());
   devTools("Emulation.setTouchEmulationEnabled", device.touch());
   devTools("Page.addScriptToEvaluateOnNewDocument", JSON::object({ { "source", PAGE_HOOKS } }));
+  showMotion(false);
+}
+
+void Page::showMotion(bool shown) const {
+  devTools("Emulation.setEmulatedMedia", JSON::object({ { "features", JSON::array({ JSON::object({ { "name", "prefers-reduced-motion" }, { "value", shown ? "no-preference" : "reduce" } }) }) } }));
 }
 
 TestSite& Page::site() {
@@ -258,6 +263,11 @@ void Page::mouseClick(double x, double y) const {
 
 void Page::dispatchTouch(const std::string& type, const JSON& touchPoints) const {
   devTools("Input.dispatchTouchEvent", JSON::object({ { "type", type }, { "touchPoints", touchPoints } }));
+}
+
+void Page::pinchOnTheTrackpad(double x, double y, double delta) const {
+  const int CONTROL = 2;
+  devTools("Input.dispatchMouseEvent", JSON::object({ { "type", "mouseWheel" }, { "x", x }, { "y", y }, { "deltaX", 0 }, { "deltaY", delta }, { "modifiers", CONTROL } }));
 }
 
 void Page::performKey(const std::string& type, const std::string& code) const {

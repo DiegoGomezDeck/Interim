@@ -12,6 +12,7 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
+#include "RectObject_Emscripten.hpp"
 #include "RoomPage_Emscripten.hpp"
 #include "RunJSON.hpp"
 #include "RunObject_Emscripten.hpp"
@@ -23,7 +24,6 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
-#include "screen/AntialiasedScaling.hpp"
 #include "session/SystemName.hpp"
 
 #include <emscripten/bind.h>
@@ -40,8 +40,6 @@ using emscripten::val;
 
 static const char* const CANVAS_ID    = "altoScreen";
 static const int         RUN_ALTO     = 0;
-static const double      ROOM_GAP     = 8;
-static const double      ROOM_CAPTION = 20;
 static const int         NOT_FOCUSED  = -1;
 static const PageSize    ALTO_SCREEN(606, 808);
 
@@ -94,11 +92,10 @@ static val roomPlan(const std::string& file, const std::string& text) {
   return plan;
 }
 
-static std::string startRoom(const std::string& roomFile, const std::string& roomText, double width, double height) {
+static std::string startRoom(const std::string& roomFile, const std::string& roomText) {
   roomPage = nullptr;
   try {
-    const Room room = RoomJSON::read(roomFile, roomText);
-    roomPage = std::make_unique<RoomPage_Emscripten>(room, PageRect(0, 0, width, height), ALTO_SCREEN, ROOM_GAP, ROOM_CAPTION);
+    roomPage = std::make_unique<RoomPage_Emscripten>(RoomJSON::read(roomFile, roomText), ALTO_SCREEN);
   }
   catch (const std::exception& failure) {
     roomPage = nullptr;
@@ -111,62 +108,56 @@ static val roomLanes() {
   return roomPage == nullptr ? val::array() : roomPage->lanes();
 }
 
-static val rectObject(const PageRect& rect) {
-  val shown = val::object();
-  shown.set("x", rect.minX());
-  shown.set("y", rect.minY());
-  shown.set("width", rect.width());
-  shown.set("height", rect.height());
-  return shown;
+static val roomPlacement() {
+  return roomPage == nullptr ? val::null() : roomPage->placement();
 }
 
-static val roomFrames() {
-  val frames = val::array();
-  for (int machine = 0; roomPage != nullptr && machine < roomPage->size(); machine++) {
-    frames.call<void>("push", rectObject(roomPage->view()->frameOf(machine)));
-  }
-  return frames;
+static val roomCard(int machine, double width, double height) {
+  return roomPage == nullptr ? val::null() : RectObject_Emscripten::of(roomPage->stage()->cardOf(machine, PageSize(width, height)));
 }
 
-static val roomCaptions() {
-  val captions = val::array();
-  for (int machine = 0; roomPage != nullptr && machine < roomPage->size(); machine++) {
-    captions.call<void>("push", rectObject(roomPage->view()->captionOf(machine)));
-  }
-  return captions;
-}
-
-static val roomScreens(double devicePixelRatio) {
-  const AntialiasedScaling scaling;
-  val                      screens = val::array();
-  for (int machine = 0; roomPage != nullptr && machine < roomPage->size(); machine++) {
-    screens.call<void>("push", rectObject(scaling.screenInView(roomPage->view()->frameOf(machine), ALTO_SCREEN, devicePixelRatio)));
-  }
-  return screens;
-}
-
-static void resizeRoom(double width, double height) {
+static void resizeRoom(const val& page, const val& window, double devicePixelRatio) {
   if (roomPage != nullptr) {
-    roomPage->view()->resize(PageRect(0, 0, width, height));
+    roomPage->stage()->resize(RectObject_Emscripten::read(page), RectObject_Emscripten::read(window), devicePixelRatio);
   }
 }
 
 static bool tapRoom(double x, double y) {
-  return roomPage != nullptr && roomPage->view()->tap(PagePoint(x, y));
+  return roomPage != nullptr && roomPage->stage()->tap(PagePoint(x, y));
 }
 
 static bool focusRoom(int machine) {
-  return roomPage != nullptr && roomPage->view()->focus(machine);
+  return roomPage != nullptr && roomPage->stage()->focus(machine);
+}
+
+static void beginRoomPinch() {
+  if (roomPage != nullptr) {
+    roomPage->fingersBegan();
+  }
+}
+
+static bool pinchRoom(double scale, double x, double y) {
+  return roomPage != nullptr && roomPage->fingersMoved(scale, PagePoint(x, y));
+}
+
+static bool turnRoomWheel(double delta, double millis, double x, double y) {
+  return roomPage != nullptr && roomPage->wheelTurned(delta, millis, PagePoint(x, y));
+}
+
+static void toggleRoomAlone(int machine) {
+  if (roomPage != nullptr) {
+    roomPage->stage()->toggleAlone(machine);
+  }
 }
 
 static void showRoomOverview() {
   if (roomPage != nullptr) {
-    roomPage->view()->showOverview();
+    roomPage->stage()->showOverview();
   }
 }
 
 static int roomFocused() {
-  const std::optional<int> focused = roomPage == nullptr ? std::nullopt : roomPage->view()->focused();
+  const std::optional<int> focused = roomPage == nullptr ? std::nullopt : roomPage->stage()->focused();
   return focused.value_or(NOT_FOCUSED);
 }
 
@@ -338,15 +329,18 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("startAlto", &startAlto);
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("startRoom", &startRoom);
-  emscripten::function("roomFrames", &roomFrames);
-  emscripten::function("roomScreens", &roomScreens);
+  emscripten::function("roomPlacement", &roomPlacement);
+  emscripten::function("roomCard", &roomCard);
   emscripten::function("resizeRoom", &resizeRoom);
   emscripten::function("tapRoom", &tapRoom);
   emscripten::function("focusRoom", &focusRoom);
+  emscripten::function("beginRoomPinch", &beginRoomPinch);
+  emscripten::function("pinchRoom", &pinchRoom);
+  emscripten::function("turnRoomWheel", &turnRoomWheel);
+  emscripten::function("toggleRoomAlone", &toggleRoomAlone);
   emscripten::function("showRoomOverview", &showRoomOverview);
   emscripten::function("roomFocused", &roomFocused);
   emscripten::function("roomLanes", &roomLanes);
-  emscripten::function("roomCaptions", &roomCaptions);
   emscripten::function("playRoomSound", &playRoomSound);
   emscripten::function("takesKey", &takesKey);
   emscripten::function("isPasteShortcut", &isPasteShortcut);

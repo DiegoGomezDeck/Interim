@@ -51,6 +51,7 @@ void TouchChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppShowsNoMouseButtonsOnTheDesktop(report); });
   checks.add([this](Report& report) { testAppHoldsAMouseButtonWhileAnotherFingerDrags(report); });
   checks.add([this](Report& report) { testRoomPageTakesAFingerAsATrackpad(report); });
+  checks.add([this](Report& report) { testRoomPageGoesAStopWithEachPinch(report); });
 }
 
 App TouchChecks::openAppWithoutPROMs(const Device& device) const {
@@ -105,7 +106,7 @@ bool TouchChecks::isCursorAt(const JSON& ink, int place) {
 }
 
 void TouchChecks::waitForTheRoomLaidOutWithItsSpeed(const Room& room) {
-  room.page().waitedForFunction("() => document.getElementById('roomSpeed').textContent !== ''", JSON(), App::SPEED_TIMEOUT_MILLIS);
+  room.page().waitedForFunction("() => document.querySelector('#altoCard' + Module.roomFocused() + ' .speed').textContent !== ''", JSON(), App::SPEED_TIMEOUT_MILLIS);
   room.page().evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))))");
 }
 
@@ -232,5 +233,36 @@ void TouchChecks::testRoomPageTakesAFingerAsATrackpad(Report& report) const {
   touch.tap(TouchScreen::middleOf(boxes[0]));
   const bool moved = page.waitedForFunction("() => Module.roomFocused() === 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
   report.check("room: on a phone a tap on the thumbnail of the other Alto moves the focus to it", moved, moved ? "true" : "false");
+  room.checkNoPageErrors(report);
+}
+
+void TouchChecks::testRoomPageGoesAStopWithEachPinch(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "a pinch of two fingers goes one stop")) {
+    return;
+  }
+  const Room        room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { RECORD_TOUCHES_SENT_TO_THE_ALTOS, JSON() } }, Device::IPHONE_15_PORTRAIT);
+  const TouchScreen touch(room.page());
+  room.statusOnceSettled();
+  const auto shown = [&room]() { return room.page().evaluate("() => ({ focused: Module.roomFocused(), alone: Module.roomPlacement().alone, touches: window.interimTouches.slice(), scale: visualViewport.scale, width: document.getElementById('altoScreen1').getBoundingClientRect().width })"); };
+  const auto pinch = [&](int from, int to) {
+    const TouchScreen::Finger middle = TouchScreen::middleOf(room.screenBoxes()[1]);
+    const auto                apart  = [&middle](int distance) { return std::vector<TouchScreen::Finger>({ { middle.x - distance, middle.y, 1 }, { middle.x + distance, middle.y, 2 } }); };
+    touch.start({ apart(from)[0] });
+    touch.start(apart(from));
+    touch.move(apart((from + to) / 2));
+    touch.move(apart(to));
+    touch.end();
+    return shown();
+  };
+  const JSON focused = pinch(20, 60);
+  const JSON filling = pinch(20, 60);
+  const JSON alone   = pinch(20, 60);
+  const JSON back    = pinch(60, 20);
+  const JSON all     = JSON::array({ focused, filling, alone, back });
+  report.check("room: on a phone two fingers that spread over an Alto of the overview focus it at whole pixels, spreading again fills the free space and then leaves it alone, and together bring the room back; the page does not zoom",
+               focused["focused"] == JSON(1) && filling["width"].asNumber() > focused["width"].asNumber() && filling["alone"] == JSON(false) && alone["alone"] == JSON(true) && back["alone"] == JSON(false) && back["width"] == filling["width"] && back["scale"] == JSON(1), all.stringify());
+  const auto& touches = back["touches"].items();
+  report.check("room: the fingers of a pinch leave the Alto: what it saw begin is cancelled, and it sees no move nor end",
+               std::none_of(touches.begin(), touches.end(), [](const JSON& kind) { return kind == JSON("touchMoved") || kind == JSON("touchEnded"); }), back["touches"].stringify());
   room.checkNoPageErrors(report);
 }

@@ -83,17 +83,16 @@ This folder is outside `cpp/`, so Babel never converts it.
     count as the session runs the Alto through it. A machine shows its frames on the `MachineDisplay` its
     `MachineDisplays` (Abstract Factory) makes: `CanvasDisplays_Emscripten`, a `Display_Emscripten` on its canvas, or,
     in a Web Worker, `PostedDisplays_Emscripten`, a `PostedDisplay_Emscripten` that posts each frame to the page.
-  - `RoomPage_Emscripten` (`room.html`'s room: its `RoomView`, its lanes, the page's speaker, a `MachineFocus` that
+  - `RoomPage_Emscripten` (`room.html`'s room: its `RoomStage`, the pinches of its touch screen and trackpad, its lanes, the page's speaker, a `MachineFocus` that
     tells the page which Alto is focused) and `LaneWorker_Emscripten` (the Facade of one lane of a room in a Web
     Worker: its machines, a `RoomFocus` over them whose speaker is an `AudioSampleBatch`, their `BrowserInput`, their
     `MachineTurns` stepped from the Worker's main loop, and the cycles and sound it posts to the page each frame); see
     "Rooms".
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`; for `room.html` `readRoom`, a room file read by `RoomJSON`
-  as its name, description, help, runs (as `readRun` gives one) and labels, or its `problem`, `startRoom`, which shows the room with a `RoomView`
-  over a `RoomPage_Emscripten`, `roomLanes`, `roomFrames`, `roomCaptions` (the caption under each
-  screen, `RoomView::captionOf`), `roomScreens` (where each canvas goes in its frame for the
-  page's device pixel ratio, by `AntialiasedScaling`: whole device pixels for each Alto point when the frame is less
-  than a tenth above them, the frame otherwise), `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused`
+  as its name, description, help, runs (as `readRun` gives one) and labels, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
+  `resizeRoom` (the place of `#roomScreens` and the window in window coordinates, and the device pixel ratio), `roomPlacement` (which Alto is
+  focused, whether it is alone, whether the titles are turned, and for each Alto whether it shows and where its screen and title go), `roomCard` (where a card of a size goes for an Alto),
+  `roomLanes`, `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane`, which starts one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
   `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
@@ -130,7 +129,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, the focused Alto's description, help and commands, these beside its caption, and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, help and commands, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -471,41 +470,42 @@ http://127.0.0.1:8000/room.html?room=runs/xmsmall.json
 ```
 
 `room.html` fetches the room, the PROMs of every kind of Alto in it and their packs, and
-starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView` (`cpp/InterimHost`):
+starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStage` (`cpp/InterimHost`):
 
-- A room of two or more starts in the overview (`OverviewLayout`): every Alto the same size, none focused, so no Alto
+- A room of two or more starts in the overview (`OverviewArrangement`): every Alto the same size, as large as they all can, with even black gaps, none focused, so no Alto
   gets the keyboard, the mouse or the speaker.
 - A key or a button let go out of the page sends it no event, so the page releases all those held on the focused Alto
   when its window loses the focus, and Shift and Ctrl when a key or mouse event says they are up (`modifiersSeen`), as
   after a screenshot's Cmd+Shift+4 that keeps the focus.
-- A click on an Alto focuses it (`FocusLayout`): big, the others as live thumbnails in a strip; a click on a thumbnail
+- A click on an Alto focuses it (`FocusArrangement`): as large as it can, the others live below it or on its right; a click on another
   moves the focus there; a click on the focused screen locks the pointer on it, as `alto.html`'s does. A click that
   focuses only focuses: its press, its release and its click reach no Alto and lock no pointer, even when the focused
   screen grows under the mouse.
 - The Overview button in the masthead (`#roomOverview`, disabled in the overview and hidden in a room of one Alto) goes back to the overview.
-- The masthead shows the focused Alto's speed; each Alto's halt stops only that Alto, and the page keeps the halts in
-  `window.interimHalts`.
-- A focused Alto offers its run as `alto.html` does: beside its caption, under its screen, its commands
-  (whole, the label giving them its room when it is long; `#roomCommands`, `RunCommands` of `html/run-commands.js`, which `alto.html`'s Commands panel uses too), each label
-  whole, whose button Type, enabled once every Worker has started, types the chosen one on the focused Alto only,
-  through its Worker, as a paste, and gives `#roomScreens` the keyboard back; the keys, clicks and moves on the commands
-  go to them, not to the Alto; in a room of more than one Alto, the bar under the masthead its description and its help, folded under Help. The
-  overview offers no run.
+- A pinch, with two fingers on a touch screen or on a trackpad, goes one stop, and does not zoom the page: from the overview,
+  spreading over an Alto shows it at whole device pixels, then filling the free space, then alone; pinching together goes back. A
+  stop that looks the same as the one it leaves is skipped.
+- Each Alto has a title (`html/alto-title.js`), the `label` the room file gives it, blue when it is focused and gray otherwise, as short as its text: above its screen or turned on
+  its left, whichever leaves the screens larger. Its name opens and closes the Alto's card; its icon shows the Alto alone, filling the window
+  over the masthead and the panel (not the browser's full screen, which Esc leaves and Bravo needs), and brings the room back.
+- The card of an Alto (`html/alto-card.js`), translucent, over its screen's corner, one open at a time, shows its machine, speed, red below real time, description, a
+  button for each of its commands and its help, folded. It opens for any Alto without moving the focus. A command, enabled once every Worker has
+  started, closes the card, focuses its Alto, types the command on it only, through its Worker, as a paste, and gives
+  `#roomScreens` the keyboard. The keys, clicks and moves on titles and cards do not reach the Alto.
+- The Altos move to their new places in 0.3 s when the focus or the stop changes, at once when the window changes its size or the browser asks for reduced motion.
+- Each Alto's halt stops only that Alto, and the page keeps the halts in `window.interimHalts`.
 - The panel at the right (`#roomPanel`) has two parts that fold, each with its own scroll: Info, the room's name,
   description and background credit, and Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
   `help/runs/<file>.html` for a run. Each step names the Alto it is for, and its buttons, enabled once every Worker has
   started, focus that Alto, type the command on it and give it the keyboard. A room or run without a text there shows the
   `help` of its JSON. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
   smaller one it is closed, and the button Help opens it over the room, translucent.
-- Each Alto shows the `label` the room file gives it as a caption right under its screen, in every view
-  (`roomCaptions`). The focused screen has no border; every other screen, in the overview or as a thumbnail, has a
-  thin gray one.
+- The focused screen has no border; every other screen has a thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`, which `alto.html` uses too), and its `backgroundCredit` in the bar under
   the masthead. The launcher paints the room's card with its `backgroundColor`. What the runs say of a background does
   not show in a room.
-- Each canvas sits in its frame where `roomScreens` puts it: a frame less than a tenth above whole device pixels for
-  each Alto point shows them pixel for pixel, centred; any other fills its frame.
+- A screen with room for less than a tenth above whole device pixels for each Alto point shows them pixel for pixel; any other fills its room.
 
 The PROMs of every kind of Alto go in one folder, `/proms`: the names of the Alto I's (`AltoI/NN_23.BIN`,
 `AltoI/C0_23.BIN`...) and the Alto II's do not collide and the dispatch PROMs are shared, so no kind needs a folder of
@@ -521,9 +521,9 @@ speed: 0.67× real time each for `two-stations.json` in headless Chrome on 4 cor
 no cable, before). Measured in
 headless Chrome on 4 cores, over the first 60 s: `music-xmsmall.json` 1.00× for both Altos (0.93× on the page's one
 thread before), `smalltalks.json` 1.00× for each of the three (0.67× before). A room of more Altos than the device
-has cores falls below real time again, each Alto on its own, and its masthead shows it in red.
+has cores falls below real time again, each Alto on its own, and its card shows it in red.
 
-- The page (`main.cpp`'s `startRoom`, a `RoomPage_Emscripten`) keeps the `RoomView`, the room's `lanes()` and the
+- The page (`main.cpp`'s `startRoom`, a `RoomPage_Emscripten`) keeps the `RoomStage`, the room's `lanes()` and the
   speaker; it runs no Alto. For each lane it starts a `room-worker.js` and posts it the room, the lane's
   index, the focused Alto, the PROMs and the packs, copied into the Worker's own MEMFS.
 - Each Worker loads its own `InterimAppEmscripten.js` and wasm instance (the same files, cached) and starts its lane

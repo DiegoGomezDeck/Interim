@@ -1,24 +1,69 @@
 #include "RoomPage_Emscripten.hpp"
 
+#include "RectObject_Emscripten.hpp"
+#include "room/ScreenPlacement.hpp"
+
 using emscripten::val;
 
 
 static const int NOT_FOCUSED = -1;
 
-RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageRect& page, const PageSize& alto, double gap, double caption) :
+RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageSize& alto) :
   _machines(room.size()),
   _lanes(room.lanes()),
   _audioOutput(),
-  _view(this, room.size(), page, alto, gap, caption)
+  _stage(this, room.size(), alto),
+  _fingers(),
+  _trackpad()
 {
 }
 
-int RoomPage_Emscripten::size() const {
-  return _machines;
+RoomStage* RoomPage_Emscripten::stage() {
+  return &_stage;
 }
 
-RoomView* RoomPage_Emscripten::view() {
-  return &_view;
+void RoomPage_Emscripten::fingersBegan() {
+  _fingers.began();
+}
+
+bool RoomPage_Emscripten::fingersMoved(double scale, const PagePoint& point) {
+  return turn(_fingers.changed(scale), point);
+}
+
+bool RoomPage_Emscripten::wheelTurned(double delta, double millis, const PagePoint& point) {
+  return turn(_trackpad.turned(delta, millis), point);
+}
+
+bool RoomPage_Emscripten::turn(PinchTurn turn, const PagePoint& point) {
+  switch (turn) {
+    case PinchTurn::NONE:
+      return false;
+    case PinchTurn::APART:
+      return _stage.spread(point);
+    case PinchTurn::TOGETHER:
+      return _stage.pinch();
+  }
+  return false;
+}
+
+val RoomPage_Emscripten::placement() const {
+  const ScreenPlacement placement = _stage.placement();
+  val                   machines  = val::array();
+  for (int machine = 0; machine < _machines; machine++) {
+    val placed = val::object();
+    placed.set("shown", placement.shows(machine));
+    if (placement.shows(machine)) {
+      placed.set("screen", RectObject_Emscripten::of(placement.frameOf(machine)));
+      placed.set("title", RectObject_Emscripten::of(placement.titleOf(machine)));
+    }
+    machines.call<void>("push", placed);
+  }
+  val object = val::object();
+  object.set("focused", _stage.focused().value_or(NOT_FOCUSED));
+  object.set("alone", _stage.stop() == RoomStop::ALONE);
+  object.set("turnedTitles", placement.hasTurnedTitles());
+  object.set("machines", machines);
+  return object;
 }
 
 val RoomPage_Emscripten::lanes() const {

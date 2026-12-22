@@ -112,7 +112,16 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `NoMachine` again, releasing what the host held down on the focused Alto. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
   focused Alto's `input()` at each event; the iPad's `PointerMouse` moves the `RoomFocus`'s `pointer()`.
-- Room layout (`room/`, geometry): `RoomLayout` (interface) gives a host the frame of each Alto
+- Room stage (`room/`): `RoomStage` holds what the web's `room.html` shows of a room: the `RoomStop` (overview, whole pixels, fill, alone) and the
+  focused Alto. A tap focuses an Alto and does nothing on the focused one or a gap; `spread` and `pinch` go one stop, skipping one that shows
+  the same as the stop they leave; `toggleAlone` shows one Alto alone and comes back; a room of one has no overview. It tells the room's
+  `MachineFocus` of each change of focus. `placement()` is the `ScreenPlacement` of the stop, the frame and title of each Alto it shows, made by a
+  `RoomArrangement` (Template Method: it tries the two `TitlePlace`s, `TitleAbove` and `TurnedTitle`, and keeps the one with larger screens, above
+  on a tie): `OverviewArrangement` (`ScreenRows`, the largest screens that all fit), `FocusArrangement` (the focused one as large as its
+  `ScreenScaling` lets it, the others in the `ThumbnailRows` below or on its right that leave it larger) and `AloneArrangement` (the whole window). The
+  black gaps are even on each axis. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
+  `WheelPinch` does it with the wheel steps a trackpad sends.
+- Room layout (`room/`, geometry), for the iOS app: `RoomLayout` (interface) gives a host the frame of each Alto
   of a room on its page, the caption under it, and the Alto a tap or a click is on, none in a gap. `OverviewLayout` shows every Alto in a
   `ScreenGrid` on the whole page; `FocusLayout` shows the focused Alto as big as the page allows and the others as
   thumbnails in a `ScreenGrid` in a strip, which `ThumbnailStrip` (Strategy) places: `RightThumbnailStrip`, a fifth of
@@ -125,10 +134,10 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   (`captionOf`, as wide as the screen, right under it; rows go screen, caption, gap), where the host shows the
   label the room gives the Alto; a point on a caption is on its screen. A caption of 0 is none. How often a host redraws a thumbnail is the host's: both redraw
   every screen at each frame, so thumbnails are live.
-- Room view (`room/`): `RoomView` shows a room on a host's page, for the web's `room.html` and the iOS app's
+- Room view (`room/`): `RoomView` shows a room on a host's page, for the iOS app's
   `RoomScreensView`: a room of two or more starts in the overview (`OverviewLayout`, none focused); a tap or a click
   on an Alto focuses it through the room's `MachineFocus` (interface: `focus(machine)`, `overview()`), its
-  `RoomFocus` on iOS, on the web a focus that tells the room's Web Workers, and shows it with `FocusLayout`, on a thumbnail moves the focus
+  `RoomFocus`, and shows it with `FocusLayout`, on a thumbnail moves the focus
   there, on the focused Alto or a gap does nothing (`tap` answers whether it changed the focus); `showOverview` goes
   back. A room of one stays focused, its Alto on the whole page. `resize` follows the page; `frameOf` gives each Alto's
   frame.

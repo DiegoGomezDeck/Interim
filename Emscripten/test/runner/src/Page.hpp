@@ -97,6 +97,10 @@ public:
 
   void dispatchTouch(const std::string& type, const JSON& touchPoints) const;
 
+  void pinchOnTheTrackpad(double x, double y, double delta) const;
+
+  void showMotion(bool shown) const;
+
   void keyDown(const std::string& code) const;
 
   void keyUp(const std::string& code) const;

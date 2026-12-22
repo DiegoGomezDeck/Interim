@@ -25,22 +25,22 @@ private:
   static const std::string SLASH_WITHOUT_SHIFT;
   static const std::string NO_DRIVE_ROOM;
   static const std::string PRINTER;
-  static const std::string SHOWN_RUN;
   static const std::string BACKGROUND_PATH;
   static const std::string SHOWN_BACKGROUND;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
   static const std::string ONE_ALTO;
-  static const std::string SCREENS_AND_FRAMES;
-  static const std::string CAPTIONS_AND_SCREENS;
+  static const std::string TITLES_AND_SCREENS;
   static const std::string SHOWN_ROOM_PANEL;
   static const std::string PANEL_PLACE;
   static const std::string HELP_SCROLLED_TO_ITS_END;
   static const std::string HELPED_ROOM;
-  static const std::string COMMANDS_BESIDE_THE_CAPTION;
+  static const std::string OPEN_CARDS;
+  static const std::string WIDTHS_WHILE_THE_FOCUS_GOES_TO;
   static const std::string RECORD_INPUT_TO_THE_WORKERS;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
   static const int         NOT_FOCUSED                = -1;
   static const int         ANSWER_TIMEOUT_MILLIS      = 20000;
+  static const int         TRACKPAD_REST_MILLIS       = 400;
   static const int         FTP_TIMEOUT_MILLIS         = 30000;
 
   const BrowserTests&  _tests;
@@ -60,7 +60,7 @@ private:
 
   void testRoomPageRefusesTheUDPCable(Report& report) const;
 
-  void testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(Report& report) const;
+  void testRoomPageShowsTheScreensAtWholePixelsWhenThereIsRoomForLessThanATenthAboveThem(Report& report) const;
 
   void testRoomPageTakesAClickBeforeTheRuntimeIsReady(Report& report) const;
 
@@ -81,13 +81,17 @@ private:
 
   static double answerTo(const Room& room, const std::string& keys);
 
-  void testRoomPageOffersTheRunOfTheFocusedAlto(Report& report) const;
+  void testRoomPageOpensTheCardOfAnAltoByItsTitle(Report& report) const;
 
-  void testRoomPageTypesTheCommandOnTheFocusedAltoOnly(Report& report) const;
+  void testRoomPageTypesTheCommandOfACardOnItsAltoOnly(Report& report) const;
 
-  void testRoomPageOffersTheCommandsBesideTheCaptionOfTheFocusedAlto(Report& report) const;
+  void testRoomPageShowsOneAltoAlone(Report& report) const;
 
-  void testRoomPageKeepsTheInputOnTheCommandsFromTheAlto(Report& report) const;
+  void testRoomPageGoesAStopWithEachPinchOnTheTrackpad(Report& report) const;
+
+  void testRoomPageMovesTheAltosWhenTheFocusChanges(Report& report) const;
+
+  void testRoomPageKeepsTheInputOnTitlesAndCardsFromTheAlto(Report& report) const;
 
   void testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) const;
 
@@ -97,7 +101,7 @@ private:
 
   JSON shownBackgroundOf(const JSON& room, Report& report) const;
 
-  void testRoomPageCaptionsEachAltoWithTheLabelOfTheRoom(Report& report) const;
+  void testRoomPageTitlesEachAltoWithTheLabelOfTheRoom(Report& report) const;
 
   void testRoomPageShowsTheHelpOfTheRoom(Report& report) const;
 
@@ -109,39 +113,31 @@ private:
 
   void testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(Report& report) const;
 
-  void testRoomPageOffersTheCommandsAndHelpTheRoomGivesTheFocusedAlto(Report& report) const;
+  void testRoomPageShowsTheHelpTheRoomGivesAnAlto(Report& report) const;
 
   bool skipsWithoutTheTwoStations(Report& report, const std::string& what) const;
 
   Device windowJustAboveTheAlto(int devicePixels) const;
 
-  static bool areLessThanATenthAboveTheAlto(const JSON& frames);
+  static bool areAtOnePointAPoint(const JSON& screens);
 
-  static bool showWholePixelsCentredInTheirFrames(const JSON& screensAndFrames, int devicePixels);
-
-  static JSON shownRun(const Room& room);
-
-  static bool offersNoRun(const JSON& shown);
+  static JSON openCards(const Room& room);
 
   static std::string withoutBackquotes(const std::string& marked);
 
   static JSON codesOf(const std::string& marked);
 
-  static JSON offerOf(const JSON& run);
+  static JSON labelsOfCommands(const JSON& commands);
+
+  static bool isTheOnlyCard(const JSON& cards, int machine, const JSON& label, const JSON& given);
 
   static JSON focusOf(const Room& room);
 
   static JSON labelsOf(const JSON& room);
 
-  static JSON commandsBesideTheCaptionOf(const Room& room, int machine);
-
-  static bool areBesideTheCaption(const JSON& shown);
-
-  static bool captionsUnderTheirScreens(const JSON& shown, const JSON& labels);
+  static bool titlesAboveOrTurnedBesideTheirScreens(const JSON& shown, const JSON& labels);
 
   static bool hasThinBorder(const JSON& screen);
-
-  static bool offersTheCommandsGiven(const JSON& shown, const JSON& given);
 
   static JSON withHelpOnMachine(const JSON& room, size_t helped, const std::string& help);
 

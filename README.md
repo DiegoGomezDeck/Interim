@@ -64,6 +64,11 @@ them as it is built. No app offers them yet: only a test opens one, and is skipp
 
 ## Demos
 
+In a room on the web, a click on an Alto focuses it: it grows and takes the keyboard and the mouse. The title of each Alto opens its card,
+with its description, its speed and a button for each command, which types it on that Alto; the icon of the title shows that Alto alone in
+the window, and brings the room back. Pinching on a trackpad or a touch screen goes, a stop at a time, from the overview to whole
+pixels, to all the free space and to one Alto alone, and back.
+
 The help of each run and room says step by step what to do, what to see after each step and which disks to get or make first
 (the texts are in [resources/help](resources/help/README.md)). In `room.html` it stays open at the right of the room, or
 the button Help opens it, and its buttons type each command on the Alto of the step.

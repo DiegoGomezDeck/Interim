@@ -4,10 +4,13 @@
 #include "AudioOutput_Emscripten.hpp"
 #include "Room.hpp"
 #include "RoomLane.hpp"
-#include "panels/PageRect.hpp"
+#include "panels/PagePoint.hpp"
 #include "panels/PageSize.hpp"
 #include "room/MachineFocus.hpp"
-#include "room/RoomView.hpp"
+#include "room/PinchGesture.hpp"
+#include "room/PinchTurn.hpp"
+#include "room/RoomStage.hpp"
+#include "room/WheelPinch.hpp"
 
 #include <emscripten/val.h>
 
@@ -19,18 +22,28 @@ private:
   const int                   _machines;
   const std::vector<RoomLane> _lanes;
   AudioOutput_Emscripten      _audioOutput;
-  RoomView                    _view;
+  RoomStage                   _stage;
+  PinchGesture                _fingers;
+  WheelPinch                  _trackpad;
+
+  bool turn(PinchTurn turn, const PagePoint& point);
 
 public:
-  RoomPage_Emscripten(const Room& room, const PageRect& page, const PageSize& alto, double gap, double caption);
+  RoomPage_Emscripten(const Room& room, const PageSize& alto);
 
   RoomPage_Emscripten(const RoomPage_Emscripten&) = delete;
 
   RoomPage_Emscripten& operator=(const RoomPage_Emscripten&) = delete;
 
-  int size() const;
+  RoomStage* stage();
 
-  RoomView* view();
+  void fingersBegan();
+
+  bool fingersMoved(double scale, const PagePoint& point);
+
+  bool wheelTurned(double delta, double millis, const PagePoint& point);
+
+  emscripten::val placement() const;
 
   emscripten::val lanes() const;
 
