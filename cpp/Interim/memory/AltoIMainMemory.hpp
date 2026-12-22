@@ -3,6 +3,7 @@
 
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
+#include "memory/MemoryMap.hpp"
 #include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -11,12 +12,8 @@
 
 class AltoIMainMemory : public MainMemory {
 private:
-  static const int FIRST_IO_ADDRESS = 0177000;
-
   IOArea* const  _ioArea;
-  unsigned short _words[FIRST_IO_ADDRESS];
-
-  static bool isIOArea(int address);
+  unsigned short _words[MemoryMap::FIRST_IO_ADDRESS];
 
 public:
   explicit AltoIMainMemory(IOArea* ioArea);

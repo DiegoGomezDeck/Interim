@@ -1,5 +1,6 @@
 #include "XMMainMemory.hpp"
 
+#include "memory/MemoryMap.hpp"
 #include "words/Word16.hpp"
 
 
@@ -9,10 +10,6 @@ XMMainMemory::XMMainMemory(IOArea* ioArea) :
   _errorLogic()
 {
   clearBankRegisters();
-}
-
-bool XMMainMemory::isIOArea(int address) {
-  return address >= FIRST_IO_ADDRESS;
 }
 
 bool XMMainMemory::isBankRegister(int address) {
@@ -43,7 +40,7 @@ unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
   if (isBankRegister(address)) {
     return Word16::fromInt(BANK_FILL | _bankRegisters[address - FIRST_BANK_ADDRESS]);
   }
-  if (isIOArea(address)) {
+  if (MemoryMap::isIOAddress(address)) {
     return _ioArea->read(address);
   }
   const int location = boardAddress(address, task, extended);
@@ -55,7 +52,7 @@ void XMMainMemory::write(int address, unsigned short word, Task task, bool exten
     _errorLogic.write(address, word);
   } else if (isBankRegister(address)) {
     _bankRegisters[address - FIRST_BANK_ADDRESS] = word;
-  } else if (isIOArea(address)) {
+  } else if (MemoryMap::isIOAddress(address)) {
     _ioArea->write(address, word);
   } else {
     store(boardAddress(address, task, extended), word);
@@ -93,7 +90,7 @@ void XMMainMemory::bootstrap() {
 
 void XMMainMemory::reference(int address, Task task, bool extended, bool refresh) {
   _errorLogic.clockTESTMODE(task);
-  if (refresh || isIOArea(address)) {
+  if (refresh || MemoryMap::isIOAddress(address)) {
     return;
   }
   const int location = boardAddress(address, task, extended);

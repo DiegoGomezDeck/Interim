@@ -1,5 +1,6 @@
 #include "AltoIMemoryInterface.hpp"
 
+#include "memory/MemoryMap.hpp"
 #include "words/Word16.hpp"
 
 
@@ -62,7 +63,7 @@ unsigned short AltoIMemoryInterface::oddAddress() const {
 }
 
 bool AltoIMemoryInterface::isIOReference() const {
-  return _mar >= FIRST_IO_ADDRESS;
+  return MemoryMap::isIOAddress(_mar);
 }
 
 bool AltoIMemoryInterface::isOddMAR() const {

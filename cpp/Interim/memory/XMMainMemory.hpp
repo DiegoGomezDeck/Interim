@@ -14,7 +14,6 @@
 
 class XMMainMemory : public MainMemory {
 private:
-  static const int            FIRST_IO_ADDRESS   = 0177000;
   static const int            BANK_WORDS         = 0200000;
   static const int            FIRST_BANK_ADDRESS = 0177740;
   static const unsigned short BANK_FILL          = 0177760;
@@ -28,8 +27,6 @@ private:
   MemoryBoards     _boards;
   MemoryErrorLogic _errorLogic;
   unsigned short   _bankRegisters[Tasks::COUNT];
-
-  static bool isIOArea(int address);
 
   static bool isBankRegister(int address);
 

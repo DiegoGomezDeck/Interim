@@ -1,5 +1,6 @@
 #include "AltoIIMemoryInterface.hpp"
 
+#include "memory/MemoryMap.hpp"
 #include "words/Word16.hpp"
 
 
@@ -66,7 +67,7 @@ unsigned short AltoIIMemoryInterface::otherAddress() const {
 }
 
 bool AltoIIMemoryInterface::isIOReference() const {
-  return _mar >= FIRST_IO_ADDRESS;
+  return MemoryMap::isIOAddress(_mar);
 }
 
 bool AltoIIMemoryInterface::takeOtherWord() {
