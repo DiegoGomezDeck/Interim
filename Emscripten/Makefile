@@ -7,8 +7,8 @@
 #   make MODE=release tests                        the browser test programs (test/browser/*.cpp) and the host's
 #                                                  doctest suite (test/unit and the tests of the shared host and
 #                                                  runs code, cpp/InterimTests/src/host and src/shared), for
-#                                                  test/run-tests.js in Chrome, but src/host/threads: the page's
-#                                                  wasm has no threads
+#                                                  test/runner's interim-browser-tests in Chrome, but
+#                                                  src/host/threads: the page's wasm has no threads
 #   make MODE=release unit-test PLATFORM=native    the host's doctest suite, threads too, with clang++
 #
 # build-wasm.sh runs it in the emscripten/emsdk image, or with a local emsdk.

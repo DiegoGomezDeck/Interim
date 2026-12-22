@@ -103,8 +103,9 @@ Run from the repository root:
 
 Environment variables:
 
-- `CONTAINER_RUNTIME=docker` (or `podman`): the wasm build and browser tests run in the emscripten/emsdk and Playwright
-  images; without it they need `em++`, `node` and playwright-core locally. `apply-patches.sh` uses docker by default.
+- `CONTAINER_RUNTIME=docker` (or `podman`): the wasm build runs in the emscripten/emsdk image and the browser tests in
+  the image of `Emscripten/test/runner/Dockerfile`; without it they need `em++`, clang++ with libc++, Chrome and
+  chromedriver locally. `apply-patches.sh` uses docker by default.
 - `INTERIM_RESOURCES`: where the tests and `serve-wasm.sh` find `resources/` (by default the checkout's).
 - `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, the Mesa Gateway).
 - `INTERIM_CONCURRENT_CHECKS`: how many browser checks run at once (4 by default).

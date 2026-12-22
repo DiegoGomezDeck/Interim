@@ -46,7 +46,7 @@ assertPlanned() {
 
 planMake MODE=release tests
 assertPlanned "-o ${BUILD}/test/InterimEmscriptenUnitTests.js" \
-   "tests links the host's doctest suite as a browser test program, for run-tests.js"
+   "tests links the host's doctest suite as a browser test program, for the browser tests"
 assertEquals "" "$(grep -w node "${FAKES}/plan" || true)" \
    "tests runs no node"
 assertEquals "0" "$(emCommands | grep -v -E -e '(^| )-fwasm-exceptions( |$)' | wc -l | tr -d ' ')" \

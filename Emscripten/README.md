@@ -110,7 +110,9 @@ This folder is outside `cpp/`, so Babel never converts it.
   apple-touch-icon), `html/runs/` (the run
   files) and `html/rooms/` (the room files) and `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build writes
   `runs/index.json` and `rooms/index.json` with `tools/list-runs.sh` (see "Runs").
-- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames, one whose Alto halts tells the page once and requests no more, and in a room of two the second Alto runs on after the first halts). `test/run-tests.js` runs both in
+- `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames, one whose Alto halts tells the page once and requests no more, and in a room of two the second Alto runs on after the first halts). `test/runner/` builds
+  `interim-browser-tests`, a native C++ program that drives headless Chrome through chromedriver and WebKit through
+  `WebKitWebDriver` with the W3C WebDriver protocol, and Chrome's DevTools commands through chromedriver; it runs both in
   headless Chrome, the doctest suite with the PROMs and xmsmall.dsk fetched into its MEMFS, so it boots xmsmall.dsk
   too when the checkout has them. With them it also boots xmsmall.dsk in the page on 30, 60, 144 and 240 Hz displays
   (`requestAnimationFrame` at the next refresh of an emulated display; 60 Hz is headless Chrome's own) and checks that
@@ -127,16 +129,17 @@ This folder is outside `cpp/`, so Babel never converts it.
   launcher, its rooms before its runs and the problem of a wrong room, `room.html` (every Alto of the room started in
   the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the focused Alto's description, help and commands and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
-  `run-tests.js` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
-  It runs its independent checks four at a time, each in its own browser context (`INTERIM_CONCURRENT_CHECKS` sets
+  `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
+  It runs its independent checks four at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
   how many), the Smalltalk-80 runs and the music run, the longest, first, then alone those that measure the page's speed, and writes every
   line in the same order either way.
 
 ## Build, test, run
 
-From the repository root, with `CONTAINER_RUNTIME=docker` (emscripten/emsdk:6.0.12 and Playwright 1.56.1 images) or
-with a local emsdk (`em++` on the PATH; `node` with playwright-core on `NODE_PATH`, `CHROMIUM_EXECUTABLE` for a local
-Chromium):
+From the repository root, with `CONTAINER_RUNTIME=docker` (the emscripten/emsdk:6.0.12 image, and the image of
+`test/runner/Dockerfile`: Debian's Chromium, chromedriver, WebKitGTK's driver, Xvfb and clang) or with a local emsdk
+(`em++` on the PATH), clang++ with libc++, Chrome and chromedriver (`CHROMIUM_EXECUTABLE` and `CHROMEDRIVER` name
+others):
 
 ```
 ./build-wasm.sh MODE=release        # build/InterimEmscripten/release/app/
@@ -170,7 +173,7 @@ overview.
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
 button or a keyset key six, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic
-keydown and keyup in one JavaScript task) reach the Alto. `run-tests.js` types a `?` in the Executive that way.
+keydown and keyup in one JavaScript task) reach the Alto. The browser tests type a `?` in the Executive that way.
 
 Cmd+V on a Mac, Ctrl+V elsewhere, types the clipboard's text into the Alto while the canvas has the focus (a click on
 it gives it). The shortcut's keydown is left to the browser, neither pressed on the Alto nor prevented, so the browser
@@ -182,20 +185,20 @@ from the Alto OS's own table; a carriage return, a line feed or both type RETURN
 keyboard cannot type (other control characters, anything outside ASCII) are skipped. While the user holds a key down
 the paste waits, so the CTRL of Ctrl+V or a held shift does not change the characters; a key the user presses goes in
 between two pasted characters. A new paste goes after the one typing. On a Mac, Ctrl+V stays the Alto's control-V.
-`run-tests.js` types a line key by key at the Executive, pastes the same line with `ControlOrMeta+V` and checks the
+The browser tests type a line key by key at the Executive, paste the same line with `ControlOrMeta+V` and check the
 screen shows both alike.
 
 The page and the test programs link with `-sDYNAMIC_EXECUTION=0`: embind and emval build their invokers as closures,
 not with `new Function`, so the page compiles no JavaScript at run time and all of it is in its files, where Safari
-shows each error with its file and line; `run-tests.js` checks it in Chrome and in WebKit.
+shows each error with its file and line; the browser tests check it in Chrome and in WebKit.
 
-`run-tests.js` also runs every script the page compiled (inline scripts and handlers, the glue, any function built
+The browser tests also run every script the page compiled (inline scripts and handlers, the glue, any function built
 with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
 (`JSC_EXECUTABLE` names another; on Linux `apt-get install libjavascriptcoregtk-bin`); without it the check is skipped.
 
-It also opens the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boots `runs/xmsmall.json` there
-and fails on any error the page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
-`WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` it starts `Xvfb`); otherwise it is skipped.
+They also open the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boot `runs/xmsmall.json` there
+and fail on any error the page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
+`WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` they start `Xvfb`); otherwise that check is skipped.
 
 The ROMs and disks are never built in: `serve-wasm.sh` links the checkout's `resources/restricted` into the served
 build folder as `restricted/`.
@@ -500,7 +503,7 @@ page each one as a PNG (`PrintedPagePNG`, `cpp/InterimPlatform/printing`) throug
 pages, png)`, `machine` the index of the Alto in its room, 0 for the run's: the panel adds a thumbnail, stood up as
 the sheet comes out of the Dover, with Download PNG (`<run>-page-<n>.png`). Download PDF writes every sheet the run's
 Alto printed so far (`Module.printedPagesPDF`, `PrintedPagesPDF`) as `<run>.pdf`. A run with another printer is
-refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the app checks of `run-tests.js` test it with a
+refused, as `RunJSON` refuses it. `test/browser/printer-test.cpp` and the app checks of `interim-browser-tests` test it with a
 page made by the test, not a Xerox sheet.
 
 ## Hardware activity
