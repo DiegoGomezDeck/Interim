@@ -6,6 +6,7 @@ Alto::Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemor
   _constants(proms, &system->constantPROMs()),
   _dispatch(proms, &system->dispatchPROMChip()),
   _devices(system->newInputDevices()),
+  _input(_devices),
   _dac(_devices),
   _mainMemory(system->newMainMemory(&_dac)),
   _machine(&_microcode, &_constants, _mainMemory, &system->systemType(), controlMemory, &_dispatch, hostAddress, boards)
@@ -24,6 +25,10 @@ AltoHardware* Alto::machine() {
 
 InputDevices* Alto::devices() {
   return _devices;
+}
+
+PacedInput* Alto::input() {
+  return &_input;
 }
 
 const MainMemory* Alto::mainMemory() const {
@@ -59,7 +64,7 @@ void Alto::loadTridentPack(int drive, DiskPack* pack) {
 }
 
 void Alto::run(int cycles) {
-  _machine.run(cycles);
+  _input.run(&_machine, cycles);
 }
 
 long long Alto::cycles() const {

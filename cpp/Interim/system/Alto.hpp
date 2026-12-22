@@ -15,6 +15,7 @@
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "input/InputDevices.hpp"
+#include "input/PacedInput.hpp"
 #include "memory/MainMemory.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
@@ -31,6 +32,7 @@ private:
   const ConstantROM         _constants;
   const DispatchPROM        _dispatch;
   InputDevices* const       _devices;
+  PacedInput                _input;
   AudioDAC                  _dac;
   MainMemory* const         _mainMemory;
   AltoHardware              _machine;
@@ -43,6 +45,8 @@ public:
   AltoHardware* machine();
 
   InputDevices* devices();
+
+  PacedInput* input();
 
   const MainMemory* mainMemory() const;
 

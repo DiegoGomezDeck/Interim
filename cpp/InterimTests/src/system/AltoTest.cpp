@@ -16,6 +16,7 @@
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "input/AltoKey.hpp"
+#include "input/InputPacer.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
@@ -94,6 +95,24 @@ TEST_CASE("Alto gives its frame buffer of 606 by 808 points, all black before th
   const AltoRig        rig;
   const Alto           alto     = rig.alto();
   CHECK(alto.frameBuffer().word(FrameBuffer::HEIGHT - 1, 0) == allBlack);
+}
+
+TEST_CASE("Alto runs with its paced input: a key held two fields and then let go, and a mouse move turned by its mouse hand") {
+  const int            hold  = (int) InputPacer::HOLD_CYCLES;
+  const int            kbdad = 0177034;
+  const AltoRig        rig;
+  Alto                 alto  = rig.alto();
+  const unsigned short idle  = alto.mainMemory()->read(kbdad, Task::EMULATOR, false);
+  alto.input()->pacer()->keyDown(AltoKey::D);
+  alto.input()->pacer()->keyUp(AltoKey::D);
+  alto.input()->mouseMoved(2, 0);
+  CHECK(alto.input()->mouseHand()->isMoving());
+  alto.run(hold - 1);
+  CHECK(alto.mainMemory()->read(kbdad, Task::EMULATOR, false) != idle);
+  CHECK_FALSE(alto.input()->mouseHand()->isMoving());
+  alto.run(1);
+  CHECK(alto.mainMemory()->read(kbdad, Task::EMULATOR, false) == idle);
+  CHECK(alto.cycles() == hold);
 }
 
 TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memory, its input devices and its hardware") {

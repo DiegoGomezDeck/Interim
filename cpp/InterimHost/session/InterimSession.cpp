@@ -10,8 +10,7 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _screen(&_alto.frameBuffer()),
   _activity(_alto.machine()),
   _pacer(),
-  _input(_alto.devices()),
-  _mouseFollower(&_mouseLocation, &_input),
+  _mouseFollower(&_mouseLocation, _alto.input()),
   _pointer(&_mouseLocation, &_mouseFollower, _screen.width(), _screen.height()),
   _speedMeter(ONE_SECOND_MILLIS),
   _noCable(),
@@ -54,7 +53,7 @@ const AltoScreen* InterimSession::screen() const {
 }
 
 PacedInput* InterimSession::input() {
-  return &_input;
+  return _alto.input();
 }
 
 HostPointer* InterimSession::pointer() {
@@ -63,7 +62,7 @@ HostPointer* InterimSession::pointer() {
 
 void InterimSession::step() {
   startFrame(_host->nowMillis());
-  _input.run(_alto.machine(), _pacer.cyclesFor(_frameStartMillis));
+  _alto.run(_pacer.cyclesFor(_frameStartMillis));
   endFrame();
 }
 
@@ -79,7 +78,7 @@ void InterimSession::plugInto(EthernetTransceiver* transceiver) {
 }
 
 void InterimSession::cycle() {
-  _input.run(_alto.machine(), ONE_CYCLE);
+  _alto.run(ONE_CYCLE);
 }
 
 void InterimSession::endFrame() {

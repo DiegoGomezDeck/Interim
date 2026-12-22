@@ -36,7 +36,6 @@ private:
   FrameBufferScreen         _screen;
   AltoHardwareActivity      _activity;
   RealTimePacer             _pacer;
-  PacedInput                _input;
   MouseFollower             _mouseFollower;
   HostPointer               _pointer;
   SpeedMeter                _speedMeter;
