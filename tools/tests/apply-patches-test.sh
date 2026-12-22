@@ -8,6 +8,7 @@ FAKES="$(mktemp -d)"
 RECORDED_COMMANDS="${FAKES}/commands"
 WORKTREE="${FAKES}/worktree"
 SANDBOX="${FAKES}/sandbox"
+VERIFIED_TREES="${FAKES}/cache/verified-trees"
 FAILURES=0
 
 trap 'rm -rf "${FAKES}"' EXIT
@@ -16,6 +17,14 @@ installRecordingGit() {
    mkdir -p "${FAKES}/bin"
    cat > "${FAKES}/bin/git" <<SCRIPT
 #!/bin/bash
+if [ "\$3 \$4" == "rev-parse HEAD^{tree}" ]; then
+   echo "\${TREE:-tree-of-the-patches}"
+   exit 0
+fi
+if [ "\$3" == "status" ]; then
+   printf '%s' "\${UNCOMMITTED_CHANGES:-}"
+   exit 0
+fi
 if [ "\$3 \$2" == "rev-parse ${ROOT}" ]; then
    echo "commit-before-the-patches"
    exit 0
@@ -81,11 +90,13 @@ meetTheOtherTests() {
 }
 
 runApplyPatches() {
+   [ -n "${KEEP_VERIFIED_TREES:-}" ] || rm -f "${VERIFIED_TREES}"
    rm -f "${RECORDED_COMMANDS}" "${FAKES}"/started-* "${FAKES}"/*-met-*
    touch "${RECORDED_COMMANDS}"
    echo 1000 > "${FAKES}/clock"
    (
       export PATH="${FAKES}/bin:/usr/bin:/bin"
+      export INTERIM_VERIFIED_TREES="${VERIFIED_TREES}"
       source "${TESTS_HOME}/../tasks.sh"
       runToolsTests() { meetTheOtherTests tools release; recordingStep runToolsTests "$@"; }
       runTests() { meetTheOtherTests release tools; recordingStep runTests "$@"; }
@@ -354,6 +365,44 @@ runToolsTests" "$(grep -v '^git' "${RECORDED_COMMANDS}" | sort)" \
 assertBothTestsRunAndItStopsWhen "runToolsTests"
 assertBothTestsRunAndItStopsWhen "runTests release"
 
+verifiedTrees() {
+   cat "${VERIFIED_TREES}" 2> /dev/null || true
+}
+
+runApplyPatches tmp/verified.mbox "Regenerate the Java SDK"
+assertEquals "tree-of-the-patches" "$(verifiedTrees)" \
+   "applyPatches records the tree that passed every check"
+
+KEEP_VERIFIED_TREES=1 runApplyPatches tmp/verified.mbox "Regenerate the Java SDK"
+assertRecorded "$(landingOf tmp/verified.mbox)
+CONTAINER_RUNTIME=docker buildWasm
+git -C ${ROOT} push" \
+   "applyPatches only builds the wasm and pushes when the tree already passed every check on this computer"
+assertOutput "This tree already passed every check on this computer: the tests and the Java SDK are skipped." \
+   "applyPatches says that it skips the checks of a verified tree"
+
+KEEP_VERIFIED_TREES=1 CHANGED_FILES="tools/tasks.sh" runApplyPatches tmp/verified.mbox "Regenerate the Java SDK"
+assertRecorded "$(landingOf tmp/verified.mbox)
+git -C ${ROOT} push" \
+   "applyPatches builds no wasm for a verified tree whose patches do not change it"
+
+KEEP_VERIFIED_TREES=1 TREE="tree" CHANGED_FILES="tools/tasks.sh" runApplyPatches tmp/other.mbox "Regenerate the Java SDK"
+assertRecorded "$(landingOf tmp/other.mbox)
+runToolsTests
+git -C ${ROOT} push" \
+   "applyPatches runs the checks of any other tree, also one whose name is part of a verified one"
+
+FAILING_STEP="CONTAINER_RUNTIME=docker testWasm release" runApplyPatches tmp/failing.mbox "Regenerate the Java SDK"
+assertEquals "" "$(verifiedTrees)" "applyPatches records no tree when a check fails"
+
+UNCOMMITTED_CHANGES=" M cpp/Interim/cpu/ALU.cpp" runApplyPatches tmp/dirty.mbox "Regenerate the Java SDK"
+assertEquals "" "$(verifiedTrees)" \
+   "applyPatches records no tree when the checkout has uncommitted changes, as the checks ran with them"
+
+FAILING_STEP="git -C ${ROOT} push" runApplyPatches tmp/no-remote.mbox "Regenerate the Java SDK"
+assertEquals "tree-of-the-patches" "$(verifiedTrees)" \
+   "applyPatches records the verified tree before it pushes, as a clone with no remote cannot push"
+
 sandboxGit() {
    git -C "${SANDBOX}/checkout" -c user.name=Tester -c user.email=tester@example.com "$@"
 }
@@ -407,11 +456,13 @@ SCRIPT
 runApplyPatchesInSandbox() {
    echo "exit 0" > "${SANDBOX}/status"
    (
+      export INTERIM_VERIFIED_TREES="${SANDBOX}/verified-trees"
       export GIT_AUTHOR_NAME=Tester GIT_AUTHOR_EMAIL=tester@example.com
       export GIT_COMMITTER_NAME=Tester GIT_COMMITTER_EMAIL=tester@example.com
       source "${TESTS_HOME}/../tasks.sh"
       ROOT="${SANDBOX}/checkout"
       runTests() { :; }
+      runToolsTests() { echo "ran the tools tests"; }
       convertToJava() { echo "class Sdk { int regenerated; }" > "${ROOT}/java/Sdk.java"; lockIndexFor 2; }
       compileJava() { :; }
       buildWasm() { :; }
@@ -473,5 +524,16 @@ assertEquals "Regenerate the Java SDK
 // Change the SDK sources
 Start the sandbox" "$(sandboxSubjects)" \
    "applyPatches commits the regenerated Java SDK once the checkout's index is unlocked"
+
+sandboxGit format-patch -q --stdout HEAD~2 > "${SANDBOX}/verified.mbox"
+sandboxGit reset -q --hard HEAD~2
+sandboxGit push -q --force origin HEAD 2> /dev/null
+runApplyPatchesInSandbox "${SANDBOX}/verified.mbox" "Regenerate the Java SDK"
+assertEquals "exit 0 1" "$(cat "${SANDBOX}/status") $(grep -c '^This tree already passed' "${SANDBOX}/output")" \
+   "applyPatches skips the checks of an mbox exported, with its Java SDK commit, from the checkout that passed them"
+assertEquals "Regenerate the Java SDK
+// Change the SDK sources
+Start the sandbox" "$(sandboxSubjects)" \
+   "applyPatches makes no other Java SDK commit for a verified mbox that has its own"
 
 [ "${FAILURES}" -eq 0 ]

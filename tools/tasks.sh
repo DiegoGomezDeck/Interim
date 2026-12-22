@@ -7,6 +7,7 @@ SDK_CLASSES="${ROOT}/build/java/InterimSDK"
 HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/InterimBabel/src"
 BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
 WASM_BUILD="${WASM_BUILD:-${ROOT}/build/InterimEmscripten}"
+VERIFIED_TREES="${INTERIM_VERIFIED_TREES:-${HOME}/.cache/interim/verified-trees}"
 RESOURCES="${INTERIM_RESOURCES:-${ROOT}/resources}"
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
 EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
@@ -274,10 +275,39 @@ landPatches() {
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" applyMboxInAWorktree "${mbox}" \
       && changedFiles="$(git -C "${ROOT}" diff --name-only "${commitBeforeThePatches}" HEAD)" \
-      && testToolsAndReleaseIfChanged "${changedFiles}" \
-      && regenerateJavaIfChanged "${changedFiles}" "${javaCommitMessage}" \
-      && testWasmIfChanged "${changedFiles}" \
+      && checkUnlessVerified "${changedFiles}" "${javaCommitMessage}" \
       && timedStep "git push" git -C "${ROOT}" push
+}
+
+checkUnlessVerified() {
+   if isVerified "$(currentTree)"; then
+      echo "This tree already passed every check on this computer: the tests and the Java SDK are skipped."
+      buildWasmIfChanged "$1"
+   else
+      runChecksOfChanges "$1" "$2" && recordVerifiedTree
+   fi
+}
+
+runChecksOfChanges() {
+   testToolsAndReleaseIfChanged "$1" \
+      && regenerateJavaIfChanged "$1" "$2" \
+      && testWasmIfChanged "$1"
+}
+
+currentTree() {
+   git -C "${ROOT}" rev-parse 'HEAD^{tree}'
+}
+
+isVerified() {
+   [ -n "$1" ] && [ -e "${VERIFIED_TREES}" ] && grep -q -x -F -e "$1" "${VERIFIED_TREES}"
+}
+
+recordVerifiedTree() {
+   if [ -n "$(git -C "${ROOT}" status --porcelain)" ]; then
+      echo "The checkout has changes that are not committed: its tree is not recorded as verified."
+      return
+   fi
+   mkdir -p "$(dirname "${VERIFIED_TREES}")" && currentTree >> "${VERIFIED_TREES}"
 }
 
 applyMboxInAWorktree() {
@@ -422,8 +452,18 @@ regenerateJavaIfChanged() {
    fi
 }
 
+buildWasmIfChanged() {
+   if changesWasm "$1"; then
+      timedStep "wasm build" buildWasm
+   fi
+}
+
+changesWasm() {
+   changesAny "$1" cpp/ Emscripten/
+}
+
 testWasmIfChanged() {
-   if changesAny "$1" cpp/ Emscripten/; then
+   if changesWasm "$1"; then
       timedStep "wasm build" buildWasm \
          && timedStep "wasm browser tests" testWasm release
    else

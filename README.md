@@ -97,7 +97,7 @@ Run from the repository root:
 | `./convert.sh` | Converts the core to Java with Babel and formats it |
 | `./java-compile.sh` | Compiles the Java SDK with `-Xlint:all -Werror` |
 | `./format-java.sh [--check]` | Formats the handwritten Java with the project's Eclipse formatter |
-| `./apply-patches.sh tmp/<name>.mbox "<message>"` | Applies an mbox, runs only the checks its changes need, commits the regenerated Java SDK and pushes |
+| `./apply-patches.sh tmp/<name>.mbox "<message>"` | Applies an mbox, runs only the checks its changes need, commits the regenerated Java SDK and pushes. When the resulting tree is one that already passed every check on this computer (recorded in `~/.cache/interim/verified-trees`), it only builds the wasm and pushes |
 | `./clean.sh` | Removes `build/` |
 
 Environment variables:
