@@ -74,19 +74,9 @@ const ALTO_I_PROMS_FOLDER = path.join(ROM_FOLDER, 'AltoI');
 const ALTO_I_PROMS = Array.from({ length: 32 }, (_, prom) => prom.toString(8).padStart(2, '0') + '_23.BIN').concat(['C0_23.BIN', 'C1_23.BIN', 'C2_23.BIN', 'C3_23.BIN']);
 const MUSIC = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'music.dsk');
 const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
-const MASTSTLK = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', 'maststlk.dsk');
-const SPRUCE_SERVER = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', 'spruce-server.dsk');
-const SPRUCE_SERVER_T300 = path.join(RESOURCES, 'restricted', 'disks', 'trident', 'spruce-server.dsk300');
 const T80_IMAGE_BYTES = 76063950;
-const SPRUCE_TYPED_CYCLE = 300000000;
-const SPRUCE_GONE_CYCLE = 340000000;
-const SPRUCE_BANNER_ROWS = { top: 25, bottom: 35 };
-const SPRUCE_BANNER_POINTS = 212;
-const EXECUTIVE_HEADER_ROWS = { top: 80, bottom: 105 };
-const SPRUCE_TIMEOUT_MILLIS = 180000;
 
 const EXECUTIVE_CYCLE = 60000000;
-const RESET_CYCLE = 5000000;
 const ABOVE_PROMPT = { top: 160, bottom: 280 };
 
 function programPage(name) {
@@ -229,114 +219,6 @@ function servedRun(run) {
   return route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(run) });
 }
 
-const KEY_CODES = { ' ': 'Space', '.': 'Period', ';': 'Semicolon', '/': 'Slash' };
-
-function keysOf(command) {
-  return Array.from(command).map(character => KEY_CODES[character] || (/[0-9]/.test(character) ? 'Digit' : 'Key') + character.toUpperCase()).concat(['Enter']);
-}
-
-const MASTSTLK_COMMAND = 'altost80 altost80feb8.im';
-const ST80_CYCLE = 230000000;
-const SMALLTALK_80_RUNS = [
-  { file: 'st80-asprstlk.json', pack: 'asprstlk.dsk', command: 'fillram;d80load alto.im', cycle: 400000000 },
-  { file: 'st80-st80src.json', pack: 'st80src.dsk', command: 'fillram;alto80load alto.im', cycle: 400000000 }
-];
-const ST80SRC_SNAPSHOT = { file: 'st80-st80src.json', pack: 'st80src.dsk', command: 'fillram;alto80load snapshot.im', cycle: 400000000, screenshot: 'st80-st80src-snapshot-screen.png' };
-const ST80_TIMEOUT_MILLIS = 600000;
-const BELOW_SMALLTALK_80 = { top: 600, bottom: 808 };
-
-async function smalltalk80State(page) {
-  return page.evaluate(rows => {
-    const data = document.getElementById('altoScreen').getContext('2d').getImageData(0, rows.top, 606, rows.bottom - rows.top).data;
-    let black = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      black += data[i] === 0 ? 1 : 0;
-    }
-    return { smalltalk80: black >= 0.99 * data.length / 4, cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt };
-  }, BELOW_SMALLTALK_80);
-}
-
-async function loadSmalltalk80(page, command, cycle) {
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
-  await page.click('#altoScreen');
-  await typeOnTheAlto(page, keysOf(command));
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
-  return smalltalk80State(page);
-}
-
-async function testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin) {
-  if (!resourcesPresent() || !fs.existsSync(MASTSTLK)) {
-    report.log('SKIP app: the run st80-maststlk.json, with the 3K control RAM, loads Smalltalk-80, also after a reset; with 1K it does not (no PROMs or no ' + MASTSTLK + ')');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/st80-maststlk.json');
-  const run = await page.textContent('#altoRun');
-  report.check('app: ?run=runs/st80-maststlk.json shows Smalltalk-80 (maststlk) with the 3K control RAM', run === 'Smalltalk-80 (maststlk), Alto II XM, 3K control RAM', JSON.stringify(run));
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
-  await chooseFromMyComputer(page, 0, MASTSTLK);
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const loaded = await loadSmalltalk80(page, MASTSTLK_COMMAND, ST80_CYCLE);
-  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'smalltalk-80-screen.png') });
-  report.check('app: after a reset with maststlk.dsk from the computer, the 3K control RAM of the run runs Smalltalk-80 at cycle ' + ST80_CYCLE + ' with "altost80 altost80feb8.im" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
-        loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-  const oneK = { name: 'Smalltalk-80 (maststlk) with 1K', controlRAM: '1K', drive0: 'disks/diablo/good/maststlk.dsk', drive1: null };
-  const withOneK = await openApp(browser, origin, [], '?run=runs/st80-1k.json', [['**/runs/st80-1k.json', servedRun(oneK)]]);
-  const failed = await loadSmalltalk80(withOneK.page, MASTSTLK_COMMAND, ST80_CYCLE);
-  await withOneK.page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'smalltalk-80-1k-screen.png') });
-  report.check('app: the same pack in a run with the 1K control RAM does not run Smalltalk-80 at cycle ' + ST80_CYCLE + ': the run\'s control RAM reaches the Alto', !failed.smalltalk80, JSON.stringify(failed));
-  report.check('app: no page errors', withOneK.log.errors.length === 0, JSON.stringify(withOneK.log.errors));
-  await withOneK.context.close();
-}
-
-function committedRuns() {
-  const folder = path.join(buildDir, 'app', 'runs');
-  return fs.readdirSync(folder).filter(file => file.endsWith('.json') && file !== 'index.json').sort()
-    .map(file => ({ file, text: fs.readFileSync(path.join(folder, file), 'utf8') }))
-    .map(({ file, text }) => ({ file, text, run: JSON.parse(text) }));
-}
-
-const MUSIC_STEPS = [
-  { cycle: 30000000, keys: keysOf('12/18 1200') },
-  { cycle: 60000000, shifted: 'Digit2', keys: keysOf('hh') },
-  { cycle: 200000000, keys: keysOf('resume hh.sv2') },
-  { cycle: 420000000, keys: keysOf('hh p').slice(0, -1).concat(['ArrowDown']) }
-];
-const MUSIC_TYPED = ['12/18 1200', '@hh', 'resume hh.sv2', 'hh p'];
-const MUSIC_SILENCE_CYCLE = 520000000;
-
-function committedMusicRun() {
-  return committedRuns().find(({ file }) => file === 'music.json').run;
-}
-
-async function testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin) {
-  if (!altoIResourcesPresent()) {
-    report.log('SKIP app: the run music.json plays Smalltalk-72 music on the Alto I when typed what its help says (no Alto I PROMs or no music.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/music.json');
-  const run = await page.textContent('#altoRun');
-  report.check('app: ?run=runs/music.json shows the Smalltalk-72 Music System on the Alto I with the 1K control RAM', run === committedMusicRun().name + ', Alto I, 1K control RAM', JSON.stringify(run));
-  for (const step of MUSIC_STEPS) {
-    await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, step.cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
-    if (step === MUSIC_STEPS[0]) {
-      await page.click('#altoScreen');
-    }
-    if (step.shifted) {
-      await typeShifted(page, step.shifted);
-    }
-    await typeOnTheAlto(page, step.keys);
-  }
-  await page.waitForFunction(cycles => Number(document.getElementById('activityDAC').textContent) > 0 || Module.altoCycles() > cycles || window.interimHalt !== undefined, MUSIC_SILENCE_CYCLE, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
-  const played = await page.evaluate(() => ({ samples: Number(document.getElementById('activityDAC').textContent), cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt }));
-  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'music-screen.png') });
-  report.check('app: the run music.json plays: typed what its help says (' + MUSIC_TYPED.join(', ') + ', then LF), the Alto I sends samples to the DAC before cycle ' + MUSIC_SILENCE_CYCLE + ', with no halt',
-        played.samples > 0 && played.cycles <= MUSIC_SILENCE_CYCLE + 1000000 && played.halt === null, JSON.stringify(played));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function openLauncherWithRuns(browser, origin, runs) {
   const context = await browser.newContext();
   const page    = await context.newPage();
@@ -462,64 +344,8 @@ async function testAppSetsThePanelsApartFromABackgroundImage(report, browser, or
   await context.close();
 }
 
-async function testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80) {
-  const pack = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', smalltalk80.pack);
-  if (!resourcesPresent() || !fs.existsSync(pack)) {
-    report.log('SKIP app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 (no PROMs or no ' + pack + ')');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/' + smalltalk80.file);
-  const loaded = await loadSmalltalk80(page, smalltalk80.command, smalltalk80.cycle);
-  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, smalltalk80.screenshot || smalltalk80.file.replace('.json', '-screen.png')) });
-  report.check('app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 at cycle ' + smalltalk80.cycle + ' with "' + smalltalk80.command + '" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
-        loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 function servedGzip(bytes) {
   return route => route.fulfill({ status: 200, contentType: 'application/gzip', body: zlib.gzipSync(bytes) });
-}
-
-function spruceResourcesPresent() {
-  return promFiles().every(file => fs.existsSync(file)) && fs.existsSync(SPRUCE_SERVER) && fs.existsSync(SPRUCE_SERVER_T300);
-}
-
-async function testAppRunsSpruceWithItsTridentPack(report, browser, origin) {
-  if (!spruceResourcesPresent()) {
-    report.log('SKIP app: runs Spruce with spruce-server.dsk300 in Trident drive 0 (no PROMs, spruce-server.dsk or spruce-server.dsk300 in ' + RESOURCES + '/restricted)');
-    return;
-  }
-  const routes = [['**/restricted/disks/trident/spruce-server.dsk300.gz', servedGzip(fs.readFileSync(SPRUCE_SERVER_T300))]];
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/spruce-server-trident.json', routes);
-  await page.waitForFunction(() => !document.getElementById('altoStatus').textContent.startsWith('Fetching'), null, { timeout: SPRUCE_TIMEOUT_MILLIS }).catch(() => null);
-  const status = await page.textContent('#altoStatus');
-  report.check('app: the spruce-server-trident run fetches spruce-server.dsk300.gz and runs spruce-server.dsk with spruce-server.dsk300 in Trident drive 0',
-        status === 'Running. Drive 0: disks/diablo/good/spruce-server.dsk. Drive 1: none. Trident 0: disks/trident/spruce-server.dsk300.', JSON.stringify(status));
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, SPRUCE_TYPED_CYCLE, { timeout: SPRUCE_TIMEOUT_MILLIS }).catch(() => null);
-  await page.evaluate(() => Module.typeOnAlto('spruce\r'));
-  const handle = await page.waitForFunction(([banner, points, header, cycles]) => {
-    const canvas = document.getElementById('altoScreen');
-    const black  = rows => {
-      const data = canvas.getContext('2d').getImageData(0, rows.top, canvas.width, rows.bottom - rows.top).data;
-      let points = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        points += data[i] === 0 ? 1 : 0;
-      }
-      return points;
-    };
-    const shown = black(banner) === points && black(header) === 0;
-    const over  = Module.altoCycles() > cycles || window.interimHalt !== undefined;
-    return shown || over ? { banner: shown, cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt, screen: canvas.toDataURL() } : false;
-  }, [SPRUCE_BANNER_ROWS, SPRUCE_BANNER_POINTS, EXECUTIVE_HEADER_ROWS, SPRUCE_GONE_CYCLE], { timeout: SPRUCE_TIMEOUT_MILLIS, polling: 'raf' }).catch(() => null);
-  const shown = handle === null ? { banner: false, cycles: 0, halt: null, screen: '' } : await handle.jsonValue();
-  const png   = path.join(buildDir, 'spruce-server-trident.png');
-  fs.writeFileSync(png, Buffer.from(shown.screen.split(',')[1] || '', 'base64'));
-  report.log('app: Spruce\'s screen is in ' + png);
-  report.check('app: Spruce, typed at the Executive at cycle ' + SPRUCE_TYPED_CYCLE + ', clears the Executive and shows its banner line below >Spruce.RUN, the 212 black points of Spruce Server 11.2 in the screen of the core test, before ' + SPRUCE_GONE_CYCLE + ', with no halt, as the core does with this pack',
-        shown.banner && shown.halt === null, JSON.stringify({ cycles: shown.cycles, halt: shown.halt }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 async function drives(page) {
@@ -529,12 +355,6 @@ async function drives(page) {
     const drive  = pack === null ? null : pack.closest('.drive');
     return { label: drive === null ? null : drive.querySelector('.label').textContent, pack: pack === null ? null : pack.textContent, choose: choose === null ? null : choose.textContent };
   }));
-}
-
-async function chooseFromMyComputer(page, unit, file) {
-  await page.evaluate(() => document.exitPointerLock());
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoChoose' + unit)]);
-  await chooser.setFiles(file);
 }
 
 const IPHONE_15_PORTRAIT  = { name: 'iPhone 15 portrait', viewport: { width: 393, height: 659 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
@@ -728,14 +548,6 @@ async function testAppTakesAFingerAsATrackpad(report, browser, origin) {
         isCursorAt(tapped.cursor, place) && tapped.locks.length === 0 && JSON.stringify(tapped.page) === JSON.stringify({ scrollY: 0, focused: 'altoScreen' }), JSON.stringify(tapped));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
-}
-
-async function typeOnTheAlto(page, codes) {
-  for (const code of codes) {
-    await page.keyboard.down(code);
-    await page.waitForTimeout(KEY_HOLD_MILLIS);
-    await page.keyboard.up(code);
-  }
 }
 
 const ROOM_PAGE = '/app/room.html';
@@ -1136,31 +948,6 @@ async function testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report, browser, 
   await context.close();
 }
 
-async function testRoomPageHearsTheFocusedAltoOnly(report, browser, origin) {
-  if (!roomResourcesPresent()) {
-    report.log('SKIP room: the page hears the focused Alto only (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
-    return;
-  }
-  const { context, page, log } = await openRoom(browser, origin);
-  await roomStatusOnceSettled(page);
-  const music = middleOfBox((await roomScreenBoxes(page))[0]);
-  await page.mouse.click(music.x, music.y);
-  await page.mouse.click(music.x, music.y);
-  for (const step of MUSIC_STEPS) {
-    await page.waitForFunction(cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0, step.cycle, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
-    if (step.shifted) {
-      await typeShifted(page, step.shifted);
-    }
-    await typeOnTheAlto(page, step.keys);
-  }
-  await page.waitForFunction(cycles => (window.interimSoundSamples[0] || 0) > 0 || Module.roomCycles(0) > cycles || window.interimHalts.length > 0, MUSIC_SILENCE_CYCLE, { timeout: ST80_TIMEOUT_MILLIS }).catch(() => null);
-  const heard = await page.evaluate(() => ({ samples: window.interimSoundSamples, cycles: Module.roomCycles(0), halts: window.interimHalts }));
-  report.check('room: the music Alto I focused plays what its help says, and the page hears its samples, sent by its Worker, and none of the other Alto\'s',
-        (heard.samples[0] || 0) > 0 && heard.samples[1] === undefined && heard.halts.length === 0, JSON.stringify(heard));
-  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 const SMALLTALKS_ROOM = '?room=rooms/smalltalks.json';
 
 const ROOM_WARM_UP_MILLIS = 10000;
@@ -1195,39 +982,6 @@ async function testRoomPageRunsEveryAltoAtRealTime(report, browser, origin) {
 
 const TWO_STATIONS_ROOM = '?room=rooms/two-stations.json';
 
-const CABLE_EXECUTIVE_CYCLE = 80000000;
-
-const CABLE_TIMEOUT_MILLIS = 600000;
-
-const CABLE_STEPS = { deleted: 30000000, ftp: 90000000, connected: 100000000, asked: 50000000, retrieved: 100000000 };
-
-const TYPE_TEXT_LINES = { user: 270, server: 144, rows: 12 };
-
-function pasteOnTheFocusedAlto(page, text) {
-  return page.evaluate(text => {
-    const data = new DataTransfer();
-    data.setData('text/plain', text);
-    document.getElementById('roomScreens').dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-  }, text);
-}
-
-async function runOnFor(page, machine, cycles) {
-  const from = (await roomCycles(page))[machine];
-  await page.waitForFunction(([machine, until]) => Module.roomCycles(machine) >= until || window.interimHalts.length > 0, [machine, from + cycles], { timeout: CABLE_TIMEOUT_MILLIS });
-}
-
-async function focusTheRoomAlto(page, machine) {
-  const box = (await roomScreenBoxes(page))[machine];
-  const middle = middleOfBox(box);
-  await page.mouse.click(middle.x, middle.y);
-  await page.waitForTimeout(ANSWER_MILLIS);
-}
-
-function inkOfLine(page, id, top, rows) {
-  return page.evaluate(([id, top, rows]) => Array.from(document.getElementById(id).getContext('2d').getImageData(0, top, 606, rows).data).filter((value, index) => index % 4 === 0).map(value => value === 0 ? 1 : 0).join(''),
-                       [id, top, rows]);
-}
-
 async function testRoomPageRunsTheAltosOnItsCableInOneWorker(report, browser, origin) {
   if (!roomRunsPresent('two-stations.json')) {
     report.log('SKIP room: the Altos on the cable of the two-stations room run in one Worker in turns of one cycle (no PROMs or diag.dsk in ' + RESOURCES + '/restricted)');
@@ -1241,40 +995,6 @@ async function testRoomPageRunsTheAltosOnItsCableInOneWorker(report, browser, or
   const after   = await roomCycles(page);
   report.check('room: the page runs the two Altos on the cable of the two-stations room in one Web Worker, their lane, which steps them in turns of one cycle: the Worker posts the same cycles for both',
         status === 'Running.' && workers.length === 1 && inStep && after[0] > before[0], JSON.stringify({ status, workers, before, after, inStep }));
-  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function testRoomPageMovesAFileOverTheRoomsCable(report, browser, origin) {
-  if (!roomRunsPresent('two-stations.json')) {
-    report.log('SKIP room: FTP moves DIAG.CM over the cable of the two-stations room (no PROMs or diag.dsk in ' + RESOURCES + '/restricted)');
-    return;
-  }
-  const { context, page, log } = await openRoom(browser, origin, TWO_STATIONS_ROOM);
-  await roomStatusOnceSettled(page);
-  await page.waitForFunction(cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0, CABLE_EXECUTIVE_CYCLE, { timeout: CABLE_TIMEOUT_MILLIS });
-  await focusTheRoomAlto(page, 0);
-  await pasteOnTheFocusedAlto(page, 'Delete DIAG.CM\r');
-  await runOnFor(page, 0, CABLE_STEPS.deleted);
-  await pasteOnTheFocusedAlto(page, 'Ftp\r');
-  await focusTheRoomAlto(page, 1);
-  await pasteOnTheFocusedAlto(page, 'Ftp\r');
-  await runOnFor(page, 0, CABLE_STEPS.ftp);
-  await focusTheRoomAlto(page, 0);
-  await pasteOnTheFocusedAlto(page, '102#\r');
-  await runOnFor(page, 0, CABLE_STEPS.connected);
-  await pasteOnTheFocusedAlto(page, 'Retrieve DIAG.CM\r');
-  await runOnFor(page, 0, CABLE_STEPS.asked);
-  await pasteOnTheFocusedAlto(page, '\r');
-  await runOnFor(page, 0, CABLE_STEPS.retrieved);
-  const user   = await inkOfLine(page, 'altoScreen0', TYPE_TEXT_LINES.user, TYPE_TEXT_LINES.rows);
-  const server = await inkOfLine(page, 'altoScreen1', TYPE_TEXT_LINES.server, TYPE_TEXT_LINES.rows);
-  await page.locator('#altoScreen0').screenshot({ path: path.join(buildDir, 'room-two-stations-101.png') });
-  await page.locator('#altoScreen1').screenshot({ path: path.join(buildDir, 'room-two-stations-102.png') });
-  await page.screenshot({ path: path.join(buildDir, 'room-two-stations.png') });
-  const halts = await page.evaluate(() => window.interimHalts);
-  report.check('room: on the two-stations room, with DIAG.CM deleted on station 101, Ftp on both, 102# and Retrieve DIAG.CM on 101, station 102 sends DIAG.CM over the room\'s cable: the line 101\'s FTP User counts it with is the line 102\'s FTP Server counts it with, ink for ink (Type Text...2659 bytes; screenshots room-two-stations-101.png, -102.png)',
-        user.includes('1') && user === server && halts.length === 0, JSON.stringify({ userInk: user.split('1').length - 1, serverInk: server.split('1').length - 1, same: user === server, halts }));
   report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -1454,12 +1174,6 @@ function launchOptions() {
 
 function longChecks(browser, origin) {
   return [
-    report => testAppRunsSmalltalk80WithThe3KControlRAM(report, browser, origin),
-    ...SMALLTALK_80_RUNS.concat([ST80SRC_SNAPSHOT]).map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
-    report => testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin),
-    report => testRoomPageHearsTheFocusedAltoOnly(report, browser, origin),
-    report => testRoomPageMovesAFileOverTheRoomsCable(report, browser, origin),
-    report => testAppRunsSpruceWithItsTridentPack(report, browser, origin)
   ];
 }
 

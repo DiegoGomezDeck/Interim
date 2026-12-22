@@ -52,8 +52,6 @@ private:
 
   std::unique_ptr<Page> _page;
 
-  static void write(const std::string& file, const std::string& bytes);
-
 public:
   static InitScripts recordingCompiledFunctions(const InitScripts& initScripts = {});
 
@@ -100,6 +98,8 @@ public:
   bool runsPastTheExecutive() const;
 
   JSON halt() const;
+
+  static void write(const std::string& file, const std::string& bytes);
 
   static Routes withoutPROMs(const Routes& routes = {});
 

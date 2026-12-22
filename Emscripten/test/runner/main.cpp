@@ -1,14 +1,18 @@
 #include "BrowserTests.hpp"
 #include "CheckList.hpp"
 #include "BootChecks.hpp"
+#include "CableChecks.hpp"
 #include "ChromeDriver.hpp"
 #include "ComputerChecks.hpp"
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
+#include "MusicChecks.hpp"
 #include "ParallelChecks.hpp"
 #include "ProgramChecks.hpp"
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
+#include "SmalltalkChecks.hpp"
+#include "SpruceChecks.hpp"
 #include "StartChecks.hpp"
 #include "TestBuild.hpp"
 #include "WebKitDriver.hpp"
@@ -18,6 +22,8 @@
 #include <iostream>
 #include <mutex>
 #include <string>
+#include <utility>
+#include <vector>
 
 
 static std::string resourcesOf(const std::string& build) {
@@ -45,16 +51,26 @@ int main(int argc, char** argv) {
     return 1;
   }
   chrome->start();
-  const BrowserTests   tests(TestBuild(argv[1], resourcesOf(argv[1])), *chrome, *webKit);
-  const ProgramChecks  programs(tests);
-  const StartChecks    start(tests);
-  const RunFileChecks  runFiles(tests);
-  const LayoutChecks   layout(tests);
-  const BootChecks     boot(tests);
-  const LauncherChecks launcher(tests);
-  const RunChecks      runs(tests);
-  const ComputerChecks computer(tests);
-  CheckList            independent;
+  const BrowserTests    tests(TestBuild(argv[1], resourcesOf(argv[1])), *chrome, *webKit);
+  const ProgramChecks   programs(tests);
+  const StartChecks     start(tests);
+  const RunFileChecks   runFiles(tests);
+  const LayoutChecks    layout(tests);
+  const BootChecks      boot(tests);
+  const LauncherChecks  launcher(tests);
+  const RunChecks       runs(tests);
+  const ComputerChecks  computer(tests);
+  const SmalltalkChecks smalltalk(tests);
+  const MusicChecks     music(tests);
+  const SpruceChecks    spruce(tests);
+  const CableChecks     cable(tests);
+  CheckList             longOnes;
+  CheckList             independent;
+  smalltalk.addTo(longOnes);
+  music.addTo(longOnes);
+  spruce.addTo(longOnes);
+  cable.addTo(longOnes);
+  const std::vector<Check*> first = longOnes.all();
   programs.addTo(independent);
   start.addTo(independent);
   runFiles.addTheAltoIRunsTo(independent);
@@ -65,12 +81,13 @@ int main(int argc, char** argv) {
   computer.addTheRunsOpenedTo(independent);
   runs.addTo(independent);
   computer.addTheBootsTo(independent);
+  independent.take(std::move(longOnes));
   std::mutex                  writing;
   const ParallelChecks::Write write = [&writing](const std::string& line) {
     std::lock_guard<std::mutex> lock(writing);
     std::cout << line << std::endl;
   };
-  const int failures = ParallelChecks(concurrentChecks(), write).run(independent.all());
+  const int failures = ParallelChecks(concurrentChecks(), write).run(independent.all(), first);
   std::cout << (failures == 0 ? "ALL PASSED" : std::to_string(failures) + " FAILED") << std::endl;
   return failures == 0 ? 0 : 1;
 }
