@@ -2508,8 +2508,14 @@ const DRAG_START         = { x: 200, y: 200 };
 const DRAG_ERROR_POINTS  = 3;
 const CURSOR_MOVE_MILLIS = 500;
 
-function draggedTo(screen) {
-  return Math.round((DRAG_STEPS - 1) * DRAG_STEP.x * 606 / screen.width);
+const DRAG_PLACE_ABOVE_PROMPT = (ABOVE_PROMPT.top + ABOVE_PROMPT.bottom) / 2;
+
+function draggedTo(screen, steps = DRAG_STEPS) {
+  return Math.round((steps - 1) * DRAG_STEP.x * 606 / screen.width);
+}
+
+function dragStepsAboveThePrompt(screen) {
+  return Math.round(DRAG_PLACE_ABOVE_PROMPT * screen.width / 606 / DRAG_STEP.x) + 1;
 }
 
 function isCursorAt(ink, place) {
@@ -2979,12 +2985,13 @@ async function testRoomPageTakesAFingerAsATrackpad(report, browser, origin) {
   const screen  = boxes[1];
   report.check('room: on a phone the buttons RED, YELLOW and BLUE show below the Altos, in view, disabled in the overview and enabled once an Alto is focused',
         areMouseButtonsInReach(buttons, screen, IPHONE_15_PORTRAIT.viewport) && areInViewWithNoScrolling(buttons, IPHONE_15_PORTRAIT.viewport) && overviewButtons.length === 3 && overviewButtons.every(button => button.disabled) && buttons.every(button => !button.disabled), JSON.stringify({ overviewButtons, buttons }));
+  const steps  = dragStepsAboveThePrompt(screen);
   const before = await inkBox(page, 'altoScreen1', ABOVE_PROMPT);
-  await touch.drag(middleOfBox(screen), DRAG_STEP, DRAG_STEPS);
+  await touch.drag(middleOfBox(screen), DRAG_STEP, steps);
   await touch.tap(middleOfBox(screen));
   await page.waitForTimeout(CURSOR_MOVE_MILLIS);
   const after  = await inkBox(page, 'altoScreen1', ABOVE_PROMPT);
-  const place  = draggedTo(screen);
+  const place  = draggedTo(screen, steps);
   report.check('room: on a phone a finger dragged over the focused Alto moves its cursor as far over the screen as the finger goes', before === null && isCursorAt(after, place), JSON.stringify({ before, after, place }));
   const tapped = await page.evaluate(() => ({ touches: window.interimTouches.slice(-2), locks: window.interimPointerLockRequests, keyboard: document.activeElement.id }));
   report.check('room: on a phone a tap on the focused Alto goes to it, which takes the keyboard, and does not lock the pointer', JSON.stringify(tapped) === JSON.stringify({ touches: ['touchBegan', 'touchEnded'], locks: [], keyboard: 'roomScreens' }), JSON.stringify(tapped));
@@ -3046,6 +3053,102 @@ async function testRoomPageTypesOnTheFocusedAlto(report, browser, origin) {
   await page.waitForTimeout(ANSWER_MILLIS);
   const after = await blackPointsOf(page, 'altoScreen1', ABOVE_PROMPT);
   report.check('room: a ? typed on the focused Alto II of the room reaches its Executive, which answers on its screen', before === 0 && after > 0, JSON.stringify({ before, after }));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function shownRoomRun() {
+  const panel  = document.getElementById('roomCommands');
+  const select = document.getElementById('roomCommand');
+  const button = document.getElementById('roomTypeCommand');
+  const help   = document.getElementById('roomHelp');
+  return {
+    description: document.getElementById('roomDescription') === null ? null : document.getElementById('roomDescription').textContent,
+    help:        help === null ? null : help.textContent,
+    helpCodes:   help === null ? [] : Array.from(help.querySelectorAll('code')).map(code => code.textContent),
+    commands:    panel !== null && !panel.hidden,
+    label:       panel === null || document.getElementById('roomCommandLabel').hidden ? null : document.getElementById('roomCommandLabel').textContent,
+    choices:     select === null || select.hidden ? null : Array.from(select.options).map(option => option.textContent),
+    button:      button === null ? null : button.textContent,
+    disabled:    button === null ? null : button.disabled
+  };
+}
+
+function committedRun(file) {
+  return JSON.parse(fs.readFileSync(path.join(buildDir, 'app', 'runs', file), 'utf8'));
+}
+
+function roomRunShown(run) {
+  return { description: run.description, help: run.help.replace(/`/g, ''), helpCodes: (run.help.match(/`[^`]*`/g) || []).map(code => code.slice(1, -1)),
+           commands: true, label: null, choices: run.commands.map(command => command.label), button: 'Type ' + run.commands[0].text, disabled: false };
+}
+
+async function testRoomPageOffersTheRunOfTheFocusedAlto(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: the page offers the description, help and commands of the focused Alto\'s run (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin);
+  await roomStatusOnceSettled(page);
+  const overview = await page.evaluate(shownRoomRun);
+  report.check('room: the overview offers no run\'s description, help or commands', overview.commands === false && overview.description === '' && overview.help === '', JSON.stringify(overview));
+  const boxes = await roomScreenBoxes(page);
+  const second = middleOfBox(boxes[1]);
+  await page.mouse.click(second.x, second.y);
+  const xmsmall = await page.evaluate(shownRoomRun);
+  report.check('room: the focused Alto II offers its run\'s description, its help with the commands in monospace, and its commands to choose from by label with a button Type showing the text of the first, enabled as the room runs, as alto.html does',
+        JSON.stringify(xmsmall) === JSON.stringify(roomRunShown(committedRun('xmsmall.json'))), JSON.stringify(xmsmall));
+  const thumbnail = middleOfBox((await roomScreenBoxes(page))[0]);
+  await page.mouse.click(thumbnail.x, thumbnail.y);
+  const music = await page.evaluate(shownRoomRun);
+  report.check('room: focusing the other Alto offers its run\'s instead', JSON.stringify(music) === JSON.stringify(roomRunShown(committedRun('music.json'))), JSON.stringify(music));
+  await page.selectOption('#roomCommand', { index: 1 });
+  const chosen = await page.evaluate(shownRoomRun);
+  report.check('room: choosing another command shows its text in the button Type', chosen.button === 'Type ' + committedRun('music.json').commands[1].text, JSON.stringify(chosen));
+  await page.click('#roomOverview');
+  const back = await page.evaluate(shownRoomRun);
+  report.check('room: back in the overview the page offers no run\'s commands again', back.commands === false && back.description === '' && back.help === '', JSON.stringify(back));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function recordPastesToTheWorkers() {
+  window.interimPastes = [];
+  const NativeWorker = window.Worker;
+  let made = 0;
+  window.Worker = class extends NativeWorker {
+    constructor(...options) {
+      super(...options);
+      this.interimIndex = made++;
+    }
+    postMessage(message, ...transfer) {
+      if (message && message.kind === 'paste') {
+        window.interimPastes.push({ worker: this.interimIndex, text: message.text });
+      }
+      return super.postMessage(message, ...transfer);
+    }
+  };
+}
+
+async function testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: the button Type types the command on the focused Alto only (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const listing = Object.assign(committedRun('xmsmall.json'), { commands: [{ label: 'List the files', text: '?' }] });
+  const { context, page, log } = await openRoom(browser, origin, MUSIC_XMSMALL_ROOM, [['**/runs/xmsmall.json', servedRun(listing)]], [recordPastesToTheWorkers]);
+  await roomStatusOnceSettled(page);
+  await page.waitForFunction(cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  const second = middleOfBox((await roomScreenBoxes(page))[1]);
+  await page.mouse.click(second.x, second.y);
+  const before = await blackPointsOf(page, 'altoScreen1', ABOVE_PROMPT);
+  await page.click('#roomTypeCommand');
+  await page.waitForTimeout(ANSWER_MILLIS);
+  const after   = await blackPointsOf(page, 'altoScreen1', ABOVE_PROMPT);
+  const pastes  = await page.evaluate(() => window.interimPastes);
+  const focused = await page.evaluate(() => document.activeElement.id);
+  report.check('room: the button Type types the command and RETURN on the focused Alto II only, through its Worker, as a paste, and gives the room back the keyboard: its Executive answers ?',
+        before === 0 && after > 0 && JSON.stringify(pastes) === JSON.stringify([{ worker: 1, text: '?\r' }]) && focused === 'roomScreens', JSON.stringify({ before, after, pastes, focused }));
   report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -3672,6 +3775,8 @@ function independentChecks(browser, origin, long) {
     report => testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin),
     report => testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report, browser, origin),
     report => testRoomPageTypesOnTheFocusedAlto(report, browser, origin),
+    report => testRoomPageOffersTheRunOfTheFocusedAlto(report, browser, origin),
+    report => testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report, browser, origin),
     report => testRoomPageRunsTheAltosOnItsCableInOneWorker(report, browser, origin),
     report => testAppInWebKit(report, origin)
   ];

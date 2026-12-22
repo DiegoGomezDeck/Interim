@@ -19,7 +19,19 @@
       #roomName { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
       #roomSpeed { font-variant-numeric: tabular-nums; }
       #roomSpeed.slow { color: var(--danger); }
-      #roomStatus { margin: 0; padding: 6px 24px; background: var(--surface); color: var(--muted); overflow-wrap: anywhere; }
+      #roomStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+      #roomBar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 6px 24px; background: var(--surface); }
+      #roomRunInfo { display: flex; flex: 1; flex-wrap: wrap; gap: 4px 16px; min-width: 0; }
+      #roomRunInfo span:empty { display: none; }
+      #roomHelp { display: block; color: var(--muted); }
+      #roomHelpFold { min-width: 0; max-width: 100%; }
+      #roomHelpFold:has(#roomHelp:empty) { display: none; }
+      #roomHelpFold summary { cursor: pointer; }
+      #roomCommands { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      #roomCommands[hidden] { display: none; }
+      #roomCommands p { margin: 0; white-space: nowrap; }
+      #roomCommands select { min-width: 0; max-width: 16em; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); color: var(--text); font: inherit; }
+      #roomTypeCommand { min-width: 0; max-width: 24em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #roomDesk { display: flex; flex: 1; flex-direction: column; min-height: 0; }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; margin: 8px; outline: none; }
@@ -41,9 +53,17 @@
       <div id="roomName">none</div>
       <span class="spacer"></span>
       <span id="roomSpeed" class="caption"></span>
+      <section id="roomCommands" aria-label="Commands" hidden>
+        <p id="roomCommandLabel" class="caption" hidden></p>
+        <select id="roomCommand" aria-label="Command" hidden></select>
+        <button type="button" id="roomTypeCommand" disabled>Type <code></code></button>
+      </section>
       <button type="button" id="roomOverview" title="Show every Alto of the room" disabled>Overview</button>
     </header>
-    <p id="roomStatus" class="caption">Loading Interim ...</p>
+    <div id="roomBar">
+      <p id="roomStatus" class="caption">Loading Interim ...</p>
+      <div id="roomRunInfo"><span id="roomDescription" class="caption"></span><details id="roomHelpFold"><summary class="caption">Help</summary><span id="roomHelp" class="caption"></span></details></div>
+    </div>
     <div id="roomDesk">
       <div id="roomScreens" class="overview"></div>
       <div class="mouseButtons" role="group" aria-label="Mouse buttons">
@@ -54,6 +74,7 @@
     </div>
 
     <script src="mouse-buttons.js"></script>
+    <script src="run-commands.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
       var RUN_FOLDER    = "runs/";
@@ -174,6 +195,25 @@
         document.getElementById("roomOverview").disabled = focused === NOT_FOCUSED || screenCanvases().length < 2;
         enableMouseButtons(focused !== NOT_FOCUSED);
         showSpeed();
+        showTheRunOfTheFocusedAlto(focused);
+      }
+
+      function showTheRunOfTheFocusedAlto(focused) {
+        if (focused !== runShownFor) {
+          runShownFor = focused;
+          showTheRunOf(machineRuns[focused]);
+        }
+      }
+
+      function showTheRunOf(run) {
+        Module.showMarkedText(document.getElementById("roomDescription"), run ? run.description : "");
+        Module.showMarkedText(document.getElementById("roomHelp"), run ? run.help : "");
+        commands.use(run ? run.commands : []);
+      }
+
+      function typeOnTheFocusedAlto(typed) {
+        sendToTheFocusedAlto({ kind: "paste", text: typed });
+        document.getElementById("roomScreens").focus({ preventScroll: true });
       }
 
       function showSpeed() {
@@ -225,6 +265,7 @@
         started += 1;
         if (started === workers.length) {
           showStatus("Running.");
+          commands.enable(true);
         }
       }
 
@@ -348,6 +389,7 @@
           showStatus("Fetching the runs, the PROMs and the packs ...");
           return Promise.all(files.map(function(file) { return fetchText(RUN_FOLDER + file, "run"); })).then(function(texts) {
             var runs = files.map(function(file, index) { return readRun(RUN_FOLDER + file, texts[index]); });
+            machineRuns = plan.runs.map(function(file) { return runs[files.indexOf(file)]; });
             return fetchMachines(runs).then(function(machines) { start(url, text, files, texts, machines); });
           });
         }).catch(function(failure) { showStatus("Not started: " + failure.message); });
@@ -398,6 +440,9 @@
 
       var PARAMETERS             = new URLSearchParams(location.search);
       var labels                 = [];
+      var machineRuns            = [];
+      var runShownFor            = null;
+      var commands               = RunCommands("room", typeOnTheFocusedAlto);
       var speeds                 = {};
       var cycles                 = {};
       var workers                = [];
