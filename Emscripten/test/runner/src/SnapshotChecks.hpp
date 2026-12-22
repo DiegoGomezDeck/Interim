@@ -8,7 +8,9 @@
 #include "Report.hpp"
 #include "Resources.hpp"
 #include "Room.hpp"
+#include "Route.hpp"
 
+#include <memory>
 #include <string>
 
 
@@ -28,6 +30,8 @@ private:
   static const std::string SHOWN_CHOICE;
   static const std::string IS_CHOOSING;
   static const std::string SECOND_START;
+  static const std::string THIRD_START;
+  static const std::string IS_REFUSED;
   static const std::string INK;
   static const Rectangle   NET;
   static const Rectangle   FIRST_DIGIT_OF_THE_HOST;
@@ -39,6 +43,8 @@ private:
   const Resources     _resources;
 
   static App::Routes preparedRoom(const App::Routes& routes);
+
+  static std::shared_ptr<Route> timeServerSaved();
 
   static JSON choiceOf(const Room& room);
 
@@ -57,6 +63,12 @@ private:
   void testRoomPageStartsFromScratchWhenTheUserChoosesIt(Report& report) const;
 
   void testRoomPageOpensTheSnapshotTheUserChooses(Report& report) const;
+
+  void testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(Report& report) const;
+
+  void testRoomPageRefusesTheSnapshotOfAnotherHardware(Report& report) const;
+
+  void testRoomPageTakesOneChoiceAtATime(Report& report) const;
 
 public:
   explicit SnapshotChecks(const BrowserTests& tests);

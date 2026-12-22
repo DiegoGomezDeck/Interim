@@ -108,6 +108,19 @@ static val roomPlan(const std::string& file, const std::string& text) {
   return plan;
 }
 
+static RoomSnapshot snapshotIn(const val& bytes) {
+  return RoomSnapshot(emscripten::convertJSArrayToNumberVector<unsigned char>(bytes));
+}
+
+static std::string snapshotRefusal(const std::string& roomFile, const std::string& roomText, const val& snapshot) {
+  try {
+    return snapshotIn(snapshot).refusalFor(RoomJSON::read(roomFile, roomText));
+  }
+  catch (const std::exception& failure) {
+    return failure.what();
+  }
+}
+
 static std::string startRoom(const std::string& roomFile, const std::string& roomText) {
   roomPage = nullptr;
   try {
@@ -220,7 +233,7 @@ static std::string startLane(const std::string& promFolder, const std::string& r
 static std::string startLaneFromSnapshot(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused, const val& snapshot) {
   return startLaneMadeBy([&]() {
     const Room room = RoomJSON::read(roomFile, roomText);
-    return std::make_unique<LaneWorker_Emscripten>(promFolder, room, RoomSnapshot(emscripten::convertJSArrayToNumberVector<unsigned char>(snapshot)), room.lanes().at((size_t) lane), isApplePlatform());
+    return std::make_unique<LaneWorker_Emscripten>(promFolder, room, snapshotIn(snapshot), room.lanes().at((size_t) lane), isApplePlatform());
   }, focused);
 }
 
@@ -357,6 +370,7 @@ static val printedPagesPDF() {
 EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("startAlto", &startAlto);
   emscripten::function("readRoom", &roomPlan);
+  emscripten::function("snapshotRefusal", &snapshotRefusal);
   emscripten::function("startRoom", &startRoom);
   emscripten::function("roomPlacement", &roomPlacement);
   emscripten::function("roomCard", &roomCard);

@@ -11,7 +11,7 @@ function writeFile(path, buffer) {
 
 function startLane(message) {
   if (message.snapshot) {
-    return Module.startLaneFromSnapshot(message.promFolder, message.url, message.text, message.lane, message.focused, new Uint8Array(message.snapshot));
+    return Module.startLaneFromSnapshot(message.promFolder, message.url, message.text, message.lane, message.focused, message.snapshot);
   }
   return Module.startLane(message.promFolder, message.url, message.text, message.lane, message.focused);
 }

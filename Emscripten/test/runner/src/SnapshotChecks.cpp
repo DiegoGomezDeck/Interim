@@ -30,6 +30,8 @@ const std::string SnapshotChecks::SHOWN_CHOICE     = R"js(() => {
 })js";
 const std::string SnapshotChecks::IS_CHOOSING      = "() => document.getElementById('roomStatus').textContent.startsWith('Choose')";
 const std::string SnapshotChecks::SECOND_START     = "#roomChoice li:nth-child(2) button";
+const std::string SnapshotChecks::THIRD_START      = "#roomChoice li:nth-child(3) button";
+const std::string SnapshotChecks::IS_REFUSED       = "start => document.querySelectorAll('#roomChoice li')[start].querySelector('.startRefusal') !== null";
 const std::string SnapshotChecks::INK              = R"js(([left, top, width, height]) =>
   Array.from(document.getElementById('altoScreen1').getContext('2d').getImageData(left, top, width, height).data).filter((value, index) => index % 4 === 0).map(value => value === 0 ? 1 : 0).join(''))js";
 
@@ -48,12 +50,19 @@ void SnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageAsksNothingWithoutASnapshotOnTheServer(report); });
   checks.add([this](Report& report) { testRoomPageStartsFromScratchWhenTheUserChoosesIt(report); });
   checks.add([this](Report& report) { testRoomPageOpensTheSnapshotTheUserChooses(report); });
+  checks.add([this](Report& report) { testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(report); });
+  checks.add([this](Report& report) { testRoomPageRefusesTheSnapshotOfAnotherHardware(report); });
+  checks.add([this](Report& report) { testRoomPageTakesOneChoiceAtATime(report); });
 }
 
 App::Routes SnapshotChecks::preparedRoom(const App::Routes& routes) {
   App::Routes all = App::withoutPROMs({ { "**/rooms/prepared.json", Route::fulfill(200, "application/json", PREPARED) } });
   all.insert(all.end(), routes.begin(), routes.end());
   return all;
+}
+
+std::shared_ptr<Route> SnapshotChecks::timeServerSaved() {
+  return Route::fulfill(200, "application/json", "[\"" + TIME_SERVER_FILE + "\"]");
 }
 
 JSON SnapshotChecks::choiceOf(const Room& room) {
@@ -143,7 +152,7 @@ void SnapshotChecks::testRoomPageOpensTheSnapshotTheUserChooses(Report& report) 
   if (skipsWithoutTheTimeServerSnapshot(report, "the time-server room starts from its snapshot")) {
     return;
   }
-  const Room room(_tests, TIME_SERVER_ROOM, { { "**/app/snapshots.json", Route::fulfill(200, "application/json", "[\"" + TIME_SERVER_FILE + "\"]") } });
+  const Room room(_tests, TIME_SERVER_ROOM, { { "**/app/snapshots.json", timeServerSaved() } });
   choiceOf(room);
   room.page().click(SECOND_START);
   const std::string status = statusOnceNotFetching(room);
@@ -169,4 +178,54 @@ void SnapshotChecks::testRoomPageOpensTheSnapshotTheUserChooses(Report& report) 
   const std::string speed = room.page().textContent("#altoCard1 .speed");
   report.check("room: the speed of an Alto of a snapshot is that of what it runs, not of the cycle it starts at", room.page().evaluate("([pattern, text]) => new RegExp(pattern).test(text) && parseFloat(text) < 7", JSON::array({ App::SPEED_TEXT, speed })).asBoolean(), speed);
   room.checkNoPageErrors(report);
+}
+
+void SnapshotChecks::testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(Report& report) const {
+  const Room room(_tests, PREPARED_ROOM, preparedRoom({ { "**/app/snapshots.json", Route::fulfill(200, "application/json", R"(["snapshots/half.snapshot","snapshots/ready.snapshot"])") },
+                                                        { "**/snapshots/ready.snapshot", Route::fulfill(200, "application/octet-stream", "Interim snapshot, but damaged") },
+                                                        { "**/snapshots/half.snapshot", Route::notFound() } }));
+  choiceOf(room);
+  room.page().click(SECOND_START);
+  room.page().waitedForFunction(IS_REFUSED, JSON(1), App::STATUS_TIMEOUT_MILLIS);
+  const JSON damaged = room.page().evaluate(SHOWN_CHOICE);
+  report.check("room: a damaged snapshot leaves the choice, disabled and with the reason under it, and the status says to choose another",
+               damaged["shown"] == JSON(true) && damaged["status"] == JSON("That snapshot does not open. Choose another start.") && damaged["starts"][0]["enabled"] == JSON(true) && damaged["starts"][1]["enabled"] == JSON(false) &&
+               damaged["starts"][1]["refusal"] == JSON("Not opened: the snapshot is damaged") && damaged["starts"][2]["enabled"] == JSON(true) && damaged["starts"][2]["refusal"] == JSON(""), damaged.stringify());
+  room.page().click(THIRD_START);
+  room.page().waitedForFunction(IS_REFUSED, JSON(2), App::STATUS_TIMEOUT_MILLIS);
+  const JSON missing = room.page().evaluate(SHOWN_CHOICE);
+  report.check("room: a snapshot that cannot be fetched says so under it, and the one refused before stays disabled",
+               missing["starts"][2]["enabled"] == JSON(false) && missing["starts"][2]["refusal"] == JSON("Not opened: cannot fetch the snapshot restricted/snapshots/half.snapshot (restricted/snapshots/half.snapshot: 404)") && missing["starts"][1]["enabled"] == JSON(false) && missing["starts"][0]["enabled"] == JSON(true), missing.stringify());
+  const std::string fetched = fetchedOf(room).stringify();
+  report.check("room: a snapshot that does not open is known before any Worker starts and any PROM is fetched", room.page().workers().empty() && fetched.find("/ROM/") == std::string::npos, fetched);
+  room.page().click("#roomChoice button");
+  const std::string status = statusOnceNotFetching(room);
+  report.check("room: after a snapshot that did not open the user can start from scratch", status.rfind("Not started: cannot fetch the Alto II XM PROMs", 0) == 0, status);
+  room.checkNoPageErrors(report);
+}
+
+void SnapshotChecks::testRoomPageRefusesTheSnapshotOfAnotherHardware(Report& report) const {
+  if (skipsWithoutTheTimeServerSnapshot(report, "a room whose hardware changed refuses its snapshot")) {
+    return;
+  }
+  const JSON changed = JSON::parse(R"json({"name":"Changed","machines":[{"label":"Gateway","controlRAM":"3K","hostAddress":"1","drive0":"gateway.dsk44"},{"label":"Station","controlRAM":"3K","hostAddress":"101","drive0":"diag.dsk"}],
+    "snapshots":[{"label":"Ready","file":"snapshots/time-server.snapshot"}]})json");
+  const Room room(_tests, "?room=rooms/changed.json", { { "**/rooms/changed.json", App::servedRun(changed) }, { "**/app/snapshots.json", timeServerSaved() } });
+  choiceOf(room);
+  room.page().click(SECOND_START);
+  room.page().waitedForFunction(IS_REFUSED, JSON(1), App::STATUS_TIMEOUT_MILLIS);
+  const JSON refused = room.page().evaluate(SHOWN_CHOICE);
+  report.check("room: a snapshot of another hardware than the room's says how it differs under it, with no Worker started",
+               refused["starts"][1]["refusal"] == JSON("Not opened: the Alto 101 of this snapshot has 1K of control RAM, and the room's has 3K of control RAM") && refused["starts"][1]["enabled"] == JSON(false) && room.page().workers().empty(), refused.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void SnapshotChecks::testRoomPageTakesOneChoiceAtATime(Report& report) const {
+  const Room room(_tests, PREPARED_ROOM, preparedRoom({ { "**/app/snapshots.json", Route::fulfill(200, "application/json", R"(["snapshots/ready.snapshot"])") }, { "**/snapshots/ready.snapshot", Route::held() } }));
+  choiceOf(room);
+  room.page().click(SECOND_START);
+  const JSON fetching = room.page().evaluate(SHOWN_CHOICE);
+  report.check("room: while the page fetches the snapshot chosen the status says so, and no start can be chosen",
+               fetching["status"] == JSON("Fetching the snapshot ...") && fetching["starts"][0]["enabled"] == JSON(false) && fetching["starts"][1]["enabled"] == JSON(false), fetching.stringify());
+  room.page().site().release();
 }
