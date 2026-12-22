@@ -2,6 +2,7 @@
 #define Page_hpp
 
 #include "BrowserDriver.hpp"
+#include "ChosenFiles.hpp"
 #include "Device.hpp"
 #include "JSON.hpp"
 #include "RequestLog.hpp"
@@ -43,6 +44,7 @@ private:
   TestSite                          _site;
   TemporaryFolder                   _downloads;
   mutable int                       _downloadCount;
+  ChosenFiles                       _chosenFiles;
   std::unique_ptr<WebDriverSession> _session;
   mutable RequestLog                _requestLog;
 

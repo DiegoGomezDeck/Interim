@@ -133,6 +133,10 @@ This folder is outside `cpp/`, so Babel never converts it.
   It runs its independent checks two a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
   how many), the Smalltalk-80 runs and the music run, the longest, first, then alone those that measure the page's speed, and writes every
   line in the same order either way.
+  A file a check chooses in the page is a copy with the same name in a temporary folder of the runner, kept until the page
+  closes. In docker on a Mac, Chromium failed with `NotReadableError` on the files chosen from the checkout and read
+  those of the container's own temporary folder: the likely cause, not confirmed, is that the checkout is mounted from
+  macOS.
 
 ## Build, test, run
 

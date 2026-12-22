@@ -319,7 +319,7 @@ Page::FileChooser Page::chooseFile(const std::string& selector, const std::strin
   waitForFunction("() => window.interimFileChooser !== null", JSON(), FILE_CHOOSER_MILLIS);
   const JSON shown   = evaluate("() => ({ multiple: window.interimFileChooser.multiple, accept: window.interimFileChooser.getAttribute('accept') })");
   const JSON chooser = devTools("Runtime.evaluate", JSON::object({ { "expression", "window.interimFileChooser" } }));
-  devTools("DOM.setFileInputFiles", JSON::object({ { "files", JSON::array({ file }) }, { "objectId", chooser["result"]["objectId"] } }));
+  devTools("DOM.setFileInputFiles", JSON::object({ { "files", JSON::array({ _chosenFiles.copyOf(file) }) }, { "objectId", chooser["result"]["objectId"] } }));
   return FileChooser{ shown["multiple"].asBoolean(), shown["accept"].asString() };
 }
 
