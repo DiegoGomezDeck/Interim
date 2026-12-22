@@ -9,7 +9,7 @@ RAMRelatedFunctions::RAMRelatedFunctions(ControlRAM* controlRAM, MicroInstructio
   _switchesMode(false),
   _writesRAM(false),
   _readsRAM(false),
-  _stopsSystemClock(false),
+  _stopsNextCycle(false),
   _spentSystemClockStop(false)
 {
 }
@@ -27,14 +27,12 @@ void RAMRelatedFunctions::executeF1(SpecialFunction1 f1, unsigned short aluOutpu
   }
 }
 
-bool RAMRelatedFunctions::stopsSystemClock() const {
-  return _stopsSystemClock;
+bool RAMRelatedFunctions::stopsNextCycle() const {
+  return _stopsNextCycle;
 }
 
-bool RAMRelatedFunctions::takesSystemClockStop() {
-  const bool stops  = _stopsSystemClock;
-  _stopsSystemClock = false;
-  return stops;
+void RAMRelatedFunctions::consumeNextCycleStop() {
+  _stopsNextCycle = false;
 }
 
 bool RAMRelatedFunctions::spendsSystemClockStopInMemoryWait() {
@@ -46,7 +44,7 @@ bool RAMRelatedFunctions::spendsSystemClockStopInMemoryWait() {
 }
 
 void RAMRelatedFunctions::stopSystemClock() {
-  _stopsSystemClock     = !_spentSystemClockStop;
+  _stopsNextCycle       = !_spentSystemClockStop;
   _spentSystemClockStop = false;
 }
 
@@ -78,7 +76,7 @@ void RAMRelatedFunctions::saveTo(SnapshotWriter* writer) const {
   writer->writeBool("switchesMode", _switchesMode);
   writer->writeBool("writesRAM", _writesRAM);
   writer->writeBool("readsRAM", _readsRAM);
-  writer->writeBool("stopsSystemClock", _stopsSystemClock);
+  writer->writeBool("stopsSystemClock", _stopsNextCycle);
   writer->writeBool("spentSystemClockStop", _spentSystemClockStop);
 }
 
@@ -86,6 +84,6 @@ void RAMRelatedFunctions::restoreFrom(SnapshotReader* reader) {
   _switchesMode         = reader->readBool("switchesMode", _switchesMode);
   _writesRAM            = reader->readBool("writesRAM", _writesRAM);
   _readsRAM             = reader->readBool("readsRAM", _readsRAM);
-  _stopsSystemClock     = reader->readBool("stopsSystemClock", _stopsSystemClock);
+  _stopsNextCycle       = reader->readBool("stopsSystemClock", _stopsNextCycle);
   _spentSystemClockStop = reader->readBool("spentSystemClockStop", _spentSystemClockStop);
 }

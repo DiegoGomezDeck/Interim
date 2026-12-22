@@ -45,7 +45,7 @@ TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the SWMODE it 
   RAMRelatedFunctions   restored(&ram0, &banks);
   saved.executeF1(RAMRelatedFunctions::SWMODE, 0);
   SnapshotCopy::copy(saved, &restored);
-  CHECK(!restored.takesSystemClockStop());
+  CHECK(!restored.stopsNextCycle());
   restored.completeSWMODE(Task::EMULATOR, anyNext);
   CHECK(banks.bank(Task::EMULATOR) == MicroInstructionBank::RAM0);
 }
@@ -60,10 +60,10 @@ TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the WRTRAM it 
   RAMRelatedFunctions   restored(&ram0, &banks);
   saved.executeF1(RAMRelatedFunctions::WRTRAM, 0);
   SnapshotCopy::copy(saved, &restored);
-  CHECK(!restored.takesSystemClockStop());
+  CHECK(!restored.stopsNextCycle());
   restored.completeWRTRAM(high, low);
   CHECK(ram0.read(0).next() == 0325);
-  CHECK(restored.takesSystemClockStop());
+  CHECK(restored.stopsNextCycle());
 }
 
 TEST_CASE("RAMRelatedFunctions restored from a snapshot taken after it spent its system clock stop in a memory wait completes the WRTRAM it was saved with and takes no other stop (217812E CRAM3K sh.8)") {
@@ -79,7 +79,7 @@ TEST_CASE("RAMRelatedFunctions restored from a snapshot taken after it spent its
   SnapshotCopy::copy(saved, &restored);
   restored.completeWRTRAM(high, low);
   CHECK(ram0.read(0).next() == 0325);
-  CHECK(!restored.takesSystemClockStop());
+  CHECK(!restored.stopsNextCycle());
 }
 
 TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the RDRAM it was saved with and then takes the system clock stop (217812E CRAM3K sh.8)") {
@@ -92,7 +92,7 @@ TEST_CASE("RAMRelatedFunctions restored from a snapshot completes the RDRAM it w
   RAMRelatedFunctions   restored(&ram0, &banks);
   saved.executeF1(RAMRelatedFunctions::RDRAM, 0);
   SnapshotCopy::copy(saved, &restored);
-  CHECK(!restored.takesSystemClockStop());
+  CHECK(!restored.stopsNextCycle());
   CHECK(restored.completeRDRAM(bus, mpc) != bus);
-  CHECK(restored.takesSystemClockStop());
+  CHECK(restored.stopsNextCycle());
 }

@@ -69,7 +69,7 @@ private:
   Task                                _onDeckTask;
   int                                 _onDeckAddress;
   bool                                _switchesTask;
-  bool                                _stopsSystemClock;
+  bool                                _stoppedSystemClockThisCycle;
   int                                 _resetCyclesLeft;
   NoClockStopObserver                 _noClockStopObserver;
   ClockStopObserver*                  _clockStopObserver;
@@ -186,7 +186,7 @@ public:
 
   bool isHalted() const;
 
-  bool stopsSystemClock() const;
+  bool stoppedSystemClockThisCycle() const;
 
   const std::string& haltReason() const;
 

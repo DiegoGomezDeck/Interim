@@ -16,7 +16,7 @@ private:
   bool                         _switchesMode;
   bool                         _writesRAM;
   bool                         _readsRAM;
-  bool                         _stopsSystemClock;
+  bool                         _stopsNextCycle;
   bool                         _spentSystemClockStop;
 
   void stopSystemClock();
@@ -33,9 +33,9 @@ public:
 
   void executeF1(SpecialFunction1 f1, unsigned short aluOutput);
 
-  bool stopsSystemClock() const;
+  bool stopsNextCycle() const;
 
-  bool takesSystemClockStop();
+  void consumeNextCycleStop();
 
   bool spendsSystemClockStopInMemoryWait();
 

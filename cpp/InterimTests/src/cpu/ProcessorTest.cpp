@@ -2750,7 +2750,7 @@ TEST_CASE("Processor stops the system clock in each cycle memory suspends a micr
   processor.loadableRegisters().loadR(r5, address);
   for (int cycle = 0; cycle < cycles; cycle++) {
     processor.cycle();
-    CHECK(processor.stopsSystemClock() == stopped[cycle]);
+    CHECK(processor.stoppedSystemClockThisCycle() == stopped[cycle]);
   }
 }
 

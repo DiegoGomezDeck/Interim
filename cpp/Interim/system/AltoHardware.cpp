@@ -161,7 +161,7 @@ void AltoHardware::cycle() {
     return;
   }
   _processor.cycle();
-  if (_processor.stopsSystemClock()) {
+  if (_processor.stoppedSystemClockThisCycle()) {
     _diskController.stopKSYSCLK();
   }
   if (!isHalted()) {

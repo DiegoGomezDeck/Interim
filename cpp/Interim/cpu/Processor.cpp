@@ -27,7 +27,7 @@ Processor::Processor(const MicroInstructionMemory* microInstructionMemory, const
   _onDeckTask(Task::EMULATOR),
   _onDeckAddress(0),
   _switchesTask(false),
-  _stopsSystemClock(false),
+  _stoppedSystemClockThisCycle(false),
   _resetCyclesLeft(0),
   _noClockStopObserver(),
   _clockStopObserver(&_noClockStopObserver),
@@ -124,8 +124,8 @@ bool Processor::isHalted() const {
   return _halted;
 }
 
-bool Processor::stopsSystemClock() const {
-  return _stopsSystemClock;
+bool Processor::stoppedSystemClockThisCycle() const {
+  return _stoppedSystemClockThisCycle;
 }
 
 const std::string& Processor::haltReason() const {
@@ -140,13 +140,14 @@ void Processor::cycle() {
   const Task              executingTask    = _onDeckTask;
   const int               executingAddress = _onDeckAddress;
   const Task              fetchingTask     = _currentTask;
-  _stopsSystemClock = false;
+  _stoppedSystemClockThisCycle = false;
   _memoryInterface->cycle();
   if (holdsReset()) {
     return;
   }
-  if (_ramRelatedFunctions.takesSystemClockStop()) {
-    _stopsSystemClock = true;
+  if (_ramRelatedFunctions.stopsNextCycle()) {
+    _ramRelatedFunctions.consumeNextCycleStop();
+    _stoppedSystemClockThisCycle = true;
     completeTASK();
     return;
   }
@@ -155,7 +156,7 @@ void Processor::cycle() {
   }
   taskSpecificFunctions(executingTask)->executing();
   if (isSuspended(instruction)) {
-    _stopsSystemClock = true;
+    _stoppedSystemClockThisCycle = true;
     spendClockStopInMemoryWait(executingTask);
     return;
   }
@@ -171,7 +172,7 @@ void Processor::cycle() {
   if (_onDeckTask != executingTask) {
     taskSpecificFunctions(_onDeckTask)->switchedTo();
   }
-  if (!_ramRelatedFunctions.stopsSystemClock()) {
+  if (!_ramRelatedFunctions.stopsNextCycle()) {
     completeTASK();
   }
 }
