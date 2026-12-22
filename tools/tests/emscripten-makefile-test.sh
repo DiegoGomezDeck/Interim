@@ -34,6 +34,10 @@ emCommands() {
    grep '^em++ ' "${FAKES}/plan" || true
 }
 
+compiledSources() {
+   grep -o -E -e ' -c [^ ]+' "${FAKES}/plan" || true
+}
+
 countMatching() {
    local pattern="$1"
    grep -c -E -e "${pattern}" || true
@@ -47,6 +51,8 @@ assertPlanned() {
 planMake MODE=release tests
 assertPlanned "-o ${BUILD}/test/InterimEmscriptenUnitTests.js" \
    "tests links the host's doctest suite as a browser test program, for the browser tests"
+assertEquals "" "$(compiledSources | sort | uniq -d)" \
+   "tests compiles each source once: the doctest suite links the library that the page links"
 assertEquals "" "$(grep -w node "${FAKES}/plan" || true)" \
    "tests runs no node"
 assertEquals "0" "$(emCommands | grep -v -E -e '(^| )-fwasm-exceptions( |$)' | wc -l | tr -d ' ')" \

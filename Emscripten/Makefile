@@ -121,15 +121,18 @@ BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%
 
 unitObject = $(UNIT_BUILD_DIR)/obj/$(patsubst ../%,%,$(1:.cpp=.o))
 
-UNIT_OBJECTS := $(foreach s,$(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_CODE_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES),$(call unitObject,$(s)))
 ifeq ($(PLATFORM),wasm)
   ifneq ($(filter unit-test,$(MAKECMDGOALS)),)
     $(error The wasm unit tests run in Chrome: ./test-wasm.sh (unit-test needs PLATFORM=native))
   endif
-  UNIT_TESTS := $(BUILD_DIR)/test/InterimEmscriptenUnitTests.js
+  UNIT_TESTS   := $(BUILD_DIR)/test/InterimEmscriptenUnitTests.js
+  UNIT_SOURCES := $(UNIT_TEST_SOURCES)
+  UNIT_LIB     := $(LIB)
 else
-  UNIT_TESTS := $(UNIT_BUILD_DIR)/InterimEmscriptenUnitTests
+  UNIT_TESTS   := $(UNIT_BUILD_DIR)/InterimEmscriptenUnitTests
+  UNIT_SOURCES := $(CORE_SOURCES) $(SHARED_CODE_SOURCES) $(PLATFORM_CODE_SOURCES) $(HOST_CODE_SOURCES) $(PLAIN_SOURCES) $(UNIT_TEST_SOURCES)
 endif
+UNIT_OBJECTS := $(foreach s,$(UNIT_SOURCES),$(call unitObject,$(s)))
 
 .PHONY: app lib tests unit-test
 
@@ -182,9 +185,9 @@ $(OBJ_DIR)/%.o: %.cpp $(WASM_FLAGS_STAMP)
 unit-test: $(UNIT_TESTS)
 	$(UNIT_TESTS) $(ARGS)
 
-$(UNIT_TESTS): $(UNIT_OBJECTS) $(UNIT_FLAGS_STAMP)
+$(UNIT_TESTS): $(UNIT_OBJECTS) $(UNIT_LIB) $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
-	$(UNIT_CXX) $(filter %.o,$^) $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
+	$(UNIT_CXX) $(filter %.o %.a,$^) $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(MODE_FLAGS) -o $@
 
 $(UNIT_BUILD_DIR)/obj/cpp/InterimTests/src/host/%.o: $(HOST_TESTS_DIR)/%.cpp $(UNIT_FLAGS_STAMP)
 	@mkdir -p $(@D)
