@@ -34,7 +34,7 @@ private:
   AltoHardware              _machine;
 
 public:
-  Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress);
+  Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, bool tridentBoard);
 
   ~Alto();
 

@@ -5,6 +5,7 @@
 #include "ethernet/EthernetHub.hpp"
 #include "ethernet/EthernetHubPort.hpp"
 #include "fakes/EthernetStationFake.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
@@ -77,7 +78,7 @@ public:
   }
 
   AltoIIOnEthernet(const PROMImages* proms, EthernetHub* hub, int hostAddress) :
-  _alto(proms, &ALTO_II_XM, &ONE_K_RAM, hostAddress),
+  _alto(proms, &ALTO_II_XM, &ONE_K_RAM, hostAddress, TridentBoard::NONE),
   _port(hub)
   {
     _alto.connectTransceiver(&_port);

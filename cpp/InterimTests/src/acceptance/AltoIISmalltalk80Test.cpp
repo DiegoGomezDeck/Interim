@@ -8,6 +8,7 @@
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
@@ -119,7 +120,7 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   const ThreeKRAMConfiguration threeKRAM;
   const ROMFolderPROMs         proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile                 pack(AltoIIDisks::goodDiabloPath("maststlk.dsk"));
-  Alto                         alto(&proms, &ALTO_II_XM, &threeKRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                         alto(&proms, &ALTO_II_XM, &threeKRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
   InputDevices&                devices     = *alto.devices();
   const MainMemory&            mainMemory  = *alto.mainMemory();
   MouseHand                    mouseHand(devices.mouse());

@@ -7,6 +7,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiskUnit.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "microcode/Task.hpp"
@@ -27,7 +28,7 @@ TEST_CASE("AltoHardwareActivity booting xmsmall.dsk: every frame's task cycles a
   const int            frames = 30;
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
-  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
   AltoHardwareActivity activity(alto.machine());
   activity.loadPack(DiskUnit::DP0, &pack);
   bool added   = true;

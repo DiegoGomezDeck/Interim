@@ -70,7 +70,7 @@ public:
     _pack(AltoIIDisks::path(disk)),
     _activity(),
     _countingPack(&_pack, &_activity),
-    _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS)
+    _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE)
   {
     _alto.loadPack(DiskUnit::DP0, &_countingPack);
   }
@@ -230,7 +230,7 @@ TEST_CASE("Alto II with no pack in its drives, the display running: by microcycl
   const unsigned short      notrdy        = 040;
   const unsigned short      hardwareError = 1;
   const ROMFolderPROMs      proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  Alto                      alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                      alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
   AltoHardware&             machine       = *alto.machine();
   const MainMemory&         mainMemory    = *alto.mainMemory();
   int                       cyclesAway    = 0;

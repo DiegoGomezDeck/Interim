@@ -11,6 +11,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "hashing/FNV1a.hpp"
@@ -52,7 +53,7 @@ public:
   XMSmallBoot() :
     _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
     _pack(AltoIIDisks::path("xmsmall.dsk")),
-    _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS)
+    _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE)
   {
     _alto.loadPack(DiskUnit::DP0, &_pack);
   }
