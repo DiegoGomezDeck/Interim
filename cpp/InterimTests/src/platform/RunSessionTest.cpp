@@ -13,6 +13,8 @@
 #include "microcode/Task.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshots/MachineSnapshot.hpp"
 #include "trident/TridentFunctions.hpp"
 
 #include <filesystem>
@@ -23,7 +25,8 @@
 #include <vector>
 
 
-static const std::string RESTRICTED = "restricted";
+static const std::string RESTRICTED         = "restricted";
+static const int         ONE_CYLINDER_BYTES = 2 * 12 * 534;
 
 TEST_CASE("RunSession runs the run's Alto on the run's Ethernet host address, which RSNF reads onto BUS[8-15] (manual 3.4, 7.1)") {
   const unsigned int   busNoneRSNFLoadL = MicroWords::bs(BusSource::NONE) | MicroWords::f1(EmulatorFunctions::RSNF) | MicroWords::LOAD_L;
@@ -95,15 +98,44 @@ TEST_CASE("RunSession reads the packs of the run's drives from the restricted re
 }
 
 TEST_CASE("RunSession gives the pack in each Diablo drive of its run, and none for an empty drive") {
-  const int                   firstCylinderBytes = 2 * 12 * 534;
-  const std::filesystem::path folder             = std::filesystem::temp_directory_path() / "InterimTests-RunSession";
-  const PROMImagesFake        proms              = AltoIIPROMImagesFake::running();
+  const std::filesystem::path folder = std::filesystem::temp_directory_path() / "InterimTests-RunSession";
+  const PROMImagesFake        proms  = AltoIIPROMImagesFake::running();
   std::ostringstream          out;
   MillisClockFake             clock;
   ConsoleSessionHost          host(&clock, out);
   std::filesystem::create_directories(folder);
-  std::ofstream(folder / "one-cylinder.dsk") << std::string(firstCylinderBytes, '\x11');
+  std::ofstream(folder / "one-cylinder.dsk") << std::string(ONE_CYLINDER_BYTES, '\x11');
   const RunSession running(RunJSON::read("second.json", "{\"drive0\": null, \"drive1\": \"one-cylinder.dsk\"}"), &proms, folder.string(), &host);
   CHECK((running.pack(DiskUnit::DP0) == NULL));
-  CHECK(running.pack(DiskUnit::DP1)->bytes() == std::vector<unsigned char>(firstCylinderBytes, 0x11));
+  CHECK(running.pack(DiskUnit::DP1)->bytes() == std::vector<unsigned char>(ONE_CYLINDER_BYTES, 0x11));
+}
+
+TEST_CASE("RunSession opened from the snapshot of another, by its bytes, runs on as the one saved, with the packs as they were at that moment and no need of the files they were read from: Diablo and Trident") {
+  const int                   savedCycles = 150000;
+  const int                   laterCycles = 120000;
+  const std::filesystem::path folder      = std::filesystem::temp_directory_path() / "InterimTests-RunSessionSnapshot";
+  const PROMImagesFake        proms       = AltoIIPROMImagesFake::running();
+  const Run                   run         = RunJSON::read("saved.json", "{\"drive0\": null, \"drive1\": \"one-cylinder.dsk\", \"trident3\": \"blank T-80\", \"printer\": \"dover\"}");
+  std::ostringstream          out;
+  MillisClockFake             clock;
+  ConsoleSessionHost          host(&clock, out);
+  std::filesystem::create_directories(folder);
+  std::ofstream(folder / "one-cylinder.dsk") << std::string(ONE_CYLINDER_BYTES, '\x11');
+  RunSession saved(run, &proms, folder.string(), &host);
+  std::filesystem::remove_all(folder);
+  saved.session()->machine()->run(savedCycles);
+  const_cast<DiskPackFile*>(saved.pack(DiskUnit::DP1))->write(0, 1, 11, DiskRecord::DATA, 255, 0x9ABC);
+  const_cast<TridentPackFile*>(saved.tridentPack(3))->write(814, 4, 8, DiskRecord::DATA, 1023, 0x5678);
+  RunSession restored(run, &proms, MachineSnapshot(saved.snapshot().bytes()), &host);
+  CHECK(restored.session()->cycles() == savedCycles);
+  CHECK(SnapshotCopy::savesTheSame(*saved.session(), *restored.session()));
+  CHECK((restored.pack(DiskUnit::DP0) == NULL));
+  CHECK(restored.pack(DiskUnit::DP1)->read(0, 1, 11, DiskRecord::DATA, 255) == 0x9ABC);
+  CHECK((restored.pack(DiskUnit::DP1)->bytes() == saved.pack(DiskUnit::DP1)->bytes()));
+  CHECK((restored.tridentPack(0) == NULL));
+  CHECK(restored.tridentPack(3)->read(814, 4, 8, DiskRecord::DATA, 1023) == 0x5678);
+  CHECK(restored.tridentPack(3)->heldBytes() == saved.tridentPack(3)->heldBytes());
+  saved.session()->machine()->run(laterCycles);
+  restored.session()->machine()->run(laterCycles);
+  CHECK(SnapshotCopy::savesTheSame(*saved.session(), *restored.session()));
 }

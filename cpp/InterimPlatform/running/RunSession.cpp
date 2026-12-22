@@ -2,14 +2,27 @@
 
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
-#include "system/AltoBoards.hpp"
 
+#include <utility>
+
+
+RunSession::RunSession(const Run& run, const PROMImages* proms, std::unique_ptr<const RunPacks> packs, InterimSessionHost* host) :
+  _hardware(run),
+  _packs(std::move(packs)),
+  _session(proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), _hardware.boards(), host)
+{
+  _packs->loadInto(&_session);
+}
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host) :
-  _packs(run, restricted),
-  _session(proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), AltoBoards(run.hasTridentBoard(), run.printsOnDover()), host)
+  RunSession(run, proms, std::make_unique<const RunPacks>(run, restricted), host)
 {
-  _packs.loadInto(&_session);
+}
+
+RunSession::RunSession(const Run& run, const PROMImages* proms, const MachineSnapshot& snapshot, InterimSessionHost* host) :
+  RunSession(run, proms, std::make_unique<const RunPacks>(snapshot), host)
+{
+  snapshot.restore(&_session);
 }
 
 InterimSession* RunSession::session() {
@@ -21,9 +34,15 @@ const InterimSession* RunSession::session() const {
 }
 
 const DiskPackFile* RunSession::pack(DiskUnit unit) const {
-  return _packs.pack(unit);
+  return _packs->pack(unit);
 }
 
 const TridentPackFile* RunSession::tridentPack(int drive) const {
-  return _packs.tridentPack(drive);
+  return _packs->tridentPack(drive);
+}
+
+MachineSnapshot RunSession::snapshot() const {
+  MachineSnapshot snapshot(_hardware, _session);
+  _packs->saveIn(&snapshot);
+  return snapshot;
 }

@@ -41,6 +41,8 @@ public:
 
   std::string hostAddress() const;
 
+  const AltoBoards& boards() const;
+
   const PackGeometry& tridentGeometry(int drive) const;
 
   std::string differenceFrom(const MachineHardware& room) const;

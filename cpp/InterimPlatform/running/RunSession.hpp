@@ -8,17 +8,25 @@
 #include "running/RunPacks.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
+#include "snapshots/MachineHardware.hpp"
+#include "snapshots/MachineSnapshot.hpp"
 
+#include <memory>
 #include <string>
 
 
 class RunSession {
 private:
-  const RunPacks _packs;
-  InterimSession _session;
+  const MachineHardware                 _hardware;
+  const std::unique_ptr<const RunPacks> _packs;
+  InterimSession                        _session;
+
+  RunSession(const Run& run, const PROMImages* proms, std::unique_ptr<const RunPacks> packs, InterimSessionHost* host);
 
 public:
   RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host);
+
+  RunSession(const Run& run, const PROMImages* proms, const MachineSnapshot& snapshot, InterimSessionHost* host);
 
   RunSession(const RunSession&) = delete;
 
@@ -31,6 +39,8 @@ public:
   const DiskPackFile* pack(DiskUnit unit) const;
 
   const TridentPackFile* tridentPack(int drive) const;
+
+  MachineSnapshot snapshot() const;
 
 };
 

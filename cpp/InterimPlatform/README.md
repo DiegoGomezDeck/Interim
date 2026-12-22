@@ -70,9 +70,13 @@ library (files, exceptions).
   `RunSession` is a `Run` running: its `InterimSession`, of the run's system, control RAM, host address and Trident
   board, with the run's `RunPacks` in its drives, which outlive it, and the Dover of a run that prints. The host gives the PROMs, where the restricted
   resources are and the `InterimSessionHost`, and may ask for the pack in a Diablo drive, as the web's downloads do; the cable, the displays and the clock stay with it.
+  `snapshot()` gives its Alto and its packs as they are, and a `RunSession` made from that snapshot is a new Alto that
+  runs on from there.
 
 - `snapshots/`: `NamedBlocks` are bytes that name each of their blocks, so a later version finds what it knows and leaves
-  the rest; `CompressedSnapshot` keeps a core `Snapshot` as compressed bytes.
+  the rest; `CompressedSnapshot` keeps a core `Snapshot` as compressed bytes. `MachineHardware` is what a snapshot
+  needs an Alto to have, and says in words how another differs. `MachineSnapshot` is one Alto: its hardware, its state
+  and its packs whole, as they are at that moment, so opening it needs no pack file.
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the

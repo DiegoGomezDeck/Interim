@@ -3,6 +3,8 @@
 #include "BlankTridentPack.hpp"
 #include "session/BlankTridentGeometry.hpp"
 
+#include <utility>
+
 
 TridentPackFiles::TridentPackFiles(const std::vector<std::string>& sources) :
   _packs()
@@ -10,6 +12,11 @@ TridentPackFiles::TridentPackFiles(const std::vector<std::string>& sources) :
   for (const std::string& source : sources) {
     _packs.push_back(packOf(source));
   }
+}
+
+TridentPackFiles::TridentPackFiles(std::vector<std::unique_ptr<TridentPackFile>> packs) :
+  _packs(std::move(packs))
+{
 }
 
 std::unique_ptr<TridentPackFile> TridentPackFiles::packOf(const std::string& source) {

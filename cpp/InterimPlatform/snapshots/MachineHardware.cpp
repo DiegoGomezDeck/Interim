@@ -76,6 +76,10 @@ std::string MachineHardware::hostAddress() const {
   return HostAddress::textOf(_hostAddress);
 }
 
+const AltoBoards& MachineHardware::boards() const {
+  return _boards;
+}
+
 const PackGeometry& MachineHardware::tridentGeometry(int drive) const {
   return _tridentPacks.at((size_t) drive) == T80 ? PackGeometry::T80 : PackGeometry::T300;
 }
