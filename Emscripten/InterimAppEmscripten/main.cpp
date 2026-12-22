@@ -8,6 +8,7 @@
 #include "LauncherRuns_Emscripten.hpp"
 #include "MarkedTextElement_Emscripten.hpp"
 #include "MonospaceConsoleText.hpp"
+#include "NamedSnapshot.hpp"
 #include "PasteShortcut.hpp"
 #include "Room.hpp"
 #include "RoomJSON.hpp"
@@ -25,6 +26,7 @@
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "session/SystemName.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
 #include <emscripten/bind.h>
 #include <emscripten/val.h>
@@ -70,6 +72,18 @@ static std::string startAlto(const std::string& promFolder, const std::string& r
   return "";
 }
 
+static val snapshotsOf(const Room& room) {
+  val snapshots = val::array();
+  for (const NamedSnapshot& named : room.snapshots()) {
+    val snapshot = val::object();
+    snapshot.set("label", named.label());
+    snapshot.set("file", named.file());
+    snapshot.set("help", named.help());
+    snapshots.call<void>("push", snapshot);
+  }
+  return snapshots;
+}
+
 static val roomPlan(const std::string& file, const std::string& text) {
   val plan = val::object();
   try {
@@ -85,6 +99,7 @@ static val roomPlan(const std::string& file, const std::string& text) {
     plan.set("help", room.help());
     plan.set("runs", runs);
     plan.set("labels", labels);
+    plan.set("snapshots", snapshotsOf(room));
     BackgroundObject_Emscripten::addTo(&plan, room.background());
   }
   catch (const std::exception& refused) {
@@ -199,6 +214,13 @@ static std::string startLane(const std::string& promFolder, const std::string& r
   return startLaneMadeBy([&]() {
     const Room room = RoomJSON::read(roomFile, roomText);
     return std::make_unique<LaneWorker_Emscripten>(promFolder, room, room.lanes().at((size_t) lane), isApplePlatform());
+  }, focused);
+}
+
+static std::string startLaneFromSnapshot(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused, const val& snapshot) {
+  return startLaneMadeBy([&]() {
+    const Room room = RoomJSON::read(roomFile, roomText);
+    return std::make_unique<LaneWorker_Emscripten>(promFolder, room, RoomSnapshot(emscripten::convertJSArrayToNumberVector<unsigned char>(snapshot)), room.lanes().at((size_t) lane), isApplePlatform());
   }, focused);
 }
 
@@ -353,6 +375,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("isPasteShortcut", &isPasteShortcut);
   emscripten::function("takesMouseButton", &takesMouseButton);
   emscripten::function("startLane", &startLane);
+  emscripten::function("startLaneFromSnapshot", &startLaneFromSnapshot);
   emscripten::function("laneFocus", &laneFocus);
   emscripten::function("laneKeyDown", &laneKeyDown);
   emscripten::function("laneKeyUp", &laneKeyUp);

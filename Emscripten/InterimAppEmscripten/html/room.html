@@ -67,6 +67,13 @@
       @media (prefers-reduced-motion: reduce) {
         #roomScreens.moving canvas, #roomScreens.moving .altoTitle, #roomScreens.moving #roomBackdrop { transition: none; }
       }
+      #roomChoice { position: absolute; inset: 0; width: min(560px, 100%); max-height: 100%; margin: auto; padding: 0; overflow-y: auto; list-style: none; }
+      #roomChoice[hidden] { display: none; }
+      #roomChoice button { display: block; width: 100%; padding: 12px 16px; text-align: start; }
+      #roomChoice li + li { margin-top: 8px; }
+      #roomChoice .startLabel { display: block; font-size: 16px; font-weight: 600; }
+      #roomChoice .startHelp { display: block; margin-top: 4px; color: var(--muted); }
+      #roomChoice .startHelp:empty { display: none; }
       @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
         #roomPanel { position: static; }
       }
@@ -93,6 +100,7 @@
       <div id="roomDesk">
         <div id="roomScreens" class="overview">
           <div id="roomBackdrop"></div>
+          <ul id="roomChoice" aria-label="Where to start" hidden></ul>
         </div>
         <div class="mouseButtons" role="group" aria-label="Mouse buttons">
           <button type="button" class="red" data-button="0" disabled>RED</button>
@@ -125,6 +133,7 @@
     <script src="alto-card.js"></script>
     <script src="help-panel.js"></script>
     <script src="printed-sheets.js"></script>
+    <script src="start-choice.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
       var RESTRICTED    = "restricted/";
@@ -135,6 +144,8 @@
       var CARD_MARGINS  = 8;
       var NO_ROOM_TEXT  = "No room: choose one in Runs….";
       var WORKER_SCRIPT = "room-worker.js";
+      var SNAPSHOTS     = "snapshots.json";
+      var NONE_SAVED    = [];
 
       var ROOM_BESIDE_THE_PANEL = window.matchMedia("(min-width: 1100px) and (min-aspect-ratio: 1/1)");
 
@@ -388,7 +399,7 @@
           lane.forEach(function(machine) { workerOf[machine] = worker; });
           workers.push(worker);
           worker.postMessage({ kind: "start", promFolder: PROM_FOLDER, url: url, text: text, lane: index, focused: Module.roomFocused(),
-                               proms: fetched.proms, packs: fetched.packs });
+                               proms: fetched.proms, packs: fetched.packs, snapshot: fetched.snapshot });
         });
       }
 
@@ -637,6 +648,37 @@
         showThePanel(document.getElementById("roomPanel").hidden);
       }
 
+      function showThatItIsNotStarted(failure) {
+        showStatus("Not started: " + failure.message);
+      }
+
+      function onlyTheSaved(snapshots) {
+        if (snapshots.length === 0) {
+          return Promise.resolve(snapshots);
+        }
+        return fetchResponse(SNAPSHOTS).then(function(response) { return response.json(); }).catch(function() { return NONE_SAVED; }).then(function(saved) {
+          return snapshots.filter(function(snapshot) { return saved.includes(snapshot.file); });
+        });
+      }
+
+      function offerTheStarts(url, text, snapshots) {
+        choice.offer(snapshots, function() {
+          choice.close();
+          startFromScratch(url, text).catch(showThatItIsNotStarted);
+        }, function(snapshot) {
+          choice.close();
+          startFromSnapshot(url, text, snapshot).catch(showThatItIsNotStarted);
+        });
+        showStatus("Choose where to start.");
+      }
+
+      function startFromSnapshot(url, text, snapshot) {
+        showStatus("Fetching the snapshot and the PROMs ...");
+        return Promise.all([fetchPROMsOf(machineRuns), fetchBuffer(RESTRICTED + snapshot.file)]).then(function(fetched) {
+          start(url, text, { proms: fetched[0], packs: [], snapshot: fetched[1] });
+        });
+      }
+
       function startFromScratch(url, text) {
         showStatus("Fetching the PROMs and the packs ...");
         return Promise.all([fetchPROMsOf(machineRuns), fetchPacksOf(machineRuns)]).then(function(fetched) {
@@ -653,8 +695,13 @@
           document.getElementById("roomName").textContent = plan.name;
           showBackgroundOf(plan);
           showTheRoom(url, plan);
-          return startFromScratch(url, text);
-        }).catch(function(failure) { showStatus("Not started: " + failure.message); });
+          return onlyTheSaved(plan.snapshots).then(function(snapshots) {
+            if (snapshots.length === 0) {
+              return startFromScratch(url, text);
+            }
+            offerTheStarts(url, text, snapshots);
+          });
+        }).catch(showThatItIsNotStarted);
       }
 
       function focusTheAltoTapped(event) {
@@ -715,6 +762,7 @@
       var isPinching             = false;
       var pinchDistance          = 0;
       var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn);
+      var choice                 = StartChoice(document.getElementById("roomChoice"));
       var cycles                 = {};
       var workers                = [];
       var workerOf               = {};

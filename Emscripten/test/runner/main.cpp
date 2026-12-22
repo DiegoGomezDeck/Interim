@@ -14,6 +14,7 @@
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
 #include "SmalltalkChecks.hpp"
+#include "SnapshotChecks.hpp"
 #include "SpeedChecks.hpp"
 #include "SpruceChecks.hpp"
 #include "StartChecks.hpp"
@@ -65,6 +66,7 @@ int main(int argc, char** argv) {
   const SpruceChecks    spruce(tests);
   const CableChecks     cable(tests);
   const RoomChecks      rooms(tests);
+  const SnapshotChecks  snapshots(tests);
   const WebKitChecks    inWebKit(tests);
   const SpeedChecks     speed(tests);
   CheckList             longOnes;
@@ -88,6 +90,7 @@ int main(int argc, char** argv) {
   computer.addTheBootsTo(independent);
   independent.take(std::move(longOnes));
   rooms.addTo(independent);
+  snapshots.addTo(independent);
   inWebKit.addTo(independent);
   speed.addTo(speedOnes);
   std::mutex                  writing;

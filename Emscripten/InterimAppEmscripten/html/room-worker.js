@@ -9,11 +9,18 @@ function writeFile(path, buffer) {
   Module.FS.writeFile(path, new Uint8Array(buffer));
 }
 
+function startLane(message) {
+  if (message.snapshot) {
+    return Module.startLaneFromSnapshot(message.promFolder, message.url, message.text, message.lane, message.focused, new Uint8Array(message.snapshot));
+  }
+  return Module.startLane(message.promFolder, message.url, message.text, message.lane, message.focused);
+}
+
 function start(message) {
   Module.FS.mkdirTree(message.promFolder);
   message.proms.forEach(function(prom) { writeFile(message.promFolder + "/" + prom.name, prom.buffer); });
   message.packs.forEach(function(pack) { writeFile(pack.path, pack.buffer); });
-  var failure = Module.startLane(message.promFolder, message.url, message.text, message.lane, message.focused);
+  var failure = startLane(message);
   postMessage(failure === "" ? { kind: "started" } : { kind: "failure", text: failure });
 }
 

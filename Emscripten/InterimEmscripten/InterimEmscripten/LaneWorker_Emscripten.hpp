@@ -12,6 +12,7 @@
 #include "room/LaneTurns.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/SteppedMachine.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
 #include <functional>
 #include <memory>
@@ -54,6 +55,8 @@ public:
   static constexpr int NOT_FOCUSED = -1;
 
   LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomLane& lane, bool applePlatform);
+
+  LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomSnapshot& snapshot, const RoomLane& lane, bool applePlatform);
 
   LaneWorker_Emscripten(const LaneWorker_Emscripten&) = delete;
 

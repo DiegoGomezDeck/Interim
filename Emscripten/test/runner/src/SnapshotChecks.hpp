@@ -1,0 +1,69 @@
+#ifndef SnapshotChecks_hpp
+#define SnapshotChecks_hpp
+
+#include "App.hpp"
+#include "BrowserTests.hpp"
+#include "CheckList.hpp"
+#include "JSON.hpp"
+#include "Report.hpp"
+#include "Resources.hpp"
+#include "Room.hpp"
+
+#include <string>
+
+
+class SnapshotChecks {
+private:
+  struct Rectangle {
+    int left;
+    int top;
+    int width;
+    int height;
+  };
+
+  static const std::string TIME_SERVER_ROOM;
+  static const std::string TIME_SERVER_FILE;
+  static const std::string PREPARED_ROOM;
+  static const std::string PREPARED;
+  static const std::string SHOWN_CHOICE;
+  static const std::string IS_CHOOSING;
+  static const std::string SECOND_START;
+  static const std::string INK;
+  static const Rectangle   NET;
+  static const Rectangle   FIRST_DIGIT_OF_THE_HOST;
+  static const Rectangle   DATE_LINE;
+  static const long long   SET_TIME_CYCLES         = 60000000;
+  static const int         SET_TIME_TIMEOUT_MILLIS = 180000;
+
+  const BrowserTests& _tests;
+  const Resources     _resources;
+
+  static App::Routes preparedRoom(const App::Routes& routes);
+
+  static JSON choiceOf(const Room& room);
+
+  static std::string statusOnceNotFetching(const Room& room);
+
+  static JSON fetchedOf(const Room& room);
+
+  static std::string inkOf(const Room& room, const Rectangle& rectangle);
+
+  bool skipsWithoutTheTimeServerSnapshot(Report& report, const std::string& what) const;
+
+  void testRoomPageOffersToStartFromScratchOrFromASnapshotOnTheServer(Report& report) const;
+
+  void testRoomPageAsksNothingWithoutASnapshotOnTheServer(Report& report) const;
+
+  void testRoomPageStartsFromScratchWhenTheUserChoosesIt(Report& report) const;
+
+  void testRoomPageOpensTheSnapshotTheUserChooses(Report& report) const;
+
+public:
+  explicit SnapshotChecks(const BrowserTests& tests);
+
+  void addTo(CheckList& checks) const;
+
+};
+
+
+#endif

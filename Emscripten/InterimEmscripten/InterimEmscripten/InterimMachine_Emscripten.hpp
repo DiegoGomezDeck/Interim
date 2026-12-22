@@ -18,6 +18,7 @@
 #include "session/InterimSessionHost.hpp"
 #include "session/PrintTray.hpp"
 #include "session/Speed.hpp"
+#include "snapshots/MachineSnapshot.hpp"
 #include "system/AltoHardware.hpp"
 
 #include <memory>
@@ -34,6 +35,8 @@ private:
 
 public:
   InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run);
+
+  InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot);
 
   InterimMachine_Emscripten(const InterimMachine_Emscripten&) = delete;
 

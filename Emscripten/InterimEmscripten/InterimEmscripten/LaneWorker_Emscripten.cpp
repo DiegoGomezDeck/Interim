@@ -18,6 +18,13 @@ LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, cons
 {
 }
 
+LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, const Room& room, const RoomSnapshot& snapshot, const RoomLane& lane, bool applePlatform) :
+  LaneWorker_Emscripten(lane, applePlatform, [&promFolder, &room, &snapshot](int machine, const MachineDisplays* displays) {
+    return std::make_unique<InterimMachine_Emscripten>(machine, displays, promFolder, room.machine(machine).run(), snapshot.machinesFor(room).at((size_t) machine));
+  })
+{
+}
+
 LaneWorker_Emscripten::LaneWorker_Emscripten(const RoomLane& lane, bool applePlatform, const MachineMaker& make) :
   _roomMachines(roomMachinesOf(lane)),
   _displays(),

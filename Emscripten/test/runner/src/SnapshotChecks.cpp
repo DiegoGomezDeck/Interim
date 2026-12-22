@@ -1,0 +1,172 @@
+#include "SnapshotChecks.hpp"
+
+#include "AltoKeyboard.hpp"
+#include "Route.hpp"
+
+
+const std::string SnapshotChecks::TIME_SERVER_ROOM = "?room=rooms/time-server.json";
+const std::string SnapshotChecks::TIME_SERVER_FILE = "snapshots/time-server.snapshot";
+const std::string SnapshotChecks::PREPARED_ROOM    = "?room=rooms/prepared.json";
+const std::string SnapshotChecks::PREPARED         = R"json({"name":"Prepared","help":"Type `Ftp` here.","machines":[{"label":"Here","drive0":null},{"label":"There","drive0":null}],
+  "snapshots":[{"label":"Both ready","file":"snapshots/ready.snapshot","help":"Type `102#` <b>here</b>"},{"label":"Not saved","file":"snapshots/missing.snapshot"},{"label":"Half ready","file":"snapshots/half.snapshot"}]})json";
+const std::string SnapshotChecks::SHOWN_CHOICE     = R"js(() => {
+  const choice = document.getElementById('roomChoice');
+  const desk   = document.getElementById('roomScreens').getBoundingClientRect();
+  const box    = choice === null ? desk : choice.getBoundingClientRect();
+  return {
+    shown:   choice !== null && choice.checkVisibility(),
+    inPlace: box.left >= desk.left && box.right <= desk.right && box.top >= desk.top && box.bottom <= desk.bottom,
+    status:  document.getElementById('roomStatus').textContent,
+    name:    document.getElementById('roomName').textContent,
+    help:    document.getElementById('roomGuide').textContent,
+    starts:  choice === null ? [] : Array.from(choice.querySelectorAll('button')).map(button => ({
+      label:   button.querySelector('.startLabel').textContent,
+      help:    button.querySelector('.startHelp').textContent,
+      codes:   Array.from(button.querySelectorAll('code')).map(code => code.textContent),
+      enabled: !button.disabled,
+      refusal: button.nextElementSibling !== null && button.nextElementSibling.matches('.startRefusal') ? button.nextElementSibling.textContent : ''
+    }))
+  };
+})js";
+const std::string SnapshotChecks::IS_CHOOSING      = "() => document.getElementById('roomStatus').textContent.startsWith('Choose')";
+const std::string SnapshotChecks::SECOND_START     = "#roomChoice li:nth-child(2) button";
+const std::string SnapshotChecks::INK              = R"js(([left, top, width, height]) =>
+  Array.from(document.getElementById('altoScreen1').getContext('2d').getImageData(left, top, width, height).data).filter((value, index) => index % 4 === 0).map(value => value === 0 ? 1 : 0).join(''))js";
+
+const SnapshotChecks::Rectangle SnapshotChecks::NET                     = { 218, 92, 7, 14 };
+const SnapshotChecks::Rectangle SnapshotChecks::FIRST_DIGIT_OF_THE_HOST = { 232, 92, 7, 14 };
+const SnapshotChecks::Rectangle SnapshotChecks::DATE_LINE               = { 8, 271, 224, 12 };
+
+SnapshotChecks::SnapshotChecks(const BrowserTests& tests) :
+  _tests(tests),
+  _resources(tests.build().resources())
+{
+}
+
+void SnapshotChecks::addTo(CheckList& checks) const {
+  checks.add([this](Report& report) { testRoomPageOffersToStartFromScratchOrFromASnapshotOnTheServer(report); });
+  checks.add([this](Report& report) { testRoomPageAsksNothingWithoutASnapshotOnTheServer(report); });
+  checks.add([this](Report& report) { testRoomPageStartsFromScratchWhenTheUserChoosesIt(report); });
+  checks.add([this](Report& report) { testRoomPageOpensTheSnapshotTheUserChooses(report); });
+}
+
+App::Routes SnapshotChecks::preparedRoom(const App::Routes& routes) {
+  App::Routes all = App::withoutPROMs({ { "**/rooms/prepared.json", Route::fulfill(200, "application/json", PREPARED) } });
+  all.insert(all.end(), routes.begin(), routes.end());
+  return all;
+}
+
+JSON SnapshotChecks::choiceOf(const Room& room) {
+  room.page().waitedForFunction(IS_CHOOSING, JSON(), App::STATUS_TIMEOUT_MILLIS);
+  return room.page().evaluate(SHOWN_CHOICE);
+}
+
+std::string SnapshotChecks::statusOnceNotFetching(const Room& room) {
+  room.page().waitedForFunction("() => /^(Not started|Running)/.test(document.getElementById('roomStatus').textContent)", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  return room.page().textContent("#roomStatus");
+}
+
+bool SnapshotChecks::skipsWithoutTheTimeServerSnapshot(Report& report, const std::string& what) const {
+  if (_resources.bootXMSMALL() && _resources.has("restricted/" + TIME_SERVER_FILE)) {
+    return false;
+  }
+  report.log("SKIP room: " + what + " (no PROMs or " + TIME_SERVER_FILE + " in " + _resources.folder() + "/restricted)");
+  return true;
+}
+
+std::string SnapshotChecks::inkOf(const Room& room, const Rectangle& rectangle) {
+  return room.page().evaluate(INK, JSON::array({ rectangle.left, rectangle.top, rectangle.width, rectangle.height })).asString();
+}
+
+JSON SnapshotChecks::fetchedOf(const Room& room) {
+  JSON fetched = JSON::array({});
+  for (const std::string& request : room.page().requests()) {
+    if (request.find("/restricted/") != std::string::npos) {
+      fetched.add(request);
+    }
+  }
+  return fetched;
+}
+
+void SnapshotChecks::testRoomPageOffersToStartFromScratchOrFromASnapshotOnTheServer(Report& report) const {
+  const Room room(_tests, PREPARED_ROOM, preparedRoom({ { "**/app/snapshots.json", Route::fulfill(200, "application/json", R"(["snapshots/half.snapshot","snapshots/ready.snapshot"])") } }));
+  const JSON shown  = choiceOf(room);
+  const JSON start  = JSON::object({ { "label", "Start from scratch" }, { "help", "" }, { "codes", JSON::array({}) }, { "enabled", true }, { "refusal", "" } });
+  const JSON ready  = JSON::object({ { "label", "Both ready" }, { "help", "Type 102# <b>here</b>" }, { "codes", JSON::array({ "102#" }) }, { "enabled", true }, { "refusal", "" } });
+  const JSON half   = JSON::object({ { "label", "Half ready" }, { "help", "" }, { "codes", JSON::array({}) }, { "enabled", true }, { "refusal", "" } });
+  report.check("room: a room with snapshots offers, where its Altos will be, to start from scratch or from each snapshot that snapshots.json lists as saved, in the room's order, with its label and its help",
+               shown["shown"] == JSON(true) && shown["inPlace"] == JSON(true) && shown["starts"] == JSON::array({ start, ready, half }), shown.stringify());
+  report.check("room: the status says what is expected of the user, with the room's name and help already shown",
+               shown["status"] == JSON("Choose where to start.") && shown["name"] == JSON("Prepared") && shown["help"] == JSON("Type Ftp here."), shown.stringify());
+  const JSON fetched = fetchedOf(room);
+  report.check("room: until the user chooses the page fetches no PROM, no pack and no snapshot", fetched.size() == 0, fetched.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void SnapshotChecks::testRoomPageAsksNothingWithoutASnapshotOnTheServer(Report& report) const {
+  const Room unlisted(_tests, PREPARED_ROOM, preparedRoom({ { "**/app/snapshots.json", Route::notFound() } }));
+  const Room none(_tests, PREPARED_ROOM, preparedRoom({ { "**/app/snapshots.json", Route::fulfill(200, "application/json", "[]") } }));
+  for (const Room* room : { &unlisted, &none }) {
+    const std::string status  = statusOnceNotFetching(*room);
+    const JSON        shown   = room->page().evaluate(SHOWN_CHOICE);
+    const std::string fetched = fetchedOf(*room).stringify();
+    report.check("room: with no snapshot of the room on the server the page asks nothing and starts from scratch, and asks the server for no snapshot",
+                 shown["shown"] == JSON(false) && status.rfind("Not started: cannot fetch the Alto II XM PROMs", 0) == 0 && fetched.find(".snapshot") == std::string::npos, shown.stringify() + fetched);
+    room->checkNoPageErrors(report);
+  }
+  const Room        plain(_tests, "?room=rooms/plain.json", App::withoutPROMs({ { "**/rooms/plain.json", Route::fulfill(200, "application/json", R"json({"name":"Plain","machines":[{"label":"Here","drive0":null}]})json") } }));
+  const std::string status   = statusOnceNotFetching(plain);
+  const std::string requests = BrowserTests::json(plain.page().requests());
+  report.check("room: a room that names no snapshots does not ask the server which it has", status.rfind("Not started: cannot fetch", 0) == 0 && requests.find("snapshots.json") == std::string::npos, requests);
+}
+
+void SnapshotChecks::testRoomPageStartsFromScratchWhenTheUserChoosesIt(Report& report) const {
+  if (!_resources.bootXMSMALL()) {
+    report.log("SKIP room: a room with snapshots starts from scratch (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted)");
+    return;
+  }
+  const Room room(_tests, PREPARED_ROOM, { { "**/rooms/prepared.json", Route::fulfill(200, "application/json", PREPARED) }, { "**/app/snapshots.json", Route::fulfill(200, "application/json", R"(["snapshots/ready.snapshot"])") } });
+  choiceOf(room);
+  room.page().focus("#roomChoice button");
+  room.page().keyDown("Enter");
+  room.page().keyUp("Enter");
+  const std::string status  = statusOnceNotFetching(room);
+  const bool        running = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON        shown   = room.page().evaluate(SHOWN_CHOICE);
+  const std::string fetched = fetchedOf(room).stringify();
+  report.check("room: Start from scratch, chosen with the keyboard, starts every Alto of the room in the place of the choice, and fetches no snapshot",
+               status == "Running." && running && shown["shown"] == JSON(false) && room.screenBoxes().size() == 2 && fetched.find(".snapshot") == std::string::npos, shown.stringify() + fetched);
+  room.checkNoPageErrors(report);
+}
+
+void SnapshotChecks::testRoomPageOpensTheSnapshotTheUserChooses(Report& report) const {
+  if (skipsWithoutTheTimeServerSnapshot(report, "the time-server room starts from its snapshot")) {
+    return;
+  }
+  const Room room(_tests, TIME_SERVER_ROOM, { { "**/app/snapshots.json", Route::fulfill(200, "application/json", "[\"" + TIME_SERVER_FILE + "\"]") } });
+  choiceOf(room);
+  room.page().click(SECOND_START);
+  const std::string status = statusOnceNotFetching(room);
+  room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  const JSON cycles = room.cycles();
+  const JSON drawn  = room.page().evaluate("() => document.querySelectorAll('#roomScreens canvas:not(.splash)').length");
+  report.check("room: the snapshot chosen starts every Alto of the room where it was saved, not at cycle 0, on the lane it runs in from scratch",
+               status == "Running." && cycles[0].asNumber() > App::EXECUTIVE_CYCLE && cycles[1].asNumber() > App::EXECUTIVE_CYCLE && drawn == JSON(2) && room.page().workers().size() == 1,
+               JSON::object({ { "status", status }, { "cycles", cycles }, { "drawn", drawn } }).stringify());
+  const std::string fetched = fetchedOf(room).stringify();
+  report.check("room: from a snapshot the page fetches the snapshot and the PROMs, and no pack", fetched.find(TIME_SERVER_FILE) != std::string::npos && fetched.find("/ROM/AltoII/U55") != std::string::npos && fetched.find(".dsk") == std::string::npos, fetched);
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  const bool onNoNet = inkOf(room, NET) != inkOf(room, FIRST_DIGIT_OF_THE_HOST);
+  AltoKeyboard(room.page()).type({ "KeyS", "KeyE", "KeyT", "KeyT", "KeyI", "KeyM", "KeyE", "Enter" });
+  room.page().waitForFunction("until => Module.roomCycles(1) >= until || window.interimHalts.length > 0", JSON(cycles[1].asNumber() + SET_TIME_CYCLES), SET_TIME_TIMEOUT_MILLIS);
+  const bool onNetOne = inkOf(room, NET) == inkOf(room, FIRST_DIGIT_OF_THE_HOST);
+  const bool answered = inkOf(room, DATE_LINE).find('1') != std::string::npos;
+  const JSON halts    = room.page().evaluate("() => window.interimHalts");
+  room.saveTheScreenOf(1, _tests.build().output("room-time-server-101.png"));
+  room.saveThePage(_tests.build().output("room-time-server.png"));
+  report.check("room: SetTime typed on station 101 of the snapshot gets the date from the Gateway over the cable, and the net of its header, Alto 0#101#, reads as the 1 of 101 (screenshot room-time-server-101.png)",
+               onNoNet && onNetOne && answered && halts.size() == 0, JSON::object({ { "onNoNet", onNoNet }, { "onNetOne", onNetOne }, { "answered", answered }, { "halts", halts } }).stringify());
+  const std::string speed = room.page().textContent("#altoCard1 .speed");
+  report.check("room: the speed of an Alto of a snapshot is that of what it runs, not of the cycle it starts at", room.page().evaluate("([pattern, text]) => new RegExp(pattern).test(text) && parseFloat(text) < 7", JSON::array({ App::SPEED_TEXT, speed })).asBoolean(), speed);
+  room.checkNoPageErrors(report);
+}

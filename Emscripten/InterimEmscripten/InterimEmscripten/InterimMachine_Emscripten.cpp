@@ -21,6 +21,14 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const MachineDis
 {
 }
 
+InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run, const MachineSnapshot& snapshot) :
+  _index(index),
+  _proms(promFolder),
+  _runSession(run, &_proms, snapshot, this),
+  _display(displays->displayOf(index, _runSession.session()->screen()))
+{
+}
+
 void InterimMachine_Emscripten::step() {
   _runSession.session()->step();
 }
