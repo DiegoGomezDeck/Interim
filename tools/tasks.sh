@@ -14,9 +14,6 @@ EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
 BROWSER_TESTS_DIR="${ROOT}/Emscripten/test/runner"
 BROWSER_TESTS_BUILD="${BROWSER_TESTS_BUILD:-${ROOT}/build/InterimBrowserTests/$(uname -s)-$(uname -m)}"
 BROWSER_TESTS_IMAGE="interim-browser-tests"
-PLAYWRIGHT_VERSION="1.56.1"
-PLAYWRIGHT_IMAGE="mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble"
-PLAYWRIGHT_VOLUME="playwright-core-${PLAYWRIGHT_VERSION}"
 BENCHMARK_TEST_CASE="Alto II screen booting xmsmall.dsk*"
 ACCEPTANCE_SUITES="acceptance*"
 LONG_ACCEPTANCE_SUITE="acceptance-long"
@@ -215,12 +212,9 @@ testWasm() {
    local mode="${1:-release}"
    buildWasm MODE="${mode}" tests
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
-      runBrowserTestsInContainer "${mode}" \
-         && runPlaywrightTestsInContainer "${mode}"
+      runBrowserTestsInContainer "${mode}"
    else
-      runBrowserTests "${mode}" \
-         && node --test "${ROOT}"/Emscripten/test/*Test.js \
-         && node "${ROOT}/Emscripten/test/run-tests.js" "${ROOT}/build/InterimEmscripten/${mode}"
+      runBrowserTests "${mode}"
    fi
 }
 
@@ -238,20 +232,6 @@ runBrowserTestsInContainer() {
          -w /src \
          "${BROWSER_TESTS_IMAGE}" \
          bash -c "source tools/tasks.sh && runBrowserTests $1"
-}
-
-runPlaywrightTestsInContainer() {
-   "${CONTAINER_RUNTIME}" run --rm \
-      -v "${ROOT}":/src:ro \
-      -v "${ROOT}/build":/src/build \
-      -v "${PLAYWRIGHT_VOLUME}":/dependencies \
-      -w /src/Emscripten \
-      "${PLAYWRIGHT_IMAGE}" \
-      bash -c "set -e; $(installPlaywrightCore); node --test test/*Test.js && NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/InterimEmscripten/$1"
-}
-
-installPlaywrightCore() {
-   echo "if [ ! -d /dependencies/node_modules/playwright-core ]; then npm install --prefix /dependencies --no-save --cache /dependencies/.npm playwright-core@${PLAYWRIGHT_VERSION}; fi"
 }
 
 compressTridentPacks() {

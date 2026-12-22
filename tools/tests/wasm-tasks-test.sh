@@ -83,17 +83,12 @@ assertRecordedLine 2 "docker build -q -t interim-browser-tests -" \
    "testWasm builds the image of the browser tests, Chromium, chromedriver and WebKitGTK's driver with no node, from Emscripten/test/runner/Dockerfile"
 assertRecordedLine 3 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container -w /src interim-browser-tests bash -c source tools/tasks.sh && runBrowserTests release" \
    "testWasm then builds and runs the native browser tests in that image, the repository read-only and build/ writable, in a build folder of their own"
-assertRecordedLineStartsWith 4 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -v playwright-core-1.56.1:/dependencies -w /src/Emscripten mcr.microsoft.com/playwright:v1.56.1-noble bash -c " \
-   "testWasm then runs the checks still in run-tests.js in the Playwright 1.56.1 image, the repository read-only and build/ writable for the screenshots"
-assertRecordedLineContains 4 "NODE_PATH=/dependencies/node_modules node test/run-tests.js ../build/InterimEmscripten/release" \
-   "testWasm runs run-tests.js on the build of its mode with the playwright-core of the volume"
-assertRecordedLineContains 4 "node --test test/*Test.js && " \
-   "testWasm first runs the unit tests of the browser test runner, in the Playwright image, so the host needs no node"
+assertEquals "3" "$(grep -c "" "${RECORDED_COMMANDS}")" \
+   "testWasm runs every browser check in that image: no Playwright image, no node"
 
 CONTAINER_RUNTIME=docker runTask testWasm debug
 assertRecordedLineContains 1 "MODE=debug tests" "testWasm debug builds the debug mode"
 assertRecordedLineContains 3 "runBrowserTests debug" "testWasm debug runs the native browser tests on the debug build"
-assertRecordedLineContains 4 "node test/run-tests.js ../build/InterimEmscripten/debug" "testWasm debug tests the debug build"
 
 installRecordingCommand make
 
@@ -122,10 +117,8 @@ chmod +x "${FAKE_RUNNER}/interim-browser-tests"
 CONTAINER_RUNTIME= BROWSER_TESTS_BUILD="${FAKE_RUNNER}" runTask testWasm
 assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=release tests
 make -C ${ROOT}/Emscripten/test/runner -j$(getconf _NPROCESSORS_ONLN) BUILD_DIR=${FAKE_RUNNER} all unit-test
-interim-browser-tests ${ROOT}/build/InterimEmscripten/release
-node --test ${ROOT}/Emscripten/test/ParallelChecksTest.js ${ROOT}/Emscripten/test/ReportTest.js
-node ${ROOT}/Emscripten/test/run-tests.js ${ROOT}/build/InterimEmscripten/release" \
-   "testWasm without a CONTAINER_RUNTIME builds with the local em++, builds the native browser tests and their unit tests with the local clang++ and runs them, then the checks still in run-tests.js with the local node"
+interim-browser-tests ${ROOT}/build/InterimEmscripten/release" \
+   "testWasm without a CONTAINER_RUNTIME builds with the local em++, builds the native browser tests and their unit tests with the local clang++ and runs them, every browser check among them, and runs no node"
 
 CONTAINER_RUNTIME= runTask runBrowserTests debug
 assertRecordedLine 1 "make -C ${ROOT}/Emscripten/test/runner -j$(getconf _NPROCESSORS_ONLN) BUILD_DIR=${ROOT}/build/InterimBrowserTests/$(uname -s)-$(uname -m) all unit-test" \
