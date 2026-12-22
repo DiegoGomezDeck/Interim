@@ -43,6 +43,10 @@ public:
 
   void mouseMoved(int dx, int dy);
 
+  void modifiersSeen(bool shiftKey, bool ctrlKey);
+
+  void releaseAll();
+
   void touchBegan(int finger, const PagePoint& place, double millis);
 
   void touchMoved(int finger, const PagePoint& place, double millis);

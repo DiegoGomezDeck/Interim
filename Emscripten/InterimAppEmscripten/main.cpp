@@ -234,6 +234,18 @@ static void laneMouseMoved(int dx, int dy) {
   }
 }
 
+static void laneModifiersSeen(bool shiftKey, bool ctrlKey) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->modifiersSeen(shiftKey, ctrlKey);
+  }
+}
+
+static void laneReleaseAll() {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->releaseAll();
+  }
+}
+
 static void laneTouchBegan(int finger, double x, double y, double millis) {
   if (laneWorker != nullptr) {
     laneWorker->input()->touchBegan(finger, PagePoint(x, y), millis);
@@ -339,6 +351,8 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("laneMouseDown", &laneMouseDown);
   emscripten::function("laneMouseUp", &laneMouseUp);
   emscripten::function("laneMouseMoved", &laneMouseMoved);
+  emscripten::function("laneModifiersSeen", &laneModifiersSeen);
+  emscripten::function("laneReleaseAll", &laneReleaseAll);
   emscripten::function("laneTouchBegan", &laneTouchBegan);
   emscripten::function("laneTouchMoved", &laneTouchMoved);
   emscripten::function("laneTouchEnded", &laneTouchEnded);

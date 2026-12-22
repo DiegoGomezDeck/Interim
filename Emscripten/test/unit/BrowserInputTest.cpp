@@ -3,6 +3,7 @@
 #include "BrowserInput.hpp"
 #include "audio/NoAudioSink.hpp"
 #include "fakes/FocusableMachineSpy.hpp"
+#include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
 #include "input/MouseButton.hpp"
@@ -25,14 +26,23 @@ static const double    BEGAN = 1000;
 static const double    LATE  = BEGAN + Trackpad::TAP_MILLIS + 1;
 static const PagePoint PLACE(100, 200);
 
-static bool isTouched(const FocusableMachineSpy& machine) {
-  const InputDevices idle;
+static bool readsAs(const FocusableMachineSpy& machine, const InputDevices& expected) {
   for (int word = 0; word < INPUT_WORDS; word++) {
-    if (machine.devices().read(UTILIN + word) != idle.read(UTILIN + word)) {
-      return true;
+    if (machine.devices().read(UTILIN + word) != expected.read(UTILIN + word)) {
+      return false;
     }
   }
-  return false;
+  return true;
+}
+
+static bool isTouched(const FocusableMachineSpy& machine) {
+  return !readsAs(machine, InputDevices());
+}
+
+static void letEveryChangeThrough(FocusableMachineSpy& machine) {
+  while (machine.input()->pacer()->hasWaitingChanges()) {
+    machine.input()->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  }
 }
 
 TEST_CASE("BrowserInput presses and releases the Alto key of a keyboard code on the Alto its room focuses, and takes the event") {
@@ -134,6 +144,37 @@ TEST_CASE("BrowserInput clicks nothing for a touch the browser cancels") {
   input.touchBegan(FINGER, PLACE, BEGAN);
   input.touchCancelled(FINGER);
   input.touchEnded(FINGER, BEGAN);
+  CHECK_FALSE(isTouched(only));
+}
+
+TEST_CASE("BrowserInput releases every key and mouse button held on the focused Alto when the page loses the host's input") {
+  FocusableMachineSpy only;
+  NoAudioSink         speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  BrowserInput        input(&focus, NOT_APPLE);
+  input.keyDown("KeyA");
+  input.keyDown("F6");
+  input.mouseDown(MouseEventButtons::MAIN, NO_OPTION_KEY);
+  input.releaseAll();
+  letEveryChangeThrough(only);
+  CHECK_FALSE(isTouched(only));
+}
+
+TEST_CASE("BrowserInput releases the Shift and Ctrl keys of the focused Alto that an event says are up, as when they were let go out of the page, and keeps the ones it says are down") {
+  FocusableMachineSpy only;
+  NoAudioSink         speaker;
+  RoomFocus           focus({ &only }, &speaker);
+  BrowserInput        input(&focus, NOT_APPLE);
+  InputDevices        ctrlDown;
+  ctrlDown.keyDown(AltoKey::CTRL);
+  input.keyDown("ShiftLeft");
+  input.keyDown("ShiftRight");
+  input.keyDown("ControlLeft");
+  input.modifiersSeen(false, true);
+  letEveryChangeThrough(only);
+  CHECK(readsAs(only, ctrlDown));
+  input.modifiersSeen(false, false);
+  letEveryChangeThrough(only);
   CHECK_FALSE(isTouched(only));
 }
 

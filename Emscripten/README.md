@@ -454,6 +454,9 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView
 
 - A room of two or more starts in the overview (`OverviewLayout`): every Alto the same size, none focused, so no Alto
   gets the keyboard, the mouse or the speaker.
+- A key or a button let go out of the page sends it no event, so the page releases all those held on the focused Alto
+  when its window loses the focus, and Shift and Ctrl when a key or mouse event says they are up (`modifiersSeen`), as
+  after a screenshot's Cmd+Shift+4 that keeps the focus.
 - A click on an Alto focuses it (`FocusLayout`): big, the others as live thumbnails in a strip; a click on a thumbnail
   moves the focus there; a click on the focused screen locks the pointer on it, as `alto.html`'s does. A click that
   focuses only focuses: its press, its release and its click reach no Alto and lock no pointer, even when the focused

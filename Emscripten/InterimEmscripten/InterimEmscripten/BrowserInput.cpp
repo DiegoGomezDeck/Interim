@@ -58,6 +58,21 @@ void BrowserInput::mouseMoved(int dx, int dy) {
   _focus->input()->mouseMoved(dx, dy);
 }
 
+void BrowserInput::modifiersSeen(bool shiftKey, bool ctrlKey) {
+  InputPacer* const pacer = _focus->input()->pacer();
+  if (!shiftKey) {
+    pacer->keyUp(AltoKey::SHIFT_LEFT);
+    pacer->keyUp(AltoKey::SHIFT_RIGHT);
+  }
+  if (!ctrlKey) {
+    pacer->keyUp(AltoKey::CTRL);
+  }
+}
+
+void BrowserInput::releaseAll() {
+  _focus->input()->pacer()->releaseAll();
+}
+
 void BrowserInput::touchBegan(int finger, const PagePoint& place, double millis) {
   _trackpad.began(finger, place, millis);
 }

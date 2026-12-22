@@ -9,6 +9,14 @@
 #include <cmath>
 
 
+static std::string keyEvent(const std::string& type, const std::string& code, bool shiftKey) {
+  return "() => document.getElementById('roomScreens').dispatchEvent(new KeyboardEvent('" + type + "', { code: '" + code + "', shiftKey: " + (shiftKey ? "true" : "false") + ", bubbles: true, cancelable: true }))";
+}
+
+static std::string keyStroke(const std::string& code, bool shiftKey) {
+  return "() => { (" + keyEvent("keydown", code, shiftKey) + ")(); (" + keyEvent("keyup", code, shiftKey) + ")(); }";
+}
+
 const std::string RoomChecks::RECORD_MOUSE_UPS_AFTER_THE_PAGE    = R"js(() => {
   window.interimMouseUps = 0;
   window.addEventListener('mouseup', () => { window.interimMouseUps += 1; }, true);
@@ -22,6 +30,10 @@ const std::string RoomChecks::PRESS_AND_RELEASE_IN_THE_MIDDLE_OF = R"js(id => {
   canvas.dispatchEvent(new MouseEvent('click', where));
   return { focused: Module.roomFocused(), locks: window.interimPointerLockRequests.slice(), mouseUps: window.interimMouseUps };
 })js";
+const std::string RoomChecks::SHIFT_DOWN                         = keyEvent("keydown", "ShiftLeft", true);
+const std::string RoomChecks::SHIFT_DOWN_AND_LEAVE               = "() => { (" + SHIFT_DOWN + ")(); window.dispatchEvent(new FocusEvent('blur')); }";
+const std::string RoomChecks::SLASH_WITH_SHIFT                   = keyStroke("Slash", true);
+const std::string RoomChecks::SLASH_WITHOUT_SHIFT                = keyStroke("Slash", false);
 const std::string RoomChecks::BLACK_POINTS_OF                    = R"js(([id, top, bottom]) => {
   const data = document.getElementById(id).getContext('2d').getImageData(0, top, 606, bottom - top).data;
   let black = 0;
@@ -159,6 +171,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageShowsNoBackgroundOfTheRunsOfARoomThatSaysNone(report); });
   checks.add([this](Report& report) { testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report); });
   checks.add([this](Report& report) { testRoomPageTypesOnTheFocusedAlto(report); });
+  checks.add([this](Report& report) { testRoomPageReleasesTheKeysLetGoOutOfThePage(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheRunOfTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheCommandsBesideTheCaptionOfTheFocusedAlto(report); });
@@ -577,6 +590,34 @@ void RoomChecks::testRoomPageTypesOnTheFocusedAlto(Report& report) const {
   JSON       shown = JSON::object({ { "before", before } });
   shown.set("after", after);
   report.check("room: a ? typed on the focused Alto II of the room reaches its Executive, which answers on its screen", before == JSON(0) && after.asNumber() > 0, shown.stringify());
+  room.checkNoPageErrors(report);
+}
+
+double RoomChecks::answerTo(const Room& room, const std::string& keys) {
+  const JSON   rows   = JSON::array({ "altoScreen1", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
+  const double before = room.page().evaluate(BLACK_POINTS_OF, rows).asNumber();
+  room.page().evaluate(keys);
+  room.page().waitForTimeout(App::ANSWER_MILLIS);
+  return room.page().evaluate(BLACK_POINTS_OF, rows).asNumber() - before;
+}
+
+void RoomChecks::testRoomPageReleasesTheKeysLetGoOutOfThePage(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "a Shift let go out of the page is released on the focused Alto")) {
+    return;
+  }
+  const Room room(_tests);
+  room.statusOnceSettled();
+  room.page().waitedForFunction("cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  room.page().evaluate(SHIFT_DOWN_AND_LEAVE);
+  const double left = answerTo(room, SLASH_WITH_SHIFT);
+  report.check("room: the page releases the keys held on the focused Alto when it loses the focus, so Shift let go in another window does not turn the next / into the ? its Executive answers", left == 0, JSON(left).stringify());
+  room.page().evaluate(SHIFT_DOWN);
+  const double unseen = answerTo(room, SLASH_WITHOUT_SHIFT);
+  report.check("room: the page releases Shift on the focused Alto when an event says it is up, as after a screenshot's Cmd+Shift+4 that keeps the focus, so the next / is a / to its Executive", unseen == 0, JSON(unseen).stringify());
+  room.page().evaluate(SHIFT_DOWN);
+  const double held = answerTo(room, SLASH_WITH_SHIFT);
+  report.check("room: the page keeps Shift down on the focused Alto while its events say it is, so a / typed with it is the ? its Executive answers", held > 0, JSON(held).stringify());
   room.checkNoPageErrors(report);
 }
 

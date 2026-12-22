@@ -19,6 +19,10 @@ private:
   static const std::string RECORD_MOUSE_UPS_AFTER_THE_PAGE;
   static const std::string PRESS_AND_RELEASE_IN_THE_MIDDLE_OF;
   static const std::string BLACK_POINTS_OF;
+  static const std::string SHIFT_DOWN_AND_LEAVE;
+  static const std::string SHIFT_DOWN;
+  static const std::string SLASH_WITH_SHIFT;
+  static const std::string SLASH_WITHOUT_SHIFT;
   static const std::string NO_DRIVE_ROOM;
   static const std::string PRINTER;
   static const std::string SHOWN_RUN;
@@ -64,6 +68,10 @@ private:
   void testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(Report& report) const;
 
   void testRoomPageTypesOnTheFocusedAlto(Report& report) const;
+
+  void testRoomPageReleasesTheKeysLetGoOutOfThePage(Report& report) const;
+
+  static double answerTo(const Room& room, const std::string& keys);
 
   void testRoomPageOffersTheRunOfTheFocusedAlto(Report& report) const;
 

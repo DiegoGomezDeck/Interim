@@ -348,6 +348,14 @@
         }
       }
 
+      function modifiersOf(event) {
+        return { shiftKey: event.shiftKey, ctrlKey: event.ctrlKey };
+      }
+
+      function releaseAll() {
+        sendToTheFocusedAlto({ kind: "releaseAll" });
+      }
+
       function takeKey(kind) {
         return function(event) {
           if (isInTheCommands(event.target) || kind === "keyDown" && Module.isPasteShortcut(event.key, event.ctrlKey, event.metaKey)) {
@@ -355,7 +363,7 @@
           }
           if (Module.takesKey(event.code)) {
             event.preventDefault();
-            sendToTheFocusedAlto({ kind: kind, code: event.code });
+            sendToTheFocusedAlto({ kind: kind, code: event.code, modifiers: modifiersOf(event) });
           }
         };
       }
@@ -364,7 +372,7 @@
         return function(event) {
           if (!isInTheCommands(event.target) && Module.takesMouseButton(event.button)) {
             event.preventDefault();
-            sendToTheFocusedAlto({ kind: kind, button: event.button, optionKey: event.altKey });
+            sendToTheFocusedAlto({ kind: kind, button: event.button, optionKey: event.altKey, modifiers: modifiersOf(event) });
           }
         };
       }
@@ -382,7 +390,7 @@
           return;
         }
         event.preventDefault();
-        sendToTheFocusedAlto({ kind: "mouseMoved", dx: event.movementX, dy: event.movementY });
+        sendToTheFocusedAlto({ kind: "mouseMoved", dx: event.movementX, dy: event.movementY, modifiers: modifiersOf(event) });
       }
 
       function isTheFocusedScreen(element) {
@@ -437,6 +445,7 @@
         screens.addEventListener("touchcancel", takeTouch("touchCancelled"));
         screens.addEventListener("paste", takePaste);
         window.addEventListener("mouseup", takeMouseButton("mouseUp"), true);
+        window.addEventListener("blur", releaseAll);
       }
 
       function showBackgroundOf(plan) {

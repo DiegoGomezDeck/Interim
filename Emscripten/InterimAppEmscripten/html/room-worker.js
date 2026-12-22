@@ -33,6 +33,7 @@ var HANDLERS = {
   mouseDown: function(message) { Module.laneMouseDown(message.button, message.optionKey); },
   mouseUp: function(message) { Module.laneMouseUp(message.button); },
   mouseMoved: function(message) { Module.laneMouseMoved(message.dx, message.dy); },
+  releaseAll: function() { Module.laneReleaseAll(); },
   touchBegan: function(message) { Module.laneTouchBegan(message.finger, message.x, message.y, message.millis); },
   touchMoved: function(message) { Module.laneTouchMoved(message.finger, message.x, message.y, message.millis); },
   touchEnded: function(message) { Module.laneTouchEnded(message.finger, message.millis); },
@@ -41,6 +42,9 @@ var HANDLERS = {
 };
 
 function handle(message) {
+  if (message.modifiers) {
+    Module.laneModifiersSeen(message.modifiers.shiftKey, message.modifiers.ctrlKey);
+  }
   HANDLERS[message.kind](message);
 }
 
