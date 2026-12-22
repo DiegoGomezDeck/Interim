@@ -14,6 +14,8 @@ private:
 public:
   SaveStep(int station, const std::string& path);
 
+  long long cycles() const override;
+
   void performOn(OperatedRoom* room) const override;
 
 };

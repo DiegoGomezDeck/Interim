@@ -9,6 +9,8 @@ public:
   virtual ~OperatorStep() {
   }
 
+  virtual long long cycles() const = 0;
+
   virtual void performOn(OperatedRoom* room) const = 0;
 
 };

@@ -7,6 +7,10 @@ SaveStep::SaveStep(int station, const std::string& path) :
 {
 }
 
+long long SaveStep::cycles() const {
+  return 0;
+}
+
 void SaveStep::performOn(OperatedRoom* room) const {
   room->saveTridentPack(_station, _path);
 }

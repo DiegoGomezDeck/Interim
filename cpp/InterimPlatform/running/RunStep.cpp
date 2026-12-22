@@ -6,6 +6,10 @@ RunStep::RunStep(long long cycles) :
 {
 }
 
+long long RunStep::cycles() const {
+  return _cycles;
+}
+
 void RunStep::performOn(OperatedRoom* room) const {
   room->runFor(_cycles);
 }

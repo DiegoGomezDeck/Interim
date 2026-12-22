@@ -11,6 +11,8 @@ private:
 public:
   explicit RunStep(long long cycles);
 
+  long long cycles() const override;
+
   void performOn(OperatedRoom* room) const override;
 
 };

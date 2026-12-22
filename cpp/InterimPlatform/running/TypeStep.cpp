@@ -7,6 +7,10 @@ TypeStep::TypeStep(int station, const std::string& text) :
 {
 }
 
+long long TypeStep::cycles() const {
+  return 0;
+}
+
 void TypeStep::performOn(OperatedRoom* room) const {
   room->type(_station, _text);
 }

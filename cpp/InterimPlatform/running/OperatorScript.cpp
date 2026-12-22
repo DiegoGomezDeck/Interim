@@ -48,6 +48,14 @@ std::string OperatorScript::typedText(const std::string& text) {
   return std::regex_replace(text, RETURN, "\r");
 }
 
+long long OperatorScript::cycles() const {
+  long long cycles = 0;
+  for (const std::unique_ptr<OperatorStep>& step : _steps) {
+    cycles += step->cycles();
+  }
+  return cycles;
+}
+
 void OperatorScript::performOn(OperatedRoom* room) const {
   for (const std::unique_ptr<OperatorStep>& step : _steps) {
     step->performOn(room);

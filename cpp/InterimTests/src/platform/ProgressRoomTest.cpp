@@ -1,0 +1,45 @@
+#include "doctest.h"
+
+#include "fakes/OperatedRoomSpy.hpp"
+#include "running/ProgressRoom.hpp"
+
+#include <sstream>
+#include <string>
+#include <vector>
+
+
+TEST_CASE("ProgressRoom says each twentieth of its cycles that its room has run") {
+  OperatedRoomSpy    room;
+  std::ostringstream out;
+  ProgressRoom       progress(&room, 40, out);
+  progress.runFor(3);
+  CHECK(out.str() == "  5%\n");
+  progress.runFor(2);
+  CHECK(out.str() == "  5%\n 10%\n");
+}
+
+TEST_CASE("ProgressRoom stops its room at each twentieth of a long run, to say it as soon as it is run") {
+  OperatedRoomSpy    room;
+  std::ostringstream out;
+  ProgressRoom       progress(&room, 40, out);
+  progress.runFor(5);
+  CHECK(room.steps() == std::vector<std::string>({"ran 2", "ran 2", "ran 1"}));
+}
+
+TEST_CASE("ProgressRoom ends at 100% when its cycles are no multiple of twenty") {
+  OperatedRoomSpy    room;
+  std::ostringstream out;
+  ProgressRoom       progress(&room, 1999, out);
+  progress.runFor(1999);
+  CHECK(out.str().find(" 95%\n100%\n") != std::string::npos);
+}
+
+TEST_CASE("ProgressRoom types at its room and saves its packs") {
+  OperatedRoomSpy    room;
+  std::ostringstream out;
+  ProgressRoom       progress(&room, 40, out);
+  progress.type(1, "IFS\r");
+  progress.saveTridentPack(0, "ivy.dsk300");
+  CHECK(room.steps() == std::vector<std::string>({"typed IFS\r at 1", "saved ivy.dsk300 of 0"}));
+  CHECK(out.str() == "");
+}

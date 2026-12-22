@@ -20,6 +20,8 @@ private:
 public:
   explicit OperatorScript(const std::string& text);
 
+  long long cycles() const;
+
   void performOn(OperatedRoom* room) const;
 
 };

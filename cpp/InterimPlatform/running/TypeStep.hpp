@@ -14,6 +14,8 @@ private:
 public:
   TypeStep(int station, const std::string& text);
 
+  long long cycles() const override;
+
   void performOn(OperatedRoom* room) const override;
 
 };

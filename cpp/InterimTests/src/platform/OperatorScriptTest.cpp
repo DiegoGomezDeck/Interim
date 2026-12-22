@@ -39,3 +39,7 @@ TEST_CASE("OperatorScript refuses a line that is no step, before it performs any
   CHECK_THROWS_WITH_AS(OperatorScript("run soon\n"), "line 1 of the operator script, \"run soon\", is no run, type or save", std::invalid_argument);
   CHECK_THROWS_WITH_AS(OperatorScript("type 0\n"), "line 1 of the operator script, \"type 0\", is no run, type or save", std::invalid_argument);
 }
+
+TEST_CASE("OperatorScript knows the cycles that its run steps add up to") {
+  CHECK(OperatorScript("run 60\ntype 0 a\nrun 40\nsave 0 ivy.dsk300\n").cycles() == 100);
+}

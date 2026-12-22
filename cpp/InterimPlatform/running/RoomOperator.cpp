@@ -2,6 +2,7 @@
 
 #include "HeadlessRoom.hpp"
 #include "OperatorScript.hpp"
+#include "ProgressRoom.hpp"
 #include "RoomJSON.hpp"
 
 #include <filesystem>
@@ -22,7 +23,8 @@ int RoomOperator::run(const std::vector<std::string>& arguments, std::ostream& o
     const Room           room = roomOf(arguments[1]);
     const OperatorScript script(textOf(arguments[2]));
     HeadlessRoom         running(room, arguments[0], out);
-    script.performOn(&running);
+    ProgressRoom         progress(&running, script.cycles(), out);
+    script.performOn(&progress);
     return SUCCESS;
   }
   catch (const std::exception& exception) {
