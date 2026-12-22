@@ -15,12 +15,15 @@
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
+#include "input/KeysetKey.hpp"
+#include "input/MouseButton.hpp"
 #include "microcode/Task.hpp"
 #include "room/CycledMachine.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/RealTimePacer.hpp"
 #include "session/Speed.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 #include "system/AltoBoards.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
@@ -41,6 +44,7 @@ public:
   std::vector<std::string> shown;
   std::vector<Speed>       speeds;
   std::vector<bool>        drive0Loaded;
+  std::vector<int>         frameCycles;
   std::string              haltReason;
   long long                haltCycles;
 
@@ -49,6 +53,7 @@ public:
     shown(),
     speeds(),
     drive0Loaded(),
+    frameCycles(),
     haltReason(),
     haltCycles(-1)
   {
@@ -75,6 +80,7 @@ public:
   void showActivity(const AltoHardwareActivity& activity, bool halted) override {
     shown.push_back(halted ? "activity halted" : "activity");
     drive0Loaded.push_back(activity.lights(DiskUnit::DP0).isLoaded());
+    frameCycles.push_back(activity.frameCycles());
   }
 
   void showHalt(const std::string& reason, long long cycles) override {
@@ -280,4 +286,112 @@ TEST_CASE("InterimSession, as a CycledMachine, plugs its Alto's Ethernet into th
   CycledMachine*             cycled = &session;
   cycled->plugInto(&transceiver);
   CHECK(transceiver.hasObserver());
+}
+
+TEST_CASE("InterimSession opened from a snapshot of another starts its first frame at the cycle the snapshot was saved at: the frame's activity counts the cycles run since, not those of the Alto's life before") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      savedHost;
+  InterimSessionHostSpy      restoredHost;
+  InterimSession             saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &savedHost);
+  InterimSession             restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &restoredHost);
+  saved.machine()->run(CYCLES_IN_TEN_MILLIS);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.cycles() == CYCLES_IN_TEN_MILLIS);
+  restored.startFrame(0);
+  restored.cycle();
+  restored.endFrame();
+  CHECK(restoredHost.frameCycles == std::vector<int>({1}));
+}
+
+TEST_CASE("InterimSession opened from a snapshot measures the speed of the cycles it runs, not of those the Alto had run before") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      savedHost;
+  InterimSessionHostSpy      restoredHost;
+  InterimSession             saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &savedHost);
+  InterimSession             restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &restoredHost);
+  saved.machine()->run(100 * CYCLES_IN_TEN_MILLIS);
+  SnapshotCopy::copy(saved, &restored);
+  for (int frame = 0; frame <= FRAMES_IN_ONE_SECOND; frame++) {
+    restoredHost.setNowMillis(frame * FRAME_MILLIS);
+    restored.step();
+  }
+  REQUIRE(restoredHost.speeds.size() == 1);
+  CHECK(restoredHost.speeds[0].realTimeRatio() == doctest::Approx(1.0).epsilon(0.001));
+}
+
+static const int UTILIN         = 0177030;
+static const int KBDAD          = 0177034;
+static const int KEYBOARD_WORDS = 4;
+
+static std::vector<unsigned short> inputWordsOf(InterimSession* session) {
+  std::vector<unsigned short> words = { session->machine()->mainMemory().read(UTILIN, Task::EMULATOR, false) };
+  for (int word = 0; word < KEYBOARD_WORDS; word++) {
+    words.push_back(session->machine()->mainMemory().read(KBDAD + word, Task::EMULATOR, false));
+  }
+  return words;
+}
+
+static void run(InterimSession* session, long long cycles) {
+  for (long long cycle = 0; cycle < cycles; cycle++) {
+    session->cycle();
+  }
+}
+
+static bool shows(const std::vector<unsigned short>& inputWords, InterimSession* session) {
+  const int holds = 10;
+  for (int hold = 0; hold < holds; hold++) {
+    if (inputWordsOf(session) == inputWords) {
+      return true;
+    }
+    run(session, InputPacer::HOLD_CYCLES);
+  }
+  return false;
+}
+
+TEST_CASE("InterimSession opened from a snapshot lets go of the key, the mouse button and the keyset key the host of the one saved held down, as its own host holds none, and the one saved goes on holding them") {
+  const long long                   threeHolds = 3 * InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
+  const PROMImagesFake              proms      = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem              system;
+  const OneKRAMConfiguration        controlRAM;
+  InterimSessionHostSpy             savedHost;
+  InterimSessionHostSpy             restoredHost;
+  InterimSession                    saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &savedHost);
+  InterimSession                    restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &restoredHost);
+  const std::vector<unsigned short> idle       = inputWordsOf(&saved);
+  saved.input()->pacer()->keyDown(AltoKey::A);
+  saved.input()->pacer()->mouseButtonDown(MouseButton::RED);
+  saved.input()->pacer()->keysetKeyDown(KeysetKey::KEY_0);
+  run(&saved, threeHolds);
+  const std::vector<unsigned short> held = inputWordsOf(&saved);
+  SnapshotCopy::restore(saved, &restored);
+  run(&saved, threeHolds);
+  run(&restored, threeHolds);
+  CHECK(held != idle);
+  CHECK(inputWordsOf(&saved) == held);
+  CHECK(inputWordsOf(&restored) == idle);
+}
+
+TEST_CASE("InterimSession opened from a snapshot types the rest of a text half pasted, which in the one saved waits for its host to let go of a key") {
+  const PROMImagesFake              proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem              system;
+  const OneKRAMConfiguration        controlRAM;
+  InterimSessionHostSpy             savedHost;
+  InterimSessionHostSpy             restoredHost;
+  InterimSessionHostSpy             typingHost;
+  InterimSession                    saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &savedHost);
+  InterimSession                    restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &restoredHost);
+  InterimSession                    typing(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &typingHost);
+  typing.input()->paste("b");
+  typing.cycle();
+  const std::vector<unsigned short> typed = inputWordsOf(&typing);
+  saved.input()->paste("ab");
+  saved.cycle();
+  saved.input()->pacer()->keyDown(AltoKey::SPACE);
+  SnapshotCopy::restore(saved, &restored);
+  CHECK(shows(typed, &restored));
+  CHECK_FALSE(shows(typed, &saved));
 }

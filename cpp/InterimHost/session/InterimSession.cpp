@@ -111,3 +111,13 @@ bool InterimSession::isHalted() const {
 const std::string& InterimSession::haltReason() const {
   return _alto.haltReason();
 }
+
+void InterimSession::saveTo(SnapshotWriter* writer) const {
+  _alto.saveTo(writer);
+}
+
+void InterimSession::restoreFrom(SnapshotReader* reader) {
+  _alto.restoreFrom(reader);
+  _alto.input()->pacer()->releaseAll();
+  _activity.startFrame();
+}

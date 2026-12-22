@@ -20,7 +20,10 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   until then it is plugged into `NoEthernetCable` (Null Object). The session is also a `CycledMachine` (`room/`), the
   three phases of a step apart, for a lane on a cable: `startFrame(startMillis)` (the mouse, the cable's packets),
   `cycle()` (one cycle of the Alto), `endFrame()` (the frame, speed, activity and halt shown), and
-  `plugInto` an `EthernetTransceiver`, a port of a room's `EthernetHub`. `MillisClock` is the host's time, which
+  `plugInto` an `EthernetTransceiver`, a port of a room's `EthernetHub`. `saveTo` and `restoreFrom` save and restore
+  its Alto alone, with the input still on its way to it, so a session opened from a snapshot has a speed, an activity
+  and a print tray of its own, which start at the snapshot's cycle. It lets go of the keys and buttons the saved one's
+  host held down, as its own host holds none. `MillisClock` is the host's time, which
   `InterimSessionHost` extends.
 - Screen (`screen/`): `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
   `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives

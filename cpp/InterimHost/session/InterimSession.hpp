@@ -22,6 +22,8 @@
 #include "session/PrintTray.hpp"
 #include "session/RealTimePacer.hpp"
 #include "session/SpeedMeter.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoBoards.hpp"
 #include "system/AltoSystem.hpp"
@@ -90,6 +92,10 @@ public:
   bool isHalted() const override;
 
   const std::string& haltReason() const;
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 
