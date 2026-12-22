@@ -55,15 +55,14 @@
 
     <script src="mouse-buttons.js"></script>
     <script>
-      var PROM_FOLDER    = "/proms";
-      var RUN_FOLDER     = "runs/";
-      var RESTRICTED     = "restricted/";
-      var ROM_FOLDER     = RESTRICTED + "contralto2/ROM/";
-      var COMPRESSED     = ".gz";
-      var NOT_FOCUSED    = -1;
-      var NO_ROOM_TEXT   = "No room: choose one in Runs….";
-      var BLANK_TRIDENTS = ["blank T-80", "blank T-300"];
-      var WORKER_SCRIPT  = "room-worker.js";
+      var PROM_FOLDER   = "/proms";
+      var RUN_FOLDER    = "runs/";
+      var RESTRICTED    = "restricted/";
+      var ROM_FOLDER    = RESTRICTED + "contralto2/ROM/";
+      var COMPRESSED    = ".gz";
+      var NOT_FOCUSED   = -1;
+      var NO_ROOM_TEXT  = "No room: choose one in Runs….";
+      var WORKER_SCRIPT = "room-worker.js";
 
       function showStatus(text) {
         document.getElementById("roomStatus").textContent = text;
@@ -115,13 +114,13 @@
         });
       }
 
-      function isBlankTrident(name) {
-        return BLANK_TRIDENTS.indexOf(name) >= 0;
+      function isFetched(trident) {
+        return trident.name && !trident.blank;
       }
 
       function packsOf(run) {
         var diablos  = [run.drive0, run.drive1].filter(Boolean).map(function(path) { return { path: path, url: RESTRICTED + path }; });
-        var tridents = run.tridents.filter(function(name) { return name && !isBlankTrident(name); }).map(function(path) { return { path: path, url: RESTRICTED + path + COMPRESSED }; });
+        var tridents = run.tridents.filter(isFetched).map(function(trident) { return { path: trident.name, url: RESTRICTED + trident.name + COMPRESSED }; });
         return diablos.concat(tridents);
       }
 

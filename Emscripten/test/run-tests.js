@@ -1830,6 +1830,16 @@ async function testAppConnectsATridentBoardForARunWithTridentDrives(report, brow
   await context.close();
 }
 
+async function testAppReadsWhichTridentPacksOfARunAreBlank(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  const run     = { drive0: null, trident0: 'blank T-80', trident1: 'disks/trident/test.dsk80', trident2: 'blank T-300' };
+  const named   = await page.evaluate(text => Module.readRun('runs/trident.json', text).tridents.slice(0, 4), JSON.stringify(run));
+  const written = [{ name: 'blank T-80', blank: true }, { name: 'disks/trident/test.dsk80', blank: false }, { name: 'blank T-300', blank: true }, { name: '', blank: false }];
+  report.check('app: a run says which of its Trident packs are blank, made in memory, as BlankTridentPack names them, and which are images to fetch', JSON.stringify(named) === JSON.stringify(written), JSON.stringify(named));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppSaysItCannotFetchATridentPack(report, browser, origin) {
   if (!resourcesPresent()) {
     report.log('SKIP app: says it cannot fetch a Trident pack that is not on the server (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
@@ -3052,6 +3062,24 @@ async function testRoomPageRunsItsCableLaneAsOne(report, browser, origin) {
 
 const NO_SUCH_RUN_ROOM = { name: 'Nowhere', machines: [{ run: 'xmsmall', label: 'Here' }, { run: 'nope', label: 'Nowhere' }] };
 
+const TRIDENT_ROOM = { name: 'Trident room', machines: [{ run: 'trident', label: 'Trident' }] };
+
+async function testRoomPageFetchesTheTridentPacksThatAreNotBlank(report, browser, origin) {
+  if (!resourcesPresent()) {
+    report.log('SKIP room: fetches the Trident packs of a run that are not blank (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const run    = { name: 'Trident', drive0: null, trident0: 'blank T-80', trident1: 'disks/trident/test.dsk80' };
+  const routes = [['**/rooms/trident.json', servedRun(TRIDENT_ROOM)], ['**/runs/trident.json', servedRun(run)],
+                  ['**/restricted/disks/trident/test.dsk80.gz', servedGzip(Buffer.alloc(T80_IMAGE_BYTES))]];
+  const { context, page, log } = await openRoom(browser, origin, '?room=rooms/trident.json', routes);
+  const status = await roomStatusOnceSettled(page);
+  const packs  = log.requests.filter(request => request.includes('trident') && !request.endsWith('.json'));
+  report.check('room: a room starts a run with Trident drives with the compressed image it fetches of each pack that is not blank', status === 'Running.' && JSON.stringify(packs) === '["/app/restricted/disks/trident/test.dsk80.gz"]', JSON.stringify({ status, packs }));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin) {
   const { context, page, log } = await openRoom(browser, origin, '?room=rooms/nowhere.json', [['**/rooms/nowhere.json', servedRun(NO_SUCH_RUN_ROOM)], WITHOUT_PROMS]);
   const status = await roomStatusOnceSettled(page);
@@ -3473,7 +3501,9 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysItBootsNothingWithNoPackInDrive0(report, browser, origin),
     report => testAppSaysItCannotFetchThePack(report, browser, origin),
     report => testAppConnectsATridentBoardForARunWithTridentDrives(report, browser, origin),
+    report => testAppReadsWhichTridentPacksOfARunAreBlank(report, browser, origin),
     report => testAppSaysItCannotFetchATridentPack(report, browser, origin),
+    report => testRoomPageFetchesTheTridentPacksThatAreNotBlank(report, browser, origin),
     report => testAppResetsTheAltoWhenADriveChanges(report, browser, origin),
     report => testAppBootsAPackFromTheUsersComputer(report, browser, origin),
     report => testAppDownloadsThePackOfADrive(report, browser, origin),

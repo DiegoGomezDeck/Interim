@@ -207,7 +207,6 @@
       var FROM_YOUR_COMPUTER = " (from your computer)";
       var REVOKE_MILLIS      = 60000;
       var NO_RUN_NAME        = "alto";
-      var BLANK_TRIDENTS     = ["blank T-80", "blank T-300"];
       var TRIDENT_PATH       = "/trident";
       var COMPRESSED         = ".gz";
       var DRIVES             = [
@@ -243,15 +242,15 @@
       }
 
       function tridentsText(tridents) {
-        return tridents.map(function(name, drive) { return name ? " Trident " + drive + ": " + name + "." : ""; }).join("");
+        return tridents.map(function(trident, drive) { return trident.name ? " Trident " + drive + ": " + trident.name + "." : ""; }).join("");
       }
 
-      function isBlankTrident(name) {
-        return BLANK_TRIDENTS.indexOf(name) >= 0;
+      function isFetched(trident) {
+        return trident.name && !trident.blank;
       }
 
       function writeTrident(pack, drive) {
-        var name = chosenRun.tridents[drive];
+        var name = chosenRun.tridents[drive].name;
         if (!pack) {
           return name;
         }
@@ -471,11 +470,11 @@
       }
 
       function fetchedTridents(tridents) {
-        return tridents.filter(function(name) { return name && !isBlankTrident(name); });
+        return tridents.filter(isFetched).map(function(trident) { return trident.name; });
       }
 
-      function loadTrident(name) {
-        return name && !isBlankTrident(name) ? fetchPack(name + COMPRESSED) : Promise.resolve(null);
+      function loadTrident(trident) {
+        return isFetched(trident) ? fetchPack(trident.name + COMPRESSED) : Promise.resolve(null);
       }
 
       function loadTridents(tridents) {

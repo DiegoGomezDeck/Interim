@@ -64,7 +64,8 @@ This folder is outside `cpp/`, so Babel never converts it.
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
     as text nodes, never HTML.
   - `RunObject_Emscripten`: a `Run` as the JavaScript object the pages show (its fields with the defaults `RunJSON`
-    gives, and each command's `label`, `text` and `typed()`), or the `problem` that kept `RunJSON` from reading it, or
+    gives, each command's `label`, `text` and `typed()`, and each Trident pack's `name` and whether it is `blank`, one
+    `BlankTridentPack` names, which is not fetched), or the `problem` that kept `RunJSON` from reading it, or
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `InterimMachine_Emscripten` (one Alto
     of the page: its PROMs, read from the PROM folder, the `RunSession` of `cpp/InterimPlatform` that runs its `Run` with

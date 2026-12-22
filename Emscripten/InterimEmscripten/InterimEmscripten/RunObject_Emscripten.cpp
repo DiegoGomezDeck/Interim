@@ -1,5 +1,6 @@
 #include "RunObject_Emscripten.hpp"
 
+#include "BlankTridentPack.hpp"
 #include "RunJSON.hpp"
 
 #include <exception>
@@ -56,7 +57,10 @@ val RunObject_Emscripten::commandsOf(const std::vector<RunCommand>& commands) {
 val RunObject_Emscripten::tridentsOf(const std::vector<std::string>& tridents) {
   val list = val::array();
   for (size_t drive = 0; drive < tridents.size(); drive++) {
-    list.call<void>("push", tridents[drive]);
+    val object = val::object();
+    object.set("name", tridents[drive]);
+    object.set("blank", BlankTridentPack::isNamed(tridents[drive]));
+    list.call<void>("push", object);
   }
   return list;
 }
