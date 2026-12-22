@@ -32,12 +32,16 @@ private:
   static const std::string ONE_ALTO;
   static const std::string SCREENS_AND_FRAMES;
   static const std::string CAPTIONS_AND_SCREENS;
-  static const std::string SHOWN_ROOM_HELP;
+  static const std::string SHOWN_ROOM_PANEL;
+  static const std::string PANEL_PLACE;
+  static const std::string HELP_SCROLLED_TO_ITS_END;
+  static const std::string HELPED_ROOM;
   static const std::string COMMANDS_BESIDE_THE_CAPTION;
   static const std::string RECORD_INPUT_TO_THE_WORKERS;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
   static const int         NOT_FOCUSED                = -1;
   static const int         ANSWER_TIMEOUT_MILLIS      = 20000;
+  static const int         FTP_TIMEOUT_MILLIS         = 30000;
 
   const BrowserTests&  _tests;
   const Resources      _resources;
@@ -97,6 +101,14 @@ private:
 
   void testRoomPageShowsTheHelpOfTheRoom(Report& report) const;
 
+  void testRoomPanelTypesOnTheAltoOfTheStep(Report& report) const;
+
+  void testRoomPanelShowsTheHelpOfARun(Report& report) const;
+
+  void testRoomPanelShowsTheHelpOfARoomWithoutATextOfItsOwn(Report& report) const;
+
+  void testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(Report& report) const;
+
   void testRoomPageOffersTheCommandsAndHelpTheRoomGivesTheFocusedAlto(Report& report) const;
 
   bool skipsWithoutTheTwoStations(Report& report, const std::string& what) const;
@@ -128,8 +140,6 @@ private:
   static bool captionsUnderTheirScreens(const JSON& shown, const JSON& labels);
 
   static bool hasThinBorder(const JSON& screen);
-
-  static JSON roomHelpShown(const JSON& room);
 
   static bool offersTheCommandsGiven(const JSON& shown, const JSON& given);
 

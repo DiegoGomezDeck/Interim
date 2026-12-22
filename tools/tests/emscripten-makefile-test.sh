@@ -73,6 +73,9 @@ assertEquals "cp ../resources/rooms/music-xmsmall.json ${BUILD}/app/rooms/music-
 assertEquals "../tools/list-runs.sh ../resources/rooms > ${BUILD}/app/rooms/index.json" "$(grep -e 'list-runs.sh .*rooms/index.json' "${FAKES}/plan")" \
    "app lists the room files in rooms/index.json, for the launcher, with tools/list-runs.sh, which lists the .json files of a folder"
 
+assertEquals "cp ../resources/help/rooms/music-xmsmall.html ${BUILD}/app/help/rooms/music-xmsmall.html" "$(grep -e '^cp .*help/rooms/music-xmsmall.html' "${FAKES}/plan")" \
+   "app copies the help texts of resources/help/, as the page's help/"
+
 makeRunAndRoomLists() {
    make -s -C "${ROOT}/Emscripten" MODE=release BUILD_DIR="${BUILD}" RUNS_DIR="${FAKES}/runs" ROOMS_DIR="${FAKES}/rooms" \
       "${BUILD}/app/runs/index.json" "${BUILD}/app/rooms/index.json"

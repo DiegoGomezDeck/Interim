@@ -23,21 +23,20 @@
       #roomStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
       #roomBar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 6px 24px; background: var(--surface); }
       #roomRunInfo { display: flex; flex: 1; flex-wrap: wrap; gap: 4px 16px; min-width: 0; }
-      #roomRunInfo span:empty { display: none; }
+      #roomRunInfo[hidden], #roomRunInfo span:empty { display: none; }
       #roomHelp { display: block; color: var(--muted); }
       #roomHelpFold { min-width: 0; max-width: 100%; }
       #roomHelpFold:has(#roomHelp:empty) { display: none; }
       #roomHelpFold summary { cursor: pointer; }
-      #roomGuide { display: block; color: var(--muted); }
-      #roomGuideFold { min-width: 0; max-width: 100%; }
-      #roomGuideFold:has(#roomGuide:empty) { display: none; }
-      #roomGuideFold summary { cursor: pointer; }
       #roomCommands { display: flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; height: 100%; font-size: 12px; cursor: default; }
       #roomCommands[hidden] { display: none; }
       #roomCommands p { flex: none; margin: 0; color: var(--text); white-space: nowrap; }
       #roomCommands select { flex: none; height: 18px; padding: 0 4px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-high); color: var(--text); font: inherit; }
       #roomTypeCommand { display: block; flex: 0 4 auto; min-width: 4em; height: 18px; padding: 0 6px; overflow: hidden; border-radius: 5px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
-      #roomDesk { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+      #roomPage { position: relative; display: flex; flex: 1; min-height: 0; }
+      #roomDesk { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+      #roomPanel { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; }
+      #roomPanel[hidden] { display: none; }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; margin: 8px; outline: none; }
       #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--thumbnail-border); }
@@ -49,6 +48,9 @@
       #roomPrinter .printedSheets { max-height: 140px; margin: 0; overflow-y: auto; }
       #roomScreens .screenCaption { position: absolute; display: flex; box-sizing: border-box; justify-content: center; align-items: center; gap: 8px; margin: 0; padding: 0 4px; overflow: hidden; color: var(--muted); white-space: nowrap; cursor: pointer; }
       #roomScreens .screenLabel { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      @media (min-width: 1100px) and (min-aspect-ratio: 1/1) {
+        #roomPanel { position: static; }
+      }
       @media (max-height: 500px) {
         #roomDesk { flex-direction: row; }
         #roomDesk .mouseButtons { flex-direction: column; margin: 8px 8px 8px 0; }
@@ -63,26 +65,42 @@
       <div id="roomName">none</div>
       <span class="spacer"></span>
       <span id="roomSpeed" class="caption"></span>
+      <button type="button" id="roomPanelToggle" aria-controls="roomPanel" aria-expanded="false">Help</button>
       <button type="button" id="roomOverview" title="Show every Alto of the room" disabled>Overview</button>
     </header>
     <div id="roomBar">
       <p id="roomStatus" class="caption">Loading Interim ...</p>
-      <details id="roomGuideFold"><summary class="caption">Room help</summary><span id="roomGuide" class="caption"></span></details>
-      <div id="roomRunInfo"><span id="roomDescription" class="caption"></span><details id="roomHelpFold"><summary class="caption">Help</summary><span id="roomHelp" class="caption"></span></details><span id="roomBackgroundCredit" class="caption"></span></div>
+      <div id="roomRunInfo"><span id="roomDescription" class="caption"></span><details id="roomHelpFold"><summary class="caption">Help</summary><span id="roomHelp" class="caption"></span></details></div>
     </div>
-    <div id="roomDesk">
-      <div id="roomScreens" class="overview">
-        <section id="roomCommands" aria-label="Commands" hidden>
-          <p id="roomCommandLabel" hidden></p>
-          <select id="roomCommand" aria-label="Command" hidden></select>
-          <button type="button" id="roomTypeCommand" disabled>Type <code></code></button>
-        </section>
+    <div id="roomPage">
+      <div id="roomDesk">
+        <div id="roomScreens" class="overview">
+          <section id="roomCommands" aria-label="Commands" hidden>
+            <p id="roomCommandLabel" hidden></p>
+            <select id="roomCommand" aria-label="Command" hidden></select>
+            <button type="button" id="roomTypeCommand" disabled>Type <code></code></button>
+          </section>
+        </div>
+        <div class="mouseButtons" role="group" aria-label="Mouse buttons">
+          <button type="button" class="red" data-button="0" disabled>RED</button>
+          <button type="button" class="yellow" data-button="1" disabled>YELLOW</button>
+          <button type="button" class="blue" data-button="2" disabled>BLUE</button>
+        </div>
       </div>
-      <div class="mouseButtons" role="group" aria-label="Mouse buttons">
-        <button type="button" class="red" data-button="0" disabled>RED</button>
-        <button type="button" class="yellow" data-button="1" disabled>YELLOW</button>
-        <button type="button" class="blue" data-button="2" disabled>BLUE</button>
-      </div>
+      <aside id="roomPanel" class="helpPanel" aria-label="The room and its help" hidden>
+        <details open>
+          <summary>Info</summary>
+          <div class="helpPanelPart">
+            <h2 id="roomPanelName"></h2>
+            <p id="roomPanelDescription"></p>
+            <p id="roomBackgroundCredit"></p>
+          </div>
+        </details>
+        <details open>
+          <summary>Help</summary>
+          <div id="roomGuide" class="helpPanelPart helpText"></div>
+        </details>
+      </aside>
     </div>
     <section id="roomPrinter" aria-label="Printer" hidden>
       <div id="roomPrinterSheets" class="printedSheets"></div>
@@ -91,6 +109,7 @@
     <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
     <script src="run-commands.js"></script>
+    <script src="help-panel.js"></script>
     <script src="printed-sheets.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
@@ -100,6 +119,8 @@
       var NOT_FOCUSED   = -1;
       var NO_ROOM_TEXT  = "No room: choose one in Runs….";
       var WORKER_SCRIPT = "room-worker.js";
+
+      var ROOM_BESIDE_THE_PANEL = window.matchMedia("(min-width: 1100px) and (min-aspect-ratio: 1/1)");
 
       function showStatus(text) {
         document.getElementById("roomStatus").textContent = text;
@@ -266,6 +287,13 @@
         commands.use(run ? run.commands : []);
       }
 
+      function typeOn(machine, typed) {
+        if (Module.focusRoom(machine)) {
+          placeScreens();
+        }
+        typeOnTheFocusedAlto(typed);
+      }
+
       function typeOnTheFocusedAlto(typed) {
         sendToTheFocusedAlto({ kind: "paste", text: typed });
         document.getElementById("roomScreens").focus({ preventScroll: true });
@@ -326,6 +354,7 @@
         if (started === workers.length) {
           showStatus("Running.");
           commands.enable(true);
+          help.enable(true);
         }
       }
 
@@ -458,6 +487,23 @@
         document.getElementById("roomBackgroundCredit").textContent = plan.backgroundCredit;
       }
 
+      function showTheRoom(url, plan) {
+        var isOneAlto = machineRuns.length === 1;
+        document.getElementById("roomRunInfo").hidden = isOneAlto;
+        document.getElementById("roomPanelName").textContent = plan.name;
+        Module.showMarkedText(document.getElementById("roomPanelDescription"), plan.description);
+        help.show(url, plan.labels, isOneAlto ? machineRuns[0].help : plan.help);
+      }
+
+      function showThePanel(shown) {
+        document.getElementById("roomPanel").hidden = !shown;
+        document.getElementById("roomPanelToggle").setAttribute("aria-expanded", shown);
+      }
+
+      function toggleThePanel() {
+        showThePanel(document.getElementById("roomPanel").hidden);
+      }
+
       function loadTheRoom(url) {
         Promise.all([fetchText(url, "room"), runtime.ready]).then(function(fetched) {
           var text    = fetched[0];
@@ -466,7 +512,7 @@
           machineRuns = plan.runs.map(readable);
           document.getElementById("roomName").textContent = plan.name;
           showBackgroundOf(plan);
-          Module.showMarkedText(document.getElementById("roomGuide"), plan.help);
+          showTheRoom(url, plan);
           showStatus("Fetching the PROMs and the packs ...");
           return fetchMachines(machineRuns).then(function(machines) { start(url, text, machines); });
         }).catch(function(failure) { showStatus("Not started: " + failure.message); });
@@ -520,6 +566,7 @@
       var machineRuns            = [];
       var runShownFor            = null;
       var commands               = RunCommands("room", typeOnTheFocusedAlto);
+      var help                   = HelpPanel(document.getElementById("roomGuide"), typeOn);
       var speeds                 = {};
       var cycles                 = {};
       var workers                = [];
@@ -539,6 +586,9 @@
       }
 
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
+      document.getElementById("roomPanelToggle").addEventListener("click", toggleThePanel);
+      ROOM_BESIDE_THE_PANEL.addEventListener("change", function(event) { showThePanel(event.matches); });
+      showThePanel(ROOM_BESIDE_THE_PANEL.matches);
 
       var Module = {
         onRuntimeInitialized: function() {

@@ -118,3 +118,36 @@ button:disabled { color: var(--faint); cursor: default; }
   button, .button { min-height: 44px; }
   .masthead { gap: 8px; padding: 6px 12px; }
 }
+
+.helpPanel { display: flex; flex-direction: column; width: min(380px, 90%); border-left: 1px solid var(--border); background: rgba(27, 30, 35, 0.88); }
+.helpPanel > details { flex: 0 1 auto; min-height: 36px; overflow-y: auto; }
+.helpPanel > details:first-child[open] { flex-shrink: 0; max-height: 40%; }
+.helpPanel > details > summary { position: sticky; z-index: 1; top: 0; padding: 8px 16px; background: var(--surface-high); font-weight: 600; cursor: pointer; }
+.helpPanelPart { padding: 12px 16px; overflow-wrap: anywhere; }
+.helpPanelPart h2 { margin: 0 0 6px; font-size: 16px; }
+.helpPanelPart p { margin: 0 0 8px; }
+.helpPanelPart p:empty { display: none; }
+
+.helpText > ol { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.helpText > ol > li { position: relative; padding: 0 0 14px 34px; counter-increment: step; }
+.helpText > ol > li::before { content: counter(step); position: absolute; top: 0; left: 0; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-high); font-size: 12px; line-height: 22px; text-align: center; }
+.helpText h3 { margin: 0 0 6px; font-size: 14px; }
+.helpText .machine { display: block; width: fit-content; margin: 2px 0 4px; padding: 0 6px; border-radius: 4px; background: var(--text); color: var(--background); font-size: 12px; }
+.helpText .see { color: var(--muted); }
+.helpText .see::before { content: "→ "; }
+.helpText samp { color: var(--text); font: inherit; }
+.helpText samp::before { content: "“"; }
+.helpText samp::after { content: "”"; }
+.helpText kbd { padding: 0 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface-high); font: 0.88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.helpText .red { color: #ff6666; }
+.helpText .yellow { color: #f2c84b; }
+.helpText .blue { color: #6ba8ff; }
+.helpText button.type { display: block; padding: 5px 10px; text-align: start; }
+.helpText button.type code { padding: 0; border: 0; background: none; }
+.helpText ul, .helpText details ol { margin: 0 0 10px; padding-left: 20px; }
+.helpText ul > li, .helpText details li { margin-bottom: 8px; }
+.helpText ul button.type { display: inline-block; }
+.helpText details { margin-bottom: 8px; color: var(--muted); }
+.helpText summary { cursor: pointer; }
+.helpText figure { margin: 0 0 8px; }
+.helpText svg { display: block; width: 100%; }

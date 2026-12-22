@@ -57,7 +57,8 @@ The iPad and iPhone app bundles both as it is built.
 ## Demos
 
 The help of each run and room says step by step what to do, what to see after each step and which disks to get or make first
-(the texts are in [resources/help](resources/help/README.md)).
+(the texts are in [resources/help](resources/help/README.md)). In `room.html` it stays open at the right of the room, or
+the button Help opens it, and its buttons type each command on the Alto of the step.
 
 - What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
   Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the

@@ -1,5 +1,6 @@
 #include "BackgroundObject_Emscripten.hpp"
 #include "Credits_Emscripten.hpp"
+#include "HelpText_Emscripten.hpp"
 #include "Interim_Emscripten.hpp"
 #include "KeyboardEventCodes.hpp"
 #include "LaneWorker_Emscripten.hpp"
@@ -152,6 +153,10 @@ static void resizeRoom(double width, double height) {
 
 static bool tapRoom(double x, double y) {
   return roomPage != nullptr && roomPage->view()->tap(PagePoint(x, y));
+}
+
+static bool focusRoom(int machine) {
+  return roomPage != nullptr && roomPage->view()->focus(machine);
 }
 
 static void showRoomOverview() {
@@ -337,6 +342,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("roomScreens", &roomScreens);
   emscripten::function("resizeRoom", &resizeRoom);
   emscripten::function("tapRoom", &tapRoom);
+  emscripten::function("focusRoom", &focusRoom);
   emscripten::function("showRoomOverview", &showRoomOverview);
   emscripten::function("roomFocused", &roomFocused);
   emscripten::function("roomLanes", &roomLanes);
@@ -369,6 +375,8 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("notOnTheServer", &RunText::notOnTheServer);
   emscripten::function("readRun", &RunObject_Emscripten::read);
   emscripten::function("credits", &Credits_Emscripten::credits);
+  emscripten::function("helpSections", &HelpText_Emscripten::sections);
+  emscripten::function("helpHTML", &HelpText_Emscripten::html);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
   emscripten::class_<LauncherRuns_Emscripten>("LauncherRuns")
     .constructor<const val&, const val&>()

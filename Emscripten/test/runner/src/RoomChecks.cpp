@@ -43,6 +43,7 @@ const std::string RoomChecks::BLACK_POINTS_OF                    = R"js(([id, to
   return black;
 })js";
 const std::string RoomChecks::NO_DRIVE_ROOM                      = R"json({"name":"Nowhere","machines":[{"label":"Here","drive0":null},{"label":"Nowhere"}]})json";
+const std::string RoomChecks::HELPED_ROOM                        = R"json({"name":"Nowhere","help":"Type `Ftp` here.","machines":[{"label":"Here","drive0":null},{"label":"There","drive0":null}]})json";
 const std::string RoomChecks::PRINTER                            = R"js(() => {
   const printer = document.getElementById('roomPrinter');
   return printer === null ? null : { shown: printer.checkVisibility(), sheets: printer.querySelectorAll('img').length };
@@ -63,10 +64,42 @@ const std::string RoomChecks::CAPTIONS_AND_SCREENS               = R"js(() => {
   return { captions: Array.from(document.querySelectorAll('#roomScreens .screenCaption')).map(labelled),
            screens:  Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => Object.assign(placed(canvas), { border: getComputedStyle(canvas).boxShadow })) };
 })js";
-const std::string RoomChecks::SHOWN_ROOM_HELP                    = R"js(() => {
-  const help    = document.getElementById('roomGuide');
-  const summary = document.querySelector('#roomGuideFold summary');
-  return { help: help === null ? null : help.textContent, codes: help === null ? [] : Array.from(help.querySelectorAll('code')).map(code => code.textContent), summary: summary === null ? null : summary.textContent };
+const std::string RoomChecks::SHOWN_ROOM_PANEL                   = R"js(() => {
+  const panel = document.getElementById('roomPanel');
+  const guide = document.getElementById('roomGuide');
+  const texts = (element, selector) => Array.from(element.querySelectorAll(selector)).map(found => found.textContent);
+  return {
+    shown:       panel.checkVisibility(),
+    parts:       texts(panel, '.helpPanel > details > summary'),
+    name:        document.getElementById('roomPanelName').textContent,
+    description: document.getElementById('roomPanelDescription').textContent,
+    steps:       Array.from(guide.querySelectorAll(':scope > ol > li > h3')).map(heading => heading.lastChild.textContent.trim()),
+    machines:    texts(guide, ':scope > ol > li > h3 > .machine'),
+    typed:       Array.from(guide.querySelectorAll(':scope > ol button.type')).map(button => button.dataset.typed),
+    disabled:    guide.querySelectorAll('button.type:disabled').length,
+    help:        guide.textContent,
+    codes:       texts(guide, 'code')
+  };
+})js";
+const std::string RoomChecks::HELP_SCROLLED_TO_ITS_END           = R"js(() => {
+  const panel   = document.getElementById('roomPanel').getBoundingClientRect();
+  const visible = element => { const box = element.getBoundingClientRect(); return box.height > 0 && box.top >= panel.top - 1 && box.bottom <= panel.bottom + 1; };
+  document.querySelector('#roomGuide > ol > li:last-child').scrollIntoView({ block: 'end' });
+  return { info: visible(document.getElementById('roomPanelName')), help: visible(document.querySelector('#roomPanel > details:last-child > summary')),
+           lastStep: visible(document.querySelector('#roomGuide > ol > li:last-child > :last-child')), pageScroll: window.scrollY };
+})js";
+const std::string RoomChecks::PANEL_PLACE                        = R"js(() => {
+  const panel  = document.getElementById('roomPanel').getBoundingClientRect();
+  const desk   = document.getElementById('roomDesk').getBoundingClientRect();
+  const colour = getComputedStyle(document.getElementById('roomPanel')).backgroundColor;
+  return {
+    shown:       document.getElementById('roomPanel').checkVisibility(),
+    beside:      panel.left >= desk.right - 1,
+    atTheRight:  Math.abs(panel.right - document.documentElement.clientWidth) <= 1,
+    overTheRoom: panel.left < desk.right && panel.right <= desk.right + 1,
+    translucent: /rgba\(.*, 0\.\d+\)/.test(colour),
+    overflows:   document.documentElement.scrollWidth > document.documentElement.clientWidth
+  };
 })js";
 const std::string RoomChecks::COMMANDS_BESIDE_THE_CAPTION        = R"js(machine => {
   const panel   = document.getElementById('roomCommands');
@@ -124,7 +157,7 @@ const std::string RoomChecks::ONE_ALTO                           = R"js(() => ({
   screens:  document.querySelectorAll('#roomScreens canvas').length,
   focused:  Module.roomFocused(),
   overview: document.getElementById('roomOverview').checkVisibility(),
-  roomHelp: document.getElementById('roomGuideFold').checkVisibility(),
+  runInfo:  document.getElementById('roomRunInfo').checkVisibility(),
   keyboard: document.activeElement.id
 }))js";
 const std::string RoomChecks::BACKGROUND_PATH                    = "restricted/backgrounds/parc.png";
@@ -192,6 +225,10 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageOffersTheOverviewInARoomOfTwo(report); });
   checks.add([this](Report& report) { testRoomPageCaptionsEachAltoWithTheLabelOfTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheHelpOfTheRoom(report); });
+  checks.add([this](Report& report) { testRoomPanelTypesOnTheAltoOfTheStep(report); });
+  checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfARun(report); });
+  checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfARoomWithoutATextOfItsOwn(report); });
+  checks.add([this](Report& report) { testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheCommandsAndHelpTheRoomGivesTheFocusedAlto(report); });
 }
 
@@ -207,7 +244,8 @@ JSON RoomChecks::shownBackgroundOf(const JSON& room, Report& report) const {
 Device RoomChecks::windowJustAboveTheAlto(int devicePixels) const {
   const Room room(_tests);
   const int  screensHeight = static_cast<int>(room.page().evaluate("() => document.getElementById('roomScreens').clientHeight").asNumber());
-  return Device::window(Room::WINDOW.width(), Room::WINDOW.height() - screensHeight + JUST_ABOVE_THE_ALTO_HEIGHT, devicePixels);
+  const int  panelWidth    = static_cast<int>(room.page().evaluate("() => document.getElementById('roomPanel').offsetWidth").asNumber());
+  return Device::window(Room::WINDOW.width() + panelWidth, Room::WINDOW.height() - screensHeight + JUST_ABOVE_THE_ALTO_HEIGHT, devicePixels);
 }
 
 bool RoomChecks::areLessThanATenthAboveTheAlto(const JSON& frames) {
@@ -312,11 +350,6 @@ bool RoomChecks::captionsUnderTheirScreens(const JSON& shown, const JSON& labels
 bool RoomChecks::hasThinBorder(const JSON& screen) {
   const std::string& border = screen["border"].asString();
   return App::endsWith(border, "1px") || border.find("0px 0px 0px 1px") != std::string::npos;
-}
-
-JSON RoomChecks::roomHelpShown(const JSON& room) {
-  const std::string& help = room["help"].asString();
-  return JSON::object({ { "help", withoutBackquotes(help) }, { "codes", codesOf(help) }, { "summary", "Room help" } });
 }
 
 bool RoomChecks::offersTheCommandsGiven(const JSON& shown, const JSON& given) {
@@ -451,7 +484,7 @@ void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& repor
   const JSON               status      = room.statusOnceSettled();
   std::vector<std::string> packs;
   for (const std::string& request : room.page().requests()) {
-    if (request.find("trident") != std::string::npos && !App::endsWith(request, ".json")) {
+    if (request.find("/restricted/disks/trident/") != std::string::npos) {
       packs.push_back(request);
     }
   }
@@ -727,8 +760,8 @@ void RoomChecks::testRoomPageStartsARunAsOneFocusedAlto(Report& report) const {
   const Room room(_tests, Room::XMSMALL_RUN);
   room.statusOnceSettled();
   const JSON shown = room.page().evaluate(ONE_ALTO);
-  report.check("room: room.html?room=runs/xmsmall.json starts the run's one Alto, focused and with the keyboard, under the run's name, with no Overview button and no Room help",
-               shown == JSON::object({ { "name", xmsmall["name"] }, { "status", "Running." }, { "screens", 1 }, { "focused", 0 }, { "overview", false }, { "roomHelp", false }, { "keyboard", "roomScreens" } }), shown.stringify());
+  report.check("room: room.html?room=runs/xmsmall.json starts the run's one Alto, focused and with the keyboard, under the run's name, with no Overview button, and leaves its description and help to the panel",
+               shown == JSON::object({ { "name", xmsmall["name"] }, { "status", "Running." }, { "screens", 1 }, { "focused", 0 }, { "overview", false }, { "runInfo", false }, { "keyboard", "roomScreens" } }), shown.stringify());
   const std::vector<std::string> workers = room.page().workers();
   report.check("room: the page runs the Alto of a run in one Web Worker", workers.size() == 1, BrowserTests::json(workers));
   const JSON offered = shownRun(room);
@@ -778,18 +811,91 @@ void RoomChecks::testRoomPageCaptionsEachAltoWithTheLabelOfTheRoom(Report& repor
 }
 
 void RoomChecks::testRoomPageShowsTheHelpOfTheRoom(Report& report) const {
-  if (skipsWithoutTheTwoStations(report, "the page shows the help of the two-stations room")) {
+  if (skipsWithoutTheTwoStations(report, "the panel shows the help of the two-stations room")) {
     return;
   }
-  const JSON expected = roomHelpShown(_rooms.named("two-stations.json"));
+  const JSON given  = _rooms.named("two-stations.json");
+  const JSON labels = labelsOf(given);
   const Room room(_tests, Room::TWO_STATIONS_ROOM);
   room.statusOnceSettled();
-  const JSON overview = room.page().evaluate(SHOWN_ROOM_HELP);
-  report.check("room: the overview shows the help rooms/two-stations.json gives the room, its commands in monospace, folded under Room help", overview == expected, overview.stringify());
-  room.clickTheMiddleOf(room.screenBoxes()[0]);
-  const JSON focused = room.page().evaluate(SHOWN_ROOM_HELP);
-  report.check("room: the room's help stays with an Alto focused", focused == expected, focused.stringify());
+  const JSON shown = room.page().evaluate(SHOWN_ROOM_PANEL);
+  report.check("room: the panel has two parts, Info with the name and the description of the room, and Help",
+               shown["shown"] == JSON(true) && shown["parts"] == JSON::array({ "Info", "Help" }) && shown["name"] == given["name"] && shown["description"] == JSON(withoutBackquotes(given["description"].asString())), shown.stringify());
+  report.check("room: the panel shows the steps of help/rooms/two-stations.html, each with the Alto it is for",
+               shown["steps"].size() == 6 && shown["steps"][0] == JSON("Delete the local copy") && shown["machines"] == JSON::array({ labels[0], labels[1], labels[0], labels[0], labels[0], labels[0] }), shown.stringify());
+  report.check("room: the panel offers a button for each command to type, enabled once the room runs",
+               shown["typed"] == JSON::array({ "Delete DIAG.CM\r", "Ftp\r", "Ftp\r", "102#\r", "Retrieve DIAG.CM\r", "Quit\r", "Type DIAG.CM\r" }) && shown["disabled"] == JSON(0), shown.stringify());
+  room.saveThePage(_tests.build().output("room-panel.png"));
+  const JSON scrolled = room.page().evaluate(HELP_SCROLLED_TO_ITS_END);
+  report.check("room: the help scrolls to its last step on its own: Info and the title of Help stay in the panel, and the page does not move",
+               scrolled == JSON::object({ { "info", true }, { "help", true }, { "lastStep", true }, { "pageScroll", 0 } }), scrolled.stringify());
   room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPanelTypesOnTheAltoOfTheStep(Report& report) const {
+  if (skipsWithoutTheTwoStations(report, "a button of the panel types on the Alto of its step")) {
+    return;
+  }
+  const Room room(_tests, Room::TWO_STATIONS_ROOM);
+  room.statusOnceSettled();
+  room.page().waitedForFunction("cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  const JSON first  = JSON::array({ "altoScreen0", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
+  const JSON second = JSON::array({ "altoScreen1", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
+  const JSON before = JSON::array({ room.page().evaluate(BLACK_POINTS_OF, first), room.page().evaluate(BLACK_POINTS_OF, second) });
+  room.page().click("#roomGuide > ol > li:nth-child(2) button.type");
+  const JSON focused  = room.page().evaluate("() => Module.roomFocused()");
+  const JSON keyboard = room.page().evaluate("() => document.activeElement.id");
+  room.page().waitedForFunction(BLACK_POINTS_OF, second, FTP_TIMEOUT_MILLIS);
+  const JSON after = JSON::array({ room.page().evaluate(BLACK_POINTS_OF, first), room.page().evaluate(BLACK_POINTS_OF, second) });
+  const JSON shown = JSON::object({ { "focused", focused }, { "keyboard", keyboard }, { "before", before }, { "after", after } });
+  report.check("room: the button of a step for station 102 focuses it and gives it the keyboard", focused == JSON(1) && keyboard == JSON("roomScreens"), shown.stringify());
+  report.check("room: the button of a step for station 102 types the command there, and not on 101", before[1] == JSON(0) && after[1].asNumber() > 0 && after[0] == before[0], shown.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPanelShowsTheHelpOfARun(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the panel shows the help of a run")) {
+    return;
+  }
+  const JSON xmsmall = _runs.named("xmsmall.json");
+  const Room room(_tests, Room::XMSMALL_RUN);
+  room.statusOnceSettled();
+  const JSON shown = room.page().evaluate(SHOWN_ROOM_PANEL);
+  report.check("room: the panel shows the description of a run and the steps of its help, which name no Alto",
+               shown["name"] == xmsmall["name"] && shown["description"] == JSON(withoutBackquotes(xmsmall["description"].asString())) && shown["steps"].size() > 0 && shown["machines"].size() == 0, shown.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPanelShowsTheHelpOfARoomWithoutATextOfItsOwn(Report& report) const {
+  const Room room(_tests, "?room=rooms/nowhere.json", { { "**/rooms/nowhere.json", App::servedRun(JSON::parse(HELPED_ROOM)) } });
+  room.statusOnceSettled();
+  const JSON shown = room.page().evaluate(SHOWN_ROOM_PANEL);
+  report.check("room: the panel shows the help the room's JSON gives when help/ has no text for it, its commands in monospace", shown["help"] == JSON("Type Ftp here.") && shown["codes"] == JSON::array({ "Ftp" }) && shown["steps"].size() == 0, shown.stringify());
+}
+
+void RoomChecks::testRoomPanelLeavesTheRoomItsSpaceOrCoversIt(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the panel stays beside the room or covers it")) {
+    return;
+  }
+  const Room desktop(_tests, Room::MUSIC_XMSMALL_ROOM, {}, {}, Device::DESKTOP_WINDOW);
+  desktop.statusOnceSettled();
+  const JSON beside = desktop.page().evaluate(PANEL_PLACE);
+  report.check("room: in a desktop window the panel stays open at the right, beside the room", beside["shown"] == JSON(true) && beside["beside"] == JSON(true) && beside["atTheRight"] == JSON(true) && beside["overflows"] == JSON(false), beside.stringify());
+  desktop.checkNoPageErrors(report);
+  for (const Device& phone : Device::PHONES) {
+    const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, {}, phone);
+    room.statusOnceSettled();
+    const JSON closed = room.page().evaluate(PANEL_PLACE);
+    room.page().click("#roomPanelToggle");
+    const JSON open = room.page().evaluate(PANEL_PLACE);
+    room.page().click("#roomPanelToggle");
+    const JSON closedAgain = room.page().evaluate(PANEL_PLACE);
+    const JSON shown       = JSON::object({ { "closed", closed }, { "open", open }, { "closedAgain", closedAgain } });
+    report.check("room: on an " + phone.name() + " the button Help opens the panel over the room, translucent, at the right, and closes it",
+                 closed["shown"] == JSON(false) && open["shown"] == JSON(true) && open["overTheRoom"] == JSON(true) && open["atTheRight"] == JSON(true) && open["translucent"] == JSON(true) && open["overflows"] == JSON(false) && closedAgain["shown"] == JSON(false),
+                 shown.stringify());
+    room.checkNoPageErrors(report);
+  }
 }
 
 void RoomChecks::testRoomPageOffersTheCommandsAndHelpTheRoomGivesTheFocusedAlto(Report& report) const {

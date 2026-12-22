@@ -192,7 +192,7 @@ buildWasmIfChanged() {
 }
 
 changesWasm() {
-   changesAny "$1" cpp/ Emscripten/ resources/runs/ resources/rooms/
+   changesAny "$1" cpp/ Emscripten/ resources/runs/ resources/rooms/ resources/help/
 }
 
 testWasmIfChanged() {
@@ -200,7 +200,7 @@ testWasmIfChanged() {
       timedStep "wasm build" buildWasm \
          && timedStep "wasm browser tests" testWasm release
    else
-      echo "No change in cpp/, Emscripten/, resources/runs/ nor resources/rooms/: the wasm is not built nor tested."
+      echo "No change in cpp/, Emscripten/, resources/runs/, resources/rooms/ nor resources/help/: the wasm is not built nor tested."
    fi
 }
 

@@ -61,6 +61,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     room) and `problems()`.
   - `Credits_Emscripten`: embind's `credits`, the `introduction` and the `list` of `Credits` (`cpp/InterimHost`) as the
     launcher's objects (name, contribution and link).
+  - `HelpText_Emscripten`: embind's `helpSections` and `helpHTML`, a text of `resources/help/` with its shared sections and the labels of the room's Altos as the HTML of the panel (`HelpText` of InterimHost)
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
     as text nodes, never HTML.
@@ -110,7 +111,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
   apple-touch-icon), `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build copies
-  `resources/runs/` (the run files) and `resources/rooms/` (the room files), which every host reads, next to the page, and writes
+  `resources/runs/` (the run files), `resources/rooms/` (the room files) and `resources/help/` (their helps, as `help/`), which every host reads, next to the page, and writes
   `runs/index.json` and `rooms/index.json` with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames, one whose Alto halts tells the page once and requests no more, and in a room of two the second Alto runs on after the first halts). `test/runner/` builds
   `interim-browser-tests`, a native C++ program that drives headless Chrome through chromedriver and WebKit through
@@ -129,7 +130,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the focused Alto's description, help and commands, these beside its caption, and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, the focused Alto's description, help and commands, these beside its caption, and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -450,7 +451,7 @@ system on it; then, from another Alto's Chat, the user System enrols Alan and Ad
 servers. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes.
 
 A run file is a room of one Alto too: `room.html` starts it focused and with the keyboard, under the run's name, with
-no Overview button and no Room help, its description, help and commands offered from the start. What is wrong with it is
+no Overview button, its commands offered from the start and its description and help in the panel. What is wrong with it is
 said in the words of `RunJSON` (`the run runs/x.json has no drive0: ...`). The launcher still opens the runs in
 `alto.html`:
 
@@ -477,10 +478,14 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView
   (whole, the label giving them its room when it is long; `#roomCommands`, `RunCommands` of `html/run-commands.js`, which `alto.html`'s Commands panel uses too), each label
   whole, whose button Type, enabled once every Worker has started, types the chosen one on the focused Alto only,
   through its Worker, as a paste, and gives `#roomScreens` the keyboard back; the keys, clicks and moves on the commands
-  go to them, not to the Alto; the bar under the masthead its description and its help, folded under Help. The
+  go to them, not to the Alto; in a room of more than one Alto, the bar under the masthead its description and its help, folded under Help. The
   overview offers no run.
-- The bar under the masthead shows the room's own `help`, folded under Room help, in the overview and with an Alto
-  focused.
+- The panel at the right (`#roomPanel`) has two parts that fold, each with its own scroll: Info, the room's name,
+  description and background credit, and Help (`html/help-panel.js`), the text of `help/rooms/<file>.html`, or of
+  `help/runs/<file>.html` for a run. Each step names the Alto it is for, and its buttons, enabled once every Worker has
+  started, focus that Alto, type the command on it and give it the keyboard. A room or run without a text there shows the
+  `help` of its JSON. In a window at least 1100 pixels wide and wider than tall the panel stays open beside the room; in a
+  smaller one it is closed, and the button Help opens it over the room, translucent.
 - Each Alto shows the `label` the room file gives it as a caption right under its screen, in every view
   (`roomCaptions`). The focused screen has no border; every other screen, in the overview or as a thumbnail, has a
   thin gray one.

@@ -58,6 +58,7 @@ BROWSER_TEST_DIR  := test/browser
 APP_DIR           := InterimAppEmscripten
 RUNS_DIR          := $(REPO_DIR)/resources/runs
 ROOMS_DIR         := $(REPO_DIR)/resources/rooms
+HELP_DIR          := $(REPO_DIR)/resources/help
 
 WASM_BUILD     ?= $(BUILD_HOME)/InterimEmscripten
 BUILD_DIR      := $(WASM_BUILD)/$(MODE)
@@ -99,6 +100,8 @@ APP_RUN_FILES        := $(patsubst $(RUNS_DIR)/%,$(BUILD_DIR)/app/runs/%,$(RUN_F
 RUN_LIST             := $(BUILD_DIR)/app/runs/index.json
 ROOM_FILES           := $(wildcard $(ROOMS_DIR)/*.json)
 APP_ROOM_FILES       := $(patsubst $(ROOMS_DIR)/%,$(BUILD_DIR)/app/rooms/%,$(ROOM_FILES))
+HELP_FILES           := $(shell find $(HELP_DIR) -name '*.html')
+APP_HELP_FILES       := $(patsubst $(HELP_DIR)/%,$(BUILD_DIR)/app/help/%,$(HELP_FILES))
 ROOM_LIST            := $(BUILD_DIR)/app/rooms/index.json
 staleFiles            = $(filter-out $(2),$(wildcard $(1)/*.json))
 STALE_RUN_FILES      := $(call staleFiles,$(BUILD_DIR)/app/runs,$(APP_RUN_FILES) $(RUN_LIST))
@@ -124,7 +127,7 @@ UNIT_OBJECTS := $(foreach s,$(UNIT_SOURCES),$(call unitObject,$(s)))
 
 .PHONY: app lib tests unit-test $(STALE_RUN_FILES) $(STALE_ROOM_FILES)
 
-app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(RUN_LIST) $(ROOM_LIST)
+app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(APP_HELP_FILES) $(RUN_LIST) $(ROOM_LIST)
 
 lib: $(LIB)
 
@@ -143,6 +146,10 @@ $(BUILD_DIR)/app/runs/%: $(RUNS_DIR)/%
 	cp $< $@
 
 $(BUILD_DIR)/app/rooms/%: $(ROOMS_DIR)/%
+	@mkdir -p $(@D)
+	cp $< $@
+
+$(BUILD_DIR)/app/help/%: $(HELP_DIR)/%
 	@mkdir -p $(@D)
 	cp $< $@
 
