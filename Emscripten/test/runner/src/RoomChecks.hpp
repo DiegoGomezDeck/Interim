@@ -49,6 +49,8 @@ private:
 
   void testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(Report& report) const;
 
+  void testRoomPageTakesAClickBeforeTheRuntimeIsReady(Report& report) const;
+
   void testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const;
 
   void testRoomPageShowsTheSheetsAnAltoPrints(Report& report) const;

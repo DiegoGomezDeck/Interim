@@ -118,6 +118,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageStartsTheAltosWithNoOtherFileThanTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageRefusesTheUDPCable(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report); });
+  checks.add([this](Report& report) { testRoomPageTakesAClickBeforeTheRuntimeIsReady(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheSheetsAnAltoPrints(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheBackgroundOfTheRoom(report); });
@@ -425,6 +426,17 @@ void RoomChecks::testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessT
                  areLessThanATenthAboveTheAlto(overview["frames"]) && showWholePixelsCentredInTheirFrames(overview, devicePixels), overview.stringify());
     room.checkNoPageErrors(report);
   }
+}
+
+void RoomChecks::testRoomPageTakesAClickBeforeTheRuntimeIsReady(Report& report) const {
+  const auto page = _tests.newPage(Room::WINDOW, "none");
+  page->route("**/InterimAppEmscripten.js", Route::held());
+  page->goTo(Room::ROOM_PAGE);
+  page->waitForFunction("() => document.getElementById('roomScreens') !== null && window.interimHalts !== undefined");
+  page->click("#roomScreens");
+  page->site().release();
+  page->waitForFunction("() => window.interimReady === true");
+  report.check("room: a click where the screens go, before the runtime is ready, does nothing: no page errors", page->errors().empty(), BrowserTests::json(page->errors()));
 }
 
 void RoomChecks::testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const {

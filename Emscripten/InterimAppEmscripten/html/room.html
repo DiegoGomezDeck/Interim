@@ -271,6 +271,7 @@
         }
         placeScreens();
         startTheWorkers(url, text, fetched);
+        listenToTheTaps(screens);
         listenToTheInput(screens);
         listenToTheMouseButtons(pressMouseButton, releaseMouseButton);
         new ResizeObserver(function() {
@@ -398,6 +399,12 @@
         sendToTheFocusedAlto({ kind: "paste", text: event.clipboardData.getData("text/plain") });
       }
 
+      function listenToTheTaps(screens) {
+        window.addEventListener("mousedown", focusTheAltoTapped, true);
+        window.addEventListener("mouseup", keepTheFocusingReleaseFromTheAlto, true);
+        screens.addEventListener("click", lockThePointerOnTheFocusedAlto);
+      }
+
       function listenToTheInput(screens) {
         screens.tabIndex = 0;
         screens.setAttribute("oncontextmenu", "return false");
@@ -498,9 +505,6 @@
         showStatus(NO_ROOM_TEXT);
       }
 
-      window.addEventListener("mousedown", focusTheAltoTapped, true);
-      window.addEventListener("mouseup", keepTheFocusingReleaseFromTheAlto, true);
-      document.getElementById("roomScreens").addEventListener("click", lockThePointerOnTheFocusedAlto);
       document.getElementById("roomOverview").addEventListener("click", showTheOverview);
 
       var Module = {
