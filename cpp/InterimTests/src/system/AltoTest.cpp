@@ -125,20 +125,37 @@ TEST_CASE("Alto runs with its paced input: a key held two fields and then let go
   CHECK(alto.cycles() == hold);
 }
 
-TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memory, its input devices and its hardware") {
-  const AltoRig rig;
-  const int     savedCycles = 150000;
-  const int     laterCycles = 120000;
-  const int     kbdad       = 0177034;
-  const int     address     = 0123;
-  Alto          saved       = rig.alto();
-  Alto          restored    = rig.alto();
+TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memory, where the word its microcode stored is and the Alto restored had none, its input devices and its hardware") {
+  const unsigned int         readR6      = 6u << 27;
+  const unsigned int         readR7      = 7u << 27;
+  const unsigned int         f1LoadMAR   = 1u << 16;
+  const unsigned int         f2LoadMD    = 6u << 12;
+  const unsigned short       address     = 0123;
+  const unsigned short       word        = 0171717;
+  const int                  waitMemory  = 020;
+  const int                  storeWord   = 021;
+  const int                  loop        = 022;
+  const int                  savedCycles = 150000;
+  const int                  laterCycles = 120000;
+  const int                  kbdad       = 0177034;
+  MicroInstructionMemoryFake microcode;
+  microcode.store(0, readR6 | f1LoadMAR | waitMemory);
+  microcode.store(waitMemory, storeWord);
+  microcode.store(storeWord, readR7 | f2LoadMD | loop);
+  microcode.store(loop, loop);
+  const AltoRig rig(microcode);
+  Alto          saved    = rig.alto();
+  Alto          restored = rig.alto();
+  saved.machine()->loadableRegisters().loadR(6, address);
+  saved.machine()->loadableRegisters().loadR(7, word);
   saved.run(savedCycles);
   saved.devices()->keyDown(AltoKey::A);
+  REQUIRE(saved.mainMemory()->read(address, Task::EMULATOR, false)    == word);
+  REQUIRE(restored.mainMemory()->read(address, Task::EMULATOR, false) == 0);
   SnapshotCopy::copy(saved, &restored);
   CHECK(restored.cycles() == savedCycles);
-  CHECK(restored.mainMemory()->read(address, Task::EMULATOR, false) == saved.mainMemory()->read(address, Task::EMULATOR, false));
-  CHECK(restored.mainMemory()->read(kbdad, Task::EMULATOR, false) == saved.mainMemory()->read(kbdad, Task::EMULATOR, false));
+  CHECK(restored.mainMemory()->read(address, Task::EMULATOR, false) == word);
+  CHECK(restored.mainMemory()->read(kbdad, Task::EMULATOR, false)   == saved.mainMemory()->read(kbdad, Task::EMULATOR, false));
   saved.run(laterCycles);
   restored.run(laterCycles);
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
