@@ -41,6 +41,8 @@ class Run;
 
 - (void)offerCommandsOf:(const Run&)run;
 
+- (void)showBackgroundColorOf:(const Run&)run;
+
 - (void)typeCommandAt:(NSInteger)index;
 
 - (void)dropTheInput;

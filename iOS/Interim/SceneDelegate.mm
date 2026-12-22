@@ -97,6 +97,9 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   if (_interim->size() > 1) {
     [self showTheRoom];
   }
+  else {
+    [_alto showBackgroundColorOf:_interim->shownMachine()->run()];
+  }
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];

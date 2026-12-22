@@ -47,6 +47,10 @@ static Run blankRun() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, BackgroundColor::BLACK);
 }
 
+static Run greenRun() {
+  return Run("green.json", "Green", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, "#24483e");
+}
+
 @interface PresentationRecorder : AltoViewController
 @property(nonatomic) UIViewController* presented;
 @end
@@ -152,6 +156,11 @@ static Run blankRun() {
   UIWindow* window = [self windowShowingTheController];
   XCTAssertEqualObjects(_controller.view.backgroundColor, UIColor.blackColor);
   window.hidden = YES;
+}
+
+- (void)testShowsTheBackgroundColorOfItsRunAroundTheScreen {
+  [_controller showBackgroundColorOf:greenRun()];
+  XCTAssertEqualObjects(_controller.view.backgroundColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
 }
 
 - (void)testShowsTheScreenOnTheWholePageWhileThePanelsAreClosed {

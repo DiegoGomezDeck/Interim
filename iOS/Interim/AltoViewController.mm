@@ -12,6 +12,7 @@
 #import "RoomScreensView.h"
 #import "TouchMouse.h"
 
+#include "BackgroundColor.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "panels/Edge.hpp"
@@ -20,7 +21,8 @@
 
 #include <vector>
 
-static NSString* const SWITCHING_OFF = @"The Alto is switched off, and whatever it had in memory is lost.";
+static NSString* const SWITCHING_OFF  = @"The Alto is switched off, and whatever it had in memory is lost.";
+static const CGFloat   FULL_COMPONENT = 255;
 
 static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
@@ -185,6 +187,11 @@ static NSString* stringOf(const std::string& text) {
   else {
     [_keyboard.typeButton addTarget:self action:@selector(typeTheCommand) forControlEvents:UIControlEventPrimaryActionTriggered];
   }
+}
+
+- (void)showBackgroundColorOf:(const Run&)run {
+  const BackgroundColor color(run.backgroundColor());
+  self.view.backgroundColor = [UIColor colorWithRed:color.red() / FULL_COMPONENT green:color.green() / FULL_COMPONENT blue:color.blue() / FULL_COMPONENT alpha:1];
 }
 
 - (void)withdrawTheCommands {
