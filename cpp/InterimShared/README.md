@@ -53,7 +53,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   a blank Trident pack needs no file; `RestrictedPath` puts a path the run gives in that folder and tells whether it is there) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
   whether it is available. It keeps its `system`
   and `controlRAM` as the names the file gives; `SystemName` and `ControlRAMSize` in `cpp/InterimHost` turn them into
-  the core's objects. `RunText` details a run as the web launcher's chips do.
+  the core's objects. `RunText` details a run as the web launcher's chips do, and says which script
+  makes the packs an app or a server lacks.
 - `BlankTridentPack`: the names a run gives the blank packs it puts in a Trident drive, `blank T-80` and `blank T-300`,
   as ContrAlto 2's New Trident makes them; `BlankTridentGeometry` in `cpp/InterimHost` turns them into the core's
   `PackGeometry`.

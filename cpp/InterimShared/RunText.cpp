@@ -3,7 +3,10 @@
 #include "SharedConversions.hpp"
 
 
-const std::string RunText::SEPARATOR = " · ";
+const std::string RunText::SEPARATOR       = " · ";
+const std::string RunText::IVY_PACK        = "ivy.dsk300";
+const std::string RunText::FETCH_RESOURCES = "./fetch-resources.sh";
+const std::string RunText::BUILD_IVY_PACK  = "./build-ivy-pack.sh";
 
 std::string RunText::details(const Run& run) {
   const std::string drive1 = run.hasDrive1() ? SEPARATOR + pack(1, run.drive1()) : "";
@@ -19,10 +22,33 @@ std::string RunText::fileOf(const std::string& path) {
   return path.substr(path.rfind('/') + 1);
 }
 
+std::string RunText::scriptsFor(const std::vector<std::string>& packs) {
+  bool isIvyMissing     = false;
+  bool isAnotherMissing = false;
+  for (int index = 0; index < SharedConversions::toInt(packs.size()); index++) {
+    const bool isIvy = fileOf(packs[SharedConversions::toIndex(index)]) == IVY_PACK;
+    isIvyMissing     = isIvyMissing || isIvy;
+    isAnotherMissing = isAnotherMissing || !isIvy;
+  }
+  if (isIvyMissing && isAnotherMissing) {
+    return FETCH_RESOURCES + ", then " + BUILD_IVY_PACK;
+  }
+  return isIvyMissing ? BUILD_IVY_PACK : FETCH_RESOURCES;
+}
+
 std::string RunText::missingPacks(const std::vector<std::string>& packs) {
   std::string files = "";
   for (int index = 0; index < SharedConversions::toInt(packs.size()); index++) {
     files += (index == 0 ? "" : ", ") + fileOf(packs[SharedConversions::toIndex(index)]);
   }
-  return "The app was built without " + files + ".\n\nRun ./fetch-resources.sh and, when it ends, build the app again.";
+  return "The app was built without " + files + ".\n\nRun " + scriptsFor(packs) + " and, when it ends, build the app again.";
+}
+
+std::string RunText::notInTheApp(const std::vector<std::string>& packs) {
+  return "Not in the app: " + scriptsFor(packs) + ", then build again";
+}
+
+std::string RunText::notOnTheServer(const std::string& pack) {
+  const std::vector<std::string> packs(1, pack);
+  return "Run " + scriptsFor(packs) + " and then ./serve-wasm.sh again.";
 }

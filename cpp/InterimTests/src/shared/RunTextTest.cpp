@@ -24,3 +24,20 @@ TEST_CASE("RunText explains which packs the app lacks and how to put them in it"
   CHECK(RunText::missingPacks({"disks/diablo/good/xmst76.dsk44", "disks/diablo/good/st76.dsk"}) ==
         "The app was built without xmst76.dsk44, st76.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
 }
+
+TEST_CASE("RunText sends who lacks the pack of Ivy, which no archive has, to the script that builds it, after the one that fetches the others when they are missing too") {
+  CHECK(RunText::missingPacks({"disks/trident/ivy.dsk300"}) ==
+        "The app was built without ivy.dsk300.\n\nRun ./build-ivy-pack.sh and, when it ends, build the app again.");
+  CHECK(RunText::missingPacks({"disks/diablo/good/IFS.dsk", "disks/trident/ivy.dsk300"}) ==
+        "The app was built without IFS.dsk, ivy.dsk300.\n\nRun ./fetch-resources.sh, then ./build-ivy-pack.sh and, when it ends, build the app again.");
+}
+
+TEST_CASE("RunText says in the row of a run which script puts in the app the packs it lacks") {
+  CHECK(RunText::notInTheApp({"disks/diablo/good/st76.dsk"}) == "Not in the app: ./fetch-resources.sh, then build again");
+  CHECK(RunText::notInTheApp({"disks/trident/ivy.dsk300"}) == "Not in the app: ./build-ivy-pack.sh, then build again");
+}
+
+TEST_CASE("RunText says which script puts on the server a pack it lacks, compressed or not, before serve-wasm.sh compresses it") {
+  CHECK(RunText::notOnTheServer("disks/diablo/good/st76.dsk") == "Run ./fetch-resources.sh and then ./serve-wasm.sh again.");
+  CHECK(RunText::notOnTheServer("disks/trident/ivy.dsk300") == "Run ./build-ivy-pack.sh and then ./serve-wasm.sh again.");
+}
