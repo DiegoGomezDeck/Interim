@@ -82,6 +82,9 @@ void DoverEngine::gratuitousCycle() {
 }
 
 bool DoverEngine::scanLine() {
+  if (!_printMode) {
+    return false;
+  }
   if (_scanLine >= COUNT_H_LINE && _state->feedsSheet()) {
     _countH = true;
   }
@@ -101,8 +104,10 @@ bool DoverEngine::scanLine() {
 }
 
 void DoverEngine::videoOn(int bitClock) {
-  _videoOn = true;
-  _page->setBitsPerInch(bitsPerInch(bitClock));
+  if (_printMode) {
+    _videoOn = true;
+    _page->setBitsPerInch(bitsPerInch(bitClock));
+  }
 }
 
 int DoverEngine::bitsPerInch(int bitClock) const {
@@ -111,7 +116,9 @@ int DoverEngine::bitsPerInch(int bitClock) const {
 }
 
 void DoverEngine::video(int scanLine, int word, unsigned short data) {
-  _page->setWord(scanLine, word, data);
+  if (_printMode) {
+    _page->setWord(scanLine, word, data);
+  }
 }
 
 void DoverEngine::videoOff() {

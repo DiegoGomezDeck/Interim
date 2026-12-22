@@ -222,6 +222,21 @@ TEST_CASE("DoverEngine holds no PrintedPage, 3500 scan-lines of 256 words, until
   CHECK(engine.holdsPage());
 }
 
+TEST_CASE("DoverEngine with PrintMode off lets scan-lines pass: it starts no cycle and holds no page") {
+  DoverEngine engine;
+  scanLines(engine, CYCLE_SCAN_LINES);
+  CHECK_FALSE(engine.printMode());
+  CHECK_FALSE(engine.holdsPage());
+}
+
+TEST_CASE("DoverEngine with PrintMode off images no video and holds no page") {
+  DoverEngine engine;
+  engine.videoOn(2973);
+  engine.video(0, 0, 0177777);
+  engine.videoOff();
+  CHECK_FALSE(engine.holdsPage());
+}
+
 TEST_CASE("DoverEngine keeps the sheet's scan-lines and bits per inch when SendVideo stays on past its last one, as PageSyncDelay changed in the middle of the sheet and VideoGate counts 3600 scan-lines (Orbit guide 2.1, 2.4)") {
   const unsigned short    spruceBitClock      = 025635;
   const unsigned short    pageSyncDelay4Lines = 057777;
