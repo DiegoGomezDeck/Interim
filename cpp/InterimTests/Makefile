@@ -33,7 +33,7 @@ else
   $(error PLATFORM must be native, got "$(PLATFORM)")
 endif
 
-BUILD_DIR  := $(REPO_DIR)/build/InterimTests/$(PLATFORM)-$(MODE)
+BUILD_DIR  := $(BUILD_HOME)/InterimTests/$(PLATFORM)-$(MODE)
 OBJ_DIR    := $(BUILD_DIR)/obj
 EXECUTABLE := $(BUILD_DIR)/$(EXECUTABLE_NAME)
 

@@ -110,6 +110,7 @@ runTask() {
       export PATH="${SANDBOX}/bin:${PATH}"
       source "${TESTS_HOME}/../tasks.sh"
       ROOT="${SANDBOX}/repo"
+      BUILD_HOME="${ROOT}/build"
       TESTS_DIR="${ROOT}/cpp/InterimTests"
       "$@"
    ) > /dev/null 2>&1 || true

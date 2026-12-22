@@ -99,7 +99,7 @@ assertOutput "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk wi
 installRecordingCommand em++
 
 CONTAINER_RUNTIME= runTask buildWasm MODE=debug tests
-assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=debug tests" \
+assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) WASM_BUILD=${ROOT}/build/InterimEmscripten MODE=debug tests" \
    "buildWasm without a CONTAINER_RUNTIME runs make with the em++ on the PATH"
 
 installRecordingCommand node
@@ -109,14 +109,22 @@ mkdir -p "${FAKE_RUNNER}"
 cat > "${FAKE_RUNNER}/interim-browser-tests" <<SCRIPT
 #!/bin/bash
 echo "interim-browser-tests \$*" >> "${RECORDED_COMMANDS}"
+echo "\${INTERIM_RESOURCES:-}" > "${FAKES}/resources-of-the-browser-tests"
 SCRIPT
 chmod +x "${FAKE_RUNNER}/interim-browser-tests"
 
 CONTAINER_RUNTIME= BROWSER_TESTS_BUILD="${FAKE_RUNNER}" runTask testWasm
-assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=release tests
+assertRecorded "make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) WASM_BUILD=${ROOT}/build/InterimEmscripten MODE=release tests
 make -C ${ROOT}/Emscripten/test/runner -j$(getconf _NPROCESSORS_ONLN) BUILD_DIR=${FAKE_RUNNER} all unit-test
 interim-browser-tests ${ROOT}/build/InterimEmscripten/release" \
    "testWasm without a CONTAINER_RUNTIME builds with the local em++, builds the native browser tests and their unit tests with the local clang++ and runs them, every browser check among them, and runs no node"
+
+WASM_BUILD=/somewhere/wasm CONTAINER_RUNTIME= BROWSER_TESTS_BUILD="${FAKE_RUNNER}" runTask testWasm
+assertRecordedLineContains 1 "WASM_BUILD=/somewhere/wasm MODE=release tests" "testWasm builds in the folder that WASM_BUILD names, when it is set"
+assertRecordedLine 3 "interim-browser-tests /somewhere/wasm/release" "testWasm tests the build of the folder that WASM_BUILD names, when it is set"
+
+assertEquals "${ROOT}/resources" "$(cat "${FAKES}/resources-of-the-browser-tests")" \
+   "testWasm tells the browser tests where the resources are, wherever the build is"
 
 testWasmUnderOr() {
    local status=0
@@ -124,7 +132,7 @@ testWasmUnderOr() {
    return "${status}"
 }
 
-FAILING_BUILD="make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) MODE=release tests"
+FAILING_BUILD="make -C ${ROOT}/Emscripten -j$(getconf _NPROCESSORS_ONLN) WASM_BUILD=${ROOT}/build/InterimEmscripten MODE=release tests"
 FAILING_COMMAND="${FAILING_BUILD}" CONTAINER_RUNTIME= BROWSER_TESTS_BUILD="${FAKE_RUNNER}" runTask testWasmUnderOr
 assertRecorded "${FAILING_BUILD}
 exit 1" \

@@ -2,6 +2,7 @@
 # compiler, the folders and sources of the emulator, the flags every C++ is compiled with and the flags stamp.
 # Each of them sets REPO_DIR and then includes it.
 
+BUILD_HOME        := $(abspath $(REPO_DIR))/build
 CPP_DIR           := $(REPO_DIR)/cpp
 CORE_DIR          := $(CPP_DIR)/Interim
 SHARED_CODE_DIR   := $(CPP_DIR)/InterimShared
@@ -26,4 +27,5 @@ EMULATOR_FLAGS := $(CPP_FLAGS) -DC_CODE \
                   -I$(CORE_DIR) -I$(SHARED_CODE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR)
 
 WARNING_FLAGS := $(shell cat $(CPP_DIR)/warning-flags.rsp)
-stampFlags     = $(shell mkdir -p $(dir $(1)) && [ "$$(cat $(1) 2> /dev/null)" = '$(2) $(WARNING_FLAGS)' ] || echo '$(2) $(WARNING_FLAGS)' > $(1))
+stampOf        = $(dir $(1)) $(2) $(WARNING_FLAGS)
+stampFlags     = $(shell mkdir -p $(dir $(1)) && [ "$$(cat $(1) 2> /dev/null)" = '$(stampOf)' ] || echo '$(stampOf)' > $(1))

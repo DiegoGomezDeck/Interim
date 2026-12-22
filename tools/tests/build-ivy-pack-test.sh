@@ -54,7 +54,7 @@ ENROL="${RESOURCES_FOLDER}/restricted ${IVY}/enrol.room.json ${IVY}/enrol.operat
 
 answer 0 0
 assertEquals "built" "$(buildPack)" "buildIvyPack builds the pack of the file server Ivy"
-assertEquals "-s -C ${ROOT}/cpp/InterimTools" "$(cat "${SANDBOX}/make-arguments")" "buildIvyPack builds room-operator first"
+assertEquals "-s -C ${ROOT}/cpp/InterimTools BUILD_DIR=${FAKE_TOOLS}" "$(cat "${SANDBOX}/make-arguments")" "buildIvyPack builds room-operator first"
 assertEquals "${INITIALISE}
 ${ENROL}" "$(cat "${SANDBOX}/room-operator-arguments")" "buildIvyPack has IFS initialise the pack and then an operator enrol its users"
 

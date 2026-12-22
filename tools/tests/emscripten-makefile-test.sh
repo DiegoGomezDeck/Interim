@@ -53,6 +53,10 @@ assertEquals "-sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100 -sMIN_SAFARI_VER
    "$(linkCommands | grep -o -E -e '-sMIN_[A-Z]+_VERSION=[0-9]+' | sort -u | tr '\n' ' ' | sed 's/ $//')" \
    "tests links for Safari 15.2, Chrome 95 and Firefox 100, the first with WebAssembly exception handling"
 
+make -n -B -s -C "${ROOT}/Emscripten" WASM_BUILD="${BUILD}" MODE=release app > "${FAKES}/plan" 2>&1
+assertPlanned "-o ${BUILD}/release/app/InterimAppEmscripten.js" \
+   "app links the page in the folder of its mode in WASM_BUILD"
+
 planMake MODE=release app
 assertEquals "cp ../resources/runs/xmsmall.json ${BUILD}/app/runs/xmsmall.json" "$(grep -e '^cp .*runs/xmsmall.json' "${FAKES}/plan")" \
    "app copies the run files of resources/runs/, as the page's runs/"

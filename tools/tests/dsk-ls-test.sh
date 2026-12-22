@@ -47,8 +47,8 @@ installFakes
 
 answer 0 0
 OUTPUT="$(runDskLs path/to/pack.dsk 2> /dev/null)" || true
-assertEquals "$(printf '%s\n' -s -C "${ROOT}/cpp/InterimTools")" "$(cat "${SANDBOX}/make-arguments" 2> /dev/null)" \
-   "dsk-ls builds the native tools first, quietly"
+assertEquals "$(printf '%s\n' -s -C "${ROOT}/cpp/InterimTools" "BUILD_DIR=${FAKE_TOOLS}")" "$(cat "${SANDBOX}/make-arguments" 2> /dev/null)" \
+   "dsk-ls builds the native tools first, quietly, in the folder where it runs them"
 assertEquals "path/to/pack.dsk" "$(cat "${SANDBOX}/dsk-ls-arguments" 2> /dev/null)" \
    "dsk-ls runs the native dsk-ls on the pack it is given"
 assertEquals "Executive.Run,53174,1988-06-13T02:21:13Z,1968-10-07T23:07:19Z" "${OUTPUT}" \

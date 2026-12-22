@@ -48,8 +48,8 @@ installFakes
 
 answer 0 0
 OUTPUT="$(runAlto runs/ftp-server.json 60 en0 2> /dev/null)" || true
-assertEquals "$(printf '%s\n' -s -C "${ROOT}/cpp/InterimTools")" "$(cat "${SANDBOX}/make-arguments" 2> /dev/null)" \
-   "alto-run builds the native tools first, quietly"
+assertEquals "$(printf '%s\n' -s -C "${ROOT}/cpp/InterimTools" "BUILD_DIR=${FAKE_TOOLS}")" "$(cat "${SANDBOX}/make-arguments" 2> /dev/null)" \
+   "alto-run builds the native tools first, quietly, in the folder where it runs them"
 assertEquals "$(printf '%s\n' /somewhere/resources/restricted runs/ftp-server.json 60 en0)" "$(cat "${SANDBOX}/alto-run-arguments" 2> /dev/null)" \
    "alto-run runs the native alto-run on the restricted resources, with the run, the seconds and the interface it is given"
 assertEquals "ran 5882352 cycles" "${OUTPUT}" \

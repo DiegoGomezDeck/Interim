@@ -5,7 +5,7 @@ set -euo pipefail
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
-SANDBOX="$(mktemp -d)"
+SANDBOX="$(cd "$(mktemp -d)" && pwd -P)"
 WARNING_FLAGS="${SANDBOX}/repo/cpp/warning-flags.rsp"
 LATER_THAN_ANY_FLAGS_STAMP=203001010000
 BEFORE_ANY_FLAGS_STAMP=200001010000
@@ -154,7 +154,7 @@ echo '-Wshadow' > "${WARNING_FLAGS}"
 assertEquals "6" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler")" \
    "the Emscripten library compiles every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
 
-UNIT_TESTS="../build/InterimEmscripten/release/unit-native/InterimEmscriptenUnitTests"
+UNIT_TESTS="${SANDBOX}/repo/build/InterimEmscripten/release/unit-native/InterimEmscriptenUnitTests"
 emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler" > /dev/null
 assertEquals "0" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler")" \
    "the host's native unit tests compile nothing again when no source and no flag changed"
@@ -188,6 +188,9 @@ assertCompilesAgain() {
 
 buildInterimToolsTree
 assertCompilesAgain cpp/InterimTools 10 "the native tools"
+compilationsMaking cpp/InterimTools CXX="${SANDBOX}/compiler" all > /dev/null
+assertEquals "10" "$(compilationsMaking cpp/InterimTools CXX="${SANDBOX}/compiler" BUILD_DIR=../../build/InterimTools all)" \
+   "the native tools compile every source again when their build folder has another name, as the headers each object needs are recorded with the old one"
 buildBrowserTestsTree
 assertCompilesAgain Emscripten/test/runner 3 "the browser test runner and its unit tests"
 

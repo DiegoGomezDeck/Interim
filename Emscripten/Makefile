@@ -59,7 +59,8 @@ APP_DIR           := InterimAppEmscripten
 RUNS_DIR          := $(REPO_DIR)/resources/runs
 ROOMS_DIR         := $(REPO_DIR)/resources/rooms
 
-BUILD_DIR      := $(REPO_DIR)/build/InterimEmscripten/$(MODE)
+WASM_BUILD     ?= $(BUILD_HOME)/InterimEmscripten
+BUILD_DIR      := $(WASM_BUILD)/$(MODE)
 UNIT_BUILD_DIR := $(BUILD_DIR)/unit-$(PLATFORM)
 
 PAGE_FLAGS := $(EMULATOR_FLAGS) -I$(HOST_DIR) $(MODE_FLAGS)

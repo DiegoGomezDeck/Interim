@@ -10,7 +10,7 @@
 REPO_DIR := ../../..
 include $(REPO_DIR)/cpp/common.mk
 
-BUILD_DIR  ?= $(REPO_DIR)/build/InterimBrowserTests/$(shell uname -s)-$(shell uname -m)
+BUILD_DIR  ?= $(BUILD_HOME)/InterimBrowserTests/$(shell uname -s)-$(shell uname -m)
 OBJ_DIR    := $(BUILD_DIR)/obj
 RUNNER     := $(BUILD_DIR)/interim-browser-tests
 UNIT_TESTS := $(BUILD_DIR)/BrowserTestsUnitTests

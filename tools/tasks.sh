@@ -1,19 +1,20 @@
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_HOME="${ROOT}/build"
 TESTS_DIR="${ROOT}/cpp/InterimTests"
 TOOLS_DIR="${ROOT}/cpp/InterimTools"
-TOOLS_BUILD="${TOOLS_BUILD:-${ROOT}/build/InterimTools}"
+TOOLS_BUILD="${TOOLS_BUILD:-${BUILD_HOME}/InterimTools}"
 SDK_SOURCES="${ROOT}/java/InterimSDK/src"
-SDK_CLASSES="${ROOT}/build/java/InterimSDK"
+SDK_CLASSES="${BUILD_HOME}/java/InterimSDK"
 HANDWRITTEN_JAVA_SOURCES="${ROOT}/java/InterimBabel/src"
 BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
-WASM_BUILD="${WASM_BUILD:-${ROOT}/build/InterimEmscripten}"
+WASM_BUILD="${WASM_BUILD:-${BUILD_HOME}/InterimEmscripten}"
 VERIFIED_TREES="${INTERIM_VERIFIED_TREES:-${HOME}/.cache/interim/verified-trees}"
 RESOURCES="${INTERIM_RESOURCES:-${ROOT}/resources}"
 IVY_PACK="${ROOT}/tools/ivy-pack"
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
 EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
 BROWSER_TESTS_DIR="${ROOT}/Emscripten/test/runner"
-BROWSER_TESTS_BUILD="${BROWSER_TESTS_BUILD:-${ROOT}/build/InterimBrowserTests/$(uname -s)-$(uname -m)}"
+BROWSER_TESTS_BUILD="${BROWSER_TESTS_BUILD:-${BUILD_HOME}/InterimBrowserTests/$(uname -s)-$(uname -m)}"
 BROWSER_TESTS_IMAGE="interim-browser-tests"
 BENCHMARK_TEST_CASE="Alto II screen booting xmsmall.dsk*"
 ACCEPTANCE_SUITES="acceptance*"
@@ -52,7 +53,7 @@ runTests() {
 }
 
 testsExecutable() {
-   echo "${ROOT}/build/InterimTests/native-$1/InterimTests"
+   echo "${BUILD_HOME}/InterimTests/native-$1/InterimTests"
 }
 
 releaseTestsMissingSomething() {
@@ -174,19 +175,23 @@ benchmark() {
    echo "Executive boot from xmsmall.dsk, ${BENCHMARK_CYCLES} microcycles, release: ${speed}"
 }
 
+buildTools() {
+   make -s -C "${TOOLS_DIR}" BUILD_DIR="${TOOLS_BUILD}" >&2
+}
+
 listDiskPackFiles() {
-   make -s -C "${TOOLS_DIR}" >&2 || return
+   buildTools || return
    "${TOOLS_BUILD}/dsk-ls" "$@"
 }
 
 runAltoWithNoScreen() {
-   make -s -C "${TOOLS_DIR}" >&2 || return
+   buildTools || return
    "${TOOLS_BUILD}/alto-run" "${RESOURCES}/restricted" "$@"
 }
 
 buildIvyPack() {
    echo "- Building the pack of Ivy takes from 10 to 20 minutes, once"
-   make -s -C "${TOOLS_DIR}" >&2 || return
+   buildTools || return
    echo "- 1 of 2: TFU certifies a blank T-300 and IFS makes its file system"
    operateIvyRoom initialise || return
    echo "- 2 of 2: an operator enrols Alan and Adele and starts the mail"
@@ -240,7 +245,7 @@ buildWasm() {
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
       buildWasmInContainer "$@"
    elif command -v em++ > /dev/null; then
-      make -C "${ROOT}/Emscripten" -j"$(processorCount)" "$@"
+      make -C "${ROOT}/Emscripten" -j"$(processorCount)" WASM_BUILD="${WASM_BUILD}" "$@"
    else
       echo "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk with em++ on the PATH"
       exit 1
@@ -269,14 +274,14 @@ testWasm() {
 
 runBrowserTests() {
    make -C "${BROWSER_TESTS_DIR}" -j"$(processorCount)" BUILD_DIR="${BROWSER_TESTS_BUILD}" all unit-test \
-      && "${BROWSER_TESTS_BUILD}/interim-browser-tests" "${ROOT}/build/InterimEmscripten/$1"
+      && INTERIM_RESOURCES="${RESOURCES}" "${BROWSER_TESTS_BUILD}/interim-browser-tests" "${WASM_BUILD}/$1"
 }
 
 runBrowserTestsInContainer() {
    "${CONTAINER_RUNTIME}" build -q -t "${BROWSER_TESTS_IMAGE}" - < "${BROWSER_TESTS_DIR}/Dockerfile" \
       && "${CONTAINER_RUNTIME}" run --rm \
          -v "${ROOT}":/src:ro \
-         -v "${ROOT}/build":/src/build \
+         -v "${BUILD_HOME}":/src/build \
          -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container \
          ${INTERIM_CONCURRENT_CHECKS:+-e "INTERIM_CONCURRENT_CHECKS=${INTERIM_CONCURRENT_CHECKS}"} \
          ${INTERIM_RESOURCES:+-v "${INTERIM_RESOURCES}:/resources:ro" -e INTERIM_RESOURCES=/resources} \

@@ -10,7 +10,7 @@
 REPO_DIR := ../..
 include $(REPO_DIR)/cpp/common.mk
 
-BUILD_DIR     := $(REPO_DIR)/build/InterimTools
+BUILD_DIR     ?= $(BUILD_HOME)/InterimTools
 OBJ_DIR       := $(BUILD_DIR)/obj
 DSK_LS        := $(BUILD_DIR)/dsk-ls
 ALTO_RUN      := $(BUILD_DIR)/alto-run
