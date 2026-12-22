@@ -32,7 +32,6 @@ public:
   static const int DEFAULT_TIMEOUT_MILLIS = 30000;
 
 private:
-  static const std::string ELEMENT;
   static const std::string PAGE_HOOKS;
   static const std::string CLICK_POINT;
   static const int         POLL_MILLIS         = 100;
@@ -50,8 +49,6 @@ private:
   JSON devTools(const std::string& command, const JSON& parameters) const;
 
   JSON execute(const std::string& script, const JSON& arguments) const;
-
-  JSON elementOf(const std::string& selector) const;
 
   void waitUntilActionable(const std::string& selector) const;
 

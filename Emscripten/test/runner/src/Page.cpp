@@ -10,7 +10,6 @@
 #include <thread>
 
 
-const std::string Page::ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
 
 const std::string Page::CLICK_POINT = R"(selector => {
   const element = document.querySelector(selector);
@@ -107,7 +106,13 @@ JSON Page::devTools(const std::string& command, const JSON& parameters) const {
 }
 
 JSON Page::execute(const std::string& script, const JSON& arguments) const {
-  return _session->command("POST", "/execute/sync", JSON::object({ { "script", script }, { "args", arguments } }));
+  const JSON answer = devTools("Runtime.evaluate", JSON::object({ { "expression", "(async function() {\n" + script + "\n}).apply(null, " + arguments.stringify() + ")" }, { "awaitPromise", true }, { "returnByValue", true } }));
+  if (answer.has("exceptionDetails")) {
+    const JSON& details = answer["exceptionDetails"];
+    const JSON& thrown  = details["exception"]["description"];
+    throw std::runtime_error(thrown.kind() == JSON::Kind::STRING ? thrown.asString() : details["text"].asString());
+  }
+  return answer["result"].has("value") ? answer["result"]["value"] : JSON();
 }
 
 JSON Page::evaluate(const std::string& function, const JSON& argument) const {
@@ -213,10 +218,6 @@ void Page::waitUntilActionable(const std::string& selector) const {
 })", selector);
 }
 
-JSON Page::elementOf(const std::string& selector) const {
-  return _session->command("POST", "/element", JSON::object({ { "using", "css selector" }, { "value", selector } }))[ELEMENT];
-}
-
 void Page::click(const std::string& selector) const {
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(DEFAULT_TIMEOUT_MILLIS);
   for (;;) {
@@ -312,9 +313,9 @@ Page::FileChooser Page::chooseFile(const std::string& selector, const std::strin
   evaluate("() => { window.interimFileChooser = null; }");
   click(selector);
   waitForFunction("() => window.interimFileChooser !== null", JSON(), FILE_CHOOSER_MILLIS);
-  const JSON chooser = execute("return window.interimFileChooser;", JSON::array({}));
-  const JSON shown   = execute("return { multiple: arguments[0].multiple, accept: arguments[0].getAttribute('accept') };", JSON::array({ chooser }));
-  _session->command("POST", "/element/" + chooser[ELEMENT].asString() + "/value", JSON::object({ { "text", file } }));
+  const JSON shown   = evaluate("() => ({ multiple: window.interimFileChooser.multiple, accept: window.interimFileChooser.getAttribute('accept') })");
+  const JSON chooser = devTools("Runtime.evaluate", JSON::object({ { "expression", "window.interimFileChooser" } }));
+  devTools("DOM.setFileInputFiles", JSON::object({ { "files", JSON::array({ file }) }, { "objectId", chooser["result"]["objectId"] } }));
   return FileChooser{ shown["multiple"].asBoolean(), shown["accept"].asString() };
 }
 
@@ -345,7 +346,8 @@ void Page::grantClipboard() const {
 
 std::vector<std::string> Page::workers() const {
   std::vector<std::string> workers;
-  for (const JSON& worker : evaluate("() => window.interimWorkers || []").items()) {
+  const JSON started = evaluate("() => window.interimWorkers || []");
+  for (const JSON& worker : started.items()) {
     workers.push_back(worker.asString());
   }
   return workers;
