@@ -40,6 +40,10 @@ JSON SmalltalkChecks::loadSmalltalk80(const App& app, const std::string& command
   return app.page().evaluate(SMALLTALK_80_STATE, JSON::object({ { "top", BELOW_SMALLTALK_80.top }, { "bottom", BELOW_SMALLTALK_80.bottom } }));
 }
 
+bool SmalltalkChecks::doesNotRunSmalltalk80(const JSON& loaded) {
+  return !loaded["smalltalk80"].asBoolean();
+}
+
 void SmalltalkChecks::testAppRunsSmalltalk80WithThe3KControlRAM(Report& report) const {
   const std::string maststlk = _resources.file(Resources::MASTSTLK);
   if (!_resources.bootXMSMALL() || !_resources.has(Resources::MASTSTLK)) {
@@ -62,7 +66,7 @@ void SmalltalkChecks::testAppRunsSmalltalk80WithThe3KControlRAM(Report& report) 
   const App  withOneK(_tests, "?room=runs/st80-1k.json", { { "**/runs/st80-1k.json", App::servedRun(oneK) } });
   const JSON failed = loadSmalltalk80(withOneK, MASTSTLK_COMMAND, ST80_CYCLE);
   withOneK.saveTheScreen(_tests.build().output("smalltalk-80-1k-screen.png"));
-  report.check("app: the same pack in a run with the 1K control RAM does not run Smalltalk-80 at cycle " + std::to_string(ST80_CYCLE) + ": the run's control RAM reaches the Alto", !failed["smalltalk80"].asBoolean(), failed.stringify());
+  report.check("app: the same pack in a run with the 1K control RAM does not run Smalltalk-80 at cycle " + std::to_string(ST80_CYCLE) + ": the run's control RAM reaches the Alto", doesNotRunSmalltalk80(failed), failed.stringify());
   withOneK.checkNoPageErrors(report);
 }
 

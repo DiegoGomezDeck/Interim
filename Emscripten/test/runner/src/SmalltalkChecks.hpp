@@ -43,6 +43,8 @@ public:
 
   void addTo(CheckList& checks) const;
 
+  static bool doesNotRunSmalltalk80(const JSON& loaded);
+
 };
 
 
