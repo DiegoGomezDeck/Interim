@@ -11,6 +11,7 @@ readonly CACHE="$RESOURCES/.cache"
 readonly MANIFEST="$RESOURCES/MANIFEST.sha256"
 readonly SCREENSHOTS="screenshots"
 readonly PRESERVATION="preservation"
+readonly BACKGROUNDS="backgrounds"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -418,7 +419,7 @@ again_if_finder_writes_meanwhile() {
 }
 
 remove_restricted_entries() {
-  find "$RESTRICTED" -mindepth 1 -maxdepth 1 ! -name "$SCREENSHOTS" ! -name "$PRESERVATION" -exec rm -rf {} +
+  find "$RESTRICTED" -mindepth 1 -maxdepth 1 ! -name "$SCREENSHOTS" ! -name "$PRESERVATION" ! -name "$BACKGROUNDS" -exec rm -rf {} +
 }
 
 remove_fetched_resources() {
@@ -428,7 +429,7 @@ remove_fetched_resources() {
 }
 
 write_manifest() {
-  (cd "$RESOURCES" && find restricted gpl -type f ! -path "restricted/$SCREENSHOTS/*" ! -path "restricted/$PRESERVATION/*" -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256) > "$MANIFEST"
+  (cd "$RESOURCES" && find restricted gpl -type f ! -path "restricted/$SCREENSHOTS/*" ! -path "restricted/$PRESERVATION/*" ! -path "restricted/$BACKGROUNDS/*" -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256) > "$MANIFEST"
   log "wrote $(wc -l < "$MANIFEST" | tr -d ' ') entries to $MANIFEST"
 }
 
