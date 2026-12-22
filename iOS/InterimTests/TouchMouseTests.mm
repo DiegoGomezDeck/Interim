@@ -97,6 +97,18 @@ static const CGRect IPAD_MINI_PAGE        = { { 0, 0 }, { 744, 1133 } };
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
 }
 
+- (void)testKeepsRedDownForATapWhileTheRedButtonIsHeld {
+  const InputDevices idle;
+  InputDevices       redDown;
+  redDown.mouseButtonDown(MouseButton::RED);
+  _input->mouseButtonDown(MouseButton::RED);
+  [_mouse fingerTapped:[[UITapGestureRecognizer alloc] init]];
+  _paced->elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, redDown));
+  _input->mouseButtonUp(MouseButton::RED);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
+}
+
 - (void)testSpreadingTwoFingersFillsTheScreenAndPinchingThemShowsItPixelPerfect {
   PinchFake*    pinch   = [[PinchFake alloc] init];
   const CGFloat filling = _screenView.bounds.size.width;

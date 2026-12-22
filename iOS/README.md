@@ -202,7 +202,7 @@ of the mouse from an edge is the Alto's.
 The fingers move it too: dragging one on the screen moves the cursor (`TouchMouse`), a tap clicks RED, and the buttons
 in the row above the keyboard (`MouseButtonsView`, laid out by `MouseButtonsLayout`), RED, YELLOW and BLUE from left to
 right as on the Alto's mouse, hold each button while a finger touches it, several at once (`MouseButtonTouches`), while
-another finger drags. They are for fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons
+another finger drags; a tap while RED is held clicks nothing. They are for fingers only: a touch of the iPad's pointer is left to the mouse, which has buttons
 of its own. Paste and Runs take a click of the pointer too, as they press none of the Alto's buttons. The Alto has one mouse:
 the USB one goes on from where a finger left the cursor, and is under the pointer again once it reaches an edge.
 

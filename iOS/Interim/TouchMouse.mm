@@ -46,8 +46,7 @@
 }
 
 - (void)fingerTapped:(UITapGestureRecognizer*)tap {
-  _input->mouseButtonDown(MouseButton::RED);
-  _input->mouseButtonUp(MouseButton::RED);
+  _input->mouseButtonClicked(MouseButton::RED);
 }
 
 - (void)fingersPinched:(UIPinchGestureRecognizer*)pinch {

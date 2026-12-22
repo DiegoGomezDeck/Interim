@@ -57,6 +57,8 @@ public:
 
   void mouseButtonUp(MouseButton button) override;
 
+  void mouseButtonClicked(MouseButton button);
+
   void leftButtonDown();
 
   void leftButtonUp();

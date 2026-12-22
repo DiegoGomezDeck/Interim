@@ -108,6 +108,11 @@ void InputDevices_iOS::mouseButtonUp(MouseButton button) {
   _focus->input()->pacer()->mouseButtonUp(button);
 }
 
+void InputDevices_iOS::mouseButtonClicked(MouseButton button) {
+  const std::lock_guard<RoomLock> locked(*_lock);
+  _focus->input()->pacer()->mouseButtonClicked(button);
+}
+
 void InputDevices_iOS::leftButtonDown() {
   mouseButtonDown(_buttons.press(MouseEventButtons::MAIN, !_optionsDown.empty()));
 }
