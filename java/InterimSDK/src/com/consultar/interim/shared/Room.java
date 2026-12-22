@@ -5,7 +5,9 @@ import java.util.List;
 
 public class Room {
 
-   private static final int NO_CABLE_LANE = -1;
+   private static final int     NO_CABLE_LANE      = -1;
+   private static final boolean ON_THE_ROOM_CABLE  = true;
+   private static final boolean OFF_THE_ROOM_CABLE = false;
 
    private final String                 _name;
    private final String                 _description;
@@ -19,6 +21,22 @@ public class Room {
       _lanes       = new ArrayList<>(Room.lanesOf(machines));
    }
 
+   private static void refuseSharedHostAddresses(final RoomPlan plan) {
+      for (int index = 0; index < plan.size(); index++) {
+         for (int earlier = 0; earlier < index; earlier++) {
+            if (Room.shareAHostAddress(plan.machine(earlier), plan.machine(index))) {
+               throw new IllegalArgumentException("the room " + plan.file() + " says machine " + String.valueOf(index + 1) + "'s hostAddress \""
+                     + HostAddress.textOf(plan.machine(index).hostAddress()) + "\", which machine " + String.valueOf(earlier + 1)
+                     + " has: each Alto on the room's cable has a host address of its own");
+            }
+         }
+      }
+   }
+
+   private static boolean shareAHostAddress(final PlannedMachine one, final PlannedMachine other) {
+      return one.hasHostAddress() && other.hasHostAddress() && one.hostAddress() == other.hostAddress();
+   }
+
    private static RoomMachine machineOf(final RoomPlan plan, int index, RunCatalogue catalogue) {
       final PlannedMachine planned = plan.machine(index);
       final String         file    = JSONFileName.fileOf(planned.run());
@@ -30,9 +48,8 @@ public class Room {
    }
 
    private static List<RoomMachine> oneMachineOn(final Run run) {
-      ArrayList<RoomMachine> machines       = new ArrayList<>();
-      final boolean          onTheRoomCable = false;
-      machines.add(new RoomMachine(run.name(), run, onTheRoomCable));
+      ArrayList<RoomMachine> machines = new ArrayList<>();
+      machines.add(new RoomMachine(run.name(), run, Room.OFF_THE_ROOM_CABLE));
       return machines;
    }
 
@@ -41,11 +58,11 @@ public class Room {
       int                 cableLane = Room.NO_CABLE_LANE;
       for (int index = 0; index < SharedConversions.toInt(machines.size()); index++) {
          if (!machines.get(SharedConversions.toIndex(index)).isOnTheRoomCable()) {
-            lanes.add(new RoomLane(index));
+            lanes.add(new RoomLane(index, Room.OFF_THE_ROOM_CABLE));
          }
          else if (cableLane == Room.NO_CABLE_LANE) {
             cableLane = SharedConversions.toInt(lanes.size());
-            lanes.add(new RoomLane(index));
+            lanes.add(new RoomLane(index, Room.ON_THE_ROOM_CABLE));
          }
          else {
             lanes.get(SharedConversions.toIndex(cableLane)).add(index);
@@ -62,6 +79,7 @@ public class Room {
    }
 
    public static Room of(final RoomPlan plan, RunCatalogue catalogue) {
+      Room.refuseSharedHostAddresses(plan);
       ArrayList<RoomMachine> machines = new ArrayList<>();
       for (int index = 0; index < plan.size(); index++) {
          machines.add(Room.machineOf(plan, index, catalogue));

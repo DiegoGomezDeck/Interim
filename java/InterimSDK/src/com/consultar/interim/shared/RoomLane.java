@@ -5,9 +5,11 @@ import java.util.ArrayList;
 public class RoomLane {
 
    private ArrayList<Integer> _machines;
+   private boolean            _onTheRoomCable;
 
-   public RoomLane(int machine) {
-      _machines = new ArrayList<>();
+   public RoomLane(int machine, boolean onTheRoomCable) {
+      _machines       = new ArrayList<>();
+      _onTheRoomCable = onTheRoomCable;
       add(machine);
    }
 
@@ -21,6 +23,10 @@ public class RoomLane {
 
    public final int machine(int index) {
       return _machines.get(SharedConversions.toIndex(index));
+   }
+
+   public final boolean isOnTheRoomCable() {
+      return _onTheRoomCable;
    }
 
    public void dispose() {

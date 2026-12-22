@@ -2,7 +2,10 @@ package com.consultar.interim.dover;
 
 import com.consultar.interim.orbit.EIPInterface;
 import com.consultar.interim.orbit.ROSStatusWords;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.timing.AltoTiming;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Conversions;
 import com.consultar.interim.words.Word16;
@@ -244,6 +247,41 @@ public class TTLROSAdapter extends ROSStatusWords {
          _scanLine  = TTLROSAdapter.NO_PAGE_SYNC;
          _videoLine = TTLROSAdapter.NO_VIDEO;
       }
+   }
+
+   public final void addEventsTo(ScheduledEvents events) {
+      events.add(_lineSync);
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeWord(_lastCommand);
+      writer.writeBool(_bufferUnderflow);
+      writer.writeBool(_packetsOK);
+      writer.writeInt(_scales);
+      writer.writeInt(_bitClock);
+      writer.writeInt(_motorSpeed);
+      writer.writeInt(_lineSyncDelay);
+      writer.writeInt(_pageSyncDelay);
+      writer.writeInt(_videoGate);
+      writer.writeInt(_scanLine);
+      writer.writeInt(_videoLine);
+      writer.writeWord(_lastData);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _lastCommand     = reader.readWord();
+      _bufferUnderflow = reader.readBool();
+      _packetsOK       = reader.readBool();
+      _scales          = reader.readInt();
+      _bitClock        = reader.readInt();
+      _motorSpeed      = reader.readInt();
+      _lineSyncDelay   = reader.readInt();
+      _pageSyncDelay   = reader.readInt();
+      _videoGate       = reader.readInt();
+      _scanLine        = reader.readInt();
+      _videoLine       = reader.readInt();
+      _lastData        = reader.readWord();
+      _lineSync.connect(this);
    }
 
 }

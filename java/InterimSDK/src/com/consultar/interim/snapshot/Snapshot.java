@@ -2,9 +2,9 @@ package com.consultar.interim.snapshot;
 
 public class Snapshot {
 
-   private static final int CAPACITY = 02000000;
+   private static final int CAPACITY = 010000000;
 
-   private short[] _words = new short[524288];
+   private short[] _words = new short[2097152];
    private int     _size;
 
    public Snapshot() {

@@ -3,6 +3,9 @@ package com.consultar.interim.orbit;
 import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.cpu.SIOBoard;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
+import com.consultar.interim.timing.ScheduledEvents;
 import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.words.Word16;
 
@@ -117,6 +120,11 @@ public class OrbitController implements SIOBoard {
       else {
          _wakeups.removeWakeup(Task.ORBIT);
       }
+   }
+
+   private void restoreBuffers(boolean imageIsB) {
+      _image  = imageIsB ? _bufferB : _bufferA;
+      _output = imageIsB ? _bufferA : _bufferB;
    }
 
    public OrbitController(Scheduler scheduler, PriorityEncoder wakeups, ROSInterface ros) {
@@ -295,6 +303,71 @@ public class OrbitController implements SIOBoard {
 
    public final void connectROS(ROSInterface ros) {
       _ros = ros;
+   }
+
+   public final void addEventsTo(ScheduledEvents events) {
+      events.add(_refreshTimer);
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      writer.writeBool(_run);
+      writer.writeBool(_refresh);
+      writer.writeBool(_iacs);
+      writer.writeBool(_goAway);
+      writer.writeBool(_slotTake);
+      writer.writeInt(_statusAddress);
+      writer.writeInt(_fa);
+      _bufferA.saveTo(writer);
+      _bufferB.saveTo(writer);
+      writer.writeBool(_image == _bufferB);
+      writer.writeBool(_incon);
+      writer.writeBool(_behind);
+      writer.writeInt(_outputX);
+      writer.writeInt(_outputWord);
+      writer.writeWord(_rob);
+      for (int x = 0; x < BandBuffer.SCANLINES; x++) {
+         writer.writeWord(_ink[x]);
+      }
+      writer.writeInt(_x);
+      writer.writeInt(_y);
+      writer.writeInt(_height);
+      writer.writeInt(_dbc);
+      writer.writeInt(_width);
+      writer.writeBool(_firstFontWord);
+      writer.writeInt(_characterX);
+      writer.writeInt(_characterY);
+      writer.writeInt(_bitsMerged);
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      _run           = reader.readBool();
+      _refresh       = reader.readBool();
+      _iacs          = reader.readBool();
+      _goAway        = reader.readBool();
+      _slotTake      = reader.readBool();
+      _statusAddress = reader.readInt();
+      _fa            = reader.readInt();
+      _bufferA.restoreFrom(reader);
+      _bufferB.restoreFrom(reader);
+      restoreBuffers(reader.readBool());
+      _incon      = reader.readBool();
+      _behind     = reader.readBool();
+      _outputX    = reader.readInt();
+      _outputWord = reader.readInt();
+      _rob        = reader.readWord();
+      for (int x = 0; x < BandBuffer.SCANLINES; x++) {
+         _ink[x] = reader.readWord();
+      }
+      _x             = reader.readInt();
+      _y             = reader.readInt();
+      _height        = reader.readInt();
+      _dbc           = reader.readInt();
+      _width         = reader.readInt();
+      _firstFontWord = reader.readBool();
+      _characterX    = reader.readInt();
+      _characterY    = reader.readInt();
+      _bitsMerged    = reader.readInt();
+      _refreshTimer.connect(this);
    }
 
    public void dispose() {

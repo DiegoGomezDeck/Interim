@@ -1,5 +1,7 @@
 package com.consultar.interim.orbit;
 
+import com.consultar.interim.snapshot.SnapshotReader;
+import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.words.Word16;
 
 public class BandBuffer {
@@ -34,6 +36,18 @@ public class BandBuffer {
       final int index = BandBuffer.index(x, y / BandBuffer.WORD_BITS);
       final int mask  = BandBuffer.LEFTMOST_BIT >> (y & BandBuffer.BIT_IN_WORD);
       _words[index] = Word16.fromInt(bit ? _words[index] & 0xFFFF | mask : _words[index] & 0xFFFF & ~mask);
+   }
+
+   public final void saveTo(SnapshotWriter writer) {
+      for (int word = 0; word < BandBuffer.WORDS; word++) {
+         writer.writeWord(_words[word]);
+      }
+   }
+
+   public final void restoreFrom(SnapshotReader reader) {
+      for (int word = 0; word < BandBuffer.WORDS; word++) {
+         _words[word] = reader.readWord();
+      }
    }
 
    public void dispose() {

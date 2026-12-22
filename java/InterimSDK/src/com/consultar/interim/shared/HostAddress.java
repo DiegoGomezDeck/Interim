@@ -28,6 +28,16 @@ public class HostAddress {
       return Integer.parseInt(text, HostAddress.RADIX);
    }
 
+   public static String textOf(int address) {
+      String text = "";
+      int    left = address;
+      while (left > 0) {
+         text = String.valueOf(left % HostAddress.RADIX) + text;
+         left = left / HostAddress.RADIX;
+      }
+      return text;
+   }
+
    public static String complaintAbout(final String said) {
       return said + ": it is the Alto's Ethernet host address in octal, \"" + HostAddress.FIRST_TEXT + "\" to \"" + HostAddress.LAST_TEXT + "\"";
    }
