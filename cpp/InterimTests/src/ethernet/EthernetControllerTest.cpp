@@ -603,6 +603,37 @@ TEST_CASE("EthernetController's empty FIFO, while the interface is busy, gives E
   CHECK(controller.fifoEmpty());
 }
 
+TEST_CASE("EthernetController's receiver, started again (EISFCT) after a packet with no EPFCT between, is not done until the FIFO is first read below two words, in the middle of the second packet, whose rest still arrives: the IN GONE of the first packet stays set but input busy hides it (characterization; Ethernet schematic 216323E sheets 12 to 14 differs: only EPFCT clears IBUSY and INGONE, so INGONE's POST would hold from the first packet on; AltoIICode3.mu issues EPFCT before every EISFCT)") {
+  const std::vector<unsigned short> first            = {0042001, 0000602};
+  const std::vector<unsigned short> second           = {0042002, 0000603, 0123456};
+  const int                         wordsAndChecksum = 3;
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  controller.reset();
+  controller.connectHostInterface(&hostInterface);
+  controller.startInput();
+  hostInterface.deliver(first);
+  run(scheduler, cyclesUntilWord(wordsAndChecksum));
+  for (int word = 0; word < wordsAndChecksum; word++) {
+    controller.readInputFIFO();
+  }
+  CHECK(controller.operationDone());
+  controller.startInput();
+  CHECK_FALSE(controller.operationDone());
+  hostInterface.deliver(second);
+  run(scheduler, cyclesUntilWord(2));
+  CHECK_FALSE(controller.operationDone());
+  CHECK(controller.readInputFIFO() == second[0]);
+  CHECK(controller.operationDone());
+  run(scheduler, 2 * WORD_CYCLES);
+  CHECK(controller.readInputFIFO() == second[1]);
+  CHECK(controller.readInputFIFO() == second[2]);
+  CHECK(controller.readInputFIFO() == CHECKSUM);
+  CHECK(controller.fifoEmpty());
+}
+
 TEST_CASE("EthernetController's receiver, given a packet with no data words, goes done as soon as it puts the checksum word in the FIFO, IN GONE as at most one word is left, so the Ethernet task wakes for a POST and does not read the checksum word as the boot destination 377B (manual 7.2; Ethernet schematic 216323E sheet 14: INGONE J = BNE and ILOC; AltoIICode3.mu EIFRST, EIFBAD, EIFB00; ContrAlto 2 differs, keeping input busy)") {
   const std::vector<unsigned short> noWords;
   Scheduler                         scheduler;
