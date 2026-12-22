@@ -14,6 +14,7 @@ readonly MANIFEST="$RESOURCES/MANIFEST.sha256"
 readonly SCREENSHOTS="screenshots"
 readonly PRESERVATION="preservation"
 readonly BACKGROUNDS="backgrounds"
+readonly SNAPSHOTS="snapshots"
 readonly TRIDENT_PACKS="disks/trident"
 readonly IVY_PACK="ivy.dsk300"
 
@@ -446,7 +447,7 @@ start_next_resources() {
 
 is_kept() {
   case "$1" in
-    "$SCREENSHOTS" | "$PRESERVATION" | "$BACKGROUNDS") return 0 ;;
+    "$SCREENSHOTS" | "$PRESERVATION" | "$BACKGROUNDS" | "$SNAPSHOTS") return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -492,7 +493,8 @@ changed_files() {
     -e "s|^Only in \(.*\): \(.*\)|removed \1/\2|" \
     -e "/^removed restricted\/$SCREENSHOTS\$/d" \
     -e "/^removed restricted\/$PRESERVATION\$/d" \
-    -e "/^removed restricted\/$BACKGROUNDS\$/d"
+    -e "/^removed restricted\/$BACKGROUNDS\$/d" \
+    -e "/^removed restricted\/$SNAPSHOTS\$/d"
 }
 
 log_news() {

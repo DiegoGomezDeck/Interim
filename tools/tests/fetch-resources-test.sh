@@ -711,6 +711,8 @@ assertEquals "0" "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "fet
 
 mkdir -p "${INSTALLED}/backgrounds"
 echo "an image the user prepared" > "${INSTALLED}/backgrounds/byte-1981-08.jpg"
+mkdir -p "${INSTALLED}/snapshots"
+echo "a room, as it was" > "${INSTALLED}/snapshots/time-server.snapshot"
 mkdir -p "${INSTALLED}/preservation/byte"
 echo "a magazine the user preserved" > "${INSTALLED}/preservation/byte/BYTE April 1982.pdf"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
@@ -718,6 +720,8 @@ assertEquals "a magazine the user preserved" "$(cat "${INSTALLED}/preservation/b
 assertEquals "0" "$(grep -c " restricted/preservation/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the preservation downloads, which fetch-preservation verifies"
 assertEquals "an image the user prepared" "$(cat "${INSTALLED}/backgrounds/byte-1981-08.jpg" 2>&1)" "fetch-resources keeps the images of restricted/backgrounds/, which the user prepares and nothing fetches"
 assertEquals "0" "$(grep -c " restricted/backgrounds/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the images of restricted/backgrounds/"
+assertEquals "a room, as it was" "$(cat "${INSTALLED}/snapshots/time-server.snapshot" 2>&1)" "fetch-resources keeps the snapshots of restricted/snapshots/, which are made by hand and nothing fetches"
+assertEquals "0" "$(grep -c " restricted/snapshots/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the snapshots of restricted/snapshots/"
 
 mkdir -p "${RESTRICTED}/chm"
 echo "a disk with a space in its name" > "${RESTRICTED}/chm/Alto Disk.dsk"

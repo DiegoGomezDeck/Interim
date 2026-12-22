@@ -27,6 +27,7 @@ public at any time.
 | `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
 | `restricted/screenshots/` | Saved by hand from the web host, one PNG per run | ours, but they show Xerox software: private use |
 | `restricted/backgrounds/` | Images prepared by hand for the runs and rooms whose JSON names them; the scripts download none | as each image's source states: private use |
+| `restricted/snapshots/` | Made by hand on the developer's machine: a room as it was at one moment, its packs included | they hold Xerox software: private use, never redistributed |
 | `gpl/salto/` | SALTO simulator | GPL: reading only; no code from it goes into Interim |
 | `.cache/` | Clones, downloads, the `par` tool and intermediate packs | palo (`par`) is AGPL: built and run locally, never part of Interim |
 
@@ -59,7 +60,7 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
 8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
 9. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
-   `restricted/backgrounds/` and the pack of Ivy, and says what it downloaded and which files are new, changed or removed.
+   `restricted/backgrounds/`, `restricted/snapshots/` and the pack of Ivy, and says what it downloaded and which files are new, changed or removed.
 
 A new disk or document means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
 of the manifest. A new site it comes from means a new `Credit` in `cpp/InterimHost/credits/Credits.cpp`, which the web page and the
