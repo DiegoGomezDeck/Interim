@@ -54,6 +54,12 @@ color; all the rest works. To have them, save your own in `resources/restricted/
 
 The iPad and iPhone app bundles both as it is built.
 
+### Snapshots you will not have
+
+`resources/restricted/snapshots/` holds rooms saved once their demo was prepared. They have the packs of the room inside,
+so they are not in git and no script downloads them. Only a test uses them so far, which is skipped without its snapshot:
+`time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help. `./fetch-resources.sh` keeps them.
+
 ## Demos
 
 The help of each run and room says step by step what to do, what to see after each step and which disks to get or make first

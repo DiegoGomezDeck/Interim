@@ -7,6 +7,7 @@
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/GatewayOperator.hpp"
+#include "acceptance/InterimResources.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/ScreenPoint.hpp"
 #include "acceptance/WebRooms.hpp"
@@ -14,7 +15,9 @@
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
+#include <filesystem>
 #include <string>
 
 
@@ -29,6 +32,11 @@ static const long long MENU_CYCLES        = 12000000;
 static const long long WINDOW_CYCLES      = 30000000;
 static const long long MOUSE_CYCLES       = 2000000;
 static const long long SET_TIME_CYCLES    = 50000000;
+static const long long SCREEN_CYCLES      = 1000000;
+
+static std::string snapshotPath() {
+  return InterimResources::folder() + "/restricted/snapshots/time-server.snapshot";
+}
 
 static const ScreenPoint INACTIVE_MENU    = { 50, 400 };
 static const ScreenPoint TIME_SERVER_ITEM = { 60, 293 };
@@ -83,6 +91,19 @@ TEST_CASE("The web's time-server room lets station 101 set its date from the Mes
   const std::string stationScreen = station.writeScreen("time-server-101.png");
   INFO(gatewayScreen);
   INFO(stationScreen);
+  const ScreenText shown(station.frameBuffer(), gacha12);
+  CHECK(shown.shows("Date and time set to 22-Dec-82"));
+  CHECK(shown.shows("Alto 1#101#"));
+}
+
+TEST_CASE("The time-server room opened from its snapshot, made once UseCurrent was clicked at the Gateway, needs only SetTime at station 101's Executive to end the demo: it answers the date and the header, which said Alto 0#101#, says Alto 1#101#" * doctest::skip(!AltoIIPROMs::present() || !AltoFonts::present() || !std::filesystem::exists(snapshotPath()))) {
+  const ALFont   gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
+  CabledRoomRun  roomRun(WebRooms::room("time-server.json"), RoomSnapshot(snapshotPath()));
+  CabledStation& station = roomRun.station(1);
+  roomRun.runFor(SCREEN_CYCLES);
+  CHECK(ScreenText(station.frameBuffer(), gacha12).shows("Alto 0#101#"));
+  station.type("SetTime\r");
+  roomRun.runFor(SET_TIME_CYCLES);
   const ScreenText shown(station.frameBuffer(), gacha12);
   CHECK(shown.shows("Date and time set to 22-Dec-82"));
   CHECK(shown.shows("Alto 1#101#"));
