@@ -24,3 +24,11 @@ TEST_CASE("PrintedPage restored from a snapshot holds the words of the one saved
   CHECK(restored->word(1750, 127) == 0);
   CHECK(restored->bitsPerInch() == bitsPerInch);
 }
+
+TEST_CASE("PrintedPage leaves a word past its last scan-line off the sheet") {
+  const int                          bitsPerInch = 384;
+  const std::unique_ptr<PrintedPage> page(new PrintedPage());
+  page->setBitsPerInch(bitsPerInch);
+  page->setWord(PrintedPage::SCANLINES, 0, 0177777);
+  CHECK(page->bitsPerInch() == bitsPerInch);
+}

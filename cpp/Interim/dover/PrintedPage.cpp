@@ -18,7 +18,9 @@ unsigned short PrintedPage::word(int scanLine, int word) const {
 }
 
 void PrintedPage::setWord(int scanLine, int word, unsigned short value) {
-  _words[scanLine * SCANLINE_WORDS + word] = value;
+  if (scanLine < SCANLINES) {
+    _words[scanLine * SCANLINE_WORDS + word] = value;
+  }
 }
 
 int PrintedPage::bitsPerInch() const {

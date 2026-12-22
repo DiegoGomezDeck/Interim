@@ -222,6 +222,35 @@ TEST_CASE("DoverEngine holds no PrintedPage, 3500 scan-lines of 256 words, until
   CHECK(engine.holdsPage());
 }
 
+TEST_CASE("DoverEngine keeps the sheet's scan-lines and bits per inch when SendVideo stays on past its last one, as PageSyncDelay changed in the middle of the sheet and VideoGate counts 3600 scan-lines (Orbit guide 2.1, 2.4)") {
+  const unsigned short    spruceBitClock      = 025635;
+  const unsigned short    pageSyncDelay4Lines = 057777;
+  const unsigned short    pageSyncDelayNever  = 050000;
+  const unsigned short    videoGate3600Lines  = 0100000 - 900;
+  Scheduler               scheduler;
+  ContrAltoScanLineTiming timing;
+  DoverEngine             engine;
+  EIPFake                 eip;
+  PageSinkSpy             sink;
+  TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.connect(&eip);
+  engine.connect(&sink);
+  adapter.command(spruceBitClock);
+  adapter.command(pageSyncDelay4Lines);
+  adapter.command(videoGate3600Lines);
+  adapter.command(060001);
+  adapter.command(060000);
+  run(scheduler, 1681LL * BEFORE_CS5);
+  adapter.command(060001);
+  adapter.command(060000);
+  run(scheduler, 1681LL * (CYCLE_SCAN_LINES + CYCLE_SCAN_LINES / 2));
+  adapter.command(pageSyncDelayNever);
+  run(scheduler, 1681LL * CYCLE_SCAN_LINES);
+  REQUIRE(sink.pages() == 1);
+  CHECK(sink.bitsPerInch(0) == 384);
+  CHECK(sink.word(0, CYCLE_SCAN_LINES - 1, 0) != 0);
+}
+
 TEST_CASE("DoverEngine gives each sheet the bits per inch along the scan-line that the adapter's BitClock makes, B = 4*(4096-BitClock)/h with the Dover's h of 11.7 inches: 384 for Spruce's BitClock 2973 (Orbit guide 2.2 and 3.1)") {
   const int   spruceBitClock = 2973;
   DoverEngine engine;
