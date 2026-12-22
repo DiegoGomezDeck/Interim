@@ -38,7 +38,7 @@ void EthernetController::reset() {
   _carrierSense.connect(this);
   _transceiverSignals.connect(this);
   _countdownWakeupObserver.connect(this);
-  _packetTransceiver.attach(&_transceiverSignals);
+  _transceiver->attach(&_transceiverSignals);
   _countdownWakeup = false;
   resetInterface();
 }

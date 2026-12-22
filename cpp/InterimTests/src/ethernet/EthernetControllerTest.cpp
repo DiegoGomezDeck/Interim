@@ -703,6 +703,22 @@ TEST_CASE("EthernetController hears only the host interface once it is connected
   CHECK_FALSE(controller.collision());
 }
 
+TEST_CASE("EthernetController reset after a transceiver is connected still hears only that transceiver, not the host interface connected before it") {
+  const std::vector<unsigned short> words = {0042001, 0000602};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  EthernetTransceiverSpy            transceiver(&scheduler);
+  controller.connectHostInterface(&hostInterface);
+  controller.connectTransceiver(&transceiver);
+  controller.reset();
+  controller.startInput();
+  hostInterface.deliver(words);
+  run(scheduler, cyclesUntilWord(2));
+  CHECK(controller.fifoEmpty());
+}
+
 class EthernetRig {
 public:
   Scheduler              scheduler;
