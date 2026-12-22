@@ -39,7 +39,7 @@ SpruceServerRun::SpruceServerRun(int cycles) :
 }
 
 void SpruceServerRun::connectPageSink(PageSink* pageSink) {
-  _alto.machine()->connectPageSink(pageSink);
+  _alto.connectPageSink(pageSink);
 }
 
 void SpruceServerRun::jumperROSCable() {

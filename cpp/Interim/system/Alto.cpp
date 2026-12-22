@@ -46,6 +46,10 @@ void Alto::connectOrbit() {
   _machine.connectOrbit();
 }
 
+void Alto::connectPageSink(PageSink* pageSink) {
+  _machine.connectPageSink(pageSink);
+}
+
 void Alto::run(int cycles) {
   _machine.run(cycles);
 }

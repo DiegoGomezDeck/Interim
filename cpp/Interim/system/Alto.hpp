@@ -8,6 +8,7 @@
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PROMImages.hpp"
 #include "display/FrameBuffer.hpp"
+#include "dover/PageSink.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
@@ -47,6 +48,8 @@ public:
   void connectHostInterface(PacketEncapsulation* hostInterface);
 
   void connectOrbit();
+
+  void connectPageSink(PageSink* pageSink);
 
   void run(int cycles);
 

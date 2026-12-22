@@ -4,8 +4,10 @@
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/MicroInstructionMemoryFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
+#include "fakes/PageSinkSpy.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "input/AltoKey.hpp"
 #include "memory/XMMainMemory.hpp"
@@ -142,4 +144,50 @@ TEST_CASE("Alto connects an Orbit board on request: the Orbit task gets its func
   const TaskSpecificFunctions* withoutOrbit = alto.machine()->taskSpecificFunctions(Task::ORBIT);
   alto.connectOrbit();
   CHECK(alto.machine()->taskSpecificFunctions(Task::ORBIT) != withoutOrbit);
+}
+
+static const unsigned int F1_TASK       = 2u << 16;
+static const unsigned int F1_BLOCK      = 3u << 16;
+static const int          KSEC_START_AT = 4;
+
+TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is given: with task 1 raising and lowering PrintRequest over and over with OrbitROSCommand, the cycle after the cold start feeds a sheet, which the sink gets when the cycle ends (Orbit guide 1.9, 3.2)") {
+  const unsigned int         f1Clrstat      = 014u << 16;
+  const unsigned int         f1Startf       = 017u << 16;
+  const unsigned int         f2ROSCommand   = 016u << 12;
+  const unsigned int         fromR5         = 5u << 27;
+  const unsigned int         fromR6         = 6u << 27;
+  const unsigned int         fromR7         = 7u << 27;
+  const unsigned short       printers       = 4;
+  const unsigned short       printRequest   = 060001;
+  const unsigned short       noPrintRequest = 060000;
+  const int                  emulatorTaskAt = 2;
+  const int                  orbitStartAt   = 1;
+  const int                  orbitLowerAt   = 060;
+  const int                  ksecBlockAt    = 041;
+  const int                  ksecTaskAt     = 040;
+  const int                  coldStart      = 7000000;
+  const int                  sheet          = 6000000;
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  MicroInstructionMemoryFake microcode;
+  PageSinkSpy                sink;
+  microcode.store(0, fromR5 | f1Startf | emulatorTaskAt);
+  microcode.store(emulatorTaskAt, F1_TASK | emulatorTaskAt);
+  microcode.store(orbitStartAt, fromR6 | f2ROSCommand | orbitLowerAt);
+  microcode.store(orbitLowerAt, fromR7 | f2ROSCommand | orbitStartAt);
+  microcode.store(KSEC_START_AT, f1Clrstat | ksecBlockAt);
+  microcode.store(ksecBlockAt, F1_BLOCK | ksecTaskAt);
+  microcode.store(ksecTaskAt, F1_TASK | ksecTaskAt);
+  const PROMImagesFake proms = AltoIIPROMImagesFake::holding(microcode);
+  Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  alto.connectOrbit();
+  alto.connectPageSink(&sink);
+  alto.machine()->loadableRegisters().loadR(5, printers);
+  alto.machine()->loadableRegisters().loadR(6, printRequest);
+  alto.machine()->loadableRegisters().loadR(7, noPrintRequest);
+  alto.run(coldStart);
+  CHECK(sink.pages() == 0);
+  alto.run(sheet);
+  CHECK(sink.pages() == 1);
+  CHECK(alto.haltReason() == "");
 }
