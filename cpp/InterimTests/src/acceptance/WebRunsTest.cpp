@@ -169,6 +169,7 @@ static const std::map<std::string, std::vector<std::string>> TYPED_COMMANDS = {
   {"spruce-server-trident.json", {"spruce"}},
   {"ifs-trident.json", {"tfu certify 1", "tfu erase", "tfu directory"}},
   {"trident-blank.json", {"tfu certify 1", "tfu erase", "tfu directory"}},
+  {"ivy.json", {"SetTime/mz", "IFS"}},
   {"cable-diag.json", {"Ftp", "Retrieve DIAG.CM", "Quit"}},
   {"spruce-print.json", {"Spruce print align.press"}},
   {"orbittest.json", {"orbittest"}},
@@ -285,10 +286,11 @@ TEST_CASE("The help of the program-list runs names their commands in the order o
 static const std::map<std::string, std::vector<std::string>> TRIDENT_DRIVES = {
   {"spruce-server-trident.json", {"disks/trident/spruce-server.dsk300", "", "", "", "", "", "", ""}},
   {"ifs-trident.json", {"blank T-80", "", "", "", "", "", "", ""}},
-  {"trident-blank.json", {"blank T-300", "", "", "", "", "", "", ""}}
+  {"trident-blank.json", {"blank T-300", "", "", "", "", "", "", ""}},
+  {"ivy.json", {"disks/trident/ivy.dsk300", "", "", "", "", "", "", ""}}
 };
 
-TEST_CASE("The web runs for the Trident have a Trident board, with spruce-server.dsk300 for Spruce, a blank T-80 and a blank T-300 for IFS.dsk's TFU, and no other run has one (Trident plan step 12)") {
+TEST_CASE("The web runs for the Trident have a Trident board, with spruce-server.dsk300 for Spruce, a blank T-80 and a blank T-300 for IFS.dsk's TFU, ivy.dsk300 for the file server Ivy, and no other run has one (Trident plan step 12)") {
   const RunFolderFiles folder(webRunFolder());
   const RunCatalogue   catalogue(&folder);
   size_t               found = 0;

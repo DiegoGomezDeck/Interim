@@ -43,6 +43,7 @@ const std::map<std::string, std::vector<std::string>>         RunFileChecks::TYP
   { "spruce-server-trident.json", { "spruce" } },
   { "ifs-trident.json", { "tfu certify 1", "tfu erase", "tfu directory" } },
   { "trident-blank.json", { "tfu certify 1", "tfu erase", "tfu directory" } },
+  { "ivy.json", { "SetTime/mz", "IFS" } },
   { "cable-diag.json", { "Ftp", "Retrieve DIAG.CM", "Quit" } },
   { "spruce-print.json", { "Spruce print align.press" } },
   { "orbittest.json", { "orbittest" } },

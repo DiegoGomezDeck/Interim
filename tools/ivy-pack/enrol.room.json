@@ -1,0 +1,2 @@
+{"machines": [{"run": "ivy", "label": "Ivy", "hostAddress": "3"},
+              {"run": "nonprog", "label": "The operator, with Chat", "hostAddress": "101"}]}

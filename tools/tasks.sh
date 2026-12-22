@@ -9,6 +9,8 @@ BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
 WASM_BUILD="${WASM_BUILD:-${ROOT}/build/InterimEmscripten}"
 VERIFIED_TREES="${INTERIM_VERIFIED_TREES:-${HOME}/.cache/interim/verified-trees}"
 RESOURCES="${INTERIM_RESOURCES:-${ROOT}/resources}"
+WEB_RUNS="${ROOT}/Emscripten/InterimAppEmscripten/html/runs"
+IVY_PACK="${ROOT}/tools/ivy-pack"
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
 EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
 BROWSER_TESTS_DIR="${ROOT}/Emscripten/test/runner"
@@ -148,6 +150,19 @@ listDiskPackFiles() {
 runAltoWithNoScreen() {
    make -s -C "${TOOLS_DIR}" >&2 || return
    "${TOOLS_BUILD}/alto-run" "${RESOURCES}/restricted" "$@"
+}
+
+buildIvyPack() {
+   make -s -C "${TOOLS_DIR}" >&2 || return
+   echo "- TFU certifies a blank T-300 and IFS makes its file system (about 5 minutes)"
+   operateIvyRoom initialise || return
+   echo "- An operator enrols Alan and Adele and starts the mail (about 5 minutes)"
+   operateIvyRoom enrol || return
+   echo "- resources/restricted/disks/trident/ivy.dsk300 is ready"
+}
+
+operateIvyRoom() {
+   "${TOOLS_BUILD}/room-operator" "${RESOURCES}/restricted" "${WEB_RUNS}" "${IVY_PACK}/$1.room.json" "${IVY_PACK}/$1.operator"
 }
 
 convertToJava() {
