@@ -189,17 +189,23 @@ assertRunsOnlyToolsTestsFor "iOS/Interim/Info.plist"
 assertRunsOnlyToolsTestsFor "java/InterimBabel/convert.sh"
 assertRunsOnlyToolsTestsFor "resources/README.md\nREADME.md"
 assertOutput "No change in cpp/: the release tests are skipped.
-No change in cpp/ nor Emscripten/: the wasm is not built nor tested.
+No change in cpp/, Emscripten/, resources/runs/ nor resources/rooms/: the wasm is not built nor tested.
 The changes did not need every check, and the tree before them is not verified: the tree is not recorded as verified." \
    "applyPatches says which steps it skips, and that the tree is not recorded"
 
-CHANGED_FILES="Emscripten/InterimEmscripten/InterimEmscripten/AltoIIRunner.cpp" runApplyPatches tmp/web.mbox
-assertRecorded "$(landingOf tmp/web.mbox)
+assertTestsToolsAndWasmFor() {
+   CHANGED_FILES="$1" runApplyPatches tmp/web.mbox
+   assertRecorded "$(landingOf tmp/web.mbox)
 runToolsTests
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
-   "applyPatches tests the tools and builds and tests the wasm for patches that change only Emscripten/"
+      "applyPatches tests the tools and builds and tests the wasm for patches that change only $1"
+}
+
+assertTestsToolsAndWasmFor "Emscripten/InterimEmscripten/InterimEmscripten/AltoIIRunner.cpp"
+assertTestsToolsAndWasmFor "resources/runs/xmsmall.json"
+assertTestsToolsAndWasmFor "resources/rooms/two-stations.json"
 
 CHANGED_FILES="cpp/InterimTests/src/cpu/ALUTest.cpp" runApplyPatches tmp/tests.mbox
 assertRecorded "$(landingOf tmp/tests.mbox)
