@@ -130,4 +130,13 @@ TEST_CASE("The web's two-stations room labels each station with its host address
   CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Ftp\r" });
 }
 
+TEST_CASE("The web's network-mail room gives each Alto the steps of its mail demo as commands, in their order: the Gateway its installation and its start, Ivy a date near 1984 and IFS, and Alan and Adele their Login and Laurel (rooms/network-mail.json)") {
+  const Room room = WebRooms::room("network-mail.json");
+  REQUIRE(room.size() == 4);
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Install\r", "museum\r", "Gateway\r", "RunMesa Gateway\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "SetTime/mz\r", "22-Dec-84 12:00\r", "-1\r", "IFS\r" });
+  CHECK(typedBy(room.machine(2)) == std::vector<std::string>{ "Login\r", "Alan\r", "alto\r", "Laurel\r" });
+  CHECK(typedBy(room.machine(3)) == std::vector<std::string>{ "Login\r", "Adele\r", "alto\r", "Laurel\r" });
+}
+
 TEST_SUITE_END();

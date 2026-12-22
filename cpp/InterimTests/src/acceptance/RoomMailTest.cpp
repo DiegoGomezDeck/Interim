@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "Room.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
@@ -47,7 +48,8 @@ static std::string bytesOf(const std::vector<unsigned short>& words) {
 }
 
 TEST_CASE("The web's network-mail room carries a message from Alan to Adele with Laurel 6 through the IFS 1.38.1 file server Ivy, whose mail server Laurel reaches as the one address of the registry PA in the Gateway's Pup-Network.directory: Laurel signs both in there, Alan fills in a New form, Subject Lunch, To Adele, and invokes Deliver, and Adele's New mail puts Alan's words in the Active.mail of her disk; written to build/InterimTests/network-mail-gateway.png, network-mail-ivy.png, network-mail-101.png and network-mail-102.png" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  CabledRoomRun   roomRun(WebRooms::room("network-mail.json"));
+  const Room      room = WebRooms::room("network-mail.json");
+  CabledRoomRun   roomRun(room);
   CabledStation&  gateway    = roomRun.station(0);
   CabledStation&  ivy        = roomRun.station(1);
   CabledStation&  alansAlto  = roomRun.station(2);
@@ -56,22 +58,22 @@ TEST_CASE("The web's network-mail room carries a message from Alan to Adele with
   LaurelUser      adele(&roomRun, &adelesAlto);
   GatewayOperator gatewayOperator(&roomRun, &gateway);
   gatewayOperator.installTheOS();
-  ivy.type("SetTime/mz\r");
-  alansAlto.type("Login\r");
-  adelesAlto.type("Login\r");
+  ivy.type(WebRooms::typedBy(room.machine(1), "Set the date"));
+  alansAlto.type(WebRooms::typedBy(room.machine(2), "Sign in"));
+  adelesAlto.type(WebRooms::typedBy(room.machine(3), "Sign in"));
   roomRun.runFor(ANSWER_CYCLES);
-  ivy.type("22-Dec-84 12:00\r");
-  alansAlto.type("Alan\r");
-  adelesAlto.type("Adele\r");
+  ivy.type(WebRooms::typedBy(room.machine(1), "A date near 1984"));
+  alansAlto.type(WebRooms::typedBy(room.machine(2), "User name"));
+  adelesAlto.type(WebRooms::typedBy(room.machine(3), "User name"));
   roomRun.runFor(ANSWER_CYCLES);
-  ivy.type("-1\r");
-  alansAlto.type("alto\r");
-  adelesAlto.type("alto\r");
+  ivy.type(WebRooms::typedBy(room.machine(1), "Time zone"));
+  alansAlto.type(WebRooms::typedBy(room.machine(2), "Password"));
+  adelesAlto.type(WebRooms::typedBy(room.machine(3), "Password"));
   roomRun.runFor(EXECUTIVE_CYCLES);
-  ivy.type("IFS\r");
+  ivy.type(WebRooms::typedBy(room.machine(1), "Start IFS"));
   gatewayOperator.runTheGateway();
-  alansAlto.type("Laurel\r");
-  adelesAlto.type("Laurel\r");
+  alansAlto.type(WebRooms::typedBy(room.machine(2), "Start Laurel"));
+  adelesAlto.type(WebRooms::typedBy(room.machine(3), "Start Laurel"));
   roomRun.runFor(LAUREL_CYCLES);
   alan.invoke(NEW_FORM_X, LOWER_MENU_Y);
   roomRun.runFor(FORM_CYCLES);
