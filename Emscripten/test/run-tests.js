@@ -1641,6 +1641,29 @@ async function testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, o
   await context.close();
 }
 
+function pageColor() {
+  return getComputedStyle(document.documentElement).backgroundColor;
+}
+
+async function pageColorAroundTheAltoOf(page, run) {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), run.name + '.json');
+  fs.writeFileSync(file, JSON.stringify(run));
+  await openARunFromMyComputer(page, file);
+  await page.waitForFunction(name => document.getElementById('altoRunTitle').textContent === name, run.name, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  return page.evaluate(pageColor);
+}
+
+async function testAppShowsTheBackgroundColorOfARun(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  const green = await pageColorAroundTheAltoOf(page, { name: 'green', backgroundColor: '#24483e', drive0: null });
+  report.check('app: shows the backgroundColor of a run around its Alto', green === 'rgb(36, 72, 62)', JSON.stringify(green));
+  const plain = await pageColorAroundTheAltoOf(page, { name: 'plain', drive0: null });
+  report.check('app: shows black around the Alto of a run with no backgroundColor, also after one that has it', plain === 'rgb(0, 0, 0)', JSON.stringify(plain));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppRefusesARunOnTheUDPCable(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await statusOnceSettled(page);
@@ -3497,6 +3520,7 @@ function independentChecks(browser, origin, long) {
     report => testEveryPageKeepsItsTextsOffTheDesktop(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin),
+    report => testAppShowsTheBackgroundColorOfARun(report, browser, origin),
     report => testAppRefusesARunOnTheUDPCable(report, browser, origin),
     report => testAppStartsTheAltoWithItsWholeRun(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),

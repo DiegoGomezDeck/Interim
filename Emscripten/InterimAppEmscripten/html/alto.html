@@ -668,6 +668,7 @@
 
       function useRun(run) {
         chosenRun = run;
+        document.documentElement.style.backgroundColor        = run.backgroundColor;
         document.getElementById("altoRunTitle").textContent    = run.name;
         document.getElementById("altoRunSystem").textContent   = ", " + run.system + ", " + run.controlRAM + " control RAM";
         Module.showMarkedText(document.getElementById("altoDescription"), run.description);

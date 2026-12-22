@@ -97,7 +97,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   to the console, on a page, not in a Worker), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
   `html/alto.html` (the page that runs the Alto; its canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   until the first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around it is
-  plain black, so no dither blurs the edges of the Alto screen), `html/interim.css` (the dark look both pages share, the launcher on the
+  plain black, or the `backgroundColor` of the run in `alto.html`, so no dither blurs the edges of the Alto screen), `html/interim.css` (the dark look both pages share, the launcher on the
   Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
   size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
@@ -235,6 +235,10 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
   native `./alto-run.sh` plugs into. A browser has no UDP, so the page refuses a `"udp"` run, saying
   `the run runs/x.json says ethernet "udp": a browser has no UDP, so the web cannot plug its Alto into the UDP cable`,
   and the launcher leaves it out; the iOS app plugs it into its cable of unicast links to the other iOS Interims (iOS/README.md, Ethernet). Any other value is refused: `it is "none" or "udp"`.
+- `backgroundColor`: optional, the color of the page around the run's Alto, as `"#24483e"`: a # and six hexadecimal digits,
+  red, green and blue. Black when absent. Any other value is a problem, which `alto.html` and the iOS app say as for the
+  other fields: `the run runs/x.json says backgroundColor "green": it is a color written "#rrggbb", in hexadecimal`.
+  A room does not show the colors of its runs.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
 - `trident0` ... `trident7`: optional, the packs of the Trident drives: a `.dsk80` (T-80) or `.dsk300` (T-300) image
