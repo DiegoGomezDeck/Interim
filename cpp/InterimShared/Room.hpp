@@ -4,6 +4,7 @@
 #include "RoomLane.hpp"
 #include "RoomMachine.hpp"
 #include "ResourceFiles.hpp"
+#include "PlannedMachine.hpp"
 #include "RoomPlan.hpp"
 #include "RunCatalogue.hpp"
 
@@ -21,6 +22,10 @@ private:
   const std::vector<RoomLane>    _lanes;
 
   Room(const std::string& name, const std::string& description, const std::vector<RoomMachine>& machines);
+
+  static void refuseSharedHostAddresses(const RoomPlan& plan);
+
+  static bool shareAHostAddress(const PlannedMachine& one, const PlannedMachine& other);
 
   static RoomMachine machineOf(const RoomPlan& plan, int index, const RunCatalogue* catalogue);
 

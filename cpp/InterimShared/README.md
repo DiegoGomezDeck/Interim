@@ -27,7 +27,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   without a run or a label, both strings and not empty, or with a `hostAddress` that is not an address.
 - `Room` is a `RoomPlan` whose machines `Room::of` finds in a `RunCatalogue`: each a `RoomMachine`, its label and its
   `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`). It refuses a machine on a run
-  the catalogue does not have. A run is a room of one Alto: `Room(run)` has the run's name and description and one
+  the catalogue does not have, and two machines that say one `hostAddress`, as each Alto on the room's cable has its
+  own (a machine is known by its place in the room; the address is only for the cable). A run is a room of one Alto: `Room(run)` has the run's name and description and one
   machine, the run, labelled with its name. A machine that says a `hostAddress` is on the room's cable
   (`RoomMachine::isOnTheRoomCable`), one that says none, and a run's one machine, are off it. `lanes()` are the
   `RoomLane`s of the room, the machines that advance together: each machine off the cable a lane of its own, which a

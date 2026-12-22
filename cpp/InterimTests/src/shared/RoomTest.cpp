@@ -90,6 +90,23 @@ TEST_CASE("Room puts a machine that says a hostAddress on the room's cable, and 
   CHECK_FALSE(room.machine(1).isOnTheRoomCable());
 }
 
+TEST_CASE("Room refuses two machines on its cable at one hostAddress, in the words of RoomJSON, as each Alto on a cable has a host address of its own") {
+  const RunFolderFake folder    = musicAndSmalltalkRuns();
+  const RunCatalogue  catalogue(&folder);
+  CHECK_THROWS_WITH_AS(Room::of(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"xmsmall\", \"label\": \"One\", \"hostAddress\": \"2\"}, "
+                                                         "{\"run\": \"music\", \"label\": \"Alone\"}, "
+                                                         "{\"run\": \"xmsmall\", \"label\": \"Two\", \"hostAddress\": \"02\"}]}"), &catalogue),
+                       "the room x.json says machine 3's hostAddress \"2\", which machine 1 has: each Alto on the room's cable has a host address of its own", std::invalid_argument);
+}
+
+TEST_CASE("Room lets a machine off its cable be on the host address of one on it, as only the cable needs them apart") {
+  const RunFolderFake folder    = musicAndSmalltalkRuns();
+  const RunCatalogue  catalogue(&folder);
+  const Room          room      = Room::of(RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"xmsmall\", \"label\": \"One\", \"hostAddress\": \"42\"}, "
+                                                                     "{\"run\": \"xmsmall\", \"label\": \"Two\"}]}"), &catalogue);
+  CHECK(room.machine(0).run().hostAddress() == room.machine(1).run().hostAddress());
+}
+
 TEST_CASE("Room of a run has its one machine off any room cable") {
   const RunFolderFake folder    = musicAndSmalltalkRuns();
   const RunCatalogue  catalogue(&folder);

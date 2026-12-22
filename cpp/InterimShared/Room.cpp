@@ -1,5 +1,6 @@
 #include "Room.hpp"
 
+#include "HostAddress.hpp"
 #include "JSONFileName.hpp"
 #include "SharedConversions.hpp"
 
@@ -30,11 +31,26 @@ std::vector<RoomMachine> Room::oneMachineOn(const Run& run) {
 }
 
 Room Room::of(const RoomPlan& plan, const RunCatalogue* catalogue) {
+  refuseSharedHostAddresses(plan);
   std::vector<RoomMachine> machines;
   for (int index = 0; index < plan.size(); index++) {
     machines.push_back(machineOf(plan, index, catalogue));
   }
   return Room(plan.name(), plan.description(), machines);
+}
+
+void Room::refuseSharedHostAddresses(const RoomPlan& plan) {
+  for (int index = 0; index < plan.size(); index++) {
+    for (int earlier = 0; earlier < index; earlier++) {
+      if (shareAHostAddress(plan.machine(earlier), plan.machine(index))) {
+        throw std::invalid_argument("the room " + plan.file() + " says machine " + std::to_string(index + 1) + "'s hostAddress \"" + HostAddress::textOf(plan.machine(index).hostAddress()) + "\", which machine " + std::to_string(earlier + 1) + " has: each Alto on the room's cable has a host address of its own");
+      }
+    }
+  }
+}
+
+bool Room::shareAHostAddress(const PlannedMachine& one, const PlannedMachine& other) {
+  return one.hasHostAddress() && other.hasHostAddress() && one.hostAddress() == other.hostAddress();
 }
 
 RoomMachine Room::machineOf(const RoomPlan& plan, int index, const RunCatalogue* catalogue) {
