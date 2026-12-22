@@ -34,6 +34,8 @@ private:
 public:
   explicit DiskPackFile(const std::string& path);
 
+  explicit DiskPackFile(const std::vector<unsigned char>& image);
+
   PackGeometry geometry() const override;
 
   unsigned short read(int cylinder, int head, int sector, DiskRecord record, int word) const override;

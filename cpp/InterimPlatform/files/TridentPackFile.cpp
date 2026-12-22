@@ -25,6 +25,12 @@ TridentPackFile::TridentPackFile(const PackGeometry& geometry) :
 {
 }
 
+TridentPackFile::TridentPackFile(const PackGeometry& geometry, ByteSource* image, const std::string& name) :
+  TridentPackFile(geometry)
+{
+  readImage(image, name);
+}
+
 PackGeometry TridentPackFile::geometryOf(const std::string& path) {
   if (endsWith(path, ".dsk80")) {
     return PackGeometry::T80;
@@ -126,6 +132,12 @@ std::vector<unsigned char> TridentPackFile::bytes() const {
     image.insert(image.end(), bytes.begin(), bytes.end());
   }
   return image;
+}
+
+void TridentPackFile::addTo(Deflater* deflater) const {
+  for (int sector = 0; sector < _geometry.sectorCount(); sector++) {
+    deflater->add(imageOf(sector));
+  }
 }
 
 size_t TridentPackFile::heldBytes() const {

@@ -71,6 +71,15 @@ TEST_CASE("DiskPackFile gives its copy of the image as the .dsk it reads, with w
   CHECK(again.read(0, 1, 11, DiskRecord::DATA, 255) == 0x9ABC);
 }
 
+TEST_CASE("DiskPackFile is made from an image in memory too, as a snapshot holds one") {
+  std::vector<unsigned char> image((size_t) CYLINDER_BYTES, 0);
+  image[2] = 0x07;
+  const DiskPackFile pack(image);
+  CHECK(pack.geometry().cylinders() == 1);
+  CHECK(pack.read(0, 0, 0, DiskRecord::HEADER, 0) == 7);
+  CHECK(pack.bytes() == image);
+}
+
 TEST_CASE("DiskPackFile refuses a missing image") {
   CHECK_THROWS_AS(DiskPackFile("/nonexistent/Interim/missing.dsk"), std::runtime_error);
 }

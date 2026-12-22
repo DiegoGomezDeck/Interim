@@ -5,6 +5,7 @@
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
 #include "files/ByteSource.hpp"
+#include "files/Deflater.hpp"
 #include "trident/TridentDrive.hpp"
 
 #include <stddef.h>
@@ -53,6 +54,8 @@ public:
 
   explicit TridentPackFile(const PackGeometry& geometry);
 
+  TridentPackFile(const PackGeometry& geometry, ByteSource* image, const std::string& name);
+
   static size_t imageBytes(const PackGeometry& geometry);
 
   PackGeometry geometry() const override;
@@ -62,6 +65,8 @@ public:
   void write(int cylinder, int head, int sector, DiskRecord record, int word, unsigned short value) override;
 
   std::vector<unsigned char> bytes() const;
+
+  void addTo(Deflater* deflater) const;
 
   size_t heldBytes() const;
 

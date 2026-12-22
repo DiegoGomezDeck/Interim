@@ -6,8 +6,10 @@ library (files, exceptions).
 
 - `files/`: `PROMImageFiles` reads the PROM images that `PROMImages` gives to the core; `DiskPackFile` reads a `.dsk`
   into the `DiskPack` the drives read and write (in memory only, nothing is written back; `bytes()` gives that copy,
-  as a `.dsk`), refusing an image that is not one or more whole cylinders. `TridentPackFile` is the `DiskPack` of a `.dsk80` (T-80) or `.dsk300` (T-300) image, as ContrAlto 2
-  lays it out (2074 bytes a sector), refusing an image of any other size, or a blank pack of a `PackGeometry`.
+  as a `.dsk`), refusing an image that is not one or more whole cylinders. `TridentPackFile` is the `DiskPack` of a
+  `.dsk80` (T-80) or `.dsk300` (T-300) image, as ContrAlto 2 lays it out (2074 bytes a sector), refusing an image of any
+  other size, or a blank pack of a `PackGeometry`. Both are also made from an image in memory, a Trident's compressed, as
+  a room snapshot holds them.
   `Deflater` and `Inflater` compress and decompress bytes with zlib part by part, so a Trident pack is never whole in
   memory; `Inflater` is a `ByteSource`.
   `RunFolderFiles` is the `RunFolder` of a folder of run files and `LocalResourceFiles` the

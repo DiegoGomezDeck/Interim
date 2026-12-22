@@ -2,6 +2,8 @@
 
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
+#include "files/Deflater.hpp"
+#include "files/Inflater.hpp"
 #include "files/TridentPackFile.hpp"
 
 #include <filesystem>
@@ -119,4 +121,25 @@ TEST_CASE("TridentPackFile refuses an image whose size is not its geometry's, as
   CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk300", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
   CHECK_THROWS_AS(TridentPackFile(writeTemporaryTridentPack("one-sector.dsk", std::string(SECTOR_BYTES, '\0'))), std::runtime_error);
   CHECK_THROWS_AS(TridentPackFile("/nonexistent/Interim/missing.dsk300"), std::runtime_error);
+}
+
+TEST_CASE("TridentPackFile adds its image to a Deflater sector by sector, and is made again from the compressed image, holding no more than it did") {
+  TridentPackFile pack(PackGeometry::T80);
+  Deflater        deflater;
+  pack.write(1, 2, 3, DiskRecord::LABEL, 9, 0x5678);
+  pack.write(814, 4, 8, DiskRecord::DATA, 1023, 0x9ABC);
+  pack.addTo(&deflater);
+  const std::vector<unsigned char> compressed = deflater.finish();
+  Inflater                         image(compressed);
+  const TridentPackFile            again(PackGeometry::T80, &image, "saved");
+  CHECK((Inflater::inflated(compressed) == pack.bytes()));
+  CHECK((again.bytes() == pack.bytes()));
+  CHECK(again.heldBytes() == pack.heldBytes());
+}
+
+TEST_CASE("TridentPackFile refuses a compressed image of another geometry, by the name it is given") {
+  Deflater deflater;
+  TridentPackFile(PackGeometry::T80).addTo(&deflater);
+  Inflater image(deflater.finish());
+  CHECK_THROWS_WITH_AS(TridentPackFile(PackGeometry::T300, &image, "saved"), "Trident pack image saved holds 76063950 bytes, not the 289043010 of its geometry", std::runtime_error);
 }

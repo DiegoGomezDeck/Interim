@@ -10,6 +10,11 @@ DiskPackFile::DiskPackFile(const std::string& path) :
 {
 }
 
+DiskPackFile::DiskPackFile(const std::vector<unsigned char>& image) :
+  _bytes(image)
+{
+}
+
 std::vector<unsigned char> DiskPackFile::bytesOf(const std::string& path) {
   std::ifstream file(path, std::ios::binary);
   if (!file) {
