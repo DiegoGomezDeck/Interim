@@ -17,9 +17,6 @@ private:
   static const std::string NONE;
   static const std::string NO_CABLE;
   static const std::string UDP_CABLE;
-  static const std::string COMMANDS;
-  static const std::string LABEL;
-  static const std::string TEXT;
   static const std::string HOST_ADDRESS;
   static const int         DEFAULT_HOST_ADDRESS;
   static const std::string PRINTER;
@@ -38,15 +35,11 @@ private:
 
   static bool printsOnDover(const std::string& file, const FlatJSONObject& run);
 
-  static std::vector<RunCommand> commands(const std::string& file, const FlatJSONObject& run);
-
   static std::vector<std::string> tridents(const std::string& file, const FlatJSONObject& run);
 
   static bool hasTridentDrive(const FlatJSONObject& run);
 
   static std::string trident(const std::string& file, const FlatJSONObject& run, const std::string& key);
-
-  static RunCommand command(const std::string& file, const FlatJSONObject& command, int index);
 
   static std::string quoted(const std::string& text);
 

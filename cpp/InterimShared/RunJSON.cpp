@@ -3,7 +3,7 @@
 #include "BackgroundJSON.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
-#include "SharedConversions.hpp"
+#include "RunCommandsJSON.hpp"
 
 #include <stdexcept>
 
@@ -15,9 +15,6 @@ const std::string RunJSON::THREE_K              = "3K";
 const std::string RunJSON::NONE                 = "";
 const std::string RunJSON::NO_CABLE             = "none";
 const std::string RunJSON::UDP_CABLE            = "udp";
-const std::string RunJSON::COMMANDS             = "commands";
-const std::string RunJSON::LABEL                = "label";
-const std::string RunJSON::TEXT                 = "text";
 const std::string RunJSON::HOST_ADDRESS         = "hostAddress";
 const int         RunJSON::DEFAULT_HOST_ADDRESS = 042;
 const std::string RunJSON::PRINTER              = "printer";
@@ -43,7 +40,7 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              run.textOr("drive1", NONE),
              flag(file, run, "featured"),
              printsOnDover(file, run),
-             commands(file, run),
+             RunCommandsJSON::read("the run " + file, NONE, run),
              tridents(file, run),
              BackgroundJSON::read("the run " + file, run));
 }
@@ -99,21 +96,6 @@ bool RunJSON::printsOnDover(const std::string& file, const FlatJSONObject& run) 
   return true;
 }
 
-std::vector<RunCommand> RunJSON::commands(const std::string& file, const FlatJSONObject& run) {
-  std::vector<RunCommand> commands;
-  if (!run.has(COMMANDS)) {
-    return commands;
-  }
-  if (!run.isList(COMMANDS)) {
-    throw std::invalid_argument("the run " + file + " says " + COMMANDS + " " + run.said(COMMANDS) + ": it is a list of commands, each with a label and a text");
-  }
-  const std::vector<FlatJSONObject>& listed = run.list(COMMANDS);
-  for (int index = 0; index < SharedConversions::toInt(listed.size()); index++) {
-    commands.push_back(command(file, listed[SharedConversions::toIndex(index)], index));
-  }
-  return commands;
-}
-
 std::vector<std::string> RunJSON::tridents(const std::string& file, const FlatJSONObject& run) {
   std::vector<std::string> tridents;
   if (!hasTridentDrive(run)) {
@@ -139,13 +121,6 @@ std::string RunJSON::trident(const std::string& file, const FlatJSONObject& run,
     throw std::invalid_argument("the run " + file + " says " + key + " " + run.said(key) + ": it names a Trident pack, or null");
   }
   return run.textOr(key, NONE);
-}
-
-RunCommand RunJSON::command(const std::string& file, const FlatJSONObject& command, int index) {
-  if (!command.hasText(LABEL) || !command.hasText(TEXT)) {
-    throw std::invalid_argument("the run " + file + " has command " + std::to_string(index + 1) + " without a label or a text: a command has both, as strings");
-  }
-  return RunCommand(command.text(LABEL), command.text(TEXT));
 }
 
 std::string RunJSON::quoted(const std::string& text) {
