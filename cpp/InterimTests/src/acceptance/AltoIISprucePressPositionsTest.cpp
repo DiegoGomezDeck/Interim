@@ -83,7 +83,7 @@ TEST_CASE("Spruce print align.press on spruce-server-1/-2 prints its alignment c
   REQUIRE(press.isPress());
   REQUIRE(press.pages().size() == 1);
   SpruceServerRun run(capCycle);
-  PrintedSheets   sheets;
+  PrintedSheets   sheets(run.clock());
   run.connectPageSink(&sheets);
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::U, AltoKey::C, AltoKey::E, AltoKey::SPACE, AltoKey::P, AltoKey::R, AltoKey::I, AltoKey::N, AltoKey::T, AltoKey::SPACE,
                                 AltoKey::A, AltoKey::L, AltoKey::I, AltoKey::G, AltoKey::N, AltoKey::PERIOD, AltoKey::P, AltoKey::R, AltoKey::E, AltoKey::S, AltoKey::S, AltoKey::RETURN });
@@ -103,7 +103,7 @@ TEST_CASE("Spruce print altousersprimer.press pages 1 to 2 on spruce-server-1/-2
   const SpruceFonts fonts(fileOnSpruceServer("spruce.fonts"));
   REQUIRE(press.isPress());
   SpruceServerRun run(capCycle);
-  PrintedSheets   sheets;
+  PrintedSheets   sheets(run.clock());
   run.connectPageSink(&sheets);
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::U, AltoKey::C, AltoKey::E, AltoKey::SPACE, AltoKey::P, AltoKey::R, AltoKey::I, AltoKey::N, AltoKey::T, AltoKey::SPACE,
                                 AltoKey::A, AltoKey::L, AltoKey::T, AltoKey::O, AltoKey::U, AltoKey::S, AltoKey::E, AltoKey::R, AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::I, AltoKey::M, AltoKey::E, AltoKey::R,
