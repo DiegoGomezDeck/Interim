@@ -27,7 +27,7 @@ std::string HostAddress::textOf(int address) {
   std::string text = "";
   int         left = address;
   while (left > 0) {
-    text = OCTAL_DIGITS.substr(SharedConversions::toIndex(left % RADIX), 1) + text;
+    text = std::to_string(left % RADIX) + text;
     left = left / RADIX;
   }
   return text;
