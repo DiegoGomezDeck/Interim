@@ -1,7 +1,10 @@
 # Resources
 
-Historical Alto material: microcode PROMs, disk images, microcode sources, documents and the CHM and bitsavers archives.
-None of it is in git. Two scripts download it on each machine:
+The run files (`runs/`) and the room files (`rooms/`), which the web and the iOS app share, are ours and are in git: see
+"Runs" and "Rooms" in `Emscripten/README.md`.
+
+The rest is historical Alto material: microcode PROMs, disk images, microcode sources, documents and the CHM and
+bitsavers archives. None of it is in git. Two scripts download it on each machine:
 
 - `./fetch-resources.sh` (`tools/fetch-resources.sh`): everything the emulator, its tests and its runs need. It checks every
   file against `MANIFEST.sha256`; `./fetch-resources.sh --write-manifest` rewrites the manifest instead.
@@ -9,7 +12,7 @@ None of it is in git. Two scripts download it on each machine:
 
 ## What may be published
 
-Interim is MIT. Only what we write is published under that license: the code, the tools, this README and
+Interim is MIT. Only what we write is published under that license: the code, the tools, the runs, the rooms, this README and
 `MANIFEST.sha256`. The rest is fetched on each machine and stays out of git, so the repository can be made
 public at any time.
 

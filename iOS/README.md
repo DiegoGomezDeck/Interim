@@ -84,7 +84,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 1. `./fetch-resources.sh`: the app bundles the Alto I and Alto II PROMs and the dispatch PROMs, `ACSOURCE.OLD` for the Alto II
    and `ACSOURCE.NEW` for the Alto I, from `resources/restricted/contralto2/`; the build fails when they are missing.
    Its "Bundle runs" phase runs `tools/bundle-runs.sh`, which bundles the run files of
-   `Emscripten/InterimAppEmscripten/html/runs/`, the room files of `Emscripten/InterimAppEmscripten/html/rooms/`
+   `resources/runs/`, the room files of `resources/rooms/`
    and the packs and screenshots both name from `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
    under its own name, which `TridentPackFile` reads with zlib (`-lz`); the `backgroundImage` of each run and each room, from
    `Emscripten/InterimAppEmscripten/html/backgrounds/` or from `resources/restricted/`, goes at the path it says; it warns of each pack or image it lacks, and the list shows that run as

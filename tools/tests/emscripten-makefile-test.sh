@@ -64,14 +64,14 @@ assertEquals "-sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100 -sMIN_SAFARI_VER
    "tests links for Safari 15.2, Chrome 95 and Firefox 100, the first with WebAssembly exception handling"
 
 planMake MODE=release app
-assertEquals "cp InterimAppEmscripten/html/runs/xmsmall.json ${BUILD}/app/runs/xmsmall.json" "$(grep -e '^cp .*runs/xmsmall.json' "${FAKES}/plan")" \
-   "app copies the page's folders too, as its runs/"
-assertEquals "../tools/list-runs.sh InterimAppEmscripten/html/runs > ${BUILD}/app/runs/index.json" "$(grep -e 'list-runs.sh .*runs/index.json' "${FAKES}/plan")" \
-   "app lists the page's run files in runs/index.json, for the launcher, with tools/list-runs.sh"
-assertEquals "cp InterimAppEmscripten/html/rooms/music-xmsmall.json ${BUILD}/app/rooms/music-xmsmall.json" "$(grep -e '^cp .*rooms/music-xmsmall.json' "${FAKES}/plan")" \
-   "app copies the page's room files, as its rooms/"
-assertEquals "../tools/list-runs.sh InterimAppEmscripten/html/rooms > ${BUILD}/app/rooms/index.json" "$(grep -e 'list-runs.sh .*rooms/index.json' "${FAKES}/plan")" \
-   "app lists the page's room files in rooms/index.json, for the launcher, with tools/list-runs.sh, which lists the .json files of a folder"
+assertEquals "cp ../resources/runs/xmsmall.json ${BUILD}/app/runs/xmsmall.json" "$(grep -e '^cp .*runs/xmsmall.json' "${FAKES}/plan")" \
+   "app copies the run files of resources/runs/, as the page's runs/"
+assertEquals "../tools/list-runs.sh ../resources/runs > ${BUILD}/app/runs/index.json" "$(grep -e 'list-runs.sh .*runs/index.json' "${FAKES}/plan")" \
+   "app lists the run files in runs/index.json, for the launcher, with tools/list-runs.sh"
+assertEquals "cp ../resources/rooms/music-xmsmall.json ${BUILD}/app/rooms/music-xmsmall.json" "$(grep -e '^cp .*rooms/music-xmsmall.json' "${FAKES}/plan")" \
+   "app copies the room files of resources/rooms/, as the page's rooms/"
+assertEquals "../tools/list-runs.sh ../resources/rooms > ${BUILD}/app/rooms/index.json" "$(grep -e 'list-runs.sh .*rooms/index.json' "${FAKES}/plan")" \
+   "app lists the room files in rooms/index.json, for the launcher, with tools/list-runs.sh, which lists the .json files of a folder"
 
 planMake MODE=release unit-test PLATFORM=native
 assertEquals "${BUILD}/unit-native/InterimEmscriptenUnitTests" "$(linkCommands | tail -1)" \

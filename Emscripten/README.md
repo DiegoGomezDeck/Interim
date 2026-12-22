@@ -109,8 +109,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   so no text scrolls the page sideways),
   `html/favicon.ico` and
   `html/icons/` (the Interim icons both pages link: PNGs of 16, 32, 48, 192 and 512 pixels and the 180 pixel
-  apple-touch-icon), `html/runs/` (the run
-  files) and `html/rooms/` (the room files) and `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build writes
+  apple-touch-icon), `html/room.html` (the page of a room) and `html/room-worker.js` (the Web Worker of each lane of a room, see "Rooms"); the build copies
+  `resources/runs/` (the run files) and `resources/rooms/` (the room files), which every host reads, next to the page, and writes
   `runs/index.json` and `rooms/index.json` with `tools/list-runs.sh` (see "Runs").
 - `test/unit/`: doctest suite of the plain C++ host, built with the shared host's tests (`cpp/InterimTests/src/host/`). `test/browser/`: test programs (display, input, audio, alto: a deleted `Interim_Emscripten` requests no more frames, one whose Alto halts tells the page once and requests no more, and in a room of two the second Alto runs on after the first halts). `test/runner/` builds
   `interim-browser-tests`, a native C++ program that drives headless Chrome through chromedriver and WebKit through
@@ -291,7 +291,7 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
   `dsk-ls.sh` lists it: its name, as `Chess`, or `BootFrom AstroRoids.boot` for a `.boot` file (Executive User's
   Guide, `BootFrom.~`).
 
-A run file only names files, so the runs are committed in `InterimAppEmscripten/html/runs/`:
+A run file only names files, so the runs are committed in `resources/runs/`:
 
 | Run | System | Control RAM | Drive 0 | At the Executive |
 |---|---|---|---|---|
@@ -361,7 +361,7 @@ the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header opens `alto.html` with no run;
 `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
-`tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
+`tools/list-runs.sh` from `resources/runs/*.json`: a new run file shows up at the next build, with any server.
 
 ### Credits
 
@@ -371,7 +371,7 @@ each with what it gave and its name linked to its site, in a tab of its own.
 
 ### Rooms
 
-A room is several Altos at once (`cpp/InterimShared`'s `Room`, read by `RoomJSON` from a file of `html/rooms/`). Each of
+A room is several Altos at once (`cpp/InterimShared`'s `Room`, read by `RoomJSON` from a file of `resources/rooms/`). Each of
 its machines says all of its Alto with the keys of a run file, at least its `drive0`, and its `label`, so a room needs no
 other file; one that says a `hostAddress` is on the room's cable:
 

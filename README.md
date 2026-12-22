@@ -66,7 +66,7 @@ Each run and room tells in its help or description what to type.
 
 ## Rooms
 
-A room is a JSON file in `Emscripten/InterimAppEmscripten/html/rooms/` that says all of each of its Altos, with the keys
+A room is a JSON file in `resources/rooms/` that says all of each of its Altos, with the keys
 of a run file, so it needs no other file. All of them run at once; a click or a tap on one gives it the keyboard, the mouse and the sound.
 
 | Room | Altos | Cable |
@@ -118,11 +118,11 @@ A run that names no Trident pack or no printer is an Alto without that board.
 | [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, rooms, input pacing, activity, panel layout |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
 | `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`, `room-operator`) |
-| [`Emscripten`](Emscripten/README.md) | The web host, and the run and room files every host reads |
+| [`Emscripten`](Emscripten/README.md) | The web host |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
 | `java/InterimSDK` | The core and the shared runs converted to Java by Babel (`com.consultar.interim`, `com.consultar.interim.shared`) |
 | `java/InterimBabel` | The Babel conversion for Interim |
-| [`resources`](resources/README.md) | ROMs, disks and archives, fetched locally, never in git |
+| [`resources`](resources/README.md) | The run and room files every host reads; and the ROMs, disks and archives, fetched locally, never in git |
 | `tools` | Download, run-list and bundling scripts, and the tests of every script |
 
 ## Hosts
@@ -133,7 +133,7 @@ A run that names no Trident pack or no printer is an Alto without that board.
   the Printer panel of a run with a printer, the hardware activity panel, the run's help and a button that types its
   `commands`; `room.html?room=...` boots a room, each Alto in a Web Worker of its own and those on the cable together in
   one. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
-  `Emscripten/InterimAppEmscripten/html/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
+  `resources/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
   printer and the background, a color or an image, around the Alto's screen.
 - **iPad and iPhone** ([iOS/README.md](iOS/README.md)): one UIKit app, `iOS/Interim.xcodeproj`, that lists the same
   rooms and runs and bundles their packs locally, with edge panels for the Alto keyboard, the keyset, the mouse buttons

@@ -57,7 +57,7 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   through (manual 7.2, 7.3). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
   the activity counters (`cpp/Interim/activity/`) and checks, with `AltoIIHashes`, that the processor's state at every
   cycle and the memory are those of the same boot undecorated, and that every cycle is counted once.
-- `src/acceptance/WebRunsTest.cpp`: `RunCatalogue` reads every run of `Emscripten/InterimAppEmscripten/html/runs/`.
+- `src/acceptance/WebRunsTest.cpp`: `RunCatalogue` reads every run of `resources/runs/`.
 - `src/acceptance/AltoFileListingDisksTest.cpp`: lists the files of xmsmall.dsk and games.dsk as `./dsk-ls.sh` does
   (`AltoFileListing` over `cpp/Interim/filesystem/`), skipped when the packs are absent.
 - `src/acceptance/AltoIIDiagnosticsTest.cpp`: Xerox diagnostics run from `diag.dsk` (DMT, DiEx, MADTEST, BFSTest), each
