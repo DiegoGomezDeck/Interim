@@ -108,6 +108,16 @@ assertEquals "warning: the run steve.json names restricted/backgrounds/steve.jpg
    "bundle-runs.sh warns, as Xcode shows it, of a backgroundImage it does not find"
 rm "${RUNS}/steve.json"
 
+echo 'parc' > "${BACKGROUNDS}/parc.jpg"
+echo '{"name": "PARC", "backgroundImage": "backgrounds/parc.jpg", "machines": [{"run": "games", "label": "Games"}]}' > "${ROOMS}/parc.json"
+echo '{"name": "Steve", "backgroundImage": "restricted/backgrounds/steve.jpg", "machines": [{"run": "games", "label": "Games"}]}' > "${ROOMS}/steve.json"
+bundle || true
+assertEquals "backgrounds/parc.jpg restricted/disks/games.dsk restricted/screenshots/games.png rooms/parc.json rooms/steve.json runs/games.json runs/missing.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the backgroundImage a room names, as a run's"
+assertEquals "warning: the room steve.json names restricted/backgrounds/steve.jpg, which is not there: the iOS app shows its backgroundColor alone" "$(grep steve "${FAKES}/warnings" || true)" \
+   "bundle-runs.sh warns, as Xcode shows it, of the backgroundImage of a room it does not find"
+rm "${ROOMS}/parc.json" "${ROOMS}/steve.json" "${BACKGROUNDS}/parc.jpg"
+
 PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/rooms" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/backgrounds"'
 assertEquals "1" "$(grep -c -F -e "$(printf '%s' "${PHASE}" | sed -e 's/"/\\"/g')" "${ROOT}/iOS/Interim.xcodeproj/project.pbxproj")" \
    "the iOS app's Bundle runs phase bundles the web's runs, rooms and backgrounds, with the packs of the restricted resources"

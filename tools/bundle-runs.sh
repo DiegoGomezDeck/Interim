@@ -63,14 +63,21 @@ backgroundSource() {
    esac
 }
 
+bundleBackgroundOf() {
+   local kind="$1" file="$2" path
+   while IFS= read -r path; do
+      bundleBackground "${path}" "the ${kind} $(basename "${file}")"
+   done < <(namedPath backgroundImage "${file}")
+}
+
 bundleBackground() {
-   local path="$1" run="$2" source
+   local path="$1" owner="$2" source
    source="$(backgroundSource "${path}")"
    if [ -f "${source}" ]; then
       mkdir -p "$(dirname "${bundle}/${path}")"
       cp "${source}" "${bundle}/${path}"
    else
-      echo "warning: the run $(basename "${run}") names ${path}, which is not there: the iOS app shows its backgroundColor alone" >&2
+      echo "warning: ${owner} names ${path}, which is not there: the iOS app shows its backgroundColor alone" >&2
    fi
 }
 
@@ -85,13 +92,12 @@ for run in "${runs}"/*.json; do
       while IFS= read -r path; do
          bundleScreenshot "${path}"
       done < <(namedPath screenshot "${run}")
-      while IFS= read -r path; do
-         bundleBackground "${path}" "${run}"
-      done < <(namedPath backgroundImage "${run}")
+      bundleBackgroundOf run "${run}"
    fi
 done
 for room in "${rooms}"/*.json; do
    if [ -e "${room}" ] && [ "$(basename "${room}")" != "index.json" ]; then
       cp "${room}" "${bundle}/rooms/"
+      bundleBackgroundOf room "${room}"
    fi
 done
