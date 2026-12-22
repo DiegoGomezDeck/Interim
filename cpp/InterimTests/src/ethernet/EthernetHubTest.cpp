@@ -83,6 +83,20 @@ TEST_CASE("EthernetHubPort with no observer attached drops what the hub carries 
   run(hub, FIRST_WORD_CYCLES);
 }
 
+TEST_CASE("EthernetHubPort with no observer attached drops the collision the hub detects in its transmission") {
+  EthernetHub                    hub;
+  EthernetHubPort                unobserved(&hub);
+  EthernetHubPort                other(&hub);
+  EthernetTransceiverObserverSpy observer(&hub);
+  hub.plug(&unobserved);
+  hub.plug(&other);
+  other.attach(&observer);
+  unobserved.transmit(0000042);
+  other.transmit(0000043);
+  run(hub, WORD_CYCLES);
+  CHECK(observer.collisions().size() == 1);
+}
+
 TEST_CASE("EthernetHub takes up to 256 ports, the stations an Ethernet connects (manual 7.0)") {
   const int                                     maxPorts = 256;
   EthernetHub                                   hub;
