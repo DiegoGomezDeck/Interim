@@ -39,10 +39,10 @@ updateJavaSdk() {
 }
 
 commitRegeneratedJava() {
-   retryWhileIndexIsLocked git -C "${ROOT}" add java || return
-   if git -C "${ROOT}" diff --cached --quiet -- java; then
+   retryWhileIndexIsLocked git -C "${ROOT}" add java/InterimSDK || return
+   if git -C "${ROOT}" diff --cached --quiet -- java/InterimSDK; then
       echo "The Java SDK did not change: no commit for it."
    else
-      retryWhileIndexIsLocked git -C "${ROOT}" commit -m "Regenerate the Java SDK"
+      retryWhileIndexIsLocked git -C "${ROOT}" commit -m "Regenerate the Java SDK" -- java/InterimSDK
    fi
 }

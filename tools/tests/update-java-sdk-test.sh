@@ -7,6 +7,7 @@ source "${TESTS_HOME}/assertions.sh"
 SANDBOX="$(mktemp -d)"
 CHECKOUT="${SANDBOX}/checkout"
 SDK="java/InterimSDK/src/Sdk.java"
+CONVERTER="java/InterimBabel/convert.sh"
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -17,9 +18,12 @@ makeCheckout() {
    rm -rf "${CHECKOUT}" "${SANDBOX}/origin.git"
    mkdir -p "$(dirname "${CHECKOUT}/${SDK}")"
    echo "class Sdk {}" > "${CHECKOUT}/${SDK}"
+   mkdir -p "$(dirname "${CHECKOUT}/${CONVERTER}")"
+   echo "convert" > "${CHECKOUT}/${CONVERTER}"
+   echo "Read me" > "${CHECKOUT}/README.md"
    git init -q --bare "${SANDBOX}/origin.git"
    git init -q "${CHECKOUT}"
-   git -C "${CHECKOUT}" add java
+   git -C "${CHECKOUT}" add .
    git -C "${CHECKOUT}" commit -q -m "Start the sandbox"
    git -C "${CHECKOUT}" remote add origin "${SANDBOX}/origin.git"
    git -C "${CHECKOUT}" push -q -u origin HEAD 2> /dev/null
@@ -69,6 +73,17 @@ lockIndexFor 2
 runUpdateJavaSdk
 assertEquals "0 Regenerate the Java SDK" "$(cat "${SANDBOX}/status") $(subjectsIn "${CHECKOUT}" | head -n 1)" \
    "updateJavaSdk commits the Java SDK once another process unlocks the checkout's index"
+
+makeCheckout
+echo "a change in the index" >> "${CHECKOUT}/README.md"
+git -C "${CHECKOUT}" add README.md
+echo "a change by hand" >> "${CHECKOUT}/${CONVERTER}"
+runUpdateJavaSdk
+assertEquals "${SDK}" "$(git -C "${CHECKOUT}" show --name-only --format= HEAD)" \
+   "updateJavaSdk commits the Java SDK alone, not what the index holds nor what changed by hand in the converter"
+assertEquals "M  README.md
+ M ${CONVERTER}" "$(git -C "${CHECKOUT}" status --porcelain)" \
+   "updateJavaSdk leaves those changes as they were"
 
 goOnAfterCheckingTheSdk() {
    (
