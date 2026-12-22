@@ -1,0 +1,176 @@
+#include "doctest.h"
+
+#include "fakes/MachineFocusSpy.hpp"
+#include "host/panels/GeometryPrinting.hpp"
+#include "host/room/ArrangementPages.hpp"
+#include "room/AloneArrangement.hpp"
+#include "room/FocusArrangement.hpp"
+#include "room/OverviewArrangement.hpp"
+#include "room/RoomStage.hpp"
+#include "screen/AntialiasedScaling.hpp"
+#include "screen/PixelPerfectScaling.hpp"
+
+#include <vector>
+
+
+static const AntialiasedScaling  FILL;
+static const PixelPerfectScaling WHOLE_PIXELS;
+
+static PagePoint middleOf(const PageRect& frame) {
+  return PagePoint(frame.midX(), frame.midY());
+}
+
+static void putOn(const AltoPage& page, double pixelsPerPoint, RoomStage* stage) {
+  stage->resize(page.rect(), page.rect(), pixelsPerPoint);
+}
+
+TEST_CASE("RoomStage starts a room of two or more in the overview, none focused, and a room of one with its Alto filling the page") {
+  MachineFocusSpy focus;
+  RoomStage       two(&focus, 2, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &two);
+  CHECK(two.stop() == RoomStop::OVERVIEW);
+  CHECK_FALSE(two.focused().has_value());
+  CHECK(two.placement() == OverviewArrangement(IPAD_PORTRAIT, 2).placement());
+
+  RoomStage one(&focus, 1, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &one);
+  CHECK(one.stop() == RoomStop::FILL);
+  CHECK(one.focused() == 0);
+  CHECK(one.placement() == FocusArrangement(IPAD_PORTRAIT, 1, 0, FILL).placement());
+  CHECK(focus.focuses().empty());
+}
+
+TEST_CASE("RoomStage focuses the Alto a tap is on as large as it can, and moves the focus to a thumbnail tapped; a tap on the focused one or in a gap does nothing") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  CHECK(stage.tap(middleOf(stage.placement().frameOf(1))));
+  CHECK(stage.focused() == 1);
+  CHECK(stage.stop() == RoomStop::FILL);
+  CHECK(stage.placement() == FocusArrangement(IPAD_PORTRAIT, 3, 1, FILL).placement());
+  CHECK_FALSE(stage.tap(middleOf(stage.placement().frameOf(1))));
+  CHECK_FALSE(stage.tap(PagePoint(1, 1)));
+  CHECK(stage.tap(middleOf(stage.placement().frameOf(2))));
+  CHECK(stage.focused() == 2);
+  CHECK(focus.focuses() == std::vector<int>({ 1, 2 }));
+}
+
+TEST_CASE("RoomStage goes one stop with each spread: the Alto under the fingers at whole pixels, filling the free space, alone; and back with each pinch, to the overview") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  const PagePoint fingers = middleOf(stage.placement().frameOf(2));
+  CHECK(stage.spread(fingers));
+  CHECK(stage.focused() == 2);
+  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+  CHECK(stage.placement() == FocusArrangement(IPAD_PORTRAIT, 3, 2, WHOLE_PIXELS).placement());
+  CHECK(stage.spread(fingers));
+  CHECK(stage.stop() == RoomStop::FILL);
+  CHECK(stage.spread(fingers));
+  CHECK(stage.stop() == RoomStop::ALONE);
+  CHECK(stage.placement() == AloneArrangement(IPAD_PORTRAIT, 2).placement());
+  CHECK_FALSE(stage.spread(fingers));
+  CHECK(stage.pinch());
+  CHECK(stage.stop() == RoomStop::FILL);
+  CHECK(stage.pinch());
+  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+  CHECK(stage.pinch());
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+  CHECK_FALSE(stage.pinch());
+  CHECK(focus.focuses() == std::vector<int>({ 2, MachineFocusSpy::OVERVIEW }));
+}
+
+TEST_CASE("RoomStage skips the stop that shows the same as the one it leaves, whole pixels and filling on an iPad in landscape") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_LANDSCAPE, 2, &stage);
+  const PagePoint fingers = middleOf(stage.placement().frameOf(0));
+  CHECK(stage.spread(fingers));
+  CHECK(stage.spread(fingers));
+  CHECK(stage.stop() == RoomStop::ALONE);
+  CHECK(stage.pinch());
+  CHECK(stage.stop() == RoomStop::FILL);
+  CHECK(stage.pinch());
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+}
+
+TEST_CASE("RoomStage does nothing when the fingers spread on no Alto of the overview") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  CHECK_FALSE(stage.spread(PagePoint(1, 1)));
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+}
+
+TEST_CASE("RoomStage has no overview for a room of one: a pinch at whole pixels leaves it there") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 1, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  CHECK(stage.pinch());
+  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+  CHECK_FALSE(stage.pinch());
+  stage.showOverview();
+  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+  CHECK(stage.focused() == 0);
+}
+
+TEST_CASE("RoomStage keeps whole pixels when the focus moves, and when an Alto is tapped again after the overview") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  stage.spread(middleOf(stage.placement().frameOf(0)));
+  CHECK(stage.focus(1));
+  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+  stage.showOverview();
+  CHECK(stage.focus(2));
+  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+}
+
+TEST_CASE("RoomStage has nothing to do to focus the Alto already focused, nor one the room does not have") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  CHECK(stage.focus(0));
+  CHECK_FALSE(stage.focus(0));
+  CHECK_FALSE(stage.focus(-1));
+  CHECK_FALSE(stage.focus(2));
+  CHECK(focus.focuses() == std::vector<int>({ 0 }));
+}
+
+TEST_CASE("RoomStage takes an Alto alone at once, from any stop, and comes back to the stop it left") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  stage.toggleAlone(1);
+  CHECK(stage.stop() == RoomStop::ALONE);
+  CHECK(stage.focused() == 1);
+  stage.toggleAlone(1);
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+  CHECK_FALSE(stage.focused().has_value());
+  stage.spread(middleOf(stage.placement().frameOf(0)));
+  stage.toggleAlone(2);
+  CHECK(stage.focused() == 2);
+  stage.toggleAlone(2);
+  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+  CHECK(stage.focused() == 2);
+}
+
+TEST_CASE("RoomStage gives the Alto alone the whole window, over what the host has around the room's page") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 2, ALTO);
+  const PageRect  window(0, 0, 1440, 900);
+  stage.resize(WEB_RETINA.rect(), window, 2);
+  stage.toggleAlone(0);
+  CHECK(stage.placement() == AloneArrangement(AltoPage(window, ALTO, 2), 0).placement());
+}
+
+TEST_CASE("RoomStage opens an Alto's card at the corner of its screen, and moves it into the page when it would leave it") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_LANDSCAPE, 2, &stage);
+  const PageRect first = stage.placement().frameOf(0);
+  const PageRect last  = stage.placement().frameOf(2);
+  CHECK(stage.cardOf(0, PageSize(330, 300)) == PageRect(first.minX() + 4, first.minY() + 4, 330, 300));
+  CHECK(stage.cardOf(2, PageSize(600, 300)) == PageRect(1194 - 600 - 4, last.minY() + 4, 600, 300));
+  CHECK(stage.cardOf(0, PageSize(330, 820)) == PageRect(first.minX() + 4, 834 - 820 - 4, 330, 820));
+}

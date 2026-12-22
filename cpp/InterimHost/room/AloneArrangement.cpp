@@ -1,0 +1,34 @@
+#include "AloneArrangement.hpp"
+
+#include "room/ScreenRows.hpp"
+#include "screen/AntialiasedScaling.hpp"
+
+#include <algorithm>
+
+
+AloneArrangement::AloneArrangement(const AltoPage& page, int machine) :
+  _page(page),
+  _machine(machine)
+{
+}
+
+ScreenPlacement AloneArrangement::placement() const {
+  const double      fitting = std::min(_page.rect().width() / _page.alto().width(), _page.rect().height() / _page.alto().height());
+  const PageRect    frame   = placed(fitting, TitlePlace::above()).frameOf(_machine);
+  const double      beside  = frame.minX() - _page.rect().minX();
+  const double      above   = frame.minY() - _page.rect().minY();
+  const TitlePlace& titles  = beside >= above ? TitlePlace::turned() : TitlePlace::above();
+  if (titles.fitsBeside(frame, _page.rect())) {
+    return placed(fitting, titles);
+  }
+  return RoomArrangement::placement();
+}
+
+ScreenPlacement AloneArrangement::placedWith(const TitlePlace& titles) const {
+  return placed(ScreenRows(1, 1).zoomIn(_page, titles), titles);
+}
+
+ScreenPlacement AloneArrangement::placed(double fitting, const TitlePlace& titles) const {
+  const double zoom = _page.zoomFor(AntialiasedScaling(), fitting);
+  return ScreenPlacement({ { _machine, _page.centred(zoom) } }, titles, zoom);
+}
