@@ -16,8 +16,6 @@ if (!buildDir) {
 
 const CONTENT_TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css' };
 
-const PROGRAM_TESTS = ['display-test', 'input-test', 'audio-test', 'alto-test', 'printer-test'];
-
 const PROGRAM_TIMEOUT_MILLIS = 10000;
 
 const UNIT_TESTS = 'InterimEmscriptenUnitTests';
@@ -224,28 +222,6 @@ async function waitFor(condition, timeoutMillis) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   return true;
-}
-
-function reportProgramChecks(report, name, log) {
-  for (const line of log.console) {
-    if (line.text.startsWith('PASS ') || line.text.startsWith('FAIL ')) {
-      report.check(name + ': ' + line.text.substring(5).replace(/ \(got .*\)$/s, ''), line.text.startsWith('PASS '),
-            line.text.replace(/^.* \(got (.*)\)$/s, '$1'));
-    }
-  }
-}
-
-async function runProgramTest(report, browser, origin, name) {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  const log = watch(page);
-  await page.goto(origin + '/' + name + '.html');
-  const isDone = () => log.console.some(line => line.text.startsWith('DONE '));
-  const done = await waitFor(() => isDone() || log.errors.length > 0, PROGRAM_TIMEOUT_MILLIS);
-  reportProgramChecks(report, name, log);
-  report.check(name + ': reaches DONE', done && isDone(), done ? 'DONE' : 'timeout');
-  report.check(name + ': no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 function promFiles() {
@@ -3699,7 +3675,6 @@ function longChecks(browser, origin) {
 function independentChecks(browser, origin, long) {
   return [
     report => testUnitTests(report, browser, origin),
-    ...PROGRAM_TESTS.map(name => report => runProgramTest(report, browser, origin, name)),
     report => testAppShowsTheScreenAndTheBanner(report, browser, origin),
     report => testAppSaysItCannotFetchThePROMs(report, browser, origin),
     report => testAppShowsTheSplashWhileItLoads(report, browser, origin),

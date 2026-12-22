@@ -1,0 +1,53 @@
+#include "BrowserTests.hpp"
+#include "CheckList.hpp"
+#include "ChromeDriver.hpp"
+#include "ParallelChecks.hpp"
+#include "ProgramChecks.hpp"
+#include "TestBuild.hpp"
+#include "WebKitDriver.hpp"
+
+#include <csignal>
+#include <cstdlib>
+#include <iostream>
+#include <mutex>
+#include <string>
+
+
+static std::string resourcesOf(const std::string& build) {
+  const char* const resources = std::getenv("INTERIM_RESOURCES");
+  return resources == nullptr ? build + "/../../../resources" : resources;
+}
+
+static int concurrentChecks() {
+  const char* const concurrent = std::getenv("INTERIM_CONCURRENT_CHECKS");
+  const int         checks     = concurrent == nullptr ? 0 : std::atoi(concurrent);
+  return checks > 0 ? checks : 4;
+}
+
+int main(int argc, char** argv) {
+  std::signal(SIGPIPE, SIG_IGN);
+  if (argc != 2) {
+    std::cerr << "usage: interim-browser-tests <build dir>" << std::endl;
+    return 2;
+  }
+  const auto        chrome  = ChromeDriver::fromTheEnvironment();
+  const auto        webKit  = WebKitDriver::fromTheEnvironment();
+  const std::string missing = chrome->missing();
+  if (!missing.empty()) {
+    std::cerr << "- Chrome cannot run: " << missing << std::endl;
+    return 1;
+  }
+  chrome->start();
+  const BrowserTests  tests(TestBuild(argv[1], resourcesOf(argv[1])), *chrome, *webKit);
+  const ProgramChecks programs(tests);
+  CheckList           independent;
+  programs.addTo(independent);
+  std::mutex                  writing;
+  const ParallelChecks::Write write = [&writing](const std::string& line) {
+    std::lock_guard<std::mutex> lock(writing);
+    std::cout << line << std::endl;
+  };
+  const int failures = ParallelChecks(concurrentChecks(), write).run(independent.all());
+  std::cout << (failures == 0 ? "ALL PASSED" : std::to_string(failures) + " FAILED") << std::endl;
+  return failures == 0 ? 0 : 1;
+}

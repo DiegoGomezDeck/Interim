@@ -11,6 +11,9 @@ VERIFIED_TREES="${INTERIM_VERIFIED_TREES:-${HOME}/.cache/interim/verified-trees}
 RESOURCES="${INTERIM_RESOURCES:-${ROOT}/resources}"
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
 EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
+BROWSER_TESTS_DIR="${ROOT}/Emscripten/test/runner"
+BROWSER_TESTS_BUILD="${BROWSER_TESTS_BUILD:-${ROOT}/build/InterimBrowserTests/$(uname -s)-$(uname -m)}"
+BROWSER_TESTS_IMAGE="interim-browser-tests"
 PLAYWRIGHT_VERSION="1.56.1"
 PLAYWRIGHT_IMAGE="mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble"
 PLAYWRIGHT_VOLUME="playwright-core-${PLAYWRIGHT_VERSION}"
@@ -212,14 +215,32 @@ testWasm() {
    local mode="${1:-release}"
    buildWasm MODE="${mode}" tests
    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
-      runBrowserTestsInContainer "${mode}"
+      runBrowserTestsInContainer "${mode}" \
+         && runPlaywrightTestsInContainer "${mode}"
    else
-      node --test "${ROOT}"/Emscripten/test/*Test.js \
+      runBrowserTests "${mode}" \
+         && node --test "${ROOT}"/Emscripten/test/*Test.js \
          && node "${ROOT}/Emscripten/test/run-tests.js" "${ROOT}/build/InterimEmscripten/${mode}"
    fi
 }
 
+runBrowserTests() {
+   make -C "${BROWSER_TESTS_DIR}" -j"$(processorCount)" BUILD_DIR="${BROWSER_TESTS_BUILD}" all unit-test \
+      && "${BROWSER_TESTS_BUILD}/interim-browser-tests" "${ROOT}/build/InterimEmscripten/$1"
+}
+
 runBrowserTestsInContainer() {
+   "${CONTAINER_RUNTIME}" build -q -t "${BROWSER_TESTS_IMAGE}" - < "${BROWSER_TESTS_DIR}/Dockerfile" \
+      && "${CONTAINER_RUNTIME}" run --rm \
+         -v "${ROOT}":/src:ro \
+         -v "${ROOT}/build":/src/build \
+         -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container \
+         -w /src \
+         "${BROWSER_TESTS_IMAGE}" \
+         bash -c "source tools/tasks.sh && runBrowserTests $1"
+}
+
+runPlaywrightTestsInContainer() {
    "${CONTAINER_RUNTIME}" run --rm \
       -v "${ROOT}":/src:ro \
       -v "${ROOT}/build":/src/build \

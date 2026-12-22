@@ -1,0 +1,347 @@
+#include "Page.hpp"
+
+#include "Base64.hpp"
+#include "KeyValues.hpp"
+
+#include <chrono>
+#include <cmath>
+#include <filesystem>
+#include <stdexcept>
+#include <thread>
+
+
+const std::string Page::ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
+
+const std::string Page::PAGE_HOOKS = R"((() => {
+  const post = (path, entry) => {
+    try {
+      const request = new XMLHttpRequest();
+      request.open('POST', path, false);
+      request.setRequestHeader('Content-Type', 'application/json');
+      request.send(JSON.stringify(entry));
+    }
+    catch (error) {
+    }
+  };
+  const valueOf = argument => {
+    try {
+      const value = JSON.parse(JSON.stringify(argument));
+      return value === undefined ? String(argument) : value;
+    }
+    catch (error) {
+      return String(argument);
+    }
+  };
+  for (const [method, type] of [['log', 'log'], ['info', 'info'], ['warn', 'warning'], ['error', 'error'], ['debug', 'debug']]) {
+    const native = console[method];
+    console[method] = function(...args) {
+      post('/__interim/console', { type, text: args.map(String).join(' '), args: args.map(valueOf) });
+      return native.apply(this, args);
+    };
+  }
+  const messageOf = thrown => thrown instanceof Error ? thrown.message.split('\n')[0] : String(thrown);
+  window.addEventListener('error', event => post('/__interim/error', { message: event.error === undefined ? String(event.message) : messageOf(event.error) }));
+  window.addEventListener('unhandledrejection', event => post('/__interim/error', { message: messageOf(event.reason) }));
+  window.interimFileChooser = null;
+  const nativeClick = HTMLInputElement.prototype.click;
+  HTMLInputElement.prototype.click = function() {
+    if (this.type === 'file') {
+      window.interimFileChooser = this;
+      return;
+    }
+    return nativeClick.apply(this, arguments);
+  };
+  window.interimWorkers = [];
+  const NativeWorker = window.Worker;
+  window.Worker = class extends NativeWorker {
+    constructor(url, ...options) {
+      super(url, ...options);
+      window.interimWorkers.push(new URL(url, location.href).pathname);
+    }
+  };
+})();)";
+
+Page::Page(const BrowserDriver& chrome, const TestBuild& build, const Device& device, const std::string& pageLoadStrategy) :
+  _site(build.build(), build.resources()),
+  _downloadCount(0),
+  _session(chrome.openSession(SessionOptions(_downloads.path(), pageLoadStrategy)))
+{
+  _session->command("POST", "/timeouts", JSON::object({ { "script", 60000 }, { "pageLoad", 300000 } }));
+  devTools("Emulation.setDeviceMetricsOverride", device.metrics());
+  devTools("Emulation.setTouchEmulationEnabled", device.touch());
+  devTools("Page.addScriptToEvaluateOnNewDocument", JSON::object({ { "source", PAGE_HOOKS } }));
+}
+
+TestSite& Page::site() {
+  return _site;
+}
+
+std::string Page::origin() const {
+  return _site.origin();
+}
+
+void Page::route(const std::string& glob, const std::shared_ptr<Route>& route) {
+  _site.route(glob, route);
+}
+
+void Page::addInitScript(const std::string& function, const JSON& argument) {
+  devTools("Page.addScriptToEvaluateOnNewDocument", JSON::object({ { "source", "(" + function + ")(" + argument.stringify() + ");" } }));
+}
+
+void Page::goTo(const std::string& pathAndQuery) const {
+  _session->command("POST", "/url", JSON::object({ { "url", origin() + pathAndQuery } }));
+}
+
+JSON Page::devTools(const std::string& command, const JSON& parameters) const {
+  return _session->command("POST", "/goog/cdp/execute", JSON::object({ { "cmd", command }, { "params", parameters } }));
+}
+
+JSON Page::execute(const std::string& script, const JSON& arguments) const {
+  return _session->command("POST", "/execute/sync", JSON::object({ { "script", script }, { "args", arguments } }));
+}
+
+JSON Page::evaluate(const std::string& function, const JSON& argument) const {
+  return execute("return (" + function + ")(arguments[0]);", JSON::array({ argument }));
+}
+
+JSON Page::waitForFunction(const std::string& function, const JSON& argument, int timeoutMillis) const {
+  const std::string script = "const predicate = (" + function + R"();
+const argument  = arguments[0];
+const until     = performance.now() + arguments[1];
+return new Promise((resolve, reject) => {
+  const poll = () => {
+    let value;
+    try {
+      value = predicate(argument);
+    }
+    catch (error) {
+      reject(error);
+      return;
+    }
+    if (value) {
+      resolve({ value });
+    }
+    else if (performance.now() >= until) {
+      resolve(null);
+    }
+    else {
+      requestAnimationFrame(poll);
+    }
+  };
+  poll();
+});)";
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMillis);
+  while (std::chrono::steady_clock::now() < deadline) {
+    const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
+    try {
+      const JSON polled = execute(script, JSON::array({ argument, static_cast<long long>(std::min<long long>(left, SLICE_MILLIS)) }));
+      if (!polled.isNull()) {
+        return polled["value"];
+      }
+    }
+    catch (const std::exception& error) {
+      if (!isNavigating(error.what())) {
+        throw;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
+    }
+  }
+  throw std::runtime_error("page.waitForFunction: Timeout " + std::to_string(timeoutMillis) + "ms exceeded.");
+}
+
+bool Page::waitedForFunction(const std::string& function, const JSON& argument, int timeoutMillis) const {
+  try {
+    waitForFunction(function, argument, timeoutMillis);
+    return true;
+  }
+  catch (const std::exception&) {
+    return false;
+  }
+}
+
+bool Page::isNavigating(const std::string& error) {
+  for (const std::string& sign : { "navigat", "context", "detached", "unload", "no such window", "stale element" }) {
+    if (error.find(sign) != std::string::npos) {
+      return true;
+    }
+  }
+  return false;
+}
+
+void Page::waitForTimeout(int millis) const {
+  std::this_thread::sleep_for(std::chrono::milliseconds(millis));
+}
+
+void Page::waitForLoad() const {
+  waitForFunction("() => document.readyState === 'complete'");
+}
+
+void Page::waitForNetworkIdle() const {
+  waitForLoad();
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(DEFAULT_TIMEOUT_MILLIS);
+  while (!_site.isIdleFor(std::chrono::milliseconds(NETWORK_IDLE_MILLIS))) {
+    if (std::chrono::steady_clock::now() > deadline) {
+      throw std::runtime_error("page.waitForLoadState: Timeout " + std::to_string(DEFAULT_TIMEOUT_MILLIS) + "ms exceeded.");
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
+  }
+}
+
+std::string Page::textContent(const std::string& selector) const {
+  return waitForFunction("selector => { const element = document.querySelector(selector); return element === null ? null : { text: element.textContent }; }", selector)["text"].asString();
+}
+
+JSON Page::boundingBox(const std::string& selector) const {
+  return evaluate("selector => { const element = document.querySelector(selector); if (element === null) { return null; } const box = element.getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height }; }", selector);
+}
+
+void Page::waitUntilActionable(const std::string& selector) const {
+  waitForFunction(R"(selector => {
+  const element = document.querySelector(selector);
+  return element !== null && element.isConnected && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible' && !element.disabled;
+})", selector);
+}
+
+JSON Page::elementOf(const std::string& selector) const {
+  return _session->command("POST", "/element", JSON::object({ { "using", "css selector" }, { "value", selector } }))[ELEMENT];
+}
+
+void Page::click(const std::string& selector) const {
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(DEFAULT_TIMEOUT_MILLIS);
+  for (;;) {
+    waitUntilActionable(selector);
+    try {
+      _session->command("POST", "/element/" + elementOf(selector).asString() + "/click", JSON::object({}));
+      return;
+    }
+    catch (const std::exception& error) {
+      const std::string message = error.what();
+      if (std::chrono::steady_clock::now() > deadline || (message.find("intercepted") == std::string::npos && message.find("not interactable") == std::string::npos && !isNavigating(message))) {
+        throw;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
+    }
+  }
+}
+
+void Page::mouseClick(double x, double y) const {
+  const JSON mouse = JSON::object({
+    { "type", "pointer" },
+    { "id", "mouse" },
+    { "parameters", JSON::object({ { "pointerType", "mouse" } }) },
+    { "actions", JSON::array({
+      JSON::object({ { "type", "pointerMove" }, { "duration", 0 }, { "origin", "viewport" }, { "x", static_cast<int>(std::floor(x)) }, { "y", static_cast<int>(std::floor(y)) } }),
+      JSON::object({ { "type", "pointerDown" }, { "button", 0 } }),
+      JSON::object({ { "type", "pointerUp" }, { "button", 0 } })
+    }) }
+  });
+  _session->command("POST", "/actions", JSON::object({ { "actions", JSON::array({ mouse }) } }));
+}
+
+void Page::performKey(const std::string& type, const std::string& code) const {
+  const JSON keyboard = JSON::object({ { "type", "key" }, { "id", "keyboard" }, { "actions", JSON::array({ JSON::object({ { "type", type }, { "value", KeyValues::of(code) } }) }) } });
+  _session->command("POST", "/actions", JSON::object({ { "actions", JSON::array({ keyboard }) } }));
+}
+
+void Page::keyDown(const std::string& code) const {
+  performKey("keyDown", code);
+}
+
+void Page::keyUp(const std::string& code) const {
+  performKey("keyUp", code);
+}
+
+void Page::focus(const std::string& selector) const {
+  waitForFunction("selector => document.querySelector(selector) !== null", selector);
+  evaluate("selector => document.querySelector(selector).focus()", selector);
+}
+
+void Page::selectOption(const std::string& selector, int index) const {
+  waitUntilActionable(selector);
+  evaluate(R"(([selector, index]) => {
+  const select = document.querySelector(selector);
+  select.selectedIndex = index;
+  select.dispatchEvent(new Event('input', { bubbles: true }));
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+})", JSON::array({ selector, index }));
+}
+
+std::string Page::title() const {
+  return _session->command("GET", "/title", JSON()).asString();
+}
+
+std::string Page::screenshot(const JSON& clip) const {
+  JSON scaled = clip;
+  scaled.set("scale", 1);
+  return Base64::decoded(devTools("Page.captureScreenshot", JSON::object({ { "format", "png" }, { "clip", scaled } }))["data"].asString());
+}
+
+std::string Page::screenshotOf(const std::string& selector) const {
+  waitUntilActionable(selector);
+  return screenshot(evaluate(R"(selector => {
+  const element = document.querySelector(selector);
+  element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const box = element.getBoundingClientRect();
+  return { x: box.x + window.scrollX, y: box.y + window.scrollY, width: box.width, height: box.height };
+})", selector));
+}
+
+std::string Page::fullPageScreenshot() const {
+  const JSON size = evaluate("() => ({ x: 0, y: 0, width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight, scale: 1 })");
+  return Base64::decoded(devTools("Page.captureScreenshot", JSON::object({ { "format", "png" }, { "captureBeyondViewport", true }, { "clip", size } }))["data"].asString());
+}
+
+Page::FileChooser Page::chooseFile(const std::string& selector, const std::string& file) const {
+  evaluate("() => { window.interimFileChooser = null; }");
+  click(selector);
+  waitForFunction("() => window.interimFileChooser !== null", JSON(), FILE_CHOOSER_MILLIS);
+  const JSON chooser = execute("return window.interimFileChooser;", JSON::array({}));
+  const JSON shown   = execute("return { multiple: arguments[0].multiple, accept: arguments[0].getAttribute('accept') };", JSON::array({ chooser }));
+  _session->command("POST", "/element/" + chooser[ELEMENT].asString() + "/value", JSON::object({ { "text", file } }));
+  return FileChooser{ shown["multiple"].asBoolean(), shown["accept"].asString() };
+}
+
+Page::Download Page::download(const std::string& selector) const {
+  const std::string folder = _downloads.file(std::to_string(_downloadCount++));
+  std::filesystem::create_directories(folder);
+  devTools("Browser.setDownloadBehavior", JSON::object({ { "behavior", "allow" }, { "downloadPath", folder } }));
+  click(selector);
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(DOWNLOAD_MILLIS);
+  while (std::chrono::steady_clock::now() < deadline) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(POLL_MILLIS));
+    std::vector<std::filesystem::path> files;
+    bool                               partial = false;
+    for (const auto& entry : std::filesystem::directory_iterator(folder)) {
+      partial = partial || entry.path().extension() == ".crdownload";
+      files.push_back(entry.path());
+    }
+    if (files.size() == 1 && !partial) {
+      return Download{ files[0].filename().string(), files[0].string(), TestSite::readFile(files[0].string()) };
+    }
+  }
+  throw std::runtime_error("page.waitForEvent: Timeout " + std::to_string(DOWNLOAD_MILLIS) + "ms exceeded while waiting for event \"download\"");
+}
+
+void Page::grantClipboard() const {
+  devTools("Browser.grantPermissions", JSON::object({ { "origin", origin() }, { "permissions", JSON::array({ "clipboardReadWrite", "clipboardSanitizedWrite" }) } }));
+}
+
+std::vector<std::string> Page::workers() const {
+  std::vector<std::string> workers;
+  for (const JSON& worker : evaluate("() => window.interimWorkers || []").items()) {
+    workers.push_back(worker.asString());
+  }
+  return workers;
+}
+
+std::vector<std::string> Page::errors() const {
+  return _site.errors();
+}
+
+std::vector<JSON> Page::console() const {
+  return _site.console();
+}
+
+std::vector<std::string> Page::requests() const {
+  return _site.requests();
+}

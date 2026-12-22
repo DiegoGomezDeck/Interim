@@ -1,6 +1,8 @@
 # Builds the runner of the browser tests of the Interim Emscripten port, a native program that drives headless Chrome
 # and WebKit through their WebDriver servers, into <repo>/build/InterimBrowserTests/<system>-<machine>/.
 #
+#   make              interim-browser-tests, which runs the browser tests on a build of the page:
+#                     interim-browser-tests ../../../build/InterimEmscripten/release
 #   make unit-test    its doctest suite
 #
 # Linux needs clang with libc++ (Ubuntu: libc++-dev libc++abi-dev) and zlib (zlib1g-dev), as cpp/InterimTests.
@@ -16,8 +18,9 @@ ifeq ($(shell uname -s),Linux)
   STDLIB := -stdlib=libc++
 endif
 
-BUILD_DIR  := $(REPO_DIR)/build/InterimBrowserTests/$(shell uname -s)-$(shell uname -m)
+BUILD_DIR  ?= $(REPO_DIR)/build/InterimBrowserTests/$(shell uname -s)-$(shell uname -m)
 OBJ_DIR    := $(BUILD_DIR)/obj
+RUNNER     := $(BUILD_DIR)/interim-browser-tests
 UNIT_TESTS := $(BUILD_DIR)/BrowserTestsUnitTests
 
 CXXFLAGS := -std=c++17 @$(CPP_DIR)/warning-flags.rsp -MMD -MP -O2 -pthread -Isrc $(STDLIB)
@@ -31,10 +34,13 @@ TEST_OBJECTS := $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(TEST_SOURCES))
 
 .PHONY: all unit-test clean
 
-all: $(UNIT_TESTS)
+all: $(RUNNER) $(UNIT_TESTS)
 
 unit-test: $(UNIT_TESTS)
 	$(UNIT_TESTS) $(ARGS)
+
+$(RUNNER): $(OBJ_DIR)/main.o $(OBJECTS)
+	$(CXX) $^ $(LDFLAGS) -o $@
 
 $(UNIT_TESTS): $(TEST_OBJECTS) $(OBJECTS)
 	$(CXX) $^ $(LDFLAGS) -o $@
@@ -50,4 +56,4 @@ $(OBJ_DIR)/%.o: %.cpp
 clean:
 	rm -rf $(BUILD_DIR)
 
--include $(OBJECTS:.o=.d) $(TEST_OBJECTS:.o=.d)
+-include $(OBJ_DIR)/main.d $(OBJECTS:.o=.d) $(TEST_OBJECTS:.o=.d)
