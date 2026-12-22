@@ -16,6 +16,7 @@
 #include <memory>
 
 static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
+static const CGRect IPAD_MINI_PAGE        = { { 0, 0 }, { 744, 1133 } };
 
 @interface PanFake : UIPanGestureRecognizer
 @property(nonatomic) CGPoint translation;
@@ -99,7 +100,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
 - (void)testSpreadingTwoFingersFillsTheScreenAndPinchingThemShowsItPixelPerfect {
   PinchFake*    pinch   = [[PinchFake alloc] init];
   const CGFloat filling = _screenView.bounds.size.width;
-  _screenView.frame = CGRectInset(_screenView.frame, 100, 100);
+  _screenView.frame = IPAD_MINI_PAGE;
   pinch.finalScale  = 0.5;
   [_mouse fingersPinched:pinch];
   [_screenView layoutIfNeeded];

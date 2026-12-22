@@ -15,6 +15,7 @@ static const CGFloat        ALTO_POINT_ROOM     = 834 / ALTO_WIDTH;
 static const CGFloat        HALF_POINT          = 0.5;
 static const CGRect         IPAD_11_PAGE        = { { 0, 0 }, { 834, 1134 } };
 static const CGRect         IPAD_11_PRO_PAGE    = { { 0, 0 }, { 834, 1194 } };
+static const CGRect         IPAD_MINI_PAGE      = { { 0, 0 }, { 744, 1133 } };
 static const CGRect         JUST_ABOVE_THE_ALTO = { { 0, 0 }, { 634, 1134 } };
 static const unsigned char  BLACK               = 0;
 static const unsigned char  WHITE               = 255;
@@ -62,8 +63,9 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
 }
 
 - (void)testFillsItsWidthAtFirstInTheProportionsOfTheAltoScreenCentred {
+  _view.frame = IPAD_MINI_PAGE;
   [_view layoutIfNeeded];
-  [self checkScreenFrameIs:CGRectMake(0, 11, 834, 1112)];
+  [self checkScreenFrameIs:CGRectMake(0, 70.5, 744, 992)];
 }
 
 - (void)testShowsEachAltoPointAsWholePixelsCentredWhenPixelPerfect {
@@ -74,11 +76,12 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
 }
 
 - (void)testFillsItsWidthAgainAfterPixelPerfect {
+  _view.frame = IPAD_MINI_PAGE;
   [_view showPixelPerfect];
   [_view layoutIfNeeded];
   [_view showAntialiased];
   [_view layoutIfNeeded];
-  [self checkScreenFrameIs:CGRectMake(0, 11, 834, 1112)];
+  [self checkScreenFrameIs:CGRectMake(0, 70.5, 744, 992)];
 }
 
 - (void)testShowsEachAltoPointAsWholePixelsCentredWhenItsFillIsLessThanATenthAboveThem {
@@ -99,13 +102,15 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
 }
 
 - (void)testSmoothsTheEdgesOfTheAltoPointsWhenAntialiased {
+  _view.frame = IPAD_MINI_PAGE;
   [_view showAntialiased];
   XCTAssertGreaterThan([self grayPixelsOnTheDisplay:@"antialiased"], 0);
 }
 
 - (void)testTellsHowManyAltoPointsAPointOfTheIPadIs {
+  _view.frame = IPAD_MINI_PAGE;
   [_view layoutIfNeeded];
-  XCTAssertEqualWithAccuracy(_view.altoPointsPerPoint, ALTO_WIDTH / 834, 0.001);
+  XCTAssertEqualWithAccuracy(_view.altoPointsPerPoint, ALTO_WIDTH / 744, 0.001);
 }
 
 - (void)testTakesAllThePageThePanelsLeaveFreeWhenAntialiased {
