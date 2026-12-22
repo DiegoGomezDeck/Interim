@@ -21,10 +21,13 @@ private:
 
   const std::string              _name;
   const std::string              _description;
+  const std::string              _screenshot;
   const std::vector<RoomMachine> _machines;
   const std::vector<RoomLane>    _lanes;
 
-  Room(const std::string& name, const std::string& description, const std::vector<RoomMachine>& machines);
+  Room(const std::string& name, const std::string& description, const std::string& screenshot, const std::vector<RoomMachine>& machines);
+
+  static std::string screenshotOf(const RoomPlan& plan, const std::vector<RoomMachine>& machines);
 
   static void refuseSharedHostAddresses(const RoomPlan& plan);
 
@@ -46,6 +49,12 @@ public:
   const std::string& description() const;
 
   const Background& background() const;
+
+  const std::string& screenshot() const;
+
+  bool hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const;
+
+  std::string screenshotIn(const std::string& restricted) const;
 
   int size() const;
 

@@ -27,9 +27,12 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   `HostAddress` as a run's is. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a machine
   without a run or a label, both strings and not empty, or with a `hostAddress` that is not an address.
 - `Room` is a `RoomPlan` whose machines `Room::of` finds in a `RunCatalogue`: each a `RoomMachine`, its label and its
-  `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`) and on the room's background, not its own (`Run::onBackground`). It refuses a machine on a run
+  `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`) and on the room's background, not
+  its own (`Run::onBackground`). Its `screenshot()` is the
+  plan's, or, when the plan says none, the screenshot of its first machine's run; it finds it in the restricted resources
+  as a run does (`hasScreenshotIn`, `screenshotIn`). It refuses a machine on a run
   the catalogue does not have, and two machines that say one `hostAddress`, as each Alto on the room's cable has its
-  own (a machine is known by its place in the room; the address is only for the cable). A run is a room of one Alto: `Room(run)` has the run's name and description and one
+  own (a machine is known by its place in the room; the address is only for the cable). A run is a room of one Alto: `Room(run)` has the run's name, description and screenshot and one
   machine, the run, labelled with its name. A machine that says a `hostAddress` is on the room's cable
   (`RoomMachine::isOnTheRoomCable`), one that says none, and a run's one machine, are off it. `lanes()` are the
   `RoomLane`s of the room, the machines that advance together: each machine off the cable a lane of its own, which a

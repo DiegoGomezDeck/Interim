@@ -2,14 +2,16 @@
 
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
+#include "RestrictedPath.hpp"
 #include "SharedConversions.hpp"
 
 #include <stdexcept>
 
 
-Room::Room(const std::string& name, const std::string& description, const std::vector<RoomMachine>& machines) :
+Room::Room(const std::string& name, const std::string& description, const std::string& screenshot, const std::vector<RoomMachine>& machines) :
   _name(name),
   _description(description),
+  _screenshot(screenshot),
   _machines(machines),
   _lanes(lanesOf(machines))
 {
@@ -18,6 +20,7 @@ Room::Room(const std::string& name, const std::string& description, const std::v
 Room::Room(const Run& run) :
   _name(run.name()),
   _description(run.description()),
+  _screenshot(run.screenshot()),
   _machines(oneMachineOn(run)),
   _lanes(lanesOf(_machines))
 {
@@ -35,7 +38,14 @@ Room Room::of(const RoomPlan& plan, const RunCatalogue* catalogue) {
   for (int index = 0; index < plan.size(); index++) {
     machines.push_back(machineOf(plan, index, catalogue));
   }
-  return Room(plan.name(), plan.description(), machines);
+  return Room(plan.name(), plan.description(), screenshotOf(plan, machines), machines);
+}
+
+std::string Room::screenshotOf(const RoomPlan& plan, const std::vector<RoomMachine>& machines) {
+  if (!plan.screenshot().empty()) {
+    return plan.screenshot();
+  }
+  return machines.at(SharedConversions::toIndex(0)).run().screenshot();
 }
 
 void Room::refuseSharedHostAddresses(const RoomPlan& plan) {
@@ -89,6 +99,18 @@ const std::string& Room::description() const {
 
 const Background& Room::background() const {
   return machine(0).run().background();
+}
+
+const std::string& Room::screenshot() const {
+  return _screenshot;
+}
+
+bool Room::hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const {
+  return !_screenshot.empty() && RestrictedPath::isIn(restricted, _screenshot, files);
+}
+
+std::string Room::screenshotIn(const std::string& restricted) const {
+  return RestrictedPath::in(restricted, _screenshot);
 }
 
 int Room::size() const {

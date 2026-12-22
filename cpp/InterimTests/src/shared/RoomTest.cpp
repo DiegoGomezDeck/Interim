@@ -68,6 +68,36 @@ TEST_CASE("Room of one run has the background of the run") {
   CHECK(Room(RunJSON::read("green.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}")).background().color() == "#24483e");
 }
 
+TEST_CASE("Room shows the screenshot of its plan, and a room that says none, or a room of a run, the screenshot of its first machine's run, as the iOS app's list showed every room") {
+  RunFolderFake folder;
+  folder.add("games.json", "{\"name\": \"Games\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"contralto2/Disks/games.dsk\"}");
+  folder.add("music.json", "{\"name\": \"Music\", \"system\": \"Alto I\", \"drive0\": \"contralto2/Disks/music.dsk\"}");
+  const RunCatalogue catalogue(&folder);
+  CHECK(Room::of(RoomJSON::read("maze.json", "{\"screenshot\": \"screenshots/network-maze-war.png\", \"machines\": [{\"run\": \"games\", \"label\": \"101\"}]}"), &catalogue).screenshot()
+        == "screenshots/network-maze-war.png");
+  CHECK(Room::of(RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"games\", \"label\": \"One\"}, {\"run\": \"music\", \"label\": \"Two\"}]}"), &catalogue).screenshot()
+        == "screenshots/games.png");
+  CHECK(Room::of(RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"One\"}, {\"run\": \"games\", \"label\": \"Two\"}]}"), &catalogue).screenshot().empty());
+  CHECK(Room(catalogue.runOfFile("games.json")).screenshot() == "screenshots/games.png");
+}
+
+TEST_CASE("Room has its screenshot when the restricted resources have it, and finds it there, as a run its own") {
+  RunFolderFake folder;
+  folder.add("games.json", "{\"name\": \"Games\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"contralto2/Disks/games.dsk\"}");
+  folder.add("music.json", "{\"name\": \"Music\", \"system\": \"Alto I\", \"drive0\": \"contralto2/Disks/music.dsk\"}");
+  const RunCatalogue catalogue(&folder);
+  const Room         maze       = Room::of(RoomJSON::read("maze.json", "{\"screenshot\": \"screenshots/network-maze-war.png\", \"machines\": [{\"run\": \"games\", \"label\": \"101\"}]}"), &catalogue);
+  const Room         unpictured = Room::of(RoomJSON::read("music.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"One\"}]}"), &catalogue);
+  ResourceFilesFake  files;
+  files.add("/app/restricted/screenshots/games.png");
+  CHECK_FALSE(maze.hasScreenshotIn("/app/restricted", &files));
+  files.add("/app/restricted/screenshots/network-maze-war.png");
+  CHECK(maze.hasScreenshotIn("/app/restricted", &files));
+  CHECK(maze.screenshotIn("/app/restricted") == "/app/restricted/screenshots/network-maze-war.png");
+  CHECK(maze.screenshotIn("/app/restricted/") == "/app/restricted/screenshots/network-maze-war.png");
+  CHECK_FALSE(unpictured.hasScreenshotIn("/app/restricted", &files));
+}
+
 TEST_CASE("Room puts a machine that says a hostAddress on it, and one that says none on its run's") {
   const RunFolderFake folder    = musicAndSmalltalkRuns();
   const RunCatalogue  catalogue(&folder);
