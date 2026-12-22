@@ -142,6 +142,13 @@ motion and pastes, and the print tray's PDF reads the printed pages. An Alto ste
 frame where it steps and sends it to the main queue, one on its way at a time, with its speed, activity, halt and
 printed pages (`InterimMachine_iOS`).
 
+`RoomLog_iOS` logs with `os_log` what a slow or stuck room is doing, each line after `Interim room:`: how long each Alto
+took to read its packs when the room starts, the speed of each Alto, once a second, while it is below real time, and each
+wait of the main thread for the room's lock of 100 ms or more (`TimedRoomLock`, `cpp/InterimHost`), in which the screens,
+the keyboard and the fingers stand still. To read it, look at Xcode's console (View, Debug Area, Activate Console) while
+the app runs from Xcode, or, with no debugger, connect the iPad to the Mac by cable, open Console.app, choose the iPad,
+press Start and search for `Interim room`.
+
 ## Keyboard
 
 A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/InterimHost`): the left arrow is ←, the
@@ -238,7 +245,7 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   (`cpp/InterimShared`), keeps its `RoomView` and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads_iOS` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
-  `Run` with its PROMs and cable, and keeps its `AltoScreenView` and the right panel's `InfoView`; `Interim_iOS` is the `HostClock`
+  `Run` with its PROMs and cable, and keeps its `AltoScreenView` and the right panel's `InfoView`; `Interim_iOS` is the `MillisClock`
   they ask the time, shows the machine its `RoomView` focuses, the first in the overview, and gives the host's audio output and `InputDevices_iOS` to the Alto its
   `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it, or for a room of two or more the `RoomScreensView` of every Alto's screen, whose

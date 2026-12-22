@@ -16,7 +16,7 @@
 
 static const int ANY_FREE_PORT = 0;
 
-InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, HostClock* clock, RoomLock* lock) :
+InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, MillisClock* clock, RoomLock* lock) :
   _run(run),
   _clock(clock),
   _proms(promFolder),
@@ -150,6 +150,7 @@ void InterimMachine_iOS::showFrame() {
 void InterimMachine_iOS::showSpeed(const Speed& speed) {
   InfoView*   view     = _panelInfoView;
   const Speed measured = speed;
+  _roomLog.ran(_run.name(), speed);
   onTheMainThread(^{
     [view showSpeed:measured];
   });

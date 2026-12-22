@@ -140,7 +140,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   (input, focus, pointer) only with the room locked. `RoomLock` (interface, a `BasicLockable` for `std::lock_guard`):
   `LaneLocks` has a `std::mutex` for each lane, which the lane's thread holds while it steps it, and locks them all, in
   the lanes' order, for the host's thread, so that thread waits at most one frame of each lane; `NoRoomLock` (Null
-  Object) locks nothing, for a room whose Altos all run on the host's thread. `LockedMachineFocus` (Decorator of a
+  Object) locks nothing, for a room whose Altos all run on the host's thread. `TimedRoomLock` (Decorator) tells a
+  `RoomLockObserver` of each time the host waited 100 ms or more to lock the room. `LockedMachineFocus` (Decorator of a
   `MachineFocus`) and `LockedRoomPointer` (a `Pointer` that moves the pointer of the Alto a `RoomFocus` focuses now)
   do their work with the room locked. Their tests that start threads are in `cpp/InterimTests/src/host/threads/`,
   which the web's wasm, with no threads, leaves out.

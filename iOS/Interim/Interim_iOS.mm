@@ -15,12 +15,14 @@ static const PageRect NO_PAGE(0, 0, 0, 0);
 Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const std::string& restricted, RoomThreads threads) :
   _audioOutput(),
   _runner(runnerOf(room, threads)),
-  _machines(machinesOf(promFolder, room, restricted, this, _runner->lock())),
+  _log(),
+  _lock(_runner->lock(), this, &_log),
+  _machines(machinesOf(promFolder, room, restricted, this, &_lock, &_log)),
   _focus(focusableMachines(), _audioOutput.sink()),
-  _lockedFocus(&_focus, _runner->lock()),
+  _lockedFocus(&_focus, &_lock),
   _view(&_lockedFocus, room.size(), NO_PAGE, ALTO_SCREEN, SCREEN_GAP),
-  _pointer(&_focus, _runner->lock()),
-  _input(&_focus, _runner->lock())
+  _pointer(&_focus, &_lock),
+  _input(&_focus, &_lock)
 {
   _runner->start(steppedMachines(), cycledMachines(), _machines.front().get());
 }
@@ -36,10 +38,13 @@ std::unique_ptr<RoomRunner_iOS> Interim_iOS::runnerOf(const Room& room, RoomThre
   return std::make_unique<HostTurns_iOS>(room.lanes());
 }
 
-std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock, RoomLock* lock) {
+std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, MillisClock* clock, RoomLock* lock, RoomLog_iOS* log) {
   std::vector<std::unique_ptr<InterimMachine_iOS>> machines;
   for (int machine = 0; machine < room.size(); machine++) {
-    machines.push_back(std::make_unique<InterimMachine_iOS>(promFolder, room.machine(machine).run(), restricted, clock, lock));
+    const RoomMachine& planned     = room.machine(machine);
+    const double       startMillis = clock->nowMillis();
+    machines.push_back(std::make_unique<InterimMachine_iOS>(promFolder, planned.run(), restricted, clock, lock));
+    log->ready(planned.label(), clock->nowMillis() - startMillis);
   }
   return machines;
 }

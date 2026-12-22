@@ -2,8 +2,8 @@
 #define InterimMachine_iOS_hpp
 
 #include "BonjourPeers_iOS.hpp"
-#include "HostClock.hpp"
 #include "PeerCableLog_iOS.hpp"
+#include "RoomLog_iOS.hpp"
 #include "Run.hpp"
 #include "audio/AudioSink.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -16,6 +16,7 @@
 #include "room/SteppedMachine.hpp"
 #include "running/RunSession.hpp"
 #include "session/InterimSessionHost.hpp"
+#include "session/MillisClock.hpp"
 
 #include <atomic>
 #include <dispatch/dispatch.h>
@@ -30,7 +31,8 @@
 class InterimMachine_iOS : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
 private:
   const Run                                _run;
-  HostClock* const                         _clock;
+  MillisClock* const                       _clock;
+  RoomLog_iOS                              _roomLog;
   const PROMImageFiles                     _proms;
   PeerCableLog_iOS                         _peerCableLog;
   const std::unique_ptr<PeerCable>         _peerCable;
@@ -52,7 +54,7 @@ private:
   static void onTheMainThread(dispatch_block_t show);
 
 public:
-  InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, HostClock* clock, RoomLock* lock);
+  InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, MillisClock* clock, RoomLock* lock);
 
   InterimMachine_iOS(const InterimMachine_iOS&) = delete;
 

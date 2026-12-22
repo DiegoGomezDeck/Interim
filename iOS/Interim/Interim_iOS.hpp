@@ -2,10 +2,10 @@
 #define Interim_iOS_hpp
 
 #include "AudioOutput_iOS.hpp"
-#include "HostClock.hpp"
 #include "InputDevices_iOS.hpp"
 #include "InterimMachine_iOS.hpp"
 #include "Room.hpp"
+#include "RoomLog_iOS.hpp"
 #include "RoomRunner_iOS.hpp"
 #include "RoomThreads.hpp"
 #include "input/Pointer.hpp"
@@ -16,7 +16,9 @@
 #include "room/LockedRoomPointer.hpp"
 #include "room/RoomFocus.hpp"
 #include "room/RoomView.hpp"
+#include "room/TimedRoomLock.hpp"
 #include "screen/AltoScreen.hpp"
+#include "session/MillisClock.hpp"
 
 #include <memory>
 #include <string>
@@ -27,10 +29,12 @@
 @class PrintTrayView;
 
 
-class Interim_iOS : public HostClock {
+class Interim_iOS : public MillisClock {
 private:
   AudioOutput_iOS                                        _audioOutput;
   const std::unique_ptr<RoomRunner_iOS>                  _runner;
+  RoomLog_iOS                                            _log;
+  TimedRoomLock                                          _lock;
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
   RoomFocus                                              _focus;
   LockedMachineFocus                                     _lockedFocus;
@@ -40,7 +44,7 @@ private:
 
   static std::unique_ptr<RoomRunner_iOS> runnerOf(const Room& room, RoomThreads threads);
 
-  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock, RoomLock* lock);
+  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, MillisClock* clock, RoomLock* lock, RoomLog_iOS* log);
 
   std::vector<FocusableMachine*> focusableMachines() const;
 
