@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="interim.css">
     <style>
       html { --masthead-height: 62px; --mouse-buttons-height: 0px; --run-info-height: 0px; background: #000; }
+      #altoBackground { position: fixed; inset: 0; z-index: -1; background: center / cover no-repeat; }
+      #altoBackground.fit { background-size: contain; }
+      #altoBackground.tile { background-position: 0 0; background-size: auto; background-repeat: repeat; }
       .masthead { flex-wrap: wrap; }
       #altoRunName { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
       #altoRun { font-weight: 600; }
@@ -101,6 +104,7 @@
     </style>
   </head>
   <body>
+    <div id="altoBackground" aria-hidden="true"></div>
     <header class="masthead">
       <h1 class="brand">Interim</h1>
       <a id="altoRuns" class="button" href="./">Runs…</a>
@@ -157,6 +161,10 @@
             </div>
             <input type="file" id="altoDriveFile1" accept=".dsk" hidden>
           </div>
+        </section>
+        <section class="panel" id="altoBackgroundPanel" aria-label="Background" hidden>
+          <h2>Background</h2>
+          <p id="altoBackgroundCredit"></p>
         </section>
         <section class="panel" aria-label="Status">
           <h2>Status</h2>
@@ -666,9 +674,18 @@
         boot();
       }
 
+      function showBackground(run) {
+        var background = document.getElementById("altoBackground");
+        document.documentElement.style.backgroundColor              = run.backgroundColor;
+        background.className                                        = run.backgroundFit;
+        background.style.backgroundImage                            = run.backgroundImage ? "url(" + JSON.stringify(run.backgroundImage) + ")" : "none";
+        document.getElementById("altoBackgroundCredit").textContent = run.backgroundCredit;
+        document.getElementById("altoBackgroundPanel").hidden       = !run.backgroundCredit;
+      }
+
       function useRun(run) {
         chosenRun = run;
-        document.documentElement.style.backgroundColor        = run.backgroundColor;
+        showBackground(run);
         document.getElementById("altoRunTitle").textContent    = run.name;
         document.getElementById("altoRunSystem").textContent   = ", " + run.system + ", " + run.controlRAM + " control RAM";
         Module.showMarkedText(document.getElementById("altoDescription"), run.description);

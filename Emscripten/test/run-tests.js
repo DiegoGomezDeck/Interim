@@ -1692,6 +1692,46 @@ async function testAppShowsTheBackgroundColorOfARun(report, browser, origin) {
   await context.close();
 }
 
+const BACKGROUND_PATH = 'restricted/backgrounds/parc.png';
+
+function pageImage() {
+  const style  = getComputedStyle(document.getElementById('altoBackground'));
+  const screen = document.getElementById('altoScreen').getBoundingClientRect();
+  const credit = document.getElementById('altoBackgroundCredit');
+  return {
+    image: style.backgroundImage.replace(/^url\("(.*)"\)$/, '$1').replace(new URL('.', location.href).href, ''),
+    size: style.backgroundSize,
+    repeat: style.backgroundRepeat,
+    credit: credit.checkVisibility() ? credit.textContent : null,
+    behind: document.elementFromPoint(screen.left + 5, screen.top + 5).id === 'altoScreen'
+  };
+}
+
+async function pageImageAroundTheAltoOf(page, run) {
+  await pageColorAroundTheAltoOf(page, run);
+  return page.evaluate(pageImage);
+}
+
+async function testAppShowsTheBackgroundImageOfARun(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  await page.route('**/' + BACKGROUND_PATH, route => route.fulfill({ contentType: 'image/png', body: fs.readFileSync(path.join(buildDir, 'app', 'splash.png')) }));
+  await statusOnceSettled(page);
+  const filled = await pageImageAroundTheAltoOf(page, { name: 'filled', backgroundImage: BACKGROUND_PATH, backgroundCredit: 'PARC, 2006 <b>', drive0: null });
+  report.check('app: fills the page behind the Alto of a run with its backgroundImage, and says its backgroundCredit',
+        JSON.stringify(filled) === JSON.stringify({ image: BACKGROUND_PATH, size: 'cover', repeat: 'no-repeat', credit: 'PARC, 2006 <b>', behind: true }), JSON.stringify(filled));
+  const fitted = await pageImageAroundTheAltoOf(page, { name: 'fitted', backgroundImage: BACKGROUND_PATH, backgroundFit: 'fit', drive0: null });
+  report.check('app: shows a backgroundImage whole when its backgroundFit is fit',
+        fitted.image === BACKGROUND_PATH && fitted.size === 'contain' && fitted.repeat === 'no-repeat', JSON.stringify(fitted));
+  const tiled = await pageImageAroundTheAltoOf(page, { name: 'tiled', backgroundImage: BACKGROUND_PATH, backgroundFit: 'tile', drive0: null });
+  report.check('app: repeats a backgroundImage at its own size when its backgroundFit is tile',
+        tiled.image === BACKGROUND_PATH && tiled.size === 'auto' && tiled.repeat === 'repeat', JSON.stringify(tiled));
+  const plain = await pageImageAroundTheAltoOf(page, { name: 'plain', drive0: null });
+  report.check('app: shows no image nor credit for a run with no backgroundImage, also after one that has it',
+        plain.image === 'none' && plain.credit === null, JSON.stringify(plain));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppRefusesARunOnTheUDPCable(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await statusOnceSettled(page);
@@ -3549,6 +3589,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin),
     report => testAppShowsTheBackgroundColorOfARun(report, browser, origin),
+    report => testAppShowsTheBackgroundImageOfARun(report, browser, origin),
     report => testLauncherShowsTheBackgroundColorOfARunOnItsCard(report, browser, origin),
     report => testAppRefusesARunOnTheUDPCable(report, browser, origin),
     report => testAppStartsTheAltoWithItsWholeRun(report, browser, origin),

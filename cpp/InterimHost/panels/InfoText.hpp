@@ -15,6 +15,8 @@ private:
 
   static void addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text);
 
+  static void addCredit(std::vector<InfoLine>* lines, const std::string& credit);
+
   static std::string drive(int unit, const std::string& pack);
 
 public:

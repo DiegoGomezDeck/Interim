@@ -36,6 +36,7 @@ std::vector<InfoLine> InfoText::of(const Run& run) {
   lines.push_back(plain(InfoStyle::HEADING, "Drives"));
   lines.push_back(plain(InfoStyle::TEXT, drive(0, run.drive0())));
   lines.push_back(plain(InfoStyle::TEXT, drive(1, run.drive1())));
+  addCredit(&lines, run.background().credit());
   for (const auto& [style, text] : HOW_TO) {
     lines.push_back(plain(style, text));
   }
@@ -61,6 +62,13 @@ InfoLine InfoText::plain(InfoStyle style, const std::string& text) {
 void InfoText::addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text) {
   if (!text.empty()) {
     lines->emplace_back(style, MarkedText::runsOf(text));
+  }
+}
+
+void InfoText::addCredit(std::vector<InfoLine>* lines, const std::string& credit) {
+  if (!credit.empty()) {
+    lines->push_back(plain(InfoStyle::HEADING, "Background"));
+    lines->push_back(plain(InfoStyle::TEXT, credit));
   }
 }
 

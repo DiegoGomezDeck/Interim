@@ -42,6 +42,9 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("backgroundColor", run.background().color());
   object.set("hasBackgroundColor", run.background().hasColor());
   object.set("onLightBackground", BackgroundColor(run.background().color()).isLight());
+  object.set("backgroundImage", run.background().image());
+  object.set("backgroundFit", run.background().fit());
+  object.set("backgroundCredit", run.background().credit());
   object.set("tridents", tridentsOf(run.tridents()));
   object.set("commands", commandsOf(run.commands()));
   return object;

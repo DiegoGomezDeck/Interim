@@ -52,6 +52,14 @@ TEST_CASE("InfoText shows the pack in each drive, or none, under a heading, as t
   CHECK(lines[6] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 1: none", false) }));
 }
 
+TEST_CASE("InfoText says whose the image of the background is, under a heading after the drives, when the run says it") {
+  const Run parc("parc.json", "PARC", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background("#000000", "backgrounds/parc.jpg", "fill", "PARC, 2006"));
+  const std::vector<InfoLine> lines = InfoText::of(parc);
+  REQUIRE(lines.size() >= 7);
+  CHECK(lines[5] == InfoLine(InfoStyle::HEADING, { MarkedRun("Background", false) }));
+  CHECK(lines[6] == InfoLine(InfoStyle::TEXT, { MarkedRun("PARC, 2006", false) }));
+}
+
 static std::vector<std::string> textsFrom(const std::vector<InfoLine>& lines, size_t first) {
   std::vector<std::string> texts;
   for (size_t index = first; index < lines.size(); index++) {
