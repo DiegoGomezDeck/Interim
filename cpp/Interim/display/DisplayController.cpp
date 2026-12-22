@@ -30,7 +30,7 @@ DisplayController::DisplayController(Scheduler* scheduler, PriorityEncoder* wake
   _evenField(false),
   _verticalBlank(true),
   _blankScanlines(0),
-  _scanline(0),
+  _scanline(ODD_FIELD_FIRST_SCANLINE),
   _word(0),
   _dwtBlock(true),
   _dhtBlock(false),
@@ -291,7 +291,7 @@ void DisplayController::latchMode() {
 
 void DisplayController::startField(long long skew) {
   _scheduler->schedule(&_verticalBlankPulse, VBLANK_START_NANOSECONDS - skew);
-  _scanline       = _evenField ? 0 : 1;
+  _scanline       = _evenField ? EVEN_FIELD_FIRST_SCANLINE : ODD_FIELD_FIRST_SCANLINE;
   _blankScanlines = 0;
   _scheduler->schedule(&_verticalBlankScanline, SCANLINE_NANOSECONDS - skew);
 }

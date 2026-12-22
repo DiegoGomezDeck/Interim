@@ -29,6 +29,8 @@ static const int FIRST_VBLANKPULSE_CYCLE       = 101807;
 static const int SECOND_FIELD_VISIBLE_CYCLE    = 109192;
 static const int SECOND_FIELD_DWT_CYCLE        = 109199;
 static const int CYCLE_LIMIT                   = 1000000;
+static const int FIRST_SCANLINE                = 1;
+static const int SECOND_SCANLINE               = 3;
 
 static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -312,7 +314,7 @@ TEST_CASE("DisplayController's CLRBUF empties the intermediate buffer with the R
   rig.controller.loadDDR(black);
   rig.runTo(2);
   rig.runTo(FIRST_WORD_CYCLE - FIRST_VISIBLE_CYCLE + 1);
-  CHECK(rig.frame().word(0, 0) == 0);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 0) == 0);
 }
 
 TEST_CASE("DisplayController DWT's BLOCK sets DWTBLOCK, which wakes DHT at once while DHTBLOCK is clear and removes DWT's wakeup at the DCARC that ends the BLOCK's microcycle, as WAKEDHT' comes from the latch a19a and WAKEDWT' through the 74174 a18b (216339G sheet 7 a19a, a19c, a18b) (unpatched ContrAlto 2 and Interim 76acc80f removed DWT's wakeup within the BLOCK's microcycle)") {
@@ -342,19 +344,18 @@ TEST_CASE("DisplayController DHT's BLOCK sets DHTBLOCK: DHT loses its wakeup at 
 }
 
 TEST_CASE("DisplayController shows word 0 from the first bit clock after HBLANK falls, 6 sync states (037 to 004: 7.14 us, 42 microcycles) after CLRBUF, and word 1 one word time later, as a64 registers DISPL.A63's HBLANK for states 037 to 004 and the shift register loads a word at the first BITCLK after CLR' rises and every 16 BITCLKs from there (216339G sheet 12 a63, a64; sheet 8 a45a, a45b, a39a; sheet 9 a44b); an empty FIFO shows white (cycles 11347 and 11351; Interim c6241032 11356 and 11361, one word time after a horizontal blank of 46.74 microcycles)") {
-  const int            firstScanline = 0;
   const unsigned short leftmostBlack = 0100000;
   const unsigned short white         = 0;
   DisplayRig           rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   rig.controller.loadDDR(leftmostBlack);
   rig.runTo(FIRST_WORD_CYCLE - FIRST_VISIBLE_CYCLE - 1);
-  CHECK(rig.frame().word(firstScanline, 0) != leftmostBlack);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 0) != leftmostBlack);
   rig.runTo(1);
-  CHECK(rig.frame().word(firstScanline, 0) == leftmostBlack);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 0) == leftmostBlack);
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   rig.runTo(SECOND_WORD_CYCLE - FIRST_WORD_CYCLE);
-  CHECK(rig.frame().word(firstScanline, 1) == white);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 1) == white);
 }
 
 TEST_CASE("DisplayController shows a word every 16 bit clocks, 793 ns, as PROM DISPL.A63 clocks 24 bit clocks in 7 microcycles: the 38th word 37 word times, 172 microcycles, after the first (216339G sheet 8 a45a, a45b; sheet 13 a78, a79) (Interim c6241032 173, the 38th word ending the scanline)") {
@@ -363,7 +364,7 @@ TEST_CASE("DisplayController shows a word every 16 bit clocks, 793 ns, as PROM D
   DisplayRig           rig;
   rig.runTo(FIRST_WORD_CYCLE);
   int cycles = 0;
-  while (rig.frame().word(0, FrameBuffer::SCANLINE_WORDS - 1) != leftmostBlack && cycles < SCANLINE_CYCLES) {
+  while (rig.frame().word(FIRST_SCANLINE, FrameBuffer::SCANLINE_WORDS - 1) != leftmostBlack && cycles < SCANLINE_CYCLES) {
     if (rig.wakeups.hasWakeup(Task::DWT)) {
       rig.controller.loadDDR(leftmostBlack);
     }
@@ -380,18 +381,34 @@ TEST_CASE("DisplayController ends every scanline with CLRBUF 224 microcycles, 32
   CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::CURT) == SCANLINE_CYCLES);
 }
 
+TEST_CASE("DisplayController shows the first field after reset, the odd one, on scanlines 1, 3, 5, as every odd field after it (EVENFIELD 0 is HLC1024 1, the field PROM DISPL.A66 blanks 34 lines and shows on the odd scanlines: 216339G sheet 9 a50d, sheet 12 a66; no reset reaches the display board)") {
+  const int            scanlines    = 3;
+  const unsigned short word         = 0123456;
+  const unsigned short powerUpBlack = 0177777;
+  DisplayRig           rig;
+  rig.runTo(FIRST_VISIBLE_CYCLE);
+  for (int scanline = 0; scanline < scanlines; scanline++) {
+    rig.controller.loadDDR(word);
+    rig.runToNextScanline();
+  }
+  CHECK_FALSE(rig.controller.evenfield());
+  for (int scanline = 0; scanline < scanlines; scanline++) {
+    CHECK(rig.frame().word(2 * scanline + 1, 0) == word);
+    CHECK(rig.frame().word(2 * scanline, 0) == powerUpBlack);
+  }
+}
+
 TEST_CASE("DisplayController ends a scanline after its 38 words: it wakes CURT again, clears DWTBLOCK and the FIFO, and the next scanline of the field is two below") {
-  const int            nextScanline = 2;
-  const unsigned short black        = 0177777;
+  const unsigned short black = 0177777;
   DisplayRig           rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   rig.controller.blockDWT();
   rig.controller.loadDDR(black);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(0, 0) == black);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 0) == black);
   CHECK(rig.wakeups.hasWakeup(Task::DWT));
   rig.runToNextScanline();
-  CHECK(rig.frame().word(nextScanline, 0) == 0);
+  CHECK(rig.frame().word(SECOND_SCANLINE, 0) == 0);
 }
 
 TEST_CASE("DisplayController empties the FIFO before it decides DWT's wakeup at the end of a scanline, so a FIFO full at the 38th word still wakes DWT: the hardware sets the buffer empty and clears the DWT block flip-flop at the beginning of horizontal retrace (manual 4.2), as PROM DISPL.A63 empties it in state 37 and DWT wakes from state 0 (ContrAlto 2 checks the wakeup before it clears the buffer)") {
@@ -432,18 +449,17 @@ TEST_CASE("DisplayController times a low resolution scanline in 224 microcycles 
 TEST_CASE("DisplayController SETMODE takes effect at the next scanline: BUS[0] low resolution, 19 words of 32 pixels; BUS[1] white on black, the words inverted") {
   const unsigned short lowResInverse = 0140000;
   const unsigned short lowResPair    = 0140000;
-  const int            secondLine    = 2;
   DisplayRig           rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   rig.controller.setmode(lowResInverse);
   rig.controller.loadDDR(0);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(0, 0) == 0);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 0) == 0);
   rig.controller.loadDDR(077777);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(secondLine, 0) == lowResPair);
-  CHECK(rig.frame().word(secondLine, 1) == 0);
-  CHECK(rig.frame().word(secondLine, FrameBuffer::SCANLINE_WORDS - 1) == 0177777);
+  CHECK(rig.frame().word(SECOND_SCANLINE, 0) == lowResPair);
+  CHECK(rig.frame().word(SECOND_SCANLINE, 1) == 0);
+  CHECK(rig.frame().word(SECOND_SCANLINE, FrameBuffer::SCANLINE_WORDS - 1) == 0177777);
 }
 
 TEST_CASE("DisplayController shows the field's first scanline in the mode SETMODE loaded in the vertical blank, as DHT does when VBLANKPULSE wakes it: every CLRBUF, those of the vertical blank scanlines too, copies the mode latch a47 into a34c (216339G sheet 9 a47, a34c WE2' = CLRBUF'; sheet 7) (Interim 685c2bc showed it in the last scanline's mode)") {
@@ -464,7 +480,6 @@ TEST_CASE("DisplayController draws the cursor at the end of the scanline, CSR_ b
   const unsigned short cursor        = 0177777;
   const int            replacedX     = 40;
   const unsigned short replaced      = 1;
-  const int            secondLine    = 2;
   DisplayRig           rig;
   rig.runTo(FIRST_VISIBLE_CYCLE);
   rig.controller.loadXPREG((unsigned short) ~replacedX);
@@ -472,10 +487,10 @@ TEST_CASE("DisplayController draws the cursor at the end of the scanline, CSR_ b
   rig.controller.loadXPREG((unsigned short) ~x);
   rig.controller.loadCSR(cursor);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(0, 2) == cursor);
-  CHECK(rig.frame().word(0, 3) == 0);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 2) == cursor);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 3) == 0);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(secondLine, 2) == cursor);
+  CHECK(rig.frame().word(SECOND_SCANLINE, 2) == cursor);
 }
 
 TEST_CASE("DisplayController takes the cursor X from BUS[6-15] alone, the 10 bits the X counter loads, so an X of 1024 or more draws the cursor at X - 1024: the counter stops at 1024, XPPOS, where the cursor shows (216339C/G sheet 11 a16, a27, a26: top two bits 0) (unpatched ContrAlto 2 and Interim 5d0f9015 complemented all 16 bits and hid the cursor at X 1056)") {
@@ -486,7 +501,7 @@ TEST_CASE("DisplayController takes the cursor X from BUS[6-15] alone, the 10 bit
   rig.controller.loadXPREG((unsigned short) ~x);
   rig.controller.loadCSR(cursor);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(0, 2) == cursor);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 2) == cursor);
 }
 
 TEST_CASE("DisplayController takes the cursor CURT loads in a vertical blank scanline there, so the loads at the CLRBUF that ends the vertical blank, not those of an earlier blank scanline, give the field's first scanline its cursor: XPREG_ and CSR_ load the X counter and the cursor shift register themselves, whatever the scanline (216339G sheet 11 a16, a27, a26, a17, a28) (Interim 3f3aaaf kept the earlier blank scanline's loads, the first since the last horizontal blank)") {
@@ -501,8 +516,8 @@ TEST_CASE("DisplayController takes the cursor CURT loads in a vertical blank sca
   rig.controller.loadXPREG((unsigned short) ~x);
   rig.controller.loadCSR(cursor);
   rig.runToNextScanline();
-  CHECK(rig.frame().word(0, 2) == 0377);
-  CHECK(rig.frame().word(0, 3) == 0177400);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 2) == 0377);
+  CHECK(rig.frame().word(FIRST_SCANLINE, 3) == 0177400);
 }
 
 TEST_CASE("DisplayController ends the field after scanline 807 or 806: VBLANKPULSE wakes DHT at the beginning of the field (manual 4.2; 216339G sheet 7 a19a) and DWT loses its wakeup as VBLANK' falls; the even field ends its vertical blank after 33 scanlines, as PROM DISPL.A66 blanks the even field, HLC1024 0, from HLC 150 to 215, 66 half scanlines, VBLANK' rising one sync state after its CLRBUF to wake DWT and not DHT again (216339G sheet 7 a59b; sheet 12 a66, a56a) (cycles 101800, VBLANKPULSE 101807 and 109199; Interim c6241032 101801, 101808 and 109200; Interim 685c2bc removed DHT's wakeup at the field end and woke it at 109193; Interim 5d0f9015 woke DWT at 109193)") {
@@ -780,9 +795,9 @@ TEST_CASE("DisplayController restored from a snapshot taken after a DDR_, before
   restored.runTo(1);
   CHECK(restored.wakeups.hasWakeup(Task::DWT));
   restored.runTo(FIRST_WORD_CYCLE - FIRST_DWT_CYCLE - 3);
-  CHECK(restored.frame().word(0, 0) == first);
+  CHECK(restored.frame().word(FIRST_SCANLINE, 0) == first);
   restored.runTo(SECOND_WORD_CYCLE - FIRST_WORD_CYCLE);
-  CHECK(restored.frame().word(0, 1) == second);
+  CHECK(restored.frame().word(FIRST_SCANLINE, 1) == second);
 }
 
 TEST_CASE("DisplayController restored from a snapshot taken with CURT blocked between the CLRBUF that ends the field and VBLANKPULSE wakes CURT at VBLANKPULSE, as the one saved, since the latch a30c/a30d that CLRBUF set is saved with it (216339G sheet 7 a30c, a30d, a40c, a40d, a18f)") {

@@ -34,6 +34,8 @@ private:
   static const int       LOW_RES_WORD_TIMES           = 2;
   static const int       EVEN_FIELD_BLANK_SCANLINES   = 33;
   static const int       ODD_FIELD_BLANK_SCANLINES    = 34;
+  static const int       EVEN_FIELD_FIRST_SCANLINE    = 0;
+  static const int       ODD_FIELD_FIRST_SCANLINE     = 1;
   static const int       FIELD_SCANLINE_STEP          = 2;
   static const int       SCANLINE_STATES              = 32;
   static const int       HORIZONTAL_BLANK_STATES      = 6;
