@@ -55,6 +55,18 @@ TEST_CASE("AntialiasedScaling takes the whole pixels for each Alto point its fil
   CHECK(scaling.pointsPerAltoPoint(3.2 / IPHONE_PIXELS_PER_POINT, IPHONE_PIXELS_PER_POINT) == doctest::Approx(1));
 }
 
+TEST_CASE("AntialiasedScaling centres a screen 3 per cent above four pixels for each Alto point at four pixels on an iPhone, where an iPad fills the same view") {
+  const AntialiasedScaling scaling;
+  const PageRect           view(0, 0, 834, 1134);
+  const PageRect           screen = scaling.screenInView(view, PageSize(ALTO_WIDTH, ALTO_HEIGHT), IPHONE_PIXELS_PER_POINT);
+  CHECK(screen.minX() == doctest::Approx(13));
+  CHECK(screen.minY() == doctest::Approx(85.0 / 3));
+  CHECK(screen.width() == doctest::Approx(808));
+  CHECK(screen.height() == doctest::Approx(3232.0 / 3));
+  CHECK_FALSE(scaling.isSmooth(834 / ALTO_WIDTH, IPHONE_PIXELS_PER_POINT));
+  CHECK(scaling.screenInView(view, PageSize(ALTO_WIDTH, ALTO_HEIGHT), PIXELS_PER_POINT).width() == doctest::Approx(834));
+}
+
 TEST_CASE("AntialiasedScaling fills smoothly from a tenth above whole pixels for each Alto point, and below one pixel") {
   const AntialiasedScaling scaling;
   const double             aTenthAbove2Pixels = 2.2 / PIXELS_PER_POINT;
