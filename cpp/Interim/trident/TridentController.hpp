@@ -12,6 +12,7 @@
 #include "trident/TridentOutputWordTime.hpp"
 #include "trident/TridentReadWordTime.hpp"
 #include "trident/TridentSectorPulse.hpp"
+#include "trident/TridentTransfer.hpp"
 #include "words/WordFIFO.hpp"
 
 
@@ -75,8 +76,7 @@ private:
   bool                   _outputHeld;
   bool                   _waitingForSector;
   bool                   _waitingForEmpty;
-  bool                   _reading;
-  bool                   _readCounted;
+  TridentTransfer        _transfer;
   int                    _readWords;
   int                    _readIndex;
   int                    _record;
@@ -84,15 +84,14 @@ private:
   bool                   _compareDone;
   bool                   _inputLate;
   bool                   _compareError;
-  bool                   _writing;
-  bool                   _writeCounted;
-  bool                   _writeStarted;
   int                    _writeWords;
   int                    _writeIndex;
   bool                   _outputLate;
   bool                   _sectorOverflow;
 
-  bool isTransferring() const;
+  bool isWriting() const;
+
+  bool isCounted() const;
 
   bool isInARecord() const;
 

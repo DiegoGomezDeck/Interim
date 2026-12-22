@@ -5,6 +5,7 @@
 #include "fakes/TridentPackFake.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotEntries.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
@@ -1291,4 +1292,42 @@ TEST_CASE("TridentController restored from a snapshot taken after it read a sect
     CHECK(restoredWords[word] == savedWords[word]);
   }
   CHECK(savedWords[0] == label);
+}
+
+TEST_CASE("TridentController runs one transfer for a Control tag with both READ and WRITE, the Write, as the TriCon counts the words of every transfer with one word counter: it writes the header and reads nothing (TriCon schematic sheets 13 and 16)") {
+  TridentRig rig;
+  rig.controller.loadTag(CONTROL | READ | WRITE);
+  rig.controller.loadData(3);
+  rig.controller.loadData(START_BIT);
+  rig.controller.loadData(0111);
+  rig.controller.loadData(0222);
+  run(rig.scheduler, 2 * blockWords(firstGapWords(), 2) * WORD_CYCLES);
+  CHECK(rig.controller.inputCount() == 0);
+  CHECK(rig.pack0.read(0, 0, 1, DiskRecord::HEADER, 0) == 0111);
+  CHECK(rig.pack0.read(0, 0, 1, DiskRecord::HEADER, 1) == 0222);
+}
+
+TEST_CASE("TridentController saves the transfer under way as one state: 0 none, 1 and 2 a Read before its count and after it, 3, 4 and 5 a Write before its count, before its start bit and at its data") {
+  TridentRig reading;
+  TridentRig writing;
+  runUntil(reading.scheduler, pulseCycle(1) + WORD_CYCLES);
+  CHECK(SnapshotEntries::savedBy(reading.controller).at("transfer").number() == 0);
+  reading.controller.loadTag(CONTROL | READ);
+  run(reading.scheduler, 2 * WORD_CYCLES);
+  CHECK(SnapshotEntries::savedBy(reading.controller).at("transfer").number() == 1);
+  reading.controller.loadData(3);
+  run(reading.scheduler, (firstGapWords() + 2) * WORD_CYCLES);
+  CHECK(SnapshotEntries::savedBy(reading.controller).at("transfer").number() == 2);
+  runUntil(writing.scheduler, pulseCycle(1) + WORD_CYCLES);
+  writing.controller.loadTag(CONTROL | WRITE);
+  run(writing.scheduler, 2 * WORD_CYCLES);
+  CHECK(SnapshotEntries::savedBy(writing.controller).at("transfer").number() == 3);
+  writing.controller.loadData(3);
+  run(writing.scheduler, (firstGapWords() + 2) * WORD_CYCLES);
+  CHECK(SnapshotEntries::savedBy(writing.controller).at("transfer").number() == 4);
+  writing.controller.loadData(START_BIT);
+  writing.controller.loadData(0111);
+  writing.controller.loadData(0222);
+  run(writing.scheduler, 2 * WORD_CYCLES);
+  CHECK(SnapshotEntries::savedBy(writing.controller).at("transfer").number() == 5);
 }

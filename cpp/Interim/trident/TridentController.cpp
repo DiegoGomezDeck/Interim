@@ -21,8 +21,7 @@ TridentController::TridentController(Scheduler* scheduler, PriorityEncoder* wake
   _outputHeld(false),
   _waitingForSector(false),
   _waitingForEmpty(false),
-  _reading(false),
-  _readCounted(false),
+  _transfer(TridentTransfer::NONE),
   _readWords(0),
   _readIndex(0),
   _record(0),
@@ -30,9 +29,6 @@ TridentController::TridentController(Scheduler* scheduler, PriorityEncoder* wake
   _compareDone(false),
   _inputLate(false),
   _compareError(false),
-  _writing(false),
-  _writeCounted(false),
-  _writeStarted(false),
   _writeWords(0),
   _writeIndex(0),
   _outputLate(false),
@@ -87,11 +83,7 @@ void TridentController::startf(unsigned short bus) {
 void TridentController::stop() {
   _runEnable       = false;
   _waitingForEmpty = false;
-  _reading         = false;
-  _readCounted     = false;
-  _writing         = false;
-  _writeCounted    = false;
-  _writeStarted    = false;
+  _transfer        = TridentTransfer::NONE;
   _output.clear();
   resetInputAndErrors();
   _wakeups->removeWakeup(Task::TRIDENT_OUTPUT);
@@ -104,8 +96,8 @@ void TridentController::sectorPulse(long long skew) {
     return;
   }
   _sector = (_sector + 1) % SECTORS;
-  _record = isTransferring() ? BEFORE_THE_HEADER : (int) DiskRecord::HEADER;
-  if (_writing) {
+  _record = isCounted() ? BEFORE_THE_HEADER : (int) DiskRecord::HEADER;
+  if (isWriting()) {
     _sectorOverflow = true;
   }
   if (_runEnable && !isNotReady()) {
@@ -115,8 +107,12 @@ void TridentController::sectorPulse(long long skew) {
   releaseOutput();
 }
 
-bool TridentController::isTransferring() const {
-  return (_reading && _readCounted) || (_writing && _writeCounted);
+bool TridentController::isWriting() const {
+  return _transfer == TridentTransfer::WRITE_COUNT || _transfer == TridentTransfer::WRITE_START_BIT || _transfer == TridentTransfer::WRITE_DATA;
+}
+
+bool TridentController::isCounted() const {
+  return _transfer == TridentTransfer::READ_DATA || _transfer == TridentTransfer::WRITE_START_BIT || _transfer == TridentTransfer::WRITE_DATA;
 }
 
 bool TridentController::isInARecord() const {
@@ -166,43 +162,42 @@ void TridentController::loadData(unsigned short word) {
 }
 
 void TridentController::startOutput() {
-  if (!_outputHeld && !_writeStarted && _output.count() == 1 && !_scheduler->isWaiting(&_outputWordTime)) {
+  if (!_outputHeld && _transfer != TridentTransfer::WRITE_DATA && _output.count() == 1 && !_scheduler->isWaiting(&_outputWordTime)) {
     _outputWordTime.connect(this);
     _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
   }
 }
 
 void TridentController::outputWordTime(long long skew) {
-  if (_output.isEmpty() && !_writeStarted) {
+  if (_transfer == TridentTransfer::READ_DATA) {
     return;
   }
-  if (_reading && _readCounted) {
+  if (_output.isEmpty()) {
+    if (_transfer == TridentTransfer::WRITE_DATA) {
+      _outputLate = true;
+      endWrite();
+    }
     return;
   }
-  if (_writeStarted && _output.isEmpty()) {
-    _outputLate = true;
-    endWrite();
-    return;
-  }
-  const bool           wasTransferring = _reading || _writing;
-  const bool           wasWriting      = _writing;
-  const bool           isTag           = _output.isTag();
-  const unsigned short word            = _output.take();
+  const bool           wasIdle    = _transfer == TridentTransfer::NONE;
+  const bool           wasWriting = isWriting();
+  const bool           isTag      = _output.isTag();
+  const unsigned short word       = _output.take();
   if (!isTag) {
     takeData(word, skew);
-  } else if (!_reading && !_writing) {
+  } else if (wasIdle) {
     executeTag(word);
   }
   if (_output.isEmpty()) {
     _waitingForEmpty = false;
   }
-  if (!wasTransferring && _writing) {
+  if (wasIdle && isWriting()) {
     _scheduler->schedule(&_outputWordTime, wordsToCount(writeGapWords()) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
-  } else if (!wasTransferring && _reading) {
+  } else if (wasIdle && _transfer == TridentTransfer::READ_COUNT) {
     _scheduler->schedule(&_outputWordTime, wordsToCount(startBitGapWords()) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
-  } else if (wasWriting && !_writing) {
+  } else if (wasWriting && !isWriting()) {
     _scheduler->schedule(&_outputWordTime, wordsToCount(ECC_WORDS) * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
-  } else if (_writeStarted || (!_output.isEmpty() && !_outputHeld)) {
+  } else if (_transfer == TridentTransfer::WRITE_DATA || (!_output.isEmpty() && !_outputHeld)) {
     _scheduler->schedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
   }
   updateOutputWakeup();
@@ -226,17 +221,17 @@ int TridentController::wordsToTheFirstDataWord() const {
 }
 
 void TridentController::takeData(unsigned short word, long long skew) {
-  if (_reading) {
-    _readWords   = wordsWithinTheRecord(word - 1);
-    _readCounted = true;
+  if (_transfer == TridentTransfer::READ_COUNT) {
+    _readWords = wordsWithinTheRecord(word - 1);
+    _transfer  = TridentTransfer::READ_DATA;
     _readWordTime.connect(this);
     _scheduler->reschedule(&_readWordTime, wordsToTheFirstDataWord() * AltoTiming::clockTime(DISK_WORD_NANOSECONDS) - skew);
-  } else if (_writing && !_writeCounted) {
-    _writeWords   = wordsWithinTheRecord(word - 1);
-    _writeCounted = true;
-  } else if (_writing && !_writeStarted) {
+  } else if (_transfer == TridentTransfer::WRITE_COUNT) {
+    _writeWords = wordsWithinTheRecord(word - 1);
+    _transfer   = TridentTransfer::WRITE_START_BIT;
+  } else if (_transfer == TridentTransfer::WRITE_START_BIT) {
     takeStartBit(word);
-  } else if (_writeStarted) {
+  } else if (_transfer == TridentTransfer::WRITE_DATA) {
     writeWord(word);
   }
 }
@@ -247,17 +242,18 @@ int TridentController::wordsWithinTheRecord(int words) const {
 }
 
 void TridentController::takeStartBit(unsigned short word) {
-  _writeStarted = word == START_BIT;
-  if (_writeStarted && _writeWords <= 0) {
+  if (word != START_BIT) {
+    return;
+  }
+  _transfer = TridentTransfer::WRITE_DATA;
+  if (_writeWords <= 0) {
     endWrite();
   }
 }
 
 void TridentController::startWrite() {
-  _writing      = true;
-  _writeCounted = false;
-  _writeStarted = false;
-  _writeIndex   = 0;
+  _transfer   = TridentTransfer::WRITE_COUNT;
+  _writeIndex = 0;
 }
 
 void TridentController::writeWord(unsigned short word) {
@@ -272,9 +268,7 @@ void TridentController::writeWord(unsigned short word) {
 }
 
 void TridentController::endWrite() {
-  _writing      = false;
-  _writeCounted = false;
-  _writeStarted = false;
+  _transfer = TridentTransfer::NONE;
   _record++;
 }
 
@@ -337,8 +331,7 @@ void TridentController::executeControl(unsigned short tag) {
 }
 
 void TridentController::startRead() {
-  _reading       = true;
-  _readCounted   = false;
+  _transfer      = TridentTransfer::READ_COUNT;
   _readWords     = 0;
   _readIndex     = 0;
   _comparedWords = 0;
@@ -346,7 +339,7 @@ void TridentController::startRead() {
 }
 
 void TridentController::readWordTime(long long skew) {
-  if (!_reading) {
+  if (_transfer != TridentTransfer::READ_DATA) {
     return;
   }
   if (_readWords > 0) {
@@ -383,7 +376,7 @@ void TridentController::compare(unsigned short word) {
 }
 
 void TridentController::endRead() {
-  _reading = false;
+  _transfer = TridentTransfer::NONE;
   _record++;
   if (!_output.isEmpty() && !_outputHeld) {
     _scheduler->reschedule(&_outputWordTime, AltoTiming::clockTime(DISK_WORD_NANOSECONDS));
@@ -487,8 +480,7 @@ void TridentController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool("outputHeld", _outputHeld);
   writer->writeBool("waitingForSector", _waitingForSector);
   writer->writeBool("waitingForEmpty", _waitingForEmpty);
-  writer->writeBool("reading", _reading);
-  writer->writeBool("readCounted", _readCounted);
+  writer->writeInt("transfer", (int) _transfer);
   writer->writeInt("readWords", _readWords);
   writer->writeInt("readIndex", _readIndex);
   writer->writeInt("record", _record);
@@ -496,9 +488,6 @@ void TridentController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool("compareDone", _compareDone);
   writer->writeBool("inputLate", _inputLate);
   writer->writeBool("compareError", _compareError);
-  writer->writeBool("writing", _writing);
-  writer->writeBool("writeCounted", _writeCounted);
-  writer->writeBool("writeStarted", _writeStarted);
   writer->writeInt("writeWords", _writeWords);
   writer->writeInt("writeIndex", _writeIndex);
   writer->writeBool("outputLate", _outputLate);
@@ -523,8 +512,7 @@ void TridentController::restoreFrom(SnapshotReader* reader) {
   _outputHeld       = reader->readBool("outputHeld", _outputHeld);
   _waitingForSector = reader->readBool("waitingForSector", _waitingForSector);
   _waitingForEmpty  = reader->readBool("waitingForEmpty", _waitingForEmpty);
-  _reading          = reader->readBool("reading", _reading);
-  _readCounted      = reader->readBool("readCounted", _readCounted);
+  _transfer         = (TridentTransfer) reader->readInt("transfer", (int) _transfer);
   _readWords        = reader->readInt("readWords", _readWords);
   _readIndex        = reader->readInt("readIndex", _readIndex);
   _record           = reader->readInt("record", _record);
@@ -532,9 +520,6 @@ void TridentController::restoreFrom(SnapshotReader* reader) {
   _compareDone      = reader->readBool("compareDone", _compareDone);
   _inputLate        = reader->readBool("inputLate", _inputLate);
   _compareError     = reader->readBool("compareError", _compareError);
-  _writing          = reader->readBool("writing", _writing);
-  _writeCounted     = reader->readBool("writeCounted", _writeCounted);
-  _writeStarted     = reader->readBool("writeStarted", _writeStarted);
   _writeWords       = reader->readInt("writeWords", _writeWords);
   _writeIndex       = reader->readInt("writeIndex", _writeIndex);
   _outputLate       = reader->readBool("outputLate", _outputLate);
