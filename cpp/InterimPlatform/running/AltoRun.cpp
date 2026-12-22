@@ -3,12 +3,11 @@
 #include "ConsoleSessionHost.hpp"
 #include "HostAddress.hpp"
 #include "RunJSON.hpp"
-#include "RunPacks.hpp"
+#include "RunSession.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "network/BroadcastInterface.hpp"
 #include "network/PacketTrace.hpp"
 #include "network/UDPEncapsulation.hpp"
-#include "session/ControlRAMSize.hpp"
 #include "session/NoEthernetCable.hpp"
 #include "session/SystemName.hpp"
 
@@ -86,15 +85,12 @@ void AltoRun::runCabled(const Run& run, const std::string& restricted, int secon
 }
 
 void AltoRun::runFor(const Run& run, const std::string& restricted, int seconds, EthernetCable* cable, std::ostream& out) {
-  const AltoSystem&    system = SystemName::named(run.systemName());
-  const ROMFolderPROMs proms(restricted + ROM_FOLDER, system.promFolder());
-  const RunPacks       packs(run, restricted);
+  const ROMFolderPROMs proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder());
   ConsoleSessionHost   host(out);
-  InterimSession       session(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard(), &host);
-  packs.loadInto(&session);
-  session.plugIntoCable(cable);
-  runUntil(session, host.nowMillis() + seconds * MILLIS_IN_SECOND, host);
-  out << "ran " << session.cycles() << " cycles\n";
+  RunSession           running(run, &proms, restricted, &host);
+  running.session()->plugIntoCable(cable);
+  runUntil(*running.session(), host.nowMillis() + seconds * MILLIS_IN_SECOND, host);
+  out << "ran " << running.session()->cycles() << " cycles\n";
 }
 
 void AltoRun::runUntil(InterimSession& session, double endMillis, InterimSessionHost& host) {
