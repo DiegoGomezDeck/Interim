@@ -1,8 +1,10 @@
 #include "AltoSystem.hpp"
 
+#include "cpu/ConstantROM.hpp"
+
 
 int AltoSystem::proms() const {
-  return microcodePROMs().proms() + CONSTANT_PROMS;
+  return microcodePROMs().proms() + ConstantROM::PROMS;
 }
 
 std::string AltoSystem::prom(int index) const {

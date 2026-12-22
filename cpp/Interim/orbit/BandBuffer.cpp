@@ -20,7 +20,7 @@ unsigned short BandBuffer::readAndClear(int x, int word) {
 }
 
 void BandBuffer::setBit(int x, int y, bool bit) {
-  const int index = BandBuffer::index(x, y / WORD_BITS);
+  const int index = BandBuffer::index(x, y / Word16::BITS);
   const int mask  = LEFTMOST_BIT >> (y & BIT_IN_WORD);
   _words[index] = Word16::fromInt(bit ? _words[index] | mask : _words[index] & ~mask);
 }

@@ -13,9 +13,6 @@
 
 
 class AltoSystem {
-private:
-  static const int CONSTANT_PROMS = 4;
-
 public:
   virtual ~AltoSystem() {
   }

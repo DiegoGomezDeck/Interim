@@ -145,7 +145,7 @@ void OrbitController::dbcWidthSet(unsigned short word) {
 }
 
 void OrbitController::fontData(unsigned short word) {
-  int bit = BandBuffer::WORD_BITS - 1 - fontBit() % BandBuffer::WORD_BITS;
+  int bit = Word16::BITS - 1 - fontBit() % Word16::BITS;
   while (_iacs && bit >= 0) {
     merge(((word >> bit) & 1) != 0);
     bit--;
@@ -167,7 +167,7 @@ void OrbitController::merge(bool sourceBit) {
 }
 
 bool OrbitController::inkBit(int x, int y) const {
-  return ((_ink[x] >> (BandBuffer::WORD_BITS - 1 - y % BandBuffer::WORD_BITS)) & 1) != 0;
+  return ((_ink[x] >> (Word16::BITS - 1 - y % Word16::BITS)) & 1) != 0;
 }
 
 void OrbitController::ink(unsigned short word) {
@@ -233,11 +233,11 @@ int OrbitController::fontBit() const {
 }
 
 unsigned short OrbitController::deltaWC() const {
-  return Word16::fromInt(fontBit() / BandBuffer::WORD_BITS);
+  return Word16::fromInt(fontBit() / Word16::BITS);
 }
 
 unsigned short OrbitController::dbcWidthRead() const {
-  return Word16::fromInt((fontBit() % BandBuffer::WORD_BITS) << DBC_SHIFT | (_width & TWELVE_BITS));
+  return Word16::fromInt((fontBit() % Word16::BITS) << DBC_SHIFT | (_width & TWELVE_BITS));
 }
 
 void OrbitController::registerEvents() {

@@ -225,7 +225,7 @@ long long DiskController::wordNanoseconds() const {
 }
 
 long long DiskController::carryNanoseconds() const {
-  return wordNanoseconds() - wordNanoseconds() / WORD_BITS;
+  return wordNanoseconds() - wordNanoseconds() / Word16::BITS;
 }
 
 void DiskController::strobe() {

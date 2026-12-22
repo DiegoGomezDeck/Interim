@@ -3,14 +3,14 @@
 
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "words/Word16.hpp"
 
 
 class BandBuffer {
 public:
   static const int SCANLINES      = 16;
   static const int SCANLINE_WORDS = 256;
-  static const int WORD_BITS      = 16;
-  static const int SCANLINE_BITS  = SCANLINE_WORDS * WORD_BITS;
+  static const int SCANLINE_BITS  = SCANLINE_WORDS * Word16::BITS;
 
 private:
   static const int WORDS        = SCANLINES * SCANLINE_WORDS;

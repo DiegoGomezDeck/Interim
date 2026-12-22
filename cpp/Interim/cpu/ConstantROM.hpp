@@ -9,7 +9,6 @@
 class ConstantROM : public ConstantMemory {
 private:
   static const int          CONSTANTS    = 256;
-  static const int          PROMS        = 4;
   static const int          ADDRESS_BITS = 8;
   static const int          NIBBLE_BITS  = 4;
   static const unsigned int NIBBLE       = 0xFu;
@@ -23,6 +22,8 @@ private:
   static int promAddress(int address);
 
 public:
+  static const int PROMS = 4;
+
   explicit ConstantROM(const PROMImages* proms);
 
   ConstantROM(const PROMImages* proms, const ConstantPROMs* constantPROMs);

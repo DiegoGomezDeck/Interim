@@ -24,7 +24,6 @@
 
 class DiskController {
 private:
-  static const int            WORD_BITS           = 16;
   static const long long      STSKENA_NANOSECONDS = 2 * AltoTiming::NOMINAL_CYCLE_NANOSECONDS;
   static const long long      WAKEKWD_NANOSECONDS = AltoTiming::NOMINAL_CYCLE_NANOSECONDS;
   static const long long      WDALLOW_NANOSECONDS = 2 * AltoTiming::NOMINAL_CYCLE_NANOSECONDS;

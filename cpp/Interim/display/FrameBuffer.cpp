@@ -14,7 +14,7 @@ unsigned short FrameBuffer::word(int scanline, int word) const {
 }
 
 bool FrameBuffer::isBlack(int x, int y) const {
-  return (word(y, x / WORD_BITS) & Word16::shiftRight(LEFTMOST_BIT, x % WORD_BITS)) != 0;
+  return (word(y, x / Word16::BITS) & Word16::shiftRight(LEFTMOST_BIT, x % Word16::BITS)) != 0;
 }
 
 void FrameBuffer::drawWord(int scanline, int word, unsigned short black) {
@@ -27,11 +27,11 @@ void FrameBuffer::drawLowResWord(int scanline, int word, unsigned short black) {
 }
 
 void FrameBuffer::drawCursor(int scanline, int x, unsigned short cursor, bool inverse) {
-  const int word  = x / WORD_BITS;
-  const int shift = x % WORD_BITS;
+  const int word  = x / Word16::BITS;
+  const int shift = x % Word16::BITS;
   merge(scanline, word, Word16::shiftRight(cursor, shift), inverse);
   if (shift != 0 && word + 1 < SCANLINE_WORDS) {
-    merge(scanline, word + 1, Word16::shiftLeft(cursor, WORD_BITS - shift), inverse);
+    merge(scanline, word + 1, Word16::shiftLeft(cursor, Word16::BITS - shift), inverse);
   }
 }
 

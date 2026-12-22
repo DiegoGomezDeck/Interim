@@ -12,7 +12,6 @@ public:
   static const int SCANLINE_WORDS = 38;
 
 private:
-  static const int            WORD_BITS    = 16;
   static const int            WORDS        = HEIGHT * SCANLINE_WORDS;
   static const unsigned short BLACK        = 0177777;
   static const unsigned short LEFTMOST_BIT = 0100000;
