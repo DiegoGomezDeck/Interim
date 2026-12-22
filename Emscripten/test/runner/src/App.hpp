@@ -35,7 +35,6 @@ public:
   static const Rows        ABOVE_PROMPT;
   static const long long   EXECUTIVE_CYCLE          = 60000000;
   static const int         EXECUTIVE_TIMEOUT_MILLIS = 180000;
-  static const int         KEY_HOLD_MILLIS          = 100;
   static const int         STATUS_TIMEOUT_MILLIS    = 5000;
   static const int         ANSWER_MILLIS            = 2000;
 

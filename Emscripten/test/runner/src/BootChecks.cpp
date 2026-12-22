@@ -1,5 +1,6 @@
 #include "BootChecks.hpp"
 
+#include "AltoKeyboard.hpp"
 #include "Waiting.hpp"
 
 #include <algorithm>
@@ -294,7 +295,7 @@ int BootChecks::differingPointsOnceSettled(const App& app, const App::Rows& rows
   const auto start     = std::chrono::steady_clock::now();
   int        differing = differingPoints(app, rows, expectedRows);
   while (differing != 0 && std::chrono::steady_clock::now() - start < std::chrono::milliseconds(timeoutMillis)) {
-    app.page().waitForTimeout(App::KEY_HOLD_MILLIS);
+    app.page().waitForTimeout(AltoKeyboard::KEY_HOLD_MILLIS);
     differing = differingPoints(app, rows, expectedRows);
   }
   return differing;

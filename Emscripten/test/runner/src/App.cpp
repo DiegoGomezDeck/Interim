@@ -1,5 +1,6 @@
 #include "App.hpp"
 
+#include "AltoKeyboard.hpp"
 #include "Base64.hpp"
 #include "Waiting.hpp"
 
@@ -117,19 +118,11 @@ std::string App::pointAt(int x, int y) const {
 }
 
 void App::typeOnTheAlto(const std::vector<std::string>& codes) const {
-  for (const std::string& code : codes) {
-    _page->keyDown(code);
-    _page->waitForTimeout(KEY_HOLD_MILLIS);
-    _page->keyUp(code);
-  }
+  AltoKeyboard(*_page).type(codes);
 }
 
 void App::typeShifted(const std::string& code) const {
-  _page->keyDown("Shift");
-  _page->keyDown(code);
-  _page->waitForTimeout(KEY_HOLD_MILLIS);
-  _page->keyUp(code);
-  _page->keyUp("Shift");
+  AltoKeyboard(*_page).typeShifted(code);
 }
 
 void App::saveTheScreen(const std::string& file) const {
