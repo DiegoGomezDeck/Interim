@@ -65,7 +65,7 @@ static std::string writeSheet(const PrintedPage& page, const std::string& file) 
   return path;
 }
 
-TEST_CASE("The web's network-print room puts an Alto II on diag.dsk and a print server on spruce-server-1/-2, with an Orbit and a Dover, on the room's cable as stations 101 and 102: Empress 102'#/H SysGrp.memo on 101 sends the memo to Spruce Server on 102, whose Dover prints 2 sheets, the memo's 46 lines under its heading and Spruce's break page with its 12 bars; written to build/InterimTests/network-print-101.png, network-print-102.png and network-print-sheet-1.png and -2.png (Alto Subsystems, Empress)" * doctest::skip(LONG_SKIPPED)) {
+TEST_CASE("The web's network-print room puts an Alto II on diag.dsk and a print server on spruce-server-1/-2, with an Orbit and a Dover, on the room's cable as stations 101 and 102: Empress 102'#/H SysGrp.memo on 101 sends the memo to Spruce Server on 102, whose Dover prints 2 sheets, the memo's 46 lines under its heading and Spruce's break page with its 12 bars; written to build/InterimTests/network-print-101.png, network-print-102.png and network-print-sheet-1.png and -2.png (Alto Subsystems, Empress)" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room room = WebRooms::room("network-print.json");
   REQUIRE(room.size() == 2);
   REQUIRE(room.lanes().size() == 1);

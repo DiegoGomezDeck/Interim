@@ -32,4 +32,11 @@ longAcceptanceSuiteOfTheTests() {
 assertEquals "$(longAcceptanceSuiteOfTheTests)" "$(source "${TESTS_HOME}/../tasks.sh" && echo "${LONG_ACCEPTANCE_SUITE}")" \
    "the tasks start first the test cases of the long acceptance suite that LongAcceptanceTests::SUITE names"
 
+conditionalTestCasesOutOfTheLongSuite() {
+   grep -rh -e '^TEST_CASE(.*skip([A-Z_]*SKIPPED)' "${TESTS_SOURCES}/acceptance" | grep -v -F -e 'test_suite(LongAcceptanceTests::SUITE)' || true
+}
+
+assertEquals "" "$(conditionalTestCasesOutOfTheLongSuite)" \
+   "every test case that runs only with INTERIM_LONG_TESTS is in the long acceptance suite, so the tasks start it first"
+
 [ "${FAILURES}" -eq 0 ]
