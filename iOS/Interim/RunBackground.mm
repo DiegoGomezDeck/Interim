@@ -13,6 +13,10 @@ static const CGFloat FULL_COMPONENT = 255;
   return [UIColor colorWithRed:color.red() / FULL_COMPONENT green:color.green() / FULL_COMPONENT blue:color.blue() / FULL_COMPONENT alpha:1];
 }
 
++ (BOOL)showsImageOf:(const Run&)run inFolder:(const std::string&)folder {
+  return [self imageOf:run inFolder:folder] != nil;
+}
+
 + (UIColor*)pageColorOf:(const Run&)run inFolder:(const std::string&)folder {
   UIImage* image = [self isTiled:run] ? [self imageOf:run inFolder:folder] : nil;
   return image == nil ? [self colorOf:run] : [UIColor colorWithPatternImage:image];

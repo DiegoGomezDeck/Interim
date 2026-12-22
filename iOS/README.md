@@ -36,7 +36,7 @@ points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves shows the `backgroundImage` of the run, or its `backgroundColor` (see the web's README; `RunBackground`), and plain black when it does not say one or in a
+The room the screen leaves shows the `backgroundImage` of the run, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a thick rim on its inner edge, `EdgePanelView`), and plain black when it does not say one or in a
 room of several Altos, so that no dither blurs the edges of the Alto screen (the run list keeps the
 Smalltalk desktop, `DesktopDither`, and shows the row of a run on its `backgroundColor`, `RunBackground`). The right panel shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
 description and help, with the commands between backticks in a monospaced font, the packs in its drives, the `backgroundCredit` of its image, and how the

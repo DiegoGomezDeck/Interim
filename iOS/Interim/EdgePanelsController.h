@@ -23,6 +23,8 @@ enum class Edge;
 
 - (void)openAtEdge:(Edge)edge;
 
+- (void)makePanelsStandOut;
+
 - (void)layOutPanels;
 
 - (BOOL)swipeFrom:(CGPoint)start by:(CGPoint)move;

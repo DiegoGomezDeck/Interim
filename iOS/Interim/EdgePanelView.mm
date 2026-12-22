@@ -7,6 +7,8 @@
 
 static const CGFloat HANDLE_THICKNESS = 5;
 static const CGFloat HANDLE_LENGTH    = 44;
+static const CGFloat RIM_THICKNESS    = 5;
+static const CGFloat RIM_WHITE        = 0.45;
 static const CGFloat PANEL_WHITE      = 0.12;
 static const CGFloat OPAQUE           = 1;
 static const CGFloat OVERLAY_ALPHA    = 0.8;
@@ -28,10 +30,15 @@ static const CGFloat OVERLAY_ALPHA    = 0.8;
     _handle                     = [[UIView alloc] initWithFrame:CGRectZero];
     _handle.backgroundColor     = UIColor.systemGrayColor;
     _handle.layer.cornerRadius  = HANDLE_THICKNESS / 2;
+    _rim                        = [[UIView alloc] initWithFrame:CGRectZero];
+    _rim.backgroundColor        = [UIColor colorWithWhite:RIM_WHITE alpha:OPAQUE];
+    _rim.userInteractionEnabled = NO;
+    _rim.hidden                 = YES;
     self.backgroundColor        = self.panelColor;
     [_grip addSubview:_handle];
     [self addSubview:_grip];
     [self addSubview:_content];
+    [self addSubview:_rim];
   }
   return self;
 }
@@ -42,12 +49,32 @@ static const CGFloat OVERLAY_ALPHA    = 0.8;
   _grip.frame          = PageGeometry::cgRectOf(_panels->gripIn(_edge, bounds));
   _content.frame       = PageGeometry::cgRectOf(_panels->contentIn(_edge, bounds));
   _handle.frame        = [self handleIn:_grip.bounds];
+  _rim.frame           = [self rimIn:self.bounds];
   _handle.hidden       = _panels->isPinned(_edge);
   self.backgroundColor = self.panelColor;
 }
 
 - (UIColor*)panelColor {
   return [UIColor colorWithWhite:PANEL_WHITE alpha:_panels->isOverlay(_edge) ? OVERLAY_ALPHA : OPAQUE];
+}
+
+- (CGRect)rimIn:(CGRect)bounds {
+  CGRect rim;
+  CGRect rest;
+  CGRectDivide(bounds, &rim, &rest, RIM_THICKNESS, self.innerEdge);
+  return rim;
+}
+
+- (CGRectEdge)innerEdge {
+  switch (_edge) {
+    case Edge::BOTTOM:
+      return CGRectMinYEdge;
+    case Edge::LEFT:
+      return CGRectMaxXEdge;
+    case Edge::RIGHT:
+      return CGRectMinXEdge;
+  }
+  return CGRectMinXEdge;
 }
 
 - (CGRect)handleIn:(CGRect)grip {

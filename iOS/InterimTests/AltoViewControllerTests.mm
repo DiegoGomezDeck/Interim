@@ -3,6 +3,7 @@
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
 #import "AudioSinkSpy.hpp"
+#import "EdgePanelView.h"
 #import "EdgePanelsController.h"
 #import "FocusableMachineSpy.hpp"
 #import "InfoView.h"
@@ -197,6 +198,19 @@ static Run greenRun() {
   [_controller showBackgroundOf:runOnBackgroundImageThat("tile") inFolder:folderWithTheBackgroundImage()];
   XCTAssertNil([self imageBehindTheScreen]);
   XCTAssertTrue(CGColorGetPattern(_controller.view.backgroundColor.CGColor) != NULL);
+}
+
+- (void)testMakesThePanelsStandOutOverTheBackgroundImageOfItsRunFilledOrTiled {
+  for (const std::string& fit : { std::string("fill"), std::string("tile") }) {
+    [self setUp];
+    [_controller showBackgroundOf:runOnBackgroundImageThat(fit) inFolder:folderWithTheBackgroundImage()];
+    XCTAssertFalse(((EdgePanelView*) [_controller.panels panelAtEdge:Edge::RIGHT]).rim.hidden);
+  }
+}
+
+- (void)testLeavesThePanelsPlainOverABackgroundColor {
+  [_controller showBackgroundOf:greenRun() inFolder:"/nowhere"];
+  XCTAssertTrue(((EdgePanelView*) [_controller.panels panelAtEdge:Edge::RIGHT]).rim.hidden);
 }
 
 - (void)testShowsTheBackgroundColorAloneWhenTheImageOfItsRunIsMissing {

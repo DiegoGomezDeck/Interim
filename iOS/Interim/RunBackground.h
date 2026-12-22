@@ -8,6 +8,8 @@ class Run;
 
 + (UIColor*)colorOf:(const Run&)run;
 
++ (BOOL)showsImageOf:(const Run&)run inFolder:(const std::string&)folder;
+
 + (UIColor*)pageColorOf:(const Run&)run inFolder:(const std::string&)folder;
 
 + (UIImageView*)imageViewOf:(const Run&)run inFolder:(const std::string&)folder;

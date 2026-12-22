@@ -195,6 +195,9 @@ static NSString* stringOf(const std::string& text) {
     image.frame = self.view.bounds;
     [self.view insertSubview:image atIndex:0];
   }
+  if ([RunBackground showsImageOf:run inFolder:folder]) {
+    [_panels makePanelsStandOut];
+  }
 }
 
 - (void)withdrawTheCommands {
