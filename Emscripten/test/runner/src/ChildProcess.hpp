@@ -18,13 +18,18 @@ public:
   };
 
 private:
-  static const int NOT_STARTED = -1;
+  static const int NOT_STARTED         = -1;
+  static const int STOP_TIMEOUT_MILLIS = 5000;
 
   pid_t       _pid;
   int         _output;
   std::string _read;
 
   static bool isSetIn(const Environment& more, const std::string& variable);
+
+  bool hasEnded() const;
+
+  void stop() const;
 
   static pid_t spawn(const Command& command, const Environment& more, int output, bool errorToo);
 

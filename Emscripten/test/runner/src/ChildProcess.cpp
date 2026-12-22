@@ -1,5 +1,7 @@
 #include "ChildProcess.hpp"
 
+#include "Waiting.hpp"
+
 #include <fcntl.h>
 #include <signal.h>
 #include <spawn.h>
@@ -31,12 +33,24 @@ ChildProcess::ChildProcess(const Command& command, const Environment& more) :
 
 ChildProcess::~ChildProcess() {
   if (_pid != NOT_STARTED) {
-    kill(_pid, SIGTERM);
-    waitpid(_pid, nullptr, 0);
+    stop();
   }
   if (_output != NOT_STARTED) {
     ::close(_output);
   }
+}
+
+bool ChildProcess::hasEnded() const {
+  siginfo_t ended = {};
+  return waitid(P_PID, static_cast<id_t>(_pid), &ended, WEXITED | WNOHANG | WNOWAIT) == 0 && ended.si_pid == _pid;
+}
+
+void ChildProcess::stop() const {
+  const pid_t itsGroup = -_pid;
+  kill(itsGroup, SIGTERM);
+  Waiting::until([this]() { return hasEnded(); }, STOP_TIMEOUT_MILLIS);
+  kill(itsGroup, SIGKILL);
+  waitpid(_pid, nullptr, 0);
 }
 
 bool ChildProcess::isSetIn(const Environment& more, const std::string& variable) {
@@ -78,8 +92,13 @@ pid_t ChildProcess::spawn(const Command& command, const Environment& more, int o
   else {
     posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, "/dev/null", O_WRONLY, 0);
   }
+  posix_spawnattr_t attributes;
+  posix_spawnattr_init(&attributes);
+  posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP);
+  posix_spawnattr_setpgroup(&attributes, 0);
   pid_t     pid    = NOT_STARTED;
-  const int failed = posix_spawnp(&pid, arguments[0], &actions, nullptr, arguments.data(), variables.data());
+  const int failed = posix_spawnp(&pid, arguments[0], &actions, &attributes, arguments.data(), variables.data());
+  posix_spawnattr_destroy(&attributes);
   posix_spawn_file_actions_destroy(&actions);
   return failed == 0 ? pid : NOT_STARTED;
 }
