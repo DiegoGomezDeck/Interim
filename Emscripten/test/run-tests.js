@@ -1,7 +1,6 @@
 const { chromium } = require('playwright-core');
 const http = require('http');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { WebKitDriver } = require('./WebKitDriver');
@@ -18,10 +17,6 @@ const CONTENT_TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm':
 const RESOURCES_PATH = '/resources/';
 
 const PAGE_RESOURCES_PATH = '/app/restricted/';
-
-const APP_PAGE = '/app/alto.html';
-
-const XMSMALL_RUN = '?run=runs/xmsmall.json';
 
 const WEBKIT_PAGE = '/app/webkit.html';
 
@@ -135,131 +130,12 @@ function promFiles() {
   return PROMS.map(prom => path.join(PROMS_FOLDER, prom)).concat(DISPATCH_PROMS.map(prom => path.join(ROM_FOLDER, prom)));
 }
 
-function recordCompiledFunctions() {
-  window.interimCompiledFunctions = [];
-  const NativeFunction = Function;
-  window.Function = function(...parameterAndBody) {
-    window.interimCompiledFunctions.push({ parameters: parameterAndBody.slice(0, -1).join(','), body: parameterAndBody[parameterAndBody.length - 1] });
-    return NativeFunction(...parameterAndBody);
-  };
-  window.Function.prototype = NativeFunction.prototype;
-}
-
 function scriptAndArgument(initScript) {
   return Array.isArray(initScript) ? initScript : [initScript];
 }
 
-async function openApp(browser, origin, initScripts = [], query = XMSMALL_RUN, routes = []) {
-  const context = await browser.newContext({ viewport: { width: 1000, height: 1000 } });
-  const page = await context.newPage();
-  const log = watch(page);
-  for (const [url, handler] of routes) {
-    await page.route(url, handler);
-  }
-  for (const initScript of [recordCompiledFunctions].concat(initScripts)) {
-    await page.addInitScript(...scriptAndArgument(initScript));
-  }
-  await page.goto(origin + APP_PAGE + query);
-  await page.waitForFunction(() => window.interimReady === true);
-  return { context, page, log };
-}
-
-async function statusOnceSettled(page) {
-  await page.waitForFunction(() => !document.getElementById('altoStatus').textContent.startsWith('Fetching'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  return page.textContent('#altoStatus');
-}
-
-async function notFound(route) {
-  await route.fulfill({ status: 404 });
-}
-
-const WITHOUT_PROMS = ['**/ROM/AltoII/*', notFound];
-
 function servedRun(run) {
   return route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(run) });
-}
-
-async function openARunFromMyComputer(page, file) {
-  await page.evaluate(() => document.exitPointerLock());
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoOpenRun')]);
-  await chooser.setFiles(file);
-  return chooser;
-}
-
-function pageColor() {
-  return getComputedStyle(document.documentElement).backgroundColor;
-}
-
-async function pageColorAroundTheAltoOf(page, run) {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), run.name + '.json');
-  fs.writeFileSync(file, JSON.stringify(run));
-  await openARunFromMyComputer(page, file);
-  await page.waitForFunction(name => document.getElementById('altoRunTitle').textContent === name, run.name, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  return page.evaluate(pageColor);
-}
-
-const BACKGROUND_PATH = 'restricted/backgrounds/parc.png';
-
-function pageImage() {
-  const style  = getComputedStyle(document.getElementById('altoBackground'));
-  const screen = document.getElementById('altoScreen').getBoundingClientRect();
-  const credit = document.getElementById('altoBackgroundCredit');
-  return {
-    image: style.backgroundImage.replace(/^url\("(.*)"\)$/, '$1').replace(new URL('.', location.href).href, ''),
-    size: style.backgroundSize,
-    repeat: style.backgroundRepeat,
-    credit: credit.checkVisibility() ? credit.textContent : null,
-    behind: document.elementFromPoint(screen.left + 5, screen.top + 5).id === 'altoScreen'
-  };
-}
-
-async function pageImageAroundTheAltoOf(page, run) {
-  await pageColorAroundTheAltoOf(page, run);
-  return page.evaluate(pageImage);
-}
-
-async function testAppShowsTheBackgroundImageOfARun(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
-  await page.route('**/' + BACKGROUND_PATH, route => route.fulfill({ contentType: 'image/png', body: fs.readFileSync(path.join(buildDir, 'app', 'splash.png')) }));
-  await statusOnceSettled(page);
-  const filled = await pageImageAroundTheAltoOf(page, { name: 'filled', backgroundImage: BACKGROUND_PATH, backgroundCredit: 'PARC, 2006 <b>', drive0: null });
-  report.check('app: fills the page behind the Alto of a run with its backgroundImage, and says its backgroundCredit',
-        JSON.stringify(filled) === JSON.stringify({ image: BACKGROUND_PATH, size: 'cover', repeat: 'no-repeat', credit: 'PARC, 2006 <b>', behind: true }), JSON.stringify(filled));
-  const fitted = await pageImageAroundTheAltoOf(page, { name: 'fitted', backgroundImage: BACKGROUND_PATH, backgroundFit: 'fit', drive0: null });
-  report.check('app: shows a backgroundImage whole when its backgroundFit is fit',
-        fitted.image === BACKGROUND_PATH && fitted.size === 'contain' && fitted.repeat === 'no-repeat', JSON.stringify(fitted));
-  const tiled = await pageImageAroundTheAltoOf(page, { name: 'tiled', backgroundImage: BACKGROUND_PATH, backgroundFit: 'tile', drive0: null });
-  report.check('app: repeats a backgroundImage at its own size when its backgroundFit is tile',
-        tiled.image === BACKGROUND_PATH && tiled.size === 'auto' && tiled.repeat === 'repeat', JSON.stringify(tiled));
-  const plain = await pageImageAroundTheAltoOf(page, { name: 'plain', drive0: null });
-  report.check('app: shows no image nor credit for a run with no backgroundImage, also after one that has it',
-        plain.image === 'none' && plain.credit === null, JSON.stringify(plain));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-function panelBorders() {
-  return Array.from(new Set(Array.from(document.querySelectorAll('aside .panel, #altoActivity')).filter(panel => panel.checkVisibility()).map(panel => getComputedStyle(panel).borderWidth + ' ' + getComputedStyle(panel).borderColor)));
-}
-
-function screenCorners() {
-  return Array.from(new Set(Array.from(document.querySelectorAll('canvas')).map(canvas => getComputedStyle(canvas).borderRadius)));
-}
-
-async function testAppSetsThePanelsApartFromABackgroundImage(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
-  await page.route('**/' + BACKGROUND_PATH, route => route.fulfill({ contentType: 'image/png', body: fs.readFileSync(path.join(buildDir, 'app', 'splash.png')) }));
-  await statusOnceSettled(page);
-  const corners = await page.evaluate(screenCorners);
-  report.check('app: shows the screen of the Alto with square corners', JSON.stringify(corners) === JSON.stringify(['0px']), JSON.stringify(corners));
-  await pageColorAroundTheAltoOf(page, { name: 'photo', backgroundImage: BACKGROUND_PATH, drive0: null });
-  const onImage = await page.evaluate(panelBorders);
-  report.check('app: gives every panel a black border over a backgroundImage, as thick as the blue one of the screen in focus', JSON.stringify(onImage) === JSON.stringify(['2px rgb(0, 0, 0)']), JSON.stringify(onImage));
-  await pageColorAroundTheAltoOf(page, { name: 'plain', drive0: null });
-  const onPlain = await page.evaluate(panelBorders);
-  report.check('app: gives every panel its thin border with no backgroundImage, also after a run that has it', JSON.stringify(onPlain) === JSON.stringify(['1px rgb(46, 51, 59)']), JSON.stringify(onPlain));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 function contextOptionsOf(device) {
@@ -487,8 +363,6 @@ function longChecks(browser, origin) {
 
 function independentChecks(browser, origin, long) {
   return [
-    report => testAppShowsTheBackgroundImageOfARun(report, browser, origin),
-    report => testAppSetsThePanelsApartFromABackgroundImage(report, browser, origin),
     ...long,
     report => testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report, browser, origin),
     report => testRoomPageOffersTheRunOfTheFocusedAlto(report, browser, origin),

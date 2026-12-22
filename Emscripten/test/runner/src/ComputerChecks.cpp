@@ -25,6 +25,20 @@ const std::string              ComputerChecks::RECORD_THE_BANNER_WHEN_A_SCREENSH
   };
 })js";
 const std::string              ComputerChecks::PNG_SIGNATURE = std::string("\x89PNG\r\n\x1A\n", 8);
+const std::string              ComputerChecks::BACKGROUND_PATH  = "restricted/backgrounds/parc.png";
+const std::string              ComputerChecks::PAGE_IMAGE       = R"js(() => {
+  const style  = getComputedStyle(document.getElementById('altoBackground'));
+  const screen = document.getElementById('altoScreen').getBoundingClientRect();
+  const credit = document.getElementById('altoBackgroundCredit');
+  return {
+    image: style.backgroundImage.replace(/^url\("(.*)"\)$/, '$1').replace(new URL('.', location.href).href, ''),
+    size: style.backgroundSize,
+    repeat: style.backgroundRepeat,
+    credit: credit.checkVisibility() ? credit.textContent : null,
+    behind: document.elementFromPoint(screen.left + 5, screen.top + 5).id === 'altoScreen'
+  };
+})js";
+const std::string              ComputerChecks::PANEL_BORDERS    = "() => Array.from(new Set(Array.from(document.querySelectorAll('aside .panel, #altoActivity')).filter(panel => panel.checkVisibility()).map(panel => getComputedStyle(panel).borderWidth + ' ' + getComputedStyle(panel).borderColor)))";
 
 ComputerChecks::ComputerChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -36,6 +50,8 @@ void ComputerChecks::addTheRunsOpenedTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report); });
   checks.add([this](Report& report) { testAppSaysWhatIsWrongWithTheHostAddressOfARun(report); });
   checks.add([this](Report& report) { testAppShowsTheBackgroundColorOfARun(report); });
+  checks.add([this](Report& report) { testAppShowsTheBackgroundImageOfARun(report); });
+  checks.add([this](Report& report) { testAppSetsThePanelsApartFromABackgroundImage(report); });
   checks.add([this](Report& report) { testAppRefusesARunOnTheUDPCable(report); });
   checks.add([this](Report& report) { testAppStartsTheAltoWithItsWholeRun(report); });
 }
@@ -46,6 +62,11 @@ void ComputerChecks::addTheBootsTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppDownloadsThePackOfADrive(report); });
   checks.add([this](Report& report) { testAppDownloadsAScreenshotNamedAfterTheRun(report); });
   checks.add([this](Report& report) { testAppOpensARunFromTheUsersComputer(report); });
+}
+
+App ComputerChecks::openAppWithTheBackgroundImage() const {
+  const std::string splash = TestSite::readFile(_tests.build().app("splash.png"));
+  return App(_tests, "", App::withoutPROMs({ { "**/" + BACKGROUND_PATH, Route::fulfill(200, "image/png", splash) } }));
 }
 
 Page::FileChooser ComputerChecks::openARunFromMyComputer(const App& app, const std::string& file) {
@@ -59,6 +80,15 @@ JSON ComputerChecks::pageColorAroundTheAltoOf(const App& app, const JSON& run) {
   openARunFromMyComputer(app, folder.write(name + ".json", run.stringify()));
   app.page().waitedForFunction("name => document.getElementById('altoRunTitle').textContent === name", name, App::STATUS_TIMEOUT_MILLIS);
   return app.page().evaluate("() => getComputedStyle(document.documentElement).backgroundColor");
+}
+
+JSON ComputerChecks::pageImageAroundTheAltoOf(const App& app, const JSON& run) {
+  pageColorAroundTheAltoOf(app, run);
+  return app.page().evaluate(PAGE_IMAGE);
+}
+
+bool ComputerChecks::showsTheBackgroundImage(const JSON& shown, const std::string& size, const std::string& repeat) {
+  return shown["image"] == JSON(BACKGROUND_PATH) && shown["size"] == JSON(size) && shown["repeat"] == JSON(repeat);
 }
 
 JSON ComputerChecks::runStarted(const App& app, const JSON& run) {
@@ -134,6 +164,35 @@ void ComputerChecks::testAppShowsTheBackgroundColorOfARun(Report& report) const 
   report.check("app: shows the backgroundColor of a run around its Alto", green == JSON("rgb(36, 72, 62)"), green.stringify());
   const JSON plain = pageColorAroundTheAltoOf(app, JSON::parse(R"json({"name":"plain","drive0":null})json"));
   report.check("app: shows black around the Alto of a run with no backgroundColor, also after one that has it", plain == JSON("rgb(0, 0, 0)"), plain.stringify());
+  app.checkNoPageErrors(report);
+}
+
+void ComputerChecks::testAppShowsTheBackgroundImageOfARun(Report& report) const {
+  const App app = openAppWithTheBackgroundImage();
+  app.statusOnceSettled();
+  const JSON filled = pageImageAroundTheAltoOf(app, JSON::object({ { "name", "filled" }, { "backgroundImage", BACKGROUND_PATH }, { "backgroundCredit", "PARC, 2006 <b>" }, { "drive0", JSON() } }));
+  report.check("app: fills the page behind the Alto of a run with its backgroundImage, and says its backgroundCredit",
+               showsTheBackgroundImage(filled, "cover", "no-repeat") && filled["credit"] == JSON("PARC, 2006 <b>") && filled["behind"] == JSON(true), filled.stringify());
+  const JSON fitted = pageImageAroundTheAltoOf(app, JSON::object({ { "name", "fitted" }, { "backgroundImage", BACKGROUND_PATH }, { "backgroundFit", "fit" }, { "drive0", JSON() } }));
+  report.check("app: shows a backgroundImage whole when its backgroundFit is fit", showsTheBackgroundImage(fitted, "contain", "no-repeat"), fitted.stringify());
+  const JSON tiled = pageImageAroundTheAltoOf(app, JSON::object({ { "name", "tiled" }, { "backgroundImage", BACKGROUND_PATH }, { "backgroundFit", "tile" }, { "drive0", JSON() } }));
+  report.check("app: repeats a backgroundImage at its own size when its backgroundFit is tile", showsTheBackgroundImage(tiled, "auto", "repeat"), tiled.stringify());
+  const JSON plain = pageImageAroundTheAltoOf(app, JSON::object({ { "name", "plain" }, { "drive0", JSON() } }));
+  report.check("app: shows no image nor credit for a run with no backgroundImage, also after one that has it", plain["image"] == JSON("none") && plain["credit"].isNull(), plain.stringify());
+  app.checkNoPageErrors(report);
+}
+
+void ComputerChecks::testAppSetsThePanelsApartFromABackgroundImage(Report& report) const {
+  const App app = openAppWithTheBackgroundImage();
+  app.statusOnceSettled();
+  const JSON corners = app.page().evaluate(App::SCREEN_CORNERS);
+  report.check("app: shows the screen of the Alto with square corners", corners.stringify() == R"json(["0px"])json", corners.stringify());
+  pageColorAroundTheAltoOf(app, JSON::object({ { "name", "photo" }, { "backgroundImage", BACKGROUND_PATH }, { "drive0", JSON() } }));
+  const JSON onImage = app.page().evaluate(PANEL_BORDERS);
+  report.check("app: gives every panel a black border over a backgroundImage, as thick as the blue one of the screen in focus", onImage.stringify() == R"json(["2px rgb(0, 0, 0)"])json", onImage.stringify());
+  pageColorAroundTheAltoOf(app, JSON::object({ { "name", "plain" }, { "drive0", JSON() } }));
+  const JSON onPlain = app.page().evaluate(PANEL_BORDERS);
+  report.check("app: gives every panel its thin border with no backgroundImage, also after a run that has it", onPlain.stringify() == R"json(["1px rgb(46, 51, 59)"])json", onPlain.stringify());
   app.checkNoPageErrors(report);
 }
 
