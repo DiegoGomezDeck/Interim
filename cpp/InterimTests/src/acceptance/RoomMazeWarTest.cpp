@@ -1,7 +1,5 @@
 #include "doctest.h"
 
-#include "Room.hpp"
-#include "RoomLane.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
@@ -27,13 +25,7 @@ static const ScreenArea OPPONENT_IN_THE_CORRIDOR = { 280, 276, 32, 34 };
 static const ScreenArea PLAYERS_AND_SCORES       = { 170, 572, 200, 24 };
 
 TEST_CASE("The web's network-maze-war room puts two Alto IIs on allgames.dsk on the room's cable as stations 101 and 102: MazeWar 2.0 on both, Alice starts a game on 101 and Bob on 102 joins it, both screens list the two players; Bob goes forward twice and turns back, and each one sees the other's eye in the corridor; Alice shoots, and both screens list the new score, ink for ink; written to build/InterimTests/network-maze-war-101.png and network-maze-war-102.png" * doctest::skip(WITHOUT_ALLGAMES_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const Room room = WebRooms::room("network-maze-war.json");
-  REQUIRE(room.size() == 2);
-  REQUIRE(room.lanes().size() == 1);
-  REQUIRE(room.lanes()[0].isOnTheRoomCable());
-  CHECK(room.machine(0).run().hostAddress() == 0101);
-  CHECK(room.machine(1).run().hostAddress() == 0102);
-  CabledRoomRun  roomRun(room);
+  CabledRoomRun  roomRun(WebRooms::twoStationsOnTheCable("network-maze-war.json"));
   CabledStation& alice = roomRun.station(0);
   CabledStation& bob   = roomRun.station(1);
   roomRun.runUntil(EXECUTIVE_CYCLE);

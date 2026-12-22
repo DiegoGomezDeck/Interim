@@ -31,7 +31,7 @@ void LaurelUser::remove(int x, int y) {
 }
 
 void LaurelUser::click(MouseButton button, int x, int y) {
-  _alto->moveMouseTo(x, y);
+  _alto->moveMouseTo({ x, y });
   _roomRun->runFor(CLICK_CYCLES);
   _alto->press(button);
   _roomRun->runFor(CLICK_CYCLES);

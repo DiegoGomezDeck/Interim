@@ -4,6 +4,7 @@
 #include "Run.hpp"
 #include "acceptance/QuietSessionHost.hpp"
 #include "acceptance/ScreenArea.hpp"
+#include "acceptance/ScreenPoint.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
@@ -31,7 +32,7 @@ public:
 
   void type(const std::string& text);
 
-  void moveMouseTo(int x, int y);
+  void moveMouseTo(const ScreenPoint& point);
 
   void press(MouseButton button);
 

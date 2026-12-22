@@ -1,7 +1,5 @@
 #include "doctest.h"
 
-#include "Room.hpp"
-#include "RoomLane.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
@@ -9,6 +7,7 @@
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/PackFileWords.hpp"
 #include "acceptance/ScreenArea.hpp"
+#include "acceptance/ScreenPoint.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "input/AltoKey.hpp"
 #include "input/MouseButton.hpp"
@@ -35,8 +34,10 @@ static const int       PICTURE_HEADER_WORDS = 3;
 static const int       SCREEN_TOP           = 2;
 static const int       CURSOR_ROWS          = 16;
 
+static const ScreenPoint CLASSES_PANE = { 300, 380 };
+
 static void clickOnTheClassesPane(CabledRoomRun* roomRun, CabledStation* smalltalk) {
-  smalltalk->moveMouseTo(300, 380);
+  smalltalk->moveMouseTo(CLASSES_PANE);
   roomRun->runFor(MOUSE_CYCLES);
   smalltalk->click(MouseButton::RED);
   roomRun->runFor(CLICK_CYCLES);
@@ -72,13 +73,7 @@ static std::string inkBelowTheCursor(const std::vector<unsigned short>& picture)
 }
 
 TEST_CASE("The web's network-smalltalk-ftp room puts Smalltalk-76 on xmst76.dsk44 and an FTP server on st76.dsk on the room's cable as stations 101 and 102: FtpDirectory, asked by a doit on 101 to retrieve elf.pic from 102#, saves Smalltalk, has Ftp fetch the file over the cable and resumes Smalltalk, and 101 has it, word for word; then BitRect new filin: 'elf'; show. draws it, ink for ink; written to build/InterimTests/network-smalltalk-ftp-101.png and network-smalltalk-ftp-102.png (Smalltalk-76, FtpDirectory, UserView quitThen:)" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const Room room = WebRooms::room("network-smalltalk-ftp.json");
-  REQUIRE(room.size() == 2);
-  REQUIRE(room.lanes().size() == 1);
-  REQUIRE(room.lanes()[0].isOnTheRoomCable());
-  CHECK(room.machine(0).run().hostAddress() == 0101);
-  CHECK(room.machine(1).run().hostAddress() == 0102);
-  CabledRoomRun  roomRun(room);
+  CabledRoomRun  roomRun(WebRooms::twoStationsOnTheCable("network-smalltalk-ftp.json"));
   CabledStation& smalltalk = roomRun.station(0);
   CabledStation& server    = roomRun.station(1);
   CHECK(PackFileWords::of(smalltalk.pack(), "elf.pic").empty());

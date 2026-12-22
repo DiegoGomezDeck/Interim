@@ -1,7 +1,5 @@
 #include "doctest.h"
 
-#include "Room.hpp"
-#include "RoomLane.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
@@ -28,13 +26,7 @@ static const ScreenArea MESSAGE_FROM_THE_TERRAN  = { 138, 274, 80, 10 };
 static const ScreenArea MESSAGE_FROM_THE_KLINGON = { 144, 274, 80, 10 };
 
 TEST_CASE("The web's network-trek room puts two Alto IIs on allgames.dsk on the room's cable as stations 101 and 102: Trek/B on 101 and Trek/KB on 102 start a Terran and a Klingon in the stellar system Sol of one galaxy, each short range scan shows both ships, and the message typed on each one reaches the other's communications area, ink for ink; written to build/InterimTests/network-trek-101.png and network-trek-102.png (Documentation for Trek 2.1, Starting the Game, Communications)" * doctest::skip(WITHOUT_ALLGAMES_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
-  const Room room = WebRooms::room("network-trek.json");
-  REQUIRE(room.size() == 2);
-  REQUIRE(room.lanes().size() == 1);
-  REQUIRE(room.lanes()[0].isOnTheRoomCable());
-  CHECK(room.machine(0).run().hostAddress() == 0101);
-  CHECK(room.machine(1).run().hostAddress() == 0102);
-  CabledRoomRun  roomRun(room);
+  CabledRoomRun  roomRun(WebRooms::twoStationsOnTheCable("network-trek.json"));
   CabledStation& terran  = roomRun.station(0);
   CabledStation& klingon = roomRun.station(1);
   roomRun.runUntil(EXECUTIVE_CYCLE);

@@ -11,6 +11,8 @@ class WebRooms {
 public:
   static Room room(const std::string& file);
 
+  static Room twoStationsOnTheCable(const std::string& file);
+
   static std::string typedBy(const RoomMachine& machine, const std::string& label);
 
 };

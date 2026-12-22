@@ -8,6 +8,7 @@
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/GatewayOperator.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
+#include "acceptance/ScreenPoint.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "input/MouseButton.hpp"
 #include "screen/ALFont.hpp"
@@ -29,6 +30,10 @@ static const long long WINDOW_CYCLES      = 30000000;
 static const long long MOUSE_CYCLES       = 2000000;
 static const long long SET_TIME_CYCLES    = 50000000;
 
+static const ScreenPoint INACTIVE_MENU    = { 50, 400 };
+static const ScreenPoint TIME_SERVER_ITEM = { 60, 293 };
+static const ScreenPoint USE_CURRENT      = { 65, 232 };
+
 static void setTheDate(CabledRoomRun* roomRun, CabledStation* gateway) {
   gateway->type("SetTime/mz\r");
   roomRun->runFor(DATE_CYCLES);
@@ -38,22 +43,22 @@ static void setTheDate(CabledRoomRun* roomRun, CabledStation* gateway) {
   roomRun->runFor(SET_CYCLES);
 }
 
-static void moveMouseTo(CabledRoomRun* roomRun, CabledStation* gateway, int x, int y) {
-  gateway->moveMouseTo(x, y);
+static void moveMouseTo(CabledRoomRun* roomRun, CabledStation* gateway, const ScreenPoint& point) {
+  gateway->moveMouseTo(point);
   roomRun->runFor(MOUSE_CYCLES);
 }
 
 static void chooseTimeServerInTheInactiveMenu(CabledRoomRun* roomRun, CabledStation* gateway) {
-  moveMouseTo(roomRun, gateway, 50, 400);
+  moveMouseTo(roomRun, gateway, INACTIVE_MENU);
   gateway->press(MouseButton::YELLOW);
   roomRun->runFor(MENU_CYCLES);
-  moveMouseTo(roomRun, gateway, 60, 293);
+  moveMouseTo(roomRun, gateway, TIME_SERVER_ITEM);
   gateway->release(MouseButton::YELLOW);
   roomRun->runFor(WINDOW_CYCLES);
 }
 
 static void clickUseCurrent(CabledRoomRun* roomRun, CabledStation* gateway) {
-  moveMouseTo(roomRun, gateway, 65, 232);
+  moveMouseTo(roomRun, gateway, USE_CURRENT);
   gateway->press(MouseButton::RED);
   roomRun->runFor(MOUSE_CYCLES);
   gateway->release(MouseButton::RED);

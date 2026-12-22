@@ -24,9 +24,9 @@ void CabledStation::type(const std::string& text) {
   session()->input()->paste(text);
 }
 
-void CabledStation::moveMouseTo(int x, int y) {
+void CabledStation::moveMouseTo(const ScreenPoint& point) {
   const MouseLocation mouse(&session()->machine()->mainMemory());
-  session()->input()->mouseMoved(x - mouse.x(), y - mouse.y());
+  session()->input()->mouseMoved(point.x - mouse.x(), point.y - mouse.y());
 }
 
 void CabledStation::press(MouseButton button) {
