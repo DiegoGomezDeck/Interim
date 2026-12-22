@@ -2,18 +2,17 @@
 #define InterimSessionHost_hpp
 
 #include "activity/AltoHardwareActivity.hpp"
+#include "session/MillisClock.hpp"
 #include "session/PrintTrayListener.hpp"
 #include "session/Speed.hpp"
 
 #include <string>
 
 
-class InterimSessionHost : public PrintTrayListener {
+class InterimSessionHost : public MillisClock, public PrintTrayListener {
 public:
   virtual ~InterimSessionHost() {
   }
-
-  virtual double nowMillis() = 0;
 
   virtual void showFrame() = 0;
 
