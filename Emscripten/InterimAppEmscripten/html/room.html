@@ -60,7 +60,8 @@
       .altoCard .machine, .altoCard .help { color: var(--muted); }
       .altoCard .help { margin-top: 8px; }
       .altoCard .help summary { cursor: pointer; }
-      .altoCard .speed { font-variant-numeric: tabular-nums; }
+      .altoCard .speed { display: block; font-variant-numeric: tabular-nums; }
+      .altoCard .speed::before { content: "\200b"; }
       .altoCard .speed.slow { color: var(--danger); }
       .altoCard .close { position: absolute; top: 4px; right: 4px; justify-content: center; width: 28px; min-height: 28px; padding: 0; border: 0; background: none; }
       .altoCard .type { display: flex; flex-wrap: wrap; gap: 2px 8px; width: 100%; min-height: 0; margin-bottom: 4px; padding: 5px 10px; text-align: start; }

@@ -36,6 +36,7 @@ private:
   static const std::string HELPED_ROOM;
   static const std::string OPEN_CARDS;
   static const std::string WIDTHS_WHILE_THE_FOCUS_GOES_TO;
+  static const std::string COMMAND_TOPS_AS_THE_SPEED_SHOWS;
   static const std::string RECORD_INPUT_TO_THE_WORKERS;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
   static const int         NOT_FOCUSED                = -1;
@@ -92,6 +93,8 @@ private:
   void testRoomPageMovesTheAltosWhenTheFocusChanges(Report& report) const;
 
   void testRoomPageKeepsTheInputOnTitlesAndCardsFromTheAlto(Report& report) const;
+
+  void testRoomPageKeepsTheCommandsOfACardStillWhenItsSpeedShows(Report& report) const;
 
   void testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) const;
 

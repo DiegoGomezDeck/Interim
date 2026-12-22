@@ -123,6 +123,13 @@ const std::string RoomChecks::WIDTHS_WHILE_THE_FOCUS_GOES_TO     = R"js(async ma
   }
   return widths;
 })js";
+const std::string RoomChecks::COMMAND_TOPS_AS_THE_SPEED_SHOWS    = R"js(() => {
+  const topAt = text => {
+    Module.onAltoSpeed(1, text, false);
+    return document.querySelector('#altoCard1 button.type').getBoundingClientRect().top;
+  };
+  return [topAt(''), topAt('5.9 Mcycles/s · 1.00× real time')];
+})js";
 const std::string RoomChecks::RECORD_INPUT_TO_THE_WORKERS        = R"js(() => {
   window.interimInput = [];
   const NativeWorker = window.Worker;
@@ -205,6 +212,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageGoesAStopWithEachPinchOnTheTrackpad(report); });
   checks.add([this](Report& report) { testRoomPageMovesTheAltosWhenTheFocusChanges(report); });
   checks.add([this](Report& report) { testRoomPageKeepsTheInputOnTitlesAndCardsFromTheAlto(report); });
+  checks.add([this](Report& report) { testRoomPageKeepsTheCommandsOfACardStillWhenItsSpeedShows(report); });
   checks.add([this](Report& report) { testRoomPageRunsTheAltosOnItsCableInOneWorker(report); });
   checks.add([this](Report& report) { testRoomPageStartsARunAsOneFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheOverviewInARoomOfTwo(report); });
@@ -929,6 +937,18 @@ void RoomChecks::testRoomPageMovesTheAltosWhenTheFocusChanges(Report& report) co
     report.check(motion ? "room: the Alto that takes the focus grows to its new place step by step" : "room: with reduced motion asked of the browser, the Alto that takes the focus shows at its new place at once", last > first && between == motion, widths.stringify());
     room.checkNoPageErrors(report);
   }
+}
+
+void RoomChecks::testRoomPageKeepsTheCommandsOfACardStillWhenItsSpeedShows(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the commands of a card stay still when its speed shows")) {
+    return;
+  }
+  const Room room(_tests);
+  room.statusOnceSettled();
+  room.page().click("#altoTitle1 .name");
+  const JSON tops = room.page().evaluate(COMMAND_TOPS_AS_THE_SPEED_SHOWS);
+  report.check("room: the commands of an Alto's card stay where they are when its speed shows, under the finger or the pointer about to press one", tops[0] == tops[1], tops.stringify());
+  room.checkNoPageErrors(report);
 }
 
 void RoomChecks::testRoomPageKeepsTheInputOnTitlesAndCardsFromTheAlto(Report& report) const {
