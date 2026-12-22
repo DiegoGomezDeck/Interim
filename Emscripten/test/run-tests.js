@@ -31,31 +31,6 @@ const ANSWER_MILLIS = 2000;
 
 const STATUS_TIMEOUT_MILLIS = 5000;
 
-const REAL_CYCLES_PER_SECOND = 29.4e6 / 5;
-
-const REAL_TIME_WARM_UP_MILLIS = 1000;
-
-const REAL_TIME_MEASURE_MILLIS = 2000;
-
-const DEBUG_BUILD = path.basename(path.resolve(buildDir)) === 'debug';
-
-const REAL_TIME_RATIOS = DEBUG_BUILD ? { lowest: 0, highest: 1.05, pace: 'no faster than real time (a debug build cannot keep up)' }
-                                     : { lowest: 0.85, highest: 1.05, pace: 'at real time' };
-
-const DISPLAY_REFRESH_RATES = [30, 60, 144, 240];
-
-const BROWSER_REFRESH_RATE = 60;
-
-const SPEED_TEXT = /^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$/;
-
-const SHOWN_RATIO = /(\d+\.\d\d)× real time/;
-
-const LIGHT_RED = 'rgb(255, 102, 102)';
-
-const SLOW_DISPLAY_HERTZ = 10;
-
-const SLOW_SPEED_TIMEOUT_MILLIS = 5000;
-
 const CONCURRENT_CHECKS = Number(process.env.INTERIM_CONCURRENT_CHECKS) || 4;
 
 const RESOURCES = process.env.INTERIM_RESOURCES || path.join(__dirname, '..', '..', 'resources');
@@ -535,118 +510,12 @@ async function testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report, browser, 
   await context.close();
 }
 
-const SMALLTALKS_ROOM = '?room=rooms/smalltalks.json';
-
-const ROOM_WARM_UP_MILLIS = 10000;
-
-const ROOM_SPEED_MILLIS = 10000;
-
-function roomRunsPresent(file) {
-  const room = JSON.parse(fs.readFileSync(path.join(buildDir, 'app', 'rooms', file), 'utf8'));
-  return room.machines.every(machine => {
-    const run = JSON.parse(fs.readFileSync(path.join(buildDir, 'app', 'runs', machine.run + '.json'), 'utf8'));
-    return fs.existsSync(path.join(RESOURCES, 'restricted', run.drive0));
-  }) && altoIResourcesPresent() && resourcesPresent();
-}
-
-async function testRoomPageRunsEveryAltoAtRealTime(report, browser, origin) {
-  if (!roomRunsPresent('smalltalks.json')) {
-    report.log('SKIP room: every Alto of the smalltalks room runs at real time (a pack or PROM of its runs is missing in ' + RESOURCES + '/restricted)');
-    return;
-  }
-  const { context, page, log } = await openRoom(browser, origin, SMALLTALKS_ROOM);
-  await roomStatusOnceSettled(page);
-  await page.waitForTimeout(ROOM_WARM_UP_MILLIS);
-  const before = { at: Date.now(), cycles: await roomCycles(page) };
-  await page.waitForTimeout(ROOM_SPEED_MILLIS);
-  const after  = { at: Date.now(), cycles: await roomCycles(page) };
-  const speeds = after.cycles.map((cycles, machine) => Math.round((cycles - before.cycles[machine]) / ((after.at - before.at) / 1000) / REAL_CYCLES_PER_SECOND * 100) / 100);
-  report.check('room: each of the three Altos of the smalltalks room, each in its Worker, runs ' + REAL_TIME_RATIOS.pace + ', ' + REAL_TIME_RATIOS.lowest + '..' + REAL_TIME_RATIOS.highest + '× an Alto\'s 5.88 M cycles/s, as one Alto alone does',
-        speeds.length === 3 && speeds.every(speed => speed >= REAL_TIME_RATIOS.lowest && speed <= REAL_TIME_RATIOS.highest), JSON.stringify(speeds));
-  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-const TWO_STATIONS_ROOM = '?room=rooms/two-stations.json';
-
-async function testRoomPageRunsItsCableLaneAsOne(report, browser, origin) {
-  if (!roomRunsPresent('two-stations.json')) {
-    report.log('SKIP room: the speed of the two Altos on the cable of the two-stations room (no PROMs or diag.dsk in ' + RESOURCES + '/restricted)');
-    return;
-  }
-  const { context, page, log } = await openRoom(browser, origin, TWO_STATIONS_ROOM);
-  await roomStatusOnceSettled(page);
-  await page.waitForTimeout(ROOM_WARM_UP_MILLIS);
-  const before = { at: Date.now(), cycles: await roomCycles(page) };
-  await page.waitForTimeout(ROOM_SPEED_MILLIS);
-  const after  = { at: Date.now(), cycles: await roomCycles(page) };
-  const speeds = after.cycles.map((cycles, machine) => Math.round((cycles - before.cycles[machine]) / ((after.at - before.at) / 1000) / REAL_CYCLES_PER_SECOND * 100) / 100);
-  report.log('INFO room: the two Altos on the cable of the two-stations room, one Worker, turns of one cycle, run ' + speeds.join('× and ') + '× real time');
-  report.check('room: the two Altos on the cable of the two-stations room run as one lane, at one speed', speeds.length === 2 && speeds[0] > 0 && speeds[0] === speeds[1], JSON.stringify(speeds));
-  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 function altoIResourcesPresent() {
   return ALTO_I_PROMS.every(prom => fs.existsSync(path.join(ALTO_I_PROMS_FOLDER, prom))) && fs.existsSync(path.join(ROM_FOLDER, 'ACSOURCE.NEW')) && fs.existsSync(MUSIC);
 }
 
 function resourcesPresent() {
   return promFiles().every(file => fs.existsSync(file)) && fs.existsSync(XMSMALL);
-}
-
-async function shownSpeed(page) {
-  return page.evaluate(pattern => {
-    const element = document.getElementById('altoSpeed');
-    const ratio   = element.textContent.match(new RegExp(pattern));
-    return { text: element.textContent, ratio: ratio === null ? null : Number(ratio[1]), colour: getComputedStyle(element).color };
-  }, SHOWN_RATIO.source);
-}
-
-async function testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: shows its speed in red below real time (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [[refreshAt, SLOW_DISPLAY_HERTZ]]);
-  await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SLOW_SPEED_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = await shownSpeed(page);
-  report.check('app: shows its speed in red when it runs below real time, as on a ' + SLOW_DISPLAY_HERTZ + ' Hz display, where a frame runs at most 50 ms of cycles', shown.ratio !== null && shown.ratio < 1 && shown.colour === LIGHT_RED, JSON.stringify(shown));
-  await page.screenshot({ path: path.join(buildDir, 'speed-red.png'), fullPage: true });
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-function refreshAt(hertz) {
-  const refreshMillis = 1000 / hertz;
-  window.requestAnimationFrame = callback => {
-    const nowMillis = performance.now();
-    setTimeout(() => callback(performance.now()), (Math.floor(nowMillis / refreshMillis) + 1) * refreshMillis - nowMillis);
-  };
-}
-
-async function cyclesPerSecond(page, millis) {
-  return page.evaluate(async millis => {
-    const startCycles = Module.altoCycles();
-    const startMillis = performance.now();
-    await new Promise(resolve => setTimeout(resolve, millis));
-    return (Module.altoCycles() - startCycles) * 1000 / (performance.now() - startMillis);
-  }, millis);
-}
-
-async function testAppRunsAtRealTime(report, browser, origin, hertz) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: runs xmsmall.dsk ' + REAL_TIME_RATIOS.pace + ' on a ' + hertz + ' Hz display (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, hertz === BROWSER_REFRESH_RATE ? [] : [[refreshAt, hertz]]);
-  await page.waitForTimeout(REAL_TIME_WARM_UP_MILLIS);
-  const ratio = await cyclesPerSecond(page, REAL_TIME_MEASURE_MILLIS) / REAL_CYCLES_PER_SECOND;
-  const halt = await page.evaluate(() => window.interimHalt);
-  report.check('app: runs xmsmall.dsk ' + REAL_TIME_RATIOS.pace + ' on a ' + hertz + ' Hz display, ' + REAL_TIME_RATIOS.lowest + '..' + REAL_TIME_RATIOS.highest + '× an Alto\'s 5.88 M cycles/s, with no halt',
-        ratio >= REAL_TIME_RATIOS.lowest && ratio <= REAL_TIME_RATIOS.highest && halt === undefined, JSON.stringify({ ratio: Number(ratio.toFixed(3)), halt }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 function launchOptions() {
@@ -672,10 +541,6 @@ function independentChecks(browser, origin, long) {
 
 function speedChecks(browser, origin) {
   return [
-    ...DISPLAY_REFRESH_RATES.map(hertz => report => testAppRunsAtRealTime(report, browser, origin, hertz)),
-    report => testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin),
-    report => testRoomPageRunsEveryAltoAtRealTime(report, browser, origin),
-    report => testRoomPageRunsItsCableLaneAsOne(report, browser, origin)
   ];
 }
 

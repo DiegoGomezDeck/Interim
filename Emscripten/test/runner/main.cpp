@@ -13,6 +13,7 @@
 #include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
 #include "SmalltalkChecks.hpp"
+#include "SpeedChecks.hpp"
 #include "SpruceChecks.hpp"
 #include "StartChecks.hpp"
 #include "TestBuild.hpp"
@@ -70,8 +71,10 @@ int main(int argc, char** argv) {
   const CableChecks     cable(tests);
   const RoomChecks      rooms(tests);
   const WebKitChecks    inWebKit(tests);
+  const SpeedChecks     speed(tests);
   CheckList             longOnes;
   CheckList             independent;
+  CheckList             speedOnes;
   smalltalk.addTo(longOnes);
   music.addTo(longOnes);
   spruce.addTo(longOnes);
@@ -91,12 +94,15 @@ int main(int argc, char** argv) {
   independent.take(std::move(longOnes));
   rooms.addTo(independent);
   inWebKit.addTo(independent);
+  speed.addTo(speedOnes);
   std::mutex                  writing;
   const ParallelChecks::Write write = [&writing](const std::string& line) {
     std::lock_guard<std::mutex> lock(writing);
     std::cout << line << std::endl;
   };
-  const int failures = ParallelChecks(concurrentChecks(), write).run(independent.all(), first);
+  const int independentFailures = ParallelChecks(concurrentChecks(), write).run(independent.all(), first);
+  const int speedFailures       = ParallelChecks(1, write).run(speedOnes.all());
+  const int failures            = independentFailures + speedFailures;
   std::cout << (failures == 0 ? "ALL PASSED" : std::to_string(failures) + " FAILED") << std::endl;
   return failures == 0 ? 0 : 1;
 }
