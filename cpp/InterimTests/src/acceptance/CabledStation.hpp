@@ -3,6 +3,7 @@
 
 #include "Run.hpp"
 #include "acceptance/QuietSessionHost.hpp"
+#include "acceptance/ScreenArea.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
@@ -36,9 +37,13 @@ public:
 
   void release(MouseButton button);
 
+  void click(MouseButton button);
+
   const DiskPackFile& pack() const;
 
   const FrameBuffer& frameBuffer();
+
+  std::string ink(const ScreenArea& area);
 
   std::string writeScreen(const std::string& file);
 

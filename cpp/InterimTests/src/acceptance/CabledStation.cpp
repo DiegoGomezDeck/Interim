@@ -41,12 +41,28 @@ void CabledStation::release(MouseButton button) {
   _session.input()->pacer()->mouseButtonUp(button);
 }
 
+void CabledStation::click(MouseButton button) {
+  press(button);
+  release(button);
+}
+
 const DiskPackFile& CabledStation::pack() const {
   return _pack;
 }
 
 const FrameBuffer& CabledStation::frameBuffer() {
   return _session.machine()->frameBuffer();
+}
+
+std::string CabledStation::ink(const ScreenArea& area) {
+  const FrameBuffer& screen = frameBuffer();
+  std::string        ink;
+  for (int y = area.top; y < area.top + area.height; y++) {
+    for (int x = area.left; x < area.left + area.width; x++) {
+      ink += screen.isBlack(x, y) ? '#' : '.';
+    }
+  }
+  return ink;
 }
 
 std::string CabledStation::writeScreen(const std::string& file) {
