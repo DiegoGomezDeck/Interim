@@ -9,6 +9,8 @@ private:
   static std::string folder(const std::string& name);
 
 public:
+  static std::string rootFolder();
+
   static std::string promFolder();
 
   static std::string runFolder();

@@ -98,7 +98,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
     [self showTheRoom];
   }
   else {
-    [_alto showBackgroundColorOf:_interim->shownMachine()->run()];
+    [_alto showBackgroundOf:_interim->shownMachine()->run() inFolder:InterimBundle::rootFolder()];
   }
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;

@@ -3,8 +3,12 @@
 #import <Foundation/Foundation.h>
 
 
+std::string InterimBundle::rootFolder() {
+  return NSBundle.mainBundle.resourcePath.fileSystemRepresentation;
+}
+
 std::string InterimBundle::folder(const std::string& name) {
-  return std::string(NSBundle.mainBundle.resourcePath.fileSystemRepresentation) + "/" + name;
+  return rootFolder() + "/" + name;
 }
 
 std::string InterimBundle::promFolder() {

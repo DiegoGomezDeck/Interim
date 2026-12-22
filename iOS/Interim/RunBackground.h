@@ -1,10 +1,16 @@
 #import <UIKit/UIKit.h>
 
+#include <string>
+
 class Run;
 
 @interface RunBackground : NSObject
 
 + (UIColor*)colorOf:(const Run&)run;
+
++ (UIColor*)pageColorOf:(const Run&)run inFolder:(const std::string&)folder;
+
++ (UIImageView*)imageViewOf:(const Run&)run inFolder:(const std::string&)folder;
 
 + (UIBackgroundConfiguration*)rowConfigurationOf:(const Run&)run;
 

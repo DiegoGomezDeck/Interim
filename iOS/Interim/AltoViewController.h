@@ -3,6 +3,8 @@
 
 #import <UIKit/UIKit.h>
 
+#include <string>
+
 @class AltoScreenView;
 @class AltoViewController;
 @class EdgePanelsController;
@@ -41,7 +43,7 @@ class Run;
 
 - (void)offerCommandsOf:(const Run&)run;
 
-- (void)showBackgroundColorOf:(const Run&)run;
+- (void)showBackgroundOf:(const Run&)run inFolder:(const std::string&)folder;
 
 - (void)typeCommandAt:(NSInteger)index;
 

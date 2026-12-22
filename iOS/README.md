@@ -36,10 +36,10 @@ points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
 
 ## Info
 
-The room the screen leaves shows the `backgroundColor` of the run (see the web's README), and plain black when it does not say one or in a
+The room the screen leaves shows the `backgroundImage` of the run, or its `backgroundColor` (see the web's README; `RunBackground`), and plain black when it does not say one or in a
 room of several Altos, so that no dither blurs the edges of the Alto screen (the run list keeps the
 Smalltalk desktop, `DesktopDither`, and shows the row of a run on its `backgroundColor`, `RunBackground`). The right panel shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
-description and help, with the commands between backticks in a monospaced font, the packs in its drives, and how the
+description and help, with the commands between backticks in a monospaced font, the packs in its drives, the `backgroundCredit` of its image, and how the
 fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
 at its speed once a second (in red below real time), or where it halted, and under it the hardware activity of each
 frame, as the web page's panel shows it (`ActivityText`): running or halted, the cycles each task ran, the emulator's
@@ -86,7 +86,8 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
    Its "Bundle runs" phase runs `tools/bundle-runs.sh`, which bundles the run files of
    `Emscripten/InterimAppEmscripten/html/runs/`, the room files of `Emscripten/InterimAppEmscripten/html/rooms/`
    (whose machines are those runs) and the packs and screenshots the runs name from `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
-   under its own name, which `TridentPackFile` reads with zlib (`-lz`); it warns of each pack it lacks, and the list shows that run as
+   under its own name, which `TridentPackFile` reads with zlib (`-lz`); the `backgroundImage` of each run, from
+   `Emscripten/InterimAppEmscripten/html/backgrounds/` or from `resources/restricted/`, goes at the path the run says; it warns of each pack or image it lacks, and the list shows that run as
    unavailable (the app target turns user script sandboxing off for it, as the files it copies vary). None of them go
    into git, and an app that bundles them must not be distributed.
 2. Open `Interim.xcodeproj`, choose an iPad or an iPhone, a simulator or a real one, and Product > Run (⌘R) or Test

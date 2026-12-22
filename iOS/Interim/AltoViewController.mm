@@ -188,8 +188,13 @@ static NSString* stringOf(const std::string& text) {
   }
 }
 
-- (void)showBackgroundColorOf:(const Run&)run {
-  self.view.backgroundColor = [RunBackground colorOf:run];
+- (void)showBackgroundOf:(const Run&)run inFolder:(const std::string&)folder {
+  self.view.backgroundColor = [RunBackground pageColorOf:run inFolder:folder];
+  UIImageView* image        = [RunBackground imageViewOf:run inFolder:folder];
+  if (image != nil) {
+    image.frame = self.view.bounds;
+    [self.view insertSubview:image atIndex:0];
+  }
 }
 
 - (void)withdrawTheCommands {

@@ -47,6 +47,22 @@ static Run blankRun() {
   return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
 }
 
+static NSString* const BACKGROUND_IMAGE = @"backgrounds/parc.png";
+static const CGSize    BACKGROUND_SIZE  = { 20, 10 };
+
+static Run runOnBackgroundImageThat(const std::string& fit) {
+  return Run("parc.json", "PARC", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background("#24483e", BACKGROUND_IMAGE.UTF8String, fit, "PARC, 2006"));
+}
+
+static std::string folderWithTheBackgroundImage() {
+  NSString* folder = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+  NSString* file   = [folder stringByAppendingPathComponent:BACKGROUND_IMAGE];
+  [NSFileManager.defaultManager createDirectoryAtPath:file.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+  UIGraphicsImageRenderer* renderer = [[UIGraphicsImageRenderer alloc] initWithSize:BACKGROUND_SIZE];
+  [[renderer PNGDataWithActions:^(UIGraphicsImageRendererContext* context) { [context fillRect:CGRectMake(0, 0, BACKGROUND_SIZE.width, BACKGROUND_SIZE.height)]; }] writeToFile:file atomically:YES];
+  return folder.fileSystemRepresentation;
+}
+
 static Run greenRun() {
   return Run("green.json", "Green", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background("#24483e"));
 }
@@ -158,8 +174,41 @@ static Run greenRun() {
   window.hidden = YES;
 }
 
+- (UIImageView*)imageBehindTheScreen {
+  UIView* furthest = _controller.view.subviews.firstObject;
+  return [furthest isKindOfClass:UIImageView.class] ? (UIImageView*) furthest : nil;
+}
+
+- (void)testFillsThePageBehindTheScreenWithTheBackgroundImageOfItsRun {
+  [_controller showBackgroundOf:runOnBackgroundImageThat("fill") inFolder:folderWithTheBackgroundImage()];
+  [self layOutThePage];
+  XCTAssertNotNil([self imageBehindTheScreen].image);
+  XCTAssertEqual([self imageBehindTheScreen].contentMode, UIViewContentModeScaleAspectFill);
+  XCTAssertTrue([self imageBehindTheScreen].clipsToBounds);
+  XCTAssertTrue(CGRectEqualToRect([self imageBehindTheScreen].frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect([self imageBehindTheScreen].frame));
+}
+
+- (void)testShowsTheBackgroundImageWholeWhenItsRunSaysFit {
+  [_controller showBackgroundOf:runOnBackgroundImageThat("fit") inFolder:folderWithTheBackgroundImage()];
+  XCTAssertEqual([self imageBehindTheScreen].contentMode, UIViewContentModeScaleAspectFit);
+}
+
+- (void)testRepeatsTheBackgroundImageOnThePageWhenItsRunSaysTile {
+  [_controller showBackgroundOf:runOnBackgroundImageThat("tile") inFolder:folderWithTheBackgroundImage()];
+  XCTAssertNil([self imageBehindTheScreen]);
+  XCTAssertTrue(CGColorGetPattern(_controller.view.backgroundColor.CGColor) != NULL);
+}
+
+- (void)testShowsTheBackgroundColorAloneWhenTheImageOfItsRunIsMissing {
+  for (const std::string& fit : { std::string("fill"), std::string("tile") }) {
+    [_controller showBackgroundOf:runOnBackgroundImageThat(fit) inFolder:"/nowhere"];
+    XCTAssertNil([self imageBehindTheScreen]);
+    XCTAssertEqualObjects(_controller.view.backgroundColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
+  }
+}
+
 - (void)testShowsTheBackgroundColorOfItsRunAroundTheScreen {
-  [_controller showBackgroundColorOf:greenRun()];
+  [_controller showBackgroundOf:greenRun() inFolder:"/nowhere"];
   XCTAssertEqualObjects(_controller.view.backgroundColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
 }
 
