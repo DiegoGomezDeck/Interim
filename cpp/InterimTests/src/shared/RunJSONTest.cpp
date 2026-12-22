@@ -111,6 +111,46 @@ TEST_CASE("RunJSON refuses a backgroundColor that is not a color written #rrggbb
   }
 }
 
+TEST_CASE("RunJSON reads the image of the page around a run's Alto, how it fits the page and whose it is") {
+  const Run run = RunJSON::read("parc.json", "{\"backgroundImage\": \"backgrounds/parc.jpg\", \"backgroundFit\": \"tile\", \"backgroundCredit\": \"PARC, 2006\", \"drive0\": null}");
+  CHECK(run.background().hasImage());
+  CHECK(run.background().image() == "backgrounds/parc.jpg");
+  CHECK(run.background().fit() == "tile");
+  CHECK(run.background().credit() == "PARC, 2006");
+}
+
+TEST_CASE("RunJSON gives a run that does not say backgroundImage none, and fills the page with one that does not say backgroundFit") {
+  const Run bare = RunJSON::read("bare.json", BARE_RUN);
+  CHECK_FALSE(bare.background().hasImage());
+  CHECK(bare.background().fit() == "fill");
+  CHECK(bare.background().credit().empty());
+}
+
+TEST_CASE("RunJSON reads a backgroundImage from backgrounds or from restricted, relative to the page") {
+  CHECK(RunJSON::read("x.json", "{\"backgroundImage\": \"restricted/backgrounds/steve.jpg\", \"drive0\": null}").background().image() == "restricted/backgrounds/steve.jpg");
+}
+
+TEST_CASE("RunJSON refuses a backgroundImage outside backgrounds and restricted, which the iOS app has not got") {
+  const std::vector<std::string> refused = { "\"parc.jpg\"", "\"/backgrounds/parc.jpg\"", "\"https://x.org/backgrounds/parc.jpg\"", "\"backgrounds/../parc.jpg\"", "\"backgrounds/\"", "\"\"", "null", "true" };
+  for (const std::string& said : refused) {
+    CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"backgroundImage\": " + said + ", \"drive0\": null}"),
+                         ("the run x.json says backgroundImage " + said + ": it is the path of an image in backgrounds/ or in restricted/").c_str(), std::invalid_argument);
+  }
+}
+
+TEST_CASE("RunJSON refuses a backgroundFit it does not know") {
+  const std::vector<std::string> refused = { "\"stretch\"", "\"\"", "null", "true" };
+  for (const std::string& said : refused) {
+    CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"backgroundFit\": " + said + ", \"drive0\": null}"),
+                         ("the run x.json says backgroundFit " + said + ": it is \"fill\", \"fit\" or \"tile\"").c_str(), std::invalid_argument);
+  }
+}
+
+TEST_CASE("RunJSON refuses a backgroundCredit that is not a text") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"backgroundCredit\": true, \"drive0\": null}"),
+                       "the run x.json says backgroundCredit true: it is a text, whose the image is", std::invalid_argument);
+}
+
 TEST_CASE("RunJSON reads the cable a run's Alto is plugged into, and gives a run that does not say ethernet none") {
   CHECK(RunJSON::read("ftp-server.json", "{\"ethernet\": \"udp\", \"drive0\": null}").ethernet() == "udp");
   CHECK(RunJSON::read("alone.json", "{\"ethernet\": \"none\", \"drive0\": null}").ethernet() == "none");

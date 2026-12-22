@@ -22,7 +22,6 @@ private:
   static const std::string TEXT;
   static const std::string HOST_ADDRESS;
   static const int         DEFAULT_HOST_ADDRESS;
-  static const std::string BACKGROUND_COLOR;
   static const std::string PRINTER;
   static const std::string DOVER;
   static const std::string TRIDENT;
@@ -34,8 +33,6 @@ private:
                             const std::string& standard);
 
   static int hostAddress(const std::string& file, const FlatJSONObject& run);
-
-  static std::string backgroundColor(const std::string& file, const FlatJSONObject& run);
 
   static bool flag(const std::string& file, const FlatJSONObject& run, const std::string& key);
 

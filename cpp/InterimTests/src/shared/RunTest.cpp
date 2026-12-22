@@ -73,7 +73,7 @@ TEST_CASE("Run is copied only by its copy constructor, never implicitly, as Java
 
 TEST_CASE("Run's copy is the same run, every field of the original, with commands and Trident packs of its own") {
   const Run original("cable-diag.json", "Ethernet cable (diag)", "Diagnostics", "Press Start", "screenshots/diag.png", "Alto I", "3K", 0101, "udp",
-                     "contralto2/Disks/diag.dsk", "contralto2/Disks/tdisk4.dsk", true, true, {RunCommand("Start FTP", "Ftp")}, {"blank T-80"}, Background("#24483e"));
+                     "contralto2/Disks/diag.dsk", "contralto2/Disks/tdisk4.dsk", true, true, {RunCommand("Start FTP", "Ftp")}, {"blank T-80"}, Background("#24483e", "backgrounds/parc.jpg", "tile", "PARC, 2006"));
   const Run copy(original);
   CHECK(copy.file() == "cable-diag.json");
   CHECK(copy.name() == "Ethernet cable (diag)");
@@ -93,6 +93,9 @@ TEST_CASE("Run's copy is the same run, every field of the original, with command
   CHECK(copy.commands()[0].text() == "Ftp");
   CHECK(copy.tridents() == std::vector<std::string>{"blank T-80"});
   CHECK(copy.background().color() == "#24483e");
+  CHECK(copy.background().image() == "backgrounds/parc.jpg");
+  CHECK(copy.background().fit() == "tile");
+  CHECK(copy.background().credit() == "PARC, 2006");
   CHECK(&copy.commands() != &original.commands());
   CHECK(&copy.tridents() != &original.tridents());
 }
