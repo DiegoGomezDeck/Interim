@@ -18,6 +18,11 @@ private:
   AIMMouse* const _mouse;
   MouseStroke     _x;
   MouseStroke     _y;
+  bool            _xTurnedLast;
+
+  void turnX();
+
+  void turnY();
 
 public:
   explicit MouseHand(AIMMouse* mouse);

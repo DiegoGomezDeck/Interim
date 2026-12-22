@@ -10,7 +10,8 @@ private:
   int _counts;
   int _turnCycles;
   int _cyclesToTurn;
-  int _cyclesToRest;
+  int _cyclesToMinus;
+  int _cyclesToPlus;
 
 public:
   MouseStroke();
@@ -25,7 +26,7 @@ public:
 
   int turnIfDue(int shortestTurnCycles);
 
-  void holdOff(int cycles);
+  void holdOff(int minusCycles, int plusCycles);
 
 };
 

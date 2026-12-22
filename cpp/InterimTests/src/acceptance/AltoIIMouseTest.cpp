@@ -1,8 +1,12 @@
 #include "doctest.h"
 
+#include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
+#include "disk/DiskUnit.hpp"
+#include "fakes/DecodedMouse.hpp"
 #include "fakes/TridentBoard.hpp"
+#include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AIMMouse.hpp"
 #include "input/InputDevices.hpp"
@@ -20,6 +24,7 @@ static const AltoIIXMSystem       ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 
 static const bool WITHOUT_PROMS     = !AltoIIPROMs::present();
+static const bool WITHOUT_XMSMALL   = WITHOUT_PROMS || !AltoIIDisks::present("xmsmall.dsk");
 static const int  MOUSEX            = 0424;
 static const int  MOUSEY            = 0425;
 static const int  WARMUP            = 300000;
@@ -97,6 +102,55 @@ TEST_CASE("Alto II MRT microcode adds the diagonal codes AIMMouse reads when bot
     CHECK(mainMemory.read(MOUSEX, Task::EMULATOR, false) == mouseXs[move]);
     CHECK(mainMemory.read(MOUSEY, Task::EMULATOR, false) == mouseYs[move]);
   }
+}
+
+static const int ARRIVALS                    = 8;
+static const int CYCLES_TO_ARRIVAL[ARRIVALS] = { 101, 61007, 40009, 23, 7001, 97003, 331, 18013 };
+
+static void moveIrregularly(MouseHand& hand, AltoHardware& alto, int moves, int dx, int dy) {
+  for (int move = 0; move < moves; move++) {
+    hand.move(dx, dy);
+    hand.run(&alto, CYCLES_TO_ARRIVAL[move % ARRIVALS]);
+  }
+  while (hand.isMoving()) {
+    hand.run(&alto, MRT_WAKEUP_CYCLES);
+  }
+  run(alto, 2 * MRT_WAKEUP_CYCLES);
+}
+
+TEST_CASE("Alto II MRT microcode adds to MOUSEX and MOUSEY (424B, 425B) every count of diagonal moves that arrive at irregular times, the way up too, (-9,+9), where TX5 would add 2 to MOUSEY for a count of both encoders between two reads" * doctest::skip(WITHOUT_PROMS)) {
+  const int            moves     = 40;
+  const int            ways      = 4;
+  const int            dxs[ways] = { 9, -9, 9, -9 };
+  const int            dys[ways] = { 9, -9, -9, 9 };
+  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  for (int way = 0; way < ways; way++) {
+    Alto              alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+    const MainMemory& mainMemory = *alto.mainMemory();
+    MouseHand         hand(alto.devices()->mouse());
+    run(*alto.machine(), WARMUP);
+    moveIrregularly(hand, *alto.machine(), moves, dxs[way], dys[way]);
+    CAPTURE(way);
+    CHECK((short) mainMemory.read(MOUSEX, Task::EMULATOR, false) == moves * dxs[way]);
+    CHECK((short) mainMemory.read(MOUSEY, Task::EMULATOR, false) == moves * dys[way]);
+  }
+}
+
+TEST_CASE("MRT reads every count of diagonal moves that arrive at irregular times, and none of both encoders at once, while an Alto II boots xmsmall.dsk: the display and the disk hold MRT up to 373 cycles from one MOUSE read to the next" * doctest::skip(WITHOUT_XMSMALL)) {
+  const int            moves = 600;
+  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
+  AIMMouse             mouse;
+  DecodedMouse         decoded(&mouse);
+  MouseHand            hand(&mouse);
+  alto.loadPack(DiskUnit::DP0, &pack);
+  alto.machine()->connectMouse(&decoded);
+  run(*alto.machine(), WARMUP);
+  moveIrregularly(hand, *alto.machine(), moves, -20, 20);
+  CHECK(decoded.xCounts() == moves * -20);
+  CHECK(decoded.yCounts() == moves * 20);
+  CHECK(decoded.diagonals() == 0);
 }
 
 TEST_SUITE_END();

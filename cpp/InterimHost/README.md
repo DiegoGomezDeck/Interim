@@ -73,8 +73,10 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 - Input (`input/`): `PacedInput` (the core's `InputPacer` and `PastedText`, and a `MouseHand`), `MouseHand` (the hand on the core's
   `AIMMouse`, whose two encoders MADR.A32 decodes on every MOUSE read with no pacing of its own: it turns them count by
   count, a host move spread over half a field, never faster than a count every two MRT wakeups, 448 cycles, so that
-  no count is lost, and an encoder no sooner than an MRT wakeup after the other, so that MRT takes no diagonal code from
-  a host, also when a move arrives while it still turns the one before; `MouseStroke` is one encoder's share of it), `HIDKeyCodes` (USB HID usages of the keyboard page
+  no count is lost, and an encoder no sooner than an MRT wakeup after the other, or those 448 cycles between a count
+  left and one down, as the display and the disk hold MRT up to 373 cycles from one MOUSE read to the next and TX5 adds
+  2 to MOUSEY for both at once, also when a move arrives while it still turns the one before; `MouseStroke` is one
+  encoder's share of it), `HIDKeyCodes` (USB HID usages of the keyboard page
   0x07, as an iPad reports its keys, to `AltoKey` and `KeysetKey`, the keys the web's `KeyboardEventCodes` maps, and
   which are Command, whose shortcuts belong to iPadOS), `MouseEventButtons` (a mouse's left, middle and right buttons,
   numbered as the browser's `MouseEvent.button`, to RED, YELLOW and BLUE, the left one YELLOW with Option; it remembers

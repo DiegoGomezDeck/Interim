@@ -4,7 +4,8 @@
 MouseHand::MouseHand(AIMMouse* mouse) :
   _mouse(mouse),
   _x(),
-  _y()
+  _y(),
+  _xTurnedLast(false)
 {
 }
 
@@ -27,19 +28,33 @@ int MouseHand::cyclesToTurn() const {
   return x < y ? x : y;
 }
 
+void MouseHand::turnX() {
+  const int dx = _x.turnIfDue(SHORTEST_TURN_CYCLES);
+  if (dx != 0) {
+    _y.holdOff(MRT_WAKEUP_CYCLES, dx < 0 ? SHORTEST_TURN_CYCLES : MRT_WAKEUP_CYCLES);
+    _xTurnedLast = true;
+    _mouse->move(dx, 0);
+  }
+}
+
+void MouseHand::turnY() {
+  const int dy = _y.turnIfDue(SHORTEST_TURN_CYCLES);
+  if (dy != 0) {
+    _x.holdOff(dy > 0 ? SHORTEST_TURN_CYCLES : MRT_WAKEUP_CYCLES, MRT_WAKEUP_CYCLES);
+    _xTurnedLast = false;
+    _mouse->move(0, dy);
+  }
+}
+
 void MouseHand::elapse(int cycles) {
   _x.pass(cycles);
   _y.pass(cycles);
-  const int dx = _x.turnIfDue(SHORTEST_TURN_CYCLES);
-  if (dx != 0) {
-    _y.holdOff(MRT_WAKEUP_CYCLES);
-  }
-  const int dy = _y.turnIfDue(SHORTEST_TURN_CYCLES);
-  if (dy != 0) {
-    _x.holdOff(MRT_WAKEUP_CYCLES);
-  }
-  if (dx != 0 || dy != 0) {
-    _mouse->move(dx, dy);
+  if (_xTurnedLast) {
+    turnY();
+    turnX();
+  } else {
+    turnX();
+    turnY();
   }
 }
 

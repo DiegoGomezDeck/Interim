@@ -147,6 +147,31 @@ TEST_CASE("MouseHand keeps an MRT wakeup, 224 cycles, between the counts of the 
   CHECK(cyclesToTheNextTurn(hand, mouse) == MRT_WAKEUP_CYCLES);
 }
 
+TEST_CASE("MouseHand keeps two MRT wakeups, 448 cycles, between a count left and a count down, whichever comes first, as the display and the disk hold MRT up to 373 cycles from one MOUSE read to the next and TX5 adds 2 to MOUSEY for both at once (AltoIICode3.mu)") {
+  AIMMouse  leftMouse;
+  AIMMouse  downMouse;
+  MouseHand leftThenDown(&leftMouse);
+  MouseHand downThenLeft(&downMouse);
+  leftThenDown.move(-200, 0);
+  cyclesToTheNextTurn(leftThenDown, leftMouse);
+  leftThenDown.move(200, 200);
+  CHECK(cyclesToTheNextTurn(leftThenDown, leftMouse) == SHORTEST_TURN);
+  downThenLeft.move(0, 200);
+  cyclesToTheNextTurn(downThenLeft, downMouse);
+  downThenLeft.move(-200, -200);
+  CHECK(cyclesToTheNextTurn(downThenLeft, downMouse) == SHORTEST_TURN);
+}
+
+TEST_CASE("MouseHand turns the two encoders by turns, 448 cycles apart, in a move as far left as down, so neither waits for the other to end") {
+  AIMMouse  mouse;
+  MouseHand hand(&mouse);
+  hand.move(-200, 200);
+  cyclesToTheNextTurn(hand, mouse);
+  for (int count = 0; count < 100; count++) {
+    CHECK(cyclesToTheNextTurn(hand, mouse) == SHORTEST_TURN);
+  }
+}
+
 static std::vector<int> readWhileMovesArrive(MouseHand& hand, AIMMouse& mouse, int moves, int counts, int cyclesApart) {
   const int        end = (moves + 6) * HALF_FIELD_CYCLES + moves * cyclesApart;
   std::vector<int> codes;
