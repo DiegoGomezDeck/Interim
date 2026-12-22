@@ -7,12 +7,14 @@ ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 FAKE_TOOLS="${SANDBOX}/tools"
+RESOURCES_FOLDER="${SANDBOX}/resources"
+PACK="${RESOURCES_FOLDER}/restricted/disks/trident/ivy.dsk300"
 FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
 installFakes() {
-   mkdir -p "${FAKE_BIN}" "${FAKE_TOOLS}"
+   mkdir -p "${FAKE_BIN}" "${FAKE_TOOLS}" "${PACK%/*}"
    cat > "${FAKE_BIN}/make" <<SCRIPT
 #!/bin/bash
 printf '%s\n' "\$*" > "${SANDBOX}/make-arguments"
@@ -22,6 +24,7 @@ SCRIPT
    cat > "${FAKE_TOOLS}/room-operator" <<SCRIPT
 #!/bin/bash
 printf '%s\n' "\$*" >> "${SANDBOX}/room-operator-arguments"
+echo "Ivy after \$(wc -l < "${SANDBOX}/room-operator-arguments" | tr -d ' ') scripts" > "${PACK}"
 exit "\$(cat "${SANDBOX}/room-operator-status")"
 SCRIPT
    chmod +x "${FAKE_BIN}/make" "${FAKE_TOOLS}/room-operator"
@@ -38,7 +41,7 @@ buildPack() {
    (
       export PATH="${FAKE_BIN}:${PATH}"
       export TOOLS_BUILD="${FAKE_TOOLS}"
-      export INTERIM_RESOURCES="/somewhere/resources"
+      export INTERIM_RESOURCES="${RESOURCES_FOLDER}"
       source "${ROOT}/tools/tasks.sh"
       buildIvyPack
    ) > "${SANDBOX}/output" 2>/dev/null && echo built || echo failed
@@ -58,8 +61,8 @@ assertEquals() {
 
 installFakes
 IVY="${ROOT}/tools/ivy-pack"
-INITIALISE="/somewhere/resources/restricted ${IVY}/initialise.room.json ${IVY}/initialise.operator"
-ENROL="/somewhere/resources/restricted ${IVY}/enrol.room.json ${IVY}/enrol.operator"
+INITIALISE="${RESOURCES_FOLDER}/restricted ${IVY}/initialise.room.json ${IVY}/initialise.operator"
+ENROL="${RESOURCES_FOLDER}/restricted ${IVY}/enrol.room.json ${IVY}/enrol.operator"
 
 answer 0 0
 assertEquals "built" "$(buildPack)" "buildIvyPack builds the pack of the file server Ivy"
@@ -71,6 +74,8 @@ assertEquals "- Building the pack of Ivy takes from 10 to 20 minutes, once
 - 1 of 2: TFU certifies a blank T-300 and IFS makes its file system
 - 2 of 2: an operator enrols Alan and Adele and starts the mail
 - resources/restricted/disks/trident/ivy.dsk300 is ready" "$(cat "${SANDBOX}/output")" "buildIvyPack says how long it takes before it starts, and which of its two parts it is at"
+
+assertEquals "Ivy after 2 scripts" "$( (gzip -dc < "${PACK}.gz") 2> /dev/null || true)" "buildIvyPack compresses the pack once it is ready, as the page of a serve-wasm already running fetches it"
 
 answer 0 1
 assertEquals "failed" "$(buildPack)" "buildIvyPack fails when room-operator does"
