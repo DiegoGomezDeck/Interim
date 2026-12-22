@@ -1,20 +1,24 @@
 #ifndef OrbitMicroInstructionMemoryFake_hpp
 #define OrbitMicroInstructionMemoryFake_hpp
 
+#include "cpu/EmulatorFunctions.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "disk/DiskFunctions.hpp"
+#include "fakes/MicroWords.hpp"
 
 
 class OrbitMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
-  static const unsigned int STARTF_FROM_R5 = 5u << 27 | 017u << 16 | 2u;
+  static const unsigned int STARTF_FROM_R5 = MicroWords::rsel(5) | MicroWords::f1(EmulatorFunctions::STARTF) | MicroWords::next(2);
   static const int          ORBIT_START    = 1;
-  static const unsigned int NOP_AT_ORBIT   = 1u;
-  static const unsigned int TASK           = 2u << 16 | 2u;
+  static const unsigned int NOP_AT_ORBIT   = MicroWords::next(ORBIT_START);
+  static const unsigned int TASK           = MicroWords::f1(SpecialFunction1::TASK) | MicroWords::next(2);
   static const int          KSEC_START     = 4;
   static const int          KSEC_BLOCK     = 030;
-  static const unsigned int CLRSTAT        = 014u << 16 | (unsigned int) KSEC_BLOCK;
-  static const unsigned int BLOCK          = 3u << 16 | 2u;
+  static const unsigned int CLRSTAT        = MicroWords::f1(DiskFunctions::CLRSTAT) | MicroWords::next(KSEC_BLOCK);
+  static const unsigned int BLOCK          = MicroWords::f1(SpecialFunction1::BLOCK) | MicroWords::next(2);
 
   const MicroInstruction _startf;
   const MicroInstruction _orbit;

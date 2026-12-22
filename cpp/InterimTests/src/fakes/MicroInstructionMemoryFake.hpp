@@ -11,15 +11,15 @@ class MicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
   static const unsigned int NO_OPERATION = 0;
 
-  const MicroInstruction                _noOperation;
+  const MicroInstruction                _elsewhere;
   std::map<int, const MicroInstruction> _instructions;
   mutable int                           _lastRead;
 
 public:
-  MicroInstructionMemoryFake() :
-  _noOperation(NO_OPERATION),
-  _instructions(),
-  _lastRead(-1)
+  explicit MicroInstructionMemoryFake(unsigned int elsewhere = NO_OPERATION) :
+    _elsewhere(elsewhere),
+    _instructions(),
+    _lastRead(-1)
   {
   }
 
@@ -35,7 +35,7 @@ public:
   const MicroInstruction& read(int address) const override {
     _lastRead = address;
     const std::map<int, const MicroInstruction>::const_iterator found = _instructions.find(address);
-    return found == _instructions.end() ? _noOperation : found->second;
+    return found == _instructions.end() ? _elsewhere : found->second;
   }
 };
 

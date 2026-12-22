@@ -1,10 +1,14 @@
 #include "doctest.h"
 
 #include "audio/AudioDAC.hpp"
+#include "cpu/BusSource.hpp"
+#include "cpu/EmulatorFunctions.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionBank.hpp"
-#include "cpu/MicroInstructionMemory.hpp"
+#include "cpu/RAMRelatedFunctions.hpp"
+#include "cpu/SRegisterFunctions.hpp"
 #include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "disk/DiskFunctions.hpp"
 #include "disk/DiskRecord.hpp"
@@ -17,6 +21,7 @@
 #include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/MicroInstructionMemoryFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
@@ -31,231 +36,52 @@
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "orbit/OrbitFunctions.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoISystemType.hpp"
 #include "timing/CycleClock.hpp"
+#include "trident/TridentFunctions.hpp"
 
 
-class TaskingMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const unsigned int TASK = 2u << 16;
+static const unsigned int BS_SLOCATION   = MicroWords::bs(SRegisterFunctions::READ_SLOCATION);
+static const unsigned int F1_TASK        = MicroWords::f1(SpecialFunction1::TASK);
+static const unsigned int F1_BLOCK       = MicroWords::f1(SpecialFunction1::BLOCK);
+static const unsigned int F1_WRTRAM      = MicroWords::f1(RAMRelatedFunctions::WRTRAM);
+static const unsigned int F1_RMR         = MicroWords::f1(RAMRelatedFunctions::RMR);
+static const unsigned int F1_CLRSTAT     = MicroWords::f1(DiskFunctions::CLRSTAT);
+static const unsigned int F1_STARTF      = MicroWords::f1(EmulatorFunctions::STARTF);
+static const unsigned int F2_ROS_COMMAND = MicroWords::f2(OrbitFunctions::ORBITROSCMD);
+static const unsigned int L_FROM_RSNF    = MicroWords::bs(BusSource::NONE) | MicroWords::f1(EmulatorFunctions::RSNF) | MicroWords::LOAD_L;
+static const unsigned int LOAD_MAR       = MicroWords::f1(SpecialFunction1::LOAD_MAR);
+static const unsigned int LOAD_MD        = MicroWords::f2(SpecialFunction2::LOAD_MD);
+static const int          STORE_MD_AT    = 020;
 
-  const MicroInstruction _task;
-
-public:
-  TaskingMicroInstructionMemoryFake() :
-  _task(TASK)
-  {
+static void storeInTurn(MicroInstructionMemoryFake* microcode, unsigned int even, unsigned int odd) {
+  const int addressCount = 1024;
+  for (int address = 0; address < addressCount; address++) {
+    microcode->store(address, (address % 2 == 0 ? even : odd) | MicroWords::next((address + 1) % addressCount));
   }
+}
 
-  const MicroInstruction& read(int address) const override {
-    return _task;
-  }
-};
+static void storeUnemulatedF2After1(MicroInstructionMemoryFake* microcode) {
+  microcode->store(0, MicroWords::bs(BusSource::NONE) | MicroWords::next(1));
+  microcode->store(1, MicroWords::bs(BusSource::NONE) | MicroWords::f2(SpecialFunction2::TASK_SPECIFIC_17));
+}
 
-class RSNFMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const unsigned int BUS_NONE_RSNF_LOAD_L = (2u << 20) | (016u << 16) | (1u << 10);
+static void storeDiskSectorTask(MicroInstructionMemoryFake* microcode) {
+  const int ksecStart = 4;
+  const int ksecTask  = 024;
+  const int ksecBlock = 025;
+  microcode->store(STORE_MD_AT, LOAD_MD | F1_TASK);
+  microcode->store(ksecStart, F1_CLRSTAT | MicroWords::next(ksecBlock));
+  microcode->store(ksecBlock, F1_BLOCK | MicroWords::next(ksecTask));
+  microcode->store(ksecTask, F1_TASK | MicroWords::next(ksecStart));
+}
 
-  const MicroInstruction _rsnf;
-
-public:
-  RSNFMicroInstructionMemoryFake() :
-  _rsnf(BUS_NONE_RSNF_LOAD_L)
-  {
-  }
-
-  const MicroInstruction& read(int address) const override {
-    return _rsnf;
-  }
-};
-
-class ACSOURCEMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const unsigned int ACSOURCE_TO_2 = (2u << 20) | (016u << 12) | 2u;
-  static const unsigned int GO_TO_100     = (2u << 20) | 0100u;
-
-  const MicroInstruction _acsource;
-  const MicroInstruction _goTo100;
-
-public:
-  ACSOURCEMicroInstructionMemoryFake() :
-  _acsource(ACSOURCE_TO_2),
-  _goTo100(GO_TO_100)
-  {
-  }
-
-  const MicroInstruction& read(int address) const override {
-    return address == 0 ? _acsource : _goTo100;
-  }
-};
-
-class UnemulatedF2MicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const unsigned int GO_TO_1 = (2u << 20) | 1u;
-  static const unsigned int F2_17   = (2u << 20) | (017u << 12);
-
-  const MicroInstruction _goTo1;
-  const MicroInstruction _f2_17;
-
-public:
-  UnemulatedF2MicroInstructionMemoryFake() :
-  _goTo1(GO_TO_1),
-  _f2_17(F2_17)
-  {
-  }
-
-  const MicroInstruction& read(int address) const override {
-    return address == 0 ? _goTo1 : _f2_17;
-  }
-};
-
-class StoringMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const int          WORDS    = 1024;
-  static const unsigned int LOAD_MAR = 1u << 16;
-  static const unsigned int LOAD_MD  = 6u << 12;
-
-  const MicroInstruction* _instructions[WORDS];
-
-public:
-  StoringMicroInstructionMemoryFake() {
-    for (int address = 0; address < WORDS; address++) {
-      _instructions[address] = new MicroInstruction((address % 2 == 0 ? LOAD_MAR : LOAD_MD) | (unsigned int) ((address + 1) % WORDS));
-    }
-  }
-
-  ~StoringMicroInstructionMemoryFake() {
-    for (int address = 0; address < WORDS; address++) {
-      delete _instructions[address];
-    }
-  }
-
-  const MicroInstruction& read(int address) const override {
-    return *_instructions[address];
-  }
-};
-
-class RDRAMMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const unsigned int RDRAM         = 012u << 16;
-  static const int          ADDRESS_COUNT = 1024;
-
-  std::vector<MicroInstruction> _rdrams;
-
-public:
-  RDRAMMicroInstructionMemoryFake() :
-  _rdrams()
-  {
-    for (int address = 0; address < ADDRESS_COUNT; address++) {
-      _rdrams.push_back(MicroInstruction(RDRAM | (unsigned int) ((address + 1) % ADDRESS_COUNT)));
-    }
-  }
-
-  const MicroInstruction& read(int address) const override {
-    return _rdrams[(size_t) address];
-  }
-};
-
-class WaitAfterWRTRAMMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const unsigned int MAR_FROM_R0 = (1u << 16) | 1u;
-  static const unsigned int WRTRAM      = (011u << 16) | 2u;
-  static const unsigned int L_FROM_MD   = (5u << 20) | (1u << 10) | 3u;
-  static const unsigned int NOTHING     = 3u;
-
-  const MicroInstruction _mar;
-  const MicroInstruction _wrtram;
-  const MicroInstruction _lFromMD;
-  const MicroInstruction _nothing;
-
-public:
-  WaitAfterWRTRAMMicroInstructionMemoryFake() :
-  _mar(MAR_FROM_R0),
-  _wrtram(WRTRAM),
-  _lFromMD(L_FROM_MD),
-  _nothing(NOTHING)
-  {
-  }
-
-  const MicroInstruction& read(int address) const override {
-    if (address == 0) {
-      return _mar;
-    }
-    if (address == 1) {
-      return _wrtram;
-    }
-    return address == 2 ? _lFromMD : _nothing;
-  }
-};
-
-class StoringDiskSectorTaskMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const int          KSEC_START   = 4;
-  static const int          STORE        = 020;
-  static const int          KSEC_TASK    = 024;
-  static const int          KSEC_BLOCK   = 025;
-  static const int          F1_OFFSET    = 16;
-  static const int          F2_OFFSET    = 12;
-  static const unsigned int LOAD_MAR     = 1u << F1_OFFSET;
-  static const unsigned int TASK         = 2u << F1_OFFSET;
-  static const unsigned int BLOCK        = 3u << F1_OFFSET;
-  static const unsigned int CLRSTAT      = 014u << F1_OFFSET;
-  static const unsigned int LOAD_MD      = 6u << F2_OFFSET;
-
-  const MicroInstruction _loadMAR;
-  const MicroInstruction _loadMDAndTask;
-  const MicroInstruction _clrstat;
-  const MicroInstruction _block;
-  const MicroInstruction _task;
-
-public:
-  StoringDiskSectorTaskMicroInstructionMemoryFake() :
-  _loadMAR(LOAD_MAR | (unsigned int) STORE),
-  _loadMDAndTask(LOAD_MD | TASK),
-  _clrstat(CLRSTAT | (unsigned int) KSEC_BLOCK),
-  _block(BLOCK | (unsigned int) KSEC_TASK),
-  _task(TASK | (unsigned int) KSEC_START)
-  {
-  }
-
-  const MicroInstruction& read(int address) const override {
-    if (address == KSEC_START) {
-      return _clrstat;
-    }
-    if (address == KSEC_BLOCK) {
-      return _block;
-    }
-    if (address == KSEC_TASK) {
-      return _task;
-    }
-    return address == STORE ? _loadMDAndTask : _loadMAR;
-  }
-};
-
-class SRegisterBankMicroInstructionMemoryFake : public MicroInstructionMemory {
-private:
-  static const unsigned int ESRB_FROM_ALL_ONES = 2u << 20 | 015u << 16 | 1u;
-  static const unsigned int L_FROM_S5          = 5u << 27 | 3u << 20 | 1u << 10;
-
-  const MicroInstruction _esrb;
-  const MicroInstruction _readS5;
-
-public:
-  SRegisterBankMicroInstructionMemoryFake() :
-  _esrb(ESRB_FROM_ALL_ONES),
-  _readS5(L_FROM_S5)
-  {
-  }
-
-  const MicroInstruction& read(int address) const override {
-    return address == 0 ? _esrb : _readS5;
-  }
-};
-
-static const unsigned int   L_FROM_S5_AT_3       = 5u << 27 | 3u << 20 | 1u << 10 | 3u;
-static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+static const unsigned int   L_FROM_S5            = MicroWords::rsel(5) | BS_SLOCATION | MicroWords::LOAD_L;
+static const unsigned int   L_FROM_S5_AT_3       = L_FROM_S5 | MicroWords::next(3);
+static const unsigned int   L_FROM_STATUS_AT_3   = MicroWords::bs(BusSource::NONE) | MicroWords::f2(TridentFunctions::STATUS) | MicroWords::LOAD_L | MicroWords::next(3);
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            TRIDENT_START_CYCLES = 12;
 
@@ -344,50 +170,35 @@ TEST_CASE("AltoHardware reads a Trident sector's header with hand-written microc
   CHECK(rig.mainMemory().read(01001) == 0456);
 }
 
-static const int          RSEL_SHIFT         = 27;
-static const unsigned int LOAD_T_BIT         = 1u << 11;
-static const unsigned int LOAD_L_BIT         = 1u << 10;
-static const unsigned int BS_SLOCATION       = 3u << 20;
-static const unsigned int F1_TASK            = 2u << 16;
-static const unsigned int F1_BLOCK           = 3u << 16;
-static const unsigned int F1_WRTRAM          = 011u << 16;
-static const unsigned int F1_RMR             = 013u << 16;
-static const unsigned int F1_CLRSTAT         = 014u << 16;
-static const unsigned int F1_STARTF          = 017u << 16;
-static const unsigned int F2_ROS_COMMAND     = 016u << 12;
-static const int          HALFWORD_BITS      = 16;
-static const int          KSEC_START_AT      = 4;
-static const int          KSEC_TASK_AT       = 040;
-static const int          KSEC_BLOCK_AT      = 041;
-static const int          RAM_WRITES_AT      = 020;
-static const int          RAM_WRITE_LENGTH   = 3;
-static const int          RMR_AT             = 031;
-static const int          BOOT_AT            = 032;
-static const int          ORBIT_START_AT     = 1;
-static const int          EMULATOR_START_AT  = 0;
-static const int          EMULATOR_TASK_AT   = 2;
-static const int          R_S                = 4;
-static const int          R_RAM_ADDRESS      = 1;
-static const int          R_RAM_HIGH         = 2;
-static const int          R_RAM_LOW          = 3;
-static const int          R_PRINTERS         = 5;
-static const int          R_WORD             = 6;
-static const int          R_RMR              = 7;
-static const int          R_SOFTWARE_BOOT    = 015;
-static const int          ORBIT_WRITE        = 0;
-static const int          EMULATOR_WRITE     = 010;
-static const int          TASK_WRITE         = 020;
-static const int          ORBIT_START_CYCLES = 40;
-static const int          ORBIT_WAKE_CYCLES  = 8;
-
-static unsigned int fromR(int r) {
-  return (unsigned int) r << RSEL_SHIFT;
-}
+static const int HALFWORD_BITS      = 16;
+static const int KSEC_START_AT      = 4;
+static const int KSEC_TASK_AT       = 040;
+static const int KSEC_BLOCK_AT      = 041;
+static const int RAM_WRITES_AT      = 020;
+static const int RAM_WRITE_LENGTH   = 3;
+static const int RMR_AT             = 031;
+static const int BOOT_AT            = 032;
+static const int ORBIT_START_AT     = 1;
+static const int EMULATOR_START_AT  = 0;
+static const int EMULATOR_TASK_AT   = 2;
+static const int R_S                = 4;
+static const int R_RAM_ADDRESS      = 1;
+static const int R_RAM_HIGH         = 2;
+static const int R_RAM_LOW          = 3;
+static const int R_PRINTERS         = 5;
+static const int R_WORD             = 6;
+static const int R_RMR              = 7;
+static const int R_SOFTWARE_BOOT    = 015;
+static const int ORBIT_WRITE        = 0;
+static const int EMULATOR_WRITE     = 010;
+static const int TASK_WRITE         = 020;
+static const int ORBIT_START_CYCLES = 40;
+static const int ORBIT_WAKE_CYCLES  = 8;
 
 static void storeRAMWrite(MicroInstructionMemoryFake* microcode, int address, int registers) {
-  microcode->store(address, fromR(R_RAM_ADDRESS + registers) | LOAD_T_BIT | (unsigned int) (address + 1));
-  microcode->store(address + 1, fromR(R_RAM_HIGH + registers) | F1_WRTRAM | LOAD_L_BIT | (unsigned int) (address + 2));
-  microcode->store(address + 2, fromR(R_RAM_LOW + registers) | LOAD_L_BIT | (unsigned int) (address + 3));
+  microcode->store(address, MicroWords::rsel(R_RAM_ADDRESS + registers) | MicroWords::LOAD_T | MicroWords::next(address + 1));
+  microcode->store(address + 1, MicroWords::rsel(R_RAM_HIGH + registers) | F1_WRTRAM | MicroWords::LOAD_L | MicroWords::next(address + 2));
+  microcode->store(address + 2, MicroWords::rsel(R_RAM_LOW + registers) | MicroWords::LOAD_L | MicroWords::next(address + 3));
 }
 
 static void loadRAMWrite(AltoHardware* alto, int registers, int address, unsigned int word) {
@@ -398,7 +209,7 @@ static void loadRAMWrite(AltoHardware* alto, int registers, int address, unsigne
 }
 
 static void storeOrbitStart(MicroInstructionMemoryFake* microcode, unsigned int orbitMicroInstruction) {
-  microcode->store(EMULATOR_START_AT, fromR(R_PRINTERS) | F1_STARTF | EMULATOR_TASK_AT);
+  microcode->store(EMULATOR_START_AT, MicroWords::rsel(R_PRINTERS) | F1_STARTF | EMULATOR_TASK_AT);
   microcode->store(EMULATOR_TASK_AT, F1_TASK | EMULATOR_TASK_AT);
   microcode->store(ORBIT_START_AT, orbitMicroInstruction);
   microcode->store(KSEC_START_AT, F1_CLRSTAT | KSEC_BLOCK_AT);
@@ -411,8 +222,8 @@ static void storeOrbitBoot(MicroInstructionMemoryFake* microcode) {
   storeRAMWrite(microcode, RAM_WRITES_AT, ORBIT_WRITE);
   storeRAMWrite(microcode, RAM_WRITES_AT + RAM_WRITE_LENGTH, EMULATOR_WRITE);
   storeRAMWrite(microcode, RAM_WRITES_AT + 2 * RAM_WRITE_LENGTH, TASK_WRITE);
-  microcode->store(RMR_AT, fromR(R_RMR) | F1_RMR | BOOT_AT);
-  microcode->store(BOOT_AT, fromR(R_SOFTWARE_BOOT) | F1_STARTF);
+  microcode->store(RMR_AT, MicroWords::rsel(R_RMR) | F1_RMR | BOOT_AT);
+  microcode->store(BOOT_AT, MicroWords::rsel(R_SOFTWARE_BOOT) | F1_STARTF);
   microcode->store(KSEC_START_AT, F1_CLRSTAT | KSEC_BLOCK_AT);
   microcode->store(KSEC_BLOCK_AT, F1_BLOCK | KSEC_TASK_AT);
   microcode->store(KSEC_TASK_AT, F1_TASK | KSEC_TASK_AT);
@@ -423,7 +234,7 @@ static void loadOrbitBoot(AltoHardware* alto, unsigned int orbitMicroInstruction
   const unsigned short softwareBoot   = 0100000;
   const unsigned short printers       = 4;
   loadRAMWrite(alto, ORBIT_WRITE, ORBIT_START_AT, orbitMicroInstruction);
-  loadRAMWrite(alto, EMULATOR_WRITE, EMULATOR_START_AT, fromR(R_PRINTERS) | F1_STARTF | EMULATOR_TASK_AT);
+  loadRAMWrite(alto, EMULATOR_WRITE, EMULATOR_START_AT, MicroWords::rsel(R_PRINTERS) | F1_STARTF | EMULATOR_TASK_AT);
   loadRAMWrite(alto, TASK_WRITE, EMULATOR_TASK_AT, F1_TASK | EMULATOR_TASK_AT);
   alto->loadableRegisters().loadR(R_RMR, sprucePrintRMR);
   alto->loadableRegisters().loadR(R_SOFTWARE_BOOT, softwareBoot);
@@ -436,7 +247,7 @@ TEST_CASE("AltoHardware with an Orbit board: after a boot with RMR 77764B, as Sp
   storeOrbitBoot(&microcode);
   AltoHardwareRig rig(&microcode);
   AltoHardware    alto = rig.altoWithOrbit();
-  loadOrbitBoot(&alto, fromR(R_WORD) | LOAD_L_BIT | ORBIT_START_AT);
+  loadOrbitBoot(&alto, MicroWords::rsel(R_WORD) | MicroWords::LOAD_L | ORBIT_START_AT);
   alto.loadableRegisters().loadR(R_WORD, word);
   alto.run(ORBIT_START_CYCLES);
   CHECK(alto.processor().currentTask()     == Task::ORBIT);
@@ -450,7 +261,7 @@ TEST_CASE("AltoHardware with an Orbit board lets the RAM board answer task 1's b
   const int                  bank     = 0;
   const unsigned short       printers = 4;
   MicroInstructionMemoryFake microcode;
-  storeOrbitStart(&microcode, fromR(R_S) | BS_SLOCATION | LOAD_L_BIT | ORBIT_START_AT);
+  storeOrbitStart(&microcode, MicroWords::rsel(R_S) | BS_SLOCATION | MicroWords::LOAD_L | ORBIT_START_AT);
   AltoHardwareRig rig(&microcode);
   AltoHardware    alto = rig.altoWithOrbit();
   alto.loadableRegisters().loadR(R_PRINTERS, printers);
@@ -466,16 +277,16 @@ TEST_CASE("AltoHardware without an Orbit board, as the standard Alto: after the 
   storeOrbitBoot(&microcode);
   AltoHardwareRig rig(&microcode);
   AltoHardware    alto = rig.alto();
-  loadOrbitBoot(&alto, fromR(R_WORD) | LOAD_L_BIT | ORBIT_START_AT);
+  loadOrbitBoot(&alto, MicroWords::rsel(R_WORD) | MicroWords::LOAD_L | ORBIT_START_AT);
   alto.run(ORBIT_START_CYCLES);
   CHECK(alto.processor().currentTask() != Task::ORBIT);
   CHECK_FALSE(alto.isHalted());
 }
 
 TEST_CASE("AltoHardware connects the disk controller: its reset wakes KSEC, as RESET' sets STSKENA, so the TASK of the first microinstruction switches to it") {
-  const TaskingMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.alto();
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto = rig.alto();
   alto.cycle();
   CHECK(alto.processor().onDeckTask() == Task::EMULATOR);
   alto.cycle();
@@ -483,10 +294,10 @@ TEST_CASE("AltoHardware connects the disk controller: its reset wakes KSEC, as R
 }
 
 TEST_CASE("AltoHardware answers the functions connected to a task and connects others in their place, so that a host can decorate them: the disk sector task then runs the ones connected") {
-  const TaskingMicroInstructionMemoryFake microcode;
-  TaskSpecificFunctionsSpy                functions(0);
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.alto();
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  TaskSpecificFunctionsSpy         functions(0);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto = rig.alto();
   alto.connect(Task::KSEC, &functions);
   CHECK(alto.taskSpecificFunctions(Task::KSEC) == &functions);
   alto.cycle();
@@ -496,16 +307,16 @@ TEST_CASE("AltoHardware answers the functions connected to a task and connects o
 }
 
 TEST_CASE("AltoHardware connects the parity task: a double-bit error MECR[13] reports wakes PART, 15B, which a TASK switches to and which then loses its wakeup (manual 5.5, appendix D; AIM 217173G sheet 11)") {
-  const int                               mecr           = 0177026;
-  const unsigned short                    doubleBitWakes = 0177773;
-  const int                               address        = 01234;
-  const unsigned short                    word           = 0123456;
-  const unsigned short                    bits5And6      = 0003000;
-  const bool                              normal         = false;
-  const bool                              notRefresh     = false;
-  const TaskingMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto           = rig.alto();
+  const int                        mecr           = 0177026;
+  const unsigned short             doubleBitWakes = 0177773;
+  const int                        address        = 01234;
+  const unsigned short             word           = 0123456;
+  const unsigned short             bits5And6      = 0003000;
+  const bool                       normal         = false;
+  const bool                       notRefresh     = false;
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto           = rig.alto();
   rig.mainMemory().write(mecr, doubleBitWakes);
   rig.mainMemory().write(address, word);
   rig.mainMemory().boards()->write(address, word ^ bits5And6);
@@ -520,10 +331,10 @@ TEST_CASE("AltoHardware connects the parity task: a double-bit error MECR[13] re
 }
 
 TEST_CASE("AltoHardware connects the display controller: its first vertical blank scanline's CLRBUF, at the end of cycle 3912, wakes CURT (216339G sheet 7 a30c, a30d), and a TASK switches to CURT, task 10; the screen it shows starts unlit") {
-  const int                               firstVerticalBlankScanline = 3912;
-  const TaskingMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto                       = rig.alto();
+  const int                        firstVerticalBlankScanline = 3912;
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto                       = rig.alto();
   for (int cycle = 0; cycle < firstVerticalBlankScanline + 1; cycle++) {
     alto.cycle();
   }
@@ -534,12 +345,13 @@ TEST_CASE("AltoHardware connects the display controller: its first vertical blan
 }
 
 TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops the processor's system clock: with an RDRAM in every emulator microinstruction the emulator runs one microinstruction every 2 cycles after the first two, as each stopped cycle follows the microinstruction after an RDRAM, and the display still wakes MRT at the end of cycle 3940, at the first HSYNC's fall (manual 8.8 caveat 1; 217812E CRAM3K sh.8; 216339G sheet 12 a8b, a18g, a21c)") {
-  const int                             firstHSYNCEnd = 3940;
-  const int                             addressCount  = 1024;
-  const int                             cycles        = firstHSYNCEnd;
-  const RDRAMMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                       rig(&microcode);
-  AltoHardware                          alto          = rig.alto();
+  const int                  firstHSYNCEnd = 3940;
+  const int                  addressCount  = 1024;
+  const int                  cycles        = firstHSYNCEnd;
+  MicroInstructionMemoryFake microcode;
+  storeInTurn(&microcode, MicroWords::f1(RAMRelatedFunctions::RDRAM), MicroWords::f1(RAMRelatedFunctions::RDRAM));
+  AltoHardwareRig rig(&microcode);
+  AltoHardware    alto = rig.alto();
   for (int cycle = 0; cycle < cycles - 1; cycle++) {
     alto.cycle();
   }
@@ -550,12 +362,13 @@ TEST_CASE("AltoHardware keeps the devices' own clocks running while RDRAM stops 
 }
 
 TEST_CASE("AltoHardware stops its disk controller's KSYSCLK with the processor's system clock: with the emulator and the display tasks storing in a loop, MAR_ then MD_ and TASK, whose memory waits stop the clock in cycles 19601 and 19603, KSEC wakes for the sector mark of cycle 19600 after STSKENA's two KSYSCLK cycles, at the end of cycle 19604, as the disk's SYSCLKA' and SYSCLKB' come from KSYSCLK, which the display board ANDs with STOP' (216389H sheets 16, 17; 216339G sheet 14; 217173G sheet 11 STOP') (ContrAlto 2 at the end of cycle 19610)") {
-  const int                                             sectorMarkCycle = 19600;
-  const int                                             wakeupCycle     = 19604;
-  const StoringDiskSectorTaskMicroInstructionMemoryFake microcode;
-  DiskPackFake                                          pack;
-  AltoHardwareRig                                       rig(&microcode);
-  AltoHardware                                          alto            = rig.alto();
+  const int                  sectorMarkCycle = 19600;
+  const int                  wakeupCycle     = 19604;
+  MicroInstructionMemoryFake microcode(LOAD_MAR | MicroWords::next(STORE_MD_AT));
+  storeDiskSectorTask(&microcode);
+  DiskPackFake    pack;
+  AltoHardwareRig rig(&microcode);
+  AltoHardware    alto = rig.alto();
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.run(sectorMarkCycle);
   CHECK(!alto.processor().hasWakeup(Task::KSEC));
@@ -566,10 +379,10 @@ TEST_CASE("AltoHardware stops its disk controller's KSYSCLK with the processor's
 }
 
 TEST_CASE("AltoHardware's clock counts the system cycles it has run, 170 ns each, the time a host stamps on what the Alto does") {
-  const TaskingMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto  = rig.alto();
-  const CycleClock*                       clock = alto.clock();
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto  = rig.alto();
+  const CycleClock*                clock = alto.clock();
   CHECK(clock->cycles() == 0);
   alto.cycle();
   alto.cycle();
@@ -577,50 +390,50 @@ TEST_CASE("AltoHardware's clock counts the system cycles it has run, 170 ns each
 }
 
 TEST_CASE("AltoHardware connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
-  const TaskingMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.alto();
-  PacketEncapsulationSpy                  hostInterface;
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto = rig.alto();
+  PacketEncapsulationSpy           hostInterface;
   alto.connectHostInterface(&hostInterface);
   CHECK(hostInterface.hasReceiver());
 }
 
 TEST_CASE("AltoHardware connects a transceiver, the tap on a cable, to its Ethernet controller, which attaches as the transceiver's observer") {
-  const TaskingMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.alto();
-  EthernetTransceiverSpy                  transceiver(alto.clock());
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto = rig.alto();
+  EthernetTransceiverSpy           transceiver(alto.clock());
   alto.connectTransceiver(&transceiver);
   CHECK(transceiver.hasObserver());
 }
 
 TEST_CASE("AltoHardware is built with its Ethernet host address, a jumper on the backplane for the machine's life, which RSNF reads onto BUS[8-15] (manual 3.4)") {
-  const int                            hostAddress = 0123;
-  const unsigned short                 bus         = 0177523;
-  const RSNFMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                      rig(&microcode);
-  AltoHardware                         alto        = rig.altoOnHostAddress(hostAddress);
+  const int                        hostAddress = 0123;
+  const unsigned short             bus         = 0177523;
+  const MicroInstructionMemoryFake microcode(L_FROM_RSNF);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto        = rig.altoOnHostAddress(hostAddress);
   alto.cycle();
   CHECK(alto.processor().registers().l() == bus);
 }
 
 TEST_CASE("AltoHardware's default Ethernet host address is 42B, which RSNF reads onto BUS[8-15] (manual 3.4)") {
-  const unsigned short                 bus  = 0177442;
-  const RSNFMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                      rig(&microcode);
-  AltoHardware                         alto = rig.alto();
+  const unsigned short             bus  = 0177442;
+  const MicroInstructionMemoryFake microcode(L_FROM_RSNF);
+  AltoHardwareRig                  rig(&microcode);
+  AltoHardware                     alto = rig.alto();
   alto.cycle();
   CHECK(alto.processor().registers().l() == bus);
 }
 
 TEST_CASE("AltoHardware's main memory reads the I/O area, 177000B to 177777B, without effects: reading every address twice through the host's devices and DAC gives the same words") {
-  const int                               firstIOAddress = 0177000;
-  const int                               lastIOAddress  = 0177777;
-  const TaskingMicroInstructionMemoryFake microcode;
-  InputDevices                            devices;
-  AudioDAC                                dac(&devices);
-  AltoHardwareRig                         rig(&microcode, &dac);
-  AltoHardware                            alto           = rig.alto();
+  const int                        firstIOAddress = 0177000;
+  const int                        lastIOAddress  = 0177777;
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  InputDevices                     devices;
+  AudioDAC                         dac(&devices);
+  AltoHardwareRig                  rig(&microcode, &dac);
+  AltoHardware                     alto           = rig.alto();
   devices.keyDown(AltoKey::A);
   devices.mouseButtonDown(MouseButton::RED);
   devices.keysetKeyDown(KeysetKey::KEY_1);
@@ -633,13 +446,15 @@ TEST_CASE("AltoHardware's main memory reads the I/O area, 177000B to 177777B, wi
 }
 
 TEST_CASE("AltoHardware passes its processor the control memory configuration: with 3K RAM, ESRB<- from a BUS of all ones selects S register bank 7 (manual 8.7)") {
-  const int                                     s5    = 5;
-  const int                                     bank7 = 7;
-  const unsigned short                          word  = 0123456;
-  const SRegisterBankMicroInstructionMemoryFake microcode;
-  const ThreeKRAMConfiguration                  threeKRAM;
-  AltoHardwareRig                               rig(&microcode);
-  AltoHardware                                  alto  = rig.altoWith(&threeKRAM);
+  const int                  s5    = 5;
+  const int                  bank7 = 7;
+  const unsigned short       word  = 0123456;
+  MicroInstructionMemoryFake microcode;
+  microcode.store(0, MicroWords::bs(BusSource::NONE) | MicroWords::f1(EmulatorFunctions::ESRB) | MicroWords::next(1));
+  microcode.store(1, L_FROM_S5 | MicroWords::next(0));
+  const ThreeKRAMConfiguration threeKRAM;
+  AltoHardwareRig              rig(&microcode);
+  AltoHardware                 alto = rig.altoWith(&threeKRAM);
   alto.loadableRegisters().loadS(bank7, s5, word);
   alto.cycle();
   alto.cycle();
@@ -647,27 +462,30 @@ TEST_CASE("AltoHardware passes its processor the control memory configuration: w
 }
 
 TEST_CASE("AltoHardware passes its processor the dispatch PROM: ACSOURCE with IR 0 ORs onto NEXT what the PROM holds at address 0 (manual 3.4)") {
-  const int                                dispatchOfIR0 = 5;
-  const ACSOURCEMicroInstructionMemoryFake microcode;
-  DispatchMemoryFake                       dispatch;
-  AltoHardwareRig                          rig(&microcode);
-  AltoHardware                             alto          = rig.altoWith(&dispatch);
+  const int                  dispatchOfIR0 = 5;
+  MicroInstructionMemoryFake microcode;
+  microcode.store(0, MicroWords::bs(BusSource::NONE) | MicroWords::f2(EmulatorFunctions::ACSOURCE) | MicroWords::next(2));
+  microcode.store(2, MicroWords::bs(BusSource::NONE) | MicroWords::next(0100));
+  DispatchMemoryFake dispatch;
+  AltoHardwareRig    rig(&microcode);
+  AltoHardware       alto = rig.altoWith(&dispatch);
   dispatch.store(0, dispatchOfIR0);
   alto.cycle();
   CHECK(alto.processor().mpc(Task::EMULATOR) == (0100 | dispatchOfIR0));
 }
 
 TEST_CASE("AltoHardware built as an Alto I runs its memory references with the Alto I timing: MAR_, MD_, MAR_, MD_ run in cycles 1, 5, 6 and 10, where the Alto II XM stores in cycle 3 and runs them in cycles 1, 3, 6 and 8 (manual 2.3, simple store examples)") {
-  const StoringMicroInstructionMemoryFake microcode;
-  const AltoISystemType                   altoI;
-  const int                               altoIISecondStore = 8;
-  const int                               altoISecondStore  = 10;
-  const int                               afterSecondStore  = 5;
-  IOAreaFake                              devices;
-  AltoIMainMemory                         mainMemory(&devices);
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            altoIIXM          = rig.alto();
-  AltoHardware                            alto              = rig.altoOf(&altoI, &mainMemory);
+  MicroInstructionMemoryFake microcode;
+  storeInTurn(&microcode, LOAD_MAR, LOAD_MD);
+  const AltoISystemType altoI;
+  const int             altoIISecondStore = 8;
+  const int             altoISecondStore  = 10;
+  const int             afterSecondStore  = 5;
+  IOAreaFake            devices;
+  AltoIMainMemory       mainMemory(&devices);
+  AltoHardwareRig       rig(&microcode);
+  AltoHardware          altoIIXM          = rig.alto();
+  AltoHardware          alto              = rig.altoOf(&altoI, &mainMemory);
   for (int cycle = 0; cycle < altoIISecondStore; cycle++) {
     altoIIXM.cycle();
     alto.cycle();
@@ -681,10 +499,13 @@ TEST_CASE("AltoHardware built as an Alto I runs its memory references with the A
 }
 
 TEST_CASE("AltoHardware connects a ClockStopObserver to its processor, which reports the memory wait that coincides with the cycle WRTRAM stops the system clock (manual 8.8 caveat 1)") {
-  const WaitAfterWRTRAMMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                                 rig(&microcode);
-  AltoHardware                                    alto = rig.alto();
-  ClockStopObserverSpy                            observer;
+  MicroInstructionMemoryFake microcode;
+  microcode.store(0, LOAD_MAR | MicroWords::next(1));
+  microcode.store(1, F1_WRTRAM | MicroWords::next(2));
+  microcode.store(2, MicroWords::bs(BusSource::READ_MD) | MicroWords::LOAD_L | MicroWords::next(3));
+  AltoHardwareRig      rig(&microcode);
+  AltoHardware         alto = rig.alto();
+  ClockStopObserverSpy observer;
   alto.connectClockStopObserver(&observer);
   alto.cycle();
   alto.cycle();
@@ -694,10 +515,11 @@ TEST_CASE("AltoHardware connects a ClockStopObserver to its processor, which rep
 }
 
 TEST_CASE("AltoHardware halts when its processor refuses a microinstruction not emulated yet: it tells why, and its clock stops at the cycles it ran before") {
-  const UnemulatedF2MicroInstructionMemoryFake microcode;
-  RefusingFunctionsFake                        refusing;
-  AltoHardwareRig                              rig(&microcode);
-  AltoHardware                                 alto = rig.alto();
+  MicroInstructionMemoryFake microcode;
+  storeUnemulatedF2After1(&microcode);
+  RefusingFunctionsFake refusing;
+  AltoHardwareRig       rig(&microcode);
+  AltoHardware          alto = rig.alto();
   alto.connect(Task::EMULATOR, &refusing);
   alto.cycle();
   CHECK(!alto.isHalted());
@@ -717,17 +539,17 @@ TEST_CASE("AltoHardware runs the cycles it is asked to, which its clock counts")
   CHECK(alto.clock()->cycles() == 1000);
   alto.run(49019);
   CHECK(alto.clock()->cycles() == 50019);
-  MESSAGE(alto.isHalted() << " " << alto.haltReason());
   alto.run(0);
   CHECK(alto.clock()->cycles() == 50019);
   CHECK(!alto.isHalted());
 }
 
 TEST_CASE("AltoHardware runs no more cycles once halted, at what is not emulated yet") {
-  const UnemulatedF2MicroInstructionMemoryFake microcode;
-  RefusingFunctionsFake                        refusing;
-  AltoHardwareRig                              rig(&microcode);
-  AltoHardware                                 alto = rig.alto();
+  MicroInstructionMemoryFake microcode;
+  storeUnemulatedF2After1(&microcode);
+  RefusingFunctionsFake refusing;
+  AltoHardwareRig       rig(&microcode);
+  AltoHardware          alto = rig.alto();
   alto.connect(Task::EMULATOR, &refusing);
   alto.run(1000);
   CHECK(alto.isHalted());
@@ -737,13 +559,13 @@ TEST_CASE("AltoHardware runs no more cycles once halted, at what is not emulated
 }
 
 TEST_CASE("AltoHardware restored from a snapshot runs on as the one saved: its processor, the Scheduler and the events waiting, and the disk, Ethernet and display controllers") {
-  const TaskingMicroInstructionMemoryFake microcode;
-  const int                               savedCycles = 150000;
-  const int                               laterCycles = 120000;
-  AltoHardwareRig                         savedRig(&microcode);
-  AltoHardware                            saved       = savedRig.alto();
-  AltoHardwareRig                         restoredRig(&microcode);
-  AltoHardware                            restored    = restoredRig.alto();
+  const MicroInstructionMemoryFake microcode(F1_TASK);
+  const int                        savedCycles = 150000;
+  const int                        laterCycles = 120000;
+  AltoHardwareRig                  savedRig(&microcode);
+  AltoHardware                     saved       = savedRig.alto();
+  AltoHardwareRig                  restoredRig(&microcode);
+  AltoHardware                     restored    = restoredRig.alto();
   saved.run(savedCycles);
   SnapshotCopy::copy(saved, &restored);
   CHECK(restored.clock()->cycles() == savedCycles);
@@ -795,7 +617,7 @@ TEST_CASE("AltoHardware registers every event it schedules, the Orbit's refresh 
   const int                  savedCycles  = 1000000;
   const int                  laterCycles  = 6000000;
   MicroInstructionMemoryFake microcode;
-  storeOrbitStart(&microcode, fromR(R_WORD) | F2_ROS_COMMAND | ORBIT_START_AT);
+  storeOrbitStart(&microcode, MicroWords::rsel(R_WORD) | F2_ROS_COMMAND | ORBIT_START_AT);
   AltoHardwareRig savedRig(&microcode);
   AltoHardware    saved    = savedRig.altoWithTridentAndOrbit();
   AltoHardwareRig restoredRig(&microcode);
