@@ -1,11 +1,11 @@
 #include "doctest.h"
 
-#include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/PackGeometry.hpp"
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/AltoRig.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
@@ -14,7 +14,6 @@
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/PageSinkSpy.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "input/AltoKey.hpp"
@@ -22,16 +21,13 @@
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "system/Alto.hpp"
-#include "system/AltoIIXMSystem.hpp"
 
 #include <vector>
 
 
 TEST_CASE("Alto is built from the PROM images, the system and the control RAM it runs, and runs the cycles it is asked to") {
-  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig rig;
+  Alto          alto = rig.alto();
   alto.run(1000);
   CHECK(alto.cycles() == 1000);
   alto.run(49019);
@@ -41,11 +37,9 @@ TEST_CASE("Alto is built from the PROM images, the system and the control RAM it
 }
 
 TEST_CASE("Alto halts at what its microcode asks and is not emulated yet, tells why, and runs no more cycles") {
-  const PROMImagesFake       proms = AltoIIPROMImagesFake::refusing();
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  RefusingFunctionsFake      refusing;
-  Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig         rig(AltoIIPROMImagesFake::refusing());
+  RefusingFunctionsFake refusing;
+  Alto                  alto = rig.alto();
   alto.machine()->connect(Task::EMULATOR, &refusing);
   alto.run(1000);
   CHECK(alto.isHalted());
@@ -54,74 +48,63 @@ TEST_CASE("Alto halts at what its microcode asks and is not emulated yet, tells 
 }
 
 TEST_CASE("Alto wires on its backplane the Ethernet host address it is given, which RSNF reads onto BUS[8-15] (manual 3.4, 7.1)") {
-  const unsigned int         busNoneRSNFLoadL = (2u << 20) | (016u << 16) | (1u << 10);
-  const int                  hostAddress      = 0123;
-  const unsigned short       bus              = 0177523;
-  const PROMImagesFake       proms            = AltoIIPROMImagesFake::repeating(busNoneRSNFLoadL);
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  Alto                       alto(&proms, &system, &controlRAM, hostAddress, TridentBoard::NONE);
+  const unsigned int   busNoneRSNFLoadL = (2u << 20) | (016u << 16) | (1u << 10);
+  const int            hostAddress      = 0123;
+  const unsigned short bus              = 0177523;
+  const AltoRig        rig(AltoIIPROMImagesFake::repeating(busNoneRSNFLoadL));
+  Alto                 alto             = rig.altoOnHostAddress(hostAddress);
   alto.run(1);
   CHECK(alto.machine()->processor().registers().l() == bus);
 }
 
 TEST_CASE("Alto built as an Alto II XM dispatches from ACSOURCE.OLD, the 2KCTL.U3 of the Alto II 2K control board (CM-54), and not from ACSOURCE.NEW, the Alto I DP14: ACSOURCE with IR 0 ORs onto NEXT the complement of the PROM's data lines, in order, at address 377B (manual 3.4; SALTO 2kctl.u3 dxor 017), where ContrAlto 2 always loads ACSOURCE.NEW") {
-  const unsigned int         acsourceToZero = (2u << 20) | (016u << 12);
-  const unsigned int         dataLines      = 012;
-  const int                  dispatches     = 256;
-  const int                  oldDispatch    = 05;
-  PROMImagesFake             proms          = AltoIIPROMImagesFake::repeating(acsourceToZero);
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
+  const unsigned int acsourceToZero = (2u << 20) | (016u << 12);
+  const unsigned int dataLines      = 012;
+  const int          dispatches     = 256;
+  const int          oldDispatch    = 05;
+  PROMImagesFake     proms          = AltoIIPROMImagesFake::repeating(acsourceToZero);
   proms.erase("ACSOURCE.OLD", dispatches);
   proms.erase("ACSOURCE.NEW", dispatches);
   for (int address = 0; address < dispatches; address++) {
     proms.store("ACSOURCE.OLD", address, dataLines);
     proms.store("ACSOURCE.NEW", address, dataLines);
   }
-  Alto alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig rig(proms);
+  Alto          alto = rig.alto();
   alto.run(1);
   CHECK(alto.machine()->processor().mpc(Task::EMULATOR) == oldDispatch);
 }
 
 TEST_CASE("Alto makes its main memory with its system: the Alto II XM's has the extended memory banks") {
-  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  const Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig rig;
+  const Alto    alto = rig.alto();
   CHECK(dynamic_cast<const XMMainMemory*>(alto.mainMemory()) != nullptr);
 }
 
 TEST_CASE("Alto reads in its I/O area the input devices its system makes: the Alto II XM's UTILIN, 177030B-177033B, reads bit 6, THE SWITCH, as 0 in its normal position (217173G sh.7, sh.15), where ContrAlto 2 reads 177777") {
-  const int                  utilin = 0177030;
-  const PROMImagesFake       proms  = AltoIIPROMImagesFake::running();
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  const Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const int     utilin = 0177030;
+  const AltoRig rig;
+  const Alto    alto   = rig.alto();
   for (int address = utilin; address < utilin + 4; address++) {
     CHECK(alto.mainMemory()->read(address, Task::EMULATOR, false) == 0176777);
   }
 }
 
 TEST_CASE("Alto gives its frame buffer of 606 by 808 points, all black before the display controller draws") {
-  const unsigned short       allBlack = 0177777;
-  const PROMImagesFake       proms    = AltoIIPROMImagesFake::running();
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  const Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const unsigned short allBlack = 0177777;
+  const AltoRig        rig;
+  const Alto           alto     = rig.alto();
   CHECK(alto.frameBuffer().word(FrameBuffer::HEIGHT - 1, 0) == allBlack);
 }
 
 TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memory, its input devices and its hardware") {
-  const PROMImagesFake       proms       = AltoIIPROMImagesFake::running();
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  const int                  savedCycles = 150000;
-  const int                  laterCycles = 120000;
-  const int                  kbdad       = 0177034;
-  const int                  address     = 0123;
-  Alto                       saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
-  Alto                       restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig rig;
+  const int     savedCycles = 150000;
+  const int     laterCycles = 120000;
+  const int     kbdad       = 0177034;
+  const int     address     = 0123;
+  Alto          saved       = rig.alto();
+  Alto          restored    = rig.alto();
   saved.run(savedCycles);
   saved.devices()->keyDown(AltoKey::A);
   SnapshotCopy::copy(saved, &restored);
@@ -137,20 +120,16 @@ TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memo
 }
 
 TEST_CASE("Alto connects a host interface to its Ethernet controller, which registers as the interface's receiver") {
-  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  PacketEncapsulationSpy     hostInterface;
-  Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig          rig;
+  PacketEncapsulationSpy hostInterface;
+  Alto                   alto = rig.alto();
   alto.connectHostInterface(&hostInterface);
   CHECK(hostInterface.hasReceiver());
 }
 
 TEST_CASE("Alto connects an Orbit board on request: the Orbit task gets its functions") {
-  const PROMImagesFake         proms = AltoIIPROMImagesFake::running();
-  const AltoIIXMSystem         system;
-  const OneKRAMConfiguration   controlRAM;
-  Alto                         alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig                rig;
+  Alto                         alto         = rig.alto();
   const TaskSpecificFunctions* withoutOrbit = alto.machine()->taskSpecificFunctions(Task::ORBIT);
   alto.connectOrbit();
   CHECK(alto.machine()->taskSpecificFunctions(Task::ORBIT) != withoutOrbit);
@@ -177,8 +156,6 @@ TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is gi
   const int                  ksecTaskAt     = 040;
   const int                  coldStart      = 7000000;
   const int                  sheet          = 6000000;
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
   MicroInstructionMemoryFake microcode;
   PageSinkSpy                sink;
   microcode.store(0, fromR5 | f1Startf | emulatorTaskAt);
@@ -188,8 +165,8 @@ TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is gi
   microcode.store(KSEC_START_AT, f1Clrstat | ksecBlockAt);
   microcode.store(ksecBlockAt, F1_BLOCK | ksecTaskAt);
   microcode.store(ksecTaskAt, F1_TASK | ksecTaskAt);
-  const PROMImagesFake proms = AltoIIPROMImagesFake::holding(microcode);
-  Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig rig(microcode);
+  Alto          alto = rig.alto();
   alto.connectOrbit();
   alto.connectPageSink(&sink);
   alto.machine()->loadableRegisters().loadR(5, printers);
@@ -208,16 +185,14 @@ TEST_CASE("Alto loads a pack in a drive: KSTAT, which KSEC reads after CLRSTAT, 
   const unsigned short       notrdy       = 040;
   const int                  ksecReadAt   = 041;
   const int                  cycles       = 40000;
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
   MicroInstructionMemoryFake microcode;
   DiskPackFake               pack;
   microcode.store(0, F1_TASK);
   microcode.store(KSEC_START_AT, f1Clrstat | ksecReadAt);
   microcode.store(ksecReadAt, bsKSTATLoadL | F1_BLOCK | ksecReadAt);
-  const PROMImagesFake proms = AltoIIPROMImagesFake::holding(microcode);
-  Alto                 empty(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
-  Alto                 loaded(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig rig(microcode);
+  Alto          empty  = rig.alto();
+  Alto          loaded = rig.alto();
   loaded.loadPack(DiskUnit::DP0, &pack);
   empty.run(cycles);
   loaded.run(cycles);
@@ -226,24 +201,20 @@ TEST_CASE("Alto loads a pack in a drive: KSTAT, which KSEC reads after CLRSTAT, 
 }
 
 TEST_CASE("Alto connects a transceiver, the tap on a cable, to its Ethernet controller, which attaches as the transceiver's observer") {
-  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
-  Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
-  EthernetTransceiverSpy     transceiver(alto.machine()->clock());
+  const AltoRig          rig;
+  Alto                   alto = rig.alto();
+  EthernetTransceiverSpy transceiver(alto.machine()->clock());
   alto.connectTransceiver(&transceiver);
   CHECK(transceiver.hasObserver());
 }
 
 TEST_CASE("Alto built with a Trident board: the emulator's STARTF with AC0 40B wakes task 3, which never runs on an Alto without the board (Trident memo section 4)") {
-  const unsigned short                    runEnableOn = 040;
-  const int                               cycles      = 12;
+  const unsigned short                    runEnableOn    = 040;
+  const int                               cycles         = 12;
   const TridentMicroInstructionMemoryFake microcode(F1_TASK | 3u);
-  const PROMImagesFake                    proms       = AltoIIPROMImagesFake::holding(microcode);
-  const AltoIIXMSystem                    system;
-  const OneKRAMConfiguration              controlRAM;
-  Alto                                    withTrident(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED);
-  Alto                                    withoutTrident(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig                           rig(microcode);
+  Alto                                    withTrident    = rig.altoWithTrident();
+  Alto                                    withoutTrident = rig.alto();
   withTrident.machine()->loadableRegisters().loadR(5, runEnableOn);
   withoutTrident.machine()->loadableRegisters().loadR(5, runEnableOn);
   withTrident.run(cycles);
@@ -258,12 +229,10 @@ TEST_CASE("Alto loads a pack in a drive of its Trident board: STATUS in task 3 s
   const unsigned short                    runEnableOn       = 040;
   const int                               cycles            = 12;
   const TridentMicroInstructionMemoryFake microcode(lFromStatus);
-  const PROMImagesFake                    proms             = AltoIIPROMImagesFake::holding(microcode);
-  const AltoIIXMSystem                    system;
-  const OneKRAMConfiguration              controlRAM;
+  const AltoRig                           rig(microcode);
   TridentPackFake                         pack(PackGeometry::T80);
-  Alto                                    empty(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED);
-  Alto                                    loaded(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED);
+  Alto                                    empty             = rig.altoWithTrident();
+  Alto                                    loaded            = rig.altoWithTrident();
   loaded.loadTridentPack(0, &pack);
   empty.machine()->loadableRegisters().loadR(5, runEnableOn);
   loaded.machine()->loadableRegisters().loadR(5, runEnableOn);
@@ -274,26 +243,24 @@ TEST_CASE("Alto loads a pack in a drive of its Trident board: STATUS in task 3 s
 }
 
 TEST_CASE("Alto connects an AudioSink to its Digital-Analog Converter: the sink hears the sample its microcode stores at 177776B, stamped with the cycle of the store") {
-  const unsigned int         readR6       = 6u << 27;
-  const unsigned int         readR7       = 7u << 27;
-  const unsigned int         f1LoadMAR    = 1u << 16;
-  const unsigned int         f2LoadMD     = 6u << 12;
-  const unsigned short       dacAddress   = 0177776;
-  const unsigned short       sample       = 0100000;
-  const int                  waitMemory   = 020;
-  const int                  storeSample  = 021;
-  const int                  loop         = 022;
-  const int                  cycles       = 10;
-  const AltoIIXMSystem       system;
-  const OneKRAMConfiguration controlRAM;
+  const unsigned int         readR6      = 6u << 27;
+  const unsigned int         readR7      = 7u << 27;
+  const unsigned int         f1LoadMAR   = 1u << 16;
+  const unsigned int         f2LoadMD    = 6u << 12;
+  const unsigned short       dacAddress  = 0177776;
+  const unsigned short       sample      = 0100000;
+  const int                  waitMemory  = 020;
+  const int                  storeSample = 021;
+  const int                  loop        = 022;
+  const int                  cycles      = 10;
   MicroInstructionMemoryFake microcode;
   AudioSinkSpy               sink;
   microcode.store(0, readR6 | f1LoadMAR | waitMemory);
   microcode.store(waitMemory, storeSample);
   microcode.store(storeSample, readR7 | f2LoadMD | loop);
   microcode.store(loop, loop);
-  const PROMImagesFake proms = AltoIIPROMImagesFake::holding(microcode);
-  Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  const AltoRig rig(microcode);
+  Alto          alto = rig.alto();
   alto.connectAudioSink(&sink);
   alto.machine()->loadableRegisters().loadR(6, dacAddress);
   alto.machine()->loadableRegisters().loadR(7, sample);
