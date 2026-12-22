@@ -67,15 +67,21 @@ escapeCommas() {
 }
 
 runTestCase() {
-   local executable="$1" results="$2" name="$3" result started
+   local executable="$1" results="$2" name="$3"
+   recordResult "${results}" "${name//\\,/,}" "${executable}" "--test-case=${name}"
+}
+
+recordResult() {
+   local results="$1" name="$2" result started
+   shift 2
    result="${results}/$(printf '%s' "${name}" | cksum | cut -d ' ' -f 1)"
    started="${SECONDS}"
-   if "${executable}" "--test-case=${name}" > "${result}.out" 2>&1; then
-      touch "${result}.passed"
-      echo "ok ($((SECONDS - started)) s) ${name//\\,/,}"
+   if "$@" > "${result}.out" 2>&1; then
+      echo "${name}" > "${result}.passed"
+      echo "ok ($((SECONDS - started)) s) ${name}"
    else
-      touch "${result}.failed"
-      echo "FAILED ${name//\\,/,}"
+      echo "${name}" > "${result}.failed"
+      echo "FAILED ${name}"
    fi
 }
 
@@ -83,18 +89,23 @@ countResults() {
    find "$1" -name "*.$2" | wc -l | tr -d ' '
 }
 
-runTestCasesInParallel() {
-   local executable="$1" jobs="${2:-$(processorCount)}" results passed failed output
-   shift 2 || shift $#
-   results="$(mktemp -d)"
-   export -f runTestCase
-   listTestCases "${executable}" "$@" | longTestCasesFirst "${executable}" | escapeCommas | tr '\n' '\0' \
-      | xargs -0 -n 1 -P "${jobs}" bash -c 'runTestCase "$@"' runTestCase "${executable}" "${results}"
-   for output in "${results}"/*.out; do
+showFailedOutputs() {
+   local output
+   for output in "$1"/*.out; do
       if [ -e "${output%.out}.failed" ]; then
          cat "${output}"
       fi
    done
+}
+
+runTestCasesInParallel() {
+   local executable="$1" jobs="${2:-$(processorCount)}" results passed failed
+   shift 2 || shift $#
+   results="$(mktemp -d)"
+   export -f runTestCase recordResult
+   listTestCases "${executable}" "$@" | longTestCasesFirst "${executable}" | escapeCommas | tr '\n' '\0' \
+      | xargs -0 -n 1 -P "${jobs}" bash -c 'runTestCase "$@"' runTestCase "${executable}" "${results}"
+   showFailedOutputs "${results}"
    passed="$(countResults "${results}" passed)"
    failed="$(countResults "${results}" failed)"
    rm -r "${results}"
