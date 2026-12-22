@@ -30,10 +30,6 @@ private:
   const std::vector<std::string> _tridents;
   const Background               _background;
 
-  static std::string pathIn(const std::string& folder, const std::string& relative);
-
-  static bool isIn(const std::string& folder, const std::string& relative, const ResourceFiles* files);
-
 public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,

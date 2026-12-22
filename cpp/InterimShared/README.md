@@ -49,7 +49,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   without the runs on the UDP cable, neither shown nor counted: the web launcher asks for it, as a browser has no UDP,
   while the iOS app, which plugs such a run into its own cable, shows the whole catalogue.
 - A `Run` finds its packs and screenshot in the restricted resources folder (`drive0In`, `tridentsIn`, `screenshotIn`;
-  a blank Trident pack needs no file) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
+  a blank Trident pack needs no file; `RestrictedPath` puts a path the run gives in that folder and tells whether it is there) and asks `ResourceFiles` (Strategy; `LocalResourceFiles` looks at the device)
   whether it is available. It keeps its `system`
   and `controlRAM` as the names the file gives; `SystemName` and `ControlRAMSize` in `cpp/InterimHost` turn them into
   the core's objects. `RunText` details a run as the web launcher's chips do.

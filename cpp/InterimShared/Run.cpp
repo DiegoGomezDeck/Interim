@@ -1,6 +1,7 @@
 #include "Run.hpp"
 
 #include "BlankTridentPack.hpp"
+#include "RestrictedPath.hpp"
 #include "SharedConversions.hpp"
 
 
@@ -146,48 +147,36 @@ const std::vector<std::string>& Run::tridents() const {
 }
 
 std::string Run::drive0In(const std::string& restricted) const {
-  return pathIn(restricted, _drive0);
+  return RestrictedPath::in(restricted, _drive0);
 }
 
 std::string Run::drive1In(const std::string& restricted) const {
-  return pathIn(restricted, _drive1);
+  return RestrictedPath::in(restricted, _drive1);
 }
 
 std::vector<std::string> Run::tridentsIn(const std::string& restricted) const {
   std::vector<std::string> tridents;
   for (int drive = 0; drive < SharedConversions::toInt(_tridents.size()); drive++) {
     const std::string& trident = _tridents[SharedConversions::toIndex(drive)];
-    tridents.push_back(BlankTridentPack::isNamed(trident) ? trident : pathIn(restricted, trident));
+    tridents.push_back(BlankTridentPack::isNamed(trident) ? trident : RestrictedPath::in(restricted, trident));
   }
   return tridents;
 }
 
 std::string Run::screenshotIn(const std::string& restricted) const {
-  return pathIn(restricted, _screenshot);
+  return RestrictedPath::in(restricted, _screenshot);
 }
 
 bool Run::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
   for (int drive = 0; drive < SharedConversions::toInt(_tridents.size()); drive++) {
     const std::string& trident = _tridents[SharedConversions::toIndex(drive)];
-    if (!BlankTridentPack::isNamed(trident) && !isIn(restricted, trident, files)) {
+    if (!BlankTridentPack::isNamed(trident) && !RestrictedPath::isIn(restricted, trident, files)) {
       return false;
     }
   }
-  return isIn(restricted, _drive0, files) && isIn(restricted, _drive1, files);
+  return RestrictedPath::isIn(restricted, _drive0, files) && RestrictedPath::isIn(restricted, _drive1, files);
 }
 
 bool Run::hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const {
-  return hasScreenshot() && isIn(restricted, _screenshot, files);
-}
-
-bool Run::isIn(const std::string& folder, const std::string& relative, const ResourceFiles* files) {
-  return relative.empty() || files->exists(pathIn(folder, relative));
-}
-
-std::string Run::pathIn(const std::string& folder, const std::string& relative) {
-  if (relative.empty()) {
-    return relative;
-  }
-  const bool endsWithSlash = !folder.empty() && folder.back() == '/';
-  return folder + (endsWithSlash ? "" : "/") + relative;
+  return hasScreenshot() && RestrictedPath::isIn(restricted, _screenshot, files);
 }
