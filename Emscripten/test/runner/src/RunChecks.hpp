@@ -72,10 +72,6 @@ private:
 
   static JSON longCommandsRun();
 
-  static std::string sheetPNG();
-
-  static std::string pngChunk(const std::string& type, const std::string& data);
-
 public:
   explicit RunChecks(const BrowserTests& tests);
 
