@@ -16,7 +16,9 @@ InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system
   _noCable(),
   _cable(&_noCable),
   _printTray(host),
-  _host(host)
+  _host(host),
+  _haltedAtFrameStart(false),
+  _frameStartMillis(0)
 {
 }
 
@@ -67,28 +69,24 @@ HostPointer* InterimSession::pointer() {
 }
 
 void InterimSession::step() {
-  const bool   wasHalted   = _alto.isHalted();
-  const double startMillis = _host->nowMillis();
-  run(cyclesThisFrame(startMillis));
-  present(startMillis, wasHalted);
+  startFrame(_host->nowMillis());
+  _input.run(_alto.machine(), _pacer.cyclesFor(_frameStartMillis));
+  endFrame();
 }
 
-int InterimSession::cyclesThisFrame(double startMillis) {
-  return _pacer.cyclesFor(startMillis);
-}
-
-void InterimSession::run(int cycles) {
+void InterimSession::startFrame(double startMillis) {
+  _haltedAtFrameStart = _alto.isHalted();
+  _frameStartMillis   = startMillis;
   _mouseFollower.step();
   _cable->receivePending();
-  _input.run(_alto.machine(), cycles);
 }
 
-void InterimSession::present(double startMillis, bool wasHalted) {
+void InterimSession::endFrame() {
   _host->showFrame();
-  measureSpeed(startMillis);
+  measureSpeed(_frameStartMillis);
   _host->showActivity(_activity, _alto.isHalted());
   _activity.startFrame();
-  showHaltOnce(wasHalted);
+  showHaltOnce(_haltedAtFrameStart);
 }
 
 void InterimSession::measureSpeed(double startMillis) {

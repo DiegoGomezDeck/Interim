@@ -41,12 +41,12 @@ private:
   EthernetCable*            _cable;
   PrintTray                 _printTray;
   InterimSessionHost* const _host;
+  bool                      _haltedAtFrameStart;
+  double                    _frameStartMillis;
 
-  int cyclesThisFrame(double startMillis);
+  void startFrame(double startMillis);
 
-  void run(int cycles);
-
-  void present(double startMillis, bool wasHalted);
+  void endFrame();
 
   void measureSpeed(double startMillis);
 
