@@ -3,10 +3,10 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 PROJECT="${SANDBOX}/iOS/Interim.xcodeproj"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -14,18 +14,6 @@ if ! command -v xcodebuild > /dev/null; then
    echo "skipped: the signing team of the iOS project, there is no Xcode here"
    exit 0
 fi
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
 
 copyProject() {
    mkdir -p "${PROJECT}"

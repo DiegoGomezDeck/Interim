@@ -3,10 +3,10 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 WARNING_FLAGS="${SANDBOX}/repo/cpp/warning-flags.rsp"
-FAILURES=0
 LATER_THAN_ANY_FLAGS_STAMP=203001010000
 BEFORE_ANY_FLAGS_STAMP=200001010000
 
@@ -88,18 +88,6 @@ compilationsBuilding() {
    ageTheBuiltTree
    make -s -C "${SANDBOX}/repo/cpp/InterimTests" MODE=release "$@" build > /dev/null 2>&1
    grep -c -e ' -c ' "${SANDBOX}/compilations" 2> /dev/null || echo 0
-}
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
 }
 
 installFakeCompiler compiler

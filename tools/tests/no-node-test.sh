@@ -3,20 +3,8 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
-FAILURES=0
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
 
 scriptsMakefilesAndImagesNaming() {
    find "${ROOT}" \( -path "${ROOT}/.git" -o -path "${ROOT}/build" -o -path "${ROOT}/resources" -o -path "${ROOT}/tools/tests" \) -prune \

@@ -3,34 +3,11 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
-
-assertFails() {
-   local status="$1" test="$2"
-   if [ "${status}" -ne 0 ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected a failure, got status 0"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
 
 words() {
    local word

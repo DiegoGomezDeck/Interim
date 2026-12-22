@@ -3,19 +3,8 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
-FAILURES=0
-
-report() {
-   local found="$1" test="$2"
-   if [ -z "${found}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "${found}" | head -5 | sed -e 's/^/   /'
-      FAILURES=$((FAILURES + 1))
-   fi
-}
 
 thisInConstructors() {
    local file
@@ -43,7 +32,7 @@ convertedSources() {
    git -C "${ROOT}" ls-files -- 'cpp/Interim/*.cpp' 'cpp/Interim/*.hpp' 'cpp/InterimShared/*.cpp' 'cpp/InterimShared/*.hpp' | sed -e "s|^|${ROOT}/|"
 }
 
-report "$(thisInConstructors $(convertedSources))" \
+assertNothingFound "$(thisInConstructors $(convertedSources))" \
    "no constructor of cpp/Interim or cpp/InterimShared uses this, which javac -Xlint:all -Werror rejects as a this-escape in the Java SDK Babel converts them to"
 
 [ "${FAILURES}" -eq 0 ]

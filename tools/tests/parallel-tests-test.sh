@@ -3,9 +3,9 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 SANDBOX="$(mktemp -d)"
 RAN="${SANDBOX}/ran"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -50,17 +50,6 @@ runParallel() {
       source "${TESTS_HOME}/../tasks.sh"
       runTestCasesInParallel "${SANDBOX}/InterimTests" "${jobs}"
    )
-}
-
-report() {
-   local passed="$1" test="$2" detail="${3:-}"
-   if [ "${passed}" == "yes" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   ${detail}"
-      FAILURES=$((FAILURES + 1))
-   fi
 }
 
 installFakeTestExecutable

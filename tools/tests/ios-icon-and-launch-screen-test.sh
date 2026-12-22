@@ -3,23 +3,11 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 PROJECT="${ROOT}/iOS/Interim.xcodeproj/project.pbxproj"
 ASSETS="${ROOT}/iOS/Interim/Assets.xcassets"
 LAUNCH_SCREEN="${ROOT}/iOS/Interim/LaunchScreen.storyboard"
-FAILURES=0
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
 
 imageNamed() {
    local contents="$1" wanted="$2"

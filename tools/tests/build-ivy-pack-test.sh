@@ -3,13 +3,13 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 FAKE_TOOLS="${SANDBOX}/tools"
 RESOURCES_FOLDER="${SANDBOX}/resources"
 PACK="${RESOURCES_FOLDER}/restricted/disks/trident/ivy.dsk300"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -45,18 +45,6 @@ buildPack() {
       source "${ROOT}/tools/tasks.sh"
       buildIvyPack
    ) > "${SANDBOX}/output" 2>/dev/null && echo built || echo failed
-}
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
 }
 
 installFakes

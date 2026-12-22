@@ -3,23 +3,11 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 PROJECT="${ROOT}/iOS/Interim.xcodeproj/project.pbxproj"
 INFO="${ROOT}/iOS/Info.plist"
 BONJOUR_PEERS="${ROOT}/iOS/Interim/BonjourPeers_iOS.hpp"
-FAILURES=0
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
 
 blockOf() {
    awk -v id="$1" 'index($0, "\t\t" id " ") == 1 { inside = 1 } inside { print } inside && /^\t\t};$/ { exit }' "${PROJECT}"

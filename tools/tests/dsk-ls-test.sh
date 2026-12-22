@@ -3,11 +3,11 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
 FAKE_TOOLS="${SANDBOX}/tools"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -41,26 +41,6 @@ runDskLs() {
       source "${ROOT}/tools/tasks.sh"
       listDiskPackFiles "$@"
    )
-}
-
-report() {
-   local passed="$1" test="$2" detail="$3"
-   if [ "${passed}" == "yes" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   ${detail}"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      report yes "${test}" ""
-   else
-      report no "${test}" "expected \"${expected}\", got \"${actual}\""
-   fi
 }
 
 installFakes

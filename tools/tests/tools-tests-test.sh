@@ -3,9 +3,9 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 SANDBOX="$(mktemp -d)"
 FAKE_TESTS="${SANDBOX}/repo/tools/tests"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -38,18 +38,6 @@ SCRIPT
 runToolsTestsInSandbox() {
    bash -euo pipefail -c "source '${TESTS_HOME}/../tasks.sh'; ROOT='${SANDBOX}/repo'; processorCount() { echo 2; }; runToolsTests" \
       > "${SANDBOX}/output" 2>&1
-}
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
 }
 
 installFakeTest a-test.sh 1

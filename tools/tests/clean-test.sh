@@ -3,9 +3,9 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -30,16 +30,6 @@ runClean() {
       ROOT="${SANDBOX}/repo"
       clean
    )
-}
-
-report() {
-   local passed="$1" test="$2"
-   if [ "${passed}" == "yes" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      FAILURES=$((FAILURES + 1))
-   fi
 }
 
 mkdir -p "${SANDBOX}/repo/build/InterimTests/native-release"

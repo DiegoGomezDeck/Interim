@@ -3,13 +3,13 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 FAKES="$(mktemp -d)"
 RECORDED_COMMANDS="${FAKES}/commands"
 WORKTREE="${FAKES}/worktree"
 SANDBOX="${FAKES}/sandbox"
 VERIFIED_TREES="${FAKES}/cache/verified-trees"
-FAILURES=0
 
 trap 'rm -rf "${FAKES}"' EXIT
 
@@ -114,18 +114,6 @@ runApplyPatches() {
       testWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" testWasm "$@"; }
       applyPatches "$@"
    ) > "${FAKES}/output" 2>&1 || echo "exit $?" >> "${RECORDED_COMMANDS}"
-}
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
 }
 
 assertRecorded() {

@@ -3,6 +3,7 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
@@ -11,7 +12,6 @@ RUNS="${SANDBOX}/runs"
 STARTED_TOGETHER="${SANDBOX}/started-together"
 SDK_CPU="${REPO}/java/InterimSDK/src/com/consultar/interim/cpu"
 SDK_SHARED="${REPO}/java/InterimSDK/src/com/consultar/interim/shared"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -64,17 +64,6 @@ SCRIPT
 runConvert() {
    rm -f "${RUNS}"
    PATH="${FAKE_BIN}:${PATH}" BABEL_HOME="${SANDBOX}/babel" CONVERSION_JOBS=3 "${REPO}/java/InterimBabel/convert.sh" 2>&1
-}
-
-report() {
-   local passed="$1" test="$2" detail="${3:-}"
-   if [ "${passed}" == "yes" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   ${detail}"
-      FAILURES=$((FAILURES + 1))
-   fi
 }
 
 buildRepo

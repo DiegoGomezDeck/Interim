@@ -3,11 +3,11 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 FAKE_BIN="$(mktemp -d)"
 RECORDED_ARGUMENTS="${FAKE_BIN}/arguments"
 CANNED_OUTPUT="${FAKE_BIN}/output"
 CANNED_STATUS="${FAKE_BIN}/status"
-FAILURES=0
 
 trap 'rm -rf "${FAKE_BIN}"' EXIT
 
@@ -33,35 +33,6 @@ runBenchmark() {
       source "${TESTS_HOME}/../tasks.sh"
       benchmark
    )
-}
-
-report() {
-   local passed="$1" test="$2" detail="$3"
-   if [ "${passed}" == "yes" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   ${detail}"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
-
-assertContains() {
-   local text="$1" expected="$2" test="$3"
-   if grep -qxF -- "${expected}" <<< "${text}"; then
-      report yes "${test}" ""
-   else
-      report no "${test}" "expected the line \"${expected}\" in: ${text}"
-   fi
-}
-
-assertFails() {
-   local status="$1" test="$2"
-   if [ "${status}" -ne 0 ]; then
-      report yes "${test}" ""
-   else
-      report no "${test}" "expected a failure, got status 0"
-   fi
 }
 
 EXECUTIVE_BOOT_OUTPUT='> Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Executive is up

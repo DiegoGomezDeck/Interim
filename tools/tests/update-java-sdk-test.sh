@@ -3,10 +3,10 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 SANDBOX="$(mktemp -d)"
 CHECKOUT="${SANDBOX}/checkout"
 SDK="java/InterimSDK/src/Sdk.java"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -44,18 +44,6 @@ runUpdateJavaSdk() {
 
 subjectsIn() {
    git -C "$1" log --format=%s
-}
-
-assertEquals() {
-   local expected="$1" actual="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   expected: ${expected}"
-      echo "   actual:   ${actual}"
-      FAILURES=$((FAILURES + 1))
-   fi
 }
 
 assertCommitsNothingWhenFails() {

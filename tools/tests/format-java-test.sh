@@ -3,9 +3,9 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 FAKE_BROWNIELIBS="$(mktemp -d)"
 RECORDED_ARGUMENTS="${FAKE_BROWNIELIBS}/arguments"
-FAILURES=0
 
 trap 'rm -rf "${FAKE_BROWNIELIBS}"' EXIT
 
