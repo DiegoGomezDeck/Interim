@@ -122,6 +122,10 @@ Run Run::withPacks(const std::string& drive0, const std::string& drive1) const {
   return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _commands, _tridents, _background);
 }
 
+Run Run::withHelpAndCommands(const std::string& help, const std::vector<RunCommand>& commands) const {
+  return Run(_file, _name, _description, help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, commands, _tridents, _background);
+}
+
 bool Run::featured() const {
   return _featured;
 }

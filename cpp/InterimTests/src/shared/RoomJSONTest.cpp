@@ -113,3 +113,36 @@ TEST_CASE("RoomJSON reads the screenshot of a room, a path in the restricted res
   CHECK(RoomJSON::read("maze.json", "{\"screenshot\": \"screenshots/network-maze-war.png\", \"machines\": [{\"run\": \"games\", \"label\": \"101\"}]}").screenshot() == "screenshots/network-maze-war.png");
   CHECK(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).screenshot().empty());
 }
+
+TEST_CASE("RoomJSON reads the help and the commands a machine gives, the commands as RunJSON reads a run's, in their order") {
+  const RoomPlan room = RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\", \"help\": \"Retrieve it\", "
+                                                   "\"commands\": [{\"label\": \"Start FTP\", \"text\": \"Ftp\"}, {\"label\": \"Station 102\", \"text\": \"102#\"}]}]}");
+  REQUIRE(room.machine(0).givesHelp());
+  CHECK(room.machine(0).help() == "Retrieve it");
+  REQUIRE(room.machine(0).givesCommands());
+  REQUIRE(room.machine(0).commands().size() == 2);
+  CHECK(room.machine(0).commands()[0].label() == "Start FTP");
+  CHECK(room.machine(0).commands()[0].text() == "Ftp");
+  CHECK(room.machine(0).commands()[1].label() == "Station 102");
+  CHECK(room.machine(0).commands()[1].typed() == "102#\r");
+}
+
+TEST_CASE("RoomJSON reads a machine that says no help and no commands as one that gives neither, and one that says an empty list of commands as one that gives none") {
+  const RoomPlan room = RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\"}, {\"run\": \"diag\", \"label\": \"102\", \"commands\": []}]}");
+  CHECK_FALSE(room.machine(0).givesHelp());
+  CHECK_FALSE(room.machine(0).givesCommands());
+  CHECK(room.machine(1).givesCommands());
+  CHECK(room.machine(1).commands().empty());
+}
+
+TEST_CASE("RoomJSON refuses a machine's commands in the words of RunJSON, naming the machine, counting from 1") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\"}, {\"run\": \"diag\", \"label\": \"102\", \"commands\": \"Ftp\"}]}"),
+                       "the room x.json says machine 2's commands \"Ftp\": it is a list of commands, each with a label and a text", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\", \"commands\": [{\"label\": \"Start FTP\", \"text\": \"Ftp\"}, {\"label\": \"Station 102\"}]}]}"),
+                       "the room x.json has machine 1's command 2 without a label or a text: a command has both, as strings", std::invalid_argument);
+}
+
+TEST_CASE("RoomJSON refuses a machine's help that is not a string") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\", \"help\": null}]}"),
+                       "the room x.json says machine 1's help null: it is a text, as a run's help", std::invalid_argument);
+}

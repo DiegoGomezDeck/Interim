@@ -24,13 +24,16 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   resources as a run's (none by default), its `Background`, read by `BackgroundJSON` as a run's is, and its `machines`, a list of objects, each a `PlannedMachine` with the
   `run` of its Alto, the run's file name without .json, and the `label` it shows; a machine is known by its place in
   the list, and, if it says one, the `hostAddress` that machine takes instead of its run's, read and checked by
-  `HostAddress` as a run's is. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a machine
-  without a run or a label, both strings and not empty, or with a `hostAddress` that is not an address.
+  `HostAddress` as a run's is, and, if it gives them, the `help` and the `commands` of that machine in the room, read as
+  a run's (`RunCommandsJSON`, which `RunJSON` reads a run's commands with too). It refuses, in the words of `RunJSON`, a
+  room that is not JSON, has no machine, a machine without a run or a label, both strings and not empty, with a
+  `hostAddress` that is not an address, a `help` that is not a string, or `commands` a run could not have.
 - `Room` is a `RoomPlan` whose machines `Room::of` finds in a `RunCatalogue`: each a `RoomMachine`, its label and its
-  `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`) and on the room's background, not
-  its own (`Run::onBackground`). Its `screenshot()` is the
-  plan's, or, when the plan says none, the screenshot of its first machine's run; it finds it in the restricted resources
-  as a run does (`hasScreenshotIn`, `screenshotIn`). It refuses a machine on a run
+  `Run`, on the machine's host address if it says one, with the help and the commands the machine gives in the room
+  instead of its run's (`PlannedMachine::runAsPlanned`), and on the room's background, not its own
+  (`Run::onBackground`). Its `screenshot()` is the plan's, or, when the plan says none,
+  the screenshot of its first machine's run; it finds it in the restricted resources as a run does
+  (`hasScreenshotIn`, `screenshotIn`). It refuses a machine on a run
   the catalogue does not have, and two machines that say one `hostAddress`, as each Alto on the room's cable has its
   own (a machine is known by its place in the room; the address is only for the cable). A run is a room of one Alto: `Room(run)` has the run's name, description and screenshot and one
   machine, the run, labelled with its name. A machine that says a `hostAddress` is on the room's cable

@@ -105,6 +105,29 @@ TEST_CASE("Room has its screenshot when the restricted resources have it, and fi
   CHECK_FALSE(unpictured.hasScreenshotIn("/app/restricted", &files));
 }
 
+TEST_CASE("Room gives a machine that gives help or commands its run with them instead of the run's, and one that gives none its run's") {
+  RunFolderFake folder;
+  folder.add("diag.json", "{\"name\": \"Diagnostics\", \"help\": \"Type `Bravo`\", \"commands\": [{\"label\": \"Bravo\", \"text\": \"Bravo\"}], \"drive0\": \"contralto2/Disks/diag.dsk\"}");
+  const RunCatalogue catalogue(&folder);
+  const Room         room = Room::of(RoomJSON::read("two.json", "{\"backgroundColor\": \"#336699\", \"backgroundImage\": \"backgrounds/parc.jpg\", "
+                                                              "\"machines\": [{\"run\": \"diag\", \"label\": \"101\", \"help\": \"Retrieve DIAG.CM\", "
+                                                              "\"commands\": [{\"label\": \"Start FTP\", \"text\": \"Ftp\"}]}, "
+                                                              "{\"run\": \"diag\", \"label\": \"102\", \"commands\": []}, "
+                                                              "{\"run\": \"diag\", \"label\": \"103\"}]}"), &catalogue);
+  CHECK(room.machine(0).run().help() == "Retrieve DIAG.CM");
+  REQUIRE(room.machine(0).run().commands().size() == 1);
+  CHECK(room.machine(0).run().commands()[0].label() == "Start FTP");
+  CHECK(room.machine(0).run().name() == "Diagnostics");
+  CHECK(room.machine(0).run().drive0() == "contralto2/Disks/diag.dsk");
+  CHECK(room.machine(0).run().background().color() == "#336699");
+  CHECK(room.machine(0).run().background().image() == "backgrounds/parc.jpg");
+  CHECK(room.machine(1).run().help() == "Type `Bravo`");
+  CHECK(room.machine(1).run().commands().empty());
+  CHECK(room.machine(2).run().help() == "Type `Bravo`");
+  REQUIRE(room.machine(2).run().commands().size() == 1);
+  CHECK(room.machine(2).run().commands()[0].label() == "Bravo");
+}
+
 TEST_CASE("Room puts a machine that says a hostAddress on it, and one that says none on its run's") {
   const RunFolderFake folder    = musicAndSmalltalkRuns();
   const RunCatalogue  catalogue(&folder);
