@@ -1,0 +1,41 @@
+#ifndef CabledStation_hpp
+#define CabledStation_hpp
+
+#include "Run.hpp"
+#include "acceptance/QuietSessionHost.hpp"
+#include "display/FrameBuffer.hpp"
+#include "files/DiskPackFile.hpp"
+#include "files/ROMFolderPROMs.hpp"
+#include "session/InterimSession.hpp"
+
+#include <string>
+
+
+class CabledStation {
+private:
+  QuietSessionHost     _host;
+  const ROMFolderPROMs _proms;
+  DiskPackFile         _pack;
+  InterimSession       _session;
+
+public:
+  explicit CabledStation(const Run& run);
+
+  CabledStation(const CabledStation&) = delete;
+
+  CabledStation& operator=(const CabledStation&) = delete;
+
+  InterimSession* session();
+
+  void type(const std::string& text);
+
+  const DiskPackFile& pack() const;
+
+  const FrameBuffer& frameBuffer();
+
+  std::string writeScreen(const std::string& file);
+
+};
+
+
+#endif

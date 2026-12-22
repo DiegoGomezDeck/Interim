@@ -3,6 +3,7 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RunCatalogue.hpp"
+#include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <filesystem>
@@ -17,10 +18,7 @@ static std::filesystem::path webFolder() {
 }
 
 TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM side by side, each a run of the web's catalogue (rooms plan, decision D1)") {
-  const RunFolderFiles runFolder((webFolder() / "runs").string());
-  const RunCatalogue   catalogue(&runFolder);
-  const RunFolderFiles roomFolder((webFolder() / "rooms").string());
-  const Room           room = Room::of(RoomJSON::read("music-xmsmall.json", roomFolder.text("music-xmsmall.json")), &catalogue);
+  const Room room = WebRooms::room("music-xmsmall.json");
   REQUIRE(room.size() == 2);
   CHECK(room.machine(0).label() == "Alto I: Smalltalk-72 Music System");
   CHECK(room.machine(0).run().file() == "music.json");
@@ -31,10 +29,7 @@ TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I 
 }
 
 TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side, each a run of the web's catalogue (rooms plan, decision D1)") {
-  const RunFolderFiles runFolder((webFolder() / "runs").string());
-  const RunCatalogue   catalogue(&runFolder);
-  const RunFolderFiles roomFolder((webFolder() / "rooms").string());
-  const Room           room = Room::of(RoomJSON::read("smalltalks.json", roomFolder.text("smalltalks.json")), &catalogue);
+  const Room room = WebRooms::room("smalltalks.json");
   REQUIRE(room.size() == 3);
   CHECK(room.machine(0).label() == "Alto I: Smalltalk-72 Animation System");
   CHECK(room.machine(0).run().file() == "animation.json");
