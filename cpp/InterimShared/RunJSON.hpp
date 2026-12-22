@@ -26,25 +26,27 @@ private:
 
   static FlatJSONObject objectOf(const std::string& file, const std::string& json);
 
-  static std::string choice(const std::string& file, const FlatJSONObject& run, const std::string& key, const std::string& first, const std::string& second,
+  static std::string choice(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& first, const std::string& second,
                             const std::string& standard);
 
-  static int hostAddress(const std::string& file, const FlatJSONObject& run);
+  static int hostAddress(const std::string& owner, const FlatJSONObject& run);
 
-  static bool flag(const std::string& file, const FlatJSONObject& run, const std::string& key);
+  static bool flag(const std::string& owner, const FlatJSONObject& run, const std::string& key);
 
-  static bool printsOnDover(const std::string& file, const FlatJSONObject& run);
+  static bool printsOnDover(const std::string& owner, const FlatJSONObject& run);
 
-  static std::vector<std::string> tridents(const std::string& file, const FlatJSONObject& run);
+  static std::vector<std::string> tridents(const std::string& owner, const FlatJSONObject& run);
 
   static bool hasTridentDrive(const FlatJSONObject& run);
 
-  static std::string trident(const std::string& file, const FlatJSONObject& run, const std::string& key);
+  static std::string trident(const std::string& owner, const FlatJSONObject& run, const std::string& key);
 
   static std::string quoted(const std::string& text);
 
 public:
   static Run read(const std::string& file, const std::string& json);
+
+  static Run runOf(const std::string& owner, const std::string& file, const FlatJSONObject& run);
 
 };
 
