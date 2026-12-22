@@ -49,7 +49,6 @@ static const CGFloat OVERLAY_ALPHA    = 0.8;
   _content.frame       = PageGeometry::cgRectOf(_panels->contentIn(_edge, bounds));
   _handle.frame        = [self handleIn:_grip.bounds];
   _rim.frame           = [self rimIn:self.bounds];
-  _handle.hidden       = _panels->isPinned(_edge);
   self.backgroundColor = self.panelColor;
 }
 

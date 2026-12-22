@@ -16,7 +16,6 @@
 
 #include <memory>
 
-static const CGRect  IPAD_11_PRO_TALL = { { 0, 0 }, { 834, 1194 } };
 static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
 static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
 static const CGFloat RIGHT_PANEL      = 360;
@@ -46,24 +45,17 @@ static const CGFloat RIGHT_PANEL      = 360;
   _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
 }
 
-- (void)testShowsTheRightPanelBesideTheScreenInLandscape {
-  [self layOutThePage:IPAD_11_PRO_WIDE];
-  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
-  XCTAssertTrue(CGRectEqualToRect([_controller.panels panelAtEdge:Edge::RIGHT].frame, CGRectMake(834, 0, RIGHT_PANEL, 834)));
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 834, 834)), @"%@", NSStringFromCGRect(_screenView.frame));
-}
-
-- (void)testShowsTheRightPanelBesideTheScreenOnAnIPhoneInLandscape {
-  [self layOutThePage:IPHONE_SE_WIDE];
-  XCTAssertTrue(CGRectEqualToRect([_controller.panels panelAtEdge:Edge::RIGHT].frame, CGRectMake(667 - RIGHT_PANEL, 0, RIGHT_PANEL, 375)));
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, CGRectMake(0, 0, 667 - RIGHT_PANEL, 375)), @"%@", NSStringFromCGRect(_screenView.frame));
-}
-
-- (void)testGivesTheRightPanelBackOverTheScreenWhenTurnedToPortrait {
-  [self layOutThePage:IPAD_11_PRO_WIDE];
-  [self layOutThePage:IPAD_11_PRO_TALL];
-  XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::RIGHT]);
-  XCTAssertTrue(CGRectEqualToRect(_screenView.frame, IPAD_11_PRO_TALL), @"%@", NSStringFromCGRect(_screenView.frame));
+- (void)testLeavesTheScreenTheWholePageInLandscapeWithTheRightPanelClosedOrOverIt {
+  for (const CGRect page : { IPAD_11_PRO_WIDE, IPHONE_SE_WIDE }) {
+    [self setUp];
+    [self layOutThePage:page];
+    XCTAssertFalse([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+    XCTAssertTrue(CGRectEqualToRect(_screenView.frame, page), @"%@", NSStringFromCGRect(_screenView.frame));
+    [_controller.panels openAtEdge:Edge::RIGHT];
+    [_controller.view layoutIfNeeded];
+    XCTAssertEqual(CGRectGetMinX([_controller.panels panelAtEdge:Edge::RIGHT].frame), page.size.width - RIGHT_PANEL);
+    XCTAssertTrue(CGRectEqualToRect(_screenView.frame, page), @"%@", NSStringFromCGRect(_screenView.frame));
+  }
 }
 
 - (void)layOutThePage:(CGRect)page {

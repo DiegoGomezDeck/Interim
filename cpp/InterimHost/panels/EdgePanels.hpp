@@ -13,7 +13,6 @@ private:
   std::map<Edge, double> _thickness;
   std::set<Edge>         _open;
   std::set<Edge>         _overlays;
-  std::set<Edge>         _pinned;
 
   PageRect roomFor(Edge edge, const PageRect& page) const;
 
@@ -32,15 +31,9 @@ public:
 
   bool isOpen(Edge edge) const;
 
-  bool isPinned(Edge edge) const;
-
   void open(Edge edge);
 
   void close(Edge edge);
-
-  void pin(Edge edge);
-
-  void unpin(Edge edge);
 
   PageRect frameIn(Edge edge, const PageRect& page) const;
 

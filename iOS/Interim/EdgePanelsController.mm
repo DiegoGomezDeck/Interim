@@ -6,7 +6,6 @@
 #include "panels/Edge.hpp"
 #include "panels/EdgePanels.hpp"
 #include "panels/EdgeSwipe.hpp"
-#include "panels/PageOrientation.hpp"
 #include "panels/PanelChange.hpp"
 
 static const NSTimeInterval SLIDE_SECONDS = 0.25;
@@ -101,7 +100,6 @@ static const Edge           EDGES[]       = { Edge::BOTTOM, Edge::LEFT, Edge::RI
 }
 
 - (void)layOutPanels {
-  PageOrientation::of(PageGeometry::rectOf(self.pageRect).size()).arrange(&_panels);
   for (const Edge edge : EDGES) {
     if (_panels.has(edge)) {
       const CGRect room  = _panels.isOpen(edge) ? self.pageRect : _page.bounds;

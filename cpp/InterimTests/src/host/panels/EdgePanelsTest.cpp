@@ -37,48 +37,6 @@ TEST_CASE("EdgePanels has only the panels added to it, and never opens another")
   CHECK(panels.freeIn(PAGE) == PAGE);
 }
 
-TEST_CASE("EdgePanels keeps a pinned panel open and docked, even one added as an overlay, and leaves the rest of the page free") {
-  EdgePanels panels;
-  panels.addOverlay(Edge::RIGHT, BUTTONS);
-  panels.pin(Edge::RIGHT);
-  CHECK(panels.isPinned(Edge::RIGHT));
-  CHECK(panels.isOpen(Edge::RIGHT));
-  CHECK_FALSE(panels.isOverlay(Edge::RIGHT));
-  CHECK(panels.frameIn(Edge::RIGHT, PAGE) == PageRect(600, 0, 200, 1000));
-  CHECK(panels.freeIn(PAGE) == PageRect(0, 0, 600, 1000));
-}
-
-TEST_CASE("EdgePanels leaves a pinned panel open when asked to close it") {
-  EdgePanels panels = threePanels();
-  panels.pin(Edge::RIGHT);
-  panels.close(Edge::RIGHT);
-  CHECK(panels.isOpen(Edge::RIGHT));
-}
-
-TEST_CASE("EdgePanels gives an unpinned panel back as it was before it was pinned") {
-  EdgePanels panels;
-  panels.addOverlay(Edge::RIGHT, BUTTONS);
-  panels.add(Edge::LEFT, KEYSET);
-  panels.open(Edge::LEFT);
-  panels.pin(Edge::RIGHT);
-  panels.pin(Edge::LEFT);
-  panels.unpin(Edge::RIGHT);
-  panels.unpin(Edge::LEFT);
-  CHECK_FALSE(panels.isPinned(Edge::RIGHT));
-  CHECK_FALSE(panels.isOpen(Edge::RIGHT));
-  CHECK(panels.isOverlay(Edge::RIGHT));
-  CHECK(panels.isOpen(Edge::LEFT));
-  CHECK(panels.freeIn(PAGE) == PageRect(120, 0, 680, 1000));
-}
-
-TEST_CASE("EdgePanels never pins a panel it does not have") {
-  EdgePanels panels;
-  panels.pin(Edge::RIGHT);
-  CHECK_FALSE(panels.isPinned(Edge::RIGHT));
-  CHECK_FALSE(panels.isOpen(Edge::RIGHT));
-  CHECK(panels.freeIn(PAGE) == PAGE);
-}
-
 TEST_CASE("EdgePanels leaves the whole page free and hides each panel just past its edge while all are closed") {
   const EdgePanels panels = threePanels();
   CHECK(panels.freeIn(PAGE) == PAGE);

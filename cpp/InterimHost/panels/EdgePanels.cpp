@@ -23,15 +23,11 @@ bool EdgePanels::has(Edge edge) const {
 }
 
 bool EdgePanels::isOverlay(Edge edge) const {
-  return _overlays.count(edge) > 0 && !isPinned(edge);
+  return _overlays.count(edge) > 0;
 }
 
 bool EdgePanels::isOpen(Edge edge) const {
-  return _open.count(edge) > 0 || isPinned(edge);
-}
-
-bool EdgePanels::isPinned(Edge edge) const {
-  return _pinned.count(edge) > 0;
+  return _open.count(edge) > 0;
 }
 
 void EdgePanels::open(Edge edge) {
@@ -42,16 +38,6 @@ void EdgePanels::open(Edge edge) {
 
 void EdgePanels::close(Edge edge) {
   _open.erase(edge);
-}
-
-void EdgePanels::pin(Edge edge) {
-  if (has(edge)) {
-    _pinned.insert(edge);
-  }
-}
-
-void EdgePanels::unpin(Edge edge) {
-  _pinned.erase(edge);
 }
 
 PageRect EdgePanels::frameIn(Edge edge, const PageRect& page) const {
