@@ -8,14 +8,12 @@
 #include <stdlib.h>
 
 
-const Word16Field DiskController::A_14     = Word16Field( 1, 1);
-const Word16Field DiskController::A_15     = Word16Field( 0, 1);
-const Word16Field DiskController::C_8_TO_9 = Word16Field( 6, 2);
-const Word16Field DiskController::C_14     = Word16Field( 1, 1);
-const Word16Field DiskController::XFEROFF  = Word16Field(14, 1);
-const Word16Field DiskController::WDINHIB  = Word16Field(13, 1);
-const Word16Field DiskController::WFFO     = Word16Field(11, 1);
-const Word16Field DiskController::SENDADR  = Word16Field(10, 1);
+const Word16Field DiskController::A_14    = Word16Field( 1, 1);
+const Word16Field DiskController::A_15    = Word16Field( 0, 1);
+const Word16Field DiskController::XFEROFF = Word16Field(14, 1);
+const Word16Field DiskController::WDINHIB = Word16Field(13, 1);
+const Word16Field DiskController::WFFO    = Word16Field(11, 1);
+const Word16Field DiskController::SENDADR = Word16Field(10, 1);
 
 DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _scheduler(scheduler),
@@ -50,9 +48,7 @@ DiskController::DiskController(Scheduler* scheduler, PriorityEncoder* wakeups) :
   _syncWordWritten(false),
   _inputData(0),
   _kdata(0),
-  _kadr(0),
-  _record(0),
-  _dataTransfer(false),
+  _kadr(),
   _strobon(false),
   _restore(false)
 {
@@ -109,10 +105,8 @@ void DiskController::loadKDATA(unsigned short bus) {
 }
 
 void DiskController::loadKADR(unsigned short bus) {
-  _kadr            = Word16::fromInt(bus & BUS_8_TO_13);
-  _record          = 0;
+  _kadr.load(bus);
   _syncWordWritten = false;
-  _dataTransfer    = !C_14.isSetIn(bus);
   _selectedDrive   = drive(A_14.isSetIn(_kdata) ? DiskUnit::DP1 : DiskUnit::DP0);
   _selectedDrive->selectHead(DiskAddress::fromRDA(_kdata).head());
   _restore         = A_15.isSetIn(_kdata);
@@ -198,26 +192,19 @@ void DiskController::stopKSYSCLK() {
 }
 
 bool DiskController::xfrdat() const {
-  return _dataTransfer;
+  return _kadr.xfrdat();
 }
 
 int DiskController::rwc() const {
-  const int action = C_8_TO_9.extractFrom(_kadr);
-  if (action == READ_ACTION) {
-    return RWC_READ;
-  }
-  return action == CHECK_ACTION ? RWC_CHECK : RWC_WRITE;
+  return _kadr.rwc();
 }
 
 int DiskController::recno() const {
-  return ((_kadr & RECNO_0) != 0 ? NEXT_08 : 0) | ((_kadr & RECNO_1) != 0 ? NEXT_09 : 0);
+  return _kadr.recno();
 }
 
 void DiskController::increcno() {
-  const unsigned short recno1 = (_kadr & RECNO_0) != 0 ? RECNO_1 : 0;
-  const unsigned short recno0 = (_kadr & RECNO_1) != 0 ? 0 : RECNO_0;
-  _kadr            = Word16::fromInt((Word16::shiftLeft(_kadr, RECORD_SHIFT) & A36_A37) | recno1 | recno0);
-  _record++;
+  _kadr.increcno();
   _syncWordWritten = false;
 }
 
@@ -243,10 +230,6 @@ long long DiskController::carryNanoseconds() const {
 
 void DiskController::strobe() {
   seek(_sendadr && !_restore ? DiskAddress::fromRDA(_kdata).cylinder() : 0);
-}
-
-bool DiskController::isWrite() const {
-  return rwc() == RWC_WRITE;
 }
 
 bool DiskController::isBitCounting() const {
@@ -366,15 +349,15 @@ bool DiskController::rwGates() const {
 void DiskController::transferWord() {
   const unsigned short word = _selectedDrive->read(_sectorWordTime);
   if (!_seclate && isBitCounting()) {
-    if (!_xferoff && isWrite()) {
+    if (!_xferoff && _kadr.isWrite()) {
       writeWord();
     } else if (!_xferoff) {
       _inputData = word;
     }
   }
-  if (!isWrite() && !_wffo && word == SYNC_WORD) {
+  if (!_kadr.isWrite() && !_wffo && word == SYNC_WORD) {
     _bitCounterEnabled = true;
-  } else if (isWrite() && _wffo && _kdata == SYNC_WORD && !_syncWordWritten) {
+  } else if (_kadr.isWrite() && _wffo && _kdata == SYNC_WORD && !_syncWordWritten) {
     startRecordWrite();
   }
 }
@@ -391,8 +374,8 @@ void DiskController::writeWord() {
 
 void DiskController::startRecordWrite() {
   _syncWordWritten = true;
-  if (_record < RECORDS) {
-    _selectedDrive->startRecord((DiskRecord) _record, outgoingWordTime());
+  if (_kadr.hasRecord()) {
+    _selectedDrive->startRecord(_kadr.record(), outgoingWordTime());
   }
 }
 
@@ -455,9 +438,7 @@ void DiskController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool("syncWordWritten", _syncWordWritten);
   writer->writeWord("inputData", _inputData);
   writer->writeWord("KDATA", _kdata);
-  writer->writeWord("KADR", _kadr);
-  writer->writeInt("record", _record);
-  writer->writeBool("dataTransfer", _dataTransfer);
+  _kadr.saveTo(writer);
   writer->writeBool("STROBON", _strobon);
   writer->writeBool("restore", _restore);
 }
@@ -487,9 +468,7 @@ void DiskController::restoreFrom(SnapshotReader* reader) {
   _syncWordWritten   = reader->readBool("syncWordWritten", _syncWordWritten);
   _inputData         = reader->readWord("inputData", _inputData);
   _kdata             = reader->readWord("KDATA", _kdata);
-  _kadr              = reader->readWord("KADR", _kadr);
-  _record            = reader->readInt("record", _record);
-  _dataTransfer      = reader->readBool("dataTransfer", _dataTransfer);
+  _kadr.restoreFrom(reader);
   _strobon           = reader->readBool("STROBON", _strobon);
   _restore           = reader->readBool("restore", _restore);
 }

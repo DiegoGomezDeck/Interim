@@ -14,6 +14,7 @@
 #include "disk/DiskStrobon.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/DiskWordTime.hpp"
+#include "disk/KADR.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
@@ -43,24 +44,9 @@ private:
   static const unsigned short FATAL_ERRORS        = SEEKFAIL | NOTRDY | DATALATE;
   static const unsigned short ERROR_LATCHES       = SEEKFAIL | NOTRDY | DATALATE | CHSM;
   static const unsigned short SYNC_WORD           = 1;
-  static const unsigned short BUS_8_TO_13         = 0374;
-  static const unsigned short A36_A37             = 0377;
-  static const unsigned short RECNO_0             = 01;
-  static const unsigned short RECNO_1             = 02;
-  static const int            READ_ACTION         = 0;
-  static const int            CHECK_ACTION        = 1;
-  static const int            RWC_READ            = 0;
-  static const int            RWC_CHECK           = 2;
-  static const int            RWC_WRITE           = 3;
-  static const int            RECORD_SHIFT        = 2;
-  static const int            RECORDS             = 3;
-  static const int            NEXT_08             = 2;
-  static const int            NEXT_09             = 1;
 
   static const Word16Field A_14;
   static const Word16Field A_15;
-  static const Word16Field C_8_TO_9;
-  static const Word16Field C_14;
   static const Word16Field XFEROFF;
   static const Word16Field WDINHIB;
   static const Word16Field WFFO;
@@ -98,9 +84,7 @@ private:
   bool                   _syncWordWritten;
   unsigned short         _inputData;
   unsigned short         _kdata;
-  unsigned short         _kadr;
-  int                    _record;
-  bool                   _dataTransfer;
+  KADR                   _kadr;
   bool                   _strobon;
   bool                   _restore;
 
@@ -137,8 +121,6 @@ private:
   bool stskena() const;
 
   bool wdtskena() const;
-
-  bool isWrite() const;
 
   bool isBitCounting() const;
 
