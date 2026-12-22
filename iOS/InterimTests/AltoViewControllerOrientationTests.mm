@@ -7,6 +7,7 @@
 
 #import <XCTest/XCTest.h>
 
+#include "BackgroundColor.hpp"
 #include "Run.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
@@ -22,7 +23,7 @@ static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
 static const CGFloat RIGHT_PANEL      = 360;
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, BackgroundColor::BLACK);
 }
 
 @interface AltoViewControllerOrientationTests : XCTestCase

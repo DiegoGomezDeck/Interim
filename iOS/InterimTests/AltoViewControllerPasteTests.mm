@@ -12,6 +12,7 @@
 
 #import <XCTest/XCTest.h>
 
+#include "BackgroundColor.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "input/AltoKey.hpp"
@@ -26,11 +27,11 @@
 static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {});
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, BackgroundColor::BLACK);
 }
 
 static Run runCommanding(const std::vector<RunCommand>& commands) {
-  return Run("typed.json", "Typed", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, commands, {});
+  return Run("typed.json", "Typed", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, commands, {}, BackgroundColor::BLACK);
 }
 
 @interface AltoViewControllerPasteTests : XCTestCase

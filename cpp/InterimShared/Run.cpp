@@ -8,7 +8,8 @@ const std::string Run::UDP_CABLE = "udp";
 
 Run::Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
          const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
-         const std::string& drive1, bool featured, bool printsOnDover, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents) :
+         const std::string& drive1, bool featured, bool printsOnDover, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents,
+         const std::string& backgroundColor) :
   _file(file),
   _name(name),
   _description(description),
@@ -23,7 +24,8 @@ Run::Run(const std::string& file, const std::string& name, const std::string& de
   _featured(featured),
   _printsOnDover(printsOnDover),
   _commands(commands),
-  _tridents(tridents)
+  _tridents(tridents),
+  _backgroundColor(backgroundColor)
 {
 }
 
@@ -42,7 +44,8 @@ Run::Run(const Run& other) :
   _featured(other._featured),
   _printsOnDover(other._printsOnDover),
   _commands(other._commands),
-  _tridents(other._tridents)
+  _tridents(other._tridents),
+  _backgroundColor(other._backgroundColor)
 {
 }
 
@@ -83,7 +86,7 @@ int Run::hostAddress() const {
 }
 
 Run Run::onHostAddress(int hostAddress) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _commands, _tridents);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _commands, _tridents, _backgroundColor);
 }
 
 const std::string& Run::ethernet() const {
@@ -111,7 +114,7 @@ bool Run::hasDrive1() const {
 }
 
 Run Run::withPacks(const std::string& drive0, const std::string& drive1) const {
-  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _commands, _tridents);
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured, _printsOnDover, _commands, _tridents, _backgroundColor);
 }
 
 bool Run::featured() const {
@@ -124,6 +127,10 @@ bool Run::printsOnDover() const {
 
 const std::vector<RunCommand>& Run::commands() const {
   return _commands;
+}
+
+const std::string& Run::backgroundColor() const {
+  return _backgroundColor;
 }
 
 bool Run::hasTridentBoard() const {

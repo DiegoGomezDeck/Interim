@@ -95,6 +95,22 @@ TEST_CASE("RunJSON refuses a hostAddress that is not a string, as it does a syst
                        "the run x.json says hostAddress a list: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
 }
 
+TEST_CASE("RunJSON reads the color of the page around a run's Alto") {
+  CHECK(RunJSON::read("st76.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}").backgroundColor() == "#24483e");
+}
+
+TEST_CASE("RunJSON gives a run that does not say backgroundColor black") {
+  CHECK(RunJSON::read("bare.json", BARE_RUN).backgroundColor() == "#000000");
+}
+
+TEST_CASE("RunJSON refuses a backgroundColor that is not a color written #rrggbb") {
+  const std::vector<std::string> refused = { "\"green\"", "\"24483e\"", "\"\"", "null", "true" };
+  for (const std::string& said : refused) {
+    CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"backgroundColor\": " + said + ", \"drive0\": null}"),
+                         ("the run x.json says backgroundColor " + said + ": it is a color written \"#rrggbb\", in hexadecimal").c_str(), std::invalid_argument);
+  }
+}
+
 TEST_CASE("RunJSON reads the cable a run's Alto is plugged into, and gives a run that does not say ethernet none") {
   CHECK(RunJSON::read("ftp-server.json", "{\"ethernet\": \"udp\", \"drive0\": null}").ethernet() == "udp");
   CHECK(RunJSON::read("alone.json", "{\"ethernet\": \"none\", \"drive0\": null}").ethernet() == "none");

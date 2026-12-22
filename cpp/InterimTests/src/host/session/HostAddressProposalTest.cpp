@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "BackgroundColor.hpp"
 #include "Run.hpp"
 #include "fakes/RandomSourceFake.hpp"
 #include "session/HostAddressProposal.hpp"
@@ -8,7 +9,7 @@
 
 
 static Run cabledOn(int hostAddress) {
-  return Run("cable-diag.json", "Ethernet cable (diag)", "", "", "", "Alto II XM", "1K", hostAddress, "udp", "contralto2/Disks/diag.dsk", "", false, false, {}, {});
+  return Run("cable-diag.json", "Ethernet cable (diag)", "", "", "", "Alto II XM", "1K", hostAddress, "udp", "contralto2/Disks/diag.dsk", "", false, false, {}, {}, BackgroundColor::BLACK);
 }
 
 TEST_CASE("HostAddressProposal proposes for a run on the default host address, 42B, one drawn from every address the backplane can wire, 1 to 375B") {

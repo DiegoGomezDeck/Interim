@@ -3,6 +3,7 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RunCatalogue.hpp"
+#include "BackgroundColor.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "TestReport.hpp"
@@ -107,7 +108,7 @@ static Run altoIIWithNoPacks() {
   const std::vector<std::string> noTridents;
   const bool                     featured      = false;
   const bool                     printsOnDover = false;
-  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, noCommands, noTridents);
+  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, noCommands, noTridents, BackgroundColor::BLACK);
 }
 
 static std::string halts() {

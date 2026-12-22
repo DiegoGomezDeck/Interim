@@ -1,5 +1,6 @@
 #include "RunJSON.hpp"
 
+#include "BackgroundColor.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
 #include "SharedConversions.hpp"
@@ -19,6 +20,7 @@ const std::string RunJSON::LABEL                = "label";
 const std::string RunJSON::TEXT                 = "text";
 const std::string RunJSON::HOST_ADDRESS         = "hostAddress";
 const int         RunJSON::DEFAULT_HOST_ADDRESS = 042;
+const std::string RunJSON::BACKGROUND_COLOR     = "backgroundColor";
 const std::string RunJSON::PRINTER              = "printer";
 const std::string RunJSON::DOVER                = "dover";
 const std::string RunJSON::TRIDENT              = "trident";
@@ -43,7 +45,8 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              flag(file, run, "featured"),
              printsOnDover(file, run),
              commands(file, run),
-             tridents(file, run));
+             tridents(file, run),
+             backgroundColor(file, run));
 }
 
 FlatJSONObject RunJSON::objectOf(const std::string& file, const std::string& json) {
@@ -75,6 +78,16 @@ int RunJSON::hostAddress(const std::string& file, const FlatJSONObject& run) {
     throw std::invalid_argument("the run " + file + " says " + HOST_ADDRESS + " " + HostAddress::complaintAbout(run.said(HOST_ADDRESS)));
   }
   return HostAddress::of(run.text(HOST_ADDRESS));
+}
+
+std::string RunJSON::backgroundColor(const std::string& file, const FlatJSONObject& run) {
+  if (!run.has(BACKGROUND_COLOR)) {
+    return BackgroundColor::BLACK;
+  }
+  if (!run.hasText(BACKGROUND_COLOR) || !BackgroundColor::isBackgroundColor(run.text(BACKGROUND_COLOR))) {
+    throw std::invalid_argument("the run " + file + " says " + BACKGROUND_COLOR + " " + BackgroundColor::complaintAbout(run.said(BACKGROUND_COLOR)));
+  }
+  return run.text(BACKGROUND_COLOR);
 }
 
 bool RunJSON::flag(const std::string& file, const FlatJSONObject& run, const std::string& key) {

@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "BackgroundColor.hpp"
 #include "Run.hpp"
 #include "panels/InfoText.hpp"
 
@@ -11,8 +12,8 @@ static std::ostream& operator<<(std::ostream& stream, const InfoLine& line) {
   return stream << (int) line.style() << " \"" << line.text() << "\"";
 }
 
-static const Run PINBALL("pinball.json", "Pinball", "Bounce the ball off `Pinball`'s bumpers.", "Type `Pinball` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, {}, {});
-static const Run BLANK("blank.json", "Blank", "", "", "", "Alto I", "3K", 042, "none", "", "", false, false, {}, {});
+static const Run PINBALL("pinball.json", "Pinball", "Bounce the ball off `Pinball`'s bumpers.", "Type `Pinball` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, {}, {}, BackgroundColor::BLACK);
+static const Run BLANK("blank.json", "Blank", "", "", "", "Alto I", "3K", 042, "none", "", "", false, false, {}, {}, BackgroundColor::BLACK);
 
 static std::vector<InfoLine> linesOf(const Run& run, InfoStyle style) {
   std::vector<InfoLine> lines;
