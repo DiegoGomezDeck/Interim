@@ -54,12 +54,13 @@ JSON ChromeDriver::capabilities(const SessionOptions& options) const {
   std::vector<JSON> switches(SWITCHES.begin(), SWITCHES.end());
   JSON              chromeOptions = JSON::object({
     { "args", JSON::array(switches) },
-    { "prefs", JSON::object({ { "download.default_directory", options.downloadFolder() }, { "download.prompt_for_download", false } }) }
+    { "prefs", JSON::object({ { "download.default_directory", options.downloadFolder() }, { "download.prompt_for_download", false } }) },
+    { "perfLoggingPrefs", JSON::object({ { "enableNetwork", true }, { "enablePage", false } }) }
   });
   if (!_browser.empty()) {
     chromeOptions.set("binary", _browser);
   }
-  return JSON::object({ { "browserName", "chrome" }, { "pageLoadStrategy", options.pageLoadStrategy() }, { "goog:chromeOptions", chromeOptions } });
+  return JSON::object({ { "browserName", "chrome" }, { "pageLoadStrategy", options.pageLoadStrategy() }, { "goog:loggingPrefs", JSON::object({ { "performance", "ALL" } }) }, { "goog:chromeOptions", chromeOptions } });
 }
 
 std::string ChromeDriver::missing() const {

@@ -4,6 +4,7 @@
 #include "BrowserDriver.hpp"
 #include "Device.hpp"
 #include "JSON.hpp"
+#include "RequestLog.hpp"
 #include "Route.hpp"
 #include "TemporaryFolder.hpp"
 #include "TestBuild.hpp"
@@ -43,6 +44,7 @@ private:
   TemporaryFolder                   _downloads;
   mutable int                       _downloadCount;
   std::unique_ptr<WebDriverSession> _session;
+  mutable RequestLog                _requestLog;
 
   JSON devTools(const std::string& command, const JSON& parameters) const;
 

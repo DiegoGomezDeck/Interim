@@ -343,5 +343,6 @@ std::vector<JSON> Page::console() const {
 }
 
 std::vector<std::string> Page::requests() const {
-  return _site.requests();
+  _requestLog.add(_session->command("POST", "/se/log", JSON::object({ { "type", "performance" } })));
+  return _requestLog.paths(_site.requests());
 }

@@ -6,7 +6,7 @@
 #include <string>
 
 
-TEST_CASE("ChromeDriver asks for headless Chrome, of a binary when it is given one, saving downloads in a folder and waiting for the page's load as told") {
+TEST_CASE("ChromeDriver asks for headless Chrome, of a binary when it is given one, saving downloads in a folder, waiting for the page's load as told and logging the requests the page sends") {
   const ChromeDriver chrome("chromedriver", "/opt/chrome/chrome");
   const JSON         capabilities = chrome.capabilities(SessionOptions("/tmp/downloads", "none"));
   CHECK(capabilities["browserName"].asString() == "chrome");
@@ -15,6 +15,8 @@ TEST_CASE("ChromeDriver asks for headless Chrome, of a binary when it is given o
   CHECK(capabilities["goog:chromeOptions"]["args"][0].asString() == "--headless=new");
   CHECK(capabilities["goog:chromeOptions"]["prefs"]["download.default_directory"].asString() == "/tmp/downloads");
   CHECK_FALSE(capabilities["goog:chromeOptions"]["prefs"]["download.prompt_for_download"].asBoolean());
+  CHECK(capabilities["goog:loggingPrefs"]["performance"].asString() == "ALL");
+  CHECK(capabilities["goog:chromeOptions"]["perfLoggingPrefs"] == JSON::parse("{\"enableNetwork\":true,\"enablePage\":false}"));
   CHECK_FALSE(ChromeDriver("chromedriver", "").capabilities(SessionOptions("/tmp", "normal"))["goog:chromeOptions"].has("binary"));
 }
 
