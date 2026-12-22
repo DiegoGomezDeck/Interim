@@ -10,7 +10,8 @@ EthernetHub::EthernetHub() :
   _portCount(0),
   _cycles(0),
   _heard(NULL),
-  _garbled(false)
+  _garbled(false),
+  _busy(false)
 {
   for (int port = 0; port < MAX_PORTS; port++) {
     _ports[port] = NULL;
@@ -31,11 +32,23 @@ long long EthernetHub::cycles() const {
 
 void EthernetHub::cycle() {
   _cycles++;
+  if (!_busy) {
+    return;
+  }
   carryWords();
   endHeardSignal();
   hearNewSignals();
   endGarbledSignals();
   detectCollisions();
+  _busy = isAnyPortBusy();
+}
+
+void EthernetHub::transmissionStarted() {
+  _busy = true;
+}
+
+bool EthernetHub::isBusy() const {
+  return _busy;
 }
 
 void EthernetHub::carryWords() {
@@ -94,6 +107,15 @@ void EthernetHub::detectCollisions() {
 bool EthernetHub::isAnyPortSignalling() const {
   for (int port = 0; port < _portCount; port++) {
     if (_ports[port]->isSignallingAt(_cycles)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool EthernetHub::isAnyPortBusy() const {
+  for (int port = 0; port < _portCount; port++) {
+    if (_ports[port]->isBusyAt(_cycles)) {
       return true;
     }
   }

@@ -52,6 +52,8 @@ public:
 
   bool isTransmitting() const;
 
+  bool isBusyAt(long long cycle) const;
+
   unsigned short takeWord();
 
   void carrierStarted();

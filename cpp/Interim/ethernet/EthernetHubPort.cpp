@@ -35,6 +35,7 @@ void EthernetHubPort::transmit(unsigned short word) {
     _collisionDetected = false;
     _signalStart       = cycle;
     _signalEnd         = NO_CYCLE;
+    _hub->transmissionStarted();
   }
   const int last      = _ring.addSlot();
   _words[last]        = word;
@@ -79,6 +80,10 @@ bool EthernetHubPort::hasWordAt(long long cycle) const {
 
 bool EthernetHubPort::isTransmitting() const {
   return _transmitting;
+}
+
+bool EthernetHubPort::isBusyAt(long long cycle) const {
+  return _transmitting || !_ring.isEmpty() || cycle < _signalEnd;
 }
 
 unsigned short EthernetHubPort::takeWord() {

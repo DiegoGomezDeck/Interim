@@ -17,6 +17,7 @@ private:
   long long        _cycles;
   EthernetHubPort* _heard;
   bool             _garbled;
+  bool             _busy;
 
   void carryWords();
 
@@ -29,6 +30,8 @@ private:
   void detectCollisions();
 
   bool isAnyPortSignalling() const;
+
+  bool isAnyPortBusy() const;
 
   void startCarrierAtReceivers();
 
@@ -44,6 +47,10 @@ public:
   long long cycles() const;
 
   void cycle();
+
+  void transmissionStarted();
+
+  bool isBusy() const;
 
   bool carrierAt(const EthernetHubPort* port) const;
 

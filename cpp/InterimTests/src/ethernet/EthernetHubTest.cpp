@@ -58,6 +58,24 @@ TEST_CASE("EthernetHub carries the words a port transmits to the observers of th
   }
 }
 
+TEST_CASE("EthernetHub is busy from the transmission of a port until the last bit of its last word has crossed the cable") {
+  EthernetHub     hub;
+  EthernetHubPort sender(&hub);
+  EthernetHubPort receiver(&hub);
+  hub.plug(&sender);
+  hub.plug(&receiver);
+  run(hub, 5);
+  CHECK_FALSE(hub.isBusy());
+  sender.transmit(CHECKSUM);
+  CHECK(hub.isBusy());
+  run(hub, FIRST_WORD_CYCLES);
+  sender.endTransmission();
+  run(hub, PROPAGATION_CYCLES + BIT_CYCLES - 1);
+  CHECK(hub.isBusy());
+  hub.cycle();
+  CHECK_FALSE(hub.isBusy());
+}
+
 TEST_CASE("EthernetHub does not carry a transmission back to the port that sent it: an Alto does not receive its own packet, as ContrAlto 2 drops the UDP datagrams it sent") {
   EthernetHub                    hub;
   EthernetHubPort                sender(&hub);
