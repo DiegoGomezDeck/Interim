@@ -123,6 +123,21 @@ public:
     return SnapshotEntries(std::vector<unsigned short>({0, 0, 0, value}));
   }
 
+  std::string firstDifferenceFrom(const SnapshotEntries& other) const {
+    const size_t shared = std::min(_names.size(), other._names.size());
+    for (size_t index = 0; index < shared; index++) {
+      if (_names[index] != other._names[index]) {
+        return _names[index];
+      }
+      if (!(_contents[index] == other._contents[index])) {
+        const std::string inside = _contents[index].firstDifferenceFrom(other._contents[index]);
+        return inside.empty() ? _names[index] : _names[index] + "/" + inside;
+      }
+    }
+    const std::vector<std::string>& longer = _names.size() > shared ? _names : other._names;
+    return longer.size() > shared ? longer[shared] : "";
+  }
+
   int number() const {
     return _words.back();
   }

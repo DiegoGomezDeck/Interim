@@ -4,6 +4,7 @@
 #include "doctest.h"
 
 #include "snapshot/Snapshot.hpp"
+#include "snapshot/SnapshotEntries.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -29,21 +30,13 @@ public:
 
   template <class Originator>
   static bool savesTheSame(const Originator& first, const Originator& second) {
-    const std::unique_ptr<Snapshot> firstSnapshot(new Snapshot());
-    const std::unique_ptr<Snapshot> secondSnapshot(new Snapshot());
-    SnapshotWriter                  firstWriter(firstSnapshot.get());
-    SnapshotWriter                  secondWriter(secondSnapshot.get());
-    first.saveTo(&firstWriter);
-    second.saveTo(&secondWriter);
-    if (firstSnapshot->size() != secondSnapshot->size()) {
-      return false;
+    const SnapshotEntries firstEntries  = SnapshotEntries::savedBy(first);
+    const SnapshotEntries secondEntries = SnapshotEntries::savedBy(second);
+    const bool            same          = firstEntries == secondEntries;
+    if (!same) {
+      MESSAGE("they save another " << firstEntries.firstDifferenceFrom(secondEntries));
     }
-    for (int index = 0; index < firstSnapshot->size(); index++) {
-      if (firstSnapshot->word(index) != secondSnapshot->word(index)) {
-        return false;
-      }
-    }
-    return true;
+    return same;
   }
 
 };
