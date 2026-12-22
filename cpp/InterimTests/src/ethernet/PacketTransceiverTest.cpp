@@ -58,6 +58,7 @@ TEST_CASE("PacketTransceiver plays a packet its encapsulation delivers at the ca
   PacketEncapsulationSpy            encapsulation;
   PacketTransceiver                 transceiver(&scheduler);
   EthernetTransceiverObserverSpy    observer(&scheduler);
+  transceiver.connectEvents();
   transceiver.attach(&observer);
   transceiver.connect(&encapsulation);
   run(scheduler, 10);
@@ -79,6 +80,7 @@ TEST_CASE("PacketTransceiver loses a packet its encapsulation delivers while it 
   PacketEncapsulationSpy            encapsulation;
   PacketTransceiver                 transceiver(&scheduler);
   EthernetTransceiverObserverSpy    observer(&scheduler);
+  transceiver.connectEvents();
   transceiver.attach(&observer);
   transceiver.connect(&encapsulation);
   encapsulation.deliver(first);
@@ -98,6 +100,7 @@ TEST_CASE("PacketTransceiver senses carrier while it plays a packet, so the enco
   PacketEncapsulationSpy            encapsulation;
   PacketTransceiver                 transceiver(&scheduler);
   EthernetTransceiverObserverSpy    observer(&scheduler);
+  transceiver.connectEvents();
   transceiver.attach(&observer);
   transceiver.connect(&encapsulation);
   CHECK_FALSE(transceiver.carrier());

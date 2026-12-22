@@ -24,7 +24,6 @@ void PacketTransceiver::attach(EthernetTransceiverObserver* observer) {
 }
 
 void PacketTransceiver::connect(PacketEncapsulation* encapsulation) {
-  connectEvents();
   _encapsulation = encapsulation;
   _encapsulation->registerReceiver(&_packetArrival);
 }

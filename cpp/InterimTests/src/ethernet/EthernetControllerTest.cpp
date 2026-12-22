@@ -726,14 +726,16 @@ public:
   EthernetController     controller;
   PacketEncapsulationSpy hostInterface;
 
-  EthernetRig() :
+  explicit EthernetRig(bool hasHostInterface = true) :
   scheduler(),
   wakeups(),
   controller(&scheduler, &wakeups, HOST_ADDRESS),
   hostInterface()
   {
     controller.reset();
-    controller.connectHostInterface(&hostInterface);
+    if (hasHostInterface) {
+      controller.connectHostInterface(&hostInterface);
+    }
     controller.registerEvents();
   }
 
@@ -857,6 +859,23 @@ TEST_CASE("EthernetController restored from a snapshot in the middle of a recept
     CHECK(saved.controller.readInputFIFO() == words[word]);
   }
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("EthernetController with no host interface connected, restored from a snapshot in the middle of a reception, receives the rest of the packet the one saved receives") {
+  const std::vector<unsigned short> words            = {0042001, 0000602, 0123456, 0154321};
+  const int                         wordsAndChecksum = 5;
+  const bool                        hasHostInterface = false;
+  EthernetRig                       saved;
+  EthernetRig                       restored(hasHostInterface);
+  saved.controller.startInput();
+  saved.hostInterface.deliver(words);
+  run(saved.scheduler, cyclesUntilWord(2) + 1);
+  SnapshotCopy::copy(saved, &restored);
+  run(restored.scheduler, cyclesUntilWord(wordsAndChecksum));
+  for (unsigned short word : words) {
+    CHECK(restored.controller.readInputFIFO() == word);
+  }
+  CHECK(restored.controller.operationDone());
 }
 
 TEST_CASE("EthernetController restored from a snapshot of a receiver that lost a word hands out the words of the one saved, its FIFO's 15 and the one in its write latch, and keeps the input data late flip flop until EPFCT (manual 7.2, 7.3 EPFCT)") {
