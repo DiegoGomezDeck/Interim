@@ -54,7 +54,8 @@ library (files, exceptions).
   through a `RunSession`. `RunPacks`: the packs of a run, read from the restricted resources, that it loads into an `InterimSession`,
   the Diablo packs into drives 0 and 1 and its Trident packs (`TridentPackFiles`) into their drives.
   When the run says `"ethernet": "udp"` it plugs the Alto into the UDP cable on the interface named, or the first that
-  broadcasts, through a `PacketTrace`, then says how many cycles it ran. `ConsoleSessionHost` is its
+  broadcasts, through a `PacketTrace`. `ConsoleRun` is the `RunSession` it runs, plugged into that cable, which says how
+  many cycles it ran. `ConsoleSessionHost` is its
   `InterimSessionHost`: no screen, a line where and why the Alto halted.
   `RoomOperator` is the `room-operator` command: it runs the Altos of a room with no screen, on one cable, as fast as
   this machine can, while an `OperatorScript` works at them: each line is a step (Command) performed on the

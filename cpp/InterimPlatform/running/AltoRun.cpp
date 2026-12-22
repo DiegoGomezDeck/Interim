@@ -1,30 +1,22 @@
 #include "AltoRun.hpp"
 
-#include "ConsoleSessionHost.hpp"
+#include "ConsoleRun.hpp"
 #include "HostAddress.hpp"
 #include "RunJSON.hpp"
-#include "RunSession.hpp"
-#include "files/ROMFolderPROMs.hpp"
 #include "network/BroadcastInterface.hpp"
 #include "network/PacketTrace.hpp"
 #include "network/UDPEncapsulation.hpp"
 #include "session/NoEthernetCable.hpp"
-#include "session/SystemName.hpp"
 
-#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
-#include <thread>
 
 
-static const std::string USAGE            = "Usage: ./alto-run.sh <run.json> <seconds> [interface] [host address]\n";
-static const std::string ROM_FOLDER       = "/contralto2/ROM";
-static const std::string DIGITS           = "0123456789";
-static const int         UDP_CABLE_PORT   = 42424;
-static const int         FRAME_MILLIS     = 10;
-static const int         MILLIS_IN_SECOND = 1000;
+static const std::string USAGE          = "Usage: ./alto-run.sh <run.json> <seconds> [interface] [host address]\n";
+static const std::string DIGITS         = "0123456789";
+static const int         UDP_CABLE_PORT = 42424;
 
 int AltoRun::run(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err) {
   if (arguments.size() < 3 || arguments.size() > 5) {
@@ -85,17 +77,5 @@ void AltoRun::runCabled(const Run& run, const std::string& restricted, int secon
 }
 
 void AltoRun::runFor(const Run& run, const std::string& restricted, int seconds, EthernetCable* cable, std::ostream& out) {
-  const ROMFolderPROMs proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder());
-  ConsoleSessionHost   host(out);
-  RunSession           running(run, &proms, restricted, &host);
-  running.session()->plugIntoCable(cable);
-  runUntil(*running.session(), host.nowMillis() + seconds * MILLIS_IN_SECOND, host);
-  out << "ran " << running.session()->cycles() << " cycles\n";
-}
-
-void AltoRun::runUntil(InterimSession& session, double endMillis, InterimSessionHost& host) {
-  while (!session.isHalted() && host.nowMillis() < endMillis) {
-    session.step();
-    std::this_thread::sleep_for(std::chrono::milliseconds(FRAME_MILLIS));
-  }
+  ConsoleRun(run, restricted, cable, out).runFor(seconds);
 }

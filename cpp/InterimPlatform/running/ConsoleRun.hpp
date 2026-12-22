@@ -1,0 +1,39 @@
+#ifndef ConsoleRun_hpp
+#define ConsoleRun_hpp
+
+#include "Run.hpp"
+#include "files/ROMFolderPROMs.hpp"
+#include "running/ConsoleSessionHost.hpp"
+#include "running/RunSession.hpp"
+#include "session/EthernetCable.hpp"
+#include "session/InterimSession.hpp"
+
+#include <ostream>
+#include <string>
+
+
+class ConsoleRun {
+private:
+  static constexpr int FRAME_MILLIS     = 10;
+  static constexpr int MILLIS_IN_SECOND = 1000;
+
+  std::ostream&        _out;
+  const ROMFolderPROMs _proms;
+  ConsoleSessionHost   _host;
+  RunSession           _runSession;
+
+public:
+  ConsoleRun(const Run& run, const std::string& restricted, EthernetCable* cable, std::ostream& out);
+
+  ConsoleRun(const ConsoleRun&) = delete;
+
+  ConsoleRun& operator=(const ConsoleRun&) = delete;
+
+  InterimSession* session();
+
+  void runFor(int seconds);
+
+};
+
+
+#endif
