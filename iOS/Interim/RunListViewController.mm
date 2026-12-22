@@ -13,6 +13,7 @@
 #include "room/RoomText.hpp"
 
 #include <memory>
+#include <vector>
 
 static NSString* const CELL                   = @"Run";
 static NSString* const ROOM_CELL              = @"Room";
@@ -24,6 +25,7 @@ static NSString* const CREDITS                = @"Credits";
 static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
 static NSString* const UNAVAILABLE            = @"Not in the app: ./fetch-resources.sh, then build again";
+static NSString* const OK                     = @"OK";
 static NSString* const LINE                   = @"\n";
 static const CGSize    THUMBNAIL_SIZE         = {160, 120};
 static const CGSize    COMPACT_THUMBNAIL_SIZE = {96, 72};
@@ -225,18 +227,33 @@ static NSString* textOf(const std::string& text) {
   return _noScreenshot;
 }
 
-- (NSIndexPath*)tableView:(UITableView*)tableView willSelectRowAtIndexPath:(NSIndexPath*)indexPath {
+- (std::vector<std::string>)missingPacksOfRow:(NSIndexPath*)indexPath {
   if ([self isRoomSection:indexPath.section]) {
-    return _rooms->room((int) indexPath.row).isAvailableIn(_restricted, _files) ? indexPath : nil;
+    return _rooms->room((int) indexPath.row).missingPacksIn(_restricted, _files);
   }
   if ([self isToggleRow:indexPath]) {
-    return indexPath;
+    return {};
   }
-  return _selection->run((int) indexPath.row).isAvailableIn(_restricted, _files) ? indexPath : nil;
+  return _selection->run((int) indexPath.row).missingPacksIn(_restricted, _files);
+}
+
+- (NSString*)nameOfRow:(NSIndexPath*)indexPath {
+  return textOf([self isRoomSection:indexPath.section] ? _rooms->room((int) indexPath.row).name() : _selection->run((int) indexPath.row).name());
+}
+
+- (void)explain:(const std::vector<std::string>&)missing ofRow:(NSIndexPath*)indexPath {
+  UIAlertController* alert = [UIAlertController alertControllerWithTitle:[self nameOfRow:indexPath] message:textOf(RunText::missingPacks(missing)) preferredStyle:UIAlertControllerStyleAlert];
+  [alert addAction:[UIAlertAction actionWithTitle:OK style:UIAlertActionStyleDefault handler:nil]];
+  [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)tableView:(UITableView*)tableView didSelectRowAtIndexPath:(NSIndexPath*)indexPath {
-  if ([self isRoomSection:indexPath.section]) {
+  const std::vector<std::string> missing = [self missingPacksOfRow:indexPath];
+  if (!missing.empty()) {
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    [self explain:missing ofRow:indexPath];
+  }
+  else if ([self isRoomSection:indexPath.section]) {
     [_delegate runList:self didChooseRoomAt:(int) indexPath.row];
   }
   else if ([self isToggleRow:indexPath]) {

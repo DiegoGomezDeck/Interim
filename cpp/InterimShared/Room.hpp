@@ -39,6 +39,8 @@ private:
 
   static std::vector<RoomLane> lanesOf(const std::vector<RoomMachine>& machines);
 
+  static bool includes(const std::vector<std::string>& packs, const std::string& pack);
+
 public:
   explicit Room(const Run& run);
 
@@ -61,6 +63,8 @@ public:
   const RoomMachine& machine(int index) const;
 
   const std::vector<RoomLane>& lanes() const;
+
+  std::vector<std::string> missingPacksIn(const std::string& restricted, const ResourceFiles* files) const;
 
   bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;
 

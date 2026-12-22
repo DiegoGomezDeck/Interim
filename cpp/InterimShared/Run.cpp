@@ -167,14 +167,25 @@ std::string Run::screenshotIn(const std::string& restricted) const {
   return RestrictedPath::in(restricted, _screenshot);
 }
 
-bool Run::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
+std::vector<std::string> Run::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {
+  std::vector<std::string> missing;
+  if (!RestrictedPath::isIn(restricted, _drive0, files)) {
+    missing.push_back(_drive0);
+  }
+  if (!RestrictedPath::isIn(restricted, _drive1, files)) {
+    missing.push_back(_drive1);
+  }
   for (int drive = 0; drive < SharedConversions::toInt(_tridents.size()); drive++) {
     const std::string& trident = _tridents[SharedConversions::toIndex(drive)];
     if (!BlankTridentPack::isNamed(trident) && !RestrictedPath::isIn(restricted, trident, files)) {
-      return false;
+      missing.push_back(trident);
     }
   }
-  return RestrictedPath::isIn(restricted, _drive0, files) && RestrictedPath::isIn(restricted, _drive1, files);
+  return missing;
+}
+
+bool Run::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
+  return missingPacksIn(restricted, files).empty();
 }
 
 bool Run::hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const {

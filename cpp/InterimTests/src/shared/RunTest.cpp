@@ -155,6 +155,22 @@ TEST_CASE("Run with no pack is available: the Alto boots nothing, as on the web"
   CHECK(noPacks().isAvailableIn(RESTRICTED, &files));
 }
 
+TEST_CASE("Run names the packs that the restricted resources lack, so that the app can say why it does not open the run") {
+  ResourceFilesFake files;
+  CHECK(smalltalk80("disks/diablo/good/st80src.dsk").missingPacksIn(RESTRICTED, &files) ==
+        std::vector<std::string>({"disks/diablo/good/maststlk.dsk", "disks/diablo/good/st80src.dsk"}));
+  files.add("/app/restricted/disks/diablo/good/maststlk.dsk");
+  CHECK(smalltalk80("disks/diablo/good/st80src.dsk").missingPacksIn(RESTRICTED, &files) == std::vector<std::string>({"disks/diablo/good/st80src.dsk"}));
+  CHECK(smalltalk80("").missingPacksIn(RESTRICTED, &files).empty());
+}
+
+TEST_CASE("Run names the Trident packs that the restricted resources lack, but not a blank pack nor an empty drive") {
+  ResourceFilesFake files;
+  files.add("/app/restricted/disks/diablo/good/spruce-server.dsk");
+  const Run spruce = spruceWithTridents({"disks/trident/spruce-server.dsk300", "blank T-300", "", "", "", "", "", ""});
+  CHECK(spruce.missingPacksIn(RESTRICTED, &files) == std::vector<std::string>({"disks/trident/spruce-server.dsk300"}));
+}
+
 TEST_CASE("Run shows its screenshot only when the restricted resources have it") {
   ResourceFilesFake files;
   CHECK_FALSE(smalltalk80("").hasScreenshotIn(RESTRICTED, &files));

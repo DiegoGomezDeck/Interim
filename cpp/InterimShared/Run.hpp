@@ -94,6 +94,8 @@ public:
 
   std::string screenshotIn(const std::string& restricted) const;
 
+  std::vector<std::string> missingPacksIn(const std::string& restricted, const ResourceFiles* files) const;
+
   bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;
 
   bool hasScreenshotIn(const std::string& restricted, const ResourceFiles* files) const;

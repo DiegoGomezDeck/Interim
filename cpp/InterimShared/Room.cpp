@@ -125,11 +125,28 @@ const std::vector<RoomLane>& Room::lanes() const {
   return _lanes;
 }
 
-bool Room::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
+std::vector<std::string> Room::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {
+  std::vector<std::string> missing;
   for (int index = 0; index < size(); index++) {
-    if (!machine(index).run().isAvailableIn(restricted, files)) {
-      return false;
+    const std::vector<std::string> packs = machine(index).run().missingPacksIn(restricted, files);
+    for (int pack = 0; pack < SharedConversions::toInt(packs.size()); pack++) {
+      if (!includes(missing, packs[SharedConversions::toIndex(pack)])) {
+        missing.push_back(packs[SharedConversions::toIndex(pack)]);
+      }
     }
   }
-  return true;
+  return missing;
+}
+
+bool Room::includes(const std::vector<std::string>& packs, const std::string& pack) {
+  for (int index = 0; index < SharedConversions::toInt(packs.size()); index++) {
+    if (packs[SharedConversions::toIndex(index)] == pack) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool Room::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
+  return missingPacksIn(restricted, files).empty();
 }

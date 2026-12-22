@@ -188,12 +188,21 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 - (void)testMarksARunWhosePacksTheAppLacksAsUnavailable {
   XCTAssertTrue([[self contentOfRow:1].secondaryText hasSuffix:@"\nNot in the app: ./fetch-resources.sh, then build again"]);
-  XCTAssertNil([_controller tableView:_controller.tableView willSelectRowAtIndexPath:[NSIndexPath indexPathForRow:1 inSection:0]]);
+}
+
+- (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRun {
+  UIWindow* window = [self windowShowingTheList];
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
+  UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
+  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
+  XCTAssertEqualObjects(alert.title, @"Smalltalk-80");
+  XCTAssertEqualObjects(alert.message, @"The app was built without maststlk.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
+  XCTAssertEqualObjects(_delegate.chosen, @[]);
+  window.hidden = YES;
 }
 
 - (void)testLetsTheUserChooseAnAvailableRun {
   NSIndexPath* games = [NSIndexPath indexPathForRow:0 inSection:0];
-  XCTAssertEqualObjects([_controller tableView:_controller.tableView willSelectRowAtIndexPath:games], games);
   [_controller tableView:_controller.tableView didSelectRowAtIndexPath:games];
   XCTAssertEqualObjects(_delegate.chosen, @[ @0 ]);
 }
@@ -330,13 +339,21 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   XCTAssertEqualObjects([self contentOfRow:0 inSection:0].secondaryText, @"2 Altos · One · Two");
 }
 
-- (void)testLetsTheUserChooseAnAvailableRoomButNotOneWhosePacksTheAppLacks {
+- (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRoom {
   [self listTheFolderWithRooms];
-  NSIndexPath* gamesTwice    = [NSIndexPath indexPathForRow:0 inSection:0];
-  NSIndexPath* musicAndGames = [NSIndexPath indexPathForRow:1 inSection:0];
-  XCTAssertNil([_controller tableView:_controller.tableView willSelectRowAtIndexPath:musicAndGames]);
-  XCTAssertEqualObjects([_controller tableView:_controller.tableView willSelectRowAtIndexPath:gamesTwice], gamesTwice);
-  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:gamesTwice];
+  UIWindow* window = [self windowShowingTheList];
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:1]];
+  UIAlertController* alert = (UIAlertController*) _controller.presentedViewController;
+  XCTAssertTrue([alert isKindOfClass:UIAlertController.class]);
+  XCTAssertEqualObjects(alert.title, @"Music and games");
+  XCTAssertEqualObjects(alert.message, @"The app was built without music.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
+  XCTAssertEqualObjects(_delegate.chosenRooms, @[]);
+  window.hidden = YES;
+}
+
+- (void)testLetsTheUserChooseAnAvailableRoom {
+  [self listTheFolderWithRooms];
+  [_controller tableView:_controller.tableView didSelectRowAtIndexPath:[self row:0]];
   XCTAssertEqualObjects(_delegate.chosenRooms, @[ @0 ]);
   XCTAssertEqualObjects(_delegate.chosen, @[]);
 }

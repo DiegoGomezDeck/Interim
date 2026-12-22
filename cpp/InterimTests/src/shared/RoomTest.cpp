@@ -136,6 +136,17 @@ TEST_CASE("Room is available when the packs of every one of its machines' runs a
   CHECK(room.isAvailableIn("/app/restricted", &files));
 }
 
+TEST_CASE("Room names once each pack of its machines' runs that the restricted resources lack") {
+  const RunFolderFake folder    = musicAndSmalltalkRuns();
+  const RunCatalogue  catalogue(&folder);
+  const Room          room      = Room::of(RoomJSON::read("three.json", "{\"machines\": [{\"run\": \"xmsmall\", \"label\": \"One\"}, {\"run\": \"music\", \"label\": \"Two\"}, "
+                                                                       "{\"run\": \"xmsmall\", \"label\": \"Three\"}]}"), &catalogue);
+  ResourceFilesFake   files;
+  CHECK(room.missingPacksIn("/app/restricted", &files) == std::vector<std::string>({"contralto2/Disks/xmsmall.dsk", "contralto2/Disks/music.dsk"}));
+  files.add("/app/restricted/contralto2/Disks/xmsmall.dsk");
+  CHECK(room.missingPacksIn("/app/restricted", &files) == std::vector<std::string>({"contralto2/Disks/music.dsk"}));
+}
+
 TEST_CASE("Room puts a machine that says a hostAddress on the room's cable, and one that says none off it") {
   const RunFolderFake folder    = musicAndSmalltalkRuns();
   const RunCatalogue  catalogue(&folder);

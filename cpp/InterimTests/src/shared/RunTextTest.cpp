@@ -19,3 +19,8 @@ TEST_CASE("RunText details a run with no pack in drive 0 as the web does, none")
   const Run run("music.json", "music", "", "", "", "Alto I", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
   CHECK(RunText::details(run) == "Alto I · 1K control RAM · drive 0: none");
 }
+
+TEST_CASE("RunText explains which packs the app lacks and how to put them in it") {
+  CHECK(RunText::missingPacks({"disks/diablo/good/xmst76.dsk44", "disks/diablo/good/st76.dsk"}) ==
+        "The app was built without xmst76.dsk44, st76.dsk.\n\nRun ./fetch-resources.sh and, when it ends, build the app again.");
+}
