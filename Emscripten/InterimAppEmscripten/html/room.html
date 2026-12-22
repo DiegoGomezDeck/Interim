@@ -157,15 +157,15 @@
       }
 
       function placeScreens() {
-        var frames  = Module.roomFrames();
+        var screens = Module.roomScreens(window.devicePixelRatio);
         var focused = Module.roomFocused();
         screenCanvases().forEach(function(canvas, machine) {
-          var frame = frames[machine];
-          if (frame) {
-            canvas.style.left   = frame.x + "px";
-            canvas.style.top    = frame.y + "px";
-            canvas.style.width  = frame.width + "px";
-            canvas.style.height = frame.height + "px";
+          var screen = screens[machine];
+          if (screen) {
+            canvas.style.left   = screen.x + "px";
+            canvas.style.top    = screen.y + "px";
+            canvas.style.width  = screen.width + "px";
+            canvas.style.height = screen.height + "px";
           }
           canvas.classList.toggle("focused", machine === focused);
           canvas.classList.toggle("thumbnail", focused !== NOT_FOCUSED && machine !== focused);

@@ -2860,6 +2860,54 @@ async function testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report,
   await context.close();
 }
 
+const ROOM_JUST_ABOVE_THE_ALTO_HEIGHT = 870;
+
+async function roomWindowJustAboveTheAlto(browser, origin, deviceScaleFactor) {
+  const { context, page, log } = await openRoom(browser, origin);
+  const screens = await page.evaluate(() => document.getElementById('roomScreens').clientHeight);
+  await context.close();
+  const wider = await browser.newContext({ viewport: { width: 1280, height: 800 - screens + ROOM_JUST_ABOVE_THE_ALTO_HEIGHT }, deviceScaleFactor });
+  const shown = await wider.newPage();
+  const shownLog = watch(shown);
+  await shown.goto(origin + ROOM_PAGE + MUSIC_XMSMALL_ROOM);
+  await shown.waitForFunction(() => window.interimReady === true, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  await roomStatusOnceSettled(shown);
+  return { context: wider, page: shown, log: shownLog };
+}
+
+function roomScreensAndFrames(page) {
+  return page.evaluate(() => {
+    const room = document.getElementById('roomScreens').getBoundingClientRect();
+    return { frames: Module.roomFrames(), screens: Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => {
+      const box = canvas.getBoundingClientRect();
+      return { x: box.x - room.x, y: box.y - room.y, width: box.width, height: box.height };
+    }) };
+  });
+}
+
+function showsWholePixelsCentredInTheirFrames({ frames, screens }, deviceScaleFactor, pixels) {
+  return screens.length === 2 && screens.every((screen, machine) => {
+    const frame = frames[machine];
+    return screen.width * deviceScaleFactor === 606 * pixels && screen.height * deviceScaleFactor === 808 * pixels &&
+           Math.abs(screen.x + screen.width / 2 - (frame.x + frame.width / 2)) <= 1 && Math.abs(screen.y + screen.height / 2 - (frame.y + frame.height / 2)) <= 1;
+  });
+}
+
+async function testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: the screens show whole pixels for each Alto point when their frames are less than a tenth above them (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  for (const deviceScaleFactor of [1, 2]) {
+    const { context, page, log } = await roomWindowJustAboveTheAlto(browser, origin, deviceScaleFactor);
+    const overview = await roomScreensAndFrames(page);
+    report.check('room: in an overview whose frames are less than a tenth above the Alto screen, at ' + deviceScaleFactor + ' device pixels per CSS pixel, each canvas shows the Alto at ' + deviceScaleFactor + ' device pixels for each Alto point, centred in its frame, so the stippled grays keep their pattern',
+          overview.frames.every(frame => frame.width > 606 && frame.width * deviceScaleFactor < 606 * deviceScaleFactor * 1.1) && showsWholePixelsCentredInTheirFrames(overview, deviceScaleFactor, deviceScaleFactor), JSON.stringify(overview));
+    report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+}
+
 function recordMouseUpsAfterThePage() {
   window.interimMouseUps = 0;
   window.addEventListener('mouseup', () => { window.interimMouseUps += 1; }, true);
@@ -3620,6 +3668,7 @@ function independentChecks(browser, origin, long) {
     report => testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report, browser, origin),
     report => testRoomPageFocusingClickOnlyFocuses(report, browser, origin),
     report => testRoomPageTakesAFingerAsATrackpad(report, browser, origin),
+    report => testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report, browser, origin),
     report => testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin),
     report => testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report, browser, origin),
     report => testRoomPageTypesOnTheFocusedAlto(report, browser, origin),

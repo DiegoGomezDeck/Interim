@@ -88,7 +88,9 @@ This folder is outside `cpp/`, so Babel never converts it.
     "Rooms".
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`; for `room.html` `readRoom`, a room file read by `RoomJSON`
   as its name, description, runs and labels, or its `problem`, `startRoom`, which shows the room with a `RoomView`
-  over a `RoomPage_Emscripten`, `roomLanes`, `roomFrames`, `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused`
+  over a `RoomPage_Emscripten`, `roomLanes`, `roomFrames`, `roomScreens` (where each canvas goes in its frame for the
+  page's device pixel ratio, by `AntialiasedScaling`: whole device pixels for each Alto point when the frame is less
+  than a tenth above them, the frame otherwise), `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane`, which starts one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
   `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,

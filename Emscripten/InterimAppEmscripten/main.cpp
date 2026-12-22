@@ -24,6 +24,7 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
+#include "screen/AntialiasedScaling.hpp"
 #include "session/SystemName.hpp"
 
 #include <emscripten/bind.h>
@@ -117,18 +118,30 @@ static val roomLanes() {
   return roomPage == nullptr ? val::array() : roomPage->lanes();
 }
 
+static val rectObject(const PageRect& rect) {
+  val shown = val::object();
+  shown.set("x", rect.minX());
+  shown.set("y", rect.minY());
+  shown.set("width", rect.width());
+  shown.set("height", rect.height());
+  return shown;
+}
+
 static val roomFrames() {
   val frames = val::array();
   for (int machine = 0; roomPage != nullptr && machine < roomPage->size(); machine++) {
-    const PageRect frame = roomPage->view()->frameOf(machine);
-    val            shown = val::object();
-    shown.set("x", frame.minX());
-    shown.set("y", frame.minY());
-    shown.set("width", frame.width());
-    shown.set("height", frame.height());
-    frames.call<void>("push", shown);
+    frames.call<void>("push", rectObject(roomPage->view()->frameOf(machine)));
   }
   return frames;
+}
+
+static val roomScreens(double devicePixelRatio) {
+  const AntialiasedScaling scaling;
+  val                      screens = val::array();
+  for (int machine = 0; roomPage != nullptr && machine < roomPage->size(); machine++) {
+    screens.call<void>("push", rectObject(scaling.screenInView(roomPage->view()->frameOf(machine), ALTO_SCREEN, devicePixelRatio)));
+  }
+  return screens;
 }
 
 static void resizeRoom(double width, double height) {
@@ -309,6 +322,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("readRoom", &roomPlan);
   emscripten::function("startRoom", &startRoom);
   emscripten::function("roomFrames", &roomFrames);
+  emscripten::function("roomScreens", &roomScreens);
   emscripten::function("resizeRoom", &resizeRoom);
   emscripten::function("tapRoom", &tapRoom);
   emscripten::function("showRoomOverview", &showRoomOverview);
