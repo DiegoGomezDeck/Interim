@@ -62,11 +62,11 @@ void RunFileChecks::addTheAltoIRunsTo(CheckList& checks) const {
 }
 
 void RunFileChecks::addTo(CheckList& checks) const {
-  checks.add([this](Report& report) { testCommittedRunsSayWhatTheyAreAndWhatToDo(report); });
-  checks.add([this](Report& report) { testCommittedRunsNameTheirScreenshots(report); });
-  checks.add([this](Report& report) { testCommittedRunsFeatureAFew(report); });
-  checks.add([this](Report& report) { testCommittedRunsMarkTheirCommands(report); });
-  checks.add([this](Report& report) { testCommittedRunsGiveTheCommandsTheirHelpNames(report); });
+  checks.add([this](Report& report) { testCommittedFilesSayWhatTheyAreAndWhatToDo(report); });
+  checks.add([this](Report& report) { testCommittedFilesNameTheirScreenshots(report); });
+  checks.add([this](Report& report) { testCommittedFilesFeatureAFew(report); });
+  checks.add([this](Report& report) { testCommittedFilesMarkTheirCommands(report); });
+  checks.add([this](Report& report) { testCommittedFilesGiveTheCommandsTheirHelpNames(report); });
 }
 
 bool RunFileChecks::includes(const JSON& text, const std::string& part) {
@@ -116,12 +116,12 @@ std::string RunFileChecks::commandOf(const std::string& file) {
   return MASTSTLK_COMMAND;
 }
 
-void RunFileChecks::testCommittedRunsSayWhatTheyAreAndWhatToDo(Report& report) const {
-  const std::vector<CommittedRuns::Run> runs = _runs.all();
+void RunFileChecks::testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) const {
+  const std::vector<CommittedFiles::File> runs = _runs.all();
   std::vector<std::string>              unexplained;
-  for (const CommittedRuns::Run& run : runs) {
-    const JSON& description = run.run["description"];
-    const JSON& help        = run.run["help"];
+  for (const CommittedFiles::File& run : runs) {
+    const JSON& description = run.json["description"];
+    const JSON& help        = run.json["help"];
     if (description.kind() != JSON::Kind::STRING || description.asString().empty() || help.kind() != JSON::Kind::STRING || help.asString().empty()) {
       unexplained.push_back(run.file);
     }
@@ -130,17 +130,17 @@ void RunFileChecks::testCommittedRunsSayWhatTheyAreAndWhatToDo(Report& report) c
   const std::vector<std::string> commanded = smalltalk80Files();
   int                            smalltalk = 0;
   JSON                           wrong     = JSON::array({});
-  for (const CommittedRuns::Run& run : runs) {
+  for (const CommittedFiles::File& run : runs) {
     if (std::find(commanded.begin(), commanded.end(), run.file) == commanded.end()) {
       continue;
     }
     smalltalk++;
-    const JSON& help = run.run["help"];
-    if (run.run["controlRAM"] != JSON("3K") || run.run["description"] != JSON("Smalltalk-80 (needs the 3K control RAM)") || !includes(help, commandOf(run.file)) || !includes(help, MOUSE_HELP)) {
+    const JSON& help = run.json["help"];
+    if (run.json["controlRAM"] != JSON("3K") || run.json["description"] != JSON("Smalltalk-80 (needs the 3K control RAM)") || !includes(help, commandOf(run.file)) || !includes(help, MOUSE_HELP)) {
       JSON shown = JSON::object({ { "file", run.file } });
       for (const std::string& key : { "controlRAM", "description", "help" }) {
-        if (run.run.has(key)) {
-          shown.set(key, run.run[key]);
+        if (run.json.has(key)) {
+          shown.set(key, run.json[key]);
         }
       }
       wrong.add(shown);
@@ -148,8 +148,8 @@ void RunFileChecks::testCommittedRunsSayWhatTheyAreAndWhatToDo(Report& report) c
   }
   report.check("runs: each Smalltalk-80 run says it needs the 3K control RAM, and its help names the command to type at the Executive and the mouse buttons", smalltalk == 3 && wrong.items().empty(), wrong.stringify());
   std::vector<std::string> threeK;
-  for (const CommittedRuns::Run& run : runs) {
-    if (run.run["controlRAM"] == JSON("3K")) {
+  for (const CommittedFiles::File& run : runs) {
+    if (run.json["controlRAM"] == JSON("3K")) {
       threeK.push_back(run.file);
     }
   }
@@ -159,9 +159,9 @@ void RunFileChecks::testCommittedRunsSayWhatTheyAreAndWhatToDo(Report& report) c
   std::sort(wanted.begin(), wanted.end());
   report.check("runs: the 3K control RAM is for the Smalltalk-80 runs and the Mesa Alto Gateway, whose GateParameterAlto stops on the 1K RAM", threeK == wanted, strings(threeK).stringify());
   const auto helpOf = [&runs](const std::string& file) {
-    for (const CommittedRuns::Run& run : runs) {
+    for (const CommittedFiles::File& run : runs) {
       if (run.file == file) {
-        return run.run["help"];
+        return run.json["help"];
       }
     }
     return JSON();
@@ -215,44 +215,44 @@ void RunFileChecks::testTheAnimationRunIsAnAltoIAndSaysWhatToType(Report& report
                animation["system"] == JSON("Alto I") && includes(animation["description"], "Alto I") && missed.empty(), got.stringify());
 }
 
-void RunFileChecks::testCommittedRunsMarkTheirCommands(Report& report) const {
+void RunFileChecks::testCommittedFilesMarkTheirCommands(Report& report) const {
   std::vector<std::pair<std::string, std::string>> commands = { { "xmsmall.json", "resume xmsmall.boot" }, { "st80-maststlk.json", MASTSTLK_COMMAND } };
   for (const Smalltalk80& smalltalk80 : SMALLTALK_80_RUNS) {
     commands.push_back({ smalltalk80.file, smalltalk80.command });
   }
   JSON unmarked = JSON::array({});
-  for (const CommittedRuns::Run& run : _runs.all()) {
-    bool marked = !includes(run.run["help"], "Type ?");
+  for (const CommittedFiles::File& run : _runs.all()) {
+    bool marked = !includes(run.json["help"], "Type ?");
     for (const auto& [file, command] : commands) {
-      marked = marked && (file != run.file || includes(run.run["help"], "`" + command + "`"));
+      marked = marked && (file != run.file || includes(run.json["help"], "`" + command + "`"));
     }
     if (!marked) {
-      unmarked.add(JSON::object({ { "file", run.file }, { "help", run.run["help"] } }));
+      unmarked.add(JSON::object({ { "file", run.file }, { "help", run.json["help"] } }));
     }
   }
   report.check("runs: each committed run marks between backticks the commands its help names, ? and the command that starts its program, so they show in monospace", unmarked.items().empty(), unmarked.stringify());
 }
 
-void RunFileChecks::testCommittedRunsGiveTheCommandsTheirHelpNames(Report& report) const {
+void RunFileChecks::testCommittedFilesGiveTheCommandsTheirHelpNames(Report& report) const {
   JSON wrong = JSON::array({});
-  for (const CommittedRuns::Run& run : _runs.all()) {
+  for (const CommittedFiles::File& run : _runs.all()) {
     const auto               typed    = TYPED_COMMANDS.find(run.file);
     const std::vector<std::string> expected = typed == TYPED_COMMANDS.end() ? std::vector<std::string>() : typed->second;
     std::vector<std::string> texts;
     bool                     labelled = true;
-    if (run.run.has("commands")) {
-      for (const JSON& command : run.run["commands"].items()) {
+    if (run.json.has("commands")) {
+      for (const JSON& command : run.json["commands"].items()) {
         const std::string text  = command["text"].kind() == JSON::Kind::STRING ? command["text"].asString() : "";
         const bool        ended = text.size() >= SHIFT_LF.size() && text.compare(text.size() - SHIFT_LF.size(), SHIFT_LF.size(), SHIFT_LF) == 0;
         const std::string shown = ended ? text.substr(0, text.size() - SHIFT_LF.size()) : text;
         texts.push_back(text);
-        labelled = labelled && command["label"].kind() == JSON::Kind::STRING && !command["label"].asString().empty() && includes(run.run["help"], "`" + shown + "`");
+        labelled = labelled && command["label"].kind() == JSON::Kind::STRING && !command["label"].asString().empty() && includes(run.json["help"], "`" + shown + "`");
       }
     }
     if (texts != expected || !labelled) {
       JSON shown = JSON::object({ { "file", run.file } });
-      if (run.run.has("commands")) {
-        shown.set("commands", run.run["commands"]);
+      if (run.json.has("commands")) {
+        shown.set("commands", run.json["commands"]);
       }
       wrong.add(shown);
     }
@@ -260,16 +260,16 @@ void RunFileChecks::testCommittedRunsGiveTheCommandsTheirHelpNames(Report& repor
   report.check("runs: the committed runs whose help names the commands that start their program give them as commands, each labelled and between backticks in the help, without the backquote, Shift+LF, that ends a Smalltalk-72 line to run it, and the other runs give none", wrong.items().empty(), wrong.stringify());
 }
 
-void RunFileChecks::testCommittedRunsFeatureAFew(Report& report) const {
-  const std::vector<CommittedRuns::Run> runs = _runs.all();
+void RunFileChecks::testCommittedFilesFeatureAFew(Report& report) const {
+  const std::vector<CommittedFiles::File> runs = _runs.all();
   std::vector<std::string>              featured;
   JSON                                  wrong = JSON::array({});
-  for (const CommittedRuns::Run& run : runs) {
-    if (run.run["featured"] == JSON(true)) {
+  for (const CommittedFiles::File& run : runs) {
+    if (run.json["featured"] == JSON(true)) {
       featured.push_back(run.file);
     }
-    if (run.run.has("featured") && run.run["featured"].kind() != JSON::Kind::BOOLEAN) {
-      wrong.add(JSON::object({ { "file", run.file }, { "featured", run.run["featured"] } }));
+    if (run.json.has("featured") && run.json["featured"].kind() != JSON::Kind::BOOLEAN) {
+      wrong.add(JSON::object({ { "file", run.file }, { "featured", run.json["featured"] } }));
     }
   }
   JSON got = JSON::object({ { "featured", strings(featured) } });
@@ -278,15 +278,15 @@ void RunFileChecks::testCommittedRunsFeatureAFew(Report& report) const {
                !featured.empty() && featured.size() < runs.size() && wrong.items().empty(), got.stringify());
 }
 
-void RunFileChecks::testCommittedRunsNameTheirScreenshots(Report& report) const {
-  const std::vector<CommittedRuns::Run> runs    = _runs.all();
+void RunFileChecks::testCommittedFilesNameTheirScreenshots(Report& report) const {
+  const std::vector<CommittedFiles::File> runs    = _runs.all();
   JSON                                  unnamed = JSON::array({});
-  for (const CommittedRuns::Run& run : runs) {
+  for (const CommittedFiles::File& run : runs) {
     const std::string screenshot = "screenshots/" + run.file.substr(0, run.file.size() - 5) + ".png";
-    if (run.run["screenshot"] != JSON(screenshot)) {
+    if (run.json["screenshot"] != JSON(screenshot)) {
       JSON shown = JSON::object({ { "file", run.file } });
-      if (run.run.has("screenshot")) {
-        shown.set("screenshot", run.run["screenshot"]);
+      if (run.json.has("screenshot")) {
+        shown.set("screenshot", run.json["screenshot"]);
       }
       unnamed.add(shown);
     }

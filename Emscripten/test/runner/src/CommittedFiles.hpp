@@ -1,5 +1,5 @@
-#ifndef CommittedRuns_hpp
-#define CommittedRuns_hpp
+#ifndef CommittedFiles_hpp
+#define CommittedFiles_hpp
 
 #include "JSON.hpp"
 
@@ -7,21 +7,21 @@
 #include <vector>
 
 
-class CommittedRuns {
+class CommittedFiles {
 public:
-  struct Run {
+  struct File {
     std::string file;
     std::string text;
-    JSON        run;
+    JSON        json;
   };
 
 private:
   const std::string _folder;
 
 public:
-  explicit CommittedRuns(const std::string& folder);
+  explicit CommittedFiles(const std::string& folder);
 
-  std::vector<Run> all() const;
+  std::vector<File> all() const;
 
   JSON named(const std::string& file) const;
 

@@ -3,7 +3,7 @@
 
 #include "BrowserTests.hpp"
 #include "CheckList.hpp"
-#include "CommittedRuns.hpp"
+#include "CommittedFiles.hpp"
 #include "Report.hpp"
 
 #include <map>
@@ -39,21 +39,21 @@ private:
   static const std::string                                       SHIFT_LF;
   static const size_t                                            COMMITTED_RUN_COUNT = 54;
 
-  const CommittedRuns _runs;
+  const CommittedFiles _runs;
 
-  void testCommittedRunsSayWhatTheyAreAndWhatToDo(Report& report) const;
+  void testCommittedFilesSayWhatTheyAreAndWhatToDo(Report& report) const;
 
   void testTheMusicRunIsAnAltoIAndSaysWhatToType(Report& report) const;
 
   void testTheAnimationRunIsAnAltoIAndSaysWhatToType(Report& report) const;
 
-  void testCommittedRunsMarkTheirCommands(Report& report) const;
+  void testCommittedFilesMarkTheirCommands(Report& report) const;
 
-  void testCommittedRunsGiveTheCommandsTheirHelpNames(Report& report) const;
+  void testCommittedFilesGiveTheCommandsTheirHelpNames(Report& report) const;
 
-  void testCommittedRunsFeatureAFew(Report& report) const;
+  void testCommittedFilesFeatureAFew(Report& report) const;
 
-  void testCommittedRunsNameTheirScreenshots(Report& report) const;
+  void testCommittedFilesNameTheirScreenshots(Report& report) const;
 
   static bool includes(const JSON& text, const std::string& part);
 
