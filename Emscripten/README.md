@@ -226,7 +226,8 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
 - `screenshot`: optional, a PNG of the run's screen, path relative to `restricted/`. The launcher shows it as the
   thumbnail on top of the run's card; No screenshot when absent, not saved or when it cannot be fetched. The launcher
   asks only for the screenshots listed in the page's `screenshots.json`, which `./serve-wasm.sh` writes at start from
-  `resources/restricted/screenshots/` (`tools/list-screenshots.sh`), so a run with no saved screenshot causes no 404.
+  `resources/restricted/screenshots/` (`tools/list-screenshots.sh`, every PNG there, a room's as a run's), so a run with
+  no saved screenshot causes no 404.
   A screenshot of Xerox software is restricted material, so it is never committed: it lives in
   `resources/restricted/`, which git ignores, and `./fetch-resources.sh` keeps `screenshots/` there.
   Each committed run names `screenshots/<run>.png`.

@@ -177,7 +177,7 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web launcher's
   `runs/index.json` and `rooms/index.json`.
 - `tools/bundle-runs.sh runs/ restricted/ bundle/ rooms/ backgrounds/` copies the runs, the rooms and the packs,
-  screenshots the runs name, with the background images of both, into the iOS app's bundle.
+  screenshots and background images the runs and the rooms name into the iOS app's bundle.
 
 ## References
 

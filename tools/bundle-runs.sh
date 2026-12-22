@@ -99,5 +99,8 @@ for room in "${rooms}"/*.json; do
    if [ -e "${room}" ] && [ "$(basename "${room}")" != "index.json" ]; then
       cp "${room}" "${bundle}/rooms/"
       bundleBackgroundOf room "${room}"
+      while IFS= read -r path; do
+         bundleScreenshot "${path}"
+      done < <(namedPath screenshot "${room}")
    fi
 done

@@ -86,6 +86,15 @@ echo 'rooms' > "${ROOMS}/README"
 bundle || true
 assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png rooms/two.json runs/games.json runs/missing.json " "$(bundledFiles)" \
    "bundle-runs.sh bundles the room files too, not their index.json nor others, in rooms beside runs: a room's machines are runs, already bundled with their packs"
+echo '{"name": "Maze", "screenshot": "screenshots/maze.png", "machines": [{"run": "games", "label": "101"}]}' > "${ROOMS}/maze.json"
+echo '{"name": "Lost", "screenshot": "screenshots/lost.png", "machines": [{"run": "games", "label": "101"}]}' > "${ROOMS}/lost.json"
+echo 'maze png' > "${RESTRICTED}/screenshots/maze.png"
+bundle || true
+assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png restricted/screenshots/maze.png rooms/lost.json rooms/maze.json rooms/two.json runs/games.json runs/missing.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the screenshot a room names, as a run's, and leaves out one the restricted resources lack"
+assertEquals "warning: the run missing.json names disks/missing.dsk, which is not in ${RESTRICTED}: the iOS app shows it as unavailable (./fetch-resources.sh)" "$(cat "${FAKES}/warnings")" \
+   "bundle-runs.sh does not warn of a room's missing screenshot, as of a run's"
+rm "${ROOMS}/maze.json" "${ROOMS}/lost.json"
 rm "${ROOMS}/two.json"
 bundle || true
 assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png runs/games.json runs/missing.json " "$(bundledFiles)" \
