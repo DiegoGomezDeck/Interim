@@ -80,6 +80,18 @@ TEST_CASE("ResamplingAudioSink moves playback back to its latency, 0.1 s, before
   CHECK(levels.back() == -0.5f);
 }
 
+TEST_CASE("ResamplingAudioSink drops the samples it queued for later cycles than a new one's, as when the room focuses an Alto whose cycles run behind: the new Alto is heard after its latency, not after the other's samples") {
+  const long long     oneSecond = 5880000;
+  ResamplingAudioSink sink(DEVICE_RATE);
+  sink.writeSample(oneSecond, HALF_UP);
+  sink.writeSample(oneSecond, HALF_UP);
+  sink.writeSample(oneSecond / 2, HALF_DOWN);
+
+  const std::vector<float> levels = play(sink, 4801);
+  CHECK(levels[4799] == 0.0f);
+  CHECK(levels.back() == -0.5f);
+}
+
 TEST_CASE("ResamplingAudioSink moves playback forward to its latency before a sample stored more than 0.25 s ahead of it, as the first sample of a program that starts playing long after the page: it holds the newest sample it skips") {
   const long long     oneSecond = 5880000;
   ResamplingAudioSink sink(DEVICE_RATE);

@@ -619,7 +619,8 @@ the Alto's DAC to an `AudioOutput_Emscripten` through the counter of its `AltoHa
 - Playback trails the emulated time, a jitter buffer: the emulator runs in bursts, one per animation frame (up to
   `RealTimePacer::MAX_FRAME_MILLIS`), and the device pulls blocks of 2048 frames (about 43 ms). A sample stored in a
   cycle playback has already passed (the emulator fell behind real time, or the tab slept) moves playback back to
-  0.1 s (`LATENCY_CYCLES`) before it. A sample more than 0.25 s ahead of playback (`MAX_LEAD_CYCLES`: the first sample
+  0.1 s (`LATENCY_CYCLES`) before it, and a sample queued for a later cycle than a new one's is dropped: it is of the
+  Alto the room focused before, whose cycles ran ahead. A sample more than 0.25 s ahead of playback (`MAX_LEAD_CYCLES`: the first sample
   of a program that starts long after the page, or the Alto running while the `AudioContext` waits for a gesture)
   moves playback forward to 0.1 s before it; the samples it skips are dropped, the newest of them held. So the sound
   trails the Alto by 0.1 to 0.25 s, plus the node's block.

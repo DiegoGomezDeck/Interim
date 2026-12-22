@@ -16,6 +16,7 @@ void ResamplingAudioSink::writeSample(long long cycle, unsigned short sample) {
   if (isLate(cycle) || isTooFarAhead(cycle)) {
     _clock.moveTo(cycle - LATENCY_CYCLES);
   }
+  _queue.removeStoredAfter(cycle);
   _queue.add({cycle, sample});
 }
 

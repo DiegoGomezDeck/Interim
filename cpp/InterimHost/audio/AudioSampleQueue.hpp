@@ -16,6 +16,8 @@ private:
 
   int indexAt(int position) const;
 
+  const StampedSample& last() const;
+
 public:
   explicit AudioSampleQueue(int capacity);
 
@@ -26,6 +28,8 @@ public:
   const StampedSample& first() const;
 
   StampedSample remove();
+
+  void removeStoredAfter(long long cycle);
 
 };
 

@@ -44,6 +44,19 @@ TEST_CASE("AudioSampleQueue keeps its newest samples when full: a sample added d
   CHECK(removeCycles(queue) == std::vector<long long>({3, 4, 5}));
 }
 
+TEST_CASE("AudioSampleQueue removes its newest samples, the ones stored after a cycle, and keeps the ones stored by it") {
+  AudioSampleQueue queue(4);
+  queue.add({10, 1});
+  queue.add({20, 2});
+  queue.add({30, 3});
+  queue.removeStoredAfter(20);
+
+  CHECK(removeCycles(queue) == std::vector<long long>({10, 20}));
+  queue.add({40, 4});
+  queue.removeStoredAfter(5);
+  CHECK(queue.isEmpty());
+}
+
 TEST_CASE("AudioSampleQueue shows its first sample, the oldest, without removing it") {
   AudioSampleQueue queue(4);
   queue.add({10, 1});

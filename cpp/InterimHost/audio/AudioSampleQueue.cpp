@@ -35,6 +35,16 @@ StampedSample AudioSampleQueue::remove() {
   return sample;
 }
 
+void AudioSampleQueue::removeStoredAfter(long long cycle) {
+  while (!isEmpty() && last().cycle > cycle) {
+    _size--;
+  }
+}
+
+const StampedSample& AudioSampleQueue::last() const {
+  return _samples[(size_t) indexAt(_size - 1)];
+}
+
 int AudioSampleQueue::indexAt(int position) const {
   return (_first + position) % (int) _samples.size();
 }
