@@ -19,6 +19,7 @@ static const char* const MUSIC_AND_GAMES        = "{\"name\": \"Music and games\
 static const char* const GAMES_TWICE            = "{\"name\": \"Games twice\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}, {\"label\": \"Two\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const GREEN                  = "{\"name\": \"Green\", \"backgroundColor\": \"#24483e\", \"drive0\": null}";
 static const char* const PAPER                  = "{\"name\": \"Paper\", \"backgroundColor\": \"#f3ead2\", \"drive0\": null}";
+static const char* const IVY                    = "{\"name\": \"Ivy\", \"drive0\": null, \"trident0\": \"disks/trident/ivy.dsk300\"}";
 static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
 static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
@@ -186,6 +187,12 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 - (void)testMarksARunWhosePacksTheAppLacksAsUnavailable {
   XCTAssertTrue([[self contentOfRow:1].secondaryText hasSuffix:@"\nNot in the app: ./fetch-resources.sh, then build again"]);
+}
+
+- (void)testSendsWhoLacksThePackOfIvyToTheScriptThatBuildsIt {
+  _folder.add("a-ivy.json", IVY);
+  [self listTheFolder];
+  XCTAssertTrue([[self contentOfRow:0].secondaryText hasSuffix:@"\nNot in the app: ./build-ivy-pack.sh, then build again"]);
 }
 
 - (void)testExplainsWhichPackTheAppLacksWhenTheUserTapsAnUnavailableRun {

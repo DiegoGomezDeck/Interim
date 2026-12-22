@@ -27,7 +27,6 @@ static NSString* const RUNS_HELP              = @"One Alto";
 static NSString* const CREDITS                = @"Credits";
 static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
-static NSString* const UNAVAILABLE            = @"Not in the app: ./fetch-resources.sh, then build again";
 static NSString* const OK                     = @"OK";
 static NSString* const LINE                   = @"\n";
 static const CGSize    THUMBNAIL_SIZE         = {160, 120};
@@ -154,7 +153,7 @@ static NSString* textOf(const std::string& text) {
   UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:ROOM_CELL];
   UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
   content.text                               = textOf(room.name());
-  content.secondaryText                      = [self lines:room.description() details:RoomText::details(room) available:available];
+  content.secondaryText                      = [self lines:room.description() details:RoomText::details(room) missing:room.missingPacksIn(_restricted, _files)];
   content.image                              = [self thumbnailOfRoom:room];
   content.imageProperties.maximumSize        = [self thumbnailSize];
   content.imageProperties.reservedLayoutSize = [self thumbnailSize];
@@ -182,7 +181,7 @@ static NSString* textOf(const std::string& text) {
   UITableViewCell*            cell      = [tableView dequeueReusableCellWithIdentifier:CELL];
   UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
   content.text                               = textOf(run.name());
-  content.secondaryText                      = [self detailsOf:run available:available];
+  content.secondaryText                      = [self detailsOf:run missing:run.missingPacksIn(_restricted, _files)];
   content.image                              = [self thumbnailOf:run];
   content.imageProperties.maximumSize        = [self thumbnailSize];
   content.imageProperties.reservedLayoutSize = [self thumbnailSize];
@@ -199,18 +198,18 @@ static NSString* textOf(const std::string& text) {
   return self.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact ? COMPACT_THUMBNAIL_SIZE : THUMBNAIL_SIZE;
 }
 
-- (NSString*)detailsOf:(const Run&)run available:(bool)available {
-  return [self lines:run.description() details:RunText::details(run) available:available];
+- (NSString*)detailsOf:(const Run&)run missing:(const std::vector<std::string>&)missing {
+  return [self lines:run.description() details:RunText::details(run) missing:missing];
 }
 
-- (NSString*)lines:(const std::string&)description details:(const std::string&)details available:(bool)available {
+- (NSString*)lines:(const std::string&)description details:(const std::string&)details missing:(const std::vector<std::string>&)missing {
   NSMutableArray<NSString*>* lines = [NSMutableArray array];
   if (!description.empty()) {
     [lines addObject:textOf(description)];
   }
   [lines addObject:textOf(details)];
-  if (!available) {
-    [lines addObject:UNAVAILABLE];
+  if (!missing.empty()) {
+    [lines addObject:textOf(RunText::notInTheApp(missing))];
   }
   return [lines componentsJoinedByString:LINE];
 }
