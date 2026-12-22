@@ -62,6 +62,7 @@ SCRIPT
 installFakeTemporaryDirectory() {
    cat > "${FAKES}/bin/mktemp" <<SCRIPT
 #!/bin/bash
+[ "\$*" == "-d" ] || exec /usr/bin/mktemp "\$@"
 mkdir -p "${WORKTREE}"
 echo "${WORKTREE}"
 SCRIPT

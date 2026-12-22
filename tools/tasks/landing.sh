@@ -4,9 +4,11 @@ applyPatches() {
       echo "Usage: ./apply-patches.sh tmp/<name>.mbox"
       return 1
    fi
-   local stepSummary="" status=0
+   local stepSummary status=0
+   stepSummary="$(mktemp)" || return
    timedStep "all steps" landPatches "${mbox}" || status=$?
-   printf '%s' "${stepSummary}"
+   cat "${stepSummary}"
+   rm "${stepSummary}"
    return "${status}"
 }
 
@@ -150,7 +152,7 @@ reportStepEnd() {
    fi
    result="${step} ${outcome} $(durationText $((ended - started)))"
    echo "apply-patches: ${result}, ended at epoch ${ended}"
-   stepSummary="${stepSummary}apply-patches summary: ${result}"$'\n'
+   echo "apply-patches summary: ${result}" >> "${stepSummary}"
 }
 
 durationText() {
@@ -167,32 +169,16 @@ testToolsAndReleaseIfChanged() {
 }
 
 testToolsWhileReleaseTestsRun() {
-   local results toolsTests status=0
-   results="$(mktemp -d)" || return
+   local toolsOutput toolsTests status=0
+   toolsOutput="$(mktemp)" || return
    echo "The tools tests run while the release tests do; their output comes after."
-   keepSummaryIn "${results}/summary" timedStep "tools tests" runToolsTests > "${results}/output" 2>&1 &
+   timedStep "tools tests" runToolsTests > "${toolsOutput}" 2>&1 &
    toolsTests=$!
    timedStep "release tests" runTests release || status=$?
    wait "${toolsTests}" || status=$?
-   cat "${results}/output"
-   addSummaryFrom "${results}/summary"
-   rm -r "${results}"
+   cat "${toolsOutput}"
+   rm "${toolsOutput}"
    return "${status}"
-}
-
-keepSummaryIn() {
-   local file="$1" stepSummary="" status=0
-   shift
-   "$@" || status=$?
-   printf '%s' "${stepSummary}" > "${file}"
-   return "${status}"
-}
-
-addSummaryFrom() {
-   local line
-   while IFS= read -r line; do
-      stepSummary="${stepSummary}${line}"$'\n'
-   done < "$1"
 }
 
 changesCpp() {
