@@ -11,6 +11,7 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/Scheduler.hpp"
+#include "words/Word16Field.hpp"
 
 
 class OrbitController : public SIOBoard {
@@ -29,10 +30,14 @@ private:
   static const int       STATUS_ADDRESSES    = 077;
   static const int       PRINTERS            = 4;
   static const int       SOFTWARE_BOOT       = 0100000;
-  static const int       XY_X_SHIFT          = 12;
-  static const int       TWELVE_BITS         = 07777;
   static const int       DBC_SHIFT           = 12;
   static const long long REFRESH_NANOSECONDS = 2000000;
+
+  static const Word16Field X;
+  static const Word16Field Y;
+  static const Word16Field MINUS_HEIGHT;
+  static const Word16Field DBC;
+  static const Word16Field WIDTH;
 
   Scheduler* const       _scheduler;
   PriorityEncoder* const _wakeups;

@@ -4,6 +4,12 @@
 #include "words/Word16.hpp"
 
 
+const Word16Field OrbitController::X            = Word16Field(12,  4);
+const Word16Field OrbitController::Y            = Word16Field( 0, 12);
+const Word16Field OrbitController::MINUS_HEIGHT = Word16Field( 0, 12);
+const Word16Field OrbitController::DBC          = Word16Field(12,  4);
+const Word16Field OrbitController::WIDTH        = Word16Field( 0, 12);
+
 OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups, ROSInterface* ros) :
   _scheduler(scheduler),
   _wakeups(wakeups),
@@ -132,17 +138,17 @@ unsigned short OrbitController::status() const {
 }
 
 void OrbitController::xy(unsigned short word) {
-  _x = word >> XY_X_SHIFT;
-  _y = word & TWELVE_BITS;
+  _x = X.extractFrom(word);
+  _y = Y.extractFrom(word);
 }
 
 void OrbitController::height(unsigned short word) {
-  _height = BandBuffer::SCANLINE_BITS - (word & TWELVE_BITS);
+  _height = BandBuffer::SCANLINE_BITS - MINUS_HEIGHT.extractFrom(word);
 }
 
 void OrbitController::dbcWidthSet(unsigned short word) {
-  _dbc        = word >> DBC_SHIFT;
-  _width      = word & TWELVE_BITS;
+  _dbc        = DBC.extractFrom(word);
+  _width      = WIDTH.extractFrom(word);
   _iacs       = true;
   _characterX = _x;
   _characterY = _y;
@@ -241,7 +247,7 @@ unsigned short OrbitController::deltaWC() const {
 }
 
 unsigned short OrbitController::dbcWidthRead() const {
-  return Word16::fromInt((fontBit() % Word16::BITS) << DBC_SHIFT | (_width & TWELVE_BITS));
+  return Word16::fromInt((fontBit() % Word16::BITS) << DBC_SHIFT | WIDTH.extractFrom(Word16::fromInt(_width)));
 }
 
 void OrbitController::registerEvents() {

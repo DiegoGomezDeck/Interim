@@ -10,12 +10,11 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/Scheduler.hpp"
+#include "words/Word16Field.hpp"
 
 
 class TTLROSAdapter : public ROSStatusWords {
 private:
-  static const int CODE_SHIFT         = 12;
-  static const int ARGUMENT           = 07777;
   static const int BUFFER_RESET       = 0;
   static const int SET_SCALES         = 1;
   static const int SET_BIT_CLOCK      = 2;
@@ -32,9 +31,6 @@ private:
   static const int PAGE_SYNC_WORD     = 5;
   static const int EXTERNAL_WORD      = 6;
   static const int VIDEO_GATE_WORD    = 7;
-  static const int SCALE              = 7;
-  static const int BIT_SCALE_SHIFT    = 9;
-  static const int MOTOR_SCALE_SHIFT  = 6;
   static const int SCALE_STATUS_SHIFT = 12;
   static const int EXTEND_VIDEO       = 040;
   static const int TEST_PAGE_SYNC     = 010;
@@ -56,6 +52,11 @@ private:
   static const int LINE_COUNT         = 017;
   static const int LINE_COUNT_SHIFT   = 12;
   static const int SCANLINE_WORDS     = 256;
+
+  static const Word16Field CODE;
+  static const Word16Field ARGUMENT;
+  static const Word16Field BIT_SCALE;
+  static const Word16Field MOTOR_SCALE;
 
   PrintingEngine* const       _engine;
   Scheduler* const            _scheduler;

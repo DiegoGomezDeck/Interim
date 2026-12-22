@@ -5,6 +5,11 @@
 #include "words/Word16.hpp"
 
 
+const Word16Field TTLROSAdapter::CODE        = Word16Field(12,  4);
+const Word16Field TTLROSAdapter::ARGUMENT    = Word16Field( 0, 12);
+const Word16Field TTLROSAdapter::BIT_SCALE   = Word16Field( 9,  3);
+const Word16Field TTLROSAdapter::MOTOR_SCALE = Word16Field( 6,  3);
+
 TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const ScanLineTiming* timing) :
   _engine(engine),
   _scheduler(scheduler),
@@ -40,9 +45,9 @@ void TTLROSAdapter::connect(EIPInterface* eip) {
 }
 
 void TTLROSAdapter::command(unsigned short word) {
-  const int argument = word & ARGUMENT;
+  const int argument = ARGUMENT.extractFrom(word);
   _lastCommand = word;
-  switch (word >> CODE_SHIFT) {
+  switch (CODE.extractFrom(word)) {
     case BUFFER_RESET:
       _bufferUnderflow = false;
       _packetsOK       = true;
@@ -83,9 +88,9 @@ unsigned short TTLROSAdapter::statusWord(int word) const {
     case COMMAND_WORD:
       return _lastCommand;
     case BIT_CLOCK_WORD:
-      return Word16::fromInt(((_scales >> BIT_SCALE_SHIFT) & SCALE) << SCALE_STATUS_SHIFT | _bitClock);
+      return Word16::fromInt(BIT_SCALE.extractFrom(Word16::fromInt(_scales)) << SCALE_STATUS_SHIFT | _bitClock);
     case MOTOR_SPEED_WORD:
-      return Word16::fromInt(((_scales >> MOTOR_SCALE_SHIFT) & SCALE) << SCALE_STATUS_SHIFT | _motorSpeed);
+      return Word16::fromInt(MOTOR_SCALE.extractFrom(Word16::fromInt(_scales)) << SCALE_STATUS_SHIFT | _motorSpeed);
     case LINE_SYNC_WORD:
       return Word16::fromInt(scaleBit(EXTEND_VIDEO, STATUS_BIT_2) | scaleBit(TEST_PAGE_SYNC, STATUS_BIT_3) | _lineSyncDelay);
     case PAGE_SYNC_WORD:
