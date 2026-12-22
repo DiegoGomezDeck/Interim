@@ -132,7 +132,7 @@ A run that names no Trident pack or no printer is an Alto without that board.
   `alto.html?run=...` boots a run, shows a splash until the first frame, and has the Drives, Status and Mouse panels,
   the Printer panel of a run with a printer, the hardware activity panel, the run's help and a button that types its
   `commands`; `room.html?room=...` boots a room, each Alto in a Web Worker of its own and those on the cable together in
-  one. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
+  one, and `room.html?room=runs/...` a run, as a room of one Alto. On a touch screen a finger moves the mouse, and the page shows its three buttons. A run is a JSON file in
   `resources/runs/` naming the system (Alto I or Alto II XM), the control RAM, the packs, the
   printer and the background, a color or an image, around the Alto's screen.
 - **iPad and iPhone** ([iOS/README.md](iOS/README.md)): one UIKit app, `iOS/Interim.xcodeproj`, that lists the same

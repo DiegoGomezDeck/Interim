@@ -29,6 +29,7 @@ private:
   static const std::string BACKGROUND_PATH;
   static const std::string SHOWN_BACKGROUND;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
+  static const std::string ONE_ALTO;
   static const std::string SCREENS_AND_FRAMES;
   static const std::string CAPTIONS_AND_SCREENS;
   static const std::string SHOWN_ROOM_HELP;
@@ -84,6 +85,10 @@ private:
   void testRoomPageKeepsTheInputOnTheCommandsFromTheAlto(Report& report) const;
 
   void testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) const;
+
+  void testRoomPageStartsARunAsOneFocusedAlto(Report& report) const;
+
+  void testRoomPageOffersTheOverviewInARoomOfTwo(Report& report) const;
 
   JSON shownBackgroundOf(const JSON& room, Report& report) const;
 

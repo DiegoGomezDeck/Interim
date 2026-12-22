@@ -20,6 +20,7 @@ public:
   static const Device      WINDOW;
   static const std::string MUSIC_XMSMALL_ROOM;
   static const std::string TWO_STATIONS_ROOM;
+  static const std::string XMSMALL_RUN;
   static const int         RUNNING_MILLIS = 3000;
 
 private:

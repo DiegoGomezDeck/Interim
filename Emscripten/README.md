@@ -129,7 +129,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the focused Alto's description, help and commands, these beside its caption, and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the focused Alto's description, help and commands, these beside its caption, and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -449,6 +449,15 @@ type at emulated Altos with no screen what an operator of 1984 typed. TFU certif
 system on it; then, from another Alto's Chat, the user System enrols Alan and Adele and starts the mail, name and time
 servers. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes.
 
+A run file is a room of one Alto too: `room.html` starts it focused and with the keyboard, under the run's name, with
+no Overview button and no Room help, its description, help and commands offered from the start. What is wrong with it is
+said in the words of `RunJSON` (`the run runs/x.json has no drive0: ...`). The launcher still opens the runs in
+`alto.html`:
+
+```
+http://127.0.0.1:8000/room.html?room=runs/xmsmall.json
+```
+
 `room.html` fetches the room, the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView` (`cpp/InterimHost`):
 
@@ -461,11 +470,11 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView
   moves the focus there; a click on the focused screen locks the pointer on it, as `alto.html`'s does. A click that
   focuses only focuses: its press, its release and its click reach no Alto and lock no pointer, even when the focused
   screen grows under the mouse.
-- The Overview button in the masthead (`#roomOverview`, disabled in the overview) goes back to the overview.
+- The Overview button in the masthead (`#roomOverview`, disabled in the overview and hidden in a room of one Alto) goes back to the overview.
 - The masthead shows the focused Alto's speed; each Alto's halt stops only that Alto, and the page keeps the halts in
   `window.interimHalts`.
 - A focused Alto offers its run as `alto.html` does: beside its caption, under its screen, its commands
-  (`#roomCommands`, `RunCommands` of `html/run-commands.js`, which `alto.html`'s Commands panel uses too), each label
+  (whole, the label giving them its room when it is long; `#roomCommands`, `RunCommands` of `html/run-commands.js`, which `alto.html`'s Commands panel uses too), each label
   whole, whose button Type, enabled once every Worker has started, types the chosen one on the focused Alto only,
   through its Worker, as a paste, and gives `#roomScreens` the keyboard back; the keys, clicks and moves on the commands
   go to them, not to the Alto; the bar under the masthead its description and its help, folded under Help. The
@@ -524,8 +533,9 @@ has cores falls below real time again, each Alto on its own, and its masthead sh
   its own with the same arguments. The Worker posts each machine's cycles every frame (`Module.roomCycles` on the
   page).
 
-`alto.html` is unchanged: a run is a room of one Alto, run on the page's thread by `Interim_Emscripten`, whose
-`MachineTurns` steps its one Alto from the browser's main loop.
+`alto.html` also runs a run as a room of one Alto, but on the page's thread, by `Interim_Emscripten`, whose
+`MachineTurns` steps its one Alto from the browser's main loop. In headless Chrome on 4 cores, `xmsmall.json` runs at
+1.00× on both pages and its renderer holds about 100 MB on both.
 
 ### Open run…, From my computer… and resets
 

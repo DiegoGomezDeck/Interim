@@ -9,6 +9,7 @@ const std::string Room::ROOM_PAGE          = "/app/room.html";
 const Device      Room::WINDOW             = Device::window(1280, 800);
 const std::string Room::MUSIC_XMSMALL_ROOM = "?room=rooms/music-xmsmall.json";
 const std::string Room::TWO_STATIONS_ROOM  = "?room=rooms/two-stations.json";
+const std::string Room::XMSMALL_RUN        = "?room=runs/xmsmall.json";
 const std::string Room::SCREEN_BOXES       = R"js(() => Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => {
   const box = canvas.getBoundingClientRect();
   return { id: canvas.id, size: canvas.width + 'x' + canvas.height, x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };

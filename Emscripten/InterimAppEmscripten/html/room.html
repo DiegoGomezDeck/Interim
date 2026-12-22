@@ -17,6 +17,7 @@
       html { background: #000; --thumbnail-border: #808080; }
       body { display: flex; flex-direction: column; }
       #roomName { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+      #roomOverview[hidden] { display: none; }
       #roomSpeed { font-variant-numeric: tabular-nums; }
       #roomSpeed.slow { color: var(--danger); }
       #roomStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
@@ -47,7 +48,7 @@
       #roomPrinter { padding: 8px 24px; background: var(--surface); }
       #roomPrinter .printedSheets { max-height: 140px; margin: 0; overflow-y: auto; }
       #roomScreens .screenCaption { position: absolute; display: flex; box-sizing: border-box; justify-content: center; align-items: center; gap: 8px; margin: 0; padding: 0 4px; overflow: hidden; color: var(--muted); white-space: nowrap; cursor: pointer; }
-      #roomScreens .screenLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      #roomScreens .screenLabel { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       @media (max-height: 500px) {
         #roomDesk { flex-direction: row; }
         #roomDesk .mouseButtons { flex-direction: column; margin: 8px 8px 8px 0; }
@@ -246,7 +247,7 @@
         placeCaptions();
         putTheCommandsBesideTheCaptionOf(focused);
         document.getElementById("roomScreens").classList.toggle("overview", focused === NOT_FOCUSED);
-        document.getElementById("roomOverview").disabled = focused === NOT_FOCUSED || screenCanvases().length < 2;
+        document.getElementById("roomOverview").disabled = focused === NOT_FOCUSED;
         enableMouseButtons(focused !== NOT_FOCUSED);
         showSpeed();
         showTheRunOfTheFocusedAlto(focused);
@@ -279,6 +280,7 @@
 
       function start(url, text, fetched) {
         createScreens(labels.length);
+        document.getElementById("roomOverview").hidden = labels.length < 2;
         var screens = document.getElementById("roomScreens");
         var failure = Module.startRoom(url, text, screens.clientWidth, screens.clientHeight);
         if (failure !== "") {
@@ -290,6 +292,9 @@
         listenToTheTaps(screens);
         listenToTheInput(screens);
         listenToTheMouseButtons(pressMouseButton, releaseMouseButton);
+        if (Module.roomFocused() !== NOT_FOCUSED) {
+          giveTheAltoTheKeyboard();
+        }
         new ResizeObserver(function() {
           Module.resizeRoom(screens.clientWidth, screens.clientHeight);
           placeScreens();
