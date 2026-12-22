@@ -81,6 +81,10 @@ button:disabled { color: var(--faint); cursor: default; }
 .brand span { color: var(--muted); font-weight: 400; }
 .masthead .spacer { flex: 1; }
 
+.printedSheets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.printedSheets figure { margin: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.printedSheets img { width: 85px; border: 1px solid var(--border); background: white; image-rendering: auto; }
+
 .mouseButtons { display: none; }
 .mouseButtons button {
   flex: 1;

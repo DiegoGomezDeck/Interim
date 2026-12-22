@@ -41,9 +41,6 @@
       .drive .label { display: block; color: var(--muted); font-size: 12px; }
       .drive .pack { display: block; margin: 2px 0 8px; overflow-wrap: anywhere; }
       .drive .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-      #altoPrinterPages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-      #altoPrinterPages figure { margin: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-      #altoPrinterPages img { width: 85px; border: 1px solid var(--border); background: white; image-rendering: auto; }
       #altoStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
       #altoCommands p { margin: 0 0 8px; }
       #altoCommands select { width: 100%; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); color: var(--text); font: inherit; }
@@ -180,7 +177,7 @@
         <section class="panel" id="altoPrinter" aria-label="Printer" hidden>
           <h2>Printer</h2>
           <p id="altoPrinterEmpty">No pages yet: the Dover's sheets show here as they come out.</p>
-          <div id="altoPrinterPages"></div>
+          <div id="altoPrinterPages" class="printedSheets"></div>
           <button type="button" id="altoPrinterPDF" disabled>Download PDF</button>
         </section>
         <section class="panel" id="altoMouseHelp" aria-label="Mouse">
@@ -206,6 +203,7 @@
 
     <script src="mouse-buttons.js"></script>
     <script src="run-commands.js"></script>
+    <script src="printed-sheets.js"></script>
     <script>
       var PROM_FOLDER        = "/proms";
       var RESTRICTED         = "restricted/";
@@ -215,7 +213,6 @@
       var NO_RUN_TEXT        = "No run: choose one in Runs…, or open one from your computer with Open run….";
       var NO_PACK            = "none";
       var FROM_YOUR_COMPUTER = " (from your computer)";
-      var REVOKE_MILLIS      = 60000;
       var NO_RUN_NAME        = "alto";
       var LOCAL_PACK         = "from-your-computer/drive";
       var COMPRESSED         = ".gz";
@@ -283,14 +280,6 @@
         DRIVES.forEach(function(drive, unit) { document.getElementById(drive.download).disabled = !packs[unit]; });
       }
 
-      function download(blob, name) {
-        var link = document.createElement("a");
-        link.href     = URL.createObjectURL(blob);
-        link.download = name;
-        link.click();
-        setTimeout(function() { URL.revokeObjectURL(link.href); }, REVOKE_MILLIS);
-      }
-
       function downloadPack(unit) {
         download(new Blob([Module.packImage(unit)], { type: "application/octet-stream" }), runningPacks[unit].name.split("/").pop());
       }
@@ -315,17 +304,7 @@
       }
 
       function printedPage(machine, pages, png) {
-        var blob   = new Blob([png], { type: "image/png" });
-        var figure = document.createElement("figure");
-        var image  = document.createElement("img");
-        var button = document.createElement("button");
-        image.src          = URL.createObjectURL(blob);
-        image.alt          = "Page " + pages;
-        button.type        = "button";
-        button.textContent = "Download PNG";
-        button.addEventListener("click", function() { download(blob, runFileName() + "-page-" + pages + ".png"); });
-        figure.append(image, button);
-        document.getElementById("altoPrinterPages").append(figure);
+        document.getElementById("altoPrinterPages").append(sheetFigure(pages, png, runFileName() + "-page-" + pages + ".png"));
         document.getElementById("altoPrinterEmpty").hidden = true;
         document.getElementById("altoPrinterPDF").disabled = false;
       }
