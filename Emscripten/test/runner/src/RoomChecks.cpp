@@ -165,6 +165,7 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageRefusesTheUDPCable(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report); });
   checks.add([this](Report& report) { testRoomPageTakesAClickBeforeTheRuntimeIsReady(report); });
+  checks.add([this](Report& report) { testRoomPageSaysWhichScriptMakesThePackItCannotFetch(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheSheetsAnAltoPrints(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheBackgroundOfTheRoom(report); });
@@ -444,6 +445,19 @@ void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& repor
   JSON got = JSON::object({ { "status", status } });
   got.set("packs", JSON::parse(BrowserTests::json(packs)));
   report.check("room: a room starts an Alto with Trident drives with the compressed image it fetches of each pack that is not blank", status == JSON("Running.") && BrowserTests::json(packs) == R"(["/app/restricted/disks/trident/test.dsk80.gz"])", got.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageSaysWhichScriptMakesThePackItCannotFetch(Report& report) const {
+  if (!_resources.bootXMSMALL()) {
+    report.log("SKIP room: says which script makes the pack it cannot fetch (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
+    return;
+  }
+  const JSON ivyRoom = JSON::parse(R"json({"name":"Ivy room","machines":[{"label":"Ivy","drive0":null,"trident0":"disks/trident/ivy.dsk300"}]})json");
+  const Room room(_tests, "?room=rooms/ivy.json", { { "**/rooms/ivy.json", App::servedRun(ivyRoom) }, { "**/restricted/disks/trident/ivy.dsk300.gz", Route::notFound() } });
+  const JSON status = room.statusOnceSettled();
+  report.check("room: a room that cannot fetch the pack of Ivy, which no archive has, says which script builds it",
+               !status.isNull() && status.asString().rfind("Not started: cannot fetch the pack restricted/disks/trident/ivy.dsk300.gz (", 0) == 0 && App::endsWith(status.asString(), "). Run ./build-ivy-pack.sh and then ./serve-wasm.sh again."), status.stringify());
   room.checkNoPageErrors(report);
 }
 

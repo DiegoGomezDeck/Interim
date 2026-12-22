@@ -362,5 +362,6 @@ void RunChecks::testAppSaysItCannotFetchATridentPack(Report& report) const {
   const App         app(_tests, "?run=runs/trident.json", { { "**/runs/trident.json", App::servedRun(tridentRun()) }, { "**/restricted/disks/trident/test.dsk80.gz", Route::notFound() } });
   const std::string status = app.statusOnceSettled();
   report.check("app: says it cannot fetch the compressed image of a Trident pack from its folder under restricted/ when it is not there", status.rfind("Not started: cannot fetch the pack test.dsk80.gz from restricted/disks/trident/ (", 0) == 0, JSON(status).stringify());
+  report.check("app: says which script puts on the server the pack it cannot fetch", App::endsWith(status, "). Run ./fetch-resources.sh and then ./serve-wasm.sh again."), JSON(status).stringify());
   app.checkNoPageErrors(report);
 }

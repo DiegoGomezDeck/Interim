@@ -393,7 +393,7 @@
         var folder = url.substring(0, url.lastIndexOf("/") + 1);
         var pack   = fetchBuffer(url).then(function(buffer) { return { name: path, path: path, buffer: buffer }; });
         return pack.catch(function(failure) {
-          throw new Error("cannot fetch the pack " + url.substring(folder.length) + " from " + folder + " (" + failure.message + ")");
+          throw new Error("cannot fetch the pack " + url.substring(folder.length) + " from " + folder + " (" + failure.message + "). " + Module.notOnTheServer(path));
         });
       }
 

@@ -161,7 +161,7 @@
 
       function fetchPack(pack) {
         return fetchBuffer(pack.url).then(function(buffer) { return { path: "/" + pack.path, buffer: buffer }; }).catch(function(failure) {
-          throw new Error("cannot fetch the pack " + pack.url + " (" + failure.message + ")");
+          throw new Error("cannot fetch the pack " + pack.url + " (" + failure.message + "). " + Module.notOnTheServer(pack.path));
         });
       }
 

@@ -14,6 +14,7 @@
 #include "RoomPage_Emscripten.hpp"
 #include "RunJSON.hpp"
 #include "RunObject_Emscripten.hpp"
+#include "RunText.hpp"
 #include "banner/AltoBanner.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
@@ -365,6 +366,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("pressMouseButton", &pressMouseButton);
   emscripten::function("releaseMouseButton", &releaseMouseButton);
   emscripten::function("printedPagesPDF", &printedPagesPDF);
+  emscripten::function("notOnTheServer", &RunText::notOnTheServer);
   emscripten::function("readRun", &RunObject_Emscripten::read);
   emscripten::function("credits", &Credits_Emscripten::credits);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
