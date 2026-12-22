@@ -5,12 +5,15 @@
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "fakes/CycleClockFake.hpp"
 #include "fakes/EthernetCableSpy.hpp"
+#include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
 #include "microcode/Task.hpp"
+#include "room/CycledMachine.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/RealTimePacer.hpp"
@@ -241,4 +244,38 @@ TEST_CASE("InterimSession tells the host once that the Alto halted, why and at w
   CHECK(host.haltReason == "task 0 (emulator) mpc 0: F2 17 not emulated yet");
   CHECK(host.haltCycles == session.cycles());
   CHECK(host.shown == expected);
+}
+
+TEST_CASE("InterimSession, as a CycledMachine, runs one cycle a turn between the start of a frame it is given and its end, where it shows the frame and its activity, and elapses its PacedInput by each cycle") {
+  const PROMImagesFake           proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem           system;
+  const OneKRAMConfiguration     controlRAM;
+  InterimSessionHostSpy          host;
+  InterimSession                 session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, &host);
+  CycledMachine*                 cycled   = &session;
+  const std::vector<std::string> expected = { "frame", "activity" };
+  session.input()->mouseMoved(-40, 25);
+  cycled->startFrame(0);
+  for (int cycle = 0; cycle < CYCLES_IN_TEN_MILLIS; cycle++) {
+    cycled->cycle();
+  }
+  CHECK(session.cycles() == CYCLES_IN_TEN_MILLIS);
+  CHECK(host.shown.empty());
+  CHECK_FALSE(session.input()->mouseHand()->isMoving());
+  cycled->endFrame();
+  CHECK(host.shown == expected);
+  CHECK_FALSE(cycled->isHalted());
+}
+
+TEST_CASE("InterimSession, as a CycledMachine, plugs its Alto's Ethernet into the transceiver of a cable, which its Ethernet controller then observes") {
+  const PROMImagesFake       proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  InterimSessionHostSpy      host;
+  const CycleClockFake       clock;
+  EthernetTransceiverSpy     transceiver(&clock);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, &host);
+  CycledMachine*             cycled = &session;
+  cycled->plugInto(&transceiver);
+  CHECK(transceiver.hasObserver());
 }

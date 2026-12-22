@@ -7,10 +7,12 @@
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
+#include "ethernet/EthernetTransceiver.hpp"
 #include "input/HostPointer.hpp"
 #include "input/MouseFollower.hpp"
 #include "input/MouseLocation.hpp"
 #include "input/PacedInput.hpp"
+#include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "screen/AltoScreen.hpp"
 #include "screen/FrameBufferScreen.hpp"
@@ -26,7 +28,7 @@
 #include <string>
 
 
-class InterimSession : public FocusableMachine {
+class InterimSession : public FocusableMachine, public CycledMachine {
 private:
   Alto                      _alto;
   const MouseLocation       _mouseLocation;
@@ -43,10 +45,6 @@ private:
   InterimSessionHost* const _host;
   bool                      _haltedAtFrameStart;
   double                    _frameStartMillis;
-
-  void startFrame(double startMillis);
-
-  void endFrame();
 
   void measureSpeed(double startMillis);
 
@@ -83,9 +81,17 @@ public:
 
   void step();
 
+  void plugInto(EthernetTransceiver* transceiver) override;
+
+  void startFrame(double startMillis) override;
+
+  void cycle() override;
+
+  void endFrame() override;
+
   long long cycles() const;
 
-  bool isHalted() const;
+  bool isHalted() const override;
 
   const std::string& haltReason() const;
 
