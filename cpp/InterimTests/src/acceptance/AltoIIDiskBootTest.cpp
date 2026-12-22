@@ -3,12 +3,9 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoSystemRig.hpp"
 #include "activity/CountingDiskPack.hpp"
 #include "activity/DiskActivity.hpp"
-#include "audio/AudioDAC.hpp"
-#include "cpu/ConstantROM.hpp"
-#include "cpu/DispatchPROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/Processor.hpp"
 #include "disk/DiskPack.hpp"
@@ -17,9 +14,7 @@
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
-#include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
@@ -144,16 +139,24 @@ static unsigned short diskAddress(DiskUnit unit, int cylinder, int head, int sec
   return Word16::fromInt((sector << 12) | (cylinder << 3) | (head << 2) | (drive << 1));
 }
 
-static void storeRead(XMMainMemory& memory, int kcb, int next, unsigned short address, int header) {
+static unsigned short wordAt(const MainMemory* memory, int address) {
+  return memory->read(address, Task::EMULATOR, false);
+}
+
+static void store(MainMemory* memory, int address, unsigned short word) {
+  memory->write(address, word, Task::EMULATOR, false);
+}
+
+static void storeRead(MainMemory* memory, int kcb, int next, unsigned short address, int header) {
   for (int word = 0; word < KCB_WORDS; word++) {
-    memory.write(kcb + word, 0);
+    store(memory, kcb + word, 0);
   }
-  memory.write(kcb, Word16::fromInt(next));
-  memory.write(kcb + KCB_COMMAND, READ_ALL);
-  memory.write(kcb + KCB_HEADER, Word16::fromInt(header));
-  memory.write(kcb + KCB_LABEL, Word16::fromInt(header + LABEL_OFFSET));
-  memory.write(kcb + KCB_DATA, Word16::fromInt(header + DATA_OFFSET));
-  memory.write(kcb + KCB_ADDRESS, address);
+  store(memory, kcb, Word16::fromInt(next));
+  store(memory, kcb + KCB_COMMAND, READ_ALL);
+  store(memory, kcb + KCB_HEADER, Word16::fromInt(header));
+  store(memory, kcb + KCB_LABEL, Word16::fromInt(header + LABEL_OFFSET));
+  store(memory, kcb + KCB_DATA, Word16::fromInt(header + DATA_OFFSET));
+  store(memory, kcb + KCB_ADDRESS, address);
 }
 
 static void runUntilKSECBlocks(AltoHardware& alto) {
@@ -162,50 +165,44 @@ static void runUntilKSECBlocks(AltoHardware& alto) {
   }
 }
 
-static void checkData(const XMMainMemory& memory, int header, const DiskPack& pack, int cylinder, int head, int sector) {
+static void checkData(const MainMemory* memory, int header, const DiskPack& pack, int cylinder, int head, int sector) {
   for (int word = 0; word < DATA_WORDS; word++) {
-    CHECK(memory.read(header + DATA_OFFSET + word) == pack.read(cylinder, head, sector, DiskRecord::DATA, word));
+    CHECK(wordAt(memory, header + DATA_OFFSET + word) == pack.read(cylinder, head, sector, DiskRecord::DATA, word));
   }
 }
 
 TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command blocks stored in memory once xmsmall.dsk has booted with games.dsk in drive 1 and KSEC has BLOCKed, as KSEC writes back to KBLK the pointer GETCOM read from it before it BLOCKs (AltoIICode3.mu GETCOM, GCOM2): within 1000000 microcycles the disk task has taken the chain from KBLK, posted each block's status with S 4-7 set and a good completion code, and memory holds the two sectors' data, as the packs have it" * doctest::skip(WITHOUT_GAMES)) {
-  const int                 bootCycles  = 60000000;
-  const int                 readCycles  = 1000000;
-  const int                 dp1KCB      = 0170000;
-  const int                 dp0KCB      = 0170020;
-  const int                 dp1Header   = 0170100;
-  const int                 dp0Header   = 0171000;
-  const int                 noNext      = 0;
-  const int                 dp1Cylinder = 3;
-  const int                 dp1Head     = 1;
-  const int                 dp1Sector   = 5;
-  const int                 dp0Cylinder = 7;
-  const int                 dp0Head     = 0;
-  const int                 dp0Sector   = 2;
-  const ROMFolderPROMs      proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const DispatchPROM        dispatch(&proms, &ALTO_II_XM.dispatchPROMChip());
-  DiskPackFile              pack0(AltoIIDisks::path("xmsmall.dsk"));
-  DiskPackFile              pack1(AltoIIDisks::path("games.dsk"));
-  InputDevices              devices;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM.systemType(), &ONE_K_RAM, &dispatch, AltoHardware::DEFAULT_HOST_ADDRESS);
+  const int         bootCycles  = 60000000;
+  const int         readCycles  = 1000000;
+  const int         dp1KCB      = 0170000;
+  const int         dp0KCB      = 0170020;
+  const int         dp1Header   = 0170100;
+  const int         dp0Header   = 0171000;
+  const int         noNext      = 0;
+  const int         dp1Cylinder = 3;
+  const int         dp1Head     = 1;
+  const int         dp1Sector   = 5;
+  const int         dp0Cylinder = 7;
+  const int         dp0Head     = 0;
+  const int         dp0Sector   = 2;
+  DiskPackFile      pack0(AltoIIDisks::path("xmsmall.dsk"));
+  DiskPackFile      pack1(AltoIIDisks::path("games.dsk"));
+  AltoSystemRig     rig(&ALTO_II_XM);
+  AltoHardware&     alto        = *rig.machine();
+  MainMemory* const mainMemory  = rig.mainMemory();
   alto.loadPack(DiskUnit::DP0, &pack0);
   alto.loadPack(DiskUnit::DP1, &pack1);
-  alto.connectMouse(devices.mouse());
   run(alto, bootCycles);
   runUntilKSECBlocks(alto);
   storeRead(mainMemory, dp1KCB, dp0KCB, diskAddress(DiskUnit::DP1, dp1Cylinder, dp1Head, dp1Sector), dp1Header);
   storeRead(mainMemory, dp0KCB, noNext, diskAddress(DiskUnit::DP0, dp0Cylinder, dp0Head, dp0Sector), dp0Header);
-  mainMemory.write(KBLK, Word16::fromInt(dp1KCB));
+  store(mainMemory, KBLK, Word16::fromInt(dp1KCB));
   run(alto, readCycles);
-  CHECK(mainMemory.read(KBLK) == noNext);
-  CHECK((mainMemory.read(dp1KCB + KCB_STATUS) & S_4_TO_7) == S_4_TO_7);
-  CHECK((mainMemory.read(dp1KCB + KCB_STATUS) & COMPLETION) == GOOD);
-  CHECK((mainMemory.read(dp0KCB + KCB_STATUS) & S_4_TO_7) == S_4_TO_7);
-  CHECK((mainMemory.read(dp0KCB + KCB_STATUS) & COMPLETION) == GOOD);
+  CHECK(wordAt(mainMemory, KBLK) == noNext);
+  CHECK((wordAt(mainMemory, dp1KCB + KCB_STATUS) & S_4_TO_7) == S_4_TO_7);
+  CHECK((wordAt(mainMemory, dp1KCB + KCB_STATUS) & COMPLETION) == GOOD);
+  CHECK((wordAt(mainMemory, dp0KCB + KCB_STATUS) & S_4_TO_7) == S_4_TO_7);
+  CHECK((wordAt(mainMemory, dp0KCB + KCB_STATUS) & COMPLETION) == GOOD);
   checkData(mainMemory, dp1Header, pack1, dp1Cylinder, dp1Head, dp1Sector);
   checkData(mainMemory, dp0Header, pack0, dp0Cylinder, dp0Head, dp0Sector);
 }
