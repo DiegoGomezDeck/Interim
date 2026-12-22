@@ -30,6 +30,10 @@ bool MouseStroke::isMoving() const {
   return _counts != 0;
 }
 
+bool MouseStroke::isAtRest() const {
+  return !isMoving() && _cyclesToMinus == 0 && _cyclesToPlus == 0;
+}
+
 int MouseStroke::cyclesToTurn() const {
   return larger(_cyclesToTurn, _counts < 0 ? _cyclesToMinus : _cyclesToPlus);
 }

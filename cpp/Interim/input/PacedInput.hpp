@@ -29,6 +29,8 @@ public:
 
   void paste(const std::string& text);
 
+  bool isAtRest() const;
+
   void elapse(int cycles);
 
   void run(AltoHardware* machine, int cycles);

@@ -32,6 +32,8 @@ public:
 
   bool isMoving() const;
 
+  bool isAtRest() const;
+
   int cyclesToTurn() const;
 
   void elapse(int cycles);

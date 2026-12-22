@@ -28,12 +28,20 @@ void PacedInput::paste(const std::string& text) {
   }
 }
 
+bool PacedInput::isAtRest() const {
+  return _pastedText.isEmpty() && _pacer.isAtRest() && _mouseHand.isAtRest();
+}
+
 void PacedInput::elapse(int cycles) {
   _pacer.elapse(cycles);
   _pastedText.typeOn(&_pacer);
 }
 
 void PacedInput::run(AltoHardware* machine, int cycles) {
+  if (isAtRest()) {
+    machine->run(cycles);
+    return;
+  }
   _mouseHand.run(machine, cycles);
   elapse(cycles);
 }

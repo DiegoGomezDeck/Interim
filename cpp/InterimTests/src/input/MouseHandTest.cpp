@@ -197,3 +197,18 @@ TEST_CASE("MouseHand loses no count and makes no diagonal of moves that arrive w
     CHECK(countOf(codes, Y_PLUS) == 250);
   }
 }
+
+TEST_CASE("MouseHand is at rest once it has ended its move and kept off the turns of both encoders the two MRT wakeups, 448 cycles, after its last count") {
+  AIMMouse  mouse;
+  MouseHand hand(&mouse);
+  CHECK(hand.isAtRest());
+  hand.move(1, 0);
+  CHECK_FALSE(hand.isAtRest());
+  hand.elapse(hand.cyclesToTurn());
+  CHECK_FALSE(hand.isMoving());
+  CHECK_FALSE(hand.isAtRest());
+  hand.elapse(SHORTEST_TURN - 1);
+  CHECK_FALSE(hand.isAtRest());
+  hand.elapse(1);
+  CHECK(hand.isAtRest());
+}

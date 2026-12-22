@@ -116,12 +116,17 @@ void InputPacer::releaseAll() {
 }
 
 void InputPacer::elapse(int cycles) {
-  _heldCycles = _heldCycles + cycles;
+  const long long heldCycles = _heldCycles + cycles;
+  _heldCycles                = heldCycles < _holdCycles ? heldCycles : _holdCycles;
   applyDueChange();
 }
 
 bool InputPacer::hasWaitingChanges() const {
   return !_changes.isEmpty();
+}
+
+bool InputPacer::isAtRest() const {
+  return _changes.isEmpty() && !isHolding();
 }
 
 bool InputPacer::isAnyKeyDown() const {

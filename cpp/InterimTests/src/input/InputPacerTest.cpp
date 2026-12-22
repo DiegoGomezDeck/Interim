@@ -309,3 +309,30 @@ TEST_CASE("InputPacer restored from a snapshot, with its InputDevices, paces on 
   CHECK(restored.hasWaitingChanges() == saved.hasWaitingChanges());
   CHECK(readsAlike(restoredDevices, savedDevices));
 }
+
+TEST_CASE("InputPacer is at rest with no change waiting and none held: not from a change until it has been held, and the changes made meanwhile too") {
+  InputDevices devices;
+  InputPacer   pacer(&devices);
+  CHECK(pacer.isAtRest());
+  pacer.keyDown(AltoKey::A);
+  pacer.keyUp(AltoKey::A);
+  CHECK_FALSE(pacer.isAtRest());
+  pacer.elapse(HOLD_CYCLES);
+  CHECK_FALSE(pacer.isAtRest());
+  pacer.elapse(HOLD_CYCLES - 1);
+  CHECK_FALSE(pacer.isAtRest());
+  pacer.elapse(1);
+  CHECK(pacer.isAtRest());
+}
+
+TEST_CASE("InputPacer at rest saves the same however long it has been so") {
+  InputDevices devices;
+  InputPacer   justAtRest(&devices);
+  InputPacer   longAtRest(&devices);
+  justAtRest.keyDown(AltoKey::A);
+  longAtRest.keyDown(AltoKey::A);
+  justAtRest.elapse(HOLD_CYCLES);
+  longAtRest.elapse(3 * HOLD_CYCLES);
+  longAtRest.elapse(HOLD_CYCLES);
+  CHECK(SnapshotCopy::savesTheSame(justAtRest, longAtRest));
+}

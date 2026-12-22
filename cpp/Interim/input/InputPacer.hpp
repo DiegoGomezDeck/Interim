@@ -67,6 +67,8 @@ public:
 
   bool hasWaitingChanges() const;
 
+  bool isAtRest() const;
+
   bool isAnyKeyDown() const;
 
   void saveTo(SnapshotWriter* writer) const;

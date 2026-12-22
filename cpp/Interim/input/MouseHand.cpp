@@ -22,6 +22,10 @@ bool MouseHand::isMoving() const {
   return _x.isMoving() || _y.isMoving();
 }
 
+bool MouseHand::isAtRest() const {
+  return _x.isAtRest() && _y.isAtRest();
+}
+
 int MouseHand::cyclesToTurn() const {
   const int x = _x.cyclesToTurn();
   const int y = _y.cyclesToTurn();

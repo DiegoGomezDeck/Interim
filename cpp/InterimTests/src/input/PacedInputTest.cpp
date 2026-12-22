@@ -76,3 +76,23 @@ TEST_CASE("PacedInput hands a host's mouse motion to its MouseHand, which turns 
   CHECK(yCounts == 2);
   CHECK_FALSE(input.mouseHand()->isMoving());
 }
+
+TEST_CASE("PacedInput is at rest with no text to type, no change of a key waiting or held and its MouseHand at rest") {
+  InputDevices devices;
+  PacedInput   input(&devices);
+  CHECK(input.isAtRest());
+  input.pacer()->keyDown(AltoKey::A);
+  input.pacer()->keyUp(AltoKey::A);
+  CHECK_FALSE(input.isAtRest());
+  input.elapse(HOLD);
+  input.elapse(HOLD);
+  CHECK(input.isAtRest());
+  input.paste("a");
+  CHECK_FALSE(input.isAtRest());
+  input.elapse(HOLD);
+  input.elapse(HOLD);
+  input.elapse(HOLD);
+  CHECK(input.isAtRest());
+  input.mouseMoved(1, 0);
+  CHECK_FALSE(input.isAtRest());
+}
