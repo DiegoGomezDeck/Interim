@@ -230,7 +230,8 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
   `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or `snapshot file`, the
   whole room as it is at that moment, its packs included. Given that file as `snapshot`, a room of the same hardware goes
-  on from there. Both files are in the restricted resources: like the packs, they hold Xerox software.
+  on from there. Both files are in the restricted resources: like the packs, they hold Xerox software. Give a
+  snapshot made again a new name: a web server may let browsers keep the old file, as genesis does for a day.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web launcher's
   `runs/index.json` and `rooms/index.json`.
