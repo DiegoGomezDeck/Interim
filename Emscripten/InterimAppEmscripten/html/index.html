@@ -29,6 +29,9 @@
       .cards .onLight h2 a, .cards .onLight .description { color: var(--background); }
       .cards .details { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
       .cards .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
+      .section { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+      .section .help { color: var(--muted); font-size: 13px; font-weight: 400; }
+      .section[hidden] { display: none; }
       #rooms { margin-bottom: 20px; }
       #rooms:empty { display: none; }
       .toggle { display: flex; justify-content: center; margin: 20px 0 0; }
@@ -63,7 +66,9 @@
     </header>
     <main>
       <p class="intro caption">Choose a room of Altos side by side, or a run: an Alto with its packs and its control RAM.</p>
+      <h2 id="roomsTitle" class="section caption" hidden><span class="title">Rooms</span> <span class="help">Spaces with several Altos</span></h2>
       <ul id="rooms" class="cards"></ul>
+      <h2 id="runsTitle" class="section caption" hidden><span class="title">Runs</span> <span class="help">One Alto</span></h2>
       <ul id="runs" class="cards"></ul>
       <p class="toggle"><button id="runsToggle" type="button" hidden></button></p>
       <p id="runsStatus" class="caption"></p>
@@ -230,8 +235,15 @@
       function showRooms(rooms, saved) {
         var catalogue = new Module.LauncherRooms(rooms.map(function(room) { return room.file; }), rooms.map(function(room) { return room.text; }));
         var list      = document.getElementById("rooms");
-        list.replaceChildren.apply(list, catalogue.rooms().map(function(room) { return roomCard(room, saved); }));
+        var shown     = catalogue.rooms();
+        list.replaceChildren.apply(list, shown.map(function(room) { return roomCard(room, saved); }));
+        showSectionTitles(shown.length > 0);
         return catalogue.problems();
+      }
+
+      function showSectionTitles(shown) {
+        document.getElementById("roomsTitle").hidden = !shown;
+        document.getElementById("runsTitle").hidden  = !shown;
       }
 
       function showRuns(fetched, saved, rooms) {

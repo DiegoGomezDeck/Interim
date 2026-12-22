@@ -379,7 +379,9 @@ other file; one that says a `hostAddress` is on the room's cable:
 {"label": "101", "hostAddress": "101", "system": "Alto II XM", "controlRAM": "1K", "drive0": "contralto2/Disks/diag.dsk"}
 ```
 
-The launcher shows the rooms first, as cards over the runs' grid (`#rooms`), each with its
+The launcher shows the rooms first, under the title Rooms with the short help "Spaces with several Altos" beside it, as
+cards over the runs' grid (`#rooms`), the runs under Runs with "One Alto", as the iOS app's sections; with no room it
+shows neither title. Each room card has its
 name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
 each, in the room's order. Its thumbnail is the room's `screenshot`, a path in `restricted/` as a run's (for example
 `screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto, as on iOS
