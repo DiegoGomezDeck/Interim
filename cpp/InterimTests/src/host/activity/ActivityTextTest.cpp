@@ -190,8 +190,8 @@ TEST_CASE("ActivityText shows each Trident drive that holds a pack after the Dia
   TridentPackFake  t80(PackGeometry::T80);
   TridentPackFake  t300(PackGeometry::T300);
   ActivityTextAlto alto(TridentBoard::CONNECTED);
-  alto.activity.loadTridentPack(0, &t80);
-  alto.activity.loadTridentPack(3, &t300);
+  alto.alto.loadTridentPack(0, alto.activity.countingTrident(0, &t80));
+  alto.alto.loadTridentPack(3, alto.activity.countingTrident(3, &t300));
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);
   REQUIRE(lines.size() >= 11);
   CHECK(lines[8] == driveLine("DP1", UNLIT, UNLIT, UNLIT, "no pack"));

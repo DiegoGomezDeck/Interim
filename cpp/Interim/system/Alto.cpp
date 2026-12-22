@@ -58,6 +58,10 @@ void Alto::loadPack(DiskUnit unit, DiskPack* pack) {
   _machine.loadPack(unit, pack);
 }
 
+void Alto::loadTridentPack(int drive, DiskPack* pack) {
+  _machine.loadTridentPack(drive, pack);
+}
+
 void Alto::run(int cycles) {
   _machine.run(cycles);
 }

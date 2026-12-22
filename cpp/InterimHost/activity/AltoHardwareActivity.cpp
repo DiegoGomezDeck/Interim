@@ -14,7 +14,7 @@ AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _countingFunctions(),
   _countingPacks(),
   _isLoaded(),
-  _countingTridentPacks(),
+  _isTridentLoaded(),
   _countingSink(NULL),
   _frameStartCycles(0),
   _frameStartNovaPC(0)
@@ -28,9 +28,6 @@ AltoHardwareActivity::~AltoHardwareActivity() {
     delete functions;
   }
   for (CountingDiskPack* pack : _countingPacks) {
-    delete pack;
-  }
-  for (CountingDiskPack* pack : _countingTridentPacks) {
     delete pack;
   }
   delete _countingSink;
@@ -50,14 +47,17 @@ void AltoHardwareActivity::count(Task task) {
 DiskPack* AltoHardwareActivity::counting(DiskUnit unit, DiskPack* pack) {
   const int drive  = (int) unit;
   _isLoaded[drive] = true;
-  _countingPacks.push_back(new CountingDiskPack(pack, &_disks[drive]));
-  return _countingPacks.back();
+  return counting(pack, &_disks[drive]);
 }
 
-void AltoHardwareActivity::loadTridentPack(int drive, DiskPack* pack) {
-  delete _countingTridentPacks[drive];
-  _countingTridentPacks[drive] = new CountingDiskPack(pack, &_tridents[drive]);
-  _alto->loadTridentPack(drive, _countingTridentPacks[drive]);
+DiskPack* AltoHardwareActivity::countingTrident(int drive, DiskPack* pack) {
+  _isTridentLoaded[drive] = true;
+  return counting(pack, &_tridents[drive]);
+}
+
+DiskPack* AltoHardwareActivity::counting(DiskPack* pack, DiskActivity* activity) {
+  _countingPacks.push_back(new CountingDiskPack(pack, activity));
+  return _countingPacks.back();
 }
 
 void AltoHardwareActivity::connectAudioSink(AudioDAC* dac, AudioSink* sink) {
@@ -103,7 +103,7 @@ DiabloLights AltoHardwareActivity::lights(DiskUnit unit) const {
 }
 
 TridentLights AltoHardwareActivity::tridentLights(int drive) const {
-  return TridentLights(_countingTridentPacks[drive] != NULL, _tridents[drive]);
+  return TridentLights(_isTridentLoaded[drive], _tridents[drive]);
 }
 
 int AltoHardwareActivity::dacSamples() const {

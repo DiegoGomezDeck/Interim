@@ -32,7 +32,7 @@ void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {
 }
 
 void InterimSession::loadTridentPack(int drive, DiskPack* pack) {
-  _activity.loadTridentPack(drive, pack);
+  _alto.loadTridentPack(drive, _activity.countingTrident(drive, pack));
 }
 
 void InterimSession::connectAudioSink(AudioSink* sink) {

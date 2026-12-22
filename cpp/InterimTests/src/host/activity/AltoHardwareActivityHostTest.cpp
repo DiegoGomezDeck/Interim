@@ -26,7 +26,6 @@ static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 static const int NOVA_PC      = 6;
 
 static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
-static const unsigned short NOT_ON_LINE_OR_READY = 0006000;
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            STARTF_FROM_R5       = 5;
 static const int            TRIDENT_START_CYCLES = 12;
@@ -143,19 +142,6 @@ TEST_CASE("AltoHardwareActivity counts the cycles of the tasks of the Trident bo
   CHECK(activity.taskCycles(Task::TRIDENT_OUTPUT) > 0);
 }
 
-TEST_CASE("AltoHardwareActivity loads a Trident pack into a drive of the Trident board: STATUS in task 3 shows drive 0 on line and ready") {
-  const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
-  TridentPackFake                         pack(PackGeometry::T80);
-  AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.altoWithTrident();
-  AltoHardwareActivity                    activity(&alto);
-  activity.loadTridentPack(0, &pack);
-  alto.loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);
-  alto.run(TRIDENT_START_CYCLES);
-  CHECK(alto.processor().currentTask()                          == Task::TRIDENT_OUTPUT);
-  CHECK((alto.processor().registers().l() & NOT_ON_LINE_OR_READY) == 0);
-}
-
 TEST_CASE("AltoHardwareActivity shows the Trident tasks always on an Alto with the Trident board") {
   const NOPMicroInstructionMemoryFake microcode;
   AltoHardwareRig                     rig(&microcode);
@@ -176,13 +162,13 @@ TEST_CASE("AltoHardwareActivity shows the Trident tasks on an Alto without the T
   CHECK(activity.isShown(Task::TRIDENT_INPUT));
 }
 
-TEST_CASE("AltoHardwareActivity loads a Trident pack through a counter, so the drive's lights show it loaded and reading while the controller reads a sector's header; a drive with no pack shows none") {
+TEST_CASE("AltoHardwareActivity counts the pack the Alto loads into a Trident drive, so the drive's lights show it loaded and reading while the controller reads a sector's header; a drive with no pack shows none") {
   const TridentReadMicroInstructionMemoryFake microcode;
   TridentPackFake                             pack(PackGeometry::T80);
   AltoHardwareRig                             rig(&microcode);
   AltoHardware                                alto = rig.altoWithTrident();
   AltoHardwareActivity                        activity(&alto);
-  activity.loadTridentPack(0, &pack);
+  alto.loadTridentPack(0, activity.countingTrident(0, &pack));
   alto.loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);
   alto.loadableRegisters().loadR(6, 010100);
   alto.loadableRegisters().loadR(7, 3);

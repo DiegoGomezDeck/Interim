@@ -3,6 +3,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
 #include "disk/DiskUnit.hpp"
+#include "disk/PackGeometry.hpp"
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/DiskPackFake.hpp"
@@ -14,6 +15,7 @@
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "fakes/TridentBoard.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
+#include "fakes/TridentPackFake.hpp"
 #include "input/AltoKey.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
@@ -245,4 +247,25 @@ TEST_CASE("Alto built with a Trident board: the emulator's STARTF with AC0 40B w
   withoutTrident.run(cycles);
   CHECK(withTrident.machine()->processor().currentTask() == Task::TRIDENT_OUTPUT);
   CHECK(withoutTrident.machine()->processor().currentTask() != Task::TRIDENT_OUTPUT);
+}
+
+TEST_CASE("Alto loads a pack in a drive of its Trident board: STATUS in task 3 shows drive 0 on line and ready only with the pack (Trident memo section 4)") {
+  const unsigned int                      lFromStatus       = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+  const unsigned short                    notOnLineNotReady = 0006000;
+  const unsigned short                    runEnableOn       = 040;
+  const int                               cycles            = 12;
+  const TridentMicroInstructionMemoryFake microcode(lFromStatus);
+  const PROMImagesFake                    proms             = AltoIIPROMImagesFake::holding(microcode);
+  const AltoIIXMSystem                    system;
+  const OneKRAMConfiguration              controlRAM;
+  TridentPackFake                         pack(PackGeometry::T80);
+  Alto                                    empty(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED);
+  Alto                                    loaded(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED);
+  loaded.loadTridentPack(0, &pack);
+  empty.machine()->loadableRegisters().loadR(5, runEnableOn);
+  loaded.machine()->loadableRegisters().loadR(5, runEnableOn);
+  empty.run(cycles);
+  loaded.run(cycles);
+  CHECK(empty.machine()->processor().registers().l()                         == notOnLineNotReady);
+  CHECK((loaded.machine()->processor().registers().l() & notOnLineNotReady) == 0);
 }

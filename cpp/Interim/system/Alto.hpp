@@ -58,6 +58,8 @@ public:
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 
+  void loadTridentPack(int drive, DiskPack* pack);
+
   void run(int cycles);
 
   long long cycles() const;

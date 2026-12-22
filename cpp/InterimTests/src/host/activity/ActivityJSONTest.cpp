@@ -90,8 +90,8 @@ TEST_CASE("ActivityJSON writes each Trident drive that holds a pack, by drive nu
   AltoHardwareRig                     rig(&microcode);
   AltoHardware                        alto = rig.altoWithTrident();
   AltoHardwareActivity                activity(&alto);
-  activity.loadTridentPack(0, &t80);
-  activity.loadTridentPack(3, &t300);
+  alto.loadTridentPack(0, activity.countingTrident(0, &t80));
+  alto.loadTridentPack(3, activity.countingTrident(3, &t300));
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING).find("\"tridents\":[{\"name\":\"Trident 0\",\"read\":false,\"write\":false},{\"name\":\"Trident 3\",\"read\":false,\"write\":false}],\"dac\":0}") != std::string::npos);
 }

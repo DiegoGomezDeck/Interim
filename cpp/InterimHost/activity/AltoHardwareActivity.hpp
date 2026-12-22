@@ -36,7 +36,7 @@ private:
   std::vector<CountingTaskSpecificFunctions*> _countingFunctions;
   std::vector<CountingDiskPack*>              _countingPacks;
   bool                                        _isLoaded[DRIVES];
-  CountingDiskPack*                           _countingTridentPacks[TRIDENT_DRIVES];
+  bool                                        _isTridentLoaded[TRIDENT_DRIVES];
   CountingAudioSink*                          _countingSink;
   long long                                   _frameStartCycles;
   int                                         _frameStartNovaPC;
@@ -44,6 +44,8 @@ private:
   void countEveryTaskButTheEmulator();
 
   void count(Task task);
+
+  DiskPack* counting(DiskPack* pack, DiskActivity* activity);
 
   bool hasBoardFor(Task task) const;
 
@@ -58,7 +60,7 @@ public:
 
   DiskPack* counting(DiskUnit unit, DiskPack* pack);
 
-  void loadTridentPack(int drive, DiskPack* pack);
+  DiskPack* countingTrident(int drive, DiskPack* pack);
 
   void connectAudioSink(AudioDAC* dac, AudioSink* sink);
 
