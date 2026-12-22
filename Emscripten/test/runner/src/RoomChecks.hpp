@@ -22,6 +22,8 @@ private:
   static const std::string NO_SUCH_RUN_ROOM;
   static const std::string PRINTER;
   static const std::string SHOWN_RUN;
+  static const std::string BACKGROUND_PATH;
+  static const std::string SHOWN_BACKGROUND;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
   static const std::string SCREENS_AND_FRAMES;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
@@ -43,6 +45,9 @@ private:
   void testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const;
 
   void testRoomPageShowsTheSheetsAnAltoPrints(Report& report) const;
+  void testRoomPageShowsTheBackgroundOfTheRoom(Report& report) const;
+
+  void testRoomPageShowsNoBackgroundOfTheRunsOfARoomThatSaysNone(Report& report) const;
 
   void testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(Report& report) const;
 
@@ -53,6 +58,8 @@ private:
   void testRoomPageTypesTheCommandOnTheFocusedAltoOnly(Report& report) const;
 
   void testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) const;
+
+  JSON shownBackgroundOf(const JSON& room, Report& report) const;
 
   Device windowJustAboveTheAlto(int devicePixels) const;
 

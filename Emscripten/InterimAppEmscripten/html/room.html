@@ -49,6 +49,7 @@
     </style>
   </head>
   <body>
+    <div id="roomBackground" class="background" aria-hidden="true"></div>
     <header class="masthead">
       <h1 class="brand">Interim</h1>
       <a id="roomRuns" class="button" href="./">Runs…</a>
@@ -64,7 +65,7 @@
     </header>
     <div id="roomBar">
       <p id="roomStatus" class="caption">Loading Interim ...</p>
-      <div id="roomRunInfo"><span id="roomDescription" class="caption"></span><details id="roomHelpFold"><summary class="caption">Help</summary><span id="roomHelp" class="caption"></span></details></div>
+      <div id="roomRunInfo"><span id="roomDescription" class="caption"></span><details id="roomHelpFold"><summary class="caption">Help</summary><span id="roomHelp" class="caption"></span></details><span id="roomBackgroundCredit" class="caption"></span></div>
     </div>
     <div id="roomDesk">
       <div id="roomScreens" class="overview"></div>
@@ -78,6 +79,7 @@
       <div id="roomPrinterSheets" class="printedSheets"></div>
     </section>
 
+    <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
     <script src="run-commands.js"></script>
     <script src="printed-sheets.js"></script>
@@ -381,12 +383,18 @@
         window.addEventListener("mouseup", takeMouseButton("mouseUp"), true);
       }
 
+      function showBackgroundOf(plan) {
+        showBackground(document.getElementById("roomBackground"), plan);
+        document.getElementById("roomBackgroundCredit").textContent = plan.backgroundCredit;
+      }
+
       function loadTheRoom(url) {
         Promise.all([fetchText(url, "room"), runtime.ready]).then(function(fetched) {
           var text = fetched[0];
           var plan = readRoom(url, text);
           labels   = plan.labels;
           document.getElementById("roomName").textContent = plan.name;
+          showBackgroundOf(plan);
           var files = distinct(plan.runs);
           showStatus("Fetching the runs, the PROMs and the packs ...");
           return Promise.all(files.map(function(file) { return fetchText(RUN_FOLDER + file, "run"); })).then(function(texts) {

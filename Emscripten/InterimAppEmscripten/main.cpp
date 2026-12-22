@@ -1,3 +1,4 @@
+#include "BackgroundObject_Emscripten.hpp"
 #include "Credits_Emscripten.hpp"
 #include "FetchedRunFolder.hpp"
 #include "Interim_Emscripten.hpp"
@@ -85,6 +86,7 @@ static val roomPlan(const std::string& file, const std::string& text) {
     plan.set("description", room.description());
     plan.set("runs", runs);
     plan.set("labels", labels);
+    BackgroundObject_Emscripten::addTo(&plan, room.background());
   }
   catch (const std::exception& refused) {
     plan.set("problem", std::string(refused.what()));

@@ -3,6 +3,7 @@
 #include "AltoKeyboard.hpp"
 #include "Route.hpp"
 #include "SheetPNG.hpp"
+#include "TestSite.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -57,6 +58,19 @@ const std::string RoomChecks::SHOWN_RUN                          = R"js(() => {
     disabled:    button === null ? null : button.disabled
   };
 })js";
+const std::string RoomChecks::BACKGROUND_PATH                    = "restricted/backgrounds/parc.png";
+const std::string RoomChecks::SHOWN_BACKGROUND                   = R"js(() => {
+  const style  = getComputedStyle(document.getElementById('roomBackground'));
+  const credit = document.getElementById('roomBackgroundCredit');
+  const desk   = document.getElementById('roomScreens').getBoundingClientRect();
+  return {
+    color:  getComputedStyle(document.documentElement).backgroundColor,
+    image:  style.backgroundImage.replace(/^url\("(.*)"\)$/, '$1').replace(new URL('.', location.href).href, ''),
+    size:   style.backgroundSize,
+    credit: credit.checkVisibility() ? credit.textContent : null,
+    behind: document.elementFromPoint(desk.left + desk.width / 2, desk.top + desk.height / 2).id === 'roomScreens'
+  };
+})js";
 const std::string RoomChecks::RECORD_PASTES_TO_THE_WORKERS       = R"js(() => {
   window.interimPastes = [];
   const NativeWorker = window.Worker;
@@ -90,11 +104,24 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheSheetsAnAltoPrints(report); });
+  checks.add([this](Report& report) { testRoomPageShowsTheBackgroundOfTheRoom(report); });
+  checks.add([this](Report& report) { testRoomPageShowsNoBackgroundOfTheRunsOfARoomThatSaysNone(report); });
   checks.add([this](Report& report) { testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report); });
   checks.add([this](Report& report) { testRoomPageTypesOnTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheRunOfTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report); });
   checks.add([this](Report& report) { testRoomPageRunsTheAltosOnItsCableInOneWorker(report); });
+}
+
+JSON RoomChecks::shownBackgroundOf(const JSON& room, Report& report) const {
+  const std::string splash = TestSite::readFile(_tests.build().app("splash.png"));
+  const std::string green  = R"json({"name":"Green","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null})json";
+  const Room        page(_tests, "?room=rooms/photo.json", App::withoutPROMs({ { "**/rooms/photo.json", Route::fulfill(200, "application/json", room.stringify()) },
+                                                                               { "**/runs/green.json", Route::fulfill(200, "application/json", green) },
+                                                                               { "**/" + BACKGROUND_PATH, Route::fulfill(200, "image/png", splash) } }));
+  page.statusOnceSettled();
+  page.checkNoPageErrors(report);
+  return page.page().evaluate(SHOWN_BACKGROUND);
 }
 
 Device RoomChecks::windowJustAboveTheAlto(int devicePixels) const {
@@ -315,6 +342,19 @@ void RoomChecks::testRoomPageShowsTheSheetsAnAltoPrints(Report& report) const {
   const Page::Download png = room.page().download("#roomPrinter figure:nth-child(2) button");
   report.check("room: Download PNG of a sheet gives its PNG, named after the page", png.name == "page-2.png" && png.bytes == SheetPNG::bytes(), JSON::object({ { "name", png.name }, { "size", static_cast<int>(png.bytes.size()) } }).stringify());
   room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageShowsTheBackgroundOfTheRoom(Report& report) const {
+  const JSON machines = JSON::parse(R"json([{"run":"green","label":"One"},{"run":"green","label":"Two"}])json");
+  const JSON shown    = shownBackgroundOf(JSON::object({ { "name", "Photo" }, { "backgroundColor", "#f3ead2" }, { "backgroundImage", BACKGROUND_PATH }, { "backgroundFit", "fit" }, { "backgroundCredit", "PARC, 2006 <b>" }, { "machines", machines } }), report);
+  report.check("room: the page shows the backgroundImage of the room behind its Altos over its backgroundColor, as its backgroundFit says, with its backgroundCredit",
+               shown["color"] == JSON("rgb(243, 234, 210)") && shown["image"] == JSON(BACKGROUND_PATH) && shown["size"] == JSON("contain") && shown["credit"] == JSON("PARC, 2006 <b>") && shown["behind"] == JSON(true), shown.stringify());
+}
+
+void RoomChecks::testRoomPageShowsNoBackgroundOfTheRunsOfARoomThatSaysNone(Report& report) const {
+  const JSON shown = shownBackgroundOf(JSON::parse(R"json({"name":"Plain","machines":[{"run":"green","label":"One"},{"run":"green","label":"Two"}]})json"), report);
+  report.check("room: the page of a room with no background is black, with no image nor credit, whatever its runs say",
+               shown["color"] == JSON("rgb(0, 0, 0)") && shown["image"] == JSON("none") && shown["credit"].isNull(), shown.stringify());
 }
 
 void RoomChecks::testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(Report& report) const {
