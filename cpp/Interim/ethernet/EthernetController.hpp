@@ -86,6 +86,8 @@ private:
 
   void wakeEther();
 
+  void removeDataWakeup();
+
 public:
   EthernetController(Scheduler* scheduler, PriorityEncoder* wakeups, int hostAddress);
 

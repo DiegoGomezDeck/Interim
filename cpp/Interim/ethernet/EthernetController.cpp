@@ -306,9 +306,13 @@ void EthernetController::mrtWakeup() {
 void EthernetController::etherRunning() {
   if (_countdownWakeup) {
     _countdownWakeup = false;
-    if (!post() && !inputDataReady()) {
-      blockEther();
-    }
+    removeDataWakeup();
+  }
+}
+
+void EthernetController::removeDataWakeup() {
+  if (!post() && !inputDataReady()) {
+    blockEther();
   }
 }
 
