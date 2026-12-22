@@ -70,6 +70,7 @@
       #activityMPC { width: 4ch; }
       #activityPC { width: 6ch; }
       #activityDAC { width: 6ch; }
+      .onImage .panel, .onImage #altoActivity { border: 5px solid var(--faint); }
       @media (hover: none) and (pointer: coarse) {
         html { --mouse-buttons-height: 60px; }
         #altoPointerHelp { display: none; }
@@ -648,6 +649,7 @@
         var background = document.getElementById("altoBackground");
         document.documentElement.style.backgroundColor              = run.backgroundColor;
         background.className                                        = run.backgroundFit;
+        document.documentElement.classList.toggle("onImage", run.backgroundImage !== "");
         background.style.backgroundImage                            = run.backgroundImage ? "url(" + JSON.stringify(run.backgroundImage) + ")" : "none";
         document.getElementById("altoBackgroundCredit").textContent = run.backgroundCredit;
         document.getElementById("altoBackgroundPanel").hidden       = !run.backgroundCredit;

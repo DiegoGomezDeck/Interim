@@ -1732,6 +1732,24 @@ async function testAppShowsTheBackgroundImageOfARun(report, browser, origin) {
   await context.close();
 }
 
+function panelBorders() {
+  return Array.from(new Set(Array.from(document.querySelectorAll('aside .panel, #altoActivity')).filter(panel => panel.checkVisibility()).map(panel => getComputedStyle(panel).borderWidth)));
+}
+
+async function testAppSetsThePanelsApartFromABackgroundImage(report, browser, origin) {
+  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
+  await page.route('**/' + BACKGROUND_PATH, route => route.fulfill({ contentType: 'image/png', body: fs.readFileSync(path.join(buildDir, 'app', 'splash.png')) }));
+  await statusOnceSettled(page);
+  await pageColorAroundTheAltoOf(page, { name: 'photo', backgroundImage: BACKGROUND_PATH, drive0: null });
+  const onImage = await page.evaluate(panelBorders);
+  report.check('app: gives every panel a thick border over a backgroundImage', JSON.stringify(onImage) === JSON.stringify(['5px']), JSON.stringify(onImage));
+  await pageColorAroundTheAltoOf(page, { name: 'plain', drive0: null });
+  const onPlain = await page.evaluate(panelBorders);
+  report.check('app: gives every panel its thin border with no backgroundImage, also after a run that has it', JSON.stringify(onPlain) === JSON.stringify(['1px']), JSON.stringify(onPlain));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testAppRefusesARunOnTheUDPCable(report, browser, origin) {
   const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
   await statusOnceSettled(page);
@@ -3741,6 +3759,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin),
     report => testAppShowsTheBackgroundColorOfARun(report, browser, origin),
     report => testAppShowsTheBackgroundImageOfARun(report, browser, origin),
+    report => testAppSetsThePanelsApartFromABackgroundImage(report, browser, origin),
     report => testLauncherShowsTheBackgroundColorOfARunOnItsCard(report, browser, origin),
     report => testAppRefusesARunOnTheUDPCable(report, browser, origin),
     report => testAppStartsTheAltoWithItsWholeRun(report, browser, origin),
