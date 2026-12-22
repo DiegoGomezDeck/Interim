@@ -16,7 +16,11 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
   `connectAudioSink`. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
-  until then it is plugged into `NoEthernetCable` (Null Object).
+  until then it is plugged into `NoEthernetCable` (Null Object). The session is also a `CycledMachine` (`room/`), the
+  three phases of a step apart, for a lane on a cable: `startFrame(startMillis)` (the mouse, the cable's packets),
+  `cycle()` (one cycle through the `PacedInput`), `endFrame()` (the frame, speed, activity and halt shown), and
+  `plugInto` an `EthernetTransceiver`, a port of a room's `EthernetHub`. `MillisClock` is the host's time, which
+  `InterimSessionHost` extends.
 - Screen (`screen/`): `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
   `ScreenScaling` (Strategy) sizes the screen on a page: `AntialiasedScaling` fills it, `PixelPerfectScaling` gives
   every Alto point the same whole number of pixels. Each also places the screen's view in the page that panels leave
@@ -124,6 +128,12 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   its own pacer; `isOver()` once every one has halted, so the host stops calling it. A host runs one `MachineTurns`
   for each lane, on its own thread or Web Worker, so Altos with no cable between them run in parallel, while the
   Altos on the room's cable take turns on one.
+- Room cable (`room/`): `CableLane` (Composite, a `SteppedMachine` for `MachineTurns`) is the lane of the room's
+  cable (`RoomLane::isOnTheRoomCable`). It owns the room's `EthernetHub` and plugs each of its `CycledMachine`s into a
+  port of its own. Each `step()` asks its `MillisClock` the time once, starts the frame of every machine not halted,
+  runs the cycles one `RealTimePacer` owes the lane in turns of one microcycle, each machine in the lane's order and
+  then the hub (as `AltoIIEthernetTest` steps two Altos; the result does not depend on the order, which that test
+  checks), and ends every frame. It is halted once all its machines are.
 - Room locks (`room/`): a host whose lanes run on threads of their own touches a room's Altos from its own thread
   (input, focus, pointer) only with the room locked. `RoomLock` (interface, a `BasicLockable` for `std::lock_guard`):
   `LaneLocks` has a `std::mutex` for each lane, which the lane's thread holds while it steps it, and locks them all, in

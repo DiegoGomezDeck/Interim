@@ -1,0 +1,91 @@
+#include "doctest.h"
+
+#include "fakes/CycledMachineSpy.hpp"
+#include "fakes/MillisClockFake.hpp"
+#include "room/CableLane.hpp"
+
+#include <string>
+#include <vector>
+
+
+static const int    NEVER                = 1000000;
+static const int    CYCLES_IN_ONE_MILLI  = 5880;
+static const double ONE_MILLI            = 1;
+static const double FIRST_FRAME_MILLIS   = 0;
+
+TEST_CASE("CableLane plugs each of its machines into a port of its own on one EthernetHub: what one transmits is carrier at the others once the hub has cycled, and none at itself") {
+  std::vector<std::string> events;
+  MillisClockFake          clock;
+  CycledMachineSpy         first("first", &events, NEVER);
+  CycledMachineSpy         second("second", &events, NEVER);
+  CycledMachineSpy         third("third", &events, NEVER);
+  CableLane                lane({ &first, &second, &third }, &clock);
+  REQUIRE(first.isPlugged());
+  REQUIRE(second.isPlugged());
+  REQUIRE(third.isPlugged());
+  CHECK(first.transceiver() != second.transceiver());
+  CHECK(second.transceiver() != third.transceiver());
+  first.transceiver()->transmit(0123);
+  lane.step();
+  clock.setNowMillis(ONE_MILLI);
+  lane.step();
+  CHECK(second.transceiver()->carrier());
+  CHECK(third.transceiver()->carrier());
+  CHECK_FALSE(first.transceiver()->carrier());
+}
+
+TEST_CASE("CableLane starts the frame of each machine at its clock's time, runs the cycles real time owes the lane, one pacer for all, in turns of one cycle, machine by machine in the lane's order, the hub cycling after each turn, then ends each frame") {
+  std::vector<std::string> events;
+  MillisClockFake          clock;
+  CycledMachineSpy         first("first", &events, NEVER);
+  CycledMachineSpy         second("second", &events, NEVER);
+  CableLane                lane({ &first, &second }, &clock);
+  lane.step();
+  CHECK(events == std::vector<std::string>{ "first starts at " + std::to_string(FIRST_FRAME_MILLIS), "second starts at " + std::to_string(FIRST_FRAME_MILLIS), "first ends", "second ends" });
+  events.clear();
+  clock.setNowMillis(ONE_MILLI);
+  lane.step();
+  REQUIRE(events.size() == 2 + 2 * CYCLES_IN_ONE_MILLI + 2);
+  CHECK(events[0] == "first starts at " + std::to_string(ONE_MILLI));
+  CHECK(events[1] == "second starts at " + std::to_string(ONE_MILLI));
+  for (int turn = 0; turn < CYCLES_IN_ONE_MILLI; turn++) {
+    CHECK(events[(size_t) (2 + 2 * turn)] == "first cycles");
+    CHECK(events[(size_t) (3 + 2 * turn)] == "second cycles");
+  }
+  CHECK(events[events.size() - 2] == "first ends");
+  CHECK(events[events.size() - 1] == "second ends");
+  CHECK(lane.cycles() == CYCLES_IN_ONE_MILLI);
+}
+
+TEST_CASE("CableLane leaves out of a frame a machine halted at its start, and the others take their turns on; it is halted once every machine is") {
+  std::vector<std::string> events;
+  MillisClockFake          clock;
+  CycledMachineSpy         first("first", &events, 1);
+  CycledMachineSpy         second("second", &events, NEVER);
+  CableLane                lane({ &first, &second }, &clock);
+  lane.step();
+  clock.setNowMillis(ONE_MILLI);
+  lane.step();
+  CHECK(first.isHalted());
+  CHECK_FALSE(lane.isHalted());
+  events.clear();
+  clock.setNowMillis(2 * ONE_MILLI);
+  lane.step();
+  REQUIRE(events.size() == 1 + CYCLES_IN_ONE_MILLI + 1);
+  CHECK(events[0] == "second starts at " + std::to_string(2 * ONE_MILLI));
+  CHECK(events[1] == "second cycles");
+  CHECK(events[events.size() - 1] == "second ends");
+}
+
+TEST_CASE("CableLane is halted once every one of its machines has halted") {
+  std::vector<std::string> events;
+  MillisClockFake          clock;
+  CycledMachineSpy         first("first", &events, 1);
+  CycledMachineSpy         second("second", &events, 1);
+  CableLane                lane({ &first, &second }, &clock);
+  CHECK_FALSE(lane.isHalted());
+  lane.step();
+  clock.setNowMillis(ONE_MILLI);
+  lane.step();
+  CHECK(lane.isHalted());
+}
