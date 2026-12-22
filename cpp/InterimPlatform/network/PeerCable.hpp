@@ -3,9 +3,9 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
-#include "network/NoPeerCableObserver.hpp"
+#include "network/CableObserver.hpp"
+#include "network/NoCableObserver.hpp"
 #include "network/PacketDatagram.hpp"
-#include "network/PeerCableObserver.hpp"
 #include "network/SocketCalls.hpp"
 #include "network/UDPSocket.hpp"
 #include "session/EthernetCable.hpp"
@@ -24,8 +24,8 @@ private:
   std::map<std::string, sockaddr_in> _peers;
   std::string                        _ownName;
   PacketReceiver*                    _receiver;
-  NoPeerCableObserver                _noObserver;
-  PeerCableObserver*                 _observer;
+  NoCableObserver                    _noObserver;
+  CableObserver*                     _observer;
   PacketDatagram                     _packetDatagram;
   std::vector<unsigned char>         _datagram;
 
@@ -48,7 +48,7 @@ public:
 
   void leavePeer(const std::string& name);
 
-  void registerObserver(PeerCableObserver* observer);
+  void registerObserver(CableObserver* observer);
 
   void registerReceiver(PacketReceiver* receiver) override;
 

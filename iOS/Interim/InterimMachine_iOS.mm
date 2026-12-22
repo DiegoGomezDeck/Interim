@@ -55,7 +55,7 @@ void InterimMachine_iOS::providePrintedPDF(RoomLock* lock) {
   };
 }
 
-std::unique_ptr<PeerCable> InterimMachine_iOS::peerCableFor(const Run& run, PeerCableObserver* observer) {
+std::unique_ptr<PeerCable> InterimMachine_iOS::peerCableFor(const Run& run, CableObserver* observer) {
   if (!run.isOnUDPCable()) {
     return nullptr;
   }

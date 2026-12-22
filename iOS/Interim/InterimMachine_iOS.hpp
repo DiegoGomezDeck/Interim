@@ -49,7 +49,7 @@ private:
 
   void providePrintedPDF(RoomLock* lock);
 
-  static std::unique_ptr<PeerCable> peerCableFor(const Run& run, PeerCableObserver* observer);
+  static std::unique_ptr<PeerCable> peerCableFor(const Run& run, CableObserver* observer);
 
   static std::unique_ptr<BonjourPeers_iOS> bonjourPeersOf(PeerCable* cable);
 

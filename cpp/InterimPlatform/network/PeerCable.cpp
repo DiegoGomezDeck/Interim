@@ -39,7 +39,7 @@ void PeerCable::leavePeer(const std::string& name) {
   _peers.erase(name);
 }
 
-void PeerCable::registerObserver(PeerCableObserver* observer) {
+void PeerCable::registerObserver(CableObserver* observer) {
   _observer = observer;
 }
 
