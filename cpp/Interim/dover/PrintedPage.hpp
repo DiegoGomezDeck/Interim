@@ -1,6 +1,7 @@
 #ifndef PrintedPage_hpp
 #define PrintedPage_hpp
 
+#include "orbit/BandBuffer.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
@@ -8,7 +9,7 @@
 class PrintedPage {
 public:
   static const int SCANLINES      = 3500;
-  static const int SCANLINE_WORDS = 256;
+  static const int SCANLINE_WORDS = BandBuffer::SCANLINE_WORDS;
 
 private:
   static const int WORDS = SCANLINES * SCANLINE_WORDS;

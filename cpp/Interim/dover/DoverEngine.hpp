@@ -25,7 +25,7 @@ private:
   static const int SPECIAL_16_TO_31 = 9;
   static const int PRINT_REQUEST    = 1;
   static const int BEFORE_CS5       = 375;
-  static const int CYCLE_SCAN_LINES = 3500;
+  static const int CYCLE_SCAN_LINES = PrintedPage::SCANLINES;
   static const int COUNT_H_LINE     = 3136;
   static const int COUNT_H          = 010000;
   static const int RUNOUT_CYCLES    = 8;

@@ -5,6 +5,7 @@
 #include "dover/PrintingEngine.hpp"
 #include "dover/ROSLineSync.hpp"
 #include "dover/ScanLineTiming.hpp"
+#include "orbit/BandBuffer.hpp"
 #include "orbit/EIPInterface.hpp"
 #include "orbit/ROSStatusWords.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -51,7 +52,7 @@ private:
   static const int NO_VIDEO           = -1;
   static const int LINE_COUNT         = 017;
   static const int LINE_COUNT_SHIFT   = 12;
-  static const int SCANLINE_WORDS     = 256;
+  static const int SCANLINE_WORDS     = BandBuffer::SCANLINE_WORDS;
 
   static const Word16Field CODE;
   static const Word16Field ARGUMENT;
