@@ -1,0 +1,3 @@
+{"name": "Two Altos on an Ethernet cable (two-stations)", "description": "Two Alto IIs with the diagnostics disk on the room's Ethernet cable, stations 101 and 102: type Ftp on both, then on station 101 type 102# and Return, and Retrieve DIAG.CM: station 102 sends it over the cable",
+ "machines": [{"run": "diag", "label": "Alto II XM, station 101: diag", "hostAddress": "101"},
+              {"run": "diag", "label": "Alto II XM, station 102: diag", "hostAddress": "102"}]}
