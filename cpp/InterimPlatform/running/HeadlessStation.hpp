@@ -1,0 +1,37 @@
+#ifndef HeadlessStation_hpp
+#define HeadlessStation_hpp
+
+#include "Run.hpp"
+#include "files/ROMFolderPROMs.hpp"
+#include "running/ConsoleSessionHost.hpp"
+#include "running/RunSession.hpp"
+#include "session/InterimSession.hpp"
+
+#include <ostream>
+#include <string>
+
+
+class HeadlessStation {
+private:
+  const std::string    _restricted;
+  ConsoleSessionHost   _host;
+  const ROMFolderPROMs _proms;
+  RunSession           _session;
+
+public:
+  HeadlessStation(const Run& run, const std::string& restricted, std::ostream& out);
+
+  HeadlessStation(const HeadlessStation&) = delete;
+
+  HeadlessStation& operator=(const HeadlessStation&) = delete;
+
+  InterimSession* session();
+
+  void type(const std::string& text);
+
+  void saveTridentPack(const std::string& path) const;
+
+};
+
+
+#endif

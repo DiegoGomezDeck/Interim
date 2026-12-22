@@ -25,3 +25,7 @@ const InterimSession* RunSession::session() const {
 const DiskPackFile* RunSession::pack(DiskUnit unit) const {
   return _packs.pack(unit);
 }
+
+const TridentPackFile* RunSession::tridentPack(int drive) const {
+  return _packs.tridentPack(drive);
+}

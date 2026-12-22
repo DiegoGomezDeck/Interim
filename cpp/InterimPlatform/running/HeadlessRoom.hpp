@@ -1,0 +1,44 @@
+#ifndef HeadlessRoom_hpp
+#define HeadlessRoom_hpp
+
+#include "Room.hpp"
+#include "room/CableLane.hpp"
+#include "running/FrameClock.hpp"
+#include "running/HeadlessStation.hpp"
+#include "running/OperatedRoom.hpp"
+
+#include <memory>
+#include <ostream>
+#include <string>
+#include <vector>
+
+
+class HeadlessRoom : public OperatedRoom {
+private:
+  const std::vector<std::unique_ptr<HeadlessStation>> _stations;
+  FrameClock                                          _clock;
+  CableLane                                           _lane;
+
+  static std::vector<std::unique_ptr<HeadlessStation>> stationsOf(const Room& room, const std::string& restricted, std::ostream& out);
+
+  static std::vector<CycledMachine*> machinesOf(const std::vector<std::unique_ptr<HeadlessStation>>& stations);
+
+  HeadlessStation& station(int index) const;
+
+public:
+  HeadlessRoom(const Room& room, const std::string& restricted, std::ostream& out);
+
+  HeadlessRoom(const HeadlessRoom&) = delete;
+
+  HeadlessRoom& operator=(const HeadlessRoom&) = delete;
+
+  void runFor(long long cycles) override;
+
+  void type(int station, const std::string& text) override;
+
+  void saveTridentPack(int station, const std::string& path) override;
+
+};
+
+
+#endif

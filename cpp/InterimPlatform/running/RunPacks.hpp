@@ -32,6 +32,8 @@ public:
 
   const DiskPackFile* pack(DiskUnit unit) const;
 
+  const TridentPackFile* tridentPack(int drive) const;
+
 };
 
 

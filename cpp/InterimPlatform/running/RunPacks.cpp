@@ -18,6 +18,10 @@ const DiskPackFile* RunPacks::pack(DiskUnit unit) const {
   return unit == DiskUnit::DP0 ? _pack0.get() : _pack1.get();
 }
 
+const TridentPackFile* RunPacks::tridentPack(int drive) const {
+  return _tridentPacks.pack(drive);
+}
+
 void RunPacks::load(InterimSession* session, DiskUnit unit, DiskPackFile* pack) {
   if (pack != NULL) {
     session->loadPack(unit, pack);

@@ -1,0 +1,37 @@
+#include "HeadlessStation.hpp"
+
+#include "session/SystemName.hpp"
+
+#include <filesystem>
+#include <fstream>
+#include <stdexcept>
+#include <vector>
+
+
+static const std::string ROM_FOLDER    = "/contralto2/ROM";
+static const int         TRIDENT_DRIVE = 0;
+
+HeadlessStation::HeadlessStation(const Run& run, const std::string& restricted, std::ostream& out) :
+  _restricted(restricted),
+  _host(out),
+  _proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder()),
+  _session(run, &_proms, restricted, &_host)
+{
+}
+
+InterimSession* HeadlessStation::session() {
+  return _session.session();
+}
+
+void HeadlessStation::type(const std::string& text) {
+  session()->input()->paste(text);
+}
+
+void HeadlessStation::saveTridentPack(const std::string& path) const {
+  const std::vector<unsigned char> image = _session.tridentPack(TRIDENT_DRIVE)->bytes();
+  std::ofstream                    file(std::filesystem::path(_restricted) / path, std::ios::binary);
+  file.write((const char*) image.data(), (std::streamsize) image.size());
+  if (!file) {
+    throw std::runtime_error("cannot write the Trident pack " + path);
+  }
+}
