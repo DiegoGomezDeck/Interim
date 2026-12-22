@@ -31,8 +31,19 @@ failIfSdkIsStale() {
    echo "Java SDK is up to date."
 }
 
+failIfConvertedSourcesAreNotCommitted() {
+   local uncommitted
+   uncommitted="$(git -C "${ROOT}" status --porcelain -- cpp/Interim cpp/InterimShared)" || return
+   if [ -n "${uncommitted}" ]; then
+      echo "${uncommitted}"
+      echo "The Java SDK comes from this C++, which is not committed: commit it or put it aside, then run ./update-java-sdk.sh again."
+      return 1
+   fi
+}
+
 updateJavaSdk() {
-   convertToJava \
+   failIfConvertedSourcesAreNotCommitted \
+      && convertToJava \
       && compileJava \
       && commitRegeneratedJava \
       && git -C "${ROOT}" push

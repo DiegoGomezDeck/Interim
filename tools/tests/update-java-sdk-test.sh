@@ -7,6 +7,7 @@ source "${TESTS_HOME}/assertions.sh"
 SANDBOX="$(mktemp -d)"
 CHECKOUT="${SANDBOX}/checkout"
 SDK="java/InterimSDK/src/Sdk.java"
+CORE="cpp/Interim/Core.hpp"
 CONVERTER="java/InterimBabel/convert.sh"
 
 trap 'rm -rf "${SANDBOX}"' EXIT
@@ -20,6 +21,8 @@ makeCheckout() {
    echo "class Sdk {}" > "${CHECKOUT}/${SDK}"
    mkdir -p "$(dirname "${CHECKOUT}/${CONVERTER}")"
    echo "convert" > "${CHECKOUT}/${CONVERTER}"
+   mkdir -p "$(dirname "${CHECKOUT}/${CORE}")"
+   echo "class Core {};" > "${CHECKOUT}/${CORE}"
    echo "Read me" > "${CHECKOUT}/README.md"
    git init -q --bare "${SANDBOX}/origin.git"
    git init -q "${CHECKOUT}"
@@ -84,6 +87,14 @@ assertEquals "${SDK}" "$(git -C "${CHECKOUT}" show --name-only --format= HEAD)" 
 assertEquals "M  README.md
  M ${CONVERTER}" "$(git -C "${CHECKOUT}" status --porcelain)" \
    "updateJavaSdk leaves those changes as they were"
+
+makeCheckout
+echo "class Core { int uncommitted; };" > "${CHECKOUT}/${CORE}"
+runUpdateJavaSdk
+assertEquals "1 Start the sandbox" "$(cat "${SANDBOX}/status") $(subjectsIn "${CHECKOUT}")" \
+   "updateJavaSdk commits no Java SDK of C++ that is not committed"
+assertContains "$(cat "${SANDBOX}/output")" " M ${CORE}" "updateJavaSdk names the C++ that is not committed"
+assertEquals "class Sdk {}" "$(cat "${CHECKOUT}/${SDK}")" "updateJavaSdk converts nothing while there is C++ that is not committed"
 
 goOnAfterCheckingTheSdk() {
    (
