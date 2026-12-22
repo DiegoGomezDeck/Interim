@@ -1,22 +1,17 @@
 #ifndef AltoIIDiagnosticRun_hpp
 #define AltoIIDiagnosticRun_hpp
 
+#include "acceptance/AltoSystemRig.hpp"
 #include "acceptance/KeySchedule.hpp"
-#include "cpu/ConstantROM.hpp"
 #include "cpu/ControlRAM.hpp"
-#include "cpu/DispatchPROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
 #include "disk/DiskPack.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseHand.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
-#include "system/AltoHardware.hpp"
 
 #include <memory>
 #include <string>
@@ -28,15 +23,8 @@ private:
   static const int KEY_DOWN_CYCLES = 200000;
   static const int KEY_UP_CYCLES   = 200000;
 
-  const PROMImageFiles                      _proms;
-  const MicroInstructionROM                 _rom;
-  const ConstantROM                         _constants;
-  const PROMImageFiles                      _dispatchPROMs;
-  const DispatchPROM                        _dispatch;
   DiskPackFile                              _pack;
-  InputDevices                              _devices;
-  XMMainMemory                              _mainMemory;
-  AltoHardware                              _alto;
+  AltoSystemRig                             _rig;
   MouseHand                                 _mouseHand;
   SteadyClock                               _clock;
   CycleProgress                             _progress;
