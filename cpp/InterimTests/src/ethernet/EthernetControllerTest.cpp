@@ -7,6 +7,7 @@
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotEntries.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/Scheduler.hpp"
@@ -847,4 +848,23 @@ TEST_CASE("EthernetController restored from a snapshot drives the host address o
   EthernetController   restored(&scheduler, &wakeups, HOST_ADDRESS);
   SnapshotCopy::copy(saved, &restored);
   CHECK(restored.rsnf() == bus);
+}
+
+TEST_CASE("EthernetController saves how far its transmitter is as one state: 0 off, 1 deferring to carrier, 2 transmitting data, 3 transmitting the CRC word") {
+  EthernetRig            rig;
+  EthernetTransceiverSpy transceiver(&rig.scheduler);
+  rig.controller.connectTransceiver(&transceiver);
+  CHECK(SnapshotEntries::savedBy(rig.controller).at("outputState").number() == 0);
+  transceiver.setCarrier(true);
+  rig.controller.startOutput();
+  rig.controller.writeOutputFIFO(0300);
+  rig.controller.endTransmission();
+  CHECK(SnapshotEntries::savedBy(rig.controller).at("outputState").number() == 1);
+  transceiver.setCarrier(false);
+  run(rig.scheduler, 2);
+  CHECK(SnapshotEntries::savedBy(rig.controller).at("outputState").number() == 2);
+  run(rig.scheduler, WORD_CYCLES);
+  CHECK(SnapshotEntries::savedBy(rig.controller).at("outputState").number() == 3);
+  run(rig.scheduler, WORD_CYCLES);
+  CHECK(SnapshotEntries::savedBy(rig.controller).at("outputState").number() == 0);
 }

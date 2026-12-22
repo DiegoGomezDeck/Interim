@@ -8,6 +8,7 @@
 #include "ethernet/EthernetCountdownWakeup.hpp"
 #include "ethernet/EthernetWordTransmission.hpp"
 #include "ethernet/EthernetInputState.hpp"
+#include "ethernet/EthernetOutputState.hpp"
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/EthernetTiming.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
@@ -45,6 +46,7 @@ private:
   EthernetTransceiverSignals _transceiverSignals;
   EthernetCountdownWakeup    _countdownWakeupObserver;
   EthernetInputState         _inputState;
+  EthernetOutputState        _outputState;
   bool                       _inGone;
   bool                       _outGone;
   int                        _iocmd;
@@ -52,9 +54,6 @@ private:
   bool                       _inputBusy;
   bool                       _countdownWakeup;
   bool                       _endOfTransmission;
-  bool                       _deferring;
-  bool                       _transmitting;
-  bool                       _checksumTransmitted;
   bool                       _collision;
   bool                       _dataLate;
   bool                       _writeLatchFull;
@@ -66,6 +65,8 @@ private:
   bool inputDataReady() const;
 
   void startTransmitting();
+
+  bool isTransmitting() const;
 
   bool isReadyToTransmit() const;
 

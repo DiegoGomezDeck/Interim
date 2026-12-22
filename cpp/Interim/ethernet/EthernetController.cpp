@@ -16,6 +16,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _transceiverSignals(),
   _countdownWakeupObserver(),
   _inputState(EthernetInputState::RECEIVER_OFF),
+  _outputState(EthernetOutputState::TRANSMITTER_OFF),
   _inGone(false),
   _outGone(false),
   _iocmd(0),
@@ -23,9 +24,6 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _inputBusy(false),
   _countdownWakeup(false),
   _endOfTransmission(false),
-  _deferring(false),
-  _transmitting(false),
-  _checksumTransmitted(false),
   _collision(false),
   _dataLate(false),
   _writeLatchFull(false),
@@ -135,8 +133,7 @@ bool EthernetController::fifoEmpty() const {
 }
 
 void EthernetController::resetInterface() {
-  if (_transmitting) {
-    _transmitting = false;
+  if (isTransmitting()) {
     _transceiver->abortTransmission();
   }
   _iocmd             = 0;
@@ -145,11 +142,11 @@ void EthernetController::resetInterface() {
   _inGone            = false;
   _outGone           = false;
   _endOfTransmission = false;
-  _deferring         = false;
   _collision         = false;
   _dataLate          = false;
   _writeLatchFull    = false;
   _inputState        = EthernetInputState::RECEIVER_OFF;
+  _outputState       = EthernetOutputState::TRANSMITTER_OFF;
   _fifo.clear();
   blockEther();
 }
@@ -198,18 +195,20 @@ void EthernetController::startTransmitting() {
     return;
   }
   if (_transceiver->carrier()) {
-    _deferring = true;
+    _outputState = EthernetOutputState::TRANSMITTER_DEFERRING;
     _scheduler->reschedule(&_carrierSense, AltoTiming::CYCLE_NANOSECONDS);
     return;
   }
-  _deferring           = false;
-  _transmitting        = true;
-  _checksumTransmitted = false;
+  _outputState = EthernetOutputState::TRANSMITTING_DATA;
   transmitWord();
 }
 
+bool EthernetController::isTransmitting() const {
+  return _outputState == EthernetOutputState::TRANSMITTING_DATA || _outputState == EthernetOutputState::TRANSMITTING_CRC;
+}
+
 bool EthernetController::isReadyToTransmit() const {
-  return _outputBusy && !_transmitting && (isFIFOFullForOutput() || _endOfTransmission);
+  return _outputBusy && !isTransmitting() && (isFIFOFullForOutput() || _endOfTransmission);
 }
 
 bool EthernetController::isFIFOFullForOutput() const {
@@ -217,14 +216,14 @@ bool EthernetController::isFIFOFullForOutput() const {
 }
 
 void EthernetController::senseCarrier() {
-  if (_deferring) {
-    _deferring = false;
+  if (_outputState == EthernetOutputState::TRANSMITTER_DEFERRING) {
+    _outputState = EthernetOutputState::TRANSMITTER_OFF;
     startTransmitting();
   }
 }
 
 void EthernetController::transmitWord() {
-  if (!_transmitting) {
+  if (!isTransmitting()) {
     return;
   }
   if (!_fifo.isEmpty()) {
@@ -232,9 +231,9 @@ void EthernetController::transmitWord() {
     if (!_endOfTransmission && !isFIFOFullForOutput()) {
       wakeEther();
     }
-  } else if (!_checksumTransmitted) {
+  } else if (_outputState == EthernetOutputState::TRANSMITTING_DATA) {
     _transceiver->transmit(EthernetPacket::UNCOMPUTED_CHECKSUM);
-    _checksumTransmitted = true;
+    _outputState = EthernetOutputState::TRANSMITTING_CRC;
   } else {
     endOutput();
     return;
@@ -243,9 +242,9 @@ void EthernetController::transmitWord() {
 }
 
 void EthernetController::endOutput() {
-  _transmitting = false;
-  _outputBusy   = false;
-  _outGone      = true;
+  _outputState = EthernetOutputState::TRANSMITTER_OFF;
+  _outputBusy  = false;
+  _outGone     = true;
   _transceiver->endTransmission();
   wakeEther();
 }
@@ -328,6 +327,7 @@ void EthernetController::saveTo(SnapshotWriter* writer) const {
   _packetTransceiver.saveTo(writer);
   writer->closeSection();
   writer->writeInt("inputState", (int) _inputState);
+  writer->writeInt("outputState", (int) _outputState);
   writer->writeBool("INGONE", _inGone);
   writer->writeBool("OUTGONE", _outGone);
   writer->writeInt("IOCMD", _iocmd);
@@ -335,9 +335,6 @@ void EthernetController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool("inputBusy", _inputBusy);
   writer->writeBool("countdownWakeup", _countdownWakeup);
   writer->writeBool("endOfTransmission", _endOfTransmission);
-  writer->writeBool("deferring", _deferring);
-  writer->writeBool("transmitting", _transmitting);
-  writer->writeBool("checksumTransmitted", _checksumTransmitted);
   writer->writeBool("collision", _collision);
   writer->writeBool("dataLate", _dataLate);
   writer->writeBool("writeLatchFull", _writeLatchFull);
@@ -348,25 +345,23 @@ void EthernetController::saveTo(SnapshotWriter* writer) const {
 }
 
 void EthernetController::restoreFrom(SnapshotReader* reader) {
-  _hostAddress         = reader->readInt("hostAddress", _hostAddress);
+  _hostAddress       = reader->readInt("hostAddress", _hostAddress);
   reader->openSection("packet transceiver");
   _packetTransceiver.restoreFrom(reader);
   reader->closeSection();
-  _inputState          = (EthernetInputState) reader->readInt("inputState", (int) _inputState);
-  _inGone              = reader->readBool("INGONE", _inGone);
-  _outGone             = reader->readBool("OUTGONE", _outGone);
-  _iocmd               = reader->readInt("IOCMD", _iocmd);
-  _outputBusy          = reader->readBool("outputBusy", _outputBusy);
-  _inputBusy           = reader->readBool("inputBusy", _inputBusy);
-  _countdownWakeup     = reader->readBool("countdownWakeup", _countdownWakeup);
-  _endOfTransmission   = reader->readBool("endOfTransmission", _endOfTransmission);
-  _deferring           = reader->readBool("deferring", _deferring);
-  _transmitting        = reader->readBool("transmitting", _transmitting);
-  _checksumTransmitted = reader->readBool("checksumTransmitted", _checksumTransmitted);
-  _collision           = reader->readBool("collision", _collision);
-  _dataLate            = reader->readBool("dataLate", _dataLate);
-  _writeLatchFull      = reader->readBool("writeLatchFull", _writeLatchFull);
-  _writeLatch          = reader->readWord("writeLatch", _writeLatch);
+  _inputState        = (EthernetInputState) reader->readInt("inputState", (int) _inputState);
+  _outputState       = (EthernetOutputState) reader->readInt("outputState", (int) _outputState);
+  _inGone            = reader->readBool("INGONE", _inGone);
+  _outGone           = reader->readBool("OUTGONE", _outGone);
+  _iocmd             = reader->readInt("IOCMD", _iocmd);
+  _outputBusy        = reader->readBool("outputBusy", _outputBusy);
+  _inputBusy         = reader->readBool("inputBusy", _inputBusy);
+  _countdownWakeup   = reader->readBool("countdownWakeup", _countdownWakeup);
+  _endOfTransmission = reader->readBool("endOfTransmission", _endOfTransmission);
+  _collision         = reader->readBool("collision", _collision);
+  _dataLate          = reader->readBool("dataLate", _dataLate);
+  _writeLatchFull    = reader->readBool("writeLatchFull", _writeLatchFull);
+  _writeLatch        = reader->readWord("writeLatch", _writeLatch);
   reader->openSection("FIFO");
   _fifo.restoreFrom(reader);
   reader->closeSection();
