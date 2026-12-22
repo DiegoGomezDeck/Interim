@@ -6,8 +6,6 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
-#include "fakes/OrbitBoard.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
@@ -16,6 +14,7 @@
 #include "input/PastedText.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "system/Alto.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
 #include "timing/AltoTiming.hpp"
@@ -161,8 +160,8 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile         typedPack(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile         pastedPack(AltoIIDisks::path("xmsmall.dsk"));
-  Alto                 typed(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
-  Alto                 pasted(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
+  Alto                 typed(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
+  Alto                 pasted(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   InputPacer           pacer(pasted.devices());
   PastedText           text;
   CountedRun           typedRun(*typed.machine());

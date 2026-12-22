@@ -8,8 +8,6 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
-#include "fakes/OrbitBoard.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
@@ -18,6 +16,7 @@
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/Alto.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoISystem.hpp"
 
@@ -112,7 +111,7 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date t
   const std::vector<KeyStroke> strokes              = playHH();
   DiskPackFile                 pack(AltoIIDisks::path("music.dsk"));
   AudioSinkSpy                 sink;
-  Alto                         alto(&proms, &ALTO_I, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
+  Alto                         alto(&proms, &ALTO_I, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   AltoHardware&                machine              = *alto.machine();
   InputDevices&                devices              = *alto.devices();
   SteadyClock                  clock;

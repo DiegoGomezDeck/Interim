@@ -9,11 +9,10 @@
 #include "cpu/SystemType.hpp"
 #include "fakes/AllOnesConstantMemoryFake.hpp"
 #include "fakes/IOAreaFake.hpp"
-#include "fakes/OrbitBoard.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "memory/IOArea.hpp"
 #include "memory/MainMemory.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystemType.hpp"
 
@@ -28,8 +27,8 @@ private:
   IOAreaFake                          _ioArea;
   XMMainMemory                        _mainMemory;
 
-  AltoHardware alto(const SystemType* systemType, MainMemory* mainMemory, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, bool tridentBoard, bool orbitBoard) {
-    return AltoHardware(_microcode, &_constants, mainMemory, systemType, controlMemory, dispatch, hostAddress, tridentBoard, orbitBoard);
+  AltoHardware alto(const SystemType* systemType, MainMemory* mainMemory, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, const AltoBoards& boards) {
+    return AltoHardware(_microcode, &_constants, mainMemory, systemType, controlMemory, dispatch, hostAddress, boards);
   }
 
 public:
@@ -68,7 +67,7 @@ public:
   }
 
   AltoHardware altoOnHostAddress(int hostAddress) {
-    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, &_noDispatchPROM, hostAddress, TridentBoard::NONE, OrbitBoard::NONE);
+    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, &_noDispatchPROM, hostAddress, AltoBoards::none());
   }
 
   AltoHardware altoWithTrident() {
@@ -76,27 +75,31 @@ public:
   }
 
   AltoHardware altoWithTridentOnHostAddress(int hostAddress) {
-    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, &_noDispatchPROM, hostAddress, TridentBoard::CONNECTED, OrbitBoard::NONE);
+    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, &_noDispatchPROM, hostAddress, AltoBoards::withTrident());
   }
 
   AltoHardware altoWithOrbit() {
-    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, &_noDispatchPROM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::CONNECTED);
+    return altoWith(AltoBoards::withOrbit());
   }
 
   AltoHardware altoWithTridentAndOrbit() {
-    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, &_noDispatchPROM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED, OrbitBoard::CONNECTED);
+    return altoWith(AltoBoards::withTridentAndOrbit());
+  }
+
+  AltoHardware altoWith(const AltoBoards& boards) {
+    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, &_noDispatchPROM, AltoHardware::DEFAULT_HOST_ADDRESS, boards);
   }
 
   AltoHardware altoWith(const ControlMemoryConfiguration* controlMemory) {
-    return alto(&_altoIIXM, &_mainMemory, controlMemory, &_noDispatchPROM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
+    return alto(&_altoIIXM, &_mainMemory, controlMemory, &_noDispatchPROM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   }
 
   AltoHardware altoWith(const DispatchMemory* dispatch) {
-    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, dispatch, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
+    return alto(&_altoIIXM, &_mainMemory, &_oneKRAM, dispatch, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   }
 
   AltoHardware altoOf(const SystemType* systemType, MainMemory* mainMemory) {
-    return alto(systemType, mainMemory, &_oneKRAM, &_noDispatchPROM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
+    return alto(systemType, mainMemory, &_oneKRAM, &_noDispatchPROM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   }
 
 };

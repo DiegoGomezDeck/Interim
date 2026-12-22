@@ -8,13 +8,12 @@
 #include "acceptance/PackFileWords.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
-#include "fakes/OrbitBoard.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "system/Alto.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
 #include <memory>
@@ -64,7 +63,7 @@ public:
   MesaGatewayRun() :
     _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
     _pack(AltoIIDisks::goodDiabloPath("gateway.dsk44")),
-    _alto(&_proms, &ALTO_II_XM, &THREE_K_RAM, GATEWAY_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE),
+    _alto(&_proms, &ALTO_II_XM, &THREE_K_RAM, GATEWAY_HOST_ADDRESS, AltoBoards::none()),
     _schedules(),
     _cycle(0)
   {

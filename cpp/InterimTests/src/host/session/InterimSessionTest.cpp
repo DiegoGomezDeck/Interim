@@ -8,10 +8,8 @@
 #include "fakes/CycleClockFake.hpp"
 #include "fakes/EthernetCableSpy.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
-#include "fakes/OrbitBoard.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
 #include "microcode/Task.hpp"
@@ -20,6 +18,7 @@
 #include "session/InterimSessionHost.hpp"
 #include "session/RealTimePacer.hpp"
 #include "session/Speed.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
 #include <string>
@@ -91,7 +90,7 @@ TEST_CASE("InterimSession runs no cycles in its first step, then those a real Al
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   session.step();
   CHECK(session.cycles() == 0);
   host.setNowMillis(10);
@@ -108,7 +107,7 @@ TEST_CASE("InterimSession runs an Alto with the Ethernet host address it is give
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, hostAddress, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession             session(&proms, &system, &controlRAM, hostAddress, AltoBoards::none(), &host);
   session.step();
   host.setNowMillis(FRAME_MILLIS);
   session.step();
@@ -121,7 +120,7 @@ TEST_CASE("InterimSession plugs its Alto's Ethernet into the cable it is given, 
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
   EthernetCableSpy           cable;
-  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   session.plugIntoCable(&cable);
   CHECK(cable.hasReceiver());
   session.step();
@@ -135,7 +134,7 @@ TEST_CASE("InterimSession runs an Alto with the Orbit board it is given, and sta
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::CONNECTED, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::withOrbit(), &host);
   CHECK(session.machine()->hasOrbitBoard());
   CHECK(session.printTray().pages() == 0);
 }
@@ -145,7 +144,7 @@ TEST_CASE("InterimSession shows the host each frame it ran, then the frame's act
   const AltoIIXMSystem           system;
   const OneKRAMConfiguration     controlRAM;
   InterimSessionHostSpy          host;
-  InterimSession                 session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession                 session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   const std::vector<std::string> expected = { "frame", "activity", "frame", "activity" };
   session.step();
   host.setNowMillis(FRAME_MILLIS);
@@ -158,7 +157,7 @@ TEST_CASE("InterimSession shows the host its speed once a second, from frame sta
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   for (int frame = 0; frame <= FRAMES_IN_ONE_SECOND; frame++) {
     host.setNowMillis(frame * FRAME_MILLIS);
     session.step();
@@ -174,7 +173,7 @@ TEST_CASE("InterimSession elapses the host's PacedInput by the cycles it runs: a
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   session.step();
   session.input()->pacer()->keyDown(AltoKey::A);
   session.input()->pacer()->keyUp(AltoKey::A);
@@ -189,7 +188,7 @@ TEST_CASE("InterimSession runs the Alto through the PacedInput's MouseHand, so a
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   session.step();
   session.input()->mouseMoved(-40, 25);
   CHECK(session.input()->mouseHand()->isMoving());
@@ -203,7 +202,7 @@ TEST_CASE("InterimSession loads a pack in a drive, so the frame's activity shows
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   DiskPackFake               pack;
   session.step();
   session.loadPack(DiskUnit::DP0, &pack);
@@ -219,7 +218,7 @@ TEST_CASE("InterimSession gives the host its screen, the Alto's frame buffer of 
   const AltoIIXMSystem       system;
   const OneKRAMConfiguration controlRAM;
   InterimSessionHostSpy      host;
-  const InterimSession       session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  const InterimSession       session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   CHECK(session.screen()->width() == points);
   CHECK(session.screen()->height() == scanlines);
   CHECK(session.screen()->word(scanlines - 1, 0) == allBlack);
@@ -231,7 +230,7 @@ TEST_CASE("InterimSession tells the host once that the Alto halted, why and at w
   const OneKRAMConfiguration     controlRAM;
   InterimSessionHostSpy          host;
   RefusingFunctionsFake          refusing;
-  InterimSession                 session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession                 session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   const std::vector<std::string> expected = { "frame", "activity", "frame", "activity halted", "halt", "frame", "activity halted" };
   session.machine()->connect(Task::EMULATOR, &refusing);
   session.step();
@@ -251,7 +250,7 @@ TEST_CASE("InterimSession, as a CycledMachine, runs one cycle a turn between the
   const AltoIIXMSystem           system;
   const OneKRAMConfiguration     controlRAM;
   InterimSessionHostSpy          host;
-  InterimSession                 session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession                 session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   CycledMachine*                 cycled   = &session;
   const std::vector<std::string> expected = { "frame", "activity" };
   session.input()->mouseMoved(-40, 25);
@@ -274,7 +273,7 @@ TEST_CASE("InterimSession, as a CycledMachine, plugs its Alto's Ethernet into th
   InterimSessionHostSpy      host;
   const CycleClockFake       clock;
   EthernetTransceiverSpy     transceiver(&clock);
-  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession             session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   CycledMachine*             cycled = &session;
   cycled->plugInto(&transceiver);
   CHECK(transceiver.hasObserver());

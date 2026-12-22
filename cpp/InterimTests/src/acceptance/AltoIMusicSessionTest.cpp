@@ -11,13 +11,12 @@
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
-#include "fakes/OrbitBoard.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "input/AltoKey.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoISystem.hpp"
 
 #include <algorithm>
@@ -132,7 +131,7 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk thr
   const OneKRAMConfiguration   controlRAM;
   DiskPackFile                 pack(AltoIIDisks::path("music.dsk"));
   MusicSessionHost             host;
-  InterimSession               session(&proms, &altoI, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE, &host);
+  InterimSession               session(&proms, &altoI, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none(), &host);
   ResamplingAudioSink          web(deviceRate);
   ResamplingAudioSink          iOS(deviceRate);
   LockedAudioSink              locked(&iOS);

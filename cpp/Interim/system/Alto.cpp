@@ -1,14 +1,14 @@
 #include "Alto.hpp"
 
 
-Alto::Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, bool tridentBoard, bool orbitBoard) :
+Alto::Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, const AltoBoards& boards) :
   _microcode(proms, &system->microcodePROMs()),
   _constants(proms, &system->constantPROMs()),
   _dispatch(proms, &system->dispatchPROMChip()),
   _devices(system->newInputDevices()),
   _dac(_devices),
   _mainMemory(system->newMainMemory(&_dac)),
-  _machine(&_microcode, &_constants, _mainMemory, &system->systemType(), controlMemory, &_dispatch, hostAddress, tridentBoard, orbitBoard)
+  _machine(&_microcode, &_constants, _mainMemory, &system->systemType(), controlMemory, &_dispatch, hostAddress, boards)
 {
   _machine.connectMouse(_devices->mouse());
 }

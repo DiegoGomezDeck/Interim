@@ -18,6 +18,7 @@
 #include "memory/MainMemory.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoSystem.hpp"
 
@@ -35,7 +36,7 @@ private:
   AltoHardware              _machine;
 
 public:
-  Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, bool tridentBoard, bool orbitBoard);
+  Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, const AltoBoards& boards);
 
   ~Alto();
 

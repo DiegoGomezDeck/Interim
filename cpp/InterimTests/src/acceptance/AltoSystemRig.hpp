@@ -6,6 +6,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "input/InputDevices.hpp"
 #include "memory/MainMemory.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoSystem.hpp"
 
@@ -22,7 +23,7 @@ private:
   AltoHardware                        _machine;
 
 public:
-  AltoSystemRig(const AltoSystem* system, bool tridentBoard);
+  AltoSystemRig(const AltoSystem* system, const AltoBoards& boards);
 
   AltoSystemRig(const AltoSystemRig&) = delete;
 

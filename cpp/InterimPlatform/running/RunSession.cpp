@@ -2,11 +2,12 @@
 
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
+#include "system/AltoBoards.hpp"
 
 
 RunSession::RunSession(const Run& run, const PROMImages* proms, const std::string& restricted, InterimSessionHost* host) :
   _packs(run, restricted),
-  _session(proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard(), run.printsOnDover(), host)
+  _session(proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), AltoBoards(run.hasTridentBoard(), run.printsOnDover()), host)
 {
   _packs.loadInto(&_session);
 }

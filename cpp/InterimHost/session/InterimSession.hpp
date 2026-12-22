@@ -23,6 +23,7 @@
 #include "session/RealTimePacer.hpp"
 #include "session/SpeedMeter.hpp"
 #include "system/Alto.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoSystem.hpp"
 
 #include <string>
@@ -51,7 +52,7 @@ private:
   void showHaltOnce(bool wasHalted);
 
 public:
-  InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, bool tridentBoard, bool orbitBoard, InterimSessionHost* host);
+  InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, const AltoBoards& boards, InterimSessionHost* host);
 
   InterimSession(const InterimSession&) = delete;
 

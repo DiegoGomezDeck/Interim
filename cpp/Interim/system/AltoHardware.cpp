@@ -3,7 +3,7 @@
 #include "microcode/Task.hpp"
 
 
-AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, bool tridentBoard, bool orbitBoard) :
+AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, const AltoBoards& boards) :
   _mainMemory(mainMemory),
   _processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch),
   _partFunctions(_processor.priorityEncoder()),
@@ -29,14 +29,13 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _jumperedROSCable(),
   _orbitController(&_scheduler, _processor.priorityEncoder(), &_rosAdapter),
   _orbitFunctions(&_orbitController),
-  _tridentBoard(tridentBoard),
-  _orbitBoard(orbitBoard)
+  _boards(boards)
 {
   connectDevices();
-  if (_tridentBoard) {
+  if (_boards.hasTrident()) {
     connectTridentBoard();
   }
-  if (_orbitBoard) {
+  if (_boards.hasOrbit()) {
     connectOrbitBoard();
   }
 }
@@ -105,11 +104,11 @@ void AltoHardware::loadPack(DiskUnit unit, DiskPack* pack) {
 }
 
 bool AltoHardware::hasTridentBoard() const {
-  return _tridentBoard;
+  return _boards.hasTrident();
 }
 
 bool AltoHardware::hasOrbitBoard() const {
-  return _orbitBoard;
+  return _boards.hasOrbit();
 }
 
 void AltoHardware::loadTridentPack(int drive, DiskPack* pack) {

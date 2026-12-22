@@ -25,6 +25,7 @@
 #include "session/PrintTray.hpp"
 #include "session/SystemName.hpp"
 #include "system/Alto.hpp"
+#include "system/AltoBoards.hpp"
 #include "timing/AltoTiming.hpp"
 
 #include <memory>
@@ -233,7 +234,7 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqualWithAccuracy(interim.cycles(), EXECUTIVE_CYCLES, PACER_ROUNDING_CYCLES);
   const PROMImageFiles proms(InterimBundle::promFolder());
   DiskPackFile         pack(run.drive0In(InterimBundle::restrictedFolder()));
-  Alto                 alto(&proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), AltoHardware::DEFAULT_HOST_ADDRESS, run.hasTridentBoard(), run.printsOnDover());
+  Alto                 alto(&proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards(run.hasTridentBoard(), run.printsOnDover()));
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.run((int) interim.cycles());
   const FrameBufferScreen core(&alto.frameBuffer());

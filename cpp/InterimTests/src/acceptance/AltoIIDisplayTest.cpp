@@ -7,8 +7,6 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
-#include "fakes/OrbitBoard.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
@@ -18,6 +16,7 @@
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
 #include "system/Alto.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
@@ -50,7 +49,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const ALFont         gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
-  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   SteadyClock          clock;
   CycleProgress        progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
   alto.loadPack(DiskUnit::DP0, &pack);

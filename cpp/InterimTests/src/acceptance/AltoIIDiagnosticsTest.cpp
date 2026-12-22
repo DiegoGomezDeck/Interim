@@ -7,12 +7,12 @@
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/WrittenMicrocode.hpp"
 #include "display/FrameBuffer.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "input/AltoKey.hpp"
 #include "input/MouseButton.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
+#include "system/AltoBoards.hpp"
 
 #include <filesystem>
 #include <string>
@@ -35,7 +35,7 @@ TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from di
   const int           holdSCycle      = 208000000;
   const int           statisticsCycle = 218000000;
   const ALFont        gacha10         = ALFontFile::read(AltoFonts::gacha10());
-  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), statisticsCycle, TridentBoard::NONE);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), statisticsCycle, AltoBoards::none());
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::O, AltoKey::O, AltoKey::T, AltoKey::F, AltoKey::R, AltoKey::O, AltoKey::M, AltoKey::SPACE,
                                 AltoKey::D, AltoKey::M, AltoKey::T, AltoKey::PERIOD, AltoKey::B, AltoKey::O, AltoKey::O, AltoKey::T, AltoKey::RETURN });
   run.runUntil(holdSCycle);
@@ -68,7 +68,7 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
   const int           errorsTop    = 136;
   const int           errorsBottom = 290;
   const ALFont        gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), onePassCycle, TridentBoard::NONE);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), onePassCycle, AltoBoards::none());
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::M, AltoKey::A, AltoKey::D, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
   run.runUntil(noPassCycle);
   CHECK(ScreenText(run.frameBuffer(), gacha12).shows("MAD error summary Alto 42#, 0 passes"));
@@ -86,7 +86,7 @@ TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive 
 TEST_CASE("MADTEST, the Xerox Microcode Alto Diagnostic, typed at the Executive of diag.dsk from microcycle 75000000, finds by 400000000 that the Alto II XM dispatches from the old ACSOURCE PROM, the 2KCTL.U3 of its 2K control board (CM-54), and says so in Gacha12 under its error summary: \"ACSOURCE ROM is old\", where with ACSOURCE.NEW, the Alto I DP14 that ContrAlto 2 loads, it says \"ACSOURCE ROM is new\"; written to build/InterimTests/madtest-acsource.png" * doctest::skip(WITHOUT_DIAG) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const int           acsourceCycle = 400000000;
   const ALFont        gacha12       = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), acsourceCycle, TridentBoard::NONE);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), acsourceCycle, AltoBoards::none());
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::M, AltoKey::A, AltoKey::D, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
   run.runUntil(acsourceCycle);
   const std::string png = run.writeScreen("madtest-acsource.png");
@@ -117,7 +117,7 @@ TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag
   const int           menuY                    = 72;
   const int           listETX                  = 330;
   const ALFont        sysFont                  = ALFontFile::read(AltoFonts::diExSysFont());
-  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle, TridentBoard::NONE);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle, AltoBoards::none());
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::D, AltoKey::I, AltoKey::E, AltoKey::X, AltoKey::RETURN });
   run.typeAt(keepWritingDisabledCycle, { AltoKey::SPACE });
   run.runUntil(pointAtDoTestCycle);
@@ -143,7 +143,7 @@ TEST_CASE("BFSTest, the Xerox Basic File System test, typed at the Executive of 
   const int           passesCycle  = 460000000;
   const int           verdictCycle = 1000000000;
   const ALFont        gacha10      = ALFontFile::read(AltoFonts::gacha10());
-  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle, TridentBoard::NONE);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle, AltoBoards::none());
   run.typeAt(EXECUTIVE_CYCLE, { AltoKey::B, AltoKey::F, AltoKey::S, AltoKey::T, AltoKey::E, AltoKey::S, AltoKey::T, AltoKey::RETURN });
   run.typeAt(useDP0Cycle, { AltoKey::Y });
   run.typeAt(noEraseCycle, { AltoKey::N });

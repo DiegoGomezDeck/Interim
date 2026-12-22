@@ -12,6 +12,7 @@
 #include "input/MouseHand.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "system/AltoBoards.hpp"
 
 #include <memory>
 #include <string>
@@ -34,7 +35,7 @@ private:
   void playSchedules();
 
 public:
-  AltoIIDiagnosticRun(const std::string& diskPath, long long cycles, bool tridentBoard);
+  AltoIIDiagnosticRun(const std::string& diskPath, long long cycles, const AltoBoards& boards);
 
   void loadTridentPack(int drive, DiskPack* pack);
 

@@ -8,8 +8,6 @@
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
-#include "fakes/OrbitBoard.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "screen/ALFont.hpp"
@@ -17,6 +15,7 @@
 #include "screen/ScreenText.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "system/Alto.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
 #include <string>
@@ -70,8 +69,8 @@ TEST_CASE("Alto II XM booting xmsmall.dsk with the real PROMs, saved to a snapsh
   const OneKRAMConfiguration controlRAM;
   DiskPackFile               savedPack(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile               restoredPack(AltoIIDisks::path("xmsmall.dsk"));
-  Alto                       saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
-  Alto                       restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
+  Alto                       saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
+  Alto                       restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   saved.loadPack(DiskUnit::DP0, &savedPack);
   restored.loadPack(DiskUnit::DP0, &restoredPack);
   saved.run(savedCycles);

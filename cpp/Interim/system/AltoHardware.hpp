@@ -40,6 +40,7 @@
 #include "orbit/OrbitFunctions.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "system/AltoBoards.hpp"
 #include "timing/CycleClock.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
@@ -76,8 +77,7 @@ private:
   JumperedROSCable          _jumperedROSCable;
   OrbitController           _orbitController;
   OrbitFunctions            _orbitFunctions;
-  const bool                _tridentBoard;
-  const bool                _orbitBoard;
+  const AltoBoards          _boards;
 
   void connectDevices();
 
@@ -88,7 +88,7 @@ private:
 public:
   static const int DEFAULT_HOST_ADDRESS = 042;
 
-  AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, bool tridentBoard, bool orbitBoard);
+  AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, const AltoBoards& boards);
 
   const Processor& processor() const;
 

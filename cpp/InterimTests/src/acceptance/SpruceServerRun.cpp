@@ -6,9 +6,8 @@
 #include "acceptance/InterimOutputs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
-#include "fakes/OrbitBoard.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
 
@@ -28,7 +27,7 @@ SpruceServerRun::SpruceServerRun(int cycles) :
   _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
   _pack1(AltoIIDisks::goodDiabloPath(SPRUCE_SERVER_1)),
   _pack2(AltoIIDisks::goodDiabloPath(SPRUCE_SERVER_2)),
-  _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::CONNECTED),
+  _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::withOrbit()),
   _mouseHand(_alto.devices()->mouse()),
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),

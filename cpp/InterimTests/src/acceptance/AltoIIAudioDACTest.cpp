@@ -5,12 +5,12 @@
 #include "acceptance/AltoSystemRig.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
 #include "words/Word16.hpp"
@@ -95,7 +95,7 @@ TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177
   const int     totalCycles = bootCycles + soundCycles;
   DiskPackFile  pack(AltoIIDisks::path("xmsmall.dsk"));
   AudioSinkSpy  sink;
-  AltoSystemRig rig(&ALTO_II_XM, TridentBoard::NONE);
+  AltoSystemRig rig(&ALTO_II_XM, AltoBoards::none());
   AltoHardware& alto        = *rig.machine();
   SteadyClock   clock;
   CycleProgress progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);

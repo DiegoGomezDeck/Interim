@@ -10,9 +10,9 @@
 
 static const AltoIIXMSystem ALTO_II_XM;
 
-AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, long long cycles, bool tridentBoard) :
+AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, long long cycles, const AltoBoards& boards) :
   _pack(diskPath),
-  _rig(&ALTO_II_XM, tridentBoard),
+  _rig(&ALTO_II_XM, boards),
   _mouseHand(_rig.devices()->mouse()),
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
