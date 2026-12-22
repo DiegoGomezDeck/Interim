@@ -1,5 +1,7 @@
 #include "TridentPackFile.hpp"
 
+#include "files/GzipFile.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 
@@ -9,7 +11,11 @@ TridentPackFile::TridentPackFile(const std::string& path) :
   _headersAndLabels((size_t) _geometry.sectorCount() * HEADER_AND_LABEL_BYTES, 0),
   _data((size_t) _geometry.sectorCount())
 {
-  readImage(path);
+  GzipFile image(path);
+  if (!image.isOpen()) {
+    throw std::runtime_error("no Trident pack image file " + path);
+  }
+  readImage(&image, path);
 }
 
 TridentPackFile::TridentPackFile(const PackGeometry& geometry) :
@@ -33,32 +39,26 @@ bool TridentPackFile::endsWith(const std::string& path, const std::string& exten
   return path.size() >= extension.size() && path.compare(path.size() - extension.size(), extension.size(), extension) == 0;
 }
 
-void TridentPackFile::readImage(const std::string& path) {
-  gzFile image = gzopen(path.c_str(), "rb");
-  if (image == NULL) {
-    throw std::runtime_error("no Trident pack image file " + path);
-  }
-  gzbuffer(image, READ_BUFFER_BYTES);
+void TridentPackFile::readImage(ByteSource* image, const std::string& name) {
   std::vector<unsigned char> bytes(SECTOR_BYTES);
   size_t                     read = 0;
-  for (int sector = 0; sector < _geometry.sectorCount() && gzread(image, bytes.data(), SECTOR_BYTES) == SECTOR_BYTES; sector++) {
+  for (int sector = 0; sector < _geometry.sectorCount() && image->read(bytes.data(), SECTOR_BYTES) == SECTOR_BYTES; sector++) {
     readSector(sector, bytes);
     read += SECTOR_BYTES;
   }
   read += bytesLeftIn(image);
-  gzclose(image);
   if (read != imageBytes(_geometry)) {
-    throw std::runtime_error("Trident pack image " + path + " holds " + std::to_string(read) + " bytes, not the " + std::to_string(imageBytes(_geometry)) +
+    throw std::runtime_error("Trident pack image " + name + " holds " + std::to_string(read) + " bytes, not the " + std::to_string(imageBytes(_geometry)) +
                              " of its geometry");
   }
 }
 
-size_t TridentPackFile::bytesLeftIn(gzFile image) {
+size_t TridentPackFile::bytesLeftIn(ByteSource* image) {
   std::vector<unsigned char> bytes(SECTOR_BYTES);
   size_t                     left = 0;
-  int                        read = 0;
-  while ((read = gzread(image, bytes.data(), SECTOR_BYTES)) > 0) {
-    left += (size_t) read;
+  size_t                     read = 0;
+  while ((read = image->read(bytes.data(), SECTOR_BYTES)) > 0) {
+    left += read;
   }
   return left;
 }
@@ -109,14 +109,21 @@ void TridentPackFile::write(int cylinder, int head, int sector, DiskRecord recor
   storeWord(&data, (size_t) (WORD_BYTES * word), value);
 }
 
+std::vector<unsigned char> TridentPackFile::imageOf(int sector) const {
+  std::vector<unsigned char>        image(SECTOR_BYTES, 0);
+  const std::vector<unsigned char>& data = _data[(size_t) sector];
+  const auto                        held = _headersAndLabels.begin() + (long) sector * HEADER_AND_LABEL_BYTES;
+  std::copy(held, held + HEADER_AND_LABEL_BYTES, image.begin() + SKIPPED_BYTES);
+  std::copy(data.begin(), data.end(), image.begin() + SKIPPED_BYTES + HEADER_AND_LABEL_BYTES);
+  return image;
+}
+
 std::vector<unsigned char> TridentPackFile::bytes() const {
-  std::vector<unsigned char> image(imageBytes(_geometry), 0);
+  std::vector<unsigned char> image;
+  image.reserve(imageBytes(_geometry));
   for (int sector = 0; sector < _geometry.sectorCount(); sector++) {
-    const size_t headerAndLabel = (size_t) sector * SECTOR_BYTES + SKIPPED_BYTES;
-    const size_t held           = (size_t) sector * HEADER_AND_LABEL_BYTES;
-    std::copy(_headersAndLabels.begin() + (long) held, _headersAndLabels.begin() + (long) (held + HEADER_AND_LABEL_BYTES), image.begin() + (long) headerAndLabel);
-    const std::vector<unsigned char>& data = _data[(size_t) sector];
-    std::copy(data.begin(), data.end(), image.begin() + (long) (headerAndLabel + HEADER_AND_LABEL_BYTES));
+    const std::vector<unsigned char> bytes = imageOf(sector);
+    image.insert(image.end(), bytes.begin(), bytes.end());
   }
   return image;
 }

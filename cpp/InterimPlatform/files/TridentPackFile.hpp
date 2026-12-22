@@ -4,12 +4,12 @@
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
+#include "files/ByteSource.hpp"
 #include "trident/TridentDrive.hpp"
 
 #include <stddef.h>
 #include <string>
 #include <vector>
-#include <zlib.h>
 
 
 class TridentPackFile : public DiskPack {
@@ -21,7 +21,6 @@ private:
   static const int HEADER_AND_LABEL_BYTES = HEADER_BYTES + LABEL_BYTES;
   static const int DATA_BYTES             = WORD_BYTES * TridentDrive::DATA_WORDS;
   static const int SECTOR_BYTES           = SKIPPED_BYTES + HEADER_AND_LABEL_BYTES + DATA_BYTES;
-  static const int READ_BUFFER_BYTES      = 1 << 20;
 
   PackGeometry                            _geometry;
   std::vector<unsigned char>              _headersAndLabels;
@@ -39,11 +38,13 @@ private:
 
   static void storeWord(std::vector<unsigned char>* bytes, size_t low, unsigned short value);
 
-  static size_t bytesLeftIn(gzFile image);
+  static size_t bytesLeftIn(ByteSource* image);
 
-  void readImage(const std::string& path);
+  void readImage(ByteSource* image, const std::string& name);
 
   void readSector(int sector, const std::vector<unsigned char>& bytes);
+
+  std::vector<unsigned char> imageOf(int sector) const;
 
   size_t headerAndLabelOffset(int sector, DiskRecord record, int word) const;
 
