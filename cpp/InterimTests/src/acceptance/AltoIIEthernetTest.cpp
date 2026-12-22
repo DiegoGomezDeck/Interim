@@ -422,4 +422,69 @@ TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packe
   CHECK(((bootServer.received()[0] == fromFirst && bootServer.received()[1] == fromSecond) || (bootServer.received()[0] == fromSecond && bootServer.received()[1] == fromFirst)));
 }
 
+class CableOutcome {
+public:
+  const std::vector<unsigned short>              firstMemory;
+  const std::vector<unsigned short>              secondMemory;
+  const std::vector<std::vector<unsigned short>> received;
+
+  CableOutcome(const std::vector<unsigned short>& firstMemoryAtTheEnd, const std::vector<unsigned short>& secondMemoryAtTheEnd, const std::vector<std::vector<unsigned short>>& receivedByTheServer) :
+    firstMemory(firstMemoryAtTheEnd),
+    secondMemory(secondMemoryAtTheEnd),
+    received(receivedByTheServer)
+  {
+  }
+};
+
+static const size_t MAIN_MEMORY_WORDS = 0200000;
+
+static void cycleInTurns(AltoIIOnEthernet* first, AltoIIOnEthernet* second, bool firstTakesTheFirstTurn) {
+  if (firstTakesTheFirstTurn) {
+    first->cycle();
+    second->cycle();
+  } else {
+    second->cycle();
+    first->cycle();
+  }
+}
+
+static CableOutcome collideTakingTurns(bool firstTakesTheFirstTurn) {
+  const unsigned short mark          = 0135246;
+  const int            firstAddress  = 042;
+  const int            secondAddress = 046;
+  const int            dataWords     = 64;
+  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  EthernetHub          hub;
+  EthernetStationFake  bootServer(&hub);
+  AltoIIOnEthernet     first(&proms, &hub, firstAddress);
+  AltoIIOnEthernet     second(&proms, &hub, secondAddress);
+  BreathOfLifeProgram  packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
+  packetToSend.data(CONSTANTS, std::vector<unsigned short>((size_t) dataWords, mark));
+  BreathOfLifeProgram  program      = sendingFromItsHostAddress(packetToSend.words());
+  hub.plug(bootServer.port());
+  hub.plug(first.port());
+  hub.plug(second.port());
+  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
+    cycleInTurns(&first, &second, firstTakesTheFirstTurn);
+    bootServer.cycle();
+    hub.cycle();
+  }
+  bootServer.send(program.words());
+  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
+    cycleInTurns(&first, &second, firstTakesTheFirstTurn);
+    bootServer.cycle();
+    hub.cycle();
+  }
+  return CableOutcome(readMemory(first.memory(), 0, MAIN_MEMORY_WORDS), readMemory(second.memory(), 0, MAIN_MEMORY_WORDS), bootServer.received());
+}
+
+TEST_CASE("Two Alto IIs on an EthernetHub that take turns of one microcycle end the same whichever takes the first turn: both Ethernet-boot from one packet, collide and retransmit, and their memories and the packets the boot server receives are the same, word for word, in either order, so a room's cable lane is a reference whatever the order of its machines (rooms plan C2, Kent review D3)" * doctest::skip(WITHOUT_PROMS)) {
+  const CableOutcome firstFirst  = collideTakingTurns(true);
+  const CableOutcome secondFirst = collideTakingTurns(false);
+  REQUIRE(firstFirst.received.size() == 2);
+  CHECK(firstFirst.firstMemory == secondFirst.firstMemory);
+  CHECK(firstFirst.secondMemory == secondFirst.secondMemory);
+  CHECK(firstFirst.received == secondFirst.received);
+}
+
 TEST_SUITE_END();
