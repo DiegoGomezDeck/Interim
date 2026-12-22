@@ -323,43 +323,47 @@ void EthernetController::blockEther() {
 }
 
 void EthernetController::saveTo(SnapshotWriter* writer) const {
-  writer->writeInt(_hostAddress);
+  writer->writeInt("hostAddress", _hostAddress);
+  writer->openSection("packet transceiver");
   _packetTransceiver.saveTo(writer);
-  writer->writeInt((int) _inputState);
-  writer->writeBool(_inGone);
-  writer->writeBool(_outGone);
-  writer->writeInt(_iocmd);
-  writer->writeBool(_outputBusy);
-  writer->writeBool(_inputBusy);
-  writer->writeBool(_countdownWakeup);
-  writer->writeBool(_endOfTransmission);
-  writer->writeBool(_deferring);
-  writer->writeBool(_transmitting);
-  writer->writeBool(_checksumTransmitted);
-  writer->writeBool(_collision);
-  writer->writeBool(_dataLate);
-  writer->writeBool(_writeLatchFull);
-  writer->writeWord(_writeLatch);
-  writer->writeFIFO(_fifo);
+  writer->closeSection();
+  writer->writeInt("inputState", (int) _inputState);
+  writer->writeBool("INGONE", _inGone);
+  writer->writeBool("OUTGONE", _outGone);
+  writer->writeInt("IOCMD", _iocmd);
+  writer->writeBool("outputBusy", _outputBusy);
+  writer->writeBool("inputBusy", _inputBusy);
+  writer->writeBool("countdownWakeup", _countdownWakeup);
+  writer->writeBool("endOfTransmission", _endOfTransmission);
+  writer->writeBool("deferring", _deferring);
+  writer->writeBool("transmitting", _transmitting);
+  writer->writeBool("checksumTransmitted", _checksumTransmitted);
+  writer->writeBool("collision", _collision);
+  writer->writeBool("dataLate", _dataLate);
+  writer->writeBool("writeLatchFull", _writeLatchFull);
+  writer->writeWord("writeLatch", _writeLatch);
+  writer->writeFIFO("FIFO", _fifo);
 }
 
 void EthernetController::restoreFrom(SnapshotReader* reader) {
-  _hostAddress         = reader->readInt();
+  _hostAddress         = reader->readInt("hostAddress", _hostAddress);
+  reader->openSection("packet transceiver");
   _packetTransceiver.restoreFrom(reader);
-  _inputState          = (EthernetInputState) reader->readInt();
-  _inGone              = reader->readBool();
-  _outGone             = reader->readBool();
-  _iocmd               = reader->readInt();
-  _outputBusy          = reader->readBool();
-  _inputBusy           = reader->readBool();
-  _countdownWakeup     = reader->readBool();
-  _endOfTransmission   = reader->readBool();
-  _deferring           = reader->readBool();
-  _transmitting        = reader->readBool();
-  _checksumTransmitted = reader->readBool();
-  _collision           = reader->readBool();
-  _dataLate            = reader->readBool();
-  _writeLatchFull      = reader->readBool();
-  _writeLatch          = reader->readWord();
-  reader->readFIFO(&_fifo);
+  reader->closeSection();
+  _inputState          = (EthernetInputState) reader->readInt("inputState", (int) _inputState);
+  _inGone              = reader->readBool("INGONE", _inGone);
+  _outGone             = reader->readBool("OUTGONE", _outGone);
+  _iocmd               = reader->readInt("IOCMD", _iocmd);
+  _outputBusy          = reader->readBool("outputBusy", _outputBusy);
+  _inputBusy           = reader->readBool("inputBusy", _inputBusy);
+  _countdownWakeup     = reader->readBool("countdownWakeup", _countdownWakeup);
+  _endOfTransmission   = reader->readBool("endOfTransmission", _endOfTransmission);
+  _deferring           = reader->readBool("deferring", _deferring);
+  _transmitting        = reader->readBool("transmitting", _transmitting);
+  _checksumTransmitted = reader->readBool("checksumTransmitted", _checksumTransmitted);
+  _collision           = reader->readBool("collision", _collision);
+  _dataLate            = reader->readBool("dataLate", _dataLate);
+  _writeLatchFull      = reader->readBool("writeLatchFull", _writeLatchFull);
+  _writeLatch          = reader->readWord("writeLatch", _writeLatch);
+  reader->readFIFO("FIFO", &_fifo);
 }

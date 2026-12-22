@@ -43,15 +43,19 @@ void EthernetPacket::copyFrom(const EthernetPacket& packet) {
 }
 
 void EthernetPacket::saveTo(SnapshotWriter* writer) const {
-  writer->writeInt(_length);
+  writer->writeInt("length", _length);
+  writer->openBlock("words");
   for (int index = 0; index < _length; index++) {
-    writer->writeWord(_words[index]);
+    writer->appendWord(_words[index]);
   }
+  writer->closeBlock();
 }
 
 void EthernetPacket::restoreFrom(SnapshotReader* reader) {
-  _length = reader->readInt();
+  _length = reader->readInt("length", _length);
+  reader->openBlock("words", _length);
   for (int index = 0; index < _length; index++) {
-    _words[index] = reader->readWord();
+    _words[index] = reader->nextWord(_words[index]);
   }
+  reader->closeBlock();
 }

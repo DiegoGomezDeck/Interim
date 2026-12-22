@@ -76,15 +76,23 @@ void PacketTransceiver::wordArrived() {
 }
 
 void PacketTransceiver::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("outgoing packet");
   _outgoingPacket.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("incoming packet");
   _incomingPacket.saveTo(writer);
-  writer->writeInt(_incomingWord);
-  writer->writeBool(_carrier);
+  writer->closeSection();
+  writer->writeInt("incomingWord", _incomingWord);
+  writer->writeBool("carrier", _carrier);
 }
 
 void PacketTransceiver::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("outgoing packet");
   _outgoingPacket.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("incoming packet");
   _incomingPacket.restoreFrom(reader);
-  _incomingWord = reader->readInt();
-  _carrier      = reader->readBool();
+  reader->closeSection();
+  _incomingWord = reader->readInt("incomingWord", _incomingWord);
+  _carrier      = reader->readBool("carrier", _carrier);
 }
