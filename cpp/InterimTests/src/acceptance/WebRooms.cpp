@@ -2,15 +2,14 @@
 
 #include "RoomJSON.hpp"
 #include "RunCommand.hpp"
+#include "acceptance/CommittedRuns.hpp"
 #include "files/RunFolderFiles.hpp"
 
-#include <filesystem>
 #include <stdexcept>
 
 
 Room WebRooms::room(const std::string& file) {
-  const std::filesystem::path webFolder = std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "Emscripten" / "InterimAppEmscripten" / "html";
-  const RunFolderFiles        roomFolder((webFolder / "rooms").string());
+  const RunFolderFiles roomFolder(CommittedRuns::roomFolder());
   return RoomJSON::read(file, roomFolder.text(file));
 }
 

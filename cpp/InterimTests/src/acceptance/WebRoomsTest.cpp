@@ -4,19 +4,15 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
+#include "acceptance/CommittedRuns.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 
-#include <filesystem>
 #include <string>
 #include <vector>
 
 
 TEST_SUITE_BEGIN("acceptance");
-
-static std::filesystem::path webFolder() {
-  return std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "Emscripten" / "InterimAppEmscripten" / "html";
-}
 
 TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM side by side (rooms plan, decision D1)") {
   const Room room = WebRooms::room("music-xmsmall.json");
@@ -85,7 +81,7 @@ TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file 
 }
 
 TEST_CASE("Every web room is a room file that RoomJSON reads") {
-  const RunFolderFiles           roomFolder((webFolder() / "rooms").string());
+  const RunFolderFiles           roomFolder(CommittedRuns::roomFolder());
   const std::vector<std::string> fileNames = roomFolder.fileNames();
   REQUIRE(fileNames.size() > 0);
   for (size_t index = 0; index < fileNames.size(); index++) {
@@ -95,7 +91,7 @@ TEST_CASE("Every web room is a room file that RoomJSON reads") {
 }
 
 TEST_CASE("Every web room says in its help what to do with it") {
-  const RunFolderFiles           roomFolder((webFolder() / "rooms").string());
+  const RunFolderFiles           roomFolder(CommittedRuns::roomFolder());
   const std::vector<std::string> fileNames = roomFolder.fileNames();
   for (size_t index = 0; index < fileNames.size(); index++) {
     INFO(fileNames[index]);

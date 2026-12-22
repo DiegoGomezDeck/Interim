@@ -2,11 +2,11 @@
 
 #include "RunCatalogue.hpp"
 #include "RunJSON.hpp"
+#include "acceptance/CommittedRuns.hpp"
 #include "files/RunFolderFiles.hpp"
 
 #include <algorithm>
 #include <cctype>
-#include <filesystem>
 #include <map>
 #include <set>
 #include <string>
@@ -15,12 +15,8 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static std::string webRunFolder() {
-  return (std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "Emscripten" / "InterimAppEmscripten" / "html" / "runs").string();
-}
-
 TEST_CASE("RunCatalogue reads every run the web launcher offers, with no problem") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   CHECK(catalogue.size() > 0);
   for (size_t index = 0; index < catalogue.problems().size(); index++) {
@@ -34,7 +30,7 @@ static bool isJSONFile(const std::string& fileName) {
 }
 
 TEST_CASE("RunJSON reads every JSON file of the web's runs folder into a Run, each named after its file") {
-  const RunFolderFiles           folder(webRunFolder());
+  const RunFolderFiles           folder(CommittedRuns::runFolder());
   const std::vector<std::string> fileNames = folder.fileNames();
   int                            read      = 0;
   for (size_t index = 0; index < fileNames.size(); index++) {
@@ -51,7 +47,7 @@ static const std::string EXECUTIVE_HELP = "Executive: `?` lists the files and, a
 
 TEST_CASE("Every web run that boots into the Alto Executive ends its help with the Executive's commands (Executive User's Guide, version 11), and the runs that boot elsewhere do not: bravox boots straight into Bravo X, animation, animbkup and music boot the 1975 OS, whose command processor is the file command, with no Name.~ commands") {
   const std::set<std::string> elsewhere = {"bravox.json", "animation.json", "animbkup.json", "music.json"};
-  const RunFolderFiles        folder(webRunFolder());
+  const RunFolderFiles        folder(CommittedRuns::runFolder());
   const RunCatalogue          catalogue(&folder);
   size_t                      found     = 0;
   for (int index = 0; index < catalogue.size(); index++) {
@@ -71,7 +67,7 @@ TEST_CASE("Every web run that boots into the Alto Executive ends its help with t
 }
 
 TEST_CASE("RunCatalogue features some of the web's runs, not all, so the iOS app's list starts on a few") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   int                  featured = 0;
   for (int index = 0; index < catalogue.size(); index++) {
@@ -84,7 +80,7 @@ TEST_CASE("RunCatalogue features some of the web's runs, not all, so the iOS app
 }
 
 TEST_CASE("RunCatalogue reads the web's xmsmall run as the iOS app boots it: the Executive and Smalltalk-76 from xmsmall.dsk on the 1K control RAM") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   bool                 found = false;
   for (int index = 0; index < catalogue.size(); index++) {
@@ -101,7 +97,7 @@ TEST_CASE("RunCatalogue reads the web's xmsmall run as the iOS app boots it: the
 }
 
 TEST_CASE("RunCatalogue reads the web's gateway run as the Mesa Alto Gateway needs it: an Alto II XM with the 3K control RAM, whose Ethernet host address 1 is the one its parameter file gives, booting gateway.dsk44, not featured") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   bool                 found = false;
   for (int index = 0; index < catalogue.size(); index++) {
@@ -120,7 +116,7 @@ TEST_CASE("RunCatalogue reads the web's gateway run as the Mesa Alto Gateway nee
 }
 
 TEST_CASE("RunCatalogue reads the web's cable run as the iOS app plugs it into its Ethernet cable: the diagnostics pack, which has FTP, on the UDP cable with no host address of its own, so each device proposes one, not featured") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   bool                 found = false;
   for (int index = 0; index < catalogue.size(); index++) {
@@ -195,7 +191,7 @@ static std::vector<std::string> textsOf(const std::vector<RunCommand>& commands)
 }
 
 TEST_CASE("The web runs whose help names the commands that start their program give them as commands, each between backticks in the help, without the backquote, Shift+LF, that ends a Smalltalk-72 line to run it, and the other runs give none") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   for (int index = 0; index < catalogue.size(); index++) {
     const Run&                     run      = catalogue.run(index);
@@ -241,7 +237,7 @@ static std::vector<std::string> lowerCaseLabelsAfter(const std::vector<RunComman
 }
 
 TEST_CASE("The web runs whose commands are a list of programs give them in the alphabetical order of their labels, ignoring case, after the steps that install what the programs need") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   size_t               found = 0;
   for (int index = 0; index < catalogue.size(); index++) {
@@ -268,7 +264,7 @@ static std::vector<size_t> helpPositionsOf(const Run& run) {
 }
 
 TEST_CASE("The help of the program-list runs names their commands in the order of the commands, but alto-boots, whose help names its games apart from its tools") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   size_t               found = 0;
   for (int index = 0; index < catalogue.size(); index++) {
@@ -291,7 +287,7 @@ static const std::map<std::string, std::vector<std::string>> TRIDENT_DRIVES = {
 };
 
 TEST_CASE("The web runs for the Trident have a Trident board, with spruce-server.dsk300 for Spruce, a blank T-80 and a blank T-300 for IFS.dsk's TFU, ivy.dsk300 for the file server Ivy, and no other run has one (Trident plan step 12)") {
-  const RunFolderFiles folder(webRunFolder());
+  const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   size_t               found = 0;
   for (int index = 0; index < catalogue.size(); index++) {

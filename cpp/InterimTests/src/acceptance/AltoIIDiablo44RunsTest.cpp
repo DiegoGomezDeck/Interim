@@ -3,6 +3,7 @@
 #include "RunCatalogue.hpp"
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/CommittedRuns.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
@@ -30,10 +31,6 @@ TEST_SUITE_BEGIN("acceptance");
 
 static std::string restrictedFolder() {
   return InterimResources::folder() + "/restricted";
-}
-
-static std::string webRunFolder() {
-  return (std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "Emscripten" / "InterimAppEmscripten" / "html" / "runs").string();
 }
 
 static bool isDiablo44Pack(const std::string& pack) {
@@ -75,7 +72,7 @@ TEST_CASE("Every web run that boots a Diablo 44 pack, alto-boots, diablo44-blank
   const int             bannerBottom = 120;
   const ALFont          gacha10      = ALFontFile::read(AltoFonts::gacha10());
   const ALFont          gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  const RunFolderFiles  folder(webRunFolder());
+  const RunFolderFiles  folder(CommittedRuns::runFolder());
   const RunCatalogue    catalogue(&folder);
   std::set<std::string> booted;
   for (int index = 0; index < catalogue.size(); index++) {
