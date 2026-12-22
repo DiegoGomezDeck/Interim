@@ -57,13 +57,21 @@ std::vector<std::string> Resources::promFiles() const {
   return files;
 }
 
-bool Resources::bootXMSMALL() const {
+bool Resources::hasTheAltoIIPROMs() const {
   for (const std::string& prom : promFiles()) {
     if (!has(prom)) {
       return false;
     }
   }
-  return has(XMSMALL);
+  return true;
+}
+
+bool Resources::bootXMSMALL() const {
+  return hasTheAltoIIPROMs() && has(XMSMALL);
+}
+
+bool Resources::runSpruce() const {
+  return hasTheAltoIIPROMs() && has(SPRUCE_SERVER) && has(SPRUCE_SERVER_T300);
 }
 
 bool Resources::bootTheAltoI() const {

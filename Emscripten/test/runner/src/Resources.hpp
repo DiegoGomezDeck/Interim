@@ -23,6 +23,8 @@ private:
 
   std::vector<std::string> promFiles() const;
 
+  bool hasTheAltoIIPROMs() const;
+
   static bool exists(const std::string& file);
 
   static std::vector<std::string> altoIPROMs();
@@ -39,6 +41,8 @@ public:
   bool bootXMSMALL() const;
 
   bool bootTheAltoI() const;
+
+  bool runSpruce() const;
 
   std::vector<std::string> unitTestFiles() const;
 

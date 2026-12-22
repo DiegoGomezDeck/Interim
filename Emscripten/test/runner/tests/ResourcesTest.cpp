@@ -61,3 +61,16 @@ TEST_CASE("Resources has what boots the Alto I with its 36 PROMs, ACSOURCE.NEW a
   resources.write("restricted/contralto2/Disks/music.dsk", "pack");
   CHECK(Resources(resources.path()).bootTheAltoI());
 }
+
+TEST_CASE("Resources has what runs Spruce only with the Alto II XM PROMs, spruce-server.dsk and spruce-server.dsk300") {
+  const TemporaryFolder resources;
+  addAltoIIPROMsAndXMSMALL(resources);
+  resources.makeFolder("restricted/disks/diablo/good");
+  resources.makeFolder("restricted/disks/trident");
+  resources.write("restricted/disks/diablo/good/spruce-server.dsk", "pack");
+  CHECK_FALSE(Resources(resources.path()).runSpruce());
+  resources.write("restricted/disks/trident/spruce-server.dsk300", "pack");
+  CHECK(Resources(resources.path()).runSpruce());
+  std::remove(resources.file("restricted/contralto2/ROM/AltoII/U55").c_str());
+  CHECK_FALSE(Resources(resources.path()).runSpruce());
+}
