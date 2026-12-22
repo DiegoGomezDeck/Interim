@@ -6,6 +6,7 @@
 #include "fakes/MillisClockFake.hpp"
 #include "room/CableLane.hpp"
 #include "screen/ALFont.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
 #include <memory>
 #include <string>
@@ -23,10 +24,14 @@ private:
 
   static std::vector<std::unique_ptr<CabledStation>> stationsOf(const Room& room);
 
+  static std::vector<std::unique_ptr<CabledStation>> stationsOf(const Room& room, const RoomSnapshot& snapshot);
+
   static std::vector<CycledMachine*> machinesOf(const std::vector<std::unique_ptr<CabledStation>>& stations);
 
 public:
   explicit CabledRoomRun(const Room& room);
+
+  CabledRoomRun(const Room& room, const RoomSnapshot& snapshot);
 
   CabledRoomRun(const CabledRoomRun&) = delete;
 
@@ -39,6 +44,8 @@ public:
   void runFor(long long cycles);
 
   void runUntilShown(CabledStation* station, const ALFont& font, const std::string& text, long long maxCycles);
+
+  RoomSnapshot snapshot();
 
 };
 

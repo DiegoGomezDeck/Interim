@@ -16,6 +16,13 @@ CabledStation::CabledStation(const Run& run) :
 {
 }
 
+CabledStation::CabledStation(const Run& run, const MachineSnapshot& snapshot) :
+  _host(),
+  _proms(AltoPROMs::of(SystemName::named(run.systemName()))),
+  _session(run, &_proms, snapshot, &_host)
+{
+}
+
 InterimSession* CabledStation::session() {
   return _session.session();
 }
@@ -44,6 +51,10 @@ void CabledStation::click(MouseButton button) {
 
 const DiskPackFile& CabledStation::pack() const {
   return *_session.pack(DiskUnit::DP0);
+}
+
+MachineSnapshot CabledStation::snapshot() const {
+  return _session.snapshot();
 }
 
 const FrameBuffer& CabledStation::frameBuffer() {

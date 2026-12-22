@@ -4,9 +4,12 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
-#include "acceptance/ScreenArea.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
+#include "acceptance/ScreenArea.hpp"
 #include "acceptance/WebRooms.hpp"
+#include "display/FrameBuffer.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
 #include <string>
 
@@ -25,15 +28,19 @@ static const ScreenArea SIGHTED_KLINGON          = { 312, 556, 11, 15 };
 static const ScreenArea MESSAGE_FROM_THE_TERRAN  = { 138, 274, 80, 10 };
 static const ScreenArea MESSAGE_FROM_THE_KLINGON = { 144, 274, 80, 10 };
 
+static void runUntilBothShipsAreInSight(CabledRoomRun* roomRun) {
+  roomRun->runUntil(EXECUTIVE_CYCLE);
+  roomRun->station(0).type("Trek/B\r");
+  roomRun->runFor(TERRAN_ALONE_CYCLES);
+  roomRun->station(1).type("Trek/KB\r");
+  roomRun->runFor(SIGHTED_CYCLES);
+}
+
 TEST_CASE("The web's network-trek room puts two Alto IIs on allgames.dsk on the room's cable as stations 101 and 102: Trek/B on 101 and Trek/KB on 102 start a Terran and a Klingon in the stellar system Sol of one galaxy, each short range scan shows both ships, and the message typed on each one reaches the other's communications area, ink for ink; written to build/InterimTests/network-trek-101.png and network-trek-102.png (Documentation for Trek 2.1, Starting the Game, Communications)" * doctest::skip(WITHOUT_ALLGAMES_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   CabledRoomRun  roomRun(WebRooms::twoStationsOnTheCable("network-trek.json"));
   CabledStation& terran  = roomRun.station(0);
   CabledStation& klingon = roomRun.station(1);
-  roomRun.runUntil(EXECUTIVE_CYCLE);
-  terran.type("Trek/B\r");
-  roomRun.runFor(TERRAN_ALONE_CYCLES);
-  klingon.type("Trek/KB\r");
-  roomRun.runFor(SIGHTED_CYCLES);
+  runUntilBothShipsAreInSight(&roomRun);
   const std::string terranShip  = terran.ink(OWN_TERRAN);
   const std::string klingonShip = klingon.ink(OWN_KLINGON);
   CHECK(terranShip.find('.') != std::string::npos);
@@ -52,6 +59,36 @@ TEST_CASE("The web's network-trek room puts two Alto IIs on allgames.dsk on the 
   INFO(terranScreen);
   INFO(klingonScreen);
   CHECK(terran.ink(MESSAGE_FROM_THE_KLINGON) == hello);
+}
+
+static void sayHello(CabledRoomRun* roomRun) {
+  roomRun->station(0).type("Hello\r");
+  roomRun->runFor(MESSAGE_CYCLES);
+  roomRun->station(1).type("Hello\r");
+  roomRun->runFor(MESSAGE_CYCLES);
+}
+
+static void checkTheSame(CabledStation* saved, CabledStation* opened) {
+  const ScreenArea screen = { 0, 0, FrameBuffer::WIDTH, FrameBuffer::HEIGHT };
+  CHECK(opened->session()->cycles() == saved->session()->cycles());
+  CHECK(SnapshotCopy::savesTheSame(*opened->session(), *saved->session()));
+  CHECK((opened->ink(screen) == saved->ink(screen)));
+  CHECK((opened->pack().bytes() == saved->pack().bytes()));
+}
+
+TEST_CASE("The web's network-trek room, saved with the Terran and the Klingon in sight of each other and opened from the bytes in a new room, goes on as the one saved: after a message each way both Altos have the same state, screen and pack in one room as in the other" * doctest::skip(WITHOUT_ALLGAMES_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+  const Room    room = WebRooms::room("network-trek.json");
+  CabledRoomRun saved(room);
+  runUntilBothShipsAreInSight(&saved);
+  const RoomSnapshot snapshot(saved.snapshot().bytes());
+  CabledRoomRun      opened(room, snapshot);
+  CHECK(opened.station(0).ink(SIGHTED_KLINGON) == saved.station(1).ink(OWN_KLINGON));
+  CHECK(opened.station(1).ink(SIGHTED_TERRAN) == saved.station(0).ink(OWN_TERRAN));
+  sayHello(&saved);
+  sayHello(&opened);
+  CHECK(opened.station(0).ink(MESSAGE_FROM_THE_KLINGON) == opened.station(1).ink(MESSAGE_FROM_THE_TERRAN));
+  checkTheSame(&saved.station(0), &opened.station(0));
+  checkTheSame(&saved.station(1), &opened.station(1));
 }
 
 TEST_SUITE_END();

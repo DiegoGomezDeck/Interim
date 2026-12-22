@@ -11,6 +11,7 @@
 #include "input/MouseButton.hpp"
 #include "running/RunSession.hpp"
 #include "session/InterimSession.hpp"
+#include "snapshots/MachineSnapshot.hpp"
 
 #include <string>
 
@@ -23,6 +24,8 @@ private:
 
 public:
   explicit CabledStation(const Run& run);
+
+  CabledStation(const Run& run, const MachineSnapshot& snapshot);
 
   CabledStation(const CabledStation&) = delete;
 
@@ -41,6 +44,8 @@ public:
   void click(MouseButton button);
 
   const DiskPackFile& pack() const;
+
+  MachineSnapshot snapshot() const;
 
   const FrameBuffer& frameBuffer();
 

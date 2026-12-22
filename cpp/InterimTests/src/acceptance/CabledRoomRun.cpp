@@ -20,6 +20,21 @@ std::vector<std::unique_ptr<CabledStation>> CabledRoomRun::stationsOf(const Room
   return stations;
 }
 
+CabledRoomRun::CabledRoomRun(const Room& room, const RoomSnapshot& snapshot) :
+  _stations(stationsOf(room, snapshot)),
+  _clock(),
+  _lane(machinesOf(_stations), &_clock)
+{
+}
+
+std::vector<std::unique_ptr<CabledStation>> CabledRoomRun::stationsOf(const Room& room, const RoomSnapshot& snapshot) {
+  std::vector<std::unique_ptr<CabledStation>> stations;
+  for (const MachineSnapshot& machine : snapshot.machinesFor(room)) {
+    stations.push_back(std::make_unique<CabledStation>(room.machine((int) stations.size()).run(), machine));
+  }
+  return stations;
+}
+
 std::vector<CycledMachine*> CabledRoomRun::machinesOf(const std::vector<std::unique_ptr<CabledStation>>& stations) {
   std::vector<CycledMachine*> machines;
   for (const std::unique_ptr<CabledStation>& station : stations) {
@@ -51,4 +66,13 @@ void CabledRoomRun::runUntilShown(CabledStation* station, const ALFont& font, co
   }
   INFO("no \"" << text << "\" on the screen after " << maxCycles << " microcycles");
   REQUIRE(screen.shows(text));
+}
+
+RoomSnapshot CabledRoomRun::snapshot() {
+  std::vector<MachineSnapshot> machines;
+  _lane.awaitSilence();
+  for (const std::unique_ptr<CabledStation>& station : _stations) {
+    machines.push_back(station->snapshot());
+  }
+  return RoomSnapshot(machines);
 }

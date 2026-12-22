@@ -57,6 +57,10 @@ C++ unit tests of Interim (`cpp/Interim`), of the runs every host shares (`cpp/I
   through (manual 7.2, 7.3). `AltoIIActivityTest` boots xmsmall.dsk with every task's functions and the pack decorated by
   the activity counters (`cpp/Interim/activity/`) and checks, with `AltoIIHashes`, that the processor's state at every
   cycle and the memory are those of the same boot undecorated, and that every cycle is counted once.
+  `RoomTrekTest` also saves the network-trek room with both ships in sight, opens the snapshot's bytes in a new room and
+  checks that both rooms go on the same (state, screen and pack of each Alto). `SnapshotNamesTest` (`src/snapshot/`)
+  lists every name an Alto saves in a snapshot: the names are part of the files people keep, so adding one is an edit of
+  that list, and a field that changes its shape goes on being read by its old name.
 - `src/acceptance/WebRunsTest.cpp`: `RunCatalogue` reads every run of `resources/runs/`.
 - `src/acceptance/AltoFileListingDisksTest.cpp`: lists the files of xmsmall.dsk and games.dsk as `./dsk-ls.sh` does
   (`AltoFileListing` over `cpp/Interim/filesystem/`), skipped when the packs are absent.
