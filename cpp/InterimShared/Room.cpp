@@ -130,6 +130,17 @@ bool Room::includes(const std::vector<std::string>& packs, const std::string& pa
   return false;
 }
 
+std::vector<NamedSnapshot> Room::snapshotsIn(const std::string& restricted, const ResourceFiles* files) const {
+  std::vector<NamedSnapshot> there;
+  for (int index = 0; index < SharedConversions::toInt(_snapshots.size()); index++) {
+    const NamedSnapshot& snapshot = _snapshots[SharedConversions::toIndex(index)];
+    if (RestrictedPath::isIn(restricted, snapshot.file(), files)) {
+      there.push_back(snapshot);
+    }
+  }
+  return there;
+}
+
 bool Room::isAvailableIn(const std::string& restricted, const ResourceFiles* files) const {
   return missingPacksIn(restricted, files).empty();
 }

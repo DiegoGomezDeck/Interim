@@ -66,6 +66,8 @@ public:
 
   std::vector<std::string> missingPacksIn(const std::string& restricted, const ResourceFiles* files) const;
 
+  std::vector<NamedSnapshot> snapshotsIn(const std::string& restricted, const ResourceFiles* files) const;
+
   bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;
 
 };

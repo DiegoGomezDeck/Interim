@@ -141,3 +141,29 @@ TEST_CASE("Room with the snapshots of a run is the same room, which names them")
   CHECK_FALSE(room.machine(0).isOnTheRoomCable());
   CHECK(alone.snapshots().empty());
 }
+
+static Room threeSnapshots() {
+  return RoomJSON::read("room.json", "{\"snapshots\": [{\"label\": \"One\", \"file\": \"snapshots/one.snapshot\"}, {\"label\": \"Two\", \"file\": \"snapshots/two.snapshot\"}, "
+                                     "{\"label\": \"Three\", \"file\": \"snapshots/three.snapshot\"}], \"machines\": [{\"label\": \"Alto\", " + SMALLTALK + "]}");
+}
+
+TEST_CASE("Room offers, in its order, the snapshots that are in the restricted resources, and none of those that are not, as in a clone of the repository") {
+  const Room        room = threeSnapshots();
+  ResourceFilesFake files;
+  CHECK(room.snapshotsIn("/app/restricted", &files).empty());
+  files.add("/app/restricted/snapshots/three.snapshot");
+  files.add("/app/restricted/snapshots/one.snapshot");
+  const std::vector<NamedSnapshot> offered = room.snapshotsIn("/app/restricted", &files);
+  REQUIRE(offered.size() == 2);
+  CHECK(offered[0].label() == "One");
+  CHECK(offered[1].label() == "Three");
+}
+
+TEST_CASE("Room is available by its packs alone: a snapshot that is there does not make up for a missing pack, nor a missing snapshot take from it") {
+  const Room        room = threeSnapshots();
+  ResourceFilesFake files;
+  files.add("/app/restricted/snapshots/one.snapshot");
+  CHECK_FALSE(room.isAvailableIn("/app/restricted", &files));
+  files.add("/app/restricted/contralto2/Disks/xmsmall.dsk");
+  CHECK(room.isAvailableIn("/app/restricted", &files));
+}
