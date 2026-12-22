@@ -8,6 +8,7 @@
 #include "snapshot/Snapshot.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <memory>
 
@@ -32,30 +33,17 @@ TEST_CASE("InputChanges is empty until a host adds a change") {
   CHECK(!changes.isEmpty());
 }
 
-TEST_CASE("InputChanges tells whether its first change is a mouse button's, not a key's or a keyset key's") {
+TEST_CASE("InputChanges holds the next change back 2 fields after a key's, and 6 after a mouse button's or a keyset key's") {
   InputDevices devices;
   InputChanges changes;
   changes.addKey(AltoKey::A, true);
   changes.addMouseButton(MouseButton::RED, true);
   changes.addKeysetKey(KeysetKey::KEY_4, true);
-  CHECK(!changes.isFirstMouseButton());
+  CHECK(changes.firstHoldCycles() == 2 * AltoTiming::FIELD_CYCLES);
   changes.applyFirstTo(&devices);
-  CHECK(changes.isFirstMouseButton());
+  CHECK(changes.firstHoldCycles() == 6 * AltoTiming::FIELD_CYCLES);
   changes.applyFirstTo(&devices);
-  CHECK(!changes.isFirstMouseButton());
-}
-
-TEST_CASE("InputChanges tells whether its first change is a keyset key's, not a key's or a mouse button's") {
-  InputDevices devices;
-  InputChanges changes;
-  changes.addKey(AltoKey::A, true);
-  changes.addKeysetKey(KeysetKey::KEY_4, true);
-  changes.addMouseButton(MouseButton::RED, true);
-  CHECK(!changes.isFirstKeysetKey());
-  changes.applyFirstTo(&devices);
-  CHECK(changes.isFirstKeysetKey());
-  changes.applyFirstTo(&devices);
-  CHECK(!changes.isFirstKeysetKey());
+  CHECK(changes.firstHoldCycles() == 6 * AltoTiming::FIELD_CYCLES);
 }
 
 TEST_CASE("InputChanges applies its first change to the InputDevices and then drops it: a key down, a key up, a mouse button and a keyset key, each in the order added") {
@@ -125,8 +113,7 @@ TEST_CASE("InputChanges restored from a snapshot holds the changes it was saved 
   restoredDevices.keyDown(AltoKey::Q);
   while (!saved.isEmpty()) {
     REQUIRE(!restored.isEmpty());
-    CHECK(restored.isFirstMouseButton() == saved.isFirstMouseButton());
-    CHECK(restored.isFirstKeysetKey() == saved.isFirstKeysetKey());
+    CHECK(restored.firstHoldCycles() == saved.firstHoldCycles());
     saved.applyFirstTo(&savedDevices);
     restored.applyFirstTo(&restoredDevices);
     CHECK(readsAlike(restoredDevices, savedDevices));

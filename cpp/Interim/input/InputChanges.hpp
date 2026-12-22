@@ -8,12 +8,16 @@
 #include "input/MouseButton.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "timing/AltoTiming.hpp"
 #include "words/RingIndex.hpp"
 
 
 class InputChanges {
 public:
-  static const int CAPACITY = 64;
+  static const int       CAPACITY                 = 64;
+  static const long long KEY_HOLD_CYCLES          = 2 * AltoTiming::FIELD_CYCLES;
+  static const long long MOUSE_BUTTON_HOLD_CYCLES = 6 * AltoTiming::FIELD_CYCLES;
+  static const long long KEYSET_KEY_HOLD_CYCLES   = 6 * AltoTiming::FIELD_CYCLES;
 
 private:
   static const int CHANGE_WORDS = 3;
@@ -44,9 +48,7 @@ public:
 
   bool isFull() const;
 
-  bool isFirstMouseButton() const;
-
-  bool isFirstKeysetKey() const;
+  long long firstHoldCycles() const;
 
   void addKey(AltoKey key, bool down);
 

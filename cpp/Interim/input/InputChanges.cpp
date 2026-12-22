@@ -16,12 +16,12 @@ bool InputChanges::isFull() const {
   return _ring.isFull();
 }
 
-bool InputChanges::isFirstMouseButton() const {
-  return _kinds[_ring.firstSlot()] == InputChangeKind::MOUSE_BUTTON;
-}
-
-bool InputChanges::isFirstKeysetKey() const {
-  return _kinds[_ring.firstSlot()] == InputChangeKind::KEYSET_KEY;
+long long InputChanges::firstHoldCycles() const {
+  const InputChangeKind kind = _kinds[_ring.firstSlot()];
+  if (kind == InputChangeKind::MOUSE_BUTTON) {
+    return MOUSE_BUTTON_HOLD_CYCLES;
+  }
+  return kind == InputChangeKind::KEYSET_KEY ? KEYSET_KEY_HOLD_CYCLES : KEY_HOLD_CYCLES;
 }
 
 int InputChanges::addSlot(InputChangeKind kind, bool down) {
@@ -74,11 +74,9 @@ void InputChanges::applyFirstTo(InputDevices* devices) {
   const InputChangeKind kind = _kinds[_ring.firstSlot()];
   if (kind == InputChangeKind::KEY) {
     applyKeyTo(devices);
-  }
-  if (kind == InputChangeKind::MOUSE_BUTTON) {
+  } else if (kind == InputChangeKind::MOUSE_BUTTON) {
     applyMouseButtonTo(devices);
-  }
-  if (kind == InputChangeKind::KEYSET_KEY) {
+  } else {
     applyKeysetKeyTo(devices);
   }
   _ring.removeFirst();

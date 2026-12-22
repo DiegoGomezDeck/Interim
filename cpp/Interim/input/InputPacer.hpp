@@ -9,21 +9,17 @@
 #include "input/MouseButton.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/AltoTiming.hpp"
 
 
 class InputPacer {
 private:
-  static const long long HOLD_FIELDS              = 2;
-  static const long long MOUSE_BUTTON_HOLD_FIELDS = 6;
-  static const long long KEYSET_KEY_HOLD_FIELDS   = 6;
-  static const int       MOUSE_BUTTONS            = 3;
-  static const int       KEYSET_KEYS              = 5;
+  static const int MOUSE_BUTTONS = 3;
+  static const int KEYSET_KEYS   = 5;
 
 public:
-  static const long long HOLD_CYCLES              = HOLD_FIELDS * AltoTiming::FIELD_CYCLES;
-  static const long long MOUSE_BUTTON_HOLD_CYCLES = MOUSE_BUTTON_HOLD_FIELDS * AltoTiming::FIELD_CYCLES;
-  static const long long KEYSET_KEY_HOLD_CYCLES   = KEYSET_KEY_HOLD_FIELDS * AltoTiming::FIELD_CYCLES;
+  static const long long HOLD_CYCLES              = InputChanges::KEY_HOLD_CYCLES;
+  static const long long MOUSE_BUTTON_HOLD_CYCLES = InputChanges::MOUSE_BUTTON_HOLD_CYCLES;
+  static const long long KEYSET_KEY_HOLD_CYCLES   = InputChanges::KEYSET_KEY_HOLD_CYCLES;
 
 private:
   InputDevices* const _devices;
@@ -35,8 +31,6 @@ private:
   bool                _keysetKeysDown[KEYSET_KEYS];
 
   bool isHolding() const;
-
-  long long firstChangeHoldCycles() const;
 
   void applyFirstChange();
 
