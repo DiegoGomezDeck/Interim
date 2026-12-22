@@ -33,14 +33,6 @@ int DisplayTaskFunctions::executeF2(const MicroInstruction& instruction, unsigne
   return definesF2(instruction.f2()) ? executeDefinedF2(instruction, bus) : NO_MODIFIER;
 }
 
-bool DisplayTaskFunctions::definesF2(SpecialFunction2 f2) const {
-  return false;
-}
-
-int DisplayTaskFunctions::executeDefinedF2(const MicroInstruction& instruction, unsigned short bus) {
-  return NO_MODIFIER;
-}
-
 bool DisplayTaskFunctions::replacesLoadR(const MicroInstruction& instruction) const {
   return false;
 }
