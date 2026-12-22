@@ -23,6 +23,37 @@ Interim boots the Alto OS and its Executive from Diablo packs and runs:
 The web page and the iPad and iPhone app offer the same runs, one Alto each, and the same rooms, several Altos at once
 (see [Hosts](#hosts)); only the run on the UDP cable, `cable-diag`, is not on the web.
 
+## First steps
+
+The repository has no ROMs, disks or pictures: a fresh clone builds, but has nothing to boot until step 1. Run from the
+repository root, in this order:
+
+1. `./fetch-resources.sh` downloads the PROMs and the disk packs and builds the packs that no site has whole. It needs
+   git, curl, unzip and a C compiler (on a Mac, the Xcode command line tools), and a few GB of disk.
+2. `./build-ivy-pack.sh`, only for the mail room, `network-mail`: it makes the pack of its mail server from the disks of
+   step 1, with clang++ and make. Every other room and run works without it.
+3. Then the web page, the iPad and iPhone app, or both:
+   - **Web:** `CONTAINER_RUNTIME=docker ./build-wasm.sh MODE=release` (without the variable it needs `em++`), then
+     `./serve-wasm.sh`, which needs Python 3, and open `http://127.0.0.1:8000/`. A pack built while it serves needs
+     it started again.
+   - **iPad and iPhone:** open `iOS/Interim.xcodeproj` in Xcode, choose a simulator or a device and Run (for a device,
+     name your team first: see [iOS/README.md](iOS/README.md), Build). The app bundles the packs as it is built, so
+     build it again after steps 1 or 2.
+4. Choose a room or a run. Its help or description tells what to type: the Altos boot to the Executive and wait.
+
+### Pictures you will not have
+
+The screenshots on the cards and three background images show Xerox software or belong to others, so they are not in
+git, and no script downloads them. Without them a card says No screenshot, and the page around the Alto keeps its plain
+color; all the rest works. To have them, save your own in `resources/restricted/`, which `./fetch-resources.sh` keeps:
+
+- `screenshots/<name>.png`, as the `screenshot` of the run or room file says: the Screenshot button of `alto.html`
+  saves the one of a run. `./serve-wasm.sh` lists them as it starts, so start it again.
+- `backgrounds/<name>.jpg`, as the `backgroundImage` of the file says; its `backgroundCredit` tells where the image
+  comes from.
+
+The iPad and iPhone app bundles both as it is built.
+
 ## Demos
 
 Each run and room tells in its help or description what to type.
@@ -115,7 +146,7 @@ A run that names no Trident pack or no printer is an Alto without that board.
 
 ## Disk images, ROMs and documents
 
-None are in git (see [resources/README.md](resources/README.md)).
+None are in git (see [resources/README.md](resources/README.md)), nor are the [pictures](#pictures-you-will-not-have).
 
 - `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
   into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
