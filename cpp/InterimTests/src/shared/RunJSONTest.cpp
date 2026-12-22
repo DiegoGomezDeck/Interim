@@ -279,3 +279,9 @@ TEST_CASE("RunJSON refuses a Trident drive that is neither a pack nor null, as i
   CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"trident0\": []}"),
                        "the run x.json says trident0 a list: it names a Trident pack, or null", std::invalid_argument);
 }
+
+TEST_CASE("RunJSON refuses a drive 0 or 1 that is neither a pack nor null, as it refuses such a Trident drive, instead of starting the Alto with no pack") {
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": true}"), "the run x.json says drive0 true: it names the pack of drive 0, or null", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": []}"), "the run x.json says drive0 a list: it names the pack of drive 0, or null", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RunJSON::read("x.json", "{\"drive0\": null, \"drive1\": false}"), "the run x.json says drive1 false: it names the pack of drive 1, or null", std::invalid_argument);
+}

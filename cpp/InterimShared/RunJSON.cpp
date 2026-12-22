@@ -39,8 +39,8 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              choice(owner, run, "controlRAM", ONE_K, THREE_K, ONE_K),
              hostAddress(owner, run),
              choice(owner, run, "ethernet", NO_CABLE, UDP_CABLE, NO_CABLE),
-             run.textOr("drive0", NONE),
-             run.textOr("drive1", NONE),
+             pack(owner, run, "drive0", "the pack of drive 0"),
+             pack(owner, run, "drive1", "the pack of drive 1"),
              flag(owner, run, "featured"),
              printsOnDover(owner, run),
              RunCommandsJSON::read(owner, run),
@@ -105,7 +105,7 @@ std::vector<std::string> RunJSON::tridents(const std::string& owner, const FlatJ
     return tridents;
   }
   for (int drive = 0; drive < TRIDENT_DRIVES; drive++) {
-    tridents.push_back(trident(owner, run, TRIDENT + std::to_string(drive)));
+    tridents.push_back(pack(owner, run, TRIDENT + std::to_string(drive), "a Trident pack"));
   }
   return tridents;
 }
@@ -119,9 +119,9 @@ bool RunJSON::hasTridentDrive(const FlatJSONObject& run) {
   return false;
 }
 
-std::string RunJSON::trident(const std::string& owner, const FlatJSONObject& run, const std::string& key) {
+std::string RunJSON::pack(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& named) {
   if (run.isBoolean(key) || run.isList(key)) {
-    throw std::invalid_argument(owner + " says " + key + " " + run.said(key) + ": it names a Trident pack, or null");
+    throw std::invalid_argument(owner + " says " + key + " " + run.said(key) + ": it names " + named + ", or null");
   }
   return run.textOr(key, NONE);
 }

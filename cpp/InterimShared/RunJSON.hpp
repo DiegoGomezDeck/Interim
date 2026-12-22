@@ -39,7 +39,7 @@ private:
 
   static bool hasTridentDrive(const FlatJSONObject& run);
 
-  static std::string trident(const std::string& owner, const FlatJSONObject& run, const std::string& key);
+  static std::string pack(const std::string& owner, const FlatJSONObject& run, const std::string& key, const std::string& named);
 
   static std::string quoted(const std::string& text);
 
