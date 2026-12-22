@@ -50,6 +50,7 @@ them run at once; a click or a tap on one gives it the keyboard, the mouse and t
 | `network-chat` | Two Altos in conversation with Chat | yes |
 | `network-teleswat` | Swat, the debugger, on one Alto debugs the other | yes |
 | `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |
+| `network-mail` | Alan writes to Adele with Laurel, through an IFS file server (needs `./build-ivy-pack.sh`) | yes |
 | `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
 ## Emulated hardware
@@ -85,7 +86,7 @@ A run that names no Trident pack or no printer is an Alto without that board.
 | [`cpp/InterimPlatform`](cpp/InterimPlatform/README.md) | File Adapters and platform code the hosts and tests share |
 | [`cpp/InterimHost`](cpp/InterimHost/README.md) | Native C++ every host shares: sessions, rooms, input pacing, activity, panel layout |
 | [`cpp/InterimTests`](cpp/InterimTests/README.md) | doctest unit and acceptance tests, from the command line or Xcode |
-| `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`) |
+| `cpp/InterimTools` | Native tools (`dsk-ls`, `alto-run`, `room-operator`) |
 | [`Emscripten`](Emscripten/README.md) | The web host, and the run and room files every host reads |
 | [`iOS`](iOS/README.md) | The iPad and iPhone app |
 | `java/InterimSDK` | The core and the shared runs converted to Java by Babel (`com.consultar.interim`, `com.consultar.interim.shared`) |
@@ -169,6 +170,9 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   packets of the other stations on it come in, a line for each: `sent to 0 from 101, type 1000, 13 words`. Only one
   station per machine can bind port 42424, and ContrAlto drops what comes from its own IP, so a ContrAlto to talk to
   runs on another machine. Give each Alto on the cable its own `hostAddress`.
+- `./build-ivy-pack.sh` builds `disks/trident/ivy.dsk300` in the restricted resources, the pack of the IFS file and mail
+  server of the room `network-mail`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
+  screen, typed at by the scripts of `tools/ivy-pack/`. It takes about 10 minutes, once.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web launcher's
   `runs/index.json` and `rooms/index.json`.

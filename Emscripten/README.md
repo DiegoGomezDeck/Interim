@@ -307,6 +307,7 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 | `bravox.json` | Alto II XM | 1K | `disks/diablo/good/bravox.dsk` | Bravo X starts by itself |
 | `spruce-server-trident.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server.dsk`, Trident 0 `disks/trident/spruce-server.dsk300` | `spruce`: Spruce Server 11.2 shows its banner and goes back to the Executive, as on ContrAlto 2 |
 | `ifs-trident.json`, `trident-blank.json` | Alto II XM | 1K | `disks/diablo/good/IFS.dsk`, Trident 0 a blank T-80 or a blank T-300 | `tfu certify 1` and `ok`, `tfu erase` and `ok`, `tfu directory` |
+| `ivy.json` | Alto II XM | 1K | `disks/diablo/good/IFS.dsk`, Trident 0 `disks/trident/ivy.dsk300`, which `./build-ivy-pack.sh` builds | `SetTime/mz` with a date of 1984, then `IFS`: the file and mail server Ivy, host 3 |
 | `spruce-server-two-packs.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server-1.dsk`, drive 1 `spruce-server-2.dsk` | |
 | `spruce-print.json`, `orbittest.json` | Alto II XM | 1K | `disks/diablo/good/spruce-server-1.dsk`, drive 1 `spruce-server-2.dsk`; `"printer": "dover"`: the Orbit board and a Dover | `Spruce print align.press`; `orbittest`, then a test number |
 | `johnsson-3kramtest.json` | Alto II XM | 1K | `disks/diablo/good/Johnsson-3KRamTest-DP0.dsk`, drive 1 `Johnsson-3KRamTest-DP1.dsk`, converted together from the CHM copydisks of one file system | |
@@ -376,6 +377,7 @@ problem shown under the grid, as a run's.
 ```
 http://127.0.0.1:8000/room.html?room=rooms/music-xmsmall.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
+http://127.0.0.1:8000/room.html?room=rooms/network-mail.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/network-names.json
 http://127.0.0.1:8000/room.html?room=rooms/network-print.json
@@ -409,6 +411,10 @@ station 102, on the cable: `Empress` sends it a memo, and its Dover's 2 sheets s
 `network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
 the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
 as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
+`network-mail.json` puts the Gateway, the IFS file server Ivy (the run `ivy`), host 3, and two Alto IIs on the
+non-programmers' disk, Alan's and Adele's, on the cable: Alan writes to Adele with Laurel, Ivy keeps the message and
+Adele reads it. Laurel 6 speaks to Ivy's own mail server (MTP), not to Grapevine, because the Gateway's directory gives
+the registry `PA` one address, Ivy's mail socket; its description has the steps.
 `music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside
 Smalltalk-76 on an Alto II XM;
 `smalltalks.json` puts Smalltalk-72's Animation System (`animation`) on an Alto I, Smalltalk-76 (`xmsmall`) on an
@@ -420,6 +426,11 @@ pack and waits for the commands of its run's help, typed on it once it is focuse
 again after changing a name, put both files on a copy of `os20.16.empty.dsk`, on the cable of a Gateway in operation
 that already has a directory: the compiler asks the net for the current version, gives the file the next one, and
 without an answer writes nothing.
+
+`./build-ivy-pack.sh` builds `ivy.dsk300`, Ivy's Trident T-300, which no archive has: two scripts in `tools/ivy-pack/`
+type at emulated Altos with no screen what an operator of 1984 typed. TFU certifies a blank pack and IFS makes its file
+system on it; then, from another Alto's Chat, the user System enrols Alan and Adele and starts the mail, name and time
+servers. Run it once, after `./fetch-resources.sh`; it takes about 10 minutes.
 
 `room.html` fetches the room, the runs of its machines, the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView` (`cpp/InterimHost`):

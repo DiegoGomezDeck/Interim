@@ -69,6 +69,21 @@ TEST_CASE("The web's network-names room puts the Mesa Alto Gateway, the host 1 o
   CHECK(room.machine(2).run().hostAddress() == 0102);
 }
 
+TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file server at host 3, Ivy, whose mail server the Gateway's Pup-Network.txt names PA, the registry of Laurel's users, and two Alto IIs on the non-programmers' disk, which has Laurel, as the hosts it names Alan and Adele, on the room's cable") {
+  const Room room = WebRooms::room("network-mail.json");
+  REQUIRE(room.size() == 4);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().file() == "gateway.json");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().file() == "ivy.json");
+  CHECK(room.machine(1).run().hostAddress() == 3);
+  CHECK(room.machine(2).run().file() == "nonprog.json");
+  CHECK(room.machine(2).run().hostAddress() == 0101);
+  CHECK(room.machine(3).run().file() == "nonprog.json");
+  CHECK(room.machine(3).run().hostAddress() == 0102);
+}
+
 TEST_CASE("Every web room is a room file whose machines are runs of the web's catalogue") {
   const RunFolderFiles           runFolder((webFolder() / "runs").string());
   const RunCatalogue             catalogue(&runFolder);

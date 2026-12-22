@@ -48,6 +48,10 @@ library (files, exceptions).
   When the run says `"ethernet": "udp"` it plugs the Alto into the UDP cable on the interface named, or the first that
   broadcasts, through a `PacketTrace`, then says how many cycles it ran. `ConsoleSessionHost` is its
   `InterimSessionHost`: no screen, a line where and why the Alto halted.
+  `RoomOperator` is the `room-operator` command: it runs the Altos of a room with no screen, on one cable, as fast as
+  this machine can, while an `OperatorScript` works at them: each line is a step (Command) performed on the
+  `OperatedRoom`, `run 60000000` cycles, `type 0 IFS\r` at the first Alto, or `save 0 file`, its Trident pack.
+  `HeadlessRoom` is that room running. `./build-ivy-pack.sh` builds the IFS pack with it.
   `RunSession` is a `Run` running: its `InterimSession`, of the run's system, control RAM, host address and Trident
   board, with the run's `RunPacks` in its drives, which outlive it, and the Dover of a run that prints. The host gives the PROMs, where the restricted
   resources are and the `InterimSessionHost`, and may ask for the pack in a Diablo drive, as the web's downloads do; the cable, the displays and the clock stay with it.
