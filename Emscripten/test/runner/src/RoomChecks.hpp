@@ -4,6 +4,7 @@
 #include "App.hpp"
 #include "BrowserTests.hpp"
 #include "CheckList.hpp"
+#include "CommittedFiles.hpp"
 #include "Device.hpp"
 #include "JSON.hpp"
 #include "Report.hpp"
@@ -19,11 +20,14 @@ private:
   static const std::string PRESS_AND_RELEASE_IN_THE_MIDDLE_OF;
   static const std::string BLACK_POINTS_OF;
   static const std::string NO_SUCH_RUN_ROOM;
+  static const std::string SHOWN_RUN;
+  static const std::string RECORD_PASTES_TO_THE_WORKERS;
   static const std::string SCREENS_AND_FRAMES;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
 
-  const BrowserTests& _tests;
-  const Resources     _resources;
+  const BrowserTests&  _tests;
+  const Resources      _resources;
+  const CommittedFiles _runs;
 
   void testRoomPageStartsEveryAltoOfTheRoomInTheOverview(Report& report) const;
 
@@ -41,6 +45,10 @@ private:
 
   void testRoomPageTypesOnTheFocusedAlto(Report& report) const;
 
+  void testRoomPageOffersTheRunOfTheFocusedAlto(Report& report) const;
+
+  void testRoomPageTypesTheCommandOnTheFocusedAltoOnly(Report& report) const;
+
   void testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) const;
 
   Device windowJustAboveTheAlto(int devicePixels) const;
@@ -48,6 +56,16 @@ private:
   static bool areLessThanATenthAboveTheAlto(const JSON& frames);
 
   static bool showWholePixelsCentredInTheirFrames(const JSON& screensAndFrames, int devicePixels);
+
+  static JSON shownRun(const Room& room);
+
+  static bool offersNoRun(const JSON& shown);
+
+  static std::string withoutBackquotes(const std::string& marked);
+
+  static JSON codesOf(const std::string& marked);
+
+  static JSON offerOf(const JSON& run);
 
   static JSON focusOf(const Room& room);
 

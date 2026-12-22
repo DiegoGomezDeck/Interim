@@ -20,26 +20,9 @@ const PAGE_RESOURCES_PATH = '/app/restricted/';
 
 const WEBKIT_PAGE = '/app/webkit.html';
 
-const EXECUTIVE_TIMEOUT_MILLIS = 180000;
-
-const ANSWER_MILLIS = 2000;
-
-const STATUS_TIMEOUT_MILLIS = 5000;
-
 const CONCURRENT_CHECKS = Number(process.env.INTERIM_CONCURRENT_CHECKS) || 4;
 
 const RESOURCES = process.env.INTERIM_RESOURCES || path.join(__dirname, '..', '..', 'resources');
-const ROM_FOLDER = path.join(RESOURCES, 'restricted', 'contralto2', 'ROM');
-const PROMS_FOLDER = path.join(ROM_FOLDER, 'AltoII');
-const PROMS = ['U55', 'U64', 'U65', 'U63', 'U53', 'U60', 'U61', 'U62', 'C0', 'C1', 'C2', 'C3'];
-const DISPATCH_PROMS = ['ACSOURCE.NEW', 'ACSOURCE.OLD'];
-const ALTO_I_PROMS_FOLDER = path.join(ROM_FOLDER, 'AltoI');
-const ALTO_I_PROMS = Array.from({ length: 32 }, (_, prom) => prom.toString(8).padStart(2, '0') + '_23.BIN').concat(['C0_23.BIN', 'C1_23.BIN', 'C2_23.BIN', 'C3_23.BIN']);
-const MUSIC = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'music.dsk');
-const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
-
-const EXECUTIVE_CYCLE = 60000000;
-const ABOVE_PROMPT = { top: 160, bottom: 280 };
 
 function programPage(name) {
   return '<!doctype html><html><head><meta charset="utf-8"></head><body><script src="' + name + '.js"></script></body></html>';
@@ -118,192 +101,6 @@ function startServer() {
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-function watch(page) {
-  const log = { errors: [], console: [], requests: [] };
-  page.on('pageerror', error => log.errors.push(error.message.split('\n')[0]));
-  page.on('request', request => log.requests.push(new URL(request.url()).pathname));
-  page.on('console', message => log.console.push({ type: message.type(), text: message.text(), args: message.args() }));
-  return log;
-}
-
-function promFiles() {
-  return PROMS.map(prom => path.join(PROMS_FOLDER, prom)).concat(DISPATCH_PROMS.map(prom => path.join(ROM_FOLDER, prom)));
-}
-
-function scriptAndArgument(initScript) {
-  return Array.isArray(initScript) ? initScript : [initScript];
-}
-
-function servedRun(run) {
-  return route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(run) });
-}
-
-function contextOptionsOf(device) {
-  const { name, ...options } = device;
-  return options;
-}
-
-const ROOM_PAGE = '/app/room.html';
-
-const MUSIC_XMSMALL_ROOM = '?room=rooms/music-xmsmall.json';
-
-const ROOM_WINDOW = { name: '1280x800 window', viewport: { width: 1280, height: 800 } };
-
-async function openRoom(browser, origin, query = MUSIC_XMSMALL_ROOM, routes = [], initScripts = [], device = ROOM_WINDOW) {
-  const context = await browser.newContext(contextOptionsOf(device));
-  const page = await context.newPage();
-  const log = watch(page);
-  for (const [url, handler] of routes) {
-    await page.route(url, handler);
-  }
-  for (const initScript of initScripts) {
-    await page.addInitScript(...scriptAndArgument(initScript));
-  }
-  await page.goto(origin + ROOM_PAGE + query);
-  await page.waitForFunction(() => window.interimReady === true, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  return { context, page, log };
-}
-
-async function roomStatusOnceSettled(page) {
-  await page.waitForFunction(() => document.getElementById('roomStatus') !== null && !document.getElementById('roomStatus').textContent.startsWith('Fetching') && !document.getElementById('roomStatus').textContent.startsWith('Loading'),
-                             null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  return page.evaluate(() => document.getElementById('roomStatus') === null ? null : document.getElementById('roomStatus').textContent);
-}
-
-function roomScreenBoxes(page) {
-  return page.evaluate(() => Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => {
-    const box = canvas.getBoundingClientRect();
-    return { id: canvas.id, size: canvas.width + 'x' + canvas.height, x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
-  }));
-}
-
-function roomCycles(page) {
-  return page.evaluate(() => Array.from(document.querySelectorAll('#roomScreens canvas')).map((canvas, machine) => Module.roomCycles(machine)));
-}
-
-function roomResourcesPresent() {
-  return altoIResourcesPresent() && resourcesPresent();
-}
-
-function middleOfBox(box) {
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-function blackPointsOf(page, id, rows) {
-  return page.evaluate(([id, top, bottom]) => {
-    const data = document.getElementById(id).getContext('2d').getImageData(0, top, 606, bottom - top).data;
-    let black = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      black += data[i] === 0 ? 1 : 0;
-    }
-    return black;
-  }, [id, rows.top, rows.bottom]);
-}
-
-function shownRoomRun() {
-  const panel  = document.getElementById('roomCommands');
-  const select = document.getElementById('roomCommand');
-  const button = document.getElementById('roomTypeCommand');
-  const help   = document.getElementById('roomHelp');
-  return {
-    description: document.getElementById('roomDescription') === null ? null : document.getElementById('roomDescription').textContent,
-    help:        help === null ? null : help.textContent,
-    helpCodes:   help === null ? [] : Array.from(help.querySelectorAll('code')).map(code => code.textContent),
-    commands:    panel !== null && !panel.hidden,
-    label:       panel === null || document.getElementById('roomCommandLabel').hidden ? null : document.getElementById('roomCommandLabel').textContent,
-    choices:     select === null || select.hidden ? null : Array.from(select.options).map(option => option.textContent),
-    button:      button === null ? null : button.textContent,
-    disabled:    button === null ? null : button.disabled
-  };
-}
-
-function committedRun(file) {
-  return JSON.parse(fs.readFileSync(path.join(buildDir, 'app', 'runs', file), 'utf8'));
-}
-
-function roomRunShown(run) {
-  return { description: run.description, help: run.help.replace(/`/g, ''), helpCodes: (run.help.match(/`[^`]*`/g) || []).map(code => code.slice(1, -1)),
-           commands: true, label: null, choices: run.commands.map(command => command.label), button: 'Type ' + run.commands[0].text, disabled: false };
-}
-
-async function testRoomPageOffersTheRunOfTheFocusedAlto(report, browser, origin) {
-  if (!roomResourcesPresent()) {
-    report.log('SKIP room: the page offers the description, help and commands of the focused Alto\'s run (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
-    return;
-  }
-  const { context, page, log } = await openRoom(browser, origin);
-  await roomStatusOnceSettled(page);
-  const overview = await page.evaluate(shownRoomRun);
-  report.check('room: the overview offers no run\'s description, help or commands', overview.commands === false && overview.description === '' && overview.help === '', JSON.stringify(overview));
-  const boxes = await roomScreenBoxes(page);
-  const second = middleOfBox(boxes[1]);
-  await page.mouse.click(second.x, second.y);
-  const xmsmall = await page.evaluate(shownRoomRun);
-  report.check('room: the focused Alto II offers its run\'s description, its help with the commands in monospace, and its commands to choose from by label with a button Type showing the text of the first, enabled as the room runs, as alto.html does',
-        JSON.stringify(xmsmall) === JSON.stringify(roomRunShown(committedRun('xmsmall.json'))), JSON.stringify(xmsmall));
-  const thumbnail = middleOfBox((await roomScreenBoxes(page))[0]);
-  await page.mouse.click(thumbnail.x, thumbnail.y);
-  const music = await page.evaluate(shownRoomRun);
-  report.check('room: focusing the other Alto offers its run\'s instead', JSON.stringify(music) === JSON.stringify(roomRunShown(committedRun('music.json'))), JSON.stringify(music));
-  await page.selectOption('#roomCommand', { index: 1 });
-  const chosen = await page.evaluate(shownRoomRun);
-  report.check('room: choosing another command shows its text in the button Type', chosen.button === 'Type ' + committedRun('music.json').commands[1].text, JSON.stringify(chosen));
-  await page.click('#roomOverview');
-  const back = await page.evaluate(shownRoomRun);
-  report.check('room: back in the overview the page offers no run\'s commands again', back.commands === false && back.description === '' && back.help === '', JSON.stringify(back));
-  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-function recordPastesToTheWorkers() {
-  window.interimPastes = [];
-  const NativeWorker = window.Worker;
-  let made = 0;
-  window.Worker = class extends NativeWorker {
-    constructor(...options) {
-      super(...options);
-      this.interimIndex = made++;
-    }
-    postMessage(message, ...transfer) {
-      if (message && message.kind === 'paste') {
-        window.interimPastes.push({ worker: this.interimIndex, text: message.text });
-      }
-      return super.postMessage(message, ...transfer);
-    }
-  };
-}
-
-async function testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report, browser, origin) {
-  if (!roomResourcesPresent()) {
-    report.log('SKIP room: the button Type types the command on the focused Alto only (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
-    return;
-  }
-  const listing = Object.assign(committedRun('xmsmall.json'), { commands: [{ label: 'List the files', text: '?' }] });
-  const { context, page, log } = await openRoom(browser, origin, MUSIC_XMSMALL_ROOM, [['**/runs/xmsmall.json', servedRun(listing)]], [recordPastesToTheWorkers]);
-  await roomStatusOnceSettled(page);
-  await page.waitForFunction(cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
-  const second = middleOfBox((await roomScreenBoxes(page))[1]);
-  await page.mouse.click(second.x, second.y);
-  const before = await blackPointsOf(page, 'altoScreen1', ABOVE_PROMPT);
-  await page.click('#roomTypeCommand');
-  await page.waitForTimeout(ANSWER_MILLIS);
-  const after   = await blackPointsOf(page, 'altoScreen1', ABOVE_PROMPT);
-  const pastes  = await page.evaluate(() => window.interimPastes);
-  const focused = await page.evaluate(() => document.activeElement.id);
-  report.check('room: the button Type types the command and RETURN on the focused Alto II only, through its Worker, as a paste, and gives the room back the keyboard: its Executive answers ?',
-        before === 0 && after > 0 && JSON.stringify(pastes) === JSON.stringify([{ worker: 1, text: '?\r' }]) && focused === 'roomScreens', JSON.stringify({ before, after, pastes, focused }));
-  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-function altoIResourcesPresent() {
-  return ALTO_I_PROMS.every(prom => fs.existsSync(path.join(ALTO_I_PROMS_FOLDER, prom))) && fs.existsSync(path.join(ROM_FOLDER, 'ACSOURCE.NEW')) && fs.existsSync(MUSIC);
-}
-
-function resourcesPresent() {
-  return promFiles().every(file => fs.existsSync(file)) && fs.existsSync(XMSMALL);
-}
-
 function launchOptions() {
   return process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {};
 }
@@ -316,8 +113,6 @@ function longChecks(browser, origin) {
 function independentChecks(browser, origin, long) {
   return [
     ...long,
-    report => testRoomPageOffersTheRunOfTheFocusedAlto(report, browser, origin),
-    report => testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report, browser, origin),
   ];
 }
 

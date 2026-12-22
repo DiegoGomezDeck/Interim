@@ -36,10 +36,44 @@ const std::string RoomChecks::SCREENS_AND_FRAMES                 = R"js(() => {
     return { x: box.x - room.x, y: box.y - room.y, width: box.width, height: box.height };
   }) };
 })js";
+const std::string RoomChecks::SHOWN_RUN                          = R"js(() => {
+  const panel  = document.getElementById('roomCommands');
+  const select = document.getElementById('roomCommand');
+  const button = document.getElementById('roomTypeCommand');
+  const help   = document.getElementById('roomHelp');
+  return {
+    description: document.getElementById('roomDescription') === null ? null : document.getElementById('roomDescription').textContent,
+    help:        help === null ? null : help.textContent,
+    helpCodes:   help === null ? [] : Array.from(help.querySelectorAll('code')).map(code => code.textContent),
+    commands:    panel !== null && !panel.hidden,
+    label:       panel === null || document.getElementById('roomCommandLabel').hidden ? null : document.getElementById('roomCommandLabel').textContent,
+    choices:     select === null || select.hidden ? null : Array.from(select.options).map(option => option.textContent),
+    button:      button === null ? null : button.textContent,
+    disabled:    button === null ? null : button.disabled
+  };
+})js";
+const std::string RoomChecks::RECORD_PASTES_TO_THE_WORKERS       = R"js(() => {
+  window.interimPastes = [];
+  const NativeWorker = window.Worker;
+  let made = 0;
+  window.Worker = class extends NativeWorker {
+    constructor(...options) {
+      super(...options);
+      this.interimIndex = made++;
+    }
+    postMessage(message, ...transfer) {
+      if (message && message.kind === 'paste') {
+        window.interimPastes.push({ worker: this.interimIndex, text: message.text });
+      }
+      return super.postMessage(message, ...transfer);
+    }
+  };
+})js";
 
 RoomChecks::RoomChecks(const BrowserTests& tests) :
   _tests(tests),
-  _resources(tests.build().resources())
+  _resources(tests.build().resources()),
+  _runs(tests.build().app("runs"))
 {
 }
 
@@ -52,6 +86,8 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report); });
   checks.add([this](Report& report) { testRoomPageTypesOnTheFocusedAlto(report); });
+  checks.add([this](Report& report) { testRoomPageOffersTheRunOfTheFocusedAlto(report); });
+  checks.add([this](Report& report) { testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report); });
   checks.add([this](Report& report) { testRoomPageRunsTheAltosOnItsCableInOneWorker(report); });
 }
 
@@ -75,6 +111,41 @@ bool RoomChecks::showWholePixelsCentredInTheirFrames(const JSON& screensAndFrame
   return screens.size() == 2 && frames.size() == 2 && std::equal(screens.begin(), screens.end(), frames.begin(), [&](const JSON& screen, const JSON& frame) {
     return screen["width"].asNumber() * devicePixels == 606 * devicePixels && screen["height"].asNumber() * devicePixels == 808 * devicePixels && isCentred(screen, frame, "x", "width") && isCentred(screen, frame, "y", "height");
   });
+}
+
+JSON RoomChecks::shownRun(const Room& room) {
+  return room.page().evaluate(SHOWN_RUN);
+}
+
+bool RoomChecks::offersNoRun(const JSON& shown) {
+  return shown["commands"] == JSON(false) && shown["description"] == JSON("") && shown["help"] == JSON("");
+}
+
+std::string RoomChecks::withoutBackquotes(const std::string& marked) {
+  std::string plain = marked;
+  plain.erase(std::remove(plain.begin(), plain.end(), '`'), plain.end());
+  return plain;
+}
+
+JSON RoomChecks::codesOf(const std::string& marked) {
+  JSON   codes = JSON::array({});
+  size_t open  = marked.find('`');
+  size_t close = marked.find('`', open + 1);
+  while (open != std::string::npos && close != std::string::npos) {
+    codes.add(marked.substr(open + 1, close - open - 1));
+    open  = marked.find('`', close + 1);
+    close = marked.find('`', open + 1);
+  }
+  return codes;
+}
+
+JSON RoomChecks::offerOf(const JSON& run) {
+  const std::string& help    = run["help"].asString();
+  JSON               choices = JSON::array({});
+  for (const JSON& command : run["commands"].items()) {
+    choices.add(command["label"]);
+  }
+  return JSON::object({ { "description", run["description"] }, { "help", withoutBackquotes(help) }, { "helpCodes", codesOf(help) }, { "commands", true }, { "label", JSON() }, { "choices", choices }, { "button", "Type " + run["commands"][0]["text"].asString() }, { "disabled", false } });
 }
 
 JSON RoomChecks::focusOf(const Room& room) {
@@ -264,6 +335,53 @@ void RoomChecks::testRoomPageTypesOnTheFocusedAlto(Report& report) const {
   JSON       shown = JSON::object({ { "before", before } });
   shown.set("after", after);
   report.check("room: a ? typed on the focused Alto II of the room reaches its Executive, which answers on its screen", before == JSON(0) && after.asNumber() > 0, shown.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageOffersTheRunOfTheFocusedAlto(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the page offers the description, help and commands of the focused Alto's run")) {
+    return;
+  }
+  const JSON musicRun = _runs.named("music.json");
+  const Room room(_tests);
+  room.statusOnceSettled();
+  const JSON overview = shownRun(room);
+  report.check("room: the overview offers no run's description, help or commands", offersNoRun(overview), overview.stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  const JSON xmsmall = shownRun(room);
+  report.check("room: the focused Alto II offers its run's description, its help with the commands in monospace, and its commands to choose from by label with a button Type showing the text of the first, enabled as the room runs, as alto.html does",
+               xmsmall == offerOf(_runs.named("xmsmall.json")), xmsmall.stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[0]);
+  const JSON music = shownRun(room);
+  report.check("room: focusing the other Alto offers its run's instead", music == offerOf(musicRun), music.stringify());
+  room.page().selectOption("#roomCommand", 1);
+  const JSON chosen = shownRun(room);
+  report.check("room: choosing another command shows its text in the button Type", chosen["button"] == JSON("Type " + musicRun["commands"][1]["text"].asString()), chosen.stringify());
+  room.page().click("#roomOverview");
+  const JSON back = shownRun(room);
+  report.check("room: back in the overview the page offers no run's commands again", offersNoRun(back), back.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageTypesTheCommandOnTheFocusedAltoOnly(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the button Type types the command on the focused Alto only")) {
+    return;
+  }
+  JSON listing = _runs.named("xmsmall.json");
+  listing.set("commands", JSON::parse(R"json([{"label":"List the files","text":"?"}])json"));
+  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, { { "**/runs/xmsmall.json", App::servedRun(listing) } }, { { RECORD_PASTES_TO_THE_WORKERS, JSON() } });
+  room.statusOnceSettled();
+  room.page().waitedForFunction("cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  const JSON rows   = JSON::array({ "altoScreen1", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
+  const JSON before = room.page().evaluate(BLACK_POINTS_OF, rows);
+  room.page().click("#roomTypeCommand");
+  room.page().waitForTimeout(App::ANSWER_MILLIS);
+  const JSON after   = room.page().evaluate(BLACK_POINTS_OF, rows);
+  const JSON pastes  = room.page().evaluate("() => window.interimPastes");
+  const JSON focused = room.page().evaluate("() => document.activeElement.id");
+  report.check("room: the button Type types the command and RETURN on the focused Alto II only, through its Worker, as a paste, and gives the room back the keyboard: its Executive answers ?",
+               before == JSON(0) && after.asNumber() > 0 && pastes.stringify() == R"json([{"worker":1,"text":"?\r"}])json" && focused == JSON("roomScreens"), JSON::object({ { "before", before }, { "after", after }, { "pastes", pastes }, { "focused", focused } }).stringify());
   room.checkNoPageErrors(report);
 }
 
