@@ -34,7 +34,8 @@ private:
   DiskActivity                                _tridents[TRIDENT_DRIVES];
   AudioActivity                               _audio;
   std::vector<CountingTaskSpecificFunctions*> _countingFunctions;
-  CountingDiskPack*                           _countingPacks[DRIVES];
+  std::vector<CountingDiskPack*>              _countingPacks;
+  bool                                        _isLoaded[DRIVES];
   CountingDiskPack*                           _countingTridentPacks[TRIDENT_DRIVES];
   CountingAudioSink*                          _countingSink;
   long long                                   _frameStartCycles;
@@ -55,7 +56,7 @@ public:
 
   AltoHardwareActivity& operator=(const AltoHardwareActivity&) = delete;
 
-  void loadPack(DiskUnit unit, DiskPack* pack);
+  DiskPack* counting(DiskUnit unit, DiskPack* pack);
 
   void loadTridentPack(int drive, DiskPack* pack);
 

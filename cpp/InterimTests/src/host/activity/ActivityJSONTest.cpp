@@ -52,7 +52,7 @@ TEST_CASE("ActivityJSON writes the halt, a moving Nova PC in octal and a loaded 
   AltoHardwareRig                     rig(&microcode);
   AltoHardware                        alto   = rig.alto();
   AltoHardwareActivity                activity(&alto);
-  activity.loadPack(DiskUnit::DP1, &pack);
+  alto.loadPack(DiskUnit::DP1, activity.counting(DiskUnit::DP1, &pack));
   alto.run(CYCLES);
   alto.loadableRegisters().loadR(novaPC, pc);
   const std::string json = ActivityJSON::of(activity, HALTED);

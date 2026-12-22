@@ -3,6 +3,8 @@
 #include "activity/AltoHardwareActivity.hpp"
 #include "activity/DiabloLights.hpp"
 #include "audio/AudioDAC.hpp"
+#include "disk/DiskPack.hpp"
+#include "disk/DiskRecord.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/PackGeometry.hpp"
 #include "fakes/AltoHardwareRig.hpp"
@@ -81,18 +83,32 @@ TEST_CASE("AltoHardwareActivity shows the emulator's MPC, the address of its nex
   CHECK(activity.emulatorMPC() == alto.processor().mpc(Task::EMULATOR));
 }
 
-TEST_CASE("AltoHardwareActivity loads a pack into the Alto through a counter, so the drive's lights show it loaded and where its heads are; a drive with no pack shows none") {
+TEST_CASE("AltoHardwareActivity counts the pack the Alto loads into a drive, so the drive's lights show it loaded and where its heads are; a drive with no pack shows none") {
   const NOPMicroInstructionMemoryFake microcode;
   DiskPackFake                        pack;
   AltoHardwareRig                     rig(&microcode);
   AltoHardware                        alto = rig.alto();
   AltoHardwareActivity                activity(&alto);
-  activity.loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, activity.counting(DiskUnit::DP0, &pack));
   alto.run(FIELD_CYCLES);
   CHECK(activity.lights(DiskUnit::DP0).isLoaded());
   CHECK(activity.lights(DiskUnit::DP0).cylinder() == 0);
   CHECK(!activity.lights(DiskUnit::DP0).isReading());
   CHECK(!activity.lights(DiskUnit::DP1).isLoaded());
+}
+
+TEST_CASE("AltoHardwareActivity keeps counting for a drive's pack once it counts for another, as the drive still commits a sector to the old pack when it loads the new one") {
+  const unsigned short                word = 0123456;
+  const NOPMicroInstructionMemoryFake microcode;
+  DiskPackFake                        oldPack;
+  DiskPackFake                        newPack;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto     = rig.alto();
+  AltoHardwareActivity                activity(&alto);
+  DiskPack*                           counting = activity.counting(DiskUnit::DP0, &oldPack);
+  activity.counting(DiskUnit::DP0, &newPack);
+  counting->write(0, 0, 0, DiskRecord::DATA, 0, word);
+  CHECK(oldPack.read(0, 0, 0, DiskRecord::DATA, 0) == word);
 }
 
 TEST_CASE("AltoHardwareActivity connects an AudioSink to the Alto through a counter, so the DAC's samples reach it stamped with the Alto's cycle and are counted for the frame") {

@@ -28,7 +28,7 @@ AltoHardware* InterimSession::machine() {
 }
 
 void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {
-  _activity.loadPack(unit, pack);
+  _alto.loadPack(unit, _activity.counting(unit, pack));
 }
 
 void InterimSession::loadTridentPack(int drive, DiskPack* pack) {

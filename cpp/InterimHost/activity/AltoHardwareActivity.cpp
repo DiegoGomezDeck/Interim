@@ -13,6 +13,7 @@ AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _audio(),
   _countingFunctions(),
   _countingPacks(),
+  _isLoaded(),
   _countingTridentPacks(),
   _countingSink(NULL),
   _frameStartCycles(0),
@@ -46,11 +47,11 @@ void AltoHardwareActivity::count(Task task) {
   _alto->connect(task, _countingFunctions.back());
 }
 
-void AltoHardwareActivity::loadPack(DiskUnit unit, DiskPack* pack) {
-  const int drive = (int) unit;
-  delete _countingPacks[drive];
-  _countingPacks[drive] = new CountingDiskPack(pack, &_disks[drive]);
-  _alto->loadPack(unit, _countingPacks[drive]);
+DiskPack* AltoHardwareActivity::counting(DiskUnit unit, DiskPack* pack) {
+  const int drive  = (int) unit;
+  _isLoaded[drive] = true;
+  _countingPacks.push_back(new CountingDiskPack(pack, &_disks[drive]));
+  return _countingPacks.back();
 }
 
 void AltoHardwareActivity::loadTridentPack(int drive, DiskPack* pack) {
@@ -98,7 +99,7 @@ bool AltoHardwareActivity::isNovaPCMoving() const {
 
 DiabloLights AltoHardwareActivity::lights(DiskUnit unit) const {
   const int drive = (int) unit;
-  return DiabloLights(_countingPacks[drive] != NULL, _disks[drive], _tasks.cycles(Task::KWD));
+  return DiabloLights(_isLoaded[drive], _disks[drive], _tasks.cycles(Task::KWD));
 }
 
 TridentLights AltoHardwareActivity::tridentLights(int drive) const {

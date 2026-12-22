@@ -30,7 +30,7 @@ TEST_CASE("AltoHardwareActivity booting xmsmall.dsk: every frame's task cycles a
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
   AltoHardwareActivity activity(alto.machine());
-  activity.loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, activity.counting(DiskUnit::DP0, &pack));
   bool added   = true;
   bool reading = false;
   bool moving  = false;
