@@ -14,7 +14,6 @@ const std::string FlatJSONObject::A_LIST                       = "a list";
 
 FlatJSONObject::FlatJSONObject(const std::string& json) :
   _json(json),
-  _element(false),
   _at(0),
   _texts(),
   _nulls(),
@@ -27,7 +26,6 @@ FlatJSONObject::FlatJSONObject(const std::string& json) :
 
 FlatJSONObject::FlatJSONObject(const std::string& json, int at) :
   _json(json),
-  _element(true),
   _at(at),
   _texts(),
   _nulls(),
@@ -92,9 +90,6 @@ void FlatJSONObject::readValue(const std::string& key) {
   else if (isAtWord(FALSE_WORD)) {
     skip(FALSE_WORD);
     _booleans[key] = false;
-  }
-  else if (_element) {
-    refuse("expected a string, true, false or null");
   }
   else if (isAt('[')) {
     readList(key);

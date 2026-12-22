@@ -19,7 +19,6 @@ private:
   static const char        FIRST_PRINTABLE = ' ';
 
   const std::string                                  _json;
-  const bool                                         _element;
   int                                                _at;
   std::map<std::string, std::string>                 _texts;
   std::map<std::string, bool>                        _nulls;

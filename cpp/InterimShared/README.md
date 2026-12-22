@@ -8,7 +8,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without `index.json`; a run it
   cannot read is left out and its reason is in `problems()`. `hasFile` and `runOfFile` find a run by its file, as a room
   names the runs of its Altos.
-- `RunJSON` reads a run file (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, flat)
+- `RunJSON` reads a run file (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, whose objects may have lists too)
   into a `Run` with the defaults of every host (`Alto II XM`, `1K`, host address 42B, no cable, not featured) and
   refuses, in the words both web pages and the iOS app show, one that is not JSON, has no `drive0`, names an unknown
   `system` or `controlRAM`, says a `hostAddress` that is not 1 to 3 octal digits from 1 to 375 (`HostAddress` reads and checks it, and words the

@@ -177,10 +177,20 @@ TEST_CASE("FlatJSONObject refuses the list of a key whose value is not one") {
   CHECK_THROWS_AS(object.list("commands"), std::out_of_range);
 }
 
-TEST_CASE("FlatJSONObject refuses a list of anything but flat objects, saying where it stopped") {
+TEST_CASE("FlatJSONObject refuses a list of anything but objects, and in them what it refuses in the object it reads, saying where it stopped") {
   CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [\"?\"]}"), "expected { at character 15", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{\"steps\": []}]}"), "expected a string, true, false or null at character 25", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{\"text\": 1}]}"), "expected a string, true, false or null at character 24", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"commands\": [{\"text\": 1}]}"), "expected a string, true, false, null or a list at character 24", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(FlatJSONObject("{\"machines\": [{\"commands\": [\"Ftp\"]}]}"), "expected { at character 29", std::invalid_argument);
+}
+
+TEST_CASE("FlatJSONObject reads a list in an object of a list, as a machine of a room lists its commands") {
+  const FlatJSONObject               room("{\"machines\": [{\"label\": \"101\", \"commands\": [{\"label\": \"Start FTP\", \"text\": \"Ftp\"}, {\"label\": \"102\", \"text\": \"102#\"}]}, {\"label\": \"102\", \"commands\": []}]}");
+  const std::vector<FlatJSONObject>& machines = room.list("machines");
+  REQUIRE(machines.size() == 2);
+  REQUIRE(machines[0].list("commands").size() == 2);
+  CHECK(machines[0].list("commands")[1].text("text") == "102#");
+  CHECK(machines[0].text("label") == "101");
+  CHECK(machines[1].list("commands").empty());
 }
 
 TEST_CASE("FlatJSONObject refuses a list that does not end or ends in a comma") {
