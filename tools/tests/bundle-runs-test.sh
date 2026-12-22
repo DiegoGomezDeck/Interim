@@ -129,6 +129,19 @@ assertEquals "warning: the room steve.json names restricted/backgrounds/steve.jp
    "bundle-runs.sh warns, as Xcode shows it, of the backgroundImage of a room it does not find"
 rm "${ROOMS}/parc.json" "${ROOMS}/steve.json" "${BACKGROUNDS}/parc.jpg"
 
+mkdir -p "${RESTRICTED}/snapshots"
+echo 'ready' > "${RESTRICTED}/snapshots/ready.snapshot"
+echo 'played' > "${RESTRICTED}/snapshots/played.snapshot"
+echo 'unnamed' > "${RESTRICTED}/snapshots/unnamed.snapshot"
+echo '{"name": "Demo", "snapshots": [{"label": "Ready", "file": "snapshots/ready.snapshot"}, {"label": "Lost", "file": "snapshots/lost.snapshot"}], "machines": [{"drive0": "disks/games.dsk", "label": "Games"}]}' > "${ROOMS}/demo.json"
+echo '{"name": "Play", "snapshots": [{"label": "Played", "file": "snapshots/played.snapshot"}], "drive0": "disks/games.dsk"}' > "${RUNS}/play.json"
+bundle || true
+assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png restricted/snapshots/played.snapshot restricted/snapshots/ready.snapshot rooms/demo.json runs/games.json runs/missing.json runs/play.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the snapshots a room or a run names, and leaves out one the restricted resources lack"
+assertEquals "warning: the run missing.json names disks/missing.dsk, which is not in ${RESTRICTED}: the iOS app shows it as unavailable (./fetch-resources.sh)" "$(cat "${FAKES}/warnings")" \
+   "bundle-runs.sh does not warn of a missing snapshot, as of a missing screenshot"
+rm "${ROOMS}/demo.json" "${RUNS}/play.json"
+
 assertEquals "help/interim.css help/rooms/two.html help/shared/disks.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
    "bundle-runs.sh bundles the help texts, not their README, in their folders under help, beside the web's style sheet"
 echo 'new' > "${HELP}/rooms/new.html"

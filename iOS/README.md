@@ -93,7 +93,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
    and `ACSOURCE.NEW` for the Alto I, from `resources/restricted/contralto2/`; the build fails when they are missing.
    Its "Bundle runs" phase runs `tools/bundle-runs.sh`, which bundles the run files of
    `resources/runs/`, the room files of `resources/rooms/`
-   and the packs and screenshots both name from `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
+   and the packs, screenshots and snapshots both name from `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
    under its own name, which `TridentPackFile` reads with zlib (`-lz`); the `backgroundImage` of each run and each room, from
    `Emscripten/InterimAppEmscripten/html/backgrounds/` or from `resources/restricted/`, goes at the path it says; it warns of each pack or image it lacks, and the list shows that run as
    unavailable (the app target turns user script sandboxing off for it, as the files it copies vary). None of them go

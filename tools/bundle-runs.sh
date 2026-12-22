@@ -83,7 +83,7 @@ bundleNamedFiles() {
    done < <(namedPath drive0 "${file}"; namedPath drive1 "${file}"; tridentPaths "${file}")
    while IFS= read -r path; do
       bundleWhenThere "${path}"
-   done < <(namedPath screenshot "${file}")
+   done < <(namedPath screenshot "${file}"; namedPath file "${file}")
    while IFS= read -r path; do
       bundleBackground "${path}" "${owner}"
    done < <(namedPath backgroundImage "${file}")
