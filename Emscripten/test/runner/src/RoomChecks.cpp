@@ -28,7 +28,6 @@ const std::string RoomChecks::BLACK_POINTS_OF                    = R"js(([id, to
   return black;
 })js";
 const std::string RoomChecks::NO_SUCH_RUN_ROOM                   = R"json({"name":"Nowhere","machines":[{"run":"xmsmall","label":"Here"},{"run":"nope","label":"Nowhere"}]})json";
-const std::string RoomChecks::SCREEN_CORNERS                     = "() => Array.from(new Set(Array.from(document.querySelectorAll('canvas')).map(canvas => getComputedStyle(canvas).borderRadius)))";
 
 RoomChecks::RoomChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -84,7 +83,7 @@ void RoomChecks::testRoomPageStartsEveryAltoOfTheRoomInTheOverview(Report& repor
   ran.set("after", after);
   ran.set("halts", halts);
   report.check("room: both Altos run, their cycles growing, and neither halts", after[0].asNumber() > before[0].asNumber() && after[1].asNumber() > before[1].asNumber() && halts.size() == 0, ran.stringify());
-  const JSON corners = room.page().evaluate(SCREEN_CORNERS);
+  const JSON corners = room.page().evaluate(App::SCREEN_CORNERS);
   report.check("room: shows the screens of the Altos with square corners", corners.stringify() == R"json(["0px"])json", corners.stringify());
   room.checkNoPageErrors(report);
 }

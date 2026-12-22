@@ -34,6 +34,7 @@ public:
   static const std::string RECORD_POINTER_LOCK_REQUESTS;
   static const std::string SPEED_TEXT;
   static const std::string LIGHT_RED;
+  static const std::string SCREEN_CORNERS;
   static const Rows        BANNER;
   static const Rows        ABOVE_PROMPT;
   static const long long   RESET_CYCLE              = 5000000;

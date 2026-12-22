@@ -47,6 +47,7 @@ const std::string App::RECORD_POINTER_LOCK_REQUESTS = R"(() => {
 const std::string App::SPEED_TEXT                   = R"(^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$)";
 const std::string App::SHOWN_RATIO                  = R"((\d+\.\d\d)× real time)";
 const std::string App::LIGHT_RED                    = "rgb(255, 102, 102)";
+const std::string App::SCREEN_CORNERS               = "() => Array.from(new Set(Array.from(document.querySelectorAll('canvas')).map(canvas => getComputedStyle(canvas).borderRadius)))";
 const App::Rows   App::BANNER                       = { 75, 110 };
 const App::Rows   App::ABOVE_PROMPT                 = { 160, 280 };
 

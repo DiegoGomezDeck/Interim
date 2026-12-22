@@ -18,7 +18,6 @@ private:
   static const std::string PRESS_AND_RELEASE_IN_THE_MIDDLE_OF;
   static const std::string BLACK_POINTS_OF;
   static const std::string NO_SUCH_RUN_ROOM;
-  static const std::string SCREEN_CORNERS;
 
   const BrowserTests& _tests;
   const Resources     _resources;
