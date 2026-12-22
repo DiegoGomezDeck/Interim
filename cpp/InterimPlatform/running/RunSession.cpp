@@ -9,6 +9,9 @@ RunSession::RunSession(const Run& run, const PROMImages* proms, const std::strin
   _session(proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard(), host)
 {
   _packs.loadInto(&_session);
+  if (run.printsOnDover()) {
+    _session.connectDover();
+  }
 }
 
 InterimSession* RunSession::session() {
