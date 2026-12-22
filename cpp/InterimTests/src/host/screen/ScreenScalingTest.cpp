@@ -25,14 +25,22 @@ TEST_CASE("PixelPerfectScaling takes one pixel when less than one fits") {
 
 TEST_CASE("PixelPerfectScaling needs no smoothing") {
   const PixelPerfectScaling scaling;
-  CHECK_FALSE(scaling.isSmooth());
+  CHECK_FALSE(scaling.isSmooth(834 / ALTO_WIDTH, PIXELS_PER_POINT));
+  CHECK_FALSE(scaling.isSmooth(1032 / ALTO_WIDTH, PIXELS_PER_POINT));
 }
 
 TEST_CASE("AntialiasedScaling fills the room there is smoothly") {
   const AntialiasedScaling scaling;
   const double             fitting = 834 / ALTO_WIDTH;
   CHECK(scaling.pointsPerAltoPoint(fitting, PIXELS_PER_POINT) == doctest::Approx(fitting));
-  CHECK(scaling.isSmooth());
+  CHECK(scaling.isSmooth(fitting, PIXELS_PER_POINT));
+}
+
+TEST_CASE("AntialiasedScaling needs no smoothing when its fill takes whole pixels for each Alto point") {
+  const AntialiasedScaling scaling;
+  CHECK_FALSE(scaling.isSmooth(1, PIXELS_PER_POINT));
+  CHECK_FALSE(scaling.isSmooth(1.5, PIXELS_PER_POINT));
+  CHECK_FALSE(scaling.isSmooth(2.0 / 3, 3));
 }
 
 static const PageSize ALTO(ALTO_WIDTH, ALTO_HEIGHT);

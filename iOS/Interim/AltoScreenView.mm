@@ -84,9 +84,10 @@
   const CGFloat pixelsPerPoint = self.traitCollection.displayScale;
   const CGFloat fitting        = MIN(self.bounds.size.width / _size.width, self.bounds.size.height / _size.height);
   _pointsPerAltoPoint = _scaling->pointsPerAltoPoint(fitting, pixelsPerPoint);
+  const BOOL smooth   = _scaling->isSmooth(fitting, pixelsPerPoint);
   [self alongTheViewAnimation:^{
     [self placeScreenLayerOnWholePixels:pixelsPerPoint];
-    [self rasterizeScreenLayerAt:std::ceil(self->_pointsPerAltoPoint * pixelsPerPoint)];
+    [self rasterizeScreenLayer:smooth at:std::ceil(self->_pointsPerAltoPoint * pixelsPerPoint)];
   }];
 }
 
@@ -97,8 +98,8 @@
   _screenLayer.position        = CGPointMake(screen.midX(), screen.midY());
 }
 
-- (void)rasterizeScreenLayerAt:(CGFloat)pixelsPerAltoPoint {
-  _screenLayer.shouldRasterize    = _scaling->isSmooth();
+- (void)rasterizeScreenLayer:(BOOL)smooth at:(CGFloat)pixelsPerAltoPoint {
+  _screenLayer.shouldRasterize    = smooth;
   _screenLayer.rasterizationScale = pixelsPerAltoPoint;
 }
 

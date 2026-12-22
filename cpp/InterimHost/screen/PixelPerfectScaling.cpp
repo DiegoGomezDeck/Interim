@@ -10,10 +10,6 @@ double PixelPerfectScaling::pointsPerAltoPoint(double fitting, double pixelsPerP
   return std::max(ONE_PIXEL, std::floor(fitting * pixelsPerPoint)) / pixelsPerPoint;
 }
 
-bool PixelPerfectScaling::isSmooth() const {
-  return false;
-}
-
 PageRect PixelPerfectScaling::screenViewFrame(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const {
   const double fitting         = std::min(page.width() / alto.width(), page.height() / alto.height());
   const double points          = pointsPerAltoPoint(fitting, pixelsPerPoint);

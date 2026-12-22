@@ -15,9 +15,9 @@ public:
 
   virtual double pointsPerAltoPoint(double fitting, double pixelsPerPoint) const = 0;
 
-  virtual bool isSmooth() const = 0;
-
   virtual PageRect screenViewFrame(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const = 0;
+
+  bool isSmooth(double fitting, double pixelsPerPoint) const;
 
   PageRect screenIn(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const;
 
