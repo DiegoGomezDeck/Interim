@@ -2946,6 +2946,110 @@ async function testRoomPageRunsEveryAltoAtRealTime(report, browser, origin) {
   await context.close();
 }
 
+const TWO_STATIONS_ROOM = '?room=rooms/two-stations.json';
+
+const CABLE_EXECUTIVE_CYCLE = 80000000;
+
+const CABLE_TIMEOUT_MILLIS = 600000;
+
+const CABLE_STEPS = { deleted: 30000000, ftp: 90000000, connected: 100000000, asked: 50000000, retrieved: 100000000 };
+
+const TYPE_TEXT_LINES = { user: 270, server: 144, rows: 12 };
+
+function pasteOnTheFocusedAlto(page, text) {
+  return page.evaluate(text => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    document.getElementById('roomScreens').dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, text);
+}
+
+async function runOnFor(page, machine, cycles) {
+  const from = (await roomCycles(page))[machine];
+  await page.waitForFunction(([machine, until]) => Module.roomCycles(machine) >= until || window.interimHalts.length > 0, [machine, from + cycles], { timeout: CABLE_TIMEOUT_MILLIS });
+}
+
+async function focusTheRoomAlto(page, machine) {
+  const box = (await roomScreenBoxes(page))[machine];
+  const middle = middleOfBox(box);
+  await page.mouse.click(middle.x, middle.y);
+  await page.waitForTimeout(ANSWER_MILLIS);
+}
+
+function inkOfLine(page, id, top, rows) {
+  return page.evaluate(([id, top, rows]) => Array.from(document.getElementById(id).getContext('2d').getImageData(0, top, 606, rows).data).filter((value, index) => index % 4 === 0).map(value => value === 0 ? 1 : 0).join(''),
+                       [id, top, rows]);
+}
+
+async function testRoomPageRunsTheAltosOnItsCableInOneWorker(report, browser, origin) {
+  if (!roomRunsPresent('two-stations.json')) {
+    report.log('SKIP room: the Altos on the cable of the two-stations room run in one Worker in turns of one cycle (no PROMs or diag.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin, TWO_STATIONS_ROOM);
+  const status  = await roomStatusOnceSettled(page);
+  const workers = page.workers().map(worker => new URL(worker.url()).pathname);
+  const before  = await roomCycles(page);
+  const inStep  = await page.waitForFunction(cycles => Module.roomCycles(0) > cycles && Module.roomCycles(0) === Module.roomCycles(1), before[0], { timeout: STATUS_TIMEOUT_MILLIS }).then(() => true, () => false);
+  const after   = await roomCycles(page);
+  report.check('room: the page runs the two Altos on the cable of the two-stations room in one Web Worker, their lane, which steps them in turns of one cycle: the Worker posts the same cycles for both',
+        status === 'Running.' && workers.length === 1 && inStep && after[0] > before[0], JSON.stringify({ status, workers, before, after, inStep }));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testRoomPageMovesAFileOverTheRoomsCable(report, browser, origin) {
+  if (!roomRunsPresent('two-stations.json')) {
+    report.log('SKIP room: FTP moves DIAG.CM over the cable of the two-stations room (no PROMs or diag.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin, TWO_STATIONS_ROOM);
+  await roomStatusOnceSettled(page);
+  await page.waitForFunction(cycles => Module.roomCycles(0) > cycles || window.interimHalts.length > 0, CABLE_EXECUTIVE_CYCLE, { timeout: CABLE_TIMEOUT_MILLIS });
+  await focusTheRoomAlto(page, 0);
+  await pasteOnTheFocusedAlto(page, 'Delete DIAG.CM\r');
+  await runOnFor(page, 0, CABLE_STEPS.deleted);
+  await pasteOnTheFocusedAlto(page, 'Ftp\r');
+  await focusTheRoomAlto(page, 1);
+  await pasteOnTheFocusedAlto(page, 'Ftp\r');
+  await runOnFor(page, 0, CABLE_STEPS.ftp);
+  await focusTheRoomAlto(page, 0);
+  await pasteOnTheFocusedAlto(page, '102#\r');
+  await runOnFor(page, 0, CABLE_STEPS.connected);
+  await pasteOnTheFocusedAlto(page, 'Retrieve DIAG.CM\r');
+  await runOnFor(page, 0, CABLE_STEPS.asked);
+  await pasteOnTheFocusedAlto(page, '\r');
+  await runOnFor(page, 0, CABLE_STEPS.retrieved);
+  const user   = await inkOfLine(page, 'altoScreen0', TYPE_TEXT_LINES.user, TYPE_TEXT_LINES.rows);
+  const server = await inkOfLine(page, 'altoScreen1', TYPE_TEXT_LINES.server, TYPE_TEXT_LINES.rows);
+  await page.locator('#altoScreen0').screenshot({ path: path.join(buildDir, 'room-two-stations-101.png') });
+  await page.locator('#altoScreen1').screenshot({ path: path.join(buildDir, 'room-two-stations-102.png') });
+  await page.screenshot({ path: path.join(buildDir, 'room-two-stations.png') });
+  const halts = await page.evaluate(() => window.interimHalts);
+  report.check('room: on the two-stations room, with DIAG.CM deleted on station 101, Ftp on both, 102# and Retrieve DIAG.CM on 101, station 102 sends DIAG.CM over the room\'s cable: the line 101\'s FTP User counts it with is the line 102\'s FTP Server counts it with, ink for ink (Type Text...2659 bytes; screenshots room-two-stations-101.png, -102.png)',
+        user.includes('1') && user === server && halts.length === 0, JSON.stringify({ userInk: user.split('1').length - 1, serverInk: server.split('1').length - 1, same: user === server, halts }));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testRoomPageRunsItsCableLaneAsOne(report, browser, origin) {
+  if (!roomRunsPresent('two-stations.json')) {
+    report.log('SKIP room: the speed of the two Altos on the cable of the two-stations room (no PROMs or diag.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin, TWO_STATIONS_ROOM);
+  await roomStatusOnceSettled(page);
+  await page.waitForTimeout(ROOM_WARM_UP_MILLIS);
+  const before = { at: Date.now(), cycles: await roomCycles(page) };
+  await page.waitForTimeout(ROOM_SPEED_MILLIS);
+  const after  = { at: Date.now(), cycles: await roomCycles(page) };
+  const speeds = after.cycles.map((cycles, machine) => Math.round((cycles - before.cycles[machine]) / ((after.at - before.at) / 1000) / REAL_CYCLES_PER_SECOND * 100) / 100);
+  report.log('INFO room: the two Altos on the cable of the two-stations room, one Worker, turns of one cycle, run ' + speeds.join('× and ') + '× real time');
+  report.check('room: the two Altos on the cable of the two-stations room run as one lane, at one speed', speeds.length === 2 && speeds[0] > 0 && speeds[0] === speeds[1], JSON.stringify(speeds));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 const NO_SUCH_RUN_ROOM = { name: 'Nowhere', machines: [{ run: 'xmsmall', label: 'Here' }, { run: 'nope', label: 'Nowhere' }] };
 
 async function testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin) {
@@ -3279,6 +3383,7 @@ function longChecks(browser, origin) {
     ...SMALLTALK_80_RUNS.concat([ST80SRC_SNAPSHOT]).map(smalltalk80 => report => testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80)),
     report => testAppPlaysTheMusicRunAsItsHelpSays(report, browser, origin),
     report => testRoomPageHearsTheFocusedAltoOnly(report, browser, origin),
+    report => testRoomPageMovesAFileOverTheRoomsCable(report, browser, origin),
     report => testAppRunsSpruceWithItsTridentPack(report, browser, origin)
   ];
 }
@@ -3382,6 +3487,7 @@ function independentChecks(browser, origin, long) {
     report => testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin),
     report => testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report, browser, origin),
     report => testRoomPageTypesOnTheFocusedAlto(report, browser, origin),
+    report => testRoomPageRunsTheAltosOnItsCableInOneWorker(report, browser, origin),
     report => testAppInWebKit(report, origin)
   ];
 }
@@ -3390,7 +3496,8 @@ function speedChecks(browser, origin) {
   return [
     ...DISPLAY_REFRESH_RATES.map(hertz => report => testAppRunsAtRealTime(report, browser, origin, hertz)),
     report => testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin),
-    report => testRoomPageRunsEveryAltoAtRealTime(report, browser, origin)
+    report => testRoomPageRunsEveryAltoAtRealTime(report, browser, origin),
+    report => testRoomPageRunsItsCableLaneAsOne(report, browser, origin)
   ];
 }
 

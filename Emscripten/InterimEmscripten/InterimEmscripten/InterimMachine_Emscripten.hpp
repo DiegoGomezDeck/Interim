@@ -12,6 +12,7 @@
 #include "files/TridentPackFiles.hpp"
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
+#include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/SteppedMachine.hpp"
 #include "session/InterimSession.hpp"
@@ -51,6 +52,8 @@ public:
   void step() override;
 
   bool isHalted() const override;
+
+  CycledMachine* cycledMachine();
 
   AltoHardware* machine();
 

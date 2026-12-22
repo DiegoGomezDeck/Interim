@@ -7,6 +7,8 @@
 #include "Room.hpp"
 #include "RoomLane.hpp"
 #include "audio/AudioSampleBatch.hpp"
+#include "room/CableLane.hpp"
+#include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/MachineTurns.hpp"
 #include "room/RoomFocus.hpp"
@@ -22,6 +24,7 @@ private:
   const std::vector<int>                                        _roomMachines;
   const PostedDisplays_Emscripten                               _displays;
   const std::vector<std::unique_ptr<InterimMachine_Emscripten>> _machines;
+  const std::unique_ptr<CableLane>                              _cableLane;
   AudioSampleBatch                                              _sound;
   RoomFocus                                                     _focus;
   BrowserInput                                                  _input;
@@ -31,6 +34,10 @@ private:
   static std::vector<int> roomMachinesOf(const RoomLane& lane);
 
   static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<int>& roomMachines, const MachineDisplays* displays, const std::string& promFolder, const Room& room);
+
+  std::unique_ptr<CableLane> cableLaneOf(const RoomLane& lane) const;
+
+  std::vector<CycledMachine*> cycledMachines() const;
 
   std::vector<FocusableMachine*> focusableMachines() const;
 

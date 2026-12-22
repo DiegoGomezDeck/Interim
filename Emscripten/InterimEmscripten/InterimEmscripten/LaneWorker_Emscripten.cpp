@@ -15,6 +15,7 @@ LaneWorker_Emscripten::LaneWorker_Emscripten(const std::string& promFolder, cons
   _roomMachines(roomMachinesOf(lane)),
   _displays(),
   _machines(machinesOf(_roomMachines, &_displays, promFolder, room)),
+  _cableLane(cableLaneOf(lane)),
   _sound(),
   _focus(focusableMachines(), &_sound),
   _input(&_focus, applePlatform),
@@ -44,6 +45,21 @@ std::vector<std::unique_ptr<InterimMachine_Emscripten>> LaneWorker_Emscripten::m
   return machines;
 }
 
+std::unique_ptr<CableLane> LaneWorker_Emscripten::cableLaneOf(const RoomLane& lane) const {
+  if (!lane.isOnTheRoomCable()) {
+    return nullptr;
+  }
+  return std::make_unique<CableLane>(cycledMachines(), _machines.front().get());
+}
+
+std::vector<CycledMachine*> LaneWorker_Emscripten::cycledMachines() const {
+  std::vector<CycledMachine*> cycled;
+  for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
+    cycled.push_back(machine->cycledMachine());
+  }
+  return cycled;
+}
+
 std::vector<FocusableMachine*> LaneWorker_Emscripten::focusableMachines() const {
   std::vector<FocusableMachine*> focusable;
   for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
@@ -53,6 +69,9 @@ std::vector<FocusableMachine*> LaneWorker_Emscripten::focusableMachines() const 
 }
 
 std::vector<SteppedMachine*> LaneWorker_Emscripten::steppedMachines() const {
+  if (_cableLane != nullptr) {
+    return { _cableLane.get() };
+  }
   std::vector<SteppedMachine*> stepped;
   for (const std::unique_ptr<InterimMachine_Emscripten>& machine : _machines) {
     stepped.push_back(machine.get());

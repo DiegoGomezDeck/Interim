@@ -59,6 +59,10 @@ bool InterimMachine_Emscripten::isHalted() const {
   return _session.isHalted();
 }
 
+CycledMachine* InterimMachine_Emscripten::cycledMachine() {
+  return &_session;
+}
+
 AltoHardware* InterimMachine_Emscripten::machine() {
   return _session.machine();
 }
