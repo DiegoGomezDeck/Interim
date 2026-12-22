@@ -6,7 +6,6 @@
 #include "disk/DiskPack.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentDrive.hpp"
 #include "trident/TridentOutputFIFO.hpp"
@@ -198,7 +197,7 @@ public:
 
   void blockInput();
 
-  void addEventsTo(ScheduledEvents* events);
+  void registerEvents();
 
   void saveTo(SnapshotWriter* writer) const;
 

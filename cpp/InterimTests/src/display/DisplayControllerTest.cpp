@@ -10,7 +10,6 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 #include <memory>
@@ -52,26 +51,24 @@ public:
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   DisplayController controller;
-  ScheduledEvents   events;
 
   DisplayRig() :
   scheduler(),
   wakeups(),
-  controller(&scheduler, &wakeups),
-  events()
+  controller(&scheduler, &wakeups)
   {
     controller.reset();
-    controller.addEventsTo(&events);
+    controller.registerEvents();
   }
 
   void saveTo(SnapshotWriter* writer) const {
-    scheduler.saveTo(writer, &events);
+    scheduler.saveTo(writer);
     wakeups.saveTo(writer);
     controller.saveTo(writer);
   }
 
   void restoreFrom(SnapshotReader* reader) {
-    scheduler.restoreFrom(reader, &events);
+    scheduler.restoreFrom(reader);
     wakeups.restoreFrom(reader);
     controller.restoreFrom(reader);
   }

@@ -170,8 +170,8 @@ int TTLROSAdapter::lineCount() const {
   return Conversions::lowIntOf((_scheduler->cycles() * AltoTiming::CYCLE_NANOSECONDS / _timing->scanLineNanoseconds()) & LINE_COUNT);
 }
 
-void TTLROSAdapter::addEventsTo(ScheduledEvents* events) {
-  events->add("ROS line sync", &_lineSync);
+void TTLROSAdapter::registerEvents() {
+  _scheduler->add("ROS line sync", &_lineSync);
 }
 
 void TTLROSAdapter::saveTo(SnapshotWriter* writer) const {

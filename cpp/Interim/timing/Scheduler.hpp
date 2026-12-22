@@ -7,6 +7,8 @@
 #include "timing/ScheduledEvent.hpp"
 #include "timing/ScheduledEvents.hpp"
 
+#include <string>
+
 
 class Scheduler : public CycleClock {
 private:
@@ -14,6 +16,7 @@ private:
 
   long long       _now;
   ScheduledEvent* _first;
+  ScheduledEvents _events;
 
   void insert(ScheduledEvent* event);
 
@@ -27,14 +30,16 @@ private:
 
   void saveWaitingTo(SnapshotWriter* writer) const;
 
-  void saveIdleTo(SnapshotWriter* writer, const ScheduledEvents* events) const;
+  void saveIdleTo(SnapshotWriter* writer) const;
 
-  void removeSaved(const SnapshotReader* reader, const ScheduledEvents* events);
+  void removeSaved(const SnapshotReader* reader);
 
-  void restoreTurn(int turn, SnapshotReader* reader, const ScheduledEvents* events);
+  void restoreTurn(int turn, SnapshotReader* reader);
 
 public:
   Scheduler();
+
+  void add(const std::string& name, ScheduledEvent* event);
 
   void schedule(ScheduledEvent* event, long long delay);
 
@@ -48,9 +53,9 @@ public:
 
   long long cycles() const;
 
-  void saveTo(SnapshotWriter* writer, const ScheduledEvents* events) const;
+  void saveTo(SnapshotWriter* writer) const;
 
-  void restoreFrom(SnapshotReader* reader, const ScheduledEvents* events);
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

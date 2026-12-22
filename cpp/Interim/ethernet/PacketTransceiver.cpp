@@ -30,8 +30,8 @@ void PacketTransceiver::connect(PacketEncapsulation* encapsulation) {
   _encapsulation->registerReceiver(&_packetArrival);
 }
 
-void PacketTransceiver::addEventsTo(ScheduledEvents* events) {
-  events->add("Ethernet word arrival", &_wordArrival);
+void PacketTransceiver::registerEvents() {
+  _scheduler->add("Ethernet word arrival", &_wordArrival);
 }
 
 bool PacketTransceiver::carrier() const {

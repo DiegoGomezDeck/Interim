@@ -17,7 +17,6 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
@@ -162,7 +161,7 @@ public:
 
   void loadPack(DiskUnit unit, DiskPack* pack);
 
-  void addEventsTo(ScheduledEvents* events);
+  void registerEvents();
 
   void reset();
 

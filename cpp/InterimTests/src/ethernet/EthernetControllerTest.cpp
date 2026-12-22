@@ -9,7 +9,6 @@
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 #include <vector>
@@ -680,28 +679,26 @@ public:
   PriorityEncoder        wakeups;
   EthernetController     controller;
   PacketEncapsulationSpy hostInterface;
-  ScheduledEvents        events;
 
   EthernetRig() :
   scheduler(),
   wakeups(),
   controller(&scheduler, &wakeups, HOST_ADDRESS),
-  hostInterface(),
-  events()
+  hostInterface()
   {
     controller.reset();
     controller.connectHostInterface(&hostInterface);
-    controller.addEventsTo(&events);
+    controller.registerEvents();
   }
 
   void saveTo(SnapshotWriter* writer) const {
-    scheduler.saveTo(writer, &events);
+    scheduler.saveTo(writer);
     wakeups.saveTo(writer);
     controller.saveTo(writer);
   }
 
   void restoreFrom(SnapshotReader* reader) {
-    scheduler.restoreFrom(reader, &events);
+    scheduler.restoreFrom(reader);
     wakeups.restoreFrom(reader);
     controller.restoreFrom(reader);
   }

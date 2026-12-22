@@ -10,7 +10,6 @@
 #include "orbit/ROSInterface.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -128,7 +127,7 @@ public:
 
   void connectROS(ROSInterface* ros);
 
-  void addEventsTo(ScheduledEvents* events);
+  void registerEvents();
 
   void saveTo(SnapshotWriter* writer) const;
 

@@ -8,8 +8,13 @@
 
 Scheduler::Scheduler() :
   _now(0),
-  _first(NULL)
+  _first(NULL),
+  _events()
 {
+}
+
+void Scheduler::add(const std::string& name, ScheduledEvent* event) {
+  _events.add(name, event);
 }
 
 void Scheduler::schedule(ScheduledEvent* event, long long delay) {
@@ -103,12 +108,12 @@ void Scheduler::postponeAll(long long delay) {
   }
 }
 
-void Scheduler::saveTo(SnapshotWriter* writer, const ScheduledEvents* events) const {
+void Scheduler::saveTo(SnapshotWriter* writer) const {
   writer->writeLong("now", _now);
   writer->writeInt("waiting", waitingCount());
   writer->openSection("events");
   saveWaitingTo(writer);
-  saveIdleTo(writer, events);
+  saveIdleTo(writer);
   writer->closeSection();
 }
 
@@ -126,41 +131,41 @@ void Scheduler::saveWaitingTo(SnapshotWriter* writer) const {
   }
 }
 
-void Scheduler::saveIdleTo(SnapshotWriter* writer, const ScheduledEvents* events) const {
-  for (int index = 0; index < events->count(); index++) {
-    if (!isWaiting(events->at(index))) {
-      writer->openSection(events->at(index)->name());
+void Scheduler::saveIdleTo(SnapshotWriter* writer) const {
+  for (int index = 0; index < _events.count(); index++) {
+    if (!isWaiting(_events.at(index))) {
+      writer->openSection(_events.at(index)->name());
       writer->writeInt("turn", NO_TURN);
       writer->closeSection();
     }
   }
 }
 
-void Scheduler::restoreFrom(SnapshotReader* reader, const ScheduledEvents* events) {
+void Scheduler::restoreFrom(SnapshotReader* reader) {
   const long long now = reader->readLong("now", _now);
   postponeAll(now - _now);
   _now = now;
   const int waiting = reader->readInt("waiting", 0);
   reader->openSection("events");
-  removeSaved(reader, events);
+  removeSaved(reader);
   for (int turn = waiting - 1; turn >= 0; turn--) {
-    restoreTurn(turn, reader, events);
+    restoreTurn(turn, reader);
   }
   reader->closeSection();
 }
 
-void Scheduler::removeSaved(const SnapshotReader* reader, const ScheduledEvents* events) {
-  for (int index = 0; index < events->count(); index++) {
-    ScheduledEvent* const event = events->at(index);
+void Scheduler::removeSaved(const SnapshotReader* reader) {
+  for (int index = 0; index < _events.count(); index++) {
+    ScheduledEvent* const event = _events.at(index);
     if (isWaiting(event) && reader->has(event->name())) {
       remove(event);
     }
   }
 }
 
-void Scheduler::restoreTurn(int turn, SnapshotReader* reader, const ScheduledEvents* events) {
-  for (int index = 0; index < events->count(); index++) {
-    ScheduledEvent* const event = events->at(index);
+void Scheduler::restoreTurn(int turn, SnapshotReader* reader) {
+  for (int index = 0; index < _events.count(); index++) {
+    ScheduledEvent* const event = _events.at(index);
     reader->openSection(event->name());
     if (reader->readInt("turn", NO_TURN) == turn) {
       event->setTime(reader->readLong("time", _now));

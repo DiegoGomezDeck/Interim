@@ -9,7 +9,6 @@
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 #include <stddef.h>
@@ -1624,30 +1623,28 @@ public:
   Scheduler       scheduler;
   PriorityEncoder wakeups;
   DiskController  controller;
-  ScheduledEvents events;
 
   DiskRig() :
   pack0(),
   pack1(),
   scheduler(),
   wakeups(),
-  controller(&scheduler, &wakeups),
-  events()
+  controller(&scheduler, &wakeups)
   {
     controller.loadPack(DiskUnit::DP0, &pack0);
     controller.loadPack(DiskUnit::DP1, &pack1);
     controller.reset();
-    controller.addEventsTo(&events);
+    controller.registerEvents();
   }
 
   void saveTo(SnapshotWriter* writer) const {
-    scheduler.saveTo(writer, &events);
+    scheduler.saveTo(writer);
     wakeups.saveTo(writer);
     controller.saveTo(writer);
   }
 
   void restoreFrom(SnapshotReader* reader) {
-    scheduler.restoreFrom(reader, &events);
+    scheduler.restoreFrom(reader);
     wakeups.restoreFrom(reader);
     controller.restoreFrom(reader);
   }

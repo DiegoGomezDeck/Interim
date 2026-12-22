@@ -5,7 +5,6 @@
 #include "disk/DiskRecord.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentSeekEnd.hpp"
 
@@ -80,7 +79,7 @@ public:
 
   void write(int sector, DiskRecord record, int word, unsigned short value);
 
-  void addEventsTo(ScheduledEvents* events, int drive);
+  void registerEvents(int drive);
 
   void saveTo(SnapshotWriter* writer) const;
 

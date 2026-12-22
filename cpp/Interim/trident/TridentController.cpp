@@ -460,12 +460,12 @@ void TridentController::blockInput() {
   _wakeups->removeWakeup(Task::TRIDENT_INPUT);
 }
 
-void TridentController::addEventsTo(ScheduledEvents* events) {
-  events->add("Trident sector pulse", &_sectorPulse);
-  events->add("Trident output word time", &_outputWordTime);
-  events->add("Trident read word time", &_readWordTime);
+void TridentController::registerEvents() {
+  _scheduler->add("Trident sector pulse", &_sectorPulse);
+  _scheduler->add("Trident output word time", &_outputWordTime);
+  _scheduler->add("Trident read word time", &_readWordTime);
   for (int drive = 0; drive < DRIVES; drive++) {
-    _drives[drive]->addEventsTo(events, drive);
+    _drives[drive]->registerEvents(drive);
   }
 }
 

@@ -239,8 +239,8 @@ unsigned short OrbitController::dbcWidthRead() const {
   return Word16::fromInt(((_dbc + _bitsMerged) % BandBuffer::WORD_BITS) << DBC_SHIFT | (_width & TWELVE_BITS));
 }
 
-void OrbitController::addEventsTo(ScheduledEvents* events) {
-  events->add("Orbit refresh timer", &_refreshTimer);
+void OrbitController::registerEvents() {
+  _scheduler->add("Orbit refresh timer", &_refreshTimer);
 }
 
 void OrbitController::saveTo(SnapshotWriter* writer) const {

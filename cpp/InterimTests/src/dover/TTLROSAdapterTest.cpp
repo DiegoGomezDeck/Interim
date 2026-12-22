@@ -6,7 +6,6 @@
 #include "fakes/EIPFake.hpp"
 #include "fakes/PageSinkSpy.hpp"
 #include "snapshot/SnapshotCopy.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -158,7 +157,6 @@ public:
   EIPFake                 eip;
   PageSinkSpy             sink;
   TTLROSAdapter           adapter;
-  ScheduledEvents         events;
 
   DoverRig() :
   scheduler(),
@@ -166,16 +164,15 @@ public:
   engine(),
   eip(),
   sink(),
-  adapter(&engine, &scheduler, &timing),
-  events()
+  adapter(&engine, &scheduler, &timing)
   {
     adapter.connect(&eip);
     engine.connect(&sink);
-    adapter.addEventsTo(&events);
+    adapter.registerEvents();
   }
 
   void saveTo(SnapshotWriter* writer) const {
-    scheduler.saveTo(writer, &events);
+    scheduler.saveTo(writer);
     writer->openSection("Dover");
     engine.saveTo(writer);
     writer->closeSection();
@@ -185,7 +182,7 @@ public:
   }
 
   void restoreFrom(SnapshotReader* reader) {
-    scheduler.restoreFrom(reader, &events);
+    scheduler.restoreFrom(reader);
     reader->openSection("Dover");
     engine.restoreFrom(reader);
     reader->closeSection();

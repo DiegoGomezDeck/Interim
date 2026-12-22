@@ -66,17 +66,17 @@ void DiskController::loadPack(DiskUnit unit, DiskPack* pack) {
   changed->loadPack(pack);
 }
 
-void DiskController::addEventsTo(ScheduledEvents* events) {
-  events->add("disk sector pulse", &_sectorPulse);
-  events->add("disk word time", &_wordTime);
-  events->add("disk carry", &_carry);
-  events->add("disk SECLATE", &_seclateTime);
-  events->add("disk ready one-shot", &_readyOneShotEnd);
-  events->add("disk drive 0 seek end", &_drive0SeekEnd);
-  events->add("disk drive 1 seek end", &_drive1SeekEnd);
-  events->add("disk STROBON", &_strobonTime);
-  events->add("disk STSKENA", &_stskenaTime);
-  events->add("disk WAKEKWDT'", &_wakekwdtTime);
+void DiskController::registerEvents() {
+  _scheduler->add("disk sector pulse", &_sectorPulse);
+  _scheduler->add("disk word time", &_wordTime);
+  _scheduler->add("disk carry", &_carry);
+  _scheduler->add("disk SECLATE", &_seclateTime);
+  _scheduler->add("disk ready one-shot", &_readyOneShotEnd);
+  _scheduler->add("disk drive 0 seek end", &_drive0SeekEnd);
+  _scheduler->add("disk drive 1 seek end", &_drive1SeekEnd);
+  _scheduler->add("disk STROBON", &_strobonTime);
+  _scheduler->add("disk STSKENA", &_stskenaTime);
+  _scheduler->add("disk WAKEKWDT'", &_wakekwdtTime);
 }
 
 void DiskController::reset() {

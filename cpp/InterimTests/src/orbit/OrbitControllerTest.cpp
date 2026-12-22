@@ -7,7 +7,6 @@
 #include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
 #include "snapshot/SnapshotCopy.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 #include <stddef.h>
@@ -527,26 +526,24 @@ public:
   PriorityEncoder wakeups;
   NoROSAdapter    ros;
   OrbitController orbit;
-  ScheduledEvents events;
 
   OrbitRig() :
   scheduler(),
   wakeups(),
   ros(),
-  orbit(&scheduler, &wakeups, &ros),
-  events()
+  orbit(&scheduler, &wakeups, &ros)
   {
-    orbit.addEventsTo(&events);
+    orbit.registerEvents();
   }
 
   void saveTo(SnapshotWriter* writer) const {
-    scheduler.saveTo(writer, &events);
+    scheduler.saveTo(writer);
     wakeups.saveTo(writer);
     orbit.saveTo(writer);
   }
 
   void restoreFrom(SnapshotReader* reader) {
-    scheduler.restoreFrom(reader, &events);
+    scheduler.restoreFrom(reader);
     wakeups.restoreFrom(reader);
     orbit.restoreFrom(reader);
   }

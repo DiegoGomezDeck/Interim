@@ -9,7 +9,6 @@
 #include "orbit/ROSStatusWords.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -108,7 +107,7 @@ public:
 
   void lineSync();
 
-  void addEventsTo(ScheduledEvents* events);
+  void registerEvents();
 
   void saveTo(SnapshotWriter* writer) const;
 

@@ -41,7 +41,6 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/CycleClock.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
 #include "trident/TridentInputFunctions.hpp"
@@ -77,7 +76,6 @@ private:
   JumperedROSCable          _jumperedROSCable;
   OrbitController           _orbitController;
   OrbitFunctions            _orbitFunctions;
-  ScheduledEvents           _events;
   const bool                _tridentBoard;
   const bool                _orbitBoard;
 

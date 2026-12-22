@@ -10,7 +10,6 @@
 #include "ethernet/PacketWordArrival.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 
@@ -34,7 +33,7 @@ public:
 
   void connect(PacketEncapsulation* encapsulation);
 
-  void addEventsTo(ScheduledEvents* events);
+  void registerEvents();
 
   bool carrier() const;
 

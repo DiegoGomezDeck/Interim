@@ -54,10 +54,10 @@ void EthernetController::connectTransceiver(EthernetTransceiver* transceiver) {
   _transceiver->attach(&_transceiverSignals);
 }
 
-void EthernetController::addEventsTo(ScheduledEvents* events) {
-  events->add("Ethernet word transmission", &_transmission);
-  events->add("Ethernet carrier sense", &_carrierSense);
-  _packetTransceiver.addEventsTo(events);
+void EthernetController::registerEvents() {
+  _scheduler->add("Ethernet word transmission", &_transmission);
+  _scheduler->add("Ethernet carrier sense", &_carrierSense);
+  _packetTransceiver.registerEvents();
 }
 
 void EthernetController::carrierStarted() {

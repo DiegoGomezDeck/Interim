@@ -16,7 +16,6 @@
 #include "ethernet/PacketTransceiver.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/WordFIFO.hpp"
 
@@ -93,7 +92,7 @@ public:
 
   void connectTransceiver(EthernetTransceiver* transceiver);
 
-  void addEventsTo(ScheduledEvents* events);
+  void registerEvents();
 
   void carrierStarted();
 

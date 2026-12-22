@@ -8,7 +8,6 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/AltoTiming.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentController.hpp"
 #include "words/Word16.hpp"
@@ -1135,31 +1134,29 @@ public:
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   TridentController controller;
-  ScheduledEvents   events;
 
   TridentRig() :
   pack0(PackGeometry::T80),
   pack1(PackGeometry::T80),
   scheduler(),
   wakeups(),
-  controller(&scheduler, &wakeups),
-  events()
+  controller(&scheduler, &wakeups)
   {
     controller.loadPack(0, headerOnSector1(&pack0));
     controller.loadPack(1, &pack1);
     controller.reset();
     controller.startf(RUN_ENABLE_ON);
-    controller.addEventsTo(&events);
+    controller.registerEvents();
   }
 
   void saveTo(SnapshotWriter* writer) const {
-    scheduler.saveTo(writer, &events);
+    scheduler.saveTo(writer);
     wakeups.saveTo(writer);
     controller.saveTo(writer);
   }
 
   void restoreFrom(SnapshotReader* reader) {
-    scheduler.restoreFrom(reader, &events);
+    scheduler.restoreFrom(reader);
     wakeups.restoreFrom(reader);
     controller.restoreFrom(reader);
   }

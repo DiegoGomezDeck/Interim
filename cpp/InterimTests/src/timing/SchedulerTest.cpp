@@ -5,7 +5,6 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/ScheduledEvent.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 
 #include <memory>
@@ -213,8 +212,7 @@ TEST_CASE("Scheduler counts the cycles elapsed since power-on: during the first 
 
 class SchedulerRig {
 private:
-  int                _firings;
-  ScheduledEvents    _events;
+  int _firings;
 
 public:
   ScheduledEventFake carry;
@@ -230,20 +228,16 @@ public:
   {
   }
 
-  void add(const std::string& name, ScheduledEvent* event) {
-    _events.add(name, event);
-  }
-
   int firings() const {
     return _firings;
   }
 
   void saveTo(SnapshotWriter* writer) const {
-    scheduler.saveTo(writer, &_events);
+    scheduler.saveTo(writer);
   }
 
   void restoreFrom(SnapshotReader* reader) {
-    scheduler.restoreFrom(reader, &_events);
+    scheduler.restoreFrom(reader);
   }
 };
 
@@ -252,12 +246,12 @@ TEST_CASE("Scheduler restored from a snapshot has its time and the events waitin
   const long long sooner = 170;
   SchedulerRig    saved;
   SchedulerRig    restored;
-  saved.add("carry", &saved.carry);
-  saved.add("STROBON", &saved.strobon);
-  saved.add("STSKENA", &saved.stskena);
-  restored.add("STSKENA", &restored.stskena);
-  restored.add("STROBON", &restored.strobon);
-  restored.add("carry", &restored.carry);
+  saved.scheduler.add("carry", &saved.carry);
+  saved.scheduler.add("STROBON", &saved.strobon);
+  saved.scheduler.add("STSKENA", &saved.stskena);
+  restored.scheduler.add("STSKENA", &restored.stskena);
+  restored.scheduler.add("STROBON", &restored.strobon);
+  restored.scheduler.add("carry", &restored.carry);
   saved.scheduler.schedule(&saved.carry, later);
   saved.scheduler.schedule(&saved.strobon, later);
   saved.scheduler.cycle();
@@ -278,10 +272,10 @@ TEST_CASE("Scheduler restored from a snapshot that never heard of an event keeps
   const long long delay = 340;
   SchedulerRig    saved;
   SchedulerRig    restored;
-  saved.add("carry", &saved.carry);
-  restored.add("carry", &restored.carry);
-  restored.add("STROBON", &restored.strobon);
-  restored.add("STSKENA", &restored.stskena);
+  saved.scheduler.add("carry", &saved.carry);
+  restored.scheduler.add("carry", &restored.carry);
+  restored.scheduler.add("STROBON", &restored.strobon);
+  restored.scheduler.add("STSKENA", &restored.stskena);
   saved.scheduler.cycle();
   saved.scheduler.cycle();
   saved.scheduler.cycle();
@@ -302,11 +296,11 @@ TEST_CASE("Scheduler restored from a snapshot ignores an event it does not know,
   const long long delay = 170;
   SchedulerRig    saved;
   SchedulerRig    restored;
-  saved.add("carry", &saved.carry);
-  saved.add("STROBON", &saved.strobon);
-  saved.add("STSKENA", &saved.stskena);
-  restored.add("carry", &restored.carry);
-  restored.add("STSKENA", &restored.stskena);
+  saved.scheduler.add("carry", &saved.carry);
+  saved.scheduler.add("STROBON", &saved.strobon);
+  saved.scheduler.add("STSKENA", &saved.stskena);
+  restored.scheduler.add("carry", &restored.carry);
+  restored.scheduler.add("STSKENA", &restored.stskena);
   saved.scheduler.schedule(&saved.carry, delay);
   saved.scheduler.schedule(&saved.strobon, delay);
   saved.scheduler.schedule(&saved.stskena, delay);
@@ -323,4 +317,10 @@ TEST_CASE("Scheduler refuses to save an event waiting that was not registered, a
   SchedulerRig                    saved;
   saved.scheduler.schedule(&saved.carry, 170);
   CHECK_THROWS_WITH_AS(saved.saveTo(&writer), "a scheduled event waiting has no name", std::logic_error);
+}
+
+TEST_CASE("Scheduler refuses a second event of the same name, as a snapshot tells events apart by their names") {
+  SchedulerRig rig;
+  rig.scheduler.add("STSKENA", &rig.stskena);
+  CHECK_THROWS_WITH_AS(rig.scheduler.add("STSKENA", &rig.strobon), "two scheduled events are named STSKENA", std::logic_error);
 }

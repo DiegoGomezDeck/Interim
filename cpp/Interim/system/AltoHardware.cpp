@@ -29,7 +29,6 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _jumperedROSCable(),
   _orbitController(&_scheduler, _processor.priorityEncoder(), &_rosAdapter),
   _orbitFunctions(&_orbitController),
-  _events(),
   _tridentBoard(tridentBoard),
   _orbitBoard(orbitBoard)
 {
@@ -55,12 +54,12 @@ void AltoHardware::connectDevices() {
   _processor.connect(Task::PART, &_partFunctions);
   _mainMemory->connectPARTWakeup(&_partWakeup);
   _displayController.connectMRTWakeupObserver(_ethernetController.mrtWakeupObserver());
-  _diskController.addEventsTo(&_events);
-  _ethernetController.addEventsTo(&_events);
-  _displayController.addEventsTo(&_events);
-  _tridentController.addEventsTo(&_events);
-  _orbitController.addEventsTo(&_events);
-  _rosAdapter.addEventsTo(&_events);
+  _diskController.registerEvents();
+  _ethernetController.registerEvents();
+  _displayController.registerEvents();
+  _tridentController.registerEvents();
+  _orbitController.registerEvents();
+  _rosAdapter.registerEvents();
   _diskController.reset();
   _ethernetController.reset();
   _displayController.reset();
@@ -180,7 +179,7 @@ void AltoHardware::saveTo(SnapshotWriter* writer) const {
   _processor.saveTo(writer);
   writer->closeSection();
   writer->openSection("scheduler");
-  _scheduler.saveTo(writer, &_events);
+  _scheduler.saveTo(writer);
   writer->closeSection();
   writer->openSection("disk");
   _diskController.saveTo(writer);
@@ -210,7 +209,7 @@ void AltoHardware::restoreFrom(SnapshotReader* reader) {
   _processor.restoreFrom(reader);
   reader->closeSection();
   reader->openSection("scheduler");
-  _scheduler.restoreFrom(reader, &_events);
+  _scheduler.restoreFrom(reader);
   reader->closeSection();
   reader->openSection("disk");
   _diskController.restoreFrom(reader);

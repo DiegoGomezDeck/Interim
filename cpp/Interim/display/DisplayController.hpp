@@ -20,7 +20,6 @@
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
@@ -125,7 +124,7 @@ public:
 
   void connectMRTWakeupObserver(MRTWakeupObserver* observer);
 
-  void addEventsTo(ScheduledEvents* events);
+  void registerEvents();
 
   const FrameBuffer& frameBuffer() const;
 

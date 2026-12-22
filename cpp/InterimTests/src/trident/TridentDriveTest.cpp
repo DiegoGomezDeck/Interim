@@ -6,7 +6,6 @@
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "timing/ScheduledEvents.hpp"
 #include "timing/Scheduler.hpp"
 #include "trident/TridentDrive.hpp"
 
@@ -259,25 +258,23 @@ public:
   TridentPackFake pack;
   Scheduler       scheduler;
   TridentDrive    drive;
-  ScheduledEvents events;
 
   TridentDriveRig() :
   pack(PackGeometry::T80),
   scheduler(),
-  drive(&scheduler),
-  events()
+  drive(&scheduler)
   {
     drive.loadPack(&pack);
-    drive.addEventsTo(&events, 0);
+    drive.registerEvents(0);
   }
 
   void saveTo(SnapshotWriter* writer) const {
-    scheduler.saveTo(writer, &events);
+    scheduler.saveTo(writer);
     drive.saveTo(writer);
   }
 
   void restoreFrom(SnapshotReader* reader) {
-    scheduler.restoreFrom(reader, &events);
+    scheduler.restoreFrom(reader);
     drive.restoreFrom(reader);
   }
 };

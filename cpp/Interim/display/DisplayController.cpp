@@ -68,18 +68,18 @@ void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
   _mrtWakeupObserver = observer;
 }
 
-void DisplayController::addEventsTo(ScheduledEvents* events) {
-  events->add("display vertical blank scanline", &_verticalBlankScanline);
-  events->add("display VBLANKPULSE", &_verticalBlankPulse);
-  events->add("display VBLANK' rise", &_verticalBlankEnd);
-  events->add("display EVENFIELD", &_evenFieldFlip);
-  events->add("display DWT wakeup clock", &_dwtWakeupClock);
-  events->add("display CURT wakeup clock", &_curtWakeupClock);
-  events->add("display HSYNC fall", &_horizontalSync);
-  events->add("display HBLANK", &_horizontalBlank);
-  events->add("display word time", &_wordTime);
-  events->add("display CLRBUF", &_scanlineEnd);
-  events->add("display LOADIB", &_intermediateBufferLoad);
+void DisplayController::registerEvents() {
+  _scheduler->add("display vertical blank scanline", &_verticalBlankScanline);
+  _scheduler->add("display VBLANKPULSE", &_verticalBlankPulse);
+  _scheduler->add("display VBLANK' rise", &_verticalBlankEnd);
+  _scheduler->add("display EVENFIELD", &_evenFieldFlip);
+  _scheduler->add("display DWT wakeup clock", &_dwtWakeupClock);
+  _scheduler->add("display CURT wakeup clock", &_curtWakeupClock);
+  _scheduler->add("display HSYNC fall", &_horizontalSync);
+  _scheduler->add("display HBLANK", &_horizontalBlank);
+  _scheduler->add("display word time", &_wordTime);
+  _scheduler->add("display CLRBUF", &_scanlineEnd);
+  _scheduler->add("display LOADIB", &_intermediateBufferLoad);
 }
 
 const FrameBuffer& DisplayController::frameBuffer() const {
