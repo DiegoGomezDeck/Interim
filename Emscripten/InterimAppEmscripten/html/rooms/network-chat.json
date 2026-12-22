@@ -1,3 +1,4 @@
 {"name": "Two Altos in conversation (network-chat)", "description": "Two Alto IIs with the non-programmers' disk on the room's Ethernet cable, stations 101 and 102, talking with Chat: on station 102 type Chat/S/E and Return, which waits for a connection; once it says Listening for connection, on station 101 type Chat/E/N 102'# and Return. When both say Connected to, what is typed on either one shows on both; end each line with Return and then LF, the down arrow",
+ "screenshot": "screenshots/network-chat.png",
  "machines": [{"run": "nonprog", "label": "101: Chat, calls 102", "hostAddress": "101"},
               {"run": "nonprog", "label": "102: Chat, waits for the call", "hostAddress": "102"}]}

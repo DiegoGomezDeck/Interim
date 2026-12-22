@@ -1,3 +1,4 @@
 {"name": "Trek for two (network-trek)", "description": "Two Alto IIs with the games disk on the room's Ethernet cable, stations 101 and 102, in one galaxy of Trek 2.1: on station 101 type Trek/B and Return, a Terran, and then on station 102 Trek/KB and Return, a Klingon. Both start in Sol, T and K in the long range scan, top left: how far apart depends on when each one starts. A line typed on either one, ended with Return, reaches the other. The mouse does the rest: click the circle to turn, the Accel bar to move, its bottom to stop accelerating, and FIRE Phasers or FIRE Torpedoes; ESC and then Q quits",
+ "screenshot": "screenshots/network-trek.png",
  "machines": [{"run": "allgames", "label": "101: Terran", "hostAddress": "101"},
               {"run": "allgames", "label": "102: Klingon", "hostAddress": "102"}]}

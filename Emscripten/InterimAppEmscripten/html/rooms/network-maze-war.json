@@ -1,3 +1,4 @@
 {"name": "Maze War on an Ethernet cable (network-maze-war)", "description": "Two Alto IIs with the games disk on the room's Ethernet cable, stations 101 and 102, in one game of Maze War: on both type mazewar, n to skip the help, a name and Return; then Return again on station 101, and once it shows its maze Return on station 102, which joins the game when both names are listed on its screen. A turns back, S turns left, D goes forward, F turns right, the space bar goes back and the YELLOW mouse button shoots. The map under each maze shows where that player stands: walk one of them, looking at the other's map, until both are in one corridor, and each one sees the other",
+ "screenshot": "screenshots/network-maze-war.png",
  "machines": [{"run": "allgames", "label": "101: Maze War, starts the game", "hostAddress": "101"},
               {"run": "allgames", "label": "102: Maze War, joins the game", "hostAddress": "102"}]}
