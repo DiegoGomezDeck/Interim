@@ -20,6 +20,15 @@ TEST_CASE("ChromeDriver asks for headless Chrome, of a binary when it is given o
   CHECK_FALSE(ChromeDriver("chromedriver", "").capabilities(SessionOptions("/tmp", "normal"))["goog:chromeOptions"].has("binary"));
 }
 
+TEST_CASE("ChromeDriver asks for a window bigger than every device a check emulates, so that a touch anywhere on the device's screen reaches the page as one the page may cancel") {
+  const JSON args  = ChromeDriver("chromedriver", "").capabilities(SessionOptions("/tmp", "normal"))["goog:chromeOptions"]["args"];
+  bool       asked = false;
+  for (size_t i = 0; i < args.size(); i++) {
+    asked = asked || args[i].asString() == "--window-size=1600,1200";
+  }
+  CHECK(asked);
+}
+
 TEST_CASE("ChromeDriver says what is missing when its driver does not run") {
   CHECK(ChromeDriver("no-such-chromedriver", "").missing() == "no no-such-chromedriver; set CHROMEDRIVER");
 }

@@ -6,6 +6,7 @@
 const std::vector<std::string> ChromeDriver::SWITCHES = {
   "--headless=new",
   "--hide-scrollbars",
+  "--window-size=1600,1200",
   "--mute-audio",
   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
   "--no-sandbox",
