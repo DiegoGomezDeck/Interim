@@ -6,6 +6,7 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
+#include "acceptance/GatewayOperator.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "input/MouseButton.hpp"
@@ -18,46 +19,23 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const bool      WITHOUT_ROOM_PACKS     = !AltoIIPROMs::present() || !AltoFonts::present() || !AltoIIDisks::present("diag.dsk") || !AltoIIDisks::goodDiabloPresent("gateway.dsk44");
-static const bool      LONG_SKIPPED           = WITHOUT_ROOM_PACKS || !LongAcceptanceTests::requested();
-static const long long INSTALL_CYCLE          = 60000000;
-static const long long LONG_DIALOG_CYCLE      = 90000000;
-static const long long USER_NAME_CYCLE        = 160000000;
-static const long long DISK_NAME_CYCLE        = 210000000;
-static const long long PASSWORD_CYCLE         = 260000000;
-static const long long GATEWAY_SET_TIME_CYCLE = 380000000;
-static const long long DATE_CYCLE             = 410000000;
-static const long long ZONE_CYCLE             = 430000000;
-static const long long RUN_MESA_CYCLE         = 470000000;
-static const long long IN_OPERATION_CYCLE     = 1150000000;
-static const long long MENU_CYCLES            = 12000000;
-static const long long WINDOW_CYCLES          = 30000000;
-static const long long MOUSE_CYCLES           = 2000000;
-static const long long SET_TIME_CYCLES        = 50000000;
+static const bool      WITHOUT_ROOM_PACKS = !AltoIIPROMs::present() || !AltoFonts::present() || !AltoIIDisks::present("diag.dsk") || !AltoIIDisks::goodDiabloPresent("gateway.dsk44");
+static const bool      LONG_SKIPPED       = WITHOUT_ROOM_PACKS || !LongAcceptanceTests::requested();
+static const long long DATE_CYCLES        = 30000000;
+static const long long ZONE_CYCLES        = 20000000;
+static const long long SET_CYCLES         = 40000000;
+static const long long MENU_CYCLES        = 12000000;
+static const long long WINDOW_CYCLES      = 30000000;
+static const long long MOUSE_CYCLES       = 2000000;
+static const long long SET_TIME_CYCLES    = 50000000;
 
-static void installTheOS(CabledRoomRun* roomRun, CabledStation* gateway) {
-  roomRun->runUntil(INSTALL_CYCLE);
-  gateway->type("Install\r");
-  roomRun->runUntil(LONG_DIALOG_CYCLE);
-  gateway->type("n");
-  roomRun->runUntil(USER_NAME_CYCLE);
-  gateway->type("museum\r");
-  roomRun->runUntil(DISK_NAME_CYCLE);
-  gateway->type("Gateway\r");
-  roomRun->runUntil(PASSWORD_CYCLE);
-  gateway->type("n");
-}
-
-static void startTheGatewayOnADate(CabledRoomRun* roomRun, CabledStation* gateway) {
-  roomRun->runUntil(GATEWAY_SET_TIME_CYCLE);
+static void setTheDate(CabledRoomRun* roomRun, CabledStation* gateway) {
   gateway->type("SetTime/mz\r");
-  roomRun->runUntil(DATE_CYCLE);
+  roomRun->runFor(DATE_CYCLES);
   gateway->type("22-Dec-82 12:00\r");
-  roomRun->runUntil(ZONE_CYCLE);
+  roomRun->runFor(ZONE_CYCLES);
   gateway->type("-1\r");
-  roomRun->runUntil(RUN_MESA_CYCLE);
-  gateway->type("RunMesa Gateway\r");
-  roomRun->runUntil(IN_OPERATION_CYCLE);
+  roomRun->runFor(SET_CYCLES);
 }
 
 static void moveMouseTo(CabledRoomRun* roomRun, CabledStation* gateway, int x, int y) {
@@ -87,8 +65,10 @@ TEST_CASE("The web's time-server room puts the Mesa Alto Gateway of 21-Jun-82, h
   CabledRoomRun  roomRun(WebRooms::room("time-server.json"));
   CabledStation& gateway = roomRun.station(0);
   CabledStation& station = roomRun.station(1);
-  installTheOS(&roomRun, &gateway);
-  startTheGatewayOnADate(&roomRun, &gateway);
+  GatewayOperator gatewayOperator(&roomRun, &gateway);
+  gatewayOperator.installTheOS();
+  setTheDate(&roomRun, &gateway);
+  gatewayOperator.runTheGateway();
   chooseTimeServerInTheInactiveMenu(&roomRun, &gateway);
   clickUseCurrent(&roomRun, &gateway);
   CHECK(ScreenText(station.frameBuffer(), gacha12).shows("Alto 0#101#"));
