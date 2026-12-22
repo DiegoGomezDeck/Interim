@@ -62,7 +62,7 @@ Socket::Pair Socket::pair() {
 void Socket::send(const std::string& bytes) {
   size_t sent = 0;
   while (sent < bytes.size()) {
-    const ssize_t count = ::send(_descriptor, bytes.data() + sent, bytes.size() - sent, MSG_NOSIGNAL);
+    const ssize_t count = ::send(_descriptor, bytes.data() + sent, bytes.size() - sent, 0);
     if (count < 0 && errno == EINTR) {
       continue;
     }
