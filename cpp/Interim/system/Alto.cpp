@@ -42,6 +42,10 @@ void Alto::connectHostInterface(PacketEncapsulation* hostInterface) {
   _machine.connectHostInterface(hostInterface);
 }
 
+void Alto::connectOrbit() {
+  _machine.connectOrbit();
+}
+
 void Alto::run(int cycles) {
   _machine.run(cycles);
 }

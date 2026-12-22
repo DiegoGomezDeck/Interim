@@ -35,7 +35,7 @@ SpruceServerRun::SpruceServerRun(int cycles) :
 {
   _alto.machine()->loadPack(DiskUnit::DP0, &_pack1);
   _alto.machine()->loadPack(DiskUnit::DP1, &_pack2);
-  _alto.machine()->connectOrbit();
+  _alto.connectOrbit();
 }
 
 void SpruceServerRun::connectPageSink(PageSink* pageSink) {

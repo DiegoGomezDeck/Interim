@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "cpu/OneKRAMConfiguration.hpp"
+#include "cpu/TaskSpecificFunctions.hpp"
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
@@ -131,4 +132,14 @@ TEST_CASE("Alto connects a host interface to its Ethernet controller, which regi
   Alto                       alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   alto.connectHostInterface(&hostInterface);
   CHECK(hostInterface.hasReceiver());
+}
+
+TEST_CASE("Alto connects an Orbit board on request: the Orbit task gets its functions") {
+  const PROMImagesFake         proms = AltoIIPROMImagesFake::running();
+  const AltoIIXMSystem         system;
+  const OneKRAMConfiguration   controlRAM;
+  Alto                         alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  const TaskSpecificFunctions* withoutOrbit = alto.machine()->taskSpecificFunctions(Task::ORBIT);
+  alto.connectOrbit();
+  CHECK(alto.machine()->taskSpecificFunctions(Task::ORBIT) != withoutOrbit);
 }

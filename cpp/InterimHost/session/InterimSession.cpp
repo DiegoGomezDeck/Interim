@@ -49,7 +49,7 @@ void InterimSession::plugIntoCable(EthernetCable* cable) {
 }
 
 void InterimSession::connectDover() {
-  _alto.machine()->connectOrbit();
+  _alto.connectOrbit();
   _alto.machine()->connectPageSink(&_printTray);
 }
 

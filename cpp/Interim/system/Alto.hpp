@@ -46,6 +46,8 @@ public:
 
   void connectHostInterface(PacketEncapsulation* hostInterface);
 
+  void connectOrbit();
+
   void run(int cycles);
 
   long long cycles() const;
