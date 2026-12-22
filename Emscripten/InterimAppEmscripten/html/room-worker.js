@@ -33,6 +33,10 @@ var HANDLERS = {
   mouseDown: function(message) { Module.laneMouseDown(message.button, message.optionKey); },
   mouseUp: function(message) { Module.laneMouseUp(message.button); },
   mouseMoved: function(message) { Module.laneMouseMoved(message.dx, message.dy); },
+  touchBegan: function(message) { Module.laneTouchBegan(message.finger, message.x, message.y, message.millis); },
+  touchMoved: function(message) { Module.laneTouchMoved(message.finger, message.x, message.y, message.millis); },
+  touchEnded: function(message) { Module.laneTouchEnded(message.finger, message.millis); },
+  touchCancelled: function(message) { Module.laneTouchCancelled(message.finger); },
   paste: function(message) { Module.lanePaste(message.text); }
 };
 

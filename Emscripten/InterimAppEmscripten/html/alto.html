@@ -24,7 +24,7 @@
       #altoHelpFold:has(#altoHelp:empty) { display: none; }
       #altoHelpFold summary { display: none; }
       #altoDesk { --desk-top: 16px; --desk-side: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: var(--desk-top) var(--desk-side) 24px; }
-      #altoScreen { display: block; width: min(606px, 100vw - 2 * var(--desk-side), (100vh - var(--masthead-height) - var(--desk-top)) * 606 / 808); width: min(606px, 100vw - 2 * var(--desk-side), (100dvh - var(--masthead-height) - var(--desk-top)) * 606 / 808); height: auto; aspect-ratio: 606 / 808; image-rendering: pixelated; cursor: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
+      #altoScreen { display: block; width: min(606px, 100vw - 2 * var(--desk-side), (100vh - var(--masthead-height) - var(--desk-top)) * 606 / 808); width: min(606px, 100vw - 2 * var(--desk-side), (100dvh - var(--masthead-height) - var(--desk-top)) * 606 / 808); height: auto; aspect-ratio: 606 / 808; image-rendering: pixelated; cursor: none; touch-action: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
       #altoScreenColumn { min-width: 0; max-width: 100%; }
       #altoScreen.splash { background: #fff url(splash.png) center / contain no-repeat; }
       #altoScreen:focus { box-shadow: 0 0 0 2px var(--accent), 0 8px 30px rgba(0, 0, 0, 0.5); }
@@ -46,6 +46,7 @@
       #altoMouseHelp p { margin: 0 0 6px; color: var(--muted); }
       #altoMouseHelp ul { margin: 0; padding: 0; list-style: none; }
       #altoMouseHelp li { padding: 2px 0; }
+      #altoTouchHelp { display: none; }
       #altoActivity { margin-top: 12px; width: 606px; max-width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
       #altoActivity .heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
       #altoActivity .note { color: var(--muted); }
@@ -65,6 +66,10 @@
       #activityMPC { width: 4ch; }
       #activityPC { width: 6ch; }
       #activityDAC { width: 6ch; }
+      @media (hover: none) and (pointer: coarse) {
+        #altoPointerHelp { display: none; }
+        #altoTouchHelp { display: block; }
+      }
       @media (max-width: 654px) {
         #activityTasks { grid-template-columns: repeat(2, auto 7ch); }
       }
@@ -154,12 +159,20 @@
         </section>
         <section class="panel" id="altoMouseHelp" aria-label="Mouse">
           <h2>Mouse</h2>
-          <p>Click the screen to capture the mouse; Esc releases it.</p>
-          <ul>
-            <li>Left button: RED</li>
-            <li>Middle button or Option+click (Alt+click): YELLOW</li>
-            <li>Right button or two-finger click: BLUE</li>
-          </ul>
+          <div id="altoPointerHelp">
+            <p>Click the screen to capture the mouse; Esc releases it.</p>
+            <ul>
+              <li>Left button: RED</li>
+              <li>Middle button or Option+click (Alt+click): YELLOW</li>
+              <li>Right button or two-finger click: BLUE</li>
+            </ul>
+          </div>
+          <div id="altoTouchHelp">
+            <p>Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.</p>
+            <ul>
+              <li>Tap: RED</li>
+            </ul>
+          </div>
         </section>
       </aside>
     </div>
@@ -749,6 +762,7 @@
       keepTheMastheadHeight(document.querySelector(".masthead"));
       foldTheHelpOnAPhone(document.getElementById("altoHelpFold"));
       focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
+      document.getElementById("altoScreen").addEventListener("touchstart", giveTheAltoTheKeyboard);
       document.getElementById("altoScreenshot").addEventListener("click", downloadScreenshot);
       document.getElementById("altoCommand").addEventListener("change", showChosenCommand);
       document.getElementById("altoTypeCommand").addEventListener("click", typeTheChosenCommand);

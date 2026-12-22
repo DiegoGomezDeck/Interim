@@ -88,7 +88,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   over a `RoomPage_Emscripten`, `roomLanes`, `roomFrames`, `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
   `startLane`, which starts one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
-  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved` and `lanePaste`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
+  `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
   and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
   `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message
   to the console, on a page, not in a Worker), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
@@ -146,6 +146,12 @@ with the pointer locked does the Alto cursor follow it to every edge of the scre
 The left, middle and right buttons are the Alto's RED, YELLOW and BLUE. An Option+click (Alt+click outside a Mac) of
 the left button is YELLOW, so a trackpad or a one- or two-button mouse gives all three: the button stays YELLOW until
 the click's release, even when Option is let go first. The Mouse panel beside the screen says so for every run.
+
+On a touch screen the Alto screen is a trackpad (`Trackpad`, in `cpp/InterimHost`): a finger dragged anywhere on it
+moves the cursor from where it is, as far over the screen as the finger goes, and a tap clicks RED where the cursor is.
+The page neither scrolls nor makes mouse events of those touches, so a tap does not lock the pointer; the Mouse panel
+tells a touch screen this instead of the buttons. In a room only the focused Alto takes the finger, through its Web
+Worker: a tap on an Alto of the overview, or on a thumbnail, focuses it and does not click on it.
 
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
 `PacedInput` (in `cpp/InterimHost`) of the focused Alto, which its `InterimSession` elapses by each frame's cycles. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)

@@ -2241,6 +2241,90 @@ async function testEveryPageGivesAPhoneTouchSizedControls(report, browser, origi
   }
 }
 
+const TOUCH_HELP_LINES = ['Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.', 'Tap: RED'];
+
+function shownMouseHelp(page) {
+  return page.evaluate(() => { const help = document.getElementById('altoMouseHelp'); return help === null ? null : Array.from(help.querySelectorAll('li, p')).filter(line => line.checkVisibility()).map(line => line.textContent); });
+}
+
+async function testAppShowsATouchScreenHowAFingerIsTheMouse(report, browser, origin) {
+  const { context, page, log } = await openAppOn(browser, origin, IPHONE_15_PORTRAIT, XMSMALL_RUN, [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  const help = await shownMouseHelp(page);
+  report.check('app: on a touch screen the mouse help says how a finger is the mouse, and nothing of a mouse to capture', JSON.stringify(help) === JSON.stringify(TOUCH_HELP_LINES), JSON.stringify(help));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function touchScreenOf(page) {
+  const session = await page.context().newCDPSession(page);
+  const send    = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+  return {
+    tap:  async ({ x, y }) => { await send('touchStart', [{ x, y }]); await send('touchEnd', []); },
+    drag: async (from, step, steps) => {
+      await send('touchStart', [from]);
+      for (let moved = 1; moved <= steps; moved++) {
+        await send('touchMove', [{ x: from.x + moved * step.x, y: from.y + moved * step.y }]);
+      }
+      await send('touchEnd', []);
+    }
+  };
+}
+
+function inkBox(page, id, rows) {
+  return page.evaluate(([id, top, bottom]) => {
+    const data = document.getElementById(id).getContext('2d').getImageData(0, top, 606, bottom - top).data;
+    const ink  = [];
+    for (let point = 0; point < data.length / 4; point++) {
+      if (data[4 * point] === 0) {
+        ink.push({ x: point % 606, y: top + Math.floor(point / 606) });
+      }
+    }
+    return ink.length === 0 ? null : { left: Math.min(...ink.map(point => point.x)), top: Math.min(...ink.map(point => point.y)) };
+  }, [id, rows.top, rows.bottom]);
+}
+
+const DRAG_STEP          = { x: 10, y: 10 };
+const DRAG_STEPS         = 11;
+const DRAG_START         = { x: 200, y: 200 };
+const DRAG_ERROR_POINTS  = 3;
+const CURSOR_MOVE_MILLIS = 500;
+
+function draggedTo(screen) {
+  return Math.round((DRAG_STEPS - 1) * DRAG_STEP.x * 606 / screen.width);
+}
+
+function isCursorAt(ink, place) {
+  return ink !== null && Math.abs(ink.left - place) <= DRAG_ERROR_POINTS && Math.abs(ink.top - place) <= DRAG_ERROR_POINTS;
+}
+
+async function testAppTakesAFingerAsATrackpad(report, browser, origin) {
+  if (!resourcesPresent()) {
+    report.log('SKIP app: a finger dragged on the screen moves the Alto cursor (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
+    return;
+  }
+  const { context, page, log } = await openAppOn(browser, origin, IPHONE_15_PORTRAIT, XMSMALL_RUN, []);
+  await page.evaluate(recordPointerLockRequests);
+  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  const screen = await page.locator('#altoScreen').boundingBox();
+  const touch  = await touchScreenOf(page);
+  const before = await inkBox(page, 'altoScreen', ABOVE_PROMPT);
+  await touch.drag({ x: screen.x + DRAG_START.x, y: screen.y + DRAG_START.y }, DRAG_STEP, DRAG_STEPS);
+  await page.waitForTimeout(CURSOR_MOVE_MILLIS);
+  const after  = await inkBox(page, 'altoScreen', ABOVE_PROMPT);
+  const place  = draggedTo(screen);
+  report.check('app: on a phone a finger dragged over the Alto screen moves the cursor from where it was, not to the finger, as far over the screen as the finger goes',
+        before === null && isCursorAt(after, place), JSON.stringify({ before, after, place }));
+  await page.evaluate(() => document.activeElement.blur());
+  await touch.tap({ x: screen.x + DRAG_START.x, y: screen.y + DRAG_START.y });
+  await page.waitForTimeout(CURSOR_MOVE_MILLIS);
+  const tapped = { cursor: await inkBox(page, 'altoScreen', ABOVE_PROMPT), locks: await page.evaluate(() => window.interimPointerLockRequests), page: await scrolledAndFocused(page) };
+  report.check('app: on a phone neither the drag scrolls the page nor the tap locks the pointer or moves the cursor, and the Alto takes the keyboard',
+        isCursorAt(tapped.cursor, place) && tapped.locks.length === 0 && JSON.stringify(tapped.page) === JSON.stringify({ scrollY: 0, focused: 'altoScreen' }), JSON.stringify(tapped));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 const MOUSE_HELP_LINES = ['Click the screen to capture the mouse; Esc releases it.', 'Left button: RED', 'Middle button or Option+click (Alt+click): YELLOW', 'Right button or two-finger click: BLUE'];
 
 async function testAppAlwaysShowsTheMouseHelp(report, browser, origin) {
@@ -2248,7 +2332,7 @@ async function testAppAlwaysShowsTheMouseHelp(report, browser, origin) {
   for (const query of ['', '?run=runs/plain.json', XMSMALL_RUN]) {
     const { context, page, log } = await openApp(browser, origin, [], query, [WITHOUT_PROMS, ['**/runs/plain.json', servedRun({ name: 'Plain', drive0: null })]]);
     await statusOnceSettled(page);
-    shown.push(await page.evaluate(() => { const help = document.getElementById('altoMouseHelp'); return help === null ? null : Array.from(help.querySelectorAll('li, p')).map(line => line.textContent); }));
+    shown.push(await shownMouseHelp(page));
     report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
     await context.close();
   }
@@ -2455,8 +2539,10 @@ const MUSIC_XMSMALL_ROOM = '?room=rooms/music-xmsmall.json';
 
 const ROOM_RUNNING_MILLIS = 3000;
 
-async function openRoom(browser, origin, query = MUSIC_XMSMALL_ROOM, routes = [], initScripts = []) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const ROOM_WINDOW = { name: '1280x800 window', viewport: { width: 1280, height: 800 } };
+
+async function openRoom(browser, origin, query = MUSIC_XMSMALL_ROOM, routes = [], initScripts = [], device = ROOM_WINDOW) {
+  const context = await browser.newContext(contextOptionsOf(device));
   const page = await context.newPage();
   const log = watch(page);
   for (const [url, handler] of routes) {
@@ -2587,6 +2673,54 @@ async function testRoomPageFocusingClickOnlyFocuses(report, browser, origin) {
   const locking = await pressAndReleaseInTheMiddleOf(page, 'altoScreen1');
   report.check('room: the next click on the focused Alto locks the pointer to its screen, and its release reaches the Alto',
         locking.focused === 1 && JSON.stringify(locking.locks) === '["altoScreen1"]' && locking.mouseUps === 1, JSON.stringify(locking));
+  report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function recordTouchesSentToTheAltos() {
+  window.interimTouches = [];
+  const post = Worker.prototype.postMessage;
+  Worker.prototype.postMessage = function(message, ...transfer) {
+    if (message.kind.startsWith('touch')) {
+      window.interimTouches.push(message.kind);
+    }
+    return post.call(this, message, ...transfer);
+  };
+}
+
+async function roomLaidOutWithItsSpeed(page) {
+  await page.waitForFunction(() => document.getElementById('roomSpeed').textContent !== '', null, { timeout: SPEED_TIMEOUT_MILLIS }).catch(() => null);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+async function testRoomPageTakesAFingerAsATrackpad(report, browser, origin) {
+  if (!roomResourcesPresent()) {
+    report.log('SKIP room: a finger moves the cursor of the focused Alto (no Alto I or Alto II PROMs, music.dsk or xmsmall.dsk in ' + RESOURCES + '/restricted)');
+    return;
+  }
+  const { context, page, log } = await openRoom(browser, origin, MUSIC_XMSMALL_ROOM, [], [recordPointerLockRequests, recordTouchesSentToTheAltos], IPHONE_15_PORTRAIT);
+  await roomStatusOnceSettled(page);
+  await page.waitForFunction(cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
+  const touch = await touchScreenOf(page);
+  await touch.tap(middleOfBox((await roomScreenBoxes(page))[1]));
+  await page.waitForFunction(() => Module.roomFocused() === 1, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
+  const focused = await page.evaluate(() => ({ focused: Module.roomFocused(), touches: window.interimTouches.slice() }));
+  report.check('room: on a phone the tap that focuses an Alto of the overview only focuses it: it does not click on the Alto', focused.focused === 1 && focused.touches.length === 0, JSON.stringify(focused));
+  await roomLaidOutWithItsSpeed(page);
+  const boxes  = await roomScreenBoxes(page);
+  const screen = boxes[1];
+  const before = await inkBox(page, 'altoScreen1', ABOVE_PROMPT);
+  await touch.drag(middleOfBox(screen), DRAG_STEP, DRAG_STEPS);
+  await touch.tap(middleOfBox(screen));
+  await page.waitForTimeout(CURSOR_MOVE_MILLIS);
+  const after  = await inkBox(page, 'altoScreen1', ABOVE_PROMPT);
+  const place  = draggedTo(screen);
+  report.check('room: on a phone a finger dragged over the focused Alto moves its cursor as far over the screen as the finger goes', before === null && isCursorAt(after, place), JSON.stringify({ before, after, place }));
+  const tapped = await page.evaluate(() => ({ touches: window.interimTouches.slice(-2), locks: window.interimPointerLockRequests, keyboard: document.activeElement.id }));
+  report.check('room: on a phone a tap on the focused Alto goes to it, which takes the keyboard, and does not lock the pointer', JSON.stringify(tapped) === JSON.stringify({ touches: ['touchBegan', 'touchEnded'], locks: [], keyboard: 'roomScreens' }), JSON.stringify(tapped));
+  await touch.tap(middleOfBox(boxes[0]));
+  const moved = await page.waitForFunction(() => Module.roomFocused() === 0, null, { timeout: STATUS_TIMEOUT_MILLIS }).then(() => true, () => false);
+  report.check('room: on a phone a tap on the thumbnail of the other Alto moves the focus to it', moved, moved);
   report.check('room: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -3058,6 +3192,8 @@ function independentChecks(browser, origin, long) {
     report => testAppShowsTheHelpOfTheRunUnfoldedOnTheDesktop(report, browser, origin),
     report => testEveryPageGivesAPhoneTouchSizedControls(report, browser, origin),
     report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
+    report => testAppShowsATouchScreenHowAFingerIsTheMouse(report, browser, origin),
+    report => testAppTakesAFingerAsATrackpad(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
     report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
     report => testAppShowsAnIdleActivityPanel(report, browser, origin),
@@ -3122,6 +3258,7 @@ function independentChecks(browser, origin, long) {
     report => testRoomPageStartsEveryAltoOfTheRoomInTheOverview(report, browser, origin),
     report => testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report, browser, origin),
     report => testRoomPageFocusingClickOnlyFocuses(report, browser, origin),
+    report => testRoomPageTakesAFingerAsATrackpad(report, browser, origin),
     report => testRoomPageSaysWhatIsWrongWithTheRoom(report, browser, origin),
     report => testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report, browser, origin),
     report => testRoomPageTypesOnTheFocusedAlto(report, browser, origin),

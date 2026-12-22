@@ -231,6 +231,30 @@ static void laneMouseMoved(int dx, int dy) {
   }
 }
 
+static void laneTouchBegan(int finger, double x, double y, double millis) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->touchBegan(finger, PagePoint(x, y), millis);
+  }
+}
+
+static void laneTouchMoved(int finger, double x, double y, double millis) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->touchMoved(finger, PagePoint(x, y), millis);
+  }
+}
+
+static void laneTouchEnded(int finger, double millis) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->touchEnded(finger, millis);
+  }
+}
+
+static void laneTouchCancelled(int finger) {
+  if (laneWorker != nullptr) {
+    laneWorker->input()->touchCancelled(finger);
+  }
+}
+
 static void lanePaste(const std::string& text) {
   if (laneWorker != nullptr) {
     laneWorker->input()->paste(text);
@@ -298,6 +322,10 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("laneMouseDown", &laneMouseDown);
   emscripten::function("laneMouseUp", &laneMouseUp);
   emscripten::function("laneMouseMoved", &laneMouseMoved);
+  emscripten::function("laneTouchBegan", &laneTouchBegan);
+  emscripten::function("laneTouchMoved", &laneTouchMoved);
+  emscripten::function("laneTouchEnded", &laneTouchEnded);
+  emscripten::function("laneTouchCancelled", &laneTouchCancelled);
   emscripten::function("lanePaste", &lanePaste);
   emscripten::function("systemPROMs", &systemPROMs);
   emscripten::function("altoCycles", &altoCycles);

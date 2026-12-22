@@ -24,6 +24,7 @@
       #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }
       #roomScreens canvas.splash { background: #fff url(splash.png) center / contain no-repeat; }
       #roomScreens canvas.focused { box-shadow: 0 0 0 2px var(--accent); }
+      #roomScreens canvas.focused { touch-action: none; }
       #roomScreens.overview canvas, #roomScreens canvas.thumbnail { cursor: pointer; }
     </style>
   </head>
@@ -266,6 +267,34 @@
         sendToTheFocusedAlto({ kind: "mouseMoved", dx: event.movementX, dy: event.movementY });
       }
 
+      function isTheFocusedScreen(element) {
+        var focused = Module.roomFocused();
+        return focused !== NOT_FOCUSED && element.id === "altoScreen" + focused;
+      }
+
+      function altoPointOf(screen, touch) {
+        var box = screen.getBoundingClientRect();
+        return { x: (touch.clientX - box.left) * screen.width / box.width, y: (touch.clientY - box.top) * screen.height / box.height };
+      }
+
+      function takeTouch(kind) {
+        return function(event) {
+          if (!isTheFocusedScreen(event.target)) {
+            return;
+          }
+          event.preventDefault();
+          giveTheAltoTheKeyboard();
+          Array.from(event.changedTouches).forEach(function(touch) {
+            var point = altoPointOf(event.target, touch);
+            sendToTheFocusedAlto({ kind: kind, finger: touch.identifier, x: point.x, y: point.y, millis: event.timeStamp });
+          });
+        };
+      }
+
+      function giveTheAltoTheKeyboard() {
+        document.getElementById("roomScreens").focus({ preventScroll: true });
+      }
+
       function takePaste(event) {
         event.preventDefault();
         sendToTheFocusedAlto({ kind: "paste", text: event.clipboardData.getData("text/plain") });
@@ -278,6 +307,10 @@
         screens.addEventListener("keyup", takeKey("keyUp"), true);
         screens.addEventListener("mousedown", takeMouseButton("mouseDown"), true);
         screens.addEventListener("mousemove", takeMouseMove, true);
+        screens.addEventListener("touchstart", takeTouch("touchBegan"), { passive: false });
+        screens.addEventListener("touchmove", takeTouch("touchMoved"), { passive: false });
+        screens.addEventListener("touchend", takeTouch("touchEnded"), { passive: false });
+        screens.addEventListener("touchcancel", takeTouch("touchCancelled"));
         screens.addEventListener("paste", takePaste);
         window.addEventListener("mouseup", takeMouseButton("mouseUp"), true);
       }
@@ -314,7 +347,7 @@
           event.stopPropagation();
           event.preventDefault();
           placeScreens();
-          screens.focus({ preventScroll: true });
+          giveTheAltoTheKeyboard();
         }
       }
 
@@ -326,9 +359,8 @@
       }
 
       function lockThePointerOnTheFocusedAlto(event) {
-        var focused = Module.roomFocused();
-        if (!focusingPress && focused !== NOT_FOCUSED && event.target.id === "altoScreen" + focused) {
-          document.getElementById("roomScreens").focus({ preventScroll: true });
+        if (!focusingPress && isTheFocusedScreen(event.target)) {
+          giveTheAltoTheKeyboard();
           event.target.requestPointerLock();
         }
       }
