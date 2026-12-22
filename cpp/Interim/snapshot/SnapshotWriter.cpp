@@ -5,8 +5,46 @@
 
 
 SnapshotWriter::SnapshotWriter(Snapshot* snapshot) :
-  _snapshot(snapshot)
+  _snapshot(snapshot),
+  _depth(0)
 {
+}
+
+void SnapshotWriter::open(const std::string& name) {
+  const int length = Conversions::lengthOf(name);
+  writeWord(Word16::fromInt(length));
+  for (int index = 0; index < length; index++) {
+    writeWord(Word16::fromInt(Conversions::codeAt(name, index)));
+  }
+  writeInt(0);
+  _contents[_depth] = _snapshot->size();
+  _depth++;
+}
+
+void SnapshotWriter::close() {
+  _depth--;
+  const int content = _contents[_depth];
+  const int length  = _snapshot->size() - content;
+  _snapshot->replace(content - LENGTH_WORDS, Word16::fromInt(length >> Word16::BITS));
+  _snapshot->replace(content - 1, Word16::fromInt(length));
+}
+
+void SnapshotWriter::writeWord(const std::string& name, unsigned short word) {
+  writeInt(name, word);
+}
+
+void SnapshotWriter::writeBool(const std::string& name, bool flag) {
+  writeLong(name, Word16::bitOf(flag));
+}
+
+void SnapshotWriter::writeInt(const std::string& name, int value) {
+  writeLong(name, value);
+}
+
+void SnapshotWriter::writeLong(const std::string& name, long long value) {
+  open(name);
+  writeLong(value);
+  close();
 }
 
 void SnapshotWriter::writeWord(unsigned short word) {

@@ -165,3 +165,74 @@ TEST_CASE("SnapshotReader reads back into a WordFIFO the words its emptied cells
     CHECK(restored.count() == saved.count());
   }
 }
+
+TEST_CASE("Snapshot refuses the index of a word it does not hold") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  snapshot->append(1);
+  CHECK_THROWS_WITH_AS(snapshot->word(1), "the snapshot has no word 1", std::logic_error);
+  CHECK_THROWS_AS(snapshot->word(-1), std::logic_error);
+}
+
+TEST_CASE("SnapshotReader reads by its name each value SnapshotWriter wrote under one: words, flags, ints and long longs") {
+  const unsigned short            kstat    = 0170001;
+  const int                       lowest   = -2147483647 - 1;
+  const long long                 time     = 0x123456789ABCLL;
+  const long long                 negative = -3;
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeWord("KSTAT", kstat);
+  writer.writeBool("SECLATE", true);
+  writer.writeInt("sector", lowest);
+  writer.writeLong("now", time);
+  writer.writeLong("skew", negative);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readWord("KSTAT", 0) == kstat);
+  CHECK(reader.readBool("SECLATE", false));
+  CHECK(reader.readInt("sector", 0) == lowest);
+  CHECK(reader.readLong("now", 0) == time);
+  CHECK(reader.readLong("skew", 0) == negative);
+}
+
+TEST_CASE("SnapshotReader finds each value by its name in whatever order they are read") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeWord("T", 1);
+  writer.writeWord("L", 2);
+  writer.writeWord("M", 3);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readWord("M", 0) == 3);
+  CHECK(reader.readWord("L", 0) == 2);
+  CHECK(reader.readWord("T", 0) == 1);
+}
+
+TEST_CASE("SnapshotReader reads the current value of a name the snapshot lacks, and goes on to the names after it") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeWord("T", 1);
+  writer.writeWord("M", 3);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readWord("T", 0) == 1);
+  CHECK(reader.readWord("L", 0123456) == 0123456);
+  CHECK(reader.readBool("SKIP", true));
+  CHECK(reader.readInt("MPC", -1) == -1);
+  CHECK(reader.readLong("now", -170) == -170);
+  CHECK(reader.readWord("M", 0) == 3);
+}
+
+TEST_CASE("SnapshotReader passes over the names nobody asks for, and tells apart those that start alike") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeWord("KDATALoaded", 1);
+  writer.writeWord("KDAT", 2);
+  writer.writeWord("KDATA", 3);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readWord("KDATA", 0) == 3);
+}
+
+TEST_CASE("SnapshotReader reads as an int the word a snapshot of another build saved under the same name, as every number is saved alike") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeWord("IOCMD", 0177777);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readInt("IOCMD", 0) == 0177777);
+}

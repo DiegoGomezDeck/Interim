@@ -18,6 +18,8 @@ public:
 
   void append(unsigned short word);
 
+  void replace(int index, unsigned short word);
+
 };
 
 

@@ -1,6 +1,7 @@
 #include "Snapshot.hpp"
 
 #include <stdexcept>
+#include <string>
 
 
 Snapshot::Snapshot() :
@@ -16,6 +17,9 @@ int Snapshot::size() const {
 }
 
 unsigned short Snapshot::word(int index) const {
+  if (index < 0 || index >= _size) {
+    throw std::logic_error("the snapshot has no word " + std::to_string(index));
+  }
   return _words[index];
 }
 
@@ -25,4 +29,8 @@ void Snapshot::append(unsigned short word) {
   }
   _words[_size] = word;
   _size++;
+}
+
+void Snapshot::replace(int index, unsigned short word) {
+  _words[index] = word;
 }
