@@ -20,7 +20,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
   turns into RETURN, so a host types it with its paste.
 - `RoomJSON` reads a room file, several Altos at once, into a `RoomPlan`: its `name` (by default its file name without
-  .json, `JSONFileName`), its `description`, its `Background`, read by `BackgroundJSON` as a run's is, and its `machines`, a list of objects, each a `PlannedMachine` with the
+  .json, `JSONFileName`), its `description`, its `screenshot`, a path in the restricted resources as a run's (none by
+  default), its `Background`, read by `BackgroundJSON` as a run's is, and its `machines`, a list of objects, each a `PlannedMachine` with the
   `run` of its Alto, the run's file name without .json, and the `label` it shows; a machine is known by its place in
   the list, and, if it says one, the `hostAddress` that machine takes instead of its run's, read and checked by
   `HostAddress` as a run's is. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a machine
