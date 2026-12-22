@@ -70,7 +70,8 @@ The app plays what the Alto stores at 177776B, the audio DAC, as the web page do
 to it, through the counter of the session's `AltoHardwareActivity`, every sample stamped with the cycle it stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the
 web plays) runs at the rate of the engine's output, and an `AVAudioSourceNode` renders it, through a `LockedAudioSink`,
 on the engine's thread while the display link's steps write to it. The audio session is ambient: the Alto's sound
-mixes with other apps' and the silent switch silences it. The acceptance test `AltoIMusicSessionTest`
+mixes with other apps' and the silent switch silences it. It starts again when the configuration of the engine changes, as
+when headphones come out, and once an interruption ends, as a call or Siri. The acceptance test `AltoIMusicSessionTest`
 (`cpp/InterimTests`) plays the Smalltalk-72 Music System from music.dsk through a session and checks that the iOS
 output and the web's get the same stamped samples and render the same levels.
 

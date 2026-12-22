@@ -59,6 +59,18 @@ static int startsOnceItsQueueIsDone(AVAudioEngineSpy* engine, const AudioOutput_
   XCTAssertEqual(startsOnceItsQueueIsDone(_engine, output), 2);
 }
 
+- (void)testStartsItsEngineAgainOnceAnInterruptionOfTheSoundEnds {
+  AudioOutput_iOS output(_engine, _notifications);
+  [self interruption:AVAudioSessionInterruptionTypeBegan];
+  XCTAssertEqual(startsOnceItsQueueIsDone(_engine, output), 1);
+  [self interruption:AVAudioSessionInterruptionTypeEnded];
+  XCTAssertEqual(startsOnceItsQueueIsDone(_engine, output), 2);
+}
+
+- (void)interruption:(AVAudioSessionInterruptionType)type {
+  [_notifications postNotificationName:AVAudioSessionInterruptionNotification object:AVAudioSession.sharedInstance userInfo:@{ AVAudioSessionInterruptionTypeKey : @(type) }];
+}
+
 - (void)testRendersSilenceBeforeTheAltoWritesASample {
   AudioOutput_iOS    output;
   std::vector<float> levels(FRAMES, UNTOUCHED);

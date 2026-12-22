@@ -38,7 +38,8 @@ AudioOutput_iOS::AudioOutput_iOS(AVAudioEngine* engine, NSNotificationCenter* no
   _playback(dispatch_queue_create("com.consultar.interim.audio", DISPATCH_QUEUE_SERIAL)),
   _engine(engine),
   _notifications(notifications),
-  _restarts(nil),
+  _configurationChanges(nil),
+  _interruptions(nil),
   _framesPerSecond(framesPerSecondOf(_engine)),
   _resampling(_framesPerSecond),
   _sink(&_resampling)
@@ -47,7 +48,8 @@ AudioOutput_iOS::AudioOutput_iOS(AVAudioEngine* engine, NSNotificationCenter* no
 }
 
 AudioOutput_iOS::~AudioOutput_iOS() {
-  [_notifications removeObserver:_restarts];
+  [_notifications removeObserver:_configurationChanges];
+  [_notifications removeObserver:_interruptions];
   AVAudioEngine* engine = _engine;
   runAndWait(_playback, ^{
     [engine stop];
@@ -64,14 +66,26 @@ void AudioOutput_iOS::play() {
   [_engine attachNode:source];
   [_engine connect:source to:_engine.mainMixerNode format:format];
   restartOnConfigurationChange();
+  restartAfterInterruptions();
   start();
 }
 
 void AudioOutput_iOS::restartOnConfigurationChange() {
   AudioOutput_iOS* output = this;
-  _restarts = [_notifications addObserverForName:AVAudioEngineConfigurationChangeNotification object:_engine queue:nil usingBlock:^(NSNotification* change) {
+  _configurationChanges = [_notifications addObserverForName:AVAudioEngineConfigurationChangeNotification object:_engine queue:nil usingBlock:^(NSNotification* change) {
     NSLog(@"The Alto's sound starts again after the audio configuration changed");
     output->start();
+  }];
+}
+
+void AudioOutput_iOS::restartAfterInterruptions() {
+  AudioOutput_iOS* output = this;
+  _interruptions = [_notifications addObserverForName:AVAudioSessionInterruptionNotification object:nil queue:nil usingBlock:^(NSNotification* interruption) {
+    NSNumber* type = interruption.userInfo[AVAudioSessionInterruptionTypeKey];
+    if (type.unsignedIntegerValue == AVAudioSessionInterruptionTypeEnded) {
+      NSLog(@"The Alto's sound starts again after an interruption");
+      output->start();
+    }
   }];
 }
 

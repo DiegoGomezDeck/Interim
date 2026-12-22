@@ -15,7 +15,8 @@ private:
   const dispatch_queue_t      _playback;
   AVAudioEngine* const        _engine;
   NSNotificationCenter* const _notifications;
-  id                          _restarts;
+  id                          _configurationChanges;
+  id                          _interruptions;
   const int                   _framesPerSecond;
   ResamplingAudioSink         _resampling;
   LockedAudioSink             _sink;
@@ -25,6 +26,8 @@ private:
   void start();
 
   void restartOnConfigurationChange();
+
+  void restartAfterInterruptions();
 
 public:
   AudioOutput_iOS();
