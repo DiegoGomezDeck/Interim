@@ -48,6 +48,9 @@ library (files, exceptions).
   When the run says `"ethernet": "udp"` it plugs the Alto into the UDP cable on the interface named, or the first that
   broadcasts, through a `PacketTrace`, then says how many cycles it ran. `ConsoleSessionHost` is its
   `InterimSessionHost`: no screen, a line where and why the Alto halted.
+  `RunSession` is a `Run` running: its `InterimSession`, of the run's system, control RAM, host address and Trident
+  board, with the run's `RunPacks` in its drives, which outlive it. The host gives the PROMs, where the restricted
+  resources are and the `InterimSessionHost`; the cable, the displays and the clock stay with it.
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the
