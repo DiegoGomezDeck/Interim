@@ -29,6 +29,14 @@ void SnapshotWriter::close() {
   _snapshot->replace(content - 1, Word16::fromInt(length));
 }
 
+void SnapshotWriter::openSection(const std::string& name) {
+  open(name);
+}
+
+void SnapshotWriter::closeSection() {
+  close();
+}
+
 void SnapshotWriter::writeWord(const std::string& name, unsigned short word) {
   writeInt(name, word);
 }

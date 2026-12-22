@@ -236,3 +236,101 @@ TEST_CASE("SnapshotReader reads as an int the word a snapshot of another build s
   SnapshotReader reader(snapshot.get());
   CHECK(reader.readInt("IOCMD", 0) == 0177777);
 }
+
+TEST_CASE("SnapshotReader finds in each section the names SnapshotWriter wrote in it, the same ones in several, nested ones too, and in any order") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.openSection("disk");
+  writer.writeInt("sector", 1);
+  writer.openSection("drive 0");
+  writer.writeInt("sector", 2);
+  writer.closeSection();
+  writer.openSection("drive 1");
+  writer.writeInt("sector", 3);
+  writer.closeSection();
+  writer.writeWord("KSTAT", 4);
+  writer.closeSection();
+  writer.writeInt("sector", 5);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readInt("sector", 0) == 5);
+  reader.openSection("disk");
+  CHECK(reader.readWord("KSTAT", 0) == 4);
+  reader.openSection("drive 1");
+  CHECK(reader.readInt("sector", 0) == 3);
+  reader.closeSection();
+  reader.openSection("drive 0");
+  CHECK(reader.readInt("sector", 0) == 2);
+  reader.closeSection();
+  CHECK(reader.readInt("sector", 0) == 1);
+  reader.closeSection();
+  CHECK(reader.readInt("sector", 0) == 5);
+}
+
+TEST_CASE("SnapshotReader reads the current values of a section the snapshot lacks, the ones of the sections in it too, and goes on after it") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeInt("sector", 1);
+  writer.writeWord("KSTAT", 2);
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readInt("sector", 0) == 1);
+  reader.openSection("Trident");
+  CHECK(reader.readInt("sector", 7) == 7);
+  reader.openSection("drive 0");
+  CHECK(reader.readInt("sector", 8) == 8);
+  reader.closeSection();
+  reader.closeSection();
+  CHECK(reader.readWord("KSTAT", 0) == 2);
+}
+
+TEST_CASE("SnapshotReader passes over a section nobody asks for, with the names in it") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.openSection("Trident");
+  writer.writeWord("KSTAT", 1);
+  writer.closeSection();
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readWord("KSTAT", 0123) == 0123);
+}
+
+TEST_CASE("SnapshotReader tells whether the section it reads has a name") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.openSection("disk");
+  writer.writeWord("KSTAT", 1);
+  writer.closeSection();
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.has("disk"));
+  CHECK_FALSE(reader.has("KSTAT"));
+  reader.openSection("disk");
+  CHECK(reader.has("KSTAT"));
+  CHECK_FALSE(reader.has("disk"));
+}
+
+TEST_CASE("SnapshotReader refuses a name whose content goes past the end of its section, as the snapshot is damaged") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.openSection("disk");
+  writer.writeWord("T", 1);
+  writer.closeSection();
+  writer.writeWord("L", 2);
+  const int lengthLow = 1 + 4 + 2 + 1 + 1 + 1;
+  REQUIRE(snapshot->word(lengthLow) == 4);
+  snapshot->replace(lengthLow, 5);
+  SnapshotReader reader(snapshot.get());
+  reader.openSection("disk");
+  CHECK_THROWS_WITH_AS(reader.readWord("T", 0), "the snapshot is damaged at word 7", std::logic_error);
+  snapshot->replace(lengthLow - 1, 0177777);
+  CHECK_THROWS_AS(reader.readWord("T", 0), std::logic_error);
+}
+
+TEST_CASE("SnapshotReader refuses a number saved with another count of words, and says where it is") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.openSection("disk");
+  writer.openSection("KSTAT");
+  writer.closeSection();
+  writer.closeSection();
+  SnapshotReader reader(snapshot.get());
+  reader.openSection("disk");
+  CHECK_THROWS_WITH_AS(reader.readWord("KSTAT", 0), "the snapshot has 0 words of disk/KSTAT, not 4", std::logic_error);
+}

@@ -8,12 +8,16 @@
 
 SnapshotReader::SnapshotReader(const Snapshot* snapshot) :
   _snapshot(snapshot),
-  _next(0)
+  _depth(0)
 {
+  _entries[0] = NONE;
+  _starts[0]  = 0;
+  _nexts[0]   = 0;
+  _ends[0]    = snapshot->size();
 }
 
 bool SnapshotReader::isAtEnd() const {
-  return _next == _snapshot->size();
+  return _nexts[_depth] == _ends[_depth];
 }
 
 bool SnapshotReader::isNamed(int entry, const std::string& name) const {
@@ -39,12 +43,18 @@ int SnapshotReader::lengthOf(int entry) const {
 }
 
 int SnapshotReader::endOf(int entry) const {
-  return contentOf(entry) + lengthOf(entry);
+  const int content = contentOf(entry);
+  const int length  = lengthOf(entry);
+  if (length < 0 || length > _ends[_depth] - content) {
+    throw std::logic_error("the snapshot is damaged at word " + std::to_string(entry));
+  }
+  return content + length;
 }
 
 int SnapshotReader::entryNamed(const std::string& name) const {
-  const int ahead = entryNamed(name, _next, _snapshot->size());
-  return ahead == NONE ? entryNamed(name, 0, _next) : ahead;
+  const int next  = _nexts[_depth];
+  const int ahead = entryNamed(name, next, _ends[_depth]);
+  return ahead == NONE ? entryNamed(name, _starts[_depth], next) : ahead;
 }
 
 int SnapshotReader::entryNamed(const std::string& name, int first, int end) const {
@@ -54,6 +64,58 @@ int SnapshotReader::entryNamed(const std::string& name, int first, int end) cons
     }
   }
   return NONE;
+}
+
+std::string SnapshotReader::nameOf(int entry) const {
+  std::string name;
+  for (int index = 0; index < _snapshot->word(entry); index++) {
+    name.push_back(Conversions::characterOf(_snapshot->word(entry + 1 + index)));
+  }
+  return name;
+}
+
+std::string SnapshotReader::path() const {
+  std::string path = nameOf(_entries[1]);
+  for (int depth = 2; depth <= _depth; depth++) {
+    path = path + "/" + nameOf(_entries[depth]);
+  }
+  return path;
+}
+
+void SnapshotReader::open(const std::string& name) {
+  const int entry   = entryNamed(name);
+  const int content = entry == NONE ? _nexts[_depth] : contentOf(entry);
+  const int end     = entry == NONE ? _nexts[_depth] : endOf(entry);
+  _nexts[_depth]    = end;
+  _depth++;
+  _entries[_depth] = entry;
+  _starts[_depth]  = content;
+  _nexts[_depth]   = content;
+  _ends[_depth]    = end;
+}
+
+void SnapshotReader::openWords(const std::string& name, int words) {
+  open(name);
+  const int saved = _ends[_depth] - _starts[_depth];
+  if (_entries[_depth] != NONE && saved != words) {
+    throw std::logic_error("the snapshot has " + std::to_string(saved) + " words of " + path() + ", not " + std::to_string(words));
+  }
+}
+
+void SnapshotReader::close() {
+  _depth--;
+}
+
+bool SnapshotReader::has(const std::string& name) const {
+  return entryNamed(name) != NONE;
+}
+
+void SnapshotReader::openSection(const std::string& name) {
+  open(name);
+}
+
+void SnapshotReader::closeSection() {
+  close();
 }
 
 unsigned short SnapshotReader::readWord(const std::string& name, unsigned short current) {
@@ -69,20 +131,18 @@ int SnapshotReader::readInt(const std::string& name, int current) {
 }
 
 long long SnapshotReader::readLong(const std::string& name, long long current) {
-  const int entry = entryNamed(name);
-  if (entry == NONE) {
-    return current;
-  }
-  _next = contentOf(entry);
-  return readLong();
+  openWords(name, LONG_WORDS);
+  const long long value = isAtEnd() ? current : readLong();
+  close();
+  return value;
 }
 
 unsigned short SnapshotReader::readWord() {
   if (isAtEnd()) {
     throw std::logic_error("the snapshot has no more words");
   }
-  const unsigned short word = _snapshot->word(_next);
-  _next++;
+  const unsigned short word = _snapshot->word(_nexts[_depth]);
+  _nexts[_depth]++;
   return word;
 }
 

@@ -24,6 +24,10 @@ private:
 public:
   explicit SnapshotWriter(Snapshot* snapshot);
 
+  void openSection(const std::string& name);
+
+  void closeSection();
+
   void writeWord(const std::string& name, unsigned short word);
 
   void writeBool(const std::string& name, bool flag);

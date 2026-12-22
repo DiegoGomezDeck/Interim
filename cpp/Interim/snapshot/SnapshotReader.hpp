@@ -11,10 +11,15 @@ class SnapshotReader {
 private:
   static const int LONG_WORDS   = 4;
   static const int LENGTH_WORDS = 2;
+  static const int MAX_DEPTH    = 8;
   static const int NONE         = -1;
 
   const Snapshot* const _snapshot;
-  int                   _next;
+  int                   _entries[MAX_DEPTH];
+  int                   _starts[MAX_DEPTH];
+  int                   _nexts[MAX_DEPTH];
+  int                   _ends[MAX_DEPTH];
+  int                   _depth;
 
   bool isNamed(int entry, const std::string& name) const;
 
@@ -28,10 +33,26 @@ private:
 
   int entryNamed(const std::string& name, int first, int end) const;
 
+  std::string nameOf(int entry) const;
+
+  std::string path() const;
+
+  void open(const std::string& name);
+
+  void openWords(const std::string& name, int words);
+
+  void close();
+
 public:
   explicit SnapshotReader(const Snapshot* snapshot);
 
   bool isAtEnd() const;
+
+  bool has(const std::string& name) const;
+
+  void openSection(const std::string& name);
+
+  void closeSection();
 
   unsigned short readWord(const std::string& name, unsigned short current);
 
