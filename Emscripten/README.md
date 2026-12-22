@@ -359,6 +359,7 @@ problem shown under the grid, as a run's.
 
 ```
 http://127.0.0.1:8000/room.html?room=rooms/music-xmsmall.json
+http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/smalltalks.json
 http://127.0.0.1:8000/room.html?room=rooms/time-server.json
 http://127.0.0.1:8000/room.html?room=rooms/two-stations.json
@@ -370,7 +371,10 @@ stations 101 and 102: type `Ftp` on both, then on station 101, at FTP User's `*`
 both FTP windows count its 2659 bytes. `time-server.json` puts the Mesa Alto Gateway (the run `gateway`), host 1 of net
 1, and the diagnostics disk, station 101, on the cable: with the Gateway in operation on a date `SetTime/mz` gave it,
 and `UseCurrent!` clicked in its TimeServer window (YELLOW on the gray background, menu Inactive), `SetTime` on station
-101 gets the date over the cable and its header's `Alto 0#101#` becomes `Alto 1#101#`. `music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside
+101 gets the date over the cable and its header's `Alto 0#101#` becomes `Alto 1#101#`. `network-maze-war.json` puts two
+Alto IIs on the games disk (the run `allgames`) on the cable, as stations 101 and 102, for a game of Maze War, with its
+steps in its description.
+`music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside
 Smalltalk-76 on an Alto II XM;
 `smalltalks.json` puts Smalltalk-72's Animation System (`animation`) on an Alto I, Smalltalk-76 (`xmsmall`) on an
 Alto II XM and Smalltalk-80 (`st80-maststlk`) on an Alto II XM with the 3K control RAM. Each Alto boots its run's
