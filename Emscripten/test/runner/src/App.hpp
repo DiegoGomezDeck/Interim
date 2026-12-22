@@ -30,6 +30,8 @@ public:
   static const std::string XMSMALL_RUN;
   static const std::string RECORD_COMPILED_FUNCTIONS;
   static const std::string RECORD_AUDIO_CONTEXTS;
+  static const std::string DRIVES;
+  static const Rows        BANNER;
   static const Rows        ABOVE_PROMPT;
   static const long long   EXECUTIVE_CYCLE          = 60000000;
   static const int         EXECUTIVE_TIMEOUT_MILLIS = 180000;
@@ -69,6 +71,8 @@ public:
   int blackPointsOfThePNG(const std::string& bytes, const Rows& rows) const;
 
   std::string pointAt(int x, int y) const;
+
+  void typeOnTheAlto(const std::vector<std::string>& codes) const;
 
   void typeShifted(const std::string& code) const;
 

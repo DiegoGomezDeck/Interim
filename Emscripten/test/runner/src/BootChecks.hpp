@@ -25,7 +25,6 @@ private:
   static const std::string                               WHITE;
   static const std::string                               PASTED_TEXT;
   static const std::vector<std::pair<std::string, bool>> PASTED_TEXT_KEYS;
-  static const App::Rows                                 BANNER;
   static const App::Rows                                 PASTED_LINES;
   static const App::Rows                                 TYPED_LINES;
   static const int                                       ACTIVITY_SAMPLE_MILLIS = 20;

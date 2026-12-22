@@ -66,12 +66,6 @@ const std::string LayoutChecks::TOUCH_CONTROLS = R"((tapTargetPixels) => {
     textSizeAdjust: getComputedStyle(document.documentElement).webkitTextSizeAdjust
   };
 })";
-const std::string LayoutChecks::DRIVES = R"(() => [0, 1].map(unit => {
-  const pack   = document.getElementById('altoPack' + unit);
-  const choose = document.getElementById('altoChoose' + unit);
-  const drive  = pack === null ? null : pack.closest('.drive');
-  return { label: drive === null ? null : drive.querySelector('.label').textContent, pack: pack === null ? null : pack.textContent, choose: choose === null ? null : choose.textContent };
-}))";
 const std::string LayoutChecks::DRIVES_DISABLED              = "() => ['altoChoose0', 'altoChoose1', 'altoOpenRun'].map(id => document.getElementById(id) === null ? null : document.getElementById(id).disabled)";
 const std::string LayoutChecks::RECORD_POINTER_LOCK_REQUESTS = R"(() => {
   window.interimPointerLockRequests = [];
@@ -135,7 +129,7 @@ void LayoutChecks::testAppShowsThePackOfEachDrive(Report& report) const {
   app.statusOnceSettled();
   const std::string run = app.page().textContent("#altoRun");
   report.check("app: a run with no system is the Alto II XM, and with no controlRAM has the Alto II's standard 1K control RAM", run == "Two drives, Alto II XM, 1K control RAM", JSON(run).stringify());
-  const JSON shown = app.page().evaluate(DRIVES);
+  const JSON shown = app.page().evaluate(App::DRIVES);
   report.check("app: shows each drive, Drive 0 and Drive 1, with the pack its run names and a From my computer… button",
                shown.stringify() == R"([{"label":"Drive 0","pack":"contralto2/Disks/xmsmall.dsk","choose":"From my computer…"},{"label":"Drive 1","pack":"contralto2/Disks/games.dsk","choose":"From my computer…"}])", shown.stringify());
   const JSON pickers = app.page().evaluate("() => ['altoPROMs', 'altoDisk', 'altoStart', 'altoDrive0', 'altoDrive1'].filter(id => document.getElementById(id) !== null).concat(Array.from(document.querySelectorAll('select:not(#altoCommand)')).map(select => select.id))");

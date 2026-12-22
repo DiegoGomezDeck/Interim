@@ -77,7 +77,6 @@ const std::vector<std::pair<std::string, bool>> BootChecks::PASTED_TEXT_KEYS = {
   { "Backslash", true }, { "BracketRight", true }, { "Space", false }, { "Comma", true }, { "Digit4", true }, { "Digit5", true },
   { "Digit7", true }, { "Period", true }, { "Enter", false }
 };
-const App::Rows BootChecks::BANNER       = { 75, 110 };
 const App::Rows BootChecks::PASTED_LINES = { 272, 296 };
 const App::Rows BootChecks::TYPED_LINES  = { 248, 272 };
 
@@ -130,7 +129,7 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   const std::string middle    = app.pointAt(303, 404);
   report.check("app: shows the cursor arrow, at Y 0, on the top scanline, its tip at 0," + std::to_string(CURSOR_TOP) + ", as the Alto does (manual 4.4): DVT sets YPOS to BIAS-Y, BIAS 177700 (AltoIICode3.mu, AltoConsts23.mu), at the beginning of vertical retrace (manual 4.2), with VBLANKPULSE as the last visible scanline ends (216339G sheet 7 a19d), and MRT adds 2 once a scanline, 34 times before the even field's first visible scanline, so YPOS reaches 0, row 0 of the cursor, on its first scanline (Interim 685c2bc 4 scanlines down)", cursorTip == BLACK, JSON::object({ { "cursorTip", cursorTip } }).stringify());
   report.check("app: shows the middle of the screen white", middle == WHITE, middle);
-  const int banner = app.blackPoints(BANNER);
+  const int banner = app.blackPoints(App::BANNER);
   report.check("app: shows the Executive's banner", banner > 0, std::to_string(banner));
   app.saveTheScreen(_tests.build().output("xmsmall-screen.png"));
   app.saveThePage(_tests.build().output("xmsmall-page.png"));
@@ -272,9 +271,7 @@ void BootChecks::typeKeys(const App& app, const std::vector<std::pair<std::strin
       app.typeShifted(code);
     }
     else {
-      app.page().keyDown(code);
-      app.page().waitForTimeout(App::KEY_HOLD_MILLIS);
-      app.page().keyUp(code);
+      app.typeOnTheAlto({ code });
     }
   }
 }
