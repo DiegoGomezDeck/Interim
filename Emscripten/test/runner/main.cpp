@@ -16,6 +16,7 @@
 #include "SpruceChecks.hpp"
 #include "StartChecks.hpp"
 #include "TestBuild.hpp"
+#include "TouchChecks.hpp"
 #include "WebKitDriver.hpp"
 
 #include <csignal>
@@ -57,6 +58,7 @@ int main(int argc, char** argv) {
   const StartChecks     start(tests);
   const RunFileChecks   runFiles(tests);
   const LayoutChecks    layout(tests);
+  const TouchChecks     touch(tests);
   const BootChecks      boot(tests);
   const LauncherChecks  launcher(tests);
   const RunChecks       runs(tests);
@@ -77,6 +79,7 @@ int main(int argc, char** argv) {
   start.addTo(independent);
   runFiles.addTheAltoIRunsTo(independent);
   layout.addTo(independent);
+  touch.addTo(independent);
   boot.addTo(independent);
   runFiles.addTo(independent);
   launcher.addTo(independent);
