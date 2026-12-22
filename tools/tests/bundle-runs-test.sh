@@ -100,6 +100,14 @@ bundle || true
 assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png runs/games.json runs/missing.json " "$(bundledFiles)" \
    "bundle-runs.sh bundles the rooms again from nothing, leaving out a room a previous build bundled"
 
+echo '{"name": "Own", "machines": [{"label": "One", "drive0": "contralto2/Disks/xmsmall.dsk", "drive1": "disks/st80src.dsk"}, {"label": "Two", "drive0": "disks/lost.dsk", "trident0": "disks/trident/spruce.dsk300"}]}' > "${ROOMS}/own.json"
+bundle || true
+assertEquals "restricted/contralto2/Disks/xmsmall.dsk restricted/disks/games.dsk restricted/disks/st80src.dsk restricted/disks/trident/spruce.dsk300 restricted/screenshots/games.png rooms/own.json runs/games.json runs/missing.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the packs the machines of a room name, as a run's"
+assertEquals "warning: the room own.json names disks/lost.dsk, which is not in ${RESTRICTED}: the iOS app shows it as unavailable (./fetch-resources.sh)" "$(grep own.json "${FAKES}/warnings" || true)" \
+   "bundle-runs.sh warns, as of a run's, of a pack it does not find that a machine of a room names"
+rm "${ROOMS}/own.json"
+
 mkdir -p "${BACKGROUNDS}" "${RESTRICTED}/backgrounds"
 echo 'parc' > "${BACKGROUNDS}/parc 2006.jpg"
 echo 'unnamed' > "${BACKGROUNDS}/unnamed.jpg"

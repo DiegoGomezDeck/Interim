@@ -26,13 +26,13 @@ bundleCompressed() {
 }
 
 bundlePack() {
-   local path="$1" run="$2"
+   local path="$1" owner="$2"
    if [ -f "${restricted}/${path}" ] && isTridentPack "${path}"; then
       bundleCompressed "${path}"
    elif [ -f "${restricted}/${path}" ]; then
       bundleResource "${path}"
    else
-      echo "warning: the run $(basename "${run}") names ${path}, which is not in ${restricted}: the iOS app shows it as unavailable (./fetch-resources.sh)" >&2
+      echo "warning: ${owner} names ${path}, which is not in ${restricted}: the iOS app shows it as unavailable (./fetch-resources.sh)" >&2
    fi
 }
 
@@ -63,13 +63,6 @@ backgroundSource() {
    esac
 }
 
-bundleBackgroundOf() {
-   local kind="$1" file="$2" path
-   while IFS= read -r path; do
-      bundleBackground "${path}" "the ${kind} $(basename "${file}")"
-   done < <(namedPath backgroundImage "${file}")
-}
-
 bundleBackground() {
    local path="$1" owner="$2" source
    source="$(backgroundSource "${path}")"
@@ -81,26 +74,30 @@ bundleBackground() {
    fi
 }
 
+bundleNamedFiles() {
+   local file="$1" owner="$2" path
+   while IFS= read -r path; do
+      bundlePack "${path}" "${owner}"
+   done < <(namedPath drive0 "${file}"; namedPath drive1 "${file}"; tridentPaths "${file}")
+   while IFS= read -r path; do
+      bundleScreenshot "${path}"
+   done < <(namedPath screenshot "${file}")
+   while IFS= read -r path; do
+      bundleBackground "${path}" "${owner}"
+   done < <(namedPath backgroundImage "${file}")
+}
+
 rm -rf "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/backgrounds"
 mkdir -p "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted"
 for run in "${runs}"/*.json; do
    if [ -e "${run}" ] && [ "$(basename "${run}")" != "index.json" ]; then
       cp "${run}" "${bundle}/runs/"
-      while IFS= read -r path; do
-         bundlePack "${path}" "${run}"
-      done < <(namedPath drive0 "${run}"; namedPath drive1 "${run}"; tridentPaths "${run}")
-      while IFS= read -r path; do
-         bundleScreenshot "${path}"
-      done < <(namedPath screenshot "${run}")
-      bundleBackgroundOf run "${run}"
+      bundleNamedFiles "${run}" "the run $(basename "${run}")"
    fi
 done
 for room in "${rooms}"/*.json; do
    if [ -e "${room}" ] && [ "$(basename "${room}")" != "index.json" ]; then
       cp "${room}" "${bundle}/rooms/"
-      bundleBackgroundOf room "${room}"
-      while IFS= read -r path; do
-         bundleScreenshot "${path}"
-      done < <(namedPath screenshot "${room}")
+      bundleNamedFiles "${room}" "the room $(basename "${room}")"
    fi
 done
