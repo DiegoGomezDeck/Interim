@@ -31,6 +31,8 @@ static const int         SECONDARY         = 2;
 static const int         HOLD              = (int) InputPacer::HOLD_CYCLES;
 static const int         MOUSE_HOLD        = (int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES;
 static const int         KEYSET_HOLD       = (int) InputPacer::KEYSET_KEY_HOLD_CYCLES;
+static const int         FINGER            = 7;
+static const int         BEYOND_A_TAP      = 100;
 static const bool        OPTION            = true;
 static const bool        NO_OPTION         = false;
 
@@ -82,6 +84,30 @@ static bool dispatchMouse(val target, const std::string& type, int button, int m
   init.set("movementX", movementX);
   init.set("movementY", movementY);
   return target.call<bool>("dispatchEvent", val::global("MouseEvent").new_(type, init));
+}
+
+static bool dispatchTouch(const std::string& type, int x, int y) {
+  const val box        = canvas().call<val>("getBoundingClientRect");
+  val       touchInit  = val::object();
+  touchInit.set("identifier", FINGER);
+  touchInit.set("target", canvas());
+  touchInit.set("clientX", box["left"].as<double>() + x);
+  touchInit.set("clientY", box["top"].as<double>() + y);
+  val touches = val::array();
+  touches.call<void>("push", val::global("Touch").new_(touchInit));
+  val init = eventInit();
+  init.set("changedTouches", touches);
+  return canvas().call<bool>("dispatchEvent", val::global("TouchEvent").new_(type, init));
+}
+
+static void showCanvasAtHalfItsSize() {
+  canvas()["style"].set("width", std::to_string(canvas()["width"].as<int>() / 2) + "px");
+  canvas()["style"].set("height", std::to_string(canvas()["height"].as<int>() / 2) + "px");
+}
+
+static void showCanvasAtItsSize() {
+  canvas()["style"].set("width", std::string());
+  canvas()["style"].set("height", std::string());
 }
 
 static std::string keyboardWords(const InputDevices& devices) {
@@ -195,6 +221,57 @@ static void checkMouseMotion() {
   TestReport::check("InputDevices_Emscripten hands a mousemove's movement on the canvas to the MouseHand of its PacedInput, which turns the mouse as a MouseHand moved as far does", codes == mouseCodes(&expectedHand, expected), codes);
 }
 
+static void checkTap() {
+  InputDevices            devices;
+  PacedInput              paced(&devices);
+  RoomOfOneFake           room(&paced);
+  InputDevices_Emscripten input(CANVAS_ID, room.focus());
+  const InputDevices      idle;
+  InputDevices            expected;
+  expected.mouseButtonDown(MouseButton::RED);
+  const bool           beganPrevented = !dispatchTouch("touchstart", 0, 0);
+  const unsigned short touched        = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten presses no mouse button while a finger rests on the canvas", touched == idle.read(UTILIN), std::to_string(touched));
+  const bool           endedPrevented = !dispatchTouch("touchend", 0, 0);
+  const unsigned short down           = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten clicks RED for a tap on the canvas", down == expected.read(UTILIN), std::to_string(down));
+  TestReport::check("InputDevices_Emscripten keeps the touches on the canvas from the browser, so it neither scrolls the page nor makes them mouse events", beganPrevented && endedPrevented, beganPrevented && endedPrevented ? "prevented" : "not prevented");
+  paced.elapse(MOUSE_HOLD);
+  const unsigned short up = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten releases a tap's RED once it has been held six fields", up == idle.read(UTILIN), std::to_string(up));
+}
+
+static void checkDrag() {
+  InputDevices            devices;
+  PacedInput              paced(&devices);
+  RoomOfOneFake           room(&paced);
+  InputDevices_Emscripten input(CANVAS_ID, room.focus());
+  InputDevices            expected;
+  MouseHand               expectedHand(expected.mouse());
+  expectedHand.move(2 * MOVES, -2 * MOVES);
+  showCanvasAtHalfItsSize();
+  dispatchTouch("touchstart", 0, 0);
+  dispatchTouch("touchmove", BEYOND_A_TAP, BEYOND_A_TAP);
+  dispatchTouch("touchmove", BEYOND_A_TAP + MOVES, BEYOND_A_TAP - MOVES);
+  dispatchTouch("touchend", BEYOND_A_TAP + MOVES, BEYOND_A_TAP - MOVES);
+  showCanvasAtItsSize();
+  const std::string codes = mouseCodes(paced.mouseHand(), devices);
+  TestReport::check("InputDevices_Emscripten moves the mouse by as many points of the Alto's screen as a finger drags over on the canvas, however small the page shows it", codes == mouseCodes(&expectedHand, expected), codes);
+}
+
+static void checkCancelledTouch() {
+  InputDevices            devices;
+  PacedInput              paced(&devices);
+  RoomOfOneFake           room(&paced);
+  InputDevices_Emscripten input(CANVAS_ID, room.focus());
+  const InputDevices      idle;
+  dispatchTouch("touchstart", 0, 0);
+  dispatchTouch("touchcancel", 0, 0);
+  dispatchTouch("touchend", 0, 0);
+  const unsigned short buttons = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten clicks nothing for a touch the browser cancels", buttons == idle.read(UTILIN), std::to_string(buttons));
+}
+
 static void checkClickBetweenTwoFrames() {
   InputDevices            devices;
   PacedInput              paced(&devices);
@@ -299,6 +376,9 @@ int main() {
   checkMouseButtons();
   checkOptionClick();
   checkMouseMotion();
+  checkTap();
+  checkDrag();
+  checkCancelledTouch();
   checkClickBetweenTwoFrames();
   checkKeystrokeBetweenTwoFrames();
   checkPasteShortcut();
