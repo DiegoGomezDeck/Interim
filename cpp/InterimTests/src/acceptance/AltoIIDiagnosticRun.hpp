@@ -30,12 +30,11 @@ private:
   CycleProgress                             _progress;
   std::vector<std::unique_ptr<KeySchedule>> _schedules;
   long long                                 _cycle;
-  bool                                      _tridentConnected;
 
   void playSchedules();
 
 public:
-  AltoIIDiagnosticRun(const std::string& diskPath, long long cycles);
+  AltoIIDiagnosticRun(const std::string& diskPath, long long cycles, bool tridentBoard);
 
   void loadTridentPack(int drive, DiskPack* pack);
 

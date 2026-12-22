@@ -12,6 +12,7 @@
 #include "disk/DiskRecord.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "memory/MainMemory.hpp"
@@ -187,7 +188,7 @@ TEST_CASE("Alto II reads DP1, then DP0, through a chain of two disk command bloc
   const int         dp0Sector   = 2;
   DiskPackFile      pack0(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile      pack1(AltoIIDisks::path("games.dsk"));
-  AltoSystemRig     rig(&ALTO_II_XM);
+  AltoSystemRig     rig(&ALTO_II_XM, TridentBoard::NONE);
   AltoHardware&     alto        = *rig.machine();
   MainMemory* const mainMemory  = rig.mainMemory();
   alto.loadPack(DiskUnit::DP0, &pack0);

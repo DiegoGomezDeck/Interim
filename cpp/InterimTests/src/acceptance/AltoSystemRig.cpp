@@ -1,13 +1,13 @@
 #include "AltoSystemRig.hpp"
 
 
-AltoSystemRig::AltoSystemRig(const AltoSystem* system) :
+AltoSystemRig::AltoSystemRig(const AltoSystem* system, bool tridentBoard) :
   _oneKRAM(),
   _roms(system),
   _devices(system->newInputDevices()),
   _dac(_devices.get()),
   _mainMemory(system->newMainMemory(&_dac)),
-  _machine(_roms.microcode(), _roms.constants(), _mainMemory.get(), &system->systemType(), &_oneKRAM, _roms.dispatch(), AltoHardware::DEFAULT_HOST_ADDRESS)
+  _machine(_roms.microcode(), _roms.constants(), _mainMemory.get(), &system->systemType(), &_oneKRAM, _roms.dispatch(), AltoHardware::DEFAULT_HOST_ADDRESS, tridentBoard)
 {
   _machine.connectMouse(_devices->mouse());
 }

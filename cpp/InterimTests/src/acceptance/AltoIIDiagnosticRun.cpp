@@ -10,24 +10,19 @@
 
 static const AltoIIXMSystem ALTO_II_XM;
 
-AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, long long cycles) :
+AltoIIDiagnosticRun::AltoIIDiagnosticRun(const std::string& diskPath, long long cycles, bool tridentBoard) :
   _pack(diskPath),
-  _rig(&ALTO_II_XM),
+  _rig(&ALTO_II_XM, tridentBoard),
   _mouseHand(_rig.devices()->mouse()),
   _clock(),
   _progress(std::cout, _clock, cycles, CycleProgress::TEN_MILLION),
   _schedules(),
-  _cycle(0),
-  _tridentConnected(false)
+  _cycle(0)
 {
   _rig.machine()->loadPack(DiskUnit::DP0, &_pack);
 }
 
 void AltoIIDiagnosticRun::loadTridentPack(int drive, DiskPack* pack) {
-  if (!_tridentConnected) {
-    _rig.machine()->connectTrident();
-    _tridentConnected = true;
-  }
   _rig.machine()->loadTridentPack(drive, pack);
 }
 

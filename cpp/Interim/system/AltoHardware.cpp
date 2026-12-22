@@ -3,7 +3,7 @@
 #include "microcode/Task.hpp"
 
 
-AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress) :
+AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, bool tridentBoard) :
   _mainMemory(mainMemory),
   _processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch),
   _partFunctions(_processor.priorityEncoder()),
@@ -32,6 +32,9 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _events()
 {
   connectDevices();
+  if (tridentBoard) {
+    connectTrident();
+  }
 }
 
 void AltoHardware::connectDevices() {

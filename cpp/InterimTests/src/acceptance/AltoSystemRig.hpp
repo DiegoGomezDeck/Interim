@@ -22,7 +22,7 @@ private:
   AltoHardware                        _machine;
 
 public:
-  explicit AltoSystemRig(const AltoSystem* system);
+  AltoSystemRig(const AltoSystem* system, bool tridentBoard);
 
   AltoSystemRig(const AltoSystemRig&) = delete;
 

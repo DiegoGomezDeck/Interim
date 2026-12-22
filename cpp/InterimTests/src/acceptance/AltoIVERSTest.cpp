@@ -5,6 +5,7 @@
 #include "acceptance/AltoIPROMs.hpp"
 #include "acceptance/AltoSystemRig.hpp"
 #include "disk/DiskUnit.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
@@ -50,7 +51,7 @@ static unsigned short result(const AltoHardware& alto) {
 
 static unsigned short versAfterBoot(const AltoSystem* system) {
   DiskPackFile  pack(AltoIIDisks::path("music.dsk"));
-  AltoSystemRig rig(system);
+  AltoSystemRig rig(system, TridentBoard::NONE);
   AltoHardware& alto = *rig.machine();
   alto.loadPack(DiskUnit::DP0, &pack);
   run(alto, BOOT_CYCLES);

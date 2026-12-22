@@ -259,12 +259,11 @@ static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u <<
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            TRIDENT_START_CYCLES = 12;
 
-TEST_CASE("AltoHardware connects a Trident board on request: the emulator's STARTF with AC0 40B wakes task 3, RAM-related by the backpanel wiring, whose _SLOCATION reads S and whose L<- loads M (Trident memo section 4; manual 8.1)") {
+TEST_CASE("AltoHardware built with a Trident board: the emulator's STARTF with AC0 40B wakes task 3, RAM-related by the backpanel wiring, whose _SLOCATION reads S and whose L<- loads M (Trident memo section 4; manual 8.1)") {
   const unsigned short                    word = 0123456;
   const TridentMicroInstructionMemoryFake microcode(L_FROM_S5_AT_3);
   AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.alto();
-  alto.connectTrident();
+  AltoHardware                            alto = rig.altoWithTrident();
   alto.loadableRegisters().loadR(5, RUN_ENABLE_ON);
   alto.loadableRegisters().loadS(0, 5, word);
   alto.run(TRIDENT_START_CYCLES);
@@ -288,11 +287,9 @@ TEST_CASE("AltoHardware loads a Trident pack into a drive of its Trident board: 
   const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
   TridentPackFake                         pack(PackGeometry::T80);
   AltoHardwareRig                         emptyRig(&microcode);
-  AltoHardware                            empty             = emptyRig.alto();
+  AltoHardware                            empty             = emptyRig.altoWithTrident();
   AltoHardwareRig                         loadedRig(&microcode);
-  AltoHardware                            loaded            = loadedRig.alto();
-  empty.connectTrident();
-  loaded.connectTrident();
+  AltoHardware                            loaded            = loadedRig.altoWithTrident();
   loaded.loadTridentPack(0, &pack);
   empty.loadableRegisters().loadR(5, RUN_ENABLE_ON);
   loaded.loadableRegisters().loadR(5, RUN_ENABLE_ON);
@@ -306,12 +303,11 @@ TEST_CASE("AltoHardware reads a Trident sector's header with hand-written microc
   const TridentReadMicroInstructionMemoryFake microcode;
   TridentPackFake                             pack(PackGeometry::T80);
   AltoHardwareRig                             rig(&microcode);
-  AltoHardware                                alto = rig.alto();
+  AltoHardware                                alto = rig.altoWithTrident();
   for (int sector = 0; sector < 9; sector++) {
     pack.write(0, 0, sector, DiskRecord::HEADER, 0, 0123);
     pack.write(0, 0, sector, DiskRecord::HEADER, 1, 0456);
   }
-  alto.connectTrident();
   alto.loadTridentPack(0, &pack);
   alto.loadableRegisters().loadR(5, RUN_ENABLE_ON);
   alto.loadableRegisters().loadR(6, 010100);
@@ -744,18 +740,16 @@ TEST_CASE("AltoHardware restored from a snapshot with its Trident board connecte
   TridentPackFake                             savedPack(PackGeometry::T80);
   TridentPackFake                             restoredPack(PackGeometry::T80);
   AltoHardwareRig                             savedRig(&microcode);
-  AltoHardware                                saved       = savedRig.altoOnHostAddress(0123);
+  AltoHardware                                saved       = savedRig.altoWithTridentOnHostAddress(0123);
   AltoHardwareRig                             restoredRig(&microcode);
-  AltoHardware                                restored    = restoredRig.alto();
+  AltoHardware                                restored    = restoredRig.altoWithTrident();
   for (int sector = 0; sector < 9; sector++) {
     savedPack.write(0, 0, sector, DiskRecord::HEADER, 0, 0123);
     savedPack.write(0, 0, sector, DiskRecord::HEADER, 1, 0456);
     restoredPack.write(0, 0, sector, DiskRecord::HEADER, 0, 0123);
     restoredPack.write(0, 0, sector, DiskRecord::HEADER, 1, 0456);
   }
-  saved.connectTrident();
   saved.loadTridentPack(0, &savedPack);
-  restored.connectTrident();
   restored.loadTridentPack(0, &restoredPack);
   saved.loadableRegisters().loadR(5, RUN_ENABLE_ON);
   saved.loadableRegisters().loadR(6, 010100);
@@ -781,12 +775,10 @@ TEST_CASE("AltoHardware registers every event it schedules, the Orbit's refresh 
   MicroInstructionMemoryFake microcode;
   storeOrbitStart(&microcode, fromR(R_WORD) | F2_ROS_COMMAND | ORBIT_START_AT);
   AltoHardwareRig savedRig(&microcode);
-  AltoHardware    saved    = savedRig.alto();
+  AltoHardware    saved    = savedRig.altoWithTrident();
   AltoHardwareRig restoredRig(&microcode);
-  AltoHardware    restored = restoredRig.alto();
-  saved.connectTrident();
+  AltoHardware    restored = restoredRig.altoWithTrident();
   saved.connectOrbit();
-  restored.connectTrident();
   restored.connectOrbit();
   saved.loadableRegisters().loadR(R_PRINTERS, printers);
   saved.loadableRegisters().loadR(R_WORD, printRequest);

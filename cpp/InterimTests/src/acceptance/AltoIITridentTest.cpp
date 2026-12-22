@@ -7,6 +7,7 @@
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/PackFileWords.hpp"
 #include "disk/PackGeometry.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/TridentPackFile.hpp"
 #include "input/AltoKey.hpp"
@@ -41,7 +42,7 @@ TEST_CASE("TFU CERTIFY 1, typed at the Executive of IFS.dsk from microcycle 1000
   const long long     listedCycle    = 3000000000LL;
   const ALFont        sysFont        = sysFontOf(AltoIIDisks::goodDiabloPath("IFS.dsk"));
   TridentPackFile     pack(PackGeometry::T80);
-  AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("IFS.dsk"), listedCycle);
+  AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("IFS.dsk"), listedCycle, TridentBoard::CONNECTED);
   run.loadTridentPack(0, &pack);
   run.typeAt(TFU_CYCLE, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::C, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::I, AltoKey::F, AltoKey::Y,
                           AltoKey::SPACE, AltoKey::DIGIT_1, AltoKey::RETURN });
@@ -69,7 +70,7 @@ TEST_CASE("TFU CERTIFY 1, typed at the Executive of IFS.dsk from microcycle 1000
   const long long     certifiedCycle = 4500000000LL;
   const ALFont        sysFont        = sysFontOf(AltoIIDisks::goodDiabloPath("IFS.dsk"));
   TridentPackFile     pack(PackGeometry::T300);
-  AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("IFS.dsk"), certifiedCycle);
+  AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("IFS.dsk"), certifiedCycle, TridentBoard::CONNECTED);
   run.loadTridentPack(0, &pack);
   run.typeAt(TFU_CYCLE, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::C, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::I, AltoKey::F, AltoKey::Y,
                           AltoKey::SPACE, AltoKey::DIGIT_1, AltoKey::RETURN });
@@ -105,7 +106,7 @@ TEST_CASE("TriEx, the Trident disk exerciser, typed at the Executive of diag.dsk
   const int       listETX        = 335;
   TridentPackFile pack(PackGeometry::T80);
   {
-    AltoIIDiagnosticRun certify(AltoIIDisks::goodDiabloPath("IFS.dsk"), certifiedCycle);
+    AltoIIDiagnosticRun certify(AltoIIDisks::goodDiabloPath("IFS.dsk"), certifiedCycle, TridentBoard::CONNECTED);
     certify.loadTridentPack(0, &pack);
     certify.typeAt(TFU_CYCLE, { AltoKey::T, AltoKey::F, AltoKey::U, AltoKey::SPACE, AltoKey::C, AltoKey::E, AltoKey::R, AltoKey::T, AltoKey::I, AltoKey::F,
                                 AltoKey::Y, AltoKey::SPACE, AltoKey::DIGIT_1, AltoKey::RETURN });
@@ -113,7 +114,7 @@ TEST_CASE("TriEx, the Trident disk exerciser, typed at the Executive of diag.dsk
     certify.runUntil(certifiedCycle);
   }
   const ALFont        sysFont = ALFontFile::read(AltoFonts::diExSysFont());
-  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle);
+  AltoIIDiagnosticRun run(AltoIIDisks::path("diag.dsk"), verdictCycle, TridentBoard::CONNECTED);
   run.loadTridentPack(0, &pack);
   run.typeAt(triExCycle, { AltoKey::T, AltoKey::R, AltoKey::I, AltoKey::E, AltoKey::X, AltoKey::RETURN });
   run.runUntil(pointAtDoTest);
@@ -139,7 +140,7 @@ TEST_CASE("Spruce, typed at the Executive of spruce-server.dsk from microcycle 3
   const long long     backCycle    = 500000000LL;
   const ALFont        sysFont      = sysFontOf(AltoIIDisks::goodDiabloPath("spruce-server.dsk"));
   TridentPackFile     pack(AltoIIDisks::tridentPath("spruce-server.dsk300"));
-  AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("spruce-server.dsk"), backCycle);
+  AltoIIDiagnosticRun run(AltoIIDisks::goodDiabloPath("spruce-server.dsk"), backCycle, TridentBoard::CONNECTED);
   run.loadTridentPack(0, &pack);
   run.typeAt(sprucedCycle, { AltoKey::S, AltoKey::P, AltoKey::R, AltoKey::U, AltoKey::C, AltoKey::E, AltoKey::RETURN });
   run.runUntil(bannerCycle);

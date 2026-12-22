@@ -8,7 +8,7 @@ Alto::Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemor
   _devices(system->newInputDevices()),
   _dac(_devices),
   _mainMemory(system->newMainMemory(&_dac)),
-  _machine(&_microcode, &_constants, _mainMemory, &system->systemType(), controlMemory, &_dispatch, hostAddress)
+  _machine(&_microcode, &_constants, _mainMemory, &system->systemType(), controlMemory, &_dispatch, hostAddress, false)
 {
   _machine.connectMouse(_devices->mouse());
 }
