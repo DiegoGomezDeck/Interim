@@ -23,6 +23,7 @@ assertEquals() {
 
 RUNS="${FAKES}/runs"
 ROOMS="${FAKES}/rooms"
+BACKGROUNDS="${FAKES}/backgrounds"
 RESTRICTED="${FAKES}/restricted"
 APP="${FAKES}/Interim.app"
 
@@ -31,7 +32,7 @@ bundledFiles() {
 }
 
 bundle() {
-   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" 2> "${FAKES}/warnings"
+   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" "${BACKGROUNDS}" 2> "${FAKES}/warnings"
 }
 
 mkdir -p "${RUNS}" "${ROOMS}" "${RESTRICTED}/contralto2/Disks" "${RESTRICTED}/disks" "${RESTRICTED}/screenshots" "${APP}"
@@ -90,8 +91,25 @@ bundle || true
 assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png runs/games.json runs/missing.json " "$(bundledFiles)" \
    "bundle-runs.sh bundles the rooms again from nothing, leaving out a room a previous build bundled"
 
-PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/rooms"'
+mkdir -p "${BACKGROUNDS}" "${RESTRICTED}/backgrounds"
+echo 'parc' > "${BACKGROUNDS}/parc 2006.jpg"
+echo 'unnamed' > "${BACKGROUNDS}/unnamed.jpg"
+echo 'steve' > "${RESTRICTED}/backgrounds/steve.jpg"
+echo '{"name": "PARC", "backgroundImage": "backgrounds/parc 2006.jpg", "drive0": null}' > "${RUNS}/parc.json"
+echo '{"name": "Steve", "backgroundImage": "restricted/backgrounds/steve.jpg", "drive0": null}' > "${RUNS}/steve.json"
+bundle || true
+assertEquals "backgrounds/parc 2006.jpg restricted/backgrounds/steve.jpg restricted/disks/games.dsk restricted/screenshots/games.png runs/games.json runs/missing.json runs/parc.json runs/steve.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the backgroundImage a run names, from backgrounds or from restricted, at the path the run says, and no other"
+rm "${RUNS}/parc.json" "${BACKGROUNDS}/parc 2006.jpg" "${RESTRICTED}/backgrounds/steve.jpg"
+bundle || true
+assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png runs/games.json runs/missing.json runs/steve.json " "$(bundledFiles)" \
+   "bundle-runs.sh bundles the backgrounds again from nothing, and does without a backgroundImage it does not find"
+assertEquals "warning: the run steve.json names restricted/backgrounds/steve.jpg, which is not there: the iOS app shows its backgroundColor alone" "$(grep steve "${FAKES}/warnings" || true)" \
+   "bundle-runs.sh warns, as Xcode shows it, of a backgroundImage it does not find"
+rm "${RUNS}/steve.json"
+
+PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/rooms" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/backgrounds"'
 assertEquals "1" "$(grep -c -F -e "$(printf '%s' "${PHASE}" | sed -e 's/"/\\"/g')" "${ROOT}/iOS/Interim.xcodeproj/project.pbxproj")" \
-   "the iOS app's Bundle runs phase bundles the web's runs and rooms, with the packs of the restricted resources"
+   "the iOS app's Bundle runs phase bundles the web's runs, rooms and backgrounds, with the packs of the restricted resources"
 
 [ "${FAILURES}" -eq 0 ]

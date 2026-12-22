@@ -475,7 +475,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "\"${PROJECT_DIR}/../tools/bundle-runs.sh\" \"${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/runs\" \"${PROJECT_DIR}/../resources/restricted\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\" \"${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/rooms\"\n";
+			shellScript = "\"${PROJECT_DIR}/../tools/bundle-runs.sh\" \"${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/runs\" \"${PROJECT_DIR}/../resources/restricted\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\" \"${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/rooms\" \"${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/backgrounds\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

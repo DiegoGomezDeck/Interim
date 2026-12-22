@@ -6,6 +6,7 @@ runs="$1"
 restricted="$2"
 bundle="$3"
 rooms="$4"
+backgrounds="$5"
 
 namedPath() {
    local key="$1" run="$2"
@@ -54,7 +55,26 @@ bundleScreenshot() {
    fi
 }
 
-rm -rf "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted"
+backgroundSource() {
+   local path="$1"
+   case "${path}" in
+      backgrounds/*) echo "${backgrounds}/${path#backgrounds/}" ;;
+      restricted/*)  echo "${restricted}/${path#restricted/}" ;;
+   esac
+}
+
+bundleBackground() {
+   local path="$1" run="$2" source
+   source="$(backgroundSource "${path}")"
+   if [ -f "${source}" ]; then
+      mkdir -p "$(dirname "${bundle}/${path}")"
+      cp "${source}" "${bundle}/${path}"
+   else
+      echo "warning: the run $(basename "${run}") names ${path}, which is not there: the iOS app shows its backgroundColor alone" >&2
+   fi
+}
+
+rm -rf "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/backgrounds"
 mkdir -p "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted"
 for run in "${runs}"/*.json; do
    if [ -e "${run}" ] && [ "$(basename "${run}")" != "index.json" ]; then
@@ -65,6 +85,9 @@ for run in "${runs}"/*.json; do
       while IFS= read -r path; do
          bundleScreenshot "${path}"
       done < <(namedPath screenshot "${run}")
+      while IFS= read -r path; do
+         bundleBackground "${path}" "${run}"
+      done < <(namedPath backgroundImage "${run}")
    fi
 done
 for room in "${rooms}"/*.json; do
