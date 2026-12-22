@@ -185,10 +185,11 @@ runAltoWithNoScreen() {
 }
 
 buildIvyPack() {
+   echo "- Building the pack of Ivy takes from 10 to 20 minutes, once"
    make -s -C "${TOOLS_DIR}" >&2 || return
-   echo "- TFU certifies a blank T-300 and IFS makes its file system (about 5 minutes)"
+   echo "- 1 of 2: TFU certifies a blank T-300 and IFS makes its file system"
    operateIvyRoom initialise || return
-   echo "- An operator enrols Alan and Adele and starts the mail (about 5 minutes)"
+   echo "- 2 of 2: an operator enrols Alan and Adele and starts the mail"
    operateIvyRoom enrol || return
    echo "- resources/restricted/disks/trident/ivy.dsk300 is ready"
 }

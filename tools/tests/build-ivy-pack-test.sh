@@ -41,7 +41,7 @@ buildPack() {
       export INTERIM_RESOURCES="/somewhere/resources"
       source "${ROOT}/tools/tasks.sh"
       buildIvyPack
-   ) > /dev/null 2>&1 && echo built || echo failed
+   ) > "${SANDBOX}/output" 2>/dev/null && echo built || echo failed
 }
 
 assertEquals() {
@@ -66,6 +66,11 @@ assertEquals "built" "$(buildPack)" "buildIvyPack builds the pack of the file se
 assertEquals "-s -C ${ROOT}/cpp/InterimTools" "$(cat "${SANDBOX}/make-arguments")" "buildIvyPack builds room-operator first"
 assertEquals "${INITIALISE}
 ${ENROL}" "$(cat "${SANDBOX}/room-operator-arguments")" "buildIvyPack has IFS initialise the pack and then an operator enrol its users"
+
+assertEquals "- Building the pack of Ivy takes from 10 to 20 minutes, once
+- 1 of 2: TFU certifies a blank T-300 and IFS makes its file system
+- 2 of 2: an operator enrols Alan and Adele and starts the mail
+- resources/restricted/disks/trident/ivy.dsk300 is ready" "$(cat "${SANDBOX}/output")" "buildIvyPack says how long it takes before it starts, and which of its two parts it is at"
 
 answer 0 1
 assertEquals "failed" "$(buildPack)" "buildIvyPack fails when room-operator does"
