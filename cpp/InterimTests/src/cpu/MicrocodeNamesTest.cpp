@@ -27,6 +27,10 @@ TEST_CASE("MicrocodeNames names the Trident tasks TRIDENT OUT and TRIDENT IN, fo
   CHECK(MicrocodeNames::task(Task::TRIDENT_INPUT)  == "TRIDENT IN");
 }
 
+TEST_CASE("MicrocodeNames names the Orbit task ORBIT, task 1 of manual appendix J") {
+  CHECK(MicrocodeNames::task(Task::ORBIT) == "ORBIT");
+}
+
 TEST_CASE("MicrocodeNames names the emulator F1s as manual 2.1, 8.1 and appendix A do, writing <- for the arrow, and the unused F1 14 in octal") {
   CHECK(MicrocodeNames::f1(Task::EMULATOR, SpecialFunction1::TASK_SPECIFIC_10) == "SWMODE");
   CHECK(MicrocodeNames::f1(Task::EMULATOR, SpecialFunction1::TASK_SPECIFIC_11) == "WRTRAM");

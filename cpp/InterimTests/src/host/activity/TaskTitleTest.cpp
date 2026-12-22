@@ -8,3 +8,7 @@ TEST_CASE("TaskTitle titles the Trident tasks Trident output and Trident input, 
   CHECK(TaskTitle::of(Task::TRIDENT_OUTPUT) == "Trident output");
   CHECK(TaskTitle::of(Task::TRIDENT_INPUT)  == "Trident input");
 }
+
+TEST_CASE("TaskTitle titles the Orbit task Orbit, as manual appendix J names task 1") {
+  CHECK(TaskTitle::of(Task::ORBIT) == "Orbit");
+}

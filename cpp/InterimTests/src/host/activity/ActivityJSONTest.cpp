@@ -83,6 +83,15 @@ TEST_CASE("ActivityJSON writes the Trident tasks by name and title, in task orde
   CHECK(json.find("{\"name\":\"KWD\",\"title\":\"disk word\",\"cycles\":0},{\"name\":\"TRIDENT IN\",\"title\":\"Trident input\",\"cycles\":0}]") != std::string::npos);
 }
 
+TEST_CASE("ActivityJSON writes the Orbit task by name and title, after the emulator, on an Alto with the Orbit board, even while it is idle") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.altoWithOrbit();
+  AltoHardwareActivity                activity(&alto);
+  alto.run(CYCLES);
+  CHECK(ActivityJSON::of(activity, RUNNING).find(",{\"name\":\"ORBIT\",\"title\":\"Orbit\",\"cycles\":0},{\"name\":\"KSEC\"") != std::string::npos);
+}
+
 TEST_CASE("ActivityJSON writes each Trident drive that holds a pack, by drive number, with its read and write lights, after the Diablo drives") {
   const NOPMicroInstructionMemoryFake microcode;
   TridentPackFake                     t80(PackGeometry::T80);

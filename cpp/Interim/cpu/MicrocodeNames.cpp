@@ -7,6 +7,8 @@ std::string MicrocodeNames::task(Task task) {
   switch (task) {
     case Task::EMULATOR:
       return "emulator";
+    case Task::ORBIT:
+      return "ORBIT";
     case Task::TRIDENT_OUTPUT:
       return "TRIDENT OUT";
     case Task::KSEC:

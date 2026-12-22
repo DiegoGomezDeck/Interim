@@ -83,7 +83,10 @@ bool AltoHardwareActivity::isShown(Task task) const {
 }
 
 bool AltoHardwareActivity::hasBoardFor(Task task) const {
-  return MicrocodeNames::isTrident(task) ? _alto->hasTridentBoard() : TaskTitle::isNamed(task);
+  if (MicrocodeNames::isTrident(task)) {
+    return _alto->hasTridentBoard();
+  }
+  return task == Task::ORBIT ? _alto->hasOrbitBoard() : TaskTitle::isNamed(task);
 }
 
 int AltoHardwareActivity::emulatorMPC() const {

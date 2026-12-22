@@ -191,6 +191,24 @@ TEST_CASE("AltoHardwareActivity shows the Trident tasks on an Alto without the T
   CHECK(activity.isShown(Task::TRIDENT_INPUT));
 }
 
+TEST_CASE("AltoHardwareActivity shows the Orbit task always on an Alto with the Orbit board") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.altoWithOrbit();
+  AltoHardwareActivity                activity(&alto);
+  CHECK(activity.isShown(Task::ORBIT));
+}
+
+TEST_CASE("AltoHardwareActivity shows the Orbit task on an Alto without the Orbit board only once it ran") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.alto();
+  AltoHardwareActivity                activity(&alto);
+  CHECK_FALSE(activity.isShown(Task::ORBIT));
+  alto.taskSpecificFunctions(Task::ORBIT)->executing();
+  CHECK(activity.isShown(Task::ORBIT));
+}
+
 TEST_CASE("AltoHardwareActivity counts the pack the Alto loads into a Trident drive, so the drive's lights show it loaded and reading while the controller reads a sector's header; a drive with no pack shows none") {
   const TridentReadMicroInstructionMemoryFake microcode;
   TridentPackFake                             pack(PackGeometry::T80);

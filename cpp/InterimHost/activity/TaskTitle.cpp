@@ -12,6 +12,8 @@ std::string TaskTitle::of(Task task) {
   switch (task) {
     case Task::EMULATOR:
       return "emulator";
+    case Task::ORBIT:
+      return "Orbit";
     case Task::TRIDENT_OUTPUT:
       return "Trident output";
     case Task::KSEC:
