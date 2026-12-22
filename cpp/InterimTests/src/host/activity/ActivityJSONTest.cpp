@@ -2,27 +2,17 @@
 
 #include "activity/ActivityJSON.hpp"
 #include "activity/AltoHardwareActivity.hpp"
-#include "audio/AudioDAC.hpp"
-#include "cpu/NoDispatchPROM.hpp"
-#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/PackGeometry.hpp"
+#include "fakes/AltoHardwareRig.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
-#include "fakes/ZeroConstantMemoryFake.hpp"
-#include "input/InputDevices.hpp"
-#include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "system/AltoHardware.hpp"
-#include "system/AltoIIXMSystemType.hpp"
 
 #include <string>
 
-
-static const AltoIIXMSystemType   ALTO_II_XM;
-static const OneKRAMConfiguration ONE_K_RAM;
-static const NoDispatchPROM       NO_DISPATCH_PROM;
 
 static const bool RUNNING = false;
 static const bool HALTED  = true;
@@ -40,11 +30,8 @@ static const std::string IDLE_TASKS = "{\"name\":\"KSEC\",\"title\":\"disk secto
 
 TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the page: halt, cycles, the named tasks in task order, the emulator's MPC and the Nova PC in octal, the drives and the DAC") {
   const NOPMicroInstructionMemoryFake microcode;
-  const ZeroConstantMemoryFake        constants;
-  InputDevices                        devices;
-  AudioDAC                            dac(&devices);
-  XMMainMemory                        mainMemory(&dac);
-  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.alto();
   AltoHardwareActivity                activity(&alto);
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING) ==
@@ -58,15 +45,12 @@ TEST_CASE("ActivityJSON writes one frame of activity as one JSON object for the 
 }
 
 TEST_CASE("ActivityJSON writes the halt, a moving Nova PC in octal and a loaded drive with the place of its heads") {
-  const unsigned short                pc      = 0123456;
-  const int                           novaPC  = 6;
+  const unsigned short                pc     = 0123456;
+  const int                           novaPC = 6;
   const NOPMicroInstructionMemoryFake microcode;
-  const ZeroConstantMemoryFake        constants;
-  InputDevices                        devices;
-  AudioDAC                            dac(&devices);
-  XMMainMemory                        mainMemory(&dac);
   DiskPackFake                        pack;
-  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto   = rig.alto();
   AltoHardwareActivity                activity(&alto);
   activity.loadPack(DiskUnit::DP1, &pack);
   alto.run(CYCLES);
@@ -79,11 +63,8 @@ TEST_CASE("ActivityJSON writes the halt, a moving Nova PC in octal and a loaded 
 
 TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in the control RAM may give it work") {
   const NOPMicroInstructionMemoryFake microcode;
-  const ZeroConstantMemoryFake        constants;
-  InputDevices                        devices;
-  AudioDAC                            dac(&devices);
-  XMMainMemory                        mainMemory(&dac);
-  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.alto();
   AltoHardwareActivity                activity(&alto);
   alto.run(CYCLES);
   CHECK(ActivityJSON::of(activity, RUNNING).find("unused") == std::string::npos);
@@ -93,11 +74,8 @@ TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in 
 
 TEST_CASE("ActivityJSON writes the Trident tasks by name and title, in task order, on an Alto with the Trident board, even while they are idle") {
   const NOPMicroInstructionMemoryFake microcode;
-  const ZeroConstantMemoryFake        constants;
-  InputDevices                        devices;
-  AudioDAC                            dac(&devices);
-  XMMainMemory                        mainMemory(&dac);
-  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.alto();
   AltoHardwareActivity                activity(&alto);
   activity.connectTrident();
   alto.run(CYCLES);
@@ -108,13 +86,10 @@ TEST_CASE("ActivityJSON writes the Trident tasks by name and title, in task orde
 
 TEST_CASE("ActivityJSON writes each Trident drive that holds a pack, by drive number, with its read and write lights, after the Diablo drives") {
   const NOPMicroInstructionMemoryFake microcode;
-  const ZeroConstantMemoryFake        constants;
-  InputDevices                        devices;
-  AudioDAC                            dac(&devices);
-  XMMainMemory                        mainMemory(&dac);
   TridentPackFake                     t80(PackGeometry::T80);
   TridentPackFake                     t300(PackGeometry::T300);
-  AltoHardware                        alto(&microcode, &constants, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.alto();
   AltoHardwareActivity                activity(&alto);
   activity.connectTrident();
   activity.loadTridentPack(0, &t80);
