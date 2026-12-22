@@ -37,8 +37,17 @@ const std::string App::DRIVES = R"(() => [0, 1].map(unit => {
   const drive  = pack === null ? null : pack.closest('.drive');
   return { label: drive === null ? null : drive.querySelector('.label').textContent, pack: pack === null ? null : pack.textContent, choose: choose === null ? null : choose.textContent };
 }))";
-const App::Rows   App::BANNER       = { 75, 110 };
-const App::Rows   App::ABOVE_PROMPT = { 160, 280 };
+const std::string App::RECORD_POINTER_LOCK_REQUESTS = R"(() => {
+  window.interimPointerLockRequests = [];
+  HTMLCanvasElement.prototype.requestPointerLock = function() {
+    window.interimPointerLockRequests.push(this.id);
+  };
+})";
+const std::string App::SPEED_TEXT                   = R"(^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$)";
+const std::string App::SHOWN_RATIO                  = R"((\d+\.\d\d)× real time)";
+const std::string App::LIGHT_RED                    = "rgb(255, 102, 102)";
+const App::Rows   App::BANNER                       = { 75, 110 };
+const App::Rows   App::ABOVE_PROMPT                 = { 160, 280 };
 
 App::App(const BrowserTests& tests, const std::string& query, const Routes& routes, const InitScripts& initScripts, const Device& device) :
   _page(tests.newPage(device))
@@ -124,6 +133,14 @@ void App::write(const std::string& file, const std::string& bytes) {
 
 std::string App::pointAt(int x, int y) const {
   return _page->evaluate("([x, y]) => Array.from(document.getElementById('altoScreen').getContext('2d').getImageData(x, y, 1, 1).data).join(',')", JSON::array({ x, y })).asString();
+}
+
+JSON App::shownSpeed() const {
+  return _page->evaluate(R"(pattern => {
+  const element = document.getElementById('altoSpeed');
+  const ratio   = element.textContent.match(new RegExp(pattern));
+  return { text: element.textContent, ratio: ratio === null ? null : Number(ratio[1]), colour: getComputedStyle(element).color };
+})", SHOWN_RATIO);
 }
 
 void App::typeOnTheAlto(const std::vector<std::string>& codes) const {

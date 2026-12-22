@@ -31,6 +31,9 @@ public:
   static const std::string RECORD_COMPILED_FUNCTIONS;
   static const std::string RECORD_AUDIO_CONTEXTS;
   static const std::string DRIVES;
+  static const std::string RECORD_POINTER_LOCK_REQUESTS;
+  static const std::string SPEED_TEXT;
+  static const std::string LIGHT_RED;
   static const Rows        BANNER;
   static const Rows        ABOVE_PROMPT;
   static const long long   RESET_CYCLE              = 5000000;
@@ -38,9 +41,11 @@ public:
   static const int         EXECUTIVE_TIMEOUT_MILLIS = 180000;
   static const int         STATUS_TIMEOUT_MILLIS    = 5000;
   static const int         ANSWER_MILLIS            = 2000;
+  static const int         SPEED_TIMEOUT_MILLIS     = 3000;
 
 private:
   static const std::string BANNER_MARK;
+  static const std::string SHOWN_RATIO;
   static const std::string MONOSPACE;
   static const int         BANNER_WAIT_MILLIS = 2000;
   static const int         SCREEN_CORNER_ROWS = 4;
@@ -75,6 +80,8 @@ public:
   int blackPointsOfThePNG(const std::string& bytes, const Rows& rows) const;
 
   std::string pointAt(int x, int y) const;
+
+  JSON shownSpeed() const;
 
   void typeOnTheAlto(const std::vector<std::string>& codes) const;
 

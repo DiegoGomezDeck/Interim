@@ -22,7 +22,6 @@ private:
   static const std::string HELP_SHOWN;
   static const std::string TOUCH_CONTROLS;
   static const std::string DRIVES_DISABLED;
-  static const std::string RECORD_POINTER_LOCK_REQUESTS;
   static const std::string HELPED_RUN_NAME;
 
   const BrowserTests& _tests;

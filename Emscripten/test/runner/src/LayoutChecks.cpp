@@ -66,13 +66,7 @@ const std::string LayoutChecks::TOUCH_CONTROLS = R"((tapTargetPixels) => {
     textSizeAdjust: getComputedStyle(document.documentElement).webkitTextSizeAdjust
   };
 })";
-const std::string LayoutChecks::DRIVES_DISABLED              = "() => ['altoChoose0', 'altoChoose1', 'altoOpenRun'].map(id => document.getElementById(id) === null ? null : document.getElementById(id).disabled)";
-const std::string LayoutChecks::RECORD_POINTER_LOCK_REQUESTS = R"(() => {
-  window.interimPointerLockRequests = [];
-  HTMLCanvasElement.prototype.requestPointerLock = function() {
-    window.interimPointerLockRequests.push(this.id);
-  };
-})";
+const std::string LayoutChecks::DRIVES_DISABLED = "() => ['altoChoose0', 'altoChoose1', 'altoOpenRun'].map(id => document.getElementById(id) === null ? null : document.getElementById(id).disabled)";
 
 LayoutChecks::LayoutChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -285,7 +279,7 @@ void LayoutChecks::testAppDisablesTheDrivesUntilTheRuntimeIsReady(Report& report
 }
 
 void LayoutChecks::testAppLocksThePointerOnTheCanvas(Report& report) const {
-  const App app(_tests, App::XMSMALL_RUN, {}, App::recordingCompiledFunctions({ { RECORD_POINTER_LOCK_REQUESTS, JSON() } }));
+  const App app(_tests, App::XMSMALL_RUN, {}, App::recordingCompiledFunctions({ { App::RECORD_POINTER_LOCK_REQUESTS, JSON() } }));
   app.page().click("#altoScreen");
   const JSON requests = app.page().evaluate("() => window.interimPointerLockRequests");
   report.check("app: a click on the canvas locks the pointer to it, so the Alto cursor reaches every edge", requests.stringify() == "[\"altoScreen\"]", requests.stringify());

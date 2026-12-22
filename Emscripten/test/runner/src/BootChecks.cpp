@@ -64,9 +64,6 @@ const std::string BootChecks::SCRIPTS_THE_PAGE_COMPILED = R"js(() => {
   const functions = window.interimCompiledFunctions.map(compiled => '(function anonymous(' + compiled.parameters + '\n) {\n' + compiled.body + '\n})');
   return inlineScripts.concat(handlers, functions);
 })js";
-const std::string                               BootChecks::SPEED_TEXT       = R"(^\d+\.\d Mcycles\/s · \d+\.\d\d× real time · \d+\.\d ms\/frame$)";
-const std::string                               BootChecks::SHOWN_RATIO      = R"((\d+\.\d\d)× real time)";
-const std::string                               BootChecks::LIGHT_RED        = "rgb(255, 102, 102)";
 const std::string                               BootChecks::BLACK            = "0,0,0,255";
 const std::string                               BootChecks::WHITE            = "255,255,255,255";
 const std::string                               BootChecks::PASTED_TEXT      = "Hello, Alto! (A+B)=4 \"Q\" {~|} <$%&>\n";
@@ -121,7 +118,7 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   const std::vector<std::string> requests = page.requests();
   const bool                     fetched  = std::find(requests.begin(), requests.end(), "/app/runs/xmsmall.json") != requests.end();
   report.check("app: run=runs/xmsmall.json runs the Executive, with Smalltalk-76 a resume away", run == "Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), Alto II XM, 1K control RAM" && fetched, JSON(run).stringify());
-  const bool speed     = page.waitedForFunction("pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent)", SPEED_TEXT, SPEED_TIMEOUT_MILLIS);
+  const bool speed     = page.waitedForFunction("pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent)", App::SPEED_TEXT, App::SPEED_TIMEOUT_MILLIS);
   const JSON speedText = page.evaluate("() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; }");
   report.check("app: shows its speed under the canvas, as \"7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame\"", speed, speedText.stringify());
   checkSpeedColourAgreesWithItsRatio(report, app);
@@ -150,12 +147,8 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
 }
 
 void BootChecks::checkSpeedColourAgreesWithItsRatio(Report& report, const App& app) const {
-  const JSON shown = app.page().evaluate(R"(pattern => {
-  const element = document.getElementById('altoSpeed');
-  const ratio   = element.textContent.match(new RegExp(pattern));
-  return { text: element.textContent, ratio: ratio === null ? null : Number(ratio[1]), colour: getComputedStyle(element).color };
-})", SHOWN_RATIO);
-  report.check("app: shows its speed in red only when the ratio it shows is below 1.00× real time", !shown["ratio"].isNull() && (shown["colour"] == JSON(LIGHT_RED)) == (shown["ratio"].asNumber() < 1), shown.stringify());
+  const JSON shown = app.shownSpeed();
+  report.check("app: shows its speed in red only when the ratio it shows is below 1.00× real time", !shown["ratio"].isNull() && (shown["colour"] == JSON(App::LIGHT_RED)) == (shown["ratio"].asNumber() < 1), shown.stringify());
 }
 
 void BootChecks::checkActivityPanel(Report& report, const App& app) const {

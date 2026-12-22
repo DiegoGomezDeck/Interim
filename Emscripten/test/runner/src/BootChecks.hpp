@@ -18,9 +18,6 @@ class BootChecks {
 private:
   static const std::string                               RECORD_ACTIVITY_PANEL;
   static const std::string                               SCRIPTS_THE_PAGE_COMPILED;
-  static const std::string                               SPEED_TEXT;
-  static const std::string                               SHOWN_RATIO;
-  static const std::string                               LIGHT_RED;
   static const std::string                               BLACK;
   static const std::string                               WHITE;
   static const std::string                               PASTED_TEXT;
@@ -28,7 +25,6 @@ private:
   static const App::Rows                                 PASTED_LINES;
   static const App::Rows                                 TYPED_LINES;
   static const int                                       ACTIVITY_SAMPLE_MILLIS = 20;
-  static const int                                       SPEED_TIMEOUT_MILLIS   = 3000;
   static const int                                       AUDIO_MILLIS           = 500;
   static const int                                       PASTE_TIMEOUT_MILLIS   = 30000;
   static const int                                       CURSOR_TOP             = 0;
