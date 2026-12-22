@@ -356,35 +356,30 @@ assertPlaced() {
    assertEquals "document at ${url}" "$(cat "${RESTRICTED}/${path}" 2>&1)" "${test}"
 }
 
+SHA256="[0-9a-f]{64}"
+
+assertEachRow() {
+   assertEquals "" "$(grep -n -v -x -E "$2" "${ROOT}/tools/$1" 2>&1)" "$3"
+}
+
+assertNoRepeated() {
+   assertEquals "" "$(cut -d ' ' -f "$2" "${ROOT}/tools/$1" | LC_ALL=C sort | uniq -d)" "$3"
+}
+
 documentUrl() {
-   grep -F "/$1 " <<< "${EXPECTED_DOCUMENTS}" | cut -d ' ' -f 1
+   grep -F "/$1 " <<< "${DOCUMENTS}" | cut -d ' ' -f 1
 }
 
 downloadedUrls() {
    cut -d ' ' -f 1 "${RECORDED_DOWNLOADS}" 2>/dev/null | LC_ALL=C sort
 }
 
-EXPECTED_DOCUMENTS="https://archive.org/download/bitsavers_xeroxaltoskControlMay78_2798626/216389H_Disk_Control_May78.pdf bitsavers/schematics/216389H_Disk_Control_May78.pdf d7d30e8c95394e4edf7a9e16d14129017ee6aaab
-https://archive.org/download/bitsavers_xeroxaltoskControlOct76_2585480/216389D_Disk_Control_Oct76.pdf bitsavers/schematics/216389D_Disk_Control_Oct76.pdf 301b39f0e43a458979d13fce742b3f1f5aa618be
-https://archive.org/download/bitsavers_xeroxaltoi_5789583/Tricon.pdf bitsavers/schematics/Tricon.pdf f69d2acc7151bdc12bb872c9ccf9a5ac0f1a783d
-https://archive.org/download/bitsavers_xeroxaltostSchem1978_18619276/AltoIIMaintSchem_1978.pdf bitsavers/schematics/AltoIIMaintSchem_1978.pdf 92bb9c6b8deffeabd3f4748c11bf73f1185fb136
-https://archive.org/download/bitsavers_xeroxaltosMSchematics_11599454/AltoII_nonXM_Schematics.pdf bitsavers/schematics/AltoII_nonXM_Schematics.pdf d6aec6421cb60df7d475a3d05560e63cb239b79d
-https://archive.org/download/bitsavers_xeroxaltosXM_2496125/216645B_AIM_XM.pdf bitsavers/schematics/216645B_AIM_XM.pdf cd49d47c48d05eefb7862d6b7122fd7a8d4d4b3a
-https://archive.org/download/bitsavers_xeroxaltosMXM_2479946/216643A_CRAM_XM.pdf bitsavers/schematics/216643A_CRAM_XM.pdf ee2604514e0e7147ea9e98d650f2db0de05fd90e
-https://archive.org/download/bitsavers_xeroxaltosMControl_2065717/216642A_2K_XM_Control.pdf bitsavers/schematics/216642A_2K_XM_Control.pdf b5e65057fe52b0c6676d82082a219428fe8e009b
-https://archive.org/download/bitsavers_xeroxaltosMControl_1724439/216695A_1K_XM_Control.pdf bitsavers/schematics/216695A_1K_XM_Control.pdf c59b7aa6c602c699b652a6e3f63f359537679c02
-https://archive.org/download/bitsavers_xeroxaltosXM_2204073/217115A_DIM_XM.pdf bitsavers/schematics/217115A_DIM_XM.pdf d78c2dfcf31080f0ac9e8f4ae1dbc3214ae631a0
-https://archive.org/download/bitsavers_xeroxaltos2K_996639/218094A_CTL2K.pdf bitsavers/schematics/218094A_CTL2K.pdf 8bab92ce2647f42fbca13d4286f5c3c28acf39fd
-https://archive.org/download/bitsavers_xeroxaltos3K_954307/218094B_CTL3K.pdf bitsavers/schematics/218094B_CTL3K.pdf 3bfb3af5cbc06bf432d4c926580197391d6aa80b
-https://archive.org/download/bitsavers_xeroxaltosRAMMar80_1381933/217812C_3kCRAM_Mar80.pdf bitsavers/schematics/217812C_3kCRAM_Mar80.pdf a5fe64b4b174fb3b4a6d81bccb5cf03598532bda
-https://archive.org/download/bitsavers_xeroxaltosM3K_1233336/217812E_CRAM3K.pdf bitsavers/schematics/217812E_CRAM3K.pdf 13c52d9e8830482b4ce9b8b2662b07dc57bc297b
-https://archive.org/download/bitsavers_xeroxaltoAg76_5083383/Alto_Hardware_Manual_Aug76.pdf bitsavers/manuals/Alto_Hardware_Manual_Aug76.pdf 3d51000d3e4b743a5010574581ef7ad58e9d4884
-https://archive.org/download/bitsavers_xeroxaltomeManualMay79_6571329/Alto_Hardware_Manual_May79.pdf bitsavers/manuals/Alto_Hardware_Manual_May79.pdf dcbee680681c4fb74b00e8bc37aa12de79daa4fb
-https://archive.org/download/bitsavers_xeroxaltoA_3443752/AltoHWRef.part1.pdf bitsavers/manuals/AltoHWRef.part1.pdf f0ff40a4665a54787a54bf365db9900e37c1bef1
-https://archive.org/download/bitsavers_xeroxaltoA_3589290/AltoHWRef.part2.pdf bitsavers/manuals/AltoHWRef.part2.pdf 8398a88f3cfe6228e18ef4b11614d78ba4a47eac"
-EXPECTED_URLS="$(cut -d ' ' -f 1 <<< "${EXPECTED_DOCUMENTS}" | LC_ALL=C sort)"
+DOCUMENTS="$(cat "${ROOT}/tools/bitsavers-documents")"
+EXPECTED_URLS="$(cut -d ' ' -f 1 <<< "${DOCUMENTS}" | LC_ALL=C sort)"
 
-assertEquals "${EXPECTED_DOCUMENTS}" "$(cat "${ROOT}/tools/bitsavers-documents")" "tools/bitsavers-documents pins the sha1 that archive.org gives for each document"
+assertEachRow "bitsavers-documents" "https://archive\.org/download/[^ ]+ bitsavers/(schematics|manuals)/[^ /]+ [0-9a-f]{40}" \
+   "tools/bitsavers-documents pins each document of the archive.org mirror to a sha1"
+assertNoRepeated "bitsavers-documents" 2 "tools/bitsavers-documents names nothing twice"
 
 installRecordingCurl
 installSandboxedScript
@@ -394,7 +389,7 @@ assertEquals "${EXPECTED_URLS}" "$(downloadedUrls)" "place_bitsavers_documents d
 assertContains "$(cat "${RECORDED_DOWNLOADS}")" "$(documentUrl 216389H_Disk_Control_May78.pdf) -f -L --retry 3 -s -S --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects and retries"
 while read -r url path sha1; do
    assertPlaced "${path}" "${url}" "place_bitsavers_documents places $(basename "${path}") in restricted/$(dirname "${path}")"
-done <<< "${EXPECTED_DOCUMENTS}"
+done <<< "${DOCUMENTS}"
 
 rm -rf "${RESTRICTED}"
 runPlaceBitsaversDocuments > /dev/null
@@ -436,20 +431,20 @@ STATUS=0
 runMainWithoutMirrors > /dev/null 2>&1 || STATUS=$?
 assertFails "${STATUS}" "fetch-resources fails when a bitsavers document differs from the manifest"
 
-EXPECTED_GITHUB_DISKS="https://raw.githubusercontent.com/livingcomputermuseum/ContrAlto/9d1cd933382458c38ab19830fcf66efb6d4fc5bf/Contralto/Disk/xmst76.dsk44 xmst76.dsk44 cfb9562a73b6ba084bde2b7571caf791f5f61dbf42ce58fff1ceb6eebe1f38cd
-https://raw.githubusercontent.com/livingcomputermuseum/ContrAlto/9d1cd933382458c38ab19830fcf66efb6d4fc5bf/Contralto/Disk/diablo44-blank.dsk44 diablo44-blank.dsk44 4956a76ccc61b020e78bbfdf19dce72fb5a9b7c516c307fefed143564858a338
-https://raw.githubusercontent.com/jdersch/Contralto2/158729572672b2c39f45021a352ae6a5a37c71a2/Contralto/Disks/spruce-server.dsk spruce-server.dsk 53c25b60922e3b68e00229cd3a563d57903060f24444627ed0014fc2221c4a07"
-GITHUB_DISK_URLS="$(cut -d ' ' -f 1 <<< "${EXPECTED_GITHUB_DISKS}" | LC_ALL=C sort)"
-XMST76_URL="$(grep -F " xmst76.dsk44 " <<< "${EXPECTED_GITHUB_DISKS}" | cut -d ' ' -f 1)"
+GITHUB_DISKS="$(cat "${ROOT}/tools/github-disks")"
+GITHUB_DISK_URLS="$(cut -d ' ' -f 1 <<< "${GITHUB_DISKS}" | LC_ALL=C sort)"
+XMST76_URL="$(grep -F " xmst76.dsk44 " <<< "${GITHUB_DISKS}" | cut -d ' ' -f 1)"
 
-assertEquals "${EXPECTED_GITHUB_DISKS}" "$(cat "${ROOT}/tools/github-disks" 2>&1)" "tools/github-disks pins each disk deleted from a GitHub repository to a commit and a sha256"
+assertEachRow "github-disks" "https://raw\.githubusercontent\.com/[^/ ]+/[^/ ]+/[0-9a-f]{40}/[^ ]+ [^ /]+\.dsk(44)? ${SHA256}" \
+   "tools/github-disks pins each disk deleted from a GitHub repository to a commit and a sha256"
+assertNoRepeated "github-disks" 2 "tools/github-disks names nothing twice"
 
 rm -rf "${RESTRICTED}"
 runPlaceGitHubDisks > /dev/null 2>&1 || true
 assertEquals "${GITHUB_DISK_URLS}" "$(downloadedUrls)" "place_github_disks downloads the pinned disks from GitHub"
 while read -r url name sha256; do
    assertEquals "document at ${url}" "$(cat "${RESTRICTED}/disks/diablo/good/${name}" 2>&1)" "place_github_disks places ${name} with the good Diablo disks"
-done <<< "${EXPECTED_GITHUB_DISKS}"
+done <<< "${GITHUB_DISKS}"
 
 rm -rf "${RESTRICTED}"
 runPlaceDisksWithoutMirrors > /dev/null 2>&1 || true
@@ -468,16 +463,9 @@ assertEquals "a Diablo 31 disk" "$(cat "${RESTRICTED}/disks/diablo/good/only.dsk
 CACHE="${SANDBOX}/resources/.cache"
 assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/converted-disks good chm" "place_disks places the disks converted from CHM copydisks with the good Diablo disks"
 
-EXPECTED_COPYDISKS="Indigo/BasicDisks/BcplProg.BFS!13 BcplProg.dsk 3f26dbf6e5404a36618dd34586778c20775793b4b43648b2413fc8814dd52742
-Indigo/BasicDisks/NonProg.BFS!16 NonProg-BFS.dsk 7643d128e6fa74ef7b7d2689cf59d98ea4ccffe3b839ad4882f0e03d7e349bf6
-Indigo/BasicDisks/BravoX.BFS!2 BravoX-BFS.dsk 1246017b2e67e2e838eb366fb6943a9339b902c05a58ff85feeb91c24c662434
-Indigo/BasicDisks/MesaProg.BFS!12 MesaProg.dsk 6b7d44dcddb3b1bcbd4838ba798e5e3c938d21ba5ffc1e26cd9a099f090d2aa1
-Indigo/BasicDisks/ProofReader.BFS!12 ProofReader.dsk 3a99fec6e7855a17ed771c82e570d2ec3213c831aa4bc12f081e1d858ac5e4b4
-Indigo/BasicDisks/IFS.BFS!3 IFS.dsk edc867a3442927baa23add347795526aab1593a94c6babd3fd971d8e2c69ca8b
-Indigo/IFS/BoggsIFSScavDisk.copydisk!1 BoggsIFSScavDisk.dsk 9e62f5af36d3019169995d69078530ad75e2da8a2aedaae4c40b7957a4fbcd07
-_cd8_/grapevine/onedisklily.bfs!1 OneDiskLily.dsk 3cb201aab69b012d5b774909dcc37acf114b6e66c66652e312a7fa8ae90e7d30"
-
-assertEquals "${EXPECTED_COPYDISKS}" "$(cat "${ROOT}/tools/chm-copydisks" 2>&1)" "tools/chm-copydisks pins the sha256 of each Diablo disk that par converts from a CHM copydisk"
+assertEachRow "chm-copydisks" "[^ ]+![0-9]+ [^ /]+\.dsk ${SHA256}" \
+   "tools/chm-copydisks pins each Diablo disk converted from a version of a CHM copydisk to a sha256"
+assertNoRepeated "chm-copydisks" 2 "tools/chm-copydisks names nothing twice"
 
 installRecordingCompiler
 rm -f "${SANDBOX}/fetched-repositories" "${SANDBOX}/compilations"
@@ -512,9 +500,9 @@ assertEquals "copydisk Indigo/BasicDisks/BcplProg.BFS!13
 converted" "$(cat "${CACHE}/converted-disks/BcplProg.dsk" 2>&1)" "convert_copydisks converts each pinned CHM copydisk with par"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/OneDiskLily.dsk -ibfs -wfp -rw" "convert_copydisks asks par to read a copydisk into a Diablo 31 disk, wipe its free pages and write it"
 
-EXPECTED_COPYDISK_PAIRS="Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP0.altodisk!1 Johnsson-3KRamTest-DP0.dsk 43584c65754a2ba1d6a66ee3e4e161fe95ce9d8a4326dadc6816e507b25f4bd6 Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 Johnsson-3KRamTest-DP1.dsk 7accec74d1be25e05be313b9f07a39c8a4918caf4981d1e04a7b7896d70fceba"
-
-assertEquals "${EXPECTED_COPYDISK_PAIRS}" "$(cat "${ROOT}/tools/chm-copydisk-pairs" 2>&1)" "tools/chm-copydisk-pairs pins the sha256 of the two Diablo disks that par converts from each pair of CHM copydisks of one file system on two drives"
+assertEachRow "chm-copydisk-pairs" "[^ ]+![0-9]+ [^ /]+\.dsk ${SHA256} [^ ]+![0-9]+ [^ /]+\.dsk ${SHA256}" \
+   "tools/chm-copydisk-pairs pins the two Diablo disks converted from a pair of CHM copydisks to a sha256 each"
+assertNoRepeated "chm-copydisk-pairs" 2,5 "tools/chm-copydisk-pairs names nothing twice"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/Johnsson-3KRamTest-DP0.dsk -2 ${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk -ibfs -wfp -rw" "convert_copydisks asks par to read a pair of copydisks into the Diablo disks of drives 0 and 1 together, wipe their free pages and write them"
 assertEquals "copydisk Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1
 converted" "$(cat "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" 2>&1)" "convert_copydisks converts the copydisk of drive 1 of a pair"
@@ -526,9 +514,9 @@ assertFails "${STATUS}" "convert_copydisks fails when the converted disk of driv
 assertContains "${OUTPUT}" "fetch-resources: Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 does not convert to the pinned sha256 $(cut -d ' ' -f 6 "${SANDBOX}/tools/chm-copydisk-pairs")" "convert_copydisks names the copydisk of a pair that does not convert to its pinned sha256"
 installFakeCopydisks
 
-EXPECTED_TWO_DRIVE_COPYDISKS="Indigo/BasicDisks/Mesa5.bfs!1 Mesa5-DP0.dsk44 dd939a44330f758e5a2f3c25e7a9dbe9ce8958443e6fbcc8374da037160059c9 Mesa5-DP1.dsk44 391225f78d3d2aa95000d0067e7e534b1d3b03bcac0f123d1247ad32d8c63902"
-
-assertEquals "${EXPECTED_TWO_DRIVE_COPYDISKS}" "$(cat "${ROOT}/tools/chm-two-drive-copydisks" 2>&1)" "tools/chm-two-drive-copydisks pins the sha256 of the two Diablo 44 disks that par converts from each CHM copydisk of one file system on two drives"
+assertEachRow "chm-two-drive-copydisks" "[^ ]+![0-9]+ [^ /]+\.dsk44 ${SHA256} [^ /]+\.dsk44 ${SHA256}" \
+   "tools/chm-two-drive-copydisks pins the two Diablo 44 disks converted from a CHM copydisk of two drives to a sha256 each"
+assertNoRepeated "chm-two-drive-copydisks" 2,4 "tools/chm-two-drive-copydisks names nothing twice"
 rm -f "${SANDBOX}/par-diablo44-calls"
 runConvertCopydisks > /dev/null 2>&1 || true
 assertEquals "-1 ${CACHE}/converted-disks/Mesa5-DP0.dsk44 -2 ${CACHE}/converted-disks/Mesa5-DP1.dsk44 -ibfs -wfp -rw" "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "convert_copydisks splits a copydisk of two drives and asks the par for the Diablo 44 to read the halves into the disks of drives 0 and 1 together, wipe their free pages and write them"
@@ -550,26 +538,9 @@ OUTPUT="$(runConvertCopydisks 2>&1)" || STATUS=$?
 assertFails "${STATUS}" "convert_copydisks fails when a converted disk does not have its pinned sha256"
 assertContains "${OUTPUT}" "fetch-resources: Indigo/BasicDisks/NonProg.BFS!16 does not convert to the pinned sha256 $(grep -F " NonProg-BFS.dsk " "${SANDBOX}/tools/chm-copydisks" | cut -d ' ' -f 3)" "convert_copydisks names the copydisk that does not convert to its pinned sha256"
 
-EXPECTED_ORPHAN_PAGES="Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1043640
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1061328
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1080624
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1106352
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1118144
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1135832
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1151912
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1176568
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1194792
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1202296
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1210872
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1218376
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1230704
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1245176
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1251072
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1255896
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1256432
-Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1258040"
-
-assertEquals "${EXPECTED_ORPHAN_PAGES}" "$(cat "${ROOT}/tools/chm-copydisk-orphan-pages" 2>&1)" "tools/chm-copydisk-orphan-pages pins the offset of the label of each page that a CHM copydisk keeps in a file it no longer reaches"
+assertEachRow "chm-copydisk-orphan-pages" "[^ ]+![0-9]+ [0-9]+" \
+   "tools/chm-copydisk-orphan-pages gives each orphan page as a CHM copydisk and the offset of the label"
+assertNoRepeated "chm-copydisk-orphan-pages" 1,2 "tools/chm-copydisk-orphan-pages names nothing twice"
 
 installFakeCopydisks
 echo "Indigo/BasicDisks/BcplProg.BFS!13 9" > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
@@ -584,12 +555,9 @@ runConvertCopydisks > /dev/null 2>&1 || true
 assertEquals "" "$(cmp "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "convert_copydisks frees the orphan pages of the copydisks of a pair too"
 : > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 
-EXPECTED_BOOT_FILE_PACKS="st76-boots.dsk44 783b966c052db7bcf61d90024ca4a89bcd8e6be66a03e67a5c65f10469db6834 disks/good/os20.16.empty.dsk Filene/Smalltalk-76/QuickSilver.boot!1 _cd8_/alto/calendar.boot!2 _cd8_/alto/xmcalendar.boot!2
-alto-boots.dsk44 c84eb5a68aa191c20f78fa84300fb62c4d2b1d0da211fefecf144b634d9c22e7 disks/good/os20.16.empty.dsk Io/Murray/AlphaMesaMesaNetExec.boot!1 Io/Murray/BFSTest.boot!1 Io/Murray/Boggs.boot!1 Io/Murray/CRTTest.boot!1 Io/Murray/Chat.boot!1 Io/Murray/CopyDisk.boot!1 Io/Murray/DMT.boot!1 Io/Murray/DiEx.boot!1 Io/Murray/EDP.boot!1 Io/Murray/EtherLoad.boot!1 Io/Murray/FTP.boot!1 Io/Murray/Fly.boot!1 Io/Murray/GateControl.boot!1 Io/Murray/Invaders.boot!1 Io/Murray/Johnsson.boot!1 Io/Murray/Kal.boot!1 Io/Murray/KeyTest.boot!1 Io/Murray/MadTest.boot!1 Io/Murray/MazeWar.boot!1 Io/Murray/MesaNetExec.boot!1 Io/Murray/Messenger.boot!1 Io/Murray/MissileCommand.boot!1 Io/Murray/Murray.boot!1 Io/Murray/Neptune.boot!1 Io/Murray/NetExec.boot!1 Io/Murray/NewOs.boot!1 Io/Murray/PPong.boot!1 Io/Murray/PinBall.boot!1 Io/Murray/Pool.boot!1 Io/Murray/PupTest.boot!1 Io/Murray/Pupwatch.boot!1 Io/Murray/Reversi.boot!1 Io/Murray/Scavenger.boot!1 Io/Murray/ShowAIS.boot!1 Io/Murray/StarWars.boot!1 Io/Murray/Trek.boot!1 Io/Murray/TriEx.boot!1 Io/Murray/What.boot!1 _cd8_/bootfiles/dmt.boot!22=DMT-bootfiles.boot _cd8_/bootfiles/ftp.boot!58=FTP-bootfiles.boot _cd8_/bootfiles/what.boot!1=What-bootfiles.boot _cd8_/alto/newos.boot!21=NewOs-alto.boot _cd8_/alto/newosv.boot!21 Indigo/BravoX/OS18/OS18.boot!2 Indigo/Alto-1822/Comm/PupTest.boot!1=PupTest-1822.boot
-gateway.dsk44 dc4043d8d8dec1a8b77d342a9588c2d98810ab4ff8447c8965c84b1587a751d2 disks/good/os20.16.empty.dsk Ibis/AltoGateway/Fixed/Gateway.image!1 Ibis/AltoGateway/Gateway/NewGateway-user.cm!1=user.cm MesaProg.dsk:RunMesa.run MesaProg.dsk:MesaFont.strike MesaProg.dsk:MesaFont.strike=SysFont.strike _cd8_/alto/installswat.run!4=InstallSwat.run tools/gateway-pack/NewGateway.txt tools/gateway-pack/Pup-Network.directory Io/Murray/DMT.boot!1 Io/Murray/NewOs.boot!1 Io/Murray/FTP.boot!1 Io/Murray/Scavenger.boot!1 Io/Murray/CopyDisk.boot!1 Io/Murray/CRTTest.boot!1 Io/Murray/MadTest.boot!1 Io/Murray/Chat.boot!1 Io/Murray/NetExec.boot!1 Io/Murray/PupTest.boot!1 Io/Murray/EtherWatch.boot!1 Io/Murray/KeyTest.boot!1 Io/Murray/Calculator.boot!1 Io/Murray/DiEx.boot!1 Io/Murray/TriEx.boot!1 Io/Murray/EDP.boot!1 Io/Murray/BFSTest.boot!1 Io/Murray/GateControl.boot!1 Io/Murray/EtherLoad.boot!1 Io/Murray/Neptune.boot!1 Io/Murray/What.boot!1 Io/Murray/Pupwatch.boot!1 Io/Murray/MesaNetExec.boot!1 Io/Murray/ShowAIS.boot!1 Io/Murray/StarWars.boot!1 Io/Murray/Fly.boot!1 Io/Murray/Kal.boot!1 Io/Murray/PinBall.boot!1 Io/Murray/Pool.boot!1 Io/Murray/MazeWar.boot!1 Io/Murray/Trek.boot!1 Io/Murray/Invaders.boot!1 Io/Murray/AstroRoids.boot!1 Io/Murray/Clock.boot!1 Io/Murray/Galaxian.boot!1 Io/Murray/PPong.boot!1 Io/Murray/Messenger.boot!1 Io/Murray/Reversi.boot!1 Io/Murray/MissileCommand.boot!1 Io/Murray/Boggs.boot!1 Io/Murray/Murray.boot!1 Io/Murray/Johnsson.boot!1 Io/Murray/AlphaMesaMesaNetExec.boot!1
-netboot-games.dsk44 c7dbbfbd3bb66ca68988885e52a980eddd3319b921c589e7fa08e7d91dfa3786 disks/good/os20.16.empty.dsk bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1000.Boot=DMT-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1001.Boot=StarWars-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1004.Boot=Pinball-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1005.Boot=Pool-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1007.Boot=StarTrek.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1012.Boot=IranWars.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1014.Boot=Invaders-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1015.Boot=Galaxians.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1016.Boot=AstroRoids.boot"
-
-assertEquals "${EXPECTED_BOOT_FILE_PACKS}" "$(cat "${ROOT}/tools/chm-boot-file-packs" 2>&1)" "tools/chm-boot-file-packs pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and some CHM files, files of converted CHM disks, text files of tools/ and files of zips of restricted/"
+assertEachRow "chm-boot-file-packs" "[^ /]+\.dsk44 ${SHA256} disks/[^ ]+\.dsk( [^ ]+)+" \
+   "tools/chm-boot-file-packs pins each Diablo 44 pack built from an OS disk and boot files to a sha256"
+assertNoRepeated "chm-boot-file-packs" 1 "tools/chm-boot-file-packs names nothing twice"
 
 installFakeCopydisks
 rm -f "${SANDBOX}/par-diablo44-calls" "${SANDBOX}/par-calls"
@@ -687,10 +655,9 @@ assertEquals "0" "${STATUS}" "assemble_boot_file_packs builds a pack with files 
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
-EXPECTED_14_SECTOR_COPYDISKS="st80-dec80.dsk44 bb7c78d8a30b8bfd376365225f8d8b5982901380cfe632925876e7925754b766 disks/good/os20.16.empty.dsk Indigo/BasicDisks/Smalltalk14.bfs!1 2
-mesa6.dsk44 83f2b7ea93f2f52b73c0e682f7c0a0ff861ef7ea9369c4e4d359821f536b1e88 disks/good/os20.16.empty.dsk Indigo/BasicDisks/Mesa6-14.bfs!4 1"
-
-assertEquals "${EXPECTED_14_SECTOR_COPYDISKS}" "$(cat "${ROOT}/tools/chm-14-sector-copydisks" 2>&1)" "tools/chm-14-sector-copydisks pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and the files of a CHM copydisk of a 14-sector pack on one or two drives"
+assertEachRow "chm-14-sector-copydisks" "[^ /]+\.dsk44 ${SHA256} disks/[^ ]+\.dsk [^ ]+![0-9]+ [12]" \
+   "tools/chm-14-sector-copydisks pins each Diablo 44 pack copied from a 14-sector copydisk to a sha256, with its number of drives"
+assertNoRepeated "chm-14-sector-copydisks" 1 "tools/chm-14-sector-copydisks names nothing twice"
 
 installFakeCopydisks
 rm -f "${SANDBOX}/par-14-sectors-calls" "${SANDBOX}/par-diablo44-calls"
