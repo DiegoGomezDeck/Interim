@@ -7,16 +7,18 @@
 #include <dispatch/dispatch.h>
 
 @class AVAudioEngine;
+@class NSNotificationCenter;
 
 
 class AudioOutput_iOS {
 private:
-  const dispatch_queue_t  _playback;
-  AVAudioEngine* const    _engine;
-  id                      _restarts;
-  const int               _framesPerSecond;
-  ResamplingAudioSink     _resampling;
-  LockedAudioSink         _sink;
+  const dispatch_queue_t      _playback;
+  AVAudioEngine* const        _engine;
+  NSNotificationCenter* const _notifications;
+  id                          _restarts;
+  const int                   _framesPerSecond;
+  ResamplingAudioSink         _resampling;
+  LockedAudioSink             _sink;
 
   void play();
 
@@ -26,6 +28,8 @@ private:
 
 public:
   AudioOutput_iOS();
+
+  AudioOutput_iOS(AVAudioEngine* engine, NSNotificationCenter* notifications);
 
   AudioOutput_iOS(const AudioOutput_iOS&) = delete;
 

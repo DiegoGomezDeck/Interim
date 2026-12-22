@@ -17,8 +17,8 @@ static void runAndWait(dispatch_queue_t queue, dispatch_block_t block) {
   dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
 }
 
-static AVAudioEngine* playbackEngine(dispatch_queue_t queue) {
-  runAndWait(queue, ^{
+static AVAudioEngine* playbackEngine() {
+  runAndWait(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
     [AVAudioSession.sharedInstance setCategory:AVAudioSessionCategoryPlayback withOptions:AVAudioSessionCategoryOptionMixWithOthers error:nil];
   });
   return [[AVAudioEngine alloc] init];
@@ -30,8 +30,14 @@ static int framesPerSecondOf(AVAudioEngine* engine) {
 }
 
 AudioOutput_iOS::AudioOutput_iOS() :
+  AudioOutput_iOS(playbackEngine(), NSNotificationCenter.defaultCenter)
+{
+}
+
+AudioOutput_iOS::AudioOutput_iOS(AVAudioEngine* engine, NSNotificationCenter* notifications) :
   _playback(dispatch_queue_create("com.consultar.interim.audio", DISPATCH_QUEUE_SERIAL)),
-  _engine(playbackEngine(_playback)),
+  _engine(engine),
+  _notifications(notifications),
   _restarts(nil),
   _framesPerSecond(framesPerSecondOf(_engine)),
   _resampling(_framesPerSecond),
@@ -41,7 +47,7 @@ AudioOutput_iOS::AudioOutput_iOS() :
 }
 
 AudioOutput_iOS::~AudioOutput_iOS() {
-  [NSNotificationCenter.defaultCenter removeObserver:_restarts];
+  [_notifications removeObserver:_restarts];
   AVAudioEngine* engine = _engine;
   runAndWait(_playback, ^{
     [engine stop];
@@ -63,7 +69,7 @@ void AudioOutput_iOS::play() {
 
 void AudioOutput_iOS::restartOnConfigurationChange() {
   AudioOutput_iOS* output = this;
-  _restarts = [NSNotificationCenter.defaultCenter addObserverForName:AVAudioEngineConfigurationChangeNotification object:_engine queue:nil usingBlock:^(NSNotification* change) {
+  _restarts = [_notifications addObserverForName:AVAudioEngineConfigurationChangeNotification object:_engine queue:nil usingBlock:^(NSNotification* change) {
     NSLog(@"The Alto's sound starts again after the audio configuration changed");
     output->start();
   }];
