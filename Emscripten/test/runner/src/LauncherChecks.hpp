@@ -22,6 +22,13 @@ private:
     std::vector<std::string> errors;
   };
 
+  struct RoomThumbnails {
+    JSON                     shown;
+    JSON                     sizes;
+    std::vector<std::string> fetched;
+    std::vector<std::string> errors;
+  };
+
   struct Boxes {
     JSON                     boxes;
     bool                     laidOut;
@@ -39,6 +46,8 @@ private:
   static const std::string              EXPECTED_MARKED_TEXT;
   static const std::string              MARKED_HELP;
   static const std::string              LAUNCHER_THUMBNAILS;
+  static const std::string              LAUNCHER_ROOM_THUMBNAILS;
+  static const std::string              ROOM_AND_RUN_THUMBNAIL_SIZES;
   static const std::string              NO_SCREENSHOT_CARD;
   static const std::string              CARD_BOXES;
   static const std::string              GRID_OF_CARDS;
@@ -86,6 +95,8 @@ private:
 
   void testLauncherShowsTheScreenshotOfARun(Report& report) const;
 
+  void testLauncherShowsOnARoomTheScreenshotOfItsFirstAlto(Report& report) const;
+
   void testLauncherShowsTheRunsAsAGridOfCards(Report& report) const;
 
   void testLauncherShowsTheCommandsOfARunInMonospace(Report& report) const;
@@ -115,6 +126,12 @@ private:
   std::unique_ptr<Page> openLauncherWithRuns(const std::vector<std::pair<std::string, JSON>>& runs, const Device& device = Device::window(1280, 720)) const;
 
   Thumbnails launcherThumbnails(const std::vector<JSON>& runs, const App::Routes& routes) const;
+
+  RoomThumbnails launcherRoomThumbnails(const std::vector<JSON>& runs, const std::vector<std::pair<std::string, JSON>>& rooms, const App::Routes& routes) const;
+
+  static std::pair<std::string, JSON> roomOf(const std::string& file, const std::vector<JSON>& runs);
+
+  static std::vector<std::string> screenshotsAskedFor(const Page& page);
 
   Boxes launcherBoxesAt(int width, const App::Routes& routes, const std::string& layout) const;
 

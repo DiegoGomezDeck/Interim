@@ -54,6 +54,14 @@ const std::string LauncherChecks::LAUNCHER_THUMBNAILS  = R"js(() => Array.from(d
   const thumbnail = card.firstElementChild;
   return { thumbnailFirst: thumbnail.classList.contains('thumbnail'), images: Array.from(card.querySelectorAll('img')).map(image => ({ src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0, inThumbnail: image.parentElement === thumbnail })), text: thumbnail.textContent };
 }))js";
+const std::string LauncherChecks::LAUNCHER_ROOM_THUMBNAILS = R"js(() => Array.from(document.querySelectorAll('#rooms > li')).map(card => {
+  const thumbnail = card.firstElementChild;
+  return { thumbnailFirst: thumbnail.classList.contains('thumbnail'), images: Array.from(card.querySelectorAll('img')).map(image => ({ src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0, inThumbnail: image.parentElement === thumbnail })), text: thumbnail.textContent };
+}))js";
+const std::string LauncherChecks::ROOM_AND_RUN_THUMBNAIL_SIZES = R"js(() => {
+  const size = selector => { const rectangle = document.querySelector(selector).getBoundingClientRect(); return { width: Math.round(rectangle.width), height: Math.round(rectangle.height) }; };
+  return { room: size('#rooms > li .thumbnail'), run: size('#runs > li .thumbnail') };
+})js";
 const std::string LauncherChecks::CARD_BOXES = R"js(() => {
   const box = element => { const rectangle = element.getBoundingClientRect(); return { left: Math.round(rectangle.left), top: Math.round(rectangle.top), right: Math.round(rectangle.right), bottom: Math.round(rectangle.bottom), width: Math.round(rectangle.width), height: Math.round(rectangle.height) }; };
   return { cards: Array.from(document.querySelectorAll('#runs > li')).map(card => ({ card: box(card), thumbnail: box(card.querySelector('.thumbnail')), title: box(card.querySelector('h2')) })), overflows: document.documentElement.scrollWidth > window.innerWidth };
@@ -169,6 +177,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherLeavesOutTheRunsOnTheUDPCable(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithARun(report); });
   checks.add([this](Report& report) { testLauncherShowsTheScreenshotOfARun(report); });
+  checks.add([this](Report& report) { testLauncherShowsOnARoomTheScreenshotOfItsFirstAlto(report); });
   checks.add([this](Report& report) { testLauncherShowsTheRunsAsAGridOfCards(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCommandsOfARunInMonospace(report); });
   checks.add([this](Report& report) { testAppShowsTheCommandsOfTheRunInMonospace(report); });
@@ -531,6 +540,76 @@ void LauncherChecks::testLauncherShowsTheScreenshotOfARun(Report& report) const 
   got.set("errors", JSON::parse(BrowserTests::json(unlisted.errors)));
   report.check("app: with no screenshots.json, as from a server that is not serve-wasm.sh, the launcher asks for no screenshot and shows No screenshot on every card",
                unlisted.fetched.empty() && unlisted.shown.stringify() == "[" + NO_SCREENSHOT_CARD + "," + NO_SCREENSHOT_CARD + "]", got.stringify());
+  std::vector<std::string> errors = listed.errors;
+  errors.insert(errors.end(), unlisted.errors.begin(), unlisted.errors.end());
+  checkNoPageErrors(report, errors);
+}
+
+LauncherChecks::RoomThumbnails LauncherChecks::launcherRoomThumbnails(const std::vector<JSON>& runs, const std::vector<std::pair<std::string, JSON>>& rooms, const App::Routes& routes) const {
+  JSON runFiles  = JSON::array({});
+  JSON roomFiles = JSON::array({});
+  for (const JSON& run : runs) {
+    runFiles.add(run["name"].asString() + ".json");
+  }
+  for (const auto& [file, room] : rooms) {
+    roomFiles.add(file);
+  }
+  App::Routes allRoutes = App::withoutPROMs({ { "**/runs/index.json", servedJSON(runFiles.stringify()) } });
+  for (const JSON& run : runs) {
+    allRoutes.push_back({ "**/runs/" + run["name"].asString() + ".json", App::servedRun(run) });
+  }
+  allRoutes.push_back({ "**/rooms/index.json", servedJSON(roomFiles.stringify()) });
+  for (const auto& [file, room] : rooms) {
+    allRoutes.push_back({ "**/rooms/" + file, App::servedRun(room) });
+  }
+  allRoutes.insert(allRoutes.end(), routes.begin(), routes.end());
+  const auto page = openLauncher(allRoutes);
+  page->waitedForFunction("count => document.querySelectorAll('#rooms > li').length >= count", JSON(rooms.size()), App::STATUS_TIMEOUT_MILLIS);
+  page->waitForNetworkIdle();
+  const JSON shown = page->evaluate(LAUNCHER_ROOM_THUMBNAILS);
+  const JSON sizes = page->evaluate(ROOM_AND_RUN_THUMBNAIL_SIZES);
+  return { shown, sizes, screenshotsAskedFor(*page), page->errors() };
+}
+
+std::vector<std::string> LauncherChecks::screenshotsAskedFor(const Page& page) {
+  std::vector<std::string> fetched;
+  for (const std::string& request : page.requests()) {
+    if (request.find("/restricted/screenshots/") != std::string::npos && std::find(fetched.begin(), fetched.end(), request) == fetched.end()) {
+      fetched.push_back(request);
+    }
+  }
+  std::sort(fetched.begin(), fetched.end());
+  return fetched;
+}
+
+std::pair<std::string, JSON> LauncherChecks::roomOf(const std::string& file, const std::vector<JSON>& runs) {
+  JSON machines = JSON::array({});
+  for (const JSON& run : runs) {
+    machines.add(JSON::object({ { "run", run["name"] }, { "label", run["name"] } }));
+  }
+  JSON room = JSON::object({ { "name", file } });
+  room.set("machines", machines);
+  return { file + ".json", room };
+}
+
+void LauncherChecks::testLauncherShowsOnARoomTheScreenshotOfItsFirstAlto(Report& report) const {
+  const JSON                                      pictured = JSON::parse(R"json({"name":"pictured","screenshot":"screenshots/pictured.png","drive0":null})json");
+  const JSON                                      unsaved  = JSON::parse(R"json({"name":"unsaved","screenshot":"screenshots/unsaved.png","drive0":null})json");
+  const JSON                                      plain    = JSON::parse(R"json({"name":"plain","drive0":null})json");
+  const std::vector<JSON>                         runs     = { pictured, unsaved, plain };
+  const std::vector<std::pair<std::string, JSON>> rooms    = { roomOf("pictured-first", { pictured, plain }), roomOf("plain-first", { plain, pictured }), roomOf("unsaved-first", { unsaved, pictured }) };
+  const RoomThumbnails                            listed   = launcherRoomThumbnails(runs, rooms, { { "**/app/screenshots.json", servedJSON(R"json(["screenshots/pictured.png"])json") }, { "**/restricted/screenshots/pictured.png", servedPNG() } });
+  const std::string                               expected = R"json([{"thumbnailFirst":true,"images":[{"src":"restricted/screenshots/pictured.png","loaded":true,"inThumbnail":true}],"text":""},)json" + NO_SCREENSHOT_CARD + "," + NO_SCREENSHOT_CARD + "]";
+  report.check("app: the launcher shows on a room's card, as the iOS app does, the screenshot of its first Alto's run as the thumbnail on top of the card, and \"No screenshot\" there for a room whose first Alto's run has no screenshot or one not saved",
+               listed.shown.stringify() == expected, listed.shown.stringify());
+  report.check("app: the launcher asks for a room's screenshot only when screenshots.json lists it as saved",
+               listed.fetched == std::vector<std::string>({ "/app/restricted/screenshots/pictured.png" }), BrowserTests::json(listed.fetched));
+  report.check("app: a room's thumbnail is the size of a run's", listed.sizes["room"] == listed.sizes["run"], listed.sizes.stringify());
+  const RoomThumbnails unlisted = launcherRoomThumbnails(runs, { rooms[0] }, { { "**/app/screenshots.json", Route::notFound() }, { "**/restricted/screenshots/pictured.png", servedPNG() } });
+  JSON                 got      = JSON::object({ { "shown", unlisted.shown } });
+  got.set("fetched", JSON::parse(BrowserTests::json(unlisted.fetched)));
+  report.check("app: with no screenshots.json the launcher asks for no room screenshot and shows No screenshot on every room card",
+               unlisted.fetched.empty() && unlisted.shown.stringify() == "[" + NO_SCREENSHOT_CARD + "]", got.stringify());
   std::vector<std::string> errors = listed.errors;
   errors.insert(errors.end(), unlisted.errors.begin(), unlisted.errors.end());
   checkNoPageErrors(report, errors);
