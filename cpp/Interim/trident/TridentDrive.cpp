@@ -157,20 +157,20 @@ void TridentDrive::addEventsTo(ScheduledEvents* events, int drive) {
 }
 
 void TridentDrive::saveTo(SnapshotWriter* writer) const {
-  writer->writeInt(_cylinder);
-  writer->writeInt(_destinationCylinder);
-  writer->writeBool(_seeking);
-  writer->writeInt(_head);
-  writer->writeBool(_deviceCheck);
-  writer->writeBool(_headOverflow);
+  writer->writeInt("cylinder", _cylinder);
+  writer->writeInt("destinationCylinder", _destinationCylinder);
+  writer->writeBool("seeking", _seeking);
+  writer->writeInt("head", _head);
+  writer->writeBool("deviceCheck", _deviceCheck);
+  writer->writeBool("headOverflow", _headOverflow);
 }
 
 void TridentDrive::restoreFrom(SnapshotReader* reader) {
-  _cylinder            = reader->readInt();
-  _destinationCylinder = reader->readInt();
-  _seeking             = reader->readBool();
-  _head                = reader->readInt();
-  _deviceCheck         = reader->readBool();
-  _headOverflow        = reader->readBool();
+  _cylinder            = reader->readInt("cylinder", _cylinder);
+  _destinationCylinder = reader->readInt("destinationCylinder", _destinationCylinder);
+  _seeking             = reader->readBool("seeking", _seeking);
+  _head                = reader->readInt("head", _head);
+  _deviceCheck         = reader->readBool("deviceCheck", _deviceCheck);
+  _headOverflow        = reader->readBool("headOverflow", _headOverflow);
   _seekEnd.connect(this);
 }

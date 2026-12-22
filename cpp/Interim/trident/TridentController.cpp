@@ -3,6 +3,7 @@
 #include "disk/DiskRecord.hpp"
 #include "microcode/Task.hpp"
 #include "timing/AltoTiming.hpp"
+#include "words/Octal.hpp"
 #include "words/Word16.hpp"
 
 
@@ -460,62 +461,70 @@ void TridentController::addEventsTo(ScheduledEvents* events) {
 
 void TridentController::saveTo(SnapshotWriter* writer) const {
   for (int drive = 0; drive < DRIVES; drive++) {
+    writer->openSection("drive " + Octal::text(drive));
     _drives[drive]->saveTo(writer);
+    writer->closeSection();
   }
+  writer->openSection("output FIFO");
   _output.saveTo(writer);
-  writer->writeFIFO(_input);
-  writer->writeInt(_selectedDrive);
-  writer->writeInt(_sector);
-  writer->writeBool(_runEnable);
-  writer->writeBool(_outputHeld);
-  writer->writeBool(_waitingForSector);
-  writer->writeBool(_waitingForEmpty);
-  writer->writeBool(_reading);
-  writer->writeBool(_readCounted);
-  writer->writeInt(_readWords);
-  writer->writeInt(_readIndex);
-  writer->writeInt(_record);
-  writer->writeInt(_comparedWords);
-  writer->writeBool(_compareDone);
-  writer->writeBool(_inputLate);
-  writer->writeBool(_compareError);
-  writer->writeBool(_writing);
-  writer->writeBool(_writeCounted);
-  writer->writeBool(_writeStarted);
-  writer->writeInt(_writeWords);
-  writer->writeInt(_writeIndex);
-  writer->writeBool(_outputLate);
-  writer->writeBool(_sectorOverflow);
+  writer->closeSection();
+  writer->writeFIFO("input FIFO", _input);
+  writer->writeInt("selectedDrive", _selectedDrive);
+  writer->writeInt("sector", _sector);
+  writer->writeBool("runEnable", _runEnable);
+  writer->writeBool("outputHeld", _outputHeld);
+  writer->writeBool("waitingForSector", _waitingForSector);
+  writer->writeBool("waitingForEmpty", _waitingForEmpty);
+  writer->writeBool("reading", _reading);
+  writer->writeBool("readCounted", _readCounted);
+  writer->writeInt("readWords", _readWords);
+  writer->writeInt("readIndex", _readIndex);
+  writer->writeInt("record", _record);
+  writer->writeInt("comparedWords", _comparedWords);
+  writer->writeBool("compareDone", _compareDone);
+  writer->writeBool("inputLate", _inputLate);
+  writer->writeBool("compareError", _compareError);
+  writer->writeBool("writing", _writing);
+  writer->writeBool("writeCounted", _writeCounted);
+  writer->writeBool("writeStarted", _writeStarted);
+  writer->writeInt("writeWords", _writeWords);
+  writer->writeInt("writeIndex", _writeIndex);
+  writer->writeBool("outputLate", _outputLate);
+  writer->writeBool("sectorOverflow", _sectorOverflow);
 }
 
 void TridentController::restoreFrom(SnapshotReader* reader) {
   for (int drive = 0; drive < DRIVES; drive++) {
+    reader->openSection("drive " + Octal::text(drive));
     _drives[drive]->restoreFrom(reader);
+    reader->closeSection();
   }
+  reader->openSection("output FIFO");
   _output.restoreFrom(reader);
-  reader->readFIFO(&_input);
-  _selectedDrive    = reader->readInt();
-  _sector           = reader->readInt();
-  _runEnable        = reader->readBool();
-  _outputHeld       = reader->readBool();
-  _waitingForSector = reader->readBool();
-  _waitingForEmpty  = reader->readBool();
-  _reading          = reader->readBool();
-  _readCounted      = reader->readBool();
-  _readWords        = reader->readInt();
-  _readIndex        = reader->readInt();
-  _record           = reader->readInt();
-  _comparedWords    = reader->readInt();
-  _compareDone      = reader->readBool();
-  _inputLate        = reader->readBool();
-  _compareError     = reader->readBool();
-  _writing          = reader->readBool();
-  _writeCounted     = reader->readBool();
-  _writeStarted     = reader->readBool();
-  _writeWords       = reader->readInt();
-  _writeIndex       = reader->readInt();
-  _outputLate       = reader->readBool();
-  _sectorOverflow   = reader->readBool();
+  reader->closeSection();
+  reader->readFIFO("input FIFO", &_input);
+  _selectedDrive    = reader->readInt("selectedDrive", _selectedDrive);
+  _sector           = reader->readInt("sector", _sector);
+  _runEnable        = reader->readBool("runEnable", _runEnable);
+  _outputHeld       = reader->readBool("outputHeld", _outputHeld);
+  _waitingForSector = reader->readBool("waitingForSector", _waitingForSector);
+  _waitingForEmpty  = reader->readBool("waitingForEmpty", _waitingForEmpty);
+  _reading          = reader->readBool("reading", _reading);
+  _readCounted      = reader->readBool("readCounted", _readCounted);
+  _readWords        = reader->readInt("readWords", _readWords);
+  _readIndex        = reader->readInt("readIndex", _readIndex);
+  _record           = reader->readInt("record", _record);
+  _comparedWords    = reader->readInt("comparedWords", _comparedWords);
+  _compareDone      = reader->readBool("compareDone", _compareDone);
+  _inputLate        = reader->readBool("inputLate", _inputLate);
+  _compareError     = reader->readBool("compareError", _compareError);
+  _writing          = reader->readBool("writing", _writing);
+  _writeCounted     = reader->readBool("writeCounted", _writeCounted);
+  _writeStarted     = reader->readBool("writeStarted", _writeStarted);
+  _writeWords       = reader->readInt("writeWords", _writeWords);
+  _writeIndex       = reader->readInt("writeIndex", _writeIndex);
+  _outputLate       = reader->readBool("outputLate", _outputLate);
+  _sectorOverflow   = reader->readBool("sectorOverflow", _sectorOverflow);
   _sectorPulse.connect(this);
   _outputWordTime.connect(this);
   _readWordTime.connect(this);
