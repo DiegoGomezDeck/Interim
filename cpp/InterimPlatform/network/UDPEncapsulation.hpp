@@ -3,6 +3,8 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
+#include "network/CableObserver.hpp"
+#include "network/NoCableObserver.hpp"
 #include "network/PacketDatagram.hpp"
 #include "network/SocketCalls.hpp"
 #include "network/UDPSocket.hpp"
@@ -19,8 +21,11 @@ private:
 
   const UDPSocket            _socket;
   const sockaddr_in          _ownEndpoint;
+  const std::string          _destinationAddress;
   const sockaddr_in          _destination;
   PacketReceiver*            _receiver;
+  NoCableObserver            _noObserver;
+  CableObserver*             _observer;
   PacketDatagram             _packetDatagram;
   std::vector<unsigned char> _datagram;
 
@@ -38,6 +43,8 @@ public:
   UDPEncapsulation& operator=(const UDPEncapsulation&) = delete;
 
   int localPort() const;
+
+  void registerObserver(CableObserver* observer);
 
   void registerReceiver(PacketReceiver* receiver) override;
 

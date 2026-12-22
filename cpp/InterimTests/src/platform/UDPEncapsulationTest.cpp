@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "ethernet/EthernetPacket.hpp"
+#include "fakes/CableObserverSpy.hpp"
 #include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
 #include "network/UDPEncapsulation.hpp"
@@ -9,6 +10,7 @@
 #include <chrono>
 #include <fcntl.h>
 #include <stdexcept>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -109,8 +111,26 @@ TEST_CASE("UDPEncapsulation refuses a socket whose bound port it cannot learn, a
   CHECK_THROWS_WITH_AS(UDPEncapsulation(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT), "no UDP socket port", std::runtime_error);
 }
 
-TEST_CASE("UDPEncapsulation tells when the socket does not send a packet's datagram") {
+TEST_CASE("UDPEncapsulation loses the datagram its socket does not send, as a packet is lost on a cable, and does not stop the Alto that sent it") {
   const FailingSocketCalls calls("sendto");
   UDPEncapsulation         sending(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
-  CHECK_THROWS_WITH_AS(sending.send(packetOf({0001042})), "UDP datagram not sent", std::runtime_error);
+  CHECK_NOTHROW(sending.send(packetOf({0001042})));
+}
+
+TEST_CASE("UDPEncapsulation tells its observer the address it could not send a packet to, once for each packet, so the host can write it") {
+  const FailingSocketCalls calls("sendto");
+  UDPEncapsulation         sending(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
+  CableObserverSpy         observer;
+  sending.registerObserver(&observer);
+  CHECK_NOTHROW(sending.send(packetOf({0001042})));
+  CHECK_NOTHROW(sending.send(packetOf({0001042})));
+  CHECK(observer.unreached() == std::vector<std::string>{LOOPBACK, LOOPBACK});
+}
+
+TEST_CASE("UDPEncapsulation tells its observer nothing of a packet its socket sends") {
+  UDPEncapsulation sending(ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
+  CableObserverSpy observer;
+  sending.registerObserver(&observer);
+  sending.send(packetOf({0001042}));
+  CHECK(observer.unreached().empty());
 }

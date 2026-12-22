@@ -26,6 +26,9 @@ library (files, exceptions).
   and the packet a datagram delivers to a receiver. `UDPEncapsulation` is the `PacketEncapsulation` Adapter over a
   POSIX UDP socket: it sends the `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
   `receivePending()` between cycles, delivers the packets waiting on the socket, without threads, dropping its own.
+  When its socket does not send a datagram it loses it, as a packet is lost on a cable, and tells its `CableObserver`
+  the broadcast address it could not send to (`NoCableObserver`, Null Object, until one registers); a socket it cannot
+  open, bind or make broadcast it still refuses.
   It makes its socket calls through `SocketCalls` (the POSIX ones), so a test can give it calls that fail. It is the
   `EthernetCable` of `cpp/InterimHost` a session plugs into. The controller reaches the cable through a
   `PacketTransceiver` (`cpp/Interim`), which sends a packet once the encoder has sent its last word and plays a

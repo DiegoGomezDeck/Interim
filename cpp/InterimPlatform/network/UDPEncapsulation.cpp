@@ -1,8 +1,5 @@
 #include "UDPEncapsulation.hpp"
 
-#include <arpa/inet.h>
-#include <stdexcept>
-
 
 static const SocketCalls SYSTEM_SOCKET_CALLS;
 
@@ -14,8 +11,11 @@ UDPEncapsulation::UDPEncapsulation(int localPort, const std::string& ownAddress,
 UDPEncapsulation::UDPEncapsulation(const SocketCalls& calls, int localPort, const std::string& ownAddress, const std::string& destinationAddress, int destinationPort) :
   _socket(calls, localPort),
   _ownEndpoint(UDPSocket::endpointOf(ownAddress, _socket.localPort())),
+  _destinationAddress(destinationAddress),
   _destination(UDPSocket::endpointOf(destinationAddress, destinationPort)),
   _receiver(NULL),
+  _noObserver(),
+  _observer(&_noObserver),
   _packetDatagram(),
   _datagram(MAX_DATAGRAM_BYTES)
 {
@@ -26,6 +26,10 @@ int UDPEncapsulation::localPort() const {
   return _socket.localPort();
 }
 
+void UDPEncapsulation::registerObserver(CableObserver* observer) {
+  _observer = observer;
+}
+
 void UDPEncapsulation::registerReceiver(PacketReceiver* receiver) {
   _receiver = receiver;
 }
@@ -33,7 +37,7 @@ void UDPEncapsulation::registerReceiver(PacketReceiver* receiver) {
 void UDPEncapsulation::send(const EthernetPacket& packet) {
   const std::vector<unsigned char> datagram = _packetDatagram.bytesOf(packet);
   if (!_socket.sendTo(datagram, _destination)) {
-    throw std::runtime_error("UDP datagram not sent");
+    _observer->couldNotSendTo(_destinationAddress);
   }
 }
 
