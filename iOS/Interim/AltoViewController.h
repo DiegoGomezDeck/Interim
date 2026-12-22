@@ -3,6 +3,7 @@
 
 #import <UIKit/UIKit.h>
 
+#include <memory>
 #include <string>
 
 @class AltoScreenView;
@@ -28,9 +29,9 @@ class Run;
 @property(nonatomic, weak) id<AltoViewControllerDelegate> delegate;
 @property(nonatomic) id<TextSource>                       clipboard;
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView input:(InputDevices_iOS*)input NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView input:(std::shared_ptr<InputDevices_iOS>)input NS_DESIGNATED_INITIALIZER;
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input;
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<InputDevices_iOS>)input;
 
 - (instancetype)initWithNibName:(NSString*)nibName bundle:(NSBundle*)bundle NS_UNAVAILABLE;
 
@@ -51,7 +52,5 @@ class Run;
 - (void)showBackgroundOf:(const Run&)run inFolder:(const std::string&)folder;
 
 - (void)typeCommandAt:(NSInteger)index;
-
-- (void)dropTheInput;
 
 @end

@@ -83,6 +83,7 @@ static const int          MOUSE_STEPS           = 4;
 
 static const NSTimeInterval MAIN_QUEUE_POLL_SECONDS = 0.01;
 static const NSTimeInterval LANE_SECONDS            = 5;
+static const NSTimeInterval SECONDS_OF_SOME_FRAMES  = 0.1;
 
 class SteppedInterim_iOS : public Interim_iOS {
 private:
@@ -415,6 +416,19 @@ static void untilTheMainQueueIsDrained() {
   }
   XCTAssertNotNil(interim.machine(0)->screenView().screenLayer.contents);
   XCTAssertNotNil(interim.machine(1)->screenView().screenLayer.contents);
+}
+
+- (void)testStopsTheThreadsOfTheLanesOnceItIsSwitchedOff {
+  Interim_iOS interim(InterimBundle::promFolder(), musicAndXmsmallRoom(), InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
+  while (interim.machine(0)->screenView().screenLayer.contents == nil && giveUp.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
+  }
+  interim.switchOff();
+  const long long cycles = interim.machine(0)->cycles();
+  [NSThread sleepForTimeInterval:SECONDS_OF_SOME_FRAMES];
+  XCTAssertGreaterThan(cycles, 0);
+  XCTAssertEqual(interim.machine(0)->cycles(), cycles);
 }
 
 - (void)testStepsTheAltosOnTheCableOfARoomAsOneLaneOnTheHostThreadWithOnePacer {

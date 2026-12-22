@@ -59,7 +59,7 @@ static const CGRect IPAD_MINI_PAGE        = { { 0, 0 }, { 744, 1133 } };
   std::unique_ptr<FrameBufferScreen> _screen;
   std::unique_ptr<PacedInput>        _paced;
   std::unique_ptr<RoomOfOneFake>     _room;
-  std::unique_ptr<InputDevices_iOS>  _input;
+  std::shared_ptr<InputDevices_iOS>  _input;
   AltoScreenView*                    _screenView;
   TouchMouse*                        _mouse;
 }
@@ -68,11 +68,11 @@ static const CGRect IPAD_MINI_PAGE        = { { 0, 0 }, { 744, 1133 } };
   _screen           = std::make_unique<FrameBufferScreen>(&_frame);
   _paced            = std::make_unique<PacedInput>(&_devices);
   _room             = std::make_unique<RoomOfOneFake>(_paced.get());
-  _input            = std::make_unique<InputDevices_iOS>(_room->focus(), _room->lock());
+  _input            = std::make_shared<InputDevices_iOS>(_room->focus(), _room->lock());
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _screenView.frame = TWICE_THE_ALTO_SCREEN;
   [_screenView layoutIfNeeded];
-  _mouse            = [[TouchMouse alloc] initWithScreenView:_screenView input:_input.get()];
+  _mouse            = [[TouchMouse alloc] initWithScreenView:_screenView input:_input];
 }
 
 - (void)testMovesTheMouseAsManyAltoPointsAsTheFingerCrossesOnTheScreen {

@@ -29,7 +29,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
 }
 
 Interim_iOS::~Interim_iOS() {
-  _runner->stop();
+  switchOff();
 }
 
 std::unique_ptr<RoomRunner_iOS> Interim_iOS::runnerOf(const Room& room, RoomThreads threads) {
@@ -79,6 +79,10 @@ void Interim_iOS::step() {
   }
   _input.handOverMotion();
   _runner->frame();
+}
+
+void Interim_iOS::switchOff() {
+  _runner->stop();
 }
 
 int Interim_iOS::size() const {

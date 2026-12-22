@@ -15,7 +15,7 @@ static const CGFloat TINT_ALPHA    = 0.18;
   AltoKeyboardView* _keyboard;
 }
 
-- (instancetype)initWithKeyListener:(AltoKeyListener*)keyListener mouseButtonListener:(MouseButtonListener*)mouseButtonListener {
+- (instancetype)initWithKeyListener:(std::shared_ptr<AltoKeyListener>)keyListener mouseButtonListener:(std::shared_ptr<MouseButtonListener>)mouseButtonListener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _pasteButton       = [self buttonTitled:@"Paste" detail:@"text → Alto" tinted:[UIColor colorWithRed:0.54 green:0.71 blue:1 alpha:1]];

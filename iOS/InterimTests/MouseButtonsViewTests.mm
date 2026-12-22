@@ -4,6 +4,7 @@
 
 #import <XCTest/XCTest.h>
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -19,12 +20,13 @@ using Events = std::vector<std::string>;
 @end
 
 @implementation MouseButtonsViewTests {
-  MouseButtonListenerSpy _listener;
-  MouseButtonsView*      _view;
+  std::shared_ptr<MouseButtonListenerSpy> _listener;
+  MouseButtonsView*                       _view;
 }
 
 - (void)setUp {
-  _view       = [[MouseButtonsView alloc] initWithListener:&_listener];
+  _listener   = std::make_shared<MouseButtonListenerSpy>();
+  _view       = [[MouseButtonsView alloc] initWithListener:_listener];
   _view.frame = BUTTONS_PANEL;
   [_view layoutIfNeeded];
 }
@@ -53,9 +55,9 @@ using Events = std::vector<std::string>;
 - (void)testHoldsTheButtonAFingerTouchesUntilItLifts {
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:ON_RED];
-  XCTAssertTrue(_listener.events() == Events{ "RED down" });
+  XCTAssertTrue(_listener->events() == Events{ "RED down" });
   [_view touchEnded:finger];
-  XCTAssertTrue(_listener.events() == (Events{ "RED down", "RED up" }));
+  XCTAssertTrue(_listener->events() == (Events{ "RED down", "RED up" }));
 }
 
 - (void)testHoldsTwoButtonsTouchedByTwoFingersAtOnce {
@@ -65,24 +67,24 @@ using Events = std::vector<std::string>;
   [_view touch:second beganAt:ON_BLUE];
   [_view touchEnded:second];
   [_view touchEnded:first];
-  XCTAssertTrue(_listener.events() == (Events{ "RED down", "BLUE down", "BLUE up", "RED up" }));
+  XCTAssertTrue(_listener->events() == (Events{ "RED down", "BLUE down", "BLUE up", "RED up" }));
 }
 
 - (void)testHoldsTheButtonAFingerTouches {
   [self touchYellowWith:UITouchTypeDirect];
-  XCTAssertTrue(_listener.events() == Events{ "YELLOW down" });
+  XCTAssertTrue(_listener->events() == Events{ "YELLOW down" });
 }
 
 - (void)testLeavesAClickOfTheMouseToItsOwnButtons {
   [self touchYellowWith:UITouchTypeIndirectPointer];
-  XCTAssertTrue(_listener.events().empty());
+  XCTAssertTrue(_listener->events().empty());
 }
 
 - (void)testHoldsNothingForAFingerBetweenTheButtons {
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:BETWEEN];
   [_view touchEnded:finger];
-  XCTAssertTrue(_listener.events().empty());
+  XCTAssertTrue(_listener->events().empty());
 }
 
 - (void)touchYellowWith:(UITouchType)type {

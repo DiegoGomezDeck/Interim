@@ -31,21 +31,21 @@ static NSString* stringOf(const std::string& text) {
 @end
 
 @implementation AltoViewController {
-  UIView<PlacedInPage>*   _screen;
-  InputDevices_iOS*       _input;
-  HardwareMouse*          _mouse;
-  TouchMouse*             _touchMouse;
-  RightPanelView*         _rightPanel;
-  KeyboardPanelView*      _keyboard;
-  KeysetView*             _keyset;
-  std::vector<RunCommand> _commands;
+  UIView<PlacedInPage>*             _screen;
+  std::shared_ptr<InputDevices_iOS> _input;
+  HardwareMouse*                    _mouse;
+  TouchMouse*                       _touchMouse;
+  RightPanelView*                   _rightPanel;
+  KeyboardPanelView*                _keyboard;
+  KeysetView*                       _keyset;
+  std::vector<RunCommand>           _commands;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(InputDevices_iOS*)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView input:(std::shared_ptr<InputDevices_iOS>)input {
   return [self initWithScreenView:screenView panelInfoView:panelInfoView printTrayView:nil input:input];
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView input:(InputDevices_iOS*)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView input:(std::shared_ptr<InputDevices_iOS>)input {
   self = [super initWithNibName:nil bundle:nil];
   if (self) {
     _screen       = screenView;
@@ -237,14 +237,7 @@ static NSString* stringOf(const std::string& text) {
   _input->paste(_commands.at((size_t) index).typed());
 }
 
-- (void)dropTheInput {
-  _input = nullptr;
-}
-
 - (void)mouseLeftButtonPressed:(BOOL)pressed {
-  if (_input == nullptr) {
-    return;
-  }
   if (pressed) {
     _input->leftButtonDown();
   }
@@ -262,9 +255,6 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (void)mouseButton:(MouseButton)button pressed:(BOOL)pressed {
-  if (_input == nullptr) {
-    return;
-  }
   if (pressed) {
     _input->mouseButtonDown(button);
   }

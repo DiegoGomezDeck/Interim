@@ -34,7 +34,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   std::unique_ptr<RunFolderFiles> _roomFolder;
   std::unique_ptr<RoomCatalogue>  _rooms;
   LocalResourceFiles              _files;
-  std::unique_ptr<Interim_iOS>    _interim;
+  std::shared_ptr<Interim_iOS>    _interim;
   AltoViewController*             _alto;
   RoomScreensView*                _roomScreens;
   PointerMouse*                   _pointerMouse;
@@ -94,14 +94,14 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 }
 
 - (void)start:(const Room&)room demo:(const std::string&)demo {
-  _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder(), RoomThreads::LANES);
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
-                                                                     printTrayView:_interim->printTrayView() input:_interim->input()];
+                                                                     printTrayView:_interim->printTrayView() input:[self input]];
   _alto.delegate                 = self;
   [_alto offerCommandsOf:_interim->shownMachine()->run()];
   [self showTheHelpOf:room demo:demo];
   self.window.rootViewController = _alto;
-  _pointerMouse                  = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:_interim->pointer()];
+  _pointerMouse                  = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:[self pointer]];
   if (_interim->size() > 1) {
     [self showTheRoom];
   }
@@ -123,6 +123,14 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   [_alto typeText:text];
 }
 
+- (std::shared_ptr<InputDevices_iOS>)input {
+  return std::shared_ptr<InputDevices_iOS>(_interim, _interim->input());
+}
+
+- (std::shared_ptr<Pointer>)pointer {
+  return std::shared_ptr<Pointer>(_interim, _interim->pointer());
+}
+
 - (void)showTheRoom {
   NSMutableArray<AltoScreenView*>* screenViews = [NSMutableArray array];
   NSMutableArray<NSString*>*       labels      = [NSMutableArray array];
@@ -130,24 +138,23 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
     [screenViews addObject:_interim->machine(machine)->screenView()];
     [labels addObject:[NSString stringWithUTF8String:_interim->machine(machine)->label().c_str()]];
   }
-  _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews labels:labels view:_interim->view()];
+  _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews labels:labels view:std::shared_ptr<RoomView>(_interim, _interim->view())];
   _roomScreens.delegate = self;
   [_alto showRoomScreens:_roomScreens];
-  [_pointerMouse followScreenView:nil pointer:_interim->pointer()];
+  [_pointerMouse followScreenView:nil pointer:[self pointer]];
 }
 
 - (void)roomScreensDidChangeFocus:(RoomScreensView*)roomScreens {
   AltoScreenView* focused = _interim->view()->showsOverview() ? nil : _interim->screenView();
   [_alto followScreenView:focused panelInfoView:_interim->panelInfoView() printTrayView:_interim->printTrayView()];
-  [_pointerMouse followScreenView:focused pointer:_interim->pointer()];
+  [_pointerMouse followScreenView:focused pointer:[self pointer]];
   [_alto offerCommandsOf:_interim->shownMachine()->run()];
 }
 
 - (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {
   [_displayLink invalidate];
   _displayLink  = nil;
-  [_pointerMouse dropThePointer];
-  [controller dropTheInput];
+  _interim->switchOff();
   _pointerMouse = nil;
   _alto         = nil;
   _roomScreens  = nil;

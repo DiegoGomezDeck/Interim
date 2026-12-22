@@ -9,10 +9,10 @@
 
 @implementation RoomScreensView {
   NSArray<AltoScreenView*>* _screenViews;
-  RoomView*                 _view;
+  std::shared_ptr<RoomView> _view;
 }
 
-- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels view:(RoomView*)view {
+- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels view:(std::shared_ptr<RoomView>)view {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _screenViews         = screenViews;

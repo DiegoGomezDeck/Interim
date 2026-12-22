@@ -2,6 +2,8 @@
 
 #import <UIKit/UIKit.h>
 
+#include <memory>
+
 @class AltoScreenView;
 @class RoomScreensView;
 
@@ -19,7 +21,7 @@ class RoomView;
 
 @property(nonatomic, readonly) NSArray<UILabel*>* captionLabels;
 
-- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels view:(RoomView*)view NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels view:(std::shared_ptr<RoomView>)view NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

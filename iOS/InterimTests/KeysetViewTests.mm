@@ -4,6 +4,7 @@
 
 #import <XCTest/XCTest.h>
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -20,12 +21,13 @@ using Events = std::vector<std::string>;
 @end
 
 @implementation KeysetViewTests {
-  KeysetListenerSpy _listener;
-  KeysetView*       _view;
+  std::shared_ptr<KeysetListenerSpy> _listener;
+  KeysetView*                        _view;
 }
 
 - (void)setUp {
-  _view       = [[KeysetView alloc] initWithListener:&_listener];
+  _listener   = std::make_shared<KeysetListenerSpy>();
+  _view       = [[KeysetView alloc] initWithListener:_listener];
   _view.frame = KEYSET_PANEL;
   [_view layoutIfNeeded];
 }
@@ -49,9 +51,9 @@ using Events = std::vector<std::string>;
 - (void)testHoldsTheKeyAFingerTouchesUntilItLifts {
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:ON_KEY_2];
-  XCTAssertTrue(_listener.events() == Events{ "KEY_2 down" });
+  XCTAssertTrue(_listener->events() == Events{ "KEY_2 down" });
   [_view touchEnded:finger];
-  XCTAssertTrue(_listener.events() == (Events{ "KEY_2 down", "KEY_2 up" }));
+  XCTAssertTrue(_listener->events() == (Events{ "KEY_2 down", "KEY_2 up" }));
 }
 
 - (void)testHoldsAChordOfKeysTouchedBySeveralFingersAtOnce {
@@ -64,7 +66,7 @@ using Events = std::vector<std::string>;
   [_view touchEnded:second];
   [_view touchEnded:first];
   [_view touchEnded:third];
-  XCTAssertTrue(_listener.events() == (Events{ "KEY_0 down", "KEY_2 down", "KEY_4 down", "KEY_2 up", "KEY_0 up", "KEY_4 up" }));
+  XCTAssertTrue(_listener->events() == (Events{ "KEY_0 down", "KEY_2 down", "KEY_4 down", "KEY_2 up", "KEY_0 up", "KEY_4 up" }));
 }
 
 - (void)testLightsTheKeysItHolds {
@@ -81,17 +83,17 @@ using Events = std::vector<std::string>;
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:BETWEEN_KEYS];
   [_view touchEnded:finger];
-  XCTAssertTrue(_listener.events().empty());
+  XCTAssertTrue(_listener->events().empty());
 }
 
 - (void)testHoldsTheKeyAFingerTouches {
   [self touchKey2With:UITouchTypeDirect];
-  XCTAssertTrue(_listener.events() == Events{ "KEY_2 down" });
+  XCTAssertTrue(_listener->events() == Events{ "KEY_2 down" });
 }
 
 - (void)testLeavesAClickOfTheMouseToItsOwnButtons {
   [self touchKey2With:UITouchTypeIndirectPointer];
-  XCTAssertTrue(_listener.events().empty());
+  XCTAssertTrue(_listener->events().empty());
 }
 
 - (void)touchKey2With:(UITouchType)type {

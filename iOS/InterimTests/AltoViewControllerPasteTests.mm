@@ -33,7 +33,7 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
   InputDevices                      _expected;
   std::unique_ptr<PacedInput>       _paced;
   std::unique_ptr<RoomOfOneFake>    _room;
-  std::unique_ptr<InputDevices_iOS> _input;
+  std::shared_ptr<InputDevices_iOS> _input;
   AltoViewController*               _controller;
   TextSourceFake*                   _clipboard;
 }
@@ -41,14 +41,14 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 - (void)setUp {
   _paced                = std::make_unique<PacedInput>(&_devices);
   _room                 = std::make_unique<RoomOfOneFake>(_paced.get());
-  _input                = std::make_unique<InputDevices_iOS>(_room->focus(), _room->lock());
+  _input                = std::make_shared<InputDevices_iOS>(_room->focus(), _room->lock());
   _controller           = [self makeController];
   _clipboard            = [[TextSourceFake alloc] init];
   _controller.clipboard = _clipboard;
 }
 
 - (AltoViewController*)makeController {
-  return [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] panelInfoView:[[InfoView alloc] initWithRun:TestRuns::blank()] input:_input.get()];
+  return [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] panelInfoView:[[InfoView alloc] initWithRun:TestRuns::blank()] input:_input];
 }
 
 - (void)testReadsTheGeneralPasteboardOfIPadOSUnlessToldOtherwise {
@@ -65,6 +65,24 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
 
 - (void)testTypesTheTextOfAStepOfTheHelpOnTheAlto {
   [_controller typeText:@"a"];
+  _paced->elapse(HOLD);
+  _expected.keyDown(AltoKey::A);
+  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
+}
+
+- (void)testTypesTheTextOfTheClipboardWhenNobodyElseKeepsItsInput {
+  _clipboard.text = @"a";
+  _input.reset();
+  [_controller pasteFromClipboard];
+  _paced->elapse(HOLD);
+  _expected.keyDown(AltoKey::A);
+  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
+}
+
+- (void)testTypesACommandOfTheRunWhenNobodyElseKeepsItsInput {
+  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer", "a") })];
+  _input.reset();
+  [_controller typeCommandAt:0];
   _paced->elapse(HOLD);
   _expected.keyDown(AltoKey::A);
   XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));

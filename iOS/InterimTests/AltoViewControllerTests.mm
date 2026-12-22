@@ -94,7 +94,7 @@ static std::string folderWithTheBackgroundImage() {
   InputDevices                      _devices;
   std::unique_ptr<PacedInput>       _paced;
   std::unique_ptr<RoomOfOneFake>    _room;
-  std::unique_ptr<InputDevices_iOS> _input;
+  std::shared_ptr<InputDevices_iOS> _input;
   AltoScreenView*                   _screenView;
   InfoView*                         _panelInfoView;
   AltoViewController*               _controller;
@@ -105,17 +105,17 @@ static std::string folderWithTheBackgroundImage() {
   FocusableMachineSpy               _secondMachine;
   AudioSinkSpy                      _speaker;
   std::unique_ptr<RoomFocus>        _roomFocus;
-  std::unique_ptr<RoomView>         _roomView;
+  std::shared_ptr<RoomView>         _roomView;
   AltoScreenView*                   _otherScreenView;
 }
 
 - (void)setUp {
   _paced         = std::make_unique<PacedInput>(&_devices);
   _room          = std::make_unique<RoomOfOneFake>(_paced.get());
-  _input         = std::make_unique<InputDevices_iOS>(_room->focus(), _room->lock());
+  _input         = std::make_shared<InputDevices_iOS>(_room->focus(), _room->lock());
   _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
   _panelInfoView = [[InfoView alloc] initWithRun:TestRuns::blank()];
-  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];
+  _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
   _pressesOfA    = [NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardA]];
 }
 
@@ -154,13 +154,23 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, blueDown));
 }
 
-- (void)testLeavesTheAltoMouseButtonsAloneOnceItDropsTheInput {
-  InputDevices idle;
-  [_controller dropTheInput];
-  [_controller mouseLeftButtonPressed:YES];
-  [_controller mouseMiddleButtonPressed:YES];
-  [_controller mouseRightButtonPressed:YES];
-  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
+- (void)testReleasesAKeyStillDownWhenNobodyElseKeepsItsInput {
+  [_controller pressesBegan:_pressesOfA withEvent:nil];
+  _input.reset();
+  [_controller pressesEnded:_pressesOfA withEvent:nil];
+  XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
+}
+
+- (void)testLetsItsInputGoWhenItGoes {
+  std::shared_ptr<InputDevices_iOS>     input  = std::make_shared<InputDevices_iOS>(_room->focus(), _room->lock());
+  const std::weak_ptr<InputDevices_iOS> shared = input;
+  @autoreleasepool {
+    AltoViewController* controller = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:input];
+    [controller loadViewIfNeeded];
+    input.reset();
+    XCTAssertFalse(shared.expired());
+  }
+  XCTAssertTrue(shared.expired());
 }
 
 - (void)testShowsPlainBlackAroundTheScreenSoNoDitherBlursItsEdges {
@@ -276,7 +286,7 @@ static std::string folderWithTheBackgroundImage() {
   const FrameBuffer       frame;
   const FrameBufferScreen altoScreen(&frame);
   _screenView = [[AltoScreenView alloc] initWithScreen:&altoScreen];
-  _controller = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];
+  _controller = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
   [self layOutThePage];
   [_screenView showPixelPerfect];
   [_controller.panels swipeFrom:AT_RIGHT_EDGE by:LEFTWARDS];
@@ -498,13 +508,13 @@ static std::string folderWithTheBackgroundImage() {
 
 - (RoomScreensView*)roomScreens {
   _roomFocus       = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_firstMachine, &_secondMachine }, &_speaker);
-  _roomView        = std::make_unique<RoomView>(_roomFocus.get(), 2, PageRect(0, 0, 0, 0), PageSize(606, 808), 8, 0);
+  _roomView        = std::make_shared<RoomView>(_roomFocus.get(), 2, PageRect(0, 0, 0, 0), PageSize(606, 808), 8, 0);
   _otherScreenView = [[AltoScreenView alloc] initWithScreen:&_screen];
-  return [[RoomScreensView alloc] initWithScreenViews:@[_screenView, _otherScreenView] labels:@[@"One", @"Two"] view:_roomView.get()];
+  return [[RoomScreensView alloc] initWithScreenViews:@[_screenView, _otherScreenView] labels:@[@"One", @"Two"] view:_roomView];
 }
 
 - (UIAlertController*)tapRuns {
-  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];
+  _recorder            = [[PresentationRecorder alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input];
   _runsRequests        = [[RunsRequestCounter alloc] init];
   _recorder.delegate   = _runsRequests;
   _recorder.view.frame = IPAD_11_PRO_PAGE;

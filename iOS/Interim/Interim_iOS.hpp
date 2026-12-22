@@ -63,6 +63,8 @@ public:
 
   void step();
 
+  void switchOff();
+
   int size() const;
 
   InterimMachine_iOS* machine(int index) const;

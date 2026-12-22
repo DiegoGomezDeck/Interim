@@ -3,6 +3,7 @@
 
 #import <XCTest/XCTest.h>
 
+#include <memory>
 #include <vector>
 
 static const CGRect     KEYBOARD_PANEL = { { 0, 0 }, { 684, 204 } };
@@ -21,12 +22,13 @@ using Events = std::vector<AltoKeyEvent>;
 @end
 
 @implementation AltoKeyboardViewTests {
-  AltoKeyListenerSpy _listener;
-  AltoKeyboardView*  _view;
+  std::shared_ptr<AltoKeyListenerSpy> _listener;
+  AltoKeyboardView*                   _view;
 }
 
 - (void)setUp {
-  _view       = [[AltoKeyboardView alloc] initWithListener:&_listener];
+  _listener   = std::make_shared<AltoKeyListenerSpy>();
+  _view       = [[AltoKeyboardView alloc] initWithListener:_listener];
   _view.frame = KEYBOARD_PANEL;
   [_view layoutIfNeeded];
 }
@@ -61,7 +63,7 @@ using Events = std::vector<AltoKeyEvent>;
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:ON_ABORT];
   [_view touchEnded:finger];
-  XCTAssertTrue(_listener.events() == (Events{
+  XCTAssertTrue(_listener->events() == (Events{
     AltoKeyEvent::down(AltoKey::SHIFT_LEFT), AltoKeyEvent::down(AltoKey::BLANK_BOTTOM),
     AltoKeyEvent::up(AltoKey::BLANK_BOTTOM), AltoKeyEvent::up(AltoKey::SHIFT_LEFT)
   }));
@@ -85,9 +87,9 @@ using Events = std::vector<AltoKeyEvent>;
 - (void)testHoldsTheKeyAFingerTouchesUntilItLifts {
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:ON_A];
-  XCTAssertTrue(_listener.events() == Events{ AltoKeyEvent::down(AltoKey::A) });
+  XCTAssertTrue(_listener->events() == Events{ AltoKeyEvent::down(AltoKey::A) });
   [_view touchEnded:finger];
-  XCTAssertTrue(_listener.events() == (Events{ AltoKeyEvent::down(AltoKey::A), AltoKeyEvent::up(AltoKey::A) }));
+  XCTAssertTrue(_listener->events() == (Events{ AltoKeyEvent::down(AltoKey::A), AltoKeyEvent::up(AltoKey::A) }));
 }
 
 - (void)testHoldsShiftAndALetterTouchedByTwoFingersAtOnce {
@@ -97,7 +99,7 @@ using Events = std::vector<AltoKeyEvent>;
   [_view touch:letter beganAt:ON_A];
   [_view touchEnded:letter];
   [_view touchEnded:shift];
-  XCTAssertTrue(_listener.events() == (Events{
+  XCTAssertTrue(_listener->events() == (Events{
     AltoKeyEvent::down(AltoKey::SHIFT_LEFT), AltoKeyEvent::down(AltoKey::A),
     AltoKeyEvent::up(AltoKey::A), AltoKeyEvent::up(AltoKey::SHIFT_LEFT)
   }));
@@ -117,7 +119,7 @@ using Events = std::vector<AltoKeyEvent>;
   NSObject* finger = [[NSObject alloc] init];
   [_view touch:finger beganAt:BETWEEN_KEYS];
   [_view touchEnded:finger];
-  XCTAssertTrue(_listener.events().empty());
+  XCTAssertTrue(_listener->events().empty());
 }
 
 - (UILabel*)keyCapAt:(CGPoint)point {

@@ -1,10 +1,12 @@
 #import <UIKit/UIKit.h>
 
+#include <memory>
+
 class AltoKeyListener;
 
 @interface AltoKeyboardView : UIView
 
-- (instancetype)initWithListener:(AltoKeyListener*)listener NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithListener:(std::shared_ptr<AltoKeyListener>)listener NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

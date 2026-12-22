@@ -1,10 +1,12 @@
 #import <UIKit/UIKit.h>
 
+#include <memory>
+
 class KeysetListener;
 
 @interface KeysetView : UIView
 
-- (instancetype)initWithListener:(KeysetListener*)listener NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithListener:(std::shared_ptr<KeysetListener>)listener NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

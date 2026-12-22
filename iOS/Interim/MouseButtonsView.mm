@@ -12,16 +12,18 @@ static const CGFloat TINT_ALPHA    = 0.3;
 static const CGFloat TITLE_SIZE    = 14;
 
 @implementation MouseButtonsView {
-  std::unique_ptr<MouseButtonTouches> _touches;
-  UILabel*                            _red;
-  UILabel*                            _yellow;
-  UILabel*                            _blue;
+  std::shared_ptr<MouseButtonListener> _listener;
+  std::unique_ptr<MouseButtonTouches>  _touches;
+  UILabel*                             _red;
+  UILabel*                             _yellow;
+  UILabel*                             _blue;
 }
 
-- (instancetype)initWithListener:(MouseButtonListener*)listener {
+- (instancetype)initWithListener:(std::shared_ptr<MouseButtonListener>)listener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _touches                  = std::make_unique<MouseButtonTouches>(listener);
+    _listener                 = listener;
+    _touches                  = std::make_unique<MouseButtonTouches>(_listener.get());
     _red                      = [self addButtonTitled:@"RED" color:UIColor.systemRedColor];
     _yellow                   = [self addButtonTitled:@"YELLOW" color:UIColor.systemYellowColor];
     _blue                     = [self addButtonTitled:@"BLUE" color:UIColor.systemBlueColor];

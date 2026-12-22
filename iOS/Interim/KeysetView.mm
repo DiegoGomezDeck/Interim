@@ -13,16 +13,18 @@ static const CGFloat IDLE_WHITE    = 0.28;
 static const CGFloat HELD_WHITE    = 0.6;
 
 @implementation KeysetView {
-  std::unique_ptr<KeysetTouches> _touches;
-  NSMutableArray<UILabel*>*      _keys;
-  UIColor*                       _idleColor;
-  UIColor*                       _heldColor;
+  std::shared_ptr<KeysetListener> _listener;
+  std::unique_ptr<KeysetTouches>  _touches;
+  NSMutableArray<UILabel*>*       _keys;
+  UIColor*                        _idleColor;
+  UIColor*                        _heldColor;
 }
 
-- (instancetype)initWithListener:(KeysetListener*)listener {
+- (instancetype)initWithListener:(std::shared_ptr<KeysetListener>)listener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _touches                  = std::make_unique<KeysetTouches>(listener);
+    _listener                 = listener;
+    _touches                  = std::make_unique<KeysetTouches>(_listener.get());
     _keys                     = [NSMutableArray array];
     _idleColor                = [UIColor colorWithWhite:IDLE_WHITE alpha:1];
     _heldColor                = [UIColor colorWithWhite:HELD_WHITE alpha:1];

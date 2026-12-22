@@ -17,18 +17,20 @@ static const CGFloat IDLE_ALPHA    = 0.22;
 static const CGFloat HELD_ALPHA    = 0.5;
 
 @implementation AltoKeyboardView {
-  std::unique_ptr<AltoKeyTouches> _touches;
-  NSMutableArray<UILabel*>*       _keyCaps;
-  UIColor*                        _idleColor;
-  UIColor*                        _heldColor;
-  UIColor*                        _warningColor;
-  UILabel*                        _abort;
+  std::shared_ptr<AltoKeyListener> _listener;
+  std::unique_ptr<AltoKeyTouches>  _touches;
+  NSMutableArray<UILabel*>*        _keyCaps;
+  UIColor*                         _idleColor;
+  UIColor*                         _heldColor;
+  UIColor*                         _warningColor;
+  UILabel*                         _abort;
 }
 
-- (instancetype)initWithListener:(AltoKeyListener*)listener {
+- (instancetype)initWithListener:(std::shared_ptr<AltoKeyListener>)listener {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _touches                  = std::make_unique<AltoKeyTouches>(listener);
+    _listener                 = listener;
+    _touches                  = std::make_unique<AltoKeyTouches>(_listener.get());
     _keyCaps                  = [NSMutableArray array];
     _idleColor                = [UIColor colorWithWhite:IDLE_WHITE alpha:1];
     _heldColor                = [UIColor colorWithWhite:HELD_WHITE alpha:1];

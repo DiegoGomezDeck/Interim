@@ -5,11 +5,11 @@
 
 @implementation TouchMouse {
   __weak AltoScreenView*                _screenView;
-  InputDevices_iOS*                     _input;
+  std::shared_ptr<InputDevices_iOS>     _input;
   NSMutableArray<UIGestureRecognizer*>* _recognizers;
 }
 
-- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(InputDevices_iOS*)input {
+- (instancetype)initWithScreenView:(AltoScreenView*)screenView input:(std::shared_ptr<InputDevices_iOS>)input {
   self = [super init];
   if (self) {
     _screenView  = screenView;

@@ -6,6 +6,7 @@
 
 #import <XCTest/XCTest.h>
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -15,14 +16,16 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
 @end
 
 @implementation KeyboardPanelViewTests {
-  AltoKeyListenerSpy     _keyListener;
-  MouseButtonListenerSpy _mouseButtonListener;
-  KeyboardPanelView*     _view;
+  std::shared_ptr<AltoKeyListenerSpy>     _keyListener;
+  std::shared_ptr<MouseButtonListenerSpy> _mouseButtonListener;
+  KeyboardPanelView*                      _view;
 }
 
 - (void)setUp {
-  _view       = [[KeyboardPanelView alloc] initWithKeyListener:&_keyListener mouseButtonListener:&_mouseButtonListener];
-  _view.frame = KEYBOARD_PANEL;
+  _keyListener         = std::make_shared<AltoKeyListenerSpy>();
+  _mouseButtonListener = std::make_shared<MouseButtonListenerSpy>();
+  _view                = [[KeyboardPanelView alloc] initWithKeyListener:_keyListener mouseButtonListener:_mouseButtonListener];
+  _view.frame          = KEYBOARD_PANEL;
   [_view layoutIfNeeded];
 }
 
@@ -69,14 +72,14 @@ static const CGRect KEYBOARD_PANEL = { { 0, 0 }, { 684, 256 } };
   MouseButtonsView* mouseButtons = (MouseButtonsView*) [self subviewOfClass:MouseButtonsView.class];
   NSObject*         finger       = [[NSObject alloc] init];
   [mouseButtons touch:finger beganAt:CGPointMake(10, 26)];
-  XCTAssertTrue(_mouseButtonListener.events() == std::vector<std::string>{ "RED down" });
+  XCTAssertTrue(_mouseButtonListener->events() == std::vector<std::string>{ "RED down" });
 }
 
 - (void)testPressesTheAltoKeysForTheirListener {
   AltoKeyboardView* keyboard = (AltoKeyboardView*) [self subviewOfClass:AltoKeyboardView.class];
   NSObject*         finger   = [[NSObject alloc] init];
   [keyboard touch:finger beganAt:CGPointMake(20, 20)];
-  XCTAssertTrue(_keyListener.events() == std::vector<AltoKeyEvent>{ AltoKeyEvent::down(AltoKey::ESC) });
+  XCTAssertTrue(_keyListener->events() == std::vector<AltoKeyEvent>{ AltoKeyEvent::down(AltoKey::ESC) });
 }
 
 - (UIView*)subviewOfClass:(Class)viewClass {

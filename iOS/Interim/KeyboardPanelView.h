@@ -1,5 +1,7 @@
 #import <UIKit/UIKit.h>
 
+#include <memory>
+
 class AltoKeyListener;
 class MouseButtonListener;
 
@@ -8,7 +10,7 @@ class MouseButtonListener;
 @property(nonatomic, readonly) UIButton* pasteButton;
 @property(nonatomic, readonly) UIButton* typeButton;
 
-- (instancetype)initWithKeyListener:(AltoKeyListener*)keyListener mouseButtonListener:(MouseButtonListener*)mouseButtonListener NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithKeyListener:(std::shared_ptr<AltoKeyListener>)keyListener mouseButtonListener:(std::shared_ptr<MouseButtonListener>)mouseButtonListener NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

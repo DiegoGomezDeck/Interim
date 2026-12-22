@@ -1,10 +1,12 @@
 #import <UIKit/UIKit.h>
 
+#include <memory>
+
 class MouseButtonListener;
 
 @interface MouseButtonsView : UIView
 
-- (instancetype)initWithListener:(MouseButtonListener*)listener NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithListener:(std::shared_ptr<MouseButtonListener>)listener NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

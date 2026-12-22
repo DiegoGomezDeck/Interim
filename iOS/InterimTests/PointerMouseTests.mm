@@ -10,6 +10,7 @@
 #include "input/InputDevices.hpp"
 #include "input/MouseFollower.hpp"
 #include "input/MouseLocation.hpp"
+#include "input/NoPointer.hpp"
 #include "input/PacedInput.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "screen/FrameBufferScreen.hpp"
@@ -60,7 +61,7 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
   std::unique_ptr<MouseLocation>     _mouseLocation;
   std::unique_ptr<PacedInput>        _paced;
   std::unique_ptr<MouseFollower>     _mouseFollower;
-  std::unique_ptr<HostPointer>       _pointer;
+  std::shared_ptr<HostPointer>       _pointer;
   UIView*                            _page;
   AltoScreenView*                    _screenView;
   PointerMouse*                      _mouse;
@@ -73,13 +74,13 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
   _mouseLocation    = std::make_unique<MouseLocation>(_mainMemory.get());
   _paced            = std::make_unique<PacedInput>(&_devices);
   _mouseFollower    = std::make_unique<MouseFollower>(_mouseLocation.get(), _paced.get());
-  _pointer          = std::make_unique<HostPointer>(_mouseLocation.get(), _mouseFollower.get(), _screen->width(), _screen->height());
+  _pointer          = std::make_shared<HostPointer>(_mouseLocation.get(), _mouseFollower.get(), _screen->width(), _screen->height());
   _screenView       = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   _screenView.frame = TWICE_THE_ALTO_SCREEN_WIDER;
   [_screenView layoutIfNeeded];
   _page = [[UIView alloc] initWithFrame:PAGE_AROUND_THE_SCREEN];
   [_page addSubview:_screenView];
-  _mouse = [[PointerMouse alloc] initWithPage:_page screenView:_screenView pointer:_pointer.get()];
+  _mouse = [[PointerMouse alloc] initWithPage:_page screenView:_screenView pointer:_pointer];
 }
 
 - (void)testMovesTheAltoMouseUnderTheHoveringPointer {
@@ -122,13 +123,10 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
   XCTAssertTrue([_page.gestureRecognizers containsObject:_mouse]);
 }
 
-- (void)testLeavesTheAltoMouseAloneOnceItDropsThePointer {
-  [_mouse dropThePointer];
+- (void)testKeepsThePointerItMovesForAsLongAsItLasts {
+  _pointer.reset();
   [self hoverAt:CGPointMake(50 + 200, 300)];
-  TouchFake* touch = [[TouchFake alloc] init];
-  touch.location = CGPointMake(50 + 20, 40);
-  [_mouse touchesBegan:[NSSet setWithObject:touch] withEvent:[[UIEvent alloc] init]];
-  [self checkAltoMouseIsAtX:0 y:0];
+  [self checkAltoMouseIsAtX:100 y:150];
 }
 
 - (void)testListensToThePointerAndNotToTheFingers {
@@ -165,13 +163,13 @@ static const CGRect TWICE_THE_ALTO_SCREEN_WIDER = { { 0, 0 }, { 1312, 1616 } };
 
 - (void)testHidesThePointerOverTheScreenOfTheAltoTheRoomFocusesOnly {
   AltoScreenView* focused = [[AltoScreenView alloc] initWithScreen:_screen.get()];
-  [_mouse followScreenView:focused pointer:_pointer.get()];
+  [_mouse followScreenView:focused pointer:_pointer];
   XCTAssertEqual(_screenView.interactions.count, 0u);
   XCTAssertTrue([focused.interactions.lastObject isKindOfClass:UIPointerInteraction.class]);
 }
 
 - (void)testLeavesEveryAltoMouseAloneInTheOverviewOfARoom {
-  [_mouse followScreenView:nil pointer:nullptr];
+  [_mouse followScreenView:nil pointer:std::make_shared<NoPointer>()];
   [self hoverAt:CGPointMake(50 + 200, 300)];
   [self checkAltoMouseIsAtX:0 y:0];
 }

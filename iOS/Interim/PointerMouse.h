@@ -1,12 +1,14 @@
 #import <UIKit/UIKit.h>
 
+#include <memory>
+
 @class AltoScreenView;
 
 class Pointer;
 
 @interface PointerMouse : UIGestureRecognizer
 
-- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(Pointer*)pointer NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(std::shared_ptr<Pointer>)pointer NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithTarget:(id)target action:(SEL)action NS_UNAVAILABLE;
 
@@ -14,8 +16,6 @@ class Pointer;
 
 - (void)pointerHovered:(UIHoverGestureRecognizer*)hover;
 
-- (void)dropThePointer;
-
-- (void)followScreenView:(AltoScreenView*)screenView pointer:(Pointer*)pointer;
+- (void)followScreenView:(AltoScreenView*)screenView pointer:(std::shared_ptr<Pointer>)pointer;
 
 @end

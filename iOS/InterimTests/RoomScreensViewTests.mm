@@ -43,7 +43,7 @@ static const CGFloat  ROUNDING      = 0.01;
   FocusableMachineSpy        _second;
   AudioSinkSpy               _speaker;
   std::unique_ptr<RoomFocus> _focus;
-  std::unique_ptr<RoomView>  _roomView;
+  std::shared_ptr<RoomView>  _roomView;
   AltoScreenFake             _screen;
   AltoScreenView*            _firstScreen;
   AltoScreenView*            _secondScreen;
@@ -53,11 +53,11 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)setUp {
   _focus             = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_first, &_second }, &_speaker);
-  _roomView          = std::make_unique<RoomView>(_focus.get(), 2, PageRect(0, 0, 0, 0), ALTO_SCREEN, SCREEN_GAP, CAPTION);
+  _roomView          = std::make_shared<RoomView>(_focus.get(), 2, PageRect(0, 0, 0, 0), ALTO_SCREEN, SCREEN_GAP, CAPTION);
   _firstScreen       = [[AltoScreenView alloc] initWithScreen:&_screen];
   _secondScreen      = [[AltoScreenView alloc] initWithScreen:&_screen];
   _recorder          = [[RoomScreensFocusRecorder alloc] init];
-  _view              = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] labels:@[@"101 Alto II XM", @"102 Alto II XM"] view:_roomView.get()];
+  _view              = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] labels:@[@"101 Alto II XM", @"102 Alto II XM"] view:_roomView];
   _view.delegate     = _recorder;
   _view.frame        = IPAD_11_PAGE;
   [_view layoutIfNeeded];

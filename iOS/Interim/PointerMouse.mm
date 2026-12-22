@@ -10,12 +10,12 @@
 @end
 
 @implementation PointerMouse {
-  __weak AltoScreenView* _screenView;
-  Pointer*               _pointer;
-  UIPointerInteraction*  _hiding;
+  __weak AltoScreenView*   _screenView;
+  std::shared_ptr<Pointer> _pointer;
+  UIPointerInteraction*    _hiding;
 }
 
-- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(Pointer*)pointer {
+- (instancetype)initWithPage:(UIView*)page screenView:(AltoScreenView*)screenView pointer:(std::shared_ptr<Pointer>)pointer {
   self = [super initWithTarget:nil action:nil];
   if (self) {
     _screenView            = screenView;
@@ -55,11 +55,7 @@
   self.state = UIGestureRecognizerStateFailed;
 }
 
-- (void)dropThePointer {
-  _pointer = nullptr;
-}
-
-- (void)followScreenView:(AltoScreenView*)screenView pointer:(Pointer*)pointer {
+- (void)followScreenView:(AltoScreenView*)screenView pointer:(std::shared_ptr<Pointer>)pointer {
   [_screenView removeInteraction:_hiding];
   [screenView addInteraction:_hiding];
   _screenView = screenView;
@@ -67,9 +63,6 @@
 }
 
 - (void)moveMouseTo:(CGPoint)point {
-  if (_pointer == nullptr) {
-    return;
-  }
   const CGPoint altoPoint = [_screenView altoPointAt:point];
   _pointer->moveTo((int) altoPoint.x, (int) altoPoint.y);
 }
