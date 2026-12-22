@@ -11,6 +11,7 @@
 
 #include <map>
 #include <netinet/in.h>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -20,6 +21,7 @@ private:
   static const int MAX_DATAGRAM_BYTES = 65536;
 
   const UDPSocket            _socket;
+  std::optional<sockaddr_in> _ignoredSource;
   PacketReceiver*            _receiver;
   NoCableObserver            _noObserver;
   CableObserver*             _observer;
@@ -27,6 +29,8 @@ private:
   std::vector<unsigned char> _datagram;
 
   bool receiveOne();
+
+  bool isIgnored(const sockaddr_in& source) const;
 
 public:
   PacketSocket(const SocketCalls& calls, int localPort);
@@ -36,6 +40,10 @@ public:
   PacketSocket& operator=(const PacketSocket&) = delete;
 
   int localPort() const;
+
+  void enableBroadcast() const;
+
+  void ignoreSource(const sockaddr_in& source);
 
   void registerObserver(CableObserver* observer);
 

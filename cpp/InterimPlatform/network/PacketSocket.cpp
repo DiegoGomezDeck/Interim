@@ -3,6 +3,7 @@
 
 PacketSocket::PacketSocket(const SocketCalls& calls, int localPort) :
   _socket(calls, localPort),
+  _ignoredSource(),
   _receiver(NULL),
   _noObserver(),
   _observer(&_noObserver),
@@ -13,6 +14,14 @@ PacketSocket::PacketSocket(const SocketCalls& calls, int localPort) :
 
 int PacketSocket::localPort() const {
   return _socket.localPort();
+}
+
+void PacketSocket::enableBroadcast() const {
+  _socket.enableBroadcast();
+}
+
+void PacketSocket::ignoreSource(const sockaddr_in& source) {
+  _ignoredSource = source;
 }
 
 void PacketSocket::registerObserver(CableObserver* observer) {
@@ -43,6 +52,12 @@ bool PacketSocket::receiveOne() {
   if (bytes < 0) {
     return false;
   }
-  _packetDatagram.deliver(_datagram, (size_t) bytes, _receiver);
+  if (!isIgnored(source)) {
+    _packetDatagram.deliver(_datagram, (size_t) bytes, _receiver);
+  }
   return true;
+}
+
+bool PacketSocket::isIgnored(const sockaddr_in& source) const {
+  return _ignoredSource.has_value() && source.sin_addr.s_addr == _ignoredSource->sin_addr.s_addr && source.sin_port == _ignoredSource->sin_port;
 }

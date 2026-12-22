@@ -25,8 +25,9 @@ library (files, exceptions).
   receives the next one waiting with its source; `PacketDatagram` is the `UDPEncapsulationFrame` datagram of a packet
   and the packet a datagram delivers to a receiver. `PacketSocket` is a `UDPSocket` that sends a packet to each of its
   destinations, by name, telling a `CableObserver` the ones it could not send to, and delivers to its receiver the
-  packets waiting on it. `UDPEncapsulation` is the `PacketEncapsulation` Adapter over a
-  POSIX UDP socket: it sends the `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
+  packets waiting on it, but for the ones of a source it ignores. The two cables have one.
+  `UDPEncapsulation` is the `PacketEncapsulation` Adapter over a POSIX UDP socket: it sends the
+  `UDPEncapsulationFrame` datagrams ContrAlto 2 exchanges (port 42424, broadcast) and, when the host calls
   `receivePending()` between cycles, delivers the packets waiting on the socket, without threads, dropping its own.
   When its socket does not send a datagram it loses it, as a packet is lost on a cable, and tells its `CableObserver`
   the broadcast address it could not send to (`NoCableObserver`, Null Object, until one registers); a socket it cannot

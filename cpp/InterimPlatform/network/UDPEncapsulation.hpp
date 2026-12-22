@@ -4,34 +4,19 @@
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
 #include "network/CableObserver.hpp"
-#include "network/NoCableObserver.hpp"
-#include "network/PacketDatagram.hpp"
+#include "network/PacketSocket.hpp"
 #include "network/SocketCalls.hpp"
-#include "network/UDPSocket.hpp"
 #include "session/EthernetCable.hpp"
 
+#include <map>
 #include <netinet/in.h>
 #include <string>
-#include <vector>
 
 
 class UDPEncapsulation : public EthernetCable {
 private:
-  static const int MAX_DATAGRAM_BYTES = 65536;
-
-  const UDPSocket            _socket;
-  const sockaddr_in          _ownEndpoint;
-  const std::string          _destinationAddress;
-  const sockaddr_in          _destination;
-  PacketReceiver*            _receiver;
-  NoCableObserver            _noObserver;
-  CableObserver*             _observer;
-  PacketDatagram             _packetDatagram;
-  std::vector<unsigned char> _datagram;
-
-  bool receiveOne();
-
-  bool isOwn(const sockaddr_in& source) const;
+  PacketSocket                             _socket;
+  const std::map<std::string, sockaddr_in> _destination;
 
 public:
   UDPEncapsulation(int localPort, const std::string& ownAddress, const std::string& destinationAddress, int destinationPort);

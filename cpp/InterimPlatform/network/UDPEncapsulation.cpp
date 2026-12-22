@@ -1,5 +1,7 @@
 #include "UDPEncapsulation.hpp"
 
+#include "network/UDPSocket.hpp"
+
 
 static const SocketCalls SYSTEM_SOCKET_CALLS;
 
@@ -10,15 +12,9 @@ UDPEncapsulation::UDPEncapsulation(int localPort, const std::string& ownAddress,
 
 UDPEncapsulation::UDPEncapsulation(const SocketCalls& calls, int localPort, const std::string& ownAddress, const std::string& destinationAddress, int destinationPort) :
   _socket(calls, localPort),
-  _ownEndpoint(UDPSocket::endpointOf(ownAddress, _socket.localPort())),
-  _destinationAddress(destinationAddress),
-  _destination(UDPSocket::endpointOf(destinationAddress, destinationPort)),
-  _receiver(NULL),
-  _noObserver(),
-  _observer(&_noObserver),
-  _packetDatagram(),
-  _datagram(MAX_DATAGRAM_BYTES)
+  _destination({{destinationAddress, UDPSocket::endpointOf(destinationAddress, destinationPort)}})
 {
+  _socket.ignoreSource(UDPSocket::endpointOf(ownAddress, _socket.localPort()));
   _socket.enableBroadcast();
 }
 
@@ -27,37 +23,17 @@ int UDPEncapsulation::localPort() const {
 }
 
 void UDPEncapsulation::registerObserver(CableObserver* observer) {
-  _observer = observer;
+  _socket.registerObserver(observer);
 }
 
 void UDPEncapsulation::registerReceiver(PacketReceiver* receiver) {
-  _receiver = receiver;
+  _socket.registerReceiver(receiver);
 }
 
 void UDPEncapsulation::send(const EthernetPacket& packet) {
-  const std::vector<unsigned char> datagram = _packetDatagram.bytesOf(packet);
-  if (!_socket.sendTo(datagram, _destination)) {
-    _observer->couldNotSendTo(_destinationAddress);
-  }
+  _socket.sendToEach(_destination, packet);
 }
 
 void UDPEncapsulation::receivePending() {
-  while (receiveOne()) {
-  }
-}
-
-bool UDPEncapsulation::receiveOne() {
-  sockaddr_in   source = {};
-  const ssize_t bytes  = _socket.receiveFrom(&_datagram, &source);
-  if (bytes < 0) {
-    return false;
-  }
-  if (!isOwn(source)) {
-    _packetDatagram.deliver(_datagram, (size_t) bytes, _receiver);
-  }
-  return true;
-}
-
-bool UDPEncapsulation::isOwn(const sockaddr_in& source) const {
-  return source.sin_addr.s_addr == _ownEndpoint.sin_addr.s_addr && source.sin_port == _ownEndpoint.sin_port;
+  _socket.receivePending();
 }
