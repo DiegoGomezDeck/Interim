@@ -70,8 +70,8 @@ TEST_CASE("Alto II XM booting xmsmall.dsk with the real PROMs, saved to a snapsh
   DiskPackFile               restoredPack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                       saved(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   Alto                       restored(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  saved.machine()->loadPack(DiskUnit::DP0, &savedPack);
-  restored.machine()->loadPack(DiskUnit::DP0, &restoredPack);
+  saved.loadPack(DiskUnit::DP0, &savedPack);
+  restored.loadPack(DiskUnit::DP0, &restoredPack);
   saved.run(savedCycles);
   SnapshotCopy::copy(saved, &restored);
   DiskPackCopy::copy(savedPack, &restoredPack);

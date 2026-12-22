@@ -50,6 +50,10 @@ void Alto::connectPageSink(PageSink* pageSink) {
   _machine.connectPageSink(pageSink);
 }
 
+void Alto::loadPack(DiskUnit unit, DiskPack* pack) {
+  _machine.loadPack(unit, pack);
+}
+
 void Alto::run(int cycles) {
   _machine.run(cycles);
 }

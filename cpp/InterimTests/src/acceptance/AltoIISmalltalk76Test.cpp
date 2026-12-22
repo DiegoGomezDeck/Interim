@@ -170,7 +170,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   TypedRun             run(*alto.machine(), schedule, mouseHand, QUIT_BOUND + classesCycles);
   const ScreenText     executive(alto.frameBuffer(), gacha12);
   const ScreenText     smalltalk(alto.frameBuffer(), cream10);
-  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   typeResumeXMSmallBoot(schedule);
   run.runUntil(TYPING_CYCLE);
   CHECK(executive.shows("Alto Executive/12"));

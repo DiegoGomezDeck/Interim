@@ -51,7 +51,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   SteadyClock          clock;
   CycleProgress        progress(std::cout, clock, cycles, CycleProgress::TEN_MILLION);
-  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   for (int cycle = 0; cycle < cycles; cycle++) {
     alto.machine()->cycle();
     progress.cycled();

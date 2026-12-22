@@ -66,7 +66,7 @@ public:
     _schedules(),
     _cycle(0)
   {
-    _alto.machine()->loadPack(DiskUnit::DP0, &_pack);
+    _alto.loadPack(DiskUnit::DP0, &_pack);
   }
 
   void typeAt(int cycle, const std::vector<AltoKey>& keys) {

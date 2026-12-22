@@ -238,7 +238,7 @@ static void untilTheMainQueueIsDrained() {
   const PROMImageFiles proms(InterimBundle::promFolder());
   DiskPackFile         pack(run.drive0In(InterimBundle::restrictedFolder()));
   Alto                 alto(&proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), AltoHardware::DEFAULT_HOST_ADDRESS);
-  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   alto.run((int) interim.cycles());
   const FrameBufferScreen core(&alto.frameBuffer());
   XCTAssertEqual(frameHash(interim.screen()), frameHash(&core));

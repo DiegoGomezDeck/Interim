@@ -71,11 +71,11 @@ public:
     _countingPack(&_pack, &_activity),
     _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS)
   {
-    _alto.machine()->loadPack(DiskUnit::DP0, &_countingPack);
+    _alto.loadPack(DiskUnit::DP0, &_countingPack);
   }
 
   void loadPack(DiskUnit unit, DiskPack* pack) {
-    _alto.machine()->loadPack(unit, pack);
+    _alto.loadPack(unit, pack);
   }
 
   void run(int cycles) {

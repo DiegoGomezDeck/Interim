@@ -33,8 +33,8 @@ SpruceServerRun::SpruceServerRun(int cycles) :
   _schedules(),
   _cycle(0)
 {
-  _alto.machine()->loadPack(DiskUnit::DP0, &_pack1);
-  _alto.machine()->loadPack(DiskUnit::DP1, &_pack2);
+  _alto.loadPack(DiskUnit::DP0, &_pack1);
+  _alto.loadPack(DiskUnit::DP1, &_pack2);
   _alto.connectOrbit();
 }
 

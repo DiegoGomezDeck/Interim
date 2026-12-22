@@ -118,7 +118,7 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   RAMMicrocodeRun      run(*alto.machine(), keys, cycles);
-  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   type(keys, NAKED_LADY, std::size(NAKED_LADY));
   run.runUntil(cycles);
   run.writeScreen("nakedlady-result.png");
@@ -134,7 +134,7 @@ TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcod
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
   KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   RAMMicrocodeRun      run(*alto.machine(), keys, cycles);
-  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   type(keys, PACMAN7, std::size(PACMAN7));
   run.runUntil(cycles);
   run.writeScreen("pacman7-result.png");

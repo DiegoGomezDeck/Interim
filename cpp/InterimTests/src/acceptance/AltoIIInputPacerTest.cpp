@@ -101,7 +101,7 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   const MainMemory&    mainMemory = *alto.mainMemory();
   InputPacer           pacer(alto.devices());
   PacedRun             paced(*alto.machine(), pacer);
-  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   paced.run(EXECUTIVE_CYCLE);
   const int utilinState = keyboardHandlerUTILINState(mainMemory);
   REQUIRE(utilinState >= 0);

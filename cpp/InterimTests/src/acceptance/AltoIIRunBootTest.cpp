@@ -30,7 +30,7 @@ TEST_CASE("Alto II XM runs xmsmall.dsk with the real PROMs to the Alto Executive
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS);
-  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   for (int frame = 0; frame < frames; frame++) {
     alto.run(FIELD_CYCLES);
   }

@@ -2,8 +2,10 @@
 
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "cpu/TaskSpecificFunctions.hpp"
+#include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/DiskPackFake.hpp"
 #include "fakes/MicroInstructionMemoryFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
@@ -190,4 +192,27 @@ TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is gi
   alto.run(sheet);
   CHECK(sink.pages() == 1);
   CHECK(alto.haltReason() == "");
+}
+
+TEST_CASE("Alto loads a pack in a drive: KSTAT, which KSEC reads after CLRSTAT, shows drive 0 not ready, bit 10, only without the pack (manual 6.1)") {
+  const unsigned int         bsKSTATLoadL = (3u << 20) | (1u << 10);
+  const unsigned int         f1Clrstat    = 014u << 16;
+  const unsigned short       notrdy       = 040;
+  const int                  ksecReadAt   = 041;
+  const int                  cycles       = 40000;
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  MicroInstructionMemoryFake microcode;
+  DiskPackFake               pack;
+  microcode.store(0, F1_TASK);
+  microcode.store(KSEC_START_AT, f1Clrstat | ksecReadAt);
+  microcode.store(ksecReadAt, bsKSTATLoadL | F1_BLOCK | ksecReadAt);
+  const PROMImagesFake proms = AltoIIPROMImagesFake::holding(microcode);
+  Alto                 empty(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  Alto                 loaded(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS);
+  loaded.loadPack(DiskUnit::DP0, &pack);
+  empty.run(cycles);
+  loaded.run(cycles);
+  CHECK((empty.machine()->processor().registers().l() & notrdy)  == notrdy);
+  CHECK((loaded.machine()->processor().registers().l() & notrdy) == 0);
 }

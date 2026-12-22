@@ -89,9 +89,9 @@ TEST_CASE("Every web run that boots a Diablo 44 pack, alto-boots, diablo44-blank
     DiskPackFile                  pack0(run.drive0In(restrictedFolder()));
     std::unique_ptr<DiskPackFile> pack1(run.drive1().empty() ? nullptr : new DiskPackFile(run.drive1In(restrictedFolder())));
     Alto                          alto(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress());
-    alto.machine()->loadPack(DiskUnit::DP0, &pack0);
+    alto.loadPack(DiskUnit::DP0, &pack0);
     if (pack1) {
-      alto.machine()->loadPack(DiskUnit::DP1, pack1.get());
+      alto.loadPack(DiskUnit::DP1, pack1.get());
     }
     alto.run(bootCycles);
     FrameBufferPNGFile::write(InterimOutputs::path("diablo44-" + run.file().substr(0, run.file().size() - 5) + ".png"), alto.frameBuffer());

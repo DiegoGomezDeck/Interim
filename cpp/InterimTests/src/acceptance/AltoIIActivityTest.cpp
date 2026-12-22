@@ -54,7 +54,7 @@ public:
     _pack(AltoIIDisks::path("xmsmall.dsk")),
     _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS)
   {
-    _alto.machine()->loadPack(DiskUnit::DP0, &_pack);
+    _alto.loadPack(DiskUnit::DP0, &_pack);
   }
 
   AltoHardware& alto() {

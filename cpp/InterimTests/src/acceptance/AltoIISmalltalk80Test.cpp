@@ -127,7 +127,7 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   ThreeKRAMRun                 run(*alto.machine(), schedule, mouseHand, cycles);
   const ScreenText             executive(alto.frameBuffer(), gacha10);
   const ScreenText             smalltalk(alto.frameBuffer(), cream10);
-  alto.machine()->loadPack(DiskUnit::DP0, &pack);
+  alto.loadPack(DiskUnit::DP0, &pack);
   typeAltoST80(schedule);
   run.runUntil(SMALLTALK_80_TYPING_CYCLE);
   CHECK(executive.shows("Alto Executive/12"));

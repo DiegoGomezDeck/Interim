@@ -7,6 +7,8 @@
 #include "cpu/DispatchPROM.hpp"
 #include "cpu/MicroInstructionROM.hpp"
 #include "cpu/PROMImages.hpp"
+#include "disk/DiskPack.hpp"
+#include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "dover/PageSink.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
@@ -50,6 +52,8 @@ public:
   void connectOrbit();
 
   void connectPageSink(PageSink* pageSink);
+
+  void loadPack(DiskUnit unit, DiskPack* pack);
 
   void run(int cycles);
 

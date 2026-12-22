@@ -167,8 +167,8 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
   CountedRun           pastedRun(*pasted.machine());
   Typist               typist(typedRun, *typed.devices());
   PastingHost          host(pastedRun, pacer, text);
-  typed.machine()->loadPack(DiskUnit::DP0, &typedPack);
-  pasted.machine()->loadPack(DiskUnit::DP0, &pastedPack);
+  typed.loadPack(DiskUnit::DP0, &typedPack);
+  pasted.loadPack(DiskUnit::DP0, &pastedPack);
   typedRun.runTo(EXECUTIVE_CYCLE);
   typist.typeShifted(AltoKey::H).type(AltoKey::E).type(AltoKey::L).type(AltoKey::L).type(AltoKey::O).type(AltoKey::COMMA)
         .type(AltoKey::SPACE).typeShifted(AltoKey::A).type(AltoKey::L).type(AltoKey::T).type(AltoKey::O)
