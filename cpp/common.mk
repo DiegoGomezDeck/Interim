@@ -22,10 +22,12 @@ ifeq ($(shell uname -s),Linux)
   STDLIB := -stdlib=libc++
 endif
 
-CPP_FLAGS      := -std=c++17 @$(CPP_DIR)/warning-flags.rsp -MMD -MP
+STOP_AT_WARNINGS := $(if $(INTERIM_WARNINGS_STOP_THE_BUILD),-Werror)
+
+CPP_FLAGS      := -std=c++17 @$(CPP_DIR)/warning-flags.rsp $(STOP_AT_WARNINGS) -MMD -MP
 EMULATOR_FLAGS := $(CPP_FLAGS) -DC_CODE \
                   -I$(CORE_DIR) -I$(SHARED_CODE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR)
 
 WARNING_FLAGS := $(shell cat $(CPP_DIR)/warning-flags.rsp)
-stampOf        = $(dir $(1)) $(2) $(WARNING_FLAGS)
+stampOf        = $(dir $(1)) $(filter-out $(STOP_AT_WARNINGS),$(2)) $(WARNING_FLAGS)
 stampFlags     = $(shell mkdir -p $(dir $(1)) && [ "$$(cat $(1) 2> /dev/null)" = '$(stampOf)' ] || echo '$(stampOf)' > $(1))

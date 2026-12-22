@@ -11,6 +11,7 @@ LATER_THAN_ANY_FLAGS_STAMP=203001010000
 BEFORE_ANY_FLAGS_STAMP=200001010000
 
 trap 'rm -rf "${SANDBOX}"' EXIT
+unset INTERIM_WARNINGS_STOP_THE_BUILD
 
 installFakeCompiler() {
    local name="$1"
@@ -193,5 +194,32 @@ assertEquals "10" "$(compilationsMaking cpp/InterimTools CXX="${SANDBOX}/compile
    "the native tools compile every source again when their build folder has another name, as the headers each object needs are recorded with the old one"
 buildBrowserTestsTree
 assertCompilesAgain Emscripten/test/runner 3 "the browser test runner and its unit tests"
+
+withWarningsStoppingTheBuild() {
+   INTERIM_WARNINGS_STOP_THE_BUILD=yes "$@"
+}
+
+compiledWithWarningsAsErrors() {
+   grep -e ' -c ' "${SANDBOX}/compilations" | grep -c -w -e '-Werror' || true
+}
+
+assertStopsAtWarningsWhenAsked() {
+   local program="$1" sources
+   shift
+   "$@" CXX="${SANDBOX}/compiler" > /dev/null
+   sources="$("$@" CXX="${SANDBOX}/otherCompiler")"
+   assertEquals "0" "$("$@" CXX="${SANDBOX}/compiler" > /dev/null; compiledWithWarningsAsErrors)" \
+      "${program} let the build go on after a warning"
+   assertEquals "0" "$(withWarningsStoppingTheBuild "$@" CXX="${SANDBOX}/compiler")" \
+      "${program} compile nothing again only because INTERIM_WARNINGS_STOP_THE_BUILD is set"
+   assertEquals "${sources}" "$(withWarningsStoppingTheBuild "$@" CXX="${SANDBOX}/otherCompiler" > /dev/null; compiledWithWarningsAsErrors)" \
+      "${program} stop the build at a warning of any source when INTERIM_WARNINGS_STOP_THE_BUILD is set"
+}
+
+assertStopsAtWarningsWhenAsked "the native tests" compilationsBuilding
+assertStopsAtWarningsWhenAsked "the native tools" compilationsMaking cpp/InterimTools all
+assertStopsAtWarningsWhenAsked "the Emscripten library" emscriptenCompilationsBuilding lib
+assertStopsAtWarningsWhenAsked "the host's unit tests" emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native
+assertStopsAtWarningsWhenAsked "the browser test runner and its unit tests" compilationsMaking Emscripten/test/runner all
 
 [ "${FAILURES}" -eq 0 ]

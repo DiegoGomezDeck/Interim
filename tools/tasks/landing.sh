@@ -15,6 +15,7 @@ applyPatches() {
 landPatches() {
    local mbox="$1"
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
+   local -x INTERIM_WARNINGS_STOP_THE_BUILD=yes
    local commitBeforeThePatches commitOfThePatches checkedCommit changedFiles
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" applyMboxInAWorktree "${mbox}" \

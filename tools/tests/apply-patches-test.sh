@@ -12,6 +12,7 @@ SANDBOX="${FAKES}/sandbox"
 VERIFIED_TREES="${FAKES}/cache/verified-trees"
 
 trap 'rm -rf "${FAKES}"' EXIT
+unset INTERIM_WARNINGS_STOP_THE_BUILD
 
 installRecordingGit() {
    mkdir -p "${FAKES}/bin"
@@ -76,7 +77,12 @@ git -C ${ROOT} merge --ff-only commit-of-the-patches
 git -C ${ROOT} worktree remove --force ${WORKTREE}"
 }
 
+warningsStopTheBuild() {
+   bash -c 'echo "${INTERIM_WARNINGS_STOP_THE_BUILD:-no}"'
+}
+
 recordingStep() {
+   echo "$1 $(warningsStopTheBuild)" >> "${FAKES}/warnings-stop-each-step"
    echo "$*" >> "${RECORDED_COMMANDS}"
    [ "$*" != "${FAILING_STEP:-}" ]
 }
@@ -101,7 +107,7 @@ waitUntilRecorded() {
 
 runApplyPatches() {
    [ -n "${KEEP_VERIFIED_TREES:-}" ] || rm -f "${VERIFIED_TREES}"
-   rm -f "${RECORDED_COMMANDS}" "${FAKES}"/started-* "${FAKES}"/*-met-*
+   rm -f "${RECORDED_COMMANDS}" "${FAKES}"/warnings-stop-* "${FAKES}"/started-* "${FAKES}"/*-met-*
    touch "${RECORDED_COMMANDS}"
    echo 1000 > "${FAKES}/clock"
    (
@@ -113,7 +119,8 @@ runApplyPatches() {
       releaseTestsMissingSomething() { printf '%s' "${MISSING_TESTS:-}"; }
       buildWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" buildWasm "$@"; }
       testWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" testWasm "$@"; }
-      applyPatches "$@"
+      applyPatches "$@" || exit
+      warningsStopTheBuild > "${FAKES}/warnings-stop-later-builds"
    ) > "${FAKES}/output" 2>&1 || echo "exit $?" >> "${RECORDED_COMMANDS}"
 }
 
@@ -159,6 +166,13 @@ CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
    "applyPatches applies the mbox, tests the tools and release, builds and tests the wasm in docker and pushes"
+
+assertEquals "CONTAINER_RUNTIME=docker yes
+runTests yes
+runToolsTests yes" "$(LC_ALL=C sort -u "${FAKES}/warnings-stop-each-step")" \
+   "applyPatches makes a C++ warning stop every build of its checks"
+assertEquals "no" "$(cat "${FAKES}/warnings-stop-later-builds")" \
+   "applyPatches leaves the builds that come after it as they were, going on after a warning"
 
 CONTAINER_RUNTIME=podman runApplyPatches tmp/input-queue.mbox
 assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 7p "${RECORDED_COMMANDS}")" \

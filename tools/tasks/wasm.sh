@@ -14,6 +14,7 @@ buildWasmInContainer() {
       -v "${ROOT}":/src \
       -v "${EMSDK_CACHE_VOLUME}":/emsdk/upstream/emscripten/cache \
       -u "$(id -u):$(id -g)" \
+      ${INTERIM_WARNINGS_STOP_THE_BUILD:+-e "INTERIM_WARNINGS_STOP_THE_BUILD=${INTERIM_WARNINGS_STOP_THE_BUILD}"} \
       -w /src/Emscripten \
       "${EMSDK_IMAGE}" \
       make -j"$(processorCount)" FILE_PREFIX_MAP="/src=${ROOT}" "$@"
@@ -42,6 +43,7 @@ runBrowserTestsInContainer() {
          -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container \
          ${INTERIM_CONCURRENT_CHECKS:+-e "INTERIM_CONCURRENT_CHECKS=${INTERIM_CONCURRENT_CHECKS}"} \
          ${INTERIM_RESOURCES:+-v "${INTERIM_RESOURCES}:/resources:ro" -e INTERIM_RESOURCES=/resources} \
+         ${INTERIM_WARNINGS_STOP_THE_BUILD:+-e "INTERIM_WARNINGS_STOP_THE_BUILD=${INTERIM_WARNINGS_STOP_THE_BUILD}"} \
          -w /src \
          "${BROWSER_TESTS_IMAGE}" \
          bash -c "source tools/tasks.sh && runBrowserTests $1"

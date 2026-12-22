@@ -9,7 +9,7 @@ FAKES="$(mktemp -d)"
 RECORDED_COMMANDS="${FAKES}/commands"
 
 trap 'rm -rf "${FAKES}"' EXIT
-unset INTERIM_CONCURRENT_CHECKS INTERIM_RESOURCES
+unset INTERIM_CONCURRENT_CHECKS INTERIM_RESOURCES INTERIM_WARNINGS_STOP_THE_BUILD
 
 installRecordingCommand() {
    local name="$1"
@@ -91,6 +91,12 @@ assertRecordedLine 3 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/b
 INTERIM_RESOURCES=/somewhere/resources CONTAINER_RUNTIME=docker runTask testWasm
 assertRecordedLine 3 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container -v /somewhere/resources:/resources:ro -e INTERIM_RESOURCES=/resources -w /src interim-browser-tests bash -c source tools/tasks.sh && runBrowserTests release" \
    "testWasm gives the browser tests in the container the resources folder that INTERIM_RESOURCES names, when it is set, read-only"
+
+INTERIM_WARNINGS_STOP_THE_BUILD=yes CONTAINER_RUNTIME=docker runTask testWasm
+assertRecordedLineContains 1 " -e INTERIM_WARNINGS_STOP_THE_BUILD=yes " \
+   "buildWasm passes INTERIM_WARNINGS_STOP_THE_BUILD, when it is set, to make in the container"
+assertRecordedLineContains 3 " -e INTERIM_WARNINGS_STOP_THE_BUILD=yes " \
+   "testWasm passes it to the build of the browser tests in the container too"
 
 installRecordingCommand make
 
