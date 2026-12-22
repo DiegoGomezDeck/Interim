@@ -1,0 +1,28 @@
+#ifndef HelpText_hpp
+#define HelpText_hpp
+
+#include <map>
+#include <string>
+#include <vector>
+
+
+class HelpText {
+private:
+  static const std::string INCLUDE;
+  static const std::string INCLUDE_END;
+
+  const std::string _fragment;
+
+public:
+  explicit HelpText(const std::string& fragment);
+
+  std::vector<std::string> sections() const;
+
+  HelpText with(const std::map<std::string, std::string>& sections) const;
+
+  std::string html(const std::vector<std::string>& labels) const;
+
+};
+
+
+#endif
