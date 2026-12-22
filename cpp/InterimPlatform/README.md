@@ -56,7 +56,8 @@ library (files, exceptions).
   When the run says `"ethernet": "udp"` it plugs the Alto into the UDP cable on the interface named, or the first that
   broadcasts, through a `PacketTrace`. `ConsoleRun` is the `RunSession` it runs, plugged into that cable, which says how
   many cycles it ran. `ConsoleSessionHost` is its
-  `InterimSessionHost`: no screen, a line where and why the Alto halted.
+  `InterimSessionHost`: no screen, a line where and why the Alto halted. `SheetLines`
+  is the `PageSink` of its Dover: a line for each sheet, none kept.
   `RoomOperator` is the `room-operator` command: it runs the Altos of a room with no screen, on one cable, as fast as
   this machine can, while an `OperatorScript` works at them: each line is a step (Command) performed on the
   `OperatedRoom`, `run 60000000` cycles, `type 0 IFS\r` at the first Alto, or `save 0 file`, its Trident pack.

@@ -12,9 +12,11 @@ ConsoleRun::ConsoleRun(const Run& run, const std::string& restricted, EthernetCa
   _out(out),
   _proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder()),
   _host(out),
+  _sheetLines(out),
   _runSession(run, &_proms, restricted, &_host)
 {
   session()->plugIntoCable(cable);
+  session()->machine()->connectPageSink(&_sheetLines);
 }
 
 InterimSession* ConsoleRun::session() {

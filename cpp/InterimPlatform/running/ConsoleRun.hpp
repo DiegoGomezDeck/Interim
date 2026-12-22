@@ -5,6 +5,7 @@
 #include "files/ROMFolderPROMs.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
+#include "running/SheetLines.hpp"
 #include "session/EthernetCable.hpp"
 #include "session/InterimSession.hpp"
 
@@ -20,6 +21,7 @@ private:
   std::ostream&        _out;
   const ROMFolderPROMs _proms;
   ConsoleSessionHost   _host;
+  SheetLines           _sheetLines;
   RunSession           _runSession;
 
 public:
