@@ -6,8 +6,10 @@
 #include "JSON.hpp"
 #include "Page.hpp"
 #include "Report.hpp"
+#include "Resources.hpp"
 #include "Route.hpp"
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <utility>
@@ -75,6 +77,16 @@ public:
   void checkBanner(Report& report) const;
 
   void checkNoPageErrors(Report& report) const;
+
+  std::vector<std::string> requestsWhere(const std::function<bool(const std::string& request)>& wanted) const;
+
+  bool runsPastTheExecutive() const;
+
+  JSON halt() const;
+
+  static bool skipsWithoutXMSMALL(Report& report, const Resources& resources, const std::string& what);
+
+  static bool endsWith(const std::string& text, const std::string& end);
 
   static std::shared_ptr<Route> servedRun(const JSON& run);
 

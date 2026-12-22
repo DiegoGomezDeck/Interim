@@ -64,8 +64,6 @@ private:
 
   int differingPointsOnceSettled(const App& app, const App::Rows& rows, const App::Rows& expectedRows, int timeoutMillis) const;
 
-  bool skipsWithoutXMSMALL(Report& report, const std::string& what) const;
-
 public:
   explicit BootChecks(const BrowserTests& tests);
 

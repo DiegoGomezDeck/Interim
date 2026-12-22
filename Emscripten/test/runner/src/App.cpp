@@ -172,3 +172,35 @@ App::InitScripts App::recordingCompiledFunctions(const InitScripts& initScripts)
 std::shared_ptr<Route> App::servedRun(const JSON& run) {
   return Route::fulfill(200, "application/json", run.stringify());
 }
+
+std::vector<std::string> App::requestsWhere(const std::function<bool(const std::string& request)>& wanted) const {
+  std::vector<std::string> requests;
+  for (const std::string& request : _page->requests()) {
+    if (wanted(request)) {
+      requests.push_back(request);
+    }
+  }
+  return requests;
+}
+
+bool App::runsPastTheExecutive() const {
+  const bool executive = _page->waitedForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(EXECUTIVE_CYCLE), EXECUTIVE_TIMEOUT_MILLIS);
+  return executive && halt().isNull();
+}
+
+JSON App::halt() const {
+  const JSON halted = _page->evaluate("() => window.interimHalt === undefined ? null : { halt: window.interimHalt }");
+  return halted.isNull() ? halted : halted["halt"];
+}
+
+bool App::skipsWithoutXMSMALL(Report& report, const Resources& resources, const std::string& what) {
+  if (resources.bootXMSMALL()) {
+    return false;
+  }
+  report.log("SKIP app: " + what + " (no PROMs or xmsmall.dsk in " + resources.folder() + "/restricted/contralto2)");
+  return true;
+}
+
+bool App::endsWith(const std::string& text, const std::string& end) {
+  return text.size() >= end.size() && text.compare(text.size() - end.size(), end.size(), end) == 0;
+}

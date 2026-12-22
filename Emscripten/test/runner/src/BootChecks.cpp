@@ -97,16 +97,8 @@ void BootChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppSaysItCannotFetchTheRun(report); });
 }
 
-bool BootChecks::skipsWithoutXMSMALL(Report& report, const std::string& what) const {
-  if (_resources.bootXMSMALL()) {
-    return false;
-  }
-  report.log("SKIP app: " + what + " (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
-  return true;
-}
-
 void BootChecks::testAppBootsXMSMALL(Report& report) const {
-  if (skipsWithoutXMSMALL(report, "boots xmsmall.dsk")) {
+  if (App::skipsWithoutXMSMALL(report, _resources, "boots xmsmall.dsk")) {
     return;
   }
   const App  app(_tests, App::XMSMALL_RUN, {}, App::recordingCompiledFunctions({ { App::RECORD_AUDIO_CONTEXTS, JSON() }, { RECORD_ACTIVITY_PANEL, ACTIVITY_SAMPLE_MILLIS } }));
@@ -254,7 +246,7 @@ void BootChecks::checkScriptsParseInJavaScriptCore(Report& report, const App& ap
 }
 
 void BootChecks::testAppAnswersAKeyTypedBetweenTwoFrames(Report& report) const {
-  if (skipsWithoutXMSMALL(report, "answers a key typed between two frames")) {
+  if (App::skipsWithoutXMSMALL(report, _resources, "answers a key typed between two frames")) {
     return;
   }
   const App app(_tests);
@@ -313,7 +305,7 @@ int BootChecks::differingPointsOnceSettled(const App& app, const App::Rows& rows
 }
 
 void BootChecks::testAppTypesTheTextPastedWithTheShortcut(Report& report) const {
-  if (skipsWithoutXMSMALL(report, "types a text pasted with Ctrl+V or Cmd+V")) {
+  if (App::skipsWithoutXMSMALL(report, _resources, "types a text pasted with Ctrl+V or Cmd+V")) {
     return;
   }
   const App app(_tests);
@@ -346,14 +338,7 @@ void BootChecks::testAppTypesTheTextPastedWithTheShortcut(Report& report) const 
 void BootChecks::testAppWithNoRunBootsNothing(Report& report) const {
   const App app(_tests, "");
   const JSON shown = app.page().evaluate("() => ({ run: document.getElementById('altoRun').textContent, status: document.getElementById('altoStatus').textContent, openRun: !document.getElementById('altoOpenRun').disabled })");
-  std::vector<std::string> fetched;
-  for (const std::string& request : app.page().requests()) {
-    const bool json = request.size() >= 5 && request.compare(request.size() - 5, 5, ".json") == 0;
-    const bool pack = request.size() >= 4 && request.compare(request.size() - 4, 4, ".dsk") == 0;
-    if (json || pack || request.find("/ROM/") != std::string::npos) {
-      fetched.push_back(request);
-    }
-  }
+  const std::vector<std::string> fetched = app.requestsWhere([](const std::string& request) { return App::endsWith(request, ".json") || App::endsWith(request, ".dsk") || request.find("/ROM/") != std::string::npos; });
   JSON got = JSON::object({ { "shown", shown } });
   got.set("fetched", JSON::parse(BrowserTests::json(fetched)));
   report.check("app: alto.html with no run boots nothing: it fetches no run, PROM nor pack, and says to choose a run in Runs… or to open one with Open run…",
