@@ -70,15 +70,25 @@ recordingStep() {
    [ "$*" != "${FAILING_STEP:-}" ]
 }
 
+meetTheOtherTests() {
+   local attempt
+   [ -n "${TESTS_MEET:-}" ] || return 0
+   touch "${FAKES}/started-$1"
+   for attempt in 1 2 3 4 5 6 7 8 9 10; do
+      [ ! -e "${FAKES}/started-$2" ] || { touch "${FAKES}/$1-met-$2"; return 0; }
+      sleep 0.5
+   done
+}
+
 runApplyPatches() {
-   rm -f "${RECORDED_COMMANDS}"
+   rm -f "${RECORDED_COMMANDS}" "${FAKES}"/started-* "${FAKES}"/*-met-*
    touch "${RECORDED_COMMANDS}"
    echo 1000 > "${FAKES}/clock"
    (
       export PATH="${FAKES}/bin:/usr/bin:/bin"
       source "${TESTS_HOME}/../tasks.sh"
-      runToolsTests() { recordingStep runToolsTests "$@"; }
-      runTests() { recordingStep runTests "$@"; }
+      runToolsTests() { meetTheOtherTests tools release; recordingStep runToolsTests "$@"; }
+      runTests() { meetTheOtherTests release tools; recordingStep runTests "$@"; }
       convertToJava() { recordingStep convertToJava "$@"; }
       compileJava() { recordingStep compileJava "$@"; }
       buildWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" buildWasm "$@"; }
@@ -113,6 +123,10 @@ assertSummary() {
 
 assertTimes() {
    assertEquals "$1" "$(grep '^apply-patches: ' "${FAKES}/output")" "$2"
+}
+
+summarySteps() {
+   sed -E -n -e '/all steps/d' -e 's/^apply-patches summary: (.*) (took|FAILED after) .*/\1/p' "${FAKES}/output" | sort
 }
 
 assertTimedSteps() {
@@ -310,6 +324,35 @@ assertStopsAt "git -C ${ROOT} commit -m Regenerate the Java SDK"
 assertStopsAt "CONTAINER_RUNTIME=docker buildWasm"
 assertStopsAt "CONTAINER_RUNTIME=docker testWasm release"
 assertStopsAt "git -C ${ROOT} push"
+
+TOOLS_AND_CORE="tools/tasks.sh\ncpp/InterimTests/src/cpu/ALUTest.cpp"
+
+TESTS_MEET=1 CHANGED_FILES="${TOOLS_AND_CORE}" runApplyPatches tmp/both.mbox "Regenerate the Java SDK"
+assertEquals "release-met-tools
+tools-met-release" "$(cd "${FAKES}" && ls | grep -e '-met-' || true)" \
+   "applyPatches runs the tools tests while the release tests run when the patches change both"
+assertEquals "runTests release
+runToolsTests" "$(grep '^run' "${RECORDED_COMMANDS}" | sort)" \
+   "applyPatches runs the tools tests and the release tests once each"
+assertEquals "git am
+git push
+release tests
+tools tests
+wasm browser tests
+wasm build" "$(summarySteps)" \
+   "applyPatches' summary has the time of the tools tests that ran while the release tests did"
+
+assertBothTestsRunAndItStopsWhen() {
+   local failingStep="$1"
+   FAILING_STEP="${failingStep}" CHANGED_FILES="${TOOLS_AND_CORE}" runApplyPatches tmp/both.mbox "Regenerate the Java SDK"
+   assertEquals "exit 1
+runTests release
+runToolsTests" "$(grep -v '^git' "${RECORDED_COMMANDS}" | sort)" \
+      "applyPatches lets both tests end, then stops, when '${failingStep}' fails while the other runs"
+}
+
+assertBothTestsRunAndItStopsWhen "runToolsTests"
+assertBothTestsRunAndItStopsWhen "runTests release"
 
 sandboxGit() {
    git -C "${SANDBOX}/checkout" -c user.name=Tester -c user.email=tester@example.com "$@"

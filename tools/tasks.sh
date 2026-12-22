@@ -274,8 +274,7 @@ landPatches() {
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" applyMboxInAWorktree "${mbox}" \
       && changedFiles="$(git -C "${ROOT}" diff --name-only "${commitBeforeThePatches}" HEAD)" \
-      && testToolsIfChanged "${changedFiles}" \
-      && testReleaseIfChanged "${changedFiles}" \
+      && testToolsAndReleaseIfChanged "${changedFiles}" \
       && regenerateJavaIfChanged "${changedFiles}" "${javaCommitMessage}" \
       && testWasmIfChanged "${changedFiles}" \
       && timedStep "git push" git -C "${ROOT}" push
@@ -352,8 +351,53 @@ durationText() {
    printf '%d s (%dm%02ds)' "$1" $(($1 / 60)) $(($1 % 60))
 }
 
+testToolsAndReleaseIfChanged() {
+   if changesTools "$1" && changesCpp "$1"; then
+      testToolsWhileReleaseTestsRun
+   else
+      testToolsIfChanged "$1" && testReleaseIfChanged "$1"
+   fi
+}
+
+testToolsWhileReleaseTestsRun() {
+   local results toolsTests status=0
+   results="$(mktemp -d)" || return
+   echo "The tools tests run while the release tests do; their output comes after."
+   keepSummaryIn "${results}/summary" timedStep "tools tests" runToolsTests > "${results}/output" 2>&1 &
+   toolsTests=$!
+   timedStep "release tests" runTests release || status=$?
+   wait "${toolsTests}" || status=$?
+   cat "${results}/output"
+   addSummaryFrom "${results}/summary"
+   rm -r "${results}"
+   return "${status}"
+}
+
+keepSummaryIn() {
+   local file="$1" stepSummary="" status=0
+   shift
+   "$@" || status=$?
+   printf '%s' "${stepSummary}" > "${file}"
+   return "${status}"
+}
+
+addSummaryFrom() {
+   local line
+   while IFS= read -r line; do
+      stepSummary="${stepSummary}${line}"$'\n'
+   done < "$1"
+}
+
+changesTools() {
+   changesAny "$1" tools/ iOS/ '[^/]*\.sh$'
+}
+
+changesCpp() {
+   changesAny "$1" cpp/
+}
+
 testToolsIfChanged() {
-   if changesAny "$1" tools/ iOS/ '[^/]*\.sh$'; then
+   if changesTools "$1"; then
       timedStep "tools tests" runToolsTests
    else
       echo "No change in tools/, iOS/ nor the root scripts: the tools tests are skipped."
@@ -361,7 +405,7 @@ testToolsIfChanged() {
 }
 
 testReleaseIfChanged() {
-   if changesAny "$1" cpp/; then
+   if changesCpp "$1"; then
       timedStep "release tests" runTests release
    else
       echo "No change in cpp/: the release tests are skipped."
