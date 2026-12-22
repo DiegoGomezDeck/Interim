@@ -1,9 +1,9 @@
 #include "RunChecks.hpp"
 
+#include "Gzip.hpp"
 #include "Route.hpp"
 
 #include <algorithm>
-#include <cstring>
 #include <zlib.h>
 
 
@@ -143,21 +143,6 @@ std::string RunChecks::sheetPNG() {
   compress(reinterpret_cast<Bytef*>(&deflated[0]), &size, reinterpret_cast<const Bytef*>(rows.data()), static_cast<uLong>(rows.size()));
   deflated.resize(size);
   return std::string("\x89PNG\r\n\x1A\n", 8) + pngChunk("IHDR", header) + pngChunk("IDAT", deflated) + pngChunk("IEND", "");
-}
-
-std::string RunChecks::gzipped(const std::string& bytes) {
-  z_stream stream;
-  std::memset(&stream, 0, sizeof stream);
-  deflateInit2(&stream, Z_DEFAULT_COMPRESSION, Z_DEFLATED, 15 + 16, 8, Z_DEFAULT_STRATEGY);
-  std::string gzip(deflateBound(&stream, static_cast<uLong>(bytes.size())), '\0');
-  stream.next_in   = reinterpret_cast<Bytef*>(const_cast<char*>(bytes.data()));
-  stream.avail_in  = static_cast<uInt>(bytes.size());
-  stream.next_out  = reinterpret_cast<Bytef*>(&gzip[0]);
-  stream.avail_out = static_cast<uInt>(gzip.size());
-  deflate(&stream, Z_FINISH);
-  gzip.resize(stream.total_out);
-  deflateEnd(&stream);
-  return gzip;
 }
 
 void RunChecks::testAppSaysWhatIsWrongWithARun(Report& report) const {
@@ -373,7 +358,7 @@ void RunChecks::testAppConnectsATridentBoardForARunWithTridentDrives(Report& rep
   if (App::skipsWithoutXMSMALL(report, _resources, "connects a Trident board for a run that names Trident drives")) {
     return;
   }
-  const App         app(_tests, "?run=runs/trident.json", { { "**/runs/trident.json", App::servedRun(tridentRun()) }, { "**/restricted/disks/trident/test.dsk80.gz", Route::fulfill(200, "application/gzip", gzipped(std::string(T80_IMAGE_BYTES, '\0'))) } });
+  const App         app(_tests, "?run=runs/trident.json", { { "**/runs/trident.json", App::servedRun(tridentRun()) }, { "**/restricted/disks/trident/test.dsk80.gz", Route::fulfill(200, "application/gzip", Gzip::of(std::string(T80_IMAGE_BYTES, '\0'))) } });
   const std::string status = app.statusOnceSettled();
   const auto        packs  = app.requestsWhere([](const std::string& request) { return request.find("/disks/trident/") != std::string::npos; });
   JSON              got    = JSON::object({ { "status", status } });

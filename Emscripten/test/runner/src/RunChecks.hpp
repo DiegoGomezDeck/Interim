@@ -75,8 +75,6 @@ private:
 
   static std::string sheetPNG();
 
-  static std::string gzipped(const std::string& bytes);
-
   static std::string pngChunk(const std::string& type, const std::string& data);
 
 public:
