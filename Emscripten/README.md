@@ -78,7 +78,7 @@ This folder is outside `cpp/`, so Babel never converts it.
     halted stepped through `MachineTurns` from the browser's main loop, which it cancels once every Alto has halted,
     and the host's audio
     output and input, which a `RoomFocus` gives to the focused Alto). `InputDevices_Emscripten` asks the `RoomFocus` for the focused Alto's `PacedInput` at each event and
-    hands a mousemove's movement to its `MouseHand` (`cpp/InterimHost`), which turns the core's `AIMMouse` count by
+    hands a mousemove's movement to its `MouseHand` (`cpp/Interim`), which turns the core's `AIMMouse` count by
     count as the session runs the Alto through it. A machine shows its frames on the `MachineDisplay` its
     `MachineDisplays` (Abstract Factory) makes: `CanvasDisplays_Emscripten`, a `Display_Emscripten` on its canvas, or,
     in a Web Worker, `PostedDisplays_Emscripten`, a `PostedDisplay_Emscripten` that posts each frame to the page.
@@ -175,7 +175,7 @@ run, the Web Worker's `mouseDown` and `mouseUp` in a room, where they are the fo
 overview.
 
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
-`PacedInput` (in `cpp/InterimHost`) of the focused Alto, which its `InterimSession` elapses by each frame's cycles. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)
+`PacedInput` (in `cpp/Interim`) of the focused Alto, which `Alto::run` elapses by the cycles it runs. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
 So the `InputPacer` applies one change at a time, each held before the next: a key two fields of 98000 cycles, a mouse
 button or a keyset key six, as Smalltalk-76 reads the buttons up to four fields apart and the keyset shares UTILIN with them. A change after a longer pause applies at once. A press and release that both come between two frames (a quick click, a synthetic

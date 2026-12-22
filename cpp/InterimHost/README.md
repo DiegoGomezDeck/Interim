@@ -6,19 +6,20 @@ activity to a panel, with no browser, UIKit or Java API: what is particular to a
 (`Emscripten/InterimEmscripten/InterimEmscripten/` for the browser).
 Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 
-- Session (`session/`): `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM, Ethernet host address and Trident board
-  of a run (it holds the ROMs, `InputDevices`, `AudioDAC`, main memory and `AltoHardware`, and runs until it halts), with the
+- Session (`session/`): `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM, Ethernet host address and `AltoBoards`
+  (the Trident controller, the Orbit) of a run (it holds the ROMs, `InputDevices`, their `PacedInput`, `AudioDAC`, main memory
+  and `AltoHardware`, and runs until it halts), with the
   classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, has its `EthernetCable` deliver the packets
   waiting on it, runs the cycles a
-  real Alto runs in the time since the previous step through the `PacedInput`, whose `MouseHand` turns the mouse between
-  them, and elapses it by them, then shows the host the frame,
+  real Alto runs in the time since the previous step with `Alto::run`, which turns the mouse and holds the keys of its
+  `PacedInput` between them, then shows the host the frame,
   the speed once a second, the frame's activity and, once, the halt. A host is an Adapter (`InterimMachine_iOS`, `InterimMachine_Emscripten`, one for each Alto of a room): it calls
   `step()` from its frame loop (`CADisplayLink`, the browser's main loop), draws `screen()`, feeds `input()` and connects its audio output with
   `connectAudioSink`. `plugIntoCable` plugs the Alto's Ethernet into an `EthernetCable`, a `PacketEncapsulation` whose
   `receivePending()` the session calls before each frame's cycles (`UDPEncapsulation` in `cpp/InterimPlatform` is one);
   until then it is plugged into `NoEthernetCable` (Null Object). The session is also a `CycledMachine` (`room/`), the
   three phases of a step apart, for a lane on a cable: `startFrame(startMillis)` (the mouse, the cable's packets),
-  `cycle()` (one cycle through the `PacedInput`), `endFrame()` (the frame, speed, activity and halt shown), and
+  `cycle()` (one cycle of the Alto), `endFrame()` (the frame, speed, activity and halt shown), and
   `plugInto` an `EthernetTransceiver`, a port of a room's `EthernetHub`. `MillisClock` is the host's time, which
   `InterimSessionHost` extends.
 - Screen (`screen/`): `AltoScreen` (interface), `FrameBufferScreen` (its Adapter over the core's `FrameBuffer`), `ScreenRGBA`.
@@ -71,13 +72,13 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   (Strategy; `DeviceRandomSource` draws from the device's entropy) draws when the run is on the default 42B, so two
   devices that start the same run propose different stations.
 - Speed (`session/`): `Speed`, `SpeedMeter`, `SpeedText`.
-- Input (`input/`): `PacedInput` (the core's `InputPacer` and `PastedText`, and a `MouseHand`), `MouseHand` (the hand on the core's
+- Input (`input/`): the core has the `PacedInput` of an Alto, which `input()` gives (its `InputPacer` and `PastedText`, and a `MouseHand`), `MouseHand` (the hand on the core's
   `AIMMouse`, whose two encoders MADR.A32 decodes on every MOUSE read with no pacing of its own: it turns them count by
   count, a host move spread over half a field, never faster than a count every two MRT wakeups, 448 cycles, so that
   no count is lost, and an encoder no sooner than an MRT wakeup after the other, or those 448 cycles between a count
   left and one down, as the display and the disk hold MRT up to 373 cycles from one MOUSE read to the next and TX5 adds
   2 to MOUSEY for both at once, also when a move arrives while it still turns the one before; `MouseStroke` is one
-  encoder's share of it), `HIDKeyCodes` (USB HID usages of the keyboard page
+  encoder's share of it); here are `HIDKeyCodes` (USB HID usages of the keyboard page
   0x07, as an iPad reports its keys, to `AltoKey` and `KeysetKey`, the keys the web's `KeyboardEventCodes` maps, and
   which are Command, whose shortcuts belong to iPadOS), `MouseEventButtons` (a mouse's left, middle and right buttons,
   numbered as the browser's `MouseEvent.button`, to RED, YELLOW and BLUE, the left one YELLOW with Option; it remembers
@@ -134,10 +135,10 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   for each lane, on its own thread or Web Worker, so Altos with no cable between them run in parallel, while the
   Altos on the room's cable take turns on one.
 - Room cable (`room/`): `CableLane` (Composite, a `SteppedMachine` for `MachineTurns`) is the lane of the room's
-  cable (`RoomLane::isOnTheRoomCable`). It owns the room's `EthernetHub` and plugs each of its `CycledMachine`s into a
-  port of its own. Each `step()` asks its `MillisClock` the time once, starts the frame of every machine not halted,
-  runs the cycles one `RealTimePacer` owes the lane in turns of one microcycle, each machine in the lane's order and
-  then the hub (as `AltoIIEthernetTest` steps two Altos; the result does not depend on the order, which that test
+  cable (`RoomLane::isOnTheRoomCable`). It adds each of its `CycledMachine`s to the core's `EthernetStations`, which
+  owns the room's `EthernetHub` and plugs each `EthernetStation` into a port of its own. Each `step()` asks its `MillisClock` the time once, starts the frame of every machine not halted,
+  has the `EthernetStations` run the cycles one `RealTimePacer` owes the lane, in turns of one microcycle, each machine in
+  the lane's order and then the hub (as `AltoIIEthernetTest` runs two Altos; the result does not depend on the order, which that test
   checks), and ends every frame. It is halted once all its machines are.
 - Room locks (`room/`): a host whose lanes run on threads of their own touches a room's Altos from its own thread
   (input, focus, pointer) only with the room locked. `RoomLock` (interface, a `BasicLockable` for `std::lock_guard`):
