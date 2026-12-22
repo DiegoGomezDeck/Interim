@@ -23,6 +23,8 @@ private:
 
   bool isRoomOfOne() const;
 
+  bool hasMachine(int machine) const;
+
   std::unique_ptr<RoomLayout> layout() const;
 
 public:
@@ -39,6 +41,8 @@ public:
   PageRect captionOf(int machine) const;
 
   bool tap(const PagePoint& point);
+
+  bool focus(int machine);
 
   void showOverview();
 

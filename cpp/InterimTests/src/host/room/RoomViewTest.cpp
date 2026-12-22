@@ -63,6 +63,33 @@ TEST_CASE("RoomView focuses the Alto of the overview a tap or a click is on: it 
   CHECK(focus.input() == second.input());
 }
 
+TEST_CASE("RoomView focuses the Alto a host names, as a command for it does, from the overview or from another Alto") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  RoomView            view(&focus, 2, IPAD_11_LANDSCAPE, ALTO, GAP, NO_CAPTION);
+  CHECK(view.focus(1));
+  CHECK(view.focused() == 1);
+  CHECK(focus.input() == second.input());
+  CHECK(view.focus(0));
+  CHECK(view.focused() == 0);
+  CHECK(focus.input() == first.input());
+}
+
+TEST_CASE("RoomView has nothing to do to focus the Alto already focused, nor one the room does not have") {
+  FocusableMachineSpy first;
+  FocusableMachineSpy second;
+  AudioSinkSpy        speaker;
+  RoomFocus           focus({ &first, &second }, &speaker);
+  RoomView            view(&focus, 2, IPAD_11_LANDSCAPE, ALTO, GAP, NO_CAPTION);
+  CHECK_FALSE(view.focus(2));
+  CHECK_FALSE(view.focus(-1));
+  CHECK(view.showsOverview());
+  CHECK(view.focus(1));
+  CHECK_FALSE(view.focus(1));
+}
+
 TEST_CASE("RoomView takes no tap between the screens of the overview: no Alto is focused") {
   FocusableMachineSpy first;
   FocusableMachineSpy second;

@@ -22,6 +22,10 @@ bool RoomView::isRoomOfOne() const {
   return _machines == 1;
 }
 
+bool RoomView::hasMachine(int machine) const {
+  return machine >= 0 && machine < _machines;
+}
+
 std::unique_ptr<RoomLayout> RoomView::layout() const {
   if (_focused.has_value()) {
     return std::make_unique<FocusLayout>(_page, _machines, *_focused, _alto, _gap, _caption);
@@ -43,11 +47,15 @@ PageRect RoomView::captionOf(int machine) const {
 
 bool RoomView::tap(const PagePoint& point) {
   const std::optional<int> tapped = layout()->machineAt(point);
-  if (!tapped.has_value() || tapped == _focused) {
+  return tapped.has_value() && focus(*tapped);
+}
+
+bool RoomView::focus(int machine) {
+  if (!hasMachine(machine) || machine == _focused) {
     return false;
   }
-  _focused = tapped;
-  _focus->focus(*tapped);
+  _focused = machine;
+  _focus->focus(machine);
   return true;
 }
 
