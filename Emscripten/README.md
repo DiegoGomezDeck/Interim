@@ -88,8 +88,10 @@ This folder is outside `cpp/`, so Babel never converts it.
     `MachineTurns` stepped from the Worker's main loop, and the cycles and sound it posts to the page each frame); see
     "Rooms".
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`; for `room.html` `readRoom`, a room file read by `RoomJSON`
-  as its name, description, runs and labels, or its `problem`, `startRoom`, which shows the room with a `RoomView`
-  over a `RoomPage_Emscripten`, `roomLanes`, `roomFrames`, `roomScreens` (where each canvas goes in its frame for the
+  as its name, description, help, runs and labels, or its `problem`, `startRoom`, which shows the room with a `RoomView`
+  over a `RoomPage_Emscripten`, `roomLanes`, `roomRuns` (the run of each machine as the room gives it: a machine's
+  `help` and `commands` in the room instead of its run's), `roomFrames`, `roomCaptions` (the caption under each
+  screen, `RoomView::captionOf`), `roomScreens` (where each canvas goes in its frame for the
   page's device pixel ratio, by `AntialiasedScaling`: whole device pixels for each Alto point when the frame is less
   than a tenth above them, the frame otherwise), `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
@@ -452,7 +454,12 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView
   `html/run-commands.js`, which `alto.html`'s Commands panel uses too), whose button Type, enabled once every Worker
   has started, types the chosen one on the focused Alto only, through its Worker, as a paste, and gives `#roomScreens`
   the keyboard back; the bar under the masthead its description and its help, folded under Help. The overview offers
-  no run.
+  no run. A machine that gives `help` or `commands` in the room file offers those instead of its run's.
+- The bar under the masthead shows the room's own `help`, folded under Room help, in the overview and with an Alto
+  focused.
+- Each Alto shows the `label` the room file gives it as a caption right under its screen, in every view
+  (`roomCaptions`). The focused screen has no border; every other screen, in the overview or as a thumbnail, has a
+  thin gray one.
 - The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
   says as a run file does (`html/background.js`, which `alto.html` uses too), and its `backgroundCredit` in the bar under
   the masthead. The launcher paints the room's card with its `backgroundColor`. What the runs say of a background does

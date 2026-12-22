@@ -43,7 +43,7 @@ using emscripten::val;
 static const char* const CANVAS_ID    = "altoScreen";
 static const int         RUN_ALTO     = 0;
 static const double      ROOM_GAP     = 8;
-static const double      ROOM_CAPTION = 0;
+static const double      ROOM_CAPTION = 20;
 static const int         NOT_FOCUSED  = -1;
 static const PageSize    ALTO_SCREEN(606, 808);
 
@@ -85,6 +85,7 @@ static val roomPlan(const std::string& file, const std::string& text) {
     }
     plan.set("name", room.name());
     plan.set("description", room.description());
+    plan.set("help", room.help());
     plan.set("runs", runs);
     plan.set("labels", labels);
     BackgroundObject_Emscripten::addTo(&plan, room.background());
@@ -136,6 +137,18 @@ static val roomFrames() {
     frames.call<void>("push", rectObject(roomPage->view()->frameOf(machine)));
   }
   return frames;
+}
+
+static val roomCaptions() {
+  val captions = val::array();
+  for (int machine = 0; roomPage != nullptr && machine < roomPage->size(); machine++) {
+    captions.call<void>("push", rectObject(roomPage->view()->captionOf(machine)));
+  }
+  return captions;
+}
+
+static val roomRuns() {
+  return roomPage == nullptr ? val::array() : roomPage->runs();
 }
 
 static val roomScreens(double devicePixelRatio) {
@@ -331,6 +344,8 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("showRoomOverview", &showRoomOverview);
   emscripten::function("roomFocused", &roomFocused);
   emscripten::function("roomLanes", &roomLanes);
+  emscripten::function("roomCaptions", &roomCaptions);
+  emscripten::function("roomRuns", &roomRuns);
   emscripten::function("playRoomSound", &playRoomSound);
   emscripten::function("takesKey", &takesKey);
   emscripten::function("isPasteShortcut", &isPasteShortcut);

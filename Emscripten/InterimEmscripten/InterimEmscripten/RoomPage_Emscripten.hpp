@@ -18,8 +18,11 @@ class RoomPage_Emscripten : public MachineFocus {
 private:
   const int                   _machines;
   const std::vector<RoomLane> _lanes;
+  const emscripten::val       _runs;
   AudioOutput_Emscripten      _audioOutput;
   RoomView                    _view;
+
+  static emscripten::val runsOf(const Room& room);
 
 public:
   RoomPage_Emscripten(const Room& room, const PageRect& page, const PageSize& alto, double gap, double caption);
@@ -33,6 +36,8 @@ public:
   RoomView* view();
 
   emscripten::val lanes() const;
+
+  emscripten::val runs() const;
 
   void focus(int machine) override;
 

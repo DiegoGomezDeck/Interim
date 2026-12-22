@@ -1,5 +1,7 @@
 #include "RoomPage_Emscripten.hpp"
 
+#include "RunObject_Emscripten.hpp"
+
 using emscripten::val;
 
 
@@ -8,9 +10,22 @@ static const int NOT_FOCUSED = -1;
 RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageRect& page, const PageSize& alto, double gap, double caption) :
   _machines(room.size()),
   _lanes(room.lanes()),
+  _runs(runsOf(room)),
   _audioOutput(),
   _view(this, room.size(), page, alto, gap, caption)
 {
+}
+
+val RoomPage_Emscripten::runsOf(const Room& room) {
+  val runs = val::array();
+  for (int machine = 0; machine < room.size(); machine++) {
+    runs.call<void>("push", RunObject_Emscripten::of(room.machine(machine).run()));
+  }
+  return runs;
+}
+
+val RoomPage_Emscripten::runs() const {
+  return _runs;
 }
 
 int RoomPage_Emscripten::size() const {

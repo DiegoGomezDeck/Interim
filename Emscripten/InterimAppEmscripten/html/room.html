@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="interim.css">
     <style>
       html, body { height: 100%; }
-      html { background: #000; }
+      html { background: #000; --thumbnail-border: #808080; }
       body { display: flex; flex-direction: column; }
       #roomName { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
       #roomSpeed { font-variant-numeric: tabular-nums; }
@@ -27,6 +27,10 @@
       #roomHelpFold { min-width: 0; max-width: 100%; }
       #roomHelpFold:has(#roomHelp:empty) { display: none; }
       #roomHelpFold summary { cursor: pointer; }
+      #roomGuide { display: block; color: var(--muted); }
+      #roomGuideFold { min-width: 0; max-width: 100%; }
+      #roomGuideFold:has(#roomGuide:empty) { display: none; }
+      #roomGuideFold summary { cursor: pointer; }
       #roomCommands { display: flex; align-items: center; gap: 8px; min-width: 0; }
       #roomCommands[hidden] { display: none; }
       #roomCommands p { margin: 0; white-space: nowrap; }
@@ -35,13 +39,14 @@
       #roomDesk { display: flex; flex: 1; flex-direction: column; min-height: 0; }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; margin: 8px; outline: none; }
-      #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+      #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; box-shadow: 0 0 0 1px var(--thumbnail-border); }
       #roomScreens canvas.splash { background: #fff url(splash.png) center / contain no-repeat; }
-      #roomScreens canvas.focused { box-shadow: 0 0 0 2px var(--accent); }
+      #roomScreens canvas.focused { box-shadow: none; }
       #roomScreens canvas.focused { touch-action: none; }
       #roomScreens.overview canvas, #roomScreens canvas.thumbnail { cursor: pointer; }
       #roomPrinter { padding: 8px 24px; background: var(--surface); }
       #roomPrinter .printedSheets { max-height: 140px; margin: 0; overflow-y: auto; }
+      #roomScreens .screenCaption { position: absolute; box-sizing: border-box; margin: 0; padding: 0 4px; overflow: hidden; color: var(--muted); text-align: center; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
       @media (max-height: 500px) {
         #roomDesk { flex-direction: row; }
         #roomDesk .mouseButtons { flex-direction: column; margin: 8px 8px 8px 0; }
@@ -65,6 +70,7 @@
     </header>
     <div id="roomBar">
       <p id="roomStatus" class="caption">Loading Interim ...</p>
+      <details id="roomGuideFold"><summary class="caption">Room help</summary><span id="roomGuide" class="caption"></span></details>
       <div id="roomRunInfo"><span id="roomDescription" class="caption"></span><details id="roomHelpFold"><summary class="caption">Help</summary><span id="roomHelp" class="caption"></span></details><span id="roomBackgroundCredit" class="caption"></span></div>
     </div>
     <div id="roomDesk">
@@ -178,7 +184,27 @@
           canvas.width     = 606;
           canvas.height    = 808;
           screens.append(canvas);
+          screens.append(captionOf(machine));
         }
+      }
+
+      function captionOf(machine) {
+        var caption         = document.createElement("p");
+        caption.id          = "altoCaption" + machine;
+        caption.className   = "screenCaption";
+        caption.textContent = labels[machine];
+        return caption;
+      }
+
+      function placeCaptions() {
+        Module.roomCaptions().forEach(function(place, machine) {
+          var caption              = document.getElementById("altoCaption" + machine);
+          caption.style.left       = place.x + "px";
+          caption.style.top        = place.y + "px";
+          caption.style.width      = place.width + "px";
+          caption.style.height     = place.height + "px";
+          caption.style.lineHeight = place.height + "px";
+        });
       }
 
       function screenCanvases() {
@@ -199,6 +225,7 @@
           canvas.classList.toggle("focused", machine === focused);
           canvas.classList.toggle("thumbnail", focused !== NOT_FOCUSED && machine !== focused);
         });
+        placeCaptions();
         document.getElementById("roomScreens").classList.toggle("overview", focused === NOT_FOCUSED);
         document.getElementById("roomOverview").disabled = focused === NOT_FOCUSED || screenCanvases().length < 2;
         enableMouseButtons(focused !== NOT_FOCUSED);
@@ -239,6 +266,7 @@
           showStatus("Not started: " + failure);
           return;
         }
+        machineRuns = Module.roomRuns();
         placeScreens();
         startTheWorkers(url, text, files, texts, fetched);
         listenToTheInput(screens);
@@ -395,11 +423,11 @@
           labels   = plan.labels;
           document.getElementById("roomName").textContent = plan.name;
           showBackgroundOf(plan);
+          Module.showMarkedText(document.getElementById("roomGuide"), plan.help);
           var files = distinct(plan.runs);
           showStatus("Fetching the runs, the PROMs and the packs ...");
           return Promise.all(files.map(function(file) { return fetchText(RUN_FOLDER + file, "run"); })).then(function(texts) {
             var runs = files.map(function(file, index) { return readRun(RUN_FOLDER + file, texts[index]); });
-            machineRuns = plan.runs.map(function(file) { return runs[files.indexOf(file)]; });
             return fetchMachines(runs).then(function(machines) { start(url, text, files, texts, machines); });
           });
         }).catch(function(failure) { showStatus("Not started: " + failure.message); });
