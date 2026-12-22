@@ -24,3 +24,9 @@ TEST_CASE("KeyValues gives for Enter the WebDriver Return, whose code is Enter, 
 TEST_CASE("KeyValues refuses a key code it does not know") {
   CHECK_THROWS_WITH(KeyValues::of("F13"), "no WebDriver key for F13");
 }
+
+TEST_CASE("KeyValues refuses the key code of a letter or a digit that is none") {
+  CHECK_THROWS_WITH(KeyValues::of("Key-"), "no WebDriver key for Key-");
+  CHECK_THROWS_WITH(KeyValues::of("Keya"), "no WebDriver key for Keya");
+  CHECK_THROWS_WITH(KeyValues::of("DigitA"), "no WebDriver key for DigitA");
+}

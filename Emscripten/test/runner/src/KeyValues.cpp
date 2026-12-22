@@ -1,5 +1,6 @@
 #include "KeyValues.hpp"
 
+#include <cctype>
 #include <stdexcept>
 
 
@@ -32,10 +33,10 @@ const std::map<std::string, std::string> KeyValues::NAMED = {
 };
 
 std::string KeyValues::of(const std::string& code) {
-  if (code.size() == 4 && code.compare(0, 3, "Key") == 0) {
+  if (code.size() == 4 && code.compare(0, 3, "Key") == 0 && std::isupper(static_cast<unsigned char>(code[3])) != 0) {
     return std::string(1, static_cast<char>(code[3] - 'A' + 'a'));
   }
-  if (code.size() == 6 && code.compare(0, 5, "Digit") == 0) {
+  if (code.size() == 6 && code.compare(0, 5, "Digit") == 0 && std::isdigit(static_cast<unsigned char>(code[5])) != 0) {
     return code.substr(5);
   }
   const auto named = NAMED.find(code);
