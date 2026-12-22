@@ -25,18 +25,6 @@ public class Run {
    private final ArrayList<String>     _tridents;
    private final Background            _background;
 
-   private static String pathIn(final String folder, final String relative) {
-      if (relative.isEmpty()) {
-         return relative;
-      }
-      final boolean endsWithSlash = !folder.isEmpty() && folder.charAt(folder.length() - 1) == '/';
-      return folder + (endsWithSlash ? "" : "/") + relative;
-   }
-
-   private static boolean isIn(final String folder, final String relative, ResourceFiles files) {
-      return relative.isEmpty() || files.exists(Run.pathIn(folder, relative));
-   }
-
    public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
               final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
               boolean printsOnDover, final List<RunCommand> commands, final List<String> tridents, final Background background) {
@@ -182,38 +170,38 @@ public class Run {
    }
 
    public final String drive0In(final String restricted) {
-      return Run.pathIn(restricted, _drive0);
+      return RestrictedPath.in(restricted, _drive0);
    }
 
    public final String drive1In(final String restricted) {
-      return Run.pathIn(restricted, _drive1);
+      return RestrictedPath.in(restricted, _drive1);
    }
 
    public final List<String> tridentsIn(final String restricted) {
       ArrayList<String> tridents = new ArrayList<>();
       for (int drive = 0; drive < SharedConversions.toInt(_tridents.size()); drive++) {
          final String trident = _tridents.get(SharedConversions.toIndex(drive));
-         tridents.add(BlankTridentPack.isNamed(trident) ? trident : Run.pathIn(restricted, trident));
+         tridents.add(BlankTridentPack.isNamed(trident) ? trident : RestrictedPath.in(restricted, trident));
       }
       return tridents;
    }
 
    public final String screenshotIn(final String restricted) {
-      return Run.pathIn(restricted, _screenshot);
+      return RestrictedPath.in(restricted, _screenshot);
    }
 
    public final boolean isAvailableIn(final String restricted, ResourceFiles files) {
       for (int drive = 0; drive < SharedConversions.toInt(_tridents.size()); drive++) {
          final String trident = _tridents.get(SharedConversions.toIndex(drive));
-         if (!BlankTridentPack.isNamed(trident) && !Run.isIn(restricted, trident, files)) {
+         if (!BlankTridentPack.isNamed(trident) && !RestrictedPath.isIn(restricted, trident, files)) {
             return false;
          }
       }
-      return Run.isIn(restricted, _drive0, files) && Run.isIn(restricted, _drive1, files);
+      return RestrictedPath.isIn(restricted, _drive0, files) && RestrictedPath.isIn(restricted, _drive1, files);
    }
 
    public final boolean hasScreenshotIn(final String restricted, ResourceFiles files) {
-      return hasScreenshot() && Run.isIn(restricted, _screenshot, files);
+      return hasScreenshot() && RestrictedPath.isIn(restricted, _screenshot, files);
    }
 
    public void dispose() {

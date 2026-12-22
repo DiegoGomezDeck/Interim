@@ -8,13 +8,16 @@ public class RoomPlan {
    private final String                    _file;
    private final String                    _name;
    private final String                    _description;
+   private final String                    _screenshot;
    private final ArrayList<PlannedMachine> _machines;
    private final Background                _background;
 
-   public RoomPlan(final String file, final String name, final String description, final List<PlannedMachine> machines, final Background background) {
+   public RoomPlan(final String file, final String name, final String description, final String screenshot, final List<PlannedMachine> machines,
+                   final Background background) {
       _file        = file;
       _name        = name;
       _description = description;
+      _screenshot  = screenshot;
       _machines    = new ArrayList<>(machines);
       _background  = background;
    }
@@ -34,6 +37,10 @@ public class RoomPlan {
    @Override
    public String toString() {
       return description();
+   }
+
+   public final String screenshot() {
+      return _screenshot;
    }
 
    public final int size() {

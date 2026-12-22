@@ -11,14 +11,23 @@ public class Room {
 
    private final String                 _name;
    private final String                 _description;
+   private final String                 _screenshot;
    private final ArrayList<RoomMachine> _machines;
    private final ArrayList<RoomLane>    _lanes;
 
-   private Room(final String name, final String description, final List<RoomMachine> machines) {
+   private Room(final String name, final String description, final String screenshot, final List<RoomMachine> machines) {
       _name        = name;
       _description = description;
+      _screenshot  = screenshot;
       _machines    = new ArrayList<>(machines);
       _lanes       = new ArrayList<>(Room.lanesOf(machines));
+   }
+
+   private static String screenshotOf(final RoomPlan plan, final List<RoomMachine> machines) {
+      if (!plan.screenshot().isEmpty()) {
+         return plan.screenshot();
+      }
+      return machines.get(SharedConversions.toIndex(0)).run().screenshot();
    }
 
    private static void refuseSharedHostAddresses(final RoomPlan plan) {
@@ -75,6 +84,7 @@ public class Room {
    public Room(final Run run) {
       _name        = run.name();
       _description = run.description();
+      _screenshot  = run.screenshot();
       _machines    = new ArrayList<>(Room.oneMachineOn(run));
       _lanes       = new ArrayList<>(Room.lanesOf(_machines));
    }
@@ -85,7 +95,7 @@ public class Room {
       for (int index = 0; index < plan.size(); index++) {
          machines.add(Room.machineOf(plan, index, catalogue));
       }
-      return new Room(plan.name(), plan.description(), machines);
+      return new Room(plan.name(), plan.description(), Room.screenshotOf(plan, machines), machines);
    }
 
    public final String name() {
@@ -103,6 +113,18 @@ public class Room {
 
    public final Background background() {
       return machine(0).run().background();
+   }
+
+   public final String screenshot() {
+      return _screenshot;
+   }
+
+   public final boolean hasScreenshotIn(final String restricted, ResourceFiles files) {
+      return !_screenshot.isEmpty() && RestrictedPath.isIn(restricted, _screenshot, files);
+   }
+
+   public final String screenshotIn(final String restricted) {
+      return RestrictedPath.in(restricted, _screenshot);
    }
 
    public final int size() {

@@ -63,7 +63,7 @@ public class RoomJSON {
    public static RoomPlan read(final String file, final String json) {
       final FlatJSONObject room = RoomJSON.objectOf(file, json);
       return new RoomPlan(file, room.textOr("name", JSONFileName.nameOf(file)), room.textOr("description", RoomJSON.NONE),
-            RoomJSON.machines(file, room), BackgroundJSON.read("the room " + file, room));
+            room.textOr("screenshot", RoomJSON.NONE), RoomJSON.machines(file, room), BackgroundJSON.read("the room " + file, room));
    }
 
    public void dispose() {
