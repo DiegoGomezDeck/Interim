@@ -109,7 +109,7 @@ in memory is lost, and the list shows again. A run boots the Alto it names, an A
 ## Rooms
 
 Above the runs the list shows the rooms of the bundle's room files, under Rooms (the runs under Runs), sorted by file
-name, music-xmsmall first: the screenshot of its first Alto, its name, its description, its number of Altos and the
+name, music-xmsmall first: its screenshot (the room's own `screenshot`, or, when it says none, its first Alto's), its name, its description, its number of Altos and the
 label of each (`RoomText`), greyed when the app lacks a pack of one of its runs. A room whose file is wrong is left out
 and the list says why under the rooms.
 

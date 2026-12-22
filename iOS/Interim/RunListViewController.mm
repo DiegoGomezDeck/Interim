@@ -136,7 +136,7 @@ static NSString* textOf(const std::string& text) {
   UIListContentConfiguration* content   = [UIListContentConfiguration subtitleCellConfiguration];
   content.text                               = textOf(room.name());
   content.secondaryText                      = [self lines:room.description() details:RoomText::details(room) available:available];
-  content.image                              = [self thumbnailOf:room.machine(0).run()];
+  content.image                              = [self thumbnailOfRoom:room];
   content.imageProperties.maximumSize        = [self thumbnailSize];
   content.imageProperties.reservedLayoutSize = [self thumbnailSize];
   content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
@@ -197,7 +197,15 @@ static NSString* textOf(const std::string& text) {
 }
 
 - (UIImage*)thumbnailOf:(const Run&)run {
-  UIImage* screenshot = run.hasScreenshotIn(_restricted, _files) ? [UIImage imageWithContentsOfFile:textOf(run.screenshotIn(_restricted))] : nil;
+  return [self thumbnailAt:run.screenshotIn(_restricted) saved:run.hasScreenshotIn(_restricted, _files)];
+}
+
+- (UIImage*)thumbnailOfRoom:(const Room&)room {
+  return [self thumbnailAt:room.screenshotIn(_restricted) saved:room.hasScreenshotIn(_restricted, _files)];
+}
+
+- (UIImage*)thumbnailAt:(const std::string&)path saved:(bool)saved {
+  UIImage* screenshot = saved ? [UIImage imageWithContentsOfFile:textOf(path)] : nil;
   return screenshot != nil ? screenshot : [self noScreenshot];
 }
 

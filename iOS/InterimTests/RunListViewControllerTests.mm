@@ -22,9 +22,11 @@ static const char* const GREEN                  = "{\"name\": \"Green\", \"backg
 static const char* const PAPER                  = "{\"name\": \"Paper\", \"backgroundColor\": \"#f3ead2\", \"drive0\": null}";
 static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"run\": \"games\", \"label\": \"One\"}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"run\": \"nope\", \"label\": \"Nope\"}]}";
+static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"run\": \"games\", \"label\": \"101\"}]}";
 static const CGSize      THUMBNAIL_SIZE         = {160, 120};
 static const CGSize      COMPACT_THUMBNAIL_SIZE = {96, 72};
 static const CGSize      SCREENSHOT             = {4, 3};
+static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 @interface RunListDelegateSpy : NSObject <RunListDelegate>
 
@@ -215,18 +217,43 @@ static const CGSize      SCREENSHOT             = {4, 3};
   XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].imageProperties.reservedLayoutSize, THUMBNAIL_SIZE));
 }
 
-- (void)testShowsTheScreenshotOfARunWhenTheAppHasIt {
+- (void)saveScreenshot:(NSString*)name ofSize:(CGSize)size {
   NSString* folder = [NSString stringWithUTF8String:(_restricted + "/screenshots").c_str()];
   [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
   UIGraphicsImageRendererFormat* format = [UIGraphicsImageRendererFormat preferredFormat];
   format.scale                          = 1;
-  UIImage* screenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:SCREENSHOT format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
+  UIImage* screenshot = [[[UIGraphicsImageRenderer alloc] initWithSize:size format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
     [UIColor.whiteColor setFill];
-    [context fillRect:CGRectMake(0, 0, SCREENSHOT.width, SCREENSHOT.height)];
+    [context fillRect:CGRectMake(0, 0, size.width, size.height)];
   }];
-  [UIImagePNGRepresentation(screenshot) writeToFile:[folder stringByAppendingPathComponent:@"games.png"] atomically:YES];
-  _files.add(_restricted + "/screenshots/games.png");
+  [UIImagePNGRepresentation(screenshot) writeToFile:[folder stringByAppendingPathComponent:name] atomically:YES];
+  _files.add(_restricted + "/screenshots/" + name.UTF8String);
+}
+
+- (void)testShowsTheScreenshotOfARunWhenTheAppHasIt {
+  [self saveScreenshot:@"games.png" ofSize:SCREENSHOT];
   XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0].image.size, SCREENSHOT));
+}
+
+- (void)testShowsOnARoomThatSaysNoScreenshotTheScreenshotOfItsFirstAlto {
+  [self saveScreenshot:@"games.png" ofSize:SCREENSHOT];
+  [self listTheFolderWithRooms];
+  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0 inSection:0].image.size, SCREENSHOT));
+}
+
+- (void)testShowsOnARoomThatSaysAScreenshotThatScreenshotInsteadOfItsFirstAlto {
+  [self saveScreenshot:@"games.png" ofSize:SCREENSHOT];
+  [self saveScreenshot:@"maze.png" ofSize:ROOM_SCREENSHOT];
+  _roomFolder.add("maze.json", MAZE);
+  [self listTheFolder];
+  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0 inSection:0].image.size, ROOM_SCREENSHOT));
+}
+
+- (void)testShowsTheNoScreenshotPlaceholderOnARoomWhoseScreenshotTheAppLacks {
+  [self saveScreenshot:@"games.png" ofSize:SCREENSHOT];
+  _roomFolder.add("maze.json", MAZE);
+  [self listTheFolder];
+  XCTAssertTrue(CGSizeEqualToSize([self contentOfRow:0 inSection:0].image.size, THUMBNAIL_SIZE));
 }
 
 - (void)testListsEveryRunWithNoRowToShowAllWhenNoRunIsFeatured {
