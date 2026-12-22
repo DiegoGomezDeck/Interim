@@ -4,6 +4,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "microcode/Task.hpp"
 #include "running/ConsoleSessionHost.hpp"
@@ -21,14 +22,14 @@ static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            STARTF_FROM_R5       = 5;
 static const int            TRIDENT_START_CYCLES = 12;
 
-TEST_CASE("RunPacks of a run with a Trident drive connects the Trident board and loads the drive's pack into it: the emulator's STARTF with AC0 40B wakes task 3, whose STATUS shows drive 0 on line and ready") {
+TEST_CASE("RunPacks of a run with a Trident drive loads the drive's pack into the session's Trident board: the emulator's STARTF with AC0 40B wakes task 3, whose STATUS shows drive 0 on line and ready") {
   const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
   const PROMImagesFake                    proms = AltoIIPROMImagesFake::holding(microcode);
   const AltoIIXMSystem                    system;
   const OneKRAMConfiguration              controlRAM;
   std::ostringstream                      out;
   ConsoleSessionHost                      host(out);
-  InterimSession                          session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, &host);
+  InterimSession                          session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED, &host);
   const RunPacks                          packs(RunJSON::read("trident.json", "{\"drive0\": null, \"trident0\": \"blank T-80\"}"), "restricted");
   packs.loadInto(&session);
   session.machine()->loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);

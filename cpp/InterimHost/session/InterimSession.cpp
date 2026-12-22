@@ -4,8 +4,8 @@
 static const double ONE_SECOND_MILLIS = 1000;
 static const int    ONE_CYCLE         = 1;
 
-InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, InterimSessionHost* host) :
-  _alto(proms, system, controlMemory, hostAddress, false),
+InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, bool tridentBoard, InterimSessionHost* host) :
+  _alto(proms, system, controlMemory, hostAddress, tridentBoard),
   _mouseLocation(_alto.mainMemory()),
   _screen(&_alto.frameBuffer()),
   _activity(_alto.machine()),
@@ -29,10 +29,6 @@ AltoHardware* InterimSession::machine() {
 
 void InterimSession::loadPack(DiskUnit unit, DiskPack* pack) {
   _activity.loadPack(unit, pack);
-}
-
-void InterimSession::connectTrident() {
-  _activity.connectTrident();
 }
 
 void InterimSession::loadTridentPack(int drive, DiskPack* pack) {

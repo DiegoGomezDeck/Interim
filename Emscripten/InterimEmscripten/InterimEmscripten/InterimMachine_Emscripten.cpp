@@ -16,7 +16,7 @@ using emscripten::val;
 InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run) :
   _index(index),
   _proms(promFolder),
-  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
+  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard(), this),
   _display(displays->displayOf(index, _session.screen())),
   _pack0(packAt(run.drive0())),
   _pack1(packAt(run.drive1())),
@@ -24,9 +24,7 @@ InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const MachineDis
 {
   load(DiskUnit::DP0, _pack0.get());
   load(DiskUnit::DP1, _pack1.get());
-  if (run.hasTridentBoard()) {
-    connectTrident();
-  }
+  loadTridentPacks();
   if (run.printsOnDover()) {
     _session.connectDover();
   }
@@ -42,8 +40,7 @@ void InterimMachine_Emscripten::load(DiskUnit unit, DiskPackFile* pack) {
   }
 }
 
-void InterimMachine_Emscripten::connectTrident() {
-  _session.connectTrident();
+void InterimMachine_Emscripten::loadTridentPacks() {
   for (int drive = 0; drive < _tridentPacks.drives(); drive++) {
     if (_tridentPacks.pack(drive) != NULL) {
       _session.loadTridentPack(drive, _tridentPacks.pack(drive));

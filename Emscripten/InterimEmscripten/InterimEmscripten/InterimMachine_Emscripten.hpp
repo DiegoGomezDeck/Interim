@@ -40,7 +40,7 @@ private:
 
   void load(DiskUnit unit, DiskPackFile* pack);
 
-  void connectTrident();
+  void loadTridentPacks();
 
 public:
   InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run);

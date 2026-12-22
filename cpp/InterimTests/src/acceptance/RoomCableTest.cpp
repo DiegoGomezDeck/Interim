@@ -12,6 +12,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/MillisClockFake.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "files/RunFolderFiles.hpp"
@@ -77,7 +78,7 @@ public:
   CabledStation(const PROMImages* proms, const Run& run) :
     _host(),
     _pack(InterimResources::folder() + "/restricted/" + run.drive0()),
-    _session(proms, &CABLED_ALTO_II_XM, &CABLED_ONE_K_RAM, run.hostAddress(), &_host)
+    _session(proms, &CABLED_ALTO_II_XM, &CABLED_ONE_K_RAM, run.hostAddress(), TridentBoard::NONE, &_host)
   {
     _session.loadPack(DiskUnit::DP0, &_pack);
   }

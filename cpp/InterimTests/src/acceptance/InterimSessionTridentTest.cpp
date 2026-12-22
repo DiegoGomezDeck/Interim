@@ -6,6 +6,7 @@
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/PackGeometry.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/TridentPackFile.hpp"
@@ -92,7 +93,7 @@ struct TimedPaste {
   std::string text;
 };
 
-TEST_CASE("InterimSession connects a Trident board and loads a pack into its drive 0, as the hosts do for a run that names Trident drives: TFU CERTIFY 1, pasted at the Executive of IFS.dsk at microcycle 100000000 and confirmed with OK at 200000000, writes data records of the blank T-80 pack in drive 0 by 300000000" * doctest::skip(WITHOUT_IFS)) {
+TEST_CASE("InterimSession built with a Trident board loads a pack into its drive 0, as the hosts do for a run that names Trident drives: TFU CERTIFY 1, pasted at the Executive of IFS.dsk at microcycle 100000000 and confirmed with OK at 200000000, writes data records of the blank T-80 pack in drive 0 by 300000000" * doctest::skip(WITHOUT_IFS)) {
   const double                  stepMillis = 20;
   const long long               cycles     = 300000000;
   const std::vector<TimedPaste> pasted     = {{100000000, "tfu certify 1\n"}, {200000000, "ok"}};
@@ -103,10 +104,9 @@ TEST_CASE("InterimSession connects a Trident board and loads a pack into its dri
   TridentPackFile               blank(PackGeometry::T80);
   const size_t                  blankBytes = blank.heldBytes();
   SilentSessionHost             host;
-  InterimSession                session(&proms, &altoIIXM, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, &host);
+  InterimSession                session(&proms, &altoIIXM, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED, &host);
   size_t                        nextPasted = 0;
   session.loadPack(DiskUnit::DP0, &ifs);
-  session.connectTrident();
   session.loadTridentPack(0, &blank);
   session.step();
   while (session.cycles() < cycles && !session.isHalted()) {

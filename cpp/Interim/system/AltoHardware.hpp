@@ -78,6 +78,7 @@ private:
   OrbitController           _orbitController;
   OrbitFunctions            _orbitFunctions;
   ScheduledEvents           _events;
+  const bool                _tridentBoard;
 
   void connectDevices();
 
@@ -99,6 +100,8 @@ public:
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   void connectTrident();
+
+  bool hasTridentBoard() const;
 
   void loadTridentPack(int drive, DiskPack* pack);
 

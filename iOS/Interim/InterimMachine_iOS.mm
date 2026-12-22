@@ -27,7 +27,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run&
   _tridentPacks(run.tridentsIn(restricted)),
   _peerCable(peerCableFor(run, &_peerCableLog)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
-  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), this),
+  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard(), this),
   _screenView([[AltoScreenView alloc] initWithScreen:_session.screen()]),
   _panelInfoView([[InfoView alloc] initWithRun:run]),
   _printTrayView(printTrayViewFor(run)),
@@ -35,9 +35,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run&
 {
   load(DiskUnit::DP0, _pack0.get());
   load(DiskUnit::DP1, _pack1.get());
-  if (run.hasTridentBoard()) {
-    connectTrident();
-  }
+  loadTridentPacks();
   if (_peerCable != nullptr) {
     _session.plugIntoCable(_peerCable.get());
   }
@@ -87,8 +85,7 @@ void InterimMachine_iOS::load(DiskUnit unit, DiskPackFile* pack) {
   }
 }
 
-void InterimMachine_iOS::connectTrident() {
-  _session.connectTrident();
+void InterimMachine_iOS::loadTridentPacks() {
   for (int drive = 0; drive < _tridentPacks.drives(); drive++) {
     if (_tridentPacks.pack(drive) != nullptr) {
       _session.loadTridentPack(drive, _tridentPacks.pack(drive));

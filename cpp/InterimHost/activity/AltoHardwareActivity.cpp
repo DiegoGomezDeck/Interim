@@ -16,8 +16,7 @@ AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _countingTridentPacks(),
   _countingSink(NULL),
   _frameStartCycles(0),
-  _frameStartNovaPC(0),
-  _isTridentConnected(false)
+  _frameStartNovaPC(0)
 {
   countEveryTaskButTheEmulator();
   startFrame();
@@ -54,13 +53,6 @@ void AltoHardwareActivity::loadPack(DiskUnit unit, DiskPack* pack) {
   _alto->loadPack(unit, _countingPacks[drive]);
 }
 
-void AltoHardwareActivity::connectTrident() {
-  _alto->connectTrident();
-  _isTridentConnected = true;
-  count(Task::TRIDENT_OUTPUT);
-  count(Task::TRIDENT_INPUT);
-}
-
 void AltoHardwareActivity::loadTridentPack(int drive, DiskPack* pack) {
   delete _countingTridentPacks[drive];
   _countingTridentPacks[drive] = new CountingDiskPack(pack, &_tridents[drive]);
@@ -89,7 +81,7 @@ bool AltoHardwareActivity::isShown(Task task) const {
 }
 
 bool AltoHardwareActivity::hasBoardFor(Task task) const {
-  return MicrocodeNames::isTrident(task) ? _isTridentConnected : TaskTitle::isNamed(task);
+  return MicrocodeNames::isTrident(task) ? _alto->hasTridentBoard() : TaskTitle::isNamed(task);
 }
 
 int AltoHardwareActivity::emulatorMPC() const {

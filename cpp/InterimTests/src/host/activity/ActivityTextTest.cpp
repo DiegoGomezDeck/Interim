@@ -10,6 +10,7 @@
 #include "fakes/AltoHardwareRig.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
+#include "fakes/TridentBoard.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "input/InputDevices.hpp"
 #include "microcode/Task.hpp"
@@ -54,11 +55,16 @@ struct ActivityTextAlto {
   AltoHardwareActivity                activity;
 
   ActivityTextAlto() :
+    ActivityTextAlto(TridentBoard::NONE)
+  {
+  }
+
+  explicit ActivityTextAlto(bool tridentBoard) :
     microcode(),
     devices(),
     dac(&devices),
     rig(&microcode, &dac),
-    alto(rig.alto()),
+    alto(tridentBoard ? rig.altoWithTrident() : rig.alto()),
     activity(&alto)
   {
   }
@@ -183,8 +189,7 @@ TEST_CASE("ActivityText shows a drive's three lights, read, write and seek, alwa
 TEST_CASE("ActivityText shows each Trident drive that holds a pack after the Diablo drives, by drive number, with its read and write lights") {
   TridentPackFake  t80(PackGeometry::T80);
   TridentPackFake  t300(PackGeometry::T300);
-  ActivityTextAlto alto;
-  alto.activity.connectTrident();
+  ActivityTextAlto alto(TridentBoard::CONNECTED);
   alto.activity.loadTridentPack(0, &t80);
   alto.activity.loadTridentPack(3, &t300);
   const std::vector<InfoLine> lines = ActivityText::of(alto.activity, RUNNING);

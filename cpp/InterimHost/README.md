@@ -6,7 +6,7 @@ activity to a panel, with no browser, UIKit or Java API: what is particular to a
 (`Emscripten/InterimEmscripten/InterimEmscripten/` for the browser).
 Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
 
-- Session (`session/`): `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM and Ethernet host address
+- Session (`session/`): `InterimSession` (Facade) holds the core's `Alto`, built from the PROM images, `AltoSystem`, control RAM, Ethernet host address and Trident board
   of a run (it holds the ROMs, `InputDevices`, `AudioDAC`, main memory and `AltoHardware`, and runs until it halts), with the
   classes below. Each `step()` asks its `InterimSessionHost` (Bridge) the time, has its `EthernetCable` deliver the packets
   waiting on it, runs the cycles a

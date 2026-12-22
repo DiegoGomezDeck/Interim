@@ -44,8 +44,7 @@ library (files, exceptions).
   seconds it is given, on the host address it is given in octal (checked as `HostAddress` checks a run's) or the run's, its PROMs from ContrAlto 2's ROM folder of the restricted resources (`ROMFolderPROMs` in
   `files/`: a system's PROMs from its folder, the dispatch PROMs from the ROM folder) and its packs from them too,
   through `RunPacks`: the packs of a run, read from the restricted resources, that it loads into an `InterimSession`,
-  the Diablo packs into drives 0 and 1 and, for a run with a Trident board, the board, then its Trident packs
-  (`TridentPackFiles`) into their drives.
+  the Diablo packs into drives 0 and 1 and its Trident packs (`TridentPackFiles`) into their drives.
   When the run says `"ethernet": "udp"` it plugs the Alto into the UDP cable on the interface named, or the first that
   broadcasts, through a `PacketTrace`, then says how many cycles it ran. `ConsoleSessionHost` is its
   `InterimSessionHost`: no screen, a line where and why the Alto halted.

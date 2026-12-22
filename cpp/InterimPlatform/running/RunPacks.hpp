@@ -15,7 +15,6 @@ class RunPacks {
 private:
   const std::unique_ptr<DiskPackFile> _pack0;
   const std::unique_ptr<DiskPackFile> _pack1;
-  const bool                          _tridentBoard;
   const TridentPackFiles              _tridentPacks;
 
   static void load(InterimSession* session, DiskUnit unit, DiskPackFile* pack);

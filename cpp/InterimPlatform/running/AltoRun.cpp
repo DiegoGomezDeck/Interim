@@ -90,7 +90,7 @@ void AltoRun::runFor(const Run& run, const std::string& restricted, int seconds,
   const ROMFolderPROMs proms(restricted + ROM_FOLDER, system.promFolder());
   const RunPacks       packs(run, restricted);
   ConsoleSessionHost   host(out);
-  InterimSession       session(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), &host);
+  InterimSession       session(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard(), &host);
   packs.loadInto(&session);
   session.plugIntoCable(cable);
   runUntil(session, host.nowMillis() + seconds * MILLIS_IN_SECOND, host);

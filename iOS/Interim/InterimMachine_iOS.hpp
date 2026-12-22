@@ -59,7 +59,7 @@ private:
 
   void load(DiskUnit unit, DiskPackFile* pack);
 
-  void connectTrident();
+  void loadTridentPacks();
 
   static void onTheMainThread(dispatch_block_t show);
 

@@ -29,10 +29,11 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _jumperedROSCable(),
   _orbitController(&_scheduler, _processor.priorityEncoder(), &_rosAdapter),
   _orbitFunctions(&_orbitController),
-  _events()
+  _events(),
+  _tridentBoard(tridentBoard)
 {
   connectDevices();
-  if (tridentBoard) {
+  if (_tridentBoard) {
     connectTrident();
   }
 }
@@ -90,6 +91,10 @@ void AltoHardware::connectTrident() {
   _processor.connectRAMRelated(Task::TRIDENT_INPUT, &_tridentInputFunctions);
   _processor.connectSIOBoard(&_tridentController);
   _tridentController.reset();
+}
+
+bool AltoHardware::hasTridentBoard() const {
+  return _tridentBoard;
 }
 
 void AltoHardware::loadTridentPack(int drive, DiskPack* pack) {

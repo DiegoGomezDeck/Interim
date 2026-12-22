@@ -75,9 +75,8 @@ TEST_CASE("ActivityJSON writes an unused task only when it ran, as microcode in 
 TEST_CASE("ActivityJSON writes the Trident tasks by name and title, in task order, on an Alto with the Trident board, even while they are idle") {
   const NOPMicroInstructionMemoryFake microcode;
   AltoHardwareRig                     rig(&microcode);
-  AltoHardware                        alto = rig.alto();
+  AltoHardware                        alto = rig.altoWithTrident();
   AltoHardwareActivity                activity(&alto);
-  activity.connectTrident();
   alto.run(CYCLES);
   const std::string json = ActivityJSON::of(activity, RUNNING);
   CHECK(json.find("{\"name\":\"TRIDENT OUT\",\"title\":\"Trident output\",\"cycles\":0},{\"name\":\"KSEC\"") != std::string::npos);
@@ -89,9 +88,8 @@ TEST_CASE("ActivityJSON writes each Trident drive that holds a pack, by drive nu
   TridentPackFake                     t80(PackGeometry::T80);
   TridentPackFake                     t300(PackGeometry::T300);
   AltoHardwareRig                     rig(&microcode);
-  AltoHardware                        alto = rig.alto();
+  AltoHardware                        alto = rig.altoWithTrident();
   AltoHardwareActivity                activity(&alto);
-  activity.connectTrident();
   activity.loadTridentPack(0, &t80);
   activity.loadTridentPack(3, &t300);
   alto.run(CYCLES);

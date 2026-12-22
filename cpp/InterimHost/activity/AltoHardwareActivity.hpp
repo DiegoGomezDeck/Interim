@@ -39,7 +39,6 @@ private:
   CountingAudioSink*                          _countingSink;
   long long                                   _frameStartCycles;
   int                                         _frameStartNovaPC;
-  bool                                        _isTridentConnected;
 
   void countEveryTaskButTheEmulator();
 
@@ -57,8 +56,6 @@ public:
   AltoHardwareActivity& operator=(const AltoHardwareActivity&) = delete;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
-
-  void connectTrident();
 
   void loadTridentPack(int drive, DiskPack* pack);
 

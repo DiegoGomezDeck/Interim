@@ -51,7 +51,7 @@ private:
   void showHaltOnce(bool wasHalted);
 
 public:
-  InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, InterimSessionHost* host);
+  InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, bool tridentBoard, InterimSessionHost* host);
 
   InterimSession(const InterimSession&) = delete;
 
@@ -60,8 +60,6 @@ public:
   AltoHardware* machine();
 
   void loadPack(DiskUnit unit, DiskPack* pack);
-
-  void connectTrident();
 
   void loadTridentPack(int drive, DiskPack* pack);
 

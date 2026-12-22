@@ -116,12 +116,11 @@ TEST_CASE("AltoHardwareActivity connects an AudioSink to the Alto through a coun
   CHECK(activity.dacSamples() == 0);
 }
 
-TEST_CASE("AltoHardwareActivity connects a Trident board and keeps counting the cycles of its tasks: the emulator's STARTF with AC0 40B wakes task 3, which runs and is counted") {
+TEST_CASE("AltoHardwareActivity counts the cycles of the tasks of the Trident board: the emulator's STARTF with AC0 40B wakes task 3, which runs and is counted") {
   const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
   AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.alto();
+  AltoHardware                            alto = rig.altoWithTrident();
   AltoHardwareActivity                    activity(&alto);
-  activity.connectTrident();
   alto.loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);
   alto.run(TRIDENT_START_CYCLES);
   CHECK(alto.processor().currentTask() == Task::TRIDENT_OUTPUT);
@@ -132,9 +131,8 @@ TEST_CASE("AltoHardwareActivity loads a Trident pack into a drive of the Trident
   const TridentMicroInstructionMemoryFake microcode(L_FROM_STATUS_AT_3);
   TridentPackFake                         pack(PackGeometry::T80);
   AltoHardwareRig                         rig(&microcode);
-  AltoHardware                            alto = rig.alto();
+  AltoHardware                            alto = rig.altoWithTrident();
   AltoHardwareActivity                    activity(&alto);
-  activity.connectTrident();
   activity.loadTridentPack(0, &pack);
   alto.loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);
   alto.run(TRIDENT_START_CYCLES);
@@ -145,12 +143,11 @@ TEST_CASE("AltoHardwareActivity loads a Trident pack into a drive of the Trident
 TEST_CASE("AltoHardwareActivity shows the Trident tasks always on an Alto with the Trident board, and on one without it only once they ran") {
   const NOPMicroInstructionMemoryFake microcode;
   AltoHardwareRig                     withTridentRig(&microcode);
-  AltoHardware                        withTrident    = withTridentRig.alto();
+  AltoHardware                        withTrident    = withTridentRig.altoWithTrident();
   AltoHardwareRig                     withoutTridentRig(&microcode);
   AltoHardware                        withoutTrident = withoutTridentRig.alto();
   AltoHardwareActivity                withTridentActivity(&withTrident);
   AltoHardwareActivity                withoutTridentActivity(&withoutTrident);
-  withTridentActivity.connectTrident();
   CHECK(withTridentActivity.isShown(Task::TRIDENT_OUTPUT));
   CHECK(withTridentActivity.isShown(Task::TRIDENT_INPUT));
   CHECK_FALSE(withoutTridentActivity.isShown(Task::TRIDENT_OUTPUT));
@@ -163,9 +160,8 @@ TEST_CASE("AltoHardwareActivity loads a Trident pack through a counter, so the d
   const TridentReadMicroInstructionMemoryFake microcode;
   TridentPackFake                             pack(PackGeometry::T80);
   AltoHardwareRig                             rig(&microcode);
-  AltoHardware                                alto = rig.alto();
+  AltoHardware                                alto = rig.altoWithTrident();
   AltoHardwareActivity                        activity(&alto);
-  activity.connectTrident();
   activity.loadTridentPack(0, &pack);
   alto.loadableRegisters().loadR(STARTF_FROM_R5, RUN_ENABLE_ON);
   alto.loadableRegisters().loadR(6, 010100);
