@@ -13,13 +13,18 @@
 class SnapshotCopy {
 public:
   template <class Originator>
-  static void copy(const Originator& from, Originator* to) {
+  static void restore(const Originator& from, Originator* to) {
     const std::unique_ptr<Snapshot> snapshot(new Snapshot());
     SnapshotWriter                  writer(snapshot.get());
     from.saveTo(&writer);
     SnapshotReader reader(snapshot.get());
     to->restoreFrom(&reader);
-    REQUIRE(reader.isAtEnd());
+  }
+
+  template <class Originator>
+  static void copy(const Originator& from, Originator* to) {
+    restore(from, to);
+    REQUIRE(savesTheSame(from, *to));
   }
 
   template <class Originator>

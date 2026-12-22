@@ -10,6 +10,8 @@
 
 class Scheduler : public CycleClock {
 private:
+  static const int NO_TURN = -1;
+
   long long       _now;
   ScheduledEvent* _first;
 
@@ -21,7 +23,15 @@ private:
 
   int waitingCount() const;
 
-  void removeAll();
+  void postponeAll(long long delay);
+
+  void saveWaitingTo(SnapshotWriter* writer) const;
+
+  void saveIdleTo(SnapshotWriter* writer, const ScheduledEvents* events) const;
+
+  void removeSaved(const SnapshotReader* reader, const ScheduledEvents* events);
+
+  void restoreTurn(int turn, SnapshotReader* reader, const ScheduledEvents* events);
 
 public:
   Scheduler();

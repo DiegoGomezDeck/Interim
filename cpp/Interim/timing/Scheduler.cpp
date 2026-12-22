@@ -97,34 +97,75 @@ int Scheduler::waitingCount() const {
   return count;
 }
 
-void Scheduler::removeAll() {
-  while (_first != NULL) {
-    remove(_first);
+void Scheduler::postponeAll(long long delay) {
+  for (ScheduledEvent* waiting = _first; waiting != NULL; waiting = waiting->next()) {
+    waiting->setTime(waiting->time() + delay);
   }
 }
 
 void Scheduler::saveTo(SnapshotWriter* writer, const ScheduledEvents* events) const {
-  writer->writeLong(_now);
-  writer->writeInt(waitingCount());
+  writer->writeLong("now", _now);
+  writer->writeInt("waiting", waitingCount());
+  writer->openSection("events");
+  saveWaitingTo(writer);
+  saveIdleTo(writer, events);
+  writer->closeSection();
+}
+
+void Scheduler::saveWaitingTo(SnapshotWriter* writer) const {
+  int turn = 0;
   for (const ScheduledEvent* waiting = _first; waiting != NULL; waiting = waiting->next()) {
-    writer->writeInt(events->indexOf(waiting));
-    writer->writeLong(waiting->time());
+    if (waiting->name().empty()) {
+      throw std::logic_error("a scheduled event waiting has no name");
+    }
+    writer->openSection(waiting->name());
+    writer->writeInt("turn", turn);
+    writer->writeLong("time", waiting->time());
+    writer->closeSection();
+    turn++;
+  }
+}
+
+void Scheduler::saveIdleTo(SnapshotWriter* writer, const ScheduledEvents* events) const {
+  for (int index = 0; index < events->count(); index++) {
+    if (!isWaiting(events->at(index))) {
+      writer->openSection(events->at(index)->name());
+      writer->writeInt("turn", NO_TURN);
+      writer->closeSection();
+    }
   }
 }
 
 void Scheduler::restoreFrom(SnapshotReader* reader, const ScheduledEvents* events) {
-  removeAll();
-  _now = reader->readLong();
-  const int       count = reader->readInt();
-  ScheduledEvent* last  = NULL;
-  for (int waiting = 0; waiting < count; waiting++) {
-    ScheduledEvent* const event = events->at(reader->readInt());
-    event->setTime(reader->readLong());
-    if (last == NULL) {
-      _first = event;
-    } else {
-      last->setNext(event);
+  const long long now = reader->readLong("now", _now);
+  postponeAll(now - _now);
+  _now = now;
+  const int waiting = reader->readInt("waiting", 0);
+  reader->openSection("events");
+  removeSaved(reader, events);
+  for (int turn = waiting - 1; turn >= 0; turn--) {
+    restoreTurn(turn, reader, events);
+  }
+  reader->closeSection();
+}
+
+void Scheduler::removeSaved(const SnapshotReader* reader, const ScheduledEvents* events) {
+  for (int index = 0; index < events->count(); index++) {
+    ScheduledEvent* const event = events->at(index);
+    if (isWaiting(event) && reader->has(event->name())) {
+      remove(event);
     }
-    last = event;
+  }
+}
+
+void Scheduler::restoreTurn(int turn, SnapshotReader* reader, const ScheduledEvents* events) {
+  for (int index = 0; index < events->count(); index++) {
+    ScheduledEvent* const event = events->at(index);
+    reader->openSection(event->name());
+    if (reader->readInt("turn", NO_TURN) == turn) {
+      event->setTime(reader->readLong("time", _now));
+      insert(event);
+    }
+    reader->closeSection();
   }
 }

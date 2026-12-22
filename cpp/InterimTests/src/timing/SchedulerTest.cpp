@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "snapshot/Snapshot.hpp"
+#include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/ScheduledEvent.hpp"
@@ -8,8 +9,8 @@
 #include "timing/Scheduler.hpp"
 
 #include <memory>
-
 #include <stdexcept>
+#include <string>
 
 
 class ScheduledEventFake : public ScheduledEvent {
@@ -210,43 +211,116 @@ TEST_CASE("Scheduler counts the cycles elapsed since power-on: during the first 
   CHECK(scheduler.cycles() == 3);
 }
 
-TEST_CASE("Scheduler restored from a snapshot has its time and the events waiting, each at its time and in its order, as the restoring events of the same numbers, and no other") {
-  const long long                 later           = 340;
-  const long long                 sooner          = 170;
-  int                             savedFirings    = 0;
-  int                             restoredFirings = 0;
-  ScheduledEventFake              first(&savedFirings);
-  ScheduledEventFake              second(&savedFirings);
-  ScheduledEventFake              idle(&savedFirings);
-  ScheduledEventFake              restoredFirst(&restoredFirings);
-  ScheduledEventFake              restoredSecond(&restoredFirings);
-  ScheduledEventFake              restoredIdle(&restoredFirings);
-  ScheduledEvents                 savedEvents;
-  ScheduledEvents                 restoredEvents;
-  Scheduler                       saved;
-  Scheduler                       restored;
+class SchedulerRig {
+private:
+  int                _firings;
+  ScheduledEvents    _events;
+
+public:
+  ScheduledEventFake carry;
+  ScheduledEventFake strobon;
+  ScheduledEventFake stskena;
+  Scheduler          scheduler;
+
+  SchedulerRig() :
+  _firings(0),
+  carry(&_firings),
+  strobon(&_firings),
+  stskena(&_firings)
+  {
+  }
+
+  void add(const std::string& name, ScheduledEvent* event) {
+    _events.add(name, event);
+  }
+
+  int firings() const {
+    return _firings;
+  }
+
+  void saveTo(SnapshotWriter* writer) const {
+    scheduler.saveTo(writer, &_events);
+  }
+
+  void restoreFrom(SnapshotReader* reader) {
+    scheduler.restoreFrom(reader, &_events);
+  }
+};
+
+TEST_CASE("Scheduler restored from a snapshot has its time and the events waiting, each at its time, the ones due at the same time in their order, and no other, wherever each event is registered") {
+  const long long later  = 340;
+  const long long sooner = 170;
+  SchedulerRig    saved;
+  SchedulerRig    restored;
+  saved.add("carry", &saved.carry);
+  saved.add("STROBON", &saved.strobon);
+  saved.add("STSKENA", &saved.stskena);
+  restored.add("STSKENA", &restored.stskena);
+  restored.add("STROBON", &restored.strobon);
+  restored.add("carry", &restored.carry);
+  saved.scheduler.schedule(&saved.carry, later);
+  saved.scheduler.schedule(&saved.strobon, later);
+  saved.scheduler.cycle();
+  restored.scheduler.schedule(&restored.stskena, sooner);
+  restored.scheduler.schedule(&restored.strobon, sooner);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.scheduler.cycles() == 1);
+  restored.scheduler.cycle();
+  CHECK(restored.strobon.firing() == 0);
+  CHECK(restored.carry.firing() == 1);
+  CHECK(restored.carry.skew() == 0);
+  CHECK(restored.stskena.fired() == 0);
+  CHECK(saved.firings() == 0);
+  CHECK_NOTHROW(restored.scheduler.schedule(&restored.stskena, sooner));
+}
+
+TEST_CASE("Scheduler restored from a snapshot that never heard of an event keeps that event waiting as long as it had to, from the time of the snapshot, and one not waiting idle") {
+  const long long delay = 340;
+  SchedulerRig    saved;
+  SchedulerRig    restored;
+  saved.add("carry", &saved.carry);
+  restored.add("carry", &restored.carry);
+  restored.add("STROBON", &restored.strobon);
+  restored.add("STSKENA", &restored.stskena);
+  saved.scheduler.cycle();
+  saved.scheduler.cycle();
+  saved.scheduler.cycle();
+  saved.scheduler.schedule(&saved.carry, delay);
+  restored.scheduler.schedule(&restored.strobon, delay);
+  SnapshotCopy::restore(saved, &restored);
+  CHECK(restored.scheduler.cycles() == 3);
+  CHECK_FALSE(restored.scheduler.isWaiting(&restored.stskena));
+  restored.scheduler.cycle();
+  CHECK(restored.firings() == 0);
+  restored.scheduler.cycle();
+  CHECK(restored.carry.firing() == 0);
+  CHECK(restored.strobon.firing() == 1);
+  CHECK(restored.strobon.skew() == 0);
+}
+
+TEST_CASE("Scheduler restored from a snapshot ignores an event it does not know, and keeps the order of the others due at the same time") {
+  const long long delay = 170;
+  SchedulerRig    saved;
+  SchedulerRig    restored;
+  saved.add("carry", &saved.carry);
+  saved.add("STROBON", &saved.strobon);
+  saved.add("STSKENA", &saved.stskena);
+  restored.add("carry", &restored.carry);
+  restored.add("STSKENA", &restored.stskena);
+  saved.scheduler.schedule(&saved.carry, delay);
+  saved.scheduler.schedule(&saved.strobon, delay);
+  saved.scheduler.schedule(&saved.stskena, delay);
+  SnapshotCopy::restore(saved, &restored);
+  restored.scheduler.cycle();
+  CHECK(restored.stskena.firing() == 0);
+  CHECK(restored.carry.firing() == 1);
+  CHECK(restored.strobon.fired() == 0);
+}
+
+TEST_CASE("Scheduler refuses to save an event waiting that was not registered, as it has no name") {
   const std::unique_ptr<Snapshot> snapshot(new Snapshot());
   SnapshotWriter                  writer(snapshot.get());
-  savedEvents.add("first", &first);
-  savedEvents.add("second", &second);
-  savedEvents.add("idle", &idle);
-  restoredEvents.add("first", &restoredFirst);
-  restoredEvents.add("second", &restoredSecond);
-  restoredEvents.add("idle", &restoredIdle);
-  saved.schedule(&first, later);
-  saved.schedule(&second, later);
-  saved.cycle();
-  restored.schedule(&restoredIdle, sooner);
-  saved.saveTo(&writer, &savedEvents);
-  SnapshotReader reader(snapshot.get());
-  restored.restoreFrom(&reader, &restoredEvents);
-  CHECK(reader.isAtEnd());
-  CHECK(restored.cycles() == 1);
-  restored.cycle();
-  CHECK(restoredSecond.firing() == 0);
-  CHECK(restoredFirst.firing() == 1);
-  CHECK(restoredFirst.skew() == 0);
-  CHECK(restoredIdle.fired() == 0);
-  CHECK(savedFirings == 0);
-  CHECK_NOTHROW(restored.schedule(&restoredIdle, sooner));
+  SchedulerRig                    saved;
+  saved.scheduler.schedule(&saved.carry, 170);
+  CHECK_THROWS_WITH_AS(saved.saveTo(&writer), "a scheduled event waiting has no name", std::logic_error);
 }

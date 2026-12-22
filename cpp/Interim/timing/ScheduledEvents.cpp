@@ -37,15 +37,6 @@ int ScheduledEvents::count() const {
   return _count;
 }
 
-int ScheduledEvents::indexOf(const ScheduledEvent* event) const {
-  for (int index = 0; index < _count; index++) {
-    if (_events[index] == event) {
-      return index;
-    }
-  }
-  throw std::logic_error("the event is not one of the scheduled events");
-}
-
 ScheduledEvent* ScheduledEvents::at(int index) const {
   if (index < 0 || index >= _count) {
     throw std::logic_error("no scheduled event has that number");

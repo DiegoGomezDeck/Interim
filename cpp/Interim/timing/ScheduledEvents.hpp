@@ -22,8 +22,6 @@ public:
 
   int count() const;
 
-  int indexOf(const ScheduledEvent* event) const;
-
   ScheduledEvent* at(int index) const;
 
 };
