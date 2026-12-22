@@ -447,6 +447,15 @@ static Run greenRun() {
   XCTAssertTrue(CGRectEqualToRect(roomScreens.frame, IPAD_11_PRO_PAGE), @"%@", NSStringFromCGRect(roomScreens.frame));
 }
 
+- (void)testShowsTheBackgroundImageBehindTheScreensOfARoom {
+  [self layOutThePage];
+  RoomScreensView* roomScreens = [self roomScreens];
+  [_controller showRoomScreens:roomScreens];
+  [_controller showBackgroundOf:runOnBackgroundImageThat("fill") inFolder:folderWithTheBackgroundImage()];
+  XCTAssertNotNil([self imageBehindTheScreen].image);
+  XCTAssertEqual(_controller.view.subviews[1], roomScreens);
+}
+
 - (void)testLeavesTheFingersOffEveryScreenOfARoomInTheOverview {
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];

@@ -15,7 +15,7 @@
   if (self) {
     _screenViews         = screenViews;
     _view                = view;
-    self.backgroundColor = UIColor.blackColor;
+    self.backgroundColor = UIColor.clearColor;
     for (AltoScreenView* screenView in screenViews) {
       [self addSubview:screenView];
     }

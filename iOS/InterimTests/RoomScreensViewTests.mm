@@ -67,6 +67,10 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqual(_secondScreen.superview, _view);
 }
 
+- (void)testLetsTheBackgroundOfThePageShowAroundTheScreens {
+  XCTAssertEqualObjects(_view.backgroundColor, UIColor.clearColor);
+}
+
 - (void)testPlacesEachScreenWhereTheRoomViewPutsItOnItsBounds {
   [self checkScreen:_firstScreen isAt:_roomView->frameOf(0)];
   [self checkScreen:_secondScreen isAt:_roomView->frameOf(1)];

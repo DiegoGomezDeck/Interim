@@ -20,6 +20,7 @@ static const char* const MUSIC_AND_GAMES        = "{\"name\": \"Music and games\
 static const char* const GAMES_TWICE            = "{\"name\": \"Games twice\", \"machines\": [{\"run\": \"games\", \"label\": \"One\"}, {\"run\": \"games\", \"label\": \"Two\"}]}";
 static const char* const GREEN                  = "{\"name\": \"Green\", \"backgroundColor\": \"#24483e\", \"drive0\": null}";
 static const char* const PAPER                  = "{\"name\": \"Paper\", \"backgroundColor\": \"#f3ead2\", \"drive0\": null}";
+static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"run\": \"games\", \"label\": \"One\"}]}";
 static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"run\": \"nope\", \"label\": \"Nope\"}]}";
 static const CGSize      THUMBNAIL_SIZE         = {160, 120};
 static const CGSize      COMPACT_THUMBNAIL_SIZE = {96, 72};
@@ -283,6 +284,17 @@ static const CGSize      SCREENSHOT             = {4, 3};
   XCTAssertEqualObjects([self contentOfRow:0 inSection:0].text, @"Games twice");
   XCTAssertEqualObjects([self contentOfRow:1 inSection:0].text, @"Music and games");
   XCTAssertEqualObjects([self contentOfRow:0 inSection:1].text, @"Games");
+}
+
+- (void)testShowsTheRowOfARoomOnItsBackgroundColorAndKeepsThePlainRowOfOneWithNone {
+  _roomFolder.add("a-paper.json", PAPER_ROOM);
+  [self listTheFolderWithRooms];
+  UITableViewCell* paper = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+  UITableViewCell* plain = [_controller tableView:_controller.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:1 inSection:0]];
+  XCTAssertEqualObjects(paper.backgroundConfiguration.backgroundColor, ([UIColor colorWithRed:0xf3 / 255.0 green:0xea / 255.0 blue:0xd2 / 255.0 alpha:1]));
+  XCTAssertEqual(paper.overrideUserInterfaceStyle, UIUserInterfaceStyleLight);
+  XCTAssertEqualObjects(plain.backgroundConfiguration.backgroundColor, UIBackgroundConfiguration.listGroupedCellConfiguration.backgroundColor);
+  XCTAssertEqual(plain.overrideUserInterfaceStyle, UIUserInterfaceStyleUnspecified);
 }
 
 - (void)testDescribesARoomAndDetailsItsAltos {

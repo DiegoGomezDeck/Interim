@@ -141,6 +141,8 @@ static NSString* textOf(const std::string& text) {
   content.imageProperties.reservedLayoutSize = [self thumbnailSize];
   content.textProperties.color               = available ? UIColor.labelColor : UIColor.secondaryLabelColor;
   cell.contentConfiguration                  = content;
+  cell.backgroundConfiguration               = [RunBackground rowConfigurationOf:room.machine(0).run()];
+  cell.overrideUserInterfaceStyle            = [RunBackground rowStyleOf:room.machine(0).run()];
   cell.selectionStyle                        = available ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
   cell.accessoryType                         = available ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
   return cell;
