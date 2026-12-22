@@ -129,7 +129,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the focused Alto's description, help and commands and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the focused Alto's description, help and commands, these beside its caption, and the command typed on it only, the screens at whole device pixels when their frames are less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -459,11 +459,12 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView
 - The Overview button in the masthead (`#roomOverview`, disabled in the overview) goes back to the overview.
 - The masthead shows the focused Alto's speed; each Alto's halt stops only that Alto, and the page keeps the halts in
   `window.interimHalts`.
-- A focused Alto offers its run as `alto.html` does: the masthead its commands (`#roomCommands`, `RunCommands` of
-  `html/run-commands.js`, which `alto.html`'s Commands panel uses too), whose button Type, enabled once every Worker
-  has started, types the chosen one on the focused Alto only, through its Worker, as a paste, and gives `#roomScreens`
-  the keyboard back; the bar under the masthead its description and its help, folded under Help. The overview offers
-  no run.
+- A focused Alto offers its run as `alto.html` does: beside its caption, under its screen, its commands
+  (`#roomCommands`, `RunCommands` of `html/run-commands.js`, which `alto.html`'s Commands panel uses too), each label
+  whole, whose button Type, enabled once every Worker has started, types the chosen one on the focused Alto only,
+  through its Worker, as a paste, and gives `#roomScreens` the keyboard back; the keys, clicks and moves on the commands
+  go to them, not to the Alto; the bar under the masthead its description and its help, folded under Help. The
+  overview offers no run.
 - The bar under the masthead shows the room's own `help`, folded under Room help, in the overview and with an Alto
   focused.
 - Each Alto shows the `label` the room file gives it as a caption right under its screen, in every view

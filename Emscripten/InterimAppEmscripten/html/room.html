@@ -31,11 +31,11 @@
       #roomGuideFold { min-width: 0; max-width: 100%; }
       #roomGuideFold:has(#roomGuide:empty) { display: none; }
       #roomGuideFold summary { cursor: pointer; }
-      #roomCommands { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      #roomCommands { display: flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; height: 100%; font-size: 12px; cursor: default; }
       #roomCommands[hidden] { display: none; }
-      #roomCommands p { margin: 0; white-space: nowrap; }
-      #roomCommands select { min-width: 0; max-width: 16em; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-high); color: var(--text); font: inherit; }
-      #roomTypeCommand { min-width: 0; max-width: 24em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #roomCommands p { flex: none; margin: 0; color: var(--text); white-space: nowrap; }
+      #roomCommands select { flex: none; height: 18px; padding: 0 4px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-high); color: var(--text); font: inherit; }
+      #roomTypeCommand { display: block; flex: 0 4 auto; min-width: 4em; height: 18px; padding: 0 6px; overflow: hidden; border-radius: 5px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
       #roomDesk { display: flex; flex: 1; flex-direction: column; min-height: 0; }
       #roomDesk .mouseButtons { margin: 0 8px 8px; }
       #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; margin: 8px; outline: none; }
@@ -46,7 +46,8 @@
       #roomScreens.overview canvas, #roomScreens canvas.thumbnail { cursor: pointer; }
       #roomPrinter { padding: 8px 24px; background: var(--surface); }
       #roomPrinter .printedSheets { max-height: 140px; margin: 0; overflow-y: auto; }
-      #roomScreens .screenCaption { position: absolute; box-sizing: border-box; margin: 0; padding: 0 4px; overflow: hidden; color: var(--muted); text-align: center; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+      #roomScreens .screenCaption { position: absolute; display: flex; box-sizing: border-box; justify-content: center; align-items: center; gap: 8px; margin: 0; padding: 0 4px; overflow: hidden; color: var(--muted); white-space: nowrap; cursor: pointer; }
+      #roomScreens .screenLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       @media (max-height: 500px) {
         #roomDesk { flex-direction: row; }
         #roomDesk .mouseButtons { flex-direction: column; margin: 8px 8px 8px 0; }
@@ -61,11 +62,6 @@
       <div id="roomName">none</div>
       <span class="spacer"></span>
       <span id="roomSpeed" class="caption"></span>
-      <section id="roomCommands" aria-label="Commands" hidden>
-        <p id="roomCommandLabel" class="caption" hidden></p>
-        <select id="roomCommand" aria-label="Command" hidden></select>
-        <button type="button" id="roomTypeCommand" disabled>Type <code></code></button>
-      </section>
       <button type="button" id="roomOverview" title="Show every Alto of the room" disabled>Overview</button>
     </header>
     <div id="roomBar">
@@ -74,7 +70,13 @@
       <div id="roomRunInfo"><span id="roomDescription" class="caption"></span><details id="roomHelpFold"><summary class="caption">Help</summary><span id="roomHelp" class="caption"></span></details><span id="roomBackgroundCredit" class="caption"></span></div>
     </div>
     <div id="roomDesk">
-      <div id="roomScreens" class="overview"></div>
+      <div id="roomScreens" class="overview">
+        <section id="roomCommands" aria-label="Commands" hidden>
+          <p id="roomCommandLabel" hidden></p>
+          <select id="roomCommand" aria-label="Command" hidden></select>
+          <button type="button" id="roomTypeCommand" disabled>Type <code></code></button>
+        </section>
+      </div>
       <div class="mouseButtons" role="group" aria-label="Mouse buttons">
         <button type="button" class="red" data-button="0" disabled>RED</button>
         <button type="button" class="yellow" data-button="1" disabled>YELLOW</button>
@@ -192,11 +194,24 @@
       }
 
       function captionOf(machine) {
-        var caption         = document.createElement("p");
-        caption.id          = "altoCaption" + machine;
-        caption.className   = "screenCaption";
-        caption.textContent = labels[machine];
+        var caption       = document.createElement("p");
+        var label         = document.createElement("span");
+        caption.id        = "altoCaption" + machine;
+        caption.className = "screenCaption";
+        label.className   = "screenLabel";
+        label.textContent = labels[machine];
+        caption.append(label);
         return caption;
+      }
+
+      function putTheCommandsBesideTheCaptionOf(focused) {
+        if (focused !== NOT_FOCUSED) {
+          document.getElementById("altoCaption" + focused).append(document.getElementById("roomCommands"));
+        }
+      }
+
+      function isInTheCommands(element) {
+        return document.getElementById("roomCommands").contains(element);
       }
 
       function placeCaptions() {
@@ -229,6 +244,7 @@
           canvas.classList.toggle("thumbnail", focused !== NOT_FOCUSED && machine !== focused);
         });
         placeCaptions();
+        putTheCommandsBesideTheCaptionOf(focused);
         document.getElementById("roomScreens").classList.toggle("overview", focused === NOT_FOCUSED);
         document.getElementById("roomOverview").disabled = focused === NOT_FOCUSED || screenCanvases().length < 2;
         enableMouseButtons(focused !== NOT_FOCUSED);
@@ -334,7 +350,7 @@
 
       function takeKey(kind) {
         return function(event) {
-          if (kind === "keyDown" && Module.isPasteShortcut(event.key, event.ctrlKey, event.metaKey)) {
+          if (isInTheCommands(event.target) || kind === "keyDown" && Module.isPasteShortcut(event.key, event.ctrlKey, event.metaKey)) {
             return;
           }
           if (Module.takesKey(event.code)) {
@@ -346,7 +362,7 @@
 
       function takeMouseButton(kind) {
         return function(event) {
-          if (Module.takesMouseButton(event.button)) {
+          if (!isInTheCommands(event.target) && Module.takesMouseButton(event.button)) {
             event.preventDefault();
             sendToTheFocusedAlto({ kind: kind, button: event.button, optionKey: event.altKey });
           }
@@ -362,6 +378,9 @@
       }
 
       function takeMouseMove(event) {
+        if (isInTheCommands(event.target)) {
+          return;
+        }
         event.preventDefault();
         sendToTheFocusedAlto({ kind: "mouseMoved", dx: event.movementX, dy: event.movementY });
       }

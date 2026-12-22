@@ -28,7 +28,10 @@ private:
   static const std::string SCREENS_AND_FRAMES;
   static const std::string CAPTIONS_AND_SCREENS;
   static const std::string SHOWN_ROOM_HELP;
+  static const std::string COMMANDS_BESIDE_THE_CAPTION;
+  static const std::string RECORD_INPUT_TO_THE_WORKERS;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
+  static const int         NOT_FOCUSED                = -1;
 
   const BrowserTests&  _tests;
   const Resources      _resources;
@@ -66,6 +69,10 @@ private:
 
   void testRoomPageTypesTheCommandOnTheFocusedAltoOnly(Report& report) const;
 
+  void testRoomPageOffersTheCommandsBesideTheCaptionOfTheFocusedAlto(Report& report) const;
+
+  void testRoomPageKeepsTheInputOnTheCommandsFromTheAlto(Report& report) const;
+
   void testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) const;
 
   JSON shownBackgroundOf(const JSON& room, Report& report) const;
@@ -97,6 +104,10 @@ private:
   static JSON focusOf(const Room& room);
 
   static JSON labelsOf(const JSON& room);
+
+  static JSON commandsBesideTheCaptionOf(const Room& room, int machine);
+
+  static bool areBesideTheCaption(const JSON& shown);
 
   static bool captionsUnderTheirScreens(const JSON& shown, const JSON& labels);
 

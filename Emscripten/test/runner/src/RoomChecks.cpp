@@ -47,13 +47,47 @@ const std::string RoomChecks::CAPTIONS_AND_SCREENS               = R"js(() => {
     const box = element.getBoundingClientRect();
     return { text: element.textContent, x: box.x, y: box.y, width: box.width, height: box.height };
   };
-  return { captions: Array.from(document.querySelectorAll('#roomScreens .screenCaption')).map(placed),
+  const labelled = caption => Object.assign(placed(caption), { text: caption.querySelector('.screenLabel').textContent });
+  return { captions: Array.from(document.querySelectorAll('#roomScreens .screenCaption')).map(labelled),
            screens:  Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => Object.assign(placed(canvas), { border: getComputedStyle(canvas).boxShadow })) };
 })js";
 const std::string RoomChecks::SHOWN_ROOM_HELP                    = R"js(() => {
   const help    = document.getElementById('roomGuide');
   const summary = document.querySelector('#roomGuideFold summary');
   return { help: help === null ? null : help.textContent, codes: help === null ? [] : Array.from(help.querySelectorAll('code')).map(code => code.textContent), summary: summary === null ? null : summary.textContent };
+})js";
+const std::string RoomChecks::COMMANDS_BESIDE_THE_CAPTION        = R"js(machine => {
+  const panel   = document.getElementById('roomCommands');
+  const select  = document.getElementById('roomCommand');
+  const label   = document.getElementById('roomCommandLabel');
+  const shown   = panel.offsetParent !== null && !panel.hidden;
+  const box     = element => { const rectangle = element.getBoundingClientRect(); return { x: rectangle.x, y: rectangle.y, width: rectangle.width, height: rectangle.height }; };
+  const context = document.createElement('canvas').getContext('2d');
+  const widest  = () => {
+    const style  = getComputedStyle(select);
+    context.font = style.font;
+    return Math.max(...Array.from(select.options).map(option => context.measureText(option.textContent).width)) + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  };
+  return {
+    inMasthead: document.querySelector('.masthead').contains(panel),
+    shown:      shown,
+    whole:      shown && (select.hidden ? label.scrollWidth <= label.clientWidth : select.clientWidth >= widest()),
+    panel:      shown ? box(panel) : null,
+    caption:    machine < 0 ? null : box(document.getElementById('altoCaption' + machine)),
+    screen:     machine < 0 ? null : box(document.getElementById('altoScreen' + machine))
+  };
+})js";
+const std::string RoomChecks::RECORD_INPUT_TO_THE_WORKERS        = R"js(() => {
+  window.interimInput = [];
+  const NativeWorker = window.Worker;
+  window.Worker = class extends NativeWorker {
+    postMessage(message, ...transfer) {
+      if (message && ['keyDown', 'keyUp', 'mouseDown', 'mouseUp', 'mouseMoved', 'paste'].includes(message.kind)) {
+        window.interimInput.push(message.kind);
+      }
+      return super.postMessage(message, ...transfer);
+    }
+  };
 })js";
 const std::string RoomChecks::SHOWN_RUN                          = R"js(() => {
   const panel  = document.getElementById('roomCommands');
@@ -127,6 +161,8 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageTypesOnTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageOffersTheRunOfTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report); });
+  checks.add([this](Report& report) { testRoomPageOffersTheCommandsBesideTheCaptionOfTheFocusedAlto(report); });
+  checks.add([this](Report& report) { testRoomPageKeepsTheInputOnTheCommandsFromTheAlto(report); });
   checks.add([this](Report& report) { testRoomPageRunsTheAltosOnItsCableInOneWorker(report); });
   checks.add([this](Report& report) { testRoomPageCaptionsEachAltoWithTheLabelOfTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheHelpOfTheRoom(report); });
@@ -201,6 +237,22 @@ JSON RoomChecks::offerOf(const JSON& run) {
 
 JSON RoomChecks::focusOf(const Room& room) {
   return room.page().evaluate("() => ({ focused: Module.roomFocused(), overviewButton: document.getElementById('roomOverview').disabled })");
+}
+
+JSON RoomChecks::commandsBesideTheCaptionOf(const Room& room, int machine) {
+  return room.page().evaluate(COMMANDS_BESIDE_THE_CAPTION, JSON(machine));
+}
+
+bool RoomChecks::areBesideTheCaption(const JSON& shown) {
+  if (!shown["shown"].asBoolean() || shown["inMasthead"].asBoolean() || !shown["whole"].asBoolean()) {
+    return false;
+  }
+  const JSON&  panel   = shown["panel"];
+  const JSON&  caption = shown["caption"];
+  const JSON&  screen  = shown["screen"];
+  const double middle  = panel["y"].asNumber() + panel["height"].asNumber() / 2;
+  return middle >= caption["y"].asNumber() && middle <= caption["y"].asNumber() + caption["height"].asNumber() && panel["height"].asNumber() <= caption["height"].asNumber() + 1 &&
+         panel["x"].asNumber() >= screen["x"].asNumber() - 1 && panel["x"].asNumber() + panel["width"].asNumber() <= screen["x"].asNumber() + screen["width"].asNumber() + 1;
 }
 
 JSON RoomChecks::labelsOf(const JSON& room) {
@@ -650,4 +702,43 @@ void RoomChecks::testRoomPageOffersTheCommandsAndHelpTheRoomGivesTheFocusedAlto(
   const JSON helped = shownRun(served);
   report.check("room: a machine that gives help in its room shows that help instead of its run's", helped["help"] == JSON("Wait for 101.") && helped["helpCodes"].stringify() == R"(["101"])", helped.stringify());
   served.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageOffersTheCommandsBesideTheCaptionOfTheFocusedAlto(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the page offers the commands of the focused Alto beside its caption")) {
+    return;
+  }
+  const Room room(_tests);
+  room.statusOnceSettled();
+  const JSON overview = commandsBesideTheCaptionOf(room, NOT_FOCUSED);
+  report.check("room: the overview shows no commands, neither in the masthead nor under a screen", !overview["shown"].asBoolean(), overview.stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  const JSON xmsmall = commandsBesideTheCaptionOf(room, 1);
+  report.check("room: the focused Alto II shows its commands and the button Type beside its caption, under its screen, not in the masthead, the label of every command whole",
+               areBesideTheCaption(xmsmall), xmsmall.stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[0]);
+  const JSON music = commandsBesideTheCaptionOf(room, 0);
+  report.check("room: focusing the other Alto shows its commands beside its own caption", areBesideTheCaption(music), music.stringify());
+  room.page().click("#roomOverview");
+  const JSON back = commandsBesideTheCaptionOf(room, NOT_FOCUSED);
+  report.check("room: back in the overview no commands show", !back["shown"].asBoolean(), back.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageKeepsTheInputOnTheCommandsFromTheAlto(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the keys and clicks on the commands beside the focused Alto's caption do not reach the Alto")) {
+    return;
+  }
+  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, { { RECORD_INPUT_TO_THE_WORKERS, JSON() } });
+  room.statusOnceSettled();
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  room.page().evaluate("() => { window.interimInput = []; }");
+  room.page().focus("#roomCommand");
+  room.page().keyDown("ArrowDown");
+  room.page().keyUp("ArrowDown");
+  room.page().click("#roomTypeCommand");
+  const JSON input = room.page().evaluate("() => window.interimInput");
+  report.check("room: a key on the focused Alto's commands chooses among them and a click on Type sends the Alto only the paste of the command, no key and no mouse button",
+               input.stringify() == R"json(["paste"])json", input.stringify());
+  room.checkNoPageErrors(report);
 }
