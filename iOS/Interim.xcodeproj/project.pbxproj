@@ -229,15 +229,6 @@
 			path = ../cpp/Interim;
 			sourceTree = "<group>";
 		};
-		A170A1A00000000000000024 /* InterimShared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				A170A1A00000000000000016 /* Exceptions for "InterimShared" folder in "Interim" target */,
-			);
-			name = InterimShared;
-			path = ../cpp/InterimShared;
-			sourceTree = "<group>";
-		};
 		A170A1A00000000000000013 /* InterimPlatform */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -254,6 +245,15 @@
 			);
 			name = InterimHost;
 			path = ../cpp/InterimHost;
+			sourceTree = "<group>";
+		};
+		A170A1A00000000000000024 /* InterimShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A170A1A00000000000000016 /* Exceptions for "InterimShared" folder in "Interim" target */,
+			);
+			name = InterimShared;
+			path = ../cpp/InterimShared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -377,9 +377,9 @@
 			fileSystemSynchronizedGroups = (
 				A170A1A00000000000000010 /* Interim */,
 				A170A1A00000000000000012 /* InterimCore */,
-				A170A1A00000000000000024 /* InterimShared */,
 				A170A1A00000000000000013 /* InterimPlatform */,
 				A170A1A00000000000000021 /* InterimHost */,
+				A170A1A00000000000000024 /* InterimShared */,
 			);
 			name = Interim;
 			productName = Interim;
