@@ -1,5 +1,7 @@
 #include "PacedInput.hpp"
 
+#include "words/Conversions.hpp"
+
 
 PacedInput::PacedInput(InputDevices* devices) :
   _pacer(devices),
@@ -21,8 +23,8 @@ void PacedInput::mouseMoved(int dx, int dy) {
 }
 
 void PacedInput::paste(const std::string& text) {
-  for (const char character : text) {
-    _pastedText.add((unsigned char) character);
+  for (int index = 0; index < Conversions::lengthOf(text); index++) {
+    _pastedText.add(Conversions::codeAt(text, index));
   }
 }
 
