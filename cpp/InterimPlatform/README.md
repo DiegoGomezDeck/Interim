@@ -76,7 +76,11 @@ library (files, exceptions).
 - `snapshots/`: `NamedBlocks` are bytes that name each of their blocks, so a later version finds what it knows and leaves
   the rest; `CompressedSnapshot` keeps a core `Snapshot` as compressed bytes. `MachineHardware` is what a snapshot
   needs an Alto to have, and says in words how another differs. `MachineSnapshot` is one Alto: its hardware, its state
-  and its packs whole, as they are at that moment, so opening it needs no pack file.
+  and its packs whole, as they are at that moment, so opening it needs no pack file. `RoomSnapshot` is the file: every
+  Alto of a room, from bytes or a path, to bytes or a path. It refuses bytes that are not a snapshot or are damaged;
+  `refusalFor(room)` says why a room cannot open it, empty when it can, and `machinesFor(room)` gives its Altos only to
+  a room that can. Names, texts and pack files are not hardware and never keep a snapshot from opening. A step that
+  changes the shape of a field the core saves goes on reading its old name (`SnapshotNamesTest` lists the names).
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the

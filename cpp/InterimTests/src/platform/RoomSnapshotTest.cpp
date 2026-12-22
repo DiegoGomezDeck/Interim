@@ -1,0 +1,123 @@
+#include "doctest.h"
+
+#include "Room.hpp"
+#include "RoomJSON.hpp"
+#include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/MillisClockFake.hpp"
+#include "fakes/PROMImagesFake.hpp"
+#include "running/ConsoleSessionHost.hpp"
+#include "running/RunSession.hpp"
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshots/RoomSnapshot.hpp"
+
+#include <filesystem>
+#include <memory>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+
+static const std::string RESTRICTED  = "restricted";
+static const std::string STATION_101 = "{\"drive0\": null, \"label\": \"One\", \"hostAddress\": \"101\"}";
+static const std::string STATION_102 = "{\"drive0\": null, \"label\": \"Two\", \"hostAddress\": \"102\"}";
+static const std::string STATION_103 = "{\"drive0\": null, \"label\": \"Three\", \"hostAddress\": \"103\"}";
+static const std::string PLAIN       = "{\"drive0\": null, \"label\": \"Alone\"}";
+static const std::string THREE_K     = "{\"drive0\": null, \"controlRAM\": \"3K\", \"label\": \"Alone\"}";
+static const std::string THREE_K_101 = "{\"drive0\": null, \"controlRAM\": \"3K\", \"label\": \"One\", \"hostAddress\": \"101\"}";
+
+static Room roomOf(const std::string& machines) {
+  return RoomJSON::read("some.json", "{\"machines\": [" + machines + "]}");
+}
+
+static std::vector<std::unique_ptr<RunSession>> running(const Room& room, const PROMImages* proms, InterimSessionHost* host) {
+  std::vector<std::unique_ptr<RunSession>> sessions;
+  for (int machine = 0; machine < room.size(); machine++) {
+    sessions.push_back(std::make_unique<RunSession>(room.machine(machine).run(), proms, RESTRICTED, host));
+    sessions.back()->session()->machine()->run(1000 * (machine + 1));
+  }
+  return sessions;
+}
+
+static RoomSnapshot snapshotOf(const std::vector<std::unique_ptr<RunSession>>& sessions) {
+  std::vector<MachineSnapshot> machines;
+  for (const std::unique_ptr<RunSession>& session : sessions) {
+    machines.push_back(session->snapshot());
+  }
+  return RoomSnapshot(machines);
+}
+
+static RoomSnapshot snapshotOf(const std::string& machines) {
+  const PROMImagesFake proms = AltoIIPROMImagesFake::running();
+  std::ostringstream   out;
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
+  return snapshotOf(running(roomOf(machines), &proms, &host));
+}
+
+static RoomSnapshot opened(const std::vector<unsigned char>& bytes) {
+  return RoomSnapshot(bytes);
+}
+
+static std::string refusal(const std::string& snapshot, const std::string& room) {
+  return snapshotOf(snapshot).refusalFor(roomOf(room));
+}
+
+TEST_CASE("RoomSnapshot holds every Alto of a room in bytes, and gives them back in the room's order, each as it was") {
+  const PROMImagesFake                           proms = AltoIIPROMImagesFake::running();
+  const Room                                     room  = roomOf(STATION_101 + ", " + STATION_102);
+  std::ostringstream                             out;
+  MillisClockFake                                clock;
+  ConsoleSessionHost                             host(&clock, out);
+  const std::vector<std::unique_ptr<RunSession>> saved = running(room, &proms, &host);
+  const RoomSnapshot                             snapshot(snapshotOf(saved).bytes());
+  REQUIRE(snapshot.machinesFor(room).size() == 2);
+  for (int machine = 0; machine < room.size(); machine++) {
+    RunSession opened(room.machine(machine).run(), &proms, snapshot.machinesFor(room)[(size_t) machine], &host);
+    CHECK(opened.session()->cycles() == 1000 * (machine + 1));
+    CHECK(SnapshotCopy::savesTheSame(*opened.session(), *saved[(size_t) machine]->session()));
+  }
+}
+
+TEST_CASE("RoomSnapshot starts with its signature and the checksum of the rest, which every later version has to read") {
+  const std::vector<unsigned char> bytes = snapshotOf(PLAIN).bytes();
+  CHECK(std::string(bytes.begin(), bytes.begin() + 16) == "Interim snapshot");
+  CHECK(std::string(bytes.begin() + 24, bytes.begin() + 30) == "Alto 1");
+}
+
+TEST_CASE("RoomSnapshot is written to a file and read from it, and says which file it cannot read or write") {
+  const std::filesystem::path folder   = std::filesystem::temp_directory_path() / "InterimTests-RoomSnapshot";
+  const RoomSnapshot          snapshot = snapshotOf(PLAIN);
+  std::filesystem::create_directories(folder);
+  snapshot.writeTo((folder / "one.snapshot").string());
+  CHECK(RoomSnapshot((folder / "one.snapshot").string()).bytes() == snapshot.bytes());
+  CHECK_THROWS_WITH_AS(RoomSnapshot("/nonexistent/one.snapshot"), "no snapshot file /nonexistent/one.snapshot", std::runtime_error);
+  CHECK_THROWS_WITH_AS(snapshot.writeTo("/nonexistent/one.snapshot"), "cannot write the snapshot /nonexistent/one.snapshot", std::runtime_error);
+}
+
+TEST_CASE("RoomSnapshot refuses the bytes of something else, and bytes of its own that are damaged or cut short, before any Alto is built from them") {
+  const std::vector<unsigned char> bytes   = snapshotOf(PLAIN).bytes();
+  std::vector<unsigned char>       damaged = bytes;
+  damaged[bytes.size() / 2] ^= 1;
+  CHECK_THROWS_WITH_AS(opened(std::vector<unsigned char>()), "this is not a snapshot of Interim", std::runtime_error);
+  CHECK_THROWS_WITH_AS(opened(std::vector<unsigned char>(1000, 7)), "this is not a snapshot of Interim", std::runtime_error);
+  CHECK_THROWS_WITH_AS(opened(damaged), "the snapshot is damaged", std::runtime_error);
+  for (const size_t length : { (size_t) 16, (size_t) 18, (size_t) 20, bytes.size() - 1 }) {
+    CHECK_THROWS_WITH_AS(opened(std::vector<unsigned char>(bytes.begin(), bytes.begin() + (long) length)), "the snapshot is damaged", std::runtime_error);
+  }
+}
+
+TEST_CASE("RoomSnapshot tells why a room cannot open it, naming the Alto by its host address and what differs, and gives such a room none of its Altos") {
+  CHECK(refusal(STATION_101 + ", " + STATION_102, STATION_101 + ", " + STATION_102) == "");
+  CHECK(refusal(STATION_101 + ", " + STATION_102, THREE_K_101 + ", " + STATION_102) == "the Alto 101 of this snapshot has 1K of control RAM, and the room's has 3K of control RAM");
+  CHECK(refusal(STATION_101 + ", " + STATION_102, STATION_101 + ", " + STATION_103) == "the Alto 102 of this snapshot has host address 102, and the room's has host address 103");
+  CHECK_THROWS_WITH_AS(snapshotOf(PLAIN).machinesFor(roomOf(THREE_K)), "the Alto 42 of this snapshot has 1K of control RAM, and the room's has 3K of control RAM", std::runtime_error);
+}
+
+TEST_CASE("RoomSnapshot names by its place in the room an Alto whose host address others have, as they may off the cable") {
+  CHECK(refusal(PLAIN + ", " + PLAIN, PLAIN + ", " + THREE_K) == "the Alto number 2 of this snapshot has 1K of control RAM, and the room's has 3K of control RAM");
+}
+
+TEST_CASE("RoomSnapshot is refused by a room of another number of Altos") {
+  CHECK(refusal(PLAIN, STATION_101 + ", " + STATION_102) == "this snapshot has 1 Alto, and the room has 2 Altos");
+}
