@@ -34,13 +34,17 @@ Task PriorityEncoder::highestPriorityTask() const {
 }
 
 void PriorityEncoder::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("wakeup");
   for (int task = 0; task < TASK_COUNT; task++) {
-    writer->writeBool(_wakeup[task]);
+    writer->appendBool(_wakeup[task]);
   }
+  writer->closeBlock();
 }
 
 void PriorityEncoder::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("wakeup", TASK_COUNT);
   for (int task = 0; task < TASK_COUNT; task++) {
-    _wakeup[task] = reader->readBool();
+    _wakeup[task] = reader->nextBool(_wakeup[task]);
   }
+  reader->closeBlock();
 }

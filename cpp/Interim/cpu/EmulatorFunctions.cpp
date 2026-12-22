@@ -189,9 +189,9 @@ void EmulatorFunctions::clearSoftwareBootRequest() {
 }
 
 void EmulatorFunctions::saveTo(SnapshotWriter* writer) const {
-  writer->writeBool(_softwareBootRequested);
+  writer->writeBool("softwareBootRequested", _softwareBootRequested);
 }
 
 void EmulatorFunctions::restoreFrom(SnapshotReader* reader) {
-  _softwareBootRequested = reader->readBool();
+  _softwareBootRequested = reader->readBool("softwareBootRequested", _softwareBootRequested);
 }

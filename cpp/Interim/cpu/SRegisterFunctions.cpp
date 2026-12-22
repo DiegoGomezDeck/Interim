@@ -1,6 +1,7 @@
 #include "SRegisterFunctions.hpp"
 
 #include "cpu/Bus.hpp"
+#include "words/Word16.hpp"
 
 
 SRegisterFunctions::SRegisterFunctions(const ControlMemoryConfiguration* configuration) :
@@ -32,13 +33,17 @@ void SRegisterFunctions::reset() {
 }
 
 void SRegisterFunctions::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("banks");
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    writer->writeInt(_banks[task]);
+    writer->appendWord(Word16::fromInt(_banks[task]));
   }
+  writer->closeBlock();
 }
 
 void SRegisterFunctions::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("banks", PriorityEncoder::TASK_COUNT);
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    _banks[task] = reader->readInt();
+    _banks[task] = reader->nextWord(Word16::fromInt(_banks[task]));
   }
+  reader->closeBlock();
 }

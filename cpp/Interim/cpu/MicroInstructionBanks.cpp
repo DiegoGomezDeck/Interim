@@ -1,5 +1,7 @@
 #include "MicroInstructionBanks.hpp"
 
+#include "words/Word16.hpp"
+
 
 MicroInstructionBanks::MicroInstructionBanks(const MicroInstructionMemory* rom0, const ControlRAM* ram, const ControlMemoryConfiguration* configuration) :
   _rom0(rom0),
@@ -45,15 +47,20 @@ void MicroInstructionBanks::reset() {
 }
 
 void MicroInstructionBanks::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("banks");
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    writer->writeInt((int) _banks[task]);
+    writer->appendWord(Word16::fromInt((int) _banks[task]));
   }
-  writer->writeWord(_resetModeRegister);
+  writer->closeBlock();
+  writer->writeWord("resetModeRegister", _resetModeRegister);
 }
 
 void MicroInstructionBanks::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("banks", PriorityEncoder::TASK_COUNT);
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    _banks[task] = (MicroInstructionBank) reader->readInt();
+    const int bank = reader->nextWord(Word16::fromInt((int) _banks[task]));
+    _banks[task]   = (MicroInstructionBank) bank;
   }
-  _resetModeRegister = reader->readWord();
+  reader->closeBlock();
+  _resetModeRegister = reader->readWord("resetModeRegister", _resetModeRegister);
 }

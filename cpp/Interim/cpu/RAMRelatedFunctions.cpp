@@ -75,17 +75,17 @@ void RAMRelatedFunctions::completeWRTRAM(unsigned short m, unsigned short aluOut
 }
 
 void RAMRelatedFunctions::saveTo(SnapshotWriter* writer) const {
-  writer->writeBool(_switchesMode);
-  writer->writeBool(_writesRAM);
-  writer->writeBool(_readsRAM);
-  writer->writeBool(_stopsSystemClock);
-  writer->writeBool(_spentSystemClockStop);
+  writer->writeBool("switchesMode", _switchesMode);
+  writer->writeBool("writesRAM", _writesRAM);
+  writer->writeBool("readsRAM", _readsRAM);
+  writer->writeBool("stopsSystemClock", _stopsSystemClock);
+  writer->writeBool("spentSystemClockStop", _spentSystemClockStop);
 }
 
 void RAMRelatedFunctions::restoreFrom(SnapshotReader* reader) {
-  _switchesMode         = reader->readBool();
-  _writesRAM            = reader->readBool();
-  _readsRAM             = reader->readBool();
-  _stopsSystemClock     = reader->readBool();
-  _spentSystemClockStop = reader->readBool();
+  _switchesMode         = reader->readBool("switchesMode", _switchesMode);
+  _writesRAM            = reader->readBool("writesRAM", _writesRAM);
+  _readsRAM             = reader->readBool("readsRAM", _readsRAM);
+  _stopsSystemClock     = reader->readBool("stopsSystemClock", _stopsSystemClock);
+  _spentSystemClockStop = reader->readBool("spentSystemClockStop", _spentSystemClockStop);
 }

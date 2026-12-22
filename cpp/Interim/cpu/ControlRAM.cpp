@@ -1,6 +1,5 @@
 #include "ControlRAM.hpp"
 
-#include "words/Conversions.hpp"
 #include "words/Word16.hpp"
 
 
@@ -68,21 +67,28 @@ const MicroInstruction& ControlRAM::read(MicroInstructionBank bank, int address)
 }
 
 void ControlRAM::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("words");
   for (int address = 0; address < WORDS; address++) {
-    writer->writeInt(Conversions::toInt(_words[address]));
+    writer->appendWord(Word16::fromUnsignedInt(_words[address] >> HALFWORD_BITS));
+    writer->appendWord(Word16::fromUnsignedInt(_words[address]));
   }
-  writer->writeBool(_selectsROM);
-  writer->writeInt(_bank);
-  writer->writeInt(_address);
-  writer->writeBool(_readsHighHalf);
+  writer->closeBlock();
+  writer->writeBool("selectsROM", _selectsROM);
+  writer->writeInt("bank", _bank);
+  writer->writeInt("address", _address);
+  writer->writeBool("readsHighHalf", _readsHighHalf);
 }
 
 void ControlRAM::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("words", HALFWORDS * WORDS);
   for (int address = 0; address < WORDS; address++) {
-    store(address, Conversions::toUnsignedInt(reader->readInt()));
+    const unsigned int high = reader->nextWord(Word16::fromUnsignedInt(_words[address] >> HALFWORD_BITS));
+    const unsigned int low  = reader->nextWord(Word16::fromUnsignedInt(_words[address]));
+    store(address, (high << HALFWORD_BITS) | low);
   }
-  _selectsROM    = reader->readBool();
-  _bank          = reader->readInt();
-  _address       = reader->readInt();
-  _readsHighHalf = reader->readBool();
+  reader->closeBlock();
+  _selectsROM    = reader->readBool("selectsROM", _selectsROM);
+  _bank          = reader->readInt("bank", _bank);
+  _address       = reader->readInt("address", _address);
+  _readsHighHalf = reader->readBool("readsHighHalf", _readsHighHalf);
 }

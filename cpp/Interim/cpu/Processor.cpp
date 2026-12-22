@@ -412,44 +412,80 @@ void Processor::block(const MicroInstruction& instruction, Task task) {
 }
 
 void Processor::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("registers");
   _registers.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("control RAM");
   _controlRAM.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("microinstruction banks");
   _microInstructionBanks.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("RAM-related functions");
   _ramRelatedFunctions.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("S register functions");
   _sRegisterFunctions.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("emulator functions");
   _emulatorFunctions.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("memory interface");
   _memoryInterface->saveTo(writer);
+  writer->closeSection();
+  writer->openSection("priority encoder");
   _priorityEncoder.saveTo(writer);
+  writer->closeSection();
+  writer->openBlock("MPC");
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    writer->writeInt(_mpc[task]);
+    writer->appendWord(Word16::fromInt(_mpc[task]));
   }
-  writer->writeInt((int) _currentTask);
-  writer->writeInt((int) _onDeckTask);
-  writer->writeInt(_onDeckAddress);
-  writer->writeBool(_switchesTask);
-  writer->writeInt(_resetCyclesLeft);
-  writer->writeBool(_halted);
-  writer->writeText(_haltReason);
+  writer->closeBlock();
+  writer->writeInt("currentTask", (int) _currentTask);
+  writer->writeInt("onDeckTask", (int) _onDeckTask);
+  writer->writeInt("onDeckAddress", _onDeckAddress);
+  writer->writeBool("switchesTask", _switchesTask);
+  writer->writeInt("resetCyclesLeft", _resetCyclesLeft);
+  writer->writeBool("halted", _halted);
+  writer->writeText("haltReason", _haltReason);
 }
 
 void Processor::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("registers");
   _registers.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("control RAM");
   _controlRAM.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("microinstruction banks");
   _microInstructionBanks.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("RAM-related functions");
   _ramRelatedFunctions.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("S register functions");
   _sRegisterFunctions.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("emulator functions");
   _emulatorFunctions.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("memory interface");
   _memoryInterface->restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("priority encoder");
   _priorityEncoder.restoreFrom(reader);
+  reader->closeSection();
+  reader->openBlock("MPC", PriorityEncoder::TASK_COUNT);
   for (int task = 0; task < PriorityEncoder::TASK_COUNT; task++) {
-    _mpc[task] = reader->readInt();
+    _mpc[task] = reader->nextWord(Word16::fromInt(_mpc[task]));
   }
-  _currentTask     = (Task) reader->readInt();
-  _onDeckTask      = (Task) reader->readInt();
-  _onDeckAddress   = reader->readInt();
+  reader->closeBlock();
+  _currentTask     = (Task) reader->readInt("currentTask", (int) _currentTask);
+  _onDeckTask      = (Task) reader->readInt("onDeckTask", (int) _onDeckTask);
+  _onDeckAddress   = reader->readInt("onDeckAddress", _onDeckAddress);
   _onDeck          = &_microInstructionBanks.read(_onDeckTask, _onDeckAddress);
-  _switchesTask    = reader->readBool();
-  _resetCyclesLeft = reader->readInt();
-  _halted          = reader->readBool();
-  _haltReason      = reader->readText();
+  _switchesTask    = reader->readBool("switchesTask", _switchesTask);
+  _resetCyclesLeft = reader->readInt("resetCyclesLeft", _resetCyclesLeft);
+  _halted          = reader->readBool("halted", _halted);
+  _haltReason      = reader->readText("haltReason", _haltReason);
 }

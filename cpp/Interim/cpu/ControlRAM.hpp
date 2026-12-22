@@ -15,6 +15,7 @@ private:
   static const int         BANK_WORDS    = 1024;
   static const int         BANKS         = 3;
   static const int         WORDS         = BANKS * BANK_WORDS;
+  static const int         HALFWORDS     = 2;
   static const int         HALFWORD_BITS = 16;
   static const int         BANKSEL_3     = 3;
   static const int         RAM2          = 2;
