@@ -1,11 +1,77 @@
-{"name": "Mail with Laurel and an IFS server (network-mail)", "description": "Alan writes to Adele with Laurel, Xerox's mail program, and Ivy, an IFS file server of 1984, keeps the message until Adele reads it; the Mesa Alto Gateway gives the names and the number of the net",
- "help": "Alan, station 101, sends a message to Adele, station 102, over the room's cable; Ivy, the IFS server, keeps it until she reads it. Before the first time, make Ivy's disk in the repository, as no archive has it: run `./fetch-resources.sh` and then `./build-ivy-pack.sh`, once; the second one takes from 10 to 20 minutes. Click or tap an Alto to type on it: Commands offers its steps in order, and Type types the one chosen and Return. 1. On the Gateway type `Install`, press `n`, without Return, for the short dialog, type your name and a name for the disk, and press `n` for no password. Once it has booted again type `RunMesa Gateway`. 2. On Ivy type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`, as IFS wants a clock near its own year, 1984. Then type `IFS`: the screen goes black, and Ivy serves with nothing more to show. 3. On Alan type `Login`, `Alan` and the password `alto`; on Adele `Login`, `Adele` and `alto`. 4. About two minutes after its start the Gateway shows its last lines, HostWatcher and TimeChecker. Then type `Laurel` on Alan and on Adele: the first time it takes about a minute and a half to say Mailbox empty. 5. On Alan click New form with RED, with the tip of the cursor at the foot of the letters. Click Topic with YELLOW, which selects it whole, and type `r`, to replace it, then the subject and ESC; wait a moment after the first letter, as Laurel draws the form again. Do the same with Recipients, typing `Adele`, and with Message, typing your letter. Click CopiesTo with YELLOW and type `d`, to delete it. 6. Click Deliver with RED: Laurel says delivered. 7. On Adele click New mail with RED, and then Display: Alan's letter is there.",
- "screenshot": "screenshots/network-mail.png",
- "machines": [{"run": "gateway", "label": "Host 1: Gateway", "hostAddress": "1",
-               "commands": [{"label": "Install the OS", "text": "Install"}, {"label": "Your name", "text": "museum"}, {"label": "Name of the disk", "text": "Gateway"}, {"label": "Start the Gateway", "text": "RunMesa Gateway"}]},
-              {"run": "ivy", "label": "Host 3: Ivy, the mail server", "hostAddress": "3",
-               "commands": [{"label": "Set the date", "text": "SetTime/mz"}, {"label": "A date near 1984", "text": "22-Dec-84 12:00"}, {"label": "Time zone", "text": "-1"}, {"label": "Start IFS", "text": "IFS"}]},
-              {"run": "nonprog", "label": "101: Alan", "hostAddress": "101",
-               "commands": [{"label": "Sign in", "text": "Login"}, {"label": "User name", "text": "Alan"}, {"label": "Password", "text": "alto"}, {"label": "Start Laurel", "text": "Laurel"}]},
-              {"run": "nonprog", "label": "102: Adele", "hostAddress": "102",
-               "commands": [{"label": "Sign in", "text": "Login"}, {"label": "User name", "text": "Adele"}, {"label": "Password", "text": "alto"}, {"label": "Start Laurel", "text": "Laurel"}]}]}
+{
+  "name": "Mail with Laurel and an IFS server (network-mail)",
+  "description": "Alan writes to Adele with Laurel, Xerox's mail program, and Ivy, an IFS file server of 1984, keeps the message until Adele reads it; the Mesa Alto Gateway gives the names and the number of the net",
+  "help": "Alan, station 101, sends a message to Adele, station 102, over the room's cable; Ivy, the IFS server, keeps it until she reads it. Before the first time, make Ivy's disk in the repository, as no archive has it: run `./fetch-resources.sh` and then `./build-ivy-pack.sh`, once; the second one takes from 10 to 20 minutes. Click or tap an Alto to type on it: Commands offers its steps in order, and Type types the one chosen and Return. 1. On the Gateway type `Install`, press `n`, without Return, for the short dialog, type your name and a name for the disk, and press `n` for no password. Once it has booted again type `RunMesa Gateway`. 2. On Ivy type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`, as IFS wants a clock near its own year, 1984. Then type `IFS`: the screen goes black, and Ivy serves with nothing more to show. 3. On Alan type `Login`, `Alan` and the password `alto`; on Adele `Login`, `Adele` and `alto`. 4. About two minutes after its start the Gateway shows its last lines, HostWatcher and TimeChecker. Then type `Laurel` on Alan and on Adele: the first time it takes about a minute and a half to say Mailbox empty. 5. On Alan click New form with RED, with the tip of the cursor at the foot of the letters. Click Topic with YELLOW, which selects it whole, and type `r`, to replace it, then the subject and ESC; wait a moment after the first letter, as Laurel draws the form again. Do the same with Recipients, typing `Adele`, and with Message, typing your letter. Click CopiesTo with YELLOW and type `d`, to delete it. 6. Click Deliver with RED: Laurel says delivered. 7. On Adele click New mail with RED, and then Display: Alan's letter is there.",
+  "screenshot": "screenshots/network-mail.png",
+  "machines": [
+    {
+      "label": "Host 1: Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 (gateway)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, on the Diablo 44 that NewGatewayDisk.cm describes: host 1 on net 1, a boot server for the 43 Alto boot files that Brio served, Breath of Life, gateway information and a time server for Madrid (needs the 3K control RAM)",
+      "help": "The Alto OS of this pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name and a disk name and answer `n` to the password, and the Alto boots again. Then `InstallSwat` installs Swat, the debugger the Gateway falls into on an error, and `RunMesa Gateway` starts the Gateway: after a minute or two it says it is in operation and lists its 43 boot files. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run. With no other time server on the net the date stays unknown, so its time server does not answer yet. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Install the OS", "text": "Install"},
+        {"label": "Your name", "text": "museum"},
+        {"label": "Name of the disk", "text": "Gateway"},
+        {"label": "Start the Gateway", "text": "RunMesa Gateway"}
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "hostAddress": "1",
+      "drive0": "disks/diablo/good/gateway.dsk44",
+      "drive1": null
+    },
+    {
+      "label": "Host 3: Ivy, the mail server",
+      "name": "IFS file and mail server Ivy (ivy)",
+      "description": "The Interim File System 1.38.1 of 1984, a file and mail server on a Trident T-300 with the users Alan and Adele, as host 3; the room network-mail puts it on a cable",
+      "help": "Type `SetTime/mz`, the date `22-Dec-84 12:00` and the zone `-1`: IFS runs only with a clock near its own year, 1984. Then type `IFS`: the screen goes black, with IFS in the cursor, and it serves files, mail, names and the time to the other Altos on its cable, with nothing to show here. Its users are System, with the password IFS, and Alan and Adele, with the password alto. No archive has its pack: before the first time run `./fetch-resources.sh` and then `./build-ivy-pack.sh` in the repository, once, from 10 to 20 minutes, where the original TFU and IFS certify a blank T-300 and make its file system. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Set the date", "text": "SetTime/mz"},
+        {"label": "A date near 1984", "text": "22-Dec-84 12:00"},
+        {"label": "Time zone", "text": "-1"},
+        {"label": "Start IFS", "text": "IFS"}
+      ],
+      "screenshot": "screenshots/ivy.png",
+      "controlRAM": "1K",
+      "hostAddress": "3",
+      "drive0": "disks/diablo/good/IFS.dsk",
+      "drive1": null,
+      "trident0": "disks/trident/ivy.dsk300"
+    },
+    {
+      "label": "101: Alan",
+      "name": "Non-programmers' disk (nonprog)",
+      "description": "Non-programmer disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Other programs: `CHAT` is a Telnet client: with no network it answers that no name lookup server responded and asks whom to connect to; `DRAW` draws lines and curves; `Laurel` is the mail client: it shows its windows within about a minute and a half and asks you to log in, and needs a mail server on its Ethernet cable, as the room network-mail has; `MARKUP` edits bitmap illustrations: it asks for the file to edit. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Sign in", "text": "Login"},
+        {"label": "User name", "text": "Alan"},
+        {"label": "Password", "text": "alto"},
+        {"label": "Start Laurel", "text": "Laurel"}
+      ],
+      "screenshot": "screenshots/nonprog.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/nonprog.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Adele",
+      "name": "Non-programmers' disk (nonprog)",
+      "description": "Non-programmer disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Other programs: `CHAT` is a Telnet client: with no network it answers that no name lookup server responded and asks whom to connect to; `DRAW` draws lines and curves; `Laurel` is the mail client: it shows its windows within about a minute and a half and asks you to log in, and needs a mail server on its Ethernet cable, as the room network-mail has; `MARKUP` edits bitmap illustrations: it asks for the file to edit. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Sign in", "text": "Login"},
+        {"label": "User name", "text": "Adele"},
+        {"label": "Password", "text": "alto"},
+        {"label": "Start Laurel", "text": "Laurel"}
+      ],
+      "screenshot": "screenshots/nonprog.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/nonprog.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}
