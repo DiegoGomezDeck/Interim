@@ -50,7 +50,7 @@ tridentPaths() {
    done
 }
 
-bundleScreenshot() {
+bundleWhenThere() {
    local path="$1"
    if [ -f "${restricted}/${path}" ]; then
       bundleResource "${path}"
@@ -82,7 +82,7 @@ bundleNamedFiles() {
       bundlePack "${path}" "${owner}"
    done < <(namedPath drive0 "${file}"; namedPath drive1 "${file}"; tridentPaths "${file}")
    while IFS= read -r path; do
-      bundleScreenshot "${path}"
+      bundleWhenThere "${path}"
    done < <(namedPath screenshot "${file}")
    while IFS= read -r path; do
       bundleBackground "${path}" "${owner}"
