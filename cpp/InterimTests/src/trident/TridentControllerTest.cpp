@@ -41,6 +41,9 @@ static const unsigned short SECTOR_OVERFLOW  = 0001000;
 static const unsigned short READ_ONLY        = 0000040;
 static const unsigned short WRITE            = 0200;
 static const unsigned short START_BIT        = 1;
+static const int            FIRST_GAP_WORDS  = 22;
+static const int            NEXT_GAP_WORDS   = 7;
+static const int            ECC_WORDS        = 4;
 static const int            LATE_WORDS       = 8;
 
 static void run(Scheduler& scheduler, int cycles) {
@@ -61,28 +64,16 @@ static int wordCycle(int words) {
   return (int) ((words * AltoTiming::schedulerNanoseconds(WORD_NS) + CYCLE_NS - 1) / CYCLE_NS);
 }
 
-static int larger(int words, int otherWords) {
-  return words > otherWords ? words : otherWords;
-}
-
-static int firstGapWords() {
-  return larger(TridentController::FIRST_READ_GAP_WORDS, TridentController::FIRST_WRITE_GAP_WORDS);
-}
-
-static int nextGapWords() {
-  return larger(TridentController::NEXT_READ_GAP_WORDS, TridentController::NEXT_WRITE_GAP_WORDS);
-}
-
 static int blockWords(int gapWords, int words) {
-  return 1 + gapWords + 1 + 1 + words + TridentController::ECC_WORDS;
+  return 1 + gapWords + 1 + 1 + words + ECC_WORDS;
 }
 
 static int readWordCycle(int word) {
-  return wordCycle(1 + firstGapWords() + 1 + 1 + word);
+  return wordCycle(1 + FIRST_GAP_WORDS + 1 + 1 + word);
 }
 
 static int labelWordCycle(int word) {
-  return wordCycle(blockWords(firstGapWords(), 2) + 1 + nextGapWords() + 1 + 1 + word);
+  return wordCycle(blockWords(FIRST_GAP_WORDS, 2) + 1 + NEXT_GAP_WORDS + 1 + 1 + word);
 }
 
 TEST_CASE("TridentController's STARTF with SIO bit 10 (40B) sets Run-Enable and wakes the output task once, to report status with no sector pulses (Trident memo section 4; manual appendix C)") {
@@ -499,7 +490,7 @@ static void checkReadAt(Scheduler& scheduler, TridentController& controller, int
   CHECK(controller.inputCount() == words);
 }
 
-TEST_CASE("TridentController's Read of a sector's first block holds its output FIFO for the gap after the Control tag, then takes the count, and reads the first word the tick after the start bit the Write recorded at the end of its own gap, the larger of the two (TriCon schematic sheet 9: PROM 54A addressed by READ; sheet 8: 60A holds the bit counter until the recorded start bit reaches -ID[14])") {
+TEST_CASE("TridentController's Read of a sector's first block holds its output FIFO for a gap of 22 words after the Control tag, then takes the count, and reads the first word the tick after the start bit the Write recorded at the end of its own gap, the larger of the two (TriCon schematic sheet 9: PROM 54A addressed by READ; sheet 8: 60A holds the bit counter until the recorded start bit reaches -ID[14])") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   TridentPackFake   pack(PackGeometry::T80);
@@ -509,10 +500,10 @@ TEST_CASE("TridentController's Read of a sector's first block holds its output F
   controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
-  checkReadAt(scheduler, controller, 1, 1 + firstGapWords() + 1 + 1 + 1);
+  checkReadAt(scheduler, controller, 1, 1 + FIRST_GAP_WORDS + 1 + 1 + 1);
 }
 
-TEST_CASE("TridentController's Read of a later block takes its Control tag the tick after the 4 ECC words of the block before, and reads its first word after the later blocks' gap, the start bit and the count (TriCon schematic sheets 8 and 9; Trident memo section 5)") {
+TEST_CASE("TridentController's Read of a later block takes its Control tag the tick after the 4 ECC words of the block before, and reads its first word after the later blocks' gap of 7 words, the start bit and the count (TriCon schematic sheets 8 and 9; Trident memo section 5)") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   TridentPackFake   pack(PackGeometry::T80);
@@ -524,7 +515,7 @@ TEST_CASE("TridentController's Read of a later block takes its Control tag the t
   controller.loadData(3);
   controller.loadTag(CONTROL | READ);
   controller.loadData(11);
-  checkReadAt(scheduler, controller, 2 + TridentController::ECC_WORDS + 1, blockWords(firstGapWords(), 2) + 1 + nextGapWords() + 1 + 1 + 1);
+  checkReadAt(scheduler, controller, 2 + ECC_WORDS + 1, blockWords(FIRST_GAP_WORDS, 2) + 1 + NEXT_GAP_WORDS + 1 + 1 + 1);
 }
 
 TEST_CASE("TridentController reads a word every 1653 ns on average, its word clock keeping the time each word loses to the 170 ns cycle, as the sector pulse does: the 6th word of a header Read comes 5 word times of 1653 ns after the first, not 50 cycles (Trident memo figure 1 '16 bit word every 1.65 us')") {
@@ -577,7 +568,7 @@ TEST_CASE("TridentController reads the header, the label and then the data of a 
     controller.loadTag(CONTROL | READ);
     controller.loadData(2);
   }
-  runUntil(scheduler, wordCycle(blockWords(firstGapWords(), 1) + 2 * blockWords(nextGapWords(), 1)));
+  runUntil(scheduler, wordCycle(blockWords(FIRST_GAP_WORDS, 1) + 2 * blockWords(NEXT_GAP_WORDS, 1)));
   CHECK(controller.inputCount() == 15);
   CHECK(controller.takeInput() == 0111);
   for (int word = 1; word < 5; word++) {
@@ -594,7 +585,7 @@ TEST_CASE("TridentController reads the header, the label and then the data of a 
   runUntil(scheduler, pulseCycle(1));
   controller.loadTag(CONTROL | READ);
   controller.loadData(2);
-  run(scheduler, blockWords(firstGapWords(), 1) * WORD_CYCLES);
+  run(scheduler, blockWords(FIRST_GAP_WORDS, 1) * WORD_CYCLES);
   CHECK(controller.takeInput() == 0444);
 }
 
@@ -610,13 +601,13 @@ TEST_CASE("TridentController compares the words it reads with the data words aft
   controller.loadData(3);
   controller.loadData(0123);
   controller.loadData(0456);
-  run(scheduler, blockWords(firstGapWords(), 2) * WORD_CYCLES);
+  run(scheduler, blockWords(FIRST_GAP_WORDS, 2) * WORD_CYCLES);
   CHECK((controller.status() & COMPARE_ERROR) == 0);
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
   controller.loadData(0);
   controller.loadData(0457);
-  run(scheduler, blockWords(nextGapWords(), 2) * WORD_CYCLES);
+  run(scheduler, blockWords(NEXT_GAP_WORDS, 2) * WORD_CYCLES);
   CHECK((controller.status() & COMPARE_ERROR) == COMPARE_ERROR);
   CHECK(controller.inputCount() == 12);
 }
@@ -704,7 +695,7 @@ TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 
   controller.loadData(0123);
   controller.loadData(0456);
   controller.loadTag(SET_HEAD | 3);
-  const int gap = TridentController::FIRST_WRITE_GAP_WORDS;
+  const int gap = FIRST_GAP_WORDS;
   runUntil(scheduler, wordCycle(gap + 5) - 1);
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0);
   scheduler.cycle();
@@ -713,7 +704,7 @@ TEST_CASE("TridentController's Write, the Control tag's 200B, takes the count+1 
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0);
   scheduler.cycle();
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0456);
-  run(scheduler, (TridentController::ECC_WORDS + 1) * WORD_CYCLES);
+  run(scheduler, (ECC_WORDS + 1) * WORD_CYCLES);
   CHECK(controller.drive(0)->head() == 3);
   CHECK(controller.status() == 1);
 }
@@ -734,7 +725,7 @@ static void checkWrittenAt(Scheduler& scheduler, TridentPackFake& pack, DiskReco
   CHECK(pack.read(0, 0, 1, record, 0) == word);
 }
 
-TEST_CASE("TridentController's Write of a sector's first block holds the words after the Control tag in its output FIFO for the gap the timing PROM gives the first block, then takes the count, then the start bit, and writes the first data word the tick after (TriCon schematic sheet 9: word counter 29A-32A reset by -TAG'EN, comparator 43A against PROM 54A addressed by WRITE and latch 55C, CONT'EN 72B; Trident memo section 5 'words lost for the 1st block')") {
+TEST_CASE("TridentController's Write of a sector's first block holds the words after the Control tag in its output FIFO for the 22 words the timing PROM gives the first block, then takes the count, then the start bit, and writes the first data word the tick after (TriCon schematic sheet 9: word counter 29A-32A reset by -TAG'EN, comparator 43A against PROM 54A addressed by WRITE and latch 55C, CONT'EN 72B; Trident memo section 5 'words lost for the 1st block')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   TridentPackFake   pack(PackGeometry::T80);
@@ -743,10 +734,10 @@ TEST_CASE("TridentController's Write of a sector's first block holds the words a
   controller.reset();
   controller.startf(RUN_ENABLE_ON);
   loadWrite(controller, 2, 0123);
-  checkWrittenAt(scheduler, pack, DiskRecord::HEADER, 0123, 1 + TridentController::FIRST_WRITE_GAP_WORDS + 1 + 1 + 1);
+  checkWrittenAt(scheduler, pack, DiskRecord::HEADER, 0123, 1 + FIRST_GAP_WORDS + 1 + 1 + 1);
 }
 
-TEST_CASE("TridentController's Write of a later block takes its Control tag the tick after the ECC words of the block before, and holds the words after it for the gap the timing PROM gives the later blocks (TriCon schematic sheet 9: ECC'SH, then CONT'EN takes the next tag; Trident memo section 5 'words lost for successive blocks')") {
+TEST_CASE("TridentController's Write of a later block takes its Control tag the tick after the ECC words of the block before, and holds the words after it for the 7 words the timing PROM gives the later blocks (TriCon schematic sheet 9: ECC'SH, then CONT'EN takes the next tag; Trident memo section 5 'words lost for successive blocks')") {
   Scheduler         scheduler;
   PriorityEncoder   wakeups;
   TridentPackFake   pack(PackGeometry::T80);
@@ -756,9 +747,9 @@ TEST_CASE("TridentController's Write of a later block takes its Control tag the 
   controller.startf(RUN_ENABLE_ON);
   loadWrite(controller, 2, 0123);
   loadWrite(controller, 1, 0456);
-  const int lastHeaderWord = 1 + TridentController::FIRST_WRITE_GAP_WORDS + 1 + 1 + 2;
-  const int labelTag       = lastHeaderWord + TridentController::ECC_WORDS + 1;
-  checkWrittenAt(scheduler, pack, DiskRecord::LABEL, 0456, labelTag + TridentController::NEXT_WRITE_GAP_WORDS + 1 + 1 + 1);
+  const int lastHeaderWord = 1 + FIRST_GAP_WORDS + 1 + 1 + 2;
+  const int labelTag       = lastHeaderWord + ECC_WORDS + 1;
+  checkWrittenAt(scheduler, pack, DiskRecord::LABEL, 0456, labelTag + NEXT_GAP_WORDS + 1 + 1 + 1);
 }
 
 TEST_CASE("TridentController raises Output Late when its output FIFO is empty at a word it must write, and ends the write (Trident memo section 4 bit 7; TriConBody.mu WABORT 'write data-late')") {
@@ -773,7 +764,7 @@ TEST_CASE("TridentController raises Output Late when its output FIFO is empty at
   controller.loadData(3);
   controller.loadData(START_BIT);
   controller.loadData(0123);
-  runUntil(scheduler, wordCycle(TridentController::FIRST_WRITE_GAP_WORDS + 5) - 1);
+  runUntil(scheduler, wordCycle(FIRST_GAP_WORDS + 5) - 1);
   CHECK((controller.status() & OUTPUT_LATE) == 0);
   scheduler.cycle();
   CHECK((controller.status() & OUTPUT_LATE) == OUTPUT_LATE);
@@ -804,7 +795,7 @@ static void loadLateRead(TridentController& controller, Scheduler& scheduler, in
   controller.loadData(2);
   controller.loadTag(CONTROL | READ);
   controller.loadData(2);
-  runUntil(scheduler, pulseCycle(1) - wordCycle(1 + nextGapWords() + 1 + 1 + LATE_WORDS));
+  runUntil(scheduler, pulseCycle(1) - wordCycle(1 + NEXT_GAP_WORDS + 1 + 1 + LATE_WORDS));
   while (controller.inputCount() > 0) {
     controller.takeInput();
   }
@@ -892,7 +883,7 @@ TEST_CASE("TridentController's Read after the one the sector pulse overtook read
   }
   controller.loadTag(CONTROL | READ);
   controller.loadData(3);
-  run(scheduler, blockWords(firstGapWords(), 2) * WORD_CYCLES);
+  run(scheduler, blockWords(FIRST_GAP_WORDS, 2) * WORD_CYCLES);
   CHECK(controller.inputCount() == 2 + TridentController::ECC_WORDS);
   CHECK(controller.takeInput() == 0777);
   CHECK(controller.takeInput() == 0777);
@@ -909,9 +900,9 @@ TEST_CASE("TridentController's fourth Write in one sector writes nothing into th
   loadWrite(controller, 1, 0111);
   loadWrite(controller, 1, 0222);
   loadWrite(controller, 1, 0333);
-  run(scheduler, wordCycle(blockWords(TridentController::FIRST_WRITE_GAP_WORDS, 1) + 2 * blockWords(TridentController::NEXT_WRITE_GAP_WORDS, 1)));
+  run(scheduler, wordCycle(blockWords(FIRST_GAP_WORDS, 1) + 2 * blockWords(NEXT_GAP_WORDS, 1)));
   loadWrite(controller, 1, 0777);
-  run(scheduler, wordCycle(2 * blockWords(TridentController::NEXT_WRITE_GAP_WORDS, 1)));
+  run(scheduler, wordCycle(2 * blockWords(NEXT_GAP_WORDS, 1)));
   CHECK(pack.read(0, 0, 1, DiskRecord::DATA, 0) == 0333);
   CHECK(pack.read(0, 0, 2, DiskRecord::HEADER, 0) == 0);
 }
@@ -929,14 +920,14 @@ TEST_CASE("TridentController's fourth Read in one sector reads no word of the pa
     controller.loadTag(CONTROL | READ);
     controller.loadData(2);
   }
-  runUntil(scheduler, wordCycle(blockWords(firstGapWords(), 1) + 2 * blockWords(nextGapWords(), 1)));
+  runUntil(scheduler, wordCycle(blockWords(FIRST_GAP_WORDS, 1) + 2 * blockWords(NEXT_GAP_WORDS, 1)));
   while (controller.inputCount() > 0) {
     controller.takeInput();
   }
   controller.loadTag(CONTROL | READ);
   controller.loadData(2);
-  run(scheduler, 2 * blockWords(nextGapWords(), 1) * WORD_CYCLES);
-  const int eccWords = TridentController::ECC_WORDS;
+  run(scheduler, 2 * blockWords(NEXT_GAP_WORDS, 1) * WORD_CYCLES);
+  const int eccWords = ECC_WORDS;
   CHECK(controller.inputCount() == eccWords);
   for (int word = 0; word < eccWords; word++) {
     CHECK(controller.takeInput() == 0);
@@ -953,8 +944,8 @@ TEST_CASE("TridentController's Read whose count is larger than its record stops 
   controller.startf(RUN_ENABLE_ON);
   controller.loadTag(CONTROL | READ);
   controller.loadData(12);
-  run(scheduler, blockWords(firstGapWords(), 11) * WORD_CYCLES);
-  CHECK(controller.inputCount() == 2 + TridentController::ECC_WORDS);
+  run(scheduler, blockWords(FIRST_GAP_WORDS, 11) * WORD_CYCLES);
+  CHECK(controller.inputCount() == 2 + ECC_WORDS);
   CHECK(controller.takeInput() == 0123);
   CHECK(controller.takeInput() == 0456);
 }
@@ -968,7 +959,7 @@ TEST_CASE("TridentController's Write whose count is larger than its record stops
   controller.reset();
   controller.startf(RUN_ENABLE_ON);
   loadWrite(controller, 3, 0123);
-  run(scheduler, wordCycle(2 * blockWords(TridentController::FIRST_WRITE_GAP_WORDS, 3)));
+  run(scheduler, wordCycle(2 * blockWords(FIRST_GAP_WORDS, 3)));
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 0) == 0123);
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 1) == 0124);
   CHECK(pack.read(0, 0, 1, DiskRecord::HEADER, 2) == 0);
@@ -1164,7 +1155,7 @@ public:
 };
 
 TEST_CASE("TridentController restored from a snapshot with its Scheduler and wakeups runs on as the one saved: drive 1 seeking, drive 0 selected and reading a header into the input FIFO and comparing it, a tag waiting in the output FIFO, WAIT and EMPTY holding the output wakeup, Run-Enable, the sector and the Trident events waiting") {
-  const int  savedCycles = pulseCycle(1) + (firstGapWords() + 6) * WORD_CYCLES;
+  const int  savedCycles = pulseCycle(1) + (FIRST_GAP_WORDS + 6) * WORD_CYCLES;
   const int  laterCycles = 2 * SECTOR_CYCLES;
   TridentRig saved;
   TridentRig restored;
@@ -1214,7 +1205,7 @@ TEST_CASE("TridentController restored from a snapshot taken in the middle of a W
   saved.controller.loadData(START_BIT);
   saved.controller.loadData(sectorWord(0, 0));
   saved.controller.loadData(sectorWord(0, 1));
-  runUntil(saved.scheduler, pulseCycle(1) + (TridentController::FIRST_WRITE_GAP_WORDS + 4) * WORD_CYCLES);
+  runUntil(saved.scheduler, pulseCycle(1) + (FIRST_GAP_WORDS + 4) * WORD_CYCLES);
   REQUIRE(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 0) == sectorWord(0, 0));
   REQUIRE(saved.pack1.read(0, 0, 2, DiskRecord::HEADER, 1) == 0);
   SnapshotCopy::copy(saved, &restored);
@@ -1273,7 +1264,7 @@ TEST_CASE("TridentController restored from a snapshot taken after it read a sect
   restored.pack0.write(0, 0, 1, DiskRecord::LABEL, 0, label);
   saved.controller.loadTag(CONTROL | READ);
   saved.controller.loadData(3);
-  run(saved.scheduler, blockWords(firstGapWords(), 2) * WORD_CYCLES);
+  run(saved.scheduler, blockWords(FIRST_GAP_WORDS, 2) * WORD_CYCLES);
   while (saved.controller.inputCount() > 0) {
     saved.controller.takeInput();
   }
@@ -1282,8 +1273,8 @@ TEST_CASE("TridentController restored from a snapshot taken after it read a sect
   saved.controller.loadData(2);
   restored.controller.loadTag(CONTROL | READ);
   restored.controller.loadData(2);
-  run(saved.scheduler, blockWords(nextGapWords(), 1) * WORD_CYCLES);
-  run(restored.scheduler, blockWords(nextGapWords(), 1) * WORD_CYCLES);
+  run(saved.scheduler, blockWords(NEXT_GAP_WORDS, 1) * WORD_CYCLES);
+  run(restored.scheduler, blockWords(NEXT_GAP_WORDS, 1) * WORD_CYCLES);
   REQUIRE(saved.controller.inputCount() == 5);
   REQUIRE(restored.controller.inputCount() == 5);
   for (int word = 0; word < 5; word++) {
@@ -1301,7 +1292,7 @@ TEST_CASE("TridentController runs one transfer for a Control tag with both READ 
   rig.controller.loadData(START_BIT);
   rig.controller.loadData(0111);
   rig.controller.loadData(0222);
-  run(rig.scheduler, 2 * blockWords(firstGapWords(), 2) * WORD_CYCLES);
+  run(rig.scheduler, 2 * blockWords(FIRST_GAP_WORDS, 2) * WORD_CYCLES);
   CHECK(rig.controller.inputCount() == 0);
   CHECK(rig.pack0.read(0, 0, 1, DiskRecord::HEADER, 0) == 0111);
   CHECK(rig.pack0.read(0, 0, 1, DiskRecord::HEADER, 1) == 0222);
@@ -1316,14 +1307,14 @@ TEST_CASE("TridentController saves the transfer under way as one state: 0 none, 
   run(reading.scheduler, 2 * WORD_CYCLES);
   CHECK(SnapshotEntries::savedBy(reading.controller).at("transfer").number() == 1);
   reading.controller.loadData(3);
-  run(reading.scheduler, (firstGapWords() + 2) * WORD_CYCLES);
+  run(reading.scheduler, (FIRST_GAP_WORDS + 2) * WORD_CYCLES);
   CHECK(SnapshotEntries::savedBy(reading.controller).at("transfer").number() == 2);
   runUntil(writing.scheduler, pulseCycle(1) + WORD_CYCLES);
   writing.controller.loadTag(CONTROL | WRITE);
   run(writing.scheduler, 2 * WORD_CYCLES);
   CHECK(SnapshotEntries::savedBy(writing.controller).at("transfer").number() == 3);
   writing.controller.loadData(3);
-  run(writing.scheduler, (firstGapWords() + 2) * WORD_CYCLES);
+  run(writing.scheduler, (FIRST_GAP_WORDS + 2) * WORD_CYCLES);
   CHECK(SnapshotEntries::savedBy(writing.controller).at("transfer").number() == 4);
   writing.controller.loadData(START_BIT);
   writing.controller.loadData(0111);
