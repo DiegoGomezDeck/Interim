@@ -58,3 +58,37 @@ TEST_CASE("NovaInstruction carry of the function of an arithmetic instruction is
   CHECK(NovaInstruction::carryOfFunction(false, true));
   CHECK_FALSE(NovaInstruction::carryOfFunction(true, true));
 }
+
+TEST_CASE("NovaInstruction is an arithmetic instruction when IR[0] is 1 (manual 3.1)") {
+  CHECK(NovaInstruction::isArithmetic(0100000));
+  CHECK_FALSE(NovaInstruction::isArithmetic(0077777));
+}
+
+TEST_CASE("NovaInstruction names the source accumulator of an arithmetic instruction in IR[1-2] and the destination in IR[3-4] (manual 3.1)") {
+  const unsigned short source2Destination1 = 0144000;
+  const unsigned short source1Destination2 = 0130000;
+  CHECK(NovaInstruction::acs(source2Destination1) == 2);
+  CHECK(NovaInstruction::acd(source2Destination1) == 1);
+  CHECK(NovaInstruction::acs(source1Destination2) == 1);
+  CHECK(NovaInstruction::acd(source1Destination2) == 2);
+}
+
+TEST_CASE("NovaInstruction loads neither the destination accumulator nor CARRY when the no-load bit IR[12] is 1 (manual 3.1)") {
+  CHECK(NovaInstruction::isNoLoad(0100010));
+  CHECK_FALSE(NovaInstruction::isNoLoad(0177767));
+}
+
+TEST_CASE("NovaInstruction gives NEXT the complement of the shift field IR[8-9], 3-IR[8-9], for an arithmetic instruction (manual 2.7, ACSOURCE and IDISP)") {
+  const int            shifts           = 4;
+  const unsigned short irs[shifts]      = {0100000, 0100100, 0100200, 0100300};
+  const int            expected[shifts] = {3, 2, 1, 0};
+  for (int shift = 0; shift < shifts; shift++) {
+    CHECK(NovaInstruction::shComplement(irs[shift]) == expected[shift]);
+  }
+}
+
+TEST_CASE("NovaInstruction addresses the dispatch PROM with IR[1-7] (manual 2.7, IDISP)") {
+  CHECK(NovaInstruction::dispatchAddress(0077777) == 0177);
+  CHECK(NovaInstruction::dispatchAddress(0100377) == 0);
+  CHECK(NovaInstruction::dispatchAddress(0061000) == 0142);
+}

@@ -12,12 +12,6 @@
 const Word16Field EmulatorFunctions::BUS_0      = Word16Field(15, 1);
 const Word16Field EmulatorFunctions::BUS_5_TO_7 = Word16Field( 8, 3);
 const Word16Field EmulatorFunctions::BUS_15     = Word16Field( 0, 1);
-const Word16Field EmulatorFunctions::IR_0       = Word16Field(15, 1);
-const Word16Field EmulatorFunctions::IR_1_TO_2  = Word16Field(13, 2);
-const Word16Field EmulatorFunctions::IR_1_TO_7  = Word16Field( 8, 7);
-const Word16Field EmulatorFunctions::IR_3_TO_4  = Word16Field(11, 2);
-const Word16Field EmulatorFunctions::IR_8_TO_9  = Word16Field( 6, 2);
-const Word16Field EmulatorFunctions::IR_12      = Word16Field( 3, 1);
 
 EmulatorFunctions::EmulatorFunctions(SRegisterFunctions* sRegisters, const DispatchMemory* dispatch) :
   _sRegisters(sRegisters),
@@ -48,16 +42,16 @@ bool EmulatorFunctions::isEmulated(const MicroInstruction& instruction) const {
 
 int EmulatorFunctions::rsel(const MicroInstruction& instruction, const Registers& registers) const {
   if (decodesACSOURCE(instruction.f2())) {
-    return accumulator(instruction, IR_1_TO_2.extractFrom(registers.ir()));
+    return accumulator(instruction, NovaInstruction::acs(registers.ir()));
   }
   if (instruction.f2() == ACDEST || instruction.f2() == LOAD_DNS) {
-    return accumulator(instruction, IR_3_TO_4.extractFrom(registers.ir()));
+    return accumulator(instruction, NovaInstruction::acd(registers.ir()));
   }
   return instruction.rsel();
 }
 
-int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int irField) const {
-  return (instruction.rsel() & ~ACCUMULATOR_BITS) | (irField ^ ACCUMULATOR_BITS);
+int EmulatorFunctions::accumulator(const MicroInstruction& instruction, int number) const {
+  return (instruction.rsel() & ~ACCUMULATOR_BITS) | (number ^ ACCUMULATOR_BITS);
 }
 
 unsigned short EmulatorFunctions::executeBS(const MicroInstruction& instruction, Registers* loadableRegisters) {
@@ -114,7 +108,7 @@ void EmulatorFunctions::doNovelShifts(const MicroInstruction& instruction, Regis
   const unsigned short result  = _shifter.rotate(instruction.f1(), registers->l(), carryIn);
   const bool           carry   = _shifter.rotatedCarry(instruction.f1(), registers->l(), carryIn);
   registers->loadSKIP(NovaInstruction::skips(registers->ir(), result, carry));
-  if (!IR_12.isSetIn(registers->ir())) {
+  if (!NovaInstruction::isNoLoad(registers->ir())) {
     registers->loadR(rsel(instruction, *registers), result);
     registers->loadCARRY(carry);
   }
@@ -148,10 +142,10 @@ int EmulatorFunctions::modify(SpecialFunction2 f2, unsigned short bus, unsigned 
     return firstLevelDispatch(bus);
   }
   if (f2 == IDISP) {
-    return idisp(ir);
+    return dispatch(ir, IDISP_PAGE);
   }
   if (decodesACSOURCE(f2)) {
-    return acsource(ir);
+    return dispatch(ir, ACSOURCE_PAGE);
   }
   return AddressModifier::NONE;
 }
@@ -160,22 +154,11 @@ int EmulatorFunctions::firstLevelDispatch(unsigned short bus) const {
   return (BUS_0.isSetIn(bus) ? AddressModifier::NEXT_6 : AddressModifier::NONE) | BUS_5_TO_7.extractFrom(bus);
 }
 
-int EmulatorFunctions::idisp(unsigned short ir) const {
-  if (IR_0.isSetIn(ir)) {
-    return shComplement(ir);
+int EmulatorFunctions::dispatch(unsigned short ir, int page) const {
+  if (NovaInstruction::isArithmetic(ir)) {
+    return NovaInstruction::shComplement(ir);
   }
-  return _dispatch->read(IDISP_PAGE + IR_1_TO_7.extractFrom(ir));
-}
-
-int EmulatorFunctions::shComplement(unsigned short ir) const {
-  return SH_COMPLEMENT - IR_8_TO_9.extractFrom(ir);
-}
-
-int EmulatorFunctions::acsource(unsigned short ir) const {
-  if (IR_0.isSetIn(ir)) {
-    return shComplement(ir);
-  }
-  return _dispatch->read(IR_1_TO_7.extractFrom(ir));
+  return _dispatch->read(page + NovaInstruction::dispatchAddress(ir));
 }
 
 void EmulatorFunctions::executing() {
