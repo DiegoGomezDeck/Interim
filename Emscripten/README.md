@@ -359,6 +359,7 @@ problem shown under the grid, as a run's.
 
 ```
 http://127.0.0.1:8000/room.html?room=rooms/music-xmsmall.json
+http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
 http://127.0.0.1:8000/room.html?room=rooms/smalltalks.json
 http://127.0.0.1:8000/room.html?room=rooms/time-server.json
@@ -373,7 +374,9 @@ both FTP windows count its 2659 bytes. `time-server.json` puts the Mesa Alto Gat
 and `UseCurrent!` clicked in its TimeServer window (YELLOW on the gray background, menu Inactive), `SetTime` on station
 101 gets the date over the cable and its header's `Alto 0#101#` becomes `Alto 1#101#`. `network-maze-war.json` puts two
 Alto IIs on the games disk (the run `allgames`) on the cable, as stations 101 and 102, for a game of Maze War, with its
-steps in its description.
+steps in its description. `network-chat.json` puts two Alto IIs on the non-programmers' disk (the run `nonprog`) on the
+cable, for a conversation with Chat, `Chat/S/E` on station 102 and `Chat/E/N 102'#` on station 101 (the `'` quotes the
+`#`, a wildcard of the Executive).
 `music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside
 Smalltalk-76 on an Alto II XM;
 `smalltalks.json` puts Smalltalk-72's Animation System (`animation`) on an Alto I, Smalltalk-76 (`xmsmall`) on an
