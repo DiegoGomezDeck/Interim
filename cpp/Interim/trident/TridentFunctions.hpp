@@ -11,8 +11,7 @@
 
 class TridentFunctions : public TaskSpecificFunctions {
 private:
-  static const unsigned short ALL_ONES = 0177777;
-  static const int            NONE     = 0;
+  static const int NONE = 0;
 
   bool isEmulated(SpecialFunction1 f1) const;
 

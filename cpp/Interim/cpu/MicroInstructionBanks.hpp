@@ -14,8 +14,6 @@
 
 class MicroInstructionBanks {
 private:
-  static const unsigned short             ALL_ONES = 0177777;
-
   const MicroInstructionMemory* const     _rom0;
   const ControlRAM* const                 _ram;
   const ControlMemoryConfiguration* const _configuration;

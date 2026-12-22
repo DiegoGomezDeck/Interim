@@ -1,5 +1,7 @@
 #include "DiskFunctions.hpp"
 
+#include "words/Word16.hpp"
+
 
 DiskFunctions::DiskFunctions(DiskController* controller) :
   _controller(controller)
@@ -19,7 +21,7 @@ unsigned short DiskFunctions::executeBS(const MicroInstruction& instruction, Reg
 }
 
 unsigned short DiskFunctions::busAND(const MicroInstruction& instruction) {
-  return ALL_ONES;
+  return Word16::ALL_ONES;
 }
 
 int DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {

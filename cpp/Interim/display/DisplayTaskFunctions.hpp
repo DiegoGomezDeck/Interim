@@ -13,8 +13,6 @@
 
 class DisplayTaskFunctions : public TaskSpecificFunctions {
 private:
-  static const unsigned short ALL_ONES = 0177777;
-
   const Task _task;
 
 protected:

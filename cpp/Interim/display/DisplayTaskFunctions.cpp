@@ -1,6 +1,7 @@
 #include "DisplayTaskFunctions.hpp"
 
 #include "cpu/Bus.hpp"
+#include "words/Word16.hpp"
 
 
 DisplayTaskFunctions::DisplayTaskFunctions(DisplayController* controller, Task task) :
@@ -22,7 +23,7 @@ unsigned short DisplayTaskFunctions::executeBS(const MicroInstruction& instructi
 }
 
 unsigned short DisplayTaskFunctions::busAND(const MicroInstruction& instruction) {
-  return ALL_ONES;
+  return Word16::ALL_ONES;
 }
 
 int DisplayTaskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {

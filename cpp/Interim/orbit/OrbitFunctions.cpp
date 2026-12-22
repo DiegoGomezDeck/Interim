@@ -1,5 +1,7 @@
 #include "OrbitFunctions.hpp"
 
+#include "words/Word16.hpp"
+
 #include <stdexcept>
 
 
@@ -34,7 +36,7 @@ unsigned short OrbitFunctions::busAND(const MicroInstruction& instruction) {
   if (f1 == ORBITSTATUS) {
     return _orbit->status();
   }
-  return ALL_ONES;
+  return Word16::ALL_ONES;
 }
 
 int OrbitFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {

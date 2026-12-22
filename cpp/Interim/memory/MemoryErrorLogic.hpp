@@ -21,7 +21,6 @@ private:
   static const int            PARITY_ERROR_SHIFT = 9;
   static const int            PARITY_BIT_SHIFT   = 8;
   static const int            SYNDROME_SHIFT     = 2;
-  static const unsigned short ALL_ONES           = 0177777;
   static const unsigned short ERROR_CORRECTION   = 0000002;
   static const unsigned short SINGLE_BIT_WAKEUP  = 0000010;
   static const unsigned short DOUBLE_BIT_WAKEUP  = 0000004;

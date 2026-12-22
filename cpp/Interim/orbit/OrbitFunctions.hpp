@@ -12,7 +12,6 @@
 
 class OrbitFunctions : public TaskSpecificFunctions {
 private:
-  static const unsigned short   ALL_ONES     = 0177777;
   static const int              NONE         = 0;
   static const int              NEXT_7       = 4;
   static const SpecialFunction2 UNDECODED_F2 = SpecialFunction2::TASK_SPECIFIC_17;

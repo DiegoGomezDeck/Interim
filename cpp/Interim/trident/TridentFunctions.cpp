@@ -2,6 +2,7 @@
 
 #include "cpu/BusSource.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
+#include "words/Word16.hpp"
 
 #include <stdexcept>
 
@@ -38,7 +39,7 @@ unsigned short TridentFunctions::busAND(const MicroInstruction& instruction) {
   if (instruction.f2() == SpecialFunction2::LOAD_MD && instruction.bs() == BusSource::NONE) {
     return _controller->takeInput();
   }
-  return ALL_ONES;
+  return Word16::ALL_ONES;
 }
 
 int TridentFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {

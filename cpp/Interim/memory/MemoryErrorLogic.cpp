@@ -9,7 +9,7 @@ MemoryErrorLogic::MemoryErrorLogic() :
   _partWakeup(&_noPARTWakeup),
   _mear(0),
   _mesr(NO_ERROR),
-  _mecr(ALL_ONES),
+  _mecr(Word16::ALL_ONES),
   _tfirst(false),
   _testMode(false)
 {
@@ -88,7 +88,7 @@ void MemoryErrorLogic::write(int address, unsigned short word) {
 }
 
 void MemoryErrorLogic::bootstrap() {
-  _mecr = ALL_ONES;
+  _mecr = Word16::ALL_ONES;
 }
 
 unsigned int MemoryErrorLogic::corrected(unsigned int doubleWord, unsigned short checkBits) const {

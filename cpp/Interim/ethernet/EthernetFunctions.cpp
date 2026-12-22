@@ -1,5 +1,7 @@
 #include "EthernetFunctions.hpp"
 
+#include "words/Word16.hpp"
+
 
 EthernetFunctions::EthernetFunctions(EthernetController* controller) :
   _controller(controller)
@@ -25,7 +27,7 @@ unsigned short EthernetFunctions::busAND(const MicroInstruction& instruction) {
   if (instruction.f1() == EPFCT) {
     return _controller->status();
   }
-  return ALL_ONES;
+  return Word16::ALL_ONES;
 }
 
 int EthernetFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {

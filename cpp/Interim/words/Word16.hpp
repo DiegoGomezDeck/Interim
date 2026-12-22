@@ -9,6 +9,8 @@ public:
   static const int MODULUS  = 0x10000;
   static const int BITS     = 16;
 
+  static const unsigned short ALL_ONES = 0177777;
+
   static int bitOf(bool flag);
 
   static unsigned short fromInt(int value);
