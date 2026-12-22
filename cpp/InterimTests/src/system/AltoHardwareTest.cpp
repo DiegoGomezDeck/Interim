@@ -406,13 +406,12 @@ static void loadOrbitBoot(AltoHardware* alto, unsigned int orbitMicroInstruction
   alto->loadableRegisters().loadR(R_PRINTERS, printers);
 }
 
-TEST_CASE("AltoHardware connects an Orbit board on request: after a boot with RMR 77764B, as SprucePrintMC leaves it, the emulator's STARTF with AC0 4 wakes task 1, which runs in RAM0, a RAM-related task whose L<- loads M (manual 8.1 'at most two other tasks can be made RAM-related', 3.3 SIO, appendix C; Orbit guide 1.4)") {
+TEST_CASE("AltoHardware with an Orbit board: after a boot with RMR 77764B, as SprucePrintMC leaves it, the emulator's STARTF with AC0 4 wakes task 1, which runs in RAM0, a RAM-related task whose L<- loads M (manual 8.1 'at most two other tasks can be made RAM-related', 3.3 SIO, appendix C; Orbit guide 1.4)") {
   const unsigned short       word = 0123456;
   MicroInstructionMemoryFake microcode;
   storeOrbitBoot(&microcode);
   AltoHardwareRig rig(&microcode);
-  AltoHardware    alto = rig.alto();
-  alto.connectOrbit();
+  AltoHardware    alto = rig.altoWithOrbit();
   loadOrbitBoot(&alto, fromR(R_WORD) | LOAD_L_BIT | ORBIT_START_AT);
   alto.loadableRegisters().loadR(R_WORD, word);
   alto.run(ORBIT_START_CYCLES);
@@ -429,8 +428,7 @@ TEST_CASE("AltoHardware with an Orbit board lets the RAM board answer task 1's b
   MicroInstructionMemoryFake microcode;
   storeOrbitStart(&microcode, fromR(R_S) | BS_SLOCATION | LOAD_L_BIT | ORBIT_START_AT);
   AltoHardwareRig rig(&microcode);
-  AltoHardware    alto = rig.alto();
-  alto.connectOrbit();
+  AltoHardware    alto = rig.altoWithOrbit();
   alto.loadableRegisters().loadR(R_PRINTERS, printers);
   alto.loadableRegisters().loadS(bank, R_S, word);
   alto.run(ORBIT_WAKE_CYCLES);
@@ -775,11 +773,9 @@ TEST_CASE("AltoHardware registers every event it schedules, the Orbit's refresh 
   MicroInstructionMemoryFake microcode;
   storeOrbitStart(&microcode, fromR(R_WORD) | F2_ROS_COMMAND | ORBIT_START_AT);
   AltoHardwareRig savedRig(&microcode);
-  AltoHardware    saved    = savedRig.altoWithTrident();
+  AltoHardware    saved    = savedRig.altoWithTridentAndOrbit();
   AltoHardwareRig restoredRig(&microcode);
-  AltoHardware    restored = restoredRig.altoWithTrident();
-  saved.connectOrbit();
-  restored.connectOrbit();
+  AltoHardware    restored = restoredRig.altoWithTridentAndOrbit();
   saved.loadableRegisters().loadR(R_PRINTERS, printers);
   saved.loadableRegisters().loadR(R_WORD, printRequest);
   saved.run(savedCycles);

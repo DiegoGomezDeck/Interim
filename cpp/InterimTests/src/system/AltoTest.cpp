@@ -1,6 +1,5 @@
 #include "doctest.h"
 
-#include "cpu/TaskSpecificFunctions.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/PackGeometry.hpp"
 #include "display/FrameBuffer.hpp"
@@ -127,12 +126,12 @@ TEST_CASE("Alto connects a host interface to its Ethernet controller, which regi
   CHECK(hostInterface.hasReceiver());
 }
 
-TEST_CASE("Alto connects an Orbit board on request: the Orbit task gets its functions") {
-  const AltoRig                rig;
-  Alto                         alto         = rig.alto();
-  const TaskSpecificFunctions* withoutOrbit = alto.machine()->taskSpecificFunctions(Task::ORBIT);
-  alto.connectOrbit();
-  CHECK(alto.machine()->taskSpecificFunctions(Task::ORBIT) != withoutOrbit);
+TEST_CASE("Alto runs with the Orbit board only when it is given one") {
+  const AltoRig rig;
+  Alto          standard  = rig.alto();
+  Alto          withOrbit = rig.altoWithOrbit();
+  CHECK_FALSE(standard.machine()->hasOrbitBoard());
+  CHECK(withOrbit.machine()->hasOrbitBoard());
 }
 
 static const unsigned int F1_TASK       = 2u << 16;
@@ -166,8 +165,7 @@ TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is gi
   microcode.store(ksecBlockAt, F1_BLOCK | ksecTaskAt);
   microcode.store(ksecTaskAt, F1_TASK | ksecTaskAt);
   const AltoRig rig(microcode);
-  Alto          alto = rig.alto();
-  alto.connectOrbit();
+  Alto          alto = rig.altoWithOrbit();
   alto.connectPageSink(&sink);
   alto.machine()->loadableRegisters().loadR(5, printers);
   alto.machine()->loadableRegisters().loadR(6, printRequest);

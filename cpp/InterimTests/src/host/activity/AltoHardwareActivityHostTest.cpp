@@ -11,6 +11,7 @@
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
+#include "fakes/OrbitMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "fakes/TridentReadMicroInstructionMemoryFake.hpp"
@@ -156,6 +157,18 @@ TEST_CASE("AltoHardwareActivity counts the cycles of the tasks of the Trident bo
   alto.run(TRIDENT_START_CYCLES);
   CHECK(alto.processor().currentTask() == Task::TRIDENT_OUTPUT);
   CHECK(activity.taskCycles(Task::TRIDENT_OUTPUT) > 0);
+}
+
+TEST_CASE("AltoHardwareActivity counts the cycles of the task of the Orbit board: the emulator's STARTF with AC0 4 wakes task 1, which runs and is counted") {
+  const unsigned short                  printers = 4;
+  const OrbitMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                       rig(&microcode);
+  AltoHardware                          alto = rig.altoWithOrbit();
+  AltoHardwareActivity                  activity(&alto);
+  alto.loadableRegisters().loadR(STARTF_FROM_R5, printers);
+  alto.run(TRIDENT_START_CYCLES);
+  CHECK(alto.processor().currentTask() == Task::ORBIT);
+  CHECK(activity.taskCycles(Task::ORBIT) > 0);
 }
 
 TEST_CASE("AltoHardwareActivity shows the Trident tasks always on an Alto with the Trident board") {

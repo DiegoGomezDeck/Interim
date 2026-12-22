@@ -4,6 +4,7 @@
 #include "cpu/MicroInstructionMemory.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/OrbitBoard.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentBoard.hpp"
 #include "system/Alto.hpp"
@@ -17,8 +18,8 @@ private:
   const OneKRAMConfiguration _oneKRAM;
   const PROMImagesFake       _proms;
 
-  Alto alto(int hostAddress, bool tridentBoard) const {
-    return Alto(&_proms, &_altoIIXM, &_oneKRAM, hostAddress, tridentBoard);
+  Alto alto(int hostAddress, bool tridentBoard, bool orbitBoard) const {
+    return Alto(&_proms, &_altoIIXM, &_oneKRAM, hostAddress, tridentBoard, orbitBoard);
   }
 
 public:
@@ -48,11 +49,15 @@ public:
   }
 
   Alto altoOnHostAddress(int hostAddress) const {
-    return alto(hostAddress, TridentBoard::NONE);
+    return alto(hostAddress, TridentBoard::NONE, OrbitBoard::NONE);
   }
 
   Alto altoWithTrident() const {
-    return alto(AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED);
+    return alto(AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED, OrbitBoard::NONE);
+  }
+
+  Alto altoWithOrbit() const {
+    return alto(AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::CONNECTED);
   }
 
 };

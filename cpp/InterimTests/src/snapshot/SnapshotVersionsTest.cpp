@@ -3,6 +3,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
+#include "fakes/OrbitBoard.hpp"
 #include "fakes/TridentBoard.hpp"
 #include "snapshot/SnapshotEntries.hpp"
 #include "system/Alto.hpp"
@@ -29,7 +30,7 @@ public:
     _proms(AltoIIPROMImagesFake::running()),
     _system(),
     _controlRAM(),
-    alto(&_proms, &_system, &_controlRAM, hostAddress, TridentBoard::NONE)
+    alto(&_proms, &_system, &_controlRAM, hostAddress, TridentBoard::NONE, OrbitBoard::NONE)
   {
   }
 };

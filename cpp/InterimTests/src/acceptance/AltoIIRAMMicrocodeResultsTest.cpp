@@ -10,6 +10,7 @@
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
+#include "fakes/OrbitBoard.hpp"
 #include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
@@ -116,7 +117,7 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
   const int            cursorPixels = 51;
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile         pack(AltoIIDisks::path("games.dsk"));
-  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
   KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   RAMMicrocodeRun      run(*alto.machine(), keys, cycles);
   alto.loadPack(DiskUnit::DP0, &pack);
@@ -132,7 +133,7 @@ TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcod
   const int            cycles = 104000000;
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile         pack(AltoIIDisks::path("games.dsk"));
-  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE, OrbitBoard::NONE);
   KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
   RAMMicrocodeRun      run(*alto.machine(), keys, cycles);
   alto.loadPack(DiskUnit::DP0, &pack);

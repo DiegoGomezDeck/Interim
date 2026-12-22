@@ -7,7 +7,6 @@
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "microcode/Task.hpp"
-#include "orbit/OrbitFunctions.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 
@@ -61,20 +60,20 @@ TEST_CASE("RunSession of a run without Trident drives runs an Alto without the T
   CHECK_FALSE(running.session()->machine()->hasTridentBoard());
 }
 
-static bool isOrbitTaskOnTheOrbitBoard(const std::string& json) {
+static bool hasOrbitBoard(const std::string& json) {
   const PROMImagesFake proms = AltoIIPROMImagesFake::running();
   std::ostringstream   out;
   ConsoleSessionHost   host(out);
   RunSession           running(RunJSON::read("printed.json", json), &proms, RESTRICTED, &host);
-  return dynamic_cast<const OrbitFunctions*>(running.session()->machine()->taskSpecificFunctions(Task::ORBIT)) != NULL;
+  return running.session()->machine()->hasOrbitBoard();
 }
 
-TEST_CASE("RunSession of a run that prints runs an Alto with a Dover, whose Orbit board gives the Orbit task its functions") {
-  CHECK(isOrbitTaskOnTheOrbitBoard("{\"drive0\": null, \"printer\": \"dover\"}"));
+TEST_CASE("RunSession of a run that prints on the Dover runs an Alto with the Orbit board") {
+  CHECK(hasOrbitBoard("{\"drive0\": null, \"printer\": \"dover\"}"));
 }
 
-TEST_CASE("RunSession of a run that does not print runs an Alto with no Orbit board") {
-  CHECK_FALSE(isOrbitTaskOnTheOrbitBoard("{\"drive0\": null}"));
+TEST_CASE("RunSession of a run that does not print runs an Alto without the Orbit board") {
+  CHECK_FALSE(hasOrbitBoard("{\"drive0\": null}"));
 }
 
 TEST_CASE("RunSession reads the packs of the run's drives from the restricted resources, and says which it cannot read") {

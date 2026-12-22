@@ -48,7 +48,7 @@ MPC and the Nova PC, the read, write and seek lights of each drive and where its
 ## Printer
 
 A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover
-(`InterimSession::connectDover`, which its `RunSession` calls), and the right panel a strip of 200 points at its bottom (`RightPanelLayout`) for the
+(`RunSession` gives its `InterimSession` the board), and the right panel a strip of 200 points at its bottom (`RightPanelLayout`) for the
 `PrintTrayView`: a thumbnail of each sheet printed, stood up as it comes out of the Dover (`PrintedPageImage`, 1-bit
 gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.

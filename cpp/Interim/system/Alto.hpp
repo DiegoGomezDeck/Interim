@@ -35,7 +35,7 @@ private:
   AltoHardware              _machine;
 
 public:
-  Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, bool tridentBoard);
+  Alto(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, bool tridentBoard, bool orbitBoard);
 
   ~Alto();
 
@@ -52,8 +52,6 @@ public:
   void connectTransceiver(EthernetTransceiver* transceiver);
 
   void connectAudioSink(AudioSink* sink);
-
-  void connectOrbit();
 
   void connectPageSink(PageSink* pageSink);
 

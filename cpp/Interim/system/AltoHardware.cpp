@@ -3,7 +3,7 @@
 #include "microcode/Task.hpp"
 
 
-AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, bool tridentBoard) :
+AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, bool tridentBoard, bool orbitBoard) :
   _mainMemory(mainMemory),
   _processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch),
   _partFunctions(_processor.priorityEncoder()),
@@ -30,11 +30,15 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _orbitController(&_scheduler, _processor.priorityEncoder(), &_rosAdapter),
   _orbitFunctions(&_orbitController),
   _events(),
-  _tridentBoard(tridentBoard)
+  _tridentBoard(tridentBoard),
+  _orbitBoard(orbitBoard)
 {
   connectDevices();
   if (_tridentBoard) {
     connectTridentBoard();
+  }
+  if (_orbitBoard) {
+    connectOrbitBoard();
   }
 }
 
@@ -69,6 +73,13 @@ void AltoHardware::connectTridentBoard() {
   _tridentController.reset();
 }
 
+void AltoHardware::connectOrbitBoard() {
+  _processor.connectRAMRelated(Task::ORBIT, &_orbitFunctions);
+  _processor.connectSIOBoard(&_orbitController);
+  _rosAdapter.connect(_orbitController.eip());
+  _orbitController.reset();
+}
+
 const Processor& AltoHardware::processor() const {
   return _processor;
 }
@@ -97,15 +108,12 @@ bool AltoHardware::hasTridentBoard() const {
   return _tridentBoard;
 }
 
-void AltoHardware::loadTridentPack(int drive, DiskPack* pack) {
-  _tridentController.loadPack(drive, pack);
+bool AltoHardware::hasOrbitBoard() const {
+  return _orbitBoard;
 }
 
-void AltoHardware::connectOrbit() {
-  _processor.connectRAMRelated(Task::ORBIT, &_orbitFunctions);
-  _processor.connectSIOBoard(&_orbitController);
-  _rosAdapter.connect(_orbitController.eip());
-  _orbitController.reset();
+void AltoHardware::loadTridentPack(int drive, DiskPack* pack) {
+  _tridentController.loadPack(drive, pack);
 }
 
 void AltoHardware::connectPageSink(PageSink* pageSink) {

@@ -6,6 +6,7 @@
 #include "cpu/PROMImages.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/PackGeometry.hpp"
+#include "fakes/OrbitBoard.hpp"
 #include "fakes/TridentBoard.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
@@ -104,7 +105,7 @@ TEST_CASE("InterimSession built with a Trident board loads a pack into its drive
   TridentPackFile               blank(PackGeometry::T80);
   const size_t                  blankBytes = blank.heldBytes();
   SilentSessionHost             host;
-  InterimSession                session(&proms, &altoIIXM, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED, &host);
+  InterimSession                session(&proms, &altoIIXM, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::CONNECTED, OrbitBoard::NONE, &host);
   size_t                        nextPasted = 0;
   session.loadPack(DiskUnit::DP0, &ifs);
   session.loadTridentPack(0, &blank);

@@ -1,5 +1,7 @@
 #include "AltoSystemRig.hpp"
 
+#include "fakes/OrbitBoard.hpp"
+
 
 AltoSystemRig::AltoSystemRig(const AltoSystem* system, bool tridentBoard) :
   _oneKRAM(),
@@ -7,7 +9,7 @@ AltoSystemRig::AltoSystemRig(const AltoSystem* system, bool tridentBoard) :
   _devices(system->newInputDevices()),
   _dac(_devices.get()),
   _mainMemory(system->newMainMemory(&_dac)),
-  _machine(_roms.microcode(), _roms.constants(), _mainMemory.get(), &system->systemType(), &_oneKRAM, _roms.dispatch(), AltoHardware::DEFAULT_HOST_ADDRESS, tridentBoard)
+  _machine(_roms.microcode(), _roms.constants(), _mainMemory.get(), &system->systemType(), &_oneKRAM, _roms.dispatch(), AltoHardware::DEFAULT_HOST_ADDRESS, tridentBoard, OrbitBoard::NONE)
 {
   _machine.connectMouse(_devices->mouse());
 }

@@ -85,7 +85,7 @@ TEST_CASE("Every web run that boots a Diablo 44 pack, alto-boots, diablo44-blank
     const ROMFolderPROMs          proms(restrictedFolder() + "/contralto2/ROM", system.promFolder());
     DiskPackFile                  pack0(run.drive0In(restrictedFolder()));
     std::unique_ptr<DiskPackFile> pack1(run.drive1().empty() ? nullptr : new DiskPackFile(run.drive1In(restrictedFolder())));
-    Alto                          alto(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard());
+    Alto                          alto(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard(), run.printsOnDover());
     alto.loadPack(DiskUnit::DP0, &pack0);
     if (pack1) {
       alto.loadPack(DiskUnit::DP1, pack1.get());

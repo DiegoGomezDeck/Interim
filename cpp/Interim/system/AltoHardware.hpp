@@ -79,15 +79,18 @@ private:
   OrbitFunctions            _orbitFunctions;
   ScheduledEvents           _events;
   const bool                _tridentBoard;
+  const bool                _orbitBoard;
 
   void connectDevices();
 
   void connectTridentBoard();
 
+  void connectOrbitBoard();
+
 public:
   static const int DEFAULT_HOST_ADDRESS = 042;
 
-  AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, bool tridentBoard);
+  AltoHardware(const MicroInstructionMemory* microInstructionMemory, const ConstantMemory* constantMemory, MainMemory* mainMemory, const SystemType* systemType, const ControlMemoryConfiguration* controlMemory, const DispatchMemory* dispatch, int hostAddress, bool tridentBoard, bool orbitBoard);
 
   const Processor& processor() const;
 
@@ -103,9 +106,9 @@ public:
 
   bool hasTridentBoard() const;
 
-  void loadTridentPack(int drive, DiskPack* pack);
+  bool hasOrbitBoard() const;
 
-  void connectOrbit();
+  void loadTridentPack(int drive, DiskPack* pack);
 
   void connectPageSink(PageSink* pageSink);
 
