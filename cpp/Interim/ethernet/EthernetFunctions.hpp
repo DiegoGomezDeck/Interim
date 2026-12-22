@@ -12,9 +12,6 @@
 
 class EthernetFunctions : public TaskSpecificFunctions {
 private:
-  static const int NONE        = 0;
-  static const int NEXT_7      = 4;
-  static const int NEXT_6      = 010;
   static const int IOCMD_SHIFT = 2;
 
   EthernetController* const _controller;

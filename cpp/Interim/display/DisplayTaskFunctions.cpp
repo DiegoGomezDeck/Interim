@@ -1,5 +1,6 @@
 #include "DisplayTaskFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "cpu/Bus.hpp"
 #include "words/Word16.hpp"
 
@@ -27,11 +28,11 @@ unsigned short DisplayTaskFunctions::busAND(const MicroInstruction& instruction)
 }
 
 int DisplayTaskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  return NO_MODIFIER;
+  return AddressModifier::NONE;
 }
 
 int DisplayTaskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
-  return definesF2(instruction.f2()) ? executeDefinedF2(instruction, bus) : NO_MODIFIER;
+  return definesF2(instruction.f2()) ? executeDefinedF2(instruction, bus) : AddressModifier::NONE;
 }
 
 bool DisplayTaskFunctions::replacesLoadR(const MicroInstruction& instruction) const {
@@ -53,5 +54,5 @@ void DisplayTaskFunctions::removeWakeup() {
 }
 
 int DisplayTaskFunctions::condition(bool flag) const {
-  return flag ? ONE : NO_MODIFIER;
+  return flag ? ONE : AddressModifier::NONE;
 }

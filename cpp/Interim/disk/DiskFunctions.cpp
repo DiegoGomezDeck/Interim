@@ -1,5 +1,6 @@
 #include "DiskFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "words/Word16.hpp"
 
 
@@ -40,7 +41,7 @@ int DiskFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   } else if (f1 == STROBE) {
     _controller->strobe();
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 int DiskFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
@@ -53,7 +54,7 @@ bool DiskFunctions::replacesLoadR(const MicroInstruction& instruction) const {
 
 int DiskFunctions::diskCondition(SpecialFunction2 f2) const {
   if (f2 == INIT) {
-    return NONE;
+    return AddressModifier::NONE;
   }
   if (f2 == RWC) {
     return _controller->rwc();
@@ -73,11 +74,11 @@ int DiskFunctions::diskCondition(SpecialFunction2 f2) const {
   if (f2 == STROBON) {
     return condition(_controller->strobon());
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 int DiskFunctions::condition(bool flag) const {
-  return flag ? ONE : NONE;
+  return flag ? ONE : AddressModifier::NONE;
 }
 
 void DiskFunctions::executing() {

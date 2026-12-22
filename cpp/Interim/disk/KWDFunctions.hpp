@@ -8,7 +8,6 @@
 class KWDFunctions : public DiskFunctions {
 private:
   static const int INIT_MODIFIER = 037;
-  static const int NO_MODIFIER   = 0;
 
 protected:
   int initModifier() const;

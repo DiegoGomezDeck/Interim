@@ -16,8 +16,7 @@ private:
   const Task _task;
 
 protected:
-  static const int NO_MODIFIER = 0;
-  static const int ONE         = 1;
+  static const int ONE = 1;
 
   DisplayController* const _controller;
 

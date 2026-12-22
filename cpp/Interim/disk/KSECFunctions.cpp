@@ -1,5 +1,7 @@
 #include "KSECFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
+
 
 KSECFunctions::KSECFunctions(DiskController* controller) :
   DiskFunctions(controller)
@@ -7,7 +9,7 @@ KSECFunctions::KSECFunctions(DiskController* controller) :
 }
 
 int KSECFunctions::initModifier() const {
-  return NO_MODIFIER;
+  return AddressModifier::NONE;
 }
 
 void KSECFunctions::block() {

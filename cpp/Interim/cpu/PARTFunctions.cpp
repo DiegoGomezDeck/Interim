@@ -1,5 +1,6 @@
 #include "PARTFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "cpu/Bus.hpp"
 #include "microcode/Task.hpp"
 
@@ -26,11 +27,11 @@ unsigned short PARTFunctions::busAND(const MicroInstruction& instruction) {
 }
 
 int PARTFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  return NO_MODIFIER;
+  return AddressModifier::NONE;
 }
 
 int PARTFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
-  return NO_MODIFIER;
+  return AddressModifier::NONE;
 }
 
 bool PARTFunctions::replacesLoadR(const MicroInstruction& instruction) const {

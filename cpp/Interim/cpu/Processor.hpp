@@ -43,7 +43,6 @@ class Processor {
 private:
   static const BusSource FIRST_MASKED_SOURCE = BusSource::TASK_SPECIFIC_4;
   static const int       RESET_CYCLES        = PriorityEncoder::TASK_COUNT;
-  static const int       NO_MODIFIER         = 0;
 
   ControlRAM                          _controlRAM;
   MicroInstructionBanks               _microInstructionBanks;

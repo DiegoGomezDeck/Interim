@@ -1,5 +1,6 @@
 #include "EthernetFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "words/Word16.hpp"
 
 
@@ -36,7 +37,7 @@ int EthernetFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   } else if (f1 == EWFCT) {
     _controller->enableCountdownWakeup();
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 int EthernetFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
@@ -52,15 +53,15 @@ int EthernetFunctions::executeF2(const MicroInstruction& instruction, unsigned s
   } else if (f2 == EBFCT) {
     return ebfct();
   } else if (f2 == ECBFCT) {
-    return _controller->fifoEmpty() ? NONE : NEXT_7;
+    return _controller->fifoEmpty() ? AddressModifier::NONE : AddressModifier::NEXT_7;
   } else if (f2 == EISFCT) {
     _controller->startInput();
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 int EthernetFunctions::ebfct() const {
-  return (_controller->post() ? NEXT_7 : NONE) | (_controller->collision() ? NEXT_6 : NONE);
+  return (_controller->post() ? AddressModifier::NEXT_7 : AddressModifier::NONE) | (_controller->collision() ? AddressModifier::NEXT_6 : AddressModifier::NONE);
 }
 
 bool EthernetFunctions::replacesLoadR(const MicroInstruction& instruction) const {

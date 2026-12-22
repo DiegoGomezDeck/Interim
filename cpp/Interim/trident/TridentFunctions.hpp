@@ -11,8 +11,6 @@
 
 class TridentFunctions : public TaskSpecificFunctions {
 private:
-  static const int NONE = 0;
-
   bool isEmulated(SpecialFunction1 f1) const;
 
   bool isEmulated(SpecialFunction2 f2) const;

@@ -1,5 +1,6 @@
 #include "NoDeviceFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "cpu/Bus.hpp"
 
 
@@ -20,11 +21,11 @@ unsigned short NoDeviceFunctions::busAND(const MicroInstruction& instruction) {
 }
 
 int NoDeviceFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
-  return NO_MODIFIER;
+  return AddressModifier::NONE;
 }
 
 int NoDeviceFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
-  return NO_MODIFIER;
+  return AddressModifier::NONE;
 }
 
 bool NoDeviceFunctions::replacesLoadR(const MicroInstruction& instruction) const {

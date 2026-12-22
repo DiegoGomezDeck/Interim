@@ -293,14 +293,14 @@ void Processor::completeSWMODE(Task task) {
 int Processor::executeF1(const MicroInstruction& instruction, unsigned short busWord, unsigned short aluWord, Task task) {
   if (usesRAMRelatedFunctions(task) && RAMRelatedFunctions::isRAMRelated(instruction.f1())) {
     _ramRelatedFunctions.executeF1(instruction.f1(), aluWord);
-    return NO_MODIFIER;
+    return AddressModifier::NONE;
   }
   return executeTaskSpecificF1(instruction, busWord, task);
 }
 
 int Processor::executeTaskSpecificF1(const MicroInstruction& instruction, unsigned short busWord, Task task) {
   if (!instruction.hasTaskSpecificF1()) {
-    return NO_MODIFIER;
+    return AddressModifier::NONE;
   }
   return taskSpecificFunctions(task)->executeF1(instruction.f1(), busWord);
 }

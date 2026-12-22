@@ -1,5 +1,6 @@
 #include "TridentFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "cpu/BusSource.hpp"
 #include "cpu/RAMRelatedFunctions.hpp"
 #include "words/Word16.hpp"
@@ -63,7 +64,7 @@ int TridentFunctions::executeF2(const MicroInstruction& instruction, unsigned sh
   if (f2 == EMPTY) {
     _controller->waitForEmpty();
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 bool TridentFunctions::replacesLoadR(const MicroInstruction& instruction) const {

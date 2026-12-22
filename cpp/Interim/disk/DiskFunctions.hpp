@@ -12,8 +12,7 @@
 
 class DiskFunctions : public TaskSpecificFunctions {
 private:
-  static const int NONE = 0;
-  static const int ONE  = 1;
+  static const int ONE = 1;
 
   int condition(bool flag) const;
 

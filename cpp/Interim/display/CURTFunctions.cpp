@@ -1,5 +1,6 @@
 #include "CURTFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "microcode/Task.hpp"
 
 
@@ -18,7 +19,7 @@ int CURTFunctions::executeDefinedF2(const MicroInstruction& instruction, unsigne
   } else {
     _controller->loadCSR(bus);
   }
-  return NO_MODIFIER;
+  return AddressModifier::NONE;
 }
 
 void CURTFunctions::block() {

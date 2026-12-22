@@ -1,5 +1,6 @@
 #include "EmulatorFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "cpu/Bus.hpp"
 #include "cpu/NovaInstruction.hpp"
 #include "microcode/Task.hpp"
@@ -74,7 +75,7 @@ int EmulatorFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   if (f1 == STARTF) {
     startf(bus);
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 void EmulatorFunctions::startf(unsigned short bus) {
@@ -152,11 +153,11 @@ int EmulatorFunctions::modify(SpecialFunction2 f2, unsigned short bus, unsigned 
   if (decodesACSOURCE(f2)) {
     return acsource(ir);
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 int EmulatorFunctions::firstLevelDispatch(unsigned short bus) const {
-  return (BUS_0.isSetIn(bus) ? NEXT_6 : NONE) | BUS_5_TO_7.extractFrom(bus);
+  return (BUS_0.isSetIn(bus) ? AddressModifier::NEXT_6 : AddressModifier::NONE) | BUS_5_TO_7.extractFrom(bus);
 }
 
 int EmulatorFunctions::idisp(unsigned short ir) const {

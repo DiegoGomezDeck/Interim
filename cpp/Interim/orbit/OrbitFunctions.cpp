@@ -1,5 +1,6 @@
 #include "OrbitFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "words/Word16.hpp"
 
 #include <stdexcept>
@@ -41,9 +42,9 @@ unsigned short OrbitFunctions::busAND(const MicroInstruction& instruction) {
 
 int OrbitFunctions::executeF1(SpecialFunction1 f1, unsigned short bus) {
   if (f1 == ORBITSTATUS && !_orbit->iacs()) {
-    return NEXT_7;
+    return AddressModifier::NEXT_7;
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 int OrbitFunctions::executeF2(const MicroInstruction& instruction, unsigned short bus, Registers* loadableRegisters) {
@@ -54,7 +55,7 @@ int OrbitFunctions::executeF2(const MicroInstruction& instruction, unsigned shor
     _orbit->xy(bus);
   } else if (f2 == ORBITHEIGHT) {
     _orbit->height(bus);
-    return _orbit->refresh() ? NEXT_7 : NONE;
+    return _orbit->refresh() ? AddressModifier::NEXT_7 : AddressModifier::NONE;
   } else if (f2 == ORBITFONT) {
     _orbit->fontData(bus);
   } else if (f2 == ORBITINK) {
@@ -64,7 +65,7 @@ int OrbitFunctions::executeF2(const MicroInstruction& instruction, unsigned shor
   } else if (f2 == ORBITROSCMD) {
     _orbit->rosCommand(bus);
   }
-  return NONE;
+  return AddressModifier::NONE;
 }
 
 bool OrbitFunctions::replacesLoadR(const MicroInstruction& instruction) const {

@@ -1,5 +1,7 @@
 #include "KWDFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
+
 
 KWDFunctions::KWDFunctions(DiskController* controller) :
   DiskFunctions(controller)
@@ -7,7 +9,7 @@ KWDFunctions::KWDFunctions(DiskController* controller) :
 }
 
 int KWDFunctions::initModifier() const {
-  return _controller->wdinit() ? INIT_MODIFIER : NO_MODIFIER;
+  return _controller->wdinit() ? INIT_MODIFIER : AddressModifier::NONE;
 }
 
 void KWDFunctions::block() {

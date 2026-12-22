@@ -6,9 +6,6 @@
 
 
 class KSECFunctions : public DiskFunctions {
-private:
-  static const int NO_MODIFIER = 0;
-
 protected:
   int initModifier() const;
 

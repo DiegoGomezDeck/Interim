@@ -1,5 +1,6 @@
 #include "DWTFunctions.hpp"
 
+#include "cpu/AddressModifier.hpp"
 #include "microcode/Task.hpp"
 
 
@@ -14,7 +15,7 @@ bool DWTFunctions::definesF2(SpecialFunction2 f2) const {
 
 int DWTFunctions::executeDefinedF2(const MicroInstruction& instruction, unsigned short bus) {
   _controller->loadDDR(bus);
-  return NO_MODIFIER;
+  return AddressModifier::NONE;
 }
 
 void DWTFunctions::block() {

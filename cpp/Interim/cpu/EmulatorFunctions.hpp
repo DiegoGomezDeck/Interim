@@ -21,8 +21,6 @@
 class EmulatorFunctions : public TaskSpecificFunctions {
 private:
   static const int              ACCUMULATOR_BITS  = 3;
-  static const int              NONE              = 0;
-  static const int              NEXT_6            = 010;
   static const int              IDISP_PAGE        = 0200;
   static const int              SH_COMPLEMENT     = 3;
   static const unsigned short   SOFTWARE_BOOT     = 0100000;
