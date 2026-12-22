@@ -1,5 +1,6 @@
 #include "LauncherRooms_Emscripten.hpp"
 
+#include "BackgroundObject_Emscripten.hpp"
 #include "Room.hpp"
 #include "room/RoomText.hpp"
 
@@ -47,6 +48,7 @@ val LauncherRooms_Emscripten::roomOf(int index) const {
   shown.set("name", room.name());
   shown.set("description", room.description());
   shown.set("details", details);
+  BackgroundObject_Emscripten::addTo(&shown, room.background());
   return shown;
 }
 

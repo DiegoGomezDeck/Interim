@@ -121,15 +121,15 @@
         link.title      = description ? run.name + "\n" + description.textContent : run.name;
         body.append(details(run));
         card.append(thumbnail(saved.includes(run.screenshot) ? run.screenshot : null), body);
-        if (run.hasBackgroundColor) {
-          paint(card, run);
-        }
+        paint(card, run);
         return card;
       }
 
-      function paint(card, run) {
-        card.style.backgroundColor = run.backgroundColor;
-        card.classList.toggle("onLight", run.onLightBackground);
+      function paint(card, shown) {
+        if (shown.hasBackgroundColor) {
+          card.style.backgroundColor = shown.backgroundColor;
+          card.classList.toggle("onLight", shown.onLightBackground);
+        }
       }
 
       function roomCard(room) {
@@ -149,6 +149,7 @@
         list.append.apply(list, room.details.map(detail));
         body.append(list);
         card.append(frame, body);
+        paint(card, room);
         return card;
       }
 

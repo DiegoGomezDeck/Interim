@@ -74,6 +74,8 @@ private:
 
   void testLauncherShowsTheBackgroundColorOfARunOnItsCard(Report& report) const;
 
+  void testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report& report) const;
+
   void testLauncherShowsEveryRunWhenNoneIsFeatured(Report& report) const;
 
   void testLauncherSaysWhatIsWrongWithAFeatured(Report& report) const;
