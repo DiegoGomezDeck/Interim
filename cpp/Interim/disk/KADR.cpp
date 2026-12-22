@@ -47,7 +47,7 @@ void KADR::increcno() {
 }
 
 bool KADR::hasRecord() const {
-  return _record < RECORDS;
+  return _record <= (int) DiskRecord::DATA;
 }
 
 DiskRecord KADR::record() const {

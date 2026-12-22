@@ -19,7 +19,6 @@ private:
   static const int            RWC_CHECK    = 2;
   static const int            RWC_WRITE    = 3;
   static const int            RECORD_SHIFT = 2;
-  static const int            RECORDS      = 3;
   static const int            NEXT_08      = 2;
   static const int            NEXT_09      = 1;
 

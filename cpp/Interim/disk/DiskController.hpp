@@ -42,7 +42,6 @@ private:
   static const unsigned short S_12_14_15          = 013;
   static const unsigned short FATAL_ERRORS        = SEEKFAIL | NOTRDY | DATALATE;
   static const unsigned short ERROR_LATCHES       = SEEKFAIL | NOTRDY | DATALATE | CHSM;
-  static const unsigned short SYNC_WORD           = 1;
 
   static const Word16Field A_14;
   static const Word16Field A_15;

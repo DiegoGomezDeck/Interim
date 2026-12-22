@@ -6,8 +6,7 @@
 
 
 DiabloDrive::DiabloDrive() :
-  _model31(),
-  _model44(),
+  _model(&DiabloModel::MODEL_31),
   _pack(NULL),
   _cylinder(0),
   _destinationCylinder(0),
@@ -59,6 +58,7 @@ long long DiabloDrive::squareRoot(long long number) {
 void DiabloDrive::loadPack(DiskPack* pack) {
   commitSector();
   _pack     = pack;
+  _model    = modelFor(pack);
   _cylinder = 0;
   _head     = 0;
   _sector   = 0;
@@ -77,11 +77,12 @@ bool DiabloDrive::isOnPack() const {
   return _cylinder < cylinders();
 }
 
+const DiabloModel* DiabloDrive::modelFor(const DiskPack* pack) {
+  return pack != NULL && pack->geometry().cylinders() > DiabloModel::MODEL_31.cylinders() ? &DiabloModel::MODEL_44 : &DiabloModel::MODEL_31;
+}
+
 const DiabloModel& DiabloDrive::model() const {
-  if (isLoaded() && cylinders() > DIABLO_31_CYLINDERS) {
-    return _model44;
-  }
-  return _model31;
+  return *_model;
 }
 
 int DiabloDrive::cylinder() const {

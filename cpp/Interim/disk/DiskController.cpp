@@ -355,9 +355,9 @@ void DiskController::transferWord() {
       _inputData = word;
     }
   }
-  if (!_kadr.isWrite() && !_wffo && word == SYNC_WORD) {
+  if (!_kadr.isWrite() && !_wffo && word == DiabloDrive::SYNC_WORD) {
     _bitCounterEnabled = true;
-  } else if (_kadr.isWrite() && _wffo && _kdata == SYNC_WORD && !_syncWordWritten) {
+  } else if (_kadr.isWrite() && _wffo && _kdata == DiabloDrive::SYNC_WORD && !_syncWordWritten) {
     startRecordWrite();
   }
 }

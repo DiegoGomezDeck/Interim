@@ -4,16 +4,31 @@
 
 class DiabloModel {
 public:
-  virtual ~DiabloModel() {
-  }
+  static const int         MODEL_44_WORD_TIMES = 359;
+  static const DiabloModel MODEL_31;
+  static const DiabloModel MODEL_44;
 
-  virtual long long sectorNanoseconds() const = 0;
+private:
+  static const int       MODEL_31_WORD_TIMES         = 347;
+  static const int       MODEL_31_CYLINDERS          = 203;
+  static const int       MODEL_44_CYLINDERS          = 406;
+  static const long long MODEL_31_SECTOR_NANOSECONDS = 3333333;
+  static const long long MODEL_44_SECTOR_NANOSECONDS = 2083333;
+  static const long long MODEL_31_WORD_NANOSECONDS   = MODEL_31_SECTOR_NANOSECONDS / MODEL_31_WORD_TIMES;
+  static const long long MODEL_44_WORD_NANOSECONDS   = 5800;
 
-  virtual long long wordNanoseconds() const = 0;
+  const int       _cylinders;
+  const long long _sectorNanoseconds;
+  const long long _wordNanoseconds;
 
-  virtual int wordTimes() const = 0;
+public:
+  DiabloModel(int cylinders, long long sectorNanoseconds, long long wordNanoseconds);
 
-  virtual int cylinders() const = 0;
+  int cylinders() const;
+
+  long long sectorNanoseconds() const;
+
+  long long wordNanoseconds() const;
 
 };
 
