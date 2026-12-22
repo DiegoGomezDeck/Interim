@@ -257,40 +257,39 @@ serveWasm() {
 }
 
 applyPatches() {
-   local mbox="${1:-}" javaCommitMessage="${2:-}"
-   if [ -z "${mbox}" ] || [ -z "${javaCommitMessage}" ]; then
-      echo "Usage: ./apply-patches.sh tmp/<name>.mbox \"<commit message for the regenerated Java SDK>\""
+   local mbox="${1:-}"
+   if [ -z "${mbox}" ]; then
+      echo "Usage: ./apply-patches.sh tmp/<name>.mbox"
       return 1
    fi
    local stepSummary="" status=0
-   timedStep "all steps" landPatches "${mbox}" "${javaCommitMessage}" || status=$?
+   timedStep "all steps" landPatches "${mbox}" || status=$?
    printf '%s' "${stepSummary}"
    return "${status}"
 }
 
 landPatches() {
-   local mbox="$1" javaCommitMessage="$2"
+   local mbox="$1"
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
    local commitBeforeThePatches changedFiles
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" applyMboxInAWorktree "${mbox}" \
       && changedFiles="$(git -C "${ROOT}" diff --name-only "${commitBeforeThePatches}" HEAD)" \
-      && checkUnlessVerified "${changedFiles}" "${javaCommitMessage}" \
+      && checkUnlessVerified "${changedFiles}" \
       && timedStep "git push" git -C "${ROOT}" push
 }
 
 checkUnlessVerified() {
    if isVerified "$(currentTree)"; then
-      echo "This tree already passed every check on this computer: the tests and the Java SDK are skipped."
+      echo "This tree already passed every check on this computer: the tests are skipped."
       buildWasmIfChanged "$1"
    else
-      runChecksOfChanges "$1" "$2" && recordVerifiedTree
+      runChecksOfChanges "$1" && recordVerifiedTree
    fi
 }
 
 runChecksOfChanges() {
    testToolsAndReleaseIfChanged "$1" \
-      && regenerateJavaIfChanged "$1" "$2" \
       && testWasmIfChanged "$1"
 }
 
@@ -442,16 +441,6 @@ testReleaseIfChanged() {
    fi
 }
 
-regenerateJavaIfChanged() {
-   if changesAny "$1" cpp/Interim/ cpp/InterimShared/ java/; then
-      timedStep "Java conversion" convertToJava \
-         && timedStep "Java compile" compileJava \
-         && timedStep "Java SDK commit" commitRegeneratedJava "$2"
-   else
-      echo "No change in cpp/Interim/, cpp/InterimShared/ nor java/: the Java SDK is not regenerated."
-   fi
-}
-
 buildWasmIfChanged() {
    if changesWasm "$1"; then
       timedStep "wasm build" buildWasm
@@ -485,7 +474,7 @@ changesAny() {
 updateJavaSdk() {
    convertToJava \
       && compileJava \
-      && commitRegeneratedJava "Regenerate the Java SDK" \
+      && commitRegeneratedJava \
       && git -C "${ROOT}" push
 }
 
@@ -494,7 +483,7 @@ commitRegeneratedJava() {
    if git -C "${ROOT}" diff --cached --quiet -- java; then
       echo "The Java SDK did not change: no commit for it."
    else
-      retryWhileIndexIsLocked git -C "${ROOT}" commit -m "$1"
+      retryWhileIndexIsLocked git -C "${ROOT}" commit -m "Regenerate the Java SDK"
    fi
 }
 

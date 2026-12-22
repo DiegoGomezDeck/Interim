@@ -58,7 +58,7 @@ installFakeJavac
 
 status="$(JAVAC_STATUS=1 runCompileJava)"
 [ "${status}" -ne 0 ] && passed=yes || passed=no
-report "${passed}" "compileJava fails when javac fails, so applyPatches stops before it commits and pushes the Java SDK" "status ${status}: $(cat "${FAKES}/output")"
+report "${passed}" "compileJava fails when javac fails, so updateJavaSdk stops before it commits and pushes the Java SDK" "status ${status}: $(cat "${FAKES}/output")"
 
 ! grep -q "Java SDK compiled" "${FAKES}/output" && passed=yes || passed=no
 report "${passed}" "compileJava does not say the Java SDK compiled when javac fails" "$(cat "${FAKES}/output")"

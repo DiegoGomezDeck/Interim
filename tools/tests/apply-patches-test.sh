@@ -41,9 +41,6 @@ echo "git \$*" >> "${RECORDED_COMMANDS}"
 if [ "git \$*" == "\${FAILING_STEP:-}" ]; then
    exit 1
 fi
-if [ "\$3" == "diff" ]; then
-   exit "\${JAVA_CHANGED_STATUS:-1}"
-fi
 SCRIPT
    chmod +x "${FAKES}/bin/git"
 }
@@ -100,8 +97,6 @@ runApplyPatches() {
       source "${TESTS_HOME}/../tasks.sh"
       runToolsTests() { meetTheOtherTests tools release; recordingStep runToolsTests "$@"; }
       runTests() { meetTheOtherTests release tools; recordingStep runTests "$@"; }
-      convertToJava() { recordingStep convertToJava "$@"; }
-      compileJava() { recordingStep compileJava "$@"; }
       buildWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" buildWasm "$@"; }
       testWasm() { recordingStep "CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-}" testWasm "$@"; }
       applyPatches "$@"
@@ -148,60 +143,35 @@ installRecordingGit
 installFakeClock
 installFakeTemporaryDirectory
 
-USAGE="Usage: ./apply-patches.sh tmp/<name>.mbox \"<commit message for the regenerated Java SDK>\""
+USAGE="Usage: ./apply-patches.sh tmp/<name>.mbox"
 
 runApplyPatches
 assertRecorded "exit 1" "applyPatches without arguments runs nothing"
 assertOutput "${USAGE}" "applyPatches without arguments says how to call it"
 
 runApplyPatches tmp/input-queue.mbox
-assertRecorded "exit 1" "applyPatches without the Java SDK commit message runs nothing"
-assertOutput "${USAGE}" "applyPatches without the Java SDK commit message says how to call it"
-
-runApplyPatches tmp/input-queue.mbox ""
-assertRecorded "exit 1" "applyPatches with an empty Java SDK commit message runs nothing"
-
-JAVA_CHANGED_STATUS=1 runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK for the input pacing"
 assertRecorded "$(landingOf tmp/input-queue.mbox)
 runTests release
-convertToJava
-compileJava
-git -C ${ROOT} add java
-git -C ${ROOT} diff --cached --quiet -- java
-git -C ${ROOT} commit -m Regenerate the Java SDK for the input pacing
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
-   "applyPatches applies the mbox, tests release, regenerates and compiles the Java SDK, commits it, builds and tests the wasm in docker and pushes"
+   "applyPatches applies the mbox, tests release, builds and tests the wasm in docker and pushes"
 
-JAVA_CHANGED_STATUS=0 runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK for the input pacing"
-assertRecorded "$(landingOf tmp/input-queue.mbox)
-runTests release
-convertToJava
-compileJava
-git -C ${ROOT} add java
-git -C ${ROOT} diff --cached --quiet -- java
-CONTAINER_RUNTIME=docker buildWasm
-CONTAINER_RUNTIME=docker testWasm release
-git -C ${ROOT} push" \
-   "applyPatches makes no Java SDK commit when the conversion changed nothing in java/"
-
-CONTAINER_RUNTIME=podman runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
-assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 11p "${RECORDED_COMMANDS}")" \
+CONTAINER_RUNTIME=podman runApplyPatches tmp/input-queue.mbox
+assertEquals "CONTAINER_RUNTIME=podman buildWasm" "$(sed -n 6p "${RECORDED_COMMANDS}")" \
    "applyPatches keeps a CONTAINER_RUNTIME already set"
 
-CHANGED_FILES="resources/README.md\nREADME.md" runApplyPatches tmp/readme.mbox "Regenerate the Java SDK"
+CHANGED_FILES="resources/README.md\nREADME.md" runApplyPatches tmp/readme.mbox
 assertRecorded "$(landingOf tmp/readme.mbox)
 git -C ${ROOT} push" \
-   "applyPatches only applies and pushes patches that change nothing in cpp/, java/, Emscripten/, tools/, iOS/ nor the root scripts"
+   "applyPatches only applies and pushes patches that change nothing in cpp/, Emscripten/, tools/, iOS/ nor the root scripts"
 assertOutput "No change in tools/, iOS/ nor the root scripts: the tools tests are skipped.
 No change in cpp/: the release tests are skipped.
-No change in cpp/Interim/, cpp/InterimShared/ nor java/: the Java SDK is not regenerated.
 No change in cpp/ nor Emscripten/: the wasm is not built nor tested." \
    "applyPatches says which steps it skips"
 
 assertRunsOnlyToolsTestsFor() {
-   CHANGED_FILES="$1" runApplyPatches tmp/scripts.mbox "Regenerate the Java SDK"
+   CHANGED_FILES="$1" runApplyPatches tmp/scripts.mbox
    assertRecorded "$(landingOf tmp/scripts.mbox)
 runToolsTests
 git -C ${ROOT} push" \
@@ -212,45 +182,27 @@ assertRunsOnlyToolsTestsFor "tools/fetch-resources.sh\nresources/MANIFEST.sha256
 assertRunsOnlyToolsTestsFor "apply-patches.sh"
 assertRunsOnlyToolsTestsFor "iOS/Interim/Info.plist"
 
-CHANGED_FILES="Emscripten/InterimEmscripten/InterimEmscripten/AltoIIRunner.cpp" runApplyPatches tmp/web.mbox "Regenerate the Java SDK"
+CHANGED_FILES="Emscripten/InterimEmscripten/InterimEmscripten/AltoIIRunner.cpp" runApplyPatches tmp/web.mbox
 assertRecorded "$(landingOf tmp/web.mbox)
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
    "applyPatches only builds and tests the wasm for patches that change only Emscripten/"
 
-CHANGED_FILES="java/InterimBabel/src/com/consultar/interim/babel/InterimBabel.java" JAVA_CHANGED_STATUS=1 runApplyPatches tmp/babel.mbox "Regenerate the Java SDK"
+CHANGED_FILES="java/InterimBabel/src/com/consultar/interim/babel/InterimBabel.java" runApplyPatches tmp/babel.mbox
 assertRecorded "$(landingOf tmp/babel.mbox)
-convertToJava
-compileJava
-git -C ${ROOT} add java
-git -C ${ROOT} diff --cached --quiet -- java
-git -C ${ROOT} commit -m Regenerate the Java SDK
 git -C ${ROOT} push" \
-   "applyPatches only regenerates the Java SDK for patches that change only java/"
+   "applyPatches only applies and pushes patches that change only java/, which ./update-java-sdk.sh regenerates"
 
-CHANGED_FILES="cpp/InterimShared/RunJSON.cpp" JAVA_CHANGED_STATUS=1 runApplyPatches tmp/runs.mbox "Regenerate the Java SDK"
-assertRecorded "$(landingOf tmp/runs.mbox)
-runTests release
-convertToJava
-compileJava
-git -C ${ROOT} add java
-git -C ${ROOT} diff --cached --quiet -- java
-git -C ${ROOT} commit -m Regenerate the Java SDK
-CONTAINER_RUNTIME=docker buildWasm
-CONTAINER_RUNTIME=docker testWasm release
-git -C ${ROOT} push" \
-   "applyPatches regenerates the Java SDK for patches that change cpp/InterimShared/, which Babel converts too"
-
-CHANGED_FILES="cpp/InterimTests/src/cpu/ALUTest.cpp" runApplyPatches tmp/tests.mbox "Regenerate the Java SDK"
+CHANGED_FILES="cpp/InterimTests/src/cpu/ALUTest.cpp" runApplyPatches tmp/tests.mbox
 assertRecorded "$(landingOf tmp/tests.mbox)
 runTests release
 CONTAINER_RUNTIME=docker buildWasm
 CONTAINER_RUNTIME=docker testWasm release
 git -C ${ROOT} push" \
-   "applyPatches does not regenerate the Java SDK for patches outside cpp/Interim/ and cpp/InterimShared/, which Babel converts"
+   "applyPatches tests release and the wasm for patches that change only cpp/InterimTests/"
 
-CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox "Regenerate the Java SDK"
+CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
 assertTimes "apply-patches: all steps started at epoch 1000
 apply-patches: git am started at epoch 1010
 apply-patches: git am took 10 s (0m10s), ended at epoch 1020
@@ -259,29 +211,26 @@ apply-patches: git push took 10 s (0m10s), ended at epoch 1040
 apply-patches: all steps took 50 s (0m50s), ended at epoch 1050" \
    "applyPatches logs the epoch when each step and the whole run start and end, and how long they took"
 
-CLOCK_STEP=377 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox "Regenerate the Java SDK"
+CLOCK_STEP=377 CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
 assertEquals "apply-patches: all steps took 1885 s (31m25s), ended at epoch 2885" "$(grep '^apply-patches: all steps took' "${FAKES}/output")" \
    "applyPatches tells long durations in minutes and seconds too"
 
-JAVA_CHANGED_STATUS=1 runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+runApplyPatches tmp/input-queue.mbox
 assertTimedSteps "git am
 release tests
-Java conversion
-Java compile
-Java SDK commit
 wasm build
 wasm browser tests
 git push
 all steps" \
    "applyPatches times each step it runs"
 
-FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox
 assertEquals "apply-patches: release tests FAILED after 10 s (0m10s), ended at epoch 1040
 apply-patches: all steps FAILED after 50 s (0m50s), ended at epoch 1050" \
    "$(grep '^apply-patches: .*FAILED after' "${FAKES}/output")" \
    "applyPatches logs how long the failing step and the whole run took"
 
-CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox "Regenerate the Java SDK"
+CHANGED_FILES="README.md" runApplyPatches tmp/readme.mbox
 assertSummary "apply-patches summary: git am took 10 s (0m10s)
 apply-patches summary: git push took 10 s (0m10s)
 apply-patches summary: all steps took 50 s (0m50s)" \
@@ -289,7 +238,7 @@ apply-patches summary: all steps took 50 s (0m50s)" \
 assertEquals "apply-patches summary: all steps took 50 s (0m50s)" "$(tail -n 1 "${FAKES}/output")" \
    "applyPatches prints the summary last"
 
-FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+FAILING_STEP="runTests release" runApplyPatches tmp/input-queue.mbox
 assertSummary "apply-patches summary: git am took 10 s (0m10s)
 apply-patches summary: release tests FAILED after 10 s (0m10s)
 apply-patches summary: all steps FAILED after 50 s (0m50s)" \
@@ -301,14 +250,14 @@ assertSummary "" "applyPatches without arguments prints no summary"
 
 assertStopsAt() {
    local failingStep="$1"
-   FAILING_STEP="${failingStep}" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+   FAILING_STEP="${failingStep}" runApplyPatches tmp/input-queue.mbox
    assertEquals "${failingStep}" "$(tail -n 2 "${RECORDED_COMMANDS}" | head -n 1)" \
       "applyPatches stops right after '${failingStep}' fails"
    assertEquals "exit 1" "$(tail -n 1 "${RECORDED_COMMANDS}")" \
       "applyPatches fails when '${failingStep}' fails"
 }
 
-FAILING_STEP="git -C ${WORKTREE} am ${ROOT}/tmp/input-queue.mbox" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+FAILING_STEP="git -C ${WORKTREE} am ${ROOT}/tmp/input-queue.mbox" runApplyPatches tmp/input-queue.mbox
 assertRecorded "git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD
 git -C ${WORKTREE} am ${ROOT}/tmp/input-queue.mbox
 git -C ${WORKTREE} am --abort
@@ -316,29 +265,25 @@ git -C ${ROOT} worktree remove --force ${WORKTREE}
 exit 1" \
    "applyPatches aborts a failing git am in its worktree, removes the worktree and fails without touching the checkout"
 
-FAILING_STEP="git -C ${ROOT} merge --ff-only commit-of-the-patches" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+FAILING_STEP="git -C ${ROOT} merge --ff-only commit-of-the-patches" runApplyPatches tmp/input-queue.mbox
 assertRecorded "$(landingOf tmp/input-queue.mbox)
 exit 1" \
    "applyPatches removes the worktree and fails when the checkout cannot fast forward to the patches"
 
-FAILING_STEP="git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD" runApplyPatches tmp/input-queue.mbox "Regenerate the Java SDK"
+FAILING_STEP="git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD" runApplyPatches tmp/input-queue.mbox
 assertRecorded "git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD
 git -C ${ROOT} worktree remove --force ${WORKTREE}
 exit 1" \
    "applyPatches fails when it cannot add the worktree"
 
 assertStopsAt "runTests release"
-assertStopsAt "convertToJava"
-assertStopsAt "compileJava"
-assertStopsAt "git -C ${ROOT} add java"
-assertStopsAt "git -C ${ROOT} commit -m Regenerate the Java SDK"
 assertStopsAt "CONTAINER_RUNTIME=docker buildWasm"
 assertStopsAt "CONTAINER_RUNTIME=docker testWasm release"
 assertStopsAt "git -C ${ROOT} push"
 
 TOOLS_AND_CORE="tools/tasks.sh\ncpp/InterimTests/src/cpu/ALUTest.cpp"
 
-TESTS_MEET=1 CHANGED_FILES="${TOOLS_AND_CORE}" runApplyPatches tmp/both.mbox "Regenerate the Java SDK"
+TESTS_MEET=1 CHANGED_FILES="${TOOLS_AND_CORE}" runApplyPatches tmp/both.mbox
 assertEquals "release-met-tools
 tools-met-release" "$(cd "${FAKES}" && ls | grep -e '-met-' || true)" \
    "applyPatches runs the tools tests while the release tests run when the patches change both"
@@ -355,7 +300,7 @@ wasm build" "$(summarySteps)" \
 
 assertBothTestsRunAndItStopsWhen() {
    local failingStep="$1"
-   FAILING_STEP="${failingStep}" CHANGED_FILES="${TOOLS_AND_CORE}" runApplyPatches tmp/both.mbox "Regenerate the Java SDK"
+   FAILING_STEP="${failingStep}" CHANGED_FILES="${TOOLS_AND_CORE}" runApplyPatches tmp/both.mbox
    assertEquals "exit 1
 runTests release
 runToolsTests" "$(grep -v '^git' "${RECORDED_COMMANDS}" | sort)" \
@@ -369,37 +314,37 @@ verifiedTrees() {
    cat "${VERIFIED_TREES}" 2> /dev/null || true
 }
 
-runApplyPatches tmp/verified.mbox "Regenerate the Java SDK"
+runApplyPatches tmp/verified.mbox
 assertEquals "tree-of-the-patches" "$(verifiedTrees)" \
    "applyPatches records the tree that passed every check"
 
-KEEP_VERIFIED_TREES=1 runApplyPatches tmp/verified.mbox "Regenerate the Java SDK"
+KEEP_VERIFIED_TREES=1 runApplyPatches tmp/verified.mbox
 assertRecorded "$(landingOf tmp/verified.mbox)
 CONTAINER_RUNTIME=docker buildWasm
 git -C ${ROOT} push" \
    "applyPatches only builds the wasm and pushes when the tree already passed every check on this computer"
-assertOutput "This tree already passed every check on this computer: the tests and the Java SDK are skipped." \
+assertOutput "This tree already passed every check on this computer: the tests are skipped." \
    "applyPatches says that it skips the checks of a verified tree"
 
-KEEP_VERIFIED_TREES=1 CHANGED_FILES="tools/tasks.sh" runApplyPatches tmp/verified.mbox "Regenerate the Java SDK"
+KEEP_VERIFIED_TREES=1 CHANGED_FILES="tools/tasks.sh" runApplyPatches tmp/verified.mbox
 assertRecorded "$(landingOf tmp/verified.mbox)
 git -C ${ROOT} push" \
    "applyPatches builds no wasm for a verified tree whose patches do not change it"
 
-KEEP_VERIFIED_TREES=1 TREE="tree" CHANGED_FILES="tools/tasks.sh" runApplyPatches tmp/other.mbox "Regenerate the Java SDK"
+KEEP_VERIFIED_TREES=1 TREE="tree" CHANGED_FILES="tools/tasks.sh" runApplyPatches tmp/other.mbox
 assertRecorded "$(landingOf tmp/other.mbox)
 runToolsTests
 git -C ${ROOT} push" \
    "applyPatches runs the checks of any other tree, also one whose name is part of a verified one"
 
-FAILING_STEP="CONTAINER_RUNTIME=docker testWasm release" runApplyPatches tmp/failing.mbox "Regenerate the Java SDK"
+FAILING_STEP="CONTAINER_RUNTIME=docker testWasm release" runApplyPatches tmp/failing.mbox
 assertEquals "" "$(verifiedTrees)" "applyPatches records no tree when a check fails"
 
-UNCOMMITTED_CHANGES=" M cpp/Interim/cpu/ALU.cpp" runApplyPatches tmp/dirty.mbox "Regenerate the Java SDK"
+UNCOMMITTED_CHANGES=" M cpp/Interim/cpu/ALU.cpp" runApplyPatches tmp/dirty.mbox
 assertEquals "" "$(verifiedTrees)" \
    "applyPatches records no tree when the checkout has uncommitted changes, as the checks ran with them"
 
-FAILING_STEP="git -C ${ROOT} push" runApplyPatches tmp/no-remote.mbox "Regenerate the Java SDK"
+FAILING_STEP="git -C ${ROOT} push" runApplyPatches tmp/no-remote.mbox
 assertEquals "tree-of-the-patches" "$(verifiedTrees)" \
    "applyPatches records the verified tree before it pushes, as a clone with no remote cannot push"
 
@@ -409,12 +354,11 @@ sandboxGit() {
 
 makeSandbox() {
    rm -rf "${SANDBOX}"
-   mkdir -p "${SANDBOX}/checkout/java"
+   mkdir -p "${SANDBOX}/checkout"
    git init -q --bare "${SANDBOX}/origin.git"
    git init -q "${SANDBOX}/checkout"
    echo "first line" > "${SANDBOX}/checkout/README.md"
-   echo "class Sdk {}" > "${SANDBOX}/checkout/java/Sdk.java"
-   sandboxGit add README.md java
+   sandboxGit add README.md
    sandboxGit commit -q -m "Start the sandbox"
    sandboxGit remote add origin "${SANDBOX}/origin.git"
    sandboxGit push -q -u origin HEAD 2> /dev/null
@@ -463,8 +407,6 @@ runApplyPatchesInSandbox() {
       ROOT="${SANDBOX}/checkout"
       runTests() { :; }
       runToolsTests() { echo "ran the tools tests"; }
-      convertToJava() { echo "class Sdk { int regenerated; }" > "${ROOT}/java/Sdk.java"; lockIndexFor 2; }
-      compileJava() { :; }
       buildWasm() { :; }
       testWasm() { :; }
       applyPatches "$@"
@@ -478,7 +420,7 @@ sandboxSubjects() {
 makeSandbox
 writeMbox patches.mbox README.md "Add a line" "Add another line" "Add a third line"
 installIndexLockingHook
-runApplyPatchesInSandbox "${SANDBOX}/patches.mbox" "Regenerate the Java SDK"
+runApplyPatchesInSandbox "${SANDBOX}/patches.mbox"
 assertEquals "exit 0" "$(cat "${SANDBOX}/status")" \
    "applyPatches lands an mbox while another process locks the checkout's index during git am"
 assertEquals "Add a third line
@@ -494,7 +436,7 @@ assertEquals "1" "$(sandboxGit worktree list | wc -l | tr -d ' ')" \
 makeSandbox
 writeMbox patches.mbox README.md "Add a line" "Add another line"
 lockIndexFor 2
-runApplyPatchesInSandbox "${SANDBOX}/patches.mbox" "Regenerate the Java SDK"
+runApplyPatchesInSandbox "${SANDBOX}/patches.mbox"
 assertEquals "exit 0" "$(cat "${SANDBOX}/status")" \
    "applyPatches waits for the checkout's index to be unlocked to fast forward it"
 assertEquals "Add another line
@@ -505,7 +447,7 @@ Start the sandbox" "$(sandboxSubjects)" \
 makeSandbox
 writeUnappliableMbox
 headBefore="$(sandboxGit rev-parse HEAD)"
-runApplyPatchesInSandbox "${SANDBOX}/unappliable.mbox" "Regenerate the Java SDK"
+runApplyPatchesInSandbox "${SANDBOX}/unappliable.mbox"
 assertEquals "failed" "$(grep -q '^exit 0$' "${SANDBOX}/status" && echo "landed" || echo "failed")" \
    "applyPatches fails when git am fails"
 assertEquals "${headBefore}" "$(sandboxGit rev-parse HEAD)" \
@@ -516,24 +458,12 @@ assertEquals "1" "$(sandboxGit worktree list | wc -l | tr -d ' ')" \
    "applyPatches leaves no worktree behind when git am fails"
 
 makeSandbox
-writeMbox java.mbox java/Sdk.java "// Change the SDK sources"
-runApplyPatchesInSandbox "${SANDBOX}/java.mbox" "Regenerate the Java SDK"
-assertEquals "exit 0" "$(cat "${SANDBOX}/status")" \
-   "applyPatches commits the regenerated Java SDK while another process locks the checkout's index"
-assertEquals "Regenerate the Java SDK
-// Change the SDK sources
-Start the sandbox" "$(sandboxSubjects)" \
-   "applyPatches commits the regenerated Java SDK once the checkout's index is unlocked"
-
-sandboxGit format-patch -q --stdout HEAD~2 > "${SANDBOX}/verified.mbox"
-sandboxGit reset -q --hard HEAD~2
+writeMbox verified.mbox README.md "Add a line"
+runApplyPatchesInSandbox "${SANDBOX}/verified.mbox"
+sandboxGit reset -q --hard HEAD~1
 sandboxGit push -q --force origin HEAD 2> /dev/null
-runApplyPatchesInSandbox "${SANDBOX}/verified.mbox" "Regenerate the Java SDK"
+runApplyPatchesInSandbox "${SANDBOX}/verified.mbox"
 assertEquals "exit 0 1" "$(cat "${SANDBOX}/status") $(grep -c '^This tree already passed' "${SANDBOX}/output")" \
-   "applyPatches skips the checks of an mbox exported, with its Java SDK commit, from the checkout that passed them"
-assertEquals "Regenerate the Java SDK
-// Change the SDK sources
-Start the sandbox" "$(sandboxSubjects)" \
-   "applyPatches makes no other Java SDK commit for a verified mbox that has its own"
+   "applyPatches skips the checks of an mbox that gives a tree that already passed them"
 
 [ "${FAILURES}" -eq 0 ]
