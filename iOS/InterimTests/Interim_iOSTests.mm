@@ -129,6 +129,19 @@ static unsigned int frameHash(const AltoScreen* screen) {
   return hash.hash();
 }
 
+static bool onAnotherThreadAndWait(dispatch_block_t block) {
+  __block bool         offTheMainThread = false;
+  dispatch_semaphore_t done             = dispatch_semaphore_create(0);
+  dispatch_queue_t     other            = dispatch_queue_create("com.consultar.interim.tests.other", DISPATCH_QUEUE_SERIAL);
+  dispatch_async(other, ^{
+    offTheMainThread = !NSThread.isMainThread;
+    block();
+    dispatch_semaphore_signal(done);
+  });
+  dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+  return offTheMainThread;
+}
+
 static void untilTheMainQueueIsDrained() {
   __block bool drained = false;
   dispatch_async(dispatch_get_main_queue(), ^{
@@ -169,11 +182,11 @@ static void untilTheMainQueueIsDrained() {
   SteppedInterim_iOS  interim(xmsmallRun());
   SteppedInterim_iOS* stepped = &interim;
   InterimMachine_iOS* machine = interim.shownMachine();
-  dispatch_sync(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
+  XCTAssertTrue(onAnotherThreadAndWait(^{
     machine->step();
     stepped->stepAfter(STEP_MILLIS);
     machine->showHalt("Unimplemented task", 1234);
-  });
+  }));
   XCTAssertNil(interim.screenView().screenLayer.contents);
   untilTheMainQueueIsDrained();
   XCTAssertNotNil(interim.screenView().screenLayer.contents);
