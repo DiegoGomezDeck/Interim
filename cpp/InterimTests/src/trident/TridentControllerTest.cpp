@@ -41,6 +41,7 @@ static const unsigned short SECTOR_OVERFLOW  = 0001000;
 static const unsigned short READ_ONLY        = 0000040;
 static const unsigned short WRITE            = 0200;
 static const unsigned short START_BIT        = 1;
+static const int            LATE_WORDS       = 8;
 
 static void run(Scheduler& scheduler, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -796,6 +797,105 @@ TEST_CASE("TridentController raises Sector Overflow when the sector pulse comes 
   CHECK((controller.status() & SECTOR_OVERFLOW) == 0);
   scheduler.cycle();
   CHECK((controller.status() & SECTOR_OVERFLOW) == SECTOR_OVERFLOW);
+}
+
+static void loadLateRead(TridentController& controller, Scheduler& scheduler, int words) {
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(2);
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(2);
+  runUntil(scheduler, pulseCycle(1) - wordCycle(1 + nextGapWords() + 1 + 1 + LATE_WORDS));
+  while (controller.inputCount() > 0) {
+    controller.takeInput();
+  }
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(Word16::fromInt(words + 1));
+}
+
+static TridentPackFake* dataOnSector1AndHeaderOnSector2(TridentPackFake* pack, int words) {
+  for (int word = 0; word < words; word++) {
+    pack->write(0, 0, 1, DiskRecord::DATA, word, 0333);
+    pack->write(0, 0, 2, DiskRecord::HEADER, word, 0777);
+  }
+  return pack;
+}
+
+TEST_CASE("TridentController's Write that the sector pulse overtakes goes on, with Sector Overflow, and writes no word into the next sector's records: its words fall in the gap before the next header (TriCon schematic sheet 9: SECTOR sets SEC'OVFL, 55A, and clears latch 55C, but does not reset the word counter 29A-32A)") {
+  const int         words = 40;
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(PackGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, &pack);
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  loadWrite(controller, 1, 0111);
+  loadWrite(controller, 1, 0222);
+  runUntil(scheduler, pulseCycle(1) - wordCycle(1 + TridentController::NEXT_WRITE_GAP_WORDS + 1 + 1 + LATE_WORDS));
+  controller.loadTag(CONTROL | WRITE);
+  controller.loadData(words + 1);
+  controller.loadData(START_BIT);
+  for (int word = 0; word < words; word++) {
+    controller.loadData(0333);
+    run(scheduler, WORD_CYCLES);
+  }
+  run(scheduler, 2 * 16 * WORD_CYCLES);
+  CHECK(pack.read(0, 0, 1, DiskRecord::DATA, 0) == 0333);
+  CHECK(pack.read(0, 0, 1, DiskRecord::DATA, words - 1) == 0);
+  for (int word = 0; word < words; word++) {
+    CHECK(pack.read(0, 0, 2, DiskRecord::HEADER, word) == 0);
+  }
+  CHECK((controller.status() & (SECTOR_OVERFLOW | OUTPUT_LATE)) == SECTOR_OVERFLOW);
+}
+
+TEST_CASE("TridentController's Read that the sector pulse overtakes goes on for its count and reads the zeros of the gap before the next header, no word of the next sector's records (TriCon schematic sheet 9: SECTOR does not reset the word counter 29A-32A)") {
+  const int         words = 40;
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(PackGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, dataOnSector1AndHeaderOnSector2(&pack, words));
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  loadLateRead(controller, scheduler, words);
+  int  wordsRead  = 0;
+  int  dataWords  = 0;
+  bool readHeader = false;
+  for (int tick = 0; tick < 2 * words; tick++) {
+    run(scheduler, WORD_CYCLES);
+    while (controller.inputCount() > 0) {
+      const unsigned short word = controller.takeInput();
+      wordsRead++;
+      dataWords  += word == 0333 ? 1 : 0;
+      readHeader  = readHeader || word == 0777;
+    }
+  }
+  CHECK(wordsRead == words + TridentController::ECC_WORDS);
+  CHECK(dataWords > 0);
+  CHECK(dataWords <= LATE_WORDS);
+  CHECK_FALSE(readHeader);
+}
+
+TEST_CASE("TridentController's Read after the one the sector pulse overtook reads the header of the sector the pulse started, as that is the next block under the head (TriCon schematic sheet 8: 60A frames a Read with the start bit recorded on the disk)") {
+  const int         words = LATE_WORDS + 2;
+  Scheduler         scheduler;
+  PriorityEncoder   wakeups;
+  TridentPackFake   pack(PackGeometry::T80);
+  TridentController controller(&scheduler, &wakeups);
+  controller.loadPack(0, dataOnSector1AndHeaderOnSector2(&pack, words));
+  controller.reset();
+  controller.startf(RUN_ENABLE_ON);
+  loadLateRead(controller, scheduler, words);
+  runUntil(scheduler, pulseCycle(1) + 8 * WORD_CYCLES);
+  while (controller.inputCount() > 0) {
+    controller.takeInput();
+  }
+  controller.loadTag(CONTROL | READ);
+  controller.loadData(3);
+  run(scheduler, blockWords(firstGapWords(), 2) * WORD_CYCLES);
+  CHECK(controller.inputCount() == 2 + TridentController::ECC_WORDS);
+  CHECK(controller.takeInput() == 0777);
+  CHECK(controller.takeInput() == 0777);
 }
 
 TEST_CASE("TridentController's fourth Write in one sector writes nothing into the pack, and the next sector's header stays as it was, as the pack has only a header, a label and a data record a sector (Trident memo section 3)") {

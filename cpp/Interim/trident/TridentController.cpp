@@ -104,7 +104,7 @@ void TridentController::sectorPulse(long long skew) {
     return;
   }
   _sector = (_sector + 1) % SECTORS;
-  _record = 0;
+  _record = isTransferring() ? BEFORE_THE_HEADER : (int) DiskRecord::HEADER;
   if (_writing) {
     _sectorOverflow = true;
   }
@@ -113,6 +113,14 @@ void TridentController::sectorPulse(long long skew) {
     _wakeups->assertWakeup(Task::TRIDENT_OUTPUT);
   }
   releaseOutput();
+}
+
+bool TridentController::isTransferring() const {
+  return (_reading && _readCounted) || (_writing && _writeCounted);
+}
+
+bool TridentController::isInARecord() const {
+  return _record >= (int) DiskRecord::HEADER && _record <= (int) DiskRecord::DATA;
 }
 
 bool TridentController::selectsADrive() const {
@@ -234,7 +242,7 @@ void TridentController::takeData(unsigned short word, long long skew) {
 }
 
 int TridentController::wordsWithinTheRecord(int words) const {
-  const int recordWords = _record <= (int) DiskRecord::DATA ? TridentDrive::wordsOf((DiskRecord) _record) : 0;
+  const int recordWords = isInARecord() ? TridentDrive::wordsOf((DiskRecord) _record) : 0;
   return words < recordWords ? words : recordWords;
 }
 
@@ -253,7 +261,9 @@ void TridentController::startWrite() {
 }
 
 void TridentController::writeWord(unsigned short word) {
-  _drives[_selectedDrive]->write(_sector, (DiskRecord) _record, _writeIndex, word);
+  if (isInARecord()) {
+    _drives[_selectedDrive]->write(_sector, (DiskRecord) _record, _writeIndex, word);
+  }
   _writeIndex++;
   _writeWords--;
   if (_writeWords <= 0) {
@@ -354,7 +364,7 @@ void TridentController::readWordTime(long long skew) {
 }
 
 void TridentController::readWord() {
-  const unsigned short word = _drives[_selectedDrive]->read(_sector, (DiskRecord) _record, _readIndex);
+  const unsigned short word = isInARecord() ? _drives[_selectedDrive]->read(_sector, (DiskRecord) _record, _readIndex) : GAP_WORD;
   loadInput(word);
   if (!_output.isEmpty() && !_output.isTag() && (!_compareDone || _comparedWords < ALWAYS_COMPARED_WORDS)) {
     compare(word);

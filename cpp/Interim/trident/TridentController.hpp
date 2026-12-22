@@ -59,6 +59,8 @@ private:
   static const unsigned short READ                     = 0100;
   static const unsigned short WRITE                    = 0200;
   static const unsigned short START_BIT                = 1;
+  static const unsigned short GAP_WORD                 = 0;
+  static const int            BEFORE_THE_HEADER        = -1;
 
   Scheduler* const       _scheduler;
   PriorityEncoder* const _wakeups;
@@ -90,6 +92,10 @@ private:
   int                    _writeIndex;
   bool                   _outputLate;
   bool                   _sectorOverflow;
+
+  bool isTransferring() const;
+
+  bool isInARecord() const;
 
   bool selectsADrive() const;
 
