@@ -5,6 +5,8 @@
 #include "input/InputPacer.hpp"
 #include "input/MouseHand.hpp"
 #include "input/PastedText.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "system/AltoHardware.hpp"
 
 #include <string>
@@ -30,6 +32,10 @@ public:
   void elapse(int cycles);
 
   void run(AltoHardware* machine, int cycles);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

@@ -37,3 +37,27 @@ void PacedInput::run(AltoHardware* machine, int cycles) {
   _mouseHand.run(machine, cycles);
   elapse(cycles);
 }
+
+void PacedInput::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("pacer");
+  _pacer.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("pasted text");
+  _pastedText.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("mouse hand");
+  _mouseHand.saveTo(writer);
+  writer->closeSection();
+}
+
+void PacedInput::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("pacer");
+  _pacer.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("pasted text");
+  _pastedText.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("mouse hand");
+  _mouseHand.restoreFrom(reader);
+  reader->closeSection();
+}

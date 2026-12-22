@@ -3,6 +3,8 @@
 
 #include "input/AIMMouse.hpp"
 #include "input/MouseStroke.hpp"
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
 #include "system/AltoHardware.hpp"
 #include "timing/AltoTiming.hpp"
 
@@ -35,6 +37,10 @@ public:
   void elapse(int cycles);
 
   void run(AltoHardware* machine, int cycles);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

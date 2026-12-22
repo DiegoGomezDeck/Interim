@@ -57,3 +57,19 @@ void MouseStroke::holdOff(int minusCycles, int plusCycles) {
   _cyclesToMinus = larger(_cyclesToMinus, minusCycles);
   _cyclesToPlus  = larger(_cyclesToPlus, plusCycles);
 }
+
+void MouseStroke::saveTo(SnapshotWriter* writer) const {
+  writer->writeInt("counts", _counts);
+  writer->writeInt("turnCycles", _turnCycles);
+  writer->writeInt("cyclesToTurn", _cyclesToTurn);
+  writer->writeInt("cyclesToMinus", _cyclesToMinus);
+  writer->writeInt("cyclesToPlus", _cyclesToPlus);
+}
+
+void MouseStroke::restoreFrom(SnapshotReader* reader) {
+  _counts        = reader->readInt("counts", _counts);
+  _turnCycles    = reader->readInt("turnCycles", _turnCycles);
+  _cyclesToTurn  = reader->readInt("cyclesToTurn", _cyclesToTurn);
+  _cyclesToMinus = reader->readInt("cyclesToMinus", _cyclesToMinus);
+  _cyclesToPlus  = reader->readInt("cyclesToPlus", _cyclesToPlus);
+}

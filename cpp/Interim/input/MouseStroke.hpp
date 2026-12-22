@@ -1,6 +1,9 @@
 #ifndef MouseStroke_hpp
 #define MouseStroke_hpp
 
+#include "snapshot/SnapshotReader.hpp"
+#include "snapshot/SnapshotWriter.hpp"
+
 
 class MouseStroke {
 public:
@@ -31,6 +34,10 @@ public:
   int turnIfDue(int shortestTurnCycles);
 
   void holdOff(int minusCycles, int plusCycles);
+
+  void saveTo(SnapshotWriter* writer) const;
+
+  void restoreFrom(SnapshotReader* reader);
 
 };
 

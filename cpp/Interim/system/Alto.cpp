@@ -86,6 +86,9 @@ void Alto::saveTo(SnapshotWriter* writer) const {
   writer->openSection("input devices");
   _devices->saveTo(writer);
   writer->closeSection();
+  writer->openSection("paced input");
+  _input.saveTo(writer);
+  writer->closeSection();
   _machine.saveTo(writer);
 }
 
@@ -95,6 +98,9 @@ void Alto::restoreFrom(SnapshotReader* reader) {
   reader->closeSection();
   reader->openSection("input devices");
   _devices->restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("paced input");
+  _input.restoreFrom(reader);
   reader->closeSection();
   _machine.restoreFrom(reader);
 }

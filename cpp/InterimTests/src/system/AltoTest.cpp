@@ -17,6 +17,7 @@
 #include "fakes/TridentPackFake.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
+#include "input/Keyboard.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
@@ -135,6 +136,33 @@ TEST_CASE("Alto restored from a snapshot runs on as the one saved: its main memo
   for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
     REQUIRE(restored.frameBuffer().word(scanline, 0) == saved.frameBuffer().word(scanline, 0));
   }
+}
+
+TEST_CASE("Alto restored from a snapshot types the rest of its pasted text, holds its keys and ends its mouse's move as the one saved") {
+  const AltoRig rig;
+  const int     savedCycles = 3 * (int) InputPacer::HOLD_CYCLES + 1000;
+  const int     laterCycles = (int) InputPacer::HOLD_CYCLES;
+  const int     holds       = 12;
+  const int     kbdad       = 0177034;
+  Alto          saved       = rig.alto();
+  Alto          restored    = rig.alto();
+  saved.input()->paste("Hi, Alto");
+  saved.run(savedCycles);
+  saved.input()->mouseMoved(-40, 30);
+  saved.run(1000);
+  REQUIRE(saved.input()->mouseHand()->isMoving());
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.input()->mouseHand()->isMoving());
+  CHECK(restored.input()->pacer()->hasWaitingChanges() == saved.input()->pacer()->hasWaitingChanges());
+  for (int hold = 0; hold < holds; hold++) {
+    saved.run(laterCycles);
+    restored.run(laterCycles);
+    for (int word = 0; word < Keyboard::WORDS; word++) {
+      CHECK(restored.mainMemory()->read(kbdad + word, Task::EMULATOR, false) == saved.mainMemory()->read(kbdad + word, Task::EMULATOR, false));
+    }
+    CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  }
+  CHECK_FALSE(restored.input()->mouseHand()->isMoving());
 }
 
 TEST_CASE("Alto connects a host interface to its Ethernet controller, which registers as the interface's receiver") {

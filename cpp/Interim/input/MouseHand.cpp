@@ -68,3 +68,23 @@ void MouseHand::run(AltoHardware* machine, int cycles) {
     left = left - slice;
   }
 }
+
+void MouseHand::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("X");
+  _x.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("Y");
+  _y.saveTo(writer);
+  writer->closeSection();
+  writer->writeBool("xTurnedLast", _xTurnedLast);
+}
+
+void MouseHand::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("X");
+  _x.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("Y");
+  _y.restoreFrom(reader);
+  reader->closeSection();
+  _xTurnedLast = reader->readBool("xTurnedLast", _xTurnedLast);
+}
