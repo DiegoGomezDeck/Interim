@@ -6,6 +6,7 @@
 
 
 const std::string Room::ROOM_PAGE          = "/app/room.html";
+const Device      Room::WINDOW             = Device::window(1280, 800);
 const std::string Room::MUSIC_XMSMALL_ROOM = "?room=rooms/music-xmsmall.json";
 const std::string Room::TWO_STATIONS_ROOM  = "?room=rooms/two-stations.json";
 const std::string Room::SCREEN_BOXES       = R"js(() => Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => {
@@ -14,8 +15,8 @@ const std::string Room::SCREEN_BOXES       = R"js(() => Array.from(document.quer
 }))js";
 const std::string Room::CYCLES             = "() => Array.from(document.querySelectorAll('#roomScreens canvas')).map((canvas, machine) => Module.roomCycles(machine))";
 
-Room::Room(const BrowserTests& tests, const std::string& query, const App::Routes& routes, const App::InitScripts& initScripts) :
-  _page(tests.newPage(Device::window(1280, 800)))
+Room::Room(const BrowserTests& tests, const std::string& query, const App::Routes& routes, const App::InitScripts& initScripts, const Device& device) :
+  _page(tests.newPage(device))
 {
   for (const auto& [glob, route] : routes) {
     _page->route(glob, route);

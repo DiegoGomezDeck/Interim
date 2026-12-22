@@ -3,6 +3,7 @@
 
 #include "App.hpp"
 #include "BrowserTests.hpp"
+#include "Device.hpp"
 #include "JSON.hpp"
 #include "Page.hpp"
 #include "Report.hpp"
@@ -16,6 +17,7 @@
 class Room {
 public:
   static const std::string ROOM_PAGE;
+  static const Device      WINDOW;
   static const std::string MUSIC_XMSMALL_ROOM;
   static const std::string TWO_STATIONS_ROOM;
   static const int         RUNNING_MILLIS = 3000;
@@ -27,7 +29,7 @@ private:
   std::unique_ptr<Page> _page;
 
 public:
-  Room(const BrowserTests& tests, const std::string& query = MUSIC_XMSMALL_ROOM, const App::Routes& routes = {}, const App::InitScripts& initScripts = {});
+  Room(const BrowserTests& tests, const std::string& query = MUSIC_XMSMALL_ROOM, const App::Routes& routes = {}, const App::InitScripts& initScripts = {}, const Device& device = WINDOW);
 
   Page& page() const;
 
