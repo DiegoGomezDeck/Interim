@@ -3,18 +3,16 @@
 #include "ethernet/EthernetHub.hpp"
 #include "ethernet/EthernetTiming.hpp"
 
-#include <stddef.h>
-
 
 EthernetHubPort::EthernetHubPort(EthernetHub* hub) :
   _hub(hub),
-  _observer(NULL),
+  _noObserver(),
+  _observer(&_noObserver),
   _transmitting(false),
   _collisionDetected(false),
   _signalStart(NO_CYCLE),
   _signalEnd(NO_CYCLE),
-  _firstWord(0),
-  _wordCount(0)
+  _ring(WORDS_ON_CABLE)
 {
   for (int word = 0; word < WORDS_ON_CABLE; word++) {
     _words[word]        = 0;
@@ -38,10 +36,9 @@ void EthernetHubPort::transmit(unsigned short word) {
     _signalStart       = cycle;
     _signalEnd         = NO_CYCLE;
   }
-  const int last      = (_firstWord + _wordCount) % WORDS_ON_CABLE;
+  const int last      = _ring.addSlot();
   _words[last]        = word;
   _wordArrivals[last] = cycle + EthernetTiming::FIRST_WORD_CYCLES;
-  _wordCount++;
 }
 
 void EthernetHubPort::endTransmission() {
@@ -59,8 +56,8 @@ void EthernetHubPort::stopTransmitting() {
 }
 
 void EthernetHubPort::forgetWordsAfter(long long cycle) {
-  while (_wordCount > 0 && _wordArrivals[(_firstWord + _wordCount - 1) % WORDS_ON_CABLE] > cycle) {
-    _wordCount--;
+  while (!_ring.isEmpty() && _wordArrivals[_ring.lastSlot()] > cycle) {
+    _ring.removeLast();
   }
 }
 
@@ -77,7 +74,7 @@ bool EthernetHubPort::isSignallingAt(long long cycle) const {
 }
 
 bool EthernetHubPort::hasWordAt(long long cycle) const {
-  return _wordCount > 0 && _wordArrivals[_firstWord] <= cycle;
+  return !_ring.isEmpty() && _wordArrivals[_ring.firstSlot()] <= cycle;
 }
 
 bool EthernetHubPort::isTransmitting() const {
@@ -85,32 +82,25 @@ bool EthernetHubPort::isTransmitting() const {
 }
 
 unsigned short EthernetHubPort::takeWord() {
-  const unsigned short word = _words[_firstWord];
-  _firstWord = (_firstWord + 1) % WORDS_ON_CABLE;
-  _wordCount--;
+  const unsigned short word = _words[_ring.firstSlot()];
+  _ring.removeFirst();
   return word;
 }
 
 void EthernetHubPort::carrierStarted() {
-  if (_observer != NULL) {
-    _observer->carrierStarted();
-  }
+  _observer->carrierStarted();
 }
 
 void EthernetHubPort::wordReceived(unsigned short word) {
-  if (_observer != NULL) {
-    _observer->wordReceived(word);
-  }
+  _observer->wordReceived(word);
 }
 
 void EthernetHubPort::carrierEnded() {
-  if (_observer != NULL) {
-    _observer->carrierEnded();
-  }
+  _observer->carrierEnded();
 }
 
 void EthernetHubPort::collisionDetected() {
-  if (!_collisionDetected && _observer != NULL) {
+  if (!_collisionDetected) {
     _observer->collisionDetected();
   }
   _collisionDetected = true;

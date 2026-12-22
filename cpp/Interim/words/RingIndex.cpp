@@ -43,6 +43,10 @@ void RingIndex::removeFirst() {
   _count--;
 }
 
+void RingIndex::removeLast() {
+  _count--;
+}
+
 void RingIndex::clear() {
   _first = 0;
   _count = 0;

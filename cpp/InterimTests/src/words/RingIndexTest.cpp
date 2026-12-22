@@ -1,6 +1,7 @@
 #include "doctest.h"
 
-#include "input/RingIndex.hpp"
+#include "words/RingIndex.hpp"
+
 
 
 TEST_CASE("RingIndex is empty until a slot is added, and full when all its slots are taken") {
@@ -42,6 +43,17 @@ TEST_CASE("RingIndex wraps its slots around its capacity: with 3 slots, the four
   ring.removeFirst();
   ring.removeFirst();
   CHECK(ring.firstSlot() == 0);
+}
+
+TEST_CASE("RingIndex drops its last slot, and adds that one again") {
+  const int capacity = 3;
+  RingIndex ring(capacity);
+  ring.addSlot();
+  ring.addSlot();
+  ring.removeLast();
+  CHECK(ring.count()    == 1);
+  CHECK(ring.lastSlot() == 0);
+  CHECK(ring.addSlot()  == 1);
 }
 
 TEST_CASE("RingIndex counts its slots taken and gives the slot of each, first in at 0, wrapped around the ring") {

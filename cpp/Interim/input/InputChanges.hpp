@@ -6,9 +6,9 @@
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
-#include "input/RingIndex.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "words/RingIndex.hpp"
 
 
 class InputChanges {

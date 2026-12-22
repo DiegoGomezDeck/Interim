@@ -27,6 +27,8 @@ public:
 
   void removeFirst();
 
+  void removeLast();
+
   void clear();
 
 };

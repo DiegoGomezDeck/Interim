@@ -4,9 +4,9 @@
 #include "input/AltoKey.hpp"
 #include "input/InputPacer.hpp"
 #include "input/KeyboardCharacters.hpp"
-#include "input/RingIndex.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "words/RingIndex.hpp"
 
 
 class PastedText {

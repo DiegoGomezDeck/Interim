@@ -3,6 +3,8 @@
 
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/EthernetTransceiverObserver.hpp"
+#include "ethernet/NoEthernetTransceiverObserver.hpp"
+#include "words/RingIndex.hpp"
 
 class EthernetHub;
 
@@ -12,16 +14,16 @@ private:
   static const int       WORDS_ON_CABLE = 4;
   static const long long NO_CYCLE       = -1;
 
-  EthernetHub* const           _hub;
-  EthernetTransceiverObserver* _observer;
-  bool                         _transmitting;
-  bool                         _collisionDetected;
-  long long                    _signalStart;
-  long long                    _signalEnd;
-  unsigned short               _words[WORDS_ON_CABLE];
-  long long                    _wordArrivals[WORDS_ON_CABLE];
-  int                          _firstWord;
-  int                          _wordCount;
+  EthernetHub* const            _hub;
+  NoEthernetTransceiverObserver _noObserver;
+  EthernetTransceiverObserver*  _observer;
+  bool                          _transmitting;
+  bool                          _collisionDetected;
+  long long                     _signalStart;
+  long long                     _signalEnd;
+  unsigned short                _words[WORDS_ON_CABLE];
+  long long                     _wordArrivals[WORDS_ON_CABLE];
+  RingIndex                     _ring;
 
   void stopTransmitting();
 
