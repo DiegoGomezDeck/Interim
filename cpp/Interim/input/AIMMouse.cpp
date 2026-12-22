@@ -37,13 +37,13 @@ int AIMMouse::readMouse() {
 }
 
 void AIMMouse::saveTo(SnapshotWriter* writer) const {
-  writer->writeInt(_xPhase);
-  writer->writeInt(_yPhase);
-  writer->writeInt(_previousLines);
+  writer->writeInt("xPhase", _xPhase);
+  writer->writeInt("yPhase", _yPhase);
+  writer->writeInt("previousLines", _previousLines);
 }
 
 void AIMMouse::restoreFrom(SnapshotReader* reader) {
-  _xPhase        = reader->readInt();
-  _yPhase        = reader->readInt();
-  _previousLines = reader->readInt();
+  _xPhase        = reader->readInt("xPhase", _xPhase);
+  _yPhase        = reader->readInt("yPhase", _yPhase);
+  _previousLines = reader->readInt("previousLines", _previousLines);
 }

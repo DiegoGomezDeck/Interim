@@ -67,13 +67,25 @@ void InputDevices::keysetKeyUp(KeysetKey key) {
 }
 
 void InputDevices::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("keyboard");
   _keyboard.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("UTILIN");
   _utilin.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("mouse");
   _mouse.saveTo(writer);
+  writer->closeSection();
 }
 
 void InputDevices::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("keyboard");
   _keyboard.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("UTILIN");
   _utilin.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("mouse");
   _mouse.restoreFrom(reader);
+  reader->closeSection();
 }

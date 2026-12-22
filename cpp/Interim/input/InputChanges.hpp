@@ -16,6 +16,8 @@ public:
   static const int CAPACITY = 64;
 
 private:
+  static const int CHANGE_WORDS = 3;
+
   InputChangeKind _kinds[CAPACITY];
   AltoKey         _keys[CAPACITY];
   MouseButton     _mouseButtons[CAPACITY];

@@ -133,31 +133,47 @@ bool InputPacer::isAnyKeyDown() const {
 }
 
 void InputPacer::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("changes");
   _changes.saveTo(writer);
-  writer->writeLong(_holdCycles);
-  writer->writeLong(_heldCycles);
+  writer->closeSection();
+  writer->writeLong("holdCycles", _holdCycles);
+  writer->writeLong("heldCycles", _heldCycles);
+  writer->openBlock("keysDown");
   for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
-    writer->writeBool(_keysDown[key]);
+    writer->appendBool(_keysDown[key]);
   }
+  writer->closeBlock();
+  writer->openBlock("mouseButtonsDown");
   for (int button = 0; button < MOUSE_BUTTONS; button++) {
-    writer->writeBool(_mouseButtonsDown[button]);
+    writer->appendBool(_mouseButtonsDown[button]);
   }
+  writer->closeBlock();
+  writer->openBlock("keysetKeysDown");
   for (int key = 0; key < KEYSET_KEYS; key++) {
-    writer->writeBool(_keysetKeysDown[key]);
+    writer->appendBool(_keysetKeysDown[key]);
   }
+  writer->closeBlock();
 }
 
 void InputPacer::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("changes");
   _changes.restoreFrom(reader);
-  _holdCycles = reader->readLong();
-  _heldCycles = reader->readLong();
+  reader->closeSection();
+  _holdCycles = reader->readLong("holdCycles", _holdCycles);
+  _heldCycles = reader->readLong("heldCycles", _heldCycles);
+  reader->openBlock("keysDown", Keyboard::KEY_COUNT);
   for (int key = 0; key < Keyboard::KEY_COUNT; key++) {
-    _keysDown[key] = reader->readBool();
+    _keysDown[key] = reader->nextBool(_keysDown[key]);
   }
+  reader->closeBlock();
+  reader->openBlock("mouseButtonsDown", MOUSE_BUTTONS);
   for (int button = 0; button < MOUSE_BUTTONS; button++) {
-    _mouseButtonsDown[button] = reader->readBool();
+    _mouseButtonsDown[button] = reader->nextBool(_mouseButtonsDown[button]);
   }
+  reader->closeBlock();
+  reader->openBlock("keysetKeysDown", KEYSET_KEYS);
   for (int key = 0; key < KEYSET_KEYS; key++) {
-    _keysetKeysDown[key] = reader->readBool();
+    _keysetKeysDown[key] = reader->nextBool(_keysetKeysDown[key]);
   }
+  reader->closeBlock();
 }

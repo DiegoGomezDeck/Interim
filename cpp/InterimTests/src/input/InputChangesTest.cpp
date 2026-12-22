@@ -5,7 +5,11 @@
 #include "input/InputDevices.hpp"
 #include "input/KeysetKey.hpp"
 #include "input/MouseButton.hpp"
+#include "snapshot/Snapshot.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotReader.hpp"
+
+#include <memory>
 
 
 static const int UTILIN = 0177030;
@@ -128,4 +132,13 @@ TEST_CASE("InputChanges restored from a snapshot holds the changes it was saved 
     CHECK(readsAlike(restoredDevices, savedDevices));
   }
   CHECK(restored.isEmpty());
+}
+
+TEST_CASE("InputChanges restored from a snapshot that has no changes, not even an empty list, keeps the ones it holds") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotReader                  reader(snapshot.get());
+  InputChanges                    changes;
+  changes.addKey(AltoKey::A, true);
+  changes.restoreFrom(&reader);
+  CHECK_FALSE(changes.isEmpty());
 }

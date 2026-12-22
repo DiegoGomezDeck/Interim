@@ -1,5 +1,7 @@
 #include "PastedText.hpp"
 
+#include "words/Word16.hpp"
+
 
 PastedText::PastedText() :
   _characters(),
@@ -50,21 +52,31 @@ void PastedText::typeFirstOn(InputPacer* pacer) const {
 }
 
 void PastedText::saveTo(SnapshotWriter* writer) const {
-  writer->writeInt(_ring.count());
+  writer->writeInt("count", _ring.count());
+  writer->openBlock("keystrokes");
   for (int index = 0; index < _ring.count(); index++) {
     const int slot = _ring.slot(index);
-    writer->writeInt((int) _keys[slot]);
-    writer->writeBool(_shifted[slot]);
+    writer->appendWord(Word16::fromInt((int) _keys[slot]));
+    writer->appendBool(_shifted[slot]);
   }
-  writer->writeBool(_afterCarriageReturn);
+  writer->closeBlock();
+  writer->writeBool("afterCarriageReturn", _afterCarriageReturn);
 }
 
 void PastedText::restoreFrom(SnapshotReader* reader) {
-  _ring.clear();
-  const int count = reader->readInt();
-  for (int index = 0; index < count; index++) {
-    const AltoKey key = (AltoKey) reader->readInt();
-    addKeystroke(key, reader->readBool());
+  if (reader->has("keystrokes")) {
+    restoreKeystrokesFrom(reader);
   }
-  _afterCarriageReturn = reader->readBool();
+  _afterCarriageReturn = reader->readBool("afterCarriageReturn", _afterCarriageReturn);
+}
+
+void PastedText::restoreKeystrokesFrom(SnapshotReader* reader) {
+  _ring.clear();
+  const int count = reader->readInt("count", 0);
+  reader->openBlock("keystrokes", KEYSTROKE_WORDS * count);
+  for (int index = 0; index < count; index++) {
+    const int key = reader->nextWord(0);
+    addKeystroke((AltoKey) key, reader->nextBool(false));
+  }
+  reader->closeBlock();
 }

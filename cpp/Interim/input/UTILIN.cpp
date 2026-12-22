@@ -52,9 +52,9 @@ void UTILIN::releaseKeysetKey(KeysetKey key) {
 }
 
 void UTILIN::saveTo(SnapshotWriter* writer) const {
-  writer->writeWord(_depressed);
+  writer->writeWord("depressed", _depressed);
 }
 
 void UTILIN::restoreFrom(SnapshotReader* reader) {
-  _depressed = reader->readWord();
+  _depressed = reader->readWord("depressed", _depressed);
 }

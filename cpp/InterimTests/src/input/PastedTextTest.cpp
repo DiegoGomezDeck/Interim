@@ -5,10 +5,12 @@
 #include "input/InputPacer.hpp"
 #include "input/Keyboard.hpp"
 #include "input/PastedText.hpp"
+#include "snapshot/Snapshot.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -238,4 +240,13 @@ TEST_CASE("PastedText restored from a snapshot taken after a carriage return ski
   saved.paste("\nb");
   restored.paste("\nb");
   CHECK(restored.typeAll() == saved.typeAll());
+}
+
+TEST_CASE("PastedText restored from a snapshot that has no keystrokes, not even an empty list, keeps the ones it holds") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotReader                  reader(snapshot.get());
+  PastedText                      text;
+  text.add('a');
+  text.restoreFrom(&reader);
+  CHECK_FALSE(text.isEmpty());
 }

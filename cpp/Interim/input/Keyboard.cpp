@@ -98,13 +98,17 @@ void Keyboard::release(AltoKey key) {
 }
 
 void Keyboard::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("depressed");
   for (int word = 0; word < WORDS; word++) {
-    writer->writeWord(_depressed[word]);
+    writer->appendWord(_depressed[word]);
   }
+  writer->closeBlock();
 }
 
 void Keyboard::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("depressed", WORDS);
   for (int word = 0; word < WORDS; word++) {
-    _depressed[word] = reader->readWord();
+    _depressed[word] = reader->nextWord(_depressed[word]);
   }
+  reader->closeBlock();
 }

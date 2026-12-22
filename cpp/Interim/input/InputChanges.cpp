@@ -1,5 +1,7 @@
 #include "InputChanges.hpp"
 
+#include "words/Word16.hpp"
+
 
 InputChanges::InputChanges() :
   _ring(CAPACITY)
@@ -103,21 +105,28 @@ void InputChanges::addChange(InputChangeKind kind, bool down, int changed) {
 }
 
 void InputChanges::saveTo(SnapshotWriter* writer) const {
-  writer->writeInt(_ring.count());
+  writer->writeInt("count", _ring.count());
+  writer->openBlock("changes");
   for (int index = 0; index < _ring.count(); index++) {
     const int slot = _ring.slot(index);
-    writer->writeInt((int) _kinds[slot]);
-    writer->writeBool(_downs[slot]);
-    writer->writeInt(changedAt(slot));
+    writer->appendWord(Word16::fromInt((int) _kinds[slot]));
+    writer->appendBool(_downs[slot]);
+    writer->appendWord(Word16::fromInt(changedAt(slot)));
   }
+  writer->closeBlock();
 }
 
 void InputChanges::restoreFrom(SnapshotReader* reader) {
-  _ring.clear();
-  const int count = reader->readInt();
-  for (int index = 0; index < count; index++) {
-    const InputChangeKind kind = (InputChangeKind) reader->readInt();
-    const bool            down = reader->readBool();
-    addChange(kind, down, reader->readInt());
+  if (!reader->has("changes")) {
+    return;
   }
+  _ring.clear();
+  const int count = reader->readInt("count", 0);
+  reader->openBlock("changes", CHANGE_WORDS * count);
+  for (int index = 0; index < count; index++) {
+    const int  kind = reader->nextWord(0);
+    const bool down = reader->nextBool(false);
+    addChange((InputChangeKind) kind, down, reader->nextWord(0));
+  }
+  reader->closeBlock();
 }

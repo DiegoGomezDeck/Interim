@@ -17,6 +17,7 @@ private:
   static const AltoKey SHIFT           = AltoKey::SHIFT_RIGHT;
   static const int     CARRIAGE_RETURN = 015;
   static const int     LINE_FEED       = 012;
+  static const int     KEYSTROKE_WORDS = 2;
 
   const KeyboardCharacters _characters;
   AltoKey                  _keys[CAPACITY];
@@ -27,6 +28,8 @@ private:
   void addKeystroke(AltoKey key, bool shifted);
 
   void typeFirstOn(InputPacer* pacer) const;
+
+  void restoreKeystrokesFrom(SnapshotReader* reader);
 
 public:
   PastedText();
