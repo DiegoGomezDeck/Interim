@@ -7,8 +7,8 @@ source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 TESTS_SOURCES="${ROOT}/cpp/InterimTests/src"
 
-assertEquals "" "$(grep -rl -e '#include "acceptance/' "${TESTS_SOURCES}/host" || true)" \
-   "the host's unit tests include nothing from the acceptance tests, so they run on fakes and no real PROM"
+assertEquals "" "$(grep -rl --exclude-dir=acceptance -e '#include "acceptance/' "${TESTS_SOURCES}" || true)" \
+   "the unit tests include nothing from the acceptance tests, so they run on fakes and no real PROM"
 
 acceptanceTestFilesOutOfTheSuite() {
    local file
