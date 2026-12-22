@@ -13,12 +13,17 @@ static const int            MAX_TRIES     = 100;
 static const NSTimeInterval TRY_SECONDS   = 0.1;
 static const unsigned short FROM_FIRST    = 0001042;
 static const unsigned short FROM_SECOND   = 0001043;
+static const unsigned short NOTHING_HEARD = 0;
 
 static EthernetPacket packetOf(unsigned short word) {
   EthernetPacket packet;
   packet.append(word);
   packet.append(0000602);
   return packet;
+}
+
+static unsigned short firstWordHeardBy(const PacketReceiverSpy& receiver) {
+  return receiver.received().empty() ? NOTHING_HEARD : receiver.received()[0][0];
 }
 
 @interface BonjourPeers_iOSTests : XCTestCase
@@ -50,10 +55,8 @@ static EthernetPacket packetOf(unsigned short word) {
   BonjourPeers_iOS  secondPeers(&second);
   [self sendFrom:&first word:FROM_FIRST until:&second hears:secondReceiver];
   [self sendFrom:&second word:FROM_SECOND until:&first hears:firstReceiver];
-  XCTAssertFalse(secondReceiver.received().empty());
-  XCTAssertFalse(firstReceiver.received().empty());
-  XCTAssertEqual(secondReceiver.received()[0][0], FROM_FIRST);
-  XCTAssertEqual(firstReceiver.received()[0][0], FROM_SECOND);
+  XCTAssertEqual(firstWordHeardBy(secondReceiver), FROM_FIRST);
+  XCTAssertEqual(firstWordHeardBy(firstReceiver), FROM_SECOND);
 }
 
 - (void)testNeverHasAPeerCableHearItsOwnPackets {
