@@ -77,7 +77,7 @@ static val roomPlan(const std::string& file, const std::string& text) {
     val        runs   = val::array();
     val        labels = val::array();
     for (int machine = 0; machine < room.size(); machine++) {
-      runs.call<void>("push", RunObject_Emscripten::inTheBrowser(RoomJSON::nameOfMachine(file, machine), room.machine(machine).run()));
+      runs.call<void>("push", RunObject_Emscripten::inTheBrowser(RoomJSON::nameOfMachine(file, room, machine), room.machine(machine).run()));
       labels.call<void>("push", room.machine(machine).label());
     }
     plan.set("name", room.name());

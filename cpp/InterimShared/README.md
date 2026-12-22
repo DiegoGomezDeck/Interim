@@ -27,7 +27,8 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   takes the place of its machines'. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a
   machine without a label, a string and not empty, or whose run `RunJSON` refuses (`machine 2 of the room x.json has no
   drive0: ...`), and two machines that say one `hostAddress`, as each Alto on the room's cable has its own.
-  A run file, which says a `drive0` and no `machines`, is read as `Room(run)`, and what `RunJSON` refuses in it is refused.
+  A run file, which says a `drive0` and no `machines`, is read as `Room(run)`, and what `RunJSON` refuses in it is
+  refused. `nameOfMachine` is what a message calls a machine: its place in the room, or the run when the file is a run.
 - `Room` is a room's name, description, help, screenshot and machines. Its `screenshot()` is the room's, or, when it says
   none, its first machine's; it finds it in the restricted resources as a run does (`hasScreenshotIn`, `screenshotIn`). A
   run is a room of one Alto: `Room(run)` has the run's name, description and screenshot and one

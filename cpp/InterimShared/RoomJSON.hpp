@@ -29,6 +29,8 @@ private:
 
   static RoomMachine machine(const std::string& file, const FlatJSONObject& machine, int index, const Background& background);
 
+  static std::string placeOfMachine(const std::string& file, int index);
+
   static std::string runFile(const std::string& file, int index);
 
   static void refuseSharedHostAddresses(const std::string& file, const std::vector<RoomMachine>& machines);
@@ -38,7 +40,7 @@ private:
 public:
   static Room read(const std::string& file, const std::string& json);
 
-  static std::string nameOfMachine(const std::string& file, int index);
+  static std::string nameOfMachine(const std::string& file, const Room& room, int index);
 
 };
 

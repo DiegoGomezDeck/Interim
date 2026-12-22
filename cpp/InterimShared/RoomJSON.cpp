@@ -64,14 +64,18 @@ bool RoomJSON::hasNoMachine(const FlatJSONObject& room) {
 }
 
 RoomMachine RoomJSON::machine(const std::string& file, const FlatJSONObject& machine, int index, const Background& background) {
-  const std::string name = nameOfMachine(file, index);
+  const std::string name = placeOfMachine(file, index);
   if (!machine.hasText(LABEL)) {
     throw std::invalid_argument(name + " has no " + LABEL + ": it is the text the machine shows");
   }
   return RoomMachine(machine.text(LABEL), RunJSON::runOf(name, runFile(file, index), machine).onBackground(background), machine.has(HOST_ADDRESS));
 }
 
-std::string RoomJSON::nameOfMachine(const std::string& file, int index) {
+std::string RoomJSON::nameOfMachine(const std::string& file, const Room& room, int index) {
+  return room.machine(index).run().file() == file ? RunJSON::nameOf(file) : placeOfMachine(file, index);
+}
+
+std::string RoomJSON::placeOfMachine(const std::string& file, int index) {
   return "machine " + std::to_string(index + 1) + " of the room " + file;
 }
 
@@ -84,7 +88,7 @@ void RoomJSON::refuseSharedHostAddresses(const std::string& file, const std::vec
     const RoomMachine& machine = machines[SharedConversions::toIndex(index)];
     for (int earlier = 0; earlier < index; earlier++) {
       if (shareAHostAddress(machines[SharedConversions::toIndex(earlier)], machine)) {
-        throw std::invalid_argument(nameOfMachine(file, index) + " says " + HOST_ADDRESS + " \"" + HostAddress::textOf(machine.run().hostAddress()) + "\", which machine " + std::to_string(earlier + 1) + " has: each Alto on the room's cable has a host address of its own");
+        throw std::invalid_argument(placeOfMachine(file, index) + " says " + HOST_ADDRESS + " \"" + HostAddress::textOf(machine.run().hostAddress()) + "\", which machine " + std::to_string(earlier + 1) + " has: each Alto on the room's cable has a host address of its own");
       }
     }
   }

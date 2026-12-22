@@ -23,7 +23,11 @@ const std::string RunJSON::TRIDENT              = "trident";
 const int         RunJSON::TRIDENT_DRIVES       = 8;
 
 Run RunJSON::read(const std::string& file, const std::string& json) {
-  return runOf("the run " + file, file, objectOf(file, json));
+  return runOf(nameOf(file), file, objectOf(file, json));
+}
+
+std::string RunJSON::nameOf(const std::string& file) {
+  return "the run " + file;
 }
 
 Run RunJSON::runOf(const std::string& owner, const std::string& file, const FlatJSONObject& run) {
@@ -53,7 +57,7 @@ FlatJSONObject RunJSON::objectOf(const std::string& file, const std::string& jso
     return FlatJSONObject(json);
   }
   catch (const std::invalid_argument& notJSON) {
-    throw std::invalid_argument("the run " + file + " is not JSON (" + notJSON.what() + ")");
+    throw std::invalid_argument(nameOf(file) + " is not JSON (" + notJSON.what() + ")");
   }
 }
 

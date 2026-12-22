@@ -46,6 +46,8 @@ private:
 public:
   static Run read(const std::string& file, const std::string& json);
 
+  static std::string nameOf(const std::string& file);
+
   static Run runOf(const std::string& owner, const std::string& file, const FlatJSONObject& run);
 
 };

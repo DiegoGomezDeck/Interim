@@ -102,6 +102,12 @@ TEST_CASE("RoomJSON refuses what RunJSON refuses in a run file, in its words") {
                        "the run x.json says controlRAM \"2K\": it is \"1K\" or \"3K\"", std::invalid_argument);
 }
 
+TEST_CASE("RoomJSON names a machine by its place in the room, and the one of a run file as RunJSON names the run") {
+  const Room room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null}, {\"label\": \"Two\", \"drive0\": null}]}");
+  CHECK(RoomJSON::nameOfMachine("two.json", room, 1) == "machine 2 of the room two.json");
+  CHECK(RoomJSON::nameOfMachine("x.json", RoomJSON::read("x.json", "{\"drive0\": null}"), 0) == "the run x.json");
+}
+
 TEST_CASE("RoomJSON refuses a room that is not JSON, as RunJSON refuses a run") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": "),
                        "the room x.json is not JSON (expected a string, true, false, null or a list at character 14)", std::invalid_argument);
