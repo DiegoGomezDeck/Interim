@@ -12,6 +12,7 @@
 
 
 static const std::filesystem::path RESTRICTED = std::filesystem::temp_directory_path() / "InterimTests-AltoRun";
+static const std::filesystem::path WITH_PROMS = RESTRICTED / "with-proms";
 
 static std::string writeRun(const std::string& file, const std::string& json) {
   std::filesystem::create_directories(RESTRICTED);
@@ -83,9 +84,9 @@ TEST_CASE("AltoRun runs the cycles an Alto runs in the seconds it is given by it
   RunClockFake       clock;
   std::ostringstream out;
   std::ostringstream err;
-  AltoIIPROMFolderFake::writeRunning(RESTRICTED / "contralto2" / "ROM");
-  CHECK(AltoRun::run({RESTRICTED.string(), writeRun("second.json", "{\"drive0\": null}"), "1"}, &clock, out, err) == 0);
-  std::filesystem::remove_all(RESTRICTED / "contralto2");
+  AltoIIPROMFolderFake::writeRunning(WITH_PROMS / "contralto2" / "ROM");
+  CHECK(AltoRun::run({WITH_PROMS.string(), writeRun("second.json", "{\"drive0\": null}"), "1"}, &clock, out, err) == 0);
+  std::filesystem::remove_all(WITH_PROMS);
   CHECK(err.str() == "");
   CHECK(out.str() == "ran " + std::to_string(AltoTiming::CYCLES_PER_SECOND) + " cycles\n");
   CHECK(clock.nowMillis() == 1000);
