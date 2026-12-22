@@ -2,6 +2,7 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/KeySchedule.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
@@ -61,7 +62,7 @@ private:
 
 public:
   MesaGatewayRun() :
-    _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
+    _proms(AltoPROMs::of(ALTO_II_XM)),
     _pack(AltoIIDisks::goodDiabloPath("gateway.dsk44")),
     _alto(&_proms, &ALTO_II_XM, &THREE_K_RAM, GATEWAY_HOST_ADDRESS, AltoBoards::none()),
     _schedules(),

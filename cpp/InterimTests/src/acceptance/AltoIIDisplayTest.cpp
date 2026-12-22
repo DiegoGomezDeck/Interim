@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
@@ -47,7 +48,7 @@ TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Ex
   const int            cursorTop    = 0;
   const int            cursorPixels = 51;
   const ALFont         gacha12      = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms        = AltoPROMs::of(ALTO_II_XM);
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   SteadyClock          clock;

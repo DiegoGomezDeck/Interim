@@ -3,6 +3,7 @@
 #include "RunCatalogue.hpp"
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/CommittedRuns.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/InterimResources.hpp"
@@ -83,7 +84,7 @@ TEST_CASE("Every web run that boots a Diablo 44 pack this machine has, at least 
     }
     INFO(run.file());
     const AltoSystem&             system = SystemName::named(run.systemName());
-    const ROMFolderPROMs          proms(restrictedFolder() + "/contralto2/ROM", system.promFolder());
+    const ROMFolderPROMs          proms  = AltoPROMs::of(system);
     DiskPackFile                  pack0(run.drive0In(restrictedFolder()));
     std::unique_ptr<DiskPackFile> pack1(run.drive1().empty() ? nullptr : new DiskPackFile(run.drive1In(restrictedFolder())));
     Alto                          alto(&proms, &system, &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), AltoBoards(run.hasTridentBoard(), run.printsOnDover()));

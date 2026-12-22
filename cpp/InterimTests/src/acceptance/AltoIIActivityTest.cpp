@@ -3,6 +3,7 @@
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIHashes.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "activity/CountingDiskPack.hpp"
 #include "activity/CountingTaskSpecificFunctions.hpp"
 #include "activity/DiskActivity.hpp"
@@ -52,7 +53,7 @@ private:
 
 public:
   XMSmallBoot() :
-    _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
+    _proms(AltoPROMs::of(ALTO_II_XM)),
     _pack(AltoIIDisks::path("xmsmall.dsk")),
     _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none())
   {

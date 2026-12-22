@@ -2,6 +2,7 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
@@ -69,7 +70,7 @@ static int keyboardHandlerUTILINState(const MainMemory& memory) {
 }
 
 TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? and a RED click whose presses and releases a host makes at one cycle, between two frames, through InputPacer: the Executive answers the ? and the handler's key state records RED down" * doctest::skip(WITHOUT_XMSMALL)) {
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms      = AltoPROMs::of(ALTO_II_XM);
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   const MainMemory&    mainMemory = *alto.mainMemory();

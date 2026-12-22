@@ -1,6 +1,7 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "ethernet/EthernetStation.hpp"
 #include "ethernet/EthernetStations.hpp"
@@ -268,8 +269,8 @@ static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSe
 }
 
 TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath-of-Life packet a host interface delivers once it has started the receiver, destination 377B and 602B in its second word, into locations 1 on, and posts input done with good status in EPLOC (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
-  const unsigned short mark = 0135246;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const unsigned short mark    = 0135246;
+  const ROMFolderPROMs proms   = AltoPROMs::of(ALTO_II_XM);
   EthernetStationFake  bootServer;
   AltoIIOnEthernet     alto(&proms);
   EthernetStations     stations;
@@ -284,7 +285,7 @@ TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath
 }
 
 TEST_CASE("Alto II Ethernet reset: a program the Alto Ethernet-boots issues SIO with 3 in AC0, and the Ethernet microcode posts abort, 5, with the hardware status of the time of the reset, 371B, ICMD and OCMD low true in bits 13 and 14, in EPLOC (manual 7.1, 7.3 EPFCT; AltoIICode3.mu ERBRES, EPOST; EDP's reset test looks for 2771)" * doctest::skip(WITHOUT_PROMS)) {
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms   = AltoPROMs::of(ALTO_II_XM);
   EthernetStationFake  bootServer;
   AltoIIOnEthernet     alto(&proms);
   EthernetStations     stations;
@@ -298,8 +299,8 @@ TEST_CASE("Alto II Ethernet reset: a program the Alto Ethernet-boots issues SIO 
 }
 
 static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
-  const unsigned short mark = 0135246;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const unsigned short mark         = 0135246;
+  const ROMFolderPROMs proms        = AltoPROMs::of(ALTO_II_XM);
   EthernetStationFake  bootServer;
   AltoIIOnEthernet     sender(&proms);
   AltoIIOnEthernet     receiver(&proms);
@@ -334,8 +335,8 @@ TEST_CASE("Two Alto IIs on an EthernetHub: with a load of 7 in ELLOC, the clock 
 }
 
 TEST_CASE("Alto II Ethernet reset during the countdown: a program the Alto Ethernet-boots starts its transmitter with a load of 7 in ELLOC and the clock R37 at 374B, then at once issues SIO with 3 in AC0, and the Ethernet microcode, woken by the reset command while its countdown wakeup is set, leaves the countdown wait loop and posts abort with the reset command's hardware status, 2771B, in EPLOC, sending nothing (manual 7.3 EWFCT, EBFCT; AltoIICode3.mu EOCDWT, EOCDRS, EPOST; Ethernet schematic 216323E sheets 12 and 19)" * doctest::skip(WITHOUT_PROMS)) {
-  const unsigned short mark = 0135246;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const unsigned short mark         = 0135246;
+  const ROMFolderPROMs proms        = AltoPROMs::of(ALTO_II_XM);
   EthernetStationFake  bootServer;
   AltoIIOnEthernet     alto(&proms);
   EthernetStations     stations;
@@ -355,12 +356,12 @@ TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packe
   const int            firstAddress  = 042;
   const int            secondAddress = 046;
   const int            dataWords     = 64;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms         = AltoPROMs::of(ALTO_II_XM);
   EthernetStationFake  bootServer;
   AltoIIOnEthernet     first(&proms, firstAddress);
   AltoIIOnEthernet     second(&proms, secondAddress);
   EthernetStations     stations;
-  BreathOfLifeProgram  packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
+  BreathOfLifeProgram  packetToSend  = looping(TO_BOOT_FROM_HOST_2, mark);
   packetToSend.data(CONSTANTS, std::vector<unsigned short>((size_t) dataWords, mark));
   BreathOfLifeProgram  program      = sendingFromItsHostAddress(packetToSend.words());
   stations.add(&bootServer);
@@ -402,12 +403,12 @@ static CableOutcome collideTakingTurns(bool firstTakesTheFirstTurn) {
   const int            firstAddress  = 042;
   const int            secondAddress = 046;
   const int            dataWords     = 64;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms         = AltoPROMs::of(ALTO_II_XM);
   EthernetStationFake  bootServer;
   AltoIIOnEthernet     first(&proms, firstAddress);
   AltoIIOnEthernet     second(&proms, secondAddress);
   EthernetStations     stations;
-  BreathOfLifeProgram  packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
+  BreathOfLifeProgram  packetToSend  = looping(TO_BOOT_FROM_HOST_2, mark);
   packetToSend.data(CONSTANTS, std::vector<unsigned short>((size_t) dataWords, mark));
   BreathOfLifeProgram  program      = sendingFromItsHostAddress(packetToSend.words());
   stations.add(&bootServer);

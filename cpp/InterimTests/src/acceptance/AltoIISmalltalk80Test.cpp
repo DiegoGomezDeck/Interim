@@ -3,6 +3,7 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/KeySchedule.hpp"
 #include "cpu/MicroInstructionBank.hpp"
@@ -118,7 +119,7 @@ TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: 
   const ALFont                 gacha10     = ALFontFile::read(AltoFonts::gacha10());
   const ALFont                 cream10     = ALFontFile::read(AltoFonts::cream10());
   const ThreeKRAMConfiguration threeKRAM;
-  const ROMFolderPROMs         proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs         proms       = AltoPROMs::of(ALTO_II_XM);
   DiskPackFile                 pack(AltoIIDisks::goodDiabloPath("maststlk.dsk"));
   Alto                         alto(&proms, &ALTO_II_XM, &threeKRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   InputDevices&                devices     = *alto.devices();

@@ -2,6 +2,7 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/DecodedMouse.hpp"
@@ -39,7 +40,7 @@ static void run(AltoHardware& alto, int cycles) {
 
 TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 while the mouse is still, with no pack in the drives" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned short origin     = 0;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms      = AltoPROMs::of(ALTO_II_XM);
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   const MainMemory&    mainMemory = *alto.mainMemory();
   run(*alto.machine(), WARMUP + MOVE_CYCLES);
@@ -53,7 +54,7 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion, turned by MouseHand
   const int            dys[moves]     = { 2, 1 };
   const unsigned short mouseXs[moves] = { 2, 0177777 };
   const unsigned short mouseYs[moves] = { 2, 1 };
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms          = AltoPROMs::of(ALTO_II_XM);
   for (int move = 0; move < moves; move++) {
     Alto              alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
     const MainMemory& mainMemory = *alto.mainMemory();
@@ -68,7 +69,7 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion, turned by MouseHand
 
 TEST_CASE("MouseHand runs AltoHardware the cycles it is given and turns AIMMouse between them: MRT adds a (-20, +30) move to MOUSEX and MOUSEY, 177754 and 30, within half a field, 49000 cycles" * doctest::skip(WITHOUT_PROMS)) {
   const int            halfField  = 49000;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms      = AltoPROMs::of(ALTO_II_XM);
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   const MainMemory&    mainMemory = *alto.mainMemory();
   AIMMouse             mouse;
@@ -90,7 +91,7 @@ TEST_CASE("Alto II MRT microcode adds the diagonal codes AIMMouse reads when bot
   const int            dys[moves]     = { 1, -1, -1, 1 };
   const unsigned short mouseXs[moves] = { 1, 0177777, 1, 0177777 };
   const unsigned short mouseYs[moves] = { 1, 0177777, 0177777, 2 };
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms          = AltoPROMs::of(ALTO_II_XM);
   for (int move = 0; move < moves; move++) {
     Alto              alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
     const MainMemory& mainMemory = *alto.mainMemory();
@@ -123,7 +124,7 @@ TEST_CASE("Alto II MRT microcode adds to MOUSEX and MOUSEY (424B, 425B) every co
   const int            ways      = 4;
   const int            dxs[ways] = { 9, -9, 9, -9 };
   const int            dys[ways] = { 9, -9, -9, 9 };
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms     = AltoPROMs::of(ALTO_II_XM);
   for (int way = 0; way < ways; way++) {
     Alto              alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
     const MainMemory& mainMemory = *alto.mainMemory();
@@ -138,7 +139,7 @@ TEST_CASE("Alto II MRT microcode adds to MOUSEX and MOUSEY (424B, 425B) every co
 
 TEST_CASE("MRT reads every count of diagonal moves that arrive at irregular times, and none of both encoders at once, while an Alto II boots xmsmall.dsk: the display and the disk hold MRT up to 373 cycles from one MOUSE read to the next" * doctest::skip(WITHOUT_XMSMALL)) {
   const int            moves = 600;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms = AltoPROMs::of(ALTO_II_XM);
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
   AIMMouse             mouse;

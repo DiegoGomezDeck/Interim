@@ -1,17 +1,19 @@
 #ifndef AltoIIDiagnosticRun_hpp
 #define AltoIIDiagnosticRun_hpp
 
-#include "acceptance/AltoSystemRig.hpp"
 #include "acceptance/KeySchedule.hpp"
 #include "cpu/ControlRAM.hpp"
+#include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskPack.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
 #include "input/MouseHand.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
+#include "system/Alto.hpp"
 #include "system/AltoBoards.hpp"
 
 #include <memory>
@@ -25,7 +27,9 @@ private:
   static const int KEY_UP_CYCLES   = 200000;
 
   DiskPackFile                              _pack;
-  AltoSystemRig                             _rig;
+  const ROMFolderPROMs                      _proms;
+  const OneKRAMConfiguration                _oneKRAM;
+  Alto                                      _alto;
   MouseHand                                 _mouseHand;
   SteadyClock                               _clock;
   CycleProgress                             _progress;
@@ -49,7 +53,7 @@ public:
 
   const FrameBuffer& frameBuffer() const;
 
-  const ControlRAM& controlRAM() const;
+  const ControlRAM& controlRAM();
 
   std::string writeScreen(const std::string& file) const;
 

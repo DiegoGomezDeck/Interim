@@ -1,18 +1,17 @@
 #include "doctest.h"
 
 #include "acceptance/AltoIIDisks.hpp"
-#include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/AltoIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "audio/AudioSink.hpp"
 #include "audio/LockedAudioSink.hpp"
 #include "audio/ResamplingAudioSink.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
-#include "cpu/PROMImages.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
@@ -29,34 +28,6 @@
 TEST_SUITE_BEGIN("acceptance");
 
 static const bool WITHOUT_MUSIC = !AltoIPROMs::present() || !AltoIIDisks::present("music.dsk");
-
-class AltoIMusicPROMs : public PROMImages {
-private:
-  static constexpr const char* DISPATCH_PROM = "ACSOURCE.NEW";
-
-  const PROMImageFiles _altoI;
-  const PROMImageFiles _dispatch;
-
-  const PROMImageFiles& filesOf(const std::string& prom) const {
-    return prom == DISPATCH_PROM ? _dispatch : _altoI;
-  }
-
-public:
-  AltoIMusicPROMs() :
-    _altoI(AltoIPROMs::folder()),
-    _dispatch(std::filesystem::path(AltoIIPROMs::folder()).parent_path().string())
-  {
-  }
-
-  int size(const std::string& prom) const override {
-    return filesOf(prom).size(prom);
-  }
-
-  unsigned int read(const std::string& prom, int address) const override {
-    return filesOf(prom).read(prom, address);
-  }
-
-};
 
 class MusicSessionHost : public InterimSessionHost {
 private:
@@ -125,9 +96,9 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk thr
   const long long              lfDown          = 424000000;
   const long long              lfUp            = 425000000;
   const long long              lastMillion     = 1000000;
-  const std::vector<TypedText> typed           = {{30000000, "12/18 1200\n"}, {60000000, "@hh\n"}, {200000000, "resume hh.sv2\n"}, {420000000, "hh p"}};
-  const AltoIMusicPROMs        proms;
+  const std::vector<TypedText> typed         = {{30000000, "12/18 1200\n"}, {60000000, "@hh\n"}, {200000000, "resume hh.sv2\n"}, {420000000, "hh p"}};
   const AltoISystem            altoI;
+  const ROMFolderPROMs         proms         = AltoPROMs::of(altoI);
   const OneKRAMConfiguration   controlRAM;
   DiskPackFile                 pack(AltoIIDisks::path("music.dsk"));
   MusicSessionHost             host;
@@ -138,10 +109,10 @@ TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk thr
   AudioSinkSpy                 spy;
   AudioSinkFanOut              hosts({&web, &locked, &spy});
   std::vector<float>           iOSLevels((size_t) stepFrames);
-  bool                         same            = true;
-  int                          levelChanges    = 0;
-  float                        previousLevel   = 0;
-  size_t                       nextTyped       = 0;
+  bool                         same          = true;
+  int                          levelChanges  = 0;
+  float                        previousLevel = 0;
+  size_t                       nextTyped     = 0;
   session.loadPack(DiskUnit::DP0, &pack);
   session.connectAudioSink(&hosts);
   session.step();

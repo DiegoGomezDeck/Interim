@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -114,7 +115,7 @@ static const AltoKey PACMAN7[] = { AltoKey::P, AltoKey::A, AltoKey::C, AltoKey::
 TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into the control RAM with WRTRAM and boots into it with STARTF: with \"NakedLady\" and RETURN typed from microcycle 80000000, by 99000000 the control RAM holds, word for word, the 1024 microinstructions NakedLady.run carries, the emulator task has run from RAM0, and the screen shows nothing but the 16x16 arrow cursor, 51 black pixels (build/InterimTests/nakedlady-result.png)" * doctest::skip(WITHOUT_GAMES)) {
   const int            cycles       = 99000000;
   const int            cursorPixels = 51;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms        = AltoPROMs::of(ALTO_II_XM);
   DiskPackFile         pack(AltoIIDisks::path("games.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);
@@ -130,7 +131,7 @@ TEST_CASE("Alto II runs NakedLady from games.dsk, which loads its microcode into
 
 TEST_CASE("Alto II runs Pac-Man (pacman7 on games.dsk), which loads its microcode into the control RAM with WRTRAM: with \"pacman7\" and RETURN typed from microcycle 80000000, by 104000000 the control RAM holds, word for word, the 1024 microinstructions pacman7.run carries and the emulator task has run from RAM0 (build/InterimTests/pacman7-result.png)" * doctest::skip(WITHOUT_GAMES)) {
   const int            cycles = 104000000;
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms  = AltoPROMs::of(ALTO_II_XM);
   DiskPackFile         pack(AltoIIDisks::path("games.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   KeySchedule          keys(alto.devices(), GAMES_TYPING, KEY_DOWN_CYCLES, KEY_UP_CYCLES);

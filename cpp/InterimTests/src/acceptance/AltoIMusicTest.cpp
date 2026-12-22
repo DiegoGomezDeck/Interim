@@ -2,7 +2,7 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIPROMs.hpp"
-#include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
@@ -107,7 +107,7 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date t
   const int                    lastCycles           = 1000000;
   const unsigned short         midscale             = 0100000;
   const unsigned short         quarterRange         = 040000;
-  const ROMFolderPROMs         proms(AltoIIPROMs::dispatchFolder(), ALTO_I.promFolder());
+  const ROMFolderPROMs         proms                = AltoPROMs::of(ALTO_I);
   const std::vector<KeyStroke> strokes              = playHH();
   DiskPackFile                 pack(AltoIIDisks::path("music.dsk"));
   AudioSinkSpy                 sink;

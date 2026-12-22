@@ -2,6 +2,7 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/DiskPackCopy.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
@@ -24,7 +25,7 @@ bool SpruceServerRun::present() {
 }
 
 SpruceServerRun::SpruceServerRun(int cycles) :
-  _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
+  _proms(AltoPROMs::of(ALTO_II_XM)),
   _pack1(AltoIIDisks::goodDiabloPath(SPRUCE_SERVER_1)),
   _pack2(AltoIIDisks::goodDiabloPath(SPRUCE_SERVER_2)),
   _alto(&_proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::withOrbit()),

@@ -3,13 +3,13 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/DiskPackCopy.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
-#include "cpu/PROMImages.hpp"
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/PROMImageFiles.hpp"
+#include "files/ROMFolderPROMs.hpp"
 #include "screen/ALFont.hpp"
 #include "screen/ALFontFile.hpp"
 #include "screen/ScreenText.hpp"
@@ -22,32 +22,6 @@
 
 
 TEST_SUITE_BEGIN("acceptance");
-
-class AltoIIPROMFolders : public PROMImages {
-private:
-  const PROMImageFiles _proms;
-  const PROMImageFiles _dispatchPROMs;
-
-  const PROMImages* folderOf(const std::string& prom) const {
-    return prom.rfind("ACSOURCE.", 0) == 0 ? (const PROMImages*) &_dispatchPROMs : &_proms;
-  }
-
-public:
-  AltoIIPROMFolders() :
-    _proms(AltoIIPROMs::folder()),
-    _dispatchPROMs(AltoIIPROMs::dispatchFolder())
-  {
-  }
-
-  int size(const std::string& prom) const override {
-    return folderOf(prom)->size(prom);
-  }
-
-  unsigned int read(const std::string& prom, int address) const override {
-    return folderOf(prom)->read(prom, address);
-  }
-
-};
 
 static bool showTheSameFrame(const Alto& first, const Alto& second) {
   for (int scanline = 0; scanline < FrameBuffer::HEIGHT; scanline++) {
@@ -64,8 +38,8 @@ TEST_CASE("Alto II XM booting xmsmall.dsk with the real PROMs, saved to a snapsh
   const int                  savedCycles = 30000000;
   const int                  laterCycles = 40000000;
   const ALFont               gacha12     = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  const AltoIIPROMFolders    proms;
   const AltoIIXMSystem       system;
+  const ROMFolderPROMs       proms       = AltoPROMs::of(system);
   const OneKRAMConfiguration controlRAM;
   DiskPackFile               savedPack(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile               restoredPack(AltoIIDisks::path("xmsmall.dsk"));

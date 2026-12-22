@@ -3,6 +3,7 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/KeySchedule.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
@@ -161,7 +162,7 @@ TEST_CASE("Alto II boots Smalltalk-76 from xmsmall.dsk: at microcycle 60000000 t
   const unsigned short classesMouseY    = 155;
   const ALFont         gacha12          = ALFontFile::read(AltoFonts::gacha12VeryThin());
   const ALFont         cream10          = ALFontFile::read(AltoFonts::cream10());
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms            = AltoPROMs::of(ALTO_II_XM);
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   InputDevices&        devices          = *alto.devices();

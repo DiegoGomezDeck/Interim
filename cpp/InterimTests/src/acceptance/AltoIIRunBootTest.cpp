@@ -3,6 +3,7 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
@@ -26,9 +27,9 @@ static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 
 TEST_CASE("Alto II XM runs xmsmall.dsk with the real PROMs to the Alto Executive with no halt: in frame 613, the first past 60000000 microcycles, the FrameBuffer shows the Executive's banner in Gacha12, \"Alto Executive/12\", as the display acceptance test" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk") || !AltoFonts::present())) {
   const long long      executiveCycle = 60000000;
-  const int            frames         = (int) (executiveCycle / FIELD_CYCLES) + 1;
-  const ALFont         gacha12        = ALFontFile::read(AltoFonts::gacha12VeryThin());
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const int            frames  = (int) (executiveCycle / FIELD_CYCLES) + 1;
+  const ALFont         gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
+  const ROMFolderPROMs proms   = AltoPROMs::of(ALTO_II_XM);
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   alto.loadPack(DiskUnit::DP0, &pack);

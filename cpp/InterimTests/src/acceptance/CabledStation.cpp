@@ -1,6 +1,6 @@
 #include "CabledStation.hpp"
 
-#include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "disk/DiskUnit.hpp"
@@ -11,7 +11,7 @@
 
 CabledStation::CabledStation(const Run& run) :
   _host(),
-  _proms(AltoIIPROMs::dispatchFolder(), SystemName::named(run.systemName()).promFolder()),
+  _proms(AltoPROMs::of(SystemName::named(run.systemName()))),
   _session(run, &_proms, InterimResources::folder() + "/restricted/", &_host)
 {
 }

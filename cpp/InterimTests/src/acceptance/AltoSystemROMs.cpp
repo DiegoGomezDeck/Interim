@@ -1,10 +1,10 @@
 #include "AltoSystemROMs.hpp"
 
-#include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 
 
 AltoSystemROMs::AltoSystemROMs(const AltoSystem* system) :
-  _proms(AltoIIPROMs::dispatchFolder(), system->promFolder()),
+  _proms(AltoPROMs::of(*system)),
   _microcode(&_proms, &system->microcodePROMs()),
   _constants(&_proms, &system->constantPROMs()),
   _dispatch(&_proms, &system->dispatchPROMChip())

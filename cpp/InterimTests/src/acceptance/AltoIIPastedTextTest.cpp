@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
@@ -95,7 +96,7 @@ static int differingPixels(const FrameBuffer& frame, const FrameBuffer& expected
 }
 
 TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through PastedText and InputPacer, with upper case, shifted symbols and a RETURN, shows the lines a typist pressing each key 50 ms with the other shift key shows, the typed line and the Executive's answer (the last prompt line holds the blinking caret); written to build/InterimTests/pasted.png" * doctest::skip(WITHOUT_XMSMALL)) {
-  const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
+  const ROMFolderPROMs proms = AltoPROMs::of(ALTO_II_XM);
   DiskPackFile         typedPack(AltoIIDisks::path("xmsmall.dsk"));
   DiskPackFile         pastedPack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 typed(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());

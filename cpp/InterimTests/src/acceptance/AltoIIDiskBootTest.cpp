@@ -3,6 +3,7 @@
 #include "acceptance/AltoFonts.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
+#include "acceptance/AltoPROMs.hpp"
 #include "acceptance/AltoSystemRig.hpp"
 #include "activity/CountingDiskPack.hpp"
 #include "activity/DiskActivity.hpp"
@@ -66,7 +67,7 @@ private:
 
 public:
   explicit PackBoot(const char* disk) :
-    _proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder()),
+    _proms(AltoPROMs::of(ALTO_II_XM)),
     _pack(AltoIIDisks::path(disk)),
     _activity(),
     _countingPack(&_pack, &_activity),
@@ -221,19 +222,19 @@ TEST_CASE("Alto II disk boot from diag.dsk in drive 0, the display running: by m
 }
 
 TEST_CASE("Alto II with no pack in its drives, the display running: by microcycle 300000 the disk sector task has taken the boot microcode's disk command block at 1 from KBLK and posted its status there with S 4-7 set, NOTRDY and a hardware error completion code, and the emulator loops on location 1, still holding the JMP 1 that the boot sector's data, read to 1, would replace (AltoIICode3.mu NOVEM, KSEC)" * doctest::skip(WITHOUT_PROMS)) {
-  const int                 cycles        = 300000;
-  const int                 loopingCycles = 100000;
-  const int                 pc            = 6;
-  const int                 bootKCB       = 1;
-  const int                 bootLoop      = 1;
-  const unsigned short      jmp1          = 1;
-  const unsigned short      notrdy        = 040;
-  const unsigned short      hardwareError = 1;
-  const ROMFolderPROMs      proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  Alto                      alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
-  AltoHardware&             machine       = *alto.machine();
-  const MainMemory&         mainMemory    = *alto.mainMemory();
-  int                       cyclesAway    = 0;
+  const int            cycles        = 300000;
+  const int            loopingCycles = 100000;
+  const int            pc            = 6;
+  const int            bootKCB       = 1;
+  const int            bootLoop      = 1;
+  const unsigned short jmp1          = 1;
+  const unsigned short notrdy        = 040;
+  const unsigned short hardwareError = 1;
+  const ROMFolderPROMs proms         = AltoPROMs::of(ALTO_II_XM);
+  Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
+  AltoHardware&        machine       = *alto.machine();
+  const MainMemory&    mainMemory    = *alto.mainMemory();
+  int                  cyclesAway    = 0;
   run(machine, cycles - loopingCycles);
   for (int cycle = 0; cycle < loopingCycles; cycle++) {
     const unsigned short address = machine.processor().registers().r(pc);
