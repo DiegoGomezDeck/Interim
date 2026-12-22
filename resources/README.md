@@ -68,6 +68,7 @@ Diablo 44, in `good/`, `repaired/` and `damaged/` as alto_files classifies them;
 are in `good/`. An image whose name is taken by a different one gets its origin as a suffix (`xmsmall-alto-files.dsk`);
 `.cache/placed-disks.log` lists the copies left out as duplicates. `restricted/disks/trident/` holds the Trident packs.
 One of them, `ivy.dsk300`, comes in no archive: `./build-ivy-pack.sh` builds it, once, after `./fetch-resources.sh`.
+Each build is a new pack, with its own dates, so `MANIFEST.sha256` does not list it, and `./fetch-resources.sh` keeps it.
 
 ## Preservation
 
