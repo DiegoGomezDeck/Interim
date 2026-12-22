@@ -284,6 +284,18 @@ static void typeOnAlto(const std::string& text) {
   }
 }
 
+static void pressMouseButton(int button) {
+  if (interim != NULL) {
+    interim->mouseButtonDown(button);
+  }
+}
+
+static void releaseMouseButton(int button) {
+  if (interim != NULL) {
+    interim->mouseButtonUp(button);
+  }
+}
+
 static val packImage(int unit) {
   const DiskPackFile* pack = interim == NULL ? NULL : interim->pack(RUN_ALTO, unit == 0 ? DiskUnit::DP0 : DiskUnit::DP1);
   if (pack == NULL) {
@@ -331,6 +343,8 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("altoCycles", &altoCycles);
   emscripten::function("packImage", &packImage);
   emscripten::function("typeOnAlto", &typeOnAlto);
+  emscripten::function("pressMouseButton", &pressMouseButton);
+  emscripten::function("releaseMouseButton", &releaseMouseButton);
   emscripten::function("printedPagesPDF", &printedPagesPDF);
   emscripten::function("readRun", &RunObject_Emscripten::read);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);

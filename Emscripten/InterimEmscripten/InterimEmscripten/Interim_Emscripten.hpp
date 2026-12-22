@@ -52,6 +52,10 @@ public:
 
   const DiskPackFile* pack(int machine, DiskUnit unit) const;
 
+  void mouseButtonDown(int button);
+
+  void mouseButtonUp(int button);
+
   void paste(const std::string& text);
 
   std::vector<unsigned char> printedPagesPDF(int machine) const;

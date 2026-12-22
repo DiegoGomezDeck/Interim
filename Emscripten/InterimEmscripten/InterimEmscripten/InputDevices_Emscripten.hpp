@@ -36,6 +36,10 @@ public:
 
   EM_BOOL onTouchEvent(int eventType, const EmscriptenTouchEvent* event);
 
+  void mouseButtonDown(int button);
+
+  void mouseButtonUp(int button);
+
   void paste(const std::string& text);
 
 };

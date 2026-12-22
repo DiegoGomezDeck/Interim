@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
     <link rel="stylesheet" href="interim.css">
     <style>
-      html { --masthead-height: 62px; background: #000; }
+      html { --masthead-height: 62px; --mouse-buttons-height: 0px; --run-info-height: 0px; background: #000; }
       .masthead { flex-wrap: wrap; }
       #altoRunName { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
       #altoRun { font-weight: 600; }
@@ -24,8 +24,9 @@
       #altoHelpFold:has(#altoHelp:empty) { display: none; }
       #altoHelpFold summary { display: none; }
       #altoDesk { --desk-top: 16px; --desk-side: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 1240px; margin: 0 auto; padding: var(--desk-top) var(--desk-side) 24px; }
-      #altoScreen { display: block; width: min(606px, 100vw - 2 * var(--desk-side), (100vh - var(--masthead-height) - var(--desk-top)) * 606 / 808); width: min(606px, 100vw - 2 * var(--desk-side), (100dvh - var(--masthead-height) - var(--desk-top)) * 606 / 808); height: auto; aspect-ratio: 606 / 808; image-rendering: pixelated; cursor: none; touch-action: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
+      #altoScreen { display: block; width: min(606px, 100vw - 2 * var(--desk-side), (100vh - var(--masthead-height) - var(--mouse-buttons-height) - var(--run-info-height) - var(--desk-top)) * 606 / 808); width: min(606px, 100vw - 2 * var(--desk-side), (100dvh - var(--masthead-height) - var(--mouse-buttons-height) - var(--run-info-height) - var(--desk-top)) * 606 / 808); height: auto; aspect-ratio: 606 / 808; image-rendering: pixelated; cursor: none; touch-action: none; background: #fff; outline: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border), 0 8px 30px rgba(0, 0, 0, 0.5); }
       #altoScreenColumn { min-width: 0; max-width: 100%; }
+      #altoScreenAndMouse { display: flex; flex-direction: column; gap: 8px; width: fit-content; max-width: 100%; }
       #altoScreen.splash { background: #fff url(splash.png) center / contain no-repeat; }
       #altoScreen:focus { box-shadow: 0 0 0 2px var(--accent), 0 8px 30px rgba(0, 0, 0, 0.5); }
       #altoSpeed { margin-top: 10px; min-height: 1.2em; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
@@ -67,6 +68,7 @@
       #activityPC { width: 6ch; }
       #activityDAC { width: 6ch; }
       @media (hover: none) and (pointer: coarse) {
+        html { --mouse-buttons-height: 60px; }
         #altoPointerHelp { display: none; }
         #altoTouchHelp { display: block; }
       }
@@ -84,6 +86,14 @@
         #altoHelpFold[open] summary { margin-bottom: 4px; }
         #altoDesk { --desk-top: 8px; --desk-side: 12px; }
         #altoCommands select { min-height: 44px; font-size: 16px; }
+      }
+      @media (hover: none) and (pointer: coarse) and (max-width: 700px) {
+        html { --run-info-height: 52px; }
+      }
+      @media (max-height: 500px) {
+        html { --mouse-buttons-height: 0px; }
+        #altoScreenAndMouse { flex-direction: row; }
+        .mouseButtons { flex-direction: column; }
       }
       @media (max-width: 700px) {
         .masthead .brand { display: none; }
@@ -103,7 +113,14 @@
     <div id="altoRunInfo"><span id="altoDescription" class="caption"></span><details id="altoHelpFold" open><summary class="caption">Help</summary><span id="altoHelp" class="caption"></span></details></div>
     <div id="altoDesk">
       <div id="altoScreenColumn">
-        <canvas id="altoScreen" class="splash" width="606" height="808"></canvas>
+        <div id="altoScreenAndMouse">
+          <canvas id="altoScreen" class="splash" width="606" height="808"></canvas>
+          <div class="mouseButtons" role="group" aria-label="Mouse buttons">
+            <button type="button" class="red" data-button="0" disabled>RED</button>
+            <button type="button" class="yellow" data-button="1" disabled>YELLOW</button>
+            <button type="button" class="blue" data-button="2" disabled>BLUE</button>
+          </div>
+        </div>
         <div id="altoSpeed" class="caption"></div>
         <section id="altoActivity" aria-label="Hardware activity">
           <div class="heading">
@@ -171,12 +188,14 @@
             <p>Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.</p>
             <ul>
               <li>Tap: RED</li>
+              <li>Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu</li>
             </ul>
           </div>
         </section>
       </aside>
     </div>
 
+    <script src="mouse-buttons.js"></script>
     <script>
       var PROM_FOLDER        = "/proms";
       var RESTRICTED         = "restricted/";
@@ -724,6 +743,8 @@
           chosenRun = readRun(NO_RUN, "");
           enableDrives();
           enableRuns();
+          enableMouseButtons(true);
+          listenToTheMouseButtons(function(button) { Module.pressMouseButton(button); }, function(button) { Module.releaseMouseButton(button); });
           runtime.started();
           runLoaded.then(function(loaded) { if (loaded) { boot(); } });
         },

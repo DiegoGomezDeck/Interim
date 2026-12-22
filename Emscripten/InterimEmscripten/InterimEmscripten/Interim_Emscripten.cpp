@@ -70,6 +70,14 @@ const DiskPackFile* Interim_Emscripten::pack(int machine, DiskUnit unit) const {
   return _machines.at((size_t) machine)->pack(unit);
 }
 
+void Interim_Emscripten::mouseButtonDown(int button) {
+  _input.mouseButtonDown(button);
+}
+
+void Interim_Emscripten::mouseButtonUp(int button) {
+  _input.mouseButtonUp(button);
+}
+
 void Interim_Emscripten::paste(const std::string& text) {
   _input.paste(text);
 }

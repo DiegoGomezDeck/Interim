@@ -20,12 +20,18 @@
       #roomSpeed { font-variant-numeric: tabular-nums; }
       #roomSpeed.slow { color: var(--danger); }
       #roomStatus { margin: 0; padding: 6px 24px; background: var(--surface); color: var(--muted); overflow-wrap: anywhere; }
-      #roomScreens { position: relative; flex: 1; min-height: 0; margin: 8px; outline: none; }
+      #roomDesk { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+      #roomDesk .mouseButtons { margin: 0 8px 8px; }
+      #roomScreens { position: relative; flex: 1; min-width: 0; min-height: 0; margin: 8px; outline: none; }
       #roomScreens canvas { position: absolute; display: block; image-rendering: pixelated; cursor: none; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }
       #roomScreens canvas.splash { background: #fff url(splash.png) center / contain no-repeat; }
       #roomScreens canvas.focused { box-shadow: 0 0 0 2px var(--accent); }
       #roomScreens canvas.focused { touch-action: none; }
       #roomScreens.overview canvas, #roomScreens canvas.thumbnail { cursor: pointer; }
+      @media (max-height: 500px) {
+        #roomDesk { flex-direction: row; }
+        #roomDesk .mouseButtons { flex-direction: column; margin: 8px 8px 8px 0; }
+      }
     </style>
   </head>
   <body>
@@ -38,8 +44,16 @@
       <button type="button" id="roomOverview" title="Show every Alto of the room" disabled>Overview</button>
     </header>
     <p id="roomStatus" class="caption">Loading Interim ...</p>
-    <div id="roomScreens" class="overview"></div>
+    <div id="roomDesk">
+      <div id="roomScreens" class="overview"></div>
+      <div class="mouseButtons" role="group" aria-label="Mouse buttons">
+        <button type="button" class="red" data-button="0" disabled>RED</button>
+        <button type="button" class="yellow" data-button="1" disabled>YELLOW</button>
+        <button type="button" class="blue" data-button="2" disabled>BLUE</button>
+      </div>
+    </div>
 
+    <script src="mouse-buttons.js"></script>
     <script>
       var PROM_FOLDER    = "/proms";
       var RUN_FOLDER     = "runs/";
@@ -159,6 +173,7 @@
         });
         document.getElementById("roomScreens").classList.toggle("overview", focused === NOT_FOCUSED);
         document.getElementById("roomOverview").disabled = focused === NOT_FOCUSED || screenCanvases().length < 2;
+        enableMouseButtons(focused !== NOT_FOCUSED);
         showSpeed();
       }
 
@@ -180,6 +195,7 @@
         placeScreens();
         startTheWorkers(url, text, files, texts, fetched);
         listenToTheInput(screens);
+        listenToTheMouseButtons(pressMouseButton, releaseMouseButton);
         new ResizeObserver(function() {
           Module.resizeRoom(screens.clientWidth, screens.clientHeight);
           placeScreens();
@@ -260,6 +276,14 @@
             sendToTheFocusedAlto({ kind: kind, button: event.button, optionKey: event.altKey });
           }
         };
+      }
+
+      function pressMouseButton(button) {
+        sendToTheFocusedAlto({ kind: "mouseDown", button: button, optionKey: false });
+      }
+
+      function releaseMouseButton(button) {
+        sendToTheFocusedAlto({ kind: "mouseUp", button: button });
       }
 
       function takeMouseMove(event) {

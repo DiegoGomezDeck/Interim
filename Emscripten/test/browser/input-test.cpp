@@ -272,6 +272,23 @@ static void checkCancelledTouch() {
   TestReport::check("InputDevices_Emscripten clicks nothing for a touch the browser cancels", buttons == idle.read(UTILIN), std::to_string(buttons));
 }
 
+static void checkButtonsOfThePage() {
+  InputDevices            devices;
+  PacedInput              paced(&devices);
+  RoomOfOneFake           room(&paced);
+  InputDevices_Emscripten input(CANVAS_ID, room.focus());
+  const InputDevices      idle;
+  InputDevices            expected;
+  expected.mouseButtonDown(MouseButton::BLUE);
+  input.mouseButtonDown(SECONDARY);
+  paced.elapse(MOUSE_HOLD);
+  const unsigned short down = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten holds the mouse button of a button of the page while it is held", down == expected.read(UTILIN), std::to_string(down));
+  input.mouseButtonUp(SECONDARY);
+  const unsigned short up = devices.read(UTILIN);
+  TestReport::check("InputDevices_Emscripten releases it when the page's button is let go", up == idle.read(UTILIN), std::to_string(up));
+}
+
 static void checkClickBetweenTwoFrames() {
   InputDevices            devices;
   PacedInput              paced(&devices);
@@ -379,6 +396,7 @@ int main() {
   checkTap();
   checkDrag();
   checkCancelledTouch();
+  checkButtonsOfThePage();
   checkClickBetweenTwoFrames();
   checkKeystrokeBetweenTwoFrames();
   checkPasteShortcut();

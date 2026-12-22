@@ -2241,7 +2241,7 @@ async function testEveryPageGivesAPhoneTouchSizedControls(report, browser, origi
   }
 }
 
-const TOUCH_HELP_LINES = ['Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.', 'Tap: RED'];
+const TOUCH_HELP_LINES = ['Drag a finger on the screen, anywhere, to move the cursor, as on a trackpad.', 'Tap: RED', 'Buttons RED, YELLOW and BLUE: hold one while another finger drags, to select or to choose in a menu'];
 
 function shownMouseHelp(page) {
   return page.evaluate(() => { const help = document.getElementById('altoMouseHelp'); return help === null ? null : Array.from(help.querySelectorAll('li, p')).filter(line => line.checkVisibility()).map(line => line.textContent); });
@@ -2269,6 +2269,80 @@ async function touchScreenOf(page) {
       await send('touchEnd', []);
     }
   };
+}
+
+function areInViewWithNoScrolling(buttons, viewport) {
+  return buttons.every(button => button.y + button.height <= viewport.height);
+}
+
+function shownMouseButtons(page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll('.mouseButtons button')).filter(button => button.checkVisibility()).map(button => {
+    const box = button.getBoundingClientRect();
+    return { title: button.textContent, x: box.x, y: box.y, width: box.width, height: box.height, disabled: button.disabled };
+  }));
+}
+
+function areMouseButtonsInReach(buttons, screen, viewport) {
+  return buttons.map(button => button.title).join(' ') === 'RED YELLOW BLUE'
+      && buttons.every(button => Math.min(button.width, button.height) >= TAP_TARGET_PIXELS && button.x >= 0 && button.x + button.width <= viewport.width && button.y + button.height - screen.y <= viewport.height)
+      && buttons.every(button => button.y >= screen.y + screen.height || button.x >= screen.x + screen.width);
+}
+
+const IPAD_LANDSCAPE = { name: 'iPad landscape', viewport: { width: 1180, height: 746 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+
+async function testAppShowsTheMouseButtonsOnATouchScreen(report, browser, origin) {
+  for (const device of PHONES.concat([IPAD_LANDSCAPE])) {
+    const { context, page, log } = await openAppOn(browser, origin, device, XMSMALL_RUN, [WITHOUT_PROMS]);
+    await statusOnceSettled(page);
+    const isPortrait = device.viewport.height > device.viewport.width;
+    const buttons = await shownMouseButtons(page);
+    const screen  = await page.locator('#altoScreen').boundingBox();
+    report.check('app: on an ' + device.name + ' window the buttons RED, YELLOW and BLUE show below or beside the Alto screen, at least ' + TAP_TARGET_PIXELS + ' px each way, all in one window with it' + (isPortrait ? ', in view with no scrolling' : ''),
+          areMouseButtonsInReach(buttons, screen, device.viewport) && (!isPortrait || areInViewWithNoScrolling(buttons, device.viewport)), JSON.stringify({ buttons, screen }));
+    report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+    await context.close();
+  }
+}
+
+async function testAppShowsNoMouseButtonsOnTheDesktop(report, browser, origin) {
+  const { context, page, log } = await openAppOn(browser, origin, DESKTOP_WINDOW, XMSMALL_RUN, [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  const buttons = await shownMouseButtons(page);
+  report.check('app: a desktop with a mouse shows no mouse buttons on the page', buttons.length === 0, JSON.stringify(buttons));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+function recordMouseButtonsOfTheAlto() {
+  window.interimMouseButtons = [];
+  Module.pressMouseButton    = button => window.interimMouseButtons.push(button + ' down');
+  Module.releaseMouseButton  = button => window.interimMouseButtons.push(button + ' up');
+}
+
+async function testAppHoldsAMouseButtonWhileAnotherFingerDrags(report, browser, origin) {
+  const { context, page, log } = await openAppOn(browser, origin, IPHONE_15_PORTRAIT, XMSMALL_RUN, [WITHOUT_PROMS]);
+  await statusOnceSettled(page);
+  await page.evaluate(recordMouseButtonsOfTheAlto);
+  const session = await context.newCDPSession(page);
+  const send    = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const buttons = await shownMouseButtons(page);
+  const screen  = middleOfBox(await page.locator('#altoScreen').boundingBox());
+  const recorded = () => page.evaluate(() => window.interimMouseButtons.join(', '));
+  const held    = [];
+  for (const button of buttons) {
+    const finger = { ...middleOfBox(button), id: 1 };
+    await send('touchStart', [finger]);
+    await send('touchStart', [finger, { ...screen, id: 2 }]);
+    await send('touchMove', [finger, { x: screen.x + 40, y: screen.y, id: 2 }]);
+    await send('touchMove', [finger]);
+    held.push(await recorded());
+    await send('touchEnd', []);
+  }
+  const all = await recorded();
+  report.check('app: on a phone each of the buttons RED, YELLOW and BLUE holds its mouse button from the touch until the finger lifts, while another finger drags on the screen',
+        JSON.stringify(held) === JSON.stringify(['0 down', '0 down, 0 up, 1 down', '0 down, 0 up, 1 down, 1 up, 2 down']) && all === '0 down, 0 up, 1 down, 1 up, 2 down, 2 up', JSON.stringify({ held, all }));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
 }
 
 function inkBox(page, id, rows) {
@@ -2681,8 +2755,8 @@ function recordTouchesSentToTheAltos() {
   window.interimTouches = [];
   const post = Worker.prototype.postMessage;
   Worker.prototype.postMessage = function(message, ...transfer) {
-    if (message.kind.startsWith('touch')) {
-      window.interimTouches.push(message.kind);
+    if (message.kind.startsWith('touch') || message.kind.startsWith('mouse')) {
+      window.interimTouches.push(message.kind + (message.button === undefined ? '' : ' ' + message.button));
     }
     return post.call(this, message, ...transfer);
   };
@@ -2702,13 +2776,17 @@ async function testRoomPageTakesAFingerAsATrackpad(report, browser, origin) {
   await roomStatusOnceSettled(page);
   await page.waitForFunction(cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
   const touch = await touchScreenOf(page);
+  const overviewButtons = await shownMouseButtons(page);
   await touch.tap(middleOfBox((await roomScreenBoxes(page))[1]));
   await page.waitForFunction(() => Module.roomFocused() === 1, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   const focused = await page.evaluate(() => ({ focused: Module.roomFocused(), touches: window.interimTouches.slice() }));
   report.check('room: on a phone the tap that focuses an Alto of the overview only focuses it: it does not click on the Alto', focused.focused === 1 && focused.touches.length === 0, JSON.stringify(focused));
   await roomLaidOutWithItsSpeed(page);
-  const boxes  = await roomScreenBoxes(page);
-  const screen = boxes[1];
+  const buttons = await shownMouseButtons(page);
+  const boxes   = await roomScreenBoxes(page);
+  const screen  = boxes[1];
+  report.check('room: on a phone the buttons RED, YELLOW and BLUE show below the Altos, in view, disabled in the overview and enabled once an Alto is focused',
+        areMouseButtonsInReach(buttons, screen, IPHONE_15_PORTRAIT.viewport) && areInViewWithNoScrolling(buttons, IPHONE_15_PORTRAIT.viewport) && overviewButtons.length === 3 && overviewButtons.every(button => button.disabled) && buttons.every(button => !button.disabled), JSON.stringify({ overviewButtons, buttons }));
   const before = await inkBox(page, 'altoScreen1', ABOVE_PROMPT);
   await touch.drag(middleOfBox(screen), DRAG_STEP, DRAG_STEPS);
   await touch.tap(middleOfBox(screen));
@@ -2718,6 +2796,12 @@ async function testRoomPageTakesAFingerAsATrackpad(report, browser, origin) {
   report.check('room: on a phone a finger dragged over the focused Alto moves its cursor as far over the screen as the finger goes', before === null && isCursorAt(after, place), JSON.stringify({ before, after, place }));
   const tapped = await page.evaluate(() => ({ touches: window.interimTouches.slice(-2), locks: window.interimPointerLockRequests, keyboard: document.activeElement.id }));
   report.check('room: on a phone a tap on the focused Alto goes to it, which takes the keyboard, and does not lock the pointer', JSON.stringify(tapped) === JSON.stringify({ touches: ['touchBegan', 'touchEnded'], locks: [], keyboard: 'roomScreens' }), JSON.stringify(tapped));
+  for (const button of buttons) {
+    await touch.tap(middleOfBox(button));
+  }
+  const pressed = await page.evaluate(() => window.interimTouches.slice(-6));
+  report.check('room: on a phone the buttons RED, YELLOW and BLUE press and release those of the focused Alto',
+        pressed.join(', ') === 'mouseDown 0, mouseUp 0, mouseDown 1, mouseUp 1, mouseDown 2, mouseUp 2', JSON.stringify(pressed));
   await touch.tap(middleOfBox(boxes[0]));
   const moved = await page.waitForFunction(() => Module.roomFocused() === 0, null, { timeout: STATUS_TIMEOUT_MILLIS }).then(() => true, () => false);
   report.check('room: on a phone a tap on the thumbnail of the other Alto moves the focus to it', moved, moved);
@@ -3194,6 +3278,9 @@ function independentChecks(browser, origin, long) {
     report => testAppAlwaysShowsTheMouseHelp(report, browser, origin),
     report => testAppShowsATouchScreenHowAFingerIsTheMouse(report, browser, origin),
     report => testAppTakesAFingerAsATrackpad(report, browser, origin),
+    report => testAppShowsTheMouseButtonsOnATouchScreen(report, browser, origin),
+    report => testAppShowsNoMouseButtonsOnTheDesktop(report, browser, origin),
+    report => testAppHoldsAMouseButtonWhileAnotherFingerDrags(report, browser, origin),
     report => testAppDisablesTheDrivesUntilTheRuntimeIsReady(report, browser, origin),
     report => testAppLocksThePointerOnTheCanvas(report, browser, origin),
     report => testAppShowsAnIdleActivityPanel(report, browser, origin),

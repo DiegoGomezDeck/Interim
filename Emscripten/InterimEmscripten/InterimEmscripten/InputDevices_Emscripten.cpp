@@ -134,6 +134,15 @@ PagePoint InputDevices_Emscripten::altoPointOf(const EmscriptenTouchPoint& touch
   return PagePoint(touch.targetX * altoPerPage, touch.targetY * altoPerPage);
 }
 
+void InputDevices_Emscripten::mouseButtonDown(int button) {
+  const bool optionKey = false;
+  _input.mouseDown(button, optionKey);
+}
+
+void InputDevices_Emscripten::mouseButtonUp(int button) {
+  _input.mouseUp(button);
+}
+
 void InputDevices_Emscripten::paste(const std::string& text) {
   _input.paste(text);
 }

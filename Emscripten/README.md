@@ -153,6 +153,13 @@ The page neither scrolls nor makes mouse events of those touches, so a tap does 
 tells a touch screen this instead of the buttons. In a room only the focused Alto takes the finger, through its Web
 Worker: a tap on an Alto of the overview, or on a thumbnail, focuses it and does not click on it.
 
+A touch screen, `(hover: none) and (pointer: coarse)`, also shows the buttons RED, YELLOW and BLUE
+(`html/mouse-buttons.js`, shared by `alto.html` and `room.html`), below the Alto screen or, in a window at most 500 px
+tall, beside it. Each holds its mouse button from the touch until the last finger on it lifts, so one finger holds a
+button while another drags, to select or to choose in a menu: `Module.pressMouseButton` and `releaseMouseButton` in a
+run, the Web Worker's `mouseDown` and `mouseUp` in a room, where they are the focused Alto's and are disabled in the
+overview.
+
 `InputDevices_Emscripten` hands every key, mouse button and keyset key event to the core's `InputPacer`, through the
 `PacedInput` (in `cpp/InterimHost`) of the focused Alto, which its `InterimSession` elapses by each frame's cycles. When a room's focus moves, the Alto that loses it has every key, mouse button and keyset key the host held down released, paced the same way. The Alto has no input latches: software reads UTILIN (177030B)
 and KBDAD (177034B-177037B) when it likes, and the Alto OS keyboard handler takes one key transition per 60 Hz field.
