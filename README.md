@@ -150,6 +150,8 @@ None are in git (see [resources/README.md](resources/README.md)), nor are the [p
 
 - `./fetch-resources.sh` downloads the PROMs, the disk packs, the microcode sources and the CHM and bitsavers archives
   into `resources/` from pinned commits and URLs, and checks every file against `resources/MANIFEST.sha256`.
+- `./build-ivy-pack.sh`, after it, builds the one disk that no archive has, the server's of the room `network-mail` (see
+  [Tools](#tools)). Run it once, if you want that room: it takes from 10 to 20 minutes.
 - `tools/fetch-preservation.sh [group...]` downloads the Alto material kept for preservation (Smalltalk software,
   schematics and manuals, magazines) into `resources/restricted/preservation/<group>/`, resuming partial downloads and
   checking size, SHA-1 and MD5. With no group it fetches every group in `tools/preservation-files`.

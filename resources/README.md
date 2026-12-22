@@ -51,8 +51,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
 8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
-9. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/` and
-   `restricted/backgrounds/`, and says what it downloaded and which files are new, changed or removed.
+9. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/`,
+   `restricted/backgrounds/` and the pack of Ivy, and says what it downloaded and which files are new, changed or removed.
 
 A new disk or document means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
 of the manifest. A new site it comes from means a new `Credit` in `cpp/InterimHost/credits/Credits.cpp`, which the web page and the
@@ -64,6 +64,7 @@ iOS app show.
 Diablo 44, in `good/`, `repaired/` and `damaged/` as alto_files classifies them; the downloaded and the CHM-built packs
 are in `good/`. An image whose name is taken by a different one gets its origin as a suffix (`xmsmall-alto-files.dsk`);
 `.cache/placed-disks.log` lists the copies left out as duplicates. `restricted/disks/trident/` holds the Trident packs.
+One of them, `ivy.dsk300`, comes in no archive: `./build-ivy-pack.sh` builds it, once, after `./fetch-resources.sh`.
 
 ## Preservation
 

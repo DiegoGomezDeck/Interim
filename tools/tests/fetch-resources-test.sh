@@ -831,6 +831,15 @@ fetch-resources: new restricted/disks/laurel mail.dsk
 fetch-resources: removed restricted/disks/games.dsk" "fetch-resources ends saying which files are new, changed or removed, and not the ones that the user keeps in restricted/"
 assertMissing "${INSTALLED}/disks/games.dsk" "fetch-resources removes a disk that it no longer places"
 
+mkdir -p "${INSTALLED}/disks/trident"
+echo "the pack of Ivy" > "${INSTALLED}/disks/trident/ivy.dsk300"
+echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
+OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
+assertEquals "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "the pack of Ivy" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
+assertEquals "$(cat "${INSTALLED}/disks/trident/ivy.dsk300.gz" 2>&1)" "the pack of Ivy, compressed" "fetch-resources keeps the compressed pack of Ivy, which serve-wasm serves"
+assertEquals "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
+assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources does not say that it removed the pack of Ivy, as it keeps it"
+
 PINNED_REPOSITORY="${SANDBOX}/pinned-repository"
 PINNED_COMMIT="$(installPinnedRepository "${PINNED_REPOSITORY}")"
 CHECKOUT="${SANDBOX}/resources/.cache/Contralto2"

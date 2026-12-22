@@ -14,6 +14,8 @@ readonly MANIFEST="$RESOURCES/MANIFEST.sha256"
 readonly SCREENSHOTS="screenshots"
 readonly PRESERVATION="preservation"
 readonly BACKGROUNDS="backgrounds"
+readonly TRIDENT_PACKS="disks/trident"
+readonly IVY_PACK="ivy.dsk300"
 
 readonly ALTO_FILES_URL="https://github.com/hsnaves/alto_files.git"
 readonly ALTO_FILES_COMMIT="04de73a891b9ff0d2f9b8d4824d3349e50c86ca5"
@@ -451,6 +453,16 @@ is_kept() {
   esac
 }
 
+keep_ivy_pack() {
+  local pack
+  for pack in "$RESOURCES/restricted/$TRIDENT_PACKS/$IVY_PACK"*; do
+    if [ -e "$pack" ]; then
+      mkdir -p "$RESTRICTED/$TRIDENT_PACKS"
+      ln "$pack" "$RESTRICTED/$TRIDENT_PACKS/"
+    fi
+  done
+}
+
 install_next_resources() {
   local entry
   mkdir -p "$REPLACED" "$RESOURCES/restricted" "$RESOURCES/gpl"
@@ -526,6 +538,7 @@ main() {
   else
     verify_manifest
   fi
+  keep_ivy_pack
   changes="$(changed_files)"
   install_next_resources
   log_news "$changes"
