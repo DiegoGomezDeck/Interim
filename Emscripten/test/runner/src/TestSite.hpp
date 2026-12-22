@@ -16,10 +16,12 @@
 
 
 class TestSite {
+public:
+  static const std::string WEBKIT_PAGE;
+
 private:
   static const std::string CONSOLE_PATH;
   static const std::string ERROR_PATH;
-  static const std::string WEBKIT_PAGE;
   static const std::string RECORD_WHAT_THE_PAGE_THROWS_AND_COMPILES;
 
   const std::string                                     _build;
