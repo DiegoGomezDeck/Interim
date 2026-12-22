@@ -203,8 +203,8 @@ The browser tests also run every script the page compiled (inline scripts and ha
 with `new Function`) through JavaScriptCore's `checkSyntax`, Safari's engine, when `jsc` is on the PATH
 (`JSC_EXECUTABLE` names another; on Linux `apt-get install libjavascriptcoregtk-bin`); without it the check is skipped.
 
-They also open the page in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boot `runs/xmsmall.json` there
-and fail on any error the page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
+They also open `alto.html` and `room.html` in WebKit itself, WebKitGTK's MiniBrowser driven by `WebKitWebDriver`, boot `runs/xmsmall.json` in each
+and fail on any error a page throws, when they are installed (on Linux `apt-get install webkit2gtk-driver xvfb`;
 `WEBKIT_WEBDRIVER` and `WEBKIT_MINIBROWSER` name others; with no `DISPLAY` they start `Xvfb`); otherwise that check is skipped.
 
 The ROMs and disks are never built in: `serve-wasm.sh` links the checkout's `resources/restricted` into the served

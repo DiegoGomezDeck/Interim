@@ -16,12 +16,23 @@ private:
   static const int PROGRAM_TIMEOUT_MILLIS = 10000;
   static const int POLL_MILLIS            = 100;
 
+  struct WebKitPage {
+    std::string name;
+    std::string url;
+    std::string cycles;
+    std::string halts;
+  };
+
   const BrowserTests& _tests;
   const Resources     _resources;
 
-  void testAppInWebKit(Report& report) const;
+  static WebKitPage app();
 
-  void checkAppInWebKit(Report& report, const WebDriverSession& webKit, const std::string& origin) const;
+  static WebKitPage runInRoom();
+
+  void testPagesInWebKit(Report& report) const;
+
+  void checkInWebKit(Report& report, const WebDriverSession& webKit, const std::string& origin, const WebKitPage& page) const;
 
   static JSON evaluate(const WebDriverSession& webKit, const std::string& expression);
 

@@ -18,6 +18,7 @@
 class TestSite {
 public:
   static const std::string WEBKIT_PAGE;
+  static const std::string WEBKIT_ROOM_PAGE;
 
 private:
   static const std::string CONSOLE_PATH;
@@ -46,7 +47,7 @@ private:
 
   std::string fileFor(const std::string& path) const;
 
-  std::string webKitPage() const;
+  std::string webKitPage(const std::string& name) const;
 
   static std::string programPage(const std::string& name);
 

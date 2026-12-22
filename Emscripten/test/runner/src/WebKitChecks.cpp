@@ -1,6 +1,7 @@
 #include "WebKitChecks.hpp"
 
 #include "App.hpp"
+#include "Room.hpp"
 #include "SessionOptions.hpp"
 #include "TemporaryFolder.hpp"
 #include "TestSite.hpp"
@@ -16,7 +17,15 @@ WebKitChecks::WebKitChecks(const BrowserTests& tests) :
 }
 
 void WebKitChecks::addTo(CheckList& checks) const {
-  checks.add([this](Report& report) { testAppInWebKit(report); });
+  checks.add([this](Report& report) { testPagesInWebKit(report); });
+}
+
+WebKitChecks::WebKitPage WebKitChecks::app() {
+  return { "alto.html", TestSite::WEBKIT_PAGE + App::XMSMALL_RUN, "Module.altoCycles()", "[window.interimHalt].filter(Boolean)" };
+}
+
+WebKitChecks::WebKitPage WebKitChecks::runInRoom() {
+  return { "a run in room.html", TestSite::WEBKIT_ROOM_PAGE + Room::XMSMALL_RUN, "Module.roomCycles(0)", "window.interimHalts" };
 }
 
 JSON WebKitChecks::evaluate(const WebDriverSession& webKit, const std::string& expression) {
@@ -34,36 +43,37 @@ bool WebKitChecks::waitInWebKit(const WebDriverSession& webKit, const std::strin
   return true;
 }
 
-void WebKitChecks::testAppInWebKit(Report& report) const {
+void WebKitChecks::testPagesInWebKit(Report& report) const {
   BrowserDriver&    driver  = _tests.webKit();
   const std::string missing = driver.missing();
   if (!missing.empty()) {
-    report.log("SKIP webkit: the page runs in WebKit, Safari's engine, with no errors and no JavaScript compiled at run time (" + missing + ")");
+    report.log("SKIP webkit: alto.html and a run in room.html run in WebKit, Safari's engine, with no errors and no JavaScript compiled at run time (" + missing + ")");
     return;
   }
   driver.start();
   const TemporaryFolder downloads;
   const TestSite        site(_tests.build().build(), _tests.build().resources());
-  const auto            webKit = driver.openSession(SessionOptions(downloads.path(), "normal"));
-  checkAppInWebKit(report, *webKit, site.origin());
+  for (const WebKitPage& page : { app(), runInRoom() }) {
+    checkInWebKit(report, *driver.openSession(SessionOptions(downloads.path(), "normal")), site.origin(), page);
+  }
 }
 
-void WebKitChecks::checkAppInWebKit(Report& report, const WebDriverSession& webKit, const std::string& origin) const {
+void WebKitChecks::checkInWebKit(Report& report, const WebDriverSession& webKit, const std::string& origin, const WebKitPage& page) const {
   const bool boots = _resources.bootXMSMALL();
-  webKit.command("POST", "/url", JSON::object({ { "url", origin + TestSite::WEBKIT_PAGE + App::XMSMALL_RUN } }));
+  webKit.command("POST", "/url", JSON::object({ { "url", origin + page.url } }));
   const bool started = waitInWebKit(webKit, "window.interimReady === true", PROGRAM_TIMEOUT_MILLIS);
-  report.check("webkit: the page starts in WebKit, Safari's engine", started, started ? "true" : "false");
+  report.check("webkit: " + page.name + " starts in WebKit, Safari's engine", started, started ? "true" : "false");
   if (boots && started) {
-    const std::string past      = "Module.altoCycles() > " + std::to_string(App::EXECUTIVE_CYCLE) + " || window.interimHalt !== undefined";
+    const std::string past      = page.cycles + " > " + std::to_string(App::EXECUTIVE_CYCLE) + " || " + page.halts + ".length > 0";
     const bool        executive = waitInWebKit(webKit, past, App::EXECUTIVE_TIMEOUT_MILLIS);
-    const JSON        state     = evaluate(webKit, "{ cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt }");
-    report.check("webkit: runs xmsmall.dsk past cycle " + std::to_string(App::EXECUTIVE_CYCLE) + ", the Alto Executive, with no halt", executive && state["halt"].isNull(), state.stringify());
+    const JSON        state     = evaluate(webKit, "{ cycles: " + page.cycles + ", halts: " + page.halts + " }");
+    report.check("webkit: " + page.name + " runs xmsmall.dsk past cycle " + std::to_string(App::EXECUTIVE_CYCLE) + ", the Alto Executive, with no halt", executive && state["halts"].size() == 0, state.stringify());
   }
   if (!boots) {
-    report.log("SKIP webkit: boots xmsmall.dsk (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
+    report.log("SKIP webkit: " + page.name + " boots xmsmall.dsk (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
   }
   const JSON errors = evaluate(webKit, "window.interimErrors");
-  report.check("webkit: no page errors", errors.size() == 0, errors.stringify());
+  report.check("webkit: no page errors in " + page.name, errors.size() == 0, errors.stringify());
   const JSON compiled = evaluate(webKit, "window.interimCompiled");
-  report.check("webkit: the page compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files", compiled.size() == 0, compiled.stringify());
+  report.check("webkit: " + page.name + " compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files", compiled.size() == 0, compiled.stringify());
 }

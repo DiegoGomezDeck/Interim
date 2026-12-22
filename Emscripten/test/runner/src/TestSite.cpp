@@ -5,9 +5,10 @@
 #include <iterator>
 
 
-const std::string TestSite::CONSOLE_PATH = "/__interim/console";
-const std::string TestSite::ERROR_PATH   = "/__interim/error";
-const std::string TestSite::WEBKIT_PAGE  = "/app/webkit.html";
+const std::string TestSite::CONSOLE_PATH     = "/__interim/console";
+const std::string TestSite::ERROR_PATH       = "/__interim/error";
+const std::string TestSite::WEBKIT_PAGE      = "/app/webkit.html";
+const std::string TestSite::WEBKIT_ROOM_PAGE = "/app/webkit-room.html";
 
 const std::string TestSite::RECORD_WHAT_THE_PAGE_THROWS_AND_COMPILES = R"(function recordWhatThePageThrowsAndCompiles() {
   window.interimErrors   = [];
@@ -131,7 +132,10 @@ std::shared_ptr<Route> TestSite::routeOf(const HTTPRequest& request) const {
 HTTPResponse TestSite::serve(const HTTPRequest& request) const {
   const std::string path = request.path();
   if (path == WEBKIT_PAGE) {
-    return HTTPResponse(200, "text/html", webKitPage());
+    return HTTPResponse(200, "text/html", webKitPage("alto.html"));
+  }
+  if (path == WEBKIT_ROOM_PAGE) {
+    return HTTPResponse(200, "text/html", webKitPage("room.html"));
   }
   if (!startsWith(path, "/app/") && endsWith(path, ".html")) {
     const std::string name = std::filesystem::path(path).stem().string();
@@ -157,8 +161,8 @@ std::string TestSite::fileFor(const std::string& path) const {
   return _build + "/test/" + std::filesystem::path(path).filename().string();
 }
 
-std::string TestSite::webKitPage() const {
-  std::string  page = readFile(_build + "/app/alto.html");
+std::string TestSite::webKitPage(const std::string& name) const {
+  std::string  page = readFile(_build + "/app/" + name);
   const size_t head = page.find("<head>");
   if (head != std::string::npos) {
     page.replace(head, std::string("<head>").size(), "<head>\n    <script>(" + RECORD_WHAT_THE_PAGE_THROWS_AND_COMPILES + ")();</script>");

@@ -26,6 +26,7 @@ namespace {
       build.makeFolder("test");
       resources.makeFolder("restricted/contralto2/Disks");
       write(build.path() + "/app/alto.html", "<html><head><title>Interim</title></head></html>");
+      write(build.path() + "/app/room.html", "<html><head><title>Interim room</title></head></html>");
       write(build.path() + "/app/index.html", "launcher");
       write(build.path() + "/app/runs/games.json", "{\"name\":\"Games\"}");
       write(build.path() + "/test/display-test.js", "console.log('DONE');");
@@ -68,6 +69,14 @@ TEST_CASE("TestSite serves alto.html as webkit.html, a script that records what 
   CHECK(page.find("<head>\n    <script>(function recordWhatThePageThrowsAndCompiles()") != std::string::npos);
   CHECK(page.find("window.interimCompiled") != std::string::npos);
   CHECK(page.find("<title>Interim</title>") != std::string::npos);
+}
+
+TEST_CASE("TestSite serves room.html as webkit-room.html, with that script too") {
+  const Checkout    checkout;
+  const TestSite    site(checkout.build.path(), checkout.resources.path());
+  const std::string page = get(site, "/app/webkit-room.html").body();
+  CHECK(page.find("<head>\n    <script>(function recordWhatThePageThrowsAndCompiles()") != std::string::npos);
+  CHECK(page.find("<title>Interim room</title>") != std::string::npos);
 }
 
 TEST_CASE("TestSite answers a request its routes match, the last one added first") {
