@@ -33,7 +33,8 @@ public class PARTFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public void executeF1(SpecialFunction1 f1, short bus) {
+   public int executeF1(SpecialFunction1 f1, short bus) {
+      return PARTFunctions.NO_MODIFIER;
    }
 
    @Override

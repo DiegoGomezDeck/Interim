@@ -62,7 +62,7 @@ public abstract class TridentFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public void executeF1(SpecialFunction1 f1, short bus) {
+   public int executeF1(SpecialFunction1 f1, short bus) {
       throw new RuntimeException("the Trident tasks define no task-specific F1");
    }
 

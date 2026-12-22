@@ -39,8 +39,8 @@ public class CountingTaskSpecificFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public void executeF1(SpecialFunction1 f1, short bus) {
-      _functions.executeF1(f1, bus);
+   public int executeF1(SpecialFunction1 f1, short bus) {
+      return _functions.executeF1(f1, bus);
    }
 
    @Override

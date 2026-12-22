@@ -25,7 +25,8 @@ public class NoDeviceFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public void executeF1(SpecialFunction1 f1, short bus) {
+   public int executeF1(SpecialFunction1 f1, short bus) {
+      return NoDeviceFunctions.NO_MODIFIER;
    }
 
    @Override

@@ -178,13 +178,14 @@ public class EmulatorFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public void executeF1(SpecialFunction1 f1, short bus) {
+   public int executeF1(SpecialFunction1 f1, short bus) {
       if (f1 == EmulatorFunctions.ESRB) {
          _sRegisters.selectBank(Task.EMULATOR, bus);
       }
       if (f1 == EmulatorFunctions.STARTF) {
          startf(bus);
       }
+      return EmulatorFunctions.NONE;
    }
 
    @Override

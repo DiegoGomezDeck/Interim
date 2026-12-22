@@ -18,6 +18,8 @@ public class RunJSON {
    private static final String TEXT                 = "text";
    private static final String HOST_ADDRESS         = "hostAddress";
    private static final int    DEFAULT_HOST_ADDRESS = 042;
+   private static final String PRINTER              = "printer";
+   private static final String DOVER                = "dover";
    private static final String TRIDENT              = "trident";
    private static final int    TRIDENT_DRIVES       = 8;
 
@@ -62,6 +64,17 @@ public class RunJSON {
          throw new IllegalArgumentException("the run " + file + " says " + key + " " + run.said(key) + ": it is true or false");
       }
       return run.flag(key);
+   }
+
+   private static boolean printsOnDover(final String file, final FlatJSONObject run) {
+      if (!run.has(RunJSON.PRINTER) || run.isNull(RunJSON.PRINTER)) {
+         return false;
+      }
+      if (!Objects.equals(run.said(RunJSON.PRINTER), RunJSON.quoted(RunJSON.DOVER))) {
+         throw new IllegalArgumentException("the run " + file + " says " + RunJSON.PRINTER + " " + run.said(RunJSON.PRINTER) + ": it is "
+               + RunJSON.quoted(RunJSON.DOVER) + " or null");
+      }
+      return true;
    }
 
    private static List<RunCommand> commands(final String file, final FlatJSONObject run) {
@@ -128,7 +141,8 @@ public class RunJSON {
             run.textOr("screenshot", RunJSON.NONE), RunJSON.choice(file, run, "system", RunJSON.ALTO_I, RunJSON.ALTO_II_XM, RunJSON.ALTO_II_XM),
             RunJSON.choice(file, run, "controlRAM", RunJSON.ONE_K, RunJSON.THREE_K, RunJSON.ONE_K), RunJSON.hostAddress(file, run),
             RunJSON.choice(file, run, "ethernet", RunJSON.NO_CABLE, RunJSON.UDP_CABLE, RunJSON.NO_CABLE), run.textOr("drive0", RunJSON.NONE),
-            run.textOr("drive1", RunJSON.NONE), RunJSON.flag(file, run, "featured"), RunJSON.commands(file, run), RunJSON.tridents(file, run));
+            run.textOr("drive1", RunJSON.NONE), RunJSON.flag(file, run, "featured"), RunJSON.printsOnDover(file, run), RunJSON.commands(file, run),
+            RunJSON.tridents(file, run));
    }
 
    public void dispose() {

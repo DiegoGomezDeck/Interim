@@ -123,6 +123,18 @@ public class InputPacer {
       changeKeysetKey(key, false);
    }
 
+   public final void releaseAll() {
+      for (int key = 0; key < Keyboard.KEY_COUNT; key++) {
+         keyUp(AltoKey.forValue(key));
+      }
+      for (int button = 0; button < InputPacer.MOUSE_BUTTONS; button++) {
+         mouseButtonUp(MouseButton.forValue(button));
+      }
+      for (int key = 0; key < InputPacer.KEYSET_KEYS; key++) {
+         keysetKeyUp(KeysetKey.forValue(key));
+      }
+   }
+
    public final void elapse(int cycles) {
       _heldCycles = _heldCycles + cycles;
       applyDueChange();

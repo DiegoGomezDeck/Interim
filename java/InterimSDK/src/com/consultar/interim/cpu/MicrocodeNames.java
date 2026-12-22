@@ -9,10 +9,6 @@ public class MicrocodeNames {
       return task == Task.KSEC || task == Task.KWD;
    }
 
-   private static boolean isTrident(Task task) {
-      return task == Task.TRIDENT_OUTPUT || task == Task.TRIDENT_INPUT;
-   }
-
    private static String emulatorBS(BusSource bs) {
       switch (bs) {
       case TASK_SPECIFIC_3:
@@ -227,6 +223,8 @@ public class MicrocodeNames {
       switch (task) {
       case EMULATOR:
          return "emulator";
+      case TRIDENT_OUTPUT:
+         return "TRIDENT OUT";
       case KSEC:
          return "KSEC";
       case ETHER:
@@ -245,6 +243,8 @@ public class MicrocodeNames {
          return "PART";
       case KWD:
          return "KWD";
+      case TRIDENT_INPUT:
+         return "TRIDENT IN";
       default:
          return "unused";
       }
@@ -309,6 +309,10 @@ public class MicrocodeNames {
          return MicrocodeNames.tridentF2(f2);
       }
       return Octal.text(f2.getValue());
+   }
+
+   public static boolean isTrident(Task task) {
+      return task == Task.TRIDENT_OUTPUT || task == Task.TRIDENT_INPUT;
    }
 
    public void dispose() {

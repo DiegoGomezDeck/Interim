@@ -1,0 +1,28 @@
+package com.consultar.interim.dover;
+
+public class DoverColdStart implements DoverEngineState {
+
+   @Override
+   public void printRequest(DoverEngine engine) {
+      engine.requestSheet();
+   }
+
+   @Override
+   public void endOfCycle(DoverEngine engine) {
+      if (engine.sheetRequested()) {
+         engine.innerLoop();
+      }
+      else {
+         engine.runout();
+      }
+   }
+
+   @Override
+   public boolean feedsSheet() {
+      return false;
+   }
+
+   public void dispose() {
+   }
+
+}

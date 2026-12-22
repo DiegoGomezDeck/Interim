@@ -61,7 +61,8 @@ public class DisplayTaskFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public void executeF1(SpecialFunction1 f1, short bus) {
+   public int executeF1(SpecialFunction1 f1, short bus) {
+      return DisplayTaskFunctions.NO_MODIFIER;
    }
 
    @Override

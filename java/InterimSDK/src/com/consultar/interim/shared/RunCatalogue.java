@@ -12,20 +12,6 @@ public class RunCatalogue {
    private ArrayList<Run>    _runs;
    private ArrayList<String> _problems;
 
-   private static List<String> runFiles(RunFolder folder) {
-      final List<String> fileNames = folder.fileNames();
-      ArrayList<String>  runs      = new ArrayList<>();
-      for (int index = 0; index < SharedConversions.toInt(fileNames.size()); index++) {
-         final String fileName = fileNames.get(SharedConversions.toIndex(index));
-         if (RunCatalogue.isRunFile(fileName)) {
-            runs.add(fileName);
-         }
-      }
-      runs.sort(java.util.Comparator.comparing((final String fileName) -> fileName.getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                                               java.util.Arrays::compareUnsigned));
-      return runs;
-   }
-
    private static boolean isRunFile(final String fileName) {
       final boolean endsAsRun = fileName.length() > RunCatalogue.RUN_FILE_SUFFIX.length()
             && fileName.startsWith(RunCatalogue.RUN_FILE_SUFFIX, fileName.length() - RunCatalogue.RUN_FILE_SUFFIX.length());
@@ -59,11 +45,25 @@ public class RunCatalogue {
       _runs     = new ArrayList<>();
       _problems = new ArrayList<>();
       try {
-         addAll(folder, RunCatalogue.runFiles(folder));
+         addAll(folder, RunCatalogue.catalogueFiles(folder));
       }
       catch (final RuntimeException unlisted) {
          _problems.add(unlisted.getMessage());
       }
+   }
+
+   public static List<String> catalogueFiles(RunFolder folder) {
+      final List<String> fileNames = folder.fileNames();
+      ArrayList<String>  runs      = new ArrayList<>();
+      for (int index = 0; index < SharedConversions.toInt(fileNames.size()); index++) {
+         final String fileName = fileNames.get(SharedConversions.toIndex(index));
+         if (RunCatalogue.isRunFile(fileName)) {
+            runs.add(fileName);
+         }
+      }
+      runs.sort(java.util.Comparator.comparing((final String fileName) -> fileName.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                                               java.util.Arrays::compareUnsigned));
+      return runs;
    }
 
    public final int size() {

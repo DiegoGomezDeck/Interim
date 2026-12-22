@@ -11,6 +11,7 @@ public class Processor {
 
    private static final BusSource FIRST_MASKED_SOURCE = BusSource.TASK_SPECIFIC_4;
    private static final int       RESET_CYCLES        = PriorityEncoder.TASK_COUNT;
+   private static final int       NO_MODIFIER         = 0;
 
    private ControlRAM              _controlRAM;
    private MicroInstructionBanks   _microInstructionBanks;
@@ -195,18 +196,19 @@ public class Processor {
       }
    }
 
-   private void executeF1(final MicroInstruction instruction, short busWord, short aluWord, Task task) {
+   private int executeF1(final MicroInstruction instruction, short busWord, short aluWord, Task task) {
       if (usesRAMRelatedFunctions(task) && RAMRelatedFunctions.isRAMRelated(instruction.f1())) {
          _ramRelatedFunctions.executeF1(instruction.f1(), aluWord);
-         return;
+         return Processor.NO_MODIFIER;
       }
-      executeTaskSpecificF1(instruction, busWord, task);
+      return executeTaskSpecificF1(instruction, busWord, task);
    }
 
-   private void executeTaskSpecificF1(final MicroInstruction instruction, short busWord, Task task) {
-      if (instruction.hasTaskSpecificF1()) {
-         taskSpecificFunctions(task).executeF1(instruction.f1(), busWord);
+   private int executeTaskSpecificF1(final MicroInstruction instruction, short busWord, Task task) {
+      if (!instruction.hasTaskSpecificF1()) {
+         return Processor.NO_MODIFIER;
       }
+      return taskSpecificFunctions(task).executeF1(instruction.f1(), busWord);
    }
 
    private int nextModifier(final MicroInstruction instruction, short busWord, short shifterOutput, Task task) {
@@ -221,8 +223,8 @@ public class Processor {
       final ALUOutput aluOutput     = alu(instruction, busWord);
       final short     shifterOutput = _shifter.shift(instruction.f1(), _registers.l());
       _ramRelatedFunctions.completeWRTRAM(_registers.m(), aluOutput.word());
-      executeF1(instruction, busWord, aluOutput.word(), task);
-      final int modifier = nextModifier(instruction, busWord, shifterOutput, task);
+      final int f1Modifier = executeF1(instruction, busWord, aluOutput.word(), task);
+      final int modifier   = f1Modifier | nextModifier(instruction, busWord, shifterOutput, task);
       loadR(instruction, shifterOutput, task);
       loadT(instruction, busWord, aluOutput.word());
       loadL(instruction, aluOutput, task);

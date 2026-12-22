@@ -65,13 +65,14 @@ public class EthernetFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public void executeF1(SpecialFunction1 f1, short bus) {
+   public int executeF1(SpecialFunction1 f1, short bus) {
       if (f1 == EthernetFunctions.EPFCT) {
          _controller.resetInterface();
       }
       else if (f1 == EthernetFunctions.EWFCT) {
          _controller.enableCountdownWakeup();
       }
+      return EthernetFunctions.NONE;
    }
 
    @Override

@@ -24,12 +24,19 @@ import com.consultar.interim.display.DWTFunctions;
 import com.consultar.interim.display.DisplayController;
 import com.consultar.interim.display.FrameBuffer;
 import com.consultar.interim.display.MRTFunctions;
+import com.consultar.interim.dover.ContrAltoScanLineTiming;
+import com.consultar.interim.dover.DoverEngine;
+import com.consultar.interim.dover.PageSink;
+import com.consultar.interim.dover.TTLROSAdapter;
 import com.consultar.interim.ethernet.EthernetController;
 import com.consultar.interim.ethernet.EthernetFunctions;
 import com.consultar.interim.ethernet.EthernetTransceiver;
 import com.consultar.interim.ethernet.PacketEncapsulation;
 import com.consultar.interim.memory.MainMemory;
 import com.consultar.interim.microcode.Task;
+import com.consultar.interim.orbit.JumperedROSCable;
+import com.consultar.interim.orbit.OrbitController;
+import com.consultar.interim.orbit.OrbitFunctions;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
 import com.consultar.interim.timing.CycleClock;
@@ -38,7 +45,6 @@ import com.consultar.interim.timing.Scheduler;
 import com.consultar.interim.trident.TridentController;
 import com.consultar.interim.trident.TridentInputFunctions;
 import com.consultar.interim.trident.TridentOutputFunctions;
-import com.consultar.interim.trident.TridentPack;
 
 public class AltoHardware {
 
@@ -61,6 +67,12 @@ public class AltoHardware {
    private TridentController         _tridentController;
    private TridentOutputFunctions    _tridentOutputFunctions;
    private TridentInputFunctions     _tridentInputFunctions;
+   private ContrAltoScanLineTiming   _scanLineTiming;
+   private DoverEngine               _doverEngine;
+   private TTLROSAdapter             _rosAdapter;
+   private JumperedROSCable          _jumperedROSCable;
+   private OrbitController           _orbitController;
+   private OrbitFunctions            _orbitFunctions;
    private ScheduledEvents           _events;
 
    private void connectDevices() {
@@ -108,6 +120,12 @@ public class AltoHardware {
       _tridentController      = new TridentController(_scheduler, _processor.priorityEncoder());
       _tridentOutputFunctions = new TridentOutputFunctions(_tridentController);
       _tridentInputFunctions  = new TridentInputFunctions(_tridentController);
+      _scanLineTiming         = new ContrAltoScanLineTiming();
+      _doverEngine            = new DoverEngine();
+      _rosAdapter             = new TTLROSAdapter(_doverEngine, _scheduler, _scanLineTiming);
+      _jumperedROSCable       = new JumperedROSCable();
+      _orbitController        = new OrbitController(_scheduler, _processor.priorityEncoder(), _rosAdapter);
+      _orbitFunctions         = new OrbitFunctions(_orbitController);
       _events                 = new ScheduledEvents();
       connectDevices();
    }
@@ -143,8 +161,23 @@ public class AltoHardware {
       _tridentController.reset();
    }
 
-   public final void loadTridentPack(int drive, TridentPack pack) {
+   public final void loadTridentPack(int drive, DiskPack pack) {
       _tridentController.loadPack(drive, pack);
+   }
+
+   public final void connectOrbit() {
+      _processor.connectRAMRelated(Task.ORBIT, _orbitFunctions);
+      _processor.connectSIOBoard(_orbitController);
+      _rosAdapter.connect(_orbitController.eip());
+      _orbitController.reset();
+   }
+
+   public final void connectPageSink(PageSink pageSink) {
+      _doverEngine.connect(pageSink);
+   }
+
+   public final void jumperROSCable() {
+      _orbitController.connectROS(_jumperedROSCable);
    }
 
    public final TaskSpecificFunctions taskSpecificFunctions(Task task) {

@@ -2,12 +2,14 @@ package com.consultar.interim.shared;
 
 public class RoomMachine {
 
-   private final String _label;
-   private final Run    _run;
+   private final String  _label;
+   private final Run     _run;
+   private final boolean _onTheRoomCable;
 
-   public RoomMachine(final String label, final Run run) {
-      _label = label;
-      _run   = new Run(run);
+   public RoomMachine(final String label, final Run run, boolean onTheRoomCable) {
+      _label          = label;
+      _run            = new Run(run);
+      _onTheRoomCable = onTheRoomCable;
    }
 
    public final String label() {
@@ -16,6 +18,10 @@ public class RoomMachine {
 
    public final Run run() {
       return _run;
+   }
+
+   public final boolean isOnTheRoomCable() {
+      return _onTheRoomCable;
    }
 
    public void dispose() {

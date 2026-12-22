@@ -88,7 +88,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
    }
 
    @Override
-   public void executeF1(SpecialFunction1 f1, short bus) {
+   public int executeF1(SpecialFunction1 f1, short bus) {
       if (f1 == DiskFunctions.LOAD_KDATA) {
          _controller.loadKDATA(bus);
       }
@@ -110,6 +110,7 @@ public abstract class DiskFunctions implements TaskSpecificFunctions {
       else if (f1 == DiskFunctions.STROBE) {
          _controller.strobe();
       }
+      return DiskFunctions.NONE;
    }
 
    @Override

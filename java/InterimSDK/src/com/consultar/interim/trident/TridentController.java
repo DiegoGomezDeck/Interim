@@ -2,6 +2,7 @@ package com.consultar.interim.trident;
 
 import com.consultar.interim.cpu.PriorityEncoder;
 import com.consultar.interim.cpu.SIOBoard;
+import com.consultar.interim.disk.DiskPack;
 import com.consultar.interim.disk.DiskRecord;
 import com.consultar.interim.microcode.Task;
 import com.consultar.interim.snapshot.SnapshotReader;
@@ -14,7 +15,7 @@ import com.consultar.interim.words.WordFIFO;
 
 public class TridentController implements SIOBoard {
 
-   private static final int   DRIVES                 = 8;
+   public static final int    DRIVES                 = 8;
    private static final int   SECTORS                = 9;
    private static final long  REVOLUTION_NANOSECONDS = 16666667;
    private static final long  SECTOR_NANOSECONDS     = TridentController.REVOLUTION_NANOSECONDS / TridentController.SECTORS;
@@ -208,20 +209,32 @@ public class TridentController implements SIOBoard {
 
    private void takeData(short word, long skew) {
       if (_reading) {
-         _readWords   = (word & 0xFFFF) - 1;
+         _readWords   = wordsWithinTheRecord((word & 0xFFFF) - 1);
          _readCounted = true;
          _readWordTime.connect(this);
          _scheduler.reschedule(_readWordTime, wordsToTheFirstDataWord() * AltoTiming.clockTime(TridentController.DISK_WORD_NANOSECONDS) - skew);
       }
       else if (_writing && !_writeCounted) {
-         _writeWords   = (word & 0xFFFF) - 1;
+         _writeWords   = wordsWithinTheRecord((word & 0xFFFF) - 1);
          _writeCounted = true;
       }
       else if (_writing && !_writeStarted) {
-         _writeStarted = (word & 0xFFFF) == (TridentController.START_BIT & 0xFFFF);
+         takeStartBit(word);
       }
       else if (_writeStarted) {
          writeWord(word);
+      }
+   }
+
+   private int wordsWithinTheRecord(int words) {
+      final int recordWords = _record <= DiskRecord.DATA.getValue() ? TridentDrive.wordsOf(DiskRecord.forValue(_record)) : 0;
+      return words < recordWords ? words : recordWords;
+   }
+
+   private void takeStartBit(short word) {
+      _writeStarted = (word & 0xFFFF) == (TridentController.START_BIT & 0xFFFF);
+      if (_writeStarted && _writeWords <= 0) {
+         endWrite();
       }
    }
 
@@ -360,7 +373,7 @@ public class TridentController implements SIOBoard {
       _scheduler.schedule(_sectorPulse, 0);
    }
 
-   public final void loadPack(int drive, TridentPack pack) {
+   public final void loadPack(int drive, DiskPack pack) {
       _drives[drive].loadPack(pack);
    }
 

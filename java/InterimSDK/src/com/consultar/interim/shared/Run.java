@@ -20,6 +20,7 @@ public class Run {
    private final String                _drive0;
    private final String                _drive1;
    private final boolean               _featured;
+   private final boolean               _printsOnDover;
    private final ArrayList<RunCommand> _commands;
    private final ArrayList<String>     _tridents;
 
@@ -37,38 +38,40 @@ public class Run {
 
    public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
               final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
-              final List<RunCommand> commands, final List<String> tridents) {
-      _file        = file;
-      _name        = name;
-      _description = description;
-      _help        = help;
-      _screenshot  = screenshot;
-      _systemName  = systemName;
-      _controlRAM  = controlRAM;
-      _hostAddress = hostAddress;
-      _ethernet    = ethernet;
-      _drive0      = drive0;
-      _drive1      = drive1;
-      _featured    = featured;
-      _commands    = new ArrayList<>(commands);
-      _tridents    = new ArrayList<>(tridents);
+              boolean printsOnDover, final List<RunCommand> commands, final List<String> tridents) {
+      _file          = file;
+      _name          = name;
+      _description   = description;
+      _help          = help;
+      _screenshot    = screenshot;
+      _systemName    = systemName;
+      _controlRAM    = controlRAM;
+      _hostAddress   = hostAddress;
+      _ethernet      = ethernet;
+      _drive0        = drive0;
+      _drive1        = drive1;
+      _featured      = featured;
+      _printsOnDover = printsOnDover;
+      _commands      = new ArrayList<>(commands);
+      _tridents      = new ArrayList<>(tridents);
    }
 
    public Run(final Run other) {
-      _file        = other._file;
-      _name        = other._name;
-      _description = other._description;
-      _help        = other._help;
-      _screenshot  = other._screenshot;
-      _systemName  = other._systemName;
-      _controlRAM  = other._controlRAM;
-      _hostAddress = other._hostAddress;
-      _ethernet    = other._ethernet;
-      _drive0      = other._drive0;
-      _drive1      = other._drive1;
-      _featured    = other._featured;
-      _commands    = new ArrayList<>(other._commands);
-      _tridents    = new ArrayList<>(other._tridents);
+      _file          = other._file;
+      _name          = other._name;
+      _description   = other._description;
+      _help          = other._help;
+      _screenshot    = other._screenshot;
+      _systemName    = other._systemName;
+      _controlRAM    = other._controlRAM;
+      _hostAddress   = other._hostAddress;
+      _ethernet      = other._ethernet;
+      _drive0        = other._drive0;
+      _drive1        = other._drive1;
+      _featured      = other._featured;
+      _printsOnDover = other._printsOnDover;
+      _commands      = new ArrayList<>(other._commands);
+      _tridents      = new ArrayList<>(other._tridents);
    }
 
    public final String file() {
@@ -114,7 +117,7 @@ public class Run {
 
    public final Run onHostAddress(int hostAddress) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _commands, _tridents);
+            _printsOnDover, _commands, _tridents);
    }
 
    public final String ethernet() {
@@ -143,6 +146,10 @@ public class Run {
 
    public final boolean featured() {
       return _featured;
+   }
+
+   public final boolean printsOnDover() {
+      return _printsOnDover;
    }
 
    public final List<RunCommand> commands() {

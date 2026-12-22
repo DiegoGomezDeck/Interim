@@ -165,7 +165,7 @@ public class DiabloDrive {
    }
 
    public final int cylinders() {
-      return _pack.cylinders();
+      return _pack.geometry().cylinders();
    }
 
    public final DiabloModel model() {

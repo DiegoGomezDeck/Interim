@@ -2,6 +2,7 @@ package com.consultar.interim.activity;
 
 import com.consultar.interim.disk.DiskPack;
 import com.consultar.interim.disk.DiskRecord;
+import com.consultar.interim.disk.PackGeometry;
 
 public class CountingDiskPack implements DiskPack {
 
@@ -14,8 +15,8 @@ public class CountingDiskPack implements DiskPack {
    }
 
    @Override
-   public int cylinders() {
-      return _pack.cylinders();
+   public PackGeometry geometry() {
+      return _pack.geometry();
    }
 
    @Override

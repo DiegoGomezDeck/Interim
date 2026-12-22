@@ -18,7 +18,7 @@ public class FilePages {
       _pack       = pack;
       _currentVDA = leader.vda();
       _hasNext    = !new PageLabel(pack, leader).isLast();
-      _pagesLeft  = pack.cylinders() * DiskAddress.CYLINDER_PAGES;
+      _pagesLeft  = pack.geometry().sectorCount();
    }
 
    public final boolean hasNext() {

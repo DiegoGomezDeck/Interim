@@ -1,5 +1,6 @@
 package com.consultar.interim.trident;
 
+import com.consultar.interim.disk.DiskPack;
 import com.consultar.interim.disk.DiskRecord;
 import com.consultar.interim.snapshot.SnapshotReader;
 import com.consultar.interim.snapshot.SnapshotWriter;
@@ -9,13 +10,16 @@ import com.consultar.interim.timing.Scheduler;
 
 public class TridentDrive {
 
+   public static final int   HEADER_WORDS                 = 2;
+   public static final int   LABEL_WORDS                  = 10;
+   public static final int   DATA_WORDS                   = 1024;
    private static final long TRACK_SEEK_NANOSECONDS       = 6000000;
    private static final long FULL_STROKE_SEEK_NANOSECONDS = 55000000;
    private static final int  FULL_STROKE_TRACKS           = 814;
 
    private Scheduler      _scheduler;
    private TridentSeekEnd _seekEnd;
-   private TridentPack    _pack;
+   private DiskPack       _pack;
    private int            _cylinder;
    private int            _destinationCylinder;
    private boolean        _seeking;
@@ -54,7 +58,17 @@ public class TridentDrive {
             + tracks * (TridentDrive.FULL_STROKE_SEEK_NANOSECONDS - TridentDrive.TRACK_SEEK_NANOSECONDS) / TridentDrive.FULL_STROKE_TRACKS;
    }
 
-   public final void loadPack(TridentPack pack) {
+   public static int wordsOf(DiskRecord record) {
+      if (record == DiskRecord.HEADER) {
+         return TridentDrive.HEADER_WORDS;
+      }
+      if (record == DiskRecord.LABEL) {
+         return TridentDrive.LABEL_WORDS;
+      }
+      return TridentDrive.DATA_WORDS;
+   }
+
+   public final void loadPack(DiskPack pack) {
       _pack     = pack;
       _cylinder = 0;
       _head     = 0;

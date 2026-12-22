@@ -4,7 +4,7 @@ public interface DiskPack {
 
    void dispose();
 
-   int cylinders();
+   PackGeometry geometry();
 
    short read(int cylinder, int head, int sector, DiskRecord record, int word);
 
