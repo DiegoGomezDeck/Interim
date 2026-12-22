@@ -34,24 +34,23 @@ TEST_CASE("InfoText names the run first, and then its Alto and control RAM, as t
   CHECK(lines[1] == InfoLine(InfoStyle::DETAILS, { MarkedRun("Alto II XM, 1K control RAM", false) }));
 }
 
-TEST_CASE("InfoText shows the description and the help of the run with their commands in code, as the web does") {
+TEST_CASE("InfoText shows the description of the run with its commands in code, as the web does, and leaves its help to the Help part of the panel") {
   const std::vector<InfoLine> lines = InfoText::of(PINBALL);
-  REQUIRE(lines.size() >= 4);
+  REQUIRE(lines.size() >= 3);
   CHECK(lines[2] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("Bounce the ball off ", false), MarkedRun("Pinball", true), MarkedRun("'s bumpers.", false) }));
-  CHECK(lines[3] == InfoLine(InfoStyle::HELP, { MarkedRun("Type ", false), MarkedRun("Pinball", true), MarkedRun(" and RETURN.", false) }));
+  CHECK(linesOf(PINBALL, InfoStyle::HELP).empty());
 }
 
-TEST_CASE("InfoText leaves out the description and the help a run does not have") {
+TEST_CASE("InfoText leaves out the description a run does not have") {
   CHECK(linesOf(BLANK, InfoStyle::DESCRIPTION).empty());
-  CHECK(linesOf(BLANK, InfoStyle::HELP).empty());
 }
 
 TEST_CASE("InfoText shows the pack in each drive, or none, under a heading, as the web's Drives panel does") {
   const std::vector<InfoLine> lines = InfoText::of(PINBALL);
-  REQUIRE(lines.size() >= 7);
-  CHECK(lines[4] == InfoLine(InfoStyle::HEADING, { MarkedRun("Drives", false) }));
-  CHECK(lines[5] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 0: contralto2/Disks/games.dsk", false) }));
-  CHECK(lines[6] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 1: none", false) }));
+  REQUIRE(lines.size() >= 6);
+  CHECK(lines[3] == InfoLine(InfoStyle::HEADING, { MarkedRun("Drives", false) }));
+  CHECK(lines[4] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 0: contralto2/Disks/games.dsk", false) }));
+  CHECK(lines[5] == InfoLine(InfoStyle::TEXT, { MarkedRun("Drive 1: none", false) }));
 }
 
 TEST_CASE("InfoText says whose the image of the background is, under a heading after the drives, when the run says it") {
@@ -87,7 +86,7 @@ TEST_CASE("InfoText ends with how the iPad's fingers, mouse, keyboard, clipboard
     "Info",
     "Swipe in from the right edge to read this info whenever the room around the screen hides it, and for the Runs button."
   };
-  CHECK(textsFrom(InfoText::of(PINBALL), 7) == help);
+  CHECK(textsFrom(InfoText::of(PINBALL), 6) == help);
   CHECK(linesOf(PINBALL, InfoStyle::HEADING).size() == 6);
 }
 
@@ -106,16 +105,19 @@ static Room twoStations() {
                                              "{\"label\": \"102 Alto II XM\", \"name\": \"Pinball\", \"description\": \"Bounce the ball off `Pinball`'s bumpers.\", \"help\": \"Type `Pinball` and RETURN.\", \"drive0\": \"contralto2/Disks/games.dsk\"}]}");
 }
 
-TEST_CASE("InfoText of an Alto of a room shows the room first, its name, description and help, then the label of the Alto as a name, as it is written, then the Alto's run") {
+TEST_CASE("InfoText of an Alto of a room shows the room first, its name and description, then the label of the Alto as a name, as it is written, then the Alto's run with the help the room gives that Alto") {
   const Room                  room  = twoStations();
   const std::vector<InfoLine> lines = InfoText::of(room, 1);
   const std::vector<InfoLine> run   = InfoText::of(room.machine(1).run());
   REQUIRE(lines.size() == run.size() + 4);
   CHECK(lines[0] == InfoLine(InfoStyle::NAME, { MarkedRun("Two stations", false) }));
   CHECK(lines[1] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("On a cable", false) }));
-  CHECK(lines[2] == InfoLine(InfoStyle::HELP, { MarkedRun("Type ", false), MarkedRun("Ftp", true), MarkedRun(" on both.", false) }));
-  CHECK(lines[3] == InfoLine(InfoStyle::NAME, { MarkedRun("102 Alto II XM", false) }));
-  for (size_t line = 0; line < run.size(); line++) {
+  CHECK(lines[2] == InfoLine(InfoStyle::NAME, { MarkedRun("102 Alto II XM", false) }));
+  for (size_t line = 0; line < 3; line++) {
+    CHECK(lines[line + 3] == run[line]);
+  }
+  CHECK(lines[6] == InfoLine(InfoStyle::HELP, { MarkedRun("Type ", false), MarkedRun("Pinball", true), MarkedRun(" and RETURN.", false) }));
+  for (size_t line = 3; line < run.size(); line++) {
     CHECK(lines[line + 4] == run[line]);
   }
 }

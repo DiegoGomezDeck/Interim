@@ -1,0 +1,35 @@
+#ifndef HelpPage_hpp
+#define HelpPage_hpp
+
+#include "Room.hpp"
+#include "RunFolder.hpp"
+
+#include <string>
+#include <vector>
+
+
+class HelpPage {
+private:
+  static const std::string HEAD;
+  static const std::string TAIL;
+  static const std::string TEXT_EXTENSION;
+
+  const RunFolder* const _help;
+
+  std::string fragmentOf(const Room& room, const std::string& demo) const;
+
+  std::string withItsSections(const std::string& fragment, const std::vector<std::string>& labels) const;
+
+  static std::string helpOfItsJSON(const Room& room);
+
+  static std::vector<std::string> labelsOf(const Room& room);
+
+public:
+  explicit HelpPage(const RunFolder* help);
+
+  std::string of(const Room& room, const std::string& demo) const;
+
+};
+
+
+#endif

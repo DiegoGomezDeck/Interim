@@ -12,6 +12,8 @@
 
 class InfoText {
 private:
+  static std::vector<InfoLine> withHelp(const Run& run, const std::string& help);
+
   static InfoLine plain(InfoStyle style, const std::string& text);
 
   static void addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text);

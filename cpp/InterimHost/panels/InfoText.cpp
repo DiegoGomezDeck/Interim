@@ -27,12 +27,16 @@ static const std::vector<std::pair<InfoStyle, std::string>> HOW_TO = {
 };
 
 std::vector<InfoLine> InfoText::of(const Run& run) {
+  return withHelp(run, "");
+}
+
+std::vector<InfoLine> InfoText::withHelp(const Run& run, const std::string& help) {
   std::vector<InfoLine> lines = {
     plain(InfoStyle::NAME, run.name()),
     plain(InfoStyle::DETAILS, run.systemName() + ", " + run.controlRAM() + " control RAM")
   };
   addMarked(&lines, InfoStyle::DESCRIPTION, run.description());
-  addMarked(&lines, InfoStyle::HELP, run.help());
+  addMarked(&lines, InfoStyle::HELP, help);
   lines.push_back(plain(InfoStyle::HEADING, "Drives"));
   lines.push_back(plain(InfoStyle::TEXT, drive(0, run.drive0())));
   lines.push_back(plain(InfoStyle::TEXT, drive(1, run.drive1())));
@@ -50,9 +54,8 @@ std::vector<InfoLine> InfoText::of(const Room& room, int machine) {
   }
   std::vector<InfoLine> lines = { plain(InfoStyle::NAME, room.name()) };
   addMarked(&lines, InfoStyle::DESCRIPTION, room.description());
-  addMarked(&lines, InfoStyle::HELP, room.help());
   lines.push_back(plain(InfoStyle::NAME, shown.label()));
-  for (const InfoLine& line : of(shown.run())) {
+  for (const InfoLine& line : withHelp(shown.run(), shown.run().help())) {
     lines.push_back(line);
   }
   return lines;

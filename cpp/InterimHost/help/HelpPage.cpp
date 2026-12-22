@@ -1,0 +1,79 @@
+#include "help/HelpPage.hpp"
+
+#include "help/HelpHTML.hpp"
+#include "help/HelpText.hpp"
+#include "panels/MarkedText.hpp"
+
+#include <map>
+#include <stdexcept>
+
+
+const std::string HelpPage::HEAD = R"html(<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="interim.css">
+<style>html, body { background: transparent; }</style>
+</head>
+<body class="helpPanelPart helpText">
+)html";
+const std::string HelpPage::TAIL = R"html(
+<script>
+document.addEventListener("click", function(event) {
+  var button = event.target.closest("button.type");
+  if (button !== null) {
+    window.webkit.messageHandlers.type.postMessage({ machine: Number(button.dataset.machine), typed: button.dataset.typed });
+  }
+});
+</script>
+</body>
+</html>
+)html";
+const std::string HelpPage::TEXT_EXTENSION = ".html";
+
+HelpPage::HelpPage(const RunFolder* help) :
+  _help(help)
+{
+}
+
+std::string HelpPage::of(const Room& room, const std::string& demo) const {
+  return HEAD + fragmentOf(room, demo) + TAIL;
+}
+
+std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) const {
+  std::string fragment;
+  try {
+    fragment = _help->text(demo.substr(0, demo.rfind('.')) + TEXT_EXTENSION);
+  }
+  catch (const std::runtime_error&) {
+    return helpOfItsJSON(room);
+  }
+  return withItsSections(fragment, labelsOf(room));
+}
+
+std::string HelpPage::withItsSections(const std::string& fragment, const std::vector<std::string>& labels) const {
+  const HelpText                     text(fragment);
+  std::map<std::string, std::string> sections;
+  for (const std::string& name : text.sections()) {
+    sections[name] = _help->text("shared/" + name + TEXT_EXTENSION);
+  }
+  return text.with(sections).html(labels);
+}
+
+std::string HelpPage::helpOfItsJSON(const Room& room) {
+  std::string html = "<p>";
+  for (const MarkedRun& run : MarkedText::runsOf(room.size() == 1 ? room.machine(0).run().help() : room.help())) {
+    const std::string text = HelpHTML::escaped(run.text());
+    html += run.isCode() ? "<code>" + text + "</code>" : text;
+  }
+  return html + "</p>";
+}
+
+std::vector<std::string> HelpPage::labelsOf(const Room& room) {
+  std::vector<std::string> labels;
+  for (int machine = 0; machine < room.size(); machine++) {
+    labels.push_back(room.machine(machine).label());
+  }
+  return labels;
+}

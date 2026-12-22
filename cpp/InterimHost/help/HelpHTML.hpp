@@ -32,12 +32,12 @@ private:
 
   static std::string replaced(const std::string& text, char character, const std::string& entity);
 
-  static std::string escaped(const std::string& plain);
-
 public:
   HelpHTML(const std::string& fragment, const std::vector<std::string>& labels);
 
   std::string text();
+
+  static std::string escaped(const std::string& plain);
 
 };
 
