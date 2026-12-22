@@ -4,41 +4,37 @@
 #include "acceptance/InterimOutputs.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "disk/DiskUnit.hpp"
-#include "fakes/TridentBoard.hpp"
 #include "input/MouseLocation.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
-#include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
 
 
 CabledStation::CabledStation(const Run& run) :
   _host(),
   _proms(AltoIIPROMs::dispatchFolder(), SystemName::named(run.systemName()).promFolder()),
-  _pack(InterimResources::folder() + "/restricted/" + run.drive0()),
-  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), TridentBoard::NONE, &_host)
+  _session(run, &_proms, InterimResources::folder() + "/restricted/", &_host)
 {
-  _session.loadPack(DiskUnit::DP0, &_pack);
 }
 
 InterimSession* CabledStation::session() {
-  return &_session;
+  return _session.session();
 }
 
 void CabledStation::type(const std::string& text) {
-  _session.input()->paste(text);
+  session()->input()->paste(text);
 }
 
 void CabledStation::moveMouseTo(int x, int y) {
-  const MouseLocation mouse(&_session.machine()->mainMemory());
-  _session.input()->mouseMoved(x - mouse.x(), y - mouse.y());
+  const MouseLocation mouse(&session()->machine()->mainMemory());
+  session()->input()->mouseMoved(x - mouse.x(), y - mouse.y());
 }
 
 void CabledStation::press(MouseButton button) {
-  _session.input()->pacer()->mouseButtonDown(button);
+  session()->input()->pacer()->mouseButtonDown(button);
 }
 
 void CabledStation::release(MouseButton button) {
-  _session.input()->pacer()->mouseButtonUp(button);
+  session()->input()->pacer()->mouseButtonUp(button);
 }
 
 void CabledStation::click(MouseButton button) {
@@ -47,11 +43,11 @@ void CabledStation::click(MouseButton button) {
 }
 
 const DiskPackFile& CabledStation::pack() const {
-  return _pack;
+  return *_session.pack(DiskUnit::DP0);
 }
 
 const FrameBuffer& CabledStation::frameBuffer() {
-  return _session.machine()->frameBuffer();
+  return session()->machine()->frameBuffer();
 }
 
 std::string CabledStation::ink(const ScreenArea& area) {

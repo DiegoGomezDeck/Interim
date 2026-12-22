@@ -8,6 +8,7 @@
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/MouseButton.hpp"
+#include "running/RunSession.hpp"
 #include "session/InterimSession.hpp"
 
 #include <string>
@@ -17,8 +18,7 @@ class CabledStation {
 private:
   QuietSessionHost     _host;
   const ROMFolderPROMs _proms;
-  DiskPackFile         _pack;
-  InterimSession       _session;
+  RunSession           _session;
 
 public:
   explicit CabledStation(const Run& run);
