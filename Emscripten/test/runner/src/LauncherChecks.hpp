@@ -1,0 +1,148 @@
+#ifndef LauncherChecks_hpp
+#define LauncherChecks_hpp
+
+#include "App.hpp"
+#include "BrowserTests.hpp"
+#include "CheckList.hpp"
+#include "CommittedFiles.hpp"
+#include "JSON.hpp"
+#include "Page.hpp"
+#include "Report.hpp"
+
+#include <memory>
+#include <string>
+#include <vector>
+
+
+class LauncherChecks {
+private:
+  struct Thumbnails {
+    JSON                     shown;
+    std::vector<std::string> fetched;
+    std::vector<std::string> errors;
+  };
+
+  struct Boxes {
+    JSON                     boxes;
+    bool                     laidOut;
+    std::vector<std::string> errors;
+  };
+
+  static const std::vector<std::string> SITE_PAGES;
+  static const std::vector<double>      DEVICE_PIXEL_RATIOS;
+  static const std::string              LAUNCHER_CARDS;
+  static const std::string              EXPECTED_LAUNCHER_CARDS;
+  static const std::string              RUNS_TOGGLE;
+  static const std::string              LAUNCHER_ROOM_CARDS;
+  static const std::string              SHOWN_LINES_OF_THE_FIRST_CARD;
+  static const std::string              SHOWN_MARKED_TEXT;
+  static const std::string              EXPECTED_MARKED_TEXT;
+  static const std::string              MARKED_HELP;
+  static const std::string              LAUNCHER_THUMBNAILS;
+  static const std::string              NO_SCREENSHOT_CARD;
+  static const std::string              CARD_BOXES;
+  static const std::string              GRID_OF_CARDS;
+  static const std::string              LIST_OF_ROWS;
+  static const std::string              ICON_LINKS;
+  static const std::string              ICON_LINKS_OF;
+  static const std::string              DESKTOP_CORNER_PIXELS;
+  static const std::string              NOT_BLACK_PIXELS;
+  static const std::string              TEXTS_ON_THE_DESKTOP;
+  static const std::string              CREDITS;
+  static const std::string              CREDITS_AND_HEADER_LINKS;
+  static const std::string              LONG_NAME;
+  static const std::string              PNG;
+  static const JSON                     DESKTOP_CORNER;
+  static const int                      SMALL_THUMBNAIL_PIXELS = 96;
+
+  const BrowserTests&  _tests;
+  const CommittedFiles _runs;
+  const CommittedFiles _rooms;
+
+  void testLauncherListsTheRuns(Report& report) const;
+
+  void testLauncherListsTheRoomsBeforeTheRuns(Report& report) const;
+
+  void testLauncherSaysWhatIsWrongWithARoom(Report& report) const;
+
+  void testLauncherShowsTheDescriptionButNotTheHelpOfARun(Report& report) const;
+
+  void testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(Report& report) const;
+
+  void testLauncherShowsTheFeaturedRunsThenAll(Report& report) const;
+
+  void testLauncherShowsEveryRunWhenNoneIsFeatured(Report& report) const;
+
+  void testLauncherSaysWhatIsWrongWithAFeatured(Report& report) const;
+
+  void testLauncherLeavesOutTheRunsOnTheUDPCable(Report& report) const;
+
+  void testLauncherSaysWhatIsWrongWithARun(Report& report) const;
+
+  void testLauncherShowsTheScreenshotOfARun(Report& report) const;
+
+  void testLauncherShowsTheRunsAsAGridOfCards(Report& report) const;
+
+  void testLauncherShowsTheCommandsOfARunInMonospace(Report& report) const;
+
+  void testAppShowsTheCommandsOfTheRunInMonospace(Report& report) const;
+
+  void testLauncherShowsTheCredits(Report& report) const;
+
+  void testLauncherShowsTheCreditsOnAPhone(Report& report) const;
+
+  void testLauncherLinksToOpenRun(Report& report) const;
+
+  void testAppLinksToTheLauncher(Report& report) const;
+
+  void testEveryPageLinksTheInterimIcons(Report& report) const;
+
+  void testLauncherShowsTheSmalltalkDesktopDither(Report& report) const;
+
+  void testAppShowsPlainBlackAroundTheAltoScreen(Report& report) const;
+
+  void testEveryPageSmoothsItsImagesOnTheDesktop(Report& report) const;
+
+  void testEveryPageKeepsItsTextsOffTheDesktop(Report& report) const;
+
+  std::unique_ptr<Page> openLauncher(const App::Routes& routes, const Device& device = Device::window(1280, 720)) const;
+
+  std::unique_ptr<Page> openLauncherWithRuns(const std::vector<std::pair<std::string, JSON>>& runs, const Device& device = Device::window(1280, 720)) const;
+
+  Thumbnails launcherThumbnails(const std::vector<JSON>& runs, const App::Routes& routes) const;
+
+  Boxes launcherBoxesAt(int width, const App::Routes& routes, const std::string& layout) const;
+
+  JSON servedIcon(Page& page, const std::string& url) const;
+
+  void showAllRuns(const Page& page, size_t count) const;
+
+  std::unique_ptr<Page> openLauncherWithARun(const Device& device = Device::window(1280, 720)) const;
+
+  static bool saysWhatItGaveInATabOfItsOwn(const JSON& credit);
+
+  static JSON launcherNames(const Page& page);
+
+  static JSON namesAndToggle(const Page& page);
+
+  static std::vector<CommittedFiles::File> webRunsOf(const std::vector<CommittedFiles::File>& runs);
+
+  static std::string iconSizes(const std::string& bytes);
+
+  static App::Routes withoutPROMs(const App::Routes& routes = {});
+
+  static std::shared_ptr<Route> servedJSON(const std::string& json);
+
+  static std::shared_ptr<Route> servedPNG();
+
+  static void checkNoPageErrors(Report& report, const std::vector<std::string>& errors);
+
+public:
+  explicit LauncherChecks(const BrowserTests& tests);
+
+  void addTo(CheckList& checks) const;
+
+};
+
+
+#endif
