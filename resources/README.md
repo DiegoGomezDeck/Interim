@@ -38,8 +38,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 
 1. Clones [alto_files](https://github.com/hsnaves/alto_files) and [Contralto2](https://github.com/jdersch/Contralto2)
    into `.cache/` at pinned commits.
-2. Empties `restricted/` and `gpl/`, except `restricted/screenshots/` and `restricted/preservation/`, and copies the
-   mirrors into them.
+2. Starts the next `restricted/` and `gpl/` in `.cache/next/` and copies the mirrors into them. The ones in use stay as
+   they are until step 9, so an app built meanwhile has its disks.
 3. Unzips the PROMs into `restricted/roms/` and unpacks the compressed bitsavers and ContrAlto disk images.
 4. Clones [palo](https://github.com/hsnaves/palo) at a pinned commit and builds `par` three times: for Diablo 31 packs,
    for Diablo 44 packs and for 14-sector packs, with a fixed creation time so the packs it writes are reproducible.
@@ -50,7 +50,9 @@ Every source is pinned, by commit or by digest, so every run produces the same f
    - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
-8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`.
+8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`. If a file differs, it stops here and changes nothing.
+9. Replaces `restricted/` and `gpl/` with the next ones, except `restricted/screenshots/`, `restricted/preservation/` and
+   `restricted/backgrounds/`, and says what it downloaded and which files are new, changed or removed.
 
 A new disk or document means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
 of the manifest. A new site it comes from means a new `Credit` in `cpp/InterimHost/credits/Credits.cpp`, which the web page and the

@@ -5,9 +5,11 @@ set -euo pipefail
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly RESOURCES="$ROOT/resources"
-readonly RESTRICTED="$RESOURCES/restricted"
-readonly GPL="$RESOURCES/gpl"
 readonly CACHE="$RESOURCES/.cache"
+readonly NEXT="$CACHE/next"
+readonly RESTRICTED="$NEXT/restricted"
+readonly GPL="$NEXT/gpl"
+readonly REPLACED="$CACHE/replaced"
 readonly MANIFEST="$RESOURCES/MANIFEST.sha256"
 readonly SCREENSHOTS="screenshots"
 readonly PRESERVATION="preservation"
@@ -49,8 +51,17 @@ readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
 readonly CHM_14_SECTOR_COPYDISKS="$ROOT/tools/chm-14-sector-copydisks"
 readonly DOWNLOADS="$CACHE/downloads"
 
+DOWNLOADED=""
+
 log() {
   echo "fetch-resources: $*"
+}
+
+log_lines() {
+  local line
+  while IFS= read -r line; do
+    log "$line"
+  done
 }
 
 sha256_of() {
@@ -76,6 +87,7 @@ fetch_repository() {
   git -C "$directory" remote add origin "$url"
   git -C "$directory" fetch -q --depth 1 origin "$commit"
   git -C "$directory" checkout -q FETCH_HEAD
+  note_download "$url"
 }
 
 copy_tree() {
@@ -380,6 +392,10 @@ place_disks() {
   cp "$unpacked/contralto2"/* "$RESTRICTED/disks/trident/"
 }
 
+note_download() {
+  DOWNLOADED="${DOWNLOADED}downloaded $1"$'\n'
+}
+
 download() {
   local url="$1" target="$2" algorithm="$3" digest="$4"
   if [ -f "$target" ]; then
@@ -399,6 +415,7 @@ download() {
     return 1
   fi
   mv "$target.part" "$target"
+  note_download "$url"
 }
 
 place_bitsavers_documents() {
@@ -422,18 +439,59 @@ again_if_finder_writes_meanwhile() {
   "$@" 2>/dev/null || "$@"
 }
 
-remove_restricted_entries() {
-  find "$RESTRICTED" -mindepth 1 -maxdepth 1 ! -name "$SCREENSHOTS" ! -name "$PRESERVATION" ! -name "$BACKGROUNDS" -exec rm -rf {} +
+start_next_resources() {
+  rm -rf "$NEXT" "$REPLACED"
+  mkdir -p "$RESTRICTED" "$GPL"
 }
 
-remove_fetched_resources() {
-  mkdir -p "$RESTRICTED"
-  again_if_finder_writes_meanwhile remove_restricted_entries
-  again_if_finder_writes_meanwhile rm -rf "$GPL"
+is_kept() {
+  case "$1" in
+    "$SCREENSHOTS" | "$PRESERVATION" | "$BACKGROUNDS") return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+install_next_resources() {
+  local entry
+  mkdir -p "$REPLACED" "$RESOURCES/restricted" "$RESOURCES/gpl"
+  for entry in "$RESOURCES/restricted"/*; do
+    if [ -e "$entry" ] && ! is_kept "$(basename "$entry")"; then
+      mv "$entry" "$REPLACED/"
+    fi
+  done
+  for entry in "$RESTRICTED"/*; do
+    if [ -e "$entry" ]; then
+      mv "$entry" "$RESOURCES/restricted/"
+    fi
+  done
+  mv "$RESOURCES/gpl" "$REPLACED/"
+  mv "$GPL" "$RESOURCES/"
+  rm -rf "$NEXT"
+  again_if_finder_writes_meanwhile rm -rf "$REPLACED"
+}
+
+changed_files() {
+  local tree
+  mkdir -p "$RESOURCES/restricted" "$RESOURCES/gpl"
+  for tree in restricted gpl; do
+    (cd "$RESOURCES" && LC_ALL=C diff -r -q -x .DS_Store "$tree" "$NEXT/$tree") || true
+  done | sed \
+    -e "s|^Files \(.*\) and $NEXT/.* differ\$|changed \1|" \
+    -e "s|^Only in $NEXT/\(.*\): \(.*\)|new \1/\2|" \
+    -e "s|^Only in \(.*\): \(.*\)|removed \1/\2|" \
+    -e "/^removed restricted\/$SCREENSHOTS\$/d" \
+    -e "/^removed restricted\/$PRESERVATION\$/d" \
+    -e "/^removed restricted\/$BACKGROUNDS\$/d"
+}
+
+log_news() {
+  local changes="$1"
+  printf '%s' "${DOWNLOADED:-"downloaded nothing: everything was already in resources/.cache"$'\n'}" | log_lines
+  printf '%s\n' "${changes:-changed nothing in resources}" | log_lines
 }
 
 write_manifest() {
-  (cd "$RESOURCES" && find restricted gpl -type f ! -path "restricted/$SCREENSHOTS/*" ! -path "restricted/$PRESERVATION/*" ! -path "restricted/$BACKGROUNDS/*" -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256) > "$MANIFEST"
+  (cd "$NEXT" && find restricted gpl -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256) > "$MANIFEST"
   log "wrote $(wc -l < "$MANIFEST" | tr -d ' ') entries to $MANIFEST"
 }
 
@@ -442,15 +500,16 @@ verify_manifest() {
     log "no manifest to verify against: run with --write-manifest"
     return 1
   fi
-  (cd "$RESOURCES" && shasum -a 256 --quiet -c "$MANIFEST")
+  (cd "$NEXT" && shasum -a 256 --quiet -c "$MANIFEST")
   log "verified $(wc -l < "$MANIFEST" | tr -d ' ') files"
 }
 
 main() {
+  local changes
   mkdir -p "$CACHE"
   fetch_repository "$ALTO_FILES_URL" "$ALTO_FILES_COMMIT" "$ALTO_FILES"
   fetch_repository "$CONTRALTO2_URL" "$CONTRALTO2_COMMIT" "$CONTRALTO2"
-  remove_fetched_resources
+  start_next_resources
   place_mirrors
   place_roms
   unpack_compressed_disks
@@ -467,6 +526,9 @@ main() {
   else
     verify_manifest
   fi
+  changes="$(changed_files)"
+  install_next_resources
+  log_news "$changes"
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then

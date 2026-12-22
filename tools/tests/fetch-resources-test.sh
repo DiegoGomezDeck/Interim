@@ -9,7 +9,9 @@ FAKE_BIN="${SANDBOX}/bin"
 RECORDED_DOWNLOADS="${SANDBOX}/downloads"
 FAILING_URLS="${SANDBOX}/failing-urls"
 DIFFERENT_URLS="${SANDBOX}/different-urls"
-RESTRICTED="${SANDBOX}/resources/restricted"
+INSTALLED="${SANDBOX}/resources/restricted"
+RESTRICTED="${SANDBOX}/resources/.cache/next/restricted"
+REPLACED="${SANDBOX}/resources/.cache/replaced"
 DOWNLOADS="${SANDBOX}/resources/.cache/downloads"
 MANIFEST="${SANDBOX}/resources/MANIFEST.sha256"
 FAILURES=0
@@ -298,7 +300,7 @@ installFinderWritingWhileRemoving() {
 #!/bin/bash
 /bin/rm "\$@"
 for path in "\$@"; do
-   if [ "\${path}" == "${RESTRICTED}/chm" ] && [ ! -e "${SANDBOX}/finder-wrote" ]; then
+   if [ "\${path}" == "${REPLACED}" ] && [ ! -e "${SANDBOX}/finder-wrote" ]; then
       touch "${SANDBOX}/finder-wrote"
       mkdir -p "\${path}"
       touch "\${path}/.DS_Store"
@@ -310,8 +312,8 @@ SCRIPT
    chmod +x "${SANDBOX}/finder-bin/rm"
 }
 
-runRemoveFetchedResourcesWhileFinderWrites() {
-   PATH="${SANDBOX}/finder-bin:${PATH}" bash -c 'set -euo pipefail; source "$1"; remove_fetched_resources' runRemoveFetchedResourcesWhileFinderWrites "${SANDBOX}/tools/fetch-resources.sh"
+runInstallNextResourcesWhileFinderWrites() {
+   PATH="${SANDBOX}/finder-bin:${PATH}" bash -c 'set -euo pipefail; source "$1"; install_next_resources' runInstallNextResourcesWhileFinderWrites "${SANDBOX}/tools/fetch-resources.sh"
 }
 
 runMainWithoutMirrors() {
@@ -323,7 +325,11 @@ runMainWithoutMirrors() {
       place_mirrors() { mkdir -p "$GPL"; }
       place_roms() { :; }
       unpack_compressed_disks() { :; }
-      place_disks() { :; }
+      place_disks() {
+         cat "$ROOT/resources/restricted/disks/xmst76.dsk44" > "$ROOT/disk-while-fetching" 2>&1 || true
+         mkdir -p "$RESTRICTED/disks"
+         cp "$ROOT"/disks-of-this-fetch/* "$RESTRICTED/disks/" 2>/dev/null || true
+      }
       build_par() { :; }
       convert_copydisks() { :; }
       assemble_boot_file_packs() { :; }
@@ -769,20 +775,20 @@ assertFails "${STATUS}" "place_github_disks fails when a disk does not have its 
 assertContains "${OUTPUT}" "fetch-resources: ${XMST76_URL} does not have the pinned sha256 $(grep -F " xmst76.dsk44 " "${SANDBOX}/tools/github-disks" | cut -d ' ' -f 3)" "place_github_disks names the disk that does not have its pinned sha256"
 rm -f "${DIFFERENT_URLS}"
 
-mkdir -p "${RESTRICTED}/screenshots"
-echo "a screenshot the user saved" > "${RESTRICTED}/screenshots/games.png"
+mkdir -p "${INSTALLED}/screenshots"
+echo "a screenshot the user saved" > "${INSTALLED}/screenshots/games.png"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
-assertEquals "$(cat "${RESTRICTED}/screenshots/games.png" 2>&1)" "a screenshot the user saved" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
+assertEquals "$(cat "${INSTALLED}/screenshots/games.png" 2>&1)" "a screenshot the user saved" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
 assertEquals "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the run screenshots, which differ on each computer"
 
-mkdir -p "${RESTRICTED}/backgrounds"
-echo "an image the user prepared" > "${RESTRICTED}/backgrounds/byte-1981-08.jpg"
-mkdir -p "${RESTRICTED}/preservation/byte"
-echo "a magazine the user preserved" > "${RESTRICTED}/preservation/byte/BYTE April 1982.pdf"
+mkdir -p "${INSTALLED}/backgrounds"
+echo "an image the user prepared" > "${INSTALLED}/backgrounds/byte-1981-08.jpg"
+mkdir -p "${INSTALLED}/preservation/byte"
+echo "a magazine the user preserved" > "${INSTALLED}/preservation/byte/BYTE April 1982.pdf"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
-assertEquals "$(cat "${RESTRICTED}/preservation/byte/BYTE April 1982.pdf" 2>&1)" "a magazine the user preserved" "fetch-resources keeps the preservation downloads in restricted/preservation/: fetch-preservation fetches them"
+assertEquals "$(cat "${INSTALLED}/preservation/byte/BYTE April 1982.pdf" 2>&1)" "a magazine the user preserved" "fetch-resources keeps the preservation downloads in restricted/preservation/: fetch-preservation fetches them"
 assertEquals "$(grep -c " restricted/preservation/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the preservation downloads, which fetch-preservation verifies"
-assertEquals "$(cat "${RESTRICTED}/backgrounds/byte-1981-08.jpg" 2>&1)" "an image the user prepared" "fetch-resources keeps the images of restricted/backgrounds/, which the user prepares and nothing fetches"
+assertEquals "$(cat "${INSTALLED}/backgrounds/byte-1981-08.jpg" 2>&1)" "an image the user prepared" "fetch-resources keeps the images of restricted/backgrounds/, which the user prepares and nothing fetches"
 assertEquals "$(grep -c " restricted/backgrounds/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the images of restricted/backgrounds/"
 
 mkdir -p "${RESTRICTED}/chm"
@@ -790,12 +796,40 @@ echo "a disk with a space in its name" > "${RESTRICTED}/chm/Alto Disk.dsk"
 runWriteManifest > /dev/null 2>&1 || true
 assertContains "$(cat "${MANIFEST}" 2>&1)" "$(echo "a disk with a space in its name" | shasum -a 256 | cut -d ' ' -f 1)  restricted/chm/Alto Disk.dsk" "fetch-resources --write-manifest records a file with a space in its path"
 
-mkdir -p "${RESTRICTED}/chm"
-echo "a disk Finder shows" > "${RESTRICTED}/chm/xmsmall.dsk"
+rm -rf "${RESTRICTED}"
+mkdir -p "${INSTALLED}/chm" "${RESTRICTED}/microcode" "${SANDBOX}/resources/.cache/next/gpl"
+echo "a disk Finder shows" > "${INSTALLED}/chm/xmsmall.dsk"
 installFinderWritingWhileRemoving
-runRemoveFetchedResourcesWhileFinderWrites > /dev/null 2>&1 && status=0 || status=$?
+runInstallNextResourcesWhileFinderWrites > /dev/null 2>&1 && status=0 || status=$?
 assertEquals "${status}" "0" "fetch-resources goes on when Finder writes a .DS_Store in a folder it is removing"
-assertMissing "${RESTRICTED}/chm" "fetch-resources removes a folder in which Finder wrote a .DS_Store while it was removing it"
+assertMissing "${INSTALLED}/chm" "fetch-resources removes a folder that it no longer fetches"
+assertMissing "${REPLACED}" "fetch-resources removes the resources it replaced, though Finder wrote a .DS_Store in them while it was removing them"
+
+FETCHED_DISKS="${SANDBOX}/disks-of-this-fetch"
+mkdir -p "${FETCHED_DISKS}"
+echo "Smalltalk-76" > "${FETCHED_DISKS}/xmst76.dsk44"
+echo "games" > "${FETCHED_DISKS}/games.dsk"
+runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
+OUTPUT="$(runMainWithoutMirrors 2>&1)" || true
+assertEquals "$(cat "${SANDBOX}/disk-while-fetching" 2>&1)" "Smalltalk-76" "fetch-resources leaves the disks in restricted/ while it prepares the next ones, so that an app built meanwhile has them"
+assertEquals "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "Smalltalk-76" "fetch-resources installs in restricted/ the disks it prepared"
+assertContains "${OUTPUT}" "fetch-resources: downloaded nothing: everything was already in resources/.cache" "fetch-resources says that it downloaded nothing when everything was already downloaded"
+assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources says that nothing changed when it prepared the same files"
+
+rm -f "${FETCHED_DISKS}/games.dsk" "${DOWNLOADS}/bitsavers/schematics/Tricon.pdf"
+echo "Smalltalk-76, resumed" > "${FETCHED_DISKS}/xmst76.dsk44"
+echo "Laurel" > "${FETCHED_DISKS}/laurel mail.dsk"
+OUTPUT="$(runMainWithoutMirrors 2>&1)" && STATUS=0 || STATUS=$?
+assertFails "${STATUS}" "fetch-resources fails when the disks it prepared differ from the manifest"
+assertEquals "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "Smalltalk-76" "fetch-resources leaves restricted/ as it was when the files it prepared differ from the manifest"
+
+rm -f "${DOWNLOADS}/bitsavers/schematics/Tricon.pdf"
+OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
+assertContains "${OUTPUT}" "fetch-resources: downloaded $(documentUrl Tricon.pdf)" "fetch-resources ends saying what it downloaded"
+assertEquals "$(grep -E "^fetch-resources: (new|changed|removed) " <<< "${OUTPUT}" | LC_ALL=C sort)" "fetch-resources: changed restricted/disks/xmst76.dsk44
+fetch-resources: new restricted/disks/laurel mail.dsk
+fetch-resources: removed restricted/disks/games.dsk" "fetch-resources ends saying which files are new, changed or removed, and not the ones that the user keeps in restricted/"
+assertMissing "${INSTALLED}/disks/games.dsk" "fetch-resources removes a disk that it no longer places"
 
 PINNED_REPOSITORY="${SANDBOX}/pinned-repository"
 PINNED_COMMIT="$(installPinnedRepository "${PINNED_REPOSITORY}")"
