@@ -2,6 +2,7 @@
 #include "CheckList.hpp"
 #include "BootChecks.hpp"
 #include "ChromeDriver.hpp"
+#include "ComputerChecks.hpp"
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
 #include "ParallelChecks.hpp"
@@ -52,6 +53,7 @@ int main(int argc, char** argv) {
   const BootChecks     boot(tests);
   const LauncherChecks launcher(tests);
   const RunChecks      runs(tests);
+  const ComputerChecks computer(tests);
   CheckList            independent;
   programs.addTo(independent);
   start.addTo(independent);
@@ -60,7 +62,9 @@ int main(int argc, char** argv) {
   boot.addTo(independent);
   runFiles.addTo(independent);
   launcher.addTo(independent);
+  computer.addTheRunsOpenedTo(independent);
   runs.addTo(independent);
+  computer.addTheBootsTo(independent);
   std::mutex                  writing;
   const ParallelChecks::Write write = [&writing](const std::string& line) {
     std::lock_guard<std::mutex> lock(writing);

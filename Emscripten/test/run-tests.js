@@ -74,7 +74,6 @@ const ALTO_I_PROMS_FOLDER = path.join(ROM_FOLDER, 'AltoI');
 const ALTO_I_PROMS = Array.from({ length: 32 }, (_, prom) => prom.toString(8).padStart(2, '0') + '_23.BIN').concat(['C0_23.BIN', 'C1_23.BIN', 'C2_23.BIN', 'C3_23.BIN']);
 const MUSIC = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'music.dsk');
 const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
-const GAMES = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'games.dsk');
 const MASTSTLK = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', 'maststlk.dsk');
 const SPRUCE_SERVER = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', 'spruce-server.dsk');
 const SPRUCE_SERVER_T300 = path.join(RESOURCES, 'restricted', 'disks', 'trident', 'spruce-server.dsk300');
@@ -88,7 +87,6 @@ const SPRUCE_TIMEOUT_MILLIS = 180000;
 
 const EXECUTIVE_CYCLE = 60000000;
 const RESET_CYCLE = 5000000;
-const BANNER = { top: 75, bottom: 110 };
 const ABOVE_PROMPT = { top: 160, bottom: 280 };
 
 function programPage(name) {
@@ -197,17 +195,6 @@ function recordPointerLockRequests() {
   };
 }
 
-function recordAudioContexts() {
-  window.interimAudioContexts = [];
-  const NativeAudioContext = window.AudioContext;
-  window.AudioContext = class extends NativeAudioContext {
-    constructor(...options) {
-      super(...options);
-      window.interimAudioContexts.push(this);
-    }
-  };
-}
-
 function scriptAndArgument(initScript) {
   return Array.isArray(initScript) ? initScript : [initScript];
 }
@@ -237,10 +224,6 @@ async function notFound(route) {
 }
 
 const WITHOUT_PROMS = ['**/ROM/AltoII/*', notFound];
-
-async function servedAsAPROM(route) {
-  await route.fulfill({ status: 200, contentType: 'application/octet-stream', body: Buffer.alloc(256) });
-}
 
 function servedRun(run) {
   return route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(run) });
@@ -396,41 +379,11 @@ async function testLauncherShowsTheBackgroundColorOfARunOnItsCard(report, browse
   await context.close();
 }
 
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-
 async function openARunFromMyComputer(page, file) {
   await page.evaluate(() => document.exitPointerLock());
   const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoOpenRun')]);
   await chooser.setFiles(file);
   return chooser;
-}
-
-async function testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
-  await statusOnceSettled(page);
-  const file    = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'two-k.json');
-  fs.writeFileSync(file, JSON.stringify({ name: 'Two K', controlRAM: '2K', drive0: 'contralto2/Disks/xmsmall.dsk', drive1: null }));
-  const chooser = await openARunFromMyComputer(page, file);
-  report.check('app: Open run… opens a file chooser for one .json', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.json', await chooser.element().getAttribute('accept'));
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('two-k.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const status = await page.textContent('#altoStatus');
-  report.check('app: says what is wrong with a run opened from the computer', status === 'Not started: the run two-k.json says controlRAM "2K": it is "1K" or "3K"', JSON.stringify(status));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
-  await statusOnceSettled(page);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'broadcast.json');
-  fs.writeFileSync(file, JSON.stringify({ name: 'Broadcast', hostAddress: '0', drive0: null }));
-  await openARunFromMyComputer(page, file);
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('broadcast.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const status = await page.textContent('#altoStatus');
-  report.check('app: refuses a hostAddress the Ethernet keeps for broadcast, as RunJSON does, saying it is an octal address from 1 to 375',
-        status === 'Not started: the run broadcast.json says hostAddress "0": it is the Alto\'s Ethernet host address in octal, "1" to "375"', JSON.stringify(status));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 function pageColor() {
@@ -443,17 +396,6 @@ async function pageColorAroundTheAltoOf(page, run) {
   await openARunFromMyComputer(page, file);
   await page.waitForFunction(name => document.getElementById('altoRunTitle').textContent === name, run.name, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   return page.evaluate(pageColor);
-}
-
-async function testAppShowsTheBackgroundColorOfARun(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
-  await statusOnceSettled(page);
-  const green = await pageColorAroundTheAltoOf(page, { name: 'green', backgroundColor: '#24483e', drive0: null });
-  report.check('app: shows the backgroundColor of a run around its Alto', green === 'rgb(36, 72, 62)', JSON.stringify(green));
-  const plain = await pageColorAroundTheAltoOf(page, { name: 'plain', drive0: null });
-  report.check('app: shows black around the Alto of a run with no backgroundColor, also after one that has it', plain === 'rgb(0, 0, 0)', JSON.stringify(plain));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 const BACKGROUND_PATH = 'restricted/backgrounds/parc.png';
@@ -520,75 +462,6 @@ async function testAppSetsThePanelsApartFromABackgroundImage(report, browser, or
   await context.close();
 }
 
-async function testAppRefusesARunOnTheUDPCable(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [WITHOUT_PROMS]);
-  await statusOnceSettled(page);
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-'));
-  const cabled = path.join(folder, 'cabled.json');
-  const tcp    = path.join(folder, 'tcp.json');
-  fs.writeFileSync(cabled, JSON.stringify({ name: 'Cabled', ethernet: 'udp', drive0: null }));
-  fs.writeFileSync(tcp, JSON.stringify({ name: 'TCP', ethernet: 'tcp', drive0: null }));
-  await openARunFromMyComputer(page, cabled);
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('cabled.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const cabledStatus = await page.textContent('#altoStatus');
-  await openARunFromMyComputer(page, tcp);
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('tcp.json'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const tcpStatus = await page.textContent('#altoStatus');
-  report.check('app: refuses a run whose Alto is plugged into the UDP cable, saying a browser has no UDP',
-        cabledStatus === 'Not started: the run cabled.json says ethernet "udp": a browser has no UDP, so the web cannot plug its Alto into the UDP cable', JSON.stringify(cabledStatus));
-  report.check('app: refuses an ethernet RunJSON refuses, with its words',
-        tcpStatus === 'Not started: the run tcp.json says ethernet "tcp": it is "none" or "udp"', JSON.stringify(tcpStatus));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function runStarted(page, run) {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-run-')), 'started.json');
-  fs.writeFileSync(file, JSON.stringify(run));
-  await page.evaluate(() => { window.startedRun = undefined; });
-  await openARunFromMyComputer(page, file);
-  await page.waitForFunction(() => window.startedRun !== undefined, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  return page.evaluate(() => window.startedRun === undefined ? null : window.startedRun);
-}
-
-async function testAppStartsTheAltoWithItsWholeRun(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '', [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.OLD', servedAsAPROM]]);
-  await statusOnceSettled(page);
-  await page.evaluate(() => {
-    const startAlto = Module.startAlto;
-    Module.startAlto = function(...started) {
-      window.startedRun = started.slice(1);
-      return startAlto(...started);
-    };
-  });
-  const server  = { name: 'FTP server', controlRAM: '3K', hostAddress: '123', printer: 'dover', drive0: null, trident0: 'blank T-80' };
-  const started = await runStarted(page, server);
-  report.check('app: starts the Alto with its whole run, the file and the text RunJSON reads, and no pack in its drives', JSON.stringify(started) === JSON.stringify(['started.json', JSON.stringify(server), '', '']), JSON.stringify(started));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function testAppOpensARunFromTheUsersComputer(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: opens a run from the user\'s computer and boots it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin);
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
-  const before = await page.evaluate(() => Module.altoCycles());
-  await openARunFromMyComputer(page, path.join(buildDir, 'app', 'runs', 'games.json'));
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('a run from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const opened = await page.evaluate(() => ({ status: document.getElementById('altoStatus').textContent, run: document.getElementById('altoRun').textContent, cycles: Module.altoCycles() }));
-  report.check('app: Open run… boots the run chosen on the computer, its packs from the server, and says the URL cannot hold it',
-        opened.status === 'Running. Drive 0: contralto2/Disks/games.dsk. Drive 1: none. The URL cannot hold a run from your computer.' && opened.run === 'Games (games), Alto II XM, 1K control RAM' && opened.cycles < before, JSON.stringify({ before, opened }));
-  const url = await urlParameters(page);
-  report.check('app: the URL keeps the run it had', url.parameters === 'run=runs/xmsmall.json', JSON.stringify(url));
-  const executive = await runsPastTheExecutive(page);
-  report.check('app: runs the run opened from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive, executive);
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk80) {
   const pack = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', smalltalk80.pack);
   if (!resourcesPresent() || !fs.existsSync(pack)) {
@@ -600,68 +473,6 @@ async function testAppRunsSmalltalk80OfTheRun(report, browser, origin, smalltalk
   await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, smalltalk80.screenshot || smalltalk80.file.replace('.json', '-screen.png')) });
   report.check('app: the run ' + smalltalk80.file + ', with the 3K control RAM, runs Smalltalk-80 at cycle ' + smalltalk80.cycle + ' with "' + smalltalk80.command + '" typed at the Executive: its screen ends in black from row ' + BELOW_SMALLTALK_80.top + ', with no halt',
         loaded.smalltalk80 && loaded.halt === null, JSON.stringify(loaded));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function runningAudioContexts(page) {
-  return page.evaluate(() => window.interimAudioContexts.filter(context => context.state !== 'closed').length);
-}
-
-async function testAppResetsTheAltoWhenADriveChanges(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: choosing a pack in a drive resets the Alto with it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [recordAudioContexts]);
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles, RESET_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
-  const before    = await page.evaluate(() => Module.altoCycles());
-  const dp1Before = await page.textContent('#dp1Place');
-  await chooseFromMyComputer(page, 1, GAMES);
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('Drive 1: games.dsk'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const status = await page.textContent('#altoStatus');
-  const after  = await page.evaluate(() => Module.altoCycles());
-  report.check('app: choosing games.dsk from the computer in drive 1 resets the Alto with xmsmall.dsk in drive 0 and games.dsk in drive 1: it runs again from cycle 0', status === 'Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer.' && before > RESET_CYCLE && after < before, JSON.stringify({ status, before, after }));
-  await chooseFromMyComputer(page, 0, GAMES);
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const reset     = await page.evaluate(() => ({ status: document.getElementById('altoStatus').textContent, halt: window.interimHalt === undefined ? null : window.interimHalt }));
-  report.check('app: choosing games.dsk in drive 0 too resets the Alto again and runs games.dsk past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && reset.status === 'Running. Drive 0: games.dsk (from your computer). Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer.' && reset.halt === null, JSON.stringify(reset));
-  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'games-screen.png') });
-  const running = await runningAudioContexts(page);
-  report.check('app: after two resets only one Alto runs: one AudioContext left open, the others closed', running === 1, running);
-  const panel = await page.evaluate(() => ({ state: document.getElementById('activityState').textContent, dp1: document.getElementById('dp1Place').textContent }));
-  report.check('app: after the resets the activity panel shows the new Alto running, with a pack in DP1, which had none before', dp1Before === 'no pack' && panel.state === 'Running' && panel.dp1 !== 'no pack', JSON.stringify({ dp1Before, panel }));
-  const screen = { top: 0, bottom: 808 };
-  const quiet  = await blackPoints(page, screen);
-  await page.click('#altoScreen');
-  await typeShifted(page, 'Slash');
-  await page.waitForTimeout(ANSWER_MILLIS);
-  const answered = await blackPoints(page, screen);
-  report.check('app: after the resets the new Alto takes the keys: the Executive of games.dsk answers a ? typed on the canvas', answered !== quiet, JSON.stringify({ quiet, answered }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function testAppBootsAPackFromTheUsersComputer(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: boots a pack from the user\'s computer (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/xmsmall.json');
-  await statusOnceSettled(page);
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoChoose0')]);
-  report.check('app: From my computer… opens a file chooser for one .dsk', !chooser.isMultiple() && await chooser.element().getAttribute('accept') === '.dsk', await chooser.element().getAttribute('accept'));
-  await chooser.setFiles(GAMES);
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const status = await page.textContent('#altoStatus');
-  report.check('app: boots the pack chosen from the computer and says the URL cannot hold it', status === 'Running. Drive 0: games.dsk (from your computer). Drive 1: none. The URL cannot hold a pack from your computer.', JSON.stringify(status));
-  const shown = (await drives(page))[0].pack;
-  report.check('app: drive 0 shows the pack chosen from the computer', shown === 'games.dsk (from your computer)', JSON.stringify(shown));
-  const url = await urlParameters(page);
-  report.check('app: the URL keeps its run', url.parameters === 'run=runs/xmsmall.json', JSON.stringify(url));
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const halt      = await page.evaluate(() => window.interimHalt);
-  report.check('app: runs the pack from the computer past cycle ' + EXECUTIVE_CYCLE + ' with no halt', executive && halt === undefined, JSON.stringify(halt));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
 }
@@ -724,10 +535,6 @@ async function chooseFromMyComputer(page, unit, file) {
   await page.evaluate(() => document.exitPointerLock());
   const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoChoose' + unit)]);
   await chooser.setFiles(file);
-}
-
-async function urlParameters(page) {
-  return page.evaluate(() => ({ parameters: Array.from(new URLSearchParams(location.search).entries()).sort().map(entry => entry.join('=')).join('&'), history: history.length }));
 }
 
 const IPHONE_15_PORTRAIT  = { name: 'iPhone 15 portrait', viewport: { width: 393, height: 659 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
@@ -923,144 +730,12 @@ async function testAppTakesAFingerAsATrackpad(report, browser, origin) {
   await context.close();
 }
 
-const COMMAND_KEYS = ['KeyC', 'KeyO', 'KeyP', 'KeyY', 'Space', 'KeyN', 'KeyE', 'KeyW', 'Period', 'KeyT', 'KeyX', 'KeyT', 'Space', 'ArrowLeft', 'Space', 'KeyU', 'KeyS', 'KeyE', 'KeyR', 'Period', 'KeyC', 'KeyM', 'Enter'];
-const COMMAND_LINE = 'new.txt _ user.cm\r';
-
-async function downloadButtons(page) {
-  return page.evaluate(() => ['altoDownload0', 'altoDownload1'].map(id => {
-    const button = document.getElementById(id);
-    return button === null ? null : { text: button.textContent, disabled: button.disabled };
-  }));
-}
-
-async function downloadedPack(page, unit) {
-  await page.evaluate(() => document.exitPointerLock());
-  const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoDownload' + unit)]);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-download-')), download.suggestedFilename());
-  await download.saveAs(file);
-  return { name: download.suggestedFilename(), file, bytes: fs.readFileSync(file) };
-}
-
-const PNG_SIGNATURE = '89504e470d0a1a0a';
-
-function pngSize(bytes) {
-  return bytes.subarray(0, 8).toString('hex') === PNG_SIGNATURE && bytes.subarray(12, 16).toString('latin1') === 'IHDR' ? bytes.readUInt32BE(16) + 'x' + bytes.readUInt32BE(20) : null;
-}
-
-async function downloadedScreenshot(page) {
-  await page.evaluate(() => document.exitPointerLock());
-  await page.waitForFunction(() => !document.getElementById('altoScreenshot').disabled, null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const [download] = await Promise.all([page.waitForEvent('download', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoScreenshot')]);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'interim-screenshot-')), download.suggestedFilename());
-  await download.saveAs(file);
-  const bytes = fs.readFileSync(file);
-  return { name: download.suggestedFilename(), size: pngSize(bytes), bytes };
-}
-
-async function blackPointsOfThePNG(page, bytes, rows) {
-  return page.evaluate(async ([base64, top, bottom]) => {
-    const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + base64)).blob());
-    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-    canvas.getContext('2d').drawImage(bitmap, 0, 0);
-    const data = canvas.getContext('2d').getImageData(0, top, bitmap.width, bottom - top).data;
-    let black = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      black += data[i] === 0 && data[i + 3] === 255 ? 1 : 0;
-    }
-    return black;
-  }, [bytes.toString('base64'), rows.top, rows.bottom]);
-}
-
-function recordTheBannerWhenAScreenshotIsTaken([top, bottom]) {
-  const toBlob = HTMLCanvasElement.prototype.toBlob;
-  HTMLCanvasElement.prototype.toBlob = function(...callbackAndType) {
-    const data = this.getContext('2d').getImageData(0, top, this.width, bottom - top).data;
-    let black = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      black += data[i] === 0 ? 1 : 0;
-    }
-    window.interimBannerWhenScreenshotTaken = black;
-    return toBlob.apply(this, callbackAndType);
-  };
-}
-
-async function testAppDownloadsAScreenshotNamedAfterTheRun(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: Screenshot downloads the Alto screen as a PNG named after the run (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [[recordTheBannerWhenAScreenshotIsTaken, [BANNER.top, BANNER.bottom]]]);
-  await runsPastTheExecutive(page);
-  await page.click('#altoScreen');
-  const shot   = await downloadedScreenshot(page);
-  const banner = { canvas: await page.evaluate(() => window.interimBannerWhenScreenshotTaken), png: await blackPointsOfThePNG(page, shot.bytes, BANNER) };
-  report.check('app: Screenshot, with the pointer freed from the canvas, downloads the Alto screen as a PNG of 606x808 named after the run file, xmsmall.png',
-        shot.name === 'xmsmall.png' && shot.size === '606x808', JSON.stringify({ name: shot.name, size: shot.size }));
-  report.check('app: the screenshot holds the screen: the black points of its banner rows are those of the canvas at the moment the PNG is taken from it', banner.png > 0 && banner.png === banner.canvas, JSON.stringify(banner));
-  await openARunFromMyComputer(page, path.join(buildDir, 'app', 'runs', 'games.json'));
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('a run from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const local = await downloadedScreenshot(page);
-  report.check('app: the screenshot of a run opened from the computer is named after its file, games.png', local.name === 'games.png' && local.size === '606x808', JSON.stringify({ name: local.name, size: local.size }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-  const noRun = await openApp(browser, origin, [], '');
-  await chooseFromMyComputer(noRun.page, 0, XMSMALL);
-  await noRun.page.waitForFunction(() => document.getElementById('altoStatus').textContent.startsWith('Running'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const unnamed = await downloadedScreenshot(noRun.page);
-  report.check('app: the screenshot with no run is alto.png', unnamed.name === 'alto.png' && unnamed.size === '606x808', JSON.stringify({ name: unnamed.name, size: unnamed.size }));
-  report.check('app: no page errors', noRun.log.errors.length === 0, JSON.stringify(noRun.log.errors));
-  await noRun.context.close();
-}
-
 async function typeOnTheAlto(page, codes) {
   for (const code of codes) {
     await page.keyboard.down(code);
     await page.waitForTimeout(KEY_HOLD_MILLIS);
     await page.keyboard.up(code);
   }
-}
-
-function packText(bytes) {
-  const swapped = Buffer.alloc(bytes.length);
-  for (let i = 0; i + 1 < bytes.length; i += 2) {
-    swapped[i]     = bytes[i + 1];
-    swapped[i + 1] = bytes[i];
-  }
-  return swapped.toString('latin1');
-}
-
-async function runsPastTheExecutive(page) {
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const halt      = await page.evaluate(() => window.interimHalt);
-  return executive && halt === undefined;
-}
-
-async function testAppDownloadsThePackOfADrive(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: downloads the pack of a drive, with what the Alto wrote into it (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin);
-  await statusOnceSettled(page);
-  const buttons = await downloadButtons(page);
-  report.check('app: Download pack is enabled in drive 0, which holds xmsmall.dsk, and disabled in drive 1, which holds none', JSON.stringify(buttons.map(button => button && button.disabled)) === '[false,true]', JSON.stringify(buttons));
-  await runsPastTheExecutive(page);
-  await page.click('#altoScreen');
-  await typeOnTheAlto(page, COMMAND_KEYS);
-  await page.waitForTimeout(ANSWER_MILLIS);
-  const original = fs.readFileSync(XMSMALL);
-  const pack     = await downloadedPack(page, 0);
-  report.check('app: Download pack downloads the pack of drive 0 as xmsmall.dsk, the size of the pack', pack.name === 'xmsmall.dsk' && pack.bytes.length === original.length, JSON.stringify({ name: pack.name, size: pack.bytes.length }));
-  report.check('app: the downloaded pack holds what the Alto wrote into it: the command line the Executive wrote into Com.cm, which the served pack does not hold',
-        packText(pack.bytes).includes(COMMAND_LINE) && !packText(original).includes(COMMAND_LINE), JSON.stringify({ downloaded: packText(pack.bytes).includes(COMMAND_LINE), served: packText(original).includes(COMMAND_LINE) }));
-  await chooseFromMyComputer(page, 0, pack.file);
-  await page.waitForFunction(() => document.getElementById('altoStatus').textContent.includes('from your computer'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  const rebooted = await runsPastTheExecutive(page);
-  const again    = await downloadedPack(page, 0);
-  report.check('app: the downloaded pack, chosen From my computer…, boots past cycle ' + EXECUTIVE_CYCLE + ' with no halt and still holds the command line',
-        rebooted && packText(again.bytes).includes(COMMAND_LINE), JSON.stringify({ rebooted, holds: packText(again.bytes).includes(COMMAND_LINE) }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 const ROOM_PAGE = '/app/room.html';
@@ -1665,17 +1340,6 @@ function resourcesPresent() {
   return promFiles().every(file => fs.existsSync(file)) && fs.existsSync(XMSMALL);
 }
 
-async function blackPoints(page, rows) {
-  return page.evaluate(([top, bottom]) => {
-    const data = document.getElementById('altoScreen').getContext('2d').getImageData(0, top, 606, bottom - top).data;
-    let black = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      black += data[i] === 0 ? 1 : 0;
-    }
-    return black;
-  }, [rows.top, rows.bottom]);
-}
-
 async function typeShifted(page, key) {
   await page.keyboard.down('Shift');
   await page.keyboard.down(key);
@@ -1806,20 +1470,10 @@ function independentChecks(browser, origin, long) {
     report => testAppShowsTheMouseButtonsOnATouchScreen(report, browser, origin),
     report => testAppShowsNoMouseButtonsOnTheDesktop(report, browser, origin),
     report => testAppHoldsAMouseButtonWhileAnotherFingerDrags(report, browser, origin),
-    report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
-    report => testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin),
-    report => testAppShowsTheBackgroundColorOfARun(report, browser, origin),
     report => testAppShowsTheBackgroundImageOfARun(report, browser, origin),
     report => testAppSetsThePanelsApartFromABackgroundImage(report, browser, origin),
     report => testLauncherShowsTheBackgroundColorOfARunOnItsCard(report, browser, origin),
-    report => testAppRefusesARunOnTheUDPCable(report, browser, origin),
-    report => testAppStartsTheAltoWithItsWholeRun(report, browser, origin),
     report => testRoomPageFetchesTheTridentPacksThatAreNotBlank(report, browser, origin),
-    report => testAppResetsTheAltoWhenADriveChanges(report, browser, origin),
-    report => testAppBootsAPackFromTheUsersComputer(report, browser, origin),
-    report => testAppDownloadsThePackOfADrive(report, browser, origin),
-    report => testAppDownloadsAScreenshotNamedAfterTheRun(report, browser, origin),
-    report => testAppOpensARunFromTheUsersComputer(report, browser, origin),
     ...long,
     report => testRoomPageStartsEveryAltoOfTheRoomInTheOverview(report, browser, origin),
     report => testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report, browser, origin),
