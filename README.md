@@ -200,9 +200,11 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   given, on the Ethernet host address given in octal or else the run's (an empty interface, `""`, is the first that broadcasts), its PROMs and packs, Diablo and Trident, from the restricted resources (`INTERIM_RESOURCES`), and says how many cycles it ran or
   where it halted. A run with `"ethernet": "udp"` is plugged into ContrAlto 2's UDP cable: the Alto's packets go out as
   broadcasts on port 42424 of the interface's subnet (the one named, or the first that is up and broadcasts) and the
-  packets of the other stations on it come in, a line for each: `sent to 0 from 101, type 1000, 13 words`. Only one
-  station per machine can bind port 42424, and ContrAlto drops what comes from its own IP, so a ContrAlto to talk to
-  runs on another machine. Give each Alto on the cable its own `hostAddress`.
+  packets of the other stations on it come in, a line for each: `sent to 0 from 101, type 1000, 13 words`.
+  A packet this machine cannot send, as when its network is down, is lost, as on a cable, and the Alto goes on: a second
+  line says `lost: could not send it to 192.168.1.255`. Only one station per machine
+  can bind port 42424, and ContrAlto drops what comes from its own IP, so a ContrAlto to talk to runs on another
+  machine. Give each Alto on the cable its own `hostAddress`.
 - `./build-ivy-pack.sh` builds `disks/trident/ivy.dsk300` in the restricted resources, the pack of the IFS file and mail
   server of the room `network-mail`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
   screen, typed at by the scripts of `tools/ivy-pack/`. No archive has this pack, and without it the room does not

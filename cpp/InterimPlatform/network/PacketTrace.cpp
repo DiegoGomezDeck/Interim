@@ -11,6 +11,12 @@ PacketTrace::PacketTrace(EthernetCable* cable, std::ostream& lines) :
   _cable->registerReceiver(this);
 }
 
+PacketTrace::PacketTrace(UDPEncapsulation* cable, std::ostream& lines) :
+  PacketTrace(static_cast<EthernetCable*>(cable), lines)
+{
+  cable->registerObserver(this);
+}
+
 void PacketTrace::registerReceiver(PacketReceiver* receiver) {
   _receiver = receiver;
 }
@@ -29,6 +35,10 @@ void PacketTrace::receive(const EthernetPacket& packet) {
   if (_receiver != NULL) {
     _receiver->receive(packet);
   }
+}
+
+void PacketTrace::couldNotSendTo(const std::string& destination) {
+  _lines << "lost: could not send it to " << destination << "\n" << std::flush;
 }
 
 void PacketTrace::write(const std::string& what, const EthernetPacket& packet) {

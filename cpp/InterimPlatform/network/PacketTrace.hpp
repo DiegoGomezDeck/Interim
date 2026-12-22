@@ -3,13 +3,15 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
+#include "network/CableObserver.hpp"
+#include "network/UDPEncapsulation.hpp"
 #include "session/EthernetCable.hpp"
 
 #include <ostream>
 #include <string>
 
 
-class PacketTrace : public EthernetCable, public PacketReceiver {
+class PacketTrace : public EthernetCable, public PacketReceiver, public CableObserver {
 private:
   static const int HOST_BITS = 8;
   static const int HOST_MASK = 0377;
@@ -25,6 +27,8 @@ private:
 public:
   PacketTrace(EthernetCable* cable, std::ostream& lines);
 
+  PacketTrace(UDPEncapsulation* cable, std::ostream& lines);
+
   PacketTrace(const PacketTrace&) = delete;
 
   PacketTrace& operator=(const PacketTrace&) = delete;
@@ -36,6 +40,8 @@ public:
   void receivePending() override;
 
   void receive(const EthernetPacket& packet) override;
+
+  void couldNotSendTo(const std::string& destination) override;
 
 };
 

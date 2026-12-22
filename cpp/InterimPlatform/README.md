@@ -37,6 +37,8 @@ library (files, exceptions).
   IPv4 address and subnet broadcast the cable uses, as ContrAlto 2 broadcasts on one interface's subnet: the one named,
   or the first that is up and broadcasts, never the loopback. `PacketTrace` (Decorator of an `EthernetCable`) writes and
   flushes a line of each packet sent and received: `sent to 0 from 101, type 1000, 13 words`, hosts and type in octal.
+  It is also the `CableObserver` of the `UDPEncapsulation` it traces: after the line of a packet the cable lost it writes
+  `lost: could not send it to 192.168.1.255`.
   `PeerCable` is the `EthernetCable` of a host that cannot broadcast, as an iPhone or an iPad without the multicast
   entitlement: it sends each packet as the same datagram by unicast to each peer it joined, by name, address and port,
   never to the peer of its own name, and delivers every datagram that comes in. When it cannot send to a peer it

@@ -2,9 +2,11 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "fakes/EthernetCableSpy.hpp"
+#include "fakes/FailingSocketCalls.hpp"
 #include "fakes/OutputStreamSpy.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
 #include "network/PacketTrace.hpp"
+#include "network/UDPEncapsulation.hpp"
 
 #include <sstream>
 #include <vector>
@@ -62,5 +64,15 @@ TEST_CASE("PacketTrace flushes each line, so it shows through a pipe while the A
   PacketTrace      trace(&cable, lines);
   trace.send(packetOf({0000042, 0001000}));
   cable.deliver({0021143, 0000602});
+  CHECK(lines.flushes() == 2);
+}
+
+TEST_CASE("PacketTrace of the UDP cable writes after the line of a packet that the cable lost it, with the address it could not send it to, and flushes that line too") {
+  const FailingSocketCalls calls("sendto");
+  UDPEncapsulation         udp(calls, 0, "127.0.0.1", "127.0.0.1", 9);
+  OutputStreamSpy          lines;
+  PacketTrace              trace(&udp, lines);
+  trace.send(packetOf({0000042, 0001000, 0123456}));
+  CHECK(lines.str() == "sent to 0 from 42, type 1000, 3 words\nlost: could not send it to 127.0.0.1\n");
   CHECK(lines.flushes() == 2);
 }
