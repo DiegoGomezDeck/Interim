@@ -8,6 +8,7 @@
 #include "files/TridentPackFile.hpp"
 #include "running/HeadlessRoom.hpp"
 #include "running/OperatorScript.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 
 #include <filesystem>
 #include <sstream>
@@ -28,6 +29,28 @@ TEST_CASE("A HeadlessRoom runs the Altos of a room with no screen as an operator
   const TridentPackFile pack(saved);
   std::filesystem::remove(saved);
   CHECK(pack.heldBytes() > TridentPackFile(PackGeometry::T300).heldBytes());
+}
+
+static const std::string DIAG = "{\"label\": \"Alone\", \"controlRAM\": \"1K\", \"drive0\": \"contralto2/Disks/diag.dsk\"}";
+
+static Room roomOf(const std::string& machines) {
+  return RoomJSON::read("diag.json", "{\"machines\": [" + machines + "]}");
+}
+
+TEST_CASE("A HeadlessRoom saves a snapshot of its room in a file as an operator script says, with a command still being typed, and another opened from the file runs on as it does" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
+  const Room        room      = roomOf(DIAG);
+  const std::string resources = InterimResources::folder() + "/restricted";
+  const std::string saved     = (std::filesystem::temp_directory_path() / "InterimTests-HeadlessRoom.snapshot").string();
+  std::ostringstream out;
+  HeadlessRoom       running(room, resources, out);
+  OperatorScript("run 60000000\ntype 0 ?\nsnapshot " + saved + "\n").performOn(&running);
+  HeadlessRoom opened(room, RoomSnapshot(saved), resources, out);
+  std::filesystem::remove(saved);
+  CHECK((opened.snapshot().bytes() == running.snapshot().bytes()));
+  const OperatorScript onwards("run 5000000\ntype 0 dmt\\r\nrun 10000000\n");
+  onwards.performOn(&running);
+  onwards.performOn(&opened);
+  CHECK((opened.snapshot().bytes() == running.snapshot().bytes()));
 }
 
 TEST_SUITE_END();

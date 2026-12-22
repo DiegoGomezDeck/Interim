@@ -24,6 +24,10 @@ public:
     _steps.push_back("saved " + path + " of " + std::to_string(station));
   }
 
+  void saveSnapshot(const std::string& path) override {
+    _steps.push_back("snapshot in " + path);
+  }
+
   const std::vector<std::string>& steps() const {
     return _steps;
   }

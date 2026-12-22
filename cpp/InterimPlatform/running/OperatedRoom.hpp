@@ -15,6 +15,8 @@ public:
 
   virtual void saveTridentPack(int station, const std::string& path) = 0;
 
+  virtual void saveSnapshot(const std::string& path) = 0;
+
 };
 
 

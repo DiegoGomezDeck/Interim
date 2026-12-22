@@ -20,6 +20,15 @@ HeadlessStation::HeadlessStation(const Run& run, const std::string& restricted, 
 {
 }
 
+HeadlessStation::HeadlessStation(const Run& run, const MachineSnapshot& snapshot, const std::string& restricted, std::ostream& out) :
+  _restricted(restricted),
+  _clock(),
+  _host(&_clock, out),
+  _proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder()),
+  _session(run, &_proms, snapshot, &_host)
+{
+}
+
 InterimSession* HeadlessStation::session() {
   return _session.session();
 }
@@ -35,4 +44,8 @@ void HeadlessStation::saveTridentPack(const std::string& path) const {
   if (!file) {
     throw std::runtime_error("cannot write the Trident pack " + path);
   }
+}
+
+MachineSnapshot HeadlessStation::snapshot() const {
+  return _session.snapshot();
 }

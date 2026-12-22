@@ -30,14 +30,19 @@ TEST_CASE("OperatorScript saves the Trident pack of a station in a file") {
   CHECK(performed("save 0 disks/trident/ivy.dsk300\n") == std::vector<std::string>({"saved disks/trident/ivy.dsk300 of 0"}));
 }
 
+TEST_CASE("OperatorScript saves a snapshot of the whole room in a file") {
+  CHECK(performed("snapshot snapshots/trek.snapshot\n") == std::vector<std::string>({"snapshot in snapshots/trek.snapshot"}));
+}
+
 TEST_CASE("OperatorScript performs its steps in order and skips the empty lines between them") {
   CHECK(performed("run 1\n\ntype 0 a\nrun 2\n") == std::vector<std::string>({"ran 1", "typed a at 0", "ran 2"}));
 }
 
 TEST_CASE("OperatorScript refuses a line that is no step, before it performs any") {
-  CHECK_THROWS_WITH_AS(OperatorScript("run 1\njump 2\n"), "line 2 of the operator script, \"jump 2\", is no run, type or save", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(OperatorScript("run soon\n"), "line 1 of the operator script, \"run soon\", is no run, type or save", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(OperatorScript("type 0\n"), "line 1 of the operator script, \"type 0\", is no run, type or save", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(OperatorScript("run 1\njump 2\n"), "line 2 of the operator script, \"jump 2\", is no run, type, save or snapshot", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(OperatorScript("run soon\n"), "line 1 of the operator script, \"run soon\", is no run, type, save or snapshot", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(OperatorScript("snapshot\n"), "line 1 of the operator script, \"snapshot\", is no run, type, save or snapshot", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(OperatorScript("type 0\n"), "line 1 of the operator script, \"type 0\", is no run, type, save or snapshot", std::invalid_argument);
 }
 
 TEST_CASE("OperatorScript knows the cycles that its run steps add up to") {

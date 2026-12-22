@@ -211,6 +211,11 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   server of the room `network-mail`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
   screen, typed at by the scripts of `tools/ivy-pack/`. No archive has this pack, and without it the room does not
   start. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes, depending on the computer.
+- `build/InterimTools/room-operator restricted/ room.json script [snapshot]`, built by `make -C cpp/InterimTools`,
+  runs a room with no screen, as fast as the computer can, while a script works at it, a step on each line:
+  `run 60000000` cycles, `type 0 Trek/B\r` at the first Alto, `save 0 file`, its Trident pack, or `snapshot file`, the
+  whole room as it is at that moment, its packs included. Given that file as `snapshot`, a room of the same hardware goes
+  on from there. Both files are in the restricted resources: like the packs, they hold Xerox software.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web launcher's
   `runs/index.json` and `rooms/index.json`.

@@ -41,3 +41,7 @@ void ProgressRoom::type(int station, const std::string& text) {
 void ProgressRoom::saveTridentPack(int station, const std::string& path) {
   _room->saveTridentPack(station, path);
 }
+
+void ProgressRoom::saveSnapshot(const std::string& path) {
+  _room->saveSnapshot(path);
+}

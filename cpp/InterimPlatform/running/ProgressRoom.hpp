@@ -35,6 +35,8 @@ public:
 
   void saveTridentPack(int station, const std::string& path) override;
 
+  void saveSnapshot(const std::string& path) override;
+
 };
 
 
