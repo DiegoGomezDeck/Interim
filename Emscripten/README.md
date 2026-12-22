@@ -361,7 +361,8 @@ the iOS app runs it. Each card shows its screenshot
 on top (No screenshot until one is saved), its name, its description, its help, and small details: its system, its control RAM and the file name of each pack (the path relative to `restricted/` on hover). A click
 anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header opens `alto.html` with no run;
 `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
-`tools/list-runs.sh` from `resources/runs/*.json`: a new run file shows up at the next build, with any server.
+`tools/list-runs.sh` from `resources/runs/*.json`: a new run file shows up at the next build, with any server,
+and the runs and rooms that no longer exist leave the built page.
 
 ### Credits
 

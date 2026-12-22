@@ -73,6 +73,23 @@ assertEquals "cp ../resources/rooms/music-xmsmall.json ${BUILD}/app/rooms/music-
 assertEquals "../tools/list-runs.sh ../resources/rooms > ${BUILD}/app/rooms/index.json" "$(grep -e 'list-runs.sh .*rooms/index.json' "${FAKES}/plan")" \
    "app lists the room files in rooms/index.json, for the launcher, with tools/list-runs.sh, which lists the .json files of a folder"
 
+makeRunAndRoomLists() {
+   make -s -C "${ROOT}/Emscripten" MODE=release BUILD_DIR="${BUILD}" RUNS_DIR="${FAKES}/runs" ROOMS_DIR="${FAKES}/rooms" \
+      "${BUILD}/app/runs/index.json" "${BUILD}/app/rooms/index.json"
+}
+
+mkdir -p "${FAKES}/runs" "${FAKES}/rooms" "${BUILD}/app/runs" "${BUILD}/app/rooms"
+touch "${FAKES}/runs/games.json" "${FAKES}/runs/gone.json" "${FAKES}/rooms/two.json" "${FAKES}/rooms/gone.json"
+makeRunAndRoomLists
+cp "${FAKES}"/runs/*.json "${BUILD}/app/runs/"
+cp "${FAKES}"/rooms/*.json "${BUILD}/app/rooms/"
+rm "${FAKES}/runs/gone.json" "${FAKES}/rooms/gone.json"
+makeRunAndRoomLists
+assertEquals "games.json index.json two.json index.json" "$(cd "${BUILD}/app" && echo $(ls runs) $(ls -r rooms))" \
+   "app deletes the runs and rooms of a previous build that no longer exist, and keeps the others"
+assertEquals '["games.json"] ["two.json"]' "$(cat "${BUILD}/app/runs/index.json") $(cat "${BUILD}/app/rooms/index.json")" \
+   "app lists the runs and rooms again once one no longer exists"
+
 planMake MODE=release unit-test PLATFORM=native
 assertEquals "${BUILD}/unit-native/InterimEmscriptenUnitTests" "$(linkCommands | tail -1)" \
    "unit-test PLATFORM=native builds the host's doctest suite with clang++ and runs it"

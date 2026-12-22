@@ -119,6 +119,9 @@ RUN_LIST             := $(BUILD_DIR)/app/runs/index.json
 ROOM_FILES           := $(wildcard $(ROOMS_DIR)/*.json)
 APP_ROOM_FILES       := $(patsubst $(ROOMS_DIR)/%,$(BUILD_DIR)/app/rooms/%,$(ROOM_FILES))
 ROOM_LIST            := $(BUILD_DIR)/app/rooms/index.json
+staleFiles            = $(filter-out $(2),$(wildcard $(1)/*.json))
+STALE_RUN_FILES      := $(call staleFiles,$(BUILD_DIR)/app/runs,$(APP_RUN_FILES) $(RUN_LIST))
+STALE_ROOM_FILES     := $(call staleFiles,$(BUILD_DIR)/app/rooms,$(APP_ROOM_FILES) $(ROOM_LIST))
 APP_LDFLAGS          := -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS
 LIB                  := $(BUILD_DIR)/libInterimEmscripten.a
 BROWSER_TESTS        := $(patsubst $(BROWSER_TEST_DIR)/%.cpp,$(BUILD_DIR)/test/%.js,$(BROWSER_TEST_SOURCES))
@@ -138,7 +141,7 @@ else
 endif
 UNIT_OBJECTS := $(foreach s,$(UNIT_SOURCES),$(call unitObject,$(s)))
 
-.PHONY: app lib tests unit-test
+.PHONY: app lib tests unit-test $(STALE_RUN_FILES) $(STALE_ROOM_FILES)
 
 app: $(APP_JS) $(APP_FILES) $(APP_RUN_FILES) $(APP_ROOM_FILES) $(RUN_LIST) $(ROOM_LIST)
 
@@ -162,11 +165,14 @@ $(BUILD_DIR)/app/rooms/%: $(ROOMS_DIR)/%
 	@mkdir -p $(@D)
 	cp $< $@
 
-$(RUN_LIST): $(RUN_FILES) $(REPO_DIR)/tools/list-runs.sh
+$(STALE_RUN_FILES) $(STALE_ROOM_FILES):
+	rm $@
+
+$(RUN_LIST): $(STALE_RUN_FILES) $(RUN_FILES) $(REPO_DIR)/tools/list-runs.sh
 	@mkdir -p $(@D)
 	$(REPO_DIR)/tools/list-runs.sh $(RUNS_DIR) > $@
 
-$(ROOM_LIST): $(ROOM_FILES) $(REPO_DIR)/tools/list-runs.sh
+$(ROOM_LIST): $(STALE_ROOM_FILES) $(ROOM_FILES) $(REPO_DIR)/tools/list-runs.sh
 	@mkdir -p $(@D)
 	$(REPO_DIR)/tools/list-runs.sh $(ROOMS_DIR) > $@
 
