@@ -7,8 +7,7 @@
 
 static const CGFloat HANDLE_THICKNESS = 5;
 static const CGFloat HANDLE_LENGTH    = 44;
-static const CGFloat RIM_THICKNESS    = 5;
-static const CGFloat RIM_WHITE        = 0.45;
+static const CGFloat RIM_THICKNESS    = 2;
 static const CGFloat PANEL_WHITE      = 0.12;
 static const CGFloat OPAQUE           = 1;
 static const CGFloat OVERLAY_ALPHA    = 0.8;
@@ -31,7 +30,7 @@ static const CGFloat OVERLAY_ALPHA    = 0.8;
     _handle.backgroundColor     = UIColor.systemGrayColor;
     _handle.layer.cornerRadius  = HANDLE_THICKNESS / 2;
     _rim                        = [[UIView alloc] initWithFrame:CGRectZero];
-    _rim.backgroundColor        = [UIColor colorWithWhite:RIM_WHITE alpha:OPAQUE];
+    _rim.backgroundColor        = UIColor.blackColor;
     _rim.userInteractionEnabled = NO;
     _rim.hidden                 = YES;
     self.backgroundColor        = self.panelColor;

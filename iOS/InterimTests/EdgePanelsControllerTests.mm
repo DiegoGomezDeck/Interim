@@ -137,16 +137,16 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   XCTAssertEqual(CGColorGetAlpha([_panels panelAtEdge:Edge::RIGHT].backgroundColor.CGColor), 1);
 }
 
-- (void)testShowsAThickRimOnTheInnerEdgeOfEachPanelWhenThePanelsStandOut {
+- (void)testShowsABlackRimOnTheInnerEdgeOfEachPanelWhenThePanelsStandOut {
   UIView*               page   = [[UIView alloc] initWithFrame:IPAD_11_PRO_PAGE];
   EdgePanelsController* panels = [[EdgePanelsController alloc] initWithPage:page];
   [panels addPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::BOTTOM thickness:BUTTONS];
   [panels addPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::LEFT thickness:BUTTONS];
   [panels addOverlayPanel:[[UIView alloc] initWithFrame:CGRectZero] atEdge:Edge::RIGHT thickness:BUTTONS];
   [panels makePanelsStandOut];
-  [self checkRimAtEdge:Edge::BOTTOM of:panels is:CGRectMake(0, 0, 834, 5)];
-  [self checkRimAtEdge:Edge::LEFT of:panels is:CGRectMake(BUTTONS - 5, 0, 5, 1194)];
-  [self checkRimAtEdge:Edge::RIGHT of:panels is:CGRectMake(0, 0, 5, 1194)];
+  [self checkRimAtEdge:Edge::BOTTOM of:panels is:CGRectMake(0, 0, 834, 2)];
+  [self checkRimAtEdge:Edge::LEFT of:panels is:CGRectMake(BUTTONS - 2, 0, 2, 1194)];
+  [self checkRimAtEdge:Edge::RIGHT of:panels is:CGRectMake(0, 0, 2, 1194)];
 }
 
 - (void)testShowsNoRimOnThePanelsUntilTheyStandOut {
@@ -158,6 +158,7 @@ static const CGPoint RIGHTWARDS       = { 100, 0 };
   EdgePanelView* panel = (EdgePanelView*) [panels panelAtEdge:edge];
   [panel layoutIfNeeded];
   XCTAssertFalse(panel.rim.hidden);
+  XCTAssertEqualObjects(panel.rim.backgroundColor, UIColor.blackColor);
   [self checkRect:panel.rim.frame is:expected];
 }
 
