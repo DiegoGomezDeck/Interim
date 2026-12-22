@@ -144,6 +144,18 @@ TEST_CASE("Room puts the machines on the room's cable in one lane, where the fir
   CHECK(lanes[2].machine(0) == 2);
 }
 
+TEST_CASE("Room says which of its lanes is the room's cable, the lane of the machines that say a hostAddress") {
+  const RunFolderFake          folder    = musicAndSmalltalkRuns();
+  const RunCatalogue           catalogue(&folder);
+  const Room                   room      = Room::of(RoomJSON::read("three.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alone\"}, "
+                                                                                 "{\"run\": \"xmsmall\", \"label\": \"One\", \"hostAddress\": \"2\"}, "
+                                                                                 "{\"run\": \"xmsmall\", \"label\": \"Two\", \"hostAddress\": \"3\"}]}"), &catalogue);
+  const std::vector<RoomLane>& lanes     = room.lanes();
+  REQUIRE(lanes.size() == 2);
+  CHECK_FALSE(lanes[0].isOnTheRoomCable());
+  CHECK(lanes[1].isOnTheRoomCable());
+}
+
 TEST_CASE("Room of a run has one lane, its one machine") {
   const RunFolderFake          folder    = musicAndSmalltalkRuns();
   const RunCatalogue           catalogue(&folder);
@@ -152,4 +164,5 @@ TEST_CASE("Room of a run has one lane, its one machine") {
   REQUIRE(lanes.size() == 1);
   REQUIRE(lanes[0].size() == 1);
   CHECK(lanes[0].machine(0) == 0);
+  CHECK_FALSE(lanes[0].isOnTheRoomCable());
 }

@@ -33,7 +33,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   (`RoomMachine::isOnTheRoomCable`), one that says none, and a run's one machine, are off it. `lanes()` are the
   `RoomLane`s of the room, the machines that advance together: each machine off the cable a lane of its own, which a
   host may run on its own thread or Web Worker, with its own pacer, and the machines on the cable one lane, where the
-  first of them is, that take turns on one thread.
+  first of them is, that take turns on one thread, the lane that `RoomLane::isOnTheRoomCable`.
   The rooms are in `Emscripten/InterimAppEmscripten/html/rooms/`, beside the runs; no host shows them yet. The first,
   `music-xmsmall.json`, puts the Smalltalk-72 Music System on an Alto I beside Smalltalk-76 on an Alto II XM; the
   second, `smalltalks.json`, puts Smalltalk-72's Animation System on an Alto I, Smalltalk-76 on an Alto II XM and

@@ -3,8 +3,9 @@
 #include "SharedConversions.hpp"
 
 
-RoomLane::RoomLane(int machine) :
-  _machines()
+RoomLane::RoomLane(int machine, bool onTheRoomCable) :
+  _machines(),
+  _onTheRoomCable(onTheRoomCable)
 {
   add(machine);
 }
@@ -19,4 +20,8 @@ int RoomLane::size() const {
 
 int RoomLane::machine(int index) const {
   return _machines.at(SharedConversions::toIndex(index));
+}
+
+bool RoomLane::isOnTheRoomCable() const {
+  return _onTheRoomCable;
 }

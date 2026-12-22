@@ -14,7 +14,9 @@
 
 class Room {
 private:
-  static const int NO_CABLE_LANE = -1;
+  static const int  NO_CABLE_LANE      = -1;
+  static const bool ON_THE_ROOM_CABLE  = true;
+  static const bool OFF_THE_ROOM_CABLE = false;
 
   const std::string              _name;
   const std::string              _description;

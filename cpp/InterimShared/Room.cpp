@@ -25,8 +25,7 @@ Room::Room(const Run& run) :
 
 std::vector<RoomMachine> Room::oneMachineOn(const Run& run) {
   std::vector<RoomMachine> machines;
-  const bool onTheRoomCable = false;
-  machines.push_back(RoomMachine(run.name(), run, onTheRoomCable));
+  machines.push_back(RoomMachine(run.name(), run, OFF_THE_ROOM_CABLE));
   return machines;
 }
 
@@ -67,11 +66,11 @@ std::vector<RoomLane> Room::lanesOf(const std::vector<RoomMachine>& machines) {
   int                   cableLane = NO_CABLE_LANE;
   for (int index = 0; index < SharedConversions::toInt(machines.size()); index++) {
     if (!machines[SharedConversions::toIndex(index)].isOnTheRoomCable()) {
-      lanes.push_back(RoomLane(index));
+      lanes.push_back(RoomLane(index, OFF_THE_ROOM_CABLE));
     }
     else if (cableLane == NO_CABLE_LANE) {
       cableLane = SharedConversions::toInt(lanes.size());
-      lanes.push_back(RoomLane(index));
+      lanes.push_back(RoomLane(index, ON_THE_ROOM_CABLE));
     }
     else {
       lanes[SharedConversions::toIndex(cableLane)].add(index);
