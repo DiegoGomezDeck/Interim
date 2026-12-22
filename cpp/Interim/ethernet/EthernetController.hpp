@@ -13,6 +13,7 @@
 #include "ethernet/EthernetTiming.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/EthernetTransceiverSignals.hpp"
+#include "ethernet/NoEthernetTransceiverObserver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketTransceiver.hpp"
 #include "snapshot/SnapshotReader.hpp"
@@ -36,29 +37,30 @@ private:
   static const int            IOCMD_STATUS_SHIFT   = 1;
   static const unsigned short COMPLETE             = 01;
 
-  Scheduler* const           _scheduler;
-  PriorityEncoder* const     _wakeups;
-  int                        _hostAddress;
-  EthernetWordTransmission   _transmission;
-  EthernetCarrierSense       _carrierSense;
-  PacketTransceiver          _packetTransceiver;
-  EthernetTransceiver*       _transceiver;
-  EthernetTransceiverSignals _transceiverSignals;
-  EthernetCountdownWakeup    _countdownWakeupObserver;
-  EthernetInputState         _inputState;
-  EthernetOutputState        _outputState;
-  bool                       _inGone;
-  bool                       _outGone;
-  int                        _iocmd;
-  bool                       _outputBusy;
-  bool                       _inputBusy;
-  bool                       _countdownWakeup;
-  bool                       _endOfTransmission;
-  bool                       _collision;
-  bool                       _dataLate;
-  bool                       _writeLatchFull;
-  unsigned short             _writeLatch;
-  WordFIFO                   _fifo;
+  Scheduler* const              _scheduler;
+  PriorityEncoder* const        _wakeups;
+  int                           _hostAddress;
+  EthernetWordTransmission      _transmission;
+  EthernetCarrierSense          _carrierSense;
+  PacketTransceiver             _packetTransceiver;
+  EthernetTransceiver*          _transceiver;
+  EthernetTransceiverSignals    _transceiverSignals;
+  NoEthernetTransceiverObserver _noTransceiverObserver;
+  EthernetCountdownWakeup       _countdownWakeupObserver;
+  EthernetInputState            _inputState;
+  EthernetOutputState           _outputState;
+  bool                          _inGone;
+  bool                          _outGone;
+  int                           _iocmd;
+  bool                          _outputBusy;
+  bool                          _inputBusy;
+  bool                          _countdownWakeup;
+  bool                          _endOfTransmission;
+  bool                          _collision;
+  bool                          _dataLate;
+  bool                          _writeLatchFull;
+  unsigned short                _writeLatch;
+  WordFIFO                      _fifo;
 
   bool isBusy() const;
 

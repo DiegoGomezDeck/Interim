@@ -14,6 +14,7 @@ EthernetController::EthernetController(Scheduler* scheduler, PriorityEncoder* wa
   _packetTransceiver(scheduler),
   _transceiver(&_packetTransceiver),
   _transceiverSignals(),
+  _noTransceiverObserver(),
   _countdownWakeupObserver(),
   _inputState(EthernetInputState::RECEIVER_OFF),
   _outputState(EthernetOutputState::TRANSMITTER_OFF),
@@ -44,10 +45,11 @@ void EthernetController::reset() {
 
 void EthernetController::connectHostInterface(PacketEncapsulation* hostInterface) {
   _packetTransceiver.connect(hostInterface);
-  _transceiver = &_packetTransceiver;
+  connectTransceiver(&_packetTransceiver);
 }
 
 void EthernetController::connectTransceiver(EthernetTransceiver* transceiver) {
+  _transceiver->attach(&_noTransceiverObserver);
   _transceiver = transceiver;
   _transceiver->attach(&_transceiverSignals);
 }

@@ -674,6 +674,35 @@ TEST_CASE("EthernetController's receiver, reset (EPFCT) while it waits, loses a 
   CHECK(controller.fifoEmpty());
 }
 
+TEST_CASE("EthernetController hears only the transceiver connected last: a host interface connected before a transceiver no longer feeds the receiver, as an Alto has one transceiver cable (manual 7.2)") {
+  const std::vector<unsigned short> words = {0042001, 0000602};
+  Scheduler                         scheduler;
+  PriorityEncoder                   wakeups;
+  EthernetController                controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy            hostInterface;
+  EthernetTransceiverSpy            transceiver(&scheduler);
+  controller.reset();
+  controller.connectHostInterface(&hostInterface);
+  controller.connectTransceiver(&transceiver);
+  controller.startInput();
+  hostInterface.deliver(words);
+  run(scheduler, cyclesUntilWord(2));
+  CHECK(controller.fifoEmpty());
+}
+
+TEST_CASE("EthernetController hears only the host interface once it is connected after a transceiver: a collision on the cable left does not set its collision flip flop") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  PacketEncapsulationSpy hostInterface;
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.connectHostInterface(&hostInterface);
+  transceiver.detectCollision();
+  CHECK_FALSE(controller.collision());
+}
+
 class EthernetRig {
 public:
   Scheduler              scheduler;
