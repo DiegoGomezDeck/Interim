@@ -165,3 +165,31 @@ TEST_CASE("RoomJSON lets a machine off the room's cable be on the host address o
   const Room room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null, \"hostAddress\": \"42\"}, {\"label\": \"Two\", \"drive0\": null}]}");
   CHECK(room.machine(0).run().hostAddress() == room.machine(1).run().hostAddress());
 }
+
+TEST_CASE("RoomJSON reads the snapshots a room names in their order, each a label, a file in the restricted resources and a help, none by default") {
+  const Room room = RoomJSON::read("x.json", "{\"snapshots\": [{\"label\": \"Gateway ready\", \"file\": \"snapshots/ready.snapshot\", \"help\": \"Type `SetTime`\"}, "
+                                             "{\"label\": \"Time set\", \"file\": \"snapshots/set.snapshot\"}], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}");
+  REQUIRE(room.snapshots().size() == 2);
+  CHECK(room.snapshots()[0].label() == "Gateway ready");
+  CHECK(room.snapshots()[0].file() == "snapshots/ready.snapshot");
+  CHECK(room.snapshots()[0].help() == "Type `SetTime`");
+  CHECK(room.snapshots()[1].label() == "Time set");
+  CHECK(room.snapshots()[1].file() == "snapshots/set.snapshot");
+  CHECK(room.snapshots()[1].help().empty());
+}
+
+TEST_CASE("RoomJSON gives a room that names no snapshots none") {
+  CHECK(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"101\", \"drive0\": null}]}").snapshots().empty());
+}
+
+TEST_CASE("RoomJSON refuses snapshots that are not a list, as RunJSON refuses the commands of a run") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"snapshots\": \"snapshots/ready.snapshot\", \"machines\": [{\"label\": \"101\", \"drive0\": null}]}"),
+                       "the room x.json says snapshots \"snapshots/ready.snapshot\": it is a list of snapshots, each with a label and a file", std::invalid_argument);
+}
+
+TEST_CASE("RoomJSON refuses a snapshot without a label or a file, naming the room and the snapshot's place in the list, counted from 1 as RunJSON counts the commands") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"snapshots\": [{\"label\": \"Ready\", \"file\": \"snapshots/ready.snapshot\"}, {\"label\": \"Time set\"}], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}"),
+                       "the room x.json has snapshot 2 without a label or a file: a snapshot has both, as strings", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"snapshots\": [{\"label\": \"\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}"),
+                       "the room x.json has snapshot 1 without a label or a file: a snapshot has both, as strings", std::invalid_argument);
+}

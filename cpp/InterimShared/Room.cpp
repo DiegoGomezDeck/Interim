@@ -6,13 +6,15 @@
 
 const std::string Room::NONE = "";
 
-Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines) :
+Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines,
+           const std::vector<NamedSnapshot>& snapshots) :
   _name(name),
   _description(description),
   _help(help),
   _screenshot(screenshotOf(screenshot, machines)),
   _machines(machines),
-  _lanes(lanesOf(machines))
+  _lanes(lanesOf(machines)),
+  _snapshots(snapshots)
 {
 }
 
@@ -22,7 +24,8 @@ Room::Room(const Run& run) :
   _help(NONE),
   _screenshot(run.screenshot()),
   _machines(oneMachineOn(run)),
-  _lanes(lanesOf(_machines))
+  _lanes(lanesOf(_machines)),
+  _snapshots()
 {
 }
 
@@ -95,6 +98,10 @@ const RoomMachine& Room::machine(int index) const {
 
 const std::vector<RoomLane>& Room::lanes() const {
   return _lanes;
+}
+
+const std::vector<NamedSnapshot>& Room::snapshots() const {
+  return _snapshots;
 }
 
 std::vector<std::string> Room::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {

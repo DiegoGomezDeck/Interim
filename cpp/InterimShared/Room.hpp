@@ -2,6 +2,7 @@
 #define Room_hpp
 
 #include "Background.hpp"
+#include "NamedSnapshot.hpp"
 #include "RoomLane.hpp"
 #include "RoomMachine.hpp"
 #include "ResourceFiles.hpp"
@@ -17,12 +18,13 @@ private:
   static const bool        ON_THE_ROOM_CABLE  = true;
   static const bool        OFF_THE_ROOM_CABLE = false;
 
-  const std::string              _name;
-  const std::string              _description;
-  const std::string              _help;
-  const std::string              _screenshot;
-  const std::vector<RoomMachine> _machines;
-  const std::vector<RoomLane>    _lanes;
+  const std::string                _name;
+  const std::string                _description;
+  const std::string                _help;
+  const std::string                _screenshot;
+  const std::vector<RoomMachine>   _machines;
+  const std::vector<RoomLane>      _lanes;
+  const std::vector<NamedSnapshot> _snapshots;
 
   static std::string screenshotOf(const std::string& screenshot, const std::vector<RoomMachine>& machines);
 
@@ -33,7 +35,8 @@ private:
   static bool includes(const std::vector<std::string>& packs, const std::string& pack);
 
 public:
-  Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines);
+  Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines,
+       const std::vector<NamedSnapshot>& snapshots);
 
   explicit Room(const Run& run);
 
@@ -56,6 +59,8 @@ public:
   const RoomMachine& machine(int index) const;
 
   const std::vector<RoomLane>& lanes() const;
+
+  const std::vector<NamedSnapshot>& snapshots() const;
 
   std::vector<std::string> missingPacksIn(const std::string& restricted, const ResourceFiles* files) const;
 

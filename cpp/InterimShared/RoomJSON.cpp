@@ -3,6 +3,7 @@
 #include "BackgroundJSON.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
+#include "NamedSnapshotsJSON.hpp"
 #include "RunJSON.hpp"
 #include "SharedConversions.hpp"
 
@@ -27,7 +28,8 @@ Room RoomJSON::read(const std::string& file, const std::string& json) {
               room.textOr("description", NONE),
               room.textOr("help", NONE),
               room.textOr("screenshot", NONE),
-              placed);
+              placed,
+              NamedSnapshotsJSON::read("the room " + file, room));
 }
 
 FlatJSONObject RoomJSON::objectOf(const std::string& file, const std::string& json) {
