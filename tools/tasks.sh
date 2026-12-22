@@ -291,9 +291,13 @@ landPatches() {
    local commitBeforeThePatches changedFiles
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" applyMboxInAWorktree "${mbox}" \
-      && changedFiles="$(git -C "${ROOT}" diff --name-only "${commitBeforeThePatches}" HEAD)" \
+      && changedFiles="$(git -C "${ROOT}" diff --name-only "$(pushedCommitOr "${commitBeforeThePatches}")" HEAD)" \
       && checkUnlessVerified "${changedFiles}" \
       && timedStep "git push" git -C "${ROOT}" push
+}
+
+pushedCommitOr() {
+   git -C "${ROOT}" rev-parse --verify --quiet '@{upstream}' || echo "$1"
 }
 
 checkUnlessVerified() {

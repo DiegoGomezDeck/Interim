@@ -361,7 +361,9 @@ makeSandbox() {
    git init -q --bare "${SANDBOX}/origin.git"
    git init -q "${SANDBOX}/checkout"
    echo "first line" > "${SANDBOX}/checkout/README.md"
-   sandboxGit add README.md
+   mkdir "${SANDBOX}/checkout/cpp"
+   echo "first line" > "${SANDBOX}/checkout/cpp/core.cpp"
+   sandboxGit add README.md cpp
    sandboxGit commit -q -m "Start the sandbox"
    sandboxGit remote add origin "${SANDBOX}/origin.git"
    sandboxGit push -q -u origin HEAD 2> /dev/null
@@ -408,7 +410,7 @@ runApplyPatchesInSandbox() {
       export GIT_COMMITTER_NAME=Tester GIT_COMMITTER_EMAIL=tester@example.com
       source "${TESTS_HOME}/../tasks.sh"
       ROOT="${SANDBOX}/checkout"
-      runTests() { :; }
+      runTests() { echo "ran the release tests"; ${WHILE_RELEASE_TESTS_RUN:-true}; }
       runToolsTests() { echo "ran the tools tests"; }
       buildWasm() { :; }
       testWasm() { :; }
@@ -468,5 +470,24 @@ sandboxGit push -q --force origin HEAD 2> /dev/null
 runApplyPatchesInSandbox "${SANDBOX}/verified.mbox"
 assertEquals "exit 0 1" "$(cat "${SANDBOX}/status") $(grep -c '^This tree already passed' "${SANDBOX}/output")" \
    "applyPatches skips the checks of an mbox that gives a tree that already passed them"
+
+sandboxPushed() {
+   git -C "${SANDBOX}/origin.git" log --format=%s
+}
+
+makeSandbox
+echo "a line nobody checked" >> "${SANDBOX}/checkout/cpp/core.cpp"
+sandboxGit commit -q -a -m "Change the core"
+writeMbox readme.mbox README.md "Add a line"
+runApplyPatchesInSandbox "${SANDBOX}/readme.mbox"
+assertEquals "ran the release tests" "$(grep '^ran the release' "${SANDBOX}/output" || true)" \
+   "applyPatches checks every change it is about to push, also the ones of earlier commits that the remote does not have"
+
+makeSandbox
+sandboxGit branch -q --unset-upstream
+writeMbox core.mbox cpp/core.cpp "Change the core"
+runApplyPatchesInSandbox "${SANDBOX}/core.mbox"
+assertEquals "ran the release tests" "$(grep '^ran the release' "${SANDBOX}/output" || true)" \
+   "applyPatches checks the changes of the patches in a branch that follows no remote"
 
 [ "${FAILURES}" -eq 0 ]
