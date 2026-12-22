@@ -20,7 +20,7 @@ const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each a
 Room RoomJSON::read(const std::string& file, const std::string& json) {
   const FlatJSONObject room = objectOf(file, json);
   if (isARun(room)) {
-    return Room(RunJSON::read(file, json));
+    return Room(RunJSON::read(file, json)).withSnapshots(NamedSnapshotsJSON::read(RunJSON::nameOf(file), room));
   }
   const std::vector<RoomMachine> placed = machines(file, room);
   refuseSharedHostAddresses(file, placed);

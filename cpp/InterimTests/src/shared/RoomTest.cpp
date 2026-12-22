@@ -127,3 +127,17 @@ TEST_CASE("Room of a run has one lane, its one machine") {
   CHECK(lanes[0].machine(0) == 0);
   CHECK_FALSE(lanes[0].isOnTheRoomCable());
 }
+
+TEST_CASE("Room with the snapshots of a run is the same room, which names them") {
+  const Room alone = smalltalkAlone();
+  const Room room  = alone.withSnapshots(std::vector<NamedSnapshot>({ NamedSnapshot("Started", "snapshots/started.snapshot", "") }));
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/started.snapshot");
+  CHECK(room.name() == "Executive and Smalltalk-76");
+  CHECK(room.background().color() == "#24483e");
+  REQUIRE(room.size() == 1);
+  CHECK(room.machine(0).label() == "Executive and Smalltalk-76");
+  CHECK(room.machine(0).run().file() == "xmsmall.json");
+  CHECK_FALSE(room.machine(0).isOnTheRoomCable());
+  CHECK(alone.snapshots().empty());
+}

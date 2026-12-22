@@ -193,3 +193,12 @@ TEST_CASE("RoomJSON refuses a snapshot without a label or a file, naming the roo
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"snapshots\": [{\"label\": \"\", \"file\": \"snapshots/ready.snapshot\"}], \"machines\": [{\"label\": \"101\", \"drive0\": null}]}"),
                        "the room x.json has snapshot 1 without a label or a file: a snapshot has both, as strings", std::invalid_argument);
 }
+
+TEST_CASE("RoomJSON reads the snapshots a run file names as a room's, and refuses them in the same words, naming the run") {
+  const Room room = RoomJSON::read("games.json", "{\"name\": \"Games\", \"drive0\": null, \"snapshots\": [{\"label\": \"Trek started\", \"file\": \"snapshots/trek.snapshot\"}]}");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].label() == "Trek started");
+  CHECK(room.snapshots()[0].file() == "snapshots/trek.snapshot");
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"drive0\": null, \"snapshots\": [{\"label\": \"Ready\"}]}"),
+                       "the run x.json has snapshot 1 without a label or a file: a snapshot has both, as strings", std::invalid_argument);
+}

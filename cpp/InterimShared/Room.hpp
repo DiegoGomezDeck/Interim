@@ -62,6 +62,8 @@ public:
 
   const std::vector<NamedSnapshot>& snapshots() const;
 
+  Room withSnapshots(const std::vector<NamedSnapshot>& snapshots) const;
+
   std::vector<std::string> missingPacksIn(const std::string& restricted, const ResourceFiles* files) const;
 
   bool isAvailableIn(const std::string& restricted, const ResourceFiles* files) const;

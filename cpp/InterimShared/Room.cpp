@@ -104,6 +104,10 @@ const std::vector<NamedSnapshot>& Room::snapshots() const {
   return _snapshots;
 }
 
+Room Room::withSnapshots(const std::vector<NamedSnapshot>& snapshots) const {
+  return Room(_name, _description, _help, _screenshot, _machines, snapshots);
+}
+
 std::vector<std::string> Room::missingPacksIn(const std::string& restricted, const ResourceFiles* files) const {
   std::vector<std::string> missing;
   for (int index = 0; index < size(); index++) {
