@@ -30,6 +30,7 @@
 #include <emscripten/val.h>
 
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -180,11 +181,10 @@ static bool takesMouseButton(int button) {
   return MouseEventButtons::isMouseButton(button);
 }
 
-static std::string startLane(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused) {
+static std::string startLaneMadeBy(const std::function<std::unique_ptr<LaneWorker_Emscripten>()>& make, int focused) {
   laneWorker = nullptr;
   try {
-    const Room room = RoomJSON::read(roomFile, roomText);
-    laneWorker = std::make_unique<LaneWorker_Emscripten>(promFolder, room, room.lanes().at((size_t) lane), isApplePlatform());
+    laneWorker = make();
   }
   catch (const std::exception& failure) {
     laneWorker = nullptr;
@@ -193,6 +193,13 @@ static std::string startLane(const std::string& promFolder, const std::string& r
   laneWorker->focus(focused);
   laneWorker->start();
   return "";
+}
+
+static std::string startLane(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused) {
+  return startLaneMadeBy([&]() {
+    const Room room = RoomJSON::read(roomFile, roomText);
+    return std::make_unique<LaneWorker_Emscripten>(promFolder, room, room.lanes().at((size_t) lane), isApplePlatform());
+  }, focused);
 }
 
 static void laneFocus(int machine) {

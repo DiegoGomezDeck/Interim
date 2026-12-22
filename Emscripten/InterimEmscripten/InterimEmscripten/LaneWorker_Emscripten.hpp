@@ -13,6 +13,7 @@
 #include "room/RoomFocus.hpp"
 #include "room/SteppedMachine.hpp"
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -20,6 +21,8 @@
 
 class LaneWorker_Emscripten {
 private:
+  using MachineMaker = std::function<std::unique_ptr<InterimMachine_Emscripten>(int machine, const MachineDisplays* displays)>;
+
   const std::vector<int>                                        _roomMachines;
   const PostedDisplays_Emscripten                               _displays;
   const std::vector<std::unique_ptr<InterimMachine_Emscripten>> _machines;
@@ -31,7 +34,9 @@ private:
 
   static std::vector<int> roomMachinesOf(const RoomLane& lane);
 
-  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<int>& roomMachines, const MachineDisplays* displays, const std::string& promFolder, const Room& room);
+  static std::vector<std::unique_ptr<InterimMachine_Emscripten>> machinesOf(const std::vector<int>& roomMachines, const MachineDisplays* displays, const MachineMaker& make);
+
+  LaneWorker_Emscripten(const RoomLane& lane, bool applePlatform, const MachineMaker& make);
 
   std::vector<CycledMachine*> cycledMachines() const;
 

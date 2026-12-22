@@ -212,10 +212,16 @@
         return packs.filter(function(pack, index) { return paths.indexOf(pack.path) === index; });
       }
 
-      function fetchMachines(runs) {
+      function fetchPROMsOf(runs) {
         var systems = distinct(runs.map(function(run) { return run.system; }));
-        var packs   = runs.reduce(function(all, run) { return all.concat(packsOf(run)); }, []);
-        return Promise.all([Promise.all(systems.map(fetchPROMs)), Promise.all(distinctPacks(packs).map(fetchPack))]);
+        return Promise.all(systems.map(fetchPROMs)).then(function(fetched) {
+          return fetched.reduce(function(all, system) { return all.concat(system); }, []);
+        });
+      }
+
+      function fetchPacksOf(runs) {
+        var packs = runs.reduce(function(all, run) { return all.concat(packsOf(run)); }, []);
+        return Promise.all(distinctPacks(packs).map(fetchPack));
       }
 
       function createScreens(count) {
@@ -374,7 +380,6 @@
       }
 
       function startTheWorkers(url, text, fetched) {
-        var proms = fetched[0].reduce(function(all, system) { return all.concat(system); }, []);
         var lanes = Module.roomLanes();
         lanes.forEach(function(lane, index) {
           var worker = new Worker(WORKER_SCRIPT);
@@ -383,7 +388,7 @@
           lane.forEach(function(machine) { workerOf[machine] = worker; });
           workers.push(worker);
           worker.postMessage({ kind: "start", promFolder: PROM_FOLDER, url: url, text: text, lane: index, focused: Module.roomFocused(),
-                               proms: proms, packs: fetched[1] });
+                               proms: fetched.proms, packs: fetched.packs });
         });
       }
 
@@ -632,6 +637,13 @@
         showThePanel(document.getElementById("roomPanel").hidden);
       }
 
+      function startFromScratch(url, text) {
+        showStatus("Fetching the PROMs and the packs ...");
+        return Promise.all([fetchPROMsOf(machineRuns), fetchPacksOf(machineRuns)]).then(function(fetched) {
+          start(url, text, { proms: fetched[0], packs: fetched[1] });
+        });
+      }
+
       function loadTheRoom(url) {
         Promise.all([fetchText(url, "room"), runtime.ready]).then(function(fetched) {
           var text    = fetched[0];
@@ -641,8 +653,7 @@
           document.getElementById("roomName").textContent = plan.name;
           showBackgroundOf(plan);
           showTheRoom(url, plan);
-          showStatus("Fetching the PROMs and the packs ...");
-          return fetchMachines(machineRuns).then(function(machines) { start(url, text, machines); });
+          return startFromScratch(url, text);
         }).catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 
