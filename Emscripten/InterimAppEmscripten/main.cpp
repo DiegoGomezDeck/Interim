@@ -1,3 +1,4 @@
+#include "Credits_Emscripten.hpp"
 #include "FetchedRunFolder.hpp"
 #include "Interim_Emscripten.hpp"
 #include "JSONFileName.hpp"
@@ -347,6 +348,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("releaseMouseButton", &releaseMouseButton);
   emscripten::function("printedPagesPDF", &printedPagesPDF);
   emscripten::function("readRun", &RunObject_Emscripten::read);
+  emscripten::function("credits", &Credits_Emscripten::credits);
   emscripten::function("showMarkedText", &MarkedTextElement_Emscripten::show);
   emscripten::class_<LauncherRuns_Emscripten>("LauncherRuns")
     .constructor<const val&, const val&>()

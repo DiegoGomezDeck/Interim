@@ -58,6 +58,8 @@ This folder is outside `cpp/`, so Babel never converts it.
   - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the launcher: a `RoomCatalogue`
     (`cpp/InterimHost`) of the fetched room files over the fetched runs; `rooms()` as the launcher's objects (file,
     name, description and the details `RoomText` gives: the number of Altos, then each label) and `problems()`.
+  - `Credits_Emscripten`: embind's `credits`, the `introduction` and the `list` of `Credits` (`cpp/InterimHost`) as the
+    launcher's objects (name, contribution and link).
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
     either page, as `MarkedText` (`cpp/InterimHost`) splits it: its commands, between backticks, in `<code>`, the rest
     as text nodes, never HTML.
@@ -330,6 +332,12 @@ on top (No screenshot until one is saved), its name, its description, its help, 
 anywhere on a card opens `alto.html?run=runs/<file>`. Open run… in its header opens `alto.html` with no run;
 `alto.html` links back to it as Runs…. It reads `runs/index.json`, the run files as a JSON array, which the build writes with
 `tools/list-runs.sh` from `html/runs/*.json`: a new run file shows up at the next build, with any server.
+
+### Credits
+
+Credits in the launcher's header (`#openCredits`) goes to the section under the runs (`#credits`) that lists who wrote,
+preserved and published the PROMs, packs and manuals: the `Credits` of `cpp/InterimHost`, through the wasm's `credits`,
+each with what it gave and its name linked to its site, in a tab of its own.
 
 ### Rooms
 

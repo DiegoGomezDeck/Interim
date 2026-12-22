@@ -1368,6 +1368,37 @@ async function testLauncherShowsTheRunsAsAGridOfCards(report, browser, origin) {
   report.check('app: no page errors', wide.errors.length === 0 && narrow.errors.length === 0, JSON.stringify(wide.errors.concat(narrow.errors)));
 }
 
+async function testLauncherShowsTheCredits(report, browser, origin) {
+  const { context, page, log } = await openLauncherWithRuns(browser, origin, { 'games.json': { name: 'Games', featured: true, drive0: null } });
+  await page.click('#openCredits');
+  const shown = await page.evaluate(() => ({
+    introduction: document.getElementById('creditsIntroduction').textContent,
+    credits:      Array.from(document.querySelectorAll('#creditsList > li')).map(credit => {
+      const link = credit.querySelector('a');
+      return { name: link.textContent, href: link.getAttribute('href'), target: link.target, rel: link.rel, contribution: credit.querySelector('.contribution').textContent };
+    }),
+    inView: document.getElementById('credits').getBoundingClientRect().top < innerHeight,
+    path:   location.pathname + location.hash
+  }));
+  const bitsavers = shown.credits.find(credit => credit.href === 'http://www.bitsavers.org/bits/Xerox/Alto/');
+  report.check('app: Credits, in the header of the launcher, goes to the credits under the runs, which say where the PROMs and packs are downloaded from',
+        shown.introduction.includes('download') && shown.inView && shown.path === '/app/#credits', JSON.stringify(shown));
+  report.check('app: each credit names its site, says what it gave and links to it in a tab of its own',
+        bitsavers !== undefined && bitsavers.name === 'Bitsavers: PROMs and packs' && bitsavers.contribution.includes('PROM dumps')
+        && shown.credits.every(credit => credit.name !== '' && credit.contribution !== '' && /^https?:/.test(credit.href) && credit.target === '_blank' && credit.rel === 'noopener'), JSON.stringify(shown.credits));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
+async function testLauncherShowsTheCreditsOnAPhone(report, browser, origin) {
+  const { context, page, log } = await openLauncherWithRuns(browser, origin, { 'games.json': { name: 'Games', featured: true, drive0: null } });
+  await page.setViewportSize({ width: 375, height: 667 });
+  const shown = await page.evaluate(() => ({ credits: document.querySelectorAll('#creditsList > li').length, overflows: document.documentElement.scrollWidth > innerWidth, linkHeights: Array.from(document.querySelectorAll('.masthead .button')).map(link => link.offsetHeight) }));
+  report.check('app: on a phone-wide window the credits and the links of the header, each on one line, fit with no sideways scrolling', shown.credits > 0 && !shown.overflows && shown.linkHeights.every(height => height === TAP_TARGET_PIXELS), JSON.stringify(shown));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testLauncherLinksToOpenRun(report, browser, origin) {
   const context = await browser.newContext();
   const page    = await context.newPage();
@@ -3311,6 +3342,8 @@ function independentChecks(browser, origin, long) {
     report => testLauncherShowsTheCommandsOfARunInMonospace(report, browser, origin),
     report => testAppShowsTheCommandsOfTheRunInMonospace(report, browser, origin),
     report => testLauncherLinksToOpenRun(report, browser, origin),
+    report => testLauncherShowsTheCredits(report, browser, origin),
+    report => testLauncherShowsTheCreditsOnAPhone(report, browser, origin),
     report => testAppLinksToTheLauncher(report, browser, origin),
     report => testEveryPageLinksTheInterimIcons(report, browser, origin),
     report => testLauncherShowsTheSmalltalkDesktopDither(report, browser, origin),
