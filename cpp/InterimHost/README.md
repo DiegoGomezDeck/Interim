@@ -147,12 +147,14 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   out, saying why, a room it refuses; the web launcher and the iOS app's list show its rooms before the
   runs. `RoomText` gives a room's details as a list shows them: its number of Altos (`altos`), then each label in the
   room's order. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
-  restricted resources, as `Run` says it of one run.
+  restricted resources, as `Run` says it of one run. `RunRoom` is the room of a run, as it is now (its host address may have
+  been chosen), with the snapshots its file names.
 - Help (`help/`): `HelpText`, the help of a room or a run, an HTML fragment of `resources/help/` that says step by step
   how to do its demo. `sections()` are the names of the shared texts it includes (`resources/help/shared/`), `with` puts
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a
   button with the machine it is for and what it types. The format is in `resources/help/README.md`.
-  `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text.
+  `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text,
+  and the label and help of the snapshot the room starts from, if any, above it.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
   The launcher of the web and the iOS app's `CreditsViewController` show them.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,

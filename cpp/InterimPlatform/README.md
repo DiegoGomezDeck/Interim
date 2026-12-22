@@ -74,7 +74,8 @@ library (files, exceptions).
   board, with the run's `RunPacks` in its drives, which outlive it, and the Dover of a run that prints. The host gives the PROMs, where the restricted
   resources are and the `InterimSessionHost`, and may ask for the pack in a Diablo drive, as the web's downloads do; the cable, the displays and the clock stay with it.
   `snapshot()` gives its Alto and its packs as they are, and a `RunSession` made from that snapshot is a new Alto that
-  runs on from there.
+  runs on from there. `RoomStart` makes the `RunSession` of each Alto of a room, `StartFromScratch` with the packs of its run
+  or `StartFromSnapshot` with the Alto of a `RoomSnapshot` (Strategy).
 
 - `snapshots/`: `NamedBlocks` are bytes that name each of their blocks, so a later version finds what it knows and leaves
   the rest; `CompressedSnapshot` keeps a core `Snapshot` as compressed bytes. `MachineHardware` is what a snapshot
@@ -84,6 +85,7 @@ library (files, exceptions).
   `refusalFor(room)` says why a room cannot open it, empty when it can, and `machinesFor(room)` gives its Altos only to
   a room that can. Names, texts and pack files are not hardware and never keep a snapshot from opening. A step that
   changes the shape of a field the core saves goes on reading its old name (`SnapshotNamesTest` lists the names).
+  `OfferedSnapshots` are the snapshots a room names whose file is there, for a host to offer: it opens one, or keeps why it was refused.
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the

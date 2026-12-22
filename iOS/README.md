@@ -165,6 +165,15 @@ the keyboard and the fingers stand still. To read it, look at Xcode's console (V
 the app runs from Xcode, or, with no debugger, connect the iPad to the Mac by cable, open Console.app, choose the iPad,
 press Start and search for `Interim room`.
 
+### Where to start
+
+When the app has a snapshot that the room or run names, choosing it asks first where to start, in
+`StartChoiceViewController`: from scratch, or from one of the snapshots, each with its help. With none it asks nothing and
+starts from scratch. A snapshot that does not open, as it is damaged or of another hardware than the room's, stays in the
+list, dim, with the reason in red under it, and the others can still be chosen; Back goes to the list of runs. Started from
+a snapshot, every Alto goes on where it was, with the packs of the snapshot, and Help shows the help of the snapshot above
+the room's. The app types nothing for the user. A run on the cable asks for its station number before.
+
 ## Keyboard
 
 A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/InterimHost`): the left arrow is ←, the
@@ -256,7 +265,8 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
 - `Interim/`: the app. `SceneDelegate` shows `RunListViewController`, the runs of a `RunCatalogue`
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
-  it switches it off and shows the list again when Runs is confirmed; the controller, the `PointerMouse` and the `RoomScreensView`
+  it switches it off and shows the list again when Runs is confirmed. Of a room or run with snapshots (a run is a `RunRoom` of `cpp/InterimHost`) it pushes `StartChoiceViewController`, which shows the `OfferedSnapshots`
+  (`cpp/InterimPlatform`) of the room, and starts `Interim_iOS` with the `RoomStart` (Strategy) chosen, `StartFromScratch` or `StartFromSnapshot`; the controller, the `PointerMouse` and the `RoomScreensView`
   share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The list shows the rooms of a `RoomCatalogue`
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each
   opens its site in the browser. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
