@@ -1,21 +1,21 @@
 #include "HeadlessRoom.hpp"
 
+#include "room/LaneMachines.hpp"
+
 #include <filesystem>
 
 
 HeadlessRoom::HeadlessRoom(const Room& room, const std::string& restricted, std::ostream& out) :
   _restricted(restricted),
   _stations(stationsOf(room, restricted, out)),
-  _clock(),
-  _lane(machinesOf(_stations), &_clock)
+  _lanes(lanesOf(room, machinesOf(_stations)))
 {
 }
 
 HeadlessRoom::HeadlessRoom(const Room& room, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out) :
   _restricted(restricted),
   _stations(stationsOf(room, snapshot, restricted, out)),
-  _clock(),
-  _lane(machinesOf(_stations), &_clock)
+  _lanes(lanesOf(room, machinesOf(_stations)))
 {
 }
 
@@ -44,15 +44,21 @@ std::vector<CycledMachine*> HeadlessRoom::machinesOf(const std::vector<std::uniq
   return machines;
 }
 
+std::vector<std::unique_ptr<HeadlessLane>> HeadlessRoom::lanesOf(const Room& room, const std::vector<CycledMachine*>& machines) {
+  std::vector<std::unique_ptr<HeadlessLane>> lanes;
+  for (const RoomLane& lane : room.lanes()) {
+    lanes.push_back(std::make_unique<HeadlessLane>(LaneMachines::of(lane, machines)));
+  }
+  return lanes;
+}
+
 HeadlessStation& HeadlessRoom::station(int index) const {
   return *_stations.at((size_t) index);
 }
 
 void HeadlessRoom::runFor(long long cycles) {
-  const long long end = _lane.cycles() + cycles;
-  while (_lane.cycles() < end && !_lane.isHalted()) {
-    _clock.nextFrame();
-    _lane.step();
+  for (const std::unique_ptr<HeadlessLane>& lane : _lanes) {
+    lane->runFor(cycles);
   }
 }
 
@@ -70,7 +76,9 @@ void HeadlessRoom::saveSnapshot(const std::string& path) {
 
 RoomSnapshot HeadlessRoom::snapshot() {
   std::vector<MachineSnapshot> machines;
-  _lane.awaitSilence();
+  for (const std::unique_ptr<HeadlessLane>& lane : _lanes) {
+    lane->awaitSilence();
+  }
   for (const std::unique_ptr<HeadlessStation>& station : _stations) {
     machines.push_back(station->snapshot());
   }

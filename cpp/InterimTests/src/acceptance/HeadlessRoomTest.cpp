@@ -53,4 +53,20 @@ TEST_CASE("A HeadlessRoom saves a snapshot of its room in a file as an operator 
   CHECK((opened.snapshot().bytes() == running.snapshot().bytes()));
 }
 
+TEST_CASE("A HeadlessRoom keeps apart the Altos off the room's cable, which may share a host address: each runs as it does alone in a room, and hears nothing of the others" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::present("diag.dsk"))) {
+  const int          booted    = 60000000;
+  const std::string  resources = InterimResources::folder() + "/restricted";
+  const Room         roomOfOne = roomOf(DIAG);
+  const Room         roomOfTwo = roomOf(DIAG + ", " + DIAG);
+  std::ostringstream out;
+  HeadlessRoom       one(roomOfOne, resources, out);
+  HeadlessRoom       two(roomOfTwo, resources, out);
+  one.runFor(booted);
+  two.runFor(booted);
+  const RoomSnapshot alone = one.snapshot();
+  const RoomSnapshot both  = two.snapshot();
+  CHECK((both.machinesFor(roomOfTwo)[0].bytes() == alone.machinesFor(roomOfOne)[0].bytes()));
+  CHECK((both.machinesFor(roomOfTwo)[1].bytes() == alone.machinesFor(roomOfOne)[0].bytes()));
+}
+
 TEST_SUITE_END();

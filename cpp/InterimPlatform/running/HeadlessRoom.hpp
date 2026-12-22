@@ -2,8 +2,8 @@
 #define HeadlessRoom_hpp
 
 #include "Room.hpp"
-#include "room/CableLane.hpp"
-#include "running/FrameClock.hpp"
+#include "room/CycledMachine.hpp"
+#include "running/HeadlessLane.hpp"
 #include "running/HeadlessStation.hpp"
 #include "running/OperatedRoom.hpp"
 #include "snapshots/RoomSnapshot.hpp"
@@ -18,12 +18,13 @@ class HeadlessRoom : public OperatedRoom {
 private:
   const std::string                                   _restricted;
   const std::vector<std::unique_ptr<HeadlessStation>> _stations;
-  FrameClock                                          _clock;
-  CableLane                                           _lane;
+  const std::vector<std::unique_ptr<HeadlessLane>>    _lanes;
 
   static std::vector<std::unique_ptr<HeadlessStation>> stationsOf(const Room& room, const std::string& restricted, std::ostream& out);
 
   static std::vector<std::unique_ptr<HeadlessStation>> stationsOf(const Room& room, const RoomSnapshot& snapshot, const std::string& restricted, std::ostream& out);
+
+  static std::vector<std::unique_ptr<HeadlessLane>> lanesOf(const Room& room, const std::vector<CycledMachine*>& machines);
 
   static std::vector<CycledMachine*> machinesOf(const std::vector<std::unique_ptr<HeadlessStation>>& stations);
 

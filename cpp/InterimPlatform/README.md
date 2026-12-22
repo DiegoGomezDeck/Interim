@@ -62,11 +62,12 @@ library (files, exceptions).
   many cycles it ran. `ConsoleSessionHost` is its
   `InterimSessionHost`: no screen, a line where and why the Alto halted. `SheetLines`
   is the `PageSink` of its Dover: a line for each sheet, none kept.
-  `RoomOperator` is the `room-operator` command: it runs the Altos of a room with no screen, on one cable, as fast as
-  this machine can, while an `OperatorScript` works at them: each line is a step (Command) performed on the
-  `OperatedRoom`, `run 60000000` cycles, `type 0 IFS\r` at the first Alto, `save 0 file`, its Trident pack,
-  or `snapshot file`, the whole room once its cable is silent, in the restricted resources as the packs. Given such a file
-  after the script, it starts from it: `room-operator <restricted> <room.json> <script> [<snapshot>]`.
+  `RoomOperator` is the `room-operator` command: it runs the Altos of a room with no screen, as fast as this machine
+  can, those with a host address in the room on its cable and each of the others apart, a `HeadlessLane` each, while an
+  `OperatorScript` works at them: each line is a step (Command) performed on the `OperatedRoom`, `run 60000000` cycles,
+  `type 0 IFS\r` at the first Alto, `save 0 file`, its Trident pack, or `snapshot file`, the whole room once its cable
+  is silent, both in the restricted resources. Given such a file after the script, it starts from it:
+  `room-operator <restricted> <room.json> <script> [<snapshot>]`.
   `HeadlessRoom` is that room running, and `ProgressRoom`, its Decorator, says each 5% of the script's cycles that it has
   run. `./build-ivy-pack.sh` builds the IFS pack with it.
   `RunSession` is a `Run` running: its `InterimSession`, of the run's system, control RAM, host address and Trident
