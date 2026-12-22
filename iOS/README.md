@@ -230,7 +230,8 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
   it stops it and shows the list again when Runs is confirmed. The list shows the rooms of a `RoomCatalogue`
-  (`cpp/InterimHost`) first. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
+  (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each
+  opens its site in the browser. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
   (`cpp/InterimShared`), keeps its `RoomView` and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads_iOS` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `InterimSessionHost` that runs an `InterimSession` (`cpp/InterimHost`) of the machine's

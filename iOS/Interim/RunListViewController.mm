@@ -1,5 +1,6 @@
 #import "RunListViewController.h"
 
+#import "CreditsViewController.h"
 #import "DesktopDither.h"
 
 #include "ResourceFiles.hpp"
@@ -17,6 +18,7 @@ static NSString* const TOGGLE_CELL            = @"Toggle";
 static NSString* const TITLE                  = @"Interim";
 static NSString* const ROOMS                  = @"Rooms";
 static NSString* const RUNS                   = @"Runs";
+static NSString* const CREDITS                = @"Credits";
 static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
 static NSString* const UNAVAILABLE            = @"Not in the app: ./fetch-resources.sh, then build again";
@@ -64,6 +66,14 @@ static NSString* textOf(const std::string& text) {
   [bar configureWithOpaqueBackground];
   self.navigationItem.scrollEdgeAppearance = bar;
   self.navigationItem.leftBarButtonItem    = [self titleIcon];
+  self.navigationItem.rightBarButtonItem   = [[UIBarButtonItem alloc] initWithTitle:CREDITS style:UIBarButtonItemStylePlain target:self action:@selector(showCredits)];
+}
+
+- (void)showCredits {
+  CreditsViewController* credits = [[CreditsViewController alloc] initWithLinkOpener:^(NSURL* link) {
+    [UIApplication.sharedApplication openURL:link options:@{} completionHandler:nil];
+  }];
+  [self.navigationController pushViewController:credits animated:YES];
 }
 
 - (UIBarButtonItem*)titleIcon {

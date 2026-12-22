@@ -1,3 +1,4 @@
+#import "CreditsViewController.h"
 #import "ResourceFilesFake.hpp"
 #import "RunFolderFake.hpp"
 #import "RunListViewController.h"
@@ -143,6 +144,14 @@ static const CGSize      SCREENSHOT             = {4, 3};
   if (@available(iOS 26.0, *)) {
     XCTAssertTrue(item.hidesSharedBackground);
   }
+}
+
+- (void)testShowsTheCreditsFromItsBar {
+  UINavigationController* navigation = [[UINavigationController alloc] initWithRootViewController:_controller];
+  UIBarButtonItem*        credits    = _controller.navigationItem.rightBarButtonItem;
+  XCTAssertEqualObjects(credits.title, @"Credits");
+  [UIApplication.sharedApplication sendAction:credits.action to:credits.target from:nil forEvent:nil];
+  XCTAssertTrue([navigation.viewControllers.lastObject isKindOfClass:CreditsViewController.class]);
 }
 
 - (void)testListsTheRunsOfTheCatalogueInItsOrder {
