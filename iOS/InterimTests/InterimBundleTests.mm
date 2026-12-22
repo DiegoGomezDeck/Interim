@@ -10,6 +10,7 @@
 #include "help/HelpPage.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "session/SystemName.hpp"
+#include "snapshots/OfferedSnapshots.hpp"
 
 #include <string>
 
@@ -63,6 +64,18 @@ static const char* const FIRST_ROOM          = "music-xmsmall.json";
   XCTAssertGreaterThan(rooms.size(), 0);
   XCTAssertEqual(rooms.file(0), FIRST_ROOM);
   XCTAssertEqual(rooms.problems().size(), 0u, @"%s", rooms.problems().empty() ? "" : rooms.problems()[0].c_str());
+}
+
+- (void)testHoldsSnapshotsThatOpenInTheirRooms {
+  const RunFolderFiles     roomFolder(InterimBundle::roomFolder());
+  const RoomCatalogue      rooms(&roomFolder);
+  const LocalResourceFiles files;
+  for (int index = 0; index < rooms.size(); index++) {
+    OfferedSnapshots offered(rooms.room(index), InterimBundle::restrictedFolder(), &files);
+    for (int snapshot = 0; snapshot < offered.size(); snapshot++) {
+      XCTAssertTrue(offered.open(snapshot) != nullptr, @"%s: %s", rooms.file(index).c_str(), offered.refusal(snapshot).c_str());
+    }
+  }
 }
 
 - (void)testHoldsTheHelpOfEveryRoomAndRunAndTheStyleSheetOfItsPages {

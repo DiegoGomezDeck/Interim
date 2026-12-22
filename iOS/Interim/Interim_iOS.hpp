@@ -17,6 +17,7 @@
 #include "room/RoomFocus.hpp"
 #include "room/RoomStage.hpp"
 #include "room/TimedRoomLock.hpp"
+#include "running/RoomStart.hpp"
 #include "screen/AltoScreen.hpp"
 #include "session/MillisClock.hpp"
 
@@ -45,7 +46,7 @@ private:
 
   static std::unique_ptr<RoomRunner_iOS> runnerOf(const Room& room, RoomThreads threads);
 
-  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, MillisClock* clock, RoomLock* lock, RoomLog_iOS* log);
+  static std::vector<std::unique_ptr<InterimMachine_iOS>> machinesOf(const std::string& promFolder, const Room& room, const RoomStart& start, MillisClock* clock, RoomLock* lock, RoomLog_iOS* log);
 
   std::vector<FocusableMachine*> focusableMachines() const;
 
@@ -54,7 +55,7 @@ private:
   std::vector<CycledMachine*> cycledMachines() const;
 
 public:
-  Interim_iOS(const std::string& promFolder, const Room& room, const std::string& restricted, RoomThreads threads);
+  Interim_iOS(const std::string& promFolder, const Room& room, const RoomStart& start, RoomThreads threads);
 
   ~Interim_iOS() override;
 

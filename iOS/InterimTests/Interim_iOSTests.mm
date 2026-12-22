@@ -4,6 +4,7 @@
 #import "AltoScreenView.h"
 #import "InfoView.h"
 #import "PrintTrayView.h"
+#import "MillisClockFake.hpp"
 #import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
@@ -22,17 +23,24 @@
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
 #include "room/RoomStage.hpp"
+#include "running/ConsoleSessionHost.hpp"
+#include "running/RunSession.hpp"
+#include "running/StartFromScratch.hpp"
+#include "running/StartFromSnapshot.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/PrintTray.hpp"
 #include "session/SystemName.hpp"
+#include "snapshots/RoomSnapshot.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoBoards.hpp"
 #include "timing/AltoTiming.hpp"
 
 #include <memory>
 #include <set>
+#include <sstream>
 #include <string>
+#include <vector>
 
 static const double       STEP_MILLIS           = 50;
 static const int          STEPS_TO_EXECUTIVE    = 204;
@@ -45,6 +53,7 @@ static const double       LAST_STEP_MILLIS      = EXECUTIVE_MILLIS - STEPS_TO_EX
 static const int          IDLE_STEPS            = 40;
 static const int          TYPING_STEPS          = 20;
 static const int          STEPS_WITH_NO_PACK    = 20;
+static const int          SAVED_CYCLES          = 100000;
 static const char* const  XMSMALL_RUN           = "xmsmall.json";
 static const char* const  MUSIC_RUN             = "music.json";
 
@@ -93,13 +102,19 @@ private:
 
 public:
   explicit SteppedInterim_iOS(const Run& run) :
-    Interim_iOS(InterimBundle::promFolder(), Room(run), InterimBundle::restrictedFolder(), RoomThreads::HOST),
+    Interim_iOS(InterimBundle::promFolder(), Room(run), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST),
     _nowMillis(0)
   {
   }
 
   explicit SteppedInterim_iOS(const Room& room) :
-    Interim_iOS(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder(), RoomThreads::HOST),
+    Interim_iOS(InterimBundle::promFolder(), room, StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST),
+    _nowMillis(0)
+  {
+  }
+
+  SteppedInterim_iOS(const Room& room, const RoomSnapshot& snapshot) :
+    Interim_iOS(InterimBundle::promFolder(), room, StartFromSnapshot(snapshot), RoomThreads::HOST),
     _nowMillis(0)
   {
   }
@@ -329,13 +344,13 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testPlugsTheAltoOfARunOnTheUDPCableIntoAPeerCableOnAPortOfItsOwn {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(runOnTheCable()), InterimBundle::restrictedFolder(), RoomThreads::HOST);
+  Interim_iOS interim(InterimBundle::promFolder(), Room(runOnTheCable()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST);
   XCTAssertTrue(interim.peerCable() != nullptr);
   XCTAssertGreaterThan(interim.peerCable()->localPort(), 0);
 }
 
 - (void)testLeavesTheAltoOfARunOnNoCableUnplugged {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(TestRuns::blank()), InterimBundle::restrictedFolder(), RoomThreads::HOST);
+  Interim_iOS interim(InterimBundle::promFolder(), Room(TestRuns::blank()), StartFromScratch(InterimBundle::restrictedFolder()), RoomThreads::HOST);
   XCTAssertTrue(interim.peerCable() == nullptr);
 }
 
@@ -493,6 +508,27 @@ static void untilTheMainQueueIsDrained() {
   SteppedInterim_iOS interim(TestRuns::blank());
   XCTAssertTrue(interim.stage()->focused().has_value());
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
+}
+
+- (void)testStartsEachAltoOfARoomWhereItWasInItsSnapshotAndGoesOnFromThere {
+  const Room                   room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"101\", \"hostAddress\": \"101\", \"drive0\": null}, {\"label\": \"102\", \"hostAddress\": \"102\", \"drive0\": null}]}");
+  const PROMImageFiles         proms(InterimBundle::promFolder());
+  std::ostringstream           out;
+  MillisClockFake              clock;
+  ConsoleSessionHost           host(&clock, out);
+  std::vector<MachineSnapshot> saved;
+  for (int machine = 0; machine < room.size(); machine++) {
+    RunSession session(room.machine(machine).run(), &proms, "", &host);
+    session.session()->machine()->run(SAVED_CYCLES * (machine + 1));
+    saved.push_back(session.snapshot());
+  }
+  SteppedInterim_iOS interim(room, RoomSnapshot(saved));
+  XCTAssertEqual(interim.machine(0)->cycles(), SAVED_CYCLES);
+  XCTAssertEqual(interim.machine(1)->cycles(), SAVED_CYCLES * 2);
+  interim.stepAfter(STEP_MILLIS);
+  interim.stepAfter(STEP_MILLIS);
+  XCTAssertGreaterThan(interim.machine(0)->cycles(), SAVED_CYCLES);
+  XCTAssertGreaterThan(interim.machine(1)->cycles(), SAVED_CYCLES * 2);
 }
 
 @end

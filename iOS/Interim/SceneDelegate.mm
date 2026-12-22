@@ -10,6 +10,7 @@
 #import "PointerMouse.h"
 #import "RoomScreensView.h"
 #import "RunListViewController.h"
+#import "StartChoiceViewController.h"
 
 #include "Room.hpp"
 #include "RunCatalogue.hpp"
@@ -18,15 +19,19 @@
 #include "help/HelpPage.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "room/RoomStage.hpp"
+#include "room/RunRoom.hpp"
+#include "running/StartFromScratch.hpp"
+#include "running/StartFromSnapshot.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
 
 #include <memory>
+#include <string>
 
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
-@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate, StartChoiceDelegate>
 @end
 
 @implementation SceneDelegate {
@@ -34,6 +39,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   std::unique_ptr<RunCatalogue>   _catalogue;
   std::unique_ptr<RunFolderFiles> _roomFolder;
   std::unique_ptr<RoomCatalogue>  _rooms;
+  std::unique_ptr<RunFolderFiles> _helpFolder;
   LocalResourceFiles              _files;
   std::shared_ptr<Interim_iOS>    _interim;
   AltoViewController*             _alto;
@@ -43,6 +49,8 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   DeviceRandomSource              _random;
   HostAddressAlert*               _hostAddressAlert;
   int                             _cabledRun;
+  std::unique_ptr<Room>           _chosenRoom;
+  std::string                     _chosenDemo;
 }
 
 @synthesize window = _window;
@@ -54,6 +62,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   _catalogue  = std::make_unique<RunCatalogue>(_runFolder.get());
   _roomFolder = std::make_unique<RunFolderFiles>(InterimBundle::roomFolder());
   _rooms      = std::make_unique<RoomCatalogue>(_roomFolder.get());
+  _helpFolder = std::make_unique<RunFolderFiles>(InterimBundle::helpFolder());
   UIWindowScene* windowScene               = (UIWindowScene*) scene;
   windowScene.sizeRestrictions.minimumSize = SMALLEST_PAGE;
   self.window                              = [[UIWindow alloc] initWithWindowScene:windowScene];
@@ -82,7 +91,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 }
 
 - (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index {
-  [self start:_rooms->room(index) demo:"rooms/" + _rooms->file(index)];
+  [self enter:_rooms->room(index) demo:"rooms/" + _rooms->file(index)];
 }
 
 - (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
@@ -91,15 +100,38 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 }
 
 - (void)startRun:(const Run&)run {
-  [self start:Room(run) demo:"runs/" + run.file()];
+  [self enter:RunRoom::of(_runFolder.get(), run) demo:"runs/" + run.file()];
 }
 
-- (void)start:(const Room&)room demo:(const std::string&)demo {
-  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder(), RoomThreads::LANES);
+- (void)enter:(const Room&)room demo:(const std::string&)demo {
+  _chosenRoom = std::make_unique<Room>(room);
+  _chosenDemo = demo;
+  if (room.snapshotsIn(InterimBundle::restrictedFolder(), &_files).empty()) {
+    [self startFromScratch];
+    return;
+  }
+  StartChoiceViewController* choice = [[StartChoiceViewController alloc] initWithRoom:room restricted:InterimBundle::restrictedFolder() files:&_files delegate:self];
+  [(UINavigationController*) self.window.rootViewController pushViewController:choice animated:YES];
+}
+
+- (void)startChoiceDidChooseScratch:(StartChoiceViewController*)choice {
+  [self startFromScratch];
+}
+
+- (void)startChoice:(StartChoiceViewController*)choice didOpen:(const RoomSnapshot&)opened of:(const NamedSnapshot&)snapshot {
+  [self start:StartFromSnapshot(opened) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenDemo, snapshot)];
+}
+
+- (void)startFromScratch {
+  [self start:StartFromScratch(InterimBundle::restrictedFolder()) help:HelpPage(_helpFolder.get()).of(*_chosenRoom, _chosenDemo)];
+}
+
+- (void)start:(const RoomStart&)start help:(const std::string&)help {
+  _interim                       = std::make_shared<Interim_iOS>(InterimBundle::promFolder(), *_chosenRoom, start, RoomThreads::LANES);
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
                                                                      printTrayView:_interim->printTrayView() input:[self input]];
   _alto.delegate                 = self;
-  [self showTheHelpOf:room demo:demo];
+  [self showHelp:help];
   self.window.rootViewController = _alto;
   _pointerMouse                  = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:[self pointer]];
   [self showTheRoom];
@@ -109,10 +141,9 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
 
-- (void)showTheHelpOf:(const Room&)room demo:(const std::string&)demo {
-  const RunFolderFiles help(InterimBundle::helpFolder());
-  HelpView*            helpView = [[HelpView alloc] initWithPage:HelpPage(&help).of(room, demo) folder:InterimBundle::helpFolder()];
-  helpView.delegate             = self;
+- (void)showHelp:(const std::string&)page {
+  HelpView* helpView = [[HelpView alloc] initWithPage:page folder:InterimBundle::helpFolder()];
+  helpView.delegate  = self;
   [_alto showHelpView:helpView];
 }
 

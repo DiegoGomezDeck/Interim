@@ -15,6 +15,7 @@
 #include "room/FocusableMachine.hpp"
 #include "room/RoomLock.hpp"
 #include "room/SteppedMachine.hpp"
+#include "running/RoomStart.hpp"
 #include "running/RunSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/MillisClock.hpp"
@@ -56,7 +57,7 @@ private:
   static void onTheMainThread(dispatch_block_t show);
 
 public:
-  InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const std::string& restricted, MillisClock* clock, RoomLock* lock);
+  InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock);
 
   InterimMachine_iOS(const InterimMachine_iOS&) = delete;
 

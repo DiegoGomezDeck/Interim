@@ -17,14 +17,14 @@
 
 static const int ANY_FREE_PORT = 0;
 
-InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const std::string& restricted, MillisClock* clock, RoomLock* lock) :
+InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const RoomStart& start, MillisClock* clock, RoomLock* lock) :
   _run(room.machine(machine).run()),
   _label(room.machine(machine).label()),
   _clock(clock),
   _proms(promFolder),
   _peerCable(peerCableFor(_run, &_peerCableLog)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
-  _runSession(_run, &_proms, restricted, this),
+  _runSession(start.sessionOf(room, machine, &_proms, this)),
   _screenView([[AltoScreenView alloc] initWithScreen:_runSession.session()->screen()]),
   _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:_label.c_str()] run:_run]),
   _printTrayView(printTrayViewFor(_run)),
