@@ -149,6 +149,20 @@ public:
            std::all_of(_contents.begin(), _contents.end(), [](const SnapshotEntries& content) { return content.hasEveryNameOnce(); });
   }
 
+  std::vector<std::string> paths() const {
+    std::vector<std::string> paths;
+    for (size_t index = 0; index < _names.size(); index++) {
+      const std::vector<std::string> inside = _contents[index].paths();
+      if (inside.empty()) {
+        paths.push_back(_names[index]);
+      }
+      for (const std::string& path : inside) {
+        paths.push_back(_names[index] + "/" + path);
+      }
+    }
+    return paths;
+  }
+
   void add(const std::string& name, const SnapshotEntries& content) {
     _names.push_back(name);
     _contents.push_back(content);
