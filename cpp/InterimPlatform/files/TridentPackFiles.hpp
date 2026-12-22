@@ -17,6 +17,8 @@ private:
 public:
   explicit TridentPackFiles(const std::vector<std::string>& sources);
 
+  static PackGeometry geometryOf(const std::string& source);
+
   int drives() const;
 
   TridentPackFile* pack(int drive) const;

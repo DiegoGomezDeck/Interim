@@ -27,8 +27,6 @@ private:
   std::vector<unsigned char>              _headersAndLabels;
   std::vector<std::vector<unsigned char>> _data;
 
-  static PackGeometry geometryOf(const std::string& path);
-
   static bool endsWith(const std::string& path, const std::string& extension);
 
   static int recordOffset(DiskRecord record);
@@ -55,6 +53,8 @@ public:
   explicit TridentPackFile(const PackGeometry& geometry);
 
   TridentPackFile(const PackGeometry& geometry, ByteSource* image, const std::string& name);
+
+  static PackGeometry geometryOf(const std::string& path);
 
   static size_t imageBytes(const PackGeometry& geometry);
 
