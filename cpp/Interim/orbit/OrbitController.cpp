@@ -31,7 +31,6 @@ OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups,
   _height(0),
   _dbc(0),
   _width(0),
-  _firstFontWord(false),
   _characterX(0),
   _characterY(0),
   _bitsMerged(0)
@@ -137,18 +136,16 @@ void OrbitController::height(unsigned short word) {
 }
 
 void OrbitController::dbcWidthSet(unsigned short word) {
-  _dbc           = word >> DBC_SHIFT;
-  _width         = word & TWELVE_BITS;
-  _iacs          = true;
-  _firstFontWord = true;
-  _characterX    = _x;
-  _characterY    = _y;
-  _bitsMerged    = 0;
+  _dbc        = word >> DBC_SHIFT;
+  _width      = word & TWELVE_BITS;
+  _iacs       = true;
+  _characterX = _x;
+  _characterY = _y;
+  _bitsMerged = 0;
 }
 
 void OrbitController::fontData(unsigned short word) {
-  int bit = BandBuffer::WORD_BITS - 1 - (_firstFontWord ? _dbc : 0);
-  _firstFontWord = false;
+  int bit = BandBuffer::WORD_BITS - 1 - fontBit() % BandBuffer::WORD_BITS;
   while (_iacs && bit >= 0) {
     merge(((word >> bit) & 1) != 0);
     bit--;
@@ -231,12 +228,16 @@ void OrbitController::switchBuffers() {
   updateWakeup();
 }
 
+int OrbitController::fontBit() const {
+  return _dbc + _bitsMerged;
+}
+
 unsigned short OrbitController::deltaWC() const {
-  return Word16::fromInt((_dbc + _bitsMerged) / BandBuffer::WORD_BITS);
+  return Word16::fromInt(fontBit() / BandBuffer::WORD_BITS);
 }
 
 unsigned short OrbitController::dbcWidthRead() const {
-  return Word16::fromInt(((_dbc + _bitsMerged) % BandBuffer::WORD_BITS) << DBC_SHIFT | (_width & TWELVE_BITS));
+  return Word16::fromInt((fontBit() % BandBuffer::WORD_BITS) << DBC_SHIFT | (_width & TWELVE_BITS));
 }
 
 void OrbitController::registerEvents() {
@@ -273,7 +274,6 @@ void OrbitController::saveTo(SnapshotWriter* writer) const {
   writer->writeInt("height", _height);
   writer->writeInt("DBC", _dbc);
   writer->writeInt("width", _width);
-  writer->writeBool("firstFontWord", _firstFontWord);
   writer->writeInt("characterX", _characterX);
   writer->writeInt("characterY", _characterY);
   writer->writeInt("bitsMerged", _bitsMerged);
@@ -304,15 +304,14 @@ void OrbitController::restoreFrom(SnapshotReader* reader) {
     _ink[x] = reader->nextWord(_ink[x]);
   }
   reader->closeBlock();
-  _x             = reader->readInt("x", _x);
-  _y             = reader->readInt("y", _y);
-  _height        = reader->readInt("height", _height);
-  _dbc           = reader->readInt("DBC", _dbc);
-  _width         = reader->readInt("width", _width);
-  _firstFontWord = reader->readBool("firstFontWord", _firstFontWord);
-  _characterX    = reader->readInt("characterX", _characterX);
-  _characterY    = reader->readInt("characterY", _characterY);
-  _bitsMerged    = reader->readInt("bitsMerged", _bitsMerged);
+  _x          = reader->readInt("x", _x);
+  _y          = reader->readInt("y", _y);
+  _height     = reader->readInt("height", _height);
+  _dbc        = reader->readInt("DBC", _dbc);
+  _width      = reader->readInt("width", _width);
+  _characterX = reader->readInt("characterX", _characterX);
+  _characterY = reader->readInt("characterY", _characterY);
+  _bitsMerged = reader->readInt("bitsMerged", _bitsMerged);
   _refreshTimer.connect(this);
 }
 

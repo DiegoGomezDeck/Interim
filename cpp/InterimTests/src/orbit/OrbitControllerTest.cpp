@@ -7,6 +7,7 @@
 #include "orbit/NoROSAdapter.hpp"
 #include "orbit/OrbitController.hpp"
 #include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotEntries.hpp"
 #include "timing/Scheduler.hpp"
 
 #include <stddef.h>
@@ -597,4 +598,25 @@ TEST_CASE("OrbitController restored from a snapshot with its Scheduler and wakeu
   CHECK(restored.orbit.refresh());
   CHECK(restored.wakeups.hasWakeup(Task::ORBIT));
   CHECK(SnapshotCopy::savesTheSame(saved, restored));
+}
+
+TEST_CASE("OrbitController restored from a snapshot between OrbitDBCWidthSet and the first font word starts that word at DBC, as DBC and the count of bits merged tell the bit under way: the snapshot has no flag for the first word (Orbit guide 1.4 Fonts)") {
+  const unsigned short minusHeight4 = 007774;
+  const unsigned short x2y100       = 020144;
+  const unsigned short dbc5Width5   = 050004;
+  const unsigned short word5On      = 03777;
+  OrbitRig             saved;
+  OrbitRig             restored;
+  saved.orbit.control(RESET);
+  inkAllOnes(saved.orbit);
+  saved.orbit.height(minusHeight4);
+  saved.orbit.xy(x2y100);
+  saved.orbit.dbcWidthSet(dbc5Width5);
+  SnapshotCopy::copy(saved, &restored);
+  CHECK_THROWS_AS(SnapshotEntries::savedBy(saved.orbit).at("firstFontWord"), std::logic_error);
+  saved.orbit.fontData(word5On);
+  restored.orbit.fontData(word5On);
+  CHECK(restored.orbit.deltaWC() == 1);
+  CHECK(SnapshotCopy::savesTheSame(saved, restored));
+  CHECK(nextBand(restored.orbit) == nextBand(saved.orbit));
 }

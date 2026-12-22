@@ -61,7 +61,6 @@ private:
   int                    _height;
   int                    _dbc;
   int                    _width;
-  bool                   _firstFontWord;
   int                    _characterX;
   int                    _characterY;
   int                    _bitsMerged;
@@ -75,6 +74,8 @@ private:
   void merge(bool sourceBit);
 
   bool inkBit(int x, int y) const;
+
+  int fontBit() const;
 
   void updateWakeup();
 
