@@ -1,0 +1,26 @@
+run 60000000
+type 0 SetTime/mz\r
+run 30000000
+type 0 22-Dec-84 12:00\r
+run 15000000
+type 0 -1\r
+run 60000000
+type 0 tfu certify 1\r
+run 60000000
+type 0 ok
+run 4300000000
+type 0 IFS/C\r
+run 60000000
+type 0 y
+run 15000000
+type 0 1\r
+run 10000000
+type 0 0\r
+run 10000000
+type 0 Ivy\r
+run 10000000
+type 0 \r
+run 10000000
+type 0 y
+run 2200000000
+save 0 disks/trident/ivy.dsk300

@@ -33,6 +33,10 @@ altoRunLinkCommand() {
    grep -e ' -o [^ ]*/build/InterimTools/alto-run *$' "${FAKES}/plan" || true
 }
 
+roomOperatorLinkCommand() {
+   grep -e ' -o [^ ]*/build/InterimTools/room-operator *$' "${FAKES}/plan" || true
+}
+
 assertEquals() {
    local expected="$1" actual="$2" test="$3"
    if [ "${actual}" == "${expected}" ]; then
@@ -78,5 +82,9 @@ assertEquals "1" "$(compiles InterimPlatform/network/UDPEncapsulation.cpp)" \
    "alto-run compiles the UDP cable"
 assertEquals "0" "$(compileCommands | grep -c -v -e '-O2' || true)" \
    "alto-run compiles optimized"
+assertEquals "1" "$(roomOperatorLinkCommand | wc -l | tr -d ' ')" \
+   "the tools link room-operator into build/InterimTools"
+assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'running/RoomOperator.o' || true)" \
+   "room-operator links the platform's command"
 
 [ "${FAILURES}" -eq 0 ]
