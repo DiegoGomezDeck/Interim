@@ -20,6 +20,8 @@ public:
 
   static int of(const std::string& text);
 
+  static std::string textOf(int address);
+
   static std::string complaintAbout(const std::string& said);
 
 };

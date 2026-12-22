@@ -28,3 +28,9 @@ TEST_CASE("HostAddress refuses what is not octal, longer than three digits, or k
 TEST_CASE("HostAddress says what it reads, in the words RunJSON refuses a hostAddress with") {
   CHECK(HostAddress::complaintAbout("\"400\"") == "\"400\": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"");
 }
+
+TEST_CASE("HostAddress writes a host address in the octal digits it reads, with no leading zero") {
+  CHECK(HostAddress::textOf(01) == "1");
+  CHECK(HostAddress::textOf(042) == "42");
+  CHECK(HostAddress::textOf(0375) == "375");
+}
