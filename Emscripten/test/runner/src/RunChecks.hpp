@@ -28,7 +28,6 @@ private:
   static const std::string           PRINTER_PANEL;
   static const std::string           PRINTED_PAGE;
   static const std::string           PACK_FILES_IN_THE_WASM;
-  static const size_t                T80_IMAGE_BYTES = 76063950;
 
   const BrowserTests& _tests;
   const Resources     _resources;

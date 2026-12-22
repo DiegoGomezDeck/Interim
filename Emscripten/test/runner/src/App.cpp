@@ -2,6 +2,7 @@
 
 #include "AltoKeyboard.hpp"
 #include "Base64.hpp"
+#include "Gzip.hpp"
 #include "Waiting.hpp"
 
 #include <fstream>
@@ -206,6 +207,10 @@ App::InitScripts App::recordingCompiledFunctions(const InitScripts& initScripts)
 
 std::shared_ptr<Route> App::servedRun(const JSON& run) {
   return Route::fulfill(200, "application/json", run.stringify());
+}
+
+std::shared_ptr<Route> App::servedT80Image() {
+  return Route::fulfill(200, "application/gzip", Gzip::of(std::string(T80_IMAGE_BYTES, '\0')));
 }
 
 std::vector<std::string> App::requestsWhere(const std::function<bool(const std::string& request)>& wanted) const {

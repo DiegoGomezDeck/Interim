@@ -48,6 +48,7 @@ private:
   static const std::string SHOWN_RATIO;
   static const std::string MONOSPACE;
   static const int         BANNER_WAIT_MILLIS = 2000;
+  static const size_t      T80_IMAGE_BYTES    = 76063950;
   static const int         SCREEN_CORNER_ROWS = 4;
 
   std::unique_ptr<Page> _page;
@@ -108,6 +109,8 @@ public:
   static bool endsWith(const std::string& text, const std::string& end);
 
   static std::shared_ptr<Route> servedRun(const JSON& run);
+
+  static std::shared_ptr<Route> servedT80Image();
 
 };
 

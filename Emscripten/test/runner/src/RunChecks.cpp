@@ -1,6 +1,5 @@
 #include "RunChecks.hpp"
 
-#include "Gzip.hpp"
 #include "Route.hpp"
 
 #include <algorithm>
@@ -358,7 +357,7 @@ void RunChecks::testAppConnectsATridentBoardForARunWithTridentDrives(Report& rep
   if (App::skipsWithoutXMSMALL(report, _resources, "connects a Trident board for a run that names Trident drives")) {
     return;
   }
-  const App         app(_tests, "?run=runs/trident.json", { { "**/runs/trident.json", App::servedRun(tridentRun()) }, { "**/restricted/disks/trident/test.dsk80.gz", Route::fulfill(200, "application/gzip", Gzip::of(std::string(T80_IMAGE_BYTES, '\0'))) } });
+  const App         app(_tests, "?run=runs/trident.json", { { "**/runs/trident.json", App::servedRun(tridentRun()) }, { "**/restricted/disks/trident/test.dsk80.gz", App::servedT80Image() } });
   const std::string status = app.statusOnceSettled();
   const auto        packs  = app.requestsWhere([](const std::string& request) { return request.find("/disks/trident/") != std::string::npos; });
   JSON              got    = JSON::object({ { "status", status } });
