@@ -67,7 +67,7 @@ void WebKitChecks::checkInWebKit(Report& report, const WebDriverSession& webKit,
     report.log("SKIP webkit: " + page.name + " boots xmsmall.dsk (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
   }
   const JSON errors = evaluate(webKit, "window.interimErrors");
-  report.check("webkit: no page errors in " + page.name, errors.size() == 0, errors.stringify());
+  report.check("webkit: no page errors in " + page.name, errors == JSON::array({}), errors.stringify());
   const JSON compiled = evaluate(webKit, "window.interimCompiled");
-  report.check("webkit: " + page.name + " compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files", compiled.size() == 0, compiled.stringify());
+  report.check("webkit: " + page.name + " compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files", compiled == JSON::array({}), compiled.stringify());
 }
