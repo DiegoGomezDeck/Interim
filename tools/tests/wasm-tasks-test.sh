@@ -9,6 +9,7 @@ RECORDED_COMMANDS="${FAKES}/commands"
 FAILURES=0
 
 trap 'rm -rf "${FAKES}"' EXIT
+unset INTERIM_CONCURRENT_CHECKS
 
 installRecordingCommand() {
    local name="$1"
@@ -89,6 +90,10 @@ assertEquals "3" "$(grep -c "" "${RECORDED_COMMANDS}")" \
 CONTAINER_RUNTIME=docker runTask testWasm debug
 assertRecordedLineContains 1 "MODE=debug tests" "testWasm debug builds the debug mode"
 assertRecordedLineContains 3 "runBrowserTests debug" "testWasm debug runs the native browser tests on the debug build"
+
+INTERIM_CONCURRENT_CHECKS=6 CONTAINER_RUNTIME=docker runTask testWasm
+assertRecordedLine 3 "docker run --rm -v ${ROOT}:/src:ro -v ${ROOT}/build:/src/build -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container -e INTERIM_CONCURRENT_CHECKS=6 -w /src interim-browser-tests bash -c source tools/tasks.sh && runBrowserTests release" \
+   "testWasm passes INTERIM_CONCURRENT_CHECKS, when it is set, to the browser tests in the container"
 
 installRecordingCommand make
 

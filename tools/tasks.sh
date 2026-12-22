@@ -229,6 +229,7 @@ runBrowserTestsInContainer() {
          -v "${ROOT}":/src:ro \
          -v "${ROOT}/build":/src/build \
          -e BROWSER_TESTS_BUILD=/src/build/InterimBrowserTests/container \
+         ${INTERIM_CONCURRENT_CHECKS:+-e "INTERIM_CONCURRENT_CHECKS=${INTERIM_CONCURRENT_CHECKS}"} \
          -w /src \
          "${BROWSER_TESTS_IMAGE}" \
          bash -c "source tools/tasks.sh && runBrowserTests $1"
