@@ -19,16 +19,27 @@ LONG_ACCEPTANCE_SUITE="acceptance-long"
 BENCHMARK_CYCLES="60M"
 
 runToolsTests() {
-   local test run=0 failed=0 failedTests=""
-   for test in "${ROOT}"/tools/tests/*-test.sh; do
-      run=$((run + 1))
-      if ! "${test}"; then
-         failed=$((failed + 1))
-         failedTests="${failedTests} ${test##*/}"
-      fi
-   done
-   echo "tools tests: ${run} run, ${failed} failed${failedTests:+:${failedTests}}"
+   local results passed failed failedTests
+   results="$(mktemp -d)"
+   export -f runToolsTest recordResult
+   printf '%s\0' "${ROOT}"/tools/tests/*-test.sh \
+      | xargs -0 -n 1 -P "$(processorCount)" bash -c 'runToolsTest "$@"' runToolsTest "${results}"
+   showFailedOutputs "${results}"
+   passed="$(countResults "${results}" passed)"
+   failed="$(countResults "${results}" failed)"
+   failedTests="$(failedNames "${results}")"
+   rm -r "${results}"
+   echo "tools tests: $((passed + failed)) run, ${failed} failed${failedTests:+: ${failedTests}}"
    [ "${failed}" -eq 0 ]
+}
+
+runToolsTest() {
+   local results="$1" test="$2"
+   recordResult "${results}" "${test##*/}" "${test}"
+}
+
+failedNames() {
+   find "$1" -name '*.failed' -exec cat {} + | sort | tr '\n' ' ' | sed -e 's/ $//'
 }
 
 runTests() {
