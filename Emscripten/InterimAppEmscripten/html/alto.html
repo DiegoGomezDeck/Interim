@@ -204,6 +204,7 @@
     </div>
 
     <script src="mouse-buttons.js"></script>
+    <script src="run-commands.js"></script>
     <script>
       var PROM_FOLDER        = "/proms";
       var RESTRICTED         = "restricted/";
@@ -336,43 +337,12 @@
         document.getElementById("altoScreenshot").disabled = !running;
       }
 
-      function showCommands(running) {
-        document.getElementById("altoTypeCommand").disabled = !running;
-      }
-
-      function chosenCommand() {
-        return chosenRun.commands[document.getElementById("altoCommand").selectedIndex] || chosenRun.commands[0];
-      }
-
-      function showChosenCommand() {
-        Module.showMarkedText(document.getElementById("altoTypeCommand"), "Type `" + chosenCommand().text + "`");
-      }
-
-      function commandOption(command) {
-        var option         = document.createElement("option");
-        option.textContent = command.label;
-        return option;
-      }
-
-      function useCommands(commands) {
-        var label  = document.getElementById("altoCommandLabel");
-        var select = document.getElementById("altoCommand");
-        document.getElementById("altoCommands").hidden = commands.length === 0;
-        label.hidden      = commands.length !== 1;
-        label.textContent = commands.length === 1 ? commands[0].label : "";
-        select.hidden     = commands.length < 2;
-        select.replaceChildren.apply(select, commands.map(commandOption));
-        if (commands.length > 0) {
-          showChosenCommand();
-        }
-      }
-
       function giveTheAltoTheKeyboard() {
         document.getElementById("altoScreen").focus({ preventScroll: true });
       }
 
-      function typeTheChosenCommand() {
-        Module.typeOnAlto(chosenCommand().typed);
+      function typeOnTheAlto(typed) {
+        Module.typeOnAlto(typed);
         giveTheAltoTheKeyboard();
       }
 
@@ -386,7 +356,7 @@
         showStatus(failure === "" ? "Running." + drivesText(packs) + tridentsText(chosenRun.tridents) + blankScreenText(packs) + localPackText(packs) + localRunText() : "Not started: " + failure);
         showDownloads(failure === "" ? packs : []);
         showScreenshot(failure === "");
-        showCommands(failure === "");
+        commands.enable(failure === "");
         giveTheAltoTheKeyboard();
       }
 
@@ -487,7 +457,7 @@
         var names   = packSources.filter(function(source) { return !source.local; }).map(function(source) { return source.name; }).filter(Boolean).concat(fetchedTridents(chosenRun.tridents));
         showDownloads([]);
         showScreenshot(false);
-        showCommands(false);
+        commands.enable(false);
         showStatus("Fetching " + ["the PROMs"].concat(names).join(", ") + " ...");
         fetchPROMs(chosenRun.system)
           .then(function(proms) { return Promise.all([loadPacks(packSources), loadTridents(chosenRun.tridents)]).then(function(loaded) { if (latest()) { start(proms, loaded[0], loaded[1]); } }); })
@@ -690,7 +660,7 @@
         document.getElementById("altoRunSystem").textContent   = ", " + run.system + ", " + run.controlRAM + " control RAM";
         Module.showMarkedText(document.getElementById("altoDescription"), run.description);
         Module.showMarkedText(document.getElementById("altoHelp"), run.help);
-        useCommands(run.commands);
+        commands.use(run.commands);
         showPrinter(run);
         packSources = [run.drive0, run.drive1].map(serverPack);
         DRIVES.forEach(showDrive);
@@ -739,6 +709,7 @@
 
       var PARAMETERS   = new URLSearchParams(location.search);
       var chosenRun    = null;
+      var commands     = RunCommands("alto", typeOnTheAlto);
       var packSources  = DRIVES.map(function() { return serverPack(null); });
       var runningPacks = [];
       var boots        = 0;
@@ -794,8 +765,6 @@
       focusAndLockThePointerOnClick(document.getElementById("altoScreen"));
       document.getElementById("altoScreen").addEventListener("touchstart", giveTheAltoTheKeyboard);
       document.getElementById("altoScreenshot").addEventListener("click", downloadScreenshot);
-      document.getElementById("altoCommand").addEventListener("change", showChosenCommand);
-      document.getElementById("altoTypeCommand").addEventListener("click", typeTheChosenCommand);
       document.getElementById("altoPrinterPDF").addEventListener("click", downloadPagesPDF);
     </script>
     <script src="InterimAppEmscripten.js"></script>
