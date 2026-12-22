@@ -1,5 +1,6 @@
 #include "RunObject_Emscripten.hpp"
 
+#include "BackgroundColor.hpp"
 #include "BlankTridentPack.hpp"
 #include "RunJSON.hpp"
 
@@ -38,6 +39,8 @@ val RunObject_Emscripten::of(const Run& run) {
   object.set("featured", run.featured());
   object.set("printsOnDover", run.printsOnDover());
   object.set("backgroundColor", run.backgroundColor());
+  object.set("hasBackgroundColor", run.hasBackgroundColor());
+  object.set("onLightBackground", BackgroundColor(run.backgroundColor()).isLight());
   object.set("tridents", tridentsOf(run.tridents()));
   object.set("commands", commandsOf(run.commands()));
   return object;

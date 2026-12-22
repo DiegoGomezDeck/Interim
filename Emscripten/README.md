@@ -238,7 +238,8 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
 - `backgroundColor`: optional, the color of the page around the run's Alto, as `"#24483e"`: a # and six hexadecimal digits,
   red, green and blue. Black when absent. Any other value is a problem, which `alto.html` and the iOS app say as for the
   other fields: `the run runs/x.json says backgroundColor "green": it is a color written "#rrggbb", in hexadecimal`.
-  A room does not show the colors of its runs.
+  The launcher paints the run's card with it, its texts dark on a light color (`BackgroundColor::isLight`); a run in
+  black, said or not, keeps the plain card. A room does not show the colors of its runs.
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
 - `trident0` ... `trident7`: optional, the packs of the Trident drives: a `.dsk80` (T-80) or `.dsk300` (T-300) image

@@ -26,6 +26,7 @@
       .cards h2 a { color: var(--text); }
       .cards h2 a::after { content: ""; position: absolute; inset: 0; }
       .cards .description { color: var(--text); }
+      .cards .onLight h2 a, .cards .onLight .description { color: var(--background); }
       .cards .details { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
       .cards .details li { padding: 1px 8px; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: 12px; }
       #rooms { margin-bottom: 20px; }
@@ -120,7 +121,15 @@
         link.title      = description ? run.name + "\n" + description.textContent : run.name;
         body.append(details(run));
         card.append(thumbnail(saved.includes(run.screenshot) ? run.screenshot : null), body);
+        if (run.hasBackgroundColor) {
+          paint(card, run);
+        }
         return card;
+      }
+
+      function paint(card, run) {
+        card.style.backgroundColor = run.backgroundColor;
+        card.classList.toggle("onLight", run.onLightBackground);
       }
 
       function roomCard(room) {

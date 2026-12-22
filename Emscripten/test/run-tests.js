@@ -1119,6 +1119,34 @@ async function testLauncherShowsTheFeaturedRunsThenAll(report, browser, origin) 
   await context.close();
 }
 
+const COLORED_RUNS = {
+  'green.json': { name: 'Green', description: 'Dark, type `?`', backgroundColor: '#24483e', drive0: null },
+  'paper.json': { name: 'Paper', description: 'Light, type `?`', backgroundColor: '#f3ead2', drive0: null },
+  'plain.json': { name: 'Plain', description: 'No color, type `?`', drive0: null }
+};
+
+function cardColors() {
+  return Array.from(document.querySelectorAll('#runs > li')).map(card => ({
+    card: getComputedStyle(card).backgroundColor,
+    title: getComputedStyle(card.querySelector('h2 a')).color,
+    description: getComputedStyle(card.querySelector('.description')).color,
+    code: getComputedStyle(card.querySelector('.description code')).color
+  }));
+}
+
+async function testLauncherShowsTheBackgroundColorOfARunOnItsCard(report, browser, origin) {
+  const { context, page, log } = await openLauncherWithRuns(browser, origin, COLORED_RUNS);
+  const light  = 'rgb(230, 232, 235)';
+  const dark   = 'rgb(18, 20, 23)';
+  const colors = await page.evaluate(cardColors);
+  report.check('app: the launcher paints the card of a run with its backgroundColor, its texts dark on a light color and light on a dark one, its commands as always',
+        JSON.stringify(colors.slice(0, 2)) === JSON.stringify([{ card: 'rgb(36, 72, 62)', title: light, description: light, code: light }, { card: 'rgb(243, 234, 210)', title: dark, description: dark, code: light }]), JSON.stringify(colors));
+  report.check('app: the launcher leaves the card of a run with no backgroundColor as it was',
+        JSON.stringify(colors[2]) === JSON.stringify({ card: 'rgb(27, 30, 35)', title: light, description: light, code: light }), JSON.stringify(colors));
+  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
+  await context.close();
+}
+
 async function testLauncherShowsEveryRunWhenNoneIsFeatured(report, browser, origin) {
   const { context, page, log } = await openLauncherWithRuns(browser, origin, { 'games.json': { name: 'Games', drive0: null }, 'josh.json': { name: 'Josh', featured: false, drive0: null } });
   const shown = { names: await launcherNames(page), toggle: await runsToggle(page) };
@@ -3521,6 +3549,7 @@ function independentChecks(browser, origin, long) {
     report => testAppSaysWhatIsWrongWithARunFromTheUsersComputer(report, browser, origin),
     report => testAppSaysWhatIsWrongWithTheHostAddressOfARun(report, browser, origin),
     report => testAppShowsTheBackgroundColorOfARun(report, browser, origin),
+    report => testLauncherShowsTheBackgroundColorOfARunOnItsCard(report, browser, origin),
     report => testAppRefusesARunOnTheUDPCable(report, browser, origin),
     report => testAppStartsTheAltoWithItsWholeRun(report, browser, origin),
     report => testAppSaysWhatIsWrongWithARun(report, browser, origin),
