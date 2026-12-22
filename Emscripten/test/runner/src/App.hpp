@@ -38,7 +38,9 @@ private:
   std::unique_ptr<Page> _page;
 
 public:
-  App(const BrowserTests& tests, const std::string& query = XMSMALL_RUN, const Routes& routes = {}, const InitScripts& initScripts = {}, const Device& device = Device::window(1000, 1000));
+  static InitScripts recordingCompiledFunctions(const InitScripts& initScripts = {});
+
+  App(const BrowserTests& tests, const std::string& query = XMSMALL_RUN, const Routes& routes = {}, const InitScripts& initScripts = recordingCompiledFunctions(), const Device& device = Device::window(1000, 1000));
 
   Page& page() const;
 

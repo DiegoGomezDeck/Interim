@@ -24,7 +24,6 @@ App::App(const BrowserTests& tests, const std::string& query, const Routes& rout
   for (const auto& [glob, route] : routes) {
     _page->route(glob, route);
   }
-  _page->addInitScript(RECORD_COMPILED_FUNCTIONS);
   for (const auto& [script, argument] : initScripts) {
     _page->addInitScript(script, argument);
   }
@@ -117,6 +116,12 @@ void App::checkBanner(Report& report) const {
 
 void App::checkNoPageErrors(Report& report) const {
   report.check("app: no page errors", _page->errors().empty(), BrowserTests::json(_page->errors()));
+}
+
+App::InitScripts App::recordingCompiledFunctions(const InitScripts& initScripts) {
+  InitScripts recording = { { RECORD_COMPILED_FUNCTIONS, JSON() } };
+  recording.insert(recording.end(), initScripts.begin(), initScripts.end());
+  return recording;
 }
 
 std::shared_ptr<Route> App::servedRun(const JSON& run) {
