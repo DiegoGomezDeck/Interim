@@ -52,6 +52,12 @@ assertEquals "0" "$(emCommands | countMatching '(^| )-fexceptions( |$)')" \
 assertEquals "-sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100 -sMIN_SAFARI_VERSION=150200" \
    "$(linkCommands | grep -o -E -e '-sMIN_[A-Z]+_VERSION=[0-9]+' | sort -u | tr '\n' ' ' | sed 's/ $//')" \
    "tests links for Safari 15.2, Chrome 95 and Firefox 100, the first with WebAssembly exception handling"
+assertEquals "0" "$(emCommands | grep -v -E -e '(^| )-flto( |$)' | wc -l | tr -d ' ')" \
+   "release compiles and links the page, the browser test programs and the doctest suite with link-time optimization"
+
+planMake MODE=debug tests
+assertEquals "0" "$(emCommands | countMatching '(^| )-flto( |$)')" \
+   "debug never compiles or links with link-time optimization"
 
 make -n -B -s -C "${ROOT}/Emscripten" WASM_BUILD="${BUILD}" MODE=release app > "${FAKES}/plan" 2>&1
 assertPlanned "-o ${BUILD}/release/app/InterimAppEmscripten.js" \

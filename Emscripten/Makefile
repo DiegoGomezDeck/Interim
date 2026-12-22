@@ -23,7 +23,7 @@ include $(REPO_DIR)/cpp/common.mk
 BROWSER_FLAGS := -sMIN_SAFARI_VERSION=150200 -sMIN_CHROME_VERSION=95 -sMIN_FIREFOX_VERSION=100
 
 ifeq ($(MODE),release)
-  MODE_FLAGS := -O2
+  MODE_FLAGS := -O2 -flto
 else ifeq ($(MODE),debug)
   MODE_FLAGS := -O0 -g
 else
