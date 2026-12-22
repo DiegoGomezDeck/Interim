@@ -129,6 +129,12 @@ TEST_CASE("ScreenScaling centres the screen in the view it is given, wherever th
   CHECK(scaling.screenInView(PageRect(10, 20, 1000, 808), ALTO, PIXELS_PER_POINT) == PageRect(207, 20, 606, 808));
 }
 
+TEST_CASE("ScreenScaling keeps a screen as tall as its view inside it, though the screen's height comes out a hair taller") {
+  const AntialiasedScaling scaling;
+  const PageRect           thumbnail(668, 182, 166, 221);
+  CHECK(scaling.screenInView(thumbnail, ALTO, PIXELS_PER_POINT).minY() == doctest::Approx(182));
+}
+
 TEST_CASE("ScreenScaling centres the screen down its view on whole pixels") {
   const AntialiasedScaling scaling;
   CHECK(scaling.screenInView(PageRect(10, 20, 606, 1001.3), ALTO, PIXELS_PER_POINT).minY() == doctest::Approx(116.5));

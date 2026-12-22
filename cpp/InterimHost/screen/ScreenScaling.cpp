@@ -26,5 +26,5 @@ PageRect ScreenScaling::screenInView(const PageRect& view, const PageSize& alto,
 }
 
 double ScreenScaling::centringMargin(double room, double length, double pixelsPerPoint) {
-  return std::floor((room - length) / 2 * pixelsPerPoint) / pixelsPerPoint;
+  return std::floor((room - length) / 2 * pixelsPerPoint + WHOLE_PIXEL_TOLERANCE) / pixelsPerPoint;
 }
