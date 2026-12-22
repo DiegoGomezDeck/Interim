@@ -26,6 +26,7 @@ public at any time.
 | `restricted/contralto2/` | ROMs and disks bundled with ContrAlto 2 | the BSD-3 license covers ContrAlto's code, not the Xerox material it bundles |
 | `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
 | `restricted/screenshots/` | Saved by hand from the web host, one PNG per run | ours, but they show Xerox software: private use |
+| `restricted/backgrounds/` | Images prepared by hand for the runs and rooms whose JSON names them; the scripts download none | as each image's source states: private use |
 | `gpl/salto/` | SALTO simulator | GPL: reading only; no code from it goes into Interim |
 | `.cache/` | Clones, downloads, the `par` tool and intermediate packs | palo (`par`) is AGPL: built and run locally, never part of Interim |
 
@@ -49,7 +50,10 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 5. Builds packs from the CHM archive with `par`, each checked against a pinned sha256:
    - `tools/chm-copydisks`, `tools/chm-copydisk-pairs` and `tools/chm-two-drive-copydisks`: CopyDisk and BFS images
      turned into Diablo packs, with the orphan pages in `tools/chm-copydisk-orphan-pages` freed first;
-   - `tools/chm-boot-file-packs`: Diablo 44 packs with an OS and the CHM boot files;
+   - `tools/chm-boot-file-packs`: Diablo 44 packs, one per row: name, sha256, disk the OS comes from, and the files to add.
+     Each file is a path in `restricted/chm/`, or `disk.dsk:file` in a pack built above, or `file.zip:path` in a zip of
+     `restricted/`, or a path in `tools/`, whose `.txt` files get the line ends of the Alto (CR). `=name` after any of them
+     gives the file another name in the pack;
    - `tools/chm-14-sector-copydisks`: the files of 14-sector packs (D-machines emulating an Alto) copied to Diablo 44 packs.
 6. Places the disks (see below), downloading `tools/github-disks` (sha256) into `.cache/downloads/` first.
 7. Downloads `tools/bitsavers-documents` (sha1) into `.cache/downloads/` and copies them into `restricted/bitsavers/`.
