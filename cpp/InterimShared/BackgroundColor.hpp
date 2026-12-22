@@ -21,6 +21,8 @@ private:
 
   const std::string _text;
 
+  static bool isHexadecimal(const std::string& digits);
+
   int componentAt(int position) const;
 
 public:

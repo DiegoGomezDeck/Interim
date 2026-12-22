@@ -17,7 +17,11 @@ const int         BackgroundColor::LIGHTEST           = 255000;
 const std::string BackgroundColor::BLACK              = "#000000";
 
 bool BackgroundColor::isBackgroundColor(const std::string& text) {
-  return SharedConversions::toInt(text.size()) == LENGTH && text[0] == MARK && text.substr(1).find_first_not_of(HEXADECIMAL_DIGITS) == std::string::npos;
+  return SharedConversions::toInt(text.size()) == LENGTH && text[0] == MARK && isHexadecimal(text.substr(1));
+}
+
+bool BackgroundColor::isHexadecimal(const std::string& digits) {
+  return digits.find_first_not_of(HEXADECIMAL_DIGITS) == std::string::npos;
 }
 
 std::string BackgroundColor::complaintAbout(const std::string& said) {
@@ -46,5 +50,6 @@ bool BackgroundColor::isLight() const {
 }
 
 int BackgroundColor::componentAt(int position) const {
-  return std::stoi(_text.substr(SharedConversions::toIndex(position), DIGITS), NULL, RADIX);
+  const size_t start = SharedConversions::toIndex(position);
+  return std::stoi(_text.substr(start, DIGITS), NULL, RADIX);
 }
