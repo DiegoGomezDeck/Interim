@@ -482,6 +482,13 @@ changesAny() {
    return 1
 }
 
+updateJavaSdk() {
+   convertToJava \
+      && compileJava \
+      && commitRegeneratedJava "Regenerate the Java SDK" \
+      && git -C "${ROOT}" push
+}
+
 commitRegeneratedJava() {
    retryWhileIndexIsLocked git -C "${ROOT}" add java || return
    if git -C "${ROOT}" diff --cached --quiet -- java; then

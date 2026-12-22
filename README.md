@@ -96,6 +96,7 @@ Run from the repository root:
 | `./serve-wasm.sh [release\|debug] [port]` | Serves the page at `http://127.0.0.1:8000/` with the local `resources/restricted` |
 | `./convert.sh` | Converts the core to Java with Babel and formats it |
 | `./java-compile.sh` | Compiles the Java SDK with `-Xlint:all -Werror` |
+| `./update-java-sdk.sh` | Converts the core to Java with Babel, compiles it, commits the Java SDK if it changed and pushes |
 | `./format-java.sh [--check]` | Formats the handwritten Java with the project's Eclipse formatter |
 | `./apply-patches.sh tmp/<name>.mbox "<message>"` | Applies an mbox, runs only the checks its changes need, commits the regenerated Java SDK and pushes. When the resulting tree is one that already passed every check on this computer (recorded in `~/.cache/interim/verified-trees`), it only builds the wasm and pushes |
 | `./clean.sh` | Removes `build/` |
