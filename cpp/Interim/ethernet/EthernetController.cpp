@@ -177,7 +177,7 @@ unsigned short EthernetController::readInputFIFO() {
 void EthernetController::writeOutputFIFO(unsigned short word) {
   _fifo.load(word);
   if (isFIFOFullForOutput()) {
-    blockEther();
+    removeDataWakeup();
     startTransmitting();
   }
 }
@@ -189,7 +189,7 @@ void EthernetController::startOutput() {
 
 void EthernetController::endTransmission() {
   _endOfTransmission = true;
-  blockEther();
+  removeDataWakeup();
   startTransmitting();
 }
 
@@ -311,7 +311,7 @@ void EthernetController::etherRunning() {
 }
 
 void EthernetController::removeDataWakeup() {
-  if (!post() && !inputDataReady()) {
+  if (!post() && !_collision && !inputDataReady()) {
     blockEther();
   }
 }

@@ -451,6 +451,84 @@ TEST_CASE("EthernetController's input keeps the Ethernet task awake for the POST
   CHECK(wakeups.highestPriorityTask() == Task::ETHER);
 }
 
+TEST_CASE("EthernetController's output keeps the Ethernet task awake for a collision when EODFCT fills the FIFO again, which ends only the data wakeup, so the microcode comes back to EBFCT and backs off (manual 7.2; Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO((unsigned short) word);
+  }
+  transceiver.detectCollision();
+  controller.writeOutputFIFO(0);
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController keeps the Ethernet task awake for a collision when EEFCT disables further data wakeups (manual 7.3 EEFCT; Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO((unsigned short) word);
+  }
+  transceiver.detectCollision();
+  controller.endTransmission();
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController's output keeps the Ethernet task awake for the POST of an SIO's I/O command when EODFCT fills the FIFO again, which ends only the data wakeup (Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO((unsigned short) word);
+  }
+  controller.startf(1);
+  controller.writeOutputFIFO(0);
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController keeps the Ethernet task awake for the POST of an SIO's I/O command when EEFCT disables further data wakeups (manual 7.3 EEFCT; Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.startOutput();
+  for (int word = 0; word < FIFO_FULL_FOR_OUTPUT; word++) {
+    controller.writeOutputFIFO((unsigned short) word);
+  }
+  controller.startf(1);
+  controller.endTransmission();
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
+TEST_CASE("EthernetController keeps the Ethernet task awake for a collision when the task's running clears the countdown wakeup (manual 7.3 EWFCT; Ethernet schematic 216323E sheet 12: WAKEET = POST or DATA or COLL or OCDW)") {
+  Scheduler              scheduler;
+  PriorityEncoder        wakeups;
+  EthernetController     controller(&scheduler, &wakeups, HOST_ADDRESS);
+  EthernetTransceiverSpy transceiver(&scheduler);
+  controller.reset();
+  controller.connectTransceiver(&transceiver);
+  controller.enableCountdownWakeup();
+  transceiver.detectCollision();
+  controller.mrtWakeup();
+  controller.etherRunning();
+  CHECK(wakeups.highestPriorityTask() == Task::ETHER);
+}
+
 TEST_CASE("EthernetController's countdown wakeup, set by EWFCT, wakes the Ethernet task at the next MRT wakeup it observes, once: the wakeup is cleared when the task next runs (manual 7.2, 7.3 EWFCT; AltoIICode3.mu EOCDWT, EOCDW1)") {
   Scheduler          scheduler;
   PriorityEncoder    wakeups;
