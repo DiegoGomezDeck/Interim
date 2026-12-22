@@ -3,7 +3,7 @@
 #include "KeyValues.hpp"
 
 
-TEST_CASE("KeyValues gives the WebDriver key value of a key code, as Playwright's keyboard takes it") {
+TEST_CASE("KeyValues gives the WebDriver key value of a key code") {
   CHECK(KeyValues::of("KeyH") == "h");
   CHECK(KeyValues::of("Digit9") == "9");
   CHECK(KeyValues::of("Space") == " ");

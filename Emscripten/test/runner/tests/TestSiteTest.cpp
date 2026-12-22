@@ -70,7 +70,7 @@ TEST_CASE("TestSite serves alto.html as webkit.html, a script that records what 
   CHECK(page.find("<title>Interim</title>") != std::string::npos);
 }
 
-TEST_CASE("TestSite answers a request its routes match, the last one added first, as Playwright's routes do") {
+TEST_CASE("TestSite answers a request its routes match, the last one added first") {
   const Checkout checkout;
   TestSite       site(checkout.build.path(), checkout.resources.path());
   site.route("**/runs/*", Route::fulfill(200, "application/json", "{\"name\":\"Any\"}"));

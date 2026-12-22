@@ -3,7 +3,7 @@
 #include "Glob.hpp"
 
 
-TEST_CASE("Glob matches a URL as Playwright's routes do: ** any text, * any text within a path segment") {
+TEST_CASE("Glob matches a URL: ** any text, * any text within a path segment") {
   CHECK(Glob("**/ROM/AltoII/*").matches("http://127.0.0.1:4000/app/restricted/contralto2/ROM/AltoII/U55"));
   CHECK_FALSE(Glob("**/ROM/AltoII/*").matches("http://127.0.0.1:4000/app/restricted/contralto2/ROM/AltoII/more/U55"));
   CHECK(Glob("**/runs/games.json").matches("http://127.0.0.1:4000/app/runs/games.json"));
