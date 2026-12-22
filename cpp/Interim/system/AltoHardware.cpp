@@ -20,9 +20,7 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _dvtFunctions(&_displayController),
   _curtFunctions(&_displayController),
   _mrtFunctions(&_displayController),
-  _tridentController(&_scheduler, _processor.priorityEncoder()),
-  _tridentOutputFunctions(&_tridentController),
-  _tridentInputFunctions(&_tridentController),
+  _tridentBoard(&_scheduler, _processor.priorityEncoder()),
   _scanLineTiming(),
   _doverEngine(),
   _rosAdapter(&_doverEngine, &_scheduler, &_scanLineTiming),
@@ -33,7 +31,7 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
 {
   connectDevices();
   if (_boards.hasTrident()) {
-    connectTridentBoard();
+    _tridentBoard.connectTo(&_processor);
   }
   if (_boards.hasOrbit()) {
     connectOrbitBoard();
@@ -56,19 +54,12 @@ void AltoHardware::connectDevices() {
   _diskController.registerEvents();
   _ethernetController.registerEvents();
   _displayController.registerEvents();
-  _tridentController.registerEvents();
+  _tridentBoard.registerEvents();
   _orbitController.registerEvents();
   _rosAdapter.registerEvents();
   _diskController.reset();
   _ethernetController.reset();
   _displayController.reset();
-}
-
-void AltoHardware::connectTridentBoard() {
-  _processor.connectRAMRelated(Task::TRIDENT_OUTPUT, &_tridentOutputFunctions);
-  _processor.connectRAMRelated(Task::TRIDENT_INPUT, &_tridentInputFunctions);
-  _processor.connectSIOBoard(&_tridentController);
-  _tridentController.reset();
 }
 
 void AltoHardware::connectOrbitBoard() {
@@ -112,7 +103,7 @@ bool AltoHardware::hasOrbitBoard() const {
 }
 
 void AltoHardware::loadTridentPack(int drive, DiskPack* pack) {
-  _tridentController.loadPack(drive, pack);
+  _tridentBoard.loadPack(drive, pack);
 }
 
 void AltoHardware::connectPageSink(PageSink* pageSink) {
@@ -190,9 +181,7 @@ void AltoHardware::saveTo(SnapshotWriter* writer) const {
   writer->openSection("display");
   _displayController.saveTo(writer);
   writer->closeSection();
-  writer->openSection("Trident");
-  _tridentController.saveTo(writer);
-  writer->closeSection();
+  _tridentBoard.saveTo(writer);
   writer->openSection("Orbit");
   _orbitController.saveTo(writer);
   writer->closeSection();
@@ -220,9 +209,7 @@ void AltoHardware::restoreFrom(SnapshotReader* reader) {
   reader->openSection("display");
   _displayController.restoreFrom(reader);
   reader->closeSection();
-  reader->openSection("Trident");
-  _tridentController.restoreFrom(reader);
-  reader->closeSection();
+  _tridentBoard.restoreFrom(reader);
   reader->openSection("Orbit");
   _orbitController.restoreFrom(reader);
   reader->closeSection();

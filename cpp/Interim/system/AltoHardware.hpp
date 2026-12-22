@@ -41,11 +41,9 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "system/AltoBoards.hpp"
+#include "system/TridentBoard.hpp"
 #include "timing/CycleClock.hpp"
 #include "timing/Scheduler.hpp"
-#include "trident/TridentController.hpp"
-#include "trident/TridentInputFunctions.hpp"
-#include "trident/TridentOutputFunctions.hpp"
 
 #include <string>
 
@@ -68,9 +66,7 @@ private:
   DVTFunctions              _dvtFunctions;
   CURTFunctions             _curtFunctions;
   MRTFunctions              _mrtFunctions;
-  TridentController         _tridentController;
-  TridentOutputFunctions    _tridentOutputFunctions;
-  TridentInputFunctions     _tridentInputFunctions;
+  TridentBoard              _tridentBoard;
   ContrAltoScanLineTiming   _scanLineTiming;
   DoverEngine               _doverEngine;
   TTLROSAdapter             _rosAdapter;
@@ -80,8 +76,6 @@ private:
   const AltoBoards          _boards;
 
   void connectDevices();
-
-  void connectTridentBoard();
 
   void connectOrbitBoard();
 
