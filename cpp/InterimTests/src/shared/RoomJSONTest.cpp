@@ -80,6 +80,28 @@ TEST_CASE("RoomJSON refuses a backgroundColor that is not a color, naming the ro
                        "the room x.json says backgroundColor \"green\": it is a color written \"#rrggbb\", in hexadecimal", std::invalid_argument);
 }
 
+TEST_CASE("RoomJSON reads a run file, which says a drive0 and no machines, as a room of one Alto on that run") {
+  const Room room = RoomJSON::read("music.json", "{\"name\": \"Smalltalk-72 Music System\", \"description\": \"Plays\", \"help\": \"Type `music`\", \"screenshot\": \"screenshots/music.png\", "
+                                                 "\"system\": \"Alto I\", \"backgroundColor\": \"#f3ead2\", \"drive0\": \"contralto2/Disks/music.dsk\"}");
+  CHECK(room.name() == "Smalltalk-72 Music System");
+  CHECK(room.description() == "Plays");
+  CHECK(room.help().empty());
+  CHECK(room.screenshot() == "screenshots/music.png");
+  CHECK(room.background().color() == "#f3ead2");
+  REQUIRE(room.size() == 1);
+  CHECK(room.machine(0).label() == "Smalltalk-72 Music System");
+  CHECK_FALSE(room.machine(0).isOnTheRoomCable());
+  CHECK(room.machine(0).run().file() == "music.json");
+  CHECK(room.machine(0).run().help() == "Type `music`");
+  CHECK(room.machine(0).run().systemName() == "Alto I");
+  CHECK(room.machine(0).run().drive0() == "contralto2/Disks/music.dsk");
+}
+
+TEST_CASE("RoomJSON refuses what RunJSON refuses in a run file, in its words") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"drive0\": null, \"controlRAM\": \"2K\"}"),
+                       "the run x.json says controlRAM \"2K\": it is \"1K\" or \"3K\"", std::invalid_argument);
+}
+
 TEST_CASE("RoomJSON refuses a room that is not JSON, as RunJSON refuses a run") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": "),
                        "the room x.json is not JSON (expected a string, true, false, null or a list at character 14)", std::invalid_argument);

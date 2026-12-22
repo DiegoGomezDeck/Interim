@@ -16,9 +16,12 @@ private:
   static const std::string MACHINES;
   static const std::string LABEL;
   static const std::string HOST_ADDRESS;
+  static const std::string DRIVE_0;
   static const std::string LIST_OF_MACHINES;
 
   static FlatJSONObject objectOf(const std::string& file, const std::string& json);
+
+  static bool isARun(const FlatJSONObject& room);
 
   static std::vector<RoomMachine> machines(const std::string& file, const FlatJSONObject& room);
 

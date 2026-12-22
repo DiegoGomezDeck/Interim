@@ -13,10 +13,14 @@ const std::string RoomJSON::NONE             = "";
 const std::string RoomJSON::MACHINES         = "machines";
 const std::string RoomJSON::LABEL            = "label";
 const std::string RoomJSON::HOST_ADDRESS     = "hostAddress";
+const std::string RoomJSON::DRIVE_0          = "drive0";
 const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each a label and a run";
 
 Room RoomJSON::read(const std::string& file, const std::string& json) {
-  const FlatJSONObject           room   = objectOf(file, json);
+  const FlatJSONObject room = objectOf(file, json);
+  if (isARun(room)) {
+    return Room(RunJSON::read(file, json));
+  }
   const std::vector<RoomMachine> placed = machines(file, room);
   refuseSharedHostAddresses(file, placed);
   return Room(room.textOr("name", JSONFileName::nameOf(file)),
@@ -33,6 +37,10 @@ FlatJSONObject RoomJSON::objectOf(const std::string& file, const std::string& js
   catch (const std::invalid_argument& notJSON) {
     throw std::invalid_argument("the room " + file + " is not JSON (" + notJSON.what() + ")");
   }
+}
+
+bool RoomJSON::isARun(const FlatJSONObject& room) {
+  return room.has(DRIVE_0) && !room.has(MACHINES);
 }
 
 std::vector<RoomMachine> RoomJSON::machines(const std::string& file, const FlatJSONObject& room) {
