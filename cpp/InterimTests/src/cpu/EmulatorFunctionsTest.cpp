@@ -36,11 +36,6 @@ TEST_CASE("EmulatorFunctions names the emulator's task-specific F2s with their c
   CHECK((int) EmulatorFunctions::ACSOURCE == 016);
 }
 
-TEST_CASE("EmulatorFunctions names the emulator's task-specific bus sources, the S registers of the RAM board, with their codes of manual 8.4 and appendix A") {
-  CHECK((int) EmulatorFunctions::READ_SLOCATION == 3);
-  CHECK((int) EmulatorFunctions::LOAD_SLOCATION == 4);
-}
-
 TEST_CASE("EmulatorFunctions names the emulator's F1s of the SIO instruction with their codes of manual 3.4 and appendix A") {
   CHECK((int) EmulatorFunctions::RSNF   == 016);
   CHECK((int) EmulatorFunctions::STARTF == 017);
@@ -57,7 +52,7 @@ TEST_CASE("EmulatorFunctions ESRB<- selects the emulator's S register bank from 
   Registers            registers;
   registers.loadS(7, S5, word);
   functions.executeF1(EmulatorFunctions::ESRB, BANK_7);
-  CHECK(sRegisters.executeBS(Task::EMULATOR, sInstruction(EmulatorFunctions::READ_SLOCATION), &registers) == word);
+  CHECK(sRegisters.executeBS(Task::EMULATOR, sInstruction(SRegisterFunctions::READ_SLOCATION), &registers) == word);
 }
 
 TEST_CASE("EmulatorFunctions emulates ESRB<-") {

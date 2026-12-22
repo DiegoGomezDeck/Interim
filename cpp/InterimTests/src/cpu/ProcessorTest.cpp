@@ -865,7 +865,7 @@ TEST_CASE("Processor completes a software boot by resetting the emulator's S reg
   const unsigned short         bank0Word = 0111111;
   const unsigned short         bank7Word = 0177777;
   MicroInstructionMemoryFake   memory;
-  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), esrb));
+  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD), esrb));
   memory.store(esrb, withNext(microInstructionWord(r6, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), BOOTING));
   memory.store(BOOTING, withNext(STARTF_FROM_R5, AFTER_BOOTING));
   XMMainMemory mainMemory(&NO_DEVICES);
@@ -1956,7 +1956,7 @@ TEST_CASE("Processor _SLOCATION puts on the BUS the S register addressed by RSEL
   const int                  r5   = 5;
   const unsigned short       word = 0123456;
   MicroInstructionMemoryFake memory;
-  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadS(0, r5, word);
@@ -1968,7 +1968,7 @@ TEST_CASE("Processor _SLOCATION with RSELECT 0 puts M on the BUS instead of S re
   const unsigned short       m    = 0123456;
   const unsigned short       word = 0154321;
   MicroInstructionMemoryFake memory;
-  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP));
+  memory.store(EMULATOR_START, microInstructionWord(R0, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, LOAD, KEEP));
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadM(m);
@@ -1982,7 +1982,7 @@ TEST_CASE("Processor SLOCATION_ loads the S register addressed by RSELECT with t
   const unsigned short       m       = 0123456;
   const unsigned short       allOnes = 0177777;
   MicroInstructionMemoryFake memory;
-  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, EmulatorFunctions::LOAD_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(EMULATOR_START, microInstructionWord(r5, ALUFunction::BUS, SRegisterFunctions::LOAD_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory               mainMemory(&NO_DEVICES);
   Processor                  processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &ONE_K_RAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadM(m);
@@ -2282,7 +2282,7 @@ TEST_CASE("Processor in the 3K RAM configuration lets ESRB<- choose the emulator
   const unsigned short         word  = 0123456;
   MicroInstructionMemoryFake   memory;
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
-  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadR(r5, bank3);
@@ -2298,8 +2298,8 @@ TEST_CASE("Processor in the 3K RAM configuration lets SLOCATION_ load the S regi
   const unsigned short         m         = 0123456;
   const unsigned short         bank7Word = 0154321;
   MicroInstructionMemoryFake   memory;
-  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::LOAD_SLOCATION, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
-  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::LOAD_SLOCATION, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
+  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadM(m);
@@ -2317,8 +2317,8 @@ TEST_CASE("Processor in the 3K RAM configuration lets _SLOCATION read the S regi
   const unsigned short         bank3     = 06;
   const unsigned short         bank3Word = 0154321;
   MicroInstructionMemoryFake   memory;
-  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
-  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(EMULATOR_START, withNext(microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, LOAD), MI_100B));
+  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    processor(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   processor.loadableRegisters().loadS(0, s5, bank3);
@@ -2876,7 +2876,7 @@ TEST_CASE("Processor restored from a snapshot reads the S register bank its emul
   const unsigned short         word  = 0123456;
   MicroInstructionMemoryFake   memory;
   memory.store(EMULATOR_START, withNext(microInstructionWord(r5, ALUFunction::BUS, BusSource::READ_R, EmulatorFunctions::ESRB, SpecialFunction2::NONE, KEEP, KEEP), MI_100B));
-  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, EmulatorFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
+  memory.store(MI_100B, microInstructionWord(s5, ALUFunction::BUS, SRegisterFunctions::READ_SLOCATION, SpecialFunction1::NONE, SpecialFunction2::NONE, KEEP, LOAD));
   XMMainMemory mainMemory(&NO_DEVICES);
   Processor    saved(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
   Processor    restored(&memory, &NO_CONSTANTS, &mainMemory, &ALTO_II_XM, &threeKRAM, &NO_DISPATCH_PROM);
