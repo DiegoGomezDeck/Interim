@@ -8,7 +8,7 @@
 
 static const double   MILLIS_PER_SECOND      = 1000;
 static const double   SCREEN_GAP             = 8;
-static const double   SCREEN_CAPTION         = 0;
+static const double   SCREEN_CAPTION         = 20;
 static const int      LANE_FRAMES_PER_SECOND = 60;
 static const PageSize ALTO_SCREEN(606, 808);
 static const PageRect NO_PAGE(0, 0, 0, 0);
@@ -42,10 +42,9 @@ std::unique_ptr<RoomRunner_iOS> Interim_iOS::runnerOf(const Room& room, RoomThre
 std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, MillisClock* clock, RoomLock* lock, RoomLog_iOS* log) {
   std::vector<std::unique_ptr<InterimMachine_iOS>> machines;
   for (int machine = 0; machine < room.size(); machine++) {
-    const RoomMachine& planned     = room.machine(machine);
-    const double       startMillis = clock->nowMillis();
-    machines.push_back(std::make_unique<InterimMachine_iOS>(promFolder, planned.run(), restricted, clock, lock));
-    log->ready(planned.label(), clock->nowMillis() - startMillis);
+    const double startMillis = clock->nowMillis();
+    machines.push_back(std::make_unique<InterimMachine_iOS>(promFolder, room, machine, restricted, clock, lock));
+    log->ready(room.machine(machine).label(), clock->nowMillis() - startMillis);
   }
   return machines;
 }

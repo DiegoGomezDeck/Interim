@@ -7,6 +7,7 @@ class AltoScreen;
 @interface AltoScreenView : UIView <PlacedInPage>
 
 @property(nonatomic, readonly) CALayer* screenLayer;
+@property(nonatomic, readonly) CALayer* borderLayer;
 @property(nonatomic, readonly) CGFloat  altoPointsPerPoint;
 
 - (instancetype)initWithScreen:(const AltoScreen*)screen NS_DESIGNATED_INITIALIZER;
@@ -26,5 +27,7 @@ class AltoScreen;
 - (void)showPixelPerfect;
 
 - (void)showAntialiased;
+
+- (void)showBorder:(BOOL)shown;
 
 @end

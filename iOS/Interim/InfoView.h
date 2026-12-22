@@ -23,7 +23,9 @@ class Speed;
 @property(nonatomic, readonly) UITextView*      textView;
 @property(nonatomic, weak) id<InfoViewDelegate> delegate;
 
-- (instancetype)initWithRun:(const Run&)run NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithRun:(const Run&)run;
+
+- (instancetype)initWithLines:(const std::vector<InfoLine>&)lines NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

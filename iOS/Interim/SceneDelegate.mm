@@ -105,10 +105,12 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
 - (void)showTheRoom {
   NSMutableArray<AltoScreenView*>* screenViews = [NSMutableArray array];
+  NSMutableArray<NSString*>*       labels      = [NSMutableArray array];
   for (int machine = 0; machine < _interim->size(); machine++) {
     [screenViews addObject:_interim->machine(machine)->screenView()];
+    [labels addObject:[NSString stringWithUTF8String:_interim->machine(machine)->label().c_str()]];
   }
-  RoomScreensView* roomScreens = [[RoomScreensView alloc] initWithScreenViews:screenViews view:_interim->view()];
+  RoomScreensView* roomScreens = [[RoomScreensView alloc] initWithScreenViews:screenViews labels:labels view:_interim->view()];
   roomScreens.delegate         = self;
   [_alto showRoomScreens:roomScreens];
   [_pointerMouse followScreenView:nil pointer:_interim->pointer()];

@@ -17,7 +17,9 @@ class RoomView;
 
 @property(nonatomic, weak) id<RoomScreensViewDelegate> delegate;
 
-- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews view:(RoomView*)view NS_DESIGNATED_INITIALIZER;
+@property(nonatomic, readonly) NSArray<UILabel*>* captionLabels;
+
+- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels view:(RoomView*)view NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 

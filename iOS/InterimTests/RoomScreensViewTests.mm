@@ -16,7 +16,7 @@
 
 static const PageSize ALTO_SCREEN(606, 808);
 static const double   SCREEN_GAP    = 8;
-static const double   NO_CAPTION    = 0;
+static const double   CAPTION       = 20;
 static const CGRect   IPAD_11_PAGE  = { { 0, 0 }, { 1194, 834 } };
 static const CGRect   FREE_OF_PANEL = { { 40, 0 }, { 1154, 600 } };
 static const CGFloat  ROUNDING      = 0.01;
@@ -53,11 +53,11 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)setUp {
   _focus             = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_first, &_second }, &_speaker);
-  _roomView          = std::make_unique<RoomView>(_focus.get(), 2, PageRect(0, 0, 0, 0), ALTO_SCREEN, SCREEN_GAP, NO_CAPTION);
+  _roomView          = std::make_unique<RoomView>(_focus.get(), 2, PageRect(0, 0, 0, 0), ALTO_SCREEN, SCREEN_GAP, CAPTION);
   _firstScreen       = [[AltoScreenView alloc] initWithScreen:&_screen];
   _secondScreen      = [[AltoScreenView alloc] initWithScreen:&_screen];
   _recorder          = [[RoomScreensFocusRecorder alloc] init];
-  _view              = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] view:_roomView.get()];
+  _view              = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] labels:@[@"101 Alto II XM", @"102 Alto II XM"] view:_roomView.get()];
   _view.delegate     = _recorder;
   _view.frame        = IPAD_11_PAGE;
   [_view layoutIfNeeded];
@@ -75,6 +75,33 @@ static const CGFloat  ROUNDING      = 0.01;
 - (void)testPlacesEachScreenWhereTheRoomViewPutsItOnItsBounds {
   [self checkScreen:_firstScreen isAt:_roomView->frameOf(0)];
   [self checkScreen:_secondScreen isAt:_roomView->frameOf(1)];
+}
+
+- (void)testCaptionsEachScreenWithItsLabelWhereTheRoomViewPutsIt {
+  XCTAssertEqual(_view.captionLabels.count, (NSUInteger) 2);
+  XCTAssertEqualObjects(_view.captionLabels[0].text, @"101 Alto II XM");
+  XCTAssertEqualObjects(_view.captionLabels[1].text, @"102 Alto II XM");
+  XCTAssertEqual(_view.captionLabels[1].superview, _view);
+  XCTAssertTrue(CGRectEqualToRect(_view.captionLabels[1].frame, PageGeometry::cgRectOf(_roomView->captionOf(1))), @"%@", NSStringFromCGRect(_view.captionLabels[1].frame));
+}
+
+- (void)testKeepsTheCaptionsUnderTheScreensWhenTheFocusMoves {
+  [_view tapAt:[self middleOf:_secondScreen]];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(CGRectEqualToRect(_view.captionLabels[0].frame, PageGeometry::cgRectOf(_roomView->captionOf(0))));
+  XCTAssertTrue(CGRectEqualToRect(_view.captionLabels[1].frame, PageGeometry::cgRectOf(_roomView->captionOf(1))));
+}
+
+- (void)testBordersEveryScreenOfTheOverview {
+  XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 1);
+  XCTAssertEqual(_secondScreen.borderLayer.borderWidth, 1);
+}
+
+- (void)testBordersTheThumbnailsButNotTheFocusedScreen {
+  [_view tapAt:[self middleOf:_secondScreen]];
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_secondScreen.borderLayer.borderWidth, 0);
+  XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 1);
 }
 
 - (void)testTakesThePageFreeOfThePanels {

@@ -35,6 +35,10 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (instancetype)initWithRun:(const Run&)run {
+  return [self initWithLines:InfoText::of(run)];
+}
+
+- (instancetype)initWithLines:(const std::vector<InfoLine>&)lines {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _statusLabel   = [[UILabel alloc] initWithFrame:CGRectZero];
@@ -44,7 +48,7 @@ static NSString* stringOf(const std::string& text) {
     [self styleTheStatus];
     [self styleTheActivity];
     [self styleTheText];
-    _textView.attributedText = [self textOf:InfoText::of(run) activity:NO];
+    _textView.attributedText = [self textOf:lines activity:NO];
     [self showStatus];
     [self addSubview:_statusLabel];
     [self addSubview:_activityLabel];

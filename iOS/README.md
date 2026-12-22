@@ -119,6 +119,11 @@ Choosing a room starts every Alto in it, each with its own screen, placed by `Ro
 
 - A room of two or more starts in the overview: every Alto the same size, none focused, so the keyboard, the fingers,
   the iPad's pointer and the speaker go to none.
+- Each Alto shows the `label` its room gives it as a caption under its screen, in the overview, focused and as a
+  thumbnail (`RoomView::captionOf`, 20 pt). Every screen but the focused one has a thin gray border (1 pt,
+  `AltoScreenView`'s `borderLayer`).
+- The right panel of an Alto of a room shows first the room's name, description and help and the Alto's label, then
+  its run (`InfoText::of(room, machine)`); Type offers the commands the room gives the Alto, or else its run's.
 - A tap on an Alto focuses it: big, the others as live thumbnails in a strip, along the right of a page wider than
   tall, along the bottom of any other. A tap on a thumbnail moves the focus there. The fingers, the iPad's pointer, the
   keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow its screen, `RoomFocus` gives

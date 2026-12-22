@@ -446,6 +446,34 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqual(interim.machine(1)->run().file(), std::string("xmsmall.json"));
 }
 
+- (void)testOffersEachAltoOfTheTwoStationsTheCommandsItsRoomGivesIt {
+  const Room         room = twoStationsRoom();
+  SteppedInterim_iOS interim(twoStationsRoom());
+  for (int machine = 0; machine < room.size(); machine++) {
+    const std::vector<RunCommand>& given   = room.machine(machine).run().commands();
+    const std::vector<RunCommand>& offered = interim.machine(machine)->run().commands();
+    XCTAssertEqual(offered.size(), given.size());
+    for (size_t command = 0; command < given.size() && command < offered.size(); command++) {
+      XCTAssertEqual(offered[command].typed(), given[command].typed());
+    }
+  }
+}
+
+- (void)testKnowsTheLabelEachAltoHasInItsRoom {
+  const Room         room = twoStationsRoom();
+  SteppedInterim_iOS interim(twoStationsRoom());
+  XCTAssertEqual(interim.machine(0)->label(), room.machine(0).label());
+  XCTAssertEqual(interim.machine(1)->label(), room.machine(1).label());
+}
+
+- (void)testShowsTheHelpOfTheRoomAndTheLabelOfEachAltoInItsPanel {
+  const Room         room = twoStationsRoom();
+  SteppedInterim_iOS interim(twoStationsRoom());
+  NSString*          text = interim.machine(1)->panelInfoView().textView.text;
+  XCTAssertTrue([text containsString:[NSString stringWithUTF8String:room.machine(1).label().c_str()]], @"%@", text);
+  XCTAssertTrue([text containsString:[NSString stringWithUTF8String:room.help().substr(0, room.help().find('.')).c_str()]], @"%@", text);
+}
+
 - (void)testShowsTheOnlyAltoOfARunFocused {
   SteppedInterim_iOS interim(runWithNoPack());
   XCTAssertFalse(interim.view()->showsOverview());

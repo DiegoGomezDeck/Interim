@@ -10,6 +10,8 @@
 #include <cmath>
 #include <memory>
 
+static const CGFloat BORDER_WIDTH = 1;
+
 @implementation AltoScreenView {
   CGSize                           _size;
   std::unique_ptr<AltoScreenImage> _image;
@@ -28,7 +30,11 @@
     _screenLayer.bounds              = CGRectMake(0, 0, _size.width, _size.height);
     _screenLayer.magnificationFilter = kCAFilterNearest;
     _screenLayer.minificationFilter  = kCAFilterLinear;
+    _borderLayer                     = [CALayer layer];
+    _borderLayer.borderColor         = UIColor.grayColor.CGColor;
+    _borderLayer.borderWidth         = 0;
     [self.layer addSublayer:_screenLayer];
+    [self.layer addSublayer:_borderLayer];
   }
   return self;
 }
@@ -68,6 +74,12 @@
   [self placeAgain];
 }
 
+- (void)showBorder:(BOOL)shown {
+  [self withoutAnimation:^{
+    self.borderLayer.borderWidth = shown ? BORDER_WIDTH : 0;
+  }];
+}
+
 - (void)placeAgain {
   [self setNeedsLayout];
   [self.superview setNeedsLayout];
@@ -96,6 +108,7 @@
   const PageRect screen = _scaling->screenInView(PageGeometry::rectOf(self.bounds), alto, pixelsPerPoint);
   _screenLayer.affineTransform = CGAffineTransformMakeScale(_pointsPerAltoPoint, _pointsPerAltoPoint);
   _screenLayer.position        = CGPointMake(screen.midX(), screen.midY());
+  _borderLayer.frame           = CGRectInset(PageGeometry::cgRectOf(screen), -BORDER_WIDTH, -BORDER_WIDTH);
 }
 
 - (void)rasterizeScreenLayer:(BOOL)smooth at:(CGFloat)pixelsPerAltoPoint {

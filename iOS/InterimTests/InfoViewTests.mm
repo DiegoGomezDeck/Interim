@@ -60,6 +60,11 @@ static Run pinballRun() {
   XCTAssertTrue([_view.textView.text hasPrefix:@"Pinball\nAlto II XM, 1K control RAM\nBounce the ball off the bumpers.\n"], @"%@", _view.textView.text);
 }
 
+- (void)testShowsTheLinesItIsGiven {
+  InfoView* view = [[InfoView alloc] initWithLines:{ InfoLine(InfoStyle::NAME, { MarkedRun("Two stations", false) }), InfoLine(InfoStyle::NAME, { MarkedRun("101 Alto II XM", false) }) }];
+  XCTAssertEqualObjects(view.textView.text, @"Two stations\n101 Alto II XM");
+}
+
 - (void)testShowsTheCommandsOfTheHelpInAMonospacedFont {
   XCTAssertTrue([self isMonospacedAt:@"Bravo"]);
   XCTAssertFalse([self isMonospacedAt:@"Type"]);

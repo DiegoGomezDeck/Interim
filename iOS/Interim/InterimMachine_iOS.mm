@@ -7,6 +7,7 @@
 
 #include "activity/ActivityText.hpp"
 #include "panels/InfoLine.hpp"
+#include "panels/InfoText.hpp"
 #include "printing/PrintedPagesPDF.hpp"
 #include "session/PrintTray.hpp"
 
@@ -16,22 +17,23 @@
 
 static const int ANY_FREE_PORT = 0;
 
-InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, MillisClock* clock, RoomLock* lock) :
-  _run(run),
+InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const std::string& restricted, MillisClock* clock, RoomLock* lock) :
+  _run(room.machine(machine).run()),
+  _label(room.machine(machine).label()),
   _clock(clock),
   _proms(promFolder),
-  _peerCable(peerCableFor(run, &_peerCableLog)),
+  _peerCable(peerCableFor(_run, &_peerCableLog)),
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
-  _runSession(run, &_proms, restricted, this),
+  _runSession(_run, &_proms, restricted, this),
   _screenView([[AltoScreenView alloc] initWithScreen:_runSession.session()->screen()]),
-  _panelInfoView([[InfoView alloc] initWithRun:run]),
-  _printTrayView(printTrayViewFor(run)),
+  _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room, machine)]),
+  _printTrayView(printTrayViewFor(_run)),
   _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
 {
   if (_peerCable != nullptr) {
     _runSession.session()->plugIntoCable(_peerCable.get());
   }
-  if (run.printsOnDover()) {
+  if (_run.printsOnDover()) {
     providePrintedPDF(lock);
   }
 }
@@ -88,6 +90,10 @@ CycledMachine* InterimMachine_iOS::cycledMachine() {
 
 const Run& InterimMachine_iOS::run() const {
   return _run;
+}
+
+const std::string& InterimMachine_iOS::label() const {
+  return _label;
 }
 
 AltoScreenView* InterimMachine_iOS::screenView() const {
@@ -150,7 +156,7 @@ void InterimMachine_iOS::showFrame() {
 void InterimMachine_iOS::showSpeed(const Speed& speed) {
   InfoView*   view     = _panelInfoView;
   const Speed measured = speed;
-  _roomLog.ran(_run.name(), speed);
+  _roomLog.ran(_label, speed);
   onTheMainThread(^{
     [view showSpeed:measured];
   });

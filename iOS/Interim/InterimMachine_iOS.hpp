@@ -3,6 +3,7 @@
 
 #include "BonjourPeers_iOS.hpp"
 #include "PeerCableLog_iOS.hpp"
+#include "Room.hpp"
 #include "RoomLog_iOS.hpp"
 #include "Run.hpp"
 #include "audio/AudioSink.hpp"
@@ -31,6 +32,7 @@
 class InterimMachine_iOS : public InterimSessionHost, public FocusableMachine, public SteppedMachine {
 private:
   const Run                                _run;
+  const std::string                        _label;
   MillisClock* const                       _clock;
   RoomLog_iOS                              _roomLog;
   const PROMImageFiles                     _proms;
@@ -54,7 +56,7 @@ private:
   static void onTheMainThread(dispatch_block_t show);
 
 public:
-  InterimMachine_iOS(const std::string& promFolder, const Run& run, const std::string& restricted, MillisClock* clock, RoomLock* lock);
+  InterimMachine_iOS(const std::string& promFolder, const Room& room, int machine, const std::string& restricted, MillisClock* clock, RoomLock* lock);
 
   InterimMachine_iOS(const InterimMachine_iOS&) = delete;
 
@@ -67,6 +69,8 @@ public:
   CycledMachine* cycledMachine();
 
   const Run& run() const;
+
+  const std::string& label() const;
 
   AltoScreenView* screenView() const;
 

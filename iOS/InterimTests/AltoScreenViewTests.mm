@@ -68,6 +68,21 @@ static const NSTimeInterval SLIDE_SECONDS       = 0.25;
   [self checkScreenFrameIs:CGRectMake(0, 70.5, 744, 992)];
 }
 
+- (void)testDrawsNoBorderAtFirst {
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_view.borderLayer.borderWidth, 0);
+}
+
+- (void)testDrawsAThinGrayBorderJustOutsideTheScreenWhenAsked {
+  [_view showBorder:YES];
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_view.borderLayer.borderWidth, 1);
+  XCTAssertTrue(CGColorEqualToColor(_view.borderLayer.borderColor, UIColor.grayColor.CGColor));
+  XCTAssertTrue(CGRectEqualToRect(_view.borderLayer.frame, CGRectInset(_view.screenLayer.frame, -1, -1)), @"%@ around %@", NSStringFromCGRect(_view.borderLayer.frame), NSStringFromCGRect(_view.screenLayer.frame));
+  [_view showBorder:NO];
+  XCTAssertEqual(_view.borderLayer.borderWidth, 0);
+}
+
 - (void)testShowsEachAltoPointAsWholePixelsCentredWhenPixelPerfect {
   [_view showPixelPerfect];
   [_view layoutIfNeeded];
