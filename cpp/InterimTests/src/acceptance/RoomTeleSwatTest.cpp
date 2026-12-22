@@ -7,6 +7,7 @@
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/ScreenArea.hpp"
+#include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "input/AltoKey.hpp"
 
@@ -42,7 +43,7 @@ static void strike(CabledRoomRun& roomRun, CabledStation& station, const std::ve
   roomRun.runFor(KEY_CYCLES);
 }
 
-TEST_CASE("The web's network-teleswat room puts two Alto IIs on nonprog.dsk on the room's cable as stations 101 and 102: Swat, called on both, is a TeleSwat server on 102 after ESC ESC CTRL-Y, and CTRL-Z [102#] on 101 shows there the registers of 102's Executive, ink for ink; CTRL-P and Yes on 101 let 102 go on, back at its Executive with the line it had typed; written to build/InterimTests/network-teleswat-101.png and network-teleswat-102.png (Swat, 4.12 Address Spaces, 7 TeleSwat)" * doctest::skip(WITHOUT_NONPROG_PACK)) {
+TEST_CASE("The web's network-teleswat room puts two Alto IIs on nonprog.dsk on the room's cable as stations 101 and 102: Swat, called on both, is a TeleSwat server on 102 after ESC ESC CTRL-Y, and CTRL-Z [102#] on 101 shows there the registers of 102's Executive, ink for ink; CTRL-P and Yes on 101 let 102 go on, back at its Executive with the line it had typed; written to build/InterimTests/network-teleswat-101.png and network-teleswat-102.png (Swat, 4.12 Address Spaces, 7 TeleSwat)" * doctest::skip(WITHOUT_NONPROG_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room room = WebRooms::room("network-teleswat.json");
   REQUIRE(room.size() == 2);
   REQUIRE(room.lanes().size() == 1);

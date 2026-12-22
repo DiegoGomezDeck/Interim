@@ -7,6 +7,7 @@
 #include "acceptance/CabledRoomRun.hpp"
 #include "acceptance/CabledStation.hpp"
 #include "acceptance/ScreenArea.hpp"
+#include "acceptance/LongAcceptanceTests.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "input/AltoKey.hpp"
 
@@ -29,7 +30,7 @@ static void typeLine(CabledStation& station, const std::string& text) {
   station.session()->input()->pacer()->keyUp(AltoKey::LF);
 }
 
-TEST_CASE("The web's network-chat room puts two Alto IIs on nonprog.dsk on the room's cable as stations 101 and 102: Chat/S/E on 102 listens as a Pup Telnet server, Chat/E/N 102'# on 101 connects to it, and the line typed on each one, ended with RETURN and LF, shows on both, ink for ink; written to build/InterimTests/network-chat-101.png and network-chat-102.png (Alto Subsystems, Chat, 3)" * doctest::skip(WITHOUT_NONPROG_PACK)) {
+TEST_CASE("The web's network-chat room puts two Alto IIs on nonprog.dsk on the room's cable as stations 101 and 102: Chat/S/E on 102 listens as a Pup Telnet server, Chat/E/N 102'# on 101 connects to it, and the line typed on each one, ended with RETURN and LF, shows on both, ink for ink; written to build/InterimTests/network-chat-101.png and network-chat-102.png (Alto Subsystems, Chat, 3)" * doctest::skip(WITHOUT_NONPROG_PACK) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const Room room = WebRooms::room("network-chat.json");
   REQUIRE(room.size() == 2);
   REQUIRE(room.lanes().size() == 1);
