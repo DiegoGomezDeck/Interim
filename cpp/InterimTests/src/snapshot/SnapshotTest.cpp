@@ -9,6 +9,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 
 TEST_CASE("Snapshot starts with no word") {
@@ -16,36 +17,17 @@ TEST_CASE("Snapshot starts with no word") {
   CHECK(snapshot->size() == 0);
 }
 
-TEST_CASE("SnapshotWriter appends each word it writes to its Snapshot, in order") {
-  const unsigned short            first  = 0123456;
-  const unsigned short            second = 0177777;
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotWriter                  writer(snapshot.get());
-  writer.writeWord(first);
-  writer.writeWord(second);
-  CHECK(snapshot->size() == 2);
-  CHECK(snapshot->word(0) == first);
-  CHECK(snapshot->word(1) == second);
-}
-
-TEST_CASE("SnapshotReader reads the words of its Snapshot from the first, in the order they were written") {
-  const unsigned short            first  = 0123456;
-  const unsigned short            second = 0177777;
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotWriter                  writer(snapshot.get());
-  writer.writeWord(first);
-  writer.writeWord(second);
-  SnapshotReader reader(snapshot.get());
-  CHECK(!reader.isAtEnd());
-  CHECK(reader.readWord() == first);
-  CHECK(reader.readWord() == second);
-  CHECK(reader.isAtEnd());
-}
-
-TEST_CASE("SnapshotReader refuses to read past the last word of its Snapshot") {
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotReader                  reader(snapshot.get());
-  CHECK_THROWS_AS(reader.readWord(), std::logic_error);
+TEST_CASE("SnapshotWriter lays out what it saves the way every later version has to read: the length of the name, its characters, the count of the words saved, the high one first, and those words, four for each number") {
+  const std::vector<unsigned short> layout = {4, 'd', 'i', 's', 'k', 0, 9, 2, 'I', 'R', 0, 4, 0177777, 0177777, 0177777, 0177776};
+  const std::unique_ptr<Snapshot>   snapshot(new Snapshot());
+  SnapshotWriter                    writer(snapshot.get());
+  writer.openSection("disk");
+  writer.writeInt("IR", -2);
+  writer.closeSection();
+  REQUIRE(snapshot->size() == (int) layout.size());
+  for (int index = 0; index < snapshot->size(); index++) {
+    CHECK(snapshot->word(index) == layout[(size_t) index]);
+  }
 }
 
 TEST_CASE("Snapshot holds 2M words, more than an Alto II XM with 3K of control RAM and two drives needs while its Dover prints a sheet, whose PrintedPage takes 3500 scan-lines of 256 words, and refuses one more") {
@@ -53,75 +35,13 @@ TEST_CASE("Snapshot holds 2M words, more than an Alto II XM with 3K of control R
   const std::unique_ptr<Snapshot> snapshot(new Snapshot());
   SnapshotWriter                  writer(snapshot.get());
   for (int i = 0; i < capacity; i++) {
-    writer.writeWord(0);
+    writer.appendWord(0);
   }
   CHECK(snapshot->size() == capacity);
-  CHECK_THROWS_AS(writer.writeWord(0), std::logic_error);
+  CHECK_THROWS_AS(writer.appendWord(0), std::logic_error);
 }
 
-TEST_CASE("SnapshotReader reads back the flags SnapshotWriter writes, one word each") {
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotWriter                  writer(snapshot.get());
-  writer.writeBool(true);
-  writer.writeBool(false);
-  CHECK(snapshot->size() == 2);
-  SnapshotReader reader(snapshot.get());
-  CHECK(reader.readBool());
-  CHECK(!reader.readBool());
-}
-
-TEST_CASE("SnapshotReader reads back the ints SnapshotWriter writes, two words each, the high one first") {
-  const int                       positive = 0x12345678;
-  const int                       negative = -2;
-  const int                       lowest   = -2147483647 - 1;
-  const int                       highest  = 2147483647;
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotWriter                  writer(snapshot.get());
-  writer.writeInt(positive);
-  writer.writeInt(negative);
-  writer.writeInt(lowest);
-  writer.writeInt(highest);
-  CHECK(snapshot->size() == 8);
-  CHECK(snapshot->word(0) == 0x1234);
-  CHECK(snapshot->word(1) == 0x5678);
-  SnapshotReader reader(snapshot.get());
-  CHECK(reader.readInt() == positive);
-  CHECK(reader.readInt() == negative);
-  CHECK(reader.readInt() == lowest);
-  CHECK(reader.readInt() == highest);
-}
-
-TEST_CASE("SnapshotReader reads back the long longs SnapshotWriter writes, four words each, the highest one first") {
-  const long long                 time     = 0x123456789ABCLL;
-  const long long                 negative = -3;
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotWriter                  writer(snapshot.get());
-  writer.writeLong(time);
-  writer.writeLong(negative);
-  CHECK(snapshot->size() == 8);
-  CHECK(snapshot->word(0) == 0);
-  CHECK(snapshot->word(1) == 0x1234);
-  CHECK(snapshot->word(3) == 0x9ABC);
-  SnapshotReader reader(snapshot.get());
-  CHECK(reader.readLong() == time);
-  CHECK(reader.readLong() == negative);
-}
-
-TEST_CASE("SnapshotReader reads back the texts SnapshotWriter writes, as their length and a word for each character") {
-  const std::string               reason = "task 0 (emulator) mpc 01234: ALUF 017 undefined";
-  const std::string               empty  = "";
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotWriter                  writer(snapshot.get());
-  writer.writeText(reason);
-  writer.writeText(empty);
-  CHECK(snapshot->size() == 2 + 47 + 2);
-  CHECK(snapshot->word(2) == 't');
-  SnapshotReader reader(snapshot.get());
-  CHECK(reader.readText() == reason);
-  CHECK(reader.readText() == empty);
-}
-
-TEST_CASE("SnapshotReader reads back into a WordFIFO the words SnapshotWriter writes of one, in the order the FIFO hands them out, as its count and the words of its cells from its first") {
+TEST_CASE("SnapshotReader reads back into a WordFIFO the words SnapshotWriter writes of one, in the order the FIFO hands them out") {
   const int                       capacity = 16;
   WordFIFO                        saved;
   WordFIFO                        restored;
@@ -132,10 +52,9 @@ TEST_CASE("SnapshotReader reads back into a WordFIFO the words SnapshotWriter wr
   }
   saved.take();
   restored.load(0);
-  writer.writeFIFO(saved);
-  CHECK(snapshot->size() == 2 + capacity);
+  writer.writeFIFO("FIFO", saved);
   SnapshotReader reader(snapshot.get());
-  reader.readFIFO(&restored);
+  reader.readFIFO("FIFO", &restored);
   CHECK(restored.count() == capacity - 1);
   for (int word = 4; word < capacity + 3; word++) {
     CHECK(restored.take() == 0100 + word);
@@ -156,9 +75,9 @@ TEST_CASE("SnapshotReader reads back into a WordFIFO the words its emptied cells
   for (int word = 0; word < capacity - kept; word++) {
     saved.take();
   }
-  writer.writeFIFO(saved);
+  writer.writeFIFO("FIFO", saved);
   SnapshotReader reader(snapshot.get());
-  reader.readFIFO(&restored);
+  reader.readFIFO("FIFO", &restored);
   CHECK(restored.count() == kept);
   for (int word = 0; word < 2 * capacity; word++) {
     CHECK(restored.take() == saved.take());

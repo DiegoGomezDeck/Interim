@@ -39,12 +39,14 @@ private:
 
   void open(const std::string& name);
 
+  bool isAtEnd() const;
+
+  long long nextLong();
+
   void close();
 
 public:
   explicit SnapshotReader(const Snapshot* snapshot);
-
-  bool isAtEnd() const;
 
   bool has(const std::string& name) const;
 
@@ -71,18 +73,6 @@ public:
   std::string readText(const std::string& name, const std::string& current);
 
   void readFIFO(const std::string& name, WordFIFO* fifo);
-
-  unsigned short readWord();
-
-  bool readBool();
-
-  int readInt();
-
-  long long readLong();
-
-  std::string readText();
-
-  void readFIFO(WordFIFO* fifo);
 
 };
 

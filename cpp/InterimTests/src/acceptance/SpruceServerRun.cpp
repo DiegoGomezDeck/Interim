@@ -104,10 +104,10 @@ void SpruceServerRun::copyPacksTo(SpruceServerRun* run) const {
 
 void SpruceServerRun::saveTo(SnapshotWriter* writer) const {
   _alto.saveTo(writer);
-  writer->writeInt(_cycle);
+  writer->writeInt("cycle", _cycle);
 }
 
 void SpruceServerRun::restoreFrom(SnapshotReader* reader) {
   _alto.restoreFrom(reader);
-  _cycle = reader->readInt();
+  _cycle = reader->readInt("cycle", _cycle);
 }

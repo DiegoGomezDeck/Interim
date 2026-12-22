@@ -131,6 +131,14 @@ bool SnapshotReader::nextBool(bool current) {
   return nextWord(Word16::fromInt(Word16::bitOf(current))) != 0;
 }
 
+long long SnapshotReader::nextLong() {
+  long long value = Word16::toSigned(nextWord(0));
+  for (int word = 1; word < LONG_WORDS; word++) {
+    value = value * Word16::MODULUS + nextWord(0);
+  }
+  return value;
+}
+
 void SnapshotReader::closeBlock() {
   close();
 }
@@ -149,7 +157,7 @@ int SnapshotReader::readInt(const std::string& name, int current) {
 
 long long SnapshotReader::readLong(const std::string& name, long long current) {
   openBlock(name, LONG_WORDS);
-  const long long value = isAtEnd() ? current : readLong();
+  const long long value = isAtEnd() ? current : nextLong();
   closeBlock();
   return value;
 }
@@ -175,57 +183,6 @@ void SnapshotReader::readFIFO(const std::string& name, WordFIFO* fifo) {
     cells.load(nextWord(fifo->word(index)));
   }
   closeBlock();
-  fifo->clear();
-  for (int cell = 0; cell < WordFIFO::CAPACITY; cell++) {
-    fifo->load(cells.word((cell + count) % WordFIFO::CAPACITY));
-  }
-  for (int taken = count; taken < WordFIFO::CAPACITY; taken++) {
-    fifo->take();
-  }
-}
-
-unsigned short SnapshotReader::readWord() {
-  if (isAtEnd()) {
-    throw std::logic_error("the snapshot has no more words");
-  }
-  const unsigned short word = _snapshot->word(_nexts[_depth]);
-  _nexts[_depth]++;
-  return word;
-}
-
-bool SnapshotReader::readBool() {
-  return readWord() != 0;
-}
-
-int SnapshotReader::readInt() {
-  const int high = Word16::toSigned(readWord());
-  const int low  = readWord();
-  return high * Word16::MODULUS + low;
-}
-
-long long SnapshotReader::readLong() {
-  long long value = Word16::toSigned(readWord());
-  for (int word = 1; word < LONG_WORDS; word++) {
-    value = value * Word16::MODULUS + readWord();
-  }
-  return value;
-}
-
-std::string SnapshotReader::readText() {
-  const int   length = readInt();
-  std::string text;
-  for (int index = 0; index < length; index++) {
-    text.push_back(Conversions::characterOf(readWord()));
-  }
-  return text;
-}
-
-void SnapshotReader::readFIFO(WordFIFO* fifo) {
-  const int count = readInt();
-  WordFIFO  cells;
-  for (int index = 0; index < WordFIFO::CAPACITY; index++) {
-    cells.load(readWord());
-  }
   fifo->clear();
   for (int cell = 0; cell < WordFIFO::CAPACITY; cell++) {
     fifo->load(cells.word((cell + count) % WordFIFO::CAPACITY));

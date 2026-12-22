@@ -50,18 +50,6 @@ public:
 
   void writeFIFO(const std::string& name, const WordFIFO& fifo);
 
-  void writeWord(unsigned short word);
-
-  void writeBool(bool flag);
-
-  void writeInt(int value);
-
-  void writeLong(long long value);
-
-  void writeText(const std::string& text);
-
-  void writeFIFO(const WordFIFO& fifo);
-
 };
 
 

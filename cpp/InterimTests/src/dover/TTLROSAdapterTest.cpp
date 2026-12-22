@@ -176,14 +176,22 @@ public:
 
   void saveTo(SnapshotWriter* writer) const {
     scheduler.saveTo(writer, &events);
+    writer->openSection("Dover");
     engine.saveTo(writer);
+    writer->closeSection();
+    writer->openSection("ROS adapter");
     adapter.saveTo(writer);
+    writer->closeSection();
   }
 
   void restoreFrom(SnapshotReader* reader) {
     scheduler.restoreFrom(reader, &events);
+    reader->openSection("Dover");
     engine.restoreFrom(reader);
+    reader->closeSection();
+    reader->openSection("ROS adapter");
     adapter.restoreFrom(reader);
+    reader->closeSection();
   }
 
   bool showsTheSameStatus(const DoverRig& other) const {
