@@ -79,13 +79,21 @@ const std::string& Alto::haltReason() const {
 }
 
 void Alto::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("main memory");
   _mainMemory->saveTo(writer);
+  writer->closeSection();
+  writer->openSection("input devices");
   _devices->saveTo(writer);
+  writer->closeSection();
   _machine.saveTo(writer);
 }
 
 void Alto::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("main memory");
   _mainMemory->restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("input devices");
   _devices->restoreFrom(reader);
+  reader->closeSection();
   _machine.restoreFrom(reader);
 }

@@ -168,25 +168,61 @@ void AltoHardware::run(int cycles) {
 }
 
 void AltoHardware::saveTo(SnapshotWriter* writer) const {
+  writer->openSection("processor");
   _processor.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("scheduler");
   _scheduler.saveTo(writer, &_events);
+  writer->closeSection();
+  writer->openSection("disk");
   _diskController.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("Ethernet");
   _ethernetController.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("display");
   _displayController.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("Trident");
   _tridentController.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("Orbit");
   _orbitController.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("ROS adapter");
   _rosAdapter.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("Dover");
   _doverEngine.saveTo(writer);
+  writer->closeSection();
 }
 
 void AltoHardware::restoreFrom(SnapshotReader* reader) {
+  reader->openSection("processor");
   _processor.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("scheduler");
   _scheduler.restoreFrom(reader, &_events);
+  reader->closeSection();
+  reader->openSection("disk");
   _diskController.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("Ethernet");
   _ethernetController.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("display");
   _displayController.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("Trident");
   _tridentController.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("Orbit");
   _orbitController.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("ROS adapter");
   _rosAdapter.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("Dover");
   _doverEngine.restoreFrom(reader);
+  reader->closeSection();
 }
