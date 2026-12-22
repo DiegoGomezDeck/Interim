@@ -4,6 +4,7 @@
 #include "Route.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 
 const std::string RoomChecks::RECORD_MOUSE_UPS_AFTER_THE_PAGE    = R"js(() => {
@@ -28,6 +29,13 @@ const std::string RoomChecks::BLACK_POINTS_OF                    = R"js(([id, to
   return black;
 })js";
 const std::string RoomChecks::NO_SUCH_RUN_ROOM                   = R"json({"name":"Nowhere","machines":[{"run":"xmsmall","label":"Here"},{"run":"nope","label":"Nowhere"}]})json";
+const std::string RoomChecks::SCREENS_AND_FRAMES                 = R"js(() => {
+  const room = document.getElementById('roomScreens').getBoundingClientRect();
+  return { frames: Module.roomFrames(), screens: Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => {
+    const box = canvas.getBoundingClientRect();
+    return { x: box.x - room.x, y: box.y - room.y, width: box.width, height: box.height };
+  }) };
+})js";
 
 RoomChecks::RoomChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -40,10 +48,33 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report); });
   checks.add([this](Report& report) { testRoomPageFocusingClickOnlyFocuses(report); });
   checks.add([this](Report& report) { testRoomPageFetchesTheTridentPacksThatAreNotBlank(report); });
+  checks.add([this](Report& report) { testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(report); });
   checks.add([this](Report& report) { testRoomPageTypesOnTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageRunsTheAltosOnItsCableInOneWorker(report); });
+}
+
+Device RoomChecks::windowJustAboveTheAlto(int devicePixels) const {
+  const Room room(_tests);
+  const int  screensHeight = static_cast<int>(room.page().evaluate("() => document.getElementById('roomScreens').clientHeight").asNumber());
+  return Device::window(Room::WINDOW.width(), Room::WINDOW.height() - screensHeight + JUST_ABOVE_THE_ALTO_HEIGHT, devicePixels);
+}
+
+bool RoomChecks::areLessThanATenthAboveTheAlto(const JSON& frames) {
+  const std::vector<JSON>& all = frames.items();
+  return std::all_of(all.begin(), all.end(), [](const JSON& frame) { return frame["width"].asNumber() > 606 && frame["width"].asNumber() < 606 * 1.1; });
+}
+
+bool RoomChecks::showWholePixelsCentredInTheirFrames(const JSON& screensAndFrames, int devicePixels) {
+  const std::vector<JSON>& screens   = screensAndFrames["screens"].items();
+  const std::vector<JSON>& frames    = screensAndFrames["frames"].items();
+  const auto               isCentred = [](const JSON& screen, const JSON& frame, const std::string& start, const std::string& size) {
+    return std::abs(screen[start].asNumber() + screen[size].asNumber() / 2 - (frame[start].asNumber() + frame[size].asNumber() / 2)) <= 1;
+  };
+  return screens.size() == 2 && frames.size() == 2 && std::equal(screens.begin(), screens.end(), frames.begin(), [&](const JSON& screen, const JSON& frame) {
+    return screen["width"].asNumber() * devicePixels == 606 * devicePixels && screen["height"].asNumber() * devicePixels == 808 * devicePixels && isCentred(screen, frame, "x", "width") && isCentred(screen, frame, "y", "height");
+  });
 }
 
 JSON RoomChecks::focusOf(const Room& room) {
@@ -158,6 +189,21 @@ void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& repor
   got.set("packs", JSON::parse(BrowserTests::json(packs)));
   report.check("room: a room starts a run with Trident drives with the compressed image it fetches of each pack that is not blank", status == JSON("Running.") && BrowserTests::json(packs) == R"(["/app/restricted/disks/trident/test.dsk80.gz"])", got.stringify());
   room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(Report& report) const {
+  if (Room::skipsWithoutItsResources(report, _resources, "the screens show whole pixels for each Alto point when their frames are less than a tenth above them")) {
+    return;
+  }
+  for (const int devicePixels : { 1, 2 }) {
+    const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, {}, {}, windowJustAboveTheAlto(devicePixels));
+    room.statusOnceSettled();
+    const JSON        overview = room.page().evaluate(SCREENS_AND_FRAMES);
+    const std::string pixels   = std::to_string(devicePixels);
+    report.check("room: in an overview whose frames are less than a tenth above the Alto screen, at " + pixels + " device pixels per CSS pixel, each canvas shows the Alto at " + pixels + " device pixels for each Alto point, centred in its frame, so the stippled grays keep their pattern",
+                 areLessThanATenthAboveTheAlto(overview["frames"]) && showWholePixelsCentredInTheirFrames(overview, devicePixels), overview.stringify());
+    room.checkNoPageErrors(report);
+  }
 }
 
 void RoomChecks::testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const {

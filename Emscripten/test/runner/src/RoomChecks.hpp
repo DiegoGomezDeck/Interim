@@ -4,6 +4,7 @@
 #include "App.hpp"
 #include "BrowserTests.hpp"
 #include "CheckList.hpp"
+#include "Device.hpp"
 #include "JSON.hpp"
 #include "Report.hpp"
 #include "Resources.hpp"
@@ -18,6 +19,8 @@ private:
   static const std::string PRESS_AND_RELEASE_IN_THE_MIDDLE_OF;
   static const std::string BLACK_POINTS_OF;
   static const std::string NO_SUCH_RUN_ROOM;
+  static const std::string SCREENS_AND_FRAMES;
+  static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
 
   const BrowserTests& _tests;
   const Resources     _resources;
@@ -30,6 +33,8 @@ private:
 
   void testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& report) const;
 
+  void testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(Report& report) const;
+
   void testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const;
 
   void testRoomPageRunsEachAltoInAWebWorkerOfItsOwn(Report& report) const;
@@ -37,6 +42,12 @@ private:
   void testRoomPageTypesOnTheFocusedAlto(Report& report) const;
 
   void testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) const;
+
+  Device windowJustAboveTheAlto(int devicePixels) const;
+
+  static bool areLessThanATenthAboveTheAlto(const JSON& frames);
+
+  static bool showWholePixelsCentredInTheirFrames(const JSON& screensAndFrames, int devicePixels);
 
   static JSON focusOf(const Room& room);
 
