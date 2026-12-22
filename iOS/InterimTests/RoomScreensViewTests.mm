@@ -1,29 +1,70 @@
+#import "AltoCardView.h"
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
+#import "AltoTitleView.h"
 #import "AudioSinkSpy.hpp"
 #import "FocusableMachineSpy.hpp"
+#import "InfoView.h"
 #import "PageGeometry.hpp"
 #import "RoomScreensView.h"
+#import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
 
+#include "RunCommand.hpp"
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "room/RoomFocus.hpp"
-#include "room/RoomView.hpp"
+#include "room/RoomStage.hpp"
+#include "room/RoomStop.hpp"
+#include "room/ScreenPlacement.hpp"
 
 #include <memory>
 
 static const PageSize ALTO_SCREEN(606, 808);
-static const double   SCREEN_GAP    = 8;
-static const double   CAPTION       = 20;
 static const CGRect   IPAD_11_PAGE  = { { 0, 0 }, { 1194, 834 } };
 static const CGRect   FREE_OF_PANEL = { { 40, 0 }, { 1154, 600 } };
+static const CGRect   UNDER_KEYS    = { { 0, 0 }, { 1194, 200 } };
 static const CGFloat  ROUNDING      = 0.01;
+
+@interface SpreadFake : UIPinchGestureRecognizer
+@property(nonatomic) CGFloat                  scaleNow;
+@property(nonatomic) CGPoint                  middle;
+@property(nonatomic) UIGestureRecognizerState stateNow;
+@end
+
+@implementation SpreadFake
+
+- (CGFloat)scale {
+  return self.scaleNow;
+}
+
+- (CGPoint)locationInView:(UIView*)view {
+  return self.middle;
+}
+
+- (UIGestureRecognizerState)state {
+  return self.stateNow;
+}
+
+@end
+
+@interface TouchOnAView : UITouch
+@property(nonatomic) UIView* touched;
+@end
+
+@implementation TouchOnAView
+
+- (UIView*)view {
+  return self.touched;
+}
+
+@end
 
 @interface RoomScreensFocusRecorder : NSObject <RoomScreensViewDelegate>
 
 @property(nonatomic, readonly) NSInteger changes;
+@property(nonatomic, readonly) NSString* typed;
 
 @end
 
@@ -31,6 +72,10 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)roomScreensDidChangeFocus:(RoomScreensView*)roomScreens {
   _changes++;
+}
+
+- (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text {
+  _typed = text;
 }
 
 @end
@@ -43,23 +88,27 @@ static const CGFloat  ROUNDING      = 0.01;
   FocusableMachineSpy        _second;
   AudioSinkSpy               _speaker;
   std::unique_ptr<RoomFocus> _focus;
-  std::shared_ptr<RoomView>  _roomView;
+  std::shared_ptr<RoomStage> _stage;
   AltoScreenFake             _screen;
   AltoScreenView*            _firstScreen;
   AltoScreenView*            _secondScreen;
+  AltoCardView*              _firstCard;
+  AltoCardView*              _secondCard;
   RoomScreensFocusRecorder*  _recorder;
   RoomScreensView*           _view;
 }
 
 - (void)setUp {
-  _focus             = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_first, &_second }, &_speaker);
-  _roomView          = std::make_shared<RoomView>(_focus.get(), 2, PageRect(0, 0, 0, 0), ALTO_SCREEN, SCREEN_GAP, CAPTION);
-  _firstScreen       = [[AltoScreenView alloc] initWithScreen:&_screen];
-  _secondScreen      = [[AltoScreenView alloc] initWithScreen:&_screen];
-  _recorder          = [[RoomScreensFocusRecorder alloc] init];
-  _view              = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] labels:@[@"101 Alto II XM", @"102 Alto II XM"] view:_roomView];
-  _view.delegate     = _recorder;
-  _view.frame        = IPAD_11_PAGE;
+  _focus         = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_first, &_second }, &_speaker);
+  _stage         = std::make_shared<RoomStage>(_focus.get(), 2, ALTO_SCREEN);
+  _firstScreen   = [[AltoScreenView alloc] initWithScreen:&_screen];
+  _secondScreen  = [[AltoScreenView alloc] initWithScreen:&_screen];
+  _firstCard     = [[AltoCardView alloc] initWithLabel:@"101 Alto II XM" run:TestRuns::blank()];
+  _secondCard    = [[AltoCardView alloc] initWithLabel:@"102 Alto II XM" run:TestRuns::commanding({ RunCommand("Ftp", "Ftp") })];
+  _recorder      = [[RoomScreensFocusRecorder alloc] init];
+  _view          = [[RoomScreensView alloc] initWithScreenViews:@[_firstScreen, _secondScreen] labels:@[@"101 Alto II XM", @"102 Alto II XM"] cards:@[_firstCard, _secondCard] stage:_stage];
+  _view.delegate = _recorder;
+  _view.frame    = IPAD_11_PAGE;
   [_view layoutIfNeeded];
 }
 
@@ -72,24 +121,97 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqualObjects(_view.backgroundColor, UIColor.clearColor);
 }
 
-- (void)testPlacesEachScreenWhereTheRoomViewPutsItOnItsBounds {
-  [self checkScreen:_firstScreen isAt:_roomView->frameOf(0)];
-  [self checkScreen:_secondScreen isAt:_roomView->frameOf(1)];
+- (void)testPlacesEachScreenWhereTheStagePutsItOnItsBounds {
+  [self checkScreen:_firstScreen isAt:_stage->placement().frameOf(0)];
+  [self checkScreen:_secondScreen isAt:_stage->placement().frameOf(1)];
 }
 
-- (void)testCaptionsEachScreenWithItsLabelWhereTheRoomViewPutsIt {
-  XCTAssertEqual(_view.captionLabels.count, (NSUInteger) 2);
-  XCTAssertEqualObjects(_view.captionLabels[0].text, @"101 Alto II XM");
-  XCTAssertEqualObjects(_view.captionLabels[1].text, @"102 Alto II XM");
-  XCTAssertEqual(_view.captionLabels[1].superview, _view);
-  XCTAssertTrue(CGRectEqualToRect(_view.captionLabels[1].frame, PageGeometry::cgRectOf(_roomView->captionOf(1))), @"%@", NSStringFromCGRect(_view.captionLabels[1].frame));
-}
-
-- (void)testKeepsTheCaptionsUnderTheScreensWhenTheFocusMoves {
+- (void)testTitlesEachScreenWithItsLabelWhereTheStagePutsIt {
+  XCTAssertEqual(_view.titleViews.count, (NSUInteger) 2);
+  XCTAssertEqualObjects([_view.titleViews[1].nameButton titleForState:UIControlStateNormal], @"▾ 102 Alto II XM");
+  XCTAssertEqual(_view.titleViews[1].superview, _view);
+  [self checkTitle:0];
+  [self checkTitle:1];
   [_view tapAt:[self middleOf:_secondScreen]];
   [_view layoutIfNeeded];
-  XCTAssertTrue(CGRectEqualToRect(_view.captionLabels[0].frame, PageGeometry::cgRectOf(_roomView->captionOf(0))));
-  XCTAssertTrue(CGRectEqualToRect(_view.captionLabels[1].frame, PageGeometry::cgRectOf(_roomView->captionOf(1))));
+  [self checkTitle:0];
+  [self checkTitle:1];
+}
+
+- (void)testShowsAnAltoAloneOnBlackWithTheIconOfItsTitleAndTheRoomAgain {
+  [_view.titleViews[1].aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(_stage->stop() == RoomStop::ALONE);
+  XCTAssertEqual(_firstScreen.alpha, 0);
+  XCTAssertEqual(_view.titleViews[0].alpha, 0);
+  XCTAssertEqual(_secondScreen.alpha, 1);
+  XCTAssertEqualObjects(_view.backgroundColor, UIColor.blackColor);
+  XCTAssertEqual(_recorder.changes, 1);
+  [_view.titleViews[1].aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertEqual(_firstScreen.alpha, 1);
+  XCTAssertEqualObjects(_view.backgroundColor, UIColor.clearColor);
+}
+
+- (void)testOpensTheCardOfAnAltoWithItsTitleWithoutFocusingItAndClosesItWithTheTitleAgain {
+  XCTAssertTrue(_secondCard.hidden);
+  [self tapTheNameOf:1];
+  XCTAssertEqual(_view.openCard, _secondCard);
+  XCTAssertFalse(_secondCard.hidden);
+  XCTAssertTrue(CGRectContainsRect(_view.bounds, _secondCard.frame), @"%@", NSStringFromCGRect(_secondCard.frame));
+  XCTAssertGreaterThan(CGRectGetHeight(_secondCard.frame), 0);
+  XCTAssertEqual(_recorder.changes, 0);
+  [self tapTheNameOf:1];
+  XCTAssertNil(_view.openCard);
+  XCTAssertTrue(_secondCard.hidden);
+}
+
+- (void)testShowsOneCardAtATime {
+  [self tapTheNameOf:0];
+  [self tapTheNameOf:1];
+  XCTAssertTrue(_firstCard.hidden);
+  XCTAssertFalse(_secondCard.hidden);
+}
+
+- (void)testClosesTheCardWithItsCloseButton {
+  [self tapTheNameOf:0];
+  [_firstCard.closeButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue(_firstCard.hidden);
+}
+
+- (void)testClosesTheCardOfAnAltoTheRoomNoLongerShows {
+  [self tapTheNameOf:0];
+  [_view.titleViews[1].aloneButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(_firstCard.hidden);
+}
+
+- (void)testACommandOfACardFocusesItsAltoAsksToTypeItAndClosesTheCard {
+  [self tapTheNameOf:1];
+  [_secondCard.commandButtons[0] sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+  XCTAssertEqualObjects(_recorder.typed, [NSString stringWithUTF8String:RunCommand("Ftp", "Ftp").typed().c_str()]);
+  XCTAssertTrue(_secondCard.hidden);
+}
+
+- (void)testOpensTheCardOfAnAltoThatHalts {
+  [_secondCard.infoView showHalt:"the microcode jumped to 0" atCycle:1234];
+  XCTAssertEqual(_view.openCard, _secondCard);
+}
+
+- (void)testGoesOneStopWithEachSpreadOfTwoFingersAndBackWithEachPinch {
+  SpreadFake* fingers = [[SpreadFake alloc] init];
+  fingers.middle      = [self middleOf:_secondScreen];
+  [self move:fingers to:2];
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
+  const RoomStop first = _stage->stop();
+  fingers.stateNow = UIGestureRecognizerStateChanged;
+  fingers.scaleNow = 3;
+  [_view roomPinched:fingers];
+  XCTAssertTrue(_stage->stop() == first);
+  [self move:fingers to:0.5];
+  XCTAssertFalse(_stage->focused().has_value());
+  XCTAssertEqual(_recorder.changes, 2);
 }
 
 - (void)testBordersEveryScreenOfTheOverview {
@@ -106,53 +228,83 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)testFocusesTheAltoOfAMachineAndSaysSo {
   [_view focusMachine:1];
-  XCTAssertEqual(_roomView->focused().value_or(-1), 1);
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
   XCTAssertEqual(_recorder.changes, 1);
 }
 
-- (void)testTakesThePageFreeOfThePanels {
+- (void)testTakesThePageFreeOfThePanelsUnlessTheKeyboardLeavesTooLittleOfIt {
   XCTAssertTrue(CGRectEqualToRect([_view frameInPage:IPAD_11_PAGE free:FREE_OF_PANEL], FREE_OF_PANEL));
+  XCTAssertTrue(CGRectEqualToRect([_view frameInPage:IPAD_11_PAGE free:UNDER_KEYS], IPAD_11_PAGE));
 }
 
 - (void)testFocusesTheAltoTappedAndPlacesTheScreensAgainAndSaysSo {
   [_view tapAt:[self middleOf:_secondScreen]];
-  XCTAssertEqual(_roomView->focused().value_or(-1), 1);
+  XCTAssertEqual(_stage->focused().value_or(-1), 1);
   XCTAssertEqual(_recorder.changes, 1);
   [_view layoutIfNeeded];
-  [self checkScreen:_secondScreen isAt:_roomView->frameOf(1)];
-  [self checkScreen:_firstScreen isAt:_roomView->frameOf(0)];
+  [self checkScreen:_secondScreen isAt:_stage->placement().frameOf(1)];
+  [self checkScreen:_firstScreen isAt:_stage->placement().frameOf(0)];
 }
 
 - (void)testSaysNothingOfATapOnTheFocusedAlto {
   [_view tapAt:[self middleOf:_firstScreen]];
   [_view layoutIfNeeded];
   [_view tapAt:[self middleOf:_firstScreen]];
-  XCTAssertEqual(_roomView->focused().value_or(-1), 0);
+  XCTAssertEqual(_stage->focused().value_or(-1), 0);
   XCTAssertEqual(_recorder.changes, 1);
 }
 
 - (void)testGoesBackToTheOverviewAndSaysSo {
   [_view tapAt:[self middleOf:_secondScreen]];
   [_view showOverview];
-  XCTAssertTrue(_roomView->showsOverview());
+  XCTAssertFalse(_stage->focused().has_value());
   XCTAssertEqual(_recorder.changes, 2);
   [_view layoutIfNeeded];
-  [self checkScreen:_secondScreen isAt:_roomView->frameOf(1)];
+  [self checkScreen:_secondScreen isAt:_stage->placement().frameOf(1)];
 }
 
-- (void)testKeepsThePixelPerfectScreenOfAThumbnailInsideIt {
-  [_view tapAt:[self middleOf:_secondScreen]];
-  [_secondScreen showPixelPerfect];
-  [_view layoutIfNeeded];
-  [_view tapAt:[self middleOf:_firstScreen]];
-  [_view layoutIfNeeded];
-  [_secondScreen layoutIfNeeded];
-  XCTAssertTrue(CGRectContainsRect(CGRectInset(_secondScreen.bounds, -ROUNDING, -ROUNDING), _secondScreen.screenLayer.frame), @"%@ in %@", NSStringFromCGRect(_secondScreen.screenLayer.frame), NSStringFromCGRect(_secondScreen.bounds));
+- (void)testListensForTapsAndPinchesOnTheRoomButNotOnItsTitlesAndCards {
+  XCTAssertEqual(_view.gestureRecognizers.count, (NSUInteger) 2);
+  XCTAssertTrue([_view.gestureRecognizers[0] isKindOfClass:UITapGestureRecognizer.class]);
+  XCTAssertTrue([_view.gestureRecognizers[1] isKindOfClass:UIPinchGestureRecognizer.class]);
+  [self tapTheNameOf:0];
+  XCTAssertTrue([self listensToATouchOn:_firstScreen]);
+  XCTAssertFalse([self listensToATouchOn:_view.titleViews[1].nameButton]);
+  XCTAssertFalse([self listensToATouchOn:_firstCard.infoView]);
 }
 
-- (void)testListensForTapsOnTheRoom {
-  XCTAssertEqual(_view.gestureRecognizers.count, (NSUInteger) 1);
-  XCTAssertTrue([_view.gestureRecognizers.firstObject isKindOfClass:UITapGestureRecognizer.class]);
+- (void)testHasAnOverviewOnlyWithSeveralAltos {
+  XCTAssertTrue(_view.hasOverview);
+}
+
+- (BOOL)listensToATouchOn:(UIView*)touched {
+  TouchOnAView*        touch = [[TouchOnAView alloc] init];
+  UIGestureRecognizer* tap   = _view.gestureRecognizers.firstObject;
+  touch.touched = touched;
+  return [tap.delegate gestureRecognizer:tap shouldReceiveTouch:touch];
+}
+
+- (void)tapTheNameOf:(NSUInteger)machine {
+  [_view.titleViews[machine].nameButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+}
+
+- (void)move:(SpreadFake*)fingers to:(CGFloat)scale {
+  fingers.stateNow = UIGestureRecognizerStateBegan;
+  fingers.scaleNow = 1;
+  [_view roomPinched:fingers];
+  fingers.stateNow = UIGestureRecognizerStateChanged;
+  fingers.scaleNow = scale;
+  [_view roomPinched:fingers];
+  [_view layoutIfNeeded];
+}
+
+- (void)checkTitle:(int)machine {
+  const CGRect title = PageGeometry::cgRectOf(_stage->placement().titleOf(machine));
+  const CGRect shown = _view.titleViews[(NSUInteger) machine].frame;
+  XCTAssertTrue(CGRectContainsRect(CGRectInset(title, -ROUNDING, -ROUNDING), shown), @"%@ in %@", NSStringFromCGRect(shown), NSStringFromCGRect(title));
+  XCTAssertEqualWithAccuracy(CGRectGetMinX(shown), CGRectGetMinX(title), ROUNDING);
+  XCTAssertEqualWithAccuracy(CGRectGetMinY(shown), CGRectGetMinY(title), ROUNDING);
 }
 
 - (CGPoint)middleOf:(UIView*)screen {

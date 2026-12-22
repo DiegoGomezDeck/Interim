@@ -31,6 +31,8 @@ class Speed;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
+- (void)leaveOutTheStatus;
+
 - (void)showSpeed:(const Speed&)speed;
 
 - (void)showHalt:(const std::string&)reason atCycle:(long long)cycles;

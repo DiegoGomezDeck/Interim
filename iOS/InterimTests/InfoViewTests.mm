@@ -26,7 +26,7 @@ static std::vector<InfoLine> driveLines(bool reading) {
 }
 
 static Run pinballRun() {
-  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, {}, {}, Background::none());
+  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers. Type `Bravo` and RETURN.", "", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, {}, {}, Background::none());
 }
 
 @interface HaltCounter : NSObject <InfoViewDelegate>
@@ -56,8 +56,23 @@ static Run pinballRun() {
   [_view layoutIfNeeded];
 }
 
-- (void)testShowsTheNameOfTheRunFirstAndThenItsAltoAndControlRAM {
-  XCTAssertTrue([_view.textView.text hasPrefix:@"Pinball\nAlto II XM, 1K control RAM\nBounce the ball off the bumpers.\n"], @"%@", _view.textView.text);
+- (void)testShowsTheNameOfTheRunFirstAndThenItsDescription {
+  XCTAssertTrue([_view.textView.text hasPrefix:@"Pinball\nBounce the ball off the bumpers. Type Bravo and RETURN.\n"], @"%@", _view.textView.text);
+}
+
+- (void)testShowsNoStatusOnceItLeavesItOut {
+  [_view leaveOutTheStatus];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(_view.statusLabel.hidden);
+  XCTAssertLessThan(CGRectGetMinY(_view.textView.frame), CGRectGetHeight(_view.statusLabel.frame));
+}
+
+- (void)testAsksForTheHeightItsStatusActivityAndTextTakeAtAWidth {
+  const CGFloat text = [_view sizeThatFits:INFO_AREA.size].height;
+  XCTAssertGreaterThan(text, CGRectGetHeight(_view.statusLabel.frame));
+  [_view showActivity:activityLines()];
+  XCTAssertGreaterThan([_view sizeThatFits:INFO_AREA.size].height, text);
+  XCTAssertEqual([_view sizeThatFits:INFO_AREA.size].width, INFO_AREA.size.width);
 }
 
 - (void)testShowsTheLinesItIsGiven {
@@ -71,7 +86,7 @@ static Run pinballRun() {
 }
 
 - (void)testShowsTheHeadingsInCapitals {
-  XCTAssertTrue([_view.textView.text containsString:@"\nDRIVES\nDrive 0: contralto2/Disks/games.dsk\nDrive 1: none\nMOUSE\n"], @"%@", _view.textView.text);
+  XCTAssertTrue([_view.textView.text containsString:@"\nMOUSE\n"], @"%@", _view.textView.text);
 }
 
 - (void)testOnlyShowsItsTextAndScrollsItWhenItIsLongerThanItsRoom {

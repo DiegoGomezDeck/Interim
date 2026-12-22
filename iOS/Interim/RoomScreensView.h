@@ -4,30 +4,37 @@
 
 #include <memory>
 
+@class AltoCardView;
 @class AltoScreenView;
+@class AltoTitleView;
 @class RoomScreensView;
 
-class RoomView;
+class RoomStage;
 
 @protocol RoomScreensViewDelegate <NSObject>
 
 - (void)roomScreensDidChangeFocus:(RoomScreensView*)roomScreens;
 
+- (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text;
+
 @end
 
 @interface RoomScreensView : UIView <PlacedInPage>
 
-@property(nonatomic, weak) id<RoomScreensViewDelegate> delegate;
+@property(nonatomic, weak) id<RoomScreensViewDelegate>  delegate;
+@property(nonatomic, readonly) NSArray<AltoTitleView*>* titleViews;
+@property(nonatomic, readonly) AltoCardView*            openCard;
+@property(nonatomic, readonly) BOOL                     hasOverview;
 
-@property(nonatomic, readonly) NSArray<UILabel*>* captionLabels;
-
-- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels view:(std::shared_ptr<RoomView>)view NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 
 - (instancetype)initWithCoder:(NSCoder*)coder NS_UNAVAILABLE;
 
 - (void)roomTapped:(UITapGestureRecognizer*)tap;
+
+- (void)roomPinched:(UIPinchGestureRecognizer*)pinch;
 
 - (void)tapAt:(CGPoint)point;
 

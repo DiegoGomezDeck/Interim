@@ -2,6 +2,7 @@
 
 #import "InterimBundle.hpp"
 #import "Interim_iOS.hpp"
+#import "AltoCardView.h"
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
 #import "HelpView.h"
@@ -16,7 +17,7 @@
 #include "files/RunFolderFiles.hpp"
 #include "help/HelpPage.hpp"
 #include "room/RoomCatalogue.hpp"
-#include "room/RoomView.hpp"
+#include "room/RoomStage.hpp"
 #include "session/DeviceRandomSource.hpp"
 #include "session/HostAddressProposal.hpp"
 
@@ -98,13 +99,10 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
                                                                      printTrayView:_interim->printTrayView() input:[self input]];
   _alto.delegate                 = self;
-  [_alto offerCommandsOf:_interim->shownMachine()->run()];
   [self showTheHelpOf:room demo:demo];
   self.window.rootViewController = _alto;
   _pointerMouse                  = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:[self pointer]];
-  if (_interim->size() > 1) {
-    [self showTheRoom];
-  }
+  [self showTheRoom];
   [_alto showBackgroundOf:_interim->shownMachine()->run() inFolder:InterimBundle::rootFolder()];
   _displayLink                   = [CADisplayLink displayLinkWithTarget:self selector:@selector(step)];
   _displayLink.preferredFramesPerSecond = ALTO_FRAMES_PER_SECOND;
@@ -134,21 +132,27 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 - (void)showTheRoom {
   NSMutableArray<AltoScreenView*>* screenViews = [NSMutableArray array];
   NSMutableArray<NSString*>*       labels      = [NSMutableArray array];
+  NSMutableArray<AltoCardView*>*   cards       = [NSMutableArray array];
   for (int machine = 0; machine < _interim->size(); machine++) {
     [screenViews addObject:_interim->machine(machine)->screenView()];
     [labels addObject:[NSString stringWithUTF8String:_interim->machine(machine)->label().c_str()]];
+    [cards addObject:_interim->machine(machine)->cardView()];
   }
-  _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews labels:labels view:std::shared_ptr<RoomView>(_interim, _interim->view())];
+  _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews labels:labels cards:cards stage:std::shared_ptr<RoomStage>(_interim, _interim->stage())];
   _roomScreens.delegate = self;
   [_alto showRoomScreens:_roomScreens];
-  [_pointerMouse followScreenView:nil pointer:[self pointer]];
+  [self roomScreensDidChangeFocus:_roomScreens];
 }
 
 - (void)roomScreensDidChangeFocus:(RoomScreensView*)roomScreens {
-  AltoScreenView* focused = _interim->view()->showsOverview() ? nil : _interim->screenView();
-  [_alto followScreenView:focused panelInfoView:_interim->panelInfoView() printTrayView:_interim->printTrayView()];
+  AltoScreenView* focused = _interim->stage()->focused().has_value() ? _interim->screenView() : nil;
+  [_alto followScreenView:focused printTrayView:_interim->printTrayView()];
   [_pointerMouse followScreenView:focused pointer:[self pointer]];
   [_alto offerCommandsOf:_interim->shownMachine()->run()];
+}
+
+- (void)roomScreens:(RoomScreensView*)roomScreens didAskToType:(NSString*)text {
+  [_alto typeText:text];
 }
 
 - (void)altoViewControllerDidAskForRuns:(AltoViewController*)controller {

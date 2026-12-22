@@ -27,23 +27,11 @@ void RoomPage_Emscripten::fingersBegan() {
 }
 
 bool RoomPage_Emscripten::fingersMoved(double scale, const PagePoint& point) {
-  return turn(_fingers.changed(scale), point);
+  return _stage.turn(_fingers.changed(scale), point);
 }
 
 bool RoomPage_Emscripten::wheelTurned(double delta, double millis, const PagePoint& point) {
-  return turn(_trackpad.turned(delta, millis), point);
-}
-
-bool RoomPage_Emscripten::turn(PinchTurn turn, const PagePoint& point) {
-  switch (turn) {
-    case PinchTurn::NONE:
-      return false;
-    case PinchTurn::APART:
-      return _stage.spread(point);
-    case PinchTurn::TOGETHER:
-      return _stage.pinch();
-  }
-  return false;
+  return _stage.turn(_trackpad.turned(delta, millis), point);
 }
 
 val RoomPage_Emscripten::placement() const {

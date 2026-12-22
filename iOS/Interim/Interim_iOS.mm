@@ -1,17 +1,17 @@
 #import "Interim_iOS.hpp"
 
 #import "HostTurns_iOS.hpp"
+#import "InfoView.h"
 #import "LaneThreads_iOS.hpp"
+
+#include "panels/InfoText.hpp"
 
 #import <QuartzCore/QuartzCore.h>
 
 
 static const double   MILLIS_PER_SECOND      = 1000;
-static const double   SCREEN_GAP             = 8;
-static const double   SCREEN_CAPTION         = 20;
 static const int      LANE_FRAMES_PER_SECOND = 60;
 static const PageSize ALTO_SCREEN(606, 808);
-static const PageRect NO_PAGE(0, 0, 0, 0);
 
 Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const std::string& restricted, RoomThreads threads) :
   _audioOutput(),
@@ -21,10 +21,12 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   _machines(machinesOf(promFolder, room, restricted, this, &_lock, &_log)),
   _focus(focusableMachines(), _audioOutput.sink()),
   _lockedFocus(&_focus, &_lock),
-  _view(&_lockedFocus, room.size(), NO_PAGE, ALTO_SCREEN, SCREEN_GAP, SCREEN_CAPTION),
+  _stage(&_lockedFocus, room.size(), ALTO_SCREEN),
+  _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room)]),
   _pointer(&_focus, &_lock),
   _input(&_focus, &_lock)
 {
+  [_panelInfoView leaveOutTheStatus];
   _runner->start(steppedMachines(), cycledMachines(), _machines.front().get());
 }
 
@@ -93,12 +95,12 @@ InterimMachine_iOS* Interim_iOS::machine(int index) const {
   return _machines.at((size_t) index).get();
 }
 
-RoomView* Interim_iOS::view() {
-  return &_view;
+RoomStage* Interim_iOS::stage() {
+  return &_stage;
 }
 
 InterimMachine_iOS* Interim_iOS::shownMachine() const {
-  return machine(_view.focused().value_or(0));
+  return machine(_stage.focused().value_or(0));
 }
 
 AltoScreenView* Interim_iOS::screenView() const {
@@ -106,7 +108,7 @@ AltoScreenView* Interim_iOS::screenView() const {
 }
 
 InfoView* Interim_iOS::panelInfoView() const {
-  return shownMachine()->panelInfoView();
+  return _panelInfoView;
 }
 
 PrintTrayView* Interim_iOS::printTrayView() const {

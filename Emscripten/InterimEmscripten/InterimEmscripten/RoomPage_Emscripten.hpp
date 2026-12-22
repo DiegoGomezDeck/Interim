@@ -8,7 +8,6 @@
 #include "panels/PageSize.hpp"
 #include "room/MachineFocus.hpp"
 #include "room/PinchGesture.hpp"
-#include "room/PinchTurn.hpp"
 #include "room/RoomStage.hpp"
 #include "room/WheelPinch.hpp"
 
@@ -25,8 +24,6 @@ private:
   RoomStage                   _stage;
   PinchGesture                _fingers;
   WheelPinch                  _trackpad;
-
-  bool turn(PinchTurn turn, const PagePoint& point);
 
 public:
   RoomPage_Emscripten(const Room& room, const PageSize& alto);

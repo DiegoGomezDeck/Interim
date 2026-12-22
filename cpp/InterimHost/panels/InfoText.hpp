@@ -12,8 +12,6 @@
 
 class InfoText {
 private:
-  static std::vector<InfoLine> withHelp(const Run& run, const std::string& help);
-
   static InfoLine plain(InfoStyle style, const std::string& text);
 
   static void addMarked(std::vector<InfoLine>* lines, InfoStyle style, const std::string& text);
@@ -23,9 +21,9 @@ private:
   static std::string drive(int unit, const std::string& pack);
 
 public:
-  static std::vector<InfoLine> of(const Run& run);
+  static std::vector<InfoLine> of(const Room& room);
 
-  static std::vector<InfoLine> of(const Room& room, int machine);
+  static std::vector<InfoLine> ofAlto(const Run& run);
 
   static std::string running();
 

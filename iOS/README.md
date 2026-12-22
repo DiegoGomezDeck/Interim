@@ -2,8 +2,8 @@
 
 A UIKit app in Objective-C++ (iPadOS and iOS 17, one app for both; every orientation and any window size) that lists the web's runs, boots the one chosen and shows its screen, 606 by 808 Alto
 points, in one of two scales: antialiased, as large as the page allows (`AntialiasedScaling`), or pixel perfect, with
-the same whole number of pixels for every Alto point (`PixelPerfectScaling`). Spreading two fingers shows the first,
-pinching them the second.
+the same whole number of pixels for every Alto point (`PixelPerfectScaling`). Spreading and pinching two fingers goes from
+one to the other (Rooms).
 
 ## Panels
 
@@ -21,9 +21,9 @@ down, and 55 with the 280 point keyboard open. The right panel is an overlay: it
 its size and shows through the panel's dark background at 0.8 alpha, so reading the info never makes the display
 smaller. With the keyboard and the keyset open on an 11-inch iPad in portrait (834 by 1194 points) the antialiased
 screen is 534 points wide, the page the keyset leaves, with the right panel open or not; docked, the right panel left it
-174, about a fifth of the page. The right edge, 360 points wide, has the Runs button at its top and the info of the run
+174, about a fifth of the page. The right edge, 360 points wide, has the Runs button at its top and the info of the room
 below it, down to the bottom (`RightPanelView`, laid out by `RightPanelLayout`), the bottom edge the Alto keyboard with
-Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When the Alto halts, the right panel
+Paste and the mouse buttons in a row above it, and the left edge the Alto's keyset. When an Alto halts, its card
 opens by itself to show why.
 
 The panels fit the page at each layout (`PanelThicknesses`): on every iPad, from the iPad mini (744 points wide) up,
@@ -37,13 +37,19 @@ points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
 ## Info
 
 The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the run list keeps the
-Smalltalk desktop, `DesktopDither`, and shows the row of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
-description, with the commands between backticks in a monospaced font, the packs in its drives, the `backgroundCredit` of its image, and how the
-fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
-at its speed once a second (in red below real time), or where it halted, and under it the hardware activity of each
-frame, as the web page's panel shows it (`ActivityText`): running or halted, the cycles each task ran, the emulator's
-MPC and the Nova PC, the read, write and seek lights of each drive and where its heads are, and the DAC's samples.
-`Interim_iOS` keeps it up to date, and it scrolls when longer than its room.
+Smalltalk desktop, `DesktopDither`, and shows the row of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows the room's or the run's name and description,
+with the commands between backticks in a monospaced font, the `backgroundCredit` of its image, and how the fingers, a mouse and a
+keyboard work the Alto here (`InfoView`, `InfoText::of`). It scrolls when longer than its room. What belongs to one Alto is in its card.
+
+## The card of an Alto
+
+A tap on the title of an Alto opens its card (`AltoCardView`, laid out by `AltoCardLayout` of `cpp/InterimHost`) over the
+room, translucent, without taking the focus; another tap, or its close button, closes it, and one is open at a time. It shows
+the Alto's status: running, at its speed once a second (in red below real time), or where it halted; under it the hardware
+activity of each frame, as the web shows it (`ActivityText`): the cycles each task ran, the emulator's MPC and the Nova PC, the
+read, write and seek lights of each drive and where its heads are, and the DAC's samples; then its Alto and control RAM, its
+description and help and the packs in its drives (`InfoText::ofAlto`), and a button for each of its `commands`, which focuses the Alto,
+types the command and closes the card. `InterimMachine_iOS` keeps its card up to date.
 
 ## Help
 
@@ -60,7 +66,7 @@ A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the
 `PrintTrayView`: a thumbnail of each sheet printed, 444 pixels tall and the only picture of the sheet it keeps, stood up as it comes
 out of the Dover (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
-In a room the strip is the focused Alto's, as the info above it is, and goes away when that Alto has no printer.
+In a room the strip is the focused Alto's and goes away when that Alto has no printer.
 `PrintTrayPanelTests` test it with a page made by the test; the screenshot of a printed run is taken on a Mac.
 
 ## Sound
@@ -77,15 +83,11 @@ output and the web's get the same stamped samples and render the same levels.
 
 ## Landscape
 
-In landscape the right panel is pinned (`PageOrientation`, in `cpp/InterimHost`, pins it on a page wider than tall): it
-stays open beside the screen, opaque and with no handle, a swipe never hides it, and the screen fits the height of the
-page left of it, 834 by 834 points on an 11-inch iPad (1194 by 834); the pixel perfect screen, shorter than that, sits
-in its middle as in portrait. The keyboard and the keyset slide in as in portrait, the right panel above the keyboard.
-Turned back to portrait, the right panel lies over the screen again, open or closed as it was before.
+The panels work in landscape as in portrait: each slides in, the right one over the screen, which has the whole page while they
+are closed.
 
 The app turns to every orientation on iPad and iPhone and has no `UIRequiresFullScreen`, so iPadOS and iOS may resize
-its window (Apple TN3192). The layout only follows the page's size, so a window is laid out like a page of that size; on
-an iPhone SE in landscape (667 by 375) the screen gets the 307 by 375 points left of the right panel. The scene asks for
+its window (Apple TN3192). The layout only follows the page's size, so a window is laid out like a page of that size. The scene asks for
 windows no smaller than 375 by 375 points, the short side of an iPhone SE either way.
 
 ## Build
@@ -122,25 +124,26 @@ name, music-xmsmall first: its screenshot (the room's own `screenshot`, or, when
 label of each (`RoomText`), greyed when the app lacks a pack of one of its runs. A room whose file is wrong is left out
 and the list says why under the rooms.
 
-Choosing a room starts every Alto in it, each with its own screen, placed by `RoomView` (`cpp/InterimHost`) in a
+Choosing a room starts every Alto in it, each with its own screen, placed by a `RoomStage` (`cpp/InterimHost`) in a
 `RoomScreensView` on the page the panels leave free:
 
-- A room of two or more starts in the overview: every Alto the same size, none focused, so the keyboard, the fingers,
-  the iPad's pointer and the speaker go to none.
-- Each Alto shows the `label` its room gives it as a caption under its screen, in the overview, focused and as a
-  thumbnail (`RoomView::captionOf`, 20 pt). Every screen but the focused one has a thin gray border (1 pt,
-  `AltoScreenView`'s `borderLayer`).
-- The right panel of an Alto of a room shows in Info first the room's name and description and the Alto's label, then
-  its run (`InfoText::of(room, machine)`); Type offers the Alto's commands.
-- A tap on an Alto focuses it: big, the others as live thumbnails in a strip, along the right of a page wider than
-  tall, along the bottom of any other. A tap on a thumbnail moves the focus there. The fingers, the iPad's pointer, the
-  keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow its screen, `RoomFocus` gives
-  it the input, the pointer and the sound), and the right panel shows its info and Type its commands. The Alto that
-  loses the focus has every key and button held on it released.
-- Overview, under Runs in the right panel of a room, goes back to the overview; a pinch on the focused screen still
-  toggles its pixel-perfect size, as for a run.
+- A room of two or more starts in the overview: every Alto the same size, as large as they all fit, none focused, so the
+  keyboard, the fingers, the iPad's pointer and the speaker go to none.
+- A tap on an Alto focuses it: as large as the page allows, the others in the space it leaves below it or on its right. The
+  fingers, the iPad's pointer, the keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow
+  its screen, `RoomFocus` gives it the input, the pointer and the sound), and Type shows its commands. The Alto that loses the
+  focus has every key and button held on it released.
+- Spreading two fingers on an Alto goes one stop on, and pinching them one back: overview, whole pixels, all the free
+  space, and that Alto alone, on black. A stop that looks the same as the one before is skipped.
+- Each Alto has a title (`AltoTitleView`) with its `label`, which opens its card, and an icon that shows it alone and brings the room
+  back. It is above the screen, or turned on its left, whichever leaves larger screens; blue on the focused Alto. Every
+  screen but the focused one has a thin gray border (1 pt, `AltoScreenView`'s `borderLayer`).
+- The Altos move to their places in 0.3 s, unless Reduce Motion is on in Settings > Accessibility.
+- With the keyboard open the room shrinks into the page above it (`PageAboveKeyboard`), unless that is under 40 % of
+  the page, as on an iPhone in landscape: there the keyboard covers the room.
+- Overview, under Runs in the right panel of a room, goes back to the overview.
 
-A run is a room of one: its Alto is focused from the start, and the panel has no Overview button.
+A run is a room of one: its Alto is focused from the start and has its title and its card too, and the panel has no Overview button.
 
 Each Alto of a room with no cable runs on a thread of its own, so each keeps real time on an iPad with a core for it:
 `Room::lanes()` (`cpp/InterimShared`) gives each machine off the room's cable a lane of its own and the machines on it
@@ -254,18 +257,18 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   (`cpp/InterimShared`) a `RunSelection` chooses, on the Smalltalk desktop under an opaque bar, and, when one is chosen,
   starts it, after a `HostAddressAlert` asks for the station number of a run on the cable; as the `AltoViewControllerDelegate`
   it switches it off and shows the list again when Runs is confirmed; the controller, the `PointerMouse` and the `RoomScreensView`
-  share the `Interim_iOS` whose input, pointer and `RoomView` they use (Counted Pointer), so it goes with the last of them. The list shows the rooms of a `RoomCatalogue`
+  share the `Interim_iOS` whose input, pointer and `RoomStage` they use (Counted Pointer), so it goes with the last of them. The list shows the rooms of a `RoomCatalogue`
   (`cpp/InterimHost`) first, and Credits in its bar pushes `CreditsViewController`, the `Credits` of `cpp/InterimHost`: each
   opens its site in the browser. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
-  (`cpp/InterimShared`), keeps its `RoomView` and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each
+  (`cpp/InterimShared`), keeps its `RoomStage` and the room's `InfoView` for the right panel and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads_iOS` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
   each machine of the room: the `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
-  `Run` with its PROMs and cable, and keeps its `AltoScreenView` and the right panel's `InfoView`; `Interim_iOS` is the `MillisClock`
-  they ask the time, shows the machine its `RoomView` focuses, the first in the overview, and gives the host's audio output and `InputDevices_iOS` to the Alto its
+  `Run` with its PROMs and cable, and keeps its `AltoScreenView` and its `AltoCardView`; `Interim_iOS` is the `MillisClock`
+  they ask the time, shows the machine its `RoomStage` focuses, the first in the overview, and gives the host's audio output and `InputDevices_iOS` to the Alto its
   `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
-  `AltoViewController` places it, or for a room of two or more the `RoomScreensView` of every Alto's screen, whose
-  changes of focus `SceneDelegate` follows, in the page its `EdgePanelsController` leaves free, and the run's `InfoView` in the
-  right panel, which it opens when the Alto halts, and hands
+  `AltoViewController` places the `RoomScreensView` of every Alto's screen, whose
+  changes of focus `SceneDelegate` follows, in the page its `EdgePanelsController` leaves free, and the room's `InfoView` in the
+  right panel, and hands
   the key presses to `InputDevices_iOS`, `BonjourPeers_iOS` joins the `PeerCable` of a run on the cable to the other
   Interims Bonjour finds, and `InterimBundle` finds the PROMs, the runs and their restricted resources in the app.
 - `Interim/Assets.xcassets`: the app's icon, `AppIcon`, one 1024 by 1024 PNG that Xcode scales to each size, and

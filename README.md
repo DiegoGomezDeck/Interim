@@ -152,7 +152,7 @@ A run that names no Trident pack or no printer is an Alto without that board.
   printer and the background, a color or an image, around the Alto's screen.
 - **iPad and iPhone** ([iOS/README.md](iOS/README.md)): one UIKit app, `iOS/Interim.xcodeproj`, that lists the same
   rooms and runs and bundles their packs locally, with edge panels for the Alto keyboard, the keyset, the mouse buttons
-  and the run's info and printed pages, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad
+  the room's info and printed pages and a card for each Alto, a hardware keyboard, a USB or Bluetooth mouse or touch, and landscape on iPad
   and iPhone.
 - **InterimHost** ([cpp/InterimHost/README.md](cpp/InterimHost/README.md)): the portable C++ both hosts share, tested
   with the rest.

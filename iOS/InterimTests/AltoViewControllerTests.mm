@@ -1,4 +1,5 @@
 #import "AltoKeyboardView.h"
+#import "AltoCardView.h"
 #import "AltoScreenFake.hpp"
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
@@ -31,7 +32,7 @@
 #include "panels/PageRect.hpp"
 #include "panels/PageSize.hpp"
 #include "room/RoomFocus.hpp"
-#include "room/RoomView.hpp"
+#include "room/RoomStage.hpp"
 #include "screen/FrameBufferScreen.hpp"
 
 #include <memory>
@@ -105,7 +106,7 @@ static std::string folderWithTheBackgroundImage() {
   FocusableMachineSpy               _secondMachine;
   AudioSinkSpy                      _speaker;
   std::unique_ptr<RoomFocus>        _roomFocus;
-  std::shared_ptr<RoomView>         _roomView;
+  std::shared_ptr<RoomStage>        _stage;
   AltoScreenView*                   _otherScreenView;
 }
 
@@ -256,12 +257,6 @@ static std::string folderWithTheBackgroundImage() {
 - (void)testShowsTheInfoOfTheRunInThePanelOfTheRightEdge {
   [self layOutThePage];
   XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
-}
-
-- (void)testOpensTheRightPanelToShowWhereTheAltoHalted {
-  [self layOutThePage];
-  [_panelInfoView showHalt:"the microcode jumped to 0" atCycle:1234];
-  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
 }
 
 - (void)testGivesTheRightPanelRoomToReadTheInfoOfTheRun {
@@ -491,32 +486,35 @@ static std::string folderWithTheBackgroundImage() {
   [_controller showRoomScreens:roomScreens];
   [_controller.view layoutIfNeeded];
   [roomScreens tapAt:CGPointMake(CGRectGetMidX(_otherScreenView.frame), CGRectGetMidY(_otherScreenView.frame))];
-  XCTAssertFalse(_roomView->showsOverview());
+  XCTAssertTrue(_stage->focused().has_value());
   [[self rightPanelOf:_controller].overviewButton sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-  XCTAssertTrue(_roomView->showsOverview());
+  XCTAssertFalse(_stage->focused().has_value());
 }
 
-- (void)testPutsTheFingersOnTheScreenOfTheAltoFocusedAndShowsItsInfoAndItsPrinter {
-  InfoView*      otherInfo    = [[InfoView alloc] initWithRun:TestRuns::blank()];
+- (void)testOffersNoOverviewForARoomOfOne {
+  [self layOutThePage];
+  _roomFocus = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_firstMachine }, &_speaker);
+  _stage     = std::make_shared<RoomStage>(_roomFocus.get(), 1, PageSize(606, 808));
+  [_controller showRoomScreens:[[RoomScreensView alloc] initWithScreenViews:@[_screenView] labels:@[@"One"] cards:@[[self card]] stage:_stage]];
+  XCTAssertTrue([self rightPanelOf:_controller].overviewButton.hidden);
+}
+
+- (void)testPutsTheFingersOnTheScreenOfTheAltoFocusedAndShowsItsPrinterUnderTheInfoOfTheRoom {
   PrintTrayView* otherPrinter = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];
-  [_controller followScreenView:_otherScreenView panelInfoView:otherInfo printTrayView:otherPrinter];
-  XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 3u);
-  XCTAssertEqual(otherInfo.superview, [self rightPanelOf:_controller]);
+  [_controller followScreenView:_otherScreenView printTrayView:otherPrinter];
+  XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 2u);
   XCTAssertEqual(otherPrinter.superview, [self rightPanelOf:_controller]);
-  XCTAssertNil(_panelInfoView.superview);
-  [otherInfo showHalt:"the microcode jumped to 0" atCycle:1234];
-  XCTAssertTrue([_controller.panels isOpenAtEdge:Edge::RIGHT]);
+  XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
 }
 
 - (void)testTakesTheFingersOffEveryScreenBackInTheOverview {
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];
-  [_controller followScreenView:_otherScreenView panelInfoView:_panelInfoView printTrayView:nil];
-  [_controller followScreenView:nil panelInfoView:_panelInfoView printTrayView:nil];
+  [_controller followScreenView:_otherScreenView printTrayView:nil];
+  [_controller followScreenView:nil printTrayView:nil];
   XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 0u);
-  XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
 }
 
 - (void)stopBeingActive {
@@ -525,9 +523,13 @@ static std::string folderWithTheBackgroundImage() {
 
 - (RoomScreensView*)roomScreens {
   _roomFocus       = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_firstMachine, &_secondMachine }, &_speaker);
-  _roomView        = std::make_shared<RoomView>(_roomFocus.get(), 2, PageRect(0, 0, 0, 0), PageSize(606, 808), 8, 0);
+  _stage           = std::make_shared<RoomStage>(_roomFocus.get(), 2, PageSize(606, 808));
   _otherScreenView = [[AltoScreenView alloc] initWithScreen:&_screen];
-  return [[RoomScreensView alloc] initWithScreenViews:@[_screenView, _otherScreenView] labels:@[@"One", @"Two"] view:_roomView];
+  return [[RoomScreensView alloc] initWithScreenViews:@[_screenView, _otherScreenView] labels:@[@"One", @"Two"] cards:@[[self card], [self card]] stage:_stage];
+}
+
+- (AltoCardView*)card {
+  return [[AltoCardView alloc] initWithLabel:@"One" run:TestRuns::blank()];
 }
 
 - (UIAlertController*)tapRuns {

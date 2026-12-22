@@ -21,43 +21,29 @@ static const std::vector<std::pair<InfoStyle, std::string>> HOW_TO = {
   { InfoStyle::HEADING, "Keyset" },
   { InfoStyle::TEXT,    "Swipe in from the left edge for the keyset's five keys, 0 to 4: a finger holds each one, several at once for a chord, as F5 to F9 of a hardware keyboard do." },
   { InfoStyle::HEADING, "Screen" },
-  { InfoStyle::TEXT,    "Pinch it for whole pixels, spread two fingers to fill the page." },
+  { InfoStyle::TEXT,    "Tap an Alto of a room to focus it. Its title opens its card, with what it is, what its hardware does and its commands; the icon of the title shows it alone, and brings the room back." },
+  { InfoStyle::TEXT,    "Spread two fingers on an Alto to go, a stop at a time, to whole pixels, to all the free space and to that Alto alone; pinch them to go back." },
   { InfoStyle::HEADING, "Info" },
   { InfoStyle::TEXT,    "Swipe in from the right edge to read this info whenever the room around the screen hides it, and for the Runs button." }
 };
 
-std::vector<InfoLine> InfoText::of(const Run& run) {
-  return withHelp(run, "");
-}
-
-std::vector<InfoLine> InfoText::withHelp(const Run& run, const std::string& help) {
-  std::vector<InfoLine> lines = {
-    plain(InfoStyle::NAME, run.name()),
-    plain(InfoStyle::DETAILS, run.systemName() + ", " + run.controlRAM() + " control RAM")
-  };
-  addMarked(&lines, InfoStyle::DESCRIPTION, run.description());
-  addMarked(&lines, InfoStyle::HELP, help);
-  lines.push_back(plain(InfoStyle::HEADING, "Drives"));
-  lines.push_back(plain(InfoStyle::TEXT, drive(0, run.drive0())));
-  lines.push_back(plain(InfoStyle::TEXT, drive(1, run.drive1())));
-  addCredit(&lines, run.background().credit());
+std::vector<InfoLine> InfoText::of(const Room& room) {
+  std::vector<InfoLine> lines = { plain(InfoStyle::NAME, room.name()) };
+  addMarked(&lines, InfoStyle::DESCRIPTION, room.description());
+  addCredit(&lines, room.background().credit());
   for (const auto& [style, text] : HOW_TO) {
     lines.push_back(plain(style, text));
   }
   return lines;
 }
 
-std::vector<InfoLine> InfoText::of(const Room& room, int machine) {
-  const RoomMachine& shown = room.machine(machine);
-  if (room.size() == 1) {
-    return of(shown.run());
-  }
-  std::vector<InfoLine> lines = { plain(InfoStyle::NAME, room.name()) };
-  addMarked(&lines, InfoStyle::DESCRIPTION, room.description());
-  lines.push_back(plain(InfoStyle::NAME, shown.label()));
-  for (const InfoLine& line : withHelp(shown.run(), shown.run().help())) {
-    lines.push_back(line);
-  }
+std::vector<InfoLine> InfoText::ofAlto(const Run& run) {
+  std::vector<InfoLine> lines = { plain(InfoStyle::DETAILS, run.systemName() + ", " + run.controlRAM() + " control RAM") };
+  addMarked(&lines, InfoStyle::DESCRIPTION, run.description());
+  addMarked(&lines, InfoStyle::HELP, run.help());
+  lines.push_back(plain(InfoStyle::HEADING, "Drives"));
+  lines.push_back(plain(InfoStyle::TEXT, drive(0, run.drive0())));
+  lines.push_back(plain(InfoStyle::TEXT, drive(1, run.drive1())));
   return lines;
 }
 

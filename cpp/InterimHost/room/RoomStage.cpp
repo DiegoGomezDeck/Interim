@@ -114,6 +114,18 @@ bool RoomStage::pinch() {
   return _stop != RoomStop::OVERVIEW && step(TOGETHER);
 }
 
+bool RoomStage::turn(PinchTurn turn, const PagePoint& point) {
+  switch (turn) {
+    case PinchTurn::NONE:
+      return false;
+    case PinchTurn::APART:
+      return spread(point);
+    case PinchTurn::TOGETHER:
+      return pinch();
+  }
+  return false;
+}
+
 bool RoomStage::step(int direction) {
   const ScreenPlacement shown = placement();
   for (int stop = static_cast<int>(_stop) + direction; hasStop(stop); stop += direction) {

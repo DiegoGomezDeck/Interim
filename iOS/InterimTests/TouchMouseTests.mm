@@ -16,7 +16,6 @@
 #include <memory>
 
 static const CGRect TWICE_THE_ALTO_SCREEN = { { 0, 0 }, { 1212, 1616 } };
-static const CGRect IPAD_MINI_PAGE        = { { 0, 0 }, { 744, 1133 } };
 
 @interface PanFake : UIPanGestureRecognizer
 @property(nonatomic) CGPoint translation;
@@ -30,22 +29,6 @@ static const CGRect IPAD_MINI_PAGE        = { { 0, 0 }, { 744, 1133 } };
 
 - (void)setTranslation:(CGPoint)translation inView:(UIView*)view {
   self.translation = translation;
-}
-
-@end
-
-@interface PinchFake : UIPinchGestureRecognizer
-@property(nonatomic) CGFloat finalScale;
-@end
-
-@implementation PinchFake
-
-- (CGFloat)scale {
-  return self.finalScale;
-}
-
-- (UIGestureRecognizerState)state {
-  return UIGestureRecognizerStateEnded;
 }
 
 @end
@@ -109,23 +92,8 @@ static const CGRect IPAD_MINI_PAGE        = { { 0, 0 }, { 744, 1133 } };
   XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(_devices, idle));
 }
 
-- (void)testSpreadingTwoFingersFillsTheScreenAndPinchingThemShowsItPixelPerfect {
-  PinchFake*    pinch   = [[PinchFake alloc] init];
-  const CGFloat filling = _screenView.bounds.size.width;
-  _screenView.frame = IPAD_MINI_PAGE;
-  pinch.finalScale  = 0.5;
-  [_mouse fingersPinched:pinch];
-  [_screenView layoutIfNeeded];
-  const CGFloat pixelPerfect = _screenView.screenLayer.frame.size.width;
-  pinch.finalScale = 2;
-  [_mouse fingersPinched:pinch];
-  [_screenView layoutIfNeeded];
-  XCTAssertGreaterThan(filling, pixelPerfect);
-  XCTAssertGreaterThan(_screenView.screenLayer.frame.size.width, pixelPerfect);
-}
-
 - (void)testListensToFingersOnTheScreenAndNotToTheMousePointer {
-  XCTAssertEqual(_screenView.gestureRecognizers.count, 3u);
+  XCTAssertEqual(_screenView.gestureRecognizers.count, 2u);
   for (UIGestureRecognizer* recognizer in _screenView.gestureRecognizers) {
     XCTAssertEqualObjects(recognizer.allowedTouchTypes, @[ @(UITouchTypeDirect) ]);
   }
@@ -135,7 +103,7 @@ static const CGRect IPAD_MINI_PAGE        = { { 0, 0 }, { 744, 1133 } };
   AltoScreenView* focused = [[AltoScreenView alloc] initWithScreen:_screen.get()];
   [_mouse followScreenView:focused];
   XCTAssertEqual(_screenView.gestureRecognizers.count, 0u);
-  XCTAssertEqual(focused.gestureRecognizers.count, 3u);
+  XCTAssertEqual(focused.gestureRecognizers.count, 2u);
 }
 
 - (void)testListensToNoScreenInTheOverviewOfARoom {

@@ -27,9 +27,6 @@ static NSString* stringOf(const std::string& text) {
   return [NSString stringWithUTF8String:text.c_str()];
 }
 
-@interface AltoViewController () <InfoViewDelegate>
-@end
-
 @implementation AltoViewController {
   UIView<PlacedInPage>*             _screen;
   std::shared_ptr<InputDevices_iOS> _input;
@@ -59,7 +56,6 @@ static NSString* stringOf(const std::string& text) {
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(releaseTheInput) name:UIApplicationWillResignActiveNotification object:nil];
-    panelInfoView.delegate = self;
   }
   return self;
 }
@@ -159,8 +155,10 @@ static NSString* stringOf(const std::string& text) {
   }
   _screen = roomScreens;
   [_touchMouse followScreenView:nil];
-  [_rightPanel offerOverview];
-  [_rightPanel.overviewButton addTarget:roomScreens action:@selector(showOverview) forControlEvents:UIControlEventPrimaryActionTriggered];
+  if (roomScreens.hasOverview) {
+    [_rightPanel offerOverview];
+    [_rightPanel.overviewButton addTarget:roomScreens action:@selector(showOverview) forControlEvents:UIControlEventPrimaryActionTriggered];
+  }
 }
 
 - (void)showInPlaceOfTheScreen:(UIView*)roomScreens {
@@ -171,10 +169,9 @@ static NSString* stringOf(const std::string& text) {
   [self.view setNeedsLayout];
 }
 
-- (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView {
+- (void)followScreenView:(AltoScreenView*)screenView printTrayView:(PrintTrayView*)printTrayView {
   [_touchMouse followScreenView:screenView];
-  panelInfoView.delegate = self;
-  [_rightPanel showInfoView:panelInfoView printTrayView:printTrayView];
+  [_rightPanel showPrintTrayView:printTrayView];
 }
 
 - (void)showHelpView:(HelpView*)helpView {
@@ -266,10 +263,6 @@ static NSString* stringOf(const std::string& text) {
   else {
     _input->mouseButtonUp(button);
   }
-}
-
-- (void)infoViewDidShowHalt:(InfoView*)infoView {
-  [_panels openAtEdge:Edge::RIGHT];
 }
 
 - (void)askToGoBackToRuns {

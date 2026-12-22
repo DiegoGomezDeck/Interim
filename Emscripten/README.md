@@ -539,7 +539,7 @@ has cores falls below real time again, each Alto on its own, and its card shows 
   browser's default of) what an Alto takes (`takesKey`, `takesMouseButton`, never the paste shortcut,
   `isPasteShortcut`) and posts each key, button, move and paste to the Worker of the focused Alto, whose
   `BrowserInput` gives it to that Alto through the Worker's `RoomFocus`. A click that focuses posts the focus to
-  every Worker (`MachineFocus`: the page's `RoomView` tells `Module.onRoomFocus`); the Worker of the Alto that loses
+  every Worker (`MachineFocus`: the page's `RoomStage` tells `Module.onRoomFocus`); the Worker of the Alto that loses
   it releases what the host held down on it.
 - Sound: only the focused Alto is heard. The Worker's `RoomFocus` connects an `AudioSampleBatch` to its focused Alto
   only; at the end of each frame the Worker posts the batch (cycles and words) to the page, which writes it into its

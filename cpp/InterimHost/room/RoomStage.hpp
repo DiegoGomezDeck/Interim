@@ -6,6 +6,7 @@
 #include "panels/PageSize.hpp"
 #include "room/AltoPage.hpp"
 #include "room/MachineFocus.hpp"
+#include "room/PinchTurn.hpp"
 #include "room/RoomArrangement.hpp"
 #include "room/RoomStop.hpp"
 #include "room/ScreenPlacement.hpp"
@@ -63,6 +64,8 @@ public:
   bool spread(const PagePoint& point);
 
   bool pinch();
+
+  bool turn(PinchTurn turn, const PagePoint& point);
 
   void toggleAlone(int machine);
 

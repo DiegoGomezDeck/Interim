@@ -15,7 +15,7 @@
 #include "room/LockedMachineFocus.hpp"
 #include "room/LockedRoomPointer.hpp"
 #include "room/RoomFocus.hpp"
-#include "room/RoomView.hpp"
+#include "room/RoomStage.hpp"
 #include "room/TimedRoomLock.hpp"
 #include "screen/AltoScreen.hpp"
 #include "session/MillisClock.hpp"
@@ -38,7 +38,8 @@ private:
   const std::vector<std::unique_ptr<InterimMachine_iOS>> _machines;
   RoomFocus                                              _focus;
   LockedMachineFocus                                     _lockedFocus;
-  RoomView                                               _view;
+  RoomStage                                              _stage;
+  InfoView* const                                        _panelInfoView;
   LockedRoomPointer                                      _pointer;
   InputDevices_iOS                                       _input;
 
@@ -69,7 +70,7 @@ public:
 
   InterimMachine_iOS* machine(int index) const;
 
-  RoomView* view();
+  RoomStage* stage();
 
   InterimMachine_iOS* shownMachine() const;
 

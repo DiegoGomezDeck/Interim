@@ -55,14 +55,11 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `KeysetLayout` puts the five keyset keys side by side, 0 at the left to 4 at the right, and finds the key under a
   point; `KeysetTouches` holds the key each finger touches, several at once for a chord, and tells its
   `KeysetListener`.
-- Orientation (`panels/`): `EdgePanels` pins a panel, open and docked, even an overlay, until unpinned, which gives it back as it
-  was, and `EdgeSwipe` never hides a pinned one. `PageOrientation` (Strategy, `PortraitOrientation` or
-  `LandscapeOrientation` by the page's proportions) arranges the panels: on a page wider than tall it pins the right
-  one beside the screen, taller than wide it unpins it.
-- Info (`panels/`): `InfoText` gives the `InfoLine`s a host shows, as alto.html's header and side panel do: the run's name, its Alto and control RAM, its description and help
+- Info (`panels/`): `InfoText` gives the `InfoLine`s the iOS app shows: of a room (`of`), for its right panel, its name and description
   (`MarkedText` splits them into `MarkedRun`s, plain or code, the commands between backticks, which the web pages
-  show through `MarkedTextElement_Emscripten`), its drives, and how the iPad's fingers, mouse and keyboard work the Alto; for an Alto of a room of two or more,
-  first the room's name, description and help and the Alto's label, as the room writes it. `AltoStatus` keeps the status of the
+  show through `MarkedTextElement_Emscripten`) and how the iPad's fingers, mouse and keyboard work the Alto; of one Alto (`ofAlto`), for its card,
+  its kind and control RAM, its description and help, and its drives. `AltoCardLayout` places the parts of the card and `PageAboveKeyboard` is the page a room has with the
+  keyboard open. `AltoStatus` keeps the status of the
   Alto: running, at the speed its `SpeedMeter` measures, with a warning below real time, or where it halted.
 - Running (`session/`): `RealTimePacer` (the cycles a real Alto runs in the time since the previous frame), which the session asks
   the `Alto` to run; the `Alto` halts at what is not emulated yet, or at what its microcode does wrong (an undefined
@@ -112,7 +109,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `NoMachine` again, releasing what the host held down on the focused Alto. A room of one Alto starts focused on it, so a run plays as it does alone. The web and iOS hosts start every run
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
   focused Alto's `input()` at each event; the iPad's `PointerMouse` moves the `RoomFocus`'s `pointer()`.
-- Room stage (`room/`): `RoomStage` holds what the web's `room.html` shows of a room: the `RoomStop` (overview, whole pixels, fill, alone) and the
+- Room stage (`room/`): `RoomStage` holds what the web's `room.html` and the iOS app's `RoomScreensView` show of a room: the `RoomStop` (overview, whole pixels, fill, alone) and the
   focused Alto. A tap focuses an Alto and does nothing on the focused one or a gap; `spread` and `pinch` go one stop, skipping one that shows
   the same as the stop they leave; `toggleAlone` shows one Alto alone and comes back; a room of one has no overview. It tells the room's
   `MachineFocus` of each change of focus. `placement()` is the `ScreenPlacement` of the stop, the frame and title of each Alto it shows, made by a
@@ -121,26 +118,6 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   `ScreenScaling` lets it, the others in the `ThumbnailRows` below or on its right that leave it larger) and `AloneArrangement` (the whole window). The
   black gaps are even on each axis. `cardOf` places an Alto's card. `PinchGesture` makes one turn, apart or together, of the scale of a pinch;
   `WheelPinch` does it with the wheel steps a trackpad sends.
-- Room layout (`room/`, geometry), for the iOS app: `RoomLayout` (interface) gives a host the frame of each Alto
-  of a room on its page, the caption under it, and the Alto a tap or a click is on, none in a gap. `OverviewLayout` shows every Alto in a
-  `ScreenGrid` on the whole page; `FocusLayout` shows the focused Alto as big as the page allows and the others as
-  thumbnails in a `ScreenGrid` in a strip, which `ThumbnailStrip` (Strategy) places: `RightThumbnailStrip`, a fifth of
-  the width along the right of a page wider than tall, `BottomThumbnailStrip`, a fifth of the height along the bottom
-  of any other, `NoThumbnailStrip` (Null Object) for a room of one, whose Alto has the whole page. `ScreenGrid` puts
-  any number of screens in an area: it takes the columns, and the rows they need, that give the widest screens
-  (fewer columns on a tie), keeps the Alto's proportions, rounds every size down to whole points, puts the screens
-  gap apart from the top left in the room's order, centres the grid and a last row it does not fill (margins rounded
-  down too) and finds the screen under a point. It leaves a caption of the host's height under each screen
-  (`captionOf`, as wide as the screen, right under it; rows go screen, caption, gap), where the host shows the
-  label the room gives the Alto; a point on a caption is on its screen. A caption of 0 is none. How often a host redraws a thumbnail is the host's: both redraw
-  every screen at each frame, so thumbnails are live.
-- Room view (`room/`): `RoomView` shows a room on a host's page, for the iOS app's
-  `RoomScreensView`: a room of two or more starts in the overview (`OverviewLayout`, none focused); a tap or a click
-  on an Alto focuses it through the room's `MachineFocus` (interface: `focus(machine)`, `overview()`), its
-  `RoomFocus`, and shows it with `FocusLayout`, on a thumbnail moves the focus
-  there, on the focused Alto or a gap does nothing (`tap` answers whether it changed the focus); `showOverview` goes
-  back. A room of one stays focused, its Alto on the whole page. `resize` follows the page; `frameOf` gives each Alto's
-  frame.
 - Room turns (`room/`): `MachineTurns` advances the machines of one `RoomLane` (`cpp/InterimShared`) on one thread:
   each `step()` steps every `SteppedMachine` of the lane that has not halted, once, in the lane's order, each with
   its own pacer; `isOver()` once every one has halted, so the host stops calling it. A host runs one `MachineTurns`

@@ -1,5 +1,6 @@
 #import "InterimBundle.hpp"
 #import "Interim_iOS.hpp"
+#import "AltoCardView.h"
 #import "AltoScreenView.h"
 #import "InfoView.h"
 #import "PrintTrayView.h"
@@ -20,7 +21,7 @@
 #include "hashing/FNV1a.hpp"
 #include "panels/PagePoint.hpp"
 #include "panels/PageRect.hpp"
-#include "room/RoomView.hpp"
+#include "room/RoomStage.hpp"
 #include "screen/FrameBufferScreen.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/PrintTray.hpp"
@@ -72,6 +73,7 @@ static PagePoint middleOf(const PageRect& frame) {
 }
 
 static const PageRect IPAD_LANDSCAPE(0, 0, 1194, 834);
+static const double   PIXELS_PER_POINT = 2;
 
 static Run runOnTheCable() {
   return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, false, {}, {}, Background::none());
@@ -191,37 +193,38 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertNil(interim.screenView().screenLayer.contents);
   untilTheMainQueueIsDrained();
   XCTAssertNotNil(interim.screenView().screenLayer.contents);
-  XCTAssertTrue([interim.panelInfoView().activityLabel.text containsString:@"\nDP0"], @"%@", interim.panelInfoView().activityLabel.text);
-  XCTAssertTrue([interim.panelInfoView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.panelInfoView().statusLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().infoView.activityLabel.text containsString:@"\nDP0"], @"%@", interim.shownMachine()->cardView().infoView.activityLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
 }
 
-- (void)testShowsItsRunInTheInfoViewOfThePanel {
+- (void)testShowsItsRoomInTheInfoViewOfThePanelAndLeavesTheStatusToTheCards {
   SteppedInterim_iOS interim(xmsmallRun());
   XCTAssertTrue([interim.panelInfoView().textView.text hasPrefix:[NSString stringWithUTF8String:xmsmallRun().name().c_str()]]);
-  XCTAssertEqualObjects(interim.panelInfoView().statusLabel.text, @"Running.");
+  XCTAssertTrue(interim.panelInfoView().statusLabel.hidden);
+  XCTAssertEqualObjects(interim.shownMachine()->cardView().infoView.statusLabel.text, @"Running.");
 }
 
-- (void)testShowsTheSpeedOfTheAltoInTheInfoViewOfThePanelOnceItIsMeasured {
+- (void)testShowsTheSpeedOfTheAltoInItsCardOnceItIsMeasured {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   for (int step = 0; step < STEPS_TO_MEASURE; step++) {
     interim.stepAfter(STEP_MILLIS);
   }
-  XCTAssertTrue([interim.panelInfoView().statusLabel.text hasPrefix:@"Running at "], @"%@", interim.panelInfoView().statusLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Running at "], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
 }
 
-- (void)testShowsTheActivityOfEachFrameInTheInfoViewOfThePanel {
+- (void)testShowsTheActivityOfEachFrameInTheCardOfTheAlto {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.step();
   interim.stepAfter(STEP_MILLIS);
-  XCTAssertTrue([interim.panelInfoView().activityLabel.text containsString:@"\nRunning\nemulator "], @"%@", interim.panelInfoView().activityLabel.text);
-  XCTAssertTrue([interim.panelInfoView().activityLabel.text containsString:@"\nDP0"], @"%@", interim.panelInfoView().activityLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().infoView.activityLabel.text containsString:@"\nRunning\nemulator "], @"%@", interim.shownMachine()->cardView().infoView.activityLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().infoView.activityLabel.text containsString:@"\nDP0"], @"%@", interim.shownMachine()->cardView().infoView.activityLabel.text);
 }
 
-- (void)testShowsWhereTheAltoHaltedInTheInfoViewOfThePanel {
+- (void)testShowsWhereTheAltoHaltedInItsCard {
   SteppedInterim_iOS interim(xmsmallRun());
   interim.shownMachine()->showHalt("Unimplemented task", 1234);
-  XCTAssertTrue([interim.panelInfoView().statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.panelInfoView().statusLabel.text);
+  XCTAssertTrue([interim.shownMachine()->cardView().infoView.statusLabel.text hasPrefix:@"Halted at cycle 1234"], @"%@", interim.shownMachine()->cardView().infoView.statusLabel.text);
 }
 
 - (void)testBootsXmsmallToTheFrameTheCoreAltoShowsAfterAsManyCyclesWhereTheDisplayAcceptanceTestReadsTheExecutiveBanner {
@@ -354,10 +357,10 @@ static void untilTheMainQueueIsDrained() {
   [self addAttachment:attachment];
 }
 
-- (void)testStartsARoomOfTwoAltosInTheOverviewShowingTheFirstAltosPanelAndScreen {
+- (void)testStartsARoomOfTwoAltosInTheOverviewShowingTheFirstAltosScreen {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
   XCTAssertEqual(interim.size(), 2);
-  XCTAssertTrue(interim.view()->showsOverview());
+  XCTAssertFalse(interim.stage()->focused().has_value());
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
   XCTAssertEqual(interim.screenView(), interim.machine(0)->screenView());
 }
@@ -371,20 +374,21 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertGreaterThan(interim.machine(1)->cycles(), 0);
 }
 
-- (void)testShowsTheScreenPanelAndPointerOfTheAltoATapFocuses {
+- (void)testShowsTheScreenOfTheAltoATapFocusesAndKeepsTheRoomInThePanel {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
-  interim.view()->resize(IPAD_LANDSCAPE);
-  XCTAssertTrue(interim.view()->tap(middleOf(interim.view()->frameOf(1))));
+  InfoView* const    panel = interim.panelInfoView();
+  interim.stage()->resize(IPAD_LANDSCAPE, IPAD_LANDSCAPE, PIXELS_PER_POINT);
+  XCTAssertTrue(interim.stage()->tap(middleOf(interim.stage()->placement().frameOf(1))));
   XCTAssertEqual(interim.shownMachine(), interim.machine(1));
   XCTAssertEqual(interim.screenView(), interim.machine(1)->screenView());
-  XCTAssertEqual(interim.panelInfoView(), interim.machine(1)->panelInfoView());
-  interim.view()->showOverview();
+  XCTAssertEqual(interim.panelInfoView(), panel);
+  interim.stage()->showOverview();
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
 }
 
 - (void)testGivesThePointerOfNoAltoInTheOverview {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
-  XCTAssertTrue(interim.view()->showsOverview());
+  XCTAssertFalse(interim.stage()->focused().has_value());
   XCTAssertNotEqual(interim.pointer(), interim.machine(0)->pointer());
   XCTAssertNotEqual(interim.pointer(), interim.machine(1)->pointer());
 }
@@ -392,8 +396,8 @@ static void untilTheMainQueueIsDrained() {
 - (void)testGivesOnePointerThatMovesTheMouseOfTheAltoTheRoomFocusesNowWithTheRoomLocked {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
   Pointer*           pointer = interim.pointer();
-  interim.view()->resize(IPAD_LANDSCAPE);
-  XCTAssertTrue(interim.view()->tap(middleOf(interim.view()->frameOf(1))));
+  interim.stage()->resize(IPAD_LANDSCAPE, IPAD_LANDSCAPE, PIXELS_PER_POINT);
+  XCTAssertTrue(interim.stage()->tap(middleOf(interim.stage()->placement().frameOf(1))));
   XCTAssertEqual(interim.pointer(), pointer);
   XCTAssertNotEqual(pointer, interim.machine(1)->pointer());
 }
@@ -473,17 +477,21 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqual(interim.machine(1)->label(), room.machine(1).label());
 }
 
-- (void)testShowsTheDescriptionOfTheRoomAndTheLabelOfEachAltoInItsPanel {
+- (void)testShowsTheDescriptionOfTheRoomInThePanelAndEachAltoInACardOfItsOwn {
   const Room         room = twoStationsRoom();
   SteppedInterim_iOS interim(twoStationsRoom());
-  NSString*          text = interim.machine(1)->panelInfoView().textView.text;
-  XCTAssertTrue([text containsString:[NSString stringWithUTF8String:room.machine(1).label().c_str()]], @"%@", text);
+  NSString*          text = interim.panelInfoView().textView.text;
   XCTAssertTrue([text containsString:[NSString stringWithUTF8String:room.description().substr(0, room.description().find('.')).c_str()]], @"%@", text);
+  for (int machine = 0; machine < room.size(); machine++) {
+    AltoCardView* card = interim.machine(machine)->cardView();
+    XCTAssertEqualObjects(card.nameLabel.text, [NSString stringWithUTF8String:room.machine(machine).label().c_str()]);
+    XCTAssertEqual(card.commandButtons.count, (NSUInteger) room.machine(machine).run().commands().size());
+  }
 }
 
 - (void)testShowsTheOnlyAltoOfARunFocused {
   SteppedInterim_iOS interim(TestRuns::blank());
-  XCTAssertFalse(interim.view()->showsOverview());
+  XCTAssertTrue(interim.stage()->focused().has_value());
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
 }
 

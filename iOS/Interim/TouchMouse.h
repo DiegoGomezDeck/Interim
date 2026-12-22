@@ -16,8 +16,6 @@ class InputDevices_iOS;
 
 - (void)fingerTapped:(UITapGestureRecognizer*)tap;
 
-- (void)fingersPinched:(UIPinchGestureRecognizer*)pinch;
-
 - (void)followScreenView:(AltoScreenView*)screenView;
 
 @end

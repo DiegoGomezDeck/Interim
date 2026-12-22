@@ -75,19 +75,9 @@ static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
   XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 112, 160, 880)), @"%@", NSStringFromCGRect(_infoView.frame));
 }
 
-- (void)testShowsTheInfoOfTheAltoTheRoomFocuses {
-  InfoView* other = [[InfoView alloc] initWithRun:TestRuns::blank()];
-  [_view showInfoView:other printTrayView:nil];
-  [_view layoutIfNeeded];
-  XCTAssertNil(_infoView.superview);
-  XCTAssertEqual(other.superview, _view);
-  XCTAssertEqual(CGColorGetAlpha(other.backgroundColor.CGColor), 0);
-  XCTAssertTrue(CGRectEqualToRect(other.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(other.frame));
-}
-
 - (void)testShowsThePrinterOfTheAltoTheRoomFocusesUnderItsInfo {
   PrintTrayView* printer = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
-  [_view showInfoView:_infoView printTrayView:printer];
+  [_view showPrintTrayView:printer];
   [_view layoutIfNeeded];
   XCTAssertEqual(printer.superview, _view);
   XCTAssertTrue(CGRectEqualToRect(printer.frame, CGRectMake(8, 792, 160, 200)), @"%@", NSStringFromCGRect(printer.frame));
@@ -96,8 +86,8 @@ static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
 
 - (void)testTakesThePrinterAwayWhenTheRoomFocusesAnAltoWithoutOne {
   PrintTrayView* printer = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
-  [_view showInfoView:_infoView printTrayView:printer];
-  [_view showInfoView:_infoView printTrayView:nil];
+  [_view showPrintTrayView:printer];
+  [_view showPrintTrayView:nil];
   [_view layoutIfNeeded];
   XCTAssertNil(printer.superview);
   XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
@@ -138,14 +128,13 @@ static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
   XCTAssertFalse(_infoView.hidden);
 }
 
-- (void)testFoldsTheHelpAndKeepsTheInfoFoldedOrNotAsTheFocusMoves {
+- (void)testFoldsTheHelpAndKeepsTheInfoFoldedAsTheFocusMoves {
   HelpView* help = [self shownHelp];
   [_view.helpTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
   XCTAssertTrue(help.hidden);
   [_view foldOrUnfoldInfo];
-  InfoView* other = [[InfoView alloc] initWithRun:TestRuns::blank()];
-  [_view showInfoView:other printTrayView:nil];
-  XCTAssertTrue(other.hidden);
+  [_view showPrintTrayView:nil];
+  XCTAssertTrue(_infoView.hidden);
 }
 
 @end

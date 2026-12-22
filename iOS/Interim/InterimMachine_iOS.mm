@@ -1,5 +1,6 @@
 #import "InterimMachine_iOS.hpp"
 
+#import "AltoCardView.h"
 #import "AltoScreenView.h"
 #import "InfoView.h"
 #import "PrintTrayView.h"
@@ -7,7 +8,6 @@
 
 #include "activity/ActivityText.hpp"
 #include "panels/InfoLine.hpp"
-#include "panels/InfoText.hpp"
 #include "printing/PrintedPagesPDF.hpp"
 #include "session/PrintTray.hpp"
 
@@ -26,7 +26,7 @@ InterimMachine_iOS::InterimMachine_iOS(const std::string& promFolder, const Room
   _bonjourPeers(bonjourPeersOf(_peerCable.get())),
   _runSession(_run, &_proms, restricted, this),
   _screenView([[AltoScreenView alloc] initWithScreen:_runSession.session()->screen()]),
-  _panelInfoView([[InfoView alloc] initWithLines:InfoText::of(room, machine)]),
+  _cardView([[AltoCardView alloc] initWithLabel:[NSString stringWithUTF8String:_label.c_str()] run:_run]),
   _printTrayView(printTrayViewFor(_run)),
   _frameOnItsWay(std::make_shared<std::atomic<bool>>(false))
 {
@@ -100,8 +100,8 @@ AltoScreenView* InterimMachine_iOS::screenView() const {
   return _screenView;
 }
 
-InfoView* InterimMachine_iOS::panelInfoView() const {
-  return _panelInfoView;
+AltoCardView* InterimMachine_iOS::cardView() const {
+  return _cardView;
 }
 
 PrintTrayView* InterimMachine_iOS::printTrayView() const {
@@ -154,7 +154,7 @@ void InterimMachine_iOS::showFrame() {
 }
 
 void InterimMachine_iOS::showSpeed(const Speed& speed) {
-  InfoView*   view     = _panelInfoView;
+  InfoView*   view     = _cardView.infoView;
   const Speed measured = speed;
   _roomLog.ran(_label, speed);
   onTheMainThread(^{
@@ -163,7 +163,7 @@ void InterimMachine_iOS::showSpeed(const Speed& speed) {
 }
 
 void InterimMachine_iOS::showActivity(const AltoHardwareActivity& activity, bool halted) {
-  InfoView*                   view  = _panelInfoView;
+  InfoView*                   view  = _cardView.infoView;
   const std::vector<InfoLine> lines = ActivityText::of(activity, halted);
   onTheMainThread(^{
     [view showActivity:lines];
@@ -172,7 +172,7 @@ void InterimMachine_iOS::showActivity(const AltoHardwareActivity& activity, bool
 
 void InterimMachine_iOS::showHalt(const std::string& reason, long long cycles) {
   NSLog(@"The Alto halted at cycle %lld: %s", cycles, reason.c_str());
-  InfoView*         view = _panelInfoView;
+  InfoView*         view = _cardView.infoView;
   const std::string why  = reason;
   onTheMainThread(^{
     [view showHalt:why atCycle:cycles];

@@ -1,5 +1,6 @@
 #import "InfoView.h"
 
+#include "Room.hpp"
 #include "Run.hpp"
 #include "panels/AltoStatus.hpp"
 #include "panels/InfoText.hpp"
@@ -35,7 +36,7 @@ static NSString* stringOf(const std::string& text) {
 }
 
 - (instancetype)initWithRun:(const Run&)run {
-  return [self initWithLines:InfoText::of(run)];
+  return [self initWithLines:InfoText::of(Room(run))];
 }
 
 - (instancetype)initWithLines:(const std::vector<InfoLine>&)lines {
@@ -202,6 +203,11 @@ static NSString* stringOf(const std::string& text) {
   return InfoView.text;
 }
 
+- (void)leaveOutTheStatus {
+  _statusLabel.hidden = YES;
+  [self setNeedsLayout];
+}
+
 - (void)showSpeed:(const Speed&)speed {
   _status.showSpeed(speed);
   [self showStatus];
@@ -235,11 +241,21 @@ static NSString* stringOf(const std::string& text) {
   CGRect belowStatus;
   CGRect activity;
   CGRect text;
-  CGRectDivide(CGRectInset(self.bounds, PADDING, PADDING), &status, &belowStatus, STATUS_HEIGHT + STATUS_SPACING, CGRectMinYEdge);
+  CGRectDivide(CGRectInset(self.bounds, PADDING, PADDING), &status, &belowStatus, [self statusHeight], CGRectMinYEdge);
   CGRectDivide(belowStatus, &activity, &text, [self activityHeightIn:belowStatus.size.width], CGRectMinYEdge);
   _statusLabel.frame   = CGRectMake(status.origin.x, status.origin.y, status.size.width, STATUS_HEIGHT);
   _activityLabel.frame = CGRectMake(activity.origin.x, activity.origin.y, activity.size.width, MAX(0, activity.size.height - STATUS_SPACING));
   _textView.frame      = text;
+}
+
+- (CGSize)sizeThatFits:(CGSize)size {
+  const CGFloat width = size.width - 2 * PADDING;
+  const CGFloat text  = ceil([_textView sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height);
+  return CGSizeMake(size.width, 2 * PADDING + [self statusHeight] + [self activityHeightIn:width] + text);
+}
+
+- (CGFloat)statusHeight {
+  return _statusLabel.hidden ? 0 : STATUS_HEIGHT + STATUS_SPACING;
 }
 
 - (CGFloat)activityHeightIn:(CGFloat)width {

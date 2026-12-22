@@ -1,58 +1,168 @@
 #import "RoomScreensView.h"
 
+#import "AltoCardView.h"
 #import "AltoScreenView.h"
+#import "AltoTitleView.h"
 #import "PageGeometry.hpp"
 
-#include "room/RoomView.hpp"
+#include "panels/PageAboveKeyboard.hpp"
+#include "room/PinchGesture.hpp"
+#include "room/RoomStage.hpp"
+#include "room/RoomStop.hpp"
+#include "room/ScreenPlacement.hpp"
 
 #include <optional>
 
+static const NSTimeInterval MOVE_SECONDS = 0.3;
+static const CGFloat        CARD_WIDTH   = 290;
+static const CGFloat        CARD_MARGINS = 8;
+
+@interface RoomScreensView () <AltoCardViewDelegate, UIGestureRecognizerDelegate>
+@end
+
 @implementation RoomScreensView {
-  NSArray<AltoScreenView*>* _screenViews;
-  std::shared_ptr<RoomView> _view;
+  NSArray<AltoScreenView*>*  _screenViews;
+  NSArray<AltoCardView*>*    _cards;
+  std::shared_ptr<RoomStage> _stage;
+  PinchGesture               _fingers;
+  std::optional<int>         _toldFocus;
 }
 
-- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels view:(std::shared_ptr<RoomView>)view {
+- (instancetype)initWithScreenViews:(NSArray<AltoScreenView*>*)screenViews labels:(NSArray<NSString*>*)labels cards:(NSArray<AltoCardView*>*)cards stage:(std::shared_ptr<RoomStage>)stage {
   self = [super initWithFrame:CGRectZero];
   if (self) {
     _screenViews         = screenViews;
-    _view                = view;
-    _captionLabels       = [RoomScreensView captionLabelsOf:labels];
+    _cards               = cards;
+    _stage               = stage;
+    _toldFocus           = stage->focused();
+    _titleViews          = [self titleViewsOf:labels];
     self.backgroundColor = UIColor.clearColor;
-    for (AltoScreenView* screenView in screenViews) {
-      [self addSubview:screenView];
+    for (NSArray<UIView*>* views in @[screenViews, _titleViews, cards]) {
+      for (UIView* view in views) {
+        [self addSubview:view];
+      }
     }
-    for (UILabel* caption in _captionLabels) {
-      [self addSubview:caption];
+    for (AltoCardView* card in cards) {
+      card.delegate = self;
+      card.hidden   = YES;
     }
-    [self addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(roomTapped:)]];
+    [self listenWith:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(roomTapped:)]];
+    [self listenWith:[[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(roomPinched:)]];
   }
   return self;
 }
 
-+ (NSArray<UILabel*>*)captionLabelsOf:(NSArray<NSString*>*)labels {
-  NSMutableArray<UILabel*>* captions = [NSMutableArray array];
+- (void)listenWith:(UIGestureRecognizer*)recognizer {
+  recognizer.delegate = self;
+  [self addGestureRecognizer:recognizer];
+}
+
+- (NSArray<AltoTitleView*>*)titleViewsOf:(NSArray<NSString*>*)labels {
+  NSMutableArray<AltoTitleView*>* titles = [NSMutableArray array];
   for (NSString* label in labels) {
-    UILabel* caption      = [[UILabel alloc] initWithFrame:CGRectZero];
-    caption.text          = label;
-    caption.textColor     = UIColor.lightGrayColor;
-    caption.textAlignment = NSTextAlignmentCenter;
-    caption.lineBreakMode = NSLineBreakByTruncatingTail;
-    caption.font          = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
-    [captions addObject:caption];
+    AltoTitleView* title  = [[AltoTitleView alloc] initWithLabel:label];
+    title.nameButton.tag  = (NSInteger) titles.count;
+    title.aloneButton.tag = (NSInteger) titles.count;
+    [title.nameButton addTarget:self action:@selector(nameTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [title.aloneButton addTarget:self action:@selector(aloneTapped:) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [titles addObject:title];
   }
-  return captions;
+  return titles;
+}
+
+- (BOOL)hasOverview {
+  return _screenViews.count > 1;
 }
 
 - (void)layoutSubviews {
   [super layoutSubviews];
-  _view->resize(PageGeometry::rectOf(self.bounds));
-  const std::optional<int> focused = _view->focused();
+  const PageRect page = PageGeometry::rectOf(self.bounds);
+  _stage->resize(page, page, self.traitCollection.displayScale);
+  const ScreenPlacement placement = _stage->placement();
+  self.backgroundColor = [self isAlone] ? UIColor.blackColor : UIColor.clearColor;
   for (NSUInteger machine = 0; machine < _screenViews.count; machine++) {
-    _screenViews[machine].frame   = PageGeometry::cgRectOf(_view->frameOf((int) machine));
-    _captionLabels[machine].frame = PageGeometry::cgRectOf(_view->captionOf((int) machine));
-    [_screenViews[machine] showBorder:focused != (int) machine];
+    [self placeMachine:machine by:placement];
   }
+  [self placeTheCardBy:placement];
+}
+
+- (BOOL)isAlone {
+  return _stage->stop() == RoomStop::ALONE;
+}
+
+- (void)placeMachine:(NSUInteger)machine by:(const ScreenPlacement&)placement {
+  AltoScreenView* screen  = _screenViews[machine];
+  AltoTitleView*  title   = _titleViews[machine];
+  const BOOL      shown   = placement.shows((int) machine);
+  const BOOL      focused = _stage->focused() == (int) machine;
+  screen.alpha = shown ? 1 : 0;
+  title.alpha  = shown ? 1 : 0;
+  [screen showBorder:!focused];
+  [title showFocused:focused];
+  [title showAlone:[self isAlone]];
+  if (shown) {
+    screen.frame = PageGeometry::cgRectOf(placement.frameOf((int) machine));
+    [title placeIn:PageGeometry::cgRectOf(placement.titleOf((int) machine)) turned:placement.hasTurnedTitles()];
+  }
+}
+
+- (void)placeTheCardBy:(const ScreenPlacement&)placement {
+  if (_openCard == nil) {
+    return;
+  }
+  const int machine = (int) [_cards indexOfObject:_openCard];
+  if (!placement.shows(machine)) {
+    [self showCard:nil];
+    return;
+  }
+  const CGSize available = CGSizeMake(MIN(CARD_WIDTH, self.bounds.size.width - CARD_MARGINS), MAX(0, self.bounds.size.height - CARD_MARGINS));
+  const CGSize size      = [_openCard sizeThatFits:available];
+  _openCard.frame = PageGeometry::cgRectOf(_stage->cardOf(machine, PageGeometry::sizeOf(size)));
+}
+
+- (void)showCard:(AltoCardView*)card {
+  _openCard = card;
+  for (AltoCardView* one in _cards) {
+    one.hidden = one != card;
+  }
+  [self setNeedsLayout];
+}
+
+- (void)nameTapped:(UIButton*)name {
+  AltoCardView* card = _cards[(NSUInteger) name.tag];
+  [self showCard:card == _openCard ? nil : card];
+}
+
+- (void)aloneTapped:(UIButton*)alone {
+  _stage->toggleAlone((int) alone.tag);
+  [self showTheStage];
+}
+
+- (void)altoCard:(AltoCardView*)card didAskToType:(NSString*)text {
+  [self showCard:nil];
+  [self focusMachine:(NSInteger) [_cards indexOfObject:card]];
+  [self.delegate roomScreens:self didAskToType:text];
+}
+
+- (void)altoCardDidAskToClose:(AltoCardView*)card {
+  [self showCard:nil];
+}
+
+- (void)altoCardDidShowHalt:(AltoCardView*)card {
+  [self showCard:card];
+}
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer shouldReceiveTouch:(UITouch*)touch {
+  return ![self isOnATitleOrTheCard:touch.view];
+}
+
+- (BOOL)isOnATitleOrTheCard:(UIView*)view {
+  for (AltoTitleView* title in _titleViews) {
+    if ([view isDescendantOfView:title]) {
+      return YES;
+    }
+  }
+  return _openCard != nil && [view isDescendantOfView:_openCard];
 }
 
 - (void)roomTapped:(UITapGestureRecognizer*)tap {
@@ -60,29 +170,51 @@
 }
 
 - (void)tapAt:(CGPoint)point {
-  if (_view->tap(PageGeometry::pointOf(point))) {
-    [self focusChanged];
+  if (_stage->tap(PageGeometry::pointOf(point))) {
+    [self showTheStage];
+  }
+}
+
+- (void)roomPinched:(UIPinchGestureRecognizer*)pinch {
+  if (pinch.state == UIGestureRecognizerStateBegan) {
+    _fingers.began();
+  }
+  if (_stage->turn(_fingers.changed(pinch.scale), PageGeometry::pointOf([pinch locationInView:self]))) {
+    [self showTheStage];
   }
 }
 
 - (void)focusMachine:(NSInteger)machine {
-  if (_view->focus((int) machine)) {
-    [self focusChanged];
+  if (_stage->focus((int) machine)) {
+    [self showTheStage];
   }
 }
 
 - (void)showOverview {
-  _view->showOverview();
-  [self focusChanged];
+  _stage->showOverview();
+  [self showTheStage];
 }
 
-- (void)focusChanged {
+- (void)showTheStage {
   [self setNeedsLayout];
-  [self.delegate roomScreensDidChangeFocus:self];
+  [self moveToTheirPlaces];
+  if (_toldFocus != _stage->focused()) {
+    _toldFocus = _stage->focused();
+    [self.delegate roomScreensDidChangeFocus:self];
+  }
+}
+
+- (void)moveToTheirPlaces {
+  if (UIAccessibilityIsReduceMotionEnabled()) {
+    return;
+  }
+  [UIView animateWithDuration:MOVE_SECONDS animations:^{
+    [self layoutIfNeeded];
+  }];
 }
 
 - (CGRect)frameInPage:(CGRect)page free:(CGRect)free {
-  return free;
+  return PageGeometry::cgRectOf(PageAboveKeyboard::of(PageGeometry::rectOf(page), PageGeometry::rectOf(free)));
 }
 
 @end

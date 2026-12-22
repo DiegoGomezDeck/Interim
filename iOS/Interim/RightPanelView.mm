@@ -23,18 +23,21 @@
 - (instancetype)initWithInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView {
   self = [super initWithFrame:CGRectZero];
   if (self) {
-    _runsButton            = [UIButton buttonWithType:UIButtonTypeSystem];
-    _overviewButton        = [UIButton buttonWithType:UIButtonTypeSystem];
-    _overviewButton.hidden = YES;
-    _infoTitle             = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
-    _helpTitle             = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
+    _infoView                 = infoView;
+    _infoView.backgroundColor = UIColor.clearColor;
+    _runsButton               = [UIButton buttonWithType:UIButtonTypeSystem];
+    _overviewButton           = [UIButton buttonWithType:UIButtonTypeSystem];
+    _overviewButton.hidden    = YES;
+    _infoTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
+    _helpTitle                = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
     [_runsButton setTitle:@"Runs" forState:UIControlStateNormal];
     [_overviewButton setTitle:@"Overview" forState:UIControlStateNormal];
     [self addSubview:_runsButton];
     [self addSubview:_overviewButton];
     [self addSubview:_infoTitle];
     [self addSubview:_helpTitle];
-    [self showInfoView:infoView printTrayView:printTrayView];
+    [self addSubview:_infoView];
+    [self showPrintTrayView:printTrayView];
   }
   return self;
 }
@@ -80,26 +83,13 @@
   [self setNeedsLayout];
 }
 
-- (void)showInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView {
-  [self showInfoView:infoView];
-  [self showPrintTrayView:printTrayView];
-  [self setNeedsLayout];
-}
-
-- (void)showInfoView:(InfoView*)infoView {
-  [_infoView removeFromSuperview];
-  _infoView                 = infoView;
-  _infoView.backgroundColor = UIColor.clearColor;
-  _infoView.hidden          = _infoFolded;
-  [self addSubview:_infoView];
-}
-
 - (void)showPrintTrayView:(PrintTrayView*)printTrayView {
   [_printTrayView removeFromSuperview];
   _printTrayView = printTrayView;
   if (_printTrayView != nil) {
     [self addSubview:_printTrayView];
   }
+  [self setNeedsLayout];
 }
 
 - (void)layoutSubviews {

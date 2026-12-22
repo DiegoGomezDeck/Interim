@@ -174,3 +174,15 @@ TEST_CASE("RoomStage opens an Alto's card at the corner of its screen, and moves
   CHECK(stage.cardOf(2, PageSize(600, 300)) == PageRect(1194 - 600 - 4, last.minY() + 4, 600, 300));
   CHECK(stage.cardOf(0, PageSize(330, 820)) == PageRect(first.minX() + 4, 834 - 820 - 4, 330, 820));
 }
+
+TEST_CASE("RoomStage turns apart as a spread, together as a pinch, and does nothing for no turn") {
+  MachineFocusSpy focus;
+  RoomStage       stage(&focus, 3, ALTO);
+  putOn(IPAD_PORTRAIT, 2, &stage);
+  const PagePoint fingers = middleOf(stage.placement().frameOf(2));
+  CHECK_FALSE(stage.turn(PinchTurn::NONE, fingers));
+  CHECK(stage.turn(PinchTurn::APART, fingers));
+  CHECK(stage.stop() == RoomStop::WHOLE_PIXELS);
+  CHECK(stage.turn(PinchTurn::TOGETHER, fingers));
+  CHECK(stage.stop() == RoomStop::OVERVIEW);
+}

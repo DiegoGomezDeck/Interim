@@ -27,6 +27,6 @@
 
 - (void)foldOrUnfoldHelp;
 
-- (void)showInfoView:(InfoView*)infoView printTrayView:(PrintTrayView*)printTrayView;
+- (void)showPrintTrayView:(PrintTrayView*)printTrayView;
 
 @end

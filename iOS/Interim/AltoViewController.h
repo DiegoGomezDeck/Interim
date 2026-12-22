@@ -41,7 +41,7 @@ class Run;
 
 - (void)showRoomScreens:(RoomScreensView*)roomScreens;
 
-- (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView;
+- (void)followScreenView:(AltoScreenView*)screenView printTrayView:(PrintTrayView*)printTrayView;
 
 - (void)showHelpView:(HelpView*)helpView;
 
