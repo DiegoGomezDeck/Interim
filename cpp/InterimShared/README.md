@@ -20,13 +20,13 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
   turns into RETURN, so a host types it with its paste.
 - `RoomJSON` reads a room file, several Altos at once, into a `RoomPlan`: its `name` (by default its file name without
-  .json, `JSONFileName`), its `description` and its `machines`, a list of objects, each a `PlannedMachine` with the
+  .json, `JSONFileName`), its `description`, its `Background`, read by `BackgroundJSON` as a run's is, and its `machines`, a list of objects, each a `PlannedMachine` with the
   `run` of its Alto, the run's file name without .json, and the `label` it shows; a machine is known by its place in
   the list, and, if it says one, the `hostAddress` that machine takes instead of its run's, read and checked by
   `HostAddress` as a run's is. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a machine
   without a run or a label, both strings and not empty, or with a `hostAddress` that is not an address.
 - `Room` is a `RoomPlan` whose machines `Room::of` finds in a `RunCatalogue`: each a `RoomMachine`, its label and its
-  `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`). It refuses a machine on a run
+  `Run`, on the machine's host address if it says one (`PlannedMachine::runAsPlanned`) and on the room's background, not its own (`Run::onBackground`). It refuses a machine on a run
   the catalogue does not have, and two machines that say one `hostAddress`, as each Alto on the room's cable has its
   own (a machine is known by its place in the room; the address is only for the cable). A run is a room of one Alto: `Room(run)` has the run's name and description and one
   machine, the run, labelled with its name. A machine that says a `hostAddress` is on the room's cable

@@ -99,7 +99,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   to the console, on a page, not in a Worker), `html/index.html` (the launcher, the root of the site, which loads the same wasm to read the runs),
   `html/alto.html` (the page that runs the Alto; its canvas shows `html/splash.png`, the iOS launch splash, pixelated,
   until the first `Module.onAltoActivity`, the first frame, and keeps it when the Alto cannot start; the page around it is
-  plain black, or the `backgroundColor` of the run in `alto.html`, so no dither blurs the edges of the Alto screen), `html/interim.css` (the dark look both pages share, the launcher on the
+  plain black, or the `backgroundColor` of the run in `alto.html` and of the room in `room.html`, so no dither blurs the edges of the Alto screen), `html/interim.css` (the dark look both pages share, the launcher on the
   Smalltalk desktop: the 50% black and white dither, a 2 by 2 PNG drawn pixelated with one CSS pixel per check, the
   size of an Alto pixel on the canvas: one device pixel at 1x, 2 by 2 at 2x, and still black and white at 1.25x, where
   checks of 1 and 2 device pixels alternate (a CSS gradient turns gray there); the root draws it, the body draws its
@@ -248,11 +248,11 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
   red, green and blue. Black when absent. Any other value is a problem, which `alto.html` and the iOS app say as for the
   other fields: `the run runs/x.json says backgroundColor "green": it is a color written "#rrggbb", in hexadecimal`.
   The launcher paints the run's card with it, its texts dark on a light color (`BackgroundColor::isLight`); a run in
-  black, said or not, keeps the plain card. A room does not show the colors of its runs.
+  black, said or not, keeps the plain card. A room shows its own, not those of its runs.
 - `backgroundImage`: optional, an image behind the run's Alto, over its `backgroundColor`, shown as it is: the path of a
   JPEG or PNG in `backgrounds/` (`html/backgrounds/`, in git and published: ours, or with a licence that lets us) or in
   `restricted/` (`resources/restricted/`, never in git nor published), as `"restricted/backgrounds/byte-1981-08.jpg"`.
-  Any other value is refused. An image that is missing leaves the color. Over an image the panels have a black border, as thick as the blue one of the screen in focus. A room does not show the images of its runs.
+  Any other value is refused. An image that is missing leaves the color. Over an image the panels have a black border, as thick as the blue one of the screen in focus. A room shows its own, not those of its runs.
 - `backgroundFit`: optional, how the image takes the page: `"fill"`, the default, covers it and may cut the image;
   `"fit"` shows it whole; `"tile"` repeats it at its own size. Any other value is refused.
 - `backgroundCredit`: optional, whose the image is and its licence, a text the side panel shows.
@@ -438,6 +438,10 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView
   has started, types the chosen one on the focused Alto only, through its Worker, as a paste, and gives `#roomScreens`
   the keyboard back; the bar under the masthead its description and its help, folded under Help. The overview offers
   no run.
+- The page shows behind the Altos the room's `backgroundColor`, `backgroundImage` and `backgroundFit`, keys a room file
+  says as a run file does (`html/background.js`, which `alto.html` uses too), and its `backgroundCredit` in the bar under
+  the masthead. The launcher paints the room's card with its `backgroundColor`. What the runs say of a background does
+  not show in a room.
 - Each canvas sits in its frame where `roomScreens` puts it: a frame less than a tenth above whole device pixels for
   each Alto point shows them pixel for pixel, centred; any other fills its frame.
 
