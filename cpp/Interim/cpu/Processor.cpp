@@ -404,7 +404,7 @@ void Processor::store(const MicroInstruction& instruction, unsigned short busWor
 }
 
 void Processor::block(const MicroInstruction& instruction, Task task) {
-  if (_systemType->blocks(instruction, task)) {
+  if (instruction.f1() == SpecialFunction1::BLOCK) {
     taskSpecificFunctions(task)->block();
   }
   if (_systemType->clearsWAKEMRT(instruction)) {

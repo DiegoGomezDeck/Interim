@@ -42,19 +42,6 @@ TEST_CASE("AltoISystemType makes the Alto I memory interface: MAR_ waits for cyc
   delete memoryInterface;
 }
 
-TEST_CASE("AltoISystemType blocks a task on F1 BLOCK, as every Alto does (manual 2.4)") {
-  const AltoISystemType altoI;
-  CHECK(altoI.blocks(microInstruction(R36, SpecialFunction1::BLOCK), Task::KSEC));
-  CHECK(altoI.blocks(microInstruction(R36, SpecialFunction1::BLOCK), Task::MRT));
-}
-
-TEST_CASE("AltoISystemType does not block a task on MAR_ R37: the refresh clears the MRT request whatever task runs, through WAKEMRT's reset, not the task's BLOCK (Alto I MEM INT p.1 74279 #68)") {
-  const AltoISystemType altoI;
-  CHECK_FALSE(altoI.blocks(microInstruction(R37, SpecialFunction1::LOAD_MAR), Task::MRT));
-  CHECK_FALSE(altoI.blocks(microInstruction(R37, SpecialFunction1::LOAD_MAR), Task::EMULATOR));
-  CHECK_FALSE(altoI.blocks(microInstruction(R37, SpecialFunction1::LOAD_MAR), Task::DWT));
-}
-
 TEST_CASE("AltoISystemType clears WAKEMRT on MAR_ R37, the refresh reference, in any task, as WAKEMRT 74279 #68 is reset by NAND(MISYSCLK, MAR_, SELR37) and SELR37 = AND(RSEL0-4) of the MIR is not gated by the task (Alto I MEM INT p.1, control p.7 #32): AltoCode24's MRT has no BLOCK, unlike AltoIIMRT16K.mu, \"This version assumes MRTACT is cleared by BLOCK, not MAR_ R37\" (manual 2.3 rule d); ContrAlto 2 MemoryRefreshTask clears it only in MRT") {
   const AltoISystemType altoI;
   CHECK(altoI.clearsWAKEMRT(microInstruction(R37, SpecialFunction1::LOAD_MAR)));
