@@ -46,11 +46,19 @@ void TridentOutputFIFO::clear() {
 }
 
 void TridentOutputFIFO::saveTo(SnapshotWriter* writer) const {
-  writer->writeFIFO("words", _words);
-  writer->writeFIFO("tagBits", _tagBits);
+  writer->openSection("words");
+  _words.saveTo(writer);
+  writer->closeSection();
+  writer->openSection("tagBits");
+  _tagBits.saveTo(writer);
+  writer->closeSection();
 }
 
 void TridentOutputFIFO::restoreFrom(SnapshotReader* reader) {
-  reader->readFIFO("words", &_words);
-  reader->readFIFO("tagBits", &_tagBits);
+  reader->openSection("words");
+  _words.restoreFrom(reader);
+  reader->closeSection();
+  reader->openSection("tagBits");
+  _tagBits.restoreFrom(reader);
+  reader->closeSection();
 }

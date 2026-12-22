@@ -342,7 +342,9 @@ void EthernetController::saveTo(SnapshotWriter* writer) const {
   writer->writeBool("dataLate", _dataLate);
   writer->writeBool("writeLatchFull", _writeLatchFull);
   writer->writeWord("writeLatch", _writeLatch);
-  writer->writeFIFO("FIFO", _fifo);
+  writer->openSection("FIFO");
+  _fifo.saveTo(writer);
+  writer->closeSection();
 }
 
 void EthernetController::restoreFrom(SnapshotReader* reader) {
@@ -365,5 +367,7 @@ void EthernetController::restoreFrom(SnapshotReader* reader) {
   _dataLate            = reader->readBool("dataLate", _dataLate);
   _writeLatchFull      = reader->readBool("writeLatchFull", _writeLatchFull);
   _writeLatch          = reader->readWord("writeLatch", _writeLatch);
-  reader->readFIFO("FIFO", &_fifo);
+  reader->openSection("FIFO");
+  _fifo.restoreFrom(reader);
+  reader->closeSection();
 }

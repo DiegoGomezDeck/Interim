@@ -82,12 +82,3 @@ void SnapshotWriter::writeText(const std::string& name, const std::string& text)
   appendText(text);
   closeBlock();
 }
-
-void SnapshotWriter::writeFIFO(const std::string& name, const WordFIFO& fifo) {
-  openBlock(name);
-  appendWord(Word16::fromInt(fifo.count()));
-  for (int index = 0; index < WordFIFO::CAPACITY; index++) {
-    appendWord(fifo.word(index));
-  }
-  closeBlock();
-}

@@ -478,7 +478,9 @@ void TridentController::saveTo(SnapshotWriter* writer) const {
   writer->openSection("output FIFO");
   _output.saveTo(writer);
   writer->closeSection();
-  writer->writeFIFO("input FIFO", _input);
+  writer->openSection("input FIFO");
+  _input.saveTo(writer);
+  writer->closeSection();
   writer->writeInt("selectedDrive", _selectedDrive);
   writer->writeInt("sector", _sector);
   writer->writeBool("runEnable", _runEnable);
@@ -512,7 +514,9 @@ void TridentController::restoreFrom(SnapshotReader* reader) {
   reader->openSection("output FIFO");
   _output.restoreFrom(reader);
   reader->closeSection();
-  reader->readFIFO("input FIFO", &_input);
+  reader->openSection("input FIFO");
+  _input.restoreFrom(reader);
+  reader->closeSection();
   _selectedDrive    = reader->readInt("selectedDrive", _selectedDrive);
   _sector           = reader->readInt("sector", _sector);
   _runEnable        = reader->readBool("runEnable", _runEnable);

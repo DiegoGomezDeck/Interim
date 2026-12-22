@@ -174,20 +174,3 @@ std::string SnapshotReader::readText(const std::string& name, const std::string&
   close();
   return text;
 }
-
-void SnapshotReader::readFIFO(const std::string& name, WordFIFO* fifo) {
-  WordFIFO cells;
-  openBlock(name, 1 + WordFIFO::CAPACITY);
-  const int count = nextWord(Word16::fromInt(fifo->count()));
-  for (int index = 0; index < WordFIFO::CAPACITY; index++) {
-    cells.load(nextWord(fifo->word(index)));
-  }
-  closeBlock();
-  fifo->clear();
-  for (int cell = 0; cell < WordFIFO::CAPACITY; cell++) {
-    fifo->load(cells.word((cell + count) % WordFIFO::CAPACITY));
-  }
-  for (int taken = count; taken < WordFIFO::CAPACITY; taken++) {
-    fifo->take();
-  }
-}

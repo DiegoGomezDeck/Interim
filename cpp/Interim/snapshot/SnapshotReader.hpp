@@ -2,7 +2,6 @@
 #define SnapshotReader_hpp
 
 #include "snapshot/Snapshot.hpp"
-#include "words/WordFIFO.hpp"
 
 #include <string>
 
@@ -71,8 +70,6 @@ public:
   long long readLong(const std::string& name, long long current);
 
   std::string readText(const std::string& name, const std::string& current);
-
-  void readFIFO(const std::string& name, WordFIFO* fifo);
 
 };
 

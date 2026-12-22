@@ -2,7 +2,6 @@
 #define SnapshotWriter_hpp
 
 #include "snapshot/Snapshot.hpp"
-#include "words/WordFIFO.hpp"
 
 #include <string>
 
@@ -47,8 +46,6 @@ public:
   void writeLong(const std::string& name, long long value);
 
   void writeText(const std::string& name, const std::string& text);
-
-  void writeFIFO(const std::string& name, const WordFIFO& fifo);
 
 };
 

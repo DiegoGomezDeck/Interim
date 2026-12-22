@@ -1,5 +1,7 @@
 #include "doctest.h"
 
+#include "snapshot/SnapshotCopy.hpp"
+#include "snapshot/SnapshotEntries.hpp"
 #include "words/WordFIFO.hpp"
 
 
@@ -52,16 +54,6 @@ TEST_CASE("WordFIFO shows its first word without taking it") {
   CHECK(fifo.count() == 2);
 }
 
-TEST_CASE("WordFIFO gives its words by their place from the oldest, also after the ring wraps") {
-  const int capacity = 16;
-  WordFIFO  fifo;
-  for (int word = 0; word < capacity + 3; word++) {
-    fifo.load((unsigned short) word);
-  }
-  CHECK(fifo.word(0) == 3);
-  CHECK(fifo.word(capacity - 1) == capacity + 2);
-}
-
 TEST_CASE("WordFIFO is full only with all its 16 words in it") {
   const int capacity = 16;
   WordFIFO  fifo;
@@ -85,4 +77,53 @@ TEST_CASE("WordFIFO taken from when empty gives the word in the cell its read po
   CHECK(fifo.take() == 0100);
   CHECK(fifo.count() == capacity - 1);
   CHECK(fifo.first() == 0101);
+}
+
+TEST_CASE("WordFIFO restored from a snapshot hands out the words of the one saved, in their order, wherever each ring starts") {
+  const int capacity = 16;
+  WordFIFO  saved;
+  WordFIFO  restored;
+  for (int word = 0; word < capacity + 3; word++) {
+    saved.load((unsigned short) (0100 + word));
+  }
+  saved.take();
+  restored.load(0);
+  restored.take();
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.count() == capacity - 1);
+  for (int word = 4; word < capacity + 3; word++) {
+    CHECK(restored.take() == 0100 + word);
+  }
+  CHECK(restored.isEmpty());
+}
+
+TEST_CASE("WordFIFO restored from a snapshot has the words its emptied cells keep, which it hands out round its ring when taken from while empty, as the Ethernet FIFO's read counter does (Ethernet schematic 216323E sheet 10)") {
+  const int capacity = 16;
+  const int kept     = 3;
+  WordFIFO  saved;
+  WordFIFO  restored;
+  for (int word = 0; word < capacity; word++) {
+    saved.load((unsigned short) (0200 + word));
+  }
+  for (int word = 0; word < capacity - kept; word++) {
+    saved.take();
+  }
+  SnapshotCopy::copy(saved, &restored);
+  CHECK(restored.count() == kept);
+  for (int word = 0; word < 2 * capacity; word++) {
+    CHECK(restored.take() == saved.take());
+    CHECK(restored.count() == saved.count());
+  }
+}
+
+TEST_CASE("WordFIFO keeps its words when the snapshot lacks them") {
+  WordFIFO fifo;
+  fifo.load(1);
+  fifo.load(2);
+  fifo.load(3);
+  fifo.take();
+  SnapshotEntries::section().restore(&fifo);
+  CHECK(fifo.count() == 2);
+  CHECK(fifo.take() == 2);
+  CHECK(fifo.take() == 3);
 }

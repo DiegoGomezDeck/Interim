@@ -4,7 +4,6 @@
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "words/Word16.hpp"
-#include "words/WordFIFO.hpp"
 
 #include <memory>
 #include <stdexcept>
@@ -39,50 +38,6 @@ TEST_CASE("Snapshot holds 2M words, more than an Alto II XM with 3K of control R
   }
   CHECK(snapshot->size() == capacity);
   CHECK_THROWS_AS(writer.appendWord(0), std::logic_error);
-}
-
-TEST_CASE("SnapshotReader reads back into a WordFIFO the words SnapshotWriter writes of one, in the order the FIFO hands them out") {
-  const int                       capacity = 16;
-  WordFIFO                        saved;
-  WordFIFO                        restored;
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotWriter                  writer(snapshot.get());
-  for (int word = 0; word < capacity + 3; word++) {
-    saved.load(Word16::fromInt(0100 + word));
-  }
-  saved.take();
-  restored.load(0);
-  writer.writeFIFO("FIFO", saved);
-  SnapshotReader reader(snapshot.get());
-  reader.readFIFO("FIFO", &restored);
-  CHECK(restored.count() == capacity - 1);
-  for (int word = 4; word < capacity + 3; word++) {
-    CHECK(restored.take() == 0100 + word);
-  }
-  CHECK(restored.isEmpty());
-}
-
-TEST_CASE("SnapshotReader reads back into a WordFIFO the words its emptied cells keep, which it hands out round its ring when taken from while empty, as the Ethernet FIFO's read counter does (Ethernet schematic 216323E sheet 10)") {
-  const int                       capacity = 16;
-  const int                       kept     = 3;
-  WordFIFO                        saved;
-  WordFIFO                        restored;
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  SnapshotWriter                  writer(snapshot.get());
-  for (int word = 0; word < capacity; word++) {
-    saved.load(Word16::fromInt(0200 + word));
-  }
-  for (int word = 0; word < capacity - kept; word++) {
-    saved.take();
-  }
-  writer.writeFIFO("FIFO", saved);
-  SnapshotReader reader(snapshot.get());
-  reader.readFIFO("FIFO", &restored);
-  CHECK(restored.count() == kept);
-  for (int word = 0; word < 2 * capacity; word++) {
-    CHECK(restored.take() == saved.take());
-    CHECK(restored.count() == saved.count());
-  }
 }
 
 TEST_CASE("Snapshot refuses the index of a word it does not hold") {
@@ -306,18 +261,4 @@ TEST_CASE("SnapshotReader reads by its name the text SnapshotWriter wrote, an em
   CHECK(reader.readText("haltReason", "") == reason);
   CHECK(reader.readText("empty", "current") == "");
   CHECK(reader.readText("other", "current") == "current");
-}
-
-TEST_CASE("SnapshotReader leaves as it is a WordFIFO whose name the snapshot lacks") {
-  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
-  WordFIFO                        fifo;
-  SnapshotReader                  reader(snapshot.get());
-  fifo.load(1);
-  fifo.load(2);
-  fifo.load(3);
-  fifo.take();
-  reader.readFIFO("FIFO", &fifo);
-  CHECK(fifo.count() == 2);
-  CHECK(fifo.take() == 2);
-  CHECK(fifo.take() == 3);
 }
