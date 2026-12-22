@@ -13,5 +13,5 @@ int CheckConcurrency::of(const char* setting, unsigned cores) {
   if (checks > 0) {
     return checks;
   }
-  return cores == 0 ? CHECKS_WITHOUT_ANY_CORE : CHECKS_PER_CORE * static_cast<int>(cores);
+  return cores == 0 ? CHECKS_WITHOUT_ANY_CORE : static_cast<int>(cores);
 }

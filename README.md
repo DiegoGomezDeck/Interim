@@ -150,7 +150,7 @@ Environment variables:
 - `INTERIM_RESOURCES`: where the tests and `serve-wasm.sh` find `resources/` (by default the checkout's).
 - `INTERIM_LONG_TESTS=1`: also runs the long acceptance tests (MADTEST, BFSTest, OrbitTest, the Mesa Gateway,
   printing, some of the rooms...).
-- `INTERIM_CONCURRENT_CHECKS`: how many browser checks run at once (two a core by default).
+- `INTERIM_CONCURRENT_CHECKS`: how many browser checks run at once (one a core by default).
 - `BABEL_HOME` and `BROWNIELIBS_HOME`: Babel and the Java formatter, by default next to the checkout.
 
 Tests that need the ROMs or disks are skipped, with a message, when `resources/` lacks them.
