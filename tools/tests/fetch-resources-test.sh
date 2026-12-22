@@ -49,7 +49,7 @@ SCRIPT
 
 installSandboxedScript() {
    mkdir -p "${SANDBOX}/tools"
-   cp "${ROOT}/tools/fetch-resources.sh" "${SANDBOX}/tools/"
+   cp "${ROOT}/tools/fetch-resources.sh" "${ROOT}/tools/download.sh" "${SANDBOX}/tools/"
    cp -R "${ROOT}/tools/gateway-pack" "${SANDBOX}/tools/"
    while read -r url path sha1; do
       echo "${url} ${path} $(echo "document at ${url}" | shasum -a 1 | cut -d ' ' -f 1)"
@@ -391,7 +391,7 @@ installSandboxedScript
 
 runPlaceBitsaversDocuments > /dev/null
 assertEquals "${EXPECTED_URLS}" "$(downloadedUrls)" "place_bitsavers_documents downloads the pinned schematics and Hardware Manuals from the archive.org mirror of bitsavers"
-assertContains "$(cat "${RECORDED_DOWNLOADS}")" "$(documentUrl 216389H_Disk_Control_May78.pdf) -f -s -S -L --retry 3 --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects and retries"
+assertContains "$(cat "${RECORDED_DOWNLOADS}")" "$(documentUrl 216389H_Disk_Control_May78.pdf) -f -L --retry 3 -s -S --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects and retries"
 while read -r url path sha1; do
    assertPlaced "${path}" "${url}" "place_bitsavers_documents places $(basename "${path}") in restricted/$(dirname "${path}")"
 done <<< "${EXPECTED_DOCUMENTS}"

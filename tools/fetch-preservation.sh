@@ -5,6 +5,9 @@ set -euo pipefail
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly PRESERVATION="$ROOT/resources/restricted/preservation"
 readonly PRESERVATION_FILES="$ROOT/tools/preservation-files"
+readonly DOWNLOAD_OPTIONS="-C -"
+
+source "$ROOT/tools/download.sh"
 
 downloaded=0
 already_present=0
@@ -24,10 +27,6 @@ size_of() {
   wc -c < "$1" | tr -d ' '
 }
 
-sha1_of() {
-  shasum -a 1 "$1" | cut -d ' ' -f 1
-}
-
 md5_of() {
   if command -v md5 > /dev/null; then
     md5 -q "$1"
@@ -42,33 +41,32 @@ matches() {
 }
 
 verifies() {
-  local file="$1" bytes="$2" sha1="$3" md5="$4"
+  local bytes="$1" sha1="$2" md5="$3" file="$4"
   matches "$bytes" "$(size_of "$file")" &&
-    matches "$sha1" "$(sha1_of "$file")" &&
+    matches "$sha1" "$(digest_of 1 "$file")" &&
     matches "$md5" "$(md5_of "$file")"
 }
 
 fetch_file() {
   local url="$1" target="$2" bytes="$3" sha1="$4" md5="$5"
   log "downloading $url"
-  mkdir -p "$(dirname "$target")"
-  if ! curl -f -L --retry 3 -C - -o "$target.part" "$url"; then
+  local failure=0
+  download_verified "$url" "$target" verifies "$bytes" "$sha1" "$md5" || failure=$?
+  if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ]; then
     fail "could not download $url"
     return
   fi
-  if ! verifies "$target.part" "$bytes" "$sha1" "$md5"; then
-    rm -f "$target.part"
+  if [ "$failure" -eq "$DIFFERENT_DOWNLOAD" ]; then
     fail "${target#"$PRESERVATION/"} from $url does not have its bytes, sha1 and md5"
     return
   fi
-  mv "$target.part" "$target"
   downloaded=$((downloaded + 1))
 }
 
 fetch_row() {
   local group="$1" url="$2" path="$3" bytes="$4" sha1="$5" md5="$6"
   local target="$PRESERVATION/$group/$path"
-  if [ -f "$target" ] && verifies "$target" "$bytes" "$sha1" "$md5"; then
+  if [ -f "$target" ] && verifies "$bytes" "$sha1" "$md5" "$target"; then
     already_present=$((already_present + 1))
     return
   fi

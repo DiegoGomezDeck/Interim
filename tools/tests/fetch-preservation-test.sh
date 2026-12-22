@@ -50,7 +50,7 @@ SCRIPT
 
 installSandboxedScript() {
    mkdir -p "${SANDBOX}/tools"
-   cp "${ROOT}/tools/fetch-preservation.sh" "${SANDBOX}/tools/"
+   cp "${ROOT}/tools/fetch-preservation.sh" "${ROOT}/tools/download.sh" "${SANDBOX}/tools/"
    : > "${DATA}"
 }
 

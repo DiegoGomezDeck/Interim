@@ -52,6 +52,9 @@ readonly SPLIT_TWO_DRIVE_COPYDISK="$ROOT/tools/split-two-drive-copydisk"
 readonly CHM_BOOT_FILE_PACKS="$ROOT/tools/chm-boot-file-packs"
 readonly CHM_14_SECTOR_COPYDISKS="$ROOT/tools/chm-14-sector-copydisks"
 readonly DOWNLOADS="$CACHE/downloads"
+readonly DOWNLOAD_OPTIONS="-s -S --retry-delay 5"
+
+source "$ROOT/tools/download.sh"
 
 DOWNLOADED=""
 
@@ -68,10 +71,6 @@ log_lines() {
 
 sha256_of() {
   digest_of 256 "$1"
-}
-
-digest_of() {
-  shasum -a "$1" "$2" | cut -d ' ' -f 1
 }
 
 fetch_repository() {
@@ -405,18 +404,17 @@ download() {
     return
   fi
   log "downloading $url"
-  mkdir -p "$(dirname "$target")"
-  if ! curl -f -s -S -L --retry 3 --retry-delay 5 -o "$target.part" "$url"; then
+  local failure=0
+  download_verified "$url" "$target" has_digest "$algorithm" "$digest" || failure=$?
+  if [ "$failure" -eq "$COULD_NOT_DOWNLOAD" ]; then
     rm -f "$target.part"
     log "could not download $url" >&2
     return 1
   fi
-  if [ "$(digest_of "$algorithm" "$target.part")" != "$digest" ]; then
-    rm -f "$target.part"
+  if [ "$failure" -eq "$DIFFERENT_DOWNLOAD" ]; then
     log "$url does not have the pinned sha$algorithm $digest" >&2
     return 1
   fi
-  mv "$target.part" "$target"
   note_download "$url"
 }
 
