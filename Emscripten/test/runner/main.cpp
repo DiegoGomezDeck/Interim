@@ -1,5 +1,6 @@
 #include "BrowserTests.hpp"
 #include "CheckList.hpp"
+#include "BootChecks.hpp"
 #include "ChromeDriver.hpp"
 #include "LayoutChecks.hpp"
 #include "ParallelChecks.hpp"
@@ -46,11 +47,13 @@ int main(int argc, char** argv) {
   const StartChecks   start(tests);
   const RunFileChecks runFiles(tests);
   const LayoutChecks  layout(tests);
+  const BootChecks    boot(tests);
   CheckList           independent;
   programs.addTo(independent);
   start.addTo(independent);
   runFiles.addTheAltoIRunsTo(independent);
   layout.addTo(independent);
+  boot.addTo(independent);
   runFiles.addTo(independent);
   std::mutex                  writing;
   const ParallelChecks::Write write = [&writing](const std::string& line) {

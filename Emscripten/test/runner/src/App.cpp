@@ -3,6 +3,8 @@
 #include "Base64.hpp"
 #include "Waiting.hpp"
 
+#include <fstream>
+
 
 const std::string App::APP_PAGE                  = "/app/alto.html";
 const std::string App::XMSMALL_RUN               = "?run=runs/xmsmall.json";
@@ -16,6 +18,17 @@ const std::string App::RECORD_COMPILED_FUNCTIONS = R"(() => {
     return NativeFunction(...parameterAndBody);
   };
   window.Function.prototype = NativeFunction.prototype;
+})";
+
+const std::string App::RECORD_AUDIO_CONTEXTS = R"(() => {
+  window.interimAudioContexts = [];
+  const NativeAudioContext = window.AudioContext;
+  window.AudioContext = class extends NativeAudioContext {
+    constructor(...options) {
+      super(...options);
+      window.interimAudioContexts.push(this);
+    }
+  };
 })";
 
 App::App(const BrowserTests& tests, const std::string& query, const Routes& routes, const InitScripts& initScripts, const Device& device) :
@@ -85,6 +98,30 @@ int App::blackPointsOfThePNG(const std::string& bytes, const Rows& rows) const {
   }
   return black;
 })", JSON::array({ Base64::encoded(bytes), rows.top, rows.bottom })).asNumber());
+}
+
+void App::write(const std::string& file, const std::string& bytes) {
+  std::ofstream(file, std::ios::binary) << bytes;
+}
+
+std::string App::pointAt(int x, int y) const {
+  return _page->evaluate("([x, y]) => Array.from(document.getElementById('altoScreen').getContext('2d').getImageData(x, y, 1, 1).data).join(',')", JSON::array({ x, y })).asString();
+}
+
+void App::typeShifted(const std::string& code) const {
+  _page->keyDown("Shift");
+  _page->keyDown(code);
+  _page->waitForTimeout(KEY_HOLD_MILLIS);
+  _page->keyUp(code);
+  _page->keyUp("Shift");
+}
+
+void App::saveTheScreen(const std::string& file) const {
+  write(file, _page->screenshotOf("#altoScreen"));
+}
+
+void App::saveThePage(const std::string& file) const {
+  write(file, _page->fullPageScreenshot());
 }
 
 void App::checkBanner(Report& report) const {

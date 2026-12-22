@@ -27,6 +27,10 @@ public:
   static const std::string APP_PAGE;
   static const std::string XMSMALL_RUN;
   static const std::string RECORD_COMPILED_FUNCTIONS;
+  static const std::string RECORD_AUDIO_CONTEXTS;
+  static const long long   EXECUTIVE_CYCLE          = 60000000;
+  static const int         EXECUTIVE_TIMEOUT_MILLIS = 180000;
+  static const int         KEY_HOLD_MILLIS          = 100;
   static const int         STATUS_TIMEOUT_MILLIS = 5000;
 
 private:
@@ -36,6 +40,8 @@ private:
   static const int         SCREEN_CORNER_ROWS = 4;
 
   std::unique_ptr<Page> _page;
+
+  static void write(const std::string& file, const std::string& bytes);
 
 public:
   static InitScripts recordingCompiledFunctions(const InitScripts& initScripts = {});
@@ -57,6 +63,14 @@ public:
   int blackPoints(const Rows& rows) const;
 
   int blackPointsOfThePNG(const std::string& bytes, const Rows& rows) const;
+
+  std::string pointAt(int x, int y) const;
+
+  void typeShifted(const std::string& code) const;
+
+  void saveTheScreen(const std::string& file) const;
+
+  void saveThePage(const std::string& file) const;
 
   void checkBanner(Report& report) const;
 

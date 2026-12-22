@@ -34,24 +34,9 @@ const KEY_HOLD_MILLIS = 100;
 
 const ANSWER_MILLIS = 2000;
 
-const PASTE_TIMEOUT_MILLIS = 30000;
-
-const PASTED_TEXT = 'Hello, Alto! (A+B)=4 "Q" {~|} <$%&>\n';
-
-const PASTED_TEXT_KEYS = [
-  ['KeyH', true], ['KeyE', false], ['KeyL', false], ['KeyL', false], ['KeyO', false], ['Comma', false], ['Space', false],
-  ['KeyA', true], ['KeyL', false], ['KeyT', false], ['KeyO', false], ['Digit1', true], ['Space', false], ['Digit9', true],
-  ['KeyA', true], ['Equal', true], ['KeyB', true], ['Digit0', true], ['Equal', false], ['Digit4', false], ['Space', false],
-  ['Quote', true], ['KeyQ', true], ['Quote', true], ['Space', false], ['BracketLeft', true], ['Digit6', true],
-  ['Backslash', true], ['BracketRight', true], ['Space', false], ['Comma', true], ['Digit4', true], ['Digit5', true],
-  ['Digit7', true], ['Period', true], ['Enter', false]
-];
-
 const SPEED_TIMEOUT_MILLIS = 3000;
 
 const STATUS_TIMEOUT_MILLIS = 5000;
-
-const AUDIO_MILLIS = 500;
 
 const REAL_CYCLES_PER_SECOND = 29.4e6 / 5;
 
@@ -74,13 +59,9 @@ const SHOWN_RATIO = /(\d+\.\d\d)× real time/;
 
 const LIGHT_RED = 'rgb(255, 102, 102)';
 
-const ACTIVITY_SAMPLE_MILLIS = 20;
-
 const SLOW_DISPLAY_HERTZ = 10;
 
 const SLOW_SPEED_TIMEOUT_MILLIS = 5000;
-
-const JSC = process.env.JSC_EXECUTABLE || 'jsc';
 
 const CONCURRENT_CHECKS = Number(process.env.INTERIM_CONCURRENT_CHECKS) || 4;
 
@@ -109,13 +90,6 @@ const EXECUTIVE_CYCLE = 60000000;
 const RESET_CYCLE = 5000000;
 const BANNER = { top: 75, bottom: 110 };
 const ABOVE_PROMPT = { top: 160, bottom: 280 };
-const CURSOR_TOP = 0;
-const LAST_PROMPT_TOP = 296;
-const COMMAND_AND_ANSWER_LINES = 24;
-const PASTED_LINES = { top: LAST_PROMPT_TOP - COMMAND_AND_ANSWER_LINES, bottom: LAST_PROMPT_TOP };
-const TYPED_LINES = { top: LAST_PROMPT_TOP - 2 * COMMAND_AND_ANSWER_LINES, bottom: LAST_PROMPT_TOP - COMMAND_AND_ANSWER_LINES };
-const BLACK = '0,0,0,255';
-const WHITE = '255,255,255,255';
 
 function programPage(name) {
   return '<!doctype html><html><head><meta charset="utf-8"></head><body><script src="' + name + '.js"></script></body></html>';
@@ -232,81 +206,6 @@ function recordAudioContexts() {
       window.interimAudioContexts.push(this);
     }
   };
-}
-
-function recordActivityPanel(sampleMillis) {
-  window.interimActivity = { samples: 0, emulator: 0, tasks: {}, pcs: [], pcMoving: false, lights: {}, places: {}, states: [], dac: [], widths: {} };
-  const text = id => { const element = document.getElementById(id); return element === null ? null : element.textContent; };
-  const lit = id => { const element = document.getElementById(id); return element !== null && element.classList.contains('lit'); };
-  const measure = (key, element) => {
-    const widths = window.interimActivity.widths;
-    const width  = Math.round(element.getBoundingClientRect().width * 100) / 100;
-    widths[key] = widths[key] || [];
-    if (!widths[key].includes(width)) {
-      widths[key].push(width);
-    }
-  };
-  setInterval(() => {
-    const seen = window.interimActivity;
-    if (document.getElementById('altoActivity') === null || performance.getEntriesByType('paint').length === 0) {
-      return;
-    }
-    seen.samples++;
-    for (const row of document.querySelectorAll('#activityTasks [data-task]')) {
-      const cycles = Number(row.querySelector('.cycles').textContent.replace(/,/g, ''));
-      seen.tasks[row.dataset.task] = Math.max(seen.tasks[row.dataset.task] || 0, cycles);
-      measure(row.dataset.task, row.querySelector('.cycles'));
-    }
-    const pc = text('activityPC');
-    if (seen.pcs[seen.pcs.length - 1] !== pc) {
-      seen.pcs.push(pc);
-    }
-    seen.pcMoving = seen.pcMoving || lit('activityPCMoving');
-    for (const light of ['dp0Read', 'dp0Write', 'dp0Seek', 'dp1Read', 'dp1Write', 'dp1Seek']) {
-      seen.lights[light] = seen.lights[light] || lit(light);
-    }
-    seen.places.dp0 = text('dp0Place');
-    seen.places.dp1 = text('dp1Place');
-    for (const id of ['activityMPC', 'activityPC', 'activityDAC']) {
-      measure(id, document.getElementById(id));
-    }
-    if (seen.places.dp0.startsWith('cylinder')) {
-      measure('dp0Place', document.getElementById('dp0Place'));
-    }
-    const state = text('activityState');
-    if (seen.states[seen.states.length - 1] !== state) {
-      seen.states.push(state);
-    }
-    seen.dac.push(text('activityDAC'));
-    seen.dac = seen.dac.slice(-5);
-  }, sampleMillis);
-}
-
-async function checkActivityPanel(report, page) {
-  const seen = await page.evaluate(() => window.interimActivity);
-  const pcs  = seen.pcs.filter(pc => pc !== null && pc !== '-');
-  report.check('app: the activity panel shows the emulator\'s cycles each frame while xmsmall.dsk boots', seen.samples > 0 && seen.tasks.emulator > 0, JSON.stringify({ samples: seen.samples, emulator: seen.tasks.emulator }));
-  report.check('app: the activity panel shows the disk sector, memory refresh, cursor, display and disk word tasks running', ['KSEC', 'MRT', 'CURT', 'DWT', 'DHT', 'DVT', 'KWD'].every(task => seen.tasks[task] > 0), JSON.stringify(seen.tasks));
-  report.check('app: the activity panel shows the Nova PC in octal, changing, with its moving light lit', pcs.length > 1 && pcs.every(pc => /^[0-7]+$/.test(pc)) && seen.pcMoving, JSON.stringify({ pcs: pcs.slice(0, 5), moving: seen.pcMoving }));
-  report.check('app: the activity panel lights DP0\'s read and seek lights while xmsmall.dsk boots, and none of DP1, which has no pack', seen.lights.dp0Read && seen.lights.dp0Seek && !seen.lights.dp1Read && !seen.lights.dp1Write && !seen.lights.dp1Seek, JSON.stringify(seen.lights));
-  report.check('app: the activity panel shows where DP0\'s heads are, and that DP1 has no pack', /^cylinder \u2007*\d+ · head [01] · sector \u2007*\d+$/.test(seen.places.dp0) && seen.places.dp1 === 'no pack', JSON.stringify(seen.places));
-  report.check('app: the activity panel says the Alto is running', seen.states[seen.states.length - 1] === 'Running', JSON.stringify(seen.states));
-  const bar = await page.evaluate(() => Array.from(document.querySelectorAll('#activityBar span:not([hidden])')).map(segment => segment.style.background));
-  report.check('app: the activity panel\'s bar has one segment per group of tasks that ran (emulator, disk, Ethernet, memory refresh, display, other), each its own colour', bar.length > 1 && bar.length <= 6 && new Set(bar).size === bar.length, JSON.stringify(bar));
-  report.check('app: the activity panel shows the DAC\'s samples per frame, none from the Executive', seen.dac.length > 0 && seen.dac.every(samples => samples === '0'), JSON.stringify(seen.dac));
-  report.check('app: the activity panel keeps each changing number (task cycles, emulator MPC, Nova PC, DP0\'s cylinder, head and sector, DAC samples) one width, so the labels and numbers after it do not shift', ['emulator', 'KSEC', 'activityMPC', 'activityPC', 'dp0Place', 'activityDAC'].every(key => seen.widths[key] !== undefined) && Object.values(seen.widths).every(widths => widths.length === 1), JSON.stringify(seen.widths));
-}
-
-async function audioContexts(page) {
-  return page.evaluate(() => window.interimAudioContexts.map(context => ({ state: context.state, seconds: context.currentTime })));
-}
-
-async function checkAudio(report, page) {
-  const before = await audioContexts(page);
-  await page.waitForTimeout(AUDIO_MILLIS);
-  const after = await audioContexts(page);
-  const playing = before.length === 1 && after.length === 1 && after[0].state === 'running' && after[0].seconds > before[0].seconds;
-  report.check('app: plays the Alto\'s DAC through one AudioContext, running and advancing after the user\'s gestures', playing, JSON.stringify({ before, after }));
 }
 
 function scriptAndArgument(initScript) {
@@ -508,24 +407,6 @@ async function testAppSaysWhatIsWrongWithARun(report, browser, origin) {
     report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
     await context.close();
   }
-}
-
-async function testAppWithNoRunBootsNothing(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '');
-  const shown   = await page.evaluate(() => ({ run: document.getElementById('altoRun').textContent, status: document.getElementById('altoStatus').textContent, openRun: !document.getElementById('altoOpenRun').disabled }));
-  const fetched = log.requests.filter(request => request.endsWith('.json') || request.endsWith('.dsk') || request.includes('/ROM/'));
-  report.check('app: alto.html with no run boots nothing: it fetches no run, PROM nor pack, and says to choose a run in Runs… or to open one with Open run…',
-        shown.run === 'none' && shown.status === 'No run: choose one in Runs…, or open one from your computer with Open run….' && shown.openRun && fetched.length === 0, JSON.stringify({ shown, fetched }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function testAppSaysItCannotFetchTheRun(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/nope.json');
-  const status = await statusOnceSettled(page);
-  report.check('app: says it cannot fetch the run of the URL when it is not on the server', status === 'Not started: cannot fetch the run runs/nope.json (runs/nope.json: 404)', JSON.stringify(status));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 const KEY_CODES = { ' ': 'Space', '.': 'Period', ';': 'Semicolon', '/': 'Slash' };
@@ -2767,10 +2648,6 @@ function resourcesPresent() {
   return promFiles().every(file => fs.existsSync(file)) && fs.existsSync(XMSMALL);
 }
 
-async function pointAt(page, x, y) {
-  return page.evaluate(([x, y]) => Array.from(document.getElementById('altoScreen').getContext('2d').getImageData(x, y, 1, 1).data).join(','), [x, y]);
-}
-
 async function blackPoints(page, rows) {
   return page.evaluate(([top, bottom]) => {
     const data = document.getElementById('altoScreen').getContext('2d').getImageData(0, top, 606, bottom - top).data;
@@ -2790,151 +2667,12 @@ async function typeShifted(page, key) {
   await page.keyboard.up('Shift');
 }
 
-async function testAppBootsXMSMALL(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [recordAudioContexts, [recordActivityPanel, ACTIVITY_SAMPLE_MILLIS]]);
-  const started = Date.now();
-  const executive = await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const seconds = (Date.now() - started) / 1000;
-  const cycles = await page.evaluate(() => Module.altoCycles());
-  const halt = await page.evaluate(() => window.interimHalt);
-  report.check('app: boots xmsmall.dsk by itself, with run=runs/xmsmall.json, from the restricted/contralto2 served next to the page, and runs it past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && halt === undefined, JSON.stringify({ cycles, halt }));
-  report.log('INFO app: ' + cycles + ' cycles in ' + seconds.toFixed(1) + ' s, ' + (cycles / seconds / 1e6).toFixed(2) + ' M cycles/s (an Alto runs 5.88 M)');
-  const status = await page.textContent('#altoStatus');
-  report.check('app: says it is running', status.startsWith('Running'), JSON.stringify(status));
-  const run = await page.textContent('#altoRun');
-  report.check('app: run=runs/xmsmall.json runs the Executive, with Smalltalk-76 a resume away', run === 'Executive and Smalltalk-76, resume xmsmall.boot (xmsmall), Alto II XM, 1K control RAM' && log.requests.includes('/app/runs/xmsmall.json'), JSON.stringify(run));
-  const speed = await page.waitForFunction(pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent), SPEED_TEXT.source, { timeout: SPEED_TIMEOUT_MILLIS }).then(() => true, () => false);
-  const speedText = await page.evaluate(() => { const element = document.getElementById('altoSpeed'); return element === null ? null : element.textContent; });
-  report.check('app: shows its speed under the canvas, as "7.1 Mcycles/s · 1.21× real time · 8.3 ms/frame"', speed, JSON.stringify(speedText));
-  await checkSpeedColourAgreesWithItsRatio(report, page);
-  await checkActivityPanel(report, page);
-  const cursorTip = await pointAt(page, 0, CURSOR_TOP);
-  const middle = await pointAt(page, 303, 404);
-  report.check('app: shows the cursor arrow, at Y 0, on the top scanline, its tip at 0,' + CURSOR_TOP + ', as the Alto does (manual 4.4): DVT sets YPOS to BIAS-Y, BIAS 177700 (AltoIICode3.mu, AltoConsts23.mu), at the beginning of vertical retrace (manual 4.2), with VBLANKPULSE as the last visible scanline ends (216339G sheet 7 a19d), and MRT adds 2 once a scanline, 34 times before the even field\'s first visible scanline, so YPOS reaches 0, row 0 of the cursor, on its first scanline (Interim 685c2bc 4 scanlines down)', cursorTip === BLACK, JSON.stringify({ cursorTip }));
-  report.check('app: shows the middle of the screen white', middle === WHITE, middle);
-  const banner = await blackPoints(page, BANNER);
-  report.check('app: shows the Executive\'s banner', banner > 0, banner);
-  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-screen.png') });
-  await page.screenshot({ path: path.join(buildDir, 'xmsmall-page.png'), fullPage: true });
-  const before = await blackPoints(page, ABOVE_PROMPT);
-  await page.focus('#altoChoose1');
-  await page.click('#altoScreen');
-  await typeShifted(page, 'Slash');
-  await page.waitForTimeout(ANSWER_MILLIS);
-  const after = await blackPoints(page, ABOVE_PROMPT);
-  report.check('app: the Executive answers a ? typed after clicking back on the canvas: it scrolls up and lists its files above the new prompt', before === 0 && after > 0, JSON.stringify({ before, after }));
-  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-question.png') });
-  const compiled = await page.evaluate(() => window.interimCompiledFunctions.length);
-  report.check('app: compiles no JavaScript at run time with new Function, embind and emval included', compiled === 0, compiled);
-  await checkAudio(report, page);
-  await checkScriptsParseInJavaScriptCore(report, page);
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function typeShiftedWithinOneTask(page, code) {
-  await page.evaluate(code => {
-    const canvas = document.getElementById('altoScreen');
-    const dispatch = (type, keyCode) => canvas.dispatchEvent(new KeyboardEvent(type, { code: keyCode, bubbles: true, cancelable: true }));
-    dispatch('keydown', 'ShiftLeft');
-    dispatch('keydown', code);
-    dispatch('keyup', code);
-    dispatch('keyup', 'ShiftLeft');
-  }, code);
-}
-
-async function testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: answers a key typed between two frames (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin);
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
-  const before = await blackPoints(page, ABOVE_PROMPT);
-  await page.click('#altoScreen');
-  await typeShiftedWithinOneTask(page, 'Slash');
-  await page.waitForTimeout(ANSWER_MILLIS);
-  const after = await blackPoints(page, ABOVE_PROMPT);
-  report.check('app: the Executive answers a ? whose shift and slash go down and up between two frames, in one JavaScript task', before === 0 && after > 0, JSON.stringify({ before, after }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function typeKeys(page, keys) {
-  for (const [code, shifted] of keys) {
-    if (shifted) {
-      await typeShifted(page, code);
-    }
-    else {
-      await page.keyboard.down(code);
-      await page.waitForTimeout(KEY_HOLD_MILLIS);
-      await page.keyboard.up(code);
-    }
-  }
-}
-
-async function differingPoints(page, rows, expectedRows) {
-  return page.evaluate(([rows, expectedRows]) => {
-    const context  = document.getElementById('altoScreen').getContext('2d');
-    const height   = rows.bottom - rows.top;
-    const data     = context.getImageData(0, rows.top, 606, height).data;
-    const expected = context.getImageData(0, expectedRows.top, 606, height).data;
-    let differing = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      differing += data[i] === expected[i] ? 0 : 1;
-    }
-    return differing;
-  }, [rows, expectedRows]);
-}
-
-async function differingPointsOnceSettled(page, rows, expectedRows, timeoutMillis) {
-  const start = Date.now();
-  let differing = await differingPoints(page, rows, expectedRows);
-  while (differing !== 0 && Date.now() - start < timeoutMillis) {
-    await page.waitForTimeout(KEY_HOLD_MILLIS);
-    differing = await differingPoints(page, rows, expectedRows);
-  }
-  return differing;
-}
-
-async function testAppTypesTheTextPastedWithTheShortcut(report, browser, origin) {
-  if (!resourcesPresent()) {
-    report.log('SKIP app: types a text pasted with Ctrl+V or Cmd+V (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin);
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, EXECUTIVE_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS });
-  await page.focus('#altoChoose1');
-  await page.click('#altoScreen');
-  await typeKeys(page, PASTED_TEXT_KEYS);
-  await page.waitForTimeout(ANSWER_MILLIS);
-  const typed = await blackPoints(page, PASTED_LINES);
-  await page.evaluate(text => navigator.clipboard.writeText(text), PASTED_TEXT);
-  await page.keyboard.press('ControlOrMeta+V');
-  const differing = await differingPointsOnceSettled(page, PASTED_LINES, TYPED_LINES, PASTE_TIMEOUT_MILLIS);
-  const pasted = await blackPoints(page, PASTED_LINES);
-  await page.locator('#altoScreen').screenshot({ path: path.join(buildDir, 'xmsmall-pasted.png') });
-  report.check('app: the Executive takes a line pasted with ' + (process.platform === 'darwin' ? 'Cmd+V' : 'Ctrl+V') + ' after clicking back on the canvas as it takes the line typed key by key before it: the two commands and answers show alike, shift, upper case, symbols and RETURN, no V and no CTRL', typed > 0 && pasted > 0 && differing === 0, JSON.stringify({ typed, pasted, differing }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function shownSpeed(page) {
   return page.evaluate(pattern => {
     const element = document.getElementById('altoSpeed');
     const ratio   = element.textContent.match(new RegExp(pattern));
     return { text: element.textContent, ratio: ratio === null ? null : Number(ratio[1]), colour: getComputedStyle(element).color };
   }, SHOWN_RATIO.source);
-}
-
-async function checkSpeedColourAgreesWithItsRatio(report, page) {
-  const shown = await shownSpeed(page);
-  report.check('app: shows its speed in red only when the ratio it shows is below 1.00× real time', shown.ratio !== null && (shown.colour === LIGHT_RED) === (shown.ratio < 1), JSON.stringify(shown));
 }
 
 async function testAppShowsItsSpeedInRedBelowRealTime(report, browser, origin) {
@@ -2981,42 +2719,6 @@ async function testAppRunsAtRealTime(report, browser, origin, hertz) {
         ratio >= REAL_TIME_RATIOS.lowest && ratio <= REAL_TIME_RATIOS.highest && halt === undefined, JSON.stringify({ ratio: Number(ratio.toFixed(3)), halt }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
-}
-
-function javaScriptCoreAvailable() {
-  return spawnSync(JSC, ['-e', '0']).status === 0;
-}
-
-async function scriptsThePageCompiled(page) {
-  return page.evaluate(() => {
-    const inlineScripts = Array.from(document.querySelectorAll('script:not([src])')).map(script => script.textContent);
-    const handlers = Array.from(document.querySelectorAll('*')).flatMap(element => Array.from(element.attributes))
-      .filter(attribute => attribute.name.startsWith('on')).map(attribute => '(function (event) {\n' + attribute.value + '\n})');
-    const functions = window.interimCompiledFunctions.map(compiled => '(function anonymous(' + compiled.parameters + '\n) {\n' + compiled.body + '\n})');
-    return inlineScripts.concat(handlers, functions);
-  });
-}
-
-function javaScriptCoreSyntaxErrors(scripts) {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'interim-jsc-'));
-  const errors = scripts.map((script, index) => {
-    const file = path.join(folder, index + '.js');
-    fs.writeFileSync(file, script);
-    const result = spawnSync(JSC, ['-e', 'checkSyntax(' + JSON.stringify(file) + ')'], { encoding: 'utf8' });
-    return result.status === 0 ? null : (result.stdout + result.stderr).split('\n')[0] + ' in ' + JSON.stringify(script.substring(0, 200));
-  }).filter(error => error !== null);
-  fs.rmSync(folder, { recursive: true });
-  return errors;
-}
-
-async function checkScriptsParseInJavaScriptCore(report, page) {
-  if (!javaScriptCoreAvailable()) {
-    report.log('SKIP app: every script the page compiled parses in JavaScriptCore, Safari\'s engine (no ' + JSC + '; set JSC_EXECUTABLE)');
-    return;
-  }
-  const scripts = (await scriptsThePageCompiled(page)).concat([fs.readFileSync(path.join(buildDir, 'app', 'InterimAppEmscripten.js'), 'utf8')]);
-  const errors = javaScriptCoreSyntaxErrors(scripts);
-  report.check('app: every script the page compiled (' + scripts.length + ') parses in JavaScriptCore, Safari\'s engine', errors.length === 0, JSON.stringify(errors));
 }
 
 async function waitInWebKit(webKit, expression, timeoutMillis) {
@@ -3087,11 +2789,6 @@ function independentChecks(browser, origin, long) {
     report => testAppShowsTheMouseButtonsOnATouchScreen(report, browser, origin),
     report => testAppShowsNoMouseButtonsOnTheDesktop(report, browser, origin),
     report => testAppHoldsAMouseButtonWhileAnotherFingerDrags(report, browser, origin),
-    report => testAppBootsXMSMALL(report, browser, origin),
-    report => testAppAnswersAKeyTypedBetweenTwoFrames(report, browser, origin),
-    report => testAppTypesTheTextPastedWithTheShortcut(report, browser, origin),
-    report => testAppWithNoRunBootsNothing(report, browser, origin),
-    report => testAppSaysItCannotFetchTheRun(report, browser, origin),
     report => testLauncherListsTheRuns(report, browser, origin),
     report => testLauncherListsTheRoomsBeforeTheRuns(report, browser, origin),
     report => testLauncherSaysWhatIsWrongWithARoom(report, browser, origin),
