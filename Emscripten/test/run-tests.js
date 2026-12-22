@@ -179,48 +179,6 @@ function servedRun(run) {
   return route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(run) });
 }
 
-async function openLauncherWithRuns(browser, origin, runs) {
-  const context = await browser.newContext();
-  const page    = await context.newPage();
-  const log     = watch(page);
-  await page.route('**/runs/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.keys(runs)) }));
-  await page.route('**/rooms/index.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-  for (const file of Object.keys(runs)) {
-    await page.route('**/runs/' + file, servedRun(runs[file]));
-  }
-  await page.goto(origin + '/app/');
-  await page.waitForFunction(() => document.querySelectorAll('#runs > li').length > 0 || document.getElementById('runsStatus').textContent !== '', null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
-  return { context, page, log };
-}
-
-const COLORED_RUNS = {
-  'green.json': { name: 'Green', description: 'Dark, type `?`', backgroundColor: '#24483e', drive0: null },
-  'paper.json': { name: 'Paper', description: 'Light, type `?`', backgroundColor: '#f3ead2', drive0: null },
-  'plain.json': { name: 'Plain', description: 'No color, type `?`', drive0: null }
-};
-
-function cardColors() {
-  return Array.from(document.querySelectorAll('#runs > li')).map(card => ({
-    card: getComputedStyle(card).backgroundColor,
-    title: getComputedStyle(card.querySelector('h2 a')).color,
-    description: getComputedStyle(card.querySelector('.description')).color,
-    code: getComputedStyle(card.querySelector('.description code')).color
-  }));
-}
-
-async function testLauncherShowsTheBackgroundColorOfARunOnItsCard(report, browser, origin) {
-  const { context, page, log } = await openLauncherWithRuns(browser, origin, COLORED_RUNS);
-  const light  = 'rgb(230, 232, 235)';
-  const dark   = 'rgb(18, 20, 23)';
-  const colors = await page.evaluate(cardColors);
-  report.check('app: the launcher paints the card of a run with its backgroundColor, its texts dark on a light color and light on a dark one, its commands as always',
-        JSON.stringify(colors.slice(0, 2)) === JSON.stringify([{ card: 'rgb(36, 72, 62)', title: light, description: light, code: light }, { card: 'rgb(243, 234, 210)', title: dark, description: dark, code: light }]), JSON.stringify(colors));
-  report.check('app: the launcher leaves the card of a run with no backgroundColor as it was',
-        JSON.stringify(colors[2]) === JSON.stringify({ card: 'rgb(27, 30, 35)', title: light, description: light, code: light }), JSON.stringify(colors));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function openARunFromMyComputer(page, file) {
   await page.evaluate(() => document.exitPointerLock());
   const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: STATUS_TIMEOUT_MILLIS }), page.click('#altoOpenRun')]);
@@ -531,7 +489,6 @@ function independentChecks(browser, origin, long) {
   return [
     report => testAppShowsTheBackgroundImageOfARun(report, browser, origin),
     report => testAppSetsThePanelsApartFromABackgroundImage(report, browser, origin),
-    report => testLauncherShowsTheBackgroundColorOfARunOnItsCard(report, browser, origin),
     ...long,
     report => testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report, browser, origin),
     report => testRoomPageOffersTheRunOfTheFocusedAlto(report, browser, origin),

@@ -52,6 +52,7 @@ private:
   static const std::string              CREDITS_AND_HEADER_LINKS;
   static const std::string              LONG_NAME;
   static const std::string              PNG;
+  static const std::string              CARD_COLORS;
   static const JSON                     DESKTOP_CORNER;
   static const int                      SMALL_THUMBNAIL_PIXELS = 96;
 
@@ -70,6 +71,8 @@ private:
   void testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(Report& report) const;
 
   void testLauncherShowsTheFeaturedRunsThenAll(Report& report) const;
+
+  void testLauncherShowsTheBackgroundColorOfARunOnItsCard(Report& report) const;
 
   void testLauncherShowsEveryRunWhenNoneIsFeatured(Report& report) const;
 

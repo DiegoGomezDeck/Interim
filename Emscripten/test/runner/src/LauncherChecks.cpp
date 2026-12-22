@@ -141,6 +141,12 @@ const std::string LauncherChecks::TEXTS_ON_THE_DESKTOP = R"js(() => {
     return backing === document.body;
   }).map(element => (element.id || element.className || element.tagName) + ': ' + element.textContent.trim().slice(0, 30));
 })js";
+const std::string LauncherChecks::CARD_COLORS = R"js(() => Array.from(document.querySelectorAll('#runs > li')).map(card => ({
+  card: getComputedStyle(card).backgroundColor,
+  title: getComputedStyle(card.querySelector('h2 a')).color,
+  description: getComputedStyle(card.querySelector('.description')).color,
+  code: getComputedStyle(card.querySelector('.description code')).color
+})))js";
 
 LauncherChecks::LauncherChecks(const BrowserTests& tests) :
   _tests(tests),
@@ -156,6 +162,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherShowsTheDescriptionButNotTheHelpOfARun(report); });
   checks.add([this](Report& report) { testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report); });
   checks.add([this](Report& report) { testLauncherShowsTheFeaturedRunsThenAll(report); });
+  checks.add([this](Report& report) { testLauncherShowsTheBackgroundColorOfARunOnItsCard(report); });
   checks.add([this](Report& report) { testLauncherShowsEveryRunWhenNoneIsFeatured(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithAFeatured(report); });
   checks.add([this](Report& report) { testLauncherLeavesOutTheRunsOnTheUDPCable(report); });
@@ -347,6 +354,24 @@ void LauncherChecks::testLauncherShowsTheFeaturedRunsThenAll(Report& report) con
   page->click("#runsToggle");
   const JSON again = namesAndToggle(*page);
   report.check("app: Show featured runs shows only the featured runs again", again == featured, again.stringify());
+  checkNoPageErrors(report, page->errors());
+}
+
+void LauncherChecks::testLauncherShowsTheBackgroundColorOfARunOnItsCard(Report& report) const {
+  const auto page = openLauncherWithRuns({
+    { "green.json", JSON::parse(R"json({"name":"Green","description":"Dark, type `?`","backgroundColor":"#24483e","drive0":null})json") },
+    { "paper.json", JSON::parse(R"json({"name":"Paper","description":"Light, type `?`","backgroundColor":"#f3ead2","drive0":null})json") },
+    { "plain.json", JSON::parse(R"json({"name":"Plain","description":"No color, type `?`","drive0":null})json") }
+  });
+  const std::string light  = "rgb(230, 232, 235)";
+  const std::string dark   = "rgb(18, 20, 23)";
+  const JSON        green  = JSON::object({ { "card", "rgb(36, 72, 62)" }, { "title", light }, { "description", light }, { "code", light } });
+  const JSON        paper  = JSON::object({ { "card", "rgb(243, 234, 210)" }, { "title", dark }, { "description", dark }, { "code", light } });
+  const JSON        plain  = JSON::object({ { "card", "rgb(27, 30, 35)" }, { "title", light }, { "description", light }, { "code", light } });
+  const JSON        colors = page->evaluate(CARD_COLORS);
+  report.check("app: the launcher paints the card of a run with its backgroundColor, its texts dark on a light color and light on a dark one, its commands as always",
+               colors.size() >= 2 && colors[0] == green && colors[1] == paper, colors.stringify());
+  report.check("app: the launcher leaves the card of a run with no backgroundColor as it was", colors.size() >= 3 && colors[2] == plain, colors.stringify());
   checkNoPageErrors(report, page->errors());
 }
 
