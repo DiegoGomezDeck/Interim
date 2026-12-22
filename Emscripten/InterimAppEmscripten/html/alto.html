@@ -14,9 +14,6 @@
     <link rel="stylesheet" href="interim.css">
     <style>
       html { --masthead-height: 62px; --mouse-buttons-height: 0px; --run-info-height: 0px; background: #000; }
-      #altoBackground { position: fixed; inset: 0; z-index: -1; background: center / cover no-repeat; }
-      #altoBackground.fit { background-size: contain; }
-      #altoBackground.tile { background-position: 0 0; background-size: auto; background-repeat: repeat; }
       .masthead { flex-wrap: wrap; }
       #altoRunName { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
       #altoRun { font-weight: 600; }
@@ -102,7 +99,7 @@
     </style>
   </head>
   <body>
-    <div id="altoBackground" aria-hidden="true"></div>
+    <div id="altoBackground" class="background" aria-hidden="true"></div>
     <header class="masthead">
       <h1 class="brand">Interim</h1>
       <a id="altoRuns" class="button" href="./">Runs…</a>
@@ -201,6 +198,7 @@
       </aside>
     </div>
 
+    <script src="background.js"></script>
     <script src="mouse-buttons.js"></script>
     <script src="run-commands.js"></script>
     <script src="printed-sheets.js"></script>
@@ -624,19 +622,15 @@
         boot();
       }
 
-      function showBackground(run) {
-        var background = document.getElementById("altoBackground");
-        document.documentElement.style.backgroundColor              = run.backgroundColor;
-        background.className                                        = run.backgroundFit;
-        document.documentElement.classList.toggle("onImage", run.backgroundImage !== "");
-        background.style.backgroundImage                            = run.backgroundImage ? "url(" + JSON.stringify(run.backgroundImage) + ")" : "none";
+      function showBackgroundOf(run) {
+        showBackground(document.getElementById("altoBackground"), run);
         document.getElementById("altoBackgroundCredit").textContent = run.backgroundCredit;
         document.getElementById("altoBackgroundPanel").hidden       = !run.backgroundCredit;
       }
 
       function useRun(run) {
         chosenRun = run;
-        showBackground(run);
+        showBackgroundOf(run);
         document.getElementById("altoRunTitle").textContent    = run.name;
         document.getElementById("altoRunSystem").textContent   = ", " + run.system + ", " + run.controlRAM + " control RAM";
         Module.showMarkedText(document.getElementById("altoDescription"), run.description);

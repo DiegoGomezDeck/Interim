@@ -29,6 +29,10 @@ body {
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+.background { position: fixed; inset: 0; z-index: -1; background: center / cover no-repeat; }
+.background.fit { background-size: contain; }
+.background.tile { background-position: 0 0; background-size: auto; background-repeat: repeat; }
+
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
