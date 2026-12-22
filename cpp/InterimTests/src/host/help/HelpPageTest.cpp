@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "NamedSnapshot.hpp"
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "fakes/RunFolderFake.hpp"
@@ -42,4 +43,12 @@ TEST_CASE("HelpPage says to the host, as the message type, the machine and the t
 
 TEST_CASE("HelpPage of a room without a help text shows the help of its JSON, its commands in code") {
   CHECK(contains(helpOf("other.json"), "<p>Type <code>&lt;Ftp></code> &amp; wait.</p>"));
+}
+
+TEST_CASE("HelpPage of a room started from a snapshot shows the label and the help of the snapshot above the help of the room") {
+  const RunFolderFake help;
+  const NamedSnapshot snapshot("Ready & waiting", "snapshots/ready.snapshot", "Only `<Ftp>` is left.");
+  const std::string   html = HelpPage(&help).of(RoomJSON::read("other.json", TWO), "rooms/other.json", snapshot);
+  CHECK(html.find("<!DOCTYPE html>") == 0);
+  CHECK(contains(html, "<h3>Ready &amp; waiting</h3><p>Only <code>&lt;Ftp></code> is left.</p><hr><p>Type <code>"));
 }

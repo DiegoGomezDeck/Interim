@@ -1,6 +1,7 @@
 #ifndef HelpPage_hpp
 #define HelpPage_hpp
 
+#include "NamedSnapshot.hpp"
 #include "Room.hpp"
 #include "RunFolder.hpp"
 
@@ -22,12 +23,18 @@ private:
 
   static std::string helpOfItsJSON(const Room& room);
 
+  static std::string helpOf(const NamedSnapshot& snapshot);
+
+  static std::string paragraphOf(const std::string& marked);
+
   static std::vector<std::string> labelsOf(const Room& room);
 
 public:
   explicit HelpPage(const RunFolder* help);
 
   std::string of(const Room& room, const std::string& demo) const;
+
+  std::string of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot) const;
 
 };
 

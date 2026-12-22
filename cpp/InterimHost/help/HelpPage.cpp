@@ -41,6 +41,10 @@ std::string HelpPage::of(const Room& room, const std::string& demo) const {
   return HEAD + fragmentOf(room, demo) + TAIL;
 }
 
+std::string HelpPage::of(const Room& room, const std::string& demo, const NamedSnapshot& snapshot) const {
+  return HEAD + helpOf(snapshot) + "<hr>" + fragmentOf(room, demo) + TAIL;
+}
+
 std::string HelpPage::fragmentOf(const Room& room, const std::string& demo) const {
   std::string fragment;
   try {
@@ -62,8 +66,16 @@ std::string HelpPage::withItsSections(const std::string& fragment, const std::ve
 }
 
 std::string HelpPage::helpOfItsJSON(const Room& room) {
+  return paragraphOf(room.size() == 1 ? room.machine(0).run().help() : room.help());
+}
+
+std::string HelpPage::helpOf(const NamedSnapshot& snapshot) {
+  return "<h3>" + HelpHTML::escaped(snapshot.label()) + "</h3>" + paragraphOf(snapshot.help());
+}
+
+std::string HelpPage::paragraphOf(const std::string& marked) {
   std::string html = "<p>";
-  for (const MarkedRun& run : MarkedText::runsOf(room.size() == 1 ? room.machine(0).run().help() : room.help())) {
+  for (const MarkedRun& run : MarkedText::runsOf(marked)) {
     const std::string text = HelpHTML::escaped(run.text());
     html += run.isCode() ? "<code>" + text + "</code>" : text;
   }
