@@ -123,6 +123,11 @@ public class Run {
             _printsOnDover, _commands, _tridents, _background);
    }
 
+   public final Run onBackground(final Background background) {
+      return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured,
+            _printsOnDover, _commands, _tridents, background);
+   }
+
    public final String ethernet() {
       return _ethernet;
    }

@@ -44,7 +44,8 @@ public class Room {
          throw new IllegalArgumentException("the room " + plan.file() + " says machine " + String.valueOf(index + 1) + "'s run \"" + planned.run()
                + "\": it names a run, and there is no run " + file);
       }
-      return new RoomMachine(planned.label(), planned.runAsPlanned(catalogue.runOfFile(file)), planned.hasHostAddress());
+      return new RoomMachine(planned.label(), planned.runAsPlanned(catalogue.runOfFile(file)).onBackground(plan.background()),
+            planned.hasHostAddress());
    }
 
    private static List<RoomMachine> oneMachineOn(final Run run) {
@@ -98,6 +99,10 @@ public class Room {
    @Override
    public String toString() {
       return description();
+   }
+
+   public final Background background() {
+      return machine(0).run().background();
    }
 
    public final int size() {

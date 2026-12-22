@@ -9,12 +9,14 @@ public class RoomPlan {
    private final String                    _name;
    private final String                    _description;
    private final ArrayList<PlannedMachine> _machines;
+   private final Background                _background;
 
-   public RoomPlan(final String file, final String name, final String description, final List<PlannedMachine> machines) {
+   public RoomPlan(final String file, final String name, final String description, final List<PlannedMachine> machines, final Background background) {
       _file        = file;
       _name        = name;
       _description = description;
       _machines    = new ArrayList<>(machines);
+      _background  = background;
    }
 
    public final String file() {
@@ -40,6 +42,10 @@ public class RoomPlan {
 
    public final PlannedMachine machine(int index) {
       return _machines.get(SharedConversions.toIndex(index));
+   }
+
+   public final Background background() {
+      return _background;
    }
 
    public void dispose() {

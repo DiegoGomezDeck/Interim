@@ -8,7 +8,7 @@ import com.consultar.interim.cpu.SpecialFunction2;
 import com.consultar.interim.cpu.TaskSpecificFunctions;
 import com.consultar.interim.microcode.Task;
 
-public class DisplayTaskFunctions implements TaskSpecificFunctions {
+public abstract class DisplayTaskFunctions implements TaskSpecificFunctions {
 
    private static final short ALL_ONES = (short) 0177777;
 
@@ -19,13 +19,9 @@ public class DisplayTaskFunctions implements TaskSpecificFunctions {
 
    protected final DisplayController _controller;
 
-   protected boolean definesF2(SpecialFunction2 f2) {
-      return false;
-   }
+   protected abstract boolean definesF2(SpecialFunction2 f2);
 
-   protected int executeDefinedF2(final MicroInstruction instruction, short bus) {
-      return DisplayTaskFunctions.NO_MODIFIER;
-   }
+   protected abstract int executeDefinedF2(final MicroInstruction instruction, short bus);
 
    protected final void removeWakeup() {
       _controller.removeWakeup(_task);
