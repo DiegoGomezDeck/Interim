@@ -1,7 +1,6 @@
 #include "doctest.h"
 
 #include "audio/AudioDAC.hpp"
-#include "cpu/ConstantMemory.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
@@ -13,6 +12,7 @@
 #include "disk/DiskRecord.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/PackGeometry.hpp"
+#include "fakes/AllOnesConstantMemoryFake.hpp"
 #include "fakes/ClockStopObserverSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/DispatchMemoryFake.hpp"
@@ -239,13 +239,6 @@ public:
       return _task;
     }
     return address == STORE ? _loadMDAndTask : _loadMAR;
-  }
-};
-
-class AllOnesConstantMemoryFake : public ConstantMemory {
-public:
-  unsigned short read(int address) const override {
-    return 0177777;
   }
 };
 
