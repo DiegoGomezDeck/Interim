@@ -37,6 +37,7 @@ private:
   static const std::string RECORD_INPUT_TO_THE_WORKERS;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
   static const int         NOT_FOCUSED                = -1;
+  static const int         ANSWER_TIMEOUT_MILLIS      = 20000;
 
   const BrowserTests&  _tests;
   const Resources      _resources;

@@ -619,7 +619,7 @@ void RoomChecks::testRoomPageTypesOnTheFocusedAlto(Report& report) const {
   const JSON rows   = JSON::array({ "altoScreen1", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
   const JSON before = room.page().evaluate(BLACK_POINTS_OF, rows);
   AltoKeyboard(room.page()).typeShifted("Slash");
-  room.page().waitForTimeout(App::ANSWER_MILLIS);
+  room.page().waitedForFunction(BLACK_POINTS_OF, rows, ANSWER_TIMEOUT_MILLIS);
   const JSON after = room.page().evaluate(BLACK_POINTS_OF, rows);
   JSON       shown = JSON::object({ { "before", before } });
   shown.set("after", after);
@@ -693,7 +693,7 @@ void RoomChecks::testRoomPageTypesTheCommandOnTheFocusedAltoOnly(Report& report)
   const JSON rows   = JSON::array({ "altoScreen1", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
   const JSON before = room.page().evaluate(BLACK_POINTS_OF, rows);
   room.page().click("#roomTypeCommand");
-  room.page().waitForTimeout(App::ANSWER_MILLIS);
+  room.page().waitedForFunction(BLACK_POINTS_OF, rows, ANSWER_TIMEOUT_MILLIS);
   const JSON after   = room.page().evaluate(BLACK_POINTS_OF, rows);
   const JSON pastes  = room.page().evaluate("() => window.interimPastes");
   const JSON focused = room.page().evaluate("() => document.activeElement.id");
@@ -739,7 +739,7 @@ void RoomChecks::testRoomPageStartsARunAsOneFocusedAlto(Report& report) const {
   const JSON rows   = JSON::array({ "altoScreen0", App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom });
   const JSON before = room.page().evaluate(BLACK_POINTS_OF, rows);
   AltoKeyboard(room.page()).typeShifted("Slash");
-  room.page().waitForTimeout(App::ANSWER_MILLIS);
+  room.page().waitedForFunction(BLACK_POINTS_OF, rows, ANSWER_TIMEOUT_MILLIS);
   const JSON after = room.page().evaluate(BLACK_POINTS_OF, rows);
   report.check("room: a ? typed in the page of a run reaches its Alto with no click before, and its Executive answers", before == JSON(0) && after.asNumber() > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
   room.saveThePage(_tests.build().output("room-of-one.png"));
