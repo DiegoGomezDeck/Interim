@@ -74,7 +74,15 @@ public:
 
   bool readsMD() const;
 
+  bool loadsMD() const;
+
+  bool startsReference() const;
+
+  bool startsExtendedReference() const;
+
   bool startsRefresh() const;
+
+  bool switchesTask() const;
 
   bool loadTFromALU() const;
 

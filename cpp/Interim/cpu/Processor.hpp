@@ -86,8 +86,6 @@ private:
 
   void spendClockStopInMemoryWait(Task task);
 
-  bool loadsMD(const MicroInstruction& instruction) const;
-
   void fetch();
 
   bool usesRAMRelatedFunctions(Task task) const;
@@ -105,7 +103,6 @@ private:
   unsigned short constant(const MicroInstruction& instruction) const;
 
   int rsel(const MicroInstruction& instruction, Task task) const;
-
 
   ALUOutput alu(const MicroInstruction& instruction, unsigned short busWord) const;
 

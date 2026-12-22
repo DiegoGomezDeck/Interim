@@ -83,8 +83,24 @@ bool MicroInstruction::readsMD() const {
   return !readsConstant() && _bs == BusSource::READ_MD;
 }
 
+bool MicroInstruction::loadsMD() const {
+  return _f2 == SpecialFunction2::LOAD_MD && !startsReference();
+}
+
+bool MicroInstruction::startsReference() const {
+  return _f1 == SpecialFunction1::LOAD_MAR;
+}
+
+bool MicroInstruction::startsExtendedReference() const {
+  return startsReference() && _f2 == SpecialFunction2::LOAD_MD;
+}
+
 bool MicroInstruction::startsRefresh() const {
-  return _f1 == SpecialFunction1::LOAD_MAR && _rsel == R37;
+  return startsReference() && _rsel == R37;
+}
+
+bool MicroInstruction::switchesTask() const {
+  return _f1 == SpecialFunction1::TASK;
 }
 
 bool MicroInstruction::loadTFromALU() const {

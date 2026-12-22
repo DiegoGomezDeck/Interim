@@ -164,7 +164,7 @@ void Processor::cycle() {
   const bool softwareBoot = takesSoftwareBoot(executingTask);
   fetch();
   const int modifier = execute(instruction, executingTask, executingAddress);
-  _switchesTask = instruction.f1() == SpecialFunction1::TASK;
+  _switchesTask = instruction.switchesTask();
   if (softwareBoot) {
     silentBoot();
   }
@@ -205,13 +205,13 @@ TaskSpecificFunctions* Processor::taskSpecificFunctions(Task task) const {
 }
 
 bool Processor::isSuspended(const MicroInstruction& instruction) const {
-  if (instruction.f1() == SpecialFunction1::LOAD_MAR) {
+  if (instruction.startsReference()) {
     return !_memoryInterface->isReadyForMAR();
   }
   if (instruction.readsMD()) {
     return !_memoryInterface->isReadyForReadMD();
   }
-  if (loadsMD(instruction)) {
+  if (instruction.loadsMD()) {
     return !_memoryInterface->isReadyForLoadMD();
   }
   return false;
@@ -221,10 +221,6 @@ void Processor::spendClockStopInMemoryWait(Task task) {
   if (_ramRelatedFunctions.spendsSystemClockStopInMemoryWait()) {
     _clockStopObserver->clockStopCoincidesWithMemoryWait(task, _onDeckAddress);
   }
-}
-
-bool Processor::loadsMD(const MicroInstruction& instruction) const {
-  return instruction.f2() == SpecialFunction2::LOAD_MD && instruction.f1() != SpecialFunction1::LOAD_MAR;
 }
 
 void Processor::fetch() {
@@ -392,13 +388,13 @@ void Processor::loadL(const MicroInstruction& instruction, const ALUOutput& aluO
 }
 
 void Processor::startMemoryReference(const MicroInstruction& instruction, unsigned short aluWord, Task task) {
-  if (instruction.f1() == SpecialFunction1::LOAD_MAR) {
-    _memoryInterface->loadMAR(aluWord, task, instruction.f2() == SpecialFunction2::LOAD_MD, instruction.startsRefresh());
+  if (instruction.startsReference()) {
+    _memoryInterface->loadMAR(aluWord, task, instruction.startsExtendedReference(), instruction.startsRefresh());
   }
 }
 
 void Processor::store(const MicroInstruction& instruction, unsigned short busWord) {
-  if (loadsMD(instruction)) {
+  if (instruction.loadsMD()) {
     _memoryInterface->loadMD(busWord);
   }
 }
