@@ -70,6 +70,13 @@ TEST_CASE("TestSite serves room.html as webkit-room.html, a script that records 
   CHECK(page.find("<title>Interim room</title>") != std::string::npos);
 }
 
+TEST_CASE("TestSite serves no webkit-room.html when it cannot put its script in the head of room.html") {
+  const Checkout checkout;
+  write(checkout.build.path() + "/app/room.html", "<html><head lang=\"en\"><title>Interim</title></head></html>");
+  const TestSite site(checkout.build.path(), checkout.resources.path());
+  CHECK_THROWS(get(site, "/app/webkit-room.html"));
+}
+
 TEST_CASE("TestSite answers a request its routes match, the last one added first") {
   const Checkout checkout;
   TestSite       site(checkout.build.path(), checkout.resources.path());

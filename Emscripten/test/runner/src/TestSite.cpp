@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <stdexcept>
 
 
 const std::string TestSite::CONSOLE_PATH     = "/__interim/console";
@@ -160,9 +161,10 @@ std::string TestSite::fileFor(const std::string& path) const {
 std::string TestSite::webKitPage(const std::string& name) const {
   std::string  page = readFile(_build + "/app/" + name);
   const size_t head = page.find("<head>");
-  if (head != std::string::npos) {
-    page.replace(head, std::string("<head>").size(), "<head>\n    <script>(" + RECORD_WHAT_THE_PAGE_THROWS_AND_COMPILES + ")();</script>");
+  if (head == std::string::npos) {
+    throw std::runtime_error("no <head> in " + name + " for the script that records what the page throws and compiles");
   }
+  page.replace(head, std::string("<head>").size(), "<head>\n    <script>(" + RECORD_WHAT_THE_PAGE_THROWS_AND_COMPILES + ")();</script>");
   return page;
 }
 
