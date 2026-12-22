@@ -254,7 +254,7 @@ TEST_CASE("RunJSON says a list where a run gives one for a field that is a text"
                        "the run x.json says system a list: it is \"Alto I\" or \"Alto II XM\"", std::invalid_argument);
 }
 
-TEST_CASE("RunJSON gives a run that names any of trident0 to trident7 a Trident board of 8 drives, each with the pack its key names relative to restricted/, a blank pack, or none for null or no key (Trident plan P1)") {
+TEST_CASE("RunJSON gives a run that names any of trident0 to trident7 a Trident board of 8 drives, each with the pack its key names relative to restricted/, a blank pack, or none for null or no key") {
   const Run run = RunJSON::read("spruce-server-trident.json", "{\"drive0\": \"disks/diablo/good/spruce-server.dsk\", \"trident0\": \"disks/trident/spruce-server.dsk300\", "
                                                               "\"trident1\": null, \"trident7\": \"blank T-80\"}");
   CHECK(run.hasTridentBoard());

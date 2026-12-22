@@ -420,7 +420,7 @@ static CableOutcome collideTakingTurns(bool firstTakesTheFirstTurn) {
   return CableOutcome(readMemory(first.memory(), 0, MAIN_MEMORY_WORDS), readMemory(second.memory(), 0, MAIN_MEMORY_WORDS), bootServer.received());
 }
 
-TEST_CASE("Two Alto IIs on an EthernetHub that take turns of one microcycle end the same whichever takes the first turn: both Ethernet-boot from one packet, collide and retransmit, and their memories and the packets the boot server receives are the same, word for word, in either order, so a room's cable lane is a reference whatever the order of its machines (rooms plan C2, Kent review D3)" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Two Alto IIs on an EthernetHub that take turns of one microcycle end the same whichever takes the first turn: both Ethernet-boot from one packet, collide and retransmit, and their memories and the packets the boot server receives are the same, word for word, in either order, so a room's cable lane is a reference whatever the order of its machines" * doctest::skip(WITHOUT_PROMS)) {
   const CableOutcome firstFirst  = collideTakingTurns(true);
   const CableOutcome secondFirst = collideTakingTurns(false);
   REQUIRE(firstFirst.received.size() == 2);

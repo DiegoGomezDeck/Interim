@@ -60,7 +60,7 @@ struct TaskAddress {
 
 };
 
-TEST_CASE("Alto II boot with the disk sector task's wakeup raised after the first microcycle, as reset raises it (schematic 22b): the emulator task runs NOVEM at 0 and INXB at 522B to 524B, the instruction after INXB's TASK, then KSEC starts at its reset location 4 (AltoIICode3.mu: !17,20,NOVEM,,,,KSEC) and goes on to KPOQ at 1574B, whose CLRSTAT does nothing here, as no disk controller decodes it (218094B sheet 13; the addresses MU gives these labels, as altoROMs/dsm.txt lists them), where Interim halted at it" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Alto II boot with the disk sector task's wakeup raised after the first microcycle, as reset raises it (schematic 22b): the emulator task runs NOVEM at 0 and INXB at 522B to 524B, the instruction after INXB's TASK, then KSEC starts at its reset location 4 (AltoIICode3.mu: !17,20,NOVEM,,,,KSEC) and goes on to KPOQ at 1574B, whose CLRSTAT does nothing here, as no disk controller decodes it (218094B sheet 13; the addresses MU gives these labels, as altoROMs/dsm.txt lists them)" * doctest::skip(WITHOUT_PROMS)) {
   const std::vector<TaskAddress> expected = { { Task::EMULATOR, 0 }, { Task::EMULATOR, 0522 }, { Task::EMULATOR, 0523 }, { Task::EMULATOR, 0524 }, { Task::KSEC, 4 }, { Task::KSEC, 01574 } };
   const AltoSystemROMs           roms(&ALTO_II_XM);
   InputDevices                   devices;

@@ -28,7 +28,7 @@ TEST_CASE("DisplayFIFO stops DWT's wakeup at 12 words, as STOPWAKE in the DISPL.
   CHECK(fifo.stopwake());
 }
 
-TEST_CASE("DisplayFIFO reads empty after a 16th unread word, as its write counter WA comes round to its read counter RA and DISPL.A38 gives MBEMPTY' at WA = RA; the 17th word goes into the RAM cell RA reads next (216339G sheet 8 a36, a37, a38) (unpatched ContrAlto 2 and Interim held 16 words, a 17th pushing the oldest out)") {
+TEST_CASE("DisplayFIFO reads empty after a 16th unread word, as its write counter WA comes round to its read counter RA and DISPL.A38 gives MBEMPTY' at WA = RA; the 17th word goes into the RAM cell RA reads next (216339G sheet 8 a36, a37, a38) (ContrAlto 2 holds 16 words, a 17th pushing the oldest out)") {
   const int   capacity = 16;
   DisplayFIFO fifo;
   for (int word = 0; word < capacity; word++) {

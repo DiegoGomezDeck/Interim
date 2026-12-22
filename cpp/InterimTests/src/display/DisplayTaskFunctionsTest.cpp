@@ -71,7 +71,7 @@ TEST_CASE("The display tasks' task-specific F2s have the codes of the manual's a
   CHECK((int) CURTFunctions::LOAD_CSR == 011);
 }
 
-TEST_CASE("Display task functions run the task-specific bus sources, F1s and F2s their tasks do not define as nothing, as the display board decodes only F2=10' and F2=11' with DVTAC', DHTAC' or CURTAC', the control board DDR<- only with DWTAC', and the boards that drive BS 3 and 4 or decode F1 10B-17B only for their own tasks (216339G sheet 9 a50a, a50d, a58c, sheet 11 a50b; 218094B sheet 13 U18; 216389H sheet 17 A57, A3; 216323E sheet 6, sheet 8 @40), where Interim halted: the bus is left undriven, all ones, F1 does nothing, and F2 ORs nothing onto NEXT") {
+TEST_CASE("Display task functions run the task-specific bus sources, F1s and F2s their tasks do not define as nothing, as the display board decodes only F2=10' and F2=11' with DVTAC', DHTAC' or CURTAC', the control board DDR<- only with DWTAC', and the boards that drive BS 3 and 4 or decode F1 10B-17B only for their own tasks (216339G sheet 9 a50a, a50d, a58c, sheet 11 a50b; 218094B sheet 13 U18; 216389H sheet 17 A57, A3; 216323E sheet 6, sheet 8 @40): the bus is left undriven, all ones, F1 does nothing, and F2 ORs nothing onto NEXT") {
   const unsigned short   lowRes    = 0100000;
   const unsigned short   allOnes   = 0177777;
   const SpecialFunction1 f1s[8]    = {SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction1::TASK_SPECIFIC_11, SpecialFunction1::TASK_SPECIFIC_12, SpecialFunction1::TASK_SPECIFIC_13, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction1::TASK_SPECIFIC_15, SpecialFunction1::TASK_SPECIFIC_16, SpecialFunction1::TASK_SPECIFIC_17};
@@ -191,7 +191,7 @@ TEST_CASE("CURTFunctions XPREG_ and CSR_ load the cursor position and bits the n
   CHECK(rig.controller.frameBuffer().word(firstScanline, 0) == cursor);
 }
 
-TEST_CASE("CURTFunctions BLOCK sets the CURT block latch, which holds CURT's wakeups off, those of every CLRBUF too, until VBLANKPULSE resets it as the field ends, 7 microcycles after the CLRBUF that ends the field, and CURT wakes from the latch a30c/a30d that CLRBUF set (216339G sheet 7 a40c, a40d, a30c, a30d, a18f; sheet 12 a56a) (cycle 101807; Interim c6241032 101808; Interim 3f3aaaf: BLOCK only removed the wakeup, and the next scanline woke CURT again, 403 times before the field end)") {
+TEST_CASE("CURTFunctions BLOCK sets the CURT block latch, which holds CURT's wakeups off, those of every CLRBUF too, until VBLANKPULSE resets it as the field ends, 7 microcycles after the CLRBUF that ends the field, and CURT wakes from the latch a30c/a30d that CLRBUF set (216339G sheet 7 a40c, a40d, a30c, a30d, a18f; sheet 12 a56a) (cycle 101807)") {
   DisplayFunctionsRig rig;
   CURTFunctions       curt(&rig.controller);
   int                 curtWakeups = 0;

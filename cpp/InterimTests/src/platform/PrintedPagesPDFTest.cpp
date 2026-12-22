@@ -58,7 +58,7 @@ TEST_CASE("PrintedPagesPDF writes N Letter pages, one 1-bit image each, with a w
   CHECK(pdf.compare(pdf.size() - 6, 6, "%%EOF\n") == 0);
 }
 
-TEST_CASE("PrintedPagesPDF places each sheet's image at its bits per inch from the bottom left corner, not scaled to fit Letter: 3500 by 4096 pixels at Spruce's 384 are 656.25 by 768 points, at 350 they are 720 by 842.6057 (Orbit guide 2.2; research P14)") {
+TEST_CASE("PrintedPagesPDF places each sheet's image at its bits per inch from the bottom left corner, not scaled to fit Letter: 3500 by 4096 pixels at Spruce's 384 are 656.25 by 768 points, at 350 they are 720 by 842.6057 (Orbit guide 2.2)") {
   std::unique_ptr<PrintedPage>    spruce  = sheet(384);
   std::unique_ptr<PrintedPage>    typical = sheet(350);
   std::vector<const PrintedPage*> pages   = { spruce.get(), typical.get() };

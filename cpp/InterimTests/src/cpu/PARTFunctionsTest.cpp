@@ -59,7 +59,7 @@ TEST_CASE("PARTFunctions drops a wakeup the memory sets while the parity task ru
   CHECK(!wakeups.hasWakeup(Task::PART));
 }
 
-TEST_CASE("PARTFunctions runs the task-specific bus sources, F1s and F2s, which the parity task does not define, as nothing, as no board decodes them with PARTAC': the AIM uses PARTAC' only to hold WAKEPART reset, and the boards that drive BS 3 and 4 or decode F1 and F2 10B-17B do so only for their own tasks (manual appendix D; AIM 217173G sheet 11 a33b; 216389H sheet 17 A57, A3; 216323E sheet 6, sheet 8 @40; 218094B sheet 13), where Interim halted: the bus is left undriven, all ones, F1 does nothing and F2 ORs nothing onto NEXT") {
+TEST_CASE("PARTFunctions runs the task-specific bus sources, F1s and F2s, which the parity task does not define, as nothing, as no board decodes them with PARTAC': the AIM uses PARTAC' only to hold WAKEPART reset, and the boards that drive BS 3 and 4 or decode F1 and F2 10B-17B do so only for their own tasks (manual appendix D; AIM 217173G sheet 11 a33b; 216389H sheet 17 A57, A3; 216323E sheet 6, sheet 8 @40; 218094B sheet 13): the bus is left undriven, all ones, F1 does nothing and F2 ORs nothing onto NEXT") {
   const unsigned short allOnes = 0177777;
   const int            none    = 0;
   PriorityEncoder      wakeups;

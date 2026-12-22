@@ -14,7 +14,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM side by side (rooms plan, decision D1)") {
+TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM side by side") {
   const Room room = WebRooms::room("music-xmsmall.json");
   REQUIRE(room.size() == 2);
   CHECK(room.machine(0).label() == "Alto I: Smalltalk-72 Music System");
@@ -25,7 +25,7 @@ TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I 
   CHECK(room.machine(1).run().systemName() == "Alto II XM");
 }
 
-TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side (rooms plan, decision D1)") {
+TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side") {
   const Room room = WebRooms::room("smalltalks.json");
   REQUIRE(room.size() == 3);
   CHECK(room.machine(0).label() == "Alto I: Smalltalk-72 Animation System");

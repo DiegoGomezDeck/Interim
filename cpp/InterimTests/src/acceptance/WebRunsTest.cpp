@@ -286,7 +286,7 @@ static const std::map<std::string, std::vector<std::string>> TRIDENT_DRIVES = {
   {"ivy.json", {"disks/trident/ivy.dsk300", "", "", "", "", "", "", ""}}
 };
 
-TEST_CASE("The web runs for the Trident have a Trident board, with spruce-server.dsk300 for Spruce, a blank T-80 and a blank T-300 for IFS.dsk's TFU, ivy.dsk300 for the file server Ivy, and no other run has one (Trident plan step 12)") {
+TEST_CASE("The web runs for the Trident have a Trident board, with spruce-server.dsk300 for Spruce, a blank T-80 and a blank T-300 for IFS.dsk's TFU, ivy.dsk300 for the file server Ivy, and no other run has one") {
   const RunFolderFiles folder(CommittedRuns::runFolder());
   const RunCatalogue   catalogue(&folder);
   size_t               found = 0;

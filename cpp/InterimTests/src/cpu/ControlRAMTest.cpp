@@ -162,7 +162,7 @@ TEST_CASE("ControlRAM in the 3K RAM configuration reads a word by its RAM bank a
   CHECK(ram.read(MicroInstructionBank::RAM2, word).next() == ram2Next);
 }
 
-TEST_CASE("ControlRAM in the 3K RAM configuration writes and reads with BANKSEL 3 the RAM2 words BANKSEL 2 addresses, as the 4K RAM's two high address lines decode BANKSEL(0-1), latched in a47, to CRBAD(00) = BANKSEL(0) OR NOT BANKSEL(1) and CRBAD(01) = BANKSEL(0) OR BANKSEL(1), both 1 for BANKSEL 2 and 3 (217812E sheet 11 a47, a45e, a57b-d, a48; sheet 12), where the manual 8.2 leaves BANKSEL 3 undefined, Interim halted and ContrAlto 2 cannot address it") {
+TEST_CASE("ControlRAM in the 3K RAM configuration writes and reads with BANKSEL 3 the RAM2 words BANKSEL 2 addresses, as the 4K RAM's two high address lines decode BANKSEL(0-1), latched in a47, to CRBAD(00) = BANKSEL(0) OR NOT BANKSEL(1) and CRBAD(01) = BANKSEL(0) OR BANKSEL(1), both 1 for BANKSEL 2 and 3 (217812E sheet 11 a47, a45e, a57b-d, a48; sheet 12), where the manual 8.2 leaves BANKSEL 3 undefined and ContrAlto 2 cannot address it") {
   const unsigned short high        = 0132;
   const unsigned short ram2Low     = 0100102;
   const unsigned short bank3Low    = 0100103;

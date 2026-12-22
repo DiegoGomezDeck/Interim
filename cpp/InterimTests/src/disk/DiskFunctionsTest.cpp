@@ -154,7 +154,7 @@ TEST_CASE("KSECFunctions BLOCK removes KSEC's wakeup, KWDFunctions BLOCK KWD's a
   CHECK(wakeups.highestPriorityTask() == Task::EMULATOR);
 }
 
-TEST_CASE("KSECFunctions leaves SECLATE running when the processor switches to KSEC, as the one-shot A31 section 1 has CLR' tied high and STSKENA drops only at BLOCK.STSKACT (216389H sheet 16 A31, A33, A22 section 2): KSEC switched to but not BLOCKed gets DATALATE at the end of cycle 506 (Interim 62af764: never, the window cancelled at switch-to)") {
+TEST_CASE("KSECFunctions leaves SECLATE running when the processor switches to KSEC, as the one-shot A31 section 1 has CLR' tied high and STSKENA drops only at BLOCK.STSKACT (216389H sheet 16 A31, A33, A22 section 2): KSEC switched to but not BLOCKed gets DATALATE at the end of cycle 506") {
   const int            seclateCycle = 506;
   const unsigned short dataLate     = 020;
   DiskPackFake         pack;
@@ -176,7 +176,7 @@ static unsigned int instructionWord(BusSource bs, SpecialFunction1 f1, SpecialFu
   return MicroWords::bs(bs) | MicroWords::f1(f1) | MicroWords::f2(f2);
 }
 
-TEST_CASE("DiskFunctions runs F1 10B and F2 17B, which the disk tasks do not define, as no function, as the F1 decoder 3205 A3 leaves output 10 unconnected and the F2 condition multiplexer 8231 A49 has I7 tied to GND (216389H sheet 17 A3, sheet 15 A49; appendix A), where Interim halted: F1 10B leaves KSTAT as it was, F2 17B ORs nothing onto NEXT") {
+TEST_CASE("DiskFunctions runs F1 10B and F2 17B, which the disk tasks do not define, as no function, as the F1 decoder 3205 A3 leaves output 10 unconnected and the F2 condition multiplexer 8231 A49 has I7 tied to GND (216389H sheet 17 A3, sheet 15 A49; appendix A): F1 10B leaves KSTAT as it was, F2 17B ORs nothing onto NEXT") {
   const unsigned short checkHeaderNoTransfer = 0102;
   const int            none                  = 0;
   Scheduler            scheduler;

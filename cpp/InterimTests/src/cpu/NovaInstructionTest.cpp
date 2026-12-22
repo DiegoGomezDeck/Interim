@@ -52,7 +52,7 @@ TEST_CASE("NovaInstruction carry of the carry field IR[10-11] of an arithmetic i
   }
 }
 
-TEST_CASE("NovaInstruction carry of the function of an arithmetic instruction is the carry XOR the latched ALUC0, for every function IR[5-7], COM, MOV and AND too, as the 7486 XOR with LALUC0 has no IR[5-7] term (Alto I ALU p.4, pdf 21), where Interim 28da092c and ContrAlto 2 kept the carry for COM, MOV and AND") {
+TEST_CASE("NovaInstruction carry of the function of an arithmetic instruction is the carry XOR the latched ALUC0, for every function IR[5-7], COM, MOV and AND too, as the 7486 XOR with LALUC0 has no IR[5-7] term (Alto I ALU p.4, pdf 21), where ContrAlto 2 keeps the carry for COM, MOV and AND") {
   CHECK_FALSE(NovaInstruction::carryOfFunction(false, false));
   CHECK(NovaInstruction::carryOfFunction(true, false));
   CHECK(NovaInstruction::carryOfFunction(false, true));

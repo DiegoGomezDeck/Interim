@@ -309,7 +309,7 @@ TEST_CASE("Processor suspends _MD in cycles 3 and 4 of a reference, repeating it
   CHECK(processor.mpc(Task::EMULATOR) == MI_103B);
 }
 
-TEST_CASE("Processor _MD and MD_ in one microinstruction leave the word select where it was, as the AIM's word-select flip-flop a2b toggles on STORE' XOR _MD', so the next _MD delivers the same word of the double word again (217173G sheet 13 a2b), where Interim 28da092c and ContrAlto 2 delivered the other word") {
+TEST_CASE("Processor _MD and MD_ in one microinstruction leave the word select where it was, as the AIM's word-select flip-flop a2b toggles on STORE' XOR _MD', so the next _MD delivers the same word of the double word again (217173G sheet 13 a2b), where ContrAlto 2 delivers the other word") {
   const int            r5           = 5;
   const unsigned short address      = 01234;
   const unsigned short firstWord    = 0123456;
@@ -541,7 +541,7 @@ TEST_CASE("Processor _MOUSE puts the MOUSE bits of the connected mouse on BUS[12
   CHECK(mouse.reads() == 1);
 }
 
-TEST_CASE("Processor runs the emulator's task-specific F1 14B as no function, as no board decodes it for the emulator: L is loaded and the emulator goes on to NEXT (manual 8.7, appendix A; 218094B sheet 13), where Interim halted") {
+TEST_CASE("Processor runs the emulator's task-specific F1 14B as no function, as no board decodes it for the emulator: L is loaded and the emulator goes on to NEXT (manual 8.7, appendix A; 218094B sheet 13)") {
   const int            r5   = 5;
   const unsigned short word = 0123456;
   ProcessorRig         rig;
@@ -703,7 +703,7 @@ TEST_CASE("Processor completes a software boot by starting every task again at i
   }
 }
 
-TEST_CASE("Processor RMR<- loads the reset mode register from the ALU output, not the BUS, as the CRAM board's 74166 RMR shift registers load from IBUS, the 74S04-buffered ALU output (Alto I CRAM p.33, p.36; 216643A sheet 6 IBUS, sheet 13 U66, U78), where the manual 8.4 says the processor bus and Interim 28da092c and ContrAlto 2 loaded the BUS: RMR<- R7 with ALUF T loads T") {
+TEST_CASE("Processor RMR<- loads the reset mode register from the ALU output, not the BUS, as the CRAM board's 74166 RMR shift registers load from IBUS, the 74S04-buffered ALU output (Alto I CRAM p.33, p.36; 216643A sheet 6 IBUS, sheet 13 U66, U78), where the manual 8.4 says the processor bus and ContrAlto 2 loads the BUS: RMR<- R7 with ALUF T loads T") {
   const int            r7 = 7;
   const unsigned short r  = 0123;
   const unsigned short t  = 0177776;
@@ -844,7 +844,7 @@ TEST_CASE("Processor completes a software boot after the emulator's next microin
   CHECK(processor.mpc(Task::KSEC) == KSEC_START);
 }
 
-TEST_CASE("Processor's software boot holds RESET for the 16 cycles in which the reset sequencer writes each task's MPC, running no microinstruction, and the emulator's microinstruction at 0 runs in the cycle after them (218094B CTL3K sh.7: the 82S23 U38 steps CT through the 16 tasks; patent 4103330 col.6: RESET is maintained for 16 cycles; 217113A: the software boot drives the same SRESET' as the boot button); Interim before and ContrAlto 2 CPU.SoftReset ran it in the next cycle") {
+TEST_CASE("Processor's software boot holds RESET for the 16 cycles in which the reset sequencer writes each task's MPC, running no microinstruction, and the emulator's microinstruction at 0 runs in the cycle after them (218094B CTL3K sh.7: the 82S23 U38 steps CT through the 16 tasks; patent 4103330 col.6: RESET is maintained for 16 cycles; 217113A: the software boot drives the same SRESET' as the boot button); ContrAlto 2 CPU.SoftReset runs it in the next cycle") {
   const int            r6    = 6;
   const int            r7    = 7;
   const int            sio   = 012;
@@ -872,7 +872,7 @@ TEST_CASE("Processor's software boot holds RESET for the 16 cycles in which the 
   CHECK(processor.onDeckAddress() == sio);
 }
 
-TEST_CASE("Processor's software boot ends with the emulator as the current task, as the reset sequencer ends by loading CT with 0, also when the microinstruction that completes the boot TASKs with the disk sector task woken by the reset (218094B CTL3K sh.7: the sequence ends at RDCT=0, loading CT=0 as it sets U27 Q5); Interim before kept that TASK's choice, KSEC; ContrAlto 2 CPU.SoftReset starts in the emulator too") {
+TEST_CASE("Processor's software boot ends with the emulator as the current task, as the reset sequencer ends by loading CT with 0, also when the microinstruction that completes the boot TASKs with the disk sector task woken by the reset (218094B CTL3K sh.7: the sequence ends at RDCT=0, loading CT=0 as it sets U27 Q5); ContrAlto 2 CPU.SoftReset starts in the emulator too") {
   ProcessorRig rig;
   rig.store(EMULATOR_START, withNext(STARTF_FROM_R5, BOOTING));
   rig.store(BOOTING, withNext(TASK_SWITCH, AFTER_BOOTING));
@@ -890,7 +890,7 @@ TEST_CASE("Processor's software boot ends with the emulator as the current task,
   CHECK(processor.onDeckAddress() == BOOTING);
 }
 
-TEST_CASE("Processor runs the emulator's F2 17B, which the manual leaves undefined, as ACSOURCE, as the boards decode F2 16B and 17B alike, never looking at F2(3): the dispatch PROM takes A0 from F2(2) and is enabled by F2(0) F2(1) EMACT, not F2 14B, IR(00)' (216642A sheet 13 U3, U10, U35; 218094B sheet 15 u3, u35b), the IR(00) multiplexer by the same gate (u4, u24), and RA3/RA4 by EMACT F2(0) F2(1) F2(2) and IR(01)'/IR(02)' (216381D sheet 6 A59, A60; 218090A sheet 6 u59, u60), where Interim halted: with IR[0] set it ORs 3-IR[8-9] onto NEXT, with IR[0] clear the PROM word at IR[1-7], and it reads the accumulator SrcAC") {
+TEST_CASE("Processor runs the emulator's F2 17B, which the manual leaves undefined, as ACSOURCE, as the boards decode F2 16B and 17B alike, never looking at F2(3): the dispatch PROM takes A0 from F2(2) and is enabled by F2(0) F2(1) EMACT, not F2 14B, IR(00)' (216642A sheet 13 U3, U10, U35; 218094B sheet 15 u3, u35b), the IR(00) multiplexer by the same gate (u4, u24), and RA3/RA4 by EMACT F2(0) F2(1) F2(2) and IR(01)'/IR(02)' (216381D sheet 6 A59, A60; 218090A sheet 6 u59, u60): with IR[0] set it ORs 3-IR[8-9] onto NEXT, with IR[0] clear the PROM word at IR[1-7], and it reads the accumulator SrcAC") {
   const int            r4                  = 4;
   const int            r6                  = 6;
   const unsigned short arithmetic          = 0100100;
@@ -1098,7 +1098,7 @@ TEST_CASE("Processor DNS_ stores the shifter output into the accumulator DestAC,
   }
 }
 
-TEST_CASE("Processor DNS_ loads CARRY from the carry of the instruction in IR: CY none keeps CARRY, Z clears, O sets, C complements, and every function, COM, MOV and AND too, complements it again when the latched ALUC0 is set, as the 7486 XOR with LALUC0 has no IR[5-7] term (Alto I ALU p.4, pdf 21), where Interim 28da092c and ContrAlto 2 skipped it for COM, MOV and AND") {
+TEST_CASE("Processor DNS_ loads CARRY from the carry of the instruction in IR: CY none keeps CARRY, Z clears, O sets, C complements, and every function, COM, MOV and AND too, complements it again when the latched ALUC0 is set, as the 7486 XOR with LALUC0 has no IR[5-7] term (Alto I ALU p.4, pdf 21), where ContrAlto 2 skips it for COM, MOV and AND") {
   const int  rows            = 12;
   const int  aFuncs[rows]    = {2, 2, 2, 2, 2, 0, 7, 1, 3, 4, 5, 6};
   const int  carries[rows]   = {0, 1, 2, 3, 3, 0, 0, 0, 0, 0, 0, 2};
@@ -1663,7 +1663,7 @@ TEST_CASE("Processor built as an Alto I signals BLOCK to the memory refresh task
   CHECK(functions.blocks() == 1);
 }
 
-TEST_CASE("Processor built as an Alto I clears the memory refresh task's request on MAR_ R37 in any task, as the MEM INT's WAKEMRT 74279 #68 is reset by NAND(MISYSCLK, MAR_, SELR37) and SELR37 is the AND of the MIR's RSEL lines, not gated by the task (Alto I MEM INT p.1, control p.7 #32): the emulator's MAR_ R37 signals BLOCK to MRT's functions and the emulator runs on, where Interim 28da092c and ContrAlto 2 cleared it only for MAR_ R37 in MRT") {
+TEST_CASE("Processor built as an Alto I clears the memory refresh task's request on MAR_ R37 in any task, as the MEM INT's WAKEMRT 74279 #68 is reset by NAND(MISYSCLK, MAR_, SELR37) and SELR37 is the AND of the MIR's RSEL lines, not gated by the task (Alto I MEM INT p.1, control p.7 #32): the emulator's MAR_ R37 signals BLOCK to MRT's functions and the emulator runs on, where ContrAlto 2 clears it only for MAR_ R37 in MRT") {
   const int    r37    = 037;
   const int    cycles = 2;
   ProcessorRig rig;
@@ -1679,7 +1679,7 @@ TEST_CASE("Processor built as an Alto I clears the memory refresh task's request
   CHECK(processor.mpc(Task::EMULATOR) == MI_100B);
 }
 
-TEST_CASE("Processor runs BLOCK in the emulator task as no function, as BLOCK' is decoded for every task and only the device boards gate it with their own task, while the emulator's request is wired on: L is loaded and the emulator keeps running (manual 2.1 'not done by the microprocessor', 2.4; 218094B sheet 13 U19, sheet 7 U2 A0 = GND), where Interim halted and ContrAlto 2 blocks the emulator") {
+TEST_CASE("Processor runs BLOCK in the emulator task as no function, as BLOCK' is decoded for every task and only the device boards gate it with their own task, while the emulator's request is wired on: L is loaded and the emulator keeps running (manual 2.1 'not done by the microprocessor', 2.4; 218094B sheet 13 U19, sheet 7 U2 A0 = GND), where ContrAlto 2 blocks the emulator") {
   const int            r5   = 5;
   const unsigned short word = 0123456;
   ProcessorRig         rig;
@@ -1693,7 +1693,7 @@ TEST_CASE("Processor runs BLOCK in the emulator task as no function, as BLOCK' i
   CHECK(processor.onDeckAddress() == MI_100B);
 }
 
-TEST_CASE("Processor runs BLOCK, the task-specific F1s and F2s of a task no board serves as no function, and its task-specific bus sources leave the BUS undriven, all ones, as nothing decodes them (manual 2.1 BS 'nothing (i.e., -1)', 2.4; 218094B sheet 13), where Interim halted: KSEC with no disk controller loads L with 177777B and goes on to NEXT") {
+TEST_CASE("Processor runs BLOCK, the task-specific F1s and F2s of a task no board serves as no function, and its task-specific bus sources leave the BUS undriven, all ones, as nothing decodes them (manual 2.1 BS 'nothing (i.e., -1)', 2.4; 218094B sheet 13): KSEC with no disk controller loads L with 177777B and goes on to NEXT") {
   const unsigned short   allOnes         = 0177777;
   const BusSource        busSources[2]   = {BusSource::TASK_SPECIFIC_3, BusSource::TASK_SPECIFIC_4};
   const SpecialFunction1 f1s[9]          = {SpecialFunction1::BLOCK, SpecialFunction1::TASK_SPECIFIC_10, SpecialFunction1::TASK_SPECIFIC_11, SpecialFunction1::TASK_SPECIFIC_12, SpecialFunction1::TASK_SPECIFIC_13, SpecialFunction1::TASK_SPECIFIC_14, SpecialFunction1::TASK_SPECIFIC_15, SpecialFunction1::TASK_SPECIFIC_16, SpecialFunction1::TASK_SPECIFIC_17};
@@ -1763,7 +1763,7 @@ TEST_CASE("Processor halts at a microinstruction it refuses, instead of throwing
   CHECK(processor.registers().l() == zero);
 }
 
-TEST_CASE("Processor runs a microinstruction whose ALUF is 16B or 17B, loading L and T with the BUS, as the ALU control PROM u10 holds F = BUS there (218090A sheet 9 u10 CE' = GND; alu.a10), where Interim halted and ContrAlto 2 throws") {
+TEST_CASE("Processor runs a microinstruction whose ALUF is 16B or 17B, loading L and T with the BUS, as the ALU control PROM u10 holds F = BUS there (218090A sheet 9 u10 CE' = GND; alu.a10), where ContrAlto 2 throws") {
   const int            r5           = 5;
   const unsigned short word         = 0123456;
   const ALUFunction    functions[2] = {ALUFunction::UNDEFINED_16, ALUFunction::UNDEFINED_17};
@@ -2283,7 +2283,7 @@ TEST_CASE("Processor WRTRAM writes where the T load of the WRTRAM microinstructi
   CHECK(processor.controlRAM().read(elsewhere).next() == 0);
 }
 
-TEST_CASE("Processor RDRAM stops the system clock for one cycle after the following microinstruction, which runs in the next cycle and so takes 2 cycles (manual 8.8 caveat 1; 217812E CRAM3K sh.8: NxtClkInh is asserted while the following microinstruction is in the MIR); Interim before spent the stopped cycle first") {
+TEST_CASE("Processor RDRAM stops the system clock for one cycle after the following microinstruction, which runs in the next cycle and so takes 2 cycles (manual 8.8 caveat 1; 217812E CRAM3K sh.8: NxtClkInh is asserted while the following microinstruction is in the MIR)") {
   const int            ac1             = 2;
   const int            highHalfAddress = 02000;
   const unsigned short emptyHigh       = 010;
@@ -2346,7 +2346,7 @@ TEST_CASE("Processor keeps the system clock running after F1s 11B and 12B of a t
   }
 }
 
-TEST_CASE("Processor WRTRAM stops the system clock for one cycle after the following microinstruction, which runs in the next cycle and so takes 2 cycles (manual 8.8 caveat 1: the data is stored at the end of the first microinstruction time; 217812E CRAM3K sh.8); Interim before spent the stopped cycle first") {
+TEST_CASE("Processor WRTRAM stops the system clock for one cycle after the following microinstruction, which runs in the next cycle and so takes 2 cycles (manual 8.8 caveat 1: the data is stored at the end of the first microinstruction time; 217812E CRAM3K sh.8)") {
   const int            ac0  = 3;
   const int            ac3  = 0;
   const unsigned short high = 0132;
@@ -2368,7 +2368,7 @@ TEST_CASE("Processor WRTRAM stops the system clock for one cycle after the follo
   CHECK(processor.onDeckAddress() == MI_102B);
 }
 
-TEST_CASE("Processor on the Alto I runs the manual's MAR_FOO; T_FIE; L_MD, WRTRAM; L_MD; writing the odd word into the RAM: the last microinstruction runs before the stopped cycle, while MD is still good, and the data is stored at the end of the first microinstruction time (manual 8.8 caveat 1; Alto I CRAM p.1, 217812E CRAM3K sh.8: NXTCLKINH stretches the following microinstruction); Interim before wrote 177777, the unlatched MD after the reference ended") {
+TEST_CASE("Processor on the Alto I runs the manual's MAR_FOO; T_FIE; L_MD, WRTRAM; L_MD; writing the odd word into the RAM: the last microinstruction runs before the stopped cycle, while MD is still good, and the data is stored at the end of the first microinstruction time (manual 8.8 caveat 1; Alto I CRAM p.1, 217812E CRAM3K sh.8: NXTCLKINH stretches the following microinstruction)") {
   const int            r5       = 5;
   const int            r6       = 6;
   const unsigned short foo      = 01234;
@@ -2393,7 +2393,7 @@ TEST_CASE("Processor on the Alto I runs the manual's MAR_FOO; T_FIE; L_MD, WRTRA
   CHECK(processor.controlRAM().read(fie).next() == fie);
 }
 
-TEST_CASE("Processor in the 3K RAM configuration WRTRAM with BANKSEL 3 writes the RAM2 word BANKSEL 2 addresses, as CRBAD(00-01) decode BANKSEL 2 and 3 alike (217812E sheet 11 a47, a45e, a57b-d, a48), where Interim halted") {
+TEST_CASE("Processor in the 3K RAM configuration WRTRAM with BANKSEL 3 writes the RAM2 word BANKSEL 2 addresses, as CRBAD(00-01) decode BANKSEL 2 and 3 alike (217812E sheet 11 a47, a45e, a57b-d, a48)") {
   const int                    ac1          = 2;
   const int                    ac3          = 0;
   const unsigned short         addresses[2] = {020123, 030123};

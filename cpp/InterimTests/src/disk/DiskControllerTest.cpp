@@ -73,7 +73,7 @@ TEST_CASE("DiskController wakes KSEC 2 cycles after the cycle its sector mark fa
   CHECK(wakeups.hasWakeup(Task::KSEC));
 }
 
-TEST_CASE("DiskController's next sector pulse follows the fixed 3333333 ns sector period of the drive, timed by its own clock against microcycles of 170.068 ns (216339G sheet 14): sector 2 at the end of cycle 19600, sector 3 at the end of cycle 39200, where Interim's microcycles of 170 ns gave 19608 and 39216, and ContrAlto 2's 19610 and 39219") {
+TEST_CASE("DiskController's next sector pulse follows the fixed 3333333 ns sector period of the drive, timed by its own clock against microcycles of 170.068 ns (216339G sheet 14): sector 2 at the end of cycle 19600, sector 3 at the end of cycle 39200, where ContrAlto 2's microcycles give 19610 and 39219") {
   const int            sector2Cycle = 19600;
   const int            sector3Cycle = 39200;
   const int            sector1      = 1;
@@ -205,7 +205,7 @@ TEST_CASE("DiskController keeps DATALATE clear when KSEC BLOCKs within 86 us of 
   CHECK((controller.kstat() & dataLate) == 0);
 }
 
-TEST_CASE("DiskController sets DATALATE when KSEC has not BLOCKed by the end of SECLATE, whether it ran or not, as SEQERR is STSKENA.SECLATE and only BLOCK.STSKACT clears STSKENA (216389H sheet 17 A42, A54; sheet 16 A33, A22 section 2; patent 4148098 col. 18, a timer to ensure timely sector task processing): KSEC BLOCKing at the end of cycle 506 is late, while Interim 62af764 cancelled the window when KSEC was switched to") {
+TEST_CASE("DiskController sets DATALATE when KSEC has not BLOCKed by the end of SECLATE, whether it ran or not, as SEQERR is STSKENA.SECLATE and only BLOCK.STSKACT clears STSKENA (216389H sheet 17 A42, A54; sheet 16 A33, A22 section 2; patent 4148098 col. 18, a timer to ensure timely sector task processing): KSEC BLOCKing at the end of cycle 506 is late") {
   const int            seclateCycle = 506;
   const unsigned short dataLate     = 020;
   DiskPackFake         pack;
@@ -238,7 +238,7 @@ TEST_CASE("DiskController keeps DATALATE through the next sector pulse until CLR
   CHECK(controller.kstat() == sector2Clear);
 }
 
-TEST_CASE("DiskController does not wake KWD with WFFO 0 before a 1-bit comes, whatever BCLKSRC, as KWD wakes only at a carry of the bit counter A69 and A69 is loaded with 15 until a 1-bit reaches HIORDBIT (216389H sheet 12 A69, A67, A68; manual p.47 WFFO): KCOMM_ 0, the crystal clock (BCLKSRC 0) and WFFO 0, gives no wake up to the end of cycle 2000, before the header's sync word, while Interim 62af764 woke KWD at every word time with BCLKSRC 0") {
+TEST_CASE("DiskController does not wake KWD with WFFO 0 before a 1-bit comes, whatever BCLKSRC, as KWD wakes only at a carry of the bit counter A69 and A69 is loaded with 15 until a 1-bit reaches HIORDBIT (216389H sheet 12 A69, A67, A68; manual p.47 WFFO): KCOMM_ 0, the crystal clock (BCLKSRC 0) and WFFO 0, gives no wake up to the end of cycle 2000, before the header's sync word") {
   const int            beforeHeaderSyncCycle = 2000;
   const unsigned short allClear              = 0;
   DiskPackFake         pack;
@@ -258,7 +258,7 @@ TEST_CASE("DiskController does not wake KWD with WFFO 0 before a 1-bit comes, wh
   CHECK_FALSE(woken);
 }
 
-TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB with WFFO set, the bit counter running from the first bit: with no pack, so no sector mark and no SECLATE, the first word time, counted from the fixed sector period, ends cycle 57, diverging from ContrAlto 2's cycle 58, and KWD wakes a cycle later, through A53 and A43, at the end of cycle 58 (216389H sheet 12; Interim 62af764 had KCOMM_ 0 wake KWD too, with BCLKSRC 0)") {
+TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB with WFFO set, the bit counter running from the first bit: with no pack, so no sector mark and no SECLATE, the first word time, counted from the fixed sector period, ends cycle 57, diverging from ContrAlto 2's cycle 58, and KWD wakes a cycle later, through A53 and A43, at the end of cycle 58 (216389H sheet 12)") {
   const int            firstWordCycle = 58;
   const unsigned short transferNow    = 04000;
   Scheduler            scheduler;
@@ -273,7 +273,7 @@ TEST_CASE("DiskController wakes KWD at each word time once KCOMM_ clears WDINHIB
   CHECK(wakeups.highestPriorityTask() == Task::KWD);
 }
 
-TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A69's CLR' is SECLATE, low for 86 us after each sector mark (216389H sheet 12 A69, sheet 16 A31 section 1): with a pack in DP0 and WDINHIB 0, KWD's first wake comes a word time after SECLATE ends, 95606 ns or 9.95 word times after the mark, ending in cycle 563, and A53 and A43 wake KWD at the end of cycle 564 (sheet 12), instead of Interim 62af764's first word time at the end of cycle 57") {
+TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A69's CLR' is SECLATE, low for 86 us after each sector mark (216389H sheet 12 A69, sheet 16 A31 section 1): with a pack in DP0 and WDINHIB 0, KWD's first wake comes a word time after SECLATE ends, 95606 ns or 9.95 word times after the mark, ending in cycle 563, and A53 and A43 wake KWD at the end of cycle 564 (sheet 12)") {
   const int            firstWordCycle = 564;
   const unsigned short transferNow    = 04000;
   DiskPackFake         pack;
@@ -291,7 +291,7 @@ TEST_CASE("DiskController holds the bit counter cleared while SECLATE runs, as A
   CHECK(wakeups.hasWakeup(Task::KWD));
 }
 
-TEST_CASE("DiskController wakes KSEC one cycle later for each cycle the system clock stops while the sector mark goes through A21 and A22 to STSKENA, as their SYSCLKB' comes from KSYSCLK, which the display board's sheet 14 ANDs with STOP' and STOPCLK', so a memory wait or an RDRAM or WRTRAM stop holds it (216389H sheet 16 A21, A22; sheet 17 SYSCLKA, SYSCLKB from KSYSCLK; 216339G sheet 14) (unpatched ContrAlto 2 and Interim c6241032 woke KSEC at the end of cycle 3 whatever the processor did)") {
+TEST_CASE("DiskController wakes KSEC one cycle later for each cycle the system clock stops while the sector mark goes through A21 and A22 to STSKENA, as their SYSCLKB' comes from KSYSCLK, which the display board's sheet 14 ANDs with STOP' and STOPCLK', so a memory wait or an RDRAM or WRTRAM stop holds it (216389H sheet 16 A21, A22; sheet 17 SYSCLKA, SYSCLKB from KSYSCLK; 216339G sheet 14) (ContrAlto 2 wakes KSEC at the end of cycle 3 whatever the processor did)") {
   const int       wakeupCycle = 5;
   DiskPackFake    pack;
   Scheduler       scheduler;
@@ -328,7 +328,7 @@ TEST_CASE("DiskController wakes KWD 1 cycle after the cycle its word time ends i
   CHECK(wakeups.hasWakeup(Task::KWD));
 }
 
-TEST_CASE("DiskController wakes KWD one cycle later for each cycle the system clock stops while WDDONE' goes through A53 section 1 and A43 section 1, as their SYSCLKB' and SYSCLKA' come from KSYSCLK, which the display board's sheet 14 ANDs with STOP' and STOPCLK' (216389H sheet 12 A53, A43; sheet 17 SYSCLKA, SYSCLKB from KSYSCLK; 216339G sheet 14): with a pack in DP0 and WDINHIB 0, the first word time after SECLATE ends in cycle 563, the clock stops in cycle 564 and KWD wakes at the end of cycle 565 (unpatched ContrAlto 2 and Interim c6241032 woke it at the end of cycle 564 whatever the processor did)") {
+TEST_CASE("DiskController wakes KWD one cycle later for each cycle the system clock stops while WDDONE' goes through A53 section 1 and A43 section 1, as their SYSCLKB' and SYSCLKA' come from KSYSCLK, which the display board's sheet 14 ANDs with STOP' and STOPCLK' (216389H sheet 12 A53, A43; sheet 17 SYSCLKA, SYSCLKB from KSYSCLK; 216339G sheet 14): with a pack in DP0 and WDINHIB 0, the first word time after SECLATE ends in cycle 563, the clock stops in cycle 564 and KWD wakes at the end of cycle 565 (ContrAlto 2 wakes it at the end of cycle 564 whatever the processor did)") {
   const int            wordCycle   = 563;
   const int            wakeupCycle = 565;
   const unsigned short transferNow = 04000;
@@ -351,7 +351,7 @@ TEST_CASE("DiskController wakes KWD one cycle later for each cycle the system cl
   CHECK(wakeups.hasWakeup(Task::KWD));
 }
 
-TEST_CASE("DiskController keeps waking KWD after SEQERR, as DATALATE reaches neither the bit counter A69 nor the KWD wakeup chain A43, A53 and drops only the read and write gates through KFER (216389H sheets 12, 14 and 17): after a KSEC that has not BLOCKed by the end of SECLATE, KWD still wakes at the end of cycle 564, while Interim 62af764 stopped KWD for the rest of the sector") {
+TEST_CASE("DiskController keeps waking KWD after SEQERR, as DATALATE reaches neither the bit counter A69 nor the KWD wakeup chain A43, A53 and drops only the read and write gates through KFER (216389H sheets 12, 14 and 17): after a KSEC that has not BLOCKed by the end of SECLATE, KWD still wakes at the end of cycle 564") {
   const int            firstWordCycle = 564;
   const unsigned short transferNow    = 04000;
   const unsigned short dataLate       = 020;
@@ -368,7 +368,7 @@ TEST_CASE("DiskController keeps waking KWD after SEQERR, as DATALATE reaches nei
   CHECK(wakeups.hasWakeup(Task::KWD));
 }
 
-TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit cell of the next word, as SEQERR's WDTSKENA.CARRY latches it (216389H sheet 17, A42; CARRY is the bit counter A69 at 15, sheet 12): woken at the first word time after SECLATE releases the counter (sheet 12 A69), it is late in the bit cell that starts 9006 ns into the next word, at the end of cycle 616 (Interim 62af764, with no SECLATE hold-off: 110), which ContrAlto 2 never tells") {
+TEST_CASE("DiskController sets DATALATE when KWD has not BLOCKed by the last bit cell of the next word, as SEQERR's WDTSKENA.CARRY latches it (216389H sheet 17, A42; CARRY is the bit counter A69 at 15, sheet 12): woken at the first word time after SECLATE releases the counter (sheet 12 A69), it is late in the bit cell that starts 9006 ns into the next word, at the end of cycle 616, which ContrAlto 2 never tells") {
   const int            firstWordCycle = 564;
   const int            lateCycle      = 616;
   const unsigned short transferNow    = 04000;
@@ -461,7 +461,7 @@ TEST_CASE("DiskController keeps DATALATE clear when KCOMM_ sets WDINHIB before K
   CHECK((controller.kstat() & dataLate) == 0);
 }
 
-TEST_CASE("DiskController KCOMM_ setting WDINHIB removes KWD's pending wakeup, as WDALLOW 0 clears A53 section 1 and A43 section 1, whose Qs make WAKEKWDT' (216389H sheet 12 A53, A43): KWD woken at the end of cycle 564, a word time after SECLATE, has no wakeup after KCOMM_ 24000B, where Interim 28da092c and ContrAlto 2 kept it until KWD's BLOCK") {
+TEST_CASE("DiskController KCOMM_ setting WDINHIB removes KWD's pending wakeup, as WDALLOW 0 clears A53 section 1 and A43 section 1, whose Qs make WAKEKWDT' (216389H sheet 12 A53, A43): KWD woken at the end of cycle 564, a word time after SECLATE, has no wakeup after KCOMM_ 24000B, where ContrAlto 2 keeps it until KWD's BLOCK") {
   const int            firstWordCycle = 564;
   const unsigned short transferNow    = 04000;
   const unsigned short wdinhib        = 024000;
@@ -480,7 +480,7 @@ TEST_CASE("DiskController KCOMM_ setting WDINHIB removes KWD's pending wakeup, a
   CHECK_FALSE(wakeups.hasWakeup(Task::KWD));
 }
 
-TEST_CASE("DiskController keeps a word time that ends while WDINHIB is 1 pending and wakes KWD when KCOMM_ clears WDINHIB, as WDDONE' sets A43 section 2, which WDALLOW does not clear, and WDALLOW then lets A53 section 1 on SYSCLKB' and A43 section 1 on SYSCLKA' carry it to WAKEKWDT' (216389H sheet 12 A43, A53): KCOMM_ 24000B in cycle 560, the word time ending in cycle 563, KCOMM_ 4000B in cycle 571 wakes KWD at the end of cycle 572, where Interim 28da092c and ContrAlto 2 waited for the next word time") {
+TEST_CASE("DiskController keeps a word time that ends while WDINHIB is 1 pending and wakes KWD when KCOMM_ clears WDINHIB, as WDDONE' sets A43 section 2, which WDALLOW does not clear, and WDALLOW then lets A53 section 1 on SYSCLKB' and A43 section 1 on SYSCLKA' carry it to WAKEKWDT' (216389H sheet 12 A43, A53): KCOMM_ 24000B in cycle 560, the word time ending in cycle 563, KCOMM_ 4000B in cycle 571 wakes KWD at the end of cycle 572, where ContrAlto 2 waits for the next word time") {
   const int            inhibitCycle = 560;
   const int            allowCycle   = 571;
   const int            wakeupCycle  = 572;
@@ -506,7 +506,7 @@ TEST_CASE("DiskController keeps a word time that ends while WDINHIB is 1 pending
   CHECK(wakeups.hasWakeup(Task::KWD));
 }
 
-TEST_CASE("DiskController keeps pending a word time whose wakeup KCOMM_ setting WDINHIB stops on its way through A53 section 1 and A43 section 1, as WDALLOW clears them but not A43 section 2, which caught WDDONE' (216389H sheet 12 A43, A53): the word time ending in cycle 563, KCOMM_ 24000B in cycle 564, KCOMM_ 4000B in cycle 571 wakes KWD at the end of cycle 572, where Interim 28da092c and ContrAlto 2 waited for the next word time") {
+TEST_CASE("DiskController keeps pending a word time whose wakeup KCOMM_ setting WDINHIB stops on its way through A53 section 1 and A43 section 1, as WDALLOW clears them but not A43 section 2, which caught WDDONE' (216389H sheet 12 A43, A53): the word time ending in cycle 563, KCOMM_ 24000B in cycle 564, KCOMM_ 4000B in cycle 571 wakes KWD at the end of cycle 572, where ContrAlto 2 waits for the next word time") {
   const int            inhibitCycle = 564;
   const int            allowCycle   = 571;
   const int            wakeupCycle  = 572;
@@ -714,7 +714,7 @@ TEST_CASE("DiskController XFRDAT keeps the C[14] that KADR_ loaded while INCRECN
   CHECK_FALSE(controller.xfrdat());
 }
 
-TEST_CASE("DiskController INCRECNO keeps shifting the 74195s A36 and A37 past the data record, whose QAs, RECNO(1) and RECNO(0), take RECNO(0) and NOT RECNO(1) and whose QDs give the action, the GND KADR_ loaded into the A stages reaching them at the 3rd shift (216389H sheet 10 A36, A37, A56): with C[8-14] all ones, RECNO goes 0, 2, 3, 1, 0, 2, 3, 1 and RWC write, write, write, read, check, write, write, read, where Interim halted at the 4th INCRECNO, read C[14] into the action at the 3rd, and ContrAlto 2 throws") {
+TEST_CASE("DiskController INCRECNO keeps shifting the 74195s A36 and A37 past the data record, whose QAs, RECNO(1) and RECNO(0), take RECNO(0) and NOT RECNO(1) and whose QDs give the action, the GND KADR_ loaded into the A stages reaching them at the 3rd shift (216389H sheet 10 A36, A37, A56): with C[8-14] all ones, RECNO goes 0, 2, 3, 1, 0, 2, 3, 1 and RWC write, write, write, read, check, write, write, read, where ContrAlto 2 throws") {
   const unsigned short writeAllNoTransfer = 0376;
   const int            read               = 0;
   const int            check              = 2;
@@ -746,7 +746,7 @@ TEST_CASE("DiskController SWRNRDY tells the selected drive is not ready to accep
   CHECK(controller.swrnrdy());
 }
 
-TEST_CASE("DiskController STROBE without SENDADR seeks to cylinder 0, as SENDADR gates only CYL(0-8)' and RESTOR', which then all stay inactive, and not the STROBE' to the drive (216389H sheet 18 A40, sheet 13): from cylinder 4 with KDATA[4-12] 7, STROBON comes on and the arm arrives at cylinder 0 after the 32.2 ms of 4 tracks, at the end of cycle 189336, where Interim halted and ContrAlto 2 throws") {
+TEST_CASE("DiskController STROBE without SENDADR seeks to cylinder 0, as SENDADR gates only CYL(0-8)' and RESTOR', which then all stay inactive, and not the STROBE' to the drive (216389H sheet 18 A40, sheet 13): from cylinder 4 with KDATA[4-12] 7, STROBON comes on and the arm arrives at cylinder 0 after the 32.2 ms of 4 tracks, at the end of cycle 189336, where ContrAlto 2 throws") {
   const unsigned short cylinder4    = 4 << 3;
   const unsigned short cylinder7    = 7 << 3;
   const unsigned short sendadr      = 02000;
@@ -1069,7 +1069,7 @@ TEST_CASE("DiskController KCOMM_ with SENDADR while KDATA[14] is set leaves the 
   CHECK(controller.strobon());
 }
 
-TEST_CASE("DiskController sets WDINIT when KCOMM_ sets WDINHIB and holds it set while WDINHIB is 1, as WDALLOW is the S' of WDINIT's flip-flop A53 section 2: KWD's BLOCK resets it only once KCOMM_ has cleared WDINHIB, and removes KWD's wakeup either way (216389H sheet 12 A53 section 2), where Interim 28da092c and ContrAlto 2 reset it at a BLOCK while WDINHIB was 1") {
+TEST_CASE("DiskController sets WDINIT when KCOMM_ sets WDINHIB and holds it set while WDINHIB is 1, as WDALLOW is the S' of WDINIT's flip-flop A53 section 2: KWD's BLOCK resets it only once KCOMM_ has cleared WDINHIB, and removes KWD's wakeup either way (216389H sheet 12 A53 section 2), where ContrAlto 2 resets it at a BLOCK while WDINHIB is 1") {
   const unsigned short wdinhib = 020000;
   const unsigned short wdallow = 0;
   Scheduler            scheduler;
@@ -1215,7 +1215,7 @@ TEST_CASE("DiskController writing a record with WFFO set starts when KDATA_ give
   CHECK(pack.read(0, 0, sector1, DiskRecord::HEADER, 0) == firstWord);
 }
 
-TEST_CASE("DiskController leaves the word clock running when KDATA_ gives the sync word while writing, as nothing but SECLATE and WFFO touches the bit counter A69 (216389H sheet 12): a header written from the first word time after SECLATE, its sync word going out in word time 9, is followed in the same sector by the header the pack held at word time 44, which a read then finds, while Interim 62af764 jumped the word clock to word time 44, ContrAlto 2's write cheat, and read the label instead") {
+TEST_CASE("DiskController leaves the word clock running when KDATA_ gives the sync word while writing, as nothing but SECLATE and WFFO touches the bit counter A69 (216389H sheet 12): a header written from the first word time after SECLATE, its sync word going out in word time 9, is followed in the same sector by the header the pack held at word time 44, which a read then finds, while ContrAlto 2's write cheat jumps the word clock to word time 44 and the read finds the label instead") {
   const int            sector1     = 1;
   const unsigned short writeHeader = 0200;
   const unsigned short readAll     = 0;
@@ -1445,7 +1445,7 @@ TEST_CASE("DiskController KADR_ hands the head in KDATA[13] to the drive it sele
   CHECK(firstWordRead(scheduler, wakeups, controller) == dp1Head1Word);
 }
 
-TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selecting a drive that is not ready and holds it through the sector pulses until CLRSTAT, as A45 section 1 samples READY' at every SYSCLKA' and only CLRSTAT' clears it (216389H sheet 11): KSTAT 17440B right after KADR_ selects DP1 with no pack, 27460B after the pulse at the end of cycle 19600 with DP0 selected again, DATALATE too since ERRWAKE keeps STSKENA set when SECLATE ends (sheets 16 and 17; Interim 62af764: 27440B), 27400B after CLRSTAT, diverging from ContrAlto 2's NOTRDY recomputed at each pulse, 17400B and 27400B") {
+TEST_CASE("DiskController latches NOTRDY (S[10]) within one cycle of KADR_ selecting a drive that is not ready and holds it through the sector pulses until CLRSTAT, as A45 section 1 samples READY' at every SYSCLKA' and only CLRSTAT' clears it (216389H sheet 11): KSTAT 17440B right after KADR_ selects DP1 with no pack, 27460B after the pulse at the end of cycle 19600 with DP0 selected again, DATALATE too since ERRWAKE keeps STSKENA set when SECLATE ends (sheets 16 and 17), 27400B after CLRSTAT, diverging from ContrAlto 2's NOTRDY recomputed at each pulse, 17400B and 27400B") {
   const unsigned short a14             = 02;
   const int            sector2Cycle    = 19600;
   const unsigned short sector1NotReady = 017440;
