@@ -39,17 +39,21 @@ void DisplayFIFO::clear() {
 }
 
 void DisplayFIFO::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("RAM");
   for (int address = 0; address < RAM_WORDS; address++) {
-    writer->writeWord(_ram[address]);
+    writer->appendWord(_ram[address]);
   }
-  writer->writeInt(_readAddress);
-  writer->writeInt(_writeAddress);
+  writer->closeBlock();
+  writer->writeInt("RA", _readAddress);
+  writer->writeInt("WA", _writeAddress);
 }
 
 void DisplayFIFO::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("RAM", RAM_WORDS);
   for (int address = 0; address < RAM_WORDS; address++) {
-    _ram[address] = reader->readWord();
+    _ram[address] = reader->nextWord(_ram[address]);
   }
-  _readAddress  = reader->readInt();
-  _writeAddress = reader->readInt();
+  reader->closeBlock();
+  _readAddress  = reader->readInt("RA", _readAddress);
+  _writeAddress = reader->readInt("WA", _writeAddress);
 }

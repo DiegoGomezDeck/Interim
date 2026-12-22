@@ -55,13 +55,17 @@ void FrameBuffer::merge(int scanline, int word, unsigned short bits, bool invers
 }
 
 void FrameBuffer::saveTo(SnapshotWriter* writer) const {
+  writer->openBlock("words");
   for (int i = 0; i < WORDS; i++) {
-    writer->writeWord(_words[i]);
+    writer->appendWord(_words[i]);
   }
+  writer->closeBlock();
 }
 
 void FrameBuffer::restoreFrom(SnapshotReader* reader) {
+  reader->openBlock("words", WORDS);
   for (int i = 0; i < WORDS; i++) {
-    _words[i] = reader->readWord();
+    _words[i] = reader->nextWord(_words[i]);
   }
+  reader->closeBlock();
 }
