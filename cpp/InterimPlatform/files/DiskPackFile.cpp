@@ -1,7 +1,5 @@
 #include "DiskPackFile.hpp"
 
-#include "disk/DiskAddress.hpp"
-
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
@@ -17,11 +15,19 @@ std::vector<unsigned char> DiskPackFile::bytesOf(const std::string& path) {
   if (!file) {
     throw std::runtime_error("no disk pack image file " + path);
   }
-  return std::vector<unsigned char>((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+  std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+  requireWholeCylinders(path, bytes.size());
+  return bytes;
+}
+
+void DiskPackFile::requireWholeCylinders(const std::string& path, size_t bytes) {
+  if (bytes == 0 || bytes % CYLINDER_BYTES != 0) {
+    throw std::runtime_error("disk pack image " + path + " holds " + std::to_string(bytes) + " bytes, not one or more cylinders of " + std::to_string(CYLINDER_BYTES));
+  }
 }
 
 PackGeometry DiskPackFile::geometry() const {
-  return PackGeometry((int) _bytes.size() / (DiskAddress::CYLINDER_PAGES * SECTOR_BYTES), DiskAddress::HEADS, DiskAddress::TRACK_SECTORS);
+  return PackGeometry((int) _bytes.size() / CYLINDER_BYTES, DiskAddress::HEADS, DiskAddress::TRACK_SECTORS);
 }
 
 size_t DiskPackFile::offset(int cylinder, int head, int sector, DiskRecord record, int word) {

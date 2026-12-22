@@ -74,3 +74,12 @@ TEST_CASE("DiskPackFile gives its copy of the image as the .dsk it reads, with w
 TEST_CASE("DiskPackFile refuses a missing image") {
   CHECK_THROWS_AS(DiskPackFile("/nonexistent/Interim/missing.dsk"), std::runtime_error);
 }
+
+TEST_CASE("DiskPackFile refuses an image that is not one or more whole cylinders, and says its bytes") {
+  const std::string stray = writeTemporaryPack("stray.dsk", std::string(100, '\0'));
+  const std::string empty = writeTemporaryPack("empty.dsk", "");
+  const std::string tail  = writeTemporaryPack("tail.dsk", std::string(CYLINDER_BYTES + 1, '\0'));
+  CHECK_THROWS_WITH_AS(DiskPackFile{stray}, ("disk pack image " + stray + " holds 100 bytes, not one or more cylinders of 12816").c_str(), std::runtime_error);
+  CHECK_THROWS_WITH_AS(DiskPackFile{empty}, ("disk pack image " + empty + " holds 0 bytes, not one or more cylinders of 12816").c_str(), std::runtime_error);
+  CHECK_THROWS_WITH_AS(DiskPackFile{tail}, ("disk pack image " + tail + " holds 12817 bytes, not one or more cylinders of 12816").c_str(), std::runtime_error);
+}
