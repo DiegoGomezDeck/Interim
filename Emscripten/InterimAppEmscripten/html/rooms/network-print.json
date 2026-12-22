@@ -1,0 +1,3 @@
+{"name": "An Alto prints over the network (network-print)", "description": "An Alto II with the diagnostics disk, station 101, and a print server with the Orbit board and a Dover laser printer, station 102, on the room's Ethernet cable. On station 102 type Spruce Server and Return; once it waits for files, on station 101 type Empress 102'#/H SysGrp.memo and Return. Empress sends the memo over the cable, Spruce spools it, and about a minute later the Dover prints 2 sheets: the memo and Spruce's break page, with the name of the file and the copies made",
+ "machines": [{"run": "diag", "label": "101: Empress, sends the memo", "hostAddress": "101"},
+              {"run": "spruce-print", "label": "102: Spruce print server and Dover", "hostAddress": "102"}]}
