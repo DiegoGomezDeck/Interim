@@ -1,15 +1,16 @@
 #include "SnapshotChecks.hpp"
 
 #include "AltoKeyboard.hpp"
-#include "Route.hpp"
+#include "CommittedFiles.hpp"
+#include "Device.hpp"
 
 
-const std::string SnapshotChecks::TIME_SERVER_ROOM = "?room=rooms/time-server.json";
-const std::string SnapshotChecks::TIME_SERVER_FILE = "snapshots/time-server.snapshot";
-const std::string SnapshotChecks::PREPARED_ROOM    = "?room=rooms/prepared.json";
-const std::string SnapshotChecks::PREPARED         = R"json({"name":"Prepared","help":"Type `Ftp` here.","machines":[{"label":"Here","drive0":null},{"label":"There","drive0":null}],
+const std::string SnapshotChecks::TIME_SERVER_ROOM       = "?room=rooms/time-server.json";
+const std::string SnapshotChecks::TIME_SERVER_FILE       = "snapshots/time-server.snapshot";
+const std::string SnapshotChecks::PREPARED_ROOM          = "?room=rooms/prepared.json";
+const std::string SnapshotChecks::PREPARED               = R"json({"name":"Prepared","help":"Type `Ftp` here.","machines":[{"label":"Here","drive0":null},{"label":"There","drive0":null}],
   "snapshots":[{"label":"Both ready","file":"snapshots/ready.snapshot","help":"Type `102#` <b>here</b>"},{"label":"Not saved","file":"snapshots/missing.snapshot"},{"label":"Half ready","file":"snapshots/half.snapshot"}]})json";
-const std::string SnapshotChecks::SHOWN_CHOICE     = R"js(() => {
+const std::string SnapshotChecks::SHOWN_CHOICE           = R"js(() => {
   const choice = document.getElementById('roomChoice');
   const desk   = document.getElementById('roomScreens').getBoundingClientRect();
   const box    = choice === null ? desk : choice.getBoundingClientRect();
@@ -28,11 +29,37 @@ const std::string SnapshotChecks::SHOWN_CHOICE     = R"js(() => {
     }))
   };
 })js";
-const std::string SnapshotChecks::IS_CHOOSING      = "() => document.getElementById('roomStatus').textContent.startsWith('Choose')";
-const std::string SnapshotChecks::SECOND_START     = "#roomChoice li:nth-child(2) button";
-const std::string SnapshotChecks::THIRD_START      = "#roomChoice li:nth-child(3) button";
-const std::string SnapshotChecks::IS_REFUSED       = "start => document.querySelectorAll('#roomChoice li')[start].querySelector('.startRefusal') !== null";
-const std::string SnapshotChecks::INK              = R"js(([left, top, width, height]) =>
+const std::string SnapshotChecks::IS_CHOOSING            = "() => document.getElementById('roomStatus').textContent.startsWith('Choose')";
+const std::string SnapshotChecks::SECOND_START           = "#roomChoice li:nth-child(2) button";
+const std::string SnapshotChecks::THIRD_START            = "#roomChoice li:nth-child(3) button";
+const std::string SnapshotChecks::IS_REFUSED             = "start => document.querySelectorAll('#roomChoice li')[start].querySelector('.startRefusal') !== null";
+const std::string SnapshotChecks::SHOWN_SNAPSHOT_HELP    = R"js(() => {
+  const part = document.getElementById('roomSnapshot');
+  if (part === null || !part.checkVisibility()) {
+    return { shown: false };
+  }
+  return {
+    shown:  true,
+    label:  part.querySelector('h3').textContent,
+    codes:  Array.from(part.querySelectorAll('code')).map(code => code.textContent),
+    starts: part.querySelector('p').textContent.startsWith('The Gateway is in operation'),
+    above:  part.getBoundingClientRect().bottom <= document.getElementById('roomGuide').getBoundingClientRect().top
+  };
+})js";
+const std::string SnapshotChecks::LAST_START_SCROLLED_TO = R"js(() => {
+  const choice  = document.getElementById('roomChoice');
+  const buttons = Array.from(choice.querySelectorAll('button'));
+  const last    = buttons[buttons.length - 1];
+  last.scrollIntoView({ block: 'end' });
+  const box  = last.getBoundingClientRect();
+  const desk = document.getElementById('roomScreens').getBoundingClientRect();
+  return {
+    tall:        buttons.every(button => button.offsetHeight >= 44),
+    overflows:   document.documentElement.scrollWidth > window.innerWidth || choice.scrollWidth > choice.clientWidth,
+    lastReached: box.bottom <= desk.bottom + 1 && last.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 8))
+  };
+})js";
+const std::string SnapshotChecks::INK                    = R"js(([left, top, width, height]) =>
   Array.from(document.getElementById('altoScreen1').getContext('2d').getImageData(left, top, width, height).data).filter((value, index) => index % 4 === 0).map(value => value === 0 ? 1 : 0).join(''))js";
 
 const SnapshotChecks::Rectangle SnapshotChecks::NET                     = { 218, 92, 7, 14 };
@@ -53,6 +80,8 @@ void SnapshotChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageKeepsTheChoiceWhenASnapshotDoesNotOpen(report); });
   checks.add([this](Report& report) { testRoomPageRefusesTheSnapshotOfAnotherHardware(report); });
   checks.add([this](Report& report) { testRoomPageTakesOneChoiceAtATime(report); });
+  checks.add([this](Report& report) { testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(report); });
+  checks.add([this](Report& report) { testRoomPageOffersTheStartsWholeOnAPhone(report); });
 }
 
 App::Routes SnapshotChecks::preparedRoom(const App::Routes& routes) {
@@ -228,4 +257,35 @@ void SnapshotChecks::testRoomPageTakesOneChoiceAtATime(Report& report) const {
   report.check("room: while the page fetches the snapshot chosen the status says so, and no start can be chosen",
                fetching["status"] == JSON("Fetching the snapshot ...") && fetching["starts"][0]["enabled"] == JSON(false) && fetching["starts"][1]["enabled"] == JSON(false), fetching.stringify());
   room.page().site().release();
+}
+
+void SnapshotChecks::testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(Report& report) const {
+  if (skipsWithoutTheTimeServerSnapshot(report, "the panel shows the help of the snapshot a room starts from")) {
+    return;
+  }
+  const JSON named = CommittedFiles(_tests.build().app("rooms")).named("time-server.json")["snapshots"][0];
+  const Room room(_tests, TIME_SERVER_ROOM, { { "**/app/snapshots.json", timeServerSaved() } });
+  choiceOf(room);
+  const JSON before = room.page().evaluate(SHOWN_SNAPSHOT_HELP);
+  report.check("room: until a snapshot is chosen the panel shows the help of the room alone", before["shown"] == JSON(false), before.stringify());
+  room.page().click(SECOND_START);
+  statusOnceNotFetching(room);
+  const JSON shown = room.page().evaluate(SHOWN_SNAPSHOT_HELP);
+  report.check("room: once a room starts from a snapshot its panel shows, above the help of the room, the label of the snapshot and its help, which says what is left to do",
+               shown == JSON::object({ { "shown", true }, { "label", named["label"] }, { "codes", JSON::array({ "SetTime" }) }, { "starts", true }, { "above", true } }), shown.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void SnapshotChecks::testRoomPageOffersTheStartsWholeOnAPhone(Report& report) const {
+  const JSON named = CommittedFiles(_tests.build().app("rooms")).named("time-server.json")["snapshots"][0];
+  JSON       three = JSON::parse(PREPARED);
+  three.set("snapshots", JSON::array({ named, named, named }));
+  for (const Device& phone : Device::PHONES) {
+    const Room room(_tests, PREPARED_ROOM, preparedRoom({ { "**/rooms/prepared.json", App::servedRun(three) }, { "**/app/snapshots.json", timeServerSaved() } }), {}, phone);
+    choiceOf(room);
+    const JSON shown = room.page().evaluate(LAST_START_SCROLLED_TO);
+    report.check("room: on an " + phone.name() + " the starts are buttons a finger can press, no wider than the page, and scroll to the last one",
+                 shown["tall"] == JSON(true) && shown["overflows"] == JSON(false) && shown["lastReached"] == JSON(true), shown.stringify());
+    room.checkNoPageErrors(report);
+  }
 }

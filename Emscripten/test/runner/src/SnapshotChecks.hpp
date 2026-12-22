@@ -32,6 +32,8 @@ private:
   static const std::string SECOND_START;
   static const std::string THIRD_START;
   static const std::string IS_REFUSED;
+  static const std::string SHOWN_SNAPSHOT_HELP;
+  static const std::string LAST_START_SCROLLED_TO;
   static const std::string INK;
   static const Rectangle   NET;
   static const Rectangle   FIRST_DIGIT_OF_THE_HOST;
@@ -69,6 +71,10 @@ private:
   void testRoomPageRefusesTheSnapshotOfAnotherHardware(Report& report) const;
 
   void testRoomPageTakesOneChoiceAtATime(Report& report) const;
+
+  void testRoomPanelShowsTheHelpOfTheSnapshotAboveTheRooms(Report& report) const;
+
+  void testRoomPageOffersTheStartsWholeOnAPhone(Report& report) const;
 
 public:
   explicit SnapshotChecks(const BrowserTests& tests);
