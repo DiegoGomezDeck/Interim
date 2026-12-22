@@ -4,6 +4,7 @@
 #include "RunJSON.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "microcode/Task.hpp"
@@ -27,7 +28,8 @@ TEST_CASE("RunSession runs the run's Alto on the run's Ethernet host address, wh
   const PROMImagesFake proms            = AltoIIPROMImagesFake::repeating(busNoneRSNFLoadL);
   const Run            run              = RunJSON::read("addressed.json", "{\"drive0\": null, \"hostAddress\": \"123\"}");
   std::ostringstream   out;
-  ConsoleSessionHost   host(out);
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
   RunSession           running(run, &proms, RESTRICTED, &host);
   running.session()->machine()->run(cycles);
   CHECK(running.session()->machine()->processor().registers().l() == bus);
@@ -43,7 +45,8 @@ TEST_CASE("RunSession of a run with a Trident drive runs an Alto with the Triden
   const PROMImagesFake                    proms = AltoIIPROMImagesFake::holding(microcode);
   const Run                               run   = RunJSON::read("trident.json", "{\"drive0\": null, \"trident0\": \"blank T-80\"}");
   std::ostringstream                      out;
-  ConsoleSessionHost                      host(out);
+  MillisClockFake                         clock;
+  ConsoleSessionHost                      host(&clock, out);
   RunSession                              running(run, &proms, RESTRICTED, &host);
   running.session()->machine()->loadableRegisters().loadR(startfFromR5, runEnableOn);
   running.session()->machine()->run(startCycles);
@@ -55,7 +58,8 @@ TEST_CASE("RunSession of a run without Trident drives runs an Alto without the T
   const PROMImagesFake proms = AltoIIPROMImagesFake::running();
   const Run            run   = RunJSON::read("diablo.json", "{\"drive0\": null}");
   std::ostringstream   out;
-  ConsoleSessionHost   host(out);
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
   RunSession           running(run, &proms, RESTRICTED, &host);
   CHECK(running.session()->machine()->lacksBoardOf(Task::TRIDENT_OUTPUT));
 }
@@ -63,7 +67,8 @@ TEST_CASE("RunSession of a run without Trident drives runs an Alto without the T
 static bool hasOrbitBoard(const std::string& json) {
   const PROMImagesFake proms = AltoIIPROMImagesFake::running();
   std::ostringstream   out;
-  ConsoleSessionHost   host(out);
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
   RunSession           running(RunJSON::read("printed.json", json), &proms, RESTRICTED, &host);
   return !running.session()->machine()->lacksBoardOf(Task::ORBIT);
 }
@@ -80,7 +85,8 @@ TEST_CASE("RunSession reads the packs of the run's drives from the restricted re
   const PROMImagesFake proms = AltoIIPROMImagesFake::running();
   const Run            run   = RunJSON::read("missing.json", "{\"drive0\": \"disks/missing.dsk\"}");
   std::ostringstream   out;
-  ConsoleSessionHost   host(out);
+  MillisClockFake      clock;
+  ConsoleSessionHost   host(&clock, out);
   CHECK_THROWS_WITH_AS(RunSession(run, &proms, RESTRICTED, &host), "no disk pack image file restricted/disks/missing.dsk", std::runtime_error);
 }
 
@@ -89,7 +95,8 @@ TEST_CASE("RunSession gives the pack in each Diablo drive of its run, and none f
   const std::filesystem::path folder             = std::filesystem::temp_directory_path() / "InterimTests-RunSession";
   const PROMImagesFake        proms              = AltoIIPROMImagesFake::running();
   std::ostringstream          out;
-  ConsoleSessionHost          host(out);
+  MillisClockFake             clock;
+  ConsoleSessionHost          host(&clock, out);
   std::filesystem::create_directories(folder);
   std::ofstream(folder / "one-cylinder.dsk") << std::string(firstCylinderBytes, '\x11');
   const RunSession running(RunJSON::read("second.json", "{\"drive0\": null, \"drive1\": \"one-cylinder.dsk\"}"), &proms, folder.string(), &host);

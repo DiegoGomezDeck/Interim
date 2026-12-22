@@ -3,6 +3,7 @@
 #include "RunJSON.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "microcode/Task.hpp"
@@ -28,7 +29,8 @@ TEST_CASE("RunPacks of a run with a Trident drive loads the drive's pack into th
   const AltoIIXMSystem                    system;
   const OneKRAMConfiguration              controlRAM;
   std::ostringstream                      out;
-  ConsoleSessionHost                      host(out);
+  MillisClockFake                         clock;
+  ConsoleSessionHost                      host(&clock, out);
   InterimSession                          session(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::withTrident(), &host);
   const RunPacks                          packs(RunJSON::read("trident.json", "{\"drive0\": null, \"trident0\": \"blank T-80\"}"), "restricted");
   packs.loadInto(&session);

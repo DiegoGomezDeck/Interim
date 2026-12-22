@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "acceptance/WebRooms.hpp"
+#include "fakes/RunClockFake.hpp"
 #include "running/ConsoleRun.hpp"
 #include "session/NoEthernetCable.hpp"
 
@@ -28,7 +29,8 @@ static void runUntil(InterimSession* session, long long cycle) {
 TEST_CASE("ConsoleRun says a line for each sheet the Dover prints and keeps none: Spruce print align.press on the web's network-print room's print server prints the alignment cross and Spruce's break page" * doctest::skip(WITHOUT_SPRUCE_SERVER)) {
   std::ostringstream out;
   NoEthernetCable    noCable;
-  ConsoleRun         run(WebRooms::room("network-print.json").machine(PRINT_SERVER).run(), InterimResources::folder() + "/restricted", &noCable, out);
+  RunClockFake       clock;
+  ConsoleRun         run(WebRooms::room("network-print.json").machine(PRINT_SERVER).run(), InterimResources::folder() + "/restricted", &noCable, &clock, out);
   runUntil(run.session(), EXECUTIVE_CYCLE);
   run.session()->input()->paste("Spruce print align.press\r");
   runUntil(run.session(), PRINTED_CYCLE);

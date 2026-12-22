@@ -4,6 +4,7 @@
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimResources.hpp"
 #include "running/AltoRun.hpp"
+#include "running/SteadyRunClock.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -20,9 +21,10 @@ TEST_CASE("AltoRun boots the run it is given from the restricted resources and r
   const std::filesystem::path path   = folder / "xmsmall.json";
   std::filesystem::create_directories(folder);
   std::ofstream(path) << "{\"drive0\": \"contralto2/Disks/xmsmall.dsk\"}";
+  SteadyRunClock     clock;
   std::ostringstream out;
   std::ostringstream err;
-  CHECK(AltoRun::run({InterimResources::folder() + "/restricted", path.string(), "1"}, out, err) == 0);
+  CHECK(AltoRun::run({InterimResources::folder() + "/restricted", path.string(), "1"}, &clock, out, err) == 0);
   CHECK(err.str() == "");
   const std::string said   = out.str();
   const long long   cycles = std::stoll(said.substr(said.find("ran ") + 4));

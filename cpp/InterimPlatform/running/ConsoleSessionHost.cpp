@@ -1,14 +1,14 @@
 #include "ConsoleSessionHost.hpp"
 
 
-ConsoleSessionHost::ConsoleSessionHost(std::ostream& out) :
-  _start(std::chrono::steady_clock::now()),
+ConsoleSessionHost::ConsoleSessionHost(MillisClock* clock, std::ostream& out) :
+  _clock(clock),
   _out(out)
 {
 }
 
 double ConsoleSessionHost::nowMillis() {
-  return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - _start).count();
+  return _clock->nowMillis();
 }
 
 void ConsoleSessionHost::showFrame() {

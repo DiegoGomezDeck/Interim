@@ -4,6 +4,7 @@
 #include "Run.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "running/ConsoleSessionHost.hpp"
+#include "running/RunClock.hpp"
 #include "running/RunSession.hpp"
 #include "running/SheetLines.hpp"
 #include "session/EthernetCable.hpp"
@@ -18,6 +19,7 @@ private:
   static constexpr int FRAME_MILLIS     = 10;
   static constexpr int MILLIS_IN_SECOND = 1000;
 
+  RunClock* const      _clock;
   std::ostream&        _out;
   const ROMFolderPROMs _proms;
   ConsoleSessionHost   _host;
@@ -25,7 +27,7 @@ private:
   RunSession           _runSession;
 
 public:
-  ConsoleRun(const Run& run, const std::string& restricted, EthernetCable* cable, std::ostream& out);
+  ConsoleRun(const Run& run, const std::string& restricted, EthernetCable* cable, RunClock* clock, std::ostream& out);
 
   ConsoleRun(const ConsoleRun&) = delete;
 

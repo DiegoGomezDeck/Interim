@@ -13,7 +13,8 @@ static const int         TRIDENT_DRIVE = 0;
 
 HeadlessStation::HeadlessStation(const Run& run, const std::string& restricted, std::ostream& out) :
   _restricted(restricted),
-  _host(out),
+  _clock(),
+  _host(&_clock, out),
   _proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder()),
   _session(run, &_proms, restricted, &_host)
 {

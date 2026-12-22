@@ -2,16 +2,14 @@
 
 #include "session/SystemName.hpp"
 
-#include <chrono>
-#include <thread>
-
 
 static const std::string ROM_FOLDER = "/contralto2/ROM";
 
-ConsoleRun::ConsoleRun(const Run& run, const std::string& restricted, EthernetCable* cable, std::ostream& out) :
+ConsoleRun::ConsoleRun(const Run& run, const std::string& restricted, EthernetCable* cable, RunClock* clock, std::ostream& out) :
+  _clock(clock),
   _out(out),
   _proms(restricted + ROM_FOLDER, SystemName::named(run.systemName()).promFolder()),
-  _host(out),
+  _host(clock, out),
   _sheetLines(out),
   _runSession(run, &_proms, restricted, &_host)
 {
@@ -24,10 +22,10 @@ InterimSession* ConsoleRun::session() {
 }
 
 void ConsoleRun::runFor(int seconds) {
-  const double endMillis = _host.nowMillis() + seconds * MILLIS_IN_SECOND;
-  while (!session()->isHalted() && _host.nowMillis() < endMillis) {
+  const double endMillis = _clock->nowMillis() + seconds * MILLIS_IN_SECOND;
+  while (!session()->isHalted() && _clock->nowMillis() < endMillis) {
     session()->step();
-    std::this_thread::sleep_for(std::chrono::milliseconds(FRAME_MILLIS));
+    _clock->waitMillis(FRAME_MILLIS);
   }
   _out << "ran " << session()->cycles() << " cycles\n";
 }

@@ -3,20 +3,20 @@
 
 #include "activity/AltoHardwareActivity.hpp"
 #include "session/InterimSessionHost.hpp"
+#include "session/MillisClock.hpp"
 #include "session/Speed.hpp"
 
-#include <chrono>
 #include <ostream>
 #include <string>
 
 
 class ConsoleSessionHost : public InterimSessionHost {
 private:
-  const std::chrono::steady_clock::time_point _start;
-  std::ostream&                               _out;
+  MillisClock* const _clock;
+  std::ostream&      _out;
 
 public:
-  explicit ConsoleSessionHost(std::ostream& out);
+  ConsoleSessionHost(MillisClock* clock, std::ostream& out);
 
   double nowMillis() override;
 

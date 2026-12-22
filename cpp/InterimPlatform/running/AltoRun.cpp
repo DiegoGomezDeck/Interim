@@ -18,7 +18,7 @@ static const std::string USAGE          = "Usage: ./alto-run.sh <run.json> <seco
 static const std::string DIGITS         = "0123456789";
 static const int         UDP_CABLE_PORT = 42424;
 
-int AltoRun::run(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err) {
+int AltoRun::run(const std::vector<std::string>& arguments, RunClock* clock, std::ostream& out, std::ostream& err) {
   if (arguments.size() < 3 || arguments.size() > 5) {
     err << USAGE;
     return FAILURE;
@@ -27,11 +27,11 @@ int AltoRun::run(const std::vector<std::string>& arguments, std::ostream& out, s
     const Run run     = onHostAddress(runIn(arguments[1]), arguments);
     const int seconds = secondsOf(arguments[2]);
     if (run.isOnUDPCable()) {
-      runCabled(run, arguments[0], seconds, arguments.size() >= 4 ? arguments[3] : "", out);
+      runCabled(run, arguments[0], seconds, arguments.size() >= 4 ? arguments[3] : "", clock, out);
     }
     else {
       NoEthernetCable noCable;
-      runFor(run, arguments[0], seconds, &noCable, out);
+      runFor(run, arguments[0], seconds, &noCable, clock, out);
     }
     return SUCCESS;
   }
@@ -67,15 +67,15 @@ int AltoRun::secondsOf(const std::string& text) {
   return std::stoi(text);
 }
 
-void AltoRun::runCabled(const Run& run, const std::string& restricted, int seconds, const std::string& interface, std::ostream& out) {
+void AltoRun::runCabled(const Run& run, const std::string& restricted, int seconds, const std::string& interface, RunClock* clock, std::ostream& out) {
   const BroadcastInterface chosen = BroadcastInterface::onThisMachine(interface);
   UDPEncapsulation         udp(UDP_CABLE_PORT, chosen.address(), chosen.broadcast(), UDP_CABLE_PORT);
   PacketTrace              trace(&udp, out);
   out << "plugged into the UDP cable on " << chosen.name() << ", " << chosen.address() << ", broadcasting to " << chosen.broadcast() << " port " << UDP_CABLE_PORT
       << "\n" << std::flush;
-  runFor(run, restricted, seconds, &trace, out);
+  runFor(run, restricted, seconds, &trace, clock, out);
 }
 
-void AltoRun::runFor(const Run& run, const std::string& restricted, int seconds, EthernetCable* cable, std::ostream& out) {
-  ConsoleRun(run, restricted, cable, out).runFor(seconds);
+void AltoRun::runFor(const Run& run, const std::string& restricted, int seconds, EthernetCable* cable, RunClock* clock, std::ostream& out) {
+  ConsoleRun(run, restricted, cable, clock, out).runFor(seconds);
 }

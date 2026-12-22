@@ -5,6 +5,7 @@
 #include "files/ROMFolderPROMs.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
+#include "running/SteadyRunClock.hpp"
 #include "session/InterimSession.hpp"
 
 #include <ostream>
@@ -14,6 +15,7 @@
 class HeadlessStation {
 private:
   const std::string    _restricted;
+  SteadyRunClock       _clock;
   ConsoleSessionHost   _host;
   const ROMFolderPROMs _proms;
   RunSession           _session;
