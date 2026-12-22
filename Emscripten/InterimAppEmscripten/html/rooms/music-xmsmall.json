@@ -1,3 +1,4 @@
 {"name": "Alto I Music and Alto II Smalltalk-76 (music-xmsmall)", "description": "Two Altos side by side, no cable between them: the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM",
+ "help": "Two Altos with no cable between them. Click or tap an Alto to work on it: the keyboard, the mouse, the sound and its run's help and commands go to that Alto, and Overview shows both again. On the Alto I, answer the date with `12/18 1200` and Return, then `@hh` and Return load the FM microcode and boot again, and `resume hh.sv2` and Return start the Smalltalk-72 Music System: `hh p` and LF, the Down arrow key, play. On the Alto II XM, `resume xmsmall.boot` and Return start Smalltalk-76.",
  "machines": [{"run": "music", "label": "Alto I: Smalltalk-72 Music System"},
               {"run": "xmsmall", "label": "Alto II XM: Smalltalk-76"}]}

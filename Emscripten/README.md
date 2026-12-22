@@ -401,12 +401,12 @@ both FTP windows count its 2659 bytes. `time-server.json` puts the Mesa Alto Gat
 and `UseCurrent!` clicked in its TimeServer window (YELLOW on the gray background, menu Inactive), `SetTime` on station
 101 gets the date over the cable and its header's `Alto 0#101#` becomes `Alto 1#101#`. `network-maze-war.json` puts two
 Alto IIs on the games disk (the run `allgames`) on the cable, as stations 101 and 102, for a game of Maze War, with its
-steps in its description. `network-chat.json` puts two Alto IIs on the non-programmers' disk (the run `nonprog`) on the
+steps in its help. `network-chat.json` puts two Alto IIs on the non-programmers' disk (the run `nonprog`) on the
 cable, for a conversation with Chat, `Chat/S/E` on station 102 and `Chat/E/N 102'#` on station 101 (the `'` quotes the
 `#`, a wildcard of the Executive). `network-trek.json` puts two Alto IIs on the games disk on the cable, for a game of
 Trek 2.1, `Trek/B` on station 101 and `Trek/KB` on station 102 (`B` starts a ship in the stellar system Sol, `K` makes
 it a Klingon). `network-teleswat.json` puts two Alto IIs on the non-programmers' disk on the cable, for Swat on station
-101 to debug station 102, whose Swat ESC ESC Ctrl-Y makes a TeleSwat server; its description has the steps.
+101 to debug station 102, whose Swat ESC ESC Ctrl-Y makes a TeleSwat server; its help has the steps.
 `network-smalltalk-ftp.json` puts Smalltalk-76 (the run `xmst76`), station 101, and an FTP server on the run `st76`'s
 pack, station 102, on the cable: Smalltalk's `FtpDirectory` leaves for `Ftp`, which fetches elf.pic, and comes back to
 show it.

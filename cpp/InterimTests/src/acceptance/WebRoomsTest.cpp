@@ -1,5 +1,6 @@
 #include "doctest.h"
 
+#include "HostAddress.hpp"
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
@@ -94,6 +95,39 @@ TEST_CASE("Every web room is a room file whose machines are runs of the web's ca
     INFO(fileNames[index]);
     CHECK(Room::of(RoomJSON::read(fileNames[index], roomFolder.text(fileNames[index])), &catalogue).size() > 0);
   }
+}
+
+TEST_CASE("Every web room says in its help what to do with it") {
+  const RunFolderFiles           runFolder((webFolder() / "runs").string());
+  const RunCatalogue             catalogue(&runFolder);
+  const RunFolderFiles           roomFolder((webFolder() / "rooms").string());
+  const std::vector<std::string> fileNames = roomFolder.fileNames();
+  for (size_t index = 0; index < fileNames.size(); index++) {
+    INFO(fileNames[index]);
+    CHECK_FALSE(Room::of(RoomJSON::read(fileNames[index], roomFolder.text(fileNames[index])), &catalogue).help().empty());
+  }
+}
+
+static std::vector<std::string> typedBy(const RoomMachine& machine) {
+  std::vector<std::string> typed;
+  for (const RunCommand& command : machine.run().commands()) {
+    typed.push_back(command.typed());
+  }
+  return typed;
+}
+
+TEST_CASE("The web's two-stations room labels each station with its host address first, and gives station 101 the steps of its FTP demo as commands, in their order, and station 102 Ftp (rooms/two-stations.json; c-room-cable demo)") {
+  const RunFolderFiles runFolder((webFolder() / "runs").string());
+  const RunCatalogue   catalogue(&runFolder);
+  const RunFolderFiles roomFolder((webFolder() / "rooms").string());
+  const Room           room = Room::of(RoomJSON::read("two-stations.json", roomFolder.text("two-stations.json")), &catalogue);
+  REQUIRE(room.size() == 2);
+  for (int station = 0; station < room.size(); station++) {
+    INFO(room.machine(station).label());
+    CHECK(room.machine(station).label().rfind(HostAddress::textOf(room.machine(station).run().hostAddress()) + " ", 0) == 0);
+  }
+  CHECK(typedBy(room.machine(0)) == std::vector<std::string>{ "Delete DIAG.CM\r", "Ftp\r", "102#\r", "Retrieve DIAG.CM\r" });
+  CHECK(typedBy(room.machine(1)) == std::vector<std::string>{ "Ftp\r" });
 }
 
 TEST_SUITE_END();
