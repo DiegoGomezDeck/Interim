@@ -705,6 +705,17 @@ assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a text
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
+mkdir -p "${SANDBOX}/tools/binary-boots"
+printf 'a\nb\n' > "${SANDBOX}/tools/binary-boots/Names.directory"
+echo "binary-boots.dsk44 $(fakeBootFilePack disks/good/os20.16.empty.dsk tools/binary-boots/Names.directory | shasum -a 256 | cut -d ' ' -f 1) disks/good/os20.16.empty.dsk tools/binary-boots/Names.directory" > "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+rm -f "${SANDBOX}/par-diablo44-calls"
+runAssembleBootFilePacks > /dev/null 2>&1 || true
+PACK="${CACHE}/converted-disks/binary-boots.dsk44"
+assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${SANDBOX}/tools/binary-boots/Names.directory Names.directory. -rw" "assemble_boot_file_packs inserts a file of tools/ that is not a .txt as it is, with its own name"
+cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
+installFakeCopydisks
+
 echo "zip-boots.dsk44 $(fakeBootFilePack disks/good/os20.16.empty.dsk 'bitsavers/Netboot.zip:Netboot/1012.Boot=IranWars.boot' | shasum -a 256 | cut -d ' ' -f 1) disks/good/os20.16.empty.dsk bitsavers/Netboot.zip:Netboot/1012.Boot=IranWars.boot" > "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 rm -f "${SANDBOX}/par-diablo44-calls"

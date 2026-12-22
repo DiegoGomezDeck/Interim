@@ -235,10 +235,14 @@ pack_file() {
     echo "$PACK_FILES/$(basename "${source#*:}")"
     return
   fi
-  if [[ "$source" == tools/* ]]; then
+  if [[ "$source" == tools/*.txt ]]; then
     mkdir -p "$PACK_FILES"
     tr '\n' '\r' < "$ROOT/$source" > "$PACK_FILES/$(basename "$source")"
     echo "$PACK_FILES/$(basename "$source")"
+    return
+  fi
+  if [[ "$source" == tools/* ]]; then
+    echo "$ROOT/$source"
     return
   fi
   echo "$RESTRICTED/chm/$source"
