@@ -58,13 +58,13 @@ TEST_CASE("AltoRun tells when the interface a run on the UDP cable is to broadca
 TEST_CASE("AltoRun refuses a host address the backplane cannot wire, with the words RunJSON refuses a hostAddress with, before it plugs the Alto into the cable") {
   std::ostringstream out;
   std::ostringstream err;
-  CHECK(AltoRun::run({RESTRICTED.string(), writeRun("cabled.json", "{\"ethernet\": \"udp\", \"drive0\": null}"), "1", "no-such-if", "400"}, out, err) != 0);
+  CHECK(AltoRun::run({RESTRICTED.string(), writeRun("misaddressed.json", "{\"ethernet\": \"udp\", \"drive0\": null}"), "1", "no-such-if", "400"}, out, err) != 0);
   CHECK(err.str() == "alto-run: the host address \"400\": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"\n");
 }
 
 TEST_CASE("AltoRun tells when the PROMs of the run's Alto are not in ContrAlto 2's ROM folder of the restricted resources") {
   std::ostringstream out;
   std::ostringstream err;
-  CHECK(AltoRun::run({RESTRICTED.string(), writeRun("blank.json", "{\"drive0\": null}"), "0"}, out, err) != 0);
+  CHECK(AltoRun::run({RESTRICTED.string(), writeRun("promless.json", "{\"drive0\": null}"), "0"}, out, err) != 0);
   CHECK(err.str().find("alto-run: no PROM image file " + RESTRICTED.string() + "/contralto2/ROM/") == 0);
 }
