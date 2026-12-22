@@ -3,6 +3,7 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
+#include "fakes/EthernetPacketWords.hpp"
 
 #include <vector>
 
@@ -18,11 +19,7 @@ public:
   }
 
   void receive(const EthernetPacket& packet) override {
-    std::vector<unsigned short> words;
-    for (int index = 0; index < packet.length(); index++) {
-      words.push_back(packet.word(index));
-    }
-    _received.push_back(words);
+    _received.push_back(EthernetPacketWords::of(packet));
   }
 
   const std::vector<std::vector<unsigned short>>& received() const {

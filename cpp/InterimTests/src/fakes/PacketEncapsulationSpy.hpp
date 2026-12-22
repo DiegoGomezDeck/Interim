@@ -4,6 +4,7 @@
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketReceiver.hpp"
+#include "fakes/EthernetPacketWords.hpp"
 
 #include <stddef.h>
 #include <vector>
@@ -26,11 +27,7 @@ public:
   }
 
   void send(const EthernetPacket& packet) override {
-    std::vector<unsigned short> words;
-    for (int index = 0; index < packet.length(); index++) {
-      words.push_back(packet.word(index));
-    }
-    _sent.push_back(words);
+    _sent.push_back(EthernetPacketWords::of(packet));
   }
 
   bool hasReceiver() const {
@@ -42,11 +39,7 @@ public:
   }
 
   void deliver(const std::vector<unsigned short>& words) {
-    EthernetPacket packet;
-    for (unsigned short word : words) {
-      packet.append(word);
-    }
-    _receiver->receive(packet);
+    _receiver->receive(EthernetPacketWords::packetOf(words));
   }
 };
 

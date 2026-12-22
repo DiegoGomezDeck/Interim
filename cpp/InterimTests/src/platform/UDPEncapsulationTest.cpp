@@ -2,6 +2,7 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "fakes/CableObserverSpy.hpp"
+#include "fakes/EthernetPacketWords.hpp"
 #include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
 #include "network/UDPEncapsulation.hpp"
@@ -19,14 +20,6 @@ static const char* const LOOPBACK          = "127.0.0.1";
 static const int         ANY_FREE_PORT     = 0;
 static const int         DISCARD_PORT      = 9;
 static const int         MAX_RECEIVE_WAITS = 100;
-
-static EthernetPacket packetOf(const std::vector<unsigned short>& words) {
-  EthernetPacket packet;
-  for (unsigned short word : words) {
-    packet.append(word);
-  }
-  return packet;
-}
 
 class UnreadableFlagsSocketCalls : public SocketCalls {
 public:
@@ -54,7 +47,7 @@ TEST_CASE("UDPEncapsulation sends a packet as a ContrAlto 2 datagram that anothe
   UDPEncapsulation                  sending(ANY_FREE_PORT, LOOPBACK, LOOPBACK, receiving.localPort());
   PacketReceiverSpy                 receiver;
   receiving.registerReceiver(&receiver);
-  sending.send(packetOf(words));
+  sending.send(EthernetPacketWords::packetOf(words));
   receiveFor(receiving, receiver, 1);
   REQUIRE(receiver.received().size() == 1);
   CHECK(receiver.received()[0] == words);
@@ -67,7 +60,7 @@ TEST_CASE("UDPEncapsulation is an EthernetCable, whose receivePending a session 
   EthernetCable* const              cable = &receiving;
   PacketReceiverSpy                 receiver;
   cable->registerReceiver(&receiver);
-  sending.send(packetOf(words));
+  sending.send(EthernetPacketWords::packetOf(words));
   for (int wait = 0; wait < MAX_RECEIVE_WAITS && receiver.received().empty(); wait++) {
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
     cable->receivePending();
@@ -84,8 +77,8 @@ TEST_CASE("UDPEncapsulation drops the datagrams it sent itself, as ContrAlto 2 d
   UDPEncapsulation                  other(ANY_FREE_PORT, LOOPBACK, LOOPBACK, port);
   PacketReceiverSpy                 receiver;
   self.registerReceiver(&receiver);
-  self.send(packetOf(own));
-  other.send(packetOf(others));
+  self.send(EthernetPacketWords::packetOf(own));
+  other.send(EthernetPacketWords::packetOf(others));
   receiveFor(self, receiver, 1);
   REQUIRE(receiver.received().size() == 1);
   CHECK(receiver.received()[0] == others);
@@ -114,7 +107,7 @@ TEST_CASE("UDPEncapsulation refuses a socket whose bound port it cannot learn, a
 TEST_CASE("UDPEncapsulation loses the datagram its socket does not send, as a packet is lost on a cable, and does not stop the Alto that sent it") {
   const FailingSocketCalls calls("sendto");
   UDPEncapsulation         sending(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
-  CHECK_NOTHROW(sending.send(packetOf({0001042})));
+  CHECK_NOTHROW(sending.send(EthernetPacketWords::packetOf({0001042})));
 }
 
 TEST_CASE("UDPEncapsulation tells its observer the address it could not send a packet to, once for each packet, so the host can write it") {
@@ -122,8 +115,8 @@ TEST_CASE("UDPEncapsulation tells its observer the address it could not send a p
   UDPEncapsulation         sending(calls, ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
   CableObserverSpy         observer;
   sending.registerObserver(&observer);
-  CHECK_NOTHROW(sending.send(packetOf({0001042})));
-  CHECK_NOTHROW(sending.send(packetOf({0001042})));
+  CHECK_NOTHROW(sending.send(EthernetPacketWords::packetOf({0001042})));
+  CHECK_NOTHROW(sending.send(EthernetPacketWords::packetOf({0001042})));
   CHECK(observer.unreached() == std::vector<std::string>{LOOPBACK, LOOPBACK});
 }
 
@@ -131,6 +124,6 @@ TEST_CASE("UDPEncapsulation tells its observer nothing of a packet its socket se
   UDPEncapsulation sending(ANY_FREE_PORT, LOOPBACK, LOOPBACK, DISCARD_PORT);
   CableObserverSpy observer;
   sending.registerObserver(&observer);
-  sending.send(packetOf({0001042}));
+  sending.send(EthernetPacketWords::packetOf({0001042}));
   CHECK(observer.unreached().empty());
 }

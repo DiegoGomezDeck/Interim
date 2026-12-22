@@ -2,6 +2,7 @@
 
 #include "ethernet/EthernetPacket.hpp"
 #include "fakes/CableObserverSpy.hpp"
+#include "fakes/EthernetPacketWords.hpp"
 #include "fakes/FailingSocketCalls.hpp"
 #include "fakes/PacketReceiverSpy.hpp"
 #include "network/PeerCable.hpp"
@@ -34,14 +35,6 @@ public:
 
 };
 
-static EthernetPacket packetOf(const std::vector<unsigned short>& words) {
-  EthernetPacket packet;
-  for (unsigned short word : words) {
-    packet.append(word);
-  }
-  return packet;
-}
-
 static void receiveFor(PeerCable& cable, const PacketReceiverSpy& receiver, size_t packets) {
   for (int wait = 0; wait < MAX_RECEIVE_WAITS && receiver.received().size() < packets; wait++) {
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -56,7 +49,7 @@ TEST_CASE("PeerCable sends a packet as a ContrAlto 2 datagram to the peer it joi
   PacketReceiverSpy                 receiver;
   receiving.registerReceiver(&receiver);
   sending.joinPeer("receiving", LOOPBACK, receiving.localPort());
-  sending.send(packetOf(words));
+  sending.send(EthernetPacketWords::packetOf(words));
   receiveFor(receiving, receiver, 1);
   REQUIRE(receiver.received().size() == 1);
   CHECK(receiver.received()[0] == words);
@@ -73,7 +66,7 @@ TEST_CASE("PeerCable sends each packet to every peer it joined, as every station
   second.registerReceiver(&secondReceiver);
   sending.joinPeer("first", LOOPBACK, first.localPort());
   sending.joinPeer("second", LOOPBACK, second.localPort());
-  sending.send(packetOf(words));
+  sending.send(EthernetPacketWords::packetOf(words));
   receiveFor(first, firstReceiver, 1);
   receiveFor(second, secondReceiver, 1);
   REQUIRE(firstReceiver.received().size() == 1);
@@ -94,7 +87,7 @@ TEST_CASE("PeerCable no longer sends to a peer that left, as Bonjour tells when 
   sending.joinPeer("staying", LOOPBACK, staying.localPort());
   sending.joinPeer("leaving", LOOPBACK, leaving.localPort());
   sending.leavePeer("leaving");
-  sending.send(packetOf(words));
+  sending.send(EthernetPacketWords::packetOf(words));
   receiveFor(staying, stayingReceiver, 1);
   receiveFor(leaving, leavingReceiver, 1);
   CHECK(stayingReceiver.received().size() == 1);
@@ -112,7 +105,7 @@ TEST_CASE("PeerCable sends to the endpoint a peer joined with last, as Bonjour r
   after.registerReceiver(&afterReceiver);
   sending.joinPeer("moving", LOOPBACK, before.localPort());
   sending.joinPeer("moving", LOOPBACK, after.localPort());
-  sending.send(packetOf(words));
+  sending.send(EthernetPacketWords::packetOf(words));
   receiveFor(after, afterReceiver, 1);
   receiveFor(before, beforeReceiver, 1);
   CHECK(afterReceiver.received().size() == 1);
@@ -130,7 +123,7 @@ TEST_CASE("PeerCable never joins the service it advertises itself, which Bonjour
   self.nameItself("self");
   self.joinPeer("self", LOOPBACK, self.localPort());
   self.joinPeer("other", LOOPBACK, other.localPort());
-  self.send(packetOf(words));
+  self.send(EthernetPacketWords::packetOf(words));
   receiveFor(other, otherReceiver, 1);
   receiveFor(self, selfReceiver, 1);
   CHECK(otherReceiver.received().size() == 1);
@@ -148,7 +141,7 @@ TEST_CASE("PeerCable lets go of the peer it joined before it learned that the pe
   self.joinPeer("self", LOOPBACK, self.localPort());
   self.joinPeer("other", LOOPBACK, other.localPort());
   self.nameItself("self");
-  self.send(packetOf(words));
+  self.send(EthernetPacketWords::packetOf(words));
   receiveFor(other, otherReceiver, 1);
   receiveFor(self, selfReceiver, 1);
   CHECK(otherReceiver.received().size() == 1);
@@ -171,7 +164,7 @@ TEST_CASE("PeerCable still sends a packet to the other peers when sending to one
   other.registerReceiver(&otherReceiver);
   sending.joinPeer("a failing peer", LOOPBACK, failing.localPort());
   sending.joinPeer("b other peer", LOOPBACK, other.localPort());
-  CHECK_NOTHROW(sending.send(packetOf(words)));
+  CHECK_NOTHROW(sending.send(EthernetPacketWords::packetOf(words)));
   receiveFor(other, otherReceiver, 1);
   REQUIRE(otherReceiver.received().size() == 1);
   CHECK(otherReceiver.received()[0] == words);
@@ -186,7 +179,7 @@ TEST_CASE("PeerCable tells its observer each peer it could not send a packet to,
   sending.registerObserver(&observer);
   sending.joinPeer("failing", LOOPBACK, failing.localPort());
   sending.joinPeer("other", LOOPBACK, other.localPort());
-  sending.send(packetOf({0001042, 0000602}));
+  sending.send(EthernetPacketWords::packetOf({0001042, 0000602}));
   CHECK(observer.unreached() == std::vector<std::string>{"failing"});
 }
 
