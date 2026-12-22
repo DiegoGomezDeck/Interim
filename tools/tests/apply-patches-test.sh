@@ -255,13 +255,14 @@ assertTimes "" "applyPatches without arguments times nothing"
 assertSummary "" "applyPatches without arguments prints no summary"
 
 assertStopsAt() {
-   local failingStep="$1"
+   local failingStep="$1" ending="$2"
    FAILING_STEP="${failingStep}" runApplyPatches tmp/input-queue.mbox
-   assertEquals "${failingStep}" "$(tail -n 2 "${RECORDED_COMMANDS}" | head -n 1)" \
-      "applyPatches stops right after '${failingStep}' fails"
-   assertEquals "exit 1" "$(tail -n 1 "${RECORDED_COMMANDS}")" \
-      "applyPatches fails when '${failingStep}' fails"
+   assertEquals "${ending}" "$(sed -e "1,/^${failingStep//\//\\/}\$/d" "${RECORDED_COMMANDS}")" \
+      "applyPatches stops right after '${failingStep}' fails, and fails"
 }
+
+TAKEN_BACK="git -C ${ROOT} reset --keep commit-before-the-patches
+exit 1"
 
 FAILING_STEP="git -C ${WORKTREE} am ${ROOT}/tmp/input-queue.mbox" runApplyPatches tmp/input-queue.mbox
 assertRecorded "git -C ${ROOT} worktree add --detach ${WORKTREE} HEAD
@@ -282,9 +283,9 @@ git -C ${ROOT} worktree remove --force ${WORKTREE}
 exit 1" \
    "applyPatches fails when it cannot add the worktree"
 
-assertStopsAt "CONTAINER_RUNTIME=docker buildWasm"
-assertStopsAt "CONTAINER_RUNTIME=docker testWasm release"
-assertStopsAt "git -C ${ROOT} push"
+assertStopsAt "CONTAINER_RUNTIME=docker buildWasm" "${TAKEN_BACK}"
+assertStopsAt "CONTAINER_RUNTIME=docker testWasm release" "${TAKEN_BACK}"
+assertStopsAt "git -C ${ROOT} push" "exit 1"
 
 TESTS_MEET=1 runApplyPatches tmp/both.mbox
 assertEquals "release-met-tools
@@ -471,10 +472,6 @@ runApplyPatchesInSandbox "${SANDBOX}/verified.mbox"
 assertEquals "exit 0 1" "$(cat "${SANDBOX}/status") $(grep -c '^This tree already passed' "${SANDBOX}/output")" \
    "applyPatches skips the checks of an mbox that gives a tree that already passed them"
 
-sandboxPushed() {
-   git -C "${SANDBOX}/origin.git" log --format=%s
-}
-
 makeSandbox
 echo "a line nobody checked" >> "${SANDBOX}/checkout/cpp/core.cpp"
 sandboxGit commit -q -a -m "Change the core"
@@ -482,6 +479,50 @@ writeMbox readme.mbox README.md "Add a line"
 runApplyPatchesInSandbox "${SANDBOX}/readme.mbox"
 assertEquals "ran the release tests" "$(grep '^ran the release' "${SANDBOX}/output" || true)" \
    "applyPatches checks every change it is about to push, also the ones of earlier commits that the remote does not have"
+
+makeSandbox
+writeMbox core.mbox cpp/core.cpp "Change the core"
+headBefore="$(sandboxGit rev-parse HEAD)"
+echo "a line of the user" >> "${SANDBOX}/checkout/README.md"
+WHILE_RELEASE_TESTS_RUN=false runApplyPatchesInSandbox "${SANDBOX}/core.mbox"
+assertEquals "exit 1" "$(cat "${SANDBOX}/status")" \
+   "applyPatches fails when a check of the patches fails"
+assertEquals "${headBefore}" "$(sandboxGit rev-parse HEAD)" \
+   "applyPatches takes the branch back to where it was when a check fails"
+assertEquals " M README.md" "$(sandboxGit status --porcelain)" \
+   "applyPatches keeps the changes that are not committed when it takes the branch back"
+assertEquals "A check failed: the branch is back at ${headBefore}, without the patches." "$(grep '^A check failed' "${SANDBOX}/output" || true)" \
+   "applyPatches says that it took the branch back"
+
+commitWhileTheTestsRun() {
+   echo "a line of the user" >> "${SANDBOX}/checkout/README.md"
+   sandboxGit commit -q -a -m "Commit while the tests run"
+   return 1
+}
+
+makeSandbox
+writeMbox core.mbox cpp/core.cpp "Change the core"
+WHILE_RELEASE_TESTS_RUN=commitWhileTheTestsRun runApplyPatchesInSandbox "${SANDBOX}/core.mbox"
+assertEquals "exit 1
+Commit while the tests run
+Change the core
+Start the sandbox" "$(cat "${SANDBOX}/status"; sandboxSubjects)" \
+   "applyPatches never drops a commit made while the checks ran: it leaves the branch as it is"
+assertEquals "A check failed: the branch keeps the patches, as it moved while the checks ran." "$(grep '^A check failed' "${SANDBOX}/output" || true)" \
+   "applyPatches says that it left the patches in the branch"
+
+editWhileTheTestsRun() {
+   echo "a line of the user" >> "${SANDBOX}/checkout/cpp/core.cpp"
+   return 1
+}
+
+makeSandbox
+writeMbox core.mbox cpp/core.cpp "Change the core"
+WHILE_RELEASE_TESTS_RUN=editWhileTheTestsRun runApplyPatchesInSandbox "${SANDBOX}/core.mbox"
+assertEquals "a line of the user" "$(tail -n 1 "${SANDBOX}/checkout/cpp/core.cpp")" \
+   "applyPatches never drops an edit of a patched file made while the checks ran"
+assertEquals "A check failed: the branch keeps the patches, as git could not take it back." "$(grep '^A check failed' "${SANDBOX}/output" || true)" \
+   "applyPatches says that git could not take the branch back"
 
 makeSandbox
 sandboxGit branch -q --unset-upstream

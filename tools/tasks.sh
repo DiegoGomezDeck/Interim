@@ -288,12 +288,25 @@ applyPatches() {
 landPatches() {
    local mbox="$1"
    local CONTAINER_RUNTIME="${CONTAINER_RUNTIME:-docker}"
-   local commitBeforeThePatches changedFiles
+   local commitBeforeThePatches commitOfThePatches changedFiles
    commitBeforeThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && timedStep "git am" applyMboxInAWorktree "${mbox}" \
+      && commitOfThePatches="$(git -C "${ROOT}" rev-parse HEAD)" \
       && changedFiles="$(git -C "${ROOT}" diff --name-only "$(pushedCommitOr "${commitBeforeThePatches}")" HEAD)" \
-      && checkUnlessVerified "${changedFiles}" \
+      && { checkUnlessVerified "${changedFiles}" || takeBack "${commitOfThePatches}" "${commitBeforeThePatches}"; } \
       && timedStep "git push" git -C "${ROOT}" push
+}
+
+takeBack() {
+   local patches="$1" before="$2"
+   if [ "$(git -C "${ROOT}" rev-parse HEAD)" != "${patches}" ]; then
+      echo "A check failed: the branch keeps the patches, as it moved while the checks ran."
+   elif retryWhileIndexIsLocked git -C "${ROOT}" reset --keep "${before}"; then
+      echo "A check failed: the branch is back at ${before}, without the patches."
+   else
+      echo "A check failed: the branch keeps the patches, as git could not take it back."
+   fi
+   return 1
 }
 
 pushedCommitOr() {

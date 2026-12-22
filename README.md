@@ -140,7 +140,7 @@ Run from the repository root:
 | `./java-compile.sh` | Compiles the Java SDK with `-Xlint:all -Werror` |
 | `./update-java-sdk.sh` | Converts the core to Java with Babel, compiles it, commits the Java SDK if it changed and pushes |
 | `./format-java.sh [--check]` | Formats the handwritten Java with the project's Eclipse formatter |
-| `./apply-patches.sh tmp/<name>.mbox` | Applies an mbox, runs the tools tests and only the other checks its changes need, and pushes; the Java SDK follows apart, with `./update-java-sdk.sh`. When the resulting tree is one that already passed every check on this computer (recorded in `~/.cache/interim/verified-trees`), it only builds the wasm and pushes |
+| `./apply-patches.sh tmp/<name>.mbox` | Applies an mbox, runs the tools tests and only the other checks that what it is about to push needs, and pushes; when a check fails, the branch goes back to where it was; the Java SDK follows apart, with `./update-java-sdk.sh`. When the resulting tree is one that already passed every check on this computer (recorded in `~/.cache/interim/verified-trees`), it only builds the wasm and pushes |
 | `./clean.sh` | Removes `build/` |
 
 Environment variables:
