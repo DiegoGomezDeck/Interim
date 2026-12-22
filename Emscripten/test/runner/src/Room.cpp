@@ -69,9 +69,8 @@ bool Room::hasItsRuns(const TestBuild& build, const std::string& file) {
   const Resources resources(build.resources());
   const JSON      room     = JSON::parse(TestSite::readFile(build.app("rooms/" + file)));
   const auto&     machines = room["machines"].items();
-  return std::all_of(machines.begin(), machines.end(), [&build, &resources](const JSON& machine) {
-    const JSON run = JSON::parse(TestSite::readFile(build.app("runs/" + machine["run"].asString() + ".json")));
-    return resources.has("restricted/" + run["drive0"].asString());
+  return std::all_of(machines.begin(), machines.end(), [&resources](const JSON& machine) {
+    return resources.has("restricted/" + machine["drive0"].asString());
   }) && resources.bootTheAltoI() && resources.bootXMSMALL();
 }
 

@@ -1,5 +1,45 @@
-{"name": "An Alto finds another by its name (network-names)", "description": "The Mesa Alto Gateway of 1982 and two Alto IIs with the diagnostics disk, stations 101 and 102, on the room's Ethernet cable. The Gateway's Pup-Network.directory, compiled by Xerox's own BuildUnivDirectory of 1981, names them Gateway, Alan and Adele: Alan opens an FTP connection to Adele by name",
- "help": "Alan, station 101, opens an FTP connection to Adele, station 102, by the name the Gateway gives it over the room's cable. Click or tap an Alto to type on it. On the Gateway type `Install`, `n`, your name, a disk name and `n`; once the Alto has booted again `RunMesa Gateway`, and wait about two minutes for its last lines, HostWatcher and TimeChecker. On Alan and on Adele type `Ftp`. On Alan type `Adele` and Return instead of `102#`: the Gateway answers which station has that name, and Adele's FTP Server greets. Then `Retrieve DIAG.CM` and Return twice: Adele sends the file over the cable.",
- "machines": [{"run": "gateway", "label": "Alto II XM, host 1: Gateway", "hostAddress": "1"},
-              {"run": "diag", "label": "Alto II XM, station 101: Alan", "hostAddress": "101"},
-              {"run": "diag", "label": "Alto II XM, station 102: Adele", "hostAddress": "102"}]}
+{
+  "name": "An Alto finds another by its name (network-names)",
+  "description": "The Mesa Alto Gateway of 1982 and two Alto IIs with the diagnostics disk, stations 101 and 102, on the room's Ethernet cable. The Gateway's Pup-Network.directory, compiled by Xerox's own BuildUnivDirectory of 1981, names them Gateway, Alan and Adele: Alan opens an FTP connection to Adele by name",
+  "help": "Alan, station 101, opens an FTP connection to Adele, station 102, by the name the Gateway gives it over the room's cable. Click or tap an Alto to type on it. On the Gateway type `Install`, `n`, your name, a disk name and `n`; once the Alto has booted again `RunMesa Gateway`, and wait about two minutes for its last lines, HostWatcher and TimeChecker. On Alan and on Adele type `Ftp`. On Alan type `Adele` and Return instead of `102#`: the Gateway answers which station has that name, and Adele's FTP Server greets. Then `Retrieve DIAG.CM` and Return twice: Adele sends the file over the cable.",
+  "machines": [
+    {
+      "label": "Alto II XM, host 1: Gateway",
+      "name": "Mesa Alto Gateway of 21-Jun-82 (gateway)",
+      "description": "The Mesa Alto Gateway of 21 June 1982 by Murray and HGM, on the Diablo 44 that NewGatewayDisk.cm describes: host 1 on net 1, a boot server for the 43 Alto boot files that Brio served, Breath of Life, gateway information and a time server for Madrid (needs the 3K control RAM)",
+      "help": "The Alto OS of this pack is not installed: type `Install`, answer `n` to the long installation dialog, give your name and a disk name and answer `n` to the password, and the Alto boots again. Then `InstallSwat` installs Swat, the debugger the Gateway falls into on an error, and `RunMesa Gateway` starts the Gateway: after a minute or two it says it is in operation and lists its 43 boot files. It reads NewGateway.txt, its parameter file, which says it is host 1, the hostAddress of this run. With no other time server on the net the date stays unknown, so its time server does not answer yet. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Install the OS", "text": "Install"},
+        {"label": "Install Swat", "text": "InstallSwat"},
+        {"label": "Start the Gateway", "text": "RunMesa Gateway"}
+      ],
+      "screenshot": "screenshots/gateway.png",
+      "controlRAM": "3K",
+      "hostAddress": "1",
+      "drive0": "disks/diablo/good/gateway.dsk44",
+      "drive1": null
+    },
+    {
+      "label": "Alto II XM, station 101: Alan",
+      "name": "Diagnostics (diag)",
+      "description": "Alto diagnostics disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "screenshot": "screenshots/diag.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/diag.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "Alto II XM, station 102: Adele",
+      "name": "Diagnostics (diag)",
+      "description": "Alto diagnostics disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "screenshot": "screenshots/diag.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/diag.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ private:
   static const std::string RECORD_MOUSE_UPS_AFTER_THE_PAGE;
   static const std::string PRESS_AND_RELEASE_IN_THE_MIDDLE_OF;
   static const std::string BLACK_POINTS_OF;
-  static const std::string NO_SUCH_RUN_ROOM;
+  static const std::string NO_DRIVE_ROOM;
   static const std::string PRINTER;
   static const std::string SHOWN_RUN;
   static const std::string BACKGROUND_PATH;
@@ -42,6 +42,10 @@ private:
   void testRoomPageFocusingClickOnlyFocuses(Report& report) const;
 
   void testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& report) const;
+
+  void testRoomPageStartsTheAltosWithNoOtherFileThanTheRoom(Report& report) const;
+
+  void testRoomPageRefusesTheUDPCable(Report& report) const;
 
   void testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(Report& report) const;
 

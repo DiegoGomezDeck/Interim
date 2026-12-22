@@ -56,11 +56,9 @@ static const char* const FIRST_ROOM          = "music-xmsmall.json";
   XCTAssertTrue(found);
 }
 
-- (void)testHoldsTheWebsRoomsAndReadsThemAllOverItsRunsWithNoProblem {
-  const RunFolderFiles runFolder(InterimBundle::runFolder());
-  const RunCatalogue   runs(&runFolder);
+- (void)testHoldsTheWebsRoomsAndReadsThemAllWithNoProblem {
   const RunFolderFiles roomFolder(InterimBundle::roomFolder());
-  const RoomCatalogue  rooms(&roomFolder, &runs);
+  const RoomCatalogue  rooms(&roomFolder);
   XCTAssertGreaterThan(rooms.size(), 0);
   XCTAssertEqual(rooms.file(0), FIRST_ROOM);
   XCTAssertEqual(rooms.problems().size(), 0u, @"%s", rooms.problems().empty() ? "" : rooms.problems()[0].c_str());

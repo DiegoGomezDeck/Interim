@@ -6,8 +6,7 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
 
 - `RunCatalogue`: the runs of a `RunFolder` (Strategy; `RunFolderFiles` in `cpp/InterimPlatform` reads a folder on the
   device), sorted by file name as `tools/list-runs.sh` lists them for the web launcher, without `index.json`; a run it
-  cannot read is left out and its reason is in `problems()`. `hasFile` and `runOfFile` find a run by its file, as a room
-  names the runs of its Altos.
+  cannot read is left out and its reason is in `problems()`.
 - `RunJSON` reads a run file (`FlatJSONObject`: an object of strings, booleans, null or lists of such objects, whose objects may have lists too)
   into a `Run` with the defaults of every host (`Alto II XM`, `1K`, host address 42B, no cable, not featured) and
   refuses, in the words both web pages and the iOS app show, one that is not JSON, has no `drive0`, names an unknown
@@ -19,23 +18,18 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   none. A
   `RunCommand` is one of them: the text it types, its `typed()`, is the `text` and a carriage return, which `PastedText`
   turns into RETURN, so a host types it with its paste.
-- `RoomJSON` reads a room file, several Altos at once, into a `RoomPlan`: its `name` (by default its file name without
-  .json, `JSONFileName`), its `description`, its `help` (none by default), its `screenshot`, a path in the restricted
-  resources as a run's (none by default), its `Background`, read by `BackgroundJSON` as a run's is, and its `machines`, a list of objects, each a `PlannedMachine` with the
-  `run` of its Alto, the run's file name without .json, and the `label` it shows; a machine is known by its place in
-  the list, and, if it says one, the `hostAddress` that machine takes instead of its run's, read and checked by
-  `HostAddress` as a run's is, and, if it gives them, the `help` and the `commands` of that machine in the room, read as
-  a run's (`RunCommandsJSON`, which `RunJSON` reads a run's commands with too). It refuses, in the words of `RunJSON`, a
-  room that is not JSON, has no machine, a machine without a run or a label, both strings and not empty, with a
-  `hostAddress` that is not an address, a `help` that is not a string, or `commands` a run could not have.
-- `Room` is a `RoomPlan` whose machines `Room::of` finds in a `RunCatalogue`: each a `RoomMachine`, its label and its
-  `Run`, on the machine's host address if it says one, with the help and the commands the machine gives in the room
-  instead of its run's (`PlannedMachine::runAsPlanned`), and on the room's background, not its own
-  (`Run::onBackground`). Its `screenshot()` is the plan's, or, when the plan says none,
-  the screenshot of its first machine's run; it finds it in the restricted resources as a run does
-  (`hasScreenshotIn`, `screenshotIn`). It refuses a machine on a run
-  the catalogue does not have, and two machines that say one `hostAddress`, as each Alto on the room's cable has its
-  own (a machine is known by its place in the room; the address is only for the cable). A run is a room of one Alto: `Room(run)` has the run's name, description and screenshot and one
+- `RoomJSON` reads a room file, several Altos at once, into a `Room`: its `name` (by default its file name without .json,
+  `JSONFileName`), its `description`, its `help` (none by default), its `screenshot`, a path
+  in the restricted resources as a run's (none by default), and its `machines`, a list of objects, each a
+  `RoomMachine`: the `label` it shows and its run, said there with the keys of a run file and read as one is
+  (`RunJSON::runOf`), so a room needs no other file. A machine is known by its place in the list; its run's file is the
+  room's with that place, `two-stations-1.json`. The `Background` of the room, read by `BackgroundJSON` as a run's is,
+  takes the place of its machines'. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a
+  machine without a label, a string and not empty, or whose run `RunJSON` refuses (`machine 2 of the room x.json has no
+  drive0: ...`), and two machines that say one `hostAddress`, as each Alto on the room's cable has its own.
+- `Room` is a room's name, description, help, screenshot and machines. Its `screenshot()` is the room's, or, when it says
+  none, its first machine's; it finds it in the restricted resources as a run does (`hasScreenshotIn`, `screenshotIn`). A
+  run is a room of one Alto: `Room(run)` has the run's name, description and screenshot and one
   machine, the run, labelled with its name. A machine that says a `hostAddress` is on the room's cable
   (`RoomMachine::isOnTheRoomCable`), one that says none, and a run's one machine, are off it. `lanes()` are the
   `RoomLane`s of the room, the machines that advance together: each machine off the cable a lane of its own, which a

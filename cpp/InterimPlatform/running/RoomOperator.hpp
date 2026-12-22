@@ -15,7 +15,7 @@ private:
 
   static std::string textOf(const std::string& path);
 
-  static Room roomOf(const std::string& path, const std::string& runs);
+  static Room roomOf(const std::string& path);
 
 public:
   static int run(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err);

@@ -1,8 +1,6 @@
-#include "FetchedRunFolder.hpp"
 #include "Interim_Emscripten.hpp"
 #include "Room.hpp"
 #include "RoomJSON.hpp"
-#include "RunCatalogue.hpp"
 #include "Background.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
@@ -116,10 +114,7 @@ static std::string halts() {
 }
 
 static Room twoAltoIIsWithNoPacks() {
-  FetchedRunFolder runs;
-  runs.add("blank.json", "{\"name\": \"Blank\", \"drive0\": null}");
-  const RunCatalogue catalogue(&runs);
-  return Room::of(RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"blank\", \"label\": \"Halting\"}, {\"run\": \"blank\", \"label\": \"Going on\"}]}"), &catalogue);
+  return RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"Halting\", \"drive0\": null}, {\"label\": \"Going on\", \"drive0\": null}]}");
 }
 
 static void checkTheOtherAltoGoesOn(void*) {

@@ -5,9 +5,6 @@
 #include "RoomLane.hpp"
 #include "RoomMachine.hpp"
 #include "ResourceFiles.hpp"
-#include "PlannedMachine.hpp"
-#include "RoomPlan.hpp"
-#include "RunCatalogue.hpp"
 
 #include <string>
 #include <vector>
@@ -27,15 +24,7 @@ private:
   const std::vector<RoomMachine> _machines;
   const std::vector<RoomLane>    _lanes;
 
-  Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines);
-
-  static std::string screenshotOf(const RoomPlan& plan, const std::vector<RoomMachine>& machines);
-
-  static void refuseSharedHostAddresses(const RoomPlan& plan);
-
-  static bool shareAHostAddress(const PlannedMachine& one, const PlannedMachine& other);
-
-  static RoomMachine machineOf(const RoomPlan& plan, int index, const RunCatalogue* catalogue);
+  static std::string screenshotOf(const std::string& screenshot, const std::vector<RoomMachine>& machines);
 
   static std::vector<RoomMachine> oneMachineOn(const Run& run);
 
@@ -44,9 +33,9 @@ private:
   static bool includes(const std::vector<std::string>& packs, const std::string& pack);
 
 public:
-  explicit Room(const Run& run);
+  Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines);
 
-  static Room of(const RoomPlan& plan, const RunCatalogue* catalogue);
+  explicit Room(const Run& run);
 
   const std::string& name() const;
 

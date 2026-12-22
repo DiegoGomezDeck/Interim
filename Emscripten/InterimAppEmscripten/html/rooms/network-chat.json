@@ -1,5 +1,42 @@
-{"name": "Two Altos in conversation (network-chat)", "description": "Two Alto IIs with the non-programmers' disk on the room's Ethernet cable, stations 101 and 102, talking with Chat: what is typed on either one shows on both",
- "help": "Stations 101 and 102 talk with Chat over the room's cable. Click or tap an Alto to type on it. On station 102 type `Chat/S/E` and Return, which waits for a connection; once it says Listening for connection, on station 101 type `Chat/E/N 102'#` and Return. When both say Connected to, what is typed on either one shows on both; end each line with Return and then LF, the down arrow.",
- "screenshot": "screenshots/network-chat.png",
- "machines": [{"run": "nonprog", "label": "101: Chat, calls 102", "hostAddress": "101"},
-              {"run": "nonprog", "label": "102: Chat, waits for the call", "hostAddress": "102"}]}
+{
+  "name": "Two Altos in conversation (network-chat)",
+  "description": "Two Alto IIs with the non-programmers' disk on the room's Ethernet cable, stations 101 and 102, talking with Chat: what is typed on either one shows on both",
+  "help": "Stations 101 and 102 talk with Chat over the room's cable. Click or tap an Alto to type on it. On station 102 type `Chat/S/E` and Return, which waits for a connection; once it says Listening for connection, on station 101 type `Chat/E/N 102'#` and Return. When both say Connected to, what is typed on either one shows on both; end each line with Return and then LF, the down arrow.",
+  "screenshot": "screenshots/network-chat.png",
+  "machines": [
+    {
+      "label": "101: Chat, calls 102",
+      "name": "Non-programmers' disk (nonprog)",
+      "description": "Non-programmer disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Other programs: `CHAT` is a Telnet client: with no network it answers that no name lookup server responded and asks whom to connect to; `DRAW` draws lines and curves; `Laurel` is the mail client: it shows its windows within about a minute and a half and asks you to log in, and needs a mail server on its Ethernet cable, as the room network-mail has; `MARKUP` edits bitmap illustrations: it asks for the file to edit. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Chat", "text": "CHAT"},
+        {"label": "Draw", "text": "DRAW"},
+        {"label": "Laurel", "text": "Laurel"},
+        {"label": "Markup", "text": "MARKUP"}
+      ],
+      "screenshot": "screenshots/nonprog.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/nonprog.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Chat, waits for the call",
+      "name": "Non-programmers' disk (nonprog)",
+      "description": "Non-programmer disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Other programs: `CHAT` is a Telnet client: with no network it answers that no name lookup server responded and asks whom to connect to; `DRAW` draws lines and curves; `Laurel` is the mail client: it shows its windows within about a minute and a half and asks you to log in, and needs a mail server on its Ethernet cable, as the room network-mail has; `MARKUP` edits bitmap illustrations: it asks for the file to edit. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Chat", "text": "CHAT"},
+        {"label": "Draw", "text": "DRAW"},
+        {"label": "Laurel", "text": "Laurel"},
+        {"label": "Markup", "text": "MARKUP"}
+      ],
+      "screenshot": "screenshots/nonprog.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/nonprog.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

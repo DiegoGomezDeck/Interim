@@ -2,11 +2,9 @@
 
 #include "Room.hpp"
 #include "RoomJSON.hpp"
-#include "RunCatalogue.hpp"
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/InterimResources.hpp"
-#include "files/RunFolderFiles.hpp"
 #include "files/TridentPackFile.hpp"
 #include "running/HeadlessRoom.hpp"
 #include "running/OperatorScript.hpp"
@@ -19,10 +17,7 @@
 TEST_SUITE_BEGIN("acceptance");
 
 static Room tridentRoom() {
-  const std::filesystem::path webFolder = std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "Emscripten" / "InterimAppEmscripten" / "html";
-  const RunFolderFiles        runFolder((webFolder / "runs").string());
-  const RunCatalogue          catalogue(&runFolder);
-  return Room::of(RoomJSON::read("trident.json", "{\"machines\": [{\"run\": \"trident-blank\", \"label\": \"IFS\", \"hostAddress\": \"3\"}]}"), &catalogue);
+  return RoomJSON::read("trident.json", "{\"machines\": [{\"label\": \"IFS\", \"hostAddress\": \"3\", \"controlRAM\": \"1K\", \"drive0\": \"disks/diablo/good/IFS.dsk\", \"trident0\": \"blank T-300\"}]}");
 }
 
 TEST_CASE("A HeadlessRoom runs the Altos of a room with no screen as an operator script says: TFU, typed at the Executive of IFS.dsk, starts to certify the blank T-300, and the pack saved in a file has what it wrote" * doctest::skip(!AltoIIPROMs::present() || !AltoIIDisks::goodDiabloPresent("IFS.dsk"))) {

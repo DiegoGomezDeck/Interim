@@ -14,12 +14,10 @@ private:
   static const std::string LABEL;
   static const std::string TEXT;
 
-  static RunCommand command(const std::string& owner, const std::string& whose, const FlatJSONObject& command, int index);
+  static RunCommand command(const std::string& owner, const FlatJSONObject& command, int index);
 
 public:
-  static bool areIn(const FlatJSONObject& object);
-
-  static std::vector<RunCommand> read(const std::string& owner, const std::string& whose, const FlatJSONObject& object);
+  static std::vector<RunCommand> read(const std::string& owner, const FlatJSONObject& object);
 
 };
 

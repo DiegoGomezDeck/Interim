@@ -30,7 +30,7 @@ const std::string RoomChecks::BLACK_POINTS_OF                    = R"js(([id, to
   }
   return black;
 })js";
-const std::string RoomChecks::NO_SUCH_RUN_ROOM                   = R"json({"name":"Nowhere","machines":[{"run":"xmsmall","label":"Here"},{"run":"nope","label":"Nowhere"}]})json";
+const std::string RoomChecks::NO_DRIVE_ROOM                      = R"json({"name":"Nowhere","machines":[{"label":"Here","drive0":null},{"label":"Nowhere"}]})json";
 const std::string RoomChecks::PRINTER                            = R"js(() => {
   const printer = document.getElementById('roomPrinter');
   return printer === null ? null : { shown: printer.checkVisibility(), sheets: printer.querySelectorAll('img').length };
@@ -115,6 +115,8 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(report); });
   checks.add([this](Report& report) { testRoomPageFocusingClickOnlyFocuses(report); });
   checks.add([this](Report& report) { testRoomPageFetchesTheTridentPacksThatAreNotBlank(report); });
+  checks.add([this](Report& report) { testRoomPageStartsTheAltosWithNoOtherFileThanTheRoom(report); });
+  checks.add([this](Report& report) { testRoomPageRefusesTheUDPCable(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report); });
   checks.add([this](Report& report) { testRoomPageSaysWhatIsWrongWithTheRoom(report); });
   checks.add([this](Report& report) { testRoomPageShowsTheSheetsAnAltoPrints(report); });
@@ -132,9 +134,7 @@ void RoomChecks::addTo(CheckList& checks) const {
 
 JSON RoomChecks::shownBackgroundOf(const JSON& room, Report& report) const {
   const std::string splash = TestSite::readFile(_tests.build().app("splash.png"));
-  const std::string green  = R"json({"name":"Green","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null})json";
   const Room        page(_tests, "?room=rooms/photo.json", App::withoutPROMs({ { "**/rooms/photo.json", Route::fulfill(200, "application/json", room.stringify()) },
-                                                                               { "**/runs/green.json", Route::fulfill(200, "application/json", green) },
                                                                                { "**/" + BACKGROUND_PATH, Route::fulfill(200, "image/png", splash) } }));
   page.statusOnceSettled();
   page.checkNoPageErrors(report);
@@ -366,9 +366,8 @@ void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& repor
     report.log("SKIP room: fetches the Trident packs of a run that are not blank (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
     return;
   }
-  const JSON               tridentRoom = JSON::parse(R"json({"name":"Trident room","machines":[{"run":"trident","label":"Trident"}]})json");
-  const JSON               tridentRun  = JSON::parse(R"json({"name":"Trident","drive0":null,"trident0":"blank T-80","trident1":"disks/trident/test.dsk80"})json");
-  const Room               room(_tests, "?room=rooms/trident.json", { { "**/rooms/trident.json", App::servedRun(tridentRoom) }, { "**/runs/trident.json", App::servedRun(tridentRun) }, { "**/restricted/disks/trident/test.dsk80.gz", App::servedT80Image() } });
+  const JSON               tridentRoom = JSON::parse(R"json({"name":"Trident room","machines":[{"label":"Trident","drive0":null,"trident0":"blank T-80","trident1":"disks/trident/test.dsk80"}]})json");
+  const Room               room(_tests, "?room=rooms/trident.json", { { "**/rooms/trident.json", App::servedRun(tridentRoom) }, { "**/restricted/disks/trident/test.dsk80.gz", App::servedT80Image() } });
   const JSON               status      = room.statusOnceSettled();
   std::vector<std::string> packs;
   for (const std::string& request : room.page().requests()) {
@@ -378,8 +377,39 @@ void RoomChecks::testRoomPageFetchesTheTridentPacksThatAreNotBlank(Report& repor
   }
   JSON got = JSON::object({ { "status", status } });
   got.set("packs", JSON::parse(BrowserTests::json(packs)));
-  report.check("room: a room starts a run with Trident drives with the compressed image it fetches of each pack that is not blank", status == JSON("Running.") && BrowserTests::json(packs) == R"(["/app/restricted/disks/trident/test.dsk80.gz"])", got.stringify());
+  report.check("room: a room starts an Alto with Trident drives with the compressed image it fetches of each pack that is not blank", status == JSON("Running.") && BrowserTests::json(packs) == R"(["/app/restricted/disks/trident/test.dsk80.gz"])", got.stringify());
   room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageStartsTheAltosWithNoOtherFileThanTheRoom(Report& report) const {
+  if (!_resources.bootXMSMALL()) {
+    report.log("SKIP room: starts its Altos with no other file than the room (no PROMs or xmsmall.dsk in " + _resources.folder() + "/restricted/contralto2)");
+    return;
+  }
+  const JSON  two      = JSON::parse(R"json({"name":"Two","machines":[{"label":"One","drive0":"contralto2/Disks/xmsmall.dsk"},
+                                           {"label":"Two","drive0":"contralto2/Disks/xmsmall.dsk","controlRAM":"3K","description":"Smalltalk-76","help":"Type `?`","commands":[{"label":"List the files","text":"?"}]}]})json");
+  const Room  room(_tests, "?room=rooms/two.json", { { "**/rooms/two.json", App::servedRun(two) } });
+  const JSON  status   = room.statusOnceSettled();
+  const auto& requests = room.page().requests();
+  const auto  packs    = std::count_if(requests.begin(), requests.end(), [](const std::string& request) { return App::endsWith(request, "restricted/contralto2/Disks/xmsmall.dsk"); });
+  const bool  noRun    = std::none_of(requests.begin(), requests.end(), [](const std::string& request) { return request.find("/runs/") != std::string::npos; });
+  const bool  running  = room.page().waitedForFunction("() => Module.roomCycles(0) > 0 && Module.roomCycles(1) > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  JSON        got      = JSON::object({ { "status", status }, { "running", running }, { "noRun", noRun } });
+  got.set("packs", JSON((int) packs));
+  report.check("room: the page starts its Altos with no other file than the room, fetching no run file, and fetches once the pack both name",
+               status == JSON("Running.") && running && noRun && packs == 1, got.stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  const JSON shown = shownRun(room);
+  report.check("room: the page shows the description, the help and the command the room says of an Alto when it is focused",
+               shown["description"] == JSON("Smalltalk-76") && shown["help"] == JSON("Type ?") && shown["commands"] == JSON(true) && shown["label"] == JSON("List the files"), shown.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageRefusesTheUDPCable(Report& report) const {
+  const Room room(_tests, "?room=rooms/udp.json", { { "**/rooms/udp.json", Route::fulfill(200, "application/json", R"json({"machines":[{"label":"Out","drive0":null,"ethernet":"udp"}]})json") } });
+  const JSON status = room.statusOnceSettled();
+  report.check("room: the page refuses the UDP cable in an Alto of the room, as in a run file",
+               status == JSON("Not started: machine 1 of the room rooms/udp.json says ethernet \"udp\": a browser has no UDP, so the web cannot plug its Alto into the UDP cable"), status.stringify());
 }
 
 void RoomChecks::testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(Report& report) const {
@@ -398,10 +428,10 @@ void RoomChecks::testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessT
 }
 
 void RoomChecks::testRoomPageSaysWhatIsWrongWithTheRoom(Report& report) const {
-  const Room room(_tests, "?room=rooms/nowhere.json", App::withoutPROMs({ { "**/rooms/nowhere.json", Route::fulfill(200, "application/json", NO_SUCH_RUN_ROOM) } }));
+  const Room room(_tests, "?room=rooms/nowhere.json", App::withoutPROMs({ { "**/rooms/nowhere.json", Route::fulfill(200, "application/json", NO_DRIVE_ROOM) } }));
   const JSON status = room.statusOnceSettled();
-  report.check("room: the page says why it cannot start a room that names a run with no run file, as Room refuses it",
-               !status.isNull() && status.asString().rfind("Not started: cannot fetch the run runs/nope.json", 0) == 0, status.stringify());
+  report.check("room: the page says why it cannot start a room whose Alto is not a run, in the words of RunJSON",
+               status == JSON("Not started: machine 2 of the room rooms/nowhere.json has no drive0: it names the pack of drive 0, or null"), status.stringify());
   const Room unreadable(_tests, "?room=rooms/broken.json", { { "**/rooms/broken.json", Route::fulfill(200, "application/json", R"json({"name": "Broken", "machines": []})json") } });
   const JSON said = unreadable.statusOnceSettled();
   report.check("room: the page says what RoomJSON refuses in a room file", !said.isNull() && said.asString().rfind("Not started: ", 0) == 0 && said.asString().find("rooms/broken.json") != std::string::npos, said.stringify());
@@ -432,15 +462,15 @@ void RoomChecks::testRoomPageShowsTheSheetsAnAltoPrints(Report& report) const {
 }
 
 void RoomChecks::testRoomPageShowsTheBackgroundOfTheRoom(Report& report) const {
-  const JSON machines = JSON::parse(R"json([{"run":"green","label":"One"},{"run":"green","label":"Two"}])json");
+  const JSON machines = JSON::parse(R"json([{"label":"One","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null},{"label":"Two","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null}])json");
   const JSON shown    = shownBackgroundOf(JSON::object({ { "name", "Photo" }, { "backgroundColor", "#f3ead2" }, { "backgroundImage", BACKGROUND_PATH }, { "backgroundFit", "fit" }, { "backgroundCredit", "PARC, 2006 <b>" }, { "machines", machines } }), report);
   report.check("room: the page shows the backgroundImage of the room behind its Altos over its backgroundColor, as its backgroundFit says, with its backgroundCredit",
                shown["color"] == JSON("rgb(243, 234, 210)") && shown["image"] == JSON(BACKGROUND_PATH) && shown["size"] == JSON("contain") && shown["credit"] == JSON("PARC, 2006 <b>") && shown["behind"] == JSON(true), shown.stringify());
 }
 
 void RoomChecks::testRoomPageShowsNoBackgroundOfTheRunsOfARoomThatSaysNone(Report& report) const {
-  const JSON shown = shownBackgroundOf(JSON::parse(R"json({"name":"Plain","machines":[{"run":"green","label":"One"},{"run":"green","label":"Two"}]})json"), report);
-  report.check("room: the page of a room with no background is black, with no image nor credit, whatever its runs say",
+  const JSON shown = shownBackgroundOf(JSON::parse(R"json({"name":"Plain","machines":[{"label":"One","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null},{"label":"Two","backgroundColor":"#24483e","backgroundImage":"backgrounds/green.png","backgroundCredit":"Green","drive0":null}]})json"), report);
+  report.check("room: the page of a room with no background is black, with no image nor credit, whatever its Altos say",
                shown["color"] == JSON("rgb(0, 0, 0)") && shown["image"] == JSON("none") && shown["credit"].isNull(), shown.stringify());
 }
 
@@ -515,9 +545,9 @@ void RoomChecks::testRoomPageTypesTheCommandOnTheFocusedAltoOnly(Report& report)
   if (Room::skipsWithoutItsResources(report, _resources, "the button Type types the command on the focused Alto only")) {
     return;
   }
-  JSON listing = _runs.named("xmsmall.json");
-  listing.set("commands", JSON::parse(R"json([{"label":"List the files","text":"?"}])json"));
-  const Room room(_tests, Room::MUSIC_XMSMALL_ROOM, { { "**/runs/xmsmall.json", App::servedRun(listing) } }, { { RECORD_PASTES_TO_THE_WORKERS, JSON() } });
+  const JSON listing = JSON::parse(R"json({"machines":[{"label":"Alto I","system":"Alto I","drive0":"contralto2/Disks/music.dsk"},
+                                           {"label":"Alto II","drive0":"contralto2/Disks/xmsmall.dsk","commands":[{"label":"List the files","text":"?"}]}]})json");
+  const Room room(_tests, "?room=rooms/listing.json", { { "**/rooms/listing.json", App::servedRun(listing) } }, { { RECORD_PASTES_TO_THE_WORKERS, JSON() } });
   room.statusOnceSettled();
   room.page().waitedForFunction("cycles => Module.roomCycles(1) > cycles || window.interimHalts.length > 0", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   room.clickTheMiddleOf(room.screenBoxes()[1]);

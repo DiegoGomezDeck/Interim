@@ -57,10 +57,9 @@ assertEquals() {
 }
 
 installFakes
-RUNS="${ROOT}/Emscripten/InterimAppEmscripten/html/runs"
 IVY="${ROOT}/tools/ivy-pack"
-INITIALISE="/somewhere/resources/restricted ${RUNS} ${IVY}/initialise.room.json ${IVY}/initialise.operator"
-ENROL="/somewhere/resources/restricted ${RUNS} ${IVY}/enrol.room.json ${IVY}/enrol.operator"
+INITIALISE="/somewhere/resources/restricted ${IVY}/initialise.room.json ${IVY}/initialise.operator"
+ENROL="/somewhere/resources/restricted ${IVY}/enrol.room.json ${IVY}/enrol.operator"
 
 answer 0 0
 assertEquals "built" "$(buildPack)" "buildIvyPack builds the pack of the file server Ivy"

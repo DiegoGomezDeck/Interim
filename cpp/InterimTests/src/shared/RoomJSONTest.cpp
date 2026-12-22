@@ -1,53 +1,82 @@
 #include "doctest.h"
 
+#include "Room.hpp"
 #include "RoomJSON.hpp"
-#include "RoomPlan.hpp"
 
 #include <stdexcept>
 #include <string>
 
 
 static const std::string MUSIC_AND_SMALLTALK = "{\"name\": \"Alto I Music and Alto II Smalltalk-76\", \"description\": \"Two Altos side by side\", "
-                                               "\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}, {\"run\": \"xmsmall\", \"label\": \"Alto II XM\"}]}";
+                                               "\"machines\": [{\"label\": \"Alto I\", \"name\": \"Smalltalk-72 Music System\", \"system\": \"Alto I\", \"drive0\": \"contralto2/Disks/music.dsk\"}, "
+                                               "{\"label\": \"Alto II XM\", \"drive0\": \"contralto2/Disks/xmsmall.dsk\"}]}";
 
 TEST_CASE("RoomJSON reads the name and description of a room, as a run file names them") {
-  const RoomPlan room = RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK);
+  const Room room = RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK);
   CHECK(room.name() == "Alto I Music and Alto II Smalltalk-76");
   CHECK(room.description() == "Two Altos side by side");
 }
 
-TEST_CASE("RoomJSON reads the machines of a room in their order, each the run of its Alto and the label it shows") {
-  const RoomPlan room = RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK);
+TEST_CASE("RoomJSON reads the machines of a room in their order, each the label it shows and the run of its Alto, said as a run file says it") {
+  const Room room = RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK);
   REQUIRE(room.size() == 2);
-  CHECK(room.machine(0).run() == "music");
   CHECK(room.machine(0).label() == "Alto I");
-  CHECK(room.machine(1).run() == "xmsmall");
+  CHECK(room.machine(0).run().name() == "Smalltalk-72 Music System");
+  CHECK(room.machine(0).run().systemName() == "Alto I");
+  CHECK(room.machine(0).run().drive0() == "contralto2/Disks/music.dsk");
   CHECK(room.machine(1).label() == "Alto II XM");
+  CHECK(room.machine(1).run().systemName() == "Alto II XM");
+  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/xmsmall.dsk");
 }
 
-TEST_CASE("RoomJSON names a room that says no name by its file name without .json, and gives it no description, as RunJSON does a run") {
-  const RoomPlan room = RoomJSON::read("music-xmsmall.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}]}");
+TEST_CASE("RoomJSON gives the run of each machine a file of its own, the room's and the machine's place in it from 1, which a host names its files after") {
+  const Room room = RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK);
+  CHECK(room.machine(0).run().file() == "music-xmsmall-1.json");
+  CHECK(room.machine(1).run().file() == "music-xmsmall-2.json");
+}
+
+TEST_CASE("RoomJSON reads the help and the commands of a machine as a run's") {
+  const Room room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"101\", \"drive0\": null, \"help\": \"Retrieve it\", "
+                                               "\"commands\": [{\"label\": \"Start FTP\", \"text\": \"Ftp\"}, {\"label\": \"Station 102\", \"text\": \"102#\"}]}]}");
+  CHECK(room.machine(0).run().help() == "Retrieve it");
+  REQUIRE(room.machine(0).run().commands().size() == 2);
+  CHECK(room.machine(0).run().commands()[0].label() == "Start FTP");
+  CHECK(room.machine(0).run().commands()[1].typed() == "102#\r");
+}
+
+TEST_CASE("RoomJSON names a room that says no name by its file name without .json, and gives it no description and no help, as RunJSON does a run") {
+  const Room room = RoomJSON::read("music-xmsmall.json", "{\"machines\": [{\"label\": \"Alto I\", \"drive0\": null}]}");
   CHECK(room.name() == "music-xmsmall");
   CHECK(room.description().empty());
+  CHECK(room.help().empty());
 }
 
-TEST_CASE("RoomJSON reads the background of a room, as RunJSON does a run's") {
-  const RoomPlan room = RoomJSON::read("x.json", "{\"backgroundColor\": \"#24483e\", \"backgroundImage\": \"backgrounds/parc.jpg\", \"backgroundFit\": \"fit\", \"backgroundCredit\": \"PARC, 2006\", "
-                                                 "\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}]}");
-  CHECK(room.background().color() == "#24483e");
+TEST_CASE("RoomJSON reads the help of a room") {
+  CHECK(RoomJSON::read("two.json", "{\"help\": \"Type `Ftp` on both\", \"machines\": [{\"label\": \"101\", \"drive0\": null}]}").help() == "Type `Ftp` on both");
+}
+
+TEST_CASE("RoomJSON reads the screenshot of a room, a path in the restricted resources as a run's") {
+  CHECK(RoomJSON::read("maze.json", "{\"screenshot\": \"screenshots/network-maze-war.png\", \"machines\": [{\"label\": \"101\", \"drive0\": null}]}").screenshot() == "screenshots/network-maze-war.png");
+}
+
+TEST_CASE("RoomJSON gives every machine the background of the room, read as RunJSON reads a run's, over the one the machine says") {
+  const Room room = RoomJSON::read("x.json", "{\"backgroundColor\": \"#f3ead2\", \"backgroundImage\": \"backgrounds/parc.jpg\", \"backgroundFit\": \"fit\", \"backgroundCredit\": \"PARC, 2006\", "
+                                             "\"machines\": [{\"label\": \"One\", \"drive0\": null}, {\"label\": \"Two\", \"drive0\": null, \"backgroundColor\": \"#24483e\"}]}");
+  CHECK(room.background().color() == "#f3ead2");
   CHECK(room.background().image() == "backgrounds/parc.jpg");
   CHECK(room.background().fit() == "fit");
   CHECK(room.background().credit() == "PARC, 2006");
+  CHECK(room.machine(1).run().background().color() == "#f3ead2");
 }
 
-TEST_CASE("RoomJSON gives a room that says no background none") {
-  const RoomPlan room = RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK);
+TEST_CASE("RoomJSON gives a room that says no background none, whatever its machines say") {
+  const Room room = RoomJSON::read("plain.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null, \"backgroundColor\": \"#24483e\"}]}");
   CHECK_FALSE(room.background().hasColor());
   CHECK_FALSE(room.background().hasImage());
 }
 
 TEST_CASE("RoomJSON refuses a backgroundColor that is not a color, naming the room") {
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"backgroundColor\": \"green\", \"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}]}"),
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"backgroundColor\": \"green\", \"machines\": [{\"label\": \"Alto I\", \"drive0\": null}]}"),
                        "the room x.json says backgroundColor \"green\": it is a color written \"#rrggbb\", in hexadecimal", std::invalid_argument);
 }
 
@@ -58,91 +87,53 @@ TEST_CASE("RoomJSON refuses a room that is not JSON, as RunJSON refuses a run") 
 
 TEST_CASE("RoomJSON refuses a room with no machine") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"name\": \"Empty\"}"),
-                       "the room x.json has no machines: it is a list of machines, each with a run and a label", std::invalid_argument);
+                       "the room x.json has no machines: it is a list of machines, each a label and a run", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": []}"),
-                       "the room x.json has no machines: it is a list of machines, each with a run and a label", std::invalid_argument);
+                       "the room x.json has no machines: it is a list of machines, each a label and a run", std::invalid_argument);
 }
 
 TEST_CASE("RoomJSON refuses machines that are not a list") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": \"music\"}"),
-                       "the room x.json says machines \"music\": it is a list of machines, each with a run and a label", std::invalid_argument);
+                       "the room x.json says machines \"music\": it is a list of machines, each a label and a run", std::invalid_argument);
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": null}"),
-                       "the room x.json says machines null: it is a list of machines, each with a run and a label", std::invalid_argument);
+                       "the room x.json says machines null: it is a list of machines, each a label and a run", std::invalid_argument);
 }
 
-TEST_CASE("RoomJSON refuses a machine without a run or a label, both strings and not empty, counting the machines from 1 as RunJSON counts the commands") {
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}, {\"label\": \"Alto II XM\"}]}"),
-                       "the room x.json has machine 2 without a run or a label: a machine has both, as strings", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"music\"}]}"),
-                       "the room x.json has machine 1 without a run or a label: a machine has both, as strings", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"\", \"label\": \"Alto I\"}]}"),
-                       "the room x.json has machine 1 without a run or a label: a machine has both, as strings", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": true, \"label\": \"Alto I\"}]}"),
-                       "the room x.json has machine 1 without a run or a label: a machine has both, as strings", std::invalid_argument);
+TEST_CASE("RoomJSON refuses a machine without a label, a string and not empty, counting the machines from 1 as RunJSON counts the commands") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"Alto I\", \"drive0\": null}, {\"drive0\": null}]}"),
+                       "machine 2 of the room x.json has no label: it is the text the machine shows", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"\", \"drive0\": null}]}"),
+                       "machine 1 of the room x.json has no label: it is the text the machine shows", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": true, \"drive0\": null}]}"),
+                       "machine 1 of the room x.json has no label: it is the text the machine shows", std::invalid_argument);
 }
 
-TEST_CASE("RoomJSON reads the Ethernet host address of a machine in octal, as RunJSON reads a run's, for the machine to take instead of its run's") {
-  const RoomPlan room = RoomJSON::read("ftp.json", "{\"machines\": [{\"run\": \"ftp-server\", \"label\": \"File server\", \"hostAddress\": \"2\"}, "
-                                                   "{\"run\": \"xmsmall\", \"label\": \"Your Alto\", \"hostAddress\": \"375\"}]}");
-  CHECK(room.machine(0).hasHostAddress());
-  CHECK(room.machine(0).hostAddress() == 02);
-  CHECK(room.machine(1).hostAddress() == 0375);
+TEST_CASE("RoomJSON refuses what RunJSON refuses in a run, in its words, naming the machine and the room") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"Alto I\", \"run\": \"music\"}]}"),
+                       "machine 1 of the room x.json has no drive0: it names the pack of drive 0, or null", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"Alto I\", \"drive0\": null, \"controlRAM\": \"2K\"}]}"),
+                       "machine 1 of the room x.json says controlRAM \"2K\": it is \"1K\" or \"3K\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"Alto I\", \"drive0\": null, \"hostAddress\": \"0\"}]}"),
+                       "machine 1 of the room x.json says hostAddress \"0\": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"101\", \"drive0\": null, \"commands\": [{\"label\": \"Station 102\"}]}]}"),
+                       "machine 1 of the room x.json has command 1 without a label or a text: a command has both, as strings", std::invalid_argument);
 }
 
-TEST_CASE("RoomJSON reads a machine that says no hostAddress as one on the host address of its run") {
-  CHECK_FALSE(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).machine(0).hasHostAddress());
+TEST_CASE("RoomJSON puts a machine that says a hostAddress on the room's cable, and one that says none off it, on the host address of a run that says none") {
+  const Room room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null, \"hostAddress\": \"2\"}, {\"label\": \"Two\", \"drive0\": null}]}");
+  CHECK(room.machine(0).isOnTheRoomCable());
+  CHECK(room.machine(0).run().hostAddress() == 02);
+  CHECK_FALSE(room.machine(1).isOnTheRoomCable());
+  CHECK(room.machine(1).run().hostAddress() == 042);
 }
 
-TEST_CASE("RoomJSON refuses a machine's hostAddress in HostAddress's words, as RunJSON refuses a run's") {
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}, {\"run\": \"xmsmall\", \"label\": \"Alto II XM\", \"hostAddress\": \"0\"}]}"),
-                       "the room x.json says machine 2's hostAddress \"0\": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\", \"hostAddress\": null}]}"),
-                       "the room x.json says machine 1's hostAddress null: it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", std::invalid_argument);
+TEST_CASE("RoomJSON refuses two machines at one hostAddress, as each Alto on a cable has a host address of its own") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null, \"hostAddress\": \"2\"}, {\"label\": \"Alone\", \"drive0\": null}, "
+                                                "{\"label\": \"Two\", \"drive0\": null, \"hostAddress\": \"02\"}]}"),
+                       "machine 3 of the room x.json says hostAddress \"2\", which machine 1 has: each Alto on the room's cable has a host address of its own", std::invalid_argument);
 }
 
-TEST_CASE("RoomJSON keeps the file of a room, which its complaints name") {
-  CHECK(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).file() == "music-xmsmall.json");
-}
-
-TEST_CASE("RoomJSON reads the help of a room, and gives a room that says none no help, as RunJSON does a run") {
-  CHECK(RoomJSON::read("two.json", "{\"help\": \"Type `Ftp` on both\", \"machines\": [{\"run\": \"diag\", \"label\": \"101\"}]}").help() == "Type `Ftp` on both");
-  CHECK(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).help().empty());
-}
-
-TEST_CASE("RoomJSON reads the screenshot of a room, a path in the restricted resources as a run's, and gives a room that says none no screenshot of its own") {
-  CHECK(RoomJSON::read("maze.json", "{\"screenshot\": \"screenshots/network-maze-war.png\", \"machines\": [{\"run\": \"games\", \"label\": \"101\"}]}").screenshot() == "screenshots/network-maze-war.png");
-  CHECK(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).screenshot().empty());
-}
-
-TEST_CASE("RoomJSON reads the help and the commands a machine gives, the commands as RunJSON reads a run's, in their order") {
-  const RoomPlan room = RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\", \"help\": \"Retrieve it\", "
-                                                   "\"commands\": [{\"label\": \"Start FTP\", \"text\": \"Ftp\"}, {\"label\": \"Station 102\", \"text\": \"102#\"}]}]}");
-  REQUIRE(room.machine(0).givesHelp());
-  CHECK(room.machine(0).help() == "Retrieve it");
-  REQUIRE(room.machine(0).givesCommands());
-  REQUIRE(room.machine(0).commands().size() == 2);
-  CHECK(room.machine(0).commands()[0].label() == "Start FTP");
-  CHECK(room.machine(0).commands()[0].text() == "Ftp");
-  CHECK(room.machine(0).commands()[1].label() == "Station 102");
-  CHECK(room.machine(0).commands()[1].typed() == "102#\r");
-}
-
-TEST_CASE("RoomJSON reads a machine that says no help and no commands as one that gives neither, and one that says an empty list of commands as one that gives none") {
-  const RoomPlan room = RoomJSON::read("two.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\"}, {\"run\": \"diag\", \"label\": \"102\", \"commands\": []}]}");
-  CHECK_FALSE(room.machine(0).givesHelp());
-  CHECK_FALSE(room.machine(0).givesCommands());
-  CHECK(room.machine(1).givesCommands());
-  CHECK(room.machine(1).commands().empty());
-}
-
-TEST_CASE("RoomJSON refuses a machine's commands in the words of RunJSON, naming the machine, counting from 1") {
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\"}, {\"run\": \"diag\", \"label\": \"102\", \"commands\": \"Ftp\"}]}"),
-                       "the room x.json says machine 2's commands \"Ftp\": it is a list of commands, each with a label and a text", std::invalid_argument);
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\", \"commands\": [{\"label\": \"Start FTP\", \"text\": \"Ftp\"}, {\"label\": \"Station 102\"}]}]}"),
-                       "the room x.json has machine 1's command 2 without a label or a text: a command has both, as strings", std::invalid_argument);
-}
-
-TEST_CASE("RoomJSON refuses a machine's help that is not a string") {
-  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": [{\"run\": \"diag\", \"label\": \"101\", \"help\": null}]}"),
-                       "the room x.json says machine 1's help null: it is a text, as a run's help", std::invalid_argument);
+TEST_CASE("RoomJSON lets a machine off the room's cable be on the host address of one on it, as only the cable needs them apart") {
+  const Room room = RoomJSON::read("two.json", "{\"machines\": [{\"label\": \"One\", \"drive0\": null, \"hostAddress\": \"42\"}, {\"label\": \"Two\", \"drive0\": null}]}");
+  CHECK(room.machine(0).run().hostAddress() == room.machine(1).run().hostAddress());
 }

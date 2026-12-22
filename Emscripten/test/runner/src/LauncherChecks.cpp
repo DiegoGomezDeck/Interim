@@ -305,7 +305,7 @@ void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) cons
 }
 
 void LauncherChecks::testLauncherSaysWhatIsWrongWithARoom(Report& report) const {
-  const auto page = openLauncher(App::withoutPROMs({ { "**/rooms/index.json", servedJSON(R"json(["music-xmsmall.json","nowhere.json"])json") }, { "**/rooms/nowhere.json", servedJSON(R"json({"name":"Nowhere","machines":[{"run":"nope","label":"Nope"}]})json") } }));
+  const auto page = openLauncher(App::withoutPROMs({ { "**/rooms/index.json", servedJSON(R"json(["music-xmsmall.json","nowhere.json"])json") }, { "**/rooms/nowhere.json", servedJSON(R"json({"name":"Nowhere","machines":[{"label":"Nope"}]})json") } }));
   page->waitedForFunction("() => document.getElementById('runsStatus').textContent !== ''", JSON(), App::STATUS_TIMEOUT_MILLIS);
   JSON names = JSON::array({});
   const JSON cards = page->evaluate(LAUNCHER_ROOM_CARDS);
@@ -315,8 +315,8 @@ void LauncherChecks::testLauncherSaysWhatIsWrongWithARoom(Report& report) const 
   const std::string status = page->textContent("#runsStatus");
   JSON              shown  = JSON::object({ { "names", names } });
   shown.set("status", status);
-  report.check("app: the launcher leaves out a room that names a run with no run file and says why, as RoomCatalogue does",
-               names.items().size() == 1 && status.find("the room nowhere.json says machine 1's run \"nope\": it names a run, and there is no run nope.json") != std::string::npos, shown.stringify());
+  report.check("app: the launcher leaves out a room whose Alto is not a run and says why, as RoomCatalogue does",
+               names.items().size() == 1 && status.find("machine 1 of the room nowhere.json has no drive0: it names the pack of drive 0, or null") != std::string::npos, shown.stringify());
   checkNoPageErrors(report, page->errors());
 }
 
@@ -389,8 +389,8 @@ void LauncherChecks::testLauncherShowsTheBackgroundColorOfARunOnItsCard(Report& 
 void LauncherChecks::testLauncherShowsTheBackgroundColorOfARoomOnItsCard(Report& report) const {
   const auto page = openLauncher(App::withoutPROMs({
     { "**/rooms/index.json", servedJSON(R"json(["paper.json","plain.json"])json") },
-    { "**/rooms/paper.json", servedJSON(R"json({"name":"Paper","description":"Light, type `?`","backgroundColor":"#f3ead2","machines":[{"run":"xmsmall","label":"One"}]})json") },
-    { "**/rooms/plain.json", servedJSON(R"json({"name":"Plain","description":"No color, type `?`","machines":[{"run":"xmsmall","label":"One"}]})json") }
+    { "**/rooms/paper.json", servedJSON(R"json({"name":"Paper","description":"Light, type `?`","backgroundColor":"#f3ead2","machines":[{"label":"One","drive0":null}]})json") },
+    { "**/rooms/plain.json", servedJSON(R"json({"name":"Plain","description":"No color, type `?`","machines":[{"label":"One","drive0":null}]})json") }
   }));
   page->waitedForFunction("() => document.querySelectorAll('#rooms > li').length >= 2", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const std::string light  = "rgb(230, 232, 235)";
@@ -586,7 +586,9 @@ std::vector<std::string> LauncherChecks::screenshotsAskedFor(const Page& page) {
 std::pair<std::string, JSON> LauncherChecks::roomOf(const std::string& file, const std::vector<JSON>& runs) {
   JSON machines = JSON::array({});
   for (const JSON& run : runs) {
-    machines.add(JSON::object({ { "run", run["name"] }, { "label", run["name"] } }));
+    JSON machine = run;
+    machine.set("label", run["name"]);
+    machines.add(machine);
   }
   JSON room = JSON::object({ { "name", file } });
   room.set("machines", machines);

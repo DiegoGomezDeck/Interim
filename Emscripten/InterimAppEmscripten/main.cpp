@@ -1,8 +1,6 @@
 #include "BackgroundObject_Emscripten.hpp"
 #include "Credits_Emscripten.hpp"
-#include "FetchedRunFolder.hpp"
 #include "Interim_Emscripten.hpp"
-#include "JSONFileName.hpp"
 #include "KeyboardEventCodes.hpp"
 #include "LaneWorker_Emscripten.hpp"
 #include "LauncherRooms_Emscripten.hpp"
@@ -14,8 +12,6 @@
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
 #include "RoomPage_Emscripten.hpp"
-#include "RoomPlan.hpp"
-#include "RunCatalogue.hpp"
 #include "RunJSON.hpp"
 #include "RunObject_Emscripten.hpp"
 #include "banner/AltoBanner.hpp"
@@ -76,11 +72,11 @@ static std::string startAlto(const std::string& promFolder, const std::string& r
 static val roomPlan(const std::string& file, const std::string& text) {
   val plan = val::object();
   try {
-    const RoomPlan room   = RoomJSON::read(file, text);
-    val            runs   = val::array();
-    val            labels = val::array();
+    const Room room   = RoomJSON::read(file, text);
+    val        runs   = val::array();
+    val        labels = val::array();
     for (int machine = 0; machine < room.size(); machine++) {
-      runs.call<void>("push", JSONFileName::fileOf(room.machine(machine).run()));
+      runs.call<void>("push", RunObject_Emscripten::inTheBrowser(RoomJSON::nameOfMachine(file, machine), room.machine(machine).run()));
       labels.call<void>("push", room.machine(machine).label());
     }
     plan.set("name", room.name());
@@ -96,19 +92,10 @@ static val roomPlan(const std::string& file, const std::string& text) {
   return plan;
 }
 
-static Room roomOf(const std::string& roomFile, const std::string& roomText, const std::vector<std::string>& runFiles, const std::vector<std::string>& runTexts) {
-  FetchedRunFolder runs;
-  for (size_t run = 0; run < runFiles.size(); run++) {
-    runs.add(runFiles[run], runTexts.at(run));
-  }
-  const RunCatalogue catalogue(&runs);
-  return Room::of(RoomJSON::read(roomFile, roomText), &catalogue);
-}
-
-static std::string startRoom(const std::string& roomFile, const std::string& roomText, const val& runFiles, const val& runTexts, double width, double height) {
+static std::string startRoom(const std::string& roomFile, const std::string& roomText, double width, double height) {
   roomPage = nullptr;
   try {
-    const Room room = roomOf(roomFile, roomText, emscripten::vecFromJSArray<std::string>(runFiles), emscripten::vecFromJSArray<std::string>(runTexts));
+    const Room room = RoomJSON::read(roomFile, roomText);
     roomPage = std::make_unique<RoomPage_Emscripten>(room, PageRect(0, 0, width, height), ALTO_SCREEN, ROOM_GAP, ROOM_CAPTION);
   }
   catch (const std::exception& failure) {
@@ -145,10 +132,6 @@ static val roomCaptions() {
     captions.call<void>("push", rectObject(roomPage->view()->captionOf(machine)));
   }
   return captions;
-}
-
-static val roomRuns() {
-  return roomPage == nullptr ? val::array() : roomPage->runs();
 }
 
 static val roomScreens(double devicePixelRatio) {
@@ -200,10 +183,10 @@ static bool takesMouseButton(int button) {
   return MouseEventButtons::isMouseButton(button);
 }
 
-static std::string startLane(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, const val& runFiles, const val& runTexts, int lane, int focused) {
+static std::string startLane(const std::string& promFolder, const std::string& roomFile, const std::string& roomText, int lane, int focused) {
   laneWorker = nullptr;
   try {
-    const Room room = roomOf(roomFile, roomText, emscripten::vecFromJSArray<std::string>(runFiles), emscripten::vecFromJSArray<std::string>(runTexts));
+    const Room room = RoomJSON::read(roomFile, roomText);
     laneWorker = std::make_unique<LaneWorker_Emscripten>(promFolder, room, room.lanes().at((size_t) lane), isApplePlatform());
   }
   catch (const std::exception& failure) {
@@ -345,7 +328,6 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
   emscripten::function("roomFocused", &roomFocused);
   emscripten::function("roomLanes", &roomLanes);
   emscripten::function("roomCaptions", &roomCaptions);
-  emscripten::function("roomRuns", &roomRuns);
   emscripten::function("playRoomSound", &playRoomSound);
   emscripten::function("takesKey", &takesKey);
   emscripten::function("isPasteShortcut", &isPasteShortcut);
@@ -381,7 +363,7 @@ EMSCRIPTEN_BINDINGS(InterimAppEmscripten) {
     .function("toggle", &LauncherRuns_Emscripten::toggle)
     .function("problems", &LauncherRuns_Emscripten::problems);
   emscripten::class_<LauncherRooms_Emscripten>("LauncherRooms")
-    .constructor<const val&, const val&, const val&, const val&>()
+    .constructor<const val&, const val&>()
     .function("rooms", &LauncherRooms_Emscripten::rooms)
     .function("problems", &LauncherRooms_Emscripten::problems);
 }

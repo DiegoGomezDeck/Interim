@@ -91,7 +91,6 @@
     <script src="printed-sheets.js"></script>
     <script>
       var PROM_FOLDER   = "/proms";
-      var RUN_FOLDER    = "runs/";
       var RESTRICTED    = "restricted/";
       var ROM_FOLDER    = RESTRICTED + "contralto2/ROM/";
       var COMPRESSED    = ".gz";
@@ -130,8 +129,7 @@
         return plan;
       }
 
-      function readRun(file, text) {
-        var run = Module.readRun(file, text);
+      function readable(run) {
         if (run.problem !== undefined) {
           throw new Error(run.problem);
         }
@@ -169,10 +167,15 @@
         return values.filter(function(value, index) { return values.indexOf(value) === index; });
       }
 
+      function distinctPacks(packs) {
+        var paths = packs.map(function(pack) { return pack.path; });
+        return packs.filter(function(pack, index) { return paths.indexOf(pack.path) === index; });
+      }
+
       function fetchMachines(runs) {
         var systems = distinct(runs.map(function(run) { return run.system; }));
         var packs   = runs.reduce(function(all, run) { return all.concat(packsOf(run)); }, []);
-        return Promise.all([Promise.all(systems.map(fetchPROMs)), Promise.all(packs.map(fetchPack))]);
+        return Promise.all([Promise.all(systems.map(fetchPROMs)), Promise.all(distinctPacks(packs).map(fetchPack))]);
       }
 
       function createScreens(count) {
@@ -258,17 +261,16 @@
         speed.classList.toggle("slow", shown ? shown.belowRealTime : false);
       }
 
-      function start(url, text, files, texts, fetched) {
+      function start(url, text, fetched) {
         createScreens(labels.length);
         var screens = document.getElementById("roomScreens");
-        var failure = Module.startRoom(url, text, files, texts, screens.clientWidth, screens.clientHeight);
+        var failure = Module.startRoom(url, text, screens.clientWidth, screens.clientHeight);
         if (failure !== "") {
           showStatus("Not started: " + failure);
           return;
         }
-        machineRuns = Module.roomRuns();
         placeScreens();
-        startTheWorkers(url, text, files, texts, fetched);
+        startTheWorkers(url, text, fetched);
         listenToTheInput(screens);
         listenToTheMouseButtons(pressMouseButton, releaseMouseButton);
         new ResizeObserver(function() {
@@ -277,7 +279,7 @@
         }).observe(screens);
       }
 
-      function startTheWorkers(url, text, files, texts, fetched) {
+      function startTheWorkers(url, text, fetched) {
         var proms = fetched[0].reduce(function(all, system) { return all.concat(system); }, []);
         var lanes = Module.roomLanes();
         lanes.forEach(function(lane, index) {
@@ -286,7 +288,7 @@
           worker.onerror = function(event) { showStatus("Not started: " + event.message); };
           lane.forEach(function(machine) { workerOf[machine] = worker; });
           workers.push(worker);
-          worker.postMessage({ kind: "start", promFolder: PROM_FOLDER, url: url, text: text, files: files, texts: texts, lane: index, focused: Module.roomFocused(),
+          worker.postMessage({ kind: "start", promFolder: PROM_FOLDER, url: url, text: text, lane: index, focused: Module.roomFocused(),
                                proms: proms, packs: fetched[1] });
         });
       }
@@ -418,18 +420,15 @@
 
       function loadTheRoom(url) {
         Promise.all([fetchText(url, "room"), runtime.ready]).then(function(fetched) {
-          var text = fetched[0];
-          var plan = readRoom(url, text);
-          labels   = plan.labels;
+          var text    = fetched[0];
+          var plan    = readRoom(url, text);
+          labels      = plan.labels;
+          machineRuns = plan.runs.map(readable);
           document.getElementById("roomName").textContent = plan.name;
           showBackgroundOf(plan);
           Module.showMarkedText(document.getElementById("roomGuide"), plan.help);
-          var files = distinct(plan.runs);
-          showStatus("Fetching the runs, the PROMs and the packs ...");
-          return Promise.all(files.map(function(file) { return fetchText(RUN_FOLDER + file, "run"); })).then(function(texts) {
-            var runs = files.map(function(file, index) { return readRun(RUN_FOLDER + file, texts[index]); });
-            return fetchMachines(runs).then(function(machines) { start(url, text, files, texts, machines); });
-          });
+          showStatus("Fetching the PROMs and the packs ...");
+          return fetchMachines(machineRuns).then(function(machines) { start(url, text, machines); });
         }).catch(function(failure) { showStatus("Not started: " + failure.message); });
       }
 

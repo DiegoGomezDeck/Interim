@@ -1,6 +1,73 @@
-{"name": "Smalltalk-72, Smalltalk-76 and Smalltalk-80 (smalltalks)", "description": "Three Altos side by side, no cable between them: the Smalltalk-72 Animation System on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM",
- "backgroundImage": "restricted/backgrounds/byte-1981-08.jpg", "backgroundCredit": "BYTE, August 1981. Cover: Robert Tinney",
- "help": "Three Altos with no cable between them. Click or tap an Alto to work on it: the keyboard, the mouse, the sound and its run's help and commands go to that Alto, and Overview shows all three again. On the Alto I, answer the date with `12/18 1200` and Return, then `@a` and Return load the microcode and boot again, and `resume asmall.sv` and Return start the Smalltalk-72 Animation System. On the first Alto II XM, `resume xmsmall.boot` and Return start Smalltalk-76. On the second, with the 3K control RAM, `altost80 altost80feb8.im` and Return start Smalltalk-80.",
- "machines": [{"run": "animation", "label": "Alto I: Smalltalk-72 Animation System"},
-              {"run": "xmsmall", "label": "Alto II XM: Smalltalk-76"},
-              {"run": "st80-maststlk", "label": "Alto II XM: Smalltalk-80"}]}
+{
+  "name": "Smalltalk-72, Smalltalk-76 and Smalltalk-80 (smalltalks)",
+  "description": "Three Altos side by side, no cable between them: the Smalltalk-72 Animation System on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM",
+  "backgroundImage": "restricted/backgrounds/byte-1981-08.jpg",
+  "backgroundCredit": "BYTE, August 1981. Cover: Robert Tinney",
+  "help": "Three Altos with no cable between them. Click or tap an Alto to work on it: the keyboard, the mouse, the sound and its run's help and commands go to that Alto, and Overview shows all three again. On the Alto I, answer the date with `12/18 1200` and Return, then `@a` and Return load the microcode and boot again, and `resume asmall.sv` and Return start the Smalltalk-72 Animation System. On the first Alto II XM, `resume xmsmall.boot` and Return start Smalltalk-76. On the second, with the 3K control RAM, `altost80 altost80feb8.im` and Return start Smalltalk-80.",
+  "machines": [
+    {
+      "label": "Alto I: Smalltalk-72 Animation System",
+      "name": "Animation (animation)",
+      "description": "Smalltalk-72 Animation System, August 1975 (needs the Alto I: on the Alto II XM it stops once RAMLOAD has loaded its microcode)",
+      "help": "When the OS asks for the date, type `12/18 1200` and Return. At the Executive type `@a` and Return: it loads the NLRGCODE.MB microcode and boots again, about 13 s. Then type `resume asmall.sv` and Return and wait for Welcome to ANIMATION Smalltalk, about 7 s. In Smalltalk-72 Return only starts a new line: LF, the Down arrow key, runs it. Type `3+4` and press Down arrow: it answers 7. Esc closes an error window and stops a running program. Keys: Shift+2 types @, the turtle; Left arrow types ←, which a paste types as _; Shift+' types ☞, which a paste types as \". Turtle demos, each run with Down arrow: `for i to 4 (@ turn 90 go 100)` draws a square; `@ home erase` clears the screen; `for i to 120 (@ go i turn 89)` draws a square spiral; `to square size (:size. for i to 4 (@ go size turn 90))` defines square, then `for j to 12 (square 80. @ turn 30)` draws a rosette of squares (with j: square uses i); `\"joe _ turtle` makes a second turtle, joe, and `joe turn 45 go 80 turn 90 go 80` draws with it; `repeat (@ goto mx my)` makes the turtle follow the mouse until Esc. The text window at the bottom is mostly below the screen, and a long line typed into it loses keys when it scrolls: `\"disp _ dispframe 16 480 8 220 string 2000` opens one at the top, `disp clear` empties it and `show for` prints how for is defined. Kay's class box, whose instances each draw a square with a turtle of their own, pal: with the text window at the top and cleared, `to box : pal size (isnew?(\"pal _ turtle. \"size _ 50. SELF draw. !SELF) %draw?(for i to 4 (pal go size turn 90)) %undraw?(pal white. SELF draw. pal black) %turn?(SELF undraw. pal turn :. SELF draw) %grow?(SELF undraw. \"size _ size + :. SELF draw))` defines box; `\"joe _ box` makes a box, joe; `joe turn 30` and `joe grow 20` undraw it in white and draw it turned or bigger; `\"jill _ box` makes a second one; `for k to 10 (joe turn 20. jill turn 340)` turns both (with k: box uses i); `repeat (joe turn 11. jill turn 347)` turns them until Esc. Drawing takes seconds: type the next line when the prompt is back. The commands end each line with a backquote, Shift+LF, which runs it as Down arrow does. This disk has no music: the README's M - music is `@m` on the music demo disk, music.json.",
+      "commands": [
+        {"label": "Answer the date", "text": "12/18 1200"},
+        {"label": "Load the microcode and boot again", "text": "@a"},
+        {"label": "Start Animation Smalltalk", "text": "resume asmall.sv"},
+        {"label": "Add 3 and 4", "text": "3+4`"},
+        {"label": "Draw a square", "text": "for i to 4 (@ turn 90 go 100)`"},
+        {"label": "Clear the screen", "text": "@ home erase`"},
+        {"label": "Draw a square spiral", "text": "for i to 120 (@ go i turn 89)`"},
+        {"label": "Define square", "text": "to square size (:size. for i to 4 (@ go size turn 90))`"},
+        {"label": "Draw a rosette of squares", "text": "for j to 12 (square 80. @ turn 30)`"},
+        {"label": "Make a second turtle, joe", "text": "\"joe _ turtle`"},
+        {"label": "Draw with joe", "text": "joe turn 45 go 80 turn 90 go 80`"},
+        {"label": "Follow the mouse (Esc stops)", "text": "repeat (@ goto mx my)`"},
+        {"label": "Move the text window to the top", "text": "\"disp _ dispframe 16 480 8 220 string 2000`"},
+        {"label": "Show how for is defined", "text": "show for`"},
+        {"label": "Clear the text window", "text": "disp clear`"},
+        {"label": "Define the box class", "text": "to box : pal size (isnew?(\"pal _ turtle. \"size _ 50. SELF draw. !SELF) %draw?(for i to 4 (pal go size turn 90)) %undraw?(pal white. SELF draw. pal black) %turn?(SELF undraw. pal turn :. SELF draw) %grow?(SELF undraw. \"size _ size + :. SELF draw))`"},
+        {"label": "Make a box, joe", "text": "\"joe _ box`"},
+        {"label": "Turn joe", "text": "joe turn 30`"},
+        {"label": "Grow joe", "text": "joe grow 20`"},
+        {"label": "Make a second box, jill", "text": "\"jill _ box`"},
+        {"label": "Turn both boxes ten times", "text": "for k to 10 (joe turn 20. jill turn 340)`"},
+        {"label": "Turn both boxes (Esc stops)", "text": "repeat (joe turn 11. jill turn 347)`"}
+      ],
+      "screenshot": "screenshots/animation.png",
+      "system": "Alto I",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/animation.dsk",
+      "drive1": null
+    },
+    {
+      "label": "Alto II XM: Smalltalk-76",
+      "name": "Executive and Smalltalk-76, resume xmsmall.boot (xmsmall)",
+      "description": "Alto OS Executive with Smalltalk-76",
+      "help": "Type `resume xmsmall.boot` to start Smalltalk-76. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. Steve Jobs' demos at PARC in 1979 (Ingalls, The Evolution of Smalltalk, 2020): click RED in the empty bottom pane of the Classes window, type a demo and wait until all of it shows, select it with RED (ESC selects what was just typed), then hold YELLOW and choose doit. `Rectangle new fromuser comp.`: then press RED at a corner, drag and release, and the rectangle inverts; do it again a little offset to outline it. `ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'`: from then on every text selection shows outlined, not inverted, as after Ingalls' edit of compRect:. `ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'`: from then on hold RED in the right half of a scroll bar, a few pixels below its top, and every second or two the text climbs by those pixels, not by whole lines, as Ingalls' asFloat in scrollUp: did. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Smalltalk-76", "text": "resume xmsmall.boot"},
+        {"label": "Jobs demo 1: invert a rectangle", "text": "Rectangle new fromuser comp."},
+        {"label": "Jobs demo 2: outline text selections", "text": "ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'"},
+        {"label": "Jobs demo 3: scroll by the pixel (asFloat)", "text": "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"}
+      ],
+      "screenshot": "screenshots/xmsmall.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/xmsmall.dsk",
+      "drive1": null
+    },
+    {
+      "label": "Alto II XM: Smalltalk-80",
+      "name": "Smalltalk-80 (maststlk)",
+      "description": "Smalltalk-80 (needs the 3K control RAM)",
+      "help": "At the Executive type: `altost80 altost80feb8.im` · Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Smalltalk-80", "text": "altost80 altost80feb8.im"}
+      ],
+      "screenshot": "screenshots/st80-maststlk.png",
+      "controlRAM": "3K",
+      "drive0": "disks/diablo/good/maststlk.dsk",
+      "drive1": null
+    }
+  ]
+}

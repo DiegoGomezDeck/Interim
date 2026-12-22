@@ -80,14 +80,14 @@ assertEquals "warning: the run missing.json names disks/missing.dsk, which is no
    "bundle-runs.sh takes a blank Trident pack for no file"
 rm "${RUNS}/spruce.json"
 
-echo '{"name": "Two", "machines": [{"run": "games", "label": "Games"}, {"run": "missing", "label": "Missing"}]}' > "${ROOMS}/two.json"
+echo '{"name": "Two", "machines": [{"label": "Games", "drive0": "disks/games.dsk"}, {"label": "Blank", "drive0": null}]}' > "${ROOMS}/two.json"
 echo '["two.json"]' > "${ROOMS}/index.json"
 echo 'rooms' > "${ROOMS}/README"
 bundle || true
 assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png rooms/two.json runs/games.json runs/missing.json " "$(bundledFiles)" \
    "bundle-runs.sh bundles the room files too, not their index.json nor others, in rooms beside runs: a room's machines are runs, already bundled with their packs"
-echo '{"name": "Maze", "screenshot": "screenshots/maze.png", "machines": [{"run": "games", "label": "101"}]}' > "${ROOMS}/maze.json"
-echo '{"name": "Lost", "screenshot": "screenshots/lost.png", "machines": [{"run": "games", "label": "101"}]}' > "${ROOMS}/lost.json"
+echo '{"name": "Maze", "screenshot": "screenshots/maze.png", "machines": [{"drive0": "disks/games.dsk", "label": "101"}]}' > "${ROOMS}/maze.json"
+echo '{"name": "Lost", "screenshot": "screenshots/lost.png", "machines": [{"drive0": "disks/games.dsk", "label": "101"}]}' > "${ROOMS}/lost.json"
 echo 'maze png' > "${RESTRICTED}/screenshots/maze.png"
 bundle || true
 assertEquals "restricted/disks/games.dsk restricted/screenshots/games.png restricted/screenshots/maze.png rooms/lost.json rooms/maze.json rooms/two.json runs/games.json runs/missing.json " "$(bundledFiles)" \
@@ -126,8 +126,8 @@ assertEquals "warning: the run steve.json names restricted/backgrounds/steve.jpg
 rm "${RUNS}/steve.json"
 
 echo 'parc' > "${BACKGROUNDS}/parc.jpg"
-echo '{"name": "PARC", "backgroundImage": "backgrounds/parc.jpg", "machines": [{"run": "games", "label": "Games"}]}' > "${ROOMS}/parc.json"
-echo '{"name": "Steve", "backgroundImage": "restricted/backgrounds/steve.jpg", "machines": [{"run": "games", "label": "Games"}]}' > "${ROOMS}/steve.json"
+echo '{"name": "PARC", "backgroundImage": "backgrounds/parc.jpg", "machines": [{"drive0": "disks/games.dsk", "label": "Games"}]}' > "${ROOMS}/parc.json"
+echo '{"name": "Steve", "backgroundImage": "restricted/backgrounds/steve.jpg", "machines": [{"drive0": "disks/games.dsk", "label": "Games"}]}' > "${ROOMS}/steve.json"
 bundle || true
 assertEquals "backgrounds/parc.jpg restricted/disks/games.dsk restricted/screenshots/games.png rooms/parc.json rooms/steve.json runs/games.json runs/missing.json " "$(bundledFiles)" \
    "bundle-runs.sh bundles the backgroundImage a room names, as a run's"

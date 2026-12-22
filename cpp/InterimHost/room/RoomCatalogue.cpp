@@ -1,32 +1,33 @@
 #include "RoomCatalogue.hpp"
 
 #include "RoomJSON.hpp"
+#include "RunCatalogue.hpp"
 
 #include <exception>
 
 
-RoomCatalogue::RoomCatalogue(const RunFolder* folder, const RunCatalogue* runs) :
+RoomCatalogue::RoomCatalogue(const RunFolder* folder) :
   _files(),
   _rooms(),
   _problems()
 {
   try {
-    addAll(folder, runs);
+    addAll(folder);
   }
   catch (const std::exception& unlisted) {
     _problems.push_back(unlisted.what());
   }
 }
 
-void RoomCatalogue::addAll(const RunFolder* folder, const RunCatalogue* runs) {
+void RoomCatalogue::addAll(const RunFolder* folder) {
   for (const std::string& file : RunCatalogue::catalogueFiles(folder)) {
-    add(folder, file, runs);
+    add(folder, file);
   }
 }
 
-void RoomCatalogue::add(const RunFolder* folder, const std::string& file, const RunCatalogue* runs) {
+void RoomCatalogue::add(const RunFolder* folder, const std::string& file) {
   try {
-    _rooms.push_back(Room::of(RoomJSON::read(file, folder->text(file)), runs));
+    _rooms.push_back(RoomJSON::read(file, folder->text(file)));
     _files.push_back(file);
   }
   catch (const std::exception& refused) {

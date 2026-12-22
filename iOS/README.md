@@ -85,8 +85,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
    and `ACSOURCE.NEW` for the Alto I, from `resources/restricted/contralto2/`; the build fails when they are missing.
    Its "Bundle runs" phase runs `tools/bundle-runs.sh`, which bundles the run files of
    `Emscripten/InterimAppEmscripten/html/runs/`, the room files of `Emscripten/InterimAppEmscripten/html/rooms/`
-   (whose machines are those runs) and the packs and screenshots the runs name, and the screenshot a room names, from
-   `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
+   and the packs and screenshots both name from `resources/restricted/`, a Trident pack (`trident0` ... `trident7`) compressed with gzip
    under its own name, which `TridentPackFile` reads with zlib (`-lz`); the `backgroundImage` of each run and each room, from
    `Emscripten/InterimAppEmscripten/html/backgrounds/` or from `resources/restricted/`, goes at the path it says; it warns of each pack or image it lacks, and the list shows that run as
    unavailable (the app target turns user script sandboxing off for it, as the files it copies vary). None of them go
@@ -123,7 +122,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by `Ro
   thumbnail (`RoomView::captionOf`, 20 pt). Every screen but the focused one has a thin gray border (1 pt,
   `AltoScreenView`'s `borderLayer`).
 - The right panel of an Alto of a room shows first the room's name, description and help and the Alto's label, then
-  its run (`InfoText::of(room, machine)`); Type offers the commands the room gives the Alto, or else its run's.
+  its run (`InfoText::of(room, machine)`); Type offers the Alto's commands.
 - A tap on an Alto focuses it: big, the others as live thumbnails in a strip, along the right of a page wider than
   tall, along the bottom of any other. A tap on a thumbnail moves the focus there. The fingers, the iPad's pointer, the
   keyboard and the speaker follow the focused Alto (`TouchMouse` and `PointerMouse` follow its screen, `RoomFocus` gives

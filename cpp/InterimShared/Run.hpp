@@ -74,8 +74,6 @@ public:
 
   Run withPacks(const std::string& drive0, const std::string& drive1) const;
 
-  Run withHelpAndCommands(const std::string& help, const std::vector<RunCommand>& commands) const;
-
   bool featured() const;
 
   bool printsOnDover() const;

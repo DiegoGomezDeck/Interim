@@ -66,8 +66,8 @@ Each run and room tells in its help or description what to type.
 
 ## Rooms
 
-A room is a JSON file in `Emscripten/InterimAppEmscripten/html/rooms/` that names the run of each of its Altos. All of
-them run at once; a click or a tap on one gives it the keyboard, the mouse and the sound.
+A room is a JSON file in `Emscripten/InterimAppEmscripten/html/rooms/` that says all of each of its Altos, with the keys
+of a run file, so it needs no other file. All of them run at once; a click or a tap on one gives it the keyboard, the mouse and the sound.
 
 | Room | Altos | Cable |
 |---|---|---|

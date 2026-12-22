@@ -22,8 +22,6 @@ private:
 
   void add(const RunFolder* folder, const std::string& fileName);
 
-  int indexOfFile(const std::string& file) const;
-
 public:
   explicit RunCatalogue(const RunFolder* folder);
 
@@ -32,10 +30,6 @@ public:
   int size() const;
 
   const Run& run(int index) const;
-
-  bool hasFile(const std::string& file) const;
-
-  const Run& runOfFile(const std::string& file) const;
 
   const std::vector<std::string>& problems() const;
 

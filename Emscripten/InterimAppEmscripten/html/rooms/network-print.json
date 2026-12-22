@@ -1,5 +1,34 @@
-{"name": "An Alto prints over the network (network-print)", "description": "An Alto II with the diagnostics disk, station 101, and a print server with the Orbit board and a Dover laser printer, station 102, on the room's Ethernet cable: station 101 sends a memo, which the Dover prints",
- "help": "Station 101 sends a memo with Empress over the room's cable to the Spruce print server on station 102, whose Dover prints it. Click or tap an Alto to type on it. On station 102 type `Spruce Server` and Return; once it waits for files, on station 101 type `Empress 102'#/H SysGrp.memo` and Return. Empress sends the memo over the cable, Spruce spools it, and about a minute later the Dover prints 2 sheets: the memo and Spruce's break page, with the name of the file and the copies made.",
- "screenshot": "screenshots/network-print.png",
- "machines": [{"run": "diag", "label": "101: Empress, sends the memo", "hostAddress": "101"},
-              {"run": "spruce-print", "label": "102: Spruce print server and Dover", "hostAddress": "102"}]}
+{
+  "name": "An Alto prints over the network (network-print)",
+  "description": "An Alto II with the diagnostics disk, station 101, and a print server with the Orbit board and a Dover laser printer, station 102, on the room's Ethernet cable: station 101 sends a memo, which the Dover prints",
+  "help": "Station 101 sends a memo with Empress over the room's cable to the Spruce print server on station 102, whose Dover prints it. Click or tap an Alto to type on it. On station 102 type `Spruce Server` and Return; once it waits for files, on station 101 type `Empress 102'#/H SysGrp.memo` and Return. Empress sends the memo over the cable, Spruce spools it, and about a minute later the Dover prints 2 sheets: the memo and Spruce's break page, with the name of the file and the copies made.",
+  "screenshot": "screenshots/network-print.png",
+  "machines": [
+    {
+      "label": "101: Empress, sends the memo",
+      "name": "Diagnostics (diag)",
+      "description": "Alto diagnostics disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "screenshot": "screenshots/diag.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/diag.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Spruce print server and Dover",
+      "name": "Spruce prints align.press (spruce-print)",
+      "description": "Spruce print server on two Diablo packs, with the Orbit board and a Dover printer",
+      "help": "Type `Spruce print align.press` and Return at the Executive: Spruce prints the alignment cross and its break page, 2 sheets the Printer panel shows, to keep as PNG or PDF. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Print align.press", "text": "Spruce print align.press"}
+      ],
+      "screenshot": "screenshots/spruce-print.png",
+      "controlRAM": "1K",
+      "printer": "dover",
+      "drive0": "disks/diablo/good/spruce-server-1.dsk",
+      "drive1": "disks/diablo/good/spruce-server-2.dsk",
+      "hostAddress": "102"
+    }
+  ]
+}

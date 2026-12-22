@@ -10,11 +10,9 @@
 using emscripten::val;
 
 
-LauncherRooms_Emscripten::LauncherRooms_Emscripten(const val& roomFiles, const val& roomTexts, const val& runFiles, const val& runTexts) :
+LauncherRooms_Emscripten::LauncherRooms_Emscripten(const val& roomFiles, const val& roomTexts) :
   _roomFolder(folderOf(roomFiles, roomTexts)),
-  _runFolder(folderOf(runFiles, runTexts)),
-  _runs(&_runFolder),
-  _rooms(&_roomFolder, &_runs)
+  _rooms(&_roomFolder)
 {
 }
 

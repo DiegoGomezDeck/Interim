@@ -23,6 +23,8 @@ private:
 public:
   static emscripten::val of(const Run& run);
 
+  static emscripten::val inTheBrowser(const std::string& owner, const Run& run);
+
   static emscripten::val read(const std::string& file, const std::string& json);
 
 };

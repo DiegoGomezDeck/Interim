@@ -56,9 +56,9 @@ This folder is outside `cpp/`, so Babel never converts it.
     the pages' objects, `shown()` the catalogue indexes of the
     rows shown, featured or all, `toggle()`, `toggleTitle()` and `problems()`.
   - `LauncherRooms_Emscripten`: embind's `LauncherRooms`, the rooms of the launcher: a `RoomCatalogue`
-    (`cpp/InterimHost`) of the fetched room files over the fetched runs; `rooms()` as the launcher's objects (file,
-    name, description, the details `RoomText` gives: the number of Altos, then each label, and the screenshot of its
-    first Alto's run) and `problems()`.
+    (`cpp/InterimHost`) of the fetched room files; `rooms()` as the launcher's objects (file,
+    name, description, the details `RoomText` gives: the number of Altos, then each label, and the screenshot of the
+    room) and `problems()`.
   - `Credits_Emscripten`: embind's `credits`, the `introduction` and the `list` of `Credits` (`cpp/InterimHost`) as the
     launcher's objects (name, contribution and link).
   - `MarkedTextElement_Emscripten`: embind's `showMarkedText`, a run's description, help or command in an element of
@@ -88,9 +88,8 @@ This folder is outside `cpp/`, so Babel never converts it.
     `MachineTurns` stepped from the Worker's main loop, and the cycles and sound it posts to the page each frame); see
     "Rooms".
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`; for `room.html` `readRoom`, a room file read by `RoomJSON`
-  as its name, description, help, runs and labels, or its `problem`, `startRoom`, which shows the room with a `RoomView`
-  over a `RoomPage_Emscripten`, `roomLanes`, `roomRuns` (the run of each machine as the room gives it: a machine's
-  `help` and `commands` in the room instead of its run's), `roomFrames`, `roomCaptions` (the caption under each
+  as its name, description, help, runs (as `readRun` gives one) and labels, or its `problem`, `startRoom`, which shows the room with a `RoomView`
+  over a `RoomPage_Emscripten`, `roomLanes`, `roomFrames`, `roomCaptions` (the caption under each
   screen, `RoomView::captionOf`), `roomScreens` (where each canvas goes in its frame for the
   page's device pixel ratio, by `AntialiasedScaling`: whole device pixels for each Alto point when the frame is less
   than a tenth above them, the frame otherwise), `resizeRoom`, `tapRoom`, `showRoomOverview`, `roomFocused`
@@ -372,12 +371,20 @@ each with what it gave and its name linked to its site, in a tab of its own.
 
 ### Rooms
 
-A room is several Altos at once, each a run of `html/runs/` (`cpp/InterimShared`'s `Room`, read by `RoomJSON` from a
-file of `html/rooms/`). The launcher shows the rooms first, as cards over the runs' grid (`#rooms`), each with its
+A room is several Altos at once (`cpp/InterimShared`'s `Room`, read by `RoomJSON` from a file of `html/rooms/`). Each of
+its machines says all of its Alto with the keys of a run file, at least its `drive0`, and its `label`, so a room needs no
+other file; one that says a `hostAddress` is on the room's cable:
+
+```json
+{"label": "101", "hostAddress": "101", "system": "Alto II XM", "controlRAM": "1K", "drive0": "contralto2/Disks/diag.dsk"}
+```
+
+The launcher shows the rooms first, as cards over the runs' grid (`#rooms`), each with its
 name linked to `room.html?room=rooms/<file>`, its description and its details: its number of Altos and the label of
 each, in the room's order. Its thumbnail is the room's `screenshot`, a path in `restricted/` as a run's (for example
-`screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto's run, as on iOS
-(`Room::screenshot`), when `screenshots.json` lists it as saved, and "No screenshot" otherwise, as a run's. A room whose file is wrong, or names a run the launcher does not have, is left out and its
+`screenshots/network-maze-war.png`), or, when the room says none, the screenshot of its first Alto, as on iOS
+(`Room::screenshot`), when `screenshots.json` lists it as saved, and "No screenshot" otherwise, as a run's.
+A room whose file is wrong is left out and its
 problem shown under the grid, as a run's.
 
 ```
@@ -438,7 +445,7 @@ type at emulated Altos with no screen what an operator of 1984 typed. TFU certif
 system on it; then, from another Alto's Chat, the user System enrols Alan and Adele and starts the mail, name and time
 servers. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes.
 
-`room.html` fetches the room, the runs of its machines, the PROMs of every kind of Alto in it and their packs, and
+`room.html` fetches the room, the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView` (`cpp/InterimHost`):
 
 - A room of two or more starts in the overview (`OverviewLayout`): every Alto the same size, none focused, so no Alto
@@ -454,7 +461,7 @@ starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView
   `html/run-commands.js`, which `alto.html`'s Commands panel uses too), whose button Type, enabled once every Worker
   has started, types the chosen one on the focused Alto only, through its Worker, as a paste, and gives `#roomScreens`
   the keyboard back; the bar under the masthead its description and its help, folded under Help. The overview offers
-  no run. A machine that gives `help` or `commands` in the room file offers those instead of its run's.
+  no run.
 - The bar under the masthead shows the room's own `help`, folded under Room help, in the overview and with an Alto
   focused.
 - Each Alto shows the `label` the room file gives it as a caption right under its screen, in every view
@@ -484,7 +491,7 @@ thread before), `smalltalks.json` 1.00× for each of the three (0.67× before). 
 has cores falls below real time again, each Alto on its own, and its masthead shows it in red.
 
 - The page (`main.cpp`'s `startRoom`, a `RoomPage_Emscripten`) keeps the `RoomView`, the room's `lanes()` and the
-  speaker; it runs no Alto. For each lane it starts a `room-worker.js` and posts it the room, its runs, the lane's
+  speaker; it runs no Alto. For each lane it starts a `room-worker.js` and posts it the room, the lane's
   index, the focused Alto, the PROMs and the packs, copied into the Worker's own MEMFS.
 - Each Worker loads its own `InterimAppEmscripten.js` and wasm instance (the same files, cached) and starts its lane
   (`startLane`, a `LaneWorker_Emscripten`): an `InterimMachine_Emscripten` for each machine of the lane, stepped

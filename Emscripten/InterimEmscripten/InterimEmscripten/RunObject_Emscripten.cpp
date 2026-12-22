@@ -13,15 +13,18 @@ const std::string RunObject_Emscripten::NO_UDP = ": a browser has no UDP, so the
 
 val RunObject_Emscripten::read(const std::string& file, const std::string& json) {
   try {
-    const Run run = RunJSON::read(file, json);
-    if (run.isOnUDPCable()) {
-      return problem("the run " + file + " says ethernet \"" + run.ethernet() + "\"" + NO_UDP);
-    }
-    return of(run);
+    return inTheBrowser("the run " + file, RunJSON::read(file, json));
   }
   catch (const std::exception& unreadable) {
     return problem(unreadable.what());
   }
+}
+
+val RunObject_Emscripten::inTheBrowser(const std::string& owner, const Run& run) {
+  if (run.isOnUDPCable()) {
+    return problem(owner + " says ethernet \"" + run.ethernet() + "\"" + NO_UDP);
+  }
+  return of(run);
 }
 
 val RunObject_Emscripten::of(const Run& run) {

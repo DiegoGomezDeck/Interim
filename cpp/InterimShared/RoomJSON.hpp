@@ -1,9 +1,10 @@
 #ifndef RoomJSON_hpp
 #define RoomJSON_hpp
 
+#include "Background.hpp"
 #include "FlatJSONObject.hpp"
-#include "PlannedMachine.hpp"
-#include "RoomPlan.hpp"
+#include "Room.hpp"
+#include "RoomMachine.hpp"
 
 #include <string>
 #include <vector>
@@ -13,34 +14,28 @@ class RoomJSON {
 private:
   static const std::string NONE;
   static const std::string MACHINES;
-  static const std::string RUN;
   static const std::string LABEL;
   static const std::string HOST_ADDRESS;
-  static const std::string HELP;
   static const std::string LIST_OF_MACHINES;
 
   static FlatJSONObject objectOf(const std::string& file, const std::string& json);
 
-  static std::vector<PlannedMachine> machines(const std::string& file, const FlatJSONObject& room);
+  static std::vector<RoomMachine> machines(const std::string& file, const FlatJSONObject& room);
 
   static bool hasNoMachine(const FlatJSONObject& room);
 
-  static PlannedMachine machine(const std::string& file, const FlatJSONObject& machine, int index);
+  static RoomMachine machine(const std::string& file, const FlatJSONObject& machine, int index, const Background& background);
 
-  static PlannedMachine placed(const std::string& file, const FlatJSONObject& machine, int index);
+  static std::string runFile(const std::string& file, int index);
 
-  static PlannedMachine withHelp(const PlannedMachine& planned, const std::string& file, const FlatJSONObject& machine, int index);
+  static void refuseSharedHostAddresses(const std::string& file, const std::vector<RoomMachine>& machines);
 
-  static PlannedMachine withCommands(const PlannedMachine& planned, const std::string& file, const FlatJSONObject& machine, int index);
-
-  static bool isText(const FlatJSONObject& object, const std::string& key);
-
-  static std::string machineOf(int index);
-
-  static int hostAddress(const std::string& file, const FlatJSONObject& machine, int index);
+  static bool shareAHostAddress(const RoomMachine& one, const RoomMachine& other);
 
 public:
-  static RoomPlan read(const std::string& file, const std::string& json);
+  static Room read(const std::string& file, const std::string& json);
+
+  static std::string nameOfMachine(const std::string& file, int index);
 
 };
 

@@ -2,7 +2,6 @@
 #define RoomCatalogue_hpp
 
 #include "Room.hpp"
-#include "RunCatalogue.hpp"
 #include "RunFolder.hpp"
 
 #include <string>
@@ -15,12 +14,12 @@ private:
   std::vector<Room>        _rooms;
   std::vector<std::string> _problems;
 
-  void addAll(const RunFolder* folder, const RunCatalogue* runs);
+  void addAll(const RunFolder* folder);
 
-  void add(const RunFolder* folder, const std::string& file, const RunCatalogue* runs);
+  void add(const RunFolder* folder, const std::string& file);
 
 public:
-  RoomCatalogue(const RunFolder* folder, const RunCatalogue* runs);
+  explicit RoomCatalogue(const RunFolder* folder);
 
   int size() const;
 

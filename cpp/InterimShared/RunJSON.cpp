@@ -43,7 +43,7 @@ Run RunJSON::runOf(const std::string& owner, const std::string& file, const Flat
              run.textOr("drive1", NONE),
              flag(owner, run, "featured"),
              printsOnDover(owner, run),
-             RunCommandsJSON::read(owner, NONE, run),
+             RunCommandsJSON::read(owner, run),
              tridents(owner, run),
              BackgroundJSON::read(owner, run));
 }

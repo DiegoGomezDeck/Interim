@@ -13,7 +13,7 @@ function start(message) {
   Module.FS.mkdirTree(message.promFolder);
   message.proms.forEach(function(prom) { writeFile(message.promFolder + "/" + prom.name, prom.buffer); });
   message.packs.forEach(function(pack) { writeFile(pack.path, pack.buffer); });
-  var failure = Module.startLane(message.promFolder, message.url, message.text, message.files, message.texts, message.lane, message.focused);
+  var failure = Module.startLane(message.promFolder, message.url, message.text, message.lane, message.focused);
   postMessage(failure === "" ? { kind: "started" } : { kind: "failure", text: failure });
 }
 

@@ -151,8 +151,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   do their work with the room locked. Their tests that start threads are in `cpp/InterimTests/src/host/threads/`,
   which the web's wasm, with no threads, leaves out.
 - Room lists (`room/`): `RoomCatalogue` reads the room files of a `RunFolder` (sorted and filtered as
-  `RunCatalogue::catalogueFiles` lists run files), each a `RoomJSON` resolved over a `RunCatalogue` by `Room::of`, and
-  leaves out, saying why, a room either refuses; the web launcher and the iOS app's list show its rooms before the
+  `RunCatalogue::catalogueFiles` lists run files), each with `RoomJSON`, and leaves
+  out, saying why, a room it refuses; the web launcher and the iOS app's list show its rooms before the
   runs. `RoomText` gives a room's details as a list shows them: its number of Altos (`altos`), then each label in the
   room's order. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
   restricted resources, as `Run` says it of one run.

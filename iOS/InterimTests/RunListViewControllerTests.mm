@@ -15,14 +15,13 @@ static const char* const GAMES                  = "{\"name\": \"Games\", \"descr
 static const char* const SMALLTALK_80           = "{\"name\": \"Smalltalk-80\", \"controlRAM\": \"3K\", \"drive0\": \"disks/maststlk.dsk\"}";
 static const char* const BROKEN                 = "{\"name\": ";
 static const char* const SMALLTALK_76           = "{\"name\": \"Smalltalk-76\", \"featured\": true, \"drive0\": \"disks/xmsmall.dsk\"}";
-static const char* const MUSIC                  = "{\"name\": \"Music\", \"system\": \"Alto I\", \"drive0\": \"disks/music.dsk\"}";
-static const char* const MUSIC_AND_GAMES        = "{\"name\": \"Music and games\", \"description\": \"Side by side\", \"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}, {\"run\": \"games\", \"label\": \"Alto II\"}]}";
-static const char* const GAMES_TWICE            = "{\"name\": \"Games twice\", \"machines\": [{\"run\": \"games\", \"label\": \"One\"}, {\"run\": \"games\", \"label\": \"Two\"}]}";
+static const char* const MUSIC_AND_GAMES        = "{\"name\": \"Music and games\", \"description\": \"Side by side\", \"machines\": [{\"label\": \"Alto I\", \"system\": \"Alto I\", \"drive0\": \"disks/music.dsk\"}, {\"label\": \"Alto II\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
+static const char* const GAMES_TWICE            = "{\"name\": \"Games twice\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}, {\"label\": \"Two\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const char* const GREEN                  = "{\"name\": \"Green\", \"backgroundColor\": \"#24483e\", \"drive0\": null}";
 static const char* const PAPER                  = "{\"name\": \"Paper\", \"backgroundColor\": \"#f3ead2\", \"drive0\": null}";
-static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"run\": \"games\", \"label\": \"One\"}]}";
-static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"run\": \"nope\", \"label\": \"Nope\"}]}";
-static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"run\": \"games\", \"label\": \"101\"}]}";
+static const char* const PAPER_ROOM             = "{\"name\": \"Paper room\", \"backgroundColor\": \"#f3ead2\", \"machines\": [{\"label\": \"One\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
+static const char* const NOWHERE                = "{\"name\": \"Nowhere\", \"machines\": [{\"label\": \"Nope\"}]}";
+static const char* const MAZE                   = "{\"name\": \"Maze\", \"screenshot\": \"screenshots/maze.png\", \"machines\": [{\"label\": \"101\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"disks/games.dsk\"}]}";
 static const CGSize      THUMBNAIL_SIZE         = {160, 120};
 static const CGSize      COMPACT_THUMBNAIL_SIZE = {96, 72};
 static const CGSize      SCREENSHOT             = {4, 3};
@@ -83,13 +82,12 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 
 - (void)listTheFolder {
   _catalogue  = std::make_unique<RunCatalogue>(&_folder);
-  _rooms      = std::make_unique<RoomCatalogue>(&_roomFolder, _catalogue.get());
+  _rooms      = std::make_unique<RoomCatalogue>(&_roomFolder);
   _controller = [[RunListViewController alloc] initWithCatalogue:_catalogue.get() rooms:_rooms.get() restricted:_restricted files:&_files delegate:_delegate];
   [_controller loadViewIfNeeded];
 }
 
 - (void)listTheFolderWithRooms {
-  _folder.add("music.json", MUSIC);
   _roomFolder.add("music-games.json", MUSIC_AND_GAMES);
   _roomFolder.add("games-twice.json", GAMES_TWICE);
   _roomFolder.add("nowhere.json", NOWHERE);
@@ -367,7 +365,7 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
 - (void)testTellsWhyItLeavesOutTheRoomsItCannotRead {
   [self listTheFolderWithRooms];
   XCTAssertEqualObjects([_controller tableView:_controller.tableView titleForFooterInSection:0],
-                        @"the room nowhere.json says machine 1's run \"nope\": it names a run, and there is no run nope.json");
+                        @"machine 1 of the room nowhere.json has no drive0: it names the pack of drive 0, or null");
 }
 
 @end

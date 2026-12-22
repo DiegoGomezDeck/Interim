@@ -1,5 +1,42 @@
-{"name": "Smalltalk-76 fetches a picture from another Alto (network-smalltalk-ftp)", "description": "Two Alto IIs on the room's Ethernet cable: Smalltalk-76 on station 101 and an FTP server on station 102, whose disk has the picture elf.pic, which Smalltalk fetches over the cable and shows",
- "help": "Smalltalk-76 on station 101 fetches the picture elf.pic from the FTP server on station 102 over the room's cable and shows it. Click or tap an Alto to type on it. On station 102 type `Ftp` and Return. On station 101 type `resume xmsmall.boot` and Return; in Smalltalk click RED twice in the big pane of the Classes window and type Return, `FtpDirectory new server: '102''#'; open;` and Return, `retrieve: 'elf.pic';` and Return, `closeThen: 'Resume xmsmall.boot'.` ESC selects what you typed; hold YELLOW and choose doit. Smalltalk saves itself and leaves, Ftp fetches the picture over the cable, which station 102 notes, and Smalltalk comes back, about a minute later. Click RED in the same pane, type `BitRect new filin: 'elf'; show.` and ESC, and choose doit again: about a minute later the elf, once on the disk of station 102, shows on station 101.",
- "screenshot": "screenshots/network-smalltalk-ftp.png",
- "machines": [{"run": "xmst76", "label": "101: Smalltalk-76", "hostAddress": "101"},
-              {"run": "st76", "label": "102: FTP server, with the picture", "hostAddress": "102"}]}
+{
+  "name": "Smalltalk-76 fetches a picture from another Alto (network-smalltalk-ftp)",
+  "description": "Two Alto IIs on the room's Ethernet cable: Smalltalk-76 on station 101 and an FTP server on station 102, whose disk has the picture elf.pic, which Smalltalk fetches over the cable and shows",
+  "help": "Smalltalk-76 on station 101 fetches the picture elf.pic from the FTP server on station 102 over the room's cable and shows it. Click or tap an Alto to type on it. On station 102 type `Ftp` and Return. On station 101 type `resume xmsmall.boot` and Return; in Smalltalk click RED twice in the big pane of the Classes window and type Return, `FtpDirectory new server: '102''#'; open;` and Return, `retrieve: 'elf.pic';` and Return, `closeThen: 'Resume xmsmall.boot'.` ESC selects what you typed; hold YELLOW and choose doit. Smalltalk saves itself and leaves, Ftp fetches the picture over the cable, which station 102 notes, and Smalltalk comes back, about a minute later. Click RED in the same pane, type `BitRect new filin: 'elf'; show.` and ESC, and choose doit again: about a minute later the elf, once on the disk of station 102, shows on station 101.",
+  "screenshot": "screenshots/network-smalltalk-ftp.png",
+  "machines": [
+    {
+      "label": "101: Smalltalk-76",
+      "name": "Smalltalk-76 on a Diablo 44, resume xmsmall.boot (xmst76)",
+      "description": "Smalltalk-76 with Bravo and BCPL on a Diablo 44 pack",
+      "help": "Type `resume xmsmall.boot` to start Smalltalk-76. Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Smalltalk-76", "text": "resume xmsmall.boot"}
+      ],
+      "screenshot": "screenshots/xmst76.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/xmst76.dsk44",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: FTP server, with the picture",
+      "name": "Smalltalk-76, resume release.boot (st76)",
+      "description": "Smalltalk-76 files and Executive",
+      "help": "Type `resume release.boot` to start Smalltalk-76. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. Steve Jobs' third demo at PARC in 1979 (Ingalls, The Evolution of Smalltalk, 2020): click RED twice in the bottom pane of the Classes window, type `ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'` and wait until all of it shows, press ESC to select it, then hold YELLOW and choose doit. Then rest the mouse on `version`, the last message of the rightmost list, click it and wait for its long text, and hold RED in the right half of the scroll bar left of that text, a few pixels below its top: each step the text climbs by those pixels, not by whole lines as before the change, when it stays still or jumps a line. The disk has five pictures: type one of these in the bottom pane of the Classes window as above, wait until all of it shows, press ESC, then hold YELLOW and choose doit, and the picture shows at the top left of the screen, over the windows: `BitRect new filin: 'actionpic'; show.` and `BitRect new filin: 'toolpic'; show.` are the menus of the paint editor of Smalltalk-76, `BitRect new filin: 'balloon'; show.` a balloon over a town, `BitRect new filin: 'defaultpic'; show.` a gray box and `BitRect new filin: 'elf'; show.` an elf with a lute. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Smalltalk-76", "text": "resume release.boot"},
+        {"label": "Jobs demo 3: scroll by the pixel (asFloat)", "text": "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"},
+        {"label": "Picture: actionpic, the actions of the paint editor", "text": "BitRect new filin: 'actionpic'; show."},
+        {"label": "Picture: balloon", "text": "BitRect new filin: 'balloon'; show."},
+        {"label": "Picture: defaultpic, a gray box", "text": "BitRect new filin: 'defaultpic'; show."},
+        {"label": "Picture: elf", "text": "BitRect new filin: 'elf'; show."},
+        {"label": "Picture: toolpic, the tools of the paint editor", "text": "BitRect new filin: 'toolpic'; show."}
+      ],
+      "screenshot": "screenshots/st76.png",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/st76.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

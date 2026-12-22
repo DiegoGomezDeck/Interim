@@ -1,1 +1,12 @@
-{"machines": [{"run": "trident-blank", "label": "Ivy: IFS.dsk and a blank T-300", "hostAddress": "3"}]}
+{
+  "machines": [
+    {
+      "label": "Ivy: IFS.dsk and a blank T-300",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/IFS.dsk",
+      "drive1": null,
+      "trident0": "blank T-300",
+      "hostAddress": "3"
+    }
+  ]
+}

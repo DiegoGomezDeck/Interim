@@ -8,7 +8,6 @@
 
 #include "Room.hpp"
 #include "RoomJSON.hpp"
-#include "RunCatalogue.hpp"
 #include "Background.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
@@ -59,15 +58,11 @@ static Run printerRun() {
 }
 
 static Room musicAndXmsmallRoom() {
-  const RunFolderFiles folder(InterimBundle::runFolder());
-  const RunCatalogue   catalogue(&folder);
-  return Room::of(RoomJSON::read("music-xmsmall.json", RunFolderFiles(InterimBundle::roomFolder()).text("music-xmsmall.json")), &catalogue);
+  return RoomJSON::read("music-xmsmall.json", RunFolderFiles(InterimBundle::roomFolder()).text("music-xmsmall.json"));
 }
 
 static Room twoStationsRoom() {
-  const RunFolderFiles folder(InterimBundle::runFolder());
-  const RunCatalogue   catalogue(&folder);
-  return Room::of(RoomJSON::read("two-stations.json", RunFolderFiles(InterimBundle::roomFolder()).text("two-stations.json")), &catalogue);
+  return RoomJSON::read("two-stations.json", RunFolderFiles(InterimBundle::roomFolder()).text("two-stations.json"));
 }
 
 static PagePoint middleOf(const PageRect& frame) {
@@ -442,8 +437,8 @@ static void untilTheMainQueueIsDrained() {
 
 - (void)testKnowsTheRunOfEachAltoOfTheRoomForTheCommandsTypeOffers {
   SteppedInterim_iOS interim(musicAndXmsmallRoom());
-  XCTAssertEqual(interim.machine(0)->run().file(), std::string("music.json"));
-  XCTAssertEqual(interim.machine(1)->run().file(), std::string("xmsmall.json"));
+  XCTAssertEqual(interim.machine(0)->run().drive0(), std::string("contralto2/Disks/music.dsk"));
+  XCTAssertEqual(interim.machine(1)->run().drive0(), std::string("contralto2/Disks/xmsmall.dsk"));
 }
 
 - (void)testOffersEachAltoOfTheTwoStationsTheCommandsItsRoomGivesIt {

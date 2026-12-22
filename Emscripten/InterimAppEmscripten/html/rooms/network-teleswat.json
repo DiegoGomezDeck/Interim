@@ -1,5 +1,42 @@
-{"name": "One Alto debugs another over the cable (network-teleswat)", "description": "Two Alto IIs with the non-programmers' disk on the room's Ethernet cable, stations 101 and 102, with Swat, the Alto's debugger, on both: Swat on station 101 debugs station 102 over the cable",
- "help": "Swat, the Alto's debugger, on station 101 debugs station 102 over the room's cable: it reads its registers and lets it go on. Click or tap an Alto to type on it. On station 102 type a few words and no Return. On both stations hold Ctrl and the left Shift and press SWAT, the F3 key, to stop the Executive in Swat. On station 102 type ESC, ESC and Ctrl-Y: This Swat is being remotely controlled. On station 101 type Ctrl-Z, then `[102#]` and Return: its lower window shows the registers and the stack of station 102, fetched over the cable. An address in octal and Ctrl-O shows a word of its memory. Ctrl-P, and `y` to confirm, lets station 102 go on, back at its Executive with your words.",
- "screenshot": "screenshots/network-teleswat.png",
- "machines": [{"run": "nonprog", "label": "101: Swat, the debugger", "hostAddress": "101"},
-              {"run": "nonprog", "label": "102: Swat, remotely controlled", "hostAddress": "102"}]}
+{
+  "name": "One Alto debugs another over the cable (network-teleswat)",
+  "description": "Two Alto IIs with the non-programmers' disk on the room's Ethernet cable, stations 101 and 102, with Swat, the Alto's debugger, on both: Swat on station 101 debugs station 102 over the cable",
+  "help": "Swat, the Alto's debugger, on station 101 debugs station 102 over the room's cable: it reads its registers and lets it go on. Click or tap an Alto to type on it. On station 102 type a few words and no Return. On both stations hold Ctrl and the left Shift and press SWAT, the F3 key, to stop the Executive in Swat. On station 102 type ESC, ESC and Ctrl-Y: This Swat is being remotely controlled. On station 101 type Ctrl-Z, then `[102#]` and Return: its lower window shows the registers and the stack of station 102, fetched over the cable. An address in octal and Ctrl-O shows a word of its memory. Ctrl-P, and `y` to confirm, lets station 102 go on, back at its Executive with your words.",
+  "screenshot": "screenshots/network-teleswat.png",
+  "machines": [
+    {
+      "label": "101: Swat, the debugger",
+      "name": "Non-programmers' disk (nonprog)",
+      "description": "Non-programmer disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Other programs: `CHAT` is a Telnet client: with no network it answers that no name lookup server responded and asks whom to connect to; `DRAW` draws lines and curves; `Laurel` is the mail client: it shows its windows within about a minute and a half and asks you to log in, and needs a mail server on its Ethernet cable, as the room network-mail has; `MARKUP` edits bitmap illustrations: it asks for the file to edit. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Chat", "text": "CHAT"},
+        {"label": "Draw", "text": "DRAW"},
+        {"label": "Laurel", "text": "Laurel"},
+        {"label": "Markup", "text": "MARKUP"}
+      ],
+      "screenshot": "screenshots/nonprog.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/nonprog.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    },
+    {
+      "label": "102: Swat, remotely controlled",
+      "name": "Non-programmers' disk (nonprog)",
+      "description": "Non-programmer disk",
+      "help": "Type `Bravo` to start Bravo. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. In the text RED selects a character, YELLOW a word, and BLUE extends the selection. Bravo's commands are one typed letter: `i` (Insert) types before the selection until ESC, `d` (Delete) deletes it, `p` (Put) saves the document and `g` (Get) opens one, each on the file name typed then ESC, and `q` (Quit) then Return goes back to the Executive. Other programs: `CHAT` is a Telnet client: with no network it answers that no name lookup server responded and asks whom to connect to; `DRAW` draws lines and curves; `Laurel` is the mail client: it shows its windows within about a minute and a half and asks you to log in, and needs a mail server on its Ethernet cable, as the room network-mail has; `MARKUP` edits bitmap illustrations: it asks for the file to edit. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Chat", "text": "CHAT"},
+        {"label": "Draw", "text": "DRAW"},
+        {"label": "Laurel", "text": "Laurel"},
+        {"label": "Markup", "text": "MARKUP"}
+      ],
+      "screenshot": "screenshots/nonprog.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/nonprog.dsk",
+      "drive1": null,
+      "hostAddress": "102"
+    }
+  ]
+}

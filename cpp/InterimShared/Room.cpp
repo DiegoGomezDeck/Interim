@@ -1,11 +1,7 @@
 #include "Room.hpp"
 
-#include "HostAddress.hpp"
-#include "JSONFileName.hpp"
 #include "RestrictedPath.hpp"
 #include "SharedConversions.hpp"
-
-#include <stdexcept>
 
 
 const std::string Room::NONE = "";
@@ -14,7 +10,7 @@ Room::Room(const std::string& name, const std::string& description, const std::s
   _name(name),
   _description(description),
   _help(help),
-  _screenshot(screenshot),
+  _screenshot(screenshotOf(screenshot, machines)),
   _machines(machines),
   _lanes(lanesOf(machines))
 {
@@ -36,43 +32,11 @@ std::vector<RoomMachine> Room::oneMachineOn(const Run& run) {
   return machines;
 }
 
-Room Room::of(const RoomPlan& plan, const RunCatalogue* catalogue) {
-  refuseSharedHostAddresses(plan);
-  std::vector<RoomMachine> machines;
-  for (int index = 0; index < plan.size(); index++) {
-    machines.push_back(machineOf(plan, index, catalogue));
-  }
-  return Room(plan.name(), plan.description(), plan.help(), screenshotOf(plan, machines), machines);
-}
-
-std::string Room::screenshotOf(const RoomPlan& plan, const std::vector<RoomMachine>& machines) {
-  if (!plan.screenshot().empty()) {
-    return plan.screenshot();
+std::string Room::screenshotOf(const std::string& screenshot, const std::vector<RoomMachine>& machines) {
+  if (!screenshot.empty()) {
+    return screenshot;
   }
   return machines.at(SharedConversions::toIndex(0)).run().screenshot();
-}
-
-void Room::refuseSharedHostAddresses(const RoomPlan& plan) {
-  for (int index = 0; index < plan.size(); index++) {
-    for (int earlier = 0; earlier < index; earlier++) {
-      if (shareAHostAddress(plan.machine(earlier), plan.machine(index))) {
-        throw std::invalid_argument("the room " + plan.file() + " says machine " + std::to_string(index + 1) + "'s hostAddress \"" + HostAddress::textOf(plan.machine(index).hostAddress()) + "\", which machine " + std::to_string(earlier + 1) + " has: each Alto on the room's cable has a host address of its own");
-      }
-    }
-  }
-}
-
-bool Room::shareAHostAddress(const PlannedMachine& one, const PlannedMachine& other) {
-  return one.hasHostAddress() && other.hasHostAddress() && one.hostAddress() == other.hostAddress();
-}
-
-RoomMachine Room::machineOf(const RoomPlan& plan, int index, const RunCatalogue* catalogue) {
-  const PlannedMachine& planned = plan.machine(index);
-  const std::string     file    = JSONFileName::fileOf(planned.run());
-  if (!catalogue->hasFile(file)) {
-    throw std::invalid_argument("the room " + plan.file() + " says machine " + std::to_string(index + 1) + "'s run \"" + planned.run() + "\": it names a run, and there is no run " + file);
-  }
-  return RoomMachine(planned.label(), planned.runAsPlanned(catalogue->runOfFile(file)).onBackground(plan.background()), planned.hasHostAddress());
 }
 
 std::vector<RoomLane> Room::lanesOf(const std::vector<RoomMachine>& machines) {

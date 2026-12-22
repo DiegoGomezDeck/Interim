@@ -3,7 +3,7 @@
 #include "BackgroundJSON.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
-#include "RunCommandsJSON.hpp"
+#include "RunJSON.hpp"
 #include "SharedConversions.hpp"
 
 #include <stdexcept>
@@ -11,21 +11,19 @@
 
 const std::string RoomJSON::NONE             = "";
 const std::string RoomJSON::MACHINES         = "machines";
-const std::string RoomJSON::RUN              = "run";
 const std::string RoomJSON::LABEL            = "label";
 const std::string RoomJSON::HOST_ADDRESS     = "hostAddress";
-const std::string RoomJSON::HELP             = "help";
-const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each with a run and a label";
+const std::string RoomJSON::LIST_OF_MACHINES = "it is a list of machines, each a label and a run";
 
-RoomPlan RoomJSON::read(const std::string& file, const std::string& json) {
-  const FlatJSONObject room = objectOf(file, json);
-  return RoomPlan(file,
-                  room.textOr("name", JSONFileName::nameOf(file)),
-                  room.textOr("description", NONE),
-                  room.textOr("help", NONE),
-                  room.textOr("screenshot", NONE),
-                  machines(file, room),
-                  BackgroundJSON::read("the room " + file, room));
+Room RoomJSON::read(const std::string& file, const std::string& json) {
+  const FlatJSONObject           room   = objectOf(file, json);
+  const std::vector<RoomMachine> placed = machines(file, room);
+  refuseSharedHostAddresses(file, placed);
+  return Room(room.textOr("name", JSONFileName::nameOf(file)),
+              room.textOr("description", NONE),
+              room.textOr("help", NONE),
+              room.textOr("screenshot", NONE),
+              placed);
 }
 
 FlatJSONObject RoomJSON::objectOf(const std::string& file, const std::string& json) {
@@ -37,17 +35,18 @@ FlatJSONObject RoomJSON::objectOf(const std::string& file, const std::string& js
   }
 }
 
-std::vector<PlannedMachine> RoomJSON::machines(const std::string& file, const FlatJSONObject& room) {
+std::vector<RoomMachine> RoomJSON::machines(const std::string& file, const FlatJSONObject& room) {
   if (hasNoMachine(room)) {
     throw std::invalid_argument("the room " + file + " has no " + MACHINES + ": " + LIST_OF_MACHINES);
   }
   if (!room.isList(MACHINES)) {
     throw std::invalid_argument("the room " + file + " says " + MACHINES + " " + room.said(MACHINES) + ": " + LIST_OF_MACHINES);
   }
-  const std::vector<FlatJSONObject>& listed = room.list(MACHINES);
-  std::vector<PlannedMachine>        machines;
+  const Background                   background = BackgroundJSON::read("the room " + file, room);
+  const std::vector<FlatJSONObject>& listed     = room.list(MACHINES);
+  std::vector<RoomMachine>           machines;
   for (int index = 0; index < SharedConversions::toInt(listed.size()); index++) {
-    machines.push_back(machine(file, listed[SharedConversions::toIndex(index)], index));
+    machines.push_back(machine(file, listed[SharedConversions::toIndex(index)], index, background));
   }
   return machines;
 }
@@ -56,48 +55,33 @@ bool RoomJSON::hasNoMachine(const FlatJSONObject& room) {
   return !room.has(MACHINES) || (room.isList(MACHINES) && room.list(MACHINES).empty());
 }
 
-PlannedMachine RoomJSON::machine(const std::string& file, const FlatJSONObject& machine, int index) {
-  if (!machine.hasText(RUN) || !machine.hasText(LABEL)) {
-    throw std::invalid_argument("the room " + file + " has " + machineOf(index) + " without a run or a label: a machine has both, as strings");
+RoomMachine RoomJSON::machine(const std::string& file, const FlatJSONObject& machine, int index, const Background& background) {
+  const std::string name = nameOfMachine(file, index);
+  if (!machine.hasText(LABEL)) {
+    throw std::invalid_argument(name + " has no " + LABEL + ": it is the text the machine shows");
   }
-  return withCommands(withHelp(placed(file, machine, index), file, machine, index), file, machine, index);
+  return RoomMachine(machine.text(LABEL), RunJSON::runOf(name, runFile(file, index), machine).onBackground(background), machine.has(HOST_ADDRESS));
 }
 
-PlannedMachine RoomJSON::placed(const std::string& file, const FlatJSONObject& machine, int index) {
-  if (!machine.has(HOST_ADDRESS)) {
-    return PlannedMachine(machine.text(RUN), machine.text(LABEL));
-  }
-  return PlannedMachine(machine.text(RUN), machine.text(LABEL), hostAddress(file, machine, index));
+std::string RoomJSON::nameOfMachine(const std::string& file, int index) {
+  return "machine " + std::to_string(index + 1) + " of the room " + file;
 }
 
-PlannedMachine RoomJSON::withHelp(const PlannedMachine& planned, const std::string& file, const FlatJSONObject& machine, int index) {
-  if (!machine.has(HELP)) {
-    return PlannedMachine(planned);
-  }
-  if (!isText(machine, HELP)) {
-    throw std::invalid_argument("the room " + file + " says " + machineOf(index) + "'s " + HELP + " " + machine.said(HELP) + ": it is a text, as a run's help");
-  }
-  return planned.withHelp(machine.text(HELP));
+std::string RoomJSON::runFile(const std::string& file, int index) {
+  return JSONFileName::fileOf(JSONFileName::nameOf(file) + "-" + std::to_string(index + 1));
 }
 
-PlannedMachine RoomJSON::withCommands(const PlannedMachine& planned, const std::string& file, const FlatJSONObject& machine, int index) {
-  if (!RunCommandsJSON::areIn(machine)) {
-    return PlannedMachine(planned);
+void RoomJSON::refuseSharedHostAddresses(const std::string& file, const std::vector<RoomMachine>& machines) {
+  for (int index = 0; index < SharedConversions::toInt(machines.size()); index++) {
+    const RoomMachine& machine = machines[SharedConversions::toIndex(index)];
+    for (int earlier = 0; earlier < index; earlier++) {
+      if (shareAHostAddress(machines[SharedConversions::toIndex(earlier)], machine)) {
+        throw std::invalid_argument(nameOfMachine(file, index) + " says " + HOST_ADDRESS + " \"" + HostAddress::textOf(machine.run().hostAddress()) + "\", which machine " + std::to_string(earlier + 1) + " has: each Alto on the room's cable has a host address of its own");
+      }
+    }
   }
-  return planned.withCommands(RunCommandsJSON::read("the room " + file, machineOf(index) + "'s ", machine));
 }
 
-bool RoomJSON::isText(const FlatJSONObject& object, const std::string& key) {
-  return !object.isNull(key) && !object.isBoolean(key) && !object.isList(key);
-}
-
-std::string RoomJSON::machineOf(int index) {
-  return "machine " + std::to_string(index + 1);
-}
-
-int RoomJSON::hostAddress(const std::string& file, const FlatJSONObject& machine, int index) {
-  if (!machine.hasText(HOST_ADDRESS) || !HostAddress::isHostAddress(machine.text(HOST_ADDRESS))) {
-    throw std::invalid_argument("the room " + file + " says machine " + std::to_string(index + 1) + "'s " + HOST_ADDRESS + " " + HostAddress::complaintAbout(machine.said(HOST_ADDRESS)));
-  }
-  return HostAddress::of(machine.text(HOST_ADDRESS));
+bool RoomJSON::shareAHostAddress(const RoomMachine& one, const RoomMachine& other) {
+  return one.isOnTheRoomCable() && other.isOnTheRoomCable() && one.run().hostAddress() == other.run().hostAddress();
 }

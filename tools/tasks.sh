@@ -9,7 +9,6 @@ BROWNIELIBS_HOME="${BROWNIELIBS_HOME:-$(cd "${ROOT}/.." && pwd)/brownielibs}"
 WASM_BUILD="${WASM_BUILD:-${ROOT}/build/InterimEmscripten}"
 VERIFIED_TREES="${INTERIM_VERIFIED_TREES:-${HOME}/.cache/interim/verified-trees}"
 RESOURCES="${INTERIM_RESOURCES:-${ROOT}/resources}"
-WEB_RUNS="${ROOT}/Emscripten/InterimAppEmscripten/html/runs"
 IVY_PACK="${ROOT}/tools/ivy-pack"
 EMSDK_IMAGE="emscripten/emsdk:6.0.12"
 EMSDK_CACHE_VOLUME="emsdk-cache-${EMSDK_IMAGE##*:}"
@@ -195,7 +194,7 @@ buildIvyPack() {
 }
 
 operateIvyRoom() {
-   "${TOOLS_BUILD}/room-operator" "${RESOURCES}/restricted" "${WEB_RUNS}" "${IVY_PACK}/$1.room.json" "${IVY_PACK}/$1.operator"
+   "${TOOLS_BUILD}/room-operator" "${RESOURCES}/restricted" "${IVY_PACK}/$1.room.json" "${IVY_PACK}/$1.operator"
 }
 
 convertToJava() {

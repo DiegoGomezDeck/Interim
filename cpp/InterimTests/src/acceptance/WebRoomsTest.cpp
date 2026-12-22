@@ -4,7 +4,6 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
-#include "RunCatalogue.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
 
@@ -19,28 +18,28 @@ static std::filesystem::path webFolder() {
   return std::filesystem::path(__FILE__).parent_path() / ".." / ".." / ".." / ".." / "Emscripten" / "InterimAppEmscripten" / "html";
 }
 
-TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM side by side, each a run of the web's catalogue (rooms plan, decision D1)") {
+TEST_CASE("The web's first room puts the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM side by side (rooms plan, decision D1)") {
   const Room room = WebRooms::room("music-xmsmall.json");
   REQUIRE(room.size() == 2);
   CHECK(room.machine(0).label() == "Alto I: Smalltalk-72 Music System");
-  CHECK(room.machine(0).run().file() == "music.json");
+  CHECK(room.machine(0).run().drive0() == "contralto2/Disks/music.dsk");
   CHECK(room.machine(0).run().systemName() == "Alto I");
   CHECK(room.machine(1).label() == "Alto II XM: Smalltalk-76");
-  CHECK(room.machine(1).run().file() == "xmsmall.json");
+  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/xmsmall.dsk");
   CHECK(room.machine(1).run().systemName() == "Alto II XM");
 }
 
-TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side, each a run of the web's catalogue (rooms plan, decision D1)") {
+TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-76 on an Alto II XM and Smalltalk-80 on an Alto II XM with the 3K control RAM side by side (rooms plan, decision D1)") {
   const Room room = WebRooms::room("smalltalks.json");
   REQUIRE(room.size() == 3);
   CHECK(room.machine(0).label() == "Alto I: Smalltalk-72 Animation System");
-  CHECK(room.machine(0).run().file() == "animation.json");
+  CHECK(room.machine(0).run().drive0() == "contralto2/Disks/animation.dsk");
   CHECK(room.machine(0).run().systemName() == "Alto I");
   CHECK(room.machine(1).label() == "Alto II XM: Smalltalk-76");
-  CHECK(room.machine(1).run().file() == "xmsmall.json");
+  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/xmsmall.dsk");
   CHECK(room.machine(1).run().systemName() == "Alto II XM");
   CHECK(room.machine(2).label() == "Alto II XM: Smalltalk-80");
-  CHECK(room.machine(2).run().file() == "st80-maststlk.json");
+  CHECK(room.machine(2).run().drive0() == "disks/diablo/good/maststlk.dsk");
   CHECK(room.machine(2).run().systemName() == "Alto II XM");
   CHECK(room.machine(2).run().controlRAM() == "3K");
 }
@@ -50,10 +49,10 @@ TEST_CASE("The web's time-server room puts the Mesa Alto Gateway, with the 3K co
   REQUIRE(room.size() == 2);
   REQUIRE(room.lanes().size() == 1);
   CHECK(room.lanes()[0].isOnTheRoomCable());
-  CHECK(room.machine(0).run().file() == "gateway.json");
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway.dsk44");
   CHECK(room.machine(0).run().controlRAM() == "3K");
   CHECK(room.machine(0).run().hostAddress() == 1);
-  CHECK(room.machine(1).run().file() == "diag.json");
+  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/diag.dsk");
   CHECK(room.machine(1).run().hostAddress() == 0101);
 }
 
@@ -62,11 +61,11 @@ TEST_CASE("The web's network-names room puts the Mesa Alto Gateway, the host 1 o
   REQUIRE(room.size() == 3);
   REQUIRE(room.lanes().size() == 1);
   CHECK(room.lanes()[0].isOnTheRoomCable());
-  CHECK(room.machine(0).run().file() == "gateway.json");
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway.dsk44");
   CHECK(room.machine(0).run().hostAddress() == 1);
-  CHECK(room.machine(1).run().file() == "diag.json");
+  CHECK(room.machine(1).run().drive0() == "contralto2/Disks/diag.dsk");
   CHECK(room.machine(1).run().hostAddress() == 0101);
-  CHECK(room.machine(2).run().file() == "diag.json");
+  CHECK(room.machine(2).run().drive0() == "contralto2/Disks/diag.dsk");
   CHECK(room.machine(2).run().hostAddress() == 0102);
 }
 
@@ -75,36 +74,32 @@ TEST_CASE("The web's network-mail room puts the Mesa Alto Gateway, the IFS file 
   REQUIRE(room.size() == 4);
   REQUIRE(room.lanes().size() == 1);
   CHECK(room.lanes()[0].isOnTheRoomCable());
-  CHECK(room.machine(0).run().file() == "gateway.json");
+  CHECK(room.machine(0).run().drive0() == "disks/diablo/good/gateway.dsk44");
   CHECK(room.machine(0).run().hostAddress() == 1);
-  CHECK(room.machine(1).run().file() == "ivy.json");
+  CHECK(room.machine(1).run().drive0() == "disks/diablo/good/IFS.dsk");
   CHECK(room.machine(1).run().hostAddress() == 3);
-  CHECK(room.machine(2).run().file() == "nonprog.json");
+  CHECK(room.machine(2).run().drive0() == "contralto2/Disks/nonprog.dsk");
   CHECK(room.machine(2).run().hostAddress() == 0101);
-  CHECK(room.machine(3).run().file() == "nonprog.json");
+  CHECK(room.machine(3).run().drive0() == "contralto2/Disks/nonprog.dsk");
   CHECK(room.machine(3).run().hostAddress() == 0102);
 }
 
-TEST_CASE("Every web room is a room file whose machines are runs of the web's catalogue") {
-  const RunFolderFiles           runFolder((webFolder() / "runs").string());
-  const RunCatalogue             catalogue(&runFolder);
+TEST_CASE("Every web room is a room file that RoomJSON reads") {
   const RunFolderFiles           roomFolder((webFolder() / "rooms").string());
   const std::vector<std::string> fileNames = roomFolder.fileNames();
   REQUIRE(fileNames.size() > 0);
   for (size_t index = 0; index < fileNames.size(); index++) {
     INFO(fileNames[index]);
-    CHECK(Room::of(RoomJSON::read(fileNames[index], roomFolder.text(fileNames[index])), &catalogue).size() > 0);
+    CHECK(RoomJSON::read(fileNames[index], roomFolder.text(fileNames[index])).size() > 0);
   }
 }
 
 TEST_CASE("Every web room says in its help what to do with it") {
-  const RunFolderFiles           runFolder((webFolder() / "runs").string());
-  const RunCatalogue             catalogue(&runFolder);
   const RunFolderFiles           roomFolder((webFolder() / "rooms").string());
   const std::vector<std::string> fileNames = roomFolder.fileNames();
   for (size_t index = 0; index < fileNames.size(); index++) {
     INFO(fileNames[index]);
-    CHECK_FALSE(Room::of(RoomJSON::read(fileNames[index], roomFolder.text(fileNames[index])), &catalogue).help().empty());
+    CHECK_FALSE(RoomJSON::read(fileNames[index], roomFolder.text(fileNames[index])).help().empty());
   }
 }
 
@@ -117,10 +112,7 @@ static std::vector<std::string> typedBy(const RoomMachine& machine) {
 }
 
 TEST_CASE("The web's two-stations room labels each station with its host address first, and gives station 101 the steps of its FTP demo as commands, in their order, and station 102 Ftp (rooms/two-stations.json; c-room-cable demo)") {
-  const RunFolderFiles runFolder((webFolder() / "runs").string());
-  const RunCatalogue   catalogue(&runFolder);
-  const RunFolderFiles roomFolder((webFolder() / "rooms").string());
-  const Room           room = Room::of(RoomJSON::read("two-stations.json", roomFolder.text("two-stations.json")), &catalogue);
+  const Room room = WebRooms::room("two-stations.json");
   REQUIRE(room.size() == 2);
   for (int station = 0; station < room.size(); station++) {
     INFO(room.machine(station).label());

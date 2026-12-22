@@ -227,9 +227,8 @@
         toggle.textContent = runs.toggleTitle();
       }
 
-      function showRooms(rooms, fetched, saved) {
-        var runFiles  = fetched.map(function(run) { return run.file.substring(RUN_FOLDER.length); });
-        var catalogue = new Module.LauncherRooms(rooms.map(function(room) { return room.file; }), rooms.map(function(room) { return room.text; }), runFiles, fetched.map(function(run) { return run.text; }));
+      function showRooms(rooms, saved) {
+        var catalogue = new Module.LauncherRooms(rooms.map(function(room) { return room.file; }), rooms.map(function(room) { return room.text; }));
         var list      = document.getElementById("rooms");
         list.replaceChildren.apply(list, catalogue.rooms().map(function(room) { return roomCard(room, saved); }));
         return catalogue.problems();
@@ -243,7 +242,7 @@
           showSelection(runs, cards);
         });
         showSelection(runs, cards);
-        document.getElementById("runsStatus").textContent = runs.problems().concat(showRooms(rooms, fetched, saved)).join("\n");
+        document.getElementById("runsStatus").textContent = runs.problems().concat(showRooms(rooms, saved)).join("\n");
       }
 
       function creditItem(credit) {

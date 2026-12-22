@@ -1,4 +1,39 @@
-{"name": "Alto I Music and Alto II Smalltalk-76 (music-xmsmall)", "description": "Two Altos side by side, no cable between them: the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM",
- "help": "Two Altos with no cable between them. Click or tap an Alto to work on it: the keyboard, the mouse, the sound and its run's help and commands go to that Alto, and Overview shows both again. On the Alto I, answer the date with `12/18 1200` and Return, then `@hh` and Return load the FM microcode and boot again, and `resume hh.sv2` and Return start the Smalltalk-72 Music System: `hh p` and LF, the Down arrow key, play. On the Alto II XM, `resume xmsmall.boot` and Return start Smalltalk-76.",
- "machines": [{"run": "music", "label": "Alto I: Smalltalk-72 Music System"},
-              {"run": "xmsmall", "label": "Alto II XM: Smalltalk-76"}]}
+{
+  "name": "Alto I Music and Alto II Smalltalk-76 (music-xmsmall)",
+  "description": "Two Altos side by side, no cable between them: the Smalltalk-72 Music System on an Alto I and Smalltalk-76 on an Alto II XM",
+  "help": "Two Altos with no cable between them. Click or tap an Alto to work on it: the keyboard, the mouse, the sound and its run's help and commands go to that Alto, and Overview shows both again. On the Alto I, answer the date with `12/18 1200` and Return, then `@hh` and Return load the FM microcode and boot again, and `resume hh.sv2` and Return start the Smalltalk-72 Music System: `hh p` and LF, the Down arrow key, play. On the Alto II XM, `resume xmsmall.boot` and Return start Smalltalk-76.",
+  "machines": [
+    {
+      "label": "Alto I: Smalltalk-72 Music System",
+      "name": "Smalltalk-72 Music System (music)",
+      "description": "Smalltalk-72 Music System, FM synthesis in microcode (needs the Alto I: it does not play on the Alto II XM)",
+      "help": "When the OS asks for the date, type `12/18 1200` and Return. At the Executive type `@hh` and Return: it loads the FM microcode and boots again, about 20 s. Then type `resume hh.sv2` and Return and wait for Smalltalk-72, about 35 s. Type `hh p` and press LF, the Down arrow key, to play.",
+      "commands": [
+        {"label": "Answer the date", "text": "12/18 1200"},
+        {"label": "Load the FM microcode and boot again", "text": "@hh"},
+        {"label": "Start Smalltalk-72", "text": "resume hh.sv2"}
+      ],
+      "screenshot": "screenshots/music.png",
+      "system": "Alto I",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/music.dsk",
+      "drive1": null
+    },
+    {
+      "label": "Alto II XM: Smalltalk-76",
+      "name": "Executive and Smalltalk-76, resume xmsmall.boot (xmsmall)",
+      "description": "Alto OS Executive with Smalltalk-76",
+      "help": "Type `resume xmsmall.boot` to start Smalltalk-76. Mouse: left RED, middle or Option+click (Alt+click) YELLOW, right BLUE. Steve Jobs' demos at PARC in 1979 (Ingalls, The Evolution of Smalltalk, 2020): click RED in the empty bottom pane of the Classes window, type a demo and wait until all of it shows, select it with RED (ESC selects what was just typed), then hold YELLOW and choose doit. `Rectangle new fromuser comp.`: then press RED at a corner, drag and release, and the rectangle inverts; do it again a little offset to outline it. `ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'`: from then on every text selection shows outlined, not inverted, as after Ingalls' edit of compRect:. `ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'`: from then on hold RED in the right half of a scroll bar, a few pixels below its top, and every second or two the text climbs by those pixels, not by whole lines, as Ingalls' asFloat in scrollUp: did. Executive: `?` lists the files and, as `Name.~`, its own commands; type a program name to run it; ESC completes a name, `?` after part of one lists the matches; `Type file`, `Copy new _ old`, `Rename old new`, `Delete file`.",
+      "commands": [
+        {"label": "Start Smalltalk-76", "text": "resume xmsmall.boot"},
+        {"label": "Jobs demo 1: invert a rectangle", "text": "Rectangle new fromuser comp."},
+        {"label": "Jobs demo 2: outline text selections", "text": "ParagraphEditor understands: 'complementfrom: a to: b [super complementfrom: a to: b. super complementfrom: (a origin+2 rect: a corner+2) to: (b origin+2 rect: b corner+2)]'"},
+        {"label": "Jobs demo 3: scroll by the pixel (asFloat)", "text": "ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'"}
+      ],
+      "screenshot": "screenshots/xmsmall.png",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/xmsmall.dsk",
+      "drive1": null
+    }
+  ]
+}

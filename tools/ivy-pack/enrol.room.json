@@ -1,2 +1,19 @@
-{"machines": [{"run": "ivy", "label": "Ivy", "hostAddress": "3"},
-              {"run": "nonprog", "label": "The operator, with Chat", "hostAddress": "101"}]}
+{
+  "machines": [
+    {
+      "label": "Ivy",
+      "controlRAM": "1K",
+      "drive0": "disks/diablo/good/IFS.dsk",
+      "drive1": null,
+      "trident0": "disks/trident/ivy.dsk300",
+      "hostAddress": "3"
+    },
+    {
+      "label": "The operator, with Chat",
+      "controlRAM": "1K",
+      "drive0": "contralto2/Disks/nonprog.dsk",
+      "drive1": null,
+      "hostAddress": "101"
+    }
+  ]
+}
