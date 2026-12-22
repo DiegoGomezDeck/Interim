@@ -902,13 +902,11 @@ void RoomChecks::testRoomPageGoesAStopWithEachPinchOnTheTrackpad(Report& report)
   const auto pinch    = [&room](double delta) {
     const JSON box = room.screenBoxes()[1];
     room.page().waitForTimeout(TRACKPAD_REST_MILLIS);
-    for (int step = 0; step < 4; step++) {
-      room.page().pinchOnTheTrackpad(box["x"].asNumber() + box["width"].asNumber() / 2, box["y"].asNumber() + box["height"].asNumber() / 2, delta);
-    }
+    room.page().pinchOnTheTrackpad(box["x"].asNumber() + box["width"].asNumber() / 2, box["y"].asNumber() + box["height"].asNumber() / 2, delta);
     return room.page().evaluate("() => ({ focused: Module.roomFocused(), alone: Module.roomPlacement().alone, width: document.getElementById('altoScreen1').getBoundingClientRect().width, scale: visualViewport.scale, ratio: devicePixelRatio })");
   };
   JSON shown = JSON::array({});
-  for (const double delta : { -10.0, -10.0, -10.0, 10.0, 10.0, 10.0 }) {
+  for (const double delta : { -20.0, -20.0, -20.0, 20.0, 20.0, 20.0 }) {
     shown.add(pinch(delta));
   }
   const JSON after  = room.screenBoxes();
