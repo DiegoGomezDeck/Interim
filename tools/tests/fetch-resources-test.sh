@@ -3,6 +3,7 @@
 set -euo pipefail
 
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${TESTS_HOME}/assertions.sh"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
 FAKE_BIN="${SANDBOX}/bin"
@@ -14,7 +15,6 @@ RESTRICTED="${SANDBOX}/resources/.cache/next/restricted"
 REPLACED="${SANDBOX}/resources/.cache/replaced"
 DOWNLOADS="${SANDBOX}/resources/.cache/downloads"
 MANIFEST="${SANDBOX}/resources/MANIFEST.sha256"
-FAILURES=0
 
 trap 'rm -rf "${SANDBOX}"' EXIT
 
@@ -351,56 +351,9 @@ installPinnedRepository() {
    git -C "${repository}" rev-parse HEAD
 }
 
-report() {
-   local passed="$1" test="$2" detail="$3"
-   if [ "${passed}" == "yes" ]; then
-      echo "ok: ${test}"
-   else
-      echo "FAILED: ${test}"
-      echo "   ${detail}"
-      FAILURES=$((FAILURES + 1))
-   fi
-}
-
-assertEquals() {
-   local actual="$1" expected="$2" test="$3"
-   if [ "${actual}" == "${expected}" ]; then
-      report yes "${test}" ""
-   else
-      report no "${test}" "expected \"${expected}\", got \"${actual}\""
-   fi
-}
-
-assertFails() {
-   local status="$1" test="$2"
-   if [ "${status}" -ne 0 ]; then
-      report yes "${test}" ""
-   else
-      report no "${test}" "expected a failure, got status 0"
-   fi
-}
-
-assertMissing() {
-   local file="$1" test="$2"
-   if [ ! -e "${file}" ]; then
-      report yes "${test}" ""
-   else
-      report no "${test}" "expected no ${file}"
-   fi
-}
-
-assertContains() {
-   local text="$1" expected="$2" test="$3"
-   if grep -qxF -- "${expected}" <<< "${text}"; then
-      report yes "${test}" ""
-   else
-      report no "${test}" "expected the line \"${expected}\" in: ${text}"
-   fi
-}
-
 assertPlaced() {
    local path="$1" url="$2" test="$3"
-   assertEquals "$(cat "${RESTRICTED}/${path}" 2>&1)" "document at ${url}" "${test}"
+   assertEquals "document at ${url}" "$(cat "${RESTRICTED}/${path}" 2>&1)" "${test}"
 }
 
 documentUrl() {
@@ -431,13 +384,13 @@ https://archive.org/download/bitsavers_xeroxaltoA_3443752/AltoHWRef.part1.pdf bi
 https://archive.org/download/bitsavers_xeroxaltoA_3589290/AltoHWRef.part2.pdf bitsavers/manuals/AltoHWRef.part2.pdf 8398a88f3cfe6228e18ef4b11614d78ba4a47eac"
 EXPECTED_URLS="$(cut -d ' ' -f 1 <<< "${EXPECTED_DOCUMENTS}" | LC_ALL=C sort)"
 
-assertEquals "$(cat "${ROOT}/tools/bitsavers-documents")" "${EXPECTED_DOCUMENTS}" "tools/bitsavers-documents pins the sha1 that archive.org gives for each document"
+assertEquals "${EXPECTED_DOCUMENTS}" "$(cat "${ROOT}/tools/bitsavers-documents")" "tools/bitsavers-documents pins the sha1 that archive.org gives for each document"
 
 installRecordingCurl
 installSandboxedScript
 
 runPlaceBitsaversDocuments > /dev/null
-assertEquals "$(downloadedUrls)" "${EXPECTED_URLS}" "place_bitsavers_documents downloads the pinned schematics and Hardware Manuals from the archive.org mirror of bitsavers"
+assertEquals "${EXPECTED_URLS}" "$(downloadedUrls)" "place_bitsavers_documents downloads the pinned schematics and Hardware Manuals from the archive.org mirror of bitsavers"
 assertContains "$(cat "${RECORDED_DOWNLOADS}")" "$(documentUrl 216389H_Disk_Control_May78.pdf) -f -s -S -L --retry 3 --retry-delay 5" "place_bitsavers_documents fails on HTTP errors, follows redirects and retries"
 while read -r url path sha1; do
    assertPlaced "${path}" "${url}" "place_bitsavers_documents places $(basename "${path}") in restricted/$(dirname "${path}")"
@@ -445,7 +398,7 @@ done <<< "${EXPECTED_DOCUMENTS}"
 
 rm -rf "${RESTRICTED}"
 runPlaceBitsaversDocuments > /dev/null
-assertEquals "$(downloadedUrls)" "" "place_bitsavers_documents does not download again the documents it already downloaded"
+assertEquals "" "$(downloadedUrls)" "place_bitsavers_documents does not download again the documents it already downloaded"
 assertPlaced "bitsavers/schematics/AltoIIMaintSchem_1978.pdf" "$(documentUrl AltoIIMaintSchem_1978.pdf)" "place_bitsavers_documents places the documents it already downloaded"
 
 FAILING_URL="$(documentUrl 216389H_Disk_Control_May78.pdf)"
@@ -476,7 +429,7 @@ assertContains "$(cat "${MANIFEST}" 2>&1)" "${MAINTENANCE_SCHEMATICS_DIGEST}  re
 
 STATUS=0
 runMainWithoutMirrors > /dev/null 2>&1 || STATUS=$?
-assertEquals "${STATUS}" "0" "fetch-resources verifies the bitsavers documents it recorded"
+assertEquals "0" "${STATUS}" "fetch-resources verifies the bitsavers documents it recorded"
 
 echo "a different scan" > "${DOWNLOADS}/bitsavers/schematics/AltoIIMaintSchem_1978.pdf"
 STATUS=0
@@ -489,28 +442,28 @@ https://raw.githubusercontent.com/jdersch/Contralto2/158729572672b2c39f45021a352
 GITHUB_DISK_URLS="$(cut -d ' ' -f 1 <<< "${EXPECTED_GITHUB_DISKS}" | LC_ALL=C sort)"
 XMST76_URL="$(grep -F " xmst76.dsk44 " <<< "${EXPECTED_GITHUB_DISKS}" | cut -d ' ' -f 1)"
 
-assertEquals "$(cat "${ROOT}/tools/github-disks" 2>&1)" "${EXPECTED_GITHUB_DISKS}" "tools/github-disks pins each disk deleted from a GitHub repository to a commit and a sha256"
+assertEquals "${EXPECTED_GITHUB_DISKS}" "$(cat "${ROOT}/tools/github-disks" 2>&1)" "tools/github-disks pins each disk deleted from a GitHub repository to a commit and a sha256"
 
 rm -rf "${RESTRICTED}"
 runPlaceGitHubDisks > /dev/null 2>&1 || true
-assertEquals "$(downloadedUrls)" "${GITHUB_DISK_URLS}" "place_github_disks downloads the pinned disks from GitHub"
+assertEquals "${GITHUB_DISK_URLS}" "$(downloadedUrls)" "place_github_disks downloads the pinned disks from GitHub"
 while read -r url name sha256; do
-   assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/${name}" 2>&1)" "document at ${url}" "place_github_disks places ${name} with the good Diablo disks"
+   assertEquals "document at ${url}" "$(cat "${RESTRICTED}/disks/diablo/good/${name}" 2>&1)" "place_github_disks places ${name} with the good Diablo disks"
 done <<< "${EXPECTED_GITHUB_DISKS}"
 
 rm -rf "${RESTRICTED}"
 runPlaceDisksWithoutMirrors > /dev/null 2>&1 || true
-assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/xmst76.dsk44" 2>&1)" "document at ${XMST76_URL}" "place_disks places the GitHub disks"
+assertEquals "document at ${XMST76_URL}" "$(cat "${RESTRICTED}/disks/diablo/good/xmst76.dsk44" 2>&1)" "place_disks places the GitHub disks"
 
 mkdir -p "${SANDBOX}/disks-to-place"
 echo "a Diablo 44 disk" > "${SANDBOX}/disks-to-place/Mesa5-DP0.dsk44"
 runPlaceDisksFrom "${SANDBOX}/disks-to-place" > /dev/null 2>&1 || true
-assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/Mesa5-DP0.dsk44" 2>&1)" "a Diablo 44 disk" "place_disks_from places the Diablo 44 disks of a directory too"
+assertEquals "a Diablo 44 disk" "$(cat "${RESTRICTED}/disks/diablo/good/Mesa5-DP0.dsk44" 2>&1)" "place_disks_from places the Diablo 44 disks of a directory too"
 
 mkdir -p "${SANDBOX}/diablo-31-disks"
 echo "a Diablo 31 disk" > "${SANDBOX}/diablo-31-disks/only.dsk"
-assertEquals "$(set -e; runPlaceDisksFrom "${SANDBOX}/diablo-31-disks" > /dev/null 2>&1; echo continues)" "continues" "place_disks_from lets the script continue after a directory with no Diablo 44 disks"
-assertEquals "$(cat "${RESTRICTED}/disks/diablo/good/only.dsk" 2>&1)" "a Diablo 31 disk" "place_disks_from places the disks of a directory with no Diablo 44 disks"
+assertEquals "continues" "$(set -e; runPlaceDisksFrom "${SANDBOX}/diablo-31-disks" > /dev/null 2>&1; echo continues)" "place_disks_from lets the script continue after a directory with no Diablo 44 disks"
+assertEquals "a Diablo 31 disk" "$(cat "${RESTRICTED}/disks/diablo/good/only.dsk" 2>&1)" "place_disks_from places the disks of a directory with no Diablo 44 disks"
 
 CACHE="${SANDBOX}/resources/.cache"
 assertContains "$(cat "${SANDBOX}/placed-from" 2>&1)" "${CACHE}/converted-disks good chm" "place_disks places the disks converted from CHM copydisks with the good Diablo disks"
@@ -524,7 +477,7 @@ Indigo/BasicDisks/IFS.BFS!3 IFS.dsk edc867a3442927baa23add347795526aab1593a94c6b
 Indigo/IFS/BoggsIFSScavDisk.copydisk!1 BoggsIFSScavDisk.dsk 9e62f5af36d3019169995d69078530ad75e2da8a2aedaae4c40b7957a4fbcd07
 _cd8_/grapevine/onedisklily.bfs!1 OneDiskLily.dsk 3cb201aab69b012d5b774909dcc37acf114b6e66c66652e312a7fa8ae90e7d30"
 
-assertEquals "$(cat "${ROOT}/tools/chm-copydisks" 2>&1)" "${EXPECTED_COPYDISKS}" "tools/chm-copydisks pins the sha256 of each Diablo disk that par converts from a CHM copydisk"
+assertEquals "${EXPECTED_COPYDISKS}" "$(cat "${ROOT}/tools/chm-copydisks" 2>&1)" "tools/chm-copydisks pins the sha256 of each Diablo disk that par converts from a CHM copydisk"
 
 installRecordingCompiler
 rm -f "${SANDBOX}/fetched-repositories" "${SANDBOX}/compilations"
@@ -534,37 +487,37 @@ printf '    dg.num_disks = 1;\n    dg.num_cylinders = 203;\n    dg.num_heads = 2
 printf '    increment_serial_number(fs);\n    time(&finfo.created);\n    finfo.written = finfo.created;\n' > "${PALO}/fs/file.c"
 printf 'int fs_format(void);\n' > "${PALO}/fs/disk.c"
 runBuildPar > /dev/null 2>&1 || true
-assertEquals "$(cat "${SANDBOX}/fetched-repositories" 2>&1)" "https://github.com/hsnaves/palo.git 5998a08186660786566d16b57f386d90083012d9 ${CACHE}/palo" "build_par fetches palo at a pinned commit"
-assertEquals "$(cat "${SANDBOX}/compilations" 2>&1)" "-O2 -I${PALO} -o ${CACHE}/par ${PALO}/par.c ${CACHE}/par-fs/disk.c ${CACHE}/par-fs/file.c ${PALO}/common/utils.c
+assertEquals "https://github.com/hsnaves/palo.git 5998a08186660786566d16b57f386d90083012d9 ${CACHE}/palo" "$(cat "${SANDBOX}/fetched-repositories" 2>&1)" "build_par fetches palo at a pinned commit"
+assertEquals "-O2 -I${PALO} -o ${CACHE}/par ${PALO}/par.c ${CACHE}/par-fs/disk.c ${CACHE}/par-fs/file.c ${PALO}/common/utils.c
 -O2 -I${PALO} -o ${CACHE}/par-diablo44 ${CACHE}/par-diablo44.c ${CACHE}/par-fs/disk.c ${CACHE}/par-fs/file.c ${PALO}/common/utils.c
--O2 -I${PALO} -o ${CACHE}/par-14-sectors ${CACHE}/par-14-sectors.c ${CACHE}/par-fs/disk.c ${CACHE}/par-fs/file.c ${PALO}/common/utils.c" "build_par compiles par from palo, a par for the Diablo 44 and a par for the 14-sector packs from copies of its main, all from a copy of its file system"
-assertEquals "$(cat "${CACHE}/par-fs/disk.c" 2>&1)" "int fs_format(void);" "build_par copies the file system of palo"
-assertEquals "$(cat "${CACHE}/par-fs/file.c" 2>&1)" "    increment_serial_number(fs);
+-O2 -I${PALO} -o ${CACHE}/par-14-sectors ${CACHE}/par-14-sectors.c ${CACHE}/par-fs/disk.c ${CACHE}/par-fs/file.c ${PALO}/common/utils.c" "$(cat "${SANDBOX}/compilations" 2>&1)" "build_par compiles par from palo, a par for the Diablo 44 and a par for the 14-sector packs from copies of its main, all from a copy of its file system"
+assertEquals "int fs_format(void);" "$(cat "${CACHE}/par-fs/disk.c" 2>&1)" "build_par copies the file system of palo"
+assertEquals "    increment_serial_number(fs);
     finfo.created = 315532800;
-    finfo.written = finfo.created;" "build_par copies the file system of palo with a fixed creation time, 1 January 1980, for the files that par inserts, so that a pack that par builds always has the same sha256"
-assertEquals "$(cat "${CACHE}/par-diablo44.c" 2>&1)" "    dg.num_disks = 1;
+    finfo.written = finfo.created;" "$(cat "${CACHE}/par-fs/file.c" 2>&1)" "build_par copies the file system of palo with a fixed creation time, 1 January 1980, for the files that par inserts, so that a pack that par builds always has the same sha256"
+assertEquals "    dg.num_disks = 1;
     dg.num_cylinders = 406;
     dg.num_heads = 2;
-    dg.num_sectors = 12;" "build_par copies the main of par for the Diablo 44 with its 406 cylinders instead of the 203 of the Diablo 31"
-assertEquals "$(cat "${CACHE}/par-14-sectors.c" 2>&1)" "    dg.num_disks = 1;
+    dg.num_sectors = 12;" "$(cat "${CACHE}/par-diablo44.c" 2>&1)" "build_par copies the main of par for the Diablo 44 with its 406 cylinders instead of the 203 of the Diablo 31"
+assertEquals "    dg.num_disks = 1;
     dg.num_cylinders = 406;
     dg.num_heads = 2;
-    dg.num_sectors = 14;" "build_par copies the main of par for the Diablo 44 into a par for the 14-sector packs, with 14 sectors instead of the 12 of the Alto"
+    dg.num_sectors = 14;" "$(cat "${CACHE}/par-14-sectors.c" 2>&1)" "build_par copies the main of par for the Diablo 44 into a par for the 14-sector packs, with 14 sectors instead of the 12 of the Alto"
 
 installFakePar
 installFakeCopydisks
 rm -f "${SANDBOX}/par-calls"
 runConvertCopydisks > /dev/null 2>&1 || true
-assertEquals "$(cat "${CACHE}/converted-disks/BcplProg.dsk" 2>&1)" "copydisk Indigo/BasicDisks/BcplProg.BFS!13
-converted" "convert_copydisks converts each pinned CHM copydisk with par"
+assertEquals "copydisk Indigo/BasicDisks/BcplProg.BFS!13
+converted" "$(cat "${CACHE}/converted-disks/BcplProg.dsk" 2>&1)" "convert_copydisks converts each pinned CHM copydisk with par"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/OneDiskLily.dsk -ibfs -wfp -rw" "convert_copydisks asks par to read a copydisk into a Diablo 31 disk, wipe its free pages and write it"
 
 EXPECTED_COPYDISK_PAIRS="Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP0.altodisk!1 Johnsson-3KRamTest-DP0.dsk 43584c65754a2ba1d6a66ee3e4e161fe95ce9d8a4326dadc6816e507b25f4bd6 Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 Johnsson-3KRamTest-DP1.dsk 7accec74d1be25e05be313b9f07a39c8a4918caf4981d1e04a7b7896d70fceba"
 
-assertEquals "$(cat "${ROOT}/tools/chm-copydisk-pairs" 2>&1)" "${EXPECTED_COPYDISK_PAIRS}" "tools/chm-copydisk-pairs pins the sha256 of the two Diablo disks that par converts from each pair of CHM copydisks of one file system on two drives"
+assertEquals "${EXPECTED_COPYDISK_PAIRS}" "$(cat "${ROOT}/tools/chm-copydisk-pairs" 2>&1)" "tools/chm-copydisk-pairs pins the sha256 of the two Diablo disks that par converts from each pair of CHM copydisks of one file system on two drives"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/Johnsson-3KRamTest-DP0.dsk -2 ${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk -ibfs -wfp -rw" "convert_copydisks asks par to read a pair of copydisks into the Diablo disks of drives 0 and 1 together, wipe their free pages and write them"
-assertEquals "$(cat "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" 2>&1)" "copydisk Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1
-converted" "convert_copydisks converts the copydisk of drive 1 of a pair"
+assertEquals "copydisk Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1
+converted" "$(cat "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" 2>&1)" "convert_copydisks converts the copydisk of drive 1 of a pair"
 
 echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1"
 STATUS=0
@@ -575,14 +528,14 @@ installFakeCopydisks
 
 EXPECTED_TWO_DRIVE_COPYDISKS="Indigo/BasicDisks/Mesa5.bfs!1 Mesa5-DP0.dsk44 dd939a44330f758e5a2f3c25e7a9dbe9ce8958443e6fbcc8374da037160059c9 Mesa5-DP1.dsk44 391225f78d3d2aa95000d0067e7e534b1d3b03bcac0f123d1247ad32d8c63902"
 
-assertEquals "$(cat "${ROOT}/tools/chm-two-drive-copydisks" 2>&1)" "${EXPECTED_TWO_DRIVE_COPYDISKS}" "tools/chm-two-drive-copydisks pins the sha256 of the two Diablo 44 disks that par converts from each CHM copydisk of one file system on two drives"
+assertEquals "${EXPECTED_TWO_DRIVE_COPYDISKS}" "$(cat "${ROOT}/tools/chm-two-drive-copydisks" 2>&1)" "tools/chm-two-drive-copydisks pins the sha256 of the two Diablo 44 disks that par converts from each CHM copydisk of one file system on two drives"
 rm -f "${SANDBOX}/par-diablo44-calls"
 runConvertCopydisks > /dev/null 2>&1 || true
-assertEquals "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${CACHE}/converted-disks/Mesa5-DP0.dsk44 -2 ${CACHE}/converted-disks/Mesa5-DP1.dsk44 -ibfs -wfp -rw" "convert_copydisks splits a copydisk of two drives and asks the par for the Diablo 44 to read the halves into the disks of drives 0 and 1 together, wipe their free pages and write them"
-assertEquals "$(cat "${CACHE}/converted-disks/Mesa5-DP0.dsk44" 2>&1)" "drive 0 of copydisk Indigo/BasicDisks/Mesa5.bfs!1
-converted" "convert_copydisks converts the drive 0 half of a copydisk of two drives"
-assertEquals "$(cat "${CACHE}/converted-disks/Mesa5-DP1.dsk44" 2>&1)" "drive 1 of copydisk Indigo/BasicDisks/Mesa5.bfs!1
-converted" "convert_copydisks converts the drive 1 half of a copydisk of two drives"
+assertEquals "-1 ${CACHE}/converted-disks/Mesa5-DP0.dsk44 -2 ${CACHE}/converted-disks/Mesa5-DP1.dsk44 -ibfs -wfp -rw" "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "convert_copydisks splits a copydisk of two drives and asks the par for the Diablo 44 to read the halves into the disks of drives 0 and 1 together, wipe their free pages and write them"
+assertEquals "drive 0 of copydisk Indigo/BasicDisks/Mesa5.bfs!1
+converted" "$(cat "${CACHE}/converted-disks/Mesa5-DP0.dsk44" 2>&1)" "convert_copydisks converts the drive 0 half of a copydisk of two drives"
+assertEquals "drive 1 of copydisk Indigo/BasicDisks/Mesa5.bfs!1
+converted" "$(cat "${CACHE}/converted-disks/Mesa5-DP1.dsk44" 2>&1)" "convert_copydisks converts the drive 1 half of a copydisk of two drives"
 
 echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/Mesa5.bfs!1"
 STATUS=0
@@ -616,19 +569,19 @@ Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1255896
 Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1256432
 Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 1258040"
 
-assertEquals "$(cat "${ROOT}/tools/chm-copydisk-orphan-pages" 2>&1)" "${EXPECTED_ORPHAN_PAGES}" "tools/chm-copydisk-orphan-pages pins the offset of the label of each page that a CHM copydisk keeps in a file it no longer reaches"
+assertEquals "${EXPECTED_ORPHAN_PAGES}" "$(cat "${ROOT}/tools/chm-copydisk-orphan-pages" 2>&1)" "tools/chm-copydisk-orphan-pages pins the offset of the label of each page that a CHM copydisk keeps in a file it no longer reaches"
 
 installFakeCopydisks
 echo "Indigo/BasicDisks/BcplProg.BFS!13 9" > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 runConvertCopydisks > /dev/null 2>&1 || true
 { printf 'copydisk \377\377\377\377\377\377'; printf 'Indigo/BasicDisks/BcplProg.BFS!13\nconverted\n' | tail -c +7; } > "${SANDBOX}/freed-copydisk"
-assertEquals "$(cmp "${CACHE}/converted-disks/BcplProg.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "" "convert_copydisks frees the orphan pages of a copydisk before par converts it: it sets the version and the serial number of their labels to all ones, as a free page has"
+assertEquals "" "$(cmp "${CACHE}/converted-disks/BcplProg.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "convert_copydisks frees the orphan pages of a copydisk before par converts it: it sets the version and the serial number of their labels to all ones, as a free page has"
 
 installFakeCopydisks
 echo "Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1 9" > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 runConvertCopydisks > /dev/null 2>&1 || true
 { printf 'copydisk \377\377\377\377\377\377'; printf 'Indigo/CSLCopyDisk/Johnsson-3KRamTest-DP1.altodisk!1\nconverted\n' | tail -c +7; } > "${SANDBOX}/freed-copydisk"
-assertEquals "$(cmp "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "" "convert_copydisks frees the orphan pages of the copydisks of a pair too"
+assertEquals "" "$(cmp "${CACHE}/converted-disks/Johnsson-3KRamTest-DP1.dsk" "${SANDBOX}/freed-copydisk" 2>&1)" "convert_copydisks frees the orphan pages of the copydisks of a pair too"
 : > "${SANDBOX}/tools/chm-copydisk-orphan-pages"
 
 EXPECTED_BOOT_FILE_PACKS="st76-boots.dsk44 783b966c052db7bcf61d90024ca4a89bcd8e6be66a03e67a5c65f10469db6834 disks/good/os20.16.empty.dsk Filene/Smalltalk-76/QuickSilver.boot!1 _cd8_/alto/calendar.boot!2 _cd8_/alto/xmcalendar.boot!2
@@ -636,7 +589,7 @@ alto-boots.dsk44 c84eb5a68aa191c20f78fa84300fb62c4d2b1d0da211fefecf144b634d9c22e
 gateway.dsk44 dc4043d8d8dec1a8b77d342a9588c2d98810ab4ff8447c8965c84b1587a751d2 disks/good/os20.16.empty.dsk Ibis/AltoGateway/Fixed/Gateway.image!1 Ibis/AltoGateway/Gateway/NewGateway-user.cm!1=user.cm MesaProg.dsk:RunMesa.run MesaProg.dsk:MesaFont.strike MesaProg.dsk:MesaFont.strike=SysFont.strike _cd8_/alto/installswat.run!4=InstallSwat.run tools/gateway-pack/NewGateway.txt tools/gateway-pack/Pup-Network.directory Io/Murray/DMT.boot!1 Io/Murray/NewOs.boot!1 Io/Murray/FTP.boot!1 Io/Murray/Scavenger.boot!1 Io/Murray/CopyDisk.boot!1 Io/Murray/CRTTest.boot!1 Io/Murray/MadTest.boot!1 Io/Murray/Chat.boot!1 Io/Murray/NetExec.boot!1 Io/Murray/PupTest.boot!1 Io/Murray/EtherWatch.boot!1 Io/Murray/KeyTest.boot!1 Io/Murray/Calculator.boot!1 Io/Murray/DiEx.boot!1 Io/Murray/TriEx.boot!1 Io/Murray/EDP.boot!1 Io/Murray/BFSTest.boot!1 Io/Murray/GateControl.boot!1 Io/Murray/EtherLoad.boot!1 Io/Murray/Neptune.boot!1 Io/Murray/What.boot!1 Io/Murray/Pupwatch.boot!1 Io/Murray/MesaNetExec.boot!1 Io/Murray/ShowAIS.boot!1 Io/Murray/StarWars.boot!1 Io/Murray/Fly.boot!1 Io/Murray/Kal.boot!1 Io/Murray/PinBall.boot!1 Io/Murray/Pool.boot!1 Io/Murray/MazeWar.boot!1 Io/Murray/Trek.boot!1 Io/Murray/Invaders.boot!1 Io/Murray/AstroRoids.boot!1 Io/Murray/Clock.boot!1 Io/Murray/Galaxian.boot!1 Io/Murray/PPong.boot!1 Io/Murray/Messenger.boot!1 Io/Murray/Reversi.boot!1 Io/Murray/MissileCommand.boot!1 Io/Murray/Boggs.boot!1 Io/Murray/Murray.boot!1 Io/Murray/Johnsson.boot!1 Io/Murray/AlphaMesaMesaNetExec.boot!1
 netboot-games.dsk44 c7dbbfbd3bb66ca68988885e52a980eddd3319b921c589e7fa08e7d91dfa3786 disks/good/os20.16.empty.dsk bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1000.Boot=DMT-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1001.Boot=StarWars-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1004.Boot=Pinball-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1005.Boot=Pool-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1007.Boot=StarTrek.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1012.Boot=IranWars.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1014.Boot=Invaders-netboot.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1015.Boot=Galaxians.boot bitsavers/Alto_Netboot_Files.zip:Alto_Netboot_Files/1016.Boot=AstroRoids.boot"
 
-assertEquals "$(cat "${ROOT}/tools/chm-boot-file-packs" 2>&1)" "${EXPECTED_BOOT_FILE_PACKS}" "tools/chm-boot-file-packs pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and some CHM files, files of converted CHM disks, text files of tools/ and files of zips of restricted/"
+assertEquals "${EXPECTED_BOOT_FILE_PACKS}" "$(cat "${ROOT}/tools/chm-boot-file-packs" 2>&1)" "tools/chm-boot-file-packs pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and some CHM files, files of converted CHM disks, text files of tools/ and files of zips of restricted/"
 
 installFakeCopydisks
 rm -f "${SANDBOX}/par-diablo44-calls" "${SANDBOX}/par-calls"
@@ -644,14 +597,14 @@ runAssembleBootFilePacks > /dev/null 2>&1 || true
 OS_DISK="${CACHE}/alto_files/disks/good/os20.16.empty.dsk"
 PACK="${CACHE}/converted-disks/st76-boots.dsk44"
 OS_FILES="${CACHE}/os-files"
-assertEquals "$(grep -F -- "${OS_DISK}" "${SANDBOX}/par-calls" 2>&1 | head -7)" "-1 ${OS_DISK} -e Sys.Boot. ${OS_FILES}/Sys.Boot.
+assertEquals "-1 ${OS_DISK} -e Sys.Boot. ${OS_FILES}/Sys.Boot.
 -1 ${OS_DISK} -e Executive.Run. ${OS_FILES}/Executive.Run.
 -1 ${OS_DISK} -e SysFont.Al. ${OS_FILES}/SysFont.Al.
 -1 ${OS_DISK} -e Swat. ${OS_FILES}/Swat.
 -1 ${OS_DISK} -e Swatee. ${OS_FILES}/Swatee.
 -1 ${OS_DISK} -e SYS.ERRORS. ${OS_FILES}/SYS.ERRORS.
--1 ${OS_DISK} -e user.cm. ${OS_FILES}/user.cm." "assemble_boot_file_packs asks par to extract the files that the Alto OS needs to boot the Executive from the OS disk of a pack"
-assertEquals "$(grep -F "${PACK}" "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -f -rw
+-1 ${OS_DISK} -e user.cm. ${OS_FILES}/user.cm." "$(grep -F -- "${OS_DISK}" "${SANDBOX}/par-calls" 2>&1 | head -7)" "assemble_boot_file_packs asks par to extract the files that the Alto OS needs to boot the Executive from the OS disk of a pack"
+assertEquals "-1 ${PACK} -f -rw
 -1 ${PACK} -i ${OS_FILES}/Sys.Boot. Sys.Boot. -rw
 -1 ${PACK} -i ${OS_FILES}/Executive.Run. Executive.Run. -rw
 -1 ${PACK} -i ${OS_FILES}/SysFont.Al. SysFont.Al. -rw
@@ -662,8 +615,8 @@ assertEquals "$(grep -F "${PACK}" "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${P
 -1 ${PACK} -b Sys.Boot. -rw
 -1 ${PACK} -i ${RESTRICTED}/chm/Filene/Smalltalk-76/QuickSilver.boot!1 QuickSilver.boot. -rw
 -1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/alto/calendar.boot!2 calendar.boot. -rw
--1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/alto/xmcalendar.boot!2 xmcalendar.boot. -rw" "assemble_boot_file_packs asks the par for the Diablo 44 to format a pack, insert the files of the OS, install Sys.Boot as its boot file and insert each CHM boot file without its version"
-assertEquals "$(cat "${PACK}" 2>&1)" "$(fakeBootFilePack disks/good/os20.16.empty.dsk 'Filene/Smalltalk-76/QuickSilver.boot!1' '_cd8_/alto/calendar.boot!2' '_cd8_/alto/xmcalendar.boot!2')" "assemble_boot_file_packs builds the pack in the converted disks, from the files that par extracts from the OS disk and the CHM boot files"
+-1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/alto/xmcalendar.boot!2 xmcalendar.boot. -rw" "$(grep -F "${PACK}" "${SANDBOX}/par-diablo44-calls" 2>&1)" "assemble_boot_file_packs asks the par for the Diablo 44 to format a pack, insert the files of the OS, install Sys.Boot as its boot file and insert each CHM boot file without its version"
+assertEquals "$(fakeBootFilePack disks/good/os20.16.empty.dsk 'Filene/Smalltalk-76/QuickSilver.boot!1' '_cd8_/alto/calendar.boot!2' '_cd8_/alto/xmcalendar.boot!2')" "$(cat "${PACK}" 2>&1)" "assemble_boot_file_packs builds the pack in the converted disks, from the files that par extracts from the OS disk and the CHM boot files"
 
 echo "a different boot file" > "${RESTRICTED}/chm/_cd8_/alto/calendar.boot!2"
 STATUS=0
@@ -680,7 +633,7 @@ STATUS=0
 runAssembleBootFilePacks > /dev/null 2>&1 || STATUS=$?
 PACK="${CACHE}/converted-disks/renamed-boots.dsk44"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${RESTRICTED}/chm/_cd8_/bootfiles/dmt.boot!22 DMT-bootfiles.boot. -rw" "assemble_boot_file_packs inserts a CHM boot file followed by = and a name with that name, so that two boot files with the same name can share a pack"
-assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a renamed boot file to its pinned sha256"
+assertEquals "0" "${STATUS}" "assemble_boot_file_packs builds a pack with a renamed boot file to its pinned sha256"
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
@@ -693,7 +646,7 @@ PACK="${CACHE}/converted-disks/disk-file-boots.dsk44"
 PACK_FILES="${CACHE}/pack-files"
 assertContains "$(cat "${SANDBOX}/par-calls" 2>&1)" "-1 ${CACHE}/converted-disks/MesaProg.dsk -e MesaFont.strike. ${PACK_FILES}/MesaFont.strike." "assemble_boot_file_packs asks par to extract a file, named after a converted CHM disk and a colon, from that disk"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${PACK_FILES}/MesaFont.strike. SysFont.strike. -rw" "assemble_boot_file_packs inserts the file it extracted from a converted CHM disk, with the name after = if there is one"
-assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with files of a converted CHM disk to its pinned sha256"
+assertEquals "0" "${STATUS}" "assemble_boot_file_packs builds a pack with files of a converted CHM disk to its pinned sha256"
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
@@ -706,8 +659,8 @@ STATUS=0
 runAssembleBootFilePacks > /dev/null 2>&1 || STATUS=$?
 PACK="${CACHE}/converted-disks/text-boots.dsk44"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/Host.txt Host.txt. -rw" "assemble_boot_file_packs inserts a text file of tools/, named by its path in the repository, with its own name"
-assertEquals "$(od -c "${CACHE}/pack-files/Host.txt" 2>&1)" "$(printf '[Gateway]\rBUFFERS: 20\r' | od -c)" "assemble_boot_file_packs ends the lines of a text file of tools/ with a CR, as Alto text files do"
-assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with a text file of tools/ to its pinned sha256"
+assertEquals "$(printf '[Gateway]\rBUFFERS: 20\r' | od -c)" "$(od -c "${CACHE}/pack-files/Host.txt" 2>&1)" "assemble_boot_file_packs ends the lines of a text file of tools/ with a CR, as Alto text files do"
+assertEquals "0" "${STATUS}" "assemble_boot_file_packs builds a pack with a text file of tools/ to its pinned sha256"
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
@@ -729,15 +682,15 @@ STATUS=0
 runAssembleBootFilePacks > /dev/null 2>&1 || STATUS=$?
 PACK="${CACHE}/converted-disks/zip-boots.dsk44"
 assertContains "$(cat "${SANDBOX}/par-diablo44-calls" 2>&1)" "-1 ${PACK} -i ${CACHE}/pack-files/1012.Boot IranWars.boot. -rw" "assemble_boot_file_packs inserts a file of a zip of restricted/, named by the path of the zip, a colon and its path in the zip, with the name after ="
-assertEquals "$(cat "${CACHE}/pack-files/1012.Boot" 2>&1)" "Netboot/1012.Boot of bitsavers/Netboot.zip" "assemble_boot_file_packs extracts a file of a zip of restricted/ from that zip"
-assertEquals "${STATUS}" "0" "assemble_boot_file_packs builds a pack with files of a zip of restricted/ to its pinned sha256"
+assertEquals "Netboot/1012.Boot of bitsavers/Netboot.zip" "$(cat "${CACHE}/pack-files/1012.Boot" 2>&1)" "assemble_boot_file_packs extracts a file of a zip of restricted/ from that zip"
+assertEquals "0" "${STATUS}" "assemble_boot_file_packs builds a pack with files of a zip of restricted/ to its pinned sha256"
 cp "${SANDBOX}/boot-file-packs" "${SANDBOX}/tools/chm-boot-file-packs"
 installFakeCopydisks
 
 EXPECTED_14_SECTOR_COPYDISKS="st80-dec80.dsk44 bb7c78d8a30b8bfd376365225f8d8b5982901380cfe632925876e7925754b766 disks/good/os20.16.empty.dsk Indigo/BasicDisks/Smalltalk14.bfs!1 2
 mesa6.dsk44 83f2b7ea93f2f52b73c0e682f7c0a0ff861ef7ea9369c4e4d359821f536b1e88 disks/good/os20.16.empty.dsk Indigo/BasicDisks/Mesa6-14.bfs!4 1"
 
-assertEquals "$(cat "${ROOT}/tools/chm-14-sector-copydisks" 2>&1)" "${EXPECTED_14_SECTOR_COPYDISKS}" "tools/chm-14-sector-copydisks pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and the files of a CHM copydisk of a 14-sector pack on one or two drives"
+assertEquals "${EXPECTED_14_SECTOR_COPYDISKS}" "$(cat "${ROOT}/tools/chm-14-sector-copydisks" 2>&1)" "tools/chm-14-sector-copydisks pins the sha256 of each Diablo 44 pack that par builds from the files of an Alto OS disk and the files of a CHM copydisk of a 14-sector pack on one or two drives"
 
 installFakeCopydisks
 rm -f "${SANDBOX}/par-14-sectors-calls" "${SANDBOX}/par-diablo44-calls"
@@ -746,19 +699,19 @@ DRIVE0="${CACHE}/14-sector-disks/drive0"
 DRIVE1="${CACHE}/14-sector-disks/drive1"
 FILES="${CACHE}/14-sector-files"
 PACK="${CACHE}/converted-disks/st80-dec80.dsk44"
-assertEquals "$(cat "${SANDBOX}/par-14-sectors-calls" 2>&1)" "-1 ${DRIVE0} -2 ${DRIVE1} -ibfs -wfp -rw
+assertEquals "-1 ${DRIVE0} -2 ${DRIVE1} -ibfs -wfp -rw
 -1 ${DRIVE0} -2 ${DRIVE1} -d <SysDir.
 -1 ${DRIVE0} -2 ${DRIVE1} -e Executive.Run. ${FILES}/Executive.Run.
 -1 ${DRIVE0} -2 ${DRIVE1} -e small.boot. ${FILES}/small.boot.
 -1 ${DRIVE0} -ibfs -wfp -rw
 -1 ${DRIVE0} -d <SysDir.
 -1 ${DRIVE0} -e Executive.Run. ${FILES}/Executive.Run.
--1 ${DRIVE0} -e small.boot. ${FILES}/small.boot." "copy_14_sector_copydisks splits a copydisk of two drives and copies a copydisk of one drive, asks the par for the 14-sector packs to read the drives together, list their files and extract each one but the file system and the OS of the pack"
-assertEquals "$(grep -F "${PACK}" "${SANDBOX}/par-diablo44-calls" 2>&1 | tail -3)" "-1 ${PACK} -b Sys.Boot. -rw
+-1 ${DRIVE0} -e small.boot. ${FILES}/small.boot." "$(cat "${SANDBOX}/par-14-sectors-calls" 2>&1)" "copy_14_sector_copydisks splits a copydisk of two drives and copies a copydisk of one drive, asks the par for the 14-sector packs to read the drives together, list their files and extract each one but the file system and the OS of the pack"
+assertEquals "-1 ${PACK} -b Sys.Boot. -rw
 -1 ${PACK} -i ${FILES}/Executive.Run. Executive.Run. -rw
--1 ${PACK} -i ${FILES}/small.boot. small.boot. -rw" "copy_14_sector_copydisks asks the par for the Diablo 44 to insert each extracted file, after the files of the Alto OS, into a pack with 12 sectors"
-assertEquals "$(cat "${PACK}" 2>&1)" "$(fake14SectorPack disks/good/os20.16.empty.dsk 'Indigo/BasicDisks/Smalltalk14.bfs!1' 2)" "copy_14_sector_copydisks builds the pack in the converted disks, from the files of the OS disk and the files of the copydisk"
-assertEquals "$(cat "${CACHE}/converted-disks/mesa6.dsk44" 2>&1)" "$(fake14SectorPack disks/good/os20.16.empty.dsk 'Indigo/BasicDisks/Mesa6-14.bfs!4' 1)" "copy_14_sector_copydisks builds a pack from a copydisk of one drive, which par reads without splitting it"
+-1 ${PACK} -i ${FILES}/small.boot. small.boot. -rw" "$(grep -F "${PACK}" "${SANDBOX}/par-diablo44-calls" 2>&1 | tail -3)" "copy_14_sector_copydisks asks the par for the Diablo 44 to insert each extracted file, after the files of the Alto OS, into a pack with 12 sectors"
+assertEquals "$(fake14SectorPack disks/good/os20.16.empty.dsk 'Indigo/BasicDisks/Smalltalk14.bfs!1' 2)" "$(cat "${PACK}" 2>&1)" "copy_14_sector_copydisks builds the pack in the converted disks, from the files of the OS disk and the files of the copydisk"
+assertEquals "$(fake14SectorPack disks/good/os20.16.empty.dsk 'Indigo/BasicDisks/Mesa6-14.bfs!4' 1)" "$(cat "${CACHE}/converted-disks/mesa6.dsk44" 2>&1)" "copy_14_sector_copydisks builds a pack from a copydisk of one drive, which par reads without splitting it"
 
 echo "a different copydisk" > "${RESTRICTED}/chm/Indigo/BasicDisks/Smalltalk14.bfs!1"
 STATUS=0
@@ -778,18 +731,18 @@ rm -f "${DIFFERENT_URLS}"
 mkdir -p "${INSTALLED}/screenshots"
 echo "a screenshot the user saved" > "${INSTALLED}/screenshots/games.png"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
-assertEquals "$(cat "${INSTALLED}/screenshots/games.png" 2>&1)" "a screenshot the user saved" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
-assertEquals "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the run screenshots, which differ on each computer"
+assertEquals "a screenshot the user saved" "$(cat "${INSTALLED}/screenshots/games.png" 2>&1)" "fetch-resources keeps the run screenshots in restricted/screenshots/: it does not fetch them, the user saves them"
+assertEquals "0" "$(grep -c " restricted/screenshots/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the run screenshots, which differ on each computer"
 
 mkdir -p "${INSTALLED}/backgrounds"
 echo "an image the user prepared" > "${INSTALLED}/backgrounds/byte-1981-08.jpg"
 mkdir -p "${INSTALLED}/preservation/byte"
 echo "a magazine the user preserved" > "${INSTALLED}/preservation/byte/BYTE April 1982.pdf"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
-assertEquals "$(cat "${INSTALLED}/preservation/byte/BYTE April 1982.pdf" 2>&1)" "a magazine the user preserved" "fetch-resources keeps the preservation downloads in restricted/preservation/: fetch-preservation fetches them"
-assertEquals "$(grep -c " restricted/preservation/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the preservation downloads, which fetch-preservation verifies"
-assertEquals "$(cat "${INSTALLED}/backgrounds/byte-1981-08.jpg" 2>&1)" "an image the user prepared" "fetch-resources keeps the images of restricted/backgrounds/, which the user prepares and nothing fetches"
-assertEquals "$(grep -c " restricted/backgrounds/" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the images of restricted/backgrounds/"
+assertEquals "a magazine the user preserved" "$(cat "${INSTALLED}/preservation/byte/BYTE April 1982.pdf" 2>&1)" "fetch-resources keeps the preservation downloads in restricted/preservation/: fetch-preservation fetches them"
+assertEquals "0" "$(grep -c " restricted/preservation/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the preservation downloads, which fetch-preservation verifies"
+assertEquals "an image the user prepared" "$(cat "${INSTALLED}/backgrounds/byte-1981-08.jpg" 2>&1)" "fetch-resources keeps the images of restricted/backgrounds/, which the user prepares and nothing fetches"
+assertEquals "0" "$(grep -c " restricted/backgrounds/" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the images of restricted/backgrounds/"
 
 mkdir -p "${RESTRICTED}/chm"
 echo "a disk with a space in its name" > "${RESTRICTED}/chm/Alto Disk.dsk"
@@ -801,7 +754,7 @@ mkdir -p "${INSTALLED}/chm" "${RESTRICTED}/microcode" "${SANDBOX}/resources/.cac
 echo "a disk Finder shows" > "${INSTALLED}/chm/xmsmall.dsk"
 installFinderWritingWhileRemoving
 runInstallNextResourcesWhileFinderWrites > /dev/null 2>&1 && status=0 || status=$?
-assertEquals "${status}" "0" "fetch-resources goes on when Finder writes a .DS_Store in a folder it is removing"
+assertEquals "0" "${status}" "fetch-resources goes on when Finder writes a .DS_Store in a folder it is removing"
 assertMissing "${INSTALLED}/chm" "fetch-resources removes a folder that it no longer fetches"
 assertMissing "${REPLACED}" "fetch-resources removes the resources it replaced, though Finder wrote a .DS_Store in them while it was removing them"
 
@@ -811,8 +764,8 @@ echo "Smalltalk-76" > "${FETCHED_DISKS}/xmst76.dsk44"
 echo "games" > "${FETCHED_DISKS}/games.dsk"
 runMainWithoutMirrors --write-manifest > /dev/null 2>&1 || true
 OUTPUT="$(runMainWithoutMirrors 2>&1)" || true
-assertEquals "$(cat "${SANDBOX}/disk-while-fetching" 2>&1)" "Smalltalk-76" "fetch-resources leaves the disks in restricted/ while it prepares the next ones, so that an app built meanwhile has them"
-assertEquals "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "Smalltalk-76" "fetch-resources installs in restricted/ the disks it prepared"
+assertEquals "Smalltalk-76" "$(cat "${SANDBOX}/disk-while-fetching" 2>&1)" "fetch-resources leaves the disks in restricted/ while it prepares the next ones, so that an app built meanwhile has them"
+assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources installs in restricted/ the disks it prepared"
 assertContains "${OUTPUT}" "fetch-resources: downloaded nothing: everything was already in resources/.cache" "fetch-resources says that it downloaded nothing when everything was already downloaded"
 assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources says that nothing changed when it prepared the same files"
 
@@ -821,23 +774,23 @@ echo "Smalltalk-76, resumed" > "${FETCHED_DISKS}/xmst76.dsk44"
 echo "Laurel" > "${FETCHED_DISKS}/laurel mail.dsk"
 OUTPUT="$(runMainWithoutMirrors 2>&1)" && STATUS=0 || STATUS=$?
 assertFails "${STATUS}" "fetch-resources fails when the disks it prepared differ from the manifest"
-assertEquals "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "Smalltalk-76" "fetch-resources leaves restricted/ as it was when the files it prepared differ from the manifest"
+assertEquals "Smalltalk-76" "$(cat "${INSTALLED}/disks/xmst76.dsk44" 2>&1)" "fetch-resources leaves restricted/ as it was when the files it prepared differ from the manifest"
 
 rm -f "${DOWNLOADS}/bitsavers/schematics/Tricon.pdf"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
 assertContains "${OUTPUT}" "fetch-resources: downloaded $(documentUrl Tricon.pdf)" "fetch-resources ends saying what it downloaded"
-assertEquals "$(grep -E "^fetch-resources: (new|changed|removed) " <<< "${OUTPUT}" | LC_ALL=C sort)" "fetch-resources: changed restricted/disks/xmst76.dsk44
+assertEquals "fetch-resources: changed restricted/disks/xmst76.dsk44
 fetch-resources: new restricted/disks/laurel mail.dsk
-fetch-resources: removed restricted/disks/games.dsk" "fetch-resources ends saying which files are new, changed or removed, and not the ones that the user keeps in restricted/"
+fetch-resources: removed restricted/disks/games.dsk" "$(grep -E "^fetch-resources: (new|changed|removed) " <<< "${OUTPUT}" | LC_ALL=C sort)" "fetch-resources ends saying which files are new, changed or removed, and not the ones that the user keeps in restricted/"
 assertMissing "${INSTALLED}/disks/games.dsk" "fetch-resources removes a disk that it no longer places"
 
 mkdir -p "${INSTALLED}/disks/trident"
 echo "the pack of Ivy" > "${INSTALLED}/disks/trident/ivy.dsk300"
 echo "the pack of Ivy, compressed" > "${INSTALLED}/disks/trident/ivy.dsk300.gz"
 OUTPUT="$(runMainWithoutMirrors --write-manifest 2>&1)" || true
-assertEquals "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "the pack of Ivy" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
-assertEquals "$(cat "${INSTALLED}/disks/trident/ivy.dsk300.gz" 2>&1)" "the pack of Ivy, compressed" "fetch-resources keeps the compressed pack of Ivy, which serve-wasm serves"
-assertEquals "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "0" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
+assertEquals "the pack of Ivy" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300" 2>&1)" "fetch-resources keeps the pack of Ivy, which build-ivy-pack builds and nothing fetches"
+assertEquals "the pack of Ivy, compressed" "$(cat "${INSTALLED}/disks/trident/ivy.dsk300.gz" 2>&1)" "fetch-resources keeps the compressed pack of Ivy, which serve-wasm serves"
+assertEquals "0" "$(grep -c "ivy.dsk300" "${MANIFEST}" 2>&1)" "fetch-resources --write-manifest leaves out the pack of Ivy, which each computer builds"
 assertContains "${OUTPUT}" "fetch-resources: changed nothing in resources" "fetch-resources does not say that it removed the pack of Ivy, as it keeps it"
 
 PINNED_REPOSITORY="${SANDBOX}/pinned-repository"
@@ -847,12 +800,12 @@ runFetchRepository "file://${PINNED_REPOSITORY}" "${PINNED_COMMIT}" "${CHECKOUT}
 echo "a local patch" > "${CHECKOUT}/CPU.cs"
 echo "a file the patch added" > "${CHECKOUT}/Patched.cs"
 runFetchRepository "file://${PINNED_REPOSITORY}" "${PINNED_COMMIT}" "${CHECKOUT}" > /dev/null 2>&1 || true
-assertEquals "$(cat "${CHECKOUT}/CPU.cs" 2>&1)" "the pinned source" "fetch_repository restores a checkout at its pinned commit whose files were changed by hand"
+assertEquals "the pinned source" "$(cat "${CHECKOUT}/CPU.cs" 2>&1)" "fetch_repository restores a checkout at its pinned commit whose files were changed by hand"
 assertMissing "${CHECKOUT}/Patched.cs" "fetch_repository removes the files added by hand to a checkout at its pinned commit"
 
 installFakeMirrors
 runPlaceMirrors > /dev/null 2>&1 || true
-assertEquals "$(cat "${RESTRICTED}/bitsavers/Alto_Netboot_Files.zip" 2>&1)" "the Ethernet boot files of 11 games" "place_mirrors places the bitsavers Alto_Netboot_Files.zip in restricted/bitsavers"
+assertEquals "the Ethernet boot files of 11 games" "$(cat "${RESTRICTED}/bitsavers/Alto_Netboot_Files.zip" 2>&1)" "place_mirrors places the bitsavers Alto_Netboot_Files.zip in restricted/bitsavers"
 assertContains "$(cat "${ROOT}/resources/MANIFEST.sha256")" "92bba1fbaab054990e92190f3390f1dd065b08e2bf5c2ab471c3a2f16c8f9fa2  restricted/bitsavers/Alto_Netboot_Files.zip" "resources/MANIFEST.sha256 records the bitsavers Alto_Netboot_Files.zip"
 
 [ "${FAILURES}" -eq 0 ]

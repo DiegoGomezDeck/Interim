@@ -39,6 +39,14 @@ failures: 1" "$(outputAndFailuresOf assertFails 0 "a rule")" \
    "assertFails counts a failure when the status is 0"
 
 assertEquals "ok: a rule
+failures: 0" "$(outputAndFailuresOf assertMissing "${TESTS_HOME}/no-such-file" "a rule")" \
+   "assertMissing says ok when the file does not exist"
+assertEquals "FAILED: a rule
+   expected no ${TESTS_HOME}
+failures: 1" "$(outputAndFailuresOf assertMissing "${TESTS_HOME}" "a rule")" \
+   "assertMissing counts a failure when the file exists"
+
+assertEquals "ok: a rule
 failures: 0" "$(outputAndFailuresOf assertNothingFound "" "a rule")" \
    "assertNothingFound says ok when nothing was found"
 assertEquals "FAILED: a rule

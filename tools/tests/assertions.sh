@@ -35,3 +35,8 @@ assertNothingFound() {
    local found="$1" test="$2"
    report "$(passes [ -z "${found}" ])" "${test}" "$(head -5 <<< "${found}")"
 }
+
+assertMissing() {
+   local file="$1" test="$2"
+   report "$(passes [ ! -e "${file}" ])" "${test}" "expected no ${file}"
+}
