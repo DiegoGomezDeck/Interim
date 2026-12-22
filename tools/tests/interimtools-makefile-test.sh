@@ -82,6 +82,10 @@ assertEquals "1" "$(compiles InterimPlatform/network/UDPEncapsulation.cpp)" \
    "alto-run compiles the UDP cable"
 assertEquals "0" "$(compileCommands | grep -c -v -e '-O2' || true)" \
    "alto-run compiles optimized"
+assertEquals "0" "$(compileCommands | grep -c -v -e '-flto' || true)" \
+   "the tools compile for link time optimization, which runs the emulator more than twice as fast"
+assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e '-flto' || true)" \
+   "room-operator links with link time optimization"
 assertEquals "1" "$(roomOperatorLinkCommand | wc -l | tr -d ' ')" \
    "the tools link room-operator into build/InterimTools"
 assertEquals "1" "$(roomOperatorLinkCommand | grep -c -e 'running/RoomOperator.o' || true)" \

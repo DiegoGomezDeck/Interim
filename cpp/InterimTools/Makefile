@@ -27,9 +27,9 @@ DSK_LS        := $(BUILD_DIR)/dsk-ls
 ALTO_RUN      := $(BUILD_DIR)/alto-run
 ROOM_OPERATOR := $(BUILD_DIR)/room-operator
 
-CXXFLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP -O2 \
+CXXFLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP -O2 -flto \
             -I$(CORE_DIR) -I$(SHARED_CODE_DIR) -I$(PLATFORM_CODE_DIR) -I$(HOST_CODE_DIR) $(STDLIB)
-LDFLAGS  := $(STDLIB)
+LDFLAGS  := $(STDLIB) -O2 -flto
 
 CORE_SOURCES          := $(wildcard $(CORE_DIR)/filesystem/*.cpp $(CORE_DIR)/words/*.cpp) $(CORE_DIR)/disk/DiskAddress.cpp $(CORE_DIR)/disk/PackGeometry.cpp
 PLATFORM_CODE_SOURCES := $(PLATFORM_CODE_DIR)/files/DiskPackFile.cpp $(wildcard $(PLATFORM_CODE_DIR)/listing/*.cpp)
