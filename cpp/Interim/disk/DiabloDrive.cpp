@@ -213,31 +213,39 @@ void DiabloDrive::commitRecord(DiskRecord record) {
 }
 
 void DiabloDrive::saveTo(SnapshotWriter* writer) const {
-  writer->writeInt(_cylinder);
-  writer->writeInt(_destinationCylinder);
-  writer->writeBool(_seeking);
-  writer->writeInt(_head);
-  writer->writeInt(_sector);
-  writer->writeBool(_modified);
+  writer->writeInt("cylinder", _cylinder);
+  writer->writeInt("destinationCylinder", _destinationCylinder);
+  writer->writeBool("seeking", _seeking);
+  writer->writeInt("head", _head);
+  writer->writeInt("sector", _sector);
+  writer->writeBool("modified", _modified);
+  writer->openBlock("syncWordTimes");
   for (int record = 0; record < RECORDS; record++) {
-    writer->writeInt(_syncWordTimes[record]);
+    writer->appendWord(Word16::fromInt(_syncWordTimes[record]));
   }
+  writer->closeBlock();
+  writer->openBlock("words");
   for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
-    writer->writeWord(_words[wordTime]);
+    writer->appendWord(_words[wordTime]);
   }
+  writer->closeBlock();
 }
 
 void DiabloDrive::restoreFrom(SnapshotReader* reader) {
-  _cylinder            = reader->readInt();
-  _destinationCylinder = reader->readInt();
-  _seeking             = reader->readBool();
-  _head                = reader->readInt();
-  _sector              = reader->readInt();
-  _modified            = reader->readBool();
+  _cylinder            = reader->readInt("cylinder", _cylinder);
+  _destinationCylinder = reader->readInt("destinationCylinder", _destinationCylinder);
+  _seeking             = reader->readBool("seeking", _seeking);
+  _head                = reader->readInt("head", _head);
+  _sector              = reader->readInt("sector", _sector);
+  _modified            = reader->readBool("modified", _modified);
+  reader->openBlock("syncWordTimes", RECORDS);
   for (int record = 0; record < RECORDS; record++) {
-    _syncWordTimes[record] = reader->readInt();
+    _syncWordTimes[record] = reader->nextWord(Word16::fromInt(_syncWordTimes[record]));
   }
+  reader->closeBlock();
+  reader->openBlock("words", WORD_TIMES);
   for (int wordTime = 0; wordTime < WORD_TIMES; wordTime++) {
-    _words[wordTime] = reader->readWord();
+    _words[wordTime] = reader->nextWord(_words[wordTime]);
   }
+  reader->closeBlock();
 }
