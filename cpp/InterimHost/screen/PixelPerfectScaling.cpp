@@ -4,10 +4,12 @@
 #include <cmath>
 
 
-static const double ONE_PIXEL = 1;
-
 double PixelPerfectScaling::pointsPerAltoPoint(double fitting, double pixelsPerPoint) const {
-  return std::max(ONE_PIXEL, std::floor(fitting * pixelsPerPoint)) / pixelsPerPoint;
+  const double wholePixels = std::floor(fitting * pixelsPerPoint);
+  if (wholePixels < 1) {
+    return fitting;
+  }
+  return wholePixels / pixelsPerPoint;
 }
 
 PageRect PixelPerfectScaling::screenViewFrame(const PageRect& page, const PageRect& free, const PageSize& alto, double pixelsPerPoint) const {

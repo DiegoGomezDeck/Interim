@@ -18,6 +18,7 @@ static const PageSize ALTO_SCREEN(606, 808);
 static const double   SCREEN_GAP    = 8;
 static const CGRect   IPAD_11_PAGE  = { { 0, 0 }, { 1194, 834 } };
 static const CGRect   FREE_OF_PANEL = { { 40, 0 }, { 1154, 600 } };
+static const CGFloat  ROUNDING      = 0.01;
 
 @interface RoomScreensFocusRecorder : NSObject <RoomScreensViewDelegate>
 
@@ -99,6 +100,16 @@ static const CGRect   FREE_OF_PANEL = { { 40, 0 }, { 1154, 600 } };
   XCTAssertEqual(_recorder.changes, 2);
   [_view layoutIfNeeded];
   [self checkScreen:_secondScreen isAt:_roomView->frameOf(1)];
+}
+
+- (void)testKeepsThePixelPerfectScreenOfAThumbnailInsideIt {
+  [_view tapAt:[self middleOf:_secondScreen]];
+  [_secondScreen showPixelPerfect];
+  [_view layoutIfNeeded];
+  [_view tapAt:[self middleOf:_firstScreen]];
+  [_view layoutIfNeeded];
+  [_secondScreen layoutIfNeeded];
+  XCTAssertTrue(CGRectContainsRect(CGRectInset(_secondScreen.bounds, -ROUNDING, -ROUNDING), _secondScreen.screenLayer.frame), @"%@ in %@", NSStringFromCGRect(_secondScreen.screenLayer.frame), NSStringFromCGRect(_secondScreen.bounds));
 }
 
 - (void)testListensForTapsOnTheRoom {

@@ -2,6 +2,7 @@
 
 #include "host/panels/GeometryPrinting.hpp"
 #include "panels/EdgePanels.hpp"
+#include "room/FocusLayout.hpp"
 #include "screen/AntialiasedScaling.hpp"
 #include "screen/PixelPerfectScaling.hpp"
 
@@ -19,9 +20,9 @@ TEST_CASE("PixelPerfectScaling takes the most whole pixels for each Alto point t
   CHECK(scaling.pointsPerAltoPoint(1032 / ALTO_WIDTH, PIXELS_PER_POINT) == doctest::Approx(1.5));
 }
 
-TEST_CASE("PixelPerfectScaling takes one pixel when less than one fits") {
+TEST_CASE("PixelPerfectScaling fits the screen when less than one pixel for each Alto point fits") {
   const PixelPerfectScaling scaling;
-  CHECK(scaling.pointsPerAltoPoint(400 / ALTO_HEIGHT, PIXELS_PER_POINT) == doctest::Approx(0.5));
+  CHECK(scaling.pointsPerAltoPoint(400 / ALTO_HEIGHT, PIXELS_PER_POINT) == doctest::Approx(400 / ALTO_HEIGHT));
 }
 
 TEST_CASE("PixelPerfectScaling needs no smoothing") {
@@ -194,4 +195,20 @@ TEST_CASE("AntialiasedScaling shrinks the screen into all the height the keyboar
   const PageRect screen = scaling.screenIn(IPAD_11_PAGE, panels.freeIn(IPAD_11_PAGE), ALTO, PIXELS_PER_POINT);
   CHECK(screen.minY() == doctest::Approx(0));
   CHECK(screen.height() == doctest::Approx(914));
+}
+
+static const PageRect IPAD_11_LANDSCAPE_FREE(0, 0, 834, 814);
+static const double   ROOM_GAP = 8;
+
+TEST_CASE("PixelPerfectScaling keeps the screen inside a thumbnail of a room too small for one pixel for each Alto point, as the right strip of an 11-inch iPad in landscape, by fitting it smoothly") {
+  const PixelPerfectScaling scaling;
+  const PageRect            thumbnail = FocusLayout(IPAD_11_LANDSCAPE_FREE, 3, 0, ALTO, ROOM_GAP).frameOf(1);
+  const PageRect            screen    = scaling.screenInView(thumbnail, ALTO, PIXELS_PER_POINT);
+  CHECK(thumbnail == PageRect(668, 182, 166, 221));
+  CHECK(screen.minX() >= thumbnail.minX());
+  CHECK(screen.minY() >= thumbnail.minY());
+  CHECK(screen.maxX() <= thumbnail.maxX());
+  CHECK(screen.maxY() <= thumbnail.maxY());
+  CHECK(screen.width() == doctest::Approx(thumbnail.width()).epsilon(0.01));
+  CHECK(scaling.isSmooth(166 / ALTO_WIDTH, PIXELS_PER_POINT));
 }
