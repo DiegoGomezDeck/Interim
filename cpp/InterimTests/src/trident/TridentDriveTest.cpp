@@ -268,7 +268,7 @@ public:
   events()
   {
     drive.loadPack(&pack);
-    drive.addEventsTo(&events);
+    drive.addEventsTo(&events, 0);
   }
 
   void saveTo(SnapshotWriter* writer) const {

@@ -240,7 +240,7 @@ unsigned short OrbitController::dbcWidthRead() const {
 }
 
 void OrbitController::addEventsTo(ScheduledEvents* events) {
-  events->add(&_refreshTimer);
+  events->add("Orbit refresh timer", &_refreshTimer);
 }
 
 void OrbitController::saveTo(SnapshotWriter* writer) const {

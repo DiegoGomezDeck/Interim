@@ -80,7 +80,7 @@ public:
 
   void write(int sector, DiskRecord record, int word, unsigned short value);
 
-  void addEventsTo(ScheduledEvents* events);
+  void addEventsTo(ScheduledEvents* events, int drive);
 
   void saveTo(SnapshotWriter* writer) const;
 

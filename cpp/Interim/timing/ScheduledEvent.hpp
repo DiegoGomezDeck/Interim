@@ -1,9 +1,12 @@
 #ifndef ScheduledEvent_hpp
 #define ScheduledEvent_hpp
 
+#include <string>
+
 
 class ScheduledEvent {
 private:
+  std::string     _name;
   long long       _time;
   ScheduledEvent* _next;
 
@@ -12,6 +15,10 @@ public:
 
   virtual ~ScheduledEvent() {
   }
+
+  const std::string& name() const;
+
+  void setName(const std::string& name);
 
   long long time() const;
 

@@ -171,7 +171,7 @@ int TTLROSAdapter::lineCount() const {
 }
 
 void TTLROSAdapter::addEventsTo(ScheduledEvents* events) {
-  events->add(&_lineSync);
+  events->add("ROS line sync", &_lineSync);
 }
 
 void TTLROSAdapter::saveTo(SnapshotWriter* writer) const {

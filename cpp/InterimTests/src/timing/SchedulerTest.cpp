@@ -227,12 +227,12 @@ TEST_CASE("Scheduler restored from a snapshot has its time and the events waitin
   Scheduler                       restored;
   const std::unique_ptr<Snapshot> snapshot(new Snapshot());
   SnapshotWriter                  writer(snapshot.get());
-  savedEvents.add(&first);
-  savedEvents.add(&second);
-  savedEvents.add(&idle);
-  restoredEvents.add(&restoredFirst);
-  restoredEvents.add(&restoredSecond);
-  restoredEvents.add(&restoredIdle);
+  savedEvents.add("first", &first);
+  savedEvents.add("second", &second);
+  savedEvents.add("idle", &idle);
+  restoredEvents.add("first", &restoredFirst);
+  restoredEvents.add("second", &restoredSecond);
+  restoredEvents.add("idle", &restoredIdle);
   saved.schedule(&first, later);
   saved.schedule(&second, later);
   saved.cycle();

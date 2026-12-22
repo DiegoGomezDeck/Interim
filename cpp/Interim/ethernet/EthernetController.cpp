@@ -55,8 +55,8 @@ void EthernetController::connectTransceiver(EthernetTransceiver* transceiver) {
 }
 
 void EthernetController::addEventsTo(ScheduledEvents* events) {
-  events->add(&_transmission);
-  events->add(&_carrierSense);
+  events->add("Ethernet word transmission", &_transmission);
+  events->add("Ethernet carrier sense", &_carrierSense);
   _packetTransceiver.addEventsTo(events);
 }
 

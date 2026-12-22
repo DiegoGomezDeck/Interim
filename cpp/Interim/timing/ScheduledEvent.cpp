@@ -4,9 +4,18 @@
 
 
 ScheduledEvent::ScheduledEvent() :
+  _name(""),
   _time(0),
   _next(NULL)
 {
+}
+
+const std::string& ScheduledEvent::name() const {
+  return _name;
+}
+
+void ScheduledEvent::setName(const std::string& name) {
+  _name = name;
 }
 
 long long ScheduledEvent::time() const {

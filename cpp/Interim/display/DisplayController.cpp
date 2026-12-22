@@ -69,17 +69,17 @@ void DisplayController::connectMRTWakeupObserver(MRTWakeupObserver* observer) {
 }
 
 void DisplayController::addEventsTo(ScheduledEvents* events) {
-  events->add(&_verticalBlankScanline);
-  events->add(&_verticalBlankPulse);
-  events->add(&_verticalBlankEnd);
-  events->add(&_evenFieldFlip);
-  events->add(&_dwtWakeupClock);
-  events->add(&_curtWakeupClock);
-  events->add(&_horizontalSync);
-  events->add(&_horizontalBlank);
-  events->add(&_wordTime);
-  events->add(&_scanlineEnd);
-  events->add(&_intermediateBufferLoad);
+  events->add("display vertical blank scanline", &_verticalBlankScanline);
+  events->add("display VBLANKPULSE", &_verticalBlankPulse);
+  events->add("display VBLANK' rise", &_verticalBlankEnd);
+  events->add("display EVENFIELD", &_evenFieldFlip);
+  events->add("display DWT wakeup clock", &_dwtWakeupClock);
+  events->add("display CURT wakeup clock", &_curtWakeupClock);
+  events->add("display HSYNC fall", &_horizontalSync);
+  events->add("display HBLANK", &_horizontalBlank);
+  events->add("display word time", &_wordTime);
+  events->add("display CLRBUF", &_scanlineEnd);
+  events->add("display LOADIB", &_intermediateBufferLoad);
 }
 
 const FrameBuffer& DisplayController::frameBuffer() const {

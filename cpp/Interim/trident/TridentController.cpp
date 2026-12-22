@@ -450,11 +450,11 @@ void TridentController::blockInput() {
 }
 
 void TridentController::addEventsTo(ScheduledEvents* events) {
-  events->add(&_sectorPulse);
-  events->add(&_outputWordTime);
-  events->add(&_readWordTime);
+  events->add("Trident sector pulse", &_sectorPulse);
+  events->add("Trident output word time", &_outputWordTime);
+  events->add("Trident read word time", &_readWordTime);
   for (int drive = 0; drive < DRIVES; drive++) {
-    _drives[drive]->addEventsTo(events);
+    _drives[drive]->addEventsTo(events, drive);
   }
 }
 

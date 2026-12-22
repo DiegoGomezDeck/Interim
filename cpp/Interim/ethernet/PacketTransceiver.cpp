@@ -31,7 +31,7 @@ void PacketTransceiver::connect(PacketEncapsulation* encapsulation) {
 }
 
 void PacketTransceiver::addEventsTo(ScheduledEvents* events) {
-  events->add(&_wordArrival);
+  events->add("Ethernet word arrival", &_wordArrival);
 }
 
 bool PacketTransceiver::carrier() const {

@@ -1,6 +1,7 @@
 #include "TridentDrive.hpp"
 
 #include "timing/AltoTiming.hpp"
+#include "words/Octal.hpp"
 
 #include <stddef.h>
 #include <stdlib.h>
@@ -151,8 +152,8 @@ void TridentDrive::write(int sector, DiskRecord record, int word, unsigned short
   _pack->write(_cylinder, _head, sector, record, word, value);
 }
 
-void TridentDrive::addEventsTo(ScheduledEvents* events) {
-  events->add(&_seekEnd);
+void TridentDrive::addEventsTo(ScheduledEvents* events, int drive) {
+  events->add("Trident drive " + Octal::text(drive) + " seek end", &_seekEnd);
 }
 
 void TridentDrive::saveTo(SnapshotWriter* writer) const {

@@ -3,6 +3,8 @@
 
 #include "timing/ScheduledEvent.hpp"
 
+#include <string>
+
 
 class ScheduledEvents {
 private:
@@ -11,10 +13,14 @@ private:
   ScheduledEvent* _events[CAPACITY];
   int             _count;
 
+  bool has(const std::string& name) const;
+
 public:
   ScheduledEvents();
 
-  void add(ScheduledEvent* event);
+  void add(const std::string& name, ScheduledEvent* event);
+
+  int count() const;
 
   int indexOf(const ScheduledEvent* event) const;
 
