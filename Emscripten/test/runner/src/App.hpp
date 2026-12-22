@@ -84,6 +84,8 @@ public:
 
   JSON halt() const;
 
+  static Routes withoutPROMs(const Routes& routes = {});
+
   static bool skipsWithoutXMSMALL(Report& report, const Resources& resources, const std::string& what);
 
   static bool endsWith(const std::string& text, const std::string& end);

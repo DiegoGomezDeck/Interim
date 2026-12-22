@@ -175,12 +175,6 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testEveryPageKeepsItsTextsOffTheDesktop(report); });
 }
 
-App::Routes LauncherChecks::withoutPROMs(const App::Routes& routes) {
-  App::Routes without = { { "**/ROM/AltoII/*", Route::notFound() } };
-  without.insert(without.end(), routes.begin(), routes.end());
-  return without;
-}
-
 std::shared_ptr<Route> LauncherChecks::servedJSON(const std::string& json) {
   return Route::fulfill(200, "application/json", json);
 }
@@ -226,7 +220,7 @@ void LauncherChecks::testLauncherListsTheRuns(Report& report) const {
   for (const CommittedFiles::File& run : runs) {
     featured += run.json["featured"] == JSON(true) ? 1 : 0;
   }
-  const auto page = openLauncher(withoutPROMs());
+  const auto page = openLauncher(App::withoutPROMs());
   page->waitedForFunction("count => document.querySelectorAll('#runs > li').length >= count", JSON(featured > 0 ? featured : runs.size()), App::STATUS_TIMEOUT_MILLIS);
   const JSON shownFirst = page->evaluate(LAUNCHER_CARDS);
   JSON       files      = JSON::array({});
@@ -261,7 +255,7 @@ void LauncherChecks::testLauncherListsTheRuns(Report& report) const {
 
 void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) const {
   const std::vector<CommittedFiles::File> rooms = _rooms.all();
-  const auto                              page  = openLauncher(withoutPROMs());
+  const auto                              page  = openLauncher(App::withoutPROMs());
   page->waitedForFunction("count => document.querySelectorAll('#rooms > li').length >= count && document.querySelectorAll('#runs > li').length > 0", JSON(rooms.size()), App::STATUS_TIMEOUT_MILLIS);
   const JSON shown    = page->evaluate(LAUNCHER_ROOM_CARDS);
   const JSON before   = page->evaluate("() => document.getElementById('rooms') !== null && (document.getElementById('rooms').compareDocumentPosition(document.getElementById('runs')) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0");
@@ -293,7 +287,7 @@ void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) cons
 }
 
 void LauncherChecks::testLauncherSaysWhatIsWrongWithARoom(Report& report) const {
-  const auto page = openLauncher(withoutPROMs({ { "**/rooms/index.json", servedJSON(R"json(["music-xmsmall.json","nowhere.json"])json") }, { "**/rooms/nowhere.json", servedJSON(R"json({"name":"Nowhere","machines":[{"run":"nope","label":"Nope"}]})json") } }));
+  const auto page = openLauncher(App::withoutPROMs({ { "**/rooms/index.json", servedJSON(R"json(["music-xmsmall.json","nowhere.json"])json") }, { "**/rooms/nowhere.json", servedJSON(R"json({"name":"Nowhere","machines":[{"run":"nope","label":"Nope"}]})json") } }));
   page->waitedForFunction("() => document.getElementById('runsStatus').textContent !== ''", JSON(), App::STATUS_TIMEOUT_MILLIS);
   JSON names = JSON::array({});
   const JSON cards = page->evaluate(LAUNCHER_ROOM_CARDS);
@@ -439,7 +433,7 @@ void LauncherChecks::testLauncherShowsTheCommandsOfARunInMonospace(Report& repor
 }
 
 void LauncherChecks::testAppShowsTheCommandsOfTheRunInMonospace(Report& report) const {
-  const App app(_tests, "?run=runs/marked.json", withoutPROMs({ { "**/runs/marked.json", App::servedRun(JSON::object({ { "name", "Marked" }, { "description", MARKED_HELP }, { "help", MARKED_HELP }, { "drive0", JSON() } })) } }));
+  const App app(_tests, "?run=runs/marked.json", App::withoutPROMs({ { "**/runs/marked.json", App::servedRun(JSON::object({ { "name", "Marked" }, { "description", MARKED_HELP }, { "help", MARKED_HELP }, { "drive0", JSON() } })) } }));
   app.statusOnceSettled();
   const JSON shown    = JSON::array({ app.page().evaluate(SHOWN_MARKED_TEXT, "#altoDescription"), app.page().evaluate(SHOWN_MARKED_TEXT, "#altoHelp") });
   const JSON expected = JSON::array({ JSON::parse(EXPECTED_MARKED_TEXT), JSON::parse(EXPECTED_MARKED_TEXT) });
@@ -574,7 +568,7 @@ void LauncherChecks::testLauncherLinksToOpenRun(Report& report) const {
 }
 
 void LauncherChecks::testAppLinksToTheLauncher(Report& report) const {
-  const App  app(_tests, "", withoutPROMs());
+  const App  app(_tests, "", App::withoutPROMs());
   const JSON link = app.page().evaluate("() => { const runs = document.getElementById('altoRuns'); return runs === null ? null : { href: runs.getAttribute('href'), text: runs.textContent }; }");
   report.check("app: links to the launcher of runs, the root page of the site", !link.isNull() && link["href"] == JSON("./") && link["text"] == JSON("Runs…"), link.stringify());
   if (!link.isNull()) {
@@ -640,7 +634,7 @@ void LauncherChecks::testEveryPageLinksTheInterimIcons(Report& report) const {
 
 void LauncherChecks::testLauncherShowsTheSmalltalkDesktopDither(Report& report) const {
   for (const double deviceScaleFactor : DEVICE_PIXEL_RATIOS) {
-    const auto  page   = openLauncher(withoutPROMs(), Device::window(1280, 800, deviceScaleFactor));
+    const auto  page   = openLauncher(App::withoutPROMs(), Device::window(1280, 800, deviceScaleFactor));
     const JSON  pixels = page->evaluate(DESKTOP_CORNER_PIXELS, JSON::array({ Base64::encoded(page->screenshot(DESKTOP_CORNER)), deviceScaleFactor }));
     std::ostringstream ratio;
     ratio << deviceScaleFactor;
@@ -678,9 +672,9 @@ void LauncherChecks::testEveryPageSmoothsItsImagesOnTheDesktop(Report& report) c
 
 void LauncherChecks::testEveryPageKeepsItsTextsOffTheDesktop(Report& report) const {
   const std::vector<std::tuple<std::string, std::string, App::Routes>> pages = {
-    { "the launcher", "/app/", withoutPROMs() },
-    { "the launcher that cannot fetch the runs", "/app/", withoutPROMs({ { "**/runs/index.json", Route::notFound() } }) },
-    { "the app showing a run and its speed", "/app/alto.html?run=runs/described.json", withoutPROMs({ { "**/runs/described.json", App::servedRun(JSON::parse(R"json({"name":"Described","description":"What this run is","help":"Type ? at the Executive.","drive0":null})json")) } }) }
+    { "the launcher", "/app/", App::withoutPROMs() },
+    { "the launcher that cannot fetch the runs", "/app/", App::withoutPROMs({ { "**/runs/index.json", Route::notFound() } }) },
+    { "the app showing a run and its speed", "/app/alto.html?run=runs/described.json", App::withoutPROMs({ { "**/runs/described.json", App::servedRun(JSON::parse(R"json({"name":"Described","description":"What this run is","help":"Type ? at the Executive.","drive0":null})json")) } }) }
   };
   for (const auto& [name, sitePage, routes] : pages) {
     auto page = _tests.newPage();

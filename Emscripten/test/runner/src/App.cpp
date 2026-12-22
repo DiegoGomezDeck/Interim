@@ -204,3 +204,9 @@ bool App::skipsWithoutXMSMALL(Report& report, const Resources& resources, const 
 bool App::endsWith(const std::string& text, const std::string& end) {
   return text.size() >= end.size() && text.compare(text.size() - end.size(), end.size(), end) == 0;
 }
+
+App::Routes App::withoutPROMs(const Routes& routes) {
+  Routes without = { { "**/ROM/AltoII/*", Route::notFound() } };
+  without.insert(without.end(), routes.begin(), routes.end());
+  return without;
+}

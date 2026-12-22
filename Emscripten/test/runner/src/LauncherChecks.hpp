@@ -129,8 +129,6 @@ private:
 
   static std::string iconSizes(const std::string& bytes);
 
-  static App::Routes withoutPROMs(const App::Routes& routes = {});
-
   static std::shared_ptr<Route> servedJSON(const std::string& json);
 
   static std::shared_ptr<Route> servedPNG();

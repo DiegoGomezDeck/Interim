@@ -65,8 +65,6 @@ private:
 
   App openHelpedRunOn(const Device& device) const;
 
-  static App::Routes withoutPROMs(const App::Routes& routes = {});
-
   static JSON helpedRun();
 
   static bool fitsThePhone(const JSON& fit);

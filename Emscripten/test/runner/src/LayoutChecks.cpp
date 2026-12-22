@@ -105,12 +105,6 @@ void LayoutChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testAppCannotTakeAScreenshotWithNoAltoRunning(report); });
 }
 
-App::Routes LayoutChecks::withoutPROMs(const App::Routes& routes) {
-  App::Routes without = { { "**/ROM/AltoII/*", Route::notFound() } };
-  without.insert(without.end(), routes.begin(), routes.end());
-  return without;
-}
-
 JSON LayoutChecks::helpedRun() {
   return JSON::parse(R"json({"name":"Executive and Smalltalk-76, resume xmsmall.boot (xmsmall)","description":"Alto OS Executive with Smalltalk-76","help":"Type `resume xmsmall.boot` to start Smalltalk-76.","drive0":null,"commands":[{"label":"Set the date","text":"12/18 1200"},{"label":"Load the microcode","text":"@a"}]})json");
 }
@@ -120,7 +114,7 @@ App LayoutChecks::openAppOn(const Device& device, const std::string& query, cons
 }
 
 App LayoutChecks::openHelpedRunOn(const Device& device) const {
-  return openAppOn(device, "?run=runs/helped.json", withoutPROMs({ { "**/runs/helped.json", App::servedRun(helpedRun()) } }));
+  return openAppOn(device, "?run=runs/helped.json", App::withoutPROMs({ { "**/runs/helped.json", App::servedRun(helpedRun()) } }));
 }
 
 bool LayoutChecks::fitsThePhone(const JSON& fit) {
@@ -137,7 +131,7 @@ bool LayoutChecks::touchFriendly(const JSON& controls) {
 
 void LayoutChecks::testAppShowsThePackOfEachDrive(Report& report) const {
   const JSON twoDrives = JSON::object({ { "name", "Two drives" }, { "drive0", "contralto2/Disks/xmsmall.dsk" }, { "drive1", "contralto2/Disks/games.dsk" } });
-  const App  app(_tests, "?run=runs/two-drives.json", withoutPROMs({ { "**/runs/two-drives.json", App::servedRun(twoDrives) } }));
+  const App  app(_tests, "?run=runs/two-drives.json", App::withoutPROMs({ { "**/runs/two-drives.json", App::servedRun(twoDrives) } }));
   app.statusOnceSettled();
   const std::string run = app.page().textContent("#altoRun");
   report.check("app: a run with no system is the Alto II XM, and with no controlRAM has the Alto II's standard 1K control RAM", run == "Two drives, Alto II XM, 1K control RAM", JSON(run).stringify());
@@ -150,7 +144,7 @@ void LayoutChecks::testAppShowsThePackOfEachDrive(Report& report) const {
 }
 
 void LayoutChecks::testAppGroupsItsControls(Report& report) const {
-  const App  app = openAppOn(Device::window(1400, 1000), App::XMSMALL_RUN, withoutPROMs());
+  const App  app = openAppOn(Device::window(1400, 1000), App::XMSMALL_RUN, App::withoutPROMs());
   app.statusOnceSettled();
   const JSON places = app.page().evaluate(CONTROL_PLACES);
   report.check("app: a header holds Runs…, the run and its control RAM, Open run… and Screenshot; a panel beside the screen holds each drive, its pack, From my computer… and Download pack grouped under Drive 0 and Drive 1, the status and the mouse help; the screen sits under the header, with no sideways scrolling",
@@ -160,7 +154,7 @@ void LayoutChecks::testAppGroupsItsControls(Report& report) const {
 
 void LayoutChecks::testAppFitsTheScreenInAPhoneWindow(Report& report) const {
   for (const Device& phone : Device::PHONES) {
-    const App app = openAppOn(phone, App::XMSMALL_RUN, withoutPROMs());
+    const App app = openAppOn(phone, App::XMSMALL_RUN, App::withoutPROMs());
     app.statusOnceSettled();
     const JSON fit = app.page().evaluate(SCREEN_FIT, phone.viewport());
     report.check("app: on an " + phone.name() + " window the Alto screen shrinks to fit the width and, below the masthead, the height of the window, in the 606:808 of the Alto, its canvas still 606x808, with no sideways scrolling",
@@ -170,7 +164,7 @@ void LayoutChecks::testAppFitsTheScreenInAPhoneWindow(Report& report) const {
 }
 
 void LayoutChecks::testAppShowsTheScreenAtItsFullSizeOnTheDesktop(Report& report) const {
-  const App app = openAppOn(Device::DESKTOP_WINDOW, App::XMSMALL_RUN, withoutPROMs());
+  const App app = openAppOn(Device::DESKTOP_WINDOW, App::XMSMALL_RUN, App::withoutPROMs());
   app.statusOnceSettled();
   const JSON fit = app.page().evaluate(SCREEN_FIT, Device::DESKTOP_WINDOW.viewport());
   report.check("app: on a 1440x900 desktop window the Alto screen and the hardware activity panel keep their full 606 px width, the screen 606x808",
@@ -269,7 +263,7 @@ void LayoutChecks::testAppAlwaysShowsTheMouseHelp(Report& report) const {
   JSON              shown          = JSON::array({});
   bool              always         = true;
   for (const std::string& query : { std::string(), std::string("?run=runs/plain.json"), App::XMSMALL_RUN }) {
-    const App app(_tests, query, withoutPROMs({ { "**/runs/plain.json", App::servedRun(JSON::object({ { "name", "Plain" }, { "drive0", JSON() } })) } }));
+    const App app(_tests, query, App::withoutPROMs({ { "**/runs/plain.json", App::servedRun(JSON::object({ { "name", "Plain" }, { "drive0", JSON() } })) } }));
     app.statusOnceSettled();
     const JSON lines = app.shownMouseHelp();
     always = always && lines.stringify() == mouseHelpLines;
@@ -305,7 +299,7 @@ void LayoutChecks::testAppLocksThePointerOnTheCanvas(Report& report) const {
 }
 
 void LayoutChecks::testAppShowsAnIdleActivityPanel(Report& report) const {
-  const App  app(_tests, App::XMSMALL_RUN, withoutPROMs());
+  const App  app(_tests, App::XMSMALL_RUN, App::withoutPROMs());
   const JSON panel = app.page().evaluate(R"(() => {
   const element = document.getElementById('altoActivity');
   return element === null ? null : { note: element.textContent.includes('emulator aid'), state: document.getElementById('activityState').textContent };
@@ -315,7 +309,7 @@ void LayoutChecks::testAppShowsAnIdleActivityPanel(Report& report) const {
 }
 
 void LayoutChecks::testAppCannotDownloadAPackWithNoAltoRunning(Report& report) const {
-  const App app(_tests, App::XMSMALL_RUN, withoutPROMs());
+  const App app(_tests, App::XMSMALL_RUN, App::withoutPROMs());
   app.statusOnceSettled();
   const JSON buttons = app.page().evaluate(R"(() => ['altoDownload0', 'altoDownload1'].map(id => {
   const button = document.getElementById(id);
@@ -326,7 +320,7 @@ void LayoutChecks::testAppCannotDownloadAPackWithNoAltoRunning(Report& report) c
 }
 
 void LayoutChecks::testAppCannotTakeAScreenshotWithNoAltoRunning(Report& report) const {
-  const App app(_tests, App::XMSMALL_RUN, withoutPROMs());
+  const App app(_tests, App::XMSMALL_RUN, App::withoutPROMs());
   app.statusOnceSettled();
   const JSON button = app.page().evaluate("() => { const screenshot = document.getElementById('altoScreenshot'); return screenshot === null ? null : { text: screenshot.textContent, disabled: screenshot.disabled }; }");
   report.check("app: has a Screenshot button, disabled while no Alto runs", button.stringify() == R"({"text":"Screenshot","disabled":true})", button.stringify());
