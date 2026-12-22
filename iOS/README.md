@@ -48,7 +48,7 @@ MPC and the Nova PC, the read, write and seek lights of each drive and where its
 ## Printer
 
 A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover
-(`InterimSession::connectDover`), and the right panel a strip of 200 points at its bottom (`RightPanelLayout`) for the
+(`InterimSession::connectDover`, which its `RunSession` calls), and the right panel a strip of 200 points at its bottom (`RightPanelLayout`) for the
 `PrintTrayView`: a thumbnail of each sheet printed, stood up as it comes out of the Dover (`PrintedPageImage`, 1-bit
 gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
@@ -235,8 +235,8 @@ Privacy & Security > Local Network turns it on later. The simulator does not ask
   opens its site in the browser. `Interim_iOS` takes the chosen room, or the chosen run as a `Room` of one
   (`cpp/InterimShared`), keeps its `RoomView` and, through the `RoomRunner_iOS` (Strategy) it chooses for the room, `HostTurns_iOS` at each
   step of the `CADisplayLink` in `SceneDelegate` or `LaneThreads_iOS` on a thread for each lane (Rooms), steps one `InterimMachine_iOS` for
-  each machine of the room: the `InterimSessionHost` that runs an `InterimSession` (`cpp/InterimHost`) of the machine's
-  `Run` with its PROMs, packs and cable, and keeps its `AltoScreenView` and the right panel's `InfoView`; `Interim_iOS` is the `HostClock`
+  each machine of the room: the `InterimSessionHost` that runs the `RunSession` (`cpp/InterimPlatform`) of the machine's
+  `Run` with its PROMs and cable, and keeps its `AltoScreenView` and the right panel's `InfoView`; `Interim_iOS` is the `HostClock`
   they ask the time, shows the machine its `RoomView` focuses, the first in the overview, and gives the host's audio output and `InputDevices_iOS` to the Alto its
   `RoomFocus` focuses, a room of one's only Alto. `AltoScreenImage` paints an `AltoScreen` as a `UIImage`, `AltoScreenView` shows it,
   `AltoViewController` places it, or for a room of two or more the `RoomScreensView` of every Alto's screen, whose
