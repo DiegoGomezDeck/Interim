@@ -173,6 +173,7 @@ void LayoutChecks::testAppKeepsTheMastheadInViewWhenTheAltoTakesTheKeyboard(Repo
   got.set("started", started);
   report.check("app: on a 734x343 window the Alto takes the keyboard when it starts without scrolling the page, so the masthead stays in view",
                status.rfind("Running.", 0) == 0 && started.stringify() == R"({"scrollY":0,"focused":"altoScreen"})", got.stringify());
+  app.page().waitedForFunction("pattern => new RegExp(pattern).test(document.getElementById('altoSpeed').textContent)", App::SPEED_TEXT, App::SPEED_TIMEOUT_MILLIS);
   app.page().evaluate("() => document.getElementById('altoTypeCommand').scrollIntoView({ block: 'end' })");
   const JSON before = app.scrolledAndFocused();
   app.page().click("#altoTypeCommand");
