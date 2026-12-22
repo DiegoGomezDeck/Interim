@@ -20,9 +20,6 @@ private:
   static const unsigned short BANK_FILL          = 0177760;
   static const int            NORMAL_BANK_SHIFT  = 2;
   static const int            BANK_MASK          = 3;
-  static const int            MEAR_ADDRESS       = 0177024;
-  static const int            MESR_ADDRESS       = 0177025;
-  static const int            MECR_ADDRESS       = 0177026;
   static const int            ODD_WORD           = 1;
   static const unsigned int   EVEN_WORD_BITS     = 0xFFFF0000u;
   static const unsigned int   ODD_WORD_BITS      = 0x0000FFFFu;

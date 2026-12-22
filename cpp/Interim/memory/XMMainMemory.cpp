@@ -37,11 +37,8 @@ void XMMainMemory::write(int address, unsigned short word) {
 }
 
 unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
-  if (address == MEAR_ADDRESS) {
-    return _errorLogic.readMEAR();
-  }
-  if (address == MESR_ADDRESS) {
-    return _errorLogic.readMESR();
+  if (MemoryErrorLogic::decodes(address)) {
+    return _errorLogic.read(address);
   }
   if (isBankRegister(address)) {
     return Word16::fromInt(BANK_FILL | _bankRegisters[address - FIRST_BANK_ADDRESS]);
@@ -54,10 +51,8 @@ unsigned short XMMainMemory::read(int address, Task task, bool extended) const {
 }
 
 void XMMainMemory::write(int address, unsigned short word, Task task, bool extended) {
-  if (address == MESR_ADDRESS) {
-    _errorLogic.storeMESR();
-  } else if (address == MECR_ADDRESS) {
-    _errorLogic.storeMECR(word);
+  if (MemoryErrorLogic::decodes(address)) {
+    _errorLogic.write(address, word);
   } else if (isBankRegister(address)) {
     _bankRegisters[address - FIRST_BANK_ADDRESS] = word;
   } else if (isIOArea(address)) {

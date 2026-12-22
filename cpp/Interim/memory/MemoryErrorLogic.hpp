@@ -10,6 +10,10 @@
 
 class MemoryErrorLogic {
 private:
+  static const int            MEAR               = 0177024;
+  static const int            MESR               = 0177025;
+  static const int            MECR               = 0177026;
+  static const unsigned short WRITE_ONLY         = 0;
   static const unsigned short NO_ERROR           = 0;
   static const int            PARITY_BIT_SIZE    = 1;
   static const int            PARITY_BIT         = 1;
@@ -58,13 +62,11 @@ public:
 
   void clockWAKEPART();
 
-  unsigned short readMEAR() const;
+  static bool decodes(int address);
 
-  unsigned short readMESR() const;
+  unsigned short read(int address) const;
 
-  void storeMESR();
-
-  void storeMECR(unsigned short word);
+  void write(int address, unsigned short word);
 
   void bootstrap();
 

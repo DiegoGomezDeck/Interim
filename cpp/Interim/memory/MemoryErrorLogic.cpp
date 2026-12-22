@@ -67,21 +67,24 @@ unsigned short MemoryErrorLogic::errorStatus(unsigned short checkBits, bool pari
   return Word16::fromInt(hammingCode << HAMMING_CODE_SHIFT | Word16::bitOf(parityError) << PARITY_ERROR_SHIFT | parityBit << PARITY_BIT_SHIFT | syndrome << SYNDROME_SHIFT | bank);
 }
 
-unsigned short MemoryErrorLogic::readMEAR() const {
-  return _mear;
+bool MemoryErrorLogic::decodes(int address) {
+  return address >= MEAR && address <= MECR;
 }
 
-unsigned short MemoryErrorLogic::readMESR() const {
-  return Word16::complement(_mesr);
+unsigned short MemoryErrorLogic::read(int address) const {
+  if (address == MEAR) {
+    return _mear;
+  }
+  return address == MESR ? Word16::complement(_mesr) : WRITE_ONLY;
 }
 
-void MemoryErrorLogic::storeMESR() {
-  _mesr = NO_ERROR;
-}
-
-void MemoryErrorLogic::storeMECR(unsigned short word) {
-  _mecr   = word;
-  _tfirst = true;
+void MemoryErrorLogic::write(int address, unsigned short word) {
+  if (address == MESR) {
+    _mesr = NO_ERROR;
+  } else if (address == MECR) {
+    _mecr   = word;
+    _tfirst = true;
+  }
 }
 
 void MemoryErrorLogic::bootstrap() {
