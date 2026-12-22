@@ -1,6 +1,7 @@
 #ifndef RoomPlan_hpp
 #define RoomPlan_hpp
 
+#include "Background.hpp"
 #include "PlannedMachine.hpp"
 
 #include <string>
@@ -13,9 +14,10 @@ private:
   const std::string                 _name;
   const std::string                 _description;
   const std::vector<PlannedMachine> _machines;
+  const Background                  _background;
 
 public:
-  RoomPlan(const std::string& file, const std::string& name, const std::string& description, const std::vector<PlannedMachine>& machines);
+  RoomPlan(const std::string& file, const std::string& name, const std::string& description, const std::vector<PlannedMachine>& machines, const Background& background);
 
   const std::string& file() const;
 
@@ -26,6 +28,8 @@ public:
   int size() const;
 
   const PlannedMachine& machine(int index) const;
+
+  const Background& background() const;
 
 };
 

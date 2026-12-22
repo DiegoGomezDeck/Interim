@@ -31,6 +31,26 @@ TEST_CASE("RoomJSON names a room that says no name by its file name without .jso
   CHECK(room.description().empty());
 }
 
+TEST_CASE("RoomJSON reads the background of a room, as RunJSON does a run's") {
+  const RoomPlan room = RoomJSON::read("x.json", "{\"backgroundColor\": \"#24483e\", \"backgroundImage\": \"backgrounds/parc.jpg\", \"backgroundFit\": \"fit\", \"backgroundCredit\": \"PARC, 2006\", "
+                                                 "\"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}]}");
+  CHECK(room.background().color() == "#24483e");
+  CHECK(room.background().image() == "backgrounds/parc.jpg");
+  CHECK(room.background().fit() == "fit");
+  CHECK(room.background().credit() == "PARC, 2006");
+}
+
+TEST_CASE("RoomJSON gives a room that says no background none") {
+  const RoomPlan room = RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK);
+  CHECK_FALSE(room.background().hasColor());
+  CHECK_FALSE(room.background().hasImage());
+}
+
+TEST_CASE("RoomJSON refuses a backgroundColor that is not a color, naming the room") {
+  CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"backgroundColor\": \"green\", \"machines\": [{\"run\": \"music\", \"label\": \"Alto I\"}]}"),
+                       "the room x.json says backgroundColor \"green\": it is a color written \"#rrggbb\", in hexadecimal", std::invalid_argument);
+}
+
 TEST_CASE("RoomJSON refuses a room that is not JSON, as RunJSON refuses a run") {
   CHECK_THROWS_WITH_AS(RoomJSON::read("x.json", "{\"machines\": "),
                        "the room x.json is not JSON (expected a string, true, false, null or a list at character 14)", std::invalid_argument);

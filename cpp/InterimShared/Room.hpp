@@ -1,6 +1,7 @@
 #ifndef Room_hpp
 #define Room_hpp
 
+#include "Background.hpp"
 #include "RoomLane.hpp"
 #include "RoomMachine.hpp"
 #include "ResourceFiles.hpp"
@@ -43,6 +44,8 @@ public:
   const std::string& name() const;
 
   const std::string& description() const;
+
+  const Background& background() const;
 
   int size() const;
 

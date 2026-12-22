@@ -4,6 +4,7 @@
 #include "RoomJSON.hpp"
 #include "RoomLane.hpp"
 #include "RunCatalogue.hpp"
+#include "RunJSON.hpp"
 #include "fakes/ResourceFilesFake.hpp"
 #include "fakes/RunFolderFake.hpp"
 
@@ -41,6 +42,30 @@ TEST_CASE("Room keeps the name and description of its plan") {
   const Room          room      = Room::of(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK), &catalogue);
   CHECK(room.name() == "Two Altos");
   CHECK(room.description() == "Side by side");
+}
+
+TEST_CASE("Room gives every machine the background of its plan, over the one of the machine's run") {
+  RunFolderFake folder;
+  folder.add("green.json", "{\"backgroundColor\": \"#24483e\", \"backgroundCredit\": \"Green\", \"drive0\": null}");
+  const RunCatalogue catalogue(&folder);
+  const Room         paper = Room::of(RoomJSON::read("paper.json", "{\"backgroundColor\": \"#f3ead2\", \"machines\": [{\"run\": \"green\", \"label\": \"One\"}, {\"run\": \"green\", \"label\": \"Two\"}]}"), &catalogue);
+  CHECK(paper.background().color() == "#f3ead2");
+  CHECK(paper.machine(0).run().background().color() == "#f3ead2");
+  CHECK(paper.machine(1).run().background().color() == "#f3ead2");
+  CHECK(paper.machine(1).run().background().credit().empty());
+}
+
+TEST_CASE("Room that says no background has none, whatever its runs say") {
+  RunFolderFake folder;
+  folder.add("green.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}");
+  const RunCatalogue catalogue(&folder);
+  const Room         room = Room::of(RoomJSON::read("plain.json", "{\"machines\": [{\"run\": \"green\", \"label\": \"One\"}]}"), &catalogue);
+  CHECK_FALSE(room.background().hasColor());
+  CHECK_FALSE(room.machine(0).run().background().hasColor());
+}
+
+TEST_CASE("Room of one run has the background of the run") {
+  CHECK(Room(RunJSON::read("green.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}")).background().color() == "#24483e");
 }
 
 TEST_CASE("Room puts a machine that says a hostAddress on it, and one that says none on its run's") {

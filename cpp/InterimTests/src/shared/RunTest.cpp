@@ -48,6 +48,16 @@ TEST_CASE("Run on another host address is the same run on an Alto wired with tha
   CHECK(cabled.hostAddress() == 042);
 }
 
+TEST_CASE("Run on another background is the same run on that background, as a room puts its machines on its own") {
+  const Run green("green.json", "Green", "", "", "", "Alto II XM", "1K", 0101, "none", "disks/green.dsk", "", false, false, {}, {}, Background("#24483e"));
+  const Run paper = green.onBackground(Background("#f3ead2"));
+  CHECK(paper.background().color() == "#f3ead2");
+  CHECK(paper.file() == "green.json");
+  CHECK(paper.hostAddress() == 0101);
+  CHECK(paper.drive0() == "disks/green.dsk");
+  CHECK(green.background().color() == "#24483e");
+}
+
 TEST_CASE("Run with other Diablo packs is the same run with those packs in its drives, as a page puts a pack from the user's computer in one") {
   const Run printing("spruce.json", "Spruce", "", "", "", "Alto I", "3K", 0101, "none", "disks/spruce.dsk", "", false, true, {RunCommand("Start Spruce", "spruce")}, {"blank T-80"}, Background("#24483e"));
   const Run chosen = printing.withPacks("mine/drive0.dsk", "mine/drive1.dsk");

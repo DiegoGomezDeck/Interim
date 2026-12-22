@@ -1,5 +1,6 @@
 #include "RoomJSON.hpp"
 
+#include "BackgroundJSON.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
 #include "SharedConversions.hpp"
@@ -19,7 +20,8 @@ RoomPlan RoomJSON::read(const std::string& file, const std::string& json) {
   return RoomPlan(file,
                   room.textOr("name", JSONFileName::nameOf(file)),
                   room.textOr("description", NONE),
-                  machines(file, room));
+                  machines(file, room),
+                  BackgroundJSON::read("the room " + file, room));
 }
 
 FlatJSONObject RoomJSON::objectOf(const std::string& file, const std::string& json) {

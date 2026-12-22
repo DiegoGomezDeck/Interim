@@ -89,6 +89,10 @@ Run Run::onHostAddress(int hostAddress) const {
   return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _commands, _tridents, _background);
 }
 
+Run Run::onBackground(const Background& background) const {
+  return Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, _drive0, _drive1, _featured, _printsOnDover, _commands, _tridents, background);
+}
+
 const std::string& Run::ethernet() const {
   return _ethernet;
 }

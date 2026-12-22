@@ -58,7 +58,7 @@ RoomMachine Room::machineOf(const RoomPlan& plan, int index, const RunCatalogue*
   if (!catalogue->hasFile(file)) {
     throw std::invalid_argument("the room " + plan.file() + " says machine " + std::to_string(index + 1) + "'s run \"" + planned.run() + "\": it names a run, and there is no run " + file);
   }
-  return RoomMachine(planned.label(), planned.runAsPlanned(catalogue->runOfFile(file)), planned.hasHostAddress());
+  return RoomMachine(planned.label(), planned.runAsPlanned(catalogue->runOfFile(file)).onBackground(plan.background()), planned.hasHostAddress());
 }
 
 std::vector<RoomLane> Room::lanesOf(const std::vector<RoomMachine>& machines) {
@@ -85,6 +85,10 @@ const std::string& Room::name() const {
 
 const std::string& Room::description() const {
   return _description;
+}
+
+const Background& Room::background() const {
+  return machine(0).run().background();
 }
 
 int Room::size() const {
