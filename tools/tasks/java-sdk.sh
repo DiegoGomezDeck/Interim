@@ -26,7 +26,7 @@ failIfSdkIsStale() {
    if [ -n "$(git -C "${ROOT}" status --porcelain -- java/InterimSDK)" ]; then
       git -C "${ROOT}" status --short -- java/InterimSDK
       echo "Java SDK changed after conversion: review and commit it."
-      exit 1
+      return 1
    fi
    echo "Java SDK is up to date."
 }

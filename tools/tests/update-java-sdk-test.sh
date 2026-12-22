@@ -70,6 +70,19 @@ runUpdateJavaSdk
 assertEquals "0 Regenerate the Java SDK" "$(cat "${SANDBOX}/status") $(subjectsIn "${CHECKOUT}" | head -n 1)" \
    "updateJavaSdk commits the Java SDK once another process unlocks the checkout's index"
 
+goOnAfterCheckingTheSdk() {
+   (
+      source "${TESTS_HOME}/../tasks.sh"
+      ROOT="${CHECKOUT}"
+      failIfSdkIsStale || echo "went on after status $?"
+   ) 2>&1
+}
+
+makeCheckout
+echo "class Sdk { int stale; }" > "${CHECKOUT}/${SDK}"
+assertEquals "went on after status 1" "$(goOnAfterCheckingTheSdk | tail -n 1)" \
+   "failIfSdkIsStale fails without ending the script that calls it when the committed Java SDK is stale"
+
 assertCommitsNothingWhenFails convertToJava
 assertCommitsNothingWhenFails compileJava
 

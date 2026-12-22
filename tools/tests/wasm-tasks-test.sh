@@ -60,6 +60,10 @@ assertOutput() {
    assertEquals "$1" "$(cat "${FAKES}/output")" "$2"
 }
 
+goingOnAfter() {
+   "$@" || echo "went on after status $?"
+}
+
 installRecordingCommand docker
 
 CONTAINER_RUNTIME=docker runTask buildWasm MODE=release
@@ -95,6 +99,10 @@ assertRecorded "exit 1" \
    "buildWasm without a CONTAINER_RUNTIME nor an em++ on the PATH fails without running make"
 assertOutput "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk with em++ on the PATH" \
    "buildWasm without a toolchain says how to get one"
+
+CONTAINER_RUNTIME= runTask goingOnAfter buildWasm
+assertEquals "went on after status 1" "$(tail -n 1 "${FAKES}/output")" \
+   "buildWasm without a toolchain fails without ending the script that calls it"
 
 installRecordingCommand em++
 
@@ -154,6 +162,10 @@ WASM_BUILD="${FAKE_BUILD}" runTask serveWasm
 assertRecorded "exit 1" "serveWasm without a built page fails without serving"
 assertOutput "- No page in ${FAKE_BUILD}/release/app: run ./build-wasm.sh MODE=release first" \
    "serveWasm without a built page says how to build it"
+
+WASM_BUILD="${FAKE_BUILD}" runTask goingOnAfter serveWasm
+assertEquals "went on after status 1" "$(tail -n 1 "${FAKES}/output")" \
+   "serveWasm without a built page fails without ending the script that calls it"
 
 mkdir -p "${FAKE_BUILD}/release/app" "${FAKE_BUILD}/debug/app" "${FAKE_RESOURCES}/restricted"
 

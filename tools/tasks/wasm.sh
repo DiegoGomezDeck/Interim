@@ -5,7 +5,7 @@ buildWasm() {
       make -C "${ROOT}/Emscripten" -j"$(processorCount)" WASM_BUILD="${WASM_BUILD}" "$@"
    else
       echo "- Set CONTAINER_RUNTIME (docker or podman) or activate an emsdk with em++ on the PATH"
-      exit 1
+      return 1
    fi
 }
 
@@ -61,7 +61,7 @@ serveWasm() {
    local page="${WASM_BUILD}/${mode}/app"
    if [ ! -d "${page}" ]; then
       echo "- No page in ${page}: run ./build-wasm.sh MODE=${mode} first"
-      exit 1
+      return 1
    fi
    ln -sfn "${RESOURCES}/restricted" "${page}/restricted"
    "${ROOT}/tools/list-screenshots.sh" "${RESOURCES}/restricted" > "${page}/screenshots.json"
