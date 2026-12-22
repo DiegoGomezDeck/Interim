@@ -132,6 +132,19 @@ static std::string folderWithTheBackgroundImage() {
   XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
 }
 
+- (void)testReleasesTheKeysHeldWhenTheAppStopsBeingActive {
+  [_controller pressesBegan:_pressesOfA withEvent:nil];
+  [self stopBeingActive];
+  XCTAssertFalse(_paced->pacer()->isAnyKeyDown());
+}
+
+- (void)testTakesTheKeysAgainWhenTheAppStoppedBeingActiveWithCommandHeld {
+  [_controller pressesBegan:[NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardLeftGUI]] withEvent:nil];
+  [self stopBeingActive];
+  [_controller pressesBegan:_pressesOfA withEvent:nil];
+  XCTAssertTrue(_paced->pacer()->isAnyKeyDown());
+}
+
 - (void)testCanBecomeFirstResponderToReceiveTheKeyboard {
   XCTAssertTrue(_controller.canBecomeFirstResponder);
 }
@@ -504,6 +517,10 @@ static std::string folderWithTheBackgroundImage() {
   [_controller followScreenView:nil panelInfoView:_panelInfoView printTrayView:nil];
   XCTAssertEqual(_otherScreenView.gestureRecognizers.count, 0u);
   XCTAssertEqual(_panelInfoView.superview, [self rightPanelOf:_controller]);
+}
+
+- (void)stopBeingActive {
+  [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationWillResignActiveNotification object:nil];
 }
 
 - (RoomScreensView*)roomScreens {

@@ -88,6 +88,37 @@
   XCTAssertTrue(input.keyDown(UIKeyboardHIDUsageKeyboardV));
 }
 
+- (void)testReleasesTheKeysAndButtonsHeldAtOnce {
+  InputDevices     devices;
+  InputDevices     allUp;
+  PacedInput       paced(&devices);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus(), room.lock());
+  input.mouseButtonDown(MouseButton::RED);
+  input.keyDown(UIKeyboardHIDUsageKeyboardA);
+  input.releaseAll();
+  XCTAssertFalse(paced.pacer()->isAnyKeyDown());
+  paced.elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  paced.elapse((int) InputPacer::HOLD_CYCLES);
+  paced.elapse((int) InputPacer::MOUSE_BUTTON_HOLD_CYCLES);
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, allUp));
+}
+
+- (void)testForgetsTheCommandAndTheOptionHeldWhenItReleasesAll {
+  InputDevices     devices;
+  InputDevices     redDown;
+  PacedInput       paced(&devices);
+  RoomOfOneFake    room(&paced);
+  InputDevices_iOS input(room.focus(), room.lock());
+  redDown.mouseButtonDown(MouseButton::RED);
+  input.keyDown(UIKeyboardHIDUsageKeyboardLeftGUI);
+  input.keyDown(UIKeyboardHIDUsageKeyboardLeftAlt);
+  input.releaseAll();
+  input.leftButtonDown();
+  XCTAssertTrue(InputDevicesComparison::buttonsReadAlike(devices, redDown));
+  XCTAssertTrue(input.keyDown(UIKeyboardHIDUsageKeyboardA));
+}
+
 - (void)testTypesThePastedTextOnTheAltoThroughItsPacer {
   InputDevices     devices;
   InputDevices     expected;
@@ -130,7 +161,8 @@
   input.mouseMoved(3, 4);
   input.handOverMotion();
   input.paste("a");
-  XCTAssertEqual(lock.locks(), 6);
+  input.releaseAll();
+  XCTAssertEqual(lock.locks(), 7);
   XCTAssertFalse(lock.isLocked());
 }
 

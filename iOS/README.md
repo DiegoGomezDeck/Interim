@@ -165,7 +165,8 @@ press Start and search for `Interim room`.
 
 A Bluetooth or USB keyboard types on the Alto's, mapped by `HIDKeyCodes` (`cpp/InterimHost`): the left arrow is ←, the
 down arrow LF, F1-F3 the blank keys, F4 LOCK and F5-F9 the keyset. The keys the Alto lacks, as Command, go to iPadOS,
-and so do the keys pressed while Command is held, for its shortcuts.
+and so do the keys pressed while Command is held, for its shortcuts. When the app stops being active, as on Command-Tab,
+every key and mouse button held is released, Command and Option too: iPadOS may not tell the app when they go up.
 
 Command-V pastes: `AltoViewController` sends `paste:` for it, as iPadOS's Edit menu does, and `pasteFromClipboard`
 reads the text of its clipboard (a `TextSource`: the general pasteboard of iPadOS, through `PasteboardTextSource`) and

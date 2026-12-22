@@ -58,6 +58,7 @@ static NSString* stringOf(const std::string& text) {
     _clipboard    = [[PasteboardTextSource alloc] init];
     [_rightPanel.runsButton addTarget:self action:@selector(askToGoBackToRuns) forControlEvents:UIControlEventPrimaryActionTriggered];
     [_keyboard.pasteButton addTarget:self action:@selector(pasteFromClipboard) forControlEvents:UIControlEventPrimaryActionTriggered];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(releaseTheInput) name:UIApplicationWillResignActiveNotification object:nil];
     panelInfoView.delegate = self;
   }
   return self;
@@ -127,6 +128,10 @@ static NSString* stringOf(const std::string& text) {
   return [presses objectsPassingTest:^BOOL(UIPress* press, BOOL* stop) {
     return press.key == nil || !self->_input->keyUp((int) press.key.keyCode);
   }];
+}
+
+- (void)releaseTheInput {
+  _input->releaseAll();
 }
 
 - (NSArray<UIKeyCommand*>*)keyCommands {

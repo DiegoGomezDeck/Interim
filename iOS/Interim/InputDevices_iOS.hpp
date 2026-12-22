@@ -65,6 +65,8 @@ public:
 
   void paste(const std::string& text);
 
+  void releaseAll();
+
 };
 
 

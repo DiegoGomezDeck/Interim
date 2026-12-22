@@ -125,3 +125,10 @@ void InputDevices_iOS::paste(const std::string& text) {
   const std::lock_guard<RoomLock> locked(*_lock);
   _focus->input()->paste(text);
 }
+
+void InputDevices_iOS::releaseAll() {
+  _optionsDown.clear();
+  _commandsDown.clear();
+  const std::lock_guard<RoomLock> locked(*_lock);
+  _focus->input()->pacer()->releaseAll();
+}
