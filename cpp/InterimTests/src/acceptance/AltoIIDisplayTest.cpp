@@ -42,7 +42,7 @@ static int blackPixels(const FrameBuffer& frame, int width, int height) {
   return black;
 }
 
-TEST_CASE("Alto II screen booting xmsmall.dsk: after 60000000 microcycles the Executive is up and the screen shows, in Gacha12, its banner, \"Alto Executive/12\" and \"OS Version 18/16\", and its 16x16 arrow cursor, 51 black pixels, its tip on the top scanline at its left edge, cursor Y 0 on the top row (manual 4.4): DVT wakes at the beginning of vertical retrace (manual 4.2), with VBLANKPULSE (216339G sheet 7 a19d), so MRT steps YPOS, BIAS-Y as DVT sets it (AltoIICode3.mu, BIAS 177700 in AltoConsts23.mu), 34 times before the even field's first visible scanline, as ContrAlto 2 shows it; written to build/InterimTests/display.png" * doctest::skip(WITHOUT_XMSMALL)) {
+TEST_CASE("Alto II booting xmsmall.dsk shows the Executive's banner in Gacha12 and its arrow cursor with its tip on the top scanline, cursor Y 0 on the top row, as MRT steps YPOS 34 times from DVT's BIAS-Y before the even field's first visible scanline (manual 4.2, 4.4; 216339G sheet 7 a19d; AltoIICode3.mu)" * doctest::skip(WITHOUT_XMSMALL)) {
   const int            cycles       = 60000000;
   const int            cursorSide   = 16;
   const int            cursorTop    = 0;

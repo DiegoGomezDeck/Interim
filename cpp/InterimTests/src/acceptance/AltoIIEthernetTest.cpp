@@ -351,7 +351,7 @@ TEST_CASE("Alto II Ethernet reset during the countdown: a program the Alto Ether
   CHECK(bootServer.received().empty());
 }
 
-TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packet start their transmitters in the same microcycle and collide: COLL wakes each one's Ethernet microcode, whose EBFCT branches to EODCOL or EOECOL, EPFCT and EOREST, which shifts a one into ELLOC and counts down R37 AND ELLOC, an interval that differs as each program, once R37[13] has just turned zero, ORs its host address's bit 13 into R37 with SIT (42B: 0, 46B: 1); the one with the longer interval waits for the other's 95-word packet to pass, the FIFO refilled a word at a time, and both packets reach the boot server whole, each Alto posting output done with ELLOC 3, one collision (manual 7.1 EPLOC and ELLOC, 7.2 carrier and collisions, 7.3 retransmission interval; AltoIICode3.mu EODCOL, EOECOL, EOREST, EORST2)" * doctest::skip(WITHOUT_PROMS)) {
+TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packet start their transmitters in the same microcycle, collide, wait intervals that differ by their host addresses, and both send their packets whole, each posting output done with ELLOC 3, one collision (manual 7.1 EPLOC and ELLOC, 7.2 carrier and collisions, 7.3 retransmission interval; AltoIICode3.mu EODCOL, EOECOL, EOREST, EORST2)" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned short mark          = 0135246;
   const int            firstAddress  = 042;
   const int            secondAddress = 046;

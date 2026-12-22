@@ -34,7 +34,7 @@ static ALFont sysFontOf(const std::string& diskPath) {
   return ALFont(PackFileWords::of(pack, "SysFont.Al"));
 }
 
-TEST_CASE("TFU CERTIFY 1, typed at the Executive of IFS.dsk from microcycle 100000000 and confirmed with OK at 200000000, certifies a blank T-80 pack in Trident drive 0 by 1600000000: it shows \"Pass 1\" and no \"Unrecoverable disk error\" (tfs.tty TFU CERTIFY; TfuCertify.bcpl SweepDiskErr); TFU ERASE at 1600000000, confirmed at 1800000000, makes a file system TFU DIRECTORY at 2600000000 lists by 3000000000 with its DiskDescriptor and no unrecoverable transfer (tfs.tty TFU ERASE, TFU DIRECTORY), all read in the Executive's SysFont.Al of IFS.dsk; written to build/InterimTests/tfu-certify-t80.png and tfu-directory-t80.png" * doctest::skip(IFS_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("TFU, run from IFS.dsk, certifies a blank T-80 pack in Trident drive 0 with no \"Unrecoverable disk error\", and ERASE makes on it a file system whose DiskDescriptor DIRECTORY lists (tfs.tty TFU CERTIFY, TFU ERASE, TFU DIRECTORY; TfuCertify.bcpl SweepDiskErr)" * doctest::skip(IFS_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const long long     certifiedCycle = 1600000000LL;
   const long long     okEraseCycle   = 1800000000LL;
   const long long     directoryCycle = 2600000000LL;
@@ -88,7 +88,7 @@ static void clickRed(AltoIIDiagnosticRun& run, long long cycle) {
   run.devices().mouseButtonUp(MouseButton::RED);
 }
 
-TEST_CASE("TriEx, the Trident disk exerciser, typed at the Executive of diag.dsk from microcycle 80000000 with writing left disabled, reads a T-80 pack TFU CERTIFY 1 of IFS.dsk certified by 1600000000 once after two RED clicks on 'Do Test', pointed at 300000000, at 310000000 and 400000000; a RED click on 'List E.T.', pointed at 2050000000, at 2060000000 lists its error table, and by 2600000000 it prints its own verdict: \"No errors found.\", where ContrAlto 2 reports Header Status 000000 errors from track 4 on (TRIEX 4.1 ListET); written to build/InterimTests/triex-t80.png" * doctest::skip(TRIEX_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("TriEx, the Trident disk exerciser, run from diag.dsk with writing left disabled, reads a T-80 pack TFU certified once and lists its own verdict, \"No errors found.\", where ContrAlto 2 reports Header Status 000000 errors from track 4 on (TRIEX 4.1 ListET)" * doctest::skip(TRIEX_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const long long certifiedCycle = 1600000000LL;
   const long long triExCycle     = 80000000LL;
   const long long pointAtDoTest  = 300000000LL;

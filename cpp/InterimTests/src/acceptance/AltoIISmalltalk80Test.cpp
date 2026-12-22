@@ -100,7 +100,7 @@ static void moveTheMouse(ThreeKRAMRun& run) {
   run.moveMouse(-20, 30);
 }
 
-TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: at microcycle 80000000 the Executive shows its banner, \"Alto Executive/12\" in Gacha10, and \"altost80 altost80feb8.im\" and RETURN are typed from then, each key down 200000 microcycles and up 200000; by 250000000 the emulator task has run Smalltalk-80's microcode from RAM0, RAM1 and RAM2, the screen shows Smalltalk-80's own lines in Cream10, \"Changes init\", \"a HashSet\", \"Changes contents\", \"pass 2\" and \"Tracing . . .\" (build/InterimTests/smalltalk-80.png), and MOUSEX and MOUSEY hold where the mouse moves from 230000000 take it, 100 and 70" * doctest::skip(WITHOUT_MASTSTLK)) {
+TEST_CASE("Alto II with the 3K RAM option loads Smalltalk-80 from maststlk.dsk: its microcode runs from RAM0, RAM1 and RAM2, the screen shows its own lines in Cream10, and its mouse goes where it is moved" * doctest::skip(WITHOUT_MASTSTLK)) {
   const int                    cycles      = 250000000;
   const unsigned short         movedMouseX = 100;
   const unsigned short         movedMouseY = 70;

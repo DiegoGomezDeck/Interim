@@ -30,7 +30,7 @@ TEST_CASE("Xerox diagnostics on diag.dsk: the runs of about a billion microcycle
   }
 }
 
-TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk with \"bootfrom dmt.boot\" typed at the Executive from microcycle 75000000, holding S from 208000000 shows by 218000000, white on black in Gacha10, under its banner and \"Pass    14\" its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\" (dmt.tty 3.1; Alto User's Primer: the second and third lines should begin with 0), a verdict on the control RAM it wrote with WRTRAM and read back with RDRAM, each stopping the system clock for one cycle (manual 8.8 caveat 1); written to build/InterimTests/dmt-statistics.png" * doctest::skip(WITHOUT_DIAG)) {
+TEST_CASE("DMT, the Xerox main memory and control RAM diagnostic, booted from diag.dsk, shows its own verdict: \"0 Bad main memory chips\" and \"0 Bad control memory chips\", the control RAM written with WRTRAM and read back with RDRAM (dmt.tty 3.1; Alto User's Primer; manual 8.8 caveat 1)" * doctest::skip(WITHOUT_DIAG)) {
   const int           holdSCycle      = 208000000;
   const int           statisticsCycle = 218000000;
   const ALFont        gacha10         = ALFontFile::read(AltoFonts::gacha10());
@@ -104,7 +104,7 @@ static void clickRed(AltoIIDiagnosticRun& run, int cycle) {
   run.devices().mouseButtonUp(MouseButton::RED);
 }
 
-TEST_CASE("DiEx, the Xerox Diablo disk exerciser, typed at the Executive of diag.dsk from microcycle 75000000 with writing left disabled, reads the whole pack once after a RED click on 'Do Test' at 260000000, each RED click held 50000 microcycles, since DiEx suspends the test when the button is still down as testing starts; a RED click on 'List E.T.' at 490000000 lists its error table, and by 520000000 it prints its own verdict in its system font, after the bits it read: \" during 1 \\\"test\\\" of the disk.  No errors found.\" (Alto User's Primer, The disk drive; DIEX.DM, ListET); written to build/InterimTests/diex.png" * doctest::skip(WITHOUT_DIAG) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("DiEx, the Xerox Diablo disk exerciser, run from diag.dsk with writing left disabled, reads the whole pack once and lists its own verdict, \" during 1 \\\"test\\\" of the disk.  No errors found.\" (Alto User's Primer, The disk drive; DIEX.DM, ListET)" * doctest::skip(WITHOUT_DIAG) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const int           keepWritingDisabledCycle = 180000000;
   const int           pointAtDoTestCycle       = 250000000;
   const int           doTestCycle              = 260000000;

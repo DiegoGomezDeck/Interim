@@ -87,7 +87,7 @@ struct TypedText {
   std::string text;
 };
 
-TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk through the sink it connects, as both hosts connect theirs: the commands of music.json typed from 30000000 on and LF from 424000000, every 20 ms step of the host renders 960 frames at 48 kHz, in blocks of 512 for the iOS host's LockedAudioSink and one by one for the web host's ResamplingAudioSink, and both play the same levels, which change more than 1000 times; the samples reach the sink only after LF goes down, each stamped later than the one before, and keep coming in the last 1000000 microcycles of the 480000000" * doctest::skip(WITHOUT_MUSIC) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("Alto I session plays the Smalltalk-72 Music System from music.dsk alike through the audio sinks of both hosts, the web's ResamplingAudioSink and iOS's LockedAudioSink, from when LF goes down until the end" * doctest::skip(WITHOUT_MUSIC) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const int                    deviceRate      = 48000;
   const double                 stepMillis      = 20;
   const int                    stepFrames      = 960;

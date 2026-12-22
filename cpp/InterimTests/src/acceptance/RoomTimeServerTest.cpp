@@ -60,7 +60,7 @@ static void clickUseCurrent(CabledRoomRun* roomRun, CabledStation* gateway) {
   roomRun->runFor(WINDOW_CYCLES);
 }
 
-TEST_CASE("The web's time-server room puts the Mesa Alto Gateway of 21-Jun-82, host 1 of net 1, and an Alto II on diag.dsk, station 101, on the room's cable: once the Gateway, started on 22-Dec-82 12:00, has UseCurrent clicked in its Time Server window, without which its clock does not count as known (ClockAlto.mesa!1 TimeIsKnown, PupTimeServerCold.mesa!1 UseCurrentTime), SetTime at station 101's Executive sets the date it answers and the header, which said Alto 0#101#, the net it does not know, says Alto 1#101# (Executive User's Guide, SetTime.~); written to build/InterimTests/time-server-gateway.png and time-server-101.png" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("The web's time-server room lets station 101 set its date from the Mesa Alto Gateway once UseCurrent is clicked in the Gateway's Time Server window, and learn from it that its net is 1 (ClockAlto.mesa!1 TimeIsKnown, PupTimeServerCold.mesa!1 UseCurrentTime; Executive User's Guide, SetTime.~)" * doctest::skip(LONG_SKIPPED) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const ALFont   gacha12 = ALFontFile::read(AltoFonts::gacha12VeryThin());
   CabledRoomRun  roomRun(WebRooms::room("time-server.json"));
   CabledStation& gateway = roomRun.station(0);

@@ -68,7 +68,7 @@ static int blackPixelsBetween(const FrameBuffer& frame, int top, int bottom) {
   return black;
 }
 
-TEST_CASE("Every web run that boots a Diablo 44 pack this machine has, at least one of alto-boots, diablo44-blank, gateway, netboot-games, st76-boots, mesa5, mesa6, xmst76 and st80-dec80, boots its Alto II XM with its control RAM and its packs to the Alto Executive with no halt: by 200000000 microcycles its banner shows in the font of its pack, Gacha12 or Gacha10, \"Alto Executive/12\" or \"/11\", but for st80-dec80, whose pack's system font the tests do not have, which shows ink in the banner's band; each screen written to build/InterimTests/diablo44-<run>.png" * doctest::skip(!AltoIIPROMs::present() || !AltoFonts::present()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
+TEST_CASE("Every web run that boots a Diablo 44 pack this machine has, at least one, boots its Alto II XM to the Alto Executive with no halt: its banner shows in the font of its pack, or as ink in the banner's band for st80-dec80, whose font the tests do not have" * doctest::skip(!AltoIIPROMs::present() || !AltoFonts::present()) * doctest::test_suite(LongAcceptanceTests::SUITE)) {
   const int             bootCycles   = 200000000;
   const int             bannerTop    = 80;
   const int             bannerBottom = 120;
