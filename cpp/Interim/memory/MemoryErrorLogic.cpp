@@ -1,11 +1,11 @@
 #include "MemoryErrorLogic.hpp"
 
-#include "memory/HammingCode.hpp"
 #include "words/Word16.hpp"
 
 
 MemoryErrorLogic::MemoryErrorLogic() :
   _noPARTWakeup(),
+  _hammingCode(),
   _partWakeup(&_noPARTWakeup),
   _mear(0),
   _mesr(NO_ERROR),
@@ -31,11 +31,11 @@ void MemoryErrorLogic::reference(int address, int bank, unsigned int doubleWord,
     return;
   }
   _mear = Word16::fromInt(address);
-  _mesr = errorStatus(checkBits, HammingCode::parityError(doubleWord, checkBits), HammingCode::syndrome(doubleWord, checkBits), bank);
+  _mesr = errorStatus(checkBits, _hammingCode.parityError(doubleWord, checkBits), _hammingCode.syndrome(doubleWord, checkBits), bank);
 }
 
 unsigned short MemoryErrorLogic::storedCheckBits(unsigned int doubleWord) const {
-  return _testMode ? testCheckBits() : HammingCode::checkBits(doubleWord);
+  return _testMode ? testCheckBits() : _hammingCode.checkBits(doubleWord);
 }
 
 unsigned short MemoryErrorLogic::testCheckBits() const {
@@ -92,7 +92,7 @@ void MemoryErrorLogic::bootstrap() {
 }
 
 unsigned int MemoryErrorLogic::corrected(unsigned int doubleWord, unsigned short checkBits) const {
-  return clocksHLATCH() ? HammingCode::corrected(doubleWord, checkBits) : doubleWord;
+  return clocksHLATCH() ? _hammingCode.corrected(doubleWord, checkBits) : doubleWord;
 }
 
 void MemoryErrorLogic::saveTo(SnapshotWriter* writer) const {

@@ -1,6 +1,7 @@
 #ifndef MemoryErrorLogic_hpp
 #define MemoryErrorLogic_hpp
 
+#include "memory/HammingCodeTable.hpp"
 #include "memory/NoPARTWakeup.hpp"
 #include "memory/PARTWakeup.hpp"
 #include "microcode/Task.hpp"
@@ -30,13 +31,14 @@ private:
   static const int            TEST_BITS_SHIFT    = 5;
   static const int            CHECK_BITS         = 0177;
 
-  NoPARTWakeup   _noPARTWakeup;
-  PARTWakeup*    _partWakeup;
-  unsigned short _mear;
-  unsigned short _mesr;
-  unsigned short _mecr;
-  bool           _tfirst;
-  bool           _testMode;
+  NoPARTWakeup     _noPARTWakeup;
+  HammingCodeTable _hammingCode;
+  PARTWakeup*      _partWakeup;
+  unsigned short   _mear;
+  unsigned short   _mesr;
+  unsigned short   _mecr;
+  bool             _tfirst;
+  bool             _testMode;
 
   static unsigned short errorStatus(unsigned short checkBits, bool parityError, int syndrome, int bank);
 
