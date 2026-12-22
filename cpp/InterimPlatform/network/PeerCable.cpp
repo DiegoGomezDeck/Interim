@@ -1,5 +1,7 @@
 #include "PeerCable.hpp"
 
+#include "network/UDPSocket.hpp"
+
 
 static const SocketCalls SYSTEM_SOCKET_CALLS;
 
@@ -11,12 +13,7 @@ PeerCable::PeerCable(int localPort) :
 PeerCable::PeerCable(const SocketCalls& calls, int localPort) :
   _socket(calls, localPort),
   _peers(),
-  _ownName(),
-  _receiver(NULL),
-  _noObserver(),
-  _observer(&_noObserver),
-  _packetDatagram(),
-  _datagram(MAX_DATAGRAM_BYTES)
+  _ownName()
 {
 }
 
@@ -40,33 +37,17 @@ void PeerCable::leavePeer(const std::string& name) {
 }
 
 void PeerCable::registerObserver(CableObserver* observer) {
-  _observer = observer;
+  _socket.registerObserver(observer);
 }
 
 void PeerCable::registerReceiver(PacketReceiver* receiver) {
-  _receiver = receiver;
+  _socket.registerReceiver(receiver);
 }
 
 void PeerCable::send(const EthernetPacket& packet) {
-  const std::vector<unsigned char> datagram = _packetDatagram.bytesOf(packet);
-  for (const auto& peer : _peers) {
-    if (!_socket.sendTo(datagram, peer.second)) {
-      _observer->couldNotSendTo(peer.first);
-    }
-  }
+  _socket.sendToEach(_peers, packet);
 }
 
 void PeerCable::receivePending() {
-  while (receiveOne()) {
-  }
-}
-
-bool PeerCable::receiveOne() {
-  sockaddr_in   source = {};
-  const ssize_t bytes  = _socket.receiveFrom(&_datagram, &source);
-  if (bytes < 0) {
-    return false;
-  }
-  _packetDatagram.deliver(_datagram, (size_t) bytes, _receiver);
-  return true;
+  _socket.receivePending();
 }

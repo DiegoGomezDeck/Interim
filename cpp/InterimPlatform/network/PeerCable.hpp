@@ -4,32 +4,20 @@
 #include "ethernet/EthernetPacket.hpp"
 #include "ethernet/PacketReceiver.hpp"
 #include "network/CableObserver.hpp"
-#include "network/NoCableObserver.hpp"
-#include "network/PacketDatagram.hpp"
+#include "network/PacketSocket.hpp"
 #include "network/SocketCalls.hpp"
-#include "network/UDPSocket.hpp"
 #include "session/EthernetCable.hpp"
 
 #include <map>
 #include <netinet/in.h>
 #include <string>
-#include <vector>
 
 
 class PeerCable : public EthernetCable {
 private:
-  static const int MAX_DATAGRAM_BYTES = 65536;
-
-  const UDPSocket                    _socket;
+  PacketSocket                       _socket;
   std::map<std::string, sockaddr_in> _peers;
   std::string                        _ownName;
-  PacketReceiver*                    _receiver;
-  NoCableObserver                    _noObserver;
-  CableObserver*                     _observer;
-  PacketDatagram                     _packetDatagram;
-  std::vector<unsigned char>         _datagram;
-
-  bool receiveOne();
 
 public:
   explicit PeerCable(int localPort);
