@@ -1,5 +1,6 @@
 #include "RunJSON.hpp"
 
+#include "Background.hpp"
 #include "BackgroundColor.hpp"
 #include "HostAddress.hpp"
 #include "JSONFileName.hpp"
@@ -46,7 +47,7 @@ Run RunJSON::read(const std::string& file, const std::string& json) {
              printsOnDover(file, run),
              commands(file, run),
              tridents(file, run),
-             backgroundColor(file, run));
+             Background(backgroundColor(file, run)));
 }
 
 FlatJSONObject RunJSON::objectOf(const std::string& file, const std::string& json) {

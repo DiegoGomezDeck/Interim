@@ -2,7 +2,7 @@
 #include "InterimMachine_Emscripten.hpp"
 #include "Interim_Emscripten.hpp"
 #include "Room.hpp"
-#include "BackgroundColor.hpp"
+#include "Background.hpp"
 #include "Run.hpp"
 #include "RunCommand.hpp"
 #include "TestReport.hpp"
@@ -84,7 +84,7 @@ static Run altoIIPrintingOnDover() {
   const std::vector<std::string> noTridents;
   const bool                     featured      = false;
   const bool                     printsOnDover = true;
-  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, noCommands, noTridents, BackgroundColor::BLACK);
+  return Run(none, none, none, none, none, "Alto II XM", "1K", AltoHardware::DEFAULT_HOST_ADDRESS, none, none, none, featured, printsOnDover, noCommands, noTridents, Background::none());
 }
 
 static std::string bytesText(const val& bytes, int from, int count) {

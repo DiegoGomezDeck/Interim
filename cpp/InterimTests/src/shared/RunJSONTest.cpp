@@ -96,11 +96,11 @@ TEST_CASE("RunJSON refuses a hostAddress that is not a string, as it does a syst
 }
 
 TEST_CASE("RunJSON reads the color of the page around a run's Alto") {
-  CHECK(RunJSON::read("st76.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}").backgroundColor() == "#24483e");
+  CHECK(RunJSON::read("st76.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}").background().color() == "#24483e");
 }
 
 TEST_CASE("RunJSON gives a run that does not say backgroundColor black") {
-  CHECK(RunJSON::read("bare.json", BARE_RUN).backgroundColor() == "#000000");
+  CHECK(RunJSON::read("bare.json", BARE_RUN).background().color() == "#000000");
 }
 
 TEST_CASE("RunJSON refuses a backgroundColor that is not a color written #rrggbb") {

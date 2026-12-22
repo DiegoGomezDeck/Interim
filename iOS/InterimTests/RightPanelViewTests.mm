@@ -5,13 +5,13 @@
 
 #import <XCTest/XCTest.h>
 
-#include "BackgroundColor.hpp"
+#include "Background.hpp"
 #include "Run.hpp"
 
 static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, BackgroundColor::BLACK);
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
 }
 
 @interface RightPanelViewTests : XCTestCase

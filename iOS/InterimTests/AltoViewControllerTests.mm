@@ -18,7 +18,7 @@
 
 #import <XCTest/XCTest.h>
 
-#include "BackgroundColor.hpp"
+#include "Background.hpp"
 #include "Run.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
@@ -44,11 +44,11 @@ static const CGPoint AT_LEFT_EDGE     = { 4, 600 };
 static const CGPoint RIGHTWARDS       = { 100, 0 };
 
 static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, BackgroundColor::BLACK);
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
 }
 
 static Run greenRun() {
-  return Run("green.json", "Green", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, "#24483e");
+  return Run("green.json", "Green", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background("#24483e"));
 }
 
 @interface PresentationRecorder : AltoViewController

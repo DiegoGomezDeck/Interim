@@ -9,7 +9,7 @@
 #include "Room.hpp"
 #include "RoomJSON.hpp"
 #include "RunCatalogue.hpp"
-#include "BackgroundColor.hpp"
+#include "Background.hpp"
 #include "Run.hpp"
 #include "RunJSON.hpp"
 #include "disk/DiskUnit.hpp"
@@ -55,7 +55,7 @@ static Run xmsmallRun() {
 }
 
 static Run printerRun() {
-  return Run("printer.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, {}, {}, BackgroundColor::BLACK);
+  return Run("printer.json", "Printer", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, true, {}, {}, Background::none());
 }
 
 static Room musicAndXmsmallRoom() {
@@ -77,11 +77,11 @@ static PagePoint middleOf(const PageRect& frame) {
 static const PageRect IPAD_LANDSCAPE(0, 0, 1194, 834);
 
 static Run runWithNoPack() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, BackgroundColor::BLACK);
+  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
 }
 
 static Run runOnTheCable() {
-  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, false, {}, {}, BackgroundColor::BLACK);
+  return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, false, {}, {}, Background::none());
 }
 
 static const int          STEPS_TO_MEASURE      = 21;

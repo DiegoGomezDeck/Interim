@@ -2,7 +2,7 @@
 
 #import <XCTest/XCTest.h>
 
-#include "BackgroundColor.hpp"
+#include "Background.hpp"
 #include "Run.hpp"
 #include "panels/InfoLine.hpp"
 #include "panels/MarkedRun.hpp"
@@ -26,7 +26,7 @@ static std::vector<InfoLine> driveLines(bool reading) {
 }
 
 static Run pinballRun() {
-  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, {}, {}, BackgroundColor::BLACK);
+  return Run("pinball.json", "Pinball", "Bounce the ball off the bumpers.", "Type `Bravo` and RETURN.", "", "Alto II XM", "1K", 042, "none", "contralto2/Disks/games.dsk", "", false, false, {}, {}, Background::none());
 }
 
 @interface HaltCounter : NSObject <InfoViewDelegate>

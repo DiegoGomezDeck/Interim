@@ -1,6 +1,7 @@
 #ifndef Run_hpp
 #define Run_hpp
 
+#include "Background.hpp"
 #include "ResourceFiles.hpp"
 #include "RunCommand.hpp"
 
@@ -27,7 +28,7 @@ private:
   const bool                     _printsOnDover;
   const std::vector<RunCommand>  _commands;
   const std::vector<std::string> _tridents;
-  const std::string              _backgroundColor;
+  const Background               _background;
 
   static std::string pathIn(const std::string& folder, const std::string& relative);
 
@@ -37,7 +38,7 @@ public:
   Run(const std::string& file, const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot,
       const std::string& systemName, const std::string& controlRAM, int hostAddress, const std::string& ethernet, const std::string& drive0,
       const std::string& drive1, bool featured, bool printsOnDover, const std::vector<RunCommand>& commands, const std::vector<std::string>& tridents,
-      const std::string& backgroundColor);
+      const Background& background);
 
   explicit Run(const Run& other);
 
@@ -81,9 +82,7 @@ public:
 
   const std::vector<RunCommand>& commands() const;
 
-  const std::string& backgroundColor() const;
-
-  bool hasBackgroundColor() const;
+  const Background& background() const;
 
   bool hasTridentBoard() const;
 
