@@ -27,7 +27,7 @@ public at any time.
 | `restricted/preservation/` | `tools/fetch-preservation.sh` | as each origin states: private use |
 | `restricted/screenshots/` | Saved by hand from the web host, one PNG per run | ours, but they show Xerox software: private use |
 | `restricted/backgrounds/` | Images prepared by hand for the runs and rooms whose JSON names them; the scripts download none | as each image's source states: private use |
-| `restricted/snapshots/` | Made by hand on the developer's machine: a room as it was at one moment, its packs included | they hold Xerox software: private use, never redistributed |
+| `restricted/snapshots/` | Made by hand on the developer's machine: a room as it was at one moment, its packs included, which the `snapshots` of its room or run file name | they hold Xerox software: private use, never redistributed |
 | `gpl/salto/` | SALTO simulator | GPL: reading only; no code from it goes into Interim |
 | `.cache/` | Clones, downloads, the `par` tool and intermediate packs | palo (`par`) is AGPL: built and run locally, never part of Interim |
 

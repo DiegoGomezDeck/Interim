@@ -57,8 +57,10 @@ The iPad and iPhone app bundles both as it is built.
 ### Snapshots you will not have
 
 `resources/restricted/snapshots/` holds rooms saved once their demo was prepared. They have the packs of the room inside,
-so they are not in git and no script downloads them. Only a test uses them so far, which is skipped without its snapshot:
-`time-server.snapshot` is the room `time-server` after the `UseCurrent!` of its help. `./fetch-resources.sh` keeps them.
+so they are not in git and no script downloads them. A room or run file names its own in `snapshots`; without them it
+starts from scratch, and with them but without its packs it is still unavailable. `time-server.snapshot` is the room
+`time-server` after the `UseCurrent!` of its help. `./fetch-resources.sh` keeps them, and the iPad and iPhone app bundles
+them as it is built. No app offers them yet: only a test opens one, and is skipped without it.
 
 ## Demos
 

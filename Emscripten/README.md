@@ -261,6 +261,7 @@ iOS app does: `alto.html` with `RunJSON`, through the wasm's `readRun`, and the 
 - `backgroundFit`: optional, how the image takes the page: `"fill"`, the default, covers it and may cut the image;
   `"fit"` shows it whole; `"tile"` repeats it at its own size. Any other value is refused.
 - `backgroundCredit`: optional, whose the image is and its licence, a text the side panel shows.
+- `snapshots`: optional, read when the file is opened as a room of one Alto: see [Rooms](#rooms).
 - `drive0`, `drive1`: the packs of DP0 and DP1, paths relative to `restricted/` (the folder `serve-wasm.sh` links next
   to the page), or `null` for no pack. `drive0` must be there; `drive1` may be left out.
 - `trident0` ... `trident7`: optional, the packs of the Trident drives: a `.dsk80` (T-80) or `.dsk300` (T-300) image
@@ -381,6 +382,16 @@ other file; one that says a `hostAddress` is on the room's cable:
 ```json
 {"label": "101", "hostAddress": "101", "system": "Alto II XM", "controlRAM": "1K", "drive0": "contralto2/Disks/diag.dsk"}
 ```
+
+A room may name `snapshots`, the room as it was at one moment, for a user to start from there; `room.html` does not offer
+them yet:
+
+```json
+"snapshots": [{"label": "Gateway ready", "file": "snapshots/time-server.snapshot", "help": "On station 101 type `SetTime`"}]
+```
+
+`label` and `file` are required, `help` is optional; `file` is a path relative to `restricted/`, as `drive0` is. One whose
+file is not there is not a problem and is not offered. A room without its packs is unavailable even when its snapshot is there.
 
 The launcher shows the rooms first, under the title Rooms with the short help "Spaces with several Altos" beside it, as
 cards over the runs' grid (`#rooms`), the runs under Runs with "One Alto", as the iOS app's sections; with no room it

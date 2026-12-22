@@ -20,15 +20,23 @@ subset of C++ Babel converts, as `cpp/Interim` is, and converted with it by `./c
   turns into RETURN, so a host types it with its paste.
 - `RoomJSON` reads a room file, several Altos at once, into a `Room`: its `name` (by default its file name without .json,
   `JSONFileName`), its `description`, its `help` (none by default), its `screenshot`, a path
-  in the restricted resources as a run's (none by default), and its `machines`, a list of objects, each a
+  in the restricted resources as a run's (none by default), its `snapshots` (none by default), read by
+  `NamedSnapshotsJSON`, and its `machines`, a list of objects, each a
   `RoomMachine`: the `label` it shows and its run, said there with the keys of a run file and read as one is
   (`RunJSON::runOf`), so a room needs no other file. A machine is known by its place in the list; its run's file is the
   room's with that place, `two-stations-1.json`. The `Background` of the room, read by `BackgroundJSON` as a run's is,
   takes the place of its machines'. It refuses, in the words of `RunJSON`, a room that is not JSON, has no machine, a
   machine without a label, a string and not empty, or whose run `RunJSON` refuses (`machine 2 of the room x.json has no
   drive0: ...`), and two machines that say one `hostAddress`, as each Alto on the room's cable has its own.
-  A run file, which says a `drive0` and no `machines`, is read as `Room(run)`, and what `RunJSON` refuses in it is
-  refused. `nameOfMachine` is what a message calls a machine: its place in the room, or the run when the file is a run.
+  A run file, which says a `drive0` and no `machines`, is read as `Room(run)` with the snapshots the file names
+  (`withSnapshots`), and what `RunJSON` refuses in it is refused. `nameOfMachine` is what a message calls a machine: its place in the room, or the run when the file is a run.
+- `NamedSnapshot` is a snapshot of a room, its Altos as they were at one moment: the `label` a host offers it with, its
+  `file`, a path in the restricted resources as a pack's, and its `help`, what to do once it is open (none by default).
+  `NamedSnapshotsJSON` refuses, in the words `RunCommandsJSON` has for commands, `snapshots` that are not a list and one
+  without a `label` or a `file` (`the room x.json has snapshot 2 without a label or a file: ...`). `Room::snapshots()`
+  are those the file names, in its order, and `Room::snapshotsIn` those that are there, the ones a host offers. One that
+  is not there is no problem: no clone of the repository has any. A room is available by its packs alone
+  (`isAvailableIn`), though a snapshot has them inside. What is in the file is `RoomSnapshot`'s, in `cpp/InterimPlatform`.
 - `Room` is a room's name, description, help, screenshot and machines. Its `screenshot()` is the room's, or, when it says
   none, its first machine's; it finds it in the restricted resources as a run does (`hasScreenshotIn`, `screenshotIn`). A
   run is a room of one Alto: `Room(run)` has the run's name, description and screenshot and one

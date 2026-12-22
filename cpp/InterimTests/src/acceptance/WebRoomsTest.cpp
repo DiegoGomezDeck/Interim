@@ -52,6 +52,14 @@ TEST_CASE("The web's time-server room puts the Mesa Alto Gateway, with the 3K co
   CHECK(room.machine(1).run().hostAddress() == 0101);
 }
 
+TEST_CASE("The web's time-server room names one snapshot, the room once UseCurrent! was clicked at the Gateway, and its help says the one command left, SetTime at station 101 (rooms/time-server.json)") {
+  const Room room = WebRooms::room("time-server.json");
+  REQUIRE(room.snapshots().size() == 1);
+  CHECK(room.snapshots()[0].file() == "snapshots/time-server.snapshot");
+  CHECK(room.snapshots()[0].help().find("UseCurrent!") != std::string::npos);
+  CHECK(room.snapshots()[0].help().find("On station 101 type `SetTime`") != std::string::npos);
+}
+
 TEST_CASE("The web's network-names room puts the Mesa Alto Gateway, the host 1 of its NewGateway.txt, and two Alto IIs on the diagnostics disk on the room's cable, as the hosts its Pup-Network.txt names Alan, 101, and Adele, 102") {
   const Room room = WebRooms::room("network-names.json");
   REQUIRE(room.size() == 3);
