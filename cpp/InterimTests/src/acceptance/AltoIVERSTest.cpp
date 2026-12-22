@@ -39,12 +39,6 @@ static const unsigned short VERS_PROGRAM[PROGRAM_WORDS] = {
   JMP_VERS
 };
 
-static void run(AltoHardware& alto, int cycles) {
-  for (int cycle = 0; cycle < cycles; cycle++) {
-    alto.cycle();
-  }
-}
-
 static unsigned short result(const AltoHardware& alto) {
   return alto.mainMemory().read(RESULT, Task::EMULATOR, false);
 }
@@ -54,14 +48,14 @@ static unsigned short versAfterBoot(const AltoSystem* system) {
   AltoSystemRig rig(system, AltoBoards::none());
   AltoHardware& alto = *rig.machine();
   alto.loadPack(DiskUnit::DP0, &pack);
-  run(alto, BOOT_CYCLES);
+  alto.run(BOOT_CYCLES);
   for (int word = 0; word < PROGRAM_WORDS; word++) {
     rig.mainMemory()->write(PROGRAM + word, VERS_PROGRAM[word], Task::EMULATOR, false);
   }
   rig.mainMemory()->write(RESULT, NOT_STORED, Task::EMULATOR, false);
   for (int attempt = 0; attempt < TRIES && result(alto) == NOT_STORED; attempt++) {
     alto.loadableRegisters().loadR(PC, PROGRAM);
-    run(alto, TRY_CYCLES);
+    alto.run(TRY_CYCLES);
   }
   return result(alto);
 }

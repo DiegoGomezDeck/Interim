@@ -32,18 +32,12 @@ static const int  MOUSEY            = 0425;
 static const int  WARMUP            = 300000;
 static const int  MOVE_CYCLES       = 200000;
 
-static void run(AltoHardware& alto, int cycles) {
-  for (int cycle = 0; cycle < cycles; cycle++) {
-    alto.cycle();
-  }
-}
-
 TEST_CASE("Alto II MRT microcode leaves MOUSEX and MOUSEY (424B, 425B) at 0 while the mouse is still, with no pack in the drives" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned short origin     = 0;
   const ROMFolderPROMs proms      = AltoPROMs::of(ALTO_II_XM);
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   const MainMemory&    mainMemory = *alto.mainMemory();
-  run(*alto.machine(), WARMUP + MOVE_CYCLES);
+  alto.run(WARMUP + MOVE_CYCLES);
   CHECK(mainMemory.read(MOUSEX, Task::EMULATOR, false) == origin);
   CHECK(mainMemory.read(MOUSEY, Task::EMULATOR, false) == origin);
 }
@@ -59,7 +53,7 @@ TEST_CASE("Alto II MRT microcode adds a host's mouse motion, turned by MouseHand
     Alto              alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
     const MainMemory& mainMemory = *alto.mainMemory();
     MouseHand         hand(alto.devices()->mouse());
-    run(*alto.machine(), WARMUP);
+    alto.run(WARMUP);
     hand.move(dxs[move], dys[move]);
     hand.run(alto.machine(), MOVE_CYCLES);
     CHECK(mainMemory.read(MOUSEX, Task::EMULATOR, false) == mouseXs[move]);
@@ -75,12 +69,12 @@ TEST_CASE("MouseHand runs AltoHardware the cycles it is given and turns AIMMouse
   AIMMouse             mouse;
   MouseHand            hand(&mouse);
   alto.machine()->connectMouse(&mouse);
-  run(*alto.machine(), WARMUP);
+  alto.run(WARMUP);
   hand.move(-20, 30);
   hand.run(alto.machine(), halfField);
   CHECK(alto.cycles() == WARMUP + halfField);
   CHECK_FALSE(hand.isMoving());
-  run(*alto.machine(), AltoTiming::MRT_WAKEUP_CYCLES);
+  alto.run(AltoTiming::MRT_WAKEUP_CYCLES);
   CHECK(mainMemory.read(MOUSEX, Task::EMULATOR, false) == 0177754);
   CHECK(mainMemory.read(MOUSEY, Task::EMULATOR, false) == 30);
 }
@@ -97,9 +91,9 @@ TEST_CASE("Alto II MRT microcode adds the diagonal codes AIMMouse reads when bot
     const MainMemory& mainMemory = *alto.mainMemory();
     AIMMouse          mouse;
     alto.machine()->connectMouse(&mouse);
-    run(*alto.machine(), WARMUP);
+    alto.run(WARMUP);
     mouse.move(dxs[move], dys[move]);
-    run(*alto.machine(), MOVE_CYCLES);
+    alto.run(MOVE_CYCLES);
     CHECK(mainMemory.read(MOUSEX, Task::EMULATOR, false) == mouseXs[move]);
     CHECK(mainMemory.read(MOUSEY, Task::EMULATOR, false) == mouseYs[move]);
   }
@@ -116,7 +110,7 @@ static void moveIrregularly(MouseHand& hand, AltoHardware& alto, int moves, int 
   while (hand.isMoving()) {
     hand.run(&alto, AltoTiming::MRT_WAKEUP_CYCLES);
   }
-  run(alto, 2 * AltoTiming::MRT_WAKEUP_CYCLES);
+  alto.run(2 * AltoTiming::MRT_WAKEUP_CYCLES);
 }
 
 TEST_CASE("Alto II MRT microcode adds to MOUSEX and MOUSEY (424B, 425B) every count of diagonal moves that arrive at irregular times, the way up too, (-9,+9), where TX5 would add 2 to MOUSEY for a count of both encoders between two reads" * doctest::skip(WITHOUT_PROMS)) {
@@ -129,7 +123,7 @@ TEST_CASE("Alto II MRT microcode adds to MOUSEX and MOUSEY (424B, 425B) every co
     Alto              alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
     const MainMemory& mainMemory = *alto.mainMemory();
     MouseHand         hand(alto.devices()->mouse());
-    run(*alto.machine(), WARMUP);
+    alto.run(WARMUP);
     moveIrregularly(hand, *alto.machine(), moves, dxs[way], dys[way]);
     CAPTURE(way);
     CHECK((short) mainMemory.read(MOUSEX, Task::EMULATOR, false) == moves * dxs[way]);
@@ -147,7 +141,7 @@ TEST_CASE("MRT reads every count of diagonal moves that arrive at irregular time
   MouseHand            hand(&mouse);
   alto.loadPack(DiskUnit::DP0, &pack);
   alto.machine()->connectMouse(&decoded);
-  run(*alto.machine(), WARMUP);
+  alto.run(WARMUP);
   moveIrregularly(hand, *alto.machine(), moves, -20, 20);
   CHECK(decoded.xCounts() == moves * -20);
   CHECK(decoded.yCounts() == moves * 20);
