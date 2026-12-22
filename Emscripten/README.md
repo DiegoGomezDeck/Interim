@@ -67,8 +67,8 @@ This folder is outside `cpp/`, so Babel never converts it.
     gives, and each command's `label`, `text` and `typed()`), or the `problem` that kept `RunJSON` from reading it, or
     that keeps the web from running it: a run on the UDP cable, as a browser has no UDP.
   - `Display_Emscripten`, `InputDevices_Emscripten`, `AudioOutput_Emscripten`, `InterimMachine_Emscripten` (one Alto
-    of the page: its PROMs, packs and Trident packs, read from the PROM folder and the paths of its `Run`, and the
-    `InterimSessionHost` Adapter, as `Interim_iOS`'s machines are, of an `InterimSession` of `cpp/InterimHost`; it knows
+    of the page: its PROMs, read from the PROM folder, the `RunSession` of `cpp/InterimPlatform` that runs its `Run` with
+    the packs at the run's paths, and the `InterimSessionHost` Adapter of it, as `Interim_iOS`'s machines are; it knows
     its index in the room and passes it first to `Module.onAltoSpeed`, `onAltoActivity`, `onAltoPagePrinted` and
     `onAltoHalted`, and its halt stops only it; a `FocusableMachine`), `Interim_Emscripten` (the Facade a page starts
     with a `Room`, the id of the element its input listens on and one canvas id for each Alto: `alto.html`'s run as a

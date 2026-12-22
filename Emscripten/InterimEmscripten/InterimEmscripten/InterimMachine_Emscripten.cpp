@@ -3,9 +3,7 @@
 #include "activity/ActivityJSON.hpp"
 #include "printing/PrintedPagePNG.hpp"
 #include "printing/PrintedPagesPDF.hpp"
-#include "session/ControlRAMSize.hpp"
 #include "session/SpeedText.hpp"
-#include "session/SystemName.hpp"
 
 #include <emscripten/emscripten.h>
 #include <emscripten/val.h>
@@ -13,75 +11,50 @@
 using emscripten::val;
 
 
+static const std::string NO_FOLDER = "";
+
 InterimMachine_Emscripten::InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run) :
   _index(index),
   _proms(promFolder),
-  _session(&_proms, &SystemName::named(run.systemName()), &ControlRAMSize::named(run.controlRAM()), run.hostAddress(), run.hasTridentBoard(), this),
-  _display(displays->displayOf(index, _session.screen())),
-  _pack0(packAt(run.drive0())),
-  _pack1(packAt(run.drive1())),
-  _tridentPacks(run.tridents())
+  _runSession(run, &_proms, NO_FOLDER, this),
+  _display(displays->displayOf(index, _runSession.session()->screen()))
 {
-  load(DiskUnit::DP0, _pack0.get());
-  load(DiskUnit::DP1, _pack1.get());
-  loadTridentPacks();
-  if (run.printsOnDover()) {
-    _session.connectDover();
-  }
-}
-
-std::unique_ptr<DiskPackFile> InterimMachine_Emscripten::packAt(const std::string& path) {
-  return path.empty() ? nullptr : std::make_unique<DiskPackFile>(path);
-}
-
-void InterimMachine_Emscripten::load(DiskUnit unit, DiskPackFile* pack) {
-  if (pack != NULL) {
-    _session.loadPack(unit, pack);
-  }
-}
-
-void InterimMachine_Emscripten::loadTridentPacks() {
-  for (int drive = 0; drive < _tridentPacks.drives(); drive++) {
-    if (_tridentPacks.pack(drive) != NULL) {
-      _session.loadTridentPack(drive, _tridentPacks.pack(drive));
-    }
-  }
 }
 
 void InterimMachine_Emscripten::step() {
-  _session.step();
+  _runSession.session()->step();
 }
 
 bool InterimMachine_Emscripten::isHalted() const {
-  return _session.isHalted();
+  return _runSession.session()->isHalted();
 }
 
 CycledMachine* InterimMachine_Emscripten::cycledMachine() {
-  return &_session;
+  return _runSession.session();
 }
 
 AltoHardware* InterimMachine_Emscripten::machine() {
-  return _session.machine();
+  return _runSession.session()->machine();
 }
 
 long long InterimMachine_Emscripten::cycles() const {
-  return _session.cycles();
+  return _runSession.session()->cycles();
 }
 
 const DiskPackFile* InterimMachine_Emscripten::pack(DiskUnit unit) const {
-  return unit == DiskUnit::DP0 ? _pack0.get() : _pack1.get();
+  return _runSession.pack(unit);
 }
 
 PacedInput* InterimMachine_Emscripten::input() {
-  return _session.input();
+  return _runSession.session()->input();
 }
 
 HostPointer* InterimMachine_Emscripten::pointer() {
-  return _session.pointer();
+  return _runSession.session()->pointer();
 }
 
 void InterimMachine_Emscripten::connectAudioSink(AudioSink* sink) {
-  _session.connectAudioSink(sink);
+  _runSession.session()->connectAudioSink(sink);
 }
 
 double InterimMachine_Emscripten::nowMillis() {
@@ -122,5 +95,5 @@ void InterimMachine_Emscripten::pagePrinted(const PrintTray& tray) {
 }
 
 std::vector<unsigned char> InterimMachine_Emscripten::printedPagesPDF() const {
-  return PrintedPagesPDF::encode(_session.printTray().sheets());
+  return PrintedPagesPDF::encode(_runSession.session()->printTray().sheets());
 }

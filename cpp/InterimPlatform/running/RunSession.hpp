@@ -3,6 +3,8 @@
 
 #include "Run.hpp"
 #include "cpu/PROMImages.hpp"
+#include "disk/DiskUnit.hpp"
+#include "files/DiskPackFile.hpp"
 #include "running/RunPacks.hpp"
 #include "session/InterimSession.hpp"
 #include "session/InterimSessionHost.hpp"
@@ -25,6 +27,8 @@ public:
   InterimSession* session();
 
   const InterimSession* session() const;
+
+  const DiskPackFile* pack(DiskUnit unit) const;
 
 };
 

@@ -50,7 +50,7 @@ library (files, exceptions).
   `InterimSessionHost`: no screen, a line where and why the Alto halted.
   `RunSession` is a `Run` running: its `InterimSession`, of the run's system, control RAM, host address and Trident
   board, with the run's `RunPacks` in its drives, which outlive it, and the Dover of a run that prints. The host gives the PROMs, where the restricted
-  resources are and the `InterimSessionHost`; the cable, the displays and the clock stay with it.
+  resources are and the `InterimSessionHost`, and may ask for the pack in a Diablo drive, as the web's downloads do; the cable, the displays and the clock stay with it.
 
 Used by `cpp/InterimTests` (its tests are in `src/platform/`), by the Emscripten host and by `cpp/InterimTools`. Include root: this folder
 (`-I cpp/InterimPlatform`), as `cpp/Interim` for the core: `#include "files/DiskPackFile.hpp"`. The run files include the

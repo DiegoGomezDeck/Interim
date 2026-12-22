@@ -21,3 +21,7 @@ InterimSession* RunSession::session() {
 const InterimSession* RunSession::session() const {
   return &_session;
 }
+
+const DiskPackFile* RunSession::pack(DiskUnit unit) const {
+  return _packs.pack(unit);
+}

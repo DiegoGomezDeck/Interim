@@ -9,13 +9,12 @@
 #include "disk/DiskUnit.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/PROMImageFiles.hpp"
-#include "files/TridentPackFiles.hpp"
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/SteppedMachine.hpp"
-#include "session/InterimSession.hpp"
+#include "running/RunSession.hpp"
 #include "session/InterimSessionHost.hpp"
 #include "session/PrintTray.hpp"
 #include "session/Speed.hpp"
@@ -30,17 +29,8 @@ class InterimMachine_Emscripten : public InterimSessionHost, public FocusableMac
 private:
   const int                             _index;
   const PROMImageFiles                  _proms;
-  InterimSession                        _session;
+  RunSession                            _runSession;
   const std::unique_ptr<MachineDisplay> _display;
-  const std::unique_ptr<DiskPackFile>   _pack0;
-  const std::unique_ptr<DiskPackFile>   _pack1;
-  const TridentPackFiles                _tridentPacks;
-
-  static std::unique_ptr<DiskPackFile> packAt(const std::string& path);
-
-  void load(DiskUnit unit, DiskPackFile* pack);
-
-  void loadTridentPacks();
 
 public:
   InterimMachine_Emscripten(int index, const MachineDisplays* displays, const std::string& promFolder, const Run& run);

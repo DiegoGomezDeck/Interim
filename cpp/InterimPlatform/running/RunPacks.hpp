@@ -30,6 +30,8 @@ public:
 
   void loadInto(InterimSession* session) const;
 
+  const DiskPackFile* pack(DiskUnit unit) const;
+
 };
 
 

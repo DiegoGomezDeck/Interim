@@ -2,6 +2,7 @@
 
 #include "Run.hpp"
 #include "RunJSON.hpp"
+#include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
@@ -10,9 +11,12 @@
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
 
+#include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 
 static const std::string RESTRICTED = "restricted";
@@ -79,4 +83,17 @@ TEST_CASE("RunSession reads the packs of the run's drives from the restricted re
   std::ostringstream   out;
   ConsoleSessionHost   host(out);
   CHECK_THROWS_WITH_AS(RunSession(run, &proms, RESTRICTED, &host), "no disk pack image file restricted/disks/missing.dsk", std::runtime_error);
+}
+
+TEST_CASE("RunSession gives the pack in each Diablo drive of its run, and none for an empty drive") {
+  const int                   firstCylinderBytes = 2 * 12 * 534;
+  const std::filesystem::path folder             = std::filesystem::temp_directory_path() / "InterimTests-RunSession";
+  const PROMImagesFake        proms              = AltoIIPROMImagesFake::running();
+  std::ostringstream          out;
+  ConsoleSessionHost          host(out);
+  std::filesystem::create_directories(folder);
+  std::ofstream(folder / "one-cylinder.dsk") << std::string(firstCylinderBytes, '\x11');
+  const RunSession running(RunJSON::read("second.json", "{\"drive0\": null, \"drive1\": \"one-cylinder.dsk\"}"), &proms, folder.string(), &host);
+  CHECK((running.pack(DiskUnit::DP0) == NULL));
+  CHECK(running.pack(DiskUnit::DP1)->bytes() == std::vector<unsigned char>(firstCylinderBytes, 0x11));
 }
