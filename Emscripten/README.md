@@ -317,7 +317,7 @@ A run file only names files, so the runs are committed in `InterimAppEmscripten/
 | `netboot-games.json` | Alto II XM | 1K | `disks/diablo/good/netboot-games.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the 9 boot files of bitsavers' `Alto_Netboot_Files.zip` that `BootFrom` starts, 1000 to 1016 but MazeWar 1006 and Polish Pong 1017, which show a blank screen | |
 | `st80-dec80.json` | Alto II XM | 1K | `disks/diablo/good/st80-dec80.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the files of the CHM copydisk `Smalltalk14.bfs`, a 14-sector pack on two drives | |
 | `mesa6.json` | Alto II XM | 1K | `disks/diablo/good/mesa6.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk` and the files of the CHM copydisk `Mesa6-14.bfs`, a 14-sector pack on one drive | |
-| `gateway.json` | Alto II XM | 3K | `disks/diablo/good/gateway.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk`, the Mesa Alto Gateway's `Gateway.image` of `Ibis/AltoGateway/Fixed`, `RunMesa.run` and `MesaFont.strike` of `MesaProg.dsk`, `InstallSwat.run`, the 43 Alto boot files of `Io/Murray` and the parameter file `tools/gateway-pack/NewGateway.txt`; its `hostAddress` is 1, the host the parameter file gives | |
+| `gateway.json` | Alto II XM | 3K | `disks/diablo/good/gateway.dsk44`, Diablo 44, formatted by par with the Alto OS of `os20.16.empty.dsk`, the Mesa Alto Gateway's `Gateway.image` of `Ibis/AltoGateway/Fixed`, `RunMesa.run` and `MesaFont.strike` of `MesaProg.dsk`, `InstallSwat.run`, the 43 Alto boot files of `Io/Murray` and the parameter file `tools/gateway-pack/NewGateway.txt` and the names it answers, `tools/gateway-pack/Pup-Network.directory`; its `hostAddress` is 1, the host the parameter file gives | |
 | `cable-diag.json` | Alto II XM | 1K | `contralto2/Disks/diag.dsk` on the UDP cable with no `hostAddress`, so the iOS app asks each device for its station number, for the iOS app only (iOS/README.md, Ethernet) | `Ftp` on both, then on one the other's number and `#`, as `102#`, and `Retrieve DIAG.CM` |
 
 The PROMs always come from `restricted/contralto2/ROM/`: the system's folder (`AltoII/U55`... `C3`, or
@@ -377,6 +377,7 @@ problem shown under the grid, as a run's.
 http://127.0.0.1:8000/room.html?room=rooms/music-xmsmall.json
 http://127.0.0.1:8000/room.html?room=rooms/network-chat.json
 http://127.0.0.1:8000/room.html?room=rooms/network-maze-war.json
+http://127.0.0.1:8000/room.html?room=rooms/network-names.json
 http://127.0.0.1:8000/room.html?room=rooms/network-print.json
 http://127.0.0.1:8000/room.html?room=rooms/network-smalltalk-ftp.json
 http://127.0.0.1:8000/room.html?room=rooms/network-teleswat.json
@@ -405,11 +406,20 @@ pack, station 102, on the cable: Smalltalk's `FtpDirectory` leaves for `Ftp`, wh
 show it.
 `network-print.json` puts the diagnostics disk, station 101, and the print server of the run `spruce-print`,
 station 102, on the cable: `Empress` sends it a memo, which its Dover prints on 2 sheets.
+`network-names.json` puts the Gateway and two Alto IIs on the diagnostics disk, stations 101 and 102, on the cable: with
+the Gateway in operation and `Ftp` on both, `Adele` and RETURN at 101's FTP User opens the connection that `102#` opens,
+as the Gateway looks the name up in the `Pup-Network.directory` of its pack.
 `music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside
 Smalltalk-76 on an Alto II XM;
 `smalltalks.json` puts Smalltalk-72's Animation System (`animation`) on an Alto I, Smalltalk-76 (`xmsmall`) on an
 Alto II XM and Smalltalk-80 (`st80-maststlk`) on an Alto II XM with the 3K control RAM. Each Alto boots its run's
 pack and waits for the commands of its run's help, typed on it once it is focused.
+
+`Pup-Network.directory` is what Xerox's `BuildUnivDirectory.run` of 11-Mar-81 (`_cd8_/pup`) compiles, on an Alto, from
+`tools/gateway-pack/Pup-Network.txt`, a line for each machine: its name and its address, `Alan = 1#101#`. To compile it
+again after changing a name, put both files on a copy of `os20.16.empty.dsk`, on the cable of a Gateway in operation
+that already has a directory: the compiler asks the net for the current version, gives the file the next one, and
+without an answer writes nothing.
 
 `room.html` fetches the room, the runs of its machines, the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView` (`cpp/InterimHost`):

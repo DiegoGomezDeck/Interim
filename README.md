@@ -17,7 +17,7 @@ Interim boots the Alto OS and its Executive from Diablo packs and runs:
 - The packs of Bravo X, Laurel and Draw, Mesa, BCPL and the games (`aclock`, Fly, Invaders, Pinball, Trek...).
 - Spruce, the print server, whose Dover prints pages the hosts show and save as PDF.
 - Two Altos on one Ethernet cable: Maze War, Trek, Chat, file transfer and printing (see [Rooms](#rooms)).
-- The Mesa Alto Gateway of 1982, a boot and time server.
+- The Mesa Alto Gateway of 1982, a boot, name and time server.
 - The Xerox diagnostics DMT, MADTEST, DiEx, BFSTest, TriEx (Trident) and OrbitTest, which pass.
 
 The web page and the iPad and iPhone app offer the same runs, one Alto each, and the same rooms, several Altos at once
@@ -44,6 +44,7 @@ them run at once; a click or a tap on one gives it the keyboard, the mouse and t
 | `smalltalks` | Smalltalk-72, Smalltalk-76 and Smalltalk-80 | no |
 | `two-stations` | One Alto fetches a file from another with Ftp | yes |
 | `time-server` | An Alto learns the time and its network number from the Mesa Gateway | yes |
+| `network-names` | Ftp opens a connection by the other Alto's name, which the Mesa Gateway looks up | yes |
 | `network-maze-war` | Maze War for two | yes |
 | `network-trek` | Trek for two | yes |
 | `network-chat` | Two Altos in conversation with Chat | yes |
