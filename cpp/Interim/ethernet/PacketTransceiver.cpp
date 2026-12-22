@@ -24,10 +24,14 @@ void PacketTransceiver::attach(EthernetTransceiverObserver* observer) {
 }
 
 void PacketTransceiver::connect(PacketEncapsulation* encapsulation) {
-  _packetArrival.connect(this);
-  _wordArrival.connect(this);
+  connectEvents();
   _encapsulation = encapsulation;
   _encapsulation->registerReceiver(&_packetArrival);
+}
+
+void PacketTransceiver::connectEvents() {
+  _packetArrival.connect(this);
+  _wordArrival.connect(this);
 }
 
 void PacketTransceiver::registerEvents() {

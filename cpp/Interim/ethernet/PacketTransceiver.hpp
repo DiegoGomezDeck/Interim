@@ -33,6 +33,8 @@ public:
 
   void connect(PacketEncapsulation* encapsulation);
 
+  void connectEvents();
+
   void registerEvents();
 
   bool carrier() const;
