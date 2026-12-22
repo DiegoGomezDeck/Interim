@@ -10,6 +10,10 @@ const int         BackgroundColor::RADIX              = 16;
 const int         BackgroundColor::RED                = 1;
 const int         BackgroundColor::GREEN              = 3;
 const int         BackgroundColor::BLUE               = 5;
+const int         BackgroundColor::RED_WEIGHT         = 299;
+const int         BackgroundColor::GREEN_WEIGHT       = 587;
+const int         BackgroundColor::BLUE_WEIGHT        = 114;
+const int         BackgroundColor::LIGHTEST           = 255000;
 const std::string BackgroundColor::BLACK              = "#000000";
 
 bool BackgroundColor::isBackgroundColor(const std::string& text) {
@@ -35,6 +39,10 @@ int BackgroundColor::green() const {
 
 int BackgroundColor::blue() const {
   return componentAt(BLUE);
+}
+
+bool BackgroundColor::isLight() const {
+  return RED_WEIGHT * red() + GREEN_WEIGHT * green() + BLUE_WEIGHT * blue() >= LIGHTEST / 2;
 }
 
 int BackgroundColor::componentAt(int position) const {

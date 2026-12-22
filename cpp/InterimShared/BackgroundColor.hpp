@@ -14,6 +14,10 @@ private:
   static const int         RED;
   static const int         GREEN;
   static const int         BLUE;
+  static const int         RED_WEIGHT;
+  static const int         GREEN_WEIGHT;
+  static const int         BLUE_WEIGHT;
+  static const int         LIGHTEST;
 
   const std::string _text;
 
@@ -33,6 +37,8 @@ public:
   int green() const;
 
   int blue() const;
+
+  bool isLight() const;
 
 };
 

@@ -105,6 +105,12 @@ TEST_CASE("Run tells whether the Alto it runs on is plugged into the UDP cable, 
   CHECK_FALSE(noPacks().isOnUDPCable());
 }
 
+TEST_CASE("Run has a background color when it is not on the plain black of a run that does not say one") {
+  const Run green("green.json", "Green", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, "#24483e");
+  CHECK(green.hasBackgroundColor());
+  CHECK_FALSE(noPacks().hasBackgroundColor());
+}
+
 TEST_CASE("Run finds its files also in a folder named with a final slash") {
   CHECK(smalltalk80("").drive0In(RESTRICTED + "/") == "/app/restricted/disks/diablo/good/maststlk.dsk");
 }

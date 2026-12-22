@@ -18,6 +18,16 @@ TEST_CASE("BackgroundColor reads hexadecimal digits in either case") {
   CHECK(BackgroundColor("#ABCDEF").red() == 0xab);
 }
 
+TEST_CASE("BackgroundColor tells a light color, which takes a dark text, from a dark one, as the eye weighs red, green and blue (ITU-R BT.601)") {
+  CHECK(BackgroundColor("#ffffff").isLight());
+  CHECK(BackgroundColor("#f3ead2").isLight());
+  CHECK(BackgroundColor("#00ff00").isLight());
+  CHECK_FALSE(BackgroundColor("#ff0000").isLight());
+  CHECK_FALSE(BackgroundColor("#0000ff").isLight());
+  CHECK_FALSE(BackgroundColor("#24483e").isLight());
+  CHECK_FALSE(BackgroundColor("#000000").isLight());
+}
+
 TEST_CASE("BackgroundColor refuses what is not a # and six hexadecimal digits") {
   const std::vector<std::string> refused = { "", "#", "24483e", "#24483", "#24483e0", "#24483g", "#248", "green", " #24483e" };
   for (const std::string& text : refused) {

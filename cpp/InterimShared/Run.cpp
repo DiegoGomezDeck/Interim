@@ -1,5 +1,6 @@
 #include "Run.hpp"
 
+#include "BackgroundColor.hpp"
 #include "BlankTridentPack.hpp"
 #include "SharedConversions.hpp"
 
@@ -131,6 +132,10 @@ const std::vector<RunCommand>& Run::commands() const {
 
 const std::string& Run::backgroundColor() const {
   return _backgroundColor;
+}
+
+bool Run::hasBackgroundColor() const {
+  return _backgroundColor != BackgroundColor::BLACK;
 }
 
 bool Run::hasTridentBoard() const {

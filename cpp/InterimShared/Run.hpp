@@ -83,6 +83,8 @@ public:
 
   const std::string& backgroundColor() const;
 
+  bool hasBackgroundColor() const;
+
   bool hasTridentBoard() const;
 
   const std::vector<std::string>& tridents() const;
