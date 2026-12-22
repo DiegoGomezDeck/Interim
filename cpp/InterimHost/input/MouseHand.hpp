@@ -9,9 +9,8 @@
 
 class MouseHand {
 private:
-  static const int MRT_WAKEUP_CYCLES    = 224;
   static const int MOVE_CYCLES          = (int) (AltoTiming::FIELD_CYCLES / 2);
-  static const int SHORTEST_TURN_CYCLES = 2 * MRT_WAKEUP_CYCLES;
+  static const int SHORTEST_TURN_CYCLES = 2 * AltoTiming::MRT_WAKEUP_CYCLES;
   static const int X_QUARTERS_TO_TURN   = 1;
   static const int Y_QUARTERS_TO_TURN   = 3;
 

@@ -20,6 +20,7 @@
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
+#include "timing/AltoTiming.hpp"
 #include "timing/Scheduler.hpp"
 #include "words/Word16Field.hpp"
 
@@ -27,7 +28,7 @@
 class DisplayController {
 private:
   static const long long VERTICAL_BLANK_NANOSECONDS   = 665000;
-  static const long long SCANLINE_NANOSECONDS         = 38080;
+  static const long long SCANLINE_NANOSECONDS         = AltoTiming::SCANLINE_NANOSECONDS;
   static const long long WORD_NANOSECONDS             = 793;
   static const int       LOW_RES_WORD_TIMES           = 2;
   static const int       EVEN_FIELD_BLANK_SCANLINES   = 33;

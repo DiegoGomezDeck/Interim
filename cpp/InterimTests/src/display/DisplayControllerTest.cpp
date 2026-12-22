@@ -155,6 +155,17 @@ public:
   }
 };
 
+TEST_CASE("DisplayController wakes MRT once a scan-line, every AltoTiming::MRT_WAKEUP_CYCLES: the 38.08 us of a scan-line are 224 cycles of 170 ns") {
+  const int  lines = 100;
+  DisplayRig rig;
+  runUntilWakeup(rig.scheduler, rig.wakeups, Task::MRT);
+  for (int line = 0; line < lines; line++) {
+    rig.wakeups.removeWakeup(Task::MRT);
+    CHECK(runUntilWakeup(rig.scheduler, rig.wakeups, Task::MRT) == (int) AltoTiming::MRT_WAKEUP_CYCLES);
+  }
+  CHECK((int) AltoTiming::MRT_WAKEUP_CYCLES == 224);
+}
+
 TEST_CASE("DisplayController wakes no display task after reset, and the field is odd (EVENFIELD 0), as ContrAlto 2 resets it") {
   DisplayRig rig;
   CHECK(!rig.wakeups.hasWakeup(Task::DWT));

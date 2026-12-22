@@ -31,7 +31,7 @@ int MouseHand::cyclesToTurn() const {
 void MouseHand::turnX() {
   const int dx = _x.turnIfDue(SHORTEST_TURN_CYCLES);
   if (dx != 0) {
-    _y.holdOff(MRT_WAKEUP_CYCLES, dx < 0 ? SHORTEST_TURN_CYCLES : MRT_WAKEUP_CYCLES);
+    _y.holdOff(AltoTiming::MRT_WAKEUP_CYCLES, dx < 0 ? SHORTEST_TURN_CYCLES : AltoTiming::MRT_WAKEUP_CYCLES);
     _xTurnedLast = true;
     _mouse->move(dx, 0);
   }
@@ -40,7 +40,7 @@ void MouseHand::turnX() {
 void MouseHand::turnY() {
   const int dy = _y.turnIfDue(SHORTEST_TURN_CYCLES);
   if (dy != 0) {
-    _x.holdOff(dy > 0 ? SHORTEST_TURN_CYCLES : MRT_WAKEUP_CYCLES, MRT_WAKEUP_CYCLES);
+    _x.holdOff(dy > 0 ? SHORTEST_TURN_CYCLES : AltoTiming::MRT_WAKEUP_CYCLES, AltoTiming::MRT_WAKEUP_CYCLES);
     _xTurnedLast = false;
     _mouse->move(0, dy);
   }

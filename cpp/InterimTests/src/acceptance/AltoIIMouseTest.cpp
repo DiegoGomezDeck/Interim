@@ -16,6 +16,7 @@
 #include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
+#include "timing/AltoTiming.hpp"
 
 
 TEST_SUITE_BEGIN("acceptance");
@@ -29,7 +30,6 @@ static const int  MOUSEX            = 0424;
 static const int  MOUSEY            = 0425;
 static const int  WARMUP            = 300000;
 static const int  MOVE_CYCLES       = 200000;
-static const int  MRT_WAKEUP_CYCLES = 224;
 
 static void run(AltoHardware& alto, int cycles) {
   for (int cycle = 0; cycle < cycles; cycle++) {
@@ -79,7 +79,7 @@ TEST_CASE("MouseHand runs AltoHardware the cycles it is given and turns AIMMouse
   hand.run(alto.machine(), halfField);
   CHECK(alto.cycles() == WARMUP + halfField);
   CHECK_FALSE(hand.isMoving());
-  run(*alto.machine(), MRT_WAKEUP_CYCLES);
+  run(*alto.machine(), AltoTiming::MRT_WAKEUP_CYCLES);
   CHECK(mainMemory.read(MOUSEX, Task::EMULATOR, false) == 0177754);
   CHECK(mainMemory.read(MOUSEY, Task::EMULATOR, false) == 30);
 }
@@ -113,9 +113,9 @@ static void moveIrregularly(MouseHand& hand, AltoHardware& alto, int moves, int 
     hand.run(&alto, CYCLES_TO_ARRIVAL[move % ARRIVALS]);
   }
   while (hand.isMoving()) {
-    hand.run(&alto, MRT_WAKEUP_CYCLES);
+    hand.run(&alto, AltoTiming::MRT_WAKEUP_CYCLES);
   }
-  run(alto, 2 * MRT_WAKEUP_CYCLES);
+  run(alto, 2 * AltoTiming::MRT_WAKEUP_CYCLES);
 }
 
 TEST_CASE("Alto II MRT microcode adds to MOUSEX and MOUSEY (424B, 425B) every count of diagonal moves that arrive at irregular times, the way up too, (-9,+9), where TX5 would add 2 to MOUSEY for a count of both encoders between two reads" * doctest::skip(WITHOUT_PROMS)) {

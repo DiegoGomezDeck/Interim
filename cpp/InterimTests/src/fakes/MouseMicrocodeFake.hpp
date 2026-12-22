@@ -4,19 +4,19 @@
 #include "cpu/Mouse.hpp"
 #include "input/MouseHand.hpp"
 #include "memory/XMMainMemory.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <algorithm>
 
 
 class MouseMicrocodeFake {
 private:
-  static const int MOUSEX            = 0424;
-  static const int MOUSEY            = 0425;
-  static const int Y_MINUS           = 1;
-  static const int Y_PLUS            = 2;
-  static const int X_MINUS           = 3;
-  static const int X_PLUS            = 6;
-  static const int MRT_WAKEUP_CYCLES = 224;
+  static const int MOUSEX  = 0424;
+  static const int MOUSEY  = 0425;
+  static const int Y_MINUS = 1;
+  static const int Y_PLUS  = 2;
+  static const int X_MINUS = 3;
+  static const int X_PLUS  = 6;
 
   Mouse* const        _mouse;
   XMMainMemory* const _mainMemory;
@@ -54,7 +54,7 @@ public:
 
   void pollAfterEachMRTWakeup(MouseHand* hand, int polls) {
     for (int wakeup = 0; wakeup < polls; wakeup++) {
-      hand->elapse(MRT_WAKEUP_CYCLES);
+      hand->elapse(AltoTiming::MRT_WAKEUP_CYCLES);
       poll(1);
     }
   }

@@ -12,6 +12,8 @@ public:
   static const long long NOMINAL_CYCLE_NANOSECONDS = 170;
   static const long long FIELD_NANOSECONDS         = 16660000;
   static const long long FIELD_CYCLES              = FIELD_NANOSECONDS / NOMINAL_CYCLE_NANOSECONDS;
+  static const long long SCANLINE_NANOSECONDS      = 38080;
+  static const int       MRT_WAKEUP_CYCLES         = (int) (SCANLINE_NANOSECONDS / NOMINAL_CYCLE_NANOSECONDS);
 
   static long long cyclesIn(long long nanoseconds);
 

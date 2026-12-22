@@ -2,6 +2,7 @@
 
 #include "input/AIMMouse.hpp"
 #include "input/MouseHand.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <vector>
 
@@ -10,14 +11,13 @@ static const int NO_MOTION         = 0;
 static const int Y_PLUS            = 2;
 static const int X_MINUS           = 3;
 static const int X_PLUS            = 6;
-static const int MRT_WAKEUP_CYCLES = 224;
 static const int HALF_FIELD_CYCLES = 49000;
-static const int SHORTEST_TURN     = 2 * MRT_WAKEUP_CYCLES;
+static const int SHORTEST_TURN     = 2 * AltoTiming::MRT_WAKEUP_CYCLES;
 
 static std::vector<int> readEveryMRTWakeup(MouseHand& hand, AIMMouse& mouse, int cycles) {
   std::vector<int> codes;
-  for (int cycle = 0; cycle < cycles; cycle += MRT_WAKEUP_CYCLES) {
-    hand.elapse(MRT_WAKEUP_CYCLES);
+  for (int cycle = 0; cycle < cycles; cycle += AltoTiming::MRT_WAKEUP_CYCLES) {
+    hand.elapse(AltoTiming::MRT_WAKEUP_CYCLES);
     codes.push_back(mouse.readMouse());
   }
   return codes;
@@ -78,7 +78,7 @@ TEST_CASE("MouseHand turns an encoder no sooner than an MRT wakeup, 224 cycles, 
   AIMMouse  mouse;
   MouseHand hand(&mouse);
   hand.move(-1, 3);
-  const std::vector<int> codes = readEveryMRTWakeup(hand, mouse, HALF_FIELD_CYCLES + MRT_WAKEUP_CYCLES);
+  const std::vector<int> codes = readEveryMRTWakeup(hand, mouse, HALF_FIELD_CYCLES + AltoTiming::MRT_WAKEUP_CYCLES);
   CHECK(countOf(codes, X_MINUS) == 1);
   CHECK(countOf(codes, Y_PLUS) == 3);
   CHECK(countOf(codes, 5) == 0);
@@ -90,8 +90,8 @@ TEST_CASE("MouseHand turns an encoder at most a count every two MRT wakeups, 448
   hand.move(-300, 0);
   const std::vector<int> codes = readEveryMRTWakeup(hand, mouse, 4 * HALF_FIELD_CYCLES);
   CHECK(countOf(codes, X_MINUS) == 300);
-  CHECK(lastReadOf(codes) * MRT_WAKEUP_CYCLES >= 299 * SHORTEST_TURN);
-  CHECK(lastReadOf(codes) * MRT_WAKEUP_CYCLES < 300 * SHORTEST_TURN);
+  CHECK(lastReadOf(codes) * AltoTiming::MRT_WAKEUP_CYCLES >= 299 * SHORTEST_TURN);
+  CHECK(lastReadOf(codes) * AltoTiming::MRT_WAKEUP_CYCLES < 300 * SHORTEST_TURN);
 }
 
 TEST_CASE("MouseHand adds a move to what is left of the one it is turning, and moves the other way cancel, as on a desk") {
@@ -105,7 +105,7 @@ TEST_CASE("MouseHand adds a move to what is left of the one it is turning, and m
   readEveryMRTWakeup(added, more, HALF_FIELD_CYCLES / 3);
   added.move(2, 0);
   CHECK_FALSE(back.isMoving());
-  CHECK(countOf(readEveryMRTWakeup(back, forth, HALF_FIELD_CYCLES), NO_MOTION) == HALF_FIELD_CYCLES / MRT_WAKEUP_CYCLES + 1);
+  CHECK(countOf(readEveryMRTWakeup(back, forth, HALF_FIELD_CYCLES), NO_MOTION) == HALF_FIELD_CYCLES / AltoTiming::MRT_WAKEUP_CYCLES + 1);
   CHECK(countOf(readEveryMRTWakeup(added, more, HALF_FIELD_CYCLES), X_PLUS) == 4);
 }
 
@@ -144,7 +144,7 @@ TEST_CASE("MouseHand keeps an MRT wakeup, 224 cycles, between the counts of the 
   hand.move(0, 200);
   cyclesToTheNextTurn(hand, mouse);
   hand.move(200, 0);
-  CHECK(cyclesToTheNextTurn(hand, mouse) == MRT_WAKEUP_CYCLES);
+  CHECK(cyclesToTheNextTurn(hand, mouse) == (int) AltoTiming::MRT_WAKEUP_CYCLES);
 }
 
 TEST_CASE("MouseHand keeps two MRT wakeups, 448 cycles, between a count left and a count down, whichever comes first, as the display and the disk hold MRT up to 373 cycles from one MOUSE read to the next and TX5 adds 2 to MOUSEY for both at once (AltoIICode3.mu)") {
@@ -180,7 +180,7 @@ static std::vector<int> readWhileMovesArrive(MouseHand& hand, AIMMouse& mouse, i
       hand.move(counts, counts);
     }
     hand.elapse(1);
-    if (cycle % MRT_WAKEUP_CYCLES == 0) {
+    if (cycle % AltoTiming::MRT_WAKEUP_CYCLES == 0) {
       codes.push_back(mouse.readMouse());
     }
   }
