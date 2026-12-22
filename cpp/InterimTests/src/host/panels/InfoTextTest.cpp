@@ -1,7 +1,11 @@
 #include "doctest.h"
 
 #include "Background.hpp"
+#include "Room.hpp"
+#include "RoomJSON.hpp"
 #include "Run.hpp"
+#include "RunCatalogue.hpp"
+#include "fakes/RunFolderFake.hpp"
 #include "panels/InfoText.hpp"
 
 #include <ostream>
@@ -96,4 +100,31 @@ TEST_CASE("InfoText tells the status of a running Alto as the web does, and its 
 
 TEST_CASE("InfoText tells where a halted Alto stopped, as the web does") {
   CHECK(InfoText::halted("the microcode jumped to 0", 1234) == "Halted at cycle 1234: the microcode jumped to 0");
+}
+
+static Room twoStations(const RunFolderFake* folder) {
+  const RunCatalogue catalogue(folder);
+  return Room::of(RoomJSON::read("two-stations.json", "{\"name\": \"Two stations\", \"description\": \"On a cable\", \"help\": \"Type `Ftp` on both.\", "
+                                                      "\"machines\": [{\"run\": \"pinball\", \"label\": \"101 Alto II XM\"}, {\"run\": \"pinball\", \"label\": \"102 Alto II XM\"}]}"), &catalogue);
+}
+
+TEST_CASE("InfoText of an Alto of a room shows the room first, its name, description and help, then the label of the Alto as a name, as it is written, then the Alto's run") {
+  RunFolderFake folder;
+  folder.add("pinball.json", "{\"name\": \"Pinball\", \"description\": \"Bounce the ball off `Pinball`'s bumpers.\", \"help\": \"Type `Pinball` and RETURN.\", \"drive0\": \"contralto2/Disks/games.dsk\"}");
+  const Room                  room  = twoStations(&folder);
+  const std::vector<InfoLine> lines = InfoText::of(room, 1);
+  const std::vector<InfoLine> run   = InfoText::of(room.machine(1).run());
+  REQUIRE(lines.size() == run.size() + 4);
+  CHECK(lines[0] == InfoLine(InfoStyle::NAME, { MarkedRun("Two stations", false) }));
+  CHECK(lines[1] == InfoLine(InfoStyle::DESCRIPTION, { MarkedRun("On a cable", false) }));
+  CHECK(lines[2] == InfoLine(InfoStyle::HELP, { MarkedRun("Type ", false), MarkedRun("Ftp", true), MarkedRun(" on both.", false) }));
+  CHECK(lines[3] == InfoLine(InfoStyle::NAME, { MarkedRun("102 Alto II XM", false) }));
+  for (size_t line = 0; line < run.size(); line++) {
+    CHECK(lines[line + 4] == run[line]);
+  }
+}
+
+TEST_CASE("InfoText of the only Alto of a room of a run shows just the run, as a host shows one Alto") {
+  const Room room(PINBALL);
+  CHECK(InfoText::of(room, 0) == InfoText::of(PINBALL));
 }

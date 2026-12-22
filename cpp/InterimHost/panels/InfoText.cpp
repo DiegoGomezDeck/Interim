@@ -43,6 +43,21 @@ std::vector<InfoLine> InfoText::of(const Run& run) {
   return lines;
 }
 
+std::vector<InfoLine> InfoText::of(const Room& room, int machine) {
+  const RoomMachine& shown = room.machine(machine);
+  if (room.size() == 1) {
+    return of(shown.run());
+  }
+  std::vector<InfoLine> lines = { plain(InfoStyle::NAME, room.name()) };
+  addMarked(&lines, InfoStyle::DESCRIPTION, room.description());
+  addMarked(&lines, InfoStyle::HELP, room.help());
+  lines.push_back(plain(InfoStyle::NAME, shown.label()));
+  for (const InfoLine& line : of(shown.run())) {
+    lines.push_back(line);
+  }
+  return lines;
+}
+
 std::string InfoText::running() {
   return RUNNING + ".";
 }

@@ -1,6 +1,7 @@
 #ifndef InfoText_hpp
 #define InfoText_hpp
 
+#include "Room.hpp"
 #include "Run.hpp"
 #include "panels/InfoLine.hpp"
 #include "session/Speed.hpp"
@@ -21,6 +22,8 @@ private:
 
 public:
   static std::vector<InfoLine> of(const Run& run);
+
+  static std::vector<InfoLine> of(const Room& room, int machine);
 
   static std::string running();
 
