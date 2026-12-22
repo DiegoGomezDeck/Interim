@@ -256,6 +256,10 @@ void Page::mouseClick(double x, double y) const {
   _session->command("POST", "/actions", JSON::object({ { "actions", JSON::array({ mouse }) } }));
 }
 
+void Page::dispatchTouch(const std::string& type, const JSON& touchPoints) const {
+  devTools("Input.dispatchTouchEvent", JSON::object({ { "type", type }, { "touchPoints", touchPoints } }));
+}
+
 void Page::performKey(const std::string& type, const std::string& code) const {
   const JSON keyboard = JSON::object({ { "type", "key" }, { "id", "keyboard" }, { "actions", JSON::array({ JSON::object({ { "type", type }, { "value", KeyValues::of(code) } }) }) } });
   _session->command("POST", "/actions", JSON::object({ { "actions", JSON::array({ keyboard }) } }));

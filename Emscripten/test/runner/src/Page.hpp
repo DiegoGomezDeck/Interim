@@ -93,6 +93,8 @@ public:
 
   void mouseClick(double x, double y) const;
 
+  void dispatchTouch(const std::string& type, const JSON& touchPoints) const;
+
   void keyDown(const std::string& code) const;
 
   void keyUp(const std::string& code) const;
