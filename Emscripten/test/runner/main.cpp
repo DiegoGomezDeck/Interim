@@ -6,6 +6,7 @@
 #include "LayoutChecks.hpp"
 #include "ParallelChecks.hpp"
 #include "ProgramChecks.hpp"
+#include "RunChecks.hpp"
 #include "RunFileChecks.hpp"
 #include "StartChecks.hpp"
 #include "TestBuild.hpp"
@@ -50,6 +51,7 @@ int main(int argc, char** argv) {
   const LayoutChecks   layout(tests);
   const BootChecks     boot(tests);
   const LauncherChecks launcher(tests);
+  const RunChecks      runs(tests);
   CheckList            independent;
   programs.addTo(independent);
   start.addTo(independent);
@@ -58,6 +60,7 @@ int main(int argc, char** argv) {
   boot.addTo(independent);
   runFiles.addTo(independent);
   launcher.addTo(independent);
+  runs.addTo(independent);
   std::mutex                  writing;
   const ParallelChecks::Write write = [&writing](const std::string& line) {
     std::lock_guard<std::mutex> lock(writing);
