@@ -350,9 +350,14 @@ problem shown under the grid, as a run's.
 ```
 http://127.0.0.1:8000/room.html?room=rooms/music-xmsmall.json
 http://127.0.0.1:8000/room.html?room=rooms/smalltalks.json
+http://127.0.0.1:8000/room.html?room=rooms/two-stations.json
 ```
 
-`music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside Smalltalk-76 on an Alto II XM;
+`two-stations.json` puts two Alto IIs on the diagnostics disk (the run `diag`) on the room's Ethernet cable, as
+stations 101 and 102: type `Ftp` on both, then on station 101, at FTP User's `*`, `102#` and RETURN (FTP answers
+`< Alto Pup Ftp Server`), `Retrieve DIAG.CM` and RETURN again to confirm the local name; station 102 sends it and
+both FTP windows count its 2659 bytes. `music-xmsmall.json` puts the Smalltalk-72 Music System on an Alto I beside
+Smalltalk-76 on an Alto II XM;
 `smalltalks.json` puts Smalltalk-72's Animation System (`animation`) on an Alto I, Smalltalk-76 (`xmsmall`) on an
 Alto II XM and Smalltalk-80 (`st80-maststlk`) on an Alto II XM with the 3K control RAM. Each Alto boots its run's
 pack and waits for the commands of its run's help, typed on it once it is focused.
@@ -378,7 +383,10 @@ run of the room resolve unchanged.
 The Altos of a room run in Web Workers, one for each lane of the room (`Room::lanes()`, `cpp/InterimShared`): an Alto
 with no cable, every machine of today's rooms, has a lane, and so a Worker, of its own, with its own pacer, so each
 Alto runs at real time as long as the device has a core for it; the Altos on the room's cable, when a room says a
-`hostAddress`, share one lane, and one Worker runs them in turns (`MachineTurns`, `cpp/InterimHost`). Measured in
+`hostAddress`, share one lane, and one Worker runs them as one `CableLane` (`cpp/InterimHost`, chosen by
+`LaneTurns`): plugged into the room's `EthernetHub`, in turns of one microcycle, with one pacer, so both run at one
+speed: 0.67× real time each for `two-stations.json` in headless Chrome on 4 cores (0.75× in turns of a frame, with
+no cable, before). Measured in
 headless Chrome on 4 cores, over the first 60 s: `music-xmsmall.json` 1.00× for both Altos (0.93× on the page's one
 thread before), `smalltalks.json` 1.00× for each of the three (0.67× before). A room of more Altos than the device
 has cores falls below real time again, each Alto on its own, and its masthead shows it in red.
