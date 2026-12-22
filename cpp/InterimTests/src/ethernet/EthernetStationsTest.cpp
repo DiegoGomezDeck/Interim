@@ -67,3 +67,23 @@ TEST_CASE("EthernetStations runs two Altos and their cable to the same cycle") {
   CHECK(second.cycles() == cycles);
   CHECK(stations.cycles() == cycles);
 }
+
+TEST_CASE("EthernetStations has a silent cable but while a packet is on it: from the packet's first word until its last bit has left, with the end of the signal the others hear") {
+  std::vector<std::string> turns;
+  EthernetStationSpy       first("first", &turns, NEVER);
+  EthernetStationSpy       second("second", &turns, NEVER);
+  EthernetStations         stations;
+  stations.add(&first);
+  stations.add(&second);
+  CHECK(stations.isCableSilent());
+  first.transceiver()->transmit(0123);
+  CHECK_FALSE(stations.isCableSilent());
+  stations.run(1);
+  CHECK_FALSE(stations.isCableSilent());
+  first.transceiver()->endTransmission();
+  while (second.transceiver()->carrier()) {
+    CHECK_FALSE(stations.isCableSilent());
+    stations.run(1);
+  }
+  CHECK(stations.isCableSilent());
+}

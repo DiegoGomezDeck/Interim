@@ -53,6 +53,15 @@ bool EthernetStations::isHalted() const {
   return true;
 }
 
+bool EthernetStations::isCableSilent() const {
+  for (int station = 0; station < _count; station++) {
+    if (_ports[station]->isTransmitting() || _ports[station]->isSignallingAt(_hub.cycles())) {
+      return false;
+    }
+  }
+  return true;
+}
+
 long long EthernetStations::cycles() const {
   return _hub.cycles();
 }

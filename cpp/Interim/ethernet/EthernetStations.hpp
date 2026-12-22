@@ -33,6 +33,8 @@ public:
 
   bool isHalted() const;
 
+  bool isCableSilent() const;
+
   long long cycles() const;
 
 };
