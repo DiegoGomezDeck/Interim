@@ -1,13 +1,15 @@
 #import "LaneThread_iOS.hpp"
 
+#include <mutex>
+
 
 static const char* const LANE_QUEUE   = "Interim.lane";
 static const int         NO_PRIORITY  = 0;
 static const uint64_t    LEEWAY_NANOS = NSEC_PER_MSEC;
 
-LaneThread_iOS::LaneThread_iOS(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock, std::mutex* mutex, int framesPerSecond) :
+LaneThread_iOS::LaneThread_iOS(const RoomLane& lane, const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock, LaneLock* lock, int framesPerSecond) :
   _turns(lane, stepped, cycled, clock),
-  _mutex(mutex),
+  _lock(lock),
   _queue(dispatch_queue_create(LANE_QUEUE, dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, NO_PRIORITY))),
   _timer(dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, _queue))
 {
@@ -19,7 +21,7 @@ LaneThread_iOS::LaneThread_iOS(const RoomLane& lane, const std::vector<SteppedMa
 }
 
 void LaneThread_iOS::step() {
-  const std::lock_guard<std::mutex> locked(*_mutex);
+  const std::lock_guard<LaneLock> locked(*_lock);
   _turns.step();
 }
 

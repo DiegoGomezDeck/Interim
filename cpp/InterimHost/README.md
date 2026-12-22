@@ -138,8 +138,10 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   checks), and ends every frame. It is halted once all its machines are.
 - Room locks (`room/`): a host whose lanes run on threads of their own touches a room's Altos from its own thread
   (input, focus, pointer) only with the room locked. `RoomLock` (interface, a `BasicLockable` for `std::lock_guard`):
-  `LaneLocks` has a `std::mutex` for each lane, which the lane's thread holds while it steps it, and locks them all, in
-  the lanes' order, for the host's thread, so that thread waits at most one frame of each lane; `NoRoomLock` (Null
+  `LaneLocks` has a `LaneLock` for each lane, which the lane's thread holds while it steps it, and locks them all, in
+  the lanes' order, for the host's thread, so that thread waits at most one frame of each lane: a `LaneLock`
+  goes to who asks first, so a lane slower than real time, which starts each step as soon as it ends the one before,
+  lets the host in between two steps, where a `std::mutex` lets it wait for hundreds; `NoRoomLock` (Null
   Object) locks nothing, for a room whose Altos all run on the host's thread. `TimedRoomLock` (Decorator) tells a
   `RoomLockObserver` of each time the host waited 100 ms or more to lock the room. `LockedMachineFocus` (Decorator of a
   `MachineFocus`) and `LockedRoomPointer` (a `Pointer` that moves the pointer of the Alto a `RoomFocus` focuses now)

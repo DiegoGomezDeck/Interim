@@ -133,7 +133,7 @@ Each Alto of a room with no cable runs on a thread of its own, so each keeps rea
 `Room::lanes()` (`cpp/InterimShared`) gives each machine off the room's cable a lane of its own and the machines on it
 one lane, and `Interim_iOS`, started with `RoomThreads::LANES`, runs a room of two or more Altos with `LaneThreads_iOS`,
 a `LaneThread_iOS` for each lane: a serial dispatch queue whose timer steps the lane 60 times a second through
-`LaneTurns` (`cpp/InterimHost`), holding the lane's mutex of `LaneLocks`. A lane off the cable steps its Alto a frame
+`LaneTurns` (`cpp/InterimHost`), holding the lane's `LaneLock` of `LaneLocks`. A lane off the cable steps its Alto a frame
 at a time; the lane of the room's cable (`two-stations`'s stations) is one `CableLane`: its Altos plugged into the room's
 `EthernetHub`, in turns of one microcycle, with one pacer. A run, and the tests' `RoomThreads::HOST`, run with
 `HostTurns_iOS`, the `LaneTurns` of every lane in turn at each step of the `CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`

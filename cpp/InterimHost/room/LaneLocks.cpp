@@ -5,16 +5,16 @@ LaneLocks::LaneLocks(int lanes) :
   _lanes()
 {
   for (int lane = 0; lane < lanes; lane++) {
-    _lanes.push_back(std::make_unique<std::mutex>());
+    _lanes.push_back(std::make_unique<LaneLock>());
   }
 }
 
-std::mutex* LaneLocks::lane(int index) const {
+LaneLock* LaneLocks::lane(int index) const {
   return _lanes.at((size_t) index).get();
 }
 
 void LaneLocks::lock() {
-  for (const std::unique_ptr<std::mutex>& lane : _lanes) {
+  for (const std::unique_ptr<LaneLock>& lane : _lanes) {
     lane->lock();
   }
 }

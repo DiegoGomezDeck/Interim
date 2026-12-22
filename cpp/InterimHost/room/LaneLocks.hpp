@@ -1,16 +1,16 @@
 #ifndef LaneLocks_hpp
 #define LaneLocks_hpp
 
+#include "room/LaneLock.hpp"
 #include "room/RoomLock.hpp"
 
 #include <memory>
-#include <mutex>
 #include <vector>
 
 
 class LaneLocks : public RoomLock {
 private:
-  std::vector<std::unique_ptr<std::mutex>> _lanes;
+  std::vector<std::unique_ptr<LaneLock>> _lanes;
 
 public:
   explicit LaneLocks(int lanes);
@@ -19,7 +19,7 @@ public:
 
   LaneLocks& operator=(const LaneLocks&) = delete;
 
-  std::mutex* lane(int index) const;
+  LaneLock* lane(int index) const;
 
   void lock() override;
 
