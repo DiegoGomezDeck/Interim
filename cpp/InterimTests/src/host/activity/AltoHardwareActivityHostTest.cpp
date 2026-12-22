@@ -140,20 +140,24 @@ TEST_CASE("AltoHardwareActivity loads a Trident pack into a drive of the Trident
   CHECK((alto.processor().registers().l() & NOT_ON_LINE_OR_READY) == 0);
 }
 
-TEST_CASE("AltoHardwareActivity shows the Trident tasks always on an Alto with the Trident board, and on one without it only once they ran") {
+TEST_CASE("AltoHardwareActivity shows the Trident tasks always on an Alto with the Trident board") {
   const NOPMicroInstructionMemoryFake microcode;
-  AltoHardwareRig                     withTridentRig(&microcode);
-  AltoHardware                        withTrident    = withTridentRig.altoWithTrident();
-  AltoHardwareRig                     withoutTridentRig(&microcode);
-  AltoHardware                        withoutTrident = withoutTridentRig.alto();
-  AltoHardwareActivity                withTridentActivity(&withTrident);
-  AltoHardwareActivity                withoutTridentActivity(&withoutTrident);
-  CHECK(withTridentActivity.isShown(Task::TRIDENT_OUTPUT));
-  CHECK(withTridentActivity.isShown(Task::TRIDENT_INPUT));
-  CHECK_FALSE(withoutTridentActivity.isShown(Task::TRIDENT_OUTPUT));
-  CHECK_FALSE(withoutTridentActivity.isShown(Task::TRIDENT_INPUT));
-  withoutTrident.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();
-  CHECK(withoutTridentActivity.isShown(Task::TRIDENT_INPUT));
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.altoWithTrident();
+  AltoHardwareActivity                activity(&alto);
+  CHECK(activity.isShown(Task::TRIDENT_OUTPUT));
+  CHECK(activity.isShown(Task::TRIDENT_INPUT));
+}
+
+TEST_CASE("AltoHardwareActivity shows the Trident tasks on an Alto without the Trident board only once they ran") {
+  const NOPMicroInstructionMemoryFake microcode;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto = rig.alto();
+  AltoHardwareActivity                activity(&alto);
+  CHECK_FALSE(activity.isShown(Task::TRIDENT_OUTPUT));
+  CHECK_FALSE(activity.isShown(Task::TRIDENT_INPUT));
+  alto.taskSpecificFunctions(Task::TRIDENT_INPUT)->executing();
+  CHECK(activity.isShown(Task::TRIDENT_INPUT));
 }
 
 TEST_CASE("AltoHardwareActivity loads a Trident pack through a counter, so the drive's lights show it loaded and reading while the controller reads a sector's header; a drive with no pack shows none") {
