@@ -2,7 +2,6 @@
 
 
 static const double ONE_SECOND_MILLIS = 1000;
-static const int    ONE_CYCLE         = 1;
 
 InterimSession::InterimSession(const PROMImages* proms, const AltoSystem* system, const ControlMemoryConfiguration* controlMemory, int hostAddress, const AltoBoards& boards, InterimSessionHost* host) :
   _alto(proms, system, controlMemory, hostAddress, boards),
@@ -74,11 +73,11 @@ void InterimSession::startFrame(double startMillis) {
 }
 
 void InterimSession::plugInto(EthernetTransceiver* transceiver) {
-  _alto.connectTransceiver(transceiver);
+  _alto.plugInto(transceiver);
 }
 
 void InterimSession::cycle() {
-  _alto.run(ONE_CYCLE);
+  _alto.cycle();
 }
 
 void InterimSession::endFrame() {

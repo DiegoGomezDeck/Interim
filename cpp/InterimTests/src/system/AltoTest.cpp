@@ -249,7 +249,7 @@ TEST_CASE("Alto connects a transceiver, the tap on a cable, to its Ethernet cont
   const AltoRig          rig;
   Alto                   alto = rig.alto();
   EthernetTransceiverSpy transceiver(alto.machine()->clock());
-  alto.connectTransceiver(&transceiver);
+  alto.plugInto(&transceiver);
   CHECK(transceiver.hasObserver());
 }
 

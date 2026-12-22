@@ -2,8 +2,9 @@
 
 #include "acceptance/AltoIIPROMs.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
-#include "ethernet/EthernetHub.hpp"
-#include "ethernet/EthernetHubPort.hpp"
+#include "ethernet/EthernetStation.hpp"
+#include "ethernet/EthernetStations.hpp"
+#include "ethernet/EthernetTransceiver.hpp"
 #include "fakes/EthernetStationFake.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
@@ -66,35 +67,40 @@ static const unsigned short INPUT_BUFFER_WORDS       = 0100;
 static const unsigned short SIO_AC0_0_TO_7           = 0077400;
 static const unsigned short LOAD_AFTER_ONE_COLLISION = 3;
 
-class AltoIIOnEthernet {
+class AltoIIOnEthernet : public EthernetStation {
 private:
-  Alto            _alto;
-  EthernetHubPort _port;
+  Alto _alto;
 
 public:
-  AltoIIOnEthernet(const PROMImages* proms, EthernetHub* hub) :
-  AltoIIOnEthernet(proms, hub, AltoHardware::DEFAULT_HOST_ADDRESS)
+  explicit AltoIIOnEthernet(const PROMImages* proms) :
+    AltoIIOnEthernet(proms, AltoHardware::DEFAULT_HOST_ADDRESS)
   {
   }
 
-  AltoIIOnEthernet(const PROMImages* proms, EthernetHub* hub, int hostAddress) :
-  _alto(proms, &ALTO_II_XM, &ONE_K_RAM, hostAddress, AltoBoards::none()),
-  _port(hub)
+  AltoIIOnEthernet(const PROMImages* proms, int hostAddress) :
+    _alto(proms, &ALTO_II_XM, &ONE_K_RAM, hostAddress, AltoBoards::none())
   {
-    _alto.connectTransceiver(&_port);
     _alto.devices()->keyDown(AltoKey::BS);
-  }
-
-  EthernetHubPort* port() {
-    return &_port;
   }
 
   const MainMemory& memory() const {
     return *_alto.mainMemory();
   }
 
-  void cycle() {
-    _alto.machine()->cycle();
+  void plugInto(EthernetTransceiver* transceiver) override {
+    _alto.plugInto(transceiver);
+  }
+
+  void cycle() override {
+    _alto.cycle();
+  }
+
+  void run(int cycles) {
+    _alto.run(cycles);
+  }
+
+  bool isHalted() const override {
+    return _alto.isHalted();
   }
 };
 
@@ -264,80 +270,50 @@ static BreathOfLifeProgram sending(const std::vector<unsigned short>& packetToSe
 TEST_CASE("Alto II Ethernet boot: with <BS> down, the microcode reads the Breath-of-Life packet a host interface delivers once it has started the receiver, destination 377B and 602B in its second word, into locations 1 on, and posts input done with good status in EPLOC (manual 3.3, 7.1)" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned short mark = 0135246;
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  EthernetHub          hub;
-  EthernetStationFake  bootServer(&hub);
-  AltoIIOnEthernet     alto(&proms, &hub);
+  EthernetStationFake  bootServer;
+  AltoIIOnEthernet     alto(&proms);
+  EthernetStations     stations;
   BreathOfLifeProgram  program = looping(TO_BOOT_FROM_HOST_1, mark);
-  hub.plug(bootServer.port());
-  hub.plug(alto.port());
-  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
-    alto.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.add(&bootServer);
+  stations.add(&alto);
+  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
-  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
-    alto.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.run(BOOT_CYCLES);
   CHECK(readMemory(alto.memory(), 1, program.words().size()) == program.words());
   CHECK(alto.memory().read(EPLOC, Task::EMULATOR, false) == INPUT_DONE_GOOD_STATUS);
 }
 
 TEST_CASE("Alto II Ethernet reset: a program the Alto Ethernet-boots issues SIO with 3 in AC0, and the Ethernet microcode posts abort, 5, with the hardware status of the time of the reset, 371B, ICMD and OCMD low true in bits 13 and 14, in EPLOC (manual 7.1, 7.3 EPFCT; AltoIICode3.mu ERBRES, EPOST; EDP's reset test looks for 2771)" * doctest::skip(WITHOUT_PROMS)) {
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  EthernetHub          hub;
-  EthernetStationFake  bootServer(&hub);
-  AltoIIOnEthernet     alto(&proms, &hub);
+  EthernetStationFake  bootServer;
+  AltoIIOnEthernet     alto(&proms);
+  EthernetStations     stations;
   BreathOfLifeProgram  program = resetting();
-  hub.plug(bootServer.port());
-  hub.plug(alto.port());
-  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
-    alto.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.add(&bootServer);
+  stations.add(&alto);
+  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
-  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
-    alto.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.run(BOOT_CYCLES);
   CHECK(alto.memory().read(EPLOC, Task::EMULATOR, false) == RESET_COMMAND_STATUS);
 }
 
 static void checkTransmitsTheBreathOfLifePacketItPointsEOPLOCAt(unsigned short clock, unsigned short load, unsigned short inputBufferCount) {
   const unsigned short mark = 0135246;
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  EthernetHub          hub;
-  EthernetStationFake  bootServer(&hub);
-  AltoIIOnEthernet     sender(&proms, &hub);
-  AltoIIOnEthernet     receiver(&proms, &hub);
+  EthernetStationFake  bootServer;
+  AltoIIOnEthernet     sender(&proms);
+  AltoIIOnEthernet     receiver(&proms);
+  EthernetStations     stations;
   BreathOfLifeProgram  packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
   BreathOfLifeProgram  program      = sending(packetToSend.words(), clock, load, inputBufferCount);
-  hub.plug(bootServer.port());
-  hub.plug(sender.port());
-  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
-    sender.cycle();
-    receiver.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.add(&bootServer);
+  stations.add(&sender);
+  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
-  for (int cycle = 0; cycle < BOOT_PACKET_ON_CABLE; cycle++) {
-    sender.cycle();
-    receiver.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
-  hub.plug(receiver.port());
-  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
-    sender.cycle();
-    receiver.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.run(BOOT_PACKET_ON_CABLE);
+  receiver.run(RECEIVER_STARTED_CYCLES + BOOT_PACKET_ON_CABLE);
+  stations.add(&receiver);
+  stations.run(BOOT_CYCLES);
   CHECK(sender.memory().read(EPLOC, Task::EMULATOR, false) == OUTPUT_DONE_GOOD_STATUS);
   REQUIRE(bootServer.received().size() == 1);
   CHECK(bootServer.received()[0] == packetToSend.words());
@@ -360,24 +336,16 @@ TEST_CASE("Two Alto IIs on an EthernetHub: with a load of 7 in ELLOC, the clock 
 TEST_CASE("Alto II Ethernet reset during the countdown: a program the Alto Ethernet-boots starts its transmitter with a load of 7 in ELLOC and the clock R37 at 374B, then at once issues SIO with 3 in AC0, and the Ethernet microcode, woken by the reset command while its countdown wakeup is set, leaves the countdown wait loop and posts abort with the reset command's hardware status, 2771B, in EPLOC, sending nothing (manual 7.3 EWFCT, EBFCT; AltoIICode3.mu EOCDWT, EOCDRS, EPOST; Ethernet schematic 216323E sheets 12 and 19)" * doctest::skip(WITHOUT_PROMS)) {
   const unsigned short mark = 0135246;
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  EthernetHub          hub;
-  EthernetStationFake  bootServer(&hub);
-  AltoIIOnEthernet     alto(&proms, &hub);
+  EthernetStationFake  bootServer;
+  AltoIIOnEthernet     alto(&proms);
+  EthernetStations     stations;
   BreathOfLifeProgram  packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
   BreathOfLifeProgram  program      = startingAndResetting(packetToSend.words(), CLOCK_OF_RANDOM_077, LOAD_OF_7_TICKS);
-  hub.plug(bootServer.port());
-  hub.plug(alto.port());
-  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
-    alto.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.add(&bootServer);
+  stations.add(&alto);
+  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
-  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
-    alto.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.run(BOOT_CYCLES);
   CHECK(alto.memory().read(EPLOC, Task::EMULATOR, false) == RESET_COMMAND_STATUS);
   CHECK(bootServer.received().empty());
 }
@@ -388,29 +356,19 @@ TEST_CASE("Two Alto IIs on an EthernetHub that Ethernet-boot from the same packe
   const int            secondAddress = 046;
   const int            dataWords     = 64;
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  EthernetHub          hub;
-  EthernetStationFake  bootServer(&hub);
-  AltoIIOnEthernet     first(&proms, &hub, firstAddress);
-  AltoIIOnEthernet     second(&proms, &hub, secondAddress);
+  EthernetStationFake  bootServer;
+  AltoIIOnEthernet     first(&proms, firstAddress);
+  AltoIIOnEthernet     second(&proms, secondAddress);
+  EthernetStations     stations;
   BreathOfLifeProgram  packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
   packetToSend.data(CONSTANTS, std::vector<unsigned short>((size_t) dataWords, mark));
   BreathOfLifeProgram  program      = sendingFromItsHostAddress(packetToSend.words());
-  hub.plug(bootServer.port());
-  hub.plug(first.port());
-  hub.plug(second.port());
-  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
-    first.cycle();
-    second.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.add(&bootServer);
+  stations.add(&first);
+  stations.add(&second);
+  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
-  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
-    first.cycle();
-    second.cycle();
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.run(BOOT_CYCLES);
   std::vector<unsigned short> fromFirst  = packetToSend.words();
   std::vector<unsigned short> fromSecond = packetToSend.words();
   fromFirst[0]                           = SIO_AC0_0_TO_7 | firstAddress;
@@ -439,43 +397,25 @@ public:
 
 static const size_t MAIN_MEMORY_WORDS = 0200000;
 
-static void cycleInTurns(AltoIIOnEthernet* first, AltoIIOnEthernet* second, bool firstTakesTheFirstTurn) {
-  if (firstTakesTheFirstTurn) {
-    first->cycle();
-    second->cycle();
-  } else {
-    second->cycle();
-    first->cycle();
-  }
-}
-
 static CableOutcome collideTakingTurns(bool firstTakesTheFirstTurn) {
   const unsigned short mark          = 0135246;
   const int            firstAddress  = 042;
   const int            secondAddress = 046;
   const int            dataWords     = 64;
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  EthernetHub          hub;
-  EthernetStationFake  bootServer(&hub);
-  AltoIIOnEthernet     first(&proms, &hub, firstAddress);
-  AltoIIOnEthernet     second(&proms, &hub, secondAddress);
+  EthernetStationFake  bootServer;
+  AltoIIOnEthernet     first(&proms, firstAddress);
+  AltoIIOnEthernet     second(&proms, secondAddress);
+  EthernetStations     stations;
   BreathOfLifeProgram  packetToSend = looping(TO_BOOT_FROM_HOST_2, mark);
   packetToSend.data(CONSTANTS, std::vector<unsigned short>((size_t) dataWords, mark));
   BreathOfLifeProgram  program      = sendingFromItsHostAddress(packetToSend.words());
-  hub.plug(bootServer.port());
-  hub.plug(first.port());
-  hub.plug(second.port());
-  for (int cycle = 0; cycle < RECEIVER_STARTED_CYCLES; cycle++) {
-    cycleInTurns(&first, &second, firstTakesTheFirstTurn);
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.add(&bootServer);
+  stations.add(firstTakesTheFirstTurn ? &first : &second);
+  stations.add(firstTakesTheFirstTurn ? &second : &first);
+  stations.run(RECEIVER_STARTED_CYCLES);
   bootServer.send(program.words());
-  for (int cycle = 0; cycle < BOOT_CYCLES; cycle++) {
-    cycleInTurns(&first, &second, firstTakesTheFirstTurn);
-    bootServer.cycle();
-    hub.cycle();
-  }
+  stations.run(BOOT_CYCLES);
   return CableOutcome(readMemory(first.memory(), 0, MAIN_MEMORY_WORDS), readMemory(second.memory(), 0, MAIN_MEMORY_WORDS), bootServer.received());
 }
 

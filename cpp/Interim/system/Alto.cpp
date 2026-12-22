@@ -43,7 +43,7 @@ void Alto::connectHostInterface(PacketEncapsulation* hostInterface) {
   _machine.connectHostInterface(hostInterface);
 }
 
-void Alto::connectTransceiver(EthernetTransceiver* transceiver) {
+void Alto::plugInto(EthernetTransceiver* transceiver) {
   _machine.connectTransceiver(transceiver);
 }
 
@@ -61,6 +61,10 @@ void Alto::loadPack(DiskUnit unit, DiskPack* pack) {
 
 void Alto::loadTridentPack(int drive, DiskPack* pack) {
   _machine.loadTridentPack(drive, pack);
+}
+
+void Alto::cycle() {
+  run(ONE_CYCLE);
 }
 
 void Alto::run(int cycles) {

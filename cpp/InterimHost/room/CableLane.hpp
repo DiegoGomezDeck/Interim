@@ -1,32 +1,23 @@
 #ifndef CableLane_hpp
 #define CableLane_hpp
 
-#include "ethernet/EthernetHub.hpp"
-#include "ethernet/EthernetHubPort.hpp"
+#include "ethernet/EthernetStations.hpp"
 #include "room/CycledMachine.hpp"
 #include "room/SteppedMachine.hpp"
 #include "session/MillisClock.hpp"
 #include "session/RealTimePacer.hpp"
 
-#include <memory>
 #include <vector>
 
 
 class CableLane : public SteppedMachine {
 private:
-  const std::vector<CycledMachine*>                   _machines;
-  MillisClock* const                                  _clock;
-  EthernetHub                                         _hub;
-  const std::vector<std::unique_ptr<EthernetHubPort>> _ports;
-  RealTimePacer                                       _pacer;
-
-  static std::vector<std::unique_ptr<EthernetHubPort>> portsOn(EthernetHub* hub, size_t count);
-
-  void plugInMachines();
+  const std::vector<CycledMachine*> _machines;
+  MillisClock* const                _clock;
+  EthernetStations                  _stations;
+  RealTimePacer                     _pacer;
 
   std::vector<CycledMachine*> runningMachines() const;
-
-  void runInTurns(const std::vector<CycledMachine*>& running, int cycles);
 
 public:
   CableLane(const std::vector<CycledMachine*>& machines, MillisClock* clock);

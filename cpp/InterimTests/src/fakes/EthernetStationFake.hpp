@@ -1,19 +1,19 @@
 #ifndef EthernetStationFake_hpp
 #define EthernetStationFake_hpp
 
-#include "ethernet/EthernetHub.hpp"
-#include "ethernet/EthernetHubPort.hpp"
+#include "ethernet/EthernetStation.hpp"
+#include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/EthernetTransceiverObserver.hpp"
 
 #include <stddef.h>
 #include <vector>
 
 
-class EthernetStationFake : public EthernetTransceiverObserver {
+class EthernetStationFake : public EthernetStation, public EthernetTransceiverObserver {
 private:
   static const int WORD_CYCLES = 32;
 
-  EthernetHubPort                          _port;
+  EthernetTransceiver*                     _transceiver;
   std::vector<unsigned short>              _sending;
   size_t                                   _nextWord;
   int                                      _cyclesToNextWord;
@@ -22,20 +22,24 @@ private:
   std::vector<std::vector<unsigned short>> _received;
 
 public:
-  explicit EthernetStationFake(EthernetHub* hub) :
-  _port(hub),
-  _sending(),
-  _nextWord(0),
-  _cyclesToNextWord(0),
-  _transmitting(false),
-  _incoming(),
-  _received()
+  EthernetStationFake() :
+    _transceiver(NULL),
+    _sending(),
+    _nextWord(0),
+    _cyclesToNextWord(0),
+    _transmitting(false),
+    _incoming(),
+    _received()
   {
-    _port.attach(this);
   }
 
-  EthernetHubPort* port() {
-    return &_port;
+  void plugInto(EthernetTransceiver* transceiver) override {
+    _transceiver = transceiver;
+    _transceiver->attach(this);
+  }
+
+  bool isHalted() const override {
+    return false;
   }
 
   void send(const std::vector<unsigned short>& words) {
@@ -47,8 +51,8 @@ public:
     _transmitting     = true;
   }
 
-  void cycle() {
-    if (!_transmitting || (_nextWord == 0 && _port.carrier())) {
+  void cycle() override {
+    if (!_transmitting || (_nextWord == 0 && _transceiver->carrier())) {
       return;
     }
     if (_cyclesToNextWord > 0) {
@@ -56,11 +60,11 @@ public:
       return;
     }
     if (_nextWord < _sending.size()) {
-      _port.transmit(_sending[_nextWord]);
+      _transceiver->transmit(_sending[_nextWord]);
       _nextWord++;
       _cyclesToNextWord = WORD_CYCLES - 1;
     } else {
-      _port.endTransmission();
+      _transceiver->endTransmission();
       _transmitting = false;
     }
   }

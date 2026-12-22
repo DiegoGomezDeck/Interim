@@ -12,6 +12,7 @@
 #include "disk/DiskUnit.hpp"
 #include "display/FrameBuffer.hpp"
 #include "dover/PageSink.hpp"
+#include "ethernet/EthernetStation.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "input/InputDevices.hpp"
@@ -26,8 +27,10 @@
 #include <string>
 
 
-class Alto {
+class Alto : public EthernetStation {
 private:
+  static const int ONE_CYCLE = 1;
+
   const MicroInstructionROM _microcode;
   const ConstantROM         _constants;
   const DispatchPROM        _dispatch;
@@ -54,7 +57,7 @@ public:
 
   void connectHostInterface(PacketEncapsulation* hostInterface);
 
-  void connectTransceiver(EthernetTransceiver* transceiver);
+  void plugInto(EthernetTransceiver* transceiver);
 
   void connectAudioSink(AudioSink* sink);
 
@@ -63,6 +66,8 @@ public:
   void loadPack(DiskUnit unit, DiskPack* pack);
 
   void loadTridentPack(int drive, DiskPack* pack);
+
+  void cycle();
 
   void run(int cycles);
 
