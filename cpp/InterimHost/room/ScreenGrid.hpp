@@ -14,6 +14,7 @@ private:
   const int      _screens;
   const PageSize _alto;
   const double   _gap;
+  const double   _caption;
   const int      _columns;
   const PageSize _screen;
 
@@ -31,16 +32,20 @@ private:
 
   double lengthOf(double screenLength, int count) const;
 
+  double captionedHeight() const;
+
   PageSize fittingIn(const PageSize& cell) const;
 
 public:
-  ScreenGrid(const PageRect& area, int screens, const PageSize& alto, double gap);
+  ScreenGrid(const PageRect& area, int screens, const PageSize& alto, double gap, double caption);
 
   int columns() const;
 
   int rows() const;
 
   PageRect frameOf(int screen) const;
+
+  PageRect captionOf(int screen) const;
 
   std::optional<int> screenAt(const PagePoint& point) const;
 

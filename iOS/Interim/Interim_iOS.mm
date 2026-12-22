@@ -8,6 +8,7 @@
 
 static const double   MILLIS_PER_SECOND      = 1000;
 static const double   SCREEN_GAP             = 8;
+static const double   SCREEN_CAPTION         = 0;
 static const int      LANE_FRAMES_PER_SECOND = 60;
 static const PageSize ALTO_SCREEN(606, 808);
 static const PageRect NO_PAGE(0, 0, 0, 0);
@@ -20,7 +21,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   _machines(machinesOf(promFolder, room, restricted, this, &_lock, &_log)),
   _focus(focusableMachines(), _audioOutput.sink()),
   _lockedFocus(&_focus, &_lock),
-  _view(&_lockedFocus, room.size(), NO_PAGE, ALTO_SCREEN, SCREEN_GAP),
+  _view(&_lockedFocus, room.size(), NO_PAGE, ALTO_SCREEN, SCREEN_GAP, SCREEN_CAPTION),
   _pointer(&_focus, &_lock),
   _input(&_focus, &_lock)
 {

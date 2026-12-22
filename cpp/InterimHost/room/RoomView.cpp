@@ -4,12 +4,13 @@
 #include "room/OverviewLayout.hpp"
 
 
-RoomView::RoomView(MachineFocus* focus, int machines, const PageRect& page, const PageSize& alto, double gap) :
+RoomView::RoomView(MachineFocus* focus, int machines, const PageRect& page, const PageSize& alto, double gap, double caption) :
   _focus(focus),
   _machines(machines),
   _page(page),
   _alto(alto),
   _gap(gap),
+  _caption(caption),
   _focused()
 {
   if (isRoomOfOne()) {
@@ -23,9 +24,9 @@ bool RoomView::isRoomOfOne() const {
 
 std::unique_ptr<RoomLayout> RoomView::layout() const {
   if (_focused.has_value()) {
-    return std::make_unique<FocusLayout>(_page, _machines, *_focused, _alto, _gap);
+    return std::make_unique<FocusLayout>(_page, _machines, *_focused, _alto, _gap, _caption);
   }
-  return std::make_unique<OverviewLayout>(_page, _machines, _alto, _gap);
+  return std::make_unique<OverviewLayout>(_page, _machines, _alto, _gap, _caption);
 }
 
 void RoomView::resize(const PageRect& page) {
@@ -34,6 +35,10 @@ void RoomView::resize(const PageRect& page) {
 
 PageRect RoomView::frameOf(int machine) const {
   return layout()->frameOf(machine);
+}
+
+PageRect RoomView::captionOf(int machine) const {
+  return layout()->captionOf(machine);
 }
 
 bool RoomView::tap(const PagePoint& point) {

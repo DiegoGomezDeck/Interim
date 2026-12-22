@@ -4,11 +4,12 @@
 #include <cmath>
 
 
-ScreenGrid::ScreenGrid(const PageRect& area, int screens, const PageSize& alto, double gap) :
+ScreenGrid::ScreenGrid(const PageRect& area, int screens, const PageSize& alto, double gap, double caption) :
   _area(area),
   _screens(screens),
   _alto(alto),
   _gap(gap),
+  _caption(caption),
   _columns(widestColumns()),
   _screen(screenIn(_columns))
 {
@@ -29,7 +30,7 @@ int ScreenGrid::rowsOf(int columns) const {
 }
 
 PageSize ScreenGrid::screenIn(int columns) const {
-  return fittingIn(PageSize(shareOf(_area.width(), columns), shareOf(_area.height(), rowsOf(columns))));
+  return fittingIn(PageSize(shareOf(_area.width(), columns), shareOf(_area.height(), rowsOf(columns)) - _caption));
 }
 
 double ScreenGrid::shareOf(double length, int parts) const {
@@ -48,13 +49,22 @@ PageRect ScreenGrid::frameOf(int screen) const {
   const int    row    = screen / _columns;
   const int    column = screen % _columns;
   const double left   = _area.minX() + centringMargin(_area.width(), lengthOf(_screen.width(), screensInRow(row)));
-  const double top    = _area.minY() + centringMargin(_area.height(), lengthOf(_screen.height(), rows()));
-  return PageRect(left + column * (_screen.width() + _gap), top + row * (_screen.height() + _gap), _screen.width(), _screen.height());
+  const double top    = _area.minY() + centringMargin(_area.height(), lengthOf(captionedHeight(), rows()));
+  return PageRect(left + column * (_screen.width() + _gap), top + row * (captionedHeight() + _gap), _screen.width(), _screen.height());
+}
+
+PageRect ScreenGrid::captionOf(int screen) const {
+  const PageRect frame = frameOf(screen);
+  return PageRect(frame.minX(), frame.maxY(), frame.width(), _caption);
+}
+
+double ScreenGrid::captionedHeight() const {
+  return _screen.height() + _caption;
 }
 
 std::optional<int> ScreenGrid::screenAt(const PagePoint& point) const {
   for (int screen = 0; screen < _screens; screen++) {
-    if (frameOf(screen).contains(point)) {
+    if (frameOf(screen).contains(point) || captionOf(screen).contains(point)) {
       return screen;
     }
   }

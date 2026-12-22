@@ -14,6 +14,8 @@ public:
 
   virtual PageRect frameOf(int machine) const = 0;
 
+  virtual PageRect captionOf(int machine) const = 0;
+
   virtual std::optional<int> machineAt(const PagePoint& point) const = 0;
 
 };

@@ -108,7 +108,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   as a room of one: they connect their audio output through a `RoomFocus` and their input devices ask it for the
   focused Alto's `input()` at each event; the iPad's `PointerMouse` moves the `RoomFocus`'s `pointer()`.
 - Room layout (`room/`, geometry): `RoomLayout` (interface) gives a host the frame of each Alto
-  of a room on its page and the Alto a tap or a click is on, none in a gap. `OverviewLayout` shows every Alto in a
+  of a room on its page, the caption under it, and the Alto a tap or a click is on, none in a gap. `OverviewLayout` shows every Alto in a
   `ScreenGrid` on the whole page; `FocusLayout` shows the focused Alto as big as the page allows and the others as
   thumbnails in a `ScreenGrid` in a strip, which `ThumbnailStrip` (Strategy) places: `RightThumbnailStrip`, a fifth of
   the width along the right of a page wider than tall, `BottomThumbnailStrip`, a fifth of the height along the bottom
@@ -116,7 +116,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   any number of screens in an area: it takes the columns, and the rows they need, that give the widest screens
   (fewer columns on a tie), keeps the Alto's proportions, rounds every size down to whole points, puts the screens
   gap apart from the top left in the room's order, centres the grid and a last row it does not fill (margins rounded
-  down too) and finds the screen under a point. How often a host redraws a thumbnail is the host's: both redraw
+  down too) and finds the screen under a point. It leaves a caption of the host's height under each screen
+  (`captionOf`, as wide as the screen, right under it; rows go screen, caption, gap), where the host shows the
+  label the room gives the Alto; a point on a caption is on its screen. A caption of 0 is none. How often a host redraws a thumbnail is the host's: both redraw
   every screen at each frame, so thumbnails are live.
 - Room view (`room/`): `RoomView` shows a room on a host's page, for the web's `room.html` and the iOS app's
   `RoomScreensView`: a room of two or more starts in the overview (`OverviewLayout`, none focused); a tap or a click

@@ -505,7 +505,7 @@ static Run greenRun() {
 
 - (RoomScreensView*)roomScreens {
   _roomFocus       = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_firstMachine, &_secondMachine }, &_speaker);
-  _roomView        = std::make_unique<RoomView>(_roomFocus.get(), 2, PageRect(0, 0, 0, 0), PageSize(606, 808), 8);
+  _roomView        = std::make_unique<RoomView>(_roomFocus.get(), 2, PageRect(0, 0, 0, 0), PageSize(606, 808), 8, 0);
   _otherScreenView = [[AltoScreenView alloc] initWithScreen:&_screen];
   return [[RoomScreensView alloc] initWithScreenViews:@[_screenView, _otherScreenView] view:_roomView.get()];
 }

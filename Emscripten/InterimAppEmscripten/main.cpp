@@ -43,6 +43,7 @@ using emscripten::val;
 static const char* const CANVAS_ID    = "altoScreen";
 static const int         RUN_ALTO     = 0;
 static const double      ROOM_GAP     = 8;
+static const double      ROOM_CAPTION = 0;
 static const int         NOT_FOCUSED  = -1;
 static const PageSize    ALTO_SCREEN(606, 808);
 
@@ -107,7 +108,7 @@ static std::string startRoom(const std::string& roomFile, const std::string& roo
   roomPage = nullptr;
   try {
     const Room room = roomOf(roomFile, roomText, emscripten::vecFromJSArray<std::string>(runFiles), emscripten::vecFromJSArray<std::string>(runTexts));
-    roomPage = std::make_unique<RoomPage_Emscripten>(room, PageRect(0, 0, width, height), ALTO_SCREEN, ROOM_GAP);
+    roomPage = std::make_unique<RoomPage_Emscripten>(room, PageRect(0, 0, width, height), ALTO_SCREEN, ROOM_GAP, ROOM_CAPTION);
   }
   catch (const std::exception& failure) {
     roomPage = nullptr;

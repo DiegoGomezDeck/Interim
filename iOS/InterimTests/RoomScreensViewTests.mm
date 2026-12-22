@@ -16,6 +16,7 @@
 
 static const PageSize ALTO_SCREEN(606, 808);
 static const double   SCREEN_GAP    = 8;
+static const double   NO_CAPTION    = 0;
 static const CGRect   IPAD_11_PAGE  = { { 0, 0 }, { 1194, 834 } };
 static const CGRect   FREE_OF_PANEL = { { 40, 0 }, { 1154, 600 } };
 static const CGFloat  ROUNDING      = 0.01;
@@ -52,7 +53,7 @@ static const CGFloat  ROUNDING      = 0.01;
 
 - (void)setUp {
   _focus             = std::make_unique<RoomFocus>(std::vector<FocusableMachine*>{ &_first, &_second }, &_speaker);
-  _roomView          = std::make_unique<RoomView>(_focus.get(), 2, PageRect(0, 0, 0, 0), ALTO_SCREEN, SCREEN_GAP);
+  _roomView          = std::make_unique<RoomView>(_focus.get(), 2, PageRect(0, 0, 0, 0), ALTO_SCREEN, SCREEN_GAP, NO_CAPTION);
   _firstScreen       = [[AltoScreenView alloc] initWithScreen:&_screen];
   _secondScreen      = [[AltoScreenView alloc] initWithScreen:&_screen];
   _recorder          = [[RoomScreensFocusRecorder alloc] init];

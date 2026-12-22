@@ -210,11 +210,12 @@ TEST_CASE("AntialiasedScaling shrinks the screen into all the height the keyboar
 }
 
 static const PageRect IPAD_11_LANDSCAPE_FREE(0, 0, 834, 814);
-static const double   ROOM_GAP = 8;
+static const double   ROOM_GAP   = 8;
+static const double   NO_CAPTION = 0;
 
 TEST_CASE("PixelPerfectScaling keeps the screen inside a thumbnail of a room too small for one pixel for each Alto point, as the right strip of an 11-inch iPad in landscape, by fitting it smoothly") {
   const PixelPerfectScaling scaling;
-  const PageRect            thumbnail = FocusLayout(IPAD_11_LANDSCAPE_FREE, 3, 0, ALTO, ROOM_GAP).frameOf(1);
+  const PageRect            thumbnail = FocusLayout(IPAD_11_LANDSCAPE_FREE, 3, 0, ALTO, ROOM_GAP, NO_CAPTION).frameOf(1);
   const PageRect            screen    = scaling.screenInView(thumbnail, ALTO, PIXELS_PER_POINT);
   CHECK(thumbnail == PageRect(668, 182, 166, 221));
   CHECK(screen.minX() >= thumbnail.minX());

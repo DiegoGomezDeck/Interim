@@ -18,6 +18,7 @@ private:
   PageRect            _page;
   const PageSize      _alto;
   const double        _gap;
+  const double        _caption;
   std::optional<int>  _focused;
 
   bool isRoomOfOne() const;
@@ -25,7 +26,7 @@ private:
   std::unique_ptr<RoomLayout> layout() const;
 
 public:
-  RoomView(MachineFocus* focus, int machines, const PageRect& page, const PageSize& alto, double gap);
+  RoomView(MachineFocus* focus, int machines, const PageRect& page, const PageSize& alto, double gap, double caption);
 
   RoomView(const RoomView&) = delete;
 
@@ -34,6 +35,8 @@ public:
   void resize(const PageRect& page);
 
   PageRect frameOf(int machine) const;
+
+  PageRect captionOf(int machine) const;
 
   bool tap(const PagePoint& point);
 

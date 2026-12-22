@@ -5,8 +5,9 @@
 
 
 static const PageSize       ALTO(606, 808);
-static const double         GAP = 8;
-static const OverviewLayout THREE_ON_IPAD_11_LANDSCAPE(PageRect(0, 0, 1194, 834), 3, ALTO, GAP);
+static const double         GAP        = 8;
+static const double         NO_CAPTION = 0;
+static const OverviewLayout THREE_ON_IPAD_11_LANDSCAPE(PageRect(0, 0, 1194, 834), 3, ALTO, GAP, NO_CAPTION);
 
 TEST_CASE("OverviewLayout shows every Alto of the room, in a grid on the whole page, the first at the top left") {
   CHECK(THREE_ON_IPAD_11_LANDSCAPE.frameOf(0) == PageRect(1, 156, 392, 522));

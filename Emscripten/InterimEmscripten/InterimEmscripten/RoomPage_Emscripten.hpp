@@ -22,7 +22,7 @@ private:
   RoomView                    _view;
 
 public:
-  RoomPage_Emscripten(const Room& room, const PageRect& page, const PageSize& alto, double gap);
+  RoomPage_Emscripten(const Room& room, const PageRect& page, const PageSize& alto, double gap, double caption);
 
   RoomPage_Emscripten(const RoomPage_Emscripten&) = delete;
 

@@ -5,11 +5,11 @@ using emscripten::val;
 
 static const int NOT_FOCUSED = -1;
 
-RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageRect& page, const PageSize& alto, double gap) :
+RoomPage_Emscripten::RoomPage_Emscripten(const Room& room, const PageRect& page, const PageSize& alto, double gap, double caption) :
   _machines(room.size()),
   _lanes(room.lanes()),
   _audioOutput(),
-  _view(this, room.size(), page, alto, gap)
+  _view(this, room.size(), page, alto, gap, caption)
 {
 }
 
