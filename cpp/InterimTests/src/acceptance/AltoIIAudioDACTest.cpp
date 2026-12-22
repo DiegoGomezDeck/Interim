@@ -2,17 +2,12 @@
 
 #include "acceptance/AltoIIDisks.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
-#include "audio/AudioDAC.hpp"
-#include "cpu/ConstantROM.hpp"
-#include "cpu/DispatchPROM.hpp"
-#include "cpu/MicroInstructionROM.hpp"
-#include "cpu/OneKRAMConfiguration.hpp"
+#include "acceptance/AltoSystemRig.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "files/DiskPackFile.hpp"
-#include "files/ROMFolderPROMs.hpp"
-#include "input/InputDevices.hpp"
-#include "memory/XMMainMemory.hpp"
+#include "memory/MainMemory.hpp"
+#include "microcode/Task.hpp"
 #include "progress/CycleProgress.hpp"
 #include "progress/SteadyClock.hpp"
 #include "system/AltoHardware.hpp"
@@ -27,8 +22,7 @@
 
 TEST_SUITE_BEGIN("acceptance");
 
-static const AltoIIXMSystem       ALTO_II_XM;
-static const OneKRAMConfiguration ONE_K_RAM;
+static const AltoIIXMSystem ALTO_II_XM;
 
 static const bool           WITHOUT_XMSMALL   = !AltoIIPROMs::present() || !AltoIIDisks::present("xmsmall.dsk");
 static const int            PC                = 6;
@@ -88,40 +82,33 @@ static void startSawtooth(AltoHardware& alto, CycleProgress& progress, const Aud
   }
 }
 
-static void storeSawtooth(XMMainMemory& memory) {
+static void storeSawtooth(MainMemory* memory) {
   for (int word = 0; word < SAWTOOTH_WORDS; word++) {
-    memory.write(SAWTOOTH + word, SAWTOOTH_PROGRAM[word]);
+    memory->write(SAWTOOTH + word, SAWTOOTH_PROGRAM[word], Task::EMULATOR, false);
   }
 }
 
 TEST_CASE("Alto II stores a Nova sawtooth to the Digital-Analog Converter at 177776B once xmsmall.dsk has booted and the emulator takes the program's address into PC: within 1000000 microcycles the AudioSink hears the program's 1024 samples in the order it stores them, each stamped with a cycle later than the one before, from the cycle the program starts, and the program counts its samples down to 0" * doctest::skip(WITHOUT_XMSMALL)) {
-  const int                 bootCycles  = 65000000;
-  const int                 soundCycles = 1000000;
-  const int                 totalCycles = bootCycles + soundCycles;
-  const ROMFolderPROMs      proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
-  const MicroInstructionROM rom(&proms);
-  const ConstantROM         constants(&proms);
-  const DispatchPROM        dispatch(&proms, &ALTO_II_XM.dispatchPROMChip());
-  DiskPackFile              pack(AltoIIDisks::path("xmsmall.dsk"));
-  InputDevices              devices;
-  AudioSinkSpy              sink;
-  AudioDAC                  dac(&devices);
-  XMMainMemory              mainMemory(&dac);
-  AltoHardware              alto(&rom, &constants, &mainMemory, &ALTO_II_XM.systemType(), &ONE_K_RAM, &dispatch, AltoHardware::DEFAULT_HOST_ADDRESS);
-  SteadyClock               clock;
-  CycleProgress             progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);
+  const int     bootCycles  = 65000000;
+  const int     soundCycles = 1000000;
+  const int     totalCycles = bootCycles + soundCycles;
+  DiskPackFile  pack(AltoIIDisks::path("xmsmall.dsk"));
+  AudioSinkSpy  sink;
+  AltoSystemRig rig(&ALTO_II_XM);
+  AltoHardware& alto        = *rig.machine();
+  SteadyClock   clock;
+  CycleProgress progress(std::cout, clock, totalCycles, CycleProgress::TEN_MILLION);
   alto.loadPack(DiskUnit::DP0, &pack);
-  alto.connectMouse(devices.mouse());
-  dac.connect(&sink, alto.clock());
+  rig.dac()->connect(&sink, alto.clock());
   run(alto, progress, bootCycles);
-  storeSawtooth(mainMemory);
+  storeSawtooth(rig.mainMemory());
   startSawtooth(alto, progress, sink);
   run(alto, progress, soundCycles);
   CHECK(sink.samples() == sawtooth());
   REQUIRE(sink.cycles().size() == SAMPLES);
   CHECK(sink.cycles().front() >= bootCycles);
   CHECK(std::adjacent_find(sink.cycles().begin(), sink.cycles().end(), std::greater_equal<long long>()) == sink.cycles().end());
-  CHECK(mainMemory.read(SAMPLES_LEFT) == 0);
+  CHECK(rig.mainMemory()->read(SAMPLES_LEFT, Task::EMULATOR, false) == 0);
 }
 
 TEST_SUITE_END();
