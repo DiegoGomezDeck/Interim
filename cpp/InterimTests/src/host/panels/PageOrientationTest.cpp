@@ -48,12 +48,12 @@ TEST_CASE("PageOrientation pins the right panel beside the screen on a page wide
   CHECK(panels.freeIn(IPAD_11_WIDE) == PageRect(0, 0, 834, 834));
 }
 
-TEST_CASE("PageOrientation leaves the antialiased screen as tall as an 11-inch iPad in landscape, in its proportions, left of the right panel") {
+TEST_CASE("PageOrientation leaves the antialiased screen of an 11-inch iPad in landscape left of the right panel, centred at two pixels for each Alto point, as the page's height is less than a tenth above them") {
   const PageRect screen = AntialiasedScaling().screenIn(IPAD_11_WIDE, arrangedFor(IPAD_11_WIDE).freeIn(IPAD_11_WIDE), PageSize(ALTO_WIDTH, ALTO_HEIGHT), PIXELS_PER_POINT);
-  CHECK(screen.minX() == 104);
-  CHECK(screen.minY() == 0);
-  CHECK(screen.width() == doctest::Approx(ALTO_WIDTH * 834 / ALTO_HEIGHT));
-  CHECK(screen.height() == 834);
+  CHECK(screen.minX() == 114);
+  CHECK(screen.minY() == 13);
+  CHECK(screen.width() == doctest::Approx(ALTO_WIDTH));
+  CHECK(screen.height() == doctest::Approx(ALTO_HEIGHT));
   CHECK(screen.maxX() <= 834);
 }
 

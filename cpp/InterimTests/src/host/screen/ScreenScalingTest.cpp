@@ -8,9 +8,10 @@
 #include <cmath>
 
 
-static const double ALTO_WIDTH       = 606;
-static const double ALTO_HEIGHT      = 808;
-static const double PIXELS_PER_POINT = 2;
+static const double ALTO_WIDTH              = 606;
+static const double ALTO_HEIGHT             = 808;
+static const double PIXELS_PER_POINT        = 2;
+static const double IPHONE_PIXELS_PER_POINT = 3;
 
 TEST_CASE("PixelPerfectScaling takes the most whole pixels for each Alto point that fit") {
   const PixelPerfectScaling scaling;
@@ -41,6 +42,25 @@ TEST_CASE("AntialiasedScaling needs no smoothing when its fill takes whole pixel
   CHECK_FALSE(scaling.isSmooth(1, PIXELS_PER_POINT));
   CHECK_FALSE(scaling.isSmooth(1.5, PIXELS_PER_POINT));
   CHECK_FALSE(scaling.isSmooth(2.0 / 3, 3));
+}
+
+TEST_CASE("AntialiasedScaling takes the whole pixels for each Alto point its fill is less than a tenth above, so the Alto's stippled grays keep their pattern") {
+  const AntialiasedScaling scaling;
+  const double             justAbove2Pixels = 814 / ALTO_HEIGHT;
+  const double             justAbove1Pixel  = 1.05 / PIXELS_PER_POINT;
+  CHECK(scaling.pointsPerAltoPoint(justAbove2Pixels, PIXELS_PER_POINT) == doctest::Approx(1));
+  CHECK_FALSE(scaling.isSmooth(justAbove2Pixels, PIXELS_PER_POINT));
+  CHECK(scaling.pointsPerAltoPoint(justAbove1Pixel, PIXELS_PER_POINT) == doctest::Approx(0.5));
+  CHECK(scaling.pointsPerAltoPoint(3.2 / IPHONE_PIXELS_PER_POINT, IPHONE_PIXELS_PER_POINT) == doctest::Approx(1));
+}
+
+TEST_CASE("AntialiasedScaling fills smoothly from a tenth above whole pixels for each Alto point, and below one pixel") {
+  const AntialiasedScaling scaling;
+  const double             aTenthAbove2Pixels = 2.2 / PIXELS_PER_POINT;
+  const double             belowOnePixel      = 0.95 / PIXELS_PER_POINT;
+  CHECK(scaling.pointsPerAltoPoint(aTenthAbove2Pixels, PIXELS_PER_POINT) == doctest::Approx(aTenthAbove2Pixels));
+  CHECK(scaling.isSmooth(aTenthAbove2Pixels, PIXELS_PER_POINT));
+  CHECK(scaling.pointsPerAltoPoint(belowOnePixel, PIXELS_PER_POINT) == doctest::Approx(belowOnePixel));
 }
 
 static const PageSize ALTO(ALTO_WIDTH, ALTO_HEIGHT);
@@ -81,14 +101,20 @@ TEST_CASE("PixelPerfectScaling moves the screen by whole pixels only, so its poi
 }
 
 static const PageRect IPAD_11_LANDSCAPE(0, 0, 1194, 834);
+static const PageRect IPAD_13_LANDSCAPE(0, 0, 1376, 1032);
 
 TEST_CASE("ScreenScaling tells where the antialiased screen is in its view, in its proportions, centred across on whole pixels") {
   const AntialiasedScaling scaling;
-  const PageRect           screen = scaling.screenIn(IPAD_11_LANDSCAPE, IPAD_11_LANDSCAPE, ALTO, PIXELS_PER_POINT);
-  CHECK(screen.minX() == doctest::Approx(284));
+  const PageRect           screen = scaling.screenIn(IPAD_13_LANDSCAPE, IPAD_13_LANDSCAPE, ALTO, PIXELS_PER_POINT);
+  CHECK(screen.minX() == doctest::Approx(301));
   CHECK(screen.minY() == doctest::Approx(0));
-  CHECK(screen.width() == doctest::Approx(606 * 834 / ALTO_HEIGHT));
-  CHECK(screen.height() == doctest::Approx(834));
+  CHECK(screen.width() == doctest::Approx(606 * 1032 / ALTO_HEIGHT));
+  CHECK(screen.height() == doctest::Approx(1032));
+}
+
+TEST_CASE("ScreenScaling centres the antialiased screen of an 11-inch iPad in landscape, 3 per cent above two pixels for each Alto point, at two pixels on whole pixels") {
+  const AntialiasedScaling scaling;
+  CHECK(scaling.screenIn(IPAD_11_LANDSCAPE, IPAD_11_LANDSCAPE, ALTO, PIXELS_PER_POINT) == PageRect(294, 13, 606, 808));
 }
 
 TEST_CASE("ScreenScaling tells where the pixel perfect screen is in the page, the size of its whole pixels, in the middle") {
@@ -125,7 +151,6 @@ TEST_CASE("AntialiasedScaling fits the screen to the 534 points the keyboard and
 }
 
 static const PageRect IPHONE_15_PAGE(0, 59, 393, 759);
-static const double   IPHONE_PIXELS_PER_POINT = 3;
 
 TEST_CASE("AntialiasedScaling centres the screen in the page an iPhone 15 leaves below its Dynamic Island in portrait, and moves it up into what the keyboard leaves free") {
   const AntialiasedScaling scaling;

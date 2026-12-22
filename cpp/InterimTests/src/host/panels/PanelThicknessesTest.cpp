@@ -45,7 +45,7 @@ TEST_CASE("PanelThicknesses narrows the panels of an iPhone 15 by its width") {
   CHECK(thicknesses.rightPanel() == doctest::Approx(353.7));
 }
 
-TEST_CASE("PanelThicknesses leaves the antialiased screen of an iPhone SE most of the page's width with the keyboard open") {
+TEST_CASE("PanelThicknesses leaves the antialiased screen of an iPhone SE most of the page's width with the keyboard open, at one pixel for each Alto point, as the fill is less than a tenth above it") {
   const PanelThicknesses   thicknesses(IPHONE_SE);
   const PageRect           page(0, 0, IPHONE_SE.width(), IPHONE_SE.height());
   const AntialiasedScaling scaling;
@@ -53,6 +53,6 @@ TEST_CASE("PanelThicknesses leaves the antialiased screen of an iPhone SE most o
   panels.add(Edge::BOTTOM, thicknesses.keyboardPanel());
   panels.open(Edge::BOTTOM);
   const PageRect screen = scaling.screenIn(page, panels.freeIn(page), PageSize(606, 808), 2);
-  CHECK(screen.width() == doctest::Approx(331.5));
-  CHECK(screen.height() == doctest::Approx(442));
+  CHECK(screen.width() == doctest::Approx(303));
+  CHECK(screen.height() == doctest::Approx(404));
 }

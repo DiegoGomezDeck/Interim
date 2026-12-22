@@ -9,16 +9,17 @@
 #include <memory>
 #include <vector>
 
-static const CGFloat        ALTO_WIDTH       = 606;
-static const CGFloat        ALTO_HEIGHT      = 808;
-static const CGFloat        ALTO_POINT_ROOM  = 834 / ALTO_WIDTH;
-static const CGFloat        HALF_POINT       = 0.5;
-static const CGRect         IPAD_11_PAGE     = { { 0, 0 }, { 834, 1134 } };
-static const CGRect         IPAD_11_PRO_PAGE = { { 0, 0 }, { 834, 1194 } };
-static const unsigned char  BLACK            = 0;
-static const unsigned char  WHITE            = 255;
-static const unsigned short ALTERNATE_POINTS = 0125252;
-static const NSTimeInterval SLIDE_SECONDS    = 0.25;
+static const CGFloat        ALTO_WIDTH          = 606;
+static const CGFloat        ALTO_HEIGHT         = 808;
+static const CGFloat        ALTO_POINT_ROOM     = 834 / ALTO_WIDTH;
+static const CGFloat        HALF_POINT          = 0.5;
+static const CGRect         IPAD_11_PAGE        = { { 0, 0 }, { 834, 1134 } };
+static const CGRect         IPAD_11_PRO_PAGE    = { { 0, 0 }, { 834, 1194 } };
+static const CGRect         JUST_ABOVE_THE_ALTO = { { 0, 0 }, { 634, 1134 } };
+static const unsigned char  BLACK               = 0;
+static const unsigned char  WHITE               = 255;
+static const unsigned short ALTERNATE_POINTS    = 0125252;
+static const NSTimeInterval SLIDE_SECONDS       = 0.25;
 
 @interface AltoScreenViewTests : XCTestCase
 @end
@@ -78,6 +79,18 @@ static const NSTimeInterval SLIDE_SECONDS    = 0.25;
   [_view showAntialiased];
   [_view layoutIfNeeded];
   [self checkScreenFrameIs:CGRectMake(0, 11, 834, 1112)];
+}
+
+- (void)testShowsEachAltoPointAsWholePixelsCentredWhenItsFillIsLessThanATenthAboveThem {
+  _view.frame = JUST_ABOVE_THE_ALTO;
+  [_view layoutIfNeeded];
+  [self checkScreenFrameIs:CGRectMake(14, 163, ALTO_WIDTH, ALTO_HEIGHT)];
+  XCTAssertFalse(_view.screenLayer.shouldRasterize);
+}
+
+- (void)testDrawsOnlyBlackAndWhitePixelsWhenItsFillIsLessThanATenthAboveWholePixels {
+  _view.frame = JUST_ABOVE_THE_ALTO;
+  XCTAssertEqual([self grayPixelsOnTheDisplay:@"whole-pixel-fill"], 0);
 }
 
 - (void)testDrawsOnlyBlackAndWhitePixelsWhenPixelPerfect {
