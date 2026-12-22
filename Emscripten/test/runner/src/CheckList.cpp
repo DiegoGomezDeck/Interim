@@ -1,5 +1,7 @@
 #include "CheckList.hpp"
 
+#include <utility>
+
 
 Check* CheckList::add(const FunctionCheck::Run& run) {
   _checks.push_back(std::make_unique<FunctionCheck>(run));
@@ -12,4 +14,11 @@ std::vector<Check*> CheckList::all() const {
     checks.push_back(check.get());
   }
   return checks;
+}
+
+void CheckList::take(CheckList&& other) {
+  for (auto& check : other._checks) {
+    _checks.push_back(std::move(check));
+  }
+  other._checks.clear();
 }

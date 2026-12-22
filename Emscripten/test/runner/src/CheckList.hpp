@@ -15,6 +15,8 @@ private:
 public:
   Check* add(const FunctionCheck::Run& run);
 
+  void take(CheckList&& other);
+
   std::vector<Check*> all() const;
 
 };
