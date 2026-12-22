@@ -53,15 +53,6 @@ Page::FileChooser ComputerChecks::openARunFromMyComputer(const App& app, const s
   return app.page().chooseFile("#altoOpenRun", file);
 }
 
-void ComputerChecks::chooseFromMyComputer(const App& app, int unit, const std::string& file) {
-  app.page().evaluate("() => document.exitPointerLock()");
-  app.page().chooseFile("#altoChoose" + std::to_string(unit), file);
-}
-
-void ComputerChecks::waitForTheStatusIncluding(const App& app, const std::string& text) {
-  app.page().waitedForFunction("text => document.getElementById('altoStatus').textContent.includes(text)", JSON(text), App::STATUS_TIMEOUT_MILLIS);
-}
-
 JSON ComputerChecks::pageColorAroundTheAltoOf(const App& app, const JSON& run) {
   const TemporaryFolder folder;
   const std::string     name = run["name"].asString();
@@ -118,7 +109,7 @@ void ComputerChecks::testAppSaysWhatIsWrongWithARunFromTheUsersComputer(Report& 
   const std::string       file    = folder.write("two-k.json", R"json({"name":"Two K","controlRAM":"2K","drive0":"contralto2/Disks/xmsmall.dsk","drive1":null})json");
   const Page::FileChooser chooser = openARunFromMyComputer(app, file);
   report.check("app: Open run… opens a file chooser for one .json", !chooser.multiple && chooser.accept == ".json", chooser.accept);
-  waitForTheStatusIncluding(app, "two-k.json");
+  app.waitForTheStatusIncluding("two-k.json");
   const std::string status = app.page().textContent("#altoStatus");
   report.check("app: says what is wrong with a run opened from the computer", status == "Not started: the run two-k.json says controlRAM \"2K\": it is \"1K\" or \"3K\"", JSON(status).stringify());
   app.checkNoPageErrors(report);
@@ -129,7 +120,7 @@ void ComputerChecks::testAppSaysWhatIsWrongWithTheHostAddressOfARun(Report& repo
   app.statusOnceSettled();
   const TemporaryFolder folder;
   openARunFromMyComputer(app, folder.write("broadcast.json", R"json({"name":"Broadcast","hostAddress":"0","drive0":null})json"));
-  waitForTheStatusIncluding(app, "broadcast.json");
+  app.waitForTheStatusIncluding("broadcast.json");
   const std::string status = app.page().textContent("#altoStatus");
   report.check("app: refuses a hostAddress the Ethernet keeps for broadcast, as RunJSON does, saying it is an octal address from 1 to 375",
                status == "Not started: the run broadcast.json says hostAddress \"0\": it is the Alto's Ethernet host address in octal, \"1\" to \"375\"", JSON(status).stringify());
@@ -153,10 +144,10 @@ void ComputerChecks::testAppRefusesARunOnTheUDPCable(Report& report) const {
   const std::string     cabled = folder.write("cabled.json", R"json({"name":"Cabled","ethernet":"udp","drive0":null})json");
   const std::string     tcp    = folder.write("tcp.json", R"json({"name":"TCP","ethernet":"tcp","drive0":null})json");
   openARunFromMyComputer(app, cabled);
-  waitForTheStatusIncluding(app, "cabled.json");
+  app.waitForTheStatusIncluding("cabled.json");
   const std::string cabledStatus = app.page().textContent("#altoStatus");
   openARunFromMyComputer(app, tcp);
-  waitForTheStatusIncluding(app, "tcp.json");
+  app.waitForTheStatusIncluding("tcp.json");
   const std::string tcpStatus = app.page().textContent("#altoStatus");
   report.check("app: refuses a run whose Alto is plugged into the UDP cable, saying a browser has no UDP",
                cabledStatus == "Not started: the run cabled.json says ethernet \"udp\": a browser has no UDP, so the web cannot plug its Alto into the UDP cable", JSON(cabledStatus).stringify());
@@ -188,19 +179,19 @@ void ComputerChecks::testAppResetsTheAltoWhenADriveChanges(Report& report) const
   }
   const std::string games = _resources.file(Resources::GAMES);
   const App         app(_tests, App::XMSMALL_RUN, {}, App::recordingCompiledFunctions({ { App::RECORD_AUDIO_CONTEXTS, JSON() } }));
-  app.page().waitedForFunction("cycles => Module.altoCycles() > cycles", JSON(RESET_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  app.page().waitedForFunction("cycles => Module.altoCycles() > cycles", JSON(App::RESET_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   const JSON        before    = app.page().evaluate("() => Module.altoCycles()");
   const std::string dp1Before = app.page().textContent("#dp1Place");
-  chooseFromMyComputer(app, 1, games);
-  waitForTheStatusIncluding(app, "Drive 1: games.dsk");
+  app.chooseFromMyComputer(1, games);
+  app.waitForTheStatusIncluding("Drive 1: games.dsk");
   const std::string status = app.page().textContent("#altoStatus");
   const JSON        after  = app.page().evaluate("() => Module.altoCycles()");
   JSON              cycled = JSON::object({ { "status", status } });
   cycled.set("before", before);
   cycled.set("after", after);
   report.check("app: choosing games.dsk from the computer in drive 1 resets the Alto with xmsmall.dsk in drive 0 and games.dsk in drive 1: it runs again from cycle 0",
-               status == "Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer." && before.asNumber() > RESET_CYCLE && after.asNumber() < before.asNumber(), cycled.stringify());
-  chooseFromMyComputer(app, 0, games);
+               status == "Running. Drive 0: contralto2/Disks/xmsmall.dsk. Drive 1: games.dsk (from your computer). The URL cannot hold a pack from your computer." && before.asNumber() > App::RESET_CYCLE && after.asNumber() < before.asNumber(), cycled.stringify());
+  app.chooseFromMyComputer(0, games);
   const bool executive = app.page().waitedForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   const JSON reset     = app.page().evaluate("() => ({ status: document.getElementById('altoStatus').textContent, halt: window.interimHalt === undefined ? null : window.interimHalt })");
   report.check("app: choosing games.dsk in drive 0 too resets the Alto again and runs games.dsk past cycle " + std::to_string(App::EXECUTIVE_CYCLE) + " with no halt",
@@ -230,7 +221,7 @@ void ComputerChecks::testAppBootsAPackFromTheUsersComputer(Report& report) const
   app.statusOnceSettled();
   const Page::FileChooser chooser = app.page().chooseFile("#altoChoose0", _resources.file(Resources::GAMES));
   report.check("app: From my computer… opens a file chooser for one .dsk", !chooser.multiple && chooser.accept == ".dsk", chooser.accept);
-  waitForTheStatusIncluding(app, "from your computer");
+  app.waitForTheStatusIncluding("from your computer");
   const std::string status = app.page().textContent("#altoStatus");
   report.check("app: boots the pack chosen from the computer and says the URL cannot hold it", status == "Running. Drive 0: games.dsk (from your computer). Drive 1: none. The URL cannot hold a pack from your computer.", JSON(status).stringify());
   const JSON drives = app.page().evaluate(App::DRIVES);
@@ -267,8 +258,8 @@ void ComputerChecks::testAppDownloadsThePackOfADrive(Report& report) const {
   const bool served     = packText(original).find(COMMAND_LINE) != std::string::npos;
   report.check("app: the downloaded pack holds what the Alto wrote into it: the command line the Executive wrote into Com.cm, which the served pack does not hold",
                downloaded && !served, JSON::object({ { "downloaded", downloaded }, { "served", served } }).stringify());
-  chooseFromMyComputer(app, 0, pack.file);
-  waitForTheStatusIncluding(app, "from your computer");
+  app.chooseFromMyComputer(0, pack.file);
+  app.waitForTheStatusIncluding("from your computer");
   const bool           rebooted = app.runsPastTheExecutive();
   const Page::Download again    = downloadedPack(app, 0);
   const bool           holds    = packText(again.bytes).find(COMMAND_LINE) != std::string::npos;
@@ -294,13 +285,13 @@ void ComputerChecks::testAppDownloadsAScreenshotNamedAfterTheRun(Report& report)
                  shot.name == "xmsmall.png" && shot.size == "606x808", JSON::object({ { "name", shot.name }, { "size", shot.size } }).stringify());
     report.check("app: the screenshot holds the screen: the black points of its banner rows are those of the canvas at the moment the PNG is taken from it", png > 0 && canvas == JSON(png), banner.stringify());
     openARunFromMyComputer(app, _tests.build().app("runs/games.json"));
-    waitForTheStatusIncluding(app, "a run from your computer");
+    app.waitForTheStatusIncluding("a run from your computer");
     const Screenshot local = downloadedScreenshot(app);
     report.check("app: the screenshot of a run opened from the computer is named after its file, games.png", local.name == "games.png" && local.size == "606x808", JSON::object({ { "name", local.name }, { "size", local.size } }).stringify());
     app.checkNoPageErrors(report);
   }
   const App noRun(_tests, "");
-  chooseFromMyComputer(noRun, 0, _resources.file(Resources::XMSMALL));
+  noRun.chooseFromMyComputer(0, _resources.file(Resources::XMSMALL));
   noRun.page().waitedForFunction("() => document.getElementById('altoStatus').textContent.startsWith('Running')", JSON(), App::STATUS_TIMEOUT_MILLIS);
   const Screenshot unnamed = downloadedScreenshot(noRun);
   report.check("app: the screenshot with no run is alto.png", unnamed.name == "alto.png" && unnamed.size == "606x808", JSON::object({ { "name", unnamed.name }, { "size", unnamed.size } }).stringify());
@@ -312,10 +303,10 @@ void ComputerChecks::testAppOpensARunFromTheUsersComputer(Report& report) const 
     return;
   }
   const App app(_tests);
-  app.page().waitedForFunction("cycles => Module.altoCycles() > cycles", JSON(RESET_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
+  app.page().waitedForFunction("cycles => Module.altoCycles() > cycles", JSON(App::RESET_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
   const JSON before = app.page().evaluate("() => Module.altoCycles()");
   openARunFromMyComputer(app, _tests.build().app("runs/games.json"));
-  waitForTheStatusIncluding(app, "a run from your computer");
+  app.waitForTheStatusIncluding("a run from your computer");
   const JSON opened = app.page().evaluate("() => ({ status: document.getElementById('altoStatus').textContent, run: document.getElementById('altoRun').textContent, cycles: Module.altoCycles() })");
   JSON       shown  = JSON::object({ { "before", before } });
   shown.set("opened", opened);

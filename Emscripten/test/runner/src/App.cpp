@@ -70,6 +70,15 @@ JSON App::scrolledAndFocused() const {
   return _page->evaluate("() => ({ scrollY: Math.round(window.scrollY), focused: document.activeElement.id })");
 }
 
+void App::waitForTheStatusIncluding(const std::string& text) const {
+  _page->waitedForFunction("text => document.getElementById('altoStatus').textContent.includes(text)", JSON(text), STATUS_TIMEOUT_MILLIS);
+}
+
+void App::chooseFromMyComputer(int unit, const std::string& file) const {
+  _page->evaluate("() => document.exitPointerLock()");
+  _page->chooseFile("#altoChoose" + std::to_string(unit), file);
+}
+
 int App::inkOnTheScreen() const {
   const double height = _page->boundingBox("#altoScreen")["height"].asNumber();
   return blackPointsOfThePNG(_page->screenshotOf("#altoScreen"), { SCREEN_CORNER_ROWS, static_cast<int>(height) - SCREEN_CORNER_ROWS });

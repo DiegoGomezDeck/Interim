@@ -33,6 +33,7 @@ public:
   static const std::string DRIVES;
   static const Rows        BANNER;
   static const Rows        ABOVE_PROMPT;
+  static const long long   RESET_CYCLE              = 5000000;
   static const long long   EXECUTIVE_CYCLE          = 60000000;
   static const int         EXECUTIVE_TIMEOUT_MILLIS = 180000;
   static const int         STATUS_TIMEOUT_MILLIS    = 5000;
@@ -60,6 +61,10 @@ public:
   JSON shownMouseHelp() const;
 
   JSON scrolledAndFocused() const;
+
+  void waitForTheStatusIncluding(const std::string& text) const;
+
+  void chooseFromMyComputer(int unit, const std::string& file) const;
 
   int inkOnTheScreen() const;
 

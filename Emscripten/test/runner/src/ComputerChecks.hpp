@@ -27,7 +27,6 @@ private:
   static const std::string              DOWNLOAD_BUTTONS;
   static const std::string              RECORD_THE_BANNER_WHEN_A_SCREENSHOT_IS_TAKEN;
   static const std::string              PNG_SIGNATURE;
-  static const long long                RESET_CYCLE = 5000000;
 
   const BrowserTests& _tests;
   const Resources     _resources;
@@ -54,8 +53,6 @@ private:
 
   static Page::FileChooser openARunFromMyComputer(const App& app, const std::string& file);
 
-  static void chooseFromMyComputer(const App& app, int unit, const std::string& file);
-
   static JSON pageColorAroundTheAltoOf(const App& app, const JSON& run);
 
   static JSON runStarted(const App& app, const JSON& run);
@@ -67,8 +64,6 @@ private:
   static std::string pngSize(const std::string& bytes);
 
   static std::string packText(const std::string& bytes);
-
-  static void waitForTheStatusIncluding(const App& app, const std::string& text);
 
 public:
   explicit ComputerChecks(const BrowserTests& tests);
