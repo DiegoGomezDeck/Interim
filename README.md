@@ -81,7 +81,7 @@ them run at once; a click or a tap on one gives it the keyboard, the mouse and t
 | `network-chat` | Two Altos in conversation with Chat | yes |
 | `network-teleswat` | Swat, the debugger, on one Alto debugs the other | yes |
 | `network-print` | An Alto sends a memo to the print server, whose Dover prints it | yes |
-| `network-mail` | Alan writes to Adele with Laurel, through an IFS file server (needs `./build-ivy-pack.sh`) | yes |
+| `network-mail` | Alan writes to Adele with Laurel, through an IFS file server. Make its disk first, once: `./fetch-resources.sh` and then `./build-ivy-pack.sh` | yes |
 | `network-smalltalk-ftp` | Smalltalk-76 fetches a picture from another Alto and shows it | yes |
 
 ## Emulated hardware
@@ -203,7 +203,8 @@ Tests that need the ROMs or disks are skipped, with a message, when `resources/`
   runs on another machine. Give each Alto on the cable its own `hostAddress`.
 - `./build-ivy-pack.sh` builds `disks/trident/ivy.dsk300` in the restricted resources, the pack of the IFS file and mail
   server of the room `network-mail`: the original TFU and IFS make it from a blank T-300 on emulated Altos with no
-  screen, typed at by the scripts of `tools/ivy-pack/`. It takes about 10 minutes, once.
+  screen, typed at by the scripts of `tools/ivy-pack/`. No archive has this pack, and without it the room does not
+  start. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes, depending on the computer.
 - `tools/fetch-preservation.sh`: see [Disk images, ROMs and documents](#disk-images-roms-and-documents).
 - `tools/list-runs.sh runs/` prints the run or room files of a folder as a JSON list, the web launcher's
   `runs/index.json` and `rooms/index.json`.

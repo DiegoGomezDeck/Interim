@@ -436,7 +436,7 @@ without an answer writes nothing.
 `./build-ivy-pack.sh` builds `ivy.dsk300`, Ivy's Trident T-300, which no archive has: two scripts in `tools/ivy-pack/`
 type at emulated Altos with no screen what an operator of 1984 typed. TFU certifies a blank pack and IFS makes its file
 system on it; then, from another Alto's Chat, the user System enrols Alan and Adele and starts the mail, name and time
-servers. Run it once, after `./fetch-resources.sh`; it takes about 10 minutes.
+servers. Run it once, after `./fetch-resources.sh`; it takes from 10 to 20 minutes.
 
 `room.html` fetches the room, the runs of its machines, the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomView` (`cpp/InterimHost`):

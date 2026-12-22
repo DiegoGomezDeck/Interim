@@ -139,4 +139,15 @@ TEST_CASE("The web's network-mail room gives each Alto the steps of its mail dem
   CHECK(typedBy(room.machine(3)) == std::vector<std::string>{ "Login\r", "Adele\r", "alto\r", "Laurel\r" });
 }
 
+TEST_CASE("The web's network-mail room says in its help the scripts that make the disks it needs, as Ivy's comes in no archive: fetch-resources.sh and then build-ivy-pack.sh, before its first step (rooms/network-mail.json)") {
+  const std::string help      = WebRooms::room("network-mail.json").help();
+  const size_t      fetch     = help.find("`./fetch-resources.sh`");
+  const size_t      build     = help.find("`./build-ivy-pack.sh`");
+  const size_t      firstStep = help.find("1. ");
+  REQUIRE(fetch != std::string::npos);
+  REQUIRE(build != std::string::npos);
+  CHECK(fetch < build);
+  CHECK(build < firstStep);
+}
+
 TEST_SUITE_END();
