@@ -18,7 +18,7 @@ const std::map<std::string, std::string> KeyValues::NAMED = {
   { "Backquote", "`" },
   { "Backspace", "\xEE\x80\x83" },
   { "Tab", "\xEE\x80\x84" },
-  { "Enter", "\xEE\x80\x87" },
+  { "Enter", "\xEE\x80\x86" },
   { "Shift", "\xEE\x80\x88" },
   { "ShiftLeft", "\xEE\x80\x88" },
   { "Control", "\xEE\x80\x89" },

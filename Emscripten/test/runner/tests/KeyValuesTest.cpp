@@ -10,12 +10,15 @@ TEST_CASE("KeyValues gives the WebDriver key value of a key code, as Playwright'
   CHECK(KeyValues::of("Slash") == "/");
   CHECK(KeyValues::of("Quote") == "'");
   CHECK(KeyValues::of("BracketLeft") == "[");
-  CHECK(KeyValues::of("Enter") == "\xEE\x80\x87");
   CHECK(KeyValues::of("Shift") == "\xEE\x80\x88");
   CHECK(KeyValues::of("ArrowLeft") == "\xEE\x80\x92");
   CHECK(KeyValues::of("ArrowDown") == "\xEE\x80\x95");
   CHECK(KeyValues::of("Control") == "\xEE\x80\x89");
   CHECK(KeyValues::of("Meta") == "\xEE\x80\xBD");
+}
+
+TEST_CASE("KeyValues gives for Enter the WebDriver Return, whose code is Enter, and not the WebDriver Enter, whose code is NumpadEnter") {
+  CHECK(KeyValues::of("Enter") == "\xEE\x80\x86");
 }
 
 TEST_CASE("KeyValues refuses a key code it does not know") {
