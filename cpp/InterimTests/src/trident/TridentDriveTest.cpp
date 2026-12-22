@@ -43,6 +43,7 @@ TEST_CASE("TridentDrive with a pack is on line and ready at cylinder 0, head 0, 
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   CHECK(drive.isLoaded());
   CHECK_FALSE(drive.isNotOnline());
@@ -57,6 +58,7 @@ TEST_CASE("TridentDrive is not ready while it seeks the cylinder Set Cylinder gi
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setCylinder(1);
   CHECK(drive.isNotReady());
@@ -73,6 +75,7 @@ TEST_CASE("TridentDrive stays ready when Set Cylinder gives the cylinder it is o
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setCylinder(0);
   CHECK_FALSE(drive.isNotReady());
@@ -82,6 +85,7 @@ TEST_CASE("TridentDrive raises Device Check and does not seek on a Set Cylinder 
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setCylinder(815);
   CHECK(drive.hasDeviceCheck());
@@ -94,6 +98,8 @@ TEST_CASE("TridentDrive raises Device Check on a Set Cylinder while it is not re
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    seeking(&scheduler);
   TridentDrive    empty(&scheduler);
+  seeking.connectEvents();
+  empty.connectEvents();
   seeking.loadPack(&pack);
   seeking.setCylinder(1);
   seeking.setCylinder(10);
@@ -112,6 +118,8 @@ TEST_CASE("TridentDrive selects the head Set Head gives, and raises Head Overflo
   TridentPackFake t300(PackGeometry::T300);
   TridentDrive    t80Drive(&scheduler);
   TridentDrive    t300Drive(&scheduler);
+  t80Drive.connectEvents();
+  t300Drive.connectEvents();
   t80Drive.loadPack(&t80);
   t300Drive.loadPack(&t300);
   t80Drive.setHead(4);
@@ -132,6 +140,7 @@ TEST_CASE("TridentDrive selects the head Set Head gives, and raises Head Overflo
 TEST_CASE("TridentDrive raises Device Check on a Set Head with no pack") {
   Scheduler    scheduler;
   TridentDrive drive(&scheduler);
+  drive.connectEvents();
   drive.setHead(0);
   CHECK(drive.hasDeviceCheck());
   CHECK_FALSE(drive.hasHeadOverflow());
@@ -141,6 +150,7 @@ TEST_CASE("TridentDrive's Head Advance selects the next head, and past the last 
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setHead(3);
   drive.advanceHead();
@@ -156,6 +166,7 @@ TEST_CASE("TridentDrive's Device Check Reset clears Device Check") {
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setCylinder(815);
   drive.resetDeviceCheck();
@@ -166,6 +177,7 @@ TEST_CASE("TridentDrive's Rezero selects head 0, clears Device Check and seeks c
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setCylinder(10);
   run(scheduler, TEN_TRACKS_SEEK_CYCLES);
@@ -187,6 +199,8 @@ TEST_CASE("TridentDrive's Head Select raises Device Check with no pack and leave
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    empty(&scheduler);
   TridentDrive    loaded(&scheduler);
+  empty.connectEvents();
+  loaded.connectEvents();
   loaded.loadPack(&pack);
   empty.selectHead();
   loaded.selectHead();
@@ -198,6 +212,7 @@ TEST_CASE("TridentDrive's Reset Head Register selects head 0") {
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setHead(3);
   drive.resetHeadRegister();
@@ -208,6 +223,7 @@ TEST_CASE("TridentDrive's errors reset clears Head Overflow and Device Check, as
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T80);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setHead(5);
   drive.resetErrors();
@@ -219,6 +235,7 @@ TEST_CASE("TridentDrive reads a word of a sector's header, label or data at the 
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T300);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   pack.write(0, 7, 3, DiskRecord::LABEL, 9, 0123456);
   drive.setHead(7);
@@ -232,6 +249,9 @@ TEST_CASE("TridentDrive starts a read or a write only when ready, and raises Dev
   TridentDrive    empty(&scheduler);
   TridentDrive    seeking(&scheduler);
   TridentDrive    ready(&scheduler);
+  empty.connectEvents();
+  seeking.connectEvents();
+  ready.connectEvents();
   seeking.loadPack(&pack);
   ready.loadPack(&pack);
   seeking.setCylinder(1);
@@ -247,6 +267,7 @@ TEST_CASE("TridentDrive writes a word of a sector's header, label or data at the
   Scheduler       scheduler;
   TridentPackFake pack(PackGeometry::T300);
   TridentDrive    drive(&scheduler);
+  drive.connectEvents();
   drive.loadPack(&pack);
   drive.setHead(7);
   drive.write(3, DiskRecord::DATA, 1023, 0123456);
@@ -264,6 +285,7 @@ public:
   scheduler(),
   drive(&scheduler)
   {
+    drive.connectEvents();
     drive.loadPack(&pack);
     drive.registerEvents(0);
   }

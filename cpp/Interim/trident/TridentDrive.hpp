@@ -79,6 +79,8 @@ public:
 
   void write(int sector, DiskRecord record, int word, unsigned short value);
 
+  void connectEvents();
+
   void registerEvents(int drive);
 
   void saveTo(SnapshotWriter* writer) const;

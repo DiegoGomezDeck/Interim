@@ -49,8 +49,17 @@ void TridentController::reset() {
   _selectedDrive = 0;
   _sector        = 0;
   _runEnable     = false;
-  _sectorPulse.connect(this);
+  connectEvents();
   _scheduler->schedule(&_sectorPulse, 0);
+}
+
+void TridentController::connectEvents() {
+  _sectorPulse.connect(this);
+  _outputWordTime.connect(this);
+  _readWordTime.connect(this);
+  for (int drive = 0; drive < DRIVES; drive++) {
+    _drives[drive]->connectEvents();
+  }
 }
 
 void TridentController::loadPack(int drive, DiskPack* pack) {
@@ -123,17 +132,21 @@ bool TridentController::selectsADrive() const {
   return _selectedDrive < DRIVES;
 }
 
+TridentDrive* TridentController::selectedDrive() const {
+  return _drives[_selectedDrive];
+}
+
 bool TridentController::isNotOnline() const {
-  return !selectsADrive() || _drives[_selectedDrive]->isNotOnline();
+  return !selectsADrive() || selectedDrive()->isNotOnline();
 }
 
 bool TridentController::isNotReady() const {
-  return !selectsADrive() || _drives[_selectedDrive]->isNotReady();
+  return !selectsADrive() || selectedDrive()->isNotReady();
 }
 
 unsigned short TridentController::status() const {
-  const bool headOverflow = selectsADrive() && _drives[_selectedDrive]->hasHeadOverflow();
-  const bool deviceCheck  = selectsADrive() && _drives[_selectedDrive]->hasDeviceCheck();
+  const bool headOverflow = selectsADrive() && selectedDrive()->hasHeadOverflow();
+  const bool deviceCheck  = selectsADrive() && selectedDrive()->hasDeviceCheck();
   return Word16::fromInt(flag(headOverflow, HEAD_OVERFLOW) | flag(deviceCheck, DEVICE_CHECK) | flag(!selectsADrive(), NOT_SELECTED) |
                          flag(isNotOnline(), NOT_ON_LINE) | flag(isNotReady(), NOT_READY) | flag(_sectorOverflow, SECTOR_OVERFLOW) |
                          flag(_outputLate, OUTPUT_LATE) | flag(_inputLate, INPUT_LATE) | flag(_compareError, COMPARE_ERROR) | (_sector & SECTOR_COUNT));
@@ -163,8 +176,7 @@ void TridentController::loadData(unsigned short word) {
 
 void TridentController::startOutput() {
   if (!_outputHeld && _transfer != TridentTransfer::WRITE_DATA && _output.count() == 1 && !_scheduler->isWaiting(&_outputWordTime)) {
-    _outputWordTime.connect(this);
-    _scheduler->schedule(&_outputWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS));
+    _scheduler->schedule(&_outputWordTime, wordTimes(1));
   }
 }
 
@@ -192,13 +204,13 @@ void TridentController::outputWordTime(long long skew) {
     _waitingForEmpty = false;
   }
   if (wasIdle && isWriting()) {
-    _scheduler->schedule(&_outputWordTime, wordsToCount(writeGapWords()) * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_outputWordTime, wordTimes(wordsToCount(writeGapWords())) - skew);
   } else if (wasIdle && _transfer == TridentTransfer::READ_COUNT) {
-    _scheduler->schedule(&_outputWordTime, wordsToCount(startBitGapWords()) * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_outputWordTime, wordTimes(wordsToCount(startBitGapWords())) - skew);
   } else if (wasWriting && !isWriting()) {
-    _scheduler->schedule(&_outputWordTime, wordsToCount(ECC_WORDS) * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_outputWordTime, wordTimes(wordsToCount(ECC_WORDS)) - skew);
   } else if (_transfer == TridentTransfer::WRITE_DATA || (!_output.isEmpty() && !_outputHeld)) {
-    _scheduler->schedule(&_outputWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_outputWordTime, wordTimes(1) - skew);
   }
   updateOutputWakeup();
 }
@@ -210,6 +222,10 @@ int TridentController::writeGapWords() const {
 int TridentController::startBitGapWords() const {
   const int readGapWords = _record == 0 ? FIRST_READ_GAP_WORDS : NEXT_READ_GAP_WORDS;
   return readGapWords > writeGapWords() ? readGapWords : writeGapWords();
+}
+
+long long TridentController::wordTimes(int words) const {
+  return words * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS);
 }
 
 int TridentController::wordsToCount(int gapWords) const {
@@ -224,8 +240,7 @@ void TridentController::takeData(unsigned short word, long long skew) {
   if (_transfer == TridentTransfer::READ_COUNT) {
     _readWords = wordsWithinTheRecord(word - 1);
     _transfer  = TridentTransfer::READ_DATA;
-    _readWordTime.connect(this);
-    _scheduler->reschedule(&_readWordTime, wordsToTheFirstDataWord() * AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->reschedule(&_readWordTime, wordTimes(wordsToTheFirstDataWord()) - skew);
   } else if (_transfer == TridentTransfer::WRITE_COUNT) {
     _writeWords = wordsWithinTheRecord(word - 1);
     _transfer   = TridentTransfer::WRITE_START_BIT;
@@ -258,7 +273,7 @@ void TridentController::startWrite() {
 
 void TridentController::writeWord(unsigned short word) {
   if (isInARecord()) {
-    _drives[_selectedDrive]->write(_sector, (DiskRecord) _record, _writeIndex, word);
+    selectedDrive()->write(_sector, (DiskRecord) _record, _writeIndex, word);
   }
   _writeIndex++;
   _writeWords--;
@@ -275,8 +290,7 @@ void TridentController::endWrite() {
 void TridentController::releaseOutput() {
   if (_outputHeld && !_output.isEmpty()) {
     _outputHeld = false;
-    _outputWordTime.connect(this);
-    _scheduler->reschedule(&_outputWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS));
+    _scheduler->reschedule(&_outputWordTime, wordTimes(1));
   }
 }
 
@@ -295,10 +309,10 @@ void TridentController::executeTag(unsigned short tag) {
     return;
   }
   if (command == SET_HEAD) {
-    _drives[_selectedDrive]->setHead(tag & HEAD_ADDRESS);
+    selectedDrive()->setHead(tag & HEAD_ADDRESS);
   }
   if (command == SET_CYLINDER) {
-    _drives[_selectedDrive]->setCylinder(tag & CYLINDER_ADDRESS);
+    selectedDrive()->setCylinder(tag & CYLINDER_ADDRESS);
   }
   if (command == CONTROL) {
     executeControl(tag);
@@ -306,7 +320,7 @@ void TridentController::executeTag(unsigned short tag) {
 }
 
 void TridentController::executeControl(unsigned short tag) {
-  TridentDrive* const drive = _drives[_selectedDrive];
+  TridentDrive* const drive = selectedDrive();
   if ((tag & HEAD_ADVANCE) != 0) {
     drive->advanceHead();
   }
@@ -350,14 +364,14 @@ void TridentController::readWordTime(long long skew) {
   _readIndex++;
   _readWords--;
   if (_readWords > -ECC_WORDS) {
-    _scheduler->schedule(&_readWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS) - skew);
+    _scheduler->schedule(&_readWordTime, wordTimes(1) - skew);
   } else {
     endRead();
   }
 }
 
 void TridentController::readWord() {
-  const unsigned short word = isInARecord() ? _drives[_selectedDrive]->read(_sector, (DiskRecord) _record, _readIndex) : GAP_WORD;
+  const unsigned short word = isInARecord() ? selectedDrive()->read(_sector, (DiskRecord) _record, _readIndex) : GAP_WORD;
   loadInput(word);
   if (!_output.isEmpty() && !_output.isTag() && (!_compareDone || _comparedWords < ALWAYS_COMPARED_WORDS)) {
     compare(word);
@@ -379,7 +393,7 @@ void TridentController::endRead() {
   _transfer = TridentTransfer::NONE;
   _record++;
   if (!_output.isEmpty() && !_outputHeld) {
-    _scheduler->reschedule(&_outputWordTime, AltoTiming::schedulerNanoseconds(DISK_WORD_NANOSECONDS));
+    _scheduler->reschedule(&_outputWordTime, wordTimes(1));
   }
 }
 
@@ -433,7 +447,7 @@ void TridentController::resetInputAndErrors() {
   _sectorOverflow = false;
   updateInputWakeup();
   if (selectsADrive()) {
-    _drives[_selectedDrive]->resetErrors();
+    selectedDrive()->resetErrors();
   }
 }
 
@@ -524,7 +538,5 @@ void TridentController::restoreFrom(SnapshotReader* reader) {
   _writeIndex       = reader->readInt("writeIndex", _writeIndex);
   _outputLate       = reader->readBool("outputLate", _outputLate);
   _sectorOverflow   = reader->readBool("sectorOverflow", _sectorOverflow);
-  _sectorPulse.connect(this);
-  _outputWordTime.connect(this);
-  _readWordTime.connect(this);
+  connectEvents();
 }

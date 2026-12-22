@@ -37,7 +37,8 @@ private:
   static const unsigned short INPUT_LATE               = 0000200;
   static const unsigned short COMPARE_ERROR            = 0000100;
   static const unsigned short SECTOR_COUNT             = 017;
-  static const long long      DISK_WORD_NANOSECONDS    = SECTOR_NANOSECONDS / 1120;
+  static const long long      SECTOR_WORD_TIMES        = 1120;
+  static const long long      DISK_WORD_NANOSECONDS    = SECTOR_NANOSECONDS / SECTOR_WORD_TIMES;
   static const int            OUTPUT_WAKEUP_WORDS      = 12;
   static const int            INPUT_WAKEUP_WORDS       = 4;
   static const int            ALWAYS_COMPARED_WORDS    = 2;
@@ -97,11 +98,15 @@ private:
 
   bool selectsADrive() const;
 
+  TridentDrive* selectedDrive() const;
+
   bool isNotOnline() const;
 
   bool isNotReady() const;
 
   int flag(bool condition, unsigned short bit) const;
+
+  void connectEvents();
 
   void stop();
 
@@ -118,6 +123,8 @@ private:
   int writeGapWords() const;
 
   int startBitGapWords() const;
+
+  long long wordTimes(int words) const;
 
   int wordsToCount(int gapWords) const;
 

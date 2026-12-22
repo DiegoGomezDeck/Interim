@@ -84,7 +84,6 @@ void TridentDrive::seek(int cylinder) {
   if (cylinder == _cylinder && !_seeking) {
     return;
   }
-  _seekEnd.connect(this);
   _scheduler->reschedule(&_seekEnd, AltoTiming::schedulerNanoseconds(seekNanoseconds(abs(cylinder - _cylinder))));
   _destinationCylinder = cylinder;
   _seeking             = true;
@@ -152,6 +151,10 @@ void TridentDrive::write(int sector, DiskRecord record, int word, unsigned short
   _pack->write(_cylinder, _head, sector, record, word, value);
 }
 
+void TridentDrive::connectEvents() {
+  _seekEnd.connect(this);
+}
+
 void TridentDrive::registerEvents(int drive) {
   _scheduler->add("Trident drive " + Octal::text(drive) + " seek end", &_seekEnd);
 }
@@ -172,5 +175,4 @@ void TridentDrive::restoreFrom(SnapshotReader* reader) {
   _head                = reader->readInt("head", _head);
   _deviceCheck         = reader->readBool("deviceCheck", _deviceCheck);
   _headOverflow        = reader->readBool("headOverflow", _headOverflow);
-  _seekEnd.connect(this);
 }
