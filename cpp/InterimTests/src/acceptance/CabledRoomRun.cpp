@@ -1,5 +1,9 @@
 #include "CabledRoomRun.hpp"
 
+#include "doctest.h"
+
+#include "screen/ScreenText.hpp"
+
 
 CabledRoomRun::CabledRoomRun(const Room& room) :
   _stations(stationsOf(room)),
@@ -37,4 +41,14 @@ void CabledRoomRun::runUntil(long long cycle) {
 
 void CabledRoomRun::runFor(long long cycles) {
   runUntil(_lane.cycles() + cycles);
+}
+
+void CabledRoomRun::runUntilShown(CabledStation* station, const ALFont& font, const std::string& text, long long maxCycles) {
+  const ScreenText screen(station->frameBuffer(), font);
+  const long long  lastCycle = _lane.cycles() + maxCycles;
+  while (!screen.shows(text) && _lane.cycles() < lastCycle) {
+    runFor(POLL_CYCLES);
+  }
+  INFO("no \"" << text << "\" on the screen after " << maxCycles << " microcycles");
+  REQUIRE(screen.shows(text));
 }
