@@ -39,7 +39,7 @@ repository root, in this order:
    - **iPad and iPhone:** open `iOS/Interim.xcodeproj` in Xcode, choose a simulator or a device and Run (for a device,
      name your team first: see [iOS/README.md](iOS/README.md), Build). The app bundles the packs as it is built, so
      build it again after steps 1 or 2.
-4. Choose a room or a run. Its help or description tells what to type: the Altos boot to the Executive and wait.
+4. Choose a room or a run. Its help says step by step what to do and what to see: the Altos boot to the Executive and wait.
 
 ### Pictures you will not have
 
@@ -56,7 +56,8 @@ The iPad and iPhone app bundles both as it is built.
 
 ## Demos
 
-Each run and room tells in its help or description what to type.
+The help of each run and room says step by step what to do, what to see after each step and which disks to get or make first
+(the texts are in [resources/help](resources/help/README.md)).
 
 - What Steve Jobs saw of Smalltalk at PARC in 1979, as Dan Ingalls tells it in The Evolution of Smalltalk (2020), in
   Smalltalk-76: the run `xmsmall` inverts a rectangle, outlines the text selections and scrolls by the pixel, the

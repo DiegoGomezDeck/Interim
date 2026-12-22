@@ -1,0 +1,40 @@
+<details data-include="disks"></details>
+<ol>
+  <li>
+    <h3>Start Smalltalk-76</h3>
+    <p><code class="type">resume release.boot</code></p>
+    <p class="see">A gray desktop with the <samp>Classes</samp> window.</p>
+  </li>
+  <li>
+    <h3>Click where you will type</h3>
+    <p>Click <b class="red">RED</b> twice, without hurry, in the big pane at the bottom of the <samp>Classes</samp> window.</p>
+    <figure data-include="st76-pane"></figure>
+    <p class="see">A strip with a small box shows at the left of the pane. Now what you type goes there.</p>
+  </li>
+  <li>
+    <h3>Jobs demo 3: scroll by the pixel</h3>
+    <p><code class="type">ParagraphEditor understands: 'scrollUp: n [self scrollby: n asFloat/self lineheight]'</code></p>
+    <p>Wait until all of it shows: Smalltalk writes slowly.</p>
+    <p>Press <kbd>Esc</kbd>, which selects what you typed. Then hold <b class="yellow">YELLOW</b>, and release it on <samp>doit</samp> in the menu.</p>
+    <p>Rest the mouse on <samp>version</samp>, the last message of the rightmost list, click it and wait for its long text.</p>
+    <p>Hold <b class="red">RED</b> in the right half of the scroll bar left of that text, a few pixels below its top.</p>
+    <p class="see">Each step the text climbs by those pixels. Before the change it stays still or jumps a whole line.</p>
+    <p>Steve Jobs saw it at PARC in 1979 (Ingalls, The Evolution of Smalltalk, 2020).</p>
+  </li>
+  <li>
+    <h3>Show a picture</h3>
+    <p>Click in the bottom pane again and type one:</p>
+    <ul>
+      <li><code class="type">BitRect new filin: 'elf'; show.</code> an elf with a lute</li>
+      <li><code class="type">BitRect new filin: 'balloon'; show.</code> a balloon over a town</li>
+      <li><code class="type">BitRect new filin: 'actionpic'; show.</code> the actions of the paint editor</li>
+      <li><code class="type">BitRect new filin: 'toolpic'; show.</code> the tools of the paint editor</li>
+      <li><code class="type">BitRect new filin: 'defaultpic'; show.</code> a gray box</li>
+    </ul>
+    <p>Wait until all of it shows: Smalltalk writes slowly.</p>
+    <p>Press <kbd>Esc</kbd>, which selects what you typed. Then hold <b class="yellow">YELLOW</b>, and release it on <samp>doit</samp> in the menu.</p>
+    <p class="see">The picture at the top left of the screen, over the windows.</p>
+  </li>
+</ol>
+<details data-include="mouse"></details>
+<details data-include="executive"></details>

@@ -1,0 +1,44 @@
+<p>An Alto had no clock that ran while it was off: it asked the network for the time. Here the original Gateway of 1982 gives it to station 101, and tells it which network it is on.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="0">
+    <h3>Install the Alto system</h3>
+    <p>This disk is as new, and asks for its owner once.</p>
+    <p><code class="type">Install</code></p>
+    <p>To <samp>Do you want the long installation dialog?</samp> press <kbd>N</kbd>, without Return. At <samp>What is your name:</samp></p>
+    <p><code class="type">museum</code></p>
+    <p>At <samp>Please give your disk a name:</samp></p>
+    <p><code class="type">Gateway</code></p>
+    <p>To <samp>Do you wish to give the disk a password?</samp> press <kbd>N</kbd>.</p>
+    <p class="see">The Alto starts again, in about 20 seconds, with both names in its header.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Give the Gateway a date</h3>
+    <p><code class="type">SetTime/mz</code></p>
+    <p>At <samp>Enter date and time</samp></p>
+    <p><code class="type">22-Dec-82 12:00</code></p>
+    <p>At <samp>Enter local time zone</samp></p>
+    <p><code class="type">-1</code></p>
+  </li>
+  <li data-machine="0">
+    <h3>Start the Gateway</h3>
+    <p><code class="type">RunMesa Gateway</code></p>
+    <p class="see">A window lists what it starts. In about two minutes its last lines are those of <samp>HostWatcher</samp> and <samp>TimeChecker</samp>.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Open its Time Server</h3>
+    <p>Hold <b class="yellow">YELLOW</b> on the gray strip at the left of the window. In the menu <samp>Inactive</samp>, the front one, go down to <samp>TimeServer</samp> and release.</p>
+    <p class="see">The window <samp>Time Server of November 16, 1980</samp>.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Tell it to trust its clock</h3>
+    <p>Click <b class="red">RED</b> on <samp>UseCurrent!</samp></p>
+    <p class="see"><samp>Using current time.</samp> Until then it answers nobody.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Ask for the time</h3>
+    <p>Look at the header first: <samp>Alto 0#101#</samp>, a net it does not know.</p>
+    <p><code class="type">SetTime</code></p>
+    <p class="see"><samp>Date and time set to 22-Dec-82</samp> and the hour. The header now says <samp>Alto 1#101#</samp>: station 101 of net 1.</p>
+  </li>
+</ol>

@@ -1,0 +1,42 @@
+<details data-include="disks"></details>
+<ol>
+  <li>
+    <h3>Join two devices</h3>
+    <p>Open this run on two iPhones or iPads on the same Wi-Fi, and allow Interim on the Local Network when iOS asks.</p>
+    <p>The app asks for this Alto's station number, its Ethernet host address in octal from 1 to 375, and proposes one at random. Keep it or type another, different on each device, and note both.</p>
+  </li>
+  <li>
+    <h3>Start FTP on both Altos</h3>
+    <p><code class="type">Ftp</code></p>
+    <p class="see">The title shows the station as <samp>[0#number#]</samp>, and FTP Server waits for the other Alto.</p>
+  </li>
+  <li>
+    <h3>Connect from one of them</h3>
+    <p>At the <samp>*</samp> of FTP User type the number of the other followed by <code>#</code>, as <code>102#</code>, and <kbd>Return</kbd>.</p>
+    <p class="see"><samp>&lt; Alto Pup Ftp Server</samp> here, and <samp>Connection Open with</samp> and this station on the other.</p>
+  </li>
+  <li>
+    <h3>Bring a file</h3>
+    <p><code class="type">Retrieve DIAG.CM</code></p>
+    <p>Press <kbd>Return</kbd> again to keep the name.</p>
+    <p class="see">Both FTP windows count its 2659 bytes.</p>
+  </li>
+  <li>
+    <h3>Look at it</h3>
+    <p><code class="type">Quit</code></p>
+    <p><code class="type">Type DIAG.CM</code></p>
+    <p class="see">The file that came over the cable.</p>
+  </li>
+</ol>
+<p>The cable has no name lookup server, so type numbers, not names: Chat waits and says <samp>No name lookup server responded</samp>. Chat to another Alto fails, as Alto FTP has no Telnet server.</p>
+<p>The disk has Bravo too:</p>
+<ol>
+  <li>
+    <h3>Start Bravo</h3>
+    <p><code class="type">Bravo</code></p>
+    <p class="see"><samp>READY: Select operand or type command</samp> at the top.</p>
+  </li>
+</ol>
+<details data-include="bravo"></details>
+<details data-include="mouse"></details>
+<details data-include="executive"></details>

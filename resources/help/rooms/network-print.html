@@ -1,0 +1,20 @@
+<p>PARC's Altos printed on a shared laser printer, the Dover. 102 is its print server, Spruce, with the Orbit board and the Dover. 101 sends it a memo with Empress.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="1">
+    <h3>Start the print server</h3>
+    <p><code class="type">Spruce Server</code></p>
+    <p class="see"><samp>Spooling and Printing</samp> and <samp>0 files received</samp>.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Send the memo</h3>
+    <p><code class="type">Empress 102'#/H SysGrp.memo</code></p>
+    <p class="see"><samp>Transmission proceeding...Done</samp>.</p>
+    <details><summary>What does the command say?</summary><p>102'# with /H is the printer's address, and SysGrp.memo a text file of this disk. The ' is there because # alone is a wildcard for file names.</p></details>
+  </li>
+  <li data-machine="1">
+    <h3>Wait for the paper</h3>
+    <p class="see">In about a minute, <samp>Printing Complete</samp> and <samp>1 files received</samp>.</p>
+    <p>The Dover has printed 2 sheets: the memo, and Spruce's break page, with the name of the file, which separated one person's papers from the next.</p>
+  </li>
+</ol>

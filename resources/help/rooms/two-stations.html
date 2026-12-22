@@ -1,0 +1,38 @@
+<p>FTP moved files between Altos. Each Alto runs the same program, which has a server window and a user window: here 101 asks and 102 sends.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="0">
+    <h3>Delete the local copy</h3>
+    <p><code class="type">Delete DIAG.CM</code></p>
+    <p>Both disks have this file. Without it, 101 can only get it over the cable.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Start the server</h3>
+    <p><code class="type">Ftp</code></p>
+    <p class="see">Three windows: <samp>FTP Server</samp>, <samp>FTP User</samp> and <samp>Telnet User</samp>.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Start FTP here too</h3>
+    <p><code class="type">Ftp</code></p>
+    <p class="see">A <samp>*</samp> in the FTP User window.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Connect to 102</h3>
+    <p><code class="type">102#</code></p>
+    <p class="see"><samp>&lt; Alto Pup Ftp Server, 19 Sept 80</samp>: that is 102 answering.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Ask for the file</h3>
+    <p><code class="type">Retrieve DIAG.CM</code></p>
+    <p class="see"><samp>DIAG.CM to local file DIAG.CM [New file]</samp>.</p>
+    <p>Press <kbd>Return</kbd> to keep that name.</p>
+    <p class="see"><samp>2659 bytes</samp> and the speed of the transfer.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Read it</h3>
+    <p><code class="type">Quit</code></p>
+    <p>Back at the Executive:</p>
+    <p><code class="type">Type DIAG.CM</code></p>
+    <p class="see">The file that came over the cable.</p>
+  </li>
+</ol>

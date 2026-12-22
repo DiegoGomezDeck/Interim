@@ -1,7 +1,7 @@
 # Resources
 
 The run files (`runs/`) and the room files (`rooms/`), which the web and the iOS app share, are ours and are in git: see
-"Runs" and "Rooms" in `Emscripten/README.md`.
+"Runs" and "Rooms" in `Emscripten/README.md`. So are their help texts (`help/`), which say how to do each demo.
 
 The rest is historical Alto material: microcode PROMs, disk images, microcode sources, documents and the CHM and
 bitsavers archives. None of it is in git. Two scripts download it on each machine:
@@ -12,7 +12,7 @@ bitsavers archives. None of it is in git. Two scripts download it on each machin
 
 ## What may be published
 
-Interim is MIT. Only what we write is published under that license: the code, the tools, the runs, the rooms, this README and
+Interim is MIT. Only what we write is published under that license: the code, the tools, the runs, the rooms, their help texts, this README and
 `MANIFEST.sha256`. The rest is fetched on each machine and stays out of git, so the repository can be made
 public at any time.
 

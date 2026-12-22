@@ -1,0 +1,39 @@
+<p>Smalltalk-76 fetches a picture that is only on the other Alto's disk, and shows it. It saves itself, lets FTP bring the file, and comes back where it was.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="1">
+    <h3>Start the server</h3>
+    <p><code class="type">Ftp</code></p>
+    <p class="see">The <samp>FTP Server</samp> window: 102, which has <samp>elf.pic</samp>, waits.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Start Smalltalk-76</h3>
+    <p><code class="type">resume xmsmall.boot</code></p>
+    <p class="see">In about half a minute, a gray desktop with the <samp>Classes</samp> window.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Click where you will type</h3>
+    <p>Type in the big pane at the bottom of the <samp>Classes</samp> window. Click <b class="red">RED</b> in it twice, without hurry, and press <kbd>Return</kbd>.</p>
+    <figure data-include="st76-pane"></figure>
+    <p class="see">A strip with a small box shows at the left of the pane. The four panes at the top fill in, and the big one has a text that starts with <samp>Class new title:</samp>.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Write the order</h3>
+    <p>One line at a time. Wait until each one shows whole: Smalltalk writes slowly.</p>
+    <p><code class="type">FtpDirectory new server: '102''#'; open;</code></p>
+    <p><code class="type">retrieve: 'elf.pic';</code></p>
+    <p><code class="type">closeThen: 'Resume xmsmall.boot'.</code></p>
+  </li>
+  <li data-machine="0">
+    <h3>Do it</h3>
+    <p>Press <kbd>Esc</kbd>, which selects what you typed. Then hold <b class="yellow">YELLOW</b>, and release it on <samp>doit</samp> in the menu.</p>
+    <p class="see">Smalltalk leaves, FTP brings the file, and Smalltalk comes back. It takes about a minute.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Show the picture</h3>
+    <p>Click <b class="red">RED</b> in the same pane.</p>
+    <p><code class="type">BitRect new filin: 'elf'; show.</code></p>
+    <p>Press <kbd>Esc</kbd>, and choose <samp>doit</samp> again with <b class="yellow">YELLOW</b>.</p>
+    <p class="see">In about a minute, an elf at the top left.</p>
+  </li>
+</ol>

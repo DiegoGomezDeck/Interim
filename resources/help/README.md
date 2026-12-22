@@ -1,0 +1,24 @@
+# Help texts
+
+How to do the demo of each room (`rooms/`) and each run (`runs/`), from start to end. Each text has the name of its JSON
+file. `shared/` has the sections that several texts include. We write them, so they are in git.
+
+A text is a fragment of HTML with every tag closed. `HelpText` (`cpp/InterimHost/help/`) turns it into what the web page and
+the iOS app show.
+
+| Markup | Meaning |
+|---|---|
+| `<li data-machine="1">` | A step on the second Alto of the room. The host puts the Alto's label before the step's `<h3>`. A run has only machine 0, and need not say it |
+| `<code class="type">Ftp</code>` | A button that types the text and RETURN on the Alto of the step. In Smalltalk-72 the text ends with a backquote, Shift+LF, which runs the line |
+| `<code>Hello.bravo</code>` | A text that no button types |
+| `<p class="see">` | What must be on the screen before the next step |
+| `<samp>`, `<kbd>` | A text on the Alto's screen, a key |
+| `<b class="red">`, `<b class="yellow">`, `<b class="blue">` | A mouse button |
+| `<details data-include="bravo"></details>` | `shared/bravo.html`, folded |
+| `<figure data-include="st76-pane"></figure>` | `shared/st76-pane.html`, always open |
+
+The page shows the `description` of the JSON above the text, so the text does not repeat it. Every text includes `disks`,
+how to fetch the disks, before its steps. A demo that needs a disk no script fetches
+includes a section that says how to make it, as `ivy-pack` does.
+
+A drawing is an SVG of ours, never a screenshot, which would show Xerox software.

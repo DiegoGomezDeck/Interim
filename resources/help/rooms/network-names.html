@@ -1,0 +1,45 @@
+<p>Instead of its number, an Alto can ask for another one by its name. The original Gateway of 1982 knows the names of this net: Alan is 101 and Adele is 102.</p>
+<details data-include="disks"></details>
+<ol>
+  <li data-machine="0">
+    <h3>Install the Alto system</h3>
+    <p>This disk is as new, and asks for its owner once.</p>
+    <p><code class="type">Install</code></p>
+    <p>To <samp>Do you want the long installation dialog?</samp> press <kbd>N</kbd>, without Return. At <samp>What is your name:</samp></p>
+    <p><code class="type">museum</code></p>
+    <p>At <samp>Please give your disk a name:</samp></p>
+    <p><code class="type">Gateway</code></p>
+    <p>To <samp>Do you wish to give the disk a password?</samp> press <kbd>N</kbd>.</p>
+    <p class="see">The Alto starts again, in about 20 seconds, with both names in its header.</p>
+  </li>
+  <li data-machine="0">
+    <h3>Start the Gateway</h3>
+    <p><code class="type">RunMesa Gateway</code></p>
+    <p class="see">A window lists what it starts. In about two minutes its last lines are those of <samp>HostWatcher</samp> and <samp>TimeChecker</samp>.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Delete Alan's copy</h3>
+    <p><code class="type">Delete DIAG.CM</code></p>
+    <p>Now only Adele has the file.</p>
+  </li>
+  <li data-machine="2">
+    <h3>Start FTP on Adele</h3>
+    <p><code class="type">Ftp</code></p>
+  </li>
+  <li data-machine="1">
+    <h3>Start FTP on Alan</h3>
+    <p><code class="type">Ftp</code></p>
+    <p class="see">A <samp>*</samp> in the FTP User window.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Call Adele by her name</h3>
+    <p><code class="type">Adele</code></p>
+    <p class="see"><samp>&lt; Alto Pup Ftp Server</samp>: the Gateway has said that Adele is 102, and 102 answers.</p>
+  </li>
+  <li data-machine="1">
+    <h3>Bring the file</h3>
+    <p><code class="type">Retrieve DIAG.CM</code></p>
+    <p>Press <kbd>Return</kbd> to keep the name.</p>
+    <p class="see"><samp>2659 bytes</samp>, sent by Adele.</p>
+  </li>
+</ol>
