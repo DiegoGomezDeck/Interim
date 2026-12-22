@@ -162,8 +162,9 @@ report "${passed}" "runAcceptanceTests builds the mode it is given" "make: $(cat
 
 runRootScript() {
    rm -f "${RAN}" "${SANDBOX}/make"
-   mkdir -p "${SANDBOX}/repo/tools"
+   mkdir -p "${SANDBOX}/repo/tools/tasks"
    cp "${TESTS_HOME}/../tasks.sh" "${SANDBOX}/repo/tools/"
+   cp "${TESTS_HOME}"/../tasks/*.sh "${SANDBOX}/repo/tools/tasks/"
    cp "${TESTS_HOME}/../../$1" "${SANDBOX}/repo/"
    PATH="${SANDBOX}/bin:${PATH}" "${SANDBOX}/repo/$@" > /dev/null 2>&1 || true
 }
