@@ -6,6 +6,7 @@
 #include "BootChecks.hpp"
 #include "CableChecks.hpp"
 #include "ChromeDriver.hpp"
+#include "Interruption.hpp"
 #include "LauncherChecks.hpp"
 #include "LayoutChecks.hpp"
 #include "MusicChecks.hpp"
@@ -30,6 +31,7 @@
 
 #include <csignal>
 #include <cstdlib>
+#include <exception>
 #include <iostream>
 #include <mutex>
 #include <string>
@@ -42,12 +44,7 @@ static std::string resourcesOf(const std::string& build) {
   return resources == nullptr ? build + "/../../../resources" : resources;
 }
 
-int main(int argc, char** argv) {
-  std::signal(SIGPIPE, SIG_IGN);
-  if (argc != 2) {
-    std::cerr << "usage: interim-browser-tests <build dir>" << std::endl;
-    return 2;
-  }
+static int runTheBrowserTestsOf(const std::string& build) {
   const auto        chrome  = ChromeDriver::fromTheEnvironment();
   const auto        webKit  = WebKitDriver::fromTheEnvironment();
   const std::string missing = chrome->missing();
@@ -56,7 +53,7 @@ int main(int argc, char** argv) {
     return 1;
   }
   chrome->start();
-  const BrowserTests       tests(TestBuild(argv[1], resourcesOf(argv[1])), *chrome, *webKit);
+  const BrowserTests       tests(TestBuild(build, resourcesOf(build)), *chrome, *webKit);
   const ProgramChecks      programs(tests);
   const StartChecks        start(tests);
   const RunFileChecks      runFiles(tests);
@@ -115,6 +112,26 @@ int main(int argc, char** argv) {
   const int independentFailures = ParallelChecks(CheckConcurrency::fromTheEnvironment(), write).run(independent.all(), first);
   const int speedFailures       = ParallelChecks(1, write).run(speedOnes.all());
   const int failures            = independentFailures + speedFailures;
+  if (Interruption::came()) {
+    std::cout << "INTERRUPTED" << std::endl;
+    return Interruption::exitStatus();
+  }
   std::cout << (failures == 0 ? "ALL PASSED" : std::to_string(failures) + " FAILED") << std::endl;
   return failures == 0 ? 0 : 1;
+}
+
+int main(int argc, char** argv) {
+  std::signal(SIGPIPE, SIG_IGN);
+  if (argc != 2) {
+    std::cerr << "usage: interim-browser-tests <build dir>" << std::endl;
+    return 2;
+  }
+  Interruption::listen();
+  try {
+    return runTheBrowserTestsOf(argv[1]);
+  }
+  catch (const std::exception& error) {
+    std::cerr << "- The browser tests cannot run: " << error.what() << std::endl;
+    return 1;
+  }
 }
