@@ -8,12 +8,11 @@
 #import "KeyboardPanelView.h"
 #import "PasteboardTextSource.h"
 #import "RoomOfOneFake.hpp"
+#import "TestRuns.hpp"
 #import "TextSourceFake.h"
 
 #import <XCTest/XCTest.h>
 
-#include "Background.hpp"
-#include "Run.hpp"
 #include "RunCommand.hpp"
 #include "input/AltoKey.hpp"
 #include "input/InputDevices.hpp"
@@ -22,17 +21,8 @@
 #include "panels/Edge.hpp"
 
 #include <memory>
-#include <vector>
 
 static const int HOLD = (int) InputPacer::HOLD_CYCLES;
-
-static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
-}
-
-static Run runCommanding(const std::vector<RunCommand>& commands) {
-  return Run("typed.json", "Typed", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, commands, {}, Background::none());
-}
 
 @interface AltoViewControllerPasteTests : XCTestCase
 @end
@@ -58,7 +48,7 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
 }
 
 - (AltoViewController*)makeController {
-  return [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] panelInfoView:[[InfoView alloc] initWithRun:blankRun()] input:_input.get()];
+  return [[AltoViewController alloc] initWithScreenView:[[AltoScreenView alloc] initWithScreen:&_screen] panelInfoView:[[InfoView alloc] initWithRun:TestRuns::blank()] input:_input.get()];
 }
 
 - (void)testReadsTheGeneralPasteboardOfIPadOSUnlessToldOtherwise {
@@ -122,12 +112,12 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
 }
 
 - (void)testHidesTypeForARunWithNoCommands {
-  [_controller offerCommandsOf:blankRun()];
+  [_controller offerCommandsOf:TestRuns::blank()];
   XCTAssertTrue([self keyboardPanel].typeButton.hidden);
 }
 
 - (void)testTypeInTheKeyboardPanelTypesTheOneCommandOfTheRunAndReturnOnTheAlto {
-  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer", "a") })];
+  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer", "a") })];
   UIButton* type = [self keyboardPanel].typeButton;
   XCTAssertFalse(type.hidden);
   XCTAssertEqualObjects([type attributedTitleForState:UIControlStateNormal].string, @"Type\na");
@@ -138,7 +128,7 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
 }
 
 - (void)testTypeOffersTheCommandsOfTheRunAsAMenuByLabelWithTheirTexts {
-  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
+  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
   UIButton* type = [self keyboardPanel].typeButton;
   XCTAssertEqualObjects([type attributedTitleForState:UIControlStateNormal].string, @"Type\n2 commands");
   XCTAssertTrue(type.showsMenuAsPrimaryAction);
@@ -148,7 +138,7 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
 }
 
 - (void)testTypesTheCommandChosenAndReturnOnTheAlto {
-  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Answer", "a") })];
+  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Answer", "a") })];
   [_controller typeCommandAt:1];
   _paced->elapse(HOLD);
   _expected.keyDown(AltoKey::A);
@@ -156,8 +146,8 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
 }
 
 - (void)testOffersTheOneCommandOfAnotherRunInPlaceOfTheMenuOfTheFirst {
-  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
-  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer", "a") })];
+  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer the date", "12/18 1200"), RunCommand("Load the microcode", "@a") })];
+  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer", "a") })];
   UIButton* type = [self keyboardPanel].typeButton;
   XCTAssertFalse(type.showsMenuAsPrimaryAction);
   XCTAssertNil(type.menu);
@@ -166,8 +156,8 @@ static Run runCommanding(const std::vector<RunCommand>& commands) {
 }
 
 - (void)testHidesTypeOnceOfferedARunWithNoCommandsAfterOneWithCommands {
-  [_controller offerCommandsOf:runCommanding({ RunCommand("Answer", "a") })];
-  [_controller offerCommandsOf:blankRun()];
+  [_controller offerCommandsOf:TestRuns::commanding({ RunCommand("Answer", "a") })];
+  [_controller offerCommandsOf:TestRuns::blank()];
   UIButton* type = [self keyboardPanel].typeButton;
   XCTAssertTrue(type.hidden);
   XCTAssertNil([type actionsForTarget:_controller forControlEvent:UIControlEventPrimaryActionTriggered]);

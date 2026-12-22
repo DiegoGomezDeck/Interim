@@ -17,6 +17,7 @@
 #import "RightPanelView.h"
 #import "RoomOfOneFake.hpp"
 #import "RoomScreensView.h"
+#import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
 
@@ -45,15 +46,11 @@ static const CGPoint UPWARDS          = { 0, -100 };
 static const CGPoint AT_LEFT_EDGE     = { 4, 600 };
 static const CGPoint RIGHTWARDS       = { 100, 0 };
 
-static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
-}
-
 static NSString* const BACKGROUND_IMAGE = @"backgrounds/parc.png";
 static const CGSize    BACKGROUND_SIZE  = { 20, 10 };
 
 static Run runOnBackgroundImageThat(const std::string& fit) {
-  return Run("parc.json", "PARC", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background("#24483e", BACKGROUND_IMAGE.UTF8String, fit, "PARC, 2006"));
+  return TestRuns::on(Background("#24483e", BACKGROUND_IMAGE.UTF8String, fit, "PARC, 2006"));
 }
 
 static std::string folderWithTheBackgroundImage() {
@@ -63,10 +60,6 @@ static std::string folderWithTheBackgroundImage() {
   UIGraphicsImageRenderer* renderer = [[UIGraphicsImageRenderer alloc] initWithSize:BACKGROUND_SIZE];
   [[renderer PNGDataWithActions:^(UIGraphicsImageRendererContext* context) { [context fillRect:CGRectMake(0, 0, BACKGROUND_SIZE.width, BACKGROUND_SIZE.height)]; }] writeToFile:file atomically:YES];
   return folder.fileSystemRepresentation;
-}
-
-static Run greenRun() {
-  return Run("green.json", "Green", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background("#24483e"));
 }
 
 @interface PresentationRecorder : AltoViewController
@@ -121,7 +114,7 @@ static Run greenRun() {
   _room          = std::make_unique<RoomOfOneFake>(_paced.get());
   _input         = std::make_unique<InputDevices_iOS>(_room->focus(), _room->lock());
   _screenView    = [[AltoScreenView alloc] initWithScreen:&_screen];
-  _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];
+  _panelInfoView = [[InfoView alloc] initWithRun:TestRuns::blank()];
   _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];
   _pressesOfA    = [NSSet setWithObject:[[KeyPressFake alloc] initWithKeyCode:UIKeyboardHIDUsageKeyboardA]];
 }
@@ -210,7 +203,7 @@ static Run greenRun() {
 }
 
 - (void)testLeavesThePanelsPlainOverABackgroundColor {
-  [_controller showBackgroundOf:greenRun() inFolder:"/nowhere"];
+  [_controller showBackgroundOf:TestRuns::on(Background("#24483e")) inFolder:"/nowhere"];
   XCTAssertTrue(((EdgePanelView*) [_controller.panels panelAtEdge:Edge::RIGHT]).rim.hidden);
 }
 
@@ -223,7 +216,7 @@ static Run greenRun() {
 }
 
 - (void)testShowsTheBackgroundColorOfItsRunAroundTheScreen {
-  [_controller showBackgroundOf:greenRun() inFolder:"/nowhere"];
+  [_controller showBackgroundOf:TestRuns::on(Background("#24483e")) inFolder:"/nowhere"];
   XCTAssertEqualObjects(_controller.view.backgroundColor, ([UIColor colorWithRed:0x24 / 255.0 green:0x48 / 255.0 blue:0x3e / 255.0 alpha:1]));
 }
 
@@ -481,7 +474,7 @@ static Run greenRun() {
 }
 
 - (void)testPutsTheFingersOnTheScreenOfTheAltoFocusedAndShowsItsInfoAndItsPrinter {
-  InfoView*      otherInfo    = [[InfoView alloc] initWithRun:blankRun()];
+  InfoView*      otherInfo    = [[InfoView alloc] initWithRun:TestRuns::blank()];
   PrintTrayView* otherPrinter = [[PrintTrayView alloc] initWithPDFName:@"spruce-print.pdf"];
   [self layOutThePage];
   [_controller showRoomScreens:[self roomScreens]];

@@ -4,11 +4,10 @@
 #import "InfoView.h"
 #import "InputDevices_iOS.hpp"
 #import "RoomOfOneFake.hpp"
+#import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
 
-#include "Background.hpp"
-#include "Run.hpp"
 #include "display/FrameBuffer.hpp"
 #include "input/InputDevices.hpp"
 #include "input/PacedInput.hpp"
@@ -21,10 +20,6 @@ static const CGRect  IPAD_11_PRO_TALL = { { 0, 0 }, { 834, 1194 } };
 static const CGRect  IPAD_11_PRO_WIDE = { { 0, 0 }, { 1194, 834 } };
 static const CGRect  IPHONE_SE_WIDE   = { { 0, 0 }, { 667, 375 } };
 static const CGFloat RIGHT_PANEL      = 360;
-
-static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
-}
 
 @interface AltoViewControllerOrientationTests : XCTestCase
 @end
@@ -47,7 +42,7 @@ static Run blankRun() {
   _room          = std::make_unique<RoomOfOneFake>(_paced.get());
   _input         = std::make_unique<InputDevices_iOS>(_room->focus(), _room->lock());
   _screenView    = [[AltoScreenView alloc] initWithScreen:_screen.get()];
-  _panelInfoView = [[InfoView alloc] initWithRun:blankRun()];
+  _panelInfoView = [[InfoView alloc] initWithRun:TestRuns::blank()];
   _controller    = [[AltoViewController alloc] initWithScreenView:_screenView panelInfoView:_panelInfoView input:_input.get()];
 }
 

@@ -2,17 +2,11 @@
 #import "MouseButtonsView.h"
 #import "PrintTrayView.h"
 #import "RightPanelView.h"
+#import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
 
-#include "Background.hpp"
-#include "Run.hpp"
-
 static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
-
-static Run blankRun() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
-}
 
 @interface RightPanelViewTests : XCTestCase
 @end
@@ -23,7 +17,7 @@ static Run blankRun() {
 }
 
 - (void)setUp {
-  _infoView   = [[InfoView alloc] initWithRun:blankRun()];
+  _infoView   = [[InfoView alloc] initWithRun:TestRuns::blank()];
   _view       = [[RightPanelView alloc] initWithInfoView:_infoView];
   _view.frame = RIGHT_PANEL;
   [_view layoutIfNeeded];
@@ -81,7 +75,7 @@ static Run blankRun() {
 }
 
 - (void)testShowsTheInfoOfTheAltoTheRoomFocuses {
-  InfoView* other = [[InfoView alloc] initWithRun:blankRun()];
+  InfoView* other = [[InfoView alloc] initWithRun:TestRuns::blank()];
   [_view showInfoView:other printTrayView:nil];
   [_view layoutIfNeeded];
   XCTAssertNil(_infoView.superview);

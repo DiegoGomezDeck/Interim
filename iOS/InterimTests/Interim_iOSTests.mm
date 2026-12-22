@@ -3,6 +3,7 @@
 #import "AltoScreenView.h"
 #import "InfoView.h"
 #import "PrintTrayView.h"
+#import "TestRuns.hpp"
 
 #import <XCTest/XCTest.h>
 
@@ -71,10 +72,6 @@ static PagePoint middleOf(const PageRect& frame) {
 }
 
 static const PageRect IPAD_LANDSCAPE(0, 0, 1194, 834);
-
-static Run runWithNoPack() {
-  return Run("blank.json", "Blank", "", "", "", "Alto II XM", "1K", 042, "none", "", "", false, false, {}, {}, Background::none());
-}
 
 static Run runOnTheCable() {
   return Run("cable.json", "On the cable", "", "", "", "Alto II XM", "1K", 0101, "udp", "", "", false, false, {}, {}, Background::none());
@@ -170,7 +167,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testHasNoPrintTrayViewForARunWithoutAPrinter {
-  SteppedInterim_iOS interim(runWithNoPack());
+  SteppedInterim_iOS interim(TestRuns::blank());
   XCTAssertNil(interim.printTrayView());
 }
 
@@ -319,7 +316,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testRunsARunWithNoPackThoughTheAltoBootsNothing {
-  SteppedInterim_iOS interim(runWithNoPack());
+  SteppedInterim_iOS interim(TestRuns::blank());
   interim.step();
   for (int step = 0; step < STEPS_WITH_NO_PACK; step++) {
     interim.stepAfter(STEP_MILLIS);
@@ -334,7 +331,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testLeavesTheAltoOfARunOnNoCableUnplugged {
-  Interim_iOS interim(InterimBundle::promFolder(), Room(runWithNoPack()), InterimBundle::restrictedFolder(), RoomThreads::HOST);
+  Interim_iOS interim(InterimBundle::promFolder(), Room(TestRuns::blank()), InterimBundle::restrictedFolder(), RoomThreads::HOST);
   XCTAssertTrue(interim.peerCable() == nullptr);
 }
 
@@ -471,7 +468,7 @@ static void untilTheMainQueueIsDrained() {
 }
 
 - (void)testShowsTheOnlyAltoOfARunFocused {
-  SteppedInterim_iOS interim(runWithNoPack());
+  SteppedInterim_iOS interim(TestRuns::blank());
   XCTAssertFalse(interim.view()->showsOverview());
   XCTAssertEqual(interim.shownMachine(), interim.machine(0));
 }
