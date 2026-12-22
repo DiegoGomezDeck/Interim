@@ -331,6 +331,25 @@ static const CGSize      ROOM_SCREENSHOT        = {8, 6};
   XCTAssertEqual(plain.overrideUserInterfaceStyle, UIUserInterfaceStyleUnspecified);
 }
 
+- (UIListContentConfiguration*)headerOfSection:(NSInteger)section {
+  UITableViewHeaderFooterView* header = (UITableViewHeaderFooterView*) [_controller tableView:_controller.tableView viewForHeaderInSection:section];
+  return (UIListContentConfiguration*) header.contentConfiguration;
+}
+
+- (void)testShowsBesideTheTitleOfEachSectionAShortHelp {
+  [self listTheFolderWithRooms];
+  XCTAssertEqualObjects([self headerOfSection:0].text, @"Rooms");
+  XCTAssertEqualObjects([self headerOfSection:0].secondaryText, @"Spaces with several Altos");
+  XCTAssertTrue([self headerOfSection:0].prefersSideBySideTextAndSecondaryText);
+  XCTAssertEqualObjects([self headerOfSection:1].text, @"Runs");
+  XCTAssertEqualObjects([self headerOfSection:1].secondaryText, @"One Alto");
+  XCTAssertTrue([self headerOfSection:1].prefersSideBySideTextAndSecondaryText);
+}
+
+- (void)testShowsNoSectionHeaderWhenTheAppHasNoRoom {
+  XCTAssertNil([_controller tableView:_controller.tableView viewForHeaderInSection:0]);
+}
+
 - (void)testDescribesARoomAndDetailsItsAltos {
   [self listTheFolderWithRooms];
   XCTAssertEqualObjects([self contentOfRow:1 inSection:0].secondaryText, @"Side by side\n2 Altos · Alto I · Alto II\nNot in the app: ./fetch-resources.sh, then build again");

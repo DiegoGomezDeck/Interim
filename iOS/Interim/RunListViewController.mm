@@ -18,9 +18,12 @@
 static NSString* const CELL                   = @"Run";
 static NSString* const ROOM_CELL              = @"Room";
 static NSString* const TOGGLE_CELL            = @"Toggle";
+static NSString* const SECTION_HEADER         = @"Section";
 static NSString* const TITLE                  = @"Interim";
 static NSString* const ROOMS                  = @"Rooms";
 static NSString* const RUNS                   = @"Runs";
+static NSString* const ROOMS_HELP             = @"Spaces with several Altos";
+static NSString* const RUNS_HELP              = @"One Alto";
 static NSString* const CREDITS                = @"Credits";
 static NSString* const TITLE_ICON             = @"TitleIcon";
 static NSString* const NO_SCREENSHOT          = @"No screenshot";
@@ -67,6 +70,7 @@ static NSString* textOf(const std::string& text) {
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:CELL];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:ROOM_CELL];
   [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:TOGGLE_CELL];
+  [self.tableView registerClass:UITableViewHeaderFooterView.class forHeaderFooterViewReuseIdentifier:SECTION_HEADER];
   UINavigationBarAppearance* bar = [[UINavigationBarAppearance alloc] init];
   [bar configureWithOpaqueBackground];
   self.navigationItem.scrollEdgeAppearance = bar;
@@ -112,6 +116,19 @@ static NSString* textOf(const std::string& text) {
     return nil;
   }
   return [self isRoomSection:section] ? ROOMS : RUNS;
+}
+
+- (UIView*)tableView:(UITableView*)tableView viewForHeaderInSection:(NSInteger)section {
+  if (![self hasRooms]) {
+    return nil;
+  }
+  UITableViewHeaderFooterView* header  = [tableView dequeueReusableHeaderFooterViewWithIdentifier:SECTION_HEADER];
+  UIListContentConfiguration*  content = [UIListContentConfiguration groupedHeaderConfiguration];
+  content.text                                  = [self tableView:tableView titleForHeaderInSection:section];
+  content.secondaryText                         = [self isRoomSection:section] ? ROOMS_HELP : RUNS_HELP;
+  content.prefersSideBySideTextAndSecondaryText = YES;
+  header.contentConfiguration                   = content;
+  return header;
 }
 
 - (NSInteger)tableView:(UITableView*)tableView numberOfRowsInSection:(NSInteger)section {
