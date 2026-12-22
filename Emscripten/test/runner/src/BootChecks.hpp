@@ -26,12 +26,10 @@ private:
   static const std::string                               PASTED_TEXT;
   static const std::vector<std::pair<std::string, bool>> PASTED_TEXT_KEYS;
   static const App::Rows                                 BANNER;
-  static const App::Rows                                 ABOVE_PROMPT;
   static const App::Rows                                 PASTED_LINES;
   static const App::Rows                                 TYPED_LINES;
   static const int                                       ACTIVITY_SAMPLE_MILLIS = 20;
   static const int                                       SPEED_TIMEOUT_MILLIS   = 3000;
-  static const int                                       ANSWER_MILLIS          = 2000;
   static const int                                       AUDIO_MILLIS           = 500;
   static const int                                       PASTE_TIMEOUT_MILLIS   = 30000;
   static const int                                       CURSOR_TOP             = 0;

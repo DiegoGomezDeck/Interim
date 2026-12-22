@@ -30,10 +30,12 @@ public:
   static const std::string XMSMALL_RUN;
   static const std::string RECORD_COMPILED_FUNCTIONS;
   static const std::string RECORD_AUDIO_CONTEXTS;
+  static const Rows        ABOVE_PROMPT;
   static const long long   EXECUTIVE_CYCLE          = 60000000;
   static const int         EXECUTIVE_TIMEOUT_MILLIS = 180000;
   static const int         KEY_HOLD_MILLIS          = 100;
-  static const int         STATUS_TIMEOUT_MILLIS = 5000;
+  static const int         STATUS_TIMEOUT_MILLIS    = 5000;
+  static const int         ANSWER_MILLIS            = 2000;
 
 private:
   static const std::string BANNER_MARK;

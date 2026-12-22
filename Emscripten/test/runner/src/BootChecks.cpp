@@ -78,7 +78,6 @@ const std::vector<std::pair<std::string, bool>> BootChecks::PASTED_TEXT_KEYS = {
   { "Digit7", true }, { "Period", true }, { "Enter", false }
 };
 const App::Rows BootChecks::BANNER       = { 75, 110 };
-const App::Rows BootChecks::ABOVE_PROMPT = { 160, 280 };
 const App::Rows BootChecks::PASTED_LINES = { 272, 296 };
 const App::Rows BootChecks::TYPED_LINES  = { 248, 272 };
 
@@ -135,12 +134,12 @@ void BootChecks::testAppBootsXMSMALL(Report& report) const {
   report.check("app: shows the Executive's banner", banner > 0, std::to_string(banner));
   app.saveTheScreen(_tests.build().output("xmsmall-screen.png"));
   app.saveThePage(_tests.build().output("xmsmall-page.png"));
-  const int before = app.blackPoints(ABOVE_PROMPT);
+  const int before = app.blackPoints(App::ABOVE_PROMPT);
   page.focus("#altoChoose1");
   page.click("#altoScreen");
   app.typeShifted("Slash");
-  page.waitForTimeout(ANSWER_MILLIS);
-  const int after = app.blackPoints(ABOVE_PROMPT);
+  page.waitForTimeout(App::ANSWER_MILLIS);
+  const int after = app.blackPoints(App::ABOVE_PROMPT);
   report.check("app: the Executive answers a ? typed after clicking back on the canvas: it scrolls up and lists its files above the new prompt", before == 0 && after > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
   app.saveTheScreen(_tests.build().output("xmsmall-question.png"));
   const JSON compiled = page.evaluate("() => window.interimCompiledFunctions.length");
@@ -251,7 +250,7 @@ void BootChecks::testAppAnswersAKeyTypedBetweenTwoFrames(Report& report) const {
   }
   const App app(_tests);
   app.page().waitForFunction("cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined", JSON(App::EXECUTIVE_CYCLE), App::EXECUTIVE_TIMEOUT_MILLIS);
-  const int before = app.blackPoints(ABOVE_PROMPT);
+  const int before = app.blackPoints(App::ABOVE_PROMPT);
   app.page().click("#altoScreen");
   app.page().evaluate(R"(code => {
   const canvas = document.getElementById('altoScreen');
@@ -261,8 +260,8 @@ void BootChecks::testAppAnswersAKeyTypedBetweenTwoFrames(Report& report) const {
   dispatch('keyup', code);
   dispatch('keyup', 'ShiftLeft');
 })", "Slash");
-  app.page().waitForTimeout(ANSWER_MILLIS);
-  const int after = app.blackPoints(ABOVE_PROMPT);
+  app.page().waitForTimeout(App::ANSWER_MILLIS);
+  const int after = app.blackPoints(App::ABOVE_PROMPT);
   report.check("app: the Executive answers a ? whose shift and slash go down and up between two frames, in one JavaScript task", before == 0 && after > 0, JSON::object({ { "before", before }, { "after", after } }).stringify());
   app.checkNoPageErrors(report);
 }
@@ -314,7 +313,7 @@ void BootChecks::testAppTypesTheTextPastedWithTheShortcut(Report& report) const 
   app.page().focus("#altoChoose1");
   app.page().click("#altoScreen");
   typeKeys(app, PASTED_TEXT_KEYS);
-  app.page().waitForTimeout(ANSWER_MILLIS);
+  app.page().waitForTimeout(App::ANSWER_MILLIS);
   const int typed = app.blackPoints(PASTED_LINES);
   app.page().evaluate("text => navigator.clipboard.writeText(text)", PASTED_TEXT);
 #ifdef __APPLE__

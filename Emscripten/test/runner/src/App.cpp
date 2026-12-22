@@ -30,6 +30,7 @@ const std::string App::RECORD_AUDIO_CONTEXTS = R"(() => {
     }
   };
 })";
+const App::Rows   App::ABOVE_PROMPT = { 160, 280 };
 
 App::App(const BrowserTests& tests, const std::string& query, const Routes& routes, const InitScripts& initScripts, const Device& device) :
   _page(tests.newPage(device))
