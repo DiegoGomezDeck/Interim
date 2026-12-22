@@ -5,6 +5,7 @@
 #include "acceptance/InterimResources.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/TridentBoard.hpp"
+#include "input/MouseLocation.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "session/ControlRAMSize.hpp"
 #include "session/SystemName.hpp"
@@ -25,6 +26,19 @@ InterimSession* CabledStation::session() {
 
 void CabledStation::type(const std::string& text) {
   _session.input()->paste(text);
+}
+
+void CabledStation::moveMouseTo(int x, int y) {
+  const MouseLocation mouse(&_session.machine()->mainMemory());
+  _session.input()->mouseMoved(x - mouse.x(), y - mouse.y());
+}
+
+void CabledStation::press(MouseButton button) {
+  _session.input()->pacer()->mouseButtonDown(button);
+}
+
+void CabledStation::release(MouseButton button) {
+  _session.input()->pacer()->mouseButtonUp(button);
 }
 
 const DiskPackFile& CabledStation::pack() const {

@@ -33,6 +33,8 @@ public:
 
   void runUntil(long long cycle);
 
+  void runFor(long long cycles);
+
 };
 
 

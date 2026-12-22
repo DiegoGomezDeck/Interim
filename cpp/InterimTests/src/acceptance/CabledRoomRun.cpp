@@ -34,3 +34,7 @@ void CabledRoomRun::runUntil(long long cycle) {
     _lane.step();
   }
 }
+
+void CabledRoomRun::runFor(long long cycles) {
+  runUntil(_lane.cycles() + cycles);
+}

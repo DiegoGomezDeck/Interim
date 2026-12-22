@@ -6,6 +6,7 @@
 #include "display/FrameBuffer.hpp"
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
+#include "input/MouseButton.hpp"
 #include "session/InterimSession.hpp"
 
 #include <string>
@@ -28,6 +29,12 @@ public:
   InterimSession* session();
 
   void type(const std::string& text);
+
+  void moveMouseTo(int x, int y);
+
+  void press(MouseButton button);
+
+  void release(MouseButton button);
 
   const DiskPackFile& pack() const;
 

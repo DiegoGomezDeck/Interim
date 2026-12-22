@@ -2,6 +2,7 @@
 
 #include "Room.hpp"
 #include "RoomJSON.hpp"
+#include "RoomLane.hpp"
 #include "RunCatalogue.hpp"
 #include "acceptance/WebRooms.hpp"
 #include "files/RunFolderFiles.hpp"
@@ -41,6 +42,18 @@ TEST_CASE("The web's Smalltalk room puts Smalltalk-72 on an Alto I, Smalltalk-76
   CHECK(room.machine(2).run().file() == "st80-maststlk.json");
   CHECK(room.machine(2).run().systemName() == "Alto II XM");
   CHECK(room.machine(2).run().controlRAM() == "3K");
+}
+
+TEST_CASE("The web's time-server room puts the Mesa Alto Gateway, with the 3K control RAM its image needs, and the diagnostics disk on an Alto II XM each, on the room's cable as host 1, the host its NewGateway.txt says, and station 101") {
+  const Room room = WebRooms::room("time-server.json");
+  REQUIRE(room.size() == 2);
+  REQUIRE(room.lanes().size() == 1);
+  CHECK(room.lanes()[0].isOnTheRoomCable());
+  CHECK(room.machine(0).run().file() == "gateway.json");
+  CHECK(room.machine(0).run().controlRAM() == "3K");
+  CHECK(room.machine(0).run().hostAddress() == 1);
+  CHECK(room.machine(1).run().file() == "diag.json");
+  CHECK(room.machine(1).run().hostAddress() == 0101);
 }
 
 TEST_CASE("Every web room is a room file whose machines are runs of the web's catalogue") {
