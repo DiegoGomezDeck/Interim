@@ -17,7 +17,7 @@ WebDriverServer::WebDriverServer(const std::string& program, const ChildProcess:
   _port(freePort()),
   _process(withPort(program, _port), more)
 {
-  waitUntilReady(program, client(), STARTUP_TIMEOUT_MILLIS);
+  waitUntilReady(program, HTTPClient("127.0.0.1", _port, STARTUP_TIMEOUT_MILLIS), STARTUP_TIMEOUT_MILLIS);
 }
 
 HTTPClient WebDriverServer::client() const {

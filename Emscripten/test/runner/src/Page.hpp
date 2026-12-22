@@ -40,6 +40,7 @@ private:
   static const int         NETWORK_IDLE_MILLIS = 500;
   static const int         FILE_CHOOSER_MILLIS = 5000;
   static const int         DOWNLOAD_MILLIS     = 5000;
+  static const int         PAGE_LOAD_MILLIS    = 300000;
 
   TestSite                          _site;
   TemporaryFolder                   _downloads;

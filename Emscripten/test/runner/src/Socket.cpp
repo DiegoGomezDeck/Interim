@@ -4,6 +4,7 @@
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <unistd.h>
 
 #include <cerrno>
@@ -12,12 +13,14 @@
 
 Socket::Socket(int descriptor) :
   _descriptor(descriptor),
+  _timeoutMillis(NEVER),
   _read(0)
 {
 }
 
 Socket::Socket(Socket&& other) noexcept :
   _descriptor(other._descriptor),
+  _timeoutMillis(other._timeoutMillis),
   _received(std::move(other._received)),
   _read(other._read)
 {
@@ -27,6 +30,7 @@ Socket::Socket(Socket&& other) noexcept :
 Socket& Socket::operator=(Socket&& other) noexcept {
   close();
   _descriptor       = other._descriptor;
+  _timeoutMillis    = other._timeoutMillis;
   _received         = std::move(other._received);
   _read             = other._read;
   other._descriptor = NOT_OPEN;
@@ -59,6 +63,12 @@ Socket::Pair Socket::pair() {
   return Pair(Socket(descriptors[0]), Socket(descriptors[1]));
 }
 
+void Socket::giveUpAfter(int millis) {
+  const timeval timeout = { millis / 1000, (millis % 1000) * 1000 };
+  setsockopt(_descriptor, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout);
+  _timeoutMillis = millis;
+}
+
 void Socket::send(const std::string& bytes) {
   size_t sent = 0;
   while (sent < bytes.size()) {
@@ -83,6 +93,9 @@ bool Socket::receiveMore() {
     const ssize_t count = ::recv(_descriptor, chunk, sizeof chunk, 0);
     if (count < 0 && errno == EINTR) {
       continue;
+    }
+    if (count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+      throw std::runtime_error("no answer in " + std::to_string(_timeoutMillis) + " ms");
     }
     if (count <= 0) {
       return false;

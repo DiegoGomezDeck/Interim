@@ -75,7 +75,8 @@ Page::Page(const BrowserDriver& chrome, const TestBuild& build, const Device& de
   _downloadCount(0),
   _session(chrome.openSession(SessionOptions(_downloads.path(), pageLoadStrategy)))
 {
-  _session->command("POST", "/timeouts", JSON::object({ { "script", 60000 }, { "pageLoad", 300000 } }));
+  static_assert(HTTPClient::ANSWER_TIMEOUT_MILLIS > PAGE_LOAD_MILLIS, "a page may load longer than a WebDriver server may take to answer");
+  _session->command("POST", "/timeouts", JSON::object({ { "script", 60000 }, { "pageLoad", JSON(PAGE_LOAD_MILLIS) } }));
   devTools("Emulation.setDeviceMetricsOverride", device.metrics());
   devTools("Emulation.setTouchEmulationEnabled", device.touch());
   devTools("Page.addScriptToEvaluateOnNewDocument", JSON::object({ { "source", PAGE_HOOKS } }));

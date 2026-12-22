@@ -4,7 +4,9 @@
 #include "HTTPServer.hpp"
 #include "Socket.hpp"
 
+#include <chrono>
 #include <string>
+#include <thread>
 
 
 namespace {
@@ -59,4 +61,12 @@ TEST_CASE("HTTPClient fails when nothing listens on its port") {
     port = server.port();
   }
   CHECK_THROWS(HTTPClient("127.0.0.1", port).request(HTTPRequest("GET", "/status", "", "")));
+}
+
+TEST_CASE("HTTPClient gives up on a server that does not answer in its timeout") {
+  HTTPServer server([](const HTTPRequest& request) {
+    std::this_thread::sleep_for(std::chrono::seconds(1));
+    return echo(request);
+  });
+  CHECK_THROWS_WITH(HTTPClient("127.0.0.1", server.port(), 100).request(HTTPRequest("GET", "/status", "", "")), "no answer in 100 ms");
 }
