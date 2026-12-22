@@ -10,12 +10,15 @@ SnapshotWriter::SnapshotWriter(Snapshot* snapshot) :
 {
 }
 
-void SnapshotWriter::open(const std::string& name) {
-  const int length = Conversions::lengthOf(name);
-  writeWord(Word16::fromInt(length));
-  for (int index = 0; index < length; index++) {
-    writeWord(Word16::fromInt(Conversions::codeAt(name, index)));
+void SnapshotWriter::appendText(const std::string& text) {
+  for (int index = 0; index < Conversions::lengthOf(text); index++) {
+    appendWord(Word16::fromInt(Conversions::codeAt(text, index)));
   }
+}
+
+void SnapshotWriter::open(const std::string& name) {
+  appendWord(Word16::fromInt(Conversions::lengthOf(name)));
+  appendText(name);
   writeInt(0);
   _contents[_depth] = _snapshot->size();
   _depth++;
@@ -37,6 +40,22 @@ void SnapshotWriter::closeSection() {
   close();
 }
 
+void SnapshotWriter::openBlock(const std::string& name) {
+  open(name);
+}
+
+void SnapshotWriter::appendWord(unsigned short word) {
+  _snapshot->append(word);
+}
+
+void SnapshotWriter::appendBool(bool flag) {
+  appendWord(Word16::fromInt(Word16::bitOf(flag)));
+}
+
+void SnapshotWriter::closeBlock() {
+  close();
+}
+
 void SnapshotWriter::writeWord(const std::string& name, unsigned short word) {
   writeInt(name, word);
 }
@@ -53,6 +72,21 @@ void SnapshotWriter::writeLong(const std::string& name, long long value) {
   open(name);
   writeLong(value);
   close();
+}
+
+void SnapshotWriter::writeText(const std::string& name, const std::string& text) {
+  openBlock(name);
+  appendText(text);
+  closeBlock();
+}
+
+void SnapshotWriter::writeFIFO(const std::string& name, const WordFIFO& fifo) {
+  openBlock(name);
+  appendWord(Word16::fromInt(fifo.count()));
+  for (int index = 0; index < WordFIFO::CAPACITY; index++) {
+    appendWord(fifo.word(index));
+  }
+  closeBlock();
 }
 
 void SnapshotWriter::writeWord(unsigned short word) {

@@ -39,8 +39,6 @@ private:
 
   void open(const std::string& name);
 
-  void openWords(const std::string& name, int words);
-
   void close();
 
 public:
@@ -54,6 +52,14 @@ public:
 
   void closeSection();
 
+  void openBlock(const std::string& name, int words);
+
+  unsigned short nextWord(unsigned short current);
+
+  bool nextBool(bool current);
+
+  void closeBlock();
+
   unsigned short readWord(const std::string& name, unsigned short current);
 
   bool readBool(const std::string& name, bool current);
@@ -61,6 +67,10 @@ public:
   int readInt(const std::string& name, int current);
 
   long long readLong(const std::string& name, long long current);
+
+  std::string readText(const std::string& name, const std::string& current);
+
+  void readFIFO(const std::string& name, WordFIFO* fifo);
 
   unsigned short readWord();
 

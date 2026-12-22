@@ -334,3 +334,71 @@ TEST_CASE("SnapshotReader refuses a number saved with another count of words, an
   reader.openSection("disk");
   CHECK_THROWS_WITH_AS(reader.readWord("KSTAT", 0), "the snapshot has 0 words of disk/KSTAT, not 4", std::logic_error);
 }
+
+TEST_CASE("SnapshotReader reads back a block of words and flags SnapshotWriter appended under one name, in order") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.openBlock("R");
+  writer.appendWord(0123456);
+  writer.appendWord(0177777);
+  writer.appendBool(true);
+  writer.closeBlock();
+  writer.writeWord("T", 1);
+  SnapshotReader reader(snapshot.get());
+  reader.openBlock("R", 3);
+  CHECK(reader.nextWord(0) == 0123456);
+  CHECK(reader.nextWord(0) == 0177777);
+  CHECK(reader.nextBool(false));
+  reader.closeBlock();
+  CHECK(reader.readWord("T", 0) == 1);
+}
+
+TEST_CASE("SnapshotReader reads the current words and flags of a block the snapshot lacks") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotReader                  reader(snapshot.get());
+  reader.openBlock("R", 3);
+  CHECK(reader.nextWord(1) == 1);
+  CHECK(reader.nextWord(2) == 2);
+  CHECK(reader.nextBool(true));
+  reader.closeBlock();
+}
+
+TEST_CASE("SnapshotReader refuses a block of another count of words, as it is of other hardware, and says where it is") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.openSection("processor");
+  writer.openBlock("S");
+  writer.appendWord(1);
+  writer.appendWord(2);
+  writer.closeBlock();
+  writer.closeSection();
+  SnapshotReader reader(snapshot.get());
+  reader.openSection("processor");
+  CHECK_THROWS_WITH_AS(reader.openBlock("S", 3), "the snapshot has 2 words of processor/S, not 3", std::logic_error);
+}
+
+TEST_CASE("SnapshotReader reads by its name the text SnapshotWriter wrote, an empty one too, and the current text of a name the snapshot lacks") {
+  const std::string               reason = "task 0 (emulator) mpc 01234: ALUF 017 undefined";
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  SnapshotWriter                  writer(snapshot.get());
+  writer.writeText("haltReason", reason);
+  writer.writeText("empty", "");
+  SnapshotReader reader(snapshot.get());
+  CHECK(reader.readText("haltReason", "") == reason);
+  CHECK(reader.readText("empty", "current") == "");
+  CHECK(reader.readText("other", "current") == "current");
+}
+
+TEST_CASE("SnapshotReader leaves as it is a WordFIFO whose name the snapshot lacks") {
+  const std::unique_ptr<Snapshot> snapshot(new Snapshot());
+  WordFIFO                        fifo;
+  SnapshotReader                  reader(snapshot.get());
+  fifo.load(1);
+  fifo.load(2);
+  fifo.load(3);
+  fifo.take();
+  reader.readFIFO("FIFO", &fifo);
+  CHECK(fifo.count() == 2);
+  CHECK(fifo.take() == 2);
+  CHECK(fifo.take() == 3);
+}

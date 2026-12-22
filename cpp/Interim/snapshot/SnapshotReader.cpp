@@ -75,11 +75,11 @@ std::string SnapshotReader::nameOf(int entry) const {
 }
 
 std::string SnapshotReader::path() const {
-  std::string path = nameOf(_entries[1]);
+  std::string names = nameOf(_entries[1]);
   for (int depth = 2; depth <= _depth; depth++) {
-    path = path + "/" + nameOf(_entries[depth]);
+    names = names + "/" + nameOf(_entries[depth]);
   }
-  return path;
+  return names;
 }
 
 void SnapshotReader::open(const std::string& name) {
@@ -92,14 +92,6 @@ void SnapshotReader::open(const std::string& name) {
   _starts[_depth]  = content;
   _nexts[_depth]   = content;
   _ends[_depth]    = end;
-}
-
-void SnapshotReader::openWords(const std::string& name, int words) {
-  open(name);
-  const int saved = _ends[_depth] - _starts[_depth];
-  if (_entries[_depth] != NONE && saved != words) {
-    throw std::logic_error("the snapshot has " + std::to_string(saved) + " words of " + path() + ", not " + std::to_string(words));
-  }
 }
 
 void SnapshotReader::close() {
@@ -118,6 +110,31 @@ void SnapshotReader::closeSection() {
   close();
 }
 
+void SnapshotReader::openBlock(const std::string& name, int words) {
+  open(name);
+  const int saved = _ends[_depth] - _starts[_depth];
+  if (_entries[_depth] != NONE && saved != words) {
+    throw std::logic_error("the snapshot has " + std::to_string(saved) + " words of " + path() + ", not " + std::to_string(words));
+  }
+}
+
+unsigned short SnapshotReader::nextWord(unsigned short current) {
+  if (isAtEnd()) {
+    return current;
+  }
+  const unsigned short word = _snapshot->word(_nexts[_depth]);
+  _nexts[_depth]++;
+  return word;
+}
+
+bool SnapshotReader::nextBool(bool current) {
+  return nextWord(Word16::fromInt(Word16::bitOf(current))) != 0;
+}
+
+void SnapshotReader::closeBlock() {
+  close();
+}
+
 unsigned short SnapshotReader::readWord(const std::string& name, unsigned short current) {
   return Word16::fromInt(readInt(name, current));
 }
@@ -131,10 +148,40 @@ int SnapshotReader::readInt(const std::string& name, int current) {
 }
 
 long long SnapshotReader::readLong(const std::string& name, long long current) {
-  openWords(name, LONG_WORDS);
+  openBlock(name, LONG_WORDS);
   const long long value = isAtEnd() ? current : readLong();
-  close();
+  closeBlock();
   return value;
+}
+
+std::string SnapshotReader::readText(const std::string& name, const std::string& current) {
+  if (!has(name)) {
+    return current;
+  }
+  std::string text;
+  open(name);
+  while (!isAtEnd()) {
+    text.push_back(Conversions::characterOf(nextWord(0)));
+  }
+  close();
+  return text;
+}
+
+void SnapshotReader::readFIFO(const std::string& name, WordFIFO* fifo) {
+  WordFIFO cells;
+  openBlock(name, 1 + WordFIFO::CAPACITY);
+  const int count = nextWord(Word16::fromInt(fifo->count()));
+  for (int index = 0; index < WordFIFO::CAPACITY; index++) {
+    cells.load(nextWord(fifo->word(index)));
+  }
+  closeBlock();
+  fifo->clear();
+  for (int cell = 0; cell < WordFIFO::CAPACITY; cell++) {
+    fifo->load(cells.word((cell + count) % WordFIFO::CAPACITY));
+  }
+  for (int taken = count; taken < WordFIFO::CAPACITY; taken++) {
+    fifo->take();
+  }
 }
 
 unsigned short SnapshotReader::readWord() {
