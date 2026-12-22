@@ -91,13 +91,13 @@ JSON TouchChecks::inkCorner(const Page& page, const std::string& screen) {
   return page.evaluate(INK_CORNER, JSON::array({ screen, App::ABOVE_PROMPT.top, App::ABOVE_PROMPT.bottom }));
 }
 
-int TouchChecks::draggedTo(const JSON& screen, int steps) {
-  return static_cast<int>(std::lround((steps - 1) * DRAG_STEP_PIXELS * 606 / screen["width"].asNumber()));
+int TouchChecks::draggedTo(const JSON& screen, int stepPixels) {
+  return static_cast<int>(std::lround((DRAG_STEPS - 1) * stepPixels * 606 / screen["width"].asNumber()));
 }
 
-int TouchChecks::dragStepsAboveThePrompt(const JSON& screen) {
+int TouchChecks::dragStepAboveThePrompt(const JSON& screen) {
   const int placeAboveThePrompt = (App::ABOVE_PROMPT.top + App::ABOVE_PROMPT.bottom) / 2;
-  return static_cast<int>(std::lround(placeAboveThePrompt * screen["width"].asNumber() / 606 / DRAG_STEP_PIXELS)) + 1;
+  return static_cast<int>(std::lround(placeAboveThePrompt * screen["width"].asNumber() / 606 / (DRAG_STEPS - 1)));
 }
 
 bool TouchChecks::isCursorAt(const JSON& ink, int place) {
@@ -178,7 +178,7 @@ void TouchChecks::testAppTakesAFingerAsATrackpad(Report& report) const {
   touch.drag(finger, DRAG_STEP_PIXELS, DRAG_STEPS);
   app.page().waitForTimeout(CURSOR_MOVE_MILLIS);
   const JSON after = inkCorner(app.page(), "altoScreen");
-  const int  place = draggedTo(screen);
+  const int  place = draggedTo(screen, DRAG_STEP_PIXELS);
   report.check("app: on a phone a finger dragged over the Alto screen moves the cursor from where it was, not to the finger, as far over the screen as the finger goes",
                before.isNull() && isCursorAt(after, place), JSON::object({ { "before", before }, { "after", after }, { "place", place } }).stringify());
   app.page().evaluate("() => document.activeElement.blur()");
@@ -213,13 +213,13 @@ void TouchChecks::testRoomPageTakesAFingerAsATrackpad(Report& report) const {
   const JSON screen  = boxes[1];
   report.check("room: on a phone the buttons RED, YELLOW and BLUE show below the Altos, in view, disabled in the overview and enabled once an Alto is focused",
                areInReach(buttons, screen, phone) && areInViewWithNoScrolling(buttons, phone) && overviewButtons.size() == 3 && areAll(true, overviewButtons) && areAll(false, buttons), JSON::object({ { "overviewButtons", overviewButtons }, { "buttons", buttons } }).stringify());
-  const int  steps  = dragStepsAboveThePrompt(screen);
+  const int  step   = dragStepAboveThePrompt(screen);
   const JSON before = inkCorner(page, Room::screenOf(1));
-  touch.drag(TouchScreen::middleOf(screen), DRAG_STEP_PIXELS, steps);
+  touch.drag(TouchScreen::middleOf(screen), step, DRAG_STEPS);
   touch.tap(TouchScreen::middleOf(screen));
   page.waitForTimeout(CURSOR_MOVE_MILLIS);
   const JSON after = inkCorner(page, Room::screenOf(1));
-  const int  place = draggedTo(screen, steps);
+  const int  place = draggedTo(screen, step);
   report.check("room: on a phone a finger dragged over the focused Alto moves its cursor as far over the screen as the finger goes", before.isNull() && isCursorAt(after, place), JSON::object({ { "before", before }, { "after", after }, { "place", place } }).stringify());
   const JSON tapped = page.evaluate("() => ({ touches: window.interimTouches.slice(-2), locks: window.interimPointerLockRequests, keyboard: document.activeElement.id })");
   report.check("room: on a phone a tap on the focused Alto goes to it, which takes the keyboard, and does not lock the pointer", tapped.stringify() == R"json({"touches":["touchBegan","touchEnded"],"locks":[],"keyboard":"roomScreens"})json", tapped.stringify());

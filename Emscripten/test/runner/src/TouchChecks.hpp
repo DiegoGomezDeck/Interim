@@ -22,8 +22,8 @@ private:
   static const std::string RECORD_MOUSE_BUTTONS_OF_THE_ALTO;
   static const std::string RECORD_TOUCHES_SENT_TO_THE_ALTOS;
   static const std::string INK_CORNER;
-  static const int         DRAG_STEP_PIXELS   = 10;
-  static const int         DRAG_STEPS         = 11;
+  static const int         DRAG_STEP_PIXELS   = 100;
+  static const int         DRAG_STEPS         = 2;
   static const int         DRAG_START_PIXELS  = 200;
   static const int         DRAG_ERROR_POINTS  = 3;
   static const int         CURSOR_MOVE_MILLIS = 500;
@@ -55,9 +55,9 @@ private:
 
   static JSON inkCorner(const Page& page, const std::string& screen);
 
-  static int draggedTo(const JSON& screen, int steps = DRAG_STEPS);
+  static int draggedTo(const JSON& screen, int stepPixels);
 
-  static int dragStepsAboveThePrompt(const JSON& screen);
+  static int dragStepAboveThePrompt(const JSON& screen);
 
   static bool isCursorAt(const JSON& ink, int place);
 
