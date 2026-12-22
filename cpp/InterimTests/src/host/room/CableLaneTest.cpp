@@ -4,6 +4,7 @@
 #include "fakes/MillisClockFake.hpp"
 #include "room/CableLane.hpp"
 
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -88,4 +89,38 @@ TEST_CASE("CableLane is halted once every one of its machines has halted") {
   clock.setNowMillis(ONE_MILLI);
   lane.step();
   CHECK(lane.isHalted());
+}
+
+TEST_CASE("CableLane awaits the silence of its cable, as a snapshot of its machines needs: it cycles them in turns while a packet is on it, not a cycle more, and none when it is silent already") {
+  std::vector<std::string> events;
+  MillisClockFake          clock;
+  CycledMachineSpy         first("first", &events, NEVER);
+  CycledMachineSpy         second("second", &events, NEVER);
+  CableLane                lane({ &first, &second }, &clock);
+  lane.step();
+  first.transceiver()->transmit(0123);
+  clock.setNowMillis(ONE_MILLI);
+  lane.step();
+  first.transceiver()->endTransmission();
+  events.clear();
+  lane.awaitSilence();
+  const long long silentCycle = lane.cycles();
+  const long long turns       = silentCycle - CYCLES_IN_ONE_MILLI;
+  REQUIRE(turns > 0);
+  CHECK((long long) events.size() == 2 * turns);
+  CHECK(events[0] == "first cycles");
+  CHECK(events[1] == "second cycles");
+  CHECK_FALSE(second.transceiver()->carrier());
+  lane.awaitSilence();
+  CHECK(lane.cycles() == silentCycle);
+}
+
+TEST_CASE("CableLane gives up its wait for a silent cable after a second of Alto time, rather than run for ever behind a machine that halted as it transmitted, and says why") {
+  std::vector<std::string> events;
+  MillisClockFake          clock;
+  CycledMachineSpy         halted("halted", &events, 0);
+  CableLane                lane({ &halted }, &clock);
+  halted.transceiver()->transmit(0123);
+  CHECK_THROWS_WITH_AS(lane.awaitSilence(), "no snapshot: after one more second of Alto time there is still a packet on the Ethernet cable", std::runtime_error);
+  CHECK(lane.cycles() == CableLane::LONGEST_WAIT_CYCLES);
 }

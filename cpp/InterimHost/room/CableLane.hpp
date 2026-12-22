@@ -6,12 +6,18 @@
 #include "room/SteppedMachine.hpp"
 #include "session/MillisClock.hpp"
 #include "session/RealTimePacer.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <vector>
 
 
 class CableLane : public SteppedMachine {
+public:
+  static constexpr long long LONGEST_WAIT_CYCLES = AltoTiming::CYCLES_PER_SECOND;
+
 private:
+  static const int ONE_CYCLE = 1;
+
   const std::vector<CycledMachine*> _machines;
   MillisClock* const                _clock;
   EthernetStations                  _stations;
@@ -31,6 +37,8 @@ public:
   bool isHalted() const override;
 
   long long cycles() const;
+
+  void awaitSilence();
 
 };
 

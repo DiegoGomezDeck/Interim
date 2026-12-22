@@ -1,5 +1,7 @@
 #include "CableLane.hpp"
 
+#include <stdexcept>
+
 
 CableLane::CableLane(const std::vector<CycledMachine*>& machines, MillisClock* clock) :
   _machines(machines),
@@ -40,4 +42,14 @@ bool CableLane::isHalted() const {
 
 long long CableLane::cycles() const {
   return _stations.cycles();
+}
+
+void CableLane::awaitSilence() {
+  const long long end = cycles() + LONGEST_WAIT_CYCLES;
+  while (!_stations.isCableSilent()) {
+    if (cycles() == end) {
+      throw std::runtime_error("no snapshot: after one more second of Alto time there is still a packet on the Ethernet cable");
+    }
+    _stations.run(ONE_CYCLE);
+  }
 }

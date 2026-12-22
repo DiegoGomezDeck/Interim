@@ -32,6 +32,8 @@ public:
 
   bool isOver() const;
 
+  void awaitSilence();
+
 };
 
 

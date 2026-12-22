@@ -76,3 +76,26 @@ TEST_CASE("LaneTurns is over once every machine of the lane has halted, on the c
   onTheCable.step();
   CHECK(onTheCable.isOver());
 }
+
+TEST_CASE("LaneTurns awaits the silence of its lane's cable for a snapshot, and runs no cycle of a lane off the cable, which has none to wait for") {
+  std::vector<std::string> steps;
+  std::vector<std::string> events;
+  MillisClockFake          clock;
+  SteppedMachineSpy        first("first", &steps, NEVER_HALTS);
+  SteppedMachineSpy        second("second", &steps, NEVER_HALTS);
+  CycledMachineSpy         firstCycled("first", &events, NEVER_HALTS);
+  CycledMachineSpy         secondCycled("second", &events, NEVER_HALTS);
+  LaneTurns                offTheCable(laneOfTwo(OFF_THE_CABLE), { &first, &second }, { &firstCycled, &secondCycled }, &clock);
+  offTheCable.awaitSilence();
+  CHECK(events.empty());
+  LaneTurns                onTheCable(laneOfTwo(ON_THE_CABLE), { &first, &second }, { &firstCycled, &secondCycled }, &clock);
+  onTheCable.step();
+  firstCycled.transceiver()->transmit(0123);
+  clock.setNowMillis(ONE_MILLI);
+  onTheCable.step();
+  firstCycled.transceiver()->endTransmission();
+  REQUIRE(secondCycled.transceiver()->carrier());
+  onTheCable.awaitSilence();
+  CHECK_FALSE(secondCycled.transceiver()->carrier());
+  CHECK(steps.empty());
+}

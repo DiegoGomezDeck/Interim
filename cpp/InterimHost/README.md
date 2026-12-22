@@ -139,7 +139,9 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   owns the room's `EthernetHub` and plugs each `EthernetStation` into a port of its own. Each `step()` asks its `MillisClock` the time once, starts the frame of every machine not halted,
   has the `EthernetStations` run the cycles one `RealTimePacer` owes the lane, in turns of one microcycle, each machine in
   the lane's order and then the hub (as `AltoIIEthernetTest` runs two Altos; the result does not depend on the order, which that test
-  checks), and ends every frame. It is halted once all its machines are.
+  checks), and ends every frame. It is halted once all its machines are. A snapshot holds the Altos and not what is on
+  their cable, so `awaitSilence()` first runs the lane on until no packet is on it, or throws after a second of Alto
+  time; `LaneTurns::awaitSilence()` does it for a lane, and nothing for one off the cable.
 - Room locks (`room/`): a host whose lanes run on threads of their own touches a room's Altos from its own thread
   (input, focus, pointer) only with the room locked. `RoomLock` (interface, a `BasicLockable` for `std::lock_guard`):
   `LaneLocks` has a `LaneLock` for each lane, which the lane's thread holds while it steps it, and locks them all, in
