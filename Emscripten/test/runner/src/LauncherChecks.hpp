@@ -41,6 +41,7 @@ private:
   static const std::string              EXPECTED_LAUNCHER_CARDS;
   static const std::string              RUNS_TOGGLE;
   static const std::string              LAUNCHER_ROOM_CARDS;
+  static const std::string              LAUNCHER_SECTION_TITLES;
   static const std::string              SHOWN_LINES_OF_THE_FIRST_CARD;
   static const std::string              SHOWN_MARKED_TEXT;
   static const std::string              EXPECTED_MARKED_TEXT;
@@ -72,6 +73,8 @@ private:
   void testLauncherListsTheRuns(Report& report) const;
 
   void testLauncherListsTheRoomsBeforeTheRuns(Report& report) const;
+
+  void testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& report) const;
 
   void testLauncherSaysWhatIsWrongWithARoom(Report& report) const;
 
@@ -126,6 +129,8 @@ private:
   std::unique_ptr<Page> openLauncher(const App::Routes& routes, const Device& device = Device::window(1280, 720)) const;
 
   std::unique_ptr<Page> openLauncherWithRuns(const std::vector<std::pair<std::string, JSON>>& runs, const Device& device = Device::window(1280, 720)) const;
+
+  JSON launcherTitlesWith(const App::Routes& routes, std::vector<std::string>& errors) const;
 
   Thumbnails launcherThumbnails(const std::vector<JSON>& runs, const App::Routes& routes) const;
 

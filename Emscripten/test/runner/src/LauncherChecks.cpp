@@ -35,6 +35,19 @@ const std::string LauncherChecks::LAUNCHER_ROOM_CARDS = R"js(() => Array.from(do
   const shown = selector => card.querySelector(selector) === null ? null : card.querySelector(selector).textContent;
   return { href: card.querySelector('h2 a').getAttribute('href'), name: shown('h2 a'), details: Array.from(card.querySelectorAll('.details li')).map(detail => detail.textContent), description: shown('.description') };
 }))js";
+const std::string LauncherChecks::LAUNCHER_SECTION_TITLES = R"js(() => {
+  const shown = id => {
+    const title = document.getElementById(id);
+    if (title === null) {
+      return null;
+    }
+    const part = selector => title.querySelector(selector) === null ? null : title.querySelector(selector).textContent;
+    return { title: part('.title'), help: part('.help'), visible: title.offsetParent !== null };
+  };
+  const follows = (first, second) => document.getElementById(first) !== null && document.getElementById(second) !== null
+    && (document.getElementById(first).compareDocumentPosition(document.getElementById(second)) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  return { rooms: shown('roomsTitle'), runs: shown('runsTitle'), inOrder: follows('roomsTitle', 'rooms') && follows('rooms', 'runsTitle') && follows('runsTitle', 'runs') };
+})js";
 const std::string LauncherChecks::SHOWN_LINES_OF_THE_FIRST_CARD = R"js(() => {
   const card  = document.querySelector('#runs > li');
   const lines = element => ({ lines: Math.round(element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)), clipped: element.scrollHeight > element.clientHeight });
@@ -166,6 +179,7 @@ LauncherChecks::LauncherChecks(const BrowserTests& tests) :
 void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherListsTheRuns(report); });
   checks.add([this](Report& report) { testLauncherListsTheRoomsBeforeTheRuns(report); });
+  checks.add([this](Report& report) { testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(report); });
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithARoom(report); });
   checks.add([this](Report& report) { testLauncherShowsTheDescriptionButNotTheHelpOfARun(report); });
   checks.add([this](Report& report) { testLauncherClampsTheTitleAndDescriptionOfACardToTwoLines(report); });
@@ -302,6 +316,27 @@ void LauncherChecks::testLauncherListsTheRoomsBeforeTheRuns(Report& report) cons
   const JSON opened = page->evaluate("() => location.pathname.split('/').pop() + location.search");
   report.check("app: a click on a room card opens the room page with its room", rooms.size() > 0 && opened == JSON("room.html?room=rooms/" + rooms[0].file), opened.stringify());
   checkNoPageErrors(report, page->errors());
+}
+
+JSON LauncherChecks::launcherTitlesWith(const App::Routes& routes, std::vector<std::string>& errors) const {
+  const auto page = openLauncher(App::withoutPROMs(routes));
+  page->waitedForFunction("() => document.querySelectorAll('#runs > li').length > 0", JSON(), App::STATUS_TIMEOUT_MILLIS);
+  page->waitForNetworkIdle();
+  const JSON                     titles     = page->evaluate(LAUNCHER_SECTION_TITLES);
+  const std::vector<std::string> pageErrors = page->errors();
+  errors.insert(errors.end(), pageErrors.begin(), pageErrors.end());
+  return titles;
+}
+
+void LauncherChecks::testLauncherTitlesTheRoomsAndTheRunsWithAShortHelp(Report& report) const {
+  std::vector<std::string> errors;
+  const JSON               withRooms = launcherTitlesWith({}, errors);
+  report.check("app: the launcher titles its rooms Rooms, with the short help Spaces with several Altos beside the title, and its runs Runs, with One Alto, each title over its cards, as the iOS app titles its sections",
+               withRooms.stringify() == R"json({"rooms":{"title":"Rooms","help":"Spaces with several Altos","visible":true},"runs":{"title":"Runs","help":"One Alto","visible":true},"inOrder":true})json", withRooms.stringify());
+  const JSON withoutRooms = launcherTitlesWith({ { "**/rooms/index.json", servedJSON("[]") } }, errors);
+  report.check("app: with no room the launcher shows neither title, as the iOS app shows no section titles without rooms",
+               !withoutRooms["rooms"].isNull() && !withoutRooms["rooms"]["visible"].asBoolean() && !withoutRooms["runs"]["visible"].asBoolean(), withoutRooms.stringify());
+  checkNoPageErrors(report, errors);
 }
 
 void LauncherChecks::testLauncherSaysWhatIsWrongWithARoom(Report& report) const {
