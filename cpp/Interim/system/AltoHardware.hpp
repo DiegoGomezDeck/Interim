@@ -25,22 +25,17 @@
 #include "display/DisplayController.hpp"
 #include "display/FrameBuffer.hpp"
 #include "display/MRTFunctions.hpp"
-#include "dover/ContrAltoScanLineTiming.hpp"
-#include "dover/DoverEngine.hpp"
 #include "dover/PageSink.hpp"
-#include "dover/TTLROSAdapter.hpp"
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
 #include "ethernet/EthernetTransceiver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "memory/MainMemory.hpp"
 #include "microcode/Task.hpp"
-#include "orbit/JumperedROSCable.hpp"
-#include "orbit/OrbitController.hpp"
-#include "orbit/OrbitFunctions.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "system/AltoBoards.hpp"
+#include "system/OrbitBoard.hpp"
 #include "system/TridentBoard.hpp"
 #include "timing/CycleClock.hpp"
 #include "timing/Scheduler.hpp"
@@ -67,17 +62,10 @@ private:
   CURTFunctions             _curtFunctions;
   MRTFunctions              _mrtFunctions;
   TridentBoard              _tridentBoard;
-  ContrAltoScanLineTiming   _scanLineTiming;
-  DoverEngine               _doverEngine;
-  TTLROSAdapter             _rosAdapter;
-  JumperedROSCable          _jumperedROSCable;
-  OrbitController           _orbitController;
-  OrbitFunctions            _orbitFunctions;
+  OrbitBoard                _orbitBoard;
   const AltoBoards          _boards;
 
   void connectDevices();
-
-  void connectOrbitBoard();
 
 public:
   static const int DEFAULT_HOST_ADDRESS = 042;

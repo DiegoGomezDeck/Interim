@@ -21,12 +21,7 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
   _curtFunctions(&_displayController),
   _mrtFunctions(&_displayController),
   _tridentBoard(&_scheduler, _processor.priorityEncoder()),
-  _scanLineTiming(),
-  _doverEngine(),
-  _rosAdapter(&_doverEngine, &_scheduler, &_scanLineTiming),
-  _jumperedROSCable(),
-  _orbitController(&_scheduler, _processor.priorityEncoder(), &_rosAdapter),
-  _orbitFunctions(&_orbitController),
+  _orbitBoard(&_scheduler, _processor.priorityEncoder()),
   _boards(boards)
 {
   connectDevices();
@@ -34,7 +29,7 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
     _tridentBoard.connectTo(&_processor);
   }
   if (_boards.hasOrbit()) {
-    connectOrbitBoard();
+    _orbitBoard.connectTo(&_processor);
   }
 }
 
@@ -55,19 +50,10 @@ void AltoHardware::connectDevices() {
   _ethernetController.registerEvents();
   _displayController.registerEvents();
   _tridentBoard.registerEvents();
-  _orbitController.registerEvents();
-  _rosAdapter.registerEvents();
+  _orbitBoard.registerEvents();
   _diskController.reset();
   _ethernetController.reset();
   _displayController.reset();
-}
-
-void AltoHardware::connectOrbitBoard() {
-  _processor.connectRAMRelated(Task::ORBIT, &_orbitFunctions);
-  _processor.connectSIOBoard(&_orbitController);
-  _rosAdapter.connect(_orbitController.eip());
-  _rosAdapter.reset();
-  _orbitController.reset();
 }
 
 const Processor& AltoHardware::processor() const {
@@ -107,11 +93,11 @@ void AltoHardware::loadTridentPack(int drive, DiskPack* pack) {
 }
 
 void AltoHardware::connectPageSink(PageSink* pageSink) {
-  _doverEngine.connect(pageSink);
+  _orbitBoard.connectPageSink(pageSink);
 }
 
 void AltoHardware::jumperROSCable() {
-  _orbitController.connectROS(&_jumperedROSCable);
+  _orbitBoard.jumperROSCable();
 }
 
 TaskSpecificFunctions* AltoHardware::taskSpecificFunctions(Task task) const {
@@ -182,15 +168,7 @@ void AltoHardware::saveTo(SnapshotWriter* writer) const {
   _displayController.saveTo(writer);
   writer->closeSection();
   _tridentBoard.saveTo(writer);
-  writer->openSection("Orbit");
-  _orbitController.saveTo(writer);
-  writer->closeSection();
-  writer->openSection("ROS adapter");
-  _rosAdapter.saveTo(writer);
-  writer->closeSection();
-  writer->openSection("Dover");
-  _doverEngine.saveTo(writer);
-  writer->closeSection();
+  _orbitBoard.saveTo(writer);
 }
 
 void AltoHardware::restoreFrom(SnapshotReader* reader) {
@@ -210,13 +188,5 @@ void AltoHardware::restoreFrom(SnapshotReader* reader) {
   _displayController.restoreFrom(reader);
   reader->closeSection();
   _tridentBoard.restoreFrom(reader);
-  reader->openSection("Orbit");
-  _orbitController.restoreFrom(reader);
-  reader->closeSection();
-  reader->openSection("ROS adapter");
-  _rosAdapter.restoreFrom(reader);
-  reader->closeSection();
-  reader->openSection("Dover");
-  _doverEngine.restoreFrom(reader);
-  reader->closeSection();
+  _orbitBoard.restoreFrom(reader);
 }
