@@ -9,25 +9,23 @@
 #include "ethernet/EthernetController.hpp"
 #include "ethernet/EthernetFunctions.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
+#include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
 
 
 static const int HOST_ADDRESS = 042;
-static const int BS_OFFSET    = 20;
-static const int F1_OFFSET    = 16;
-static const int F2_OFFSET    = 12;
 
 static MicroInstruction withBS(BusSource bs) {
-  return MicroInstruction((unsigned int) bs << BS_OFFSET);
+  return MicroInstruction(MicroWords::bs(bs));
 }
 
 static MicroInstruction withF1(SpecialFunction1 f1) {
-  return MicroInstruction((unsigned int) f1 << F1_OFFSET);
+  return MicroInstruction(MicroWords::f1(f1));
 }
 
 static MicroInstruction withF2(SpecialFunction2 f2) {
-  return MicroInstruction((unsigned int) f2 << F2_OFFSET);
+  return MicroInstruction(MicroWords::f2(f2));
 }
 
 TEST_CASE("EthernetFunctions names the Ethernet task's task-specific functions with their codes of the Alto II Ethernet microcode") {

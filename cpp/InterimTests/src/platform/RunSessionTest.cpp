@@ -2,14 +2,18 @@
 
 #include "Run.hpp"
 #include "RunJSON.hpp"
+#include "cpu/BusSource.hpp"
+#include "cpu/EmulatorFunctions.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
 #include "microcode/Task.hpp"
 #include "running/ConsoleSessionHost.hpp"
 #include "running/RunSession.hpp"
+#include "trident/TridentFunctions.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -22,7 +26,7 @@
 static const std::string RESTRICTED = "restricted";
 
 TEST_CASE("RunSession runs the run's Alto on the run's Ethernet host address, which RSNF reads onto BUS[8-15] (manual 3.4, 7.1)") {
-  const unsigned int   busNoneRSNFLoadL = (2u << 20) | (016u << 16) | (1u << 10);
+  const unsigned int   busNoneRSNFLoadL = MicroWords::bs(BusSource::NONE) | MicroWords::f1(EmulatorFunctions::RSNF) | MicroWords::LOAD_L;
   const unsigned short bus              = 0177523;
   const int            cycles           = 10;
   const PROMImagesFake proms            = AltoIIPROMImagesFake::repeating(busNoneRSNFLoadL);
@@ -36,7 +40,7 @@ TEST_CASE("RunSession runs the run's Alto on the run's Ethernet host address, wh
 }
 
 TEST_CASE("RunSession of a run with a Trident drive runs an Alto with the Trident board and the drive's pack: the emulator's STARTF with AC0 40B wakes task 3, whose STATUS shows drive 0 on line and ready") {
-  const unsigned int                      lFromStatusAt3    = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+  const unsigned int                      lFromStatusAt3    = MicroWords::bs(BusSource::NONE) | MicroWords::f2(TridentFunctions::STATUS) | MicroWords::LOAD_L | MicroWords::next(3);
   const unsigned short                    notOnLineNotReady = 0006000;
   const unsigned short                    runEnableOn       = 040;
   const int                               startfFromR5      = 5;

@@ -6,22 +6,19 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "memory/AltoIMainMemory.hpp"
 #include "memory/MemoryInterface.hpp"
 #include "microcode/Task.hpp"
 #include "system/AltoISystemType.hpp"
 
 
-static const int RSEL_OFFSET = 27;
-static const int ALUF_OFFSET = 23;
-static const int BS_OFFSET   = 20;
-static const int F1_OFFSET   = 16;
-static const int R37         = 037;
-static const int R36         = 036;
+static const int R37 = 037;
+static const int R36 = 036;
 
 static MicroInstruction microInstruction(int rsel, SpecialFunction1 f1) {
-  return MicroInstruction(((unsigned int) rsel << RSEL_OFFSET) | ((unsigned int) ALUFunction::BUS << ALUF_OFFSET) |
-                          ((unsigned int) BusSource::READ_R << BS_OFFSET) | ((unsigned int) f1 << F1_OFFSET));
+  return MicroInstruction(MicroWords::rsel(rsel) | MicroWords::aluf(ALUFunction::BUS) |
+                          MicroWords::bs(BusSource::READ_R) | MicroWords::f1(f1));
 }
 
 TEST_CASE("AltoISystemType makes the Alto I memory interface: MAR_ waits for cycle 6 and _MD outside a reference with MAR even reads 0 (Alto I MEM INT p.1, p.3)") {

@@ -6,6 +6,7 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
+#include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
 #include "fakes/ROSAdapterFake.hpp"
 #include "orbit/NoROSAdapter.hpp"
@@ -16,23 +17,20 @@
 #include <vector>
 
 
-static const int            BS_OFFSET = 20;
-static const int            F1_OFFSET = 16;
-static const int            F2_OFFSET = 12;
-static const unsigned short RESET     = 1;
-static const int            NEXT_7    = 4;
-static const int            NONE      = 0;
+static const unsigned short RESET  = 1;
+static const int            NEXT_7 = 4;
+static const int            NONE   = 0;
 
 static MicroInstruction withBS(BusSource bs) {
-  return MicroInstruction((unsigned int) bs << BS_OFFSET);
+  return MicroInstruction(MicroWords::bs(bs));
 }
 
 static MicroInstruction withF2(SpecialFunction2 f2) {
-  return MicroInstruction((unsigned int) f2 << F2_OFFSET);
+  return MicroInstruction(MicroWords::f2(f2));
 }
 
 static MicroInstruction withF1(SpecialFunction1 f1) {
-  return MicroInstruction((unsigned int) f1 << F1_OFFSET);
+  return MicroInstruction(MicroWords::f1(f1));
 }
 
 TEST_CASE("OrbitFunctions names the Orbit task's functions with their codes of orbitmc.mu and the Orbit guide's figure 1-6") {

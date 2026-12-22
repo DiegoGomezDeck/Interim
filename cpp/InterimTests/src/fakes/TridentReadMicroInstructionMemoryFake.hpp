@@ -1,24 +1,31 @@
 #ifndef TridentReadMicroInstructionMemoryFake_hpp
 #define TridentReadMicroInstructionMemoryFake_hpp
 
+#include "cpu/BusSource.hpp"
+#include "cpu/EmulatorFunctions.hpp"
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
+#include "disk/DiskFunctions.hpp"
+#include "fakes/MicroWords.hpp"
+#include "trident/TridentFunctions.hpp"
 
 
 class TridentReadMicroInstructionMemoryFake : public MicroInstructionMemory {
 private:
-  static const unsigned int STARTF_FROM_R5     = 5u << 27 | 017u << 16 | 1u;
-  static const unsigned int TASK               = 2u << 16 | 1u;
-  static const unsigned int CLRSTAT            = 014u << 16 | 030u;
-  static const unsigned int BLOCK              = 3u << 16 | 1u;
-  static const unsigned int KTAG_FROM_R6       = 6u << 27 | 012u << 12 | 5u;
-  static const unsigned int KDTA_FROM_R7       = 7u << 27 | 013u << 12 | 6u;
-  static const unsigned int WAIT_AND_TASK      = 2u << 16 | 014u << 12 | 6u;
-  static const unsigned int MAR_FROM_R10       = 010u << 27 | 1u << 16 | 020u;
-  static const unsigned int MD_FROM_KDTA_AT_20 = 2u << 20 | 6u << 12 | 021u;
-  static const unsigned int MAR_FROM_R11       = 011u << 27 | 1u << 16 | 022u;
-  static const unsigned int MD_FROM_KDTA_AT_22 = 2u << 20 | 6u << 12 | 023u;
-  static const unsigned int TASK_AT_23         = 2u << 16 | 023u;
+  static const unsigned int STARTF_FROM_R5     = MicroWords::rsel(5) | MicroWords::f1(EmulatorFunctions::STARTF) | MicroWords::next(1);
+  static const unsigned int TASK               = MicroWords::f1(SpecialFunction1::TASK) | MicroWords::next(1);
+  static const unsigned int CLRSTAT            = MicroWords::f1(DiskFunctions::CLRSTAT) | MicroWords::next(030);
+  static const unsigned int BLOCK              = MicroWords::f1(SpecialFunction1::BLOCK) | MicroWords::next(1);
+  static const unsigned int KTAG_FROM_R6       = MicroWords::rsel(6) | MicroWords::f2(TridentFunctions::KTAG) | MicroWords::next(5);
+  static const unsigned int KDTA_FROM_R7       = MicroWords::rsel(7) | MicroWords::f2(TridentFunctions::KDTA) | MicroWords::next(6);
+  static const unsigned int WAIT_AND_TASK      = MicroWords::f1(SpecialFunction1::TASK) | MicroWords::f2(TridentFunctions::WAIT) | MicroWords::next(6);
+  static const unsigned int MAR_FROM_R10       = MicroWords::rsel(010) | MicroWords::f1(SpecialFunction1::LOAD_MAR) | MicroWords::next(020);
+  static const unsigned int MD_FROM_KDTA_AT_20 = MicroWords::bs(BusSource::NONE) | MicroWords::f2(SpecialFunction2::LOAD_MD) | MicroWords::next(021);
+  static const unsigned int MAR_FROM_R11       = MicroWords::rsel(011) | MicroWords::f1(SpecialFunction1::LOAD_MAR) | MicroWords::next(022);
+  static const unsigned int MD_FROM_KDTA_AT_22 = MicroWords::bs(BusSource::NONE) | MicroWords::f2(SpecialFunction2::LOAD_MD) | MicroWords::next(023);
+  static const unsigned int TASK_AT_23         = MicroWords::f1(SpecialFunction1::TASK) | MicroWords::next(023);
 
   const MicroInstruction _startf;
   const MicroInstruction _task;

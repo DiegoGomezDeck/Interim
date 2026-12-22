@@ -19,6 +19,7 @@
 #include "fakes/EthernetInterfaceSpy.hpp"
 #include "fakes/IOAreaFake.hpp"
 #include "fakes/MicroInstructionMemoryFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/MouseSpy.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "fakes/SIOBoardSpy.hpp"
@@ -41,13 +42,6 @@ static const AltoIIXMSystemType   ALTO_II_XM;
 static const OneKRAMConfiguration ONE_K_RAM;
 static const NoDispatchPROM       NO_DISPATCH_PROM;
 
-static const int          RSEL_OFFSET    = 27;
-static const int          ALUF_OFFSET    = 23;
-static const int          BS_OFFSET      = 20;
-static const int          F1_OFFSET      = 16;
-static const int          F2_OFFSET      = 12;
-static const int          LOAD_T_OFFSET  = 11;
-static const int          LOAD_L_OFFSET  = 10;
 static const int          EMULATOR_START = 0;
 static const int          ORBIT_START    = 1;
 static const int          KSEC_START     = 4;
@@ -56,22 +50,13 @@ static const unsigned int NO_OPERATION   = 0;
 static const bool         LOAD           = true;
 static const bool         KEEP           = false;
 
-static unsigned int fieldBits(int value, int offset) {
-  return (unsigned int) value << offset;
-}
-
-static unsigned int flagBit(bool flag, int offset) {
-  return flag ? 1u << offset : 0u;
-}
-
 static unsigned int microInstructionWord(int rsel, ALUFunction aluf, BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2, bool loadT, bool loadL) {
-  return fieldBits(rsel, RSEL_OFFSET) | fieldBits((int) aluf, ALUF_OFFSET) | fieldBits((int) bs, BS_OFFSET) |
-         fieldBits((int) f1, F1_OFFSET) | fieldBits((int) f2, F2_OFFSET) |
-         flagBit(loadT, LOAD_T_OFFSET) | flagBit(loadL, LOAD_L_OFFSET);
+  return MicroWords::rsel(rsel) | MicroWords::aluf(aluf) | MicroWords::bs(bs) | MicroWords::f1(f1) | MicroWords::f2(f2) |
+         (loadT ? MicroWords::LOAD_T : NO_OPERATION) | (loadL ? MicroWords::LOAD_L : NO_OPERATION);
 }
 
 static unsigned int withNext(unsigned int word, int next) {
-  return word | (unsigned int) next;
+  return word | MicroWords::next(next);
 }
 
 static const unsigned int TASK_SWITCH = microInstructionWord(R0, ALUFunction::BUS, BusSource::READ_R, SpecialFunction1::TASK, SpecialFunction2::NONE, KEEP, KEEP);

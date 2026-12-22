@@ -6,22 +6,21 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SRegisterFunctions.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 
 
 static const OneKRAMConfiguration   ONE_K_RAM;
 static const ThreeKRAMConfiguration THREE_K_RAM;
-static const int                    RSEL_OFFSET = 27;
-static const int                    BS_OFFSET   = 20;
-static const int                    LREG        = 0;
-static const int                    S5          = 5;
-static const unsigned short         BANK_7      = 016;
-static const unsigned short         BANK_3      = 006;
-static const unsigned short         BANK_0      = 0177761;
+static const int                    LREG   = 0;
+static const int                    S5     = 5;
+static const unsigned short         BANK_7 = 016;
+static const unsigned short         BANK_3 = 006;
+static const unsigned short         BANK_0 = 0177761;
 
 static MicroInstruction sInstruction(int rsel, BusSource bs) {
-  return MicroInstruction((unsigned int) rsel << RSEL_OFFSET | (unsigned int) bs << BS_OFFSET);
+  return MicroInstruction(MicroWords::rsel(rsel) | MicroWords::bs(bs));
 }
 
 

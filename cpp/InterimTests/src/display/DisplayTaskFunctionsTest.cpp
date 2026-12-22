@@ -13,6 +13,7 @@
 #include "display/DisplayTaskFunctions.hpp"
 #include "display/DisplayController.hpp"
 #include "display/MRTFunctions.hpp"
+#include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
 
@@ -54,7 +55,7 @@ public:
 };
 
 static MicroInstruction instruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
-  return MicroInstruction(((unsigned int) bs << 20) | ((unsigned int) f1 << 16) | ((unsigned int) f2 << 12));
+  return MicroInstruction(MicroWords::bs(bs) | MicroWords::f1(f1) | MicroWords::f2(f2));
 }
 
 static MicroInstruction f2Instruction(SpecialFunction2 f2) {
@@ -103,7 +104,7 @@ TEST_CASE("Display task functions read R by the instruction's RSELECT") {
   const int           rsel = 7;
   DisplayFunctionsRig rig;
   DWTFunctions        dwt(&rig.controller);
-  CHECK(dwt.rsel(MicroInstruction((unsigned int) rsel << 27), rig.registers) == rsel);
+  CHECK(dwt.rsel(MicroInstruction(MicroWords::rsel(rsel)), rig.registers) == rsel);
 }
 
 TEST_CASE("Display task functions gate no F1 source onto the BUS: all ones, which the AND of the sources leaves as it is") {

@@ -3,6 +3,7 @@
 #include "activity/AltoHardwareActivity.hpp"
 #include "activity/DiabloLights.hpp"
 #include "audio/AudioDAC.hpp"
+#include "cpu/BusSource.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/DiskUnit.hpp"
@@ -10,6 +11,7 @@
 #include "fakes/AltoHardwareRig.hpp"
 #include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/NOPMicroInstructionMemoryFake.hpp"
 #include "fakes/OrbitMicroInstructionMemoryFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
@@ -19,6 +21,7 @@
 #include "microcode/Task.hpp"
 #include "system/AltoHardware.hpp"
 #include "timing/AltoTiming.hpp"
+#include "trident/TridentFunctions.hpp"
 
 #include <vector>
 
@@ -26,7 +29,7 @@
 static const int FIELD_CYCLES = (int) AltoTiming::FIELD_CYCLES;
 static const int NOVA_PC      = 6;
 
-static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+static const unsigned int   L_FROM_STATUS_AT_3   = MicroWords::bs(BusSource::NONE) | MicroWords::f2(TridentFunctions::STATUS) | MicroWords::LOAD_L | MicroWords::next(3);
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            STARTF_FROM_R5       = 5;
 static const int            TRIDENT_START_CYCLES = 12;

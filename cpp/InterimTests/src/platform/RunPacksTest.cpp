@@ -1,8 +1,10 @@
 #include "doctest.h"
 
 #include "RunJSON.hpp"
+#include "cpu/BusSource.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/MillisClockFake.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/TridentMicroInstructionMemoryFake.hpp"
@@ -13,11 +15,12 @@
 #include "system/AltoBoards.hpp"
 #include "system/AltoHardware.hpp"
 #include "system/AltoIIXMSystem.hpp"
+#include "trident/TridentFunctions.hpp"
 
 #include <sstream>
 
 
-static const unsigned int   L_FROM_STATUS_AT_3   = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+static const unsigned int   L_FROM_STATUS_AT_3   = MicroWords::bs(BusSource::NONE) | MicroWords::f2(TridentFunctions::STATUS) | MicroWords::LOAD_L | MicroWords::next(3);
 static const unsigned short NOT_ON_LINE_OR_READY = 0006000;
 static const unsigned short RUN_ENABLE_ON        = 040;
 static const int            STARTF_FROM_R5       = 5;

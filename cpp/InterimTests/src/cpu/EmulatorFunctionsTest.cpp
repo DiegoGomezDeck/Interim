@@ -8,6 +8,7 @@
 #include "cpu/Registers.hpp"
 #include "cpu/SRegisterFunctions.hpp"
 #include "cpu/ThreeKRAMConfiguration.hpp"
+#include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 
@@ -15,14 +16,11 @@
 static const OneKRAMConfiguration   ONE_K_RAM;
 static const ThreeKRAMConfiguration THREE_K_RAM;
 static const NoDispatchPROM         NO_DISPATCH_PROM;
-static const int                    RSEL_OFFSET = 27;
-static const int                    BS_OFFSET   = 20;
-static const int                    F1_OFFSET   = 16;
-static const int                    S5          = 5;
-static const unsigned short         BANK_7      = 016;
+static const int                    S5     = 5;
+static const unsigned short         BANK_7 = 016;
 
 static MicroInstruction sInstruction(BusSource bs) {
-  return MicroInstruction((unsigned int) S5 << RSEL_OFFSET | (unsigned int) bs << BS_OFFSET);
+  return MicroInstruction(MicroWords::rsel(S5) | MicroWords::bs(bs));
 }
 
 
@@ -58,7 +56,7 @@ TEST_CASE("EmulatorFunctions ESRB<- selects the emulator's S register bank from 
 TEST_CASE("EmulatorFunctions emulates ESRB<-") {
   SRegisterFunctions      sRegisters(&ONE_K_RAM);
   const EmulatorFunctions functions(&sRegisters, &NO_DISPATCH_PROM);
-  CHECK(functions.isEmulated(MicroInstruction((unsigned int) EmulatorFunctions::ESRB << F1_OFFSET)));
+  CHECK(functions.isEmulated(MicroInstruction(MicroWords::f1(EmulatorFunctions::ESRB))));
 }
 
 TEST_CASE("EmulatorFunctions restored from a snapshot has the STARTF software boot request it was saved with") {

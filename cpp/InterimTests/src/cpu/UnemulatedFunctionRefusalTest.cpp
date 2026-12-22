@@ -5,16 +5,13 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "cpu/UnemulatedFunctionRefusal.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "microcode/Task.hpp"
 
 
-static const int BS_OFFSET = 20;
-static const int F1_OFFSET = 16;
-static const int F2_OFFSET = 12;
-
 static MicroInstruction microInstruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
-  return MicroInstruction((unsigned int) bs << BS_OFFSET | (unsigned int) f1 << F1_OFFSET | (unsigned int) f2 << F2_OFFSET);
+  return MicroInstruction(MicroWords::bs(bs) | MicroWords::f1(f1) | MicroWords::f2(f2));
 }
 
 TEST_CASE("UnemulatedFunctionRefusal names the task in octal and by name, the mpc in octal, and the refused F1 by its manual name for the task") {

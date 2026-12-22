@@ -1,6 +1,8 @@
 #include "doctest.h"
 
 #include "activity/AltoHardwareActivity.hpp"
+#include "cpu/BusSource.hpp"
+#include "cpu/EmulatorFunctions.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
@@ -8,6 +10,7 @@
 #include "fakes/CycleClockFake.hpp"
 #include "fakes/EthernetCableSpy.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/RefusingFunctionsFake.hpp"
 #include "input/AltoKey.hpp"
@@ -100,7 +103,7 @@ TEST_CASE("InterimSession runs no cycles in its first step, then those a real Al
 }
 
 TEST_CASE("InterimSession runs an Alto with the Ethernet host address it is given, which RSNF reads onto BUS[8-15] (manual 3.4, 7.1)") {
-  const unsigned int         busNoneRSNFLoadL = (2u << 20) | (016u << 16) | (1u << 10);
+  const unsigned int         busNoneRSNFLoadL = MicroWords::bs(BusSource::NONE) | MicroWords::f1(EmulatorFunctions::RSNF) | MicroWords::LOAD_L;
   const int                  hostAddress      = 0123;
   const unsigned short       bus              = 0177523;
   const PROMImagesFake       proms            = AltoIIPROMImagesFake::repeating(busNoneRSNFLoadL);

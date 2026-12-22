@@ -1,5 +1,11 @@
 #include "doctest.h"
 
+#include "cpu/BusSource.hpp"
+#include "cpu/EmulatorFunctions.hpp"
+#include "cpu/SpecialFunction1.hpp"
+#include "cpu/SpecialFunction2.hpp"
+#include "cpu/TaskSpecificFunctions.hpp"
+#include "disk/DiskFunctions.hpp"
 #include "disk/DiskUnit.hpp"
 #include "disk/PackGeometry.hpp"
 #include "display/FrameBuffer.hpp"
@@ -9,6 +15,7 @@
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/MicroInstructionMemoryFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/PROMImagesFake.hpp"
 #include "fakes/PacketEncapsulationSpy.hpp"
 #include "fakes/PageSinkSpy.hpp"
@@ -20,8 +27,10 @@
 #include "input/Keyboard.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
+#include "orbit/OrbitFunctions.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "system/Alto.hpp"
+#include "trident/TridentFunctions.hpp"
 
 #include <vector>
 
@@ -49,7 +58,7 @@ TEST_CASE("Alto halts at what its microcode asks and is not emulated yet, tells 
 }
 
 TEST_CASE("Alto wires on its backplane the Ethernet host address it is given, which RSNF reads onto BUS[8-15] (manual 3.4, 7.1)") {
-  const unsigned int   busNoneRSNFLoadL = (2u << 20) | (016u << 16) | (1u << 10);
+  const unsigned int   busNoneRSNFLoadL = MicroWords::bs(BusSource::NONE) | MicroWords::f1(EmulatorFunctions::RSNF) | MicroWords::LOAD_L;
   const int            hostAddress      = 0123;
   const unsigned short bus              = 0177523;
   const AltoRig        rig(AltoIIPROMImagesFake::repeating(busNoneRSNFLoadL));
@@ -59,7 +68,7 @@ TEST_CASE("Alto wires on its backplane the Ethernet host address it is given, wh
 }
 
 TEST_CASE("Alto built as an Alto II XM dispatches from ACSOURCE.OLD, the 2KCTL.U3 of the Alto II 2K control board (CM-54), and not from ACSOURCE.NEW, the Alto I DP14: ACSOURCE with IR 0 ORs onto NEXT the complement of the PROM's data lines, in order, at address 377B (manual 3.4; SALTO 2kctl.u3 dxor 017), where ContrAlto 2 always loads ACSOURCE.NEW") {
-  const unsigned int acsourceToZero = (2u << 20) | (016u << 12);
+  const unsigned int acsourceToZero = MicroWords::bs(BusSource::NONE) | MicroWords::f2(EmulatorFunctions::ACSOURCE);
   const unsigned int dataLines      = 012;
   const int          dispatches     = 256;
   const int          oldDispatch    = 05;
@@ -181,17 +190,17 @@ TEST_CASE("Alto runs with the Orbit board only when it is given one") {
   CHECK_FALSE(withOrbit.machine()->lacksBoardOf(Task::ORBIT));
 }
 
-static const unsigned int F1_TASK       = 2u << 16;
-static const unsigned int F1_BLOCK      = 3u << 16;
+static const unsigned int F1_TASK       = MicroWords::f1(SpecialFunction1::TASK);
+static const unsigned int F1_BLOCK      = MicroWords::f1(SpecialFunction1::BLOCK);
 static const int          KSEC_START_AT = 4;
 
 TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is given: with task 1 raising and lowering PrintRequest over and over with OrbitROSCommand, the cycle after the cold start feeds a sheet, which the sink gets when the cycle ends (Orbit guide 1.9, 3.2)") {
-  const unsigned int         f1Clrstat      = 014u << 16;
-  const unsigned int         f1Startf       = 017u << 16;
-  const unsigned int         f2ROSCommand   = 016u << 12;
-  const unsigned int         fromR5         = 5u << 27;
-  const unsigned int         fromR6         = 6u << 27;
-  const unsigned int         fromR7         = 7u << 27;
+  const unsigned int         f1Clrstat      = MicroWords::f1(DiskFunctions::CLRSTAT);
+  const unsigned int         f1Startf       = MicroWords::f1(EmulatorFunctions::STARTF);
+  const unsigned int         f2ROSCommand   = MicroWords::f2(OrbitFunctions::ORBITROSCMD);
+  const unsigned int         fromR5         = MicroWords::rsel(5);
+  const unsigned int         fromR6         = MicroWords::rsel(6);
+  const unsigned int         fromR7         = MicroWords::rsel(7);
   const unsigned short       printers       = 4;
   const unsigned short       printRequest   = 060001;
   const unsigned short       noPrintRequest = 060000;
@@ -225,8 +234,8 @@ TEST_CASE("Alto prints the sheets of its Orbit's Dover to the page sink it is gi
 }
 
 TEST_CASE("Alto loads a pack in a drive: KSTAT, which KSEC reads after CLRSTAT, shows drive 0 not ready, bit 10, only without the pack (manual 6.1)") {
-  const unsigned int         bsKSTATLoadL = (3u << 20) | (1u << 10);
-  const unsigned int         f1Clrstat    = 014u << 16;
+  const unsigned int         bsKSTATLoadL = MicroWords::bs(DiskFunctions::READ_KSTAT) | MicroWords::LOAD_L;
+  const unsigned int         f1Clrstat    = MicroWords::f1(DiskFunctions::CLRSTAT);
   const unsigned short       notrdy       = 040;
   const int                  ksecReadAt   = 041;
   const int                  cycles       = 40000;
@@ -269,7 +278,7 @@ TEST_CASE("Alto built with a Trident board: the emulator's STARTF with AC0 40B w
 }
 
 TEST_CASE("Alto loads a pack in a drive of its Trident board: STATUS in task 3 shows drive 0 on line and ready only with the pack (Trident memo section 4)") {
-  const unsigned int                      lFromStatus       = 2u << 20 | 010u << 12 | 1u << 10 | 3u;
+  const unsigned int                      lFromStatus       = MicroWords::bs(BusSource::NONE) | MicroWords::f2(TridentFunctions::STATUS) | MicroWords::LOAD_L | MicroWords::next(3);
   const unsigned short                    notOnLineNotReady = 0006000;
   const unsigned short                    runEnableOn       = 040;
   const int                               cycles            = 12;
@@ -288,10 +297,10 @@ TEST_CASE("Alto loads a pack in a drive of its Trident board: STATUS in task 3 s
 }
 
 TEST_CASE("Alto connects an AudioSink to its Digital-Analog Converter: the sink hears the sample its microcode stores at 177776B, stamped with the cycle of the store") {
-  const unsigned int         readR6      = 6u << 27;
-  const unsigned int         readR7      = 7u << 27;
-  const unsigned int         f1LoadMAR   = 1u << 16;
-  const unsigned int         f2LoadMD    = 6u << 12;
+  const unsigned int         readR6      = MicroWords::rsel(6);
+  const unsigned int         readR7      = MicroWords::rsel(7);
+  const unsigned int         f1LoadMAR   = MicroWords::f1(SpecialFunction1::LOAD_MAR);
+  const unsigned int         f2LoadMD    = MicroWords::f2(SpecialFunction2::LOAD_MD);
   const unsigned short       dacAddress  = 0177776;
   const unsigned short       sample      = 0100000;
   const int                  waitMemory  = 020;

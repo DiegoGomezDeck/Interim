@@ -9,6 +9,7 @@
 #include "cpu/SpecialFunction2.hpp"
 #include "disk/DiskRecord.hpp"
 #include "disk/PackGeometry.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/TridentPackFake.hpp"
 #include "microcode/Task.hpp"
 #include "timing/AltoTiming.hpp"
@@ -18,18 +19,15 @@
 #include "trident/TridentOutputFunctions.hpp"
 
 
-static const int            BS_OFFSET        = 20;
-static const int            F1_OFFSET        = 16;
-static const int            F2_OFFSET        = 12;
-static const unsigned short RUN_ENABLE_ON    = 040;
-static const unsigned short ALL_ONES         = 0177777;
-static const unsigned short NOT_ON_LINE      = 0004000;
-static const unsigned short NOT_READY        = 0002000;
-static const unsigned short NOT_SELECTED     = 0010000;
-static const unsigned short HEAD_OVERFLOW    = 0040000;
-static const unsigned short SET_DRIVE        = 077400;
-static const int            WORD_CYCLES      = 10;
-static const int            SECTOR_CYCLES    = 10894;
+static const unsigned short RUN_ENABLE_ON = 040;
+static const unsigned short ALL_ONES      = 0177777;
+static const unsigned short NOT_ON_LINE   = 0004000;
+static const unsigned short NOT_READY     = 0002000;
+static const unsigned short NOT_SELECTED  = 0010000;
+static const unsigned short HEAD_OVERFLOW = 0040000;
+static const unsigned short SET_DRIVE     = 077400;
+static const int            WORD_CYCLES   = 10;
+static const int            SECTOR_CYCLES = 10894;
 static const long long      CYCLE_NS         = 170;
 static const unsigned short SET_CYLINDER     = 050000;
 static const unsigned short SET_HEAD         = 030000;
@@ -37,7 +35,7 @@ static const unsigned short CONTROL          = 010000;
 static const unsigned short READ             = 0100;
 
 static MicroInstruction microInstruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
-  return MicroInstruction((unsigned int) bs << BS_OFFSET | (unsigned int) f1 << F1_OFFSET | (unsigned int) f2 << F2_OFFSET);
+  return MicroInstruction(MicroWords::bs(bs) | MicroWords::f1(f1) | MicroWords::f2(f2));
 }
 
 static MicroInstruction withF2(SpecialFunction2 f2) {

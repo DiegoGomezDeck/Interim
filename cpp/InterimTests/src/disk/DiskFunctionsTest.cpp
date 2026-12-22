@@ -11,19 +11,17 @@
 #include "disk/KSECFunctions.hpp"
 #include "disk/KWDFunctions.hpp"
 #include "fakes/DiskPackFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "microcode/Task.hpp"
 #include "timing/Scheduler.hpp"
 
 
-static const int BS_OFFSET = 20;
-static const int F2_OFFSET = 12;
-
 static MicroInstruction withF2(SpecialFunction2 f2) {
-  return MicroInstruction((unsigned int) f2 << F2_OFFSET);
+  return MicroInstruction(MicroWords::f2(f2));
 }
 
 static MicroInstruction withBS(BusSource bs) {
-  return MicroInstruction((unsigned int) bs << BS_OFFSET);
+  return MicroInstruction(MicroWords::bs(bs));
 }
 
 TEST_CASE("DiskFunctions names the disk tasks' task-specific functions with their codes of manual 6.1 and appendix A") {
@@ -175,7 +173,7 @@ TEST_CASE("KSECFunctions leaves SECLATE running when the processor switches to K
 }
 
 static unsigned int instructionWord(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
-  return ((unsigned int) bs << 20) | ((unsigned int) f1 << 16) | ((unsigned int) f2 << 12);
+  return MicroWords::bs(bs) | MicroWords::f1(f1) | MicroWords::f2(f2);
 }
 
 TEST_CASE("DiskFunctions runs F1 10B and F2 17B, which the disk tasks do not define, as no function, as the F1 decoder 3205 A3 leaves output 10 unconnected and the F2 condition multiplexer 8231 A49 has I7 tied to GND (216389H sheet 17 A3, sheet 15 A49; appendix A), where Interim halted: F1 10B leaves KSTAT as it was, F2 17B ORs nothing onto NEXT") {

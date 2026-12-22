@@ -9,6 +9,7 @@
 #include "cpu/SpecialFunction1.hpp"
 #include "cpu/SpecialFunction2.hpp"
 #include "fakes/IOAreaFake.hpp"
+#include "fakes/MicroWords.hpp"
 #include "memory/XMMainMemory.hpp"
 #include "microcode/Task.hpp"
 
@@ -16,7 +17,7 @@
 static IOAreaFake NO_DEVICES;
 
 static MicroInstruction instruction(BusSource bs, SpecialFunction1 f1, SpecialFunction2 f2) {
-  return MicroInstruction(((unsigned int) bs << 20) | ((unsigned int) f1 << 16) | ((unsigned int) f2 << 12));
+  return MicroInstruction(MicroWords::bs(bs) | MicroWords::f1(f1) | MicroWords::f2(f2));
 }
 
 TEST_CASE("PriorityEncoderPARTWakeup wakes the parity task, 15B, when the memory sets WAKEPART, and PARTFunctions drops the wakeup only when the task runs, not on BLOCK nor on a store to MESR (manual appendix D; AIM 217173G sheet 11, S' = PARTAC')") {

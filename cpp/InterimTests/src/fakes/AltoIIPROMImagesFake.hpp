@@ -3,6 +3,7 @@
 
 #include "cpu/MicroInstruction.hpp"
 #include "cpu/MicroInstructionMemory.hpp"
+#include "fakes/MicroWords.hpp"
 #include "fakes/PROMImagesFake.hpp"
 
 
@@ -12,7 +13,7 @@ private:
   static const int          CONSTANT_WORDS  = 256;
   static const int          DISPATCH_WORDS  = 256;
   static const unsigned int ALL_NIBBLE_BITS = 017;
-  static const unsigned int F2_17           = 017u << 12;
+  static const unsigned int F2_17           = MicroWords::f2(SpecialFunction2::TASK_SPECIFIC_17);
   static const int          NIBBLE_BITS     = 4;
   static const int          MICROCODE_PROMS = 8;
   static const unsigned int EVERY_NIBBLE    = 0x11111111u;
