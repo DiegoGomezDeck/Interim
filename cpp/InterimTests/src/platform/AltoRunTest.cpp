@@ -1,7 +1,9 @@
 #include "doctest.h"
 
+#include "fakes/AltoIIPROMFolderFake.hpp"
 #include "fakes/RunClockFake.hpp"
 #include "running/AltoRun.hpp"
+#include "timing/AltoTiming.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -75,4 +77,16 @@ TEST_CASE("AltoRun tells when the PROMs of the run's Alto are not in ContrAlto 2
   std::ostringstream err;
   CHECK(AltoRun::run({RESTRICTED.string(), writeRun("promless.json", "{\"drive0\": null}"), "0"}, &clock, out, err) != 0);
   CHECK(err.str().find("alto-run: no PROM image file " + RESTRICTED.string() + "/contralto2/ROM/") == 0);
+}
+
+TEST_CASE("AltoRun runs the cycles an Alto runs in the seconds it is given by its clock, and says how many they were") {
+  RunClockFake       clock;
+  std::ostringstream out;
+  std::ostringstream err;
+  AltoIIPROMFolderFake::writeRunning(RESTRICTED / "contralto2" / "ROM");
+  CHECK(AltoRun::run({RESTRICTED.string(), writeRun("second.json", "{\"drive0\": null}"), "1"}, &clock, out, err) == 0);
+  std::filesystem::remove_all(RESTRICTED / "contralto2");
+  CHECK(err.str() == "");
+  CHECK(out.str() == "ran " + std::to_string(AltoTiming::CYCLES_PER_SECOND) + " cycles\n");
+  CHECK(clock.nowMillis() == 1000);
 }

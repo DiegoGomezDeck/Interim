@@ -23,9 +23,10 @@ InterimSession* ConsoleRun::session() {
 
 void ConsoleRun::runFor(int seconds) {
   const double endMillis = _clock->nowMillis() + seconds * MILLIS_IN_SECOND;
+  session()->step();
   while (!session()->isHalted() && _clock->nowMillis() < endMillis) {
-    session()->step();
     _clock->waitMillis(FRAME_MILLIS);
+    session()->step();
   }
   _out << "ran " << session()->cycles() << " cycles\n";
 }
