@@ -29,13 +29,17 @@ private:
   unsigned short    _firstWord;
   unsigned short    _otherWord;
   bool              _nextIsOtherWord;
-  bool              _readsMD;
+  bool              _readMDThisMicroinstruction;
 
   unsigned short otherAddress() const;
 
-  bool isIOReference() const;
+  unsigned short selectedAddress() const;
 
-  bool takeOtherWord();
+  unsigned short selectedWord() const;
+
+  void toggleWordSelect();
+
+  bool isIOReference() const;
 
 public:
   explicit AltoIIMemoryInterface(MainMemory* mainMemory);

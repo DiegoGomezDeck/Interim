@@ -15,7 +15,7 @@ AltoIIMemoryInterface::AltoIIMemoryInterface(MainMemory* mainMemory) :
   _firstWord(0),
   _otherWord(0),
   _nextIsOtherWord(false),
-  _readsMD(false)
+  _readMDThisMicroinstruction(false)
 {
 }
 
@@ -46,7 +46,7 @@ void AltoIIMemoryInterface::loadMAR(unsigned short address, Task task, bool exte
 }
 
 void AltoIIMemoryInterface::cycle() {
-  _readsMD = false;
+  _readMDThisMicroinstruction = false;
   if (!_referencing) {
     return;
   }
@@ -70,29 +70,37 @@ bool AltoIIMemoryInterface::isIOReference() const {
   return MemoryMap::isIOAddress(_mar);
 }
 
-bool AltoIIMemoryInterface::takeOtherWord() {
-  const bool other = _nextIsOtherWord;
+unsigned short AltoIIMemoryInterface::selectedAddress() const {
+  return _nextIsOtherWord ? otherAddress() : _mar;
+}
+
+unsigned short AltoIIMemoryInterface::selectedWord() const {
+  if (isIOReference()) {
+    return _mainMemory->read(selectedAddress(), _task, _extended);
+  }
+  return _nextIsOtherWord ? _otherWord : _firstWord;
+}
+
+void AltoIIMemoryInterface::toggleWordSelect() {
   _nextIsOtherWord = !_nextIsOtherWord;
-  return other;
 }
 
 unsigned short AltoIIMemoryInterface::readMD() {
-  const bool other = takeOtherWord();
-  _readsMD         = true;
-  if (isIOReference()) {
-    return _mainMemory->read(other ? otherAddress() : _mar, _task, _extended);
-  }
-  return other ? _otherWord : _firstWord;
+  const unsigned short word = selectedWord();
+  _readMDThisMicroinstruction = true;
+  toggleWordSelect();
+  return word;
 }
 
 void AltoIIMemoryInterface::loadMD(unsigned short word) {
-  if (_readsMD) {
-    takeOtherWord();
+  if (_readMDThisMicroinstruction) {
+    toggleWordSelect();
   }
   if (!_referencing || _cycle > LAST_LOAD_MD) {
     return;
   }
-  _mainMemory->write(takeOtherWord() ? otherAddress() : _mar, word, _task, _extended);
+  _mainMemory->write(selectedAddress(), word, _task, _extended);
+  toggleWordSelect();
 }
 
 void AltoIIMemoryInterface::saveTo(SnapshotWriter* writer) const {
