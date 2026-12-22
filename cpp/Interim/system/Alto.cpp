@@ -26,10 +26,6 @@ InputDevices* Alto::devices() {
   return _devices;
 }
 
-AudioDAC* Alto::dac() {
-  return &_dac;
-}
-
 const MainMemory* Alto::mainMemory() const {
   return _mainMemory;
 }
@@ -44,6 +40,10 @@ void Alto::connectHostInterface(PacketEncapsulation* hostInterface) {
 
 void Alto::connectTransceiver(EthernetTransceiver* transceiver) {
   _machine.connectTransceiver(transceiver);
+}
+
+void Alto::connectAudioSink(AudioSink* sink) {
+  _dac.connect(sink, _machine.clock());
 }
 
 void Alto::connectOrbit() {

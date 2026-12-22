@@ -468,8 +468,8 @@ hung?" when the screen shows nothing new. Its lights are an emulator aid: a real
   count into plain values (`TaskActivity`, `DiskActivity`, `AudioActivity`). No Observer interface, and no call into
   JavaScript per event.
 - **Wiring, in the host** (`AltoHardwareActivity`): it connects a `CountingTaskSpecificFunctions` in place of every task's
-  functions but the emulator's (`AltoHardware::taskSpecificFunctions` answers the connected ones, `AltoHardware::connect` puts the counter in their place), and loads packs and
-  connects the audio sink to the host's `AudioDAC` through their counters. The emulator's functions are built inside `Processor`, so the
+  functions but the emulator's (`AltoHardware::taskSpecificFunctions` answers the connected ones, `AltoHardware::connect` puts the counter in their place), and answers a
+  counter for each pack and audio sink (`counting`, `countingTrident`), which `InterimSession` loads into and connects to its `Alto`. The emulator's functions are built inside `Processor`, so the
   emulator's cycles are the frame's cycles minus the other tasks' counted ones; Processor calls `executing()` once a
   cycle for the executing task, so that is exact (the core acceptance test `AltoIIActivityTest` counts all 16 and gets
   every cycle once). After each frame `InterimSession` shows the activity to `Interim_Emscripten`, which hands
@@ -501,8 +501,8 @@ store (`writeSample(cycle, sample)`), read from the `CycleClock` of its `AltoHar
 cycles, 170.068 ns each). The page plays each sample at the time the Alto wrote it, as the hardware does, instead of
 assuming a steady 13 kHz as ContrAlto 2's `SDLAudioSink` does. ST-72 Music's FM microcode (music.dsk on the Alto I),
 for instance, stores a sample every 449 cycles on average (13.1 kHz, not 13), from 350 to 8064 cycles apart; played at
-13 kHz it would sound 13 cents flat and drift 77 ms every 10 s. `AltoHardwareActivity` connects
-the DAC to an `AudioOutput_Emscripten` through its counter and with the Alto's clock; it plays through Web Audio:
+13 kHz it would sound 13 cents flat and drift 77 ms every 10 s. `InterimSession` connects
+the Alto's DAC to an `AudioOutput_Emscripten` through the counter of its `AltoHardwareActivity` and with the Alto's clock; it plays through Web Audio:
 
 - `ResamplingAudioSink` (Adapter: `AudioSink` -> levels for the audio device) queues `StampedSample`s (cycle and word)
   in an `AudioSampleQueue`. Unsigned 16-bit mono, 100000B is silence, as ContrAlto 2. `nextLevel()` gives one frame

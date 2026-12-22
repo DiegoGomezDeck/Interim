@@ -36,7 +36,7 @@ void InterimSession::loadTridentPack(int drive, DiskPack* pack) {
 }
 
 void InterimSession::connectAudioSink(AudioSink* sink) {
-  _activity.connectAudioSink(_alto.dac(), sink);
+  _alto.connectAudioSink(_activity.counting(sink));
 }
 
 void InterimSession::plugIntoCable(EthernetCable* cable) {

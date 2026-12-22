@@ -57,8 +57,8 @@ gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `
 ## Sound
 
 The app plays what the Alto stores at 177776B, the audio DAC, as the web page does: `Interim_iOS` connects an
-`AudioOutput_iOS` (Adapter over `AVAudioEngine`) to its `InterimSession`, so the session's `AltoHardwareActivity` hands it
-every sample stamped with the cycle the Alto stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the
+`AudioOutput_iOS` (Adapter over `AVAudioEngine`) to its `InterimSession`, and the Alto writes
+to it, through the counter of the session's `AltoHardwareActivity`, every sample stamped with the cycle it stored it in. Its `ResamplingAudioSink` (`cpp/InterimHost`, the same the
 web plays) runs at the rate of the engine's output, and an `AVAudioSourceNode` renders it, through a `LockedAudioSink`,
 on the engine's thread while the display link's steps write to it. The audio session is ambient: the Alto's sound
 mixes with other apps' and the silent switch silences it. The acceptance test `AltoIMusicSessionTest`

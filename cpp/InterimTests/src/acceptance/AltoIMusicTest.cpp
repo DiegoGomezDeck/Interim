@@ -4,7 +4,6 @@
 #include "acceptance/AltoIPROMs.hpp"
 #include "acceptance/AltoIIPROMs.hpp"
 #include "acceptance/LongAcceptanceTests.hpp"
-#include "audio/AudioDAC.hpp"
 #include "cpu/MicroInstructionBank.hpp"
 #include "cpu/OneKRAMConfiguration.hpp"
 #include "disk/DiskUnit.hpp"
@@ -120,7 +119,7 @@ TEST_CASE("Alto I plays the Smalltalk-72 Music System from music.dsk: the date t
   size_t                       nextStroke           = 0;
   int                          emulatorCyclesInRAM0 = 0;
   machine.loadPack(DiskUnit::DP0, &pack);
-  alto.dac()->connect(&sink, machine.clock());
+  alto.connectAudioSink(&sink);
   for (int cycle = 0; cycle < cycles; cycle++) {
     for (; nextStroke < strokes.size() && strokes[nextStroke].cycle <= cycle; nextStroke++) {
       const KeyStroke& stroke = strokes[nextStroke];

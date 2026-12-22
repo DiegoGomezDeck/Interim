@@ -2,6 +2,7 @@
 #define Alto_hpp
 
 #include "audio/AudioDAC.hpp"
+#include "audio/AudioSink.hpp"
 #include "cpu/ConstantROM.hpp"
 #include "cpu/ControlMemoryConfiguration.hpp"
 #include "cpu/DispatchPROM.hpp"
@@ -42,8 +43,6 @@ public:
 
   InputDevices* devices();
 
-  AudioDAC* dac();
-
   const MainMemory* mainMemory() const;
 
   const FrameBuffer& frameBuffer() const;
@@ -51,6 +50,8 @@ public:
   void connectHostInterface(PacketEncapsulation* hostInterface);
 
   void connectTransceiver(EthernetTransceiver* transceiver);
+
+  void connectAudioSink(AudioSink* sink);
 
   void connectOrbit();
 

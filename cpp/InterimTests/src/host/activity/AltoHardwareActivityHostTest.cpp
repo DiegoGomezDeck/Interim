@@ -110,7 +110,7 @@ TEST_CASE("AltoHardwareActivity keeps counting for a drive's pack once it counts
   CHECK(oldPack.read(0, 0, 0, DiskRecord::DATA, 0) == word);
 }
 
-TEST_CASE("AltoHardwareActivity connects an AudioSink to the Alto through a counter, so the DAC's samples reach it stamped with the Alto's cycle and are counted for the frame") {
+TEST_CASE("AltoHardwareActivity answers a counter for an AudioSink: connected to the DAC, its samples reach the sink stamped with the Alto's cycle and are counted for the frame") {
   const int                           dacAddress = 0177776;
   const unsigned short                sample     = 0100000;
   const int                           cycles     = 5;
@@ -121,7 +121,7 @@ TEST_CASE("AltoHardwareActivity connects an AudioSink to the Alto through a coun
   AltoHardwareRig                     rig(&microcode, &dac);
   AltoHardware                        alto       = rig.alto();
   AltoHardwareActivity                activity(&alto);
-  activity.connectAudioSink(&dac, &sink);
+  dac.connect(activity.counting(&sink), alto.clock());
   alto.run(cycles);
   rig.mainMemory().write(dacAddress, sample);
   CHECK(sink.cycles() == std::vector<long long>({cycles}));
@@ -129,6 +129,22 @@ TEST_CASE("AltoHardwareActivity connects an AudioSink to the Alto through a coun
   CHECK(activity.dacSamples() == 1);
   activity.startFrame();
   CHECK(activity.dacSamples() == 0);
+}
+
+TEST_CASE("AltoHardwareActivity keeps counting for an AudioSink once it counts for another: the DAC still holds the old counter until the new one is connected") {
+  const long long                     cycle    = 5;
+  const unsigned short                sample   = 0100000;
+  const NOPMicroInstructionMemoryFake microcode;
+  AudioSinkSpy                        oldSink;
+  AudioSinkSpy                        newSink;
+  AltoHardwareRig                     rig(&microcode);
+  AltoHardware                        alto     = rig.alto();
+  AltoHardwareActivity                activity(&alto);
+  AudioSink*                          counting = activity.counting(&oldSink);
+  activity.counting(&newSink);
+  counting->writeSample(cycle, sample);
+  CHECK(oldSink.samples() == std::vector<unsigned short>({sample}));
+  CHECK(activity.dacSamples() == 1);
 }
 
 TEST_CASE("AltoHardwareActivity counts the cycles of the tasks of the Trident board: the emulator's STARTF with AC0 40B wakes task 3, which runs and is counted") {

@@ -9,7 +9,6 @@
 #include "activity/DiskActivity.hpp"
 #include "activity/TaskActivity.hpp"
 #include "activity/TridentLights.hpp"
-#include "audio/AudioDAC.hpp"
 #include "audio/AudioSink.hpp"
 #include "disk/DiskPack.hpp"
 #include "disk/DiskUnit.hpp"
@@ -37,7 +36,7 @@ private:
   std::vector<CountingDiskPack*>              _countingPacks;
   bool                                        _isLoaded[DRIVES];
   bool                                        _isTridentLoaded[TRIDENT_DRIVES];
-  CountingAudioSink*                          _countingSink;
+  std::vector<CountingAudioSink*>             _countingSinks;
   long long                                   _frameStartCycles;
   int                                         _frameStartNovaPC;
 
@@ -62,7 +61,7 @@ public:
 
   DiskPack* countingTrident(int drive, DiskPack* pack);
 
-  void connectAudioSink(AudioDAC* dac, AudioSink* sink);
+  AudioSink* counting(AudioSink* sink);
 
   int frameCycles() const;
 

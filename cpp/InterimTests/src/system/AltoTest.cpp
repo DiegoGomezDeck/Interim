@@ -6,6 +6,7 @@
 #include "disk/PackGeometry.hpp"
 #include "display/FrameBuffer.hpp"
 #include "fakes/AltoIIPROMImagesFake.hpp"
+#include "fakes/AudioSinkSpy.hpp"
 #include "fakes/DiskPackFake.hpp"
 #include "fakes/EthernetTransceiverSpy.hpp"
 #include "fakes/MicroInstructionMemoryFake.hpp"
@@ -22,6 +23,8 @@
 #include "snapshot/SnapshotCopy.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoIIXMSystem.hpp"
+
+#include <vector>
 
 
 TEST_CASE("Alto is built from the PROM images, the system and the control RAM it runs, and runs the cycles it is asked to") {
@@ -268,4 +271,35 @@ TEST_CASE("Alto loads a pack in a drive of its Trident board: STATUS in task 3 s
   loaded.run(cycles);
   CHECK(empty.machine()->processor().registers().l()                         == notOnLineNotReady);
   CHECK((loaded.machine()->processor().registers().l() & notOnLineNotReady) == 0);
+}
+
+TEST_CASE("Alto connects an AudioSink to its Digital-Analog Converter: the sink hears the sample its microcode stores at 177776B, stamped with the cycle of the store") {
+  const unsigned int         readR6       = 6u << 27;
+  const unsigned int         readR7       = 7u << 27;
+  const unsigned int         f1LoadMAR    = 1u << 16;
+  const unsigned int         f2LoadMD     = 6u << 12;
+  const unsigned short       dacAddress   = 0177776;
+  const unsigned short       sample       = 0100000;
+  const int                  waitMemory   = 020;
+  const int                  storeSample  = 021;
+  const int                  loop         = 022;
+  const int                  cycles       = 10;
+  const AltoIIXMSystem       system;
+  const OneKRAMConfiguration controlRAM;
+  MicroInstructionMemoryFake microcode;
+  AudioSinkSpy               sink;
+  microcode.store(0, readR6 | f1LoadMAR | waitMemory);
+  microcode.store(waitMemory, storeSample);
+  microcode.store(storeSample, readR7 | f2LoadMD | loop);
+  microcode.store(loop, loop);
+  const PROMImagesFake proms = AltoIIPROMImagesFake::holding(microcode);
+  Alto                 alto(&proms, &system, &controlRAM, AltoHardware::DEFAULT_HOST_ADDRESS, TridentBoard::NONE);
+  alto.connectAudioSink(&sink);
+  alto.machine()->loadableRegisters().loadR(6, dacAddress);
+  alto.machine()->loadableRegisters().loadR(7, sample);
+  alto.run(cycles);
+  CHECK(sink.samples() == std::vector<unsigned short>({sample}));
+  REQUIRE(sink.cycles().size() == 1);
+  CHECK(sink.cycles().front() > 0);
+  CHECK(sink.cycles().front() < cycles);
 }

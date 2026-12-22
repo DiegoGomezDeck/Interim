@@ -15,7 +15,7 @@ AltoHardwareActivity::AltoHardwareActivity(AltoHardware* alto) :
   _countingPacks(),
   _isLoaded(),
   _isTridentLoaded(),
-  _countingSink(NULL),
+  _countingSinks(),
   _frameStartCycles(0),
   _frameStartNovaPC(0)
 {
@@ -30,7 +30,9 @@ AltoHardwareActivity::~AltoHardwareActivity() {
   for (CountingDiskPack* pack : _countingPacks) {
     delete pack;
   }
-  delete _countingSink;
+  for (CountingAudioSink* sink : _countingSinks) {
+    delete sink;
+  }
 }
 
 void AltoHardwareActivity::countEveryTaskButTheEmulator() {
@@ -60,10 +62,9 @@ DiskPack* AltoHardwareActivity::counting(DiskPack* pack, DiskActivity* activity)
   return _countingPacks.back();
 }
 
-void AltoHardwareActivity::connectAudioSink(AudioDAC* dac, AudioSink* sink) {
-  delete _countingSink;
-  _countingSink = new CountingAudioSink(sink, &_audio);
-  dac->connect(_countingSink, _alto->clock());
+AudioSink* AltoHardwareActivity::counting(AudioSink* sink) {
+  _countingSinks.push_back(new CountingAudioSink(sink, &_audio));
+  return _countingSinks.back();
 }
 
 int AltoHardwareActivity::frameCycles() const {

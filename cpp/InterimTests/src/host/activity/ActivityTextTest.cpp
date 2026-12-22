@@ -215,7 +215,7 @@ TEST_CASE("ActivityText ends with the samples the DAC took in the frame, as wide
   const int        samples    = 1234;
   AudioSinkSpy     sink;
   ActivityTextAlto alto;
-  alto.activity.connectAudioSink(&alto.dac, &sink);
+  alto.dac.connect(alto.activity.counting(&sink), alto.alto.clock());
   for (int sample = 0; sample < samples; sample++) {
     alto.rig.mainMemory().write(dacAddress, (unsigned short) sample);
   }
