@@ -26,11 +26,14 @@ private:
   static const std::string SHOWN_BACKGROUND;
   static const std::string RECORD_PASTES_TO_THE_WORKERS;
   static const std::string SCREENS_AND_FRAMES;
+  static const std::string CAPTIONS_AND_SCREENS;
+  static const std::string SHOWN_ROOM_HELP;
   static const int         JUST_ABOVE_THE_ALTO_HEIGHT = 870;
 
   const BrowserTests&  _tests;
   const Resources      _resources;
   const CommittedFiles _runs;
+  const CommittedFiles _rooms;
 
   void testRoomPageStartsEveryAltoOfTheRoomInTheOverview(Report& report) const;
 
@@ -61,6 +64,14 @@ private:
 
   JSON shownBackgroundOf(const JSON& room, Report& report) const;
 
+  void testRoomPageCaptionsEachAltoWithTheLabelOfTheRoom(Report& report) const;
+
+  void testRoomPageShowsTheHelpOfTheRoom(Report& report) const;
+
+  void testRoomPageOffersTheCommandsAndHelpTheRoomGivesTheFocusedAlto(Report& report) const;
+
+  bool skipsWithoutTheTwoStations(Report& report, const std::string& what) const;
+
   Device windowJustAboveTheAlto(int devicePixels) const;
 
   static bool areLessThanATenthAboveTheAlto(const JSON& frames);
@@ -78,6 +89,18 @@ private:
   static JSON offerOf(const JSON& run);
 
   static JSON focusOf(const Room& room);
+
+  static JSON labelsOf(const JSON& room);
+
+  static bool captionsUnderTheirScreens(const JSON& shown, const JSON& labels);
+
+  static bool hasThinBorder(const JSON& screen);
+
+  static JSON roomHelpShown(const JSON& room);
+
+  static bool offersTheCommandsGiven(const JSON& shown, const JSON& given);
+
+  static JSON withHelpOnMachine(const JSON& room, size_t helped, const std::string& help);
 
 public:
   explicit RoomChecks(const BrowserTests& tests);

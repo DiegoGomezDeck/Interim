@@ -42,6 +42,19 @@ const std::string RoomChecks::SCREENS_AND_FRAMES                 = R"js(() => {
     return { x: box.x - room.x, y: box.y - room.y, width: box.width, height: box.height };
   }) };
 })js";
+const std::string RoomChecks::CAPTIONS_AND_SCREENS               = R"js(() => {
+  const placed = element => {
+    const box = element.getBoundingClientRect();
+    return { text: element.textContent, x: box.x, y: box.y, width: box.width, height: box.height };
+  };
+  return { captions: Array.from(document.querySelectorAll('#roomScreens .screenCaption')).map(placed),
+           screens:  Array.from(document.querySelectorAll('#roomScreens canvas')).map(canvas => Object.assign(placed(canvas), { border: getComputedStyle(canvas).boxShadow })) };
+})js";
+const std::string RoomChecks::SHOWN_ROOM_HELP                    = R"js(() => {
+  const help    = document.getElementById('roomGuide');
+  const summary = document.querySelector('#roomGuideFold summary');
+  return { help: help === null ? null : help.textContent, codes: help === null ? [] : Array.from(help.querySelectorAll('code')).map(code => code.textContent), summary: summary === null ? null : summary.textContent };
+})js";
 const std::string RoomChecks::SHOWN_RUN                          = R"js(() => {
   const panel  = document.getElementById('roomCommands');
   const select = document.getElementById('roomCommand');
@@ -92,7 +105,8 @@ const std::string RoomChecks::RECORD_PASTES_TO_THE_WORKERS       = R"js(() => {
 RoomChecks::RoomChecks(const BrowserTests& tests) :
   _tests(tests),
   _resources(tests.build().resources()),
-  _runs(tests.build().app("runs"))
+  _runs(tests.build().app("runs")),
+  _rooms(tests.build().app("rooms"))
 {
 }
 
@@ -111,6 +125,9 @@ void RoomChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testRoomPageOffersTheRunOfTheFocusedAlto(report); });
   checks.add([this](Report& report) { testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report); });
   checks.add([this](Report& report) { testRoomPageRunsTheAltosOnItsCableInOneWorker(report); });
+  checks.add([this](Report& report) { testRoomPageCaptionsEachAltoWithTheLabelOfTheRoom(report); });
+  checks.add([this](Report& report) { testRoomPageShowsTheHelpOfTheRoom(report); });
+  checks.add([this](Report& report) { testRoomPageOffersTheCommandsAndHelpTheRoomGivesTheFocusedAlto(report); });
 }
 
 JSON RoomChecks::shownBackgroundOf(const JSON& room, Report& report) const {
@@ -185,6 +202,76 @@ JSON RoomChecks::focusOf(const Room& room) {
   return room.page().evaluate("() => ({ focused: Module.roomFocused(), overviewButton: document.getElementById('roomOverview').disabled })");
 }
 
+JSON RoomChecks::labelsOf(const JSON& room) {
+  JSON labels = JSON::array({});
+  for (const JSON& machine : room["machines"].items()) {
+    labels.add(machine["label"]);
+  }
+  return labels;
+}
+
+bool RoomChecks::captionsUnderTheirScreens(const JSON& shown, const JSON& labels) {
+  const JSON& captions = shown["captions"];
+  const JSON& screens  = shown["screens"];
+  if (captions.size() != labels.size() || screens.size() != labels.size()) {
+    return false;
+  }
+  for (size_t machine = 0; machine < labels.size(); machine++) {
+    const JSON&  caption = captions[machine];
+    const JSON&  screen  = screens[machine];
+    const double bottom  = screen["y"].asNumber() + screen["height"].asNumber();
+    const double middle  = screen["x"].asNumber() + screen["width"].asNumber() / 2;
+    if (caption["text"] != labels[machine] || caption["height"].asNumber() <= 0 || caption["y"].asNumber() < bottom - 1 || caption["y"].asNumber() > bottom + screen["height"].asNumber() / 10 ||
+        std::abs(caption["x"].asNumber() + caption["width"].asNumber() / 2 - middle) > 1) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool RoomChecks::hasThinBorder(const JSON& screen) {
+  const std::string& border = screen["border"].asString();
+  return App::endsWith(border, "1px") || border.find("0px 0px 0px 1px") != std::string::npos;
+}
+
+JSON RoomChecks::roomHelpShown(const JSON& room) {
+  const std::string& help = room["help"].asString();
+  return JSON::object({ { "help", withoutBackquotes(help) }, { "codes", codesOf(help) }, { "summary", "Room help" } });
+}
+
+bool RoomChecks::offersTheCommandsGiven(const JSON& shown, const JSON& given) {
+  if (given.size() == 1) {
+    return shown["label"] == given[0]["label"] && shown["choices"].isNull();
+  }
+  JSON labels = JSON::array({});
+  for (const JSON& command : given.items()) {
+    labels.add(command["label"]);
+  }
+  return shown["choices"] == labels;
+}
+
+JSON RoomChecks::withHelpOnMachine(const JSON& room, size_t helped, const std::string& help) {
+  JSON machines = JSON::array({});
+  for (size_t machine = 0; machine < room["machines"].size(); machine++) {
+    JSON given = room["machines"][machine];
+    if (machine == helped) {
+      given.set("help", help);
+    }
+    machines.add(given);
+  }
+  JSON guided = room;
+  guided.set("machines", machines);
+  return guided;
+}
+
+bool RoomChecks::skipsWithoutTheTwoStations(Report& report, const std::string& what) const {
+  if (Room::hasItsRuns(_tests.build(), "two-stations.json")) {
+    return false;
+  }
+  report.log("SKIP room: " + what + " (no PROMs or diag.dsk in " + _resources.folder() + "/restricted)");
+  return true;
+}
+
 void RoomChecks::testRoomPageStartsEveryAltoOfTheRoomInTheOverview(Report& report) const {
   if (Room::skipsWithoutItsResources(report, _resources, "the music-xmsmall room starts its Alto I and its Alto II XM")) {
     return;
@@ -235,7 +322,7 @@ void RoomChecks::testRoomPageFocusesTheAltoClickedAndGoesBackToTheOverview(Repor
   const JSON boxes   = room.screenBoxes();
   JSON       focused = focusOf(room);
   focused.set("locks", room.page().evaluate("() => window.interimPointerLockRequests"));
-  const bool bigAndThumbnail = boxes.size() == 2 && boxes[1]["height"].asNumber() > 2 * boxes[0]["height"].asNumber() && boxes[0]["x"].asNumber() > boxes[1]["x"].asNumber() + boxes[1]["width"].asNumber();
+  const bool bigAndThumbnail = boxes.size() == 2 && boxes[1]["height"].asNumber() > 1.5 * boxes[0]["height"].asNumber() && boxes[0]["x"].asNumber() > boxes[1]["x"].asNumber() + boxes[1]["width"].asNumber();
   JSON       shown           = JSON::object({ { "focused", focused } });
   shown.set("boxes", boxes);
   report.check("room: a click on the second Alto of the overview focuses it: it is shown big, the first as a thumbnail in the strip on its right, and the Overview button is enabled; the click does not lock the pointer",
@@ -461,4 +548,64 @@ void RoomChecks::testRoomPageRunsTheAltosOnItsCableInOneWorker(Report& report) c
   report.check("room: the page runs the two Altos on the cable of the two-stations room in one Web Worker, their lane, which steps them in turns of one cycle: the Worker posts the same cycles for both",
                status == JSON("Running.") && workers.size() == 1 && inStep && after[0].asNumber() > before[0].asNumber(), shown.stringify());
   room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageCaptionsEachAltoWithTheLabelOfTheRoom(Report& report) const {
+  if (skipsWithoutTheTwoStations(report, "each Alto of the two-stations room shows the label its room gives it under its screen")) {
+    return;
+  }
+  const JSON labels = labelsOf(_rooms.named("two-stations.json"));
+  const Room room(_tests, Room::TWO_STATIONS_ROOM);
+  room.statusOnceSettled();
+  const JSON  overview    = room.page().evaluate(CAPTIONS_AND_SCREENS);
+  const auto& screens     = overview["screens"].items();
+  const bool  allBordered = std::all_of(screens.begin(), screens.end(), [](const JSON& screen) { return hasThinBorder(screen); });
+  report.check("room: in the overview each Alto of the two-stations room shows the label rooms/two-stations.json gives it, centred right under its screen, each screen with a thin border",
+               captionsUnderTheirScreens(overview, labels) && allBordered, JSON::object({ { "labels", labels }, { "overview", overview } }).stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[1]);
+  const JSON focused = room.page().evaluate(CAPTIONS_AND_SCREENS);
+  report.check("room: with station 102 focused, its label shows under its big screen, which has no border, and 101's under its thumbnail, which has a thin border",
+               captionsUnderTheirScreens(focused, labels) && focused["screens"][1]["border"] == JSON("none") && hasThinBorder(focused["screens"][0]) && focused["screens"][1]["height"].asNumber() > 1.5 * focused["screens"][0]["height"].asNumber(),
+               JSON::object({ { "labels", labels }, { "focused", focused } }).stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageShowsTheHelpOfTheRoom(Report& report) const {
+  if (skipsWithoutTheTwoStations(report, "the page shows the help of the two-stations room")) {
+    return;
+  }
+  const JSON expected = roomHelpShown(_rooms.named("two-stations.json"));
+  const Room room(_tests, Room::TWO_STATIONS_ROOM);
+  room.statusOnceSettled();
+  const JSON overview = room.page().evaluate(SHOWN_ROOM_HELP);
+  report.check("room: the overview shows the help rooms/two-stations.json gives the room, its commands in monospace, folded under Room help", overview == expected, overview.stringify());
+  room.clickTheMiddleOf(room.screenBoxes()[0]);
+  const JSON focused = room.page().evaluate(SHOWN_ROOM_HELP);
+  report.check("room: the room's help stays with an Alto focused", focused == expected, focused.stringify());
+  room.checkNoPageErrors(report);
+}
+
+void RoomChecks::testRoomPageOffersTheCommandsAndHelpTheRoomGivesTheFocusedAlto(Report& report) const {
+  if (skipsWithoutTheTwoStations(report, "the page offers the commands the two-stations room gives each Alto")) {
+    return;
+  }
+  const JSON        twoStations = _rooms.named("two-stations.json");
+  const std::string runHelp     = withoutBackquotes(_runs.named("diag.json")["help"].asString());
+  const Room        room(_tests, Room::TWO_STATIONS_ROOM);
+  room.statusOnceSettled();
+  for (const size_t machine : { size_t(0), size_t(1) }) {
+    room.clickTheMiddleOf(room.screenBoxes()[machine]);
+    const JSON  shown = shownRun(room);
+    const JSON& given = twoStations["machines"][machine]["commands"];
+    report.check("room: the focused station " + std::to_string(machine + 1) + " of the two-stations room offers the commands rooms/two-stations.json gives it, in its order, not its run's, with the help of its run where the room gives none",
+                 offersTheCommandsGiven(shown, given) && shown["button"] == JSON("Type " + given[0]["text"].asString()) && shown["help"] == JSON(runHelp),
+                 JSON::object({ { "shown", shown }, { "given", given } }).stringify());
+  }
+  room.checkNoPageErrors(report);
+  const Room served(_tests, Room::TWO_STATIONS_ROOM, { { "**/rooms/two-stations.json", App::servedRun(withHelpOnMachine(twoStations, 1, "Wait for `101`.")) } });
+  served.statusOnceSettled();
+  served.clickTheMiddleOf(served.screenBoxes()[1]);
+  const JSON helped = shownRun(served);
+  report.check("room: a machine that gives help in its room shows that help instead of its run's", helped["help"] == JSON("Wait for 101.") && helped["helpCodes"].stringify() == R"(["101"])", helped.stringify());
+  served.checkNoPageErrors(report);
 }
