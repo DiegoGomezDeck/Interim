@@ -29,7 +29,6 @@ private:
   static const long long VERTICAL_BLANK_NANOSECONDS   = 665000;
   static const long long SCANLINE_NANOSECONDS         = 38080;
   static const long long WORD_NANOSECONDS             = 793;
-  static const int       BITS_PER_WORD                = 16;
   static const int       LOW_RES_WORD_TIMES           = 2;
   static const int       EVEN_FIELD_BLANK_SCANLINES   = 33;
   static const int       ODD_FIELD_BLANK_SCANLINES    = 34;
@@ -37,16 +36,17 @@ private:
   static const int       ODD_FIELD_FIRST_SCANLINE     = 1;
   static const int       FIELD_SCANLINE_STEP          = 2;
   static const int       SCANLINE_STATES              = 32;
+  static const long long STATE_NANOSECONDS            = SCANLINE_NANOSECONDS / SCANLINE_STATES;
   static const int       HORIZONTAL_BLANK_STATES      = 6;
-  static const long long HORIZONTAL_BLANK_NANOSECONDS = HORIZONTAL_BLANK_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
+  static const long long HORIZONTAL_BLANK_NANOSECONDS = HORIZONTAL_BLANK_STATES * STATE_NANOSECONDS;
   static const int       HSYNC_END_STATES             = 4;
-  static const long long HSYNC_END_NANOSECONDS        = HSYNC_END_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
+  static const long long HSYNC_END_NANOSECONDS        = HSYNC_END_STATES * STATE_NANOSECONDS;
   static const int       VBLANK_START_STATES          = 1;
-  static const long long VBLANK_START_NANOSECONDS     = VBLANK_START_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
+  static const long long VBLANK_START_NANOSECONDS     = VBLANK_START_STATES * STATE_NANOSECONDS;
   static const int       VBLANK_END_STATES            = 1;
-  static const long long VBLANK_END_NANOSECONDS       = VBLANK_END_STATES * SCANLINE_NANOSECONDS / SCANLINE_STATES;
+  static const long long VBLANK_END_NANOSECONDS       = VBLANK_END_STATES * STATE_NANOSECONDS;
   static const int       EVENFIELD_STATES_TO_CLRBUF   = 15;
-  static const long long EVENFIELD_NANOSECONDS        = SCANLINE_NANOSECONDS - HORIZONTAL_BLANK_NANOSECONDS - EVENFIELD_STATES_TO_CLRBUF * SCANLINE_NANOSECONDS / SCANLINE_STATES;
+  static const long long EVENFIELD_NANOSECONDS        = SCANLINE_NANOSECONDS - HORIZONTAL_BLANK_NANOSECONDS - EVENFIELD_STATES_TO_CLRBUF * STATE_NANOSECONDS;
 
   static const Word16Field LOW_RES;
   static const Word16Field WHITE_ON_BLACK;
@@ -91,7 +91,9 @@ private:
 
   void checkDWTWakeup();
 
-  bool wantsDWTWakeup() const;
+  bool preWake() const;
+
+  void clrbuf(long long skew);
 
   void clearBuffer();
 
@@ -162,7 +164,7 @@ public:
 
   void verticalBlankScanline(long long skew);
 
-  void horizontalSyncEnd();
+  void swakmrt();
 
   void horizontalBlankEnd(long long skew);
 

@@ -2,8 +2,8 @@
 
 
 DisplayFIFO::DisplayFIFO() :
-  _readAddress(0),
-  _writeAddress(0)
+  _ra(0),
+  _wa(0)
 {
   for (int address = 0; address < RAM_WORDS; address++) {
     _ram[address] = 0;
@@ -11,31 +11,31 @@ DisplayFIFO::DisplayFIFO() :
 }
 
 int DisplayFIFO::count() const {
-  return (_writeAddress - _readAddress + RAM_WORDS) % RAM_WORDS;
+  return (_wa - _ra + RAM_WORDS) % RAM_WORDS;
 }
 
 bool DisplayFIFO::isEmpty() const {
   return count() == 0;
 }
 
-bool DisplayFIFO::isFull() const {
-  return count() >= FULL_WORDS;
+bool DisplayFIFO::stopwake() const {
+  return count() >= STOPWAKE_WORDS;
 }
 
 void DisplayFIFO::load(unsigned short word) {
-  _ram[_writeAddress] = word;
-  _writeAddress       = (_writeAddress + 1) % RAM_WORDS;
+  _ram[_wa] = word;
+  _wa       = (_wa + 1) % RAM_WORDS;
 }
 
 unsigned short DisplayFIFO::take() {
-  const unsigned short word = _ram[_readAddress];
-  _readAddress = (_readAddress + 1) % RAM_WORDS;
+  const unsigned short word = _ram[_ra];
+  _ra = (_ra + 1) % RAM_WORDS;
   return word;
 }
 
 void DisplayFIFO::clear() {
-  _readAddress  = 0;
-  _writeAddress = 0;
+  _ra = 0;
+  _wa = 0;
 }
 
 void DisplayFIFO::saveTo(SnapshotWriter* writer) const {
@@ -44,8 +44,8 @@ void DisplayFIFO::saveTo(SnapshotWriter* writer) const {
     writer->appendWord(_ram[address]);
   }
   writer->closeBlock();
-  writer->writeInt("RA", _readAddress);
-  writer->writeInt("WA", _writeAddress);
+  writer->writeInt("RA", _ra);
+  writer->writeInt("WA", _wa);
 }
 
 void DisplayFIFO::restoreFrom(SnapshotReader* reader) {
@@ -54,6 +54,6 @@ void DisplayFIFO::restoreFrom(SnapshotReader* reader) {
     _ram[address] = reader->nextWord(_ram[address]);
   }
   reader->closeBlock();
-  _readAddress  = reader->readInt("RA", _readAddress);
-  _writeAddress = reader->readInt("WA", _writeAddress);
+  _ra = reader->readInt("RA", _ra);
+  _wa = reader->readInt("WA", _wa);
 }

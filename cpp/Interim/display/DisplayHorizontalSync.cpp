@@ -15,5 +15,5 @@ void DisplayHorizontalSync::connect(DisplayController* controller) {
 }
 
 void DisplayHorizontalSync::fire(long long skew) {
-  _controller->horizontalSyncEnd();
+  _controller->swakmrt();
 }

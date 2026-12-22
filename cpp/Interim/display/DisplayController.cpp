@@ -164,16 +164,23 @@ void DisplayController::checkDWTWakeup() {
   _scheduler->reschedule(&_dwtWakeupClock, 0);
 }
 
-bool DisplayController::wantsDWTWakeup() const {
-  return !_fifo.isFull() && !_dhtBlock && !_dwtBlock && !_verticalBlank;
+bool DisplayController::preWake() const {
+  return !_fifo.stopwake() && !_dhtBlock && !_dwtBlock && !_verticalBlank;
 }
 
 void DisplayController::clockDWTWakeup() {
-  if (wantsDWTWakeup()) {
+  if (preWake()) {
     _wakeups->assertWakeup(Task::DWT);
   } else {
     _wakeups->removeWakeup(Task::DWT);
   }
+}
+
+void DisplayController::clrbuf(long long skew) {
+  startHorizontalSync(skew);
+  wakeCURT();
+  clearBuffer();
+  latchMode();
 }
 
 void DisplayController::clearBuffer() {
@@ -187,7 +194,7 @@ void DisplayController::startHorizontalSync(long long skew) {
   _scheduler->schedule(&_horizontalSync, HSYNC_END_NANOSECONDS - skew);
 }
 
-void DisplayController::horizontalSyncEnd() {
+void DisplayController::swakmrt() {
   _wakeups->assertWakeup(Task::MRT);
   _mrtWakeupObserver->mrtWakeup();
 }
@@ -211,10 +218,7 @@ void DisplayController::clockCURTWakeup() {
 
 void DisplayController::verticalBlankScanline(long long skew) {
   _blankScanlines++;
-  startHorizontalSync(skew);
-  wakeCURT();
-  clearBuffer();
-  latchMode();
+  clrbuf(skew);
   if (_blankScanlines >= (_evenField ? EVEN_FIELD_BLANK_SCANLINES : ODD_FIELD_BLANK_SCANLINES)) {
     endVerticalBlank(skew);
   } else {
@@ -238,7 +242,7 @@ void DisplayController::horizontalBlankEnd(long long skew) {
   if (_scanline + FIELD_SCANLINE_STEP >= FrameBuffer::HEIGHT) {
     _scheduler->schedule(&_evenFieldFlip, EVENFIELD_NANOSECONDS - skew);
   }
-  _scheduler->schedule(&_wordTime, wordNanoseconds() / BITS_PER_WORD - skew);
+  _scheduler->schedule(&_wordTime, wordNanoseconds() / Word16::BITS - skew);
 }
 
 void DisplayController::wordTime(long long skew) {
@@ -269,16 +273,13 @@ void DisplayController::scanlineEnd(long long skew) {
     _frameBuffer.drawCursor(_scanline, _cursorX, _cursor, _whiteOnBlack);
   }
   _scanline += FIELD_SCANLINE_STEP;
-  startHorizontalSync(skew);
-  wakeCURT();
-  clearBuffer();
+  clrbuf(skew);
   if (_scanline >= FrameBuffer::HEIGHT) {
     startField(skew);
     return;
   }
   _scheduler->schedule(&_horizontalBlank, HORIZONTAL_BLANK_NANOSECONDS - skew);
   _scheduler->schedule(&_scanlineEnd, SCANLINE_NANOSECONDS - skew);
-  latchMode();
 }
 
 void DisplayController::latchMode() {

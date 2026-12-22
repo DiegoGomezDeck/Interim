@@ -7,12 +7,12 @@
 
 class DisplayFIFO {
 private:
-  static const int RAM_WORDS  = 16;
-  static const int FULL_WORDS = 12;
+  static const int RAM_WORDS      = 16;
+  static const int STOPWAKE_WORDS = 12;
 
   unsigned short _ram[RAM_WORDS];
-  int            _readAddress;
-  int            _writeAddress;
+  int            _ra;
+  int            _wa;
 
   int count() const;
 
@@ -21,7 +21,7 @@ public:
 
   bool isEmpty() const;
 
-  bool isFull() const;
+  bool stopwake() const;
 
   void load(unsigned short word);
 
