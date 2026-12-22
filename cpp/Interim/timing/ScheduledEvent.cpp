@@ -6,7 +6,8 @@
 ScheduledEvent::ScheduledEvent() :
   _name(""),
   _time(0),
-  _next(NULL)
+  _next(NULL),
+  _waiting(false)
 {
 }
 
@@ -32,4 +33,12 @@ ScheduledEvent* ScheduledEvent::next() const {
 
 void ScheduledEvent::setNext(ScheduledEvent* next) {
   _next = next;
+}
+
+bool ScheduledEvent::isWaiting() const {
+  return _waiting;
+}
+
+void ScheduledEvent::setWaiting(bool waiting) {
+  _waiting = waiting;
 }

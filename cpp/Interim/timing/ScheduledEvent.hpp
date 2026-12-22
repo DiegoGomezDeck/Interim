@@ -9,6 +9,7 @@ private:
   std::string     _name;
   long long       _time;
   ScheduledEvent* _next;
+  bool            _waiting;
 
 public:
   ScheduledEvent();
@@ -27,6 +28,10 @@ public:
   ScheduledEvent* next() const;
 
   void setNext(ScheduledEvent* next);
+
+  bool isWaiting() const;
+
+  void setWaiting(bool waiting);
 
   virtual void fire(long long skew) = 0;
 

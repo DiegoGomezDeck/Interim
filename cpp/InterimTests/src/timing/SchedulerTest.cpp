@@ -76,6 +76,25 @@ public:
   }
 };
 
+class WaitingEventFake : public ScheduledEvent {
+private:
+  bool _waitedWhenFired;
+
+public:
+  WaitingEventFake() :
+  _waitedWhenFired(true)
+  {
+  }
+
+  bool waitedWhenFired() const {
+    return _waitedWhenFired;
+  }
+
+  void fire(long long skew) override {
+    _waitedWhenFired = isWaiting();
+  }
+};
+
 TEST_CASE("Scheduler fires an event due now at the end of the next cycle, 170 ns later, with that skew (ContrAlto's 170 ns time step)") {
   const long long    now       = 0;
   const long long    cycleTime = 170;
@@ -152,6 +171,20 @@ TEST_CASE("Scheduler refuses to schedule an event already waiting to fire") {
   ScheduledEventFake event;
   scheduler.schedule(&event, later);
   CHECK_THROWS_AS(scheduler.schedule(&event, later), std::logic_error);
+}
+
+TEST_CASE("ScheduledEvent waits from the time it is scheduled until it fires, and no longer while it fires, so it can schedule itself again") {
+  const long long  twoCycles = 340;
+  Scheduler        scheduler;
+  WaitingEventFake event;
+  CHECK(!event.isWaiting());
+  scheduler.schedule(&event, twoCycles);
+  CHECK(event.isWaiting());
+  scheduler.cycle();
+  CHECK(event.isWaiting());
+  scheduler.cycle();
+  CHECK(!event.isWaiting());
+  CHECK(!event.waitedWhenFired());
 }
 
 TEST_CASE("Scheduler reschedules an event waiting to fire: it fires once, at its new time, as ContrAlto's event scheduled again before it fires") {

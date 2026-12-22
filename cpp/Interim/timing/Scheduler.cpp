@@ -41,15 +41,11 @@ void Scheduler::postpone(ScheduledEvent* event, long long delay) {
 }
 
 bool Scheduler::isWaiting(const ScheduledEvent* event) const {
-  for (const ScheduledEvent* waiting = _first; waiting != NULL; waiting = waiting->next()) {
-    if (waiting == event) {
-      return true;
-    }
-  }
-  return false;
+  return event->isWaiting();
 }
 
 void Scheduler::insert(ScheduledEvent* event) {
+  event->setWaiting(true);
   if (_first == NULL || _first->time() >= event->time()) {
     event->setNext(_first);
     _first = event;
@@ -74,6 +70,7 @@ void Scheduler::remove(ScheduledEvent* event) {
     previous->setNext(event->next());
   }
   event->setNext(NULL);
+  event->setWaiting(false);
 }
 
 void Scheduler::cycle() {
@@ -82,6 +79,7 @@ void Scheduler::cycle() {
     ScheduledEvent* const due = _first;
     _first = due->next();
     due->setNext(NULL);
+    due->setWaiting(false);
     due->fire(_now - due->time());
   }
 }
