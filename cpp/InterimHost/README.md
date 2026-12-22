@@ -138,6 +138,8 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   runs. `RoomText` gives a room's details as a list shows them: its number of Altos (`altos`), then each label in the
   room's order. `Room::isAvailableIn` (`cpp/InterimShared`) says whether the packs of every run of a room are in the
   restricted resources, as `Run` says it of one run.
+- Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
+  The launcher of the web and the iOS app's `CreditsViewController` show them.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,
   `RunText`). `RunCommandsCaption` (`panels/`) captions the button that types a run's commands: `Type` and the text of the one
   command, or how many there are to choose from in a menu. A run's `system` is kept as a name, which `SystemName` turns
@@ -153,6 +155,7 @@ folder is split into subfolders by the decision each hides, as the core is:
 - `input/`: what a host's keyboard, mouse and pointer press and move, paced.
 - `activity/`: what the Alto's tasks, drives and DAC did in a frame, as a host shows it.
 - `room/`: which Alto of a room a host's input goes to and is heard, and where each Alto of a room is on a page.
+- `credits/`: who wrote, preserved and published the PROMs, packs and manuals, as every host shows it.
 - `panels/`: the panels and what they show; only iOS lays them out, the web shows `MarkedText` too.
 
 The include root is the folder itself (`-I cpp/InterimHost`): `#include "panels/EdgePanels.hpp"`. The host's `audio/`,

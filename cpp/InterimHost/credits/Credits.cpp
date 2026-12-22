@@ -1,0 +1,37 @@
+#include "Credits.hpp"
+
+
+std::string Credits::introduction() {
+  return "The PROMs and disk packs that Interim runs are not part of it: they were written at Xerox PARC, and the people and sites below "
+         "preserve and publish them. Follow the links to download the originals, on each site's own terms.";
+}
+
+std::vector<Credit> Credits::all() {
+  return {
+    Credit("Xerox PARC",
+           "Designed the Alto and wrote its microcode and its software, Smalltalk included. Paul McJones' guide tells who did what.",
+           "https://xeroxalto.computerhistory.org/xerox_alto_file_system_archive.html"),
+    Credit("Computer History Museum",
+           "The Xerox PARC Alto file system archive: sources, documents, boot files and the CopyDisk images that several packs are built from. "
+           "For private individuals and non-profit institutions.",
+           "https://xeroxalto.computerhistory.org/"),
+    Credit("Bitsavers: PROMs and packs",
+           "Al Kossow's archive: the PROM dumps of the Alto I and Alto II (firmware), disk pack images and the network boot games.",
+           "http://www.bitsavers.org/bits/Xerox/Alto/"),
+    Credit("Bitsavers: manuals and schematics",
+           "The Alto Hardware Manual, the schematics, the software manuals and the PARC memos, scanned.",
+           "http://www.bitsavers.org/pdf/xerox/alto/"),
+    Credit("alto_files",
+           "hsnaves' collection of disk packs, repaired ones among them, with the microcode sources and copies of the two archives above.",
+           "https://github.com/hsnaves/alto_files"),
+    Credit("ContrAlto 2",
+           "Josh Dersch's Alto emulator, which Interim is compared with. It comes with PROMs and packs: Smalltalk-72, Smalltalk-76, Bravo X, games and the Spruce print server.",
+           "https://github.com/jdersch/Contralto2"),
+    Credit("ContrAlto",
+           "The first ContrAlto, by the Living Computers: Museum + Labs, with a Smalltalk-76 pack for the Alto II XM and a blank Diablo 44 pack.",
+           "https://github.com/livingcomputermuseum/ContrAlto"),
+    Credit("palo",
+           "hsnaves' Alto tools. Its par builds packs from the museum's CopyDisk images and boot files.",
+           "https://github.com/hsnaves/palo")
+  };
+}

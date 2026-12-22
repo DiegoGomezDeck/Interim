@@ -53,7 +53,8 @@ Every source is pinned, by commit or by digest, so every run produces the same f
 8. Verifies `MANIFEST.sha256`, or writes it with `--write-manifest`.
 
 A new disk or document means a new line in its `tools/` file, then `./fetch-resources.sh --write-manifest` and a commit
-of the manifest.
+of the manifest. A new site it comes from means a new `Credit` in `cpp/InterimHost/credits/Credits.cpp`, which the web page and the
+iOS app show.
 
 ## Disks
 
