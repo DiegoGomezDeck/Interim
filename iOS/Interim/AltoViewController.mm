@@ -172,6 +172,15 @@ static NSString* stringOf(const std::string& text) {
   [_rightPanel showInfoView:panelInfoView printTrayView:printTrayView];
 }
 
+- (void)showHelpView:(HelpView*)helpView {
+  [_rightPanel showHelpView:helpView];
+}
+
+- (void)typeText:(NSString*)text {
+  _input->paste(text.UTF8String);
+  [self becomeFirstResponder];
+}
+
 - (void)offerCommandsOf:(const Run&)run {
   [self withdrawTheCommands];
   _commands = run.commands();

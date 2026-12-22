@@ -459,12 +459,12 @@ static void untilTheMainQueueIsDrained() {
   XCTAssertEqual(interim.machine(1)->label(), room.machine(1).label());
 }
 
-- (void)testShowsTheHelpOfTheRoomAndTheLabelOfEachAltoInItsPanel {
+- (void)testShowsTheDescriptionOfTheRoomAndTheLabelOfEachAltoInItsPanel {
   const Room         room = twoStationsRoom();
   SteppedInterim_iOS interim(twoStationsRoom());
   NSString*          text = interim.machine(1)->panelInfoView().textView.text;
   XCTAssertTrue([text containsString:[NSString stringWithUTF8String:room.machine(1).label().c_str()]], @"%@", text);
-  XCTAssertTrue([text containsString:[NSString stringWithUTF8String:room.help().substr(0, room.help().find('.')).c_str()]], @"%@", text);
+  XCTAssertTrue([text containsString:[NSString stringWithUTF8String:room.description().substr(0, room.description().find('.')).c_str()]], @"%@", text);
 }
 
 - (void)testShowsTheOnlyAltoOfARunFocused {

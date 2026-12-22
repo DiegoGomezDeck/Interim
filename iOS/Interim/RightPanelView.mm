@@ -1,14 +1,19 @@
 #import "RightPanelView.h"
 
+#import "HelpView.h"
 #import "InfoView.h"
 #import "PageGeometry.hpp"
 #import "PrintTrayView.h"
 
+#include "panels/PanelPartsLayout.hpp"
 #include "panels/RightPanelLayout.hpp"
 
 @implementation RightPanelView {
   InfoView*      _infoView;
   PrintTrayView* _printTrayView;
+  HelpView*      _helpView;
+  BOOL           _infoFolded;
+  BOOL           _helpFolded;
 }
 
 - (instancetype)initWithInfoView:(InfoView*)infoView {
@@ -21,13 +26,53 @@
     _runsButton            = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton        = [UIButton buttonWithType:UIButtonTypeSystem];
     _overviewButton.hidden = YES;
+    _infoTitle             = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldInfo) of:self];
+    _helpTitle             = [RightPanelView titleOfAPartTapping:@selector(foldOrUnfoldHelp) of:self];
     [_runsButton setTitle:@"Runs" forState:UIControlStateNormal];
     [_overviewButton setTitle:@"Overview" forState:UIControlStateNormal];
     [self addSubview:_runsButton];
     [self addSubview:_overviewButton];
+    [self addSubview:_infoTitle];
+    [self addSubview:_helpTitle];
     [self showInfoView:infoView printTrayView:printTrayView];
   }
   return self;
+}
+
++ (UIButton*)titleOfAPartTapping:(SEL)action of:(RightPanelView*)panel {
+  UIButton* title                  = [UIButton buttonWithType:UIButtonTypeSystem];
+  title.hidden                     = YES;
+  title.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
+  title.titleLabel.font            = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+  [title addTarget:panel action:action forControlEvents:UIControlEventPrimaryActionTriggered];
+  return title;
+}
+
+- (void)showHelpView:(HelpView*)helpView {
+  [_helpView removeFromSuperview];
+  _helpView         = helpView;
+  _infoTitle.hidden = NO;
+  _helpTitle.hidden = NO;
+  [self addSubview:_helpView];
+  [self showTheParts];
+}
+
+- (void)foldOrUnfoldInfo {
+  _infoFolded = !_infoFolded;
+  [self showTheParts];
+}
+
+- (void)foldOrUnfoldHelp {
+  _helpFolded = !_helpFolded;
+  [self showTheParts];
+}
+
+- (void)showTheParts {
+  [_infoTitle setTitle:_infoFolded ? @"▶ Info" : @"▼ Info" forState:UIControlStateNormal];
+  [_helpTitle setTitle:_helpFolded ? @"▶ Help" : @"▼ Help" forState:UIControlStateNormal];
+  _infoView.hidden = _infoFolded;
+  _helpView.hidden = _helpFolded;
+  [self setNeedsLayout];
 }
 
 - (void)offerOverview {
@@ -45,6 +90,7 @@
   [_infoView removeFromSuperview];
   _infoView                 = infoView;
   _infoView.backgroundColor = UIColor.clearColor;
+  _infoView.hidden          = _infoFolded;
   [self addSubview:_infoView];
 }
 
@@ -63,11 +109,23 @@
   _runsButton.frame     = PageGeometry::cgRectOf(layout.runsButtonFrame());
   _overviewButton.frame = PageGeometry::cgRectOf(layout.overviewButtonFrame());
   if (_printTrayView == nil) {
-    _infoView.frame = PageGeometry::cgRectOf(layout.infoFrame());
+    [self placeThePartsIn:layout.infoFrame()];
   } else {
-    _infoView.frame      = PageGeometry::cgRectOf(layout.infoFrameAbovePrinter());
+    [self placeThePartsIn:layout.infoFrameAbovePrinter()];
     _printTrayView.frame = PageGeometry::cgRectOf(layout.printerFrame());
   }
+}
+
+- (void)placeThePartsIn:(const PageRect&)area {
+  if (_helpView == nil) {
+    _infoView.frame = PageGeometry::cgRectOf(area);
+    return;
+  }
+  const PanelPartsLayout parts(area, !_infoFolded, !_helpFolded);
+  _infoTitle.frame = PageGeometry::cgRectOf(parts.infoTitleFrame());
+  _infoView.frame  = PageGeometry::cgRectOf(parts.infoFrame());
+  _helpTitle.frame = PageGeometry::cgRectOf(parts.helpTitleFrame());
+  _helpView.frame  = PageGeometry::cgRectOf(parts.helpFrame());
 }
 
 @end

@@ -8,6 +8,7 @@
 @class AltoScreenView;
 @class AltoViewController;
 @class EdgePanelsController;
+@class HelpView;
 @class InfoView;
 @class PrintTrayView;
 @class RoomScreensView;
@@ -40,6 +41,10 @@ class Run;
 - (void)showRoomScreens:(RoomScreensView*)roomScreens;
 
 - (void)followScreenView:(AltoScreenView*)screenView panelInfoView:(InfoView*)panelInfoView printTrayView:(PrintTrayView*)printTrayView;
+
+- (void)showHelpView:(HelpView*)helpView;
+
+- (void)typeText:(NSString*)text;
 
 - (void)offerCommandsOf:(const Run&)run;
 

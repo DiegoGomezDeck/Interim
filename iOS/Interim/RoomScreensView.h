@@ -29,6 +29,8 @@ class RoomView;
 
 - (void)tapAt:(CGPoint)point;
 
+- (void)focusMachine:(NSInteger)machine;
+
 - (void)showOverview;
 
 @end

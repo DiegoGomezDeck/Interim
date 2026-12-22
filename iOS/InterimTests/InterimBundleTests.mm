@@ -7,6 +7,7 @@
 #include "files/LocalResourceFiles.hpp"
 #include "files/PROMImageFiles.hpp"
 #include "files/RunFolderFiles.hpp"
+#include "help/HelpPage.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "session/SystemName.hpp"
 
@@ -62,6 +63,21 @@ static const char* const FIRST_ROOM          = "music-xmsmall.json";
   XCTAssertGreaterThan(rooms.size(), 0);
   XCTAssertEqual(rooms.file(0), FIRST_ROOM);
   XCTAssertEqual(rooms.problems().size(), 0u, @"%s", rooms.problems().empty() ? "" : rooms.problems()[0].c_str());
+}
+
+- (void)testHoldsTheHelpOfEveryRoomAndRunAndTheStyleSheetOfItsPages {
+  const RunFolderFiles help(InterimBundle::helpFolder());
+  const RunFolderFiles roomFolder(InterimBundle::roomFolder());
+  const RoomCatalogue  rooms(&roomFolder);
+  for (int index = 0; index < rooms.size(); index++) {
+    XCTAssertTrue(HelpPage(&help).of(rooms.room(index), "rooms/" + rooms.file(index)).find("<details>") != std::string::npos, @"%s", rooms.file(index).c_str());
+  }
+  const RunFolderFiles runFolder(InterimBundle::runFolder());
+  const RunCatalogue   runs(&runFolder);
+  for (int index = 0; index < runs.size(); index++) {
+    XCTAssertTrue(HelpPage(&help).of(Room(runs.run(index)), "runs/" + runs.run(index).file()).find("<details>") != std::string::npos, @"%s", runs.run(index).file().c_str());
+  }
+  XCTAssertFalse(help.text("interim.css").empty());
 }
 
 @end

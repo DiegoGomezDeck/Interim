@@ -63,6 +63,13 @@ static const int HOLD = (int) InputPacer::HOLD_CYCLES;
   XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
 }
 
+- (void)testTypesTheTextOfAStepOfTheHelpOnTheAlto {
+  [_controller typeText:@"a"];
+  _paced->elapse(HOLD);
+  _expected.keyDown(AltoKey::A);
+  XCTAssertTrue(InputDevicesComparison::keyboardsReadAlike(_devices, _expected));
+}
+
 - (void)testTypesNothingWhenTheClipboardHoldsNoText {
   _clipboard.text = nil;
   [_controller pasteFromClipboard];

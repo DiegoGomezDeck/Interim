@@ -1,3 +1,4 @@
+#import "HelpView.h"
 #import "InfoView.h"
 #import "MouseButtonsView.h"
 #import "PrintTrayView.h"
@@ -100,6 +101,51 @@ static const CGRect RIGHT_PANEL = { { 0, 0 }, { 176, 1000 } };
   [_view layoutIfNeeded];
   XCTAssertNil(printer.superview);
   XCTAssertTrue(CGRectEqualToRect(_infoView.frame, CGRectMake(8, 60, 160, 932)), @"%@", NSStringFromCGRect(_infoView.frame));
+}
+
+- (HelpView*)shownHelp {
+  HelpView* help = [[HelpView alloc] initWithPage:"<p>Help</p>" folder:"/"];
+  [_view showHelpView:help];
+  [_view layoutIfNeeded];
+  return help;
+}
+
+- (void)testShowsNoTitlesWithoutAHelp {
+  XCTAssertTrue(_view.infoTitle.hidden);
+  XCTAssertTrue(_view.helpTitle.hidden);
+}
+
+- (void)testShowsTheHelpUnderTheInfoEachUnderItsTitle {
+  HelpView* help = [self shownHelp];
+  XCTAssertEqual(help.superview, _view);
+  XCTAssertEqualObjects([_view.infoTitle titleForState:UIControlStateNormal], @"▼ Info");
+  XCTAssertEqualObjects([_view.helpTitle titleForState:UIControlStateNormal], @"▼ Help");
+  XCTAssertEqual(CGRectGetMinY(_view.infoTitle.frame), 60);
+  XCTAssertEqual(CGRectGetMinY(_infoView.frame), CGRectGetMaxY(_view.infoTitle.frame));
+  XCTAssertEqual(CGRectGetMinY(_view.helpTitle.frame), CGRectGetMaxY(_infoView.frame));
+  XCTAssertEqual(CGRectGetMinY(help.frame), CGRectGetMaxY(_view.helpTitle.frame));
+  XCTAssertEqualWithAccuracy(CGRectGetMaxY(help.frame), 992, 0.01);
+}
+
+- (void)testFoldsTheInfoAndGivesItsRoomToTheHelp {
+  HelpView* help = [self shownHelp];
+  [_view.infoTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  [_view layoutIfNeeded];
+  XCTAssertTrue(_infoView.hidden);
+  XCTAssertEqualObjects([_view.infoTitle titleForState:UIControlStateNormal], @"▶ Info");
+  XCTAssertEqual(CGRectGetMinY(help.frame), 148);
+  [_view foldOrUnfoldInfo];
+  XCTAssertFalse(_infoView.hidden);
+}
+
+- (void)testFoldsTheHelpAndKeepsTheInfoFoldedOrNotAsTheFocusMoves {
+  HelpView* help = [self shownHelp];
+  [_view.helpTitle sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
+  XCTAssertTrue(help.hidden);
+  [_view foldOrUnfoldInfo];
+  InfoView* other = [[InfoView alloc] initWithRun:TestRuns::blank()];
+  [_view showInfoView:other printTrayView:nil];
+  XCTAssertTrue(other.hidden);
 }
 
 @end

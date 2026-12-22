@@ -65,6 +65,12 @@
   }
 }
 
+- (void)focusMachine:(NSInteger)machine {
+  if (_view->focus((int) machine)) {
+    [self focusChanged];
+  }
+}
+
 - (void)showOverview {
   _view->showOverview();
   [self focusChanged];

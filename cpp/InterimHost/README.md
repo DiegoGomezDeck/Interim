@@ -161,6 +161,7 @@ Babel converts `cpp/Interim` and `cpp/InterimShared`, never this folder.
   how to do its demo. `sections()` are the names of the shared texts it includes (`resources/help/shared/`), `with` puts
   them inside, and `html` gives what a host shows (`HelpHTML`): each step with the label of its Alto, and each command as a
   button with the machine it is for and what it types. The format is in `resources/help/README.md`.
+  `HelpPage` makes it a whole page for a host with a web view, with the `help` of the JSON when there is no text.
 - Credits (`credits/`): `Credits` introduces and lists each `Credit`: a site or a person, what it gave and the link to download it from.
   The launcher of the web and the iOS app's `CreditsViewController` show them.
 - Runs: the run files and their lists are in `cpp/InterimShared` (`Run`, `RunJSON`, `RunCatalogue`, `RunSelection`,

@@ -4,6 +4,7 @@
 #import "Interim_iOS.hpp"
 #import "AltoScreenView.h"
 #import "AltoViewController.h"
+#import "HelpView.h"
 #import "HostAddressAlert.h"
 #import "PointerMouse.h"
 #import "RoomScreensView.h"
@@ -13,6 +14,7 @@
 #include "RunCatalogue.hpp"
 #include "files/LocalResourceFiles.hpp"
 #include "files/RunFolderFiles.hpp"
+#include "help/HelpPage.hpp"
 #include "room/RoomCatalogue.hpp"
 #include "room/RoomView.hpp"
 #include "session/DeviceRandomSource.hpp"
@@ -23,7 +25,7 @@
 static const NSInteger ALTO_FRAMES_PER_SECOND = 60;
 static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 
-@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate>
+@interface SceneDelegate () <RunListDelegate, AltoViewControllerDelegate, HostAddressAlertListener, RoomScreensViewDelegate, HelpViewDelegate>
 @end
 
 @implementation SceneDelegate {
@@ -34,6 +36,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   LocalResourceFiles              _files;
   std::unique_ptr<Interim_iOS>    _interim;
   AltoViewController*             _alto;
+  RoomScreensView*                _roomScreens;
   PointerMouse*                   _pointerMouse;
   CADisplayLink*                  _displayLink;
   DeviceRandomSource              _random;
@@ -69,7 +72,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 - (void)runList:(RunListViewController*)runList didChooseRunAt:(int)index {
   const Run& run = _catalogue->run(index);
   if (!run.isOnUDPCable()) {
-    [self start:Room(run)];
+    [self startRun:run];
     return;
   }
   _cabledRun        = index;
@@ -78,20 +81,25 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
 }
 
 - (void)runList:(RunListViewController*)runList didChooseRoomAt:(int)index {
-  [self start:_rooms->room(index)];
+  [self start:_rooms->room(index) demo:"rooms/" + _rooms->file(index)];
 }
 
 - (void)hostAddressAlert:(HostAddressAlert*)alert didChoose:(int)hostAddress {
   _hostAddressAlert = nil;
-  [self start:Room(_catalogue->run(_cabledRun).onHostAddress(hostAddress))];
+  [self startRun:_catalogue->run(_cabledRun).onHostAddress(hostAddress)];
 }
 
-- (void)start:(const Room&)room {
+- (void)startRun:(const Run&)run {
+  [self start:Room(run) demo:"runs/" + run.file()];
+}
+
+- (void)start:(const Room&)room demo:(const std::string&)demo {
   _interim                       = std::make_unique<Interim_iOS>(InterimBundle::promFolder(), room, InterimBundle::restrictedFolder(), RoomThreads::LANES);
   _alto                          = [[AltoViewController alloc] initWithScreenView:_interim->screenView() panelInfoView:_interim->panelInfoView()
                                                                      printTrayView:_interim->printTrayView() input:_interim->input()];
   _alto.delegate                 = self;
   [_alto offerCommandsOf:_interim->shownMachine()->run()];
+  [self showTheHelpOf:room demo:demo];
   self.window.rootViewController = _alto;
   _pointerMouse                  = [[PointerMouse alloc] initWithPage:_alto.view screenView:_interim->screenView() pointer:_interim->pointer()];
   if (_interim->size() > 1) {
@@ -103,6 +111,18 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   [_displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
 
+- (void)showTheHelpOf:(const Room&)room demo:(const std::string&)demo {
+  const RunFolderFiles help(InterimBundle::helpFolder());
+  HelpView*            helpView = [[HelpView alloc] initWithPage:HelpPage(&help).of(room, demo) folder:InterimBundle::helpFolder()];
+  helpView.delegate             = self;
+  [_alto showHelpView:helpView];
+}
+
+- (void)helpView:(HelpView*)helpView didAskToType:(NSString*)text onMachine:(NSInteger)machine {
+  [_roomScreens focusMachine:machine];
+  [_alto typeText:text];
+}
+
 - (void)showTheRoom {
   NSMutableArray<AltoScreenView*>* screenViews = [NSMutableArray array];
   NSMutableArray<NSString*>*       labels      = [NSMutableArray array];
@@ -110,9 +130,9 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
     [screenViews addObject:_interim->machine(machine)->screenView()];
     [labels addObject:[NSString stringWithUTF8String:_interim->machine(machine)->label().c_str()]];
   }
-  RoomScreensView* roomScreens = [[RoomScreensView alloc] initWithScreenViews:screenViews labels:labels view:_interim->view()];
-  roomScreens.delegate         = self;
-  [_alto showRoomScreens:roomScreens];
+  _roomScreens          = [[RoomScreensView alloc] initWithScreenViews:screenViews labels:labels view:_interim->view()];
+  _roomScreens.delegate = self;
+  [_alto showRoomScreens:_roomScreens];
   [_pointerMouse followScreenView:nil pointer:_interim->pointer()];
 }
 
@@ -130,6 +150,7 @@ static const CGSize    SMALLEST_PAGE          = { 375, 375 };
   [controller dropTheInput];
   _pointerMouse = nil;
   _alto         = nil;
+  _roomScreens  = nil;
   [self showRunList];
   _interim = nullptr;
 }

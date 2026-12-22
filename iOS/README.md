@@ -38,12 +38,20 @@ points, so on an iPhone SE the keys are about 18 points wide and 27 tall.
 
 The room the screen leaves shows the `backgroundImage` of the run or of the room, or its `backgroundColor` (see the web's README; `RunBackground`; over an image each panel has a black rim on its inner edge, `EdgePanelView`), and plain black when it does not say one, so that no dither blurs the edges of the Alto screen (the run list keeps the
 Smalltalk desktop, `DesktopDither`, and shows the row of a run or a room on its `backgroundColor`, `RunBackground`). The right panel shows what alto.html's header and side panel show (`InfoView`): the run's name, its Alto and control RAM, its
-description and help, with the commands between backticks in a monospaced font, the packs in its drives, the `backgroundCredit` of its image, and how the
+description, with the commands between backticks in a monospaced font, the packs in its drives, the `backgroundCredit` of its image, and how the
 fingers, a mouse and a keyboard work the Alto here; above them, the status of the Alto: running,
 at its speed once a second (in red below real time), or where it halted, and under it the hardware activity of each
 frame, as the web page's panel shows it (`ActivityText`): running or halted, the cycles each task ran, the emulator's
 MPC and the Nova PC, the read, write and seek lights of each drive and where its heads are, and the DAC's samples.
 `Interim_iOS` keeps it up to date, and it scrolls when longer than its room.
+
+## Help
+
+Under the buttons the right panel has two parts, Info and Help, each with its own scroll; a tap on its title (▼, ▶) folds
+or unfolds it, and the other takes its space (`PanelPartsLayout` of `cpp/InterimHost`). Help is the text of
+`resources/help/` of the room or the run, the one the web shows: `HelpPage` (`cpp/InterimHost/help`) makes it a page and
+`HelpView` shows it in a `WKWebView` with the web's `interim.css`. "Bundle runs" copies both into the bundle's `help`. A
+button of a step focuses the Alto of the step, types the command on it and gives the hardware keyboard back to it.
 
 ## Printer
 
@@ -121,7 +129,7 @@ Choosing a room starts every Alto in it, each with its own screen, placed by `Ro
 - Each Alto shows the `label` its room gives it as a caption under its screen, in the overview, focused and as a
   thumbnail (`RoomView::captionOf`, 20 pt). Every screen but the focused one has a thin gray border (1 pt,
   `AltoScreenView`'s `borderLayer`).
-- The right panel of an Alto of a room shows first the room's name, description and help and the Alto's label, then
+- The right panel of an Alto of a room shows in Info first the room's name and description and the Alto's label, then
   its run (`InfoText::of(room, machine)`); Type offers the Alto's commands.
 - A tap on an Alto focuses it: big, the others as live thumbnails in a strip, along the right of a page wider than
   tall, along the bottom of any other. A tap on a thumbnail moves the focus there. The fingers, the iPad's pointer, the

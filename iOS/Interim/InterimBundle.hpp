@@ -17,6 +17,8 @@ public:
 
   static std::string roomFolder();
 
+  static std::string helpFolder();
+
   static std::string restrictedFolder();
 
 };

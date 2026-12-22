@@ -104,6 +104,12 @@ static const CGFloat  ROUNDING      = 0.01;
   XCTAssertEqual(_firstScreen.borderLayer.borderWidth, 1);
 }
 
+- (void)testFocusesTheAltoOfAMachineAndSaysSo {
+  [_view focusMachine:1];
+  XCTAssertEqual(_roomView->focused().value_or(-1), 1);
+  XCTAssertEqual(_recorder.changes, 1);
+}
+
 - (void)testTakesThePageFreeOfThePanels {
   XCTAssertTrue(CGRectEqualToRect([_view frameInPage:IPAD_11_PAGE free:FREE_OF_PANEL], FREE_OF_PANEL));
 }

@@ -23,6 +23,10 @@ std::string InterimBundle::roomFolder() {
   return folder("rooms");
 }
 
+std::string InterimBundle::helpFolder() {
+  return folder("help");
+}
+
 std::string InterimBundle::restrictedFolder() {
   return folder("restricted");
 }
