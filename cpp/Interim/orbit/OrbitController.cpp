@@ -41,8 +41,13 @@ OrbitController::OrbitController(Scheduler* scheduler, PriorityEncoder* wakeups,
 }
 
 void OrbitController::reset() {
-  _refreshTimer.connect(this);
+  connectEvents();
   _scheduler->schedule(&_refreshTimer, REFRESH_NANOSECONDS);
+}
+
+void OrbitController::connectEvents() {
+  _refreshTimer.connect(this);
+  _eip.connect(this);
 }
 
 void OrbitController::refreshTimer(long long skew) {
@@ -179,7 +184,6 @@ bool OrbitController::iacs() const {
 }
 
 EIPInterface* OrbitController::eip() {
-  _eip.connect(this);
   return &_eip;
 }
 
@@ -312,7 +316,7 @@ void OrbitController::restoreFrom(SnapshotReader* reader) {
   _characterX = reader->readInt("characterX", _characterX);
   _characterY = reader->readInt("characterY", _characterY);
   _bitsMerged = reader->readInt("bitsMerged", _bitsMerged);
-  _refreshTimer.connect(this);
+  connectEvents();
 }
 
 void OrbitController::restoreBuffers(bool imageIsB) {

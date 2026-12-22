@@ -76,6 +76,7 @@ void AltoHardware::connectOrbitBoard() {
   _processor.connectRAMRelated(Task::ORBIT, &_orbitFunctions);
   _processor.connectSIOBoard(&_orbitController);
   _rosAdapter.connect(_orbitController.eip());
+  _rosAdapter.reset();
   _orbitController.reset();
 }
 

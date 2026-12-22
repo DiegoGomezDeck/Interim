@@ -27,6 +27,14 @@ TTLROSAdapter::TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const
 {
 }
 
+void TTLROSAdapter::reset() {
+  connectEvents();
+}
+
+void TTLROSAdapter::connectEvents() {
+  _lineSync.connect(this);
+}
+
 void TTLROSAdapter::connect(EIPInterface* eip) {
   _eip = eip;
 }
@@ -162,7 +170,6 @@ unsigned short TTLROSAdapter::videoData() {
 }
 
 void TTLROSAdapter::scheduleLineSync() {
-  _lineSync.connect(this);
   _scheduler->schedule(&_lineSync, _timing->scanLineNanoseconds());
 }
 
@@ -202,5 +209,5 @@ void TTLROSAdapter::restoreFrom(SnapshotReader* reader) {
   _scanLine        = reader->readInt("scanLine", _scanLine);
   _videoLine       = reader->readInt("videoLine", _videoLine);
   _lastData        = reader->readWord("lastData", _lastData);
-  _lineSync.connect(this);
+  connectEvents();
 }

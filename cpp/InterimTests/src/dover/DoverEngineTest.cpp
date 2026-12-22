@@ -41,6 +41,7 @@ TEST_CASE("DoverEngine reports the engine ready as Spruce's ROSCheck wants it, (
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   CHECK((adapter.statusWord(9) & 02100) == 02000);
   CHECK((adapter.statusWord(8) & 02004) == 04);
   CHECK(adapter.statusWord(10) == 0);
@@ -55,6 +56,7 @@ TEST_CASE("DoverEngine takes ExternalCommand1 60001B then 60000B, a rising low-o
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.command(externalCommand1);
   CHECK((adapter.statusWord(0) & printMode) == 0);
   adapter.command(printRequest);
@@ -138,6 +140,7 @@ TEST_CASE("DoverEngine ends its first sheet 7375 scan-lines of 1681 microcycles,
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.command(060001);
   adapter.command(060000);
   run(scheduler, coldStart);
@@ -198,6 +201,7 @@ TEST_CASE("DoverEngine keeps on a sheet all of its SendVideo window, which runs 
   EIPFake                 eip;
   PageSinkSpy             sink;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.connect(&eip);
   engine.connect(&sink);
   adapter.command(pageSyncDelay);
@@ -248,6 +252,7 @@ TEST_CASE("DoverEngine keeps the sheet's scan-lines and bits per inch when SendV
   EIPFake                 eip;
   PageSinkSpy             sink;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.connect(&eip);
   engine.connect(&sink);
   adapter.command(spruceBitClock);

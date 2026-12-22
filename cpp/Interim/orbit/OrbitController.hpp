@@ -65,6 +65,8 @@ private:
   int                    _characterY;
   int                    _bitsMerged;
 
+  void connectEvents();
+
   void resetOrbit();
 
   void nextScanLine();

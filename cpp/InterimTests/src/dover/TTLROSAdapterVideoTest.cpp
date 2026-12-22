@@ -48,7 +48,9 @@ TEST_CASE("TTLROSAdapter takes 256-FA words per scan-line from the Orbit's outpu
   PrintingEngineFake      engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
   OrbitController         orbit(&scheduler, &wakeups, &adapter);
+  adapter.reset();
   adapter.connect(orbit.eip());
+  orbit.reset();
   orbit.control(RESET);
   mergeSampleCharacter(orbit);
   orbit.control(ESS_AND_SLOTTAKE);
@@ -73,6 +75,7 @@ TEST_CASE("TTLROSAdapter with SLOTTAKE off repeats the last data word over the s
   PrintingEngineFake      engine;
   EIPFake                 eip;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.connect(&eip);
   adapter.command(PAGE_SYNC_DELAY_4_LINES);
   adapter.command(NO_VIDEO_GATE);
@@ -97,6 +100,7 @@ TEST_CASE("TTLROSAdapter takes 256-FA words a scan-line, 10B with FA 370B, and p
   PrintingEngineFake      engine;
   EIPFake                 eip;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.connect(&eip);
   eip.setFA(fa);
   adapter.command(PAGE_SYNC_DELAY_4_LINES);

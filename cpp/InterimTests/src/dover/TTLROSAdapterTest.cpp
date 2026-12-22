@@ -25,6 +25,7 @@ TEST_CASE("TTLROSAdapter keeps BitClock (command 2) in bits 4-15 of status word 
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.command(setBitClock);
   adapter.command(setMotorSpeed);
   CHECK((adapter.statusWord(2) & TWELVE_BITS) == 3002);
@@ -46,6 +47,7 @@ TEST_CASE("TTLROSAdapter's set scales, command 1, shows BitScale (command bits 4
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.command(setScales | bitScale5 | motorScale3 | extendVideo | testPageSync | commandBeamOn);
   CHECK((adapter.statusWord(2) & bits1To3) == 050000);
   CHECK((adapter.statusWord(3) & bits1To3) == 030000);
@@ -66,6 +68,7 @@ TEST_CASE("TTLROSAdapter keeps LineSyncDelay (command 4), PageSyncDelay (command
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.command(setLineSyncDelay);
   adapter.command(setPageSyncDelay);
   adapter.command(setVideoGate);
@@ -81,6 +84,7 @@ TEST_CASE("TTLROSAdapter's buffer reset, command 0, sets PacketsOK, bit 3 of sta
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   CHECK((adapter.statusWord(6) & packetsOK) == 0);
   adapter.command(bufferReset);
   CHECK((adapter.statusWord(6) & packetsOK) == packetsOK);
@@ -97,6 +101,7 @@ TEST_CASE("TTLROSAdapter's SendVideo, bit 0 of status word 0, comes on 4*(4096-P
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.command(setPageSyncDelay);
   adapter.command(setVideoGate);
   adapter.command(060001);
@@ -123,6 +128,7 @@ TEST_CASE("TTLROSAdapter keeps SendVideo on its 4*(4096-VideoGate) scan-lines pa
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   adapter.command(setPageSyncDelay);
   adapter.command(setVideoGate);
   adapter.command(060001);
@@ -143,6 +149,7 @@ TEST_CASE("TTLROSAdapter counts the ROS's scan-lines in LineCount, bits 0-3 of s
   ContrAltoScanLineTiming timing;
   DoverEngine             engine;
   TTLROSAdapter           adapter(&engine, &scheduler, &timing);
+  adapter.reset();
   for (int line = 0; line < lines; line++) {
     CHECK((adapter.statusWord(7) & lineCount) == (line % 16) << 12);
     nextScanLine(scheduler);
@@ -166,6 +173,7 @@ public:
   sink(),
   adapter(&engine, &scheduler, &timing)
   {
+    adapter.reset();
     adapter.connect(&eip);
     engine.connect(&sink);
     adapter.registerEvents();

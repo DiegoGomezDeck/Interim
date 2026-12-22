@@ -76,6 +76,8 @@ private:
   int                         _videoLine;
   unsigned short              _lastData;
 
+  void connectEvents();
+
   int scaleBit(int scale, int statusBit) const;
 
   void externalCommand1(int argument);
@@ -98,6 +100,8 @@ private:
 
 public:
   TTLROSAdapter(PrintingEngine* engine, Scheduler* scheduler, const ScanLineTiming* timing);
+
+  void reset();
 
   void connect(EIPInterface* eip);
 
