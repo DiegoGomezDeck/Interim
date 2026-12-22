@@ -178,6 +178,7 @@ void LauncherChecks::addTo(CheckList& checks) const {
   checks.add([this](Report& report) { testLauncherSaysWhatIsWrongWithARun(report); });
   checks.add([this](Report& report) { testLauncherShowsTheScreenshotOfARun(report); });
   checks.add([this](Report& report) { testLauncherShowsOnARoomTheScreenshotOfItsFirstAlto(report); });
+  checks.add([this](Report& report) { testLauncherShowsOnARoomTheScreenshotTheRoomSays(report); });
   checks.add([this](Report& report) { testLauncherShowsTheRunsAsAGridOfCards(report); });
   checks.add([this](Report& report) { testLauncherShowsTheCommandsOfARunInMonospace(report); });
   checks.add([this](Report& report) { testAppShowsTheCommandsOfTheRunInMonospace(report); });
@@ -613,6 +614,22 @@ void LauncherChecks::testLauncherShowsOnARoomTheScreenshotOfItsFirstAlto(Report&
   std::vector<std::string> errors = listed.errors;
   errors.insert(errors.end(), unlisted.errors.begin(), unlisted.errors.end());
   checkNoPageErrors(report, errors);
+}
+
+std::pair<std::string, JSON> LauncherChecks::roomShownBy(const std::string& file, const std::string& screenshot, const std::vector<JSON>& runs) {
+  std::pair<std::string, JSON> room = roomOf(file, runs);
+  room.second.set("screenshot", screenshot);
+  return room;
+}
+
+void LauncherChecks::testLauncherShowsOnARoomTheScreenshotTheRoomSays(Report& report) const {
+  const JSON                                      pictured = JSON::parse(R"json({"name":"pictured","screenshot":"screenshots/pictured.png","drive0":null})json");
+  const std::vector<std::pair<std::string, JSON>> rooms    = { roomShownBy("lost", "screenshots/lost.png", { pictured }), roomShownBy("maze", "screenshots/maze.png", { pictured }) };
+  const RoomThumbnails                            listed   = launcherRoomThumbnails({ pictured }, rooms, { { "**/app/screenshots.json", servedJSON(R"json(["screenshots/pictured.png","screenshots/maze.png"])json") }, { "**/restricted/screenshots/*.png", servedPNG() } });
+  const std::string                               expected = "[" + NO_SCREENSHOT_CARD + R"json(,{"thumbnailFirst":true,"images":[{"src":"restricted/screenshots/maze.png","loaded":true,"inThumbnail":true}],"text":""}])json";
+  report.check("app: the launcher shows on the card of a room that says a screenshot that screenshot, instead of its first Alto's, and \"No screenshot\" when screenshots.json does not list it as saved",
+               listed.shown.stringify() == expected, listed.shown.stringify());
+  checkNoPageErrors(report, listed.errors);
 }
 
 LauncherChecks::Boxes LauncherChecks::launcherBoxesAt(int width, const App::Routes& routes, const std::string& layout) const {

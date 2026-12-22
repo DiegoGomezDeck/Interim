@@ -97,6 +97,8 @@ private:
 
   void testLauncherShowsOnARoomTheScreenshotOfItsFirstAlto(Report& report) const;
 
+  void testLauncherShowsOnARoomTheScreenshotTheRoomSays(Report& report) const;
+
   void testLauncherShowsTheRunsAsAGridOfCards(Report& report) const;
 
   void testLauncherShowsTheCommandsOfARunInMonospace(Report& report) const;
@@ -130,6 +132,8 @@ private:
   RoomThumbnails launcherRoomThumbnails(const std::vector<JSON>& runs, const std::vector<std::pair<std::string, JSON>>& rooms, const App::Routes& routes) const;
 
   static std::pair<std::string, JSON> roomOf(const std::string& file, const std::vector<JSON>& runs);
+
+  static std::pair<std::string, JSON> roomShownBy(const std::string& file, const std::string& screenshot, const std::vector<JSON>& runs);
 
   static std::vector<std::string> screenshotsAskedFor(const Page& page);
 
