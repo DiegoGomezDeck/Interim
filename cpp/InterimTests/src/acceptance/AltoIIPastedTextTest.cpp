@@ -9,9 +9,8 @@
 #include "files/DiskPackFile.hpp"
 #include "files/ROMFolderPROMs.hpp"
 #include "input/AltoKey.hpp"
-#include "input/InputDevices.hpp"
 #include "input/InputPacer.hpp"
-#include "input/PastedText.hpp"
+#include "input/PacedInput.hpp"
 #include "platform/FrameBufferPNGFile.hpp"
 #include "system/Alto.hpp"
 #include "system/AltoBoards.hpp"
@@ -36,60 +35,27 @@ static const int         BELOW_BANNER      = 110;
 static const int         LAST_PROMPT_TOP   = 296;
 static const char* const PASTED            = "Hello, Alto! (A+B)=4 \"Q\" {~|} <$%&>\r";
 
-class CountedRun {
-private:
-  AltoHardware& _alto;
-  long long     _cycles;
-
-public:
-  explicit CountedRun(AltoHardware& alto) :
-    _alto(alto),
-    _cycles(0)
-  {
-  }
-
-  long long cycles() const {
-    return _cycles;
-  }
-
-  void run(int cycles) {
-    for (int cycle = 0; cycle < cycles; cycle++) {
-      _alto.cycle();
-    }
-    _cycles += cycles;
-  }
-
-  void runTo(long long cycle) {
-    while (_cycles < cycle) {
-      run(1);
-    }
-  }
-
-};
-
 class Typist {
 private:
-  CountedRun&   _run;
-  InputDevices& _devices;
+  Alto& _alto;
 
   void hold() {
-    _run.run(TYPIST_HOLD);
+    _alto.run(TYPIST_HOLD);
   }
 
   void press(AltoKey key) {
-    _devices.keyDown(key);
+    _alto.devices()->keyDown(key);
     hold();
   }
 
   void release(AltoKey key) {
-    _devices.keyUp(key);
+    _alto.devices()->keyUp(key);
     hold();
   }
 
 public:
-  Typist(CountedRun& run, InputDevices& devices) :
-    _run(run),
-    _devices(devices)
+  explicit Typist(Alto& alto) :
+    _alto(alto)
   {
   }
 
@@ -104,34 +70,6 @@ public:
     type(key);
     release(AltoKey::SHIFT_LEFT);
     return *this;
-  }
-
-};
-
-class PastingHost {
-private:
-  CountedRun& _run;
-  InputPacer& _pacer;
-  PastedText& _text;
-
-public:
-  PastingHost(CountedRun& run, InputPacer& pacer, PastedText& text) :
-    _run(run),
-    _pacer(pacer),
-    _text(text)
-  {
-  }
-
-  void paste(const std::string& characters) {
-    for (const char character : characters) {
-      _text.add((unsigned char) character);
-    }
-  }
-
-  void runFrame() {
-    _run.run(FIELD_CYCLES);
-    _pacer.elapse(FIELD_CYCLES);
-    _text.typeOn(&_pacer);
   }
 
 };
@@ -162,15 +100,10 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
   DiskPackFile         pastedPack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 typed(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   Alto                 pasted(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
-  InputPacer           pacer(pasted.devices());
-  PastedText           text;
-  CountedRun           typedRun(*typed.machine());
-  CountedRun           pastedRun(*pasted.machine());
-  Typist               typist(typedRun, *typed.devices());
-  PastingHost          host(pastedRun, pacer, text);
+  Typist               typist(typed);
   typed.loadPack(DiskUnit::DP0, &typedPack);
   pasted.loadPack(DiskUnit::DP0, &pastedPack);
-  typedRun.runTo(EXECUTIVE_CYCLE);
+  typed.run(EXECUTIVE_CYCLE);
   typist.typeShifted(AltoKey::H).type(AltoKey::E).type(AltoKey::L).type(AltoKey::L).type(AltoKey::O).type(AltoKey::COMMA)
         .type(AltoKey::SPACE).typeShifted(AltoKey::A).type(AltoKey::L).type(AltoKey::T).type(AltoKey::O)
         .typeShifted(AltoKey::DIGIT_1).type(AltoKey::SPACE).typeShifted(AltoKey::DIGIT_9).typeShifted(AltoKey::A)
@@ -180,16 +113,15 @@ TEST_CASE("Alto II booting xmsmall.dsk: a line pasted at the Executive through P
         .typeShifted(AltoKey::BACKSLASH).typeShifted(AltoKey::RIGHT_BRACKET).type(AltoKey::SPACE).typeShifted(AltoKey::COMMA)
         .typeShifted(AltoKey::DIGIT_4).typeShifted(AltoKey::DIGIT_5).typeShifted(AltoKey::DIGIT_7)
         .typeShifted(AltoKey::PERIOD).type(AltoKey::RETURN);
-  REQUIRE(typedRun.cycles() < TYPED_CYCLE);
-  typedRun.runTo(TYPED_CYCLE);
-  pastedRun.runTo(EXECUTIVE_CYCLE);
+  REQUIRE(typed.cycles() < TYPED_CYCLE);
+  typed.run(TYPED_CYCLE - (int) typed.cycles());
+  pasted.run(EXECUTIVE_CYCLE);
   const int executiveBlack = blackPixels(pasted.frameBuffer(), BELOW_BANNER);
-  host.paste(PASTED);
-  while (pastedRun.cycles() < TYPED_CYCLE) {
-    host.runFrame();
+  pasted.input()->paste(PASTED);
+  while (pasted.cycles() < TYPED_CYCLE) {
+    pasted.run(FIELD_CYCLES);
   }
-  CHECK(text.isEmpty());
-  CHECK_FALSE(pacer.hasWaitingChanges());
+  CHECK_FALSE(pasted.input()->pacer()->hasWaitingChanges());
   FrameBufferPNGFile::write(InterimOutputs::path("pasted.png"), pasted.frameBuffer());
   CHECK(blackPixels(pasted.frameBuffer(), BELOW_BANNER) > executiveBlack);
   CHECK(differingPixels(pasted.frameBuffer(), typed.frameBuffer(), BELOW_BANNER, LAST_PROMPT_TOP) == 0);

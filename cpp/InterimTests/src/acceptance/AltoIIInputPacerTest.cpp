@@ -68,42 +68,14 @@ static int keyboardHandlerUTILINState(const MainMemory& memory) {
   return -1;
 }
 
-class PacedRun {
-private:
-  AltoHardware& _alto;
-  InputPacer&   _pacer;
-
-public:
-  PacedRun(AltoHardware& alto, InputPacer& pacer) :
-    _alto(alto),
-    _pacer(pacer)
-  {
-  }
-
-  void runFrame() {
-    for (int cycle = 0; cycle < FIELD_CYCLES; cycle++) {
-      _alto.cycle();
-    }
-    _pacer.elapse(FIELD_CYCLES);
-  }
-
-  void run(int cycles) {
-    for (int cycle = 0; cycle < cycles; cycle++) {
-      _alto.cycle();
-    }
-  }
-
-};
-
 TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? and a RED click whose presses and releases a host makes at one cycle, between two frames, through InputPacer: the Executive answers the ? and the handler's key state records RED down" * doctest::skip(WITHOUT_XMSMALL)) {
   const ROMFolderPROMs proms(AltoIIPROMs::dispatchFolder(), ALTO_II_XM.promFolder());
   DiskPackFile         pack(AltoIIDisks::path("xmsmall.dsk"));
   Alto                 alto(&proms, &ALTO_II_XM, &ONE_K_RAM, AltoHardware::DEFAULT_HOST_ADDRESS, AltoBoards::none());
   const MainMemory&    mainMemory = *alto.mainMemory();
-  InputPacer           pacer(alto.devices());
-  PacedRun             paced(*alto.machine(), pacer);
+  InputPacer&          pacer      = *alto.input()->pacer();
   alto.loadPack(DiskUnit::DP0, &pack);
-  paced.run(EXECUTIVE_CYCLE);
+  alto.run(EXECUTIVE_CYCLE);
   const int utilinState = keyboardHandlerUTILINState(mainMemory);
   REQUIRE(utilinState >= 0);
   CHECK(blackPixelsAbovePrompt(alto.frameBuffer()) == 0);
@@ -115,7 +87,7 @@ TEST_CASE("Alto II booting xmsmall.dsk: the Alto OS keyboard handler takes a ? a
   pacer.mouseButtonUp(MouseButton::RED);
   bool redDown = false;
   for (int frame = 0; frame < ANSWER_FRAMES; frame++) {
-    paced.runFrame();
+    alto.run(FIELD_CYCLES);
     redDown = redDown || (mainMemory.read(utilinState, Task::EMULATOR, false) & RED_STATE) != 0;
   }
   CHECK(blackPixelsAbovePrompt(alto.frameBuffer()) > 0);
