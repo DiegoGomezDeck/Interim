@@ -5,6 +5,7 @@ set -euo pipefail
 TESTS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${TESTS_HOME}/../.." && pwd)"
 SANDBOX="$(mktemp -d)"
+WARNING_FLAGS="${SANDBOX}/repo/cpp/warning-flags.rsp"
 FAILURES=0
 LATER_THAN_ANY_FLAGS_STAMP=203001010000
 BEFORE_ANY_FLAGS_STAMP=200001010000
@@ -32,7 +33,7 @@ buildInterimTestsTree() {
    mkdir -p "${tests}/src" "${tests}/third-party/doctest" "${SANDBOX}/repo/cpp/Interim" "${SANDBOX}/repo/cpp/InterimPlatform" \
       "${SANDBOX}/repo/cpp/InterimHost/panels" "${SANDBOX}/repo/cpp/InterimShared"
    cp "${ROOT}/cpp/InterimTests/Makefile" "${tests}/"
-   : > "${SANDBOX}/repo/cpp/warning-flags.rsp"
+   : > "${WARNING_FLAGS}"
    echo 'int core() { return 0; }' > "${SANDBOX}/repo/cpp/Interim/Core.cpp"
    echo 'int platform() { return 0; }' > "${SANDBOX}/repo/cpp/InterimPlatform/Platform.cpp"
    echo 'int sharedHost() { return 0; }' > "${SANDBOX}/repo/cpp/InterimHost/SharedHost.cpp"
@@ -116,6 +117,11 @@ assertEquals "1" "$(compiled InterimHost/panels/Panels.cpp)" \
 assertEquals "1" "$(compiled InterimShared/SharedRuns.cpp)" \
    "InterimTests compiles the runs code shared by every host and the Java SDK, cpp/InterimShared"
 
+compilationsBuilding CXX="${SANDBOX}/compiler" > /dev/null
+echo '-Wextra' > "${WARNING_FLAGS}"
+assertEquals "7" "$(compilationsBuilding CXX="${SANDBOX}/compiler")" \
+   "InterimTests compiles every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
+
 buildEmscriptenTree
 emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler" > /dev/null
 assertEquals "0" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler")" \
@@ -128,6 +134,11 @@ assertEquals "1" "$(compiled InterimHost/panels/Panels.cpp)" \
    "the Emscripten library compiles the host code in the subfolders of cpp/InterimHost"
 assertEquals "1" "$(compiled InterimShared/SharedRuns.cpp)" \
    "the Emscripten library compiles the runs code shared by every host and the Java SDK, cpp/InterimShared"
+
+emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler" > /dev/null
+echo '-Wshadow' > "${WARNING_FLAGS}"
+assertEquals "6" "$(emscriptenCompilationsBuilding lib CXX="${SANDBOX}/compiler")" \
+   "the Emscripten library compiles every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
 
 UNIT_TESTS="../build/InterimEmscripten/release/unit-native/InterimEmscriptenUnitTests"
 emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler" > /dev/null
@@ -143,5 +154,10 @@ assertEquals "1 1" "$(compiled InterimShared/SharedRuns.cpp) $(compiled src/shar
    "the host's unit tests compile the shared runs code, cpp/InterimShared, and its tests, cpp/InterimTests/src/shared"
 assertEquals "0" "$(compiled src/acceptance/)" \
    "the host's unit tests compile nothing from the acceptance tests, cpp/InterimTests/src/acceptance"
+
+emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler" > /dev/null
+echo '-Wextra' > "${WARNING_FLAGS}"
+assertEquals "10" "$(emscriptenCompilationsBuilding "${UNIT_TESTS}" PLATFORM=native CXX="${SANDBOX}/compiler")" \
+   "the host's native unit tests compile every source again when cpp/warning-flags.rsp changed, with no ./clean.sh"
 
 [ "${FAILURES}" -eq 0 ]

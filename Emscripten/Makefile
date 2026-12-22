@@ -95,10 +95,11 @@ WASM_LDFLAGS := -lembind -sDYNAMIC_EXECUTION=0 -fwasm-exceptions -sUSE_ZLIB=1 -s
 
 stampFlags = $(shell mkdir -p $(dir $(1)) && [ "$$(cat $(1) 2> /dev/null)" = '$(2)' ] || echo '$(2)' > $(1))
 
+WARNING_FLAGS    := $(shell cat $(CPP_DIR)/warning-flags.rsp)
 WASM_FLAGS_STAMP := $(BUILD_DIR)/flags
 UNIT_FLAGS_STAMP := $(UNIT_BUILD_DIR)/flags
-$(call stampFlags,$(WASM_FLAGS_STAMP),$(CXX) $(WASM_FLAGS) $(WASM_LDFLAGS))
-$(call stampFlags,$(UNIT_FLAGS_STAMP),$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) $(UNIT_LDFLAGS))
+$(call stampFlags,$(WASM_FLAGS_STAMP),$(CXX) $(WASM_FLAGS) $(WASM_LDFLAGS) $(WARNING_FLAGS))
+$(call stampFlags,$(UNIT_FLAGS_STAMP),$(UNIT_CXX) $(COMMON_FLAGS) $(UNIT_FLAGS) $(UNIT_LDFLAGS) $(WARNING_FLAGS))
 
 BROWSER_TEST_SOURCES := $(wildcard $(BROWSER_TEST_DIR)/*.cpp)
 APP_SOURCES          := $(APP_DIR)/main.cpp

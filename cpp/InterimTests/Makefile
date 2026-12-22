@@ -54,7 +54,7 @@ CXXFLAGS := -std=c++17 -DC_CODE @$(CPP_DIR)/warning-flags.rsp -MMD -MP \
 LDFLAGS  := $(PLATFORM_FLAGS) $(PLATFORM_LDFLAGS) $(MODE_FLAGS)
 
 FLAGS_STAMP := $(BUILD_DIR)/flags
-FLAGS       := $(CXX) $(CXXFLAGS) $(LDFLAGS)
+FLAGS       := $(CXX) $(CXXFLAGS) $(LDFLAGS) $(shell cat $(CPP_DIR)/warning-flags.rsp)
 $(shell mkdir -p $(BUILD_DIR) && [ "$$(cat $(FLAGS_STAMP) 2> /dev/null)" = '$(FLAGS)' ] || echo '$(FLAGS)' > $(FLAGS_STAMP))
 
 CORE_SOURCES          := $(shell find $(CORE_DIR) -name '*.cpp')
