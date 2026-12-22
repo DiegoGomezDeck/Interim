@@ -129,11 +129,12 @@ A run is a room of one: its Alto is focused from the start, and the panel has no
 
 Each Alto of a room with no cable runs on a thread of its own, so each keeps real time on an iPad with a core for it:
 `Room::lanes()` (`cpp/InterimShared`) gives each machine off the room's cable a lane of its own and the machines on it
-one lane, and `Interim_iOS`, started with `RoomThreads::LANES`, runs a room of two or more lanes with `LaneThreads_iOS`,
-a `LaneThread_iOS` for each lane: a serial dispatch queue whose timer steps the lane's Altos 60 times a second through
-`MachineTurns` (`cpp/InterimHost`), holding the lane's mutex of `LaneLocks`. Any other room, a run, a room on one cable
-and the tests' `RoomThreads::HOST`, runs as before with `HostTurns_iOS`, every Alto in turn at each step of the
-`CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`
+one lane, and `Interim_iOS`, started with `RoomThreads::LANES`, runs a room of two or more Altos with `LaneThreads_iOS`,
+a `LaneThread_iOS` for each lane: a serial dispatch queue whose timer steps the lane 60 times a second through
+`LaneTurns` (`cpp/InterimHost`), holding the lane's mutex of `LaneLocks`. A lane off the cable steps its Alto a frame
+at a time; the lane of the room's cable (`two-stations`'s stations) is one `CableLane`: its Altos plugged into the room's
+`EthernetHub`, in turns of one microcycle, with one pacer. A run, and the tests' `RoomThreads::HOST`, run with
+`HostTurns_iOS`, the `LaneTurns` of every lane in turn at each step of the `CADisplayLink`, with a `NoRoomLock`. The main thread touches an Alto only with the room locked: `LockedMachineFocus`
 moves the focus and the speaker, `LockedRoomPointer` moves the mouse, `InputDevices_iOS` hands over the keys, buttons,
 motion and pastes, and the print tray's PDF reads the printed pages. An Alto stepped off the main thread paints its
 frame where it steps and sends it to the main queue, one on its way at a time, with its speed, activity, halt and

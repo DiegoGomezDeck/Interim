@@ -112,6 +112,10 @@ bool InterimMachine_iOS::isHalted() const {
   return _session.isHalted();
 }
 
+CycledMachine* InterimMachine_iOS::cycledMachine() {
+  return &_session;
+}
+
 const Run& InterimMachine_iOS::run() const {
   return _run;
 }

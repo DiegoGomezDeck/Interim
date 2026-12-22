@@ -63,6 +63,12 @@ static Room musicAndXmsmallRoom() {
   return Room::of(RoomJSON::read("music-xmsmall.json", RunFolderFiles(InterimBundle::roomFolder()).text("music-xmsmall.json")), &catalogue);
 }
 
+static Room twoStationsRoom() {
+  const RunFolderFiles folder(InterimBundle::runFolder());
+  const RunCatalogue   catalogue(&folder);
+  return Room::of(RoomJSON::read("two-stations.json", RunFolderFiles(InterimBundle::roomFolder()).text("two-stations.json")), &catalogue);
+}
+
 static PagePoint middleOf(const PageRect& frame) {
   return PagePoint(frame.midX(), frame.midY());
 }
@@ -405,6 +411,24 @@ static void untilTheMainQueueIsDrained() {
   }
   XCTAssertNotNil(interim.machine(0)->screenView().screenLayer.contents);
   XCTAssertNotNil(interim.machine(1)->screenView().screenLayer.contents);
+}
+
+- (void)testRunsTheAltosOnTheCableOfARoomOnTheThreadOfTheirOneLaneWithNoStepOfTheHost {
+  Interim_iOS interim(InterimBundle::promFolder(), twoStationsRoom(), InterimBundle::restrictedFolder(), RoomThreads::LANES);
+  NSDate*     giveUp = [NSDate dateWithTimeIntervalSinceNow:LANE_SECONDS];
+  while ((interim.machine(0)->screenView().screenLayer.contents == nil || interim.machine(1)->screenView().screenLayer.contents == nil) && giveUp.timeIntervalSinceNow > 0) {
+    [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:MAIN_QUEUE_POLL_SECONDS]];
+  }
+  XCTAssertNotNil(interim.machine(0)->screenView().screenLayer.contents);
+  XCTAssertNotNil(interim.machine(1)->screenView().screenLayer.contents);
+}
+
+- (void)testStepsTheAltosOnTheCableOfARoomAsOneLaneOnTheHostThreadWithOnePacer {
+  SteppedInterim_iOS interim(twoStationsRoom());
+  interim.stepAfter(STEP_MILLIS);
+  interim.stepAfter(STEP_MILLIS);
+  XCTAssertGreaterThan(interim.machine(0)->cycles(), 0);
+  XCTAssertEqual(interim.machine(0)->cycles(), interim.machine(1)->cycles());
 }
 
 - (void)testStepsARoomOfOneOnTheHostThreadThoughAskedForLaneThreads {

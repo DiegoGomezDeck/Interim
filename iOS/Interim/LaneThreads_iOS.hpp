@@ -17,14 +17,12 @@ private:
   const int                                    _framesPerSecond;
   std::vector<std::unique_ptr<LaneThread_iOS>> _threads;
 
-  static std::vector<SteppedMachine*> machinesOf(const RoomLane& lane, const std::vector<SteppedMachine*>& machines);
-
 public:
   LaneThreads_iOS(const std::vector<RoomLane>& lanes, int framesPerSecond);
 
   RoomLock* lock() override;
 
-  void start(const std::vector<SteppedMachine*>& machines) override;
+  void start(const std::vector<SteppedMachine*>& stepped, const std::vector<CycledMachine*>& cycled, MillisClock* clock) override;
 
   void frame() override;
 

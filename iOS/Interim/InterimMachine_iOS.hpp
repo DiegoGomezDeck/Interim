@@ -13,6 +13,7 @@
 #include "input/HostPointer.hpp"
 #include "input/PacedInput.hpp"
 #include "network/PeerCable.hpp"
+#include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/RoomLock.hpp"
 #include "room/SteppedMachine.hpp"
@@ -72,6 +73,8 @@ public:
   void step() override;
 
   bool isHalted() const override;
+
+  CycledMachine* cycledMachine();
 
   const Run& run() const;
 

@@ -10,6 +10,7 @@
 #include "RoomThreads.hpp"
 #include "input/Pointer.hpp"
 #include "network/PeerCable.hpp"
+#include "room/CycledMachine.hpp"
 #include "room/FocusableMachine.hpp"
 #include "room/LockedMachineFocus.hpp"
 #include "room/LockedRoomPointer.hpp"
@@ -44,6 +45,8 @@ private:
   std::vector<FocusableMachine*> focusableMachines() const;
 
   std::vector<SteppedMachine*> steppedMachines() const;
+
+  std::vector<CycledMachine*> cycledMachines() const;
 
 public:
   Interim_iOS(const std::string& promFolder, const Room& room, const std::string& restricted, RoomThreads threads);

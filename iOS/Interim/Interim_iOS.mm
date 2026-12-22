@@ -22,7 +22,7 @@ Interim_iOS::Interim_iOS(const std::string& promFolder, const Room& room, const 
   _pointer(&_focus, _runner->lock()),
   _input(&_focus, _runner->lock())
 {
-  _runner->start(steppedMachines());
+  _runner->start(steppedMachines(), cycledMachines(), _machines.front().get());
 }
 
 Interim_iOS::~Interim_iOS() {
@@ -30,10 +30,10 @@ Interim_iOS::~Interim_iOS() {
 }
 
 std::unique_ptr<RoomRunner_iOS> Interim_iOS::runnerOf(const Room& room, RoomThreads threads) {
-  if (threads == RoomThreads::LANES && room.lanes().size() > 1) {
+  if (threads == RoomThreads::LANES && room.size() > 1) {
     return std::make_unique<LaneThreads_iOS>(room.lanes(), LANE_FRAMES_PER_SECOND);
   }
-  return std::make_unique<HostTurns_iOS>();
+  return std::make_unique<HostTurns_iOS>(room.lanes());
 }
 
 std::vector<std::unique_ptr<InterimMachine_iOS>> Interim_iOS::machinesOf(const std::string& promFolder, const Room& room, const std::string& restricted, HostClock* clock, RoomLock* lock) {
@@ -58,6 +58,14 @@ std::vector<SteppedMachine*> Interim_iOS::steppedMachines() const {
     stepped.push_back(machine.get());
   }
   return stepped;
+}
+
+std::vector<CycledMachine*> Interim_iOS::cycledMachines() const {
+  std::vector<CycledMachine*> cycled;
+  for (const std::unique_ptr<InterimMachine_iOS>& machine : _machines) {
+    cycled.push_back(machine->cycledMachine());
+  }
+  return cycled;
 }
 
 void Interim_iOS::step() {
