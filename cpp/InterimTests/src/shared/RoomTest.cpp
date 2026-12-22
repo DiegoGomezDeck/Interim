@@ -68,6 +68,13 @@ TEST_CASE("Room of one run has the background of the run") {
   CHECK(Room(RunJSON::read("green.json", "{\"backgroundColor\": \"#24483e\", \"drive0\": null}")).background().color() == "#24483e");
 }
 
+TEST_CASE("Room keeps the help of its plan, and a room of a run has none of its own, as the run shows its help") {
+  const RunFolderFake folder    = musicAndSmalltalkRuns();
+  const RunCatalogue  catalogue(&folder);
+  CHECK(Room::of(RoomJSON::read("two.json", "{\"help\": \"Click an Alto\", \"machines\": [{\"run\": \"xmsmall\", \"label\": \"One\"}]}"), &catalogue).help() == "Click an Alto");
+  CHECK(Room(catalogue.run(0)).help().empty());
+}
+
 TEST_CASE("Room shows the screenshot of its plan, and a room that says none, or a room of a run, the screenshot of its first machine's run, as the iOS app's list showed every room") {
   RunFolderFake folder;
   folder.add("games.json", "{\"name\": \"Games\", \"screenshot\": \"screenshots/games.png\", \"drive0\": \"contralto2/Disks/games.dsk\"}");

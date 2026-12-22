@@ -15,17 +15,19 @@
 
 class Room {
 private:
-  static const int  NO_CABLE_LANE      = -1;
-  static const bool ON_THE_ROOM_CABLE  = true;
-  static const bool OFF_THE_ROOM_CABLE = false;
+  static const std::string NONE;
+  static const int         NO_CABLE_LANE      = -1;
+  static const bool        ON_THE_ROOM_CABLE  = true;
+  static const bool        OFF_THE_ROOM_CABLE = false;
 
   const std::string              _name;
   const std::string              _description;
+  const std::string              _help;
   const std::string              _screenshot;
   const std::vector<RoomMachine> _machines;
   const std::vector<RoomLane>    _lanes;
 
-  Room(const std::string& name, const std::string& description, const std::string& screenshot, const std::vector<RoomMachine>& machines);
+  Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines);
 
   static std::string screenshotOf(const RoomPlan& plan, const std::vector<RoomMachine>& machines);
 
@@ -51,6 +53,8 @@ public:
   const std::string& description() const;
 
   const Background& background() const;
+
+  const std::string& help() const;
 
   const std::string& screenshot() const;
 

@@ -104,6 +104,11 @@ TEST_CASE("RoomJSON keeps the file of a room, which its complaints name") {
   CHECK(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).file() == "music-xmsmall.json");
 }
 
+TEST_CASE("RoomJSON reads the help of a room, and gives a room that says none no help, as RunJSON does a run") {
+  CHECK(RoomJSON::read("two.json", "{\"help\": \"Type `Ftp` on both\", \"machines\": [{\"run\": \"diag\", \"label\": \"101\"}]}").help() == "Type `Ftp` on both");
+  CHECK(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).help().empty());
+}
+
 TEST_CASE("RoomJSON reads the screenshot of a room, a path in the restricted resources as a run's, and gives a room that says none no screenshot of its own") {
   CHECK(RoomJSON::read("maze.json", "{\"screenshot\": \"screenshots/network-maze-war.png\", \"machines\": [{\"run\": \"games\", \"label\": \"101\"}]}").screenshot() == "screenshots/network-maze-war.png");
   CHECK(RoomJSON::read("music-xmsmall.json", MUSIC_AND_SMALLTALK).screenshot().empty());

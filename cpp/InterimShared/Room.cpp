@@ -8,9 +8,12 @@
 #include <stdexcept>
 
 
-Room::Room(const std::string& name, const std::string& description, const std::string& screenshot, const std::vector<RoomMachine>& machines) :
+const std::string Room::NONE = "";
+
+Room::Room(const std::string& name, const std::string& description, const std::string& help, const std::string& screenshot, const std::vector<RoomMachine>& machines) :
   _name(name),
   _description(description),
+  _help(help),
   _screenshot(screenshot),
   _machines(machines),
   _lanes(lanesOf(machines))
@@ -20,6 +23,7 @@ Room::Room(const std::string& name, const std::string& description, const std::s
 Room::Room(const Run& run) :
   _name(run.name()),
   _description(run.description()),
+  _help(NONE),
   _screenshot(run.screenshot()),
   _machines(oneMachineOn(run)),
   _lanes(lanesOf(_machines))
@@ -38,7 +42,7 @@ Room Room::of(const RoomPlan& plan, const RunCatalogue* catalogue) {
   for (int index = 0; index < plan.size(); index++) {
     machines.push_back(machineOf(plan, index, catalogue));
   }
-  return Room(plan.name(), plan.description(), screenshotOf(plan, machines), machines);
+  return Room(plan.name(), plan.description(), plan.help(), screenshotOf(plan, machines), machines);
 }
 
 std::string Room::screenshotOf(const RoomPlan& plan, const std::vector<RoomMachine>& machines) {
@@ -99,6 +103,10 @@ const std::string& Room::description() const {
 
 const Background& Room::background() const {
   return machine(0).run().background();
+}
+
+const std::string& Room::help() const {
+  return _help;
 }
 
 const std::string& Room::screenshot() const {

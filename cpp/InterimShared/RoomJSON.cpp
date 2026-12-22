@@ -20,6 +20,7 @@ RoomPlan RoomJSON::read(const std::string& file, const std::string& json) {
   return RoomPlan(file,
                   room.textOr("name", JSONFileName::nameOf(file)),
                   room.textOr("description", NONE),
+                  room.textOr("help", NONE),
                   room.textOr("screenshot", NONE),
                   machines(file, room),
                   BackgroundJSON::read("the room " + file, room));
