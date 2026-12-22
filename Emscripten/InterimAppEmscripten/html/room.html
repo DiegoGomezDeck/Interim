@@ -185,7 +185,7 @@
       }
 
       function start(url, text, files, texts, fetched) {
-        createScreens(files.length);
+        createScreens(labels.length);
         var screens = document.getElementById("roomScreens");
         var failure = Module.startRoom(url, text, files, texts, screens.clientWidth, screens.clientHeight);
         if (failure !== "") {
