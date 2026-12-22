@@ -81,7 +81,7 @@ windows no smaller than 375 by 375 points, the short side of an iPhone SE either
 
 ## Build
 
-1. `./fetch-resources.sh`: the app bundles the Alto II PROMs and the dispatch PROMs, `ACSOURCE.OLD` for the Alto II
+1. `./fetch-resources.sh`: the app bundles the Alto I and Alto II PROMs and the dispatch PROMs, `ACSOURCE.OLD` for the Alto II
    and `ACSOURCE.NEW` for the Alto I, from `resources/restricted/contralto2/`; the build fails when they are missing.
    Its "Bundle runs" phase runs `tools/bundle-runs.sh`, which bundles the run files of
    `Emscripten/InterimAppEmscripten/html/runs/`, the room files of `Emscripten/InterimAppEmscripten/html/rooms/`
@@ -104,8 +104,7 @@ iPhone, so the name and details keep most of the row. Like the launcher, it list
 then a last row, Show all runs (N), that lists them all, and Show featured runs to go back (`RunSelection`); with no
 featured run it lists them all, with no such row. Choosing one boots it with its packs in drives 0 and 1 and its control
 RAM. To choose another, tap Runs, at the top of the right panel, and confirm: the Alto is switched off, whatever it had
-in memory is lost, and the list shows again. A run that names the Alto I boots an Alto II XM until the host builds the
-Alto I.
+in memory is lost, and the list shows again. A run boots the Alto it names, an Alto I or an Alto II XM.
 
 ## Rooms
 
