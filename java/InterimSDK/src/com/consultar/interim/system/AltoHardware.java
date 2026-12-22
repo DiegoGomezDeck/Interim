@@ -74,6 +74,7 @@ public class AltoHardware {
    private OrbitController           _orbitController;
    private OrbitFunctions            _orbitFunctions;
    private ScheduledEvents           _events;
+   private final boolean             _tridentBoard;
 
    private void connectDevices() {
       _processor.connectEthernet(_ethernetController);
@@ -99,10 +100,17 @@ public class AltoHardware {
       _displayController.reset();
    }
 
+   private void connectTridentBoard() {
+      _processor.connectRAMRelated(Task.TRIDENT_OUTPUT, _tridentOutputFunctions);
+      _processor.connectRAMRelated(Task.TRIDENT_INPUT, _tridentInputFunctions);
+      _processor.connectSIOBoard(_tridentController);
+      _tridentController.reset();
+   }
+
    public static final int DEFAULT_HOST_ADDRESS = 042;
 
    public AltoHardware(MicroInstructionMemory microInstructionMemory, ConstantMemory constantMemory, MainMemory mainMemory, SystemType systemType,
-                       ControlMemoryConfiguration controlMemory, DispatchMemory dispatch, int hostAddress) {
+                       ControlMemoryConfiguration controlMemory, DispatchMemory dispatch, int hostAddress, boolean tridentBoard) {
       _mainMemory             = mainMemory;
       _processor              = new Processor(microInstructionMemory, constantMemory, mainMemory, systemType, controlMemory, dispatch);
       _partFunctions          = new PARTFunctions(_processor.priorityEncoder());
@@ -129,7 +137,11 @@ public class AltoHardware {
       _orbitController        = new OrbitController(_scheduler, _processor.priorityEncoder(), _rosAdapter);
       _orbitFunctions         = new OrbitFunctions(_orbitController);
       _events                 = new ScheduledEvents();
+      _tridentBoard           = tridentBoard;
       connectDevices();
+      if (_tridentBoard) {
+         connectTridentBoard();
+      }
    }
 
    public final Processor processor() {
@@ -156,11 +168,8 @@ public class AltoHardware {
       _diskController.loadPack(unit, pack);
    }
 
-   public final void connectTrident() {
-      _processor.connectRAMRelated(Task.TRIDENT_OUTPUT, _tridentOutputFunctions);
-      _processor.connectRAMRelated(Task.TRIDENT_INPUT, _tridentInputFunctions);
-      _processor.connectSIOBoard(_tridentController);
-      _tridentController.reset();
+   public final boolean hasTridentBoard() {
+      return _tridentBoard;
    }
 
    public final void loadTridentPack(int drive, DiskPack pack) {

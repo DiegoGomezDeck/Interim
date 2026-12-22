@@ -144,6 +144,11 @@ public class Run {
       return !_drive1.isEmpty();
    }
 
+   public final Run withPacks(final String drive0, final String drive1) {
+      return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured,
+            _printsOnDover, _commands, _tridents);
+   }
+
    public final boolean featured() {
       return _featured;
    }
