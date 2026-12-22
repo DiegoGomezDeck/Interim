@@ -1,7 +1,8 @@
 #import "PrintTrayView.h"
 
-static const CGFloat SPACING       = 8;
-static const CGFloat BUTTON_HEIGHT = 44;
+static const CGFloat SPACING          = 8;
+static const CGFloat BUTTON_HEIGHT    = 44;
+static const CGFloat THUMBNAIL_PIXELS = 444;
 
 @implementation PrintTrayView {
   NSString*                     _pdfName;
@@ -34,8 +35,18 @@ static const CGFloat BUTTON_HEIGHT = 44;
   return images;
 }
 
++ (UIImage*)thumbnailOf:(UIImage*)sheet {
+  UIGraphicsImageRendererFormat* format = [UIGraphicsImageRendererFormat defaultFormat];
+  const CGSize                   size   = CGSizeMake(THUMBNAIL_PIXELS * sheet.size.width / sheet.size.height, THUMBNAIL_PIXELS);
+  format.scale  = 1;
+  format.opaque = YES;
+  return [[[UIGraphicsImageRenderer alloc] initWithSize:size format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
+    [sheet drawInRect:CGRectMake(0, 0, size.width, size.height)];
+  }];
+}
+
 - (void)addPage:(UIImage*)image {
-  UIImageView* thumbnail       = [[UIImageView alloc] initWithImage:image];
+  UIImageView* thumbnail       = [[UIImageView alloc] initWithImage:[PrintTrayView thumbnailOf:image]];
   thumbnail.contentMode        = UIViewContentModeScaleAspectFit;
   thumbnail.backgroundColor    = UIColor.whiteColor;
   thumbnail.accessibilityLabel = [NSString stringWithFormat:@"Page %lu", (unsigned long) (_thumbnails.count + 1)];

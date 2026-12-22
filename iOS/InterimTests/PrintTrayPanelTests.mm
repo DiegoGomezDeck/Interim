@@ -9,7 +9,8 @@
 #include <memory>
 #include <vector>
 
-static const CGRect PRINTER = { { 0, 0 }, { 160, 200 } };
+static const CGRect PRINTER                    = { { 0, 0 }, { 160, 200 } };
+static const size_t PIXELS_OF_THE_TALLEST_TRAY = 3 * 200;
 
 static std::unique_ptr<PrintedPage> sheetWithItsFirstBitInked() {
   std::unique_ptr<PrintedPage> page(new PrintedPage());
@@ -21,6 +22,16 @@ static std::unique_ptr<PrintedPage> sheetWithItsFirstBitInked() {
 static UIImage* blankSheet() {
   std::unique_ptr<PrintedPage> page(new PrintedPage());
   return PrintedPageImage::of(*page);
+}
+
+static UIImage* sheetPainted(UIColor* color) {
+  UIGraphicsImageRendererFormat* format = [UIGraphicsImageRendererFormat defaultFormat];
+  const CGSize                   size   = blankSheet().size;
+  format.scale = 1;
+  return [[[UIGraphicsImageRenderer alloc] initWithSize:size format:format] imageWithActions:^(UIGraphicsImageRendererContext* context) {
+    [color setFill];
+    [context fillRect:CGRectMake(0, 0, size.width, size.height)];
+  }];
 }
 
 static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
@@ -55,12 +66,19 @@ static NSArray<NSNumber*>* grayAt(UIImage* image, size_t x, size_t y) {
 }
 
 - (void)testShowsAThumbnailOfEachPagePrintedInOrder {
-  UIImage* first  = PrintedPageImage::of(*sheetWithItsFirstBitInked());
-  UIImage* second = blankSheet();
-  [_view addPage:first];
-  [_view addPage:second];
+  [_view addPage:sheetPainted(UIColor.blackColor)];
+  [_view addPage:blankSheet()];
   [_view layoutIfNeeded];
-  XCTAssertEqualObjects(_view.pageImages, (@[ first, second ]));
+  XCTAssertEqual(_view.pageImages.count, (NSUInteger) 2);
+  XCTAssertEqualObjects(grayAt(_view.pageImages[0], 10, 10), @[ @0 ]);
+  XCTAssertEqualObjects(grayAt(_view.pageImages[1], 10, 10), @[ @255 ]);
+}
+
+- (void)testKeepsOfEachPageAThumbnailNoTallerThanTheTrayInTheShapeOfTheSheet {
+  [_view addPage:blankSheet()];
+  UIImage* thumbnail = _view.pageImages.firstObject;
+  XCTAssertLessThanOrEqual(CGImageGetHeight(thumbnail.CGImage), PIXELS_OF_THE_TALLEST_TRAY);
+  XCTAssertEqualWithAccuracy(thumbnail.size.width / thumbnail.size.height, 3500.0 / 4096, 0.01);
 }
 
 - (void)testSharesThePagesPrintedAsAPDFFileNamedAfterTheRun {

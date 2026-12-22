@@ -57,8 +57,8 @@ button of a step focuses the Alto of the step, types the command on it and gives
 
 A run with `"printer": "dover"` (`spruce-print.json`, `orbittest.json`) gets the Orbit board and a Dover
 (`RunSession` gives its `InterimSession` the board), and the right panel a strip of 200 points at its bottom (`RightPanelLayout`) for the
-`PrintTrayView`: a thumbnail of each sheet printed, stood up as it comes out of the Dover (`PrintedPageImage`, 1-bit
-gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
+`PrintTrayView`: a thumbnail of each sheet printed, 444 pixels tall and the only picture of the sheet it keeps, stood up as it comes
+out of the Dover (`PrintedPageImage`, 1-bit gray from `PrintedPageRows`), and Share PDF, which offers the share sheet with `<run>.pdf`, every sheet printed so far
 (`PrintedPagesPDF`). `InterimMachine_iOS`, one Alto of the room, is its session's `PrintTrayListener`.
 In a room the strip is the focused Alto's, as the info above it is, and goes away when that Alto has no printer.
 `PrintTrayPanelTests` test it with a page made by the test; the screenshot of a printed run is taken on a Mac.
