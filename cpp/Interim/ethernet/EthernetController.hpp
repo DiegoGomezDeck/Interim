@@ -16,10 +16,10 @@
 #include "ethernet/NoEthernetTransceiverObserver.hpp"
 #include "ethernet/PacketEncapsulation.hpp"
 #include "ethernet/PacketTransceiver.hpp"
+#include "memory/WordFIFO.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/Scheduler.hpp"
-#include "words/WordFIFO.hpp"
 
 
 class EthernetController : public EthernetInterface {

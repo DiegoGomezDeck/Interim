@@ -4,6 +4,7 @@
 #include "cpu/PriorityEncoder.hpp"
 #include "cpu/SIOBoard.hpp"
 #include "disk/DiskPack.hpp"
+#include "memory/WordFIFO.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
 #include "timing/Scheduler.hpp"
@@ -13,7 +14,6 @@
 #include "trident/TridentReadWordTime.hpp"
 #include "trident/TridentSectorPulse.hpp"
 #include "trident/TridentTransfer.hpp"
-#include "words/WordFIFO.hpp"
 
 
 class TridentController : public SIOBoard {

@@ -1,8 +1,8 @@
 #include "doctest.h"
 
+#include "memory/WordFIFO.hpp"
 #include "snapshot/SnapshotCopy.hpp"
 #include "snapshot/SnapshotEntries.hpp"
-#include "words/WordFIFO.hpp"
 
 
 TEST_CASE("WordFIFO hands out the words loaded in the order they came") {

@@ -1,9 +1,9 @@
 #ifndef TridentOutputFIFO_hpp
 #define TridentOutputFIFO_hpp
 
+#include "memory/WordFIFO.hpp"
 #include "snapshot/SnapshotReader.hpp"
 #include "snapshot/SnapshotWriter.hpp"
-#include "words/WordFIFO.hpp"
 
 
 class TridentOutputFIFO {
