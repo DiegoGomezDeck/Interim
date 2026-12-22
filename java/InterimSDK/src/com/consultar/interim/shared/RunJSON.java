@@ -142,7 +142,7 @@ public class RunJSON {
             RunJSON.choice(file, run, "controlRAM", RunJSON.ONE_K, RunJSON.THREE_K, RunJSON.ONE_K), RunJSON.hostAddress(file, run),
             RunJSON.choice(file, run, "ethernet", RunJSON.NO_CABLE, RunJSON.UDP_CABLE, RunJSON.NO_CABLE), run.textOr("drive0", RunJSON.NONE),
             run.textOr("drive1", RunJSON.NONE), RunJSON.flag(file, run, "featured"), RunJSON.printsOnDover(file, run), RunJSON.commands(file, run),
-            RunJSON.tridents(file, run));
+            RunJSON.tridents(file, run), BackgroundJSON.read("the run " + file, run));
    }
 
    public void dispose() {

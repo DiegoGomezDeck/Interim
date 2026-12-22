@@ -23,6 +23,7 @@ public class Run {
    private final boolean               _printsOnDover;
    private final ArrayList<RunCommand> _commands;
    private final ArrayList<String>     _tridents;
+   private final Background            _background;
 
    private static String pathIn(final String folder, final String relative) {
       if (relative.isEmpty()) {
@@ -38,7 +39,7 @@ public class Run {
 
    public Run(final String file, final String name, final String description, final String help, final String screenshot, final String systemName,
               final String controlRAM, int hostAddress, final String ethernet, final String drive0, final String drive1, boolean featured,
-              boolean printsOnDover, final List<RunCommand> commands, final List<String> tridents) {
+              boolean printsOnDover, final List<RunCommand> commands, final List<String> tridents, final Background background) {
       _file          = file;
       _name          = name;
       _description   = description;
@@ -54,6 +55,7 @@ public class Run {
       _printsOnDover = printsOnDover;
       _commands      = new ArrayList<>(commands);
       _tridents      = new ArrayList<>(tridents);
+      _background    = background;
    }
 
    public Run(final Run other) {
@@ -72,6 +74,7 @@ public class Run {
       _printsOnDover = other._printsOnDover;
       _commands      = new ArrayList<>(other._commands);
       _tridents      = new ArrayList<>(other._tridents);
+      _background    = other._background;
    }
 
    public final String file() {
@@ -117,7 +120,7 @@ public class Run {
 
    public final Run onHostAddress(int hostAddress) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, hostAddress, _ethernet, _drive0, _drive1, _featured,
-            _printsOnDover, _commands, _tridents);
+            _printsOnDover, _commands, _tridents, _background);
    }
 
    public final String ethernet() {
@@ -146,7 +149,7 @@ public class Run {
 
    public final Run withPacks(final String drive0, final String drive1) {
       return new Run(_file, _name, _description, _help, _screenshot, _systemName, _controlRAM, _hostAddress, _ethernet, drive0, drive1, _featured,
-            _printsOnDover, _commands, _tridents);
+            _printsOnDover, _commands, _tridents, _background);
    }
 
    public final boolean featured() {
@@ -159,6 +162,10 @@ public class Run {
 
    public final List<RunCommand> commands() {
       return _commands;
+   }
+
+   public final Background background() {
+      return _background;
    }
 
    public final boolean hasTridentBoard() {
