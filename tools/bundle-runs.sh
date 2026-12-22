@@ -7,6 +7,8 @@ restricted="$2"
 bundle="$3"
 rooms="$4"
 backgrounds="$5"
+help="$6"
+style="$7"
 
 namedPath() {
    local key="$1" run="$2"
@@ -87,7 +89,16 @@ bundleNamedFiles() {
    done < <(namedPath backgroundImage "${file}")
 }
 
-rm -rf "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/backgrounds"
+bundleHelp() {
+   local kind
+   for kind in "${help}"/*/; do
+      mkdir -p "${bundle}/help/$(basename "${kind}")"
+      cp "${kind}"*.html "${bundle}/help/$(basename "${kind}")/"
+   done
+   cp "${style}" "${bundle}/help/"
+}
+
+rm -rf "${bundle}/help" "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted" "${bundle}/backgrounds"
 mkdir -p "${bundle}/runs" "${bundle}/rooms" "${bundle}/restricted"
 for run in "${runs}"/*.json; do
    if [ -e "${run}" ] && [ "$(basename "${run}")" != "index.json" ]; then
@@ -101,3 +112,4 @@ for room in "${rooms}"/*.json; do
       bundleNamedFiles "${room}" "the room $(basename "${room}")"
    fi
 done
+bundleHelp

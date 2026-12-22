@@ -12,23 +12,29 @@ trap 'rm -rf "${FAKES}"' EXIT
 RUNS="${FAKES}/runs"
 ROOMS="${FAKES}/rooms"
 BACKGROUNDS="${FAKES}/backgrounds"
+HELP="${FAKES}/resources/help"
+STYLE="${FAKES}/interim.css"
 RESTRICTED="${FAKES}/restricted"
 APP="${FAKES}/Interim.app"
 
 bundledFiles() {
-   (cd "${APP}" && find . -type f | sed -e 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
+   (cd "${APP}" && find . -path ./help -prune -o -type f -print | sed -e 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
 }
 
 bundle() {
-   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" "${BACKGROUNDS}" 2> "${FAKES}/warnings"
+   "${ROOT}/tools/bundle-runs.sh" "${RUNS}" "${RESTRICTED}" "${APP}" "${ROOMS}" "${BACKGROUNDS}" "${HELP}" "${STYLE}" 2> "${FAKES}/warnings"
 }
 
-mkdir -p "${RUNS}" "${ROOMS}" "${RESTRICTED}/contralto2/Disks" "${RESTRICTED}/disks" "${RESTRICTED}/screenshots" "${APP}"
+mkdir -p "${HELP}/rooms" "${HELP}/shared" "${RUNS}" "${ROOMS}" "${RESTRICTED}/contralto2/Disks" "${RESTRICTED}/disks" "${RESTRICTED}/screenshots" "${APP}"
 echo '{"name": "Games", "screenshot": "screenshots/games.png", "drive0": "disks/games.dsk", "drive1": null}' > "${RUNS}/games.json"
 echo '{"name": "xmsmall", "drive0": "contralto2/Disks/xmsmall.dsk", "drive1": "disks/st80src.dsk"}' > "${RUNS}/xmsmall.json"
 echo '{"name":"Missing","drive0":"disks/missing.dsk","screenshot":"screenshots/missing.png"}' > "${RUNS}/missing.json"
 echo '["games.json"]' > "${RUNS}/index.json"
 echo 'runs' > "${RUNS}/README"
+echo 'two' > "${HELP}/rooms/two.html"
+echo 'disks' > "${HELP}/shared/disks.html"
+echo 'format' > "${HELP}/README.md"
+echo 'body {}' > "${STYLE}"
 echo 'games' > "${RESTRICTED}/disks/games.dsk"
 echo 'xmsmall' > "${RESTRICTED}/contralto2/Disks/xmsmall.dsk"
 echo 'st80src' > "${RESTRICTED}/disks/st80src.dsk"
@@ -123,8 +129,16 @@ assertEquals "warning: the room steve.json names restricted/backgrounds/steve.jp
    "bundle-runs.sh warns, as Xcode shows it, of the backgroundImage of a room it does not find"
 rm "${ROOMS}/parc.json" "${ROOMS}/steve.json" "${BACKGROUNDS}/parc.jpg"
 
-PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../resources/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../resources/rooms" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/backgrounds"'
+assertEquals "help/interim.css help/rooms/two.html help/shared/disks.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
+   "bundle-runs.sh bundles the help texts, not their README, in their folders under help, beside the web's style sheet"
+echo 'new' > "${HELP}/rooms/new.html"
+rm "${HELP}/rooms/two.html"
+bundle || true
+assertEquals "help/interim.css help/rooms/new.html help/shared/disks.html " "$(cd "${APP}" && find help -type f 2> /dev/null | LC_ALL=C sort | tr '\n' ' ')" \
+   "bundle-runs.sh bundles the help texts again from nothing"
+
+PHASE='"${PROJECT_DIR}/../tools/bundle-runs.sh" "${PROJECT_DIR}/../resources/runs" "${PROJECT_DIR}/../resources/restricted" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" "${PROJECT_DIR}/../resources/rooms" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/backgrounds" "${PROJECT_DIR}/../resources/help" "${PROJECT_DIR}/../Emscripten/InterimAppEmscripten/html/interim.css"'
 assertEquals "1" "$(grep -c -F -e "$(printf '%s' "${PHASE}" | sed -e 's/"/\\"/g')" "${ROOT}/iOS/Interim.xcodeproj/project.pbxproj")" \
-   "the iOS app's Bundle runs phase bundles the web's runs, rooms and backgrounds, with the packs of the restricted resources"
+   "the iOS app's Bundle runs phase bundles the web's runs, rooms, helps and backgrounds, with the packs of the restricted resources"
 
 [ "${FAILURES}" -eq 0 ]
