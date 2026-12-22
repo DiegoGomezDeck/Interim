@@ -34,7 +34,7 @@ AltoHardware::AltoHardware(const MicroInstructionMemory* microInstructionMemory,
 {
   connectDevices();
   if (_tridentBoard) {
-    connectTrident();
+    connectTridentBoard();
   }
 }
 
@@ -62,6 +62,13 @@ void AltoHardware::connectDevices() {
   _displayController.reset();
 }
 
+void AltoHardware::connectTridentBoard() {
+  _processor.connectRAMRelated(Task::TRIDENT_OUTPUT, &_tridentOutputFunctions);
+  _processor.connectRAMRelated(Task::TRIDENT_INPUT, &_tridentInputFunctions);
+  _processor.connectSIOBoard(&_tridentController);
+  _tridentController.reset();
+}
+
 const Processor& AltoHardware::processor() const {
   return _processor;
 }
@@ -84,13 +91,6 @@ const CycleClock* AltoHardware::clock() const {
 
 void AltoHardware::loadPack(DiskUnit unit, DiskPack* pack) {
   _diskController.loadPack(unit, pack);
-}
-
-void AltoHardware::connectTrident() {
-  _processor.connectRAMRelated(Task::TRIDENT_OUTPUT, &_tridentOutputFunctions);
-  _processor.connectRAMRelated(Task::TRIDENT_INPUT, &_tridentInputFunctions);
-  _processor.connectSIOBoard(&_tridentController);
-  _tridentController.reset();
 }
 
 bool AltoHardware::hasTridentBoard() const {

@@ -82,6 +82,8 @@ private:
 
   void connectDevices();
 
+  void connectTridentBoard();
+
 public:
   static const int DEFAULT_HOST_ADDRESS = 042;
 
@@ -98,8 +100,6 @@ public:
   const CycleClock* clock() const;
 
   void loadPack(DiskUnit unit, DiskPack* pack);
-
-  void connectTrident();
 
   bool hasTridentBoard() const;
 
