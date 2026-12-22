@@ -15,8 +15,6 @@ if (!buildDir) {
 
 const CONTENT_TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css' };
 
-const PROGRAM_TIMEOUT_MILLIS = 10000;
-
 const RESOURCES_PATH = '/resources/';
 
 const PAGE_RESOURCES_PATH = '/app/restricted/';
@@ -651,52 +649,6 @@ async function testAppRunsAtRealTime(report, browser, origin, hertz) {
   await context.close();
 }
 
-async function waitInWebKit(webKit, expression, timeoutMillis) {
-  const start = Date.now();
-  while (!(await webKit.evaluate(expression))) {
-    if (Date.now() - start > timeoutMillis) {
-      return false;
-    }
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-  return true;
-}
-
-async function testAppInWebKit(report, origin) {
-  const missing = WebKitDriver.missing();
-  if (missing !== null) {
-    report.log('SKIP webkit: the page runs in WebKit, Safari\'s engine, with no errors and no JavaScript compiled at run time (' + missing + ')');
-    return;
-  }
-  const webKit = await WebKitDriver.start();
-  try {
-    await checkAppInWebKit(report, webKit, origin);
-  }
-  finally {
-    await webKit.quit();
-  }
-}
-
-async function checkAppInWebKit(report, webKit, origin) {
-  const boots = resourcesPresent();
-  await webKit.goTo(origin + WEBKIT_PAGE + XMSMALL_RUN);
-  const started = await waitInWebKit(webKit, 'window.interimReady === true', PROGRAM_TIMEOUT_MILLIS);
-  report.check('webkit: the page starts in WebKit, Safari\'s engine', started, started);
-  if (boots && started) {
-    const past      = 'Module.altoCycles() > ' + EXECUTIVE_CYCLE + ' || window.interimHalt !== undefined';
-    const executive = await waitInWebKit(webKit, past, EXECUTIVE_TIMEOUT_MILLIS);
-    const state     = await webKit.evaluate('{ cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt }');
-    report.check('webkit: runs xmsmall.dsk past cycle ' + EXECUTIVE_CYCLE + ', the Alto Executive, with no halt', executive && state.halt === null, JSON.stringify(state));
-  }
-  if (!boots) {
-    report.log('SKIP webkit: boots xmsmall.dsk (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-  }
-  const errors = await webKit.evaluate('window.interimErrors');
-  report.check('webkit: no page errors', errors.length === 0, JSON.stringify(errors));
-  const compiled = await webKit.evaluate('window.interimCompiled');
-  report.check('webkit: the page compiles no JavaScript at run time, with new Function, eval or a string timer: all of it is in its files', compiled.length === 0, JSON.stringify(compiled));
-}
-
 function launchOptions() {
   return process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {};
 }
@@ -715,7 +667,6 @@ function independentChecks(browser, origin, long) {
     report => testRoomPageShowsTheScreensAtWholePixelsWhenTheirFramesAreLessThanATenthAboveThem(report, browser, origin),
     report => testRoomPageOffersTheRunOfTheFocusedAlto(report, browser, origin),
     report => testRoomPageTypesTheCommandOnTheFocusedAltoOnly(report, browser, origin),
-    report => testAppInWebKit(report, origin)
   ];
 }
 

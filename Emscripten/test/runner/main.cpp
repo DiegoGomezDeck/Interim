@@ -17,6 +17,7 @@
 #include "StartChecks.hpp"
 #include "TestBuild.hpp"
 #include "TouchChecks.hpp"
+#include "WebKitChecks.hpp"
 #include "WebKitDriver.hpp"
 
 #include <csignal>
@@ -68,6 +69,7 @@ int main(int argc, char** argv) {
   const SpruceChecks    spruce(tests);
   const CableChecks     cable(tests);
   const RoomChecks      rooms(tests);
+  const WebKitChecks    inWebKit(tests);
   CheckList             longOnes;
   CheckList             independent;
   smalltalk.addTo(longOnes);
@@ -88,6 +90,7 @@ int main(int argc, char** argv) {
   computer.addTheBootsTo(independent);
   independent.take(std::move(longOnes));
   rooms.addTo(independent);
+  inWebKit.addTo(independent);
   std::mutex                  writing;
   const ParallelChecks::Write write = [&writing](const std::string& line) {
     std::lock_guard<std::mutex> lock(writing);
