@@ -1,0 +1,64 @@
+#ifndef App_hpp
+#define App_hpp
+
+#include "BrowserTests.hpp"
+#include "Device.hpp"
+#include "JSON.hpp"
+#include "Page.hpp"
+#include "Report.hpp"
+#include "Route.hpp"
+
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+
+class App {
+public:
+  using Routes      = std::vector<std::pair<std::string, std::shared_ptr<Route>>>;
+  using InitScripts = std::vector<std::pair<std::string, JSON>>;
+
+  struct Rows {
+    int top;
+    int bottom;
+  };
+
+  static const std::string APP_PAGE;
+  static const std::string XMSMALL_RUN;
+  static const std::string RECORD_COMPILED_FUNCTIONS;
+  static const int         STATUS_TIMEOUT_MILLIS = 5000;
+
+private:
+  static const std::string BANNER_MARK;
+  static const std::string MONOSPACE;
+  static const int         BANNER_WAIT_MILLIS = 2000;
+  static const int         SCREEN_CORNER_ROWS = 4;
+
+  std::unique_ptr<Page> _page;
+
+public:
+  App(const BrowserTests& tests, const std::string& query = XMSMALL_RUN, const Routes& routes = {}, const InitScripts& initScripts = {}, const Device& device = Device::window(1000, 1000));
+
+  Page& page() const;
+
+  std::string statusOnceSettled() const;
+
+  int inkOnTheScreen() const;
+
+  int inkOnTheScreenOnceDrawn() const;
+
+  int blackPoints(const Rows& rows) const;
+
+  int blackPointsOfThePNG(const std::string& bytes, const Rows& rows) const;
+
+  void checkBanner(Report& report) const;
+
+  void checkNoPageErrors(Report& report) const;
+
+  static std::shared_ptr<Route> servedRun(const JSON& run);
+
+};
+
+
+#endif

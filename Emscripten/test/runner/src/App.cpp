@@ -1,0 +1,124 @@
+#include "App.hpp"
+
+#include "Base64.hpp"
+#include "Waiting.hpp"
+
+
+const std::string App::APP_PAGE                  = "/app/alto.html";
+const std::string App::XMSMALL_RUN               = "?run=runs/xmsmall.json";
+const std::string App::BANNER_MARK               = "[XEROX]";
+const std::string App::MONOSPACE                 = "font-family: monospace; white-space: pre";
+const std::string App::RECORD_COMPILED_FUNCTIONS = R"(() => {
+  window.interimCompiledFunctions = [];
+  const NativeFunction = Function;
+  window.Function = function(...parameterAndBody) {
+    window.interimCompiledFunctions.push({ parameters: parameterAndBody.slice(0, -1).join(','), body: parameterAndBody[parameterAndBody.length - 1] });
+    return NativeFunction(...parameterAndBody);
+  };
+  window.Function.prototype = NativeFunction.prototype;
+})";
+
+App::App(const BrowserTests& tests, const std::string& query, const Routes& routes, const InitScripts& initScripts, const Device& device) :
+  _page(tests.newPage(device))
+{
+  for (const auto& [glob, route] : routes) {
+    _page->route(glob, route);
+  }
+  _page->addInitScript(RECORD_COMPILED_FUNCTIONS);
+  for (const auto& [script, argument] : initScripts) {
+    _page->addInitScript(script, argument);
+  }
+  _page->goTo(APP_PAGE + query);
+  _page->waitForFunction("() => window.interimReady === true");
+}
+
+Page& App::page() const {
+  return *_page;
+}
+
+std::string App::statusOnceSettled() const {
+  _page->waitedForFunction("() => !document.getElementById('altoStatus').textContent.startsWith('Fetching')", JSON(), STATUS_TIMEOUT_MILLIS);
+  return _page->textContent("#altoStatus");
+}
+
+int App::inkOnTheScreen() const {
+  const double height = _page->boundingBox("#altoScreen")["height"].asNumber();
+  return blackPointsOfThePNG(_page->screenshotOf("#altoScreen"), { SCREEN_CORNER_ROWS, static_cast<int>(height) - SCREEN_CORNER_ROWS });
+}
+
+int App::inkOnTheScreenOnceDrawn() const {
+  int ink = 0;
+  Waiting::until([this, &ink]() {
+    ink = inkOnTheScreen();
+    return ink != 0;
+  }, STATUS_TIMEOUT_MILLIS);
+  return ink;
+}
+
+int App::blackPoints(const Rows& rows) const {
+  return static_cast<int>(_page->evaluate(R"(([top, bottom]) => {
+  const data = document.getElementById('altoScreen').getContext('2d').getImageData(0, top, 606, bottom - top).data;
+  let black = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    black += data[i] === 0 ? 1 : 0;
+  }
+  return black;
+})", JSON::array({ rows.top, rows.bottom })).asNumber());
+}
+
+int App::blackPointsOfThePNG(const std::string& bytes, const Rows& rows) const {
+  return static_cast<int>(_page->evaluate(R"(async ([base64, top, bottom]) => {
+  const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + base64)).blob());
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0);
+  const data = canvas.getContext('2d').getImageData(0, top, bitmap.width, bottom - top).data;
+  let black = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    black += data[i] === 0 && data[i + 3] === 255 ? 1 : 0;
+  }
+  return black;
+})", JSON::array({ Base64::encoded(bytes), rows.top, rows.bottom })).asNumber());
+}
+
+void App::checkBanner(Report& report) const {
+  const auto containing = [this](const std::vector<std::string>& marks) {
+    std::vector<JSON> lines;
+    for (const JSON& line : _page->console()) {
+      for (const std::string& mark : marks) {
+        if (line["text"].asString().find(mark) != std::string::npos) {
+          lines.push_back(line);
+          break;
+        }
+      }
+    }
+    return lines;
+  };
+  Waiting::until([&containing]() { return !containing({ BANNER_MARK }).empty(); }, BANNER_WAIT_MILLIS);
+  const std::vector<JSON> messages = containing({ BANNER_MARK });
+  const std::vector<JSON> lines    = containing({ "Workspace", BANNER_MARK });
+  std::vector<std::string> texts;
+  for (const JSON& line : lines) {
+    texts.push_back(line["text"].asString());
+  }
+  report.check("app: prints the AltoBanner to the console as one message", messages.size() == 1 && lines.size() == 1, BrowserTests::json(texts));
+  if (messages.empty()) {
+    return;
+  }
+  const std::vector<JSON>& args      = messages[0]["args"].items();
+  const bool               monospace = args.size() == 2 && args[0].kind() == JSON::Kind::STRING && args[0].asString().compare(0, 2, "%c") == 0 && args[1] == JSON(MONOSPACE);
+  JSON                     style     = JSON::array({});
+  for (size_t arg = 1; arg < args.size(); arg++) {
+    style.add(args[arg]);
+  }
+  report.check("app: prints the banner monospace, its spaces kept: \"%c\" and \"" + MONOSPACE + "\"", monospace, style.stringify());
+  const bool shown = _page->evaluate("mark => document.body.innerText.includes(mark)", BANNER_MARK).asBoolean();
+  report.check("app: keeps the banner off the page, on the console only", !shown, shown ? "true" : "false");
+}
+
+void App::checkNoPageErrors(Report& report) const {
+  report.check("app: no page errors", _page->errors().empty(), BrowserTests::json(_page->errors()));
+}
+
+std::shared_ptr<Route> App::servedRun(const JSON& run) {
+  return Route::fulfill(200, "application/json", run.stringify());
+}

@@ -3,6 +3,7 @@
 #include "ChromeDriver.hpp"
 #include "ParallelChecks.hpp"
 #include "ProgramChecks.hpp"
+#include "StartChecks.hpp"
 #include "TestBuild.hpp"
 #include "WebKitDriver.hpp"
 
@@ -40,8 +41,10 @@ int main(int argc, char** argv) {
   chrome->start();
   const BrowserTests  tests(TestBuild(argv[1], resourcesOf(argv[1])), *chrome, *webKit);
   const ProgramChecks programs(tests);
+  const StartChecks   start(tests);
   CheckList           independent;
   programs.addTo(independent);
+  start.addTo(independent);
   std::mutex                  writing;
   const ParallelChecks::Write write = [&writing](const std::string& line) {
     std::lock_guard<std::mutex> lock(writing);

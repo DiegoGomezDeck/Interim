@@ -18,10 +18,6 @@ const CONTENT_TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm':
 
 const PROGRAM_TIMEOUT_MILLIS = 10000;
 
-const UNIT_TESTS = 'InterimEmscriptenUnitTests';
-
-const UNIT_TESTS_TIMEOUT_MILLIS = 600000;
-
 const RESOURCES_PATH = '/resources/';
 
 const PAGE_RESOURCES_PATH = '/app/restricted/';
@@ -31,8 +27,6 @@ const APP_PAGE = '/app/alto.html';
 const XMSMALL_RUN = '?run=runs/xmsmall.json';
 
 const WEBKIT_PAGE = '/app/webkit.html';
-
-const DOCTEST_SUMMARY = /^\[doctest\] (test cases|assertions):/;
 
 const EXECUTIVE_TIMEOUT_MILLIS = 180000;
 
@@ -98,8 +92,6 @@ const DISPATCH_PROMS = ['ACSOURCE.NEW', 'ACSOURCE.OLD'];
 const ALTO_I_PROMS_FOLDER = path.join(ROM_FOLDER, 'AltoI');
 const ALTO_I_PROMS = Array.from({ length: 32 }, (_, prom) => prom.toString(8).padStart(2, '0') + '_23.BIN').concat(['C0_23.BIN', 'C1_23.BIN', 'C2_23.BIN', 'C3_23.BIN']);
 const MUSIC = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'music.dsk');
-const ALTO_I_DATE_PROMPT_CYCLE = 30000000;
-const ALTO_I_DATE_PROMPT_ROWS = { top: 0, bottom: 808 };
 const XMSMALL = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'xmsmall.dsk');
 const GAMES = path.join(RESOURCES, 'restricted', 'contralto2', 'Disks', 'games.dsk');
 const MASTSTLK = path.join(RESOURCES, 'restricted', 'disks', 'diablo', 'good', 'maststlk.dsk');
@@ -122,9 +114,6 @@ const LAST_PROMPT_TOP = 296;
 const COMMAND_AND_ANSWER_LINES = 24;
 const PASTED_LINES = { top: LAST_PROMPT_TOP - COMMAND_AND_ANSWER_LINES, bottom: LAST_PROMPT_TOP };
 const TYPED_LINES = { top: LAST_PROMPT_TOP - 2 * COMMAND_AND_ANSWER_LINES, bottom: LAST_PROMPT_TOP - COMMAND_AND_ANSWER_LINES };
-const BANNER_MARK = '[XEROX]';
-const BANNER_WAIT_MILLIS = 2000;
-const MONOSPACE = 'font-family: monospace; white-space: pre';
 const BLACK = '0,0,0,255';
 const WHITE = '255,255,255,255';
 
@@ -213,69 +202,8 @@ function watch(page) {
   return log;
 }
 
-async function waitFor(condition, timeoutMillis) {
-  const start = Date.now();
-  while (!condition()) {
-    if (Date.now() - start > timeoutMillis) {
-      return false;
-    }
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-  return true;
-}
-
 function promFiles() {
   return PROMS.map(prom => path.join(PROMS_FOLDER, prom)).concat(DISPATCH_PROMS.map(prom => path.join(ROM_FOLDER, prom)));
-}
-
-function unitTestResources() {
-  return resourcesPresent() ? promFiles().concat([XMSMALL]).map(file => path.relative(RESOURCES, file)) : [];
-}
-
-function runDoctestUncoloredWithTheResources([resourcesPath, resources]) {
-  const preloadResources = () => {
-    Module.ENV.INTERIM_RESOURCES = resourcesPath;
-    for (const resource of resources) {
-      const file   = resourcesPath + resource;
-      const folder = file.substring(0, file.lastIndexOf('/'));
-      Module.FS.mkdirTree(folder);
-      Module.FS.createPreloadedFile(folder, file.substring(folder.length + 1), file, true, true);
-    }
-  };
-  window.Module = { arguments: ['--no-colors'], preRun: [preloadResources], onExit: status => console.log('EXIT ' + status) };
-}
-
-async function testUnitTests(report, browser, origin) {
-  const built = fs.existsSync(path.join(buildDir, 'test', UNIT_TESTS + '.js'));
-  report.check('unit tests: the host\'s doctest suite is built for the browser (make tests)', built, built ? UNIT_TESTS + '.js' : 'none');
-  if (!built) {
-    return;
-  }
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  const log = watch(page);
-  await page.addInitScript(runDoctestUncoloredWithTheResources, [RESOURCES_PATH, unitTestResources()]);
-  await page.goto(origin + '/' + UNIT_TESTS + '.html');
-  const exitLine = () => log.console.find(line => line.text.startsWith('EXIT '));
-  await waitFor(() => exitLine() !== undefined || log.errors.length > 0, UNIT_TESTS_TIMEOUT_MILLIS);
-  const status = exitLine() === undefined ? null : Number(exitLine().text.substring('EXIT '.length));
-  const summary = log.console.filter(line => DOCTEST_SUMMARY.test(line.text)).map(line => line.text.replace(/\s+/g, ' '));
-  if (status !== 0) {
-    log.console.forEach(line => report.log('   ' + line.text));
-  }
-  report.check('unit tests: the host\'s doctest suite passes in Chrome', status === 0, JSON.stringify({ status, summary }));
-  checkNoUnitTestSkipped(report, summary);
-  report.check('unit tests: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-function checkNoUnitTestSkipped(report, summary) {
-  if (!resourcesPresent()) {
-    report.log('SKIP unit tests: those that boot xmsmall.dsk run (no PROMs or xmsmall.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const skipped = summary.map(line => line.match(/(\d+) skipped/)).filter(match => match !== null).map(match => Number(match[1]));
-  report.check('unit tests: every test case runs, those that boot xmsmall.dsk too, its PROMs and disk fetched into the MEMFS', skipped.length === 1 && skipped[0] === 0, JSON.stringify(summary));
 }
 
 function recordCompiledFunctions() {
@@ -411,100 +339,12 @@ async function openApp(browser, origin, initScripts = [], query = XMSMALL_RUN, r
   return { context, page, log };
 }
 
-async function testAppShowsTheScreenAndTheBanner(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin);
-  const size = await page.evaluate(() => { const c = document.getElementById('altoScreen'); return c.width + 'x' + c.height; });
-  report.check('app: the canvas is the Alto screen, 606x808', size === '606x808', size);
-  await checkBanner(report, page, log);
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
 async function statusOnceSettled(page) {
   await page.waitForFunction(() => !document.getElementById('altoStatus').textContent.startsWith('Fetching'), null, { timeout: STATUS_TIMEOUT_MILLIS }).catch(() => null);
   return page.textContent('#altoStatus');
 }
 
-async function testAppSaysItCannotFetchThePROMs(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN + '&resources=nowhere', [WITHOUT_PROMS]);
-  const status = await statusOnceSettled(page);
-  report.check('app: says it cannot fetch the Alto II XM PROMs from restricted/contralto2/ROM/AltoII/ when they are not there, whatever a resources parameter says', status.startsWith('Not started: cannot fetch the Alto II XM PROMs from restricted/contralto2/ROM/AltoII/ ('), JSON.stringify(status));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-const SCREEN_CORNER_ROWS = 4;
-
-const FIRST_FRAME_ACTIVITY = { halted: false, cycles: 0, tasks: [], mpc: '0', pc: '0', pcMoving: false, drives: [], tridents: [], dac: 0 };
-
-async function inkOnTheScreen(page) {
-  const screen = page.locator('#altoScreen');
-  const height = (await screen.boundingBox()).height;
-  return blackPointsOfThePNG(page, await screen.screenshot(), { top: SCREEN_CORNER_ROWS, bottom: height - SCREEN_CORNER_ROWS });
-}
-
-async function inkOnTheScreenOnceDrawn(page) {
-  const start = Date.now();
-  let ink = await inkOnTheScreen(page);
-  while (ink === 0 && Date.now() - start < STATUS_TIMEOUT_MILLIS) {
-    await page.waitForTimeout(100);
-    ink = await inkOnTheScreen(page);
-  }
-  return ink;
-}
-
 async function never() {
-}
-
-async function testAppShowsTheSplashWhileItLoads(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [['**/ROM/AltoII/*', never]]);
-  const ink    = await inkOnTheScreenOnceDrawn(page);
-  const status = await page.textContent('#altoStatus');
-  report.check('app: shows the Interim splash on the Alto screen while it fetches the PROMs', ink > 0 && status.startsWith('Fetching'), JSON.stringify({ ink, status }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function testAppHidesTheSplashOnTheFirstFrame(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [WITHOUT_PROMS]);
-  const status = await statusOnceSettled(page);
-  const ink    = await inkOnTheScreenOnceDrawn(page);
-  report.check('app: keeps the Interim splash on the Alto screen when the Alto cannot start, the status saying why', ink > 0 && status.startsWith('Not started: '), JSON.stringify({ ink, status }));
-  await page.evaluate(activity => Module.onAltoActivity(0, JSON.stringify(activity)), FIRST_FRAME_ACTIVITY);
-  const drawn = await inkOnTheScreen(page);
-  report.check('app: hides the splash as soon as the Alto draws its first frame', ink > 0 && drawn === 0, JSON.stringify({ ink, drawn }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-const ALTO_I_MUSIC = { name: 'Music on an Alto I', system: 'Alto I', controlRAM: '1K', drive0: 'contralto2/Disks/music.dsk', drive1: null };
-
-async function testAppSaysItCannotFetchTheAltoIPROMs(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/alto-i.json', [['**/runs/alto-i.json', servedRun(ALTO_I_MUSIC)], ['**/ROM/AltoI/*', notFound]]);
-  const status = await statusOnceSettled(page);
-  report.check('app: says it cannot fetch the Alto I PROMs from restricted/contralto2/ROM/AltoI/ for a run of the Alto I when they are not there', status.startsWith('Not started: cannot fetch the Alto I PROMs from restricted/contralto2/ROM/AltoI/ ('), JSON.stringify(status));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
-}
-
-async function testAppBootsARunOfTheAltoI(report, browser, origin) {
-  if (!altoIResourcesPresent()) {
-    report.log('SKIP app: a run of the Alto I fetches the Alto I PROMs and boots music.dsk (no Alto I PROMs or no music.dsk in ' + RESOURCES + '/restricted/contralto2)');
-    return;
-  }
-  const { context, page, log } = await openApp(browser, origin, [], '?run=runs/alto-i.json', [['**/runs/alto-i.json', servedRun(ALTO_I_MUSIC)]]);
-  const status  = await statusOnceSettled(page);
-  const run     = await page.textContent('#altoRun');
-  const fetched = log.requests.filter(request => request.includes('/ROM/'));
-  const wanted  = ALTO_I_PROMS.map(prom => '/app/restricted/contralto2/ROM/AltoI/' + prom).concat(['/app/restricted/contralto2/ROM/ACSOURCE.NEW']);
-  report.check('app: a run whose system is the Alto I shows it, and fetches the 36 Alto I PROMs of restricted/contralto2/ROM/AltoI/ and the dispatch PROM ACSOURCE.NEW, the Alto I\'s DP14, and no Alto II PROM',
-        run === 'Music on an Alto I, Alto I, 1K control RAM' && status === 'Running. Drive 0: contralto2/Disks/music.dsk. Drive 1: none.' && JSON.stringify(fetched) === JSON.stringify(wanted), JSON.stringify({ run, status, fetched }));
-  await page.waitForFunction(cycles => Module.altoCycles() > cycles || window.interimHalt !== undefined, ALTO_I_DATE_PROMPT_CYCLE, { timeout: EXECUTIVE_TIMEOUT_MILLIS }).catch(() => null);
-  const shown = await page.evaluate(() => ({ cycles: Module.altoCycles(), halt: window.interimHalt === undefined ? null : window.interimHalt }));
-  const ink   = await blackPoints(page, ALTO_I_DATE_PROMPT_ROWS);
-  report.check('app: the Alto I boots music.dsk past cycle ' + ALTO_I_DATE_PROMPT_CYCLE + ' with no halt, its screen showing the OS\'s text (the date prompt)', shown.cycles > ALTO_I_DATE_PROMPT_CYCLE && shown.halt === null && ink > 0, JSON.stringify({ shown, ink }));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 async function notFound(route) {
@@ -515,14 +355,6 @@ const WITHOUT_PROMS = ['**/ROM/AltoII/*', notFound];
 
 async function servedAsAPROM(route) {
   await route.fulfill({ status: 200, contentType: 'application/octet-stream', body: Buffer.alloc(256) });
-}
-
-async function testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin) {
-  const { context, page, log } = await openApp(browser, origin, [], XMSMALL_RUN, [['**/ROM/AltoII/*', servedAsAPROM], ['**/ROM/ACSOURCE.OLD', notFound]]);
-  const status = await statusOnceSettled(page);
-  report.check('app: says it cannot fetch the dispatch PROM ACSOURCE.OLD, the Alto II 2KCTL.U3, from restricted/contralto2/ROM/ when the Alto II PROMs are there and it is not', status.startsWith('Not started: cannot fetch the dispatch PROM ACSOURCE.OLD from restricted/contralto2/ROM/ ('), JSON.stringify(status));
-  report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
-  await context.close();
 }
 
 function servedRun(run) {
@@ -1994,21 +1826,6 @@ async function testAppRunsSpruceWithItsTridentPack(report, browser, origin) {
         shown.banner && shown.halt === null, JSON.stringify({ cycles: shown.cycles, halt: shown.halt }));
   report.check('app: no page errors', log.errors.length === 0, JSON.stringify(log.errors));
   await context.close();
-}
-
-async function checkBanner(report, page, log) {
-  const bannerMessages = () => log.console.filter(line => line.text.includes(BANNER_MARK));
-  await waitFor(() => bannerMessages().length > 0, BANNER_WAIT_MILLIS);
-  const messages = bannerMessages();
-  const lines = log.console.filter(line => line.text.includes('Workspace') || line.text.includes(BANNER_MARK));
-  report.check('app: prints the AltoBanner to the console as one message', messages.length === 1 && lines.length === 1, JSON.stringify(lines.map(line => line.text)));
-  if (messages.length === 0) {
-    return;
-  }
-  const args = await Promise.all(messages[0].args.map(arg => arg.jsonValue()));
-  report.check('app: prints the banner monospace, its spaces kept: "%c" and "' + MONOSPACE + '"', args.length === 2 && args[0].startsWith('%c') && args[1] === MONOSPACE, JSON.stringify(args.slice(1)));
-  const shown = await page.evaluate(mark => document.body.innerText.includes(mark), BANNER_MARK);
-  report.check('app: keeps the banner off the page, on the console only', !shown, shown);
 }
 
 async function drives(page) {
@@ -3674,14 +3491,6 @@ function longChecks(browser, origin) {
 
 function independentChecks(browser, origin, long) {
   return [
-    report => testUnitTests(report, browser, origin),
-    report => testAppShowsTheScreenAndTheBanner(report, browser, origin),
-    report => testAppSaysItCannotFetchThePROMs(report, browser, origin),
-    report => testAppShowsTheSplashWhileItLoads(report, browser, origin),
-    report => testAppHidesTheSplashOnTheFirstFrame(report, browser, origin),
-    report => testAppSaysItCannotFetchTheDispatchPROM(report, browser, origin),
-    report => testAppSaysItCannotFetchTheAltoIPROMs(report, browser, origin),
-    report => testAppBootsARunOfTheAltoI(report, browser, origin),
     report => testTheMusicRunIsAnAltoIAndSaysWhatToType(report),
     report => testTheAnimationRunIsAnAltoIAndSaysWhatToType(report),
     report => testAppShowsThePackOfEachDrive(report, browser, origin),
