@@ -89,12 +89,12 @@ This folder is outside `cpp/`, so Babel never converts it.
     `MachineTurns` stepped from the Worker's main loop, and the cycles and sound it posts to the page each frame); see
     "Rooms".
 - `InterimAppEmscripten/`: `main.cpp` (embind `startAlto`; for `room.html` `readRoom`, a room file read by `RoomJSON`
-  as its name, description, help, runs (as `readRun` gives one) and labels, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
+  as its name, description, help, runs (as `readRun` gives one), labels and snapshots, or its `problem`, `startRoom`, which makes its `RoomPage_Emscripten`,
   `resizeRoom` (the place of `#roomScreens` and the window in window coordinates, and the device pixel ratio), `roomPlacement` (which Alto is
   focused, whether it is alone, whether the titles are turned, and for each Alto whether it shows and where its screen and title go), `roomCard` (where a card of a size goes for an Alto),
-  `roomLanes`, `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
+  `roomLanes`, `snapshotRefusal` (why a snapshot does not open in the room, or nothing), `tapRoom`, `focusRoom`, `toggleRoomAlone`, `beginRoomPinch`, `pinchRoom` and `turnRoomWheel` (they answer whether the pinch changed the view), `showRoomOverview`, `roomFocused`
   (-1 in the overview), `playRoomSound`, `takesKey`, `takesMouseButton` and `isPasteShortcut`; for `room-worker.js`
-  `startLane`, which starts one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
+  `startLane` and `startLaneFromSnapshot`, which start one lane of the room in a Web Worker (`LaneWorker_Emscripten`), and `laneFocus`,
   `laneKeyDown`, `laneKeyUp`, `laneMouseDown`, `laneMouseUp`, `laneMouseMoved`, `laneTouchBegan`, `laneTouchMoved`, `laneTouchEnded`, `laneTouchCancelled` and `lanePaste`; `systemPROMs`, `packImage`, `typeOnAlto`, which pastes a text on the running Alto,
   and `readRun`, a run file read by `RunJSON` as the object `RunObject_Emscripten` makes of the `Run`, or its
   `problem`, so `alto.html` keeps no copy of the run format; logs the `AltoBanner` as one monospace message
@@ -129,7 +129,7 @@ This folder is outside `cpp/`, so Babel never converts it.
   its help says; with or without them, no run, a missing or wrong run, missing
   PROMs, Alto II XM or Alto I, or `ROM/ACSOURCE.OLD` (answered 404 by a route), the drives, the buttons disabled until the runtime is ready, the
   launcher, its rooms before its runs, the screenshot of their first Alto and the problem of a wrong room, `room.html` (every Alto of the room started in
-  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, help and commands, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
+  the overview, each in a Web Worker of its own whose frames the page draws, a click focusing an Alto and the Overview button going back, a ? typed on the focused Alto, the panel with the help of a room, of a run and of a room with none, beside the room or over it, and the command of a step typed on its Alto, each Alto's title and the card it opens with its description, speed, help and commands, the command typed on it only, one Alto alone, a stop for each pinch on the trackpad and with two fingers, the Altos moving to their places, or at once with reduced motion, which every other check asks for, the screens at whole device pixels when there is room for less than a tenth above them, the focused music Alto heard and no other, the problem of a wrong room, the choice between starting from scratch and a snapshot, and `SetTime` on the `time-server` room opened from its snapshot, when it is there; alone, with the speed checks, each of the three Altos of `smalltalks.json` at real time, and the one of `runs/xmsmall.json`, which starts focused, with the keyboard and no Overview button), its featured runs and Show all runs, and its Open run…, Download pack (see "Download pack"), the screenshots (see "Screenshot"; the launcher's
   thumbnail is a PNG served by a route).
   `interim-browser-tests` serves the checkout's `restricted/` under the page, as `serve-wasm.sh` does.
   It runs its independent checks one a core at a time, each in a browser session of its own (`INTERIM_CONCURRENT_CHECKS` sets
@@ -382,15 +382,25 @@ other file; one that says a `hostAddress` is on the room's cable:
 {"label": "101", "hostAddress": "101", "system": "Alto II XM", "controlRAM": "1K", "drive0": "contralto2/Disks/diag.dsk"}
 ```
 
-A room may name `snapshots`, the room as it was at one moment, for a user to start from there; `room.html` does not offer
-them yet:
+A room, or a run opened as a room of one, may name `snapshots`, the room as it was at one moment, for a user to start
+from there:
 
 ```json
 "snapshots": [{"label": "Gateway ready", "file": "snapshots/time-server.snapshot", "help": "On station 101 type `SetTime`"}]
 ```
 
 `label` and `file` are required, `help` is optional; `file` is a path relative to `restricted/`, as `drive0` is. One whose
-file is not there is not a problem and is not offered. A room without its packs is unavailable even when its snapshot is there.
+file is not there is not a problem and is not offered: `room.html` asks for the page's `snapshots.json` only when the room
+names snapshots, and offers those it lists. `./serve-wasm.sh` writes it at start, every `snapshots/*.snapshot` of
+`resources/restricted/` (`tools/list-restricted.sh`), so save them there and start it again.
+
+With one or more, before it fetches any PROM or pack, the page shows where the Altos will be (`#roomChoice`,
+`html/start-choice.js`) Start from scratch and each snapshot with its help. With none it asks nothing and starts from
+scratch. The snapshot chosen is fetched alone, and the page's `snapshotRefusal` (`RoomSnapshot::refusalFor`) says
+whether it opens: one of other hardware, damaged or not fetched is disabled with the reason under it, and the user
+chooses again. Then the page fetches the PROMs, not the packs, which the snapshot has inside, and each Worker opens the
+Altos of its lane with `startLaneFromSnapshot`, at the cycle they were saved at. The panel shows the help of that
+snapshot above the room's. The page types nothing for the user.
 
 The launcher shows the rooms first, under the title Rooms with the short help "Spaces with several Altos" beside it, as
 cards over the runs' grid (`#rooms`), the runs under Runs with "One Alto", as the iOS app's sections; with no room it
@@ -469,7 +479,7 @@ said in the words of `RunJSON` (`the run runs/x.json has no drive0: ...`). The l
 http://127.0.0.1:8000/room.html?room=runs/xmsmall.json
 ```
 
-`room.html` fetches the room, the PROMs of every kind of Alto in it and their packs, and
+From scratch, `room.html` fetches the room, the PROMs of every kind of Alto in it and their packs, and
 starts every Alto, each on its own canvas in `#roomScreens`, placed by `RoomStage` (`cpp/InterimHost`):
 
 - A room of two or more starts in the overview (`OverviewArrangement`): every Alto the same size, as large as they all can, with even black gaps, none focused, so no Alto
